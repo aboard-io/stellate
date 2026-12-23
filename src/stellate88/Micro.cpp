@@ -348,6 +348,8 @@ bool verify(Prog& p, int capacity) {
     h = frameHash(p, h);
     if (p.late.k >= 0 || p.late.lo > 0) { h = fnv(h, &p.late.k, sizeof p.late.k); h = fnv(h, &p.late.lo, sizeof p.late.lo); h = fnv(h, &p.late.hi, sizeof p.late.hi); } // (none: the hash as before)
     if (p.late.samples > 0) h = fnv(h, &p.late.samples, sizeof p.late.samples);
+    p.aux = 0;
+    for (const Ins& in : p.code) if (in.op == BSEND && in.imm >= 8) p.aux |= 1u << (int(in.imm) - 8);
     p.hash = h;
     p.latency = frameLatency(p);
     p.error.clear();
@@ -462,6 +464,7 @@ void Machine::reset() {
     for (Osc& o : osc) o.met = false;
     std::memset(B, 0, sizeof B);
     std::memset(S, 0, sizeof S);
+    std::fill(auxOut + 8, auxOut + 16, 0.f);
     std::memcpy(K, pr.init, sizeof K);
     for (auto& q : Q) { q = Biquad(); }
     for (auto& l : L) { std::fill(l.buf.begin(), l.buf.end(), 0.f); l.w = 0; }

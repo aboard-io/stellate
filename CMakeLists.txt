@@ -666,6 +666,11 @@ target_link_libraries(s88pdc PRIVATE s88_engine)
 target_compile_definitions(s88pdc PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88pdc COMMAND s88pdc WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
+# a rack's AUX OUTs into GROUPs (docs/RACKS.md, Other outputs)
+add_executable(s88rackouts tests/s88rackouts.cpp)
+target_link_libraries(s88rackouts PRIVATE s88_engine)
+add_test(NAME s88rackouts COMMAND s88rackouts WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
 # MANGLE operators: a layer's own notes (an ARP over a held pad, two layers, the FM rule, live keys, words), SIMD equals
 # scalar, the pool, SMART MIX
 add_executable(s88opmangle tests/s88opmangle.cpp)

@@ -115,7 +115,7 @@
     ["BSTEP","B","B","W",10,0,1,9,8191,4],
     ["BPICK","B","B","K",3,0,1,1,63,4],
     ["BRECV","B","-","-",2,0,1,0,7,4],
-    ["BSEND","-","B","-",2,0,1,0,7,4],
+    ["BSEND","-","B","-",2,0,1,0,15,4],
     ["BPOLES","B","B","W",104,0,1,6,262143,4],
     ["BPHASER","B","B","W",60,0,1,14,1023,4],
     ["BRING","B","B","W",40,0,1,12,255,4],
@@ -437,6 +437,7 @@
     // ---- (THE RACKS among the models: os/core/rack-net.js) a rack's own ways out to the patch it is a slot of and back
     SEND: { group: 'IO', ins: [['in', 'a']], outs: [], params: [['port', 0, 0, 7]], about: 'OUT TO THE PATCH THIS RACK IS A SLOT OF, BY ONE OF EIGHT' },
     RECEIVE: { group: 'IO', ins: [], outs: [['out', 'a']], params: [['port', 0, 0, 7]], about: 'WHAT THE PATCH ROUND THIS RACK SENDS IT, BY ONE OF EIGHT' },
+    'AUX OUT': { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [['n', 1, 1, 4], ['amt', 1, 0, 16]], about: 'ANOTHER WAY OUT OF THE RACK, ONE OF FOUR: TIMES AMT, TO THE GROUP ITS TRACK CHOOSES, OR INTO THE MAIN OUTPUT. L OR R ALONE IS BOTH' },
     // (the parts of a model's module: never compiled, S88RackNet stands them beside the program)
     MODEL: { group: 'MODEL', ins: [], outs: [], params: [['patch', 0, 0, 63]], about: 'A MODEL OF THE ENGINE, BESIDE THE RACK\'S OWN PROGRAM' },
     'MODEL IN': { group: 'MODEL', ins: [['in', 'a']], outs: [], params: [['v', 0, -1e12, 1e12], ['amt', 1, -16, 16]], about: 'ONE OF A MODEL\'S INPUTS: ITS KNOB, AND HOW FAR A CORD MOVES IT' },
@@ -889,16 +890,45 @@
    * A graph compiled: { ok, prog, error, cost }. graph: { name, knobs, nodes: [{ id, type, x, y, p }], wires: [{ from, out,
    * to, in }] } (out and in: a port's name or its place). The program: { mc, name, knobs, lines, init, code }.
    */
-  /** @param {any} graph @param {string} [name] @param {boolean} [share] (a rack's knobs that are the same number in one register: when it runs out of them) */
+  /** (docs/RACKS.md, Other outputs) a graph's AUX OUTs gathered: every one of a number added up, each a pair of SENDs past the eight
+   * (KEEP: a voice's, which the engine takes to its groups), or added to OUT (an effect's, which has nowhere else to go) @param {any} graph @param {boolean} keep */
+  const AUX_OUTS = 4, AUX_PORT = 8;
+  const auxPairs = (/** @type {any} */ graph) => {
+    const pairs = /** @type {{ n: number, L: any[], R: any[] }[]} */ ([]), side = (/** @type {any} */ n, /** @type {number} */ i) => (graph.wires || []).filter((/** @type {any} */ w) => w.to === n.id && (w.in === i || w.in === 'LR'[i])).map((/** @type {any} */ w) => ({ from: w.from, out: w.out, amt: Number((n.p && n.p.amt) ?? 1) }));
+    for (const x of graph.nodes) if (x && x.type === 'AUX OUT') {
+      const L = side(x, 0), R = side(x, 1), n = Math.max(1, Math.min(AUX_OUTS, Math.round((x.p && x.p.n) ?? 1))); if (!L.length && !R.length) continue;
+      let q = pairs.find(z => z.n === n); if (!q) pairs.push(q = { n, L: [], R: [] }); q.L.push(...(L.length ? L : R)); q.R.push(...(R.length ? R : L));
+    }
+    return pairs.sort((a, b) => a.n - b.n);
+  };
+  /** has one of them two sides of its own @param {any} graph */
+  const auxWide = graph => auxPairs(graph).some(q => JSON.stringify(q.L) !== JSON.stringify(q.R));
+  const auxes = (/** @type {any} */ graph, /** @type {boolean} */ keep) => {
+    if (!graph.nodes.some((/** @type {any} */ n) => n && n.type === 'AUX OUT')) return graph;
+    const pairs = auxPairs(graph), wide = auxWide(graph), gone = new Set(graph.nodes.filter((/** @type {any} */ n) => n && n.type === 'AUX OUT').map((/** @type {any} */ n) => n.id));
+    const g = { ...graph, nodes: graph.nodes.filter((/** @type {any} */ n) => !n || !gone.has(n.id)), wires: (graph.wires || []).filter((/** @type {any} */ w) => !gone.has(w.to)) }, out = g.nodes.find((/** @type {any} */ n) => n && n.type === 'OUT'); let k = 0;
+    const at = (/** @type {any} */ w) => { if (w.amt === undefined) return w; const id = '_amt' + k++; g.nodes.push({ id, type: 'GAIN', x: 0, y: 0, p: { amt: w.amt } }); g.wires.push({ from: w.from, out: w.out, to: id, in: 0 }); return { from: id, out: 0 }; };
+    const sum = (/** @type {any[]} */ list) => list.map(at).reduce((a, b) => { const id = '_aux' + k++; g.nodes.push({ id, type: 'ADD', x: 0, y: 0, p: {} }); g.wires.push({ ...a, to: id, in: 0 }, { ...b, to: id, in: 1 }); return { from: id, out: 0 }; });
+    const mine = (/** @type {number} */ i) => g.wires.filter((/** @type {any} */ w) => out && w.to === out.id && (w.in === i || w.in === 'LR'[i])), was = [mine(0), mine(1)];
+    if (wide && !was[1].length && was[0].length === 1) { const w = { ...was[0][0], in: 1 }; g.wires.push(w); was[1] = [w]; } // (a side of its own is added to the right: a main output in the middle is on both)
+    if (keep) { pairs.forEach(q => { const L = sum(q.L), R = wide ? sum(q.R) : L; [L, R].forEach((s, i) => { const id = '_send' + k++; g.nodes.push({ id, type: 'SEND', x: 0, y: 0, p: {}, aux: AUX_PORT + 2 * (q.n - 1) + i }); g.wires.push({ ...s, to: id, in: 0 }); }); }); return g; }
+    for (const i of wide || was[1].length ? [0, 1] : [0]) { // (a rack with a left alone stays one)
+      const from = [...was[i].map((/** @type {any} */ w) => ({ from: w.from, out: w.out })), ...pairs.flatMap(q => (i ? q.R : q.L))]; if (!from.length || !out) continue;
+      g.wires = g.wires.filter((/** @type {any} */ w) => !was[i].includes(w)); g.wires.push({ ...sum(from), to: out.id, in: i });
+    }
+    return g;
+  };
   const LOOP_TOP = 4; // (1 is a cord's 5 V or so: a module's supply, near enough)
-  function compile(graph, name, share = false) {
+  /** @param {any} graph @param {string} [name] @param {boolean} [share] (a rack's knobs that are the same number in one register: when it runs out of them)
+   * @param {boolean} [voice] (a voice's: its AUX OUTs are its own ways out, not added to OUT) */
+  function compile(graph, name, share = false, voice = false) {
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
     if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
     if (typeof window !== 'undefined' && window.S88RackPasses) graph = window.S88RackPasses.prepare(graph); // (a rack's matrix, cube, moves and models: os/core/rack-passes.js)
     if (graph.error) return err(graph.error);
     const flat = flatten(graph); if (typeof flat === 'string') return err(flat);
-    graph = flat;
+    graph = auxes(flat, voice);
     const nodes = new Map();
     for (const n of graph.nodes) {
       if (!n || !NODES[n.type]) return err('A NODE OF NO KNOWN TYPE: ' + (n && n.type));
@@ -1134,7 +1164,7 @@
           }
         }
         if (T === 'OUT') continue;
-        if (T === 'SEND') { const x = input(n, 0, 'a'); emit('BSEND', 0, x.a, 0, Math.round(P(n, 'port'))); done(x); continue; }
+        if (T === 'SEND') { const x = input(n, 0, 'a'); emit('BSEND', 0, x.a, 0, n.aux ?? Math.round(P(n, 'port'))); done(x); continue; }
         if (T === 'RECEIVE') { const b = bTake(); emit('BRECV', b, 0, 0, Math.round(P(n, 'port'))); out(0, { a: b }); continue; }
         if (T === 'KNOB') { // (X cabled: X turns it, not the insert's knob)
           const fx = feeds.get(n.id + ':0'), xin = fx ? input(n, 0, 'c') : null;
@@ -1492,7 +1522,7 @@
       if (l.a === 1 && r.a === 0) { const t = bTake(); emit('BMOV', t, 1); emit('BMOV', 1, 0); emit('BMOV', 0, t); }
       else if (r.a === 0) { emit('BMOV', 1, 0); if (l.a !== 0) emit('BMOV', 0, l.a); }
       else { if (l.a !== 0) emit('BMOV', 0, l.a); if (r.a !== 1) emit('BMOV', 1, r.a); }
-    } catch (e) { return !share && e.message === 'TOO MANY VALUES' ? compile(given, name, true) : err(e.message); }
+    } catch (e) { return !share && e.message === 'TOO MANY VALUES' ? compile(given, name, true, voice) : err(e.message); }
     let used = init.length;
     while (used > KIN && init[used - 1] === 0) --used;
     // (the version: the earliest whose instructions and registers it uses, so an engine of that version plays it)
@@ -2346,7 +2376,7 @@
             break;
           }
           case 'BRECV': for (let i = 0; i < m; ++i) d[i] = 0; break; // (what a model makes is the engine's to say)
-          case 'BSEND': break;
+          case 'BSEND': if (im >= AUX_PORT) { const q = aux[im & 1]; for (let i = 0; i < m; ++i) q[i] += a[i]; auxed = true; } break; // (an AUX OUT with no group: into the main output)
           case 'BSIDE': for (let i = 0; i < m; ++i) d[i] = im ? (side ? 1 : 0) : side ? (+side[i0 + i] || 0) : 0; break;
           case 'BCLOCK': {
             const nb = mx(K[bi], 1 / 16), go = running || im === 0;
@@ -2429,6 +2459,7 @@
         }
         if (fl) { if (o[5]) { if (o[1] === 'W') K[kd] = f32(K[kd]); } else if (d) for (let i = 0, mf = name === 'BUP' ? (!im ? 2 * m : im <= 2 ? m << (im + 1) : mlo) : m; i < mf; ++i) d[i] = f32(d[i]); }
     };
+    const aux = [new Float64Array(CHUNK), new Float64Array(CHUNK)]; let auxed = false;
     const run = (inL, inR, p, bpm = 120, pos16 = 0, inc16 = 0) => {
       const n = inL.length, outL = new Float32Array(n), outR = new Float32Array(n);
       if (!ok) return { L: outL, R: outR };
@@ -2458,6 +2489,7 @@
           step(ci, m0, i0, bpm, pos16, inc16);
         }
         for (let i = 0; i < m0; ++i) { outL[i0 + i] = B[0][i]; outR[i0 + i] = B[1][i]; }
+        if (auxed) { for (let i = 0; i < m0; ++i) { outL[i0 + i] += aux[0][i]; outR[i0 + i] += aux[1][i]; } aux[0].fill(0); aux[1].fill(0); auxed = false; }
         tick = (tick + m0) & 7;
       }
       if ((since += n) < CHUNK) return { L: outL, R: outR }; // (looked at once a chunk's worth has run: a voice, a sample a call, every 64th)
@@ -2621,5 +2653,5 @@
   /** @type {Record<string, { about: string; graph: MicroGraph }>} */
   const VOICES = {};
 
-  window.S88Micro = { patch, halfBand:Object.freeze(HB), knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
+  window.S88Micro = { AUX_OUTS, auxPairs, auxWide, patch, halfBand:Object.freeze(HB), knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
 })();

@@ -25,6 +25,7 @@
 #include "Led.h"
 #include "Mix.h"
 #include "Remix.h"
+#include "RackOuts.h"
 #include "Mangles.h"
 #include "Model.h"
 #include "Samples.h"
@@ -770,6 +771,17 @@ private:
     // pads 9 to 16 of a track whose kit has them: made off the audio thread the first time a song's kit does
     // (setSnapshot), then kept, so a song of 8 pads has neither its memory nor its time
     LagSlot<PadMore> padMore[numTracks];
+    // a rack's AUX OUTs (RackOuts.h): the track's buses, made when its song first sends one to a GROUP; which go to one
+    // this block (a bit each); each one's delay into its GROUP
+    LagSlot<RackOuts> rackOuts[numTracks];
+    int auxRoute[numTracks] = {};
+    // (the song may have changed since the block began: a GROUP it still has, 1.., or 0)
+    int auxGroup(int t, int p) const { const Song& S = cur->song; const int g = (auxRoute[t] >> p) & 1 ? S.tracks[size_t(t)].auxOut[p] : 0; return g >= 1 && g <= S.nGroups ? g : 0; }
+    PdcSlot pdcAux[numTracks][auxOuts];
+    void readyOuts(RackOuts& a, int t);
+    RackOuts::Voice* auxVoice(const Voice& v);      // a voice's part of them (nullptr: its track has none)
+    bool auxTail(int t, int i0, int i1);            // their high-pass and converter; true while the main output has the end of a cut note
+    void mixAux(int t, float* const* sl, float* const* sr2, const float* color, int n); // into their GROUPs
     InsertProc padIns[numTracks][8];           // (no CHOPPER: no ring)
     StripEq padEqs[numTracks][8];
     TrackStrip padStrips[numTracks][8];
@@ -804,7 +816,7 @@ private:
     // this block's plan: each track's latency through its pads and inserts (trackLat), the delay before its strip
     // (trackComp), the GROUPs' (their input's, their inserts'), the delay of a GROUP's tracks' sends, the output's
     // on: the lines are made and run (each written, even at no delay); comp: PDC is on (off: each line glides to none)
-    struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
+    struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, auxComp[numTracks][auxOuts] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
     PdcPlan pdc;
     // the meters as heard (Pdc.h MeterLag): each track's, its split pads', its inserts' reduction, each GROUP's reduction
     static constexpr int lagK = numTracks * (2 + maxPads) + numGroups;

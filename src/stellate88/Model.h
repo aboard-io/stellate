@@ -730,6 +730,7 @@ struct Clip {
     long playLen() const { const long n = frames() - from; return len > 0 ? std::min(len, n) : n; } // a pass's frames
 };
 
+constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
 struct Track {
     std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
     std::string name;
@@ -753,6 +754,7 @@ struct Track {
     // before the fader (bit k: send k pre-fader; it still follows the mute), and the polarity (1: inverted, at the input)
     float lossSends[4] = {};
     int out = 0, sendPre = 0, phase = 0;
+    int auxOut[auxOuts] = {}; // a rack's AUX OUTs (RackOuts.h): the GROUP each goes to, 1..numGroups; 0 the rack's main output
     // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
     int vecOn = 0, vecOrbit = 0;
     float vecX = 50, vecY = 50;
@@ -983,6 +985,9 @@ struct Song {
     std::array<GroupBus, numGroups> groups; // ---- the MXA-88 desk: the first nGroups are the song's
     int nGroups = 0;
     int outOf(const Track& t) const { return t.out >= 1 && t.out <= nGroups ? t.out : 0; } // a GROUP the song has, else 0
+    // the AUX OUTs of a track's racks that go to a GROUP the song has (a bit each): of any of its sounds. A kit's pad and a
+    // PARAPHONIC track's keys, which share what follows the voices, have the main output alone
+    int auxOn(const Track& t) const;
     int fxOrder[numFx] = { 0, 1, 2 }; // the chain (section 3.1): the slots in order, each feeding the next by its feed
     int fxPin = 0;                    // the order was set by hand (a slot moved, REVERB LAST); nothing re-orders it on its own
     float master = 85;

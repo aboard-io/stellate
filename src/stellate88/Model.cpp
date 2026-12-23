@@ -1694,6 +1694,18 @@ void clipsFromJson(Track& tr, const Json& cj) {
     }
 }
 
+int Song::auxOn(const Track& t) const {
+    if (t.mode == MODE_DRUMS || t.mode == MODE_AUDIO || paraOn(t)) return 0;
+    int asked = 0, there = 0;
+    for (int k = 0; k < auxOuts; ++k) if (t.auxOut[k] >= 1 && t.auxOut[k] <= nGroups) asked |= 1 << k;
+    if (!asked) return 0;
+    for (int g = 0; g <= int(t.sounds.size()); ++g)
+        for (const Op& o : t.sound(g).ops)
+            if (o.liveProg >= 0 && size_t(o.liveProg) < waves.size())
+                for (int k = 0; k < auxOuts; ++k) if ((waves[size_t(o.liveProg)].aux >> (2 * k)) & 3u) there |= 1 << k;
+    return asked & there;
+}
+
 // a design, into its place
 void readDesign(Song& s, size_t i, const Json& m) {
     s.micro[i] = mc::fromJson(m); s.notes[i] = noteProgFromJson(m);
@@ -1861,6 +1873,7 @@ Song songFromJson(const Json& j0) {
         tr.baseEq = tr.eq;
         // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
         tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+        for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numGroups);
         tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
         tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
         tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);

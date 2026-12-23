@@ -80,7 +80,7 @@ public:
         std::memcpy(pr.init, p.init, sizeof pr.init);
         pr.lines.clear(); pr.natives.clear();
         pr.tables.assign(p.tables.begin(), p.tables.end()); // (within the room reserved: the data shared, not copied)
-        pr.ok = true; pr.cost = p.cost; pr.hash = p.hash; pr.vec = false;
+        pr.ok = true; pr.cost = p.cost; pr.hash = p.hash; pr.vec = false; pr.aux = p.aux;
         live = true;
         decode();
         reset();
@@ -109,7 +109,8 @@ public:
     }
     void liveSide(const float* s) { lvSide = s; }
     // (a rack in a slot: UnitRack.cpp) what its RECVs read and what its SENDs left, a number each: for a sample a call
-    float auxIn[8] = {}, auxOut[8] = {};
+    // (auxOut 8 to 15: a rack's AUX OUTs, a left and a right each, RackOuts.h)
+    float auxIn[8] = {}, auxOut[16] = {};
     // (49.4, the USER insert) its KEY's signal for this block (mono, nullptr: none), read by BSIDE; the track's newest note
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
     void setSide(const float* s) { side = s; }

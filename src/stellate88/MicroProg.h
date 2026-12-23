@@ -149,7 +149,7 @@ enum Op : uint8_t {
     // (a rack in a slot of Neural 9: UnitRack.cpp) what comes in from the patch round it, and what goes out to it. A program
     // run any other way reads silence, and sends to nobody
     BRECV,      // d = the rack's input imm, 0..7
-    BSEND,      // a to the rack's output imm, 0..7
+    BSEND,      // a to the rack's output imm, 0..7; its AUX OUTs, 8..15
     BPOLES,     // the ladder with its stages mixed: sixteen filters, MORPH between two (POLES, below)
     BPHASER,    // all-pass stages in a row, fed back a sample late
     BRING,      // a short line of the machine's own, fed back: a flanger, a chorus, a plucked string, in a voice too
@@ -189,6 +189,7 @@ struct Prog {
     static constexpr int STEP = -1; // Take the new knob values immediately at the host block boundary.
     int automation = 0; // USER knob interval in samples. Zero keeps end-of-chunk interpolation.
     std::string name;
+    unsigned aux = 0;  // (a voice) the AUX OUTs it writes: a bit each of BSEND's ports 8 to 15 (verify; RackOuts.h)
     bool wide = false; // (a voice: B1 is its right side, wired on purpose; else B0 is both)
     std::vector<Ins> code;
     std::vector<double> lines; // each line's length in seconds
