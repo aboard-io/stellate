@@ -1,0 +1,468 @@
+/* WEST DISTRIBUTOR — Light chalky stained, folded 1966 hand-drawn schematic.
+ * Rough vector-stroked handwriting (zero SVG fonts) & crooked freehand boxes;
+ * colored-pencil / marker washes bleed into the paper when powered on.
+ */
+
+.wd-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #23201b;
+  min-height: 100%;
+  box-sizing: border-box;
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", "Segoe Print", Georgia, serif;
+}
+
+.wd-sheet {
+  position: relative;
+  width: 100%;
+  max-width: min(1180px, calc((100vh - 182px) * 1.535));
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #4c4335;
+  box-shadow: inset 0 0 68px rgba(54, 44, 30, 0.24);
+  /* Brighter chalky aged vellum / xerox parchment + ragged fold creases & stains */
+  background-color: #e4dfd4;
+  background-image:
+    /* Primary ragged vertical fold through Distributor (matches uploaded photo) */
+    linear-gradient(
+      89.2deg,
+      transparent 0%,
+      transparent 63.3%,
+      rgba(54, 42, 28, 0.20) 64.1%,
+      rgba(255, 252, 244, 0.62) 64.6%,
+      rgba(42, 32, 20, 0.26) 65.1%,
+      rgba(96, 80, 58, 0.09) 66.2%,
+      transparent 68.4%
+    ),
+    /* Secondary worn vertical fold on the left third */
+    linear-gradient(
+      90.6deg,
+      transparent 0%,
+      transparent 30.2%,
+      rgba(58, 46, 32, 0.14) 31.1%,
+      rgba(255, 252, 244, 0.50) 31.5%,
+      rgba(62, 50, 34, 0.10) 32.0%,
+      transparent 33.8%
+    ),
+    /* Horizontal mid-sheet fold crease */
+    linear-gradient(
+      179.1deg,
+      transparent 0%,
+      transparent 54.4%,
+      rgba(52, 40, 26, 0.17) 55.6%,
+      rgba(255, 252, 244, 0.56) 56.2%,
+      rgba(52, 40, 26, 0.16) 56.8%,
+      transparent 59.0%
+    ),
+    /* Faint diagonal corner crease top-left */
+    linear-gradient(
+      138deg,
+      rgba(66, 52, 32, 0.16) 0%,
+      rgba(255, 252, 244, 0.28) 7%,
+      transparent 14%
+    ),
+    /* Tea/water stain wash left-top */
+    radial-gradient(ellipse 32% 38% at 14% 22%, rgba(124, 96, 56, 0.21) 0%, rgba(138, 112, 74, 0.09) 55%, transparent 78%),
+    /* Brown-olive smudge center-bottom */
+    radial-gradient(ellipse 28% 26% at 51% 74%, rgba(96, 78, 52, 0.18) 0%, rgba(116, 98, 72, 0.08) 60%, transparent 82%),
+    /* Dirty thumbprint / grime bottom-right */
+    radial-gradient(ellipse 26% 30% at 88% 82%, rgba(74, 58, 38, 0.20) 0%, rgba(98, 80, 54, 0.08) 58%, transparent 80%),
+    /* Yellowed age patch upper-middle-right */
+    radial-gradient(ellipse 24% 28% at 72% 18%, rgba(122, 92, 48, 0.17) 0%, transparent 74%),
+    /* Bright parchment center highlight + soft aged edge vignette */
+    radial-gradient(ellipse at 47% 46%, rgba(253, 251, 246, 0.76) 0%, rgba(214, 206, 190, 0.42) 66%, rgba(152, 142, 126, 0.36) 100%);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.wd-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  /* Photocopy toner grit, dust specks, and foxing flecks */
+  background-image:
+    radial-gradient(rgba(34, 26, 16, 0.24) 0.8px, transparent 1.0px),
+    radial-gradient(rgba(74, 56, 32, 0.18) 0.65px, transparent 0.9px),
+    radial-gradient(rgba(44, 34, 22, 0.12) 1.25px, transparent 1.55px);
+  background-size: 13px 17px, 23px 19px, 47px 41px;
+  background-position: 0 0, 7px 11px, 19px 5px;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+}
+
+.wd-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Hand-scrawled vector pen/pencil handwriting — zero font glyphs */
+.wd-hand-stroke {
+  fill: none;
+  stroke: #1d1914;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Hand-scrawled pencil & smeared carbon strokes */
+.wd-chassis-fill {
+  fill: rgba(246, 242, 232, 0.28);
+  stroke: none;
+}
+
+.wd-chassis {
+  fill: none;
+  stroke: #201c15;
+  stroke-width: 1.85;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.wd-chassis-ghost {
+  fill: none;
+  stroke: #322b21;
+  stroke-width: 0.95;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.44;
+}
+
+.wd-divider {
+  fill: none;
+  stroke: #252018;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.wd-thin {
+  fill: none;
+  stroke: #332c22;
+  stroke-width: 1.0;
+  stroke-linecap: round;
+  opacity: 0.76;
+}
+
+.wd-ink-arrow {
+  fill: none;
+  stroke: #1f1b14;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.86;
+}
+
+/* Interactive knobs — sketchy lopsided pencil rings */
+.wd-knob {
+  cursor: ns-resize;
+}
+
+.wd-knob:hover .wd-knob-ring {
+  stroke-width: 2.4;
+}
+
+.wd-knob-hit {
+  fill: rgba(255, 255, 255, 0.001);
+  stroke: none;
+}
+
+.wd-knob-ring {
+  fill: rgba(240, 235, 222, 0.42);
+  stroke: #201b14;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.wd-knob-ghost {
+  fill: none;
+  stroke: #2f281e;
+  stroke-width: 0.9;
+  opacity: 0.46;
+  pointer-events: none;
+}
+
+.wd-knob-ptr {
+  stroke: #19150f;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.wd-knob-glow {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Circular quadrant compass dials */
+.wd-compass {
+  cursor: crosshair;
+}
+
+.wd-compass-ring {
+  fill: rgba(242, 237, 224, 0.34);
+  stroke: #1f1a13;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.wd-compass-ghost {
+  fill: none;
+  stroke: #2e271d;
+  stroke-width: 0.95;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.wd-compass-quad {
+  stroke: none;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.wd-compass-trail {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.wd-compass-puck {
+  stroke: #1d1812;
+  stroke-width: 1.4;
+  fill: #e8e2d2;
+  pointer-events: none;
+}
+
+/* Jacks */
+.wd-jack {
+  cursor: pointer;
+}
+
+.wd-jack-ring {
+  fill: #eae4d6;
+  stroke: #201b14;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.wd-jack:hover .wd-jack-ring {
+  stroke-width: 2.4;
+}
+
+.wd-jack.is-selected .wd-jack-ring {
+  stroke: #c42914;
+  stroke-width: 2.7;
+}
+
+.wd-jack-dot {
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+
+/* Control & jumper leads — messy double-stroked graphite + marker-ink signal flow */
+.wd-lead-base {
+  fill: none;
+  stroke: #262119;
+  stroke-width: 1.15;
+  stroke-opacity: 0.48;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.wd-lead-glow {
+  fill: none;
+  stroke-width: 1.9;
+  stroke-opacity: 0;
+  stroke-linecap: round;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.wd-lead-flow {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wd-sheet.is-powered .wd-lead-flow {
+  animation: wd-dash-flow 1.15s linear infinite;
+}
+
+@keyframes wd-dash-flow {
+  from { stroke-dashoffset: 32; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.wd-power-lead {
+  fill: none;
+  stroke: #241f18;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  opacity: 0.86;
+  transition: stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.wd-sheet.is-powered .wd-power-lead.is-red {
+  stroke: #c82e18;
+  stroke-width: 3.1;
+  opacity: 0.94;
+}
+
+.wd-sheet.is-powered .wd-power-lead.is-black {
+  stroke: #171e28;
+  stroke-width: 2.9;
+  opacity: 0.95;
+}
+
+.wd-speaker-shaft {
+  fill: none;
+  stroke: #1f1b14;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: stroke 120ms ease;
+}
+
+.wd-speaker-head {
+  fill: #1f1b14;
+  transition: fill 120ms ease;
+}
+
+.wd-switch {
+  cursor: pointer;
+}
+
+.wd-switch-body {
+  fill: #e6dfd0;
+  stroke: #1f1a13;
+  stroke-width: 1.5;
+}
+
+.wd-switch.is-on .wd-switch-body {
+  fill: #2a241c;
+}
+
+.wd-switch-led {
+  fill: #5a5144;
+  transition: fill 120ms ease;
+}
+
+.wd-meter-win {
+  fill: rgba(248, 245, 236, 0.65);
+  stroke: none;
+}
+
+.wd-meter-needle {
+  stroke: #1e1912;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.wd-sheet.is-powered .wd-meter-needle {
+  stroke: #c82e18;
+}
+
+/* Rough penciled marginalia bar along bottom edge */
+.wd-margin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px 9px;
+  border-top: 1px solid rgba(48, 40, 28, 0.30);
+  background: rgba(222, 216, 202, 0.56);
+  position: relative;
+  z-index: 4;
+}
+
+.wd-mgroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.wd-mlbl {
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: rgba(34, 28, 20, 0.8);
+  margin-right: 2px;
+}
+
+.wd-mbtn {
+  padding: 3px 8px;
+  border: 1px solid rgba(36, 30, 21, 0.62);
+  background: rgba(242, 238, 226, 0.68);
+  color: #1f1a13;
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.wd-mbtn:hover {
+  background: rgba(252, 248, 238, 0.94);
+}
+
+.wd-mbtn.is-active {
+  background: rgba(34, 29, 22, 0.88);
+  color: #f0ead8;
+}
+
+.wd-mbtn.is-pwr.is-active {
+  background: rgba(196, 42, 22, 0.92);
+  border-color: #6f1a0c;
+  color: #fff8eb;
+}
+
+.wd-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #241e16;
+}
+
+.wd-leg-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(25, 20, 14, 0.72);
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
+.wd-status {
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  color: rgba(32, 26, 18, 0.84);
+}
