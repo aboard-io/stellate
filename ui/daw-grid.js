@@ -1,0 +1,73 @@
+// THE EDITOR'S GRID (docs/DAW.md, "The editor's grid"): the one way anything is laid out under the song. A tab says which modules it
+// has; this says where they go. The panel is divided into equal columns that end at its right edge, and into as many rows as
+// fit its height. A module takes whole columns, a control whole cells: a knob one, a fader one the full height, a slider or a
+// list two across. A module shows three columns of controls at most, and with More every setting it has, beside them. Room
+// that is left goes to what is drawn: a curve, an instrument, the pads. On a phone modules take the width and go down the page.
+// Defines window.S88DawGrid: a function of the page's helpers (g).
+(function () {
+'use strict';
+const { h, icon } = window.S88Plain, GAP = 10, PITCH = 92, HEAD = 34, PADX = 12, PADY = 11, MOST = 3, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** how many cells a control takes, across and down, in R rows */
+const size = (e, R) => e.matches('.pc-fd') ? [1, R] : e.matches('.pc-bars') ? [clamp(Math.ceil(e.children.length * 29 / PITCH), 1, 7), R] : e.matches('.pc-pad') ? [2, Math.min(2, R)] : e.matches('.g-cube') ? [3, R] : e.matches('.pl-knob') || e.querySelector('.sw') ? [1, 1] : [2, 1];
+/** each control's place in N columns, along the rows: [[column, row, across, down]], or null when they need more than R rows. deep: no limit */
+function place(list, n, R, deep) {
+  const full = new Set(), out = [], key = (c, r) => c + ',' + r; let rows = 0;
+  for (const e of list) { let [w, d] = size(e, R), got = null; w = Math.min(w, n); if (!deep && d > R) return null;
+    for (let r = 0; r < (deep ? 99 : R - d + 1) && !got; ++r) for (let c = 0; c + w <= n && !got; ++c) { let ok = true; for (let x = 0; x < w && ok; ++x) for (let y = 0; y < d && ok; ++y) if (full.has(key(c + x, r + y))) ok = false; if (ok) got = [c, r]; }
+    if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
+  return Object.assign(out, { rows });
+}
+/** the fewest columns that hold them */
+const columns = (list, R) => { let n = list.length ? 1 : 0; while (n && n < 60 && !place(list, n, R)) n++; return n; };
+
+window.S88DawGrid = g => {
+const { U, paint } = g, open = id => U.open.has(id);
+/** settings as window.S88Controls.modules makes them, as sections: [{name, list}]. have: what is shown already, and is not shown again */
+const parts = (groups, have = []) => { const had = new Set(have.map(e => e && e.dataset && (e.dataset.k || (e.querySelector('[data-k]') || { dataset: {} }).dataset.k)).filter(Boolean)), out = [];
+  for (const q of groups.flat().filter(Boolean)) for (const m of q.matches('.pc-mod') ? [q] : q.querySelectorAll('.pc-mod')) { let l = [...m.querySelector('.kn').children].filter(e => !had.has(e.dataset.k || (e.querySelector('[data-k]') || { dataset: {} }).dataset.k)); if (!l.length) continue;
+    const bars = l.filter(e => e.matches('.pc-bar')); if (bars.length > 1) l = l.filter(e => !bars.includes(e)).concat(h('div', { class: 'pc-bars' }, bars)); l.forEach(e => { if (e.querySelector && e.querySelector('.pc-cube') && !e.matches('.pl-knob')) { e.classList.add('g-cube'); e.removeAttribute('style'); } });
+    const t = m.querySelector('h4'), n = t ? t.textContent : '', up = q !== m && q.querySelector('h3') ? q.querySelector('h3').textContent : ''; out.push({ name: n, of: up, list: l }); }
+  return out; };
+/** the button every module with more to show has, in the same place in each */
+const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g-more', 'data-k': 'open' + id, 'aria-expanded': String(open(id)), 'aria-label': (open(id) ? 'Less of ' : 'More of ') + of, onclick: () => { if (open(id)) U.open.delete(id); else { U.open.add(id); requestAnimationFrame(() => requestAnimationFrame(() => { const e = document.querySelector(`[data-card="${CSS.escape(id)}"]`), b = e && e.parentElement; if (!b) return; const r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.right > q.right - 20) b.scrollLeft += Math.min(r.left - q.left - 20, r.right - q.right + 20); })); } paint(); } }, open(id) ? 'Less' : 'More', icon(open(id) ? 'back1' : 'fwd', 12));
+
+/** lay modules out in BODY. A module: {id, name, title (in place of the name, an element), icon, acts, actsW, off, cls, attrs, sections, last}, or {el, w} for a
+ *  thing with no card of its own. A section: {name, list, body: element or (width, height) => element, w: [least, wanted, most]}. The first
+ *  is always shown. more: a function that gives the rest, asked for when it is open. last: how many of the first's controls, from the end, are always shown. extra: controls for the
+ *  first where it has cells to spare. most: columns of controls when closed */
+function lay(body, mods) {
+  mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (W < 40) return;
+  const phone = W < 640, N = phone ? 4 : Math.max(8, Math.round((W + GAP) / PITCH)), pitch = (W + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
+  const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
+    const is = open(m.id), first = m.sections[0], list = (first.list || []).filter(Boolean), most = m.most || MOST; let show = list, cut = false;
+    if (!is && list.length && columns(list, R) > most) { const keep = m.last ? list.slice(-m.last) : [], rest = m.last ? list.slice(0, -m.last) : list; let n = rest.length; while (n > 1 && columns(rest.slice(0, n).concat(keep), R) > most) n--; show = rest.slice(0, n).concat(keep); cut = true; }
+    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? s.w || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text + GAP) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
+    return { m, is, shown, can: cut || is || !!m.more || m.sections.length > 1 }; });
+  // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants
+  const flex = all.flatMap(a => a.m.el ? [Object.assign(a, { b: a.w })] : a.shown.filter(s => s.b[0])); flex.forEach(f => { f.cur = f.b[0] + (f.over || 0); });
+  const units = a => a.m.el ? a.cur : a.shown.reduce((n, s) => n + s.cols + (s.b[0] ? s.cur : 0), 0), total = () => all.reduce((n, a) => n + units(a), 0);
+  if (!phone) { const want = () => flex.filter(f => f.cur < f.b[1]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0], grow = () => flex.filter(f => f.cur < f.b[2]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0];
+    if (total() > N) flex.forEach(f => { f.cur = Math.max(f.cur, f.b[1]); }); for (let f = 0; total() < N && (f = want() || grow());) f.cur++;
+    for (let i = 0; total() < N && all.length; ++i) { const a = all[all.length - 1 - i % all.length]; if (a.m.el) a.cur++; else { const s = a.shown[a.shown.length - 1]; if (s.b[0]) s.cur++; else s.cols++; } } }
+  // cells that are left in a module's first section take its extras, while they add no row
+  if (!phone) for (const a of all) if (!a.is) for (const e of a.m.extra || []) { const s = a.shown[0], l = s.l.concat(e); if (e && !s.b[0] && place(l, s.cols, R)) s.l = l; }
+  body.classList.add('grid-lay'); body.classList.toggle('phone', phone); body.style.setProperty('--g-r', R); body.style.gridTemplateColumns = phone ? `repeat(${N}, minmax(0, 1fr))` : `repeat(${total()}, ${(pitch - GAP).toFixed(3)}px)`;
+  body.dataset.cols = String(N); body.dataset.rows = String(R);
+  const cells = (l, n) => { const at = place(l, Math.max(1, n), R, phone) || place(l, Math.max(1, n), R, true); return h('div', { class: 'g-cells', style: { 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => { const [c, r, w, d] = at[i]; e.style.gridArea = `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; })); };
+  const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht)) : b, put = [];
+  for (const a of all) { const { m } = a; let n = Math.max(1, units(a));
+    if (phone) n = m.el ? (m.w[0] < 3 ? 2 : 4) : (a.is || a.shown.some(s => s.b[0] > 2)) ? 4 : clamp(a.shown.reduce((k, s) => k + s.cols + s.b[0], 0), 2, 4);
+    if (m.el) { const e = draw(m.el, px(n), phone ? 190 : H); e.classList.add('g-el'); if (m.tall) e.classList.add('g-tall'); put.push([e, n]); continue; }
+    const acts = [a.can && moreButton(m.id, m.name), ...(m.acts || [])].filter(Boolean), secs = a.shown.map((s, i) => { const w = phone ? n : s.cols + (s.b[0] ? s.cur : 0), bw = s.b[0] ? (phone ? Math.max(1, n - s.cols) : s.cur) : 0, wide = phone && bw && s.cols > 1, inner = (phone ? px(n) : px(n) * w / n) - 2 * PADX, bodyW = !s.b[0] ? 0 : wide || !s.cols ? inner : inner * bw / (bw + s.cols) - 6;
+      return h('section', { class: 'g-sec' + (s.s.off ? ' off' : ''), style: { flex: `${w} 1 0`, 'min-width': 0 }, 'aria-label': i ? (s.s.of ? s.s.of + ', ' : '') + (s.s.name || m.name) : null }, h('header', null, i ? h('h4', { title: s.s.of || null }, s.s.name || s.s.of || '') : [m.title || h('h3', null, m.icon && icon(m.icon, 19), h('span', null, m.name)), h('span', { class: 'g-acts' }, acts)]),
+        h('div', { class: 'g-in' + (wide ? ' down' : '') }, s.b[0] > 0 && h('div', { class: 'g-body', style: phone ? { height: '210px', flex: '1 1 0' } : { flex: `0 0 ${bodyW.toFixed(1)}px` } }, draw(s.s.body, bodyW, phone ? 210 : room)), s.l.length > 0 && cells(s.l, phone ? (bw && !wide ? s.cols : n) : s.cols))); });
+    put.push([h('div', Object.assign({ class: 'card g-mod' + (a.is ? ' open' : '') + (m.off ? ' off' : '') + (m.cls ? ' ' + m.cls : ''), role: 'group', 'aria-label': m.name, 'data-card': m.id }, m.attrs || {}), secs), n]); }
+  if (phone) { let at = 0, row = []; const end = () => { if (row.length && at < 4) row[row.length - 1][1] += 4 - at; at = 0; row = []; }; for (const q of put) { if (at + q[1] > 4) end(); row.push(q); at += q[1]; } end(); }
+  body.append(...put.map(([e, n]) => { e.style.gridColumn = 'span ' + n; return e; })); put.forEach(([e]) => { if (e.tagName === 'CANVAS') e.style.width = '100%'; });
+  const edge = () => { body.classList.toggle('beyond', !phone && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); }; body.addEventListener('scroll', edge, { passive: true }); edge();
+}
+return { lay, parts, open, moreButton };
+};
+window.S88DawGrid.place = place; window.S88DawGrid.columns = columns;
+})();

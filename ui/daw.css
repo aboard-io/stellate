@@ -66,8 +66,8 @@ body.pl { background: var(--pl-ground) }
 .pl .rec[aria-pressed=true] { background: var(--pl-hot); color: #fff }
 .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pl-hot) } .rec[aria-pressed=true] .dot { background: #fff }
 
-.draw { flex: none; height: 348px; background: #f6f7f7; border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
-.draw.tall { height: clamp(348px, 46vh, 480px) } .draw.low { height: 296px } .draw.shut { height: 58px }
+.draw { flex: none; height: clamp(372px, 46vh, 540px); background: #f6f7f7; border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
+.draw.shut { height: 58px }
 .dtop { flex: none; display: flex; align-items: center; gap: 12px; padding: 11px 20px 9px; min-height: 58px }
 .dtop h2 { margin: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px }
 .dtop .sp { flex: 1 }
@@ -83,14 +83,12 @@ body.pl { background: var(--pl-ground) }
 .sound .kind { position: absolute; left: 14px; top: 12px; display: flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--c) 82%, #000); border-radius: 9px; padding: 3px 10px 3px 6px; z-index: 1 } .sound .kind span, .withic span, .browse li button > span:first-child { display: grid } .withic { display: flex; gap: 7px; align-items: center }
 .sound canvas { position: absolute; left: 0; top: 0; width: 100%; height: 62%; opacity: .95 }
 .sound strong { font-size: 21px; line-height: 1.2; font-weight: 700; position: relative } .sound small { font-size: 14px; position: relative; display: flex; gap: 5px; align-items: center }
-.pads { display: grid; grid-template-columns: repeat(4, 104px); grid-auto-rows: 1fr; gap: 8px; flex: none }
 .pl .padb { border-radius: 11px; min-height: 52px; font-weight: 600; background: linear-gradient(#fff, #e9ecec); box-shadow: var(--pl-lift); padding: 4px 6px; overflow: hidden; text-overflow: ellipsis }
 .pl .padb:active { transform: translateY(1px); box-shadow: var(--pl-sunk) } .pl .padb[aria-pressed=true] { background: var(--c); color: #fff }
 .roll { flex: 1; min-width: 0; overflow: auto; border-radius: 12px; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px var(--pl-line); position: relative; overscroll-behavior: contain }
 .roll canvas { display: block; touch-action: none }
 .side { width: 222px; flex: none; display: flex; flex-direction: column; gap: 9px; overflow: auto; padding: 1px 2px }
 .side label { display: block; font-size: 13px; font-weight: 600 } .side p { margin: 0; color: var(--pl-soft); font-size: 13px }
-.chord { width: 124px; align-items: stretch; text-align: center; padding: 10px }
 .pl .chord > button { flex: 1; border-radius: 10px; font-size: 24px; font-weight: 700; min-height: 78px } .pl .chord > button:hover { background: #eef0f0 }
 .chord .row { display: flex; align-items: center; justify-content: space-between; color: var(--pl-soft); font-size: 13px }
 .chord svg.k { width: 100%; height: 38px; margin: 4px 0 6px }
@@ -98,19 +96,11 @@ body.pl { background: var(--pl-ground) }
 .pl .lamp { min-height: 26px; min-width: 28px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--pl-soft); background: linear-gradient(#f4f6f6, #e2e6e6); box-shadow: 0 1px 2px rgba(24,30,34,.35), 0 1px 0 #fff inset }
 .pl .lamp[aria-pressed=true] { color: #1c1e21; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--l) 45%, #fff), var(--l) 78%) !important; box-shadow: 0 0 9px 1px color-mix(in srgb, var(--l) 75%, transparent), 0 0 0 1px color-mix(in srgb, var(--l) 72%, #000) !important }
 .pl .lamp.big { min-height: 34px; padding: 0 14px; font-size: 14px }
-/* a channel: its fader and lamps, and its EQ, gate and compressor beside them when it is open */
-.strip { flex-direction: row; gap: 14px; padding: 10px 12px } .ch { width: 126px; flex: none; display: flex; flex-direction: column; gap: 7px } .ch .top { display: flex; align-items: center; gap: 2px } .pl .opens { min-width: 26px; min-height: 26px; padding: 0 5px !important } .ch .mid { flex: 1; min-height: 0; display: flex; justify-content: space-between } .ch .fd { display: flex; min-height: 0 }
-.rt { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 76px } .lamps { display: flex; flex-direction: column; gap: 5px; align-self: stretch } .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
-.pl .strip .nm { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 26px; padding: 0 2px }
-.smod { flex: none; display: flex; align-items: center; gap: 12px; padding-left: 14px; border-left: 1px solid var(--pl-line) } .smod:has(> h4) { flex-direction: column; align-items: stretch; gap: 0 } .smod h4 { margin: 0; font-size: 14px; font-weight: 700 } .smod.out > :not(h4) { opacity: .45 } .card > .smod { flex: 1; border: 0; padding: 0 }
 .eqpic { display: block; flex: none; border-radius: 9px; background: #f7f8f8; box-shadow: var(--pl-sunk); overflow: hidden } .eqpic text { font: 600 10px "Avenir Next", system-ui, sans-serif; fill: var(--pl-soft) }
-.songout { display: flex; flex: 1; gap: 14px; align-items: stretch; min-height: 0 }
 /* a modelled instrument, drawn */
 .inst h3 small { font-weight: 500; font-size: 13px; color: var(--pl-soft); max-width: 480px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pics { flex: 1; min-height: 0; display: flex; gap: 10px }
-.pl .mp { --screen-bg: #f4f6f6; --b1: 0; --ink: #1c1e21; --sans: "Avenir Next", system-ui, sans-serif; --red: #d23b1e; --amber: #eaa21c; --blue: #3566bf; --mp-on: var(--c); height: 100%; border: 0; border-radius: 10px } .tall .sound { width: 214px } .mp-near { width: 480px } .mp-far { width: 200px }
-.micset { display: grid; grid-template-columns: auto 1fr; gap: 14px 12px; align-items: center; width: 330px; flex: 1; align-content: center; font-size: 13px } .micset b { font-weight: 600 } .micset p { grid-column: 1 / 3; margin: 0; color: var(--pl-soft) } .micset .pl-seg { justify-self: start } .pl .micset .pl-seg button { padding: 0 10px }
-/* more of anything stands beside what is there, and never under it */
-.body .mods { max-width: none !important; display: flex; flex: 1; min-height: 0 } .body .pc-mods { border: 0; padding: 0; max-width: none } .body .pc-mods > div { flex-wrap: nowrap; height: 100% } .body .pc-mod { padding: 5px 8px 6px; flex: none; max-width: none; display: flex; flex-direction: column } .body .pc-mod h4 { margin: 0 4px 2px } .card:has(> .mods) { min-width: max-content }
+.pl .mp { --screen-bg: #f4f6f6; --b1: 0; --ink: #1c1e21; --sans: "Avenir Next", system-ui, sans-serif; --red: #d23b1e; --amber: #eaa21c; --blue: #3566bf; --mp-on: var(--c); height: 100%; border: 0; border-radius: 10px } 
+.micset { display: grid; gap: 12px; align-content: center; height: 100%; font-size: 13px } .micset b { font-weight: 600 } .micset p { margin: 0; color: var(--pl-soft) } .micset .pl-seg { justify-self: start } .pl .micset .pl-seg button { padding: 0 10px }
 .strip.on { background: var(--tint) }
 .moves { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 10px; flex: 1; grid-auto-rows: 1fr }
 .pl .move { border-radius: 13px; font-size: 16px; font-weight: 600; background: linear-gradient(#fff, #e6e9e9); box-shadow: var(--pl-lift); touch-action: none; user-select: none; -webkit-user-select: none; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center }
@@ -152,16 +142,15 @@ body.pl { background: var(--pl-ground) }
   .bar { height: auto; grid-template-columns: 1fr auto; padding: 8px 10px; gap: 8px } .bar > div:nth-child(2) { grid-row: 2; grid-column: 1 / 3; justify-content: center } .lcd > * { padding: 0 10px !important }
   .pl .play { min-height: 44px } .work { padding: 0 8px 10px } .arr { grid-template-columns: 124px 1fr } .head { grid-template-columns: 26px 1fr auto; gap: 2px 6px; padding: 0 5px } .head .tile { width: 26px; height: 26px } .pl .head .name { font-size: 13px }
   .pl .head .s { display: none } .grid .head { grid-template-columns: 26px 1fr }  .grid .head .btns { display: none }
-  .draw, .draw.low, .draw.tall { height: 392px } .dtop { flex-wrap: wrap; padding: 9px 10px; gap: 8px } .dtop h2, .dtop .sp { display: none } .draw.shut { height: 62px; overflow: hidden } .pl .pl-seg button { padding: 0 8px } .dtop > button { display: none }
-  .body { padding: 4px 10px 14px } .body.stack, .low .body { flex-direction: column } .pl .sound { width: 210px } .pl .tall .sound { width: 150px } .mp-near { width: 300px } .mp-far { width: 150px } .inst h3 small { max-width: 270px } .side { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible } .roll { min-height: 230px } .pads { grid-template-columns: repeat(4, 1fr) }
+  .draw { height: clamp(392px, 62vh, 620px) } .dtop { flex-wrap: wrap; padding: 9px 10px; gap: 8px } .dtop h2, .dtop .sp { display: none } .draw.shut { height: 62px; overflow: hidden } .pl .pl-seg button { padding: 0 8px } .dtop > button { display: none }
+  .body { padding: 4px 10px 14px } .body.stack { flex-direction: column } .side { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible } .roll { min-height: 230px }
   .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .browse { grid-template-columns: 124px 1fr } .hide-s { display: none !important }
 }
-.cubecard { width: 290px; flex: none; padding: 6px }
 /* a wave's shape and time (ui/daw-moves.js) */
 .mvpick { display: flex; gap: 6px; padding: 4px } .mvpick .pl-pick { flex: 1; min-width: 0; min-height: 30px; font-size: 13px } .mvpop { width: 250px; padding: 0 6px 6px } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
 
 /* the note editor (ui/daw-notes.js): a toolbar, the names, the grid, and how loud under it; the names, the bars and the loudness stay as it scrolls */
-.draw.notes { height: clamp(380px, 54vh, 600px) } .body.stack { flex-direction: column; gap: 9px; overflow: hidden; padding-bottom: 14px }
+.body.stack { flex-direction: column; gap: 9px; overflow: hidden; padding-bottom: 14px }
 .nebar { display: flex; align-items: center; gap: 10px; flex: none; font-size: 13px } .nebar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 } .nebar .sp { flex: 1 } .nebar .pl-seg button { min-width: 38px; min-height: 34px; padding: 0 9px }
 .pl .nebar [aria-label=Tools] button[aria-pressed=true] { background: var(--c); color: #fff } .netip { color: var(--pl-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .netip b { color: var(--pl-ink); font-weight: 600 }
 .nemid { flex: 1; min-height: 0; display: flex; gap: 14px } .nei { position: relative; display: grid; grid-template-columns: var(--kw) max-content; width: max-content; min-width: 100% } .ne canvas { display: block } .ner { position: sticky; top: 0; z-index: 2 }
@@ -172,4 +161,25 @@ body.pl { background: var(--pl-ground) }
 .pl .nekey { display: block; width: 100%; height: var(--rh); padding: 0 5px 0 0; font-size: 10px; font-weight: 600; text-align: right; border-bottom: 1px solid #e4e7e7; box-sizing: border-box; border-radius: 0 } .pl .nekey.bl { width: 62%; background: #34373b; border-radius: 0 3px 3px 0 }
 .nep { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pl-hot); display: none; pointer-events: none; z-index: 2 } .side .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .pl .side .two .pl-b { padding: 0 6px !important; min-height: 32px; font-size: 13px }
 @media (max-width: 1100px) { .netip { display: none } }
-@media (max-width: 720px) { .draw.notes { height: min(560px, 68vh) } .nebar { overflow-x: auto; gap: 8px } .nebar > * { flex: none } .nemid { flex-direction: column; gap: 8px } .nemid .side { flex: none; flex-wrap: nowrap; overflow-x: auto; align-items: center } .nemid .side > * { flex: none } .nemid .side p { width: 190px } .nemid .side .two { display: flex } .nebar .sp { display: none } }
+@media (max-width: 720px) { .nebar { overflow-x: auto; gap: 8px } .nebar > * { flex: none } .nemid { flex-direction: column; gap: 8px } .nemid .side { flex: none; flex-wrap: nowrap; overflow-x: auto; align-items: center } .nemid .side > * { flex: none } .nemid .side p { width: 190px } .nemid .side .two { display: flex } .nebar .sp { display: none } }
+
+/* the editor's grid (ui/daw-grid.js): modules on equal columns, controls in equal cells. What is in a cell never sets its size */
+.grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 10px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
+.grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }
+.grid-lay > * { min-width: 0; scroll-snap-align: start; box-sizing: border-box } .pl .grid-lay > .g-el { width: 100%; height: 100% } .phone > .g-el { height: 190px !important } .phone > .g-el.g-tall { height: 380px !important }
+.card.g-mod { flex-direction: row; padding: 11px 0; overflow: hidden } .phone > .g-mod { overflow: visible; flex-wrap: wrap; row-gap: 14px } .phone > .g-mod > .g-sec { flex: 1 0 100% !important }
+.g-sec { display: flex; flex-direction: column; padding: 0 12px } .g-sec + .g-sec { padding-left: 11px; border-left: 1px solid var(--pl-line) } .phone .g-sec + .g-sec { border-left: 0; padding-left: 12px }
+.g-sec > header { flex: none; height: 26px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px } .g-sec h3, .g-sec h4 { margin: 0; min-height: 0; font-size: 15px; font-weight: 700; display: flex; gap: 7px; align-items: center; justify-content: flex-start; min-width: 0 } .g-sec h4 { font-size: 13px; color: var(--pl-soft); white-space: nowrap }
+.g-sec h3 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .g-acts { display: flex; align-items: center; gap: 4px; flex: none } .pl .g-acts .pl-b { min-height: 26px; min-width: 26px; padding: 0 6px !important; font-size: 13px } .pl .g-more { color: var(--pl-soft); gap: 3px } .pl .g-more:hover { color: var(--pl-ink) }
+.g-in { flex: 1; min-height: 0; display: flex; gap: 12px } .g-in.down { flex-direction: column } .g-in.down > .g-body { width: 100%; flex: none !important } .g-body { min-width: 0; min-height: 0; display: flex; flex-direction: column } .g-body > * { flex: 1; min-height: 0; min-width: 0 }
+.g-cells { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 0 } .g-cells > * { min-width: 0; min-height: 0; align-self: center; justify-self: center; max-width: 100% } .g-sec.off .g-cells, .g-sec.off .g-body, .g-mod.off .g-cells, .g-mod.off .g-body { opacity: .45 }
+.pl .g-cells .pl-knob { width: 100% !important; gap: 3px } .pl .g-cells .pl-knob svg { width: 60px; height: 60px } .pl .g-cells .pl-knob.sL svg { width: 70px; height: 70px } .pl .g-cells .pl-knob.sS svg { width: 52px; height: 52px } .pl .g-cells .pl-knob.look b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.g-cells .pc-fd { height: 100%; align-self: stretch; width: 100% } .g-cells .pc-sl { width: calc(100% - 14px) } .g-cells .pc-pad { width: calc(100% - 12px); height: 100% } .g-cells .pc-pad .way { height: auto; flex: 1 } .g-cells .pc-bars { display: flex; gap: 3px; height: 100%; width: 100%; justify-content: center } .g-cells .pc-bar .way { height: auto; flex: 1 } .g-cells .g-cube { width: 100%; height: 100% }
+.g-cells label, .g-cells .fld { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 7px !important; width: calc(100% - 10px) !important; min-width: 0; max-width: none; min-height: 0; font-size: 13px !important; font-weight: 600 } .g-cells label .pl-pick, .g-cells .fld .pl-in { width: 100% !important; max-width: none } .g-cells .fld b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .sw { width: 46px; height: 27px; border-radius: 14px; background: #b9bfc0; padding: 3px; box-shadow: var(--pl-sunk) } .sw i { display: block; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 3px rgba(0,0,0,.4) } .pl .sw[aria-checked=true] { background: var(--c, var(--pl-ink)) } .sw[aria-checked=true] i { margin-left: 19px }
+.g-list { display: flex; flex-direction: column; gap: 8px; justify-content: center } .g-list.words { justify-content: flex-start } .g-list p { margin: 0; color: var(--pl-soft); font-size: 13px } .g-list > .pl-b { flex: none; width: 100% } .g-list > .pl-seg { flex: none } .g-read { overflow: auto; font-size: 13px }
+.pl .g-add { border: 2px dashed #c3caca; border-radius: 13px; background: none; color: var(--pl-soft); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px } .pl .g-add:hover { color: var(--pl-ink); border-color: #929a9b; background: #fff }
+/* what is drawn in a module */
+.pads { display: grid; grid-auto-rows: 1fr; gap: 8px } .card.chord { align-items: stretch; text-align: center; padding: 10px } .ch, .songout { display: flex; gap: 6px; justify-content: space-between } .ch .rt { flex: 0 1 78px; min-width: 0 } .pl .lamps .pl-b, .pl .lamps button { min-width: 0; padding: 0 4px; margin: 0; width: 100%; box-sizing: border-box } .fd { display: flex; min-height: 0 } .songout .g-list { flex: 1; min-width: 0 }
+.strip .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 26px } .pl .strip .nm { padding: 0 } .rt { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; width: 84px } .lamps { display: flex; flex-direction: column; gap: 6px; align-self: stretch } .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.eqpic svg { display: block } .pics svg { flex: 2 1 0; min-width: 0; width: 100% } .pics .mp-far { flex: 1 1 0 } .vside { display: flex; flex-direction: column } .vside .vthings { width: auto } .vside > .pl-b { flex: none } canvas.stage { aspect-ratio: auto; object-fit: contain } .chord { min-width: 0 }
