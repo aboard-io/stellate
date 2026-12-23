@@ -2026,7 +2026,7 @@ acid_box.patterns = [
 # DRUMS
 drums.kit = [
   {
-    name: "CLUB KICK", "filter": 0, drive: 20, level: 68, gain: 0.26, note: 36,
+    name: "CLUB KICK", "filter": 0, drive: 20, level: 68, gain: 1.38, note: 36,
     ops: [
       {
         "type": "DRUM", wave: 1, pos: 50, fixed: 1, keytrack: 0, env: {a: 0, d: 450, s: 0, r: 120}, table: "",
@@ -2037,7 +2037,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB SNARE", "filter": 0, level: 68, gain: 0.26, note: 38,
+    name: "CLUB SNARE", "filter": 0, level: 68, gain: 1.38, note: 38,
     ops: [
       {
         "type": "DRUM", wave: 3, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 260, s: 0, r: 120}, table: "",
@@ -2048,7 +2048,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB CLAP", "filter": 0, level: 68, gain: 0.26, note: 39,
+    name: "CLUB CLAP", "filter": 0, level: 68, gain: 1.38, note: 39,
     ops: [
       {
         "type": "DRUM", wave: 7, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 280, s: 0, r: 100}, table: "",
@@ -2059,7 +2059,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB HAT", "filter": 0, level: 68, gain: 0.26, note: 42, choke: 1,
+    name: "CLUB HAT", "filter": 0, level: 68, gain: 1.38, note: 42, choke: 1,
     ops: [
       {
         "type": "SAMPLE", level: 50, sample: "BOOM HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150},
@@ -2073,7 +2073,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB OPEN", "filter": 0, level: 68, gain: 0.26, note: 46, choke: 1,
+    name: "CLUB OPEN", "filter": 0, level: 68, gain: 1.38, note: 46, choke: 1,
     ops: [
       {
         "type": "SAMPLE", level: 50, sample: "BOOM OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150},
@@ -2087,7 +2087,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB TOM", "filter": 0, level: 68, gain: 0.26, note: 45,
+    name: "CLUB TOM", "filter": 0, level: 68, gain: 1.38, note: 45,
     ops: [
       {
         "type": "DRUM", wave: 4, pos: 55, fixed: 1, keytrack: 0, env: {a: 0, d: 350, s: 0, r: 120}, table: "",
@@ -2098,7 +2098,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB RIM", "filter": 0, level: 68, gain: 0.26, note: 37,
+    name: "CLUB RIM", "filter": 0, level: 68, gain: 1.38, note: 37,
     ops: [
       {
         "type": "DRUM", wave: 6, pos: 70, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50,
@@ -2109,7 +2109,7 @@ drums.kit = [
     ],
   },
   {
-    name: "CLUB RIDE", "filter": 0, level: 68, gain: 0.26, note: 56,
+    name: "CLUB RIDE", "filter": 0, level: 68, gain: 1.38, note: 56,
     ops: [
       {
         "type": "SAMPLE", level: 80, sample: "POWER RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150},
