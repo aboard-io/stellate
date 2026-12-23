@@ -54,7 +54,14 @@ function fold(song, most = MAX) {
   /** @param {any} p @param {number} d */
   const trim = (p, d) => { if (p) p.gain = round1(clamp((p.gain || 0) + d, -24, 24)); return p; };
   /** @param {number} t @returns {number[]} */
-  const padsOf = t => { /** @type {Set<number>} */ const u = new Set(); for (const p of s.tracks[t].patterns) { for (const x of p.notes || []) u.add(((x.n % 8) + 8) % 8); for (const v of (p.subs || [])) for (const vr of v.vars || []) for (const x of vr.notes || []) u.add(((x.n % 8) + 8) % 8); } return [...u].sort((a, b) => a - b); };
+  // (a kit's length and the pad a note plays: as M.padsOf and M.padOf; two tracks fold only without other sounds, so the
+  // track's own kit is the longest)
+  /** @param {number} t */
+  const kitLen = t => Math.max(8, Math.min(16, (s.tracks[t].kit || []).length));
+  /** @param {number} n @param {number} len */
+  const padOf = (n, len) => ((n % len) + len) % len;
+  /** @param {number} t @returns {number[]} */
+  const padsOf = t => { const len = kitLen(t); /** @type {Set<number>} */ const u = new Set(); for (const p of s.tracks[t].patterns) { for (const x of p.notes || []) u.add(padOf(x.n, len)); for (const v of (p.subs || [])) for (const vr of v.vars || []) for (const x of vr.notes || []) u.add(padOf(x.n, len)); } return [...u].sort((a, b) => a - b); };
   /** @param {number} b */
   const remove = b => {
     s.tracks.splice(b, 1);
@@ -76,7 +83,7 @@ function fold(song, most = MAX) {
     if (A.mode !== 3 || B.mode !== 3 || (A.div || 1) !== (B.div || 1) || soundsOf(a).length || soundsOf(b).length) return null;
     // (a mangle that is off comes along, its NOTE moved to the pad; one that plays would write onto the wrong pads)
     if (B.patterns.some(p => (p.mangles || []).some(m => m.on !== 0) || (p.lanes || []).length || (p.subs || []).length)) return null;
-    const pa = padsOf(a), pb = padsOf(b), free = [0, 1, 2, 3, 4, 5, 6, 7].filter(k => !pa.includes(k));
+    const pa = padsOf(a), pb = padsOf(b), free = Array.from({ length: kitLen(a) }, (_, k) => k).filter(k => !pa.includes(k));
     if (pb.length > free.length) return null;
     /** @type {Record<number, number>} */ const map = {}; pb.forEach((k, i) => { map[k] = free[i]; });
     const U = used();
@@ -101,7 +108,7 @@ function fold(song, most = MAX) {
   function padsMerge(a, b, plan) {
     const A = s.tracks[a], B = s.tracks[b], d = dB(level(b), level(a));
     const chokes = new Set((A.kit || []).map(p => /** @type {number} */ (p.choke || 0)).filter(c => c > 0));
-    const kitA = A.kit || (A.kit = []), kitB = B.kit || [];
+    const kitA = A.kit || (A.kit = []), kitB = B.kit || [], lenB = kitLen(b);
     /** @param {number} c */
     const nextChoke = c => { let k = c; while (chokes.has(k) && k < 16) k++; return k; };
     /** @type {Record<number, number>} */ const chokeMap = {};
@@ -111,9 +118,9 @@ function fold(song, most = MAX) {
       kitA[to] = p;
     }
     /** @param {Note} x @returns {Note} */
-    const remap = x => Object.assign({}, x, { n: plan.map[((x.n % 8) + 8) % 8] });
+    const remap = x => Object.assign({}, x, { n: plan.map[padOf(x.n, lenB)] });
     /** @param {Pattern} q */
-    const remapMangles = q => { (q.mangles || []).forEach(m => { if (m.p && typeof m.p.note === 'number') { const k = ((m.p.note % 8) + 8) % 8; if (plan.map[k] != null) m.p.note = plan.map[k]; } }); };
+    const remapMangles = q => { (q.mangles || []).forEach(m => { if (m.p && typeof m.p.note === 'number') { const k = padOf(m.p.note, lenB); if (plan.map[k] != null) m.p.note = plan.map[k]; } }); };
     for (const [qa, qb] of plan.combos) {
       const P = B.patterns[qb]; // (a combo always has b's pattern: qb >= 0)
       if (qa < 0) { const q = clone(P); q.notes = q.notes.map(remap); remapMangles(q); q.name = String(q.name || 'B').slice(0, 16); A.patterns.push(q); continue; }

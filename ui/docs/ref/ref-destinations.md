@@ -545,6 +545,118 @@ Table: Controls of PADS
 | **PAD 8 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND A**. |
 | **PAD 8 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND B**. |
 | **PAD 8 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND C**. |
+| **PAD 9 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 9 MUTE** in whole steps. |
+| **PAD 10 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 10 MUTE** in whole steps. |
+| **PAD 11 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 11 MUTE** in whole steps. |
+| **PAD 12 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 12 MUTE** in whole steps. |
+| **PAD 13 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 13 MUTE** in whole steps. |
+| **PAD 14 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 14 MUTE** in whole steps. |
+| **PAD 15 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 15 MUTE** in whole steps. |
+| **PAD 16 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 16 MUTE** in whole steps. |
+| **PAD 9 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 9 LEVEL**. |
+| **PAD 9 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 9 PAN**. |
+| **PAD 9 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 9 SEND A**. |
+| **PAD 9 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 9 SEND B**. |
+| **PAD 9 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 9 SEND C**. |
+| **PAD 10 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 10 LEVEL**. |
+| **PAD 10 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 10 PAN**. |
+| **PAD 10 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 10 SEND A**. |
+| **PAD 10 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 10 SEND B**. |
+| **PAD 10 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 10 SEND C**. |
+| **PAD 11 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 11 LEVEL**. |
+| **PAD 11 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 11 PAN**. |
+| **PAD 11 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 11 SEND A**. |
+| **PAD 11 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 11 SEND B**. |
+| **PAD 11 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 11 SEND C**. |
+| **PAD 12 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 12 LEVEL**. |
+| **PAD 12 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 12 PAN**. |
+| **PAD 12 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 12 SEND A**. |
+| **PAD 12 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 12 SEND B**. |
+| **PAD 12 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 12 SEND C**. |
+| **PAD 13 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 13 LEVEL**. |
+| **PAD 13 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 13 PAN**. |
+| **PAD 13 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 13 SEND A**. |
+| **PAD 13 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 13 SEND B**. |
+| **PAD 13 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 13 SEND C**. |
+| **PAD 14 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 14 LEVEL**. |
+| **PAD 14 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 14 PAN**. |
+| **PAD 14 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 14 SEND A**. |
+| **PAD 14 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 14 SEND B**. |
+| **PAD 14 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 14 SEND C**. |
+| **PAD 15 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 15 LEVEL**. |
+| **PAD 15 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 15 PAN**. |
+| **PAD 15 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 15 SEND A**. |
+| **PAD 15 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 15 SEND B**. |
+| **PAD 15 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 15 SEND C**. |
+| **PAD 16 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 16 LEVEL**. |
+| **PAD 16 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 16 PAN**. |
+| **PAD 16 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 16 SEND A**. |
+| **PAD 16 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 16 SEND B**. |
+| **PAD 16 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 16 SEND C**. |
+| **PAD 1 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 1 TUNE**. |
+| **PAD 1 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 1 TONE**. |
+| **PAD 1 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 1 SNAP**. |
+| **PAD 1 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 1 DECAY**. |
+| **PAD 2 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 2 TUNE**. |
+| **PAD 2 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 2 TONE**. |
+| **PAD 2 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 2 SNAP**. |
+| **PAD 2 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 2 DECAY**. |
+| **PAD 3 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 3 TUNE**. |
+| **PAD 3 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 3 TONE**. |
+| **PAD 3 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 3 SNAP**. |
+| **PAD 3 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 3 DECAY**. |
+| **PAD 4 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 4 TUNE**. |
+| **PAD 4 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 4 TONE**. |
+| **PAD 4 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 4 SNAP**. |
+| **PAD 4 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 4 DECAY**. |
+| **PAD 5 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 5 TUNE**. |
+| **PAD 5 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 5 TONE**. |
+| **PAD 5 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 5 SNAP**. |
+| **PAD 5 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 5 DECAY**. |
+| **PAD 6 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 6 TUNE**. |
+| **PAD 6 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 6 TONE**. |
+| **PAD 6 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 6 SNAP**. |
+| **PAD 6 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 6 DECAY**. |
+| **PAD 7 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 7 TUNE**. |
+| **PAD 7 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 7 TONE**. |
+| **PAD 7 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 7 SNAP**. |
+| **PAD 7 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 7 DECAY**. |
+| **PAD 8 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 8 TUNE**. |
+| **PAD 8 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 8 TONE**. |
+| **PAD 8 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 8 SNAP**. |
+| **PAD 8 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 8 DECAY**. |
+| **PAD 9 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 9 TUNE**. |
+| **PAD 9 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 9 TONE**. |
+| **PAD 9 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 9 SNAP**. |
+| **PAD 9 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 9 DECAY**. |
+| **PAD 10 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 10 TUNE**. |
+| **PAD 10 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 10 TONE**. |
+| **PAD 10 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 10 SNAP**. |
+| **PAD 10 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 10 DECAY**. |
+| **PAD 11 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 11 TUNE**. |
+| **PAD 11 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 11 TONE**. |
+| **PAD 11 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 11 SNAP**. |
+| **PAD 11 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 11 DECAY**. |
+| **PAD 12 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 12 TUNE**. |
+| **PAD 12 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 12 TONE**. |
+| **PAD 12 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 12 SNAP**. |
+| **PAD 12 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 12 DECAY**. |
+| **PAD 13 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 13 TUNE**. |
+| **PAD 13 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 13 TONE**. |
+| **PAD 13 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 13 SNAP**. |
+| **PAD 13 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 13 DECAY**. |
+| **PAD 14 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 14 TUNE**. |
+| **PAD 14 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 14 TONE**. |
+| **PAD 14 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 14 SNAP**. |
+| **PAD 14 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 14 DECAY**. |
+| **PAD 15 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 15 TUNE**. |
+| **PAD 15 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 15 TONE**. |
+| **PAD 15 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 15 SNAP**. |
+| **PAD 15 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 15 DECAY**. |
+| **PAD 16 TUNE** | -24 to 24 | **DRUMS** operator | Moves **PAD 16 TUNE**. |
+| **PAD 16 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 16 TONE**. |
+| **PAD 16 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 16 SNAP**. |
+| **PAD 16 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 16 DECAY**. |
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [`mod.wire`](cmd-modulation.md#mod-wire), [Drum kits](../drum-kits.md).
 

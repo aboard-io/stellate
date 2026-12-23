@@ -403,7 +403,7 @@ C.defs('arrange', [
       const sc = E.sceneOf(c.s,a.k), tr = c.s.tracks[a.t];
       const pat=sc && tr?.patterns[sc.pats[a.t]];
       if (!pat || tr.mode===4) return false;
-      if (a.pad!=null) return a.lane==null && tr.mode===3 && Number.isInteger(a.pad) && a.pad>=0 && a.pad<8;
+      if (a.pad!=null) return a.lane==null && tr.mode===3 && Number.isInteger(a.pad) && a.pad>=0 && a.pad<M.padsOf(tr);
       return a.lane==null || !!pat.lanes[a.lane];
     },
     whyNot: 'Choose a pattern first',
@@ -439,11 +439,11 @@ C.defs('arrange', [
       Host.say('New notes for ' + tr.name + ': ' + name + ', ' + len + ' steps' + (len < sec.bars * spb ? ' (it loops)' : ''));
       return ops;
     } },
-  { id: 'cell.pad', args: { alone: 'bool', k: 'int', pad: 'int', t: 'int' }, label: 'A PAD IN A SECTION', icon: 'mute', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < 8 && (!a.alone || E.sceneRoom(c.s)),
+  { id: 'cell.pad', args: { alone: 'bool', k: 'int', pad: 'int', t: 'int' }, label: 'A PAD IN A SECTION', icon: 'mute', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]) && (!a.alone || E.sceneRoom(c.s)),
     whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
     on: (c, a) => !!((E.scenePads(E.sceneOf(c.s, a.k), a.t) >> a.pad) & 1),
     tip: (c, a) => ((E.scenePads(E.sceneOf(c.s, a.k), a.t) >> a.pad) & 1 ? 'Play ' : 'Drop ') + A.padName(c.s.tracks[a.t], a.pad) + (a.alone ? ' in this section only' : ' in ' + sceneName(c.s, a.k) + ' and all its repeats'),
-    gen: (c, r) => { const x = secArgs(c, r), ds = c.s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0); return x && ds.length ? Object.assign(x, { t: ds[rnd(r, ds.length)], pad: rnd(r, 8), alone: r() < 0.2 }) : null; },
+    gen: (c, r) => { const x = secArgs(c, r), ds = c.s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0); if (!x || !ds.length) return null; const t = ds[rnd(r, ds.length)]; return Object.assign(x, { t, pad: rnd(r, M.padsOf(c.s.tracks[t])), alone: r() < 0.2 }); },
     needs: c => c.s.tracks.some(t => t.mode === 3) ? null : ['track.add', { mode: 3 }],
     run: (c, a) => E.setCellPad(c.s, a.k, a.t, a.pad, !!a.alone) },
   { id: 'section.pc', args: { k: 'int', t: 'int', v: 'int' }, label: (c, a) => a.v < 0 ? 'NO CHANGE' : 'SOUND ' + (a.v + 1), icon: 'pSound', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && a.v >= -1 && a.v <= (c.s.tracks[a.t].sounds || []).length,

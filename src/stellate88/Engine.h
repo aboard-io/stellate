@@ -271,6 +271,14 @@ struct Status {
 // For tests: the notes the engine starts, in order (pos16 is the transport's, -1 for a live note while stopped)
 struct NoteLogEntry { double pos16; int t, n, v, flags; int layer = -1; }; // layer: a MANGLE operator's layer (-1 the track's own)
 
+// the strips of pads 9 to 16 of a track (Engine::padMore): what pads 1 to 8 have in the engine's own arrays
+struct PadMore {
+    struct Lane { InsertProc ins; StripEq eq; TrackStrip strip; isd::Converter conv; float dc[4] = {}; };
+    Lane at[maxPads - minPads];
+    std::vector<float> buf, key; // (maxPads - minPads) * 2 * maxBlock: their voices when split; * maxBlock: when keyed, mono
+    int conv = -1;               // the converter model they run (-1: not set yet)
+};
+
 class Engine {
 public:
     Engine();
@@ -442,8 +450,21 @@ private:
     // pads'. A COMPRESSOR or NOISE GATE may take a pad; a VOCODER's modulator (and a USER program's second input) is always the whole track. false: no key.
     // deskMasks fills the taps by this and the desk reads them by it, so what is filled is what is read
     bool keyTap(const InsertSlot& s, int& tr, int& pad) const;
-    const float* keyTapBuf(int tr, int pad) const { return pad < 0 ? &keyBuf[size_t(tr * maxBlock)] : &keyPadBuf[size_t((tr * 8 + pad) * maxBlock)]; }
+    const float* keyTapBuf(int tr, int pad) const { return pad < 0 ? &keyBuf[size_t(tr * maxBlock)] : padKey(tr, pad); }
     float renderPadVoice(Voice& v, int t, int i0, int i1);
+    // a pad's strip machinery and buffers: pads 1 to 8 from the engine's own, 9 to 16 from the track's PadMore. A pad
+    // from 8 up is only ever asked for where padsMade says it is there (padSplit and padKeyMask hold no other)
+    int padsMade(int t) const { return padMore[t].get() != nullptr ? maxPads : minPads; }
+    PadMore::Lane& padLane(int t, int p) { return padMore[t].get()->at[p - minPads]; }
+    InsertProc& padIn(int t, int p) { return p < minPads ? padIns[t][p] : padLane(t, p).ins; }
+    StripEq& padEq(int t, int p) { return p < minPads ? padEqs[t][p] : padLane(t, p).eq; }
+    TrackStrip& padStrip(int t, int p) { return p < minPads ? padStrips[t][p] : padLane(t, p).strip; }
+    isd::Converter& padConv(int t, int p) { return p < minPads ? padConvs[t][p] : padLane(t, p).conv; }
+    float* padDcOf(int t, int p) { return p < minPads ? padDc[t][p] : padLane(t, p).dc; }
+    float* padOut(int t, int p) { return p < minPads ? &padBuf[size_t((t * minPads + p) * 2 * maxBlock)] : &padMore[t].get()->buf[size_t((p - minPads) * 2 * maxBlock)]; }
+    float* padKey(int t, int p) { return p < minPads ? &keyPadBuf[size_t((t * minPads + p) * maxBlock)] : &padMore[t].get()->key[size_t((p - minPads) * maxBlock)]; }
+    const float* padKey(int t, int p) const { return const_cast<Engine*>(this)->padKey(t, p); }
+    void readyPads(PadMore& m, int t); // (off the audio thread: its lanes and buffers at the engine's rate and block)
     Voice& voiceAt(int t, int vi); // vi 0..7 the track's voices, numVoices.. its layers' (docs/STELLATE88.md 1)
     void scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, int snd, bool singing, int from, double* lastFollow);
     void voiceStatus(int t, float decay);
@@ -725,6 +746,9 @@ private:
     std::vector<float> busChBuf;               // numTracks * 2048: shared track-bus stereo EnsembleChorus ring for BFX tracks
     int busChWp[numTracks] = {};
     double busChPh[numTracks][3] = {};
+    // pads 9 to 16 of a track whose kit has them: made off the audio thread the first time a song's kit does
+    // (setSnapshot), then kept, so a song of 8 pads has neither its memory nor its time
+    LagSlot<PadMore> padMore[numTracks];
     InsertProc padIns[numTracks][8];           // (no CHOPPER: no ring)
     StripEq padEqs[numTracks][8];
     TrackStrip padStrips[numTracks][8];
@@ -744,9 +768,9 @@ private:
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; before each GROUP's strip; a GROUP's
     // tracks' sends (they leave before the GROUP's own latency); each keyed slot's KEY (track t: [t], GROUP g:
-    // [numTracks + g]); a DRUMS track's kit (its own voices at [t][8], each split pad at [t][p]); the loops to the master
+    // [numTracks + g]); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
     PdcSlot pdcTrack[numTracks], pdcGroup[numGroups], pdcGroupSend[numGroups][numFx], pdcKey[numTracks + numGroups][maxInserts];
-    PdcSlot pdcPad[numTracks][9], pdcLoop;
+    PdcSlot pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> pdcSendBuf; // numGroups * numFx * 2 * maxBlock: a GROUP's tracks' sends, on their way to the sends
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it
     std::atomic<int> pdcTotal { 0 }; // the delay the PDC adds to the output now (samples)
@@ -759,10 +783,10 @@ private:
     struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
     PdcPlan pdc;
     // the meters as heard (Pdc.h MeterLag): each track's, its split pads', its inserts' reduction, each GROUP's reduction
-    static constexpr int lagK = numTracks * 10 + numGroups;
+    static constexpr int lagK = numTracks * (2 + maxPads) + numGroups;
     LagSlot<MeterLag<lagK>> meterLag;
     void lagMeters(int n);
-    float padPeaks[numTracks][8] = {}, groupPeaks[numGroups] = {};
+    float padPeaks[numTracks][maxPads] = {}, groupPeaks[numGroups] = {};
     Remix remixer;           // ---- DSP-88 REMIX (Remix.h), in the old stutter's place
     int autoTxSec = -1;      // the transition track: the section whose TRANSITION was last armed (-1: none, stopped)
     double autoTxAt = -1;    // where that section was entered (sixteenths): a section the loop returns to arms again

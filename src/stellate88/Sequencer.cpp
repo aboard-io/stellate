@@ -444,8 +444,8 @@ void Engine::scheduleStep(int t, long k) {
         if (plays) {
             const Pattern& P = tr.patterns[size_t(pat)];
             for (const LaneDef& l : P.lanes) {
-                if (!l.on || l.dst != LD_DEST || l.dest < padMuteDest(0) || l.dest > padMuteDest(7)) continue;
-                const int bit = 1 << (l.dest - padMuteDest(0)), v = laneValue(l, local, pass, P.len);
+                if (!l.on || l.dst != LD_DEST || padMutePad(l.dest) < 0) continue;
+                const int bit = 1 << padMutePad(l.dest), v = laneValue(l, local, pass, P.len);
                 has |= bit;
                 if (v >= 0) rt.lanePadMask = v >= 64 ? rt.lanePadMask | bit : rt.lanePadMask & ~bit;
             }
@@ -464,7 +464,7 @@ void Engine::scheduleStep(int t, long k) {
         if (!(s == j || (j == 0 && s < 0) || (j == K - 1 && s >= K))) continue;
         if ((x.flags & MNote::FILL) && !fill) continue;
         if ((x.flags & MNote::NOFILL) && fill) continue;
-        if (padDrop && (padDrop >> rtmod(x.n, 8)) & 1) continue;
+        if (padDrop && (padDrop >> tr.padOf(x.n)) & 1) continue;
         scheduleNote(t, -1, rt.bar, i, k0, snd, singing, from, rt.lastFollow);
     }
     // the MANGLE operators' layers: their own bars, on their own voices (their singer's consonants early as the track's)
@@ -586,7 +586,7 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
             for (const LaneDef& l : P.lanes) {
                 if (!l.on) continue;
                 const bool perf = performanceLane(l.dst);
-                const bool dest = l.dst == LD_DEST && l.dest > 0 && size_t(l.dest) < rt.glane.size() && !(l.dest >= padMuteDest(0) && l.dest <= padMuteDest(7));
+                const bool dest = l.dst == LD_DEST && l.dest > 0 && size_t(l.dest) < rt.glane.size() && padMutePad(l.dest) < 0;
                 const bool isFirst = perf && !firstSeen;
                 if (perf) firstSeen = true;
                 if (l.shape == LS_STEP || (!perf && !dest) || rt.nShp >= 32) continue;

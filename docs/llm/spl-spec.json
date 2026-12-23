@@ -2348,6 +2348,8 @@
         "_raw_list_has",
         "_raw_mode_icon",
         "_raw_note_name",
+        "_raw_pad_count",
+        "_raw_pad_row_name",
         "_raw_pan_str",
         "_raw_preset_lbl",
         "_raw_prog_of",

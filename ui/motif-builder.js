@@ -421,7 +421,7 @@ function padWords(names) {
 function mountDrumGrid(container, opts) {
   if (!container) return;
   const o = opts || {};
-  const pads = padWords(Array.isArray(o.padNames) && o.padNames.length ? o.padNames.slice(0, 8) : ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL']);
+  const pads = padWords(Array.isArray(o.padNames) && o.padNames.length ? o.padNames.slice(0, 16) : ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL']);
   const notes = Array.isArray(o.notes) ? o.notes : [], lit = new Set(notes.map(n => (Number(n.n) | 0) + ':' + (Number(n.s) | 0)));
   const narrow = (container.clientWidth || 999) < 640, nameW = narrow ? 76 : 110, cellW = Math.max(28, Math.floor(((container.clientWidth || 800) - nameW - 4) / (narrow ? 8 : 16)));
   const drawn = redraw(container, { kind: 'drums', pads, notes, cellW }, () => {

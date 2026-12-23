@@ -157,7 +157,23 @@ end
 
 def _raw_drum_name(pad)
   let nm = ["KICK", "SNARE", "CRASH", "HAT", "OPEN HAT", "TOM", "RIM", "RIDE"]
-  return nm[clamp(round(pad), 0, 7)]
+  let p = max(0, round(pad))
+  return p < len(nm) ? nm[p] : ("PAD " + str(p + 1))
+end
+
+# how many pads a drum track's kit has: 8 to 16 (kit_len, from the page)
+def _raw_pad_count(tr)
+  return clamp(round(tr.kit_len ?? 8), 8, 16)
+end
+
+# a pad's row in the note editor: the usual names in a kit of 8, the kit's own names in a larger one
+def _raw_pad_row_name(tr, pad)
+  let kit_arr = type(tr.kit) == "list" ? tr.kit : []
+  let p = round(pad)
+  if _raw_pad_count(tr) > 8 and p >= 0 and p < len(kit_arr) and kit_arr[p] != none and (kit_arr[p].name ?? "") != ""
+    return upper(str(kit_arr[p].name))
+  end
+  return _raw_drum_name(p)
 end
 
 
@@ -196,7 +212,7 @@ def _raw_row_view(st, ti)
 end
 
 
-def _raw_clip_roll_svg(pat, is_drums, bars, col)
+def _raw_clip_roll_svg(pat, is_drums, bars, col, pads)
   let b_cnt = max(1, round(bars ?? 4))
   let total_steps = max(16, b_cnt * 16)
   let plen = max(1, round(pat.len ?? 16))
@@ -205,15 +221,16 @@ def _raw_clip_roll_svg(pat, is_drums, bars, col)
   let d = ""
 
   if is_drums
-    let pad_h = (h - 6) / 8
+    let n_pads = pads ?? 8
+    let pad_h = (h - 6) / n_pads
     if type(pat.notes) == "list"
       let pad_steps = type(pat.padSteps) == "list" ? pat.padSteps : []
-      let note_h = 4.4
+      let note_h = min(4.4, pad_h)
       let rw = clamp((1 / total_steps) * w - 1.6, 3.0, 5.2)
       let rw_s = p_f1(rw)
       let nh_s = p_f1(note_h)
       for nt in pat.notes
-        let pad = clamp(round(nt.n ?? 0), 0, 7)
+        let pad = clamp(round(nt.n ?? 0), 0, n_pads - 1)
         let s0 = round(nt.s ?? 0)
         let pad_len = (pad < len(pad_steps) and pad_steps[pad] > 0) ? round(pad_steps[pad]) : plen
         if pad_len < 1

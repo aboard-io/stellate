@@ -2844,7 +2844,7 @@ B.budget = song => {
       const p = sc && sc.pats ? sc.pats[t] : -1, pat = p >= 0 ? (tr.patterns || [])[p] : null;
       if (!pat || !(pat.notes || []).length) return;
       const snd = soundOf(tr, progNow[t]);
-      if (tr.mode === 3) { const pads = new Set(pat.notes.map(n => ((n.n % 8) + 8) % 8)); pads.forEach(k => { slots += B.patchCost((snd.kit || [])[k]); }); return; }
+      if (tr.mode === 3) { const pads = new Set(pat.notes.map(n => S88.padOf ? S88.padOf(tr, n.n) : ((n.n % 8) + 8) % 8)); pads.forEach(k => { slots += B.patchCost((snd.kit || [])[k]); }); return; }
       const tail = releaseMs(snd.patch) / msStep, len = pat.len || 16; let most = 0;
       for (let st = 0; st < len; ++st) {
         let n = 0;

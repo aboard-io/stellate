@@ -78,7 +78,7 @@ function chordMidis(ch, oct = 4) {
  * @param {number} t @param {number} midi @param {number} [vel] @param {number} [durMs] */
 function playNote(t, midi, vel = 96, durMs = 220) {
   const tr = M.song.tracks[t]; if (!tr) return;
-  const n = tr.mode === 3 ? ((midi % 8) + 8) % 8 : clamp(Math.round(midi), 24, 108);
+  const n = tr.mode === 3 ? M.padOf(tr, midi) : clamp(Math.round(midi), 24, 108);
   const v = clamp(Math.round(vel), 20, 127);
   if (AA.jam && AA.jam.state && AA.jam.state.connected) {
     AA.jam.sendNote(t, n, v, true);
@@ -697,7 +697,7 @@ C.defs('studios', [
       const sorted = PS.garden.plants.slice().sort((a, b) => a.x - b.x);
       const written = sorted.map(p => ({
         s: clamp(Math.floor(p.x * len), 0, len - 1),
-        n: tr.mode === 3 ? clamp(Math.floor((1 - p.y) * 8), 0, 7) : scaleMidi(Math.round((1 - p.y) * 13), p.kind === 'REED' ? 3 : 4),
+        n: tr.mode === 3 ? clamp(Math.floor((1 - p.y) * M.padsOf(tr)), 0, M.padsOf(tr) - 1) : scaleMidi(Math.round((1 - p.y) * 13), p.kind === 'REED' ? 3 : 4),
         l: p.kind === 'REED' ? 4 : 2,
         v: p.kind === 'REED' ? 88 : 108,
       }));

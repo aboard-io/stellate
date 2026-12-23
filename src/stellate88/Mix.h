@@ -47,7 +47,8 @@ struct MixStatus {
     InsertLevel userLevels[numTracks][maxInserts] = {};
     float dynGr[numTracks] = {};
     float groupPeak[numGroups] = {}, groupGr[numGroups] = {};
-    float padPeak[numTracks][8] = {};
+    float padPeak[numTracks][maxPads] = {};
+    int pads[numTracks] = {}; // how many pads each track's kit has (padPeak's, in the status)
     bool masterEq = false;
 };
 

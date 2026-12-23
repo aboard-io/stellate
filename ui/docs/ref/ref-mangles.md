@@ -47,14 +47,14 @@ Table: Controls of GROOVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **KICK** | 0 to 7 | 0 | Sets the pad for the kick. |
-| **SNARE** | 0 to 7 | 1 | Sets the pad for the snare. |
-| **CLAP** | 0 to 7 | 4 | Sets the pad for the clap. |
-| **HAT** | 0 to 7 | 2 | Sets the pad for the closed hat. |
-| **OPEN HAT** | 0 to 7 | 3 | Sets the pad for the open hat. |
-| **TOM** | 0 to 7 | 5 | Sets the pad for the tom. |
-| **RIDE** | 0 to 7 | 6 | Sets the pad for the ride cymbal. |
-| **BELL** | 0 to 7 | 7 | Sets the pad for the bell. |
+| **KICK** | 0 to 15 | 0 | Sets the pad for the kick. |
+| **SNARE** | 0 to 15 | 1 | Sets the pad for the snare. |
+| **CLAP** | 0 to 15 | 4 | Sets the pad for the clap. |
+| **HAT** | 0 to 15 | 2 | Sets the pad for the closed hat. |
+| **OPEN HAT** | 0 to 15 | 3 | Sets the pad for the open hat. |
+| **TOM** | 0 to 15 | 5 | Sets the pad for the tom. |
+| **RIDE** | 0 to 15 | 6 | Sets the pad for the ride cymbal. |
+| **BELL** | 0 to 15 | 7 | Sets the pad for the bell. |
 
 ```spl alone
 track.select t=0

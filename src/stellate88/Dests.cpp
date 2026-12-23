@@ -180,7 +180,8 @@ std::vector<DestDef> build() {
         put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_INSMIX, 0, 0, 0, false, "INSERT" }, g + " MIX", "INSERTS", i, 0);
     }
     // a DRUMS track's pads, each muted by a lane (appended: the indexes above hold)
-    for (int k = 0; k < 8; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 1, F_T_PADMUTE, 0, 0, 0, true, "DRUMS" }, "PAD " + std::to_string(k + 1) + " MUTE", "PADS", k, 0);
+    auto padMute = [&](int k) { put({ "", "", DS_TRACK, DC_LIN, 0, 1, F_T_PADMUTE, 0, 0, 0, true, "DRUMS" }, "PAD " + std::to_string(k + 1) + " MUTE", "PADS", k, 0); };
+    for (int k = 0; k < 8; ++k) padMute(k);
     for (const Row& r : DRIVER_ROWS) put(r, r.id, r.group, r.op, r.code);
     for (int k = 0; k < numOps; ++k) {
         const std::string g = std::string("OP ") + char('A' + k);
@@ -203,13 +204,14 @@ std::vector<DestDef> build() {
     // pad strips: each pad's LEVEL, PAN and SEND A..C
     for (int i = 0; i < maxInserts; ++i)
         put({ "", "", DS_TRACK, DC_LIN, 0, 127, F_T_KEYHP, 0, 0, 0, false, "KEY" }, "INSERT " + std::to_string(i + 1) + " KEY HP", "INSERTS", i, 0);
-    for (int k = 0; k < 8; ++k) {
+    auto padStrip = [&](int k) {
         const std::string g = "PAD " + std::to_string(k + 1);
         put({ "", "", DS_TRACK, DC_LIN, 0, 127, F_T_PADLEVEL, 0, 0, 0, false, "DRUMS" }, g + " LEVEL", "PADS", k, 0);
         put({ "", "", DS_TRACK, DC_LIN, -100, 100, F_T_PADPAN, 0, 0, 0, false, "DRUMS" }, g + " PAN", "PADS", k, 0);
         for (int s = 0; s < 3; ++s)
             put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_PADSEND, 0, s, 0, false, "DRUMS" }, g + " SEND " + char('A' + s), "PADS", k, 0);
-    }
+    };
+    for (int k = 0; k < 8; ++k) padStrip(k);
     // the filter's SHAPE (section 50; appended, the indexes above hold)
     put({ "", "", DS_VOICE, DC_LIN, 0, 127, F_FSHAPE, 0, 0, 0, false, "SHAPE" }, "FILTER SHAPE", "FILTER", 0, 0);
     // PLACE (section 67; appended, the indexes above hold): where the track sits around the listener
@@ -241,6 +243,16 @@ std::vector<DestDef> build() {
     }
     // (docs/STUDIO-INSTRUMENTS.md; appended, the indexes above hold) a rack's twelve parameters
     for (int k = 0; k < 12; ++k) put({ "", "", DS_VOICE, DC_LIN, 0, 100, F_RACK, 0, 0, 0, false, "RACK" }, "RACK " + std::to_string(k + 1), "RACK", k, 0);
+    // a kit of more than 8 pads (appended, the indexes above hold): pads 9 to 16, muted by a lane, and their strips; then
+    // what each of the 16 adds to its DRUM operators as they sound: semitones, TONE, SNAP, and DECAY, whose 100 is three
+    // doublings of the time
+    for (int k = 8; k < maxPads; ++k) padMute(k);
+    for (int k = 8; k < maxPads; ++k) padStrip(k);
+    for (int k = 0; k < maxPads; ++k) {
+        static const char* const DP[4] = { "TUNE", "TONE", "SNAP", "DECAY" };
+        static const float DR[4] = { 24, 127, 100, 100 };
+        for (int q = 0; q < 4; ++q) put({ "", "", DS_TRACK, DC_LIN, -DR[q], DR[q], F_T_PADDRUM, 0, q, 0, false, "DRUMS" }, "PAD " + std::to_string(k + 1) + " " + DP[q], "PADS", k, 0);
+    }
     return d;
 }
 } // namespace
@@ -257,8 +269,23 @@ int destIndex(const std::string& id) {
 }
 
 int padMuteDest(int pad) {
-    static const int first = destIndex("PAD 1 MUTE");
-    return first + std::clamp(pad, 0, 7);
+    static const int first = destIndex("PAD 1 MUTE"), more = destIndex("PAD 9 MUTE");
+    return pad < 8 ? first + std::max(pad, 0) : more + std::min(pad, maxPads - 1) - 8;
+}
+
+int padMutePad(int dest) {
+    const int a = dest - padMuteDest(0), b = dest - padMuteDest(8);
+    return a >= 0 && a < 8 ? a : b >= 0 && b < maxPads - 8 ? b + 8 : -1;
+}
+
+int padStripDest(int pad) {
+    static const int first = destIndex("PAD 1 LEVEL"), more = destIndex("PAD 9 LEVEL");
+    return pad < 8 ? first + std::max(pad, 0) * 5 : more + (std::min(pad, maxPads - 1) - 8) * 5;
+}
+
+int padDrumDest(int pad) {
+    static const int first = destIndex("PAD 1 TUNE");
+    return first + std::clamp(pad, 0, maxPads - 1) * 4;
 }
 
 int destOfNumber(int code) {
