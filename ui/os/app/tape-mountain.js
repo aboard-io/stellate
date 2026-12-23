@@ -33,7 +33,7 @@ const HILLS = [
   { id: 'MOUNTAIN', name: 'Over the mountain', about: 'The tape goes up one side and comes back minutes later. Two loudspeakers play it to two microphones, and it goes on again.', sound: 'WALK',
     hill: { x: -200, y: -4300, h: 2200, w: 3600, seed: 1 }, set: { speed: 76.2, cut: 2, sends: [30, 0, 0], hiss: 15, keep: 82, feed: 0 },
     heads: [{ kind: 'RECORD', cm: 60, level: 70, pan: 0 }, { kind: 'PLAY', cm: 130, level: 62, pan: 0 }, { kind: 'PLAY', cm: 300, level: 50, pan: 50 }, { kind: 'PLAY', cm: -230, level: 50, pan: -50 }],
-    air: { amp: 25, hear: 45, echo: 50, speakers: [{ x: -330, y: 10, turn: 30, level: 50 }, { x: 330, y: 0, turn: 150, level: 50 }], mics: [{ x: -45, y: 190, level: 50 }, { x: 45, y: 190, level: 50 }] } },
+    air: { amp: 25, hear: 45, echo: 50, speakers: [{ x: -330, y: 10, turn: 30, level: 50 }, { x: 330, y: 0, turn: 150, level: 50 }], mics: [{ x: -12, y: 185, level: 50 }, { x: 40, y: 185, level: 50 }] } },
   { id: 'ECHO', name: 'Call and answer', about: 'The loudspeaker faces the mountain. What comes back from it goes on the tape.', sound: 'PAD',
     hill: { x: 700, y: -6000, h: 2900, w: 4400, seed: 4 }, set: { speed: 76.2, cut: 1.5, sends: [20, 0, 0], hiss: 12, keep: 70, feed: 0 },
     heads: [{ kind: 'PLAY', cm: 40, level: 40, pan: 0 }, { kind: 'RECORD', cm: 250, level: 80, pan: 0 }, { kind: 'PLAY', cm: 340, level: 55, pan: 40 }, { kind: 'PLAY', cm: -90, level: 50, pan: -40 }],
@@ -45,7 +45,7 @@ const HILLS = [
   { id: 'SUMMIT', name: 'Half an hour', about: 'Seventy metres up, and half an hour there and back, past a log of pine.', sound: 'WALK', secs: 1800,
     hill: { x: -900, y: -9000, h: 4400, w: 8000, seed: 3 }, set: { speed: 19.05, cut: 2, sends: [42, 0, 0], hiss: 15, keep: 85, feed: 0 }, more: [{ kind: 'PINE', x: 40, y: 92, side: -1, r: 9, press: 45, rough: 60, spin: 1.3 }],
     heads: [{ kind: 'RECORD', cm: 50, level: 65, pan: 0 }, { kind: 'PLAY', cm: 120, level: 60, pan: 0 }, { kind: 'PLAY', cm: 310, level: 50, pan: 55 }, { kind: 'LOSS', cm: -60, level: 60, pan: -30 }],
-    air: { amp: 15, hear: 45, echo: 60, speakers: [{ x: -340, y: 20, turn: 25, level: 50 }, { x: 340, y: 10, turn: 155, level: 50 }], mics: [{ x: -45, y: 200, level: 50 }, { x: 45, y: 200, level: 50 }] } },
+    air: { amp: 15, hear: 45, echo: 60, speakers: [{ x: -340, y: 20, turn: 25, level: 50 }, { x: 340, y: 10, turn: 155, level: 50 }], mics: [{ x: -12, y: 185, level: 50 }, { x: 40, y: 185, level: 50 }] } },
 ];
 /** @param {any} t one of HILLS @param {any} [was] the table there is: its tape stays, and the mountain is as high as that needs */
 const build = (t, was) => {

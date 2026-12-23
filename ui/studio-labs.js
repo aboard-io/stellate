@@ -12,6 +12,7 @@ const APPS = [
   { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Every lab, play studio and rack.' },
   { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.' },
   { id: 'tape-table', title: 'TAPE TABLE', cat: 'LABS', col: 'red', about: 'A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.' },
+  { id: 'tape-mountain', title: 'TAPE MOUNTAIN', cat: 'LABS', col: 'green', about: 'Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.' },
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },
@@ -221,6 +222,7 @@ function stopAll() {
   clearRafAndTimers();
   if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88TapeTable) root.S88TapeTable.stop();
+  if (root.S88TapeMountain) root.S88TapeMountain.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
@@ -244,7 +246,7 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: 'LABS', ids: ['drone', 'tape-table', 'stellate-85', 'visuals'] },
+    { label: 'LABS', ids: ['drone', 'tape-table', 'tape-mountain', 'stellate-85', 'visuals'] },
     { label: 'PLAY STUDIOS', ids: ['solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
     { label: 'TAPE AND RACKS', ids: ['racks'] },
   ];
@@ -852,6 +854,7 @@ function mountStudioStage(container, appId, host) {
     clearRafAndTimers();
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
+    if (id !== 'tape-mountain' && root.S88TapeMountain) root.S88TapeMountain.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
     if (id !== 'room' && root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
@@ -864,6 +867,7 @@ function mountStudioStage(container, appId, host) {
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table') root.S88TapeTable.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
+  else if (id === 'tape-mountain') root.S88TapeMountain.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-mountain.js)
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);
