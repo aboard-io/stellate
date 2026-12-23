@@ -13,7 +13,9 @@ def classic(r, kind, title, at, rides, hold)
   for k in rides
     design.ride id=m.p + ".i_" + k
   end
-  design.wire from=m.p + ".o_out" out=0 to="out" in=0
+  if kind != "fieldcase"
+    design.wire from=m.p + ".o_out" out=0 to="out" in=0
+  end
   design.juice amount=0
   play(r, hold)
   return {r: r, m: m}
@@ -54,6 +56,24 @@ def quintet(r, at)
     track.mode v=0
   end
   keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0, voices: 5})
+  return c
+end
+
+# the machine in two cases; CORDS from an output to a jack, by name: [["held", "fm3_noise"]]. A cord takes the place of what
+# the jack had behind it
+def fieldcase(r, at, cords)
+  let c = classic(r, "fieldcase", "FIELD CASE", at, ["cutoff", "resonance", "vcf_env", "vcf_sine", "freq1", "freq2", "freq3", "fm1_sh", "lag", "rate", "volume", "bend"], 6000)
+  design.wire from=c.m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=c.m.p + ".o_right" out=0 to="out" in=1
+  for q in cords
+    if q[1] == "in"
+      design.wire from=c.m.p + ".o_" + q[0] out=0 to=c.m.p + ".i_in" in=0
+    else
+      design.wire from=c.m.p + ".o_" + q[0] out=0 to=c.m.p + ".i_" + q[1] + "_in" in=0
+    end
+  end
+  track.mode v=1
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 1})
   return c
 end
 

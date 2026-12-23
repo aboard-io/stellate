@@ -134,6 +134,39 @@ struct TransistorLadder {
     bool sane() { for (int i = 0; i < 4; ++i) { if (!(std::fabs(s[i]) < 1e4)) { reset(); return false; } if (std::fabs(s[i]) < 1e-18) s[i] = 0; } if (std::fabs(fb.s) < 1e-18) fb.s = 0; return true; }
 };
 
+// ---- an oscillator with a jack for each wave: saw, triangle and pulse at once, each -1 to 1 and rounded by itself
+struct ThreeWaves {
+    double ph = 0; bool high = true; Rounded s, t, p; double saw = 0, tri = 0, pulse = 0;
+    void run(double step, double d) {
+        step = std::clamp(step, 0., .45); const double was = ph; ph += step;
+        auto after = [&](double past) { return std::clamp(past / step, 0., 1.); };
+        if (was < .5 && ph >= .5) t.c.bend(after(ph - .5), -8 * step);
+        if (high && ph >= d) { high = false; p.c.jump(after(ph - std::max(d, was)), -2); }
+        if (ph >= 1) {
+            ph -= 1; const double a = after(ph); s.c.jump(a, -2); t.c.bend(a, 8 * step); if (!high) { high = true; p.c.jump(a, 2); }
+            if (ph >= d) { high = false; p.c.jump(after(ph - d), -2); }
+        }
+        if ((ph < d) != high) { high = ph < d; p.c.jump(.5, high ? 2 : -2); }
+        saw = s.put(2 * ph - 1); tri = t.put(ph < .5 ? 4 * ph - 1 : 3 - 4 * ph); pulse = p.put(high ? 1 : -1);
+    }
+};
+
+// ---- A SPRING, as a line that carries high sounds slower than low ones and gives back what reaches its end: a chain of
+// stretched all-passes and a delay, going round (Valimaki, Parker and Abel, 2010), and a low-pass where the coil stops
+struct Spring {
+    static constexpr int M = 48, K = 8; double a[M][K] = {}, line[4096] = {}, lp[3] = {}, hp = 0; int at = 0, w = 0, len = 2000, k = 5; double g = .62, back = -.62, cut = .4;
+    void set(double seconds, double sr, double turn, double spread) { len = std::clamp(int(seconds * sr), 16, 4095); k = std::clamp(int(sr / 9000 + .5), 1, K); back = -turn; g = spread; cut = step(1 / (TAU * 3800), sr); }
+    void reset() { for (auto& r : a) for (double& v : r) v = 0; for (double& v : line) v = 0; for (double& v : lp) v = 0; hp = 0; at = w = 0; }
+    double run(double x) {
+        double y = x + back * line[(w - len) & 4095];
+        for (int i = 0; i < M; ++i) { double& z = a[i][at]; const double v = y - g * z; y = g * v + z; z = v; }
+        if (++at >= k) at = 0;
+        lp[0] += (y - lp[0]) * cut; lp[1] += (lp[0] - lp[1]) * cut; lp[2] += (lp[1] - lp[2]) * cut; hp += (lp[2] - hp) * .008; const double out = lp[2] - hp;
+        line[w] = std::fabs(out) < 1e-18 ? 0 : out; w = (w + 1) & 4095;
+        return out;
+    }
+};
+
 // ---- FOUR OTA STAGES in a row with the last fed back: each passes tanh of the difference across it, so what is bent is the
 // movement and not the level, and a slow sound stays clean where the ladder's would not. ROOM is how much each takes before
 // it bends; KNEE how soon the current coming round does; LEAN pushes each stage a little to one side, as a chip's do.

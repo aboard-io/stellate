@@ -294,7 +294,11 @@ bool Runtime::build(const Program& prog, double rate, bool whose, std::string* w
         if (!q.u) return fail(why, d.name + " cannot be made: " + (w.empty() ? "its settings are not understood" : w));
         q.ported = !d.d->port.empty();
         for (int i = 0; i < int(d.d->in.size()) + 2; ++i) if (prog.input(int(s), i).rate == Rate::Audio) q.audio.push_back(i);
-        for (size_t c = 0; c < prog.cables.size(); ++c) if (prog.cables[c].to == int(s)) q.cables.push_back(int(c));
+        for (size_t c = 0; c < prog.cables.size(); ++c) {
+            const auto& w = prog.cables[c]; if (w.to == int(s)) q.cables.push_back(int(c));
+            if (w.to == int(s) && w.audio && w.in < maxIn) q.u->plugged[w.in >> 6] |= uint64_t(1) << (w.in & 63);
+            if (w.from == int(s)) q.u->heard |= uint64_t(1) << w.out;
+        }
     }
     for (int s : prog.order) { // what is fed by a unit with ports runs after the joints
         St& q = st[size_t(s)]; if (!q.mine) continue;
@@ -380,7 +384,7 @@ void Runtime::take(Runtime& w, const Context& at) {
         St &q = st[s], &p = w.st[size_t(o)];
         if (!q.mine) continue;
         std::swap(q.u, p.u);
-        std::swap(q.u->joinedPorts, p.u->joinedPorts);
+        std::swap(q.u->joinedPorts, p.u->joinedPorts); std::swap(q.u->plugged, p.u->plugged); std::swap(q.u->heard, p.u->heard);
         joints.rewire(p.u.get(), q.u.get()); w.joints.rewire(q.u.get(), p.u.get());
         for (int i = 0; i < slotIn; ++i) { q.val[i] = p.val[i]; q.base[i] = p.base[i]; q.norm[i] = p.norm[i]; q.to_[i] = p.to_[i]; q.step[i] = 0; }
         for (int i = 0; i < maxOut; ++i) q.out[i] = p.out[i];

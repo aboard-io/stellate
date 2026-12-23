@@ -281,6 +281,90 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "field-case",
+   "title": "Field Case",
+   "design": "FIELD CASE",
+   "about": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-bells",
+   "title": "Field Case Bells",
+   "design": "FIELD CASE BELLS",
+   "about": "The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-clang",
+   "title": "Field Case Clang",
+   "design": "FIELD CASE CLANG",
+   "about": "One oscillator bends another at the speed of sound, and the filter as well.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-droid",
+   "title": "Field Case Droid",
+   "design": "FIELD CASE DROID",
+   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-growl",
+   "title": "Field Case Growl",
+   "design": "FIELD CASE GROWL",
+   "about": "A low pulse whose width the noise shakes: a bass with something in its throat.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-lead",
+   "title": "Field Case Lead",
+   "design": "FIELD CASE LEAD",
+   "about": "A high solo: two oscillators through the early ladder, the second one out of the mix and shaking the pitch.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-reed",
+   "title": "Field Case Reed",
+   "design": "FIELD CASE REED",
+   "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-signals",
+   "title": "Field Case Signals",
+   "design": "FIELD CASE SIGNALS",
+   "about": "The sampler picks a note from the noise at every tick: a machine thinking.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-steps",
+   "title": "Field Case Steps",
+   "design": "FIELD CASE STEPS",
+   "about": "The sampler plays the keys: a new note at each tick of the clock, slewed, the inverter closing the filter as it rises.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-thud",
+   "title": "Field Case Thud",
+   "design": "FIELD CASE THUD",
+   "about": "No oscillator at all: the filter rung by its envelope, a drum with a pitch.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-turns",
+   "title": "Field Case Turns",
+   "design": "FIELD CASE TURNS",
+   "about": "The switch gives the filter one oscillator, then the other, a fifth apart, by the clock.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-weather",
+   "title": "Field Case Weather",
+   "design": "FIELD CASE WEATHER",
+   "about": "Pink noise in a filter near singing, moved by a slow drift: the sampler through the lag.",
+   "cabinet": "field-case"
+  },
+  {
    "id": "matrix-cabinet",
    "title": "Matrix Cabinet",
    "design": "MATRIX CABINET",

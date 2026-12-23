@@ -43,7 +43,7 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
     const oi = typeof w.out === 'number' ? w.out : NTs[a.type].outs.findIndex(q => q[0] === w.out), ii = typeof w.in === 'number' ? w.in : NTs[b.type].ins.findIndex(q => q[0] === w.in);
     if (oi < 0 || ii < 0) continue;
     const ma = /** @type {RackModule} */ (at.get(a.id)), mb = /** @type {RackModule} */ (at.get(b.id));
-    if (ma === mb) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate)
+    if (ma === mb && !(a.type === 'MODEL OUT' && b.type === 'MODEL IN')) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate; one from a model to itself is a cord on it)
     // (between two modules' nodes neither of whose faceplates names that socket: behind the panels, as the 962 reads its
     // 960 or a 921B its driver's DRIFT, so not a jack and not a cable)
     if (a.mod && b.mod && !(a.jout && a.jout[String(NTs[a.type].outs[oi][0])]) && !(b.jin && b.jin[String(NTs[b.type].ins[ii][0])])) continue;

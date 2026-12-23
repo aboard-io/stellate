@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {chromium, root, studio} from './site.mjs';
 
 const data=JSON.parse(readFileSync(join(root,'ui/spl/racks.json'),'utf8')), only=process.env.ONLY;
-const WHOLE=['silverfish','walnut','quintet']; // (an instrument that is one module, with a panel of its own: classics.mjs)
+const WHOLE=['silverfish','walnut','quintet','field-case']; // (an instrument that is one module, with a panel of its own: classics.mjs)
 const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>!['matrix-cabinet','eurorack',...WHOLE].includes(id)&&(!only||id===only));
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {

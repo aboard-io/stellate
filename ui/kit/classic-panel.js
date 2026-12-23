@@ -31,10 +31,25 @@ function control(face, c, o) {
   const q = { part: true, label: c.label == null ? k.name : c.label, name, min: d.min, max: d.max, step: d.step, value: v, def: c.def == null ? v : c.def * d.scale, unit: d.unit, curve: d.curve, stepped: !!d.names, bipolar: d.min < 0 && d.max > 0, valueText: o.reading(v, d), attrs, cap: c.cap || '#30343b', point: c.point, set: c.set };
   if (c.as === 'rocker') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw cl-rocker${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name + ': ' + (on ? 'on' : 'off'))}"${Object.entries(attrs).map(([a, b]) => ` ${a}="${esc(b)}"`).join('')} style="left:${f(c.x - 13)}px;top:${f(c.y - 19)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-rocker', q.cap)}"></button>`; }
   if (c.as === 'lamp') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw cl-small${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name + ': ' + (on ? 'on' : 'off'))}"${c.mono ? ' data-cl-mono="1"' : ''}${Object.entries(attrs).map(([a, b]) => ` ${a}="${esc(b)}"`).join('')} style="left:${f(c.x - 14.5)}px;top:${f(c.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${glow(c.x, c.y - 19, on)}`; }
+  if (c.as === 'switch') return PT().toggle({ on: k.value >= 0.5, label: c.label, name, tip: name, cap: c.cap, w: 28, h: 30, bare: true, k: 0.8, at: [c.x - 14, c.y - 15], attrs });
+  if (c.as === 'across') { const w = c.w || 100; return `<div class="cl-across" style="left:${f(c.x - w / 2)}px;top:${f(c.y - 12)}px;width:${f(w)}px;height:24px">${HW().renderSliderHtml({ ...q, bare: true, w: 24, h: w, at: [w / 2 - 12, 12 - w / 2], cls: 'hw-sl-h cl-turned' }).replace('aria-orientation="vertical"', 'aria-orientation="horizontal"')}</div>`; }
+  if (c.as === 'fader') { const w = c.w || 28, h = c.h || 92; return HW().renderSliderHtml({ ...q, bare: true, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
   if (c.as === 'slider') { const w = c.w || 30, h = c.h || 110; return HW().renderSliderHtml({ ...q, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
   const band = (face.spec.bands || []).find(b => c.x > b[0] && c.x < b[0] + b[2] && c.y > b[1] && c.y < b[1] + b[3]);
   const w = c.w || 2 * r + 30, h = 2 * r + 30, model = c.model, out = HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - PT().middle(r, h)], nums: c.nums, now: c.now });
   return band ? out.replace('style="', `style="--pt-ink:${band[4]};`) : out;
+}
+// ---- jacks. Those with something behind them say what it is, in a box tied to the jack; a cord put in cuts the tie. They are the
+// rack page's own jacks, so a cord is hung, pulled and undone here as in any rack
+const jackOf = (face, q) => face.module.jacks.find(j => (q.o ? j.node.endsWith('.o_' + q.o) : j.node.endsWith('.i_' + q.k + '_in') || q.k === 'in' && j.node.endsWith('.i_in')));
+function jacks(face, o) {
+  let ink = '', html = '';
+  for (const q of face.spec.jacks || []) {
+    const j = jackOf(face, q); if (!j) continue; const cut = j.wired && !q.o, size = 4.2, w = PT().wide(q.label, size, 0.16) + 6;
+    html += `<div class="cl-jack" style="left:${f(q.x - 15)}px;top:${f(q.y - 10.5)}px">${o.jack(face.module, j).replace(', free"', q.from ? `, free: it gets ${esc(q.from)}"` : ', free"')}</div>`;
+    ink += `<g${cut && q.from ? ' class="is-cut"' : ''}>${q.from ? `<path d="M${f(q.x - w / 2)},${f(q.y + 15)}h${f(w)}v9.4h${f(-w)}z"/>${cut ? '' : `<path d="M${f(q.x)},${f(q.y + 15)}V${f(q.y + 9.5)}"/>`}` : ''}${q.o ? `<path class="cl-out" d="M${f(q.x - w / 2)},${f(q.y + 14)}h${f(w)}v10h${f(-w)}z"/>` : ''}</g>` + `<g${cut && q.from ? ' class="is-cut"' : q.o ? ' class="cl-on-out"' : ''}>${word(q.label, q.x, q.y + 21.4, { size, track: 0.16 })}</g>`;
+  }
+  return kit.ink(ink) + html;
 }
 // ---- keys and wheels. A key is the rack page's (data-rk-key), so what plays and lights the keys along its foot does these. A
 // wheel is a knob that turns under a thumb; one with BACK goes back to its middle when it is let go.
@@ -95,7 +110,7 @@ function transport(box) {
 function html(face, o) {
   read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? o.reading(v, o.dial(k)) : null; };
   const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, track: o.track, machine: o.machine }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => (c.as === 'rocker' || c.as === 'lamp') && c.label).map(c => kit.word(c.label, c.x, c.y + (c.as === 'lamp' ? 17 : 26), c.as === 'lamp' ? { size: 4.6 } : {})).join('');
-  return `<section class="cl-face cl-${face.unit}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${s.w}px;height:${s.h}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => control(face, c, o)).join('')}${(s.voices || []).map(voice).join('')}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
+  return `<section class="cl-face cl-${face.unit}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${s.w}px;height:${s.h}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => control(face, c, o)).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
 function followed(box, track) {

@@ -183,6 +183,44 @@ void quintet() {
     { M s = open; s["lfo"] = 6; s["wheel"] = 1; double t[2]; for (int v = 0; v < 2; ++v) { const Wave x = play("quintet", s, { { .1 + .137 * v, 2, 440 } }, 2, {}, 0, v); double best = 0, at = 0; for (double q = 1; q < 1.166; q += .002) { const double p = tone(x, q, q + .03, 440 * std::exp2(.69)); if (p > best) { best = p; at = q; } } t[v] = at; } const double d = std::fabs(t[0] - t[1]); check(std::min(d, 1 / 6. - d) < .008, "quintet, two voices struck apart, their vibratos apart by s", std::min(d, 1 / 6. - d), "0: one LFO"); }
     for (float res : { 0.f, .5f, .9f }) for (int old = 0; old < 2; ++old) { M s = { { "resonance", res }, { "old", float(old) }, { "volume", 1 }, { "mix_a", 1 }, { "mix_b", 1 } }; const Wave y = play("quintet", s, { { 0, .5, 65.4 } }, .5); std::printf("     res %.1f old %d: peak %.3f rms %.3f\n", res, old, peak(y, 0, .5), rms(y, 0, .3)); }
 }
+// the machine in two cases, with cords (from an output to a jack, a sample late), and one output listened to, in volts
+Wave wired(std::map<std::string, float> set, const std::vector<std::pair<const char*, const char*>>& cords, const std::vector<Hit>& hits, double secs, const char* hear = "left", double* ms = nullptr) {
+    const unit::Decl* d = unit::find("fieldcase"); std::string why; auto u = d->make(*d, Json(), SR, &why); Wave x; std::vector<float> in; std::vector<std::pair<int, int>> c;
+    for (const auto& i : d->in) in.push_back(set.count(i.name) ? set[i.name] : i.def);
+    for (const auto& q : set) if (d->findIn(q.first) < 0) { std::printf("FAIL fieldcase has no %s\n", q.first.c_str()); ++failures; }
+    for (const auto& q : cords) { const int a = d->findOut(q.first), b = d->findIn(q.second); if (a < 0 || b < 0) { std::printf("FAIL no cord %s %s\n", q.first, q.second); ++failures; continue; } c.push_back({ a, b }); u->plugged[b >> 6] |= uint64_t(1) << (b & 63); u->heard |= uint64_t(1) << a; }
+    float out[unit::maxOut] = {}; size_t next = 0; int now = -1; const int which = d->findOut(hear); u->heard |= uint64_t(1) << which; (void)ms;
+    for (int i = 0; i < int(secs * SR); i += 16) {
+        if (next < hits.size() && hits[next].on * SR <= i) { unit::NoteOn o; o.hz = hits[size_t(now = int(next++))].hz; u->start(o); }
+        unit::Block b; b.in = in.data(); b.hz = now >= 0 ? hits[size_t(now)].hz : 261.63; b.held = now >= 0 && i < hits[size_t(now)].off * SR; u->control(b);
+        for (int k = 0; k < 16; ++k) { for (const auto& q : c) in[size_t(q.second)] = 0; for (const auto& q : c) in[size_t(q.second)] += 10 * out[q.first]; u->end(in.data(), out); x.push_back(10 * out[which]); }
+    }
+    return x;
+}
+void fieldcase() {
+    using M = std::map<std::string, float>; const std::vector<Hit> key = { { 0, 9, 261.63 } };
+    { const Wave x = wired({}, {}, key, 2, "saw1"); near("fieldcase saw at middle C, Hz", loudest(x, .5, 2, 240, 280), 261.63, .003, "its slider"); near("fieldcase saw, volts from end to end", *std::max_element(x.begin() + 24000, x.end()) - *std::min_element(x.begin() + 24000, x.end()), 10, .18, "published; the rest is what a band has at a corner"); }
+    { const double a = loudest(wired({}, {}, { { 0, 9, 261.63 * 4 } }, 2, "sine2"), .5, 2, 900, 1200); near("fieldcase, two octaves of keys, octaves", std::log2(a / 261.63), 2, .01, "a volt an octave"); }
+    { const Wave x = wired({ { "low1", 1 }, { "freq1", 1000 } }, {}, { { 0, 9, 1046.5 } }, 4, "square1"); int n = 0; for (size_t i = 24001; i < x.size(); ++i) n += x[i - 1] < 5 && x[i] >= 5; near("fieldcase, slow range at 1000 on the slider, Hz, whatever the key", n / 3.5, 3, .1, "3: .03 to 30 for 10 to 10,000"); }
+    { const M s = { { "attack", 2.2f }, { "sustain", 1 } }; const Wave x = wired(s, {}, key, 4, "adsr"); double t = 0; while (t < 3.9 && x[size_t(t * SR)] < 9.99) t += .001; near("fieldcase ADSR, its longest attack, s", t, 2.2, .03, "2.2, from its parts"); near("fieldcase ADSR, halfway up it is at, V", x[size_t(1.1 * SR)], 6.34, .03, "aimed at 15 V and let go at 10"); }
+    { const M s = { { "decay", 10 }, { "sustain", 0 }, { "attack", .001f } }; const Wave x = wired(s, {}, key, 9, "adsr"); near("fieldcase ADSR, a decay of 10 s, its time constant, s", 2 / std::log(x[size_t(1 * SR)] / x[size_t(3 * SR)]), 2, .02, "2, from its parts"); }
+    { const Wave x = wired({ { "attack", .5f }, { "rise", .5f } }, {}, { { 0, 2, 261.63 }, { 1.2, 3, 300 } }, 1.4, "adsr"), y = wired({ { "attack", .5f }, { "rise", .5f } }, {}, { { 0, 2, 261.63 }, { 1.2, 3, 300 } }, 1.4, "ar"); check(x[size_t(1.38 * SR)] > x[size_t(1.19 * SR)] + 1 && std::fabs(y[size_t(1.38 * SR)] - 10) < .01, "fieldcase, a second key starts the ADSR again and not the AR", x[size_t(1.38 * SR)] - x[size_t(1.19 * SR)], "over 1 V"); }
+    const M sing = { { "vcf_saw", 0 }, { "vcf_env", 0 }, { "resonance", 1 }, { "cutoff", 1000 } };
+    for (int e = 0; e < 2; ++e) { M s = sing; s["early"] = float(e); near(e ? "fieldcase early filter sings at, Hz" : "fieldcase later filter sings at, Hz", loudest(wired(s, {}, key, 2, "vcf"), 1, 2, 700, 1300), 1000, .1, "its slider");
+      double at = 99; for (double r = .3; r <= 1; r += .02) { s["resonance"] = float(r); if (rms(wired(s, {}, key, 5, "vcf"), 4, 5) > .3) { at = r; break; } } check(at > .45 && at < .65, "fieldcase, the slider it starts to sing at", at, "about half");
+      s["resonance"] = 1; s["cutoff"] = 16000; s["fine_cutoff"] = 3; const Wave h = wired(s, {}, { { 0, 9, 523.25 } }, 1, "vcf"); int up = 0; for (size_t i = size_t(SR / 2); i < h.size(); ++i) up += h[i - 1] < 0 && h[i] >= 0; const double top = up * 2; check(e ? top > 15000 : std::fabs(top - 12000) < 1800, "fieldcase, the highest it goes, Hz", top, e ? "past hearing" : "12,000: the later filter's fault"); }
+    { const Wave x = wired({ { "vcf_saw", 0 }, { "vcf_noise", 0 }, { "vca_vcf", 0 }, { "vca_ring", 1 }, { "freq1", 440 }, { "freq2", 300 }, { "fine2", 0 }, { "spring_l", 0 }, { "spring_r", 0 } }, { { "sine2", "ring_a_in" }, { "sine2", "ring_b_in" } }, key, 2, "ring"); near("fieldcase, a 300 Hz sine ringed with itself, Hz", loudest(x, .5, 2, 100, 900), 600, .01, "twice"); near("fieldcase, and its size, V", tone(x, .5, 2, loudest(x, .5, 2, 580, 620)), 2.5, .1, "X Y / 5: 2.5"); }
+    { const Wave x = wired({ { "rate", 8 } }, {}, key, 4, "held"); int n = 0; for (size_t i = 1; i < x.size(); ++i) n += x[i] != x[i - 1]; near("fieldcase, steps of the sampler in 4 s at 8 Hz", n, 32, .1, "32"); }
+    { const Wave x = wired({ { "lag", .5f } }, { { "gate", "lag_in" } }, key, 2, "lagged"); double t = 0; while (x[size_t(t * SR)] < 9) t += .001; near("fieldcase, the lag at the right, to nine tenths, s", t, .5, .05, ".5"); }
+    { const Wave x = wired({ { "gain", 1 }, { "follow", 1 } }, { { "square1", "follow_in" } }, key, 1, "follower"); double t = 0; const double top = x[size_t(.4 * SR)]; while (x[size_t(t * SR)] < top / 2) t += .0002; near("fieldcase follower, to half, ms", t * 1000, 10, .15, "10"); while (x[size_t(t * SR)] < top * .9) t += .0002; near("fieldcase follower, to nine tenths, ms", t * 1000, 30, .15, "30"); }
+    // what is there until a plug is: the filter hears the third oscillator; a cord into its jack puts the first in its place, an empty cord silence; taken out, it is back
+    { const M s = { { "vcf_env", 0 }, { "cutoff", 10000 }, { "vcf_saw", 1 }, { "freq3", 440 }, { "freq1", 660 }, { "initial", 1 }, { "fine3", 0 } }; auto has = [&](const Wave& x, double f) { return tone(x, .5, 1.5, f) > .5; };
+      const Wave a = wired(s, {}, key, 1.5, "vcf"), b = wired(s, { { "saw1", "vcf_saw_in" } }, key, 1.5, "vcf"), c = wired(s, { { "way_a", "vcf_saw_in" } }, key, 1.5, "vcf");
+      check(has(a, loudest(a, .5, 1.5, 430, 450)) && !has(a, 660), "fieldcase, no cord: the third oscillator is in the filter", tone(a, .5, 1.5, 440), "over .5 V"); check(has(b, loudest(b, .5, 1.5, 645, 675)) && tone(b, .5, 1.5, 440) < .05, "fieldcase, a cord from the first takes its place", tone(b, .5, 1.5, 440), "nothing of the third"); check(rms(c, .5, 1.5) < .05, "fieldcase, a cord with nothing on it is silence", rms(c, .5, 1.5), "0"); }
+    { const Wave x = wired({ { "vcf_saw", 1 }, { "cutoff", 10000 }, { "vcf_env", 0 }, { "freq3", 261.63f * 4 } }, {}, key, 1.2, "saw3"); const double f = loudest(x, .2, 1.2, 1000, 1100); check(folded(x, .2, 1.2, f, 18000) < -60, "fieldcase, what folds back of a saw at 1046 Hz, dB", folded(x, .2, 1.2, f, 18000), "under -60"); }
+    { const Wave x = wired({ { "spring_l", 1 }, { "attack", .001f }, { "rise", .001f }, { "fall", .003f } }, {}, { { 0, .02, 523.25 } }, 5, "springs"); double t = .1; const double top = rms(x, .08, .2); while (t < 4.9 && rms(x, t, t + .05) > top * .1) t += .02; std::printf("     springs: to a tenth in %.2f s, %.2f V\n", t, top); check(t > .4 && t < 3 && rms(x, 4.5, 5) < .01 * top, "fieldcase, the springs die away, to a tenth in s", t, "none published"); }
+    { const Wave x = wired({}, {}, { { 0, .5, 130.8 } }, 1.5); std::printf("     as it stands: peak %.2f rms %.2f V\n", peak(x, 0, .5), rms(x, 0, .4)); check(rms(x, 1.4, 1.5) < .05, "fieldcase, wired as it stands it plays a key and stops", rms(x, 0, .4), "and stops"); }
+}
 void boom() {
     const char* const R = "the maker's table";
     { const Wave x = drum(DR_KICK808); near("boom kick, its pitch in the fourth cycle, Hz", cycle(x, 3), 53, .1, "48 to 58 in the paper, 56 in the table"); check(cycle(x, 0) > cycle(x, 12), "boom kick, its pitch falls as it dies, Hz", cycle(x, 0) - cycle(x, 12), "over 0"); near("boom kick, decay in the middle, ms", t20(x), 300, .15, R); }
@@ -211,7 +249,7 @@ void club() {
 
 int main(int argc, char** argv) {
     const char* only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "boom", boom }, { "club", club } };
+    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "fieldcase", fieldcase }, { "boom", boom }, { "club", club } };
     for (const auto& t : all) if (std::strstr(t.first, only)) t.second();
     std::printf(failures ? "%d FAILED\n" : "all as published\n", failures);
     return failures ? 1 : 0;

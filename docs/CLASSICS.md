@@ -12,7 +12,7 @@ was built, measured and left out.
 | WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | built |
 | CLUB MACHINE | Roland TR-909 | a DRUMS kit of 11 pads, each its circuit | built |
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
-| FIELD CASE | ARP 2600 | a rack of modules with cords | planned, last |
+| FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
 operator already uses for its two families.
@@ -47,12 +47,14 @@ voice oversamples only the part that needs it.
 
 **Rack, studio or unit?** Each where it is strongest:
 
-- **SILVERFISH, WALNUT and QUINTET are units** (`Unit.h`), each a module in a rack. The sound is C++, where a filter with a loop inside
+- **SILVERFISH, WALNUT, QUINTET and FIELD CASE are units** (`Unit.h`), each a module in a rack. The sound is C++, where a filter with a loop inside
   a sample belongs. As a module it has a jack for each of its inputs, so it takes cords and stands in a Eurorack case beside
   anything else. As a rack it already saves, undoes, exports, and has twelve knobs for lanes, controllers and LFOs.
 - **The drum machines are kits.** Their patterns are then the song's own drum patterns with the song's own editor, and each voice
   has the mixer's strip that a pad has now: level, pan, sends, EQ, an insert. That is the individual output. No second sequencer.
-- **FIELD CASE is SPL**, modules and cords, since its point is that you patch it.
+- **FIELD CASE was to be SPL modules**, since its point is that you patch it. It became a unit with a jack for everything, 45 in and
+  30 out. Its filter can then be solved whole and its oscillators run at twice the rate, and it is told which of its jacks have
+  a cord in them (`Unit::plug`), which is all a normal is. Its cords are the rack's own.
 
 **What does the engine need?**
 
@@ -167,6 +169,28 @@ few cents. The older filter bends sooner and keeps more of the bottom; by how mu
 
 **FIELD CASE.** Three oscillators, filter, two envelopes, ring, sample and hold, noise, lag, voltage processors, follower, switch,
 reverb. Its own wiring is drawn on the panel. A plug breaks it, and taking the plug out mends it.
+
+Every jack is a voltage. A 1 in a cord is ten volts, an octave of pitch is one, and middle C is none. The box under a jack says what
+is in it already. A cord takes its place, and the box goes dim. A script does the same: `fieldcase(rack("X"), {cutoff: 400},
+[["held", "vcf_env"]])`. A cord is a sample late, and what is wired inside is not.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Two octaves of keys; the slow range | 2.003 octaves; 2.9 Hz where 1000 is | 2; a 333rd of it |
+| ADSR, longest attack; halfway up; decay at 10 s | 2.2 s; 6.3 V; a time constant of 2 s | 2.2; 6.3; 2, all from its parts |
+| A second key | starts the ADSR again and not the AR | so |
+| Filter: slider it starts to sing at; later and early at 1000 Hz | 0.54; 918, 965 Hz | about half |
+| Highest it goes, later and early filter | 12.5; 18.4 kHz | 12, its fault; 35 |
+| Ring modulator, two 5 V sines | within 10% of X Y / 5 | X Y / 5 |
+| Lag at the right, to nine tenths | 0.50 s | 0.5 |
+| Follower, to half and to nine tenths | 10; 33 ms | 10; 30 |
+| Aliasing, a saw at 1046 Hz | -80 dB | |
+| CPU, with springs | 5% of a core | |
+
+No figure was found for how long the springs ring, for artists' patches, or for the colours of the sliders. Those were chosen: the
+springs fall to a tenth in 0.6 s, and the sliders are white for sound, blue for control and red for what you reach for first. Of the
+filter's own wiring only the moving part of a wave goes in, so that a key does not thump. The multiple is left out, as an output
+takes any number of cords. The loudspeakers are only drawn.
 
 ## Panels
 

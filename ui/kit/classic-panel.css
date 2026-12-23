@@ -59,6 +59,17 @@
 .cl-key2:active, .cl-key2.is-down { background-position-x: -58px; }
 .cl-key2:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 .cl-glass { --pt-ink: rgba(240, 236, 224, 0.92); }
+/* a slider that goes across: the upright one, turned */
+.cl-across { position: absolute; }
+.cl-across .cl-turned { transform: rotate(90deg); }
+/* a jack, and the box that says what is behind it */
+.cl-jack { position: absolute; width: 30px; height: 26px; z-index: 3; }
+.cl-jack .rk-jack { position: absolute; inset: 0; min-width: 0; min-height: 0; }
+.cl-jack .rk-jack span { display: none; }
+.cl-face .is-cut { opacity: 0.35; }
+.cl-face .cl-out { fill: var(--pt-ink); }
+.cl-face .cl-on-out { --pt-ink: var(--out-ink, #26282c); stroke: var(--out-ink, #26282c); }
+.is-classic .rk-cables { z-index: 4; }
 /* a small key with a lamp over it */
 .cl-small { position: absolute; width: 29px; height: 21px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
 .cl-small:active { background-position-x: -29px; }

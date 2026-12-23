@@ -1,0 +1,12 @@
+# FIELD CASE BELLS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/field-case-bells.spl
+# @icon T_OSC
+# @title Field Case Bells
+# @about The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs.
+use "classics"
+
+track.select t=1
+fieldcase(rack("FIELD CASE BELLS"), {freq1: 392.445, freq2: 722.099, fine2: 0, ring_a: 1, ring_b: 1, vcf_saw: 0, vca_vcf: 0, vca_ring: 1, rise: 0.001, fall: 6, vca_ar: 0, vca_env: 1, attack: 0.004, decay: 9, sustain: 0, let_go: 9, spring_l: 0.45, spring_r: 0.45}, [])
+patch.value key="gain" value=0.40
+pattern.len value=16
+note.add notes=acid(60, "0 - - 7 - - 12 - - 10 - 3 - - 5 -")

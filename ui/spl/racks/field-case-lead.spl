@@ -1,0 +1,12 @@
+# FIELD CASE LEAD
+# Run from an empty machine: node tools/spl.js ui/spl/racks/field-case-lead.spl
+# @icon T_OSC
+# @title Field Case Lead
+# @about A high solo: two oscillators through the early ladder, the second one out of the mix and shaking the pitch.
+use "classics"
+
+track.select t=1
+fieldcase(rack("FIELD CASE LEAD"), {freq1: 261.63, freq3: 261.63, fine3: 0.09, freq2: 1900, low2: 1, fm1_sine: 0.075, fm3_sine: 0.075, vcf_square: 0.5, vcf_saw: 0.8, early: 1, cutoff: 1100, resonance: 0.4, vcf_env: 0.2, attack: 0.02, decay: 1.6, sustain: 0.5, let_go: 0.5, rise: 0.008, fall: 0.4, glide: 0.35, spring_l: 0.25, spring_r: 0.25}, [])
+patch.value key="gain" value=6.50
+pattern.len value=16
+note.add notes=acid(60, "0 - - 3 5 - - 7 - - 10 - 12 - - -")

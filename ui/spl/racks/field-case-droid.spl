@@ -1,0 +1,12 @@
+# FIELD CASE DROID
+# Run from an empty machine: node tools/spl.js ui/spl/racks/field-case-droid.spl
+# @icon T_OSC
+# @title Field Case Droid
+# @about It has something to say: chirps slid from one to the next, with a whistle over them.
+use "classics"
+
+track.select t=1
+fieldcase(rack("FIELD CASE DROID"), {freq1: 700, freq2: 2400, low2: 1, fine1: 0, fm1_sh: 0.5, fm1_sine: 0.32, vcf_square: 0, vcf_saw: 0, vcf_ring: 0, vcf_pulse: 0, resonance: 1, cutoff: 1500, vcf_env: 0.22, vcf_sine: 0.05, rate: 11, sample: 0.8, colour: 0.3, lag: 0.03, attack: 0.02, decay: 0.3, sustain: 0.5, rise: 0.004, fall: 0.08, vca_vcf: 0.8, spring_l: 0.12, spring_r: 0.12}, [["held", "lag"], ["lagged", "vcf_env"]])
+patch.value key="gain" value=-11.60
+pattern.len value=16
+note.add notes=acid(72, "0 - 5 0 - . 7 - 12 - . 3 - - . .")
