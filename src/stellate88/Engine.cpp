@@ -36,6 +36,7 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
     (void)oscLib(); // (section 31: the library's cycles are made now, not on the first note)
     for (int i = 0; i < numPerformTargets; ++i) { paramOut[i] = 0; paramDirty[i] = false; }
     seedStreams(1);
+    for (int t = 0; t < numTracks; ++t) playsOn[t] = int8_t(t);
     for (auto& w : woods) w = std::make_unique<wood::Voicing>();
     for (auto& rt : trk) rt.wood.resize(size_t(numOps));
     for (auto& rt : trk) {
@@ -284,6 +285,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     }
     cur = p;
     Song& S = cur->song;
+    link(S);
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     for (int t = 0; t < numTracks; ++t) {
@@ -412,7 +414,7 @@ const Patch& Engine::basePatchOf(const Voice& v) const {
 
 uint32_t Engine::glides(int t) const { return t >= 0 && t < int(trk.size()) ? trk[size_t(t)].glides : 0; }
 
-int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {
+int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     if (!trackOpen(cur->song.limits, t)) return -1;
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -425,7 +427,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     if (tr.mode == MODE_DRUMS && (livePadMask(tr) >> imod(note, 8)) & 1) return -1;
     // every operator lifted into a MANGLE's layer: the track's own sound has nothing left to play (its layers play)
     if (tr.mode != MODE_DRUMS && tr.sound(pg).cost == 0 && !tr.layersOf(pg).empty()) return -1;
-    if (noteLog != nullptr && noteLog->size() < noteLog->capacity()) noteLog->push_back({ playing ? pos16 : -1.0, t, note, vel, flags });
+    if (noteLog != nullptr && noteLog->size() < noteLog->capacity()) noteLog->push_back({ playing ? pos16 : -1.0, rtp.nextBy >= 0 ? rtp.nextBy : t, note, vel, flags });
     if (!outNoteOn(t, note, vel)) return -1; // (MIDI out, section 60: LOCAL OFF, other gear plays it)
     Voice* vs = &voices[size_t(t * numVoices)];
     {   // what it sings (start and retarget read it); a breath: the singer rests, the line is let go
@@ -695,7 +697,7 @@ void Engine::makeRoom(int t, int need, int keep) {
     }
 }
 
-void Engine::noteOff(int t, int note, int rvel) {
+void Engine::lift(int t, int note, int rvel) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     outNoteOff(t, note, rvel);
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -747,7 +749,7 @@ void Engine::noteOff(int t, int note, int rvel) {
 // a MANGLE operator's layer (docs/STELLATE88.md 1): the lifted operator alone, as a carrier, on the layer's own voices
 // (a bank of eight per track, shared by its layers), polyphonic whatever the track's mode, so an echo or an arpeggio
 // rings over itself; the pool counts its slots and its notes steal and are stolen as any note
-int Engine::noteOnLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead) {
+int Engine::pressLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     if (cur == nullptr || t < 0 || t >= numTracks || j < 0) return -1;
     if (!trackOpen(cur->song.limits, t)) return -1;
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -757,7 +759,7 @@ int Engine::noteOnLayer(int t, int j, int note, int vel, int flags, int snd, int
     const auto& Ls = tr.layersOf(pg);
     if (j >= int(Ls.size())) return -1;
     const Patch& P = Ls[size_t(j)].patch;
-    if (noteLog != nullptr && noteLog->size() < noteLog->capacity()) noteLog->push_back({ playing ? pos16 : -1.0, t, note, vel, flags, j });
+    if (noteLog != nullptr && noteLog->size() < noteLog->capacity()) noteLog->push_back({ playing ? pos16 : -1.0, rt.nextBy >= 0 ? rt.nextBy : t, note, vel, flags, j });
     rt.nextU = int16_t(u); rt.nextUt = int8_t(ut >= 0 && ut < numTracks ? ut : t); rt.nextLead = int16_t(lead);
     const Track& wt = cur->song.tracks[size_t(rt.nextUt)];
     if (Ls[size_t(j)].type == OP_VOICE && u >= 0 && u < int(wt.words.size()) && wt.words[size_t(u)].kind == 2) { // a breath: the layer's singer rests
@@ -782,7 +784,7 @@ int Engine::noteOnLayer(int t, int j, int note, int vel, int flags, int snd, int
     return numVoices + vi;
 }
 
-void Engine::noteOffLayer(int t, int j, int note, int rvel) {
+void Engine::liftLayer(int t, int j, int note, int rvel) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     for (int i = 0; i < numVoices; ++i) {
         Voice& v = voiceAt(t, numVoices + i);
@@ -795,9 +797,10 @@ void Engine::noteOffLayer(int t, int j, int note, int rvel) {
 // (a layer's note restarts its own layer's voices: section 30)
 void Engine::hardRestart(int t, int lay) {
     if (cur == nullptr || t < 0 || t >= numTracks || cur->song.tracks[size_t(t)].mode == MODE_DRUMS) return;
+    const int in = playsOn[t]; // (only its own notes: another hand's play on)
     for (int i = 0; i < numVoices; ++i) {
-        Voice& v = lay < 0 ? voices[size_t(t * numVoices + i)] : voiceAt(t, numVoices + i);
-        if (v.on && v.held && (lay < 0 || v.layer == lay)) release(v, true);
+        Voice& v = lay < 0 ? voices[size_t(in * numVoices + i)] : voiceAt(in, numVoices + i);
+        if (v.on && v.held && v.by == t && (lay < 0 || v.layer == lay)) release(v, true);
     }
 }
 
@@ -816,6 +819,7 @@ void Engine::stutter(bool on, int len, float mix) {
 
 void Engine::allOff() {
     for (auto& rt : trk) {
+        std::memset(rt.keys, 0, sizeof rt.keys);
         rt.board.silence();
         rt.piano.reset();
         rt.stringBody = {};
@@ -840,10 +844,11 @@ void Engine::hushInserts() {
     for (auto& g : groupIns) for (auto& f : g) f.reset();
     for (auto& g : lossIns) for (auto& f : g) f.reset();
 }
-void Engine::allOffSoft() { outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
+void Engine::allOffSoft() { for (auto& rt : trk) std::memset(rt.keys, 0, sizeof rt.keys); outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
 
 void Engine::say(int t) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
+    t = playsOn[t];
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_DRUMS) return;
     Voice& v = voices[size_t(t * numVoices)];
@@ -1191,6 +1196,10 @@ void Engine::voiceStatus(int t, float decay) {
         if (v.on && v.fadeStep <= 0) { used += patchOf(v).cost; ++st.voices; }
     }
     st.pool[t] = used;
+    if (playsOn[t] != t) { // (the keys it holds on another track's instrument)
+        const TrackRt& in = trk[size_t(playsOn[t])];
+        for (int n = 0, k = 0; n < 128 && k < 2 * numVoices; ++n) if ((in.keys[0][n] >> t) & 1) st.heldNotes[t][k++] = uint8_t(n + 1);
+    }
     // ---- the music driver (section 24): the rows its newest sounding voice plays (the screen's cursor), and its pad
     st.drvOn[t] = false;
     {

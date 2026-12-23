@@ -1700,6 +1700,32 @@ bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, 
     }
     return true;
 }
+// a track that plays into another has no instrument of its own: nothing is made for it, and nothing of it runs. The song
+// keeps its sound, for when it plays its own again
+void noInstrument(Track& tr) {
+    tr.patch = Patch {};
+    tr.sounds.clear();
+    tr.layers.clear();
+    readKit(tr.kit, tr.patch, Json());
+    trackBases(tr);
+    resolveDests(tr);
+}
+
+// PLAYS INTO: one step, and only onto an instrument that takes the same notes (keys to keys, pads to pads). The target must
+// play its own, so no loop can be made; a link that cannot be is left out and the track plays its own sound
+void linkTracks(Song& s) {
+    int want[numTracks];
+    for (int t = 0; t < numTracks; ++t) { want[t] = s.tracks[size_t(t)].into; s.tracks[size_t(t)].into = -1; }
+    for (int t = 0; t < s.nTracks; ++t) {
+        const int to = want[t];
+        if (to < 0 || to == t || to >= s.nTracks || want[to] >= 0 || !trackOpen(s.limits, to)) continue;
+        const int a = s.tracks[size_t(t)].mode, b = s.tracks[size_t(to)].mode;
+        if (a == MODE_AUDIO || b == MODE_AUDIO || (a == MODE_DRUMS) != (b == MODE_DRUMS)) continue;
+        s.tracks[size_t(t)].into = to;
+    }
+    for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0) noInstrument(s.tracks[size_t(t)]);
+}
+
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     if (doc["v"].integer(0) < 4) return false; // (an older song is migrated whole)
     for (int t : tracks) {
@@ -1711,6 +1737,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         trackBases(tr);
         tr.roleNow = inferRole(tr);
         resolveDests(tr);
+        if (tr.into >= 0) noInstrument(tr);
     }
     return true;
 }
@@ -1766,6 +1793,7 @@ Song songFromJson(const Json& j0) {
         tr.lang = tj["lang"].isString() ? langFromName(tj["lang"].str()) : lyricIsLatin(tr.lyric) ? LANG_LA : LANG_EN;
         tr.wordsFrom = std::clamp(inum(tj, "wordsFrom", -1), -1, numTracks - 1);
         if (tr.wordsFrom == t) tr.wordsFrom = -1;
+        tr.into = std::clamp(inum(tj, "playsInto", -1), -1, numTracks - 1); // (checked below, when every track is read)
         tr.level = num(tj, "level", 80);
         tr.pan = num(tj, "pan", 0);
         tr.width = clampf(num(tj, "width", 100), 0, 200);
@@ -2159,6 +2187,7 @@ Song songFromJson(const Json& j0) {
             else if (songOn) { tr.tune = songTune; tr.retuned = true; }
         }
     }
+    linkTracks(s);
     return s;
 }
 

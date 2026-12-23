@@ -807,7 +807,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
         aR[t] = aL[t] + maxBlock;
         const int og = S.outOf(tr);
-        aMuted[t] = (rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
+        if (hands[t] != 0) { // (PLAYS INTO: each hand's MUTE and SOLO are its notes'; the strip is shut when no hand plays)
+            aMuted[t] = true;
+            for (int h = 0; h < S.nTracks; ++h) if (((hands[t] >> h) & 1) && !handMuted(h)) aMuted[t] = false;
+        } else aMuted[t] = (rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
@@ -1440,6 +1443,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     anySolo = false;
     for (int t = 0; t < S.nTracks; ++t) anySolo = anySolo || S.tracks[size_t(t)].solo;
     for (int g = 0; g < S.nGroups; ++g) anySolo = anySolo || S.groups[size_t(g)].solo; // (a GROUP's solo solos its tracks)
+    quietHands();
     glfoPh += n / sr * bpm / 60 / 4;
     glfoPh -= std::floor(glfoPh);
     glfo = s88m::sin(float(2 * PI * glfoPh));
@@ -1530,7 +1534,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (metro || ar.state == 1) click = e.note ? 2 : 1; // (an AUDIO take's count-in clicks, metronome or not)
             if (click) clickAt = pos;
             break;
-        case ev::MUTE: rt.muteHold = -1; scenePending = -1; break;
+        case ev::MUTE: rt.muteHold = -1; scenePending = -1; quietHands(); break;
         default: break;
         }
     }

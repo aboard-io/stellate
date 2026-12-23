@@ -305,6 +305,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const bool layer = vi >= numVoices; // (a MANGLE operator's layer: the track's glide and accents are its own voices')
     insHush[t] = false; groupHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
+    v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = false;
     v.held = !drum;
     v.released = false;
