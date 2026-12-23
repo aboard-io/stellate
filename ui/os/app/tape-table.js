@@ -5,7 +5,7 @@
 (function () {
 'use strict';
 const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;
-const Path = /** @type {any} */ (window).S88TapePath, Schema = window.S88Schema;
+const Path = /** @type {any} */ (window).S88TapePath, Ground = /** @type {any} */ (window).S88TapeGround, Schema = window.S88Schema;
 const HEADS = 4, THINGS = 48, FAR = 40000, HOUR = 3600, KINDS = ['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], STANDS = ['POST', 'PINE', 'BIRCH', 'OAK', 'MAGNET'], BARKS = ['PINE', 'BIRCH', 'OAK'];
 /** choices a script gives by name @param {string[]} l */
 const named = l => l.map(x => ({ label: x, value: x }));
@@ -43,6 +43,8 @@ const TABLES = [
 ];
 
 const table = (/** @type {any} */ s) => s && s.tapeTable;
+/** how the tape lies: on a table, or over a mountain (song.tapeTable.hill: ui/os/core/tape-ground.js) @param {any} t */
+const way = t => Ground.on(t && t.hill);
 /** a table's things with the tape pulled round them, and off the ones it does not touch */
 const settle = (/** @type {any[]} */ things) => Path.settle(things);
 /** what a table sends to a hall goes to the song's own, whichever of the three effects that is @param {number[]} sends */
@@ -52,7 +54,7 @@ const toHall = sends => {
 };
 /** how much tape a bar takes, in centimetres: the recording's own, when there is one @param {any} t @param {number} [bpm] */
 const pace = (t, bpm = M.song?.bpm || 120) => (t.tape && t.tape.steps > 0 && t.tape.cm > 0 ? t.tape.cm * 16 / t.tape.steps : t.speed * 240 / bpm);
-const lengthOf = (/** @type {any} */ t) => t.cm || Path.solve(t.things || []).length;
+const lengthOf = (/** @type {any} */ t) => t.cm || way(t).solve(t.things || []).length;
 /** the longest path there is tape for @param {any} t */
 const most = t => (t.lock === 'FREE' ? t.speed * HOUR : pace(t) * Math.max(1, Math.floor(HOUR * (M.song?.bpm || 120) / 240)));
 /** the path sets the loop: its length, and the time or the bars that is @param {any} t @param {number} cm */
@@ -97,15 +99,16 @@ const act = (/** @type {string} */ what, x = 0) => { M.flush(); return Promise.r
 const taped = () => { const n = A.tapeNow(); return !!n && n.state === 'PLAY'; };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const at = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => table(c.s)?.things[a.k];
-/** the things as they stand now: heads and magnets stay by the posts they were by, and the loop is as long as its path @param {any} t @param {any[]} things */
-const put = (t, things) => {
-  const was = Path.solve(t.things), set = settle(things), is = Path.solve(set), move = (/** @type {number} */ s) => Path.carry(was, is, s);
+/** the things as they stand now: heads and magnets stay by the posts they were by, and the loop is as long as its path @param {any} t @param {any[]} things @param {any} [hill] */
+const put = (t, things, hill = t.hill) => {
+  const W = Ground.on(hill), was = way(t).solve(t.things), set = W.settle(things), is = W.solve(set), move = (/** @type {number} */ s) => W.carry(was, is, s);
   return [O.set(['tapeTable', 'things'], set.map((/** @type {any} */ x) => (x.kind === 'MAGNET' && t.things.includes(x) ? { ...x, at: move(x.at) } : x))), O.set(['tapeTable', 'heads'], t.heads.map((/** @type {any} */ h) => ({ ...h, at: move(h.at) }))),
     ...Object.entries(lasting(t, is.length)).map(([k, v]) => O.set(['tapeTable', k], v))];
 };
+A.tapeKit = { table, open, NONE, pace, most, lasting, lengthOf, toHall, put };
 const tooLong = () => { Host.say('That is all the tape there is: an hour of it'); };
 /** the table drawn out or in until its path is so long @param {any} t @param {number} cm */
-const fit = (t, cm) => put(t, Path.stretch(t.things, clamp(cm, 1, most(t))));
+const fit = (t, cm) => (t.hill ? A.tapeGrow(t, clamp(cm, 1, most(t))) : put(t, Path.stretch(t.things, clamp(cm, 1, most(t)))));
 
 const pct = C.fmt.pct;
 /** [name, key, label, tip, more] */
@@ -148,7 +151,7 @@ C.defs('tapeTable', [
     get: c => A.tapeSecs(c.s), gen: (_c, r) => ({ value: 5 + rnd(r, 600) }), run: (c, a) => { const t = table(c.s); return fit(t, a.value * (t.lock === 'FREE' ? t.speed : pace(t) * (c.s.bpm || 120) / 240)); } },
   { id: 'tapeTable.more', args: { value: 'num', folds: 'int?' }, label: 'MORE TAPE', icon: 'plus', tip: 'Use up so many more metres of tape: posts it runs out to and back between. One fold is a single long run', writes: ['tapeTable'], when: c => open(c) && table(c.s).things.length + 3 <= THINGS, whyNot: 'A table has room for forty-eight things',
     gen: (_c, r) => ({ value: 5 + rnd(r, 100), folds: 1 + rnd(r, 4) }), run: (c, a) => {
-      const t = table(c.s), was = lengthOf(t), cm = Math.min(most(t), was + Math.max(0.3, a.value) * 100); if (cm < was + 21) { tooLong(); return null; }
+      const t = table(c.s), was = lengthOf(t), cm = Math.min(most(t), was + Math.max(0.3, a.value) * 100); if (cm < was + 21) { tooLong(); return null; } if (t.hill) return fit(t, cm); // (a higher mountain)
       const folds = clamp(Math.round(a.folds || Math.min(6, 2 + Math.floor(Math.log2(1 + (cm - was) / 800)))), 1, Math.floor((THINGS - t.things.length - 1) / 2)), things = Path.zigzag(t.things, cm, folds); return things ? put(t, things) : null;
     } },
   { id: 'tapeTable.speed', args: { value: 'num' }, label: 'SPEED', noIcon: 'a value', tip: 'How fast the tape runs. A slower tape loses more of its top. By BARS the table is drawn in or out to keep them; FREE, the loop turns slower and lower', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 2, max: 80, step: 0.01, def: 19.05 },
@@ -183,8 +186,8 @@ C.defs('tapeTable', [
   { id: 'tapeTable.add', args: { kind: 'str', x: 'num?', y: 'num?', at: 'num?' }, label: (_c, a) => 'ADD ' + (a.kind || 'POST'), icon: 'plus', tip: 'Put something on the table: a post, a log of pine, birch or oak, or a magnet on a string', writes: ['tapeTable'],
     when: (c, a) => open(c) && STANDS.includes(a.kind) && table(c.s).things.length < THINGS, whyNot: 'A table has room for forty-eight things', gen: (_c, r) => ({ kind: STANDS[rnd(r, 5)], x: r() * 80 - 40, y: r() * 40 - 20 }),
     run: (c, a) => {
-      const t = table(c.s), path = Path.solve(t.things), given = a.x != null && a.y != null;
-      const s = a.at != null ? a.at : given ? Path.nearest(path, a.x, a.y).s : 0.5, p = Path.point(path, s);
+      const t = table(c.s), W = way(t), path = W.solve(t.things), given = a.x != null && a.y != null;
+      const s = a.at != null ? a.at : given ? W.nearest(path, a.x, a.y).s : 0.5, p = W.point(path, s);
       if (a.kind === 'MAGNET') return [O.set(['tapeTable', 'things'], [...t.things, { kind: 'MAGNET', at: Math.round(s * 1e8) / 1e8, strength: 70, dist: 1.2, period: 5, swing: 5 }])];
       const side = a.kind === 'POST' ? 1 : -1, r = Path.SIZE[a.kind]; // (a log leans in on the tape from outside, a post holds it out)
       const x = given ? a.x : p.x + p.uy * r * 0.4, y = given ? a.y : p.y - p.ux * r * 0.4;
@@ -196,9 +199,9 @@ C.defs('tapeTable', [
   { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move a post or a log. The tape finds its way round it, and the loop is as long as its path', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)), whyNot: 'Choose a post or a log',
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, x: r() * 80 - 40, y: r() * 40 - 20 } : null; },
     run: (c, a) => {
-      const T = table(c.s), things = clone(T.things), t = things[a.k], x0 = t.x, y0 = t.y; let x = clamp(a.x, -FAR, FAR), y = clamp(a.y, -FAR, FAR);
+      const T = table(c.s), W = way(T), things = clone(T.things), t = things[a.k], x0 = t.x, y0 = t.y; let x = clamp(a.x, -FAR, FAR), y = clamp(a.y, -FAR, FAR);
       for (const o of things) if (o !== t && Path.wraps(o)) { const d = Math.hypot(x - o.x, y - o.y), least = Path.radius(o) + Path.radius(t) + 1.5; if (d < least) { const f = least / (d || 1); x = o.x + (d ? (x - o.x) * f : least); y = o.y + (y - o.y) * f; } } // (nothing stands in another)
-      const long = (/** @type {number} */ f) => { t.x = r1(x0 + (x - x0) * f); t.y = r1(y0 + (y - y0) * f); return Path.solve(settle(things)).length; }, all = most(T);
+      const long = (/** @type {number} */ f) => { t.x = r1(x0 + (x - x0) * f); t.y = r1(y0 + (y - y0) * f); return W.solve(W.settle(things)).length; }, all = most(T);
       if (long(1) > all && long(1) > lengthOf(T)) { let lo = 0, hi = 1; for (let i = 0; i < 24; ++i) { const m = (lo + hi) / 2; if (long(m) > all) hi = m; else lo = m; } long(lo); tooLong(); } // (as far as the tape goes)
       return put(T, things);
     } },
