@@ -117,13 +117,17 @@ struct DiodeLadder {
 // makes up what the feedback takes from the bottom. fb: the capacitors the feedback goes through
 struct TransistorLadder {
     double s[4] = {}, v[4] = {}, u = 0; Lead fb;
+    // what the circuit has besides (tools/circuit/ladder.cpp): the resistors it plays into, which are felt when little current runs, so
+    // that a low resonance dies; and how unlike the two at the foot are, in units of two thermal voltages: even harmonics
+    double leak = 0, lean = 0;
+    void into(double ohms, double farads, double sr) { leak = 1 / (4 * ohms * farads * sr); }
     void reset() { for (int i = 0; i < 4; ++i) s[i] = v[i] = 0; u = 0; fb.s = 0; }
     double run(double x, double g, double k) {
         const double A = fb.through(), B = fb.rest(), t0 = tanhOver(u);
-        double a = 0, c = 0, in = t0; // each stage as a + c J, J the input and all that comes round
+        double a = 0, c = 0, in = t0; x += lean; // each stage as a + c J, J the input and all that comes round
         double as[4], cs[4], ts[4];
         for (int i = 0; i < 4; ++i) {
-            ts[i] = tanhOver(v[i]); const double d = 1 / (1 + g * ts[i]);
+            ts[i] = tanhOver(v[i]); const double d = 1 / (1 + g * ts[i] + (i == 3 ? leak : 0));
             a = (s[i] + g * in * a) * d; c = i ? g * in * c * d : g * t0 * d; as[i] = a; cs[i] = c; in = ts[i];
         }
         const double y = (a + c * (x - k * B)) / (1 + c * k * A), f = fb.run(y);

@@ -152,6 +152,19 @@ slide is a cord between two. It is the track's own pattern. Forty programs, in f
 | Attack set to 1 s; decay set to 3 s | 0.93 s; a time constant of 1.0 s | 1; a third of the knob |
 | Aliasing, a saw at 2489 Hz | -72 dB | |
 
+No old machine was at hand, so its filter's circuit was solved instead, ten transistors and the parts round them, all but
+the amplifier after it (`tools/circuit`; `cmake --build build --target circuit_ladder`). Ours was then held against that:
+
+| WALNUT's ladder | Here | The circuit |
+| --- | --- | --- |
+| Loop gain that makes it sing, cutoff at 60, 150, 440, 4000 Hz | 7.3, 5.2, 4.4, 4.0 | 7.3, 5.2, 4.4, 4.1 |
+| Second harmonic, a 220 Hz sine at .2, .47, 1.4 in | -45, -38, -34 dB | the same |
+| Third harmonic | -46, -31, -17 dB | the same |
+
+Two things came of it. The 47K resistors the ladder plays into are felt when little current runs, so a low resonance dies, as it is
+reported to on the real one. And its transistors are not alike. The circuit's values are the service manual's and, for the string of
+resistors, a builder's list. The 10 volt supply, a gain of 300 and two millivolts between the pair at the foot were chosen.
+
 The filter contour opens ten octaves at the top of its knob. That is worked out from the circuit; a printed specification says
 four. How far the oscillators drift (a cent or two, over seconds), how hard the mixer drives the ladder, and how rough FEEDBACK
 gets had no figures, and were chosen.
