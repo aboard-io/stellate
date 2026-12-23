@@ -463,6 +463,13 @@
    "cabinet": "matrix-cabinet"
   },
   {
+   "id": "model-d",
+   "title": "Model D",
+   "design": "MODEL D",
+   "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
+   "cabinet": ""
+  },
+  {
    "id": "orrery",
    "title": "Orrery",
    "design": "ORRERY",
@@ -1079,6 +1086,104 @@
    "cabinet": "quintet"
   },
   {
+   "id": "sb-808",
+   "title": "TR-808 Sketch",
+   "design": "TR-808 SKETCH",
+   "about": "Hand-drawn 1980 16-step analog drum machine on native SPL.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-additive",
+   "title": "K5 Additive",
+   "design": "K5 ADDITIVE",
+   "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-cz101",
+   "title": "CZ-101 PD",
+   "design": "CZ-101",
+   "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-dx7",
+   "title": "DX7 FM",
+   "design": "DX7 FM",
+   "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-ensemble",
+   "title": "String Ensemble",
+   "design": "STRING ENSEMBLE",
+   "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-juno60",
+   "title": "Juno-60",
+   "design": "JUNO-60",
+   "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-mellotron",
+   "title": "Mellotron M400",
+   "design": "MELLOTRON",
+   "about": "Hand-drawn 1963 8-second tape-strip replay keyboard.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-ondes",
+   "title": "Ondes Martenot",
+   "design": "ONDES MARTENOT",
+   "about": "Hand-drawn 1928 ribbon & resonant speaker synth.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-ppg",
+   "title": "PPG Wave",
+   "design": "PPG WAVE",
+   "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-radiophonic",
+   "title": "Radiophonic Bench",
+   "design": "RADIOPHONIC",
+   "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-sampler",
+   "title": "Digital Sampler",
+   "design": "SAMPLER",
+   "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-theremin",
+   "title": "Theremin",
+   "design": "THEREMIN",
+   "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-tonewheel",
+   "title": "Tonewheel Organ",
+   "design": "TONEWHEEL B3",
+   "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-vector",
+   "title": "Prophet VS",
+   "design": "PROPHET VS",
+   "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.",
+   "cabinet": ""
+  },
+  {
    "id": "silverfish",
    "title": "Silverfish",
    "design": "SILVERFISH",
@@ -1475,6 +1580,13 @@
    "title": "West Coast cabinet",
    "design": "WEST COAST",
    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate.",
+   "cabinet": ""
+  },
+  {
+   "id": "west-distributor",
+   "title": "West Distributor",
+   "design": "WEST DISTRIBUTOR",
+   "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.",
    "cabinet": ""
   },
   {

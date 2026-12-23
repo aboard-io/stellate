@@ -137,11 +137,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SELF PLAYING"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`function`](lib-west.md#function), [`envelope208`](lib-west200-control.md#envelope208), [`channel`](lib-west200-control.md#channel).
@@ -179,11 +179,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "DROP"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`functions281`](lib-west200-control.md#functions281), [`envelope280`](lib-west200-control.md#envelope280), [`envelope911`](lib-cabinet.md#envelope911).
@@ -222,11 +222,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "LONG NOTE"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`envelope208`](lib-west200-control.md#envelope208), [`env`](lib-racks.md#env).
@@ -265,11 +265,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "RATTLE"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`seq208`](lib-west200-control.md#seq208), [`functions281`](lib-west200-control.md#functions281).
@@ -344,11 +344,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FIVE STEPS"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`seq246`](lib-west200-control.md#seq246), [`pulser208`](lib-west200-control.md#pulser208), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -387,11 +387,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SIXTEEN STEPS"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`seq245`](lib-west200-control.md#seq245), [`seq208`](lib-west200-control.md#seq208).
@@ -428,11 +428,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ACCENTS"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`seq245`](lib-west200-control.md#seq245), [`pulser208`](lib-west200-control.md#pulser208).
@@ -471,11 +471,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "OPPOSITES"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`cvmixer256`](lib-west200-control.md#cvmixer256), [`lag`](lib-east.md#lag), [`attenuator`](lib-east.md#attenuator).
@@ -512,11 +512,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO MOVES"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`processor257`](lib-west200-control.md#processor257), [`matrix984`](lib-cabinet-control.md#matrix984).

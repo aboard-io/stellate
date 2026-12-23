@@ -705,7 +705,6 @@ design.module lib="east" fn="oscillator"
 song.micro[0].graph.nodes length: was 3, now 12
 song.micro[0].graph.wires length: was 2, now 10
 song.micro[0].wave.name: was "X", now "SINE"
-song.micro[0].juice: added 50
 ```
 
 See also: [`design.wire`](cmd-design.md#design-wire).
@@ -1504,7 +1503,7 @@ See also: [`design.new`](cmd-design.md#design-new), [`design.open`](cmd-design.m
 ## design.unwire
 
 ```text
-design.unwire to=TEXT in=WHOLE
+design.unwire to=TEXT in=WHOLE [from=TEXT] [out=WHOLE]
 ```
 
 Pulls the cable out of an input.
@@ -1515,6 +1514,8 @@ Table: Arguments of design.unwire
 | --- | --- | --- | --- | --- | --- |
 | `to` | string | Yes |  |  | The node, by its name. |
 | `in` | whole number | Yes |  |  | The input, counted from 0. |
+| `from` | string | No |  |  |  |
+| `out` | whole number | No |  |  |  |
 
 Needs: a cable in that input.
 
@@ -1557,7 +1558,7 @@ See also: [`design.open`](cmd-design.md#design-open), [`design.edit`](cmd-design
 ## design.wire
 
 ```text
-design.wire from=TEXT out=WHOLE to=TEXT in=WHOLE
+design.wire from=TEXT out=WHOLE to=TEXT in=WHOLE [add=WHOLE] [cord=WHOLE]
 ```
 
 Joins an output of one node to an input of another with a cable.
@@ -1570,6 +1571,8 @@ Table: Arguments of design.wire
 | `out` | whole number | Yes |  |  | The output, counted from 0. |
 | `to` | string | Yes |  |  | The node that the cable reaches, by its name. |
 | `in` | whole number | Yes |  |  | The input, counted from 0. |
+| `add` | whole number | No |  |  |  |
+| `cord` | whole number | No |  |  |  |
 
 Errors: Refused when a node has no such output or input, or when both ends are the same node.
 

@@ -22,6 +22,9 @@ Table: Functions of classics
 | [`walnut`](#walnut) | Makes WALNUT, a synthesizer of three oscillators for one note at a time. |
 | [`quintet`](#quintet) | Makes QUINTET, a synthesizer of five voices. |
 | [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
+| [`orrery_movers`](#orrery-movers) | What can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp). |
+| [`orrery_moved`](#orrery-moved) |  |
+| [`orrery`](#orrery) | Twelve voices taken in turn; ROUTES says what moves what, up to twenty: [["lfo1", "cutoff", 0.3], ["wheel", "lfo1_depth", 1]]. |
 | [`chords`](#chords) | Writes chords in a short form. |
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 
@@ -253,7 +256,8 @@ Table: Knobs of quintet
 | RESONANCE | `i_resonance` `v` | 0 to 1 | 0.1 | 0 to 100 % |
 | ENV_AMOUNT | `i_env_amount` `v` | 0 to 1 | 0.4 | 0 to 100 % |
 | FOLLOW | `i_follow` `v` | 0 to 2 | 2 | 0 to 2 |
-| OLD | `i_old` `v` | 0 to 1 | 0 | 0 to 100 % |
+| CHIP | `i_chip` `v` | 0 to 3 | 0 | 0 to 3 |
+| SHAPE | `i_shape` `v` | 0 to 1 | 0 | 0 to 100 % |
 | ATTACK | `i_attack` `v` | 0.001 to 30 | 0.004 | 0.001 to 30 s |
 | DECAY | `i_decay` `v` | 0.004 to 30 | 0.6 | 0.004 to 30 s |
 | SUSTAIN | `i_sustain` `v` | 0 to 1 | 0.4 | 0 to 100 % |
@@ -283,6 +287,7 @@ Table: Knobs of quintet
 | UNISON | `i_unison` `v` | 0 to 1 | 0 | 0 to 100 % |
 | SPREAD | `i_spread` `v` | 0 to 1 | 0.3 | 0 to 100 % |
 | VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+| WIDE | `i_wide` `v` | 0 to 1 | 0.35 | 0 to 100 % |
 
 ```spl alone
 use "classics"
@@ -402,6 +407,36 @@ song.tracks[2].patterns[0].notes length: was 0, now 2
 ```
 
 See also: [`walnut`](lib-classics.md#walnut), [`patch`](lib-racks.md#patch).
+
+## orrery_movers
+
+```text
+orrery_movers()
+```
+
+What can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp).
+
+## orrery_moved
+
+```text
+orrery_moved()
+```
+
+## orrery
+
+```text
+orrery(r, at, routes)
+```
+
+Twelve voices taken in turn; ROUTES says what moves what, up to twenty: [["lfo1", "cutoff", 0.3], ["wheel", "lfo1_depth", 1]]. With a STACK of circuits on each key there are fewer keys, so that no more than eighteen circuits run.
+
+Table: Parameters of orrery
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+| `routes` |  |  |
 
 ## chords
 

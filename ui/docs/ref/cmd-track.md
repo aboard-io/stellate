@@ -40,7 +40,7 @@ Table: Commands on this page
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
-| [`track.dup`](#track-dup) | Copies the selected track with its sound, patterns and mixer settings. |
+| [`track.dup`](#track-dup) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
 | [`track.dynamics`](#track-dynamics) | How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far. |
 | [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
 | [`track.eqCut`](#track-eqcut) | Sets the low cut of a track, which removes the sound below a frequency. |
@@ -65,7 +65,7 @@ Table: Commands on this page
 | [`track.paraTrig`](#track-paratrig) | Chooses which notes start the envelopes of a paraphonic track again. |
 | [`track.phase`](#track-phase) | Inverts the polarity of a track, or puts it back. |
 | [`track.playsInto`](#track-playsinto) | Makes the notes of a track play another track's instrument, as the two hands of a pianist play one piano. |
-| [`track.remove`](#track-remove) | Removes the selected track with its patterns and sound. |
+| [`track.remove`](#track-remove) | Removes the selected track, or track `t`, with its patterns and sound. |
 | [`track.rename`](#track-rename) | Renames a track. |
 | [`track.role`](#track-role) | Tells the automatic mixer what part a track plays. |
 | [`track.select`](#track-select) | Selects a track. |
@@ -754,10 +754,16 @@ See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`track.clock`](cmd-track
 ## track.dup
 
 ```text
-track.dup
+track.dup [t=WHOLE]
 ```
 
-Copies the selected track with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.
+Copies the selected track, or track `t`, with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.
+
+Table: Arguments of track.dup
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track to copy. Without it, the selected one. |
 
 Needs: fewer than 16 tracks in the song.
 
@@ -803,9 +809,9 @@ Table: Arguments of track.eq
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `band` | string | Yes | low, lowF, mid, midF, midQ, high, highF |  | `"low"`, `"mid"` and `"high"` are the gains of the three bands. `"lowF"`, `"midF"` and `"highF"` are their frequencies, and `"midQ"` is how narrow the middle band is. |
+| `band` | string | Yes | low, lowF, mid, midF, midQ, high, highF, mid2, mid2F, mid2Q, top |  | `"low"`, `"mid"`, `"mid2"` and `"high"` are the gains of the four bands. `"lowF"`, `"midF"`, `"mid2F"` and `"highF"` are their frequencies. `"midQ"` and `"mid2Q"` are how narrow the two middle bands are. `"top"` is a high cut. |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For a frequency, 0 to 127 is 20 to 500 Hz for the low band, 200 Hz to 8 kHz for the middle one and 1.5 to 16 kHz for the high one. |
+| `value` | number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For a frequency, 0 to 127 is 20 to 500 Hz for the low band, 200 Hz to 8 kHz for the middle ones and 1.5 to 16 kHz for the high one. For the high cut, 0 is off and 127 is 2 kHz. |
 
 Errors: `track.eq REFUSED` when `band` is not one of the names.
 
@@ -1390,10 +1396,16 @@ See also: [`track.mute`](cmd-track.md#track-mute), [`track.out`](cmd-track.md#tr
 ## track.remove
 
 ```text
-track.remove
+track.remove [t=WHOLE]
 ```
 
-Removes the selected track with its patterns and sound. The tracks after it move down by one number.
+Removes the selected track, or track `t`, with its patterns and sound. The tracks after it move down by one number.
+
+Table: Arguments of track.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track to remove. Without it, the selected one. |
 
 Needs: two tracks or more, because a song keeps at least one.
 

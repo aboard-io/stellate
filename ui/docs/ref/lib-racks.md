@@ -74,11 +74,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ONE SAW"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`patch`](lib-racks.md#patch), [`play`](lib-racks.md#play), [`vco`](lib-racks.md#vco), [`design.new`](cmd-design.md#design-new).
@@ -112,11 +112,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO ROWS"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`style`](lib-racks.md#style).
@@ -174,9 +174,8 @@ end
 ```
 
 ```result
-ALUMINIUM #dcdee1
 CREAM #ece3c9
-GREY #aeb3b5
+GREY #c7c9c6
 RED #a8261f
 DARK #202328
 ```
@@ -212,11 +211,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FILTERED SAW"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`mixer`](lib-racks.md#mixer), [`wire`](lib-racks.md#wire).
@@ -250,11 +249,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PLUCK"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`design.use`](cmd-design.md#design-use), [`op.live`](cmd-op.md#op-live).
@@ -518,11 +517,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "KNOBS"
+and 3 more changes
 ```
 
 See also: [`design.knob`](cmd-design.md#design-knob), [`design.setting`](cmd-design.md#design-setting), [`rack`](lib-racks.md#rack).
@@ -558,11 +557,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PULSE"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`vco_free`](lib-racks.md#vco-free), [`complex`](lib-racks.md#complex), [`oscillator`](lib-east.md#oscillator).
@@ -601,11 +600,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FAT"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`vco`](lib-racks.md#vco), [`mixer`](lib-racks.md#mixer).
@@ -643,11 +642,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ZAP"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`lpg`](lib-racks.md#lpg), [`env`](lib-racks.md#env), [`ladder`](lib-east.md#ladder).
@@ -688,11 +687,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SWELL"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`func`](lib-racks.md#func), [`vca`](lib-racks.md#vca), [`adsr`](lib-east.md#adsr).
@@ -728,11 +727,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "GATED"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`env`](lib-racks.md#env), [`mixer`](lib-racks.md#mixer), [`amp`](lib-east.md#amp).
@@ -768,11 +767,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW AND HISS"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`patch`](lib-racks.md#patch), [`mixer4`](lib-east.md#mixer4).
@@ -808,11 +807,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HAT"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`random`](lib-racks.md#random), [`noisesource`](lib-east.md#noisesource).
@@ -852,11 +851,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "WAH"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`lfo2`](lib-east.md#lfo2), [`random`](lib-racks.md#random).
@@ -894,11 +893,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SAMPLE AND HOLD"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`noise`](lib-racks.md#noise), [`uncertainty`](lib-west.md#uncertainty), [`samplehold`](lib-east.md#samplehold).
@@ -934,11 +933,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BELL"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`complexosc`](lib-west.md#complexosc), [`folder`](lib-racks.md#folder).
@@ -976,11 +975,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLDED"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`wavefolder`](lib-west.md#wavefolder), [`complex`](lib-racks.md#complex).
@@ -1018,11 +1017,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BONGO"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`func`](lib-racks.md#func), [`vcf`](lib-racks.md#vcf), [`gate`](lib-west.md#gate).
@@ -1062,11 +1061,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BLIP"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`env`](lib-racks.md#env), [`function`](lib-west.md#function).

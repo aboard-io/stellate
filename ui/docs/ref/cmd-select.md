@@ -16,6 +16,7 @@ Table: Commands on this page
 | --- | --- |
 | [`sel.all`](#sel-all) | Selects every note of the pattern. |
 | [`sel.copy`](#sel-copy) | Copies the selected notes, so that `sel.paste` can add them in another place. |
+| [`sel.copyTo`](#sel-copyto) | Copy the selected notes this many steps and rows away, and select the copies. |
 | [`sel.cut`](#sel-cut) | Copies the selected notes and removes them from the pattern. |
 | [`sel.delete`](#sel-delete) | Removes the selected notes. |
 | [`sel.dup`](#sel-dup) | Repeats the selected notes after themselves and selects the copies. |
@@ -30,7 +31,9 @@ Table: Commands on this page
 | [`sel.quantize`](#sel-quantize) | Puts each selected note exactly on its step, and makes its length a whole number of steps. |
 | [`sel.reverse`](#sel-reverse) | Reverses the order of the selected notes in time. |
 | [`sel.set`](#sel-set) | Selects notes by their place in the pattern's list, in place of the notes that were selected. |
+| [`sel.slide`](#sel-slide) | Move the selected notes by part of a step, off the grid. |
 | [`sel.split`](#sel-split) | Divides each selected note into two notes of half the length, and clears the selection. |
+| [`sel.stretch`](#sel-stretch) | Lengthen the selected notes by part of a step, off the grid. |
 | [`sel.toggle`](#sel-toggle) | Adds one note to the selection, or takes it out if it was selected. |
 | [`sel.velocity`](#sel-velocity) | Sets the velocity of the selected notes: how hard they are played. |
 | [`sub.add`](#sub-add) | Makes a SUB from a box of steps and rows. |
@@ -93,6 +96,23 @@ sel.copy
 The song does not change.
 
 See also: [`sel.paste`](cmd-select.md#sel-paste), [`sel.cut`](cmd-select.md#sel-cut), [`sel.dup`](cmd-select.md#sel-dup).
+
+## sel.copyTo
+
+```text
+sel.copyTo dn=WHOLE ds=WHOLE
+```
+
+Copy the selected notes this many steps and rows away, and select the copies.
+
+Table: Arguments of sel.copyTo
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dn` | whole number | Yes |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
+| `ds` | whole number | Yes |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
+
+See also: [`sel.all`](cmd-select.md#sel-all), [`sel.copy`](cmd-select.md#sel-copy), [`sel.cut`](cmd-select.md#sel-cut), [`sel.delete`](cmd-select.md#sel-delete).
 
 ## sel.cut
 
@@ -451,6 +471,22 @@ song.tracks[2].patterns[0].notes[2].v: was 100, now 120
 
 See also: [`sel.all`](cmd-select.md#sel-all), [`sel.toggle`](cmd-select.md#sel-toggle), [`sel.none`](cmd-select.md#sel-none).
 
+## sel.slide
+
+```text
+sel.slide by=NUMBER
+```
+
+Move the selected notes by part of a step, off the grid.
+
+Table: Arguments of sel.slide
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | number | Yes |  |  |  |
+
+See also: [`sel.reverse`](cmd-select.md#sel-reverse), [`sel.set`](cmd-select.md#sel-set), [`sel.split`](cmd-select.md#sel-split), [`sel.stretch`](cmd-select.md#sel-stretch).
+
 ## sel.split
 
 ```text
@@ -473,6 +509,22 @@ song.tracks[2].patterns[0].notes length: was 4, now 5
 ```
 
 See also: [`sel.join`](cmd-select.md#sel-join), [`sel.length`](cmd-select.md#sel-length).
+
+## sel.stretch
+
+```text
+sel.stretch dl=NUMBER
+```
+
+Lengthen the selected notes by part of a step, off the grid.
+
+Table: Arguments of sel.stretch
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dl` | number | Yes |  |  |  |
+
+See also: [`sel.slide`](cmd-select.md#sel-slide), [`sel.split`](cmd-select.md#sel-split), [`sel.toggle`](cmd-select.md#sel-toggle), [`sel.velocity`](cmd-select.md#sel-velocity).
 
 ## sel.toggle
 
@@ -715,7 +767,7 @@ song.tracks[2].patterns[0].notes[0].group: added 1
 song.tracks[2].patterns[0].notes[0].place: added 1
 song.tracks[2].patterns[0].notes[1].group: added 1
 song.tracks[2].patterns[0].notes[1].place: added 2
-and 4 more changes
+and 3 more changes
 ```
 
 See also: [`sub.ungroup`](cmd-select.md#sub-ungroup), [`sub.line`](cmd-select.md#sub-line), [`sub.add`](cmd-select.md#sub-add).
@@ -801,7 +853,6 @@ sub.line k=0 from=[0, 60] to=[4, 64]
 song.tracks[2].patterns[0].notes[0].id: added 1
 song.tracks[2].patterns[0].notes[1].p: was 100, now 0
 song.tracks[2].patterns[0].notes[1].lines: added [{"from":1,"when":"PLAYS","then":"PLAY"}]
-song.tracks[2].patterns[0].subs[0].type: added "LINKS"
 ```
 
 See also: [`sub.unline`](cmd-select.md#sub-unline), [`sub.group`](cmd-select.md#sub-group), [`sub.add`](cmd-select.md#sub-add).

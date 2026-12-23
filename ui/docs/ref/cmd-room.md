@@ -94,10 +94,10 @@ room.apply
 ```
 
 ```result
+song.limits: was null, now {}
 song.bpm: was 126, now 120
 song.tracks[0].kit[0].name: was "BOOM KICK", now "PAD 1"
 song.tracks[0].kit[0].filter: was 0, now 1
-song.tracks[0].kit[0].gain: was -0.85, now 0
 and 197 more changes
 ```
 
@@ -309,10 +309,10 @@ room.copy
 ```
 
 ```result
+song.limits: was null, now {}
 song.bpm: was 126, now 120
 song.tracks[0].kit[0].name: was "BOOM KICK", now "PAD 1"
 song.tracks[0].kit[0].filter: was 0, now 1
-song.tracks[0].kit[0].gain: was -0.85, now 0
 and 197 more changes
 ```
 

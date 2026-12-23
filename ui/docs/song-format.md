@@ -307,6 +307,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `playsInto` | whole number, -1 to 15 | -1 | The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 | `lossSends` | list of 4 of 0 to 100 | 0, 0, 0, 0 | The amounts to the four Loss loops |
+| `auxOut` | list of 4 of 0 to 4 | 0, 0, 0, 0 | Where each of a rack's aux outputs goes: 0 its main output, 1 to 4 a group |
 | `out` | whole number, 0 to 4 | 0 | Where the strip goes: 0 the main mix, 1 to 4 a group |
 | `sendPre` | list of 3 of 0 or 1 | 0, 0, 0 | Takes each send before the fader |
 | `phase` | 0 or 1 | 0 | Turns the polarity over |

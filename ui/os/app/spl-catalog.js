@@ -578,6 +578,7 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
+    "model-d",
     "orrery",
     "orrery-abacus",
     "orrery-antler",
@@ -666,6 +667,20 @@ window.S88App.splFiles = {
     "quintet-vowel",
     "quintet-weather",
     "quintet-wire",
+    "sb-808",
+    "sb-additive",
+    "sb-cz101",
+    "sb-dx7",
+    "sb-ensemble",
+    "sb-juno60",
+    "sb-mellotron",
+    "sb-ondes",
+    "sb-ppg",
+    "sb-radiophonic",
+    "sb-sampler",
+    "sb-theremin",
+    "sb-tonewheel",
+    "sb-vector",
     "silverfish",
     "silverfish-climb",
     "silverfish-deep",
@@ -723,6 +738,7 @@ window.S88App.splFiles = {
     "west-cabinet-drift",
     "west-cabinet-vocoder",
     "west-coast",
+    "west-distributor",
     "west-suitcase",
     "west-suitcase-bongos",
     "west-suitcase-tides"
@@ -4177,6 +4193,11 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
+  "racks/model-d": {
+    "icon": "studioEast",
+    "title": "Model D",
+    "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop."
+  },
   "racks/orrery-abacus": {
     "icon": "T_OSC",
     "title": "Orrery Abacus",
@@ -4617,6 +4638,76 @@ window.S88App.splMetadata = {
     "title": "Quintet",
     "about": "Five warm sawtooth voices swelling open: the machine's own brass."
   },
+  "racks/sb-808": {
+    "icon": "T_OSC",
+    "title": "TR-808 Sketch",
+    "about": "Hand-drawn 1980 16-step analog drum machine on native SPL."
+  },
+  "racks/sb-additive": {
+    "icon": "studioEast",
+    "title": "K5 Additive",
+    "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer."
+  },
+  "racks/sb-cz101": {
+    "icon": "studioWest",
+    "title": "CZ-101 PD",
+    "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour."
+  },
+  "racks/sb-dx7": {
+    "icon": "studioWest",
+    "title": "DX7 FM",
+    "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios."
+  },
+  "racks/sb-ensemble": {
+    "icon": "studioEast",
+    "title": "String Ensemble",
+    "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus."
+  },
+  "racks/sb-juno60": {
+    "icon": "studioEast",
+    "title": "Juno-60",
+    "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II."
+  },
+  "racks/sb-mellotron": {
+    "icon": "studioEast",
+    "title": "Mellotron M400",
+    "about": "Hand-drawn 1963 8-second tape-strip replay keyboard."
+  },
+  "racks/sb-ondes": {
+    "icon": "studioEast",
+    "title": "Ondes Martenot",
+    "about": "Hand-drawn 1928 ribbon & resonant speaker synth."
+  },
+  "racks/sb-ppg": {
+    "icon": "studioWest",
+    "title": "PPG Wave",
+    "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter."
+  },
+  "racks/sb-radiophonic": {
+    "icon": "studioWest",
+    "title": "Radiophonic Bench",
+    "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench."
+  },
+  "racks/sb-sampler": {
+    "icon": "studioEast",
+    "title": "Digital Sampler",
+    "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps."
+  },
+  "racks/sb-theremin": {
+    "icon": "studioEast",
+    "title": "Theremin",
+    "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth."
+  },
+  "racks/sb-tonewheel": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ",
+    "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ."
+  },
+  "racks/sb-vector": {
+    "icon": "studioEast",
+    "title": "Prophet VS",
+    "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer."
+  },
   "racks/silverfish-climb": {
     "icon": "T_OSC",
     "title": "Silverfish Climb",
@@ -4896,6 +4987,11 @@ window.S88App.splMetadata = {
     "icon": "studioWest",
     "title": "West Coast cabinet",
     "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+  },
+  "racks/west-distributor": {
+    "icon": "studioWest",
+    "title": "West Distributor",
+    "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor."
   },
   "racks/west-suitcase-bongos": {
     "icon": "studioWest",

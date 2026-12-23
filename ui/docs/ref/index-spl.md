@@ -124,6 +124,8 @@ This index lists every function, library function, command and block word of SPL
 - [auto.rec](cmd-automation.md#auto-rec), Automation commands
 - [auto.remove](cmd-automation.md#auto-remove), Automation commands
 - [auto.toggle](cmd-automation.md#auto-toggle), Automation commands
+- [AUX OUT](words-dsp.md#aux-out), Sound program nodes
+- [auxout](lib-euro-shapers.md#auxout), The euro-shapers library
 - [AVG](words-pixel.md#avg), Picture program nodes
 - [axis](lib-cube.md#axis), The cube library
 - [axis_wrapped](lib-room.md#axis-wrapped), The room library
@@ -2414,6 +2416,7 @@ This index lists every function, library function, command and block word of SPL
 - [track_knob](lib-sdk.md#track-knob), The sdk library
 - [track.add](cmd-track.md#track-add), Track, group and zone commands
 - [track.addPreset](cmd-track.md#track-addpreset), Track, group and zone commands
+- [track.auxOut](cmd-track.md#track-auxout), Track, group and zone commands
 - [track.clock](cmd-track.md#track-clock), Track, group and zone commands
 - [track.dac](cmd-track.md#track-dac), Track, group and zone commands
 - [track.div](cmd-track.md#track-div), Track, group and zone commands

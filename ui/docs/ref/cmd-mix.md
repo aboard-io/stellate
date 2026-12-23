@@ -27,6 +27,14 @@ Table: Commands on this page
 | [`mix.ab`](#mix-ab) | Changes between two mixes of the same song, A and B, so that you can compare them. |
 | [`mix.abForget`](#mix-abforget) | Keeps the mix that you hear and forgets the other one. |
 | [`mix.bits`](#mix-bits) | Sets the number of bits in the output. |
+| [`mix.bus`](#mix-bus) | Turns the bus compressor on or off. |
+| [`mix.busAtk`](#mix-busatk) | Sets how soon the bus compressor presses. |
+| [`mix.busHp`](#mix-bushp) | Sets a frequency that the bus compressor takes no notice of anything below, so a loud bass does not press the rest down. |
+| [`mix.busMake`](#mix-busmake) | Sets the level added after the bus compressor. |
+| [`mix.busMix`](#mix-busmix) | Sets how much of the compressed sound you hear. |
+| [`mix.busRatio`](#mix-busratio) | Sets how hard the bus compressor presses. |
+| [`mix.busRel`](#mix-busrel) | Sets how soon the bus compressor lets go. |
+| [`mix.busThr`](#mix-busthr) | Sets the level the bus compressor starts to press at. |
 | [`mix.ceiling`](#mix-ceiling) | Sets the highest level that the limiter lets through. |
 | [`mix.comp`](#mix-comp) | Turns gain match for the glue compressor on or off. |
 | [`mix.console`](#mix-console) | Mix the song the way a kind of record is mixed. |
@@ -386,6 +394,200 @@ song.mix.bits: was 16, now 12
 
 See also: [`mix.dither`](cmd-mix.md#mix-dither).
 
+## mix.bus
+
+```text
+mix.bus
+```
+
+Turns the bus compressor on or off. It presses the whole mix together, the left and the right by the same amount, so nothing moves from its place.
+
+```spl alone
+mix.bus
+mix.busThr value=-18
+```
+
+```result
+song.mix.busThr: added -18
+```
+
+See also: [`mix.busThr`](cmd-mix.md#mix-busthr), [`mix.glue`](cmd-mix.md#mix-glue), [`mix.limiter`](cmd-mix.md#mix-limiter).
+
+## mix.busAtk
+
+```text
+mix.busAtk value=NUMBER
+```
+
+Sets how soon the bus compressor presses. A slow attack lets the start of each hit through.
+
+Table: Arguments of mix.busAtk
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0.1 to 30 | 10 | The time in milliseconds, from 0.1 to 30. |
+
+```spl alone
+mix.bus
+mix.busAtk value=30
+```
+
+```result
+song.mix.busAtk: added 30
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
+## mix.busHp
+
+```text
+mix.busHp value=NUMBER
+```
+
+Sets a frequency that the bus compressor takes no notice of anything below, so a loud bass does not press the rest down.
+
+Table: Arguments of mix.busHp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 300 | 60 | The frequency in hertz, up to 300. 0 is off. |
+
+```spl alone
+mix.bus
+mix.busHp value=90
+```
+
+```result
+song.mix.busHp: added 90
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
+## mix.busMake
+
+```text
+mix.busMake value=NUMBER
+```
+
+Sets the level added after the bus compressor.
+
+Table: Arguments of mix.busMake
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 15 | 0 | The level in decibels, from 0 to 15. |
+
+```spl alone
+mix.bus
+mix.busMake value=3
+```
+
+```result
+song.mix.busMake: added 3
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
+## mix.busMix
+
+```text
+mix.busMix value=NUMBER
+```
+
+Sets how much of the compressed sound you hear. Below 100, some of the mix goes round the compressor.
+
+Table: Arguments of mix.busMix
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 100 | The amount in percent. |
+
+```spl alone
+mix.bus
+mix.busMix value=60
+```
+
+```result
+song.mix.busMix: added 60
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
+## mix.busRatio
+
+```text
+mix.busRatio value=NUMBER
+```
+
+Sets how hard the bus compressor presses. At 4, a sound 4 dB over the threshold comes out 1 dB over it.
+
+Table: Arguments of mix.busRatio
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 1.5 to 10 | 4 | The ratio, from 1.5 to 10. |
+
+```spl alone
+mix.bus
+mix.busRatio value=2
+```
+
+```result
+song.mix.busRatio: added 2
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
+## mix.busRel
+
+```text
+mix.busRel value=NUMBER
+```
+
+Sets how soon the bus compressor lets go.
+
+Table: Arguments of mix.busRel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 1200 | 0 | The time in milliseconds, up to 1200. 0 is automatic: it lets go of a short hit soon and of a long loud part slowly. |
+
+```spl alone
+mix.bus
+mix.busRel value=100
+```
+
+```result
+song.mix.busRel: added 100
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
+## mix.busThr
+
+```text
+mix.busThr value=NUMBER
+```
+
+Sets the level the bus compressor starts to press at.
+
+Table: Arguments of mix.busThr
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | -40 to 0 | -12 | The level in decibels, from -40 to 0. |
+
+```spl alone
+mix.bus
+mix.busThr value=-18
+```
+
+```result
+song.mix.busThr: added -18
+```
+
+See also: [`mix.bus`](cmd-mix.md#mix-bus).
+
 ## mix.ceiling
 
 ```text
@@ -493,7 +695,7 @@ See also: [`mix.bits`](cmd-mix.md#mix-bits).
 ## mix.eq
 
 ```text
-mix.eq band=TEXT value=WHOLE
+mix.eq band=TEXT value=NUMBER
 ```
 
 Sets one band of the EQ on the master strip.
@@ -502,8 +704,8 @@ Table: Arguments of mix.eq
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `band` | string | Yes |  |  | The band: `"low"`, `"mid"` and `"high"` set how loud each part of the sound is. `"midF"` sets the frequency of the middle band, and `"cut"` sets a filter that takes out the lowest sounds. |
-| `value` | whole number | Yes |  |  | The value, from 0 to 127. For `"low"`, `"mid"` and `"high"`, 64 makes no change. For `"cut"`, 0 is off. |
+| `band` | string | Yes |  |  | The band: `"low"`, `"mid"`, `"mid2"` and `"high"` set how loud each part of the sound is. `"lowF"`, `"midF"`, `"mid2F"` and `"highF"` set their frequencies, and `"midQ"` and `"mid2Q"` how narrow the middle ones are. `"cut"` takes out the lowest sounds and `"top"` the highest. |
+| `value` | number | Yes |  |  | The value, from 0 to 127. For a band's loudness, 64 makes no change. For `"cut"` and `"top"`, 0 is off. |
 
 ```spl alone
 mix.eqOn
@@ -625,7 +827,7 @@ mix.glue value=45
 ```
 
 ```result
-song.mix.glue: was 0, now 45
+song.mix.glue: was 30, now 45
 ```
 
 See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limiter), [Mixing](../mixing.md).
@@ -862,7 +1064,7 @@ mix.tape value=35
 ```
 
 ```result
-song.mix.tape: was 0, now 35
+song.mix.tape: was 20, now 35
 ```
 
 See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).

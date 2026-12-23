@@ -8,6 +8,7 @@
 //   Camras, Magnetic Recording Handbook, 1988: heads magnetised, worn and out of line; noise by a constant field
 #include "TapeHeads.h"
 #include "Maths.h"
+#include <cstdlib>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>

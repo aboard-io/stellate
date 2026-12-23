@@ -57,11 +57,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "COMPLEX"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`wavefolder`](lib-west.md#wavefolder), [`complex`](lib-racks.md#complex).
@@ -97,11 +97,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PLUCKED WOOD"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`function`](lib-west.md#function), [`lpg`](lib-racks.md#lpg), [`gates292`](lib-west200-shapers.md#gates292).
@@ -142,11 +142,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PULSING"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`func`](lib-racks.md#func), [`functions281`](lib-west200-control.md#functions281).
@@ -183,11 +183,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "DICE MELODY"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`uncertainty266`](lib-west200.md#uncertainty266), [`random`](lib-racks.md#random), [`samplehold`](lib-east.md#samplehold).
@@ -223,11 +223,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLD A SINE"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`folder`](lib-racks.md#folder), [`complexosc`](lib-west.md#complexosc).
@@ -264,11 +264,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CLANG"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`ringmod`](lib-east.md#ringmod), [`shifter285`](lib-west200-shapers.md#shifter285).
@@ -303,11 +303,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SINE AND FOLD"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`mixer`](lib-racks.md#mixer), [`mixer207`](lib-west200-shapers.md#mixer207).

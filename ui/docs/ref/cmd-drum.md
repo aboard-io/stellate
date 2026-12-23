@@ -21,9 +21,12 @@ Table: Commands on this page
 | [`dnb.slice`](#dnb-slice) | Plays a slice of the lesson's break and chooses it for the grid. |
 | [`drum.accent`](#drum-accent) | Accents a hit, or removes its accent. |
 | [`drum.accentStep`](#drum-accentstep) | Accents every hit on a step. |
+| [`drum.clear`](#drum-clear) | Remove every hit on the row. |
+| [`drum.fill`](#drum-fill) | A hit every 1 steps along the row, in place of what it had. |
 | [`drum.hit`](#drum-hit) | Adds a hit on a step of the pattern, or removes the hit that is there. |
 | [`drum.length`](#drum-length) | Gives one pad a loop of its own length inside the pattern, so that it moves against the other pads. |
 | [`drum.pad`](#drum-pad) | Selects a pad and plays it. |
+| [`drum.shift`](#drum-shift) | Move every hit on the row along. The last comes round to the start. |
 | [`drum.sound`](#drum-sound) | Selects a pad, so that the commands for sounds act on it. |
 | [`drum.velocity`](#drum-velocity) | Sets how hard a hit is played. |
 | [`pad.eq`](#pad-eq) | Sets one value of the EQ of a pad. |
@@ -239,6 +242,41 @@ song.tracks[0].patterns[0].notes[1].a: was 0, now 1
 
 See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.velocity`](cmd-drum.md#drum-velocity).
 
+## drum.clear
+
+```text
+drum.clear pad=WHOLE
+```
+
+Remove every hit on the row.
+
+Table: Arguments of drum.clear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+
+See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.accentStep`](cmd-drum.md#drum-accentstep), [`drum.fill`](cmd-drum.md#drum-fill), [`drum.hit`](cmd-drum.md#drum-hit).
+
+## drum.fill
+
+```text
+drum.fill pad=WHOLE every=WHOLE [from=WHOLE] [v=WHOLE]
+```
+
+A hit every 1 steps along the row, in place of what it had.
+
+Table: Arguments of drum.fill
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `every` | whole number | Yes |  |  |  |
+| `from` | whole number | No |  |  |  |
+| `v` | whole number | No |  |  |  |
+
+See also: [`drum.accentStep`](cmd-drum.md#drum-accentstep), [`drum.clear`](cmd-drum.md#drum-clear), [`drum.hit`](cmd-drum.md#drum-hit), [`drum.length`](cmd-drum.md#drum-length).
+
 ## drum.hit
 
 ```text
@@ -322,6 +360,23 @@ drum.pad pad=0 tap=true
 The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.sound`](cmd-drum.md#drum-sound).
+
+## drum.shift
+
+```text
+drum.shift pad=WHOLE by=WHOLE
+```
+
+Move every hit on the row along. The last comes round to the start.
+
+Table: Arguments of drum.shift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `by` | whole number | Yes |  |  |  |
+
+See also: [`drum.length`](cmd-drum.md#drum-length), [`drum.pad`](cmd-drum.md#drum-pad), [`drum.sound`](cmd-drum.md#drum-sound), [`drum.velocity`](cmd-drum.md#drum-velocity).
 
 ## drum.sound
 

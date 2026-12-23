@@ -2012,6 +2012,13 @@
    "icon": "T_OSC"
   },
   {
+   "id": "model-d",
+   "name": "MODEL D",
+   "path": "spl/racks/model-d.spl",
+   "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
+   "icon": "studioEast"
+  },
+  {
    "id": "orrery-abacus",
    "name": "ORRERY ABACUS",
    "path": "spl/racks/orrery-abacus.spl",
@@ -2628,6 +2635,104 @@
    "icon": "T_OSC"
   },
   {
+   "id": "sb-808",
+   "name": "TR-808 SKETCH",
+   "path": "spl/racks/sb-808.spl",
+   "about": "Hand-drawn 1980 16-step analog drum machine on native SPL.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sb-additive",
+   "name": "K5 ADDITIVE",
+   "path": "spl/racks/sb-additive.spl",
+   "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-cz101",
+   "name": "CZ-101 PD",
+   "path": "spl/racks/sb-cz101.spl",
+   "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-dx7",
+   "name": "DX7 FM",
+   "path": "spl/racks/sb-dx7.spl",
+   "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-ensemble",
+   "name": "STRING ENSEMBLE",
+   "path": "spl/racks/sb-ensemble.spl",
+   "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-juno60",
+   "name": "JUNO-60",
+   "path": "spl/racks/sb-juno60.spl",
+   "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-mellotron",
+   "name": "MELLOTRON M400",
+   "path": "spl/racks/sb-mellotron.spl",
+   "about": "Hand-drawn 1963 8-second tape-strip replay keyboard.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-ondes",
+   "name": "ONDES MARTENOT",
+   "path": "spl/racks/sb-ondes.spl",
+   "about": "Hand-drawn 1928 ribbon & resonant speaker synth.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-ppg",
+   "name": "PPG WAVE",
+   "path": "spl/racks/sb-ppg.spl",
+   "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-radiophonic",
+   "name": "RADIOPHONIC BENCH",
+   "path": "spl/racks/sb-radiophonic.spl",
+   "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-sampler",
+   "name": "DIGITAL SAMPLER",
+   "path": "spl/racks/sb-sampler.spl",
+   "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-theremin",
+   "name": "THEREMIN",
+   "path": "spl/racks/sb-theremin.spl",
+   "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-tonewheel",
+   "name": "TONEWHEEL ORGAN",
+   "path": "spl/racks/sb-tonewheel.spl",
+   "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-vector",
+   "name": "PROPHET VS",
+   "path": "spl/racks/sb-vector.spl",
+   "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.",
+   "icon": "studioEast"
+  },
+  {
    "id": "silverfish-climb",
    "name": "SILVERFISH CLIMB",
    "path": "spl/racks/silverfish-climb.spl",
@@ -3017,6 +3122,13 @@
    "name": "WEST COAST CABINET",
    "path": "spl/racks/west-coast.spl",
    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "west-distributor",
+   "name": "WEST DISTRIBUTOR",
+   "path": "spl/racks/west-distributor.spl",
+   "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.",
    "icon": "studioWest"
   },
   {

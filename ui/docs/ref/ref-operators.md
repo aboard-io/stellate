@@ -173,7 +173,7 @@ Table: Controls of PHYS
 | **GAP** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the space between each reed and its frame, which changes how the pitch bends with pressure. |
 | **BANK** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the direction of the air, which moves between the two banks of reeds. |
 | **STRIKE** (15 models) | 0 to 127 | Sets how hard the hand hits and how firm it is. |
-| **PLACE** (13 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
+| **PLACE** (9 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
 | **PRESS** (13 models) | 0 to 127 | Sets how hard the other hand presses the skin. |
 | **ROLL** (13 models) | 0 to 127 | Repeats the stroke while the note is held. |
 | **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keeps the instrument shaking while the note is held. |
@@ -187,7 +187,7 @@ Table: Controls of PHYS
 | **PLACE** (5 models) | 0 to 127 | Sets the place of the bow, from the bridge up the string. |
 | **PLACE** (6 models) | 0 to 127 | Sets where the object is struck, from the edge to the middle. |
 | **SPEED** (SCANNED) | 0 to 127 | Sets how fast the string moves while it is read as a wave. |
-| **DAMP** (26 models) | 0 to 127 | Sets how fast the sound dies away. |
+| **DAMP** (25 models) | 0 to 127 | Sets how fast the sound dies away. |
 | **NOISE** (REED, JET) | 0 to 127 | Sets how much breath is in the tone. |
 
 ```spl alone
@@ -713,7 +713,7 @@ Table: Controls of STRUCK
 | **STIFF** (5 models) | 0 to 127 | Sets the stiffness of the strings, which pulls their partials sharp. |
 | **TUBE** (MARIMBA, VIBES, XYLOPHONE, CELESTA) | 0 to 127 | Opens the resonator tubes under the bars, from shut to open. |
 | **DECAY** | 0 to 127 | Sets how long the instrument rings. A value of 50 is as measured. |
-| **NOISE** | 0 to 127 | Sets how much of the knock of the blow and of the frame is heard. |
+| **NOISE** (16 models) | 0 to 127 | Sets how much of the knock of the blow and of the frame is heard. |
 | **MOTOR** (VIBES) | 0 to 127 | Sets the speed of the fans in the tubes, which gives the vibrato of a vibraphone. At 0 they stand still. |
 | **TREMOLO** (TINE, REED) | 0 to 127 | Sets the depth of the built-in tremolo. At 0 it is off. |
 | **4 FOOT** (HARPSICHORD) | 0 to 127 | Adds a second set of strings an octave higher. |
@@ -745,7 +745,7 @@ Table: Controls of NET
 | --- | --- | --- |
 | **X** | 0 to 127 | Turns the first knob of the patch, wherever its cables go. |
 | **Y** | 0 to 127 | Turns the second knob of the patch. |
-| **Z** | 0 to 127 | Turns the third knob of the patch. |
+| **Z** (8 models) | 0 to 127 | Turns the third knob of the patch. |
 
 ```spl alone
 track.select t=2

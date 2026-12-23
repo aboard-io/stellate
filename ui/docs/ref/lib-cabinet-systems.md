@@ -114,11 +114,11 @@ play(r, 200)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].env.r: was 300, now 200
-and 4 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "OLD 15"
+and 3 more changes
 ```
 
 See also: [`drift921`](lib-cabinet.md#drift921), [`driver921a`](lib-cabinet.md#driver921a).
@@ -155,11 +155,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FIFTEEN"
-and 3 more changes
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
 ```
 
 See also: [`cabinet35`](lib-cabinet-systems.md#cabinet35), [`cabnode`](lib-cabinet-systems.md#cabnode), [`patch`](lib-racks.md#patch).
@@ -198,11 +198,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "THIRTY FIVE"
+and 4 more changes
 ```
 
 See also: [`cabinet15`](lib-cabinet-systems.md#cabinet15), [`cabinet55`](lib-cabinet-systems.md#cabinet55), [`ladderalone`](lib-cabinet-systems.md#ladderalone).
@@ -240,11 +240,11 @@ play(r, 300)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "FIFTY FIVE"
+and 4 more changes
 ```
 
 See also: [`seqrow`](lib-cabinet-systems.md#seqrow), [`ladderalone`](lib-cabinet-systems.md#ladderalone), [`cabinet200`](lib-west200-cabinet.md#cabinet200).
@@ -276,11 +276,11 @@ play(r, 200)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+song.tracks[2].patch.ops[0].env.r: was 300, now 200
+and 5 more changes
 ```
 
 See also: [`seqtune`](lib-cabinet-systems.md#seqtune), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -346,11 +346,11 @@ play(r, 250)
 ```
 
 ```result
-song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+song.tracks[2].patch.ops[0].env.r: was 300, now 250
+and 5 more changes
 ```
 
 See also: [`unpatch`](lib-cabinet-systems.md#unpatch), [`coupler904c`](lib-cabinet-filters.md#coupler904c).

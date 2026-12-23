@@ -265,7 +265,7 @@ Table: Controls of NOISE GATE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **THRESHOLD** | 0 to 100 | 50 | Sets the level that opens the gate, from -80 dB at 0 to 0 dB at 100. It closes 3 dB lower. |
+| **THRESHOLD** | 0 to 100 | 68 | Sets the level that opens the gate, from -80 dB at 0 to 0 dB at 100. It closes 3 dB lower. |
 | **RANGE** | 0 to 100 | 100 | Sets how far a closed gate turns the track down, from 0 to 80 dB. A small value lowers the quiet parts without cutting them. |
 | **ATTACK** | 0 to 100 | 30 | Sets how long the gate takes to open, from 0.05 to 50 ms. |
 | **RELEASE** | 0 to 100 | 45 | Sets how long the gate takes to close, from 5 to 2000 ms. |
