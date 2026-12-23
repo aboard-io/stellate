@@ -80,7 +80,7 @@ function build(el, host, w) {
   /** a control for a value command */
   const dial = (id, args, label, o = {}) => {
     const c = C.get(id), v = c.value, r = v ? C.range(id, args) : c.range, get = v ? C.getValue(id, args) : c.get(C.ctx(), args), fmt = v && v.fmt;
-    return K().control({ k: o.look || id.split('.')[1], id: id + (args.k != null ? '.' + args.k : args.slot != null ? '.' + args.slot : ''), label, value: get, min: o.min ?? r.min, max: o.max ?? r.max, def: o.def ?? r.def, step: o.step || (v && v.step) || r.step || 1, about: C.tipOf(id, args), mid: o.mid, size: o.size, shape: o.shape, icon: o.icon, hue: o.hue,
+    return K().control({ k: o.look || id.split('.')[1], id: id + (args.what ? '.' + args.what : '') + (args.k != null ? '.' + args.k : args.slot != null ? '.' + args.slot : ''), label, value: get, min: o.min ?? r.min, max: o.max ?? r.max, def: o.def ?? r.def, step: o.step || (v && v.step) || r.step || 1, about: C.tipOf(id, args), mid: o.mid, size: o.size, shape: o.shape, icon: o.icon, hue: o.hue,
       format: o.format || fmt || undefined, set: (value, drag) => run(id, { ...args, value: o.put ? o.put(value) : value }, 'tape' + drag), done: () => paintSoon() });
   };
   const choice = (label, id, args, items, is) => P().choice(label, items, is, value => run(id, { ...args, value }));
@@ -93,6 +93,11 @@ function build(el, host, w) {
   const floor = () => set('Table', dial('tapeTable.tilt', {}, 'Tilt', { max: 6, icon: 'y', hue: 'space' }), dial('tapeTable.rock', {}, 'Rocks', { max: 30, look: 'time', icon: 'clock', hue: 'time' }), dial('tapeTable.lean', {}, 'Leans to', { look: 'time', icon: 'dial' }), dial('tapeTable.dish', {}, 'Dish', { look: 'wide', icon: 'wide' }));
   /** a marble sent off without a hand on it: each time another way */
   const fling = k => { const n = (table().flicks || []).length, w = 0.9 + n * 2.4; return run('tapeTable.flick', { k, vx: Math.cos(w) * 85, vy: Math.sin(w) * 85 }); };
+  /** what can be wrong with a head: its name, its dial, and what it starts as */
+  const BIASED = ['bias', 'dc', 'unsteady', 'drive'], kept = { k: -1, has: new Set() }, FAULTS = {
+    bias: ['Bias', { size: 'big', icon: 'drive', hue: 'level' }, 1], drive: ['Drive', { icon: 'drive', hue: 'grit', format: v => '+' + Math.round(v) + ' dB' }, 8], dc: ['Constant', { icon: 'dial' }, 0.5], unsteady: ['Unsteady', { icon: 'dots', hue: 'move' }, 0.5],
+    worn: ['Worn', { icon: 'grit', hue: 'grit' }, 0.5], dirt: ['Dirt', { icon: 'dots', hue: 'grit' }, 0.4], cakes: ['Cakes up', { icon: 'dots', hue: 'grit' }, 0.5], tilt: ['Out of line', { mid: true, def: 0, icon: 'dial', hue: 'space', format: v => Math.round(v * 100) / 100 + '\u00b0' }, 0.4], magnet: ['Magnetised', { icon: 'touch' }, 0.5], loose: ['Loose', { icon: 'dial', hue: 'move' }, 0.5], crack: ['Cracked', { icon: 'grit', hue: 'grit' }, 0.5],
+    left: ['Left side', { icon: 'sides', hue: 'level' }, 0], right: ['Right side', { icon: 'sides', hue: 'level' }, 0], hum: ['Hum', { icon: 'dots', hue: 'grit' }, 0.4], cross: ['Leaks across', { icon: 'sides' }, 0.5] };
   const panels = {
     tape() {
       const t = table(), free = t.lock === 'FREE', rec = t.heads.some(x => x.kind === 'RECORD'), tracks = M.song.tracks, fx = M.song.fx || [];
@@ -108,8 +113,15 @@ function build(el, host, w) {
     head(k) {
       const x = table().heads[k], a = { k };
       const about = { OFF: 'Lifted off the tape.', PLAY: 'Hears the tape as it is where the head stands.', RECORD: 'Writes on the tape what the table records, and what the other heads play by Feedback.', ERASE: 'Wipes the tape as it passes.', LOSS: 'Plays only what was lost since the play head before it.' }[x.kind];
+      const H = w.S88TapeHeads || root.S88TapeHeads, is = { ...H.GOOD, ...x.set }, writes = x.kind === 'RECORD' || x.kind === 'ERASE', could = Object.keys(FAULTS).filter(q => (writes ? !['cakes', 'hum', 'cross', 'magnet'].includes(q) : !BIASED.includes(q)) && !(x.kind === 'ERASE' && ['tilt', 'unsteady'].includes(q)));
+      const shows = could.filter(q => is[q] !== H.GOOD[q] || (kept.k === k && kept.has.has(q)) || (writes && q === 'bias')); if (kept.k !== k) { kept.k = k; kept.has = new Set(); } shows.forEach(q => kept.has.add(q)); // (one turned back to nothing stays while this head is chosen)
+      const states = H.PRESETS[x.kind] || {}, state = A.tapeHeadState(x), called2 = n => n[0] + n.slice(1).toLowerCase().replace('dc', 'DC'), caked = (now().works || []).slice(k * 4, k * 4 + 2);
+      const wrong = (x.kind === 'PLAY' || writes) && set(writes ? 'Bias and condition' : 'Condition', h('label', { class: 'tt-lab' }, writes ? 'Set up' : 'It is', btn(state ? called2(state) : 'By hand', 'down', ev => P().menu(ev.currentTarget, Object.keys(states).map(n => ({ label: called2(n), on: n === state, go: () => { kept.has.clear(); run('tapeTable.headState', { k, value: n }); } })), { label: 'Condition' }), { k: 'state', name: 'Condition', tip: C.tipOf('tapeTable.headState') })),
+        ...shows.map(q => { const [label, o] = FAULTS[q]; return dial('tapeTable.headSet', { k, what: q }, label, { look: 'drive', ...o, format: o.format || (v => Math.round(v * 100) + '%') }); }),
+        shows.length < could.length && btn('Fault', 'plus', ev => P().menu(ev.currentTarget, could.filter(q => !shows.includes(q)).map(q => ({ label: FAULTS[q][0], go: () => run('tapeTable.headSet', { k, what: q, value: FAULTS[q][2] }) })), { label: 'Something wrong with it' }), { k: 'fault', name: 'Something wrong with it', tip: 'Something wrong with it' }),
+        ((is.dirt > 0) || caked.some(v => v > 0.5)) && btn('Clean', 'clear', () => run('tapeTable.clean', { k }), { tip: C.tipOf('tapeTable.clean'), k: 'clean' }));
       return [set(name('h' + k), h('div', { class: 'tt-wide' }, choice('Head', 'tapeTable.headKind', a, Object.entries(HEADS), x.kind), h('p', { class: 'tt-note' }, about)), dial('tapeTable.headLevel', a, 'Level', { size: 'big', look: 'level' }), (x.kind === 'PLAY' || x.kind === 'LOSS') && dial('tapeTable.headPan', a, 'Pan', { mid: true, look: 'pan', def: 0 }),
-        dial('tapeTable.headAt', a, 'Place', { look: 'time', icon: 'x', format: place }))];
+        dial('tapeTable.headAt', a, 'Place', { look: 'time', icon: 'x', format: place })), wrong].filter(Boolean);
     },
     thing(k) {
       const t = table(), x = t.things[k], a = { k }, away = btn('Take away', 'close', () => { const id = sel; if (run('tapeTable.take', a) !== false && sel === id) choose('tape'); }, { ...doc('tapeTable.take', a), cls: 'pl-q', k: 'take' });

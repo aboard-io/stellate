@@ -18,7 +18,7 @@
 //     h.pass(dirt)                                each patch that goes by (64 frames): what it sheds cakes on
 //     h.writes()                                  a playing head that changes the tape (magnetised): call put for it too
 //     h.clean()                                   the cotton bud; h.caked(ch), h.cake(ch, microns): what is on it, for a save
-//     h.away(), h.oscillator()                    for its picture (ui/tape-heads.js: off, valve)
+//     h.away(), h.oscillator()                    for its picture (ui/os/core/tape-heads.js: off, valve)
 //
 //   THE LAWS. Spacing: 54.6 dB x distance / wavelength (Wallace 1951). Gap: sin(x)/x with a gap 1.14 times its width
 //   (Westmijze 1953). Tilt: the sides hear places apart by spacing x tan, and each averages over its width x tan, one more
@@ -66,7 +66,7 @@ struct TapeHeadSet {
     float drive = 0;     // 0..24   dB more into the tape
 };
 struct TapeHeadPreset { const char* name; int kind; TapeHeadSet set; };
-extern const TapeHeadPreset tapeHeadPresets[]; // starting points; ends with a null name. (ui/tape-heads.js has the same)
+extern const TapeHeadPreset tapeHeadPresets[]; // starting points; ends with a null name. (ui/os/core/tape-heads.js has the same)
 
 // The tape as a head meets it. Places are whole frames; the head may ask past either end, so the bed takes them round.
 struct TapeBed {

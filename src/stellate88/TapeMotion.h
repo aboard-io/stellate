@@ -10,6 +10,7 @@
 // All of it is a sum of its past alone: the table, the seed, the flicks and the time the tape has run. No clock, no page.
 // Pure, no allocation; stepped every 16 samples by TapeTable.
 #pragma once
+#include "TapeHeads.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -30,6 +31,7 @@ struct TapeHead {
     int kind = TH_OFF;
     double at = 0;
     float level = 1, pan = 0; // at: how far round the path, 0..1
+    TapeHeadSet set;          // what is wrong with it, and its bias
 };
 struct TapeThing {
     int kind = TT_NONE;

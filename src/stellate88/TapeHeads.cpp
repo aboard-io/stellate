@@ -10,6 +10,7 @@
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstddef>
 
 namespace s88 {

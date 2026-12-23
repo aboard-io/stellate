@@ -176,7 +176,7 @@ const RING_F = `in vec3 at, nn; in vec2 q; in vec4 ls; uniform vec3 col; uniform
 function make(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
   const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, HEAD + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); const at = {}; return { p, u: n => (n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n))) }; };
-  let P, meshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0; const SIZE = 2048;
+  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0; const SIZE = 2048;
   const mesh = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
@@ -194,6 +194,7 @@ function make(canvas) {
       post: mesh(lathe([[0, 10], [0.80, 10], [0.93, 9.8], [0.93, 9.1], [1, 9], [1, 8.4], [0.97, 8.3], [0.97, 2.4], [1.12, 2.2], [1.12, 1.6], [1.3, 1.5], [1.34, 0]].reverse().map(([r, y]) => [r, y]))), hub: mesh(lathe([[0.001, 10.02], [0.3, 10.02], [0.3, 10.5], [0.16, 10.7], [0.001, 10.7]])), slot: mesh(box(1.3, 0.12, 0.16, 0.02)),
       body: mesh(box(3.5, 6.6, 2.8, 0.42)), nose: mesh(box(1.7, 6.0, 1.3, 0.3)), gap: mesh(box(0.09, 5.2, 0.05, 0.01)), foot: mesh(lathe([[1.7, 0], [1.7, 0.45], [1.45, 0.65], [0.5, 0.7], [0.42, 0.8], [0.42, 2.2]])), lamp: mesh(lathe([[0.62, 0], [0.62, 0.2], [0.44, 0.46], [0.001, 0.55]], 24)),
       magnet: mesh(tube([[-1.5, -2.4, 0], [-1.5, -1.6, 0], [-1.5, -0.8, 0], ...arc.reverse(), [1.5, -0.8, 0], [1.5, -1.6, 0], [1.5, -2.4, 0]], 0.62)), string: mesh(tube([[0, 0, 0], [0, 1, 0]], 1, 6)), ring: mesh(lathe([[1, 0.03], [1.06, 0.03]], 64)) };
+    headMeshes = Object.fromEntries(Object.entries(root.S88TapeHeads.shapes()).map(([n, m]) => [n, mesh(m)]));
     logs.clear();
     tapeVao = gl.createVertexArray(); tapeBuf = gl.createBuffer(); gl.bindVertexArray(tapeVao); gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 1, 32]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, o); });
     lineVao = gl.createVertexArray(); lineBuf = gl.createBuffer(); gl.bindVertexArray(lineVao); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); [[0, 0], [1, 12]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, o); gl.vertexAttribDivisor(i, 1); });
@@ -224,6 +225,7 @@ function make(canvas) {
 
   // what moves the tape, as the engine last said it, gone between its last two words (it speaks some twenty times a second)
   const live = k => { const a = S.moved, b = S.moves, i = 4 * k; if (!b || b[i] === undefined) return [0, 0, 0, 0]; if (!a || a[i] === undefined) return b.slice(i, i + 4); const f = clamp((performance.now() - S.movedAt) / S.movedIn, 0, 1.15); return [0, 1, 2, 3].map(j => { const e = b[i + j] - a[i + j]; return j === 2 && e < -0.5 ? fract(a[i + j] + (e + 1) * f) : j === 3 && e < 0 && S.table.things[k].kind !== 'MARBLE' ? b[i + j] : a[i + j] + e * f; }); };
+  const worksOf = k => { const w = S.now && S.now.works; return w && w.length >= k * 4 + 4 ? { caked: [w[k * 4], w[k * 4 + 1]], off: w[k * 4 + 2], valve: w[k * 4 + 3] } : {}; };
   const playing = () => S.now && S.now.state === 'PLAY';
   const ballAt = k => { const t = S.table.things[k], q = playing() ? live(k) : [0, 0]; return q[0] || q[1] ? { x: q[0], y: q[1] } : { x: t.x, y: t.y }; };
   /** where the tape is slack, pushed aside, or on or back, for its shape and for what is seen on it */
@@ -268,7 +270,7 @@ function make(canvas) {
     });
     T.heads.forEach((h, k) => {
       const q = headAt(k); if (small(q.x, q.y, 3)) return; q.x -= X; q.y -= Z; const c = LIGHTS[h.kind] || LIGHTS.OFF, on = h.kind !== 'OFF', lit = on ? 0.5 + S.lamp[k] * 5 : 0.12, b = place(q.x, LOW + TALL / 2, q.y, q.a);
-      solids.push([meshes.body, mul(b, place(0, 0, -0.9)), 3, on ? [0.055, 0.055, 0.062] : [0.03, 0.03, 0.034], 0], [meshes.nose, mul(b, place(0, 0, 1.22)), 1, [1, 1, 1], 0], [meshes.gap, mul(b, place(0, 0, 1.87)), 8, c, on ? 0.35 + S.lamp[k] * 1.5 : 0.02], [meshes.foot, place(q.x - q.nx * -0.9, 0, q.y - q.ny * -0.9, 0), 1, [1, 1, 1], 0], [meshes.lamp, place(q.x + q.nx * 0.9, LOW + TALL / 2 + 3.28, q.y + q.ny * 0.9), 6, c, lit]);
+      for (const [name, m, mat, col, glow] of root.S88TapeHeads.solids(h, { light: c, lamp: on ? S.lamp[k] : 0, secs: S.at, floor: LOW + TALL / 2, ...worksOf(k) }, b)) solids.push([headMeshes[name], m, mat, col, glow]);
     });
   };
   /** the view as a camera: where it looks is the origin, five centimetres up, whatever the distance: so a zoom only scales */
@@ -342,6 +344,7 @@ function make(canvas) {
     S.table.heads.forEach((x, k) => { const p = n && n.heads ? Math.min(1, (n.heads[k] || 0) * 2.6) : 0; S.lamp[k] += (p - S.lamp[k]) * Math.min(1, dt * (p > S.lamp[k] ? 18 : 5)); });
     bend(dt); gather(); const X = S.view.x, Z = S.view.y;
     S.lampAt = []; S.lampCol = []; S.spots = [];
+    if (S.view.d < 900) S.table.heads.forEach((x, k) => { const q = headAt(k), g = root.S88TapeHeads.shine(x, { secs: S.at, ...worksOf(k) }, place(q.x - X, LOW + TALL / 2, q.y - Z, q.a)); if (g) S.spots.push(...g); });
     S.table.heads.forEach((x, k) => { const q = headAt(k), c = LIGHTS[x.kind], l = x.kind === 'OFF' ? 0 : S.lamp[k]; S.lampAt.push(q.p.x + q.nx * 0.4 - X, LOW + TALL / 2, q.p.y + q.ny * 0.4 - Z); S.lampCol.push(...c.map(v => v * l * 1.5)); if (l > 0.01) { S.spots.push(q.p.x - X, LOW + TALL / 2, q.p.y - Z, 6 + l * 5, ...c, l * 0.55, q.x + q.nx * 0.9 - X, LOW + TALL / 2 + 3.6, q.y + q.ny * 0.9 - Z, 2.2, ...c, 0.35 + l * 0.6); } });
     dust(dt);
     // the pools of light on the floor where heads and logs stand: never smaller on the screen than can be seen from far off

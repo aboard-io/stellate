@@ -6,7 +6,7 @@ mechanism, with a number to it, so they mix. A head with nothing wrong is left o
 | Part | File |
 | --- | --- |
 | One head | `src/stellate88/TapeHeads.*` (how to call it is at the top of the header) |
-| How it looks | `ui/tape-heads.js` |
+| How it looks | `ui/os/core/tape-heads.js` |
 | Tests | `tests/s88tapeheads.cpp` (`speed` times it), `tests/tape-heads.test.mjs` |
 
 ## The settings

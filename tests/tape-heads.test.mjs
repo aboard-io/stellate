@@ -1,8 +1,8 @@
-// The heads as they are drawn (ui/tape-heads.js): sound shapes, something to see for each fault, and the same settings and
+// The heads as they are drawn (ui/os/core/tape-heads.js): sound shapes, something to see for each fault, and the same settings and
 // starting points as the engine's (src/stellate88/TapeHeads.h, .cpp).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import '../ui/tape-heads.js';
+import '../ui/os/core/tape-heads.js';
 const H = globalThis.S88TapeHeads, read = f => readFileSync(new URL('../src/stellate88/' + f, import.meta.url), 'utf8');
 
 const S = H.shapes();
