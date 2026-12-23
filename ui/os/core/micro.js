@@ -886,6 +886,7 @@
    * to, in }] } (out and in: a port's name or its place). The program: { mc, name, knobs, lines, init, code }.
    */
   /** @param {any} graph @param {string} [name] @param {boolean} [share] (a rack's knobs that are the same number in one register: when it runs out of them) */
+  const LOOP_TOP = 4; // (1 is a cord's 5 V or so: a module's supply, near enough)
   function compile(graph, name, share = false) {
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
@@ -922,7 +923,9 @@
     for (const [key] of [...feeds]) if (!live.has(key.slice(0, key.lastIndexOf(':')))) feeds.delete(key);
     for (const id of [...nodes.keys()]) if (!live.has(id)) nodes.delete(id);
     // the order: each node after what feeds it; a DELAY's output depends on nothing (it is read before it is written)
-    const order = [], state = new Map();
+    // A rack's voice runs a sample at a time (LIVE), so a cable that closes a loop there is no trouble: what comes back is a
+    // sample old, kept in a value of the voice's (the pair BK and KLAST), and held within +-LOOP_TOP as a real one's supply holds it
+    const order = [], state = new Map(), rack = graph.nodes.some(n => n && n.mod), loops = /** @type {any[]} */ ([]);
     const visit = (n, path) => {
       const s = state.get(n.id);
       if (s === 2) return null;
@@ -931,7 +934,12 @@
       // (a DELAY or a TAPE: after what times it, not what it records: its write is last. A DELAY timed by a KNOB read the
       // knob's register before the knob was made, so it played at the value that register started at)
       for (let i = n.type === 'TAPE' || n.type === 'DELAY' ? 1 : n.type === 'Z1' ? NODES[n.type].ins.length : 0; i < NODES[n.type].ins.length; ++i) {
-        const f = feeds.get(n.id + ':' + i);
+        let f = feeds.get(n.id + ':' + i);
+        if (f && rack && state.get(f.node.id) === 1) { // (the cable that closes the loop; one node's output comes back once, however many read it)
+          let z = loops.find(q => q.src.node === f.node && q.src.out === f.out);
+          if (!z) { z = { id: '_loop' + loops.length, type: 'Z1', src: f, k: -1 }; loops.push(z); feeds.set(z.id + ':0', f); state.set(z.id, 2); order.unshift(z); }
+          feeds.set(n.id + ':' + i, f = { node: z, out: 0 });
+        }
         if (f) { const e = visit(f.node, path.concat(n.type)); if (e) return e; }
       }
       state.set(n.id, 2);
@@ -1078,6 +1086,7 @@
         if (inR.has(n.id) && !inRegion) { emit('SAMPLE'); inRegion = true; }
         if (oi > lastR && inRegion) closeRegion();
         const T = n.type, out = (o, v) => val.set(n.id + ':' + o, v);
+        if (T === 'Z1' && n.src) { n.k = kNew(); out(0, { c: n.k }); continue; } // (a rack's loop: written last, below)
         if (T === 'Z1') { const z = bTake(), b = bTake(); emit('BMOV', b, z); zs.push({ n, z }); out(0, { a: b }); continue; } // (z: read here before the END writes it, a sample old)
         if (T === 'IN') { out(0, { a: 0 }); out(1, { a: 1 }); continue; }
         // ---- (spec 73) the newer instructions' nodes
@@ -1468,6 +1477,7 @@
       if (inRegion) closeRegion();
       // the delays' writes, last: each takes what feeds it (silence if nothing)
       for (const { n, line } of delays) { const x = input(n, 0, 'a'); emit('DWRITE', line, x.a); done(x); }
+      for (const z of loops) { const x = input(z, 0, 'a'), b = bTake(); emit('BCLIP', b, x.a, 0, LOOP_TOP); emit('KLAST', z.k, b); give(b); done(x); }
       // the outputs to B0 and B1 (through a spare register where they would cross)
       const o = outs[0], l = input(o, 0, 'a'), r = input(o, 1, 'a');
       if (l.a === 1 && r.a === 0) { const t = bTake(); emit('BMOV', t, 1); emit('BMOV', 1, 0); emit('BMOV', 0, t); }
@@ -2398,13 +2408,17 @@
   const VOICE_PTS = 256, VOICE_FRAMES = 16;
   /** does a graph read KNOB 1 (SHAPE)? */
   const readsShape = g => !!(g && (g.cube || (g.nodes || []).some(n => n.type === 'KNOB' && [0, 16].includes(Math.round(+((n.p || {}).knob || 0))))));
+  /** has a program a loop a sample long: a value read before the KLAST that writes it (compile: a rack's cable that closes one) */
+  const looped = prog => prog.code.some((c, i) => c[0] === 'KLAST' && prog.code.slice(0, i).some(q => [1, 2, 3].some(j => q[j] === c[1] && OPS[IDX[q[0]]][j] === 'K')));
+  /** a machine run a sample a call, as the engine runs a voice */
+  const one = m => (l, r, p) => { const L = new Float32Array(l.length), R = new Float32Array(l.length); for (let i = 0; i < l.length; ++i) { const o = m.run(l.subarray(i, i + 1), r.subarray(i, i + 1), p); L[i] = o.L[0]; R[i] = o.R[0]; } return { L, R }; };
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
   function voiceFrames(prog, shape, knobs, raw, side) {
     const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, ph = new Float32Array(2 * N), out = [];
     for (let i = 0; i < 2 * N; ++i) ph[i] = (i % N) / N;
     const k = knobs || [50, 50, 50];
     for (let f = 0; f < nf; ++f) {
-      const m = machine(prog, N), r = m.run(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]), w = r[side === 'R' ? 'R' : 'L'].slice(N); if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (w[i] + r.R[N + i]) / 2; // (the print is one side: the middle)
+      const m = machine(prog, N), r = (looped(prog) ? one(m) : m.run)(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]), w = r[side === 'R' ? 'R' : 'L'].slice(N); if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (w[i] + r.R[N + i]) / 2; // (the print is one side: the middle)
       let mean = 0; for (let i = 0; i < N; ++i) mean += Number.isFinite(w[i]) ? w[i] : 0; mean /= N;
       for (let i = 0; i < N; ++i) w[i] = Number.isFinite(w[i]) ? w[i] - mean : 0;
       out.push(w);

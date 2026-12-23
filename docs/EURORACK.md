@@ -84,7 +84,7 @@ red, a drive orange, a decay green, and an amount a cord moves by is yellow.
 - One voice holds 512 instructions, 256 values and 32 filters. The page shows the instructions. The largest patch here takes
   463. A jack with no cord costs nothing. A module nothing listens to costs nothing.
 - MONO32, DRUM88 and POLY SUB together are too many values for one voice. Put one of them on another track.
-- No feedback: a cord that makes a loop is refused, because a voice has no delay to run it through.
+- A cord may make a loop: what comes back is one sample late ([RACKS.md](RACKS.md), Feedback).
 - ECHO and SPRINGS stand at the end of a chain. They are the track's own echo and spring, so what is after them is not.
 - Each key held is another whole case. The sequencers of two keys follow the same clock.
 

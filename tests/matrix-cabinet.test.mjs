@@ -33,11 +33,11 @@ test('a matrix is written as SPL and read back the same; a module taken out take
   const back = await R.run(text, { lib }); assert.ok(back.ok, back.line + ' ' + back.error); assert.deepEqual(back.built[0].graph.matrix, x.graph.matrix); assert.equal(code(back.built[0].graph), code(x.graph));
   const g = clone(x.graph), n = X.stands(g).length; R.removeModule(g, '1003 ENVELOPES'); assert.equal(X.stands(g).length, n - 2); assert.ok(!JSON.stringify(g.matrix).includes('1003'));
 });
-test('a slider moved in the song is one step, undone in one; a loop is refused', async () => {
+test('a slider moved in the song is one step, undone in one; a line may make a loop', async () => {
   await init(2); await mountRack('matrix-cabinet', 1); const at = R.rackAt(M.song, 1), was = JSON.stringify(M.song.micro[at.design]), g = clone(M.song.micro[at.design].graph);
   assert.ok(X.slider(g, { id: '1004osc1.sq', dir: 'out', port: 1, side: 'above', line: 1 })); const e = R.editOps(M.song, at, g); assert.equal(e.error, ''); Doc.dispatch(e.ops, { label: 'SLIDER' });
   assert.notEqual(JSON.stringify(M.song.micro[at.design]), was); Doc.undo(); assert.equal(JSON.stringify(M.song.micro[at.design]), was);
-  const l = clone(g); X.slider(l, { id: '1006filtamp.ladder', dir: 'out', port: 0, side: 'above', line: 1 }); assert.match(R.editOps(M.song, at, l).error, /LOOP/i);
+  const l = clone(g); X.slider(l, { id: '1006filtamp.ladder', dir: 'out', port: 0, side: 'above', line: 1 }); const round = R.editOps(M.song, at, l); assert.equal(round.error, ''); Doc.dispatch(round.ops, { label: 'LOOP' }); assert.notEqual(JSON.stringify(M.song.micro[at.design]), was);
   assert.ok(!X.slider(l, { id: '1006filtamp.i1', dir: 'in', port: 0, side: 'below', line: 1 }), 'a slider only where the jack has one');
 });
 

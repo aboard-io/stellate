@@ -33,8 +33,8 @@ try {
   await p.evaluate(()=>S88Web.start&&S88Web.start()); assert(await heard()>0.01,'it sounds');
   const amp='a|out|1006filtamp.amp|0'; await slot(amp).focus(); await p.keyboard.press('Delete'); let left=1; for (let i=0;i<3&&left>=0.003;++i) left=await heard(); assert(left<0.003,'nothing stands at the way out'); /* (a busy computer is late with the edit) */ await p.keyboard.press('Shift'); await slot(amp).focus(); await p.keyboard.press('0'); assert(await heard()>0.01,'and back');
 
-  // a loop is refused, and says so
-  n=await steps(); await slot('a|out|1006filtamp.ladder|0').focus(); await p.keyboard.press('1'); assert.match(await p.locator('.rk-note span').first().textContent(),/line makes a loop/); assert.equal(await steps(),n);
+  // a line may make a loop: it goes in, in one step
+  n=await steps(); await slot('a|out|1006filtamp.ladder|0').focus(); await p.keyboard.press('1'); assert.equal(await steps(),n+1); await p.evaluate(()=>S88Doc.undo());
 
   // cabinets joined by a line, and a line's own number tells what it joins
   await p.locator('[data-mx-link="0|a|10"]').click(); assert.equal(await p.locator('[data-mx-link="0|a|10"]').getAttribute('aria-pressed'),'true'); await p.locator('[data-mx-num="0|b|2"]').click(); assert.match(await p.locator('.rk-note span').first().textContent(),/Line 2 below: 1003 ENVELOPES ENV 2 into 1006 FILTAMP F CV 1/);

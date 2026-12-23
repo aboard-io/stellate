@@ -209,10 +209,10 @@ function edit(label, change, done = '', all = false) {
   finishTurn();
   const g = clone(all ? now.whole : now.graph); if (change(g) === false) return false; // (ALL: the cube itself, not the corner shown)
   const r = R().editOps(song(), now.at, all ? g : CU().fold(now.whole, g));
-  if (r.error) { say(sentence(r.error, now.graph.matrix ? 'line' : 'cable'), true); return false; }
+  if (r.error) { say(sentence(r.error), true); return false; }
   Doc().dispatch(r.ops, { label }); strike(); say(done); draw(); return true;
 }
-const sentence = (t, what = 'cable') => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return /loop without/i.test(low) ? `That ${what} makes a loop. A voice has no delay to run it through, so it was not put in.` : low + (/[.!?]$/.test(low) ? '' : '.'); };
+const sentence = t => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return low + (/[.!?]$/.test(low) ? '' : '.'); };
 
 /** a knob that is one of the instrument's twelve: only its number moves, with nothing compiled */
 function moved(el, value) {

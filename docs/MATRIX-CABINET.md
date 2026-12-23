@@ -41,7 +41,7 @@ slider on both sides, so that an oscillator can be a control and an envelope a s
 - **Link** at a line's end joins it to the same line of the cabinet under it.
 - Two outputs on a line are averaged, as two sources of the same impedance on one wire are.
 - A module from another cabinet can be added: its jacks become sliders below. A cord in an input takes it from the matrix.
-- A line that would feed a module back into itself is refused: a voice has no delay to run a loop through.
+- A line may feed a module back into itself: what comes back is one sample late ([RACKS.md](RACKS.md), Feedback).
 
 ## The keys
 
