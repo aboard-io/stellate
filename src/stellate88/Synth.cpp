@@ -352,7 +352,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     if (P.chip.on) chipNoteOn(v.chip);
     if (v.pitch != v.pitchTarget) ++rt.glides;
     if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
-    v.accent = (flags & NOTE_ACCENT) != 0;
+    v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (layer ? 0.f : rt.accRun - 1)) : 0.f;
     v.menv = 0;
@@ -605,6 +605,26 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
     if (v.hold < 0) for (int j = nCarried; j < v.nsegs; ++j) if (v.segs[j].kind == 'G' || v.segs[j].kind == 'S' || v.segs[j].kind == 'N') v.hold = j;
 }
 
+int Engine::keyOf(const Voice& v, const Patch& P) {
+    int k = v.stack[std::max(0, v.nstack - 1)];
+    if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) k = P.priority == KP_LOW ? std::min(k, v.stack[j]) : std::max(k, v.stack[j]);
+    return k;
+}
+bool Engine::keeps(const Voice& v, const Patch& P, int snd) const {
+    if (!P.keep || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
+    for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
+    return false;
+}
+// the glide, the keys and the marks are a slur's; the envelopes begin again from where they are
+void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
+    retarget(v, note, vel, P, flags, glide);
+    v.struck = true; v.fresh = true; v.mst = 1;
+    for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) v.ops[i].st = 1;
+    TrackRt& rt = trk[size_t(v.t)];
+    v.age = ++ageCount; rt.newestAge = v.age;
+    rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
+}
+
 void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
@@ -627,7 +647,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (!v.held) v.nstack = 0;
     if (v.nstack < 16) v.stack[v.nstack++] = note;
     else { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); v.stack[15] = note; }
-    v.accent = (flags & NOTE_ACCENT) != 0;
+    v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;
     // a slide holds the gate: a voice the sequencer just let go of carries on where it was

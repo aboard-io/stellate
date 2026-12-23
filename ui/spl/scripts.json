@@ -1915,6 +1915,55 @@
    "icon": "T_OSC"
   },
   {
+   "id": "silverfish-climb",
+   "name": "SILVERFISH CLIMB",
+   "path": "spl/racks/silverfish-climb.spl",
+   "about": "Accents one after another, each opening the filter further.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-deep",
+   "name": "SILVERFISH DEEP",
+   "path": "spl/racks/silverfish-deep.spl",
+   "about": "Closed almost to a sine, for under everything.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-rubber",
+   "name": "SILVERFISH RUBBER",
+   "path": "spl/racks/silverfish-rubber.spl",
+   "about": "No whistle, a short round pluck: a bass line for a disco.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-scream",
+   "name": "SILVERFISH SCREAM",
+   "path": "spl/racks/silverfish-scream.spl",
+   "about": "Driven hard, resonance past what the machine was given.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-square",
+   "name": "SILVERFISH SQUARE",
+   "path": "spl/racks/silverfish-square.spl",
+   "about": "The hollow wave, a slow filter and few accents.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-whistle",
+   "name": "SILVERFISH WHISTLE",
+   "path": "spl/racks/silverfish-whistle.spl",
+   "about": "The filter sings on its own over the bass.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish",
+   "name": "SILVERFISH",
+   "path": "spl/racks/silverfish.spl",
+   "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/racks/west-200.spl",

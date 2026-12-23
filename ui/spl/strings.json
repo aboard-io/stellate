@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5443,
+ "count": 5458,
  "strings": [
   {
    "id": "001698d357",
@@ -1607,6 +1607,14 @@
    "text": "Raise Density until the bands seem to turn back on themselves.",
    "at": [
     "pictures/rings:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "0b58ba3ebc",
+   "text": "Accents one after another, each opening the filter further.",
+   "at": [
+    "racks/silverfish-climb:5 @about"
    ],
    "max": 180
   },
@@ -3272,6 +3280,14 @@
     "studios/acid:24 takebar(label)",
     "studios/east-coast:19 knobrange(label)"
    ]
+  },
+  {
+   "id": "15782163a2",
+   "text": "The hollow wave, a slow filter and few accents.",
+   "at": [
+    "racks/silverfish-square:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "15a42e95a6",
@@ -10226,6 +10242,13 @@
    ]
   },
   {
+   "id": "40da10daaa",
+   "text": "SILVERFISH",
+   "at": [
+    "libraries/classics:32 classic(title)"
+   ]
+  },
+  {
    "id": "40e09d2424",
    "text": "path: the ",
    "at": [
@@ -16761,6 +16784,14 @@
    ]
   },
   {
+   "id": "6993c5d915",
+   "text": "Silverfish",
+   "at": [
+    "racks/silverfish:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "699ee697bc",
    "text": "How far the wind rises and falls",
    "at": [
@@ -19932,6 +19963,14 @@
    ]
   },
   {
+   "id": "7df729f11d",
+   "text": "Closed almost to a sine, for under everything.",
+   "at": [
+    "racks/silverfish-deep:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7e063dbeeb",
    "text": "Free reeds in a wooden box.",
    "at": [
@@ -22129,6 +22168,14 @@
    "at": [
     "studios/cubes:31 cubestep(ask)"
    ]
+  },
+  {
+   "id": "8cf294ded2",
+   "text": "Silverfish Scream",
+   "at": [
+    "racks/silverfish-scream:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8cf8be5a84",
@@ -26283,6 +26330,14 @@
    ]
   },
   {
+   "id": "a5fcd5d84d",
+   "text": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "at": [
+    "racks/silverfish:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a60ec4bdf3",
    "text": "ROOT POSITION, MOVING",
    "at": [
@@ -26958,6 +27013,14 @@
    "at": [
     "studios/piano-pedals:14 knobrange(label)"
    ]
+  },
+  {
+   "id": "ab95585571",
+   "text": "Silverfish Climb",
+   "at": [
+    "racks/silverfish-climb:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ab9de9d3c0",
@@ -30783,6 +30846,14 @@
    ]
   },
   {
+   "id": "c4c14f2300",
+   "text": "Silverfish Square",
+   "at": [
+    "racks/silverfish-square:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c4c51eeb13",
    "text": "BODY",
    "at": [
@@ -31059,6 +31130,14 @@
    "text": "Clock hands",
    "at": [
     "wipes/146-clock:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c728f846d6",
+   "text": "Silverfish Whistle",
+   "at": [
+    "racks/silverfish-whistle:4 @title"
    ],
    "max": 40
   },
@@ -33214,6 +33293,14 @@
    ]
   },
   {
+   "id": "d444f198f5",
+   "text": "Silverfish Deep",
+   "at": [
+    "racks/silverfish-deep:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d449ca9d23",
    "text": "MUNCHING SQUARES",
    "at": [
@@ -34500,6 +34587,14 @@
    "max": 16
   },
   {
+   "id": "dc2a5be071",
+   "text": "Silverfish Rubber",
+   "at": [
+    "racks/silverfish-rubber:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dc2d1a8217",
    "text": "Strings in the song's key that ring along.",
    "at": [
@@ -35287,6 +35382,14 @@
    ]
   },
   {
+   "id": "e137db591e",
+   "text": "No whistle, a short round pluck: a bass line for a disco.",
+   "at": [
+    "racks/silverfish-rubber:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e13b283853",
    "text": "Bridge brilliance",
    "at": [
@@ -35727,6 +35830,14 @@
    "at": [
     "libraries/euro-units:164 @module"
    ]
+  },
+  {
+   "id": "e444a3d728",
+   "text": "Driven hard, resonance past what the machine was given.",
+   "at": [
+    "racks/silverfish-scream:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e44622ef8a",
@@ -37755,6 +37866,14 @@
    "at": [
     "lessons/cube:51 step(title)"
    ]
+  },
+  {
+   "id": "f1110f2f2f",
+   "text": "The filter sings on its own over the bass.",
+   "at": [
+    "racks/silverfish-whistle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f12299c7a2",

@@ -295,6 +295,7 @@
 "design.remove":[],
 "design.removeNode":["id"],
 "design.rename":["about","value"],
+"design.ride":["id","name"],
 "design.script":[],
 "design.select":["id"],
 "design.setting":["k","value"],

@@ -14,7 +14,7 @@ const root = /** @type {any} */ (typeof window !== 'undefined' ? window : global
 const M = () => root.S88, O = () => root.S88Ops, R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
-const SLOTS = 12;
+const SLOTS = 12, PLAYS = ['glide', 'glideMode', 'keep', 'priority', 'again', 'voices'];
 
 /** @type {Map<string, any>} */ const defs = new Map();
 /** an instrument declared: { id, title, about, v, face, in: { notes, audio }, parts (0: the track's own voice), latency, fresh(), build(host, ctx), params(state), set(state, key, v), slots, presets() } */
@@ -240,12 +240,12 @@ const noteOf = (/** @type {number} */ t) => (last.get(t) || {}).note || '';
 
 // ======================================================================= presets, as SPL
 /** track T's instrument as a script anyone can read: use "instrument", its kind, its name, all it is @param {any} song @param {number} t */
-const write = (song, t) => {
+const write = (song, t) => { // (PLAYS: how its keys are played, for a rack that says)
   const a = at(song, t); if (!a) return ''; const v = root.S88SongSpl.value, tr = song.tracks[t]; let data;
   if (a.kind === 'studio') data = { id: a.id, v: a.host.v, name: a.name, notes: a.host.notes, state: a.host.state };
   else { const e = song.micro[a.design], { ops, name, mod, rack, rackCube, ...rest } = tr.patch, op = ops[a.op]; void rest; void name;
     data = { id: 'rack', v: 1, name: e.name, ...(e.about ? { about: e.about } : {}), graph: e.graph, env: op.env, rack: rack || [], ...(rackCube ? { cube: [op.pos, op.posY || 0, op.posZ || 0] } : {}),
-      mod: (mod || []).filter((/** @type {any} */ r) => r && r.amt), inserts: (tr.inserts || []).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && x.type !== 'USER'), level: tr.patch.level, gain: tr.patch.gain }; }
+      mod: (mod || []).filter((/** @type {any} */ r) => r && r.amt), inserts: (tr.inserts || []).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && x.type !== 'USER'), level: tr.patch.level, gain: tr.patch.gain, ...(PLAYS.some(k => tr.patch[k]) ? { plays: Object.fromEntries(PLAYS.map(k => [k, tr.patch[k] || 0]).concat([['mode', tr.mode === 1 ? 1 : 0]])) } : {}) }; }
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
   return '# ' + a.name + ', an instrument for a track of STELLATE 88: run it with a track shown, or open it from the sound picker\nlet instrument = ' + v(data, 17) + '\n';
 };
@@ -263,6 +263,7 @@ const presetOps = (song, t, d) => {
   const x = { t, graph: d.graph, name: e.name, entry: e, op: { live: 1, ...d.env }, patch: {}, inserts: [], len: 16, notes: [] }, ops = R().mountOps(song, t, x, {});
   if (!ops.length) return { error: 'The song holds 64 designs, and has them all', ops };
   const patch = ops.find((/** @type {any} */ o) => o.path && o.path[2] === 'patch'); if (patch) { const p = patch.value || patch.v; if (p) { if (d.rack && d.rack.length) p.rack = clone(d.rack); if (d.cube) { p.rackCube = 1; [p.ops[0].pos, p.ops[0].posY, p.ops[0].posZ] = d.cube; } if (d.mod && d.mod.length) p.mod = clone(d.mod); if (d.level != null) p.level = d.level; if (d.gain != null) p.gain = d.gain; } }
+  if (patch && d.plays) { const p = patch.value || patch.v; for (const k of PLAYS) p[k] = +d.plays[k] || 0; const m = d.plays.mode ? 1 : 0, had = ops.findIndex((/** @type {any} */ o) => o.path && o.path[2] === 'mode'); if (had >= 0) ops.splice(had, 1); if (song.tracks[t].mode !== m) ops.push(O().set(['tracks', t, 'mode'], m)); }
   if (d.inserts && d.inserts.length) ops.push(O().set(['tracks', t, 'inserts'], clone(d.inserts).slice(0, 3)));
   return { ops };
 };

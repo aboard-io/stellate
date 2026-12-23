@@ -84,6 +84,7 @@ enum VoiceType { VT_BASS, VT_TENOR, VT_ALTO, VT_SOPRANO, VT_ROBOT, VT_WHISPER, V
                  VT_FLAMENCO, VT_BLUESMOAN, VT_LULLABY, VT_AUTOTUNE, VT_COUNT };
 enum Harmony { HM_UNISON, HM_OCTAVES, HM_FIFTHS, HM_TRIAD, HM_SPREAD, HM_COUNT };
 enum GlideMode { GM_ALWAYS, GM_LEGATO, GM_SLIDE };
+enum KeyPriority { KP_LAST, KP_LOW, KP_HIGH };
 enum TrackMode { MODE_POLY, MODE_MONO, MODE_DRUMS = 3, MODE_AUDIO = 4 }; // (2 is not used). AUDIO: clips on the song's bars (section 44)
 // PARAPHONIC (section 65), a POLY track's voicing: OFF (a voice a key, each its own filter and envelopes), PARA (an
 // oscillator a key, every key through one filter, one amp envelope and one VCA), DIVIDE (PARA with every key's pitch
@@ -495,6 +496,10 @@ struct Patch {
     float glide = 0;    // ms
     int glideMode = GM_ALWAYS;
     float accent = 50;  // what an accented note does, 0..100
+    // THE CLASSICS (docs/CLASSICS.md): keep, a voice still sounding is played again as it stands and not made anew, so what
+    // is charged in it stays charged; priority, which held key a MONO track plays; again, a key under a held one starts
+    // the envelopes too; voices, how many a POLY track has, taken in turn (0: all of them)
+    int keep = 0, priority = KP_LAST, again = 0, voices = 0;
     int micPair=0, micPattern=1;
     float micLX=27, micLY=62, micRX=73, micRY=62, micHeight=32;
     float board = 0, sympathy = 0, hammerNoise = 0; // shared body and open strings, percent

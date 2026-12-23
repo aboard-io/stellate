@@ -1277,6 +1277,10 @@ Patch patchFromJson(const Json& j) {
         p.menv = envFrom(j["menv"], Env { 5, 300, 0, 300 });
         p.glide = std::max(0.f, num(j, "glide", 0));
         p.glideMode = std::clamp(inum(j, "glideMode", GM_ALWAYS), 0, 2);
+        p.keep = std::clamp(inum(j, "keep", 0), 0, 1);
+        p.priority = std::clamp(inum(j, "priority", KP_LAST), 0, 2);
+        p.again = std::clamp(inum(j, "again", 0), 0, 1);
+        p.voices = std::clamp(inum(j, "voices", 0), 0, numVoices);
         p.accent = clampf(num(j, "accent", 50), 0, 100);
         p.panMode = std::clamp(inum(j, "panMode", 0), 0, 3);
         p.width = num(j, "width", 30);

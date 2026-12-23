@@ -101,6 +101,10 @@ function trackField(id,label,tip) {
 /** @type {Record<string, SoundField>} */
 const PF = {
   glide: ['GLIDE', 0, 1000, 0, C.fmt.ms, 'Glide time'], glideMode: ['WHEN', 0, 2, 0, null, 'Glide always, on overlapping notes, or on notes marked slide'],
+  gain: ['TRIM', -24, 24, 0, null, 'Decibels that bring this sound level with the others'],
+  keep: ['KEEP', 0, 1, 0, null, 'A new note plays the voice as it stands, with what is still charged in it, and not a fresh one'],
+  priority: ['PRIORITY', 0, 2, 0, null, 'Which held key a MONO track plays'], again: ['AGAIN', 0, 1, 0, null, 'A key played under a held one starts the envelopes again'],
+  voices: ['VOICES', 0, 32, 0, null, 'How many notes a POLY track plays at once, its voices taken in turn. 0 is all of them'],
   accent: ['ACCENT', 0, 100, 50, C.fmt.pct, 'Accent amount: louder, with a sharper filter envelope'], filter: ['FILTER', 0, (M.FILTERS || []).length - 1 || 6, 1, null, 'Filter type'], fshape: ['SHAPE', 0, 127, 64, null, 'What it does is the filter type\'s'], cut: trackField('cutoff','CUT','Cutoff'),
   res: trackField('res','RES','Resonance'), fenv: trackField('env','ENV','Filter envelope amount'), drive: trackField('drive','DRIVE','Drive into the filter'),
   keytrack: ['KEY', 0, 100, 30, C.fmt.pct, 'Filter key tracking'], level: ['LEVEL', 0, 100, 90, null, 'Voice level'], width: ['WIDE', 0, 100, 30, C.fmt.pct, 'Stereo width'],
@@ -115,7 +119,7 @@ const PF = {
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** the voice settings that are one of a few: their choices @type {Record<string, () => any[]>} */
-const PF_CHOICES = { filter: () => D.filterOpts(), glideMode: () => D.GLIDE_MODES, panMode: () => M.PANMODES || ['CENTRE'], rate: () => D.DAC_RATES, law: () => D.DAC_LAWS };
+const PF_CHOICES = { filter: () => D.filterOpts(), glideMode: () => D.GLIDE_MODES, priority: () => ['LAST KEY', 'LOWEST KEY', 'HIGHEST KEY'], panMode: () => M.PANMODES || ['CENTRE'], rate: () => D.DAC_RATES, law: () => D.DAC_LAWS };
 /** @type {(T: Record<string, SoundField>, key: string) => SoundField} */
 const f = (T, key) => T[key] || [key.toUpperCase(), 0, 100, 0, null, key];
 // a field's widget options, its value from the song

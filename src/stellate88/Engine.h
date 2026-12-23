@@ -547,6 +547,10 @@ private:
     // glideFrom: the pitch to glide from (a fractional note, tuned: Track::tuned), or < 0 for none
     void start(int t, int vi, int note, int vel, const Patch& P, bool drum, bool sayAll = false, int flags = 0, double glideFrom = -1, float neck = -1);
     const Patch& primeVoice(Voice& v, const Patch& base, int t); // (Dests.h: a voice's moved copy as its note starts)
+    void hears(kind::Ctl& c, const Voice& v) const; // KindVoice.cpp
+    bool keeps(const Voice& v, const Patch& P, int snd) const; // Patch::keep: a voice still sounding, to be played again as it stands
+    void strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide);
+    static int keyOf(const Voice& v, const Patch& P); // of the keys held on a one-voice track, the one that sounds (Patch::priority)
     void retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide); // a legato note or a slide on a sounding voice
     void release(Voice& v, bool fast);
     void makeRoom(int t, int need, int keep);

@@ -484,10 +484,16 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
         case GM_SLIDE: legato = (slide && sounding) || overlap; glide = slide && sounding; break;
         default: legato = overlap; glide = sounding; break;
         }
-        if (legato && v.snd == pg) {
+        if (overlap && v.snd == pg && P.priority != KP_LAST && v.nstack > 0) { // a key that is not the one waits under the one that is
+            const int k = keyOf(v, P);
+            if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return 0; }
+        }
+        const bool strike = !legato || (P.again && !(slide && P.glideMode == GM_SLIDE));
+        if (!strike && v.snd == pg) {
             retarget(v, note, vel, P, flags, glide);
             return 0;
         }
+        if (keeps(v, P, pg)) { strikeAgain(v, note, vel, P, flags, glide); return 0; }
         makeRoom(t, P.cost, t * numVoices);
         steal(vs[0]);
         vs[0].pad = -1;
@@ -576,7 +582,17 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     // a free voice, or else the least audible: released voices before held ones, the quietest first
     // (a held voice still in its attack counts at the level it is heading for), the oldest on a tie
     int vi = 0;
-    if (tr.mode == MODE_POLY) {
+    if (P.voices > 0 && tr.mode == MODE_POLY) { // so many circuits: the key's own again if it still rings, else the one longest at rest, else the oldest held
+        int same = -1; bool rest = false; uint64_t old = ~uint64_t(0);
+        for (int i = 0; i < P.voices; ++i) {
+            const Voice& v = vs[i];
+            const bool free = !v.on || !v.held;
+            if (v.on && v.note == note && v.snd == pg && v.pad < 0) same = i;
+            if (free && !rest) { rest = true; old = ~uint64_t(0); }
+            if (free == rest && uint64_t(v.age) < old) { old = uint64_t(v.age); vi = i; }
+        }
+        if (same >= 0) vi = same;
+    } else if (tr.mode == MODE_POLY) {
         double best = 1e300;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = vs[i];
@@ -585,6 +601,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
             if (s < best) { best = s; vi = i; }
         }
     }
+    if (tr.mode == MODE_POLY && !paraOn(tr) && keeps(vs[vi], P, pg)) { vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, P.glide > 0); return vi; }
     makeRoom(t, P.cost, t * numVoices + vi);
     steal(vs[vi]);
     vs[vi].pad = -1;
@@ -710,7 +727,7 @@ void Engine::noteOff(int t, int note, int rvel) {
             if (w > 0) {
                 v.nstack = w;
                 if (note == v.note) {
-                    v.note = v.stack[v.nstack - 1];
+                    v.note = keyOf(v, patchOf(v));
                     if (v.gesture.slot>=0)
                         v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0);
                     v.pitchTarget = keyPitch(v.t, v.note);

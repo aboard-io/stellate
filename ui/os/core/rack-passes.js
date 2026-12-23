@@ -204,5 +204,18 @@ const prepare = (g, whole) => {
 const norm = (/** @type {any} */ m, /** @type {number} */ v) => clamp(100 * (m.curve && m.lo > 0 && m.hi > 0 ? Math.log(Math.max(v, 1e-9) / m.lo) / Math.log(m.hi / m.lo) : (v - m.lo) / ((m.hi - m.lo) || 1)), 0, 100);
 const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
 
-root.S88RackPasses = { SLOTS, SOURCES, wants, prepare, movable, norm, denorm, inPort, outPort };
+/** knob NAME of node ID put on the next of the twelve, over all of its reach: a script's way of saying which knobs lanes,
+ * LFOs and controllers move from the start. '' or why not @param {any} g @param {{ id: string, name?: string }} a */
+const ride = (g, a) => {
+  const name = a.name || 'v', n = g.nodes.find((/** @type {any} */ x) => x.id === a.id), can = movable(g, a.id, name); if (!can.ok) return can.why || 'No node ' + a.id;
+  const M = g.moves = g.moves || [], had = new Set(M.map((/** @type {any} */ m) => m.slot).concat(wants(g).routes.map((/** @type {any} */ q) => q.slot))); let slot = 0; while (had.has(slot)) ++slot;
+  if (slot >= SLOTS) return 'All twelve are used'; if (M.some((/** @type {any} */ m) => m.node === n.id && m.param === name)) return '';
+  const model = n.type === 'MODEL IN' && g.nodes.find((/** @type {any} */ x) => x.type === 'MODEL' && x.mod === n.mod), i = model && root.S88NetUnits.get(model.unit).in.find((/** @type {any} */ q) => q.name === n.port);
+  const q = T(n.type).params.find((/** @type {any} */ x) => x[0] === name) || [name, 0, 0, 1], d = n.dial && n.dial[name];
+  M.push(i ? { slot, node: n.id, param: name, lo: i.lo, hi: i.hi, curve: i.log ? 1 : 0 } : { slot, node: n.id, param: name, lo: q[2], hi: q[3], curve: d && d.curve === 'log' && q[2] > 0 ? 1 : 0 }); return '';
+};
+/** where the twelve stand for the knobs of G as they are set @param {any} g @param {number[]} [rack] */
+const stand = (g, rack) => { const out = Array.from({ length: SLOTS }, (_, i) => (rack || [])[i] ?? 50); for (const m of g.moves || []) { const n = g.nodes.find((/** @type {any} */ x) => x.id === m.node), q = n && T(n.type).params.find((/** @type {any} */ x) => x[0] === m.param); if (q) out[m.slot] = Math.round(norm(m, n.p && n.p[m.param] != null ? +n.p[m.param] : +q[1]) * 1000) / 1000; } return out; };
+
+root.S88RackPasses = { ride, stand, SLOTS, SOURCES, wants, prepare, movable, norm, denorm, inPort, outPort };
 })();

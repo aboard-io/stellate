@@ -171,7 +171,8 @@ struct Engine::Voice {
     bool held = false, fresh = false;
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
-    bool accent = false;
+    bool accent = false, slid = false, struck = true; // (slid, struck, played: Kinds.h, Ctl)
+    uint32_t played = 0;
     float accAmt = 0;  // the accent's sweep, built up by accents in a row
     uint32_t rs = 12345;
     int crushN = 0;

@@ -1,0 +1,12 @@
+# SILVERFISH RUBBER: RESONANCE low, where the accent follows the envelope itself, and the filter nearly closed.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/silverfish-rubber.spl
+# @icon T_OSC
+# @title Silverfish Rubber
+# @about No whistle, a short round pluck: a bass line for a disco.
+use "classics"
+
+track.select t=1
+silverfish(rack("SILVERFISH RUBBER"), {cutoff: 330, resonance: 0.15, env: 0.62, decay: 0.24, accent: 0.55})
+patch.value key="gain" value=3.80
+pattern.len value=16
+note.add notes=acid(33, "0 . 0 12 . 0 10! . 0 . 7 0/ 3! . 5 7/")

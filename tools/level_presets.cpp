@@ -12,6 +12,7 @@
 //   build/s88level presets [ui] --check     fails (exit 1) when a preset is more than 1.5 LU from the target (ctest
 //                                           s88levels: a preset too quiet for the 24 dB trim, as CLAV and BOWED
 //                                           STRING were, or one changed without levelling)
+//   build/s88level sounds FILE             any sounds, as [{ name, patch | kit, home }]: the trim each wants (tools/classic_levels.mjs)
 //   build/s88level songs [ui] [--write]     every demo song (its sections, up to 240 s): each track's loudness against its
 //                                           role's place in the mix, then the whole to -14 LUFS. --write puts the trims
 //                                           in tools/levels.json, which tools/make_songs.js applies (tools/mix_levels.js);
@@ -111,7 +112,7 @@ struct Measure {
         float top = 0;
         e.process(L.data(), R.data(), nullptr, BLOCK);
         auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); for (int i = 0; i < BLOCK; ++i) top = std::max({ top, std::fabs(L[size_t(i)]), std::fabs(R[size_t(i)]) }); } };
-        if (kit) for (int p = 0; p < 8; ++p) { e.noteOn(0, p, 100); run(0.3); }
+        if (kit) for (int p = 0; p < int(item["kit"].size()); ++p) { e.noteOn(0, p, 100); run(0.3); }
         else { const int n = int(item["home"].num(home(item["patch"]))); e.noteOn(0, n, 100); run(2.0); e.noteOff(0, n); run(0.4); } // (two seconds: a slow pad is at its loudest)
         if (peak) *peak = 20 * std::log10(double(top) + 1e-10);
         return mm.result().momentaryMax; // the loudest 400 ms: fair to a pluck and a pad alike
@@ -198,6 +199,16 @@ int main(int argc, char** argv) {
     Json levels = Json::parse(readFile(levelsPath), &ok);
     if (!ok || !levels.isObject()) levels = Json::object();
     auto section = [&](const char* k) -> Json& { Json* s = levels.find(k); return s && s->isObject() ? *s : levels.set(k, Json::object()); };
+
+    if (mode == "sounds") { // (tools/classic_levels.mjs: [{ name, patch | kit, home }] in the file named; each one's trim in dB, a line each)
+        const Json list = Json::parse(readFile(ui), &ok);
+        for (const Json& item : list.items()) {
+            double peak = -200;
+            const double l = m.preset(item, &peak), trim = std::min(PRESET_TARGET - l, PEAK_CEILING - peak);
+            std::printf("%s\t%.2f\t%.1f\t%.1f\n", item["name"].str("").c_str(), std::round(std::clamp(trim, -24.0, 24.0) * 10) / 10, l, peak);
+        }
+        return 0;
+    }
 
     if (mode == "presets") {
         for (const char* file : { "patches.json", "kits.json" }) {

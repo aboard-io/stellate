@@ -21,7 +21,7 @@
 namespace s88 {
 namespace unit {
 
-constexpr int maxIn = 28, maxOut = 10, maxPort = 4;
+constexpr int maxIn = 64, maxOut = 10, maxPort = 4;
 
 enum class Rate : uint8_t { Control, Audio };
 enum class Curve : uint8_t { Lin, Log };        // Log: even steps are even ratios (lo must be above 0)
@@ -77,6 +77,8 @@ struct NoteOn {
     float vel = 1;
     uint32_t seed = 1;
     bool slur = false; // the player goes on: what it was doing is not reset
+    bool accent = false, slide = false; // the song's marks on it (slide: it slid here from the note before)
+    int voice = 0;     // which of its track's voices plays it: a circuit that is always the same one
 };
 struct Block {
     const float* in = nullptr; // each input's value now, in its own unit

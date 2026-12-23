@@ -1,0 +1,12 @@
+# SILVERFISH CLIMB: RESONANCE and ACCENT up, so the accent goes through its capacitor, which a sixteenth is too short to empty.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/silverfish-climb.spl
+# @icon T_OSC
+# @title Silverfish Climb
+# @about Accents one after another, each opening the filter further.
+use "classics"
+
+track.select t=1
+silverfish(rack("SILVERFISH CLIMB"), {cutoff: 300, resonance: 0.95, env: 0.35, decay: 0.25, accent: 1})
+patch.value key="gain" value=4.90
+pattern.len value=16
+note.add notes=acid(36, "0 0! 0! 0! 0! . 0 12/ 0 0! 0! 0! 12! . 3 0/")

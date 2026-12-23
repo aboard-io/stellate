@@ -372,6 +372,55 @@
    "cabinet": "matrix-cabinet"
   },
   {
+   "id": "silverfish",
+   "title": "Silverfish",
+   "design": "SILVERFISH",
+   "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-climb",
+   "title": "Silverfish Climb",
+   "design": "SILVERFISH CLIMB",
+   "about": "Accents one after another, each opening the filter further.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-deep",
+   "title": "Silverfish Deep",
+   "design": "SILVERFISH DEEP",
+   "about": "Closed almost to a sine, for under everything.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-rubber",
+   "title": "Silverfish Rubber",
+   "design": "SILVERFISH RUBBER",
+   "about": "No whistle, a short round pluck: a bass line for a disco.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-scream",
+   "title": "Silverfish Scream",
+   "design": "SILVERFISH SCREAM",
+   "about": "Driven hard, resonance past what the machine was given.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-square",
+   "title": "Silverfish Square",
+   "design": "SILVERFISH SQUARE",
+   "about": "The hollow wave, a slow filter and few accents.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-whistle",
+   "title": "Silverfish Whistle",
+   "design": "SILVERFISH WHISTLE",
+   "about": "The filter sings on its own over the bass.",
+   "cabinet": "silverfish"
+  },
+  {
    "id": "west",
    "title": "West pluck",
    "design": "WEST",
@@ -1988,6 +2037,7 @@
   "cabinet-sequence": "modular/cabinet-sequence.spl",
   "cabinet-systems": "modular/cabinet-systems.spl",
   "cabinet": "modular/cabinet.spl",
+  "classics": "modular/classics.spl",
   "east": "modular/east.spl",
   "euro-control": "modular/euro-control.spl",
   "euro-cube": "modular/euro-cube.spl",
