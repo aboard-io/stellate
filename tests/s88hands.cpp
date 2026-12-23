@@ -182,6 +182,12 @@ int main() {
         d.play(4);
         check(d.slots(1) > 0, "nor keys into a drum kit");
     }
+    { // a kit of sixteen: a drum track with no kit of its own plays the pads past the eighth
+        std::string pads; for (int p = 0; p < 16; ++p) pads += (p ? "," : "") + TONE;
+        auto hit = [&](const std::string& kit) { Rig r(song(track("K", TONE, "", ",\"kit\":[" + pads + "]" + kit, "", 3) + "," + track("H", TONE, note(1, 12, 2), INTO, "", 3))); r.play(8); return energy(r.tr[0], 0, 8); };
+        check(hit("") > 0, "drums into a kit of sixteen: its thirteenth pad sounds");
+        check(hit(",\"padMute\":4096") == 0 && hit(",\"padMute\":2048") > 0, "and the kit's mute of that pad, and of no other, silences it");
+    }
     std::printf(failures ? "%d FAILED\n" : "all passed\n", failures);
     return failures != 0;
 }

@@ -21,7 +21,7 @@ const defs = {
 // how far each knob goes: a pad's number at 0, at 5 and at 10. TUNE is an octave either way; DECAY from a sixth of the
 // circuit's to two and two thirds of it
 const KNOBS = /** @type {Record<string, any>} */ ({
-  LEVEL: { get: (/** @type {any} */ p) => (p.strip ? p.strip.level : 100) / 12.7, path: () => ['strip'], put: (/** @type {any} */ p, /** @type {number} */ v) => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null, ...p.strip, level: Math.round(v * 127) / 10 }), dst: 'LEVEL' },
+  LEVEL: { get: (/** @type {any} */ p) => (p.strip ? p.strip.level : 100) / 12.7, path: () => ['strip'], put: (/** @type {any} */ p, /** @type {number} */ v) => ({ pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null, ...p.strip, level: Math.round(v * 127) / 10 }), dst: 'LEVEL' },
   TUNE: { get: (/** @type {any} */ p) => p.ops[0].fine / 240 + 5, path: () => ['ops', 0, 'fine'], put: (/** @type {any} */ _, /** @type {number} */ v) => Math.round((v - 5) * 240), dst: 'TUNE' },
   TONE: { get: (/** @type {any} */ p) => p.ops[0].pos / 12.7, path: () => ['ops', 0, 'pos'], put: (/** @type {any} */ _, /** @type {number} */ v) => Math.round(v * 127) / 10, dst: 'TONE' },
   SNAP: { get: (/** @type {any} */ p) => p.ops[0].snap / 10, path: () => ['ops', 0, 'snap'], put: (/** @type {any} */ _, /** @type {number} */ v) => Math.round(v * 100) / 10, dst: 'SNAP' },
@@ -34,7 +34,7 @@ const of = (/** @type {any} */ tr) => {
 };
 const flam = { ms: 18 }, patternOf = (/** @type {any} */ tr) => tr.patterns[tr.cur || 0] || tr.patterns[0], flamOf = (/** @type {any} */ tr) => { const q = patternOf(tr).notes.find((/** @type {any} */ x) => x.f); return clamp(q ? q.f : flam.ms, 10, 38); };
 const params = (/** @type {any} */ tr) => {
-  const m = of(tr); if (!m) return []; const out = m.voices.flatMap(([name, , , list], k) => ['LEVEL', ...String(list).split(' ')].map(q => ({ key: name + '.' + q, name: name + ' ' + q, module: name, label: q, pad: k, dst: `PAD ${k + 1} ${KNOBS[q].dst}`, value: clamp(Math.round(KNOBS[q].get(tr.kit[k]) * 100) / 100, 0, 10) })));
+  const m = of(tr); if (!m) return []; const out = /** @type {any[]} */ (m.voices.flatMap(([name, , , list], k) => ['LEVEL', ...String(list).split(' ')].map(q => ({ key: name + '.' + q, name: name + ' ' + q, module: name, label: q, pad: k, dst: `PAD ${k + 1} ${KNOBS[q].dst}`, value: clamp(Math.round(KNOBS[q].get(tr.kit[k]) * 100) / 100, 0, 10) }))));
   // when it plays: the track's own shuffle, the flams' width in this pattern (10 to 38 ms, or what the next one will have), the song's tempo
   if (Array.isArray(tr.patterns)) { out.push({ key: 'TIME.SHUFFLE', name: 'SHUFFLE', module: 'TIME', label: 'SHUFFLE', pad: -1, dst: '', def: 0, value: (tr.shuffle || 0) / 10 });
     out.push({ key: 'TIME.FLAM', name: 'FLAM', module: 'TIME', label: 'FLAM', pad: -1, dst: '', value: (flamOf(tr) - 10) / 2.8 }); if (root.S88 && root.S88.song) out.push({ key: 'TIME.TEMPO', name: 'TEMPO', module: 'TIME', label: 'TEMPO', pad: -1, dst: '', min: 40, max: 240, def: 120, value: root.S88.song.bpm }); }

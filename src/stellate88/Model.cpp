@@ -1709,11 +1709,11 @@ bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, 
 }
 // a track that plays into another has no instrument of its own: nothing is made for it, and nothing of it runs. The song
 // keeps its sound, for when it plays its own again
-void noInstrument(Track& tr) {
+void noInstrument(Track& tr, int pads) { // pads: the kit's it plays, so that a mute, a loop and a note reach each of them
     tr.patch = Patch {};
     tr.sounds.clear();
     tr.layers.clear();
-    readKit(tr.kit, tr.patch, Json());
+    readKit(tr.kit, tr.patch, Json(), pads);
     trackBases(tr);
     resolveDests(tr);
 }
@@ -1730,7 +1730,7 @@ void linkTracks(Song& s) {
         if (a == MODE_AUDIO || b == MODE_AUDIO || (a == MODE_DRUMS) != (b == MODE_DRUMS)) continue;
         s.tracks[size_t(t)].into = to;
     }
-    for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0) noInstrument(s.tracks[size_t(t)]);
+    for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads());
 }
 
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
@@ -1744,8 +1744,8 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         trackBases(tr);
         tr.roleNow = inferRole(tr);
         resolveDests(tr);
-        if (tr.into >= 0) noInstrument(tr);
     }
+    for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
     return true;
 }
 

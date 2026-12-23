@@ -272,7 +272,7 @@ Parts analyze(const Song& s, double maxSecs) {
                 if (h == t) for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_LEVEL) lvlL = &l;
                 const double span = double(bars) * 4 * B, secEnd = std::min(at, x.at + double(x.bars) * 4 * B);
                 // the pads that do not play here (Sequencer.cpp): muted live, dropped by the scene, or by a PAD n MUTE lane
-                const int padOff = pt.drums ? livePadMask(ht) | s.scenes[size_t(x.scene)].padMute[h] : 0;
+                const int padOff = pt.drums ? livePadMask(tr) | s.scenes[size_t(x.scene)].padMute[h] : 0;
                 const LaneDef* padL[maxPads] = {};
                 if (pt.drums) for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_DEST && padMutePad(l.dest) >= 0) padL[padMutePad(l.dest)] = &l;
                 const int plen = std::max(1, pat.len), barK = std::max(1, int(std::lround(16 / DIV_STEPS[std::clamp(ht.div, 0, 4)])));

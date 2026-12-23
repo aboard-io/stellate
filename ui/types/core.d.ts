@@ -839,6 +839,8 @@ declare var S88Racks: { [more: string]: any };
 /** what a rack becomes before it is compiled (os/core/rack-passes.js) */
 interface S88RackPassesApi {
   SLOTS: number; SOURCES: string[];
+  /** a knob put on the next of the twelve: '' or why not; and where the twelve stand for a rack's knobs */
+  ride(g: any, a: any): string; stand(g: any, rack?: number[]): number[];
   wants(g: MicroGraph | null | undefined): any;
   /** the graph the compiler gets, or, whole, before its models are taken out of it */
   prepare(g: MicroGraph, whole?: boolean): MicroGraph;

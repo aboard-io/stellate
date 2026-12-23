@@ -426,6 +426,8 @@ interface BandSeedProfile {
 }
 type BandSeedDifference = { form: boolean } & Record<keyof BandBarPrint, { compared: number; changed: number }>;
 interface BandApi {
+  /** the bass, the chords and the tune on one keyboard, playing one instrument */
+  oneKeyboard(song: BandBuiltSong): void;
   meters: BandPulse[];
   pulse(meter?: string): BandPulse;
   KIND_UNI: Record<string, number[]>;

@@ -23,6 +23,7 @@ headless (`tests/core.test.mjs`).
   (`NODES`: IN, OUT, KNOB, filters, DELAY, LFO, ...) to a program, the song's `micro`.
 - **`S88Hosts`**: a studio or a rack as a track's instrument (docs/STUDIO-INSTRUMENTS.md): what each keeps in the song, its
   knobs for lanes and controllers, and the parts a studio of several plays the engine as (`expand`).
+- **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.
 - **`S88RackNet`**: a rack among the engine's models (docs/RACK-CUBE.md): a model's module, and the rack with its models as one

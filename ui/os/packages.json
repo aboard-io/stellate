@@ -184,7 +184,7 @@
     "S88RackMatrix",
     "S88RackCase",
     "S88RackCube",
-    "S88RackPasses",
+    "S88DrumMachines", "S88RackPasses",
     "S88NetUnits",
     "S88RackNet",
     "S88Hosts"
