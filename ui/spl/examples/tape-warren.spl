@@ -18,8 +18,8 @@ section.bars k=0 bars=4
 pattern.new
 section.add
 section.bars k=1 bars=64
-tapeTable.use value="BARK"
-tapeTable.from value=3
-tapeTable.arm value=0
-tapeTable.press k=3 value=60
-tapeTable.spin k=3 value=1.3
+tapeWarren.use value="BARK"
+tapeWarren.from value=3
+tapeWarren.arm value=0
+tapeWarren.press k=1 value=60
+tapeWarren.spin k=1 value=1.3

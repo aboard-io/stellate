@@ -1,4 +1,4 @@
-// THE TAPE TABLE's path (docs/TAPE-TABLE.md): a closed loop of tape pulled tight round what stands on the table. The posts
+// THE TAPE WARREN's path (docs/TAPE-WARREN.md): a closed loop of tape pulled tight round what stands on the table. The posts
 // and logs are circles seen from above; the tape visits them in the order of their places along it (at), with each on its
 // left (side 1: it stands inside the loop) or its right (side -1: it leans in from outside). Between two of them the tape is
 // straight, and a thing pushed through the tape comes out on its other side, as it would.
@@ -14,7 +14,7 @@ const TAU = Math.PI * 2, WRAPS = ['POST', 'PINE', 'BIRCH', 'OAK'];
 const wraps = t => !!t && WRAPS.includes(t.kind);
 const turn = (/** @type {number} */ a) => ((a % TAU) + TAU) % TAU;
 /** how thick each thing is, unless it says */
-const SIZE = /** @type {Record<string, number>} */ ({ POST: 2.2, PINE: 6, BIRCH: 4.5, OAK: 7 });
+const SIZE = /** @type {Record<string, number>} */ ({ POST: 4.5, PINE: 10, BIRCH: 8.5, OAK: 11 });
 const radius = (/** @type {any} */ t) => t.r || SIZE[t.kind] || 2;
 
 /** @param {any[]} things @returns {any} */
@@ -22,7 +22,7 @@ function solve(things) {
   const on = things.map((t, k) => ({ t, k })).filter(e => wraps(e.t)).sort((a, b) => (a.t.at || 0) - (b.t.at || 0) || a.k - b.k);
   const n = on.length, at = things.map(t => (t && t.at) || 0), side = things.map(t => (t && t.side < 0 ? -1 : 1));
   if (n < 2) { // (one thing alone holds no loop: a round one, so there is always something to draw)
-    const r = 16, parts = [{ arc: true, k: -1, cx: 0, cy: 0, r, a: -Math.PI / 2, turn: TAU, from: 0, len: TAU * r }];
+    const r = 30, parts = [{ arc: true, k: -1, cx: 0, cy: 0, r, a: -Math.PI / 2, turn: TAU, from: 0, len: TAU * r }];
     return { length: TAU * r, parts, at, side, touch: things.map(() => false) };
   }
   const c = on.map(e => ({ x: +e.t.x || 0, y: +e.t.y || 0, r: radius(e.t) })), s = on.map(e => side[e.k]);

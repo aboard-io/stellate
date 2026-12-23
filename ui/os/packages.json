@@ -308,7 +308,7 @@
     "shell.js",
     "zones.js",
     "looper.js",
-    "tape-table.js",
+    "tape-warren.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",
