@@ -26,7 +26,7 @@ private:
     float interPeak(const float* w) const;
     double sr = 48000;
     // mono bass
-    Biquad sideHp[2];
+    Biquad sideHp[2], midAp; // (mono bass: the side's two high-passes, and the all-pass that turns the middle by as much)
     float monoW = 1;
     float monoHzNow = -1;
     // glue

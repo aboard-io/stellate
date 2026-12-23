@@ -34,7 +34,7 @@ void check(bool ok, const std::string& w) { std::printf("%s %s\n", ok ? "ok  " :
 std::string n2(double v) { char b[32]; std::snprintf(b, sizeof b, "%.5g", v); return b; }
 std::string quoted(const std::string& s) { std::string o = "\""; for (char c : s) { if (c == '"' || c == '\\') o += '\\'; o += c; } return o + '"'; }
 std::string song(const std::string& drone) {
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"CHROMATIC\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"mix\":{\"monoBass\":0},\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":80,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"p\":[50,50,50,50,50,50,50,50],\"mix\":100,\"on\":1,\"drone\":" + quoted(drone) +
+    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"CHROMATIC\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":80,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"p\":[50,50,50,50,50,50,50,50],\"mix\":100,\"on\":1,\"drone\":" + quoted(drone) +
            "}],\"patch\":{\"name\":\"P\",\"level\":0,\"filter\":{\"type\":\"OFF\"},\"ops\":[{\"type\":\"OSC\",\"level\":0,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":1400}},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"OFF\",\"ret\":0},{\"type\":\"OFF\",\"ret\":0},{\"type\":\"OFF\",\"ret\":0}]}";
 }
 struct Rig {
