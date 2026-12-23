@@ -18,6 +18,7 @@
 //     h.pass(dirt)                                each patch that goes by (64 frames): what it sheds cakes on
 //     h.writes()                                  a playing head that changes the tape (magnetised): call put for it too
 //     h.clean()                                   the cotton bud; h.caked(ch), h.cake(ch, microns): what is on it, for a save
+//     h.away(), h.oscillator()                    for its picture (ui/tape-heads.js: off, valve)
 //
 //   THE LAWS. Spacing: 54.6 dB x distance / wavelength (Wallace 1951). Gap: sin(x)/x with a gap 1.14 times its width
 //   (Westmijze 1953). Tilt: the sides hear places apart by spacing x tan, and each averages over its width x tan, one more
@@ -101,6 +102,8 @@ public:
     void clean() { cakedOn[0] = cakedOn[1] = 0; }
     float caked(int ch) const { return cakedOn[ch & 1]; }
     void cake(int ch, float microns) { cakedOn[ch & 1] = microns < 0 ? 0 : microns > 40 ? 40 : microns; }
+    float away() const { return gapZ < 25 ? gapZ / 25 : 1; } // (for a picture: how far a loose one is off the tape, 0..1)
+    float oscillator() const { return osc; }                  // (and what is left of its bias just now)
     // the curve itself, for whoever draws it: what is left on the tape of a steady sound x at this bias (1: lined up)
     static float curve(float x, float bias, float dc = 0);
 

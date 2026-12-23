@@ -167,9 +167,19 @@ static void speed() {
     const double a = clock(); TapeHeadWorks h; h.prepare(SR, 1); std::printf("  the curve's table: %.1f ms, once\n", (clock() - a) * 1e3);
 }
 
+// a tape so slow, or a rate so high, that a frame is a fraction of a micron
+static void slowly() {
+    bool fine = true;
+    for (double um : { .2, 1., 16. }) for (int kind : { TW_PLAY, TW_REC, TW_ERASE }) {
+        Reel r(5000); r.tone(300, .4); TapeHeadWorks h; h.prepare(192000, 3); TapeHeadView v; TapeHeadSet s; s.worn = s.dirt = s.magnet = s.loose = s.crack = s.hum = s.cross = s.unsteady = 1; s.tilt = -2; s.dc = .5f; s.bias = 2; s.drive = 24; s.cakes = 1;
+        double pos = 0; for (long i = 0; i < 60000; ++i) { if (i % 100 == 0) { h.begin(s, kind, um, true); if (i % 20000 == 10000) s.tilt = -s.tilt; } h.step(1.3, pos); const double u = std::fmod(pos, 5000.); const float x[2] = { 1, -1 }; if (kind == TW_PLAY) { float a = h.look(v, r, long(u), 0)[0], b = h.look(v, r, long(u), 1)[0]; h.hear(a, b); fine &= std::isfinite(a) && std::isfinite(b) && std::fabs(a) < 4; } if (kind != TW_PLAY || h.writes()) h.put(r, u, 1.3, x, x, 1, 1, uint32_t(i)); h.pass(1); pos += 1.3; }
+    }
+    check(fine, "very slow and very fast tape, with everything wrong, keeps its bounds");
+}
+
 int main(int argc, char** argv) {
     if (argc > 1 && !std::strcmp(argv[1], "speed")) { speed(); return 0; }
-    playing(); writing();
+    playing(); writing(); slowly();
     std::printf(failed ? "%d FAILED\n" : "all well\n", failed);
     return failed ? 1 : 0;
 }
