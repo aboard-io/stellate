@@ -348,7 +348,7 @@ function build(M) {
     mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), bus: bit(0), busThr: num(-40, 0, -12), busRatio: num(1.5, 10, 4), busAtk: num(0.1, 30, 10), busRel: num(0, 1200, 0), busMake: num(0, 15, 0), busMix: num(0, 100, 100), busHp: num(0, 300, 60), glue: num(0, 100, 0),
       tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
-    series100: nul(any(null)), film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
+    film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
     // ch the MIDI channel (0 any), tr semitones (a DRUMS track: its LOW key is pad 1), vlo..vhi the velocities it takes,
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).

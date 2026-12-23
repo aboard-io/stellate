@@ -1,0 +1,7 @@
+/* BUCHLA 100 (ui/buchla-100.js): the strip over the cabinet. The panels are kit/hundred-panel.css's. */
+.b1 { min-width: 0; }
+.b1-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; }
+.b1-bar canvas { width: 160px; height: 34px; border-radius: 4px; box-shadow: 0 0 0 1px #000, inset 0 0 4px #000; }
+.b1-loop { display: inline-flex; gap: 6px; } .b1-loop input { width: 150px; min-height: 32px; }
+.b1-bar output { min-width: 0; }
+@media (max-width: 760px) { .b1-bar canvas { width: 100%; } .b1-bar button, .b1-loop input { min-height: 44px; } .b1-loop { width: 100%; } .b1-loop input { flex: 1; width: 0; } }

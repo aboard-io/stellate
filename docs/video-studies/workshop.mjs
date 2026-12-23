@@ -40,13 +40,16 @@ async function compose(piece,index){
     const [d]=await Promise.all([p.waitForEvent('download'),press(label)]);
     await d.saveAs(join(out,file));
   }
+  const loops=['points','signal','siding','crossing','last-car','uplink','beacon','orbit','eclipse','return'];
   await p.goto(studio('#/open/lab/buchla-100'));
-  await p.locator('.ws-plates').waitFor();
+  await p.locator('.hp-plate').first().waitFor();
   for(let j=0;j<5;j++){
-    await p.getByLabel('Study patch').selectOption({index:1+index*5+j});
-    await press('Keep loop');
+    await p.evaluate(async id=>{await S88RackStudio.mountRack(id);S88RackStudio.refresh();},'hundred-'+loops[index*5+j]);
+    const kept=await p.evaluate(()=>window.S88Workshop.takes.length);
+    await p.locator('.b1').getByText('Keep loop',{exact:true}).click();
+    await p.waitForFunction(n=>window.S88Workshop.takes.length>n,kept);
   }
-  await press('Open Workshop');
+  await p.locator('.b1').getByText('Open Workshop',{exact:true}).click();
   await p.locator('.ws-radiophonic').waitFor();
   for(const [j,cue] of cues.entries()){
     await p.evaluate(cue=>{

@@ -26,8 +26,8 @@ const cable = (a, b, col, wide, sag) => { const d = 'M' + n1(a.x) + ',' + n1(a.y
 const RS = () => root.S88RackStudio;
 const KINDS = [['Sequencers and triggers', /\bSEQ|SWITCH|TRIGGERS|PULSER|CURVES|INTERFACE/], ['Keys and touch', /KEY|RIBBON|VELOCITY/], ['Random', /RANDOM|UNCERTAINTY|SAMPLE HOLD/], ['Gates and levels', /VCA|GATE/], ['Mixers and multiples', /MIX|MULTIPLE|ATTENUATOR|OUTPUTS/],
   ['Listening to a sound', /DETECT|FOLLOWER/], ['Envelopes and slow waves', /ENV|FUNC|LFO|LAG|911A|PROCESS/], ['Filters', /FILTER|PASS|COMB|BANDS|PAIR/], ['Effects', /REVERB|DELAY|SHIFTER|RING|BALANCED|FOLDER/], ['Sources', /./]];
-const short = t => t.replace(/^(CABINET|WEST(?= \d{3} )) /, '');
-const familyOf = lib => (/^cabinet/.test(lib) ? 'Cabinet' : /^west/.test(lib) ? 'West' : 'Small rack');
+const short = t => t.replace(/^(CABINET|HUNDRED|WEST(?= \d{3} )) /, '');
+const familyOf = lib => (/^cabinet/.test(lib) ? 'Cabinet' : /^hundred/.test(lib) ? 'Hundred' : /^west/.test(lib) ? 'West' : 'Small rack');
 const kinds = () => { const m = RS().state.data.modules.map((x, i) => ({ id: String(i), label: short(x.title), group: KINDS.find(q => q[1].test(x.title))[0], family: familyOf(x.lib), sub: familyOf(x.lib), about: x.about, words: x.title + ' ' + x.about,
   line: x.about.split(/ (?=Jacks|Knobs:)/)[0], facts: [['Jacks', (/Jacks(?: in)?: (.*?)(?= Knobs:|$)/.exec(x.about) || [])[1] || ''], ['Knobs', (/Knobs: (.*)$/.exec(x.about) || [])[1] || '']].filter(f => f[1]) }));
   return KINDS.map(k => k[0]).flatMap(g => m.filter(x => x.group === g)); };

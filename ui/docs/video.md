@@ -34,18 +34,18 @@ For a retro solid, choose **Hidden** for a wire drawing with the back edges cove
 
 Open [Graphical Sound](#/open/lab/graphical) and press **Rhythmicon**. Listen to the eight parts, then draw or erase a few notes. Press **Keep discs in video** and then **Keep notes**. The two-bar disc loop goes into video scene one. New School patches the melodic track to Glow. The notes go into the first music scene on that track. The harmonic preview uses exact ratios and the song rounds pitches to semitones.
 
-[Chord Harp](#/open/lab/chord-harp) records sweeps on a grid. [Buchla 100](#/open/lab/buchla-100) lets you patch three rows of voltages into the oscillators and envelope. **Save patch** stores the panel in the song. **Keep notes** uses the song instrument. To keep the sound of the panel, use **Print WAV**.
+[Chord Harp](#/open/lab/chord-harp) records sweeps on a grid. [Buchla 100](#/open/lab/buchla-100) is a rack on a track of its own. Drag cords between its jacks, slide a finger over its plates and hold a stage's red button to stay on that stage. The song keeps every change. **Keep notes** writes one turn of the sequencer to the rack's track. **Print WAV** saves the same turn as sound.
 
 [Radiophonic Workshop](#/open/lab/radiophonic) opens with a three-deck cue. Try reversing the metal strike and moving the noise pulses earlier. Each deck can take the first 30 seconds of a local recording. Print a WAV before leaving the lab to keep your mix.
 
 ## Print a scored loop
 
-1. Open [Buchla 100](#/open/lab/buchla-100). Under **Study patch**, choose Switchyard · Points or Lunar Relay · Uplink. Listen with **Start clock**. Set any gate step to zero to make a rest.
+1. Open [Buchla 100](#/open/lab/buchla-100). Click the patch name in the bar and choose Points or Uplink. Press **START** on the clock to listen. Turn a knob in row B to zero to make a rest.
 2. Choose **Keep loop**. The last decay wraps around so each copy lands on the beat. Choose another patch and keep a second loop.
 3. **Open Workshop** and choose those takes under Deck 1 source and Deck 2 source. Try four copies at normal speed against two at half speed. **Play mix**, name the mix and choose **Keep mix**.
 4. Open **Film Lab** or **Glitch Lab** and choose your mix under **Soundtrack**. The 64 frames now follow the sound. **Print movie** downloads one pass with audio in browsers with WebCodecs. **Print PNG sheet** saves a lossless grid of all 64 frames. **Keep clip** adds just the picture to the song.
 
-Kept audio lives in this tab until reload. The shelf holds four minutes and drops the oldest takes first. Print WAV to keep sound on disk. Save a patch before switching presets to keep your changes in the song.
+Kept audio lives in this tab until reload. The shelf holds four minutes and drops the oldest takes first. Print WAV to keep sound on disk.
 
 ## Videotape Lab
 

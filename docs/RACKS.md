@@ -82,6 +82,7 @@ A song has four groups, so four is also the most that can go anywhere. Code: `sr
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
+| Hundred | 9, in two rows: the first West Coast modular, with twelve plates to touch. The Library has it as BUCHLA 100 | Hundred, Points, Signal, Siding, Crossing, Last car, Uplink, Beacon, Orbit, Eclipse, Return |
 
 The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
 
@@ -99,6 +100,7 @@ it is as a knob turns.
 | --- | --- | --- | --- | --- | --- |
 | Cabinets 55, 35, 15 | satin black, white lettering | tall black with a spun top, a pointer for ranges, slides | quarter-inch nickel | walnut | black, silver, bronze, ivory |
 | West | brushed metal, blue lettering | blue skirts with a spun or silver top, bat levers | bananas, coloured by what they carry; small nickel for sound | teak; the 208 in a grained suitcase | aluminium, cream, grey, red, dark |
+| Hundred | pale aluminium, thin leaning blue lettering | fluted skirts under polished domes, plungers that light, copper touch plates | bananas for voltages, small in a six-sided nut for sound | walnut | aluminium, blue, cream, black |
 | Eurorack | each module its own plate | mixed | small, with a printed ring for an output | ash, slotted rails | mixed, aluminium, black |
 | Small racks | black wrinkle paint | cream, eight-lobed | quarter-inch | grained cloth | black, walnut, silver, yellow |
 | Matrix Cabinet | brushed metal | coloured caps, matrix sliders | none | see [its page](MATRIX-CABINET.md) | five metals |
@@ -106,6 +108,8 @@ it is as a knob turns.
 - Each family has its own alphabet, drawn in single strokes in `ui/kit/lettering.js`; none is a font. The Matrix Cabinet has the
   engraver's guide, the Cabinets compass-and-rule capitals, the West small round letters, the small racks rounded squares. A
   Eurorack module's goes by its group in the drawer. [The classics](CLASSICS.md) have theirs, a slab and a stencil among them.
+- The Hundred's nine panels are laid out by hand in `ui/kit/hundred-panel.js`, for a wide screen and for a phone. Its parts are
+  rendered by `zsh tools/blender/hundred.sh`.
 - A panel is as narrow as its parts and their names allow (`ui/os/core/rack-case.js`). A long row of stages folds into two.
 - `ui/kit/rack-dress.js` says which parts a family wears and draws a panel. `ui/kit/parts.js` draws a part.
 - Colours are data: `design.look` in `ui/spl/libraries/modular/racks.spl` and `euro.spl`
