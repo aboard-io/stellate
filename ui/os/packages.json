@@ -189,7 +189,8 @@
     "S88DrumMachines", "S88RackPasses",
     "S88NetUnits",
     "S88RackNet",
-    "S88Hosts"
+    "S88Hosts",
+    "S88TapePath"
    ],
    "uses": [
     "engine",
@@ -201,6 +202,7 @@
    ],
    "files": [
     "state.js",
+    "tape-path.js",
     "defs.js",
     "transport.js",
     "commands.js",
@@ -306,6 +308,7 @@
     "shell.js",
     "zones.js",
     "looper.js",
+    "tape-table.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",

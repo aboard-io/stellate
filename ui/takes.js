@@ -44,7 +44,9 @@ const listKept = async () => { try { const l = await tx('readonly', t => t.getAl
 /** the takes a song plays, its comps' lanes too */
 /** a song's tracks, and what each was as an audio track (ui/sound-kinds.js) */
 const sounding = s => (s && s.tracks || []).flatMap(t => (t.kindWas && t.kindWas.AUDIO ? [t, t.kindWas.AUDIO] : [t]));
-const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } return out; };
+/** the Tape Table's recording, and its tape as it was worn when last saved */
+const tapeOf = s => { const t = s && s.tapeTable && s.tapeTable.tape; return t ? [t.media, t.worn].filter(id => id > 0) : []; };
+const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } for (const id of tapeOf(s)) out.add(id); return out; };
 async function keepOne(id) {
   const t = info(id); if (!t || t.kind === 'CUBE') return;
   await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(x.slice(), [id, at / PART])); });
@@ -79,6 +81,7 @@ const lost = song => [...idsOf(song || M.song)].filter(id => !info(id));
 // ======================================================================= in a song's file
 /** the song with its takes in it: { ...song, media: [...] } */
 async function file(song) {
+  if (song.tapeTable && M.tableSnapshot) { song = { ...song }; await M.tableSnapshot(song); }
   const ids = [...idsOf(song)]; if (!ids.length) return song;
   await sync();
   const gone = lost(song); if (gone.length) throw new Error(gone.length + (gone.length > 1 ? ' recordings are' : ' recording is') + ' not here.');
@@ -93,6 +96,7 @@ async function open(song) {
   for (const t of sounding(s)) { for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (map[l.media]) l.media = map[l.media]; }
   for (const c of s.cubes || []) if (map[c.media]) c.media = map[c.media];
   for (const l of s.loops || []) for (const k of ['media', 'firstMedia', 'latestMedia']) if (map[l[k]]) l[k] = map[l[k]];
+  const tape = s.tapeTable && s.tapeTable.tape; if (tape) for (const k of ['media', 'worn']) if (map[tape[k]]) tape[k] = map[tape[k]];
   return s;
 }
 /** a sound file as a take: a WAV at its own rate, the rest as the browser decodes them. Its id */
