@@ -190,7 +190,9 @@
     "S88NetUnits",
     "S88RackNet",
     "S88Hosts",
-    "S88TapePath"
+    "S88TapePath",
+    "S88TapeGround",
+    "S88TapeWalk"
    ],
    "uses": [
     "engine",
@@ -203,6 +205,8 @@
    "files": [
     "state.js",
     "tape-path.js",
+    "tape-ground.js",
+    "tape-walk.js",
     "defs.js",
     "transport.js",
     "commands.js",
@@ -309,6 +313,8 @@
     "zones.js",
     "looper.js",
     "tape-table.js",
+    "tape-mountain.js",
+    "tape-walk.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",

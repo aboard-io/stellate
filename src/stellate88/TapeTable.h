@@ -11,6 +11,8 @@
 // tests/s88tape.cpp drives it with no engine.
 #pragma once
 #include "TapeMotion.h"
+#include "TapeAir.h"
+#include "TapeWalk.h"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -41,6 +43,8 @@ struct TableSettings {
     TapeFloor floor;
     TapeFlick flick[tapeFlicks]; // what a hand did to the marbles, and when: laps since the recording
     int flicks = 0;
+    AirSettings air;        // loudspeakers and microphones round it (TapeAir.h; none: as if they were not there)
+    std::shared_ptr<const WalkSet> walk; // who walks where (TapeWalk.h)
 };
 
 // What a place sounds of: the recording itself, nothing, or what a head wrote over it here (TapeReel::mag). Bark and magnets
@@ -135,6 +139,9 @@ struct TapeStatus {
     float knocks[tapeKnocks][3] = {}; // places where the tape swings: at, on, taken up
     float melt[tapeThings] = {};
     double flicked = 0, floor = 0; // the flicks done; how long the floor has rocked
+    float speakers[airSpeakers] = {}, mics[airMics] = {}; // the peaks in the air
+    int walkers = 0;
+    float walk[walkSlots][5] = {}; // who is not at home: which, where it is, the way it faces, 2 if it walks
     bool dub = false, dry = false;
 };
 
@@ -154,7 +161,7 @@ public:
     void status(TapeStatus& out) const;
     const TapeReel* current() const { return reel; }
     std::atomic<TapeReel*> holds { nullptr }, waits { nullptr }; // (what the audio thread still has)
-    bool active() const { return reel != nullptr || next != nullptr; }
+    bool active() const { return reel != nullptr || next != nullptr || air.busy(); }
     // the tape in `bins` parts of 5 bytes: oxide left and right, roughness, dirt, level (0..255)
     void map(int bins, uint8_t* out, double from = 0, double to = 1) const; // (of the reel from one place to another, 0..1)
     // the height of a bark round its log, 0..1, `side` 0 or 1
@@ -195,6 +202,11 @@ private:
     double stoodWas[tapeHeads] = {};
     bool stoodOk[tapeHeads] = {};
     float dc[2][2] = {}, inWas[2] = {};
+    TapeAir air;
+    TapeWalk walk;
+    float away[tapeHeads] = {}; // how far each head stands from its place
+    bool aired = false; // the microphones have something for this block's record head
+    void breathe(const Ctx& c, const TableSettings& s, bool on, float* outL, float* outR);
     struct Reader {
         long base = -1; // the place of v[1]
         float v[4][2] = {}, air[4][2] = {}; // the signal, and the hiss and ticks beside it

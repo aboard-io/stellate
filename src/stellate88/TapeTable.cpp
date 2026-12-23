@@ -213,6 +213,7 @@ float TapeTable::bark(int kind, double turn, int side) {
 
 void TapeTable::prepare(double rate_, int block) {
     sr = rate_; maxBlock = std::max(1, block);
+    air.prepare(sr, maxBlock); walk.prepare(sr); aired = false;
     barks();
     // the gap loss exp(-w t) as an even filter: its transform over the band, cut off at R and brought back to one at the bottom
     for (int k = 0; k < tauSteps; ++k) {
@@ -648,7 +649,10 @@ void TapeTable::later(const TableSettings& s, long frames, double r) {
 }
 
 void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* outR) {
+    walk.begin(s.walk.get(), c.playing, c.p0, c.sps, c.n, s.run && s.on && s.always);
+    struct After { TapeWalk& w; ~After() { w.end(); } } after_ { walk };
     if (ahead > 0 && reel && state == TS_PLAY) { // the laps go by: silent, and as fast as there is time for
+        aired = false;
         const double n = double(reel->n), steps = reel->steps > 0 ? reel->steps : std::max(1.0, std::round(n / (16 * c.sps))) * 16;
         const double r = std::max(1e-3, s.bars ? n / (steps * c.sps) : double(s.speed) / reel->speed);
         bool writes = false;
@@ -669,9 +673,21 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
         for (auto& h : H) h.pk = 0;
         if (ahead <= 0) { ahead = 0; dip = fadeN / 2; for (auto& h : H) { h.now = Reader {}; h.fade = 0; h.run = 0; h.moved = false; } for (bool& k : stoodOk) k = false; }
         passed = true;
+        breathe(c, s, false, outL, outR); // (what goes by unheard is not played into the air)
         return;
     }
     turn(c, s, outL, outR, true);
+    breathe(c, s, reel != nullptr && s.on, outL, outR);
+}
+
+// the speakers play what the heads hear; the microphones hear them, for put() and for the ear
+void TapeTable::breathe(const Ctx& c, const TableSettings& s, bool on, float* outL, float* outR) {
+    aired = false;
+    if (!s.air.any() && !air.busy()) return;
+    air.run(c.n, s.air, on, on ? fbL.data() : none.data(), on ? fbR.data() : none.data(), &walk);
+    if (!air.busy()) return;
+    aired = on;
+    for (int i = 0; i < c.n; ++i) { outL[i] += air.hearL[size_t(i)] * level; outR[i] += air.hearR[size_t(i)] * level; }
 }
 
 void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, const float* inR) {
@@ -719,6 +735,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
     for (int h = 0; h < tapeHeads; ++h) H[h].pk *= 0.9f;
     const bool turning = s.run && s.on && (s.always || c.playing);
     for (int i = 0; i < c.n; ++i) {
+        if (walk.wheels() ? i == 0 || walk.due(i) : i == 0) walk.headsAt(i, away); // (a wheel that walks moves the heads along the tape)
         if (i == startAt) { begin(i, s); capEnd = i + recLeft; }
         if (!reel) continue;
         TapeReel& T = *reel;
@@ -802,7 +819,8 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
         if (edge) edgeLeft -= 1;
         const double most = 2 / n;
         for (int h = 0; h < tapeHeads; ++h) {
-            const TapeHead& g = s.heads[h];
+            TapeHead g = s.heads[h];
+            if (away[h] != 0) g.at = wrapped(g.at + away[h], 1);
             HeadRt& q = H[h];
             const bool plays = g.kind == TH_PLAY || g.kind == TH_LOSS;
             if (!q.placed || g.kind == TH_OFF) { q.placed = true; q.at = g.at; if (g.kind == TH_OFF) { q.now.base = -1; q.gl = q.gr = 0; q.fade = 0; stoodOk[h] = false; continue; } }
@@ -922,7 +940,7 @@ void TapeTable::put(const Ctx& c, const TableSettings& s, const float* inL, cons
             if (dubGain < 1e-4f && !dub) dubGain = 0;
             const float fb[2] = { fbL[size_t(i)], fbR[size_t(i)] };
             float back[2];
-            for (int ch = 0; ch < 2; ++ch) { const float y = fb[ch] - dc[ch][0] + 0.9985f * dc[ch][1]; dc[ch][0] = fb[ch]; dc[ch][1] = std::fabs(y) < 1e-15f ? 0 : y; back[ch] = y; }
+            for (int ch = 0; ch < 2; ++ch) { const float y = fb[ch] - dc[ch][0] + 0.9985f * dc[ch][1]; dc[ch][0] = fb[ch]; dc[ch][1] = std::fabs(y) < 1e-15f ? 0 : y; back[ch] = y * s.feed; if (aired) back[ch] += (ch ? air.R : air.L)[size_t(i)]; }
             const uint32_t turn = uint32_t(T.travel / double(T.n)) * 4093u;
             for (int h = 0; h < tapeHeads; ++h) {
                 const int kind = s.heads[h].kind;
@@ -941,7 +959,7 @@ void TapeTable::put(const Ctx& c, const TableSettings& s, const float* inL, cons
                         int16_t* m = write(cellOf(at), at);
                         if (m) for (int ch = 0; ch < 2; ++ch) {
                             const float is = m[ch] * (1.f / 32767);
-                            const float v = kind == TH_ERASE ? is * (1 - H[h].rec) : ceiling(is * s.keep + (inWas[ch] + (x[ch] - inWas[ch]) * f + back[ch] * s.feed) * H[h].rec);
+                            const float v = kind == TH_ERASE ? is * (1 - H[h].rec) : ceiling(is * s.keep + (inWas[ch] + (x[ch] - inWas[ch]) * f + back[ch]) * H[h].rec);
                             m[ch] = q16(v, hash2(uint32_t(2 * at + ch), turn + uint32_t(h)));
                         }
                     }
@@ -971,7 +989,10 @@ void TapeTable::put(const Ctx& c, const TableSettings& s, const float* inL, cons
 
 void TapeTable::status(TapeStatus& o) const {
     o = TapeStatus {};
+    for (int k = 0; k < walkSlots; ++k) if (const uint32_t d = walk.doing(k)) { const WalkSpot q = walk.now(k); float* w = o.walk[o.walkers++]; w[0] = float(k); w[1] = q.x; w[2] = q.y; w[3] = q.turn; w[4] = float(d); }
     o.state = state; o.input = inPk; o.peak = outPk; o.dub = dub;
+    for (int k = 0; k < airSpeakers; ++k) o.speakers[k] = air.speaker[k];
+    for (int k = 0; k < airMics; ++k) o.mics[k] = air.mic[k];
     if (!reel) return;
     const TapeReel& T = *reel;
     o.frames = T.n; o.whole = T.whole; o.steps = T.steps; o.dry = T.dry.load(std::memory_order_relaxed);

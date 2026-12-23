@@ -54,6 +54,10 @@ headless (`tests/core.test.mjs`).
   through `reference` and vector programs with the engine through `microRun`.
 - **`S88TapePath`** is the Tape Table's tape seen from above (docs/TAPE-TABLE.md): the closed line pulled tight round its posts
   and logs. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
+- **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over
+  it, slope counted. `ground(hill, x, y)`, `on(hill)`, `grow`, `over`, `faces`.
+- **`S88TapeWalk`** is how its rabbits get from place to place: `way` round what stands there, `walk`, `round` and `push` (a cart,
+  and the rabbit behind it) as rows of seconds, x, y and the way they face, and `at(leg, seconds)`. The engine follows the rows.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,
   wires and groups, each box a line of the script; `layout(graph, width)`, where they go in a column. No drawing here.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.
