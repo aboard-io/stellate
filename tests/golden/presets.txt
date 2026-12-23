@@ -4,15 +4,19 @@ kit Acoustic kit, sampled	7619b9106dd7ee6b
 kit Boom kit	b28956cf450a7b37
 kit Boom kit, sampled	aa75d5f3fe75a1cb
 kit Boom machine kit	a08d586362596c77
+kit Bright club machine kit	cbaaa7879433f464
 kit Brush kit, sampled	26d0645eab03f387
 kit Chip kit	1b6ea1974ae8ef03
 kit Chip noise kit	9590f9b69585871b
 kit Club kit	0e7b357037eac037
+kit Club machine kit	2a3dddf52dc353b4
+kit Deep club machine kit	2fe221cafcca34cb
 kit Driven boom machine kit	501943a6122dc75b
 kit Electro kit	49c4c635143150d7
 kit Electronic kit, sampled	adde0c01080fb0ab
 kit Hand drum kit, model	6cc2699fa79ff187
 kit Hand drum kit, sampled	8495dbd1cda95a57
+kit Hard club machine kit	7bc0900e20dfe117
 kit Init kit	d41a2e3eda7be327
 kit Jazz kit, model	d9d582252e2dfddf
 kit Jazz kit, sampled	0ced9eff26f91657
@@ -25,9 +29,11 @@ kit Power kit, sampled	f01243c74f36047b
 kit Rhythm box kit	e88b81c1d23d09d3
 kit Room kit, model	a929397099bae743
 kit Room kit, sampled	bbcb7826206bf26f
+kit Rumble club machine kit	d7494882bed12298
 kit Slow boom machine kit	a17e6aa321292893
 kit Standard kit, sampled	d3faca9977ccbe4b
 kit Tight boom machine kit	ed10b418d22687f7
+kit Tight club machine kit	7b74cf4e0efff6d1
 kit Twelve-bit kit, sampled	3d0ca5735befac97
 kit World kit, model	ef8dfe9728faf45b
 kit World kit, sampled	98b76a9fd3975fd3
