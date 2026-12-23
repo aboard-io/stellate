@@ -706,6 +706,10 @@ add_executable(s88mixmeasure tools/mix_measure.cpp)
 target_link_libraries(s88mixmeasure PRIVATE s88_engine)
 target_compile_definitions(s88mixmeasure PRIVATE S88_MIX_STATUS)
 
+# The signal chain audited, stage by stage, against the limits in docs/SIGNAL-CHAIN.md: build/s88chain [--only PART]
+add_executable(s88chain tools/chain_audit.cpp)
+target_link_libraries(s88chain PRIVATE s88_engine)
+
 # The ISD-88's converter, measured (spec section 20): the ladder's THD, the clock's aliasing, the filter, determinism
 add_executable(s88dac tests/s88dac.cpp)
 target_link_libraries(s88dac PRIVATE s88_engine)

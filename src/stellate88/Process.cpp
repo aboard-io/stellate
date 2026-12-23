@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include "Maths.h"
 
 namespace s88 {
@@ -832,6 +833,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
         }
+        if (poison == t) { aL[t][0] = aR[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
