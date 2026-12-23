@@ -177,7 +177,7 @@
 //     mix: { MXA-88, for the MIX page (src/stellate88/Mix.h MixStatus)
 //       bands: [n][5] dB (SUB <120, LOW 120-500, MID 500-2k, PRESENCE 2k-6k, AIR >6k; -100 silent), role: [n] M.ROLES name
 //       (resolved, never AUTO), comp: [n] drive/resonance compensation dB, lufsM, lufsS, lufsI (momentary, short-term,
-//       integrated since play), truePeak (dBTP, held 3 s), limiter (dB), glue: [3] (dB per band), tape (saturation,
+//       integrated since play), truePeak (dBTP, held 3 s), limiter (dB), glue: [3] (dB per band), bus (the bus compressor's, dB), tape (saturation,
 //       dB under the signal), latency (samples: the PDC's delay and the limiter's lookahead, as the host is told),
 //       pdc: {on, total (the delay the PDC adds now), tracks: [n], groups: [2] (each one's latency), rate} (samples; section 69),
 //       the MXA-88 desk (section 35): corr (the output's phase correlation, -1..+1), mid, side (dB), masterEq (the
@@ -315,7 +315,7 @@ let sent = null;
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
-const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither']);
+const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither', 'bus', 'busThr', 'busRatio', 'busAtk', 'busRel', 'busMake', 'busMix', 'busHp']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {
   const n = path.length;
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));

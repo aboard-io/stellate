@@ -145,7 +145,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
         p_el("div", "raw-final-group", [
           p_mod("LOUDNESS"),
           p_el("div", "raw-cluster", [
-            p_btn("", "COMP", mx.comp == true, "amber", "Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
+            p_btn("", "COMP", mx.comp == true, "amber", "Keep the level steady as drive and resonance change", {do: "mix_toggle_bus", field: "comp"}),
             p_btn("", "LIMIT", mx.limiter == true, "red", "Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"})
           ]),
           p_el("div", "raw-pair-3", [
@@ -154,6 +154,22 @@ def render_raw_final_mix_row(song_d, st, ctx)
             p_slider("CEIL", -12, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1, cls: "m-mx-ceiling", mod: {track: -2, pad: 0, dst: "MIX CEIL"}})
           ]),
           desk_full ? p_el("div", "raw-strip-auto", [p_btn("", "A:GLUE", _raw_has_auto(song_d, "master", 0, "glue"), "amber", "Toggle glue automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "glue"})]) : none
+        ]),
+        p_el("div", "raw-final-group", [
+          p_mod("BUS COMPRESSOR"),
+          p_el("div", "raw-cluster", [
+            p_btn("", mx.bus == true ? "ON" : "OFF", mx.bus == true, "green", "Press the whole mix together, left and right alike", {do: "mix_toggle_bus", field: "bus"})
+          ]),
+          p_el("div", "raw-pair-3", [
+            p_slider("THRESH", -40, 0, 0.5, mx.busThr, str(mx.busThr) + "dB", {do: "mix_bus_field", field: "busThr", quiet: true, unit: "dB"}, {col: "#00A859", def: -12, cls: "m-mx-busThr"}),
+            p_slider("RATIO", 1.5, 10, 0.5, mx.busRatio, str(mx.busRatio) + ":1", {do: "mix_bus_field", field: "busRatio", quiet: true, unit: ":1"}, {col: "#00A859", def: 4, cls: "m-mx-busRatio"}),
+            p_slider("MAKE-UP", 0, 15, 0.5, mx.busMake, str(mx.busMake) + "dB", {do: "mix_bus_field", field: "busMake", quiet: true, unit: "dB"}, {col: "#00A859", def: 0, cls: "m-mx-busMake"})
+          ]),
+          p_el("div", "raw-pair-3", [
+            p_slider("ATTACK", 0.1, 30, 0.1, mx.busAtk, str(mx.busAtk) + "ms", {do: "mix_bus_field", field: "busAtk", quiet: true, unit: "ms"}, {col: "#FFB800", def: 10, cls: "m-mx-busAtk"}),
+            p_slider("RELEASE", 0, 1200, 50, mx.busRel, mx.busRel < 1 ? "AUTO" : str(mx.busRel) + "ms", {do: "mix_bus_field", field: "busRel", quiet: true, unit: "ms"}, {col: "#FFB800", def: 0, cls: "m-mx-busRel"}),
+            p_slider("AMOUNT", 0, 100, 1, mx.busMix, str(mx.busMix) + "%", {do: "mix_bus_field", field: "busMix", quiet: true, unit: "%"}, {col: "#1D5BFF", def: 100, cls: "m-mx-busMix"})
+          ])
         ]),
         p_el("div", "raw-final-group raw-final-out-grp", [
           p_mod("OUT"),

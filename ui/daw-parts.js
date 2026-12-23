@@ -8,11 +8,11 @@ const M = window.S88, A = window.S88App, O = window.S88Ops, P = window.S88Plain,
 const { h, icon, choice, fader, slider } = P, knob = window.S88Controls.control, S = () => M.song;
 
 window.S88DawParts = g => {
-const { U, nice, color, tint, edit, set, say, paint, K, panText, playing, hearSoon } = g;
+const { U, nice, color, tint, edit, act, set, say, paint, K, panText, playing, hearSoon } = g;
 /** a button that lights while what it does is on. c: the lamp's colour */
 const lamp = (text, on, c, o) => h('button', Object.assign({ type: 'button', class: 'lamp', 'aria-pressed': String(!!on), style: { '--l': c } }, o), text);
 const LIGHT = { mute: '#ff6a55', solo: '#ffd023', in: '#4fe08a' };
-const muteSolo = t => { const tr = S().tracks[t], n = nice(tr.name); return h('span', { class: 'ms' }, lamp('M', tr.mute, LIGHT.mute, { 'aria-label': 'Mute ' + n, onclick: () => edit([O.set(['tracks', t, 'mute'], tr.mute ? 0 : 1)], 'MUTE') }), lamp('S', tr.solo, LIGHT.solo, { 'aria-label': 'Solo ' + n, onclick: () => edit([O.set(['tracks', t, 'solo'], tr.solo ? 0 : 1)], 'SOLO') })); };
+const muteSolo = t => { const tr = S().tracks[t], n = nice(tr.name); return h('span', { class: 'ms' }, lamp('M', tr.mute, LIGHT.mute, { 'aria-label': 'Mute ' + n, onclick: () => act('track.mute', { t }) }), lamp('S', tr.solo, LIGHT.solo, { 'aria-label': 'Solo ' + n, onclick: () => act('track.solo', { t }) })); };
 
 // ======================================================================= a modelled instrument
 MP.host({ song: S, O, dispatch: (ops, o, quiet) => { if (quiet) P.dragging = true; const ok = edit(ops, o.label, o.merge); if (!playing()) hearSoon(U.t); return ok; }, render: () => { P.dragging = false; paint(); } });
@@ -31,42 +31,45 @@ function instrument(t) {
 
 // ======================================================================= a channel of the mix
 const db = v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1) + ' dB'; }, hz = v => v < 1000 ? Math.round(v) + ' Hz' : (v / 1000).toFixed(v < 9950 ? 1 : 0) + ' kHz';
-/** the EQ's gain at a frequency, in dB: the analogue curves the engine's filters are matched to (src/stellate88/Eq.cpp) */
-function gainAt(e, f) {
-  const mag = (b, a, w) => ((b[0] - b[2] * w * w) ** 2 + (b[1] * w) ** 2) / ((a[0] - a[2] * w * w) ** 2 + (a[1] * w) ** 2), R = Math.SQRT2; let p = 1;
-  const amp = v => 10 ** (M.eqDb(v) / 40), l = amp(e.low), m = amp(e.mid), t = amp(e.high), q = M.eqQ(e.midQ);
-  p *= mag([l * l, l * Math.sqrt(l) * R, l], [1, Math.sqrt(l) * R, l], f / M.eqLowHz(e.lowF));
-  p *= mag([1, m / q, 1], [1, 1 / (m * q), 1], f / M.eqMidHz(e.midF));
-  p *= mag([t, t * Math.sqrt(t) * R, t * t], [t, Math.sqrt(t) * R, 1], f / M.eqHighHz(e.highF));
-  if (e.cut > 0) p *= mag([0, 0, 1], [1, R, 1], f / M.eqLowHz(e.cut)); return 10 * Math.log10(Math.max(p, 1e-9));
-}
-const full = e => Object.assign({}, A.EQ_DEF, { cut: 0 }, e), inEq = e => !!e && e.on !== 0;
-const curve = (e, c, w, H) => { const q = full(e), y = d => (H / 2 - Math.max(-18, Math.min(18, d)) / 18 * (H / 2 - 3)).toFixed(1), X = f => (Math.log(f / 20) / Math.log(1000) * w).toFixed(1); let d = ''; for (let i = 0; i <= 80; ++i) { const f = 20 * 1000 ** (i / 80); d += (i ? 'L' : 'M') + X(f) + ' ' + y(gainAt(q, f)); }
+const full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e), inEq = e => !!e && e.on !== 0;
+const curve = (e, c, w, H) => { const q = full(e), y = d => (H / 2 - Math.max(-18, Math.min(18, d)) / 18 * (H / 2 - 3)).toFixed(1), X = f => (Math.log(f / 20) / Math.log(1000) * w).toFixed(1); let d = ''; for (let i = 0; i <= 80; ++i) { const f = 20 * 1000 ** (i / 80); d += (i ? 'L' : 'M') + X(f) + ' ' + y(M.eqGainAt(q, f)); }
   return h('span', { class: 'eqpic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}">${[100, 1000, 10000].map(f => `<path d="M${X(f)} 0V${H}" stroke="#d9dede"/><text x="${+X(f) + (f > 9000 ? -3 : 3)}" y="${H - 4}" text-anchor="${f > 9000 ? 'end' : 'start'}">${f < 1000 ? f : f / 1000 + 'k'}</text>`).join('')}<path d="M0 ${H / 2}H${w}" stroke="#c4cbcb"/><path d="${d}L${w} ${H / 2}L0 ${H / 2}Z" fill="${c}" opacity=".16"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/></svg>` }); };
-/** where: {get: the EQ now, put(eq, label, merge id), id, color} */
-const trackEq = t => ({ get: () => S().tracks[t].eq, put: (e, l, id) => edit([O.set(['tracks', t, 'eq'], e)], l, id), id: 't' + t, color: color(t), of: nice(S().tracks[t].name) });
-const songEq = () => ({ get: () => (S().mix || {}).eq, put: (e, l, id) => edit([S().mix ? O.set(['mix', 'eq'], e) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { eq: e }))], l, id), id: 'song', color: '#4d5358', of: 'The whole song' });
+/** where: {get: the EQ now, put(eq, label, merge id), at: where in the song, id, color} */
+const trackEq = t => ({ get: () => S().tracks[t].eq, put: (e, l, id) => edit([O.set(['tracks', t, 'eq'], e)], l, id), at: ['tracks', t, 'eq'], id: 't' + t, color: color(t), of: nice(S().tracks[t].name) });
+const songEq = () => ({ get: () => (S().mix || {}).eq, put: (e, l, id) => edit([S().mix ? O.set(['mix', 'eq'], e) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { eq: e }))], l, id), at: ['mix', 'eq'], id: 'song', color: '#4d5358', of: 'The whole song' });
 const eqLamp = (w, text = 'EQ') => lamp(text, inEq(w.get()), LIGHT.in, { 'aria-label': 'EQ, ' + w.of, onclick: () => { const e = w.get(); w.put(Object.assign(full(e), { on: inEq(e) ? 0 : 1 }), 'EQ'); if (!e && U.tab === 'mix') { U.open.add(w.id); paint(); } } });
-const BANDS = [['Low', 'low', db], ['Low at', 'lowF', v => hz(M.eqLowHz(v))], ['Middle', 'mid', db], ['Middle at', 'midF', v => hz(M.eqMidHz(v))], ['High', 'high', db], ['High at', 'highF', v => hz(M.eqHighHz(v))], ['Focus', 'midQ', v => M.eqQ(v).toFixed(1)], ['Low cut', 'cut', v => v < 1 ? 'Off' : hz(M.eqLowHz(v))]];
-const LOOK = { low: 'tone', mid: 'tone', high: 'tone', lowF: 'plain', midF: 'plain', highF: 'plain', midQ: 'plain', cut: 'plain' };
-const band = (w, [label, f, format]) => knob({ id: w.id + '.eq.' + f, k: 'eq' + f, label, min: 0, max: 127, def: full(null)[f], mid: format === db, value: full(w.get())[f], hue: LOOK[f], shape: 'cap', color: w.color, format, about: { midQ: 'How narrow the middle band is', cut: 'Takes away everything under it' }[f], set: (v, id) => w.put(Object.assign(full(w.get()), { on: 1, [f]: v }), 'EQ', id + f), done: paint });
+const BANDS = [['Low', 'low', db], ['Low at', 'lowF', v => hz(M.eqLowHz(v))], ['High', 'high', db], ['High at', 'highF', v => hz(M.eqHighHz(v))],
+  ['Middle', 'mid', db], ['Middle at', 'midF', v => hz(M.eqMidHz(v))], ['Its focus', 'midQ', v => M.eqQ(v).toFixed(1)], ['Low cut', 'cut', v => v < 1 ? 'Off' : hz(M.eqLowHz(v))],
+  ['Upper', 'mid2', db], ['Upper at', 'mid2F', v => hz(M.eqMidHz(v))], ['Its focus', 'mid2Q', v => M.eqQ(v).toFixed(1)], ['High cut', 'top', v => v < 1 ? 'Off' : hz(M.eqTopHz(v))]];
+const LOOK = { low: 'tone', mid: 'tone', high: 'tone', lowF: 'plain', midF: 'plain', highF: 'plain', midQ: 'plain', cut: 'plain', mid2: 'tone', mid2F: 'plain', mid2Q: 'plain', top: 'plain' };
+const band = (w, [label, f, format]) => knob({ id: w.id + '.eq.' + f, k: 'eq' + f, label, min: 0, max: 127, def: full(null)[f], mid: format === db, value: full(w.get())[f], hue: LOOK[f], shape: 'cap', color: w.color, format, about: { midQ: 'How narrow the middle band is', mid2: 'A second middle band, for higher up', mid2Q: 'How narrow the upper band is', cut: 'Takes away everything under it', top: 'Takes away everything over it' }[f],
+  set: (v, id) => { const e = w.get(); if (e && inEq(e)) edit([O.set(w.at.concat(f), v)], 'EQ', id + f); else w.put(Object.assign(full(e), { on: 1, [f]: v }), 'EQ', id + f); }, done: paint });
 /** the EQ as a section: what it does, drawn, and every band */
 const eqSection = (w, room = [2, 3, 4]) => { const e = w.get(); return { name: 'EQ', of: w.of, off: !inEq(e), body: (a, b) => curve(e, w.color, Math.round(a), Math.round(b)), w: room, list: BANDS.map(b => band(w, b)) }; };
 const DYN = [['Gate', 'NOISE GATE'], ['Comp', 'COMPRESSOR']], find = (t, type) => (S().tracks[t].inserts || []).findIndex(x => x && x.type === type);
 /** a gate or a compressor put in, or taken out and kept. A gate goes first, and a compressor after it */
 const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S().tracks[t].inserts[i]; return lamp(text, x && x.on !== 0, LIGHT.in, { 'aria-label': nice(type) + ', ' + nice(S().tracks[t].name), onclick: () => {
-  if (x) return edit([O.set(['tracks', t, 'inserts', i, 'on'], x.on === 0 ? 1 : 0)], text.toUpperCase()); const have = (S().tracks[t].inserts || []).filter(q => q && q.type !== 'OFF'); if (have.length >= M.MAX_INSERTS) return say('This channel has all the effects it can hold');
-  have.splice(type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, 0, M.insert({ type })); if (edit([O.set(['tracks', t, 'inserts'], have)], text.toUpperCase())) { U.open.add('t' + t); paint(); } } }); };
+  if (x) return act('insert.bypass', { t, slot: i }); const have = (S().tracks[t].inserts || []).filter(q => q && q.type !== 'OFF'); if (have.length >= M.MAX_INSERTS) return say('This channel has all the effects it can hold');
+  const n = (S().tracks[t].inserts || []).length, to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
+  if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
 const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K('Amount', at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: 'Under 100, some of the sound goes round it' })] }; };
+/** how much is being held down now, in five lights: 1, 3, 6, 10 and 15 dB (ui/daw.js lights them). at: a channel, or bus */
+const reduced = (at, title) => h('span', { class: 'gr', 'data-gr': at, title, role: 'img', 'aria-label': title }, [15, 10, 6, 3, 1].map(d => h('i', { 'data-db': d })));
 /** a channel: its fader, its place and what is lit. With More, its EQ, gate and compressor beside them */
 function channel(t) {
   const tr = S().tracks[t], n = nice(tr.name), c = color(t);
   return { id: 't' + t, name: n, cls: 'strip' + (U.t === t ? ' on' : ''), attrs: { style: { '--tint': tint(c), '--c': c } }, title: h('button', { type: 'button', class: 'nm', onclick: () => { U.t = t; U.tab = 'effects'; paint(); }, title: 'Its effects' }, n), sections: [{ w: [2, 2, 2], body: () => h('div', { class: 'ch' }, h('div', { class: 'fd', 'data-m': t }, fader({ id: 'fd' + t, label: n + ' level', value: tr.level, def: 80, color: c, set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })),
-    h('div', { class: 'rt' }, knob({ id: 'pan' + t, label: 'Place', size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: tr.pan || 0, color: c, format: panText, set: set(['tracks', t, 'pan'], 'PLACE'), done: paint }), h('div', { class: 'lamps' }, eqLamp(trackEq(t)), DYN.map(d => dynLamp(t, d)), muteSolo(t)))) }],
+    h('div', { class: 'rt' }, knob({ id: 'pan' + t, label: 'Place', size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: tr.pan || 0, color: c, format: panText, set: set(['tracks', t, 'pan'], 'PLACE'), done: paint }), h('div', { class: 'lamps' }, eqLamp(trackEq(t)), DYN.map(d => dynLamp(t, d)), muteSolo(t), reduced(t, 'What its gate and compressor take off now')))) }],
     more: () => [eqSection(trackEq(t)), ...DYN.map(d => dynSection(t, d))].filter(Boolean) };
 }
-/** the whole song's own EQ and what holds it together, as sections */
-const songSet = () => [eqSection(songEq()), { name: 'Desk', of: 'The whole song', list: [['Glue', 'glue', 'Presses the whole song together, 4 dB at most'], ['Desk drive', 'consoleDrive', 'Every channel pushed into the desk'], ['Tape', 'tape', 'The whole song onto tape']].map(([l, k, about]) => knob({ id: 'mix.' + k, k, label: l, shape: 'cap', value: (S().mix || {})[k] || 0, def: 0, max: 100, about, color: '#4d5358', set: (v, id) => edit([S().mix ? O.set(['mix', k], v) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { [k]: v }))], l.toUpperCase(), id), done: paint })) }];
-return { instrument, shapeOf, modelled, channel, songSet, songLamp: () => eqLamp(songEq()), eq: t => { const w = trackEq(t), on = inEq(w.get()); return { id: 'eq' + t, name: 'EQ', off: !on, actsW: 44, acts: [eqLamp(w, on ? 'On' : 'Off')], sections: [{ ...eqSection(w, [3, 4, 99]), off: false }] }; }, lamp, LIGHT };
+/** the whole song's own EQ, its compressor and the desk, as sections */
+const mixNow = () => Object.assign(M.MIX_DEFAULTS(), M.BUS_DEFAULTS(), S().mix), putMix = (k, v, label, id) => edit([S().mix ? O.set(['mix', k], v) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { [k]: v }))], label, id);
+const mixKnob = ([label, k, about, o = {}]) => knob(Object.assign({ id: 'mix.' + k, k, label, shape: 'cap', value: mixNow()[k] || 0, def: M.BUS_DEFAULTS()[k] ?? 0, max: 100, about, color: '#4d5358', set: (v, id) => putMix(k, v, label.toUpperCase(), id), done: paint }, o));
+const BUS = [['Threshold', 'busThr', 'Where it starts to press', { min: -40, max: 0, format: v => Math.round(v) + ' dB' }], ['Ratio', 'busRatio', 'How hard it presses', { min: 1.5, max: 10, step: 0.5, format: v => +v.toFixed(1) + ' to 1' }], ['Attack', 'busAtk', 'A slow one lets the hits through', { min: 0.1, max: 30, step: 0.1, format: v => +v.toFixed(1) + ' ms' }],
+  ['Release', 'busRel', 'At Auto it follows the music', { max: 1200, step: 50, format: v => v < 1 ? 'Auto' : Math.round(v) + ' ms' }], ['Make up', 'busMake', 'Level added after it', { max: 15, step: 0.5, format: v => '+' + (+v).toFixed(1) + ' dB' }], ['Amount', 'busMix', 'Under 100, some of the song goes round it', { format: v => Math.round(v) + '%' }], ['Bass ignored', 'busHp', 'It takes no notice of what is under this', { max: 300, step: 5, format: v => v < 1 ? 'Off' : Math.round(v) + ' Hz' }]];
+const busLamp = (text = 'Comp') => { const on = !!mixNow().bus; return lamp(text, on, LIGHT.in, { 'aria-label': 'Compressor, the whole song', onclick: () => putMix('bus', on ? 0 : 1, 'BUS COMPRESSOR') }); };
+const songSet = () => [eqSection(songEq()), { name: 'Compressor', of: 'The whole song', off: !mixNow().bus, list: BUS.map(mixKnob) },
+  { name: 'Desk', of: 'The whole song', list: [['Glue', 'glue', 'Presses the whole song together, 4 dB at most'], ['Desk drive', 'consoleDrive', 'Every channel pushed into the desk'], ['Tape', 'tape', 'The whole song onto tape']].map(mixKnob) }];
+return { instrument, shapeOf, modelled, channel, songSet, songLamp: () => [eqLamp(songEq()), busLamp(), reduced('bus', 'What the compressor takes off the whole song now')], eq: t => { const w = trackEq(t), on = inEq(w.get()); return { id: 'eq' + t, name: 'EQ', off: !on, actsW: 44, acts: [eqLamp(w, on ? 'On' : 'Off')], sections: [{ ...eqSection(w, [3, 4, 99]), off: false }] }; }, lamp, LIGHT };
 };
 })();

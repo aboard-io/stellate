@@ -68,7 +68,7 @@ const ROLES = () => M.ROLES || ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD',
 /** @type {Record<string, string>} */
 const ROLE_SHORT = { AUTO: 'AUTO', DRUMS: 'DRUMS', BASS: 'BASS', LEAD: 'LEAD', VOICE: 'VOICE', PAD: 'PAD', KEYS: 'KEYS', OTHER: 'OTHER' };
 /** @type {(s: Song) => MixSettings} */
-const mixOf = s => /** @type {MixSettings} */ (Object.assign(M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : {}, s.mix || {}));
+const mixOf = s => /** @type {MixSettings} */ (Object.assign(M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : {}, M.BUS_DEFAULTS(), s.mix || {}));
 // the engine's MXA-88 status (M.status.mix), for a track or the master
 const mixStat = (/** @type {string} */ k, /** @type {number | null | undefined} */ t = null) => { const m = M.status && M.status.mix; if (!m || m[k] == null) return null; return t == null ? m[k] : m[k][t]; };
 const dbf = (/** @type {number} */ v) => (v > 0 ? '+' : '') + (Math.round(v * 10) / 10).toFixed(1);
@@ -88,15 +88,24 @@ const MIXV = [
   ['width', 'MIX WIDTH', 'WIDTH', 'How wide the whole mix is: 0 is mono, 100 as it came', C.fmt.pct],
   ['ceiling', 'CEILING', 'CEIL', 'Limiter ceiling, dB true peak', v => dbf(v)],
   ['bits', 'OUTPUT BITS', 'BITS', 'Output bit depth', v => String(v)],
+  ['busThr', 'BUS THRESHOLD', 'THRESH', 'The level the bus compressor starts to press at, in dB', dbf],
+  ['busRatio', 'BUS RATIO', 'RATIO', 'How hard the bus compressor presses. 2 is gentle, 4 firm, 10 hard', v => Math.round(v * 10) / 10 + ':1'],
+  ['busAtk', 'BUS ATTACK', 'ATTACK', 'How soon the bus compressor presses. A slow one lets the hits through', v => Math.round(v * 10) / 10 + ' ms'],
+  ['busRel', 'BUS RELEASE', 'RELEASE', 'How soon the bus compressor lets go. At 0 it follows the music', v => v < 1 ? 'AUTO' : Math.round(v) + ' ms'],
+  ['busMake', 'BUS MAKE-UP', 'MAKE-UP', 'Level added after the bus compressor, in dB', dbf],
+  ['busMix', 'BUS AMOUNT', 'AMOUNT', 'How much of the compressed sound you hear. Under 100, some of the mix goes round it', C.fmt.pct],
+  ['busHp', 'BUS LOW EAR', 'EAR', 'The bus compressor takes no notice of what is under this', v => v < 1 ? 'OFF' : Math.round(v) + ' Hz'],
 ];
 /** @type {[MixSwitch, string, string, string][]} */
 const MIXB = [
   ['monoBass', 'MONO BASS', 'mixBassCentre', 'Centre frequencies below the cutoff. Higher sounds keep their stereo position'],
   ['comp', 'GAIN MATCH', 'mixGainMatch', 'Keep the level steady as drive and resonance change'],
   ['limiter', 'LIMITER', 'mixLimit', 'Limit peaks to the ceiling before tape saturation'],
+  ['bus', 'BUS COMPRESSOR', 'mixLimit', 'Press the whole mix together, left and right alike'],
   ['dither', 'DITHER', 'mixDither', 'Below 16 bits, add a little noise to soften distortion in quiet sounds'],
 ];
-const STRIP_EQ = [['low', 'EQ LOW'], ['lowF', 'EQ LOW FREQUENCY'], ['mid', 'EQ MID'], ['midF', 'EQ MID FREQUENCY'], ['midQ', 'EQ MID WIDTH'], ['high', 'EQ HIGH'], ['highF', 'EQ HIGH FREQUENCY']];
+const STRIP_EQ = [['low', 'EQ LOW'], ['lowF', 'EQ LOW FREQUENCY'], ['mid', 'EQ MID'], ['midF', 'EQ MID FREQUENCY'], ['midQ', 'EQ MID WIDTH'], ['high', 'EQ HIGH'], ['highF', 'EQ HIGH FREQUENCY'],
+  ['mid2', 'EQ MID 2'], ['mid2F', 'EQ MID 2 FREQUENCY'], ['mid2Q', 'EQ MID 2 WIDTH'], ['top', 'HIGH CUT']];
 const cutOf = (/** @type {Track | null | undefined} */ tr) => ((tr && tr.eq) || {}).cut || 0;
 A.cutText = v => v > 0 ? (M.eqCutHz(v) >= 99.5 ? Math.round(M.eqCutHz(v)) : Math.round(M.eqCutHz(v) * 10) / 10) + ' HZ' : 'OFF';
 // a VOCODER's KEY choices: NONE, then every track (its own refused: it cannot hear itself)
@@ -258,6 +267,7 @@ C.defs('mix', [
     needs: c => { if (c.s.tracks.some(tr => A.inserts(tr).some(x => A.insModes(x.type).length > 0))) return null; const t = c.s.tracks.findIndex((tr, i) => A.insOwner(c, { t: i }) && A.insList(c.s, { t: i }).length < A.insMax({ t: i })); return ['insert.add', t < 0 ? { type: 'MULTIMODE' } : { t, type: 'MULTIMODE' }]; }, // (on a track with room)
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number, value: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { const n = A.insModes(x.type).length; if (n) at.push({ t, slot, value: rnd(r, n) }); })); return at.length ? at[rnd(r, at.length)] : null; },
     run: (c, a) => editSlot(a, x => { const v = clamp(a.value | 0, 0, Math.max(0, A.insModes(x.type).length - 1));
+      const shape = x.type === 'MULTIMODE' ? M.shapeStart(v) : null; if (shape != null && (x.p || [])[2] === 50) x.p = x.p.map((q, i) => i === 2 ? shape : q);
       if (x.type !== 'CONVOLVER') return Object.assign(x, { mode: v });
       if (v < M.CONV_SAMPLE) { const o = Object.assign(x, { mode: v }); delete o.ir; return o; }
       return Object.assign(x, { mode: M.CONV_SAMPLE, ir: D.sampleGroups()[v - M.CONV_SAMPLE].group }); }) },
@@ -307,7 +317,7 @@ C.defs('mix', [
   // for a gain), to a tenth, as the mixer's own suggestions leave them; the knobs on screen are PERFORM's (EQ LOW ...)
   { id: 'track.eq', args: { band: 'str', t: 'int', value: 'num' }, label: 'STRIP EQ', noIcon: 'a bar', when: (c, a) => !!T(c, a) && STRIP_EQ.some(b => b[0] === a.band),
     tip: (c, a) => (T(c, a) || c.tr).name + ' ' + ((STRIP_EQ.find(b => b[0] === a.band) || [])[1] || 'EQ'),
-    get: (c, a) => Object.assign({}, A.EQ_DEF || M.EQ_DEFAULTS(), (T(c, a) || c.tr).eq || {})[a.band], gen: (c, r) => ({ t: tg(c, r), band: STRIP_EQ[rnd(r, STRIP_EQ.length)][0], value: rnd(r, 128) }),
+    get: (c, a) => Object.assign({}, A.EQ_DEF || M.EQ_DEFAULTS(), M.EQ_MORE(), (T(c, a) || c.tr).eq || {})[a.band], gen: (c, r) => ({ t: tg(c, r), band: STRIP_EQ[rnd(r, STRIP_EQ.length)][0], value: rnd(r, 128) }),
     run: (c, a) => { const tr = T(c, a), v = clamp(Math.round((+a.value || 0) * 10) / 10, 0, 127); if (tr.eq && tr.eq[a.band] === v) return [];
       return tr.eq ? [O.set(['tracks', a.t, 'eq', a.band], v)] : [O.set(['tracks', a.t, 'eq'], Object.assign({}, A.EQ_DEF || M.EQ_DEFAULTS(), { [a.band]: v }))]; } },
   // the strip EQ's LOW CUT (14.1): a 12 dB high-pass before the shelves, 0 off (a strip with no EQ yet gets a flat one)

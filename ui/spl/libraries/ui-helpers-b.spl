@@ -234,7 +234,7 @@ def _raw_eq_svg(target_id, eq_obj, col, ti_opt)
   return p_el("div", "raw-eq-curve-wrap", [
     {
       t: "svg", svg: true, c: cls,
-      a: {viewBox: "0 0 224 76", "data-eq-svg": target_id, title: "Drag HPF, LOW, MID, or HIGH handles · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag MID or wheel for Q · Dbl-click handle to reset"},
+      a: {viewBox: "0 0 224 76", "data-eq-svg": target_id, title: "Drag the points: low cut, low, middle, upper, high and high cut · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag a middle or upper point for its width · Dbl-click handle to reset"},
       ch: [
         p_svg_el("line", {x1: "56.5", y1: "4", x2: "56.5", y2: "72", stroke: "#E4E1D7", "stroke-width": "1"}, []),
         p_svg_el("line", {x1: "125.8", y1: "4", x2: "125.8", y2: "72", stroke: "#E4E1D7", "stroke-width": "1"}, []),
@@ -243,6 +243,8 @@ def _raw_eq_svg(target_id, eq_obj, col, ti_opt)
         p_svg_el("path", {class: "raw-eq-fill", d: "", fill: col, "fill-opacity": "0.16"}, []),
         p_svg_el("path", {class: "raw-eq-line", d: "M 8,38 L 216,38", fill: "none", stroke: col, "stroke-width": "2.4"}, []),
         p_svg_el("circle", {cx: "8", cy: "38", r: "5.5", fill: "#E52521", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "hpf", "data-eq-target": target_id}, []),
+        p_svg_el("circle", {cx: "216", cy: "38", r: "5.5", fill: "#8A4FFF", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "lpf", "data-eq-target": target_id}, []),
+        p_svg_el("circle", {cx: "159", cy: "38", r: "6", fill: "#FF7A1A", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "mid2", "data-eq-target": target_id}, []),
         p_svg_el("circle", h_low, []),
         p_svg_el("circle", h_mid, []),
         p_svg_el("circle", h_hi, [])

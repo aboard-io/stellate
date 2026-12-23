@@ -75,7 +75,7 @@ The balance comes from the sound of the tracks. It cannot know which part is the
 
 ## Using the equaliser
 
-The equaliser of a track is in its [Sound & Mix](#/track/2?rows=2.sound) view. A line shows how much each frequency is raised or lowered. It has four points.
+The equaliser of a track is in its [Sound & Mix](#/track/2?rows=2.sound) view. A line shows how much each frequency is raised or lowered. It has six points.
 
 Table: Points of the equaliser
 
@@ -84,7 +84,9 @@ Table: Points of the equaliser
 | Red, low cut | 20 to 500 Hz | OFF | Removes everything below the frequency. |
 | Yellow, low | 20 to 500 Hz, −15 to 15 dB | 100 Hz, 0 dB | Raises or lowers the low notes. |
 | Green, middle | 200 to 8000 Hz, −15 to 15 dB, Q 0.3 to 6 | 1000 Hz, 0 dB, Q 1 | Raises or lowers a band around the frequency. |
+| Orange, upper | 200 to 8000 Hz, −15 to 15 dB, Q 0.3 to 6 | 3000 Hz, 0 dB, Q 1 | Raises or lowers a second band. |
 | Blue, high | 1500 to 16000 Hz, −15 to 15 dB | 8000 Hz, 0 dB | Raises or lowers the high notes. |
+| Violet, high cut | 2000 to 20000 Hz | OFF | Removes everything above the frequency. |
 
 To make room for the bass in another track:
 

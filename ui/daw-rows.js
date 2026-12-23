@@ -8,7 +8,7 @@ const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops,
 const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_rows', VKEY = 's88_daw_video', GREY = '#4d5358';
 
 window.S88DawRows = g => {
-const { U, nice, color, tint, edit, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
+const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
 let on = { chords: true, trans: true, feel: false, tempo: false, video: false, waves: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
 let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
 const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
@@ -63,11 +63,10 @@ function transRow(W, ppb) {
 function transMenu(el, k) {
   const at = ['sections', k, 'transition'], now = () => (S().sections[k] || {}).transition, into = k + 1 < S().sections.length ? 'into ' + secName(k + 1) : 'at the end';
   const hear = () => { const t = now(), end = secStart(k) + secBars(S().sections[k]); U.loop = false; M.start(); if (M.flush) M.flush(); A.transport({ type: 'LOCATE', bar: Math.max(0, Math.floor(end - (t ? lenBars(t) : 1) - 1)) }); };
-  const set = o => { const c = now() || { mode: 'BUILD', length: '1 BAR', mix: 100, amount: 50 }, n = { ...c, ...o }; if (o.length) { delete n.beat; delete n.beats; } edit([O.set(at, n)], 'TRANSITION'); fill(); };
   const box = h('div', { style: { width: 'min(400px, 88vw)', padding: '4px 8px 8px' } });
-  const fill = () => { const t = now(); box.replaceChildren(...TR.flatMap(([g1, l]) => [h('h4', { style: { margin: '7px 3px 3px' } }, g1), h('div', { class: 'chips' }, l.map(m => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(!!t && t.mode === m), onclick: () => { set({ mode: m }); if (!playing()) hear(); } }, nice(m))))]),
-    t && t.mode ? h('div', { style: { display: 'grid', gap: '8px', 'margin-top': '12px' } }, h('div', { style: { display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', gap: '8px' } }, h('b', null, 'Bars'), choice('Transition length', LEN.map((l, i) => [l, LEN_SAY[i]]), t.length, l => set({ length: l }))),
-      h('div', null, h('b', null, 'Amount'), slider({ id: 'tr.amount', label: 'Amount', value: t.amount ?? 50, max: 100, set: (v, id) => edit([O.set(at.concat('amount'), v)], 'AMOUNT', id) })), h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { type: 'button', class: 'pl-b', onclick: hear }, 'Hear it'), h('button', { type: 'button', class: 'pl-b', onclick: () => { closeMenu(); edit([O.set(at, null)], 'NO TRANSITION'); } }, 'Remove'))) : ''); };
+  const fill = () => { const t = now(); box.replaceChildren(...TR.flatMap(([g1, l]) => [h('h4', { style: { margin: '7px 3px 3px' } }, g1), h('div', { class: 'chips' }, l.map(m => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(!!t && t.mode === m), onclick: () => { act('section.transition', { k, mode: m }); fill(); if (!playing()) hear(); } }, nice(m))))]),
+    t && t.mode ? h('div', { style: { display: 'grid', gap: '8px', 'margin-top': '12px' } }, h('div', { style: { display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', gap: '8px' } }, h('b', null, 'Bars'), choice('Transition length', LEN.map((l, i) => [l, LEN_SAY[i]]), t.length, l => { act('section.txLen', { k, value: M.REMIX_LENGTHS.indexOf(l) }); fill(); })),
+      h('div', null, h('b', null, 'Amount'), slider({ id: 'tr.amount', label: 'Amount', value: t.amount ?? 50, max: 100, set: (v, id) => edit([O.set(at.concat('amount'), v)], 'AMOUNT', id) })), h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { type: 'button', class: 'pl-b', onclick: hear }, 'Hear it'), h('button', { type: 'button', class: 'pl-b', onclick: () => { closeMenu(); act('section.transition', { k, mode: '' }); } }, 'Remove'))) : ''); };
   fill(); menu(el, [{ head: 'A transition ' + into }, box], { label: 'Transition' });
 }
 

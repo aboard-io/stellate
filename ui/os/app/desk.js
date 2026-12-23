@@ -249,6 +249,8 @@ const outName = (/** @type {Song} */ s, /** @type {number} */ v) => v > 0 && gro
 /** @type {EqBand[]} */
 const EQ_BANDS = [['low', 'LO', 'EQ LOW'], ['mid', 'MID', 'EQ MID'], ['midF', 'MF', 'MID FREQ'], ['high', 'HI', 'EQ HIGH'], ['cut', 'LC', 'LOW CUT']];
 A.EQ_BANDS = EQ_BANDS;
+/** every band of an EQ, for the master's command: the five above and the rest */
+const ALL_BANDS = EQ_BANDS.concat([['lowF', 'LF', 'LOW FREQ'], ['midQ', 'MQ', 'MID WIDTH'], ['highF', 'HF', 'HIGH FREQ'], ['mid2', 'M2', 'EQ MID 2'], ['mid2F', 'M2F', 'MID 2 FREQ'], ['mid2Q', 'M2Q', 'MID 2 WIDTH'], ['top', 'HC', 'HIGH CUT']]);
 const EQ_ORDER = [EQ_BANDS[4], EQ_BANDS[0], EQ_BANDS[1], EQ_BANDS[2], EQ_BANDS[3]]; // (as a track's strip has them: LC, LO, MID, MF, HI)
 /** @type {(b: string) => (v: number) => string} */
 const eqFmt = b => b === 'cut' ? v => v > 0 ? String(Math.round(M.eqCutHz(v))) : 'OFF' : b === 'midF' ? v => { const hz = M.eqMidHz(v); return hz >= 1000 ? (Math.round(hz / 100) / 10) + 'K' : String(Math.round(hz)); } : v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1); };
@@ -344,8 +346,8 @@ C.defs('mix', [
   // ---- the master
   { id: 'mix.eqOn', args: {}, label: 'MASTER EQ ON', short: 'EQ', icon: 'power', on: c => ((c.s.mix || {}).eq || {}).on !== 0 && !!(c.s.mix || {}).eq, tip: 'The master EQ on or off', gen: () => ({}),
     run: c => { const e = (c.s.mix || {}).eq; return [O.set(['mix', 'eq'], Object.assign({}, EQ_DEF(), e || {}, { on: e && e.on !== 0 ? 0 : 1 }))]; } },
-  { id: 'mix.eq', args: { band: 'str', value: 'int' }, label: 'MASTER EQ', noIcon: 'a bar', when: (c, a) => EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Master ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (a.band !== 'cut' ? ' (host parameter)' : ''),
-    get: (c, a) => Object.assign(/** @type {Record<string, number>} */ ({ cut: 0 }), EQ_DEF(), (c.s.mix || {}).eq || {})[a.band], gen: (c, r) => ({ band: EQ_BANDS[rnd(r, 5)][0], value: rnd(r, 128) }),
+  { id: 'mix.eq', args: { band: 'str', value: 'num' }, label: 'MASTER EQ', noIcon: 'a bar', when: (c, a) => ALL_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Master ' + ((ALL_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (['low', 'mid', 'midF', 'high'].includes(a.band) ? ' (host parameter)' : ''),
+    get: (c, a) => Object.assign(/** @type {Record<string, number>} */ (M.EQ_MORE()), EQ_DEF(), (c.s.mix || {}).eq || {})[a.band], gen: (c, r) => ({ band: ALL_BANDS[rnd(r, ALL_BANDS.length)][0], value: rnd(r, 128) }),
     run: (c, a) => { const e = eqSet((c.s.mix || {}).eq, a.band, a.value); return O.equal(e, (c.s.mix || {}).eq) ? [] : [O.set(['mix', 'eq'], e)]; } },
   { id: 'mix.mono', args: {}, label: 'MONO', short: 'MONO', icon: 'mixMono', on: () => !!M.monoMonitor, tip: () => M.monoMonitor ? 'Back to stereo' : 'Listen in mono (the song is not changed)', gen: () => ({}),
     run: () => { M.monoMonitor = !M.monoMonitor; Host.say(M.monoMonitor ? 'Listening in mono' : 'Stereo'); } },

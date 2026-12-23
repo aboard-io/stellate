@@ -104,7 +104,7 @@ interface MangleDef {
 /** a strip of the desk: a kit pad's (M.PAD_STRIP_DEFAULTS) */
 interface PadStrip { level?: number; pan?: number; sends?: number[]; sendPre?: number[]; insert?: { type?: string } | null; eq?: EqSettings | null }
 /** a strip's EQ, 0..127 each (M.EQ_DEFAULTS) */
-interface EqSettings { on?: number; low?: number; lowF?: number; mid?: number; midF?: number; midQ?: number; high?: number; highF?: number; cut?: number }
+interface EqSettings { on?: number; low?: number; lowF?: number; mid?: number; midF?: number; midQ?: number; high?: number; highF?: number; cut?: number; mid2?: number; mid2F?: number; mid2Q?: number; top?: number }
 /** a host parameter (M.PARAMS): where in the song it lives, from the song, a track or a group */
 interface HostParam {
   id: string; name: string; min: number; max: number; def: number; at: Path; track?: number; group?: number; list?: string[]; perform?: boolean;
@@ -282,10 +282,12 @@ interface S88Model {
   REMIX_DEFAULTS(): { mode: string; length: string; quant: string; mix: number; target: number; seed: number; slice: string; curve: string };
   ROLES: string[];
   MIX_DEFAULTS(): { consoleDrive: number; consoleOn: number; gain: number; monoBass: number; monoHz: number; comp: number; glue: number; tape: number; limiter: number; ceiling: number; bits: number; dither: number };
+  BUS_DEFAULTS(): { bus: number; busThr: number; busRatio: number; busAtk: number; busRel: number; busMake: number; busMix: number; busHp: number };
 
   // the host's parameters
   TRACK_PARAMS: StripParam[]; PARAMS: HostParam[];
-  EQ_DEFAULTS(): Required<Omit<EqSettings, 'cut'>>;
+  EQ_DEFAULTS(): Required<Omit<EqSettings, 'cut' | 'mid2' | 'mid2F' | 'mid2Q' | 'top'>>; EQ_MORE(): Record<string, number>;
+  eqTopHz(v: number): number; eqGainAt(eq: any, hz: number): number; shapeStart(mode: number): number | null;
   EQ_PARAMS: { id: string; name: string; key: string; def: number }[];
   eqDb(v: number): number; eqCutHz(v: number): number; eqLowHz(v: number): number; eqMidHz(v: number): number; eqQ(v: number): number; eqHighHz(v: number): number;
   GROUP_PARAMS: StripParam[]; NUM_PARAMS: number;

@@ -4730,6 +4730,7 @@ function buildSongSnapshot(s) {
       ceiling: rawMix.ceiling != null ? rawMix.ceiling : -1,
       bits: rawMix.bits != null ? rawMix.bits : 16,
       dither: !!rawMix.dither,
+      ...M.BUS_DEFAULTS(), ...Object.fromEntries(Object.keys(M.BUS_DEFAULTS()).filter(k => rawMix[k] != null).map(k => [k, rawMix[k]])), bus: !!rawMix.bus,
       eq: {
         on: masterEq.on !== 0 && masterEq.on !== false,
         low: masterEq.low != null ? masterEq.low : 64,
@@ -12373,7 +12374,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'mix_bus_field': {
       const v = Number(el.value);
-      if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = String(v) + (act.unit || '');
+      if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = act.field === 'busRel' && v < 1 ? 'AUTO' : String(v) + (act.unit || '');
       syncMirroredSliders('m-mx-' + act.field, v);
       const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const cur = Object.assign({}, defMix, s.mix || {});
@@ -15604,7 +15605,7 @@ function bindWavecubePointer() {
   });
 }
 
-const EQ_DEF_OBJ = () => Object.assign({ on: 1, cut: 0 }, M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 });
+const EQ_DEF_OBJ = () => Object.assign({ on: 1 }, M.EQ_MORE(), M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 });
 
 function eqLogInv(hz, lo, mid, hi, d) {
   const f = clamp(Number(hz) || mid, lo, hi);
@@ -15653,38 +15654,9 @@ function fmtEqDb(db) {
   return (r > 0 ? '+' : '') + (Math.abs(r) < 0.05 ? '0' : r.toFixed(Math.abs(r) % 1 === 0 ? 0 : 1)) + 'dB';
 }
 
+// the curve the engine makes (M.eqGainAt), drawn on or off: off, it is what the EQ would do
 function eqResponseDb(eq, hz) {
-  let db = 0;
-  const cutV = Number(eq.cut) || 0;
-  if (cutV > 0) {
-    const fc = M.eqCutHz ? M.eqCutHz(cutV) : 80;
-    if (fc > 0) {
-      const r = fc / Math.max(1, hz);
-      const r4 = r * r * r * r;
-      db -= 10 * Math.log10(1 + r4);
-    }
-  }
-  const dbLow = M.eqDb ? M.eqDb(eq.low != null ? eq.low : 64) : 0;
-  const fLow = M.eqLowHz ? M.eqLowHz(eq.lowF != null ? eq.lowF : 64) : 100;
-  if (Math.abs(dbLow) > 0.05) {
-    const w = 1 / (1 + Math.pow(hz / Math.max(1, fLow), 2));
-    db += dbLow * w;
-  }
-  const dbMid = M.eqDb ? M.eqDb(eq.mid != null ? eq.mid : 64) : 0;
-  const fMid = M.eqMidHz ? M.eqMidHz(eq.midF != null ? eq.midF : 55) : 1000;
-  const qMid = Math.max(0.25, M.eqQ ? M.eqQ(eq.midQ != null ? eq.midQ : 51) : 1);
-  if (Math.abs(dbMid) > 0.05) {
-    const ld = Math.log2(Math.max(1, hz) / Math.max(1, fMid));
-    const bell = Math.exp(-ld * ld * Math.pow(qMid * 1.45, 2));
-    db += dbMid * bell;
-  }
-  const dbHigh = M.eqDb ? M.eqDb(eq.high != null ? eq.high : 64) : 0;
-  const fHigh = M.eqHighHz ? M.eqHighHz(eq.highF != null ? eq.highF : 90) : 8000;
-  if (Math.abs(dbHigh) > 0.05) {
-    const w = 1 / (1 + Math.pow(Math.max(1, fHigh) / Math.max(1, hz), 2));
-    db += dbHigh * w;
-  }
-  return clamp(db, -22, 16);
+  return clamp(M.eqGainAt(Object.assign({}, eq, { on: 1 }), hz), -22, 16);
 }
 
 function readEqForTarget(targetId) {
@@ -15743,7 +15715,7 @@ function writeEqForTarget(targetId, nextEq, quiet, label) {
 function drawEqSvg(svg, eqObj, activeBand) {
   if (!svg) return;
   const eq = Object.assign({}, EQ_DEF_OBJ(), eqObj || {});
-  const eqSig = `${eq.on !== 0 && eq.on !== false ? 1 : 0}|${eq.cut ?? 0}|${eq.low ?? 64}|${eq.lowF ?? 64}|${eq.mid ?? 64}|${eq.midF ?? 55}|${eq.midQ ?? 51}|${eq.high ?? 64}|${eq.highF ?? 90}|${activeBand ?? ''}`;
+  const eqSig = `${eq.on !== 0 && eq.on !== false ? 1 : 0}|${eq.cut ?? 0}|${eq.low ?? 64}|${eq.lowF ?? 64}|${eq.mid ?? 64}|${eq.midF ?? 55}|${eq.midQ ?? 51}|${eq.high ?? 64}|${eq.highF ?? 90}|${eq.mid2}|${eq.mid2F}|${eq.mid2Q}|${eq.top}|${activeBand ?? ''}`;
   if (svg.dataset.eqSig === eqSig) return;
   svg.dataset.eqSig = eqSig;
   const vb = (svg.getAttribute('viewBox') || '0 0 224 76').trim().split(/\s+/).map(Number);
@@ -15790,6 +15762,9 @@ function drawEqSvg(svg, eqObj, activeBand) {
   setDot('low', eqHzToX(fLow, w), eqDbToY(dbLow, h));
   setDot('mid', eqHzToX(fMid, w), eqDbToY(dbMid, h));
   setDot('high', eqHzToX(fHigh, w), eqDbToY(dbHigh, h));
+  const fMid2 = M.eqMidHz(eq.mid2F), dbMid2 = M.eqDb(eq.mid2), fTop = M.eqTopHz(eq.top);
+  setDot('mid2', eqHzToX(fMid2, w), eqDbToY(dbMid2, h));
+  setDot('lpf', fTop > 0 ? eqHzToX(fTop, w) : w - 8, fTop > 0 ? eqDbToY(-3, h) : yMid);
 
   const rd = svg.parentElement && svg.parentElement.querySelector('.raw-eq-readout');
   if (rd) {
@@ -15801,6 +15776,10 @@ function drawEqSvg(svg, eqObj, activeBand) {
       rd.textContent = `MID ${fmtEqHz(fMid)} ${fmtEqDb(dbMid)} Q${qMid.toFixed(1)}`;
     } else if (activeBand === 'high') {
       rd.textContent = `HIGH ${fmtEqHz(fHigh)} ${fmtEqDb(dbHigh)}`;
+    } else if (activeBand === 'mid2') {
+      rd.textContent = `UPPER ${fmtEqHz(fMid2)} ${fmtEqDb(dbMid2)} Q${M.eqQ(eq.mid2Q).toFixed(1)}`;
+    } else if (activeBand === 'lpf') {
+      rd.textContent = fTop > 0 ? `LPF ${fmtEqHz(fTop)}` : 'LPF OFF';
     } else {
       const sDb = db => {
         const r = Math.round(db * 10) / 10;
@@ -15840,6 +15819,15 @@ function bindEqSvgPointer() {
     } else if (drag.band === 'low') {
       drag.eq.lowF = Math.round(eqLogInv(hz, 20, 100, 500, 64));
       drag.eq.low = eqDbToVal(db);
+    } else if (drag.band === 'lpf') {
+      drag.eq.top = hz >= 19000 ? 0 : clamp(Math.round(Math.log10(20000 / hz) * 127), 1, 127);
+    } else if (drag.band === 'mid2') {
+      if (ev.shiftKey) {
+        drag.eq.mid2Q = clamp(Math.round((1 - (y - 8) / Math.max(1, h - 16)) * 127), 0, 127);
+      } else {
+        drag.eq.mid2F = Math.round(eqLogInv(hz, 200, 1000, 8000, 55));
+        drag.eq.mid2 = eqDbToVal(db);
+      }
     } else if (drag.band === 'mid') {
       if (ev.shiftKey) {
         drag.eq.midQ = clamp(Math.round((1 - (y - 8) / Math.max(1, h - 16)) * 127), 0, 127);
@@ -15942,6 +15930,8 @@ function bindEqSvgPointer() {
     else if (band === 'low') { eq.low = 64; eq.lowF = 64; }
     else if (band === 'mid') { eq.mid = 64; eq.midF = 55; eq.midQ = 51; }
     else if (band === 'high') { eq.high = 64; eq.highF = 90; }
+    else if (band === 'mid2') { eq.mid2 = 64; eq.mid2F = 93; eq.mid2Q = 51; }
+    else if (band === 'lpf') eq.top = 0;
     drawEqSvg(svg, eq, null);
     writeEqForTarget(targetId, eq, false, 'RESET EQ ' + band.toUpperCase());
     scheduleRender();

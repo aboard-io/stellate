@@ -623,7 +623,7 @@ M.INSERT_TYPES = [
   // (section 35; src/stellate88/Insert.h dyn::gate*: THRESHOLD -80..0 dB, RANGE 0..80 dB (all the way: a gate; a little:
   // an expander), ATTACK 0.05..50 ms, RELEASE 5..2000 ms). Keyable, as the COMPRESSOR: the gated snare, the kick's gate
   { name: 'NOISE GATE', keyed: true, help: 'CLOSES BELOW THE THRESHOLD, AS FAR AS ITS RANGE (A LITTLE IS AN EXPANDER). A KEY CAN OPEN IT', params: [
-    { id: 'threshold', label: 'THRESHOLD', min: 0, max: 100, def: 50 }, { id: 'range', label: 'RANGE', min: 0, max: 100, def: 100 },
+    { id: 'threshold', label: 'THRESHOLD', min: 0, max: 100, def: 68 }, { id: 'range', label: 'RANGE', min: 0, max: 100, def: 100 },
     { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 30 }, { id: 'release', label: 'RELEASE', min: 0, max: 100, def: 45 }] },
 ];
 // the effects pack (section 37), then the sends' programs as inserts (their own parameters, a MIX; an echo's TIME synced)
@@ -670,7 +670,9 @@ for (const [name, d] of Object.entries(M.PACK)) M.INSERT_TYPES.push(Object.assig
 // (49.4) its KEY the program's second input (BSIDE), picked as a VOCODER's: a track, or NONE
 M.INSERT_TYPES.push({ name: 'USER', key: true, help: 'YOUR OWN EFFECT: A PROGRAM IN THE DSP-88\'S MICROCODE, MADE ON DESIGN', params: ['P1', 'P2', 'P3', 'P4'].map(n => ({ id: n.toLowerCase(), label: n, min: 0, max: 100, def: 50 })) });
 /** a filter's settings that do something: SHAPE only where the type has one, RESONANCE not on a slope or a tilt */
-M.filterUses = (/** @type {number} */ type, /** @type {string} */ id) => id === 'shape' ? !!(M.FILTER_LIB[type] || [])[3] : id === 'res' ? !['LOW 6', 'TILT', 'SLOPE'].includes(M.FILTERS[type]) : true;
+M.filterUses = (/** @type {number} */ type, /** @type {string} */ id) => id === 'shape' ? !!(M.FILTER_LIB[type] || [])[3] : id === 'res' ? !['LOW 6', 'TILT', 'SLOPE', 'LED 12'].includes(M.FILTERS[type]) : id !== 'cutoff' || M.FILTERS[type] !== 'LED 12';
+/** where SHAPE starts in a mode whose middle does nothing, so that choosing it is heard: a lift, a brighter tilt, a flange; null elsewhere */
+M.shapeStart = (/** @type {number} */ mode) => (/** @type {Record<string, number>} */ ({ PEAK: 75, TILT: 70, FLANGE: 80 }))[M.FILTERS[mode + 1]] ?? null;
 /** whether an insert's setting does something in the mode it is in */
 M.insertUses = (/** @type {any} */ x, /** @type {string} */ id) => x.type !== 'MULTIMODE' || M.filterUses((x.mode || 0) + 1, id);
 // MULTIMODE (section 50): any type of the filter library on a track; its mode the type (LOW 12 first), its price the type's
@@ -878,6 +880,8 @@ M.REMIX_EDITS = ['RANDOM', 'SWAP 2+4', 'KICK PUSH', 'LAST BEAT', 'HALF REVERSE',
 M.REMIX_DEFAULTS = () => ({ mode: 'STUTTER', length: '1 BAR', quant: 'END', mix: 100, target: -1, seed: 1, slice: 'SHRINK', curve: 'EXP' });
 // MXA-88, the track trim and the master section (src/stellate88/Mix.h, Master.h): song.mix, all on at gentle settings
 M.ROLES = ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER']; // track.role (AUTO: from the mode, name and notes)
+/** the bus compressor, off, as it starts (src/stellate88/Model.h BusSettings): dB, :1, ms, ms (0 AUTO), dB, %, Hz */
+M.BUS_DEFAULTS = () => ({ bus: 0, busThr: -12, busRatio: 4, busAtk: 10, busRel: 0, busMake: 0, busMix: 100, busHp: 60 });
 M.MIX_DEFAULTS = () => ({ consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, width: 100, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 });
 // Host parameters (what the host automates), by index: a block for each track, all alike (its strip and
 // sound, then its EQ), then the song's; after them the perform-only targets (each slot's MUTE). key: where it lives in the song (track / patch / sends / song / perform).
@@ -891,6 +895,8 @@ M.TRACK_PARAMS = [
 M.PARAMS = [];
 const stripParams = (/** @type {number} */ t) => M.TRACK_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, track: t, at: q.at }));
 // each track's strip EQ (docs/STELLATE88.md 14.1), 0..127: EQ LOW, EQ MID, EQ MID FREQ, EQ HIGH (64 is 0 dB / 1 kHz)
+/** what an EQ has besides, at rest: LOW CUT, a second bell (3 kHz, Q 1), HIGH CUT */
+M.EQ_MORE = () => ({ cut: 0, mid2: 64, mid2F: 93, mid2Q: 51, top: 0 });
 M.EQ_DEFAULTS = () => ({ on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 }); // 100 Hz, 1 kHz, Q 1, 8 kHz exactly
 M.EQ_PARAMS = [{ id: 'eqLow', name: 'EQ LOW', key: 'low', def: 64 }, { id: 'eqMid', name: 'EQ MID', key: 'mid', def: 64 },
   { id: 'eqMidF', name: 'EQ MID FREQ', key: 'midF', def: 55 }, { id: 'eqHigh', name: 'EQ HIGH', key: 'high', def: 64 }];
@@ -910,6 +916,17 @@ M.eqDb = v => v >= 64 ? (v - 64) / 63 * 15 : (v - 64) / 64 * 15;
 const eqLog = (v, lo, mid, hi, d) => v <= d ? lo * Math.pow(mid / lo, v / d) : mid * Math.pow(hi / mid, (v - d) / (127 - d));
 M.eqCutHz = v => v > 0 ? eqLog(v, 20, 100, 500, 64) : 0; // LOW CUT: 0 off, else the LOW shelf's scale (src/stellate88/Eq.h)
 M.eqLowHz = v => eqLog(v, 20, 100, 500, 64); M.eqMidHz = v => eqLog(v, 200, 1000, 8000, 55); M.eqQ = v => eqLog(v, 0.3, 1, 6, 51); M.eqHighHz = v => eqLog(v, 1500, 8000, 16000, 90);
+M.eqTopHz = (/** @type {number} */ v) => v > 0 ? 20000 * 0.1 ** (v / 127) : 0; // HIGH CUT: 0 off
+/** an EQ's gain at a frequency, in dB: the analogue curves the engine's filters are matched to (src/stellate88/Eq.cpp) */
+M.eqGainAt = (/** @type {any} */ eq, /** @type {number} */ f) => {
+  const e = Object.assign(M.EQ_DEFAULTS(), M.EQ_MORE(), eq), R = Math.SQRT2; if (eq && eq.on === 0) return 0; let p = 1;
+  const mag = (/** @type {number[]} */ b, /** @type {number[]} */ a, /** @type {number} */ w) => ((b[0] - b[2] * w * w) ** 2 + (b[1] * w) ** 2) / ((a[0] - a[2] * w * w) ** 2 + (a[1] * w) ** 2);
+  const amp = (/** @type {number} */ v) => 10 ** (M.eqDb(v) / 40), l = amp(e.low), t = amp(e.high);
+  p *= mag([l * l, l * Math.sqrt(l) * R, l], [1, Math.sqrt(l) * R, l], f / M.eqLowHz(e.lowF));
+  for (const [g, hz, focus] of [[e.mid, e.midF, e.midQ], [e.mid2, e.mid2F, e.mid2Q]]) { const m = amp(g), q = M.eqQ(focus); p *= mag([1, m / q, 1], [1, 1 / (m * q), 1], f / M.eqMidHz(hz)); }
+  p *= mag([t, t * Math.sqrt(t) * R, t * t], [t, Math.sqrt(t) * R, 1], f / M.eqHighHz(e.highF));
+  if (e.cut > 0) p *= mag([0, 0, 1], [1, R, 1], f / M.eqLowHz(e.cut)); if (e.top > 0) p *= mag([1, 0, 0], [1, R, 1], f / M.eqTopHz(e.top)); return 10 * Math.log10(Math.max(p, 1e-9));
+};
 // (section 35) each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
 M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },
   { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];

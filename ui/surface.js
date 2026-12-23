@@ -77,7 +77,7 @@ function chapter(it, L) { const e = it.e; if (L === 1) return h('div', { class: 
 const columns = md => Math.max(2, Math.ceil(md.split('\n').reduce((a, l) => a + (l.trim() ? Math.max(1, Math.ceil(l.length / 58)) + (/^#/.test(l) ? 1.4 : /^[\w[*`]/.test(l) ? 0.5 : 0.1) : 0), 3) / 34));
 
 // ---- a sound from the library, onto the sound that is chosen
-function use(it) { const tr = S().tracks[g.U.t]; if (tr.mode === 3 || tr.mode === 4) return g.say('Choose a sound other than the drums first'); const f = { t: g.U.t, for: 'patch' }, p = A.presetPicker(f).named(it.name); if (p && g.edit(A.presetOps(f, p.rec || p), 'SOUND ' + it.name)) { g.say(it.name + ' is on ' + g.nice(tr.name)); if (!g.playing()) setTimeout(() => [0, 4, 7].forEach((d, i) => setTimeout(() => g.heard(f.t, g.homeNote(tr) + d, 92, 420), i * 190)), 120); } }
+function use(it) { const tr = S().tracks[g.U.t]; if (tr.mode === 3 || tr.mode === 4) return g.say('Choose a sound other than the drums first'); const f = { t: g.U.t, for: 'patch' }, p = A.presetPicker(f).named(it.name); if (p && g.act('preset.load', { ...f, name: it.name })) { g.say(it.name + ' is on ' + g.nice(tr.name)); if (!g.playing()) setTimeout(() => [0, 4, 7].forEach((d, i) => setTimeout(() => g.heard(f.t, g.homeNote(tr) + d, 92, 420), i * 190)), 120); } }
 
 // ---- a pattern, close to: its notes, to write in
 function roll(it) {

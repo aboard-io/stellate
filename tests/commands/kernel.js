@@ -184,7 +184,7 @@ module.exports = (H, assert) => {
     // '!' negates; a drum need on a POLY track
     const t0 = U.track; V.selectTrack(M.song.tracks.findIndex(t => t.mode === 0));
     assert(C.holds('!drum', C.ctx()) && !C.holds('drum', C.ctx()), 'a POLY track: not drums');
-    assert.deepStrictEqual(C.needsOf('pad.mute'), ['a pad (0..7) of a DRUMS track (t, pad)'], 'what pad.mute needs, in words');
+    assert.deepStrictEqual(C.needsOf('pad.mute'), ['a pad of a DRUMS track, from 0 (t, pad)'], 'what pad.mute needs, in words');
     V.selectTrack(t0);
     assert.throws(() => C.holds('no.such.need', C.ctx()), /no need/);
     assert.throws(() => C.need('drum', () => true, 'again'), /two needs/);
@@ -354,6 +354,23 @@ module.exports = (H, assert) => {
       ab(0); Doc.load(original,{undoable:true}); assert(!U.mix.ab);
       ab(1); Doc.undo(); assert(!U.mix.ab);
       ab(0); Doc.load(original); assert(!U.mix.ab);
+    } finally { Doc.load(original); }
+  };
+
+  T['song.edit: a page\'s change to the song is made by the command that has it, and by song.edit when none has'] = async () => {
+    const A = window.S88App, M0 = window.S88, original = V.clone(M.song), ran = f => { const n = C.ran.length ? C.ran[C.ran.length - 1] : null; f(); const out = []; for (let i = C.ran.length - 1; i >= 0 && C.ran[i] !== n; --i) out.unshift(C.ran[i].id); return out; };
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      A.editBy([O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))], 'MIX'); C.exec('insert.add', { t: 0, type: 'COMPRESSOR' }); C.exec('fx.type', { k: 0, value: M0.FX_TYPES.indexOf('PLATE') });
+      A.editBy([O.set(['tracks', 0, 'eq'], M0.EQ_DEFAULTS())], 'EQ');
+      const cases = [[['bpm'], 97, 'song.bpm'], [['master'], 71, 'song.master'], [['tracks', 0, 'level'], 33, 'track.level'], [['tracks', 0, 'pan'], -20, 'track.pan'], [['tracks', 0, 'mute'], 1, 'track.mute'], [['tracks', 0, 'solo'], 1, 'track.solo'], [['tracks', 0, 'sends', 1], 40, 'track.send'],
+        [['tracks', 0, 'eq', 'mid2'], 90, 'track.eq'], [['tracks', 0, 'eq', 'top'], 60, 'track.eq'], [['tracks', 0, 'eq', 'on'], 0, 'track.eqOn'], [['tracks', 0, 'inserts', 0, 'p', 1], 61, 'insert.param'], [['tracks', 0, 'inserts', 0, 'mix'], 55, 'insert.mix'], [['tracks', 0, 'inserts', 0, 'on'], 0, 'insert.bypass'],
+        [['mix', 'glue'], 12, 'mix.glue'], [['mix', 'bus'], 1, 'mix.bus'], [['mix', 'busThr'], -20, 'mix.busThr'], [['mix', 'busRatio'], 2.5, 'mix.busRatio'], [['mix', 'eq', 'top'], 30, 'mix.eq'], [['fx', 0, 'ret'], 44, 'fx.ret'], [['fx', 0, 'p', 0], 22, 'fx.param'], [['tracks', 0, 'patch', 'cut'], 70, 'song.edit'], [['swing'], 60, 'song.swing']];
+      for (const [path, v, id] of cases) { const h = Doc.history.length; assert.deepStrictEqual(ran(() => assert.strictEqual(A.editBy([O.set(path, v)], 'X'), true, path.join('.'))), [id], path.join('.')); assert.strictEqual(O.get(M.song, path), v, path.join('.')); assert.strictEqual(Doc.history.length, h + 1, 'one step: ' + path.join('.')); }
+      // a filter mode whose SHAPE rests where it does nothing starts where it is heard; one already set stays
+      C.exec('insert.type', { t: 0, slot: 0, value: M0.INSERT_TYPES.findIndex(x => x.name === 'MULTIMODE') }); const mode = n => M0.FILTERS.indexOf(n) - 1, shape = () => M.song.tracks[0].inserts[0].p[2];
+      C.exec('insert.mode', { t: 0, slot: 0, value: mode('TILT') }); assert.strictEqual(shape(), 70); C.exec('insert.mode', { t: 0, slot: 0, value: mode('PEAK') }); assert.strictEqual(shape(), 70);
+      assert(!M0.insertUses({ type: 'MULTIMODE', mode: mode('LED 12') }, 'cutoff') && !M0.insertUses({ type: 'MULTIMODE', mode: mode('LED 12') }, 'res'));
     } finally { Doc.load(original); }
   };
 

@@ -459,9 +459,9 @@ interface DeskParts {
 /** a strip of MIX, in order: a track's, a pad's of a DRUMS track, a GROUP's */
 interface MixCol { t?: number; pad?: number; g?: number }
 /** the master section as a song keeps it (song.mix), every value there */
-type MixSettings = ReturnType<S88Model['MIX_DEFAULTS']> & { eq?: EqSettings; [k: string]: unknown };
+type MixSettings = ReturnType<S88Model['MIX_DEFAULTS']> & ReturnType<S88Model['BUS_DEFAULTS']> & { eq?: EqSettings; [k: string]: unknown };
 /** a switch of the master section */
-type MixSwitch = 'monoBass' | 'comp' | 'limiter' | 'dither';
+type MixSwitch = 'monoBass' | 'comp' | 'bus' | 'limiter' | 'dither';
 /** a change SMART MIX made to a strip (its EQ, an insert), with why */
 interface SmartChange { what: string; text: string; why: string }
 /** a track's row of SMART MIX's report */
@@ -614,6 +614,8 @@ interface NotesParts {
 }
 
 interface S88AppApi {
+  /** the command that puts a value at a place in the song, and a change made by it (os/app/shell.js) */
+  commandAt(path: (string | number)[], value: any): [string, Record<string, any>] | null; editBy(ops: any[], label: string, merge?: string): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
   copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];

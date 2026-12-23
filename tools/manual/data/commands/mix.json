@@ -78,8 +78,8 @@
   "mix.eq": {
    "about": "Sets one band of the EQ on the master strip.",
    "args": {
-    "band": "The band: `\"low\"`, `\"mid\"` and `\"high\"` set how loud each part of the sound is. `\"midF\"` sets the frequency of the middle band, and `\"cut\"` sets a filter that takes out the lowest sounds.",
-    "value": "The value, from 0 to 127. For `\"low\"`, `\"mid\"` and `\"high\"`, 64 makes no change. For `\"cut\"`, 0 is off."
+    "band": "The band: `\"low\"`, `\"mid\"`, `\"mid2\"` and `\"high\"` set how loud each part of the sound is. `\"lowF\"`, `\"midF\"`, `\"mid2F\"` and `\"highF\"` set their frequencies, and `\"midQ\"` and `\"mid2Q\"` how narrow the middle ones are. `\"cut\"` takes out the lowest sounds and `\"top\"` the highest.",
+    "value": "The value, from 0 to 127. For a band's loudness, 64 makes no change. For `\"cut\"` and `\"top\"`, 0 is off."
    },
    "example": "mix.eqOn\nmix.eq band=\"high\" value=72\nmix.eq band=\"cut\" value=20",
    "see": [
@@ -338,6 +338,85 @@
    "see": [
     "fx.order",
     "fx.feed"
+   ]
+  },
+  "mix.bus": {
+   "about": "Turns the bus compressor on or off. It presses the whole mix together, the left and the right by the same amount, so nothing moves from its place.",
+   "example": "mix.bus\nmix.busThr value=-18",
+   "see": [
+    "mix.busThr",
+    "mix.glue",
+    "mix.limiter"
+   ]
+  },
+  "mix.busThr": {
+   "about": "Sets the level the bus compressor starts to press at.",
+   "args": {
+    "value": "The level in decibels, from -40 to 0."
+   },
+   "example": "mix.bus\nmix.busThr value=-18",
+   "see": [
+    "mix.bus"
+   ]
+  },
+  "mix.busRatio": {
+   "about": "Sets how hard the bus compressor presses. At 4, a sound 4 dB over the threshold comes out 1 dB over it.",
+   "args": {
+    "value": "The ratio, from 1.5 to 10."
+   },
+   "example": "mix.bus\nmix.busRatio value=2",
+   "see": [
+    "mix.bus"
+   ]
+  },
+  "mix.busAtk": {
+   "about": "Sets how soon the bus compressor presses. A slow attack lets the start of each hit through.",
+   "args": {
+    "value": "The time in milliseconds, from 0.1 to 30."
+   },
+   "example": "mix.bus\nmix.busAtk value=30",
+   "see": [
+    "mix.bus"
+   ]
+  },
+  "mix.busRel": {
+   "about": "Sets how soon the bus compressor lets go.",
+   "args": {
+    "value": "The time in milliseconds, up to 1200. 0 is automatic: it lets go of a short hit soon and of a long loud part slowly."
+   },
+   "example": "mix.bus\nmix.busRel value=100",
+   "see": [
+    "mix.bus"
+   ]
+  },
+  "mix.busMake": {
+   "about": "Sets the level added after the bus compressor.",
+   "args": {
+    "value": "The level in decibels, from 0 to 15."
+   },
+   "example": "mix.bus\nmix.busMake value=3",
+   "see": [
+    "mix.bus"
+   ]
+  },
+  "mix.busMix": {
+   "about": "Sets how much of the compressed sound you hear. Below 100, some of the mix goes round the compressor.",
+   "args": {
+    "value": "The amount in percent."
+   },
+   "example": "mix.bus\nmix.busMix value=60",
+   "see": [
+    "mix.bus"
+   ]
+  },
+  "mix.busHp": {
+   "about": "Sets a frequency that the bus compressor takes no notice of anything below, so a loud bass does not press the rest down.",
+   "args": {
+    "value": "The frequency in hertz, up to 300. 0 is off."
+   },
+   "example": "mix.bus\nmix.busHp value=90",
+   "see": [
+    "mix.bus"
    ]
   }
  }

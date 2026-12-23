@@ -72,7 +72,7 @@ interface S88AppApi {
     bind<X extends object = {}>(id: string, args: CommandArgs, extra?: X): CommandBinding & X; CHCOL: string[];
   }; // (vid.js)
   /** track.eq's defaults, 0..127 each */
-  EQ_DEF: Required<Omit<EqSettings, 'cut'>>; // (perform.js)
+  EQ_DEF: ReturnType<S88Model['EQ_DEFAULTS']>; // (perform.js)
   PERF: PerfDef[]; // (perform.js)
   PERF_BH: number; // (perform.js)
   PERF_COLS: number; // (perform.js)

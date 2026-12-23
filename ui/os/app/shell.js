@@ -155,10 +155,13 @@ C.defs('global', [
       if (a.kind === 'kit') A.addTrack({ name: p.name.slice(0, 10), mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name: p.name.slice(0, 10), mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
-  { id: 'track.dup', args: {}, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track', gen: () => ({}), run: c => { A.dupTrack(c.t); } },
-  { id: 'track.remove', args: {}, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track', gen: () => ({}), run: c => { A.removeTrack(c.t); } },
+  { id: 'track.dup', args: { t: 'int?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track, or track t', gen: () => ({}), run: (c, a) => { A.dupTrack(a.t ?? c.t); } },
+  { id: 'track.remove', args: { t: 'int?' }, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track, or track t', gen: () => ({}), run: (c, a) => { A.removeTrack(a.t ?? c.t); } },
   { id: 'track.move', args: { from: 'int', to: 'int' }, label: 'MOVE TRACK', icon: 'hand', tip: 'Reorder the tracks', when: (c, a) => a.from !== a.to && !!c.s.tracks[a.from] && !!c.s.tracks[a.to],
     gen: (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null, run: (c, a) => { A.moveTrack(a.from, a.to); } },
+  // any change to the song that has no command of its own: a list of changes, checked against the song's shape as every edit is
+  { id: 'song.edit', args: { ops: 'list', label: 'str?' }, label: (c, a) => a.label || 'CHANGE THE SONG', noIcon: 'a change', tip: 'Make a list of changes to the song in one step',
+    when: (c, a) => Array.isArray(a.ops) && a.ops.length > 0 && a.ops.every((/** @type {any} */ o) => !!o && Array.isArray(o.path) && (o.op === 'set' || o.op === 'splice')), whyNot: 'Give a list of changes', gen: (c, r) => ({ ops: [O.set(['bpm'], 60 + Math.floor(r() * 100))] }), run: (c, a) => a.ops },
   { id: 'keys.modwheel', args: { value: 'num' }, label: 'MOD WHEEL', noIcon: 'a wheel', tip: 'Mod wheel, a source in the mod matrix', gen: (c, r) => ({ value: r() }), run: (c, a) => { M.modWheel = Host.clamp(a.value, 0, 1); } },
   { id: 'file.new', args: {}, label: 'NEW SONG…', icon: 'newdoc', tip: 'Start a song: the EMPTY SONG disk, first in the disk box', gen: () => ({}), run: () => { Host.go('files'); U.files.tab = 1; } },
   { id: 'file.open', args: {}, label: 'OPEN…', icon: 'open', tip: 'Open a song you saved, or a demo', gen: () => ({}), run: () => { Host.go('files'); U.files.tab = 1; } },
@@ -338,4 +341,32 @@ const Bt = window.S88Boot;
 const GUARD_MS = window.S88Web && !window.S88Web.native ? 60000 : 20000;
 // what the page's drawing reads
 A.shellParts = { ROW1, ROW2, chart, sceneName, QW, Bt, GUARD_MS };
+
+// ======================================================================= a change to the song, as the command that makes it
+// A page that draws a setting knows where in the song it is. This says which command sets it, so that every control goes through the
+// commands whatever drew it: scripts, the record of what ran and the tests all see the same thing. Nothing with a command of its own: song.edit.
+/** the command for one value put at a path, and what to give it. Null when there is none that does just that
+ * @param {(string | number)[]} path @param {any} value @returns {[string, Record<string, any>] | null} */
+A.commandAt = (path, value) => {
+  const s = M.song, [p0, t, k, i, q, j] = path, n = path.length, now = O.get(s, path), num = typeof value === 'number', flip = () => (now ? 1 : 0) !== (value ? 1 : 0);
+  if (n === 1) return ['bpm', 'swing', 'master', 'key', 'name'].includes(String(p0)) ? ['song.' + p0, { value }] : null;
+  if (p0 === 'mix' && s.mix) { if (n === 2) { const id = 'mix.' + t, c = C.get(id); return !c ? null : c.value ? [id, { value }] : c.on && (value === 0 || value === 1) && c.on(C.ctx(), {}) !== !!value ? [id, {}] : null; }
+    return n === 3 && t === 'eq' && s.mix.eq && num && k !== 'on' ? ['mix.eq', { band: String(k), value }] : null; }
+  if (p0 === 'fx' && num) return n === 3 && ['ret', 'boost', 'feed', 'div'].includes(String(k)) ? ['fx.' + k, { k: t, value }] : n === 4 && k === 'p' ? ['fx.param', { k: t, j: i, value }] : null;
+  if (p0 === 'scenes' && n === 3 && k === 'name') return String(value).length <= 10 ? ['scene.rename', { i: t, value }] : null;
+  if (p0 !== 'tracks') return null;
+  if (n === 3) return ['level', 'pan', 'width'].includes(String(k)) ? ['track.' + k, { t, value }] : k === 'mute' || k === 'solo' ? flip() ? ['track.' + k, { t }] : null : k === 'name' && String(value).length <= 10 ? ['track.rename', { t, value }] : null;
+  if (k === 'sends' && n === 4) return ['track.send', { t, k: i, value }];
+  if (k === 'eq' && n === 4 && num && O.get(s, path.slice(0, 3))) return i === 'on' ? (now !== 0) !== !!value ? ['track.eqOn', { t }] : null : i === 'cut' ? Number.isInteger(value) ? ['track.eqCut', { t, value }] : null : ['track.eq', { t, band: String(i), value }];
+  if (k === 'inserts') { const at = { t, slot: i }; if (n === 6 && q === 'p') return ['insert.param', { ...at, k: j, value }];
+    if (n === 5) return q === 'mix' || q === 'mode' ? ['insert.' + q, { ...at, value }] : q === 'on' && (now !== 0) !== !!value ? ['insert.bypass', at] : null; }
+  return null;
+};
+/** changes to the song through its commands: one with a name when it does just this, else song.edit. False when nothing could be done
+ * @param {any[]} ops @param {string} label @param {string} [merge] */
+A.editBy = (ops, label, merge) => {
+  if (!ops || !ops.length) return false; const o = merge ? { merge } : {}, bad = Doc.errors.length, one = ops.length === 1 && ops[0].op === 'set' ? A.commandAt(ops[0].path, ops[0].value) : null;
+  if (one && !C.checkArgs(one[0], one[1]).length && C.can(one[0], one[1])) { C.exec(one[0], one[1], o); if (Doc.errors.length > bad || O.equal(O.get(M.song, ops[0].path), ops[0].value)) return Doc.errors.length === bad; }
+  C.exec('song.edit', { ops, label }, o); return Doc.errors.length === bad;
+};
 })();

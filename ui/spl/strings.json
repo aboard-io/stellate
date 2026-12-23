@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5550,
+ "count": 5551,
  "strings": [
   {
    "id": "001698d357",
@@ -1950,13 +1950,6 @@
    ]
   },
   {
-   "id": "0d4a36aec8",
-   "text": "Drag HPF, LOW, MID, or HIGH handles · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag MID or wheel for Q · Dbl-click handle to reset",
-   "at": [
-    "libraries/ui-helpers-b:237 map:title"
-   ]
-  },
-  {
    "id": "0d54737ea2",
    "text": "1 a pulse as it passes a half; INVERTED is any voltage at INVERT turned over (1 less it).",
    "at": [
@@ -3628,7 +3621,7 @@
    "id": "178f415a94",
    "text": "Toggle master output automation",
    "at": [
-    "libraries/ui-desk-final:169 p_btn(tip)"
+    "libraries/ui-desk-final:185 p_btn(tip)"
    ]
   },
   {
@@ -9439,6 +9432,13 @@
    ]
   },
   {
+   "id": "3a0db60334",
+   "text": "Press the whole mix together, left and right alike",
+   "at": [
+    "libraries/ui-desk-final:161 p_btn(tip)"
+   ]
+  },
+  {
    "id": "3a1211d150",
    "text": "String bridge brilliance",
    "at": [
@@ -9668,7 +9668,7 @@
    "id": "3b3422701f",
    "text": "16-bit Dither",
    "at": [
-    "libraries/ui-desk-final:170 p_btn(tip)"
+    "libraries/ui-desk-final:186 p_btn(tip)"
    ]
   },
   {
@@ -16563,13 +16563,6 @@
    "text": "Write a court dance that counts one, two, three. Its patterns are 12 steps long, and four of them fill three bars of the ruler.",
    "at": [
     "tutorials/minuet:6 map:about"
-   ]
-  },
-  {
-   "id": "66a594f916",
-   "text": "Glue Compressor",
-   "at": [
-    "libraries/ui-desk-final:148 p_btn(tip)"
    ]
   },
   {
@@ -28404,6 +28397,13 @@
    ]
   },
   {
+   "id": "b1d6be68f2",
+   "text": "Keep the level steady as drive and resonance change",
+   "at": [
+    "libraries/ui-desk-final:148 p_btn(tip)"
+   ]
+  },
+  {
    "id": "b1f1f88280",
    "text": "Beats follow tempo. Hertz runs at a constant rate",
    "at": [
@@ -32324,7 +32324,7 @@
    "id": "cb75463f29",
    "text": "Master L",
    "at": [
-    "libraries/ui-desk-final:161 map:title",
+    "libraries/ui-desk-final:177 map:title",
     "libraries/ui-tl-head:30 map:title"
    ]
   },
@@ -37134,7 +37134,7 @@
    "id": "e814675ba0",
    "text": "Master R",
    "at": [
-    "libraries/ui-desk-final:162 map:title",
+    "libraries/ui-desk-final:178 map:title",
     "libraries/ui-tl-head:31 map:title"
    ]
   },
@@ -38628,6 +38628,13 @@
     "pictures/marquee:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f1c3320dcf",
+   "text": "Drag the points: low cut, low, middle, upper, high and high cut · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag a middle or upper point for its width · Dbl-click handle to reset",
+   "at": [
+    "libraries/ui-helpers-b:237 map:title"
+   ]
   },
   {
    "id": "f1cb5e7370",
@@ -40803,7 +40810,7 @@
    "id": "ff7f7faaf7",
    "text": "Reset master mix to defaults",
    "at": [
-    "libraries/ui-desk-final:171 p_btn(tip)"
+    "libraries/ui-desk-final:187 p_btn(tip)"
    ]
   },
   {

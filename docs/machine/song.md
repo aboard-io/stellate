@@ -173,7 +173,7 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `vid` | 0 to 4 | 0 | the video channel it drives ([section 43](video.md#43-the-video-chip)) |
 | `clips` | up to 256 | | an AUDIO track's clips: `media`, `at`, `from`, `len`, `loops`, fades, `gain`, `lock`, `bpm` ([section 44](recording.md#44-the-audio-track-and-the-recorder)) |
 
-An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `on`, `mode`, and where the type uses them `steps` (a 16 step gate), `key` and `keyPad` (the track and pad that key it), `keyHp`, `prog` (a design from `song.micro`) and `fir`. An `eq` is `on`, `low`, `mid`, `high` and their frequencies `lowF`, `midF`, `highF`, `midQ` and `cut`, each 0 to 127. A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
+An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `on`, `mode`, and where the type uses them `steps` (a 16 step gate), `key` and `keyPad` (the track and pad that key it), `keyHp`, `prog` (a design from `song.micro`) and `fir`. An `eq` is `on`, `low`, `mid`, `high` and their frequencies `lowF`, `midF`, `highF`, `midQ`, `cut`, a second bell (`mid2`, `mid2F`, `mid2Q`) and a high cut `top`, each 0 to 127. A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
 
 ### Pattern and note
 

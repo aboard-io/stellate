@@ -42,7 +42,8 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 - **Sound** goes in the order the sound is made: the sound, its layers, playing, filter, shape, colour, level.
 - **A modelled instrument** is drawn where it is played, with its microphones, and its layer shows its model's settings. Drag what plays it, or L and R.
 - **Mix** has a channel for each sound: level, place, and lit buttons for EQ, gate, compressor, mute and solo. A lit button is in
-  the sound. More on a channel shows its EQ, gate and compressor. More on the whole song shows its EQ, glue, desk drive and tape.
+  the sound. More on a channel shows its EQ, gate and compressor. More on the whole song shows its EQ, its compressor, glue, desk drive and tape. Five amber
+  lights under EQ, Gate and Comp show how much is held down now: 1, 3, 6, 10 and 15 dB.
 - Settings of a note show when a note is chosen. An effect with many settings shows five, then the rest.
 - Notes and chords that play in several places say so, with a button that makes this one different.
 

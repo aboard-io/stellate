@@ -286,6 +286,18 @@
     "tuning.import",
     "tunings"
    ]
+  },
+  "song.edit": {
+   "about": "Makes a list of changes to the song in one step. Use it for a change that has no command of its own. The changes are checked first, and none is made if one does not fit the song.",
+   "args": {
+    "ops": "The changes. Each is a map with `op`, `path` and what it needs: `\"set\"` has a `value`, and `\"splice\"` has `at`, `n` and `items`.",
+    "label": "A name for the change."
+   },
+   "example": "song.edit ops=[{op: \"set\", path: [\"bpm\"], value: 96}]",
+   "see": [
+    "song.put",
+    "song.bpm"
+   ]
   }
  }
 }

@@ -4093,6 +4093,8 @@
     "design.unwire": [
       "to",
       "in",
+      "from",
+      "out",
       "value"
     ],
     "design.use": [
@@ -4106,6 +4108,8 @@
       "out",
       "to",
       "in",
+      "add",
+      "cord",
       "value"
     ],
     "dialog.answer": [
@@ -7221,6 +7225,11 @@
       "value"
     ],
     "song.bpm": [],
+    "song.edit": [
+      "ops",
+      "label",
+      "value"
+    ],
     "song.init": [
       "value"
     ],
@@ -7739,6 +7748,7 @@
       "value"
     ],
     "track.dup": [
+      "t",
       "value"
     ],
     "track.dynamics": [
@@ -7836,6 +7846,7 @@
       "value"
     ],
     "track.remove": [
+      "t",
       "value"
     ],
     "track.rename": [

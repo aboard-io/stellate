@@ -127,6 +127,7 @@ const mixIn = (a, b, t) => { // part way from what was to what the console wants
 const eqPart = (a, b, t) => { // (a band that did nothing takes the other's place at once; only its gain moves)
   const x = Object.assign(M.EQ_DEFAULTS(), { cut: 0 }, a && a.on !== 0 ? a : {}), o = Object.assign({}, b);
   for (const [g, ...f] of [['low', 'lowF'], ['mid', 'midF', 'midQ'], ['high', 'highF']]) { o[g] = r1(x[g] + (b[g] - x[g]) * t); for (const k of f) o[k] = x[g] === 64 ? b[k] : b[g] === 64 ? x[k] : r1(x[k] + (b[k] - x[k]) * t); }
+  for (const f of ['mid2', 'mid2F', 'mid2Q', 'top']) if (o[f] == null && x[f] != null) o[f] = x[f]; // (a second bell and a high cut are the song's: no console sets them)
   o.cut = x.cut > 0 && b.cut > 0 ? r1(x.cut + (b.cut - x.cut) * t) : t >= 0.5 ? b.cut : x.cut; return o;
 };
 const OWNS = ['COMPRESSOR', 'TRANSIENT', 'TAPE', 'EXCITER']; // the desk's own tools. One keyed by another part, and any other effect, is the song's

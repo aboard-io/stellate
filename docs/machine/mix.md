@@ -74,7 +74,7 @@ Tests: `tests/s88fxchain.cpp`, and `MIX: the effects chain` in `tests/commands/t
 
 ### 14.1 The strip EQ
 
-Every track, group and pad strip has an EQ, and so does the master. It has a low shelf, a bell, a high shelf and a low cut. Every field is stored from 0 to 127.
+Every track, group and pad strip has an EQ, and so does the master. It has a low shelf, two bells, a high shelf, a low cut and a high cut. Every field is stored from 0 to 127.
 
 | field | what it is | range | default |
 |---|---|---|---|
@@ -85,8 +85,11 @@ Every track, group and pad strip has an EQ, and so does the master. It has a low
 | `midQ` | the bell's Q | 0.3 to 6 | 51, 1 |
 | `highF` | the high shelf's corner | 1.5 to 16 kHz | 90, 8 kHz |
 | `cut` | LOW CUT, 12 dB an octave | 0 off, else 20 to 500 Hz | 0 |
+| `mid2` | the second bell's gain | as `mid` | 64 |
+| `mid2F`, `mid2Q` | its centre and Q | as `midF` and `midQ` | 93, 3 kHz; 51, 1 |
+| `top` | HIGH CUT, 12 dB an octave | 0 off, else 20 kHz down to 2 kHz | 0 |
 
-A flat EQ is bypassed, so it leaves the samples untouched. EQ LOW, EQ MID, EQ MID FREQ and EQ HIGH can be automated. LOW CUT has no lane.
+A flat EQ is bypassed, so it leaves the samples untouched. EQ LOW, EQ MID, EQ MID FREQ and EQ HIGH can be automated. The cuts and the second bell have no lane. A band at rest does not run.
 
 The commands are `track.eq`, `track.eqCut` and `track.eqOn`, with `group.eq`, `pad.eq` and `mix.eq` for the others. Code: `src/stellate88/Eq.h`, `Eq.cpp`. Test: `tests/s88eq.cpp`.
 
@@ -344,6 +347,7 @@ The groups and tracks meet the returns in the master, which runs in this order:
 | the master EQ | `eq` | as 14.1 | flat |
 | mono bass, below a corner | `monoBass`, `monoHz` | on or off, 40 to 300 Hz | on, 120 Hz |
 | width | `width` | 0 (one channel) to 200 % | 100 |
+| the bus compressor, both sides pressed alike | `bus`, `busThr`, `busRatio`, `busAtk`, `busRel`, `busMake`, `busMix`, `busHp` | on or off, -40 to 0 dB, 1.5 to 10, 0.1 to 30 ms, 0 (AUTO) or 50 to 1200 ms, 0 to 15 dB, 0 to 100 %, 0 (off) or 20 to 300 Hz | off, -12, 4, 10, AUTO, 0, 100, 60 |
 | glue, a three-band compressor | `glue` | 0 to 100, 4 dB at most | 0 |
 | the limiter | `limiter`, `ceiling` | on or off, -12 to 0 dBTP | on, -1 |
 | tape saturation | `tape` | 0 to 100 | 0 |
