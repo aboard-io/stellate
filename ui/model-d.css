@@ -1,0 +1,379 @@
+/* MODEL D SKETCH — Light chalky stained, folded 1970 hand-drawn schematic.
+ * Rough vector-stroked thick felt-tip handwriting (zero SVG fonts) & crooked
+ * freehand walnut/aluminum panels; colored marker-ink signal flow bleeds into
+ * the paper when powered on.
+ */
+
+.md-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #23201b;
+  min-height: 100%;
+  box-sizing: border-box;
+  font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", "Segoe Print", Georgia, serif;
+}
+
+.md-sheet {
+  position: relative;
+  width: 100%;
+  max-width: min(1160px, calc((100vh - 208px) * 1.52));
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #4c4335;
+  box-shadow: inset 0 0 68px rgba(54, 44, 30, 0.24);
+  background-color: #e4dfd4;
+  background-image:
+    linear-gradient(
+      89.3deg,
+      transparent 0%,
+      transparent 48.2%,
+      rgba(54, 42, 28, 0.18) 49.0%,
+      rgba(255, 252, 244, 0.58) 49.5%,
+      rgba(42, 32, 20, 0.22) 50.0%,
+      rgba(96, 80, 58, 0.08) 51.0%,
+      transparent 53.0%
+    ),
+    linear-gradient(
+      179.0deg,
+      transparent 0%,
+      transparent 58.6%,
+      rgba(52, 40, 26, 0.17) 59.5%,
+      rgba(255, 252, 244, 0.52) 60.1%,
+      rgba(52, 40, 26, 0.15) 60.7%,
+      transparent 62.6%
+    ),
+    radial-gradient(ellipse 30% 34% at 12% 18%, rgba(124, 96, 56, 0.21) 0%, rgba(138, 112, 74, 0.08) 55%, transparent 78%),
+    radial-gradient(ellipse 26% 26% at 86% 24%, rgba(112, 86, 50, 0.18) 0%, transparent 72%),
+    radial-gradient(ellipse 28% 28% at 72% 84%, rgba(84, 66, 44, 0.18) 0%, transparent 78%),
+    radial-gradient(ellipse at 48% 45%, rgba(253, 251, 246, 0.78) 0%, rgba(214, 206, 190, 0.42) 66%, rgba(152, 142, 126, 0.36) 100%);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.md-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-image:
+    radial-gradient(rgba(34, 26, 16, 0.24) 0.8px, transparent 1.0px),
+    radial-gradient(rgba(74, 56, 32, 0.18) 0.65px, transparent 0.9px),
+    radial-gradient(rgba(44, 34, 22, 0.12) 1.25px, transparent 1.55px);
+  background-size: 13px 17px, 23px 19px, 47px 41px;
+  background-position: 0 0, 7px 11px, 19px 5px;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+}
+
+.md-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Hand-scrawled thick felt-tip vector handwriting — zero font glyphs */
+.md-hand-stroke {
+  fill: none;
+  stroke: #16130f;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Chassis & walnut wood cheeks */
+.md-chassis-fill {
+  fill: rgba(246, 242, 232, 0.26);
+  stroke: none;
+}
+
+.md-wood-fill {
+  fill: rgba(132, 88, 48, 0.22);
+  stroke: none;
+  mix-blend-mode: multiply;
+}
+
+.md-wood-grain {
+  fill: none;
+  stroke: #4e341e;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.md-chassis {
+  fill: none;
+  stroke: #1a1611;
+  stroke-width: 2.05;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.94;
+}
+
+.md-chassis-ghost {
+  fill: none;
+  stroke: #2f281f;
+  stroke-width: 1.0;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.md-divider {
+  fill: none;
+  stroke: #221d16;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+
+.md-thin {
+  fill: none;
+  stroke: #332c22;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.md-ink-arrow {
+  fill: none;
+  stroke: #1a1611;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+/* Knobs */
+.md-knob { cursor: ns-resize; }
+.md-knob:hover .md-knob-ring { stroke-width: 2.5; }
+.md-knob-hit { fill: rgba(255, 255, 255, 0.001); stroke: none; }
+.md-knob-ring {
+  fill: rgba(240, 235, 222, 0.50);
+  stroke: #1a1611;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+}
+.md-knob-ghost {
+  fill: none;
+  stroke: #2f281e;
+  stroke-width: 0.95;
+  opacity: 0.48;
+  pointer-events: none;
+}
+.md-knob-ptr {
+  stroke: #14110d;
+  stroke-width: 2.45;
+  stroke-linecap: round;
+  opacity: 0.94;
+}
+.md-knob-glow {
+  fill: none;
+  stroke-width: 4.0;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Classic Model D rocker switches (blue, orange, white) */
+.md-rocker { cursor: pointer; }
+.md-rocker-body {
+  fill: rgba(235, 230, 218, 0.6);
+  stroke: #1a1611;
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+}
+.md-rocker-wash {
+  stroke: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+}
+.md-rocker.is-on .md-rocker-wash { opacity: 0.72; }
+.md-rocker-bar {
+  stroke: #14110d;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* Pitch & Mod Wheels */
+.md-wheel { cursor: ns-resize; }
+.md-wheel-slot {
+  fill: rgba(26, 22, 17, 0.14);
+  stroke: #1a1611;
+  stroke-width: 1.6;
+}
+.md-wheel-rib {
+  stroke: #1a1611;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.md-wheel-glow {
+  fill: none;
+  stroke-width: 4.2;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Live ink buses & overload feedback loop */
+.md-bus-base {
+  fill: none;
+  stroke: #342c22;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0.36;
+  pointer-events: none;
+}
+.md-bus-live {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.md-overload-base {
+  fill: none;
+  stroke: #332c22;
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.md-overload-live {
+  fill: none;
+  stroke: #d9381e;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.md-curve-live {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Sketched 32-key keyboard */
+.md-key-white {
+  fill: rgba(248, 244, 234, 0.62);
+  stroke: #1a1611;
+  stroke-width: 1.35;
+  cursor: pointer;
+}
+.md-key-white:hover { fill: rgba(255, 252, 242, 0.85); }
+.md-key-white.is-down { fill: rgba(29, 107, 255, 0.28); }
+
+.md-key-black {
+  fill: rgba(34, 29, 22, 0.86);
+  stroke: #14110d;
+  stroke-width: 1.3;
+  cursor: pointer;
+}
+.md-key-black.is-down { fill: #d9381e; }
+
+.md-coffee-stain {
+  fill: none;
+  stroke: rgba(112, 82, 46, 0.22);
+  stroke-width: 2.4;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.md-smudge {
+  fill: rgba(88, 68, 42, 0.14);
+  stroke: none;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Bottom control strip (matching West Distributor) */
+.md-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 10px;
+  background: #e4dfd4;
+  border: 1px solid #4c4335;
+  color: #1f1b15;
+}
+
+.md-ctrl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.md-ctrl-row--sub {
+  justify-content: space-between;
+  border-top: 1px dashed rgba(42, 34, 24, 0.35);
+  padding-top: 6px;
+}
+
+.md-btn {
+  appearance: none;
+  border: 1px solid #2b241c;
+  background: #f0ece2;
+  color: #1f1b15;
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.md-btn:hover { background: #fbf8f1; }
+.md-btn.is-active { background: #1d1914; color: #f4f1ea; }
+.md-btn--power.is-active { background: #d9381e; border-color: #9e2411; color: #fff; }
+.md-btn--sm { padding: 4px 8px; }
+
+.md-ctrl-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.md-ctrl-group--right { margin-left: auto; }
+
+.md-ctrl-label {
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #5b5142;
+  margin-right: 4px;
+}
+
+.md-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 9px;
+  color: #463e32;
+}
+.md-leg { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.md-leg i { display: inline-block; width: 7px; height: 7px; border: 1px solid #1e1a14; }
+.md-status {
+  margin-left: 8px;
+  font-style: italic;
+  font-size: 11px;
+  color: #3a3328;
+}

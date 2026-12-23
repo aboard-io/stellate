@@ -1,0 +1,26 @@
+# SYNTHBOOK IV.17 — DX7 6-OP FM (1983)
+# High-index FM operator pair (modulator ratio -> carrier + feedback) with glassy ADSR.
+# @icon studioWest
+# @title DX7 FM
+# @about Hand-drawn 1983 6-operator FM algorithm sketch & ratios.
+use "west200"
+use "east"
+
+track.select t=1
+let r = rack("DX7 FM")
+style(r, "west")
+let ops = complex259(r, "FM OPS")
+let env = adsr(r, "MOD ENV", 2, 460, 0.22)
+let aenv = adsr(r, "AMP ENV", 2, 820, 0.35)
+let vca = amp(r, "VCA")
+set("fmops.mod", "hz", 3)
+set("fmops.fm", "b", 0.68)
+set("fmops.timbre", "b", 0.18)
+patch(env.out, ops.fm)
+patch(ops.out, vca.input)
+patch(aenv.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 950)
+patch.value key="gain" value=-2.50
+pattern.len value=16
+note.add notes=[{s: 0, n: 60, l: 4, v: 108}, {s: 4, n: 64, l: 4, v: 104}, {s: 8, n: 67, l: 4, v: 110}, {s: 12, n: 72, l: 4, v: 106}]

@@ -1,0 +1,34 @@
+# SYNTHBOOK V.21 — MELLOTRON M400 (1963)
+# Three-track tape frame (Flute/Strings/Choir) with slow wow/flutter LFO & tape tone.
+# @icon studioEast
+# @title Mellotron M400
+# @about Hand-drawn 1963 8-second tape-strip replay keyboard.
+use "east"
+
+track.select t=1
+let r = rack("MELLOTRON")
+style(r, "east")
+let t1 = oscillator(r, "TAPE A", 1)
+let t2 = oscillator(r, "TAPE B", 1.003)
+let t3 = oscillator(r, "TAPE C", 0.5)
+let wow = lfo2(r, "TAPE WOW", 1.15, 0.007)
+let mix = mixer4(r, "TRACKS")
+let tone = ladder(r, "TAPE HEAD")
+let env = adsr(r, "KEY GATE", 90, 420, 0.84)
+let vca = amp(r, "VCA")
+patch(t1.tri, mix.in1)
+patch(t2.saw, mix.in2)
+patch(t3.sine, mix.in3)
+set("tracks.g1", "amt", 0.82)
+set("tracks.g2", "amt", 0.42)
+set("tracks.g3", "amt", 0.28)
+patch(wow.tri, t1.pitch)
+patch(wow.tri, t2.pitch)
+patch(mix.out, tone.input)
+patch(tone.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1200)
+patch.value key="gain" value=-1.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 60, l: 8, v: 94}, {s: 8, n: 59, l: 8, v: 94}]

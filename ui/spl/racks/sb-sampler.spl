@@ -1,0 +1,25 @@
+# SYNTHBOOK V.22 — DIGITAL SAMPLER / FAIRLIGHT & EMULATOR (1979-1988)
+# Harmonic sample core pushed through S&H bit-rate clock crunch & warm analog filter.
+# @icon studioEast
+# @title Digital Sampler
+# @about Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.
+use "east"
+
+track.select t=1
+let r = rack("SAMPLER")
+style(r, "east")
+let src = oscillator(r, "SAMPLE", 1)
+let sh = samplehold(r, "8BIT CLOCK", 12, 0.28)
+let vcf = ladder(r, "ANALOG LP")
+let env = adsr(r, "LOOP ENV", 6, 420, 0.56)
+let vca = amp(r, "VCA")
+patch(src.saw, vcf.input)
+patch(sh.out, vcf.cv2)
+patch(env.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1000)
+patch.value key="gain" value=-1.50
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 4, v: 108}, {s: 4, n: 55, l: 4, v: 102}, {s: 8, n: 51, l: 4, v: 106}, {s: 12, n: 58, l: 4, v: 104}]

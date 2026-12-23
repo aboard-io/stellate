@@ -1,0 +1,32 @@
+# SYNTHBOOK IV.20 — K5 ADDITIVE (1987)
+# Harmonic partial bank (1f, 2f, 3f, 4f) summed & sculpted by gentle contour.
+# @icon studioEast
+# @title K5 Additive
+# @about Hand-drawn 1987 harmonic spectrum additive synthesizer.
+use "east"
+
+track.select t=1
+let r = rack("K5 ADDITIVE")
+style(r, "east")
+let h1 = oscillator(r, "HARM 1", 1)
+let h2 = oscillator(r, "HARM 2", 2)
+let h3 = oscillator(r, "HARM 3", 3)
+let h4 = oscillator(r, "HARM 4", 4)
+let mix = mixer4(r, "SPECTRUM")
+let env = adsr(r, "ENV", 24, 580, 0.72)
+let vca = amp(r, "VCA")
+patch(h1.sine, mix.in1)
+patch(h2.sine, mix.in2)
+patch(h3.sine, mix.in3)
+patch(h4.sine, mix.in4)
+set("spectrum.g1", "amt", 0.90)
+set("spectrum.g2", "amt", 0.62)
+set("spectrum.g3", "amt", 0.36)
+set("spectrum.g4", "amt", 0.24)
+patch(mix.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1000)
+patch.value key="gain" value=-2.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 8, v: 100}, {s: 8, n: 55, l: 8, v: 100}]

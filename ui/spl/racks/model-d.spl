@@ -1,0 +1,33 @@
+# MODEL D: 1970 three-oscillator transistor ladder mono synth running on native UnitWalnut.
+# Editable in SPL and wired to the hand-drawn Model D Sketch surface (ui/model-d.js).
+# Run from an empty machine: node tools/spl.js ui/spl/racks/model-d.spl
+# @icon studioEast
+# @title Model D
+# @about Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.
+use "classics"
+
+track.select t=1
+walnut(rack("MODEL D"), {
+  tune: 0,
+  glide: 0.26,
+  mod_mix: 0.18,
+  wheel: 0.14,
+  osc_mod: 0,
+  filter_mod: 0,
+  range1: 3, wave1: 2,
+  range2: 3, freq2: 0.22, wave2: 2,
+  range3: 2, freq3: -0.15, wave3: 3,
+  free3: 0,
+  vol1: 0.86, vol2: 0.78, vol3: 0.64,
+  on1: 1, on2: 1, on3: 1,
+  noise: 0, noise_on: 0, pink: 0,
+  external: 0.28, feedback: 0.28, feedback_on: 1,
+  cutoff: 1200, emphasis: 0.34, contour: 0.58, keys: 3,
+  attack: 0.025, decay: 0.7, sustain: 0.36,
+  loud_attack: 0.012, loud_decay: 0.65, loud_sustain: 0.82,
+  let_go: 1,
+  volume: 0.76
+})
+patch.value key="gain" value=-2.00
+pattern.len value=16
+note.add notes=acid(48, "0 . 7 . 5 3 0 . -2 0 . . 0 . 3 7")

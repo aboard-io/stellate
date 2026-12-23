@@ -1,0 +1,27 @@
+# SYNTHBOOK I.4 — RADIOPHONIC TEST BENCH (1958)
+# Twin lab oscillators, frequency/ring shifter, tape loop delay & mixer.
+# @icon studioWest
+# @title Radiophonic Bench
+# @about Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.
+use "west200"
+use "west200-shapers"
+
+track.select t=2
+let r = rack("RADIOPHONIC")
+style(r, "west")
+let lab = osc258(r, "LAB OSCS")
+let sh = shifter285(r, "RING SHIFT")
+let dly = delay277(r, "TAPE LOOP")
+let mix = mixer207(r, "BENCH MIX")
+set("laboscs.freqa", "v", 1)
+set("laboscs.freqb", "v", 1.41)
+set("ringshift.shift", "b", 48)
+patch(lab.outa, sh.input)
+patch(sh.up, mix.in1)
+patch(lab.outb, mix.in2)
+patch(mix.out, dly.input)
+patch(dly.out, r.out)
+play(r, 1100)
+patch.value key="gain" value=-4.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 57, l: 6, v: 104}, {s: 6, n: 64, l: 4, v: 98}, {s: 10, n: 60, l: 6, v: 100}]

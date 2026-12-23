@@ -1,0 +1,24 @@
+# SYNTHBOOK I.1 — THEREMIN (1920)
+# Heterodyne sine oscillator, smooth glide lag, vibrato LFO & gentle spring room.
+# @icon studioEast
+# @title Theremin
+# @about Hand-drawn 1920 heterodyne pitch/volume loop synth.
+use "east"
+
+track.select t=1
+let r = rack("THEREMIN")
+style(r, "east")
+let osc = oscillator(r, "OSC 1", 1)
+let vib = lfo2(r, "VIBRATO", 5.8, 0.008)
+let sl = lag(r, "GLIDE")
+let env = adsr(r, "VOLUME", 180, 320, 0.85)
+let vca = amp(r, "VCA")
+patch(vib.tri, osc.pitch)
+patch(osc.sine, sl.input)
+patch(sl.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1200)
+patch.value key="gain" value=-1.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 64, l: 4, v: 96}, {s: 4, n: 67, l: 4, v: 100}, {s: 8, n: 71, l: 4, v: 104}, {s: 12, n: 69, l: 4, v: 92}]

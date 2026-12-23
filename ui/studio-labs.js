@@ -14,7 +14,9 @@ const APPS = [
   { id: 'tape-table', title: 'TAPE TABLE', cat: 'LABS', col: 'red', about: 'A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.' },
   { id: 'tape-mountain', title: 'TAPE MOUNTAIN', cat: 'LABS', col: 'green', about: 'Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.' },
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
+  { id: 'synthbook', title: 'SYNTHBOOK', cat: 'LABS', col: 'amber', about: '22 hand-drawn synthesizers in an engineer\'s notebook — 1920 Prehistory through Sampling, all running natively on SPL.' },
   { id: 'west-distributor', title: 'WEST DISTRIBUTOR', cat: 'LABS', col: 'amber', about: 'Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.' },
+  { id: 'model-d', title: 'MODEL D SKETCH', cat: 'LABS', col: 'amber', about: 'Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },
   { id: 'life', title: 'LIFELAB', cat: 'PLAY', col: 'green', about: 'Cells that live by a rule, played as notes: Life, and fifty more.' },
@@ -227,6 +229,8 @@ function stopAll() {
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88WestDistributor) root.S88WestDistributor.stop();
+  if (root.S88ModelD) root.S88ModelD.stop();
+  if (root.S88Synthbook) root.S88Synthbook.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   runtime.solar.playing = false;
   runtime.gravity.playing = runtime.garden.playing = false;
@@ -248,7 +252,7 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: 'LABS', ids: ['drone', 'tape-table', 'tape-mountain', 'stellate-85', 'west-distributor', 'visuals'] },
+    { label: 'LABS', ids: ['drone', 'tape-table', 'tape-mountain', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
     { label: 'PLAY STUDIOS', ids: ['solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
     { label: 'TAPE AND RACKS', ids: ['racks'] },
   ];
@@ -860,6 +864,8 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
     if (id !== 'west-distributor' && root.S88WestDistributor) root.S88WestDistributor.stop();
+    if (id !== 'model-d' && root.S88ModelD) root.S88ModelD.stop();
+    if (id !== 'synthbook' && root.S88Synthbook) root.S88Synthbook.stop();
     if (id !== 'room' && root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   } else {
     clearRafAndTimers();
@@ -873,6 +879,8 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'tape-mountain') root.S88TapeMountain.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-mountain.js)
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
+  else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)
+  else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);
   else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)

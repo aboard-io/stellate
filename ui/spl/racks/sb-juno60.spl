@@ -1,0 +1,38 @@
+# SYNTHBOOK III.13 — JUNO-60 (1982)
+# Single DCO (saw + pulse + sub) -> highpass -> 24dB ladder -> ADSR + lush chorus LFO.
+# @icon studioEast
+# @title Juno-60
+# @about Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.
+use "east"
+
+track.select t=1
+let r = rack("JUNO-60")
+style(r, "east")
+let dco = oscillator(r, "DCO", 1)
+let sub = oscillator(r, "SUB", 0.5)
+let nz = noisesource(r, "NOISE")
+let mix = mixer4(r, "MIX")
+let hpf = highpass(r, "HPF")
+let vcf = ladder(r, "VCF")
+let lfo = lfo2(r, "LFO", 1.8, 0.008)
+let env = adsr(r, "ENV", 14, 520, 0.45)
+let vca = amp(r, "VCA")
+patch(dco.saw, mix.in1)
+patch(dco.pulse, mix.in2)
+patch(sub.pulse, mix.in3)
+patch(nz.white, mix.in4)
+set("mix.g1", "amt", 0.85)
+set("mix.g2", "amt", 0.65)
+set("mix.g3", "amt", 0.55)
+set("mix.g4", "amt", 0.05)
+patch(lfo.tri, dco.pitch)
+patch(mix.out, hpf.input)
+patch(hpf.out, vcf.input)
+patch(env.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1000)
+patch.value key="gain" value=-1.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 53, l: 4, v: 100}, {s: 4, n: 57, l: 4, v: 100}, {s: 8, n: 60, l: 4, v: 102}, {s: 12, n: 64, l: 4, v: 104}]

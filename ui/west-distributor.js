@@ -14,13 +14,16 @@ const runtime = {
   state: null,
   rt: null,
   audio: null,
+  spl: null,
+  splReady: false,
+  splLabel: 'SPL: west-distributor.spl',
   box: null,
   host: null,
   raf: 0,
   lastTs: 0,
   selectedSrc: null, // { fromCh, fromOut } while repatching a control lead
   dom: null,
-  statusMsg: 'Click POWER to energize leads and start West Coast synthesis.',
+  statusMsg: 'Click POWER to load spl/racks/west-distributor.spl on s88_engine.',
   keyHandler: null,
 };
 
@@ -54,237 +57,51 @@ const VS_MAT_Y = [528, 574, 620, 666];
 
 const PWR_RED_X = 966, PWR_BLK_X = 992, PWR_TERM_Y = 260;
 
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const SK = () => root.S88Sketch;
+const esc = s => SK().esc(s);
+const f1 = n => SK().f1(n);
+const seededRng = (...a) => SK().seededRng(...a);
+const freehandLineD = (...a) => SK().freehandLineD(...a);
+const crookedBoxPaths = (...a) => SK().crookedBoxPaths(...a);
+const sketchCircleD = (...a) => SK().sketchCircleD(...a);
+const handWrite = (str, x, y, opts) => SK().handWrite(str, x, y, { ...(opts || {}), classPrefix: 'wd' });
+
+function updateSplBadge() {
+  if (!runtime.box) return;
+  const b = runtime.box.querySelector('[data-wd-spl-badge]');
+  if (b) b.textContent = runtime.splLabel;
+  const st = runtime.box.querySelector('[data-wd-status]');
+  if (st) st.textContent = runtime.statusMsg;
 }
 
-function f1(n) {
-  return (Math.round(n * 10) / 10).toString();
+async function ensureSplMounted() {
+  if (!runtime.spl || !runtime.spl.available()) return false;
+  if (runtime.splReady) return true;
+  runtime.statusMsg = 'Compiling spl/racks/west-distributor.spl on s88_engine…';
+  updateSplBadge();
+  const res = await runtime.spl.load();
+  if (res.ok) {
+    runtime.splReady = true;
+    runtime.splLabel = `SPL: ${res.name} · ${res.nodes} nodes · ${res.cost} cycles`;
+    runtime.statusMsg = `Running native SPL rack (${runtime.splLabel}).`;
+    updateSplBadge();
+    return true;
+  }
+  runtime.splReady = false;
+  runtime.splLabel = 'FALLBACK: Web Audio';
+  runtime.statusMsg = `SPL load failed (${res.error}); using Web Audio fallback.`;
+  updateSplBadge();
+  return false;
 }
 
-// Deterministic pseudo-random generator for organic hand-drawn jitter
-function seededRng(seed) {
-  let s = (Math.floor(seed * 9301 + 49297) % 233280 + 233280) % 233280;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return (s / 233280) * 2 - 1; // -1..1
-  };
-}
-
-// Multi-knot bowed freehand line: subdivides long lines so they visibly wander like real ink
-function freehandLineD(x1, y1, x2, y2, amp, seed, overshoot) {
-  const rng = seededRng(seed);
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.max(1, Math.hypot(dx, dy));
-  const nx = -dy / len;
-  const ny = dx / len;
-  const ov = overshoot != null ? overshoot : 0;
-  const sx = x1 - (dx / len) * ov + rng() * amp * 0.35;
-  const sy = y1 - (dy / len) * ov + rng() * amp * 0.35;
-  const ex = x2 + (dx / len) * ov + rng() * amp * 0.35;
-  const ey = y2 + (dy / len) * ov + rng() * amp * 0.35;
-  const segs = Math.max(3, Math.min(9, Math.round(len / 85) + 2));
-  const bow = rng() * amp * 0.85;
-  const pts = [[sx, sy]];
-  for (let i = 1; i < segs; i++) {
-    const t = i / segs;
-    const arch = Math.sin(t * Math.PI) * bow;
-    const tremor = rng() * amp * 0.65;
-    pts.push([sx + (ex - sx) * t + nx * (arch + tremor), sy + (ey - sy) * t + ny * (arch + tremor)]);
-  }
-  pts.push([ex, ey]);
-  let d = `M ${f1(pts[0][0])} ${f1(pts[0][1])}`;
-  for (let i = 1; i < pts.length; i++) {
-    const p0 = pts[i - 1];
-    const p1 = pts[i];
-    const mx = (p0[0] + p1[0]) * 0.5;
-    const my = (p0[1] + p1[1]) * 0.5;
-    d += ` Q ${f1(p0[0])} ${f1(p0[1])}, ${f1(mx)} ${f1(my)}`;
-  }
-  d += ` L ${f1(ex)} ${f1(ey)}`;
-  return d;
-}
-
-// Crooked, non-90° freehand box from 4 skewed corners [[tl],[tr],[br],[bl]] + broken retrace pass
-function crookedBoxPaths(corners, seed, cls, ghostCls) {
-  const [c0, c1, c2, c3] = corners;
-  const s1 = freehandLineD(c0[0], c0[1], c1[0], c1[1], 4.6, seed + 1, 5);
-  const s2 = freehandLineD(c1[0], c1[1], c2[0], c2[1], 4.2, seed + 2, 4.5);
-  const s3 = freehandLineD(c2[0], c2[1], c3[0], c3[1], 4.8, seed + 3, 5);
-  const s4 = freehandLineD(c3[0], c3[1], c0[0], c0[1], 4.2, seed + 4, 4.5);
-  const g1 = freehandLineD(c0[0] + 1.5, c0[1] - 2.0, c1[0] - 2.0, c1[1] + 2.2, 5.2, seed + 11, 2);
-  const g2 = freehandLineD(c1[0] - 1.8, c1[1] + 1.6, c2[0] + 2.1, c2[1] - 1.8, 4.8, seed + 12, 2);
-  const g3 = freehandLineD(c2[0] + 2.0, c2[1] - 1.5, c3[0] - 1.5, c3[1] + 2.4, 5.0, seed + 13, 2);
-  const g4 = freehandLineD(c3[0] - 1.6, c3[1] + 1.5, c0[0] + 2.0, c0[1] - 1.8, 4.6, seed + 14, 2);
-  const fillPoly = `<polygon class="wd-chassis-fill" points="${corners.map(c => f1(c[0]) + ',' + f1(c[1])).join(' ')}"/>`;
-  return fillPoly +
-         `<path class="${cls}" d="${s1} ${s2} ${s3} ${s4}"/>` +
-         (ghostCls ? `<path class="${ghostCls}" d="${g1} ${g2} ${g3} ${g4}"/>` : '');
-}
-
-// Single-stroke rough vector handwriting glyph table (0..1 width x 0..1 height, y=0 top, y=1 baseline)
-const HAND_GLYPHS = {
-  A: [[[0.06,1],[0.48,0.02],[0.90,1]], [[0.24,0.62],[0.76,0.58]]],
-  B: [[[0.14,0.04],[0.12,1]], [[0.14,0.05],[0.68,0.08],[0.78,0.28],[0.56,0.48],[0.14,0.50],[0.76,0.56],[0.82,0.82],[0.56,0.98],[0.12,0.98]]],
-  C: [[[0.84,0.18],[0.56,0.04],[0.24,0.16],[0.10,0.52],[0.22,0.88],[0.58,0.98],[0.86,0.84]]],
-  D: [[[0.14,0.04],[0.12,0.98]], [[0.12,0.06],[0.62,0.08],[0.86,0.34],[0.84,0.72],[0.56,0.96],[0.12,0.98]]],
-  E: [[[0.80,0.06],[0.18,0.05],[0.14,0.98],[0.84,0.96]], [[0.16,0.50],[0.66,0.48]]],
-  F: [[[0.80,0.06],[0.16,0.05],[0.14,0.98]], [[0.16,0.50],[0.68,0.48]]],
-  G: [[[0.84,0.20],[0.58,0.04],[0.22,0.18],[0.10,0.56],[0.24,0.90],[0.62,0.98],[0.84,0.76],[0.82,0.52],[0.50,0.54]]],
-  H: [[[0.16,0.04],[0.12,0.98]], [[0.82,0.06],[0.78,0.98]], [[0.14,0.50],[0.82,0.48]]],
-  I: [[[0.26,0.06],[0.66,0.05]], [[0.46,0.06],[0.44,0.96]], [[0.24,0.98],[0.68,0.96]]],
-  J: [[[0.72,0.05],[0.68,0.78],[0.52,0.98],[0.24,0.94],[0.12,0.74]]],
-  K: [[[0.16,0.04],[0.14,0.98]], [[0.82,0.08],[0.16,0.56],[0.84,0.96]]],
-  L: [[[0.18,0.04],[0.14,0.96],[0.82,0.94]]],
-  M: [[[0.08,0.98],[0.14,0.05],[0.48,0.56],[0.82,0.06],[0.86,0.98]]],
-  N: [[[0.14,0.98],[0.16,0.05],[0.80,0.96],[0.82,0.04]]],
-  O: [[[0.48,0.05],[0.18,0.18],[0.08,0.54],[0.20,0.88],[0.52,0.98],[0.82,0.82],[0.88,0.44],[0.74,0.14],[0.44,0.06]]],
-  P: [[[0.16,0.98],[0.14,0.05],[0.68,0.08],[0.84,0.28],[0.72,0.52],[0.16,0.54]]],
-  Q: [[[0.48,0.05],[0.18,0.18],[0.08,0.54],[0.22,0.88],[0.54,0.98],[0.82,0.80],[0.86,0.42],[0.72,0.14],[0.44,0.06]], [[0.56,0.70],[0.92,1.06]]],
-  R: [[[0.16,0.98],[0.14,0.05],[0.68,0.08],[0.82,0.26],[0.68,0.48],[0.16,0.52]], [[0.46,0.50],[0.86,0.98]]],
-  S: [[[0.80,0.16],[0.56,0.04],[0.22,0.12],[0.14,0.34],[0.42,0.48],[0.76,0.58],[0.84,0.82],[0.56,0.98],[0.20,0.92],[0.10,0.80]]],
-  T: [[[0.06,0.06],[0.90,0.04]], [[0.48,0.06],[0.44,0.98]]],
-  U: [[[0.16,0.05],[0.14,0.72],[0.30,0.96],[0.66,0.96],[0.82,0.72],[0.82,0.05]]],
-  V: [[[0.10,0.05],[0.48,0.98],[0.88,0.04]]],
-  W: [[[0.06,0.06],[0.24,0.96],[0.48,0.44],[0.72,0.96],[0.92,0.05]]],
-  X: [[[0.12,0.06],[0.86,0.96]], [[0.84,0.05],[0.10,0.98]]],
-  Y: [[[0.12,0.06],[0.48,0.52],[0.86,0.04]], [[0.48,0.52],[0.44,0.98]]],
-  Z: [[[0.12,0.08],[0.86,0.05],[0.12,0.96],[0.88,0.94]]],
-  a: [[[0.72,0.44],[0.46,0.34],[0.20,0.46],[0.14,0.78],[0.36,0.96],[0.64,0.82],[0.74,0.42],[0.78,0.96]]],
-  b: [[[0.18,0.02],[0.16,0.98]], [[0.18,0.56],[0.44,0.36],[0.74,0.48],[0.78,0.78],[0.54,0.98],[0.18,0.92]]],
-  c: [[[0.76,0.46],[0.50,0.34],[0.20,0.48],[0.14,0.78],[0.36,0.98],[0.74,0.88]]],
-  d: [[[0.76,0.02],[0.74,0.98]], [[0.74,0.52],[0.46,0.34],[0.18,0.50],[0.16,0.82],[0.42,0.98],[0.74,0.84]]],
-  e: [[[0.14,0.66],[0.78,0.60],[0.72,0.38],[0.42,0.34],[0.16,0.52],[0.18,0.86],[0.48,0.98],[0.78,0.88]]],
-  f: [[[0.68,0.08],[0.46,0.02],[0.34,0.22],[0.30,1.00]], [[0.12,0.42],[0.66,0.38]]],
-  g: [[[0.76,0.42],[0.44,0.34],[0.18,0.50],[0.18,0.82],[0.46,0.94],[0.74,0.74],[0.74,0.38],[0.70,1.18],[0.44,1.32],[0.18,1.20]]],
-  h: [[[0.18,0.02],[0.14,0.98]], [[0.16,0.56],[0.42,0.36],[0.70,0.46],[0.74,0.98]]],
-  i: [[[0.44,0.38],[0.40,0.96]], [[0.46,0.12],[0.48,0.18]]],
-  j: [[[0.56,0.38],[0.50,1.16],[0.30,1.30],[0.14,1.18]], [[0.58,0.12],[0.60,0.18]]],
-  k: [[[0.18,0.02],[0.16,0.98]], [[0.72,0.38],[0.18,0.70],[0.78,0.98]]],
-  l: [[[0.44,0.02],[0.40,0.86],[0.56,0.98]]],
-  m: [[[0.08,0.98],[0.12,0.38]], [[0.12,0.50],[0.32,0.36],[0.46,0.52],[0.46,0.96]], [[0.46,0.50],[0.68,0.36],[0.84,0.52],[0.86,0.96]]],
-  n: [[[0.16,0.98],[0.18,0.38]], [[0.18,0.52],[0.46,0.34],[0.74,0.48],[0.76,0.98]]],
-  o: [[[0.46,0.36],[0.18,0.50],[0.14,0.80],[0.38,0.98],[0.70,0.88],[0.78,0.56],[0.56,0.36],[0.40,0.38]]],
-  p: [[[0.18,0.38],[0.14,1.32]], [[0.18,0.50],[0.48,0.34],[0.76,0.50],[0.72,0.84],[0.42,0.96],[0.18,0.88]]],
-  q: [[[0.74,0.38],[0.70,1.32]], [[0.72,0.50],[0.42,0.34],[0.16,0.52],[0.20,0.86],[0.50,0.96],[0.72,0.80]]],
-  r: [[[0.22,0.98],[0.24,0.38]], [[0.24,0.54],[0.48,0.36],[0.74,0.40]]],
-  s: [[[0.72,0.44],[0.48,0.34],[0.20,0.42],[0.22,0.58],[0.66,0.70],[0.74,0.88],[0.44,0.98],[0.16,0.90]]],
-  t: [[[0.42,0.10],[0.38,0.90],[0.60,0.98]], [[0.14,0.40],[0.68,0.36]]],
-  u: [[[0.18,0.38],[0.16,0.82],[0.38,0.98],[0.68,0.86],[0.76,0.38],[0.78,0.98]]],
-  v: [[[0.12,0.38],[0.46,0.96],[0.80,0.36]]],
-  w: [[[0.06,0.38],[0.26,0.96],[0.48,0.54],[0.68,0.96],[0.90,0.36]]],
-  x: [[[0.14,0.38],[0.78,0.96]], [[0.76,0.36],[0.12,0.98]]],
-  y: [[[0.16,0.38],[0.46,0.94]], [[0.78,0.36],[0.46,0.94],[0.24,1.32]]],
-  z: [[[0.16,0.40],[0.78,0.36],[0.14,0.96],[0.82,0.94]]],
-  '0': [[[0.48,0.06],[0.18,0.24],[0.14,0.72],[0.36,0.98],[0.70,0.88],[0.82,0.44],[0.66,0.10],[0.42,0.08]]],
-  '1': [[[0.26,0.26],[0.48,0.04],[0.44,0.98]], [[0.24,0.98],[0.68,0.96]]],
-  '2': [[[0.16,0.24],[0.44,0.04],[0.76,0.18],[0.74,0.46],[0.12,0.96],[0.82,0.94]]],
-  '3': [[[0.16,0.14],[0.52,0.04],[0.78,0.22],[0.62,0.48],[0.34,0.50],[0.72,0.58],[0.82,0.82],[0.52,0.98],[0.16,0.90]]],
-  '4': [[[0.20,0.06],[0.14,0.58],[0.84,0.54]], [[0.66,0.06],[0.62,0.98]]],
-  '5': [[[0.78,0.06],[0.22,0.06],[0.16,0.46],[0.58,0.42],[0.82,0.62],[0.72,0.92],[0.36,0.98],[0.14,0.88]]],
-  '6': [[[0.72,0.10],[0.38,0.06],[0.16,0.36],[0.16,0.84],[0.46,0.98],[0.78,0.82],[0.74,0.54],[0.42,0.48],[0.16,0.62]]],
-  '7': [[[0.14,0.08],[0.84,0.04],[0.36,0.98]]],
-  '8': [[[0.48,0.48],[0.20,0.30],[0.26,0.08],[0.68,0.08],[0.78,0.30],[0.48,0.48],[0.14,0.72],[0.28,0.98],[0.72,0.96],[0.82,0.70],[0.48,0.48]]],
-  '9': [[[0.74,0.34],[0.52,0.06],[0.20,0.18],[0.18,0.46],[0.46,0.56],[0.76,0.36],[0.70,0.98]]],
-  '(': [[[0.62,0.02],[0.36,0.32],[0.34,0.74],[0.60,1.08]]],
-  ')': [[[0.34,0.02],[0.62,0.32],[0.64,0.74],[0.36,1.08]]],
-  ';': [[[0.46,0.36],[0.48,0.42]], [[0.48,0.72],[0.42,0.98],[0.28,1.12]]],
-  ',': [[[0.50,0.78],[0.42,1.06],[0.30,1.16]]],
-  '.': [[[0.44,0.88],[0.48,0.94]]],
-  '-': [[[0.18,0.54],[0.78,0.50]]],
-  '/': [[[0.74,0.04],[0.20,1.02]]],
-  ':': [[[0.46,0.36],[0.48,0.42]], [[0.46,0.82],[0.48,0.88]]],
-};
-
-// Render string as genuine rough hand-scrawled vector pen strokes (zero SVG font glyphs!)
-function handWrite(str, x, y, opts) {
-  const o = opts || {};
-  const text = String(str || '');
-  const size = o.size || 13;
-  const seed = o.seed || (text.length * 37 + Math.round(x + y));
-  const rng = seededRng(seed);
-  const slant = o.slant != null ? o.slant : (o.italic ? -0.22 : -0.10);
-  const tracking = o.tracking != null ? o.tracking : (o.wide ? 0.94 : 0.72);
-  const stroke = o.stroke || '#1d1914';
-  const sw = o.strokeWidth != null ? o.strokeWidth : Math.max(1.05, size * 0.105);
-  const opacity = o.opacity != null ? o.opacity : 0.88;
-  const align = o.align || 'start';
-
-  // Compute approximate advance width per character
-  const advs = [];
-  let totalW = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    let a;
-    if (ch === ' ') a = 0.48;
-    else if (/[ilI.,:;()\/]/.test(ch)) a = 0.46;
-    else if (/[mwMW]/.test(ch)) a = 0.92;
-    else a = 0.74;
-    const jit = 0.9 + (rng() * 0.5 + 0.5) * 0.22;
-    const w = size * a * (tracking / 0.72) * jit;
-    advs.push(w);
-    totalW += w;
-  }
-
-  let curX = align === 'middle' ? -totalW * 0.5 : (align === 'end' ? -totalW : 0);
-  const dParts = [];
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const glyph = HAND_GLYPHS[ch] || HAND_GLYPHS[ch.toUpperCase()] || null;
-    if (glyph) {
-      const chH = size * (0.90 + rng() * 0.14);
-      const chW = advs[i] * (0.95 + rng() * 0.10);
-      const baseOff = rng() * (size * 0.12);
-      const chRot = rng() * 0.085;
-      const cosR = Math.cos(chRot);
-      const sinR = Math.sin(chRot);
-      for (const strokePts of glyph) {
-        for (let p = 0; p < strokePts.length; p++) {
-          const lx = (strokePts[p][0] - 0.5) * chW;
-          const ly = (strokePts[p][1] - 1.0) * chH;
-          const rx = lx * cosR - ly * sinR + (1 - strokePts[p][1]) * (-slant * chH);
-          const ry = lx * sinR + ly * cosR;
-          const px = curX + advs[i] * 0.5 + rx + rng() * (size * 0.028);
-          const py = baseOff + ry + rng() * (size * 0.028);
-          dParts.push((p === 0 ? 'M ' : 'L ') + f1(px) + ' ' + f1(py));
-        }
-      }
-    }
-    curX += advs[i];
-  }
-
-  const rot = o.rotate || (rng() * 2.2);
-  const tf = `translate(${f1(x)},${f1(y)}) rotate(${rot.toFixed(2)})`;
-  return `<g class="wd-hand-writing" transform="${tf}" aria-hidden="true"><path class="wd-hand-stroke" d="${dParts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${sw.toFixed(2)}" opacity="${opacity.toFixed(2)}"/></g>`;
-}
-
-// Lopsided, egg-shaped, slightly over-stroked hand-drawn pencil loop
-function sketchCircleD(cx, cy, r, seed, wobble, overlap) {
-  const rng = seededRng(seed);
-  const segs = 13;
-  const a0 = rng() * Math.PI * 2;
-  const total = Math.PI * 2 + (overlap != null ? overlap : 0.62);
-  const wb = wobble || 0.14;
-  const rx = r * (1 + rng() * wb);
-  const ry = r * (1 + rng() * wb);
-  const pts = [];
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const a = a0 + t * total;
-    const jitter = 1 + rng() * wb;
-    pts.push([cx + Math.cos(a) * rx * jitter, cy + Math.sin(a) * ry * jitter]);
-  }
-  let d = `M ${f1(pts[0][0])} ${f1(pts[0][1])}`;
-  for (let i = 1; i < pts.length; i++) {
-    const p0 = pts[i - 1];
-    const p1 = pts[i];
-    const mx = (p0[0] + p1[0]) * 0.5;
-    const my = (p0[1] + p1[1]) * 0.5;
-    d += ` Q ${f1(p0[0])} ${f1(p0[1])}, ${f1(mx)} ${f1(my)}`;
-  }
-  return d;
+function syncWestSplKnob(id, val) {
+  if (!runtime.spl || !runtime.splReady) return;
+  if (id === 'master') { runtime.spl.setParam('distributor.master', 'v', val); return; }
+  const [kind, a, b] = id.split(':');
+  if (kind === 'dist') runtime.spl.setParam(`distributor.level${Number(a) + 1}`, 'amt', val);
+  else if (kind === 'mix' && Number(a) === 0 && Number(b) === 1) runtime.spl.setParam('259complex.timbre', 'b', val);
+  else if (kind === 'mix' && Number(a) === 0 && Number(b) === 2) runtime.spl.setParam('259complex.fm', 'b', val);
+  else if (kind === 'rate') runtime.spl.setParam(`281voltage.f${Number(a) + 1}`, 'fall', 0.1 + (1 - val) * 1.2);
 }
 
 // Procedural stains, coffee rings, dark smudges, crease grime & blotches on lighter vellum
@@ -704,6 +521,8 @@ function renderMarginHtml(state) {
       </div>
       <div class="wd-mgroup">
         <div class="wd-legend">${legend}</div>
+        <span class="wd-mlbl" data-wd-spl-badge="1">${esc(runtime.splLabel)}</span>
+        <button type="button" class="wd-mbtn" data-wd-btn="edit-spl">EDIT SPL</button>
         <span class="wd-status" data-wd-status="1">${esc(runtime.statusMsg)}</span>
       </div>
     </div>`;
@@ -922,7 +741,7 @@ function tick(ts) {
   const dt = runtime.lastTs ? Math.min(0.05, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
   DSP().stepControlTick(runtime.state, runtime.rt, dt);
-  if (runtime.audio && runtime.state.power) runtime.audio.sync(runtime.state, runtime.rt);
+  if (runtime.audio && !runtime.splReady && runtime.state.power) runtime.audio.sync(runtime.state, runtime.rt);
   paintFrame();
   runtime.raf = root.requestAnimationFrame(tick);
 }
@@ -941,16 +760,26 @@ function bindEvents() {
       if (act === 'power') {
         st.power = !st.power;
         if (st.power) {
-          if (!runtime.audio) runtime.audio = D.createAudioEngine();
-          runtime.audio.start();
-          D.stepControlTick(st, runtime.rt, 0.016);
-          runtime.audio.sync(st, runtime.rt);
+          ensureSplMounted().then(ok => {
+            if (ok) {
+              runtime.spl.noteOn(st.rootMidi, 108);
+            } else {
+              if (!runtime.audio) runtime.audio = D.createAudioEngine();
+              runtime.audio.start();
+              D.stepControlTick(st, runtime.rt, 0.016);
+              runtime.audio.sync(st, runtime.rt);
+            }
+          });
           setStatus('POWER ON — drag compasses, knobs, or repatch control leads.');
         } else {
+          if (runtime.spl) runtime.spl.allOff();
           if (runtime.audio) runtime.audio.stop();
           setStatus('POWER OFF — monochrome schematic standby.');
         }
         paintFrame();
+      } else if (act === 'edit-spl') {
+        if (runtime.spl) runtime.spl.openSource();
+        return;
       } else if (act === 'orbit') {
         st.running = !st.running;
         setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused — drag compass dials manually.');
@@ -958,10 +787,21 @@ function bindEvents() {
       } else if (act === 'strike') {
         if (!st.power) {
           st.power = true;
+          ensureSplMounted().then(ok => {
+            if (ok) runtime.spl.noteOn(st.rootMidi, 118);
+            else {
+              if (!runtime.audio) runtime.audio = D.createAudioEngine();
+              runtime.audio.start();
+              for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
+            }
+          });
+        } else if (runtime.splReady && runtime.spl) {
+          runtime.spl.noteOn(st.rootMidi, 118);
+        } else {
           if (!runtime.audio) runtime.audio = D.createAudioEngine();
           runtime.audio.start();
+          for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
         }
-        for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
         setStatus('Struck all 4 vactrol low-pass gates.');
         paintFrame();
       } else if (act === 'reset') {
@@ -1002,10 +842,21 @@ function bindEvents() {
       const midi = Number(plBtn.getAttribute('data-wd-plate'));
       if (!st.power) {
         st.power = true;
+        ensureSplMounted().then(ok => {
+          if (ok) runtime.spl.noteOn(midi, 110);
+          else {
+            if (!runtime.audio) runtime.audio = D.createAudioEngine();
+            runtime.audio.start();
+            runtime.audio.triggerNote(midi, runtime.rt);
+          }
+        });
+      } else if (runtime.splReady && runtime.spl) {
+        runtime.spl.noteOn(midi, 110);
+      } else {
         if (!runtime.audio) runtime.audio = D.createAudioEngine();
         runtime.audio.start();
+        runtime.audio.triggerNote(midi, runtime.rt);
       }
-      runtime.audio.triggerNote(midi, runtime.rt);
       setStatus(`Touch plate MIDI ${midi}.`);
       paintFrame();
       return;
@@ -1086,6 +937,7 @@ function bindEvents() {
             else if (kind === 'rate') st.rates[+a] = nv;
           }
           knob.setAttribute('aria-valuenow', f1(nv));
+          syncWestSplKnob(id, nv);
         };
         const startY = ev.clientY;
         const startV = readVal();
@@ -1147,10 +999,21 @@ function bindEvents() {
     if (semi == null || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (!st.power) {
       st.power = true;
+      ensureSplMounted().then(ok => {
+        if (ok) runtime.spl.noteOn(st.rootMidi + semi, 108);
+        else {
+          if (!runtime.audio) runtime.audio = D.createAudioEngine();
+          runtime.audio.start();
+          runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
+        }
+      });
+    } else if (runtime.splReady && runtime.spl) {
+      runtime.spl.noteOn(st.rootMidi + semi, 108);
+    } else {
       if (!runtime.audio) runtime.audio = D.createAudioEngine();
       runtime.audio.start();
+      runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
     }
-    runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
     paintFrame();
   };
   root.addEventListener('keydown', runtime.keyHandler);
@@ -1164,6 +1027,11 @@ function mount(container, host) {
   if (!runtime.state) runtime.state = DSP().createState('sf1966');
   if (!runtime.rt) runtime.rt = DSP().createRuntime();
   runtime.selectedSrc = null;
+  runtime.splReady = false;
+  runtime.splLabel = 'SPL: west-distributor.spl';
+  runtime.spl = SK() && SK().createSplHost
+    ? SK().createSplHost({ rackPath: 'spl/racks/west-distributor.spl', track: 2, title: 'WEST DISTRIBUTOR', host: runtime.host })
+    : null;
 
   container.innerHTML = `<div class="wd-root">
     <div class="wd-sheet${runtime.state.power ? ' is-powered' : ''}">
@@ -1182,6 +1050,7 @@ function stop() {
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   if (runtime.keyHandler) { root.removeEventListener('keydown', runtime.keyHandler); runtime.keyHandler = null; }
   if (runtime.audio) runtime.audio.stop();
+  if (runtime.spl) { runtime.spl.dispose(); runtime.spl = null; runtime.splReady = false; }
   if (runtime.state) runtime.state.power = false;
   runtime.dom = null;
 }
