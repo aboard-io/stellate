@@ -210,8 +210,11 @@ function edit(label, change, done = '', all = false) {
   const g = clone(all ? now.whole : now.graph); if (change(g) === false) return false; // (ALL: the cube itself, not the corner shown)
   const r = R().editOps(song(), now.at, all ? g : CU().fold(now.whole, g));
   if (r.error) { say(sentence(r.error), true); return false; }
-  Doc().dispatch(r.ops, { label }); strike(); say(done); draw(); return true;
+  const was = plan(now.entry); Doc().dispatch(r.ops, { label }); if (plan(r.entry) !== was) strike(); say(done); draw(); return true;
 }
+/** what a held key plays: the program, the modules and the cables. A module moved to another place is none of these, and is not to be heard */
+const program = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
+const plan = e => { const g = e.graph; return JSON.stringify([program(e), g.nodes.map(n => [n.id, n.type, n.unit, n.config]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), g.wires.map(w => [w.from, w.out, w.to, w.in].join()).sort(), g.cube && g.cube.cords]); };
 const sentence = t => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return low + (/[.!?]$/.test(low) ? '' : '.'); };
 
 /** a knob that is one of the instrument's twelve: only its number moves, with nothing compiled */
@@ -234,8 +237,7 @@ function finishTurn() {
   Doc().dispatch([O().set(['micro', t.at.design], t.was)], { label: t.label, history: false });
   const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph), { gain: true }); if (r.error) { say(sentence(r.error), true); draw(); return; } // (as loud as it was: a knob that is a level is heard as one)
   Doc().dispatch(r.ops, { label: t.label });
-  const code = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
-  if (state.key && code(r.entry) !== code(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
+  if (state.key && program(r.entry) !== program(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
   state.seen = (rackNow() || {}).entry;
 }
 
