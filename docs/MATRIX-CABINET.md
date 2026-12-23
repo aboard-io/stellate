@@ -7,8 +7,9 @@ cabinet and two wings, 20 modules, 12 patches, two songs. It is a rack as the ot
 track's window, and is saved in the song.
 
 Its panels are light brushed metal: **Colour** has aluminium, champagne, ice, mint and rose, each a look in `matrix.spl`
-(`metal: "brushed"`). The stripe, knobs and sliders of a module say what it does: blue oscillators, red filters, green
-envelopes, orange sequencers, violet noise and holds. The choice is saved in the song, one undo step. The colours are ours.
+(`metal: "brushed"`). A module's stripe says what it does: blue oscillators, red filters, green
+envelopes, orange sequencers, violet noise and holds. A cap's colour says what the control does: blue pitch and speed, violet
+modulation, orange resonance and drive, white and grey levels. The choice is saved in the song, one undo step. The colours are ours.
 
 Nobody has listened to it yet. Its patches are tested for silence, clipping, pitch and letting go, not for beauty.
 
@@ -21,6 +22,8 @@ Nobody has listened to it yet. Its patches are tested for silence, clipping, pit
 | Modules, in SPL | `ui/spl/libraries/modular/matrix*.spl` |
 | What a line joins | `ui/os/core/rack-matrix.js`; made into cords before compiling by `rack-passes.js` |
 | The page's sliders | `ui/rack-matrix.js`, `ui/rack-matrix.css` |
+| How a panel is packed | `ui/kit/rack-panel.js` |
+| Its knobs, sliders, slots, plates and letters | `ui/kit/parts.js`, `ui/kit/lettering.js`; rendered by `tools/blender` |
 
 ## The matrix
 
@@ -30,7 +33,8 @@ slider on both sides, so that an oscillator can be a control and an envelope a s
 
 - A line has a colour and a number. It is bold between the jacks it joins, and dashed while it has only outputs or only
   inputs. A filled cap is an output, an open one an input, with the line's number in it.
-- Mouse or finger: drag a slider, or click the line it should stand at. Click it where it stands to take it off.
+- Mouse or finger: take a slider anywhere along its slot, by its name too, and drag; a band shows the line it will stand at.
+  Or click the line. Click it where it stands to take it off.
 - Keyboard: Tab to a slider; 1 to 9 and 0 pick a line, the up and down arrows move it, left and right go to the next slider,
   Delete is off.
 - Pointing at a slider lights its line and says what it joins. A line's number at the left end does the same.
@@ -38,6 +42,12 @@ slider on both sides, so that an oscillator can be a control and an envelope a s
 - Two outputs on a line are averaged, as two sources of the same impedance on one wire are.
 - A module from another cabinet can be added: its jacks become sliders below. A cord in an input takes it from the matrix.
 - A line that would feed a module back into itself is refused: a voice has no delay to run a loop through.
+
+## The keys
+
+The three octaves printed on KEYBOARD play the rack's track, as the page's keys, a computer keyboard, MIDI and the song do, so
+PITCH, GATE and VELOCITY (with TRANSPOSE) are what any key gives them. Press, slide along, let go; Enter holds the key in focus,
+Space is a short note. A key is lit while its note sounds; a red corner says one sounds above or below the three octaves.
 
 In SPL a patch is a list of lines:
 

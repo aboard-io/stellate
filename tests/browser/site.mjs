@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 
-const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json',
+const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.json':'application/json',
   '.wasm':'application/wasm', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png'};
 
 /** serve a folder on a free port; its address. The server never holds the script open. `change` may rewrite a file on

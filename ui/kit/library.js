@@ -9,6 +9,7 @@ let now = null, home = null, stage, app, pins, turn = 0;
 const say = t => root.S88Kit.announce(t);
 /** the drawn library's picture for a part: a small sketch, one a part */
 const SK = {
+  'part-knob': 'M12 3a9 9 0 1 0 .1 0M12 8a4 4 0 1 0 .1 0M12 3v5', 'part-slider': 'M12 2v20M7 9h10v5H7zM3 4h3M3 12h2M3 20h3', 'part-switch': 'M8 3h8v18H8zM10 5h4v6h-4z', 'part-slot': 'M6 2v20M12 2v20M18 2v20M4 5h4v4H4zM10 11h4v4h-4zM16 5h4v4h-4zM2 7h20', 'part-keys': 'M4 3h16v18H4zM4 9h16M4 15h16M4 7h9v4H4zM4 13h9v4H4z', 'part-plate': 'M3 4h18v16H3zM6 7.5h.1M18 16.5h.1M8 14l4-7 4 7M9.5 11.5h5',
   step: 'M3 5h4v4H3zM10 5h4v4h-4zM17 5h4v4h-4zM3 14h4v4H3zM10 14h4v4h-4zM17 14h4v4h-4z', circle: 'M12 3a9 9 0 1 0 .1 0M12 8a4 4 0 1 0 .1 0M12 3v5M20 9l-4 2M17 19l-3-3M7 19l3-3M4 9l4 2', envelope: 'M3 19L8 5l4 6h5l4 8', pad: 'M4 4h16v16H4zM8 8h8v8H8z', jack: 'M7 4a3 3 0 1 0 .1 0M17 14a3 3 0 1 0 .1 0M7 7c0 9 10 2 10 10', visual: 'M3 5h18v14H3zM6 16c3-9 5 2 7-4s3-3 5-4', picker: 'M10 4a6 6 0 1 0 .1 0M15 15l6 6',
   note: 'M3 6h7v4H3zM12 11h9v4h-9z', clip: 'M2 4h20v16H2zM2 8h20M5 12h4M11 15h4M16 11h4', 'track-head': 'M2 4h9v16H2zM4 8h5M4 12h5M4 16h3M13 4h9v16h-9', track: 'M2 5h20v6H2zM2 13h20v6H2zM7 5v14', section: 'M2 7h9v10H2zM11 7h11v10H11z', chord: 'M8 14a4 4 0 1 0 .1 0M16 14a4 4 0 1 0 .1 0M12 5a4 4 0 1 0 .1 0', ruler: 'M2 8h20M2 8v8M7 8v4M12 8v8M17 8v4M22 8v8', transition: 'M2 18L12 6v12zM12 6l10 12H12', curves: 'M2 16c5 0 5-9 10-9s5 6 10 6M2 10c6 0 8 6 20 5', lane: 'M2 18h5v-5h5V8h5v6h5', overview: 'M2 5h12M6 9h16M2 13h8M12 13h8M4 17h14',
   cube: 'M12 3l8 4v10l-8 4-8-4V7zM12 11l8-4M12 11L4 7M12 11v10', lfo: 'M2 12c3-9 7-9 10 0s7 9 10 0', insert: 'M3 4h18v16H3zM5 12c3-6 5-6 7 0s4 5 7-2', effect: 'M5 4h14v16H5zM9 9h6M9 13h6', send: 'M3 12h12M11 7l5 5-5 5M20 5v14', strip: 'M7 3h10v18H7zM12 7v10M10 12h4', eq: 'M2 14c4 0 4-7 8-7s4 9 7 9 2-4 5-4', meter: 'M6 20V9M12 20V4M18 20v-8', scope: 'M3 5h18v14H3zM5 12h3l2-4 3 8 2-4h4',
@@ -80,7 +81,35 @@ function livePatch(el) {
     if (c.what !== 'choose') root.S88Kit.update(el, Object.assign({}, s)); };
   root.S88Kit.mount(el, s);
 }
+/** the panel parts, on the plate they are made for: rows of [title, html], live to turn */
+const CAPS = { white: '#eceae4', blue: '#1f62c4', sky: '#3a94d8', green: '#1f8f4e', yellow: '#e3b01c', orange: '#ea6a1c', red: '#d3281f', violet: '#8a63d2', black: '#30343b' };
+function panel(box, rows, bind) {
+  const PT = root.S88Parts, el = h('div.lib-panel.pt-plate'); el.style.cssText = PT.plate('#dfe3e6');
+  el.innerHTML = rows.map(([t, html]) => `<section class="lib-row"><h3>${t}</h3><div class="lib-bank">${html}</div></section>`).join('');
+  box.append(el); PT.show(el); PT.near(el, 2 * root.devicePixelRatio > PT.LO); root.S88HwControls.bindControls(el);
+  el.addEventListener('click', ev => { const b = ev.target.closest('.pt-sw'); if (b) b.setAttribute('aria-pressed', String(b.classList.toggle('is-on'))); }); if (bind) bind(el, PT);
+}
+const three = (draw, o) => [['AT ZERO', 0], ['MIDDLE', 50], ['FULL', 100]].map(([label, value]) => draw(Object.assign({ part: true, min: 0, max: 100, value, label }, o))).join('');
+const eachCap = fn => Object.entries(CAPS).map(([n, c], i) => fn(n.toUpperCase(), c, i)).join('');
+const statesOf = (draw, o) => [{ label: 'AT REST' }, { label: 'IN HAND', cls: 'is-dragging' }, { label: 'MOVED', mod: { lo: 0.35, hi: 0.85, now: 0.7 } }, { label: 'OFF', disabled: true }].map(q => draw(Object.assign({ part: true, min: 0, max: 100, value: 60, unit: '%' }, o, q))).join('');
 const LIVE = {
+  pknob(box) { const K = root.S88HwControls.renderKnobHtml; panel(box, [['Sizes', ['sm', 'md', 'lg'].map((size, i) => K({ part: true, size, cap: CAPS.blue, label: ['SMALL', 'MIDDLE', 'LARGE'][i], value: 60, min: 0, max: 100, ends: ['0', '100'], w: 74 })).join('')], ['Cap colours', eachCap((label, cap, i) => K({ part: true, cap, label, value: 20 + i * 8, min: 0, max: 100 }))], ['From one end to the other', three(K, { cap: CAPS.orange })], ['Both ways, and in steps', K({ part: true, cap: CAPS.white, label: 'FINE', min: -50, max: 50, value: 20, bipolar: true }) + K({ part: true, cap: CAPS.violet, label: 'STEPS', min: 1, max: 5, step: 1, value: 3, stepped: true })], ['States', statesOf(K, { cap: CAPS.green })]]); },
+  pslider(box) { const S = root.S88HwControls.renderSliderHtml; panel(box, [['Sizes', ['sm', 'md', 'lg'].map((size, i) => S({ part: true, size, cap: CAPS.blue, label: ['SMALL', 'MIDDLE', 'LARGE'][i], value: 60, min: 0, max: 100 })).join('')], ['Cap colours', eachCap((label, cap, i) => S({ part: true, cap, label, value: 20 + i * 8, min: 0, max: 100 }))], ['From one end to the other', three(S, { cap: CAPS.red })], ['Both ways', S({ part: true, cap: CAPS.sky, label: 'PITCH', min: -24, max: 24, value: -7, bipolar: true })], ['States', statesOf(S, { cap: CAPS.green })]]); },
+  pswitch(box) { const T = root.S88HwControls.renderToggleHtml; panel(box, [['Cap colours', eachCap((label, cap, i) => T({ part: true, cap, label, on: i % 2 === 0 }))], ['States', [['ON', true], ['OFF', false], ['NOT HERE', false, true]].map(([label, on, disabled]) => T({ part: true, cap: CAPS.orange, label, on, disabled })).join('')]]); },
+  pslot(box) {
+    const all = (side, dir) => Array.from({ length: 11 }, (_, line) => root.S88Parts.slot({ side, dir, line, w: 24, name: `${dir === 'out' ? 'Output' : 'Input'} ${line || 'off'}` })).join('');
+    panel(box, [['Outputs, above a panel: off, and at each line', all('a', 'out')], ['Inputs, above', all('a', 'in')], ['Below a panel', all('b', 'out')]], (el, PT) => {
+      const side = s => (s.classList.contains('is-a') ? 'a' : 'b'), at = (s, ev) => { const r = s.getBoundingClientRect(); PT.stand(s, PT.lineAt(side(s), (ev.clientY - r.top) * PT.STRIP / r.height)); };
+      el.addEventListener('pointerdown', ev => { const s = ev.target.closest('.pt-mx'); if (!s) return; s.setPointerCapture(ev.pointerId); at(s, ev); const move = e => at(s, e), end = () => { s.removeEventListener('pointermove', move); }; s.addEventListener('pointermove', move); for (const k of ['pointerup', 'pointercancel']) s.addEventListener(k, end, { once: true }); });
+      el.addEventListener('keydown', ev => { const s = ev.target.closest('.pt-mx'), d = { ArrowUp: -1, ArrowDown: 1 }[ev.key]; if (!s || !d) return; ev.preventDefault(); const n = Number(s.getAttribute('aria-valuenow')), below = side(s) === 'b', up = [...Array(11).keys()].sort((a, b) => PT.lineY(below ? 'b' : 'a', a) - PT.lineY(below ? 'b' : 'a', b)), i = up.indexOf(n) + d; if (i >= 0 && i < 11) PT.stand(s, up[i]); });
+    });
+  },
+  pkeys(box) { panel(box, [['Three octaves', root.S88Parts.keys({ low: 48, octaves: 3, w: 74, h: 280, attr: 'data-lib-key', name: 'Keys' })]], el => { const lit = ev => { const k = ev.target.closest('.pt-key'); if (k) { k.classList.add('is-down'); setTimeout(() => k.classList.remove('is-down'), 300); } }; el.addEventListener('click', lit); }); },
+  pplate(box) {
+    const PT = root.S88Parts, word = (t, size, y) => PT.print(t, { x: 12, y, size }), plate = (name, colour, i) => `<div class="pt-plate" style="position:relative;width:120px;height:90px;${PT.plate(colour, i)}"><svg class="pt-ink" aria-hidden="true">${word(name, PT.LABEL, 22)}${word('0123456789', PT.SMALL, 34)}</svg>${PT.screw(12, 78, i)}${PT.screw(108, 78, i + 1)}</div>`;
+    panel(box, [['Plate colours', [['ALUMINIUM', '#dfe3e6'], ['CHAMPAGNE', '#e9dcbd'], ['ICE', '#cfe1ee'], ['MINT', '#cfe6d8'], ['ROSE', '#eed6d3'], ['ANY OTHER', '#9fb3a0']].map(([n, c], i) => plate(n, c, i)).join('')],
+      ['Lettering', `<svg class="pt-ink" style="position:relative;width:240px;height:44px" role="img" aria-label="The whole alphabet">${['ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789 + - . , : / ( ) % &'].map((t, i) => PT.print(t, { x: 2, y: 12 + 16 * i, size: 7 })).join('')}</svg>`]]);
+  },
   patch(box) { const el = h('div.lib-patch'); box.append(el); livePatch(el); },
   net(box) { const el = h('div.lib-patch'); box.append(el); const go = () => liveNet(el); if (window.S88NetSample) go(); else { const s = document.createElement('script'); s.src = 'kit/net-sample.js'; s.onload = go; document.body.append(s); } },
   window(box) { const go = () => root.S88Window.open({ id: 'lib', title: 'REED ON A STRING', icon: 'T_WIND', track: 2, colour: '#D4A000', focus: false, mount: livePatch }); box.append(h('div.lib-row', {}, h('button.p-btn', { onclick: go }, 'OPEN THE WINDOW'))); go(); },

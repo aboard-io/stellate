@@ -7,6 +7,7 @@
 //   F.worn(graph, look)     true: the song wears a look somebody set, and its colours win; sizes, marks and lamps stay
 //   F.dial(module, knob, d) the control's dial with the sort of control the real panel has
 //   F.size / F.dress        a knob's size; its drawing with the cap, the scale and the numerals
+//   F.job / F.hue          the colour of what a brushed panel does; of a control's rendered cap, by what it moves
 //   F.jack / F.sign         a jack's colour; the sign beside it
 //   F.lamps(module)         [{of, at: {node, port}, set, col, kind, stage}]: at, the output it follows; set, a switch's state
 //
@@ -93,6 +94,10 @@ const FACES = [
 // a brushed panel wears a colour for what it does: along its top, and on its knobs and sliders
 const JOBS = /** @type {[RegExp, string][]} */ ([[/^(1004|1023|1045)/, '#1f5fcc'], [/^(1006|1047)/, '#d3322a'], [/^1005/, '#c2660a'], [/^(1003|1033|1046)/, '#1d8a4e'], [/^(1027|1050)/, '#e08a00'], [/^(1016|1036)/, '#7a3fc4']]);
 const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
+// a rendered cap (ui/kit/parts.js) says what it moves, and two that go together share a colour (WIDTH and PULSE). What none of these names has the module's own
+const HUES = /** @type {[RegExp, string][]} */ ([[/^FINE|^LEVEL|^GAIN/, 'white'], [/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/, 'blue'], [/^WIDTH|^PAN|^SAW PULSE/, 'yellow'], [/^PWM|^RES|^DRIVE/, 'orange'], [/^FM|AMT|^MODULATE/, 'violet'],
+  [/^SINE|^LAG|^SPEED|^RELEASE/, 'sky'], [/^TRI|^SUSTAIN/, 'green'], [/^SQUARE|^IN \d/, 'silver'], [/^SAW|^ATTACK/, 'red'], [/^PULSE|^DECAY/, 'yellow'], [/^A\d/, 'red'], [/^B\d/, 'yellow'], [/^[CD]\d/, 'sky']]);
+const hue = (m, name) => { const x = HUES.find(q => q[0].test(name)); return x ? C[x[1]] : job(m); };
 const EMPTY = {}, base = { east: { cap: 'skirt' }, west: { cap: 'dial' } };
 const names = m => (typeof m === 'string' ? m : (m && m.name) || '');
 const styleOf = m => (/^west/.test((m && (m.face || m.like)) || '') ? 'west' : 'east');
@@ -175,5 +180,5 @@ function lamps(m) {
   }
   return out;
 }
-root.S88RackFaces = { of, worn, plate, dial, size, tint, capOf, jack, carries, sign, draw, short, dress, lamps, styleOf, COLOURS: C };
+root.S88RackFaces = { job, hue, of, worn, plate, dial, size, tint, capOf, jack, carries, sign, draw, short, dress, lamps, styleOf, COLOURS: C };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -170,9 +170,19 @@ function openTag(kind, o, s, cls) {
   return { label, text, size, open: `<div class="hw-ctl ${cls} hw-sz-${size} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(o.name || label)}"${kind === 'slider' ? ` aria-orientation="${o.vertical === false ? 'horizontal' : 'vertical'}"` : ''} aria-valuemin="${s.min}" aria-valuemax="${s.max}" aria-valuenow="${s.val}" aria-valuetext="${esc(text)}"${o.disabled ? ' aria-disabled="true"' : ''} data-hw-${kind}="1" data-hw-skin="${skin.id}" data-hw-size="${size}" data-hw-min="${s.min}" data-hw-max="${s.max}" data-hw-step="${s.step}" data-hw-def="${s.def}" data-hw-bipolar="${s.bipolar ? '1' : '0'}" data-hw-curve="${s.curve}" data-hw-notches="${s.notches}" data-hw-unit="${esc(s.unit)}"${style ? ` style="${style}"` : ''} title="${esc(o.tip || o.name || label)}. Drag; Shift is fine. Double-click resets. Type a value."${attrsOf(o)}>` };
 }
 
+// PART: the same control as a picture of a real one (ui/kit/parts.js), its cap any colour. Its element says all the same things.
+const PT = () => root.S88Parts;
+/** o drawn by ui/kit/parts.js: its KIND, with the opening tag of every control */
+function rendered(kind, o) {
+  const s = readSpec(o); s.u = normFor(s.val, s.min, s.max, s.curve);
+  return PT()[kind](o, s, (style, attrs) => { const t = openTag(kind, Object.assign({}, o, { style: style + (o.style || ''), attrs: Object.assign({}, o.attrs, attrs) }), s, 'pt-ctl pt-' + kind); s.text = t.text; return t.open; });
+}
+
 /** a knob. o: skin, size (sm, md, lg), label, name (its spoken name, when the label is short), min, max, step, value, def,
- * unit, valueText, curve, bipolar, stepped, accent, disabled, mod ({lo, hi, now}, places 0..1), attrs */
+ * unit, valueText, curve, bipolar, stepped, accent, disabled, mod ({lo, hi, now}, places 0..1), attrs; and for a picture of
+ * one, part: true with cap, line, r, ends (ui/kit/parts.js) */
 function renderKnobHtml(opts) {
+  if (opts && opts.part && PT()) return rendered('knob', opts);
   const o = opts || {}, s = readSpec(o), t = openTag('knob', o, s, 'hw-knob'), g = SIZES[t.size], c = g.px / 2, u = normFor(s.val, s.min, s.max, s.curve);
   const track = s.notches ? notches(g, s.notches, 0, 1) : arcPathFor(c, c, g.ring, FROM, -FROM);
   const width = s.notches ? g.tick : g.w, m = o.mod, dot = m && polar(c, c, g.ring, angle(m.now ?? u));
@@ -194,6 +204,7 @@ function scalePath(s, size, vertical) {
 
 /** a slider: the knob's options, vertical (false: across) and length (px; an across one fills its box) */
 function renderSliderHtml(opts) {
+  if (opts && opts.part && PT() && opts.vertical !== false) return rendered('slider', opts);
   const o = opts || {}, s = readSpec(o), vertical = o.vertical !== false, len = o.length ? `--sl-len:${Number(o.length)}px;` : '';
   const u = normFor(s.val, s.min, s.max, s.curve), t = openTag('slider', Object.assign({}, o, { style: len + fillStyle(s.origin, u) }), s, vertical ? 'hw-slider hw-sl-v' : 'hw-slider hw-sl-h'), m = o.mod;
   return `${t.open}<span class="hw-lbl hw-sl-lbl">${esc(t.label)}</span><span class="hw-sl-body"><span class="hw-sl-rail"><svg class="hw-sl-marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${scalePath(s, t.size, vertical)}"/></svg><span class="hw-sl-slot"></span><span class="hw-sl-fill"></span>${m ? `<span class="hw-sl-mod" style="--a:${m.lo};--n:${m.hi - m.lo}"></span>` : ''}<span class="hw-sl-cap"></span></span></span><span class="hw-val hw-sl-val">${esc(t.text)}</span></div>`;
@@ -201,6 +212,7 @@ function renderSliderHtml(opts) {
 
 /** a switch of two states: a short slot with its cap at one end */
 function renderToggleHtml(opts) {
+  if (opts && opts.part && PT()) return PT().toggle(opts);
   const o = opts || {}, skin = getSkin(o.skin), isOn = !!o.on, label = o.label != null ? String(o.label) : '';
   const text = o.valueText != null ? String(o.valueText) : (isOn ? (o.onLabel ?? 'ON') : (o.offLabel ?? 'OFF'));
   return `<button type="button" class="hw-toggle hw-tog-${o.style || skin.toggleStyle || 'bat'} hw-skin-${skin.id}${isOn ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${isOn}"${o.name ? ` aria-label="${esc(o.name)}: ${esc(text)}"` : ''} title="${esc(label)}: ${esc(text)}"${attrsOf(o)}><span class="hw-lbl hw-tog-lbl">${esc(label)}</span><span class="hw-tog-body"><span class="hw-tog-cap"></span></span><span class="hw-val hw-tog-val">${esc(text)}</span></button>`;
@@ -239,17 +251,19 @@ function updateKnobElement(el, nextVal, displayTxt) {
     el.style.setProperty('--p', u.toFixed(4));
     el.style.setProperty('--a', Math.min(s.origin, u).toFixed(4));
     el.style.setProperty('--n', Math.abs(u - s.origin).toFixed(4));
-  } else {
+  } else if (!el.dataset.r) {
     const g = SIZES[el.dataset.hwSize] || SIZES.md, c = g.px / 2;
     el.querySelector('.hw-knob-rotor')?.setAttribute('transform', `rotate(${angle(u).toFixed(1)} ${c} ${c})`);
     el.querySelector('.hw-knob-arc')?.setAttribute('d', valuePath(g, s, u));
   }
+  if (el.classList.contains('pt-ctl')) PT().put(el, s, u, text);
   const valEl = el.querySelector('.hw-val');
   if (valEl && valEl.textContent !== text) valEl.textContent = text;
 }
 
 /** where a route has moved a control: the reach lo to hi and the place now, 0..1; without them, no route */
 function updateMod(el, lo, hi, now) {
+  if (el.dataset.r) { PT().move(el, lo, hi, now); return; }
   const old = el.querySelectorAll('.hw-knob-mod, .hw-knob-now, .hw-sl-mod');
   if (lo == null) { old.forEach(x => x.remove()); return; }
   if (!old.length && el.dataset.hwSlider) el.querySelector('.hw-sl-fill').insertAdjacentHTML('afterend', '<span class="hw-sl-mod"></span>');
@@ -275,6 +289,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 function bindControl(el, onChange) {
   if (el._hwBound) return;
   el._hwBound = true;
+  if (el.classList.contains('pt-ctl')) PT().show(el);
   let changed = false, rest = 0, mark = null; // (mark: the song's last undo step before this change)
   const off = () => el.getAttribute('aria-disabled') === 'true';
   const put = (v, done) => updateKnobElement(el, v, onChange ? onChange(el, v, { done }) : null);
