@@ -1,5 +1,5 @@
-// THE TAPE TABLE in the song (docs/TAPE-TABLE.md): its settings read, its reels made and handed to the engine
-// (TapeTable.h), and the tape kept with the song: the take as it was recorded, and the worn tape as it is.
+// THE TAPE WARREN in the song (docs/TAPE-WARREN.md): its settings read, its reels made and handed to the engine
+// (TapeWarren.h), and the tape kept with the song: the take as it was recorded, and the worn tape as it is.
 #include "Studio.h"
 #include <algorithm>
 #include <cmath>
@@ -20,7 +20,7 @@ void tapeFromJson(Song& s, const Json& j) {
     s.table = TapeRoute {};
     if (!j.isObject()) return;
     TapeRoute& r = s.table;
-    TableSettings& t = r.set;
+    WarrenSettings& t = r.set;
     t.on = j["on"].integer(1) != 0;
     t.run = j["run"].integer(1) != 0;
     t.always = j["always"].integer(1) != 0;
@@ -62,8 +62,8 @@ void tapeFromJson(Song& s, const Json& j) {
 }
 
 // the loop the settings ask for, in frames; steps: its length in sixteenths (0 by the clock)
-long Studio::tableFrames(double& steps) const {
-    const Json& j = doc["tapeTable"];
+long Studio::warrenFrames(double& steps) const {
+    const Json& j = doc["tapeWarren"];
     const double sr = eng->sampleRate();
     double secs = 0;
     steps = 0;
@@ -79,7 +79,7 @@ long Studio::tableFrames(double& steps) const {
 void Studio::sendReel(int act, std::unique_ptr<TapeReel> r) {
     // the reels the engine has done with go
     const unsigned seen = eng->tableSeen.load(std::memory_order_acquire);
-    const TapeReel *a = eng->tapeTable().holds.load(), *b = eng->tapeTable().waits.load();
+    const TapeReel *a = eng->tapeWarren().holds.load(), *b = eng->tapeWarren().waits.load();
     tapeReels.erase(std::remove_if(tapeReels.begin(), tapeReels.end(), [&](const auto& q) { return int(seen - q.first) >= 0 && q.second.get() != a && q.second.get() != b; }), tapeReels.end());
     Command c { Command::Table, act };
     c.u = ++tapeSeq ? tapeSeq : ++tapeSeq;
@@ -87,16 +87,16 @@ void Studio::sendReel(int act, std::unique_ptr<TapeReel> r) {
     eng->command(c);
 }
 
-bool Studio::tableAct(const std::string& act) {
+bool Studio::warrenAct(const std::string& act) {
     static const char* const ACTS[] = { "RECORD", "DUB", "ERASE", "RESTART", "CLEAR" };
     const int a = indexOf(ACTS, act, -1);
-    if (a < 0 || !doc["tapeTable"].isObject()) return false;
+    if (a < 0 || !doc["tapeWarren"].isObject()) return false;
     if (a != TA_RECORD) { sendReel(a, nullptr); if (a == TA_CLEAR) { tapeMedia = tapeWorn = 0; tapeKept = -1; } return true; }
     double steps = 0;
-    std::unique_ptr<TapeReel> r(TapeReel::make(tableFrames(steps)));
+    std::unique_ptr<TapeReel> r(TapeReel::make(warrenFrames(steps)));
     if (!r) return false;
     r->steps = steps;
-    r->speed = std::clamp(doc["tapeTable"]["speed"].num(19.05), 2., 80.);
+    r->speed = std::clamp(doc["tapeWarren"]["speed"].num(19.05), 2., 80.);
     sendReel(TA_RECORD, std::move(r));
     return true;
 }
@@ -105,9 +105,9 @@ namespace {
 int16_t to16(float v) { return int16_t(std::lround(std::clamp(v, -1.f, 1.f) * 32767)); }
 }
 
-bool Studio::tablePut(int id, long before, double steps) {
+bool Studio::warrenPut(int id, long before, double steps) {
     const Media* m = med.find(id);
-    if (!m || !m->take || !doc["tapeTable"].isObject()) return false;
+    if (!m || !m->take || !doc["tapeWarren"].isObject()) return false;
     const double sr = eng->sampleRate();
     const std::vector<float> x = takeFrames(m->take, int(std::lround(sr)), size_t(sr * tapeSecsMost) + size_t(std::max(0L, before)));
     before = std::clamp(before, 0L, long(x.size() / 2) - 1);
@@ -116,10 +116,10 @@ bool Studio::tablePut(int id, long before, double steps) {
     if (!r) return false;
     for (long i = 0; i < 2 * n; ++i) r->take[i] = to16(x[size_t(2 * before + i)]);
     r->steps = steps > 0 ? steps : 0;
-    r->speed = std::clamp(doc["tapeTable"]["speed"].num(19.05), 2., 80.);
-    r->seed = uint32_t(std::clamp(doc["tapeTable"]["seed"].integer(88), 0, 65535));
+    r->speed = std::clamp(doc["tapeWarren"]["speed"].num(19.05), 2., 80.);
+    r->seed = uint32_t(std::clamp(doc["tapeWarren"]["seed"].integer(88), 0, 65535));
     if (before > 0) { // (as long a splice as the table is set to)
-        const long cut = std::min(before, TapeReel::spliceFrames(n, std::lround(std::clamp(doc["tapeTable"]["cut"].num(0.03), 0.005, 2.) * sr)));
+        const long cut = std::min(before, TapeReel::spliceFrames(n, std::lround(std::clamp(doc["tapeWarren"]["cut"].num(0.03), 0.005, 2.) * sr)));
         r->join(x.data() + 2 * (before - cut), cut);
     }
     r->fresh();
@@ -129,12 +129,12 @@ bool Studio::tablePut(int id, long before, double steps) {
     return true;
 }
 
-bool Studio::syncTable(bool saving) {
-    TapeReel* r = eng->tapeTable().holds.load();
+bool Studio::syncWarren(bool saving) {
+    TapeReel* r = eng->tapeWarren().holds.load();
     if (!r || int(eng->tableSeen.load(std::memory_order_acquire) - tapeSeq) < 0 || !r->full) return true;
     const Status st = eng->status();
-    if (st.table.state != TS_PLAY || st.table.dub || eng->tapeTable().waits.load()) return true;
-    if (doc["tapeTable"]["arm"].num(-1) >= 0) return true; // (the song makes this tape itself, each time it is played)
+    if (st.table.state != TS_PLAY || st.table.dub || eng->tapeWarren().waits.load()) return true;
+    if (doc["tapeWarren"]["arm"].num(-1) >= 0) return true; // (the song makes this tape itself, each time it is played)
     const double sr = eng->sampleRate();
     std::vector<float> x;
     if (const unsigned made = r->made.load(); made != r->saved) {
@@ -170,10 +170,10 @@ bool Studio::syncTable(bool saving) {
     return true;
 }
 
-Json Studio::tableTape() const {
-    const TapeReel* r = eng->tapeTable().holds.load();
-    if (tapeMedia <= 0) return doc["tapeTable"]["tape"];
-    if (!r || int(eng->tableSeen.load(std::memory_order_acquire) - tapeSeq) < 0) return doc["tapeTable"]["tape"];
+Json Studio::warrenTape() const {
+    const TapeReel* r = eng->tapeWarren().holds.load();
+    if (tapeMedia <= 0) return doc["tapeWarren"]["tape"];
+    if (!r || int(eng->tableSeen.load(std::memory_order_acquire) - tapeSeq) < 0) return doc["tapeWarren"]["tape"];
     Json o = Json::object();
     o.set("media", tapeMedia);
     o.set("steps", r->steps); o.set("speed", std::round(r->speed * 1000) / 1000); o.set("splice", double(r->splice) / double(r->n)); o.set("seed", double(r->seed));
@@ -185,24 +185,24 @@ Json Studio::tableTape() const {
             Json a = Json::array(), b = Json::array();
             for (int k = 0; k < tapeThings; ++k) { a.push(r->spun[k]); b.push(r->swung[k]); }
             o.set("spun", std::move(a)); o.set("swung", std::move(b));
-        } else for (const char* key : { "at", "spun", "swung" }) if (doc["tapeTable"]["tape"].has(key)) o.set(key, doc["tapeTable"]["tape"][key]);
+        } else for (const char* key : { "at", "spun", "swung" }) if (doc["tapeWarren"]["tape"].has(key)) o.set(key, doc["tapeWarren"]["tape"][key]);
     }
     return o;
 }
 
 // the song's tape into the engine: one it does not have, loaded; one the song had and has no longer, off the table
 void Studio::tableFromSong(const Json& old) {
-    const Json& j = doc["tapeTable"];
+    const Json& j = doc["tapeWarren"];
     if (!j.isObject()) {
-        if (old["tapeTable"].isObject() || tapeMedia > 0) { sendReel(TA_CLEAR, nullptr); tapeMedia = tapeWorn = 0; tapeKept = -1; }
+        if (old["tapeWarren"].isObject() || tapeMedia > 0) { sendReel(TA_CLEAR, nullptr); tapeMedia = tapeWorn = 0; tapeKept = -1; }
         return;
     }
     const double sr = eng->sampleRate();
     if (j["arm"].num(-1) >= 0) { // the song's own take: a blank reel waiting for its bar
         double steps = 0;
-        const long n = tableFrames(steps);
+        const long n = warrenFrames(steps);
         const TapeReel* r = !tapeReels.empty() ? tapeReels.back().second.get() : nullptr;
-        if (r && r->n == n && r->steps == steps && old["tapeTable"]["arm"].num(-1) >= 0) return;
+        if (r && r->n == n && r->steps == steps && old["tapeWarren"]["arm"].num(-1) >= 0) return;
         std::unique_ptr<TapeReel> fresh(TapeReel::make(n));
         if (!fresh) return;
         fresh->steps = steps;
@@ -214,7 +214,7 @@ void Studio::tableFromSong(const Json& old) {
     const Json& e = j["tape"];
     const int id = e.isObject() ? int(e["media"].integer(0)) : 0;
     if (id <= 0) { // (the step before its recording, or another song with a bare table)
-        const Json& was = old["tapeTable"]["tape"];
+        const Json& was = old["tapeWarren"]["tape"];
         if (tapeMedia > 0 && was.isObject() && was["media"].integer(0) == tapeMedia) { sendReel(TA_CLEAR, nullptr); tapeMedia = tapeWorn = 0; tapeKept = -1; }
         return;
     }

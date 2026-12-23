@@ -108,13 +108,13 @@ public:
     // (61.5) the loops saved with the song: each loop whose frames settled since last time a take in the media store (its
     // own id, kept from save to save); song.loops as they are now (the screen writes them into its song; the plugin's
     // state saves them); the takes they are (kept as the song's)
-    // ---- THE TAPE TABLE (StudioTape.cpp): RECORD, OVERDUB, ERASE, RESTART, CLEAR; a take of the media store put on it, its
+    // ---- THE TAPE WARREN (StudioTape.cpp): RECORD, OVERDUB, ERASE, RESTART, CLEAR; a take of the media store put on it, its
     // first `before` frames what came just before it (the splice's other half); how it is now, kept with the song (its
-    // take when there is a new one; saving: the worn tape too), and song.tapeTable.tape as that is
-    bool tableAct(const std::string& act);
-    bool tablePut(int media, long before, double steps);
-    bool syncTable(bool saving = false); // false: no room for the worn tape
-    Json tableTape() const;
+    // take when there is a new one; saving: the worn tape too), and song.tapeWarren.tape as that is
+    bool warrenAct(const std::string& act);
+    bool warrenPut(int media, long before, double steps);
+    bool syncWarren(bool saving = false); // false: no room for the worn tape
+    Json warrenTape() const;
     std::set<int> tableTakes() const { std::set<int> s; for (int m : { tapeMedia, tapeWorn }) if (m > 0) s.insert(m); return s; }
     void syncLoops(bool saving = false);
     Json loopsJson() const;
@@ -192,7 +192,7 @@ private:
     unsigned tapeSeq = 0;
     int tapeMedia = 0, tapeWorn = 0;       // the takes that hold the tape as recorded and as it is
     double tapeKept = -1;                  // how far it had run when the worn one was written
-    long tableFrames(double& steps) const; // the loop the settings ask for
+    long warrenFrames(double& steps) const; // the loop the settings ask for
     void sendReel(int act, std::unique_ptr<TapeReel> r);
     void tableFromSong(const Json& old);
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };

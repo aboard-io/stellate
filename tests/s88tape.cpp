@@ -1,5 +1,5 @@
-// The Tape Table (docs/TAPE-TABLE.md), driven with no engine.
-#include "../src/stellate88/TapeTable.h"
+// The Tape Warren (docs/TAPE-WARREN.md), driven with no engine.
+#include "../src/stellate88/TapeWarren.h"
 #include <algorithm>
 #ifdef NDEBUG
 #undef NDEBUG
@@ -20,8 +20,8 @@ static double db(double v) { return 20 * std::log10(std::max(v, 1e-9)); }
 
 // a table on a clock: 120 a minute, 6000 samples a sixteenth
 struct Rig {
-    TapeTable t;
-    TableSettings s;
+    TapeWarren t;
+    WarrenSettings s;
     std::vector<std::unique_ptr<TapeReel>> reels;
     std::vector<float> L, R;
     double at = 0, sps = 6000;
@@ -37,7 +37,7 @@ struct Rig {
             for (int i = 0; i < m; ++i) { a[size_t(i)] = b[size_t(i)] = 0; if (in) in(made + i, a[size_t(i)], b[size_t(i)]); }
             const size_t z = L.size();
             L.resize(z + size_t(m)); R.resize(z + size_t(m));
-            TapeTable::Ctx c { playing, at, sps, m, SR };
+            TapeWarren::Ctx c { playing, at, sps, m, SR };
             t.play(c, s, L.data() + z, R.data() + z);
             t.record(c, s, a.data(), b.data());
             if (playing) at += m / sps;

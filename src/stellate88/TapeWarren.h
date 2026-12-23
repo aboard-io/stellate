@@ -1,4 +1,4 @@
-// THE TAPE TABLE (docs/TAPE-TABLE.md): one closed loop of tape strung round a table, past things that wear it. The tape
+// THE TAPE WARREN (docs/TAPE-WARREN.md): one closed loop of tape strung round a table, past things that wear it. The tape
 // is a thing with a memory: every place along it keeps its own magnetism, oxide, roughness, stretch and dirt, and what
 // stands in its path changes the place that is passing, and no other.
 //   A place is a frame of the reel. The place under a point of the path is where the tape has run to, less the way there:
@@ -18,7 +18,7 @@
 
 namespace s88 {
 
-constexpr int tapeHeads = 4, tapeThings = 8;
+constexpr int tapeHeads = 4, tapeThings = 16;
 constexpr double tapeSecsMost = 240; // the longest loop: 45 m at 19 cm/s. A reel takes 13 bytes a frame (150 MB at 48 kHz)
 constexpr int tapeCell = 64;         // the frames that share one patch of oxide (a quarter of a millimetre at 19 cm/s)
 
@@ -38,7 +38,7 @@ struct TapeThing {
     float turn = 0, spin = 0;         // which side of the log faces the tape (turns), and its motor (turns a minute)
     float strength = 0.5f, dist = 1, period = 4, swing = 3; // a magnet: its pull, cm from the tape, seconds a swing, cm each way
 };
-struct TableSettings {
+struct WarrenSettings {
     bool on = false, run = true, always = true, hold = false; // always: it turns with the song stopped too
     bool bars = true;       // its length keeps to the song's bars; else it runs by its own speed
     float speed = 19.05f;   // cm a second
@@ -79,7 +79,7 @@ struct TapeReel {
     std::atomic<unsigned> made { 0 }; // counts its takes and layers; saved: the last of them kept with the song (whoever saves it)
     unsigned saved = 0;
     // The whole reel is changed at once by a new epoch: a place of an earlier one is made what it should be when something
-    // comes to it (TapeTable::touch). lazy says what: 0 blank and new, 1 blank and as worn as it was, 2 as recorded
+    // comes to it (TapeWarren::touch). lazy says what: 0 blank and new, 1 blank and as worn as it was, 2 as recorded
     uint32_t epoch = 1;
     int lazy = 0;
     double gone = 0;          // the oxide lost, in cells of one side
@@ -104,7 +104,7 @@ struct TapeStatus {
     bool dub = false;
 };
 
-class TapeTable {
+class TapeWarren {
 public:
     struct Ctx {
         bool playing = false;
@@ -115,8 +115,8 @@ public:
     void prepare(double sr, int maxBlock); // (off the audio thread)
     // RECORD, LOAD and ARM hand a reel over; the one before is done with once current() is the new one
     void act(int a, TapeReel* r = nullptr);
-    void play(const Ctx& c, const TableSettings& s, float* outL, float* outR); // added in
-    void record(const Ctx& c, const TableSettings& s, const float* inL, const float* inR);
+    void play(const Ctx& c, const WarrenSettings& s, float* outL, float* outR); // added in
+    void record(const Ctx& c, const WarrenSettings& s, const float* inL, const float* inR);
     void status(TapeStatus& out) const;
     const TapeReel* current() const { return reel; }
     std::atomic<TapeReel*> holds { nullptr }, waits { nullptr }; // (what the audio thread still has)
@@ -172,13 +172,13 @@ private:
 
     void touch(int c);
     int cellOf(long i) const { const int c = int(i / tapeCell); return c < reel->cells ? c : reel->cells - 1; }
-    void fill(int h, Reader& r, int slot, long place, const TableSettings& s, int before, bool ghost);
-    void readAt(int h, Reader& r, double w, const TableSettings& s, int before, bool ghost, float& l, float& rr);
-    void wear(const TableSettings& s, int k, long c);
-    void begin(int i, const TableSettings& s);
+    void fill(int h, Reader& r, int slot, long place, const WarrenSettings& s, int before, bool ghost);
+    void readAt(int h, Reader& r, double w, const WarrenSettings& s, int before, bool ghost, float& l, float& rr);
+    void wear(const WarrenSettings& s, int k, long c);
+    void begin(int i, const WarrenSettings& s);
     void jump(double to);
     void take(TapeReel* r); // the reel on the table is this one now
-    static int first(const TableSettings& s) { for (int h = 0; h < tapeHeads; ++h) if (s.heads[h].kind == TH_PLAY) return h; return -1; }
+    static int first(const WarrenSettings& s) { for (int h = 0; h < tapeHeads; ++h) if (s.heads[h].kind == TH_PLAY) return h; return -1; }
     float slipAt(double u) const;
 };
 

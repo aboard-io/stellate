@@ -56,6 +56,9 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     med.put(std::move(m));
     ++mediaVer;
     publish();
+    // the song's tape, or that tape as worn, come back from storage after the song itself: on the page now
+    const Json& tape = doc["tapeWarren"]["tape"];
+    if (tape.isObject() && (tape["media"].integer(0) == id || tape["worn"].integer(0) == id)) { tapeMedia = tapeWorn = 0; tapeKept = -1; tableFromSong(Json()); }
     return id;
 }
 

@@ -1,5 +1,5 @@
-// The Tape Table's engine: TapeTable.h says what it is.
-#include "TapeTable.h"
+// The Tape Warren's engine: TapeWarren.h says what it is.
+#include "TapeWarren.h"
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
@@ -145,7 +145,7 @@ void TapeReel::join(const float* before, long frames) {
 }
 
 // ---------------------------------------------------------------- the table
-float TapeTable::bark(int kind, double turn, int side) {
+float TapeWarren::bark(int kind, double turn, int side) {
     if (kind < TT_PINE || kind > TT_OAK) return 0;
     const double x = (turn - std::floor(turn)) * Barks::N;
     const int i = int(x) % Barks::N;
@@ -153,7 +153,7 @@ float TapeTable::bark(int kind, double turn, int side) {
     return h[i] + (h[(i + 1) % Barks::N] - h[i]) * float(x - std::floor(x));
 }
 
-void TapeTable::prepare(double rate_, int block) {
+void TapeWarren::prepare(double rate_, int block) {
     sr = rate_; maxBlock = std::max(1, block);
     barks();
     // the gap loss exp(-w t) as an even filter: its transform over the band, cut off at R and brought back to one at the bottom
@@ -182,7 +182,7 @@ void TapeTable::prepare(double rate_, int block) {
     for (auto& t : Th) t = ThingRt {};
 }
 
-void TapeTable::act(int a, TapeReel* r) {
+void TapeWarren::act(int a, TapeReel* r) {
     switch (a) {
     case TA_RECORD:
         if (!r) return;
@@ -212,7 +212,7 @@ void TapeTable::act(int a, TapeReel* r) {
     }
 }
 
-void TapeTable::take(TapeReel* r) {
+void TapeWarren::take(TapeReel* r) {
     reel = r; next = nullptr;
     holds.store(r); waits.store(nullptr);
     dub = false; dubGain = 0; aligned = false; recLeft = 0; recFrom = -1; edgeLeft = 0; dip = 0; after = -1;
@@ -222,7 +222,7 @@ void TapeTable::take(TapeReel* r) {
 }
 
 // a place of an earlier epoch is made what it should be the first time anything comes to it
-void TapeTable::touch(int c) {
+void TapeWarren::touch(int c) {
     TapeCell& q = reel->cell[c];
     if (q.epoch == reel->epoch) return;
     const long a = long(c) * tapeCell, b = c + 1 == reel->cells ? reel->n : a + tapeCell;
@@ -232,7 +232,7 @@ void TapeTable::touch(int c) {
     q.epoch = reel->epoch;
 }
 
-float TapeTable::slipAt(double u) const {
+float TapeWarren::slipAt(double u) const {
     const double x = u / tapeCell - 0.5;
     const int nc = reel->cells;
     int c = int(std::floor(x));
@@ -243,7 +243,7 @@ float TapeTable::slipAt(double u) const {
 }
 
 // what head h hears at one place: the magnetism there and round it, through the gap and by the oxide left
-void TapeTable::fill(int h, Reader& r, int slot, long i, const TableSettings& s, int before, bool ghost) {
+void TapeWarren::fill(int h, Reader& r, int slot, long i, const WarrenSettings& s, int before, bool ghost) {
     const TapeReel& T = *reel;
     const int nc = T.cells;
     const double x = double(i) / tapeCell - 0.5;
@@ -312,7 +312,7 @@ void TapeTable::fill(int h, Reader& r, int slot, long i, const TableSettings& s,
     }
 }
 
-void TapeTable::readAt(int h, Reader& r, double w, const TableSettings& s, int before, bool ghost, float& l, float& rr) {
+void TapeWarren::readAt(int h, Reader& r, double w, const WarrenSettings& s, int before, bool ghost, float& l, float& rr) {
     const long n = reel->n;
     w = wrapped(w, double(n));
     long i = long(w);
@@ -352,7 +352,7 @@ void TapeTable::readAt(int h, Reader& r, double w, const TableSettings& s, int b
 }
 
 // thing k has patch c of the tape against it
-void TapeTable::wear(const TableSettings& s, int k, long c) {
+void TapeWarren::wear(const WarrenSettings& s, int k, long c) {
     TapeReel& T = *reel;
     const TapeThing& g = s.things[k];
     ThingRt& q = Th[k];
@@ -394,7 +394,7 @@ void TapeTable::wear(const TableSettings& s, int k, long c) {
     p.slip = std::clamp(p.slip + 5.f * q.press * g.rough * roundNoise(T.seed * 17 + lap * 3 + uint32_t(k), (c + 0.5) / T.cells, knots), -900.f, 900.f);
 }
 
-void TapeTable::jump(double to) {
+void TapeWarren::jump(double to) {
     TapeReel& T = *reel;
     posOld = T.pos;
     T.pos = wrapped(to, double(T.n));
@@ -404,7 +404,7 @@ void TapeTable::jump(double to) {
 }
 
 // the capture starts at sample i: at the place the first playing head stands on, so what is played in time is heard back in time
-void TapeTable::begin(int i, const TableSettings& s) {
+void TapeWarren::begin(int i, const WarrenSettings& s) {
     if (next) take(next);
     TapeReel& T = *reel;
     ++T.epoch; T.lazy = 0; T.gone = 0;
@@ -417,7 +417,7 @@ void TapeTable::begin(int i, const TableSettings& s) {
     edgeLeft = double(T.n) + 4;
 }
 
-void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* outR) {
+void TapeWarren::play(const Ctx& c, const WarrenSettings& s, float* outL, float* outR) {
     recFrom = -1;
     std::fill_n(fbL.data(), c.n, 0.f);
     std::fill_n(fbR.data(), c.n, 0.f);
@@ -491,7 +491,7 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
             if (!q.placed) { q.placed = true; q.at = g.at; q.press = g.press; q.cell = -1; }
             q.at = wrapped(q.at + nearer(g.at - q.at, 1) * glide, 1);
             q.press += (g.press - q.press) * glide;
-            if (!capturing && s.on) {
+            if (!capturing && s.on && !s.hold) { // (held, the logs and the magnets rest too)
                 if (g.kind == TT_MAGNET) T.swung[k] = wrapped(T.swung[k] + 1 / (std::max(0.05f, g.period) * sr), 1);
                 else T.spun[k] = wrapped(T.spun[k] + g.spin / 60 / sr, 1);
             }
@@ -561,7 +561,7 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
     outPk = std::max(outPk * 0.9f, all);
 }
 
-void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, const float* inR) {
+void TapeWarren::record(const Ctx& c, const WarrenSettings& s, const float* inL, const float* inR) {
     if (!s.on && !active()) return; // (with no tape on it, it still listens: a take's splice is made of what came before)
     float ip = 0;
     const int lead = first(s);
@@ -645,7 +645,7 @@ void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, c
     inPk = std::max(inPk * 0.9f, ip);
 }
 
-void TapeTable::status(TapeStatus& o) const {
+void TapeWarren::status(TapeStatus& o) const {
     o = TapeStatus {};
     o.state = state; o.input = inPk; o.peak = outPk; o.dub = dub;
     if (!reel) return;
@@ -660,7 +660,7 @@ void TapeTable::status(TapeStatus& o) const {
     for (int k = 0; k < tapeThings; ++k) { o.turns[k] = float(T.spun[k]); o.swings[k] = float(T.swung[k]); o.taking[k] = Th[k].took; }
 }
 
-void TapeTable::map(int bins, uint8_t* out) const {
+void TapeWarren::map(int bins, uint8_t* out) const {
     std::memset(out, 0, size_t(bins) * 5);
     if (!reel || state == TS_EMPTY) return;
     const TapeReel& T = *reel;
