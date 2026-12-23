@@ -61,6 +61,21 @@ On 22 December 2026 the owner heard the violin with its wood and called it very 
 
 The tables above and below this section were measured before it.
 
+## Even from note to note, and with each other
+
+Each preset was levelled on one note. The violin's, G4, is 6 dB louder than its typical note, so the whole violin was 6 dB too quiet. The wood also made single notes boom where a low mode sits on them: F#4 on the viola was 13 dB over its typical note, and G2 on the double bass 13. Without the wood no note is more than 4 dB over.
+
+- **Level.** `s88level presets` takes the median of every note in the range for a preset that is one bowed string.
+- **Wood.** `wood.py tame VIOLA 700 2` and `wood.py tame DOUBLEBASS 250 2` hold peaks under 700 and 250 Hz to 2 dB over the trend, and the rest to 5. Half of the wood moved under 0.6 dB.
+
+| Loudness of every key, velocity 100, dB | Violin | Viola | Cello | Double bass |
+| --- | --- | --- | --- | --- |
+| Preset level | -9.9 to -4.2 | -0.2 to -0.6 | 3.1 to 0.4 | 0.1 to 2.8 |
+| Loudest note over the median | 7.9 | 13.3 to 7.2 | 4.9 | 13.2 to 8.8 |
+| Spread (standard deviation) | 3.4 | 3.9 to 2.5 | 3.3 | 4.1 to 2.8 |
+
+The violin above C#6 is still about 5 dB under its median. It has not been compared with the recordings.
+
 ## Connected strokes
 
 These work on all four instruments.

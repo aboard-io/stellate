@@ -2,7 +2,7 @@
 // track against track. Measures through the engine itself (the master section out of the way, the trim's drive
 // and resonance compensation in), so what it measures is what plays.
 //
-//   build/s88level presets [ui] [--write]   every patch at C3 (or at the preset's own `home`; a wind in its own range: home()), velocity 100 (held two seconds); every kit's eight pads
+//   build/s88level presets [ui] [--write]   every patch at C3 (or at the preset's own `home`; a wind in its own range: home(); a bowed string over its whole range: everyNote()), velocity 100 (held two seconds); every kit's eight pads
 //                                           in turn; its loudness is the loudest 400 ms (momentary LUFS), fair to a
 //                                           pluck and a pad alike. --write trims each preset to the target: the trim
 //                                           in dB is its `level` field and its patch.gain (every pad's, on a kit), which
@@ -77,6 +77,17 @@ int home(const Json& patch) {
     if (type == "PHYS" && (wave == 13 || wave == 15)) return 60; // accordion, harmonium
     return 48;
 }
+// A bowed string's wood makes one note 6 dB louder than the next, so one note is no measure of it (the violin's home, G4, had
+// the whole violin 6 dB too quiet): these are levelled on the median of every note in their range. Lowest and highest key; none: { 0, -1 }
+std::pair<int, int> everyNote(const Json& patch) {
+    const Json& op = patch["ops"][size_t(0)];
+    if (op["type"].str("") != "PHYS") return { 0, -1 };
+    for (size_t i = 1; i < patch["ops"].size(); ++i) if (patch["ops"][i]["type"].str("OFF") != "OFF") return { 0, -1 }; // (several at once, as a quartet: its home)
+    switch (int(op["wave"].num(0))) {
+        case 9: return { 55, 93 }; case 10: return { 48, 84 }; case 11: return { 36, 72 }; case 12: return { 28, 60 }; // violin, viola, cello, double bass
+        default: return { 0, -1 };
+    }
+}
 // tagged "spoken", with words of its own: levelled on them (a whisper's held vowel is nearly nothing, its words are not)
 bool speaks(const Json& item) {
     if (!item["lyric"].isString() || !item["tags"].isArray()) return false;
@@ -96,6 +107,15 @@ struct Measure {
     // holds a vowel, as a song's long notes do); its largest
     // sample in `peak` (dBFS)
     double preset(const Json& item, double* peak = nullptr) const {
+        const auto [low, high] = item["kit"].isArray() ? std::pair<int, int> { 0, -1 } : everyNote(item["patch"]);
+        if (high < low) return at(item, int(item["home"].num(home(item["patch"]))), peak);
+        std::vector<double> loud;
+        double top = -200;
+        for (int n = low; n <= high; ++n) { double p = -200; loud.push_back(at(item, n, &p)); top = std::max(top, p); }
+        if (peak) *peak = top;
+        return median(loud);
+    }
+    double at(const Json& item, int n, double* peak) const {
         auto st = fresh();
         const bool kit = item["kit"].isArray();
         bool ok = false;
@@ -112,7 +132,7 @@ struct Measure {
         e.process(L.data(), R.data(), nullptr, BLOCK);
         auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); for (int i = 0; i < BLOCK; ++i) top = std::max({ top, std::fabs(L[size_t(i)]), std::fabs(R[size_t(i)]) }); } };
         if (kit) for (int p = 0; p < 8; ++p) { e.noteOn(0, p, 100); run(0.3); }
-        else { const int n = int(item["home"].num(home(item["patch"]))); e.noteOn(0, n, 100); run(2.0); e.noteOff(0, n); run(0.4); } // (two seconds: a slow pad is at its loudest)
+        else { e.noteOn(0, n, 100); run(2.0); e.noteOff(0, n); run(0.4); } // (two seconds: a slow pad is at its loudest)
         if (peak) *peak = 20 * std::log10(double(top) + 1e-10);
         return mm.result().momentaryMax; // the loudest 400 ms: fair to a pluck and a pad alike
     }
