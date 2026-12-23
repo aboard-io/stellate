@@ -25,6 +25,7 @@ try {
   await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=tanpura]').click(); assert.equal((await st()).preset, 'tanpura'); assert.equal(await p.locator('.dl-pop').count(), 0);
   await p.getByRole('radio', {name: 'F#', exact: true}).click(); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 6);
   await p.getByRole('radio', {name: 'F#', exact: true}).focus(); await press('ArrowRight'); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 7);
+  for (const [id, text, shows] of [['v1.ratio', '3/2', '3/2'], ['lfo1.rate', '600', '10.0 min'], ['v1.fine', '1.23', '+1.23ct']]) { const k = p.locator(`[data-ctl="${id}"] [role=slider]`).first(); await k.focus(); await p.keyboard.type(text); await press('Enter'); assert.equal(await k.getAttribute('aria-valuetext'), shows, 'typed ' + id); }
   await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await p.getByText('STOP DRONE').click();
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
 

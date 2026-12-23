@@ -147,6 +147,8 @@ Drag from a voice, or from **OUT** of an insert, to another insert to draw a lin
 
 ### Tuning
 
+To type a value, click a knob and type what its readout would show: `3/2` in **RATIO**, `90 s`, `10 min` or `0.5 Hz` for an LFO, `L30` in **PAN**. A number alone is in the unit the readout shows.
+
 The tuning is the list of pitches that **RATIO** can choose. There are 23, from whole-number ratios to scales from around the world. Each has examples to click under it. Drag the number of a voice along the ruler to move its pitch.
 
 Table: The controls of Drone Lab
@@ -186,7 +188,7 @@ Table: The controls of one voice
 | Waves | 8 cubes | The program | Chooses the family of waves. |
 | Cube, **X**, **Y**, **Z** | Three directions | The program | Chooses the wave by the place of a point. |
 | **RATIO** | The tuning | The program | Sets the pitch as a step of the tuning. |
-| **FINE** | −50 to 50 cents | The program | Tunes the voice a little, which sets how fast it beats. |
+| **FINE** | −50 to 50 cents | The program | Tunes the voice a little, which sets how fast it beats. With Shift it moves by 0.01 cent. |
 | **LEVEL** | 0 to 100% | The program | Sets how loud the voice is. |
 | **PAN** | L100 to R100 | The program | Places the voice from left to right. |
 | **NOISE** | 0 to 100% | The program | Adds noise to the voice. |

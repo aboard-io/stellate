@@ -25,7 +25,7 @@ D.MODULE_KINDS = [['STRING', 'Rings at its pitch, like a string'], ['HOWL', 'Whi
 // a shape (M.LFO_SHAPES; CUBE reads a wave set where x, y, z stand), a free rate (0 is 50 s a cycle, 10.58 an octave, down to
 // D.SLOWEST) or a division of the bar, depth, phase in degrees. Each voice hears an LFO `spread` degrees after the one before
 D.SLOWEST = -48; D.FASTEST = 127; D.RANDOM = [6, 7, 12]; // (SAMPLE & HOLD, SMOOTH RANDOM, GLIDE S&H)
-D.rateOf = secs => Math.round(clamp(-Math.log2(0.02 * secs) * 127 / 12, D.SLOWEST, D.FASTEST) * 10) / 10;
+D.rateAt = secs => clamp(-Math.log2(0.02 * secs) * 127 / 12, D.SLOWEST, D.FASTEST); D.rateOf = secs => Math.round(D.rateAt(secs) * 10) / 10;
 D.lfoSecs = (l, bpm = 120) => l.div ? M()._internal.LFO_DIV_BEATS[l.div] * 60 / bpm : 1 / (0.02 * Math.pow(2, l.rate / 127 * 12));
 D.lfoTime = (l, bpm) => { if (l.div) return M().LFO_DIVS[l.div]; const t = D.lfoSecs(l, bpm); return t >= 90 ? (t / 60).toFixed(1) + ' min' : t >= 10 ? Math.round(t) + ' s' : t > 1 ? t.toFixed(1) + ' s' : (1 / t).toFixed(1 / t < 10 ? 1 : 0) + ' Hz'; };
 const START = [[0, 30], [1, 45], [7, 20], [0, 60], [7, 8], [0, 4], [1, 12], [6, 3], [9, 24], [2, 16], [0, 0.2], [7, 2]];
@@ -57,20 +57,38 @@ D.pitch = (s, v) => { const at = D.root(s) + 12 * Math.log2(D.ratio(s, v)[1]) + 
 D.heard = (s, v) => (s.voices.some(x => x.solo) ? !!v.solo : !v.mute);
 
 // ---------------------------------------------------------------- the controls an LFO can move, by id
-const pct = v => Math.round(v) + '%', st = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)) + 'st';
-const VOICE = { ratio: ['RATIO', 0, null, 1], fine: ['FINE', -50, 50, 0.5, v => (v > 0 ? '+' : '') + v + 'ct', 0], level: ['LEVEL', 0, 100, 1, pct, 80], pan: ['PAN', -100, 100, 1, v => (v ? (v < 0 ? 'L' : 'R') + Math.abs(v) : 'C'), 0], noise: ['NOISE', 0, 100, 1, pct, 0],
-  color: ['COLOUR', 0, 4, 0.05, v => D.COLORS[Math.round(v)], 1], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 40], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 40], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 20],
-  size: ['ORBIT SIZE', 0, 100, 1, v => D.metres(v).toFixed(1) + ' m', 42], stretch: ['ORBIT STRETCH', 0, 95, 1, pct, 45], turn: ['ORBIT FAR END', 0, 360, 5, v => Math.round(v) + '°', 0], tilt: ['ORBIT TILT', -90, 90, 5, v => Math.round(v) + '°', 0],
-  period: ['ORBIT TIME', 0, 100, 1, v => { const t = D.turnSecs(v); return t < 10 ? t.toFixed(1) + ' s' : t < 100 ? Math.round(t) + ' s' : (t / 60).toFixed(1) + ' min'; }, 58], start: ['ORBIT START', 0, 360, 5, v => Math.round(v) + '°', 0] };
-const ORBITS = { speed: ['SPEED', 0, 100, 1, v => { const x = Math.pow(2, (v - 50) / 12.5); return '×' + (x < 1 ? x.toFixed(2) : x.toFixed(1)); }, 50], doppler: ['DOPPLER', 0, 300, 5, pct, 100] };
-const MODULE = { tune: ['TUNE', -36, 36, 1, st, 0], tone: ['TONE', 0, 100, 1, pct, 60], level: ['LEVEL', 0, 100, 1, pct, 50] };
-const LFO = { rate: ['RATE', D.SLOWEST, D.FASTEST, 1, v => D.lfoTime({ rate: v }), 20], depth: ['DEPTH', 0, 100, 1, pct, 100], phase: ['PHASE', 0, 360, 5, v => Math.round(v) + '°', 0], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 0], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 0], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 0] };
+const pct = v => Math.round(v) + '%', st = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(+v.toFixed(2)) + 'st';
+// What a typed text means: read(text, shown) is the control's value, or null. A number alone is in the unit the readout is in,
+// or, where the control cannot go there, in the first of its others that it can (3 at a delay that shows ms is 3 seconds)
+const parse = text => { const m = /^([+-]?(?:\d+\.?\d*|\.\d+))\s*(.*)$/.exec(String(text).trim().replace(/−/g, '-').replace(/^[×x]\s*/i, '').replace(',', '.')); return m && { n: +m[1], unit: m[2].trim() }; };
+const plain = by => text => { const p = parse(text); return p ? p.n * (by || 1) : null; };
+const TIME = [[/^s(ec\w*)?$/i, x => x], [/^ms$/i, x => x / 1000], [/^m(in\w*)?$/i, x => 60 * x], [/^h(rs?|ours?)?$/i, x => 3600 * x], [/^hz$/i, x => 1 / x]];
+const LENGTH = [[/^m(et\w*)?$/i, x => x], [/^cm$/i, x => x / 100], [/^(ft|feet|')$/i, x => 0.3048 * x]];
+const measured = (units, lo, hi, at) => (text, shown) => {
+  const clock = units === TIME && /^(\d+):(\d+(?:\.\d+)?)$/.exec(String(text).trim()); if (clock) return at(clamp(+clock[1] * 60 + +clock[2], lo, hi));
+  const p = parse(text), unit = u => units.find(x => x[0].test(u)); if (!p) return null; if (p.unit) { const u = unit(p.unit); return u ? at(clamp(u[1](p.n), lo, hi)) : null; }
+  const now = unit((parse(shown) || { unit: '' }).unit) || units[0], fits = [now, ...units].find(u => { const x = u[1](p.n); return x >= lo * 0.98 && x <= hi * 1.02; }); return at(clamp((fits || now)[1](p.n), lo, hi));
+};
+const oneOf = list => text => { const t = String(text).trim().toLowerCase(), i = t ? [x => x === t, x => x.startsWith(t), x => x.includes(t)].reduce((at, f) => (at < 0 ? list.findIndex(x => f(String(x).toLowerCase())) : at), -1) : -1, p = parse(text); return i >= 0 ? i : p && !p.unit ? clamp(Math.round(p.n), 0, list.length - 1) : null; };
+D.reads = { plain: plain(), list: oneOf, time: (lo, hi, at) => measured(TIME, lo, hi, at) };
+/** a ratio as it is written: 3/2, 3:2, 1.5, or 702 ct */
+D.ratioOf = text => { const t = String(text).trim().replace(/−/g, '-'), q = /^(\d+(?:\.\d+)?)\s*[/:]\s*(\d+(?:\.\d+)?)$/.exec(t), p = parse(t); if (q) return +q[1] > 0 && +q[2] > 0 ? q[1] / q[2] : null; return !p ? null : /^(ct|c|cents?|¢)$/i.test(p.unit) ? Math.pow(2, p.n / 1200) : !p.unit && p.n > 0 ? p.n : null; };
+const pitched = p => text => { const same = x => String(x).toLowerCase().replace(/−/g, '-').replace(/\s/g, ''), i = p.findIndex(x => same(x[0]) === same(text)), r = i < 0 ? D.ratioOf(text) : null; return i >= 0 ? i : r ? T.nearest({ pitches: p }, r) : null; };
+const turned = text => { const t = String(text).trim(), side = /^([LRC])|([LR])$/i.exec(t), p = parse(t.replace(/^[LRC]|[LR]$/gi, '')); return side && /c/i.test(side[0]) ? 0 : !p ? null : side && /l/i.test(side[0]) ? -Math.abs(p.n) : p.n; };
+const semis = text => { const r = /[/:]|ct|cent/i.test(text) ? D.ratioOf(text) : null; return r ? 12 * Math.log2(r) : plain()(text); };
+const VOICE = { ratio: ['RATIO', 0, null, 1], fine: ['FINE', -50, 50, 0.5, v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(+v.toFixed(2)) + 'ct', 0, null, 0.01], level: ['LEVEL', 0, 100, 1, pct, 80], pan: ['PAN', -100, 100, 1, v => (v ? (v < 0 ? 'L' : 'R') + Math.abs(Math.round(v)) : 'C'), 0, turned], noise: ['NOISE', 0, 100, 1, pct, 0],
+  color: ['COLOUR', 0, 4, 0.05, v => D.COLORS[Math.round(v)], 1, oneOf(D.COLORS)], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 40, plain(1.27)], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 40, plain(1.27)], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 20, plain(1.27)],
+  size: ['ORBIT SIZE', 0, 100, 1, v => D.metres(v).toFixed(1) + ' m', 42, measured(LENGTH, 0.5, 6, D.sizeOf)], stretch: ['ORBIT STRETCH', 0, 95, 1, pct, 45], turn: ['ORBIT FAR END', 0, 360, 5, v => Math.round(v) + '°', 0], tilt: ['ORBIT TILT', -90, 90, 5, v => Math.round(v) + '°', 0],
+  period: ['ORBIT TIME', 0, 100, 1, v => { const t = D.turnSecs(v); return t < 10 ? t.toFixed(1) + ' s' : t < 100 ? Math.round(t) + ' s' : (t / 60).toFixed(1) + ' min'; }, 58, measured(TIME, 0.5, 300, D.periodOf)], start: ['ORBIT START', 0, 360, 5, v => Math.round(v) + '°', 0] };
+const ORBITS = { speed: ['SPEED', 0, 100, 1, v => { const x = Math.pow(2, (v - 50) / 12.5); return '×' + (x < 1 ? x.toFixed(2) : x.toFixed(1)); }, 50, text => { const p = parse(text); return p && p.n > 0 ? 50 + 12.5 * Math.log2(p.n) : null; }], doppler: ['DOPPLER', 0, 300, 5, pct, 100] };
+const MODULE = { tune: ['TUNE', -36, 36, 1, st, 0, semis], tone: ['TONE', 0, 100, 1, pct, 60], level: ['LEVEL', 0, 100, 1, pct, 50] };
+const LFO = { rate: ['RATE', D.SLOWEST, D.FASTEST, 1, v => D.lfoTime({ rate: v }), 20, measured(TIME, 1 / (0.02 * Math.pow(2, 12)), 1 / (0.02 * Math.pow(2, D.SLOWEST / 127 * 12)), D.rateAt)], depth: ['DEPTH', 0, 100, 1, pct, 100], phase: ['PHASE', 0, 360, 5, v => Math.round(v) + '°', 0], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 0, plain(1.27)], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 0, plain(1.27)], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 0, plain(1.27)] };
 const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, pct, 50], level: ['LEVEL', 0, 100, 1, pct, 80], feed: ['FEEDBACK', 0, 100, 1, pct, 80] };
-const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
-const make = (o, key, id, who, [name, lo, hi, step, show, def]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
+const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62, measured(TIME, 0.02, 6, secs => 100 * Math.log(secs / 0.02) / Math.log(300))], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
+const make = (o, key, id, who, [name, lo, hi, step, show, def, read, fine]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, read: read || plain(), fine: fine || 0, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
 const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
 D.label = id => { const m = /^([vfi])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
-/** a control: { id, name, lo, hi, step, def, show(v), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
+/** a control: { id, name, lo, hi, step, fine (its step under Shift, 0 for none), def, show(v), read(text, shown), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
  * i5.p2, i5.mix, drive, v1>f3 (a feedback line's amount), v1:i2 (an insert line's) */
 D.control = (s, id) => {
   if (ALL[id]) return make(s, id, id, '', ALL[id]);
@@ -80,13 +98,13 @@ D.control = (s, id) => {
   if (m[1] === 'delay') return !m[2] && DELAY[key] ? make(s.delay, key, id, 'DELAY', DELAY[key]) : null;
   if (m[1] === 'orbit') return !m[2] && ORBITS[key] ? make(s.orbit, key, id, 'ORBIT', ORBITS[key]) : null;
   if (m[1] === 'bank') { const b = +key - 1; return b >= 0 && b < 12 ? make(s.bank, b, id, '', [D.BANDS[b] < 1000 ? D.BANDS[b] + ' Hz' : D.BANDS[b] / 1000 + ' kHz', 0, 100, 1, pct, 50]) : null; }
-  if (m[1] === 'v' && s.voices[n] && VOICE[key]) { const d = VOICE[key].slice(), v = s.voices[n]; if (key === 'ratio') { const p = D.tuning(s).pitches; d[2] = p.length - 1; d[4] = i => p[clamp(Math.round(i), 0, p.length - 1)][0]; d[5] = D.tuning(s).home; } return make(v, key, id, 'VOICE ' + (n + 1), d); }
+  if (m[1] === 'v' && s.voices[n] && VOICE[key]) { const d = VOICE[key].slice(), v = s.voices[n]; if (key === 'ratio') { const p = D.tuning(s).pitches; d[2] = p.length - 1; d[4] = i => p[clamp(Math.round(i), 0, p.length - 1)][0]; d[5] = D.tuning(s).home; d[6] = pitched(p); } return make(v, key, id, 'VOICE ' + (n + 1), d); }
   if (m[1] === 'f' && s.modules[n] && MODULE[key]) return make(s.modules[n], key, id, 'FEEDBACK ' + (n + 1), MODULE[key]);
   if (m[1] === 'lfo' && s.lfos[n] && LFO[key]) return make(s.lfos[n], key, id, 'LFO ' + (n + 1), LFO[key]);
   const x = m[1] === 'i' && s.inserts.find(q => q.id === n + 1), t = x && M().INSERT_TYPES.find(q => q.name === x.type); if (!t) return null;
   if (key === 'mix') return make(x, 'mix', id, x.type, ['MIX', 0, 100, 1, pct, t.mix ?? 100]);
   const q = /^p[1-7]$/.test(key) && t.params[+key[1] - 1]; if (!q) return null;
-  return Object.assign(make(x.p, +key[1] - 1, id, x.type, [q.label, q.min, q.max, 1, q.list ? v => q.list[clamp(Math.round(v), 0, q.list.length - 1)] : v => String(Math.round(v)), q.def]), { list: q.list || null });
+  return Object.assign(make(x.p, +key[1] - 1, id, x.type, [q.label, q.min, q.max, 1, q.list ? v => q.list[clamp(Math.round(v), 0, q.list.length - 1)] : v => String(Math.round(v)), q.def, q.list ? oneOf(q.list) : null]), { list: q.list || null });
 };
 
 // ---------------------------------------------------------------- the patch: one line of each kind between two ends

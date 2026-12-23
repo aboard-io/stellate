@@ -167,7 +167,7 @@ function openTag(kind, o, s, cls) {
   const skin = getSkin(o.skin), size = SIZES[o.size] ? o.size : 'md', label = o.label != null ? String(o.label) : '';
   const text = o.valueText != null ? String(o.valueText) : formatValue(s.val, s);
   const style = (o.accent ? `--k-acc:${esc(o.accent)};` : '') + (o.style || '');
-  return { label, text, size, open: `<div class="hw-ctl ${cls} hw-sz-${size} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(o.name || label)}"${kind === 'slider' ? ` aria-orientation="${o.vertical === false ? 'horizontal' : 'vertical'}"` : ''} aria-valuemin="${s.min}" aria-valuemax="${s.max}" aria-valuenow="${s.val}" aria-valuetext="${esc(text)}"${o.disabled ? ' aria-disabled="true"' : ''} data-hw-${kind}="1" data-hw-skin="${skin.id}" data-hw-size="${size}" data-hw-min="${s.min}" data-hw-max="${s.max}" data-hw-step="${s.step}" data-hw-def="${s.def}" data-hw-bipolar="${s.bipolar ? '1' : '0'}" data-hw-curve="${s.curve}" data-hw-notches="${s.notches}" data-hw-unit="${esc(s.unit)}"${style ? ` style="${style}"` : ''} title="${esc(o.tip || o.name || label)}. Drag; Shift is fine. Double-click resets. Type a value."${attrsOf(o)}>` };
+  return { label, text, size, open: `<div class="hw-ctl ${cls} hw-sz-${size} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(o.name || label)}"${kind === 'slider' ? ` aria-orientation="${o.vertical === false ? 'horizontal' : 'vertical'}"` : ''} aria-valuemin="${s.min}" aria-valuemax="${s.max}" aria-valuenow="${s.val}" aria-valuetext="${esc(text)}"${o.disabled ? ' aria-disabled="true"' : ''} data-hw-${kind}="1" data-hw-skin="${skin.id}" data-hw-size="${size}" data-hw-min="${s.min}" data-hw-max="${s.max}" data-hw-step="${s.step}"${o.fine ? ` data-hw-fine="${o.fine}"` : ''} data-hw-def="${s.def}" data-hw-bipolar="${s.bipolar ? '1' : '0'}" data-hw-curve="${s.curve}" data-hw-notches="${s.notches}" data-hw-unit="${esc(s.unit)}"${style ? ` style="${style}"` : ''} title="${esc(o.tip || o.name || label)}. Drag; Shift is fine. Double-click resets. Type a value."${attrsOf(o)}>` };
 }
 
 /** a knob. o: skin, size (sm, md, lg), label, name (its spoken name, when the label is short), min, max, step, value, def,
@@ -224,7 +224,7 @@ function renderJackHtml(opts) {
 /** what a control's element says of its value now */
 function specOf(el) {
   const d = el.dataset, min = Number(d.hwMin ?? 0), max = Number(d.hwMax ?? 100), curve = d.hwCurve || 'lin', bipolar = d.hwBipolar === '1';
-  return { min, max, step: Number(d.hwStep) || 1, def: Number(d.hwDef ?? min), curve, bipolar, notches: Number(d.hwNotches) || 0, unit: d.hwUnit || '',
+  return { min, max, step: Number(d.hwStep) || 1, fine: Number(d.hwFine) || 0, def: Number(d.hwDef ?? min), curve, bipolar, notches: Number(d.hwNotches) || 0, unit: d.hwUnit || '',
     origin: bipolar ? normFor(clamp(0, min, max), min, max, curve) : 0, val: Number(el.getAttribute('aria-valuenow') ?? min) };
 }
 
@@ -271,15 +271,17 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 }
 
 /** the hands on one control. onChange(el, value, {done}) is called as it moves and once more, done, when the change is
- * over (let go, the key up, the wheel at rest): make that one the undo step. It may return the readout's text. */
-function bindControl(el, onChange) {
+ * over (let go, the key up, the wheel at rest): make that one the undo step. It may return the readout's text.
+ * read(text, shown, el), when given: the value a typed text means, null for none (a readout that is not the value: 3/2, 90 s).
+ * A control made with `fine` goes by that step under Shift: a pixel, a key or a click of the wheel each. */
+function bindControl(el, onChange, read) {
   if (el._hwBound) return;
   el._hwBound = true;
   let changed = false, rest = 0, mark = null; // (mark: the song's last undo step before this change)
   const off = () => el.getAttribute('aria-disabled') === 'true';
   const put = (v, done) => updateKnobElement(el, v, onChange ? onChange(el, v, { done }) : null);
-  const move = raw => {
-    const s = specOf(el), v = snap(raw, s.min, s.max, s.step);
+  const move = (raw, step) => {
+    const s = specOf(el), v = snap(raw, s.min, s.max, step || s.step);
     if (v === s.val) return;
     if (!changed) mark = root.S88Doc?.mark?.();
     changed = true;
@@ -289,6 +291,7 @@ function bindControl(el, onChange) {
   // a move by part of the travel, never less than a step
   const nudge = (dir, part, fine) => {
     const s = specOf(el), u = normFor(s.val, s.min, s.max, s.curve);
+    if (fine && s.fine) { move(s.val + dir * s.fine, s.fine); return; }
     let v = fine || s.notches ? s.val + dir * s.step : valueAt(u + dir * part, s.min, s.max, s.curve);
     if (Math.abs(v - s.val) < s.step) v = s.val + dir * s.step;
     move(v);
@@ -305,12 +308,12 @@ function bindControl(el, onChange) {
     const rail = slider ? el.querySelector('.hw-sl-rail').getBoundingClientRect() : null;
     // a slider moves with the finger, a knob its whole travel in 160 px (a few positions in less)
     const travel = rail ? Math.max(1, across ? rail.width : rail.height) : s.notches ? clamp((s.notches - 1) * 14, 60, 160) : 160;
-    let u = normFor(s.val, s.min, s.max, s.curve), x = ev.clientX, y = ev.clientY, far = 0;
+    let u = normFor(s.val, s.min, s.max, s.curve), x = ev.clientX, y = ev.clientY, far = 0, close = false; // (close: Shift was down in this drag, so what it found is kept)
     const onValue = !!ev.target.closest?.('.hw-val'), twice = ev.timeStamp - tapAt < 400;
     const at = () => {
       let v = valueAt(u, s.min, s.max, s.curve);
-      if (s.bipolar && Math.abs(u - s.origin) < 0.015) v = 0; // the detent: zero is easy to find again
-      move(v);
+      if (s.bipolar && !close && Math.abs(u - s.origin) < 0.015) v = 0; // the detent: zero is easy to find again
+      move(v, close ? s.fine : 0);
     };
     el.classList.add('is-dragging');
     const lock = root.S88DragLock ? root.S88DragLock.acquire({ el, pointerId: ev.pointerId, pointerType: ev.pointerType, tag: 'panel' }) : null;
@@ -326,7 +329,8 @@ function bindControl(el, onChange) {
       const dx = mv.clientX - x, dy = y - mv.clientY, by = slider ? (across ? dx : dy) : dy + dx * 0.5;
       x = mv.clientX; y = mv.clientY;
       if (!by) return;
-      u = clamp(u + by / travel * (mv.shiftKey ? FINE : 1), 0, 1);
+      if (mv.shiftKey && s.fine) close = true;
+      u = clamp(u + (mv.shiftKey && s.fine ? by * s.fine / (s.max - s.min) : by / travel * (mv.shiftKey ? FINE : 1)), 0, 1);
       at();
     };
     const onUp = up => {
@@ -385,7 +389,7 @@ function bindControl(el, onChange) {
     const s = specOf(el), valEl = el.querySelector('.hw-val'), text = valEl.textContent, shown = readNumber(text), input = document.createElement('input');
     input.className = 'hw-entry';
     input.type = 'text';
-    input.inputMode = s.min < 0 ? 'text' : 'decimal'; // (a phone's number pad has no minus)
+    input.inputMode = read || s.min < 0 ? 'text' : 'decimal'; // (a phone's number pad has no minus)
     input.setAttribute('aria-label', (el.getAttribute('aria-label') || '') + ' value');
     input.value = first || text;
     el.appendChild(input);
@@ -396,10 +400,11 @@ function bindControl(el, onChange) {
     const close = keep => {
       if (over) return;
       over = true;
-      const n = keep && input.value !== text ? readNumber(input.value) : null, back = document.activeElement === input;
+      const typed = keep && input.value !== text, n = !typed ? null : read ? read(input.value, text, el) : readNumber(input.value), back = document.activeElement === input;
       input.remove();
       if (back) el.focus({ preventScroll: true, focusVisible: false });
-      if (n == null) return;
+      if (n == null || !Number.isFinite(n)) return;
+      if (read) { move(n, 0.0001); finish(); return; }
       // the readout may show the value scaled (0.62 as 62%): the same power of ten back
       const ratio = shown && s.val ? Math.log10(Math.abs(shown / s.val)) : /%/.test(text) && s.max <= 2 ? 2 : 0, ten = Math.round(ratio);
       move(n / (!s.unit && Math.abs(ratio - ten) < 0.03 ? Math.pow(10, ten) : 1));
@@ -412,8 +417,8 @@ function bindControl(el, onChange) {
 }
 
 /** the hands on every knob and slider under rootEl */
-function bindControls(rootEl, onChange) {
-  if (rootEl) rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange));
+function bindControls(rootEl, onChange, read) {
+  if (rootEl) rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange, read));
 }
 
 /** A knob or slider an SPL panel made (p_knob, p_fader in ui-prim.spl): draws it into el and gives it hands.

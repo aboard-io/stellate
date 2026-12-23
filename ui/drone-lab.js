@@ -206,9 +206,9 @@ function place(parent, id, c, cls, draws) {
 /** a knob, or (o.slider) a slider, on a control of the state by its id */
 function knob(parent, id, o = {}) {
   const HW = root.S88HwControls, c = o.control || D.control(st(), id), w = place(parent, id, c, o.cls, (a, b, n) => HW.updateMod(w.face.firstElementChild, a, b, n));
-  w.face.innerHTML = HW[o.slider ? 'renderSliderHtml' : 'renderKnobHtml']({ skin: 'studio', size: 'sm', accent: o.color, label: o.label || c.label, name: c.name, min: c.lo, max: c.hi, step: c.step, value: c.get(), def: c.def, curve: 'lin', valueText: c.show(c.get()), length: o.length, ...(o.size && { size: o.size }), ...(o.slider === 'across' && { vertical: false }) });
+  w.face.innerHTML = HW[o.slider ? 'renderSliderHtml' : 'renderKnobHtml']({ skin: 'studio', size: 'sm', accent: o.color, label: o.label || c.label, name: c.name, min: c.lo, max: c.hi, step: c.step, fine: c.fine, value: c.get(), def: c.def, curve: 'lin', valueText: c.show(c.get()), length: o.length, ...(o.size && { size: o.size }), ...(o.slider === 'across' && { vertical: false }) });
   const k = w.face.firstElementChild; k.dataset.key = id;
-  HW.bindControls(w.face, (_, v) => { c.set(v); push(); if (o.done) o.done(v); return c.show(v); });
+  HW.bindControls(w.face, (_, v) => { c.set(v); push(); if (o.done) o.done(v); return c.show(v); }, c.read || D.reads.plain);
   w.sync = () => HW.updateKnobElement(k, c.get(), c.show(c.get())); return w;
 }
 const dot = (g, x, y, r = 3.5, ink = '#FFB800') => { g.fillStyle = ink; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.strokeRect(x - r, y - r, 2 * r, 2 * r); };
@@ -269,7 +269,7 @@ function lfos(parent) {
   });
   const i = lab.lfo, l = s.lfos[i], id = 'lfo' + (i + 1), row = el(sec, 'div', 'dl-lfo-row'), M = root.S88;
   const pic = btn(row, 'dl-lfo-big', null, 'LFO ' + (i + 1) + ' shape: ' + M.LFO_SHAPES[l.shape], () => shape(i)); pic.dataset.key = 'shape'; small(pic, (g, w, h) => lfoArt(g, w, h, i)); el(pic, 'span', '', 'LFO ' + (i + 1) + ': ' + M.LFO_SHAPES[l.shape]);
-  const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: 'TIME', lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = v; } };
+  const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: 'TIME', lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = Math.round(v); }, read: D.reads.list(M.LFO_DIVS) };
   if (l.div) { const w = el(ks, 'div', 'dl-ctl'), k = knob(w, id + '.rate', { control: sync }); k.removeAttribute('data-ctl'); } else knob(ks, id + '.rate');
   const time = btn(ks, 'p-btn' + (l.div ? ' active' : ''), 'IN TIME', 'LFO ' + (i + 1) + ' in time with the song', () => { l.div = l.div ? 0 : 14; push(); draw(); }); time.setAttribute('aria-pressed', !!l.div); time.dataset.key = 'intime';
   knob(ks, id + '.depth'); knob(ks, id + '.phase');
@@ -590,9 +590,9 @@ function draw() {
   top.append(top.play, ...(lab.hosted ? [] : [L.button('KEEP IN SONG', keep, { icon: 'down', title: 'Adds the drone to the song as a track, with the lab as its instrument' })]), top.asSong, top.say); head();
   const set = el(wrap, 'div', 'dl-set'); program(set); const moved = () => push();
   set.append(L.group('Note', L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group('Octave', L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
-  const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); } };
+  const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
   const ks = el(set, 'div', 'dl-ks dl-master'); knob(ks, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(ks, 'drive');
-  const d = el(ks, 'div', 'dl-delay'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); } }; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Delay'); el(d, 'b', 'dl-delay-t', 'DELAY');
+  const d = el(ks, 'div', 'dl-delay'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) }; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Delay'); el(d, 'b', 'dl-delay-t', 'DELAY');
   knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => { s.delay.div = s.delay.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
   for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); for (const q of ['space', 'level']) knob(ks, q);
   pictures(wrap); lfos(wrap);

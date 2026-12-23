@@ -38,6 +38,16 @@ const db = x => 20 * Math.log10(Math.max(1e-9, x)), plain = o => D.state({ space
 const weigh = x => [[1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585], [1, -2, 1, -1.99004745483398, 0.99007225036621]].reduce((a, [b0, b1, b2, a1, a2]) => { let p = 0, q = 0; return a.map(v => { const o = b0 * v + p; p = b1 * v - a1 * o + q; q = b2 * v - a2 * o; return o; }); }, x);
 const loud = ({ L, R }) => { let s = 0; for (const b of [weigh(L), weigh(R)]) for (const x of b) s += x * x; return -0.691 + 10 * Math.log10(s / L.length + 1e-12); };
 
+test('typing takes what the readout shows', () => {
+  const s = D.state({}), typed = (id, text) => { const c = D.control(s, id), v = c.read(text, c.show(c.get())); if (v == null) return null; c.set(v); return c.show(c.get()); };
+  for (const [id, text, shows] of [['v1.ratio', '3/2', '3/2'], ['v1.ratio', '1.25', '5/4'], ['v1.ratio', '702 ct', '3/2'], ['v1.ratio', '3', '3'], ['v1.ratio', 'x', null], ['v1.fine', '1.23', '+1.23ct'], ['v1.fine', '−0.01ct', '−0.01ct'], ['v1.fine', '70', '+50ct'],
+    ['lfo1.rate', '600', '10.0 min'], ['lfo1.rate', '19 min', '19.0 min'], ['lfo1.rate', '600 s', '10.0 min'], ['lfo1.rate', '1:30', '1.5 min'], ['lfo1.rate', '2 Hz', '2.0 Hz'], ['lfo1.rate', '5', '5.0 Hz'], ['lfo1.rate', '82', '82 Hz'], ['lfo1.rate', '600', '10.0 min'], ['lfo1.rate', '10 h', '19.3 min'],
+    ['delay.time', '3', '3.0 s'], ['delay.time', '250 ms', '250 ms'], ['delay.time', '400', '400 ms'], ['delay.time', '3', '3.0 s'], ['v1.period', '90', '90 s'], ['v1.period', '2 min', '2.0 min'], ['v1.size', '3', '3.0 m'], ['v1.size', '150 cm', '1.5 m'],
+    ['v1.x', '50%', '50%'], ['v1.pan', 'L30', 'L30'], ['v1.pan', '20', 'R20'], ['v1.pan', '-20', 'L20'], ['v1.pan', 'C', 'C'], ['v1.color', 'violet', 'VIOLET'], ['v1.turn', '37°', '37°'], ['orbit.speed', '2', '×2.0'], ['orbit.speed', '×0.5', '×0.50'], ['f1.tune', '-7', '−7st'], ['f1.tune', '3/2', '+7.02st'], ['bank.3', '30%', '30%']])
+    assert.equal(typed(id, text), shows, id + ' ' + text);
+  D.retune(s, 'et12'); assert.equal(typed('v1.ratio', '5+1'), '5+1'); assert.equal(typed('v1.ratio', '3/2'), '5'); // (a name of the tuning's, then a ratio near one)
+});
+
 test('every kind of drone: whole, heard, as loud as the next, inside the limiter, no offset', async () => {
   assert.ok(D.PRESETS.length >= 30); assert.equal(new Set(D.PRESETS.map(p => p.id)).size, D.PRESETS.length);
   for (const p of D.PRESETS) {

@@ -24,7 +24,8 @@ after it. A value moved on the page is `setValues` on that text: the engine read
       ties:    [{ from, to, amt }],                        a line in the feedback circle: v1..v4, f1..f8
       wires:   [{ from, to, amt }] }                       sound: v1..v4, fb, i1..i16, bank, into i.., bank, out
 
-`ratio` is a place in the tuning's list of pitches. The page fills in whatever is missing (`S88DroneVoices.state`).
+`ratio` is a place in the tuning's list of pitches. A control (`D.control`) has a `show` and a `read`, its inverse: what is typed is what
+the readout shows, in its unit (`3/2`, `702 ct`, `90 s`, `1:30`, `0.5 Hz`, `L30`). The page fills in whatever is missing (`S88DroneVoices.state`).
 
 ## What an LFO can move
 
