@@ -59,3 +59,17 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 
 Recording audio, the racks and the script editor are only in the Studio. A row of recordings can be
 heard, levelled and mixed here, and not edited.
+
+## Controls
+
+`S88Controls.control(o)` (`ui/kit/controls.js`) chooses how a setting looks from its key and name:
+
+- **Colour** says what it does: green loudness, orange tone, blue pitch, violet time, teal space, red grit, amber movement, pink voice.
+- **Size** says how much it matters: large for what you reach for first, small for what is set once.
+- **Shape** fits the job: a solid knob, a ridged one for pitch and steps, a pale one with marks for the finer settings, a standing
+  fader for envelopes, tone and level, a lying slider for left and right and for sends, bars for partials, a pad for a place in a cube.
+- **A wave cube is a cube** (`S88Controls.cube`): the waves of its set stand where they are in it. Drag the point over the sheet for X
+  and Y, past the sheet's edge or on the rail for Z. While it plays, the point goes where the engine reads.
+- **The face** has a picture of what it does and its value.
+
+The table `LOOKS` has the rules, first match wins. `o.shape`, `o.size`, `o.hue` and `o.icon` say otherwise.

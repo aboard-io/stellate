@@ -6,7 +6,7 @@
 'use strict';
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, C = window.S88C, L = window.S88L, Lib = window.S88Library;
 const SI = window.S88SynthIcons;
-const { h, icon, knob, slider, fader, choice, menu, closeMenu, defs } = window.S88Plain, P = window.S88Plain;
+const { h, icon, slider, fader, choice, menu, closeMenu, defs } = window.S88Plain, P = window.S88Plain, knob = window.S88Controls.control;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), KEY = 's88_daw_song', S = () => M.song, $ = q => document.querySelector(q);
 let X = null; // (the rows along the song: ui/daw-rows.js)
 const U = { zoom: 1, view: 'arrange', t: 0, k: 0, tab: 'sound', more: 0, pad: 0, sel: [], shut: false, rec: null, live: null, loop: false };
@@ -58,7 +58,7 @@ const barEl = () => h('header', { class: 'bar' },
       h('button', { type: 'button', class: 'hide-s', title: 'Key and scale', onclick: e => keyMenu(e.currentTarget) }, M.NOTE_NAMES[S().key || 0] + ' ' + nice(S().scale).toLowerCase()))),
   h('div', null, h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Undo', disabled: !Doc.canUndo(), onclick: () => Doc.undo() }, icon('undo')), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Redo', disabled: !Doc.canRedo(), onclick: () => Doc.redo() }, icon('redo')),
     h('button', { type: 'button', class: 'pl-b', onclick: e => exportMenu(e.currentTarget) }, 'Export')));
-const paintBar = () => { const b = $('.bar'); if (b) keep(() => b.replaceWith(barEl())); };
+const paintBar = () => { if (U.host) return U.host(); const b = $('.bar'); if (b) keep(() => b.replaceWith(barEl())); };
 const tempoMenu = el => { const box = h('div', { style: { padding: '8px 12px 10px', width: '250px' } }), v = h('b', null, Math.round(S().bpm) + ' bpm');
   box.append(v, slider({ id: 'bpm', label: 'Tempo', min: 50, max: 200, value: S().bpm, format: x => Math.round(x) + ' beats a minute', set: (x, id) => { v.textContent = x + ' bpm'; set(['bpm'], 'TEMPO')(x, id); } }),
     h('b', { style: { display: 'block', 'margin-top': '8px' } }, 'Swing'), slider({ id: 'swing', label: 'Swing', min: 50, max: 75, value: S().swing || 50, format: x => Math.round(x) + ' percent', set: set(['swing'], 'SWING') })); menu(el, [box], { label: 'Tempo' }); };
@@ -104,7 +104,7 @@ const headEl = (t, big) => { const tr = S().tracks[t], on = U.t === t;
     big && slider({ id: 'lv' + t, label: nice(tr.name) + ' level', value: tr.level, max: 100, color: color(t), set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })); };
 const pickTrack = t => { U.t = t; U.pad = 0; U.sel = []; A.U.track = t; U.shut = false; if (['chords', 'mix', 'moves', 'video'].includes(U.tab)) U.tab = 'sound'; paint(); };
 const pickCell = (k, t) => { U.k = k; U.t = t; U.sel = []; A.U.track = t; U.tab = 'notes'; U.shut = false; if (!playing()) goBar(secStart(k)); else if (U.loop) loopHere(); paint(); };
-const trackMenu = (el, t) => menu(el, [{ label: 'Change the sound\u2026', go: () => { U.t = t; paint(); browse(); } }, { label: 'Rename\u2026', go: () => ask(el, 'Name', nice(S().tracks[t].name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) }, { label: 'Change over the song\u2026', go: () => X.laneMenu(el, t) }, { label: 'Duplicate', off: S().tracks.length >= A.maxTracks(), go: () => edit(E.duplicateTrack(S(), t), 'DUPLICATE SOUND') },
+const trackMenu = (el, t) => menu(el, [{ label: 'Change the sound\u2026', go: () => { U.t = t; paint(); if (U.host) U.toSounds(); else browse(); } }, { label: 'Rename\u2026', go: () => ask(el, 'Name', nice(S().tracks[t].name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) }, { label: 'Change over the song\u2026', go: () => X.laneMenu(el, t) }, { label: 'Duplicate', off: S().tracks.length >= A.maxTracks(), go: () => edit(E.duplicateTrack(S(), t), 'DUPLICATE SOUND') },
   { label: 'Move up', off: !t, go: () => { U.t = t - 1; edit(E.moveTrack(S(), t, t - 1), 'MOVE'); } }, { label: 'Move down', off: t >= S().tracks.length - 1, go: () => { U.t = t + 1; edit(E.moveTrack(S(), t, t + 1), 'MOVE'); } }, '-', { label: 'Remove', bad: true, off: S().tracks.length < 2, go: () => edit(E.removeTrack(S(), t), 'REMOVE SOUND') }], { label: nice(S().tracks[t].name) });
 const secMenu = (el, k) => { const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   menu(el, [{ head: secName(k) + (uses > 1 ? ', played ' + uses + ' times' : '') }, h('div', { style: { padding: '2px 8px 8px' } }, choice('Length', [1, 2, 4, 8, 16].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), x.bars, n => { closeMenu(); edit(E.sectionBars(s, k, n), 'LENGTH'); })),
@@ -152,7 +152,7 @@ function drawRow(cv, t, W) {
 }
 const addTrack = mode => { const s = S(), n = s.tracks.length, name = { 3: 'DRUMS', 1: 'BASS', 0: 'KEYS' }[mode], pre = { 3: ['kits', 'Room kit, sampled'], 1: ['patches', 'Sub bass'], 0: ['patches', 'Grand piano, sampled'] }[mode], r = O.clone(Lib.named(L.loadPresets(pre[0]), pre[1]) || {});
   const o = { name, mode }; if (mode === 3 && r.kit) o.kit = r.kit.map((p, k) => M.patch(Object.assign({ note: 36 + k }, p))); else if (r.patch) o.patch = M.patch(r.patch);
-  if (edit(E.addTrack(s, o), 'ADD SOUND')) { pickTrack(n); browse(); } };
+  if (edit(E.addTrack(s, o), 'ADD SOUND')) { pickTrack(n); if (U.host) U.toSounds(n); else browse(); } };
 
 // ======================================================================= Remix: the parts as buttons, and what you do kept as a new arrangement
 const sceneList = () => [...new Set(S().sections.map(x => E.sceneIndex(S(), x.scene)))].filter(i => i >= 0);
@@ -187,7 +187,7 @@ function drawer() {
     choice('Whole song', WHOLE, own ? '' : U.tab, go), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': U.shut ? 'Open the editor' : 'Close the editor', 'aria-expanded': String(!U.shut), onclick: () => { U.shut = !U.shut; paint(); } }, icon(U.shut ? 'up' : 'down'))), body);
 }
 const card = (title, ...kids) => h('div', { class: 'card' }, title && h('h3', null, title), kids);
-const K = (label, path, o = {}) => { const now = deep(S(), path); return knob(Object.assign({ id: path.join('.'), label, value: now ?? o.def ?? 0, max: 100, color: color(U.t), set: (v, id) => { set(path, label.toUpperCase())(v, id); if (o.hear) o.hear(); }, done: paint }, o)); };
+const K = (label, path, o = {}) => { const now = deep(S(), path); return knob(Object.assign({ id: path.join('.'), k: path[path.length - 1], label, value: now ?? o.def ?? 0, max: 100, color: color(U.t), set: (v, id) => { set(path, label.toUpperCase())(v, id); if (o.hear) o.hear(); }, done: paint }, o)); };
 /** the send that goes to the first effect of a kind: its name says which */
 const sendTo = re => (S().fx || []).findIndex(f => re.test(f.type));
 const HALLS = /HALL|PLATE|ROOM|SHIMMER|SPRING|REVERSE|GATED|SPACE/, ECHOES = /ECHO|PING/;
@@ -198,6 +198,8 @@ function picture(cv, tr) { // a sound's first moments, drawn from its envelope a
   c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath();
   for (let x = 0; x <= 300; ++x) { const t = x / 300 * T, a = t < e.a ? t / Math.max(1, e.a) : e.s / 100 + (1 - e.s / 100) * Math.exp(-(t - e.a) / Math.max(30, e.d) * 2), out = x > 230 ? Math.exp(-(x - 230) / 26) : 1, w = x / 300 * Math.PI * 22; let v = Math.sin(w); for (let k = 2; k < 7; ++k) v += Math.sin(w * k) / k * br ** (k * 0.7); c.lineTo(x, 66 - v * a * out * 34); } c.stroke();
 }
+/** the 3D wave cube of a layer that reads one (kit/controls.js). at: the layer's path; keys: the settings it moves; still: only to look at */
+const waveCube = (at, t, o = {}) => { const op = deep(S(), at), set = M.TABLE_ROM.find(q => q.name === op.table) || M.TABLE_ROM[0], k = at[at.length - 1], keys = ['pos', 'posY', 'posZ']; return window.S88Controls.cube(Object.assign({ id: at.concat('cube').join('.'), label: 'Place in ' + nice(op.table), color: color(t), set, point: keys.map(q => op[q] ?? 0), wave: ([x, y, z], p) => M.cubeAt(op.table, x, y, p, z), live: () => at[2] === 'patch' && M.cubePos[t] ? M.cubePos[t][k] : null, set3: (v, id) => { edit(keys.map((q, i) => O.set(at.concat(q), v[i])), 'PLACE IN THE CUBE', id); if (!playing()) hearSoon(t); }, done: paint }, o)); };
 const soundCard = (tr, what) => { const cv = h('canvas'); const b = h('button', { type: 'button', class: 'sound', 'data-k': 'sound', style: { '--c': color(U.t) }, onclick: () => browse() }, tr.mode !== 3 && cv, h('span', { class: 'kind' }, icon(SI.of(tr).id, 22), SI.of(tr).name), h('strong', null, what), h('small', null, 'Change the sound', icon('down', 14))); if (tr.mode !== 3) picture(cv, tr); return b; };
 function sound(body) {
   const t = U.t, tr = cur(), T = ['tracks', t], hear = () => { if (!playing()) hearSoon(t); };
@@ -205,12 +207,12 @@ function sound(body) {
   if (tr.mode === 3) return drums(body, tr, t);
   const main = o => [K('Level', T.concat('level'), { def: 80, ...o }), K('Bright', T.concat('patch', 'cut'), { max: 127, def: 110, hear, about: 'How much of the top you hear', ...o }), K('Length', T.concat('decay'), { def: 50, mid: true, hear, about: 'Shorter or longer than it was made', ...o }), ...sendKnobs(t, o)];
   const it = tr.patch.name === 'INIT' ? 'Plain' : nice(tr.patch.name);
-  body.append(soundCard(tr, it));
+  body.append(soundCard(tr, it)); const wc = (tr.patch.ops || []).findIndex(q => q.type === 'TABLE' && q.level > 0); if (wc >= 0) body.append(h('div', { class: 'card cubecard' }, waveCube(T.concat('patch', 'ops', wc), t)));
   if (!U.more) { body.append(h('div', { class: 'card', style: { flex: 1 } }, h('div', { class: 'kn', style: { gap: '18px 3%' } }, main({ size: innerWidth < 821 ? '' : 'big' })))); return; }
   const i = (tr.patch.ops || []).map((o, k) => k).filter(k => tr.patch.ops[k].type !== 'OFF' && tr.patch.ops[k].level > 0), PP = T.concat('patch');
   /** one envelope for every layer: each moves by as much as the first does */
   const env = (label, f, max) => { const at0 = i[0], v0 = at0 == null ? 0 : tr.patch.ops[at0].env[f]; const cube = f !== 's', to = v => cube ? Math.cbrt(v / max) * 100 : v, from = v => cube ? Math.round((v / 100) ** 3 * max) : v;
-    return knob({ id: 'env.' + f, label, value: to(v0), color: color(t), format: v => cube ? (from(v) < 1000 ? from(v) + ' ms' : (from(v) / 1000).toFixed(1) + ' s') : Math.round(v) + '%', set: (v, id) => { const n = from(v); edit(i.map(k => { const w = tr.patch.ops[k].env[f]; return O.set(PP.concat('ops', k, 'env', f), clamp(Math.round(cube ? (v0 > 0 ? w * n / v0 : n) : w + n - v0), 0, cube ? 10000 : 100)); }), 'SHAPE', id + f); hear(); }, done: paint }); };
+    return knob({ id: 'env.' + f, k: f, label, value: to(v0), color: color(t), format: v => cube ? (from(v) < 1000 ? from(v) + ' ms' : (from(v) / 1000).toFixed(1) + ' s') : Math.round(v) + '%', set: (v, id) => { const n = from(v); edit(i.map(k => { const w = tr.patch.ops[k].env[f]; return O.set(PP.concat('ops', k, 'env', f), clamp(Math.round(cube ? (v0 > 0 ? w * n / v0 : n) : w + n - v0), 0, cube ? 10000 : 100)); }), 'SHAPE', id + f); hear(); }, done: paint }); };
   const lfo = (tr.patch.lfos || [])[0];
   body.append(card('Main', h('div', { class: 'kn', style: { 'max-width': '276px' } }, main())));
   body.append(card('Shape', h('div', { class: 'kn', style: { 'max-width': '180px' } }, env('Attack', 'a', 5000), env('Decay', 'd', 8000), env('Hold', 's', 100), env('Release', 'r', 8000))),
@@ -226,7 +228,7 @@ function drums(body, tr, t) {
   body.append(h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '9px', flex: 'none' } }, h('div', { class: 'pads', style: { flex: 1 } }, names.map((n, k) => h('button', { type: 'button', class: 'padb', 'data-k': 'pad' + k, 'aria-pressed': String(k === pd), onpointerdown: () => heard(t, k, 110), onclick: e => { if (!e.detail) heard(t, k, 110); U.pad = k; paint(); } }, n))), h('button', { type: 'button', class: 'pl-b', 'data-k': 'sound', onclick: () => browse() }, 'Change the kit', icon('down', 14))));
   const len = knob({ id: 'pad.len', label: 'Length', value: Math.cbrt(d0 / 8000) * 100, color: color(t), size, format: v => { const x = Math.round((v / 100) ** 3 * 8000); return x < 1000 ? x + ' ms' : (x / 1000).toFixed(1) + ' s'; }, set: (v, id) => { const n = Math.round((v / 100) ** 3 * 8000); edit(ops.map(k => O.set(P0.concat('ops', k, 'env', 'd'), clamp(Math.round(d0 > 0 ? pt.ops[k].env.d * n / d0 : n), 0, 10000))), 'PAD LENGTH', id); hear(); }, done: paint });
   body.append(h('div', { class: 'card', style: { flex: 1 } }, h('h3', null, names[pd]), h('div', { class: 'kn', style: { gap: '10px 4%' } }, K('Level', P0.concat('level'), { max: 127, def: 90, size, hear }), K('Tune', P0.concat('note'), { min: 12, max: 84, def: 36, size, hear, format: v => M.noteName(v) }), K('Bright', P0.concat('cut'), { max: 127, def: 110, size, hear }), len, U.more > 0 && [K('Drive', P0.concat('drive'), { max: 127, def: 0, size, hear }), K('Grit', P0.concat('grit'), { max: 127, def: 0, size, hear }), K('Age', P0.concat('age'), { max: 127, def: 0, size, hear })])),
-    card('Whole kit', h('div', { class: 'kn', style: { 'max-width': '184px' } }, K('Level', ['tracks', t, 'level'], { def: 80 }), K('Length', ['tracks', t, 'decay'], { def: 50, mid: true, hear }), ...sendKnobs(t))));
+    card('Whole kit', h('div', { class: 'kn', style: { 'max-width': '184px' } }, K('Level', ['tracks', t, 'level'], { def: 80, size: 'small' }), K('Length', ['tracks', t, 'decay'], { def: 50, mid: true, hear, shape: 'dial', size: 'small' }), ...sendKnobs(t))));
 }
 
 // ======================================================================= Notes
@@ -277,7 +279,7 @@ const GOOD = [['Space', ['HALL 16', 'PLATE', 'ROOM', 'SPRING', 'SHIMMER', 'CLOUD
 const paramKnob = (path, q, o) => q.list ? h('label', { style: { display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '7px', width: '100px', 'font-size': '13px', 'font-weight': 600 } }, h('select', { class: 'pl-pick', 'aria-label': nice(q.label), style: { width: '100px' }, onchange: e => edit([O.set(path, q.min + e.target.selectedIndex)], q.label) }, q.list.map((x, i) => h('option', { selected: Math.round(deep(S(), path) ?? q.def) === q.min + i }, nice(x)))), nice(q.label)) : K(nice(q.label), path, Object.assign({ min: q.min, max: q.max, def: q.def, mid: q.min < 0 }, o));
 function effects(body) {
   const t = U.t, tr = cur(), I = ['tracks', t, 'inserts'], ins = tr.inserts || [], eq = tr.eq, Q = ['tracks', t, 'eq'], db = v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1) + ' dB'; };
-  const tone = (label, f) => knob({ id: 'eq.' + f, label, min: 0, max: 127, def: 64, mid: true, value: eq ? eq[f] ?? 64 : 64, color: color(t), format: db, set: (v, id) => edit([O.set(Q, Object.assign({}, A.EQ_DEF, S().tracks[t].eq, { on: 1, [f]: v }))], 'TONE', id + f), done: paint });
+  const tone = (label, f) => knob({ id: 'eq.' + f, k: f, label, min: 0, max: 127, def: 64, mid: true, value: eq ? eq[f] ?? 64 : 64, color: color(t), format: db, set: (v, id) => edit([O.set(Q, Object.assign({}, A.EQ_DEF, S().tracks[t].eq, { on: 1, [f]: v }))], 'TONE', id + f), done: paint });
   body.append(card('Tone', h('div', { class: 'kn', style: { 'max-width': '270px' } }, tone('Low', 'low'), tone('Middle', 'mid'), tone('High', 'high'))));
   ins.forEach((x, i) => { if (!x || x.type === 'OFF') return; const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, many = T.params.length > 6 && !U['fx' + t + i];
     const c = card(h('span', null, nice(x.type)), h('div', { class: 'kn', style: { 'max-width': '360px', opacity: on ? 1 : 0.45 } }, T.params.slice(0, many ? 5 : 12).map((q, j) => paramKnob(I.concat(i, 'p', j), q)), K('Amount', I.concat(i, 'mix'), { def: T.mix ?? 100, about: 'How much of it you hear' })));
@@ -305,9 +307,9 @@ function chords(body) {
 // ======================================================================= Mix
 function mix(body) {
   const s = S();
-  s.tracks.forEach((tr, t) => { const n = nice(tr.name); body.append(h('div', { class: 'card strip' + (U.t === t ? ' on' : ''), style: { '--tint': tint(color(t)) } }, knob({ id: 'pan' + t, label: 'Place', size: 'small', min: -100, max: 100, def: 0, mid: true, value: tr.pan || 0, color: color(t), format: panText, set: set(['tracks', t, 'pan'], 'PLACE'), done: paint }),
+  s.tracks.forEach((tr, t) => { const n = nice(tr.name); body.append(h('div', { class: 'card strip' + (U.t === t ? ' on' : ''), style: { '--tint': tint(color(t)) } }, knob({ id: 'pan' + t, label: 'Place', size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: tr.pan || 0, color: color(t), format: panText, set: set(['tracks', t, 'pan'], 'PLACE'), done: paint }),
     h('div', { class: 'fd', 'data-m': t }, fader({ id: 'fd' + t, label: n + ' level', value: tr.level, def: 80, color: color(t), set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })), h('span', { class: 'head', style: { all: 'unset', display: 'flex', gap: '3px' } }, h('button', { type: 'button', class: 'pl-b pl-q', style: { 'min-width': '30px', 'min-height': '28px', padding: '0 !important' }, 'aria-label': 'Mute ' + n, 'aria-pressed': String(!!tr.mute), onclick: () => edit([O.set(['tracks', t, 'mute'], tr.mute ? 0 : 1)], 'MUTE') }, 'M'), h('button', { type: 'button', class: 'pl-b pl-q', style: { 'min-width': '30px', 'min-height': '28px' }, 'aria-label': 'Solo ' + n, 'aria-pressed': String(!!tr.solo), onclick: () => edit([O.set(['tracks', t, 'solo'], tr.solo ? 0 : 1)], 'SOLO') }, 'S')), h('button', { type: 'button', class: 'nm', onclick: () => { U.t = t; U.tab = 'effects'; paint(); }, title: 'Its effects' }, n))); });
-  (s.fx || []).forEach((f, i) => { if (f.type === 'OFF') return; const names = M.FX_PARAMS[f.type] || [], d = M.FX_PARAM_DEFS[f.type]; const c = card(h('span', null, nice(f.type)), h('div', { class: 'kn', style: { 'max-width': '186px' } }, names.slice(0, 3).map((q, j) => q && paramKnob(['fx', i, 'p', j], (d && d[j]) || { label: q, min: 0, max: 100, def: 50 }, { color: '#555a60' })), K('Level', ['fx', i, 'ret'], { def: 60, color: '#555a60' })));
+  (s.fx || []).forEach((f, i) => { if (f.type === 'OFF') return; const names = M.FX_PARAMS[f.type] || [], d = M.FX_PARAM_DEFS[f.type]; const c = card(h('span', null, nice(f.type)), h('div', { class: 'kn', style: { 'max-width': '186px' } }, names.slice(0, 3).map((q, j) => q && paramKnob(['fx', i, 'p', j], (d && d[j]) || { label: q, min: 0, max: 100, def: 50 }, { color: '#555a60', size: 'small' })), K('Level', ['fx', i, 'ret'], { def: 60, color: '#555a60', size: 'small' })));
     c.querySelector('h3').append(h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Change ' + nice(f.type), onclick: e => menu(e.currentTarget, M.FX_TYPES.filter(x => x !== 'OFF').map(x => ({ label: nice(x), on: x === f.type, go: () => edit([O.set(['fx', i, 'type'], x), O.set(['fx', i, 'p'], (M.FX_PARAM_DEFS[x] || []).map(q => q.def).concat(50, 50, 50, 50).slice(0, 4))], 'EFFECT') }))) }, icon('down', 14))); body.append(c); });
   body.append(card('Whole song', h('div', { style: { display: 'flex', flex: 1, gap: '14px', 'align-items': 'stretch', 'min-height': 0 } }, h('div', { class: 'fd', 'data-m': 'master', style: { display: 'flex' } }, fader({ id: 'master', label: 'Song level', value: s.master, def: 85, color: '#1c1e21', set: set(['master'], 'SONG LEVEL'), done: paint })), h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '8px', width: '150px', 'justify-content': 'center' } }, h('button', { type: 'button', class: 'pl-b', onclick: balance }, 'Balance it for me'), h('p', { style: { margin: 0, color: 'var(--pl-soft)', 'font-size': '13px' } }, 'Sets every level and tone from what each sound plays.'))))); }
 const balance = async () => { const r = await M.smartMix({}); if (!r || !r.ops || !r.ops.length) return say('It\u2019s already balanced'); if (edit(r.ops, 'BALANCE')) say('Balanced. Undo brings your levels back'); };
@@ -336,12 +338,12 @@ function browse() {
 // ======================================================================= painting: the page made again from the song, the place in it kept
 function keep(f) { const k = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, sc = [...document.querySelectorAll('.surface, [data-scroll]')].map(e => [e.dataset.scroll || 'work' + U.view, e.scrollLeft, e.scrollTop]); f(); for (const e of document.querySelectorAll('.surface, [data-scroll]')) { const w = sc.find(x => x[0] === (e.dataset.scroll || 'work' + U.view)); if (w) { e.scrollLeft = w[1]; e.scrollTop = w[2]; } } if (k) { const e = document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (e) e.focus({ preventScroll: true }); } }
 let due = 0;
-function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); keep(() => { rollDraw = null; $('#daw').replaceChildren(barEl(), h('main', { class: 'work' }, U.view === 'arrange' ? arrange() : remix()), drawer()); }); line = $('.head2'); }); }
+function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); if (U.host) return U.host(); keep(() => { rollDraw = null; $('#daw').replaceChildren(barEl(), h('main', { class: 'work' }, U.view === 'arrange' ? arrange() : remix()), drawer()); }); line = $('.head2'); }); }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
 let line = null, lastPos = '', wasOn = false, wasWait = false;
 function frame() {
   requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
-  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); X.drawFrame(b);
+  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); if (!U.host) { X.drawFrame(b); window.S88Controls.follow(); }
   if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
   const secs = on && (U.loop || U.view === 'remix') ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   const text = Math.floor(b) + 1 + '.' + (Math.floor(b * 4) % 4 + 1); if (text !== lastPos || !$('.pos')?.textContent) { lastPos = text; const e = $('.pos'); if (e) e.textContent = text; }
@@ -363,5 +365,7 @@ async function openPage() {
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) return; save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
-window.S88Daw = { open: openPage, ui: U, paint, ready: false };
+/** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
+async function lend(host) { U.host = host; await openPage(); return { songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, K, knobs: sendKnobs, paramKnob, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, GOOD, X, U }; }
+window.S88Daw = { open: openPage, lend, ui: U, paint, ready: false };
 })();
