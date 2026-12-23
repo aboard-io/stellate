@@ -145,6 +145,8 @@ By the notes, a part within 1.5 dB of its place is left alone; past 2 dB it is b
 
 **Running it.** The command `mix.smart` sets levels, EQ and dynamics, and gives a reason for each change. `mix.smartUndo` takes it all back. In Studio, the FINAL MIX row has two actions: A-EQ sets the EQ alone, and **Balance the mix** sets levels and EQ. Neither touches the inserts.
 
+**What is lost.** Between the two listens, a part that little is heard of is let through: a bell in what covers it, or in itself, 4 dB at most, then up to 3 dB over its place. The report gives each part `clearBefore`, `clear` and `raise`.
+
 SMART MIX does not set groups or pad strips.
 
 Code: `src/stellate88/SmartMix.cpp`, `SmartListen.cpp`. Tests: `tools/smart_lab.cpp`, `tests/s88smartmix.cpp`, `tests/s88mixdesk.cpp`, and `SMART MIX` in `tests/commands/tests.js`.

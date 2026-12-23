@@ -449,12 +449,14 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
     // a drum track named PERC (or a second drum track) takes the PERC target
     int firstDrums = -1;
     for (int t = 0; t < s.nTracks; ++t) if (parts.tracks[size_t(t)].role == ROLE_DRUMS && parts.tracks[size_t(t)].sounds && !hasWord(s.tracks[size_t(t)].name, { "PERC" })) { firstDrums = t; break; }
-    auto offsetOf = [&](int t) {
+    auto placeOf = [&](int t) {
         const int role = parts.tracks[size_t(t)].role;
         if (role == ROLE_DRUMS && (hasWord(s.tracks[size_t(t)].name, { "PERC" }) || (firstDrums >= 0 && t != firstDrums))) return perc;
         if ((role == ROLE_KEYS || role == ROLE_PAD) && hasWord(s.tracks[size_t(t)].name, { "GUITAR", "GTR" })) return tgt[role] + GUITAR_DB - PLACE_DB[role] - sparse;
         return tgt[std::clamp(role, 0, ROLE_COUNT - 1)] - (!behind[size_t(t)] ? 0.0 : role == ROLE_VOICE ? CHOIR_BACK_DB : LEAD_BACK_DB);
     };
+    // (opts.raise: dB over its place for a part that would be lost there: SmartClear.h)
+    auto offsetOf = [&](int t) { return placeOf(t) + std::clamp(opts["raise"][size_t(t)].num(0), 0.0, 3.0); };
     const auto on = [&](const char* k) { return !(opts[k].isNumber() && opts[k].num() == 0); };
     Json ops = Json::array();
     std::vector<Json> perTrack(size_t(s.nTracks), Json::object());
@@ -558,6 +560,7 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
             if (x.lo >= 0) { r.set("range", noteName(x.p10) + "-" + noteName(x.p90)); r.set("lowest", noteName(x.lo)); }
             r.set("poly", std::round(x.poly * 10) / 10);
         }
+        if (behind[size_t(t)]) r.set("behind", true);
         r.set("activity", std::round(x.activity * 100) / 100);
         r.set("velLo", x.velLo); r.set("velHi", x.velHi);
         r.set("why", why);

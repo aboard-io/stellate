@@ -4,6 +4,7 @@
 // what a move does is known before it is made: nothing here is fitted, and nothing is tried until it sounds right.
 #pragma once
 #include "Json.h"
+#include "SmartClear.h"
 #include <vector>
 
 namespace s88 {
@@ -22,10 +23,11 @@ struct Heard {
 };
 
 // most: seconds to play at most; enough: seconds of each part's own playing to hear before anything else. Takes st over: it holds doc afterwards, stopped. Never the engine being listened to
-Heard listen(Studio& st, const Json& doc, double most = 72, double enough = 24);
+// sight: the bands of every part, for the unmasking, if wanted
+Heard listen(Studio& st, const Json& doc, double most = 72, double enough = 24, Sight* sight = nullptr);
 
 // SMART MIX with ears: listen, set everything, listen once more and put right what the EQ, the compressors and the
-// limiter moved. {ops, report} as smartMix's, with report.heard. Two listens, never more
+// limiter moved. Between the two, parts lost under others are let through (SmartClear.h; opts.clear 0: not). {ops, report} as smartMix's, with report.heard. Two listens, never more
 Json smartMixHeard(Studio& st, const Json& doc, const Json& opts);
 
 // a song's JSON with SMART MIX's ops done to it

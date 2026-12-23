@@ -1,5 +1,6 @@
 // SMART MIX's levels (src/stellate88/SmartMix.h). 1 to 8: from each part's notes and role, by rule, with the rule as its own
-// judge. 9: by ear (SmartListen.h), judged by a meter of the test's own. tools/smart_lab.cpp is the whole trial.
+// judge. 9: by ear (SmartListen.h), judged by a meter of the test's own. 10: what lets a lost part
+// through (SmartClear.h). tools/smart_lab.cpp is the whole trial.
 //   1. it is quick (every demo song under 20 ms) and deterministic (twice, the same answer, byte for byte)
 //   2. the notes read: a part's range, its notes at once, a kit's hits a beat, the share of the song it plays
 //   3. the rules: a doubling of the notes at once 3 dB; under C2 2 dB less an octave; velocity 50 6 dB under 100
@@ -213,6 +214,36 @@ int main() {
         std::vector<double> d;
         for (size_t t = 0; t < x.size(); ++t) d.push_back(x[t] - y[t]);
         check(spread(d) < 0.5, "by ear: the faders thrown 12 dB down and 5 up, the same balance comes back (" + std::to_string(spread(d)) + " LU)");
+    }
+    // ---- 10. letting a part through (SmartClear.h), from bands made by hand: a singer, a bass, a pad in the bass's upper
+    // bands and far under it, and the pad's double on the other side
+    {
+        constexpr int F = 40;
+        auto song = std::unique_ptr<Song>(new Song());
+        song->nTracks = 4;
+        for (int t = 0; t < 4; ++t) { Pattern p; NoteEv n; n.s = 0; n.n = t == 0 ? 72 : t == 1 ? 36 : 60; p.notes.push_back(n); song->tracks[size_t(t)].patterns.assign(1, p); }
+        auto plan = [&](double pad, int nt) {
+            smart::Sight g;
+            g.nt = nt; g.frames = F; g.e.assign(size_t(F * nt * 2 * smart::Sight::NB), 0);
+            for (int f = 0; f < F; ++f) for (int c = 0; c < 2; ++c) {
+                for (int b = 14; b < 20; ++b) g.at(f, 0, c)[b] = 1e-2f;             // the singer, 1.6 to 5 kHz
+                for (int b = 1; b < 14; ++b) g.at(f, 1, c)[b] = 1e-2f;              // the bass, 80 Hz to 1.3 kHz
+                for (int b = 8; b < 12; ++b) g.at(f, 2, c)[b] = float(c == 0 ? pad : pad * 1e-3); // the pad, 400 to 800 Hz, on the left
+                if (nt > 3) for (int b = 8; b < 12; ++b) g.at(f, 3, c)[b] = float(c == 1 ? pad : pad * 1e-3);
+            }
+            smart::ClearIn in { *song, *song, g, std::vector<double>(size_t(nt), -20), std::vector<double>(size_t(nt), -20), { ROLE_VOICE, ROLE_BASS, ROLE_PAD, ROLE_PAD }, { 0, 0, 0, 0 } };
+            in.role.resize(size_t(nt));
+            return smart::clearPlan(in);
+        };
+        const smart::Clear lost = plan(5e-4, 3), fine = plan(2e-2, 3), two = plan(5e-4, 4);
+        check(lost.before[2] < 0.25 && lost.after[2] > lost.before[2] + 0.08, "a pad 13 dB under a bass is let through (" + std::to_string(lost.before[2]) + " to " + std::to_string(lost.after[2]) + ")");
+        check(lost.bells[1].db < 0 && lost.bells[1].hz >= 350 && lost.bells[1].hz <= 1000, "by a dip in the bass where the pad is (" + std::to_string(lost.bells[1].db) + " dB at " + std::to_string(lost.bells[1].hz) + ")");
+        check(lost.bells[0].db == 0 && lost.raise[0] == 0 && lost.after[0] > lost.before[0] - 0.02, "the singer is left alone, and as clear");
+        bool still = true, inside = true;
+        for (size_t t = 0; t < 3; ++t) { still = still && fine.bells[t].db == 0 && fine.raise[t] == 0; inside = inside && std::fabs(lost.bells[t].db) <= 4 && lost.raise[t] <= 3; }
+        check(still, "where every part is clear, nothing is moved");
+        check(inside, "no more than 4 dB of EQ and 3 of fader");
+        check(two.bells[2].db == two.bells[3].db && two.raise[2] == two.raise[3] && std::fabs(two.before[2] - two.before[3]) < 1e-9, "a part and its double are one part");
     }
     std::printf(failures ? "\n%d FAILED\n" : "\nall ok\n", failures);
     return failures ? 1 : 0;

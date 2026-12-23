@@ -23,7 +23,11 @@ The notes say what a part is for. The ear says how loud it is.
 2. **Decide.** The EQ and the dynamics come from the notes and the roles ([section 17.3](machine/mix.md#173-smart-mixs-eq-and-dynamics)),
    with each compressor's threshold set from what it will really hear.
 3. **Set the faders.** A fader comes after a track's inserts, so a move of 3 dB is 3 dB. No searching.
-4. **Listen again**, up to 72 seconds, with everything in, and put right what the EQ and compressors moved. The master's
+4. **Let the lost parts through.** The first listen also keeps what each part has in each third of an octave, at each ear.
+   From that it works out how much of each part stands out from the rest. A part that is lost gets, in this order: a dip of up to 4 dB
+   (3 on drums and bass) in what covers it, or a lift of its own; then up to 3 dB over its place. A singer's and a lead's own EQ
+   are left alone. A band already set, by hand or by an earlier run, is left alone. Where nothing is lost, nothing moves.
+5. **Listen again**, up to 72 seconds, with everything in, and put right what the EQ and compressors moved. The master's
    trim comes from the same listen.
 
 Then it stops. Two listens, never more: there is nothing in it to fit and no loop to be stuck in.
@@ -35,7 +39,7 @@ It listens in an engine of its own, off the page, with the song's own recordings
 in the browser, and the music and the screen go on. If it cannot listen it goes by the notes, as before, and so does BUILD, which
 makes a new song at once.
 
-Code: `src/stellate88/SmartListen.cpp` (the ear), `SmartMix.cpp` (the places and the faders), `ui/export-page.js` `listen`.
+Code: `src/stellate88/SmartListen.cpp` (the ear), `SmartMix.cpp` (the places and the faders), `SmartClear.cpp` (what is lost), `ui/export-page.js` `listen`.
 
 ## Where each part goes
 
@@ -62,7 +66,12 @@ drum kit 6.5 to 8.5 under; a bass 8 to 9 under ([De Man, Leonard, King and Reiss
 ## The judge
 
 `tools/smart_lab.cpp` shares nothing with the mixer. It plays the whole song, not the mixer's bars. It has its own meter. And it
-has a hearing model the mixer never sees: how much of each part comes through the others.
+has a hearing model of its own: how much of each part's loudness comes through the others (the shape of Moore and
+Glasberg's partial loudness). The mixer reckons with another, the Speech Intelligibility Index's (ANSI S3.5), so the one
+does not mark the other's sums.
+
+The judge had two faults of its own, now mended. It added the two ears together, so a guitar and its double, left and
+right, covered each other. And it counted a part that never plays as buried.
 
     node tools/genre_eval_corpus.js DIR --every 12 --seeds 7
     build/s88smartlab --secs 400 --profiles DIR/corpus.json DIR/songs/*.json    # 10 min

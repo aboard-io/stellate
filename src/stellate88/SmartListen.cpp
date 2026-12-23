@@ -1,10 +1,13 @@
 // SMART MIX's ears (SmartListen.h)
 #include "SmartListen.h"
 #include "Maths.h"
+#include "SmartEq.h"
 #include "SmartMix.h"
+#include "Mix.h"
 #include "Studio.h"
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <map>
 #include <memory>
 
@@ -67,6 +70,35 @@ struct Ear {
         };
         const double abs = over(-70);
         return abs > 0 ? db(over(std::max(-70.0, db(abs) - 10))) : -100;
+    }
+};
+
+// one part's bands at both ears, a window of 43 ms: left and right through one transform
+struct Bands {
+    static constexpr int N = 2048;
+    std::vector<double> win;
+    std::vector<std::complex<double>> turn, a;
+    int edge[Sight::NB + 1];
+    explicit Bands(double sr) : win(N), turn(N / 2), a(N) {
+        for (int i = 0; i < N; ++i) win[size_t(i)] = 0.5 - 0.5 * std::cos(2 * M_PI * i / N);
+        for (int i = 0; i < N / 2; ++i) turn[size_t(i)] = std::polar(1.0, -2 * M_PI * i / N);
+        for (int b = 0; b <= Sight::NB; ++b) edge[b] = std::min(N / 2, std::max(b ? edge[b - 1] + 1 : 2, int(Sight::hz(b) * std::pow(2.0, -1.0 / 6) * N / sr)));
+    }
+    void run(const float* L, const float* R, float* l, float* r) {
+        for (int i = 0, j = 0; i < N; ++i) { // (in bit-reversed order)
+            a[size_t(j)] = { double(L[i]) * win[size_t(i)], double(R[i]) * win[size_t(i)] };
+            int m = N >> 1;
+            while (m >= 1 && (j & m)) { j ^= m; m >>= 1; }
+            j |= m;
+        }
+        for (int len = 2; len <= N; len <<= 1)
+            for (int i = 0, h = len / 2, d = N / len; i < N; i += len)
+                for (int k = 0; k < h; ++k) { const auto w = a[size_t(i + k + h)] * turn[size_t(k * d)], u = a[size_t(i + k)]; a[size_t(i + k)] = u + w; a[size_t(i + k + h)] = u - w; }
+        for (int b = 0; b < Sight::NB; ++b) {
+            double x = 0, y = 0;
+            for (int k = edge[b]; k < edge[b + 1]; ++k) { const auto p = a[size_t(k)], q = std::conj(a[size_t(N - k)]); x += std::norm(p + q); y += std::norm(p - q); }
+            l[b] = float(x / (4.0 * N * N)); r[b] = float(y / (4.0 * N * N));
+        }
     }
 };
 
@@ -147,7 +179,7 @@ Heard Heard::from(const Json& j) {
     return h;
 }
 
-Heard listen(Studio& st, const Json& doc, double most, double enough) {
+Heard listen(Studio& st, const Json& doc, double most, double enough, Sight* sight) {
     Heard h;
     constexpr double SR = 48000;
     constexpr int B = 512;
@@ -170,12 +202,26 @@ Heard listen(Studio& st, const Json& doc, double most, double enough) {
     const int nt = std::min(s.nTracks, int(numTracks));
     std::vector<Ear> ears(static_cast<size_t>(nt), Ear { SR });
     Ear out(SR), pre(SR);
+    // (a look at every part each 85 ms: the last four blocks of eight)
+    std::unique_ptr<Bands> bands;
+    std::vector<float> past;
+    int seen = 0;
+    if (sight != nullptr) { bands = std::make_unique<Bands>(SR); past.resize(size_t(nt) * 2 * Bands::N); sight->nt = nt; sight->frames = 0; sight->e.clear(); }
     auto run = [&](int blocks, double w, bool hear) {
         for (int b = 0; b < blocks; ++b) {
             e.process(L.data(), R.data(), nullptr, B);
             if (b % 8 == 0) st.idle();
             if (!hear) continue;
             for (int t = 0; t < nt; ++t) ears[size_t(t)].push(&stems[size_t(2 * t) * B], &stems[size_t(2 * t + 1) * B], B, w);
+            if (sight != nullptr) {
+                const int k = seen++ % 8 - 4;
+                if (k >= 0) for (int t = 0; t < 2 * nt; ++t) std::copy_n(&stems[size_t(t) * B], B, &past[size_t(t) * Bands::N + size_t(k) * B]);
+                if (k == 3) {
+                    sight->e.resize(size_t(sight->frames + 1) * size_t(nt) * 2 * Sight::NB);
+                    for (int t = 0; t < nt; ++t) bands->run(&past[size_t(2 * t) * Bands::N], &past[size_t(2 * t + 1) * Bands::N], sight->at(sight->frames, t, 0), sight->at(sight->frames, t, 1));
+                    ++sight->frames;
+                }
+            }
             pre.push(&stems[size_t(2 * (Engine::stemCount - 1)) * B], &stems[size_t(2 * (Engine::stemCount - 1) + 1) * B], B, w);
             out.push(L.data(), R.data(), B, w);
         }
@@ -183,7 +229,7 @@ Heard listen(Studio& st, const Json& doc, double most, double enough) {
     run(int(SR / B), 1, false); // (an engine new to a song glides to its tempo)
     for (const Passage& p : passages(s, most, enough)) {
         for (Ear& x : ears) x.fresh();
-        out.fresh(); pre.fresh();
+        out.fresh(); pre.fresh(); seen = 0;
         const double secs = p.bars * 240 / std::max(20.0, double(s.bpm));
         Command c { Command::Locate };
         c.a = p.bar;
@@ -222,11 +268,47 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
     Json song = doc, bare = doc;
     if (Json* ts = bare.find("tracks")) for (size_t t = 0; t < ts->size(); ++t)
         if (Json* in = ts->at(t).find("inserts")) for (size_t q = 0; q < in->size(); ++q) if (in->at(q)["type"].str("") == "COMPRESSOR") in->at(q).set("on", 0);
-    const Heard first = listen(st, bare, opts["first"].num(24), 6);
+    const bool clear = !(opts["clear"].isNumber() && opts["clear"].num() == 0) && !(opts["eq"].isNumber() && opts["eq"].num() == 0);
+    Sight sight;
+    const Heard first = listen(st, bare, opts["first"].num(24), 6, clear ? &sight : nullptr);
     if (!first.ok) return mixOf(doc, opts);
     Json o1 = opts; o1.set("heard", first.json());
     Json r = mixOf(song, o1);
     applyOps(song, r["ops"]);
+    Json raise = Json::array(), shown = Json::array();
+    if (clear) {
+        const auto was = songOf(doc), now = songOf(song);
+        ClearIn in { *was, *now, sight, {}, {}, {}, {} };
+        for (int t = 0; t < sight.nt; ++t) {
+            const Json& x = r["report"]["tracks"][size_t(t)];
+            int role = -1;
+            if (x["target"].isNumber()) for (int q = 0; q < ROLE_COUNT; ++q) if (x["role"].str("") == ROLE_NAMES[q]) role = q;
+            in.role.push_back(role); in.back.push_back(x["behind"].num(0) != 0);
+            in.loud.push_back(x["loudness"].num(-100)); in.want.push_back(x["target"].num(-100));
+        }
+        const Clear c = clearPlan(in);
+        Json ops = Json::array();
+        for (int t = 0; t < sight.nt; ++t) {
+            raise.push(c.raise[size_t(t)]);
+            Json x = Json::object();
+            const Clear::Bell& b = c.bells[size_t(t)];
+            x.set("before", std::round(c.before[size_t(t)] * 100) / 100); x.set("after", std::round(c.after[size_t(t)] * 100) / 100);
+            if (c.raise[size_t(t)] > 0) x.set("raise", c.raise[size_t(t)]);
+            if (b.db != 0) {
+                x.set("eq", bellNote(b.db, b.hz, b.own ? "to come through" : b.by >= 0 ? "room for " + now->tracks[size_t(b.by)].name : "room for the others"));
+                Json op = Json::object(), path = Json::array();
+                path.push("tracks"); path.push(t); path.push("eq");
+                op.set("op", "set"); op.set("path", path); op.set("value", eqWithBell(now->tracks[size_t(t)].eq, b.db, b.hz, 1));
+                ops.push(op);
+            }
+            shown.push(x);
+        }
+        applyOps(song, ops);
+        Json all = Json::array(); // (a track's EQ is one value: the bell's has the rules' in it)
+        for (const Json& a : r["ops"].items()) { bool again = false; for (const Json& b : ops.items()) again = again || b["path"].dump() == a["path"].dump(); if (!again) all.push(a); }
+        for (const Json& b : ops.items()) all.push(b);
+        r.set("ops", all);
+    }
     // then for longer, with everything in: the faders exactly, and the trim. That is all
     const Heard second = listen(st, song, opts["most"].num(72), opts["enough"].num(24));
     Json h2 = second.json();
@@ -234,7 +316,7 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
         const double g0 = doc["mix"]["gain"].num(0), g1 = song["mix"]["gain"].num(0), in = (second.dry + g1) - (first.dry + g0), out = second.master - first.master;
         h2.set("slope", std::fabs(in) > 1.5 ? std::clamp(out / in, 0.4, 1.0) : 1.0);
     }
-    Json o2 = opts; o2.set("heard", h2); o2.set("eq", 0); o2.set("inserts", 0);
+    Json o2 = opts; o2.set("heard", h2); o2.set("eq", 0); o2.set("inserts", 0); o2.set("raise", raise);
     const Json r2 = mixOf(song, o2);
     // one list: a path set twice keeps its last value; the report's before from the first, its after from the second
     Json ops = Json::array();
@@ -251,6 +333,12 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
         for (const char* k : { "levelAfter", "levelWant", "loudnessAfter", "target" }) if (y[k].isNumber()) x.set(k, y[k]);
         x.set("moved", std::round((x["moved"].num(0) + y["moved"].num(0)) * 10) / 10);
         if (y["why"].str("") == "at the top") x.set("why", "at the top");
+        if (t < shown.size()) {
+            const Json& c = shown[t];
+            x.set("clearBefore", c["before"]); x.set("clear", c["after"]);
+            if (c["raise"].num(0) > 0) x.set("raise", c["raise"]);
+            if (c["eq"].isObject()) { Json l = x["eq"].isArray() ? x["eq"] : Json::array(); l.push(c["eq"]); x.set("eq", l); }
+        }
         tracks.push(x);
     }
     rep.set("tracks", tracks);

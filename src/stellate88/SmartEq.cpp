@@ -279,6 +279,17 @@ void eqPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per, Js
     }
 }
 
+Json eqWithBell(const EqSettings& e, double db, double hz, double q) {
+    Json o = Json::object();
+    o.set("on", 1); o.set("low", double(e.low)); o.set("lowF", double(e.lowF)); o.set("mid", gainVal(db)); o.set("midF", midVal(hz)); o.set("midQ", qVal(q)); o.set("high", double(e.high)); o.set("highF", double(e.highF));
+    if (e.cut > 0) o.set("cut", double(e.cut));
+    return o;
+}
+Json bellNote(double db, double hz, const std::string& why) {
+    Json r = Json::object(); r.set("what", "MID"); r.set("from", "0 DB"); r.set("to", dbText(db) + " AT " + hzText(hz)); r.set("why", why);
+    return r;
+}
+
 // ============================================================================================ the dynamics
 void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
     const Song& s = in.s;

@@ -12,6 +12,7 @@
 //                  tempo; TRANSIENT's attack and sustain by role and genre; a COMPRESSOR added where the velocities
 //                  spread wide and the genre allows it. Never a character effect (DRIVE, CRUSHER, a gate).
 #pragma once
+#include "Eq.h"
 #include "Json.h"
 #include "Model.h"
 #include <vector>
@@ -44,6 +45,10 @@ struct PlanIn {
 // the inserts first (the EQ is after them), then the EQ. notes: the song's (the low end's owners, the crowding)
 void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& perTrack);
 void eqPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& perTrack, Json& notes);
+
+// a track's EQ as a song has it, with a bell (dB, Hz, Q) in its MID; and the bell in words, for the report
+Json eqWithBell(const EqSettings& e, double db, double hz, double q);
+Json bellNote(double db, double hz, const std::string& why);
 
 } // namespace smart
 } // namespace s88
