@@ -26,15 +26,20 @@ struct TruePeak {
         }
     };
     static const Taps& taps() { static const Taps t; return t; } // (asked for in prepare(), so never made on the audio thread)
-    // the largest of the points between w[HALF - 1] and w[HALF]
-    static float between(const Taps& T, const float* w) {
-        float top = 0;
-        for (int p = 0; p < POINTS; ++p) {
-            const float* t = T.t[p];
-            float a[8] = {}; // (eight running sums, so the multiplies run side by side)
-            for (int j = 0; j < LEN; j += 8) for (int q = 0; q < 8; ++q) a[q] += w[j + q] * t[j + q];
-            top = std::max(top, std::fabs(((a[0] + a[4]) + (a[1] + a[5])) + ((a[2] + a[6]) + (a[3] + a[7]))));
-        }
+    static float point(const float* t, const float* w) {
+        float a[8] = {}; // (eight running sums, so the multiplies run side by side)
+        for (int j = 0; j < LEN; j += 8) for (int q = 0; q < 8; ++q) a[q] += w[j + q] * t[j + q];
+        return std::fabs(((a[0] + a[4]) + (a[1] + a[5])) + ((a[2] + a[6]) + (a[3] + a[7])));
+    }
+    // the largest of the points between w[HALF - 1] and w[HALF], where it can pass `over`; else whatever was found first.
+    // (Halfway, then the quarters, then the eighths: a band-limited peak of M is still M cos(pi d) at d samples from it,
+    // so with a point every half sample none stands over 1.42 of the largest, and with one every quarter, over 1.09)
+    static float between(const Taps& T, const float* w, float over = 0) {
+        float top = std::max(std::max(std::fabs(w[HALF - 1]), std::fabs(w[HALF])), point(T.t[3], w));
+        if (top * 1.42f <= over) return top;
+        top = std::max(top, std::max(point(T.t[1], w), point(T.t[5], w)));
+        if (top * 1.09f <= over) return top;
+        for (int p = 0; p < POINTS; p += 2) top = std::max(top, point(T.t[p], w));
         return top;
     }
     // one channel's last LEN samples, always in one piece (a ring written twice)

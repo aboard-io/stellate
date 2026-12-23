@@ -184,7 +184,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         for (int c = 0; c < 2; ++c) {
             const float* w = hist[c].push(in[c]);
             // (every pair of samples: a bright, loud sound peaks well over the ceiling between two samples well under it)
-            if (!easy) pk = std::max(pk, std::max(std::fabs(w[TP_HALF - 1]), TruePeak::between(*tpTaps, w)));
+            if (!easy) pk = std::max(pk, TruePeak::between(*tpTaps, w, ceil));
             dly[c][dw] = in[c];
         }
         const float t = pk > ceil ? ceil / pk : 1.f;
@@ -272,7 +272,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
             tp = std::max(tp, std::fabs(in[c]));
             // the output's interpolated peaks, where they could beat the loudest so far (a meter, not the limiter)
             if (std::max(std::fabs(w[TP_HALF - 1]), std::fabs(w[TP_HALF])) * 1.4f > std::max(tp, tpBins[tpBin]))
-                tp = std::max(tp, TruePeak::between(*tpTaps, w));
+                tp = std::max(tp, TruePeak::between(*tpTaps, w, std::max(tp, tpBins[tpBin])));
             const double k = kHp.run(kShelf.run(in[c], c), c);
             e += k * k;
         }

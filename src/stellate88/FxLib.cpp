@@ -392,7 +392,7 @@ public:
             const float a = xl[j] * gin, b = xr[j] * gin;
             const float *wa = hist[0].push(a), *wb = hist[1].push(b);
             float pk = std::max(std::fabs(wa[LATE]), std::fabs(wb[LATE]));
-            if (!easy) pk = std::max(pk, std::max(TruePeak::between(*T, wa), TruePeak::between(*T, wb)));
+            if (!easy) pk = std::max(pk, std::max(TruePeak::between(*T, wa, ceil), TruePeak::between(*T, wb, ceil)));
             const float need = pk > ceil ? ceil / pk : 1.f;
             // the queue: values rising from its head; those the new one beats are gone, the head when it is too old
             while (qn > 0 && qv[size_t(back())] >= need) --qn;
