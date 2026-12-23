@@ -562,7 +562,7 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
 }
 
 void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, const float* inR) {
-    if (!active()) return;
+    if (!s.on && !active()) return; // (with no tape on it, it still listens: a take's splice is made of what came before)
     float ip = 0;
     const int lead = first(s);
     const float lp5 = 1 - s88m::exp(-1.f / float(0.005 * sr));

@@ -393,8 +393,8 @@ void Engine::playTable(int n, float* const* sl, float* const* sr2) {
     for (int k = 0; k < numFx; ++k) if (r.sends[k] > 0) for (int i = 0; i < n; ++i) { sl[k][i] += l[i] * r.sends[k]; sr2[k][i] += rr[i] * r.sends[k]; }
 }
 void Engine::recordTable(int n, const float* mainL, const float* mainR) {
-    if (!table.active()) return;
     const TapeRoute& r = cur->song.table;
+    if (!r.set.on && !table.active()) return;
     float* l = tableIn.data();
     float* rr = l + maxBlock;
     if (r.from == -1) for (int i = 0; i < n; ++i) { l[i] = mainL[i] - tableOut[size_t(i)]; rr[i] = mainR[i] - tableOut[size_t(maxBlock + i)]; } // (the mix, less the table: FEED is how it hears itself)
