@@ -2362,6 +2362,7 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.hold](cmd-loop.md#tapetable-hold), Looper, tape and deck commands
 - [tapeTable.keep](cmd-loop.md#tapetable-keep), Looper, tape and deck commands
 - [tapeTable.level](cmd-loop.md#tapetable-level), Looper, tape and deck commands
+- [tapeTable.light](cmd-loop.md#tapetable-light), Looper, tape and deck commands
 - [tapeTable.lock](cmd-loop.md#tapetable-lock), Looper, tape and deck commands
 - [tapeTable.magnetAt](cmd-loop.md#tapetable-magnetat), Looper, tape and deck commands
 - [tapeTable.move](cmd-loop.md#tapetable-move), Looper, tape and deck commands

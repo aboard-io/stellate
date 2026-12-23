@@ -1,6 +1,6 @@
 {
  "title": "Tape Table",
- "about": "The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a dark room. The path of the tape is the length of the loop.",
+ "about": "The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a studio. The path of the tape is the length of the loop.",
  "address": "#/open/lab/tape-table",
  "controls": [
   {"name": "Table", "about": "Opens the starting tables. The button shows the name of the table. The tape stays."},
@@ -37,6 +37,7 @@
   {"name": "Rocks", "range": "0 to 30 s", "about": "Sets how long the tilt takes to go round the table. 0 keeps it still."},
   {"name": "Leans to", "range": "0 to 360 degrees", "about": "Sets which way the table tilts."},
   {"name": "Dish", "range": "0 to 100 %", "about": "Hollows the table, so marbles roll to the middle."},
+  {"name": "Light", "range": "0 to 100 %", "about": "Sets how bright the studio is."},
   {"name": "Turning speed", "range": "-10 to 10 turns a minute", "about": "Sets how fast the log turns. The knob says Turning."},
   {"name": "Face", "range": "0 to 360 degrees", "about": "Turns the log by hand."},
   {"name": "Strength", "range": "0 to 100 %", "about": "Sets how strong the magnet is."},

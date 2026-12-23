@@ -52,6 +52,8 @@ headless (`tests/core.test.mjs`).
 - **`S88Effect`** compiles an `effect NAME ... end` block to DSP-88 microcode (spec 74). Programs can use
   block operations, SAMPLE regions (one at each rate its `oversample` blocks ask for) and up to 16 knobs. Tests compare scalar programs with plain SPL
   through `reference` and vector programs with the engine through `microRun`.
+- **`S88TapeHeads`** is what can be wrong with a head of the Tape Table and how each looks (docs/TAPE-HEADS.md): the settings and
+  their starting points, and its shapes, as numbers.
 - **`S88TapePath`** is the Tape Table's tape seen from above (docs/TAPE-TABLE.md): the closed line pulled tight round its posts
   and logs. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
 - **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over

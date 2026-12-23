@@ -1198,7 +1198,7 @@ Table: Controls: drone lab
 
 ## Tape Table
 
-The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a dark room. The path of the tape is the length of the loop.
+The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a studio. The path of the tape is the length of the loop.
 
 Open it at [`#/open/lab/tape-table`](#/open/lab/tape-table).
 
@@ -1240,6 +1240,7 @@ Table: Controls: tape table
 | **Rocks** | 0 to 30 s | Sets how long the tilt takes to go round the table. 0 keeps it still. |
 | **Leans to** | 0 to 360 degrees | Sets which way the table tilts. |
 | **Dish** | 0 to 100 % | Hollows the table, so marbles roll to the middle. |
+| **Light** | 0 to 100 % | Sets how bright the studio is. |
 | **Turning speed** | -10 to 10 turns a minute | Sets how fast the log turns. The knob says Turning. |
 | **Face** | 0 to 360 degrees | Turns the log by hand. |
 | **Strength** | 0 to 100 % | Sets how strong the magnet is. |

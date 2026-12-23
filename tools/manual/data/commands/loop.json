@@ -794,9 +794,9 @@
    ]
   },
   "tapeTable.use": {
-   "about": "Puts a Tape Table in the song, set out as one of the starting pages. A loop on the tape stays.",
+   "about": "Puts a Tape Table in the song, set out as one of the starting tables. A loop on the tape stays.",
    "args": {
-    "value": "The page: `\"BARK\"`, `\"PENDULUM\"`, `\"LOST\"` or `\"AGAIN\"`."
+    "value": "The table: `\"BARK\"`, `\"PENDULUM\"`, `\"LOST\"`, `\"AGAIN\"`, `\"MINUTE\"` or `\"HALFHOUR\"`."
    },
    "needs": "an open song",
    "changes": "the song's Tape Table",
@@ -834,6 +834,19 @@
    "changes": "the tape",
    "why": "It needs a loop on the tape, and recording takes real time."
   },
+  "tapeTable.later": {
+   "about": "Lets laps go by unheard in a few seconds. The logs, the magnets and the heads do to the tape what they would have done. Run it again to stop there.",
+   "args": {
+    "value": "How many laps."
+   },
+   "needs": "a loop on the tape, from `tapeTable.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time.",
+   "see": [
+    "tapeTable.hold",
+    "tapeTable.again"
+   ]
+  },
   "tapeTable.erase": {
    "about": "Erases the sound and leaves the tape as worn as it is. `tapeTable.again` brings the recording back.",
    "needs": "a loop on the tape, from `tapeTable.record`",
@@ -841,7 +854,7 @@
    "why": "It needs a loop on the tape, and recording takes real time."
   },
   "tapeTable.clear": {
-   "about": "Takes the tape off, so the page is ready for a new loop.",
+   "about": "Takes the tape off, so the table is ready for a new loop.",
    "needs": "a loop on the tape, from `tapeTable.record`",
    "changes": "the song's Tape Table",
    "why": "It needs a loop on the tape, and recording takes real time."
@@ -883,38 +896,52 @@
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.always value=0"
   },
   "tapeTable.lock": {
-   "about": "Sets how the length of the next loop is chosen.",
+   "about": "Sets how the length of the path becomes the length of the loop.",
    "args": {
-    "value": "`\"BARS\"` for a length in bars that follows the tempo, or `\"FREE\"` for a length in seconds."
+    "value": "`\"BARS\"` rounds it to whole bars that follow the tempo. `\"FREE\"` makes the loop as long as its tape."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.lock value=\"FREE\"\ntapeTable.secs value=9"
   },
   "tapeTable.bars": {
-   "about": "Sets the length of the next loop in bars.",
+   "about": "Sets how many bars the loop is. The table is drawn out or in until its path takes that much tape.",
    "args": {
-    "value": "The number of bars. The loop is 240 seconds at most."
+    "value": "The number of bars. The loop is an hour at most."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.bars value=2"
   },
   "tapeTable.secs": {
-   "about": "Sets the length of the next loop in seconds, when the length is free.",
+   "about": "Sets how long the loop is in seconds. The table is drawn out or in until its path takes that much tape.",
    "args": {
-    "value": "The length in seconds."
+    "value": "The length in seconds, 3600 at most. With the length by bars, it is rounded to a bar."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.secs value=12"
+  },
+  "tapeTable.more": {
+   "about": "Puts more tape in the loop, folded back and forth round new posts.",
+   "args": {
+    "value": "How much more tape, in metres.",
+    "folds": "How many times it goes out and back. Without it, as many as suit the length."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.more value=50",
+   "see": [
+    "tapeTable.move",
+    "tapeTable.secs"
+   ]
   },
   "tapeTable.speed": {
    "about": "Sets the speed of the tape. A slower tape loses more of its high notes.",
    "args": {
     "value": "The speed in centimetres a second."
    },
-   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "needs": "a Tape Table in the song. With the length by bars, a recorded loop keeps its speed",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.speed value=9.5"
   },
@@ -1041,11 +1068,11 @@
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.headPan k=1 value=-40"
   },
   "tapeTable.add": {
-   "about": "Puts a post, a log or a magnet on the page. There is room for 16.",
+   "about": "Puts a post, a log or a magnet on the table. There is room for 48.",
    "args": {
     "kind": "`\"POST\"`, `\"PINE\"`, `\"BIRCH\"`, `\"OAK\"` or `\"MAGNET\"`.",
-    "x": "The place across the page, from -84 to 84.",
-    "y": "The place down the page, from -40 to 40.",
+    "x": "The place across the table in centimetres. 0 is the middle.",
+    "y": "The place down the table in centimetres. 0 is the middle.",
     "at": "The place round the loop, from 0 to 1, in place of `x` and `y`."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
@@ -1057,134 +1084,200 @@
    ]
   },
   "tapeTable.take": {
-   "about": "Takes a thing off the page. Two posts or logs must stay to hold the tape.",
+   "about": "Takes a thing off the table. Two posts or logs must stay to hold the tape.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes."
+    "k": "The thing on the table, counted from 0 in the order the tape passes."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.take k=0"
   },
   "tapeTable.move": {
-   "about": "Moves a post or a log. The tape finds its way round it.",
+   "about": "Moves a post or a log. The loop is as long as its path, so a post pulled out makes a longer loop.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
-    "x": "The place across the page, from -84 to 84.",
-    "y": "The place down the page, from -40 to 40."
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "x": "The place across the table in centimetres. 0 is the middle.",
+    "y": "The place down the table in centimetres. 0 is the middle."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.move k=1 x=10 y=-26"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.move k=3 x=10 y=-26"
   },
   "tapeTable.size": {
-   "about": "Sets how thick a post or a log is. The tape goes round it, so the loop on the page changes.",
+   "about": "Sets how thick a post or a log is. The tape goes round it, so the length of the path changes.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The size, from 2.5 to 13."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.size k=1 value=8"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.size k=3 value=8"
   },
-  "tapeTable.wood": {
-   "about": "Changes the wood of a log. Pine has broad plates, birch is smooth with sharp lines and oak has close ridges.",
+  "tapeTable.material": {
+   "about": "Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, glass makes it squeal, felt drags and leaves fluff, iron prints a little noise, tin hums, ice melts and wets the tape, and honey sticks and lets go.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
-    "value": "`\"PINE\"`, `\"BIRCH\"` or `\"OAK\"`."
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "`\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SANDPAPER\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"` or `\"HONEY\"`."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.wood k=1 value=\"OAK\""
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.material k=3 value=\"TIN\""
   },
   "tapeTable.press": {
    "about": "Sets how hard a log leans on the tape.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The pressure."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.press k=1 value=80"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.press k=3 value=80"
   },
   "tapeTable.rough": {
    "about": "Sets how sharp the bark of a log is.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The amount."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.rough k=1 value=30"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.rough k=3 value=30"
   },
   "tapeTable.turn": {
    "about": "Turns a log by hand, so other bark meets the tape.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The angle."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.turn k=1 value=90"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.turn k=3 value=90"
   },
   "tapeTable.spin": {
    "about": "Sets how fast a log turns.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The speed in turns a minute. Negative values turn it the other way."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.spin k=1 value=-2"
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.spin k=3 value=-2"
   },
   "tapeTable.strength": {
    "about": "Sets how strong a magnet is.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The strength."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.strength k=3 value=60"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.strength k=4 value=60"
   },
   "tapeTable.dist": {
    "about": "Sets how far over the tape a magnet hangs.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The distance in centimetres."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.dist k=3 value=2"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.dist k=4 value=2"
   },
   "tapeTable.period": {
    "about": "Sets how long one swing of a magnet takes.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The time in seconds."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.period k=3 value=5"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.period k=4 value=5"
   },
   "tapeTable.swing": {
    "about": "Sets how far a magnet swings to each side.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The distance in centimetres."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.swing k=3 value=3"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.swing k=4 value=3"
   },
-  "tapeTable.magnetAt": {
-   "about": "Moves a magnet along the tape.",
+  "tapeTable.place": {
+   "about": "Moves a magnet, a hammer or a pinch along the tape.",
    "args": {
-    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The place, from 0 to 1 round the loop."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.magnetAt k=3 value=0.4"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.place k=4 value=0.4"
+  },
+  "tapeTable.flick": {
+   "about": "Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "vx": "The speed to the right, in centimetres a second.",
+    "vy": "The speed to the front, in centimetres a second."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.flick k=4 vx=80 vy=-40"
+  },
+  "tapeTable.tilt": {
+   "about": "Tilts the table, so what rolls on it rolls down.",
+   "args": {
+    "value": "The slope, in degrees."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.tilt value=2"
+  },
+  "tapeTable.lean": {
+   "about": "Sets which way the table tilts.",
+   "args": {
+    "value": "The direction, in degrees."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.lean value=90"
+  },
+  "tapeTable.rock": {
+   "about": "Turns the tilt round the table, so a marble does not come to rest.",
+   "args": {
+    "value": "The time of one turn, in seconds. 0 keeps the tilt still."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.rock value=9"
+  },
+  "tapeTable.light": {
+   "about": "Sets how bright the studio round the Tape Table is.",
+   "args": {
+    "value": "The light."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.light value=60"
+  },
+  "tapeTable.dish": {
+   "about": "Hollows the table, so a marble rolls back to the middle.",
+   "args": {
+    "value": "How deep the hollow is."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.dish value=20"
+  },
+  "tapeTable.every": {
+   "about": "Sets how often a hammer strikes or a pinch closes, in time with the song.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The step: a fraction of a bar or whole bars. 0 goes by its own seconds, from `tapeTable.period`."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"STUMBLE\"\ntapeTable.add kind=\"HAMMER\"\ntapeTable.every k=6 value=0"
   },
   "tapeTable.chord": {
    "about": "Plays a wide chord in the key of the song and records it on the tape.",

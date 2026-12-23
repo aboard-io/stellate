@@ -12940,7 +12940,7 @@
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 82,
+  "cells": 90,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13223,6 +13223,10 @@
     "text": "tapeTable.cut"
    },
    {
+    "id": "tapetable-dish",
+    "text": "tapeTable.dish"
+   },
+   {
     "id": "tapetable-dist",
     "text": "tapeTable.dist"
    },
@@ -13239,8 +13243,16 @@
     "text": "tapeTable.erase"
    },
    {
+    "id": "tapetable-every",
+    "text": "tapeTable.every"
+   },
+   {
     "id": "tapetable-feed",
     "text": "tapeTable.feed"
+   },
+   {
+    "id": "tapetable-flick",
+    "text": "tapeTable.flick"
    },
    {
     "id": "tapetable-from",
@@ -13275,16 +13287,32 @@
     "text": "tapeTable.keep"
    },
    {
+    "id": "tapetable-later",
+    "text": "tapeTable.later"
+   },
+   {
+    "id": "tapetable-lean",
+    "text": "tapeTable.lean"
+   },
+   {
     "id": "tapetable-level",
     "text": "tapeTable.level"
+   },
+   {
+    "id": "tapetable-light",
+    "text": "tapeTable.light"
    },
    {
     "id": "tapetable-lock",
     "text": "tapeTable.lock"
    },
    {
-    "id": "tapetable-magnetat",
-    "text": "tapeTable.magnetAt"
+    "id": "tapetable-material",
+    "text": "tapeTable.material"
+   },
+   {
+    "id": "tapetable-more",
+    "text": "tapeTable.more"
    },
    {
     "id": "tapetable-move",
@@ -13299,6 +13327,10 @@
     "text": "tapeTable.period"
    },
    {
+    "id": "tapetable-place",
+    "text": "tapeTable.place"
+   },
+   {
     "id": "tapetable-press",
     "text": "tapeTable.press"
    },
@@ -13309,6 +13341,10 @@
    {
     "id": "tapetable-remove",
     "text": "tapeTable.remove"
+   },
+   {
+    "id": "tapetable-rock",
+    "text": "tapeTable.rock"
    },
    {
     "id": "tapetable-rough",
@@ -13355,16 +13391,16 @@
     "text": "tapeTable.take"
    },
    {
+    "id": "tapetable-tilt",
+    "text": "tapeTable.tilt"
+   },
+   {
     "id": "tapetable-turn",
     "text": "tapeTable.turn"
    },
    {
     "id": "tapetable-use",
     "text": "tapeTable.use"
-   },
-   {
-    "id": "tapetable-wood",
-    "text": "tapeTable.wood"
    },
    {
     "id": "related-topics",
@@ -18113,6 +18149,16 @@
    {
     "id": "tape-table",
     "text": "Tape Table"
+   },
+   {
+    "id": "marbles",
+    "text": "Marbles",
+    "sub": 1
+   },
+   {
+    "id": "long-loops",
+    "text": "Long loops",
+    "sub": 1
    },
    {
     "id": "stellate-85",

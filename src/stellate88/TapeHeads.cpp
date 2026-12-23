@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstddef>
 
 namespace s88 {

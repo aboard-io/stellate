@@ -27,7 +27,7 @@ constexpr double tapeSecsMost = 3600; // the longest loop: 686 m at 19 cm/s. A r
 constexpr int tapeCell = 64;         // the frames that share one patch of oxide (a quarter of a millimetre at 19 cm/s)
 
 enum TapeState { TS_EMPTY, TS_ARMED, TS_REC, TS_PLAY };
-enum TapeAct { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LOAD, TA_ARM, TA_LENGTH, TA_LATER, TA_COUNT };
+enum TapeAct { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LOAD, TA_ARM, TA_LENGTH, TA_LATER, TA_CLEAN, TA_COUNT };
 
 struct TableSettings {
     bool on = false, run = true, always = true, hold = false; // always: it turns with the song stopped too
@@ -56,7 +56,7 @@ struct TapeCell {
     float pull[2] = { 1, 1 };    // what magnets have left of its level
     float dirt = 0, slip = 0;    // dirt, and how far this place has crept along the tape (frames)
     uint16_t weak[2] = { 0, 0 }; // how readily its oxide lets go, in 2000ths (the coating's own; 0: not asked yet)
-    uint16_t crease = 0, wet = 0, print = 0, ripple = 0; // in 65535ths: folded once; damp; the noise rusty iron printed; the waves of tin pressed into it
+    uint16_t crease = 0, wet = 0, print = 0, ripple = 0; int16_t tilt = 0; // tilt: of the head that recorded it, in hundredths of a degree; in 65535ths: folded once; damp; the noise rusty iron printed; the waves of tin pressed into it
     uint32_t epoch : 30, from : 2;
     TapeCell() : epoch(0), from(TF_TAKE) {}
 };
@@ -86,6 +86,8 @@ struct TapeReel {
     TapeMotion motion;        // what rolls and pulls on it
     uint32_t seed = 88;
     bool full = false;        // recorded all round
+    bool tilted = false;      // some of it on a tilted head
+    float caked[tapeHeads][2] = {}; // the oxide on the heads it has run over, microns
     std::atomic<bool> dry { false };  // there was no more memory: the tape is blank from there
     std::atomic<unsigned> made { 0 }; // counts its takes and layers; saved: the last of them kept with the song (whoever saves it)
     unsigned saved = 0;
@@ -138,6 +140,7 @@ struct TapeStatus {
     float moves[tapeThings][4] = {}; // a marble: x, y, how far it has rolled, how fast; another mover: the tape on, taken up, its phase, its stroke
     float knocks[tapeKnocks][3] = {}; // places where the tape swings: at, on, taken up
     float melt[tapeThings] = {};
+    float works[tapeHeads][4] = {}; // a head's caked oxide on each side (microns), how far off the tape it is thrown, its oscillator
     double flicked = 0, floor = 0; // the flicks done; how long the floor has rocked
     float speakers[airSpeakers] = {}, mics[airMics] = {}; // the peaks in the air
     int walkers = 0;
@@ -210,6 +213,7 @@ private:
     struct Reader {
         long base = -1; // the place of v[1]
         float v[4][2] = {}, air[4][2] = {}; // the signal, and the hiss and ticks beside it
+        TapeHeadView view;                  // the tape round it as a head out of order hears it
     };
     struct HeadRt {
         double at = 0, oldU = 0; // oldU: the place it fades from
@@ -217,6 +221,8 @@ private:
         Reader now, old;
         int fade = 0;
         long run = 0; // the places read one after another (a head a loss head listens back to)
+        TapeHeadWorks works;
+        int passed = -1; // the patch it was over
         float up = 1, gl = 0, gr = 0, pk = 0, lift = 0, rec = 0, moves = 0;
         double was = 0;
         bool moved = false;
@@ -230,6 +236,7 @@ private:
     float whineHz = 1200;
     int glassy = -1, tinny = -1;
 
+    struct Bed;
     TapeCell& touch(int c);
     int16_t* write(int c, long i); // a place of the tape made ready to be written: its frame i (null: no memory for it)
     void loose(HeadRt& h, double u) { h.old = h.now; h.now = Reader {}; h.oldU = u; h.fade = h.old.base >= 0 ? fadeN : 0; h.run = 0; }

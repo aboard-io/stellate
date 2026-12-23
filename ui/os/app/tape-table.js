@@ -86,7 +86,7 @@ const build = (t, was) => {
   const out = { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', secs: secs || 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...set, bars: (set.bars || 4) * slow, sends: toHall(set.sends || [0, 0, 0]),
     ...(was ? { from: was.from, arm: was.arm, ...(keeps ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id };
   const want = keeps ? lengthOf(was) : out.lock === 'FREE' ? out.secs * out.speed : out.bars * out.speed * 240 / (M.song?.bpm || 120), things = layout(t, want), cm = Path.solve(things).length;
-  return { ...out, cm: Math.round(cm * 100) / 100, ...(out.lock === 'FREE' ? { secs: Math.round(cm / out.speed * 1000) / 1000 } : {}), things, heads: t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan })) };
+  return { ...out, cm: Math.round(cm * 100) / 100, ...(out.lock === 'FREE' ? { secs: Math.round(cm / out.speed * 1000) / 1000 } : {}), things, heads: t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan, set: { ...HeadsAre.GOOD, ...(h.is && HeadsAre.PRESETS[h.kind][h.is]) } })) };
 };
 // ======================================================================= nothing stands in anything else
 // The one place it is seen to, whatever changed the table: a hand, a value typed, a script, a song or a table brought in
@@ -143,6 +143,14 @@ A.tapeKit = { table, open, NONE, pace, most, lasting, lengthOf, toHall, put };
 const tooLong = () => { Host.say('That is all the tape there is: an hour of it'); };
 /** the table drawn out or in until its path is so long @param {any} t @param {number} cm */
 const fit = (t, cm) => (t.hill ? A.tapeGrow(t, clamp(cm, 1, most(t))) : put(t, Path.stretch(t.things, clamp(cm, 1, most(t)))));
+
+// ---- what is wrong with a head (docs/TAPE-HEADS.md)
+const HeadsAre = /** @type {any} */ (window).S88TapeHeads;
+/** @type {Record<string, string>} */ const FAULTS = { worn: 'A groove worn in its face, and a wider gap: dull, and deaf to some highs', dirt: 'Oxide caked on it holds the tape off: muffled', cakes: 'How readily what the tape sheds sticks to it', tilt: 'Degrees out of line. The highs go, and the two sides come apart. A tape recorded on a tilted head is right on one tilted the same', magnet: 'The head is a magnet: hiss, and a little of the top gone from the tape at each pass', loose: 'It chatters and is thrown off the tape', crack: 'The contact opens and closes',
+  left: 'The strength of the left side', right: 'The strength of the right side', hum: 'A bad earth', mains: 'The hum\u2019s mains, 50 or 60', cross: 'Each side is heard in the other', bias: 'The high tone that lets the tape take the sound. 1 is right: with less it is thin and broken up, with more it is dull', dc: 'How much of the bias is a constant field: noisy and bent. On an erase head, a permanent magnet', unsteady: 'Its oscillator comes and goes', drive: 'More into the tape, in dB' };
+const states = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => HeadsAre.PRESETS[table(c.s)?.heads[a.k]?.kind || ''] || {};
+/** the condition a head is in, by name, or '' when it has been set by hand @param {any} h */
+A.tapeHeadState = h => { const is = { ...HeadsAre.GOOD, ...(h && h.set) }; return Object.entries(HeadsAre.PRESETS[h?.kind] || {}).find(([, p]) => Object.keys(HeadsAre.GOOD).every(q => Math.abs(is[q] - (/** @type {any} */ (p)[q] ?? HeadsAre.GOOD[q])) < 1e-6))?.[0] || ''; };
 
 const pct = C.fmt.pct;
 /** [name, key, label, tip, more] */
@@ -204,6 +212,7 @@ C.defs('tapeTable', [
   value('tilt', 'TILT', 'How far the table leans, in degrees. A marble rolls down it', { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + '\u00b0' }),
   value('lean', 'LEANS TO', 'Which way it leans', { step: 1, fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
   value('rock', 'ROCKS', 'How long the lean takes to go once round the table. It keeps a marble rolling. 0: it stands still', { step: 0.1, fmt: (/** @type {number} */ v) => (v > 0 ? r1(v) + ' s' : 'Still') }),
+  value('light', 'ROOM LIGHT', 'How bright the studio is', { fmt: pct }),
   value('dish', 'DISH', 'How deep the table is hollowed. A marble circles in it', { fmt: pct }),
   { id: 'tapeTable.arm', args: { value: 'num' }, label: 'TAKES BAR', noIcon: 'a value', tip: 'The song records the loop itself, each time it passes this bar. OFF: by hand', writes: ['tapeTable'], when: open, whyNot: NONE, get: c => table(c.s)?.arm ?? -1, range: { min: -1, max: 9999, step: 1, def: -1 },
     gen: (_c, r) => ({ value: rnd(r, 9) - 1 }), run: (_c, a) => [O.set(['tapeTable', 'arm'], clamp(Math.round(a.value), -1, 9999)), ...(a.value >= 0 && table(M.song)?.tape ? [O.set(['tapeTable', 'tape'], undefined)] : [])] },
@@ -219,6 +228,15 @@ C.defs('tapeTable', [
   headValue('headAt', 'at', 'PLACE', 'How far round the loop the head stands: its delay. Moving it bends the pitch', { step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e8) / 1e8 }),
   headValue('headLevel', 'level', 'HEAD LEVEL', 'How loud this head is, or how hard it writes or wipes', { fmt: pct }),
   headValue('headPan', 'pan', 'PAN', 'Where the head is heard, left to right', { fmt: C.fmt.pan }),
+  { id: 'tapeTable.headState', args: { k: 'int', value: 'str' }, label: 'CONDITION', noIcon: 'a list', tip: 'What is wrong with the head, or how its bias is set: a starting point for the settings', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k] && (a.value === undefined || !!states(c, a)[a.value]), whyNot: 'This kind of head has no such condition',
+    opts: (c, a) => named(Object.keys(states(c, a))), get: (c, a) => A.tapeHeadState(table(c.s)?.heads[a.k]), gen: (c, r) => { const k = rnd(r, HEADS), l = Object.keys(states(c, { k })); return l.length ? { k, value: l[rnd(r, l.length)] } : null; },
+    run: (c, a) => [O.set(['tapeTable', 'heads', a.k, 'set'], { ...HeadsAre.GOOD, ...states(c, a)[a.value] })] },
+  { id: 'tapeTable.headSet', args: { k: 'int', what: 'str', value: 'num' }, label: (_c, a) => ({ worn: 'WORN', dirt: 'DIRT', cakes: 'CAKES UP', tilt: 'OUT OF LINE', magnet: 'MAGNETISED', loose: 'LOOSE', crack: 'CRACKED', left: 'LEFT SIDE', right: 'RIGHT SIDE', hum: 'HUM', mains: 'MAINS', cross: 'LEAKS ACROSS', bias: 'BIAS', dc: 'CONSTANT BIAS', unsteady: 'UNSTEADY BIAS', drive: 'DRIVE' })[a.what || ''] || 'HEAD SETTING', noIcon: 'a value',
+    tip: (_c, a) => FAULTS[a.what || ''] || 'One thing wrong with a head, or its bias', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k] && (a.what === undefined || a.what in HeadsAre.RANGES), whyNot: 'No such setting of a head',
+    gen: (_c, r) => { const l = Object.entries(HeadsAre.RANGES), [what, [lo, hi]] = l[rnd(r, l.length)]; return { k: rnd(r, HEADS), what, value: Math.round((lo + r() * (hi - lo)) * 100) / 100 }; },
+    value: { path: (_c, a) => ['tapeTable', 'heads', a.k, 'set', a.what || 'worn'], step: 0.01 } },
+  { id: 'tapeTable.clean', args: { k: 'int?' }, label: 'CLEAN', icon: 'clear', tip: 'A cotton bud: take the oxide off a head, or off them all', writes: ['tapeTable'], when: open, whyNot: NONE, gen: (_c, r) => ({ k: rnd(r, HEADS) }),
+    run: (c, a) => { act('CLEAN', a.k ?? -1); return table(c.s).heads.map((/** @type {any} */ h, /** @type {number} */ k) => ((a.k == null || a.k === k) && h.set?.dirt > 0 ? O.set(['tapeTable', 'heads', k, 'set', 'dirt'], 0) : null)).filter(Boolean); } },
 
   // ---- what stands on the table
   { id: 'tapeTable.add', args: { kind: 'str', x: 'num?', y: 'num?', at: 'num?' }, label: (_c, a) => 'ADD ' + (a.kind || 'POST'), icon: 'plus', tip: 'Put something on the table. A post holds the tape. Logs of bark, sandpaper, stone, glass, felt, iron, tin, ice or honey, and a magnet, wear it. A marble, a lumpy wheel, a hammer, a sprung arm, a sticky roller and a pinch move it', writes: ['tapeTable'],
