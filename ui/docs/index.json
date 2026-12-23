@@ -1922,6 +1922,10 @@
     "text": "Changing the controls of a model"
    },
    {
+    "id": "seeing-the-instrument-and-placing-the-microphones",
+    "text": "Seeing the instrument and placing the microphones"
+   },
+   {
     "id": "struck-and-plucked-instruments",
     "text": "Struck and plucked instruments"
    },
@@ -6619,6 +6623,10 @@
     "text": "mixer4"
    },
    {
+    "id": "stereomixer",
+    "text": "stereomixer"
+   },
+   {
     "id": "driver",
     "text": "driver"
    },
@@ -7837,6 +7845,22 @@
    {
     "id": "gatein",
     "text": "gatein"
+   },
+   {
+    "id": "wireout",
+    "text": "wireout"
+   },
+   {
+    "id": "panned",
+    "text": "panned"
+   },
+   {
+    "id": "fourpans",
+    "text": "fourpans"
+   },
+   {
+    "id": "twoways",
+    "text": "twoways"
    }
   ]
  },
@@ -7893,6 +7917,10 @@
    {
     "id": "keyboard",
     "text": "keyboard"
+   },
+   {
+    "id": "stereomix",
+    "text": "stereomix"
    },
    {
     "id": "output",
@@ -17007,6 +17035,14 @@
     "text": "MULT"
    },
    {
+    "id": "pair",
+    "text": "PAIR"
+   },
+   {
+    "id": "pan",
+    "text": "PAN"
+   },
+   {
     "id": "mix",
     "text": "MIX"
    },
@@ -17764,6 +17800,11 @@
    {
     "id": "lfos",
     "text": "LFOs",
+    "sub": 1
+   },
+   {
+    "id": "orbits",
+    "text": "Orbits",
     "sub": 1
    },
    {

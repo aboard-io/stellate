@@ -1,9 +1,10 @@
-# MATRIX DUET: the voice wing alone. Both 1045s stand on line 1 above, linked up two cabinets to the way out. The 1036 tunes
+# MATRIX DUET: the voice wing alone. The 1045s stand on lines 9 and 10 above, linked up two cabinets
+# to the way out, one to each side. The 1036 tunes
 # neither: it moves the second voice's cutoff.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-duet.spl
 # @icon T_OSC
 # @title Matrix Duet
-# @about Two 1045 voices from one key, the second a fifth up and slower to speak.
+# @about Two 1045 voices from one key, one to each side, the second a fifth up and slower to speak.
 use "matrix-systems"
 
 track.select t=1
@@ -11,9 +12,15 @@ let r = rack("MATRIX DUET")
 let c = maincabinet(r)
 sequencewing(r, c)
 voicewing(r, c)
-sound(10, [c.voice1.voice, c.voice2.voice])
+# (one voice on line 9 and one on line 10, each to a side of the way out)
+sound(9, [c.voice2.voice, c.out.in2])
+sound(10, [c.voice1.voice])
+linked(0, "above", 9)
+linked(1, "above", 9)
 linked(0, "above", 10)
 linked(1, "above", 10)
+turn("OUTPUT", "p1", "pan", -0.4)
+turn("OUTPUT", "p2", "pan", 0.4)
 turn("1045 VOICE 2", "tune", "v", 1.5)
 turn("1045 VOICE 2", "cut", "v", 3)
 shape("1045 VOICE 2", 1, 220, 900, 0.7, 700)

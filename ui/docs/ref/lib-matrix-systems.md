@@ -16,7 +16,7 @@ Table: Functions of matrix-systems
 | --- | --- |
 | [`at`](#at) | A module's node by its name and its part: at("1004 OSC 1", "tune"). |
 | [`turn`](#turn) | A setting of a module by its name: turn("1006 FILTAMP", "cut", "v", 3). |
-| [`maincabinet`](#maincabinet) | THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036 and the way out. |
+| [`maincabinet`](#maincabinet) | THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036, the stereo mixer and the way out. |
 | [`sequencewing`](#sequencewing) | THE FIRST WING, added to C on the next row: the 1027, the 1050 and the 1033. |
 | [`voicewing`](#voicewing) | THE SECOND WING: the 1023, two 1045 voices, a second 1005 and 1006. |
 | [`plainvoice`](#plainvoice) | The plain voice most patches start from. |
@@ -59,7 +59,7 @@ Table: Parameters of turn
 maincabinet(r)
 ```
 
-THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036 and the way out.
+THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036, the stereo mixer and the way out.
 
 Table: Parameters of maincabinet
 

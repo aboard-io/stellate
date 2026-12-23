@@ -187,6 +187,7 @@ struct Prog {
     static constexpr int STEP = -1; // Take the new knob values immediately at the host block boundary.
     int automation = 0; // USER knob interval in samples. Zero keeps end-of-chunk interpolation.
     std::string name;
+    bool wide = false; // (a voice: B1 is its right side, wired on purpose; else B0 is both)
     std::vector<Ins> code;
     std::vector<double> lines; // each line's length in seconds
     double init[NK] = {};       // the scalar registers' starting values (the inputs' are ignored)

@@ -26,6 +26,7 @@ try {
     // ---- the score, all its parts in one line
     await page.evaluate(()=>{ S88SplHome.ui.score_full=true; location.hash='#/score'; S88.locate({bar:0}); }); await page.waitForSelector('#score-staff-paper .score-note');
     const paper='#score-staff-paper', sig='#score-staff-paper .score-sig'; let v=await look(paper,sig);
+    const from=JSON.parse(readFileSync(join(root,'ui/spl/scores/index.json'),'utf8')).find(e=>e.id===id).source; await page.waitForFunction(u=>[...document.querySelectorAll('a.p-btn')].some(a=>a.textContent.trim()==='ORIGINAL'&&a.href===u&&a.target==='_blank'),from); // (the score it was made from)
     assert.equal(v.scroll,0,id+' opens at its start'); assert.ok(v.first>=v.edge-1,id+': its first note is at '+v.first+', the key ends at '+v.edge); assert.ok(v.left>=0&&v.wide>v.view*2,id+': as wide as it needs');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,id+': the page itself does not scroll sideways');
     assert.deepEqual(v.lit,[],'nothing is lit before it plays'); await shot(id+'-score');

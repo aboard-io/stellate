@@ -25,7 +25,8 @@ Table: Functions of matrix-control
 | [`mixsequencer1050`](#mixsequencer1050) | @module MATRIX 1050 MIXSEQ 4 The 1050: eight inputs in two mixers of four, and a sequencer that opens one input at a time. |
 | [`voice1045`](#voice1045) | @module MATRIX 1045 VOICE The 1045: a whole voice behind one panel. |
 | [`keyboard`](#keyboard) | @module MATRIX KEYBOARD The keyboard's own jacks. |
-| [`output`](#output) | @module MATRIX OUTPUT The way out: two inputs, a level each, and a soft ceiling. |
+| [`stereomix`](#stereomix) | @module MATRIX STEREO MIX Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER. |
+| [`output`](#output) | @module MATRIX OUTPUT The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. |
 
 ## envelopes1003
 
@@ -201,13 +202,28 @@ Table: Parameters of keyboard
 | `r` |  |  |
 | `name` |  |  |
 
+## stereomix
+
+```text
+stereomix(r, name)
+```
+
+@module MATRIX STEREO MIX Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER. PAN CV moves a sound from where its PAN stands: 1 takes it from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes.
+
+Table: Parameters of stereomix
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` |  |  |
+| `name` |  |  |
+
 ## output
 
 ```text
 output(r, name)
 ```
 
-@module MATRIX OUTPUT The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.
+@module MATRIX OUTPUT The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. With only one of them in use, it is heard in the middle. A rack has one.
 
 Table: Parameters of output
 

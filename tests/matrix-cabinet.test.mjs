@@ -26,7 +26,7 @@ test('an input that stands above and below hears both; a cord takes it from the 
 });
 test('a line stops at its cabinet until it is linked to the next', async () => {
   const src = on => 'matrixrack(r)\nlet a = osc1004(r, "A", 1)\nlet o = output(r, "OUTPUT")\nsound(10, [o.in1])\nrow(r)\nlet v = voice1045(r, "V")\nsound(10, [v.voice])\n' + (on ? 'linked(0, "above", 10)' : '');
-  assert.ok(!Passes.prepare((await build(src(false))).graph).wires.some(w => w.to === 'output.i1')); assert.ok(Passes.prepare((await build(src(true))).graph).wires.some(w => w.from === 'v.lvl' && w.to === 'output.i1'));
+  assert.ok(!Passes.prepare((await build(src(false))).graph).wires.some(w => w.to === 'output.i')); assert.ok(Passes.prepare((await build(src(true))).graph).wires.some(w => w.from === 'v.lvl' && w.to === 'output.i'));
 });
 test('a matrix is written as SPL and read back the same; a module taken out takes its sliders', async () => {
   const x = (await R.run(file('matrix-cabinet-brass'), { lib })).built[0], text = A.rackScript({ name: 'T', tool: 'VOICE', graph: x.graph, knobs: x.entry.knobs, defaults: x.entry.defaults });

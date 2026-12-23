@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5420,
+ "count": 5443,
  "strings": [
   {
    "id": "001698d357",
@@ -213,7 +213,8 @@
    "id": "01c8c0791f",
    "text": "Start again with a sound of four mixed voices",
    "at": [
-    "libraries/ui-sound-src:28 p_btn(tip)"
+    "libraries/ui-sound-src:28 p_btn(tip)",
+    "libraries/ui-sound-src:227 p_btn(tip)"
    ]
   },
   {
@@ -657,7 +658,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:165 map:label"
+    "libraries/ui-track-sound:167 map:label"
    ]
   },
   {
@@ -1191,6 +1192,13 @@
    ]
   },
   {
+   "id": "083a994872",
+   "text": "The score this was made from, at ",
+   "at": [
+    "libraries/ui-modals-b:247 map:title"
+   ]
+  },
+  {
    "id": "084225eedf",
    "text": "cube: ",
    "at": [
@@ -1517,7 +1525,7 @@
    "id": "0af497508f",
    "text": "EURO DRIVE",
    "at": [
-    "libraries/euro-shapers:170 @module"
+    "libraries/euro-shapers:189 @module"
    ]
   },
   {
@@ -2180,7 +2188,7 @@
    "id": "0ebe04e96d",
    "text": "Import ABC to active pattern",
    "at": [
-    "libraries/ui-modals-b:254 p_btn(tip)"
+    "libraries/ui-modals-b:255 p_btn(tip)"
    ]
   },
   {
@@ -2807,6 +2815,13 @@
    ]
   },
   {
+   "id": "1260c23482",
+   "text": "Put two microphones on it",
+   "at": [
+    "libraries/ui-sound-src:225 p_btn(tip)"
+   ]
+  },
+  {
    "id": "1260de4c43",
    "text": "Toggle bus level automation",
    "at": [
@@ -3269,7 +3284,7 @@
    "id": "15be408423",
    "text": "Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.",
    "at": [
-    "libraries/euro-shapers:337 @module about"
+    "libraries/euro-shapers:356 @module about"
    ]
   },
   {
@@ -3486,7 +3501,7 @@
    "id": "172667bee5",
    "text": "reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.",
    "at": [
-    "libraries/euro-shapers:235 @module about"
+    "libraries/euro-shapers:254 @module about"
    ]
   },
   {
@@ -3940,7 +3955,7 @@
    "id": "1a05b8707e",
    "text": "A spring tank. The tail is the machine's SPRING insert, put on the rack's track after OUTPUT when this is added; here",
    "at": [
-    "libraries/euro-shapers:312 @module about"
+    "libraries/euro-shapers:331 @module about"
    ]
   },
   {
@@ -4455,6 +4470,13 @@
    ]
   },
   {
+   "id": "1dd5cb502e",
+   "text": "WIDE: ",
+   "at": [
+    "racks/eurorack-wide:34 say"
+   ]
+  },
+  {
    "id": "1ddff9937c",
    "text": "A metallic edge",
    "at": [
@@ -4680,7 +4702,7 @@
    "id": "1f7ad6eefa",
    "text": "FB AMT",
    "at": [
-    "libraries/euro-shapers:255 att(label)"
+    "libraries/euro-shapers:274 att(label)"
    ]
   },
   {
@@ -5885,6 +5907,13 @@
    ]
   },
   {
+   "id": "26aa3b2c8e",
+   "text": "PAN 1",
+   "at": [
+    "libraries/matrix:219 panned(label)"
+   ]
+  },
+  {
    "id": "26abd255d9",
    "text": "An oscillator that chases whatever goes in and never quite sits on it. LAG is how slow it is to learn the pitch: a slow one",
    "at": [
@@ -6052,7 +6081,7 @@
    "id": "27b103413f",
    "text": "Copy ABC text",
    "at": [
-    "libraries/ui-modals-b:255 p_btn(tip)"
+    "libraries/ui-modals-b:256 p_btn(tip)"
    ]
   },
   {
@@ -6102,7 +6131,7 @@
    "id": "2819475b0e",
    "text": "Pick a ",
    "at": [
-    "libraries/ui-track-sound:138 p_menu(tip)"
+    "libraries/ui-track-sound:140 p_menu(tip)"
    ]
   },
   {
@@ -7147,7 +7176,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:144 p_btn(tip)"
+    "libraries/ui-track-sound:146 p_btn(tip)"
    ]
   },
   {
@@ -7168,7 +7197,7 @@
    "id": "2e71a77a3d",
    "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them · Dbl-click: center",
    "at": [
-    "libraries/ui-sound-src:234 p_cube(tip)"
+    "libraries/ui-sound-src:248 p_cube(tip)"
    ]
   },
   {
@@ -7355,7 +7384,7 @@
    "id": "2f45e7a7ca",
    "text": "Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. CV moves the rate in",
    "at": [
-    "libraries/euro-shapers:193 @module about"
+    "libraries/euro-shapers:212 @module about"
    ]
   },
   {
@@ -7827,6 +7856,13 @@
    ]
   },
   {
+   "id": "3250f55fb4",
+   "text": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a",
+   "at": [
+    "libraries/euro-shapers:366 @module about"
+   ]
+  },
+  {
    "id": "325bbb582c",
    "text": "West 208",
    "at": [
@@ -7889,7 +7925,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:229 p_btn(tip)"
+    "libraries/ui-sound-src:243 p_btn(tip)"
    ]
   },
   {
@@ -8347,14 +8383,6 @@
    "max": 40
   },
   {
-   "id": "34f65afddd",
-   "text": "Two 1045 voices from one key, the second a fifth up and slower to speak.",
-   "at": [
-    "racks/matrix-cabinet-duet:6 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "34fca31a90",
    "text": "Jacks in: IN, FREQ CV, Q CV. Out: BAND, LOW, HIGH. Knobs: FREQUENCY, Q.",
    "at": [
@@ -8544,7 +8572,7 @@
    "id": "35fde42f33",
    "text": "octaves; BITS CV takes away or adds eight.",
    "at": [
-    "libraries/euro-shapers:194 @module about"
+    "libraries/euro-shapers:213 @module about"
    ]
   },
   {
@@ -9713,6 +9741,13 @@
    ]
   },
   {
+   "id": "3d32f5abae",
+   "text": "Take the microphones away",
+   "at": [
+    "libraries/ui-sound-src:225 p_btn(tip)"
+   ]
+  },
+  {
    "id": "3d373949a3",
    "text": "Ball",
    "at": [
@@ -10626,7 +10661,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:230 p_btn(tip)"
+    "libraries/ui-sound-src:244 p_btn(tip)"
    ]
   },
   {
@@ -11065,7 +11100,7 @@
    "at": [
     "libraries/euro-control:60 pace(label)",
     "libraries/euro-control:83 pace(label)",
-    "libraries/euro-shapers:198 pace(label)",
+    "libraries/euro-shapers:217 pace(label)",
     "libraries/euro-sound:9 pace(label)",
     "libraries/euro-sound:192 pace(label)",
     "libraries/euro-tools:549 pace(label)"
@@ -11136,7 +11171,7 @@
    "id": "46b9fd971f",
    "text": "EURO SCOPE",
    "at": [
-    "libraries/euro-shapers:336 @module"
+    "libraries/euro-shapers:355 @module"
    ]
   },
   {
@@ -11258,7 +11293,7 @@
    "id": "47b4d01b25",
    "text": " sound",
    "at": [
-    "libraries/ui-track-sound:138 p_menu(tip)"
+    "libraries/ui-track-sound:140 p_menu(tip)"
    ]
   },
   {
@@ -11392,7 +11427,7 @@
    "id": "489edc9160",
    "text": "FEEDBACK",
    "at": [
-    "libraries/euro-shapers:253 pot(label)",
+    "libraries/euro-shapers:272 pot(label)",
     "libraries/euro-sound:341 pot(label)"
    ]
   },
@@ -11583,7 +11618,7 @@
     "libraries/euro:76 pot(label)",
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:162 map:label"
+    "libraries/ui-track-sound:164 map:label"
    ]
   },
   {
@@ -14849,7 +14884,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:149 p_btn(tip)"
+    "libraries/ui-track-sound:151 p_btn(tip)"
    ]
   },
   {
@@ -15367,7 +15402,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:231 p_btn(tip)"
+    "libraries/ui-sound-src:245 p_btn(tip)"
    ]
   },
   {
@@ -15411,7 +15446,7 @@
    "id": "61fbed3ea7",
    "text": "EURO SPRINGS",
    "at": [
-    "libraries/euro-shapers:311 @module"
+    "libraries/euro-shapers:330 @module"
    ]
   },
   {
@@ -15784,7 +15819,7 @@
    "id": "64269f9bd2",
    "text": "TIME",
    "at": [
-    "libraries/euro-shapers:341 pot(label)",
+    "libraries/euro-shapers:360 pot(label)",
     "libraries/euro-sound:313 pot(label)"
    ]
   },
@@ -16175,6 +16210,21 @@
    "max": 14
   },
   {
+   "id": "664850b4cb",
+   "text": "Two oscillators through two filters, one on each side, wandering slowly.",
+   "at": [
+    "racks/matrix-cabinet-wide:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "664bcd20cd",
+   "text": "MATRIX WIDE: ",
+   "at": [
+    "racks/matrix-cabinet-wide:40 say"
+   ]
+  },
+  {
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
@@ -16517,6 +16567,13 @@
    ]
   },
   {
+   "id": "684415a6f1",
+   "text": "The instrument large, with its settings",
+   "at": [
+    "libraries/ui-sound-src:226 p_btn(tip)"
+   ]
+  },
+  {
    "id": "684d3ef886",
    "text": "Each hat falls halfway between two kicks. That is where the lift comes from.",
    "at": [
@@ -16772,7 +16829,7 @@
    "id": "6a0b2efcbf",
    "text": "Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.",
    "at": [
-    "libraries/euro-shapers:171 @module about"
+    "libraries/euro-shapers:190 @module about"
    ]
   },
   {
@@ -16979,7 +17036,7 @@
    "id": "6ae25d0076",
    "text": "MATRIX DUET: ",
    "at": [
-    "racks/matrix-cabinet-duet:29 say"
+    "racks/matrix-cabinet-duet:36 say"
    ]
   },
   {
@@ -19265,7 +19322,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:228 p_menu(tip)"
+    "libraries/ui-sound-src:242 p_menu(tip)"
    ]
   },
   {
@@ -19342,7 +19399,7 @@
    "id": "79f434a606",
    "text": "are the springs' chirp and its amount.",
    "at": [
-    "libraries/euro-shapers:313 @module about"
+    "libraries/euro-shapers:332 @module about"
    ]
   },
   {
@@ -19393,17 +19450,19 @@
     "racks/eurorack-sympathy:24 say",
     "racks/eurorack-two-throats:31 say",
     "racks/eurorack-undertones:20 say",
+    "racks/eurorack-wide:34 say",
     "racks/eurorack:33 say",
     "racks/matrix-cabinet-bass:24 say",
     "racks/matrix-cabinet-bell:29 say",
     "racks/matrix-cabinet-brass:41 say",
-    "racks/matrix-cabinet-duet:29 say",
+    "racks/matrix-cabinet-duet:36 say",
     "racks/matrix-cabinet-ping:35 say",
     "racks/matrix-cabinet-random:31 say",
     "racks/matrix-cabinet-sequence:35 say",
     "racks/matrix-cabinet-siren:44 say",
     "racks/matrix-cabinet-stepper:39 say",
     "racks/matrix-cabinet-strings:32 say",
+    "racks/matrix-cabinet-wide:40 say",
     "racks/matrix-cabinet-wind:29 say",
     "racks/matrix-cabinet:28 say",
     "racks/west-cabinet-arcs:49 say",
@@ -19597,6 +19656,13 @@
    "text": "Let the function cycle",
    "at": [
     "studios/west-200:48 step(goal)"
+   ]
+  },
+  {
+   "id": "7c2344ed4a",
+   "text": "The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. With only",
+   "at": [
+    "libraries/matrix-control:349 @module about"
    ]
   },
   {
@@ -20194,7 +20260,7 @@
    "id": "80887f60ec",
    "text": "Matrix Duet",
    "at": [
-    "racks/matrix-cabinet-duet:5 @title"
+    "racks/matrix-cabinet-duet:6 @title"
    ],
    "max": 40
   },
@@ -20857,6 +20923,14 @@
    "at": [
     "panels/accent:4 let title"
    ]
+  },
+  {
+   "id": "8568d32c7d",
+   "text": "Two 1045 voices from one key, one to each side, the second a fifth up and slower to speak.",
+   "at": [
+    "racks/matrix-cabinet-duet:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "857442ded7",
@@ -22120,6 +22194,13 @@
    ]
   },
   {
+   "id": "8d5714fc59",
+   "text": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.",
+   "at": [
+    "libraries/matrix-control:333 @module about"
+   ]
+  },
+  {
    "id": "8d5a94bf8a",
    "text": "cube: a side is a whole number, 1 or more, not ",
    "at": [
@@ -23289,113 +23370,113 @@
    "text": "i VI III VII",
    "at": [
     "presets/mangles:98 map:text",
-    "scores/albeniz-malaguena:18 map:text",
+    "scores/albeniz-malaguena:19 map:text",
     "scores/anon-musette-in-d:17 map:text",
     "scores/anon-polonaise-in-g-minor:17 map:text",
-    "scores/arbeau-belle-qui:19 map:text",
-    "scores/bach-bourree-lute:18 map:text",
-    "scores/bach-contrapunctus-1:18 map:text",
-    "scores/bach-fugue-c:18 map:text",
-    "scores/bach-invention-8:18 map:text",
-    "scores/bach-kommst-du:19 map:text",
-    "scores/bach-menuet-g:18 map:text",
-    "scores/bach-o-haupt:18 map:text",
-    "scores/bach-prelude-c:18 map:text",
-    "scores/bach-prelude-lute:18 map:text",
+    "scores/arbeau-belle-qui:20 map:text",
+    "scores/bach-bourree-lute:19 map:text",
+    "scores/bach-contrapunctus-1:19 map:text",
+    "scores/bach-fugue-c:19 map:text",
+    "scores/bach-invention-8:19 map:text",
+    "scores/bach-kommst-du:20 map:text",
+    "scores/bach-menuet-g:19 map:text",
+    "scores/bach-o-haupt:19 map:text",
+    "scores/bach-prelude-c:19 map:text",
+    "scores/bach-prelude-lute:19 map:text",
     "scores/bach-sarabande-english-suite-no-2:17 map:text",
-    "scores/bach-toccata-fugue:18 map:text",
+    "scores/bach-toccata-fugue:19 map:text",
     "scores/beach-years-at-the-spring:18 map:text",
-    "scores/beethoven-fur-elise:18 map:text",
+    "scores/beethoven-fur-elise:19 map:text",
     "scores/beethoven-op18-4-minuet:18 map:text",
-    "scores/beethoven-pathetique-2:18 map:text",
+    "scores/beethoven-pathetique-2:19 map:text",
     "scores/borodin-nocturne:22 map:text",
     "scores/boulanger-elle-etait:18 map:text",
-    "scores/brahms-intermezzo:18 map:text",
-    "scores/brahms-wiegenlied:18 map:text",
-    "scores/burgmuller-arabesque:18 map:text",
+    "scores/brahms-intermezzo:19 map:text",
+    "scores/brahms-wiegenlied:19 map:text",
+    "scores/burgmuller-arabesque:19 map:text",
     "scores/burleigh-go-down-moses:18 map:text",
-    "scores/buxtehude-nun-bitten:18 map:text",
+    "scores/buxtehude-nun-bitten:19 map:text",
     "scores/carcassi-etude-7:19 map:text",
     "scores/chaminade-ete:18 map:text",
-    "scores/chopin-fantaisie-impromptu:22 map:text",
-    "scores/chopin-minute-waltz:19 map:text",
-    "scores/chopin-prelude-4:28 map:text",
-    "scores/chopin-raindrop:18 map:text",
+    "scores/chopin-fantaisie-impromptu:23 map:text",
+    "scores/chopin-minute-waltz:20 map:text",
+    "scores/chopin-prelude-4:29 map:text",
+    "scores/chopin-raindrop:19 map:text",
     "scores/chopin-revolutionary:18 map:text",
     "scores/clara-er-ist-gekommen:19 map:text",
     "scores/clara-liebst-du:19 map:text",
     "scores/coleridge-taylor-when-i-am-dead:18 map:text",
-    "scores/debussy-arabesque-1:18 map:text",
-    "scores/debussy-clair-de-lune:18 map:text",
+    "scores/debussy-arabesque-1:19 map:text",
+    "scores/debussy-clair-de-lune:19 map:text",
     "scores/debussy-mandoline:18 map:text",
-    "scores/dowland-come-again:19 map:text",
+    "scores/dowland-come-again:20 map:text",
     "scores/dvorak-american-lento:19 map:text",
     "scores/farrenc-berger:18 map:text",
     "scores/faure-apres-un-reve:18 map:text",
-    "scores/foster-hard-times:18 map:text",
-    "scores/franck-prelude:19 map:text",
-    "scores/froberger-gigue:18 map:text",
-    "scores/gibbons-silver-swan:18 map:text",
+    "scores/foster-hard-times:19 map:text",
+    "scores/franck-prelude:20 map:text",
+    "scores/froberger-gigue:19 map:text",
+    "scores/gibbons-silver-swan:19 map:text",
     "scores/gonzaga-ai-que-broma:18 map:text",
-    "scores/greensleeves:18 map:text",
+    "scores/greensleeves:19 map:text",
     "scores/grieg-anitra:18 map:text",
     "scores/grieg-mountain-king:18 map:text",
-    "scores/grieg-troldhaugen:19 map:text",
+    "scores/grieg-troldhaugen:20 map:text",
     "scores/gunn-teetotal:17 map:text",
-    "scores/handel-rejouissance:19 map:text",
+    "scores/handel-rejouissance:20 map:text",
     "scores/haydn-emperor-2:18 map:text",
     "scores/haydn-lark-4:18 map:text",
     "scores/hensel-schwanenlied:21 map:text",
-    "scores/janequin-oyseaux:18 map:text",
-    "scores/joplin-bethena:18 map:text",
-    "scores/joplin-entertainer:18 map:text",
+    "scores/janequin-oyseaux:19 map:text",
+    "scores/joplin-bethena:19 map:text",
+    "scores/joplin-entertainer:19 map:text",
     "scores/joplin-maple-leaf-rag:17 map:text",
-    "scores/joplin-solace:19 map:text",
-    "scores/josquin-el-grillo:19 map:text",
-    "scores/kappore:19 map:text",
-    "scores/knize-monferrina:18 map:text",
+    "scores/joplin-solace:20 map:text",
+    "scores/josquin-el-grillo:20 map:text",
+    "scores/kappore:20 map:text",
+    "scores/knize-monferrina:19 map:text",
     "scores/mayer-scherzo:22 map:text",
-    "scores/mendelssohn-gondola:18 map:text",
-    "scores/milan-pavan:18 map:text",
-    "scores/mozart-alla-turca:19 map:text",
+    "scores/mendelssohn-gondola:19 map:text",
+    "scores/milan-pavan:19 map:text",
+    "scores/mozart-alla-turca:20 map:text",
     "scores/mozart-fantasy-d-minor:23 map:text",
-    "scores/mozart-horn-duet:19 map:text",
+    "scores/mozart-horn-duet:20 map:text",
     "scores/mozart-k421-minuet:18 map:text",
-    "scores/mozart-nachtmusik:18 map:text",
-    "scores/new-britain:19 map:text",
-    "scores/old-hundredth:19 map:text",
-    "scores/praetorius-es-ist-ein-ros:19 map:text",
-    "scores/rameau-sauvages:18 map:text",
-    "scores/rameau-tambourin:18 map:text",
+    "scores/mozart-nachtmusik:19 map:text",
+    "scores/new-britain:20 map:text",
+    "scores/old-hundredth:20 map:text",
+    "scores/praetorius-es-ist-ein-ros:20 map:text",
+    "scores/rameau-sauvages:19 map:text",
+    "scores/rameau-tambourin:19 map:text",
     "scores/saint-georges-rondeau:18 map:text",
-    "scores/saint-saens-romance:18 map:text",
-    "scores/sakura-miyotote:18 map:text",
-    "scores/sanz-preludio:18 map:text",
+    "scores/saint-saens-romance:19 map:text",
+    "scores/sakura-miyotote:19 map:text",
+    "scores/sanz-preludio:19 map:text",
     "scores/satie-gymnopedie-1:18 map:text",
     "scores/satie-gymnopedie-3:18 map:text",
     "scores/satie-je-te-veux:22 map:text",
-    "scores/scarlatti-c-major:18 map:text",
-    "scores/schubert-ave-maria:18 map:text",
-    "scores/schubert-forelle:18 map:text",
-    "scores/schubert-gretchen:18 map:text",
+    "scores/scarlatti-c-major:19 map:text",
+    "scores/schubert-ave-maria:19 map:text",
+    "scores/schubert-forelle:19 map:text",
+    "scores/schubert-gretchen:19 map:text",
     "scores/schubert-impromptu-gb:23 map:text",
     "scores/schubert-leiermann:18 map:text",
-    "scores/schubert-moment-3:18 map:text",
+    "scores/schubert-moment-3:19 map:text",
     "scores/schubert-standchen:18 map:text",
-    "scores/schumann-foreign-lands:18 map:text",
+    "scores/schumann-foreign-lands:19 map:text",
     "scores/schumann-im-wunderschonen:18 map:text",
     "scores/schumann-the-wild-rider:17 map:text",
-    "scores/schumann-traumerei:32 map:text",
-    "scores/scriabin-etude:18 map:text",
-    "scores/sor-etude-14:18 map:text",
+    "scores/schumann-traumerei:33 map:text",
+    "scores/scriabin-etude:19 map:text",
+    "scores/sor-etude-14:19 map:text",
     "scores/sousa-stars-and-stripes:18 map:text",
-    "scores/stille-nacht:19 map:text",
-    "scores/tallis-if-ye-love-me:18 map:text",
-    "scores/tarrega-lagrima:19 map:text",
+    "scores/stille-nacht:20 map:text",
+    "scores/tallis-if-ye-love-me:19 map:text",
+    "scores/tarrega-lagrima:20 map:text",
     "scores/tchaikovsky-andante-cantabile:18 map:text",
-    "scores/tchaikovsky-january:18 map:text",
+    "scores/tchaikovsky-january:19 map:text",
     "scores/tchaikovsky-mazurka-in-d-minor:17 map:text",
-    "scores/tchaikovsky-old-french-song:18 map:text",
+    "scores/tchaikovsky-old-french-song:19 map:text",
     "scores/viardot-havanaise:19 map:text",
     "songs/band-acid-house:13 map:text",
     "songs/band-afrobeat:13 map:text",
@@ -23654,10 +23735,11 @@
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
+    "libraries/euro-shapers:375 pot(label)",
     "libraries/ui-sound-drums:57 map:label",
     "libraries/ui-sound-src:91 map:label",
     "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:164 map:label",
+    "libraries/ui-track-sound:166 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -23751,7 +23833,7 @@
    "id": "969ee75c5e",
    "text": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.",
    "at": [
-    "libraries/euro-shapers:297 @module about"
+    "libraries/euro-shapers:316 @module about"
    ]
   },
   {
@@ -24955,6 +25037,14 @@
    ]
   },
   {
+   "id": "9ec4d86f6b",
+   "text": "Wide",
+   "at": [
+    "racks/eurorack-wide:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9ed5d22bb1",
    "text": "Two edges part from a line. Set phase to 32 for a diagonal seam.",
    "at": [
@@ -25098,7 +25188,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:145 p_btn(tip)"
+    "libraries/ui-track-sound:147 p_btn(tip)"
    ]
   },
   {
@@ -25106,6 +25196,14 @@
    "text": "A recording on tape is a thing you can hold. Everything in this studio is done to that strip.",
    "at": [
     "studios/tape:16 tapelisten(recap)"
+   ]
+  },
+  {
+   "id": "9fbb397449",
+   "text": "above",
+   "at": [
+    "libraries/matrix-control:340 map:left",
+    "libraries/matrix-control:340 map:right"
    ]
   },
   {
@@ -25851,6 +25949,13 @@
    ]
   },
   {
+   "id": "a482e8fdc9",
+   "text": "RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes.",
+   "at": [
+    "libraries/matrix-control:335 @module about"
+   ]
+  },
+  {
    "id": "a4a66bbc7f",
    "text": "Wear is saturation, wow and flutter, and hiss. A little warms a sound. A lot makes it a memory of itself.",
    "at": [
@@ -26467,7 +26572,7 @@
    "at": [
     "libraries/euro-shapers:92 att(label)",
     "libraries/euro-shapers:114 att(label)",
-    "libraries/euro-shapers:251 octin(label)",
+    "libraries/euro-shapers:270 octin(label)",
     "libraries/euro-sound:171 octin(label)",
     "libraries/euro-sound:339 octin(label)",
     "libraries/euro-sound:373 att(label)",
@@ -26674,6 +26779,13 @@
    "max": 40
   },
   {
+   "id": "aa2edadfd2",
+   "text": "PAN 2",
+   "at": [
+    "libraries/matrix:220 panned(label)"
+   ]
+  },
+  {
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
@@ -26759,6 +26871,13 @@
    "text": "LENGTH",
    "at": [
     "libraries/euro-tools:391 pot(label)"
+   ]
+  },
+  {
+   "id": "aaf4ec86d7",
+   "text": "PAN ",
+   "at": [
+    "libraries/matrix:187 panned(label)"
    ]
   },
   {
@@ -27216,13 +27335,6 @@
    ]
   },
   {
-   "id": "ae01b2cbb9",
-   "text": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.",
-   "at": [
-    "libraries/matrix-control:333 @module about"
-   ]
-  },
-  {
    "id": "ae0b411a7f",
    "text": "Shape a sound with the resonances of a singing voice. Move sweeps across the vowels once a bar.",
    "at": [
@@ -27630,7 +27742,7 @@
    "id": "b0c4a7c47d",
    "text": "Record, add a sound file, and edit the clips",
    "at": [
-    "libraries/ui-track-sound:141 p_btn(tip)"
+    "libraries/ui-track-sound:143 p_btn(tip)"
    ]
   },
   {
@@ -28479,7 +28591,7 @@
    "id": "b580996869",
    "text": "EURO THREE BANDS",
    "at": [
-    "libraries/euro-shapers:270 @module"
+    "libraries/euro-shapers:289 @module"
    ]
   },
   {
@@ -30129,7 +30241,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:160 p_menu(tip)"
+    "libraries/ui-track-sound:162 p_menu(tip)"
    ]
   },
   {
@@ -30911,7 +31023,7 @@
    "id": "c6a8da8dcb",
    "text": "EURO CRUSHER",
    "at": [
-    "libraries/euro-shapers:192 @module"
+    "libraries/euro-shapers:211 @module"
    ]
   },
   {
@@ -31619,6 +31731,14 @@
    "max": 80
   },
   {
+   "id": "cb94c76cb1",
+   "text": "Matrix Wide",
+   "at": [
+    "racks/matrix-cabinet-wide:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "cb9abb6fe7",
    "text": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full",
    "at": [
@@ -32204,7 +32324,7 @@
    "id": "cf07fb6d01",
    "text": "Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its",
    "at": [
-    "libraries/euro-shapers:234 @module about"
+    "libraries/euro-shapers:253 @module about"
    ]
   },
   {
@@ -32235,6 +32355,14 @@
    "text": "Copy a loop through a slower clock or a narrower word. Compare the first copy with the latest.",
    "at": [
     "loss/digital:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "cf31e18eb6",
+   "text": "Three oscillators placed left, middle and right, two of them changing places.",
+   "at": [
+    "racks/eurorack-wide:6 @about"
    ],
    "max": 180
   },
@@ -32402,6 +32530,13 @@
    "text": "Robotic lyric vocoder voice.",
    "at": [
     "presets/recipes:149 map:about"
+   ]
+  },
+  {
+   "id": "d02524336e",
+   "text": "MATRIX STEREO MIX",
+   "at": [
+    "libraries/matrix-control:332 @module"
    ]
   },
   {
@@ -33528,7 +33663,7 @@
    "id": "d715be8f4c",
    "text": "EURO PHASER",
    "at": [
-    "libraries/euro-shapers:233 @module"
+    "libraries/euro-shapers:252 @module"
    ]
   },
   {
@@ -33560,13 +33695,6 @@
    ]
   },
   {
-   "id": "d76927cbcb",
-   "text": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
-   "at": [
-    "libraries/euro-shapers:347 @module about"
-   ]
-  },
-  {
    "id": "d76b0d1915",
    "text": "SUSTAIN",
    "at": [
@@ -33591,7 +33719,7 @@
    "id": "d77e619524",
    "text": "BITS",
    "at": [
-    "libraries/euro-shapers:201 pot(label)"
+    "libraries/euro-shapers:220 pot(label)"
    ]
   },
   {
@@ -35378,6 +35506,13 @@
    ]
   },
   {
+   "id": "e2a88e0d8c",
+   "text": "from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.",
+   "at": [
+    "libraries/euro-shapers:172 @module about"
+   ]
+  },
+  {
    "id": "e2af5307f2",
    "text": "Keep the fold",
    "at": [
@@ -35786,6 +35921,13 @@
    "max": 180
   },
   {
+   "id": "e5a7057a72",
+   "text": "EURO STEREO MIX",
+   "at": [
+    "libraries/euro-shapers:170 @module"
+   ]
+  },
+  {
    "id": "e5aaeaac2e",
    "text": "Radius",
    "at": [
@@ -35809,6 +35951,13 @@
     "racks/dnb-rig:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e5ca70ba72",
+   "text": "cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.",
+   "at": [
+    "libraries/euro-shapers:367 @module about"
+   ]
   },
   {
    "id": "e5d30ac1d3",
@@ -35987,7 +36136,7 @@
    "id": "e6a3379add",
    "text": "Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
    "at": [
-    "libraries/euro-shapers:298 @module about"
+    "libraries/euro-shapers:317 @module about"
    ]
   },
   {
@@ -36478,7 +36627,7 @@
    "id": "ea01b4edcd",
    "text": "MATRIX OUTPUT",
    "at": [
-    "libraries/matrix-control:332 @module"
+    "libraries/matrix-control:348 @module"
    ]
   },
   {
@@ -36853,6 +37002,13 @@
    ]
   },
   {
+   "id": "ebfab14642",
+   "text": "PAN CV moves a sound from where its PAN stands: 1 takes it from the middle to the right, -1 to the left. Out: LEFT and",
+   "at": [
+    "libraries/matrix-control:334 @module about"
+   ]
+  },
+  {
    "id": "ec05f35026",
    "text": "Write I, V, I, IV, V, I. Put one third in the bass to smooth a leap.",
    "at": [
@@ -37171,7 +37327,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:232 p_btn(tip)"
+    "libraries/ui-sound-src:246 p_btn(tip)"
    ]
   },
   {
@@ -37570,6 +37726,13 @@
    "text": "Drag the amber DUB ORB to the right or press STAMP SWEEP.",
    "at": [
     "studios/dub-cartridge:75 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "f0e3a63d57",
+   "text": "Four sounds, each with a LEVEL and a PAN, and one MASTER. A cord in PAN CV moves a sound from where its PAN stands: 1 is",
+   "at": [
+    "libraries/euro-shapers:171 @module about"
    ]
   },
   {
@@ -38076,7 +38239,7 @@
    "at": [
     "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:163 map:label"
+    "libraries/ui-track-sound:165 map:label"
    ]
   },
   {
@@ -38230,7 +38393,7 @@
    "id": "f54aa611a3",
    "text": "EURO ECHO",
    "at": [
-    "libraries/euro-shapers:296 @module"
+    "libraries/euro-shapers:315 @module"
    ]
   },
   {
@@ -38563,7 +38726,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:144 p_btn(tip)"
+    "libraries/ui-track-sound:146 p_btn(tip)"
    ]
   },
   {
@@ -39115,7 +39278,7 @@
    "id": "facdcbbfde",
    "text": "LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz.",
    "at": [
-    "libraries/euro-shapers:271 @module about"
+    "libraries/euro-shapers:290 @module about"
    ]
   },
   {
@@ -39750,7 +39913,7 @@
    "id": "ff2552d226",
    "text": "EURO OUTPUT",
    "at": [
-    "libraries/euro-shapers:346 @module"
+    "libraries/euro-shapers:365 @module"
    ]
   },
   {
@@ -39854,6 +40017,13 @@
    "text": "FOUR VOICES",
    "at": [
     "courses/harmony:49 phase(title)"
+   ]
+  },
+  {
+   "id": "ffc0ca1eda",
+   "text": "one of them in use, it is heard in the middle. A rack has one.",
+   "at": [
+    "libraries/matrix-control:350 @module about"
    ]
   },
   {

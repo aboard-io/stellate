@@ -47,6 +47,7 @@ const ui = {
   score_pat: null,
   score_dur: 4,
   score_abc_open: false,
+  score_from: null, // a repertoire piece's original: { url, site }
   score_abc_draft: '',
   learn_kind: '',
   learn_id: '',
@@ -2226,11 +2227,21 @@ function hydrateArrangeNotation() {
   findNotes('timeline', wrap);
 }
 
+/** a link to the score a repertoire piece was made from, in the score's row of buttons @param {any} s the song */
+function findOriginal(s) {
+  const id = /^score-(.+)/.exec((s && s.id) || ''), idx = unifiedLibRuntime.index;
+  if (id && !idx) { ensureUnifiedLibIndex(); return; } // (its arrival draws the page again)
+  const e = id && idx && (idx.repertoire || []).find(x => x.id === id[1]), url = e && /^https:/.test(e.source || '') ? e.source : '';
+  if (((ui.score_from && ui.score_from.url) || '') === url) return;
+  ui.score_from = url ? { url, site: new URL(url).hostname.replace(/^www\./, '') } : null; scheduleRender();
+}
+
 const SCORE_SCALE = 1.25;
 let scoreView = null; // the line on show: its paper, drawing, names, marks (step, place), the steps of a bar, the section, the pane's width
 
 /** the music in one line, as long as it is, under the names, the clefs and the key, which stay where they are */
 function hydrateScorePaper(paper, s, ti) {
+  findOriginal(s);
   const A = window.S88Abc, m = getSongMeter(s), all = scoreParts(s, ui.score_full ? null : ti), secs = scoreSections(s);
   let r = null;
   if (all.parts.length && all.steps && all.parts.some(p => p.notes.length)) {
@@ -5802,6 +5813,7 @@ function buildHostContext(s) {
       vec_mod_y: findVecMod('VEC Y'),
       voice_ui: voiceUi,
       universal_ml: umlUi,
+      model: (!isDrums && patch && Array.isArray(patch.ops) && (window.S88ModelShapes.of(patch.ops[0]) || {}).name) || '',
       phys_ui: physUi,
       sample_ui: sampleUi,
       pad_level: isDrums && activeOp && activeOp.level != null ? Math.round(activeOp.level) : 100,
@@ -10818,6 +10830,8 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'model_open': modelPictures.open(act.track); return;
+    case 'model_mics': modelPictures.mics(act.track); return;
     case 'open_instrument': { const t = act.track == null ? ui.active_track : act.track; ui.active_track = t; if (window.S88HostWindow) window.S88HostWindow.open(t); scheduleRender(); return; }
     case 'close_instrument': { if (window.S88HostWindow) window.S88HostWindow.close(); scheduleRender(); return; }
     case 'open_perform': {
@@ -16119,6 +16133,10 @@ applyCoreStylePrefs(ui.style_prefs, false);
 const fxPictures = window.S88FxPictures;
 fxPictures.host({ song, insertSpec, clone, O, padStrip: defaultPadStrip, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
 
+// The modelled instruments and their microphones: ui/kit/model-pictures.js.
+const modelPictures = window.S88ModelPictures;
+modelPictures.host({ song, O, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
+
 let _neZoomBound = false;
 function bindNeZoomGestures() {
   if (_neZoomBound) return;
@@ -17995,6 +18013,7 @@ function updateLiveMetersAndVisuals(nowMs) {
   drawAllModulatedInfosliders(nowMs);
   stepGlobalLfoAudio(nowMs);
   fxPictures.tick(nowMs);
+  modelPictures.tick(nowMs);
   if (playingNow) stepVectorOrbits(nowMs);
   if (activeVid || !_idleCanvasPainted) renderVideoFrameNow(nowMs, samples, bins);
   _idleCanvasPainted = true;

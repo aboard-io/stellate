@@ -31,16 +31,17 @@ std::shared_ptr<const Config> readConfig(const Json& j) {
 
 struct Rack : Unit {
     enum { InA, Key, Tune, X, Y, Z_, K1, A1 = K1 + 12, inputs = A1 + 8 };
-    mc::Machine m; Juice juice; std::shared_ptr<const Config> made;
-    NoteOn on; bool pending = false, bound = false;
+    mc::Machine m; Juice juice, juiceR; std::shared_ptr<const Config> made;
+    NoteOn on; bool pending = false, bound = false, wide = false, apart = false; // (wide: its program has a right side; apart: it has differed from the left)
     double ph = 0, inc = 0; float gain = 1, loud = -1, shape = 0, set[3] = {}, x[2] = {}, y[2] = {}; int quiet = 0;
     void reset() override { pending = false; bound = false; ph = 0; quiet = 0; x[0] = x[1] = y[0] = y[1] = 0; }
     void start(const NoteOn& n) override { on = n; pending = true; quiet = 0; }
     void control(const Block& b) override {
         const Config& c = b.data ? *static_cast<const Config*>(b.data) : *made;
         const bool fresh = !bound || (pending && !on.slur);
-        if (fresh) { loud = -1; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
-        pending = false; juice.set(c.juice, float(sr)); m.setJuice(juice.amount(), sr);
+        wide = c.prog.wide;
+        if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
+        pending = false; juice.set(c.juice, float(sr)); if (apart) juiceR.set(c.juice, float(sr)); m.setJuice(juice.amount(), sr);
         gain = c.gain; shape = b.in[X] * 100;
         for (int i = 0; i < 3; ++i) set[i] = c.set[i];
         m.setScale(c.scale, c.key);
@@ -61,12 +62,19 @@ struct Rack : Unit {
         m.run(&w, &w, o, o + 1, 1, p, 120, 0, 0);
         // as loud as its print, its average let go (a 5 Hz high-pass), as a rack is played by an operator
         loud = loud < 0 ? gain : loud + (gain - loud) * .0008f;
+        if (wide && !apart && o[1] != o[0]) { apart = true; juiceR = juice; x[1] = x[0]; y[1] = y[0]; }
         const float a = juice.tick(std::isfinite(o[0]) ? std::min(4.f, std::max(-4.f, o[0] * loud)) : 0.f);
         const float h = a - x[0] + y[0] * float(1 - 2 * 3.14159265 * 5 / sr);
         x[0] = a; y[0] = std::fabs(h) < 1e-20f ? 0.f : h;
         out[0] = out[1] = y[0];
+        if (apart) {
+            const float ar = juiceR.tick(std::isfinite(o[1]) ? std::min(4.f, std::max(-4.f, o[1] * loud)) : 0.f);
+            const float hr = ar - x[1] + y[1] * float(1 - 2 * 3.14159265 * 5 / sr);
+            x[1] = ar; y[1] = std::fabs(hr) < 1e-20f ? 0.f : hr;
+            out[1] = y[1];
+        }
         for (int i = 0; i < 8; ++i) out[2 + i] = std::isfinite(m.auxOut[i]) ? std::min(32.f, std::max(-32.f, m.auxOut[i])) : 0.f;
-        quiet = std::fabs(y[0]) < 3e-5f ? quiet + 1 : 0;
+        quiet = std::max(std::fabs(y[0]), std::fabs(out[1])) < 3e-5f ? quiet + 1 : 0;
     }
     bool done() const override { return !bound || quiet > int(.1 * sr); }
 };

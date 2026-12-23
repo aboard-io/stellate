@@ -810,6 +810,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Operators](../spl-mangles.md#operators), The mangle block
 - [Operators](ref-operators.md)
 - [Operators and signs](../spl-lexical.md#operators-and-signs), Lexical structure
+- [Orbits](../studios.md#orbits), Studios and rooms
 - [Order in practice](../effects-rack.md#order-in-practice), The effects rack
 - [Order of evaluation](../spl-evaluation.md#order-of-evaluation), How a script runs
 - [Ordering the effects](../effects-rack.md#ordering-the-effects), The effects rack
@@ -979,6 +980,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Section transitions](ref-transitions.md)
 - [Sections](../spl-time.md#sections), Time in a script
 - [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
+- [Seeing the instrument and placing the microphones](../models.md#seeing-the-instrument-and-placing-the-microphones), Models of instruments
 - [Selecting](../making-changes.md#selecting), Making changes
 - [Selection commands](cmd-select.md)
 - [Send effect](../song-format.md#send-effect), The song format

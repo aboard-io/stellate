@@ -274,6 +274,13 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "eurorack-wide",
+   "title": "Wide",
+   "design": "WIDE",
+   "about": "Three oscillators placed left, middle and right, two of them changing places.",
+   "cabinet": "eurorack"
+  },
+  {
    "id": "matrix-cabinet",
    "title": "Matrix Cabinet",
    "design": "MATRIX CABINET",
@@ -305,7 +312,7 @@
    "id": "matrix-cabinet-duet",
    "title": "Matrix Duet",
    "design": "MATRIX DUET",
-   "about": "Two 1045 voices from one key, the second a fifth up and slower to speak.",
+   "about": "Two 1045 voices from one key, one to each side, the second a fifth up and slower to speak.",
    "cabinet": "matrix-cabinet"
   },
   {
@@ -348,6 +355,13 @@
    "title": "Matrix Strings",
    "design": "MATRIX STRINGS",
    "about": "Two pulses whose widths drift apart, slow in and slow out.",
+   "cabinet": "matrix-cabinet"
+  },
+  {
+   "id": "matrix-cabinet-wide",
+   "title": "Matrix Wide",
+   "design": "MATRIX WIDE",
+   "about": "Two oscillators through two filters, one on each side, wandering slowly.",
    "cabinet": "matrix-cabinet"
   },
   {
@@ -1047,6 +1061,14 @@
   },
   {
    "lib": "euro-shapers",
+   "fn": "stereomixer",
+   "title": "EURO STEREO MIX",
+   "args": [],
+   "about": "Four sounds, each with a LEVEL and a PAN, and one MASTER. A cord in PAN CV moves a sound from where its PAN stands: 1 is from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.",
+   "group": "UTILITY"
+  },
+  {
+   "lib": "euro-shapers",
    "fn": "driver",
    "title": "EURO DRIVE",
    "args": [],
@@ -1106,7 +1128,7 @@
    "fn": "output2",
    "title": "EURO OUTPUT",
    "args": [],
-   "about": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
+   "about": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.",
    "group": "UTILITY"
   },
   {
@@ -1603,10 +1625,17 @@
   },
   {
    "lib": "matrix-control",
+   "fn": "stereomix",
+   "title": "MATRIX STEREO MIX",
+   "args": [],
+   "about": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER. PAN CV moves a sound from where its PAN stands: 1 takes it from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes."
+  },
+  {
+   "lib": "matrix-control",
    "fn": "output",
    "title": "MATRIX OUTPUT",
    "args": [],
-   "about": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one."
+   "about": "The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. With only one of them in use, it is heard in the middle. A rack has one."
   },
   {
    "lib": "matrix-sound",

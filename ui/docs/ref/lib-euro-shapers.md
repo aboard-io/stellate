@@ -22,6 +22,7 @@ Table: Functions of euro-shapers
 | [`wavefolder`](#wavefolder) | @module EURO FOLDER The wavefolder: past the top the wave turns back, and again. |
 | [`ring`](#ring) | @module EURO RING Two signals multiplied. |
 | [`mixer4`](#mixer4) | @module EURO MIXER Four in, each a slider, and MASTER. |
+| [`stereomixer`](#stereomixer) | @module EURO STEREO MIX Four sounds, each with a LEVEL and a PAN, and one MASTER. |
 | [`driver`](#driver) | @module EURO DRIVE Pushed into a soft clip, then its highs taken down by TONE. |
 | [`crusher`](#crusher) | @module EURO CRUSHER Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. |
 | [`phaser`](#phaser) | @module EURO PHASER Four to twelve all-pass stages swept together by a slow sine: notches that move. |
@@ -29,7 +30,7 @@ Table: Functions of euro-shapers
 | [`echo`](#echo) | @module EURO ECHO An echo. |
 | [`springs`](#springs) | @module EURO SPRINGS A spring tank. |
 | [`scope`](#scope) | @module EURO SCOPE Draws what is at IN, as this patch plays it when a key is struck. |
-| [`output2`](#output2) | @module EURO OUTPUT The way out of the case, to the track. |
+| [`output2`](#output2) | @module EURO OUTPUT The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. |
 
 ## ladder
 
@@ -151,6 +152,21 @@ Table: Parameters of mixer4
 | `r` |  |  |
 | `name` |  |  |
 
+## stereomixer
+
+```text
+stereomixer(r, name)
+```
+
+@module EURO STEREO MIX Four sounds, each with a LEVEL and a PAN, and one MASTER. A cord in PAN CV moves a sound from where its PAN stands: 1 is from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.
+
+Table: Parameters of stereomixer
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` |  |  |
+| `name` |  |  |
+
 ## driver
 
 ```text
@@ -262,7 +278,7 @@ Table: Parameters of scope
 output2(r, name)
 ```
 
-@module EURO OUTPUT The way out of the case, to the track. DRIVE rounds the top off. One case has one.
+@module EURO OUTPUT The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.
 
 Table: Parameters of output2
 

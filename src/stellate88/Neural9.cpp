@@ -68,7 +68,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         auto& mic=v.ops[k].capture;
         const auto type=P.ops[k].type;
         if ((P.micPair || mic.ready) && Capture::supports(type))
-            mic.prepare(P,type,v.note,float(engine.sr));
+            mic.prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
     }
     for (int j = 0; j < n; ++j) {
         s88SetBlockSampleIdx(i + j);
@@ -194,10 +194,19 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 s.live->run(&x, &x, &l, &r, 1, kn, 120, 0, 0);
                 const float loud = engine.cur->song.waveGain[size_t(o.liveProg)];
                 s.liveG = s.liveG < 0 ? loud : s.liveG + (loud - s.liveG) * 0.0008f; // (a rack made as loud as it was: no step)
+                const bool parting = !s.liveWide && r != l && engine.cur->song.waves[size_t(o.liveProg)].wide;
+                if (parting) { s.liveWide = true; s.juiceR = s.juice; s.liveXR = s.liveX; s.liveYR = s.liveY; } // (the same as the left until the first sample that differs)
                 const float y = s.juice.tick(std::isfinite(l) ? clampf(l * s.liveG, -4, 4) : 0.f);
                 const float hp = y - s.liveX + s.liveY * float(1 - 2 * PI * 5 / engine.sr);
                 s.liveX = y; s.liveY = std::fabs(hp) < 1e-20f ? 0.f : hp;
                 mono = s.liveY;
+                if (s.liveWide) {
+                    const float yr = s.juiceR.tick(std::isfinite(r) ? clampf(r * s.liveG, -4, 4) : 0.f);
+                    const float hpR = yr - s.liveXR + s.liveYR * float(1 - 2 * PI * 5 / engine.sr);
+                    s.liveXR = yr; s.liveYR = std::fabs(hpR) < 1e-20f ? 0.f : hpR;
+                    mono = (s.liveY + s.liveYR) * 0.5f; // (the patch matrix and the feedback hear the middle)
+                    wide = (s.liveYR - s.liveY) * 0.5f;
+                }
             } else if (chipOp[k]) { // (section 63: a chip voice)
                 mono = chipSample(v.chip, P.chip, k);
                 if (ring) mono *= ringIn;

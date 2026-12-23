@@ -549,6 +549,7 @@ window.S88App.splFiles = {
     "eurorack-sympathy",
     "eurorack-two-throats",
     "eurorack-undertones",
+    "eurorack-wide",
     "matrix-cabinet",
     "matrix-cabinet-bass",
     "matrix-cabinet-bell",
@@ -560,6 +561,7 @@ window.S88App.splFiles = {
     "matrix-cabinet-siren",
     "matrix-cabinet-stepper",
     "matrix-cabinet-strings",
+    "matrix-cabinet-wide",
     "matrix-cabinet-wind",
     "west",
     "west-200",
@@ -1583,6 +1585,14 @@ window.S88App.splModules = [
   },
   {
     "lib": "euro-shapers",
+    "fn": "stereomixer",
+    "title": "EURO STEREO MIX",
+    "args": [],
+    "about": "Four sounds, each with a LEVEL and a PAN, and one MASTER. A cord in PAN CV moves a sound from where its PAN stands: 1 is from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.",
+    "group": "UTILITY"
+  },
+  {
+    "lib": "euro-shapers",
     "fn": "driver",
     "title": "EURO DRIVE",
     "args": [],
@@ -1642,7 +1652,7 @@ window.S88App.splModules = [
     "fn": "output2",
     "title": "EURO OUTPUT",
     "args": [],
-    "about": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
+    "about": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.",
     "group": "UTILITY"
   },
   {
@@ -2139,10 +2149,17 @@ window.S88App.splModules = [
   },
   {
     "lib": "matrix-control",
+    "fn": "stereomix",
+    "title": "MATRIX STEREO MIX",
+    "args": [],
+    "about": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER. PAN CV moves a sound from where its PAN stands: 1 takes it from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes."
+  },
+  {
+    "lib": "matrix-control",
     "fn": "output",
     "title": "MATRIX OUTPUT",
     "args": [],
-    "about": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one."
+    "about": "The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. With only one of them in use, it is heard in the middle. A rack has one."
   },
   {
     "lib": "matrix-sound",
@@ -2612,7 +2629,7 @@ window.S88App.splLibraries = {
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-models": {"funcs":{"struck":["m","ratios","loud","dull","damp","bend"],"bar":["r","name"],"skin":["r","name"],"bell":["r","name"],"throat":["r","name"],"pipe":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sequence": {"funcs":{"clocks":["r","name"],"sequencer8":["r","name"],"notes":["name","values"],"buttons":["m","rows","steps"],"triggers8":["r","name"],"triggers16":["r","name"],"beats":["name","l","text"],"spreadbeats":["r","name"],"switch4":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"stereomixer":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sound": {"funcs":{"endless":["r","name"],"mixture":["r","name"],"suboctaves":["r","name"],"chaser":["r","name"],"digitalnoise":["r","name"],"polemixer":["r","name"],"threepeaks":["r","name"],"buckets":["r","name"],"fourfades":["r","name"],"wavecloud":["r","name"],"topbottom":["r","name"]},"fields":{},"uses":["euro-tools"]},
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units","euro-tools","euro-sound"]},
@@ -2620,10 +2637,10 @@ window.S88App.splLibraries = {
   "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"capped":["id","param","size","cap"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{},"uses":["matrix"]},
-  "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
+  "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"stereomix":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-sound": {"funcs":{"osc1004":["r","name","tune"],"osc1023":["r","name","tune1","tune2"],"noise1016":["r","name"],"filtamp1006":["r","name"],"filter1047":["r","name"],"modamp1005":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-systems": {"funcs":{"at":["name","p"],"turn":["name","p","param","value"],"maincabinet":["r"],"sequencewing":["r","c"],"voicewing":["r","c"],"plainvoice":["c","sources"]},"fields":{},"uses":["matrix-sound","matrix-control"]},
-  "matrix": {"funcs":{"matrixrack":["r"],"out":["id","port","side"],"into":["id","port","side"],"sound":["line","jacks"],"control":["line","jacks"],"linked":["row","side","line"],"octaves":["m","part","from"],"twocv":["m","part","names","amts","start"],"tuned":["m","p","n","tune","rate"],"adsr":["m","p","gate","names","at","label"],"gatein":["m","part","name"]},"fields":{},"uses":["racks"]},
+  "matrix": {"funcs":{"matrixrack":["r"],"out":["id","port","side"],"into":["id","port","side"],"sound":["line","jacks"],"control":["line","jacks"],"linked":["row","side","line"],"octaves":["m","part","from"],"twocv":["m","part","names","amts","start"],"tuned":["m","p","n","tune","rate"],"adsr":["m","p","gate","names","at","label"],"gatein":["m","part","name"],"wireout":["from","out","to","port"],"panned":["m","part","label","cv","start"],"fourpans":["m"],"twoways":["m","start"]},"fields":{},"uses":["racks"]},
   "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"colourways":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "sideband": {"funcs":{"sideband":["m","i","hz","upname","downname"]},"fields":{},"uses":["racks"]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
@@ -2680,7 +2697,7 @@ window.S88App.splLibraries = {
   "ui-modals-hub": {"funcs":{"genre_families":[],"genre_pick":["title","options","chosen","field"],"genre_amount":["title","field","value","lo","hi","unit","start","color","tip"],"genre_row":["genre","i"],"render_raw_genre":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-prim": {"funcs":{"p_f1":["x"],"p_el":["tag","cls","ch"],"p_el_s":["tag","cls","st","ch"],"p_el_a":["tag","cls","attrs","ch"],"p_txt":["tag","cls","text_val"],"p_svg_el":["tag","attrs","ch"],"p_modal":["cls","aria_label","close_act","body_nodes"],"raw_track_color":["ti"],"raw_ink_on":["ti"],"p_btn":["ico","lbl","active","tone","tip","act"],"p_slider":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_menu":["ico","lbl","menu_id","meta","active","tone","tip"],"p_cube":["ti","pad","col","w","h","tip","dbl_act","cube_idx"],"p_wave":["cls","ch","attrs"],"p_vu_track":["ti","col"],"p_vu_master":["ch_lbl","col"],"p_lfo_wave":["ti","li","w","h","mod_cnt","is_cube"],"p_grid":["cls","ch","attrs"],"p_field":["id","val","placeholder","act_in","act_key","multiline","cls"],"_p_in_list":["items","val"],"p_fx_meta":["fx_type"],"p_fx_vis":["vis_id","fx_type"],"p_fx_unit":["variant","fx_type","slot_lbl","is_on","hdr_left","hdr_right","pick_node","vis_node","deck_nodes","foot_txt","tags"],"p_panel_control":["kind","lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_knob":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader_bank":["faders"],"p_toggle":["lbl","is_on","off_lbl","on_lbl","act","opts"],"p_spinner":["lbl","options","idx","act","opts"]},"fields":{"p_el":["t","c","ch"],"p_el_s":["t","c","s","ch"],"p_el_a":["t","c","a","ch"],"p_txt":["t","c","txt"],"p_svg_el":["t","svg","a","ch"],"p_modal":["t","ch"]},"uses":["ui-icons"]},
   "ui-sound-drums": {"funcs":{"_render_drum_sound_bay":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-sound-src": {"funcs":{"_sound_kind_btns":["tr","ti"],"_render_sound_model_bay":["tr","ti","col"],"_render_sound_sample_bay":["tr","ti"],"_render_sound_n9_bay":["tr","ti","col","pch","sd","uml","n9_op","op_lets","op_let"],"_render_sound_vox_bay":["tr","ti","v_eng","v_lbl","v_choir","v_spoken"],"_render_sound_cube_bay":["ti","col","pch","cube_nm","cube_i"]},"fields":{},"uses":["ui-prim"]},
+  "ui-sound-src": {"funcs":{"_sound_kind_btns":["tr","ti"],"_render_sound_model_bay":["tr","ti","col"],"_render_sound_sample_bay":["tr","ti"],"_render_sound_n9_bay":["tr","ti","col","pch","sd","uml","n9_op","op_lets","op_let"],"_render_sound_vox_bay":["tr","ti","v_eng","v_lbl","v_choir","v_spoken"],"_render_sound_picture_bay":["ti","pch","model_nm"],"_render_sound_cube_bay":["ti","col","pch","cube_nm","cube_i"]},"fields":{},"uses":["ui-prim"]},
   "ui-timeline": {"funcs":{"_render_tl_track_rows":["song_d","st","ctx","show_staff","bar_w","display_bars","gbanks","zr"],"render_raw_timeline":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-tl-head": {"funcs":{"render_raw_topbar":["song_d","st","ctx"],"_render_ops_sublanes":["song_d","tr","ti","st","col","bar_w","display_bars","ctx"],"_render_auto_sublanes":["song_d","tr","ti","display_bars","bar_w","col"],"_render_genre_qual_svg":["gq","display_bars","bar_w","sections"]},"fields":{},"uses":["ui-prim","transform-lanes"]},
   "ui-tl-top": {"funcs":{"_render_tl_tempo_row":["tc"],"_render_tl_top_rows":["song_d","st","ctx","bar_w","display_bars","gbanks","zr"]},"fields":{},"uses":["ui-prim"]},
@@ -3859,6 +3876,11 @@ window.S88App.splMetadata = {
     "title": "Undertones",
     "about": "One clock divided four ways, six oscillators under the key, an echo."
   },
+  "racks/eurorack-wide": {
+    "icon": "T_OSC",
+    "title": "Wide",
+    "about": "Three oscillators placed left, middle and right, two of them changing places."
+  },
   "racks/eurorack": {
     "icon": "T_OSC",
     "title": "Eurorack",
@@ -3882,7 +3904,7 @@ window.S88App.splMetadata = {
   "racks/matrix-cabinet-duet": {
     "icon": "T_OSC",
     "title": "Matrix Duet",
-    "about": "Two 1045 voices from one key, the second a fifth up and slower to speak."
+    "about": "Two 1045 voices from one key, one to each side, the second a fifth up and slower to speak."
   },
   "racks/matrix-cabinet-ping": {
     "icon": "T_OSC",
@@ -3913,6 +3935,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Matrix Strings",
     "about": "Two pulses whose widths drift apart, slow in and slow out."
+  },
+  "racks/matrix-cabinet-wide": {
+    "icon": "T_OSC",
+    "title": "Matrix Wide",
+    "about": "Two oscillators through two filters, one on each side, wandering slowly."
   },
   "racks/matrix-cabinet-wind": {
     "icon": "T_OSC",
