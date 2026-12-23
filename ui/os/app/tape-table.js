@@ -66,7 +66,7 @@ const layout = (t, cm) => {
 const build = (t, was) => {
   // (some 16 seconds of tape or more, whatever the tempo: the bars are for a slow song, and doubled for a faster one)
   const slow = Math.pow(2, clamp(Math.round(Math.log2((M.song?.bpm || 60) / 60)), 0, 3)), keeps = was && was.tape, { secs, ...set } = t.set;
-  const out = { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', bars: 4, secs: secs || 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...set, bars: (set.bars || 4) * slow, sends: toHall(set.sends || [0, 0, 0]),
+  const out = { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', secs: secs || 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...set, bars: (set.bars || 4) * slow, sends: toHall(set.sends || [0, 0, 0]),
     ...(was ? { from: was.from, arm: was.arm, ...(keeps ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id };
   const want = keeps ? lengthOf(was) : out.lock === 'FREE' ? out.secs * out.speed : out.bars * out.speed * 240 / (M.song?.bpm || 120), things = layout(t, want), cm = Path.solve(things).length;
   return { ...out, cm: Math.round(cm * 100) / 100, ...(out.lock === 'FREE' ? { secs: Math.round(cm / out.speed * 1000) / 1000 } : {}), things, heads: t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan })) };
@@ -151,7 +151,7 @@ C.defs('tapeTable', [
       const t = table(c.s), was = lengthOf(t), cm = Math.min(most(t), was + Math.max(0.3, a.value) * 100); if (cm < was + 21) { tooLong(); return null; }
       const folds = clamp(Math.round(a.folds || Math.min(6, 2 + Math.floor(Math.log2(1 + (cm - was) / 800)))), 1, Math.floor((THINGS - t.things.length - 1) / 2)), things = Path.zigzag(t.things, cm, folds); return things ? put(t, things) : null;
     } },
-  { id: 'tapeTable.speed', args: { value: 'num' }, label: 'SPEED', noIcon: 'a value', tip: 'How fast the tape runs. A slower tape loses more of its top. By BARS the table is drawn in or out to keep them; FREE, the loop turns slower and lower', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 2, max: 80, step: 0.01, def: 19.05 },
+  { id: 'tapeTable.speed', args: { value: 'num' }, label: 'SPEED', noIcon: 'a value', tip: 'How fast the tape runs. A slower tape loses more of its top. By BARS the table is drawn in or out to keep them; FREE, the loop turns slower and lower', writes: ['tapeTable'], when: c => open(c) && !(table(c.s).tape && table(c.s).lock !== 'FREE'), whyNot: 'By BARS a recorded loop keeps to the song. Choose FREE to change its speed', range: { min: 2, max: 80, step: 0.01, def: 19.05 },
     get: c => table(c.s)?.speed ?? 19.05, gen: (_c, r) => ({ value: 5 + rnd(r, 40) }), run: (c, a) => {
       const t = { ...table(c.s), speed: Math.round(clamp(a.value, 2, 80) * 100) / 100 }, set = O.set(['tapeTable', 'speed'], t.speed);
       if (t.lock !== 'FREE' && !t.tape) return [set, ...fit(t, t.bars * pace(t)), O.set(['tapeTable', 'bars'], t.bars)];

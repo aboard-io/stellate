@@ -7739,6 +7739,9 @@
     "tapeTable.arm": [
       "value"
     ],
+    "tapeTable.bars": [
+      "value"
+    ],
     "tapeTable.chord": [
       "value"
     ],
@@ -7761,8 +7764,15 @@
       "k",
       "value"
     ],
+    "tapeTable.later": [
+      "value"
+    ],
     "tapeTable.lock": [
       "value"
+    ],
+    "tapeTable.more": [
+      "value",
+      "folds"
     ],
     "tapeTable.move": [
       "k",
@@ -7776,12 +7786,18 @@
     "tapeTable.remove": [
       "value"
     ],
+    "tapeTable.secs": [
+      "value"
+    ],
     "tapeTable.send": [
       "slot",
       "value"
     ],
     "tapeTable.size": [
       "k",
+      "value"
+    ],
+    "tapeTable.speed": [
       "value"
     ],
     "tapeTable.take": [
