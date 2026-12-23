@@ -317,7 +317,85 @@ function onFrame(info) {
   for (const e of doc.querySelectorAll('.vd-scene[data-scene],.vr-scene[data-scene]')) e.classList.toggle('on-air', Number(e.dataset.scene) === now);
 }
 
+/** the words sung at a bar: the line, the next, and which word */
+function lyrics(s, barFloat) {
+  const empty = { hasLyrics: false, curLine: '', nextLine: '', activeWordIdx: 0, curWord: '' };
+  if (!s || !Array.isArray(s.tracks) || !Array.isArray(s.sections) || !s.sections.length) return empty;
+  const sceneMap = new Map();
+  for (const sc of (s.scenes || [])) sceneMap.set(sc.id, sc);
+
+  // Collect chronological lyric events: { bar, word }
+  const events = [];
+  let cursorBar = 0;
+  for (const sec of s.sections) {
+    const sc = sceneMap.get(sec.scene);
+    const rep = Math.max(1, sec.repeat || 1);
+    const bars = Math.max(1, sec.bars || 4);
+    for (let r = 0; r < rep; r++) {
+      if (sc && Array.isArray(sc.pats)) {
+        for (let ti = 0; ti < s.tracks.length; ti++) {
+          const tr = s.tracks[ti];
+          if (!tr || !Array.isArray(tr.patterns)) continue;
+          const pi = sc.pats[ti];
+          const pat = (pi != null && pi >= 0) ? tr.patterns[pi] : null;
+          if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) continue;
+          const patLen = Math.max(1, pat.len || 16);
+          const hasWords = pat.notes.some(n => n && typeof n.w === 'string' && n.w.trim());
+          if (!hasWords) continue;
+          for (let b = 0; b < bars; b++) {
+            const pBarOff = (b * 16) % patLen;
+            for (const n of pat.notes) {
+              if (!n || typeof n.w !== 'string' || !n.w.trim()) continue;
+              const ns = (n.s | 0);
+              if (ns >= pBarOff && ns < pBarOff + 16) {
+                events.push({ bar: cursorBar + b + ((ns - pBarOff) / 16), word: n.w.trim() });
+              }
+            }
+          }
+        }
+      }
+      cursorBar += bars;
+    }
+  }
+  if (!events.length) return empty;
+  events.sort((a, b) => a.bar - b.bar);
+
+  // Group into readable display lines (up to 6 words or gap > 1.5 bars)
+  const lines = [];
+  for (const ev of events) {
+    const last = lines[lines.length - 1];
+    if (!last || last.words.length >= 6 || (ev.bar - last.endBar) > 1.5) {
+      lines.push({ startBar: ev.bar, endBar: ev.bar, words: [ev] });
+    } else {
+      last.words.push(ev);
+      last.endBar = ev.bar;
+    }
+  }
+  const totalBars = Math.max(1, cursorBar);
+  const bf = ((Number(barFloat) || 0) % totalBars + totalBars) % totalBars;
+  let lineIdx = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (bf >= lines[i].startBar - 0.1) lineIdx = i;
+  }
+  const cur = lines[lineIdx];
+  const nxt = lines[(lineIdx + 1) % lines.length];
+  let activeWordIdx = 0;
+  for (let wi = 0; wi < cur.words.length; wi++) {
+    if (bf >= cur.words[wi].bar - 0.08) activeWordIdx = wi;
+  }
+  return {
+    hasLyrics: true,
+    curLine: cur.words.map(w => w.word).join(' '),
+    nextLine: (nxt && nxt !== cur) ? nxt.words.map(w => w.word).join(' ') : '',
+    activeWordIdx,
+    curWord: (cur.words[activeWordIdx] && cur.words[activeWordIdx].word) || '',
+  };
+}
+
 root.S88Video = {
+  lyrics,
+  /** another video in this one's place, as one step of undo */
+  replace(label, next) { H.ui.vid_sel_scene = 0; H.ui.vid_sel_obj = ''; edit(label, p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, copy(next)); }); },
   host(o) { H = o; P.host({ scenes, playing: () => H.playing(), at: sel }); H.Doc.listeners.push(onDoc); },
   act, addPhoto, onFrame, order, play,
   /** what the SPL screens are told: rev changes with anything that is drawn from it */

@@ -1,0 +1,154 @@
+// THE DAW PAGE'S ROWS over and under the sounds (ui/daw.js, docs/DAW.md): the chords, the transitions, the feel, the tempo, the
+// video, and a sound's own changes over the song (automation). Each row is {id, h, head, row}: what stands at the left and what
+// runs along the bars. Which are shown is kept in this browser. Also what plays the automation, and the drawer's Video.
+// Defines window.S88DawRows: a function of the page's own helpers (g).
+(function () {
+'use strict';
+const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, AU = window.S88Automation, P = window.S88Plain;
+const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_rows', VKEY = 's88_daw_video', GREY = '#4d5358';
+
+window.S88DawRows = g => {
+const { U, nice, color, tint, edit, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
+let on = { chords: true, trans: true, feel: false, tempo: false, video: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
+const ROWS = [['chords', 'Chords'], ['trans', 'Transitions'], ['feel', 'Feel'], ['tempo', 'Tempo'], ['video', 'Video']];
+const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
+
+// ======================================================================= a line with points, along the bars
+/** o: {w, h, color, label, points: [{bar, val}], text(val), step, set(points, dragId), done(), min: the fewest points} */
+function curve(o) {
+  const n = bars(), el = h('div', { class: 'curve', style: { width: o.w + 'px', height: o.h + 'px', '--c': o.color } }), pic = h('span'), X = b => b / n * o.w, Y = v => 7 + (1 - v) * (o.h - 14), step = o.step || (o.w / n < 18 ? 1 : 0.25);
+  let pts = o.points.map(p => ({ ...p })).sort((a, b) => a.bar - b.bar), dots = []; el.append(pic);
+  const line = () => { const a = pts.length ? pts : [{ bar: 0, val: 0.5 }], d = `M0 ${Y(a[0].val)}` + a.map((p, i) => (i && a[i - 1].to === 'HOLD' ? `L${X(p.bar).toFixed(1)} ${Y(a[i - 1].val).toFixed(1)}` : '') + `L${X(p.bar).toFixed(1)} ${Y(p.val).toFixed(1)}`).join('') + `L${o.w} ${Y(a[a.length - 1].val)}`;
+    pic.innerHTML = `<svg width="${o.w}" height="${o.h}" aria-hidden="true"><path d="${d}L${o.w} ${o.h}L0 ${o.h}Z" fill="${o.color}" opacity=".16"></path><path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.500" stroke-linejoin="round" ${pts.length ? '' : 'stroke-dasharray="4 5" opacity=".6"'}></path></svg>`; };
+  const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', `${o.label}, bar ${+(p.bar + 1).toFixed(2)}, ${o.text(p.val)}`); };
+  const put = (i, b, v, id) => { const p = pts[i], lo = i ? pts[i - 1].bar + step : 0, hi = i < pts.length - 1 ? pts[i + 1].bar - step : n; p.bar = clamp(Math.round(b / step) * step, Math.min(lo, hi), Math.max(lo, hi)); p.val = clamp(v, 0, 1); where(i); line(); o.set(pts.map(q => ({ ...q })), id); };
+  const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
+  const hold = (ev, i) => { ev.preventDefault(); ev.stopPropagation(); const id = 'pt' + performance.now(), e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' }); P.dragging = true; e.setPointerCapture(ev.pointerId); e.append(tip); tip.textContent = o.text(pts[i].val);
+    let moved = false; const x0 = ev.clientX, y0 = ev.clientY, move = q => { if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 3) return; moved = true; put(i, (q.clientX - r.left) / o.w * n, 1 - (q.clientY - r.top - 7) / (o.h - 14), id); tip.textContent = o.text(pts[i].val); }, up = () => { e.removeEventListener('pointermove', move); P.dragging = false; tip.remove(); o.done(); };
+    e.addEventListener('pointermove', move); e.addEventListener('pointerup', up, { once: true }); e.addEventListener('pointercancel', up, { once: true }); };
+  const dot = i => { const e = h('button', { type: 'button', class: 'dotp', 'data-k': o.label + i, title: o.text(pts[i].val) + '. Drag to move, press twice to remove', onpointerdown: ev => { if (!ev.button) hold(ev, dots.indexOf(e)); }, ondblclick: ev => { ev.stopPropagation(); drop(dots.indexOf(e)); },
+    onkeydown: ev => { const k = dots.indexOf(e), d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, 0.02], ArrowDown: [0, -0.02] }[ev.key]; if (d) { ev.preventDefault(); P.dragging = true; put(k, pts[k].bar + d[0], pts[k].val + d[1], 'keys' + o.label + k); P.dragging = false; } else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); drop(k); } }, onblur: () => {} }); return e; };
+  const all = () => { dots.forEach(e => e.remove()); dots = []; pts.forEach((_, i) => { const e = dot(i); dots.push(e); el.append(e); where(i); }); line(); };
+  el.addEventListener('pointerdown', ev => { if (ev.button || ev.target.closest('.dotp') || ev.pointerType === 'touch') return; add(ev); });
+  el.addEventListener('click', ev => { if (ev.pointerType === 'touch' && !ev.target.closest('.dotp')) { add(ev); o.done(); } });
+  const add = ev => { const r = el.getBoundingClientRect(), b = clamp(Math.round((ev.clientX - r.left) / o.w * n / step) * step, 0, n), v = clamp(1 - (ev.clientY - r.top - 7) / (o.h - 14), 0, 1); let i = pts.findIndex(p => Math.abs(p.bar - b) < step * 0.6); if (i < 0) { i = pts.findIndex(p => p.bar > b); if (i < 0) i = pts.length; pts.splice(i, 0, { bar: b, val: v }); } else pts[i].val = v; all(); o.set(pts.map(q => ({ ...q })), 'add' + performance.now()); if (ev.type === 'pointerdown') hold(ev, i); };
+  all(); return el;
+}
+
+// ======================================================================= the chords and the transitions
+const HUES = ['#3566bf', '#27855a', '#b8740a', '#7350bd', '#cf5522', '#1b7d90', '#b83e80'], DEG = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+function chordRow(W, ppb) {
+  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
+  // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
+  const beats = s.progs.flatMap(p => p.chords.map(c => c.beats || 4)), one = Math.min(...beats, 4) / 4 * ppb;
+  if (one < 26) { const go = k => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }; for (let k = 0; k < s.sections.length;) { const id = (sceneAt(k) || {}).prog, k0 = k; let b = 0; while (k < s.sections.length && (sceneAt(k) || {}).prog === id) b += secBars(s.sections[k++]);
+    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName); let words = ''; for (const n of names) { if ((words + n).length * 7.4 + 14 > w) { words += words ? '\u2026' : ''; break; } words += (words ? '   ' : '') + n; }
+    row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': 'Chords: ' + names.join(', '), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
+    return { id: 'chords', h: 28, head: name('Chords'), row }; }
+  s.sections.forEach((x, k) => { const pr = s.progs.find(p => p.id === (sceneAt(k) || {}).prog) || s.progs[0], list = pr ? pr.chords : [], len = secBars(x) * 4; if (!list.length || !list.some(c => c.beats > 0)) return;
+    for (let b = 0, i = 0; b < len; ++i) { const c = list[i % list.length], n = Math.min(c.beats || 4, len - b), w = n / 4 * ppb, nm = chordName(c), hue = HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
+      row.append(h('button', { type: 'button', class: 'chd', 'aria-label': nm + ' in ' + secName(k), title: nm, tabindex: b ? -1 : 0, style: { left: secStart(k) * ppb + b / 4 * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hue }, onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : '')); b += n; } });
+  return { id: 'chords', h: 28, head: name('Chords'), row };
+}
+const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = [['Rises', ['BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']], ['Falls away', ['FILTER DROP', 'ECHO OUT', 'VAPOUR', 'SLOWDOWN', 'BRAKE', 'BREATH']], ['Cuts up', ['STUTTER', 'CHOPPER', 'GATE', 'SHUFFLE', 'SPLICER', 'TRIPWIRE']], ['Turns', ['REVERSE', 'BACKSPIN', 'SCRATCH', 'HALF TIME', 'DOUBLE TIME', 'BOUNCE']]];
+const lenBars = tr => tr.beat != null && tr.beats ? tr.beats / 4 : M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length || '1 BAR'))];
+function transRow(W, ppb) {
+  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
+  s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || 'Script' : tr.mode) : '';
+    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || 'Add a transition', 'aria-label': nm ? nm + ', out of ' + secName(k) : 'Add a transition at the end of ' + secName(k), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: w < nm.length * 7.6 + 12 ? 'out' : '' }, nm) : '+')); });
+  return { id: 'trans', h: 28, head: name('Transitions'), row };
+}
+function transMenu(el, k) {
+  const at = ['sections', k, 'transition'], now = () => (S().sections[k] || {}).transition, into = k + 1 < S().sections.length ? 'into ' + secName(k + 1) : 'at the end';
+  const hear = () => { const t = now(), end = secStart(k) + secBars(S().sections[k]); U.loop = false; M.start(); if (M.flush) M.flush(); A.transport({ type: 'LOCATE', bar: Math.max(0, Math.floor(end - (t ? lenBars(t) : 1) - 1)) }); };
+  const set = o => { const c = now() || { mode: 'BUILD', length: '1 BAR', mix: 100, amount: 50 }, n = { ...c, ...o }; if (o.length) { delete n.beat; delete n.beats; } edit([O.set(at, n)], 'TRANSITION'); fill(); };
+  const box = h('div', { style: { width: 'min(400px, 88vw)', padding: '4px 8px 8px' } });
+  const fill = () => { const t = now(); box.replaceChildren(...TR.flatMap(([g1, l]) => [h('h4', { style: { margin: '7px 3px 3px' } }, g1), h('div', { class: 'chips' }, l.map(m => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(!!t && t.mode === m), onclick: () => { set({ mode: m }); if (!playing()) hear(); } }, nice(m))))]),
+    t && t.mode ? h('div', { style: { display: 'grid', gap: '8px', 'margin-top': '12px' } }, h('div', { style: { display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', gap: '8px' } }, h('b', null, 'Bars'), choice('Transition length', LEN.map((l, i) => [l, LEN_SAY[i]]), t.length, l => set({ length: l }))),
+      h('div', null, h('b', null, 'Amount'), slider({ id: 'tr.amount', label: 'Amount', value: t.amount ?? 50, max: 100, set: (v, id) => edit([O.set(at.concat('amount'), v)], 'AMOUNT', id) })), h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { type: 'button', class: 'pl-b', onclick: hear }, 'Hear it'), h('button', { type: 'button', class: 'pl-b', onclick: () => { closeMenu(); edit([O.set(at, null)], 'NO TRANSITION'); } }, 'Remove'))) : ''); };
+  fill(); menu(el, [{ head: 'A transition ' + into }, box], { label: 'Transition' });
+}
+
+// ======================================================================= the feel: six curves that rewrite the parts, and the tempo
+const GQ = () => window.S88GenreQual; let feel = null;
+/** the curves and the song as it was before them. A song changed some other way since is a new start, its curves flat */
+const feelNow = () => { const sig = JSON.stringify([S().tracks, S().scenes, S().swing]), n = bars(); if (!feel || (sig !== feel.made && sig !== feel.was) || feel.bars !== n) feel = { base: null, was: sig, made: sig, bars: n, curves: GQ().makePresetCurves('flat', n) }; else if (sig === feel.was && feel.made !== feel.was) { feel.curves = GQ().makePresetCurves('flat', n); feel.made = sig; } return feel; };
+function applyFeel(label) { const s = S(), f = feel; if (!f.base) f.base = O.clone({ key: s.key || 0, scale: s.scale || 'MAJOR', swing: s.swing ?? 50, sections: s.sections, scenes: s.scenes, tracks: s.tracks }); const r = GQ().transformSong(O.clone(f.base), f.curves);
+  if (edit([O.set(['tracks'], r.tracks), O.set(['scenes'], r.scenes), O.set(['swing'], r.swing)], label)) f.made = JSON.stringify([S().tracks, S().scenes, S().swing]); paint(); }
+function feelRow(W) {
+  if (!GQ()) return null; const f = feelNow(), Q = GQ().QUALITIES, q = Q.find(x => x.id === (U.feel || 'energy')), half = v => { const d = Math.round((v - 0.5) * 200); return d ? (d > 0 ? '+' : '') + d + '%' : 'as written'; };
+  const head = name('', h('button', { type: 'button', class: 'pl-b pl-q pickq', 'data-k': 'feel', onclick: e => menu(e.currentTarget, [...Q.map(x => ({ label: x.name, on: x.id === q.id, go: () => { U.feel = x.id; paint(); } })), '-', { head: 'Shape them all' }, ...[['build', 'Slow build'], ['drop', 'Build and drop'], ['wave', 'Waves'], ['climax', 'One peak'], ['flat', 'As written']].map(([id, w]) => ({ label: w, go: () => { feel.curves = GQ().makePresetCurves(id, bars()); applyFeel('FEEL'); } }))], { label: 'Feel' }) }, q.name, icon('down', 13)));
+  const dark = { groove: '#a87400', warmth: '#27855a', energy: '#cf3a1c', space: '#1b7d90' }[q.id] || q.col;
+  return { id: 'feel', h: 58, head, row: curve({ w: W, h: 58, color: dark, label: q.name, points: f.curves[q.id], text: half, min: 2, set: p => { feel.curves = { ...feel.curves, [q.id]: GQ().cleanPoints(p, bars()) }; }, done: () => applyFeel(q.name.toUpperCase()) }) };
+}
+function tempoRow(W) {
+  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(30, Math.min(...all) - 20), hi = Math.min(290, Math.max(...all) + 20);
+  return { id: 'tempo', h: 46, head: name('Tempo'), row: curve({ w: W, h: 46, color: GREY, label: 'Tempo', points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Math.round(lo + v * (hi - lo)) + ' bpm', set: (p, id) => edit([O.set(['tempo'], p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })))], 'TEMPO', id), done: paint }) };
+}
+
+// ======================================================================= a sound's own changes over the song
+const WHAT = { level: ['Level', 0, 100], pan: ['Place', -100, 100], cutoff: ['Bright', 0, 127], res: ['Edge', 0, 127], drive: ['Drive', 0, 100], decay: ['Length', 0, 100], sendA: [null, 0, 100], sendB: [null, 0, 100], sendC: [null, 0, 100], eqLow: ['Low', 0, 127], eqMid: ['Middle', 0, 127], eqHigh: ['High', 0, 127] };
+const sayWhat = id => { const i = ['sendA', 'sendB', 'sendC'].indexOf(id); return i >= 0 ? 'To ' + nice(((S().fx || [])[i] || {}).type || 'effect ' + (i + 1)).toLowerCase() : (WHAT[id] || [])[0] || nice((AU.params.find(p => p.id === id) || {}).label || id); };
+const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module, whole = l => l && l.target && l.target.module === 'master' && l.target.param === 'master';
+function addLane(t, param) {
+  const s = S(), n = bars(), w = t < 0 ? ['Song level', 0, 100] : WHAT[param] || [param, 0, 127], q = M.PARAMS.findIndex(p => p.id === rampId(t, t < 0 ? 'master' : param)), v = clamp(((q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1); let i = 1; while (lanes().some(l => l.id === 'a' + i)) i++;
+  const lane = { id: 'a' + i, name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase().slice(0, 32), target: t < 0 ? { track: 0, param: 'master', module: 'master', label: 'Song level', lo: 0, hi: 100 } : { track: t, param, label: sayWhat(param).slice(0, 24), lo: w[1], hi: w[2] }, mode: 'override', on: 1, points: AU.clean([{ bar: 0, val: v }, { bar: n, val: v }]) };
+  if (edit([O.set(['automation'], lanes().concat(lane))], 'ADD LANE')) say('Drag the line to change ' + (t < 0 ? 'the song\u2019s level' : nice(s.tracks[t].name) + '\u2019s ' + sayWhat(param).toLowerCase()) + ' as the song plays'); }
+const laneMenu = (el, t) => menu(el, [{ head: 'Change ' + nice(S().tracks[t].name) + ' over the song' }, ...Object.keys(WHAT).filter(id => !/^send/.test(id) || ((S().fx || [])['ABC'.indexOf(id[4])] || {}).type !== 'OFF').filter(id => !lanes().some(l => own(l) && l.target.track === t && l.target.param === id)).map(id => ({ label: sayWhat(id), go: () => addLane(t, id) }))], { label: 'Automation' });
+function laneRow(l, W) {
+  const i = lanes().indexOf(l), t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127, off = l.on === 0 || l.on === false;
+  const text = v => { const x = lo + v * (hi - lo); return l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Math.round(v * 100) + '%' : String(Math.round(x)); };
+  const head = h('div', { class: 'rh sub' + (off ? ' off' : '') }, h('b', null, whole(l) ? 'Song level' : sayWhat(l.target.param)), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Options for this lane', onclick: e => menu(e.currentTarget, [{ label: off ? 'Turn it on' : 'Turn it off', go: () => edit([O.set(['automation', i, 'on'], off ? 1 : 0)], 'LANE') }, { label: 'Make it flat', go: () => { const v = l.points[0] ? l.points[0].val : 0.5; edit([O.set(['automation', i, 'points'], AU.clean([{ bar: 0, val: v }, { bar: bars(), val: v }]))], 'FLAT LANE'); } }, '-', { label: 'Remove', bad: true, go: () => edit([O.remove(['automation'], i)], 'REMOVE LANE') }]) }, icon('more', 15)));
+  const row = curve({ w: W, h: 48, color: c, label: (whole(l) ? 'Song' : nice(S().tracks[t].name)) + ' ' + (whole(l) ? 'level' : sayWhat(l.target.param)), points: l.points || [], text, min: 1, set: (p, id) => edit([O.set(['automation', i, 'points'], AU.clean(p))], 'LANE', id), done: paint }); if (off) row.style.opacity = 0.4;
+  return { id: l.id, h: 48, head, row };
+}
+// played: each lane's value at the bar goes to the engine's own setting, which makes no step of undo; when the song stops, what was set by hand comes back
+const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map(), idx = id => M.PARAMS.findIndex(p => p.id === id);
+function run(bar) { for (const l of lanes()) { if (!l || l.on === 0 || l.on === false || !(own(l) || whole(l)) || String(l.target.param).startsWith('host:')) continue; const id = rampId(whole(l) ? -1 : l.target.track | 0, l.target.param), q = idx(id), v = AU.eval(l, bar); if (q < 0 || v == null) continue;
+  const x = Math.round((l.target.lo ?? 0) + v * ((l.target.hi ?? 127) - (l.target.lo ?? 0))); if (sent.get(id) === x) continue; if (!hand.has(id)) hand.set(id, M.paramGet(S(), q)); sent.set(id, x); M.ramp(id, x, 'JUMP'); } }
+function rest() { const ops = [...hand].map(([id, v]) => { const q = M.PARAMS[idx(id)]; return q.track != null && !S().tracks[q.track] ? null : O.set((q.track != null ? ['tracks', q.track] : []).concat(q.at), v); }).filter(Boolean); hand.clear(); sent.clear(); if (ops.length) Doc.dispatch(ops, { label: 'LANES AT REST', history: false }); }
+/** a copy of the song as it is without what the lanes have moved, to keep */
+const plain = () => { const s = JSON.parse(JSON.stringify(S())); for (const [id, v] of hand) M.paramSet(s, idx(id), v); return s; };
+
+// ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
+let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);
+const songKey = () => String(S().id || '') + '|' + S().name;
+/** each song has a video of its own: the one kept, or one written to fit its parts */
+const project = () => { if (!rt.proj || vkey !== songKey()) { const same = rt.proj && vkey.split('|')[0] && vkey.split('|')[0] === String(S().id || ''); vkey = songKey(); if (!same) { let kept = null; try { kept = JSON.parse(localStorage.getItem(VKEY)); } catch (e) { /* (none) */ } rt.proj = kept && kept.key === vkey ? VE().normalizeProject(kept.proj) : VE().composeVideoForSong(S(), S().genre || '', 1); V.vid_sel_scene = 0; V.vid_sel_obj = ''; } } return rt.proj; };
+const keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify({ key: vkey, proj: rt.proj })); } catch (e) { /* (a picture too large to keep) */ } };
+function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'os/app/solid-lib.js', 'video-engine.js', 'kit/video-pictures.js', 'kit/video.js']) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
+  let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
+  window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; on.video = false; say('The video did not load'); paint(); } })(); } return false; }
+const vBars = sc => Math.max(1, sc.bars || 4);
+function videoRow(W, ppb) {
+  const row = h('div', { class: 'xrow vid', style: { width: W + 'px', height: '58px' } }), head = name('Video'); if (!needVideo()) { row.append(h('p', { class: 'wait' }, 'Loading the video\u2026')); return { id: 'video', h: 58, head, row }; }
+  let b = 0; project().scenes.forEach((sc, i) => { const x = b * ppb, w = vBars(sc) * ppb; b += vBars(sc); if (x >= W) return; const wd = Math.min(w, W - x), pick = () => { VA({ do: 'video_pick', scene: i }); U.tab = 'video'; U.shut = false; paint(); };
+    row.append(h('button', { type: 'button', class: 'vsc', 'data-k': 'vs' + i, 'aria-pressed': String(V.vid_sel_scene === i), 'aria-label': 'Video scene ' + (i + 1) + ', ' + nice(sc.name), title: nice(sc.name), style: { left: x + 1 + 'px', width: wd - 2 + 'px' }, onclick: pick }, VP().img({ k: 'scene', i }), wd > 150 && h('span', null, nice(sc.name))), h('i', { class: 'grip', title: 'Drag to change its length', style: { left: x + wd - 7 + 'px' }, onpointerdown: ev => stretch(ev, vBars(sc), ppb, n => VA({ do: 'video_scene_bars', scene: i, bars: n }), 32) })); });
+  return { id: 'video', h: 58, head, row };
+}
+/** an edge dragged along the bars: done(bars) when it is let go */
+function stretch(ev, n0, ppb, done, most = 64) { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); const e = ev.currentTarget, x0 = ev.clientX, left = parseFloat(e.style.left); let n = n0; const tip = h('span', { class: 'tip' }); e.append(tip); P.dragging = true; e.setPointerCapture(ev.pointerId); e.classList.add('hot'); const words = () => { tip.textContent = n + (n > 1 ? ' bars' : ' bar'); }; words();
+  e.onpointermove = q => { n = clamp(n0 + Math.round((q.clientX - x0) / ppb), 1, most); e.style.left = left + (n - n0) * ppb + 'px'; words(); }; e.onpointerup = e.onpointercancel = () => { e.onpointermove = e.onpointerup = e.onpointercancel = null; P.dragging = false; if (n !== n0) done(n); paint(); }; }
+function changeMenu(el, i) { const by = {}; for (const c of VP().changes()) (by[c.group] = by[c.group] || []).push(c); const now = (project().scenes[i].trans || {}).mode; menu(el, Object.entries(by).flatMap(([k, l]) => [{ head: k }, ...l.map(c => ({ label: c.label, on: c.id === now, go: () => { V.vid_sel_scene = i; VA({ do: 'video_change', mode: c.id }); } }))]), { label: 'How it comes in' }); }
+async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? 'Solids' : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, note: l.length, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: 'What to add' }); }
+function drawVideo(body) {
+  if (!needVideo()) return body.append(h('p', { class: 'none' }, 'Loading the video\u2026')); const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), sc = p.scenes[i], o = sc.objects.find(x => x.id === V.vid_sel_obj), stage = h('canvas', { class: 'stage', width: 768, height: 432, role: 'img', 'aria-label': 'The video', title: 'Press twice for the full screen', ondblclick: e => e.currentTarget.requestFullscreen && e.currentTarget.requestFullscreen() });
+  const c1 = card(h('span', null, nice(sc.name)), h('div', { class: 'vset' }, h('b', null, 'Bars'), choice('Scene length', [2, 4, 8, 16].map(n => [n, n]), vBars(sc), n => VA({ do: 'video_scene_bars', scene: i, bars: n })), h('b', null, 'Comes in by'), h('button', { type: 'button', class: 'pl-b', onclick: e => changeMenu(e.currentTarget, i) }, VP().changeName((sc.trans || {}).mode || 'CUT'), icon('down', 13)), h('span', { class: 'vb' }, h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_add' }) }, 'Add'), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_copy', scene: i }) }, 'Copy'), h('button', { type: 'button', class: 'pl-b', disabled: p.scenes.length < 2, onclick: () => VA({ do: 'video_scene_remove', scene: i }) }, 'Remove')), h('button', { type: 'button', class: 'pl-b', style: { 'grid-column': '1 / 3' }, onclick: rewrite }, 'Write another video')));
+  const c2 = card('In this scene', h('div', { class: 'vthings' }, sc.objects.map(x => h('div', { class: 'vth' }, h('button', { type: 'button', class: 'vpick', 'data-k': 'vt' + x.id, 'aria-pressed': String(x === o), onclick: () => VA({ do: 'video_pick', scene: i, id: x.id }) }, VP().img({ k: 'thing', i, id: x.id }), h('span', null, nice(x.name))), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(x.visible !== false), 'aria-label': 'Show ' + nice(x.name), onclick: () => VA({ do: 'video_thing_show', id: x.id }) }, x.visible !== false ? 'On' : 'Off'), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Remove ' + nice(x.name), onclick: () => VA({ do: 'video_thing_remove', id: x.id }) }, icon('close', 14))))), h('button', { type: 'button', class: 'pl-b', onclick: e => thingMenu(e.currentTarget, id => VA({ do: 'video_add', id })) }, icon('plus', 14), 'Add something'));
+  body.append(stage, c1, c2); if (o) { const f = (label, field, max, min = 0) => { let v = Number(o[field]) || 0; const put = () => VA({ do: 'video_thing_set', id: o.id, field, value: v }); return knob({ id: 'v.' + field, label, value: v, min, max, color: GREY, set: (n, id) => { v = n; if (/^(key|def)/.test(id)) put(); }, done: () => { if (v !== o[field]) put(); } }); };
+    body.append(card(nice(o.name), h('div', { class: 'vset' }, o.text != null && o.kind === 'TEXT' && h('input', { class: 'pl-in', style: { 'grid-column': '1 / 3' }, 'aria-label': 'The words', value: o.text, onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'text', value: e.target.value }) }), h('b', null, 'Moves with the sound'), h('select', { class: 'pl-pick', 'aria-label': 'Moves with the sound', onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'react', value: e.target.value }) }, VE().REACT_MODES.map(m => h('option', { value: m, selected: o.react === m }, { SCALE: 'Size', OPAC: 'Fade' }[m] || nice(m))))), h('div', { class: 'kn' }, typeof o.speed === 'number' && f('Speed', 'speed', Math.max(200, o.speed)), typeof o.spin === 'number' && f('Spin', 'spin', Math.max(100, o.spin), -100)))); }
+}
+const rewrite = () => window.S88Video.replace('ANOTHER VIDEO', VE().composeVideoForSong(S(), S().genre || '', 1 + Math.floor(Math.random() * 1e6)));
+let frames = 0;
+function drawFrame(bar) { if (vid !== 2 || U.shut || U.tab !== 'video') return; const c = document.querySelector('.stage'); if (!c || (!playing() && ++frames % 2)) return; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), run1 = playing(), b = run1 ? bar : p.scenes.slice(0, i).reduce((a, x) => a + vBars(x), 0);
+  VE().renderFrame(p, { nowMs: performance.now(), selScene: i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
+
+// ======================================================================= what the page asks for
+return { curve, stretch, run, rest, plain, drawVideo, drawFrame, laneMenu, show, isOn: id => !!on[id],
+  /** the rows over the sounds, at this width */
+  top: (W, ppb) => [on.chords && S().progs.length && chordRow(W, ppb), on.trans && transRow(W, ppb), (on.feel || null) && feelRow(W), (on.tempo || (S().tempo || []).length > 0) && tempoRow(W), on.video && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
+  under: (t, W) => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')).map(l => laneRow(l, W)),
+  menu: el => menu(el, [{ head: 'Show along the song' }, ...ROWS.map(([id, w]) => ({ label: w, note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), '-', { head: 'Change over the song' }, { label: nice(S().tracks[U.t].name) + '\u2026', go: () => laneMenu(el, U.t) }, { label: 'The whole song\u2019s level', off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: 'Rows' }) };
+};
+})();

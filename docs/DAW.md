@@ -10,11 +10,28 @@ There are three levels, told apart by height.
 1. **The bar** has the song's name (new, a style, rename, open), Arrange or Remix, play, tempo, key, undo and export.
 2. **The song** is the only large thing on the page.
    - **Arrange** has the sounds down the side and the song's parts across. Press a region for its notes, a gap to add
-     something, and a part's name twice for its length, a repeat, a copy to vary, or its chords.
+     something, and a part's name twice for its length, a repeat, a copy to vary, or its chords. Drag a part's right edge
+     to make it longer or shorter. **+** and **−** at the top left make the bars wider and narrower.
    - **Remix** has the same parts as buttons. Press a part, or one sound from another part, and it starts on the next bar.
      Record a remix keeps what you played as the arrangement. One undo brings the old one back.
 3. **The drawer** has the one thing being worked on. On the left are the chosen sound's: Sound, Notes, Effects. On the right
-   are the whole song's: Chords, Mix, Moves.
+   are the whole song's: Chords, Mix, Moves, Video.
+
+## The rows
+
+**Rows**, at the top left of Arrange, chooses what runs along the song over the sounds.
+
+| Row | What it does |
+| --- | --- |
+| Chords | The chords of each part. Press one to hear it and open Chords. Narrow, it is one block for each run of parts. |
+| Transitions | What plays over the last bars of a part into the next: 23 kinds, their length and amount. |
+| Feel | Energy, complexity, tension, groove, space, warmth: a line for each, which rewrites the parts to follow it. |
+| Tempo | The tempo's points. |
+| Video | The video's scenes, each with a length. Press one to change it in the drawer. |
+
+A sound's **…** menu has **Change over the song**, which adds a line under the sound for its level, place, brightness or
+another setting. The whole song's level is in Rows. Press a line to add a point, drag the point, press it twice to remove it.
+The lines play in Arrange and in export. Remix leaves them out, because a part there can start at any time.
 
 ## How it opens up
 
@@ -29,10 +46,14 @@ There are three levels, told apart by height.
   gives all its edits one merge id, which makes it one step.
 - What is launched in Remix goes straight to the engine. It is not an edit and makes no step of undo.
 - The controls are `ui/kit/plain.js` and `ui/kit/plain.css`, in the design system. They know nothing about the song.
+- `ui/daw-rows.js` has the rows. A row is `{id, h, head, row}`. `ui/song-automation.js` reads a lane, for this page, the Studio
+  and export. A lane moves the engine's setting as it plays, with no step of undo, and stopping puts back what was set by hand.
+- The video's files load when its row or tab is first opened. Its scenes and actions are the Studio's (`ui/kit/video.js`).
+  It is kept in this browser, one song's at a time, beside the song.
 - The song is kept in this browser under its own key, apart from the Studio's.
 - The test is `node tests/browser/run.mjs daw`.
 
 ## Not here yet
 
-Recording audio, automation, the video, the racks and the script editor are only in the Studio. A row of recordings can be
+Recording audio, the racks and the script editor are only in the Studio. A row of recordings can be
 heard, levelled and mixed here, and not edited.

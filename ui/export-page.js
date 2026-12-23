@@ -69,7 +69,7 @@ function automation(s, from, to, tools) {
 const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => s.sections.map((/** @type {any} */ sec, /** @type {number} */ k) => { const sc = s.scenes.find((/** @type {any} */ x) => x.id === sec.scene), p = sc && tr.patterns && tr.patterns[sc.pats[t]]; return p && root.S88SubTypes ? root.S88SubTypes.grown(s, t, p, k) : null; }));
 
 /** @returns {any} the job, or { error } */
-function plan(source, o, tools = root.S88SplHome && root.S88SplHome.automation) {
+function plan(source, o, tools = root.S88Automation) {
   const opts = Object.assign({}, DEFAULTS, o), r = rangeOf(source, opts);
   if (r.error) return r;
   if (!opts.mix && !opts.stems && !opts.midi) return { error: 'Choose at least one of mix, stems and MIDI.' };

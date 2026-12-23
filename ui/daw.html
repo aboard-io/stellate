@@ -15,7 +15,7 @@
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   await Promise.all(['model.js', 'midi-io.js', 'web-backend.js', 'bridge.js'].map(load));
   const man = await (await fetch('os/packages.json')).json();
-  await Promise.all(man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('kit/plain.js', 'export-core.js', 'export-page.js', 'daw.js').map(load));
+  await Promise.all(man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('kit/plain.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-rows.js', 'daw.js').map(load));
   await window.S88App.ready();
   await window.S88Daw.open();
 })().catch(e => { console.error(e); document.querySelector('.loading').textContent = 'The page did not load: ' + (e && e.message || e); });
