@@ -368,7 +368,7 @@ void timing() {
     }
     // an insert that runs a curve is late by its filters: a clean copy beside it must not comb. How far apart a 500 Hz tone
     // comes out of the two, in samples (the tone control's own half sample with it)
-    for (const auto& c : { std::pair<const char*, const char*> { "drive", "{\"type\":\"DRIVE\",\"p\":[0,100,0,60]}" }, { "multimode", "{\"type\":\"MULTIMODE\",\"p\":[100,0,50,10]}" }, { "exciter", "{\"type\":\"EXCITER\",\"p\":[100,0,0,50]}" } }) {
+    for (const auto& c : { std::pair<const char*, const char*> { "drive", "{\"type\":\"DRIVE\",\"p\":[0,100,0,60]}" }, { "diode", "{\"type\":\"DIODE\",\"p\":[0,100,0,60],\"mix\":1}" }, { "amp", "{\"type\":\"AMP\",\"p\":[0,50,50,50,0,0],\"mix\":1}" }, { "multimode", "{\"type\":\"MULTIMODE\",\"p\":[100,0,50,10]}" }, { "exciter", "{\"type\":\"EXCITER\",\"p\":[100,0,0,50]}" } }) {
         const std::string name = c.first, slot = c.second;
         const int k = binOf(500, 48000);
         const size_t m = 9000 + N;

@@ -1,5 +1,6 @@
 // The DSP-88's library inserts (FxLib.h; docs/STELLATE88.md section 71).
 #include "FxLib.h"
+#include "Shaper.h"
 #include "Antialias.h"
 #include "Insert.h"
 #include "Maths.h"
@@ -512,36 +513,39 @@ private:
 // solved in closed form: b = sgn(a) (|a| + 2 R Is - 2 nVt omega(log(R Is / nVt) + (|a| + R Is) / nVt)), the pair
 // as one diode a side (the published closed form of 2015). TONE sets the capacitor (its corner 800 Hz .. 12 kHz); ASYM
 // makes the negative side's diode a different one (a higher knee: even harmonics); LEVEL the output (-12 .. +6 dB, the
-// diodes' 0.6 V brought to about full scale). At twice the rate (the input interpolated, a halfband down), its DC taken out.
+// diodes' 0.6 V brought to about full scale). At four times the rate (Over4: twice over 50 kHz), its DC taken out.
 namespace {
 class DiodeClip final : public Fx {
 public:
-    void prepare(double rate) override { sr = rate; dcK = float(1 - s88m::exp(-2 * PI_D * 8 / sr)); reset(); }
-    void reset() override { for (int c = 0; c < 2; ++c) { cap[c] = 0; last[c] = 0; dc[c] = 0; hb[c].reset(); } }
+    void prepare(double rate) override { sr = rate; dcK = float(1 - s88m::exp(-2 * PI_D * 8 / sr)); over.prepare(sr); reset(); }
+    const float* lateDry(int c) const override { return dry[c]; }
+    void reset() override { for (int c = 0; c < 2; ++c) { cap[c] = 0; dc[c] = 0; } over.reset(); }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx&) override {
         const float drive = s88m::pow(10.f, 36 * u01(p[0]) / 20);
         const double fc = 800 * s88m::pow(15.0, double(u01(p[1])));
-        const double R = 2200, C = 1 / (2 * PI_D * R * fc), T = 1 / (2 * sr), Rc = T / (2 * C);
+        const double R = 2200, C = 1 / (2 * PI_D * R * fc), T = 1 / (over.times * sr), Rc = T / (2 * C);
         const float Gs = float(1 / R), Gc = float(1 / Rc), Rp = float(R * Rc / (R + Rc));
         const float asym = u01(p[2]), level = s88m::pow(10.f, (-12 + 18 * u01(p[3])) / 20) / 0.7f;
         const float Is[2] = { 2.52e-9f, 2.52e-9f * (1 - 0.9f * asym) }, nVt[2] = { 0.04529f, 0.04529f * (1 + 1.2f * asym) };
         float kA[2], kB[2];
         for (int s = 0; s < 2; ++s) { kA[s] = s88m::log(Rp * Is[s] / nVt[s]); kB[s] = Rp * Is[s]; }
         for (int j = 0; j < n; ++j) {
-            const float in[2] = { xl[j] * drive, xr[j] * drive };
+            simd::f4 v[4];
+            over.up(simd::f4 { xl[j], xr[j], xl[j], xr[j] }, v);
+            for (int i = 0; i < over.times; ++i) for (int ch = 0; ch < 2; ++ch) v[i][ch] = step(ch, v[i][ch] * drive, Gs, Gc, nVt, kA, kB);
+            const simd::f4 all = over.down(v);
+            dry[0][j] = all[2]; dry[1][j] = all[3];
             float out[2];
             for (int ch = 0; ch < 2; ++ch) {
-                const float mid = 0.5f * (last[ch] + in[ch]);
-                last[ch] = in[ch];
-                const float v0 = step(ch, mid, Gs, Gc, nVt, kA, kB), v1 = step(ch, in[ch], Gs, Gc, nVt, kA, kB);
-                float y = hb[ch].run(v0, v1);
+                const float y = all[ch];
                 dc[ch] += (y - dc[ch]) * dcK;
                 out[ch] = (y - dc[ch]) * level;
             }
             yl[j] = out[0];
             yr[j] = out[1];
         }
-        for (int c = 0; c < 2; ++c) { hb[c].flush(); if (std::fabs(cap[c]) < 1e-20f) cap[c] = 0; if (std::fabs(dc[c]) < 1e-20f) dc[c] = 0; }
+        over.flush();
+        for (int c = 0; c < 2; ++c) { if (std::fabs(cap[c]) < 1e-20f) cap[c] = 0; if (std::fabs(dc[c]) < 1e-20f) dc[c] = 0; }
     }
 
 private:
@@ -558,8 +562,8 @@ private:
         return v;
     }
     double sr = 48000;
-    float cap[2] = {}, last[2] = {}, dc[2] = {}, dcK = 0;
-    isd::Halfband2x hb[2];
+    float cap[2] = {}, dc[2] = {}, dcK = 0, dry[2][256] = {};
+    Over4 over;
 };
 } // namespace
 

@@ -41,6 +41,8 @@ struct Fx {
     // p: the slot's settings (0..100, a list's place): four, but a GRANULAR's seven, an AMP's six; the wet into yl, yr. xl, xr the track: an effect with a
     // look-ahead (LIMITER) delays it in place, so MIX lines up
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
+    // the sound in, as late as the wet is, when the wet is late (it runs a curve: Shaper.h); a channel of up to 256
+    virtual const float* lateDry(int) const { return nullptr; }
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)

@@ -2,7 +2,7 @@
 # name<TAB>FNV-1a 64 of the 16-bit output (tests/s88golden.cpp; S88_UPDATE_GOLDEN=1 rewrites)
 acid-jam.json	d9e1c56ad8e5f813
 acid-line.json	0b38683edda7c4d9
-band-acid-house.json	1b3bef931b0a4dbd
+band-acid-house.json	57a72b5ec0621730
 band-afrobeat.json	d2d7411feb521b0a
 band-bossa.json	7626d838a1147903
 band-jazz.json	c2b2181bf928b472

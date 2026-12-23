@@ -12,9 +12,9 @@
 //   CABINET      the cone's resonance in its box, its breakup from 2 to 4 kHz, the steep fall above 5 kHz; a 1X12 open at
 //                the back, a closed 4X12, a 1X15 for a bass; OFF leaves the amplifier bare (for an impulse after it)
 //
-// At four times the rate (straight lines between the samples in, two halfbands out), the cabinet at the track's.
+// At four times the rate (Over4, Shaper.h: twice over 50 kHz), the cabinet at the track's.
 #include "FxLib.h"
-#include "Antialias.h"
+#include "Shaper.h"
 #include <algorithm>
 #include <cmath>
 
@@ -25,11 +25,38 @@ namespace {
 constexpr double TAU = 6.283185307179586;
 inline double u01(float p) { return double(clampf(p, 0, 100)) / 100; }
 
-// the plate's swing (hundreds of volts, turned over so up is up) for the grid's voltage from its bias
-struct Triode {
-    static constexpr int N = 1536;
-    static constexpr double LO = -9, HI = 3, BIAS = -1.4;
-    float y[N + 2] = {};
+// A curve read from a table with its integral beside it, straight between its points and level past its ends: what it gives
+// for a step of the wave is its mean over the step (as Shaper.h's), so a hard stage folds back far less
+struct Curve {
+    static constexpr int N = 4096;
+    double lo = 0, per = 1; // (its first point; points a unit)
+    double y[N + 1] = {}, sum[N + 1] = {};
+    template <class F> void make(double from, double to, const F& f) {
+        lo = from; per = N / (to - from);
+        for (int i = 0; i <= N; ++i) y[i] = f(from + i / per);
+        for (int i = 0; i < N; ++i) sum[i + 1] = sum[i] + 0.5 * (y[i] + y[i + 1]) / per;
+    }
+    struct Last { double x = 0, whole = 0; bool any = false; };
+    double whole(double x) const {
+        const double p = (x - lo) * per;
+        if (p <= 0) return (x - lo) * y[0];
+        if (p >= N) return sum[N] + (x - lo - N / per) * y[N];
+        const int i = int(p); const double t = p - i;
+        return sum[i] + (y[i] + 0.5 * (y[i + 1] - y[i]) * t) * t / per;
+    }
+    double at(double x) const { const double p = std::clamp((x - lo) * per, 0.0, double(N)); const int i = std::min(int(p), N - 1); return y[i] + (y[i + 1] - y[i]) * (p - i); }
+    float step(double x, Last& l) const {
+        const double w = whole(x), d = x - l.x;
+        const double out = !l.any ? at(x) : std::fabs(d) > 1e-4 ? (w - l.whole) / d : at(0.5 * (x + l.x));
+        l = { x, w, true };
+        return float(out);
+    }
+};
+
+// a valve's stage: the plate's swing (hundreds of volts, turned over so up is up) for the voltage that reaches its grid, from
+// its bias. Over 1.1 the grid draws current through the resistor before it, and is held
+struct Triode : Curve {
+    static constexpr double BIAS = -1.4;
     static double plate(double grid) {
         double lo = 0, hi = 300;
         for (int i = 0; i < 40; ++i) { // (the load line falls as the valve's current rises: one crossing)
@@ -42,15 +69,15 @@ struct Triode {
     }
     Triode() {
         const double rest = plate(BIAS);
-        for (int i = 0; i < N + 2; ++i) y[i] = float((rest - plate(BIAS + LO + (HI - LO) * i / N)) / 100);
-    }
-    float operator()(float v) const {
-        const float p = std::clamp((v - float(LO)) * float(N / (HI - LO)), 0.f, float(N));
-        const int i = int(p);
-        return y[i] + (y[i + 1] - y[i]) * (p - float(i));
+        make(-9, 27, [&](double v) { const double over = v - 1.1; return (rest - plate(BIAS + (over > 0 ? 1.1 + over / (1 + 3 * over) : v))) / 100; });
     }
 };
 const Triode& triode() { static const Triode t; return t; }
+// the pair: each half its own side, a little of the cross-over between them, held at what the supply gives (1)
+struct Pair : Curve {
+    Pair() { make(-12, 12, [](double u) { const double a = std::fabs(u), w = u * (a + 0.35) / (a + 0.45); return w / std::sqrt(std::sqrt(1 + w * w * w * w)); }); }
+};
+const Pair& pair() { static const Pair p; return p; }
 
 struct Bq { // a biquad, transposed direct form II
     float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
@@ -71,11 +98,12 @@ constexpr Cone CONE[3] = { { 88, 1.0, 480, -4, 2300, 5, 3600, 5, 4900 },   // 1X
 
 class Amp final : public Fx {
 public:
-    void prepare(double rate) override { sr = rate; hi = 4 * rate; triode(); reset(); }
+    void prepare(double rate) override { sr = rate; over.prepare(rate); hi = over.times * rate; triode(); pair(); reset(); }
+    const float* lateDry(int c) const override { return dry[c]; }
     void reset() override {
         for (double& v : ts) v = 0;
-        last = cap1 = cap2 = hp = supply = xf = lo1 = lo2 = 0; drive = -1;
-        for (auto& h : hb) h.reset();
+        cap1 = cap2 = hp = supply = xf = lo1 = lo2 = 0; drive = -1;
+        over.reset(); g1 = g2 = pp = Curve::Last();
         for (auto& b : cab) b.z1 = b.z2 = 0;
         for (float& k : knob) k = -1;
     }
@@ -90,50 +118,50 @@ public:
         if (drive < 0) { drive = want; master = wantM; out = wantL; }
         for (int q = 0; q < 6; ++q) knob[q] = p[q];
         const Triode& tr = triode();
+        const Pair& pr = pair();
         const float k = 1.f / float(n), dD = (want - drive) * k, dM = (wantM - master) * k, dO = (wantL - out) * k;
         const float leak = float(1 / (0.022 * hi)), charge = float(1 / (0.004 * hi)), hpK = float(TAU * 30 / hi), xfK = float(TAU * 35 / hi);
         const float sagUp = float(1 / (0.02 * hi)), sagDn = float(1 / (0.09 * hi)), m1 = float(1 - s88m::exp(-TAU * 9000 / hi)), m2 = float(1 - s88m::exp(-TAU * 11000 / hi));
         for (int j = 0; j < n; ++j) {
             const float in = 0.5f * (xl[j] + xr[j]);
             drive += dD; master += dM; out += dO;
-            float o[4];
-            for (int i = 0; i < 4; ++i) {
-                float v = last + (in - last) * (0.25f * float(i + 1));
+            simd::f4 o[4];
+            over.up(simd::f4 { in, 0, xl[j], xr[j] }, o);
+            for (int i = 0; i < over.times; ++i) {
+                float v = o[i][0];
                 hp += (v - hp) * hpK;
-                v = tr(grid((v - hp) * 1.4f, cap1, charge, leak));       // (a pickup's volt or so)
+                v = tr.step(grid((v - hp) * 1.4f, cap1, charge, leak), g1);       // (a pickup's volt or so)
                 lo1 += (v - lo1) * m1;                                   // (the next valve's Miller capacitance)
-                v = tr(grid(lo1 * 100 * drive, cap2, charge, leak));
+                v = tr.step(grid(lo1 * 100 * drive, cap2, charge, leak), g2);
                 lo2 += (v - lo2) * m2;
                 const double x = lo2, y = B[0] * x + ts[0];
                 ts[0] = B[1] * x - A[0] * y + ts[1]; ts[1] = B[2] * x - A[1] * y + ts[2]; ts[2] = B[3] * x - A[2] * y;
-                // the pair: each half its own side, a little of the cross-over between them, held at what the supply gives
-                const float s = 1 - 0.32f * supply, u = float(y) * 9 * master / s, a = std::fabs(u);
-                const float w = u * (a + 0.35f) / (a + 0.45f), aw = std::fabs(w), pw = w / std::sqrt(std::sqrt(1 + aw * aw * aw * aw)) * s;
+                const float s = 1 - 0.32f * supply, pw = pr.step(y * 9 * master / s, pp) * s;
                 const float draw = std::fabs(pw);
                 supply += (draw - supply) * (draw > supply ? sagUp : sagDn);
                 xf += (pw - xf) * xfK;
-                o[i] = pw - xf;
+                o[i][0] = pw - xf;
             }
-            last = in;
-            float y = hb[1].run(hb[0].run(o[0], o[1]), hb[0].run(o[2], o[3]));
+            const simd::f4 all = over.down(o);
+            dry[0][j] = all[2]; dry[1][j] = all[3];
+            float y = all[0];
             if (where) for (Bq& b : cab) y = b.run(y);
             yl[j] = yr[j] = y * out;
         }
-        for (auto& h : hb) h.flush();
+        over.flush();
         for (auto& b : cab) b.flush();
         for (float* f : { &hp, &cap1, &cap2, &xf, &lo1, &lo2, &supply }) if (std::fabs(*f) < 1e-20f) *f = 0;
         for (double& v : ts) if (std::fabs(v) < 1e-30) v = 0;
     }
 
 private:
-    // the grid: over the cathode it draws current through the resistor before it, and the capacitor before that charges
+    // the grid: over the cathode it draws current (Triode holds it there), and the capacitor before it charges
     static float grid(float v, float& cap, float charge, float leak) {
         v -= cap;
         const float over = v - 1.1f;
         cap -= cap * leak;
-        if (over <= 0) return v;
-        cap += over * charge;
-        return 1.1f + over / (1 + 3 * over);
+        if (over > 0) cap += over * charge;
+        return v;
     }
     // dB: what brings a strummed electric guitar back to where it went in, measured at each quarter of GAIN, half of MASTER
     static double level(double g, double m) {
@@ -172,9 +200,10 @@ private:
         cab[4].set(0, c.top, 0.62, 0, sr); cab[5].set(0, c.top * 1.06, 1.25, 0, sr); // (24 dB an octave)
     }
     double sr = 48000, hi = 192000, B[4] = {}, A[3] = {}, ts[3] = {};
-    float last = 0, cap1 = 0, cap2 = 0, hp = 0, supply = 0, xf = 0, lo1 = 0, lo2 = 0, drive = -1, master = 1, out = 1, knob[6] = {};
+    float dry[2][256] = {}, cap1 = 0, cap2 = 0, hp = 0, supply = 0, xf = 0, lo1 = 0, lo2 = 0, drive = -1, master = 1, out = 1, knob[6] = {};
     int where = -1;
-    isd::Halfband2x hb[2];
+    Over4 over;
+    Curve::Last g1, g2, pp;
     Bq cab[6];
 };
 } // namespace
