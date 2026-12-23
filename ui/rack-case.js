@@ -20,11 +20,15 @@ const titleOf = d => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, 
 const defs = g => (P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs));
 const keyOf = d => d.lib + '/' + d.fn + '/' + d.title + (d.src ? '/' + d.src.length + d.src.slice(-60) : '');
 
-/** ink that reads on a plate, and the look of a module that wears its own */
-const luma = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** the look of a module in a case: the case's own metal or, where each is painted as its maker had it, its own plate. TRIM is
+ * the colour of the line under its name: its own, or its group's where that would not be seen */
+const channels = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const luma = c => { const [r, g, b] = channels(c).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const TRIMS = { VOICE: '#c8452f', SOURCE: '#1f62c4', FILTER: '#2f6fc0', SHAPE: '#b8432f', CONTROL: '#1f8a5c', SEQUENCE: '#ee6a1f', RANDOM: '#8f78d8', MODEL: '#a8642e', UTILITY: '#7d858e', YOURS: '#e3b21c' };
 function look(base, place) {
-  const plate = (place && place.plate) || PLATES[place && place.group] || '#141518', light = luma(plate) > 0.2;
-  return { ...base, style: light ? 'west' : 'east', plate, head: plate, ink: light ? '#101114' : '#f4f1ea', out: plate, outInk: light ? '#101114' : '#f4f1ea', ring: light ? '#6a6d74' : '#b9bcc2', cap: '#e4e6ea', skirt: '#1a1a1a' };
+  const paint = (place && place.plate) || PLATES[place && place.group] || '', c = paint ? channels(paint) : [], grey = paint && Math.max(...c) - Math.min(...c) < 26, trim = grey || !paint ? TRIMS[place && place.group] || TRIMS.UTILITY : paint;
+  if (base.paint !== 'own' || !paint || grey && luma(paint) > 0.2) return { ...base, trim };
+  const light = luma(paint) > 0.2; return { ...base, metal: 'satin', plate: paint, ink: light ? '#15181c' : '#f4f1ea', trim: '' };
 }
 
 // ======================================================================= the case
@@ -36,7 +40,7 @@ function meters(u, c, r) {
 /** the rows, each module at its HP @param {any} g @param {any} rack */
 function rails(g, rack) {
   const at = K().places(g), use = K().usage(g), c = g.case, HP = K().HP, w = Math.round(c.hp * HP), base = R().lookOf(g, 'east');
-  return at.rows.map((list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${list.map(p => { const m = rack.modules.find(q => q.name === p.name); return m ? `<div class="rc-at" style="left:${(p.x * HP).toFixed(2)}px">${P.panelHtml(m, look(base, p), g)}</div>` : ''; }).join('')}</div>${meters(use[r], c, r)}`).join('');
+  return at.rows.map((list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${list.map(p => { const m = rack.modules.find(q => q.name === p.name); return m ? `<div class="rc-at" style="left:${(p.x * HP).toFixed(2)}px">${P.panelHtml(m, look(base, p), { at: p.x + r * 7, stripe: look(base, p).trim })}</div>` : ''; }).join('')}</div>${meters(use[r], c, r)}`).join('');
 }
 
 // ======================================================================= the drawer
@@ -60,16 +64,18 @@ function shown(d) {
     const p = K().places(r.graph).list.find(q => q.name === r.name); return { graph: r.graph, name: r.name, place: p, hp: p.hp };
   })().catch(e => ({ error: String(e && e.message || e) }))); return C.shown.get(key);
 }
+/** what the case in hand wears, for the modules in the drawer */
+const LOOK = () => { const now = P.rackNow(); return R().lookOf(now && now.graph, 'east'); };
 function picture(x) {
   const was = P.state.types, sel = P.state.sel; P.state.types = new Map(x.graph.nodes.map(n => [n.id, n.type])); P.state.sel = '';
-  try { return P.panelHtml(K().faces(x.graph).modules.find(m => m.name === x.name), look(R().lookOf(x.graph, 'east'), x.place), x.graph).replace(/<button /g, '<span ').replace(/<\/button>/g, '</span>').replace(/ (tabindex|data-rk-[a-z]+|role|aria-[a-z]+|id)="[^"]*"/g, ''); } finally { P.state.types = was; P.state.sel = sel; }
+  const w = look(LOOK(), x.place); try { return P.panelHtml(K().faces(x.graph).modules.find(m => m.name === x.name), w, { at: x.name.length, stripe: w.trim }).replace(/<button /g, '<span ').replace(/<\/button>/g, '</span>').replace(/ (tabindex|data-rk-[a-z]+|role|aria-[a-z]+|id)="[^"]*"/g, ''); } finally { P.state.types = was; P.state.sel = sel; }
 }
 const facts = p => `${p.hp} HP · ${p.depth} mm · ${p.plus} mA`;
 /** the cards on the screen get their panels as they come into it */
 function look1() {
   if (C.watch) C.watch.disconnect(); C.watch = null; const el = P.state.el, list = el && el.querySelector('.rc-list'); if (!list) return; const now = P.rackNow(), all = defs(now && now.graph);
-  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = facts(x.place); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round(K().H * s) + 'px'; pic.innerHTML = `<span class="rc-mini" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
-  C.watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { C.watch.unobserve(e.target); fill(e.target); } }), { root: list, rootMargin: '200px' });
+  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = facts(x.place); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round(K().H * s) + 'px'; pic.innerHTML = `<span class="rc-mini is-small" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
+  root.S88Parts.show(list); C.watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { C.watch.unobserve(e.target); fill(e.target); } }), { root: list, rootMargin: '200px' });
   list.querySelectorAll('.rc-card').forEach(b => C.watch.observe(b));
 }
 
@@ -110,7 +116,7 @@ async function wrote() {
   const el = P.state.el, t = el && el.querySelector('[data-rc-src]'); if (!t) return; C.src = t.value; C.wrote = null; const src = C.src, o = K().own(src), x = o.error ? { error: o.error } : await shown(o.defs[0]); if (C.src !== src) return;
   const box = P.state.el.querySelector('.rc-made'); if (!box) return; const pic = box.querySelector('.rc-pic'), f = box.querySelector('.rc-facts'), put = P.state.el.querySelector('[data-rc-act="put"]');
   if (x.error) { f.textContent = x.error; f.classList.add('is-bad'); put.disabled = true; return; }
-  f.classList.remove('is-bad'); f.textContent = facts(x.place); const w = x.hp * K().HP; pic.style.width = Math.round(w * 0.6) + 'px'; pic.style.height = Math.round(K().H * 0.6) + 'px'; pic.innerHTML = `<span class="rc-mini" aria-hidden="true" style="width:${w}px;transform:scale(0.6)">${picture(x)}</span>`; C.wrote = o.defs; put.disabled = false;
+  f.classList.remove('is-bad'); f.textContent = facts(x.place); const w = x.hp * K().HP; pic.style.width = Math.round(w * 0.6) + 'px'; pic.style.height = Math.round(K().H * 0.6) + 'px'; pic.innerHTML = `<span class="rc-mini is-small" aria-hidden="true" style="width:${w}px;transform:scale(0.6)">${picture(x)}</span>`; C.wrote = o.defs; put.disabled = false;
 }
 
 // ---- the whole rack as SPL, and by name

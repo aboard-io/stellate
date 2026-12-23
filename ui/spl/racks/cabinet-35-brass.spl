@@ -9,7 +9,7 @@ use "cabinet-systems"
 
 track.select t=1
 let r = rack("CABINET 35 BRASS")
-style(r, "east")
+style(r, "cabinet")
 let c = cabinet35(r)
 
 set(cabnode("921B OSC 2", "freq"), "v", 0.006)

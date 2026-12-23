@@ -15,8 +15,8 @@ try {
   await open('#/open/room/eurorack'); await p.waitForFunction(()=>document.querySelector('.rc-rail .rk-mod')&&!S88RackStudio.state.busy);
   assert.equal(await unnamed('.rk-page'),0,'every control of the case has a name');
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.rk-mod')].filter(m=>m.querySelector('[data-rk-jack]')).map(m=>m.querySelectorAll('[data-rk-jack][tabindex="0"]').length).filter(n=>n!==1)),[],'one jack a module is a Tab stop');
-  const worn=await p.evaluate(()=>['lg','md','sm'].map(z=>[...new Set([...document.querySelectorAll('.rc-rail .rkf-knob.hw-sz-'+z)].map(k=>k.style.getPropertyValue('--k-cap')+'/'+(k.querySelector('.rkf-top')||{style:{}}).style.fill))].length)); assert(worn.every(n=>n>=2),'three sizes, each in more than one cap: '+worn);
-  await p.click('[data-rc-act="modules"]'); await p.fill('[data-rc-q]','folder'); await p.waitForSelector('.rc-card .rkf-knob.hw-sz-lg'); await p.click('[data-rc-act="modules"]');
+  const worn=await p.evaluate(()=>['lg','md','sm'].map(z=>[...new Set([...document.querySelectorAll('.rc-rail .pt-knob.hw-sz-'+z)].map(k=>k.dataset.model+'/'+k.querySelector('.pt-seat').style.getPropertyValue('--cap')))].length)); assert(worn.every(n=>n>=2),'three sizes, each in more than one cap: '+worn);
+  await p.click('[data-rc-act="modules"]'); await p.fill('[data-rc-q]','folder'); await p.waitForSelector('.rc-card .pt-knob.hw-sz-lg'); await p.click('[data-rc-act="modules"]');
 
   // ---- a cabinet
   await open('#/open/room/cabinet-15'); await p.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy);

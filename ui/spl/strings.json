@@ -8903,7 +8903,7 @@
    "id": "38062e44f5",
    "text": "CV 2 AMT",
    "at": [
-    "libraries/euro:79 octin(label)"
+    "libraries/euro:81 octin(label)"
    ]
   },
   {
@@ -11638,7 +11638,7 @@
    "text": "CUTOFF",
    "at": [
     "libraries/euro-voices:7 pot(label)",
-    "libraries/euro:76 pot(label)",
+    "libraries/euro:78 pot(label)",
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
     "libraries/ui-track-sound:164 map:label"
@@ -16864,14 +16864,6 @@
    ]
   },
   {
-   "id": "6a0dfddbb4",
-   "text": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
-   "at": [
-    "racks/west-200:11 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "6a20d919ef",
    "text": "bite",
    "at": [
@@ -20579,7 +20571,7 @@
    "id": "829a3925de",
    "text": "CV 1 AMT",
    "at": [
-    "libraries/euro:78 octin(label)"
+    "libraries/euro:80 octin(label)"
    ]
   },
   {
@@ -20810,6 +20802,14 @@
     "repertoire/musette:4 map:title",
     "scores/anon-musette-in-d:115 map:title"
    ]
+  },
+  {
+   "id": "8430fd09da",
+   "text": "The numbered panels: a sequencer, low pass gates, a source of uncertainty.",
+   "at": [
+    "racks/west-200:11 @about"
+   ],
+   "max": 180
   },
   {
    "id": "846b559f0c",
@@ -30134,14 +30134,6 @@
    "max": 180
   },
   {
-   "id": "c0026a6fdf",
-   "text": "Twenty-seven cream panels patched to play by themselves from one held key.",
-   "at": [
-    "racks/west-cabinet:11 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "c0052b5f27",
    "text": "Drifting rhythm",
    "at": [
@@ -36627,6 +36619,14 @@
    "at": [
     "lessons/tremolo:27 say"
    ]
+  },
+  {
+   "id": "e93740a263",
+   "text": "Twenty-seven numbered panels patched to play by themselves from one held key.",
+   "at": [
+    "racks/west-cabinet:11 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e93c84d515",

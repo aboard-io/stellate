@@ -35,21 +35,21 @@ K.picker.source('cabinet-modules', { items: kinds, picture: it => patchPicture('
 
 /** a cabinet's patch, small: its panels in their rows, and its cables */
 function casePicture(rack, looks, types, big) {
-  const F = root.S88RackFaces, { layout, dialFor, H } = RS(), rows = [], where = new Map(), gap = 26;
+  const F = root.S88RackFaces, D = root.S88RackDress, { layout, dialFor, H } = RS(), rows = [], where = new Map(), gap = 26;
   for (const m of rack.modules) { if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? Math.max(0, rows.length - 1) : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   let y = 0, wide = 0; const body = [];
   for (const row of rows) { if (!row) continue; let x = 0;
     for (const m of row) {
       const L = layout(m, k => dialFor(m, k, types)), look = looks(m);
-      body.push(box(x, y, L.w, H, look.plate, ' stroke="#000" stroke-width="6"'), box(x, y + 29, L.w, 2, look.line));
+      body.push(box(x, y, L.w, H, look.plate, ' stroke="#000" stroke-width="6"'), box(x, y + 29, L.w, 2, look.trim || look.ink));
       // (each part as it is on the panel: a knob's cap and its top, a slider's coloured cap, a jack's ring, a lamp)
       const dot = (px, py, r, fill, line, wide) => body.push('<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="' + r + '" fill="' + fill + '" stroke="' + line + '" stroke-width="' + wide + '"/>');
       const lamps = F.lamps(m);
       const put = (p, px, py, h) => { if (!p) return;
         if (p.jack) { where.set(p.jack.dir + p.jack.node + '|' + p.jack.port, { x: px, y: py }); if (big || rack.modules.length === 1) dot(px, py, 8, '#000', F.jack(m, p.jack), 5); }
-        else if (p.kind === 'knob') { const cap = F.capOf(m, p.name), r = { lg: 27, md: 18 }[p.size] || 13; dot(px, py, r, cap.body, cap.rim, r > 13 ? 3 : 4); if (cap.top) dot(px, py, n1(r * cap.r), cap.top, 'none', 0); }
-        else if (p.kind === 'switch') body.push(box(px - 6, py - 10, 12, 20, F.tint(m, p.name)));
-        else { const l = Math.max(18, (h || 60) - 26); body.push(box(px - 3, py - l / 2, 6, l, look.slot), box(px - 9, py - l * 0.2, 18, 11, F.tint(m, p.name), ' stroke="#000" stroke-width="2"')); }
+        else if (p.kind === 'knob') { const [model, colour] = D.knobOf(m, p.name, look), r = { lg: 28, md: 21 }[p.size] || 16, spun = model === 'tall' || model === 'dial' ? '#d3d6da' : ''; dot(px, py, r, model === 'knurl' ? '#17181b' : colour, '#000', 2); if (spun || model === 'knurl' || model === 'ring') dot(px, py, n1(r * (spun ? 0.5 : 0.72)), model === 'knurl' ? colour : '#d3d6da', 'none', 0); }
+        else if (p.kind === 'switch') body.push(box(px - 6, py - 10, 12, 20, D.capOf(m, p.name, look)));
+        else { const l = Math.max(18, (h || 60) - 26); body.push(box(px - 3, py - l / 2, 6, l, '#2b2e33'), box(px - 9, py - l * 0.2, 18, 11, D.capOf(m, p.name, look), ' stroke="#000" stroke-width="2"')); }
         if (big && lamps.some(q => q.of === p.name)) dot(px - 17, py - 4, 4, lamps.find(q => q.of === p.name).col, '#000', 2); };
       for (const c of L.cells) put(c.part, x + c.x + c.w / 2, y + 37 + c.y + (c.part.jack ? 14 : c.h / 2), c.h);
       for (const t of L.tables) for (const q of t.rows) q.cells.forEach((p, i) => put(p, x + t.x + t.gutter + t.cw * (i + 0.5), y + 37 + q.y + q.h / 2, q.h));
