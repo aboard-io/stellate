@@ -10,6 +10,36 @@
 const DSP = () => root.S88WestDistributorDsp;
 const NS = 'http://www.w3.org/2000/svg';
 
+const isNative = () => !!(root.__JUCE__ && root.__JUCE__.backend);
+const _wdJuceCalls = new Map();
+let _wdJuceNextId = 3e9;
+let _wdJuceBound = false;
+function nativeCall(cmd, ...args) {
+  if (!isNative()) return Promise.resolve(null);
+  const backend = root.__JUCE__.backend;
+  if (!_wdJuceBound) {
+    _wdJuceBound = true;
+    backend.addEventListener('__juce__complete', ({ promiseId, result }) => {
+      const done = _wdJuceCalls.get(promiseId);
+      if (done) { _wdJuceCalls.delete(promiseId); done(result); }
+    });
+  }
+  return new Promise((resolve) => {
+    const id = _wdJuceNextId++;
+    _wdJuceCalls.set(id, resolve);
+    backend.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id });
+  });
+}
+let nativeSyncTimer = 0;
+function pushNativeState() {
+  if (!isNative() || !runtime.state) return;
+  if (nativeSyncTimer) return;
+  nativeSyncTimer = root.setTimeout(() => {
+    nativeSyncTimer = 0;
+    if (runtime.state) nativeCall('wdSetState', JSON.stringify(runtime.state));
+  }, 16);
+}
+
 const runtime = {
   state: null,
   rt: null,
@@ -198,19 +228,67 @@ const HAND_GLYPHS = {
   ':': [[[0.46,0.36],[0.48,0.42]], [[0.46,0.82],[0.48,0.88]]],
 };
 
-// Render string as genuine rough hand-scrawled vector pen strokes (zero SVG font glyphs!)
+// Render string as genuine thick, scribbly felt-tip vector pen strokes (zero SVG font glyphs!)
 function handWrite(str, x, y, opts) {
   const o = opts || {};
   const text = String(str || '');
   const size = o.size || 13;
+  const isSmall = size <= 9.6;
   const seed = o.seed || (text.length * 37 + Math.round(x + y));
   const rng = seededRng(seed);
-  const slant = o.slant != null ? o.slant : (o.italic ? -0.22 : -0.10);
+  const slant = o.slant != null ? o.slant : (o.italic ? -0.28 : -0.14);
   const tracking = o.tracking != null ? o.tracking : (o.wide ? 0.94 : 0.72);
-  const stroke = o.stroke || '#1d1914';
-  const sw = o.strokeWidth != null ? o.strokeWidth : Math.max(1.05, size * 0.105);
-  const opacity = o.opacity != null ? o.opacity : 0.88;
+  const stroke = o.stroke || '#16130f';
+  const rawSw = o.strokeWidth != null ? o.strokeWidth * 1.62 : Math.max(1.9, size * 0.175);
+  const sw = isSmall ? Math.min(rawSw, 1.85) : rawSw;
+  const opacity = o.opacity != null ? o.opacity : 0.95;
   const align = o.align || 'start';
+
+  // Helper: convert polyline points to curved quadratic Bezier scribbles with slight pen overshoot
+  const scribblePath = (pts, jitterAmp, flickAmp) => {
+    if (!pts.length) return '';
+    const pList = pts.map(([px, py]) => [px, py]);
+    if (pList.length === 1) {
+      const [px, py] = pList[0];
+      return `M ${f1(px - jitterAmp * 0.3)} ${f1(py)} Q ${f1(px)} ${f1(py + jitterAmp * 0.45)}, ${f1(px + jitterAmp * 0.55)} ${f1(py - jitterAmp * 0.25)}`;
+    }
+    if (pList.length === 2) {
+      const [x0, y0] = pList[0];
+      const [x1, y1] = pList[1];
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const bow = rng() * Math.max(jitterAmp * 1.35, len * 0.085);
+      pList.splice(1, 0, [(x0 + x1) * 0.5 + nx * bow, (y0 + y1) * 0.5 + ny * bow]);
+    }
+    // Slight entry/exit overshoot flicks along first & last segment tangents
+    if (flickAmp > 0) {
+      const [ax, ay] = pList[0];
+      const [bx, by] = pList[1];
+      const l0 = Math.hypot(bx - ax, by - ay) || 1;
+      const f0 = rng() * flickAmp;
+      pList[0] = [ax - ((bx - ax) / l0) * f0, ay - ((by - ay) / l0) * f0];
+
+      const n = pList.length - 1;
+      const [cx, cy] = pList[n - 1];
+      const [dx, dy] = pList[n];
+      const l1 = Math.hypot(dx - cx, dy - cy) || 1;
+      const f1a = (rng() * 0.5 + 0.5) * flickAmp;
+      pList[n] = [dx + ((dx - cx) / l1) * f1a, dy + ((dy - cy) / l1) * f1a];
+    }
+
+    let d = `M ${f1(pList[0][0])} ${f1(pList[0][1])}`;
+    for (let i = 1; i < pList.length - 1; i++) {
+      const mx = (pList[i][0] + pList[i + 1][0]) * 0.5;
+      const my = (pList[i][1] + pList[i + 1][1]) * 0.5;
+      d += ` Q ${f1(pList[i][0])} ${f1(pList[i][1])}, ${f1(mx)} ${f1(my)}`;
+    }
+    const last = pList[pList.length - 1];
+    d += ` T ${f1(last[0])} ${f1(last[1])}`;
+    return d;
+  };
 
   // Compute approximate advance width per character
   const advs = [];
@@ -222,42 +300,76 @@ function handWrite(str, x, y, opts) {
     else if (/[ilI.,:;()\/]/.test(ch)) a = 0.46;
     else if (/[mwMW]/.test(ch)) a = 0.92;
     else a = 0.74;
-    const jit = 0.9 + (rng() * 0.5 + 0.5) * 0.22;
+    const jit = 0.88 + (rng() * 0.5 + 0.5) * 0.26;
     const w = size * a * (tracking / 0.72) * jit;
     advs.push(w);
     totalW += w;
   }
 
   let curX = align === 'middle' ? -totalW * 0.5 : (align === 'end' ? -totalW : 0);
+  let walkY = 0;
+  let prevEnd = null;
+  let prevLower = false;
   const dParts = [];
+  const d2Parts = [];
+  const ptJit = size * (isSmall ? 0.036 : 0.056);
+  const bleedJit = size * (isSmall ? 0.032 : 0.058);
+  const flickAmp = size * (isSmall ? 0.032 : 0.048);
+
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    const isLower = ch >= 'a' && ch <= 'z';
     const glyph = HAND_GLYPHS[ch] || HAND_GLYPHS[ch.toUpperCase()] || null;
+    walkY = Math.max(-size * 0.14, Math.min(size * 0.14, walkY + rng() * (size * 0.06)));
+    let curStart = null;
+    let curEnd = null;
+
     if (glyph) {
-      const chH = size * (0.90 + rng() * 0.14);
-      const chW = advs[i] * (0.95 + rng() * 0.10);
-      const baseOff = rng() * (size * 0.12);
-      const chRot = rng() * 0.085;
+      const chH = size * (0.86 + (rng() * 0.5 + 0.5) * 0.28);
+      const chW = advs[i] * (0.94 + rng() * 0.16);
+      const baseOff = walkY + rng() * (size * (isSmall ? 0.06 : 0.10));
+      const chRot = rng() * (isSmall ? 0.10 : 0.17);
       const cosR = Math.cos(chRot);
       const sinR = Math.sin(chRot);
       for (const strokePts of glyph) {
+        const pts1 = [];
+        const pts2 = [];
         for (let p = 0; p < strokePts.length; p++) {
           const lx = (strokePts[p][0] - 0.5) * chW;
           const ly = (strokePts[p][1] - 1.0) * chH;
           const rx = lx * cosR - ly * sinR + (1 - strokePts[p][1]) * (-slant * chH);
           const ry = lx * sinR + ly * cosR;
-          const px = curX + advs[i] * 0.5 + rx + rng() * (size * 0.028);
-          const py = baseOff + ry + rng() * (size * 0.028);
-          dParts.push((p === 0 ? 'M ' : 'L ') + f1(px) + ' ' + f1(py));
+          const px = curX + advs[i] * 0.5 + rx + rng() * ptJit;
+          const py = baseOff + ry + rng() * ptJit;
+          pts1.push([px, py]);
+          pts2.push([px + rng() * bleedJit, py + rng() * bleedJit]);
         }
+        if (!curStart && pts1.length) curStart = pts1[0];
+        if (pts1.length) curEnd = pts1[pts1.length - 1];
+        dParts.push(scribblePath(pts1, ptJit, flickAmp));
+        d2Parts.push(scribblePath(pts2, bleedJit, flickAmp * 1.15));
       }
+
+      // Fast curved cursive connector tail between adjacent lowercase letters in italic scrawl
+      if (o.italic && prevLower && isLower && prevEnd && curStart) {
+        const mx = (prevEnd[0] + curStart[0]) * 0.5 + rng() * (size * 0.04);
+        const my = Math.max(prevEnd[1], curStart[1]) + size * (0.04 + (rng() * 0.5 + 0.5) * 0.08);
+        d2Parts.push(`M ${f1(prevEnd[0])} ${f1(prevEnd[1])} Q ${f1(mx)} ${f1(my)}, ${f1(curStart[0])} ${f1(curStart[1])}`);
+      }
+      prevEnd = curEnd;
+    } else {
+      prevEnd = null;
     }
+    prevLower = isLower;
     curX += advs[i];
   }
 
-  const rot = o.rotate || (rng() * 2.2);
+  const rot = o.rotate || (rng() * 2.8);
   const tf = `translate(${f1(x)},${f1(y)}) rotate(${rot.toFixed(2)})`;
-  return `<g class="wd-hand-writing" transform="${tf}" aria-hidden="true"><path class="wd-hand-stroke" d="${dParts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${sw.toFixed(2)}" opacity="${opacity.toFixed(2)}"/></g>`;
+  return `<g class="wd-hand-writing" transform="${tf}" aria-hidden="true">`
+    + `<path class="wd-hand-stroke" d="${dParts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${sw.toFixed(2)}" opacity="${opacity.toFixed(2)}"/>`
+    + `<path class="wd-hand-stroke wd-hand-bleed" d="${d2Parts.join(' ')}" stroke="${esc(stroke)}" stroke-width="${(sw * 0.64).toFixed(2)}" opacity="${(opacity * 0.44).toFixed(2)}"/>`
+    + `</g>`;
 }
 
 // Lopsided, egg-shaped, slightly over-stroked hand-drawn pencil loop
@@ -922,7 +1034,22 @@ function tick(ts) {
   const dt = runtime.lastTs ? Math.min(0.05, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
   DSP().stepControlTick(runtime.state, runtime.rt, dt);
-  if (runtime.audio && runtime.state.power) runtime.audio.sync(runtime.state, runtime.rt);
+  if (isNative()) {
+    if (runtime.state) pushNativeState();
+    nativeCall('wdTelemetry').then(raw => {
+      if (!raw || !runtime.state || !runtime.state.power) return;
+      try {
+        const t = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (Array.isArray(t.leadVolt)) runtime.rt.leadVolt = t.leadVolt;
+        if (Array.isArray(t.outLevel)) runtime.rt.outLevel = t.outLevel;
+        if (Array.isArray(t.lpg)) runtime.rt.lpg = t.lpg;
+        if (Array.isArray(t.pulseFlash)) runtime.rt.pulseFlash = t.pulseFlash;
+        if (typeof t.vu === 'number') runtime.rt.vu = t.vu;
+      } catch (_) {}
+    });
+  } else if (runtime.audio && runtime.state.power) {
+    runtime.audio.sync(runtime.state, runtime.rt);
+  }
   paintFrame();
   runtime.raf = root.requestAnimationFrame(tick);
 }
@@ -940,7 +1067,10 @@ function bindEvents() {
       const act = btn.getAttribute('data-wd-btn');
       if (act === 'power') {
         st.power = !st.power;
-        if (st.power) {
+        if (isNative()) {
+          nativeCall('wdSetState', JSON.stringify(st));
+          setStatus(st.power ? 'POWER ON (Native C++ DSP) — drag compasses, knobs, or repatch.' : 'POWER OFF — monochrome schematic standby.');
+        } else if (st.power) {
           if (!runtime.audio) runtime.audio = D.createAudioEngine();
           runtime.audio.start();
           D.stepControlTick(st, runtime.rt, 0.016);
@@ -953,19 +1083,28 @@ function bindEvents() {
         paintFrame();
       } else if (act === 'orbit') {
         st.running = !st.running;
+        pushNativeState();
         setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused — drag compass dials manually.');
         paintFrame();
       } else if (act === 'strike') {
         if (!st.power) {
           st.power = true;
-          if (!runtime.audio) runtime.audio = D.createAudioEngine();
-          runtime.audio.start();
+          if (!isNative()) {
+            if (!runtime.audio) runtime.audio = D.createAudioEngine();
+            runtime.audio.start();
+          }
         }
-        for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
+        if (isNative()) {
+          nativeCall('wdSetState', JSON.stringify(st));
+          for (let ch = 0; ch < 4; ch++) nativeCall('wdStrike', ch, Math.round(runtime.rt.pitch[ch]));
+        } else {
+          for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
+        }
         setStatus('Struck all 4 vactrol low-pass gates.');
         paintFrame();
       } else if (act === 'reset') {
         D.resetLeads(st);
+        pushNativeState();
         runtime.selectedSrc = null;
         box.querySelectorAll('.wd-jack.is-selected').forEach(el => el.classList.remove('is-selected'));
         redrawLeads();
@@ -989,6 +1128,7 @@ function bindEvents() {
     if (pBtn) {
       const pid = pBtn.getAttribute('data-wd-preset');
       D.applyPreset(st, pid);
+      pushNativeState();
       box.querySelectorAll('[data-wd-preset]').forEach(el => el.classList.toggle('is-active', el.getAttribute('data-wd-preset') === pid));
       const scEl = box.querySelector('[data-wd-scale]');
       if (scEl) scEl.value = st.scale;
@@ -1002,10 +1142,13 @@ function bindEvents() {
       const midi = Number(plBtn.getAttribute('data-wd-plate'));
       if (!st.power) {
         st.power = true;
-        if (!runtime.audio) runtime.audio = D.createAudioEngine();
-        runtime.audio.start();
+        if (!isNative()) {
+          if (!runtime.audio) runtime.audio = D.createAudioEngine();
+          runtime.audio.start();
+        }
       }
-      runtime.audio.triggerNote(midi, runtime.rt);
+      if (isNative()) nativeCall('wdNote', midi, 0.88);
+      else runtime.audio.triggerNote(midi, runtime.rt);
       setStatus(`Touch plate MIDI ${midi}.`);
       paintFrame();
       return;
@@ -1039,9 +1182,11 @@ function bindEvents() {
         setStatus(`Patched ${runtime.selectedSrc.fromCh + 1}·${D.OUTPUTS[runtime.selectedSrc.fromOut].code} → ${lbl}.`);
         runtime.selectedSrc = null;
         redrawLeads();
+        pushNativeState();
         paintFrame();
       } else if (kind === 'dist') {
         const next = D.toggleMatrixPin(st, ch, idx);
+        pushNativeState();
         setStatus(`Matrix pin ${ch + 1}·${D.OUTPUTS[idx].code} bias → ${Math.round(next * 100)}%.`);
         paintFrame();
       }
@@ -1092,6 +1237,7 @@ function bindEvents() {
         const onMove = mv => {
           const sens = mv.shiftKey ? 340 : 130;
           writeVal(startV + (startY - mv.clientY) / sens);
+          pushNativeState();
           paintFrame();
         };
         const onUp = () => {
@@ -1123,6 +1269,7 @@ function bindEvents() {
           runtime.rt.angle[ch] = Math.atan2(dy, dx);
           runtime.rt.trails[ch].push([dx, dy]);
           if (runtime.rt.trails[ch].length > 18) runtime.rt.trails[ch].shift();
+          pushNativeState();
           paintFrame();
         };
         updateFromEvent(ev);
@@ -1147,10 +1294,13 @@ function bindEvents() {
     if (semi == null || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (!st.power) {
       st.power = true;
-      if (!runtime.audio) runtime.audio = D.createAudioEngine();
-      runtime.audio.start();
+      if (!isNative()) {
+        if (!runtime.audio) runtime.audio = D.createAudioEngine();
+        runtime.audio.start();
+      }
     }
-    runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
+    if (isNative()) nativeCall('wdNote', st.rootMidi + semi, 0.88);
+    else runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
     paintFrame();
   };
   root.addEventListener('keydown', runtime.keyHandler);
@@ -1171,6 +1321,17 @@ function mount(container, host) {
       ${renderMarginHtml(runtime.state)}
     </div>
   </div>`;
+  if (isNative()) {
+    nativeCall('wdGetState').then(raw => {
+      if (!raw) return;
+      try {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        Object.assign(runtime.state, parsed);
+        redrawLeads();
+        paintFrame();
+      } catch (_) {}
+    });
+  }
   cacheDom();
   bindEvents();
   paintFrame();

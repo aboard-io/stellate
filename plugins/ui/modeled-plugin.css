@@ -1,0 +1,290 @@
+/* STELLATE Modeled Instrument VST/AU Faceplate (1px Swiss/Bauhaus minimal hardware) */
+:root {
+  --mp-bg: #F4F1EA;
+  --mp-surf: #EAE5D9;
+  --mp-card: #FAF8F2;
+  --mp-ink: #141311;
+  --mp-muted: #5A554C;
+  --mp-border: 1px solid #141311;
+  --mp-accent: #D9381E;
+  --mp-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--mp-bg);
+  color: var(--mp-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mp-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  gap: 10px;
+}
+
+.mp-loading {
+  font-family: var(--mp-mono);
+  font-size: 12px;
+  padding: 24px;
+}
+
+/* Header bar */
+.mp-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--mp-card);
+  border: var(--mp-border);
+}
+
+.mp-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mp-mark {
+  width: 24px;
+  height: 24px;
+  background: var(--mp-accent);
+  border: var(--mp-border);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: var(--mp-mono);
+  font-weight: 900;
+  font-size: 11px;
+  flex: 0 0 auto;
+}
+
+.mp-title {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mp-badge {
+  font-family: var(--mp-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border: var(--mp-border);
+  background: var(--mp-surf);
+  letter-spacing: 0.06em;
+}
+
+.mp-presets {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mp-btn {
+  padding: 5px 9px;
+  border: var(--mp-border);
+  background: var(--mp-bg);
+  color: var(--mp-ink);
+  font-family: var(--mp-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mp-btn:hover { background: var(--mp-ink); color: var(--mp-card); }
+
+.mp-sel {
+  padding: 5px 8px;
+  border: var(--mp-border);
+  background: var(--mp-card);
+  color: var(--mp-ink);
+  font-family: var(--mp-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  min-width: 190px;
+}
+
+/* Middle acoustic visualizer + VU strip */
+.mp-viz-row {
+  display: grid;
+  grid-template-columns: 1fr 112px;
+  gap: 10px;
+  min-height: 92px;
+}
+
+.mp-viz-card {
+  border: var(--mp-border);
+  background: var(--mp-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  gap: 16px;
+}
+
+.mp-viz-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.mp-viz-k {
+  font-family: var(--mp-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--mp-muted);
+}
+
+.mp-viz-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mp-viz-svg {
+  flex: 1 1 auto;
+  height: 70px;
+  display: block;
+}
+
+.mp-vu-card {
+  border: var(--mp-border);
+  background: var(--mp-card);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mp-vu-bar-wrap {
+  height: 12px;
+  border: var(--mp-border);
+  background: var(--mp-surf);
+  overflow: hidden;
+}
+
+.mp-vu-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--mp-accent);
+  transition: width 60ms linear;
+}
+
+.mp-vu-val {
+  font-family: var(--mp-mono);
+  font-size: 10px;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* Main control deck — 3 grouped hardware modules */
+.mp-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mp-mod {
+  border: var(--mp-border);
+  background: var(--mp-card);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mp-mod-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 10px;
+  border-bottom: var(--mp-border);
+  background: var(--mp-surf);
+  font-family: var(--mp-mono);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.mp-knobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 6px;
+  padding: 12px 8px;
+  align-items: center;
+  justify-items: center;
+  flex: 1 1 auto;
+}
+
+/* Interactive 2-octave keyboard */
+.mp-kbd-wrap {
+  border: var(--mp-border);
+  background: var(--mp-card);
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-kbd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mp-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--mp-muted);
+}
+
+.mp-kbd {
+  position: relative;
+  display: flex;
+  height: 78px;
+  border: var(--mp-border);
+  background: #141311;
+}
+
+.mp-key-w {
+  flex: 1 1 0;
+  background: #FAF8F2;
+  border: 0;
+  border-right: 1px solid #141311;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.mp-key-w:last-child { border-right: 0; }
+.mp-key-w:hover { background: #EDE8DB; }
+.mp-key-w.is-down { background: var(--mp-accent); }
+
+.mp-key-b {
+  position: absolute;
+  top: 0;
+  width: 4.3%;
+  height: 58%;
+  background: #1A1916;
+  border: 1px solid #000;
+  border-top: 0;
+  z-index: 2;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mp-key-b:hover { background: #33302a; }
+.mp-key-b.is-down { background: var(--mp-accent); }

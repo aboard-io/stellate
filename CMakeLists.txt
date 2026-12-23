@@ -827,3 +827,14 @@ if(NODE_EXECUTABLE)
 endif()
 add_executable(circuit_ladder EXCLUDE_FROM_ALL tools/circuit/ladder.cpp) # WALNUT's filter against its circuit, part by part (docs/CLASSICS.md)
 target_link_libraries(circuit_ladder PRIVATE s88_engine)
+
+# Native West Distributor DSP unit test
+add_executable(s88_west_distributor tests/s88_west_distributor.cpp src/stellate88/Json.cpp)
+target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)
+add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
+
+# Self-contained individual Mac VST3/AU instrument plugins (plugins/)
+option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)
+if(S88_PLUGINS AND S88_MAC_VSTS)
+  include(plugins/plugins.cmake)
+endif()
