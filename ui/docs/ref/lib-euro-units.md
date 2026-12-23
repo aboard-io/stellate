@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole Neural 9 patch as one.
+EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole NEURON patch as one.
 
 ```text
 use "euro-units"
@@ -35,7 +35,7 @@ Table: Functions of euro-units
 | [`tine`](#tine) | @module EURO TINE An electric piano's tine whole, one a note. |
 | [`clarinet`](#clarinet) | @module EURO CLARINET A clarinet whole: its breath, lip and reed are knobs with jacks. |
 | [`trumpet`](#trumpet) | @module EURO TRUMPET A trumpet whole: its breath and lips are knobs with jacks. |
-| [`neural9`](#neural9) | @module EURO NEURAL A whole Neural 9 patch as one module. |
+| [`neural9`](#neural9) | @module EURO NEURAL A whole NEURON patch as one module. |
 
 ## model
 
@@ -362,7 +362,7 @@ Table: Parameters of trumpet
 neural9(r, name)
 ```
 
-@module EURO NEURAL A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.
+@module EURO NEURAL A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.
 
 Table: Parameters of neural9
 

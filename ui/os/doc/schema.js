@@ -155,9 +155,9 @@ function build(M) {
     materialOrigin: arr(num(0,100,0),0,16),
     materialMix: arr(num(0,1,0),0,16),
     materialCorners: arr(arr(num(0,100,0),19,19),0,4),
-    material: arr(num(0, 100, 0), 0, 22), // Neural9 instrument Wavecube and shared resonator
+    material: arr(num(0, 100, 0), 0, 22), // NEURON instrument Wavecube and shared resonator
     n9Input: arr(arr(num(-100, 100, 0), 4, 4), 0, 4), // [source track, destination voice, mode, amount]
-    n9Mat: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // Neural9 12-point inter-voice patch matrix: [src, dst, mode, amt]
+    n9Mat: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // NEURON 12-point inter-voice patch matrix: [src, dst, mode, amt]
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
   // ph its own phonemes (ARPAbet), cl how many ms before the beat its consonants start (-1: as long as they are)
@@ -212,6 +212,7 @@ function build(M) {
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
     host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
+    kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),

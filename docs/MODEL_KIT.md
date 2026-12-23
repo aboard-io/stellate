@@ -1,4 +1,4 @@
-# Neural9 model kit
+# NEURON model kit
 
 See [Modeling the player](PLAYER.md) for gesture controls, articulation priority and the engineering review.
 
@@ -45,7 +45,7 @@ Related research includes [DAFx on modal identification of percussive sounds](ht
 
 In Sound, choose a melodic track and load **Material · Instrument Wavecube**. Hold and drag the point to audition middle C. The waveform follows the master output. Disable **Hear drag** to play the cube from a keyboard. The four source menus replace individual corners. **Edit voices** opens the existing envelope, filter, modulation and routing controls. **Make cube** also works on a four-source Layer patch.
 
-The horizontal and vertical axes use Neural9's smoothed equal-power weights. The bottom row is A and B. The top row is C and D. The patch coordinates take precedence over the track vector pad while Material is on. Vector X and Y modulation still applies. The factory patch uses a piano, bell, cello and alto voice. Starting levels were balanced at MIDI 60, velocity 100. Contact levels will vary with pitch, articulation and model.
+The horizontal and vertical axes use NEURON's smoothed equal-power weights. The bottom row is A and B. The top row is C and D. The patch coordinates take precedence over the track vector pad while Material is on. Vector X and Y modulation still applies. The factory patch uses a piano, bell, cello and alto voice. Starting levels were balanced at MIDI 60, velocity 100. Contact levels will vary with pitch, articulation and model.
 
 **Body depth** moves from the direct mix to a shared eight-mode resonator with a small direct component. The three selectors choose the drive envelope, modal ratios and output filtering. The sixteen controls affect the shared body, so set depth above zero to hear them. Coupling scatters energy between modes. Sympathy separates the contact positions. The reaction at each contact drives available solver inputs. String delays, vocal tracts, pressure-driven winds, mallet and reed networks, and modal instruments respond to motion. Piano and guitar accumulate forces into their first six free modes, heard after the buffered samples finish. Fitted programs use their existing excitation handling, which can include direct signal mixing. Sources without an excitation input drive the body in one direction. The shared resonator approximates physical responses. It does not solve the complete geometry of every object.
 
@@ -53,7 +53,7 @@ The horizontal and vertical axes use Neural9's smoothed equal-power weights. The
 
 Select one or more isolated recordings. Pitch and velocity can be read from names like `Cello_G3_v70.wav` or `midi67_vel113.wav`. Check each entry. Untagged files start at C4 and velocity 100. Choose **Check** to exclude a file from model selection, level estimation and all parameter searches. **Prefer family** fills the corners from the chosen family first. Other models fill remaining slots.
 
-The comparison uses about half a second of the strongest channel after onset. It measures normalized energy and autocorrelation in several time windows. A 128 by 128 WebGL 2 grid predicts a blend across training notes. The CPU fallback evaluates the same quadratic estimate. Neural9 rerenders candidates and refines a subset of body parameters with WASM. The fit uses the supplied pitches and velocities but does not learn a new velocity curve.
+The comparison uses about half a second of the strongest channel after onset. It measures normalized energy and autocorrelation in several time windows. A 128 by 128 WebGL 2 grid predicts a blend across training notes. The CPU fallback evaluates the same quadratic estimate. NEURON rerenders candidates and refines a subset of body parameters with WASM. The fit uses the supplied pitches and velocities but does not learn a new velocity curve.
 
 **Reference**, **Corner A** and **Fitted** play short, loudness-matched excerpts. Each check reports root mean squared feature error for A and the fit. Lower is closer on this measure. It can disagree with your ear. **Use A** starts at the single source with depth off. **Apply fit** uses the optimized position and depth. Both replace the four voices and reset their interaction routes. The existing track filter, modulation and mix can change what you hear after applying.
 
@@ -160,7 +160,7 @@ Choose a model in **SND**, then draw gestures in **LNE**. For all eight hand ins
 | Hand drums | Set Strike and Contact point at impact. Raise Head pressure while a bayan rings. Draw Roll to repeat strikes. | Contact weights the membrane modes. Pressure retunes their ongoing motion. Damping shortens their decay. |
 | Shaker and tambourine | Set Strike at onset and sustain Shake for a stream of collisions. | Energy feeds discrete impacts into the resonances. Damping changes how long they ring. |
 
-The strings, free reeds and percussion use the same damped resonator implementation in `AcousticMode.h`. The double reeds share the cone, tract and bell solver in `Reed.cpp`. Neural9 excitation and Material feedback feed the new solvers directly. The family profiles are estimates. The double-reed pitch corrections use isolated engine measurements, independent of any recorded timbre fit.
+The strings, free reeds and percussion use the same damped resonator implementation in `AcousticMode.h`. The double reeds share the cone, tract and bell solver in `Reed.cpp`. NEURON excitation and Material feedback feed the new solvers directly. The family profiles are estimates. The double-reed pitch corrections use isolated engine measurements, independent of any recorded timbre fit.
 
 ### Material operations
 

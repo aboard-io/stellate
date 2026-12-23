@@ -1656,6 +1656,7 @@ function ensureReplEngine() {
   replEngine = window.S88Repl.create({
     song: () => song(),
     activeTrack: () => ui.active_track || 0,
+    kinds: () => SK,
     setActiveTrack: ti => { ui.active_track = clamp(ti, 0, Math.max(0, (song()?.tracks?.length || 1) - 1)); saveUiStateSync(); },
     selectedSec: () => ui.selected_sec || 0,
     setSelectedSec: k => { ui.selected_sec = k; },
@@ -3466,8 +3467,134 @@ function seedGenreOpsLanes(songObj) {
   }
 }
 
+/** a NEURON program as a patch, on what BASE has besides its voices: { patch, vec } */
+async function n9SoundPatch(preset, base) {
+  const nextPatch = clone(base || M.patch({}));
+  nextPatch.name = String(preset.name || 'NEURON').slice(0, 24);
+  nextPatch.algo = 11;
+  nextPatch.filter = preset.filter != null ? preset.filter : 0;
+  nextPatch.cut = preset.cut != null ? preset.cut : 127;
+  nextPatch.res = preset.res != null ? preset.res : 0;
+  nextPatch.fenv = preset.fenv != null ? preset.fenv : 0;
+  nextPatch.drive = preset.drive != null ? preset.drive : 0;
+  if (preset.menv) nextPatch.menv = clone(preset.menv);
+  nextPatch.n9Input = [];
+  nextPatch.n9Mat = Array.isArray(preset.n9_mat) ? clone(preset.n9_mat) : [];
+  nextPatch.mod = Array.isArray(preset.mod) ? clone(preset.mod) : [];
+  if (Array.isArray(preset.lfo) && preset.lfo.length > 0) {
+    const baseLfo = Array.isArray(nextPatch.lfo) ? clone(nextPatch.lfo) : [];
+    for (let li = 0; li < preset.lfo.length; li++) {
+      const pl = preset.lfo[li];
+      if (!pl) continue;
+      const prev = baseLfo[li] || { shape: 0, rate: 50, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 };
+      baseLfo[li] = Object.assign({}, prev, {
+        shape: pl.shape != null ? clamp(Math.round(pl.shape), 0, 13) : prev.shape,
+        rate: pl.rate != null ? clamp(Number(pl.rate), 0, 127) : prev.rate,
+        div: pl.div != null ? clamp(Math.round(pl.div), 0, 20) : prev.div,
+        delay: pl.delay != null ? clamp(Number(pl.delay), 0, 10000) : prev.delay,
+        retrig: pl.retrig != null ? (pl.retrig ? 1 : 0) : prev.retrig,
+        uni: pl.uni != null ? (pl.uni ? 1 : 0) : prev.uni,
+        depth: pl.depth != null ? clamp(Number(pl.depth), 0, 100) : (prev.depth != null ? prev.depth : 100),
+      });
+    }
+    nextPatch.lfo = baseLfo;
+  }
+  nextPatch.ops = [];
+  const pv = Array.isArray(preset.voices) ? preset.voices : [];
+  for (let oi = 0; oi < 4; oi++) {
+    const vp = pv[oi];
+    if (!vp || !vp.on) {
+      nextPatch.ops.push({ type: 'OFF', level: 0, ratio: 3, fine: 0, coarse: 0, fixed: 0, hz: 440, pan: 0, env: { a: 4, d: 300, s: 80, r: 250 } });
+      continue;
+    }
+    const isPcm = vp.core === 9;
+    const coreA = isPcm ? 0 : clamp(Math.round(vp.core || 0), 0, 11);
+    const progA = clamp(Math.round(vp.prog || 0), 0, 182);
+    const instObj = await SPL.neural9Instrument(coreA, coreA, progA, progA);
+    if (instObj && Array.isArray(instObj.parts)) {
+      const ddNew = instObj.parts.find(pt => pt && pt.kind === 'ddsp');
+      if (ddNew) {
+        ddNew.set = Object.assign({}, ddNew.set || {}, {
+          coreA, coreB: coreA,
+          cubeIdx: vp.cube != null ? Math.round(vp.cube) : 0,
+          pcmA: isPcm ? (vp.pcm != null ? vp.pcm : 0) : -1,
+          pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
+        });
+      }
+    }
+    nextPatch.ops.push({
+      type: 'BUILT', inst: instObj,
+      level: vp.level != null ? vp.level : 100,
+      pan: vp.pan != null ? vp.pan : 0,
+      coarse: vp.semi != null ? vp.semi : 0,
+      fine: vp.fine != null ? vp.fine : 0,
+      fixed: vp.fixed ? 1 : 0,
+      hz: vp.hz != null ? vp.hz : 440,
+      ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50,
+      pos: 0,
+      posY: vp.matter != null ? vp.matter : 50,
+      posZ: vp.drive != null ? vp.drive : 64,
+      damp: vp.uni != null ? vp.uni : 50,
+      snap: vp.strike != null ? vp.strike : 0,
+      cons: vp.bright != null ? vp.bright : 58,
+      breath: vp.space != null ? vp.space : 40,
+      pw: 50, fb: 50,
+      env: vp.env ? clone(vp.env) : { a: 4, d: 500, s: 80, r: 300 },
+      ...(coreA === 7 ? {
+        voiceType: vp.vt != null ? vp.vt : 2,
+        style: vp.style != null ? vp.style : 0,
+        choir: vp.choir != null ? vp.choir : 4,
+        harmony: vp.harmony != null ? vp.harmony : 0,
+        effort: vp.effort != null ? vp.effort : 58,
+        diction: 72,
+        singRing: vp.ring != null ? vp.ring : 30,
+        growl: vp.growl != null ? vp.growl : 0,
+        legato: 50, vowel: 0, vibRate: 5.5,
+      } : {}),
+    });
+  }
+  return { patch: nextPatch, vec: [preset.vec_on ? 1 : 0, preset.vec_x != null ? preset.vec_x : 0, preset.vec_y != null ? preset.vec_y : 0, preset.vec_orbit || 0] };
+}
+
+// ---- the kinds of sound (ui/sound-kinds.js has the rule and the switch): what it borrows from this page, and its menu
+const SK = window.S88SoundKinds;
+SK.connect({
+  act: a => dispatchAction(a, null, null), say: t => showS88Toast(t), changed: () => scheduleRender(),
+  hear: ti => { const tr = song().tracks[ti]; if (tr.mode !== 4) previewNote(ti, tr.mode === 3 ? 0 : 60, 420); },
+  kits: () => presetCache.kits, patches: () => presetCache.patches,
+  ready: async () => { await window.S88Library.ready(); await SPL.ensureReady(); loadPresetsFor(false); loadPresetsFor(true); for (let k = 0; k < 200 && !(presetCache.kits && presetCache.patches); ++k) await new Promise(ok => setTimeout(ok, 50)); },
+  program: async item => n9SoundPatch(SPL.meta.n9SoundPresets.find(p => p.name === item.name), null),
+  part: (ti, item) => { const k = SPL.meta.n9Recipes.findIndex(r => r.name === item.ref); if (k >= 0) dispatchAction({ do: 'snd_n9_recipe', track: ti }, null, { value: String(k) }); },
+});
+/** a model's own knobs, or what a sound is made of, for the row: { name, op, knobs: [{ key, name, tip, value, max }] } */
+function soundSource(tr) {
+  const p = tr.patch, k = SK.mainOp(p); if (!p || k < 0) return { name: 'Silent', op: 0, knobs: [] };
+  const op = p.ops[k], kd = M.KINDS[op.type], seen = [];
+  for (const o of p.ops) if (o && o.type !== 'OFF') seen.push(o.type);
+  const name = seen.length > 1 || !kd ? seen.join(' + ') : (op.type === 'BUILT' && op.inst ? op.inst.instrument : kd.models[Math.min(op.wave | 0, kd.models.length - 1)]) || op.type;
+  return { name: String(name), op: k, knobs: M.kindFields(op).filter(f => typeof op[f[0]] === 'number').slice(0, 8).map(([key, label, tip]) => ({ key, name: label, tip, value: Math.round(op[key]), max: /^pos/.test(key) ? 127 : 100 })) };
+}
+/** the sounds of the track's own kind, by their places in the library */
+function soundMenu(ti, tr) {
+  const kind = SK.kindOf(song(), ti), all = SK.items(ti, kind), now = SK.nameOf(song(), ti), drums = SK.isDrums(tr);
+  const entry = p => ({ label: p.name, radio: true, active: p.name.toLowerCase() === String(now).toLowerCase(), onSelect: () => SK.load(ti, p) });
+  const of = (...kinds) => all.filter(i => kinds.includes(i.kind)), group = (label, list, by) => (list.length ? [{ label: label + ' (' + list.length + ')', children: by ? libraryGroups(list, entry, by, by === 'family' ? 'group' : '') : list.map(entry) }] : []);
+  if (!all.length) return [{ label: 'Loading sounds…', onSelect: () => {} }];
+  if (kind === 'AUDIO') {
+    const cat = i => Object.assign({}, i, { cat: i.about.replace(/^A recording, |\.$/g, '').replace(/^./, c => c.toUpperCase()).replace('Perc', 'Percussion') });
+    return [{ label: 'Clips: record, add a file, edit', onSelect: () => dispatchAction({ do: 'open_clips', track: ti }) }].concat(libraryGroups(all.map(cat), i => ({ label: i.name, onSelect: () => SK.load(ti, i) }), 'cat', ''));
+  }
+  if (kind === 'STUDIO') return window.S88HostWindow.items(ti).concat(group('Drones', of('drones')));
+  if (drums) return libraryGroups(all, entry, 'group', '');
+  const out = libraryGroups(of('patches', 'programs', 'models', 'voices').map(i => (i.kind === 'voices' ? Object.assign({}, i, { family: 'Engines' }) : i)), entry);
+  if (kind === 'VOICE') out.push({ label: 'Open the voice lab', onSelect: () => dispatchAction({ do: 'open_vcheck' }) });
+  return out.concat(group('Parts, for the voice in hand', of('recipes'), 'group'), group('Waves', of('waves').filter(i => i.group === 'Table')), group('Cubes', of('waves').filter(i => i.group === 'Cube')),
+    group('Recordings, on the keys', of('recordings')), group('General MIDI', of('gm'), 'family'));
+}
+
 function loadPresetsFor(isDrums) {
   window.S88Library.ready().catch(() => {}); // (the index, for the programs' places in the menu)
+  if (window.S88HostWindow) window.S88HostWindow.racks();
   const key = isDrums ? 'kits' : 'patches';
   const loadKey = isDrums ? 'loadingKits' : 'loadingPatches';
   if (presetCache[key] || presetCache[loadKey]) return;
@@ -4743,7 +4870,11 @@ function buildSongSnapshot(s) {
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
-        patch_name: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || (tr.patch && tr.patch.name) || '',
+        patch_name: SK.nameOf(s, ti),
+        kind: SK.kindOf(s, ti),
+        kinds: SK.KINDS.map(k => ({ id: k.id, tip: SK.can(tr, k.id) ? k.tip : k.id + ' has no drum kits', on: SK.can(tr, k.id) })),
+        hosted: !!(tr.host && tr.host.state),
+        source: soundSource(tr),
         instrument: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || '',
         patch: (() => {
           const snapEnv = e => {
@@ -5480,7 +5611,7 @@ function buildHostContext(s) {
         sub: Math.round(activeOp.sub != null ? activeOp.sub : 0),
       };
     }
-    // Resolve active Neural9 instance (melodic ops[opIdx] OR drum pad kit[padIdx].ops[0])
+    // Resolve active NEURON instance (melodic ops[opIdx] OR drum pad kit[padIdx].ops[0])
     const umlOp = (activeOp && activeOp.type === 'BUILT' && activeOp.inst && Array.isArray(activeOp.inst.parts)
       && activeOp.inst.parts.some(pt => pt && pt.kind === 'ddsp'))
       ? activeOp
@@ -5546,7 +5677,7 @@ function buildHostContext(s) {
         space: Math.round(umlOp.breath != null ? umlOp.breath : 45),
         active_count: isDrums ? 8 : n9Instances.filter(x => x.on).length,
       };
-      // Populate voice_ui whenever Neural9 VOX (core 7) is active on Core A or Core B!
+      // Populate voice_ui whenever NEURON VOX (core 7) is active on Core A or Core B!
       if (!isDrums && (coreA === 7 || coreB === 7)) {
         const liInfoV = gatherTrackLyricInfo(tr);
         if (voxLyricDrafts[ti] == null) {
@@ -8644,6 +8775,8 @@ async function dispatchAction(act, ev, el) {
     }
     case 'open_export': return window.S88ExportPage.open();
     case 'close_export': return window.S88ExportPage.close();
+    case 'sound_kind': return SK.pick(act.track, act.kind);
+    case 'sound_first_neuron': return SK.load(act.track, window.S88Library.get('programs:init-neural'));
     case 'open_clips': return window.S88ClipPage.open(act.track);
     case 'close_clips': return window.S88ClipPage.close();
     case 'export_song_json': {
@@ -9768,7 +9901,7 @@ async function dispatchAction(act, ev, el) {
         ][idx];
         const instObj = await SPL.neural9Instrument(defaults.ca, defaults.cb, defaults.pa, defaults.pb);
         if (!instObj) return;
-        const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+        const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
         nextPatch.algo = 11;
         if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
         while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
@@ -9777,7 +9910,7 @@ async function dispatchAction(act, ev, el) {
           pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 },
           pos: defaults.morph, posY: defaults.my, posZ: defaults.dz, damp: defaults.damp, snap: defaults.snap, cons: defaults.cons, breath: defaults.br,
         });
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURON INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 480);
       } else {
         scheduleRender();
@@ -9789,7 +9922,7 @@ async function dispatchAction(act, ev, el) {
       if (!tr || tr.mode === 3) return;
       const idx = clamp(Math.round(Number(act.idx)), 0, 3);
       const tSt = getTrackSoundState(act.track);
-      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
       if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
       const curOp = nextPatch.ops[idx];
@@ -9808,7 +9941,7 @@ async function dispatchAction(act, ev, el) {
           tSt.op = firstOn >= 0 ? firstOn : 0;
           tSt.env = tSt.op;
         }
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' OFF' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURON INST ' + (idx + 1) + ' OFF' });
       } else {
         const instObj = await SPL.neural9Instrument(idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128);
         if (!instObj) return;
@@ -9819,7 +9952,7 @@ async function dispatchAction(act, ev, el) {
         });
         tSt.op = idx;
         tSt.env = idx;
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURON INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 420);
       }
       return;
@@ -9955,9 +10088,9 @@ async function dispatchAction(act, ev, el) {
       }
       const instObj = await SPL.neural9Instrument(coreA, coreB, progA, progB);
       if (!instObj) return;
-      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
       if (!isDrums && opIdx === 0) {
-        nextPatch.name = ((pickedName || (rec && rec.name) || instObj.instrument || 'NEURAL9') + '').slice(0, 24);
+        nextPatch.name = ((pickedName || (rec && rec.name) || instObj.instrument || 'NEURON') + '').slice(0, 24);
       } else if (isDrums && !nextPatch.name) {
         nextPatch.name = (rec && rec.name ? rec.name.slice(0, 10) : null) || ('PAD ' + (padIdx + 1));
       }
@@ -10011,8 +10144,8 @@ async function dispatchAction(act, ev, el) {
         vibRate: (curOp0 && curOp0.vibRate != null) ? curOp0.vibRate : 5.5,
         engine: (curOp0 && curOp0.engine != null) ? curOp0.engine : 3,
       });
-      // Only clear other ops when converting a non-Neural9 legacy melodic track or drum pad
-      if (isDrums || act.do === 'snd_load_universal_ml') {
+      // (one that was no NEURON sound becomes this voice alone)
+      if (isDrums || act.do === 'snd_load_universal_ml' || !SK.layered(curPatch)) {
         for (let oi = 0; oi < 4; ++oi) {
           if (oi !== opIdx && (!nextPatch.ops[oi] || nextPatch.ops[oi].type !== 'BUILT')) {
             nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
@@ -10020,7 +10153,7 @@ async function dispatchAction(act, ev, el) {
         }
       }
       const patchPath = isDrums ? ['tracks', act.track, 'kit', padIdx] : ['tracks', act.track, 'patch'];
-      Doc.dispatch([O.set(patchPath, nextPatch)], { label: 'NEURAL9 ' + (nextPatch.name || '') });
+      Doc.dispatch([O.set(patchPath, nextPatch)], { label: 'NEURON ' + (nextPatch.name || '') });
       previewNote(act.track, isDrums ? padIdx : 60, 480);
       return;
     }
@@ -10139,7 +10272,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'snd_n9_mat_clear': {
       closeN9MatrixPopup();
-      Doc.dispatch([O.set(['tracks', act.track, 'patch', 'n9Mat'], [])], { label: 'CLEAR N9 MATRIX' });
+      Doc.dispatch([O.set(['tracks', act.track, 'patch', 'n9Mat'], [])], { label: 'CLEAR NEURON MATRIX' });
       return;
     }
     case 'snd_n9_cube_random': {
@@ -10297,7 +10430,7 @@ async function dispatchAction(act, ev, el) {
           pcmRev: curSet.pcmRev != null ? Number(curSet.pcmRev) : 0,
         });
       }
-      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
       if (nextPatch.algo == null) nextPatch.algo = 11;
       if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
@@ -10324,7 +10457,7 @@ async function dispatchAction(act, ev, el) {
       }
       nextPatch.ops[opC] = Object.assign({}, nextPatch.ops[opC], opUpdate);
       if (!isDrC && opC === 0) {
-        const coreTag = coreA === 11 ? M.TABLE_ROM[ddNew?.set?.cubeIdx]?.name : isPcm ? 'PCM Sample' : (v0 ? v0.name : (nextProg >= 128 ? SPL.meta.physPresets.find(m => m.prog === nextProg)?.name : ((SPL.meta.gmNames || [])[nextProg] || 'NEURAL9')));
+        const coreTag = coreA === 11 ? M.TABLE_ROM[ddNew?.set?.cubeIdx]?.name : isPcm ? 'PCM Sample' : (v0 ? v0.name : (nextProg >= 128 ? SPL.meta.physPresets.find(m => m.prog === nextProg)?.name : ((SPL.meta.gmNames || [])[nextProg] || 'NEURON')));
         if (coreTag) nextPatch.name = String(coreTag).slice(0, 24);
       }
       const patchPath = isDrC ? ['tracks', act.track, 'kit', padC] : ['tracks', act.track, 'patch'];
@@ -10350,7 +10483,7 @@ async function dispatchAction(act, ev, el) {
       const nextProg = isDrR ? (curSet.program != null ? Math.round(curSet.program) : 148) : (v0 ? v0.prog : (coreA === 0 ? 128 : 81));
       const instObj = await SPL.neural9Instrument(coreA, coreA, nextProg, nextProg);
       if (!instObj) return;
-      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
       if (nextPatch.algo == null) nextPatch.algo = 11;
       if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
@@ -10382,90 +10515,7 @@ async function dispatchAction(act, ev, el) {
       if (!trSp || trSp.mode === 3) return;
       const preset = (SPL.meta.n9SoundPresets || [])[Number(el.value)];
       if (!preset) return;
-      const nextPatch = clone(trSp.patch || (M.defaultPatch ? M.defaultPatch() : { name: preset.name, algo: 11, ops: [] }));
-      nextPatch.name = String(preset.name || 'NEURAL9').slice(0, 24);
-      nextPatch.algo = 11;
-      nextPatch.filter = preset.filter != null ? preset.filter : 0;
-      nextPatch.cut = preset.cut != null ? preset.cut : 127;
-      nextPatch.res = preset.res != null ? preset.res : 0;
-      nextPatch.fenv = preset.fenv != null ? preset.fenv : 0;
-      nextPatch.drive = preset.drive != null ? preset.drive : 0;
-      if (preset.menv) nextPatch.menv = clone(preset.menv);
-      nextPatch.n9Input = [];
-      nextPatch.n9Mat = Array.isArray(preset.n9_mat) ? clone(preset.n9_mat) : [];
-      nextPatch.mod = Array.isArray(preset.mod) ? clone(preset.mod) : [];
-      if (Array.isArray(preset.lfo) && preset.lfo.length > 0) {
-        const baseLfo = Array.isArray(nextPatch.lfo) ? clone(nextPatch.lfo) : [];
-        for (let li = 0; li < preset.lfo.length; li++) {
-          const pl = preset.lfo[li];
-          if (!pl) continue;
-          const prev = baseLfo[li] || { shape: 0, rate: 50, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 };
-          baseLfo[li] = Object.assign({}, prev, {
-            shape: pl.shape != null ? clamp(Math.round(pl.shape), 0, 13) : prev.shape,
-            rate: pl.rate != null ? clamp(Number(pl.rate), 0, 127) : prev.rate,
-            div: pl.div != null ? clamp(Math.round(pl.div), 0, 20) : prev.div,
-            delay: pl.delay != null ? clamp(Number(pl.delay), 0, 10000) : prev.delay,
-            retrig: pl.retrig != null ? (pl.retrig ? 1 : 0) : prev.retrig,
-            uni: pl.uni != null ? (pl.uni ? 1 : 0) : prev.uni,
-            depth: pl.depth != null ? clamp(Number(pl.depth), 0, 100) : (prev.depth != null ? prev.depth : 100),
-          });
-        }
-        nextPatch.lfo = baseLfo;
-      }
-      nextPatch.ops = [];
-      const pv = Array.isArray(preset.voices) ? preset.voices : [];
-      for (let oi = 0; oi < 4; oi++) {
-        const vp = pv[oi];
-        if (!vp || !vp.on) {
-          nextPatch.ops.push({ type: 'OFF', level: 0, ratio: 3, fine: 0, coarse: 0, fixed: 0, hz: 440, pan: 0, env: { a: 4, d: 300, s: 80, r: 250 } });
-          continue;
-        }
-        const isPcm = vp.core === 9;
-        const coreA = isPcm ? 0 : clamp(Math.round(vp.core || 0), 0, 11);
-        const progA = clamp(Math.round(vp.prog || 0), 0, 182);
-        const instObj = await SPL.neural9Instrument(coreA, coreA, progA, progA);
-        if (instObj && Array.isArray(instObj.parts)) {
-          const ddNew = instObj.parts.find(pt => pt && pt.kind === 'ddsp');
-          if (ddNew) {
-            ddNew.set = Object.assign({}, ddNew.set || {}, {
-              coreA, coreB: coreA,
-              cubeIdx: vp.cube != null ? Math.round(vp.cube) : 0,
-              pcmA: isPcm ? (vp.pcm != null ? vp.pcm : 0) : -1,
-              pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
-            });
-          }
-        }
-        nextPatch.ops.push({
-          type: 'BUILT', inst: instObj,
-          level: vp.level != null ? vp.level : 100,
-          pan: vp.pan != null ? vp.pan : 0,
-          coarse: vp.semi != null ? vp.semi : 0,
-          fine: vp.fine != null ? vp.fine : 0,
-          fixed: vp.fixed ? 1 : 0,
-          hz: vp.hz != null ? vp.hz : 440,
-          ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50,
-          pos: 0,
-          posY: vp.matter != null ? vp.matter : 50,
-          posZ: vp.drive != null ? vp.drive : 64,
-          damp: vp.uni != null ? vp.uni : 50,
-          snap: vp.strike != null ? vp.strike : 0,
-          cons: vp.bright != null ? vp.bright : 58,
-          breath: vp.space != null ? vp.space : 40,
-          pw: 50, fb: 50,
-          env: vp.env ? clone(vp.env) : { a: 4, d: 500, s: 80, r: 300 },
-          ...(coreA === 7 ? {
-            voiceType: vp.vt != null ? vp.vt : 2,
-            style: vp.style != null ? vp.style : 0,
-            choir: vp.choir != null ? vp.choir : 4,
-            harmony: vp.harmony != null ? vp.harmony : 0,
-            effort: vp.effort != null ? vp.effort : 58,
-            diction: 72,
-            singRing: vp.ring != null ? vp.ring : 30,
-            growl: vp.growl != null ? vp.growl : 0,
-            legato: 50, vowel: 0, vibRate: 5.5,
-          } : {}),
-        });
-      }
+      const { patch: nextPatch, vec } = await n9SoundPatch(preset, trSp.patch);
       const tStSp = getTrackSoundState(act.track);
       tStSp.op = 0;
       tStSp.env = 0;
@@ -10474,10 +10524,7 @@ async function dispatchAction(act, ev, el) {
       const dispOps = [
         O.set(['tracks', act.track, 'patch'], nextPatch),
         O.set(['tracks', act.track, 'name'], String(nextPatch.name).slice(0, 24)),
-        O.set(['tracks', act.track, 'vecOn'], preset.vec_on ? 1 : 0),
-        O.set(['tracks', act.track, 'vecX'], preset.vec_x != null ? preset.vec_x : 0),
-        O.set(['tracks', act.track, 'vecY'], preset.vec_y != null ? preset.vec_y : 0),
-        O.set(['tracks', act.track, 'vecOrbit'], preset.vec_orbit || 0),
+        ...['vecOn', 'vecX', 'vecY', 'vecOrbit'].map((k, i) => O.set(['tracks', act.track, k], vec[i])),
       ];
       // MODE_AUDIO (4) silences all notes in Engine.cpp; keep voice tracks in MODE_POLY (0)
       if (isVoxN9 && trSp.mode === 4) dispOps.push(O.set(['tracks', act.track, 'mode'], 0));
@@ -11963,9 +12010,9 @@ async function dispatchAction(act, ev, el) {
         cons: 50, breath: def.space != null ? def.space : 14,
       }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }];
       kp.algo = 11;
-      Doc.dispatch([O.set(['tracks', act.track, 'kit', pi], kp)], { label: 'PAD TO NEURAL9' });
+      Doc.dispatch([O.set(['tracks', act.track, 'kit', pi], kp)], { label: 'PAD TO NEURON' });
       previewNote(act.track, pi, 320);
-      showToast('Pad ' + (pi + 1) + ' → Neural9 ' + (def.name || 'DRUM'));
+      showToast('Pad ' + (pi + 1) + ' → NEURON ' + (def.name || 'DRUM'));
       return;
     }
 
@@ -14214,7 +14261,7 @@ function computeChipStats(s) {
     }
   }
 
-  // Neural9 coprocessor: scan tracks/ops/kits for active cores & instances
+  // NEURON coprocessor: scan tracks/ops/kits for active cores & instances
   const tracks = (s && Array.isArray(s.tracks)) ? s.tracks : [];
   const coreCfg = new Array(SPL.meta.n9Cores.length).fill(0);
   const coreFire = new Array(SPL.meta.n9Cores.length).fill(0);
@@ -14595,7 +14642,7 @@ function setN9MatrixEntry(trackIdx, src, dst, mode, amt, quiet = false) {
   const cur = Array.isArray(tr.patch.n9Mat) ? tr.patch.n9Mat.filter(e => Array.isArray(e) && e.length >= 4 && !(e[0] === sr && e[1] === ds) && e[0] !== e[1]) : [];
   if (mm > 0 && ma !== 0) cur.push([sr, ds, mm, ma]);
   const ops = [O.set(['tracks', trackIdx, 'patch', 'n9Mat'], cur.slice(0, 12))];
-  const opts = { label: 'N9 MATRIX V' + (sr + 1) + '→V' + (ds + 1), merge: 'n9mat:' + trackIdx + ':' + sr + ':' + ds };
+  const opts = { label: 'NEURON MATRIX V' + (sr + 1) + '→V' + (ds + 1), merge: 'n9mat:' + trackIdx + ':' + sr + ':' + ds };
   if (quiet) dispatchQuiet(ops, opts);
   else Doc.dispatch(ops, opts);
 }
@@ -15191,7 +15238,7 @@ function wavecubeStackAxis(set) {
   return 'x';
 }
 
-// The route that moves one axis of operator `op`'s cube: a TABLE's own axes; a Neural9 cube keeps X, Y and Z in others.
+// The route that moves one axis of operator `op`'s cube: a TABLE's own axes; a NEURON cube keeps X, Y and Z in others.
 function wavecubeModDst(op, opIdx, axis) {
   const g = 'OP ' + 'ABCD'[clamp(Math.round(opIdx || 0), 0, 3)] + ' ';
   if (op && op.type === 'TABLE') return g + 'TABLE ' + axis;
@@ -15348,7 +15395,7 @@ function drawAllWavecubeCanvases(nowMs) {
     const dX = [wavecubeModDst(op, opIdx, 'X'), 'TABLE X'];
     const dY = [wavecubeModDst(op, opIdx, 'Y'), 'TABLE Y'];
     const dZ = [wavecubeModDst(op, opIdx, 'Z'), 'TABLE Z'];
-    // A TABLE's place is the engine's. A Neural9 cube reports none: its LFOs are reckoned here.
+    // A TABLE's place is the engine's. A NEURON cube reports none: its LFOs are reckoned here.
     const held = _wcHeld === ti + ':' + opIdx;
     const live = held ? null : wavecubeLive(ti, opIdx, op);
     const reckon = !axes.isTable;
@@ -18754,54 +18801,6 @@ function bindRawDeepMenuGlobal() {
   window.addEventListener('resize', () => { if (rawDeepMenuEl) closeRawDeepMenu(false); });
 }
 
-function applyVoiceEngineToTrack(ti, opts) {
-  const s = song();
-  const tr = s && s.tracks && s.tracks[ti];
-  if (!tr || !M.patch || !M.op) return;
-  const eng = opts.engine != null ? Number(opts.engine) : 4;
-  const vt = opts.voiceType != null ? Number(opts.voiceType) : 1;
-  const st = opts.style != null ? Number(opts.style) : 1;
-  const ch = opts.choir != null ? Number(opts.choir) : 1;
-  const nm = String(opts.name || 'VOX-ML').slice(0, 24);
-  const vOp = M.op({
-    type: 'VOICE',
-    engine: eng,
-    voiceType: vt,
-    style: st,
-    choir: ch,
-    level: 100,
-    diction: 78,
-    effort: 60,
-    singRing: 24,
-    env: { a: 10, d: 400, s: 88, r: 280 },
-  });
-  const nextPatch = M.patch({
-    name: nm,
-    algo: 11,
-    filter: 0,
-    cut: 127,
-    ops: [vOp],
-    width: ch > 1 ? 70 : 40,
-  });
-  // MODE_AUDIO (4) drops all notes in Engine.cpp; voice/choir/speech tracks run on MODE_POLY (0) or MODE_MONO (1)
-  const ops = [
-    O.set(['tracks', ti, 'mode'], tr.mode === 1 ? 1 : 0),
-    O.set(['tracks', ti, 'patch'], nextPatch),
-    O.set(['tracks', ti, 'name'], nm),
-  ];
-  if (!tr.lyric || !String(tr.lyric).trim()) {
-    ops.push(O.set(['tracks', ti, 'lyric'], 'la ah oh ee'));
-  }
-  Doc.dispatch(ops, { label: 'LOAD ' + nm });
-  if (!ui.row_views) ui.row_views = {};
-  ui.row_views[String(ti)] = 'sound';
-  saveUiStateSync();
-  scheduleRender();
-  const hasNotes = Array.isArray(tr.patterns) && tr.patterns.some(p => p && Array.isArray(p.notes) && p.notes.length > 0);
-  if (hasNotes) dispatchAction({ do: 'vox_audition_phrase', track: ti });
-  else previewNote(ti, 60, 460);
-}
-
 function rawAddTrackKind(kind) {
   const s = song();
   if (!M.newTrack || !Array.isArray(s.tracks)) return;
@@ -18846,28 +18845,17 @@ function rawAddTrackKind(kind) {
   scheduleRender();
 }
 
-// presets as menus: by family then group (by: 'cat'), or by group alone, in the library's order; first: a family's own
-// entries before its groups
-function libraryGroups(list, by, item, first = {}) {
-  const top = new Map();
+// library sounds as menus: by FAM, then GRP ('': none), in the library's order
+function libraryGroups(list, item, fam = 'family', grp = 'group') {
+  const top = new Map(), byAlpha = (a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
   for (const p of list) {
-    const fam = p[by] || 'Other', grp = by === 'cat' ? p.group || 'Other' : '';
-    if (!top.has(fam)) top.set(fam, new Map());
-    const g = top.get(fam);
-    if (!g.has(grp)) g.set(grp, []);
-    g.get(grp).push(item(p));
+    const f = p[fam] || 'Other', g = grp ? p[grp] || 'Other' : ''; if (!top.has(f)) top.set(f, new Map());
+    if (!top.get(f).has(g)) top.get(f).set(g, []); top.get(f).get(g).push(item(p));
   }
-  const byAlpha = (a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }), out = [];
-  for (const [fam, groups] of top) {
-    let n = 0;
-    const kids = (first[fam] || []).slice();
-    for (const [grp, entries] of groups) {
-      n += entries.length; entries.sort(byAlpha);
-      if (!grp) kids.push(...entries); else kids.push({ label: grp + ' (' + entries.length + ')', children: entries });
-    }
-    out.push({ label: fam + ' (' + n + ')', children: kids });
-  }
-  return out;
+  return [...top].map(([f, groups]) => ({
+    label: f + ' (' + [...groups.values()].reduce((n, e) => n + e.length, 0) + ')',
+    children: [...groups].flatMap(([g, entries]) => { entries.sort(byAlpha); return g ? [{ label: g + ' (' + entries.length + ')', children: entries }] : entries; }),
+  }));
 }
 
 function buildRawMenuTree(act) {
@@ -19030,7 +19018,7 @@ function buildRawMenuTree(act) {
   if (menu === 'pad_source') {
     return [
       { label: 'A recorded drum', onSelect: () => dispatchAction({ do: 'snd_drum_pad_to_sample', track: ti, pad: act.pad }) },
-      { label: 'A Neural 9 model', onSelect: () => dispatchAction({ do: 'snd_drum_pad_to_n9', track: ti, pad: act.pad }) },
+      { label: 'A NEURON model', onSelect: () => dispatchAction({ do: 'snd_drum_pad_to_n9', track: ti, pad: act.pad }) },
     ];
   }
 
@@ -19113,7 +19101,7 @@ function buildRawMenuTree(act) {
     if (curCore === 11) {
       const rom = Array.isArray(M.TABLE_ROM) ? M.TABLE_ROM : [];
       const curCi = Math.max(0, Math.round(ps.cubeIdx || 0));
-      const mk = (t, i) => ({ label: (t && t.name) ? String(t.name) : ('CUBE ' + i), radio: true, active: curCi === i, onSelect: () => setDdField('cubeIdx', i, 'N9 CUBE') });
+      const mk = (t, i) => ({ label: (t && t.name) ? String(t.name) : ('CUBE ' + i), radio: true, active: curCi === i, onSelect: () => setDdField('cubeIdx', i, 'NEURON CUBE') });
       const cubes = [], tables = [];
       rom.forEach((t, i) => {
         if (t && t.dims && (t.dims[1] > 1 || t.dims[2] > 1 || /CUBE/i.test(t.name || ''))) cubes.push(mk(t, i));
@@ -19133,7 +19121,7 @@ function buildRawMenuTree(act) {
         const nm = (sp && (sp.group || sp.name)) ? String(sp.group || sp.name) : ('SAMPLE ' + i);
         if (seen.has(nm)) continue;
         seen.add(nm);
-        out.push({ label: nm, radio: true, active: (ps.pcmA | 0) === i, onSelect: () => setDdField('pcmA', i, 'N9 PCM') });
+        out.push({ label: nm, radio: true, active: (ps.pcmA | 0) === i, onSelect: () => setDdField('pcmA', i, 'NEURON PCM') });
       }
       return out.length ? out : [{ label: 'No PCM samples loaded', onSelect: () => {} }];
     }
@@ -19146,7 +19134,7 @@ function buildRawMenuTree(act) {
       if (phys.length) {
         out.push({
           label: 'Fitted & Physical Models (' + phys.length + ')',
-          children: phys.map(p => ({ label: p.name || ('Model ' + p.prog), radio: true, active: curProg === p.prog, onSelect: () => setDdField(field, p.prog, 'N9 ' + (p.name || 'MODEL')) })),
+          children: phys.map(p => ({ label: p.name || ('Model ' + p.prog), radio: true, active: curProg === p.prog, onSelect: () => setDdField(field, p.prog, 'NEURON ' + (p.name || 'MODEL')) })),
         });
       }
       if (gmNames.length) {
@@ -19154,7 +19142,7 @@ function buildRawMenuTree(act) {
         for (let fi = 0; fi < fCount; fi++) {
           const kids = [];
           for (let k = fi * 8; k < Math.min(gmNames.length, fi * 8 + 8); k++) {
-            kids.push({ label: gmNames[k] || ('GM ' + (k + 1)), radio: true, active: curProg === k, onSelect: () => setDdField(field, k, 'N9 ' + (gmNames[k] || 'GM')) });
+            kids.push({ label: gmNames[k] || ('GM ' + (k + 1)), radio: true, active: curProg === k, onSelect: () => setDdField(field, k, 'NEURON ' + (gmNames[k] || 'GM')) });
           }
           out.push({ label: gmFams[fi] || ('Bank ' + (fi + 1)), children: kids });
         }
@@ -19567,97 +19555,8 @@ function buildRawMenuTree(act) {
   }
 
   if (menu === 'track_inst') {
-    const isDrums = tr.mode === 3;
-    if (isDrums) {
-      loadPresetsFor(true);
-      const kits = presetCache.kits || [];
-      const acoustic = (SPL.meta && SPL.meta.acousticDrums) || [];
-      const isNow = k => window.S88Library.named([k], tr.name || '') === k;
-      const items = libraryGroups(kits, 'group', k => ({
-        label: k.name, radio: true, active: isNow(k),
-        onSelect: () => { applyPresetToTrack(ti, k); previewNote(ti, 0, 220); },
-      }));
-      if (acoustic.length) items.push({ label: 'Modelled drums (' + acoustic.length + ')', children: acoustic.map(a => ({
-        label: a.name || a.label || String(a),
-        onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }),
-      })) });
-      if (!kits.length) items.push({ label: 'Loading drum kits…', onSelect: () => {} });
-      items.push({ label: 'Open the sound', onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }) });
-      return items;
-    }
-
-    loadPresetsFor(false);
-    const patches = presetCache.patches || [];
-    const n9Presets = (SPL.meta && SPL.meta.n9SoundPresets) || [];
-    const curPatchName = (tr && tr.patch && tr.patch.name) || '';
-    const op0 = (tr && tr.patch && Array.isArray(tr.patch.ops) && tr.patch.ops[0]) || {};
-    const isVoxOp = op0.type === 'VOICE';
-
-    const engines = [];
-    // 1. Direct voice engines matching Speech.h: enum SingEngine { SE_KLATT=0, SE_TUBE=1, SE_FOF=2, SE_CUBE=3, SE_VOX_ML=4, SE_SUNG=5 }
-    const neuralVoices = [
-      { label: 'VOX-ML · Alto (Neural)', engine: 4, voiceType: 2, style: 1, choir: 1, name: 'VOX-ML ALTO' },
-      { label: 'VOX-ML · Bass (Neural)', engine: 4, voiceType: 0, style: 1, choir: 1, name: 'VOX-ML BASS' },
-      { label: 'VOX-ML · Choir Ensemble (4V)', engine: 4, voiceType: 2, style: 1, choir: 4, name: 'VOX-ML CHOIR' },
-      { label: 'VOX-ML · Soprano (Neural)', engine: 4, voiceType: 3, style: 1, choir: 1, name: 'VOX-ML SOPRANO' },
-      { label: 'VOX-ML · Speech / Narrator', engine: 4, voiceType: 1, style: 9, choir: 1, name: 'VOX-ML SPEECH' },
-      { label: 'VOX-ML · Tenor (Neural)', engine: 4, voiceType: 1, style: 1, choir: 1, name: 'VOX-ML TENOR' },
-    ];
-    const nv = [];
-    for (const ve of neuralVoices) {
-      nv.push({
-        label: ve.label,
-        radio: true,
-        active: isVoxOp && (op0.engine === ve.engine) && ((op0.voiceType ?? 1) === ve.voiceType) && ((op0.style ?? 1) === ve.style) && ((op0.choir ?? 1) === ve.choir),
-        onSelect: () => applyVoiceEngineToTrack(ti, ve),
-      });
-    }
-    nv.push({ label: 'Open VOX-ML Voice Lab', onSelect: () => dispatchAction({ do: 'open_vcheck' }) });
-
-    const sc = [];
-    for (const ve of [
-      { label: 'SUNG · Lyric Singer', engine: 5, voiceType: 1, style: 1, choir: 1, name: 'SUNG LYRIC' },
-      { label: 'SUNG · Choir Ensemble (4V)', engine: 5, voiceType: 2, style: 0, choir: 4, name: 'SUNG CHOIR' },
-      { label: 'CUBE · Sung Vowel Cube', engine: 3, voiceType: 2, style: 0, choir: 2, name: 'CUBE VOWEL' },
-    ]) {
-      sc.push({
-        label: ve.label,
-        radio: true,
-        active: isVoxOp && (op0.engine === ve.engine) && ((op0.voiceType ?? 1) === ve.voiceType) && ((op0.choir ?? 1) === ve.choir),
-        onSelect: () => applyVoiceEngineToTrack(ti, ve),
-      });
-    }
-    const sf = [];
-    for (const ve of [
-      { label: 'KLATT · Speech / Formant', engine: 0, voiceType: 1, style: 9, choir: 1, name: 'KLATT SPEECH' },
-      { label: 'KLATT · Choir Ensemble (4V)', engine: 0, voiceType: 2, style: 0, choir: 4, name: 'KLATT CHOIR' },
-      { label: 'TUBE · Articulatory Tract', engine: 1, voiceType: 1, style: 0, choir: 1, name: 'TUBE TRACT' },
-      { label: 'FOF · Formant Grains', engine: 2, voiceType: 2, style: 0, choir: 2, name: 'FOF GRAINS' },
-    ]) {
-      sf.push({
-        label: ve.label,
-        radio: true,
-        active: isVoxOp && (op0.engine === ve.engine) && ((op0.style ?? 0) === ve.style) && ((op0.choir ?? 1) === ve.choir),
-        onSelect: () => applyVoiceEngineToTrack(ti, ve),
-      });
-    }
-
-    engines.push({ label: 'Neural voice engine (' + (nv.length - 1) + ')', children: nv }, { label: 'Singing engine (' + sc.length + ')', children: sc }, { label: 'Speech engine (' + sf.length + ')', children: sf });
-
-    // 2. every sound, by its place in the library (docs/PRESET-LIBRARY.md): the presets, and the Neural 9 programs beside them
-    const programs = n9Presets.map((np, idx) => {
-      const at = window.S88Library.find(np.name, 'programs');
-      return { name: np.name, cat: at ? at.family : 'Neural 9', group: at ? at.group : 'Programs', n9: idx };
-    });
-    const items = (window.S88HostWindow ? window.S88HostWindow.items(ti) : []).concat(libraryGroups(patches.concat(programs), 'cat', p => ({
-      label: p.name, radio: true, active: !!curPatchName && window.S88Library.named([p], curPatchName) === p,
-      onSelect: p.n9 != null ? () => { dispatchAction({ do: 'snd_n9_load_sound_preset', track: ti }, null, { value: String(p.n9) }); }
-        : () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); },
-    }), { Voice: engines }));
-    if (!patches.length) {
-      items.push({ label: 'Loading presets…', onSelect: () => {} });
-    }
-    return items;
+    loadPresetsFor(false); loadPresetsFor(true);
+    return soundMenu(ti, tr);
   }
 
   return [];

@@ -1,6 +1,53 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
+# The kinds of sound a track can have (ui/sound-kinds.js). The lit one is its own.
+def _sound_kind_btns(tr, ti)
+  let btns = []
+  for k in (tr.kinds ?? [])
+    let b = p_btn("", k.id, k.id == tr.kind, "blue", k.id + ": " + k.tip, {do: "sound_kind", track: ti, kind: k.id})
+    b.a["data-sound-kind"] = k.id
+    if not k.on
+      b.a.disabled = "true"
+    end
+    push(btns, b)
+  end
+  return p_el_a("div", "raw-kinds", {role: "group", "aria-label": "Kind of sound"}, btns)
+end
+
+# A sound that is one model or a few plain sources: what it is, and the model's own knobs.
+def _render_sound_model_bay(tr, ti, col)
+  let src = tr.source ?? {name: "", op: 0, knobs: []}
+  let knobs = []
+  for k in src.knobs
+    push(knobs, p_slider(k.name, 0, k.max, 1, k.value, str(k.value), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", src.op, k.key], label: k.name, num: true, quiet: true}, {col: col, def: k.max == 127 ? 64 : 50}))
+  end
+  return p_el("div", "raw-n9-bay raw-model-bay", [
+    p_el("div", "raw-bus-top", [
+      p_txt("span", "raw-grp-lbl", src.name),
+      p_btn("", "4 VOICES", false, "", "Start again with a sound of four mixed voices", {do: "sound_first_neuron", track: ti})
+    ]),
+    p_el("div", "raw-n9-sliders", knobs)
+  ])
+end
+
+def _render_sound_sample_bay(tr, ti)
+  let k = tr.source != none ? tr.source.op : 0
+  let op = tr.patch.ops[k]
+  let s_st = round(op.start ?? 0)
+  let s_rev = op.rev == true or op.rev == 1
+  return p_el("div", "raw-sampler-bay", [
+    p_el("div", "raw-bus-top", [
+      p_txt("span", "raw-grp-lbl", str(op.sample ?? "SAMPLE")),
+      p_btn("", "REVERSE", s_rev, "cyan", "Play the sample backwards", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", k, "rev"], value: s_rev ? 0 : 1, num: true})
+    ]),
+    p_el("div", "raw-pair", [
+      p_slider("START", 0, 99, 1, s_st, str(s_st) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", k, "start"], label: "START", num: true, quiet: true}, {col: "#0099CC", def: 0})
+    ]),
+    p_btn("fx", "BROWSE 90S / ARCHIVE", false, "amber", "Open Samples Hub", {do: "open_hub", tab: "samples"})
+  ])
+end
+
 def _render_sound_n9_bay(tr, ti, col, pch, sd, uml, n9_op, op_lets, op_let)
   let src_bay = none
     let core_tags = ["DDSP", "VA", "FM", "PD", "GRN", "PLK", "MOD", "VOX", "WC", "PCM", "ADD", "CUBE"]
@@ -15,7 +62,7 @@ def _render_sound_n9_bay(tr, ti, col, pch, sd, uml, n9_op, op_lets, op_let)
       let vo = vi < len(v_arr) ? v_arr[vi] : none
       let von = (vo != none and (vo.on == 1 or vo.on == true))
       let vcls = vi == n9_op ? "violet" : (von ? "cyan" : "")
-      push(v_tabs, p_btn("", op_lets[vi], vi == n9_op, vcls, von ? ("Edit Neural9 voice " + op_lets[vi]) : ("Enable Neural9 voice " + op_lets[vi]), {do: "snd_n9_select_inst", track: ti, idx: vi}))
+      push(v_tabs, p_btn("", op_lets[vi], vi == n9_op, vcls, von ? ("Edit NEURON voice " + op_lets[vi]) : ("Enable NEURON voice " + op_lets[vi]), {do: "snd_n9_select_inst", track: ti, idx: vi}))
     end
     let top_row = []
     for vt in v_tabs
@@ -24,9 +71,9 @@ def _render_sound_n9_bay(tr, ti, col, pch, sd, uml, n9_op, op_lets, op_let)
     if round(uml.active_count ?? 1) > 1
       push(top_row, p_btn("close", "", false, "red", "Turn off voice " + op_let, {do: "snd_n9_toggle_inst", track: ti, idx: n9_op}))
     end
-    push(top_row, p_menu("", "A:" + ca_lbl, "n9_core_pick", {track: ti, op: n9_op, slot: "A"}, true, "blue", "Pick Neural9 Core A"))
-    push(top_row, p_menu("", "B:" + cb_lbl, "n9_core_pick", {track: ti, op: n9_op, slot: "B"}, cb_i != ca_i, "cyan", "Pick Neural9 Morph Core B"))
-    let model_row = p_menu("wave", v_lbl_n9, "n9_voice_pick", {track: ti, op: n9_op, slot: "A"}, false, "amber", "Pick Neural9 model / voice")
+    push(top_row, p_menu("", "A:" + ca_lbl, "n9_core_pick", {track: ti, op: n9_op, slot: "A"}, true, "blue", "Pick NEURON Core A"))
+    push(top_row, p_menu("", "B:" + cb_lbl, "n9_core_pick", {track: ti, op: n9_op, slot: "B"}, cb_i != ca_i, "cyan", "Pick NEURON Morph Core B"))
+    let model_row = p_menu("wave", v_lbl_n9, "n9_voice_pick", {track: ti, op: n9_op, slot: "A"}, false, "amber", "Pick NEURON model / voice")
     let morph_v = round(uml.morph ?? 0)
     let mat_v = round(uml.matter ?? 50)
     let drv_n9 = round(uml.brass ?? 64)

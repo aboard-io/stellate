@@ -1,10 +1,10 @@
 // STELLATE 88 core: A RACK AMONG THE MODELS (docs/RACK-CUBE.md). A rack's modules are one program that each voice runs. A
-// module that is a model, a bow, a string, a wooden body, a whole Neural 9 patch, is not in that program: it is a unit of
-// the engine's (src/stellate88/Unit.h), standing beside it. So a rack that has one is played as a Neural 9 patch: the rack
+// module that is a model, a bow, a string, a wooden body, a whole NEURON patch, is not in that program: it is a unit of
+// the engine's (src/stellate88/Unit.h), standing beside it. So a rack that has one is played as a NEURON patch: the rack
 // is one slot of it, each model another, a cord from a model to a model a cable or a joint, a cord between a model and an
 // ordinary module a cable to one of the rack's eight SENDs or RECEIVEs. The song keeps only the rack; netOf() makes the patch
 // each time the engine is given the song (os/core/hosts.js).
-//   MODEL        the unit: { unit: "bow", config }; patch: which shipped patch, for NEURAL 9
+//   MODEL        the unit: { unit: "bow", config }; patch: which shipped patch, for NEURON
 //   MODEL IN     one of its inputs: { port: "force" }, V its knob in the unit's own numbers, AMT how far a cord moves it
 //   MODEL OUT    one of its outputs
 //   JOINT IN     where something is joined to it (KIND 0: hold, or turn between a mover of wood and a mover of air)

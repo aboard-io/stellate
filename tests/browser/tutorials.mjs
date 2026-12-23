@@ -21,7 +21,7 @@ const hands=p=>{
     assert(o.bottom<=o.card+1&&o.top>=0&&o.left>=0&&o.right<=o.w,'the card covers what it marks: '+JSON.stringify(o)); };
   const slide=async(sel,to)=>{ const s=p.locator(sel).first(); await s.focus(); for(let i=0;i<200;i++){ const v=Math.round(parseFloat(await s.getAttribute('aria-valuenow'))); if(v===to) return; await p.keyboard.press(v<to?'ArrowRight':'ArrowLeft'); } throw new Error(sel+' did not reach '+to); };
   const pick=async(sel,...names)=>{ await p.locator(sel).filter({visible:true}).last().click(); for(const n of names){ const at=p.locator('.raw-menu-col').last().getByText(n,{exact:n.length<4||/^[A-Z]+$/.test(n)}).first(); await at.waitFor(); await wait(120); await at.click(); await wait(200); } if(await p.locator('.raw-deep-menu').count()) await p.keyboard.press('Escape'); await wait(300); };
-  const sound=async(...names)=>{ await show(); await wait(500); await pick('[data-raw-menu=track_inst]',...names); };
+  const sound=async(kind,...names)=>{ await show(); await wait(500); const k=p.locator(`[data-sound-kind=${kind}]`).filter({visible:true}).first(); if(await k.getAttribute('aria-pressed')!=='true'){ await k.click(); await p.waitForFunction(k=>[...document.querySelectorAll(`[data-sound-kind=${k}]`)].some(b=>b.getAttribute('aria-pressed')==='true'),kind); await wait(300); } await pick('[data-raw-menu=track_inst]',...names); };
   const shut=async()=>{ if(await p.locator('.ne-modal').count()){ await p.locator('.ne-modal [aria-label^="Close editor"]').click(); await wait(300); } };
   const clip=async(sec,t)=>{ await shut(); const c=p.locator(`.track-cell[data-sec="${sec-1}"][data-track="${t-1}"]`); if(!await c.count()) await p.locator('.m-trlvl-'+(t-1)+'.raw-head-vol').locator('xpath=ancestor::*[.//*[@aria-label="Switch track to Arrange"]][1]').locator('[aria-label="Switch track to Arrange"]').click(); await wait(300);
     await c.scrollIntoViewIfNeeded(); await c.click({position:{x:60,y:40}}); await p.locator('#ne-grid').waitFor(); await wait(400); };
@@ -50,19 +50,19 @@ const WALK={
     async h=>{ await h.dup(1); await h.dup(1); }, async h=>{ await h.clip(2,3); await h.own(); await h.clear(); }, h=>h.play(),
     async h=>{ await h.stop(); await h.clip(3,3); await h.own(); await h.note(63,14); }, h=>h.play()],
   acid:[
-    h=>h.slide('.raw-bpm-isl',124), h=>h.sound('Electronic kit','Club kit'), async h=>{ await h.clip(1,1); await beat(h,0,[1,5,9,13]); }, h=>beat(h,2,[5,13]), h=>beat(h,3,[3,7,11,15]), h=>h.play(),
-    async h=>{ await h.stop(); await h.sound('Bass','Acid bass','Acid bass'); }, async h=>{ await h.clip(1,2); for(const [n,s] of [[60,1],[60,3],[63,4],[60,7],[60,9],[63,12]]) await h.note(n,s); },
+    h=>h.slide('.raw-bpm-isl',124), h=>h.sound('NEURON','Electronic kit','Club kit'), async h=>{ await h.clip(1,1); await beat(h,0,[1,5,9,13]); }, h=>beat(h,2,[5,13]), h=>beat(h,3,[3,7,11,15]), h=>h.play(),
+    async h=>{ await h.stop(); await h.sound('CUBE','Bass','Acid bass','Acid bass'); }, async h=>{ await h.clip(1,2); for(const [n,s] of [[60,1],[60,3],[63,4],[60,7],[60,9],[63,12]]) await h.note(n,s); },
     h=>h.repl('slide 3'), h=>h.repl('accent 0'), async h=>{ await h.show(); await h.slide('[aria-label=CUTOFF]',30); await h.slide('[aria-label=CUTOFF]',90); },
     h=>h.dup(1), async h=>{ await h.clip(2,2); await h.own(); await h.note(67,15); }, mix, h=>h.play()],
   rock:[
-    h=>h.slide('.raw-bpm-isl',132), h=>h.sound('Acoustic kit','Power kit, sampled'), async h=>{ await h.clip(1,1); await beat(h,0,[1,9,11]); }, h=>beat(h,1,[5,13]), h=>beat(h,3,[1,3,5,7,9,11,13,15]), h=>h.play(),
-    async h=>{ await h.stop(); await h.sound('Guitar','Electric guitar','Driven guitar, sampled'); }, async h=>{ await h.clip(1,3); await h.note(48,1); await h.note(55,1); },
-    h=>h.sound('Bass','Synth bass','Fat saw bass'), async h=>{ await h.clip(1,2); await beat(h,48,[1,3,5,7,9,11,13,15]); }, h=>h.dup(1), async h=>{ await h.clip(1,3); await h.own(); await h.clear(); }, mix,
+    h=>h.slide('.raw-bpm-isl',132), h=>h.sound('SAMPLE','Acoustic kit','Power kit, sampled'), async h=>{ await h.clip(1,1); await beat(h,0,[1,9,11]); }, h=>beat(h,1,[5,13]), h=>beat(h,3,[1,3,5,7,9,11,13,15]), h=>h.play(),
+    async h=>{ await h.stop(); await h.sound('SAMPLE','Guitar','Electric guitar','Driven guitar, sampled'); }, async h=>{ await h.clip(1,3); await h.note(48,1); await h.note(55,1); },
+    h=>h.sound('CUBE','Bass','Synth bass','Fat saw bass'), async h=>{ await h.clip(1,2); await beat(h,48,[1,3,5,7,9,11,13,15]); }, h=>h.dup(1), async h=>{ await h.clip(1,3); await h.own(); await h.clear(); }, mix,
     h=>h.play()],
   minuet:[
-    h=>h.slide('.raw-bpm-isl',96), async h=>{ await h.pick('[data-raw-menu=key_scale]','Key (','G'); await h.pick('[data-raw-menu=key_scale]','Scale (','MAJOR'); }, h=>h.sound('Keys','Harpsichord and clav','Harpsichord, sampled'),
-    async h=>{ await h.clip(1,3); await h.steps(12); }, async h=>{ for(const [n,s] of [[62,1],[67,5],[71,9]]) await h.note(n,s); }, h=>h.sound('Strings','Section','String section, sampled'),
-    async h=>{ await h.clip(1,4); await h.steps(12); await h.note(59,1,12); }, h=>h.sound('Strings','Cello','Cello, sampled'), async h=>{ await h.clip(1,2); await h.steps(12); await beat(h,55,[1,5,9]); }, h=>h.less(1,1), h=>h.dup(1), h=>h.play()],
+    h=>h.slide('.raw-bpm-isl',96), async h=>{ await h.pick('[data-raw-menu=key_scale]','Key (','G'); await h.pick('[data-raw-menu=key_scale]','Scale (','MAJOR'); }, h=>h.sound('SAMPLE','Keys','Harpsichord and clav','Harpsichord, sampled'),
+    async h=>{ await h.clip(1,3); await h.steps(12); }, async h=>{ for(const [n,s] of [[62,1],[67,5],[71,9]]) await h.note(n,s); }, h=>h.sound('SAMPLE','Strings','Section','String section, sampled'),
+    async h=>{ await h.clip(1,4); await h.steps(12); await h.note(59,1,12); }, h=>h.sound('SAMPLE','Strings','Cello','Cello, sampled'), async h=>{ await h.clip(1,2); await h.steps(12); await beat(h,55,[1,5,9]); }, h=>h.less(1,1), h=>h.dup(1), h=>h.play()],
   mirror:[
     async h=>{ await h.show(); await h.key('new').click(); }, async h=>{ await h.key('add').click(); await h.group('Shapes'); await h.wait(300); await h.p.locator('.vid-dialog [role=option]',{hasText:'Circle'}).first().click(); await h.wait(500); },
     h=>h.across(25), async h=>{ await h.p.locator('.vd-scene.active').click(); await h.key('Another like it').click(); }, async h=>{ await h.show(); await h.p.locator('.vd-open',{hasText:'Circle'}).first().click(); await h.wait(300); await h.across(75); },

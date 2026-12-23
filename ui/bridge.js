@@ -297,6 +297,7 @@ function lanesOf(name) {
 }
 /** @type {(k: string, v: any) => any} */
 const withGrooves = (k, v) => {
+  if (k === 'kindWas') return undefined; // (a track's other kinds: the screen's alone)
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };

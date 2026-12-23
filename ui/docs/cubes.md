@@ -8,7 +8,7 @@ A cube is a set of waves in three directions, X, Y and Z. A point in the cube gi
 
 Use a cube when one tone must turn into another while a note sounds. A wavetable has one row of waves, and so one direction. A cube has three, for example the shape, the brightness and the width.
 
-This chapter covers the cube of a track, the cube of a Neural 9 voice, paths that move the point, and cubes made by a script.
+This chapter covers the cube of a track, the cube of a NEURON voice, paths that move the point, and cubes made by a script.
 
 ## The cube in the sound row
 
@@ -71,15 +71,15 @@ phrase.put t=2 bar=1 bars=4 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16 | [f2,c3,ab3]
 
 Listen for the vowels, which change with the place of the point.
 
-## A cube in a Neural 9 voice
+## A cube in a NEURON voice
 
-A voice of [Neural 9](models.md#neural-9) can read a cube as its source. Up to four voices then have a cube each, and each voice has its own point, brightness and tuning. The family Keys and others have ready sounds of this kind, such as Grand cube, neural.
+A voice of [NEURON](models.md#neuron) can read a cube as its source. Up to four voices then have a cube each, and each voice has its own point, brightness and tuning. The family Keys and others have ready sounds of this kind, such as Grand cube, neural.
 
-![A Neural 9 voice that reads a cube: 1 the core of the voice, 2 the set, 3 the movement by LFOs, 4 the point, 5 the rail, 6 the shapes](img/cubes-neural9.png)
+![A NEURON voice that reads a cube: 1 the core of the voice, 2 the set, 3 the movement by LFOs, 4 the point, 5 the rail, 6 the shapes](img/cubes-neural9.png)
 
-To make a voice of Neural 9 read a cube:
+To make a voice of NEURON read a cube:
 
-1. Click **N9 SYNTH** in the row Sound & Mix.
+1. Click **NEURON** in the row Sound & Mix.
 2. Click the menu that starts with **A:**.
 3. Click the core CUBE.
    The cube takes the place of the square beside the voice.
@@ -262,6 +262,6 @@ Table: The functions and commands for cubes
 
 - [Sound](sound.md): operators, envelopes and algorithms.
 - [Wave sets](ref/ref-wavetables.md): the sets to choose from.
-- [Models of instruments](models.md): Neural 9, whose voices can read a cube.
+- [Models of instruments](models.md): NEURON, whose voices can read a cube.
 - [The library cube](ref/lib-cube.md): every function for cubes.
 - [Modulation](modulation.md): other ways to move a value.

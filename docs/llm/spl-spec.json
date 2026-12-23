@@ -2486,8 +2486,11 @@
       ],
       "exports": [
         "_render_sound_cube_bay",
+        "_render_sound_model_bay",
         "_render_sound_n9_bay",
-        "_render_sound_vox_bay"
+        "_render_sound_sample_bay",
+        "_render_sound_vox_bay",
+        "_sound_kind_btns"
       ]
     },
     "ui-timeline": {

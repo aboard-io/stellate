@@ -1,4 +1,4 @@
-// STELLATE 88: a rack as a cube, and the other slots of its Neural 9 (docs/RACK-CUBE.md), two drawers of the rack page
+// STELLATE 88: a rack as a cube, and the other slots of its NEURON (docs/RACK-CUBE.md), two drawers of the rack page
 // (ui/rack-studio.js). Cube: eight patches of the rack, one a corner; a corner picked is the patch the panels show and change,
 // and the point between them is dragged, or carried by a path. Slots: the track heard by TRACK IN, what the other three slots
 // are, how much of each comes in at SLOTS, and what the rack does to them. The corners are os/core/rack-cube.js.
@@ -47,11 +47,11 @@ function slotsHtml(now) {
   const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
   const add = (title, name) => `<button type="button" data-cu-add="${title}">Add ${name}</button>`;
   return `<h3>From another track</h3><label class="cu-row"><span>Track</span><select data-cu-track>${option('', 'None', !row)}${s.tracks.map((tr, i) => (i === t ? '' : option(i, (i + 1) + ' ' + tr.name, row && row[0] === i))).join('')}</select></label>${has('KEY') ? '' : `<p>The TRACK IN module hears it.</p>${add('EURO TRACK IN', 'TRACK IN')}`}
-    <h3>The other slots</h3><p>This rack is slot ${LETTER[k]} of the track's Neural 9.${slots ? '' : ' The SLOTS module is where the others come in.'}</p>${slots ? '' : add('EURO SLOTS', 'SLOTS')}
+    <h3>The other slots</h3><p>This rack is slot ${LETTER[k]} of the track's NEURON.${slots ? '' : ' The SLOTS module is where the others come in.'}</p>${slots ? '' : add('EURO SLOTS', 'SLOTS')}
     ${[0, 1, 2, 3].filter(i => i !== k).map(i => { const op = patch.ops[i] || { type: 'OFF' }, kind = kindOf(op), into = link(patch, i, k), out = link(patch, k, i), a = into && into[2] === 1 ? Math.round(Math.abs(into[3]) / KEEP * 100) : 0;
       return `<fieldset class="cu-slot"><legend>Slot ${LETTER[i]}</legend><label class="cu-row"><span>Sound</span><select data-cu-kind="${i}">${option('', 'Off', !kind)}${WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('')}${designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('')}${kind === 'own' ? option('own', op.type, true) : ''}</select></label>${kind ? slide('Heard', 'level="' + i + '"', Math.round(op.level), 100, Math.round(op.level) + '%') + slide('Into the rack', 'into="' + i + '"', clamp(a, 0, 100), 100, a + '%')
         + `<label class="cu-row"><span>Rack does</span><select data-cu-mode="${i}">${MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join('')}</select>${out ? `<input type="range" min="1" max="100" value="${Math.abs(out[3])}" data-cu-amt="${i}" aria-label="How much">` : ''}</label>` : ''}</fieldset>`; }).join('')}
-    <p><a href="#/?track=${t + 1}&view=sound">Open Neural 9</a></p>
+    <p><a href="#/?track=${t + 1}&view=sound">Open NEURON</a></p>
     <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p><label class="cu-row"><span>Put it on</span><select data-cu-hang>${option('', 'Choose a track', true)}${s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')}</select></label>` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;

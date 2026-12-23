@@ -29,7 +29,7 @@ let makers = {
   "sung": "the singer: type the words",
   "spoken": "the reader: type the words",
   "built": "parts joined at their ports (docs/INSTRUMENT.md)",
-  "neural": "a whole Neural 9 sound",
+  "neural": "a whole NEURON sound",
 }
 
 let tree = [

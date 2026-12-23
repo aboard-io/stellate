@@ -2790,7 +2790,7 @@ body.is-sec-resizing {
   line-height: 1.25;
 }
 
-/* Inline Neural9 Workbench */
+/* Inline NEURON Workbench */
 .raw-n9-wrap {
   display: flex;
   align-items: stretch;
@@ -3044,6 +3044,29 @@ body.is-sec-resizing {
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 900;
+}
+
+.raw-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.raw-inline-cell:has(> .raw-kinds) {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.raw-kinds .p-btn {
+  min-width: 0;
+  min-height: 24px;
+  padding: 1px 2px;
+  font-size: 10px;
+}
+
+.raw-kinds .p-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .raw-sampler-bay {

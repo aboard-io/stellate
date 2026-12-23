@@ -1,6 +1,6 @@
 # EURORACK modules: things that are struck, blown and sung, as a few resonances each. A library (use "euro-systems"
 # brings them all). Their inputs have the names every model's have (docs/MODELLER.md): FORCE, PLACE, TENSION, SIZE,
-# DAMPING, PRESSURE. They are plain modal models made here; the fitted instruments are Neural 9's (NEURAL).
+# DAMPING, PRESSURE. They are plain modal models made here; the fitted instruments are NEURON's (NEURAL).
 use "euro"
 
 # A struck body: a short knock into resonances at RATIOS times the note, LOUD each, DULL how much sooner each one dies.

@@ -22,7 +22,7 @@ const SCALE_INTERVALS = {
 const VIEW_SPECS = [
   ['score', 'Notation & Piano Roll editor'],
   ['arrange', 'Song sections, scenes & chord timeline'],
-  ['sound', 'Neural9 & instrument sound designer'],
+  ['sound', 'The sound of each track'],
   ['mix', 'Mixer console, sends, EQ & master'],
   ['learn', 'Interactive theory, Ear & Play labs'],
   ['repl', 'Full SPL Console & System Browser'],
@@ -52,7 +52,8 @@ const CMD_SPECS = [
   { cmd: 'del', cat: 'COMPOSE', syntax: 'del', desc: 'Clear all notes from active pattern', example: 'del', takesArgs: false },
   { cmd: 'add', cat: 'COMPOSE', syntax: 'add <midi 0..127>', desc: 'Append a single MIDI note to active pattern', example: 'add 60', takesArgs: true },
   { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', desc: 'Set the active scene chord progression', example: 'chord C Am F G', takesArgs: true },
-  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', desc: 'Fuzzy-load a Neural9, model, or voice preset', example: 'preset SPEECH NARRATOR', takesArgs: true },
+  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [neuron|cube|sample|audio|studio|voice]', desc: 'Show or change the kind of sound on this track. It comes back to the last sound it had of that kind', example: 'kind cube', takesArgs: true },
+  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', desc: 'Load a sound by its name, or a part of it', example: 'preset SPEECH NARRATOR', takesArgs: true },
   { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <20..300>', desc: 'Set song tempo in beats per minute', example: 'bpm 122', takesArgs: true },
   { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', desc: 'Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar', example: 'tempo 5 90', takesArgs: true },
   { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', desc: 'Set global groove swing amount (50 straight .. 75 hard)', example: 'swing 58', takesArgs: true },
@@ -1569,6 +1570,16 @@ function create(host) {
     ctxPath.unshift({ kind: 'track', i: ti });
     host.setActiveTrack(ti);
   }
+  async function kindCmd(word, push) {
+    const K = host.kinds && host.kinds(), w = where(), id = String(word || '').trim().toUpperCase();
+    if (!w || !K) { push('err', 'No active track.'); return; }
+    const now = () => 'Track ' + trackLabel(w.ti) + ' is ' + K.kindOf(song(), w.ti) + ': ' + K.nameOf(song(), w.ti) + '.';
+    if (!id) { push('out', now()); return; }
+    if (!K.IDS.includes(id)) { push('err', 'The kinds are ' + K.IDS.join(', ').toLowerCase() + '.'); return; }
+    if (!K.can(w.tr, id)) { push('err', id + ' has no drum kits.'); return; }
+    if (K.kindOf(song(), w.ti) !== id && !await K.pick(w.ti, id)) { push('err', 'The sound could not be changed.'); return; }
+    push('out', now());
+  }
   function setMode(cmd, push) {
     const w = where();
     if (!w) { push('err', 'No active track.'); return; }
@@ -1637,7 +1648,7 @@ function create(host) {
       push('out', 'MIX: ls [tracks|scenes|presets] · in <track> [s <n>] [m <a-b>] · mute [t] · solo [t] · vol [t] <0..100> · pan [t] <-50..50>');
       push('out', 'TRACKS: track add mono bass · track rename acid · track remove · mono · poly');
       push('out', 'SECTIONS: section · section add 8 · section copy · section repeat · section move 3 · section remove');
-      push('out', 'SOUND: preset <query> (fuzzy-loads Neural9 / model preset)');
+      push('out', 'SOUND: preset <query> (loads a sound by its name) | kind <neuron|cube|sample|audio|studio|voice>');
       return;
     }
     if (topic === 'spl') {
@@ -2117,6 +2128,7 @@ function create(host) {
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'track' && /^(?:add|rename|remove)$/i.test(args[0] || '')) { editTrack(args[0].toLowerCase(), args.slice(1), push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }
+      if (cmd === 'kind') { await kindCmd(restStr, push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }
       if (cmd === 'mono' || cmd === 'poly') { setMode(cmd, push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }
       if (cmd === 'section') { sectionCmd(args, push); return { prefill: null, adjust: { kind: 'tempo' } }; }
       if (cmd === 'track') {
@@ -2421,7 +2433,7 @@ function create(host) {
     if (!cleanTrim) {
       const starters = [
         { label: '= c4 e g c5 | b4 g f d', insert: '= c4 e g c5 | b4 g f d', cat: 'PHRASE', desc: 'Write a quick melody' },
-        { label: 'preset ', insert: 'preset ', cat: 'SOUND', desc: 'Load Neural9 / voice / model preset' },
+        { label: 'preset ', insert: 'preset ', cat: 'SOUND', desc: 'Load a sound by its name' },
         { label: 'bpm ', insert: 'bpm ', cat: 'SESSION', desc: 'Set tempo (now ' + curBpm + ')' },
         { label: 'key ', insert: 'key ', cat: 'SESSION', desc: 'Set key/scale (now ' + si.keyName + ' ' + si.scaleName + ')' },
         { label: 'chord ', insert: 'chord ', cat: 'COMPOSE', desc: 'Set scene chord progression' },

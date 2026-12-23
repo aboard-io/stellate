@@ -22,7 +22,7 @@ let tutorial = {
     },
     {
       goal: "Choose the harpsichord",
-      ask: "Open the sound of the third track with the last of the four small buttons in its head. Press INIT and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
+      ask: "Open the sound of the third track with the last of the four small buttons in its head. Press SAMPLE, then the name under the six buttons, and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
       at: "#/?track=3&rows=3.sound", focus: ["sound 3", "sound menu"],
       check: {track: 3, sound: "Harpsichord, sampled"},
       recap: "A harpsichord plucks its strings, so every note is as loud as the next.",
@@ -43,7 +43,7 @@ let tutorial = {
     },
     {
       goal: "Choose the strings",
-      ask: "Open the sound of the fourth track. Press INIT, choose Strings, then Section, then String section, sampled.",
+      ask: "Open the sound of the fourth track. Press SAMPLE, then the name under the six buttons, and choose Strings, then Section, then String section, sampled.",
       at: "#/?track=4&rows=4.sound", focus: ["sound 4", "sound menu"],
       check: {track: 4, sound: "String section, sampled"},
       recap: "Strings hold a note, which the harpsichord cannot do.",
@@ -57,7 +57,7 @@ let tutorial = {
     },
     {
       goal: "Choose the cello",
-      ask: "Open the sound of the second track. Press INIT, choose Strings, then Cello, then Cello, sampled.",
+      ask: "Open the sound of the second track. Press SAMPLE, then the name under the six buttons, and choose Strings, then Cello, then Cello, sampled.",
       at: "#/?track=2&rows=2.sound", focus: ["sound 2", "sound menu"],
       check: {track: 2, sound: "Cello, sampled"},
       recap: "The cello takes the bass line, as it did in the small bands of the time.",

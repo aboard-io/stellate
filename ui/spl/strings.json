@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5280,
+ "count": 5282,
  "strings": [
   {
    "id": "001698d357",
@@ -207,6 +207,13 @@
    "text": "Low-pass gates close both brightness and volume together, giving electronic oscillators natural acoustic decay.",
    "at": [
     "studios/build-instrument:36 step(recap)"
+   ]
+  },
+  {
+   "id": "01c8c0791f",
+   "text": "Start again with a sound of four mixed voices",
+   "at": [
+    "libraries/ui-sound-src:28 p_btn(tip)"
    ]
   },
   {
@@ -427,7 +434,7 @@
    "id": "0327987a86",
    "text": "Toggle L3 → Z",
    "at": [
-    "libraries/ui-sound-src:61 p_btn(tip)"
+    "libraries/ui-sound-src:108 p_btn(tip)"
    ]
   },
   {
@@ -636,7 +643,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:152 map:label"
+    "libraries/ui-track-sound:165 map:label"
    ]
   },
   {
@@ -975,7 +982,7 @@
    "id": "071c9f376d",
    "text": "FOF formant grain synthesis (SE_FOF)",
    "at": [
-    "libraries/ui-sound-src:156 p_btn(tip)"
+    "libraries/ui-sound-src:203 p_btn(tip)"
    ]
   },
   {
@@ -3353,13 +3360,6 @@
    "max": 40
   },
   {
-   "id": "174c862ffe",
-   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Acoustic kit, then Power kit, sampled.",
-   "at": [
-    "tutorials/rock:18 map:ask"
-   ]
-  },
-  {
    "id": "174eb21ee7",
    "text": "Four steps down",
    "at": [
@@ -4056,7 +4056,7 @@
    "id": "1bfab6ade9",
    "text": "Cycle Vector XY Orbit",
    "at": [
-    "libraries/ui-sound-src:124 p_btn(tip)"
+    "libraries/ui-sound-src:171 p_btn(tip)"
    ]
   },
   {
@@ -4395,6 +4395,13 @@
    "text": "is cabled). MODE 0 transient, 1 cycling, 2 sustained while the pulse is held. In pairs (1 and 2, 3 and 4) QUAD 2 and",
    "at": [
     "libraries/west200-control:54 @module about"
+   ]
+  },
+  {
+   "id": "1e970f28de",
+   "text": "Open the sound of the second track. Press CUBE, then the name under the six buttons, and choose Bass, then Synth bass, then Fat saw bass.",
+   "at": [
+    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -5276,7 +5283,7 @@
    "id": "2420954e7f",
    "text": "Clear cross-mod matrix",
    "at": [
-    "libraries/ui-sound-src:138 p_btn(tip)"
+    "libraries/ui-sound-src:185 p_btn(tip)"
    ]
   },
   {
@@ -5420,7 +5427,7 @@
    "id": "24c7495688",
    "text": "Klatt formant & choir engine (SE_KLATT)",
    "at": [
-    "libraries/ui-sound-src:154 p_btn(tip)"
+    "libraries/ui-sound-src:201 p_btn(tip)"
    ]
   },
   {
@@ -5475,6 +5482,13 @@
    ]
   },
   {
+   "id": "251ad66732",
+   "text": "Enable NEURON voice ",
+   "at": [
+    "libraries/ui-sound-src:65 p_btn(tip)"
+   ]
+  },
+  {
    "id": "2522bfbfd8",
    "text": "Keep bar ",
    "at": [
@@ -5507,7 +5521,7 @@
    "id": "2531001441",
    "text": "Make the selected pad's sound another way",
    "at": [
-    "libraries/ui-sound-drums:48 p_menu(tip)"
+    "libraries/ui-sound-drums:49 p_menu(tip)"
    ]
   },
   {
@@ -5884,6 +5898,13 @@
    ]
   },
   {
+   "id": "2819475b0e",
+   "text": "Pick a ",
+   "at": [
+    "libraries/ui-track-sound:138 p_menu(tip)"
+   ]
+  },
+  {
    "id": "282ac7d918",
    "text": "Edit two bass lines, tap in drums and record filter moves as you play",
    "at": [
@@ -5955,13 +5976,6 @@
    "text": "Note Stretch 100% (Overlap)",
    "at": [
     "libraries/transform-lanes:37 map:title"
-   ]
-  },
-  {
-   "id": "2891c68665",
-   "text": "Open the sound of the second track. Press INIT, choose Bass, then Acid bass, then Acid bass again.",
-   "at": [
-    "tutorials/acid:53 map:ask"
    ]
   },
   {
@@ -6526,13 +6540,6 @@
    ]
   },
   {
-   "id": "2bdb9edf9c",
-   "text": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
-   "at": [
-    "libraries/euro-cube:105 @module about"
-   ]
-  },
-  {
    "id": "2bde101117",
    "text": "Spread",
    "at": [
@@ -6720,6 +6727,13 @@
    "max": 40
   },
   {
+   "id": "2d1f9bf643",
+   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press NEURON, then the name under the six buttons, and choose Electronic kit, then Club kit.",
+   "at": [
+    "tutorials/acid:18 map:ask"
+   ]
+  },
+  {
    "id": "2d2705642d",
    "text": "Add pan lane",
    "at": [
@@ -6903,7 +6917,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:128 p_btn(tip)"
+    "libraries/ui-track-sound:144 p_btn(tip)"
    ]
   },
   {
@@ -7616,7 +7630,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:182 p_btn(tip)"
+    "libraries/ui-sound-src:229 p_btn(tip)"
    ]
   },
   {
@@ -7896,7 +7910,7 @@
    "id": "340304913a",
    "text": "Click to cycle LFO → Vector Y · Or drop any LFO here",
    "at": [
-    "libraries/ui-sound-src:116 map:title"
+    "libraries/ui-sound-src:163 map:title"
    ]
   },
   {
@@ -9190,7 +9204,7 @@
    "id": "3ba3c5d7d9",
    "text": "Audition selected pad",
    "at": [
-    "libraries/ui-sound-drums:47 p_btn(tip)"
+    "libraries/ui-sound-drums:48 p_btn(tip)"
    ]
   },
   {
@@ -9220,6 +9234,13 @@
    "text": "Two operators in simple ratios, clear and long.",
    "at": [
     "presets/mallets:263 map:about"
+   ]
+  },
+  {
+   "id": "3be931e0d7",
+   "text": "Open the sound of the fourth track. Press SAMPLE, then the name under the six buttons, and choose Strings, then Section, then String section, sampled.",
+   "at": [
+    "tutorials/minuet:46 map:ask"
    ]
   },
   {
@@ -10304,7 +10325,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:183 p_btn(tip)"
+    "libraries/ui-sound-src:230 p_btn(tip)"
    ]
   },
   {
@@ -10751,7 +10772,7 @@
    "id": "468bde9f5b",
    "text": "UNI",
    "at": [
-    "libraries/ui-sound-src:45 map:label"
+    "libraries/ui-sound-src:92 map:label"
    ]
   },
   {
@@ -10909,6 +10930,13 @@
    ]
   },
   {
+   "id": "47b4d01b25",
+   "text": " sound",
+   "at": [
+    "libraries/ui-track-sound:138 p_menu(tip)"
+   ]
+  },
+  {
    "id": "47f267f8d0",
    "text": ": a place is [x, y, z], each 0 to 127, not ",
    "at": [
@@ -10934,13 +10962,6 @@
    "text": "Squelch",
    "at": [
     "studios/breaks-resample:18 knobrange(label)"
-   ]
-  },
-  {
-   "id": "48157f2a35",
-   "text": "Edit Neural9 voice ",
-   "at": [
-    "libraries/ui-sound-src:18 p_btn(tip)"
    ]
   },
   {
@@ -11226,9 +11247,9 @@
    "at": [
     "libraries/euro-voices:7 pot(label)",
     "libraries/euro:76 pot(label)",
-    "libraries/ui-sound-drums:54 map:label",
+    "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:149 map:label"
+    "libraries/ui-track-sound:162 map:label"
    ]
   },
   {
@@ -12389,13 +12410,6 @@
    ]
   },
   {
-   "id": "5183428495",
-   "text": "Open the sound of the fourth track. Press INIT, choose Strings, then Section, then String section, sampled.",
-   "at": [
-    "tutorials/minuet:46 map:ask"
-   ]
-  },
-  {
    "id": "518f444d73",
    "text": "Click the KEYS clip in section 2. Open PATTERN and choose Duplicate the pattern, so the change stays in this section. Then open PATTERN again and choose Clear the pattern.",
    "at": [
@@ -12634,7 +12648,7 @@
    "id": "52e1a9bf51",
    "text": "Sync lyrics across track notes",
    "at": [
-    "libraries/ui-sound-src:164 p_btn(tip)"
+    "libraries/ui-sound-src:211 p_btn(tip)"
    ]
   },
   {
@@ -12939,6 +12953,13 @@
    ]
   },
   {
+   "id": "554c8ccfe8",
+   "text": "Pick NEURON Morph Core B",
+   "at": [
+    "libraries/ui-sound-src:75 p_menu(tip)"
+   ]
+  },
+  {
    "id": "55551d89a3",
    "text": "Short hard bars.",
    "at": [
@@ -13092,7 +13113,7 @@
    "id": "56b47dd81e",
    "text": "Open VOX-ML v4 Voice Lab",
    "at": [
-    "libraries/ui-sound-src:165 p_btn(tip)"
+    "libraries/ui-sound-src:212 p_btn(tip)"
    ]
   },
   {
@@ -13189,7 +13210,7 @@
    "id": "5704e53def",
    "text": "Play the sample backwards",
    "at": [
-    "libraries/ui-track-sound:164 p_btn(tip)"
+    "libraries/ui-sound-src:42 p_btn(tip)"
    ]
   },
   {
@@ -14381,7 +14402,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:137 p_btn(tip)"
+    "libraries/ui-track-sound:149 p_btn(tip)"
    ]
   },
   {
@@ -14395,7 +14416,7 @@
    "id": "5e770d5edd",
    "text": "Toggle L1 → X",
    "at": [
-    "libraries/ui-sound-src:59 p_btn(tip)"
+    "libraries/ui-sound-src:106 p_btn(tip)"
    ]
   },
   {
@@ -14410,7 +14431,7 @@
    "id": "5e8abbee67",
    "text": "Toggle Vector XY 4-voice morph",
    "at": [
-    "libraries/ui-sound-src:123 p_btn(tip)"
+    "libraries/ui-sound-src:170 p_btn(tip)"
    ]
   },
   {
@@ -14449,6 +14470,14 @@
    ]
   },
   {
+   "id": "5eb553d15b",
+   "text": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
+   "at": [
+    "racks/eurorack-nine-in-a-case:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5eb84a6aea",
    "text": "A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END.",
    "at": [
@@ -14460,6 +14489,13 @@
    "text": "Strings tuned to the song's key that ring along.",
    "at": [
     "presets/fx:195 map:about"
+   ]
+  },
+  {
+   "id": "5ec9ade859",
+   "text": "The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.",
+   "at": [
+    "libraries/euro-cube:105 @module about"
    ]
   },
   {
@@ -14863,7 +14899,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:184 p_btn(tip)"
+    "libraries/ui-sound-src:231 p_btn(tip)"
    ]
   },
   {
@@ -14996,13 +15032,6 @@
    "text": "One key plays a major triad on three chip pulses.",
    "at": [
     "presets/chip:17 map:about"
-   ]
-  },
-  {
-   "id": "624893e307",
-   "text": "Switch track to 4-voice Neural9 synth",
-   "at": [
-    "libraries/ui-track-sound:140 p_btn(tip)"
    ]
   },
   {
@@ -16314,7 +16343,7 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
-    "libraries/ui-sound-src:48 map:label",
+    "libraries/ui-sound-src:95 map:label",
     "studios/bandstand-live:23 track_knob(label)",
     "studios/bandstand-live:24 track_knob(label)",
     "studios/bandstand-live:29 track_knob(label)",
@@ -16958,7 +16987,7 @@
    "id": "6df9f1ea29",
    "text": "Turn off voice ",
    "at": [
-    "libraries/ui-sound-src:25 p_btn(tip)"
+    "libraries/ui-sound-src:72 p_btn(tip)"
    ]
   },
   {
@@ -17536,7 +17565,7 @@
    "id": "7196e7c29d",
    "text": "START",
    "at": [
-    "libraries/ui-track-sound:167 map:label"
+    "libraries/ui-sound-src:45 map:label"
    ]
   },
   {
@@ -17645,6 +17674,13 @@
    "text": "Let peaks through and turn down the sound between them. Hold the gate open for 15 ms after a peak.",
    "at": [
     "effects/noise-gate:6 about"
+   ]
+  },
+  {
+   "id": "72046b1420",
+   "text": "Open the sound of the third track with the last of the four small buttons in its head. Press SAMPLE, then the name under the six buttons, and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
+   "at": [
+    "tutorials/minuet:25 map:ask"
    ]
   },
   {
@@ -17958,6 +17994,13 @@
    "text": "Drag bars to apply ",
    "at": [
     "libraries/ui-modals-d:62 map:title"
+   ]
+  },
+  {
+   "id": "746f723028",
+   "text": "Open the sound of the third track. Press SAMPLE, then the name under the six buttons, and choose Guitar, then Electric guitar, then Driven guitar, sampled.",
+   "at": [
+    "tutorials/rock:53 map:ask"
    ]
   },
   {
@@ -18668,7 +18711,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:181 p_menu(tip)"
+    "libraries/ui-sound-src:228 p_menu(tip)"
    ]
   },
   {
@@ -18858,7 +18901,7 @@
    "id": "7a4541e764",
    "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them",
    "at": [
-    "libraries/ui-sound-src:65 p_cube(tip)"
+    "libraries/ui-sound-src:112 p_cube(tip)"
    ]
   },
   {
@@ -19176,7 +19219,7 @@
    "id": "7d74f1b2e5",
    "text": "Click to cycle LFO → Vector X · Or drop any LFO here",
    "at": [
-    "libraries/ui-sound-src:109 map:title"
+    "libraries/ui-sound-src:156 map:title"
    ]
   },
   {
@@ -20475,6 +20518,13 @@
    ]
   },
   {
+   "id": "86ececa15a",
+   "text": "Open the sound of the second track. Press CUBE, then the name under the six buttons, and choose Bass, then Acid bass, then Acid bass again.",
+   "at": [
+    "tutorials/acid:53 map:ask"
+   ]
+  },
+  {
    "id": "8702bc5710",
    "text": "A vowel made of sine bursts, open.",
    "at": [
@@ -21152,6 +21202,13 @@
    ]
   },
   {
+   "id": "8b51a992b0",
+   "text": "Pick NEURON Core A",
+   "at": [
+    "libraries/ui-sound-src:74 p_menu(tip)"
+   ]
+  },
+  {
    "id": "8b54784a4c",
    "text": "The music ducks for a moment every four bars.",
    "at": [
@@ -21380,6 +21437,13 @@
    "text": "STG",
    "at": [
     "studios/harmony-lab:38 tab(label)"
+   ]
+  },
+  {
+   "id": "8cac891f10",
+   "text": "Edit NEURON voice ",
+   "at": [
+    "libraries/ui-sound-src:65 p_btn(tip)"
    ]
   },
   {
@@ -21632,7 +21696,7 @@
    "id": "8e59e76bbc",
    "text": "STRIKE",
    "at": [
-    "libraries/ui-sound-src:46 map:label"
+    "libraries/ui-sound-src:93 map:label"
    ]
   },
   {
@@ -21661,13 +21725,6 @@
    "text": "SNARE",
    "at": [
     "studios/ear:19 drumhit(label)"
-   ]
-  },
-  {
-   "id": "8ebb3f58f8",
-   "text": "Open the sound of the third track with the last of the four small buttons in its head. Press INIT and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
-   "at": [
-    "tutorials/minuet:25 map:ask"
    ]
   },
   {
@@ -22418,6 +22475,13 @@
    ]
   },
   {
+   "id": "93886420f1",
+   "text": "Pick NEURON model / voice",
+   "at": [
+    "libraries/ui-sound-src:76 p_menu(tip)"
+   ]
+  },
+  {
    "id": "93888f1a84",
    "text": "A string from a thread to a rod. Join a HAMMER, a BOW or a REED to CONTACT, and BRIDGE OUT to a BODY or WOOD.",
    "at": [
@@ -22961,10 +23025,10 @@
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
-    "libraries/ui-sound-drums:56 map:label",
-    "libraries/ui-sound-src:44 map:label",
+    "libraries/ui-sound-drums:57 map:label",
+    "libraries/ui-sound-src:91 map:label",
     "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:151 map:label",
+    "libraries/ui-track-sound:164 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -23368,13 +23432,6 @@
    ]
   },
   {
-   "id": "98b87260c8",
-   "text": "Pick Neural9 model / voice",
-   "at": [
-    "libraries/ui-sound-src:29 p_menu(tip)"
-   ]
-  },
-  {
    "id": "98d391f3ea",
    "text": "Clover",
    "at": [
@@ -23535,7 +23592,7 @@
    "id": "99b08c82cf",
    "text": "Open Samples Hub",
    "at": [
-    "libraries/ui-track-sound:169 p_btn(tip)"
+    "libraries/ui-sound-src:47 p_btn(tip)"
    ]
   },
   {
@@ -23844,7 +23901,7 @@
    "id": "9bd4fbb3f2",
    "text": "BRIGHT",
    "at": [
-    "libraries/ui-sound-src:47 map:label"
+    "libraries/ui-sound-src:94 map:label"
    ]
   },
   {
@@ -24384,7 +24441,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:129 p_btn(tip)"
+    "libraries/ui-track-sound:145 p_btn(tip)"
    ]
   },
   {
@@ -24728,7 +24785,7 @@
    "id": "a206224330",
    "text": "MATTER",
    "at": [
-    "libraries/ui-sound-src:43 map:label"
+    "libraries/ui-sound-src:90 map:label"
    ]
   },
   {
@@ -24900,7 +24957,7 @@
    "id": "a2d70cff49",
    "text": "Random 3D Wavecube",
    "at": [
-    "libraries/ui-sound-src:63 p_btn(tip)"
+    "libraries/ui-sound-src:110 p_btn(tip)"
    ]
   },
   {
@@ -24958,13 +25015,6 @@
    "text": "Light",
    "at": [
     "pictures/solid:6 slider(label)"
-   ]
-  },
-  {
-   "id": "a37121c028",
-   "text": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
-   "at": [
-    "libraries/euro-units:173 @module about"
    ]
   },
   {
@@ -25927,6 +25977,13 @@
    ]
   },
   {
+   "id": "a9ff3cdb77",
+   "text": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
+   "at": [
+    "libraries/euro-units:173 @module about"
+   ]
+  },
+  {
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
@@ -25945,7 +26002,7 @@
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
-    "libraries/ui-sound-drums:46 p_menu(tip)"
+    "libraries/ui-sound-drums:47 p_menu(tip)"
    ]
   },
   {
@@ -25983,7 +26040,7 @@
    "id": "aa6b59b699",
    "text": "Sung vowel cube engine (SE_CUBE)",
    "at": [
-    "libraries/ui-sound-src:157 p_btn(tip)"
+    "libraries/ui-sound-src:204 p_btn(tip)"
    ]
   },
   {
@@ -26144,7 +26201,7 @@
    "id": "abe9faea76",
    "text": "MORPH",
    "at": [
-    "libraries/ui-sound-src:42 map:label"
+    "libraries/ui-sound-src:89 map:label"
    ]
   },
   {
@@ -26203,6 +26260,13 @@
     "wipes/226-chequerboard:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ac3294c320",
+   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press SAMPLE, then the name under the six buttons, and choose Acoustic kit, then Power kit, sampled.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
   },
   {
    "id": "ac46577e02",
@@ -26565,13 +26629,6 @@
    ]
   },
   {
-   "id": "aeddc2e3c5",
-   "text": "Open the sound of the second track. Press INIT, choose Strings, then Cello, then Cello, sampled.",
-   "at": [
-    "tutorials/minuet:60 map:ask"
-   ]
-  },
-  {
    "id": "aeef5f15ec",
    "text": "Speed %",
    "at": [
@@ -26873,6 +26930,13 @@
    ]
   },
   {
+   "id": "b0c4a7c47d",
+   "text": "Record, add a sound file, and edit the clips",
+   "at": [
+    "libraries/ui-track-sound:141 p_btn(tip)"
+   ]
+  },
+  {
    "id": "b0ca39df15",
    "text": "Jump to ",
    "at": [
@@ -27119,7 +27183,7 @@
    "id": "b2becf50d6",
    "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them · Dbl-click: center",
    "at": [
-    "libraries/ui-sound-src:187 p_cube(tip)"
+    "libraries/ui-sound-src:234 p_cube(tip)"
    ]
   },
   {
@@ -27194,14 +27258,6 @@
    "at": [
     "studios/drum-and-bass:132 step(recap)"
    ]
-  },
-  {
-   "id": "b30d9c45e0",
-   "text": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.",
-   "at": [
-    "racks/eurorack-nine-in-a-case:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "b30edbd210",
@@ -27415,7 +27471,7 @@
    "id": "b410931075",
    "text": "TUNE",
    "at": [
-    "libraries/ui-sound-src:49 map:label"
+    "libraries/ui-sound-src:96 map:label"
    ]
   },
   {
@@ -27645,7 +27701,7 @@
    "id": "b4fb6a6833",
    "text": "Articulatory vocal tract tube (SE_TUBE)",
    "at": [
-    "libraries/ui-sound-src:155 p_btn(tip)"
+    "libraries/ui-sound-src:202 p_btn(tip)"
    ]
   },
   {
@@ -28498,7 +28554,7 @@
    "id": "baf651cf79",
    "text": "Toggle 3D Wavecube sweep",
    "at": [
-    "libraries/ui-sound-src:62 p_btn(tip)"
+    "libraries/ui-sound-src:109 p_btn(tip)"
    ]
   },
   {
@@ -29205,13 +29261,6 @@
    ]
   },
   {
-   "id": "c065d7365c",
-   "text": "Pick Neural9 Morph Core B",
-   "at": [
-    "libraries/ui-sound-src:28 p_menu(tip)"
-   ]
-  },
-  {
    "id": "c06d1f281b",
    "text": "A recorded electric bass played with the fingers.",
    "at": [
@@ -29338,7 +29387,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:147 p_menu(tip)"
+    "libraries/ui-track-sound:160 p_menu(tip)"
    ]
   },
   {
@@ -29404,7 +29453,7 @@
    "id": "c15c68ee69",
    "text": " (Click to patch)",
    "at": [
-    "libraries/ui-sound-src:89 map:title"
+    "libraries/ui-sound-src:136 map:title"
    ]
   },
   {
@@ -30204,13 +30253,6 @@
    ]
   },
   {
-   "id": "c7a8c61b84",
-   "text": "Open the sound of the second track. Press INIT, choose Bass, then Synth bass, then Fat saw bass.",
-   "at": [
-    "tutorials/rock:67 map:ask"
-   ]
-  },
-  {
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
@@ -30300,7 +30342,7 @@
    "id": "c824233da1",
    "text": "Cycle choir voices (1–4 singers)",
    "at": [
-    "libraries/ui-sound-src:161 p_btn(tip)"
+    "libraries/ui-sound-src:208 p_btn(tip)"
    ]
   },
   {
@@ -30366,13 +30408,6 @@
     "racks/cabinet-15:6 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c8c7727a23",
-   "text": "Pick instrument, model, voice, or kit",
-   "at": [
-    "libraries/ui-track-sound:132 p_menu(tip)"
-   ]
   },
   {
    "id": "c8c98d22c0",
@@ -30627,7 +30662,7 @@
    "id": "ca59b702d1",
    "text": "PAD LEVEL",
    "at": [
-    "libraries/ui-sound-drums:57 map:label"
+    "libraries/ui-sound-drums:58 map:label"
    ]
   },
   {
@@ -31708,7 +31743,7 @@
    "id": "d109f4356e",
    "text": "Toggle L2 → Y",
    "at": [
-    "libraries/ui-sound-src:60 p_btn(tip)"
+    "libraries/ui-sound-src:107 p_btn(tip)"
    ]
   },
   {
@@ -32307,7 +32342,7 @@
    "id": "d47acda24f",
    "text": "Pick singer voice character",
    "at": [
-    "libraries/ui-sound-src:160 p_menu(tip)"
+    "libraries/ui-sound-src:207 p_menu(tip)"
    ]
   },
   {
@@ -32597,6 +32632,13 @@
    "text": "Put a note just before a slide. Try step.slide s=2 on the third step and step.accent s=5 on the sixth.",
    "at": [
     "courses/bass:153 card(text)"
+   ]
+  },
+  {
+   "id": "d62a02d8d1",
+   "text": "Open the sound of the second track. Press SAMPLE, then the name under the six buttons, and choose Strings, then Cello, then Cello, sampled.",
+   "at": [
+    "tutorials/minuet:60 map:ask"
    ]
   },
   {
@@ -33096,7 +33138,7 @@
    "id": "d975c95cce",
    "text": "Drag puck to morph voices A / B / C / D · Drop LFO here to modulate X/Y",
    "at": [
-    "libraries/ui-sound-src:126 map:title"
+    "libraries/ui-sound-src:173 map:title"
    ]
   },
   {
@@ -33504,7 +33546,7 @@
    "id": "dc098dc1f8",
    "text": "Audition vocal lyric phrase",
    "at": [
-    "libraries/ui-sound-src:163 p_btn(tip)"
+    "libraries/ui-sound-src:210 p_btn(tip)"
    ]
   },
   {
@@ -33959,13 +34001,6 @@
     "pictures/80-coast:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "df0c8474da",
-   "text": "Open the sound of the third track. Press INIT, choose Guitar, then Electric guitar, then Driven guitar, sampled.",
-   "at": [
-    "tutorials/rock:53 map:ask"
-   ]
   },
   {
    "id": "df0d00144b",
@@ -35480,13 +35515,6 @@
    ]
   },
   {
-   "id": "e972ab9206",
-   "text": "Pick Neural9 Core A",
-   "at": [
-    "libraries/ui-sound-src:27 p_menu(tip)"
-   ]
-  },
-  {
    "id": "e98c71b038",
    "text": "Drop it on the one",
    "at": [
@@ -35907,17 +35935,10 @@
    ]
   },
   {
-   "id": "ebc9f7bcb0",
-   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Electronic kit, then Club kit.",
-   "at": [
-    "tutorials/acid:18 map:ask"
-   ]
-  },
-  {
    "id": "ebd1f628d7",
    "text": "Measured lyric singing engine (SE_SUNG)",
    "at": [
-    "libraries/ui-sound-src:153 p_btn(tip)"
+    "libraries/ui-sound-src:200 p_btn(tip)"
    ]
   },
   {
@@ -35997,7 +36018,7 @@
    "id": "ec880efb64",
    "text": "Toggle Spoken Speech vs Sung style",
    "at": [
-    "libraries/ui-sound-src:162 p_btn(tip)"
+    "libraries/ui-sound-src:209 p_btn(tip)"
    ]
   },
   {
@@ -36232,7 +36253,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:185 p_btn(tip)"
+    "libraries/ui-sound-src:232 p_btn(tip)"
    ]
   },
   {
@@ -37099,9 +37120,9 @@
    "id": "f453c2f4a4",
    "text": "RESONANCE",
    "at": [
-    "libraries/ui-sound-drums:55 map:label",
+    "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:150 map:label"
+    "libraries/ui-track-sound:163 map:label"
    ]
   },
   {
@@ -37290,7 +37311,7 @@
    "id": "f55a9145e1",
    "text": "Neural voice engine (SE_VOX_ML)",
    "at": [
-    "libraries/ui-sound-src:152 p_btn(tip)"
+    "libraries/ui-sound-src:199 p_btn(tip)"
    ]
   },
   {
@@ -37438,13 +37459,6 @@
    ]
   },
   {
-   "id": "f64d2e5829",
-   "text": "Enable Neural9 voice ",
-   "at": [
-    "libraries/ui-sound-src:18 p_btn(tip)"
-   ]
-  },
-  {
    "id": "f6793d08b3",
    "text": "A reed on a narrow cone.",
    "at": [
@@ -37587,7 +37601,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:128 p_btn(tip)"
+    "libraries/ui-track-sound:144 p_btn(tip)"
    ]
   },
   {

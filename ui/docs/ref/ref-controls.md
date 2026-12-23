@@ -125,10 +125,15 @@ Table: Controls: the sound of a melodic track
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Instrument** | Button | Opens the list of sounds. The button shows the sound in use. |
+| **NEURON** | Button | Makes the track NEURON, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **CUBE** | Button | Makes the track CUBE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **SAMPLE** | Button | Makes the track SAMPLE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **AUDIO** | Button | Makes the track AUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **STUDIO** | Button | Makes the track STUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **VOICE** | Button | Makes the track VOICE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **Sound** | Button | Opens the list of sounds of the lit kind. The button shows the sound in use. |
 | **PLAY** | Button | Plays middle C with the sound. |
 | **MONO** | Button | Switches between one note at a time and chords. The button says "MONO" or "POLY". |
-| **N9 SYNTH** | Button | Replaces the sound with a synthesizer of four mixed models. |
 | **Wave set** | Button | Chooses the set of waves that the operator reads. |
 | **X** | Button | Lets the first LFO move the place in the direction X. It goes on, then on in reverse, then off. |
 | **Y** | Button | Lets the second LFO move the place in the direction Y. It goes on, then on in reverse, then off. |
@@ -151,11 +156,11 @@ Table: Controls: the sound of a melodic track
 | **START** | 0 to 99 % | Sets the place in the sample where the sound begins. |
 | **BROWSE 90S / ARCHIVE** | Button | Opens the list of samples. |
 
-## The four models of a Neural 9 sound
+## The four models of a NEURON sound
 
-These controls take the place of the cube after you press N9 SYNTH or choose a Neural 9 sound.
+These controls take the place of the cube when the track has a NEURON sound of mixed voices.
 
-Table: Controls: the four models of a neural 9 sound
+Table: Controls: the four models of a neuron sound
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -187,9 +192,12 @@ Table: Controls: the sound of a drum track
 
 | Control | Range | Function |
 | --- | --- | --- |
+| **NEURON** | Button | Makes the drum track NEURON, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **SAMPLE** | Button | Makes the drum track SAMPLE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
+| **AUDIO** | Button | Makes the drum track AUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay. |
 | **Kit** | Button | Chooses the sounds of all the pads. |
 | **HIT PAD** | Button | Plays the selected pad. |
-| **MAKE IT WITH** | Button | Replaces the pad with a recorded drum or a Neural 9 model. |
+| **MAKE IT WITH** | Button | Replaces the pad with a recorded drum or a NEURON model. |
 | **Pad name** | Button | Selects the pad and plays it. |
 | **TUNE** | -24 to 24 semitones | Moves the pitch of the pad. |
 | **DECAY** | 10 to 4000 ms | Sets how long the pad rings. |

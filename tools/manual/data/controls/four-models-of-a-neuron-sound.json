@@ -1,12 +1,12 @@
 {
- "title": "The four models of a Neural 9 sound",
- "about": "These controls take the place of the cube after you press N9 SYNTH or choose a Neural 9 sound.",
+ "title": "The four models of a NEURON sound",
+ "about": "These controls take the place of the cube when the track has a NEURON sound of mixed voices.",
  "controls": [
-  {"name": "A, B, C and D", "about": "Selects one of the four voices of the sound, and turns it on if it is off.", "tip": "Edit Neural9 voice"},
+  {"name": "A, B, C and D", "about": "Selects one of the four voices of the sound, and turns it on if it is off.", "tip": "Edit NEURON voice"},
   {"name": "Turn off voice", "about": "Turns off the selected voice.", "tip": "Turn off voice"},
-  {"name": "A:", "about": "Chooses the first model of the voice.", "tip": "Pick Neural9 Core A"},
-  {"name": "B:", "about": "Chooses the second model, which MORPH moves to.", "tip": "Pick Neural9 Morph Core B"},
-  {"name": "Model", "about": "Chooses a ready setting of the first model.", "tip": "Pick Neural9 model / voice"},
+  {"name": "A:", "about": "Chooses the first model of the voice.", "tip": "Pick NEURON Core A"},
+  {"name": "B:", "about": "Chooses the second model, which MORPH moves to.", "tip": "Pick NEURON Morph Core B"},
+  {"name": "Model", "about": "Chooses a ready setting of the first model.", "tip": "Pick NEURON model / voice"},
   {"name": "MORPH", "range": "0 to 127", "about": "Moves the sound from the first model to the second.", "tip": "MORPH:"},
   {"name": "MATTER", "range": "0 to 127", "about": "Changes the material that the model behaves like.", "tip": "MATTER:"},
   {"name": "DRIVE", "range": "0 to 127", "about": "Sets how hard the model is driven.", "tip": "DRIVE:"},

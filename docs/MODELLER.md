@@ -1,6 +1,6 @@
 # The modeller, rebuilt
 
-Asked for on 22 December 2026: rebuild the modeller and Neural 9 to allow for everything in [the modelling plan](MODELING-PLAN.md), before more instruments are made. This is the design. Section 7 says what must be shown to work.
+Asked for on 22 December 2026: rebuild the modeller and NEURON to allow for everything in [the modelling plan](MODELING-PLAN.md), before more instruments are made. This is the design. Section 7 says what must be shown to work.
 
 ## 1. What stands in the way now
 
@@ -13,7 +13,7 @@ There are two modellers, and each has what the other lacks.
 | Input while sounding | one number a sample (`Tick(mem, pm)`), and `Ctl` once a block | one number for modulation, one for excitation |
 | Memory | 4,096 floats and 2,048 bytes, the same for all | a pool built when the song loads |
 
-Neural 9 joins four operators with a matrix of six modes. Every one is a one-way signal, one sample late. So nothing an operator does can push back on another, which is what makes a reed play a pipe or a string shake a bridge.
+NEURON joins four operators with a matrix of six modes. Every one is a one-way signal, one sample late. So nothing an operator does can push back on another, which is what makes a reed play a pipe or a string shake a bridge.
 
 Three more limits:
 
@@ -47,7 +47,7 @@ A legato note takes over its player. A new note on a free player starts from res
 
 A player turns notes, velocity, MPE, lanes and phrase marks into movements over time: bow speed and force, breath, lip, tongue, hand. It is a part like any other, so its movements can be modulated, recorded, drawn, or learned from measured playing. The engine stream turns MIDI and MPE into one value set for each note (`bend`, `press`, `slide`, `lift`, and their rate of change). The player reads that and nothing below it.
 
-## 5. Neural 9
+## 5. NEURON
 
 - **Any model in any slot**, with all its inputs as destinations.
 - **Two kinds of cable.** A signal, as now, from any output to any input. A joint, which is two-way and solved within the sample, between two ports.
@@ -56,16 +56,16 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 - **Everything can move during a note**, including size, material and shape. When a stored length or stiffness changes, the energy is accounted for, so growing a body cannot make it louder for nothing.
 - One new format for patches and codes. The shipped presets, songs and demos are converted to it once, and the old readers are deleted.
 
-### Neural 9 keeps changing
+### NEURON keeps changing
 
-Neural 9 is never finished and never frozen. Any stream may improve it. While the rebuild is under way, changes go through the `modeller` branch so that two people do not rewrite one file.
+NEURON is never finished and never frozen. Any stream may improve it. While the rebuild is under way, changes go through the `modeller` branch so that two people do not rewrite one file.
 
 Its patch is also something that moves. Cables, amounts, joints and even which model sits in a slot can change while a note sounds, by crossfade, with no click.
 
 Ideas to build, best first:
 
-1. **A cube of patches.** Eight corners, each a whole Neural 9 patch. The place in the cube is the sound, a path through it is a performance, and an MPE finger moves its own note through it.
-2. **A rack in a slot, and Neural 9 as a module.** Either can hold the other, to a set depth.
+1. **A cube of patches.** Eight corners, each a whole NEURON patch. The place in the cube is the sound, a path through it is a performance, and an MPE finger moves its own note through it.
+2. **A rack in a slot, and NEURON as a module.** Either can hold the other, to a set depth.
 3. **A cube as a body.** X is size, Y is material, Z is shape. A cello becomes a bell becomes a room while it is bowed.
 4. **A patch that listens.** Another track, a kick or a voice sets where the patch is. The bass moves toward metal when the snare hits.
 5. **Growth.** From one patch, make eight neighbours to hear, keep one, and go again. The kept ones are the corners of a cube.
@@ -84,7 +84,7 @@ Ideas to build, best first:
 ## 7. Done when these work
 
 1. Every shipped preset, song and demo plays on the new modeller: in tune, at its level, not silent. A changed sound is measured against its recording, where there is one, and is no further from it.
-2. A new model can be added in one file and a line in a list, and appears in the editor, SPL, Neural 9 and the fitter.
+2. A new model can be added in one file and a line in a list, and appears in the editor, SPL, NEURON and the fitter.
 3. A reed plays a fitted cello string, two-way, in tune over two octaves.
 4. A shout drives a piano's open strings, shared by all voices, and costs one set of strings.
 5. A drum's shell grows to twice its size within a note, with no jump and no gained energy.
@@ -97,7 +97,7 @@ Ideas to build, best first:
 
 1. The declaration, and all present kinds moved to it.
 2. Memory by need, and the three lives.
-3. Neural 9's cables: signals to named inputs, then joints.
+3. NEURON's cables: signals to named inputs, then joints.
 4. Ports opened: BUILT first, then cello, piano, guitar, reeds, brass, struck.
 5. The player, with MPE.
 6. Moving bodies.

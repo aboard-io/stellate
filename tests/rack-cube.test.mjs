@@ -1,6 +1,6 @@
 // A rack as a cube (ui/os/core/rack-cube.js, rack-passes.js, docs/RACK-CUBE.md): eight patches at its corners, each heard as
 // itself and mixed between; the key's pressure and wheel as voltages; another track's sound in a rack; the other slots of
-// its Neural 9 in it.
+// its NEURON in it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { A, Doc, Hosts, M, MC, O, Passes, R, SR, clone, engine, file, init, lib, peak, pitchOf, rms } from './hosts-kit.mjs';

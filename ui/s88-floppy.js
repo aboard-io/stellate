@@ -969,7 +969,7 @@ function drawFloppyShell(ctx, song, meta) {
   ctx.fillText('STELLATE 88', 432, 134, 260);
   ctx.fillStyle = '#4a5363';
   ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('NEURAL9 · OPTICAL SOFTSTRIP DISK', 432, 160, 260);
+  ctx.fillText('NEURON · OPTICAL SOFTSTRIP DISK', 432, 160, 260);
   ctx.fillStyle = '#5c6678';
   ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText('S88B1 · REED-SOLOMON GF(256)', 432, 182, 260);

@@ -188,8 +188,8 @@ X.write = (song, o = {}) => {
     return (l.includes('\n') ? '  # ' + (sc.name || '') + '\n' + l : l + ' # ' + (sc.name || '')) + '\n'; }).join('') + ']', '');
   const sounds = /** @type {string[]} */ ([]), vars = /** @type {string[]} */ ([]), modeName = (/** @type {number} */ m) => Object.keys(MODES).find(k => MODES[k] === m) || m;
   tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
-    const { patch, kit, sounds: other, patterns, mode, name: called, ...mix } = t, drums = mode === 3, id = name(called, 'track');
-    vars.push(id);
+    const { patch, kit, sounds: other, patterns, mode, name: called, kindWas, ...mix } = t, drums = mode === 3, id = name(called, 'track');
+    vars.push(id); void kindWas; // (what it was before is no part of the song's text)
     const top = less(mix, trackBase(i, mode)), kind = drums ? 'drums' : 'pitch';
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';
     for (const p of patterns) {

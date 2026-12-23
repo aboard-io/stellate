@@ -56,6 +56,7 @@ Table: Sound commands
 
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
+| `kind` | `kind [neuron/cube/sample/audio/studio/voice]` | Shows the kind of sound of the current track, or changes it. The track gets the last sound it had of that kind, and its notes stay. | `kind cube` |
 | `preset` | `preset <name>` | Loads the first sound whose name is or contains the text, on the current track. | `preset SPEECH NARRATOR` |
 | `cutoff` | `cutoff [0..127 ...] / cutoff off` | Writes a lane that holds the filter cutoff at a value, or sweeps it through several. | `cutoff 20 110` |
 | `mono` | `mono` | Makes the current track play one note at a time, so slides can glide. | `mono` |

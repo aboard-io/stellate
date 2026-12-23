@@ -102,7 +102,7 @@ def _render_row_sound(tr, ti, col, ctx)
   let fenv_lbl = fenv_amt > 0 ? ("+" + str(fenv_amt)) : str(fenv_amt)
   let key_v = round(pch.keytrack ?? 30)
   let is_mono = (tr.mode == 1)
-  let is_vox = _raw_is_vox_track(tr)
+  let is_vox = tr.kind == "VOICE"
   let v_eng = round(op0.engine ?? 4)
   let v_choir = clamp(round(op0.choir ?? 1), 1, 4)
   let v_style = round(op0.style ?? 1)
@@ -116,28 +116,41 @@ def _render_row_sound(tr, ti, col, ctx)
   let envs = _render_sound_env_bays(ti, col, pch, n9_op, op_env, is_mseg, atk_v, dec_v, sus_v, rel_v, menv_obj, fenv_is_mseg, fatk_v, fdec_v, fsus_v, frel_v, fenv_amt, fenv_lbl, key_v)
   let env_block = envs[0]
   let fenv_block = envs[1]
+  let kind = tr.kind ?? "CUBE"
+  let is_audio = kind == "AUDIO"
   let src_bay = none
-  if uml != none
+  if is_audio or kind == "STUDIO"
+    src_bay = none
+  elif uml != none and kind == "NEURON"
     src_bay = _render_sound_n9_bay(tr, ti, col, pch, sd, uml, n9_op, op_lets, op_let)
-  elif is_vox
+  elif kind == "VOICE"
     src_bay = _render_sound_vox_bay(tr, ti, v_eng, v_lbl, v_choir, v_spoken)
+  elif kind == "SAMPLE"
+    src_bay = _render_sound_sample_bay(tr, ti)
+  elif kind == "NEURON"
+    src_bay = _render_sound_model_bay(tr, ti, col)
   else
     src_bay = _render_sound_cube_bay(ti, col, pch, cube_nm, cube_i)
   end
-  let mode_btns = [
-    p_btn("play", is_vox ? "SING" : "PLAY", false, "green", is_vox ? "Sing track lyric phrase" : "Audition", is_vox ? {do: "vox_audition_phrase", track: ti} : {do: "preview_note", track: ti, pitch: 60, ms: 460}),
-    p_btn("", is_mono ? "MONO" : "POLY", is_mono, "amber", "Toggle Poly / Mono", {do: "snd_toggle_poly_mono", track: ti})
-  ]
+  let icons = {AUDIO: "wave", VOICE: "voice"}
   let cell_ch = [
-    p_menu(is_vox ? "voice" : _raw_mode_icon(tr.mode), _raw_preset_lbl(tr), "track_inst", {track: ti}, false, is_vox ? "violet" : "", "Pick instrument, model, voice, or kit"),
-    p_el("div", "raw-pair", mode_btns)
+    _sound_kind_btns(tr, ti),
+    p_menu(icons[kind] ?? _raw_mode_icon(tr.mode), _raw_preset_lbl(tr), "track_inst", {track: ti}, false, "", "Pick a " + kind + " sound")
   ]
-  let is_inst = tr.instrument != none and tr.instrument != ""
-  if is_inst
+  if is_audio
+    push(cell_ch, p_btn("", "OPEN CLIPS", false, "green", "Record, add a sound file, and edit the clips", {do: "open_clips", track: ti}))
+  else
+    push(cell_ch, p_el("div", "raw-pair", [
+      p_btn("play", is_vox ? "SING" : "PLAY", false, "green", is_vox ? "Sing track lyric phrase" : "Audition", is_vox ? {do: "vox_audition_phrase", track: ti} : {do: "preview_note", track: ti, pitch: 60, ms: 460}),
+      p_btn("", is_mono ? "MONO" : "POLY", is_mono, "amber", "Toggle Poly / Mono", {do: "snd_toggle_poly_mono", track: ti})
+    ]))
+  end
+  if kind == "STUDIO"
     push(cell_ch, p_btn("", "OPEN", false, "green", "Open the instrument's own page over the song", {do: "open_instrument", track: ti}))
   end
-  if uml == none and not is_vox and not is_inst
-    push(cell_ch, p_btn("", "N9 SYNTH", false, "violet", "Switch track to 4-voice Neural9 synth", {do: "snd_n9_select_inst", track: ti, idx: 0}))
+  # (a clip has no filter or envelope here, and a studio has its own)
+  if is_audio or tr.hosted
+    return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, [p_el("div", "raw-inline-cell", cell_ch)])
   end
 
   let kids = [
@@ -155,19 +168,5 @@ def _render_row_sound(tr, ti, col, ctx)
     env_block,
     fenv_block
   ]
-  if op0.type == "SAMPLE"
-    let s_st = round(op0.start ?? 0)
-    let s_rev = op0.rev == true
-    push(kids, p_el("div", "raw-sampler-bay", [
-      p_el("div", "raw-bus-top", [
-        p_txt("span", "raw-grp-lbl", "SAMPLE: " + str(op0.sample ?? "WAV")),
-        p_btn("", "REVERSE", s_rev, "cyan", "Play the sample backwards", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "rev"], value: s_rev ? 0 : 1, num: true})
-      ]),
-      p_el("div", "raw-pair", [
-        p_slider("START", 0, 99, 1, s_st, str(s_st) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "start"], label: "START", num: true, quiet: true}, {col: "#0099CC", def: 0})
-      ]),
-      p_btn("fx", "BROWSE 90S / ARCHIVE", false, "amber", "Open Samples Hub", {do: "open_hub", tab: "samples"})
-    ]))
-  end
   return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, kids)
 end

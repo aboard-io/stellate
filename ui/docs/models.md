@@ -8,7 +8,7 @@ A model is an operator that works out how an instrument makes its sound: a strin
 
 Use a model when the tone has to change with the playing, or when you want an instrument that does not exist. A model takes more of the processor than a wave does, and its notes are never all alike.
 
-This chapter covers three ways to get one: a preset, [a patch of units](#building-a-patch-of-units) and an instrument [built from parts](#building-an-instrument-from-parts) in a script. It also covers Neural 9, a sound of up to four models with one set of controls. For recordings of instruments, see [Samples](samples.md).
+This chapter covers three ways to get one: a preset, [a patch of units](#building-a-patch-of-units) and an instrument [built from parts](#building-an-instrument-from-parts) in a script. It also covers NEURON, a sound of up to four models with one set of controls. For recordings of instruments, see [Samples](samples.md).
 
 ## The families of models
 
@@ -23,7 +23,7 @@ Table: The kinds of operator that are models
 | [STRUCK](ref/ref-operators.md#struck) | Electric pianos, mallets, bells and the harpsichord. |
 | [PHYS](ref/ref-operators.md#phys) | Bowed strings, drums played by hand, organs and free reeds. |
 | [PLUCK](ref/ref-operators.md#pluck) | One plucked string with few controls. |
-| [BUILT](ref/ref-operators.md#built) | Instruments made of parts, and those of Neural 9. |
+| [BUILT](ref/ref-operators.md#built) | Instruments made of parts, and those of NEURON. |
 | [WILD](ref/ref-operators.md#wild) | People who shout, birds, machines, insects, ice and bodies that change their shape. |
 | [NET](ref/ref-operators.md#net) | A patch of units that push each other, such as a voice on a piano string. |
 
@@ -192,15 +192,15 @@ track.send t=2 k=2 value=40
 phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
 ```
 
-## Neural 9
+## NEURON
 
-Neural 9 is a sound of up to four models, A to D, that share a filter and an envelope each. It is in the Studio, on every melodic track.
+NEURON is a sound of up to four models, A to D, that share a filter and an envelope each. It is in the Studio, on every melodic track.
 
-![The controls of a Neural 9 sound: 1 the four voices, 2 the two cores, 3 the ready voices, 4 the controls of the voice, 5 the square that mixes the voices, 6 the links between voices](img/models-neural9.png)
+![The controls of a NEURON sound: 1 the four voices, 2 the two cores, 3 the ready voices, 4 the controls of the voice, 5 the square that mixes the voices, 6 the links between voices](img/models-neural9.png)
 
 A core is a kind of source. Each voice has two, **A:** and **B:**, and MORPH moves from the first to the second.
 
-Table: The cores of Neural 9
+Table: The cores of NEURON
 
 | Letters | Source |
 | --- | --- |
@@ -213,7 +213,7 @@ Table: The cores of Neural 9
 | ADD | Organ pipes made of partials |
 | CUBE | A wavetable in three directions |
 
-Table: The controls of a Neural 9 voice
+Table: The controls of a NEURON voice
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
@@ -243,11 +243,11 @@ Table: The controls for the four voices together
 | **X-MOD** | Links one voice to another. A row is the voice that acts, and a column the one that is changed. |
 | **CLR** | Removes every link. |
 
-To build a Neural 9 sound:
+To build a NEURON sound:
 
 1. Click **Sound & Mix** on the track.
-2. Click **N9 SYNTH**.
-   Voice **A** replaces operator A, and plays a note.
+2. Click **NEURON**.
+   The track has a sound of four voices, and plays a note.
 3. Click **B** to add a second voice.
    The controls are now those of voice B.
 4. Click the menu that starts with **A:** to choose a core.

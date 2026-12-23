@@ -327,7 +327,7 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
     push(out, {
       kind: "build", genre: genre_name, seed: s4,
       palette: "experimental", keyShift: 9, bpmScale: 0.97, cycleRot: 1, modeAlt: true, chordRich: true,
-      badge: "Experimental N9"
+      badge: "Experimental NEURON"
     })
     return out
   end
@@ -434,7 +434,7 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
         kind: "wavecube_keys",
         label: "Wavecube",
         sub: "The same notes on a sound that keeps moving",
-        badge: "Cube N9"
+        badge: "Cube NEURON"
       })
     end
     if step_id == "lead"
@@ -442,7 +442,7 @@ def step_variation_plan(step_id, genre_name, siblings, base_seed, roll, has_alt_
         kind: "exp_morph",
         label: "Changing sound",
         sub: "The same notes, between two sounds",
-        badge: "Morph N9"
+        badge: "Morph NEURON"
       })
       push(out, {
         kind: "transform",

@@ -1,4 +1,4 @@
-# PROGRAMS: the whole Neural 9 sounds. The sounds are kept in ui/spl/libraries/universal-gm.spl
+# PROGRAMS: the whole NEURON sounds. The sounds are kept in ui/spl/libraries/universal-gm.spl
 # (neural9_sound_presets, by the same names); here is where each stands in the library (docs/PRESET-LIBRARY.md).
 use "presets"
 let presets = []

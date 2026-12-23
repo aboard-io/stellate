@@ -1,4 +1,4 @@
-# EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole Neural 9 patch as one
+# EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole NEURON patch as one
 # module. docs/RACK-CUBE.md. A library (use "euro-systems" brings them all). A cord between two joints (HEAD, HAIR, MOUTH,
 # CONTACT, STRIKE, BRIDGE) is not a signal: each end feels the other. Every other jack is a voltage or a sound as ever.
 use "euro"
@@ -170,7 +170,7 @@ def trumpet(r, name)
 end
 
 # @module EURO NEURAL
-# A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.
+# A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.
 def neural9(r, name)
   let m = model(r, name, "nest", 45, 160, 150)
   capped(m.p + ".i_x", "v", "md", "red")

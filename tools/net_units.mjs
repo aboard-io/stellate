@@ -1,4 +1,4 @@
-// The units of a Neural 9 patch (src/stellate88/Unit.h) as the page needs them to draw a panel, without asking the engine:
+// The units of a NEURON patch (src/stellate88/Unit.h) as the page needs them to draw a panel, without asking the engine:
 // ui/os/core/net-units.js, written from the engine's own net.units and net.library. After a unit is added or changed and the
 // browser's engine built: node tools/net_units.mjs --write. Without --write it says whether the file is stale.
 import { createRequire } from 'node:module';

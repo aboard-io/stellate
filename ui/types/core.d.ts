@@ -870,7 +870,7 @@ interface S88RackNetApi {
   /** a model's module put on the rack; '' or why not */
   add(g: MicroGraph, a: CommandArgs): string;
   split(g: MicroGraph): { graph: MicroGraph; cables: any[]; error: string };
-  /** a design as a Neural 9 patch, or a cube of eight; null where it cannot be one */
+  /** a design as a NEURON patch, or a cube of eight; null where it cannot be one */
   netOf(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   config(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   filled(net: any, micro: MicroProg[], o?: any): any;
