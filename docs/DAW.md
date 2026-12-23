@@ -15,7 +15,7 @@ There are three levels, told apart by height.
    - **Remix** has the same parts as buttons. Press a part, or one sound from another part, and it starts on the next bar.
      Record a remix keeps what you played as the arrangement. One undo brings the old one back.
 3. **The drawer** has the one thing being worked on. On the left are the chosen sound's: Sound, Notes, Effects. On the right
-   are the whole song's: Chords, Mix, Perform, Video.
+   are the whole song's: Chords, Mix, Perform, Video, Tape. Tape opens the [Tape Table](TAPE-TABLE.md) over the page.
 
 ## The rows
 

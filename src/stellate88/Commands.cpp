@@ -262,7 +262,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             const Media& m = kv.second;
             Json o = Json::object();
             o.set("id", m.id); o.set("kind", m.kind == MEDIA_CUBE ? "CUBE" : "AUDIO"); o.set("name", m.name);
-            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) o.set("rate", m.rate());
+            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); }
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
             o.set("used", used.count(m.id) > 0);
@@ -287,7 +287,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         return out;
     }
-    if (cmd == "audioPcm") { // (id, from?, to?) -> base64 of the frames, stereo float32 little endian: a long one in pieces (a cube: its frames, 16-bit)
+    if (cmd == "audioPcm") { // (id, from?, to?, bits?) -> base64 of the frames, stereo float32 (or 16-bit) little endian: a long one in pieces (a cube: its frames, 16-bit)
         const Media* m = media().find(I(0, -1));
         if (m == nullptr || m->empty()) return Json();
         const long N = m->frames();
@@ -296,6 +296,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             std::vector<float> x(size_t(f1 - f0) * 2);
             const float* p = nullptr;
             for (long i = f0; i < f1;) { const long n = m->take->run(i, f1 - i, p); std::copy_n(p, n * 2, x.data() + (i - f0) * 2); i += n; }
+            if (I(3, 32) == 16) { std::vector<int16_t> q(x.size()); for (size_t i = 0; i < q.size(); ++i) q[i] = Take::to16(x[i]); return base64Encode(reinterpret_cast<const uint8_t*>(q.data()), q.size() * 2); }
             return base64Encode(reinterpret_cast<const uint8_t*>(x.data()), x.size() * 4);
         }
         return base64Encode(reinterpret_cast<const uint8_t*>(m->cube->data() + f0 * m->pts), size_t((f1 - f0) * m->pts) * 2);
@@ -305,8 +306,10 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const int id = I(0, -1);
         const std::vector<uint8_t> b = base64Decode(a[2].str(""));
         if (a[1]["kind"].str("AUDIO") != "CUBE") { // (float32, stereo interleaved: 44.12)
-            std::vector<float> x(b.size() / 4);
-            if (!x.empty()) std::memcpy(x.data(), b.data(), x.size() * 4);
+            const bool small = a[1]["bits"].integer(32) == 16; // (or in 16 bits: a loop of tape)
+            std::vector<float> x(b.size() / (small ? 2 : 4));
+            if (small) for (size_t i = 0; i < x.size(); ++i) { int16_t v; std::memcpy(&v, b.data() + i * 2, 2); x[i] = float(v) / 32768; }
+            else if (!x.empty()) std::memcpy(x.data(), b.data(), x.size() * 4);
             return takePut(id, a[1], x.data(), x.size() / 2);
         }
         if (id < 0 || b.size() < 4) return -1;
@@ -369,6 +372,27 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "audioRecord") return recordAudio(I(0, -1), I(1, 0), a[2].isNumber() ? I(2, -1) : -1, I(3, 1));
     if (cmd == "audioRecStop") { command({ C::AudioRecStop }); return true; }
     // ---- THE LOOPER (section 60)
+    // ---- THE TAPE TABLE (StudioTape.cpp)
+    if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
+    if (cmd == "tablePut") return tablePut(I(0, -1), long(D(1, 0)), D(2, 0));
+    if (cmd == "tableSnapshot") { // (1: a little at a time, "MORE" until it is done)
+        if (I(0, 0) == 0) { if (!syncTable(true)) return "FULL"; return tableTape(); }
+        if (!syncTable() ) return "FULL";
+        if (saveWorn(1 << 14) == 1) return "MORE";
+        if (wornFull()) return "FULL";
+        return tableTape();
+    } // (to save it: song.tapeTable.tape, the worn tape written)
+    if (cmd == "tableMap") { // (bins, from, to) -> the tape from one place to another (0..1: all of it), 5 bytes a part, base64: oxide left and right, roughness, dirt, level
+        std::vector<uint8_t> b(size_t(std::clamp(I(0, 512), 16, 4096)) * 5);
+        eng->tapeTable().map(int(b.size() / 5), b.data(), std::clamp(D(1, 0), -1., 2.), std::clamp(D(2, 1), -1., 2.));
+        return base64Encode(b.data(), b.size());
+    }
+    if (cmd == "tableBark") { // (kind, points) -> the height of a bark round its log, 0..1, each side
+        const int n = std::clamp(I(1, 256), 8, 1024), kind = tapeThingKind(a[0].str("PINE"));
+        Json out = Json::array();
+        for (int side = 0; side < 2; ++side) for (int i = 0; i < n; ++i) out.push(std::round(TapeTable::bark(kind, double(i) / n, side) * 1000) / 1000);
+        return out;
+    }
     if (cmd == "loopSnapshot") {
         syncLoops(true);
         for (const auto& p : passes) if (p.full) return "FULL";
@@ -410,6 +434,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "audioGc") { // (ids): the takes the screen's history still points at; the rest (and none the song plays) go
         std::set<int> keep = mediaOfSong(doc);
+        for (int id : tableTakes()) keep.insert(id);
         for (int id : loopTakes()) keep.insert(id); // (61.5: the loops' takes)
         for (const auto& v : a[0].items()) if (v.isNumber()) keep.insert(int(v.integer(-1)));
         const size_t n0 = media().items.size();

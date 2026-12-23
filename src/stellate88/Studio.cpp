@@ -32,6 +32,8 @@ void Studio::prepare(double sampleRate, int maxBlock) {
     for (int& m : loopMedia) m = 0;
     for (auto& p : passes) p = {};
     loopsFromSong(Json());
+    tapeReels.clear(); tapeMedia = tapeWorn = 0; tapeKept = -1; // (the engine holds none now)
+    tableFromSong(Json());
 }
 
 void Studio::publish(bool atBar) {
@@ -223,7 +225,7 @@ bool Studio::setValues(const Json& edits) {
     std::vector<int> tracks, designs, sets;
     std::vector<Command> mixCmds;
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
-    bool patchOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
+    bool patchOnly = true, tapeOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (!path.isArray() || path.size() == 0 || e.size() < 2) return false;
@@ -243,6 +245,7 @@ bool Studio::setValues(const Json& edits) {
         const bool inPatch = path.size() >= 4 && path[size_t(0)].str("") == "tracks" && path[size_t(1)].isNumber() &&
                              (path[size_t(2)].str("") == "patch" || path[size_t(2)].str("") == "kit");
         if (path[size_t(0)].str("") != "video") videoOnly = false;
+        if (p0 != "tapeTable" || path[size_t(1)].str("") == "tape") tapeOnly = false;
         if (mixOnly) {
             Command mc;
             if (parseMixEdit(path, e[size_t(1)], mc)) mixCmds.push_back(mc);
@@ -275,6 +278,21 @@ bool Studio::setValues(const Json& edits) {
                 if (pi >= 0) onParamFromSong(pi, paramFromSong(*last, pi));
             }
         }
+        return true;
+    }
+    if (tapeOnly && last != nullptr) { // (a hand on the table: only the table is read)
+        for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
+        tapeFromJson(*last, doc["tapeTable"]);
+        auto snap = std::make_unique<Snapshot>();
+        snap->song = *last;
+        snap->bank = bnk;
+        resolveTables(snap->song, snap->bank.tables.get());
+        applySampleLoops(snap->song, snap->bank);
+        resolveSamples(snap->song, snap->bank);
+        resolveAudio(snap->song, med, &warpPools);
+        noteCardsUsed(snap->song);
+        eng->setSnapshot(std::move(snap));
+        eng->collectGarbage();
         return true;
     }
     if (!patchOnly || last == nullptr) { // the whole song again, as setSong
@@ -333,6 +351,7 @@ bool Studio::setSong(Json j) {
         }
     publish();
     loopsFromSong(old);
+    tableFromSong(old);
     return true;
 }
 
@@ -347,6 +366,7 @@ bool Studio::replaceSong(Json j) {
         }
     publish(true);
     loopsFromSong(old);
+    tableFromSong(old);
     return true;
 }
 
@@ -362,7 +382,8 @@ std::string Studio::songJson(bool withRuntime) const {
     const Status s = eng->status();
     if (Json* tr = j.find("tracks"))
         for (size_t t = 0; t < tr->size() && t < size_t(numTracks); ++t) tr->at(t).set("cur", Json(s.cur[t]));
-    { Json lp = loopsJson(); if (lp.size() > 0 || j.has("loops")) j.set("loops", std::move(lp)); } // (61.5: the loops as they are)
+    { Json lp = loopsJson(); if (lp.size() > 0 || j.has("loops")) j.set("loops", std::move(lp)); }
+    if (Json* tt = j.find("tapeTable")) if (Json tp = tableTape(); tt->isObject() && tp.isObject()) tt->set("tape", std::move(tp)); // (61.5: the loops as they are)
     return j.dump();
 }
 
@@ -561,6 +582,7 @@ void Studio::idle() {
     int track = -1;
     takeRecorded();
     { double b = 0; if (eng->looperTempo(b)) { doc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
+    syncTable();
     syncLoops(); // (61.5: a loop that settled, its take written)
     if (cubeJob) stepCube();
     if (eng->resampleDone(len, track) && rsBuf) {
@@ -1479,6 +1501,22 @@ std::string Studio::statusJson(bool withTape) const {
     o += ",\"armed\":"; o += arSink ? "true" : "false";
     o += ",\"media\":"; num(mediaVer);
     if (s.clockIn) { o += "},\"clockIn\":{\"lock\":"; o += s.clockInLock ? "true" : "false"; o += ",\"bpm\":"; num(s.clockInBpm); } // (60.4: the native machine's MIDI clock in)
+    { // ---- THE TAPE TABLE
+        const TapeStatus& t = s.table;
+        static const char* const ST[] = { "EMPTY", "ARMED", "REC", "PLAY" };
+        o += "},\"tapeTable\":{\"state\":\""; o += ST[std::clamp(t.state, 0, 3)];
+        o += "\",\"dub\":"; o += t.dub ? "true" : "false";
+        const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; char b[40]; std::snprintf(b, sizeof b, "%.6g", v); o += b; };
+        put("frames", 0); o.pop_back(); o += std::to_string(t.frames);
+        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b[40]; std::snprintf(b, sizeof b, ",\"pos\":%.10g", t.pos); o += b; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
+        o += ",\"dry\":"; o += t.dry ? "true" : "false";
+        const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char b[32]; std::snprintf(b, sizeof b, "%.5g", double(v[i])); o += b; } o += ']'; };
+        row("heads", t.heads, tapeHeads); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
+            m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
+            m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3);
+            m = tapeThings; while (m > 0 && t.melt[m - 1] == 0) --m; row("melt", t.melt, m); put("flicked", t.flicked); put("rocked", t.floor); }
+        o += ",\"tape\":"; const Json tp = tableTape(); o += tp.isObject() ? tp.dump() : "null";
+    }
     o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)
     o += ",\"cc\":"; num(s.loopCc);
     o += ",\"learn\":"; o += s.loopLearn ? "true" : "false";

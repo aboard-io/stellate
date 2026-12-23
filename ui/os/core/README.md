@@ -52,6 +52,8 @@ headless (`tests/core.test.mjs`).
 - **`S88Effect`** compiles an `effect NAME ... end` block to DSP-88 microcode (spec 74). Programs can use
   block operations, SAMPLE regions (one at each rate its `oversample` blocks ask for) and up to 16 knobs. Tests compare scalar programs with plain SPL
   through `reference` and vector programs with the engine through `microRun`.
+- **`S88TapePath`** is the Tape Table's tape seen from above (docs/TAPE-TABLE.md): the closed line pulled tight round its posts
+  and logs. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,
   wires and groups, each box a line of the script; `layout(graph, width)`, where they go in a column. No drawing here.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.

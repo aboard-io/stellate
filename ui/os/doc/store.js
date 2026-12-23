@@ -16,6 +16,9 @@ const LIMIT = 200;
 Doc.history = history; Doc.future = future;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
+// What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
+// given the song before (null: a song just loaded) and after, and says nothing, the ops that put it right, or {no: why not}
+Doc.rules = [];
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // A studio on the screen whose state is not in the song (the Drone Lab) has steps of its own, and undo takes them in turn with
 // the song's, the latest first, while it is there. {history, future: entries with `when`, step(back): takes one}
@@ -34,8 +37,9 @@ const changed = (why, ops = [], recorded = ops) => {
 
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
-  const s = S.migrate(song);
+  let s = S.migrate(song);
   if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
+  for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   M.song = s; shadow = O.clone(s);
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
   changed('load'); return true;
@@ -52,6 +56,12 @@ Doc.dispatch = (ops, o = {}) => {
     /** @type {string[]} */ const errs = S.checkOp(d, op);
     if (errs.length) return refuse(o, op, errs);
     try { d = O.apply(d, O.clone(op)); } catch (e) { return refuse(o, op, [/** @type {Error} */ (e).message]); }
+  }
+  if (o.source !== 'engine') for (const f of Doc.rules) {
+    const more = f(M.song, d); if (!more) continue;
+    if (!Array.isArray(more)) { if (window.S88Host) window.S88Host.say(more.no); return false; }
+    for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); d = O.apply(d, O.clone(op)); }
+    ops = ops.concat(more);
   }
   /** @type {Set<string>} */ const before = new Set(S.invariants(M.song)), after = /** @type {string[]} */ (S.invariants(d)).filter(e => !before.has(e));
   if (after.length) return refuse(o, ops[0], after);

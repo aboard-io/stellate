@@ -7730,6 +7730,101 @@
     "tape.wear": [
       "value"
     ],
+    "tapeTable.add": [
+      "kind",
+      "x",
+      "y",
+      "at",
+      "value"
+    ],
+    "tapeTable.again": [
+      "value"
+    ],
+    "tapeTable.arm": [
+      "value"
+    ],
+    "tapeTable.bars": [
+      "value"
+    ],
+    "tapeTable.chord": [
+      "value"
+    ],
+    "tapeTable.clear": [
+      "value"
+    ],
+    "tapeTable.drone": [
+      "value"
+    ],
+    "tapeTable.dub": [
+      "value"
+    ],
+    "tapeTable.erase": [
+      "value"
+    ],
+    "tapeTable.every": [
+      "k",
+      "value"
+    ],
+    "tapeTable.flick": [
+      "k",
+      "vx",
+      "vy",
+      "value"
+    ],
+    "tapeTable.from": [
+      "value"
+    ],
+    "tapeTable.headKind": [
+      "k",
+      "value"
+    ],
+    "tapeTable.later": [
+      "value"
+    ],
+    "tapeTable.lock": [
+      "value"
+    ],
+    "tapeTable.material": [
+      "k",
+      "value"
+    ],
+    "tapeTable.more": [
+      "value",
+      "folds"
+    ],
+    "tapeTable.move": [
+      "k",
+      "x",
+      "y",
+      "value"
+    ],
+    "tapeTable.record": [
+      "value"
+    ],
+    "tapeTable.remove": [
+      "value"
+    ],
+    "tapeTable.secs": [
+      "value"
+    ],
+    "tapeTable.send": [
+      "slot",
+      "value"
+    ],
+    "tapeTable.size": [
+      "k",
+      "value"
+    ],
+    "tapeTable.speed": [
+      "value"
+    ],
+    "tapeTable.take": [
+      "k",
+      "value"
+    ],
+    "tapeTable.use": [
+      "value"
+    ],
     "text.type": [
       "value"
     ],

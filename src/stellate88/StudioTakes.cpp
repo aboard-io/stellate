@@ -8,7 +8,7 @@ namespace s88 {
 long Studio::takeRoom() const {
     long used = 0;
     for (const auto& kv : med.items) if (kv.second.take) used += kv.second.bytes();
-    for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * 8;
+    for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * kv.second.second->frameBytes();
     return std::max(0L, takeBytesMost - used);
 }
 
@@ -41,12 +41,12 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
         m.id = id;
         m.name = meta["name"].str("TAKE").substr(0, 40);
         m.bpm = std::clamp(meta["bpm"].num(0), 0.0, 400.0);
-        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate))) };
+        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate)), meta["pack"].integer(0) != 0) };
     }
     const auto it = takesOpen.find(id);
     if (it == takesOpen.end()) return -1;
     TakeWriter& w = *it->second.second;
-    bool ok = w.frames() + long(frames) <= long(w.rate()) * takeSecsMost && long(frames) * 8 <= takeRoom();
+    bool ok = w.frames() + long(frames) <= long(w.rate()) * (takeSecsMost + 4) && long(frames) * 8 <= takeRoom();
     ok = ok && w.add(x, long(frames));
     if (!ok || (!open && w.frames() < 1)) { takesOpen.erase(it); return -1; }
     if (open) return id;
@@ -56,6 +56,9 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     med.put(std::move(m));
     ++mediaVer;
     publish();
+    // the song's tape, or that tape as worn, come back from storage after the song itself: on the page now
+    const Json& tape = doc["tapeTable"]["tape"];
+    if (tape.isObject() && (tape["media"].integer(0) == id || tape["worn"].integer(0) == id)) { tapeMedia = tapeWorn = 0; tapeKept = -1; tableFromSong(Json()); }
     return id;
 }
 

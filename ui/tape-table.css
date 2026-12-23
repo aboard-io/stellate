@@ -1,0 +1,44 @@
+/* The Tape Table (ui/tape-table.js): a dark room over plain controls (ui/kit/plain.css) */
+.tt { display: flex; flex-direction: column; gap: 10px; min-width: 0; height: 100%; padding: 12px; background: var(--pl-ground); }
+.tt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.tt-gap { flex: 1 1 0; }
+.tt .tt-rec::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #d11f12; flex: none; }
+.tt .tt-rec[aria-pressed=true] { background: #d11f12; color: #fff; } .tt .tt-rec[aria-pressed=true]::before { background: #fff; }
+.tt-stage { position: relative; flex: 1 1 auto; min-height: clamp(320px, calc(100vh - 470px), 900px); border-radius: 16px; overflow: hidden; background: #050609; box-shadow: 0 2px 5px rgba(0,0,0,.4) inset; }
+.tt-room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.tt .tt-room:focus-visible { outline: 2px solid #ffb35c; outline-offset: -3px; border-radius: 16px; }
+.tt-facts { position: absolute; left: 16px; bottom: 12px; color: #e9dcc8; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.tt-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: #f1e6d5; font-size: 13px; font-weight: 600; }
+.tt-marks > div { position: absolute; left: 0; top: 0; width: 0; height: 0; --c: #cfc3b0; } .tt-marks i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #0b0a0a, 0 0 12px var(--c); }
+.tt-marks .post i { left: -3px; top: -3px; width: 6px; height: 6px; background: #8d95a5; box-shadow: 0 0 0 1px #0b0a0a; } .tt-marks .on i { left: -8px; top: -8px; width: 16px; height: 16px; background: #fff; box-shadow: 0 0 0 3px #0b0a0a, 0 0 0 5px #ffb35c; }
+.tt-marks span { position: absolute; left: 12px; top: -10px; line-height: 20px; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 6px #000; } .tt-marks .left span { left: auto; right: 12px; }
+.tt-marks .kPLAY { --c: #ffa94a; } .tt-marks .kRECORD { --c: #ff4a30; } .tt-marks .kERASE { --c: #8fd0ff; } .tt-marks .kLOSS { --c: #b97dff; } .tt-marks .kOFF { --c: #77726a; } .tt-marks .kPINE, .tt-marks .kBIRCH, .tt-marks .kOAK { --c: #d9a066; } .tt-marks .kPINE i, .tt-marks .kBIRCH i, .tt-marks .kOAK i { border-radius: 3px; } .tt-marks .kMAGNET { --c: #ff5a4d; }
+.tt-long { position: absolute; left: 0; top: 0; padding: 6px 12px; border-radius: 9px; background: rgba(10, 9, 9, .86); color: #ffe6c2; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; } .tt-long[hidden] { display: none; }
+.tt-view { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; } .tt-view[hidden] { display: none; } .tt .tt-view button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: rgba(28, 25, 24, .82); color: #f1e6d5; box-shadow: 0 0 0 1px rgba(255, 236, 208, .16); cursor: pointer; }
+.tt .tt-view button:hover { background: rgba(70, 62, 56, .92); } .tt .tt-view button:focus-visible { outline: 2px solid #ffb35c; outline-offset: 2px; }
+.tt-say { position: absolute; right: 16px; bottom: 12px; left: 45%; margin: 0; text-align: right; color: #e9dcc8; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.tt-ask { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f1e6d5; background: linear-gradient(transparent, rgba(4,5,8,.86) 42%); pointer-events: none; text-align: center; }
+.tt-ask[hidden] { display: none; } .tt-ask p, .tt-ask h3 { margin: 0; max-width: 60ch; } .tt-ask h3 { font-size: 26px; font-weight: 700; } .tt-ask button { pointer-events: auto; color: var(--pl-ink); }
+.tt-first { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tt-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 1040px; margin-top: 4px; }
+.tt .tt-card { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; text-align: left; border-radius: 12px; background: rgba(255,236,208,.10); color: #f1e6d5; box-shadow: 0 0 0 1px rgba(255,226,190,.28) inset; }
+.tt .tt-card:hover { background: rgba(255,236,208,.2); } .tt .tt-card:focus-visible, .tt-ask button:focus-visible { outline-color: #ffb35c; } .tt-card b { font-size: 16px; } .tt-card span { font-size: 13px; opacity: .85; }
+.tt-picks { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .tt.bare .tt-picks, .tt.bare .tt-panel { display: none; }
+.tt .tt-pick { min-height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 600; background: rgba(255,255,255,.5); }
+.tt .tt-pick:hover { background: #fff; } .tt .tt-pick[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
+.tt .tt-pick.kPLAY, .tt .tt-pick.kRECORD, .tt .tt-pick.kERASE, .tt .tt-pick.kLOSS { box-shadow: 0 -3px 0 var(--c) inset; } .tt-pick.kPLAY { --c: #e08a2c; } .tt-pick.kRECORD { --c: #d11f12; } .tt-pick.kERASE { --c: #5fa4e0; } .tt-pick.kLOSS { --c: #9a5be0; } .tt .tt-pick.kOFF { opacity: .62; }
+.tt .tt-add { min-height: 34px; }
+.tt-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; min-height: 176px; }
+.tt-set { background: #f0f2f2; border-radius: 13px; padding: 9px 12px 11px; max-width: 100%; } .tt-set h4 { margin: 0 0 7px; font-size: 14px; font-weight: 700; color: var(--pl-soft); }
+.tt-set > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.tt-note { margin: 0; color: var(--pl-soft); font-size: 13px; max-width: 34ch; } .tt-lab { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; } .tt-lab .pl-b { max-width: 190px; overflow: hidden; }
+.tt-wide { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 700px) {
+  .tt-view { flex-direction: row; } .tt .tt-view button { width: 44px; height: 44px; }
+  .tt { padding: 8px; gap: 8px; height: auto; } .tt-stage { min-height: min(62vh, 520px); } .tt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tt-card span { font-size: 12px; } .tt-ask h3 { font-size: 21px; }
+  .tt-bar .tt-gap { display: none; } .tt-bar .pl-b { padding: 0 10px !important; } .tt .tt-pick { min-height: 44px; } .tt-set { flex: 1 1 100%; } .tt-wide .pl-seg button { padding: 0 9px; }
+}
+.tt-wait { margin: auto; }
+/* over the DAW page */
+.tt-over { position: fixed; inset: 0; z-index: 30; overflow: auto; background: var(--pl-ground); } .tt-over .tt { min-height: 100%; height: auto; } .tt-over .tt-stage { min-height: clamp(320px, calc(100vh - 320px), 1200px); }
+@media (max-width: 700px) { .tt-over .tt-stage { min-height: 56vh; } }

@@ -165,6 +165,7 @@ interface S88DocApi {
   beside: { history: { when: number }[]; future: { when: number }[]; step(back: boolean): string | null } | null;
   tick(): number;
   listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
+  rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
   ensure(): void;

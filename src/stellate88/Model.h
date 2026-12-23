@@ -8,6 +8,7 @@
 #include "Chip.h"
 #include "Material.h"
 #include "TapeCopy.h"
+#include "TapeTable.h"
 #include "RoomCopy.h"
 #include "SurfaceCopy.h"
 #include "LossMotion.h"
@@ -984,7 +985,16 @@ struct LossRoute {
     int nInserts = 0;
 };
 
+// ---- THE TAPE TABLE (docs/TAPE-TABLE.md): what its record heads hear (a track after its fader, -1 the mix, -2 nothing)
+// and what it sends to the effects
+struct TapeRoute {
+    TableSettings set;
+    int from = -1;
+    float sends[numFx] = {};
+};
+
 struct Song {
+    TapeRoute table;
     LossRoute loss[4];
     bool lossActive = false;
     float lossDry = 1; // song monitor after sends, before the four loop returns
@@ -1049,6 +1059,8 @@ struct Song {
 // Reads a song (any version; versions 1 and 2 migrated to 3 first), filling in the defaults.
 TxProgram transitionFromJson(const Json& steps);
 Song songFromJson(const Json& j);
+void tapeFromJson(Song& s, const Json& j); // (song.tapeTable alone: StudioTape.cpp)
+int tapeThingKind(const std::string& name);
 // an edit to tracks' patches (or kits) alone: those tracks of s read again from the (version 3) document, as songFromJson
 // reads them. False when it cannot (an older song, a track's mode changed): read the whole song then
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);

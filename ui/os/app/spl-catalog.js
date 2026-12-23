@@ -415,7 +415,8 @@ window.S88App.splFiles = {
     "cube-pipe",
     "cube-tide",
     "first",
-    "fugue"
+    "fugue",
+    "tape-table"
   ],
   "panels": [
     "accent",

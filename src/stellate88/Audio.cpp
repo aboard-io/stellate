@@ -121,6 +121,7 @@ std::set<int> mediaOfSong(const Json& song) {
     for (const auto& l : song["loops"].items())
         for (const char* key : {"media", "firstMedia", "latestMedia"})
             if (l[key].integer(0) > 0) ids.insert(l[key].integer(0));
+    for (const char* key : { "media", "worn" }) if (const int id = song["tapeTable"]["tape"][key].integer(0); id > 0) ids.insert(id);
     return ids;
 }
 

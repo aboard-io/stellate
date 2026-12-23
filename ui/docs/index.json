@@ -13016,12 +13016,12 @@
  {
   "name": "cmd-loop",
   "title": "Looper, tape and deck commands",
-  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.",
+  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Table.",
   "part": "library",
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 44,
+  "cells": 89,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13270,6 +13270,214 @@
    {
     "id": "tape-wear",
     "text": "tape.wear"
+   },
+   {
+    "id": "tapetable-add",
+    "text": "tapeTable.add"
+   },
+   {
+    "id": "tapetable-again",
+    "text": "tapeTable.again"
+   },
+   {
+    "id": "tapetable-always",
+    "text": "tapeTable.always"
+   },
+   {
+    "id": "tapetable-arm",
+    "text": "tapeTable.arm"
+   },
+   {
+    "id": "tapetable-bars",
+    "text": "tapeTable.bars"
+   },
+   {
+    "id": "tapetable-chord",
+    "text": "tapeTable.chord"
+   },
+   {
+    "id": "tapetable-clear",
+    "text": "tapeTable.clear"
+   },
+   {
+    "id": "tapetable-cut",
+    "text": "tapeTable.cut"
+   },
+   {
+    "id": "tapetable-dish",
+    "text": "tapeTable.dish"
+   },
+   {
+    "id": "tapetable-dist",
+    "text": "tapeTable.dist"
+   },
+   {
+    "id": "tapetable-drone",
+    "text": "tapeTable.drone"
+   },
+   {
+    "id": "tapetable-dub",
+    "text": "tapeTable.dub"
+   },
+   {
+    "id": "tapetable-erase",
+    "text": "tapeTable.erase"
+   },
+   {
+    "id": "tapetable-every",
+    "text": "tapeTable.every"
+   },
+   {
+    "id": "tapetable-feed",
+    "text": "tapeTable.feed"
+   },
+   {
+    "id": "tapetable-flick",
+    "text": "tapeTable.flick"
+   },
+   {
+    "id": "tapetable-from",
+    "text": "tapeTable.from"
+   },
+   {
+    "id": "tapetable-headat",
+    "text": "tapeTable.headAt"
+   },
+   {
+    "id": "tapetable-headkind",
+    "text": "tapeTable.headKind"
+   },
+   {
+    "id": "tapetable-headlevel",
+    "text": "tapeTable.headLevel"
+   },
+   {
+    "id": "tapetable-headpan",
+    "text": "tapeTable.headPan"
+   },
+   {
+    "id": "tapetable-hiss",
+    "text": "tapeTable.hiss"
+   },
+   {
+    "id": "tapetable-hold",
+    "text": "tapeTable.hold"
+   },
+   {
+    "id": "tapetable-keep",
+    "text": "tapeTable.keep"
+   },
+   {
+    "id": "tapetable-later",
+    "text": "tapeTable.later"
+   },
+   {
+    "id": "tapetable-lean",
+    "text": "tapeTable.lean"
+   },
+   {
+    "id": "tapetable-level",
+    "text": "tapeTable.level"
+   },
+   {
+    "id": "tapetable-lock",
+    "text": "tapeTable.lock"
+   },
+   {
+    "id": "tapetable-material",
+    "text": "tapeTable.material"
+   },
+   {
+    "id": "tapetable-more",
+    "text": "tapeTable.more"
+   },
+   {
+    "id": "tapetable-move",
+    "text": "tapeTable.move"
+   },
+   {
+    "id": "tapetable-on",
+    "text": "tapeTable.on"
+   },
+   {
+    "id": "tapetable-period",
+    "text": "tapeTable.period"
+   },
+   {
+    "id": "tapetable-place",
+    "text": "tapeTable.place"
+   },
+   {
+    "id": "tapetable-press",
+    "text": "tapeTable.press"
+   },
+   {
+    "id": "tapetable-record",
+    "text": "tapeTable.record"
+   },
+   {
+    "id": "tapetable-remove",
+    "text": "tapeTable.remove"
+   },
+   {
+    "id": "tapetable-rock",
+    "text": "tapeTable.rock"
+   },
+   {
+    "id": "tapetable-rough",
+    "text": "tapeTable.rough"
+   },
+   {
+    "id": "tapetable-run",
+    "text": "tapeTable.run"
+   },
+   {
+    "id": "tapetable-secs",
+    "text": "tapeTable.secs"
+   },
+   {
+    "id": "tapetable-seed",
+    "text": "tapeTable.seed"
+   },
+   {
+    "id": "tapetable-send",
+    "text": "tapeTable.send"
+   },
+   {
+    "id": "tapetable-size",
+    "text": "tapeTable.size"
+   },
+   {
+    "id": "tapetable-speed",
+    "text": "tapeTable.speed"
+   },
+   {
+    "id": "tapetable-spin",
+    "text": "tapeTable.spin"
+   },
+   {
+    "id": "tapetable-strength",
+    "text": "tapeTable.strength"
+   },
+   {
+    "id": "tapetable-swing",
+    "text": "tapeTable.swing"
+   },
+   {
+    "id": "tapetable-take",
+    "text": "tapeTable.take"
+   },
+   {
+    "id": "tapetable-tilt",
+    "text": "tapeTable.tilt"
+   },
+   {
+    "id": "tapetable-turn",
+    "text": "tapeTable.turn"
+   },
+   {
+    "id": "tapetable-use",
+    "text": "tapeTable.use"
    },
    {
     "id": "related-topics",
@@ -18024,6 +18232,20 @@
     "sub": 1
    },
    {
+    "id": "tape-table",
+    "text": "Tape Table"
+   },
+   {
+    "id": "marbles",
+    "text": "Marbles",
+    "sub": 1
+   },
+   {
+    "id": "long-loops",
+    "text": "Long loops",
+    "sub": 1
+   },
+   {
     "id": "stellate-85",
     "text": "Stellate 85"
    },
@@ -18658,6 +18880,10 @@
    {
     "id": "drone-lab",
     "text": "Drone Lab"
+   },
+   {
+    "id": "tape-table",
+    "text": "Tape Table"
    },
    {
     "id": "stellate-85",

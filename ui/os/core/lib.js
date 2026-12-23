@@ -162,6 +162,7 @@ L.mediaOf = song => { const ids = new Set(); for (const t of (song && song.track
   for (const lp of (song && song.loops) || []) if (lp) {
     for (const id of [lp.media,lp.firstMedia,lp.latestMedia]) if (id && id>0) ids.add(id);
   }
+  const tape = song && song.tapeTable && song.tapeTable.tape; if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
   return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
 L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media];
   for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
@@ -175,6 +176,8 @@ L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c 
       }
     }
   }
+  const tape = song.tapeTable && song.tapeTable.tape;
+  if (tape) { if (map[tape.media]) tape.media = map[tape.media]; if (map[tape.worn]) tape.worn = map[tape.worn]; else delete tape.worn; }
   return song; };
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
 // Save a separate, self-contained disk without renaming the open song or adding an undo step.
@@ -201,6 +204,7 @@ L.songWithMedia = async json => {
     const loops = await M.loopSnapshot();
     if (Array.isArray(loops)) song.loops = loops;
   }
+  if (M.tableSnapshot) await M.tableSnapshot(song);
   const ids = L.mediaOf(song);
   const media = ids.length && M.audioOut ? await M.audioOut(ids) : [];
   const stored = new Set(media.filter(m=>m.pcm).map(m=>m.id));

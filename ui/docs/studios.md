@@ -19,7 +19,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [Stellate 85](#stellate-85) |
 
 The rooms use the surface that suits their subject.
 
@@ -238,6 +238,54 @@ Table: The feedback modules
 | **SHIFT** | Moves every partial by the same number of hertz. |
 | **RING** | Multiplies the sound by a tone. |
 | **BREATH** | Lets the sound swell and fall. |
+
+## Tape Table
+
+The Tape Table is a loop of tape in a dark room. It runs over bark, stone and rust, is knocked by marbles, and wears a little every lap. The glowing line on the tape is the sound.
+
+To make a first loop:
+
+1. Choose **LIBRARY**, then **LABS**, then **TAPE TABLE**.
+2. Choose a table, such as **Bark**.
+3. Choose **Record a chord**.
+
+The tape starts by itself. Where the brown is thin, the tape has lost its high notes. Where it is clear, the sound has gone.
+
+Table: What stands on the table
+
+| Part | What it does |
+| --- | --- |
+| **Play** head | Hears the tape where it stands. |
+| **Record** head | Writes sound on the tape. |
+| **Erase** head | Wipes the tape as it passes. |
+| **Loss** head | Plays only what the tape has lost since the last **Play** head. |
+| **Pine**, **Birch**, **Oak** | A log that turns. Its bark takes the brown off the tape. |
+| **Sandpaper**, **Rusty iron**, **Corrugated tin** | Wear it too: evenly, with a little noise, or with a hum. |
+| **River stone**, **Glass**, **Felt** | Hardly wear it: a slow wobble, a squeal, or softer highs. |
+| **Ice**, **Honey** | Ice melts and wets the tape. Honey holds it, then lets go. |
+| **Magnet** | Swings over the tape and makes the sound fainter. |
+| **Marble** | Rolls about, pushes the tape and jogs it. |
+| **Lumpy wheel**, **Sprung arm**, **Sticky roller** | Pull the tape and let it go. |
+| **Hammer**, **Pinch** | Strike it or crumple it, in time with the song if you like. |
+| **Post** | Holds the tape out. |
+
+Drag a head along the tape. Drag a log or a post anywhere. Press one to see its settings under the picture.
+
+### Marbles
+
+Choose **Add**, then **Marble**. Drag it to put it down, or let go on the move to roll it. **Tilt**, **Rocks** and **Dish** keep it going. Your throws are kept with the song, so it rolls the same way each time. **Two marbles** starts you off with a pair.
+
+### Long loops
+
+The path is the length of the loop. When you pull a post out, the loop gets longer, and the picture says how many metres and minutes it is. A loop can be an hour long. **A minute apart** and **Half an hour** start you off with long ones, and **More tape** adds up to 340 metres at a time.
+
+If there is a recording on the tape, it stays. A longer loop has blank tape after it. A shorter loop leaves the end of it hanging, and has it back when you make the loop longer.
+
+Use the wheel or two fingers to zoom, and drag the floor to move. The button with four corners shows the whole loop.
+
+Choose **Run on** to hear a later lap without the wait. The tape wears as it would have.
+
+Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn. The tape is saved with your song, as worn as it is when you save.
 
 ## Stellate 85
 
