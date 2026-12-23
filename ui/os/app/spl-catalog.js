@@ -3954,7 +3954,7 @@ window.S88App.splMetadata = {
   "racks/west-200": {
     "icon": "studioWest",
     "title": "West 200",
-    "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty."
+    "about": "The numbered panels: a sequencer, low pass gates, a source of uncertainty."
   },
   "racks/west-208": {
     "icon": "studioWest",
@@ -3989,7 +3989,7 @@ window.S88App.splMetadata = {
   "racks/west-cabinet": {
     "icon": "studioWest",
     "title": "West Cabinet",
-    "about": "Twenty-seven cream panels patched to play by themselves from one held key."
+    "about": "Twenty-seven numbered panels patched to play by themselves from one held key."
   },
   "racks/west-coast": {
     "icon": "studioWest",

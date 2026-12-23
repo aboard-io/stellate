@@ -1,4 +1,4 @@
-# WEST 200: the cream cabinet of numbered panels, patched as its players patched it. A 281 cycling is the clock: its
+# WEST 200: the cabinet of numbered panels, patched as its players patched it. A 281 cycling is the clock: its
 # peak moves the 245 on a stage, its row A playing the 259's pitch and row B its timbre, and the same pulse strikes
 # the 292's gate, which lets each note die away as a struck bar does. The 266 nudges the 259's FM index with its
 # wander and the 291's band with its stored random. A 258 sings a fifth under through the second gate, struck by the
@@ -8,7 +8,7 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/west-200.spl
 # @icon studioWest
 # @title West 200
-# @about The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.
+# @about The numbered panels: a sequencer, low pass gates, a source of uncertainty.
 use "west200"
 
 track.select t=2

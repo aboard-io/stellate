@@ -15,7 +15,7 @@
 .rk-case { position: relative; display: inline-block; transform-origin: 0 0; padding: 10px 14px; background: #4b3425; }
 /* a case of wood or cloth: a frame the panels are let into, its end boards standing upright */
 .rk-case.is-cased { padding: 24px 28px; background: var(--case) var(--pt-wood, none) 0 0 / 512px 128px; background-blend-mode: hard-light; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 2px 1px rgba(255, 255, 255, 0.24), inset 0 -3px 3px rgba(0, 0, 0, 0.45); }
-.rk-case.is-cased.is-cloth { background-image: var(--pt-cloth, none); background-size: 128px 128px; }
+.rk-case.is-cased.is-cloth { background-image: var(--pt-cloth, none); background-size: 56px 56px; }
 .is-cased.is-wood::before, .is-cased.is-wood::after { content: ''; position: absolute; top: 0; bottom: 0; width: 22px; background: var(--case) var(--pt-wood-up, none) 0 0 / 128px 512px; background-blend-mode: hard-light; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 2px 2px 1px rgba(255, 255, 255, 0.2), inset -2px -2px 2px rgba(0, 0, 0, 0.35); }
 .is-cased.is-wood::before { left: 0; }
 .is-cased.is-wood::after { right: 0; background-position: 64px 200px; }

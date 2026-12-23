@@ -382,7 +382,7 @@
    "id": "west-200",
    "title": "West 200",
    "design": "WEST 200",
-   "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
+   "about": "The numbered panels: a sequencer, low pass gates, a source of uncertainty.",
    "cabinet": ""
   },
   {
@@ -396,7 +396,7 @@
    "id": "west-cabinet",
    "title": "West Cabinet",
    "design": "WEST CABINET",
-   "about": "Twenty-seven cream panels patched to play by themselves from one held key.",
+   "about": "Twenty-seven numbered panels patched to play by themselves from one held key.",
    "cabinet": "west-cabinet"
   },
   {

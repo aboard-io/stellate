@@ -118,6 +118,6 @@ function html(m, L, o) {
     + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div></section>`;
 }
 /** the case: wood, or cloth, in the look's own colour */
-function box(own, look, soft) { const of = soft ? 'cloth' : CASES[own]; PT().metal(of); return { cls: `is-cased is-${of}`, style: `--case:${look.case || '#5a3822'};` }; }
+function box(own, look, soft) { const of = soft ? 'cloth' : CASES[own]; PT().metal(of); return { cls: `is-cased is-${of}`, style: `--case:${soft ? `color-mix(in srgb, ${look.case || '#5a3822'} 58%, #17120f)` : look.case || '#5a3822'};` }; }
 root.S88RackDress = { kin, html, jackIn, plugs, box, dark, knobOf, capOf };
 })(typeof window !== 'undefined' ? window : globalThis);
