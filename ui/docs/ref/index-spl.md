@@ -819,6 +819,7 @@ This index lists every function, library function, command and block word of SPL
 - [functions248](lib-west200-generators.md#functions248), The west200-generators library
 - [functions281](lib-west200-control.md#functions281), The west200-control library
 - [fx](lib-presets.md#fx), The presets library
+- [fx.boost](cmd-mix.md#fx-boost), Mixer commands
 - [fx.div](cmd-mix.md#fx-div), Mixer commands
 - [fx.feed](cmd-mix.md#fx-feed), Mixer commands
 - [fx.init](cmd-mix.md#fx-init), Mixer commands
@@ -1200,13 +1201,20 @@ This index lists every function, library function, command and block word of SPL
 - [mix.bits](cmd-mix.md#mix-bits), Mixer commands
 - [mix.ceiling](cmd-mix.md#mix-ceiling), Mixer commands
 - [mix.comp](cmd-mix.md#mix-comp), Mixer commands
+- [mix.console](cmd-mix.md#mix-console), Mixer commands
+- [mix.consoleAmount](cmd-mix.md#mix-consoleamount), Mixer commands
+- [mix.consoleOff](cmd-mix.md#mix-consoleoff), Mixer commands
 - [mix.dither](cmd-mix.md#mix-dither), Mixer commands
 - [mix.eq](cmd-mix.md#mix-eq), Mixer commands
 - [mix.eqOn](cmd-mix.md#mix-eqon), Mixer commands
+- [mix.era](cmd-mix.md#mix-era), Mixer commands
 - [mix.flat](cmd-mix.md#mix-flat), Mixer commands
+- [mix.forget](cmd-mix.md#mix-forget), Mixer commands
 - [mix.gain](cmd-mix.md#mix-gain), Mixer commands
 - [mix.glue](cmd-mix.md#mix-glue), Mixer commands
+- [mix.learn](cmd-mix.md#mix-learn), Mixer commands
 - [mix.limiter](cmd-mix.md#mix-limiter), Mixer commands
+- [mix.listen](cmd-mix.md#mix-listen), Mixer commands
 - [mix.mono](cmd-mix.md#mix-mono), Mixer commands
 - [mix.monoBass](cmd-mix.md#mix-monobass), Mixer commands
 - [mix.monoHz](cmd-mix.md#mix-monohz), Mixer commands
@@ -1217,6 +1225,7 @@ This index lists every function, library function, command and block word of SPL
 - [mix.smartUndo](cmd-mix.md#mix-smartundo), Mixer commands
 - [mix.tape](cmd-mix.md#mix-tape), Mixer commands
 - [mix.wander](cmd-mix.md#mix-wander), Mixer commands
+- [mix.width](cmd-mix.md#mix-width), Mixer commands
 - [mix3](lib-west.md#mix3), The west library
 - [mixer](lib-racks.md#mixer), The racks library
 - [mixer_strip](lib-sdk.md#mixer-strip), The sdk library
@@ -2365,6 +2374,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.dac](cmd-track.md#track-dac), Track, group and zone commands
 - [track.div](cmd-track.md#track-div), Track, group and zone commands
 - [track.dup](cmd-track.md#track-dup), Track, group and zone commands
+- [track.dynamics](cmd-track.md#track-dynamics), Track, group and zone commands
 - [track.eq](cmd-track.md#track-eq), Track, group and zone commands
 - [track.eqCut](cmd-track.md#track-eqcut), Track, group and zone commands
 - [track.eqOn](cmd-track.md#track-eqon), Track, group and zone commands
@@ -2374,6 +2384,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.knob](cmd-track.md#track-knob), Track, group and zone commands
 - [track.lang](cmd-track.md#track-lang), Track, group and zone commands
 - [track.level](cmd-track.md#track-level), Track, group and zone commands
+- [track.mic](cmd-track.md#track-mic), Track, group and zone commands
 - [track.midiCh](cmd-track.md#track-midich), Track, group and zone commands
 - [track.midiLocal](cmd-track.md#track-midilocal), Track, group and zone commands
 - [track.midiOutCh](cmd-track.md#track-midioutch), Track, group and zone commands

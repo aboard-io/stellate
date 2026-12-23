@@ -13343,6 +13343,10 @@
   "cells": 31,
   "heads": [
    {
+    "id": "fx-boost",
+    "text": "fx.boost"
+   },
+   {
     "id": "fx-div",
     "text": "fx.div"
    },
@@ -13399,6 +13403,18 @@
     "text": "mix.comp"
    },
    {
+    "id": "mix-console",
+    "text": "mix.console"
+   },
+   {
+    "id": "mix-consoleamount",
+    "text": "mix.consoleAmount"
+   },
+   {
+    "id": "mix-consoleoff",
+    "text": "mix.consoleOff"
+   },
+   {
     "id": "mix-dither",
     "text": "mix.dither"
    },
@@ -13411,8 +13427,16 @@
     "text": "mix.eqOn"
    },
    {
+    "id": "mix-era",
+    "text": "mix.era"
+   },
+   {
     "id": "mix-flat",
     "text": "mix.flat"
+   },
+   {
+    "id": "mix-forget",
+    "text": "mix.forget"
    },
    {
     "id": "mix-gain",
@@ -13423,8 +13447,16 @@
     "text": "mix.glue"
    },
    {
+    "id": "mix-learn",
+    "text": "mix.learn"
+   },
+   {
     "id": "mix-limiter",
     "text": "mix.limiter"
+   },
+   {
+    "id": "mix-listen",
+    "text": "mix.listen"
    },
    {
     "id": "mix-mono",
@@ -13465,6 +13497,10 @@
    {
     "id": "mix-wander",
     "text": "mix.wander"
+   },
+   {
+    "id": "mix-width",
+    "text": "mix.width"
    },
    {
     "id": "related-topics",
@@ -15555,6 +15591,10 @@
     "text": "track.dup"
    },
    {
+    "id": "track-dynamics",
+    "text": "track.dynamics"
+   },
+   {
     "id": "track-eq",
     "text": "track.eq"
    },
@@ -15589,6 +15629,10 @@
    {
     "id": "track-level",
     "text": "track.level"
+   },
+   {
+    "id": "track-mic",
+    "text": "track.mic"
    },
    {
     "id": "track-midich",
