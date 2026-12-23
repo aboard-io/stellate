@@ -29,6 +29,7 @@ int inferRole(const Track& t) {
     }
     if (trackSings(t)) return ROLE_VOICE; // (a VOICE lifted into a MANGLE's layer sings too)
     auto has = [&](const char* w) { return t.name.find(w) != std::string::npos; };
+    if (has("VOICE") || has("VOCAL") || has("SINGER")) return ROLE_VOICE; // (the voice's part, whatever plays it)
     if (has("BASS") || has("SUB")) return ROLE_BASS;
     if (has("RISER") || has("FX") || has("NOISE") || has("SWEEP")) return ROLE_OTHER;
     // the notes: their middle pitch, their mean length

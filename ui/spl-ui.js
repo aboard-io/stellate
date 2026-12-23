@@ -195,6 +195,7 @@ const AUTO_PARAMS = [
 
 let lastSceneClick = { sec: -1, time: 0 };
 let loopArmedForWrap = false;
+let smartBusy = false; // (SMART MIX is listening)
 let prevLoopBar = -1;
 
 // Unified Built-in Tunings (15 temperaments, EDOs, maqams, dastgahs & gamelan scales)
@@ -12565,10 +12566,15 @@ async function dispatchAction(act, ev, el) {
     case 'mix_smart_mix': {
       if (!M.call) { showToast('Engine not ready'); return; }
       const isEqOnly = act.do === 'mix_smart_eq';
-      const opts = isEqOnly ? { levels: 0, inserts: 0, eq: 1 } : { levels: 1, inserts: 0, eq: 1 };
+      const genre = s.band && ((s.band.moreLike && s.band.moreLike.to) || s.band.genre), lean = genre && M.band && M.band.smartMixOpts ? M.band.smartMixOpts(genre) : {};
+      const opts = isEqOnly ? { profile: lean.profile, levels: 0, inserts: 0, eq: 1 } : { ...lean, levels: 1, inserts: 0, eq: 1, listen: 1 };
+      const parts = s.tracks.map(t => t.name).join('\n');
+      if (!isEqOnly) { if (smartBusy) { showToast('Still listening'); return; } smartBusy = true; showToast('Listening to the song'); }
       try {
         const res = await M.call('smartMix', opts);
         const rawOps = (res && Array.isArray(res.ops)) ? res.ops : [];
+        const now = song(); // (it may have been worked on while SMART MIX listened: what it says goes on the song as it is now)
+        if (now.tracks.map(t => t.name).join('\n') !== parts) { showToast('The tracks changed while it listened. Balance the mix again'); return; }
         if (!rawOps.length) {
           showToast(isEqOnly ? 'EQ already balanced' : 'Mix already balanced');
           return;
@@ -12584,7 +12590,7 @@ async function dispatchAction(act, ev, el) {
           const p = op.path;
           if (p[0] === 'tracks' && typeof p[1] === 'number' && p[2] === 'eq') {
             const ti = p[1];
-            const tr = s.tracks[ti];
+            const tr = now.tracks[ti];
             if (!tr) continue;
             if (!eqByTrack.has(ti)) eqByTrack.set(ti, Object.assign({ on: 1, cut: 0 }, defEq, tr.eq || {}));
             if (p.length === 3 && op.value && typeof op.value === 'object') {
@@ -12608,7 +12614,7 @@ async function dispatchAction(act, ev, el) {
           docOps.push(O.set(['tracks', ti, 'eq'], eqObj));
         }
         if (mixTouched) {
-          docOps.push(O.set(['mix'], Object.assign({}, defMix, s.mix || {}, mixPatch)));
+          docOps.push(O.set(['mix'], Object.assign({}, defMix, now.mix || {}, mixPatch)));
         }
         if (docOps.length) {
           Doc.dispatch(docOps, { label: isEqOnly ? 'AUTO EQ' : 'AUTO MIX' });
@@ -12616,11 +12622,11 @@ async function dispatchAction(act, ev, el) {
         const lvlCount = rawOps.filter(o => o && o.path && o.path[0] === 'tracks' && o.path[2] === 'level').length;
         showToast(isEqOnly
           ? `Auto EQ: equalized ${eqTracks} track${eqTracks === 1 ? '' : 's'}`
-          : `Auto Mix: balanced ${lvlCount} level${lvlCount === 1 ? '' : 's'} & EQ on ${eqTracks} track${eqTracks === 1 ? '' : 's'} (-14 LUFS)`);
+          : `Auto Mix: balanced ${lvlCount} level${lvlCount === 1 ? '' : 's'} & EQ on ${eqTracks} track${eqTracks === 1 ? '' : 's'} (${res.report && res.report.master ? Math.round(res.report.master.after) : -14} LUFS)`);
       } catch (err) {
         console.error('smartMix error:', err);
-        showToast('Auto EQ failed');
-      }
+        showToast(isEqOnly ? 'Auto EQ failed' : 'Auto Mix failed');
+      } finally { if (!isEqOnly) smartBusy = false; }
       return;
     }
 

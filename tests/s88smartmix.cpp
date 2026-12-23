@@ -11,7 +11,10 @@
 //   8. a genre's profile moves the places (the drums up 3 dB: their fader up against the others)
 // (Undo: tests/ui applies the ops as one step and undoes them. The EQ and dynamics: tests/s88smarteq.cpp.)
 #include "../src/stellate88/SmartMix.h"
+#include "../src/stellate88/SmartListen.h"
 #include "../src/stellate88/Studio.h"
+#include "Loudness.h"
+#include <memory>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -165,6 +168,52 @@ int main() {
         for (size_t t = 0; t < a["tracks"].size(); ++t) { const int m = int(a["tracks"][t]["mode"].integer(0)); if (m == 3 && dt < 0) dt = int(t); else if (m != 3 && ot < 0) ot = int(t); }
         const double d = 20 * std::log10((b["tracks"][size_t(dt)]["level"].num(1) / b["tracks"][size_t(ot)]["level"].num(1)) / (a["tracks"][size_t(dt)]["level"].num(1) / a["tracks"][size_t(ot)]["level"].num(1)));
         check(d > 1.5 && d < 4.5, "a profile's drums +3: the drums up against the others (" + std::to_string(d) + " dB)");
+    }
+
+    // ---- 9. by ear (SmartListen.h), judged by another meter over the whole song: each part at the place it was given,
+    // and the same balance back after every fader is thrown. (The whole judge, over many songs: tools/smart_lab.cpp)
+    {
+        auto read = [&](const char* f) { return readFile(UI + "/" + f); };
+        const std::string lj = read("samples.json"), lw = read("samples.wav"), tj = read("tables.json"), tw = read("tables.wav");
+        auto fresh = [&] { auto st = std::make_unique<Studio>(); st->loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size()); st->loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size()); st->prepare(48000, 512); return st; };
+        auto byEar = [&](const Json& doc) { auto st = fresh(); return smart::smartMixHeard(*st, doc, Json::object()); };
+        auto meter = [&](const Json& doc) {
+            auto st = fresh();
+            st->setSong(doc);
+            st->setTransport(1, 0, 0, -1);
+            std::vector<float> L(512), R(512), sb(size_t(Engine::stemCount) * 1024);
+            st->engine().setStems(sb.data(), 512);
+            const size_t nt = doc["tracks"].size();
+            std::vector<meas::LoudnessMeter> m(nt, meas::LoudnessMeter { 48000 });
+            for (int b = 0; b < 94; ++b) { st->engine().process(L.data(), R.data(), nullptr, 512); st->idle(); }
+            st->command({ Command::Play });
+            for (int b = 0; b < 100 * 94; ++b) { st->engine().process(L.data(), R.data(), nullptr, 512); if (b % 8 == 0) st->idle(); for (size_t t = 0; t < nt; ++t) m[t].push(&sb[2 * t * 512], &sb[(2 * t + 1) * 512], 512); }
+            std::vector<double> out;
+            for (auto& x : m) out.push_back(x.result().integrated);
+            return out;
+        };
+        auto spread = [](std::vector<double> d) { std::vector<double> s = d; std::sort(s.begin(), s.end()); double w = 0; for (double x : d) w = std::max(w, std::fabs(x - s[s.size() / 2])); return w; };
+        Json a = load("band-acid-house.json"), b = a;
+        const Json r = byEar(a);
+        smart::applyOps(a, r["ops"]);
+        const std::vector<double> got = meter(a);
+        std::vector<double> off;
+        for (size_t t = 0; t < got.size(); ++t) off.push_back(got[t] - r["report"]["tracks"][t]["target"].num(0));
+        check(spread(off) < 1, "by ear: every part within 1 LU of its place, by another meter (" + std::to_string(spread(off)) + ")");
+        const double throws[4] = { 0.3, 1.8, 0.5, 0.25 };
+        for (size_t t = 0; t < b["tracks"].size(); ++t) {
+            Json& tr = b.find("tracks")->at(t);
+            tr.set("level", tr["level"].num(80) * throws[t % 4]);
+            if (Json* ps = tr.find("patterns")) for (size_t p = 0; p < ps->size(); ++p) if (Json* ls = ps->at(p).find("lanes")) for (size_t l = ls->size(); l-- > 0;) if (ls->at(l)["dst"].str("") == "LEVEL") { ls->at(l).set("on", 0); }
+        }
+        Json c = b;
+        for (size_t t = 0; t < c["tracks"].size(); ++t) { Json& tr = c.find("tracks")->at(t); tr.set("level", 80); }
+        smart::applyOps(b, byEar(b)["ops"]);
+        smart::applyOps(c, byEar(c)["ops"]);
+        const std::vector<double> x = meter(b), y = meter(c);
+        std::vector<double> d;
+        for (size_t t = 0; t < x.size(); ++t) d.push_back(x[t] - y[t]);
+        check(spread(d) < 0.5, "by ear: the faders thrown 12 dB down and 5 up, the same balance comes back (" + std::to_string(spread(d)) + " LU)");
     }
     std::printf(failures ? "\n%d FAILED\n" : "\nall ok\n", failures);
     return failures ? 1 : 0;

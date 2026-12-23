@@ -41,6 +41,17 @@ constexpr double LOW_REGISTER_DB = 2;    // dB less an octave under C2 (36), whe
 constexpr double CHORD_DB = 3;           // dB more a doubling of the notes sounding at once
 constexpr double KIT_HITS = 2;           // a kit's hits a beat its level is reckoned at (more: louder, 3 dB a doubling)
 
+// where each role sits against the drums (dB). Voice, bass and drums from mixes engineers made: a lead vocal 2.7 LU under
+// the whole mix (give or take 1.6), a drum kit 6.5 to 8.5 under, a bass 8 to 9 under (De Man, Leonard, King and Reiss,
+// ISMIR 2014; De Man's thesis, 2017, table 6.1). A tune nobody sings goes between the voice and the drums. Keys, pads
+// and the rest have no such figure: they are as far down as they can go and still come through (tools/smart_lab.cpp
+// counts the buried)
+//                                        auto drums bass lead voice pad  keys  other
+constexpr double PLACE_DB[ROLE_COUNT] = { -5, 0, -1, 2, 4.5, -4, -3, -5 };
+constexpr double GUITAR_DB = -1;         // a guitar that is not the lead: half of a rock band, not a keyboard
+constexpr double LEAD_BACK_DB = 4;       // a lead beside a singer
+constexpr double CHOIR_BACK_DB = 6;      // a choir beside a singer
+
 // a part, from its notes
 struct Part {
     int role = ROLE_OTHER;
