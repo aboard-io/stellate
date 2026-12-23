@@ -48,19 +48,19 @@ test('two of one studio on two tracks differ, and a knob of one leaves the other
 });
 
 test('what the engine gives back is the song: its parts gone, its notes as they were played', async () => {
-  await init(); Doc.dispatch(Hosts.mountOps(M.song, 1, 'drone').concat([O.set(['tracks', 1, 'patterns', 0, 'notes'], [n(0, 45), n(8, 52)])]), { label: 'DRONE' });
-  const x = clone(Hosts.expand(M.song)); assert.equal(x.tracks.length, M.song.tracks.length + 3);
-  const parts = [0, 1, 2, 3].map(k => Hosts.partOf(1, k)); assert.equal(new Set(parts).size, 4); assert.equal(Hosts.keysOf(1, 45).length, 4);
-  for (const i of parts) for (const [src] of x.tracks[i].patch.n9Input) assert.ok(parts.includes(src), 'the ring stays among its own four');
-  assert.deepEqual(clone(Hosts.strip(x, M.song)), clone(M.song));
+  await init(); Doc.dispatch(Hosts.mountOps(M.song, 1, 's85').concat([O.set(['tracks', 1, 'host', 'state', 'part'], 'ALL'), O.set(['tracks', 1, 'patterns', 0, 'notes'], [n(0, 45), n(8, 52)])]), { label: 'S85' });
+  const x = clone(Hosts.expand(M.song)); assert.equal(x.tracks.length, M.song.tracks.length + 2);
+  assert.equal(new Set([0, 1, 2].map(k => Hosts.partOf(1, k))).size, 3); assert.equal(Hosts.keysOf(1, 45).length, 3);
+  const plain = g => { const c = clone(g); for (const q of c.tracks[1].patterns[0].notes) delete q.v; return c; }; // (the chip's keys play at a loudness of their own)
+  assert.deepEqual(plain(Hosts.strip(x, M.song)), plain(M.song));
   x.tracks[1].patterns[0].notes.push({ ...n(12, Hosts.keysOf(1, 57)[0][1]) }); // (played in and recorded)
   assert.equal(Hosts.strip(x, M.song).tracks[1].patterns[0].notes[2].n, 57);
 });
 
 test('a full song says what is not heard, and stays a song', async () => {
   await init(); while (M.song.tracks.length < M.MAX_TRACKS) { const k = M.song.tracks.length; Doc.dispatch([O.set(['tracks'], M.song.tracks.concat([M.newTrack(k)])), O.set(['scenes'], M.song.scenes.map(s => ({ ...s, pats: s.pats.concat([0]) })))], { label: 'TRACK' }); }
-  Doc.dispatch(Hosts.mountOps(M.song, 1, 'drone'), { label: 'DRONE' }); const x = Hosts.expand(M.song);
-  assert.equal(x.tracks.length, M.MAX_TRACKS); assert.match(Hosts.noteOf(1), /3 of its 4 parts are not heard/); assert.deepEqual([...window.S88Schema.validate(clone(x))], []);
+  Doc.dispatch(Hosts.mountOps(M.song, 1, 's85').concat([O.set(['tracks', 1, 'host', 'state', 'part'], 'ALL')]), { label: 'S85' }); const x = Hosts.expand(M.song);
+  assert.equal(x.tracks.length, M.MAX_TRACKS); assert.match(Hosts.noteOf(1), /2 of its 3 parts are not heard/); assert.deepEqual([...window.S88Schema.validate(clone(x))], []);
 });
 
 test('a rack\'s knob on one of the twelve: the same sound, then moved by a lane, an LFO and a hand under a held note', async () => {

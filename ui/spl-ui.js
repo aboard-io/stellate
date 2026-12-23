@@ -15462,83 +15462,23 @@ function drawAllWavecubeCanvases(nowMs) {
     const zRailX = splitX - zRailW;
 
     // ---- LEFT PANE: Flat thick-line Isometric Cube (0 .. zRailX)
-    const cx = zRailX * 0.5;
-    const cy = ch * 0.52;
-    const edge = Math.max(14, Math.min((zRailX - 18) / 1.732, (ch - 20) / 2.0));
-    const sx = edge * 0.866;
-    const sy = edge * 0.50;
-    const sz = edge * 1.00;
-    const proj = (px, py, pz) => {
-      const rx = px - 0.5, ry = py - 0.5, rz = pz - 0.5;
-      return [cx + (rx - ry) * sx, cy + (rx + ry) * sy - rz * sz];
-    };
-    const corners = [
-      proj(0,0,0), proj(1,0,0), proj(1,1,0), proj(0,1,0),
-      proj(0,0,1), proj(1,0,1), proj(1,1,1), proj(0,1,1),
-    ];
-    ctx.strokeStyle = '#B8B4A8';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([2, 2]);
-    for (const [a, b] of [[0,1],[0,3],[0,4]]) {
-      ctx.beginPath(); ctx.moveTo(corners[a][0], corners[a][1]); ctx.lineTo(corners[b][0], corners[b][1]); ctx.stroke();
-    }
-    ctx.setLineDash([]);
-
-    // Active Z-slice plane (flat tint + bold stroke)
-    const zp = [proj(0,0,zL), proj(1,0,zL), proj(1,1,zL), proj(0,1,zL)];
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.2;
-    ctx.beginPath();
-    ctx.moveTo(zp[0][0], zp[0][1]); ctx.lineTo(zp[1][0], zp[1][1]);
-    ctx.lineTo(zp[2][0], zp[2][1]); ctx.lineTo(zp[3][0], zp[3][1]);
-    ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    // Bold front wireframe edges
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 1.8;
-    for (const [a, b] of [[1,2],[2,3],[4,5],[5,6],[6,7],[7,4],[1,5],[2,6],[3,7]]) {
-      ctx.beginPath(); ctx.moveTo(corners[a][0], corners[a][1]); ctx.lineTo(corners[b][0], corners[b][1]); ctx.stroke();
-    }
+    const cube = window.S88Cube.shape(zRailX, ch, { pad: 18, padY: 20, mid: 0.52 });
 
     // LFO orbit polyline
     const trail = [];
     if (reckon) {
       for (let k = 8; k >= 0; k--) {
         const dt = -k * 0.06;
-        trail.push(proj(clamp(x0 + lfoOff(dX, dt), 0, 1), clamp(y0 + lfoOff(dY, dt), 0, 1), clamp(z0 + lfoOff(dZ, dt), 0, 1)));
+        trail.push([clamp(x0 + lfoOff(dX, dt), 0, 1), clamp(y0 + lfoOff(dY, dt), 0, 1), clamp(z0 + lfoOff(dZ, dt), 0, 1)]);
       }
     } else if (live) {
       const been = (cvs._wcBeen || []).filter(p => nowMs - p[3] < 500 && p[3] <= nowMs);
       been.push([xL, yL, zL, nowMs]);
       cvs._wcBeen = been;
-      for (const p of been) trail.push(proj(p[0], p[1], p[2]));
+      trail.push(...been);
     } else cvs._wcBeen = null;
-    if (trail.length > 1) {
-      ctx.beginPath();
-      ctx.moveTo(trail[0][0], trail[0][1]);
-      for (let k = 1; k < trail.length; k++) ctx.lineTo(trail[k][0], trail[k][1]);
-      ctx.strokeStyle = '#1D5BFF';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    }
-
-    // Vertical drop-line + square cursor
-    const orb = proj(xL, yL, zL);
-    const flr = proj(xL, yL, 0);
-    ctx.strokeStyle = '#4A4A44';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 2]);
-    ctx.beginPath(); ctx.moveTo(orb[0], orb[1]); ctx.lineTo(flr[0], flr[1]); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#FFB800';
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(orb[0] - 4, orb[1] - 4, 8, 8);
-    ctx.strokeRect(orb[0] - 4, orb[1] - 4, 8, 8);
+    // Drawn back to front: the point stands behind the cube's near edges
+    const corners = window.S88Cube.draw(ctx, cube, { point: [xL, yL, zL], color: accent, trail });
 
     // Axis ticks
     ctx.font = '800 8px ui-monospace, Menlo, monospace';
@@ -15548,26 +15488,7 @@ function drawAllWavecubeCanvases(nowMs) {
     ctx.fillText('Z', corners[4][0] - 3, Math.max(9, corners[4][1] - 3));
 
     // ---- ELEVATOR RAIL (zRailX .. splitX): Z, or the last axis the table has
-    ctx.fillStyle = '#E8E5DC';
-    ctx.fillRect(zRailX, 0, zRailW, ch);
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(zRailX, 0); ctx.lineTo(zRailX, ch); ctx.stroke();
-    const rMid = zRailX + zRailW * 0.5;
-    const rTop = 14;
-    const rBot = ch - 8;
-    ctx.strokeStyle = '#8C887C';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(rMid, rTop); ctx.lineTo(rMid, rBot); ctx.stroke();
-    const zThumbY = rBot - ({ x: xL, y: yL, z: zL })[axis] * Math.max(1, rBot - rTop);
-    ctx.fillStyle = '#FFB800';
-    ctx.strokeStyle = '#111111';
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(rMid - 5, zThumbY - 4, 10, 8);
-    ctx.strokeRect(rMid - 5, zThumbY - 4, 10, 8);
-    ctx.font = '800 8px ui-monospace, Menlo, monospace';
-    ctx.fillStyle = '#111111';
-    ctx.fillText(axis.toUpperCase(), rMid - 2.5, 10);
+    window.S88Cube.rail(ctx, zRailX, zRailW, ch, ({ x: xL, y: yL, z: zL })[axis], { name: axis.toUpperCase() });
 
     // Bold divider between cube+rail and waveform view
     ctx.strokeStyle = '#111111';
@@ -15687,12 +15608,15 @@ function bindWavecubePointer() {
     let next = {};
     const dims = wavecubeDims(set), n = dims[0] * dims[1] * dims[2];
     if (drag.zone === 'zrail') {
-      next = { [axis]: clamp(1 - (localY - 12) / Math.max(1, rect.height - 18), 0, 1) };
+      next = { [axis]: window.S88Cube.railAt(rect.height, localY) };
     } else if (drag.zone === 'cube') {
-      const nx = clamp(localX / Math.max(1, zRailX), 0, 1);
-      const ny = clamp(1 - localY / Math.max(1, rect.height), 0, 1);
-      next = { x: nx };
-      if (axis !== 'x') next[ev.shiftKey ? 'y' : axis] = ny;
+      // across the sheet; pulled on past its upper or lower edge, the sheet rises or sinks with the hand
+      const at = wavecubeAxesForOp(op), S = window.S88Cube.shape(splitX - 14, rect.height, { pad: 18, padY: 20, mid: 0.52 });
+      const v = drag.v = window.S88Cube.move(S, drag.v || [at.x, at.y, at.z], localX, localY, drag.lastY, { y: dims[1] > 1, z: dims[2] > 1 });
+      drag.lastY = localY;
+      next = { x: v[0] };
+      if (dims[1] > 1) next.y = v[1];
+      if (dims[2] > 1) next.z = v[2];
     } else {
       // up and down through the whole table; sideways a shape at a time
       const top = wavecubeRowY(n - 1, n, rect.height), bottom = wavecubeRowY(0, n, rect.height);
@@ -16451,58 +16375,8 @@ function drawLfoCubeCanvas(cvs, lfo, accent) {
   const zRailX = splitX - zRailW;
 
   // Left pane: flat thick-line isometric LFO cube
-  const cx = zRailX * 0.5;
-  const cy = ch * 0.52;
-  const edge = Math.max(14, Math.min((zRailX - 18) / 1.732, (ch - 20) / 2.0));
-  const sx = edge * 0.866;
-  const sy = edge * 0.50;
-  const sz = edge * 1.00;
-  const proj = (px, py, pz) => {
-    const rx = px - 0.5, ry = py - 0.5, rz = pz - 0.5;
-    return [cx + (rx - ry) * sx, cy + (rx + ry) * sy - rz * sz];
-  };
-  const corners = [
-    proj(0,0,0), proj(1,0,0), proj(1,1,0), proj(0,1,0),
-    proj(0,0,1), proj(1,0,1), proj(1,1,1), proj(0,1,1),
-  ];
-  ctx.strokeStyle = '#B8B4A8';
-  ctx.lineWidth = 1.2;
-  ctx.setLineDash([2, 2]);
-  for (const [a, b] of [[0,1],[0,3],[0,4]]) {
-    ctx.beginPath(); ctx.moveTo(corners[a][0], corners[a][1]); ctx.lineTo(corners[b][0], corners[b][1]); ctx.stroke();
-  }
-  ctx.setLineDash([]);
-
-  const zp = [proj(0,0,zL), proj(1,0,zL), proj(1,1,zL), proj(0,1,zL)];
-  ctx.fillStyle = accent;
-  ctx.globalAlpha = 0.2;
-  ctx.beginPath();
-  ctx.moveTo(zp[0][0], zp[0][1]); ctx.lineTo(zp[1][0], zp[1][1]);
-  ctx.lineTo(zp[2][0], zp[2][1]); ctx.lineTo(zp[3][0], zp[3][1]);
-  ctx.closePath(); ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
-
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.8;
-  for (const [a, b] of [[1,2],[2,3],[4,5],[5,6],[6,7],[7,4],[1,5],[2,6],[3,7]]) {
-    ctx.beginPath(); ctx.moveTo(corners[a][0], corners[a][1]); ctx.lineTo(corners[b][0], corners[b][1]); ctx.stroke();
-  }
-
-  const orb = proj(xL, yL, zL);
-  const flr = proj(xL, yL, 0);
-  ctx.strokeStyle = '#4A4A44';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 2]);
-  ctx.beginPath(); ctx.moveTo(orb[0], orb[1]); ctx.lineTo(flr[0], flr[1]); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#FFB800';
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.8;
-  ctx.fillRect(orb[0] - 4, orb[1] - 4, 8, 8);
-  ctx.strokeRect(orb[0] - 4, orb[1] - 4, 8, 8);
+  const cube = window.S88Cube.shape(zRailX, ch, { pad: 18, padY: 20, mid: 0.52 });
+  const corners = window.S88Cube.draw(ctx, cube, { point: [xL, yL, zL], color: accent });
 
   ctx.font = '800 8px ui-monospace, Menlo, monospace';
   ctx.fillStyle = '#111111';
@@ -16510,27 +16384,7 @@ function drawLfoCubeCanvas(cvs, lfo, accent) {
   ctx.fillText('Y', Math.max(2, corners[3][0] - 9), corners[3][1] + 3);
   ctx.fillText('Z', corners[4][0] - 3, Math.max(9, corners[4][1] - 3));
 
-  // Z-elevator rail
-  ctx.fillStyle = '#E8E5DC';
-  ctx.fillRect(zRailX, 0, zRailW, ch);
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(zRailX, 0); ctx.lineTo(zRailX, ch); ctx.stroke();
-  const rMid = zRailX + zRailW * 0.5;
-  const rTop = 14;
-  const rBot = ch - 8;
-  ctx.strokeStyle = '#8C887C';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(rMid, rTop); ctx.lineTo(rMid, rBot); ctx.stroke();
-  const zThumbY = rBot - zL * Math.max(1, rBot - rTop);
-  ctx.fillStyle = '#FFB800';
-  ctx.strokeStyle = '#111111';
-  ctx.lineWidth = 1.6;
-  ctx.fillRect(rMid - 5, zThumbY - 4, 10, 8);
-  ctx.strokeRect(rMid - 5, zThumbY - 4, 10, 8);
-  ctx.font = '800 8px ui-monospace, Menlo, monospace';
-  ctx.fillStyle = '#111111';
-  ctx.fillText('Z', rMid - 2.5, 10);
+  window.S88Cube.rail(ctx, zRailX, zRailW, ch, zL, { name: 'Z' });
 
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 2;
@@ -16774,8 +16628,9 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
     lfoCubeCvs.className = 'raw-lfo-cube-cvs';
     lfoCubeCvs.width = 288;
     lfoCubeCvs.height = 104;
-    lfoCubeCvs.title = 'Drag cube: X & Z up/down (Shift: Y) · Click right waveforms to select · Dbl-click: center';
+    lfoCubeCvs.title = 'Drag in the cube for X and Y. Pull past its edge, or drag the rail, for Z';
     const lfoAxis = wavecubeStackAxis(curSet);
+    let lfoHand = { v: null, y: null };
     const scrubLfoCube = (ev, quiet, zone, moved) => {
       const rect = lfoCubeCvs.getBoundingClientRect();
       const localX = ev.clientX - rect.left;
@@ -16783,16 +16638,15 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
       const splitX = rect.width * 0.48;
       const zRailX = splitX - 16;
       if (zone === 'zrail') {
-        const nz = clamp(1 - (localY - 12) / Math.max(1, rect.height - 18), 0, 1);
-        writeLfoField('posZ', Math.round(nz * 127), quiet);
+        writeLfoField('posZ', Math.round(window.S88Cube.railAt(rect.height, localY) * 127), quiet);
       } else if (zone === 'cube') {
-        const nx = clamp(localX / Math.max(1, zRailX), 0, 1);
-        const ny = clamp(1 - localY / Math.max(1, rect.height), 0, 1);
-        if (ev.shiftKey) {
-          writeLfoFields({ pos: Math.round(nx * 127), posY: Math.round(ny * 127) }, quiet, 'LFO CUBE SCRUB');
-        } else {
-          writeLfoFields({ pos: Math.round(nx * 127), posZ: Math.round(ny * 127) }, quiet, 'LFO CUBE SCRUB');
-        }
+        const S = window.S88Cube.shape(splitX - 14, rect.height, { pad: 18, padY: 20, mid: 0.52 });
+        const v = lfoHand.v = window.S88Cube.move(S, lfoHand.v || [lfo.pos, lfo.posY, lfo.posZ].map(q => (Number(q) || 0) / 127), localX, localY, lfoHand.y, { y: dims[1] > 1, z: dims[2] > 1 });
+        lfoHand.y = localY;
+        const upd = { pos: Math.round(v[0] * 127) };
+        if (dims[1] > 1) upd.posY = Math.round(v[1] * 127);
+        if (dims[2] > 1) upd.posZ = Math.round(v[2] * 127);
+        writeLfoFields(upd, quiet, 'LFO CUBE SCRUB');
       } else {
         const wy = clamp((localY - 14) / Math.max(1, rect.height - 17), 0, 1);
         const rowIdx = clamp(Math.floor(wy * 4), 0, 3);
@@ -16821,6 +16675,7 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
       const startX = ev.clientX, startY = ev.clientY;
       let moved = false;
       lfoCubeCvs.setPointerCapture?.(ev.pointerId);
+      lfoHand = { v: null, y: null };
       scrubLfoCube(ev, true, zone, false);
       const onMove = mv => {
         if (!moved && Math.hypot(mv.clientX - startX, mv.clientY - startY) > 4) moved = true;
@@ -16829,11 +16684,13 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
       const onUp = uv => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-        scrubLfoCube(uv, false, zone, moved);
+        window.removeEventListener('pointercancel', onUp);
+        if (uv.type !== 'pointercancel') scrubLfoCube(uv, false, zone, moved);
         openN9LfoPopup(trackIdx, li, anchorEl);
       };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     });
     lfoCubeCvs.addEventListener('wheel', ev => {
       ev.preventDefault();

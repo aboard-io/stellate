@@ -149,19 +149,17 @@ function grid(c, rows, set) { // rows: [[name, [on]]]
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail === 0) flip(b, b.getAttribute('aria-pressed') !== 'true'); }); return box;
 }
 function cube(c, first, set) {
-  const M = root.S88, box = el('div', 'doc-cube'), cv = el('canvas'), side = el('canvas'), cap = el('span'); let v = c.value.slice(), to = ''; cv.tabIndex = 0; cv.setAttribute('role', 'group'); cv.title = 'Drag in the cube for X and Y, the rail for Z'; box.append(cv, side, cap); const RAIL = 18;
-  const shape = (w, h) => { const cw = w - RAIL, e = Math.max(14, Math.min((cw - 14) / 1.732, (h - 24) / 2)), sx = e * 0.866, sy = e * 0.5; return { cw, e, sx, sy, cx: cw / 2, cy: h / 2, at: (x, y, z) => [cw / 2 + (x - y) * sx, h / 2 + (x + y - 1) * sy - (z - 0.5) * e] }; };
+  const M = root.S88, box = el('div', 'doc-cube'), cv = el('canvas'), side = el('canvas'), cap = el('span'); let v = c.value.slice(), to = ''; cv.tabIndex = 0; cv.setAttribute('role', 'group'); cv.title = 'Drag in the cube for X and Y. Pull past its edge, or drag the rail, for Z'; box.append(cv, side, cap); const RAIL = 18;
+  const Q = root.S88Cube, shape = (w, h) => Object.assign(Q.shape(w - RAIL, h), { cw: w - RAIL }), END = { top: 9, foot: 9 };
   const paint = () => {
     cap.textContent = c.label + '  X ' + v[0] + '  Y ' + v[1] + '  Z ' + v[2]; cv.setAttribute('aria-label', cap.textContent);
-    const f = fit(cv), q = fit(side); if (!f || !q) return; const { g, w, h } = f, S = shape(w, h), [x, y, z] = v.map(a => a / 127), css = getComputedStyle(box), ink = css.color, line = (a, b) => { g.beginPath(); g.moveTo(...S.at(...a)); g.lineTo(...S.at(...b)); g.stroke(); };
-    g.strokeStyle = '#8C887C'; g.setLineDash([2, 2]); for (const b of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) line([0, 0, 0], b); g.setLineDash([]);
-    g.beginPath(); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](...S.at(a, b, z))); g.closePath(); g.globalAlpha = 0.18; g.fillStyle = '#1D5BFF'; g.fill(); g.globalAlpha = 1; g.strokeStyle = '#1D5BFF'; g.stroke(); line([x, 0, z], [x, 1, z]); line([0, y, z], [1, y, z]);
-    g.strokeStyle = ink; for (const [a, b] of [[[1, 0, 0], [1, 1, 0]], [[1, 1, 0], [0, 1, 0]], [[0, 0, 1], [1, 0, 1]], [[1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 1, 1]], [[0, 1, 1], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], [1, 1, 1]], [[0, 1, 0], [0, 1, 1]]]) line(a, b);
-    const p = S.at(x, y, z); g.fillStyle = '#FFB800'; g.fillRect(p[0] - 4.5, p[1] - 4.5, 9, 9); g.strokeRect(p[0] - 4.5, p[1] - 4.5, 9, 9); const ry = h - 9 - z * (h - 18); g.beginPath(); g.moveTo(S.cw + RAIL / 2, 9); g.lineTo(S.cw + RAIL / 2, h - 9); g.stroke(); g.fillRect(S.cw + 3, ry - 4, 12, 8); g.strokeRect(S.cw + 3, ry - 4, 12, 8);
+    const f = fit(cv), q = fit(side); if (!f || !q) return; const { g, w, h } = f, S = shape(w, h), [x, y, z] = v.map(a => a / 127), ink = getComputedStyle(box).color;
+    Q.draw(g, S, { point: [x, y, z], ink, cross: true, size: 9 }); const ry = h - 9 - z * (h - 18); g.beginPath(); g.moveTo(S.cw + RAIL / 2, 9); g.lineTo(S.cw + RAIL / 2, h - 9); g.stroke(); g.fillStyle = '#FFB800'; g.fillRect(S.cw + 3, ry - 4, 12, 8); g.strokeRect(S.cw + 3, ry - 4, 12, 8);
     q.g.strokeStyle = '#8C887C'; q.g.beginPath(); q.g.moveTo(0, q.h / 2); q.g.lineTo(q.w, q.h / 2); q.g.stroke(); q.g.strokeStyle = '#1D5BFF'; q.g.lineWidth = 2; q.g.beginPath(); for (let i = 0; i <= q.w; ++i) { const s = M.cubeAt(c.table, v[0], v[1], i / q.w * 2 % 1, v[2]); q.g[i ? 'lineTo' : 'moveTo'](i, q.h / 2 - s * q.h * 0.42); } q.g.stroke();
   };
   const put = q => { q = q.map(a => Math.round(clamp(a, 0, 127))); if (String(q) !== String(v)) { v = q; paint(); set(v.slice()); } };
-  drag(cv, (e, down) => { const r = cv.getBoundingClientRect(), S = shape(r.width, r.height), px = e.clientX - r.left, py = e.clientY - r.top; if (down) to = px > S.cw - 4 ? 'z' : 'xy'; if (to === 'z') return put([v[0], v[1], (r.height - 9 - py) / (r.height - 18) * 127]); const a = (px - S.cx) / S.sx, b = (py - S.cy + (v[2] / 127 - 0.5) * S.e) / S.sy; put([(a + b + 1) / 2 * 127, (b - a + 1) / 2 * 127, v[2]]); });
+  let held = null, lastY = null; // (held: the point unrounded while the hand is on it)
+  drag(cv, (e, down) => { const r = cv.getBoundingClientRect(), S = shape(r.width, r.height), px = e.clientX - r.left, py = e.clientY - r.top; if (down) { to = px > S.cw - 4 ? 'z' : 'xy'; held = v.map(a => a / 127); lastY = null; } if (to === 'z') return put([v[0], v[1], Q.railAt(r.height, py, END) * 127]); held = Q.move(S, held, px, py, lastY); lastY = py; put(held.map(a => a * 127)); });
   arrows(cv, (dx, dy, big) => put(big ? [v[0], v[1], v[2] + (dx || dy) * 6] : [v[0] + dx * 6, v[1] + dy * 6, v[2]])); cv.ondblclick = () => put(first.value); const ready = () => { paint(); }; requestAnimationFrame(ready); if (M.tableBytes && !(M.TABLE_ROM || []).some(t => t.name === c.table)) setTimeout(ready, 1500); new ResizeObserver(paint).observe(cv); return box;
 }
 /** the control c as an element. first: what it was before anybody moved it; set(v): what here.values keeps for its key */

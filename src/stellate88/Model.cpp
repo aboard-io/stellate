@@ -4,6 +4,7 @@
 #include "Kinds.h"
 #include "Built.h"
 #include "Net.h"
+#include "Drone.h"
 #include "Words.h"
 #include "Dests.h"
 #include "FilterLib.h"
@@ -341,7 +342,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -24, 24); // (spec 74: a library insert preset's trim)
-    is.mode = std::clamp(inum(ins, "mode", 0), 0, is.type == INS_MULTIMODE ? isd::FILTER_COUNT - 2 : is.type == INS_CONVOLVER ? CONV_SAMPLE : is.type == INS_FIRECHO ? FIR_PRESETS : is.type == INS_BBD ? 4 : 2); // (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
+    is.mode = std::clamp(inum(ins, "mode", 0), 0, insertModes(is.type));
     for (size_t q = 0; q < 8; ++q) if (ins["fir"][q].isNumber()) is.fir[q] = int8_t(std::clamp(ins["fir"][q].integer(0), -128, 127)); // (FIR ECHO's OWN taps)
     is.on = inum(ins, "on", 1) ? 1 : 0;
     is.key = std::clamp(inum(ins, "key", -1), -1, numTracks - 1);
@@ -349,6 +350,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.keyHp = clampf(num(ins, "keyHp", 0), 0, 127);
     is.prog = std::clamp(inum(ins, "prog", -1), -1, 255);
     if (is.type == INS_USER && ins["net"].isString()) is.net = std::make_shared<const std::string>(ins["net"].str());
+    if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_CONVOLVER) { is.ir = ins["ir"].str(""); if (is.ir.size() > 64) is.ir.resize(64); }
 }
 // a strip EQ (14.1): missing, flat
@@ -1397,6 +1399,7 @@ Patch patchFromJson(const Json& j) {
     return p;
 }
 
+int insertModes(int type) { return type == INS_MULTIMODE ? isd::FILTER_COUNT - 2 : type == INS_CONVOLVER ? CONV_SAMPLE : type == INS_FIRECHO ? FIR_PRESETS : type == INS_BBD ? 4 : 2; }
 int insertTypeIndex(const std::string& name) {
     for (int i = 0; i < INS_COUNT; ++i) if (name == INSERT_NAMES[i]) return i;
     if (name == "DIMENSION") return INS_SPACE; // (SPACE's name in an older song)
@@ -1478,6 +1481,8 @@ void resolveTables(Song& s, const TableRom* rom) {
             o.tab = made;
         }
     };
+    for (auto& tr : s.tracks) for (auto& x : tr.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
+    for (auto& g : s.groups) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
             for (auto& l : tr.sound(g).lfo) l.tab = l.shape == LFO_CUBE ? find(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr; // (a CUBE LFO's set; a closed form's, LFO SHAPES, for its SHAPE routes)

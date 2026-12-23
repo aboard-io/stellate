@@ -1,5 +1,6 @@
 #include "Insert.h"
 #include "NetInsert.h"
+#include "Drone.h"
 #include "ConsoleColor.h"
 #include "Mangles.h"
 #include "Ring.h"
@@ -77,9 +78,13 @@ void InsertProc::provisionLib(int t) {
     delete libNew[t - INS_HALL16].exchange(f.release(), std::memory_order_acq_rel);
 }
 
-InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); }
+InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
+    if (s.type == INS_USER && s.drone) {
+        drone::Unit* k = droneU.load(std::memory_order_acquire); if (k == nullptr) k = new drone::Unit();
+        k->provision(*s.drone, sr); droneU.store(k, std::memory_order_release); return;
+    }
     if (s.type == INS_USER && s.net) {
         NetInsert* k = net.load(std::memory_order_acquire); if (k == nullptr) k = new NetInsert();
         k->provision(s, sr); net.store(k, std::memory_order_release); return;
@@ -120,6 +125,7 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
+    if (drone::Unit* k = droneU.load(std::memory_order_acquire)) k->reset();
     type = INS_OFF;
     wet = 0;
     lat = 0;
@@ -622,6 +628,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 // USER (section 49): the song's program on the track, in pieces of 256, against the track by MIX. The engine owns the
 // output: a NaN or an infinity is silence, and the level is held to +-4 (+12 dBFS), whatever the program does.
 void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c) {
+    if (s.drone) { if (drone::Unit* k = droneU.load(std::memory_order_acquire)) k->process(*s.drone, s.p, L, R, n, clk, c); return; }
     if (s.net) {
         NetInsert* k = net.load(std::memory_order_acquire); if (k == nullptr) return;
         for (int i0 = 0; i0 < n; i0 += 256) {

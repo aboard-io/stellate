@@ -1,168 +1,133 @@
-// The Drone Lab's sound, as data: four voices, their presets, and the STELLATE 88 song that plays them. The lab runs that
-// song on an engine of its own (ui/drone-lab.js), so the project is never touched; KEEP adds the same four tracks to it.
-// A voice is one mono track: a wave cube with its own phase feedback (operator A), noise (operator B), the machine's four
-// LFOs with up to four places each to go (D.dests), and three inserts: DRONE LOOP (the tuned delay and the ringing filter, its two
-// feedback paths) and the voice's own two. "Into the next voice" is the engine's track input (patch.n9Input).
+// The Drone Lab's sound, as data. One state, which the engine's drone unit plays whole (src/stellate88/Drone.h, docs/DRONE.md):
+//   voices   four, each a wave cube at a pitch of the tuning, with noise of a colour
+//   modules  eight for the feedback; ties, the lines of the circle, run between any two of the twelve
+//   inserts  up to sixteen, eight a tray. Voices and feedback go to the first tray, through the filter bank, to the second, OUT
+//            (wires say otherwise, a line at a time; what has no line of its own goes on to the bank, or to OUT)
+//   lfos     twelve, and routes from them to any control
+// The lab plays it on an engine of its own (ui/drone-lab.js); KEEP makes it a track's instrument (os/core/host-studios.js).
 // Defines window.S88DroneVoices.
 'use strict';
 (function (root) {
-const P = root.S88DronePrograms || (typeof require === 'function' ? require('./drone-programs.js') : null);
+const T = root.S88DroneTunings || (typeof require === 'function' ? require('./drone-tunings.js') : null);
 const M = () => root.S88;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const D = {};
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
+const D = { VOICES: 4, MODULES: 8, LFOS: 12, INSERTS: 16, TRAY: 8 };
 
 D.BANDS = [125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600];
 D.NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-// the voices' pitches: just ratios to the root
-D.RATIOS = [['1/4', 1 / 4], ['1/2', 1 / 2], ['3/4', 3 / 4], ['7/8', 7 / 8], ['1', 1], ['16/15', 16 / 15], ['9/8', 9 / 8], ['6/5', 6 / 5], ['5/4', 5 / 4], ['4/3', 4 / 3], ['45/32', 45 / 32], ['3/2', 3 / 2],
-  ['8/5', 8 / 5], ['5/3', 5 / 3], ['7/4', 7 / 4], ['15/8', 15 / 8], ['2', 2], ['9/4', 9 / 4], ['5/2', 5 / 2], ['3', 3], ['7/2', 7 / 2], ['4', 4], ['5', 5], ['6', 6], ['7', 7], ['8', 8]];
 // the cubes that need no instrument card (docs/CUBE.md)
-D.CUBES = ['VOWEL CUBE', 'ANALOG CUBE', 'DIGITAL CUBE', 'FM CUBE', 'ORGAN CUBE', 'FORMANT CUBE', 'SYNC CUBE', 'SAMPLED CUBE', 'NOISE'];
-D.NEXT_MODES = [['PHASE', 1], ['RING', 2], ['ADD', 4], ['FOLD', 5]]; // (the engine's N9P_* modes)
-
-D.voice = (o = {}) => { const v = Object.assign({ mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20,
-  fbPitch: 0, fbDelay: 0, fbFilter: 0, tune: 0, tone: 60, cutoff: 50, next: 0, nextMode: 0 }, o); v.lfo = [0, 1, 2, 3].map(k => D.lfo((o.lfo || [])[k])); v.ins = [0, 1].map(k => D.slot((o.ins || [])[k])); return v; };
+D.CUBES = ['VOWEL CUBE', 'ANALOG CUBE', 'DIGITAL CUBE', 'FM CUBE', 'ORGAN CUBE', 'FORMANT CUBE', 'SYNC CUBE', 'SAMPLED CUBE'];
+D.COLORS = ['BROWN', 'PINK', 'WHITE', 'BLUE', 'VIOLET'];
+D.MODULE_KINDS = [['STRING', 'Rings at its pitch, like a string'], ['HOWL', 'Whistles at its pitch, like a microphone too close'], ['ECHO', 'Comes back later'], ['FOLD', 'Bends the wave over on itself'],
+  ['SHIFT', 'Moves every frequency by the same amount'], ['RING', 'Multiplies by a tone'], ['BREATH', 'Louder in, quieter out']];
 
 // ---------------------------------------------------------------- the LFOs
-// one LFO: a shape (M.LFO_SHAPES; CUBE reads a wave set where pos, posY, posZ stand), a free rate (the engine's: 0 is 50 s
-// a cycle, 10.58 an octave, down to D.SLOWEST) or a division of the song's bar, depth, phase in degrees, four sends {dst, amt}
-D.LFOS = 4; D.SENDS = 4; D.SLOWEST = -48; D.FASTEST = 127;
-D.RANDOM = [6, 7, 12]; // (SAMPLE & HOLD, SMOOTH RANDOM, GLIDE S&H)
-D.lfo = o => { const l = Object.assign({ shape: 0, rate: 20, div: 0, depth: 100, phase: 0, table: 'ANALOG CUBE', pos: 0, posY: 0, posZ: 0 }, o); l.to = Array.from({ length: D.SENDS }, (_, i) => Object.assign({ dst: '', amt: 0 }, ((o && o.to) || [])[i])); return l; };
-// LFO i of every voice becomes voice k's. While they sound (now: the engine's lfoNow) each has run on at a rate of its own:
-// `trim`, degrees, brings it into step with voice k's, the spread apart. A new start has them in step (D.inStep)
-D.copyLfo = (s, k, i, now) => { const from = s.voices[k].lfo[i], spread = s.spread || 0; s.voices.forEach((v, n) => { if (n === k) return; const was = v.lfo[i], l = v.lfo[i] = D.lfo(JSON.parse(JSON.stringify(from)));
-  if (now && now[k] && now[n]) l.trim = ((now[k][i][0] - now[n][i][0]) * 360 - k * spread + was.phase + (was.trim || 0) + n * spread - from.phase) % 360; }); };
-D.inStep = s => Object.assign({}, s, { voices: s.voices.map(v => Object.assign({}, v, { lfo: v.lfo.map(l => Object.assign({}, l, { trim: 0 })) })) });
+// a shape (M.LFO_SHAPES; CUBE reads a wave set where x, y, z stand), a free rate (0 is 50 s a cycle, 10.58 an octave, down to
+// D.SLOWEST) or a division of the bar, depth, phase in degrees. Each voice hears an LFO `spread` degrees after the one before
+D.SLOWEST = -48; D.FASTEST = 127; D.RANDOM = [6, 7, 12]; // (SAMPLE & HOLD, SMOOTH RANDOM, GLIDE S&H)
+D.rateOf = secs => Math.round(clamp(-Math.log2(0.02 * secs) * 127 / 12, D.SLOWEST, D.FASTEST) * 10) / 10;
 D.lfoSecs = (l, bpm = 120) => l.div ? M()._internal.LFO_DIV_BEATS[l.div] * 60 / bpm : 1 / (0.02 * Math.pow(2, l.rate / 127 * 12));
 D.lfoTime = (l, bpm) => { if (l.div) return M().LFO_DIVS[l.div]; const t = D.lfoSecs(l, bpm); return t >= 90 ? (t / 60).toFixed(1) + ' min' : t >= 10 ? Math.round(t) + ' s' : t > 1 ? t.toFixed(1) + ' s' : (1 / t).toFixed(1 / t < 10 ? 1 : 0) + ' Hz'; };
-// where an LFO can go: [id, what it is called, the engine's destination, an amount of 100 as the engine's, how 100 reads].
-// What each does is held to its own range, so no depth takes a feedback past the most its slider gives it.
-const semis = a => Math.sign(a) * Math.pow(Math.abs(a) / 100, 3) * 12;
-const PLACES = [['X', 'CUBE X', 'OP A TABLE X', 50], ['Y', 'CUBE Y', 'OP A TABLE Y', 50], ['Z', 'CUBE Z', 'OP A TABLE Z', 50], ['PITCH', 'PITCH', 'PITCH'], ['LEVEL', 'LEVEL', 'VOICE VOLUME', 100], ['PAN', 'PAN', 'VOICE PAN', 100],
-  ['FBP', 'FB PITCH', 'OP A FB', 100], ['FBD', 'FB DELAY', 'INSERT 1 P1', 100], ['FBF', 'FB FILTER', 'INSERT 1 P4', 100], ['TUNE', 'TUNE', 'INSERT 1 P2', 25], ['TONE', 'TONE', 'INSERT 1 P3', 50], ['CUT', 'CUTOFF', 'INSERT 1 P5', 50]];
-const PLACE = {}; for (const [id, name, dst, scale] of PLACES) PLACE[id] = { id, name, dst, scale };
-for (let k = 1; k <= 4; ++k) { PLACE['R' + k] = { id: 'R' + k, name: 'LFO ' + k + ' RATE', dst: 'LFO ' + k + ' RATE', scale: 100, lfo: k - 1 }; PLACE['D' + k] = { id: 'D' + k, name: 'LFO ' + k + ' DEPTH', dst: 'LFO ' + k + ' AMOUNT', scale: 100, lfo: k - 1 }; }
-for (let i = 0; i < 2; ++i) for (let q = 1; q <= 5; ++q) { const id = 'I' + (i + 1) + (q > 4 ? 'MIX' : 'P' + q); PLACE[id] = { id, name: 'INSERT ' + (i + 1) + (q > 4 ? ' MIX' : ' KNOB ' + q), dst: 'INSERT ' + (i + 2) + (q > 4 ? ' MIX' : ' P' + q), scale: 50, ins: i, knob: q > 4 ? -1 : q - 1 }; }
-D.place = id => PLACE[id] || null;
-// the places LFO k of a voice can go now: not itself, and an insert's knobs by their names while it is there
-D.places = (v, k) => {
-  const out = PLACES.map(([id, name]) => [id, name]);
-  v.ins.forEach((x, i) => { const t = x.type !== 'OFF' && M().INSERT_TYPES.find(q => q.name === x.type); if (!t) return;
-    t.params.slice(0, D.KNOBS).forEach((p, q) => { if (!p.list) out.push(['I' + (i + 1) + 'P' + (q + 1), (i + 1) + ' ' + x.type + ' ' + p.label]); }); out.push(['I' + (i + 1) + 'MIX', (i + 1) + ' ' + x.type + ' MIX']); });
-  for (let n = 1; n <= 4; ++n) if (n !== k + 1) out.push(['R' + n, 'LFO ' + n + ' RATE'], ['D' + n, 'LFO ' + n + ' DEPTH']);
-  return out;
-};
-D.amount = to => { const a = to.amt, u = a > 0 ? '+' : a < 0 ? '−' : ''; if (to.dst === 'PITCH') { const s = Math.abs(semis(a)); return u + (s < 1 ? (s * 100).toFixed(s < 0.1 ? 1 : 0) + 'ct' : s.toFixed(1) + 'st'); } return u + Math.abs(Math.round(a)) + '%'; };
-const LEVEL_OF = (v, k) => v.lfo.some(l => l.to.some(t => t.dst === 'D' + (k + 1) && t.amt)) ? 100 : v.lfo[k].depth;
-// LEVEL's LFOs swing between nothing and the voice's own level, never over it: the track gives back what the swing adds
-const headroom = v => v.lfo.reduce((a, l, k) => a * (1 + l.to.reduce((b, t) => b + (t.dst === 'LEVEL' ? Math.abs(t.amt) : 0), 0) / 100 * LEVEL_OF(v, k) / 100), 1);
-D.KNOBS = 4; // (the most an insert here shows)
-D.slot = o => { const x = Object.assign({ type: 'OFF', mix: 100, mode: 0, on: 1 }, o); x.p = Array.from({ length: D.KNOBS }, (_, i) => (o && o.p && o.p[i]) ?? 50); return x; };
+const START = [[0, 30], [1, 45], [7, 20], [0, 60], [7, 8], [0, 4], [1, 12], [6, 3], [9, 24], [2, 16], [0, 0.2], [7, 2]];
+D.lfo = o => Object.assign({ shape: 0, rate: 20, div: 0, depth: 100, phase: 0, table: 'ANALOG CUBE', x: 0, y: 0, z: 0 }, o);
+D.voice = o => Object.assign({ mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
+D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
+D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
+D.EFFECTS = () => M().INSERT_TYPES.map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT'].includes(n));
 
-// The six presets the lab had, voiced again: the old root, octave, voice levels, noise, movement, drive, space and bands,
-// now with a cube, a place, a pan and a feedback for each voice.
-// move, rate, swell: LFO 1 and 2 through the cube, LFO 3 the level; four: LFO 4, and `on`, more sends for the first three
-const V = (level, ratio, fine, pan, cube, x, y, z, { move = 25, rate = 30, swell = 20, four, on = {}, ...o } = {}) => { const r = rate * 0.74, to = (k, ...sends) => sends.concat(on[k] || []);
-  return D.voice(Object.assign({ level, ratio, fine, pan, cube, x, y, z, lfo: [{ shape: 0, rate: r, to: to(1, { dst: 'X', amt: move }) }, { shape: 1, rate: r * 0.86, to: to(2, { dst: 'Y', amt: move }) }, { shape: 0, rate: r * 0.93, to: to(3, { dst: 'LEVEL', amt: swell * 0.6 }) }, four] }, o)); };
-const S = (dst, amt) => ({ dst, amt }), DRIFT = (rate, ...to) => ({ shape: 7, rate, to });
-D.PRESETS = [
-  { id: 'cab55', level: 98, name: 'CABINET 55 DRONE', root: 2, oct: 2, drive: 0.18, space: 0.72, bands: [0.12, 0.22, 0.92, 0.24, 0.22, 1.0, 0.22, 0.22, 0.9, 0.2, 0.12, 0.08], voices: [
-    V(90, 4, -2, -20, 'ANALOG CUBE', 20, 30, 10, { move: 22, rate: 36, noise: 12, fbDelay: 35, tone: 55, four: DRIFT(-8, S('Z', 30), S('FBD', 30)) }),
-    V(68, 11, 5, 45, 'ANALOG CUBE', 60, 60, 20, { move: 30, rate: 30, fbFilter: 40, cutoff: 40, four: DRIFT(4, S('CUT', 35), S('PAN', 25)) }),
-    V(80, 1, 3, 0, 'ANALOG CUBE', 0, 20, 0, { move: 10, rate: 22, fbPitch: 18, four: DRIFT(-14, S('FBP', 14)) }),
-    V(36, 19, -6, -55, 'SYNC CUBE', 50, 40, 0, { move: 40, rate: 40, next: 15, four: DRIFT(0, S('PITCH', 20), S('PAN', 40)) })] },
-  { id: 'tanpura', level: 70, name: 'TANPURA / RAGA', root: 0, oct: 2, drive: 0.34, space: 0.58, bands: [0.2, 0.35, 0.65, 0.5, 0.85, 0.75, 0.95, 0.55, 0.8, 0.6, 0.45, 0.35], voices: [
-    V(88, 4, 3, -10, 'FORMANT CUBE', 30, 50, 30, { move: 45, rate: 44, swell: 30, fbDelay: 70, tone: 78, four: DRIFT(6, S('TONE', 40), S('PITCH', 14)) }),
-    V(80, 11, -4, 40, 'FORMANT CUBE', 70, 40, 50, { move: 50, rate: 40, swell: 45, fbDelay: 65, tone: 74, four: DRIFT(2, S('TONE', 40), S('PITCH', 14)) }),
-    V(66, 1, 0, 0, 'ANALOG CUBE', 30, 20, 20, { move: 18, rate: 30, fbPitch: 22, four: { shape: 10, rate: 12, to: [S('Z', 30), S('FBP', 16)] } }),
-    V(54, 16, 6, -45, 'SYNC CUBE', 30, 70, 20, { move: 55, rate: 48, swell: 50, fbDelay: 60, tune: 12, tone: 82, four: DRIFT(10, S('PAN', 60), S('R3', 25)) })] },
-  { id: 'west', level: 74, spread: 90, name: 'WEST COAST DRIFT', root: 7, oct: 2, drive: 0.52, space: 0.8, bands: [0.4, 0.85, 0.3, 0.9, 0.25, 0.55, 0.9, 0.3, 0.7, 0.85, 0.35, 0.2], voices: [
-    V(78, 4, -8, -35, 'FM CUBE', 40, 60, 30, { move: 60, rate: 34, fbPitch: 45, next: 30, on: { 1: [S('FBP', 25)], 2: [S('D4', 40)] }, four: { shape: 0, rate: 112, depth: 25, to: [S('PITCH', 34)] } }),
-    V(64, 11, 7, 35, 'FM CUBE', 70, 30, 60, { move: 55, rate: 28, fbPitch: 35, next: 35, four: DRIFT(8, S('Z', 60), S('R1', 40), S('R2', -40)) }),
-    V(80, 1, -4, 0, 'SYNC CUBE', 20, 20, 0, { move: 30, rate: 22, noise: 15, fbFilter: 55, cutoff: 32, four: { shape: 12, rate: 26, to: [S('CUT', 45)] } }),
-    V(62, 14, 9, 60, 'FM CUBE', 90, 80, 40, { move: 65, rate: 38, swell: 45, next: 25, nextMode: 1, four: { shape: 6, rate: 30, to: [S('X', 40), S('PAN', 50)] } })] },
-  { id: 'glass', level: 84, spread: 90, name: 'GLASS CATHEDRAL', root: 4, oct: 3, drive: 0.08, space: 0.92, bands: [0.05, 0.08, 0.18, 0.32, 0.45, 0.7, 0.88, 0.95, 0.92, 0.84, 0.72, 0.55], voices: [
-    V(66, 4, 2, -30, 'ORGAN CUBE', 60, 30, 70, { move: 30, rate: 26, swell: 50, fbDelay: 55, tune: 12, tone: 85, four: DRIFT(-10, S('Z', 40), S('PAN', 40)) }),
-    V(74, 11, -3, 30, 'ORGAN CUBE', 90, 60, 50, { move: 35, rate: 24, swell: 55, fbDelay: 60, tune: 7, tone: 85, four: DRIFT(-16, S('Z', 40), S('PAN', 40)) }),
-    V(40, 1, 0, 0, 'ORGAN CUBE', 20, 0, 30, { move: 15, rate: 20, four: DRIFT(-20, S('LEVEL', 20)) }),
-    V(72, 21, 4, 65, 'FM CUBE', 20, 10, 20, { move: 25, rate: 30, swell: 60, fbFilter: 50, cutoff: 76, four: DRIFT(12, S('CUT', 40), S('FBF', 40), S('PAN', 30)) })] },
-  { id: 'sub', level: 68, name: 'SUBTERRANEAN SUB', root: 2, oct: 1, drive: 0.42, space: 0.45, bands: [1.0, 0.92, 0.75, 0.45, 0.22, 0.14, 0.08, 0.06, 0.05, 0.04, 0.03, 0.02], voices: [
-    V(86, 4, 0, 0, 'ANALOG CUBE', 10, 40, 10, { move: 18, rate: 18, noise: 20, fbPitch: 40, four: DRIFT(-20, S('FBP', 25), S('Z', 25)) }),
-    V(40, 11, 4, -30, 'SYNC CUBE', 40, 30, 0, { move: 30, rate: 22, fbFilter: 60, cutoff: 18, four: { shape: 1, rate: -12, to: [S('CUT', 30), S('PAN', 40)] } }),
-    V(88, 16, -2, 0, 'ANALOG CUBE', 0, 10, 0, { move: 10, rate: 14, fbDelay: 45, tune: -12, tone: 30, four: DRIFT(-24, S('FBD', 40)) }),
-    V(20, 19, 0, 50, 'FORMANT CUBE', 60, 60, 60, { move: 40, rate: 26, noise: 30, four: DRIFT(0, S('Z', 60), S('PAN', 60)) })] },
-  { id: 'choir', level: 97, spread: 45, name: 'SPECTRAL CHOIR', root: 9, oct: 2, drive: 0.16, space: 0.84, bands: [0.1, 0.15, 0.25, 0.95, 0.35, 0.98, 0.2, 0.18, 0.82, 0.7, 0.25, 0.12], voices: [
-    V(100, 4, 5, -40, 'VOWEL CUBE', 20, 60, 40, { move: 65, rate: 32, swell: 30, noise: 8, fbDelay: 25, four: DRIFT(8, S('Z', 50), S('PITCH', 22)), ins: [{ type: 'ENSEMBLE', mix: 50, p: [30, 50, 80, 60] }] }),
-    V(74, 11, -6, 40, 'VOWEL CUBE', 80, 40, 60, { move: 70, rate: 28, swell: 40, fbFilter: 35, cutoff: 56, four: DRIFT(4, S('CUT', 40), S('PITCH', 22)), ins: [{ type: 'ENSEMBLE', mix: 50, p: [36, 50, 80, 60] }] }),
-    V(68, 1, 0, 0, 'VOWEL CUBE', 40, 20, 20, { move: 40, rate: 20, four: DRIFT(-12, S('Z', 40)) }),
-    V(84, 16, 7, 0, 'VOWEL CUBE', 100, 90, 80, { move: 75, rate: 36, swell: 50, fbFilter: 40, cutoff: 68, four: DRIFT(14, S('CUT', 45), S('PAN', 70), S('R3', 30)) })] },
-];
-D.preset = id => { const p = JSON.parse(JSON.stringify(D.PRESETS.find(x => x.id === id) || D.PRESETS[0])); return { preset: p.id, root: p.root, oct: p.oct, drive: p.drive, space: p.space, bands: p.bands, level: p.level, spread: p.spread || 0, voices: p.voices }; };
+// ---------------------------------------------------------------- the tuning
+D.tuning = s => T.get(s.tuning);
+D.ratio = (s, v) => { const p = D.tuning(s).pitches; return p[clamp(Math.round(v.ratio), 0, p.length - 1)]; };
+/** another tuning, each voice on the pitch there nearest its own */
+D.retune = (s, id) => { const was = s.voices.map(v => D.ratio(s, v)[1]); s.tuning = T.get(id).id; s.voices.forEach((v, k) => { v.ratio = T.nearest(D.tuning(s), was[k]); }); };
+/** a tuning's example: its four pitches, a voice each */
+D.example = (s, i) => { const x = D.tuning(s).tries[i]; if (x) s.voices.forEach((v, k) => { v.ratio = T.nearest(D.tuning(s), x.ratios[k]); v.fine = 0; }); };
+D.root = s => (s.oct + 1) * 12 + s.root;
+D.pitch = (s, v) => { const at = D.root(s) + 12 * Math.log2(D.ratio(s, v)[1]) + v.fine / 100; return { note: at, hz: 440 * Math.pow(2, (at - 69) / 12) }; };
+D.heard = (s, v) => (s.voices.some(x => x.solo) ? !!v.solo : !v.mute);
 
-// a voice's pitch: the note its track plays, what is left over in cents, and its frequency
-D.pitch = (s, v) => {
-  const at = clamp((s.oct + 1) * 12 + s.root + 12 * Math.log2(D.RATIOS[v.ratio][1]), 12, 120), note = Math.round(at), cents = clamp((at - note) * 100 + v.fine, -100, 100);
-  return { note, cents, hz: 440 * Math.pow(2, (note + cents / 100 - 69) / 12) };
+// ---------------------------------------------------------------- the controls an LFO can move, by id
+const pct = v => Math.round(v) + '%', st = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)) + 'st';
+const VOICE = { ratio: ['RATIO', 0, null, 1], fine: ['FINE', -50, 50, 0.5, v => (v > 0 ? '+' : '') + v + 'ct', 0], level: ['LEVEL', 0, 100, 1, pct, 80], pan: ['PAN', -100, 100, 1, v => (v ? (v < 0 ? 'L' : 'R') + Math.abs(v) : 'C'), 0], noise: ['NOISE', 0, 100, 1, pct, 0],
+  color: ['COLOUR', 0, 4, 0.05, v => D.COLORS[Math.round(v)], 1], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 40], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 40], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 20] };
+const MODULE = { tune: ['TUNE', -36, 36, 1, st, 0], tone: ['TONE', 0, 100, 1, pct, 60], level: ['LEVEL', 0, 100, 1, pct, 50] };
+const LFO = { rate: ['RATE', D.SLOWEST, D.FASTEST, 1, v => D.lfoTime({ rate: v }), 20], depth: ['DEPTH', 0, 100, 1, pct, 100], phase: ['PHASE', 0, 360, 5, v => Math.round(v) + '°', 0], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 0], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 0], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 0] };
+const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, pct, 50], level: ['LEVEL', 0, 100, 1, pct, 80], feed: ['FEEDBACK', 0, 100, 1, pct, 80] };
+const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
+const make = (o, key, id, who, [name, lo, hi, step, show, def]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
+const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
+D.label = id => { const m = /^([vfi])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
+/** a control: { id, name, lo, hi, step, def, show(v), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
+ * i5.p2, i5.mix, drive, v1>f3 (a feedback line's amount), v1:i2 (an insert line's) */
+D.control = (s, id) => {
+  if (ALL[id]) return make(s, id, id, '', ALL[id]);
+  const line = /^(\w+)([>:])(\w+)$/.exec(id);
+  if (line) { const x = (line[2] === '>' ? lineOf : wireOf)(s, line[1], line[3]); return x ? make(x, 'amt', id, '', [D.label(line[1]) + ' TO ' + D.label(line[3]), 0, 100, 1, pct, 60]) : null; }
+  const m = /^([a-z]+)(\d*)\.(\w+)$/.exec(id); if (!m) return null; const n = +m[2] - 1, key = m[3];
+  if (m[1] === 'delay') return !m[2] && DELAY[key] ? make(s.delay, key, id, 'DELAY', DELAY[key]) : null;
+  if (m[1] === 'bank') { const b = +key - 1; return b >= 0 && b < 12 ? make(s.bank, b, id, '', [D.BANDS[b] < 1000 ? D.BANDS[b] + ' Hz' : D.BANDS[b] / 1000 + ' kHz', 0, 100, 1, pct, 50]) : null; }
+  if (m[1] === 'v' && s.voices[n] && VOICE[key]) { const d = VOICE[key].slice(), v = s.voices[n]; if (key === 'ratio') { const p = D.tuning(s).pitches; d[2] = p.length - 1; d[4] = i => p[clamp(Math.round(i), 0, p.length - 1)][0]; d[5] = D.tuning(s).home; } return make(v, key, id, 'VOICE ' + (n + 1), d); }
+  if (m[1] === 'f' && s.modules[n] && MODULE[key]) return make(s.modules[n], key, id, 'FEEDBACK ' + (n + 1), MODULE[key]);
+  if (m[1] === 'lfo' && s.lfos[n] && LFO[key]) return make(s.lfos[n], key, id, 'LFO ' + (n + 1), LFO[key]);
+  const x = m[1] === 'i' && s.inserts.find(q => q.id === n + 1), t = x && M().INSERT_TYPES.find(q => q.name === x.type); if (!t) return null;
+  if (key === 'mix') return make(x, 'mix', id, x.type, ['MIX', 0, 100, 1, pct, t.mix ?? 100]);
+  const q = /^p[1-7]$/.test(key) && t.params[+key[1] - 1]; if (!q) return null;
+  return Object.assign(make(x.p, +key[1] - 1, id, x.type, [q.label, q.min, q.max, 1, q.list ? v => q.list[clamp(Math.round(v), 0, q.list.length - 1)] : v => String(Math.round(v)), q.def]), { list: q.list || null });
 };
-const heard = (s, v) => (s.voices.some(x => x.solo) ? !!v.solo : !v.mute);
-D.heard = heard;
 
-// Every value a slider moves, as [path under the track, value]: what the running engine is told, and what the song is built of.
-D.values = (s, k) => {
-  const v = s.voices[k], p = D.pitch(s, v), prev = s.voices[(k + 3) % 4], out = [];
-  const set = (path, x) => out.push([path, x]);
-  set(['level'], heard(s, v) ? v.level / headroom(v) : 0); set(['pan'], v.pan);
-  const A = ['patch', 'ops', 0], B = ['patch', 'ops', 1];
-  set([...A, 'fine'], p.cents); set([...A, 'table'], v.cube); set([...A, 'pos'], v.x); set([...A, 'posY'], v.y); set([...A, 'posZ'], v.z);
-  set([...A, 'fb'], v.fbPitch * 1.27);
-  set([...B, 'level'], v.noise);
-  v.lfo.forEach((l, i) => { const L = ['patch', 'lfo', i];
-    set([...L, 'shape'], l.shape); set([...L, 'rate'], l.rate); set([...L, 'div'], l.div); set([...L, 'depth'], l.depth); set([...L, 'phase'], (((l.phase + (l.trim || 0) + k * (s.spread || 0)) % 360) + 360) % 360);
-    set([...L, 'retrig'], D.RANDOM.includes(l.shape) ? 1 : 0); // (a random one throws its dice as the note starts; the rest run on, all four voices in step)
-    if (l.shape === 13) { set([...L, 'table'], l.table); set([...L, 'pos'], l.pos); set([...L, 'posY'], l.posY); set([...L, 'posZ'], l.posZ); }
-    else { set([...L, 'table'], 'LFO SHAPES'); set([...L, 'pos'], M().lfoPlace(l.shape) < 0 ? 0 : M().lfoPlacePos(M().lfoPlace(l.shape))); set([...L, 'posY'], 0); set([...L, 'posZ'], 0); }
-    l.to.forEach((t, q) => { const p = D.place(t.dst), R = ['patch', 'mod', i * D.SENDS + q]; set([...R, 'dst'], p ? p.dst : 'OFF'); set([...R, 'amt'], !p ? 0 : t.dst === 'PITCH' ? semis(t.amt) / 0.24 : t.amt * p.scale / 100); }); });
-  set(['patch', 'n9Input', 0, 2], D.NEXT_MODES[prev.nextMode][1]); set(['patch', 'n9Input', 0, 3], heard(s, prev) ? prev.next * (prev.nextMode === 1 ? 0.8 : 1) / headroom(prev) : 0);
-  // (RING all the way round the four at full would hold them silent: it stops at 80. A swinging LEVEL adds nothing to the ring of four)
-  const L = ['inserts', 0, 'p'];
-  [v.fbDelay, (v.tune + p.cents / 100 + 24) / 0.48, v.tone, v.fbFilter, v.cutoff].forEach((x, i) => set([...L, i], clamp(x, 0, 100)));
-  v.ins.forEach((x, i) => { const I = ['inserts', i + 1]; set([...I, 'type'], x.type); set([...I, 'on'], x.on); set([...I, 'mix'], x.mix); set([...I, 'mode'], x.mode || 0); for (let j = 0; j < D.KNOBS; ++j) set([...I, 'p', j], x.p[j] ?? 50); });
-  return out;
+// ---------------------------------------------------------------- the patch: one line of each kind between two ends
+const upsert = (list, same, make) => { let x = list.find(same); if (!x) list.push(x = make()); return x; };
+const less = (s, key, keep) => { s[key] = s[key].filter(keep); };
+D.route = (s, lfo, to) => s.routes.find(r => r.lfo === lfo && r.to === to) || null;
+D.routes = (s, to) => s.routes.filter(r => r.to === to);
+/** LFO n (1..12) onto a control. Null when it cannot go there */
+D.connect = (s, lfo, to, amt) => { const w = /^(\w+):(\w+)$/.exec(to); if (w && !D.control(s, to)) { const own = D.wires(s).find(x => x.own && x.from === w[1] && x.to === w[2]); if (own) D.wire(s, w[1], w[2], own.amt); else if (w[2] === 'out') D.mix(s, w[1], 0); }
+  if (!D.control(s, to) || to.startsWith('lfo' + lfo + '.') || (s.routes.length >= 256 && !D.route(s, lfo, to))) return null; const r = upsert(s.routes, q => q.lfo === lfo && q.to === to, () => ({ lfo, to, amt: 30 })); if (amt != null) r.amt = clamp(amt, -100, 100); return r; };
+D.unroute = (s, lfo, to) => less(s, 'routes', r => r.lfo !== lfo || r.to !== to);
+D.NODES = ['v1', 'v2', 'v3', 'v4', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'];
+D.tie = (s, from, to, amt) => { if (!D.NODES.includes(from) || !D.NODES.includes(to)) return null; const x = upsert(s.ties, q => q.from === from && q.to === to, () => ({ from, to, amt: 50 })); if (amt != null) x.amt = clamp(amt, 0, 100); return x; };
+D.untie = (s, from, to) => { less(s, 'ties', x => x.from !== from || x.to !== to); less(s, 'routes', r => r.to !== from + '>' + to); };
+const part = (s, id) => id === 'bank' || s.inserts.some(x => 'i' + x.id === id);
+D.sources = s => ['v1', 'v2', 'v3', 'v4', 'fb', ...s.inserts.map(x => 'i' + x.id), 'bank'];
+D.tray = id => (id > D.TRAY ? 2 : 1);
+/** where a source goes when no line of its own says: the voices, the feedback and the first tray to the bank; the rest OUT */
+D.onward = id => (id === 'bank' || (/^i/.test(id) && D.tray(+id.slice(1)) === 2) ? 'out' : 'bank');
+D.wire = (s, from, to, amt) => { if (from === to && from === 'bank' || !D.sources(s).includes(from) || !(to === 'out' || part(s, to))) return null; const x = upsert(s.wires, q => q.from === from && q.to === to, () => ({ from, to, amt: 100 })); if (amt != null) x.amt = clamp(amt, 0, 100); return x; };
+/** a source's amount straight to OUT, the lines it had left as they are */
+D.mix = (s, from, amt) => { if (!s.wires.some(w => w.from === from) && D.onward(from) !== 'out') D.wire(s, from, D.onward(from), 100); return D.wire(s, from, 'out', amt); };
+D.unwire = (s, from, to) => { less(s, 'wires', x => x.from !== from || x.to !== to); less(s, 'routes', r => r.to !== from + ':' + to); };
+/** every line as it is heard: the drawn ones, and those nobody drew ({ own: true }) */
+D.wires = s => s.wires.concat(D.sources(s).filter(a => !s.wires.some(w => w.from === a)).map(from => ({ from, to: D.onward(from), amt: 100, own: true })));
+/** an effect into a tray, 1 or 2: null when the tray is full */
+D.addInsert = (s, type, tray = 1, o) => { let id = tray === 2 ? D.TRAY + 1 : 1; const end = id + D.TRAY; while (id < end && s.inserts.some(x => x.id === id)) ++id; if (id >= end) return null; const x = D.insert(type, id, o); s.inserts.push(x); s.inserts.sort((a, b) => a.id - b.id); return x; };
+D.removeInsert = (s, id) => { const me = 'i' + id; less(s, 'inserts', x => x.id !== id); less(s, 'wires', w => w.from !== me && w.to !== me); less(s, 'routes', r => !r.to.startsWith(me + '.') && !new RegExp('(^|:)' + me + '(:|$)').test(r.to)); };
+
+// ---------------------------------------------------------------- the state, whole and in range, from any part of one
+D.state = o => {
+  o = o || {};
+  const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0, delay: D.delay(o.delay) };
+  for (const k of ['root', 'oct', 'glide', 'drive', 'space', 'level', 'feed', 'spread']) if (Number.isFinite(o[k])) s[k] = o[k];
+  s.root = clamp(Math.round(s.root), 0, 11); s.oct = clamp(Math.round(s.oct), 0, 5); s.tuning = T.get(o.tuning).id;
+  s.bank = Array.from({ length: 12 }, (_, i) => clamp((o.bank || [])[i] ?? 50, 0, 100));
+  s.voices = [0, 1, 2, 3].map(i => D.voice((o.voices || [])[i])); s.modules = Array.from({ length: 8 }, (_, i) => D.module((o.modules || [])[i], i));
+  s.lfos = Array.from({ length: 12 }, (_, i) => D.lfo(Object.assign({ shape: START[i][0], rate: D.rateOf(START[i][1]) }, (o.lfos || [])[i])));
+  s.inserts = []; for (const x of o.inserts || []) if (x.id >= 1 && x.id <= 16 && !s.inserts.some(q => q.id === x.id) && M().INSERT_TYPES.some(t => t.name === x.type && t.name !== 'OFF')) s.inserts.push(D.insert(x.type, x.id, x));
+  s.ties = []; s.wires = []; s.routes = [];
+  for (const x of o.ties || []) D.tie(s, x.from, x.to, x.amt); for (const x of o.wires || []) D.wire(s, x.from, x.to, x.amt); for (const x of o.routes || []) D.connect(s, x.lfo, x.to, x.amt);
+  return s;
 };
-const put = (o, path, x) => { for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = x; };
-// The four tracks, at place `base` of a song, their programs at `prog`, into GROUP `group` (1..4; 0 the master)
-D.tracks = (s, base = 0, prog = 0, group = 1) => s.voices.map((v, k) => {
-  const m = M(), env = { a: 900, d: 100, s: 100, r: 1400 };
-  const patch = m.patch({ name: 'DRONE ' + (k + 1), filter: 0, cut: 127, res: 0, level: 80, slop: 8, glide: 180, width: 0,
-    ops: [m.op({ type: 'TABLE', table: v.cube, ratio: 3, level: 100, vel: 0, env }), m.op({ type: 'TABLE', table: 'NOISE', ratio: 3, level: 0, vel: 0, pos: 20, posY: 40, posZ: 30, env: { ...env } })],
-    lfo: v.lfo.map(() => ({})), mod: v.lfo.flatMap((_, i) => Array.from({ length: D.SENDS }, () => ({ src: [2, 3, 12, 13][i], dst: 'OFF', amt: 0 }))) });
-  patch.n9Input = [[base + (k + 3) % 4, 0, 1, 0]];
-  const tr = m.newTrack(base + k, { name: 'DRONE ' + (k + 1), mode: 1, patch, out: group, follow: 'OFF', inserts: [
-    Object.assign(m.insert({ type: 'USER' }), { p: Array(16).fill(50), mix: 100, on: 1, prog }), m.insert({ type: 'OFF' }), m.insert({ type: 'OFF' })] });
-  tr.inserts.slice(1).forEach(x => { x.p = Array(D.KNOBS).fill(50); x.mix = 100; x.on = 1; x.mode = 0; });
-  for (const [path, x] of D.values(s, k)) put(tr, path, x);
-  return tr;
-});
-// the four voices' bus: DRIVE, the bank of bands (which lets no offset past), HALL
-D.groupValues = s => { const out = [[['level'], s.level]]; s.bands.forEach((b, i) => out.push([['inserts', 1, 'p', i], clamp(b * 100, 0, 100)]));
-  out.push([['inserts', 0, 'p', 0], s.drive * 70], [['inserts', 0, 'mix'], clamp(s.drive * 140, 0, 100)], [['inserts', 2, 'mix'], s.space * 60]); return out; };
-D.group = (s, prog = 1) => {
-  const m = M(), g = Object.assign(m.GROUP_DEFAULTS(0), { name: 'DRONE', inserts: [Object.assign(m.insert({ type: 'DRIVE' }), { p: [0, 60, 0, 60], on: 1 }),
-    Object.assign(m.insert({ type: 'USER' }), { p: Array(16).fill(50), mix: 100, on: 1, prog }), Object.assign(m.insert({ type: 'HALL' }), { p: [85, 20, 45, 90], on: 1 })] });
-  for (const [path, x] of D.groupValues(s)) put(g, path, x);
-  return g;
-};
-// the song the lab's own engine plays. Three GROUPs sit empty: each brings the machine a DSP-88 card, so every insert loads
-D.song = s => {
-  const m = M(), g = m.initSong(4);
-  const none = g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
-  return Object.assign(g, { name: 'DRONE', id: 'drone-lab', scale: 'CHROMATIC', fx: none, tracks: D.tracks(s, 0, 0, 1), micro: [P.LOOP, P.BANK],
-    groups: [D.group(s, 1)].concat([1, 2, 3].map(k => m.GROUP_DEFAULTS(k))), mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -3 }) });
-};
-// what the running engine is told when the lab's state moves: only what changed
-D.allValues = s => { const out = []; for (let k = 0; k < 4; ++k) for (const [p, x] of D.values(s, k)) out.push([['tracks', k, ...p], x]); for (const [p, x] of D.groupValues(s)) out.push([['groups', 0, ...p], x]); return out; };
-D.changes = (was, now) => now.filter(([p, x], i) => was[i][1] !== x);
+// the delay on the way out: time 0..100 (20 ms to 6 s) or a division of the bar, feedback, tone, mix
+D.DELAY_DIVS = 15; // (the longest it is offered: two bars)
+D.delay = o => { const d = { time: 62, div: 0, feedback: 45, tone: 55, mix: 0 }; for (const k in d) if (o && Number.isFinite(o[k])) d[k] = clamp(o[k], 0, k === 'div' ? D.DELAY_DIVS : 100); d.div = Math.round(d.div); return d; };
+D.delayTime = v => { const t = 0.02 * Math.pow(300, v / 100); return t < 1 ? Math.round(t * 1000) + ' ms' : t.toFixed(1) + ' s'; };
+D.delayAt = secs => clamp(Math.round(1000 * Math.log(secs / 0.02) / Math.log(300)) / 10, 0, 100);
+/** what the engine's drone unit is given: the state, and the tuning's ratios */
+D.spec = s => JSON.stringify(Object.assign({}, s, { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)) }));
+
+// ---------------------------------------------------------------- the kinds it starts from (ui/drone-kinds.js)
+D.PRESETS = (root.S88DroneKinds || (typeof require === 'function' ? require('./drone-kinds.js') : []));
+D.GROUPS = [...new Set(D.PRESETS.map(p => p.group))];
+D.preset = id => D.state((D.PRESETS.find(x => x.id === id) || D.PRESETS.find(x => x.id === 'cab55')).state);
 
 // ---------------------------------------------------------------- what the pictures work out
 // where two voices beat: the lowest pair of partials that nearly meet, and how far apart they are in Hz
@@ -186,27 +151,28 @@ D.partials = (db, binHz, n = 10, floor = -78) => {
 };
 D.noteName = hz => { const m = 69 + 12 * Math.log2(hz / 440), n = Math.round(m), c = Math.round((m - n) * 100); return { name: D.NOTES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1), cents: c }; };
 
-// ---------------------------------------------------------------- KEEP: the drone into the song
-// a track that holds its voice's note for `len` steps
-D.hold = (s, tr, k, len, E) => { const m = M(), v = s.voices[k], p = m.newPattern('DRONE', len); p.notes = [m.note({ s: 0, n: D.pitch(s, v).note, l: len, v: 100 })]; tr.patterns = [E.pattern3(p)]; tr.level = v.level / headroom(v); tr.mute = heard(s, v) ? 0 : 1; };
-// a song of the drone alone, for when the user's has no room
-D.newSong = (s, E, bpm = 120, bars = 8) => { s = D.inStep(s); const g = D.song(s); g.id = M().newId(); g.bpm = bpm; g.sections[0].bars = bars; g.tracks.forEach((tr, k) => D.hold(s, tr, k, bars * 16, E)); return g; };
-// ops for the user's song (one undo step), or { error }. The drone plays `bars` bars of held notes in the current scene.
+// ---------------------------------------------------------------- the song that plays it, and KEEP
+// one track, silent itself, whose first insert is the unit
+D.track = (s, i = 0) => {
+  const m = M(), env = { a: 0, d: 100, s: 100, r: 1400 };
+  const tr = m.newTrack(i, { name: 'DRONE', mode: 1, patch: m.patch({ name: 'DRONE', filter: 0, cut: 127, res: 0, level: 0, glide: 0, ops: [m.op({ type: 'OSC', level: 0, vel: 0, env })] }), out: 0, follow: 'OFF',
+    inserts: [Object.assign(m.insert({ type: 'USER' }), { p: Array(16).fill(50), mix: 100, on: 1, prog: -1, drone: D.spec(s) }), m.insert({ type: 'OFF' }), m.insert({ type: 'OFF' })] });
+  tr.level = 80; tr.pan = 0; tr.sends = [0, 0, 0]; return tr;
+};
+/** the song the lab's own engine plays */
+D.song = s => { const m = M(), g = m.initSong(1); return Object.assign(g, { name: 'DRONE', id: 'drone-lab', scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: [D.track(s)], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -3 }) }); };
+/** a new state for a song that is playing, as the engine's setValues takes it */
+D.told = (s, track = 0) => [[['tracks', track, 'inserts', 0, 'drone'], D.spec(s)]];
+/** a track of the song with the lab as its instrument, holding the note for `bars` */
+D.kept = (s, i, E, bars = 8) => { const m = M(), tr = D.track(s, i), len = Math.min(256, bars * 16), p = m.newPattern('DRONE', len); p.notes = [m.note({ s: 0, n: D.root(s), l: len, v: 100 })];
+  tr.inserts = []; tr.patterns = [E.pattern3(p)]; tr.midiCh = Math.min(16, i + 1); tr.color = m.COLORS[i % 8]; tr.host = { id: 'drone', v: 2, name: (D.PRESETS.find(q => q.id === s.preset) || { name: 'DRONE LAB' }).name.slice(0, 24), notes: 'OWN', state: clone(s) }; return tr; };
+D.newSong = (s, E, bpm = 120, bars = 8) => { const g = D.song(s); g.id = M().newId(); g.bpm = bpm; g.sections[0].bars = bars; g.tracks = [D.kept(s, 0, E, bars)]; return g; };
+/** ops for the user's song (one undo step), or { error } */
 D.keep = (s, song, O, E, bars = 8) => {
-  s = D.inStep(s);
-  const m = M(), max = m.MAX_TRACKS || 8, n = song.tracks.length;
-  if (n + 4 > max) return { error: '4 FREE TRACKS NEEDED. THE SONG HAS ' + (max - n), full: true };
-  const micro = (song.micro || []).slice(), find = p => { let i = micro.findIndex(x => x && x.name === p.name && O.equal(x.code, p.code)); if (i < 0) i = micro.push(p) - 1; return i; };
-  const loop = find(P.LOOP), groups = (song.groups || []).slice(), room = groups.length < (m.MAX_GROUPS || 4), bank = room ? find(P.BANK) : -1;
-  if (micro.length > 64) return { error: 'THE SONG HAS 64 EFFECT PROGRAMS, THE MOST IT HOLDS' };
-  const len = Math.min(256, bars * 16), group = room ? groups.length + 1 : 0;
-  const tracks = D.tracks(s, n, loop, group);
-  tracks.forEach((tr, k) => { D.hold(s, tr, k, len, E); tr.midiCh = Math.min(16, n + k + 1); tr.color = m.COLORS[(n + k) % 8]; });
-  const ops = [O.set(['micro'], micro)];
-  if (room) ops.push(O.set(['groups'], groups.concat([D.group(s, bank)])));
-  tracks.forEach((tr, k) => ops.push(O.insert(['tracks'], n + k, tr)));
-  song.scenes.forEach((sc, k) => { const at = k === (song.curScene || 0) ? 0 : -1; ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([at, at, at, at]))); });
-  return { ops, bus: room };
+  const n = song.tracks.length, max = M().MAX_TRACKS || 8; if (n >= max) return { error: 'The song has no free track.', full: true };
+  const ops = [O.insert(['tracks'], n, D.kept(s, n, E, bars))];
+  song.scenes.forEach((sc, k) => ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([k === (song.curScene || 0) ? 0 : -1]))));
+  return { ops };
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = D;

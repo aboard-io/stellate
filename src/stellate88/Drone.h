@@ -1,0 +1,91 @@
+// THE DRONE LAB'S INSTRUMENT (docs/DRONE.md; its page is ui/drone-lab.js, its settings ui/drone-voices.js): four voices, each a
+// wave cube; twelve LFOs that move any control; a circle of eight feedback modules with lines between them and the voices; two
+// trays of eight inserts with a bank of bands between them, and lines from the voices, the feedback, the bank and the inserts to
+// one another and to OUT; a delay, a hall and a level.
+// It lives in an insert, as a rack does (NetInsert.h): the track's newest note is its root and its gate. The slot's `drone` is
+// the page's own state, as text. Read once off the audio thread (Spec), its wave sets found by resolveTables.
+//
+// Every control has a place in one list (0..count): its value 0..1, glided, plus what the LFOs sent there add.
+//
+// Why it cannot run away: a feedback line is heard a sample later, what reaches a module is bent under full scale
+// (x / sqrt(1 + x^2)) and every module gives back no more than it is given; a line that closes a loop of inserts is a delay of
+// LAG samples and is bent the same way. The output is limited, and a number that is not one empties the whole instrument.
+#pragma once
+#include "Tables.h"
+#include <array>
+#include <atomic>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace s88 {
+struct FxCtx;
+struct Clock;
+class InsertProc;
+
+namespace drone {
+constexpr int VOICES = 4, MODULES = 8, NODES = VOICES + MODULES, LFOS = 12, INSERTS = 16, BANDS = 12, KNOBS = 7;
+// the inserts' lines. PARTS: the inserts, then the bank. From the voices, the feedback's own output and the parts, into the parts and OUT
+constexpr int TRAY = 8, PARTS = INSERTS + 1, BANK = INSERTS, OUT = PARTS, SOURCES = VOICES + 1 + PARTS, SINKS = PARTS + 1;
+constexpr int BLOCK = 64, LAG = 64, MOST_RATIOS = 256;
+extern const float BAND_HZ[BANDS];
+enum Kind { STRING, HOWL, ECHO, FOLD, SHIFT, RING, BREATH, KINDS };
+extern const char* const KIND_NAMES[KINDS];
+
+// the controls' places
+enum { V_RATIO, V_FINE, V_LEVEL, V_PAN, V_NOISE, V_COLOR, V_X, V_Y, V_Z, V_COUNT };
+enum { F_TUNE, F_TONE, F_LEVEL, F_COUNT };
+enum { L_RATE, L_DEPTH, L_PHASE, L_X, L_Y, L_Z, L_COUNT };
+enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_COUNT }; // (the last four: the delay's time, feedback, tone and mix)
+constexpr int I_COUNT = KNOBS + 1; // (its knobs, then its mix)
+constexpr int AT_V = 0, AT_F = AT_V + VOICES * V_COUNT, AT_L = AT_F + MODULES * F_COUNT, AT_O = AT_L + LFOS * L_COUNT, AT_I = AT_O + O_COUNT,
+              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, COUNT = AT_WIRE + SOURCES * SINKS;
+inline int tieAt(int from, int to) { return AT_TIE + from * NODES + to; }
+inline int wireAt(int from, int to) { return AT_WIRE + from * SINKS + to; }
+void range(int at, float& lo, float& hi); // a control's own units, at 0 and at 1 (a ratio's is its place in the tuning)
+// a control's name in the song: v1.ratio, f3.tune, lfo2.rate, bank.4, drive, delay.time, i5.p2, i5.mix, v1>f3 (a feedback line), v1:i2, fb:bank, bank:i9, i9:out (an insert's). -1: none
+int place(const std::string& name);
+
+struct Route { int lfo = 0, to = 0; float amt = 0; };
+struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
+struct Insert { int type = 0, mode = 0; bool on = true, used = false; };
+struct Spec {
+    std::array<float, COUNT> value {};      // each control, 0..1
+    int echoDiv = 0;                        // the delay's time in the song's: 0 free
+    std::array<bool, VOICES> heard {};
+    std::array<std::string, VOICES> cube;
+    std::array<const WaveSet*, VOICES> set {};
+    std::array<int, MODULES> kind {};
+    std::array<Lfo, LFOS> lfo;
+    std::array<Insert, INSERTS> insert;
+    std::array<int, PARTS> order {}, rank {}; // the inserts and the bank, each after those that feed it where that can be
+    std::vector<double> tuning; // the voices' pitches to choose from, octaves over the root, rising
+    std::vector<Route> routes;
+    float spread = 0; // turns, voice to voice
+    float glide = 20; // seconds from one note to the next while a key is held; a key pressed after a rest starts on its own note
+    const TableRom* rom = nullptr;
+};
+std::shared_ptr<const Spec> read(const std::string& text); // (never null: what is missing is as a new one)
+std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
+
+// what the page draws: each LFO's place in its cycle and its value for the four voices; the cubes; the levels
+struct Report {
+    bool on = false;
+    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, insert[INSERTS] = {}, out = 0;
+};
+
+class Unit {
+public:
+    Unit(); ~Unit();
+    void provision(const Spec& s, double sr); // off the audio thread: the memory the inserts it names need
+    // (adds itself to L and R. knobs: the slot's first eight, 50 the middle, which the song's lanes move: cube X, Y, Z,
+    // feedback, drive, space, level, pitch. Each is added to what the page has)
+    void process(const Spec& s, const float* knobs, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
+    void report(Report& r) const;
+    void reset();
+private:
+    struct State;
+    std::atomic<State*> state { nullptr };
+};
+} // namespace drone
+} // namespace s88

@@ -880,6 +880,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             }
         {
             float gr = 0;
+            st.drone[t].on = false;
+            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) d->report(st.drone[t]);
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
             st.mix.dynGr[t] = gr;
             for (int k = 0; k < maxInserts; ++k)

@@ -14,10 +14,14 @@ try {
   // the Drone Lab
   await open('drone');
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false, 'silent until PLAY');
-  for (const n of [1, 2, 3]) assert(await ink(`.dl-pics .dl-pic:nth-child(${n}) canvas`) > 3, 'picture ' + n + ' is drawn before it sounds');
-  await p.locator('[role=radiogroup][aria-label=Program] [aria-checked=true]').focus(); await press('ArrowRight');
-  assert.equal(await at(() => window.S88DroneLab.runtime.state.preset), 'tanpura');
-  assert.equal(await at(() => document.activeElement.textContent), 'TANPURA / RAGA', 'the keyboard stays on the program');
+  for (const n of [1, 2, 3, 4, 5, 6]) assert(await ink(`.dl-pics .dl-pic:nth-child(${n}) canvas`) > 3, 'picture ' + n + ' is drawn before it sounds');
+  const st = () => at(() => JSON.parse(JSON.stringify(window.S88DroneLab.runtime.state))), mid = async sel => { const l = p.locator(sel).first(); await l.evaluate(e => e.scrollIntoView({block: 'center'})); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const drag = async (a, b) => { const to = await mid(b), from = await p.locator(a).first().boundingBox(); await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await p.mouse.down(); await p.mouse.move(from.x + 20, from.y + 30, {steps: 3}); await p.mouse.move(...to, {steps: 6}); await p.mouse.up(); };
+  await drag('[data-hand="lfo:6"]', '[data-ctl="v2.ratio"]'); assert((await st()).routes.some(r => r.lfo === 6 && r.to === 'v2.ratio'), 'an LFO dragged onto a ratio');
+  await p.locator('.dl-lfo:nth-child(8) .dl-jack').focus(); await press('Enter'); await p.locator('[data-ctl="v3.pan"] [role=slider]').first().focus(); await press('Enter'); assert((await st()).routes.some(r => r.lfo === 8 && r.to === 'v3.pan'), 'by the keyboard');
+  await mid('.dl-ring'); await p.locator('[data-node=v2]').click(); await p.locator('[data-node=f5]').click(); assert((await st()).ties.some(t => t.from === 'v2' && t.to === 'f5'), 'a feedback line, tapped');
+  await mid('[data-key=add1]'); await p.locator('[data-key=add1]').click(); await p.locator('.dl-fx:has-text("PHASER")').click(); await mid('.dl-src'); await drag('[data-out=v1]', '[data-in=i1]'); assert((await st()).wires.some(w => w.from === 'v1' && w.to === 'i1'), 'a voice dragged into an insert');
+  await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=tanpura]').click(); assert.equal((await st()).preset, 'tanpura'); assert.equal(await p.locator('.dl-pop').count(), 0);
   await p.getByRole('radio', {name: 'F#', exact: true}).click(); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 6);
   await p.getByRole('radio', {name: 'F#', exact: true}).focus(); await press('ArrowRight'); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 7);
   await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await p.getByText('STOP DRONE').click();

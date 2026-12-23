@@ -1,17 +1,77 @@
-# DRONES: the drone lab's whole sounds, by id (D.PRESETS in ui/drone-voices.js, where the sounds are kept). Four voices
-# each, with their own drive, space and bands. ref: the id there.
+# DRONES: the drone lab's kinds, by id (ui/drone-kinds.js, where the sounds are kept). ref: the id there; home: the note it is
+# made at.
 use "presets"
 let presets = []
 
-push(presets, entry({name: "Big cabinet drone", ref: "cab55", cat: "Texture", group: "Drone", home: 38,
-  about: "Low oscillators drifting against each other through fixed bands."}))
 push(presets, entry({name: "Tanpura drone", ref: "tanpura", cat: "Texture", group: "Drone", home: 36,
-  about: "Vowel-like voices on the root and fifth, buzzing upward."}))
+  about: "Root and fifth, plucked by nobody, buzzing upward."}))
+push(presets, entry({name: "Harmonium drone", ref: "harmonium", cat: "Texture", group: "Drone", home: 38,
+  about: "Free reeds and a hand on the bellows."}))
+push(presets, entry({name: "Bagpipes drone", ref: "pipes", cat: "Texture", group: "Drone", home: 46,
+  about: "Two drones and a chanter with no one to stop them."}))
+push(presets, entry({name: "Hurdy-gurdy drone", ref: "hurdy", cat: "Texture", group: "Drone", home: 43,
+  about: "A rosined wheel, and the trompette rattling in time."}))
+push(presets, entry({name: "Slow strings drone", ref: "strings", cat: "Texture", group: "Drone", home: 45,
+  about: "A section that never changes its bow."}))
+push(presets, entry({name: "Bowed cymbal drone", ref: "bowed", cat: "Texture", group: "Drone", home: 54,
+  about: "Metal that sings when it is stroked slowly."}))
+push(presets, entry({name: "Spectral choir drone", ref: "choir", cat: "Texture", group: "Drone", home: 45,
+  about: "Vowels held and slowly changed."}))
+push(presets, entry({name: "Low monks drone", ref: "monks", cat: "Texture", group: "Drone", home: 24,
+  about: "One syllable, an octave under where you can sing."}))
+push(presets, entry({name: "Throat singing drone", ref: "throat", cat: "Texture", group: "Drone", home: 31,
+  about: "One held note, and a whistle climbing its harmonics."}))
+push(presets, entry({name: "The lung drone", ref: "lung", cat: "Texture", group: "Drone", home: 40,
+  about: "In, and out, and in."}))
+push(presets, entry({name: "Didgeridoo drone", ref: "didj", cat: "Texture", group: "Drone", home: 26,
+  about: "A hollow branch, and a mouth moving at the end of it."}))
+push(presets, entry({name: "Glass cathedral drone", ref: "glass", cat: "Texture", group: "Drone", home: 52,
+  about: "High glassy voices in a large space."}))
+push(presets, entry({name: "Singing bowls drone", ref: "bowls", cat: "Texture", group: "Drone", home: 53,
+  about: "Four bowls, each beating against itself."}))
+push(presets, entry({name: "Bronze shadow drone", ref: "bronze", cat: "Texture", group: "Drone", home: 49,
+  about: "A gamelan heard through a wall, long after."}))
+push(presets, entry({name: "Long wires drone", ref: "wires", cat: "Texture", group: "Drone", home: 31,
+  about: "Fence wire in the wind, a mile of it."}))
+push(presets, entry({name: "Stopped music box drone", ref: "tines", cat: "Texture", group: "Drone", home: 60,
+  about: "The comb still ringing after the drum has gone round."}))
+push(presets, entry({name: "Cabinet 55 drone", ref: "cab55", cat: "Texture", group: "Drone", home: 38,
+  about: "Low oscillators drifting against each other through fixed bands."}))
+push(presets, entry({name: "Super unison drone", ref: "unison", cat: "Texture", group: "Drone", home: 33,
+  about: "One note, four times, never quite."}))
+push(presets, entry({name: "Transformer drone", ref: "hum", cat: "Texture", group: "Drone", home: 35,
+  about: "The substation at the end of the road."}))
+push(presets, entry({name: "Amp howl drone", ref: "amp", cat: "Texture", group: "Drone", home: 40,
+  about: "A guitar left leaning on the speaker."}))
+push(presets, entry({name: "Shortwave drone", ref: "radio", cat: "Texture", group: "Drone", home: 53,
+  about: "Between two stations, at night."}))
 push(presets, entry({name: "Folded drift drone", ref: "west", cat: "Texture", group: "Drone", home: 43,
   about: "FM voices that bend one another, slowly and then not."}))
-push(presets, entry({name: "Glass drone", ref: "glass", cat: "Texture", group: "Drone",
-  about: "High glassy voices in a large space."}))
-push(presets, entry({name: "Sub drone", ref: "sub", cat: "Texture", group: "Drone",
+push(presets, entry({name: "Surf drone", ref: "surf", cat: "Texture", group: "Drone", home: 24,
+  about: "No notes. Brown noise coming in, white noise going out."}))
+push(presets, entry({name: "Wind in a doorway drone", ref: "wind", cat: "Texture", group: "Drone", home: 45,
+  about: "Air finding a note, and losing it."}))
+push(presets, entry({name: "Rain on tin drone", ref: "tin", cat: "Texture", group: "Drone", home: 51,
+  about: "Blue noise in short lengths of pipe."}))
+push(presets, entry({name: "Cicadas drone", ref: "cicadas", cat: "Texture", group: "Drone", home: 66,
+  about: "August, all of it at once."}))
+push(presets, entry({name: "Pack ice drone", ref: "ice", cat: "Texture", group: "Drone", home: 25,
+  about: "Slow, very large, and moving."}))
+push(presets, entry({name: "Engine room drone", ref: "engine", cat: "Texture", group: "Drone", home: 28,
+  about: "Below decks, a long way from land."}))
+push(presets, entry({name: "Motorik drone", ref: "motorik", cat: "Texture", group: "Drone", home: 33,
+  about: "A drone with somewhere to be."}))
+push(presets, entry({name: "Endless rise drone", ref: "rise", cat: "Texture", group: "Drone", home: 36,
+  about: "It goes up. It has always been going up."}))
+push(presets, entry({name: "No input drone", ref: "noinput", cat: "Texture", group: "Drone", home: 38,
+  about: "A mixer plugged into itself."}))
+push(presets, entry({name: "Lost tape drone", ref: "tape", cat: "Texture", group: "Drone", home: 41,
+  about: "The same bar for forty years, a little less of it each time."}))
+push(presets, entry({name: "Sine room drone", ref: "sines", cat: "Texture", group: "Drone", home: 59,
+  about: "Four sines and a room. Move your head."}))
+push(presets, entry({name: "Subterranean drone", ref: "sub", cat: "Texture", group: "Drone", home: 26,
   about: "Almost all below the bass."}))
-push(presets, entry({name: "Spectral choir drone", ref: "choir", cat: "Texture", group: "Drone",
-  about: "Vowels held and slowly changed."}))
+push(presets, entry({name: "Wandering ratios drone", ref: "wander", cat: "Texture", group: "Drone", home: 39,
+  about: "Four voices looking for a chord. They find one, and leave."}))
+push(presets, entry({name: "Coloured dust drone", ref: "dust", cat: "Texture", group: "Drone", home: 43,
+  about: "The noise is the instrument: it goes from brown to violet and back."}))

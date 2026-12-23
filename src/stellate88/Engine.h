@@ -15,6 +15,7 @@
 #include "Prof.h"
 #include "Fx.h"
 #include "Insert.h"
+#include "Drone.h"
 #include "LossInserts.h"
 #include "Master.h"
 #include "Spatial.h"
@@ -237,6 +238,7 @@ struct Status {
     bool lfoOn[numTracks][4] = {};
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
+    drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
     float pathPos[numTracks][numPaths][6] = {};

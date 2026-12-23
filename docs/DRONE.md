@@ -1,0 +1,58 @@
+# The Drone Lab
+
+Four voices that sound without end, twelve LFOs, a circle of feedback, and two trays of inserts with a filter bank between them.
+The page is `ui/drone-lab.js` (`#/open/lab/drone`), its settings `ui/drone-voices.js`, the kinds `ui/drone-kinds.js`, the tunings
+`ui/drone-tunings.js`, its styles in `ui/kit/labs.css`, the instrument `src/stellate88/Drone.cpp`.
+
+## Where it lives
+
+One track, whose first insert is a USER insert with a `drone`: the page's whole state, as JSON text. The track's newest note is the
+root and its gate. As a studio on a track (`ui/os/core/host-studios.js`) it is one part and keeps two of the track's own inserts
+after it. A value moved on the page is `setValues` on that text: the engine reads it off the audio thread and glides to it.
+
+## The state
+
+    { preset, root, oct, tuning, glide, drive, space, level, feed, spread, bank: [12],
+      delay:   { time, div, feedback, tone, mix },
+      voices:  [{ cube, x, y, z, ratio, fine, level, pan, noise, color, mute, solo }] x 4,
+      lfos:    [{ shape, rate, div, depth, phase, table, x, y, z }] x 12,
+      modules: [{ kind, tune, tone, level }] x 8,
+      inserts: [{ id, type, on, p }],                      ids 1 to 8 are tray one, 9 to 16 tray two
+      routes:  [{ lfo, to, amt }],                         an LFO on a control
+      ties:    [{ from, to, amt }],                        a line in the feedback circle: v1..v4, f1..f8
+      wires:   [{ from, to, amt }] }                       sound: v1..v4, fb, i1..i16, bank, into i.., bank, out
+
+`ratio` is a place in the tuning's list of pitches. The page fills in whatever is missing (`S88DroneVoices.state`).
+
+## What an LFO can move
+
+Everything with an id: `v1.ratio`, `f3.tune`, `lfo4.rate`, `bank.5`, `drive`, `delay.time`, `i2.p1`, `i2.mix`, a feedback line `v1>f2`, a wire
+`v1:i2`. An amount is a share of the control's whole range at the LFO's peak. Each voice hears its own copy of every LFO, `spread`
+degrees behind the voice before; what belongs to no voice hears the first voice's.
+
+## Feedback
+
+Twelve places in a circle, the voices and eight modules, with a line from any to any. Each line is heard one sample late. What
+reaches a module loses its offset and is bent under full scale, x / sqrt(1 + x^2), then goes through the module (STRING, HOWL, ECHO,
+FOLD, SHIFT, RING, BREATH), which gives back no more than it is given. What reaches a voice bends its phase. A module's LEVEL is how
+much of it is heard, as the source `fb`. FEEDBACK scales every line; 80 is as drawn.
+
+## Inserts
+
+Sound that is not wired goes onward: voices, feedback and tray one into the filter bank, the bank and tray two to OUT. A wire from a
+source replaces that, even at 0. A line that closes a loop is a delay of 64 samples, bent the same way, so a loop is bounded.
+
+## The delay
+
+On everything that leaves, before the hall. A line a side, up to 6 s, each side's feedback into the other. `time` is 0 to 100 for
+20 ms to 6 s, or `div` is a division of the bar (`LFO_DIVS`; one too long is halved until it fits). The time slides, by at most 3/4 of
+a second a second, so what is in the line bends in pitch and does not click. FEEDBACK at its most gives back 0.96, less once the key is
+let go; the loop is bent under full scale and loses its lowest end, so it stays bounded. The engine's own echoes move their time in
+steps, which is why it is not one of them.
+
+## Checks
+
+- `tests/s88drone.cpp`: pitch, glides, lines, colours of noise, trays, and random patches that must stay finite and bounded. `s88drone
+  wild 60` runs only those; build it with the address and undefined-behaviour checks when the instrument changes.
+- `tests/drone-lab.test.mjs`: every kind between -23 and -17.5 LUFS and under the limiter; the tunings' examples; every connection heard.
+- `tests/browser/labs.mjs`: the page, by drag, tap and keyboard.
