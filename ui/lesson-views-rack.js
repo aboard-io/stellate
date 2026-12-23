@@ -44,10 +44,10 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
   const inHand = (/** @type {Element} */ el, /** @type {any} */ k) => el.classList.contains('is-dragging') || turns.has(k.node + '|' + k.param);
 
   function build() {
-    const focus = root.S88RackKit.keep(box, /^data-rk/), p = RS().panels(graph); now = p; box.innerHTML = p.html + '<svg class="rk-cables" aria-hidden="true"></svg>';
+    const focus = root.S88RackKit.keep(box, /^data-rk/), p = RS().panels(graph); now = p; box.className = 'rk-case ' + p.box.cls; box.style.setProperty('--case', p.box.style.replace(/^--case:|;$/g, '')); box.innerHTML = p.html + '<svg class="rk-cables" aria-hidden="true"></svg>';
     for (const b of box.querySelectorAll('.rk-title')) b.replaceWith(h('div.rk-title', null, b.textContent)); // (the modules stay where they are here)
     HW().bindControls(box, (/** @type {any} */ el, /** @type {number} */ v, /** @type {any} */ { done }) => { const [m, k] = knobAt(el), d = dial(m, k); turn(k, v / d.scale, done); return RS().reading(v, d); });
-    jackKeys.rove(); focus(); place();
+    jackKeys.rove(); focus(); root.S88Parts.show(box); place();
   }
   const knobAt = (/** @type {any} */ el) => { for (const m of now.rack.modules) for (const k of m.knobs) if (k.node === el.dataset.rkNode && k.param === el.dataset.rkParam) return [m, k]; return []; };
   /** the same panels, the patch changed: what is on them told, nothing made again */

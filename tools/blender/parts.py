@@ -642,7 +642,7 @@ def make_tiles():
     global rng; rng = np.random.default_rng(88)
     # fine blasted and anodised metal; paint that wrinkled as it dried; grained cloth; wood along x
     tile('satin', noise(512, 512, 210, 210) * 0.2 + 0.5, (128, 128), 4, 0.07, 0.42, 0.015)
-    n = noise(512, 512, 17, 17); m = noise(512, 512, 11, 11); tile('wrinkle', np.exp(-(n / 0.42) ** 2) + 0.6 * np.exp(-(m / 0.35) ** 2), (128, 128), 4, 0.75, 0.34, 0.075)
+    n = noise(512, 512, 17, 17); m = noise(512, 512, 11, 11); tile('wrinkle', np.exp(-(n / 0.42) ** 2) + 0.6 * np.exp(-(m / 0.35) ** 2), (128, 128), 4, 0.6, 0.34, 0.036)
     y, x = np.mgrid[0:512, 0:512] / 512; pts = rng.random((950, 2)); best = np.full((512, 512), 9.0); second = best.copy()
     for a, b in pts:
         d = np.hypot(np.minimum(np.abs(x - a), 1 - np.abs(x - a)), np.minimum(np.abs(y - b), 1 - np.abs(y - b)) * 1.35)

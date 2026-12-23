@@ -117,7 +117,11 @@ function html(m, L, o) {
     + `<svg class="pt-ink rkp-ink" aria-hidden="true"><g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`
     + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div></section>`;
 }
+const near = (a, b) => { const c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), [x, y] = [c(a), c(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 80; };
+/** the cords, by what they carry; and those a plate would hide, which are given a dark edge */
+const CORDS = { audio: '#d8382c', cv: '#eeae22', pulse: '#3b82f0', joint: '#b07a45' };
+const hides = look => (/^#[0-9a-f]{6}$/i.test(look.plate || '') ? Object.keys(CORDS).filter(k => near(look.plate, CORDS[k])).map(k => ' hides-' + k).join('') : '');
 /** the case: wood, or cloth, in the look's own colour */
-function box(own, look, soft) { const of = soft ? 'cloth' : CASES[own]; PT().metal(of); return { cls: `is-cased is-${of}`, style: `--case:${soft ? `color-mix(in srgb, ${look.case || '#5a3822'} 58%, #17120f)` : look.case || '#5a3822'};` }; }
-root.S88RackDress = { kin, html, jackIn, plugs, box, dark, knobOf, capOf };
+function box(own, look, soft) { const of = soft ? 'cloth' : CASES[own]; PT().metal(of); if (own === 'euro') PT().metal('rail'); return { cls: `is-cased is-${of}${hides(look)}`, style: `--case:${soft ? `color-mix(in srgb, ${look.case || '#5a3822'} 58%, #17120f)` : look.case || '#5a3822'};` }; }
+root.S88RackDress = { CORDS, kin, html, jackIn, plugs, box, dark, knobOf, capOf };
 })(typeof window !== 'undefined' ? window : globalThis);

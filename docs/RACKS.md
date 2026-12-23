@@ -12,7 +12,7 @@ one undo step.
 - **Track** is the track it plays. An empty track is taken first, then a new one is made. With eight full tracks, the
   current one is used and its notes are kept.
 - A cable: drag from one jack to another, or click one and then the other, either way round. Outputs are labelled dark on
-  light (light on dark on the cream panels). The arrow on a cable points from the output to the input. Red carries a
+  light (light on dark on a pale panel). The arrow on a cable points from the output to the input. Red carries a
   sound, amber a control voltage, blue a trigger.
 - To take a cable out, click its input and then an empty place. Escape puts it back.
 - Click a module's name to pick it: its own cables stand out, and the bar moves or removes it. Drag the name to move it.
@@ -55,8 +55,41 @@ A rack with no springs or repeats of its own is put in the song with a little of
 
 The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
 
+**Colour** in the bar changes the panels. Each family has its own colours.
+
 Every rack's page has two more drawers. Cube makes eight patches of the rack and a point between them; Slots brings in other
 tracks and other racks. [A rack as a cube](RACK-CUBE.md) has both.
+
+## How a rack is drawn
+
+The panels are made of pictures of real parts, rendered by script. Light falls the same way on every part and stays where
+it is as a knob turns.
+
+| Family | Panels | Knobs and switches | Jacks | Case | Colours |
+| --- | --- | --- | --- | --- | --- |
+| Cabinets 55, 35, 15 | satin black, white lettering | tall black with a spun top, a pointer for ranges, slides | quarter-inch nickel | walnut | black, silver, bronze, ivory |
+| West | brushed metal, blue lettering | blue skirts with a spun or silver top, bat levers | bananas, coloured by what they carry; small nickel for sound | teak; the 208 in a grained suitcase | aluminium, cream, grey, red, dark |
+| Eurorack | each module its own plate | mixed | small, with a printed ring for an output | ash, slotted rails | mixed, aluminium, black |
+| Small racks | black wrinkle paint | cream, eight-lobed | quarter-inch | grained cloth | black, walnut, silver, yellow |
+| Matrix Cabinet | brushed metal | coloured caps, matrix sliders | none | see [its page](MATRIX-CABINET.md) | five metals |
+
+- `ui/kit/rack-dress.js` says which parts a family wears and draws a panel. `ui/kit/parts.js` draws a part.
+- Colours are data: `design.look` in `ui/spl/libraries/modular/racks.spl` and `euro.spl`
+  ([49.12](machine/microcode.md)). `metal` is the finish: `brushed`, `satin`, `wrinkle`. `case` is the case's colour.
+- LIBRARY, COMPONENTS, Panel parts shows every part.
+- Under 60% the small print goes; under 30% the names are what is left, drawn larger.
+
+### Rendering the parts
+
+The pictures are `ui/kit/parts/*.webp`. To change one, edit its shape in `tools/blender/parts.py`, then, with Blender installed:
+
+```
+zsh tools/blender/render.sh build/blender tall jacks     # the parts named, or none for all
+node tools/blender/pack.mjs build/blender                # PNG to WebP, into ui/kit/parts
+```
+
+`SPP=32` before the first makes a quick, grainy try. A part that takes a colour is rendered once in black and once in white,
+and dyed in the browser. All the pictures are 664 kB; a page fetches only those it shows, 190 to 306 kB for a whole rack.
 
 ## A rack in SPL
 

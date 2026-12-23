@@ -34,7 +34,7 @@
 /* another model: its picture, turned by the few degrees between two of them, and a painted line that turns all the way */
 .pt-seat .pt-model { --flat: radial-gradient(circle at 11px 11px, var(--cap) 9.7px, transparent 10px); }
 .pt-seat .pt-line { left: 0; top: 0; width: 0; height: 0; }
-.pt-line b { position: absolute; left: -0.45px; width: 0.9px; border-radius: 0.3px; }
+.pt-line b { position: absolute; left: 0; width: 0.9px; transform: translateX(-50%); border-radius: 0.3px; }
 .pt-ctl[data-now]:is(:hover, :focus-visible, .is-dragging) .pt-name { opacity: 1; }
 .pt-ink .pt-now { stroke: var(--line); }
 
@@ -104,7 +104,7 @@ html:not(.has-matrix-cap) .pt-mx.is-in > i::before { background: linear-gradient
 .pt-plate { background-color: var(--plate, #f2f4f5); background-image: var(--pt-grain, none), var(--pt-field, none); background-size: 256px 128px, 100% 100%; background-position: var(--gx, 0) var(--gy, 0), 0 0; background-blend-mode: multiply; }
 /* any colour with the relief of another surface: a tile about middle grey, over it in hard light */
 .pt-plate.is-satin, .pt-plate.is-wrinkle, .pt-plate.is-cloth, .pt-plate.is-wood { background-color: var(--plate); background-image: var(--tile), var(--pt-field, none); background-size: var(--tw, 128px) 128px, 100% 100%; background-blend-mode: hard-light, multiply; }
-.pt-plate.is-satin { --tile: var(--pt-satin, none); } .pt-plate.is-wrinkle { --tile: var(--pt-wrinkle, none); } .pt-plate.is-cloth { --tile: var(--pt-cloth, none); }
+.pt-plate.is-satin { --tile: var(--pt-satin, none); } .pt-plate.is-wrinkle { --tile: var(--pt-wrinkle, none); background-size: 64px 64px, 100% 100%; } .pt-plate.is-cloth { --tile: var(--pt-cloth, none); background-size: 56px 56px, 100% 100%; }
 .pt-plate.is-wood { --tile: var(--pt-wood, none); --tw: 512px; }
 .pt-screw { position: absolute; width: 18px; height: 18px; pointer-events: none; background: var(--pt-screw, radial-gradient(circle at 9px 9px, #a9adb3 4.2px, transparent 4.5px)) 0 0 / 72px 18px repeat-x; }
 .pt-ctl:focus-visible, .pt-sw:focus-visible, .pt-mx:focus-visible, .pt-key:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }

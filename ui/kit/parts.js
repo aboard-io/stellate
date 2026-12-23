@@ -182,7 +182,7 @@ function toggle(o) {
 }
 const screw = (x, y, n = 0, k = 1) => (need('screw'), `<i class="pt-screw" style="${k === 1 ? '' : `transform:scale(${k});`}left:${f(x - 9)}px;top:${f(y - 9)}px;background-position-x:${-(n % 4) * 18}px"></i>`);
 /** a surface's class: what it is made of */
-const metal = (finish = 'brushed') => { const t = WIDE[finish] && finish !== 'knob-selector' ? finish : ''; need('field', t || 'grain'); return t ? 'pt-plate is-' + t : 'pt-plate'; };
+const metal = (finish = 'brushed') => { const t = finish in WIDE && finish !== 'knob-selector' ? finish : ''; need('field', t || 'grain'); return t ? 'pt-plate is-' + t : 'pt-plate'; };
 const JACKS = { quarter: 1, small: 1, joint: 1, banana: 0 };
 function jack(kind, colour) { if (JACKS[kind]) { need('jack-' + kind); return { cls: 'pt-jack is-' + kind, style: '' }; } return { cls: 'pt-jack is-banana', style: `--cap:${colour};--pt-at:${ink('jack-banana', colour)}` }; }
 const plug = (el, kind, colour) => { el.classList.toggle('has-plug', !!kind); if (kind) { el.style.setProperty('--cord', colour); el.style.setProperty('--pt-in', ink('plug-' + kind, colour)); } };
