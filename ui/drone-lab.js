@@ -5,6 +5,8 @@
 // Everything is joined the same way (carry): an LFO, a voice, a module, an insert is dragged onto what it goes to, or its jack
 // is tapped and then the place; Enter does what a tap does, Escape lets go. What is joined shows its amount where it arrives:
 // drag that up or down, tap it to see it large or take it away (amount).
+// On its own it is remembered: how it was left (this browser), every change a step the Studio's Undo takes back, and the ones
+// saved by name, which a track's instrument can be too (S88Hosts.saved).
 // Defines window.S88DroneLab {mount, refresh, stop, runtime}.
 'use strict';
 (function (root) {
@@ -13,6 +15,21 @@ const COLORS = ['#1D5BFF', '#E52521', '#00A859', '#7B2CBF'], ON = ['#FFF', '#FFF
 const FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace', NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
 const lab = { state: D ? D.preset('cab55') : null, run: null, busy: false, say: '', box: null, host: null, timer: 0, raf: 0, lfo: 0, held: null, line: '', past: [], tap: null, hosted: null, own: null, paint: [], labels: [], meters: [], mods: [] };
+// ============================================================================ what was, to go back to
+const KEEP = 's88.drone-lab', past = { history: [], future: [], step(back) { settle(); const e = (back ? past.history : past.future).pop(); if (!e) return null; (back ? past.future : past.history).push(e); recall(back ? e.was : e.is); return e.label; } };
+let text = '', settling = 0, touched = false;
+const remember = () => { try { root.localStorage.setItem(KEEP, text); } catch (e) { /* no room: it is only not there next time */ } };
+/** what has changed since the last look, made one step (a turn of a knob, a program): called when the hands are still */
+function settle() {
+  clearTimeout(settling); settling = 0; if (lab.hosted || !text) return; const is = JSON.stringify(st()); if (is === text) return;
+  const Doc = root.S88Doc, was = text; text = is; past.history.push({ was, is, label: JSON.parse(was).preset !== st().preset ? 'PROGRAM' : 'DRONE LAB', when: Doc ? Doc.tick() : 0 }); if (past.history.length > 200) past.history.shift(); past.future.length = 0; if (Doc) Doc.future.length = 0;
+  remember(); if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender(); // (the bar's Undo lights)
+}
+const later = () => { clearTimeout(settling); settling = setTimeout(() => (touched ? later() : settle()), 350); };
+/** a state put back whole */
+function recall(json) { const was = st().preset; text = json; lab.state = D.state(JSON.parse(json)); if (lab.run && was !== st().preset) lab.run.fresh = true; push(); remember(); draw(); }
+if (D) try { const kept = root.localStorage.getItem(KEEP); if (kept) lab.state = D.state(JSON.parse(kept)); } catch (e) { /* not there, or not one: the first program */ }
+if (root.addEventListener) { root.addEventListener('pagehide', settle); for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { touched = false; }, true); }
 const seen = () => lab.run || lab.tap || null; // what sounds: the lab's own engine, or, as a track's instrument, the song's
 const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 /** what the engine says of the drone now: { lfo: [[phase, the four voices' values] x 12], cube, hz, node, insert, out }, or null */
@@ -58,7 +75,7 @@ function stop() {
   head();
 }
 // the state moved: the engine told, about 30 times a second at most
-function push() { if (lab.hosted) lab.hosted.changed(st()); const r = lab.run; if (r && !r.pending) r.pending = setTimeout(send, 30); }
+function push() { if (lab.hosted) lab.hosted.changed(st()); else later(); const r = lab.run; if (r && !r.pending) r.pending = setTimeout(send, 30); }
 function send() {
   const r = lab.run, s = st(); if (!r) return; r.pending = 0;
   const values = D.told(s), n = D.root(s); if (r.bpm !== bpm()) values.push([['bpm'], r.bpm = bpm()]);
@@ -487,8 +504,8 @@ function still() {
 }
 // a program's picture: its harmonics from low to high, each in its voice's colour
 const programs = new Map();
-function programArt(id) { return (g, w, h) => {
-  const key = id + root.S88.TABLE_ROM.length; if (!programs.has(key)) programs.set(key, harmonics(D.preset(id)));
+function programArt(id, state) { return (g, w, h) => {
+  const key = (state ? JSON.stringify(state) : id) + root.S88.TABLE_ROM.length; if (!programs.has(key)) programs.set(key, harmonics(state || D.preset(id)));
   const list = programs.get(key), most = Math.max(...list.map(p => p.a), 1e-6); g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h);
   for (const p of [...list].sort((a, b) => b.a - a.a)) { const x = 5 + Math.log(p.hz / 30) / Math.log(300) * (w - 10), y = clamp(1 + 20 * Math.log10(p.a / most) / 44, 0, 1) * (h - 7); if (x < 3 || y < 1) continue; g.fillStyle = COLORS[p.k]; g.fillRect(x - 1, h - y, 2.5, y); }
 }; }
@@ -543,7 +560,7 @@ function pictures(parent) {
   const row = el(parent, 'div', 'dl-pics'), pic = (name, says) => { const b = el(row, 'figure', 'dl-pic'), cvs = el(b, 'canvas'); el(b, 'figcaption', '', name); cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', says); return { cvs }; };
   lab.pics = { spec: pic('SPECTRUM', 'Spectrum: how loud each frequency is'), wave: pic('WAVEFORM', 'Waveform'), roll: pic('SPECTROGRAM', 'Spectrogram: the frequencies over the last seconds'), xy: pic('STEREO', 'Stereo picture, left against right'), part: pic('PARTIALS', 'The strongest partials and the note each is nearest'), beat: pic('BEATING', 'How fast each pair of voices beats') };
 }
-let last = 0, slow = 0, settle = 0;
+let last = 0, slow = 0, again = 0;
 function frame(t) {
   lab.raf = root.requestAnimationFrame(frame);
   if (!lab.box || !lab.box.isConnected || t - last < 30) return; last = t; if (lab.hosted && !lab.tap) lab.tap = listen();
@@ -553,8 +570,8 @@ function frame(t) {
     if (due) { r.whole.getFloatFrequencyData(r.db); for (let i = 0; i < r.db.length; ++i) r.bins[i] = clamp((r.db[i] + 100) * 2.9, 0, 255); }
   }
   // (nothing sounding: drawn when a setting moves, and a few times after for the scope's own smoothing)
-  const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (live || lab.shown !== r.key + size || lab.fresh) { lab.shown = live ? '' : r.key + size; lab.fresh = false; settle = 24; }
-  if (live || settle-- > 0) {
+  const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (live || lab.shown !== r.key + size || lab.fresh) { lab.shown = live ? '' : r.key + size; lab.fresh = false; again = 24; }
+  if (live || again-- > 0) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
     S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
@@ -575,9 +592,21 @@ function head() { // the top line as things stand (its buttons stay, so the keyb
   h.play.set(lab.busy ? 'STARTING' : on ? 'STOP DRONE' : lab.hosted ? 'HEAR IT ALONE' : 'PLAY DRONE', on || lab.busy ? 'stop' : 'play', on);
   h.say.textContent = lab.say || ''; h.asSong.hidden = !lab.full || !!lab.hosted;
 }
+/** another sound in the lab's place */
+function put(state) { const step = () => (lab.hosted ? root.S88Doc.seal() : settle()); step(); lab.state = state; lab.line = ''; if (lab.run) lab.run.fresh = true; push(); step(); draw(); }
+/** the ones saved by name, first in the list of programs, and a name for this one */
+const read = new Map();
+function yours(p, mine, close) {
+  const H = root.S88Hosts, box = el(p, 'div', 'dl-yours full'), list = H.saved().filter(x => x.id === 'drone');
+  const show = () => { const have = list.filter(x => read.get(x.src)); if (!have.length) return; const g = L.group('Yours', L.picker('Yours', have.map(x => ({ id: x.name, name: x.name, paint: programArt('', read.get(x.src)) })), mine, n => { close(); put(D.state({ ...JSON.parse(JSON.stringify(read.get(have.find(x => x.name === n).src))), preset: 'own:' + n })); }, { cls: 'dl-progs' })); g.classList.add('full'); box.prepend(g); };
+  const need = list.filter(x => !read.has(x.src)); if (need.length) Promise.all(need.map(x => H.read(x.src).then(d => read.set(x.src, d.data ? D.state(d.data.state) : null)))).then(() => { if (p.isConnected) show(); }); else show();
+  const form = el(box, 'form', 'dl-save'), name = el(form, 'input', 'p-field'); name.setAttribute('aria-label', 'Name'); name.maxLength = 24; name.placeholder = 'NAME'; name.value = mine; name.dataset.key = 'save name'; const go = btn(form, 'p-btn', 'SAVE THIS SOUND'); go.type = 'submit';
+  form.onsubmit = e => { e.preventDefault(); const n = name.value.trim(); if (!n) { name.focus(); return; } const no = H.saveState(n, 'drone', { ...st(), preset: 'own:' + n }); lab.say = no || n + ' saved'; if (!no) { st().preset = 'own:' + n; push(); } close(); draw(); };
+  if (mine && list.some(x => x.name === mine)) btn(form, 'p-btn t-red', 'DELETE ' + mine, '', () => { lab.say = H.forget(mine) || mine + ' deleted'; close(); draw(); });
+}
 function program(parent) { // what it starts from: one button, and every kind with its picture under it
-  const s = st(), at = D.PRESETS.find(p => p.id === s.preset) || { id: '', name: 'YOUR OWN', about: '' };
-  const b = btn(parent, 'dl-prog', null, 'Program: ' + at.name, () => pop(b, 'Program', 'dl-pop-prog', (p, close) => { for (const group of D.GROUPS) { const g = L.group(group, L.picker(group, D.PRESETS.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: programArt(x.id) })), s.preset, id => { lab.state = D.preset(id); lab.line = ''; if (lab.run) lab.run.fresh = true; push(); close(); draw(); }, { cls: 'dl-progs' })); g.classList.add('full'); p.append(g); } }));
+  const s = st(), mine = /^own:/.test(s.preset) ? s.preset.slice(4) : '', at = D.PRESETS.find(p => p.id === s.preset) || (mine && { id: '', name: mine, about: 'Saved by you' }) || { id: '', name: 'YOUR OWN', about: '' };
+  const b = btn(parent, 'dl-prog', null, 'Program: ' + at.name, () => pop(b, 'Program', 'dl-pop-prog', (p, close) => { yours(p, mine, close); for (const group of D.GROUPS) { const g = L.group(group, L.picker(group, D.PRESETS.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: programArt(x.id) })), s.preset, id => { close(); put(D.preset(id)); }, { cls: 'dl-progs' })); g.classList.add('full'); p.append(g); } }));
   b.dataset.key = 'program'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); if (at.id) small(b, programArt(at.id)); const w = el(b, 'span', 'dl-prog-w'); el(w, 'b', '', at.name + ' ▾'); el(w, 'span', '', at.about);
 }
 function draw() {
@@ -602,14 +631,14 @@ function draw() {
 }
 /** (host.hosted: it is a track's instrument, ui/host-window.js, and its state is the song's: { state(), changed(state), status() }) */
 function mount(container, host) {
-  const hosted = (host && host.hosted) || null; if (hosted && !lab.hosted) lab.own = lab.state; if (hosted) lab.state = D.state(hosted.state()); else if (lab.hosted) lab.state = lab.own; lab.hosted = hosted; deaf();
-  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); } draw(); root.S88Icons.ready();
+  const hosted = (host && host.hosted) || null; settle(); if (hosted && !lab.hosted) lab.own = lab.state; if (hosted) lab.state = D.state(hosted.state()); else if (lab.hosted) lab.state = lab.own; lab.hosted = hosted; deaf(); if (!hosted) text = text || JSON.stringify(st()); if (root.S88Doc) root.S88Doc.beside = hosted ? null : past;
+  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); container.addEventListener('pointerdown', () => { if (!lab.hosted && settling && !touched) settle(); touched = true; }, true); } draw(); root.S88Icons.ready();
   const M = root.S88;
   if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
   if (!lab.raf) lab.raf = root.requestAnimationFrame(frame);
   if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
 }
-function unmount() { if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; if (lab.hosted) { lab.state = lab.own; lab.hosted = null; } }
+function unmount() { settle(); touched = false; if (root.S88Doc && root.S88Doc.beside === past) root.S88Doc.beside = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; if (lab.hosted) { lab.state = lab.own; lab.hosted = null; } }
 /** the song's state moved under the page (an undo) */
 function refresh() { if (!lab.hosted || !lab.box) return; const h = lab.hosted; lab.state = D.state(h.state()); lab.hosted = null; push(); lab.hosted = h; draw(); }
 root.S88DroneLab = { mount, refresh, stop: unmount, runtime: lab };

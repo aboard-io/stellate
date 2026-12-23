@@ -152,12 +152,15 @@ interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: n
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
 /** an undo step (store.js): the ops, and the ops that undo them */
-interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
+interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean; when?: number }
 /** how a dispatch is remembered (store.js) */
 interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
+  /** the steps of a studio on the screen whose state is not in the song, undone in turn with the song's */
+  beside: { history: { when: number }[]; future: { when: number }[]; step(back: boolean): string | null } | null;
+  tick(): number;
   listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;

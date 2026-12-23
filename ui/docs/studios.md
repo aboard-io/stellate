@@ -119,6 +119,8 @@ To make a drone and put it in a song:
 
 You can also click two things to join them. Click the number of an LFO, then click a control. **Esc** lets go. With the keyboard, press **Enter** on each of the two.
 
+The lab comes back as you left it, also after you close the page. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **SAVE THIS SOUND**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
+
 ### LFOs
 
 An LFO is a slow wave that moves a control. Any LFO can move any number of controls, and also the lines and the other LFOs. Under a control, a small label shows the number of its LFO and the amount. Drag the label up or down to change the amount. Click it for a slider and **TAKE AWAY**.

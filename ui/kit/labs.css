@@ -211,6 +211,7 @@
 
 /* a panel over the page */
 .dl-pop { position: absolute; z-index: 60; box-sizing: border-box; max-width: 100%; padding: 10px; border: var(--b2); background: var(--surf); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35); outline: none; display: flex; flex-direction: column; gap: 9px; overflow: auto; } .dl-pop > * { flex: none; }
+.dl-save { display: flex; flex-wrap: wrap; gap: 6px; } .dl-save .p-field { width: 200px; } .dl-yours { display: grid; gap: 8px; }
 .dl-pop-t { font: 700 12px var(--mono); } .dl-pop-prog { width: 860px; } .lab-pick.dl-progs { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); } .dl-progs .lab-pick-art { height: 40px; }
 .dl-pop-tun { width: 760px; } .lab-pick.dl-tuns { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .dl-tuns .lab-pick-art { height: 24px; }
 .dl-pop-amt { width: 270px; } .dl-pop-kind { width: 270px; gap: 3px; } .dl-kind { display: flex; flex-direction: column; gap: 1px; padding: 5px 7px; border: 0; background: none; color: var(--ink); text-align: left; font: 400 11.5px var(--sans); cursor: pointer; } .dl-kind b { font: 700 12px var(--mono); } .dl-kind.on { background: var(--amber); color: #111; }

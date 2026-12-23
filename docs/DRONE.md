@@ -10,6 +10,10 @@ One track, whose first insert is a USER insert with a `drone`: the page's whole 
 root and its gate. As a studio on a track (`ui/os/core/host-studios.js`) it is one part and keeps two of the track's own inserts
 after it. A value moved on the page is `setValues` on that text: the engine reads it off the audio thread and glides to it.
 
+On its own page the lab is not in the song, so it keeps itself: how it was left in this browser (`s88.drone-lab`), and a step for each
+change, which `S88Doc.undo` takes in turn with the song's while the page is there (`S88Doc.beside`). A sound saved by name is an
+instrument like any other (`S88Hosts.saveState`), so a track can have it too; its `preset` is `own:NAME`.
+
 ## The state
 
     { preset, root, oct, tuning, glide, drive, space, level, feed, spread, bank: [12],

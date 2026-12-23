@@ -93,3 +93,17 @@ test('a studio with a song of its own: its tracks, programs and wave sets come w
   const x = clone(Hosts.expand(M.song)); assert.equal(x.tracks.length, M.song.tracks.length + 2); assert.deepEqual([...window.S88Schema.validate(x)], []); assert.ok(x.tables.some(q => q.design >= 0 && x.micro[q.design]));
   assert.ok(rms(await play(M.song, 2)) > 0.005, 'heard');
 });
+
+test('a studio beside the song: its steps and the song\'s undone in turn, the latest first, and only while it is there', async () => {
+  await init(); const said = [], b = { history: [], future: [], step(back) { const e = (back ? b.history : b.future).pop(); (back ? b.future : b.history).push(e); said.push((back ? '-' : '+') + e.name); return e.name; } }, mine = name => { b.history.push({ name, when: Doc.tick() }); b.future.length = Doc.future.length = 0; }, song = bpm => Doc.dispatch([O.set(['bpm'], bpm)], { label: 'BPM ' + bpm });
+  Doc.beside = b; song(101); mine('a'); song(102); mine('b');
+  assert.deepEqual([Doc.undo(), Doc.undo(), Doc.undo()], ['b', 'BPM 102', 'a']); assert.equal(M.song.bpm, 101);
+  assert.deepEqual([Doc.redo(), Doc.redo(), Doc.redo()], ['a', 'BPM 102', 'b']); assert.equal(M.song.bpm, 102);
+  Doc.undo(); song(103); assert.equal(b.future.length, 0, 'a new edit: nothing to do again, there or here'); Doc.beside = null; assert.equal(Doc.undo(), 'BPM 103'); assert.equal(Doc.undo(), 'BPM 102'); assert.equal(b.history.length, 1); assert.deepEqual(said.slice(-1), ['-b']);
+});
+
+test('a studio\'s state kept by name, on no track, read again and let go', async () => {
+  const D = window.S88DroneVoices, was = window.localStorage, m = new Map(); Object.defineProperty(window, 'localStorage', { value: { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }, configurable: true, writable: true });
+  try { const s = D.preset('bronze'); s.voices[0].fine = 1.23; assert.equal(Hosts.saveState('NIGHT', 'drone', s), ''); const [x] = Hosts.saved(); assert.equal(x.name, 'NIGHT'); const d = await Hosts.read(x.src); assert.deepEqual(clone(D.state(d.data.state)), clone(s)); Hosts.forget('NIGHT'); assert.equal(Hosts.saved().length, 0); }
+  finally { Object.defineProperty(window, 'localStorage', { value: was, configurable: true, writable: true }); }
+});

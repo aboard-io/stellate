@@ -6,6 +6,7 @@
   {"name": "PLAY DRONE", "about": "Starts the drone. While it plays the button says \"STOP DRONE\"."},
   {"name": "KEEP IN SONG", "about": "Adds the drone to the open song as a track.", "tip": "Adds the drone to the song as a track"},
   {"name": "Program", "about": "Opens the 39 ready drones, each with a picture of its sound.", "tip": "Program"},
+  {"name": "SAVE THIS SOUND", "about": "In the list of programs: keeps the sound under the name you type, in this browser. A track can use it too."},
   {"name": "Note", "range": "C to B", "about": "Sets the note that all the voices are tuned from."},
   {"name": "Octave", "range": "1 to 4", "about": "Sets the octave of the note."},
   {"name": "GLIDE", "range": "0 to 4 minutes", "about": "Sets how long the drone takes to reach a new note.", "tip": "GLIDE."},

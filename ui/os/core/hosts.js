@@ -271,13 +271,16 @@ const noteOf = (/** @type {number} */ t) => (last.get(t) || {}).note || '';
 // ======================================================================= presets, as SPL
 /** track T's instrument as a script anyone can read: use "instrument", its kind, its name, all it is @param {any} song @param {number} t */
 const write = (song, t) => {
-  const a = at(song, t); if (!a) return ''; const v = root.S88SongSpl.value, tr = song.tracks[t]; let data;
+  const a = at(song, t); if (!a) return ''; const tr = song.tracks[t]; let data;
   if (a.kind === 'studio') data = { id: a.id, v: a.host.v, name: a.name, notes: a.host.notes, state: a.host.state };
   else { const e = song.micro[a.design], { ops, name, mod, rack, rackCube, ...rest } = tr.patch, op = ops[a.op]; void rest; void name;
     data = { id: 'rack', v: 1, name: e.name, ...(e.about ? { about: e.about } : {}), graph: e.graph, env: op.env, rack: rack || [], ...(rackCube ? { cube: [op.pos, op.posY || 0, op.posZ || 0] } : {}),
       mod: (mod || []).filter((/** @type {any} */ r) => r && r.amt), inserts: (tr.inserts || []).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && x.type !== 'USER'), level: tr.patch.level, gain: tr.patch.gain }; }
+  return script(data);
+};
+const script = (/** @type {any} */ data) => {
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
-  return '# ' + a.name + ', an instrument for a track of STELLATE 88: run it with a track shown, or open it from the sound picker\nlet instrument = ' + v(data, 17) + '\n';
+  return '# ' + data.name + ', an instrument for a track of STELLATE 88: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
 };
 /** a preset's script, read: { data } or { error } @param {string} src */
 const read = async src => {
@@ -305,10 +308,16 @@ const saved = () => { try { return JSON.parse(root.localStorage.getItem(KEPT) ||
 /** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
 function save(song, t, name) {
   const a = at(song, t), src = a && write(song, t); if (!name || !a || !src) return 'No instrument to save';
-  const list = saved().filter(p => p.name !== name).concat([{ name, id: a.id, src: src.replace(/(\bname: )"[^"]*"/, (/** @type {string} */ _, /** @type {string} */ k) => k + JSON.stringify(name)) }]);
+  return keepOne(name, a.id, src.replace(/(\bname: )"[^"]*"/, (/** @type {string} */ _, /** @type {string} */ k) => k + JSON.stringify(name)));
+}
+/** a studio's state kept as NAME, on no track */
+const saveState = (/** @type {string} */ name, /** @type {string} */ id, /** @type {any} */ state) => keepOne(name, id, script({ id, v: get(id).v, name, state }));
+const forget = (/** @type {string} */ name) => store(saved().filter(p => p.name !== name));
+const keepOne = (/** @type {string} */ name, /** @type {string} */ id, /** @type {string} */ src) => store(saved().filter(p => p.name !== name).concat([{ name, id, src }]));
+function store(/** @type {any[]} */ list) {
   try { root.localStorage.setItem(KEPT, JSON.stringify(list)); return ''; } catch (e) { return 'This browser has no room for it. Copy its script instead.'; }
 }
 
-root.S88Hosts = { saved, save, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, fromNorm, LANE_STEP, automation, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
+root.S88Hosts = { saved, save, saveState, forget, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, fromNorm, LANE_STEP, automation, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
 if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)
 })();
