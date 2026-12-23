@@ -38,3 +38,6 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none } body { 
 .mvall { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 12px 12px } .mvnone { margin: 0; padding: 34px 20px 30px calc(var(--head) + 22px); max-width: 640px; font-size: 16px; color: var(--pl-soft); box-sizing: content-box }
 @media (max-width: 700px) { .mvhead small { display: none } .mvtop { padding: 6px 8px } .pl .mvadd .pl-b { padding: 0 5px; font-size: 12px } .mvadd .pl-b svg { display: none } }
 @media (max-width: 700px) { .mvhead .mvpick { display: none } .mvhead .kn { flex-direction: column; justify-content: center } }
+
+/* a modelled instrument on its card: a picture, turned from the card's own knobs */
+.mpic { display: block; width: 100%; height: 100%; pointer-events: none } .pl .mpic .mp { background: none }

@@ -5,6 +5,7 @@
 //   S88ModelPictures.open(track)                         the instrument large, in a window, with its settings beside it
 //   S88ModelPictures.mics(track)                         the pair on or off
 //   S88ModelPictures.draw(op, patch, w, h, more)         one picture as SVG text, anywhere
+//   S88ModelPictures.facts(track)                        where it is played and its sizes, in words
 // svg[data-mp="TRACK"] is a picture on the page (ui-sound-src.spl). L and R are dragged, and so is what plays it; the arrow
 // keys move what has the focus. Moving a microphone turns the pair on.
 (function (root) {
@@ -102,6 +103,8 @@ const mics = t => { const p = patchOf(t); if (p) { put(t, { micPair: mic(p, 'mic
 /** the settings an LFO can move from here, and the engine's names for them (spl-ui.js, snd_n9_cube_axis_mod) */ const SWAY = { posY: ['X', 'OP A TABLE Y'], posZ: ['Y', 'OP A TABLE Z'], damp: ['Z', 'OP A DAMP'] };
 const sways = (p, k) => (p.mod || []).some(r => r && r.dst === SWAY[k][1] && r.amt);
 const TOP = { pos: 127, posY: 127, posZ: 127, dens: 127 }, nice = s => s.charAt(0) + s.slice(1).toLowerCase();
+/** where it is played and its sizes, in words */
+function factsOf(t) { const op = opOf(t), p = patchOf(t), s = op && X.of(op); if (!s) return ''; const z = scene(op, p, 600, 400, { key: keyOf(t) }), a = place(s, p, 'L'), b = place(s, p, 'R'); return [z.t.say(z.now), ...s.facts(z.c)].concat(mic(p, 'micPair') ? ['L and R ' + X.cm(Math.hypot(a[0] - b[0], a[1] - b[1])) + ' apart'] : []).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join('. ') + '.'; }
 function settings() {
   const { t, box } = win, op = opOf(t), p = patchOf(t), s = op && X.of(op); if (!s) { root.S88Window.close('model'); return; }
   const kind = op.type + ':' + op.wave; if (win.kind !== kind) { win.kind = kind; build(); return; }
@@ -109,7 +112,7 @@ function settings() {
   for (const b of box.querySelectorAll('[data-sway]')) { const y = sways(p, b.dataset.sway); b.classList.toggle('active', y); b.classList.toggle('t-blue', y); b.setAttribute('aria-pressed', String(y)); }
   const on = !!mic(p, 'micPair'); for (const b of box.querySelectorAll('[data-pair]')) { const y = Number(b.dataset.pair) === (on ? 1 : 0); b.classList.toggle('active', y); b.setAttribute('aria-checked', String(y)); b.tabIndex = y ? 0 : -1; }
   for (const b of box.querySelectorAll('[data-polar]')) { const y = Number(b.dataset.polar) === mic(p, 'micPattern'); b.classList.toggle('active', y); b.setAttribute('aria-checked', String(y)); b.tabIndex = y ? 0 : -1; }
-  const facts = box.querySelector('.mpw-facts'), z = scene(op, p, 600, 400, { key: keyOf(t) }), a = place(s, p, 'L'), b = place(s, p, 'R'), text = [z.t.say(z.now), ...s.facts(z.c)].concat(on ? ['L and R ' + X.cm(Math.hypot(a[0] - b[0], a[1] - b[1])) + ' apart'] : []).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join('. ') + '.'; if (facts.textContent !== text) facts.textContent = text;
+  const facts = box.querySelector('.mpw-facts'), text = factsOf(t); if (facts.textContent !== text) facts.textContent = text;
 }
 function build() {
   const { t, box } = win, h = K.h, op = opOf(t), s = X.of(op), svg = (extra, cls) => { const e = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mp ' + cls); e.setAttribute('data-mp', String(t)); e.setAttribute('role', 'group'); if (extra) e.setAttribute(extra, ''); return e; };
@@ -125,5 +128,5 @@ function open(t) {
   root.S88Window.open({ id: 'model', title: s.name, icon: 'T_' + op.type, track: t, mount(body) { const box = K.h('div.mpw'); body.append(box); win = { t, box, kind: op.type + ':' + op.wave }; build(); return { resize() { looked = 0; }, close() { win = null; } }; } });
   host.render();
 }
-root.S88ModelPictures = { host(x) { if (!host && doc) { host = x; bind(); } }, tick, open, mics, draw, beside };
+root.S88ModelPictures = { host(x) { if (!host && doc) { host = x; bind(); } }, tick, open, mics, draw, beside, facts: factsOf };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37,6 +37,12 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 
 - **Simple** is five knobs: level, bright, length, echo, hall. **More** lays them out in the order the sound is made: playing, filter, shape, colour, level. **All** adds each
   layer. Each adds to the one before, so nothing changes place.
+- More of anything opens sideways. A card grows wider and the drawer scrolls along; nothing goes under its edge.
+- **A modelled instrument** is drawn at every one of the three: where it is played, its microphones, and every setting its model
+  has. Drag what plays it, or L and R. A sound with a model and no picture, such as a singer, shows its settings.
+- **Mix** has a channel for each sound: level, place, and lit buttons for EQ, gate, compressor, mute and solo. A lit button is in
+  the sound. The arrow by a name opens that channel's EQ, gate and compressor beside its fader, and **More** opens them all. The
+  whole song opens the same way, with its EQ, glue, desk drive and tape.
 - Settings of a note show when a note is chosen. An effect with many settings shows five, then the rest.
 - Notes and chords that play in several places say so, with a button that makes this one different.
 
@@ -48,6 +54,7 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 - The controls are `ui/kit/plain.js` and `ui/kit/plain.css`, in the design system. They know nothing about the song.
 - `ui/kit/synth-icons.js` has an icon for each kind of synth, and one for each family of physical model. The Studio's are made
   from it: `node tools/icons/synths.mjs && node tools/make_icon_svgs.mjs`.
+- `ui/daw-parts.js` has the instrument and the channel. The pictures are the Studio's (`ui/kit/model-pictures.js`).
 - `ui/daw-rows.js` has the rows. A row is `{id, h, head, row}`. `ui/song-automation.js` reads a lane, for this page, the Studio
   and export. A lane moves the engine's setting as it plays, with no step of undo, and stopping puts back what was set by hand.
 - The video's files load when its row or tab is first opened. Its scenes and actions are the Studio's (`ui/kit/video.js`).
