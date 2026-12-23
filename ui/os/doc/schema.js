@@ -215,6 +215,7 @@ function build(M) {
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
     host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
+    mic: nul(obj({ name: str(40, ''), near: num(0, 30, 0) })), // the microphone chosen for it (ui/presets/mics.json): its console's when there is none
     mixWas: nul(obj({}, { open: true })), // what the song's console set here and what was there before it (ui/consoles.js). The engine is not sent it
     kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
@@ -342,7 +343,7 @@ function build(M) {
     // song from before them, on the rules it was made under
     limits: nul(obj({ tracks: int(0, 16, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), slots: int(0, 4, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
-    mixWas: nul(obj({}, { open: true })), console: nul(obj({ name: str(40, ''), amount: num(0, 100, 100) })), // the console the song is mixed through (docs/CONSOLES.md)
+    mixWas: nul(obj({}, { open: true })), console: nul(obj({ name: str(40, ''), amount: num(0, 100, 100), era: str(40, ''), habit: nul(obj({}, { open: true })) })), // the console the song is mixed through (docs/CONSOLES.md)
     mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), glue: num(0, 100, 0),
       tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)

@@ -50,6 +50,7 @@ Table: Commands on this page
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
 | [`track.level`](#track-level) | Sets the fader of a track. |
+| [`track.mic`](#track-mic) | The microphone this part is heard through. OFF leaves it to the console. |
 | [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
 | [`track.midiLocal`](#track-midilocal) | Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. |
 | [`track.midiOutCh`](#track-midioutch) | Sets the MIDI channel on which a track sends its notes. |
@@ -1001,6 +1002,24 @@ song.tracks[2].level: was 80, now 65
 ```
 
 See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+
+## track.mic
+
+```text
+track.mic value=TEXT [near=NUMBER] [t=WHOLE]
+```
+
+The microphone this part is heard through. OFF leaves it to the console.
+
+Table: Arguments of track.mic
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+| `near` | number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+
+See also: [`track.lang`](cmd-track.md#track-lang), [`track.level`](cmd-track.md#track-level), [`track.midiCh`](cmd-track.md#track-midich), [`track.midiLocal`](cmd-track.md#track-midilocal).
 
 ## track.midiCh
 

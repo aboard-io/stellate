@@ -5386,7 +5386,19 @@
     "mix.eqOn": [
       "value"
     ],
+    "mix.era": [
+      "value"
+    ],
     "mix.flat": [
+      "value"
+    ],
+    "mix.forget": [
+      "value"
+    ],
+    "mix.learn": [
+      "value"
+    ],
+    "mix.listen": [
       "value"
     ],
     "mix.mono": [
@@ -7711,6 +7723,11 @@
     "track.level": [
       "t",
       "value"
+    ],
+    "track.mic": [
+      "value",
+      "near",
+      "t"
     ],
     "track.midiCh": [
       "t",

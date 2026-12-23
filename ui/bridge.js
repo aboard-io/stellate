@@ -297,7 +297,7 @@ function lanesOf(name) {
 }
 /** @type {(k: string, v: any) => any} */
 const withGrooves = (k, v) => {
-  if (k === 'kindWas' || k === 'mixWas') return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
+  if (k === 'kindWas' || k === 'mixWas' || (k === 'mic' && v && v.name !== undefined && v.near !== undefined)) return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };

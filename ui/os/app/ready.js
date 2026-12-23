@@ -11,7 +11,7 @@ A.ready = () => going || (going = (async () => {
   if (!M.song) M.newSong();
   U.transport = X.initial({ armed: false, sync: false });
   Doc.load(M.song);
-  await Promise.all(['patches', 'kits', 'ops', 'inserts', 'fx', 'grooves', 'mangles', 'consoles'].map(k => L.presetsReady(k)));
+  await Promise.all(['patches', 'kits', 'ops', 'inserts', 'fx', 'grooves', 'mangles', 'consoles', 'mics', 'masters', 'speakers', 'habits'].map(k => L.presetsReady(k)));
   if (M.band && M.band.ready) await M.band.ready;
   return true;
 })());

@@ -314,6 +314,7 @@ vecOn = The vector stick, which balances the four operators
 vecX = The stick from left to right
 vecY = The stick from bottom to top
 vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side
+mic = The microphone chosen for it, and how far away it is, in metres. The engine does not read it
 mixWas = What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it
 kindWas = The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it
 vid = The video layer that the notes play: 0 none

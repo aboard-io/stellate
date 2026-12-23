@@ -31,14 +31,18 @@ Table: Commands on this page
 | [`mix.comp`](#mix-comp) | Turns gain match for the glue compressor on or off. |
 | [`mix.console`](#mix-console) | Mix the song the way a kind of record is mixed. |
 | [`mix.consoleAmount`](#mix-consoleamount) | How far the song goes to its console: 0 as it was, 100 all the way. |
-| [`mix.consoleOff`](#mix-consoleoff) | Take the console off. What you changed since stays. |
+| [`mix.consoleOff`](#mix-consoleoff) | Take the console off. What you changed since stays, and so do the microphones and the master you chose. |
 | [`mix.dither`](#mix-dither) | Turns dither on or off. |
 | [`mix.eq`](#mix-eq) | Sets one band of the EQ on the master strip. |
 | [`mix.eqOn`](#mix-eqon) | Turns the EQ on the master strip on or off. |
+| [`mix.era`](#mix-era) | Finish the song the way records of a time were finished. OFF leaves it to the console. |
 | [`mix.flat`](#mix-flat) | Puts every track back to a level of 80, in the centre, with no sends. |
+| [`mix.forget`](#mix-forget) | Forget everything learnt from your mixes. |
 | [`mix.gain`](#mix-gain) | Sets the gain of the whole mix on the master strip. |
 | [`mix.glue`](#mix-glue) | Sets how hard the compressor on the master strip works. |
+| [`mix.learn`](#mix-learn) | Remember what you changed after the console, for the next song. It stays on this machine. |
 | [`mix.limiter`](#mix-limiter) | Turns the limiter on the master strip on or off. |
+| [`mix.listen`](#mix-listen) | Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed. |
 | [`mix.mono`](#mix-mono) | Plays the mix in mono, to check how it sounds on one speaker, or goes back to stereo. |
 | [`mix.monoBass`](#mix-monobass) | Turns mono bass on or off. |
 | [`mix.monoHz`](#mix-monohz) | Sets the frequency below which the mix is mono. |
@@ -463,7 +467,7 @@ See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.console`](cmd-mix.md#mix-cons
 mix.consoleOff
 ```
 
-Take the console off. What you changed since stays.
+Take the console off. What you changed since stays, and so do the microphones and the master you chose.
 
 See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.dither`](cmd-mix.md#mix-dither), [`mix.eq`](cmd-mix.md#mix-eq).
 
@@ -531,6 +535,22 @@ song.mix.eq: added a map
 
 See also: [`mix.eq`](cmd-mix.md#mix-eq), [`track.eqOn`](cmd-track.md#track-eqon).
 
+## mix.era
+
+```text
+mix.era value=TEXT
+```
+
+Finish the song the way records of a time were finished. OFF leaves it to the console.
+
+Table: Arguments of mix.era
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+
+See also: [`mix.eq`](cmd-mix.md#mix-eq), [`mix.eqOn`](cmd-mix.md#mix-eqon), [`mix.flat`](cmd-mix.md#mix-flat), [`mix.forget`](cmd-mix.md#mix-forget).
+
 ## mix.flat
 
 ```text
@@ -551,6 +571,16 @@ song.tracks[2].pan: was -30, now 0
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`track.level`](cmd-track.md#track-level).
+
+## mix.forget
+
+```text
+mix.forget
+```
+
+Forget everything learnt from your mixes.
+
+See also: [`mix.era`](cmd-mix.md#mix-era), [`mix.flat`](cmd-mix.md#mix-flat), [`mix.gain`](cmd-mix.md#mix-gain), [`mix.glue`](cmd-mix.md#mix-glue).
 
 ## mix.gain
 
@@ -600,6 +630,16 @@ song.mix.glue: was 30, now 45
 
 See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limiter), [Mixing](../mixing.md).
 
+## mix.learn
+
+```text
+mix.learn
+```
+
+Remember what you changed after the console, for the next song. It stays on this machine.
+
+See also: [`mix.gain`](cmd-mix.md#mix-gain), [`mix.glue`](cmd-mix.md#mix-glue), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mix.listen`](cmd-mix.md#mix-listen).
+
 ## mix.limiter
 
 ```text
@@ -617,6 +657,22 @@ song.mix.limiter: was 1, now 0
 ```
 
 See also: [`mix.ceiling`](cmd-mix.md#mix-ceiling), [`mix.glue`](cmd-mix.md#mix-glue).
+
+## mix.listen
+
+```text
+mix.listen value=TEXT
+```
+
+Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed.
+
+Table: Arguments of mix.listen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+
+See also: [`mix.learn`](cmd-mix.md#mix-learn), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mix.mono`](cmd-mix.md#mix-mono), [`mix.monoBass`](cmd-mix.md#mix-monobass).
 
 ## mix.mono
 

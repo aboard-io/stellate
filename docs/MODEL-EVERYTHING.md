@@ -5,11 +5,11 @@ genres, the command line. Researched and written in December 2026.
 
 **The short answer**
 
-- **Can a mix be a model?** Yes. Three [consoles](CONSOLES.md) are built. They are studies of a method, not copies of a
+- **Can a mix be a model?** Yes. 28 [consoles](CONSOLES.md) are built, one for every genre. They are studies of a method, not copies of a
   record.
 - **A Fleetwood Mac, a Juan Atkins and a Toscanini console?** Each needs a different model. The first is a set of mixing
   habits. The second is a small machine setup, pushed. The third is mostly seats in a room and how people play.
-- **Can Genre Lab use models?** Yes. A genre can now name its console. The larger gain is measured targets in place of
+- **Can Genre Lab use models?** Yes. Every genre now has a console. The larger gain is measured targets in place of
   written ones.
 - **Can models help the command line?** Yes. [Suggestions learnt from the SPL here](SPL-NEXT.md) are built.
 
@@ -44,19 +44,19 @@ should hold ranges and say what is a guess. The dry parts of a multitrack change
 
 | | Idea | Data it needs | How it is judged | Cost |
 |---|---|---|---|---|
-| 1 | **Consoles** (built) | Interviews, published figures | Figures in range on unseen songs, then your ear | Small for each new one |
+| 1 | **Consoles and microphones** (built) | Interviews, published figures | Figures in range on unseen songs, then your ear | Small for each new one |
 | 2 | **How loud each sound is** (built) | Our own songs, rendered | Error on unseen songs | Done |
 | 3 | **What comes next in SPL** (built) | The SPL here | Names guessed in unseen files | Done |
 | 4 | **Measured genre targets** | Records you own, a dozen or more a genre | Does the range tell unseen records of the genre from others? | Medium |
 | 5 | **Drummers and machines** | [Groove MIDI](https://magenta.tensorflow.org/datasets/groove), 3 MB, open licence | Predict the timing of unseen bars better than a straight grid | Medium |
 | 6 | **Why a song misses its genre** | 4 | Fix the named cause: does the score rise? | Small after 4 |
-| 7 | **Learn your habits** | The changes you make after SMART MIX or a console | Does it need fewer changes on the next song? | Small, private to you |
+| 7 | **Learn your habits** (built) | The changes you make after SMART MIX or a console | Does it need fewer changes on the next song? | Small, private to you |
 | 8 | **Match a record you own** | One recording at a time | Loudness, spectrum and width against it, on a second song | Medium |
 | 9 | **Conductors and players** | [Vienna 4x22](https://github.com/CPJKU/vienna4x22) for piano; little that is open for orchestra | Predict unseen performances | Large |
 | 10 | **Singers' phrasing** | Separated voices | Blind listening, with and without | Large |
 | 11 | **Mutes, rides and drops as moves** | Records you own; interviews | Your ear | Medium |
-| 12 | **Playback: radio, club system, car** | Published curves | Against the curve | Small |
-| 13 | **Mastering by era** | [Published loudness by year](https://pmc.ncbi.nlm.nih.gov/articles/PMC3405292/) | Figures in range | Small |
+| 12 | **Playback: radio, club system, car** (built) | Published curves | Against the curve | Small |
+| 13 | **Mastering by era** (built) | [Published loudness by year](https://pmc.ncbi.nlm.nih.gov/articles/PMC3405292/) | Figures in range | Small |
 | 14 | **Say it in English, get SPL** | The SPL here as examples, and a large language model | Does it run, and does it do what was asked? | Medium, costs money to run |
 
 ### 4 and 6. Genre Lab with measured targets

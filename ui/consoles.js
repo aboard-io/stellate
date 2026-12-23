@@ -35,13 +35,15 @@ const ROOMS = {
   PLATE: [[-20.8, 0.4], [-17.5, 0.5], [-15.6, 0.7], [-14.3, 0.8], [-13.4, 1], [-12.6, 1.1], [-12, 1.3], [-11.5, 1.4], [-11, 1.6], [-10.6, 1.7], [-10.2, 1.9]],
   ROOM: [[-18.7, 0.2], [-18.1, 0.2], [-17.6, 0.25], [-18.3, 0.3], [-17.9, 0.32], [-17.8, 0.36], [-17.4, 0.4], [-18.1, 0.43], [-17.7, 0.47], [-17.7, 0.52], [-17, 0.58]],
 };
+// (and how much louder it comes back from music than from a click: measured on six songs, within 1 dB for all but GATED)
+const MUSIC = { HALL: 5.8, PLATE: 6.6, ROOM: 3.2, SPRING: 1.5, SHIMMER: -2.2, GATED: -2.8, ECHO: 4.6, 'TAPE ECHO': 8.3, 'PING-PONG': 4.6 };
 /** a console's space as a send slot, and how loud it comes back for a send of 100 (dB) */
 function space(sp) {
   const g = ROOMS[sp.type], ret = sp.ret ?? 80, x = { type: sp.type, p: (sp.p || [50, 50, 50, 50]).slice(), ret, sync: sp.div != null ? 1 : 0, feed: 0, boost: 0 };
   if (sp.div != null) x.div = sp.div;
   let e = sp.type === 'PING-PONG' ? -7 : sp.type === 'TAPE ECHO' ? -10 : -4;
   if (g) { let i = 0; while (i < 9 && g[i + 1][1] < sp.seconds) ++i; const f = clamp((sp.seconds - g[i][1]) / (g[i + 1][1] - g[i][1] || 1), 0, 1); x.p[0] = Math.round((i + f) * 10); e = g[i][0] + f * (g[i + 1][0] - g[i][0]); }
-  return { slot: x, db: e + dB(1.4 * ret / 100) };
+  return { slot: x, db: e + (MUSIC[sp.type] || 0) + dB(1.4 * ret / 100) };
 }
 // a seat in a hall (metres: right of the microphone, and away from it): Barron's model of sound in a hall. How loud it is
 // heard direct against a seat at `near`, the room's sound against that, and where it stands between left and right
@@ -50,6 +52,18 @@ function seat(hall, [x, y]) {
   const T = hall.seconds, room = 31200 * T / hall.volume * Math.exp(-0.04 * r / T), direct = 100 / (r * r);
   return { r, db: dB(near / r), wet: 10 * Math.log10(room / direct), pan: clamp(Math.round(Math.atan2(x - mx, y - my) / (Math.PI / 4) * 100), -100, 100) };
 }
+
+// ======================================================================= microphones (ui/presets/mics.json)
+/** dB a microphone gains at a frequency this near to its source (metres), against far off: `lean` 1 a ribbon hears both sides, 0.5 a cardioid, 0 all round */
+const near = (lean, m, f = 100) => { const k = 2 * Math.PI * f / 343 * m; return 10 * Math.log10(1 + lean * lean / (k * k)); };
+/** a part's EQ as this microphone hears it: the two added, band by band, each at the frequency of the stronger */
+function through(q, mic, m) {
+  const o = Object.assign({}, q), a = Object.assign({}, mic.eq), up = mic.lean && m ? Math.min(6, near(mic.lean, m)) : 0;
+  if (up >= 0.5) a.low = [(a.low ? a.low[0] : 0) + up, 150];
+  for (const k of ['low', 'mid', 'high']) if (a[k]) { const b = o[k]; o[k] = b ? [b[0] + a[k][0], ...(Math.abs(b[0]) >= Math.abs(a[k][0]) ? b : a[k]).slice(1)] : a[k].slice(); o[k][0] = r1(clamp(o[k][0], -12, 12)); }
+  if (a.cut) o.cut = Math.max(o.cut || 0, a.cut); return o;
+}
+const how = m => m < 1 ? Math.round(m * 100) + ' cm' : r1(m) + ' m';
 
 // ======================================================================= what a track is
 const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
@@ -75,6 +89,25 @@ const put = (tr, k, v) => {
   if (k === 'rides') { if (v && v.length) { tr.patterns = tr.patterns.slice(); for (const [pi, li, vals] of v) { const p = tr.patterns[pi]; if (p && p.lanes && p.lanes[li]) tr.patterns[pi] = Object.assign({}, p, { lanes: p.lanes.map((l, i) => i === li ? Object.assign({}, l, { vals: vals.slice() }) : l) }); } } return; }
   if (k !== 'strips') { if (v == null) { if (k in PLAIN) tr[k] = clone(PLAIN[k]); else delete tr[k]; } else tr[k] = clone(v); return; }
   if (tr.kit && v) tr.kit = tr.kit.map((p, i) => { if (!p || i >= v.length) return p; const q = Object.assign({}, p); if (v[i]) q.strip = clone(v[i]); else delete q.strip; return q; }); };
+// ======================================================================= your habits: what you change after a console, learnt by role
+const loud = tr => dB((tr.level ?? 80) / 100);
+/** what this song's mix says about you: {ROLE: {level, room}} in dB, against its console alone. Only the balance: all of it louder says nothing */
+function changes(song, roles) {
+  const had = (song.console && song.console.habit) || {}, rows = song.tracks.flatMap((tr, i) => { const w = tr.mixWas && tr.mixWas.set; if (!w || w.level == null || !(tr.level > 0)) return [];
+    const room = (w.sends || []).flatMap((v, k) => v >= 3 && (tr.sends || [])[k] >= 3 ? [dB(tr.sends[k] / v)] : []); return [{ role: roles[i] || guess(tr), level: loud(tr) - loud({ level: w.level }), room: room.length ? room.reduce((a, b) => a + b, 0) / room.length : 0 }]; });
+  if (rows.length < 2) return null;
+  const mid = rows.map(r => r.level).sort((a, b) => a - b)[(rows.length - 1) >> 1], out = {};
+  for (const role of new Set(rows.map(r => r.role))) { const mine = rows.filter(r => r.role === role), av = f => mine.reduce((a, r) => a + f(r), 0) / mine.length, h = had[role] || {}; out[role] = { level: r1(clamp((h.level || 0) + av(r => r.level - mid), -12, 12)), room: r1(clamp((h.room || 0) + av(r => r.room), -12, 12)) }; }
+  return out;
+}
+/** many songs' changes as one habit: the average, held back while there are few (two songs' worth of doubt) */
+function habit(songs) {
+  const out = {}; for (const role of new Set(songs.flatMap(Object.keys))) { const all = songs.filter(s => s[role]).map(s => s[role]), of = k => r1(clamp(all.reduce((a, r) => a + (+r[k] || 0), 0) / (all.length + 2), -8, 8)), h = { level: of('level'), room: of('room') }; if (Math.abs(h.level) >= 0.3 || Math.abs(h.room) >= 0.5) out[role] = h; }
+  return Object.keys(out).length ? out : null;
+}
+/** a song with no console, for its microphones and its master alone */
+const BARE = { name: '', bare: 1, parts: [{ for: ['ANY'], level: 0 }] };
+
 /** the song as it was before its console. What you changed since is yours, and stays */
 function before(song) {
   const s = Object.assign({}, song, { tracks: song.tracks.map(t => Object.assign({}, t)) }); delete s.console; delete s.mixWas;
@@ -101,30 +134,32 @@ const side = p => !p ? 'in the middle' : (Math.abs(p) >= 75 ? 'far ' : Math.abs(
 /**
  * a console on a song. song: what before() gave; rep: SMART MIX's report on it (none: roles guessed, levels by place alone);
  * heard: ui/presets/heard.json, how much louder each sound is than SMART MIX's rule says;
- * amount: 0 to 100. -> { ops, rows: [{t, name, part, said: [words], why}], whole: [words] }. ops are for the song `now`
+ * amount: 0 to 100. more: {mics: ui/presets/mics.json, era: one of ui/presets/masters.json, in place of the console's own master, habit}. -> { ops, rows: [{t, name, part, said: [words], why}], whole: [words] }. ops are for the song `now`
  */
-function plan(now, song, K, amount, rep, heard) {
+function plan(now, song, K, amount, rep, heard, more) {
+  const { mics = [], era = null, habit: yours = null } = more || {}, micOf = (tr, p) => { const w = tr.mic || p.mic || (p.seat && K.hall && K.hall.heard) || (K.bare ? null : K.heard), m = w && mics.find(q => q.name === (Array.isArray(w) ? w[0] : w.name || w)); return m ? { m, near: Array.isArray(w) ? w[1] : w.near } : null; };
   const t = clamp(amount, 0, 100) / 100, rows = [], whole = [], by = (rep && rep.tracks) || [], at = i => by.find(r => r.t === i) || {};
   const spaces = (K.spaces || []).map(sp => Object.assign({ name: sp.name }, space(sp))), hall = K.hall && spaces.find(s => s.name === K.hall.space);
-  const near = x => x.sit.wet + (K.hall.trim || 0), count = new Map(), next = song.tracks.map(tr => { const role = at(song.tracks.indexOf(tr)).role || guess(tr), p = partFor(K, tr, role), n = count.get(p) || 0; count.set(p, n + 1); return { tr, role, p, n }; });
+  const back = x => x.sit.wet + (K.hall.trim || 0), count = new Map(), next = song.tracks.map(tr => { const role = at(song.tracks.indexOf(tr)).role || guess(tr), p = partFor(K, tr, role), n = count.get(p) || 0; count.set(p, n + 1); return { tr, role, p, n }; });
   // where each part should stand, and how far its fader has to go. All of it then moves together, so that no fader is over 95
   for (const [i, x] of next.entries()) {
     const seats = x.p.seat && (Array.isArray(x.p.seat[0]) ? x.p.seat : [x.p.seat]); x.at0 = seats && seats[x.n % seats.length]; x.sit = K.hall && seats ? seat(K.hall, x.at0) : null;
-    x.want = (x.p.level || 0) + (x.sit ? x.sit.db : 0); x.rep = at(i); x.rule = x.rep.loudness ?? (dB((x.tr.level ?? 80) / 100) - 20); x.heard = x.rule + louder(heard, keyOf(x.tr), x.role); x.sounds = x.rep.loudness != null || !by.length; x.up = x.want - x.heard;
+    x.yours = (yours && !K.bare && yours[x.role]) || {}; x.want = (x.p.level || 0) + (x.sit ? x.sit.db : 0) + (x.yours.level || 0); x.rep = at(i); x.rule = x.rep.loudness ?? (dB((x.tr.level ?? 80) / 100) - 20); x.heard = x.rule + louder(heard, keyOf(x.tr), x.role); x.sounds = x.rep.loudness != null || !by.length; x.up = K.bare ? 0 : x.want - x.heard;
     x.rides = ridesOf(x.tr); x.at = Math.max(x.tr.level ?? 80, ...x.rides.flatMap(l => l[2]).map(v => v / 1.27)); // (its highest: a lane's 127 is the fader's 100)
   }
   // (a seat far off is heard more by the room than direct: the room's return is raised to reach it)
-  if (hall) { const most = Math.max(...next.filter(x => x.sit).map(near)), b = clamp(Math.ceil(most - hall.db + 2), 0, 24); hall.slot.boost = b; hall.db += b; }
-  const live = next.filter(x => x.sounds), top = live.length ? Math.max(...live.map(x => x.up + dB(x.at / 100))) : 0, A = dB(0.95) - top;
+  if (hall) { const most = Math.max(...next.filter(x => x.sit).map(back)), b = clamp(Math.ceil(most - hall.db + 2), 0, 24); hall.slot.boost = b; hall.db += b; }
+  const live = next.filter(x => x.sounds), top = live.length ? Math.max(...live.map(x => x.up + dB(x.at / 100))) : 0, A = K.bare ? 0 : dB(0.95) - top;
   const ops = [], out = song.tracks.map(tr => Object.assign({}, tr));
   next.forEach((x, i) => {
-    const { tr, p } = x, said = [], set = {}, dry = x.heard - dB((tr.level ?? 80) / 100);
+    const { tr, p } = x, said = [], set = {}, dry = x.heard - dB((tr.level ?? 80) / 100), mic = micOf(tr, p), micSaid = mic && mic.m.name.toLowerCase() + (mic.near ? ' at ' + how(mic.near) : '');
+    if (K.bare) { if (mic) { const e = eqOf(through({}, mic.m, mic.near), tr.eq, hz(x.rep.lowest)), h = tr.eq && tr.eq.on !== 0 ? tr.eq : null; if (h) for (const g of ['low', 'mid', 'high']) { if (h[g] !== 64) { e[g] = r1(clamp(h[g] + e[g] - 64, 0, 127)); e[g + 'F'] = h[g + 'F']; if (g === 'mid') e.midQ = h.midQ; } } put(out[i], 'eq', e); } rows.push({ t: i, want: null, at: [(tr.pan || 0) / 100, 0], name: tr.name, part: '', said: [micSaid || 'as it was'], mic, why: '' }); return; }
     if (x.sounds) { const db = x.up + A; if (x.rides.length) set.rides = x.rides.map(([a, b, vals]) => [a, b, vals.map(v => v < 0 ? v : Math.round(clamp(v * amp(db * t), 0, 127)))]); set.level = r1(clamp((tr.level ?? 80) * amp(db * t), 0, 100)); const m = x.want; said.push(m === 0 ? 'level with the front' : Math.abs(r1(m)) + ' dB ' + (m < 0 ? 'behind' : 'in front')); }
     const pan = p.pan != null ? (Array.isArray(p.pan) ? p.pan[x.n % p.pan.length] : p.pan) : x.sit ? x.sit.pan : 0;
     set.pan = Math.round((tr.pan || 0) + (pan - (tr.pan || 0)) * t); said.push(side(pan));
     if (p.width != null) set.width = Math.round((tr.width ?? 100) + (p.width - (tr.width ?? 100)) * t);
     if (p.dynamics != null || K.dynamics != null) { const d = p.dynamics ?? K.dynamics; set.dynamics = Math.round((tr.dynamics ?? 100) + (d - (tr.dynamics ?? 100)) * t); if (d !== 100) said.push('plays ' + (d > 100 ? 'louder and softer' : 'more evenly')); }
-    const eq = eqOf(p.eq || {}, tr.eq, hz(x.rep.lowest)); set.eq = eqPart(tr.eq, eq, t);
+    const eq = eqOf(mic ? through(p.eq || {}, mic.m, mic.near) : p.eq || {}, tr.eq, hz(x.rep.lowest)); set.eq = eqPart(tr.eq, eq, t);
     for (const [k, w] of [['low', 'bottom'], ['mid', 'middle'], ['high', 'top']]) if (p.eq && p.eq[k] && Math.abs(p.eq[k][0]) >= 1.5) said.push((p.eq[k][0] > 0 ? 'more ' : 'less ') + w);
     // the desk's tools: what the song had of them goes as the console comes in, and the console's come in as it goes on
     const had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), mine = [], keyed = q => q.key != null && q.key >= 0;
@@ -133,29 +168,32 @@ function plan(now, song, K, amount, rep, heard) {
     const keep = had.filter(q => !OWNS.includes(q.type) || keyed(q)), olds = had.filter(q => !keep.includes(q)), room = Math.max(0, 3 - keep.length);
     if (t > 0) set.inserts = keep.concat(mine.slice(0, room).map(q => { const o = olds.find(z => z.type === q.type); return o ? Object.assign({}, q, { p: mixIn(o.p.slice(0, q.p.length), q.p, t), mix: r1(o.mix + (q.mix - o.mix) * t) }) : Object.assign({}, q, { mix: r1(q.mix * t) }); }), t < 0.5 ? olds.filter(z => !mine.some(q => q.type === z.type)).slice(0, Math.max(0, room - mine.length)) : []);
     // the rooms: how loud each comes back against the part itself (its own rooms and no others: a console is its rooms too)
-    const wet = Object.assign({}, p.wet || {}); if (x.sit && hall) wet[hall.name] = near(x);
+    const wet = Object.assign({}, p.wet || {}); if (x.sit && hall) wet[hall.name] = back(x); if (x.yours.room) for (const k in wet) wet[k] += x.yours.room;
     const to = [0, 0, 0]; spaces.forEach((s, k) => { to[k] = wet[s.name] == null ? 0 : r1(clamp(100 * amp(wet[s.name] - s.db), 0, 100)); });
     set.sends = mixIn(tr.sends || [0, 0, 0], to, t); x.back = spaces.reduce((a, s, k) => a + Math.pow(set.sends[k] / 100, 2) * Math.pow(10, s.db / 10), 0); // (what the rooms add, of its power)
     const heardIn = spaces.filter((s, k) => to[k] > 0).map(s => s.name); if (x.sit) said.push('sits ' + Math.round(x.sit.r) + ' m from the microphone'); else said.push(heardIn.length ? 'in the ' + heardIn.join(' and the ') : 'dry');
     // a kit: each drum on a strip of its own
-    if (tr.mode === 3 && tr.kit && K.pads) { let toms = 0; const S0 = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null });
+    if (tr.mode === 3 && tr.kit && K.pads) { let toms = 0; const front = Math.max(0, ...['kick', 'snare'].map(k => (K.pads[k] && K.pads[k].level) || 0)); // (the loudest drum stays where the kit was asked for, and the others come down)
+      const S0 = () => ({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null });
       set.strips = tr.kit.map(pad => { if (!pad) return null; const kind = padIs(pad.name), q = K.pads[kind]; if (!q) return pad.strip || null; const a = Object.assign(S0(), pad.strip || {}), s = Object.assign({}, a), pn = Array.isArray(q.pan) ? q.pan[toms++ % q.pan.length] : q.pan || 0;
-        s.level = r1(clamp(a.level * amp((q.level || 0) * t), 0, 127)); s.pan = Math.round(a.pan + (pn - a.pan) * t); if (q.eq) s.eq = eqPart(a.eq, eqOf(q.eq, a.eq, 0), t);
+        s.level = r1(clamp(a.level * amp(((q.level || 0) - front) * t), 0, 127)); s.pan = Math.round(a.pan + (pn - a.pan) * t); if (q.eq) s.eq = eqPart(a.eq, eqOf(q.eq, a.eq, 0), t);
         const w = [0, 0, 0]; spaces.forEach((sp, k) => { w[k] = q.wet && q.wet[sp.name] != null ? r1(clamp(100 * amp(q.wet[sp.name] - sp.db), 0, 100)) : 0; }); s.sends = mixIn(a.sends || [0, 0, 0], w, t);
         if (q.insert) { const n = fresh(q.insert); s.insert = Object.assign(n, { mix: r1(n.mix * t) }); } else if (t >= 0.5) s.insert = null; return s; }); said.push('each drum on its own'); }
+    if (micSaid && !x.sit) said.push(micSaid);
     if (t === 0) for (const k in set) delete set[k];
     for (const k in set) put(out[i], k, set[k]);
-    rows.push({ t: i, want: x.want, at: x.sit ? x.at0 : [pan / 100, clamp(-(p.level || 0) / 12, 0, 1)], name: tr.name, part: p.is || x.role.toLowerCase(), said, why: p.why || '' });
+    rows.push({ t: i, want: x.want, at: x.sit ? x.at0 : [pan / 100, clamp(-(p.level || 0) / 12, 0, 1)], name: tr.name, part: p.is || x.role.toLowerCase(), said, mic, why: p.why || '' });
   });
   // the rooms themselves, and the whole mix
-  const top0 = Object.assign({}, song), mx = K.master || {}, m0 = Object.assign(M.MIX_DEFAULTS(), song.mix || {});
-  if (t > 0) {
-    top0.fx = (song.fx || []).map((f, k) => { const s = spaces[k]; if (!s) return t === 1 ? { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0, boost: 0 } : f; return f.type === s.slot.type ? Object.assign({}, s.slot, { p: mixIn(f.p, s.slot.p, t), ret: r1(f.ret + (s.slot.ret - f.ret) * t) }) : Object.assign({}, s.slot, { ret: s.slot.ret }); });
+  const top0 = Object.assign({}, song), mx = era ? Object.assign({}, K.master, era.master) : K.master || {}, m0 = Object.assign(M.MIX_DEFAULTS(), song.mix || {});
+  if (t > 0 && !(K.bare && !era)) {
+    if (!K.bare) top0.fx = (song.fx || []).map((f, k) => { const s = spaces[k]; if (!s) return t === 1 ? { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0, boost: 0 } : f; return f.type === s.slot.type ? Object.assign({}, s.slot, { p: mixIn(f.p, s.slot.p, t), ret: r1(f.ret + (s.slot.ret - f.ret) * t) }) : Object.assign({}, s.slot, { ret: s.slot.ret }); });
     const m = Object.assign({}, m0), step = (k, v) => { if (v != null) m[k] = r1(m0[k] + (v - m0[k]) * t); };
     step('width', mx.width ?? 100); step('glue', mx.glue ?? 0); step('tape', mx.tape ?? 0); step('consoleDrive', mx.desk ?? 0); step('ceiling', mx.ceiling ?? -1); if (mx.monoHz) step('monoHz', mx.monoHz); m.consoleOn = 1; m.limiter = 1; if (mx.monoBass != null && t >= 0.5) m.monoBass = mx.monoBass;
     m.eq = eqPart(m0.eq, eqOf(mx.eq || {}, null, 0), t);
+    // (1.7: what compressing the parts takes off, the middle of 56 songs through 28 consoles)
     // the loudness: what the parts come to now, against what they came to, by SMART MIX's own reckoning
-    if (mx.loudness != null && rep && rep.master && live.length) { const pw = f => 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + f(x)) / 10), 0)), was = 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, x.rule / 10), 0)), moved = pw(x => (x.up + A) * t + 10 * Math.log10(1 + (x.back || 0))) - was; m.gain = r1(clamp(m0.gain + (mx.loudness - (rep.master.before + moved)) * t, -24, 24)); }
+    if (mx.loudness != null && rep && rep.master && live.length) { const pw = f => 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + f(x)) / 10), 0)), was = 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, x.rule / 10), 0)), moved = pw(x => (x.up + A) * t + 10 * Math.log10(1 + (x.back || 0))) - was; m.gain = r1(clamp(m0.gain + (mx.loudness - (rep.master.before + moved) + 1.7) * t, -24, 24)); }
     top0.mix = m;
   }
   if (mx.width === 0) whole.push('one channel: everything in the middle'); else if (mx.width != null && mx.width !== 100) whole.push(mx.width < 100 ? 'a little narrower' : 'wider');
@@ -164,11 +202,13 @@ function plan(now, song, K, amount, rep, heard) {
   const memo = (now0, was0, new0, keys, path) => { const w = { was: {}, set: {} }; for (const k of keys) { const of = x => path.length ? get(x, k) ?? clone(PLAIN[k]) : get(x, k), v = of(new0), a = of(was0), n = of(now0); if (!same(v, a)) { w.was[k] = a === undefined ? null : clone(a); w.set[k] = clone(v ?? null); } if (!same(v, n)) { if (k === 'rides') for (const [pi, li, vals] of v) ops.push({ op: 'set', path: path.concat('patterns', pi, 'lanes', li, 'vals'), value: vals }); else if (k === 'strips') ops.push({ op: 'set', path: path.concat('kit'), value: new0.kit }); else ops.push({ op: 'set', path: path.concat(k), value: v }); } }
     const m = Object.keys(w.set).length ? w : undefined; if (!same(now0.mixWas, m)) ops.push({ op: 'set', path: path.concat('mixWas'), value: m }); };
   memo(now, song, top0, SONG, []); song.tracks.forEach((tr, i) => memo(now.tracks[i], tr, out[i], TRACK, ['tracks', i]));
-  const mark = K.name && t > 0 ? { name: K.name, amount: Math.round(t * 100) } : undefined; if (!same(now.console, mark)) ops.push({ op: 'set', path: ['console'], value: mark });
+  const mark = t > 0 && (K.name || era) ? Object.assign({ name: K.name || '', amount: Math.round(t * 100) }, era ? { era: era.name } : {}, yours && K.name ? { habit: yours } : {}) : undefined; if (!same(now.console, mark)) ops.push({ op: 'set', path: ['console'], value: mark });
   return { ops, rows, whole };
 }
 /** the console taken off: what it set goes back, what you changed since stays */
-const off = now => plan(now, before(now), { parts: [] }, 0, null).ops;
+const off = (now, rep, heard, more) => plan(now, before(now), BARE, 100, rep, heard, Object.assign({}, more, { habit: null })).ops;
+/** the console for a genre {name, family, console}: the one it names, else the one that names it, else its family's */
+const forGenre = (all, g) => (g.console && all.find(k => k.name === g.console)) || all.find(k => (k.genres || []).includes(g.name)) || all.find(k => (k.families || []).includes(g.family)) || null;
 /** what is wrong with a console's data, in words (none: nothing) */
 function wrong(K) {
   const e = [], names = (K.spaces || []).map(s => s.name), say = (ok, w) => { if (!ok) e.push(w); };
@@ -178,6 +218,6 @@ function wrong(K) {
   if (K.parts) say(K.parts.some(p => p.for && p.for.includes('ANY')), 'one part has to be for ANY'); if (K.hall) say(names.includes(K.hall.space) && K.hall.volume > 0 && K.hall.seconds > 0, 'its hall needs a space, a volume and seconds');
   return e;
 }
-const api = { plan, before, off, wrong, seat, space, padIs, partFor, keyOf, louder };
+const api = { BARE, near, through, changes, habit, forGenre, plan, before, off, wrong, seat, space, padIs, partFor, keyOf, louder };
 root.S88Consoles = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

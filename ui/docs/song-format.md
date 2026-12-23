@@ -314,6 +314,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vecX` | number, 0 to 100 | 50 | The stick from left to right |
 | `vecY` | number, 0 to 100 | 50 | The stick from bottom to top |
 | `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
+| `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
 | `vid` | whole number, 0 to 4 | 0 | The video layer that the notes play: 0 none |

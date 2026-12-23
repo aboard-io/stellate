@@ -495,6 +495,15 @@ interface S88AppApi {
   consoleAt(amount: number): Op[];
   consoleReady(): Promise<void>;
   consoleSays(): any;
+  consoleFor(genre: string): any;
+  mics(): any[];
+  eras(): any[];
+  eraNow(s?: any): any;
+  speakers(): any[];
+  habit(): any;
+  habitSongs(): number;
+  mixChanges(): any;
+  listening: string;
   throughConsole(song: any, name: string, amount?: number): Promise<any>;
   consoleNames(): { words: string[], aliases: Record<string, string>, commands: string[], names: string[], funcs: string[] };
   consolePrompt(): string;

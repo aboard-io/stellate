@@ -3,14 +3,14 @@
 // middle and dry: what a mix is compared with) and once through each console. The figures are held against the
 // console's own `measures`, so a console that stops doing what it says shows as a miss.
 //   cmake --build build --target s88genreeval
-//   node tools/console_lab.mjs DIR [--genres "COASTROCK,TECHNO,SYMPHONY"] [--seeds 7] [--consoles "Dry layers"] [--seconds 40] [--clips DIR] [--jobs 4] [--say] [--parts]
+//   node tools/console_lab.mjs DIR [--genres "COASTROCK,TECHNO,SYMPHONY"] [--seeds 7] [--consoles "Dry layers"] [--seconds 40] [--clips DIR] [--jobs 4] [--say] [--parts] [--own: each song through its genre's console alone]
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
 const need = createRequire(import.meta.url), here = path.dirname(new URL(import.meta.url).pathname), R = path.join(here, '..'), ui = path.join(R, 'ui');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; }, dir = args[0];
 if (!dir || dir.startsWith('--')) { console.error('usage: node tools/console_lab.mjs DIR [--genres A,B] [--seeds 7,11] [--consoles A,B] [--seconds 40] [--clips DIR]'); process.exit(1); }
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 globalThis.window = globalThis; need(path.join(ui, 'model.js')); const C = need(path.join(ui, 'consoles.js'));
-const want = opt('--consoles'), all = read(path.join(ui, 'presets/consoles.json')), Ks = want ? (want === 'none' ? [] : all).filter(k => want.split(',').includes(k.name)) : all;
+const want = opt('--consoles'), all = read(path.join(ui, 'presets/consoles.json')), mics = read(path.join(ui, 'presets/mics.json')), own = args.includes('--own'), genres = read(path.join(ui, 'genres.json')).genres, Ks = want ? (want === 'none' ? [] : all).filter(k => want.split(',').includes(k.name)) : all;
 
 // SMART MIX, for each part's role and loudness: the engine as WebAssembly, as the page asks it
 const engine = await need(path.join(ui, 's88engine.js'))({ wasmBinary: fs.readFileSync(path.join(ui, 's88engine.wasm')), print() {}, printErr() {} }); engine._s88_init(48000, 128);
@@ -27,8 +27,9 @@ execFileSync('node', [path.join(here, 'genre_eval_corpus.js'), dir, '--genres', 
 const corpus = read(path.join(dir, 'corpus.json')), out = [], asked = {};
 for (const c of corpus) {
   const song = read(path.join(dir, 'songs', c.file)), rep = report(song); if (!rep || !rep.tracks) throw new Error('no SMART MIX report on ' + c.file);
-  for (const K of [PLAIN, ...Ks]) {
-    const p = C.plan(song, song, K, 100, rep, heard), file = c.file.replace('.json', '--' + slug(K.name) + '.json'), s = put(song, p.ops);
+  const g = genres.find(x => slug(x.name) === c.file.replace(/-\d+\.json$/, '')), its = own ? [C.forGenre(all, g || {})].filter(Boolean) : Ks;
+  for (const K of [PLAIN, ...its]) {
+    const p = C.plan(song, song, K, 100, rep, heard, { mics }), file = c.file.replace('.json', '--' + slug(K.name) + '.json'), s = put(song, p.ops);
     fs.writeFileSync(path.join(dir, 'songs', file), JSON.stringify(s)); out.push({ ...c, file, mixed: 1 }); asked[file] = p.rows; told[file] = { rep, song: s };
     if (args.includes('--say') && K !== PLAIN) { console.log('\n' + c.file + ' through ' + K.name + ': ' + p.whole.join('; ')); for (const r of p.rows) console.log('  ' + r.name.padEnd(12) + r.part.padEnd(17) + r.said.join(', ')); }
   }

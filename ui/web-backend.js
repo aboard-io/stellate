@@ -62,12 +62,12 @@ async function boot() {
   let unplugged = false;
   window.addEventListener('pagehide', e => {
     if (!ctx) return;
-    if (node && !unplugged) { try { node.disconnect(ctx.destination); unplugged = true; } catch (err) { /* not connected */ } }
+    if (node && !unplugged) { try { node.disconnect(); unplugged = true; } catch (err) { /* not connected */ } }
     if (ctx.state === 'running') { wanted = true; ctx.suspend().catch(() => {}); }
     if (!e.persisted) ctx.close().catch(() => {});
   });
   window.addEventListener('pageshow', e => {
-    if (e.persisted && unplugged && node && ac.state !== 'closed') { node.connect(ac.destination); unplugged = false; }
+    if (e.persisted && unplugged && node && ac.state !== 'closed') { node.connect(speakers(ac)); unplugged = false; }
     back();
   });
   window.addEventListener('focus', back);
@@ -152,6 +152,21 @@ async function loadBanks(tables) {
   }));
 }
 
+// LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
+// filters, and one channel where that place has one. Only what is heard here: an export comes from the engine
+/** @type {AudioNode | null} */
+let place = null;
+const speakers = (/** @type {AudioContext} */ ac) => place || ac.destination;
+/** @type {any} */ (M).listenOn = (/** @type {{ mono?: number, gain?: number, bands: { type: BiquadFilterType, hz: number, q?: number, db?: number }[] } | null} */ x) => {
+  const ac = ctx; if (!ac || !node) return;
+  try { node.disconnect(speakers(ac)); } catch (e) { /* not connected */ } if (place) place.disconnect(); place = null;
+  if (x) {
+    const g = new GainNode(ac, { gain: Math.pow(10, (x.gain || 0) / 20), channelCount: x.mono ? 1 : 2, channelCountMode: 'explicit' }); /** @type {AudioNode} */ let end = g;
+    for (const b of x.bands) { /* (a pass filter's Q is in dB here) */ const f = new BiquadFilterNode(ac, { type: b.type, frequency: b.hz, Q: /pass/.test(b.type) ? 20 * Math.log10(b.q ?? Math.SQRT1_2) : 1, gain: b.db || 0 }); end.connect(f); end = f; }
+    end.connect(ac.destination); place = g;
+  }
+  node.connect(speakers(ac));
+};
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** @type {ArrayBuffer | null} */
 let wasmBytes = null;
@@ -161,7 +176,7 @@ const roms = {};
 function plug() {
   const ac = /** @type {AudioContext} */ (ctx);
   const n = node = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
-  n.connect(ac.destination);
+  n.connect(speakers(ac));
   n.onprocessorerror = () => { revive(); };
   return new Promise((resolve, reject) => {
     n.port.onmessage = e => {
