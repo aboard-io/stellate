@@ -160,7 +160,8 @@ C.defs('sample', [
 // the loop finder. The operator's own settings (op.interp, op.codec, op.xfade), so the song carries them
 /** @type {{ id: string, tip: string }[]} */
 const INTERPS = [{ id: 'NONE', tip: 'The nearest frame, held: hard aliasing' }, { id: 'LINEAR', tip: 'A straight line between frames' },
-  { id: 'CUBIC', tip: 'A smooth curve through four frames' }, { id: 'GAUSS', tip: 'A soft bell over four frames: the top rolled off' }];
+  { id: 'CUBIC', tip: 'A smooth curve through four frames' }, { id: 'GAUSS', tip: 'A soft bell over four frames: the top rolled off' },
+  { id: 'SINC', tip: 'The cleanest: all of the treble, no false tones. Costs more' }];
 /** @type {{ id: string, tip: string }[]} */
 const CODECS = [{ id: 'NONE', tip: 'As recorded' }, { id: 'BLOCK 4', tip: 'Four-bit codes in 9-byte blocks, a shift and a predictor each' },
   { id: 'ADPCM 4', tip: 'Four-bit codes on an adaptive step' }, { id: 'MU-LAW 8', tip: 'A byte a frame, fine steps near silence' }, { id: 'LINEAR 8', tip: 'A byte a frame, even steps' }];
@@ -177,7 +178,7 @@ const sampleOp = () => {
   return op && op.type === 'SAMPLE' ? { base, k, op, patch: pt } : null;
 };
 A.sampleOp = sampleOp;
-const interpOf = (/** @type {Operator | null | undefined} */ op) => op && op.interp != null ? clamp(op.interp | 0, 0, 3) : 2;
+const interpOf = (/** @type {Operator | null | undefined} */ op) => op && op.interp != null ? clamp(op.interp | 0, 0, 4) : 2;
 const eraOf = (/** @type {{ op: Operator, patch: Patch } | null} */ x) => x ? ERAS.findIndex(e => e.interp === interpOf(x.op) && e.codec === ((x.op.codec || 0) | 0) && e.bits === (x.patch.bits == null ? 16 : x.patch.bits) && e.rate === ((x.patch.rate || 0) | 0) && e.law === ((x.patch.law || 0) | 0)) : -1;
 const eraOps = (/** @type {(string | number)[]} */ base, /** @type {number} */ k, /** @type {typeof ERAS[number]} */ e) => [O.set(base.concat('ops', k, 'interp'), e.interp), O.set(base.concat('ops', k, 'codec'), e.codec), O.set(base.concat('bits'), e.bits), O.set(base.concat('rate'), e.rate), O.set(base.concat('law'), e.law)];
 // (62.5) a sample's loop as the song plays it: a library sample's moved by the song (song.sampleLoops), else its own
@@ -219,9 +220,9 @@ const loopTo = (/** @type {number} */ k) => {
 };
 C.defs('sample', [
   { id: 'sample.interp', args: { value: 'int' }, label: 'INTERPOLATION', short: 'INTERP', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
-    tip: (c, a) => (INTERPS[a.value != null ? clamp(a.value | 0, 0, 3) : interpOf((sampleOp() || {}).op)] || INTERPS[2]).tip, get: () => interpOf((sampleOp() || {}).op),
+    tip: (c, a) => (INTERPS[a.value != null ? clamp(a.value | 0, 0, 4) : interpOf((sampleOp() || {}).op)] || INTERPS[2]).tip, get: () => interpOf((sampleOp() || {}).op),
     opts: () => INTERPS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
-    gen: (c, r) => ({ value: rnd(r, INTERPS.length) }), run: (c, a) => opSet('interp', clamp(a.value | 0, 0, 3)) },
+    gen: (c, r) => ({ value: rnd(r, INTERPS.length) }), run: (c, a) => opSet('interp', clamp(a.value | 0, 0, 4)) },
   { id: 'sample.codec', args: { value: 'int' }, label: 'CODEC', short: 'CODEC', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
     tip: (c, a) => (CODECS[a.value != null ? clamp(a.value | 0, 0, 4) : ((sampleOp() || { op: {} }).op.codec || 0) | 0] || CODECS[0]).tip, get: () => clamp(((sampleOp() || { op: {} }).op.codec || 0) | 0, 0, 4),
     opts: () => CODECS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],

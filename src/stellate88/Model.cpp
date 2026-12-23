@@ -1,4 +1,5 @@
 #include "Warp.h"
+#include "Vintage.h"
 #include "Model.h"
 #include "FmVoice.h"
 #include "Kinds.h"
@@ -496,7 +497,7 @@ Op opFrom(const Json& j) {
     o.rev = inum(j, "rev", 0);
     o.coarse = std::clamp(inum(j, "coarse", 0), -48, 48);
     o.root = std::clamp(inum(j, "root", -1), -1, 127);
-    o.interp = std::clamp(inum(j, "interp", 2), 0, 3); // (section 62: NONE LINEAR CUBIC GAUSS; missing CUBIC)
+    o.interp = std::clamp(inum(j, "interp", 2), 0, vin::INTERP_COUNT - 1); // (section 62: NONE LINEAR CUBIC GAUSS SINC; missing CUBIC)
     o.codec = std::clamp(inum(j, "codec", 0), 0, 4);
     o.xfade = clampf(num(j, "xfade", 0), 0, 1000);
     for (const auto& x : j["slices"].items()) { if (o.nsl >= int(o.sl.size())) break; if (x.isNumber()) o.sl[size_t(o.nsl++)] = std::max(0, x.integer(0)); }

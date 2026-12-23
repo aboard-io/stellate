@@ -744,6 +744,7 @@ void reading() {
                         C { "read.sample.down5", 6000, -5, -60, "a 6 kHz tone in a 32 kHz sample, 5 semitones down: the same", 32000 },
                         C { "read.sample.fold", 17000, 12, -40, "1 kHz and 17 kHz in a 44.1 kHz sample, an octave up: what folds back, against the 1 kHz", 44100 } }) {
         if (!wants(c.name)) continue;
+        for (int interp : { 2, 4 }) { // CUBIC, as an instrument starts; SINC, the clean one
         const double sr = 48000, r = std::pow(2, c.up / 12.0);
         Studio st;
         st.prepare(sr, 256);
@@ -752,7 +753,7 @@ void reading() {
         if (folds) for (size_t i = 0; i < x.size(); ++i) x[i] += float(0.4 * std::sin(TAU * 1000 * double(i) / c.rate));
         const int id = st.importSample(x.data(), x.size(), c.rate, "TONE");
         const std::string song = "{\"v\":3,\"bpm\":120,\"master\":80,\"mix\":" + std::string(CLEAN_MIX) + ",\"tracks\":[{\"mode\":0,\"level\":100,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"level\":90,\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(id) +
-            ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":" + std::to_string(60 + c.up) + ",\"l\":16,\"v\":100}]}]}],\"scenes\":[{\"id\":\"s\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s\",\"bars\":2}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"limits\":{}}";
+            ",\"interp\":" + std::to_string(interp) + ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":" + std::to_string(60 + c.up) + ",\"l\":16,\"v\":100}]}]}],\"scenes\":[{\"id\":\"s\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s\",\"bars\":2}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"limits\":{}}";
         st.setSong(song);
         st.setTransport(0, 0, 0, 100);
         Engine& e = st.engine();
@@ -769,7 +770,8 @@ void reading() {
         for (size_t j = 8; j < (folds ? 3000 * N / 48000 : N / 2); ++j) if (std::norm(a[j]) > pk) { pk = std::norm(a[j]); kp = j; }
         double own = 0, rest = 0;
         for (size_t j = 8; j < N / 2; ++j) { const double p = std::norm(a[j]); if (j + 8 > kp && j < kp + 8) own += p; else if (j < hi) rest += p; }
-        atMost(c.name, 10 * std::log10(std::max(rest, 1e-30) / own), c.lim, "dB", c.what, COLOUR);
+        atMost(std::string(c.name) + (interp == 4 ? ".sinc" : ""), 10 * std::log10(std::max(rest, 1e-30) / own), c.lim, "dB", c.what, interp == 4 ? ERR : COLOUR);
+        }
     }
 }
 

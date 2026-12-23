@@ -728,7 +728,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `coarse` | whole number, -48 to 48 | 0 | Transposes a sample, in semitones |
 | `root` | whole number, -1 to 127 | -1 | The key at which a sample plays at its own pitch. -1 is the sample's own |
 | `slices` | list, 0 to 33 of 0 to 100,000,000, or `null` | none | Where the slices of the sample start, in frames |
-| `interp` | whole number, 0 to 3 | 2 | How a sample is read between frames: 0 NONE, 1 LINEAR, 2 CUBIC, 3 GAUSS |
+| `interp` | whole number, 0 to 4 | 2 | How a sample is read between frames: 0 NONE, 1 LINEAR, 2 CUBIC, 3 GAUSS, 4 SINC |
 | `codec` | whole number, 0 to 4 | 0 | How a sample is coded: 0 NONE, 1 BLOCK 4, 2 ADPCM 4, 3 MU-LAW 8, 4 LINEAR 8 |
 | `xfade` | number, 0 to 1000 | 0 | The crossfade over the end of the loop, in milliseconds |
 | `rs` | object, or `null` | none | The analysis of a sample that ADD plays: see [Analysis](#analysis) |

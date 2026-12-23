@@ -78,9 +78,9 @@ function build(M) {
     fm: arr(int(0, 127, 0), 0, 160),
     // SAMPLE (section 31): COARSE semitones; ROOT the key it plays at its own pitch (-1 the sample's own); a chop it carries (frames; slice -2: BY KEY)
     coarse: int(-48, 48, 0), root: int(-1, 127, -1), slices: nul(arr(int(0, 1e8, 0), 0, 33)),
-    // the vintage sample path (section 62): INTERP 0 NONE, 1 LINEAR, 2 CUBIC (missing), 3 GAUSS; CODEC 0 NONE, 1 BLOCK 4,
+    // the vintage sample path (section 62): INTERP 0 NONE, 1 LINEAR, 2 CUBIC (missing), 3 GAUSS, 4 SINC; CODEC 0 NONE, 1 BLOCK 4,
     // 2 ADPCM 4, 3 MU-LAW 8, 4 LINEAR 8; XFADE, ms over the loop's end
-    interp: int(0, 3, 2), codec: int(0, 4, 0), xfade: num(0, 1000, 0),
+    interp: int(0, 4, 2), codec: int(0, 4, 0), xfade: num(0, 1000, 0),
     // ADD RESYNTH's analysis kept (spec 57.8; Model.cpp resynthFrom): a frame every hop ms of the sample, each partial's
     // level 0..100 of g, its frequency over the sample's pitch (r), the noise left between them (n); none: analysed live
     rs: nul(obj({ hop: num(1, 10000, 32), g: num(0, 10, 1), n: num(0, 100, 0), r: arr(num(0, 32, 1), 0, 16), a: arr(arr(num(0, 100, 0), 0, 16), 0, 32) })),

@@ -421,7 +421,7 @@ A SAMPLE operator can read its sample as old machines did. The code is `Vintage.
 
 | Setting | Choices |
 |---|---|
-| INTERP | NONE (hard steps), LINEAR, CUBIC (the default), GAUSS (soft on top) |
+| INTERP | NONE (hard steps), LINEAR, CUBIC (the default), GAUSS (soft on top), SINC (32 points: the cleanest) |
 | CODEC | NONE, BLOCK 4, ADPCM 4, MU-LAW 8, LINEAR 8. The sample is coded and decoded when it loads |
 | XFADE | 0 to 1000 ms of crossfade at the loop's end |
 

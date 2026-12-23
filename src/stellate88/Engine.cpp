@@ -1,4 +1,5 @@
 #include "EngineRt.h"
+#include "Vintage.h"
 #include "Glottis.h"
 #include "Dests.h"
 #include "VoiceDsp.h"
@@ -19,6 +20,7 @@ constexpr double TAPE_SECS = 30;
 
 Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
+    sincTab(); // (its table made here, never on the audio thread)
     liveM.resize(voices.size());
     for (auto& m : liveM) { m = std::make_unique<mc::Machine>(); m->reserveLive(); }
     for (int t = 0; t < numTracks; ++t) {

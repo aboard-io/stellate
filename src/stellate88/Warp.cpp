@@ -1,5 +1,6 @@
 // Clips fitted to the song. See Warp.h. Written from the published descriptions: WSOLA (Verhelst and Hermans, 1993), the
 // phase vocoder with identity phase locking (Laroche and Dolson, 1999), its phases begun again at attacks (Roebel, 2003).
+#include "Sinc.h"
 #include "Warp.h"
 #include "Audio.h"
 #include "Mangles.h"
@@ -15,28 +16,6 @@ namespace {
 constexpr double PI_W = 3.14159265358979323846;
 
 // ======================================================================= reading between samples
-// 32 taps of a Blackman-windowed sinc, 256 places between two samples (and straight between those), cut lower the faster
-// the take is read, so what would fold back is gone
-struct SincTab {
-    static constexpr int half = 16, taps = 32, phases = 256, banks = 10;
-    float w[banks][phases + 1][taps];
-    static double cutOf(int b) { return b == 0 ? 1.0 : s88m::pow(0.8, double(b)); }
-    SincTab() {
-        for (int b = 0; b < banks; ++b)
-            for (int p = 0; p <= phases; ++p) {
-                double t[taps], sum = 0;
-                for (int k = 0; k < taps; ++k) {
-                    const double x = double(k - half + 1) - double(p) / phases, y = cutOf(b) * x, u = x / half;
-                    t[k] = std::fabs(u) >= 1 ? 0 : (std::fabs(y) < 1e-9 ? 1.0 : s88m::sin(PI_W * y) / (PI_W * y)) * (0.42 + 0.5 * s88m::cos(PI_W * u) + 0.08 * s88m::cos(2 * PI_W * u));
-                    sum += t[k];
-                }
-                for (int k = 0; k < taps; ++k) w[b][p][k] = float(t[k] / sum);
-            }
-    }
-    static int bankOf(double step) { int b = 0; step = std::fabs(step); while (b + 1 < banks && step * cutOf(b) > 1.0001) ++b; return b; }
-};
-const SincTab& sincTab() { static const SincTab* t = new SincTab(); return *t; }
-
 // the take as a clip's pass plays it: v 0 its first frame; reversed, its last. Past the pass's ends the take goes on
 struct Source {
     const Take* w; long n; double base, dir;
