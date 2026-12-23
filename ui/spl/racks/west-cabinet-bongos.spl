@@ -44,6 +44,7 @@ patch(c.lpg1.out2, c.mix.in2)
 patch(c.mix.out, r.out)
 
 play(r, 900)
+patch.value key="gain" value=-0.60
 pattern.len value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
 say "WEST CABINET BONGOS: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

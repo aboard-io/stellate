@@ -20,6 +20,7 @@ turn("THREE PEAKS", "dry", "amt", 0.3)
 turn("PHASER", "fb", "v", 0.6)
 
 play(r, 1200)
+patch.value key="gain" value=0.10
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 32, v: 104}]
 say "STAIRCASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

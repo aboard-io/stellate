@@ -14,6 +14,7 @@ let y = output2(r, "OUTPUT")
 cords([[o.tri, a.in1], [k.gate, a.cv1], [a.out1, y.in1]])
 
 play(r, 60)
+patch.value key="gain" value=-7.50
 pattern.len value=16
 note.add notes=[{s: 0, n: 57, l: 4, v: 100}, {s: 8, n: 60, l: 4, v: 100}]
 say "EMPTY CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -25,6 +25,7 @@ turn("LADDER", "c1a", "b", 6)
 turn("LADDER", "c2a", "b", 3)
 
 play(r, 900)
+patch.value key="gain" value=-9.20
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 30, v: 92}, {s: 0, n: 57, l: 30, v: 88}, {s: 0, n: 60, l: 30, v: 88}, {s: 0, n: 64, l: 30, v: 88}]
 say "SHADOW: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -31,6 +31,7 @@ set("207mixer.g2", "amt", 0.04)
 patch(c.mix.out, r.out)
 
 play(r, 2500)
+patch.value key="gain" value=-13.70
 pattern.len value=32
 note.add notes=[{s: 0, n: 38, l: 32, v: 110}]
 say "WEST SUITCASE TIDES: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

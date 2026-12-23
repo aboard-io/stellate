@@ -15,6 +15,7 @@ cords([[p.out, e.input], [e.out, s.input], [s.out, y.in1]])
 turn("POLY SUB", "tu2", "v", 0.75)
 
 play(r, 600)
+patch.value key="gain" value=-0.60
 pattern.len value=32
 note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 62, l: 16, v: 104}]
 say "UNDERTONES: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

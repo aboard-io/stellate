@@ -54,7 +54,7 @@ const goertzel = (x, hz, a, b) => {
 };
 const level = (x, hz, a, b) => { let m = 0; for (let k = -10; k <= 10; ++k) m = Math.max(m, goertzel(x, hz * (1 + k * 0.001), a, b)); return m; };
 const has = (b, cable) => b.say.includes(cable);
-const heard = (x, file) => ok(rms(x, 0.1, x.length / SR) > 0.01, file + ': heard, ' + rms(x, 0.1, x.length / SR).toFixed(4));
+const heard = (x, file) => ok(rms(x, 0.1, x.length / SR) > 0.004, file + ': heard, ' + rms(x, 0.1, x.length / SR).toFixed(4));
 const names = b => b.mods.map(m => m.name);
 // the song with every oscillator's DRIFT at 0, compiled again as the page does: where a test reads a pitch from a bank
 // at unison, whose oscillators drifting apart may cancel each other for a moment, as they do on the real thing

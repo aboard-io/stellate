@@ -27,6 +27,7 @@ shape("1003 ENVELOPES", 1, 450, 800, 0.85, 900)
 shape("1003 ENVELOPES", 2, 900, 900, 0.7, 900)
 
 play(r, 1100)
+patch.value key="gain" value=-12.90
 pattern.len value=16
 note.add notes=[{s: 0, n: 50, l: 16, v: 96}, {s: 0, n: 57, l: 16, v: 90}, {s: 0, n: 62, l: 16, v: 92}, {s: 0, n: 65, l: 16, v: 88}]
 say "MATRIX STRINGS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

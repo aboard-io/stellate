@@ -27,6 +27,7 @@ turn("SKIN", "tune", "v", 0.5)
 turn("SPREAD BEATS", "hits", "v", 5)
 
 play(r, 2500)
+patch.value key="gain" value=3.40
 pattern.len value=32
 note.add notes=[{s: 0, n: 57, l: 8, v: 104}, {s: 8, n: 60, l: 8, v: 90}, {s: 16, n: 64, l: 8, v: 100}, {s: 24, n: 55, l: 8, v: 92}]
 say "TEMPLE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

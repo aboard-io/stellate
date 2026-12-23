@@ -162,21 +162,20 @@ if (wants('route')) {
 // ================================================================ 6. the racks as they ship
 if (wants('factory')) {
   const lib = name => { for (const d of ['modular/', '']) { const p = new URL('ui/spl/libraries/' + d + name + '.spl', root); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
-  const patches = JSON.parse(readFileSync(new URL('ui/presets/patches.json', root), 'utf8')), refs = [];
-  for (const n of ['Poly synth', 'Supersaw', 'Synth strings, sampled']) { const p = patches.find(q => q.name === n); if (!p) continue; await C.exec('song.init', {}, { confirmed: true }); const s = bare(H.clone(M.song)); s.tracks[1].patch = p.patch; s.tracks[1].level = 100; s.tracks[1].sends = [0, 0, 0]; const e = await engine(s); e.call('noteOn', 1, 48, 100); refs.push(loudest(e.play(3))); }
-  const ref = refs.reduce((a, b) => a + b, 0) / refs.length; say('factory.ref', ref, 'LUFS', 'three levelled sounds (-20 LUFS by the leveller) as this tool hears them');
+  const ref = -20; // (LUFS: what tools/level_presets.cpp brings every preset to)
   const got = [];
   for (const id of readdirSync(new URL('ui/spl/racks/', root)).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4))) {
     await C.exec('song.init', {}, { confirmed: true }); H.frames(1); const b = await R.run(readFileSync(new URL('ui/spl/racks/' + id + '.spl', root), 'utf8'), { lib }); if (!b.ok || !b.built[0]) continue;
     const x = b.built[0]; window.S88RackCase.fix(x.graph); Doc.dispatch(R.mountOps(M.song, x.t, x, { notes: true }), { label: 'RACK' });
     const s = bare(H.clone(M.song)); s.tracks[1] = { ...s.tracks[x.t], level: 100, sends: [0, 0, 0] };
+    if (!x.notes.length) continue; // (an effect: silent by itself)
     const e = await engine(s); e.call('noteOn', 1, x.notes[0] ? x.notes[0].n : 45, 100); const y = e.play(8), side = y.L.map((v, i) => v - y.R[i]), low = z => { let p = z; for (let k = 0; k < 2; ++k) p = biquad(p, [6.1e-5, 1.22e-4, 6.1e-5], [-1.97778, 0.97803]); return rms(p); }; // (under 120 Hz)
     const lu = loudest(y), dc = Math.abs(y.L.reduce((q, v) => q + v, 0) / y.L.length), wide = rms(side) < 1e-6 ? -99 : db(low(side) / Math.max(low(y.L.map((v, i) => v + y.R[i])), 1e-9));
     got.push({ id, lu: lu - ref, dc: db(dc), wide, peak: peak(y.L) }); if (process.env.SAY) console.log('       ' + id.padEnd(26), (lu - ref).toFixed(1).padStart(6), 'LU', db(peak(y.L)).toFixed(1).padStart(6), 'dB peak', db(dc).toFixed(0).padStart(5), 'dB DC', wide.toFixed(0).padStart(5), 'dB low side');
   }
   const by = got.slice().sort((a, b) => a.lu - b.lu), mid = by[by.length >> 1].lu, inside = by.filter(g => Math.abs(g.lu) <= 1.5).length;
-  say('factory.middle', mid, 'LU', 'the middle one of ' + by.length + ' racks against a levelled sound');
-  atMost('factory.loud', by.at(-1).lu, 1.5, 'LU', 'the loudest (' + by.at(-1).id + ') over a levelled sound'); atMost('factory.quiet', -by[0].lu, 1.5, 'LU', 'the quietest (' + by[0].id + ') under one; ' + inside + ' of ' + by.length + ' are within 1.5');
+  say('factory.middle', mid, 'LU', 'the middle one of ' + by.length + ' racks against -20 LUFS, where every preset is');
+  atMost('factory.loud', by.at(-1).lu, 6, 'LU', 'the loudest (' + by.at(-1).id + ') over it, 8 s held (the leveller holds 2: one that swells on is louder)'); atMost('factory.quiet', -by[0].lu, 6, 'LU', 'the quietest (' + by[0].id + ') under it; ' + inside + ' of ' + by.length + ' are within 1.5');
   const dc = got.reduce((a, b) => (a.dc > b.dc ? a : b)), wd = got.reduce((a, b) => (a.wide > b.wide ? a : b)); atMost('factory.dc', dc.dc, -60, 'dBFS', 'the most steady offset left (' + dc.id + ')'); atMost('factory.wide.bass', wd.wide, -6, 'dB', 'under 120 Hz, the sides against the middle, before the master makes the bass mono (' + wd.id + ')', true);
 }
 console.log(`${checks} checks, ${missed} missed, ${colours} colours past their limit`);

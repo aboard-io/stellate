@@ -29,6 +29,7 @@ turn("STEREO MIX", "g2", "amt", 0.4)
 shape_env("ENVELOPE", 120, 900, 0.8, 900)
 
 play(r, 1100)
+patch.value key="gain" value=-11.70
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 15, v: 100}, {s: 0, n: 52, l: 15, v: 90}, {s: 16, n: 41, l: 15, v: 100}, {s: 16, n: 53, l: 15, v: 90}]
 say "WIDE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

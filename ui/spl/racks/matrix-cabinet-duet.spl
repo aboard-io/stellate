@@ -31,6 +31,7 @@ linked(0, "below", 4)
 linked(1, "below", 4)
 
 play(r, 900)
+patch.value key="gain" value=-9.00
 pattern.len value=16
 note.add notes=[{s: 0, n: 45, l: 8, v: 106}, {s: 8, n: 43, l: 4, v: 100}, {s: 12, n: 40, l: 4, v: 100}]
 say "MATRIX DUET: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

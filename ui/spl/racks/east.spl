@@ -42,6 +42,7 @@ patch(amp.out, r.out)
 
 # on the BASS track, LIVE, and a bar to hear it by
 play(r, 600)
+patch.value key="gain" value=-0.30
 pattern.len value=16
 note.add notes=[{s: 0, n: 33, l: 3, v: 110}, {s: 4, n: 33, l: 1, v: 90}, {s: 6, n: 45, l: 2, v: 100}, {s: 8, n: 36, l: 3, v: 110}, {s: 12, n: 31, l: 2, v: 100}, {s: 14, n: 43, l: 2, v: 96}]
 say "EAST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes on " + song.tracks[1].name

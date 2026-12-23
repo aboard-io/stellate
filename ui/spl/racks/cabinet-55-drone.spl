@@ -37,6 +37,7 @@ set(cabnode("905 REVERB", "mix"), "x", 0.8)
 patch(c.rev.out, r.out)
 
 play(r, 2000)
+patch.value key="gain" value=-10.80
 pattern.len value=64
 note.add notes=[{s: 0, n: 38, l: 64, v: 110}]
 say "CABINET 55 DRONE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
