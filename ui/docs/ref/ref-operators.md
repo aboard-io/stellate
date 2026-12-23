@@ -178,8 +178,8 @@ Table: Controls of PHYS
 | **ROLL** (13 models) | 0 to 127 | Repeats the stroke while the note is held. |
 | **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keeps the instrument shaking while the note is held. |
 | **SPEED** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets the direction and the speed of the bow. The middle stops it. |
-| **BODY** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | The wood: none, the instrument itself in the middle, then more than it has. |
-| **OPEN** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | The open strings ringing with what is played. |
+| **BODY** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets how much of the wooden body is heard: none at 0, the instrument itself in the middle, and more than it has above that. |
+| **OPEN** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets how much the open strings ring with what is played. |
 | **BREATH** (REED, JET) | 0 to 127 | Sets how hard the player blows. |
 | **BOW** (5 models) | 0 to 127 | Sets how hard the bow presses on the string. |
 | **HARD** (6 models) | 0 to 127 | Sets the hardness of the mallet, from soft felt to hard wood. A harder one is brighter. |

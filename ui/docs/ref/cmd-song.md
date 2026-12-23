@@ -88,9 +88,9 @@ disk.open kind="demo" file="river.json" name="RIVER"
 
 ```result
 song.limits: removed
-song.machine.dsp: removed
-song.machine.expanded: added 1
 song.name: was "UNTITLED", now "RIVER"
+song.bpm: was 120, now 104
+song.swing: was 50, now 56
 and 197 more changes
 ```
 

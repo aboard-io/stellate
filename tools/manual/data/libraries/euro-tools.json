@@ -1,0 +1,117 @@
+{
+ "about": "The euro-tools library holds the modules that choose, count and compare: switches, dividers, gates, and slow waves in step.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that. The first functions here are for making a module of your own.",
+ "guide": [
+  "racks",
+  "rhythm"
+ ],
+ "functions": {
+  "ctl": {
+   "about": "Turns a signal into a control, so that it can go into an input that takes controls.",
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet w = node(m, \"w\", \"SINE\", {}, {}, {})\nsay ctl(m, \"c\", w)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "dsp:CONTROL",
+    "euro:octin"
+   ]
+  },
+  "steady": {
+   "about": "Adds a number that stays as it is and has no knob.",
+   "params": {
+    "v": "(number) The number"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nsay steady(m, \"half\", 0.5)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro:pot"
+   ]
+  },
+  "normal": {
+   "about": "Adds an input that already has a signal in it. A cord takes the place of that signal.",
+   "params": {
+    "label": "(string) The name on the jack"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet n = node(m, \"n\", \"NOISE\", {}, {}, {})\nlet i = normal(m, \"in\", \"IN\", n)\nsay jack(i, 0)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "matrix:gatein",
+    "euro:clockin"
+   ]
+  },
+  "count": {
+   "about": "Adds a knob that turns in whole numbers.",
+   "params": {
+    "start": "(whole number) Where the knob stands at first"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nsay count(m, \"steps\", \"STEPS\", 8, 1, 16)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro:pot"
+   ]
+  },
+  "blip": {
+   "about": "Adds a pulse of a few milliseconds each time a gate rises.",
+   "params": {
+    "label": "(string) The name on the jack of its output. An empty string leaves the jack out"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet g = gatein(m, \"g\", \"GATE\")\nsay blip(m, \"up\", g, \"UP\")",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro-tools:gatetools"
+   ]
+  },
+  "of1": {
+   "about": "Adds a formula with one signal wired into it.",
+   "params": {
+    "f": "(string) The formula. `A` is the signal"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet g = gatein(m, \"g\", \"GATE\")\nsay of1(m, \"no\", \"1 - A\", g)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro-tools:of2",
+    "racks:formula"
+   ]
+  },
+  "of2": {
+   "about": "Adds a formula with two signals wired into it.",
+   "params": {
+    "f": "(string) The formula. `A` and `B` are the signals",
+    "a": "(string) The id of the node that is `A`",
+    "b": "(string) The id of the node that is `B`"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet a = pot(m, \"a\", \"A\", 0.5, \"\", 0, 1)\nlet b = pot(m, \"b\", \"B\", 0.2, \"\", 0, 1)\nsay of2(m, \"less\", \"max(A - B, 0)\", a, b)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro-tools:of1",
+    "racks:formula"
+   ]
+  },
+  "addressed": {
+   "about": "Adds what chooses one place out of several: the knobs PLACE and STEPS, and the inputs PLACE CV, CLOCK and RESET.",
+   "params": {
+    "most": "(whole number) How many places there are"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet a = addressed(m, 8)\nsay keys(a)",
+   "returns": "(map) `at`, the node that gives the place counted from 0, and the jacks `cv`, `clock` and `reset`",
+   "see": [
+    "euro-tools:manytoone",
+    "euro-tools:onetomany"
+   ]
+  },
+  "manytoone": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = manytoone(r, \"MANY TO ONE\")\nlet c = clocks(r, \"CLOCK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.in1], [osc.pulse, s.in2], [osc.tri, s.in3], [c.clock, s.clock], [s.out, way.in1]])\nturn(\"MANY TO ONE\", \"steps\", \"v\", 3)\nplay(r, 300)"
+  },
+  "onetomany": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = onetomany(r, \"ONE TO MANY\")\nlet c = clocks(r, \"CLOCK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.input], [c.clock, s.clock], [s.out1, way.in1], [s.out2, way.in2]])\nturn(\"ONE TO MANY\", \"steps\", \"v\", 2)\nplay(r, 300)"
+  },
+  "handdown": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet s = sequencer8(r, \"SEQ\")\nlet h = handdown(r, \"HAND DOWN\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[s.cv, h.input], [h.out2, osc.voct], [osc.saw, way.in1]])\nnotes(\"SEQ\", [0, 3, 7, 10])\nplay(r, 300)"
+  },
+  "ratchet": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = ratchet(r, \"RATCHET\")\nlet h = hats(r, \"HATS\")\nlet way = output2(r, \"OUTPUT\")\ncords([[t.out, h.shut], [h.out, way.in1]])\nplay(r, 300)"
+  },
+  "divider": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet d = divider(r, \"DIVIDER\")\nlet k = kick(r, \"KICK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[d.out2, k.trig], [k.out, way.in1]])\nplay(r, 300)"
+  }
+ }
+}

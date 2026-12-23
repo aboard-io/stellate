@@ -2,9 +2,9 @@
 
 <!-- reference -->
 
-The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece. A course teaches a subject in phases, each with an example, a task and a check.
+The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.
 
-The tutorials are `"return"`, `"mirror"`, `"acid"`, `"rock"` and `"minuet"`. The courses are `"counterpoint"`, `"harmony"`, `"bass"` and `"drums"`.
+The courses are `"counterpoint"`, `"harmony"`, `"bass"` and `"drums"`.
 
 A course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.
 

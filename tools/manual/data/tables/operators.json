@@ -103,7 +103,9 @@
     "PLACE (BELL, BAR, MALLET ...)": "Sets where the object is struck, from the edge to the middle.",
     "SPEED (SCANNED)": "Sets how fast the string moves while it is read as a wave.",
     "DAMP": "Sets how fast the sound dies away.",
-    "NOISE": "Sets how much breath is in the tone."
+    "NOISE": "Sets how much breath is in the tone.",
+    "BODY (VIOLIN, VIOLA, CELLO ...)": "Sets how much of the wooden body is heard: none at 0, the instrument itself in the middle, and more than it has above that.",
+    "OPEN (VIOLIN, VIOLA, CELLO ...)": "Sets how much the open strings ring with what is played."
    },
    "see": [
     "lane.add",

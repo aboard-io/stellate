@@ -162,6 +162,15 @@
     "video",
     "modulation"
    ]
+  },
+  "RACK": {
+   "about": "Moves the twelve knobs that a rack or a studio instrument gives to the track. In a rack, `design.ride` chooses which knobs they are.",
+   "see": [
+    "mod.wire",
+    "lane.add",
+    "design.ride",
+    "racks"
+   ]
   }
  },
  "about": "Lists every control that a route or a lane can move, by group.",

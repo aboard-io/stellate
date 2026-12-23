@@ -181,7 +181,10 @@
     "outs": "The outputs that show as jacks on the module, as a map of the same kind. Left out, none.",
     "knobs": "The settings that show as knobs on the module, as a map of the same kind. Left out, none.",
     "face": "The style in which the rack draws the module, such as \"east\". Left out, a plain face.",
-    "row": "The row of the rack that the module stands in, up to 32. Left out, the first row."
+    "row": "The row of the rack that the module stands in, up to 32. Left out, the first row.",
+    "unit": "For a MODEL node: the model it is, such as \"bow\".",
+    "port": "For a MODEL IN, MODEL OUT or joint node: which input, output or joint of the model it is, by its name.",
+    "config": "For a MODEL node: the settings of the model that no knob holds, as a map."
    },
    "needs": "an open design with a board. A few ready-made effects are written as a script and have none.",
    "errors": "Refused when the tool has no such type of node.",
@@ -570,6 +573,194 @@
    "example": "design.tool value=2\ndesign.new\ndesign.juice amount=70",
    "see": [
     "design.param"
+   ]
+  },
+  "design.case": {
+   "about": "Puts the open rack in a Eurorack case. The Studio then draws the case, and counts what its modules need of room and current.",
+   "args": {
+    "rows": "How many rows the case has. Left out, 2.",
+    "hp": "How wide each row is, in HP. Left out, 84.",
+    "depth": "How deep the case is, in millimeters. Left out, 45.",
+    "plus": "The current that +12 V gives, in milliamperes for each row. Left out, 600.",
+    "minus": "The current that -12 V gives, in milliamperes for each row. Left out, 600.",
+    "five": "The current that +5 V gives, in milliamperes for each row. Left out, 300."
+   },
+   "ranges": {
+    "rows": "1 to 6",
+    "hp": "20 to 208",
+    "depth": "20 to 120",
+    "plus": "0 to 5000",
+    "minus": "0 to 5000",
+    "five": "0 to 5000"
+   },
+   "needs": "an open voice design.",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=104",
+   "see": [
+    "design.place",
+    "euro:eurorack",
+    "racks"
+   ]
+  },
+  "design.place": {
+   "about": "Sets where a module stands in the case, and what it needs of room and current.",
+   "args": {
+    "mod": "The module, by the name on its faceplate.",
+    "row": "The row, counted from 0 at the top.",
+    "x": "How far it is from the left edge of the case, in HP.",
+    "depth": "How deep the module is, in millimeters.",
+    "plus": "The current it takes from +12 V, in milliamperes.",
+    "minus": "The current it takes from -12 V, in milliamperes.",
+    "five": "The current it takes from +5 V, in milliamperes.",
+    "group": "The drawer that it is kept in, such as \"FILTER\". Up to 12 letters.",
+    "plate": "The color of its panel, such as \"#1d2126\"."
+   },
+   "needs": "a voice design with a case. Without one, the command changes nothing.",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=84\ndesign.add type=\"NOISE\" id=\"tone\" mod=\"TONE\" outs={out: \"OUT\"}\ndesign.place mod=\"TONE\" row=0 x=12 depth=30",
+   "see": [
+    "design.case",
+    "euro:unit"
+   ]
+  },
+  "design.own": {
+   "about": "Keeps the script of a module of your own with the rack, so that ADD MODULE offers it and the song carries it.",
+   "args": {
+    "value": "The script, up to 20000 characters. A line `# @module NAME` stands over `def name(r, name)`, the function that makes the module."
+   },
+   "needs": "a voice design with a case.",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=84\ndesign.own value=\"# @module BUZZ\\ndef buzz(r, name)\\n  let m = module(r, name)\\n  return m\\nend\"",
+   "see": [
+    "design.case",
+    "racks:module",
+    "euro:unit"
+   ]
+  },
+  "design.dial": {
+   "about": "Sets how a knob of a module looks and reads: its unit, its range and its cap. The setting of the node keeps its value.",
+   "args": {
+    "name": "The setting of the node that the knob turns, such as \"amt\" or \"hz\".",
+    "unit": "What the knob shows: \"%\", \"st\", \"Hz\", \"ms\", \"s\", \"oct\", \"x\", \"beat\", \"switch\" or an empty string. Names with a slash between them, as in \"SAW/PULSE\", make a switch with those places.",
+    "low": "The lowest number that the knob shows.",
+    "high": "The highest number that the knob shows.",
+    "kind": "\"knob\" or \"slider\".",
+    "whole": "Whether it turns in whole numbers.",
+    "curve": "\"lin\" for even steps or \"log\" for a range such as a frequency.",
+    "size": "\"sm\", \"md\" or \"lg\".",
+    "cap": "The cap: \"skirt\", \"bar\", \"dial\", \"mini\", \"black\", \"pale\", \"red\", \"orange\", \"yellow\", \"green\", \"navy\" or \"violet\"."
+   },
+   "needs": "an open voice design.",
+   "notes": "**size** and **cap** alone change the look of a knob and leave its range.",
+   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" mod=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.dial id=\"level\" name=\"amt\" unit=\"%\" low=0 high=100 cap=\"black\"",
+   "see": [
+    "design.param",
+    "euro:dialed",
+    "euro:capped"
+   ]
+  },
+  "design.side": {
+   "about": "Sets where a jack has its slider in a rack of matrix lines.",
+   "args": {
+    "dir": "\"in\" for an input or \"out\" for an output.",
+    "port": "Which input or output of the node, counted from 0.",
+    "side": "\"above\" for the lines that carry sound, \"below\" for the lines that carry control, or \"both\"."
+   },
+   "needs": "an open voice design.",
+   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" mod=\"TONE\" outs={out: \"OUT\"}\ndesign.side id=\"tone\" dir=\"out\" port=0 side=\"above\"",
+   "see": [
+    "design.matrix",
+    "design.slider",
+    "matrix:out"
+   ]
+  },
+  "design.slider": {
+   "about": "Moves the slider of a jack to a line. Jacks at the same line are joined.",
+   "args": {
+    "dir": "\"in\" for an input or \"out\" for an output.",
+    "port": "Which input or output of the node, counted from 0.",
+    "side": "\"above\" or \"below\".",
+    "line": "The line, counted from 1. 0 is off."
+   },
+   "needs": "a rack with matrix lines.",
+   "errors": "Refused when the jack has no slider on that side.",
+   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.add type=\"NOISE\" id=\"tone\" mod=\"TONE\" outs={out: \"OUT\"}\ndesign.side id=\"tone\" dir=\"out\" port=0 side=\"above\"\ndesign.slider id=\"tone\" dir=\"out\" port=0 side=\"above\" line=1",
+   "see": [
+    "design.side",
+    "design.link",
+    "matrix:sound"
+   ]
+  },
+  "design.link": {
+   "about": "Joins a line of one cabinet to the same line of the cabinet under it, or parts the two.",
+   "args": {
+    "row": "The row of the upper cabinet, counted from 0.",
+    "side": "\"above\" or \"below\".",
+    "line": "The line, counted from 1.",
+    "on": "Whether the two are joined. Left out, they are."
+   },
+   "needs": "a rack with matrix lines.",
+   "example": "design.tool value=5\ndesign.new\ndesign.matrix\ndesign.link row=0 side=\"below\" line=3",
+   "see": [
+    "design.matrix",
+    "design.slider",
+    "matrix:linked"
+   ]
+  },
+  "design.model": {
+   "about": "Adds a module that is one of the models of the engine, such as a bow, a string or a whole NEURON sound. It gets a knob and a jack for each input of the model.",
+   "args": {
+    "unit": "The model, by its name, such as \"bow\", \"string\" or \"body\".",
+    "mod": "The name on the faceplate.",
+    "id": "What the names of its nodes start with. Up to 16 letters, digits and underscores.",
+    "patch": "For the unit \"nest\": which NEURON sound of the library it is, counted from 0.",
+    "config": "The settings of the model that no knob holds, as a map.",
+    "face": "The style in which the rack draws the module.",
+    "row": "The row of the rack that the module stands in, counted from 0."
+   },
+   "needs": "an open voice design.",
+   "notes": "The name of a node is that of the module, a dot, and the part, as in `bow.i_force`. A part starts with `i_` for an input, `o_` for an output, and `j_` or `k_` for a joint.",
+   "example": "design.tool value=5\ndesign.new\ndesign.case rows=1 hp=84\ndesign.model unit=\"bow\" mod=\"BOW\" id=\"bow\"",
+   "see": [
+    "euro-units:model",
+    "racks",
+    "models"
+   ]
+  },
+  "design.ride": {
+   "about": "Gives a knob one of the twelve places that lanes, LFOs and MIDI knobs can move, RACK 1 to RACK 12.",
+   "args": {
+    "name": "The setting of the node that the knob turns. Left out, \"v\"."
+   },
+   "needs": "an open voice design.",
+   "errors": "Refused when all twelve are used.",
+   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" mod=\"LEVEL\" knobs={amt: \"LEVEL\"}\ndesign.ride id=\"level\" name=\"amt\"",
+   "see": [
+    "lane.add",
+    "mod.wire",
+    "design.dial"
+   ]
+  },
+  "design.cube": {
+   "about": "Gives the rack eight patches, one at each corner of a cube. A point in the cube plays what is between them.",
+   "args": {
+    "value": "A map. **corners** is a list of 8 maps, each with the knobs that differ there, such as `{\"tone.amt\": 0.5}`. **cords** is a list of 8 lists of cables, **at** is the point from 0 to 1 on each axis, and **path** moves the point."
+   },
+   "needs": "an open voice design.",
+   "notes": "Corners count from 0. Add 1 for the far end of X, 2 for Y and 4 for Z. A **path** is a map of `corners`, in the order to visit them, and `beats`, how long each step takes.",
+   "example": "design.tool value=5\ndesign.new\ndesign.add type=\"GAIN\" id=\"level\" mod=\"LEVEL\" knobs={amt: \"LEVEL\"}\nlet low = {\"level.amt\": 0.2}\nlet high = {\"level.amt\": 1}\ndesign.cube value={corners: [low, high, low, high, low, high, low, high], at: [0.5, 0, 0]}",
+   "see": [
+    "cubes",
+    "racks",
+    "euro-cube:cubemix"
+   ]
+  },
+  "design.matrix": {
+   "about": "Gives the rack matrix lines: ten above each row of modules for sound, and ten below for control. A jack is then joined by moving its slider to a line, and there are no cords.",
+   "needs": "an open voice design.",
+   "example": "design.tool value=5\ndesign.new\ndesign.matrix",
+   "see": [
+    "design.side",
+    "design.slider",
+    "design.link",
+    "matrix:matrixrack"
    ]
   }
  },

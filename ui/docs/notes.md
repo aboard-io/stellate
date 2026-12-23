@@ -372,6 +372,8 @@ say "The last half bar plays as written three times. The fourth time, it goes up
 
 In a SUB, one note can decide whether another plays. Open the note editor, choose the SUB and press **LINKS** under the grid. Later, **LINES** opens the lines again.
 
+To draw a line:
+
 1. Choose what the line does.
    **PLAY** makes the second note play when the first does. **STOP** keeps it silent. **PLAY IF NOT** and **STOP IF NOT** act when the first note does not play.
 2. Drag from the first note to the second.

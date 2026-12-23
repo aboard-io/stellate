@@ -1,0 +1,22 @@
+{
+ "about": "The euro-sources library holds where a sound in a case begins: the key, the oscillators and the noise.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "keyed": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [k.velocity, v.cv1], [v.out1, way.in1]])\nplay(r, 300)"
+  },
+  "oscillator": {
+   "params": {
+    "tune": "(number) Where TUNE stands at first, times the key"
+   }
+  },
+  "complexosc": {
+   "params": {
+    "ratio": "(number) Where RATIO stands at first: the second oscillator, times the first"
+   }
+  }
+ }
+}

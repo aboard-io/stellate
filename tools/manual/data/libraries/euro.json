@@ -1,0 +1,232 @@
+{
+ "about": "The euro library holds what a Eurorack module is made with: a case, a panel, and the knobs and inputs that modules share. The modules themselves are in the libraries that use it.",
+ "intro": "`use \"euro-systems\"` brings every module.\n\n- [euro-sources](lib-euro-sources.md): the key, oscillators and noise.\n- [euro-sound](lib-euro-sound.md): more sources and filters.\n- [euro-shapers](lib-euro-shapers.md): filters, amplifiers, mixers and the way out.\n- [euro-control](lib-euro-control.md): envelopes, slow waves and other voltages.\n- [euro-sequence](lib-euro-sequence.md): clocks and sequencers.\n- [euro-tools](lib-euro-tools.md): switches, dividers and gates.\n- [euro-models](lib-euro-models.md): struck and blown bodies.\n- [euro-units](lib-euro-units.md): the models of the engine.\n- [euro-voices](lib-euro-voices.md): whole voices and drums.\n- [euro-cube](lib-euro-cube.md): the cube, the key and other tracks.\n\nA cord can carry a sound, from -1 to 1. It can carry an envelope, a gate or a trigger, from 0 to 1. It can also carry a pitch in octaves, where 0.25 is three semitones. The oscillators follow the key already, so V/OCT adds to it. A frequency marked x is times the key.\n\nEach part of a module is a node, and its id is the name of the module in small letters with no spaces, a dot and the part: `lowpassgate.g1`. The tables of knobs give the part and the setting, which `turn` takes.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "eurorack": {
+   "about": "Makes a rack that stands in a Eurorack case.",
+   "params": {
+    "name": "(string) The name of the design",
+    "rows": "(whole number) How many rows the case has, 1 to 6",
+    "hp": "(whole number) How wide each row is in HP, 20 to 208"
+   },
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\npatch(osc.saw, way.in1)\nplay(r, 300)",
+   "returns": "(map) The rack, as `rack` returns it",
+   "see": [
+    "racks:rack",
+    "design.case",
+    "euro:unit"
+   ]
+  },
+  "unit": {
+   "about": "Begins a module of your own for a case. The nodes added to it next are drawn as one panel.",
+   "params": {
+    "group": "(string) The drawer that the module is kept in: \"SOURCE\", \"FILTER\", \"SHAPE\", \"CONTROL\", \"SEQUENCE\", \"UTILITY\" or \"MODEL\"",
+    "depth": "(whole number) How deep it is, in millimeters",
+    "plus": "(whole number) The current it takes from +12 V, in milliamperes",
+    "minus": "(whole number) The current it takes from -12 V, in milliamperes",
+    "plate": "(string) The color of its panel, such as \"#1d2126\". An empty string is plain aluminium"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet v = pot(m, \"v\", \"VOLTS\", 0.5, \"\", 0, 1)\nsay v",
+   "returns": "(map) The module, which `node` and the other functions here take",
+   "see": [
+    "racks:module",
+    "design.place"
+   ]
+  },
+  "pot": {
+   "about": "Adds a knob that is a number to wire from.",
+   "params": {
+    "start": "(number) Where the knob stands at first, in the numbers of the module",
+    "unit": "(string) \"%\" for 0 to 1, \"st\" for octaves shown in semitones, \"Hz\", \"ms\", \"oct\", \"x\", \"switch\", an empty string, or the names of its places, as in \"SAW/PULSE\""
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet v = pot(m, \"pitch\", \"PITCH\", 0.25, \"st\", -12, 12)\nsay v",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro:dialed",
+    "euro:capped",
+    "euro-tools:count"
+   ],
+   "notes": "The start is in the numbers of the module and the range is as shown. A knob in semitones that starts at 0.25 shows 3"
+  },
+  "dialed": {
+   "about": "Sets a knob that is a setting of a node: where it starts, its unit and its range.",
+   "params": {
+    "start": "(number) Where the knob stands at first, in the numbers of the node",
+    "unit": "(string) The unit, as `pot` takes it"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet g = node(m, \"g\", \"GAIN\", {in: \"IN\"}, {out: \"OUT\"}, {amt: \"LEVEL\"})\ndialed(g, \"amt\", 0.8, \"%\", 0, 100)",
+   "see": [
+    "euro:pot",
+    "design.dial"
+   ]
+  },
+  "capped": {
+   "about": "Sets the size of a knob and its cap.",
+   "params": {
+    "size": "(string) \"sm\", \"md\" or \"lg\"",
+    "cap": "(string) \"skirt\", \"bar\", \"dial\", \"mini\", \"black\", \"pale\", or a color: \"red\", \"orange\", \"yellow\", \"green\", \"navy\" or \"violet\""
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet v = pot(m, \"cut\", \"CUTOFF\", 4, \"x\", 0.1, 60)\ncapped(v, \"v\", \"lg\", \"navy\")",
+   "see": [
+    "euro:pot",
+    "design.dial"
+   ],
+   "notes": "The modules here use red for resonance, orange for drive, green for a decay, yellow for how far a cord moves something and black for a level"
+  },
+  "att": {
+   "about": "Adds an input with a knob that turns it up, off or upside down.",
+   "params": {
+    "input": "(string) The name on the jack",
+    "start": "(number) Where the knob stands at first, -1 to 1"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet a = att(m, \"in\", \"IN\", \"AMOUNT\", 1)\nsay jack(a, 0)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro:octin",
+    "euro-control:offsets"
+   ]
+  },
+  "octin": {
+   "about": "Adds an input that counts in octaves, with a knob for how far it moves things.",
+   "params": {
+    "input": "(string) The name on the jack",
+    "start": "(number) Where the knob stands at first, in octaves"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet c = octin(m, \"c1\", \"CV 1\", \"CV 1 AMT\", 3)\nsay keys(c)",
+   "returns": "(map) `id`, the node with the jack, and `amt`, the node to wire from",
+   "see": [
+    "euro:cutoff",
+    "matrix:octaves"
+   ]
+  },
+  "two": {
+   "about": "Adds a node with two signals wired into it.",
+   "params": {
+    "kind": "(string) The kind of node, such as \"ADD\", \"MULT\", \"MAX\" or \"Cx\"",
+    "a": "(string) The id of the node that goes into its first input",
+    "b": "(string) The id of the node that goes into its second input"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet a = pot(m, \"a\", \"A\", 0.5, \"\", 0, 1)\nlet b = pot(m, \"b\", \"B\", 0.5, \"\", 0, 1)\nsay two(m, \"sum\", \"ADD\", a, b)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "racks:formula",
+    "racks:wire"
+   ]
+  },
+  "cutoff": {
+   "about": "Adds the CUTOFF knob of a filter, with two inputs that move it in octaves.",
+   "params": {
+    "start": "(number) Where the knob stands at first, times the key"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet c = cutoff(m, 4)\nsay keys(c)",
+   "returns": "(map) `hz`, the node to wire into a filter, and the jacks `cv1` and `cv2`",
+   "see": [
+    "euro-voices:filtered",
+    "euro-shapers:ladder"
+   ]
+  },
+  "pitched": {
+   "about": "Adds the TUNE, RATE and KEYS knobs of an oscillator.",
+   "params": {
+    "tune": "(number) Where TUNE stands at first, times the key",
+    "rate": "(number) Where RATE stands at first, in hertz. The oscillator runs at it when KEYS is off"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet hz = pitched(m, 1, 5)\nsay hz",
+   "returns": "(string) The id of the node that gives the frequency",
+   "see": [
+    "matrix:tuned",
+    "euro-sources:oscillator"
+   ]
+  },
+  "pace": {
+   "about": "Adds a knob for a speed in hertz, with an input named RATE CV that moves it in octaves.",
+   "params": {
+    "start": "(number) Where the knob stands at first, in hertz"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet p = pace(m, \"RATE\", 2, 0.05, 50)\nsay keys(p)",
+   "returns": "(map) `id`, the node to wire from, and `cv`, the jack",
+   "see": [
+    "euro-control:lfo4",
+    "euro:octin"
+   ]
+  },
+  "clockin": {
+   "about": "Adds a CLOCK input. The beat of the song runs it until a cord takes its place.",
+   "params": {
+    "beats": "(number) How long a step is at first, in beats. 0.25 is a sixteenth"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet c = clockin(m, 0.25)\nsay jack(c, 0)",
+   "returns": "(string) The id of the node that gives the gate",
+   "see": [
+    "euro-sequence:clocks",
+    "matrix:gatein"
+   ]
+  },
+  "shaped": {
+   "about": "Adds an envelope of four stages, with a slider for each.",
+   "params": {
+    "p": "(string) What the names of its nodes start with",
+    "names": "(list of strings) The names of the four sliders",
+    "at": "(list of numbers) Where they start: attack and decay in milliseconds, sustain 0 to 1, release in milliseconds",
+    "label": "(string) The name on the jack of its output"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet g = gatein(m, \"gate\", \"GATE\")\nsay shaped(m, \"e\", g, [\"ATTACK\", \"DECAY\", \"SUSTAIN\", \"RELEASE\"], [3, 400, 0.7, 250], \"OUT\")",
+   "returns": "(string) The id of the node that gives the envelope",
+   "see": [
+    "matrix:adsr",
+    "euro-control:envelope"
+   ]
+  },
+  "fallen": {
+   "about": "Adds a fall from 1 to 0 that a gate starts, with a knob for how long it takes.",
+   "params": {
+    "p": "(string) The name of the new node inside the module. The names of the other nodes start with it",
+    "ms": "(number) Where the knob stands at first, in milliseconds"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet g = gatein(m, \"gate\", \"GATE\")\nsay fallen(m, \"fall\", g, \"DECAY\", 300)",
+   "returns": "(string) The id of the node that gives the fall",
+   "see": [
+    "euro:shaped",
+    "euro-voices:kick"
+   ]
+  },
+  "drifting": {
+   "about": "Adds the drift of an old oscillator: a small, slow wander of the pitch.",
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet d = drifting(m)\nsay d",
+   "returns": "(string) The id of the node, which gives octaves",
+   "see": [
+    "dsp:DRIFT",
+    "euro:pitched"
+   ]
+  },
+  "level": {
+   "about": "Adds an output with a LEVEL knob.",
+   "params": {
+    "label": "(string) The name on the jack",
+    "start": "(number) Where the knob stands at first, 0 to 1"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet n = node(m, \"n\", \"NOISE\", {}, {}, {})\nlet o = level(m, \"o\", n, \"OUT\", 0.5)\nsay jack(o, 0)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro:pot",
+    "racks:jack"
+   ]
+  },
+  "turn": {
+   "about": "Turns a knob of a module that is in the rack already.",
+   "params": {
+    "name": "(string) The name on the faceplate",
+    "part": "(string) The name of the node inside the module, as the tables of knobs give it",
+    "value": "(number) The value, in the numbers of the module"
+   },
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, f.input], [f.out, way.in1]])\nturn(\"LADDER\", \"cut\", \"v\", 2)\nturn(\"LADDER\", \"f\", \"res\", 0.9)\nplay(r, 300)",
+   "see": [
+    "racks:set",
+    "matrix-systems:turn"
+   ]
+  }
+ }
+}

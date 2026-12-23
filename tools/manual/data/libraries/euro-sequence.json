@@ -1,0 +1,60 @@
+{
+ "about": "The euro-sequence library holds clocks and sequencers. A clock is a gate, and every CLOCK input runs on the beat of the song until a cord takes its place.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks",
+  "rhythm"
+ ],
+ "functions": {
+  "notes": {
+   "about": "Sets the steps of a `sequencer8` from a list, and plays as many steps as the list has.",
+   "params": {
+    "name": "(string) The name on the faceplate of the sequencer",
+    "values": "(list) Up to 8 pitches in semitones over the key. \"-\" switches a step off"
+   },
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet s = sequencer8(r, \"SEQ\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\ncords([[s.cv, osc.voct], [osc.saw, way.in1]])\nnotes(\"SEQ\", [0, 3, 7, \"-\", 12, 7])\nplay(r, 300)",
+   "see": [
+    "euro-sequence:sequencer8",
+    "euro-sequence:beats"
+   ]
+  },
+  "buttons": {
+   "about": "Adds rows of switches on one clock to a module of your own, with a gate out for each row.",
+   "params": {
+    "rows": "(list of strings) The name of each row, such as \"A\"",
+    "steps": "(whole number) How many switches a row has, up to 16"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet j = buttons(m, [\"A\", \"B\"], 8)\nsay keys(j)",
+   "returns": "(map) The jacks `clock` and `reset`, and one for each row by its name in small letters",
+   "see": [
+    "euro-sequence:triggers8",
+    "euro-sequence:beats"
+   ]
+  },
+  "beats": {
+   "about": "Sets the switches of one row from a string.",
+   "params": {
+    "name": "(string) The name on the faceplate",
+    "l": "(string) The row, \"a\" to \"d\"",
+    "text": "(string) A letter for each step. `x` is on, and anything else is off"
+   },
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = triggers8(r, \"TRIGGERS\")\nlet k = kick(r, \"KICK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[t.a, k.trig], [k.out, way.in1]])\nbeats(\"TRIGGERS\", \"a\", \"x..x..x.\")\nplay(r, 300)",
+   "see": [
+    "euro-sequence:triggers8",
+    "euro-sequence:triggers16"
+   ]
+  },
+  "triggers8": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = triggers8(r, \"TRIGGERS\")\nlet k = kick(r, \"KICK\")\nlet s = snare(r, \"SNARE\")\nlet x = mixer4(r, \"MIXER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[t.a, k.trig], [t.b, s.trig], [k.out, x.in1], [s.out, x.in2], [x.out, way.in1]])\nbeats(\"TRIGGERS\", \"a\", \"x...x...\")\nbeats(\"TRIGGERS\", \"b\", \"..x...x.\")\nplay(r, 300)"
+  },
+  "triggers16": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = triggers16(r, \"TRIGGERS\")\nlet h = hats(r, \"HATS\")\nlet way = output2(r, \"OUTPUT\")\ncords([[t.a, h.shut], [t.b, h.open], [h.out, way.in1]])\nbeats(\"TRIGGERS\", \"a\", \"x.x.x...x.x.x...\")\nbeats(\"TRIGGERS\", \"b\", \"......x.......x.\")\nplay(r, 300)"
+  },
+  "spreadbeats": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet s = spreadbeats(r, \"SPREAD\")\nlet k = kick(r, \"KICK\")\nlet way = output2(r, \"OUTPUT\")\ncords([[s.hits, k.trig], [k.out, way.in1]])\nturn(\"SPREAD\", \"hits\", \"v\", 5)\nplay(r, 300)"
+  },
+  "switch4": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = switch4(r, \"SWITCH\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.in1], [osc.pulse, s.in2], [osc.tri, s.in3], [osc.sine, s.in4], [s.out, way.in1]])\nplay(r, 300)"
+  }
+ }
+}

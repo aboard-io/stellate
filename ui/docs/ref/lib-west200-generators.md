@@ -63,11 +63,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CURVE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`draw248`](lib-west200-generators.md#draw248), [`functions281`](lib-west200-control.md#functions281).
@@ -135,11 +135,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO FOLDS"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`complexosc`](lib-west.md#complexosc).
@@ -209,11 +209,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLLOW"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`detector208`](lib-west200-generators.md#detector208), [`follower912`](lib-cabinet.md#follower912).
@@ -249,11 +249,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "RESONANCES"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`spectral296`](lib-west200-shapers.md#spectral296), [`filterbank914`](lib-cabinet-filters.md#filterbank914).
@@ -291,11 +291,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO BANDS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`filter291`](lib-west200-shapers.md#filter291).
@@ -332,11 +332,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "OUTPUTS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`mixer207`](lib-west200-shapers.md#mixer207).
@@ -408,11 +408,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "NEW PITCH"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`uncertainty266`](lib-west200.md#uncertainty266), [`uncertainty`](lib-west.md#uncertainty).
@@ -447,11 +447,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HOT SINE"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`detectors230`](lib-west200-generators.md#detectors230), [`processor257`](lib-west200-control.md#processor257).
@@ -487,11 +487,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "ONE PANEL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`functions281`](lib-west200-control.md#functions281).
