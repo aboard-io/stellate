@@ -276,7 +276,7 @@ float drumSample(DrumState& s, const DrumParams& p, float pm) {
     default: break;
     }
     for (int i = 0; i < 6; ++i) s.e[i] *= s.m[i];
-    y = soft(y * LEVEL[p.model]);
+    y = 2 * soft(y * LEVEL[p.model]); // (as loud as a kit has always been against the other instruments)
     s.amp = amp;
     s.t += dt;
     if (amp < 2e-4f && t > 0.02) s.done = true;
