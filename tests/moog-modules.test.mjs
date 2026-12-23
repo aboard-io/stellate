@@ -36,7 +36,7 @@ const hear = async (song, { note = 45, secs = 1, off = -1 } = {}) => {
   m._s88_init(SR, 128);
   const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  call('setSong', JSON.stringify(song));
+  call('setSong', JSON.stringify(song, (k, v) => (k === 'juice' || k === 'monoBass' ? 0 : v))); // (the modules by themselves: no JUICE, and no MONO BASS, whose crossover at 120 Hz turns the partials about each other and makes a saw at 110 cross zero twice; tests/juice.test.mjs has the rest)
   for (let b = 0; b < 8; ++b) m._s88_process(128);
   call('noteOn', 1, note, 100);
   const blocks = Math.round(secs * SR / 128), offAt = off < 0 ? -1 : Math.round(off * SR / 128), out = new Float32Array(blocks * 128);
