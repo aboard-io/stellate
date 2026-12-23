@@ -688,7 +688,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:199 map:label"
+    "libraries/ui-track-sound:201 map:label"
    ]
   },
   {
@@ -1204,7 +1204,7 @@
    "id": "08211ee0f7",
    "text": "Reset Master EQ flat",
    "at": [
-    "libraries/ui-desk-final:129 p_btn(tip)"
+    "libraries/ui-desk-final:130 p_btn(tip)"
    ]
   },
   {
@@ -1462,7 +1462,7 @@
    "id": "09fc061ce6",
    "text": "Choose the track output",
    "at": [
-    "libraries/ui-track-mix:110 p_menu(tip)"
+    "libraries/ui-track-mix:112 p_menu(tip)"
    ]
   },
   {
@@ -2219,7 +2219,7 @@
    "id": "0eb64ba3b8",
    "text": "Pad filter ADSR",
    "at": [
-    "libraries/ui-track-mix:164 p_btn(tip)"
+    "libraries/ui-track-mix:166 p_btn(tip)"
    ]
   },
   {
@@ -2233,7 +2233,7 @@
    "id": "0ec732faa8",
    "text": "Change pad insert FX",
    "at": [
-    "libraries/ui-track-mix:217 p_menu(tip)"
+    "libraries/ui-track-mix:219 p_menu(tip)"
    ]
   },
   {
@@ -2318,7 +2318,7 @@
    "id": "0f0b6ac1bf",
    "text": "Drag waveform onto a slider or cube to modulate · Click to edit",
    "at": [
-    "libraries/ui-prim:310 let tip"
+    "libraries/ui-prim:324 let tip"
    ]
   },
   {
@@ -3280,7 +3280,7 @@
    "text": "Toggle Stereo / Mono",
    "at": [
     "libraries/ui-desk-strips:34 p_btn(tip)",
-    "libraries/ui-track-mix:105 p_btn(tip)"
+    "libraries/ui-track-mix:107 p_btn(tip)"
    ]
   },
   {
@@ -3628,8 +3628,8 @@
    "id": "178f415a94",
    "text": "Toggle master output automation",
    "at": [
-    "libraries/ui-desk-final:160 p_btn(tip)",
-    "libraries/ui-desk-final:166 p_btn(tip)"
+    "libraries/ui-desk-final:164 p_btn(tip)",
+    "libraries/ui-desk-final:170 p_btn(tip)"
    ]
   },
   {
@@ -4133,7 +4133,7 @@
    "text": "FLT ENV AMT",
    "at": [
     "libraries/ui-sound-drums:40 map:label",
-    "libraries/ui-track-mix:169 map:label",
+    "libraries/ui-track-mix:171 map:label",
     "libraries/ui-track-sound:34 map:label"
    ]
   },
@@ -4321,7 +4321,7 @@
    "id": "1c13172a62",
    "text": "Pad filter MSEG",
    "at": [
-    "libraries/ui-track-mix:165 p_btn(tip)"
+    "libraries/ui-track-mix:167 p_btn(tip)"
    ]
   },
   {
@@ -5843,7 +5843,7 @@
    "id": "2531001441",
    "text": "Make the selected pad's sound another way",
    "at": [
-    "libraries/ui-sound-drums:49 p_menu(tip)"
+    "libraries/ui-sound-drums:50 p_menu(tip)"
    ]
   },
   {
@@ -6203,7 +6203,7 @@
    "id": "279c56ee97",
    "text": "Waveform + log spectrum",
    "at": [
-    "libraries/ui-desk-final:109 p_btn(tip)"
+    "libraries/ui-desk-final:110 p_btn(tip)"
    ]
   },
   {
@@ -6260,7 +6260,7 @@
    "id": "2819475b0e",
    "text": "Pick a ",
    "at": [
-    "libraries/ui-track-sound:172 p_menu(tip)"
+    "libraries/ui-track-sound:173 p_menu(tip)"
    ]
   },
   {
@@ -6536,7 +6536,7 @@
    "id": "29e6a299fe",
    "text": "Mono Bass Crossover",
    "at": [
-    "libraries/ui-desk-final:136 p_btn(tip)"
+    "libraries/ui-desk-final:138 p_btn(tip)"
    ]
   },
   {
@@ -6891,7 +6891,7 @@
    "id": "2bb967fb01",
    "text": "Track meter",
    "at": [
-    "libraries/ui-track-mix:101 map:title"
+    "libraries/ui-track-mix:103 map:title"
    ]
   },
   {
@@ -6981,7 +6981,7 @@
    "id": "2c4d933722",
    "text": "Log spectrum + peak hold",
    "at": [
-    "libraries/ui-desk-final:111 p_btn(tip)"
+    "libraries/ui-desk-final:112 p_btn(tip)"
    ]
   },
   {
@@ -7321,7 +7321,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:178 p_btn(tip)"
+    "libraries/ui-track-sound:179 p_btn(tip)"
    ]
   },
   {
@@ -7557,7 +7557,7 @@
    "id": "2f72b32a83",
    "text": "Pitch-locked stereo waveform",
    "at": [
-    "libraries/ui-desk-final:110 p_btn(tip)"
+    "libraries/ui-desk-final:111 p_btn(tip)"
    ]
   },
   {
@@ -8114,7 +8114,7 @@
    "id": "32c47a04cd",
    "text": " EQ",
    "at": [
-    "libraries/ui-track-mix:280 p_btn(tip)"
+    "libraries/ui-track-mix:285 p_btn(tip)"
    ]
   },
   {
@@ -8639,7 +8639,7 @@
    "id": "355f5409da",
    "text": "Enable pad insert FX",
    "at": [
-    "libraries/ui-track-mix:205 map:title"
+    "libraries/ui-track-mix:207 map:title"
    ]
   },
   {
@@ -9676,7 +9676,7 @@
    "id": "3b3422701f",
    "text": "16-bit Dither",
    "at": [
-    "libraries/ui-desk-final:148 p_btn(tip)"
+    "libraries/ui-desk-final:151 p_btn(tip)"
    ]
   },
   {
@@ -9705,7 +9705,7 @@
    "id": "3b75df6442",
    "text": "Toggle tape automation",
    "at": [
-    "libraries/ui-desk-final:162 p_btn(tip)"
+    "libraries/ui-desk-final:166 p_btn(tip)"
    ]
   },
   {
@@ -9733,7 +9733,7 @@
    "id": "3ba3c5d7d9",
    "text": "Audition selected pad",
    "at": [
-    "libraries/ui-sound-drums:48 p_btn(tip)"
+    "libraries/ui-sound-drums:49 p_btn(tip)"
    ]
   },
   {
@@ -9812,7 +9812,7 @@
    "id": "3c4d717526",
    "text": "PAD GAIN",
    "at": [
-    "libraries/ui-track-mix:268 map:label"
+    "libraries/ui-track-mix:271 map:label"
    ]
   },
   {
@@ -9885,7 +9885,7 @@
    "id": "3cba0a9009",
    "text": "Reset EQ flat",
    "at": [
-    "libraries/ui-track-mix:96 p_btn(tip)"
+    "libraries/ui-track-mix:97 p_btn(tip)"
    ]
   },
   {
@@ -10180,7 +10180,7 @@
    "id": "3efb78e51e",
    "text": " (click to cycle)",
    "at": [
-    "libraries/ui-prim:579 map:title"
+    "libraries/ui-prim:593 map:title"
    ]
   },
   {
@@ -11522,14 +11522,14 @@
    "id": "47b4d01b25",
    "text": " sound",
    "at": [
-    "libraries/ui-track-sound:172 p_menu(tip)"
+    "libraries/ui-track-sound:173 p_menu(tip)"
    ]
   },
   {
    "id": "47e364e8a7",
    "text": "Its sound, level and effects",
    "at": [
-    "libraries/ui-track-mix:303 p_btn(tip)"
+    "libraries/ui-track-mix:309 p_btn(tip)"
    ]
   },
   {
@@ -11852,9 +11852,9 @@
    "at": [
     "libraries/euro-voices:7 pot(label)",
     "libraries/euro:78 pot(label)",
-    "libraries/ui-sound-drums:55 map:label",
-    "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:196 map:label"
+    "libraries/ui-sound-drums:57 map:label",
+    "libraries/ui-track-mix:268 map:label",
+    "libraries/ui-track-sound:198 map:label"
    ]
   },
   {
@@ -11919,7 +11919,7 @@
    "id": "4a47bbcafe",
    "text": "Remove pad insert FX",
    "at": [
-    "libraries/ui-track-mix:216 p_btn(tip)"
+    "libraries/ui-track-mix:218 p_btn(tip)"
    ]
   },
   {
@@ -12039,8 +12039,8 @@
    "at": [
     "libraries/ui-desk-strips:65 map:title",
     "libraries/ui-desk-strips:108 map:title",
-    "libraries/ui-prim:297 map:title",
-    "libraries/ui-track-mix:274 map:title"
+    "libraries/ui-prim:311 map:title",
+    "libraries/ui-track-mix:278 map:title"
    ]
   },
   {
@@ -12077,7 +12077,7 @@
    "text": "KEYTRACK",
    "at": [
     "libraries/ui-sound-drums:41 map:label",
-    "libraries/ui-track-mix:170 map:label",
+    "libraries/ui-track-mix:172 map:label",
     "libraries/ui-track-sound:35 map:label"
    ]
   },
@@ -12403,7 +12403,7 @@
    "id": "4d6c67434f",
    "text": "Smart master oscilloscope",
    "at": [
-    "libraries/ui-desk-final:119 map:title"
+    "libraries/ui-desk-final:120 map:title"
    ]
   },
   {
@@ -13110,7 +13110,7 @@
    "id": "51cc2c5d47",
    "text": "Master ",
    "at": [
-    "libraries/ui-prim:297 map:title"
+    "libraries/ui-prim:311 map:title"
    ]
   },
   {
@@ -13832,7 +13832,7 @@
    "id": "56c104c38e",
    "text": "Click to cycle mode · Double-click to expand",
    "at": [
-    "libraries/ui-desk-final:119 map:title"
+    "libraries/ui-desk-final:120 map:title"
    ]
   },
   {
@@ -14760,7 +14760,7 @@
    "id": "5c61308e3b",
    "text": "Bypass pad insert FX",
    "at": [
-    "libraries/ui-track-mix:205 map:title"
+    "libraries/ui-track-mix:207 map:title"
    ]
   },
   {
@@ -14834,7 +14834,7 @@
    "id": "5cbb04b396",
    "text": "Reset ",
    "at": [
-    "libraries/ui-track-mix:281 p_btn(tip)"
+    "libraries/ui-track-mix:286 p_btn(tip)"
    ]
   },
   {
@@ -15175,7 +15175,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:183 p_btn(tip)"
+    "libraries/ui-track-sound:184 p_btn(tip)"
    ]
   },
   {
@@ -15790,7 +15790,7 @@
    "text": "Phase invert",
    "at": [
     "libraries/ui-desk-strips:35 p_btn(tip)",
-    "libraries/ui-track-mix:106 p_btn(tip)"
+    "libraries/ui-track-mix:108 p_btn(tip)"
    ]
   },
   {
@@ -16585,7 +16585,7 @@
    "id": "66a594f916",
    "text": "Glue Compressor",
    "at": [
-    "libraries/ui-desk-final:146 p_btn(tip)"
+    "libraries/ui-desk-final:149 p_btn(tip)"
    ]
   },
   {
@@ -17689,7 +17689,7 @@
    "id": "6c997245f4",
    "text": "Mute pad ",
    "at": [
-    "libraries/ui-track-mix:246 p_btn(tip)"
+    "libraries/ui-track-mix:248 p_btn(tip)"
    ]
   },
   {
@@ -17821,7 +17821,7 @@
    "id": "6d6a5e60be",
    "text": "Stereo Lissajous goniometer & phase",
    "at": [
-    "libraries/ui-desk-final:112 p_btn(tip)"
+    "libraries/ui-desk-final:113 p_btn(tip)"
    ]
   },
   {
@@ -19226,7 +19226,7 @@
    "id": "76679e03b5",
    "text": "Brickwall Limiter",
    "at": [
-    "libraries/ui-desk-final:147 p_btn(tip)"
+    "libraries/ui-desk-final:150 p_btn(tip)"
    ]
   },
   {
@@ -19241,14 +19241,14 @@
    "id": "76765967d3",
    "text": "Toggle ",
    "at": [
-    "libraries/ui-track-mix:280 p_btn(tip)"
+    "libraries/ui-track-mix:285 p_btn(tip)"
    ]
   },
   {
    "id": "7685db662c",
    "text": "Choose an insert effect for ",
    "at": [
-    "libraries/ui-track-mix:227 p_menu(tip)"
+    "libraries/ui-track-mix:229 p_menu(tip)"
    ]
   },
   {
@@ -20617,7 +20617,7 @@
    "id": "80511a1ce4",
    "text": "Track level meter",
    "at": [
-    "libraries/ui-prim:291 map:title"
+    "libraries/ui-prim:305 map:title"
    ]
   },
   {
@@ -21727,7 +21727,7 @@
    "id": "88555a04bf",
    "text": " — drag (Shift: fine, dbl-click: reset)",
    "at": [
-    "libraries/ui-prim:98 let tip"
+    "libraries/ui-prim:112 let tip"
    ]
   },
   {
@@ -22084,7 +22084,7 @@
    "text": "Toggle Track EQ",
    "at": [
     "libraries/ui-desk-strips:36 p_btn(tip)",
-    "libraries/ui-track-mix:95 p_btn(tip)"
+    "libraries/ui-track-mix:96 p_btn(tip)"
    ]
   },
   {
@@ -22799,7 +22799,7 @@
    "id": "8e46f38968",
    "text": "Drag in the cube for X and Y, and past its edge for Z",
    "at": [
-    "libraries/ui-prim:266 map:title"
+    "libraries/ui-prim:280 map:title"
    ]
   },
   {
@@ -24216,10 +24216,10 @@
    "text": "DRIVE",
    "at": [
     "libraries/euro-shapers:375 pot(label)",
-    "libraries/ui-sound-drums:57 map:label",
+    "libraries/ui-sound-drums:59 map:label",
     "libraries/ui-sound-src:92 map:label",
-    "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:198 map:label",
+    "libraries/ui-track-mix:270 map:label",
+    "libraries/ui-track-sound:200 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -24446,7 +24446,7 @@
    "text": "Wavecube",
    "at": [
     "libraries/step-compose:435 map:label",
-    "libraries/ui-prim:252 map:title"
+    "libraries/ui-prim:266 map:title"
    ]
   },
   {
@@ -25685,7 +25685,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:179 p_btn(tip)"
+    "libraries/ui-track-sound:180 p_btn(tip)"
    ]
   },
   {
@@ -27011,7 +27011,7 @@
    "id": "a7f7f33044",
    "text": " EQ flat",
    "at": [
-    "libraries/ui-track-mix:281 p_btn(tip)"
+    "libraries/ui-track-mix:286 p_btn(tip)"
    ]
   },
   {
@@ -27315,7 +27315,7 @@
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
-    "libraries/ui-sound-drums:47 p_menu(tip)"
+    "libraries/ui-sound-drums:48 p_menu(tip)"
    ]
   },
   {
@@ -28171,7 +28171,7 @@
    "id": "b02a36bf69",
    "text": "Solo pad ",
    "at": [
-    "libraries/ui-track-mix:247 p_btn(tip)"
+    "libraries/ui-track-mix:249 p_btn(tip)"
    ]
   },
   {
@@ -28284,7 +28284,7 @@
    "id": "b0c4a7c47d",
    "text": "Record, add a sound file, and edit the clips",
    "at": [
-    "libraries/ui-track-sound:175 p_btn(tip)"
+    "libraries/ui-track-sound:176 p_btn(tip)"
    ]
   },
   {
@@ -30830,7 +30830,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:194 p_menu(tip)"
+    "libraries/ui-track-sound:196 p_menu(tip)"
    ]
   },
   {
@@ -31354,7 +31354,7 @@
    "id": "c4a6a1258a",
    "text": "Toggle console drive automation",
    "at": [
-    "libraries/ui-desk-final:163 p_btn(tip)"
+    "libraries/ui-desk-final:167 p_btn(tip)"
    ]
   },
   {
@@ -31981,7 +31981,7 @@
    "id": "c91adac263",
    "text": "Toggle glue automation",
    "at": [
-    "libraries/ui-desk-final:161 p_btn(tip)"
+    "libraries/ui-desk-final:165 p_btn(tip)"
    ]
   },
   {
@@ -32181,7 +32181,7 @@
    "id": "ca59b702d1",
    "text": "PAD LEVEL",
    "at": [
-    "libraries/ui-sound-drums:58 map:label"
+    "libraries/ui-sound-drums:60 map:label"
    ]
   },
   {
@@ -32341,7 +32341,7 @@
    "id": "cb75463f29",
    "text": "Master L",
    "at": [
-    "libraries/ui-desk-final:122 map:title",
+    "libraries/ui-desk-final:123 map:title",
     "libraries/ui-tl-head:30 map:title"
    ]
   },
@@ -33648,7 +33648,7 @@
    "id": "d2c50d8d80",
    "text": "Toggle Master EQ",
    "at": [
-    "libraries/ui-desk-final:128 p_btn(tip)"
+    "libraries/ui-desk-final:129 p_btn(tip)"
    ]
   },
   {
@@ -33728,7 +33728,7 @@
    "id": "d34491e6cf",
    "text": "Console summing color",
    "at": [
-    "libraries/ui-desk-final:135 p_btn(tip)"
+    "libraries/ui-desk-final:137 p_btn(tip)"
    ]
   },
   {
@@ -35979,7 +35979,7 @@
    "id": "e0f704f066",
    "text": "Open expanded Oscilloscope & Analyzer",
    "at": [
-    "libraries/ui-desk-final:116 p_btn(tip)"
+    "libraries/ui-desk-final:117 p_btn(tip)"
    ]
   },
   {
@@ -35993,7 +35993,7 @@
    "id": "e11f0e3528",
    "text": "Choose pad filter model",
    "at": [
-    "libraries/ui-track-mix:163 p_menu(tip)"
+    "libraries/ui-track-mix:165 p_menu(tip)"
    ]
   },
   {
@@ -37151,7 +37151,7 @@
    "id": "e814675ba0",
    "text": "Master R",
    "at": [
-    "libraries/ui-desk-final:123 map:title",
+    "libraries/ui-desk-final:124 map:title",
     "libraries/ui-tl-head:31 map:title"
    ]
   },
@@ -37547,7 +37547,7 @@
    "text": ". Next: ",
    "at": [
     "libraries/ui-track-mix:67 p_btn(tip)",
-    "libraries/ui-track-mix:214 p_btn(tip)"
+    "libraries/ui-track-mix:216 p_btn(tip)"
    ]
   },
   {
@@ -37707,7 +37707,7 @@
    "id": "eb7dc58621",
    "text": "Audition ",
    "at": [
-    "libraries/ui-track-mix:245 p_btn(tip)"
+    "libraries/ui-track-mix:247 p_btn(tip)"
    ]
   },
   {
@@ -39056,9 +39056,9 @@
    "id": "f453c2f4a4",
    "text": "RESONANCE",
    "at": [
-    "libraries/ui-sound-drums:56 map:label",
-    "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:197 map:label"
+    "libraries/ui-sound-drums:58 map:label",
+    "libraries/ui-track-mix:269 map:label",
+    "libraries/ui-track-sound:199 map:label"
    ]
   },
   {
@@ -39545,7 +39545,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:178 p_btn(tip)"
+    "libraries/ui-track-sound:179 p_btn(tip)"
    ]
   },
   {
@@ -40307,7 +40307,7 @@
    "text": "Mode: ",
    "at": [
     "libraries/ui-track-mix:67 p_btn(tip)",
-    "libraries/ui-track-mix:214 p_btn(tip)"
+    "libraries/ui-track-mix:216 p_btn(tip)"
    ]
   },
   {
@@ -40668,7 +40668,7 @@
    "id": "fe6b6d5b3d",
    "text": "Freeze scope snapshot",
    "at": [
-    "libraries/ui-desk-final:115 p_btn(tip)"
+    "libraries/ui-desk-final:116 p_btn(tip)"
    ]
   },
   {
@@ -40821,8 +40821,8 @@
    "id": "ff7f7faaf7",
    "text": "Reset master mix to defaults",
    "at": [
-    "libraries/ui-desk-final:164 p_btn(tip)",
-    "libraries/ui-desk-final:167 p_btn(tip)"
+    "libraries/ui-desk-final:168 p_btn(tip)",
+    "libraries/ui-desk-final:171 p_btn(tip)"
    ]
   },
   {

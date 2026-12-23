@@ -106,6 +106,19 @@ function cube(o) {
 /** called each frame by a page that has cubes: those on it follow the engine */
 const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was) cubes.delete(e); } };
 /** the control for a setting. o as for knob(), with k its key; o.shape, o.size, o.hue and o.icon say otherwise */
-const control = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
-root.S88Controls = { control, bar, pad, cube, follow, look, HUES, ICONS };
+const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
+/** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
+const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
+const JOBS = { level: 'Level', tone: 'Tone', pitch: 'Pitch', time: 'Time', space: 'Space', grit: 'Dirt', move: 'Movement', voice: 'Voice', plain: 'Options' }, FEW = 6;
+/** a set of controls under a title. More than six are divided into labelled modules: by map (key: module) where it says, else
+ *  by what each is for. A module of one goes in with the others of one */
+function modules(title, kids, map = {}) {
+  kids = kids.filter(Boolean); if (!kids.length) return null;
+  const set = (t, l) => h('section', { class: 'pc-mod' }, t && h('h4', null, t), h('div', { class: 'kn' }, l)); if (kids.length <= FEW) return set(title, kids);
+  let by = new Map(); for (const e of kids) { const f = e.pcFor || {}, n = map[f.k] || JOBS[f.hue] || 'Options'; by.set(n, (by.get(n) || []).concat(e)); }
+  const lone = [...by].filter(([, l]) => l.length < 2); if (lone.length > 1) { lone.forEach(([n]) => by.delete(n)); const n = by.has('Options') ? 'Options' : 'More'; by.set(n, (by.get(n) || []).concat(lone.flatMap(q => q[1]))); }
+  if (by.size < 2) return set(title, kids);
+  return h('section', { class: 'pc-mods', role: 'group', 'aria-label': title || null }, title && h('h3', null, title), h('div', null, [...by].map(([n, l]) => set(n, l))));
+}
+root.S88Controls = { modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(window);

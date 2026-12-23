@@ -128,7 +128,6 @@
 .dl-prog-w { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 4px 9px; font: 400 11.5px/1.25 var(--sans); } .dl-prog-w b { font: 700 13px var(--mono); }
 .dl-prog:hover, .dl-try:hover, .dl-kind:hover, .dl-fx:hover { background: var(--rec); }
 .dl-ks { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; min-width: 0; }
-.dl-delay { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding: 0 12px; border: solid var(--line); border-width: 0 1px; } .dl-delay-t { align-self: center; font: 700 11px var(--mono); }
 .dl-ks.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; align-items: start; gap: 6px 2px; }
 .dl-pics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .dl-pic { margin: 0; min-width: 0; border: var(--b2); background: var(--surf); }
@@ -250,3 +249,5 @@
 .dl-hole { width: 28px; height: 28px; padding: 0; border: var(--b2); border-radius: 50%; background: var(--surf); cursor: pointer; }
 .dl-hole:hover { background: var(--rec); } .dl-hole.on { background: var(--dl); } .dl-hole.at { outline: 2px solid var(--ink); outline-offset: 1px; }
 .is-machine > :not(.dl-plate) { filter: grayscale(1); }
+
+.dl-mod { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 7px; background: var(--paper-2, #F1EFE8); border-radius: 3px; min-width: 0; } .dl-mod-t { font: 700 11px var(--mono); } .dl-mod .dl-ks { flex: 1; justify-content: space-around; }

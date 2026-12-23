@@ -8446,3 +8446,24 @@ html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A
   .doc-step-cells > *, .doc-grid button { height: 30px; }
 }
 .doc-cell [hidden] { display: none; }
+
+/* a module's name (docs/HIG.md, Modules) */
+.raw-mod-lbl {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.raw-inline-sliders:has(> .raw-mod-lbl) {
+  grid-template-rows: 14px;
+}
+
+.raw-inline-sliders > .raw-mod-lbl {
+  grid-column: 1 / -1;
+}

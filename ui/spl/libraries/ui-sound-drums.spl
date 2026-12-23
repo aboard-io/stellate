@@ -30,8 +30,8 @@ def _render_drum_sound_bay(tr, ti, col, ctx)
     let d_key = round(cur_p.keytrack ?? 30)
     let d_fenv_svg = d_fenv_mseg ? _raw_mseg_svg(ti, pad_i, d_menv, "#F07C00", cur_p, 4) : _raw_adsr_svg(ti, pad_i, {a: d_fa, d: d_fd, s: d_fs, r: d_fr}, "#F07C00", cur_p, 4)
     let d_fenv_bay = p_el("div", "raw-env-bay raw-fenv-bay", [
+      p_mod("FILTER OVER TIME"),
       p_el("div", "raw-cluster", [
-        p_txt("span", "raw-env-tag flt", "FLT"),
         p_btn("", "ADSR", not d_fenv_mseg, "amber", "Pad filter ADSR envelope", {do: "snd_env_toggle_mseg", track: ti, pad: pad_i, env: 4, mode: "adsr"}),
         p_btn("", "MSEG", d_fenv_mseg, "amber", "Switch pad filter envelope to MSEG", {do: "snd_env_toggle_mseg", track: ti, pad: pad_i, env: 4, mode: "mseg"})
       ]),
@@ -43,6 +43,7 @@ def _render_drum_sound_bay(tr, ti, col, ctx)
     ])
     return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, [
       p_el("div", "raw-inline-cell", [
+        p_mod("SOUND"),
         _sound_kind_btns(tr, ti),
         p_menu("drums", _raw_preset_lbl(tr), "track_inst", {track: ti}, false, "amber", "Pick Drum Kit"),
         p_btn("play", "HIT PAD", false, "green", "Audition selected pad", {do: "preview_note", track: ti, pitch: pad_i, ms: 260}),
@@ -50,6 +51,7 @@ def _render_drum_sound_bay(tr, ti, col, ctx)
       ]),
       p_el("div", "raw-drum-pads", pad_btns),
       p_el("div", "raw-inline-sliders drum-6", [
+        p_mod("HIT"),
         p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_pad_whole", what: "tune", track: ti, pad: pad_i, quiet: true}, {col: col, def: 0}),
         p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_pad_whole", what: "decay", track: ti, pad: pad_i, quiet: true}, {col: col, fmt: "time", def: 220}),
         p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pad_i, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 110, mod: {track: ti, pad: pad_i, dst: "CUTOFF"}}),

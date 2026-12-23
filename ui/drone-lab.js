@@ -264,6 +264,8 @@ const midline = (g, w, h) => { g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; g.beg
 function sets(parent, name, list, value, at, pick) {
   const p = L.picker(name, list.map(n => ({ id: n, name: n.replace(' CUBE', ''), paint: (g, w, h) => { midline(g, w, h); waveOf(g, w, h, n, at(), '#111', 1.4, 1); } })), value, pick, { cls: 'dl-sets' }); parent.append(p); return p;
 }
+/** a module: a few knobs under their name */
+const mod = (parent, name, cls) => { const s = el(parent, 'div', 'dl-mod ' + (cls || '')); s.setAttribute('role', 'group'); s.setAttribute('aria-label', name); el(s, 'b', 'dl-mod-t', name); return el(s, 'div', 'dl-ks'); };
 const section = (parent, name, cls) => { const s = el(parent, 'section', 'raw-card dl-sec ' + (cls || '')); s.setAttribute('aria-label', name); const h = el(s, 'div', 'dl-sec-h'); el(h, 'h3', 'raw-card-title', name); s.head = h; return s; };
 
 // ============================================================================ the LFOs
@@ -332,8 +334,8 @@ function voiceCard(parent, k) {
   for (const [key, name, tone] of [['mute', 'MUTE', ' t-red'], ['solo', 'SOLO', ' t-amber']]) { const b = btn(top, 'p-btn' + tone + (v[key] ? ' active' : ''), name, name + ' voice ' + (k + 1), () => { v[key] = v[key] ? 0 : 1; push(); draw(); }); b.setAttribute('aria-pressed', !!v[key]); b.dataset.key = key + k; }
   { const at = () => [v.x / 127, v.y / 127, v.z / 127]; sets(card, 'Voice ' + (k + 1) + ' waves', D.CUBES, v.cube, at, n => { v.cube = n; c.again(); push(); });
   const xyz = []; const c = cube(card, { label: 'Voice ' + (k + 1) + ' wave', color, get: at, set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); xyz.forEach(x => x.sync()); }, live: () => { const n = now(); return n && s.routes.some(r => r.to.startsWith(id + '.') && 'xyz'.includes(r.to.slice(3))) ? n.cube[k].slice() : null; }, pane: wavePane(v) });
-  const three = el(card, 'div', 'dl-ks three'); for (const q of ['x', 'y', 'z']) xyz.push(knob(three, id + '.' + q, { color, label: q.toUpperCase(), done: () => c.again() })); }
-  const a = el(card, 'div', 'dl-ks three'); for (const q of ['ratio', 'fine', 'level', 'pan', 'noise']) knob(a, id + '.' + q, { color, cls: q === 'pan' && v.orbit ? 'idle' : '', done: q === 'ratio' || q === 'fine' ? () => { if (lab.ruler) lab.ruler(); } : undefined });
+  const three = mod(card, 'PLACE IN THE CUBE', 'three'); for (const q of ['x', 'y', 'z']) xyz.push(knob(three, id + '.' + q, { color, label: q.toUpperCase(), done: () => c.again() })); }
+  const pit = mod(card, 'PITCH'), lev = mod(card, 'LEVEL', 'three'); for (const q of ['ratio', 'fine', 'level', 'pan', 'noise']) knob(q === 'ratio' || q === 'fine' ? pit : lev, id + '.' + q, { color, cls: q === 'pan' && v.orbit ? 'idle' : '', done: q === 'ratio' || q === 'fine' ? () => { if (lab.ruler) lab.ruler(); } : undefined });
   tint(card, id + '.color', v);
 }
 // the tuning laid out, low to high: every pitch in it a tick, the piano's keys along the foot, and the four voices to drag
@@ -662,10 +664,10 @@ function draw() {
   const plain = lab.view === 'machine' && root.S88DroneMachine; // (the machine has all of this on its plate)
   if (!plain) set.append(L.group('Note', L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group('Octave', L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
   const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
-  if (!plain) { const ks = el(set, 'div', 'dl-ks dl-master'); knob(ks, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(ks, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl'); knob(ks, 'drive');
-  const d = el(ks, 'div', 'dl-delay'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) }; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Delay'); el(d, 'b', 'dl-delay-t', 'DELAY');
+  if (!plain) { const ks = el(set, 'div', 'dl-ks dl-master'); const go = mod(ks, 'CHANGES'); knob(go, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(go, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl');
+  const d = mod(ks, 'DELAY'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
   knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => { s.delay.div = s.delay.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
-  for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); for (const q of ['space', 'level']) knob(ks, q); }
+  for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); const out = mod(ks, 'OUT'); for (const q of ['drive', 'space', 'level']) knob(out, q); }
   lab.pics = null; if (lab.view === 'machine' && root.S88DroneMachine) { machine(wrap); wrap.classList.add('is-machine'); } else {
   pictures(wrap); travel(wrap); lfos(wrap);
   const v = section(wrap, 'VOICES'); tuning(v); const four = el(v, 'div', 'dl-voices'); for (let k = 0; k < 4; ++k) voiceCard(four, k);

@@ -173,7 +173,12 @@ One family (`ui/hw-controls.js`, `ui/hw-controls.css`), on every rack, lab and S
 **Which.** A **knob** for one setting turned by ear: a frequency, a resonance, a drive, a pan. A **slider** when the
 eye compares values, or reads a place: an envelope's four times together, a mixer's levels, a filter's bands, a row of
 steps, a crossfader. A **switch** for two states. In rows and lists, where there is no room for either, the **bar**
-(`p_slider`), with its name and value inside it. Do not mix knobs and sliders inside one group.
+(`p_slider`), with its name and value inside it. In the DAW and on the surface, a control's shape, colour and
+picture come from its job ([DAW.md](DAW.md)), so a group may hold a knob and a slider.
+
+**Modules.** More than six controls together are divided into modules, each with a name of its own that says what the
+module does: Pitch, Copies, Vibrato. Six is the most in one that has no reason to be longer. A long row that is one
+thing (steps, partials, bands, a mixer's strips) is one module. `S88Controls.modules(title, controls, map)` does it.
 
 **The drawing.** Flat: a cap, one line on it, and the travel in a ring (a slot) outside it. The line says where; the
 ring's colour says how much. A knob turns 270 degrees. A value that goes both ways has a mark at zero and is lit from

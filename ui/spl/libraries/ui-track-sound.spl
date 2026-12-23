@@ -5,9 +5,9 @@ def _render_sound_env_bays(ti, col, pch, n9_op, op_env, is_mseg, atk_v, dec_v, s
   let env_block = none
   if is_mseg
     env_block = p_el("div", "raw-env-bay", [
+      p_mod("LEVEL OVER TIME"),
       p_el("div", "raw-cluster", [
         p_icon("env", 13),
-        p_txt("span", "raw-env-tag", "AMP"),
         p_btn("", "ADSR", false, "blue", "Switch to ADSR envelope", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: n9_op, mode: "adsr"}),
         p_btn("", "MSEG", true, "amber", "MSEG breakpoint envelope", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: n9_op, mode: "mseg"}),
         p_btn("", "PLK", false, "", "Pluck MSEG preset", {do: "snd_mseg_preset", track: ti, pad: 0, env: n9_op, kind: "pluck"}),
@@ -19,9 +19,9 @@ def _render_sound_env_bays(ti, col, pch, n9_op, op_env, is_mseg, atk_v, dec_v, s
   else
     let adsr_env = {a: atk_v, d: dec_v, s: sus_v, r: rel_v}
     env_block = p_el("div", "raw-env-bay", [
+      p_mod("LEVEL OVER TIME"),
       p_el("div", "raw-cluster", [
         p_icon("env", 13),
-        p_txt("span", "raw-env-tag", "AMP"),
         p_btn("", "ADSR", true, "blue", "ADSR envelope", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: n9_op, mode: "adsr"}),
         p_btn("", "MSEG", false, "amber", "Switch to interactive MSEG curve", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: n9_op, mode: "mseg"})
       ]),
@@ -37,9 +37,9 @@ def _render_sound_env_bays(ti, col, pch, n9_op, op_env, is_mseg, atk_v, dec_v, s
   let fenv_block = none
   if fenv_is_mseg
     fenv_block = p_el("div", "raw-env-bay raw-fenv-bay", [
+      p_mod("FILTER OVER TIME"),
       p_el("div", "raw-cluster", [
         p_icon("env", 13),
-        p_txt("span", "raw-env-tag flt", "FLT"),
         p_btn("", "ADSR", false, "amber", "Switch filter envelope to ADSR", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: 4, mode: "adsr"}),
         p_btn("", "MSEG", true, "amber", "Filter MSEG breakpoint envelope", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: 4, mode: "mseg"}),
         p_btn("", "PLK", false, "", "Pluck filter MSEG preset", {do: "snd_mseg_preset", track: ti, pad: 0, env: 4, kind: "pluck"}),
@@ -52,9 +52,9 @@ def _render_sound_env_bays(ti, col, pch, n9_op, op_env, is_mseg, atk_v, dec_v, s
   else
     let fadsr_env = {a: fatk_v, d: fdec_v, s: fsus_v, r: frel_v}
     fenv_block = p_el("div", "raw-env-bay raw-fenv-bay", [
+      p_mod("FILTER OVER TIME"),
       p_el("div", "raw-cluster", [
         p_icon("env", 13),
-        p_txt("span", "raw-env-tag flt", "FLT"),
         p_btn("", "ADSR", true, "amber", "Filter ADSR envelope", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: 4, mode: "adsr"}),
         p_btn("", "MSEG", false, "amber", "Switch filter envelope to interactive MSEG curve", {do: "snd_env_toggle_mseg", track: ti, pad: 0, env: 4, mode: "mseg"})
       ]),
@@ -168,6 +168,7 @@ def _render_row_sound(tr, ti, col, ctx)
   end
   let icons = {AUDIO: "wave", VOICE: "voice"}
   let cell_ch = [
+    p_mod("SOUND"),
     _sound_kind_btns(tr, ti),
     p_menu(icons[kind] ?? _raw_mode_icon(tr.mode), _raw_preset_lbl(tr), "track_inst", {track: ti}, false, "", "Pick a " + kind + " sound")
   ]
@@ -189,8 +190,9 @@ def _render_row_sound(tr, ti, col, ctx)
 
   let kids = [
     p_el("div", "raw-inline-cell", cell_ch),
-    src_bay,
+    kind == "NEURON" ? src_bay : p_named(src_bay, kind == "CUBE" ? "WAVE CUBE" : kind),
     p_el("div", "raw-flt-bay", [
+      p_mod("FILTER AND DRIVE"),
       p_menu("filter", flt_lbl, "filter_pick", {track: ti, pad: 0}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose filter model"),
       p_el("div", "raw-flt-knobs", [
         p_knob("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, name: "CUTOFF", def: 100, route: {track: ti, pad: 0, dst: "CUTOFF"}}),

@@ -22,6 +22,20 @@ def p_txt(tag, cls, text_val)
   return {t: tag, c: cls, txt: str(text_val)}
 end
 
+# a module's name, over its controls (docs/HIG.md, Modules)
+def p_mod(name)
+  return p_txt("span", "raw-mod-lbl", name)
+end
+
+# the same node with a name over what is in it
+def p_named(node, name)
+  let kids = [p_mod(name)]
+  for k in node.ch
+    push(kids, k)
+  end
+  return p_el(node.t, node.c, kids)
+end
+
 def p_svg_el(tag, attrs, ch)
   return {t: tag, svg: true, a: attrs, ch: ch}
 end

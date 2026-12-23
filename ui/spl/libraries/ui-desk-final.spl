@@ -104,6 +104,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
       p_el("div", "raw-final-desk", strips),
       p_el("div", "raw-final-master-rack", [
         p_el("div", "raw-final-group raw-scope-bay", [
+          p_mod("SCOPE"),
           p_el("div", "raw-scope-hdr", [
             p_el("div", "raw-cluster raw-scope-modes", [
               p_btn("", "DUAL", (st.scope_mode ?? "dual") == "dual", "cyan", "Waveform + log spectrum", {do: "scope_mode", mode: "dual"}),
@@ -123,14 +124,15 @@ def render_raw_final_mix_row(song_d, st, ctx)
           p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "R", style: "background:#00A859"}, [])], {title: "Master R"})
         ]),
         p_el("div", "raw-final-group raw-eq-bay master", [
+          p_mod("MASTER TONE"),
           p_el("div", "raw-cluster", [
-            p_txt("span", "raw-grp-lbl", "MASTER EQ"),
             p_btn("", meq_on ? "ON" : "OFF", meq_on, "cyan", "Toggle Master EQ", {do: "mix_master_eq_toggle"}),
             p_btn("", "FLAT", false, "", "Reset Master EQ flat", {do: "mix_master_eq_flat"})
           ]),
           _raw_eq_svg("master", meq, "#0099CC", -2)
         ]),
         p_el("div", "raw-final-group", [
+          p_mod("DESK, TAPE AND BASS"),
           p_el("div", "raw-cluster", [
             p_btn("", "CONSOLE", mx.consoleOn != false, "amber", "Console summing color", {do: "mix_toggle_bus", field: "consoleOn"}),
             p_btn("", "MONO", mx.monoBass == true, "blue", "Mono Bass Crossover", {do: "mix_toggle_bus", field: "monoBass"})
@@ -142,6 +144,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
           ])
         ]),
         p_el("div", "raw-final-group", [
+          p_mod("LOUDNESS AND BITS"),
           p_el("div", "raw-cluster", [
             p_btn("", "COMP", mx.comp == true, "amber", "Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
             p_btn("", "LIMIT", mx.limiter == true, "red", "Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"}),
@@ -155,6 +158,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
           ])
         ]),
         p_el("div", "raw-final-group raw-final-out-grp", [
+          p_mod("OUT"),
           p_slider("OUTPUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#00A859", def: 85, cls: "raw-final-out master-vol-isl", mod: {track: -2, pad: 0, dst: "MASTER OUTPUT"}}),
           p_el("div", "raw-strip-auto", desk_full ? [
             p_btn("", "A:OUT", _raw_has_auto(song_d, "master", 0, "master"), "green", "Toggle master output automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "master"}),
