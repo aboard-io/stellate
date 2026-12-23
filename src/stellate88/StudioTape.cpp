@@ -62,6 +62,40 @@ void tapeFromJson(Song& s, const Json& j) {
         q.period = part(e, "period", 4, 0.2, 120);
         q.swing = part(e, "swing", 3, 0, 8);
     }
+    // ---- loudspeakers and microphones round it (TapeAir.h): where they stand, as the commands found it on the ground
+    const Json& a = j["air"];
+    if (!a.isObject()) return;
+    AirSettings& air = t.air;
+    constexpr double far = 100000;
+    air.amp = part(a, "amp", 0, 0, 100) / 100;
+    air.hear = part(a, "hear", 0, 0, 100) / 100;
+    air.echo = part(a, "echo", 50, 0, 100) / 100;
+    for (int k = 0; k < airSpeakers; ++k) {
+        const Json& e = a["speakers"][size_t(k)];
+        if (!e.isObject()) continue;
+        AirSpeaker& q = air.speakers[k];
+        q.on = true;
+        q.x = part(e, "x", 0, -far, far); q.y = part(e, "y", 0, -far, far); q.z = part(e, "z", 0, -far, far);
+        q.turn = part(e, "turn", 0, 0, 360) / 360;
+        q.level = part(e, "level", 50, 0, 100) / 100;
+        for (int m = 0; m < airMics; ++m) q.over[m] = float(std::clamp(e["over"][size_t(m)].num(0), 0., far));
+    }
+    for (int k = 0; k < airMics; ++k) {
+        const Json& e = a["mics"][size_t(k)];
+        if (!e.isObject()) continue;
+        AirMic& q = air.mics[k];
+        q.on = true;
+        q.x = part(e, "x", 0, -far, far); q.y = part(e, "y", 0, -far, far); q.z = part(e, "z", 0, -far, far);
+        q.level = part(e, "level", 50, 0, 100) / 100;
+    }
+    for (int k = 0; k < airFaces; ++k) {
+        const Json& e = a["faces"][size_t(k)];
+        if (!e.isObject()) continue;
+        AirFace& q = air.faces[k];
+        q.x = part(e, "x", 0, -far, far); q.y = part(e, "y", 0, -far, far); q.z = part(e, "z", 0, -far, far);
+        q.turn = part(e, "turn", 0, 0, 360) / 360;
+        q.size = part(e, "size", 0, 0, 1);
+    }
 }
 
 // how long the path is, in centimetres of tape: song.tapeTable.cm, as the page measures it (a song without: by `secs`)

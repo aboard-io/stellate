@@ -1511,7 +1511,7 @@ std::string Studio::statusJson(bool withTape) const {
         put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b[40]; std::snprintf(b, sizeof b, ",\"pos\":%.10g", t.pos); o += b; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
         o += ",\"dry\":"; o += t.dry ? "true" : "false";
         const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char b[32]; std::snprintf(b, sizeof b, "%.5g", double(v[i])); o += b; } o += ']'; };
-        row("heads", t.heads, tapeHeads); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m); }
+        row("heads", t.heads, tapeHeads); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m); }
         o += ",\"tape\":"; const Json tp = tableTape(); o += tp.isObject() ? tp.dump() : "null";
     }
     o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)

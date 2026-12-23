@@ -10,6 +10,7 @@
 // stood. Both on the audio thread, no allocation: a reel's memory is made by whoever hands it over. Pure:
 // tests/s88tape.cpp drives it with no engine.
 #pragma once
+#include "TapeAir.h"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -51,6 +52,7 @@ struct TableSettings {
     uint32_t seed = 88;
     TapeHead heads[tapeHeads];
     TapeThing things[tapeThings];
+    AirSettings air;        // loudspeakers and microphones round it (TapeAir.h; none: as if they were not there)
 };
 
 // What a place sounds of: the recording itself, nothing, or what a head wrote over it here (TapeReel::mag). Bark and magnets
@@ -139,6 +141,7 @@ struct TapeStatus {
     double pos = 0;
     float done = 0, input = 0, peak = 0, left = 1, later = 0; // left: the oxide left of all there was
     float heads[tapeHeads] = {}, turns[tapeThings] = {}, swings[tapeThings] = {}, taking[tapeThings] = {};
+    float speakers[airSpeakers] = {}, mics[airMics] = {}; // the peaks in the air
     bool dub = false, dry = false;
 };
 
@@ -158,7 +161,7 @@ public:
     void status(TapeStatus& out) const;
     const TapeReel* current() const { return reel; }
     std::atomic<TapeReel*> holds { nullptr }, waits { nullptr }; // (what the audio thread still has)
-    bool active() const { return reel != nullptr || next != nullptr; }
+    bool active() const { return reel != nullptr || next != nullptr || air.busy(); }
     // the tape in `bins` parts of 5 bytes: oxide left and right, roughness, dirt, level (0..255)
     void map(int bins, uint8_t* out, double from = 0, double to = 1) const; // (of the reel from one place to another, 0..1)
     // the height of a bark round its log, 0..1, `side` 0 or 1
@@ -199,6 +202,9 @@ private:
     double stoodWas[tapeHeads] = {};
     bool stoodOk[tapeHeads] = {};
     float dc[2][2] = {}, inWas[2] = {};
+    TapeAir air;
+    bool aired = false; // the microphones have something for this block's record head
+    void breathe(const Ctx& c, const TableSettings& s, bool on, float* outL, float* outR);
     struct Reader {
         long base = -1; // the place of v[1]
         float v[4][2] = {}, air[4][2] = {}; // the signal, and the hiss and ticks beside it
