@@ -538,7 +538,9 @@ PDC belongs to the engine, not the song. `mix.pdc` turns it off and on, and it i
 
 | insert | its latency |
 |---|---|
-| LIMITER | its LOOK, 0.5 to 5 ms |
+| LIMITER | its LOOK, 0.5 to 5 ms, and 15 samples |
+| DRIVE, EXCITER, MULTIMODE with a DRIVE | 4 samples (2 over 50 kHz): the filters of its oversampling |
+| FUZZ | 7 samples (4 over 50 kHz): two of them |
 | USER | the length of its spectral frame, if it has one, and any delay the program declares |
 | every other insert | 0 |
 

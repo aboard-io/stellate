@@ -21,6 +21,7 @@ inline d4 floor(d4 x) { return __builtin_elementwise_floor(x); }
 inline d4 abs(d4 x) { return __builtin_elementwise_abs(x); }
 inline f4 abs(f4 x) { return __builtin_elementwise_abs(x); }
 inline d4 round(d4 x) { return __builtin_elementwise_round(x); } // half away from zero, as std::round
+inline d4 sqrt(d4 x) { return __builtin_elementwise_sqrt(x); }
 inline f4 sqrt(f4 x) { return __builtin_elementwise_sqrt(x); }
 inline f4 tof(d4 x) { return __builtin_convertvector(x, f4); }   // float(x)
 inline d4 tod(f4 x) { return __builtin_convertvector(x, d4); }   // double(x)
@@ -42,4 +43,32 @@ inline bool all(i4 m) { return (m[0] & m[1] & m[2] & m[3]) != 0; }
 } // namespace s88
 #else
 #define S88_SIMD 0
+#include <cmath>
+namespace s88 {
+namespace simd { // four lanes a lane at a time: what Shaper.h needs, for a compiler without the vector extensions
+template <class T> struct four {
+    T v[4];
+    T operator[](int i) const { return v[i]; }
+};
+typedef four<float> f4;
+typedef four<double> d4;
+typedef four<bool> m4;
+#define S88_LANES(R, E) { R r {}; for (int i = 0; i < 4; ++i) r.v[i] = (E); return r; }
+#define S88_FOUR(op) \
+    template <class T> inline four<T> operator op(four<T> a, four<T> b) S88_LANES(four<T>, a.v[i] op b.v[i]) \
+    template <class T> inline four<T> operator op(four<T> a, double b) S88_LANES(four<T>, a.v[i] op T(b)) \
+    template <class T> inline four<T> operator op(double a, four<T> b) S88_LANES(four<T>, T(a) op b.v[i])
+S88_FOUR(+) S88_FOUR(-) S88_FOUR(*) S88_FOUR(/)
+template <class T> inline four<T> operator-(four<T> a) S88_LANES(four<T>, -a.v[i])
+template <class T> inline m4 operator<(four<T> a, double b) S88_LANES(m4, a.v[i] < T(b))
+template <class T> inline m4 operator>(four<T> a, double b) S88_LANES(m4, a.v[i] > T(b))
+template <class T> inline four<T> sel(m4 m, four<T> a, four<T> b) S88_LANES(four<T>, m.v[i] ? a.v[i] : b.v[i])
+template <class T> inline four<T> abs(four<T> a) S88_LANES(four<T>, std::fabs(a.v[i]))
+template <class T> inline four<T> sqrt(four<T> a) S88_LANES(four<T>, std::sqrt(a.v[i]))
+inline f4 tof(d4 a) S88_LANES(f4, float(a.v[i]))
+inline d4 tod(f4 a) S88_LANES(d4, double(a.v[i]))
+#undef S88_FOUR
+#undef S88_LANES
+} // namespace simd
+} // namespace s88
 #endif

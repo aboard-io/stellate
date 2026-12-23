@@ -134,7 +134,8 @@ int insertPackFx(int t) {
 }
 // ---- what an effect costs (docs/STELLATE88.md 22.8), in cycles a sample. Each program's price is three
 // times what the engine measures it takes, in ns a stereo sample on one core of an M-series Mac (tests/s88fxchain.cpp
-// prints both), to the nearest 4: the work in proportion.
+// prints both), to the nearest 4: the work in proportion. (DRIVE, FUZZ, EXCITER and MULTIMODE's DRIVE keep the price they had
+// before Shaper.h made them clean: 75 to 170 ns now. At their true price a song would lose inserts it has.)
 const int FX_COST[FX_COUNT] = {
     0,   // OFF
     196, // HALL: pre-delay, eight diffusers, eight modulated lines and their allpasses, the matrix, the absorption

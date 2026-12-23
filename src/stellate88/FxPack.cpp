@@ -504,6 +504,7 @@ void Resonator::process(const float* p, const float* inL, const float* inR, floa
 // ============================================================================ the insert-only programs
 void PackInsert::prepare(double rate, std::vector<int16_t>* r) {
     sr = rate;
+    exBend.prepare(sr);
     ring = r;
     for (auto& v : vib) v.init(size_t(sr * 0.016));
     wk = float(1 - s88m::exp(-1 / (0.01 * sr)));
@@ -514,7 +515,7 @@ void PackInsert::reset() {
     wahF.reset(); wahEnv = 0;
     trPh = 0; trPhOff = 0; trLastBeats = -1; trLp[0] = trLp[1] = 0;
     for (auto& v : vib) v.clear();
-    exHp1.reset(); exHp2.reset(); exHz = -1;
+    exHp1.reset(); exHp2.reset(); exHz = -1; exBend.reset(); exThru = 0;
     for (auto& b : fmt) b.reset();
     fmtPos = fmtQ = fmtSz = -1;
     dsHp.reset(); dsDet.reset(); dsHz = -1; dsEnv = 0; dsGr = 0;
@@ -627,14 +628,15 @@ void PackInsert::exciter(const float* p, float* L, float* R, int n, float wt, fl
     for (int i = 0; i < n; ++i) {
         const float drive = 1 + 9 * u01(gl.at(1, i)), amt = 0.6f * u01(gl.at(2, i)), col = u01(gl.at(3, i));
         wet += (wt - wet) * wk;
-        float* io[2] = { &L[i], &R[i] };
-        for (int ch = 0; ch < 2; ++ch) {
-            const float x = *io[ch], h = float(exHp1.run(x, ch)) * drive * 3;
-            const float nl = (1 - col) * softSat(h) + col * (h * h / (1 + h * h)) * 1.5f;
-            const float y = x + float(exHp2.run(nl, ch)) * amt * 0.5f;
-            *io[ch] = x + (y - x) * wet;
-        }
+        exThru += ((wt > 0 ? 1.f : 0.f) - exThru) * wk;
+        const float x[2] = { L[i], R[i] };
+        float h[2], nl[2], dry[2], out[2];
+        for (int ch = 0; ch < 2; ++ch) h[ch] = float(exHp1.run(x[ch], ch));
+        exBend.run(curve::Excite { 1.0 - double(col), 1.5 * double(col) }, h, x, double(drive) * 3, 0, nl, dry);
+        for (int ch = 0; ch < 2; ++ch) out[ch] = x[ch] + (dry[ch] - x[ch]) * exThru + float(exHp2.run(nl[ch], ch)) * amt * 0.5f * wet;
+        L[i] = out[0]; R[i] = out[1];
     }
+    exBend.flush();
 }
 
 // FORMANT: three band-passes on the singing voice's vowels (Peterson and Barney's averages, the choir's VOWEL_ARC: EE,

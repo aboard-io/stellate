@@ -1,6 +1,7 @@
 // DSP-88: the insert on every track (before its level and sends), the track strip (level, pan, mute, sends,
 // smoothed so nothing clicks). (The master STUTTER is REMIX's, Remix.h.) Memory is allocated in prepare(); process() does not allocate.
 #pragma once
+#include "Shaper.h"
 #include "Fx.h"
 #include "FxPack.h"
 #include "FxLib.h"
@@ -55,7 +56,8 @@ constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 
 // ---- PDC (section 69): an insert's latency, in samples: how late its output is against its input. Every native type
 // is 0 (its delays, where it has them, are its sound: a DOUBLER's take, an echo, a pitch shifter's window) but the
-// LIMITER (section 71), whose look-ahead delays the track in place, dry and wet. A USER
+// LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
+// EXCITER, MULTIMODE with a DRIVE), late by its filters (Shaper.h). A USER
 // program's is its machine's (microLatency). The engine reads it from the slot before the block, to line the paths up.
 // microLatency: the program's own report (verify's Prog::latency: an IFFT's frame; CONV none) and its declared delay
 // (Prog::late, at the slot's knobs: mc::lateSamples)
@@ -188,7 +190,9 @@ private:
     // FUZZ: the coupling high-passes, each stage's low-pass, the tone stack's two paths and its mids, each clipper's last
     // input (the antiderivative's), the input's level (an expander under the floor: the fuzz does not hiss when it rests)
     Biquad fzHp1, fzLp1, fzHp2, fzLp2, fzMid;
-    float fzX1[2] = {}, fzX2[2] = {}, fzEnv = 0, fzTl[2] = {}, fzTh[2] = {};
+    Shaper bend[2]; // the DRIVE's, MULTIMODE's and FUZZ's curves (Shaper.h)
+    float thru = 0; // how much of the dry is the one in step with them
+    float fzEnv = 0, fzTl[2] = {}, fzTh[2] = {};
     float fzLast[4] = { -1, -1, -1, -1 };
     // DOUBLER: the second take, a line of the track (mono) read 10..45 ms late and wandering; its tone; its wander's state
     DelayLine dbl;

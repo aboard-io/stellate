@@ -19,6 +19,7 @@
 // Parameters are the slot's own numbers (0..100, or an index into a list: the tables in ui/model.js). Memory is
 // allocated in prepare(); process() does not allocate. Nothing here draws a random number but from the seed.
 #pragma once
+#include "Shaper.h"
 #include "Fx.h"
 #include "Model.h"
 #include <cmath>
@@ -223,6 +224,8 @@ private:
     DelayLine vib[2];
     // EXCITER
     Biquad exHp1, exHp2;
+    Shaper exBend;
+    float exThru = 0;
     float exHz = -1;
     // FORMANT
     Biquad fmt[3];

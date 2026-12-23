@@ -363,6 +363,24 @@ void timing() {
         const double left = rms(s.run(n).L, 9000, n);
         atMost("pdc.limiter", dB(left) - dB(rms(x.L)), -100, "dB", "a track through a LIMITER at rest against the track without it");
     }
+    // an insert that runs a curve is late by its filters: a clean copy beside it must not comb. How far apart a 500 Hz tone
+    // comes out of the two, in samples (the tone control's own half sample with it)
+    for (const auto& c : { std::pair<const char*, const char*> { "drive", "{\"type\":\"DRIVE\",\"p\":[0,100,0,60]}" }, { "multimode", "{\"type\":\"MULTIMODE\",\"p\":[100,0,50,10]}" }, { "exciter", "{\"type\":\"EXCITER\",\"p\":[100,0,0,50]}" } }) {
+        const std::string name = c.first, slot = c.second;
+        const int k = binOf(500, 48000);
+        const size_t m = 9000 + N;
+        const Vec q = sine(m, binHz(k, 48000), 48000, 0.02);
+        auto turn = [&](const std::string& ins) {
+            Song1 s;
+            s.tracks = { { both(q), ins }, { Sig { Vec(m, 0.f), Vec(m, 0.f) }, ",\"inserts\":[" + slot + "]" } }; // (the second, silent, holds the plan the same)
+            const Sig o = s.run(m);
+            std::complex<double> a = 0;
+            for (size_t i = 9000; i < m; ++i) a += double(o.L[i]) * std::polar(1.0, -TAU * k * double(i % N) / double(N));
+            return std::arg(a);
+        };
+        const double d = std::remainder(turn("") - turn(",\"inserts\":[" + slot + "]"), TAU) / TAU * 48000 / binHz(k, 48000);
+        atMost("pdc." + name, std::fabs(d), 1, "smp", "a track through it against a clean copy: samples apart at 500 Hz");
+    }
 }
 
 // ================================================================ 3. the loudness and true-peak meters (EBU Tech 3341, tests 1-5, 9, 12, 15-23)
