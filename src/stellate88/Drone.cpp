@@ -18,14 +18,15 @@ const char* const KIND_NAMES[KINDS] = { "STRING", "HOWL", "ECHO", "FOLD", "SHIFT
 
 namespace {
 constexpr double TAU = 6.283185307179586;
-const char* const V_NAMES[V_COUNT] = { "ratio", "fine", "level", "pan", "noise", "color", "x", "y", "z", "size", "stretch", "turn", "tilt", "period", "start" };
+const char* const V_NAMES[V_COUNT] = { "ratio", "fine", "level", "pan", "noise", "color", "x", "y", "z", "size", "stretch", "turn", "tilt", "period", "start", "shut", "fall" };
+const char* const U_NAMES[3] = { "rate", "soft", "swing" };
 const char* const F_NAMES[F_COUNT] = { "tune", "tone", "level" };
 const char* const L_NAMES[L_COUNT] = { "rate", "depth", "phase", "x", "y", "z" };
 const char* const O_NAMES[4] = { "drive", "space", "level", "feed" };
 const char* const G_NAMES[2] = { "speed", "doppler" };
 const char* const D_NAMES[4] = { "time", "feedback", "tone", "mix" };
 constexpr double ECHO_MOST = 6; // seconds
-constexpr float V_LO[V_COUNT] = { 0, -50, 0, -100, 0, 0, 0, 0, 0, 0, 0, 0, -90, 0, 0 }, V_HI[V_COUNT] = { 1, 50, 100, 100, 100, 4, 127, 127, 127, 100, 95, 360, 90, 100, 360 };
+constexpr float V_LO[V_COUNT] = { 0, -50, 0, -100, 0, 0, 0, 0, 0, 0, 0, 0, -90, 0, 0, 0, 0 }, V_HI[V_COUNT] = { 1, 50, 100, 100, 100, 4, 127, 127, 127, 100, 95, 360, 90, 100, 360, 100, 100 };
 constexpr double JUST[26] = { 1. / 4, 1. / 2, 3. / 4, 7. / 8, 1, 16. / 15, 9. / 8, 6. / 5, 5. / 4, 4. / 3, 45. / 32, 3. / 2, 8. / 5, 5. / 3, 7. / 4, 15. / 8, 2, 9. / 4, 5. / 2, 3, 7. / 2, 4, 5, 6, 7, 8 }; // (with no tuning given)
 constexpr float F_LO[F_COUNT] = { -36, 0, 0 }, F_HI[F_COUNT] = { 36, 100, 100 };
 constexpr float L_LO[L_COUNT] = { -48, 0, 0, 0, 0, 0 }, L_HI[L_COUNT] = { 127, 100, 360, 127, 127, 127 };
@@ -64,11 +65,13 @@ int place(const std::string& s) {
     p = s.find('.');
     if (p == std::string::npos) { const int k = which(s, O_NAMES, 4); return k < 0 ? -1 : AT_O + O_DRIVE + k; }
     const std::string a = s.substr(0, p), b = s.substr(p + 1);
+    if (a == "pulse") { const int k = which(b, U_NAMES, 3); return k < 0 ? -1 : AT_U + k; }
     if (a == "delay") { const int k = which(b, D_NAMES, 4); return k < 0 ? -1 : AT_O + O_TIME + k; }
     if (a == "orbit") { const int k = which(b, G_NAMES, 2); return k < 0 ? -1 : AT_O + O_SPEED + k; }
     if (a == "bank") { const int k = numberIn(b, 0, BANDS); return k < 0 ? -1 : AT_O + k; }
     if (a.compare(0, 3, "lfo") == 0) { const int i = numberIn(a, 3, LFOS), k = which(b, L_NAMES, L_COUNT); return i < 0 || k < 0 ? -1 : AT_L + i * L_COUNT + k; }
     if (a.empty()) return -1;
+    if (a[0] == 'v' && b.compare(0, 3, "peg") == 0) { const int i = numberIn(a, 1, VOICES), k = numberIn(b, 3, HOLES); return i < 0 || k < 0 ? -1 : AT_PEG + i * HOLES + k; }
     if (a[0] == 'v') { const int i = numberIn(a, 1, VOICES), k = which(b, V_NAMES, V_COUNT); return i < 0 || k < 0 ? -1 : AT_V + i * V_COUNT + k; }
     if (a[0] == 'f') { const int i = numberIn(a, 1, MODULES), k = which(b, F_NAMES, F_COUNT); return i < 0 || k < 0 ? -1 : AT_F + i * F_COUNT + k; }
     if (a[0] == 'i') { const int i = numberIn(a, 1, INSERTS), k = b == "mix" ? KNOBS : !b.empty() && b[0] == 'p' ? numberIn(b, 1, KNOBS) : -1; return i < 0 || k < 0 ? -1 : AT_I + i * I_COUNT + k; }
@@ -86,13 +89,14 @@ std::shared_ptr<Spec> readOne(const Json& given) {
     for (const Json& x : j["ratios"].items()) { const double r = x.num(0); if (r > 1. / 64 && r < 64 && s.tuning.size() < size_t(MOST_RATIOS)) s.tuning.push_back(s88m::log2(r)); }
     if (s.tuning.size() < 2) { s.tuning.clear(); for (double r : JUST) s.tuning.push_back(s88m::log2(r)); }
     std::sort(s.tuning.begin(), s.tuning.end());
-    static const float V_DEF[V_COUNT] = { 0, 0, 0, 0, 0, 1, 40, 40, 20, 50, 40, 0, 0, 60, 0 };
+    static const float V_DEF[V_COUNT] = { 0, 0, 0, 0, 0, 1, 40, 40, 20, 50, 40, 0, 0, 60, 0, 0, 45 };
     for (int k = 0; k < VOICES; ++k) {
         const Json& v = j["voices"][size_t(k)];
         for (int q = 0; q < V_COUNT; ++q) put(AT_V + k * V_COUNT + q, v[V_NAMES[q]], V_DEF[q]);
         s.value[size_t(AT_V + k * V_COUNT + V_RATIO)] = unit01(float(v["ratio"].num(4)) / float(s.tuning.size() - 1));
         s.value[size_t(AT_HEARD + k)] = v.isObject() && (solo ? v["solo"].num(0) != 0 : v["mute"].num(0) == 0) ? 1.f : 0.f;
         s.orbit[size_t(k)] = v["orbit"].num(0) != 0; s.back[size_t(k)] = v["back"].num(0) != 0;
+        s.holes[size_t(k)] = std::clamp(v["holes"].integer(8), 1, HOLES); for (int q = 0; q < HOLES; ++q) put(AT_PEG + k * HOLES + q, v["pegs"][size_t(q)], q ? 0.f : 100.f);
         s.cube[size_t(k)] = v["cube"].str("ANALOG CUBE");
     }
     static const float F_DEF[F_COUNT] = { 0, 60, 0 };
@@ -115,6 +119,8 @@ std::shared_ptr<Spec> readOne(const Json& given) {
     for (int k = 0; k < 4; ++k) put(AT_O + O_TIME + k, j["delay"][D_NAMES[k]], D_DEF[k]);
     put(AT_O + O_SPEED, j["orbit"]["speed"], 50); put(AT_O + O_DOPPLER, j["orbit"]["doppler"], 100);
     s.render = j["orbit"]["for"].str("PHONES") == "SPEAKERS" ? PLACE_SPEAKERS : PLACE_PHONES;
+    static const float U_DEF[3] = { 60, 12, 0 }; for (int k = 0; k < 3; ++k) put(AT_U + k, j["pulse"][U_NAMES[k]], U_DEF[k]);
+    s.pulseDiv = std::clamp(j["pulse"]["div"].integer(0), 0, numLfoDivs - 1);
     s.echoDiv = std::clamp(j["delay"]["div"].integer(0), 0, numLfoDivs - 1);
     s.glide = clampf(float(j["glide"].num(20)), 0, 600);
     s.value[AT_SPREAD] = clampf(float(j["spread"].num(0)), 0, 360) / 360;
@@ -177,16 +183,16 @@ std::shared_ptr<const Spec> resolve(const Spec& was, const TableRom* rom) {
 
 // ---------------------------------------------------------------------------- the sound
 namespace {
-constexpr int ROUTES = 1024, N_PITCH = COUNT, N_TIME = N_PITCH + VOICES, N_WAY = N_TIME + 1, N = N_WAY + ROUTES; // (every number that moves: the controls, the voices' pitches, the delay's time, the LFOs' lines)
+constexpr int ROUTES = 1024, N_PITCH = COUNT, N_TIME = N_PITCH + VOICES, N_TICK = N_TIME + 1, N_WAY = N_TICK + 1, N = N_WAY + ROUTES; // (every number that moves: the controls, the voices' pitches, the delay's time, the pulse's rate, the LFOs' lines)
 // what of a state has no middle, and what follows from it: the memory for it is here, for the audio thread
 struct Form {
-    std::array<bool, VOICES> orbit {}, back {}; int render = PLACE_PHONES;
+    std::array<bool, VOICES> orbit {}, back {}; int render = PLACE_PHONES; std::array<int, VOICES> holes {};
     std::array<const WaveSet*, VOICES> set {}; std::array<int, MODULES> kind {};
     struct Lfo { int shape = 0, div = 0; const WaveSet* set = nullptr; bool operator==(const Lfo& o) const { return shape == o.shape && div == o.div && set == o.set; } }; std::array<Lfo, LFOS> lfo;
     std::array<Insert, INSERTS> insert; float step[INSERTS][KNOBS] = {}; std::array<int, PARTS> order {}, rank {};
     double tuning[MOST_RATIOS] = {}; int many = 1; bool ratioMoved = false; const TableRom* rom = nullptr;
     void take(const Spec& s) {
-        orbit = s.orbit; back = s.back; render = s.render; set = s.set; kind = s.kind; insert = s.insert; order = s.order; rank = s.rank; rom = s.rom;
+        orbit = s.orbit; back = s.back; holes = s.holes; render = s.render; set = s.set; kind = s.kind; insert = s.insert; order = s.order; rank = s.rank; rom = s.rom;
         for (int k = 0; k < LFOS; ++k) lfo[size_t(k)] = { s.lfo[size_t(k)].shape, s.lfo[size_t(k)].div, s.lfo[size_t(k)].set };
         for (int k = 0; k < INSERTS; ++k) for (int q = 0; q < KNOBS; ++q) step[k][q] = insert[size_t(k)].used && (insert[size_t(k)].steps >> q & 1) ? s.value[size_t(AT_I + k * I_COUNT + q)] : 0;
         many = std::clamp(int(s.tuning.size()), 1, MOST_RATIOS); for (int k = 0; k < many; ++k) tuning[k] = s.tuning[size_t(k)];
@@ -196,7 +202,7 @@ struct Form {
     bool sameLines(const Form& o) const { if (order != o.order) return false; for (int k = 0; k < INSERTS; ++k) if (!sameInsert(o, k)) return false; return true; }
     bool same(const Form& o) const {
         for (int k = 0; k < VOICES; ++k) if (orbit[size_t(k)] != o.orbit[size_t(k)] || (orbit[size_t(k)] && (back[size_t(k)] != o.back[size_t(k)] || render != o.render))) return false;
-        if (set != o.set || kind != o.kind || !(lfo == o.lfo) || !sameLines(o)) return false;
+        if (holes != o.holes || set != o.set || kind != o.kind || !(lfo == o.lfo) || !sameLines(o)) return false;
         return !(ratioMoved || o.ratioMoved) || (many == o.many && std::equal(tuning, tuning + many, o.tuning));
     }
 };
@@ -207,6 +213,7 @@ struct Side {
     int left = 0;           // of this control block
     bool begun = false; int dirty = 0; // (dirty: what it still has to forget before it sounds again, a piece at a time)
     float amp = 0; Form form;
+    int64_t tick = 0; bool struck = false; float open[VOICES] = {}, goal[VOICES] = {}; bool rising[VOICES] = {}; // (the pulse: State's tick, and each voice's damper)
     double pitchAt[VOICES] = {}; // each voice's, over the root, as the state has it
     struct Way { int lfo, to; float amt; }; Way way[ROUTES]; int ways = 0;
     std::array<float, COUNT> base {}, val {}, was {};   // glided; with the LFOs; the block before's
@@ -268,7 +275,7 @@ struct Side {
     void soil() { dirty = INSERTS + 1 + MODULES; }
     void follow(const Side& o) { // the other's place in every cycle: what the two have alike is one sound, not two
         clock = o.clock; begun = true; amp = o.amp; env0 = o.env0; env1 = o.env1; base = o.base; val = o.val; was = o.was; turn = o.turn; std::memcpy(lfoOut, o.lfoOut, sizeof lfoOut); bendNow = o.bendNow; feedWas = o.feedWas;
-        for (int k = 0; k < VOICES; ++k) { voice[k] = o.voice[k]; voice[k].pm = 0; orbit[k] = o.orbit[k]; vol[k] = o.vol[k]; vol1[k] = o.vol1[k]; noise[k] = o.noise[k]; noise1[k] = o.noise1[k]; gain[k] = o.gain[k]; gain1[k] = o.gain1[k]; panL[k] = o.panL[k]; panR[k] = o.panR[k]; panL1[k] = o.panL1[k]; panR1[k] = o.panR1[k]; std::memcpy(tint[k], o.tint[k], sizeof tint[k]); }
+        for (int k = 0; k < VOICES; ++k) { voice[k] = o.voice[k]; voice[k].pm = 0; open[k] = o.open[k]; goal[k] = o.goal[k]; rising[k] = o.rising[k]; orbit[k] = o.orbit[k]; vol[k] = o.vol[k]; vol1[k] = o.vol1[k]; noise[k] = o.noise[k]; noise1[k] = o.noise1[k]; gain[k] = o.gain[k]; gain1[k] = o.gain1[k]; panL[k] = o.panL[k]; panR[k] = o.panR[k]; panL1[k] = o.panL1[k]; panR1[k] = o.panR1[k]; std::memcpy(tint[k], o.tint[k], sizeof tint[k]); }
     }
 
     static float chance(int k, int64_t cycle) { return float(hash32(0x1F0u + uint32_t(k), uint32_t(cycle & 0xffffffff), uint32_t(cycle >> 32)) >> 8) / float(1 << 23) - 1; }
@@ -411,7 +418,10 @@ struct Side {
         for (int i = 0; i < A.n; ++i) tap(A.frame[i], levA, A.w[i], 0);
         for (int i = 0; i < B.n; ++i) tap(B.frame[i], lev, 0, B.w[i]);
         v.lev = lev;
-        gain[k] = gain1[k]; gain1[k] = val[size_t(AT_HEARD + k)];
+                if (struck) { const float peg = val[size_t(AT_PEG + k * HOLES + int(tick % s.holes[size_t(k)]))]; if (peg > 0.01f) { goal[k] = peg; rising[k] = peg > open[k]; } }
+        if (rising[k]) { open[k] += (goal[k] * 1.1f - open[k]) * (1 - s88m::exp(-dt / (0.001f * s88m::pow(300.f, val[AT_U + 1])))); if (open[k] >= goal[k]) { open[k] = goal[k]; rising[k] = false; } }
+        else open[k] *= s88m::exp(-dt / (0.02f * s88m::pow(300.f, p[V_FALL])));
+        gain[k] = gain1[k]; gain1[k] = val[size_t(AT_HEARD + k)] * (1 - p[V_SHUT] * (1 - open[k]));
         const float lv = loud(p[V_LEVEL]), pan = p[V_PAN] * float(TAU / 4);
         panL[k] = panL1[k]; panR[k] = panR1[k]; panL1[k] = lv * s88m::cos(pan); panR1[k] = lv * s88m::sin(pan); vol[k] = vol1[k]; vol1[k] = lv;
         noise[k] = noise1[k]; noise1[k] = p[V_NOISE] * p[V_NOISE] * 1.2f;
@@ -624,7 +634,7 @@ struct Unit::State {
     void aims(const Spec& s) { // into next: what S asks of every number
         std::copy(s.value.begin(), s.value.end(), next);
         for (int k = 0; k < VOICES; ++k) next[N_PITCH + k] = float(s.tuning[size_t(std::clamp(int(std::lround(s.value[size_t(AT_V + k * V_COUNT + V_RATIO)] * float(s.tuning.size() - 1))), 0, int(s.tuning.size()) - 1))]);
-        next[N_TIME] = s.echoDiv ? inBeats(s.echoDiv) : s.value[AT_O + O_TIME];
+        next[N_TIME] = s.echoDiv ? inBeats(s.echoDiv) : s.value[AT_O + O_TIME]; next[N_TICK] = s.pulseDiv ? inTicks(s.pulseDiv) : s.value[AT_U];
         for (int i = 0; i < ways; ++i) next[N_WAY + i] = 0;
         for (const Route& r : s.routes) {
             int k = wayAt[r.lfo][r.to];
@@ -635,7 +645,7 @@ struct Unit::State {
     void owned(const Form& a, const Form& b) { // the numbers of what the two sides do not have alike
         std::fill(own, own + N, false);
         const auto mine = [&](int from_, int n) { std::fill(own + from_, own + from_ + n, true); };
-        for (int k = 0; k < VOICES; ++k) { const int p = AT_V + k * V_COUNT; own[p + V_RATIO] = true; if (a.set[size_t(k)] != b.set[size_t(k)]) mine(p + V_X, 3); if (a.orbit[size_t(k)] != b.orbit[size_t(k)] || a.back[size_t(k)] != b.back[size_t(k)]) mine(p + V_SIZE, V_COUNT - V_SIZE); }
+        for (int k = 0; k < VOICES; ++k) { const int p = AT_V + k * V_COUNT; own[p + V_RATIO] = true; if (a.set[size_t(k)] != b.set[size_t(k)]) mine(p + V_X, 3); if (a.orbit[size_t(k)] != b.orbit[size_t(k)] || a.back[size_t(k)] != b.back[size_t(k)]) mine(p + V_SIZE, V_SHUT - V_SIZE); if (a.holes[size_t(k)] != b.holes[size_t(k)]) mine(AT_PEG + k * HOLES, HOLES); }
         for (int k = 0; k < MODULES; ++k) if (a.kind[size_t(k)] != b.kind[size_t(k)]) mine(AT_F + k * F_COUNT, F_LEVEL);
         for (int k = 0; k < LFOS; ++k) if (!(a.lfo[size_t(k)] == b.lfo[size_t(k)])) { mine(AT_L + k * L_COUNT + L_X, 3); own[AT_L + k * L_COUNT + L_RATE] = own[AT_L + k * L_COUNT + L_PHASE] = true; }
         for (int k = 0; k < INSERTS; ++k) if (!a.sameInsert(b, k)) mine(AT_I + k * I_COUNT, I_COUNT);
@@ -655,7 +665,7 @@ struct Unit::State {
         if (!begun) {
             const Spec& a = s.from && s.at < 1 ? *s.from : s; if (&a != &s) { form.take(a); aims(a); }
             std::copy(next, next + N, target); std::copy(next, next + N, now); std::fill(res, res + N, 0.f); std::fill(slow, slow + N, 0.f); std::fill(vel, vel + N, 0.f);
-            cur().form = form; two = false; w = wWas = 1; x = e = 1; moving = s.move; noteRes = 0; echoDiv = a.echoDiv;
+            cur().form = form; two = false; w = wWas = 1; x = e = 1; moving = s.move; noteRes = 0; echoDiv = a.echoDiv; pulseDiv = a.pulseDiv; beat = 0; tick = -1;
             if (&a == &s) return true;
             moving = 0; startAt = s.at; noteRes = double(a.root - s.root) / 12; begun = true; const bool ok = apply(s); begun = false; return ok;
         }
@@ -682,7 +692,7 @@ struct Unit::State {
         }
         // a change made by hand to the state it comes from: the side that is going has it too
         if (s.from) { if (!keyed && two) for (int i = 0; i < COUNT; ++i) if (own[i] && s.from->value[size_t(i)] != fromWas[i]) kept[i] = s.from->value[size_t(i)]; std::copy(s.from->value.begin(), s.from->value.end(), fromWas); }
-        echoDiv = s.echoDiv;
+        echoDiv = s.echoDiv; pulseDiv = s.pulseDiv;
         if (two && !split) {
             if (s.from && !keyed) { spare.take(*s.from); if (!spare.same(fromForm) && other()->form.same(fromForm)) other()->form = spare; }
             std::copy(own, own + N, hadOwn); owned(other()->form, cur().form);
@@ -691,7 +701,8 @@ struct Unit::State {
         if (s.from) fromForm.take(*s.from);
         return true;
     }
-    float bpm = 120;
+    float bpm = 120; int pulseDiv = 0; double beat = 0; int64_t tick = -1; // (beat: ticks since the note began)
+    float inTicks(int d) const { return float(s88m::log2(double(bpm) / LFO_DIV_BEATS[d] / 5) / s88m::log2(60.0)); }
     float inBeats(int d) const { double beat = LFO_DIV_BEATS[d] * 60 / std::max(1.0, double(bpm)); while (beat > ECHO_MOST - 0.1) beat /= 2; return float(s88m::log2(beat / 0.02) / s88m::log2(300.0)); } // (the delay in the song's time)
 
     void control(const Spec& s, const Clock& clk, const FxCtx& c, const float* host) {
@@ -710,6 +721,7 @@ struct Unit::State {
         }
         const float quick = s88m::exp(-dt / 0.02f), om = weight > 0 ? 6.6f / weight : 0, turned = s88m::exp(-dt / 0.07f), fall = weight > 0 ? s88m::exp(-om * dt) : 0; const bool heavy = weight > 0.14f;
         if (echoDiv) target[N_TIME] = inBeats(echoDiv);
+        if (pulseDiv) target[N_TICK] = inTicks(pulseDiv);
         for (int i = 0; i < N; ++i) {
             if (res[i] == 0 && slow[i] == 0 && vel[i] == 0) { now[i] = target[i]; continue; }
             if (heavy) { const float b = vel[i] + om * slow[i]; slow[i] = (slow[i] + b * dt) * fall; vel[i] = (vel[i] - om * b * dt) * fall; } else { slow[i] *= i >= N_PITCH && i < N_TIME ? turned : quick; vel[i] = 0; } // (a ratio slides a little longer than a level)
@@ -734,8 +746,13 @@ struct Unit::State {
         const double root = 440 * s88m::pow(2.0, noteNow);
         env0 = amp; amp += ((gate ? 1.f : 0.f) - amp) * (1 - s88m::exp(-dt / (gate ? 0.3f : 0.4f))); if (!gate && amp < 1e-5f) amp = 0; env1 = amp;
 
+        // the pulse: 5 to 300 ticks a minute; every other one late, by up to half a tick
+        const Side& c0 = cur(); const float swing = begun ? c0.val[AT_U + 2] * 0.5f : now[AT_U + 2] * 0.5f; const double fine = begun ? double(c0.val[AT_U]) - double(c0.base[AT_U]) : 0;
+        if (tick >= 0) beat += 5. / 60 * s88m::pow(60.0, double(now[N_TICK]) + fine) * double(dt);
+        const int64_t whole = int64_t(beat), due = (whole & 1) && beat - double(whole) < double(swing) ? whole - 1 : whole; const bool struck = due > tick; if (struck) tick = due;
+
         for (int k = two ? 0 : 1; k < 2; ++k) { // (the one that is going, then the one that stays)
-            Side& d = k ? cur() : *other(); const bool old = k == 0; d.amp = amp; d.env0 = env0; d.env1 = env1; d.left = BLOCK;
+            Side& d = k ? cur() : *other(); const bool old = k == 0; d.amp = amp; d.env0 = env0; d.env1 = env1; d.left = BLOCK; d.tick = tick; d.struck = struck;
             for (int i = 0; i < COUNT; ++i) d.base[size_t(i)] = old && own[i] ? kept[i] : now[i];
             for (int i = 0; i < VOICES; ++i) d.pitchAt[i] = double(now[N_PITCH + i]);
             d.ways = 0; for (int i = 0; i < ways; ++i) if (wayLfo[i] >= 0) { const float a = old && own[N_WAY + i] ? kept[N_WAY + i] : now[N_WAY + i]; if (a != 0) d.way[d.ways++] = { wayLfo[i], wayTo[i], a }; }
@@ -842,7 +859,7 @@ void Unit::report(Report& r) const {
     for (int k = 0; k < VOICES; ++k) { for (int a = 0; a < 3; ++a) r.place[k][a] = d.orbit[k].at1[a], r.cube[k][a] = d.val[size_t(AT_V + k * V_COUNT + V_X + a)]; r.hz[k] = float(d.voice[k].inc1 * t->sr); }
     for (int k = 0; k < NODES; ++k) r.node[k] = d.peakNode[k];
     for (int k = 0; k < INSERTS; ++k) r.insert[k] = d.peakIns[k];
-    r.out = t->peakOut;
+    r.out = t->peakOut; r.tick = float(std::fmod(t->beat, 65536.0)); for (int k = 0; k < VOICES; ++k) r.open[k] = d.open[k];
 }
 void Unit::reset() { if (State* t = state.load(std::memory_order_acquire)) t->begin(); }
 } // namespace drone

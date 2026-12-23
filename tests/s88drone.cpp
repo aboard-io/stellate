@@ -2,8 +2,9 @@
 //   sound: it sounds while a key is held, dies away after, and is the same whatever the block's size
 //   lines: a feedback line, an insert's line, an LFO and a loop of inserts each change the sound
 //   travel: from one state to another, held, back, to a third; and the weight
+//   pulse: its pegs, wheels of other sizes, swing
 //   wild: settings and lines thrown at random, changed under the note: finite, limited, never stuck, nothing allocated
-//   build/s88drone [sound | lines | orbits | travel | wild SEEDS]
+//   build/s88drone [sound | lines | orbits | travel | pulse | wild SEEDS]
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Drone.h"
 #include <atomic>
@@ -173,18 +174,31 @@ void travels() {
         g.set(state("", sineA)); g.run(0.5); check(std::fabs(now(g).hz[0] - 110) < 0.5, "and with none, at once: " + n2(now(g).hz[0]));
     }
 }
+void pulses() {
+    const auto one = [](const std::string& v, const std::string& p = "\"rate\":78.25") { return state("\"pulse\":{" + p + "}", "{\"ratio\":4,\"level\":70,\"cube\":\"SAW\"" + v + "}"); }; // (78.25: 123 a minute)
+    const double tick = 60 / (5 * std::pow(60, 0.7825));
+    const auto hits = [](const std::vector<float>& x, double from) { std::vector<double> out; double last = -1; for (size_t i = size_t(from * SR); i < x.size(); ++i) if (std::fabs(x[i]) > 0.03) { const double t = double(i) / SR; if (last >= 0 && t - last > 0.05) out.push_back(t); last = t; } return out; }; // (the first sample out of a silence)
+    const auto same = [&](const std::string& more) { return apart(play(state("")), play(state(more)), 0); }; check(same("\"pulse\":{\"rate\":100,\"swing\":80}") == 0, "with no voice shut it is as it was");
+    const std::string sharp = ",\"shut\":100,\"fall\":15,\"holes\":4,\"pegs\":"; const auto a = hits(play(one(sharp + "[100,0,100,0]"), 6), 1); double off = 0; for (size_t i = 1; i < a.size(); ++i) off = std::max(off, std::fabs(a[i] - a[i - 1] - 2 * tick));
+    check(a.size() >= 4 && off < 0.012, "a peg every other tooth: " + std::to_string(a.size()) + " strokes, " + n2(2 * tick) + " s apart, out by " + n2(off));
+    const auto b = hits(play(one(",\"shut\":100,\"fall\":15,\"holes\":3,\"pegs\":[100,0,0]"), 7), 1); check(b.size() >= 3 && std::fabs(b[1] - b[0] - 3 * tick) < 0.012, "a wheel of three teeth comes round every three: " + n2(b.size() > 1 ? b[1] - b[0] : 0));
+    const auto w = hits(play(one(sharp + "[100,100,100,100]", "\"rate\":78.25,\"swing\":60"), 6), 1); double lo = 9, hi = 0; for (size_t i = 1; i < w.size(); ++i) { lo = std::min(lo, w[i] - w[i - 1]); hi = std::max(hi, w[i] - w[i - 1]); } check(std::fabs(hi / lo - 1.3 / 0.7) < 0.08, "it swings: " + n2(hi) + " and " + n2(lo));
+    const auto s = play(one(sharp + "[100,0,0,0]"), 4), h = play(one(",\"shut\":50,\"fall\":15,\"holes\":4,\"pegs\":[100,0,0,0]"), 4); const double at = 4 * tick; check(db(rms(s, 2 * at - 0.2, 2 * at - 0.05), rms(h, 2 * at - 0.2, 2 * at - 0.05)) < -40, "all the way shut, and half");
+    check(apart(play(one(sharp + "[100,0,60,0]"), 3, 64), play(one(sharp + "[100,0,60,0]"), 3, 100), 0) < 1e-4, "the same whatever the block");
+    Rig g(state("\"pulse\":{\"div\":9}", "{\"ratio\":4,\"level\":70,\"cube\":\"SAW\",\"shut\":100}")); g.key(true); g.run(4); const double n = g.st.engine().status().drone[0].tick; check(n > 0.4, "and in the song's time: " + n2(n) + " ticks in 4 s");
+}
 uint32_t rs = 1; uint32_t rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 int below(int n) { return int(rnd() % uint32_t(n)); }
 std::string wildState() {
     auto num = [&](int lo, int hi) { const int k = below(4); return std::to_string(k == 0 ? lo : k == 1 ? hi : lo + below(hi - lo + 1)); };
     static const char* const SETS[] = { "SAW", "SQUARE", "DRAWN", "BASICS", "NOISE", "NOT THERE" };
     static const char* const INS[] = { "FILTER", "DRIVE", "CRUSHER", "FUZZ", "COMPRESSOR", "HARMONIZER", "RESONATOR", "HALL", "SHIMMER", "ECHO", "TAPE ECHO", "PHASER", "RING MOD", "MULTIMODE", "GRANULAR", "FREQ SHIFT", "LIMITER", "CHOPPER", "VHS", "CONVOLVER" };
-    std::string o = "{\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"delay\":{\"time\":" + num(0, 100) + ",\"div\":" + std::to_string(below(2) ? 0 : below(21)) + ",\"feedback\":" + num(0, 100) + ",\"tone\":" + num(0, 100) + ",\"mix\":" + num(0, 100) + "},\"orbit\":{\"for\":\"" + (below(2) ? "PHONES" : "SPEAKERS") + "\",\"speed\":" + num(0, 100) + ",\"doppler\":" + num(0, 300) + "},\"spread\":" + num(0, 360);
+    std::string o = "{\"pulse\":{\"rate\":" + num(0, 100) + ",\"soft\":" + num(0, 100) + ",\"swing\":" + num(0, 100) + ",\"div\":" + std::to_string(below(6)) + "},\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"delay\":{\"time\":" + num(0, 100) + ",\"div\":" + std::to_string(below(2) ? 0 : below(21)) + ",\"feedback\":" + num(0, 100) + ",\"tone\":" + num(0, 100) + ",\"mix\":" + num(0, 100) + "},\"orbit\":{\"for\":\"" + (below(2) ? "PHONES" : "SPEAKERS") + "\",\"speed\":" + num(0, 100) + ",\"doppler\":" + num(0, 300) + "},\"spread\":" + num(0, 360);
     auto list = [&](const char* name, int n, auto f) { o += std::string(",\"") + name + "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; o += f(i); } o += ']'; };
     const auto node = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : "f" + std::to_string(k - 3); };
     const auto src = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : k == 4 ? std::string("fb") : k == 5 ? std::string("bank") : "i" + std::to_string(1 + below(12)); };
     list("bank", 13, [&](int) { return num(0, 100); });
-    list("voices", 4, [&](int) { return "{\"ratio\":" + num(0, 25) + ",\"fine\":" + num(-50, 50) + ",\"level\":" + num(0, 100) + ",\"pan\":" + num(-100, 100) + ",\"noise\":" + num(0, 100) + ",\"color\":" + num(0, 4) + ",\"x\":" + num(0, 127) + ",\"y\":" + num(0, 127) + ",\"z\":" + num(0, 127) + ",\"orbit\":" + std::to_string(below(2)) + ",\"back\":" + std::to_string(below(2)) + ",\"size\":" + num(0, 100) + ",\"stretch\":" + num(0, 95) + ",\"turn\":" + num(0, 360) + ",\"tilt\":" + num(-90, 90) + ",\"period\":" + num(0, 100) + ",\"start\":" + num(0, 360) + ",\"mute\":" + std::to_string(below(6) == 0) + ",\"cube\":\"" + SETS[below(6)] + "\"}"; });
+    list("voices", 4, [&](int) { return "{\"ratio\":" + num(0, 25) + ",\"fine\":" + num(-50, 50) + ",\"level\":" + num(0, 100) + ",\"pan\":" + num(-100, 100) + ",\"noise\":" + num(0, 100) + ",\"color\":" + num(0, 4) + ",\"shut\":" + num(0, 100) + ",\"fall\":" + num(0, 100) + ",\"holes\":" + std::to_string(1 + below(16)) + ",\"pegs\":[" + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "]" + ",\"x\":" + num(0, 127) + ",\"y\":" + num(0, 127) + ",\"z\":" + num(0, 127) + ",\"orbit\":" + std::to_string(below(2)) + ",\"back\":" + std::to_string(below(2)) + ",\"size\":" + num(0, 100) + ",\"stretch\":" + num(0, 95) + ",\"turn\":" + num(0, 360) + ",\"tilt\":" + num(-90, 90) + ",\"period\":" + num(0, 100) + ",\"start\":" + num(0, 360) + ",\"mute\":" + std::to_string(below(6) == 0) + ",\"cube\":\"" + SETS[below(6)] + "\"}"; });
     list("modules", 8, [&](int) { return std::string("{\"kind\":\"") + drone::KIND_NAMES[below(drone::KINDS)] + "\",\"tune\":" + num(-36, 36) + ",\"tone\":" + num(0, 100) + ",\"level\":" + num(0, 100) + "}"; });
     list("lfos", 12, [&](int) { return "{\"shape\":" + std::to_string(below(14)) + ",\"rate\":" + num(-48, 127) + ",\"div\":" + std::to_string(below(3) ? 0 : below(21)) + ",\"depth\":" + num(0, 100) + ",\"phase\":" + num(0, 360) + ",\"table\":\"DRAWN\",\"x\":" + num(0, 127) + "}"; });
     list("ties", below(60), [&](int) { return "{\"from\":\"" + node() + "\",\"to\":\"" + node() + "\",\"amt\":" + num(0, 100) + "}"; });
@@ -217,6 +231,7 @@ int main(int argc, char** argv) {
     if (w.empty() || w == "lines") lines();
     if (w.empty() || w == "orbits") orbits();
     if (w.empty() || w == "travel") travels();
+    if (w.empty() || w == "pulse") pulses();
     if (w.empty() || w == "wild") wild(argc > 2 ? std::atoi(argv[2]) : 40);
     std::printf("%d failures\n", failures); return failures != 0;
 }

@@ -129,3 +129,9 @@ test('from one state to another: gone to, half way, back, stayed at, and in the 
   const k = D.state(s); k.travel = null; D.control(k, 'travel.time').set(90); D.control(k, 'travel.to').set(2); assert.equal(k.travel.to, 'B'); assert.equal(k.travel.secs, 90); const n = k.travel.n; D.control(k, 'travel.to').set(2); assert.equal(k.travel.n, n); D.control(k, 'travel.store').set(3); assert.ok(k.stops.C); assert.equal(D.connect(k, 1, 'weight'), null);
   const c = D.control(k, 'weight'); c.set(c.read('2 min', '')); assert.equal(k.weight, 120); assert.ok(JSON.parse(D.spec(k)).travel.from.ratios.length > 1); assert.equal(JSON.parse(D.spec(k)).stops, undefined);
 });
+test('the pulse: pegs, their damper, and a move between two rhythms', () => {
+  const near = (x, y, by, what) => assert.ok(Math.abs(x - y) <= by, what + ': ' + x);
+  const s = D.preset('cab55'), v = s.voices[0]; assert.equal(v.shut, 0, 'a drone unless it has pegs'); D.peg(v, 3); assert.equal(v.shut, 100); assert.equal(v.pegs.map((p, i) => p && i).filter(Boolean).join(), "3"); D.peg(v, 5, 40); assert.equal(v.pegs[5], 40); D.peg(v, 3); D.peg(v, 5); assert.equal(v.shut, 0, 'without any it sounds on');
+  D.peg(v, 0); v.holes = 40; const t = D.state(s); assert.equal(t.voices[0].holes, 16); assert.deepEqual(D.state(t), t); near(D.ticks(D.rateFor(120)), 120, 1e-6, 'the tempo'); const c = D.control(t, 'pulse.rate'); c.set(c.read('90', '')); near(D.ticks(t.pulse.rate), 90, 0.01, 'typed');
+  D.control(t, 'v2.peg4').set(70); assert.equal(t.voices[1].pegs[3], 70); const a = D.plain(D.state(t)), b = D.plain(D.state(t)); b.voices[1].pegs[3] = 10; near(D.between(a, b, 0.5).voices[1].pegs[3], 40, 1, 'half way');
+});

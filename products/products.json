@@ -35,7 +35,7 @@
    "name": "Play",
    "does": "Pick it up and make a noise: STELLATE 85, Drone Lab, Acid Line, tape and loop toys",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["ui/loop-studio.js", "tests/browser/loop-page.mjs", "tests/browser/loss-phone.mjs", "ui/stellate-85*", "ui/drone*", "docs/DRONE.md", "src/stellate88/Drone.*", "tests/s88drone.cpp", "ui/loss/**", "ui/scope-engine.js", "ui/spl/stellate-85/**", "docs/STELLATE-85.md", "docs/SCENES-AND-LOSS.md", "docs/IPHONE.md", "docs/ios/**", "tests/drone*", "tests/browser/acid*", "tests/browser/*phone*", "tests/browser/stellate-85.mjs", "tests/browser/pads*", "tests/commands/looper.js", "tools/acid_subs.js", "tools/jam_relay.mjs"]
+   "files": ["ui/loop-studio.js", "tests/browser/loop-page.mjs", "tests/browser/loss-phone.mjs", "ui/stellate-85*", "ui/drone*", "docs/DRONE.md", "src/stellate88/Drone.*", "tests/s88drone.cpp", "ui/loss/**", "ui/scope-engine.js", "ui/spl/stellate-85/**", "docs/STELLATE-85.md", "docs/SCENES-AND-LOSS.md", "docs/IPHONE.md", "docs/ios/**", "tests/drone*", "tests/browser/acid*", "tests/browser/drone-machine.mjs", "tests/browser/*phone*", "tests/browser/stellate-85.mjs", "tests/browser/pads*", "tests/commands/looper.js", "tools/acid_subs.js", "tools/jam_relay.mjs"]
   },
   "spl": {
    "kind": "product",

@@ -451,9 +451,9 @@ function insertCard(tray, x) {
   if (Array.isArray(t.modes)) { const m = btn(card, 'p-btn dl-open', t.modes[x.mode] + ' ▾', x.type + ' kind: ' + t.modes[x.mode], () => pop(m, x.type + ' kind', 'dl-pop-kind', (p, close) => t.modes.forEach((n, k) => { const b = btn(p, 'dl-kind' + (k === x.mode ? ' on' : ''), null, n, () => { x.mode = k; push(); close(); draw(); }); b.setAttribute('aria-pressed', k === x.mode); el(b, 'b', '', n); }))); m.dataset.key = 'mode ' + id; }
   const ks = el(card, 'div', 'dl-ks'); t.params.forEach((_, k) => knob(ks, id + '.p' + (k + 1))); knob(ks, id + '.mix'); jack(card, id, 'OUT');
 }
-function palette(anchor, tray) { // the effects, a shelf a family, each with its picture
+function palette(anchor, tray, added) { // the effects, a shelf a family, each with its picture
   pop(anchor, 'Add to tray ' + tray, 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : 'More');
-    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray); close(); if (!x) { tell('The tray holds eight.'); return; } push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
+    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray); close(); if (!x) { tell('The tray holds eight.'); return; } if (added) added(x); push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
 }
 function trays(parent) {
   const s = st(), sec = section(parent, 'INSERTS', 'dl-flow'), under = svg('svg', { class: 'dl-cables', 'aria-hidden': 'true' }, sec);
@@ -574,13 +574,13 @@ function frame(t) {
     if (due) { r.whole.getFloatFrequencyData(r.db); for (let i = 0; i < r.db.length; ++i) r.bins[i] = clamp((r.db[i] + 100) * 2.9, 0, 255); }
   }
   // (nothing sounding: drawn when a setting moves, and a few times after for the scope's own smoothing)
-  const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (live || lab.shown !== r.key + size || lab.fresh) { lab.shown = live ? '' : r.key + size; lab.fresh = false; again = 24; }
+  if (p) { const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (live || lab.shown !== r.key + size || lab.fresh) { lab.shown = live ? '' : r.key + size; lab.fresh = false; again = 24; }
   if (live || again-- > 0) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
     S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
     beating(p.beat, live, pal, t / 1000);
-  }
+  } }
   if (n && t - (lab.kept || 0) > 90) { lab.kept = t; lab.past.push({ t, v: n.lfo.map(x => x[1]) }); while (lab.past.length && t - lab.past[0].t > 12000) lab.past.shift(); } else if (!n && lab.past.length) lab.past = [];
   if (lab.run && lab.run.bpm !== bpm()) push(); // (the song's tempo moved: what keeps time goes with it)
   for (const f of lab.paint) f();
@@ -632,6 +632,22 @@ function travel(parent) {
     fill.style.width = (t ? x * 100 : 0) + '%'; bar.setAttribute('aria-valuenow', Math.round(t ? x * 100 : 0)); const key = [!!t, there, t && t.hold, x > 0].join(); if (key === shown) return; shown = key; held.disabled = !t || there; held.textContent = t && t.hold ? 'GO ON' : 'HOLD'; held.classList.toggle('active', !!(t && t.hold)); back.disabled = !t || x <= 0; stay.disabled = !t; };
   lab.paint.push(paint); paint();
 }
+/** the pulse: its clock, and each voice's pegs and damper. (The machine has the same on its wheels) */
+function pulses(parent) {
+  const s = st(), sec = section(parent, 'PULSE', 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), P = s.pulse, beats = { name: 'PULSE TEMPO', label: 'TEMPO', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => P.div, set: v => { P.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
+  knob(top, 'pulse.rate', P.div ? { control: beats } : {}); const time = btn(top, 'p-btn' + (P.div ? ' active' : ''), 'IN TIME', 'The pulse in time with the song', () => { P.div = P.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!P.div); time.dataset.key = 'pulse in time'; knob(top, 'pulse.swing'); knob(top, 'pulse.soft');
+  s.voices.forEach((v, k) => { const row = el(sec, 'div', 'dl-pegs'), id = 'v' + (k + 1); row.style.setProperty('--dl', COLORS[k]); row.style.setProperty('--dl-ink', ON[k]); el(row, 'span', 'dl-num', k + 1); const holes = el(row, 'div', 'dl-holes'), list = []; holes.setAttribute('role', 'group'); holes.setAttribute('aria-label', 'Pegs of voice ' + (k + 1));
+    const lay = () => { holes.replaceChildren(); list.length = 0; for (let i = 0; i < v.holes; ++i) { const b = btn(holes, 'dl-hole', null, 'Voice ' + (k + 1) + ', hole ' + (i + 1), () => { D.peg(v, i); push(); mark(); ks.querySelectorAll('[data-ctl]').forEach(x => x.sync && x.sync()); }); b.dataset.key = 'peg' + k + '.' + i; list.push(b); } mark(); }, mark = () => list.forEach((b, i) => { const on = v.shut > 0 && v.pegs[i] > 0; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
+    const ks = el(row, 'div', 'dl-ks'); knob(ks, id + '.holes', { color: COLORS[k], done: lay }); knob(ks, id + '.shut', { color: COLORS[k], done: mark }); knob(ks, id + '.fall', { color: COLORS[k] }); lay();
+    lab.paint.push(() => { const n = now(), at = n && v.shut > 0 ? Math.floor(n.tick) % v.holes : -1; list.forEach((b, i) => b.classList.toggle('at', i === at)); }); });
+}
+/** the page as a machine (ui/drone-machine.js), and under it the voice in hand and the travels */
+const VIEW = KEEP + '.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
+function machine(wrap) {
+  let on = null, key = '', at = 0; const shown = () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || key !== s.travel.n || t - at > 90) { on = D.here(s, x); key = s.travel.n; at = t; } return on; };
+  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), under = el(wrap, 'div', 'dl-under'), paint = M.mount(plate, { st, now, push, shown, bpm, voice: () => draw(), add: (tray, x, y) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, q => M.through(st(), q)); } });
+  voiceCard(under, M.state.sel); travel(under); lab.paint.push(() => paint(root.performance.now()));
+}
 function draw() {
   const box = lab.box, s = st(); if (!box) return; if (lab.pop) lab.pop.close(); if (lab.held) hold(null);
   const was = document.activeElement, key = was && box.contains(was) && (was.dataset.key || (was.closest('[role=radiogroup]') && 'in ' + was.closest('[role=radiogroup]').getAttribute('aria-label')));
@@ -640,16 +656,20 @@ function draw() {
   top.play = L.button('PLAY DRONE', () => (lab.run || lab.busy ? stop() : start()), { main: true });
   top.asSong = L.button('OPEN AS A NEW SONG', asSong); top.say = el(null, 'span', 'lab-say'); top.say.setAttribute('role', 'status');
   top.append(top.play, ...(lab.hosted ? [] : [L.button('KEEP IN SONG', keep, { icon: 'down', title: 'Adds the drone to the song as a track, with the lab as its instrument' })]), top.asSong, top.say); head();
+  if (root.S88DroneMachine) top.append(L.seg('View', [['panel', 'PANEL'], ['machine', 'MACHINE']], lab.view, v => { lab.view = v; try { root.localStorage.setItem(VIEW, v); } catch (e) { /* only this time */ } draw(); }));
   const set = el(wrap, 'div', 'dl-set'); program(set); const moved = () => push();
-  set.append(L.group('Note', L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group('Octave', L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
+  const plain = lab.view === 'machine' && root.S88DroneMachine; // (the machine has the note, the weight, the echo and the room on its plate)
+  if (!plain) set.append(L.group('Note', L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group('Octave', L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
   const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
-  const ks = el(set, 'div', 'dl-ks dl-master'); knob(ks, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(ks, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl'); knob(ks, 'drive');
+  const ks = el(set, 'div', 'dl-ks dl-master'); knob(ks, 'glide', { control: glide }).removeAttribute('data-ctl'); if (!plain) knob(ks, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl'); knob(ks, 'drive'); if (plain) knob(ks, 'level'); else {
   const d = el(ks, 'div', 'dl-delay'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) }; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Delay'); el(d, 'b', 'dl-delay-t', 'DELAY');
   knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => { s.delay.div = s.delay.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
-  for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); for (const q of ['space', 'level']) knob(ks, q);
+  for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); for (const q of ['space', 'level']) knob(ks, q); }
+  lab.pics = null; if (lab.view === 'machine' && root.S88DroneMachine) { machine(wrap); wrap.classList.add('is-machine'); } else {
   pictures(wrap); travel(wrap); lfos(wrap);
   const v = section(wrap, 'VOICES'); tuning(v); const four = el(v, 'div', 'dl-voices'); for (let k = 0; k < 4; ++k) voiceCard(four, k);
-  orbits(wrap); feedback(wrap); trays(wrap); lab.lay = true;
+  pulses(wrap); orbits(wrap); feedback(wrap); trays(wrap); }
+  lab.lay = true;
   if (key) { const back = key.startsWith('in ') ? box.querySelector(`[role=radiogroup][aria-label="${key.slice(3)}"] [aria-checked=true]`) : [...box.querySelectorAll('[data-key]')].find(x => x.dataset.key === key); if (back) back.focus({ preventScroll: true, focusVisible: false }); }
 }
 /** (host.hosted: it is a track's instrument, ui/host-window.js, and its state is the song's: { state(), changed(state), status() }) */

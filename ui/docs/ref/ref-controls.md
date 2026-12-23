@@ -1137,6 +1137,13 @@ Table: Controls: drone lab
 | **GLIDE** | 0 to 4 minutes | Sets how long the drone takes to reach a new note. |
 | **WEIGHT** | at once to 1 hour | Sets how long any other change takes. |
 | **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
+| **PANEL, MACHINE** | Button | Shows the same sound as knobs, or as a machine you move by hand. |
+| **PULSE TEMPO** | 5 to 300 a minute | Sets how fast the pulse ticks. Each tick moves every voice on by one hole. |
+| **SWING** | 0 to 100 % | Makes every second tick late. |
+| **SOFT** | 0 to 100 % | Sets how slowly a voice opens at a peg. |
+| **HOLES** | 1 to 16 | Sets how many ticks a voice takes to come round. |
+| **DAMPER** | 0 to 100 % | Sets how far a voice closes between pegs. At 0 % it sounds on. |
+| **FALL** | 20 ms to 6 s | Sets how long a voice takes to close after a peg. |
 | **STORE** | Button | Under A, B, C and D in Travel: keeps the sound as it is now. |
 | **A, B, C, D** | Button | Starts a slow move to the sound stored there. |
 | **TRAVEL TIME** | 1 second to 4 hours | Sets how long the next move takes. |

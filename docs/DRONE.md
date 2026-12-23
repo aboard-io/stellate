@@ -106,9 +106,30 @@ song and in SPL the knobs are `weight`, `travel.to` (0 none, 1 to 4 for A to D),
 Not done, and nearer now: a root in Hz (the engine's note is already a number of octaves), a list of ratios of one's own (the engine takes
 any list as `ratios`; `D.ratioOf` reads one), and a feedback module's TUNE that follows the tuning.
 
+## The pulse
+
+A clock for all four voices, and a wheel of pegs for each. In the state: `pulse` `{rate, div, soft, swing}` (0..100 is 5 to 300
+ticks a minute; `div` keeps the song's time instead) and for each voice `holes` (1 to 16), `pegs` (their heights, 0..100), `shut`
+(how far the damper closes the voice) and `fall` (20 ms to 6 s). A tick moves every wheel on by one hole, so wheels of 5, 7 and 8
+drift against each other. A peg opens its voice as high as the peg is. With `shut` at 0 a voice sounds on, as it always has.
+`D.peg` puts one in or takes it out: the first lowers the damper, and without any it lifts. It is ahead of the feedback circle, so
+what rings there is struck by it. The count begins with the note. Lanes and scripts have `pulse.rate`, `v1.shut`, `v1.peg1` and so on.
+
+## The machine
+
+`ui/drone-machine.js` is the same state drawn as an engraved plate, chosen by PANEL or MACHINE at the top of the page (kept in the
+browser, not in the sound). Its file's head says what each part stands for. What to keep when changing it:
+
+- It holds no sound of its own: everything is read from the state (`shown`, which is on its way during a move) and from what the engine reports, and written to the state.
+- The light is fixed. A wheel turns under its shading.
+- Everything the hand can take is in `grasp`, with the words that describe it. A part has a slider for the keyboard in `keys`.
+- Wheels in mesh share a rim speed. The disc inside is the rhythm and turns on its own.
+- `arrange` is each wheel's angle from the one before: only the drawing, saved with the sound.
+- LFOs, feedback modules and the effects' own knobs are on the panel only.
+
 ## Checks
 
 - `tests/s88drone.cpp`: pitch, glides, lines, orbits, colours of noise, trays, travel and weight, and random patches that must stay finite and bounded. `s88drone
   wild 60` runs only those; build it with the address and undefined-behaviour checks when the instrument changes.
 - `tests/drone-lab.test.mjs`: every kind between -23 and -17.5 LUFS and under the limiter; the tunings' examples; every connection heard.
-- `tests/browser/labs.mjs`: the page, by drag, tap and keyboard.
+- `tests/browser/labs.mjs`: the page, by drag, tap and keyboard. `tests/browser/drone-machine.mjs`: the machine, each part by hand, and that it beats in time.

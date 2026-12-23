@@ -10,6 +10,9 @@
 // A voice may go round the listener's head: an ellipse with the head at one focus, swept as Kepler has it (fast when near, slow
 // when far), heard through PLACE's head or speakers (Spatial.h). What it sends to the feedback circle is as it was before that.
 //
+// Its pulse is a clock's: a tick moves four wheels on by a tooth each, of 1 to 16. A peg at that tooth opens its voice, which falls shut
+// again. It is heard by the feedback circle too, so what rings there is struck by it.
+//
 // It changes slowly (its weight), or moves from one state to another over seconds or hours. A number, a pitch, a line's amount goes
 // there smoothly. What has no middle (a wave set, a kind, an insert, an LFO's shape) is heard as two of the instrument, one faded
 // into the other, up to the delay, which they share; all their numbers but those things' own are the same and move together.
@@ -34,6 +37,7 @@ namespace drone {
 constexpr int VOICES = 4, MODULES = 8, NODES = VOICES + MODULES, LFOS = 12, INSERTS = 16, BANDS = 13, FILTERS = 18, KNOBS = 7;
 // the inserts' lines. PARTS: the inserts, then the bank. From the voices, the feedback's own output and the parts, into the parts and OUT
 constexpr int TRAY = 8, PARTS = INSERTS + 1, BANK = INSERTS, OUT = PARTS, SOURCES = VOICES + 1 + PARTS, SINKS = PARTS + 1;
+constexpr int HOLES = 16;
 constexpr int BLOCK = 64, LAG = 64, MOST_RATIOS = 256;
 extern const float FILTER_HZ[FILTERS]; // (half an octave apart. The first six are one band, LOW, under 125 Hz: so a flat bank is flat to 15 Hz, and no offset passes)
 inline int bandOf(int filter) { return filter < 6 ? 0 : filter - 5; }
@@ -41,13 +45,13 @@ enum Kind { STRING, HOWL, ECHO, FOLD, SHIFT, RING, BREATH, KINDS };
 extern const char* const KIND_NAMES[KINDS];
 
 // the controls' places
-enum { V_RATIO, V_FINE, V_LEVEL, V_PAN, V_NOISE, V_COLOR, V_X, V_Y, V_Z, V_SIZE, V_STRETCH, V_TURN, V_TILT, V_PERIOD, V_START, V_COUNT }; // (from SIZE on: its orbit)
+enum { V_RATIO, V_FINE, V_LEVEL, V_PAN, V_NOISE, V_COLOR, V_X, V_Y, V_Z, V_SIZE, V_STRETCH, V_TURN, V_TILT, V_PERIOD, V_START, V_SHUT, V_FALL, V_COUNT }; // (SIZE to START: its orbit; then its pulse: how far it shuts between two pegs, and how long it takes)
 enum { F_TUNE, F_TONE, F_LEVEL, F_COUNT };
 enum { L_RATE, L_DEPTH, L_PHASE, L_X, L_Y, L_Z, L_COUNT };
 enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_SPEED, O_DOPPLER, O_COUNT }; // (from O_TIME: the delay's time, feedback, tone and mix; then the orbits')
 constexpr int I_COUNT = KNOBS + 1; // (its knobs, then its mix)
 constexpr int AT_V = 0, AT_F = AT_V + VOICES * V_COUNT, AT_L = AT_F + MODULES * F_COUNT, AT_O = AT_L + LFOS * L_COUNT, AT_I = AT_O + O_COUNT,
-              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, AT_HEARD = AT_WIRE + SOURCES * SINKS, AT_SPREAD = AT_HEARD + VOICES, COUNT = AT_SPREAD + 1; // (AT_HEARD: 1 a voice that is not muted; AT_SPREAD: turns, voice to voice)
+              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, AT_HEARD = AT_WIRE + SOURCES * SINKS, AT_SPREAD = AT_HEARD + VOICES, AT_PEG = AT_SPREAD + 1, AT_U = AT_PEG + VOICES * HOLES, COUNT = AT_U + 3; // (AT_HEARD: 1 a voice that is not muted; AT_SPREAD: turns, voice to voice; AT_PEG: each voice's pegs; AT_U: the pulse's rate, softness and swing)
 inline int tieAt(int from, int to) { return AT_TIE + from * NODES + to; }
 inline int wireAt(int from, int to) { return AT_WIRE + from * SINKS + to; }
 void range(int at, float& lo, float& hi); // a control's own units, at 0 and at 1 (a ratio's is its place in the tuning)
@@ -61,6 +65,8 @@ struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
     std::array<bool, VOICES> orbit {}, back {}; // each voice: in orbit, not panned; the other way round
     int render = 1;                         // the orbits: PLACE_PHONES or PLACE_SPEAKERS
+    std::array<int, VOICES> holes {};       // each voice's pulse: how many ticks round its wheel, each with a peg or not
+    int pulseDiv = 0;                       // a tick in the song's time: 0 free
     int echoDiv = 0;                        // the delay's time in the song's: 0 free
     std::array<std::string, VOICES> cube;
     std::array<const WaveSet*, VOICES> set {};
@@ -85,7 +91,7 @@ std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
 // what the page draws: each LFO's place in its cycle and its value for the four voices; the cubes; the levels
 struct Report {
     bool on = false;
-    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0, moved = -1, blend = 1; // (moved: how much of its move is done, -1 none; blend: under 1, two are sounding)
+    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0, moved = -1, blend = 1, tick = 0, open[VOICES] = {}; // (moved: how much of its move is done, -1 none; blend: under 1, two are sounding; tick: the pulse's, whole and part; open: each voice's, 0..1)
 };
 
 class Unit {
