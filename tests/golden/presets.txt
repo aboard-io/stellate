@@ -68,7 +68,7 @@ patch Buzzing vowel, synth	3fc01954c7845aef
 patch Cantor, sung	51bb9a1bae103dc7
 patch Celesta, model	1000a5b194608423
 patch Celesta, sampled	9137fe60847daa57
-patch Cello, model	e791a66314ce8242
+patch Cello, model	89c656145b019e5b
 patch Cello, sampled	390e991d657e958f
 patch Chant and organ drone	9d5358ba5470c171
 patch Chant in a piano	9793e6e8fa9a35da
@@ -120,7 +120,7 @@ patch Digital bass, 4-op	7f39edfa4bd53323
 patch Digital lead	19d4d46f179120ef
 patch Digital pad	5a1f25c0df085afb
 patch Digital wave bass	713628f2d8e8d80f
-patch Double bass, model	ea6da27011709831
+patch Double bass, model	9a6af4eb3d37e413
 patch Double harpsichord	c1153c0e29c42ff3
 patch Downlifter	e605c7c0eaeb0443
 patch Drawbar and pipe organ	dc00ebabe45aab2b
@@ -339,7 +339,7 @@ patch Stretched piano	bb1dbbc127e6c8db
 patch String bass, synth	5b210c23330880f3
 patch String into plate	1cbe7954bc8e0cbb
 patch String machine	7df60d928cb42b4a
-patch String quartet, model	c9f6a9047a34f1a1
+patch String quartet, model	cdf935e2688af61a
 patch String section, cube	52a385732ed13240
 patch String section, sampled	6eaffda5e6027626
 patch Struck string, built	5a38527c3c7d505f
@@ -393,8 +393,8 @@ patch Upright piano, sampled	4cf24edfafcfecad
 patch Vector pad	675ccc3ed05c0683
 patch Vibraphone, FM	6cb755211cc10ce6
 patch Vibraphone, model	cc9becfa73580257
-patch Viola, model	0edc6cf8a352f5d1
-patch Violin, model	198e9bf8342f47bf
+patch Viola, model	a20bbb72b46db105
+patch Violin, model	094606ed4809210d
 patch Violin, sampled	d1641f47c70fa4bb
 patch Vocoder voice	80bf34cc52315803
 patch Vowel pad	1ccb79f879b4fe0e

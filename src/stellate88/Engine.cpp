@@ -941,7 +941,7 @@ bool Engine::renderWood(int t, int i0, int i1) {
             const Voice& v = voices[size_t(t * numVoices + i)];
             if (v.on && v.held) busy |= 1u << int((strings::Body::notch(o.wave - 8, v.note) + 1) * 1.5f + .5f);
         }
-        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: 19 dB under the wood)
+        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
         for (int a = i0; a < i1; a += CTL) {
             const int n = std::min(CTL, i1 - a);
             float x[CTL] = {}, l[CTL] = {}, r[CTL] = {};

@@ -3,6 +3,7 @@
     wood.py fit PLAY PATCHES.json GAP.pkl   writes the table
     wood.py gap PLAY PATCHES.json GAP.pkl   measures afresh what the recordings have and the bare model lacks
     wood.py tame [VIOLIN [LOW [DB]]]        takes the worst holes and peaks out of one body in the table
+    wood.py opens VIOLIN RING [DB]          its open strings' ring, times RING, and their level moved by DB
     wood.py match PLAY PATCHES.json DIR     the clips of DIR/wav played by the engine, and how near they come to it
     wood.py score PLAY PATCHES.json         unevenness of the harmonics, their movement under a vibrato, the spectrum's distance
 
@@ -29,7 +30,8 @@ BODY = {
     'cello': ([(98, 22, 2), (145, 28, -3), (178, 32, 4), (203, 34, 3), (236, 34, -1), (285, 34, 0)], 330, 22, (36, 43, 50, 57), 'iowa'),
     'doublebass': ([(61, 18, 2), (98, 24, 3), (114, 26, 2), (140, 28, 0), (170, 28, 0)], 200, 14, (28, 33, 38, 43), 'sol'),
 }
-TOP, OPEN_DB = 9000, -19
+TOP, OPEN_DB = 9000, -25
+OPEN_RING = {'violin': .22, 'viola': .22, 'cello': .28, 'doublebass': .28}  # (the open strings' ring: 1.1 was five seconds, by guess; the recordings say one)
 
 
 def bare(patch, body=0, strings=0):
@@ -100,7 +102,7 @@ def fit(bin_, P, gaps):
         for k in opens:
             f0 = w.hz(k) * 2 ** (fr.normal(0, 2) / 1200)
             for n in range(1, 26):
-                h = f0 * n * np.sqrt(1 + 4e-5 * n * n); S.append((h if h < 5500 else 0, np.pi * h * 1.1 * (110 / f0) ** .3 / (1 + .12 * n), n ** -.35, r.uniform(-.6, .6)))
+                h = f0 * n * np.sqrt(1 + 4e-5 * n * n); S.append((h if h < 5500 else 0, np.pi * h * OPEN_RING[inst] * (110 / f0) ** .3 / (1 + .12 * n), n ** -.35, r.uniform(-.6, .6)))
         S = np.array(S)
         # their level: OPEN_DB under the wood, over the notes just played
         lev = [[], []]; X = spectra(bin_, bare(patch), [(k, 'mf') for k in range(sk.LOW[inst], sk.HIGH[inst] - 6, 5)])
@@ -133,6 +135,15 @@ def tame(name='VIOLIN', low=0, lowUp=2, up=5., down=9., top=3000):
     def cost(v): e = db(full(v)) - trend; return np.r_[np.maximum(e - up, 0) + np.minimum(e + down, 0), .12 * np.clip(e - (y - trend), -6, 6), 2 * (v - was[on])]
     M[:n, 2] = full(least_squares(cost, was[on], max_nfev=60).x); z = db(M[:n, 2])
     print(f'{name}: about its trend {(y - trend).min():.0f} to {(y - trend).max():.0f} dB before, {(z - trend).min():.0f} to {(z - trend).max():.0f} after; half of it moved under {np.median(np.abs(z - y)):.1f} dB')
+    rows = ['    ' + ' '.join('{ %.5g,%.4g,%.4g,%.3g },' % tuple(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
+    OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b:])
+
+
+def opens(name, ring, db=0):
+    """The open strings of one body: how long they ring, times `ring`, and their level moved by `db`. Written into the table."""
+    t = OUT.read_text(); a = t.index(f'constexpr Mode {name}[]'); b = t.index('};', a); head = t[a:t.index('\n', a)]
+    M = np.array([[float(q) for q in m] for m in re.findall(r'\{ ([-\d.e]+),([-\d.e]+),([-\d.e]+),([-\d.e]+) \}', t[a:b])]); n = int(re.search(rf'\{{ {name}, (\d+)', t)[1])
+    M[n:, 1] *= float(ring); M[n:, 2] *= 10 ** (float(db) / 20)
     rows = ['    ' + ' '.join('{ %.5g,%.4g,%.4g,%.3g },' % tuple(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
     OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b:])
 
@@ -184,5 +195,6 @@ def match(bin_, P, folder, to='build/listen/wood'):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == 'opens': sys.exit(opens(*sys.argv[2:5]))
     if sys.argv[1] == 'tame': sys.exit(tame(*sys.argv[2:5]))
     {'gap': gap, 'fit': fit, 'score': score, 'match': match}[sys.argv[1]](sys.argv[2], json.load(open(sys.argv[3])), *sys.argv[4:])

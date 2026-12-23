@@ -76,6 +76,18 @@ Each preset was levelled on one note. The violin's, G4, is 6 dB louder than its 
 
 The violin above C#6 is still about 5 dB under its median. It has not been compared with the recordings.
 
+## The open strings let go
+
+The owner heard a slight ringing, like feedback, in the clips of the evened strings. It was the open strings on the bridge. They rang for 5 to 7 seconds, a guess, and a note that lands on one filled it: after a G the violin's open G string went on 1 dB under the next note. The ring is now a fifth of that on the violin and viola and a quarter on the cello and double bass, and 6 dB lower (`wood.py opens`).
+
+| The played pitch after the bow leaves, notes that land on an open string, dB at .2, .4 and .8 s | TinySOL | Before | Now |
+| --- | --- | --- | --- |
+| Violin | -19, -33, -61 | -18, -17, -25 | -30, -38, -70 |
+| Viola | -26, -40, -70 | -13, -18, -23 | -21, -32, -59 |
+| Cello | -21, -31, -47 | -13, -14, -22 | -20, -29, -44 |
+
+The double bass was moved with the cello and not measured.
+
 ## Connected strokes
 
 These work on all four instruments.
