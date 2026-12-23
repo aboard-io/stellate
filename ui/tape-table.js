@@ -3,7 +3,7 @@
 // script does the same by name. In the Studio it is a lab (#/open/lab/tape-table), on the DAW page the Tape button.
 //   S88TapeTable.mount(element, { close() })     .stop()
 // Drag a head along the tape, a post or a log anywhere (the path is the length of the loop), the ring round a chosen log to turn
-// it, the floor to move over it, with the right button or Alt to turn the view. The wheel or two fingers zoom about where they are.
+// it, a marble to put it down or, let go on the move, to roll it; the floor to move over it, with the right button or Alt to turn the view. The wheel or two fingers zoom about where they are.
 // Defines window.S88TapeTable. Its look is tape-table.css.
 (function (root) {
 'use strict';
@@ -12,7 +12,8 @@ const Path = root.S88TapePath, P = () => root.S88Plain, K = () => root.S88Contro
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), nice = t => t[0] + t.slice(1).toLowerCase();
 let page = null, drags = 0;
 const table = () => M.song && M.song.tapeTable, now = () => A.tapeNow() || {};
-const isLog = t => !!t && Path.wraps(t) && t.kind !== 'POST';
+const isLog = t => !!t && Path.LOGS.includes(t.kind), PLACED = ['MAGNET', 'HAMMER', 'PINCH'];
+const NAMES = { SANDPAPER: 'Sandpaper', STONE: 'River stone', IRON: 'Rusty iron', TIN: 'Corrugated tin', CAM: 'Lumpy wheel', ARM: 'Sprung arm', ROLLER: 'Sticky roller' }, called = kind => NAMES[kind] || nice(kind), DOES = { HOLDS: 'Holds it', WEARS: 'Wears it', MOVES: 'Moves it' };
 const HEADS = { OFF: 'Off', PLAY: 'Play', RECORD: 'Record', ERASE: 'Erase', LOSS: 'Loss' };
 const files = {};
 const sheet = href => files[href] || (files[href] = new Promise(ok => { if (document.querySelector(`link[href="${href}"]`)) return ok(); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; document.head.append(l); }));
@@ -70,7 +71,7 @@ function build(el, host, w) {
   const preview = A.tapeBuild(A.tapeTables[0]);
 
   // ------------------------------------------------------------------ what can be chosen
-  const name = id => { const t = table(); if (id === 'tape') return 'Tape'; const k = +id.slice(1); if (id[0] === 'h') return 'Head ' + (k + 1); const x = t.things[k]; if (!x) return ''; const same = t.things.filter(q => q.kind === x.kind); return nice(x.kind) + (same.length > 1 ? ' ' + (same.indexOf(x) + 1) : ''); };
+  const name = id => { const t = table(); if (id === 'tape') return 'Tape'; const k = +id.slice(1); if (id[0] === 'h') return 'Head ' + (k + 1); const x = t.things[k]; if (!x) return ''; const same = t.things.filter(q => q.kind === x.kind); return called(x.kind) + (same.length > 1 ? ' ' + (same.indexOf(x) + 1) : ''); };
   const all = () => { const t = table(); return t ? ['tape', ...t.heads.map((_, k) => 'h' + k), ...t.things.map((_, k) => 't' + k)] : []; };
   const goTo = () => { if (!room) return; if (sel === 'tape') room.all(); else room.go([sel]); };
   const choose = id => { sel = id; if (room) room.select(id === 'tape' ? '' : id); paint(); };
@@ -88,6 +89,10 @@ function build(el, host, w) {
   /** how long the loop is, as tape and as time: what the path says, and in BARS what it is rounded to */
   const lasts = () => { const t = table(); return metres(A.tapeLength()) + '\u2002' + (t.lock === 'FREE' ? time(A.tapeSecs()) : t.bars + (t.bars === 1 ? ' bar' : ' bars') + '\u2002' + time(A.tapeSecs())); };
   const place = v => { const cm = v * A.tapeLength(); return cm < 100 ? Math.round(cm) + ' cm' : metres(cm); };
+  /** the table itself, for what rolls on it */
+  const floor = () => set('Table', dial('tapeTable.tilt', {}, 'Tilt', { max: 6, icon: 'y', hue: 'space' }), dial('tapeTable.rock', {}, 'Rocks', { max: 30, look: 'time', icon: 'clock', hue: 'time' }), dial('tapeTable.lean', {}, 'Leans to', { look: 'time', icon: 'dial' }), dial('tapeTable.dish', {}, 'Dish', { look: 'wide', icon: 'wide' }));
+  /** a marble sent off without a hand on it: each time another way */
+  const fling = k => { const n = (table().flicks || []).length, w = 0.9 + n * 2.4; return run('tapeTable.flick', { k, vx: Math.cos(w) * 85, vy: Math.sin(w) * 85 }); };
   const panels = {
     tape() {
       const t = table(), free = t.lock === 'FREE', rec = t.heads.some(x => x.kind === 'RECORD'), tracks = M.song.tracks, fx = M.song.fx || [];
@@ -95,6 +100,7 @@ function build(el, host, w) {
       return [
         set('Loop', h('label', { class: 'tt-lab' }, 'Records', from), choice('Length', 'tapeTable.lock', {}, [['BARS', 'Bars'], ['FREE', 'Free']], t.lock), free ? dial('tapeTable.secs', {}, 'Time', { min: 5, max: Math.max(120, Math.min(3600, A.tapeSecs() * 2)), look: 'time', icon: 'clock', format: time }) : dial('tapeTable.bars', {}, 'Bars', { min: 1, max: Math.max(32, t.bars * 2), shape: 'cog', format: v => Math.round(v), icon: 'loop' }), btn('More tape', 'plus', longer, { ...doc('tapeTable.more', { value: 10 }), k: 'more-tape' }), dial('tapeTable.cut', {}, 'Splice', { look: 'time', icon: 'sides' }), h('span', { class: 'tt-note' }, metres(A.tapeLength()) + ' of tape, ' + time(A.tapeSecs()) + ' a lap. ' + (free ? 'The path sets the length.' : 'The path sets the bars.'))),
         set('Sound', dial('tapeTable.level', {}, 'Level', { size: 'big' }), dial('tapeTable.hiss', {}, 'Hiss', { look: 'grit', hue: 'grit', icon: 'dots' }), (free || !t.tape) && dial('tapeTable.speed', {}, 'Speed', { min: 4.75, max: 38.1, look: 'speed', format: v => (Math.round(v * 10) / 10) + '' }), rec && dial('tapeTable.feed', {}, 'Feedback'), rec && dial('tapeTable.keep', {}, 'Keep', { icon: 'copies', hue: 'move' })),
+        ...(t.things.some(Path.free) ? [floor()] : []),
         set('Effects', ...[0, 1, 2].filter(k => fx[k] && fx[k].type !== 'OFF').map(slot => dial('tapeTable.send', { slot }, nice(fx[slot].type), { look: 'sends', shape: 'cap' })), !fx.some(f => f && f.type !== 'OFF') && h('span', { class: 'tt-note' }, 'The song has no effects on')),
       ];
     },
@@ -106,9 +112,17 @@ function build(el, host, w) {
     },
     thing(k) {
       const t = table(), x = t.things[k], a = { k }, away = btn('Take away', 'close', () => { const id = sel; if (run('tapeTable.take', a) !== false && sel === id) choose('tape'); }, { ...doc('tapeTable.take', a), cls: 'pl-q', k: 'take' });
-      if (x.kind === 'MAGNET') return [set('Magnet', dial('tapeTable.strength', a, 'Strength', { size: 'big', look: 'level', icon: 'drive', hue: 'grit' }), dial('tapeTable.dist', a, 'Height', { min: 0.5, icon: 'y', hue: 'space' }), dial('tapeTable.period', a, 'Swing time', { min: 0.5, max: 30, icon: 'clock', hue: 'time' }), dial('tapeTable.swing', a, 'Swing', { look: 'wide', icon: 'wide' }), dial('tapeTable.magnetAt', a, 'Place', { look: 'time', icon: 'x', format: place }), away)];
+      if (x.kind === 'MAGNET') return [set('Magnet', dial('tapeTable.strength', a, 'Strength', { size: 'big', look: 'level', icon: 'drive', hue: 'grit' }), dial('tapeTable.dist', a, 'Height', { min: 0.5, icon: 'y', hue: 'space' }), dial('tapeTable.period', a, 'Swing time', { min: 0.5, max: 30, icon: 'clock', hue: 'time' }), dial('tapeTable.swing', a, 'Swing', { look: 'wide', icon: 'wide' }), dial('tapeTable.place', a, 'Place', { look: 'time', icon: 'x', format: place }), away)];
       if (x.kind === 'POST') return [set(name('t' + k), dial('tapeTable.size', a, 'Size', { icon: 'wide', hue: 'space' }), away)];
-      return [set(name('t' + k), choice('Wood', 'tapeTable.wood', a, [['PINE', 'Pine'], ['BIRCH', 'Birch'], ['OAK', 'Oak']], x.kind), dial('tapeTable.press', a, 'Press', { size: 'big', look: 'drive', icon: 'touch' }), dial('tapeTable.rough', a, 'Rough', { look: 'grit', icon: 'grit', hue: 'grit' }), dial('tapeTable.spin', a, 'Turning', { min: -10, max: 10, mid: true, def: 0, look: 'speed', icon: 'loop' }), dial('tapeTable.turn', a, 'Face', { look: 'time', icon: 'dial' }), dial('tapeTable.size', a, 'Size', { icon: 'wide', hue: 'space' }), away)];
+      const push = (label, o = {}) => dial('tapeTable.press', a, label, { size: 'big', look: 'drive', icon: 'touch', ...o }), size = () => dial('tapeTable.size', a, 'Size', { icon: 'wide', hue: 'space' }), at = () => dial('tapeTable.place', a, 'Place', { look: 'time', icon: 'x', format: place });
+      if (x.kind === 'MARBLE') return [set(name('t' + k), push('Weight'), size(), btn('Flick', 'fwd', () => fling(k), { tip: C.tipOf('tapeTable.flick'), k: 'flick' }), away), floor()];
+      if (x.kind === 'CAM') return [set(name('t' + k), push('Lump'), dial('tapeTable.spin', a, 'Turning', { min: 0, max: 60, def: 22, look: 'speed', icon: 'loop' }), size(), away)];
+      if (x.kind === 'ARM') return [set(name('t' + k), push('Slack spring'), size(), away)];
+      if (x.kind === 'ROLLER') return [set(name('t' + k), push('Stick'), size(), away)];
+      if (x.kind === 'HAMMER' || x.kind === 'PINCH') { const c = C.get('tapeTable.every'), opts = c.opts(C.ctx(), a), is = opts.find(o => o.value === (x.every || 0));
+        return [set(name('t' + k), push(x.kind === 'HAMMER' ? 'Force' : 'Bunch'), h('label', { class: 'tt-lab' }, 'Every', btn(is ? called(is.label) : 'By seconds', 'down', ev => P().menu(ev.currentTarget, opts.map(o => ({ label: called(o.label), on: o === is, go: () => run('tapeTable.every', { k, value: o.value }) })), { label: 'How often' }), { k: 'every', tip: C.tipOf('tapeTable.every') })), !(x.every > 0) && dial('tapeTable.period', a, 'Seconds', { min: 0.2, max: 30, icon: 'clock', hue: 'time' }), at(), away)]; }
+      const made = btn(called(x.kind), 'down', ev => P().menu(ev.currentTarget, Path.LOGS.map(kind => ({ label: called(kind), on: kind === x.kind, go: () => run('tapeTable.material', { k, value: kind }) })), { label: 'Made of' }), { k: 'material', name: 'Made of', tip: C.tipOf('tapeTable.material') });
+      return [set(name('t' + k), h('label', { class: 'tt-lab' }, 'Made of', made), push('Press'), dial('tapeTable.rough', a, x.kind === 'STONE' ? 'Wobble' : 'Rough', { look: 'grit', icon: 'grit', hue: 'grit' }), dial('tapeTable.spin', a, 'Turning', { min: -10, max: 10, mid: true, def: 0, look: 'speed', icon: 'loop' }), dial('tapeTable.turn', a, 'Face', { look: 'time', icon: 'dial' }), size(), away)];
     },
   };
   const tables = ev => P().menu(ev.currentTarget, [{ head: 'Starting tables' }, ...A.tapeTables.map(t => ({ label: t.name, on: table() && table().name === t.id, go: () => { sel = 'tape'; run('tapeTable.use', { value: t.id }); choose('tape'); if (room) room.all(true); say(t.about); } }))], { label: 'Starting tables' });
@@ -131,11 +145,11 @@ function build(el, host, w) {
     if (room) { room.table(t || preview); room.select(t && sel !== 'tape' ? sel : ''); }
     marked = '';
     asking = !!room && (!t || (!on && !rec));
-    if (room) ask.replaceChildren(...(!t ? [h('h3', null, 'Tape Table'), h('p', null, 'A loop of tape runs over bark and past a magnet, and wears a little every lap.'), h('div', { class: 'tt-cards' }, A.tapeTables.map(x => h('button', { type: 'button', class: 'tt-card', 'data-k': 'use.' + x.id, onclick: () => { run('tapeTable.use', { value: x.id }); choose('tape'); if (room) room.all(true); } }, h('b', null, x.name), h('span', null, x.about))))]
+    if (room) ask.replaceChildren(...(!t ? [h('h3', null, 'Tape Table'), h('p', null, 'A loop of tape runs over bark, stone and rust, is knocked by marbles, and wears a little every lap.'), h('div', { class: 'tt-cards' }, A.tapeTables.map(x => h('button', { type: 'button', class: 'tt-card', 'data-k': 'use.' + x.id, onclick: () => { run('tapeTable.use', { value: x.id }); choose('tape'); if (room) room.all(true); } }, h('b', null, x.name), h('span', null, x.about))))]
       : !on && !rec ? [h('p', null, 'Nothing on the tape yet'), h('div', { class: 'tt-first' }, C.when('tapeTable.chord', {}) && btn(mine && mine.sound === 'WALK' ? 'Record a slow walk of chords' : 'Record a chord', 'plus', () => run('tapeTable.chord', { value: mine && mine.sound || 'PAD' }), { k: 'chord', tip: C.tipOf('tapeTable.chord') }), btn('Record the song', null, () => run('tapeTable.record'), { k: 'record1', cls: 'tt-rec', tip: C.tipOf('tapeTable.record') }))] : []).filter(Boolean));
     ask.hidden = room ? !asking : false; views.hidden = !room || !t; if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 16 : 40, small ? 66 : 20, small ? 16 : 70, asking && t ? (small ? 170 : 110) : 40); } box.classList.toggle('bare', !t);
     const posts = ids.filter(id => id[0] === 't' && id !== 'tape' && t.things[+id.slice(1)].kind === 'POST'), many = posts.length > 6;
-    picks.replaceChildren(...(t ? [...ids.filter(id => !many || id === sel || !posts.includes(id)).map(id => h('button', { type: 'button', class: 'tt-pick' + (id[0] === 'h' ? ' k' + t.heads[+id[1]].kind : ''), 'aria-pressed': String(id === sel), 'data-k': 'pick.' + id, onclick: () => choose(id), ondblclick: goTo }, name(id))), many && btn(posts.length + ' posts', 'down', ev => P().menu(ev.currentTarget, posts.map(id => ({ label: name(id), on: id === sel, go: () => { choose(id); goTo(); } })), { label: 'Posts' }), { k: 'posts', cls: 'tt-add' }), btn('Add', 'plus', ev => P().menu(ev.currentTarget, A.tapeKinds.things.map(kind => ({ label: nice(kind), go: () => { const k = table().things.length; if (run('tapeTable.add', { kind }) !== false) choose('t' + k); } })), { label: 'Add to the table' }), { ...doc('tapeTable.add', { kind: 'POST' }), k: 'add', cls: 'tt-add' })].filter(Boolean) : []));
+    picks.replaceChildren(...(t ? [...ids.filter(id => !many || id === sel || !posts.includes(id)).map(id => h('button', { type: 'button', class: 'tt-pick' + (id[0] === 'h' ? ' k' + t.heads[+id[1]].kind : ''), 'aria-pressed': String(id === sel), 'data-k': 'pick.' + id, onclick: () => choose(id), ondblclick: goTo }, name(id))), many && btn(posts.length + ' posts', 'down', ev => P().menu(ev.currentTarget, posts.map(id => ({ label: name(id), on: id === sel, go: () => { choose(id); goTo(); } })), { label: 'Posts' }), { k: 'posts', cls: 'tt-add' }), btn('Add', 'plus', ev => P().menu(ev.currentTarget, A.tapeKinds.does.flatMap(([does, kinds]) => [{ head: DOES[does] }, ...kinds.map(kind => ({ label: called(kind), go: () => { const k = table().things.length; if (run('tapeTable.add', { kind }) !== false && table().things.length > k) choose('t' + k); } }))]), { label: 'Add to the table' }), { ...doc('tapeTable.add', { kind: 'POST' }), k: 'add', cls: 'tt-add' })].filter(Boolean) : []));
     panel.replaceChildren(...(t ? sel === 'tape' ? panels.tape() : sel[0] === 'h' ? panels.head(+sel.slice(1)) : panels.thing(+sel.slice(1)) : []));
     if (held) { const e = [...box.querySelectorAll('[data-k]')].find(q => q.dataset.k === held); if (e && e !== document.activeElement) e.focus({ preventScroll: true }); }
     was = M.song; shown = key();
@@ -163,8 +177,8 @@ function build(el, host, w) {
     if (isLog(s) && f0 && (!got || got.id === sel)) { const d = Math.hypot(f0[0] - s.x, f0[1] - s.y), r = Path.radius(s); if (d > r + 0.1 && d < r + (touch ? 5 : 3.4) && !(got && got.d < 0)) { hand = { what: 'turn', k: +sel.slice(1), a: Math.atan2(f0[1] - s.y, f0[0] - s.x), turn: s.turn || 0, id: 'tape' + (++drags) }; ev.preventDefault(); return; } }
     if (!got) return; ev.preventDefault(); if (got.all.length > 1) { hand.group = got.all; return; } if (got.id !== sel) choose(got.id);
     const k = +got.id.slice(1), id = 'tape' + (++drags), x = got.id[0] === 'h' ? t.heads[k] : t.things[k];
-    if (got.id[0] === 'h' || x.kind === 'MAGNET') { const mid = room.floor(xy[0], xy[1], 5.3), path = Path.solve(t.things), p = Path.point(path, x.at); hand = { what: got.id[0] === 'h' ? 'head' : 'magnet', k, id, dx: mid ? p.x - mid[0] : 0, dy: mid ? p.y - mid[1] : 0, moved: false, from: xy }; }
-    else { const mid = room.floor(xy[0], xy[1], 5); hand = { what: 'move', k, id, dx: mid ? x.x - mid[0] : 0, dy: mid ? x.y - mid[1] : 0, moved: false, from: xy }; }
+    if (got.id[0] === 'h' || PLACED.includes(x.kind)) { const mid = room.floor(xy[0], xy[1], 5.3), path = Path.solve(t.things), p = Path.point(path, x.at); hand = { what: got.id[0] === 'h' ? 'head' : 'place', k, id, dx: mid ? p.x - mid[0] : 0, dy: mid ? p.y - mid[1] : 0, moved: false, from: xy }; }
+    else { const ball = Path.free(x), up = ball ? 1.7 : 5, mid = room.floor(xy[0], xy[1], up), is = ball ? room.where(k) : x; hand = { what: 'move', ball, up, k, id, dx: mid ? is.x - mid[0] : 0, dy: mid ? is.y - mid[1] : 0, moved: false, from: xy }; }
   };
   const move = ev => {
     if (!room) return; const xy = at(ev), t = table();
@@ -176,12 +190,15 @@ function build(el, host, w) {
     if (hand.what === 'pan') { if (!hand.far && Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) < 4) return; hand.far = true; canvas.style.cursor = 'move'; room.pan(hand.last, xy); hand.last = xy; return; }
     if (!hand.moved && hand.from && Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) < 3) return; hand.moved = true; canvas.style.cursor = 'grabbing'; P().dragging = true; room.held(true);
     if (hand.what === 'turn') { const f = room.floor(xy[0], xy[1]), s = t.things[hand.k]; if (f) { const a = Math.atan2(f[1] - s.y, f[0] - s.x); run('tapeTable.turn', { k: hand.k, value: ((hand.turn + (hand.a - a) * 180 / Math.PI) % 360 + 360) % 360 }, hand.id); } return; }
-    const f = room.floor(xy[0], xy[1], hand.what === 'move' ? 5 : 5.3); if (!f) return; const to = [f[0] + hand.dx, f[1] + hand.dy];
+    const f = room.floor(xy[0], xy[1], hand.what === 'move' ? hand.up : 5.3); if (!f) return; const to = [f[0] + hand.dx, f[1] + hand.dy];
+    if (hand.ball) { (hand.trail = hand.trail || []).push([performance.now(), ...to]); run('tapeTable.move', { k: hand.k, x: to[0], y: to[1] }, hand.id); return; }
     if (hand.what === 'move') { run('tapeTable.move', { k: hand.k, x: to[0], y: to[1] }, hand.id); long.hidden = false; long.textContent = lasts(); const w = long.offsetWidth; long.style.transform = `translate(${clamp(xy[0] - w / 2, 8, Math.max(8, canvas.clientWidth - w - 8))}px, ${xy[1] > 110 ? xy[1] - 84 : xy[1] + 40}px)`; return; }
-    const path = Path.solve(t.things), head = hand.what === 'head', x = head ? t.heads[hand.k] : t.things[hand.k]; run(head ? 'tapeTable.headAt' : 'tapeTable.magnetAt', { k: hand.k, value: along(path, to, x.at) }, hand.id);
+    const path = Path.solve(t.things), head = hand.what === 'head', x = head ? t.heads[hand.k] : t.things[hand.k]; run(head ? 'tapeTable.headAt' : 'tapeTable.place', { k: hand.k, value: along(path, to, x.at) }, hand.id);
   };
   const let_go = () => { P().dragging = false; long.hidden = true; if (room) room.held(false); paintSoon(); };
-  const up = ev => { fingers.delete(ev.pointerId); if (hand && hand.moved) let_go(); if (hand && hand.what === 'pan' && hand.group && !hand.far && ev.type === 'pointerup') room.go(hand.group); hand = null; canvas.style.cursor = ''; };
+  /** let go of on the move, a marble goes on as it was going */
+  const thrown = () => { const l = (hand.trail || []).filter(q => performance.now() - q[0] < 110); if (l.length < 2) return; const a = l[0], b = l.at(-1), s = Math.max(0.016, (b[0] - a[0]) / 1000), vx = (b[1] - a[1]) / s, vy = (b[2] - a[2]) / s; if (Math.hypot(vx, vy) > 6) run('tapeTable.flick', { k: hand.k, vx, vy }, hand.id); };
+  const up = ev => { fingers.delete(ev.pointerId); if (hand && hand.moved) { if (hand.ball) thrown(); let_go(); } if (hand && hand.what === 'pan' && hand.group && !hand.far && ev.type === 'pointerup') room.go(hand.group); hand = null; canvas.style.cursor = ''; };
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, up);
   canvas.addEventListener('pointerleave', () => room && room.hover(''));
   canvas.addEventListener('contextmenu', ev => ev.preventDefault());
@@ -198,7 +215,8 @@ function build(el, host, w) {
     else if (sel === 'tape' && d) { if (ev.shiftKey) { const v = room.state.view; room.turn(v.yaw + d[0] * 0.12, v.pitch - d[1] * 0.08); } else room.step(d[0], -d[1]); }
     else if (sel === 'tape') did = false;
     else if (d && sel[0] === 'h') run('tapeTable.headAt', { k, value: t.heads[k].at + (d[0] - d[1]) * nudge() * big / A.tapeLength() }, 'key:h' + k);
-    else if (d && t.things[k].kind === 'MAGNET') run('tapeTable.magnetAt', { k, value: t.things[k].at + (d[0] - d[1]) * nudge() * big / A.tapeLength() }, 'key:t' + k);
+    else if (d && Path.free(t.things[k])) run('tapeTable.flick', { k, vx: d[0] * 30 * big, vy: d[1] * 30 * big });
+    else if (d && PLACED.includes(t.things[k].kind)) run('tapeTable.place', { k, value: t.things[k].at + (d[0] - d[1]) * nudge() * big / A.tapeLength() }, 'key:t' + k);
     else if (d) run('tapeTable.move', { k, x: t.things[k].x + d[0] * nudge() * big, y: t.things[k].y + d[1] * nudge() * big }, 'key:t' + k);
     else if ((ev.key === '[' || ev.key === ']') && sel[0] === 't' && isLog(t.things[k])) run('tapeTable.turn', { k, value: ((t.things[k].turn || 0) + (ev.key === ']' ? 5 : -5) * big + 360) % 360 }, 'key:turn' + k);
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel[0] === 't') { if (run('tapeTable.take', { k }) !== false) choose('tape'); }
@@ -208,7 +226,7 @@ function build(el, host, w) {
 
   // ------------------------------------------------------------------ each frame
   const bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; ++i) u[i] = t.charCodeAt(i); return u; }; let asked = false, drawn = 0;
-  const barks = () => { if (!room) return; for (const kind of A.tapeKinds.barks) Promise.resolve(M.call('tableBark', kind, 512)).then(l => { if (live && Array.isArray(l) && l.length === 1024) room.bark(kind, l.slice(0, 512), l.slice(512)); }).catch(() => {}); };
+  const barks = () => { if (!room) return; for (const kind of A.tapeKinds.logs) Promise.resolve(M.call('tableBark', kind, 512)).then(l => { if (live && Array.isArray(l) && l.length === 1024) room.bark(kind, l.slice(0, 512), l.slice(512)); }).catch(() => {}); };
   /** marks of one size on what has grown too small to see, and names for as many as there is room for */
   const kinds = new Map(); let marked = '';
   const mark = () => {

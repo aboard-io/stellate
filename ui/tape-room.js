@@ -13,6 +13,8 @@
 'use strict';
 const Path = root.S88TapePath, TAU = Math.PI * 2, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), mix = (a, b, t) => a + (b - a) * t;
 const LOW = 2.6, TALL = 5.4; // the tape's lower edge over the table, and how tall it is drawn
+const MOVES = { MARBLE: 1, CAM: 1, HAMMER: 1, ARM: 1, ROLLER: 1, PINCH: 1, HONEY: 1, STONE: 1 };
+const BALLS = [[0.10, 0.34, 0.85], [0.85, 0.14, 0.08], [0.9, 0.55, 0.06], [0.08, 0.55, 0.25], [0.55, 0.2, 0.7]]; // marbles
 const LIGHTS = { PLAY: [1, 0.66, 0.28], RECORD: [1, 0.16, 0.1], ERASE: [0.55, 0.8, 1], LOSS: [0.72, 0.42, 1], OFF: [0.3, 0.3, 0.3] };
 
 // ---------------------------------------------------------------- a little matrix
@@ -55,20 +57,28 @@ function tube(pts, r, seg = 18) {
 }
 const fract = x => x - Math.floor(x), hash = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
 const noise = (x, y, wrap) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (i, j) => hash(wrap ? ((i % wrap) + wrap) % wrap : i, j); return mix(mix(h(X, Y), h(X + 1, Y), u), mix(h(X, Y + 1), h(X + 1, Y + 1), u), v); };
+// the faces of what is no tree: its height at an angle (0..1) and a height, from what the engine knows of it (h)
+const MADE = {
+  SANDPAPER: (a, b, h) => h * 0.5 + 0.5 * hash(Math.floor(a * 512), Math.floor(b * 10)), STONE: (a, b, h) => h * 2 + 0.3 * noise(a * 7, b * 0.5, 7) + 0.12 * noise(a * 40, b * 3, 40), GLASS: () => 0.5, FELT: (a, b, h) => h * 0.5 + 0.6 * noise(a * 170, b * 9, 170),
+  IRON: (a, b, h) => h * 0.5 + 0.5 * noise(a * 40, b * 2.2, 40) * noise(a * 90 + 7, b * 6, 90) * 1.6, TIN: (a, _b, h) => h, ICE: (a, b, h) => h * 0.55 + 0.4 * noise(a * 12, b * 0.8, 12), HONEY: (a, b, h) => h * 1.2 + 0.55 * noise(a * 11, b * 0.22, 11),
+};
+const DEEP = { BIRCH: 0.05, OAK: 0.14, PINE: 0.17, SANDPAPER: 0.006, STONE: 0.09, GLASS: 0.07, FELT: 0.03, IRON: 0.05, TIN: 0.09, ICE: 0.1, HONEY: 0.12 };
+const MATS = { PINE: 2, BIRCH: 4, OAK: 5, SANDPAPER: 11, STONE: 12, GLASS: 13, FELT: 14, IRON: 15, TIN: 16, ICE: 17, HONEY: 18 };
 const TREE = 13; // how tall a log is
 /** the height of a log's bark over it all, from what the engine knows of it: its two bands, and the grain between */
 function relief(kind, bands) {
   const W = 512, H = 128, out = new Float32Array(W * H), n = bands[0].length, look = (s, a) => { const q = fract(a) * n, i = Math.floor(q); return mix(bands[s][i], bands[s][(i + 1) % n], q - i); };
   for (let y = 0; y < H; ++y) for (let x = 0; x < W; ++x) {
     const a = x / W, b = y / H * TREE, s = clamp((b - LOW) / TALL, 0, 1); let v;
-    if (kind === 'BIRCH') { const w = (noise(a * 16, b * 0.5, 16) - 0.5) * 0.012, band = look(1, a + w) * (1 - s) + look(0, a + w) * s, dash = noise(a * 14, b * 2.6, 14) > 0.74 && noise(a * 40, b * 9 + 40, 40) > 0.42 ? 0.35 : 0; v = band * (0.35 + 0.65 * noise(a * 9, b * 0.7 + 9, 9)) + dash * 0.6; }
+    if (MADE[kind]) v = MADE[kind](a, b, look(1, a) * (1 - s) + look(0, a) * s);
+    else if (kind === 'BIRCH') { const w = (noise(a * 16, b * 0.5, 16) - 0.5) * 0.012, band = look(1, a + w) * (1 - s) + look(0, a + w) * s, dash = noise(a * 14, b * 2.6, 14) > 0.74 && noise(a * 40, b * 9 + 40, 40) > 0.42 ? 0.35 : 0; v = band * (0.35 + 0.65 * noise(a * 9, b * 0.7 + 9, 9)) + dash * 0.6; }
     else { const lean = kind === 'PINE' ? 0.035 : 0.014, w = (noise(a * 12, b * 0.32, 12) - 0.5) * lean * 2, base = look(1, a + w) * (1 - s) + look(0, a + w) * s, crack = kind === 'PINE' ? Math.pow(noise(a * 22, b * 0.8, 22), 3) * 0.7 : Math.pow(noise(a * 46, b * 0.45, 46), 2) * 0.3; v = clamp(base - crack * (0.5 + 0.5 * noise(a * 30, b * 2, 30)), 0, 1) * 0.86 + 0.14 * noise(a * 90, b * 5, 90); }
     out[y * W + x] = clamp(v, 0, 1);
   }
   return { W, H, out };
 }
 function log(r, kind, R) {
-  const m = shape(), A = 224, B = 40, deep = kind === 'BIRCH' ? 0.05 : kind === 'OAK' ? 0.14 : 0.17, at = (i, j) => R.out[Math.min(R.H - 1, Math.round(j / B * (R.H - 1))) * R.W + (Math.round(i / A * R.W) % R.W)], rad = (i, j) => r * (1 - deep + deep * at((i + A) % A, clamp(j, 0, B)));
+  const m = shape(), A = 224, B = 40, deep = DEEP[kind] ?? 0.1, waist = j => (kind === 'STONE' ? 1 - 0.55 * Math.pow(Math.abs(clamp(j, 0, B) / B * 2 - 0.82) / 1.18, 3.2) : kind === 'ICE' ? 1 - 0.18 * Math.pow(clamp(j, 0, B) / B, 5) : 1), at = (i, j) => R.out[Math.min(R.H - 1, Math.round(j / B * (R.H - 1))) * R.W + (Math.round(i / A * R.W) % R.W)], rad = (i, j) => r * waist(j) * (1 - deep + deep * at((i + A) % A, clamp(j, 0, B)));
   for (let j = 0; j <= B; ++j) for (let i = 0; i <= A; ++i) { const a = i / A * TAU, c = Math.cos(a), s = Math.sin(a), q = rad(i, j), da = (rad(i + 1, j) - rad(i - 1, j)) / (2 * TAU / A * r), dy = (rad(i, j + 1) - rad(i, j - 1)) / (2 * TREE / B), n = unit([c + s * da, -dy, s - c * da]); push(m, [c * q, j / B * TREE, s * q], n, i / A, j / B); }
   for (let j = 0; j < B; ++j) for (let i = 0; i < A; ++i) { const b = j * (A + 1) + i; m.i.push(b, b + A + 1, b + 1, b + 1, b + A + 1, b + A + 2); }
   const top = push(m, [0, TREE, 0], [0, 1, 0], 0, 2), e = m.v.length / 8; for (let i = 0; i <= A; ++i) { const a = i / A * TAU, q = rad(i, B); push(m, [Math.cos(a) * q, TREE, Math.sin(a) * q], [0, 1, 0], q / r, 2); } for (let i = 0; i < A; ++i) m.i.push(top, e + i + 1, e + i);
@@ -113,6 +123,20 @@ void main() {
       else if (mat == 4) base = mix(vec3(.74, .70, .62), vec3(.045, .036, .032), smoothstep(.16, .42, h)) * (.82 + .24 * d) * mix(1., .75, ns(q * vec2(9., 5.)));
       else base = mix(vec3(.05, .043, .036), mix(vec3(.30, .25, .19), vec3(.34, .33, .29), ns(q * vec2(18., 7.))), smoothstep(.1, .8, h)) * (.75 + .5 * d);
       rough = .92; sh *= .45 + .55 * smoothstep(.0, .5, h + (mat == 4 ? 1. : 0.)); } }
+  if (mat >= 11) {
+    vec2 e = vec2(1. / 512., 1. / 128.); bool top = q.y > 1.5; vec2 w = top ? at.xz * vec2(.05, .16) : q; float h = top ? .5 : texture(bark, q).r, hx = top ? 0. : texture(bark, q + vec2(e.x, 0.)).r - texture(bark, q - vec2(e.x, 0.)).r, hy = top ? 0. : texture(bark, q + vec2(0., e.y)).r - texture(bark, q - vec2(0., e.y)).r, d = ns(top ? at.xz * 9. : q * vec2(300., 90.)), big = ns(top ? at.xz * .7 : q * vec2(9., 4.)), up = 1. - abs(dot(n, v)); vec3 t = normalize(cross(vec3(0., 1., 0.), n) + vec3(1e-4, 0., 0.));
+    float bump = mat == 11 ? .5 : mat == 12 ? .5 : mat == 14 ? .35 : mat == 15 ? .9 : mat == 17 ? .7 : mat == 18 ? .25 : 0.; n = normalize(n - t * hx * bump - vec3(0., 1., 0.) * hy * bump);
+    if (mat == 11) { float g = step(.55, h1(floor((top ? at.xz * 9. : q * vec2(620., 230.))))); base = mix(vec3(.30, .13, .055), vec3(.62, .34, .17), g * .7 + .3 * d); rough = .95; } // grit
+    if (mat == 12) { base = mix(vec3(.17, .185, .19), vec3(.36, .36, .34), big) * (.85 + .3 * d); base = mix(base, vec3(.62, .61, .57), smoothstep(.47, .5, ns(w * vec2(3., 9.) + 4.)) * smoothstep(.55, .51, ns(w * vec2(3., 9.) + 4.)) * .8); rough = .42; } // river stone, a vein in it
+    if (mat == 13) { base = vec3(.03, .10, .085); rough = .03; add = vec3(.10, .34, .28) * pow(up, 2.2) + vec3(.02, .07, .06) + vec3(.5, .8, .7) * smoothstep(.93, 1., sin(q.x * 18.85 + 1.)) * (top ? 0. : .10); metal = .25; }
+    if (mat == 14) { base = mix(vec3(.10, .17, .13), vec3(.17, .27, .20), d * .7 + big * .3); rough = 1.; add = vec3(.10, .16, .12) * pow(up, 3.) * .5; } // felt, soft at its edge
+    if (mat == 15) { float r = smoothstep(.25, .6, ns(w * vec2(40., 14.)) * .6 + h * .5); base = mix(vec3(.13, .125, .13), mix(vec3(.30, .10, .035), vec3(.46, .20, .07), d), r); metal = .8 * (1. - r); rough = mix(.4, .95, r); }
+    if (mat == 16) { base = mix(vec3(.56, .59, .60), vec3(.40, .43, .45), big * .8); base = mix(base, vec3(.35, .17, .08), smoothstep(.72, .8, ns(w * vec2(20., 6.) + 9.)) * .6); metal = .9; rough = .3; }
+    if (mat == 17) { base = mix(vec3(.42, .55, .62), vec3(.80, .88, .92), smoothstep(.2, .8, h) * (1. - glow)); rough = mix(.5, .05, glow); add = vec3(.12, .22, .28) * (pow(up, 1.8) + .12) + vec3(.3, .36, .4) * smoothstep(.62, .66, ns(w * vec2(26., 5.))) * .06; }
+    if (mat == 18) { base = mix(vec3(.17, .055, .004), vec3(.34, .13, .010), h); rough = .04; add = vec3(.34, .115, .004) * (pow(up, 1.4) * .9 + .10); gloss = 2.; } // honey, light through it
+  }
+  if (mat == 9) { float w = sin(q.x * 6.28 * 2. + q.y * 5. + 1.5 * sin(q.y * 4.)); base = mix(vec3(.03, .05, .09), col, smoothstep(.1, .45, w)); base = mix(base, vec3(.85, .85, .8), smoothstep(.86, .95, w)); rough = .03; metal = .1; float up = 1. - abs(dot(n, v)); add = col * (.06 + .5 * pow(up, 2.5)); gloss = 2.5; } // a marble
+  if (mat == 10) { base = vec3(.52, .23, .03); rough = .12; add = vec3(.20, .08, .01) * pow(1. - abs(dot(n, v)), 2.); } // a roller, tacky
   if (mat == 3) { rough = .38; metal = .35; } // black enamel
   if (mat == 6) { add = col * glow; base = col * .2; } // a lamp
   if (mat == 7) { bool tip = q.x < .16 || q.x > .84; base = tip ? vec3(.62) : vec3(.62, .035, .025); metal = tip ? 1. : 0.; rough = .25; } // the magnet
@@ -120,8 +144,13 @@ void main() {
   o = vec4(tone(light(at, n, v, base, rough, metal, sh) * fade + add), 1.); }`;
 // the tape. s: how far round; its place on the reel is where it has run to, less s
 const LONG = 4096; // (a longer tape's flakes are told from its place in so many centimetres: a float has no more to give)
-const TAPE_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in float cm; uniform mat4 vp, lvp; uniform vec2 org; uniform float swell; out vec3 at, nn; out vec3 q; out vec4 ls;
-void main() { vec3 w = p; w.xz -= org; w.y += (uv.y - .5) * swell; at = w; nn = n; q = vec3(uv.x, .5 + (uv.y - .5) * (1. + swell / ${TALL.toFixed(2)}), cm); ls = lvp * vec4(w, 1.); gl_Position = vp * vec4(w, 1.); }`;
+const TAPE_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in float cm; uniform mat4 vp, lvp; uniform vec2 org; uniform float swell, len; uniform vec4 bow[8], poke[8]; uniform vec3 src[12]; out vec3 at, nn; out vec3 q; out vec4 ls;
+// bow: a run of tape with slack in it (from, to, how much, which of its ends gathers it); poke: pushed aside (from, at, to, how far); src: where the tape is on or back (at, cm, taken up)
+void main() { vec3 w = p; float x = 0., shift = 0.;
+  for (int i = 0; i < 8; ++i) { vec4 b = bow[i]; if (b.z > 0. && uv.x > b.x && uv.x < b.y) { float l = (b.y - b.x) * len, f = (uv.x - b.x) / (b.y - b.x), d = (1. - f) * l, h = min(sqrt(.375 * l * b.z), l * .3), k = min(1., b.z / 2.); x -= h * .5 * sin(3.1416 * f * f) ; x += k * 2.1 * sin(d * 1.25) * exp(-d / 11.) * min(1., d * .7) * min(1., f * 6.); w.y -= min(1., h * .5) * 2.1 * sin(3.1416 * f); } }
+  for (int i = 0; i < 8; ++i) { vec4 b = poke[i]; if (b.w != 0. && uv.x > b.x && uv.x < b.z) x += b.w * (uv.x < b.y ? (uv.x - b.x) / max(1e-7, b.y - b.x) : (b.z - uv.x) / max(1e-7, b.z - b.y)); }
+  float reach = min(150., .45 * len); for (int i = 0; i < 12; ++i) { float o = (fract(uv.x - src[i].x + .5) - .5) * len, k = 1. - abs(o) / reach; if (k > 0.) shift += k * (src[i].y + (o < 0. ? .5 : -.5) * src[i].z * min(1., abs(o) / 2.)); }
+  w.xz += n.xz * x; w.xz -= org; w.y += (uv.y - .5) * swell; at = w; nn = n; q = vec3(uv.x - shift / len, .5 + (uv.y - .5) * (1. + swell / ${TALL.toFixed(2)}), cm); ls = lvp * vec4(w, 1.); gl_Position = vp * vec4(w, 1.); }`;
 const READ = `uniform sampler2D map, close; uniform vec3 part0; // part0: the middle of the near map, how far it reaches either way (0: none)
 void tapeAt(float u, out vec4 m, out float lev) { m = texture(map, vec2(u, .25)); lev = texture(map, vec2(u, .75)).r; float e = fract(u - part0.x + .5) - .5; if (part0.y > 0. && abs(e) < part0.y) { float x = .5 + e / part0.y * .5, k = smoothstep(1., .9, abs(e) / part0.y); m = mix(m, texture(close, vec2(x, .25)), k); lev = mix(lev, texture(close, vec2(x, .75)).r, k); } }
 `;
@@ -164,12 +193,15 @@ function make(canvas) {
   const mesh = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-  const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, d: 200, yaw: 0, pitch: 0.62 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '' };
+  const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, d: 200, yaw: 0, pitch: 0.62 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50 };
   const barks = {}, logs = new Map();
   const build = () => {
-    P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(SOLID_V, RING_F) };
+    P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(SOLID_V, RING_F) };
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
-    meshes = { floor: mesh({ v: [-1, 0, -1, 0, 1, 0, 0, 0, 1, 0, -1, 0, 1, 0, 1, 0, -1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1], i: [0, 2, 1, 1, 2, 3] }),
+    const ball = Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; });
+    const lump = (() => { const m = lathe([[0.001, 0.8], [1, 0.8], [1, 9.4], [0.92, 9.6], [0.001, 9.6]], 96); for (let i = 0; i < m.v.length; i += 8) { const a = Math.atan2(m.v[i + 2], m.v[i]), r = Math.hypot(m.v[i], m.v[i + 2]), h = r > 0.5 ? 0.86 + 0.11 * Math.exp(-Math.pow(a / 0.35, 2)) : 1; m.v[i] *= h; m.v[i + 2] *= h; } return m; })();
+    const coil = tube(Array.from({ length: 90 }, (_, i) => { const a = i / 89 * TAU * 7; return [i / 89, Math.cos(a) * 0.55, Math.sin(a) * 0.55 + 1e-3]; }), 0.1, 6);
+    meshes = { ball: mesh(lathe(ball, 40)), cam: mesh(lump), wheel: mesh(lathe([[0.001, 1.4], [0.96, 1.4], [1, 1.5], [1, 9.1], [0.96, 9.2], [0.001, 9.2]])), bar: mesh(box(1, 1, 1, 0.06)), coil: mesh(coil), pin: mesh(lathe([[0.5, 0], [0.5, 10.6], [0.4, 10.8], [0.001, 10.8]], 24)), puddle: mesh(lathe([[1, 0.02], [0.96, 0.05], [0.001, 0.07]], 48)), floor: mesh({ v: [-1, 0, -1, 0, 1, 0, 0, 0, 1, 0, -1, 0, 1, 0, 1, 0, -1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1], i: [0, 2, 1, 1, 2, 3] }),
       post: mesh(lathe([[0, 10], [0.80, 10], [0.93, 9.8], [0.93, 9.1], [1, 9], [1, 8.4], [0.97, 8.3], [0.97, 2.4], [1.12, 2.2], [1.12, 1.6], [1.3, 1.5], [1.34, 0]].reverse().map(([r, y]) => [r, y]))), hub: mesh(lathe([[0.001, 10.02], [0.3, 10.02], [0.3, 10.5], [0.16, 10.7], [0.001, 10.7]])), slot: mesh(box(1.3, 0.12, 0.16, 0.02)),
       body: mesh(box(3.5, 6.6, 2.8, 0.42)), nose: mesh(box(1.7, 6.0, 1.3, 0.3)), gap: mesh(box(0.09, 5.2, 0.05, 0.01)), foot: mesh(lathe([[1.7, 0], [1.7, 0.45], [1.45, 0.65], [0.5, 0.7], [0.42, 0.8], [0.42, 2.2]])), lamp: mesh(lathe([[0.62, 0], [0.62, 0.2], [0.44, 0.46], [0.001, 0.55]], 24)),
       magnet: mesh(tube([[-1.5, -2.4, 0], [-1.5, -1.6, 0], [-1.5, -0.8, 0], ...arc.reverse(), [1.5, -0.8, 0], [1.5, -1.6, 0], [1.5, -2.4, 0]], 0.62)), string: mesh(tube([[0, 0, 0], [0, 1, 0]], 1, 6)), ring: mesh(lathe([[1, 0.03], [1.06, 0.03]], 64)) };
@@ -189,16 +221,41 @@ function make(canvas) {
 
   /** the tape's own shape, made again when what it goes round has moved */
   const string = () => {
-    const key = JSON.stringify(S.table.things.filter(Path.wraps).map(t => [t.at, t.x, t.y, t.r, t.side, t.kind])); if (key === S.tapeKey) return; S.tapeKey = key; S.path = Path.solve(S.table.things);
-    const v = [], line = [], len = S.path.length; let e0 = 0;
+    const key = S.table.things.filter(t => MOVES[t.kind]).map(t => t.kind + (Path.wraps(t) || t.kind === 'MARBLE' ? '' : t.at)).join() + JSON.stringify(S.table.things.filter(Path.wraps).map(t => [t.at, t.x, t.y, t.r, t.side, t.kind])); if (key === S.tapeKey) return; S.tapeKey = key; S.sides = {}; S.path = Path.solve(S.table.things);
+    const v = [], line = [], len = S.path.length; let e0 = 0; const at = S.table.things.filter(t => MOVES[t.kind] && t.kind !== 'MARBLE').map(t => t.at * len), ball = S.table.things.some(t => t.kind === 'MARBLE');
+    const loose = q => (ball && q.len < 600) || at.some(a => [a, a + len, a - len].some(x => x > q.from - 160 && x < q.from + q.len + 160)); // (where it can bend, it is cut finely)
     const cut = (d, f, part) => { const p = Path.point({ parts: [part], length: part.len || 1e-9 }, Math.min(f, 1 - 1e-12)); if (d - e0 > LONG) { for (const y of [0, 1]) v.push(p.x, LOW + y * TALL, p.y, p.uy, 0, -p.ux, d / len, y, d - e0); e0 = Math.floor(d / LONG) * LONG; } for (const y of [0, 1]) v.push(p.x, LOW + y * TALL, p.y, p.uy, 0, -p.ux, d / len, y, d - e0); return p; };
-    for (const q of S.path.parts) { if (!(q.len > 0)) continue; const part = { ...q, from: 0 }, n = q.arc ? Math.max(2, Math.ceil(Math.abs(q.turn) / 0.06)) : Math.max(1, Math.ceil(q.len / 1500)); let was = null; for (let i = 0; i <= n; ++i) { const p = cut(q.from + q.len * i / n, i / n, part); if (!q.arc ? i === n : i && (i % 4 === 0 || i === n)) line.push(was.x, was.y, was.s, p.x, p.y, (q.from + q.len * i / n) / len); if (q.arc ? i % 4 === 0 : i === 0) was = { x: p.x, y: p.y, s: (q.from + q.len * i / n) / len }; } }
+    for (const q of S.path.parts) { if (!(q.len > 0)) continue; const part = { ...q, from: 0 }, n = q.arc ? Math.max(2, Math.ceil(Math.abs(q.turn) / 0.06)) : Math.max(1, Math.ceil(q.len / (loose(q) ? 1.1 : 1500))); let was = null; for (let i = 0; i <= n; ++i) { const p = cut(q.from + q.len * i / n, i / n, part); if (!q.arc ? i === n : i && (i % 4 === 0 || i === n)) line.push(was.x, was.y, was.s, p.x, p.y, (q.from + q.len * i / n) / len); if (q.arc ? i % 4 === 0 : i === 0) was = { x: p.x, y: p.y, s: (q.from + q.len * i / n) / len }; } }
     gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); tapeN = v.length / 9;
     gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(line), gl.DYNAMIC_DRAW); lineN = line.length / 6;
   };
   /** where head k stands: its place on the tape, and which way it faces (from outside the loop) */
   const headAt = k => { const h = S.table.heads[k], p = Path.point(S.path, h.at), away = h.kind === 'OFF' ? 5.5 : 0; return { p, nx: p.uy, ny: -p.ux, x: p.x + p.uy * (2.0 + away), y: p.y - p.ux * (2.0 + away), a: Math.atan2(p.uy, p.ux) }; };
   const magnetAt = k => { const t = S.table.things[k], p = Path.point(S.path, t.at), w = Math.sin(TAU * (S.swings[k] || 0)) * (t.swing ?? 3) * 1.25; return { p, x: p.x + p.uy * w, z: p.y - p.ux * w, y: LOW + TALL + 3 + (t.dist ?? 1.5) * 1.1 + w * w * 0.012, w, a: Math.atan2(p.uy, p.ux) }; };
+
+  // what moves the tape, as the engine last said it, gone between its last two words (it speaks some twenty times a second)
+  const live = k => { const a = S.moved, b = S.moves, i = 4 * k; if (!b || b[i] === undefined) return [0, 0, 0, 0]; if (!a || a[i] === undefined) return b.slice(i, i + 4); const f = clamp((performance.now() - S.movedAt) / S.movedIn, 0, 1.15); return [0, 1, 2, 3].map(j => { const e = b[i + j] - a[i + j]; return j === 2 && e < -0.5 ? fract(a[i + j] + (e + 1) * f) : j === 3 && e < 0 && S.table.things[k].kind !== 'MARBLE' ? b[i + j] : a[i + j] + e * f; }); };
+  const playing = () => S.now && S.now.state === 'PLAY';
+  const ballAt = k => { const t = S.table.things[k], q = playing() ? live(k) : [0, 0]; return q[0] || q[1] ? { x: q[0], y: q[1] } : { x: t.x, y: t.y }; };
+  /** where the tape is slack, pushed aside, or on or back, for its shape and for what is seen on it */
+  const bend = dt => {
+    const T = S.table, L = S.path.length, bows = [], pokes = [], srcs = [], on = playing(), runs = S.path.parts.filter(q => !q.arc); S.bows = new Float32Array(32); S.pokes = new Float32Array(32); S.srcs = new Float32Array(36); S.spin = S.spin || {}; S.was = S.was || {};
+    const before = at => { let best = null; for (const q of runs) { const a = q.from / L, b = (q.from + q.len) / L, gap = at >= a && at <= b ? 0 : fract(at - b); if (!best || gap < best.gap) best = { a, b: gap === 0 ? at : b, gap }; } return best; }, after = at => { let best = null; for (const q of runs) { const a = q.from / L, b = (q.from + q.len) / L, gap = fract(a - at); if (!best || gap < best.gap) best = { a, b, gap }; } return best; };
+    T.things.forEach((t, k) => {
+      if (!MOVES[t.kind]) return;
+      if (t.kind === 'MARBLE') {
+        const m = ballAt(k), r = Path.radius(t), w = S.was[k]; if (w && (w.x !== m.x || w.y !== m.y)) { const dx = m.x - w.x, dy = m.y - w.y, l = Math.hypot(dx, dy); if (l < 20 && l > 1e-6) { const a = l / r, x = dy / l, z = -dx / l, c = Math.cos(a), s = Math.sin(a), u = 1 - c; S.spin[k] = mul(new Float32Array([x * x * u + c, z * s, x * z * u, 0, -z * s, c, x * s, 0, x * z * u, -x * s, z * z * u + c, 0, 0, 0, 0, 1]), S.spin[k] || place(0, 0, 0)); } } S.was[k] = m;
+        const kept = S.sides[k] || (S.sides[k] = {}); // (which side of each run it was on when it last stood clear: pushed deep, its middle can pass the tape's own line)
+        runs.forEach((q, i) => { const ux = (q.x1 - q.x0) / q.len, uy = (q.y1 - q.y0) / q.len, f = (m.x - q.x0) * ux + (m.y - q.y0) * uy, off = (m.x - q.x0) * uy - (m.y - q.y0) * ux; if (f <= 0 || f >= q.len || Math.abs(off) >= r + 0.12 || !kept[i]) { kept[i] = off > 0 ? 1 : -1; if (!(f > 0 && f < q.len && Math.abs(off) < r + 0.12)) return; } pokes.push(q.from / L, (q.from + f) / L, (q.from + q.len) / L, kept[i] * off - r - 0.12 > 0 ? 0 : kept[i] * (kept[i] * off - r - 0.12)); });
+        return;
+      }
+      if (!on) return; const [d, a] = live(k); srcs.push(t.at, d, a); const out = t.kind === 'ARM' ? clamp(a * 0.55, -2.4, 2.4) : t.kind === 'CAM' ? a * 0.32 : 0, b = before(t.at);
+      if (out) { const e = after(t.at), sd = t.side < 0 ? -1 : 1; if (b.a < t.at && e.b > t.at) pokes.push(b.a, t.at, e.b, out * sd); }
+      if (d < -0.12 && b) bows.push(b.a, b.b, -d - 0.1, 0);
+    });
+    if (on && S.now.knocks) for (let i = 0; i + 2 < S.now.knocks.length; i += 3) if (S.now.knocks[i]) srcs.push(S.now.knocks[i], S.now.knocks[i + 1], S.now.knocks[i + 2]);
+    S.bows.set(bows.slice(0, 32)); S.pokes.set(pokes.slice(0, 32)); S.srcs.set(srcs.slice(0, 36));
+  };
 
   const solids = []; // what is drawn this frame: [mesh, model, material, colour, glow, texture]
   const gather = () => {
@@ -207,7 +264,18 @@ function make(canvas) {
       if (Path.wraps(t) && small(t.x, t.y, Path.radius(t))) return;
       if (t.kind === 'POST') { const r = Path.radius(t), a = -(t.side < 0 ? -1 : 1) * 0 + (t.side < 0 ? -1 : 1) * S.roll * len / r; solids.push([meshes.post, place(t.x - X, 0, t.y - Z, a, r, 1, r), 1, [1, 1, 1], 0], [meshes.hub, place(t.x - X, 0, t.y - Z, a, 1.6, 1, 1.6), 3, [0.05, 0.05, 0.055], 0], [meshes.slot, place(t.x - X, 10.72, t.y - Z, a, 0.5, 1, 1), 1, [1, 1, 1], 0]); for (let i = 0; i < 3; ++i) { const q = a + i * TAU / 3; solids.push([meshes.slot, place(t.x - X + Math.cos(q) * r * 0.6, 10.02, t.y - Z + Math.sin(q) * r * 0.6, q, r * 0.38, 1, 1.4), 3, [0.02, 0.02, 0.02], 0]); } }
       else if (t.kind === 'MAGNET') { const m = magnetAt(k); if (small(m.x, m.z, 3)) return; const top = 60, dx = m.p.x - m.x, dz = m.p.y - m.z, H = top - m.y - 1.9, L = Math.hypot(dx, dz, H), M = new Float32Array([0.05, 0, 0, 0, dx / L * L, H, dz / L * L, 0, 0, 0, 0.05, 0, m.x - X, m.y + 1.9, m.z - Z, 1]); solids.push([meshes.magnet, place(m.x - X, m.y, m.z - Z, m.a), 7, [1, 1, 1], 0], [meshes.string, M, 3, [0.25, 0.23, 0.2], 0]); }
-      else { const p = Path.point(S.path, t.at), face = Math.atan2(p.y - t.y, p.x - t.x), turn = (t.turn || 0) / 360 + (S.turns[k] || 0); solids.push([logOf(t), place(t.x - X, 0, t.y - Z, face - turn * TAU), { PINE: 2, BIRCH: 4, OAK: 5 }[t.kind], [1, 1, 1], 0, barkOf(t.kind).tex]); }
+      else if (t.kind === 'MARBLE') { const m = ballAt(k), r = Path.radius(t); if (small(m.x, m.y, r)) return; const q = S.spin[k] || place(0, 0, 0); solids.push([meshes.ball, mul(place(m.x - X, r, m.y - Z, 0, r, r, r), q), 9, BALLS[S.table.things.slice(0, k).filter(o => o.kind === 'MARBLE').length % BALLS.length], 0]); }
+      else if (t.kind === 'CAM') { const r = Path.radius(t), p = Path.point(S.path, t.at), a = Math.atan2(p.y - t.y, p.x - t.x) - ((live(k)[2] || 0)) * TAU; solids.push([meshes.cam, place(t.x - X, 0, t.y - Z, a, r, 1, r), 1, [1, 1, 1], 0], [meshes.pin, place(t.x - X, 0, t.y - Z), 3, [0.05, 0.05, 0.055], 0], [meshes.slot, place(t.x - X + Math.cos(a) * r * 0.55, 9.65, t.y - Z + Math.sin(a) * r * 0.55, a, r * 0.6, 1, 2.2), 8, [1, 0.35, 0.08], 0.7]); }
+      else if (t.kind === 'ROLLER') { const r = Path.radius(t), a = (t.side < 0 ? -1 : 1) * S.roll * len / r * 0.6; solids.push([meshes.wheel, place(t.x - X, 0, t.y - Z, a, r * 0.96, 1, r * 0.96), 10, [1, 1, 1], 0], [meshes.pin, place(t.x - X, 0, t.y - Z), 1, [1, 1, 1], 0], [meshes.slot, place(t.x - X, 9.25, t.y - Z, a, r * 1.2, 1, 1.6), 3, [0.02, 0.02, 0.02], 0]); }
+      else if (t.kind === 'ARM') { // a roller on a lever, and the spring that holds it
+        const r = Path.radius(t), p = Path.point(S.path, t.at), nx = (p.x - t.x) / r, ny = (p.y - t.y) / r, out = clamp((live(k)[1] || 0) * 0.55, -2.4, 2.4), x = t.x + nx * out, y = t.y + ny * out, px = t.x - ny * 9 - nx * 5, py = t.y + nx * 9 - ny * 5, dx = x - px, dy = y - py, l = Math.hypot(dx, dy), a = Math.atan2(dy, dx), sx = px - nx * 3 + ny * 5, sy = py - ny * 3 - nx * 5, mx = (x + px) / 2, my = (y + py) / 2, sl = Math.hypot(mx - sx, my - sy);
+        solids.push([meshes.post, place(x - X, 0.9, y - Z, S.roll * len / r, r, 0.86, r), 1, [1, 1, 1], 0], [meshes.bar, place((x + px) / 2 - X, 10.3, (y + py) / 2 - Z, a, l + 1.6, 0.6, 1.5), 3, [0.07, 0.07, 0.08], 0], [meshes.pin, place(px - X, 0, py - Z, 0, 1.6, 1, 1.6), 1, [1, 1, 1], 0], [meshes.pin, place(sx - X, 0, sy - Z), 1, [1, 1, 1], 0], [meshes.coil, place(sx - X, 10.4, sy - Z, Math.atan2(my - sy, mx - sx), sl, 1, 1), 1, [1, 1, 1], 0]); }
+      else if (t.kind === 'HAMMER' || t.kind === 'PINCH') {
+        const p = Path.point(S.path, t.at), nx = p.uy, ny = -p.ux, a = Math.atan2(p.uy, p.ux), q = live(k), since = q[2] || q[1] || q[3] ? q[3] : 9; if (small(p.x, p.y, 3)) return;
+        if (t.kind === 'HAMMER') { const back = 2.6 * clamp((since - 0.05) * 5, 0, 1), o = 0.75 + back, y = LOW + TALL / 2; solids.push([meshes.foot, place(p.x + nx * 4.6 - X, 0, p.y + ny * 4.6 - Z, 0, 1.1, 1, 1.1), 1, [1, 1, 1], 0], [meshes.bar, place(p.x + nx * 4.6 - X, y - 0.6, p.y + ny * 4.6 - Z, a, 2.6, 5.2, 1.8), 3, [0.30, 0.05, 0.035], 0], [meshes.bar, place(p.x + nx * (o + 1.6) - X, y, p.y + ny * (o + 1.6) - Z, a, 0.55, 0.55, 3.2), 1, [1, 1, 1], 0], [meshes.bar, place(p.x + nx * o - X, y, p.y + ny * o - Z, a, 1.7, 2.1, 1.3), 1, [1, 1, 1], 0]); }
+        else { const shut = 0.12 + 0.45 * (t.press ?? 40) / 100, gap = since < shut ? 0.12 : 0.12 + 1.5 * clamp((since - shut) * 6, 0, 1), y = LOW + TALL / 2; for (const e of [1, -1]) solids.push([meshes.bar, place(p.x + nx * e * (gap + 0.45) - X, y, p.y + ny * e * (gap + 0.45) - Z, a, 2.2, TALL + 1, 0.8), 1, [1, 1, 1], 0], [meshes.bar, place(p.x + nx * e * (gap + 1.4) - X, y, p.y + ny * e * (gap + 1.4) - Z, a, 1.2, 3, 1.4), 3, [0.045, 0.05, 0.075], 0], [meshes.foot, place(p.x + nx * e * 2.9 - X, 0, p.y + ny * e * 2.9 - Z, 0, 0.9, 1, 0.9), 1, [1, 1, 1], 0]); solids.push([meshes.bar, place(p.x - X, LOW + TALL + 1.6, p.y - Z, a, 1.1, 0.6, 6.4), 3, [0.045, 0.05, 0.075], 0]); }
+      }
+      else { const melt = t.kind === 'ICE' ? (S.now && S.now.melt && S.now.melt[k]) || 0 : 0; if (melt > 0.01) { const w = Path.radius(t) * (1 + 0.9 * Math.sqrt(melt)); solids.push([meshes.puddle, place(t.x - X, 0, t.y - Z, 1, w, 1, w * 0.86), 13, [1, 1, 1], 0]); } if (t.kind === 'HONEY') solids.push([meshes.puddle, place(t.x - X, 0, t.y - Z, 2, Path.radius(t) * 1.5, 2, Path.radius(t) * 1.35), 18, [1, 1, 1], 0]); const p = Path.point(S.path, t.at), face = Math.atan2(p.y - t.y, p.x - t.x), turn = (t.turn || 0) / 360 + (S.turns[k] || 0); solids.push([logOf(t), place(t.x - X, 0, t.y - Z, face - turn * TAU), MATS[t.kind], [1, 1, 1], melt, barkOf(t.kind).tex]); }
     });
     T.heads.forEach((h, k) => {
       const q = headAt(k); if (small(q.x, q.y, 3)) return; q.x -= X; q.y -= Z; const c = LIGHTS[h.kind] || LIGHTS.OFF, on = h.kind !== 'OFF', lit = on ? 0.5 + S.lamp[k] * 5 : 0.12, b = place(q.x, LOW + TALL / 2, q.y, q.a);
@@ -220,6 +288,9 @@ function make(canvas) {
   const camera = () => {
     const v = S.view, f = frameOf(v); S.dir = f.dir; S.right = f.right; S.up = f.up; S.eye = f.dir.map((q, i) => q * v.d + (i === 1 ? EYE : 0)); S.unit = S.h / (2 * Math.tan(fov() / 2)); // (S.unit / w: pixels a centimetre takes at a distance w)
     S.vp = mul(persp(fov(), S.w / S.h, Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(S.eye, [0, EYE, 0], [0, 1, 0]));
+    const T = S.table; if (T.tilt > 0 && v.d < 2500) { // (the table leans, and all that stands on it)
+      const a = TAU * ((T.lean || 0) / 360 + (T.rock > 0 && S.now ? ((S.now.rocked || 0) + (S.run > 0 ? (performance.now() - S.nowAt) / 1000 : 0)) / T.rock : 0)), e = T.tilt * TAU / 360, x = Math.sin(a), z = -Math.cos(a), c = Math.cos(e), s = Math.sin(e), u = 1 - c;
+      S.vp = mul(S.vp, new Float32Array([x * x * u + c, z * s, x * z * u, 0, -z * s, c, x * s, 0, x * z * u, -x * s, z * z * u + c, 0, 0, 0, 0, 1])); }
   };
   /** the view that holds these points [x, y, height], turned as it is now */
   const holding = (pts, v, room = 0.94) => {
@@ -236,7 +307,9 @@ function make(canvas) {
     return { ...v, x, y, d };
   };
   const LEAST = 9, MOST = 400000;
-  const corners = id => { const k = +id.slice(1), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of [0, 13]) out.push([x + a * r, y + b * r, h]); }; if (id[0] === 'h') { const q = headAt(k); ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (t.kind === 'MAGNET') { const p = Path.point(S.path, t.at); ring(p.x, p.y, 8); } else ring(t.x, t.y, Path.radius(t) + 4); } return out; };
+  /** where on the floor a thing is, wherever it hangs or has rolled */
+  const where = k => { const t = S.table.things[k]; return Path.wraps(t) ? t : t.kind === 'MARBLE' ? ballAt(k) : Path.point(S.path, t.at); };
+  const corners = id => { const k = +id.slice(1), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of [0, 13]) out.push([x + a * r, y + b * r, h]); }; if (id[0] === 'h') { const q = headAt(k); ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (!Path.wraps(t)) { const p = where(k); ring(p.x, p.y, 8); } else ring(t.x, t.y, Path.radius(t) + 4); } return out; };
   const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k)))];
   const allOf = () => holding(everything(), S.goal || S.view);
   /** the whole, from the side that shows it largest */
@@ -263,8 +336,9 @@ function make(canvas) {
   const drawLine = () => { const pr = P.line; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniform2f(pr.u('org'), S.view.x, S.view.y); gl.uniform2f(pr.u('size'), S.w / 2, S.h / 2); gl.uniform1f(pr.u('tall'), S.unit * TALL * 0.8); maps(pr); gl.bindVertexArray(lineVao); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (const [soft, wide] of [[1, 11], [0, 1.5]]) { gl.uniform1f(pr.u('soft'), soft); gl.uniform1f(pr.u('wide'), wide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lineN); } gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); };
   const drawSolids = (vp, flip) => { const pr = P.solid; common(pr, vp, flip); gl.uniform1i(pr.u('bark'), 0); for (const [m, M, mat, col, glow, tex] of solids) { gl.uniformMatrix4fv(pr.u('model'), false, M); gl.uniform1i(pr.u('mat'), mat); gl.uniform3fv(pr.u('col'), col); gl.uniform1f(pr.u('glow'), glow); gl.bindTexture(gl.TEXTURE_2D, tex || none); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); } };
+  const bent = pr => { gl.uniform4fv(pr.u('bow[0]'), S.bows); gl.uniform4fv(pr.u('poke[0]'), S.pokes); gl.uniform3fv(pr.u('src[0]'), S.srcs); };
   const drawTape = (vp, flip, halo) => {
-    const pr = P.tape; common(pr, vp, flip); maps(pr); gl.uniform1f(pr.u('run'), (S.pos * S.path.length) % LONG); gl.uniform1f(pr.u('len'), S.path.length); gl.uniform1f(pr.u('halo'), halo ? 1 : 0); gl.uniform1f(pr.u('swell'), halo ? 11 : 0);
+    const pr = P.tape; common(pr, vp, flip); maps(pr); bent(pr); gl.uniform1f(pr.u('run'), (S.pos * S.path.length) % LONG); gl.uniform1f(pr.u('len'), S.path.length); gl.uniform1f(pr.u('halo'), halo ? 1 : 0); gl.uniform1f(pr.u('swell'), halo ? 11 : 0);
     gl.bindVertexArray(tapeVao); if (halo) { gl.uniform1i(pr.u('part'), 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); return; }
     // the oxide, then over it the clear plastic
     gl.uniform1i(pr.u('part'), 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.uniform1i(pr.u('part'), 2); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.depthMask(true); gl.disable(gl.BLEND);
@@ -282,39 +356,40 @@ function make(canvas) {
     S.roll = (S.roll || 0) + turns * dt;
     S.table.things.forEach((x, k) => { const ease = (is, to) => { let e = to - is; e -= Math.round(e); return is + (Math.abs(e) > 0.15 ? e : e * Math.min(1, dt * 14)); }, live = n && n.state !== 'EMPTY'; if (live) { S.turns[k] = ease(S.turns[k] || 0, n.turns[k] || 0); S.swings[k] = ease(S.swings[k] || 0, n.swings[k] || 0); } });
     S.table.heads.forEach((x, k) => { const p = n && n.heads ? Math.min(1, (n.heads[k] || 0) * 2.6) : 0; S.lamp[k] += (p - S.lamp[k]) * Math.min(1, dt * (p > S.lamp[k] ? 18 : 5)); });
-    gather(); const X = S.view.x, Z = S.view.y;
+    bend(dt); gather(); const X = S.view.x, Z = S.view.y;
     S.lampAt = []; S.lampCol = []; S.spots = [];
     S.table.heads.forEach((x, k) => { const q = headAt(k), c = LIGHTS[x.kind], l = x.kind === 'OFF' ? 0 : S.lamp[k]; S.lampAt.push(q.p.x + q.nx * 0.4 - X, LOW + TALL / 2, q.p.y + q.ny * 0.4 - Z); S.lampCol.push(...c.map(v => v * l * 1.5)); if (l > 0.01) { S.spots.push(q.p.x - X, LOW + TALL / 2, q.p.y - Z, 6 + l * 5, ...c, l * 0.55, q.x + q.nx * 0.9 - X, LOW + TALL / 2 + 3.6, q.y + q.ny * 0.9 - Z, 2.2, ...c, 0.35 + l * 0.6); } });
     dust(dt);
     // the pools of light on the floor where heads and logs stand: never smaller on the screen than can be seen from far off
     const pools = [], pool = (x, y, r, px, c, a) => { const [, , w] = screen([x, 0, y]); if (w < 0.5) return; pools.push(x - X, 0.03, y - Z, Math.max(r, px * w / S.unit), ...c, a); }, far = clamp((S.view.d - 260) / 500, 0, 1);
-    if (far > 0) { S.table.things.forEach(t => { if (t.kind === 'MAGNET') { const p = Path.point(S.path, t.at); pool(p.x, p.y, 40, 44, [0.9, 0.16, 0.12], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); }
+    if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); }
     // ---- the shadows
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, shadeFb); gl.viewport(0, 0, SIZE, SIZE); gl.clear(gl.DEPTH_BUFFER_BIT); if (S.crisp) { gl.useProgram(P.depth.p); gl.uniformMatrix4fv(P.depth.u('vp'), false, lvp); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
     for (const [m, M, mat] of solids) { if (mat === 8) continue; gl.uniformMatrix4fv(P.depth.u('model'), false, M); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
-    gl.uniformMatrix4fv(P.depth.u('model'), false, place(-X, 0, -Z)); gl.bindVertexArray(tapeVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.disable(gl.POLYGON_OFFSET_FILL); }
+    gl.useProgram(P.under.p); gl.uniformMatrix4fv(P.under.u('vp'), false, lvp); gl.uniform2f(P.under.u('org'), X, Z); gl.uniform1f(P.under.u('len'), S.path.length); gl.uniform1f(P.under.u('swell'), 0); bent(P.under); gl.bindVertexArray(tapeVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.disable(gl.POLYGON_OFFSET_FILL); }
     // ---- under the table's shine, the room upside down; then the table over it; then the room
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0.012, 0.013, 0.018, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp) { drawSolids(under, true); drawTape(under, true, false); gl.clear(gl.DEPTH_BUFFER_BIT); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); { const pr = P.solid; common(pr, S.vp, false); const wide = S.view.d * 26 + 500; gl.uniformMatrix4fv(pr.u('model'), false, place(0, 0, 0, 0, wide, 1, wide)); gl.uniform1i(pr.u('mat'), 0); gl.uniform1f(pr.u('glow'), S.view.d); gl.uniform1f(pr.u('fade'), 1 / (1 + Math.pow(S.view.d / 520, 2))); gl.uniform3fv(pr.u('col'), [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, none); gl.uniform1i(pr.u('bark'), 0); gl.bindVertexArray(meshes.floor.vao); gl.drawElements(gl.TRIANGLES, meshes.floor.n, gl.UNSIGNED_INT, 0); }
-    gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
+    gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+      for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
   /** what comes off the tape at a log: flakes, falling, and gone */
   function dust(dt) {
-    const T = S.table, n = S.now; if (!S.still && n && S.view.d < 900) T.things.forEach((t, k) => { if (!Path.wraps(t) || t.kind === 'POST') return; const much = Math.min(1, (n.taking[k] || 0) * 9) * (S.run > 0 ? 1 : 0); if (Math.random() < much * dt * 70 && S.dust.length < 260) { const p = Path.point(S.path, t.at + (Math.random() - 0.5) * 0.012), v = 3 + Math.random() * 5; S.dust.push({ x: p.x, y: LOW + Math.random() * TALL, z: p.y, vx: p.ux * v + (Math.random() - 0.5) * 3, vy: 1 + Math.random() * 3, vz: p.uy * v + (Math.random() - 0.5) * 3, a: 1, r: 0.1 + Math.random() * 0.22 }); } });
+    const T = S.table, n = S.now; if (!S.still && n && S.view.d < 900) T.things.forEach((t, k) => { if (!Path.LOGS.includes(t.kind)) return; const much = Math.min(1, (n.taking[k] || 0) * 9) * (S.run > 0 ? 1 : 0); if (Math.random() < much * dt * 70 && S.dust.length < 260) { const p = Path.point(S.path, t.at + (Math.random() - 0.5) * 0.012), v = 3 + Math.random() * 5; S.dust.push({ x: p.x, y: LOW + Math.random() * TALL, z: p.y, vx: p.ux * v + (Math.random() - 0.5) * 3, vy: 1 + Math.random() * 3, vz: p.uy * v + (Math.random() - 0.5) * 3, a: 1, r: 0.1 + Math.random() * 0.22 }); } });
     S.dust = S.dust.filter(q => { q.vy -= 9 * dt; q.vx *= 1 - dt; q.vz *= 1 - dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.08) { q.y = 0.08; q.vx = q.vz = q.vy = 0; q.a -= dt * 0.35; } S.spots.push(q.x - S.view.x, q.y, q.z - S.view.y, q.r * 2.4, 1, 0.52, 0.2, q.a * 0.9); return q.a > 0; });
   }
   /** the ring on the table under a thing */
-  function spot(id) { const k = +id.slice(1); if (id[0] === 'h') { if (!S.table.heads[k]) return null; const q = headAt(k); return { x: q.x + q.nx * 0.9, z: q.y + q.ny * 0.9, r: 3.1 }; } const t = S.table.things[k]; if (!t) return null; if (t.kind === 'MAGNET') { const p = Path.point(S.path, t.at); return { x: p.x, z: p.y, r: 3 }; } return { x: t.x, z: t.y, r: Path.radius(t) * (t.kind === 'POST' ? 1.35 : 1) + 1.1 }; }
-  const middle = id => { const k = +id.slice(1); if (id[0] === 'h') { const q = headAt(k); return [q.x + q.nx * 0.6, LOW + 3, q.y + q.ny * 0.6, 1.9]; } const t = S.table.things[k]; if (t.kind === 'MAGNET') { const m = magnetAt(k); return [m.x, m.y, m.z, 2.2]; } return [t.x, 6, t.y, Path.radius(t)]; };
+  function spot(id) { const k = +id.slice(1); if (id[0] === 'h') { if (!S.table.heads[k]) return null; const q = headAt(k); return { x: q.x + q.nx * 0.9, z: q.y + q.ny * 0.9, r: 3.1 }; } const t = S.table.things[k]; if (!t) return null; if (!Path.wraps(t)) { const p = where(k); return { x: p.x, z: p.y, r: t.kind === 'MARBLE' ? Path.radius(t) + 1 : 3.4 }; } return { x: t.x, z: t.y, r: Path.radius(t) * (t.kind === 'POST' ? 1.35 : 1) + 1.1 }; }
+  const middle = id => { const k = +id.slice(1); if (id[0] === 'h') { const q = headAt(k); return [q.x + q.nx * 0.6, LOW + 3, q.y + q.ny * 0.6, 1.9]; } const t = S.table.things[k]; if (t.kind === 'MAGNET') { const m = magnetAt(k); return [m.x, m.y, m.z, 2.2]; } if (!Path.wraps(t)) { const p = where(k); return t.kind === 'MARBLE' ? [p.x, Path.radius(t), p.y, Path.radius(t)] : [p.x + p.uy * 2, LOW + 3, p.y - p.ux * 2, 2]; } return [t.x, 6, t.y, Path.radius(t)]; };
   /** the thing under a point of the canvas, within `reach` pixels of it. all: those that stand too close together there to be told apart */
   function pick(x, y, reach = 26) {
     if (!S.vp || !S.table) return null; let best = null;
     const near = (id, pts, r, front) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const d = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w) - Math.min(front, front * S.unit / w / 4); if (d < reach && (!best || d < best.d)) best = { id, d }; } };
     S.table.heads.forEach((h, k) => { const q = headAt(k); near('h' + k, [[q.x + q.nx * 0.6, LOW + 5, q.y + q.ny * 0.6], [q.x + q.nx * 0.6, LOW + 1, q.y + q.ny * 0.6]], 1.9, 8); });
-    S.table.things.forEach((t, k) => { if (t.kind === 'MAGNET') { const m = magnetAt(k); near('t' + k, [[m.x, m.y, m.z]], 2.2, 10); } else { const r = Path.radius(t); near('t' + k, [[t.x, 2, t.y], [t.x, 6, t.y], [t.x, 10, t.y]], r * 0.95, 0); } });
+    S.table.things.forEach((t, k) => { if (t.kind === 'MAGNET') { const m = magnetAt(k); near('t' + k, [[m.x, m.y, m.z]], 2.2, 10); } else if (!Path.wraps(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, [[a, b, c]], r, 12); } else { const r = Path.radius(t); near('t' + k, [[t.x, 2, t.y], [t.x, 6, t.y], [t.x, 10, t.y]], r * 0.95, 0); } });
     if (best) { const [a, b, w] = screen(middle(best.id)), tiny = middle(best.id)[3] * S.unit / w < 5; best.all = tiny ? ids().filter(id => { const [c, d, e] = screen(middle(id)); return e > 0.5 && Math.hypot(a - c, b - d) < 13; }) : [best.id]; if (!best.all.length) best.all = [best.id]; }
     return best;
   }
@@ -334,7 +409,7 @@ function make(canvas) {
   return {
     draw, pick, floor, marks, state: S, gl,
     table: t => { S.table = t; }, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
-    now: n => { S.now = n; if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
+    now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */
     zoom: (x, y, by) => { const v = S.goal || S.view, g = within({ ...v, d: v.d / by }), w = floor(x, y, EYE, v), k = g.d / v.d; look(w && Math.hypot(w[0] - v.x, w[1] - v.y) < v.d * 4 ? { ...g, x: w[0] - k * (w[0] - v.x), y: w[1] - k * (w[1] - v.y) } : g, true); },
     /** the floor drawn along from one point of the canvas to another */
@@ -359,7 +434,7 @@ function make(canvas) {
     },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
     end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
-    BINS,
+    BINS, where: k => where(k),
   };
 }
 root.S88TapeRoom = { make, LIGHTS };

@@ -16,13 +16,13 @@ const inside = async (p, why) => { assert(await p.evaluate(() => document.docume
 try {
   // ---- the Studio
   let p = await open('#/open/lab/tape-table'); await p.locator('.tt-room').waitFor({ timeout: 60000 });
-  assert.equal(await table(p), null); assert.equal(await p.locator('.tt-card').count(), 6); await p.locator('[data-k="use.LOST"]').click(); await settle(p); assert.equal((await table(p)).name, 'LOST');
-  await T(p, w => w.S88C.exec('tapeTable.bars', { value: 1 })); await p.locator('[data-k=chord]').click(); await plays(p); await p.waitForTimeout(1500);
+  assert.equal(await table(p), null); assert.equal(await p.locator('.tt-card').count(), 8); await p.locator('[data-k="use.LOST"]').click(); await settle(p); assert.equal((await table(p)).name, 'LOST');
+  await T(p, w => w.S88C.exec('tapeTable.bars', { value: 2 })); await p.locator('[data-k=chord]').click(); await plays(p); await p.waitForTimeout(1500);
   const a = await now(p); await p.waitForTimeout(1000); const z = await now(p); assert(z.laps > a.laps, 'it goes round'); assert(z.heads[0] > 0.003, 'the play head plays ' + z.heads);
   const pic = await p.evaluate(() => { const R = window.S88TapeTable.page().room; R.draw(performance.now() / 1000); const g = R.gl, w = g.drawingBufferWidth, h = g.drawingBufferHeight, u = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, u); let hot = 0; for (let i = 0; i < u.length; i += 4) if (u[i] > 170 && u[i] > u[i + 2] * 1.6) ++hot; return { hot: hot / (w * h), err: g.getError(), off: Math.abs(R.state.pos - window.S88TapeTable.page().w.S88App.tapeNow().pos) }; });
   assert(pic.hot > 0.004, 'the sound glows on the tape: ' + pic.hot); assert.equal(pic.err, 0); assert(pic.off < 0.08 || pic.off > 0.92, 'where the engine is: ' + pic.off);
   // a head along the tape, a post, a log turned by its ring: one step of undo each
-  const t0 = await table(p); await drag(p, await find(p, 'h0'), 90, 0); let t = await table(p); assert(Math.abs(t.heads[0].at - t0.heads[0].at) > 0.01, 'the head moved'); assert.equal(await p.locator('[data-k="pick.h0"]').getAttribute('aria-pressed'), 'true');
+  const t0 = await table(p); await drag(p, await find(p, 'h0'), -60, 60); let t = await table(p); assert(Math.abs(t.heads[0].at - t0.heads[0].at) > 0.01, 'the head moved'); assert.equal(await p.locator('[data-k="pick.h0"]').getAttribute('aria-pressed'), 'true');
   const undo = async () => { await p.keyboard.press('ControlOrMeta+z'); await p.waitForTimeout(1000); }; await undo(); assert.equal((await table(p)).heads[0].at, t0.heads[0].at, 'one step');
   const post = t0.things.findIndex(x => x.kind === 'POST'), log = t0.things.findIndex(x => x.kind === 'BIRCH'); await drag(p, await find(p, 't' + post), 40, 25); t = await table(p); assert(Math.hypot(t.things[post].x - t0.things[post].x, t.things[post].y - t0.things[post].y) > 1, 'the post moved'); await undo(); assert.deepEqual((await table(p)).things, t0.things);
   await p.locator(`[data-k="pick.t${log}"]`).click(); await p.waitForTimeout(1200); const ring = await p.evaluate(k => { const P = window.S88TapeTable.page(), s = P.w.S88.song.tapeTable.things[k], r = window.S88TapePath.radius(s) + 1.6, c = document.querySelector('.tt-room').getBoundingClientRect(); let best = null, d = 9; for (let y = 2; y < c.height; y += 3) for (let x = 2; x < c.width; x += 3) { const f = P.room.floor(x, y), e = f && Math.abs(Math.hypot(f[0] - s.x, f[1] - s.y) - r), g = f && e < d && P.room.pick(x, y, 12); if (f && e < d && (!g || g.id === 't' + k && g.d >= 0)) { d = e; best = [c.left + x, c.top + y]; } } return best; }, log);
@@ -31,6 +31,9 @@ try {
   // it wears, and Start again brings it back
   await T(p, (w, k) => { w.S88C.exec('tapeTable.press', { k, value: 100 }); w.S88C.exec('tapeTable.rough', { k, value: 100 }); }, log); await p.waitForFunction(() => window.S88TapeTable.page().w.S88App.tapeNow().left < 0.97, null, { timeout: 60000 });
   assert((await now(p)).heads[1] > 0, 'the loss head is heard'); await p.locator('[data-k=again]').click(); await p.waitForFunction(() => window.S88TapeTable.page().w.S88App.tapeNow().left > 0.985, null, { timeout: 5000 });
+  // the marble: put on from the menu, thrown by hand (one step of undo), and it rolls as the engine says
+  await p.locator('[data-k=add]').click(); assert.deepEqual(await p.locator('.pl-pop h4').allTextContents(), ['Holds it', 'Wears it', 'Moves it']); await p.locator('.pl-pop button', { hasText: 'Marble' }).click(); await settle(p); t = await table(p); const ball = t.things.length - 1; assert.equal(t.things[ball].kind, 'MARBLE'); await inside(p, 'a marble');
+  { const [x, y] = await find(p, 't' + ball); await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i < 9; ++i) { await p.mouse.move(x + 7 * i, y - 2 * i); await p.waitForTimeout(16); } await p.mouse.up(); } await p.waitForTimeout(250); const thrown = await table(p); assert.equal((thrown.flicks || []).length, 1, 'let go on the move, it is flicked'); assert((await now(p)).moves[4 * ball + 3] > 1, 'it rolls'); await undo(); assert(!((await table(p)).flicks || []).length); assert.deepEqual((await table(p)).things[ball], t.things[ball], 'one step');
   assert.deepEqual(await T(p, w => w.S88C.argErrors), []);
   // left: in the open song, tape and all, and one undo takes it out
   await p.evaluate(() => { location.hash = '#/'; }); await p.waitForFunction(() => window.S88.song.tapeTable?.tape?.media > 0, null, { timeout: 30000 }).catch(() => {});
@@ -39,7 +42,7 @@ try {
 
   // ---- the DAW page: the song recorded, by keyboard, and it is there after a reload
   p = await open('daw.html'); const ready = () => p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }); await ready();
-  await p.locator('[data-k="Whole song:tape"]').click(); await p.locator('[data-k="use.BARK"]').click(); await settle(p); await T(p, w => w.S88C.exec('tapeTable.bars', { value: 1 }));
+  await p.locator('[data-k="Whole song:tape"]').click(); await p.locator('[data-k="use.BARK"]').click(); await settle(p);
   await p.locator('[data-k=playSong]').click(); await p.waitForTimeout(400); await p.locator('[data-k=record]').click(); await plays(p); await p.locator('[data-k=playSong]').click();
   await p.locator('.tt-room').focus(); await p.keyboard.press('.'); const h0 = (await table(p)).heads[0].at; await p.keyboard.press('ArrowRight'); await settle(p); assert((await table(p)).heads[0].at > h0, 'an arrow moves the head'); await inside(p, 'the DAW page');
   await p.keyboard.press('Escape'); assert.equal(await p.locator('.tt-over').count(), 0); await p.waitForTimeout(2500); await p.reload(); await ready();
