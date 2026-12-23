@@ -27,7 +27,7 @@ function ready() {
 const FAMILIES = {
   delay:   { word: 'Echo',       colour: 'var(--fx-delay)',  picture: 'taps' },
   space:   { word: 'Room',       colour: 'var(--fx-space)',  picture: 'decay' },
-  mod:     { word: 'Movement',   colour: 'var(--fx-mod)',    picture: 'cycle' },
+  mod:     { word: 'Modulation',   colour: 'var(--fx-mod)',    picture: 'cycle' },
   dyn:     { word: 'Dynamics',   colour: 'var(--fx-dyn)',    picture: 'transfer' },
   filter:  { word: 'Filter',     colour: 'var(--fx-filter)', picture: 'response' },
   drive:   { word: 'Distortion', colour: 'var(--fx-drive)',  picture: 'transfer' },

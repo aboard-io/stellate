@@ -407,7 +407,7 @@ def p_fx_meta(fx_type)
   elif _p_in_list(["HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "SPRING", "CONVOLVER", "HALL 16", "TANK", "SHOEBOX", "GRANULAR"], ft)
     return {fam: "space", word: "Room", col: "#7B2CBF"}
   elif _p_in_list(["ENSEMBLE", "FLANGER", "PHASER", "TREMOLO", "AUTOPAN", "ROTARY", "TRANCE GATE", "CHOPPER", "SPONSOR DUCK", "LAUGH TRACK"], ft)
-    return {fam: "mod", word: "Movement", col: "#00A859"}
+    return {fam: "mod", word: "Modulation", col: "#00A859"}
   elif _p_in_list(["COMPRESSOR", "LIMITER", "NOISE GATE", "MULTIBAND", "DE-ESSER", "TRANSIENT"], ft)
     return {fam: "dyn", word: "Dynamics", col: "#D99B00"}
   elif _p_in_list(["FILTER", "MULTIMODE", "WAH", "FORMANT", "EXCITER", "RESONATOR", "VOCODER"], ft)

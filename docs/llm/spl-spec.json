@@ -2549,6 +2549,7 @@
         "ui-prim"
       ],
       "exports": [
+        "_raw_hit_bays",
         "_render_drum_sound_bay"
       ]
     },

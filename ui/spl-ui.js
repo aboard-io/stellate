@@ -18747,15 +18747,19 @@ function buildRawMenuTree(act) {
     if (s.tuning && s.tuning.name && !BUILT_IN_TUNINGS.some(bt => bt.name === curTun)) {
       tunItems.push({ label: curTun + ' (SCALA)', active: true, onSelect: () => dispatchAction({ do: 'open_tuning_lab', target: 'song' }) });
     }
+    // (everything about tuning is under Tuning, as in a track's menu; the ways to change key stay with the key)
+    tunItems.push(
+      { label: 'Import Scala (.scl / .kbm)...', onSelect: () => dispatchAction({ do: 'tuning_import_file', target: 'song' }) },
+      { label: 'Open Tuning Lab...', onSelect: () => dispatchAction({ do: 'open_tuning_lab', target: 'song' }) },
+    );
     return [
       { label: 'Key (' + (kNames[s.key || 0] || 'C') + ')', children: kNames.map((kn, ki) => ({ label: kn, active: (s.key || 0) === ki, onSelect: () => modulateSong(ki, s.scale || 'MAJOR') })) },
       { label: 'Scale (' + (s.scale || 'MAJOR') + ')', children: sNames.map(sn => ({ label: sn, active: (s.scale || 'MAJOR') === sn, onSelect: () => modulateSong(s.key || 0, sn) })) },
-      { label: 'Tuning (' + curTun + ')', children: tunItems },
-      { label: 'Import Scala (.scl / .kbm)...', onSelect: () => dispatchAction({ do: 'tuning_import_file', target: 'song' }) },
-      { label: 'Tuning', onSelect: () => dispatchAction({ do: 'open_tuning_lab', target: 'song' }) },
       { label: 'Modulate -5th', onSelect: () => dispatchAction({ do: 'frame_move', dir: 'DOWN' }) },
       { label: 'Modulate +5th', onSelect: () => dispatchAction({ do: 'frame_move', dir: 'UP' }) },
       { label: 'Circle of Fifths', onSelect: () => dispatchAction({ do: 'open_cof', sec: selSec, chord: -1 }) },
+      { sep: true },
+      { label: 'Tuning (' + curTun + ')', children: tunItems },
     ];
   }
 
@@ -18775,6 +18779,7 @@ function buildRawMenuTree(act) {
       ] },
       go('Export: sound, stems, MIDI', { do: 'open_export' }),
       go('Audio clips: record, edit, warp', { do: 'open_clips' }),
+      go('Samples', { do: 'open_hub', tab: 'samples' }),
       { label: 'Compose', children: [
         { label: 'Step by step, from a genre', onSelect: () => openGuide() },
         { label: 'From a motif', onSelect: () => openPro() },
@@ -18782,7 +18787,6 @@ function buildRawMenuTree(act) {
         go('Genre editor', { do: 'open_genre_editor' }),
       ] },
       go('Perform: looper, decks and zones', { do: 'open_perform', tab: 'looper' }),
-      go('Samples', { do: 'open_hub', tab: 'samples' }),
       go('Voice test', { do: 'open_vcheck' }),
       go('Routing', { do: 'open_patchbay' }),
     ];
@@ -19318,19 +19322,13 @@ function buildRawMenuTree(act) {
           scheduleRender();
         },
       })))) },
-      { label: 'Route Output (' + (outOpts[tr.out || 0] || 'MASTER') + ')', children: outOpts.map((nm, oi) => ({
-        label: nm,
-        radio: true,
-        active: (tr.out || 0) === oi,
-        onSelect: () => { Doc.dispatch([O.set(['tracks', ti, 'out'], oi)], { label: 'ROUTE ' + nm }); scheduleRender(); },
-      })) },
       { label: 'Track EQ', children: [
         { label: (tr.eq && tr.eq.on === false) ? 'Enable Track EQ' : 'Bypass Track EQ', onSelect: () => dispatchAction({ do: 'mix_eq_toggle', track: ti }) },
         { label: 'Reset EQ Flat', onSelect: () => dispatchAction({ do: 'mix_eq_flat', track: ti }) },
       ] },
     ];
     if (curIns.length) {
-      items.push({ label: 'Active Inserts (' + curIns.length + ')', children: curIns.map((ins, si) => ({
+      items.unshift({ label: 'Active Inserts (' + curIns.length + ')', children: curIns.map((ins, si) => ({
         label: (ins.on === false ? '[OFF] ' : '[ON] ') + (ins.type || 'FX'),
         children: [
           { label: ins.on === false ? 'Enable' : 'Bypass', onSelect: () => dispatchAction({ do: 'mix_ins_toggle', track: ti, slot: si }) },
@@ -19338,7 +19336,15 @@ function buildRawMenuTree(act) {
         ],
       })) });
     }
-    return items;
+    items.push(
+      { label: 'Route Output (' + (outOpts[tr.out || 0] || 'MASTER') + ')', children: outOpts.map((nm, oi) => ({
+        label: nm,
+        radio: true,
+        active: (tr.out || 0) === oi,
+        onSelect: () => { Doc.dispatch([O.set(['tracks', ti, 'out'], oi)], { label: 'ROUTE ' + nm }); scheduleRender(); },
+      })) },
+    );
+    return items; // (in the order the sound runs: its effects, tone, then where it goes)
   }
 
   if (menu === 'track_inst') {

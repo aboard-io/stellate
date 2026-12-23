@@ -2240,11 +2240,13 @@ html[data-theme="obsidian"] .score-note.is-playing {
   flex: 1 1 auto;
 }
 
-.raw-inline-sliders.drum-6 {
-  grid-template-columns: repeat(3, minmax(94px, 1fr));
-  flex: 0 0 306px;
-  min-width: 306px;
+.raw-inline-sliders.drum-3 {
+  grid-template-columns: repeat(3, minmax(84px, 1fr));
+  align-content: start;
+  flex: 0 0 276px;
+  min-width: 276px;
 }
+.raw-inline-sliders.drum-3 > .p-menu { grid-column: 1 / -1; justify-self: start; }
 
 .raw-pair {
   display: grid;
@@ -4011,7 +4013,7 @@ html[data-theme="obsidian"] .raw-final-auto-row {
 .raw-final-group {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--sp-1);
   padding: 5px 7px;
   background: var(--surf);
@@ -8241,7 +8243,7 @@ html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A
   transition: width 40ms linear;
 }
 
-.raw-pad-sndmix .raw-inline-sliders.drum-6 {
+.raw-pad-sndmix .raw-inline-sliders.drum-3 {
   flex: 0 0 auto;
 }
 

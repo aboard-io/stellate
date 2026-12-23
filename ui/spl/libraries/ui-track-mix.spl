@@ -123,7 +123,6 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
   let ins_specs = (type(ctx.insert_specs) == "map") ? ctx.insert_specs : {}
   let pm_arr = type(tr.pad_mutes) == "list" ? tr.pad_mutes : []
   let ps_arr = type(tr.pad_solos) == "list" ? tr.pad_solos : []
-  let flt_names = type(ctx.filter_names) == "list" ? ctx.filter_names : ["OFF", "LP"]
   let groups_l = type(song_d.groups) == "list" ? song_d.groups : []
   let g_out = tr.out ?? 0
   let bus_lbl = "MST"
@@ -140,15 +139,7 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
     let pcol = raw_track_color((ti + pi) % 8)
     let is_m = (pi < len(pm_arr) and pm_arr[pi] == true)
     let is_s = (pi < len(ps_arr) and ps_arr[pi] == true)
-    let p_op0 = (type(kp.ops) == "list" and len(kp.ops) > 0 and kp.ops[0] != none) ? kp.ops[0] : {}
-    let tune_v = round(p_op0.coarse ?? 0)
-    let dec_v = round((kp.env != none and kp.env.d != none) ? kp.env.d : 220)
-    let cut_v = round(kp.cut ?? kp.cutoff ?? 110)
-    let res_v = round(kp.res ?? 15)
-    let drv_v = round(kp.drive ?? 0)
-    let src_lvl = round(kp.level ?? 100)
-    let flt_i = clamp(round(kp.filter ?? 1), 0, max(0, len(flt_names) - 1))
-    let flt_lbl = len(flt_names) > 0 ? str(flt_names[flt_i]) : "LP"
+    let hit = _raw_hit_bays(ti, pi, pcol, kp, ctx, "GAIN", "PAD GAIN")
     let menv_obj = type(kp.menv) == "map" ? kp.menv : {}
     let fenv_mseg = (type(menv_obj.pts) == "list" and len(menv_obj.pts) >= 2)
     let d_fa = round(menv_obj.a ?? 5)
@@ -162,7 +153,6 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
     let d_fenv_bay = p_el("div", "raw-env-bay raw-fenv-bay", [
       p_mod("FILTER OVER TIME"),
       p_el("div", "raw-cluster", [
-        p_menu("eq", flt_lbl, "filter_pick", {track: ti, pad: pi}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose pad filter model"),
         p_btn("", "ADSR", not fenv_mseg, "amber", "Pad filter ADSR", {do: "snd_env_toggle_mseg", track: ti, pad: pi, env: 4, mode: "adsr"}),
         p_btn("", "MSEG", fenv_mseg, "amber", "Pad filter MSEG", {do: "snd_env_toggle_mseg", track: ti, pad: pi, env: 4, mode: "mseg"})
       ]),
@@ -261,24 +251,11 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
     ])
     let pad_body = p_el("div", "lane-body raw-inline-row", [
       p_el_s("div", "raw-inline-body raw-inline-sound raw-inline-mix raw-inline-sndmix raw-pad-sndmix", {"border-top": "3px solid " + pcol}, [
-        p_el("div", "raw-inline-sliders drum-6", [
-          p_mod("HIT"),
-          p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_pad_whole", what: "tune", track: ti, pad: pi, quiet: true}, {col: pcol, def: 0}),
-          p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_pad_whole", what: "decay", track: ti, pad: pi, quiet: true}, {col: pcol, fmt: "time", def: 220}),
-          p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pi, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: pcol, def: 110}),
-          p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: pi, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: pcol, def: 15}),
-          p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: pi, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0}),
-          p_slider("GAIN", 0, 100, 1, src_lvl, str(src_lvl) + "%", {do: "se_patch_field", track: ti, pad: pi, path: ["level"], label: "PAD GAIN", num: true, quiet: true}, {col: "#00A859", def: 100})
-        ]),
+        hit[0],
+        hit[1],
         d_fenv_bay,
         p_el("div", "raw-sndmix-sep", [p_txt("span", "raw-sndmix-tag", "MIX")]),
         p_el("div", "raw-ins-rack", ins_rack_ch),
-        p_el("div", "raw-inline-strip-box", [
-          p_mod("LEVEL"),
-          p_wave("raw-vu-horiz", [p_el_a("div", "pad-vu-fill", {"data-vu-pad": str(ti) + ":" + str(pi), style: "background:" + pcol}, [])], {title: pnm + " meter"}),
-          p_slider("LEVEL", 0, 127, 1, stp_lvl, str(stp_lvl), {do: "pad_strip_field", track: ti, pad: pi, field: "level", quiet: true}, {col: pcol, def: 100}),
-          p_slider("PAN", -100, 100, 1, stp_pan, _raw_pan_str(stp_pan), {do: "pad_strip_field", track: ti, pad: pi, field: "pan", quiet: true}, {col: "#111111", fmt: "pan", def: 0})
-        ]),
         p_el("div", "raw-eq-bay", [
           p_mod("TONE"),
           p_el("div", "raw-cluster", [
@@ -286,6 +263,12 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
             p_btn("", "FLAT", false, "", "Reset " + pnm + " EQ flat", {do: "pad_eq_flat", track: ti, pad: pi})
           ]),
           _raw_eq_svg(p_id, stp_eq, pcol, none)
+        ]),
+        p_el("div", "raw-inline-strip-box", [
+          p_mod("LEVEL"),
+          p_wave("raw-vu-horiz", [p_el_a("div", "pad-vu-fill", {"data-vu-pad": str(ti) + ":" + str(pi), style: "background:" + pcol}, [])], {title: pnm + " meter"}),
+          p_slider("LEVEL", 0, 127, 1, stp_lvl, str(stp_lvl), {do: "pad_strip_field", track: ti, pad: pi, field: "level", quiet: true}, {col: pcol, def: 100}),
+          p_slider("PAN", -100, 100, 1, stp_pan, _raw_pan_str(stp_pan), {do: "pad_strip_field", track: ti, pad: pi, field: "pan", quiet: true}, {col: "#111111", fmt: "pan", def: 0})
         ]),
         p_el("div", "raw-inline-sends", [
           p_mod("SENDS"),

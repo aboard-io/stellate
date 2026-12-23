@@ -201,8 +201,8 @@ def _render_row_sound(tr, ti, col, ctx)
         p_knob("GRIT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "GRIT"}})
       ])
     ]),
-    env_block,
-    fenv_block
+    fenv_block,
+    env_block
   ]
   return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, kids)
 end

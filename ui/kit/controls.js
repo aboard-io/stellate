@@ -109,7 +109,7 @@ const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = tru
 const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
-const JOBS = { level: 'Level', tone: 'Tone', pitch: 'Pitch', time: 'Time', space: 'Space', grit: 'Dirt', move: 'Movement', voice: 'Voice', plain: 'Options' }, FEW = 6;
+const JOBS = { level: 'Level', tone: 'Tone', pitch: 'Pitch', time: 'Time', space: 'Space', grit: 'Dirt', move: 'Modulation', voice: 'Voice', plain: 'Options' }, FEW = 6;
 /** a set of controls under a title. More than six are divided into labelled modules: by map (key: module) where it says, else
  *  by what each is for. A module of one goes in with the others of one */
 function modules(title, kids, map = {}) {

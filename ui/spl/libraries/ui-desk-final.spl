@@ -119,55 +119,55 @@ def render_raw_final_mix_row(song_d, st, ctx)
           ]),
           p_wave("raw-scope-final", [{t: "canvas", c: "raw-scope-final-cvs", a: {id: "mini-scope-cvs", width: "256", height: "64", title: "Click to cycle mode · Double-click to expand", role: "button", tabindex: "0", "aria-label": "Scope, the next view"}, on: {click: {do: "scope_cycle_mode"}}}], {title: "Smart master oscilloscope"})
         ]),
-        p_el("div", "raw-vu-pair final", [
-          p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "L", style: "background:#00A859"}, [])], {title: "Master L"}),
-          p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "R", style: "background:#00A859"}, [])], {title: "Master R"})
-        ]),
         p_el("div", "raw-final-group raw-eq-bay master", [
           p_mod("MASTER TONE"),
           p_el("div", "raw-cluster", [
             p_btn("", meq_on ? "ON" : "OFF", meq_on, "cyan", "Toggle Master EQ", {do: "mix_master_eq_toggle"}),
             p_btn("", "FLAT", false, "", "Reset Master EQ flat", {do: "mix_master_eq_flat"})
           ]),
-          _raw_eq_svg("master", meq, "#0099CC", -2)
-        ]),
-        p_el("div", "raw-final-group", [
-          p_mod("DESK, TAPE AND BASS"),
-          p_el("div", "raw-cluster", [
-            p_btn("", "CONSOLE", mx.consoleOn != false, "amber", "Console summing color", {do: "mix_toggle_bus", field: "consoleOn"}),
-            p_btn("", "MONO", mx.monoBass == true, "blue", "Mono Bass Crossover", {do: "mix_toggle_bus", field: "monoBass"})
-          ]),
-          p_el("div", "raw-pair-3", [
-            p_slider("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "mix_bus_field", field: "consoleDrive", quiet: true, unit: "%"}, {col: "#F07C00", def: 0, cls: "m-mx-consoleDrive", mod: {track: -2, pad: 0, dst: "CONSOLE DRIVE"}}),
-            p_slider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#F07C00", def: 20, cls: "m-mx-tape", mod: {track: -2, pad: 0, dst: "MIX TAPE"}}),
-            p_slider("XOVER", 40, 300, 1, xover_v, str(xover_v) + "Hz", {do: "mix_bus_field", field: "monoHz", quiet: true, unit: "Hz"}, {col: "#1D5BFF", def: 120, cls: "m-mx-monoHz"})
+          _raw_eq_svg("master", meq, "#0099CC", -2),
+          p_el("div", "raw-pair", [
+            p_btn("", "MONO BASS", mx.monoBass == true, "blue", "Keep the bass in the middle", {do: "mix_toggle_bus", field: "monoBass"}),
+            p_slider("BELOW", 40, 300, 1, xover_v, str(xover_v) + "Hz", {do: "mix_bus_field", field: "monoHz", quiet: true, unit: "Hz"}, {col: "#1D5BFF", def: 120, cls: "m-mx-monoHz"})
           ])
         ]),
         p_el("div", "raw-final-group", [
-          p_mod("LOUDNESS AND BITS"),
+          p_mod("DESK AND TAPE"),
+          p_el("div", "raw-cluster", [
+            p_btn("", "CONSOLE", mx.consoleOn != false, "amber", "Console summing color", {do: "mix_toggle_bus", field: "consoleOn"})
+          ]),
+          p_el("div", "raw-pair", [
+            p_slider("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "mix_bus_field", field: "consoleDrive", quiet: true, unit: "%"}, {col: "#F07C00", def: 0, cls: "m-mx-consoleDrive", mod: {track: -2, pad: 0, dst: "CONSOLE DRIVE"}}),
+            p_slider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#F07C00", def: 20, cls: "m-mx-tape", mod: {track: -2, pad: 0, dst: "MIX TAPE"}})
+          ]),
+          desk_full ? p_el("div", "raw-strip-auto", [p_btn("", "A:DRV", _raw_has_auto(song_d, "master", 0, "consoleDrive"), "blue", "Toggle console drive automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "consoleDrive"}), p_btn("", "A:TAPE", _raw_has_auto(song_d, "master", 0, "tape"), "amber", "Toggle tape automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "tape"})]) : none
+        ]),
+        p_el("div", "raw-final-group", [
+          p_mod("LOUDNESS"),
           p_el("div", "raw-cluster", [
             p_btn("", "COMP", mx.comp == true, "amber", "Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
-            p_btn("", "LIMIT", mx.limiter == true, "red", "Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"}),
-            p_btn("", "DITH", mx.dither == true, "violet", "16-bit Dither", {do: "mix_toggle_bus", field: "dither"})
+            p_btn("", "LIMIT", mx.limiter == true, "red", "Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"})
           ]),
-          p_el("div", "raw-pair-4", [
+          p_el("div", "raw-pair-3", [
             p_slider("GLUE", 0, 100, 1, glue_v, str(glue_v) + "%", {do: "mix_bus_field", field: "glue", quiet: true, unit: "%"}, {col: "#FFB800", def: 30, cls: "m-mx-glue", mod: {track: -2, pad: 0, dst: "MIX GLUE"}}),
             p_slider("GAIN", -24, 24, 0.5, gain_v, str(gain_v) + "dB", {do: "mix_bus_field", field: "gain", quiet: true, unit: "dB"}, {col: "#1D5BFF", def: 0, cls: "m-mx-gain", mod: {track: -2, pad: 0, dst: "MIX GAIN"}}),
-            p_slider("CEIL", -12, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1, cls: "m-mx-ceiling", mod: {track: -2, pad: 0, dst: "MIX CEIL"}}),
-            p_slider("BITS", 4, 16, 1, bits_v, str(bits_v) + "b", {do: "mix_bus_field", field: "bits", quiet: true, unit: "b"}, {col: "#7B2CBF", def: 16, cls: "m-mx-bits"})
-          ])
+            p_slider("CEIL", -12, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1, cls: "m-mx-ceiling", mod: {track: -2, pad: 0, dst: "MIX CEIL"}})
+          ]),
+          desk_full ? p_el("div", "raw-strip-auto", [p_btn("", "A:GLUE", _raw_has_auto(song_d, "master", 0, "glue"), "amber", "Toggle glue automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "glue"})]) : none
         ]),
         p_el("div", "raw-final-group raw-final-out-grp", [
           p_mod("OUT"),
-          p_slider("OUTPUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#00A859", def: 85, cls: "raw-final-out master-vol-isl", mod: {track: -2, pad: 0, dst: "MASTER OUTPUT"}}),
-          p_el("div", "raw-strip-auto", desk_full ? [
+          p_el("div", "raw-vu-pair final", [
+            p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "L", style: "background:#00A859"}, [])], {title: "Master L"}),
+            p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "R", style: "background:#00A859"}, [])], {title: "Master R"})
+          ]),
+          p_el("div", "raw-pair", [
+            p_slider("OUTPUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#00A859", def: 85, cls: "raw-final-out master-vol-isl", mod: {track: -2, pad: 0, dst: "MASTER OUTPUT"}}),
+            p_slider("BITS", 4, 16, 1, bits_v, str(bits_v) + "b", {do: "mix_bus_field", field: "bits", quiet: true, unit: "b"}, {col: "#7B2CBF", def: 16, cls: "m-mx-bits"})
+          ]),
+          p_el("div", "raw-strip-auto", [
             p_btn("", "A:OUT", _raw_has_auto(song_d, "master", 0, "master"), "green", "Toggle master output automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "master"}),
-            p_btn("", "A:GLUE", _raw_has_auto(song_d, "master", 0, "glue"), "amber", "Toggle glue automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "glue"}),
-            p_btn("", "A:TAPE", _raw_has_auto(song_d, "master", 0, "tape"), "amber", "Toggle tape automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "tape"}),
-            p_btn("", "A:DRV", _raw_has_auto(song_d, "master", 0, "consoleDrive"), "blue", "Toggle console drive automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "consoleDrive"}),
-            p_btn("", "RST", false, "red", "Reset master mix to defaults", {do: "mix_reset_master"})
-          ] : [
-            p_btn("", "A:OUT", _raw_has_auto(song_d, "master", 0, "master"), "green", "Toggle master output automation", {do: "mix_console_auto", scope: "master", idx: 0, param: "master"}),
+            p_btn("", "DITH", mx.dither == true, "violet", "16-bit Dither", {do: "mix_toggle_bus", field: "dither"}),
             p_btn("", "RST", false, "red", "Reset master mix to defaults", {do: "mix_reset_master"})
           ])
         ])

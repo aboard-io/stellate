@@ -1,24 +1,47 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
+# a hit's own settings, like with like: the hit itself, then its filter with the drive after it (the kit's page and each pad's row)
+def _raw_hit_bays(ti, pad, col, kp, ctx, lvl_lbl, lvl_name)
+  let op0 = (type(kp.ops) == "list" and len(kp.ops) > 0 and kp.ops[0] != none) ? kp.ops[0] : {}
+  let tune_v = round(op0.coarse ?? 0)
+  let dec_v = round((kp.env != none and kp.env.d != none) ? kp.env.d : 220)
+  let cut_v = round(kp.cut ?? kp.cutoff ?? 110)
+  let res_v = round(kp.res ?? 15)
+  let drv_v = round(kp.drive ?? 0)
+  let lvl_v = round(kp.level ?? 100)
+  let flt_names = type(ctx.filter_names) == "list" ? ctx.filter_names : ["OFF", "LP"]
+  let flt_i = clamp(round(kp.filter ?? 1), 0, max(0, len(flt_names) - 1))
+  let flt_lbl = len(flt_names) > 0 ? str(flt_names[flt_i]) : "LP"
+  return [
+    p_el("div", "raw-inline-sliders drum-3", [
+      p_mod("HIT"),
+      p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_pad_whole", what: "tune", track: ti, pad: pad, quiet: true}, {col: col, def: 0}),
+      p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_pad_whole", what: "decay", track: ti, pad: pad, quiet: true}, {col: col, fmt: "time", def: 220}),
+      p_slider(lvl_lbl, 0, 100, 1, lvl_v, str(lvl_v) + "%", {do: "se_patch_field", track: ti, pad: pad, path: ["level"], label: lvl_name, num: true, quiet: true}, {col: "#00A859", def: 100})
+    ]),
+    p_el("div", "raw-inline-sliders drum-3", [
+      p_mod("FILTER AND DRIVE"),
+      p_menu("filter", flt_lbl, "filter_pick", {track: ti, pad: pad}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose pad filter model"),
+      p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pad, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 110, mod: {track: ti, pad: pad, dst: "CUTOFF"}}),
+      p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: pad, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 15, mod: {track: ti, pad: pad, dst: "RESONANCE"}}),
+      p_slider("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: pad, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0, mod: {track: ti, pad: pad, dst: "DRIVE"}})
+    ])
+  ]
+end
+
 def _render_drum_sound_bay(tr, ti, col, ctx)
   if tr.mode == 3
     let pad_i = (type(ctx.track_sound_pads) == "list" and ti < len(ctx.track_sound_pads)) ? clamp(ctx.track_sound_pads[ti] ?? 0, 0, _raw_pad_count(tr) - 1) : 0
     let kit_arr = type(tr.kit) == "list" ? tr.kit : []
     let cur_p = (pad_i < len(kit_arr) and kit_arr[pad_i] != none) ? kit_arr[pad_i] : {}
-    let op0 = (type(cur_p.ops) == "list" and len(cur_p.ops) > 0) ? cur_p.ops[0] : {}
     let pad_btns = []
     for pi in range(_raw_pad_count(tr))
       let kp = (pi < len(kit_arr) and kit_arr[pi] != none) ? kit_arr[pi] : none
       let pnm = (kp != none and kp.name != none and kp.name != "") ? str(kp.name) : _raw_drum_name(pi)
       push(pad_btns, p_btn("", pnm, pi == pad_i, "amber", "Select & audition " + pnm, {do: "snd_select_pad", track: ti, pad: pi}))
     end
-    let tune_v = round(op0.coarse ?? 0)
-    let dec_v = round((cur_p.env != none and cur_p.env.d != none) ? cur_p.env.d : 220)
-    let cut_v = round(cur_p.cut ?? cur_p.cutoff ?? 110)
-    let res_v = round(cur_p.res ?? 15)
-    let drv_v = round(cur_p.drive ?? 0)
-    let lvl_v = round(cur_p.level ?? 100)
+    let hit = _raw_hit_bays(ti, pad_i, col, cur_p, ctx, "LEVEL", "PAD LEVEL")
     let d_menv = (type(cur_p.menv) == "map") ? cur_p.menv : {}
     let d_fenv_mseg = (type(d_menv.pts) == "list" and len(d_menv.pts) >= 2)
     let d_fa = round(d_menv.a ?? 5)
@@ -50,15 +73,8 @@ def _render_drum_sound_bay(tr, ti, col, ctx)
         p_menu("", "MAKE IT WITH", "pad_source", {track: ti, pad: pad_i}, false, "", "Make the selected pad's sound another way")
       ]),
       p_el("div", "raw-drum-pads", pad_btns),
-      p_el("div", "raw-inline-sliders drum-6", [
-        p_mod("HIT"),
-        p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_pad_whole", what: "tune", track: ti, pad: pad_i, quiet: true}, {col: col, def: 0}),
-        p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_pad_whole", what: "decay", track: ti, pad: pad_i, quiet: true}, {col: col, fmt: "time", def: 220}),
-        p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pad_i, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 110, mod: {track: ti, pad: pad_i, dst: "CUTOFF"}}),
-        p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: pad_i, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 15, mod: {track: ti, pad: pad_i, dst: "RESONANCE"}}),
-        p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: pad_i, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0, mod: {track: ti, pad: pad_i, dst: "DRIVE"}}),
-        p_slider("LVL", 0, 100, 1, lvl_v, str(lvl_v) + "%", {do: "se_patch_field", track: ti, pad: pad_i, path: ["level"], label: "PAD LEVEL", num: true, quiet: true}, {col: "#00A859", def: 100})
-      ]),
+      hit[0],
+      hit[1],
       d_fenv_bay
     ])
   end

@@ -15,7 +15,7 @@ There are three levels, told apart by height.
    - **Remix** has the same parts as buttons. Press a part, or one sound from another part, and it starts on the next bar.
      Record a remix keeps what you played as the arrangement. One undo brings the old one back.
 3. **The drawer** has the one thing being worked on. On the left are the chosen sound's: Sound, Notes, Effects. On the right
-   are the whole song's: Chords, Mix, Moves, Video.
+   are the whole song's: Chords, Mix, Perform, Video.
 
 ## The rows
 
@@ -30,13 +30,13 @@ There are three levels, told apart by height.
 | Video | The video's scenes, each with a length. Press one to change it in the drawer. |
 
 A sound's **…** menu has **Change over the song**, which adds a line under the sound for its level, place, brightness or
-another setting. The whole song's level is in Rows. Press a line to add a point, drag the point, press it twice to remove it.
+another setting. The whole song's level is in Rows, and so are **Waves**, what keeps each sound moving, drawn under it. Press a line to add a point, drag the point, press it twice to remove it.
 The lines play in Arrange and in export. Remix leaves them out, because a part there can start at any time.
 
 ## How it opens up
 
-- **Simple** is five knobs: level, bright, length, echo, hall. **More** adds the shape, filter and colour. **All** adds each
-  layer and the movement. Each adds to the one before, so nothing changes place.
+- **Simple** is five knobs: level, bright, length, echo, hall. **More** lays them out in the order the sound is made: playing, filter, shape, colour, level. **All** adds each
+  layer. Each adds to the one before, so nothing changes place.
 - Settings of a note show when a note is chosen. An effect with many settings shows five, then the rest.
 - Notes and chords that play in several places say so, with a button that makes this one different.
 
@@ -64,7 +64,7 @@ heard, levelled and mixed here, and not edited.
 
 `S88Controls.control(o)` (`ui/kit/controls.js`) chooses how a setting looks from its key and name:
 
-- **Colour** says what it does: green loudness, orange tone, blue pitch, violet time, teal space, red grit, amber movement, pink voice.
+- **Colour** says what it does: green loudness, orange tone, blue pitch, violet time, teal space, red grit, amber modulation, pink voice.
 - **Size** says how much it matters: large for what you reach for first, small for what is set once.
 - **Shape** fits the job: a solid knob, a ridged one for pitch and steps, a pale one with marks for the finer settings, a standing
   fader for envelopes, tone and level, a lying slider for left and right and for sends, bars for partials, a pad for a place in a cube.
