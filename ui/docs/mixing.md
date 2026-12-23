@@ -160,7 +160,9 @@ Table: Controls of a bus
 
 ## Playing one instrument from several tracks
 
-A piano has one set of strings, one soundboard and one pedal, whichever hand plays. To write the hands on separate tracks and keep one piano, let one track play into the other.
+A piano has one set of strings, one soundboard and one pedal, whichever hand plays. The hands can be on separate tracks and still share one piano.
+
+To play the left hand on the piano of the right hand:
 
 1. On the track of the left hand, click **Sound & Mix**.
 2. Click **PLAYS INTO**.
