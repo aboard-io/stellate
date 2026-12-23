@@ -30,7 +30,8 @@
 'use strict';
 const doc = root.document, T = root.S88Type || (typeof require === 'function' ? (require('./lettering.js'), globalThis.S88Type) : null);
 // (a knob's own pictures are finer: a panel's main one is drawn two and a half times the size it is rendered at)
-const LO = 4, HI = 12, KNOB = { [LO]: 9, [HI]: 18 }, SLIDE = [18, 8], SHEEN = 0.045, PHASES = 8, FLUTE = 18, BODY = 22, FROM = -135, SWEEP = 270;
+// (FINE: how many times its size a knob's pieces are drawn before they are scaled down: parts.css says why)
+const LO = 4, HI = 12, KNOB = { [LO]: 9, [HI]: 18 }, SLIDE = [18, 8], SHEEN = 0.045, PHASES = 8, FLUTE = 18, FINE = 10, BODY = 22 * FINE, FROM = -135, SWEEP = 270;
 const LINES = ['#d3281f', '#c85a00', '#8f6b00', '#2f7d14', '#007a5e', '#0070a8', '#2b4fd8', '#7a2fd0', '#c01c80', '#14171b'], OFF = '#4b5159', WHITE = '#f4f4f2'; // (each line's reads on a light panel)
 const RING = 6, UNDER = 13, LABEL = 5.2, SMALL = 4.3, PEN = 0.72, SIZES = { sm: 15, md: 20, lg: 26 }, LONG = { sm: 60, md: 84, lg: 136 };
 const f = v => String(Math.round(v * 100) / 100), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -149,7 +150,7 @@ function frameOf(m, deg) {
 /** a model's body and its line. The line is pale, or dark on a pale cap */
 function modelHtml(m, cap, deg, point) {
   const M = MODELS[m], [i, left] = frameOf(m, deg), art = m === 'selector' ? (need('knob-selector'), 'var(--pt-knob-selector, var(--flat))') : ink(m, cap).replace(')', ', var(--flat))'), dark = '#16181c', pale = '#f3f3ee';
-  const bar = (a, b, c) => `<b style="top:${f(-a)}px;height:${f(a - b)}px;background:${c}"></b>`, on = point || (light(cap) > 0.36 ? dark : pale), line = !M.line ? '' : M.ink ? bar(...M.line, M.ink) : M.cap && M.cap < M.line[0] ? bar(M.line[0], M.cap, pale) + bar(M.cap, M.line[1], on) : bar(...M.line, on);
+  const bar = (a, b, c) => `<b style="top:${f(-a * FINE)}px;height:${f((a - b) * FINE)}px;background:${c}"></b>`, on = point || (light(cap) > 0.36 ? dark : pale), line = !M.line ? '' : M.ink ? bar(...M.line, M.ink) : M.cap && M.cap < M.line[0] ? bar(M.line[0], M.cap, pale) + bar(M.cap, M.line[1], on) : bar(...M.line, on);
   return `<i class="pt-model" style="background:${art} ${-i * BODY}px 0 / ${M.n * BODY}px ${BODY}px;transform:rotate(${f(left)}deg)"></i><i class="pt-line" style="transform:rotate(${f(deg)}deg)">${line}</i>`;
 }
 /** o: hw-controls' own, with cap, r, w, h, at, set, ends. s: {u, origin, notches, text}. OPEN(style, attrs) is its opening tag */
@@ -162,7 +163,7 @@ function knob(o, s, open) {
   const deg = angle(s.u), p = -phase(deg) * BODY, at = `transform="translate(${f(mid)} ${f(cy)})"`, over = o.now ? f(mid) + ',' + f(cy - r - 7.4) : '';
   return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};`, Object.assign({ 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) }, model ? { 'data-model': model } : {}, over ? { 'data-now': over } : {}))
     + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" style="--w:${T.nib(SMALL)}px" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
-    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${f(r / 10)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
+    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${(r / 10 / FINE).toFixed(4)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
 }
 /** the value printed over a control, as large as fits */
 const nowPath = (at, text, w) => { const [x, y] = at.split(',').map(Number), t = T.draw(text, { size: LABEL, track: 0.2 }).w; return say(text, { x, y, size: t > w - 2 ? LABEL * (w - 2) / t : LABEL, track: 0.2, anchor: 'middle' }); };
