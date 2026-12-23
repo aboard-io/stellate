@@ -1,0 +1,35 @@
+# SYNTHBOOK IV.19 — PROPHET VS VECTOR (1986)
+# Four distinct corner waves (A saw, B pulse, C tri, D noise) blended through a ladder.
+# @icon studioEast
+# @title Prophet VS
+# @about Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.
+use "east"
+
+track.select t=1
+let r = rack("PROPHET VS")
+style(r, "east")
+let a = oscillator(r, "WAVE A", 1)
+let b = oscillator(r, "WAVE B", 1.5)
+let c = oscillator(r, "WAVE C", 2)
+let d = noisesource(r, "WAVE D")
+let mix = mixer4(r, "VECTOR")
+let vcf = ladder(r, "CURTIS VCF")
+let env = adsr(r, "ENV", 60, 740, 0.65)
+let vca = amp(r, "VCA")
+patch(a.saw, mix.in1)
+patch(b.pulse, mix.in2)
+patch(c.tri, mix.in3)
+patch(d.white, mix.in4)
+set("vector.g1", "amt", 0.55)
+set("vector.g2", "amt", 0.45)
+set("vector.g3", "amt", 0.35)
+set("vector.g4", "amt", 0.12)
+patch(mix.out, vcf.input)
+patch(env.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1200)
+patch.value key="gain" value=-2.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 50, l: 8, v: 98}, {s: 8, n: 57, l: 8, v: 98}]

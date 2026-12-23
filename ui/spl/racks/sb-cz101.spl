@@ -1,0 +1,27 @@
+# SYNTHBOOK IV.18 — CZ-101 PHASE DISTORTION (1984)
+# Phase-folded resonant waveshaper (DCW contour) into snappy resonant filter.
+# @icon studioWest
+# @title CZ-101 PD
+# @about Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.
+use "west200"
+use "east"
+
+track.select t=1
+let r = rack("CZ-101")
+style(r, "east")
+let pd = complex259(r, "DCW LINE")
+let dcw = adsr(r, "DCW ENV", 8, 380, 0.32)
+let vcf = ladder(r, "RESONANT")
+let vca = amp(r, "VCA")
+set("dcwline.timbre", "b", 0.72)
+set("dcwline.fm", "b", 0.42)
+patch(dcw.out, pd.timbre)
+patch(pd.out, vcf.input)
+patch(dcw.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(dcw.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 950)
+patch.value key="gain" value=-2.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 52, l: 4, v: 100}, {s: 4, n: 55, l: 4, v: 102}, {s: 8, n: 59, l: 4, v: 106}, {s: 12, n: 64, l: 4, v: 100}]
