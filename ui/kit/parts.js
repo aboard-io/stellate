@@ -6,7 +6,7 @@
 //   P.knob / P.slider / P.toggle    what hw-controls draws with, when asked for {part: true}
 //     cap '#rrggbb' the cap; line the value's own line (the cap's colour); r a knob's radius (sm 15, md 20, lg 26); w, h the
 //     room it has, at [x, y] in a panel; set [size, track, width] of its letters; ends [low, high] printed under a knob;
-//     model another knob of MODELS (tall, selector, dial, ring, knurl, ribs, lobes); bare no name of its own; now its value
+//     model another knob of MODELS (tall, selector, dial, ring, knurl, ribs, lobes, dome, bell); bare no name of its own; now its value
 //     always printed over it; nums [[place 0..1, word]] round it. A switch's model bat is a lever
 //   P.slot({dir, line, w, ...})     a matrix slot, its cap at a line: the slot is one tall column to take hold of anywhere
 //   P.stand(slot, line)             its cap brought to a line (0: off, by the name); P.lineAt(side, y), P.lineY(side, line)
@@ -14,7 +14,7 @@
 //   P.plate(colour, at)             the style of an element of class pt-plate; AT moves the brushing, so no two are alike
 //   P.screw(x, y, n)                a screw's head, its slot at one of four angles
 //   P.print(text, o)                a word of ui/kit/lettering.js as a path for an <svg class="pt-ink">
-//   P.jack(kind, colour)            the class and the style of an element that is a jack: quarter, small, banana (of any colour),
+//   P.jack(kind, colour)            the class and the style of an element that is a jack: quarter, small, hex, banana (of any colour),
 //     joint. P.plug(el, kind, colour) puts a plug in it, its cord's colour; without a KIND it is pulled out
 //   P.lamp(colour)                  the style of a lamp (class pt-lamp): dark glass, lit as far as its --v
 //   P.metal(finish)                 the class of a surface of any colour: brushed, satin (anodised), wrinkle (paint), cloth, wood
@@ -42,7 +42,7 @@ const lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; re
 const enc = Uint8ClampedArray.from({ length: 4097 }, (_, i) => { const v = i / 4096; return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); });
 const rgb = hex => [1, 3, 5].map(i => lin[parseInt(hex.slice(i, i + 2), 16)]), light = hex => { const l = rgb(hex); return l[0] * 0.21 + l[1] * 0.72 + l[2] * 0.07; };
 // a knob's model: its pictures and the degrees they cover (tools/blender/parts.py has the same table), and where its line runs
-const MODELS = { tall: { n: 3, period: 30, line: [9.5, 6.1] }, selector: { n: 27, period: 270 }, dial: { n: 1, line: [9.6, 5.4] }, ring: { n: 1, line: [7.5, 1.2], ink: '#16181c' }, knurl: { n: 1, period: 9, line: [9.4, 2.2], cap: 7.3 }, ribs: { n: 2, period: 20, line: [9, 2.6], cap: 10 }, lobes: { n: 4, period: 45, line: [9.6, 3.4], cap: 10 } };
+const MODELS = { tall: { n: 3, period: 30, line: [9.5, 6.1] }, selector: { n: 27, period: 270 }, dial: { n: 1, line: [9.6, 5.4] }, ring: { n: 1, line: [7.5, 1.2], ink: '#16181c' }, knurl: { n: 1, period: 9, line: [9.4, 2.2], cap: 7.3 }, ribs: { n: 2, period: 20, line: [9, 2.6], cap: 10 }, dome: { n: 2, period: 15, line: [9.7, 3.2] }, bell: { n: 1, period: 7.5, line: [9.7, 2.6] }, lobes: { n: 4, period: 45, line: [9.6, 3.4], cap: 10 } };
 const WIDE = { grain: 0, field: 0, satin: 4, wrinkle: 4, cloth: 4, wood: 2.5, rail: 0, 'knob-selector': 12 }, fine = n => WIDE[n] ?? (/^knob/.test(n) ? 18 : 12); // (a file's pixels a unit; 0: used as it is)
 const state = { on: false, failed: false, ms: 0, bytes: 0, near: false }, pics = {}, asked = new Map(), files = new Set(), made = new Set(), got = new Map(), keep = [];
 let coming = null, css = null;
@@ -110,8 +110,8 @@ let finest = null;
 function finer() { return finest = finest || (async () => { css.append(rule(HI, [`--pt-cut:${9 * HI}`])); await make(HI); })(); }
 let soon = 0;
 const more = () => { if (state.on && !soon) soon = setTimeout(() => { soon = 0; make(LO).catch(e => console.warn('the rendered parts', e)); if (finest) finest.then(() => make(HI)); }, 0); };
-/** another file's part, dyed as these are: its picture NAME has the black over the white (docs/CLASSICS.md) */
-const add = (kind, name) => { FILE[kind] = name; DYES[kind] = (c, per) => dye(...rows(name, per), c, per); };
+/** another file's part, dyed as these are: its picture NAME has the black over the white (docs/CLASSICS.md); PER, its pixels a unit when they are not twelve */
+const add = (kind, name, per) => { FILE[kind] = name; if (per) WIDE[name] = per; DYES[kind] = (c, per) => dye(...rows(name, per), c, per); };
 /** pictures that are used as they are */
 const need = (...names) => { for (const n of names) if (!files.has(n)) { files.add(n); more(); } };
 /** a colour of a part: the custom property that will have its picture */
@@ -184,7 +184,7 @@ function toggle(o) {
 const screw = (x, y, n = 0, k = 1) => (need('screw'), `<i class="pt-screw" style="${k === 1 ? '' : `transform:scale(${k});`}left:${f(x - 9)}px;top:${f(y - 9)}px;background-position-x:${-(n % 4) * 18}px"></i>`);
 /** a surface's class: what it is made of */
 const metal = (finish = 'brushed') => { const t = finish in WIDE && finish !== 'knob-selector' ? finish : ''; need('field', t || 'grain'); return t ? 'pt-plate is-' + t : 'pt-plate'; };
-const JACKS = { quarter: 1, small: 1, joint: 1, banana: 0 };
+const JACKS = { quarter: 1, small: 1, hex: 1, joint: 1, banana: 0 };
 function jack(kind, colour) { if (JACKS[kind]) { need('jack-' + kind); return { cls: 'pt-jack is-' + kind, style: '' }; } return { cls: 'pt-jack is-banana', style: `--cap:${colour};--pt-at:${ink('jack-banana', colour)}` }; }
 const plug = (el, kind, colour) => { el.classList.toggle('has-plug', !!kind); if (kind) { el.style.setProperty('--cord', colour); el.style.setProperty('--pt-in', ink('plug-' + kind, colour)); } };
 /** a colour K times as bright */
