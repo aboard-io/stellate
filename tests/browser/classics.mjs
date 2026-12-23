@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {chromium, studio} from './site.mjs';
 
 const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-const LINES=['silverfish','walnut'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit']].filter(x=>!only||x[0]===only);
+const LINES=['silverfish','walnut'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit'],['club','Club machine kit']].filter(x=>!only||x[0]===only);
 try {
   const p=await browser.newPage({viewport:{width:1400,height:1000}}), errors=[], got=[]; p.on('pageerror',e=>errors.push(e.message)); p.on('request',r=>{ if (/parts\/cl-/.test(r.url())) got.push(r.url()); }); p.setDefaultTimeout(20000);
   const shot=async n=>{ if (pics) await p.screenshot({path:join(pics,n+'.png')}); }, ready=()=>p.waitForFunction(()=>window.S88SplHome&&S88SplHome.ui.ready&&S88Web.masterScope);
@@ -38,7 +38,7 @@ try {
     await at('pitch',note).focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(80); const up=(await line()).split(' ')[note]; assert.equal(parseInt(up),parseInt(first.split(' ')[note])+1,id+' a semitone up');
     await p.keyboard.press('a'); assert((await line()).split(' ')[note].includes('!'),id+' a: accent'); await p.keyboard.press('Delete'); assert.equal((await line()).split(' ')[note],'.',id+' Delete: a rest'); assert(await p.evaluate(()=>document.activeElement.hasAttribute('data-cl-pitch')),id+' the keyboard stays on the step');
     // it lights as it plays, and an edit made elsewhere is seen
-    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('.cl-run.is-lit')); await shot(id+'-plays'); await p.evaluate(()=>S88SplHome.act({do:'stop'}));
+    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('.cl-run.is-lit')); await shot(id+'-plays'); await p.evaluate(()=>S88.stop());
     await p.evaluate(()=>S88Doc.dispatch([S88Ops.set(['tracks',0,'patterns',0,'notes'],[S88.note({s:3,n:40,l:1,v:100})])],{label:'ELSEWHERE'})); await p.waitForFunction(()=>document.querySelectorAll('.cl-pitch.is-note').length===1);
     const names=await p.evaluate(()=>[...document.querySelectorAll('.cl-face button, .cl-face [role=slider]')].filter(e=>!(e.getAttribute('aria-label')||'').trim()).length); assert.equal(names,0,id+' every control has a name');
     await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500); await shot(id+'-390'); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' fits a phone'); await p.setViewportSize({width:1400,height:1000});
@@ -57,9 +57,15 @@ try {
     const m0=await step(8).boundingBox(), m1=await step(11).boundingBox(), d0=await depth(); await p.mouse.move(m0.x+m0.width/2,m0.y+m0.height/2); await p.mouse.down(); await p.mouse.move(m1.x+m1.width/2,m1.y+m1.height/2,{steps:20}); await p.mouse.up(); assert.equal(await hits(),'0@0 0@8 0@9 0@10 0@11',id+' drawn across'); assert.equal(await depth(),d0+1,id+' one step back'); await undo(); await p.waitForTimeout(100);
     await p.click('[data-cl-voice="9"]'); await step(0).click(); assert.equal(await hits(),'0@0 9@0',id+' another voice'); await p.click('[data-cl-voice="-1"]'); await step(0).click(); assert.equal(await hits(),'0@0! 9@0!',id+' the step accented'); await step(6).click(); await p.click('[data-cl-voice="1"]'); await step(6).click(); assert.equal(await hits(),'0@0! 9@0! 1@6!',id+' an accent waits for its note');
     await step(6).focus(); await p.keyboard.press('a'); assert.equal(await hits(),'0@0! 9@0! 1@6',id+' a: its accent off'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space'); assert.equal(await hits(),'0@0! 9@0! 1@6 1@7',id+' by key'); await shot(id);
+    if (await p.locator('[data-cl-do="flam"]').count()) { // a flam put on a step that is there, its width turned, and the machine's own START, STOP and tempo
+      const f=()=>p.evaluate(()=>S88.song.tracks[0].patterns[0].notes.filter(q=>q.f).map(q=>q.n+'@'+q.s+' '+q.f).join()), had=await hits(), turnUp=async k=>{ const h=await p.locator(`[data-rk-node="TIME"][data-rk-param="${k}"] .pt-hit`).boundingBox(); await p.mouse.move(h.x+h.width/2,h.y+h.height/2); await p.mouse.down(); await p.mouse.move(h.x+h.width/2,h.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(150); };
+      await p.click('[data-cl-voice="1"]'); await step(6).click(); await p.click('[data-cl-do="flam"]'); await step(6).click(); assert.equal(await f(),'1@6 18'); await turnUp('FLAM'); assert(+(await f()).split(' ')[1]>22,id+' wider '+await f()); await step(6).click(); assert.equal(await f(),''); await p.click('[data-cl-do="flam"]');
+      await turnUp('SHUFFLE'); assert(await p.evaluate(()=>S88.song.tracks[0].shuffle)>10); const bpm=await p.evaluate(()=>S88.song.bpm); await turnUp('TEMPO'); assert(await p.evaluate(()=>S88.song.bpm)>bpm+5);
+      await p.click('[data-cl-run="start"]'); await p.waitForSelector('.cl-key2.is-down'); await p.click('[data-cl-run="stop"]'); await p.waitForFunction(()=>!document.querySelector('.cl-key2.is-down')); void had;
+    }
     // the window: a press in a voice's row is that voice's step
     const map=await p.locator('[data-cl-map]').boundingBox(), at=await p.evaluate(()=>{ const s=S88Classics.defs[document.querySelector('.cl-face').className.match(/cl-(\w+)$/)[1]].drums; return {x:s.left+s.col*2.5,y:17+s.row*1.5,k:s.order[1],w:parseFloat(document.querySelector('[data-cl-map]').style.width)}; }), z=map.width/at.w; await p.mouse.click(map.x+at.x*z,map.y+at.y*z); assert((await hits()).split(' ').includes(at.k+'@2'),id+' the window '+await hits());
-    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('[data-cl-head]').getAttribute('visibility')==='visible'); await shot(id+'-plays'); await p.evaluate(()=>S88SplHome.act({do:'stop'}));
+    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('[data-cl-head]').getAttribute('visibility')==='visible'); await shot(id+'-plays'); await p.evaluate(()=>S88.stop());
     await p.evaluate(()=>S88Doc.dispatch([S88Ops.set(['tracks',0,'patterns',0,'notes'],[S88.note({s:3,n:1,l:1,v:100})])],{label:'ELSEWHERE'})); await p.waitForFunction(()=>[...document.querySelectorAll('.cl-pad.is-on')].map(b=>b.dataset.clStep).join()==='3');
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.cl-face button, .cl-face [role=slider]')].filter(e=>!(e.getAttribute('aria-label')||'').trim()).length),0,id+' every control has a name');
     await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500); await shot(id+'-390'); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' fits a phone'); await p.setViewportSize({width:1400,height:1000});

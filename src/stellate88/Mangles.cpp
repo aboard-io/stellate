@@ -1352,6 +1352,10 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
                 if (nt.a) x.flags |= MNote::A;
                 if (nt.c == 4) x.flags |= MNote::FILL;
                 if (nt.c == 5) x.flags |= MNote::NOFILL;
+                if (q == 0 && nt.flam > 0 && c.bpm > 0) { // (the light stroke on the step, the note after it)
+                    const float late = float(std::min(.9, double(nt.flam) * c.bpm / 15000 / c.D)); MNote y = x; y.len = late * .9f; y.v = clampVel(float(x.v) * .6f); y.flags &= uint8_t(~MNote::A); out.add(y);
+                    x.t += late; x.len = std::max(.05f, x.len - late); x.u = -1; x.flags &= uint8_t(~MNote::G);
+                }
                 out.add(x);
             }
         }

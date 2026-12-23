@@ -1192,6 +1192,7 @@
 "track.select":["t"],
 "track.send":["k","t","value"],
 "track.sendPre":["k","t"],
+"track.shuffle":["value"],
 "track.snap":[],
 "track.solo":["t"],
 "track.tuning":["value"],

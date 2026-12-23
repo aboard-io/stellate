@@ -14,8 +14,19 @@ for (const id of Object.keys(D.defs)) test(id, () => {
   const all = D.params(tr()); assert.equal(new Set(all.map(p => p.key)).size, all.length);
   for (const p of all) {
     if (p.dst) assert.ok(M.destOf(p.dst), p.key + ': ' + p.dst);
-    for (const v of [0, 5, 10]) { const r = Hosts.setOps(M.song, T, p.key, v); assert.equal(r.ops.length, p.pad < 0 ? tr().kit.length : 1); assert.ok(Doc.dispatch(r.ops, { label: p.key })); assert.ok(Math.abs(D.params(tr()).find(q => q.key === p.key).value - v) < 0.06, p.key + ' at ' + v); }
+    for (const v of [p.min, (p.min + p.max) / 2, p.max]) { const r = Hosts.setOps(M.song, T, p.key, v); assert.equal(r.ops.length, p.key === 'TIME.FLAM' ? 0 : p.module === 'ACCENT' ? tr().kit.length : 1); assert.ok(!r.ops.length || Doc.dispatch(r.ops, { label: p.key })); // (no flam in the pattern yet: only what the next will have)
+       assert.ok(Math.abs(D.params(tr()).find(q => q.key === p.key).value - v) < 0.06, p.key + ' at ' + v); }
   }
   assert.deepEqual([...window.S88Schema.validate(M.song)], []);
 });
 test('a kit with one circuit changed is an ordinary kit', () => { const k = JSON.parse(JSON.stringify(kits.find(x => D.of({ mode: 3, kit: x.kit })))); k.kit[3].ops[0].wave = 0; assert.equal(D.of({ mode: 3, kit: k.kit }), null); assert.equal(D.of({ mode: 0, kit: k.kit }), null); });
+test('a track of its own SHUFFLE and a note with a flam, as they are played', async () => {
+  const { engine, init } = await import('./hosts-kit.mjs'); await init(1); const S = window.S88.song, rim = JSON.parse(JSON.stringify(M.patch({ name: 'RIM' }))); rim.ops[0].type = 'DRUM'; rim.ops[0].wave = 15; rim.gain = 0;
+  const play = async (notes, shuffle, bpm = 120) => {
+    const t = M.newTrack(0, { mode: 3, level: 100, kit: Array.from({ length: 8 }, () => JSON.parse(JSON.stringify(rim))) }); t.sends = [0, 0, 0]; t.shuffle = shuffle; t.patterns = [{ ...t.patterns[0], len: 16, notes: notes.map(q => M.note({ n: 0, l: 1, v: 100, ...q })) }];
+    const s = { ...JSON.parse(JSON.stringify(S)), tracks: [t], bpm, swing: 50 }; s.scenes = s.scenes.map(x => ({ ...x, pats: [0] })); const e = await engine(s); e.call('play'); const x = e.stereo(1.2).l;
+    let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); const at = []; let last = -1e9; x.forEach((v, i) => { if (Math.abs(v) > top * 0.12) { if (i - last > 380) at.push(i / 48); last = i; } }); return at; }; // (each stroke's start, ms: quiet 8 ms before it)
+  const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1.5, what + ': ' + a.toFixed(1) + ' for ' + b), gap = a => a[1] - a[0];
+  near(gap(await play([{ s: 0 }, { s: 1 }], 0)), 125, 'straight'); near(gap(await play([{ s: 0 }, { s: 1 }], 100)), 187.5, 'all of it: 62.5 ms late'); near(gap(await play([{ s: 0 }, { s: 2 }], 100)), 250, 'an even step stays');
+  near(gap(await play([{ s: 0, f: 24 }], 0)), 24, 'a flam'); near(gap(await play([{ s: 0, f: 24 }], 0, 80)), 24, 'the same at another tempo');
+});

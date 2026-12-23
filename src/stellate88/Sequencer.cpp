@@ -323,6 +323,7 @@ double Engine::stepPos(int t, long k) const { // swing, groove and offsets, in s
         const long ri = long(r);
         if (S.swingDiv == 16 && rtmod(ri, 2) == 1) at += sw * 0.5;
         if (S.swingDiv == 8 && rtmod(ri, 4) == 2) at += sw;
+        if (rtmod(ri, 2) == 1) at += tr.shuffle / 100 * 0.5; // (the track's own)
     }
     at += tr.groove / 100 * 0.5; // the track played early (negative) or late
     return at;

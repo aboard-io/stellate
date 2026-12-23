@@ -147,9 +147,9 @@ function frameOf(m, deg) {
   const i = Math.round((((deg % period) + period) % period) / step); return [i % n, ((deg % period) + period) % period - i * step];
 }
 /** a model's body and its line. The line is pale, or dark on a pale cap */
-function modelHtml(m, cap, deg) {
+function modelHtml(m, cap, deg, point) {
   const M = MODELS[m], [i, left] = frameOf(m, deg), art = m === 'selector' ? (need('knob-selector'), 'var(--pt-knob-selector, var(--flat))') : ink(m, cap).replace(')', ', var(--flat))'), dark = '#16181c', pale = '#f3f3ee';
-  const bar = (a, b, c) => `<b style="top:${f(-a)}px;height:${f(a - b)}px;background:${c}"></b>`, on = light(cap) > 0.36 ? dark : pale, line = !M.line ? '' : M.ink ? bar(...M.line, M.ink) : M.cap && M.cap < M.line[0] ? bar(M.line[0], M.cap, pale) + bar(M.cap, M.line[1], on) : bar(...M.line, on);
+  const bar = (a, b, c) => `<b style="top:${f(-a)}px;height:${f(a - b)}px;background:${c}"></b>`, on = point || (light(cap) > 0.36 ? dark : pale), line = !M.line ? '' : M.ink ? bar(...M.line, M.ink) : M.cap && M.cap < M.line[0] ? bar(M.line[0], M.cap, pale) + bar(M.cap, M.line[1], on) : bar(...M.line, on);
   return `<i class="pt-model" style="background:${art} ${-i * BODY}px 0 / ${M.n * BODY}px ${BODY}px;transform:rotate(${f(left)}deg)"></i><i class="pt-line" style="transform:rotate(${f(deg)}deg)">${line}</i>`;
 }
 /** o: hw-controls' own, with cap, r, w, h, at, set, ends. s: {u, origin, notches, text}. OPEN(style, attrs) is its opening tag */
@@ -162,7 +162,7 @@ function knob(o, s, open) {
   const deg = angle(s.u), p = -phase(deg) * BODY, at = `transform="translate(${f(mid)} ${f(cy)})"`, over = o.now ? f(mid) + ',' + f(cy - r - 7.4) : '';
   return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};`, Object.assign({ 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) }, model ? { 'data-model': model } : {}, over ? { 'data-now': over } : {}))
     + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
-    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${f(r / 10)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
+    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${f(r / 10)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
 }
 /** the value printed over a control, as large as fits */
 const nowPath = (at, text, w) => { const [x, y] = at.split(',').map(Number), t = T.draw(text, { size: LABEL, track: 0.2 }).w; return say(text, { x, y, size: t > w - 2 ? LABEL * (w - 2) / t : LABEL, track: 0.2, anchor: 'middle' }); };

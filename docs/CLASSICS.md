@@ -10,7 +10,7 @@ was built, measured and left out.
 | SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | built |
 | BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | built |
 | WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | built |
-| CLUB MACHINE | Roland TR-909 | a DRUMS kit, each pad its circuit | planned |
+| CLUB MACHINE | Roland TR-909 | a DRUMS kit of 11 pads, each its circuit | built |
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | planned |
 | FIELD CASE | ARP 2600 | a rack of modules with cords | planned, last |
 
@@ -126,7 +126,22 @@ four. How far the oscillators drift (a cent or two, over seconds), how hard the 
 gets had no figures, and were chosen.
 
 **CLUB MACHINE.** Kick, snare, toms, clap and rim as circuits. Hats, crash and ride made from metal of our own, since no recording goes in
-the repository: they will be of the kind, not a copy. Flam is the song's own ratchet or two notes, shuffle the song's groove.
+the repository: they are of the kind, not a copy. SHUFFLE is the track's own (`track.shuffle`), on top of the song's swing, and
+goes as far as the machine's seventh setting. A flam is a note's own number, `f`, the milliseconds from a light stroke to the
+note, the same at every tempo. Any track may have either.
+
+| Measured (`tests/classics.cpp`, `tests/classics.test.mjs`) | Here | Published |
+| --- | --- | --- |
+| Kick, its first five cycles against the maker's trace | within 13% | the trace reads to 10 or 15% |
+| Kick, where it settles; how long it holds before it falls | 52 Hz; 88 ms | 49 to 55; 50 to 80 ms |
+| Tom, second oscillator over the first | 1.49 | 1.47 to 1.50 |
+| Toms, middle and high over low | 1.22, 1.50 | 1.22, 1.50 |
+| Rim, its middle resonator; its length | 493 Hz; 12 ms | 495, from its parts; 15 to 18 |
+| Closed hat; open hat | 82; 399 ms | 80; about 600 to nothing |
+| Shuffle at the top, 120 BPM; a flam set to 24 ms | 62.5; 24 ms | 62.5; 10 to 38 in steps of 4 |
+
+No figure was found for the toms' pitches in Hz (only how far apart they are), the snare's, the longest kick, or the spectra of
+the hats and cymbals. Those were chosen. The hats and cymbals are the voices least like the old machine, which played recordings.
 
 **QUINTET.** Five voices, each always itself. The filter's envelope and oscillator B to pitch A, width A and the filter, at audio
 rate. Sync, unison, both filters on a switch, programs on buttons.

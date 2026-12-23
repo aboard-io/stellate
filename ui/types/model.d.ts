@@ -324,7 +324,7 @@ interface S88Model {
   routeUnit(dst: string | number): RouteUnit;
   lfo(o?: Init): Lfo;
   route(o?: Init): Route;
-  DEFAULTS: { patch: Patch; op: Operator; lfo: Lfo; track: { level: number; pan: number; sends: number[]; groove: number; human: number; div: number } };
+  DEFAULTS: { patch: Patch; op: Operator; lfo: Lfo; track: { level: number; pan: number; sends: number[]; groove: number; human: number; shuffle: number; div: number } };
 
   // samples and wavetables
   samples: Sample[];

@@ -1,6 +1,6 @@
 """The six classics' own parts, on the bench of parts.py (its light, camera and materials): what is pressed.
 
-  zsh tools/blender/classics.sh OUT [part ...]      parts: pad button key sharp rocker wheel   (none: all of them)
+  zsh tools/blender/classics.sh OUT [part ...]      parts: pad tile button key sharp rocker wheel   (none: all of them)
 
 Each is one picture of two rows, dyed black above and white, and of two columns (the wheel: nine), as it stands and as it is pressed, so the
 page can make it any colour (ui/kit/parts.js, dye). Its shade on the panel is in it. Sizes are the panel's units.
@@ -58,6 +58,16 @@ def make_pad():
     """A step's button, 21 by 32: a tall one with a shallow hollow, standing in its hole."""
     b = lambda s, m: ([add(s, 'cap', scooped(21, 32, 1.7, 6.6, 1.5), m)], well(s, 22.2, 33.2, 2.1))
     states('pad', 34, 46, b, [sink(0), sink(-3.6)], (0, 0, 22.2, 33.2, 2.1), (0.42, 0.10))
+
+
+def make_tile():
+    """A wide low key, 46 by 30, its top falling a little toward the hand, standing in a dark slot."""
+    def b(s, m):
+        bm = loft([(46, 30, 1.2, -4), (46, 30, 1.2, 3.6), (45.6, 29.6, 1.1, 4.3), (44.6, 28.6, 0.9, 4.7)])
+        for v in bm.verts:
+            if v.co.z > 3: v.co.z += 0.055 * v.co.y - 0.5 * (1 - (v.co.y / 15) ** 2)
+        return [add(s, 'cap', bm, m)], well(s, 47.4, 31.4, 1.6)
+    states('tile', 58, 42, b, [sink(0), sink(-2.6)], (0, 0, 47.4, 31.4, 1.6), (0.46, 0.06))
 
 
 def make_button():
@@ -120,5 +130,5 @@ def make_wheel():
     states('wheel', 32, 102, b, [turn(-44 + 11 * i) for i in range(9)], (0, 0, 19, 88, 1.0), (0.45, 0.10), 8)
 
 
-CL = dict(pad=make_pad, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel)
+CL = dict(pad=make_pad, tile=make_tile, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel)
 for k in WANT or CL: CL[k]()

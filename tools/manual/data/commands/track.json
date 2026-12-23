@@ -416,6 +416,18 @@
     "rhythm.feel"
    ]
   },
+  "track.shuffle": {
+   "about": "Plays every second sixteenth of the selected track late. The song's swing comes on top of it, so one track can shuffle against the others.",
+   "args": {
+    "value": "How late: 100 is half a sixteenth."
+   },
+   "example": "track.select t=1\ntrack.shuffle value=33",
+   "see": [
+    "track.groove",
+    "track.human",
+    "song.swing"
+   ]
+  },
   "track.lang": {
    "about": "Sets the language of the words that the selected track sings.",
    "args": {

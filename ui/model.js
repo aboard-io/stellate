@@ -1087,7 +1087,7 @@ M.routeUnit = dst => {
   return pct;
 };
 M.lfo = lfo; M.route = route;
-M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80, pan: 0, sends: [0, 0, 0], groove: 0, human: 0, div: 1 } };
+M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80, pan: 0, sends: [0, 0, 0], groove: 0, human: 0, shuffle: 0, div: 1 } };
 
 // ======================================================================= samples
 M.samples = []; // { name, group, vel, rr, cat, data: Float32Array, rate, root, loop, slices, user, card; cardIn: the card put in that it came from (THE GM CARD) }
@@ -1452,7 +1452,7 @@ M.padsOf = tr => Math.max(M.MIN_PADS, Math.min(M.MAX_PADS, Math.max(0, ...[tr, .
 M.padOf = (tr, note) => { const n = M.padsOf(tr); return ((Math.round(note) % n) + n) % n; };
 M.padOfKey = (tr, key, first = 36) => M.padOf(tr, key - first);
 M.newTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: M.COLORS[i % 8], mode: 0, patch: M.patch({}), kit: null, lyric: '', word: 0, level: 80, pan: 0,
-  sends: [0, 0, 0], mute: 0, solo: 0, patterns: [M.newPattern('A')], cur: 0, div: 1, groove: 0, human: 0, snap: 1, midiCh: Math.min(16, i + 1),
+  sends: [0, 0, 0], mute: 0, solo: 0, patterns: [M.newPattern('A')], cur: 0, div: 1, groove: 0, human: 0, shuffle: 0, snap: 1, midiCh: Math.min(16, i + 1),
   inserts: [], follow: o && o.mode === 3 ? 'OFF' : 'DEGREE', decay: 50, role: 'AUTO' }, o);
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 3, a scene

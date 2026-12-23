@@ -33,13 +33,13 @@ const pattern = t => { const tr = M().song.tracks[t], p = clamp(tr.cur || 0, 0, 
 const word = (t, x, y, o = {}) => root.S88ClassicLine.word(t, x, y, o), button = o => root.S88ClassicLine.button(o);
 /** o: {track, machine, order (the voices as the panel has them), x, y, left, col, row, colours: [four], ink: {on, accent, off, beat}, caps: {on, off}, shape} */
 function lane(o) {
-  const { tr, p, pat } = pattern(o.track), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
+  const { tr, p, pat } = pattern(o.track), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = [], over = [], glass = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
   const from = state.page * PER, col = o.col, L = o.left, row = o.row, order = o.order, wT = 14, wH = order.length * row + 6, yL = wT + wH + 12, yS = yL + 16;
   // the window: every voice of these sixteen steps
   let marks = '';
   order.forEach((k, r) => {
     const y = wT + 3 + r * row, on = k === state.voice; if (on) marks += `<rect x="${L - 34}" y="${px(y)}" width="${PER * col + 38}" height="${row}" class="cl-row"/>`;
-    ink.push(word(V[k][1], L - 10, y + row / 2 + 1.8, { anchor: 'end', size: 4.4 }));
+    glass.push(word(V[k][1], L - 10, y + row / 2 + 1.8, { anchor: 'end', size: 4.4 }));
     for (let c = 0; c < PER && from + c < pat.len; ++c) { const s = all[k][from + c], x = L + c * col, w = col - 5; marks += `<rect x="${px(x + 2.5)}" y="${px(y + 1.4)}" width="${px(s && s.a ? w : s ? w * 0.72 : 2.4)}" height="${px(row - 2.8)}" rx="1" class="${s ? s.a ? 'is-hard' : 'is-on' : 'is-off'}${c % 4 ? '' : ' is-beat'}"/>`; }
   });
   out.push(`<div class="cl-plate cl-inset cl-window ${PT().metal('satin')}" style="left:${L - 36}px;top:${wT}px;width:${PER * col + 42}px;height:${wH}px;${PT().plate(o.glass || '#131417', 4, 'satin')}"></div>`);
@@ -49,8 +49,8 @@ function lane(o) {
   for (let c = 0; c < PER; ++c) {
     const i = from + c, x = L + c * col, mid = x + col / 2, there = i < pat.len, on = there && (mine ? !!mine[i] : accented(pat, i) || state.wait.has(i)), hard = !!(mine && mine[i] && mine[i].a), cap = o.colours[Math.floor(c / 4) % 4];
     out.push(`<i class="pt-lamp cl-run${on ? ' is-lit' : ''}" data-cl-lamp="${i}" data-on="${on ? 1 : 0}" style="left:${px(mid - 5)}px;top:${yL}px;--v:${on ? 0.8 : 0};${PT().lamp('#ff2a1a')}" aria-hidden="true"></i>`);
-    out.push(`<button type="button" class="cl-pad${on ? ' is-on' : ''}" data-cl-step="${i}" aria-pressed="${on}" aria-label="${esc(`${name} step ${i + 1}${hard ? ', accented' : ''}`)}"${there ? '' : ' disabled'} style="left:${px(mid - 17)}px;top:${yS}px;--cap:${cap};--pt-at:${PT().ink('cl-pad', cap)}"></button>`);
-    if (mine && mine[i] && mine[i].r > 1) ink.push(word('×' + mine[i].r, mid, yS + 24, { size: 4.6 }));
+    out.push(`<button type="button" class="cl-pad${o.tile ? ' is-tile' : ''}${on ? ' is-on' : ''}" data-cl-step="${i}" aria-pressed="${on}" aria-label="${esc(`${name} step ${i + 1}${hard ? ', accented' : ''}`)}"${there ? '' : ' disabled'} style="left:${px(mid - (o.tile ? 29 : 17))}px;top:${yS + (o.tile ? 2 : 0)}px;--cap:${cap};--pt-at:${PT().ink(o.tile ? 'cl-tile' : 'cl-pad', cap)}"></button>`);
+    if (mine && mine[i] && mine[i].was.f) over.push(word('FLAM', mid, yS + 25, { size: 4.4 })); else if (mine && mine[i] && mine[i].r > 1) over.push(word('×' + mine[i].r, mid, yS + 24, { size: 4.6 }));
     ink.push(word(String(i + 1), mid, yS + 56, { size: 5 }));
   }
   if (from + PER > pat.len) ink.push(`<path class="cl-end" d="M${L + (pat.len - from) * col},${yL}V${yS + 50}"/>`);
@@ -62,10 +62,10 @@ function lane(o) {
   small(X - 4, wT + 50, 'data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' });
   small(X - 4, wT + 78, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: 'The next sixteen', off: pages < 2 });
   small(X - 4, wT + 106, 'data-cl-do="clear"', 'CLEAR', 'Clear ' + name, { tip: 'Clears ' + name + ' from the pattern' });
-  if (o.flam) small(X - 4, wT + 134, 'data-cl-do="flam"', 'FLAM', 'Flam', { press: !!state.flam, on: !!state.flam, cap: state.flam ? o.caps.on : o.caps.off, tip: 'A step pressed is struck twice' });
+  if (o.flam) small(X - 4, wT + 134, 'data-cl-do="flam"', 'FLAM', 'Flam', { press: !!state.flam, on: !!state.flam, cap: state.flam ? o.caps.on : o.caps.off, tip: 'A step pressed now is struck twice, FLAM apart' });
   ink.push(word(name, L - 44, yS + 24, { anchor: 'end', size: 7 })); ink.push(word('STEPS', L - 44, yS + 36, { anchor: 'end', size: 4.6 }));
   const lit = `--on:${o.ink.on};--hard:${o.ink.accent};--off:${o.ink.off};`;
-  return `<div class="cl-lane cl-drums" style="left:${o.x}px;top:${o.y}px;width:${L + PER * col + 10}px;height:${yS + 62}px;${lit}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg></div>`;
+  return `<div class="cl-lane cl-drums" style="left:${o.x}px;top:${o.y}px;width:${L + PER * col + 10}px;height:${yS + 62}px;${lit}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg><svg class="pt-ink cl-glass" aria-hidden="true">${glass.join('')}</svg>${over.length ? `<svg class="pt-ink cl-over" aria-hidden="true">${over.join('')}</svg>` : ''}</div>`;
 }
 const playing = () => !!(M().status && M().status.transport && M().status.transport.playing);
 const strike = (t, k, vel = 100) => { if (M().start) M().start(); const n = KEY + k; M().noteOn(t, n, vel); setTimeout(() => M().noteOff(t, n), 60); };
@@ -79,9 +79,9 @@ function bind(el, o) {
   const set = (k, s, on, merge) => {
     const { tr, pat } = pattern(t), n = M().padsOf(tr);
     if (k === ACCENT) { if (on) state.wait.add(s); else state.wait.delete(s); if (pat.notes.some(q => q.s === s)) { state.wait.delete(s); dispatch(accent(pat, s, on), 'ACCENT', merge); } return; }
-    const more = state.wait.has(s) ? { a: 1 } : {}; if (on) state.wait.delete(s); if (state.flam && on) more.r = 2; dispatch(put(pat, n, k, s, on, more), o.machine.voices[k][0], merge); if (on && !playing()) strike(t, k, more.a ? 120 : 96);
+    const more = state.wait.has(s) ? { a: 1 } : {}; if (on) state.wait.delete(s); if (state.flam && on) more.f = DM().flamOf(tr); dispatch(put(pat, n, k, s, on, more), o.machine.voices[k][0], merge); if (on && !playing()) strike(t, k, more.a ? 120 : 96);
   };
-  const isOn = (k, s) => { const { tr, pat } = pattern(t); return k === ACCENT ? accented(pat, s) || state.wait.has(s) : !!read(pat, M().padsOf(tr))[k][s]; };
+  const isOn = (k, s) => { const { tr, pat } = pattern(t); return k === ACCENT ? accented(pat, s) || state.wait.has(s) : (x => !!x && (!state.flam || !!x.was.f))(read(pat, M().padsOf(tr))[k][s]); }; // (with FLAM in hand a step is on when it is a flam)
   // a press turns a step; drawn across, the others are made as the first was. All one step back
   let drag = null; const paint = (k, s) => { if (!drag || drag.done.has(k + ':' + s) || s >= pattern(t).pat.len) return; drag.done.add(k + ':' + s); if (isOn(k, s) !== drag.on) set(k, s, drag.on, drag.merge); };
   const cell = ev => { const r = map.getBoundingClientRect(), k = r.width / parseFloat(map.style.width), x = (ev.clientX - r.left) / k - o.left, y = (ev.clientY - r.top) / k - 17, c = Math.floor(x / o.col), v = Math.floor(y / o.row); return v < 0 || v >= o.order.length ? null : { k: o.order[v], s: c >= 0 && c < PER ? state.page * PER + c : -1 }; };
@@ -131,12 +131,12 @@ function tick(el, o) {
 }
 
 // ======================================================================= the machine, in the instrument window
-let page = null;
+let page = null; const SAYS = { 'TIME.SHUFFLE': v => Math.round(50 + v * 2.5) + '%', 'TIME.FLAM': v => Math.round(10 + v * 2.8) + ' ms' };
 function mount(el, track) {
   const m = DM().of(M().song.tracks[track]); if (!m) return; const W = { el, track, id: m.id, k: 1, fit: true }; page = W; if (!state.at || state.at !== track) { state.at = track; state.voice = 0; state.page = 0; } state.wait.clear();
   el.innerHTML = '<div class="rk-page"><div class="rk-view"><div class="rk-size"><div class="rk-case is-classic"></div></div></div></div>';
   const view = el.querySelector('.rk-view'), size = el.querySelector('.rk-size'), box = el.querySelector('.rk-case'), face = { spec: CL().defs[m.id], unit: m.id, name: m.name, module: { knobs: H().params(M().song, track).map(p => ({ name: p.module + ' ' + p.label, node: p.module, param: p.label, value: p.value, p })) } };
-  box.innerHTML = CL().html(face, { dial: k => ({ min: k.p.min, max: k.p.max, scale: 1, step: 0.1, unit: '' }), reading: v => (Math.round(v * 10) / 10).toFixed(1), track, machine: m }); CL().bind(box, face, track, m);
+  box.innerHTML = CL().html(face, { dial: k => ({ min: k.p.min, max: k.p.max, scale: 1, step: 0.1, unit: '', key: k.p.key }), reading: (v, q) => (SAYS[q.key] ? SAYS[q.key](v) : (Math.round(v * 10) / 10).toFixed(1)), track, machine: m }); CL().bind(box, face, track, m);
   const scale = k => { W.k = k; box.style.transform = `scale(${k})`; PT().near(box, k * root.devicePixelRatio > PT().LO); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px'; };
   const fit = () => { W.fit = true; const w = box.offsetWidth, h = box.offsetHeight; scale(view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.6, 1.8)); };
   if (root.S88Zoom) root.S88Zoom.bind(el, { view: () => view, box: () => box, scale: () => W.k, size: k => { W.fit = false; scale(clamp(k, 0.3, 4)); }, step: way => { W.fit = false; scale(clamp(W.k * (way > 0 ? 1.2 : 1 / 1.2), 0.3, 4)); }, all: fit, busy: () => false, min: 0.3, max: 4 });

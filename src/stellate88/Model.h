@@ -544,8 +544,9 @@ Algo algoOf(const Patch& p);
 constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
+// flam (JSON "f"): struck twice, a light stroke on the step and the note itself so many ms after it, at any tempo
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -758,7 +759,7 @@ struct Track {
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
     int cur = 0, div = 1;
-    float groove = 0, human = 0;
+    float groove = 0, human = 0, shuffle = 0; // (shuffle: every second sixteenth late, 100 half a sixteenth, on top of the song's swing)
     bool freeClock = false; // the part's clock at a section (docs/CUBE.md case 3): RESET (false) starts its patterns again, FREE counts on from the song's start
     int midiCh = 1;
     // MIDI out (section 60): the port its notes go to (0 none, 1..4: A..D), on a channel; LOCAL off, it sounds no voice

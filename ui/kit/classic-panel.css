@@ -47,3 +47,15 @@
 .cl-sharp.is-down { background-position-x: -25px; }
 .cl-key:focus-visible, .cl-sharp:focus-visible, .cl-wheel:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
 .cl-wheel { position: absolute; width: 32px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }
+/* the wide key, and a display of red bars */
+.cl-pad.is-tile { width: 58px; height: 42px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
+.cl-pad.is-tile:active { background-position-x: -58px; }
+.cl-over { --pt-ink: #2c2b2f; z-index: 2; pointer-events: none; }
+.cl-led { position: absolute; border-radius: 3px; background: #1a0605; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #0b0b0c; }
+.cl-led svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cl-led path { stroke-width: 2.3; stroke-linecap: round; fill: none; stroke: #3a0d0a; }
+.cl-led path.is-lit { stroke: #ff3a22; filter: drop-shadow(0 0 2px rgba(255, 58, 34, 0.8)); }
+.cl-key2 { position: absolute; width: 58px; height: 42px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
+.cl-key2:active, .cl-key2.is-down { background-position-x: -58px; }
+.cl-key2:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-glass { --pt-ink: rgba(240, 236, 224, 0.92); }

@@ -647,7 +647,7 @@ NoteEv noteFrom(const Json& j) {
         n.p = inum(j, "p", 100); n.c = inum(j, "c", 0); n.r = std::max(1, inum(j, "r", 1)); n.o = num(j, "o", 0);
         n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0;
     }
-    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); }
+    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); n.flam = std::clamp(num(j, "f", 0), 0.f, 60.f); }
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
     if (n.l <= 0) n.l = 1;
@@ -1787,6 +1787,7 @@ Song songFromJson(const Json& j0) {
         tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
         tr.groove = num(tj, "groove", 0);
         tr.human = num(tj, "human", 0);
+        tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);
         tr.freeClock = tj["clock"].str("RESET") == "FREE";
         tr.midiCh = t < s.nTracks ? std::clamp(inum(tj, "midiCh", t + 1), 0, 16) : 0; // an empty slot claims no channel
         tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
