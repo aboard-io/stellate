@@ -104,7 +104,7 @@ function near(el, on) { el.classList.toggle('is-near', on); if (on && !state.nea
 
 // ======================================================================= the drawing
 const spot = (r, deg) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)], angle = u => FROM + SWEEP * u;
-const arc = (r, a, b) => { if (Math.abs(b - a) < 0.6) return ''; const [x0, y0] = spot(r, a), [x1, y1] = spot(r, b); return `M${f(x0)},${f(y0)}A${f(r)},${f(r)} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${f(x1)},${f(y1)}`; };
+const arc = (r, a, b) => { if (Math.abs(b - a) < 1.5) return ''; const [x0, y0] = spot(r, a), [x1, y1] = spot(r, b); return `M${f(x0)},${f(y0)}A${f(r)},${f(r)} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${f(x1)},${f(y1)}`; };
 const spoke = (a, b, deg) => { const p = spot(a, deg), q = spot(b, deg); return `M${f(p[0])},${f(p[1])}L${f(q[0])},${f(q[1])}`; };
 const say = (t, o) => T.draw(t, o).d, wide = (t, size = LABEL, track) => T.draw(t, { size, track }).w;
 const print = (t, o) => `<path data-t="${esc(t)}" d="${say(t, o)}"/>`;
