@@ -2,8 +2,9 @@
 .rk-mid { display: flex; flex: 1 1 auto; min-height: 0; }
 .rk-mid > .rk-view { flex: 1 1 0; min-width: 0; }
 .rk-case .rc-rail { position: relative; display: block; height: 368px; margin-bottom: 0; border-width: 7px 0; box-sizing: content-box; }
-/* the rails, with a hole at every HP, seen above and below the modules and where there is none */
-.rk-case .rc-rail::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; pointer-events: none; background: var(--pt-rail, linear-gradient(#a6a9af, #a6a9af)) 0 0 / 72.75px 14px repeat-x, var(--pt-rail, linear-gradient(#a6a9af, #a6a9af)) 0 100% / 72.75px 14px repeat-x; }
+/* the rails, to scale: 7 px stand out past a panel and the rest is behind it, so that its screws, 3 mm in from its edge and one
+   half pitch from its side, are in the rail's threads */
+.rk-case .rc-rail::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; pointer-events: none; background: var(--pt-rail, linear-gradient(#a6a9af, #a6a9af)) 0 0 / 72.75px 31px repeat-x, var(--pt-rail, linear-gradient(#a6a9af, #a6a9af)) 0 100% / 72.75px 31px repeat-x; }
 .rc-rail.is-out { outline: 2px dashed #ff9d8a; outline-offset: 4px; }
 .rc-at { position: absolute; top: 0; }
 .rc-at.is-held { z-index: 5; opacity: 0.85; pointer-events: none; }
