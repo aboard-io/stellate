@@ -59,6 +59,10 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
   chain (`fx.*`), the master (`mix.*`, `song.master`), SMART MIX. Shared: `A.mixCols` (the strips in order),
   `A.smartReport`, `A.smartItems`, `A.cutText`; `A.mixLo` for a page.
 
+- `consoles.js`: a CONSOLE for the song (`mix.console`, `mix.consoleAmount`, `mix.consoleOff`), worked out by
+  [consoles.js](../../consoles.js) from `presets/consoles.json` ([CONSOLES.md](../../../docs/CONSOLES.md)). Shared:
+  `A.consoles`, `A.consoleNow`, `A.consoleSays` (what it does to each part, in words), `A.consoleAt(amount)` (the ops at
+  another amount, at once), `A.consoleReady`, `A.throughConsole(song, name)` for a song not on the screen.
 - `zones.js`: KEY ZONES (section 59): `song.zones`, the keys of MIDI in and of the screen's keyboard sent to tracks by
   range, channel and velocity (`zone.*`), each track's MIDI channel (`track.midiCh`), Web MIDI (`midi.web`). Shared:
   `A.zones`, `A.zonesOf(key, vel, ch)` (the zones a key plays), `A.zoneKeys`, `A.zoneAddOps`, `A.zoneLearn`, `A.zonesPoll`.

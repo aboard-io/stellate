@@ -760,7 +760,7 @@ struct Track {
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
     int cur = 0, div = 1;
-    float groove = 0, human = 0, shuffle = 0; // (shuffle: every second sixteenth late, 100 half a sixteenth, on top of the song's swing)
+    float groove = 0, human = 0, shuffle = 0, dynamics = 100; /* 0..200: how far its notes' velocities stand from 90; 100 as written */ // (shuffle: every second sixteenth late, 100 half a sixteenth, on top of the song's swing)
     bool freeClock = false; // the part's clock at a section (docs/CUBE.md case 3): RESET (false) starts its patterns again, FREE counts on from the song's start
     int midiCh = 1;
     // MIDI out (section 60): the port its notes go to (0 none, 1..4: A..D), on a channel; LOCAL off, it sounds no voice
@@ -868,8 +868,9 @@ void refreshLayers(Track& tr);
 bool trackSings(const Track& tr, int snd = 0);
 
 // sync/div: for the delays, div indexes ECHO_SYNC; for the modulated effects, RATE_SYNC
+// boost: dB added to the return, 0..24, for a room louder than what is sent to it (a seat far from the microphone).
 // feed (section 3.1): how much of the slot's output goes on into the next slot of the chain (Song::fxOrder), 0..100
-struct FxSlot { int type = FX_OFF; float p[4] = { 50, 50, 50, 50 }; float ret = 0; int sync = 0, div = 0; float feed = 0; };
+struct FxSlot { int type = FX_OFF; float p[4] = { 50, 50, 50, 50 }; float ret = 0; int sync = 0, div = 0; float feed = 0; float boost = 0; };
 // The chain's order with the reverbs last (stable: the others in their order, then the reverbs in theirs)
 void reverbLastOrder(const FxSlot* fx, int* order);
 struct Song;
@@ -901,6 +902,7 @@ struct MixSettings {
     float gain = 0;          // dB, -24..24: the song's trim into the master section (the leveller sets it)
     int monoBass = 1;        // mono below monoHz on the master
     float monoHz = 120;
+    float width = 100;       // 0..200: the whole mix's width; 0 is mono, 100 as it came (after mono bass)
     int comp = 1;            // drive and resonance gain compensation per track
     float consoleDrive = 0;   // 0..100, zero preserves the clean summing path
     int consoleOn = 1;

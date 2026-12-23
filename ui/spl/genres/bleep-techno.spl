@@ -30,4 +30,5 @@ let genre = {
   melody: {
     by: {riff: 3, arpeggio: 1}, notes: [3, 7], held: 50, leaps: 48, repeats: 36,
   },
+  console: "Small desk",
 }

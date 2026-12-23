@@ -707,7 +707,11 @@ function getCompletions(text, caret, fullCode, curId, curCat, lang) {
   for (const [k, v] of Object.entries(KW_DOCS)) add(k, 'KW', v.sig, v.desc, 6);
 
   pool.sort((a, b) => (a.prio - b.prio) || a.label.localeCompare(b.label));
-  return { word, replace: 0, items: pool.slice(0, 14) };
+  // what tends to come here in the SPL there is (ui/spl-next.js), first; then the rest as they were
+  const likely = lang === 'spl' && root.S88SplNext ? root.S88SplNext.next(src.slice(0, pos), { most: 10, names: true }) : [];
+  if (!likely.length) return { word, replace: 0, items: pool.slice(0, 14) };
+  const by = new Map(pool.map(x => [x.label, x])), first = likely.map(x => by.get(x.word) || { label: x.word, kind: 'NEXT', sig: x.word, doc: 'Often comes here', insert: x.word.startsWith(word) ? x.word.slice(word.length) : x.word, replace: x.word.startsWith(word) ? 0 : word.length, prio: 0 });
+  return { word, replace: 0, items: first.concat(pool.filter(x => !first.includes(x))).slice(0, 14) };
 }
 
 // ---------- Visual Previews ----------

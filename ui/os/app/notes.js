@@ -408,6 +408,8 @@ C.defs('notes', [
   // velocity a little, the same on every play; GROOVE plays the whole track late (+) or early (-), half a step at most
   { id: 'track.human', args: {}, label: 'HUMAN', short: 'HUMAN', noIcon: 'a number', tip: 'How loosely the track plays: each note a little off in time and level',
     value: { path: c => ['tracks', c.t, 'human'], min: 0, max: 100, def: 0 }, gen: (c, r) => ({ value: rnd(r, 101) }) },
+  { id: 'track.dynamics', args: {}, label: 'DYNAMICS', short: 'DYNAMICS', noIcon: 'a number', tip: 'How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far',
+    value: { path: c => ['tracks', c.t, 'dynamics'], min: 0, max: 200, def: 100 }, gen: (c, r) => ({ value: rnd(r, 201) }) },
   { id: 'track.groove', args: {}, label: 'LATE', short: 'LATE', noIcon: 'a number', tip: 'The track played late, up to half a step, or early below 0',
     value: { path: c => ['tracks', c.t, 'groove'], min: -100, max: 100, def: 0 }, gen: (c, r) => ({ value: rnd(r, 201) - 100 }) },
   { id: 'track.shuffle', args: {}, label: 'SHUFFLE', short: 'SHUFFLE', noIcon: 'a number', tip: "Every second sixteenth of this track late, on top of the song's swing. 100 is half a sixteenth",

@@ -4,6 +4,7 @@
 // share under 100 Hz) and each track at its strip (loudness, crest, brightness, flatness, a distortion index; a singer's
 // F0 and roughness). A second pass with the master's dynamics off gives the reverbs' share: the wet (the master less
 // the dry tracks) against the dry, and the wet's decay where the dry stops.
+// (a corpus entry with "mixed": 1 is played as it is, with no SMART MIX)
 //   build/s88genreeval DIR [ui] [--jobs N] [--seconds 40] [--wav NAME,NAME..] [--wavdir D]
 // Writes DIR/measures.jsonl (a line a song). tools/genre_eval.js scores it.
 #include "../src/stellate88/SmartMix.h"
@@ -17,11 +18,13 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <mutex>
 #include <numeric>
 #include <set>
 #include <sstream>
 #include <string>
+#include <pthread.h>
 #include <thread>
 #include <vector>
 
@@ -320,8 +323,9 @@ int main(int argc, char** argv) {
             const std::string file = c["file"].str("");
             Json doc = Json::parse(readFile(dir + "/songs/" + file), &ok);
             if (!ok) continue;
-            // SMART MIX as BUILD runs it (the engine's own song: the model as it parses)
-            {
+            // SMART MIX as BUILD runs it (the engine's own song: the model as it parses). "mixed": the song has its mix already
+            // (a console's: tools/console_lab.mjs)
+            if (!c["mixed"].integer(0)) {
                 auto st = fresh();
                 st->setSong(doc);
                 Song song = songFromJson(st->song());
@@ -436,9 +440,14 @@ int main(int argc, char** argv) {
         }
     };
     if (!wavs.empty()) std::system(("mkdir -p '" + wavdir + "'").c_str());
-    std::vector<std::thread> th;
-    for (int j = 0; j < jobs; ++j) th.emplace_back(work);
-    for (auto& x : th) x.join();
+    // (a stack of 64 MB each: an engine is too large for the half megabyte macOS gives a thread)
+    std::vector<pthread_t> th(size_t(std::max(1, jobs)));
+    std::function<void()> job = work;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, size_t(64) << 20);
+    for (auto& x : th) if (pthread_create(&x, &attr, [](void* p) -> void* { (*static_cast<std::function<void()>*>(p))(); return nullptr; }, &job)) { std::printf("no thread\n"); return 1; }
+    for (auto& x : th) pthread_join(x, nullptr);
     std::ofstream f(dir + "/measures.jsonl");
     for (const auto& s : lines) if (!s.empty()) f << s << "\n";
     std::fprintf(stderr, "\n%s/measures.jsonl: %d songs\n", dir.c_str(), done.load());

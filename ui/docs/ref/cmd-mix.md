@@ -14,6 +14,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`fx.boost`](#fx-boost) | More of this effect than its return gives, up to 24 dB: for a room louder than the part in it. |
 | [`fx.div`](#fx-div) | Sets the note length for the time or the rate of a synced effect. |
 | [`fx.feed`](#fx-feed) | Sends some of a shared effect on into the next one, so an echo can go into a reverb. |
 | [`fx.init`](#fx-init) | Takes a shared effect out of its place, which leaves it OFF. |
@@ -28,13 +29,20 @@ Table: Commands on this page
 | [`mix.bits`](#mix-bits) | Sets the number of bits in the output. |
 | [`mix.ceiling`](#mix-ceiling) | Sets the highest level that the limiter lets through. |
 | [`mix.comp`](#mix-comp) | Turns gain match for the glue compressor on or off. |
+| [`mix.console`](#mix-console) | Mix the song the way a kind of record is mixed. |
+| [`mix.consoleAmount`](#mix-consoleamount) | How far the song goes to its console: 0 as it was, 100 all the way. |
+| [`mix.consoleOff`](#mix-consoleoff) | Take the console off. What you changed since stays, and so do the microphones and the master you chose. |
 | [`mix.dither`](#mix-dither) | Turns dither on or off. |
 | [`mix.eq`](#mix-eq) | Sets one band of the EQ on the master strip. |
 | [`mix.eqOn`](#mix-eqon) | Turns the EQ on the master strip on or off. |
+| [`mix.era`](#mix-era) | Finish the song the way records of a time were finished. OFF leaves it to the console. |
 | [`mix.flat`](#mix-flat) | Puts every track back to a level of 80, in the centre, with no sends. |
+| [`mix.forget`](#mix-forget) | Forget everything learnt from your mixes. |
 | [`mix.gain`](#mix-gain) | Sets the gain of the whole mix on the master strip. |
 | [`mix.glue`](#mix-glue) | Sets how hard the compressor on the master strip works. |
+| [`mix.learn`](#mix-learn) | Remember what you changed after the console, for the next song. It stays on this machine. |
 | [`mix.limiter`](#mix-limiter) | Turns the limiter on the master strip on or off. |
+| [`mix.listen`](#mix-listen) | Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed. |
 | [`mix.mono`](#mix-mono) | Plays the mix in mono, to check how it sounds on one speaker, or goes back to stereo. |
 | [`mix.monoBass`](#mix-monobass) | Turns mono bass on or off. |
 | [`mix.monoHz`](#mix-monohz) | Sets the frequency below which the mix is mono. |
@@ -45,6 +53,24 @@ Table: Commands on this page
 | [`mix.smartUndo`](#mix-smartundo) | Puts back the mix from before `mix.smart`. |
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the master strip adds. |
 | [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
+| [`mix.width`](#mix-width) | How wide the whole mix is: 0 is mono, 100 as it came. |
+
+## fx.boost
+
+```text
+fx.boost k=WHOLE value=NUMBER
+```
+
+More of this effect than its return gives, up to 24 dB: for a room louder than the part in it.
+
+Table: Arguments of fx.boost
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
+| `value` | number | Yes | 0 to 24 |  |  |
+
+See also: [`fx.div`](cmd-mix.md#fx-div), [`fx.feed`](cmd-mix.md#fx-feed).
 
 ## fx.div
 
@@ -403,6 +429,48 @@ say song.mix.comp
 
 See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).
 
+## mix.console
+
+```text
+mix.console value=TEXT
+```
+
+Mix the song the way a kind of record is mixed.
+
+Table: Arguments of mix.console
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+
+See also: [`mix.ceiling`](cmd-mix.md#mix-ceiling), [`mix.comp`](cmd-mix.md#mix-comp), [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.consoleOff`](cmd-mix.md#mix-consoleoff).
+
+## mix.consoleAmount
+
+```text
+mix.consoleAmount value=NUMBER
+```
+
+How far the song goes to its console: 0 as it was, 100 all the way.
+
+Table: Arguments of mix.consoleAmount
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  |  |
+
+See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.console`](cmd-mix.md#mix-console), [`mix.consoleOff`](cmd-mix.md#mix-consoleoff), [`mix.dither`](cmd-mix.md#mix-dither).
+
+## mix.consoleOff
+
+```text
+mix.consoleOff
+```
+
+Take the console off. What you changed since stays, and so do the microphones and the master you chose.
+
+See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.dither`](cmd-mix.md#mix-dither), [`mix.eq`](cmd-mix.md#mix-eq).
+
 ## mix.dither
 
 ```text
@@ -467,6 +535,22 @@ song.mix.eq: added a map
 
 See also: [`mix.eq`](cmd-mix.md#mix-eq), [`track.eqOn`](cmd-track.md#track-eqon).
 
+## mix.era
+
+```text
+mix.era value=TEXT
+```
+
+Finish the song the way records of a time were finished. OFF leaves it to the console.
+
+Table: Arguments of mix.era
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+
+See also: [`mix.eq`](cmd-mix.md#mix-eq), [`mix.eqOn`](cmd-mix.md#mix-eqon), [`mix.flat`](cmd-mix.md#mix-flat), [`mix.forget`](cmd-mix.md#mix-forget).
+
 ## mix.flat
 
 ```text
@@ -487,6 +571,16 @@ song.tracks[2].pan: was -30, now 0
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`track.level`](cmd-track.md#track-level).
+
+## mix.forget
+
+```text
+mix.forget
+```
+
+Forget everything learnt from your mixes.
+
+See also: [`mix.era`](cmd-mix.md#mix-era), [`mix.flat`](cmd-mix.md#mix-flat), [`mix.gain`](cmd-mix.md#mix-gain), [`mix.glue`](cmd-mix.md#mix-glue).
 
 ## mix.gain
 
@@ -536,6 +630,16 @@ song.mix.glue: was 30, now 45
 
 See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limiter), [Mixing](../mixing.md).
 
+## mix.learn
+
+```text
+mix.learn
+```
+
+Remember what you changed after the console, for the next song. It stays on this machine.
+
+See also: [`mix.gain`](cmd-mix.md#mix-gain), [`mix.glue`](cmd-mix.md#mix-glue), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mix.listen`](cmd-mix.md#mix-listen).
+
 ## mix.limiter
 
 ```text
@@ -553,6 +657,22 @@ song.mix.limiter: was 1, now 0
 ```
 
 See also: [`mix.ceiling`](cmd-mix.md#mix-ceiling), [`mix.glue`](cmd-mix.md#mix-glue).
+
+## mix.listen
+
+```text
+mix.listen value=TEXT
+```
+
+Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed.
+
+Table: Arguments of mix.listen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+
+See also: [`mix.learn`](cmd-mix.md#mix-learn), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mix.mono`](cmd-mix.md#mix-mono), [`mix.monoBass`](cmd-mix.md#mix-monobass).
 
 ## mix.mono
 
@@ -773,6 +893,22 @@ song.tracks[5].patterns[0].lanes length: was 0, now 3
 ```
 
 See also: [`mix.path`](cmd-mix.md#mix-path), [`place.orbit`](cmd-arrange.md#place-orbit).
+
+## mix.width
+
+```text
+mix.width value=NUMBER
+```
+
+How wide the whole mix is: 0 is mono, 100 as it came.
+
+Table: Arguments of mix.width
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 200 | 100 |  |
+
+See also: [`mix.tape`](cmd-mix.md#mix-tape), [`mix.wander`](cmd-mix.md#mix-wander).
 
 ## Related topics
 

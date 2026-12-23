@@ -32,4 +32,5 @@ let genre = {
   rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -21},
   voice: {sound: "Alto trio, sung", plays: "thirds", level: -3},
   style: {glue: 6},
+  console: "Dry layers",
 }

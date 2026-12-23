@@ -198,6 +198,7 @@ F('style.sound', text, r => r.style, (r, v) => { r.style = v.toLowerCase(); }, '
 F('style.mix', text, r => r.tag, (r, v) => { r.tag = v.toUpperCase(); }, 'The mix it takes', 'mix');
 F('style.like', text, r => r.as, (r, v) => { r.as = v.toUpperCase(); }, 'The genre whose idioms it keeps', 'genre');
 F('style.glue', whole(0, 9), r => r.glue, (r, v) => { r.glue = v; }, 'How hard the band is pressed together');
+F('console', text, r => r.console, (r, v) => { r.console = v; }, 'The console its songs are mixed through, by name', 'console');
 F('score', text, r => r.score, (r, v) => { r.score = v; }, 'A printed score that plays in its place');
 const AT = new Map(FIELDS.map(f => [f.path, f])), GROUPS = [...new Set(FIELDS.filter(f => f.path.includes('.')).map(f => f.path.split('.')[0]))];
 
@@ -220,7 +221,7 @@ function read(r) { r = Object.assign({ flags: [] }, r); if (!r.feel) r.feel = { 
 const over = (a, b) => { const o = copy(a) || {}; for (const g in MAKERS) { const w = WRITTEN[g]; if (b?.[g]?.style) delete o[g]; if (w && isMap(b?.[g]) && o[w]) delete o[w].line; if (w && b?.[w]?.line && !b[g]) delete o[g]; } for (const k of Object.keys(b || {})) { if (GROUPS.includes(k) && isMap(b[k])) { o[k] = isMap(o[k]) ? o[k] : {}; for (const q of Object.keys(b[k])) if (b[k][q] === null) delete o[k][q]; else o[k][q] = copy(b[k][q]); } else if (b[k] === null) delete o[k]; else o[k] = copy(b[k]); } return o; };
 /** what b says that a does not: over(a, differ(a, b)) is b */
 const differ = (a, b) => { const o = {}; a = copy(a); b = copy(b); for (const g in MAKERS) { const w = WRITTEN[g]; if (!same(a[g]?.style, b[g]?.style)) delete a[g]; if (w && b[g]) { if (a[w]) delete a[w].line; if (b[w]) delete b[w].line; } else if (w && b[w]?.line) delete a[g]; } for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } for (const g in MAKERS) if (b[g] && o[g] && Object.values(o[g]).includes(null)) o[g] = copy(b[g]); return o; };
-const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room is its own business)
+const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', 'console', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room is its own business)
 /** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
 function resolve(m, of) {
   const from = typeof m.from === 'string' && m.from ? m.from.toUpperCase() : '', P = from && from !== String(m.name || '').toUpperCase() ? of(from) : null;

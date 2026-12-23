@@ -40,6 +40,7 @@ Table: Commands on this page
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
 | [`track.dup`](#track-dup) | Copies the selected track with its sound, patterns and mixer settings. |
+| [`track.dynamics`](#track-dynamics) | How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far. |
 | [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
 | [`track.eqCut`](#track-eqcut) | Sets the low cut of a track, which removes the sound below a frequency. |
 | [`track.eqOn`](#track-eqon) | Turns the EQ of a track on or off. |
@@ -49,6 +50,7 @@ Table: Commands on this page
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
 | [`track.level`](#track-level) | Sets the fader of a track. |
+| [`track.mic`](#track-mic) | The microphone this part is heard through. OFF leaves it to the console. |
 | [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
 | [`track.midiLocal`](#track-midilocal) | Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. |
 | [`track.midiOutCh`](#track-midioutch) | Sets the MIDI channel on which a track sends its notes. |
@@ -745,6 +747,22 @@ song.scenes[0].pats length: was 7, now 8
 
 See also: [`track.add`](cmd-track.md#track-add), [`track.move`](cmd-track.md#track-move), [`pattern.dup`](cmd-pattern.md#pattern-dup).
 
+## track.dynamics
+
+```text
+track.dynamics value=NUMBER
+```
+
+How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far.
+
+Table: Arguments of track.dynamics
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 200 | 100 |  |
+
+See also: [`track.div`](cmd-track.md#track-div), [`track.dup`](cmd-track.md#track-dup), [`track.eq`](cmd-track.md#track-eq), [`track.eqCut`](cmd-track.md#track-eqcut).
+
 ## track.eq
 
 ```text
@@ -984,6 +1002,24 @@ song.tracks[2].level: was 80, now 65
 ```
 
 See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+
+## track.mic
+
+```text
+track.mic value=TEXT [near=NUMBER] [t=WHOLE]
+```
+
+The microphone this part is heard through. OFF leaves it to the console.
+
+Table: Arguments of track.mic
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+| `near` | number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+
+See also: [`track.lang`](cmd-track.md#track-lang), [`track.level`](cmd-track.md#track-level), [`track.midiCh`](cmd-track.md#track-midich), [`track.midiLocal`](cmd-track.md#track-midilocal).
 
 ## track.midiCh
 

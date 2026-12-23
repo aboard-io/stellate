@@ -4449,6 +4449,10 @@
       "seed",
       "value"
     ],
+    "fx.boost": [
+      "k",
+      "value"
+    ],
     "fx.div": [
       "k",
       "value"
@@ -5368,6 +5372,15 @@
     "mix.abForget": [
       "value"
     ],
+    "mix.console": [
+      "value"
+    ],
+    "mix.consoleAmount": [
+      "value"
+    ],
+    "mix.consoleOff": [
+      "value"
+    ],
     "mix.eq": [
       "band",
       "value"
@@ -5375,7 +5388,19 @@
     "mix.eqOn": [
       "value"
     ],
+    "mix.era": [
+      "value"
+    ],
     "mix.flat": [
+      "value"
+    ],
+    "mix.forget": [
+      "value"
+    ],
+    "mix.learn": [
+      "value"
+    ],
+    "mix.listen": [
       "value"
     ],
     "mix.mono": [
@@ -7663,6 +7688,9 @@
     "track.dup": [
       "value"
     ],
+    "track.dynamics": [
+      "value"
+    ],
     "track.eq": [
       "band",
       "t",
@@ -7697,6 +7725,11 @@
     "track.level": [
       "t",
       "value"
+    ],
+    "track.mic": [
+      "value",
+      "near",
+      "t"
     ],
     "track.midiCh": [
       "t",

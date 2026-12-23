@@ -112,6 +112,7 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         if (key == "gain") return make(MIX_GAIN);
         if (key == "monoBass") return make(MIX_MONO_BASS);
         if (key == "monoHz") return make(MIX_MONO_HZ);
+        if (key == "width") return make(MIX_WIDTH);
         if (key == "comp") return make(MIX_COMP);
         if (key == "glue") return make(MIX_GLUE);
         if (key == "tape") return make(MIX_TAPE);

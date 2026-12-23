@@ -28,6 +28,7 @@ private:
     // mono bass
     Biquad sideHp[2], midAp; // (mono bass: the side's two high-passes, and the all-pass that turns the middle by as much)
     float monoW = 1;
+    float widthNow = -1;     // (the mix's width, gliding; -1: not set yet)
     float monoHzNow = -1;
     // glue
     Biquad lo1[2], mhi1[2]; // two stages each (4th order); a Biquad runs both channels

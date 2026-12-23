@@ -105,6 +105,7 @@
    "optional": true,
     "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88; genre-spl.js reads and writes a genre as SPL. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
    "exports": [
+    "S88Consoles",
     "S88DroneKinds", "S88DroneTunings",
     "S88DroneVoices",
     "S88GenreDials",
@@ -126,6 +127,7 @@
     "doc"
    ],
    "files": [
+    "consoles.js",
     "genre-dials.js",
     "generators/core.js",
     "generators/melody-styles.js",
@@ -257,6 +259,7 @@
     "mod.js",
     "desk.js",
     "mix.js",
+    "consoles.js",
     "sound.js",
     "voice.js",
     "fm.js",

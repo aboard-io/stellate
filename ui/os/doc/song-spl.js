@@ -188,7 +188,7 @@ X.write = (song, o = {}) => {
   if (o.about) { let line = '#'; for (const w of o.about.split(/\s+/)) { if (line.length + w.length > WIDE) { out.push(line); line = '#'; } line += ' ' + w; } out.push(line); }
   out.push('# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.',
     '# A sound says only what differs from an empty one.', '');
-  const { tracks, scenes, sections, progs, band, v, ...rest } = s, song0 = less(rest, songBase()); void v;
+  const { tracks, scenes, sections, progs, band, v, mixWas: under, console: desk, ...rest } = /** @type {any} */ (s), song0 = less(rest, songBase()); void v; void under; void desk; // (a console's settings are written as settings)
   if (song0.mix) song0.mix = less(s.mix, M.MIX_DEFAULTS());
   if (song0.mix && !Object.keys(song0.mix).length) delete song0.mix;
   const lines = (/** @type {any[]} */ list) => '[\n' + list.map(x => '  ' + text(x, '  ', 1) + ',\n').join('') + ']';
@@ -200,10 +200,10 @@ X.write = (song, o = {}) => {
     return (l.includes('\n') ? '  # ' + (sc.name || '') + '\n' + l : l + ' # ' + (sc.name || '')) + '\n'; }).join('') + ']', '');
   const sounds = /** @type {string[]} */ ([]), vars = /** @type {string[]} */ ([]), modeName = (/** @type {number} */ m) => Object.keys(MODES).find(k => MODES[k] === m) || m;
   tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
-    const { patch: ownPatch, kit: ownKit, sounds: other, patterns, mode, name: called, kindWas, ...mix } = t, into = E.playsInto(s, i), its = tracks[into];
+    const { patch: ownPatch, kit: ownKit, sounds: other, patterns, mode, name: called, kindWas, mixWas, mic, ...mix } = t, into = E.playsInto(s, i), its = tracks[into];
     const patch = its && same(ownPatch, its.patch) ? null : ownPatch, kit = its && same(ownKit, its.kit) ? null : ownKit, // (the same sound twice is said once)
       drums = mode === 3, id = name(called, 'track');
-    vars.push(id); void kindWas; // (what it was before is no part of the song's text)
+    vars.push(id); void kindWas; void mixWas; void mic; // (what it was before is no part of the song's text)
     const top = less(mix, trackBase(i, mode)), kind = drums ? 'drums' : 'pitch';
     if (its && tracks.filter((/** @type {any} */ x) => x.name === its.name).length === 1) top.playsInto = its.name;
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';

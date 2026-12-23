@@ -34,6 +34,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_GAIN: S.mix.gain = clampf(x, -24.f, 24.f); break;
     case MIX_MONO_BASS: S.mix.monoBass = x != 0.f ? 1 : 0; break;
     case MIX_MONO_HZ: S.mix.monoHz = clampf(x, 40.f, 300.f); break;
+    case MIX_WIDTH: S.mix.width = clampf(x, 0.f, 200.f); break;
     case MIX_COMP: S.mix.comp = x != 0.f ? 1 : 0; break;
     case MIX_GLUE: S.mix.glue = clampf(x, 0.f, 100.f); break;
     case MIX_TAPE: S.mix.tape = clampf(x, 0.f, 100.f); break;
@@ -1197,13 +1198,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     }
     for (int k = 0; k < numFx; ++k) {
         const FxSlot& slot = S.fx[size_t(k)];
+        const float back = slot.ret / 100 * float(RETURN_GAIN) * (slot.boost > 0 ? s88m::pow(10.f, slot.boost / 20) : 1.f);
         float* const stL = stem(numTracks + numGroups + k, 0, n);
         float* const stR = stem(numTracks + numGroups + k, 1, n);
         if (!ran[k] && stL != nullptr) { std::fill_n(stL, n, 0.f); std::fill_n(stR, n, 0.f); }
-        if (!ran[k]) { retPrev[k] = slot.ret / 100 * float(RETURN_GAIN); feedPrev[k] = feedNow[k] / 100; continue; }
+        if (!ran[k]) { retPrev[k] = back; feedPrev[k] = feedNow[k] / 100; continue; }
         const float* fl = &fxOut[size_t(k * 2 * maxBlock)];
         const float* fr = fl + maxBlock;
-        const float g = slot.ret / 100 * float(RETURN_GAIN), g0 = retPrev[k] < 0 ? g : retPrev[k], dg = (g - g0) / float(n);
+        const float g = back, g0 = retPrev[k] < 0 ? g : retPrev[k], dg = (g - g0) / float(n);
         retPrev[k] = g;
         for (int i = 0; i < n; ++i) {
             const float gi = g0 + dg * float(i + 1);

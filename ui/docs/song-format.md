@@ -99,6 +99,8 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
+| `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
+| `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
@@ -166,6 +168,7 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
 | `monoBass` | 0 or 1 | 1 | Makes the bass mono |
 | `monoHz` | number, 40 to 300 | 120 | The frequency under which the bass is mono, in hertz |
+| `width` | number, 0 to 200 | 100 | How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud |
 | `comp` | 0 or 1 | 1 | The compressor |
 | `glue` | number, 0 to 100 | 0 | How much the compressor does |
 | `tape` | number, 0 to 100 | 0 | How much tape saturation |
@@ -281,6 +284,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `groove` | number, -100 to 100 | 0 | Plays the track late or early. Under 0 is early |
 | `human` | number, 0 to 100 | 0 | Loosens the timing of the notes |
 | `shuffle` | number, 0 to 100 | 0 | Plays every second sixteenth late. 100 is half a sixteenth. The song's swing comes on top |
+| `dynamics` | number, 0 to 200 | 100 | How far apart the loud and soft notes are: 100 as written, 0 all alike, 200 twice as far |
 | `clock` | RESET, FREE | `RESET` | RESET starts the pattern again with each section. FREE runs on |
 | `snap` | 0 or 1 | 1 | Keeps written notes in the scale |
 | `midiCh` | whole number, 0 to 16 | 1 | The MIDI channel that plays the track. 0 is every channel |
@@ -310,6 +314,8 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vecX` | number, 0 to 100 | 50 | The stick from left to right |
 | `vecY` | number, 0 to 100 | 50 | The stick from bottom to top |
 | `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
+| `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
+| `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
 | `vid` | whole number, 0 to 4 | 0 | The video layer that the notes play: 0 none |
 | `clips` | list, 0 to 256 objects | empty | The recordings of an AUDIO track: see [Audio clip](#audio-clip) |
@@ -1011,6 +1017,7 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `sync` | 0 or 1 | 0 | Sets the time or the speed by the tempo |
 | `div` | whole number, 0 to 12 | 0 | The length, when `sync` is 1. The list depends on the effect |
 | `feed` | number, 0 to 100 | 0 | How much goes on into the next effect |
+| `boost` | number, 0 to 24 | 0 | More of it than `ret` gives, in decibels |
 
 ### Equalizer
 

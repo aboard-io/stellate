@@ -1502,6 +1502,8 @@ Json adoptFollow(const Json& in) {
 }
 
 void humanizeNote(const Song& s, int t, long k0, int i, double D, float human, double& at, int& vel) {
+    const float dyn = s.tracks[size_t(t)].dynamics; // (the track's DYNAMICS: its velocities opened out from 90, or drawn in)
+    if (dyn != 100) vel = std::clamp(int(std::lround(90 + (vel - 90) * double(dyn) / 100)), 1, 127);
     const double hum = human / 100;
     if (hum <= 0) return;
     const uint32_t h = hash32(s.seed, uint32_t(t), uint32_t(k0), uint32_t(i) + 991u);
