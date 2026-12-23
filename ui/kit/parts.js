@@ -18,6 +18,7 @@
 //     joint. P.plug(el, kind, colour) puts a plug in it, its cord's colour; without a KIND it is pulled out
 //   P.lamp(colour)                  the style of a lamp (class pt-lamp): dark glass, lit as far as its --v
 //   P.metal(finish)                 the class of a surface of any colour: brushed, satin (anodised), wrinkle (paint), cloth, wood
+//   P.add(kind, name)           another dyed picture, kit/parts/NAME.webp; P.ink(kind, colour) is it in a colour, for a style
 //   P.show(el)                      EL has parts in it: their pictures come when it is on the screen, once for the page
 //   P.near(el, on)                  EL is looked at closely (more than LO pixels a unit): the finer pictures, made when first asked for
 //
@@ -108,6 +109,8 @@ let finest = null;
 function finer() { return finest = finest || (async () => { css.append(rule(HI, [`--pt-cut:${9 * HI}`])); await make(HI); })(); }
 let soon = 0;
 const more = () => { if (state.on && !soon) soon = setTimeout(() => { soon = 0; make(LO).catch(e => console.warn('the rendered parts', e)); if (finest) finest.then(() => make(HI)); }, 0); };
+/** another file's part, dyed as these are: its picture NAME has the black over the white (docs/CLASSICS.md) */
+const add = (kind, name) => { FILE[kind] = name; DYES[kind] = (c, per) => dye(...rows(name, per), c, per); };
 /** pictures that are used as they are */
 const need = (...names) => { for (const n of names) if (!files.has(n)) { files.add(n); more(); } };
 /** a colour of a part: the custom property that will have its picture */
@@ -166,7 +169,7 @@ const nowPath = (at, text, w) => { const [x, y] = at.split(',').map(Number), t =
 const modOf = (at, r, m) => { const [x, y] = spot(r + 2.2, angle(m.now ?? m.hi)); return `<g class="pt-mod" ${at}><path d="${arc(r + 6.4, angle(m.lo), angle(m.hi))}"/><circle r="1.7" cx="${f(x)}" cy="${f(y)}"/></g>`; };
 /** (upright only) o as a knob's, and length; bare: no name of its own, for one of a row in a table */
 function slider(o, s, open) {
-  const cap = hexOf(o.cap) || '#30343b', h = o.h || (o.length || LONG[o.size] || LONG.md) + 20.5, w = (need('slider-cap', 'slot-slider'), o.w) || Math.ceil(Math.max(26, o.label ? wide(o.label, letters(o)[0], letters(o)[1]) + 4 : 0)), q = Object.assign({}, o, { w, h }), bare = !!o.bare, mid = w / 2, top = 6.5, end = h - (bare ? 6.5 : 14), len = end - top, steps = s.notches ? s.notches - 1 : bare ? 4 : 10; let marks = '';
+  const cap = hexOf(o.cap) || '#30343b', h = o.h || (o.length || LONG[o.size] || LONG.md) + 20.5, w = (need('slider-cap', 'slot-slider'), o.w) || Math.ceil(Math.max(26, o.label ? wide(o.label, letters(o)[0], letters(o)[1]) + 4 : 0)), q = Object.assign({}, o, { w, h }), bare = !!o.bare, mid = w / 2, top = 6.5, end = h - (bare ? 6.5 : 14), len = end - top, steps = o.marks || (s.notches ? s.notches - 1 : bare ? 4 : 10); let marks = '';
   for (let i = 0; i <= steps; ++i) { const y = top + len * i / steps, long = i === 0 || i === steps || Math.abs(1 - i / steps - (s.origin || 0.5)) < 0.01, a = 4.4, b = bare || w < 24 ? (long ? 7.4 : 6) : long ? 9 : 6.6; marks += `M${f(mid - b)},${f(y)}H${f(mid - a)}M${f(mid + a)},${f(y)}H${f(mid + b)}`; }
   return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};--p:${s.u.toFixed(4)};--a:${Math.min(s.origin, s.u).toFixed(4)};--n:${Math.abs(s.u - s.origin).toFixed(4)};`, { 'data-says': f(mid) + ',' + f(bare ? h - 1 : h - 3) })
     + `<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/>${words(q, h - 3)}</svg><span class="hw-sl-body pt-hit" style="top:${top}px;height:${f(len)}px"><span class="hw-sl-rail"><span class="pt-slot"></span><span class="hw-sl-fill"></span>${o.mod ? `<span class="hw-sl-mod" style="--a:${o.mod.lo};--n:${o.mod.hi - o.mod.lo}"></span>` : ''}<span class="hw-sl-cap" style="--cap:${cap};--pt-at:${ink('cap', cap)}"></span></span></span><span class="hw-val"${bare ? ' hidden' : ` style="top:${f(h - 11)}px"`}>${esc(s.text)}</span></div>`;
@@ -236,6 +239,6 @@ function keys(o) {
   out.sort((a, b) => b[0] - a[0]); return `<div class="pt-keys k-rove" role="toolbar" aria-orientation="vertical" aria-label="${esc(o.name || 'Keys')}" style="${room(o)}">${out.map(q => q[1]).join('')}<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/></svg></div>`;
 }
 
-root.S88Parts = { MODELS, knob, slider, toggle, slot, stand, keys, plate, metal, jack, plug, lamp, light, screw, print, say, wide, put, move, write, show, near, ready: fetchAll, middle, under, lineY, lineAt, state,
+root.S88Parts = { add, ink, need, MODELS, knob, slider, toggle, slot, stand, keys, plate, metal, jack, plug, lamp, light, screw, print, say, wide, put, move, write, show, near, ready: fetchAll, middle, under, lineY, lineAt, state,
   LINES, SIZES, RING, UNDER, LABEL, SMALL, PEN, STRIP, LINE, TOP, REST, N, LO };
 })(typeof window !== 'undefined' ? window : globalThis);

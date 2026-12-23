@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 
-const F = () => root.S88RackFaces, D = () => root.S88RackDress, LP = () => root.S88RackLamps, RK = () => root.S88RackKit, HW = () => root.S88HwControls, CP = () => root.S88CasePage, CU = () => root.S88RackCubePage, MX = () => root.S88MatrixPage, RP = () => root.S88RackPanel, PT = () => root.S88Parts, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
+const CL = () => root.S88Classics, F = () => root.S88RackFaces, D = () => root.S88RackDress, LP = () => root.S88RackLamps, RK = () => root.S88RackKit, HW = () => root.S88HwControls, CP = () => root.S88CasePage, CU = () => root.S88RackCubePage, MX = () => root.S88MatrixPage, RP = () => root.S88RackPanel, PT = () => root.S88Parts, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -107,12 +107,12 @@ function barHtml(rack) {
     ${CU().buttons()}${cased ? CP().buttons() : '<button type="button" class="p-btn" data-rk-sel="add" aria-haspopup="dialog">+ MODULE</button>'}
     ${rackNow().whole.nodes.some(n => n.mod) ? `<label class="rkb-lbl rkb-juice" title="What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. 0 is none.">JUICE <input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="Juice"><output>${e && e.juice || 0}</output></label>` : ''}
     ${looks.length > 1 ? `<label class="rkb-lbl"><span class="rkb-word">Colour</span> <select class="p-field" data-rk-sel="colour" aria-label="Colour">${looks.map(l => opt(l.name, l.name.toLowerCase(), l.name === worn)).join('')}</select></label>` : ''}
-    <div class="k-seg"><button type="button" class="k-seg-btn${state.cables ? ' active' : ''}" data-rk-act="cables" aria-pressed="${state.cables}">CABLES</button></div>
+    ${state.classic ? '' : `<div class="k-seg"><button type="button" class="k-seg-btn${state.cables ? ' active' : ''}" data-rk-act="cables" aria-pressed="${state.cables}">CABLES</button></div>`}
     <div class="k-seg" role="group" aria-label="Zoom"><button type="button" class="k-seg-btn" data-rk-act="out" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" class="k-seg-btn rkb-zoom" data-rk-act="full" title="Back to 100%" aria-label="Zoom ${pct()}. Back to 100%">${pct()}</button><button type="button" class="k-seg-btn" data-rk-act="in" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="k-seg-btn${state.fit === 'all' ? ' active' : ''}" data-rk-act="fit" title="The whole rack (0)" aria-pressed="${state.fit === 'all'}">FIT</button></div>
     ${state.sel ? `<div class="rkb-sel" role="group" aria-label="${esc(state.sel)}"><b>${esc(state.sel)}</b>${way('left', '◀', 'Move it left')}${way('right', '▶', 'Move it right')}${way('up', '▲', 'Move it up a row')}${way('down', '▼', 'Move it down a row')}${btn('remove', 'TAKE OUT')}</div>` : ''}
     <span class="rkb-gap"></span>
     ${state.only ? '' : btn('undo', 'UNDO')}${btn('again', 'START AGAIN', ' title="Put this patch back as it ships"')}
-  </div><div class="rkb rk-note"><span role="status" class="${state.bad ? 'is-bad' : ''}">${esc(state.status || about)}</span><span>${e && e.wave ? `${rack.modules.length} modules, ${matrix ? root.S88RackMatrix.lines(rackNow().graph).filter(l => l.outs.length && l.ins.length).length + ' lines' : rack.cables.length + ' cables'}, ${e.cost} cycles` : ''}</span>${cased && e && e.wave ? CP().engine(e) : ''}</div>`;
+  </div><div class="rkb rk-note"><span role="status" class="${state.bad ? 'is-bad' : ''}">${esc(state.status || about)}</span><span>${e && e.wave && !state.classic ? `${rack.modules.length} modules, ${matrix ? root.S88RackMatrix.lines(rackNow().graph).filter(l => l.outs.length && l.ins.length).length + ' lines' : rack.cables.length + ' cables'}, ${e.cost} cycles` : ''}</span>${cased && e && e.wave ? CP().engine(e) : ''}</div>`;
 }
 const BLACK = [1, 3, 6, 8, 10], noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1);
 function keysHtml() {
@@ -147,10 +147,12 @@ function redraw(el) {
   for (const m of g.case ? [] : rack.modules) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
   const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(now.graph, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
-  state.rack3 = rack; state.graph = g; state.lamps = LP().list(rack.modules.filter(m => m.jacks.length), g);
-  el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${box ? ' ' + box.cls : ''}"${g.matrix ? MX().metal(metal) : ` style="${box.style}"`}>${
-    g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${MX().ends(now.graph, r, r < rows.length - 1, metal.plate) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${keysHtml()}</div>`;
+  const classic = CL() && !g.matrix && !g.case ? CL().of(g, rack) : null; // (one whole instrument: ui/kit/classic-panel.js draws it)
+  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules.filter(m => m.jacks.length), g);
+  el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${classic ? ' is-classic' : box ? ' ' + box.cls : ''}"${g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`}>${
+    classic ? CL().html(classic, { dial: k => R().dial(k, state.types.get(k.node) || '', classic.name), reading, track: state.track }) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${MX().ends(now.graph, r, r < rows.length - 1, metal.plate) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${keysHtml()}</div>`;
   if (now.graph.matrix) MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
+  if (classic) CL().bind(el.querySelector('.rk-case'), classic, state.track);
   bindPage(el); place(); LP().watch(el, { graph: g, track: state.track, lamps: state.lamps, tell: lightKeys }); if (g.matrix) MX().lines(); PT().show(el.querySelector('.rk-case'));
   const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; if (g.case) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
 }
@@ -164,7 +166,7 @@ function place() {
   tall();
   const el = state.el, box = el && el.querySelector('.rk-case'), view = el && el.querySelector('.rk-view'); if (!box) return;
   const w = box.offsetWidth, h = box.offsetHeight;
-  size(state.fit === 'wide' ? clamp((view.clientWidth - 4) / w, 0.8, 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
+  size(state.fit === 'wide' && state.classic ? view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.7, 1.8) : state.fit === 'wide' ? clamp((view.clientWidth - 4) / w, 0.8, 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
   hang();
 }
 const ZOOM = { min: 0.1, max: 6 }, pct = () => Math.round(state.scale * 100) + '%';

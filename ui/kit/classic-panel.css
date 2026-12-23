@@ -1,0 +1,22 @@
+/* The classics' panels (ui/kit/classic-panel.js): the case, and what is pressed */
+.rk-case.is-classic { padding: 0; background: none; }
+.cl-face { position: relative; box-sizing: border-box; isolation: isolate; }
+.cl-plate { position: absolute; box-sizing: border-box; }
+/* a case that stands up from the table: its edges bent, its shadow under it */
+.cl-body { border-radius: 9px; box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.75), inset 1.5px 0 0.5px rgba(255, 255, 255, 0.35), inset 0 -3px 2px rgba(0, 0, 0, 0.32), inset -2px 0 1px rgba(0, 0, 0, 0.2); }
+/* a plate let into it */
+.cl-inset { border-radius: 3px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 0.6px rgba(0, 0, 0, 0.5), 0 1px 0.5px rgba(255, 255, 255, 0.6); }
+.cl-raised { border-radius: 3px; box-shadow: inset 0 1px 0.4px rgba(255, 255, 255, 0.6), inset 0 -1px 0.6px rgba(0, 0, 0, 0.3), 0 1.4px 2px rgba(0, 0, 0, 0.45); }
+.cl-lane { position: absolute; --pt-ink: var(--lane-ink, rgba(236, 238, 240, 0.9)); }
+.cl-lane .cl-beat { stroke: rgba(255, 255, 255, 0.16); stroke-width: 0.6px; }
+.cl-run { position: absolute; }
+.cl-btn { position: absolute; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle at 12px 12px, var(--cap) 6.5px, #8d9197 6.8px 8px, transparent 8.3px)) 0 0 / 48px 24px no-repeat; }
+.cl-btn:active { background-position-x: -24px; }
+.cl-btn:disabled { opacity: 0.3; cursor: default; }
+.cl-btn:focus-visible, .cl-rocker:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-lane .cl-mark { stroke: #16181c; stroke-width: 1.5px; }
+.cl-lane > .pt-ink { z-index: 1; }
+.cl-pitch.is-rest .pt-seat, .cl-pitch.is-rest .hw-sl-cap, .cl-pitch.is-hold .hw-sl-cap { opacity: 0.35; }
+.cl-rocker { position: absolute; width: 26px; height: 38px; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 12px 24px no-repeat, linear-gradient(#17181b, #17181b) 5px 5px / 16px 28px no-repeat) 0 0 / 52px 38px; }
+.cl-rocker.is-on { background-position-x: -26px; }
+.cl-lane .cl-way { stroke: #eceef0; stroke-width: 1.1px; }

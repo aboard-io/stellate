@@ -7,7 +7,7 @@ was built, measured and left out.
 
 | Ours (working name) | Studied from | What it is here | State |
 | --- | --- | --- | --- |
-| SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | planned, first |
+| SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | built |
 | BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | planned |
 | WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | planned |
 | CLUB MACHINE | Roland TR-909 | a DRUMS kit, each pad its circuit | planned |
@@ -70,7 +70,21 @@ voice oversamples only the part that needs it.
 **SILVERFISH.** One oscillator, saw or square, the square bent from the saw and its width moving with the pitch. The diode ladder
 with its high-passes. The accent's capacitor kept between notes, so accents in a row climb. Accent shortens the decay. The
 slide is a charge toward the new pitch, with the gate held. On its panel, two ways to write one ordinary pattern: the step lane
-with pitch, accent and slide shown together, and the old way, pitches first and time after, where the two can get out of step.
+with pitch, accent and slide shown together, and FLOW, the old way: the pitches are one list and the times another, so a rest put
+in moves every pitch after it along. PITCH and TIME turn one list round against the other. WRITE takes the pitches from the keys.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Ladder against its own equations, 30 Hz to 9.5 kHz | within 1.1 dB, the worst at the top | |
+| Loop gain that makes it sing | 17.0; 23.8 with the capacitors in the loop, so as sold it does not | 17.0 |
+| Fall of the loudness, T20 | 3.53 s | 3.45 s |
+| Slide | 22 ms to two thirds of the way | 22 ms |
+| Sound left after a note ends | none 18 ms later | |
+| Four accents in a row, how bright the fourth is over the first | 1.35 times | it climbs; no figure found |
+| Aliasing, a saw at 1109 Hz | -80 dB | |
+
+No figure was found for how far the envelope opens the filter, how much louder an accent is, or the square's exact width. Those
+three were chosen. DRIVE, WILD and SWEEP are ours: what owners have had changed inside.
 
 **BOOM MACHINE.** Resonators that are rung by a trigger, not sines: kick, toms, congas, rim, claves, the snare's two. Six squares for the
 hats, cymbal and cowbell, free running and shared. Accent is the height of the trigger, so it changes the tone as well as the level.
@@ -104,5 +118,5 @@ when shown, and fall back to flat drawing. The parts shared with the modular rac
 ## Limits known from the start
 
 - Twelve of a rack's knobs can be automated at once, here as in every rack.
-- `EURO ACID BOX`, `EURO DRUM88` and `MONO32` stay as modules. The acid racks move to SILVERFISH.
+- `EURO ACID BOX`, `EURO DRUM88` and `MONO32` stay as modules. So do the acid racks, which show how one is patched.
 - Nobody here can listen. What is measured is set beside published figures, with their source. What has none is said to have none.
