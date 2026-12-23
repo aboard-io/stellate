@@ -264,7 +264,7 @@ A track holds three inserts, a group holds three, and a pad strip holds one. A L
 | `type` | the list in [section 37](#37-the-inserts) | which insert |
 | `p` | 0 to 100, or a place in a list | its settings: four for most, seven for GRANULAR, sixteen for USER |
 | `mix` | 0 to 100 | dry to wet |
-| `mode` | by type | FILTER, MULTIMODE, CONVOLVER, FIR ECHO and BBD have modes |
+| `mode` | by type | FILTER, MULTIMODE, CONVOLVER, FIR ECHO and BBD have modes; the DAW page adds BBD from its Echo list as ECHO |
 | `on` | 0 or 1 | 0 bypasses it |
 | `gain` | -24 to +24 dB | a library preset's trim |
 | `key`, `keyPad`, `keyHp` | below | the KEY |
@@ -483,7 +483,7 @@ BBD is an insert that models a bucket-brigade delay chip. Its MIX is 50 by defau
 | RATE | 50 | the mode's rate, 8 times slower to 8 times faster |
 | REGEN | 30 | feedback, to 40% in the choruses, 95% in ECHO, 90% in FLANGE |
 
-As in the chip, a longer delay means a slower clock, so the sound gets darker as TIME goes up. A compressor before the delay and an expander after it hold the hiss down. The choruses add the wet signal on the left and subtract it on the right.
+As in the chip, a longer delay means a slower clock, so the sound gets darker as TIME goes up. A compressor before the delay and an expander after it hold the hiss down. A chorus is two chips, one a side, swept against each other. Both are added, so it is wide in stereo and still a chorus in mono.
 
 Code: `src/stellate88/Bbd.h`, `Bbd.cpp`. Test: `tests/s88voicefx.cpp`.
 

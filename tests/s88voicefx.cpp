@@ -243,20 +243,21 @@ int main() {
         const double gLoud = comp(0.3, iLoud), gQuiet = comp(0.03, iQuiet);
         check(std::fabs((iLoud - iQuiet) - 10) < 1.5, "BBD compander: 20 dB less in, %.1f dB less inside the line (2:1)", iLoud - iQuiet);
         check(std::fabs(gLoud) < 1.5 && std::fabs(gQuiet) < 1.5, "BBD compander: given back outside (%.2f dB loud, %.2f dB quiet)", gLoud, gQuiet);
-        // the insert, every mode: finite, bounded, and a chorus's wet spread across the stereo by its sign
+        // the insert, every mode: finite, bounded, and a chorus wide in stereo and still there in mono
         InsertProc ip;
         ip.prepare(SR);
         for (int m = 0; m < 5; ++m) {
             InsertSlot is; is.type = INS_BBD; is.mode = m; is.mix = 100; is.p[0] = 50; is.p[1] = 80; is.p[2] = 60; is.p[3] = 70;
             Clock clk; clk.sr = SR;
-            bool fin = true; double pk = 0, side = 0;
+            bool fin = true; double pk = 0, side = 0, mono = 0;
             std::vector<float> L(256), R(256);
             for (int blk = 0; blk < 400; ++blk) {
                 for (int i = 0; i < 256; ++i) { const float x = blk < 300 ? 0.5f * float(std::sin(2 * kPi * 220 * (blk * 256 + i) / SR)) : 0.f; L[size_t(i)] = R[size_t(i)] = x; }
                 ip.process(is, L.data(), R.data(), 256, clk, 1);
-                for (int i = 0; i < 256; ++i) { fin &= std::isfinite(L[size_t(i)]) && std::isfinite(R[size_t(i)]); pk = std::max(pk, double(std::fabs(L[size_t(i)]))); if (blk > 100 && blk < 300) side += std::fabs(L[size_t(i)] - R[size_t(i)]); }
+                for (int i = 0; i < 256; ++i) { fin &= std::isfinite(L[size_t(i)]) && std::isfinite(R[size_t(i)]); pk = std::max(pk, double(std::fabs(L[size_t(i)]))); if (blk > 100 && blk < 300) { side += std::fabs(L[size_t(i)] - R[size_t(i)]); mono += std::fabs(0.5 * (L[size_t(i)] + R[size_t(i)]) - 0.5 * std::sin(2 * kPi * 220 * (blk * 256 + i) / SR)); } }
             }
             check(fin && pk < 4 && (m > 2 || side > 1), "BBD mode %.0f as an insert: finite, bounded (peak %.2f), the chorus wide (%.0f)", m, pk, side);
+            check(mono > 1000, "and heard in mono (%.0f)", mono);
         }
     }
 

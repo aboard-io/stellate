@@ -53,8 +53,8 @@ void Bbd::prepare(double rate, double maxSec) {
 void Bbd::reset() {
     std::fill(line.begin(), line.end(), 0.f);
     w = 0;
-    for (Biq* b : { &in[0], &in[1], &out[0], &out[1] }) b->z1 = b->z2 = 0;
-    envC = envE = 0;
+    for (Biq* b : { &in[0], &in[1], &out[0], &out[1], &out2[0], &out2[1] }) b->z1 = b->z2 = 0;
+    envC = envE = envE2 = 0;
     lfo = whPh = 0;
     rs = 0x1234567u;
     last = 0;
@@ -76,7 +76,7 @@ void Bbd::filters(double hz) {
         a.b0 = float(K2 * nm); a.b1 = 2 * a.b0; a.b2 = a.b0;
         a.a1 = float(2 * (K2 - 1) * nm); a.a2 = float((1 - K / Q[s] + K2) * nm);
         Biq& b = out[s];
-        b.b0 = a.b0; b.b1 = a.b1; b.b2 = a.b2; b.a1 = a.a1; b.a2 = a.a2;
+        for (Biq* o : { &b, &out2[s] }) { o->b0 = a.b0; o->b1 = a.b1; o->b2 = a.b2; o->a1 = a.a1; o->a2 = a.a2; }
     }
 }
 
@@ -121,6 +121,20 @@ float Bbd::tick(float x) {
     return y * envE * (1 / REF);
 }
 
+// the second chip: the same line as written, its sweep the other way (its band is the first one's: they differ by little)
+float Bbd::other(double mid) {
+    const int N = int(line.size());
+    const double d2 = std::clamp(2 * mid - d, 2 / sr, double(N - 4) / sr);
+    double rp = double(w - 1) - d2 * sr; // (tick() has moved on by one)
+    if (rp < 0) rp += N;
+    const int i0 = int(rp), i1 = i0 + 1 >= N ? 0 : i0 + 1;
+    const float f = float(rp - i0);
+    const float y = out2[1].run(out2[0].run(line[size_t(i0)] + (line[size_t(i1)] - line[size_t(i0)]) * f));
+    const float b = std::fabs(y);
+    envE2 += (b - envE2) * (b > envE2 ? kA : kR);
+    return y * envE2 * (1 / REF);
+}
+
 void Bbd::process(int m, const float* p, float* L, float* R, int n, float target, float& wet, float wk) {
     m = std::clamp(m, 0, MODES - 1);
     if (m != mode) { mode = m; set(stagesOf(m), timeOf(m, p[0]), 0); }
@@ -138,7 +152,7 @@ void Bbd::process(int m, const float* p, float* L, float* R, int n, float target
             float yl, yr;
             if (m == ECHO) { yl = L[j] + y; yr = R[j] + y; }
             else if (m == FLANGE) { yl = 0.7f * (L[j] + y); yr = 0.7f * (R[j] + y); }
-            else { yl = L[j] + 0.7f * y; yr = R[j] - 0.7f * y; } // (the chorus: the wet one way on the left, the other on the right)
+            else { yl = L[j] + 0.7f * y; yr = R[j] + 0.7f * other(base); } // (the chorus: a chip a side)
             wet += (target - wet) * wk;
             L[j] += (yl - L[j]) * wet;
             R[j] += (yr - R[j]) * wet;
@@ -146,7 +160,8 @@ void Bbd::process(int m, const float* p, float* L, float* R, int n, float target
     }
     if (std::fabs(envC) < 1e-15f) envC = 0;
     if (std::fabs(envE) < 1e-15f) envE = 0;
-    for (Biq* b : { &in[0], &in[1], &out[0], &out[1] }) { if (std::fabs(b->z1) < 1e-15f) b->z1 = 0; if (std::fabs(b->z2) < 1e-15f) b->z2 = 0; }
+    if (std::fabs(envE2) < 1e-15f) envE2 = 0;
+    for (Biq* b : { &in[0], &in[1], &out[0], &out[1], &out2[0], &out2[1] }) { if (std::fabs(b->z1) < 1e-15f) b->z1 = 0; if (std::fabs(b->z2) < 1e-15f) b->z2 = 0; }
 }
 
 } // namespace s88

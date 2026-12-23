@@ -10,7 +10,8 @@
 //     (the breathing), and the followers' lag pumps a sharp attack
 //   - the line's soft saturation (its headroom: a tanh)
 // The line itself is a fractional delay at the audio rate (the filters keep the band where the sampled line would).
-// Modes: CHORUS I and II (a slow sweep, the wet spread across the stereo by its sign), I+II (a faster, shallower one),
+// Modes: CHORUS I and II (a slow sweep; two chips, one a side, swept against each other and both added, so it is wide in
+// stereo and still a chorus in mono), I+II (a faster, shallower one),
 // ECHO (a long line on a 4096-stage chip, with regeneration), FLANGE (a short one, swept, with regeneration).
 // Parameters (0..100): TIME (the mode's range), DEPTH (the sweep), RATE (50: the mode's own), REGEN (the feedback).
 #pragma once
@@ -40,6 +41,8 @@ struct Bbd {
     // the line alone (the tests, and process()): stages and delay (s) set the clock and the band; tick() one sample
     void set(int stages, double delaySec, int ramp);
     float tick(float x);
+    // the second chip, for the chorus: what tick() last wrote, read as far the other side of `mid` (s); after tick()
+    float other(double mid);
     // for the tests: the clock now (Hz), the band (Hz), the last sample into the line (after the compressor)
     double clock() const { return fc; }
     double band() const { return bw; }
@@ -53,8 +56,8 @@ private:
     int left = 0, stages = 512;
     std::vector<float> line;
     int w = 0;
-    Biq in[2], out[2];
-    float envC = 0, envE = 0, kA = 0, kR = 0;
+    Biq in[2], out[2], out2[2];
+    float envC = 0, envE = 0, envE2 = 0, kA = 0, kR = 0;
     double lfo = 0, whPh = 0;
     uint32_t rs = 0x1234567u;
     float last = 0;

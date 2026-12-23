@@ -204,7 +204,7 @@ const int INS_COST[INS_COUNT] = {
     24,  // MULTIMODE (section 50): 24 a slot of its type's cost (insertCost)
     172, // CONVOLVER (49.6): an impulse of 21 ms or less; a longer one more (convolverCost)
     48,  // FIR ECHO (section 62): a line, eight taps, the feedback
-    48,  // BBD (section 66): one line, four anti-alias poles each side, the compander's two followers
+    60,  // BBD (section 66): one line read twice (the chorus's two chips), four anti-alias poles each side, the followers
     // the library inserts (section 71)
     280, // HALL 16: sixteen modulated lines, two splits in each, the matrix
     140, // TANK: the diffusers, the two halves, fourteen taps
