@@ -143,13 +143,13 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `name`, `color` | 24 characters; RED ORANGE YELLOW GREEN TEAL SKY PURPLE PINK | none, RED | |
 | `mode` | 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO | 0 | |
 | `patch` | a patch | | the track's sound |
-| `kit` | patches, 8 used | | a drum track's pads |
+| `kit` | 8 to 16 patches | 8 | a drum track's pads |
 | `sounds` | up to 15 | | more sounds a section can choose ([22.1](#221-eight-tracks)) |
 | `phase` | 0 or 1 | 0 | turn the track's polarity over |
 | `level`, `pan`, `width` | 0 to 100; -100 to 100; 0 to 200 | 80, 0, 100 | |
 | `sends`, `sendPre` | three, 0 to 100; three 0 or 1 | 0 | to the effect slots, after or before the fader |
 | `mute`, `solo` | 0 or 1 | 0 | |
-| `padMute`, `padSolo` | 0 to 255 | 0 | a bit a pad ([section 23](#23-pad-mute-and-solo)) |
+| `padMute`, `padSolo` | 0 to 65535 | 0 | a bit a pad ([section 23](#23-pad-mute-and-solo)) |
 | `patterns`, `cur` | 1 to 64; a number | one, 0 | the patterns, and the one in hand |
 | `div` | 0 to 4: 1/8, 1/16, 1/32, 1/8 T, 1/16 T | 1 | how long a step is |
 | `groove`, `human` | -100 to 100; 0 to 100 | 0 | push or drag; loosen the timing |
@@ -180,7 +180,7 @@ An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `o
 | --- | --- | --- | --- |
 | `name` | 16 characters | A | |
 | `len` | 1 to 256 steps | 16 | |
-| `padSteps` | eight, 0 to 256 | 0 | a pad's own length on a drum track; 0 is the pattern's |
+| `padSteps` | one a pad, 0 to 256 | 0 | a pad's own length on a drum track; 0 is the pattern's |
 | `notes` | up to 4096 | | |
 | `mangles` | 8 are played | | [section 4](#4-mangles) |
 | `lanes` | up to 32 | | below |
@@ -191,7 +191,7 @@ A pad with its own length keeps its own count from the start of the section, so 
 | Note field | Range | Default | Meaning |
 | --- | --- | --- | --- |
 | `s` | 0 to 255 | needed | the step |
-| `n` | 0 to 127 | needed | the key; on drums the pad, 0 to 7 |
+| `n` | 0 to 127 | needed | the key; on drums the pad, from 0 |
 | `l` | .01 to 256 | 1 | length in steps |
 | `v` | 1 to 127 | 100 | velocity |
 | `p` | 0 to 100 | 100 | the chance it plays, in percent |
@@ -310,7 +310,7 @@ The singer's fields are in [section 21](singing-and-samples.md#21-the-singing-vo
 
 ### Drum pad
 
-A pad is a patch in the track's `kit`. Pads 0 to 7 play. A pad adds these fields.
+A pad is a patch in the track's `kit`. A kit holds 8 to 16 pads. A note is the pad's number from 0, and it wraps at the kit's length: in a kit of 16, note 16 is the first pad again. A key counts from C1, so key 36 is the first pad of any kit. The rule is `Track::padOf` and `Track::padOfKey` in `src/stellate88/Model.h`, and `M.padOf` and `M.padOfKey` in `ui/model.js`. The test is `tests/s88kit16.cpp`. A pad adds these fields.
 
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -474,7 +474,7 @@ A scene says which pattern each track plays, or that it rests. A section puts a 
 | --- | --- | --- |
 | `id`, `name` | 16 characters | |
 | `pats` | -1 to 63 a track | the pattern; -1 rests |
-| `padMute` | 0 to 255 a track | pads left out ([section 23](#23-pad-mute-and-solo)) |
+| `padMute` | 0 to 65535 a track | pads left out ([section 23](#23-pad-mute-and-solo)) |
 | `prog` | a sequence's id | its chords; the first sequence when left out |
 | `color` | | |
 
@@ -541,7 +541,7 @@ One list names every value a modulator can move. A route in a patch and a lane i
 | DRIVER | DRIVER SPEED, VIB DEPTH, VIB SPEED, VIB DELAY, PORTAMENTO ([section 24](#24-the-music-driver)) |
 | TRACK/MIX | LEVEL, PAN, SEND A, B, C, EQ LOW, MID, MID FREQ, HIGH, FEED A, B, C, TRACK WIDTH, AZIMUTH, ELEVATION, DISTANCE |
 | INSERTS | INSERT 1 to 3: P1 to P16, MIX, KEY HP |
-| PADS | PAD 1 to 8: MUTE, LEVEL, PAN, SEND A, B, C; lanes only |
+| PADS | PAD 1 to 16: MUTE, LEVEL, PAN, SEND A, B, C, and the pad's DRUM operators moved from their own values: TUNE (semitones), TONE, SNAP, DECAY (100 is eight times as long, -100 an eighth); lanes only |
 | EFFECTS | FX A, B, C: P1 to P4 |
 | VIDEO | VID 1 to 4: FADER, ZOOM, X, Y, ROT X, Y, Z, SPEED ([section 43](video.md#43-the-video-chip)) |
 
@@ -799,9 +799,9 @@ A drum pad can be silenced without its notes being removed. There are four ways,
 | `track.padMute` | muted by hand |
 | `track.padSolo` | only these pads play |
 | `scene.padMute` | muted in this scene |
-| a lane on PAD 1 to 8 MUTE | muted on the steps where the value is 64 or more |
+| a lane on PAD 1 to 16 MUTE | muted on the steps where the value is 64 or more |
 
-A muted pad chokes nothing. A pad that is ringing when it is muted is cut. SMART MIX leaves muted pads out. From a keyboard, note 36 is pad 1 and 43 is pad 8, and the row repeats.
+A muted pad chokes nothing. A pad that is ringing when it is muted is cut. SMART MIX leaves muted pads out. From a keyboard, note 36 is pad 1, and the row repeats after the kit's last pad: at 44 in a kit of 8, at 52 in one of 16.
 
 The commands are `pad.mute`, `pad.solo` and, for one section, `cell.pad`. The Studio mutes pads on the track's sound and in the note editor. The test is `tests/s88padmute.cpp`.
 

@@ -29,7 +29,7 @@ bool Engine::outNoteOn(int t, int note, int vel) {
     const Track& tr = cur->song.tracks[size_t(t)];
     const int port = tr.midiPort;
     if (port < 1) return true;
-    const int key = tr.mode == MODE_DRUMS ? 36 + eng::imod(note, 8) : std::clamp(note, 0, 127); // (a pad: from C1, as MIDI in plays them)
+    const int key = tr.mode == MODE_DRUMS ? 36 + tr.padOf(note) : std::clamp(note, 0, 127); // (a pad: from C1, as MIDI in plays them)
     const int ch = std::clamp(tr.midiOutCh, 1, 16) - 1;
     outControls(t);
     if (outHeld[t][key]) outEmit(outHeld[t][key], blockPos, uint8_t(0x80 | outHeldCh[t][key]), uint8_t(key), 64, 3); // (struck again: the last let go first)
@@ -41,7 +41,7 @@ bool Engine::outNoteOn(int t, int note, int vel) {
 
 void Engine::outNoteOff(int t, int note, int rvel) {
     const Track& tr = cur->song.tracks[size_t(t)];
-    const int key = tr.mode == MODE_DRUMS ? 36 + eng::imod(note, 8) : std::clamp(note, 0, 127);
+    const int key = tr.mode == MODE_DRUMS ? 36 + tr.padOf(note) : std::clamp(note, 0, 127);
     if (!outHeld[t][key]) return;
     outEmit(outHeld[t][key], blockPos, uint8_t(0x80 | outHeldCh[t][key]), uint8_t(key), uint8_t(std::clamp(rvel, 0, 127)), 3);
     outHeld[t][key] = 0;
@@ -88,7 +88,7 @@ void Engine::outControls(int t) {
 void Engine::outPolyPressure(int t, int note, int v) {
     if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return;
     const Track& tr = cur->song.tracks[size_t(t)];
-    const int key = tr.mode == MODE_DRUMS ? 36 + eng::imod(note, 8) : std::clamp(note, 0, 127);
+    const int key = tr.mode == MODE_DRUMS ? 36 + tr.padOf(note) : std::clamp(note, 0, 127);
     if (!outHeld[t][key]) return;
     outEmit(outHeld[t][key], blockPos, uint8_t(0xA0 | outHeldCh[t][key]), uint8_t(key), uint8_t(std::clamp(v, 0, 127)), 3);
 }

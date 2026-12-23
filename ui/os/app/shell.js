@@ -40,12 +40,12 @@ A.padMix = (tr,k) => {
 const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0);
 C.need('tracks.room', c => c.s.tracks.length < A.maxTracks(), 'room for another track');
 C.need('tracks.more', c => c.s.tracks.length > 1, 'more than one track');
-const padOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < 8;
-C.need('pad', padOk, 'a pad (0..7) of a DRUMS track (t, pad)');
-const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ds = drumTracks(c.s); return ds.length ? { t: ds[Math.floor(r() * ds.length)], pad: Math.floor(r() * 8) } : null; };
+const padOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]);
+C.need('pad', padOk, 'a pad of a DRUMS track, from 0 (t, pad)');
+const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ds = drumTracks(c.s); if (!ds.length) return null; const t = ds[Math.floor(r() * ds.length)]; return { t, pad: Math.floor(r() * M.padsOf(c.s.tracks[t])) }; };
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const padNeeds = c => { const ds = drumTracks(c.s); return !ds.length ? ['track.add', { mode: 3 }] : !c.drum ? ['track.select', { t: ds[0] }] : null; };
-const padFlip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a, /** @type {'padMute' | 'padSolo'} */ key) => [O.set(['tracks', a.t, key], (((c.s.tracks[a.t][key] || 0) | 0) ^ (1 << a.pad)) & 255)];
+const padFlip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a, /** @type {'padMute' | 'padSolo'} */ key) => [O.set(['tracks', a.t, key], (((c.s.tracks[a.t][key] || 0) | 0) ^ (1 << a.pad)) & 0xFFFF)];
 // follow.adopt: the engine's adoptFollow writes a track's notes against the scene's home chord so that, following
 // (DEGREE), it plays what it played before, and the chords then move it. Its answer, as ops: follow and the notes moved.
 /** @param {Song} s @param {AdoptedSong | null | undefined} out @param {number | null | undefined} only @returns {Op[]} */
@@ -189,7 +189,7 @@ let hearing = [];
 /** @type {Set<{t:number, n:number}>} */
 const sounding = new Set();
 // a pattern played once by the clock of the page (no song edited): on a drum track a note's n is its pad, and the
-// engine's noteOn takes the pad (0 to 7) there, as the sequencer plays it, at the note's own level (a ghost soft, an
+// engine's noteOn takes the pad (from 0) there, as the sequencer plays it, at the note's own level (a ghost soft, an
 // accent loud)
 A.hearPattern = (t, p) => {
   A.hearStop();
@@ -197,7 +197,7 @@ A.hearPattern = (t, p) => {
   const step = 15000 / (M.song.bpm || 120), drum = tr.mode === 3;
   if (M.start) M.start();
   for (const x of p.notes) {
-    const n = drum ? ((x.n % 8) + 8) % 8 : x.n, v = x.v || 100;
+    const n = drum ? M.padOf(tr, x.n) : x.n, v = x.v || 100;
     const onset = Math.max(0, x.s + (x.o || 0) / 100);
     const voice = { t, n };
     hearing.push(setTimeout(() => {
@@ -230,7 +230,7 @@ A.aud = AUD;
 /** the phrase a pass plays on track t: notes in steps (a drum track's n its pad), its length */
 A.audPhrase = (t, kind = AUD.kind) => {
   const tr = M.song.tracks[t], drum = !!tr && tr.mode === 3, n0 = drum ? (U.pad | 0) : Math.max(24, Math.min(96, 60 + (U.oct | 0) * 12));
-  if (kind === 2 && tr && tr.patterns) { const p = tr.patterns[tr.cur || 0]; if (p && p.notes && p.notes.length) return { len: Math.max(1, p.len || 16), notes: p.notes.map(x => ({ s: Math.max(0, x.s + (x.o || 0) / 100), n: drum ? ((x.n % 8) + 8) % 8 : x.n, l: x.l || 1, v: x.v || 100 })) }; }
+  if (kind === 2 && tr && tr.patterns) { const p = tr.patterns[tr.cur || 0]; if (p && p.notes && p.notes.length) return { len: Math.max(1, p.len || 16), notes: p.notes.map(x => ({ s: Math.max(0, x.s + (x.o || 0) / 100), n: drum ? M.padOf(tr, x.n) : x.n, l: x.l || 1, v: x.v || 100 })) }; }
   if (kind === 1 || kind === 2) return { len: 16, notes: (drum ? [0, 2, 1, 2, 0, 2, 1, 3, 0, 2, 1, 2, 0, 4, 1, 5] : [0, 4, 7, 12, 16, 12, 7, 4, 0, 4, 7, 12, 16, 12, 7, 4]).map((d, s) => ({ s, n: drum ? d : n0 + d, l: 1, v: s % 4 ? 90 : 110 })) };
   return { len: 16, notes: drum ? [0, 4, 8, 12].map(s => ({ s, n: n0, l: 1, v: 110 })) : [{ s: 0, n: n0, l: 12, v: 100 }] };
 };

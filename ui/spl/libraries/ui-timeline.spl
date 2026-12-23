@@ -96,7 +96,7 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
             if type(pat.subs) == "list" and len(pat.subs) > 0
               push(hdr_ch, p_txt("span", "clip-hdr-sub", pat.grown != none ? "LIFE" : "SUB " + str(len(pat.subs))))
             end
-            preview = _raw_clip_roll_svg(pat.grown != none ? (pat.grown[str(k)] ?? pat) : pat, tr.mode == 3, bars, col)
+            preview = _raw_clip_roll_svg(pat.grown != none ? (pat.grown[str(k)] ?? pat) : pat, tr.mode == 3, bars, col, _raw_pad_count(tr))
             clip_ch = [p_el("div", "clip-hdr", hdr_ch), preview]
           end
           push(cell_ch, p_el_s("div", show_staff ? "clip-box is-staff" : "clip-box", {"border-top": "3px solid " + col}, clip_ch))

@@ -17,7 +17,7 @@ def _ed_val_txt(v, mode)
   return mode == "p" ? str(v) + "%" : (mode == "r" ? str(v) + "x" : ((mode == "o" and v > 0 ? "+" : "") + str(v)))
 end
 
-def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, adj_mode, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, mutes, solos, narrow)
+def _render_editor_grid(ed, tr, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, adj_mode, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, mutes, solos, narrow)
   let body_ch = []
   let head_h = narrow ? 36 : 24
   if is_staff
@@ -34,7 +34,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
     let grid_rows = [p_el_a("div", "ne-step-head", {"aria-hidden": "true", style: "height:" + str(head_h) + "px"}, [p_el_s("div", "ne-key-spacer", {width: str(key_w) + "px"}, []), p_el_s("div", "ne-cells", {width: str(cells_w) + "px", flex: "0 0 " + str(cells_w) + "px"}, step_nums)])]
 
     let lo_p = is_drums ? 0 : 36
-    let hi_p = is_drums ? 7 : 84
+    let hi_p = is_drums ? (_raw_pad_count(tr) - 1) : 84
     if not is_drums and type(pat.notes) == "list" and len(pat.notes) > 0
       for nt in pat.notes
         let nn = round(nt.n ?? 60)
@@ -49,7 +49,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
 
     let pitches = []
     if is_drums
-      pitches = [0, 1, 2, 3, 4, 5, 6, 7]
+      pitches = range(_raw_pad_count(tr))
     else
       let total_p = hi_p - lo_p + 1
       for ri in range(total_p)
@@ -82,7 +82,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
         let p_len = (pitch < len(pad_steps) and pad_steps[pitch] > 0) ? pad_steps[pitch] : plen
         let is_mute = pitch < len(mutes) and mutes[pitch] == 1
         let is_solo = pitch < len(solos) and solos[pitch] == 1
-        let nm = _raw_drum_name(pitch)
+        let nm = _raw_pad_row_name(tr, pitch)
         let ctrl = []
         if not narrow
           push(ctrl, {t: "button", c: "p-btn t-red" + (is_mute ? " active" : ""), a: {type: "button", title: "Mute " + nm, "aria-label": "Mute " + nm, "aria-pressed": is_mute ? "true" : "false"}, on: {click: {do: "ne_drum_mute", pad: pitch}}, ch: [p_txt("span", "p-lbl", "M")]})
@@ -90,7 +90,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
         end
         push(ctrl, {t: "button", c: "p-menu ne-row-menu", a: {type: "button", title: nm + ": loop, fill, spread, clear", "aria-label": nm + ": loop, fill, spread, clear", "data-raw-menu": "ne_drum_row", "aria-haspopup": "menu", "aria-expanded": "false"}, on: {click: {do: "raw_open_menu", menu: "ne_drum_row", pad: pitch, stop: true}}, ch: [p_txt("span", "p-menu-lbl", p_len != plen ? str(p_len) : "⋯")]})
         key_ch = [
-          {t: "button", c: "ne-drum-pad-btn" + (is_mute ? " is-mute" : "") + (is_solo ? " is-solo" : ""), a: {type: "button", title: "Hear " + nm}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 240}}, ch: [p_txt("span", "", _raw_drum_name(pitch))]},
+          {t: "button", c: "ne-drum-pad-btn" + (is_mute ? " is-mute" : "") + (is_solo ? " is-solo" : ""), a: {type: "button", title: "Hear " + nm}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 240}}, ch: [p_txt("span", "", _raw_pad_row_name(tr, pitch))]},
           p_el("div", "ne-drum-pad-ctrl", ctrl)
         ]
       else
@@ -161,7 +161,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
               t: "div",
               c: n_cls,
               s: {left: str(x) + "px", width: str(nw) + "px", "--col": col, "--v": str(round(val_f * 1000) / 1000), "--lv": str(round((nt.v ?? 100) / 127 * 1000) / 1000)},
-              a: {"data-note-idx": str(ni), role: "gridcell", "aria-colindex": str(ns + 1), "aria-selected": is_sel ? "true" : "false", "aria-label": (is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)) + ", step " + str(ns + 1) + ", velocity " + str(nt.v ?? 100) + ", length " + str(nt.l ?? 1) + (adj_mode == "v" ? "" : ", " + ({p: "probability", o: "timing", r: "ratchet"}[adj_mode]) + " " + _ed_val_txt(val, adj_mode)), title: (is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)) + " · step " + str(ns + 1) + off_txt + " · len " + str(nt.l ?? 1) + " (dbl-click deletes)"},
+              a: {"data-note-idx": str(ni), role: "gridcell", "aria-colindex": str(ns + 1), "aria-selected": is_sel ? "true" : "false", "aria-label": (is_drums ? _raw_pad_row_name(tr, pitch) : _raw_note_name(pitch)) + ", step " + str(ns + 1) + ", velocity " + str(nt.v ?? 100) + ", length " + str(nt.l ?? 1) + (adj_mode == "v" ? "" : ", " + ({p: "probability", o: "timing", r: "ratchet"}[adj_mode]) + " " + _ed_val_txt(val, adj_mode)), title: (is_drums ? _raw_pad_row_name(tr, pitch) : _raw_note_name(pitch)) + " · step " + str(ns + 1) + off_txt + " · len " + str(nt.l ?? 1) + " (dbl-click deletes)"},
               drag: {kind: "note_move", track: ti, pat: pi, note_idx: ni, step_w: step_w, row_h: row_h, steps: plen, is_drums: is_drums, pitch0: pitch, lo_p: lo_p, hi_p: hi_p, snap: snap_on, mode: adj_mode, setting: setting},
               on: setting ? {} : {dblclick: {do: "ne_del_note_idx", idx: ni, stop: true}},
               ch: n_ch
@@ -181,7 +181,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
         t: "div",
         c: row_cls,
         s: {height: str(row_h) + "px"},
-        a: {"data-pitch": str(pitch), role: "row", "aria-label": is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)},
+        a: {"data-pitch": str(pitch), role: "row", "aria-label": is_drums ? _raw_pad_row_name(tr, pitch) : _raw_note_name(pitch)},
         ch: [key_node, p_el_s("div", "ne-cells", {width: str(cells_w) + "px", flex: "0 0 " + str(cells_w) + "px"}, cells), p_el_s("div", "ne-notes-layer", {left: str(key_w) + "px", width: str(cells_w) + "px"}, note_els)]
       })
     end

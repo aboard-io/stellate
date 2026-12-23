@@ -52,13 +52,13 @@ const remapScenes = (s, map, fill = -1) => {
 E.padLength = (p,pad) => p.padSteps?.[pad] || p.len;
 E.setPadLength = (s,t,p,pad,value) => {
   const old=s.tracks[t].patterns[p].padSteps;
-  return [O.set(T(t,'patterns',p,'padSteps'),Array.from({length:8},(_,k)=>k===pad?value:old?.[k]||0))];
+  return [O.set(T(t,'patterns',p,'padSteps'),Array.from({length:M().padsOf(s.tracks[t])},(_,k)=>k===pad?value:old?.[k]||0))];
 };
 E.gridLength = (p,drums) => drums && p.padSteps ? Math.max(p.len,...p.padSteps) : p.len;
 // the pads a drum track silences live: its padMute, and every pad a solo leaves out (bit n: pad n)
-E.livePads = tr => !tr || tr.mode !== 3 ? 0 : ((tr.padMute || 0) | (tr.padSolo ? ~tr.padSolo : 0)) & 255;
+E.livePads = tr => !tr || tr.mode !== 3 ? 0 : ((tr.padMute || 0) | (tr.padSolo ? ~tr.padSolo : 0)) & ((1 << M().padsOf(tr)) - 1);
 // the pads a scene drops on track t
-E.scenePads = (sc, t) => sc && sc.padMute ? (sc.padMute[t] | 0) & 255 : 0;
+E.scenePads = (sc, t) => sc && sc.padMute ? (sc.padMute[t] | 0) & 0xFFFF : 0;
 E.addTrack = (s, o = {}) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16)) return [];
   const i = s.tracks.length, tr = M().newTrack(i, Object.assign({ patch: M().patch({}) }, o));
@@ -346,7 +346,7 @@ E.setCell = (s, k, t, p, alone) => {
 // a pad of a drum track dropped (or played again) in a section: in its scene (the ghosts follow), or alone: a new
 // scene for that section only
 E.setCellPad = (s, k, t, pad, alone) => {
-  const sc = E.sceneOf(s, k); if (!sc || pad < 0 || pad > 7) return [];
+  const sc = E.sceneOf(s, k); if (!sc || pad < 0 || pad >= M().padsOf(s.tracks[t])) return [];
   const pm = (sc.padMute || []).slice(0, 16); while (pm.length <= t) pm.push(0); pm[t] = (pm[t] | 0) ^ (1 << pad);
   if (!alone) return [O.set(['scenes', E.sceneIndex(s, sc.id), 'padMute'], pm)];
   if (!E.sceneRoom(s)) return [];

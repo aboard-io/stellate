@@ -9,6 +9,8 @@ const COLS = ['#E52521', '#F07C00', '#D4A000', '#00A859', '#0099CC', '#1D5BFF', 
 const colour = t => COLS[t % COLS.length];
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const barsOf = sec => (sec.bars || 4) * (sec.repeat || 1);
+/** a drum track's number of pads (0: not drums) */
+const padsOf = tr => tr.mode === 3 ? Math.max(8, Math.min(16, (tr.kit || []).length)) : 0;
 const MODES = { 0: 'Notes', 1: 'Notes', 2: 'Notes', 3: 'Drums' };
 
 /** the song as a map: its sections with the bar each starts at, and the pattern each track plays there. Pure. */
@@ -25,15 +27,16 @@ function plan(song) {
 
 /** the notes of a pattern as marks over `bars` bars: [start, length (bars), height 0..1 from the bottom, loudness 0..1].
  * A pattern repeats over its section; each drum repeats at its own length. Pure. */
-function marks(pat, drums, bars) {
+function marks(pat, pads, bars) { // (pads: a drum track's number of pads, 0 for one that is not)
+  const drums = pads > 0;
   const notes = pat.notes || [], total = bars * 16, len = Math.max(1, pat.len || 16), out = [];
   if (!notes.length) return out;
   let lo = 127, hi = 0; for (const n of notes) { lo = Math.min(lo, n.n); hi = Math.max(hi, n.n); }
-  if (drums) { lo = 0; hi = 7; } else { const mid = (lo + hi) / 2, half = Math.max(4, (hi - lo) / 2); lo = mid - half; hi = mid + half; }
+  if (drums) { lo = 0; hi = pads - 1; } else { const mid = (lo + hi) / 2, half = Math.max(4, (hi - lo) / 2); lo = mid - half; hi = mid + half; }
   for (const n of notes) {
     const own = drums && Array.isArray(pat.padSteps) && pat.padSteps[n.n] > 0 ? pat.padSteps[n.n] : len;
     if (n.s >= own) continue;
-    const y = drums ? 1 - (Math.min(7, n.n) + .5) / 8 : (n.n - lo) / (hi - lo);
+    const y = drums ? 1 - (Math.min(pads - 1, n.n) + .5) / pads : (n.n - lo) / (hi - lo);
     for (let at = n.s; at < total && out.length < 6000; at += own) out.push([at / 16, Math.min(n.l || 1, total - at) / 16, y, (n.v == null ? 100 : n.v) / 127]);
   }
   return out;
@@ -50,7 +53,7 @@ function busy(song) {
   const map = plan(song), out = new Array(map.bars).fill(0);
   (song.tracks || []).forEach((tr, t) => { if (tr.mute) return;
     for (const s of map.sections) { const p = s.pats[t] >= 0 && (tr.patterns || [])[s.pats[t]]; if (!p) continue;
-      const bar = new Array(s.bars).fill(0); for (const [a, l, , v] of marks(p, tr.mode === 3, s.bars)) for (let b = Math.floor(a); b < Math.min(s.bars, a + l); b++) bar[b] = Math.max(bar[b], v);
+      const bar = new Array(s.bars).fill(0); for (const [a, l, , v] of marks(p, padsOf(tr), s.bars)) for (let b = Math.floor(a); b < Math.min(s.bars, a + l); b++) bar[b] = Math.max(bar[b], v);
       bar.forEach((v, b) => { if (s.at + b < out.length) out[s.at + b] += v; }); } });
   const top = Math.max(1, ...out); return out.map(v => v / top);
 }
@@ -67,8 +70,8 @@ function drawTrack(cvs, song, map, t, w, hpx) {
     if (pat && s.pats[t] >= 0) {
       g.fillStyle = surf; g.fillRect(x, 1, sw - 1, hpx - 2);
       g.fillStyle = col; g.fillRect(x, 1, sw - 1, 2);
-      const top = 5, room = hpx - 10, nh = tr.mode === 3 ? Math.max(1.5, Math.min(4, room / 8 - .5)) : Math.max(2, Math.min(4, room / 10));
-      for (const [a, l, y, v] of marks(pat, tr.mode === 3, s.bars)) {
+      const top = 5, room = hpx - 10, nh = tr.mode === 3 ? Math.max(1.5, Math.min(4, room / padsOf(tr) - .5)) : Math.max(2, Math.min(4, room / 10));
+      for (const [a, l, y, v] of marks(pat, padsOf(tr), s.bars)) {
         g.globalAlpha = .35 + .65 * v;
         g.fillRect(x + a * px, top + (1 - y) * (room - nh), Math.max(1.2, l * px - .6), nh);
       }

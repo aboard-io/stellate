@@ -35,7 +35,7 @@ enum DestField {
     F_OP_SUB, F_OP_DENS, F_OP_PMOD, F_LFO_GLIDE, // section 31: an operator's SUB, DENSITY and PITCH MOD; an LFO's GLIDE
     // the track's
     F_T_LEVEL, F_T_PAN, F_T_SEND, F_T_EQ, F_T_INS, F_T_INSMIX, // (op: the send 0..2, the EQ band 0..3, the insert 0..2; sub: its parameter)
-    F_T_PADMUTE, // a DRUMS track's pad (op: 0..7) silent from a step on: a lane's value 64 and up mutes it (Sequencer.cpp); no route moves it
+    F_T_PADMUTE, // a DRUMS track's pad (op: 0..15) silent from a step on: a lane's value 64 and up mutes it (Sequencer.cpp); no route moves it
     F_OP_COARSE, // (s88-voicebatch-sample) a SAMPLE operator's COARSE, semitones (op: 0..3)
     F_T_FEED,    // the DSP-88 chain's FEED of a slot (op: 0..2), song-wide: every track's move adds (Process.cpp)
     F_T_WIDTH,   // the strip's WIDTH (0..200)
@@ -46,9 +46,14 @@ enum DestField {
     F_OP_OX, F_OP_OY, F_OP_OZ, // (docs/CUBE.md part two) a cube operator's ORIGIN (op: 0..3), added to its point
     F_OP_FROM, // Neural 9's patch matrix: how much of operator sub reaches operator op (a connection the patch has)
     F_RACK,    // (docs/STUDIO-INSTRUMENTS.md) a rack's RACK 1..12 (op: 0..11): KNOBs 5 to 16 of the patch's LIVE design
+    F_T_PADDRUM, // a pad's DRUM operators (op: the pad; sub: 0 TUNE, 1 TONE, 2 SNAP, 3 DECAY), added to each one's own as it sounds (Synth.cpp, Kernel::Drum)
     F_T_VID    // the VSE-88's channels (op: the channel 0..3, sub: FADER ZOOM X Y ROT X ROT Y ROT Z SPEED): moved, not kept; summed over the tracks into the status (vidMod), the picture adds it
 };
-int padMuteDest(int pad); // PAD n MUTE's index (pad 0..7)
+// (pads 1 to 8 stand where they always did, 9 to 16 after everything else: these know where)
+int padMuteDest(int pad);  // PAD n MUTE's index (pad 0..15)
+int padMutePad(int dest);  // the pad a PAD n MUTE destination mutes; -1: another destination
+int padStripDest(int pad); // PAD n LEVEL's index; PAN, SEND A, B and C are the four after it
+int padDrumDest(int pad);  // PAD n TUNE's index; TONE, SNAP and DECAY are the three after it
 
 struct DestDef {
     std::string id, group;

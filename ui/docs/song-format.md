@@ -273,8 +273,8 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to send effects A, B and C |
 | `mute` | 0 or 1 | 0 | Silences the track |
 | `solo` | 0 or 1 | 0 | Plays only the soloed tracks |
-| `padMute` | whole number, 0 to 255 | 0 | The muted pads, one bit for each pad |
-| `padSolo` | whole number, 0 to 255 | 0 | The soloed pads, one bit for each pad |
+| `padMute` | whole number, 0 to 65535 | 0 | The muted pads, one bit for each pad |
+| `padSolo` | whole number, 0 to 65535 | 0 | The soloed pads, one bit for each pad |
 | `patterns` | list, 1 to 64 objects | required | The patterns: see [Pattern](#pattern) |
 | `cur` | whole number, 0 to 63 | 0 | The pattern in hand |
 | `div` | whole number, 0 to 4 | 1 | The length of a step: 0 1/8, 1 1/16, 2 1/32, 3 1/8 T, 4 1/16 T |
@@ -825,7 +825,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `padSteps` | list, 0 to 8 of 0 to 256 | empty | The length of each pad's own cycle, on a drum track. 0 is the length of the pattern |
+| `padSteps` | list, 0 to 16 of 0 to 256 | empty | The length of each pad's own cycle, on a drum track. 0 is the length of the pattern |
 | `name` | text, up to 16 characters | required | The name of the pattern |
 | `len` | whole number, 1 to 256 | required | The length, in steps |
 | `notes` | list, 0 to 4096 objects | required | The notes: see [Note](#note) |
@@ -928,7 +928,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `id` | text, up to 16 characters | required | The identifier that sections use |
 | `name` | text, up to 16 characters | `SCENE` | The name of the scene |
 | `pats` | list, 0 to 16 of -1 to 63 | required | The pattern of each track. -1 rests |
-| `padMute` | list, 0 to 16 of 0 to 255 | empty | The muted pads of each track, one bit for each pad |
+| `padMute` | list, 0 to 16 of 0 to 65535 | empty | The muted pads of each track, one bit for each pad |
 | `color` | text, up to 12 characters | empty | The colour of the scene |
 | `lanes` | list, 0 to 32 objects | empty | Lanes that belong to the scene: see [Lane](#lane) |
 | `prog` | text, up to 16 characters | empty | The chord sequence of the scene, by its `id`. Empty is the first one |
@@ -993,7 +993,7 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |
 | `on` | 0 or 1 | 1 | Runs the effect |
 | `key` | whole number, -1 to 15 | -1 | The track that a compressor or a gate listens to. -1 is its own |
-| `keyPad` | whole number, -1 to 7 | -1 | The pad of that track. -1 is the whole track |
+| `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
 | `fir` | list, 0 to 8 of -128 to 127 | empty | The eight taps of a FIR ECHO of your own |

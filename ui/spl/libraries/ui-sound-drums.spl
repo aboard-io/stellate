@@ -3,12 +3,12 @@ use "ui-prim"
 
 def _render_drum_sound_bay(tr, ti, col, ctx)
   if tr.mode == 3
-    let pad_i = (type(ctx.track_sound_pads) == "list" and ti < len(ctx.track_sound_pads)) ? clamp(ctx.track_sound_pads[ti] ?? 0, 0, 7) : 0
+    let pad_i = (type(ctx.track_sound_pads) == "list" and ti < len(ctx.track_sound_pads)) ? clamp(ctx.track_sound_pads[ti] ?? 0, 0, _raw_pad_count(tr) - 1) : 0
     let kit_arr = type(tr.kit) == "list" ? tr.kit : []
     let cur_p = (pad_i < len(kit_arr) and kit_arr[pad_i] != none) ? kit_arr[pad_i] : {}
     let op0 = (type(cur_p.ops) == "list" and len(cur_p.ops) > 0) ? cur_p.ops[0] : {}
     let pad_btns = []
-    for pi in range(8)
+    for pi in range(_raw_pad_count(tr))
       let kp = (pi < len(kit_arr) and kit_arr[pi] != none) ? kit_arr[pi] : none
       let pnm = (kp != none and kp.name != none and kp.name != "") ? str(kp.name) : _raw_drum_name(pi)
       push(pad_btns, p_btn("", pnm, pi == pad_i, "amber", "Select & audition " + pnm, {do: "snd_select_pad", track: ti, pad: pi}))

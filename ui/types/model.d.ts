@@ -369,6 +369,14 @@ interface S88Model {
   pattern(name: string, len: number, notes: number[][], lanes?: Lane[] | { dst: number; vals: number[] } | null): Pattern;
   newPattern(name: string, len?: number): Pattern;
   COLORS: string[];
+  MIN_PADS: number;
+  MAX_PADS: number;
+  /** how many pads a drum track's kit has (8 to 16) */
+  padsOf(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined): number;
+  /** the pad (from 0) a pattern's note plays: the note mod the kit's length */
+  padOf(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined, note: number): number;
+  /** the pad (from 0) a key plays: counted from C1 (36), or from `first` */
+  padOfKey(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined, key: number, first?: number): number;
   newTrack(i: number, o?: Init): Track & { patch: Patch };
   newId(): string;
   SONG_DEFAULTS(): {

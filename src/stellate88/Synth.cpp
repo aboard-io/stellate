@@ -417,7 +417,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.age * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
         switch (program) {
         case Kernel::PCM: {
-            int& rr = rt.rr[std::max(0, v.pad) & 7][i];
+            int& rr = rt.rr[std::max(0, v.pad) & (maxPads - 1)][i];
             // a chop the operator carries is of one recording: that sample, no zones or round robins (section 31)
             const bool chopped = o.nsl > 0 && o.slice != -1;
             const int smp = chopped ? o.sample : bank.pick(o.sample, note, vel, o.rrMode, rr, rnd(t));
@@ -1382,6 +1382,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             d.snap = o.snap / 100;
             d.decay = o.env.d / 400 * envK;
             d.accent = v.accent ? clampf(v.accAmt, 0, 1) : 0.f;
+            if (drums && v.pad >= 0 && tr.genT) { // PAD n TUNE, TONE, SNAP, DECAY: a lane's value or none, and the routes, on top of its own
+                const int at = padDrumDest(v.pad);
+                float x[4];
+                for (int q = 0; q < 4; ++q) {
+                    const DestDef& D = dests()[size_t(at + q)];
+                    const float ln = rt.glane[size_t(at + q)];
+                    x[q] = clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : 0.f, rt.txN[size_t(at + q)]), D.lo, D.hi);
+                }
+                if (x[0] != 0) d.tune *= s88m::pow(2.f, x[0] / 12);
+                if (x[1] != 0) d.tone = clampf((o.pos + tpos + x[1]) / 127, 0, 1);
+                if (x[2] != 0) d.snap = clampf((o.snap + x[2]) / 100, 0, 1);
+                if (x[3] != 0) d.decay *= s88m::pow(2.f, x[3] * 3 / 100);
+            }
             break;
         }
         case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model: {

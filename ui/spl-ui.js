@@ -2320,7 +2320,7 @@ function hydrateScoreRoom() {
   const DRUM_NAMES = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'];
   let rows = [];
   if (isDrum) {
-    rows = DRUM_NAMES.map((label, idx) => ({ pitch: idx, label, dark: idx % 2 === 1 }));
+    rows = Array.from({ length: M.padsOf(tr) }, (_, i) => DRUM_NAMES[i] || (tr.kit && tr.kit[i] && tr.kit[i].name) || 'PAD ' + (i + 1)).map((label, idx) => ({ pitch: idx, label, dark: idx % 2 === 1 }));
   } else {
     let center = 64;
     if (notes.length) {
@@ -2480,6 +2480,8 @@ function drawSolarFrame(cvs) {
 let statusClock = { steps: 0, atMs: 0, bpm: 120, valid: false };
 const lastAutoApplied = {};
 
+/** the last pad (from 0) of a drum track's kit, the track itself or its number: 7, up to 15 in a larger kit */
+const lastPad = t => M.padsOf(typeof t === 'number' ? (song().tracks || [])[t] : t) - 1;
 function getTrackSoundState(ti) {
   const k = String(ti);
   if (!ui.track_sound[k]) {
@@ -3060,7 +3062,7 @@ function applyAutomationAtBar(s, bar) {
       }
       continue;
     }
-    if (tr && tr.mode === 3 && pad >= 0 && pad < 8 && Array.isArray(pDef.padPath)) {
+    if (tr && tr.mode === 3 && pad >= 0 && pad <= lastPad(tr) && Array.isArray(pDef.padPath)) {
       setPatchField(ti, pad, pDef.padPath, scaled, 'AUTO PAD', 'auto:' + lane.id, true);
     } else if (tr && tr.mode !== 3 && Array.isArray(pDef.opPath)) {
       setPatchField(ti, 0, pDef.opPath, scaled, 'AUTO EXPR', 'auto:' + lane.id, true);
@@ -4002,7 +4004,8 @@ function ensureEditorPattern() {
   if (Doc.dispatch([add].concat(E.setCell(O.applyAll(s0, [add]), ed.sec, ed.track, idx, false)), { label: 'NEW PATTERN' })) ed.pat = idx;
   return ed.pat;
 }
-function computeEditorFit(isDrums, steps) {
+function computeEditorFit(tr, steps) {
+  const isDrums = !!tr && tr.mode === 3;
   const neBody = document.querySelector('.ne-body');
   const mob = window.innerWidth <= 768;
   const bodyW = (neBody && neBody.clientWidth > 120) ? neBody.clientWidth : Math.max(320, window.innerWidth - (mob ? 18 : 46));
@@ -4012,7 +4015,7 @@ function computeEditorFit(isDrums, steps) {
   const availW = Math.max(160, bodyW - keyW - sbPad);
   const rawStep = availW / Math.max(1, steps || 16);
   const step_w = clamp(Math.floor(rawStep * 100) / 100, mob ? 24 : 14, 240); // (24: a step a finger can find; the rest scrolls)
-  const row_h = isDrums ? clamp(Math.floor((bodyH - (mob ? 40 : 28)) / 8), 32, 76) : 24;
+  const row_h = isDrums ? clamp(Math.floor((bodyH - (mob ? 40 : 28)) / M.padsOf(tr)), 32, 76) : 24;
   return { step_w, row_h };
 }
 
@@ -4032,7 +4035,7 @@ function openCellEditor(secIdx, trackIdx, forceNew = false, explicitPatIdx = nul
   }
   const pat = patIdx >= 0 ? tr.patterns[patIdx] : null;
   const plen = pat ? Math.max(1, pat.len || 16) : getSongMeter(s).barSteps;
-  const fit = computeEditorFit(tr.mode === 3, plen);
+  const fit = computeEditorFit(tr, plen);
   ui.selected_sec = secIdx;
   ui.editor = { sec: secIdx, track: trackIdx, pat: patIdx, draft_len: 16, tool: 'draw', adj_mode: 'v', sel: [], sel_sub: 0, step_w: fit.step_w, row_h: fit.row_h, auto_fit: true, snap: true, just_opened: true };
   scheduleRender();
@@ -4374,7 +4377,7 @@ function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   const seen = new Set();
   for (const nt of pat.notes) {
     if (nt.s < 0 || nt.s >= 16) continue;
-    const p = isDrums ? clamp(nt.n | 0, 0, 7) : clamp(nt.n | 0, 33, 76);
+    const p = isDrums ? clamp(nt.n | 0, 0, lastPad(tr)) : clamp(nt.n | 0, 33, 76);
     const k = nt.s + ':' + p;
     if (seen.has(k)) continue;
     seen.add(k);
@@ -4893,8 +4896,8 @@ function buildSongSnapshot(s) {
         out: tr.out != null ? clamp(Math.round(tr.out), 0, 4) : 0,
         padMute: tr.padMute | 0,
         padSolo: tr.padSolo | 0,
-        pad_mutes: Array.from({ length: 8 }, (_, pi) => !!((tr.padMute | 0) & (1 << pi))),
-        pad_solos: Array.from({ length: 8 }, (_, pi) => !!((tr.padSolo | 0) & (1 << pi))),
+        pad_mutes: Array.from({ length: M.padsOf(tr) }, (_, pi) => !!((tr.padMute | 0) & (1 << pi))),
+        pad_solos: Array.from({ length: M.padsOf(tr) }, (_, pi) => !!((tr.padSolo | 0) & (1 << pi))),
         sends: Array.isArray(tr.sends) ? [tr.sends[0] || 0, tr.sends[1] || 0, tr.sends[2] || 0] : [0, 0, 0],
         eq: {
           on: teq.on !== 0 && teq.on !== false,
@@ -4971,7 +4974,7 @@ function buildSongSnapshot(s) {
           } : null;
           return snapPatch(tr.patch);
         })(),
-        kit: Array.isArray(tr.kit) ? tr.kit.slice(0, 8).map(kp => kp ? {
+        kit: Array.isArray(tr.kit) ? tr.kit.slice(0, M.MAX_PADS).map(kp => kp ? {
           name: kp.name || '',
           cut: kp.cut != null ? kp.cut : (kp.cutoff != null ? kp.cutoff : 110),
           cutoff: kp.cut != null ? kp.cut : (kp.cutoff != null ? kp.cutoff : 110),
@@ -5009,12 +5012,12 @@ function buildSongSnapshot(s) {
             table: (l && l.table) || 'LFO SHAPES',
           })) : [],
         } : null) : [],
-        kit_len: (tr.kit && tr.kit.length) || 8,
+        kit_len: M.padsOf(tr),
         patterns: (tr.patterns || []).map((p, pi) => ({
           grown: grownClips(s, ti, p, pi),
           name: (p && p.name) || '',
           len: (p && p.len) || 16,
-          padSteps: Array.isArray(p && p.padSteps) ? p.padSteps.slice(0, 8).map(v => Math.max(0, v | 0)) : [],
+          padSteps: Array.isArray(p && p.padSteps) ? p.padSteps.slice(0, M.MAX_PADS).map(v => Math.max(0, v | 0)) : [],
           notes: (p && p.notes) ? p.notes.map(n => ({
             s: n.s, n: n.n, l: n.l || 1,
             v: n.v != null ? n.v : 100,
@@ -5222,7 +5225,7 @@ function buildHostContext(s) {
     ),
     cube_names: (M.TABLE_ROM || []).map(t => (t && t.name) ? String(t.name) : 'CUBE'),
     voice_names: (M.VOICES || []).map(v => (v && v.name) ? String(v.name) : 'TENOR'),
-    track_sound_pads: (s.tracks || []).map((_, ti) => clamp((getTrackSoundState(ti).pad) || 0, 0, 7)),
+    track_sound_pads: (s.tracks || []).map((_, ti) => clamp((getTrackSoundState(ti).pad) || 0, 0, lastPad(ti))),
     fx_lfo_bank: globalLfoBanks['-1'],
     mix_lfo_bank: globalLfoBanks['-2'],
     global_lfo_banks: globalLfoBanks,
@@ -5268,13 +5271,13 @@ function buildHostContext(s) {
       if (!tr || tr.mode !== 3) return [];
       const fallback = ['KICK', 'SNARE', 'HAT', 'OHAT', 'CLAP', 'TOM', 'PERC', 'CYM'];
       return Array.isArray(tr.kit) && tr.kit.length
-        ? tr.kit.slice(0, 8).map((k, i) => (k && k.name) || fallback[i])
+        ? tr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || fallback[i] || 'PAD ' + (i + 1))
         : fallback;
     }),
     active_drum_pads: (() => {
       const tr = s.tracks && s.tracks[clamp(ui.active_track || 0, 0, Math.max(0, (s.tracks || []).length - 1))];
       if (tr && tr.mode === 3 && Array.isArray(tr.kit)) {
-        return tr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
+        return tr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
       }
       return ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'];
     })(),
@@ -5455,9 +5458,9 @@ function buildHostContext(s) {
     const tr = s.tracks[ui.editor.track];
     ctx.next_pat_name = E.nextPatternName(tr);
     if (tr.mode === 3 && Array.isArray(tr.kit)) {
-      ctx.drum_pad_names = tr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
-      ctx.drum_pad_mutes = tr.kit.slice(0, 8).map((_, i) => ((tr.padMute | 0) >> i) & 1);
-      ctx.drum_pad_solos = tr.kit.slice(0, 8).map((_, i) => ((tr.padSolo | 0) >> i) & 1);
+      ctx.drum_pad_names = tr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
+      ctx.drum_pad_mutes = tr.kit.slice(0, M.MAX_PADS).map((_, i) => ((tr.padMute | 0) >> i) & 1);
+      ctx.drum_pad_solos = tr.kit.slice(0, M.MAX_PADS).map((_, i) => ((tr.padSolo | 0) >> i) & 1);
     }
   }
 
@@ -5728,7 +5731,7 @@ function buildHostContext(s) {
         strike: Math.round(umlOp.snap != null ? umlOp.snap : 0),
         bright: Math.round(umlOp.cons != null ? umlOp.cons : 58),
         space: Math.round(umlOp.breath != null ? umlOp.breath : 45),
-        active_count: isDrums ? 8 : n9Instances.filter(x => x.on).length,
+        active_count: isDrums ? M.padsOf(tr) : n9Instances.filter(x => x.on).length,
       };
       // Populate voice_ui whenever NEURON VOX (core 7) is active on Core A or Core B!
       if (!isDrums && (coreA === 7 || coreB === 7)) {
@@ -5759,7 +5762,7 @@ function buildHostContext(s) {
       }
     }
     const drumPads = isDrums && Array.isArray(tr.kit)
-      ? tr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)))
+      ? tr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)))
       : [];
     const list = isDrums ? presetCache.kits : presetCache.patches;
     let cats = ['ALL'];
@@ -5855,7 +5858,7 @@ function buildHostContext(s) {
     });
     const fallbackPads = ['KICK', 'SNARE', 'HAT', 'OHAT', 'CLAP', 'TOM', 'PERC', 'CYM'];
     const drumPads = (tr && tr.mode === 3 && Array.isArray(tr.kit) && tr.kit.length)
-      ? tr.kit.slice(0, 8).map((k, i) => (k && k.name) || fallbackPads[i])
+      ? tr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || fallbackPads[i] || 'PAD ' + (i + 1))
       : fallbackPads;
     ctx.track_ops_data.push({
       sec: opsSt.sec,
@@ -5951,7 +5954,7 @@ function buildHostContext(s) {
     const dIdx = proRuntime.roleTracks.drums;
     const dTr = dIdx >= 0 && gs.tracks[dIdx];
     if (dTr && Array.isArray(dTr.kit)) {
-      ctx.pro_drum_pads = dTr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
+      ctx.pro_drum_pads = dTr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
     }
     ctx.pro_motifs = proRuntime.motifs;
     ctx.pro_sections = proRuntime.sections;
@@ -7065,8 +7068,9 @@ function attachDrag(el, spec) {
       const rowH = grid.querySelector('.ne-row')?.getBoundingClientRect().height || spec.row_h || 20;
       const isDrums = !!spec.is_drums;
       const loP = isDrums ? 0 : (spec.lo_p != null ? Number(spec.lo_p) : 36);
-      const hiP = isDrums ? 7 : (spec.hi_p != null ? Number(spec.hi_p) : 84);
-      const topLim = isDrums ? 7 : 127;
+      const lastP = isDrums ? lastPad(spec.track) : 7;
+      const hiP = isDrums ? lastP : (spec.hi_p != null ? Number(spec.hi_p) : 84);
+      const topLim = isDrums ? lastP : 127;
       const isMove = spec.kind === 'sub_move';
       const edge = spec.edge || '';
       const subIdx = Number(spec.sub_idx || 0);
@@ -7103,7 +7107,7 @@ function attachDrag(el, spec) {
             }
           } else if (edge === 'b') {
             if (isDrums) {
-              want.hi = clamp(u0.hi + dR, u0.lo, 7);
+              want.hi = clamp(u0.hi + dR, u0.lo, lastP);
             } else {
               want.lo = clamp(u0.lo - dR, loP, u0.hi);
             }
@@ -7112,8 +7116,8 @@ function attachDrag(el, spec) {
         const reached = (E.subReach && E.subReach(pat0, subIdx, want, topLim, isMove)) || want;
         targetRect = reached;
         if (rubber) {
-          const rTop = isDrums ? clamp(reached.lo, 0, 7) : clamp(hiP - reached.hi, 0, hiP - loP);
-          const rBot = isDrums ? clamp(reached.hi, 0, 7) : clamp(hiP - reached.lo, 0, hiP - loP);
+          const rTop = isDrums ? clamp(reached.lo, 0, lastP) : clamp(hiP - reached.hi, 0, hiP - loP);
+          const rBot = isDrums ? clamp(reached.hi, 0, lastP) : clamp(hiP - reached.lo, 0, hiP - loP);
           const drops = (!isMove && E.subDrops) ? E.subDrops(pat0, subIdx, reached) : 0;
           rubber.className = 'ne-rubber on sub' + (drops > 0 ? ' warn' : '');
           rubber.style.left = (keyW + reached.s * stepW) + 'px';
@@ -7251,7 +7255,7 @@ function attachDrag(el, spec) {
       const stepW = spec.step_w || 34;
       const rowH = el.closest('.ne-row')?.getBoundingClientRect().height || spec.row_h || 22;
       const minPitch = spec.is_drums ? 0 : (spec.lo_p != null ? Number(spec.lo_p) : 24);
-      const maxPitch = spec.is_drums ? 7 : (spec.hi_p != null ? Number(spec.hi_p) : 96);
+      const maxPitch = spec.is_drums ? lastPad(spec.track) : (spec.hi_p != null ? Number(spec.hi_p) : 96);
       const steps = spec.steps || 16;
       const snap = spec.snap !== false;
       const startX = e.clientX;
@@ -7383,7 +7387,7 @@ function attachDrag(el, spec) {
       const pitchList = Array.isArray(spec.pitches) && spec.pitches.length ? spec.pitches : null;
       const hiP = spec.hi_p != null ? Number(spec.hi_p) : 84;
       const loP = spec.lo_p != null ? Number(spec.lo_p) : 36;
-      const numRows = pitchList ? pitchList.length : (spec.is_drums ? 8 : (hiP - loP + 1));
+      const numRows = pitchList ? pitchList.length : (spec.is_drums ? lastPad(spec.track) + 1 : (hiP - loP + 1));
       const steps = spec.steps || 16;
       const rect = el.getBoundingClientRect();
 
@@ -9047,7 +9051,7 @@ async function dispatchAction(act, ev, el) {
       if (!pat || !pat.notes.length) return;
       const isDrums = tr.mode === 3;
       const minP = isDrums ? 0 : 24;
-      const maxP = isDrums ? 7 : 108;
+      const maxP = isDrums ? lastPad(tr) : 108;
       const target = (ui.editor.sel && ui.editor.sel.length)
         ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
         : pat.notes.map((_, i) => i);
@@ -9234,7 +9238,7 @@ async function dispatchAction(act, ev, el) {
       if (!u) return;
       const isDrums = tr.mode === 3;
       const steps = Math.max(1, pat.len || 16);
-      const topLim = isDrums ? 7 : 127;
+      const topLim = isDrums ? lastPad(tr) : 127;
       let next = { s: u.s | 0, len: Math.max(1, u.len | 0), lo: u.lo | 0, hi: u.hi | 0 };
       if (act.field === 'start') {
         const val = clamp(Math.round(Number(el ? el.value : act.val)) - 1, 0, Math.max(0, steps - next.len));
@@ -9253,7 +9257,7 @@ async function dispatchAction(act, ev, el) {
         next.len = clamp(Math.round(u.len * mult), 1, Math.max(1, (song().tracks[ui.editor.track].patterns[ui.editor.pat].len || steps) - next.s));
       } else if (act.field === 'full_h') {
         next.lo = isDrums ? 0 : 36;
-        next.hi = isDrums ? 7 : 84;
+        next.hi = isDrums ? lastPad(tr) : 84;
       }
       const mode = ui.editor.sub_resize_mode || 'crop';
       const sNow = song();
@@ -9338,7 +9342,7 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[ui.editor.track];
       const pat = (ui.editor.pat >= 0 && tr && tr.patterns) ? tr.patterns[ui.editor.pat] : null;
       const plen = pat ? Math.max(1, pat.len || 16) : Math.max(1, ui.editor.draft_len || getSongMeter(s).barSteps);
-      const fit = computeEditorFit(!!(tr && tr.mode === 3), plen);
+      const fit = computeEditorFit(tr, plen);
       ui.editor.step_w = fit.step_w;
       ui.editor.row_h = fit.row_h;
       ui.editor.auto_fit = true;
@@ -9428,9 +9432,9 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[ui.editor.track];
       const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
       if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, 7);
-      const curArr = Array.isArray(pat.padSteps) ? pat.padSteps.slice(0, 8) : Array(8).fill(0);
-      while (curArr.length < 8) curArr.push(0);
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
+      const curArr = Array.isArray(pat.padSteps) ? pat.padSteps.slice(0, M.MAX_PADS) : [];
+      while (curArr.length <= lastPad(tr)) curArr.push(0);
       const curLen = curArr[pad] > 0 ? curArr[pad] : Math.max(1, pat.len || 16);
       const choices = [4, 6, 8, 12, 16, 24, 32];
       const nextLen = act.val != null ? clamp(Number(act.val), 0, 64) : choices.find(n => n > curLen) || choices[0];
@@ -9444,7 +9448,7 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[ui.editor.track];
       const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
       if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
       const ps = (Array.isArray(pat.padSteps) && pat.padSteps[pad] > 0) ? pat.padSteps[pad] : Math.max(1, pat.len || 16);
       const curHits = (pat.notes || []).filter(n => n.n === pad).length;
       const wantHits = act.hits != null ? Number(act.hits) : (curHits < 3 ? 3 : curHits < 4 ? 4 : curHits < 5 ? 5 : curHits < 7 ? 7 : 2);
@@ -9462,7 +9466,7 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[ui.editor.track];
       const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
       if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
       const ps = (Array.isArray(pat.padSteps) && pat.padSteps[pad] > 0) ? pat.padSteps[pad] : Math.max(1, pat.len || 16);
       const kept = (pat.notes || []).filter(n => n.n !== pad);
       const add = [];
@@ -9476,7 +9480,7 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[ui.editor.track];
       const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
       if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
       const kept = (pat.notes || []).filter(n => n.n !== pad);
       Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept)], { label: 'CLEAR PAD' });
       scheduleRender();
@@ -9485,7 +9489,7 @@ async function dispatchAction(act, ev, el) {
     case 'ne_drum_mute': {
       const tr = s.tracks[ui.editor ? ui.editor.track : 0];
       if (!tr || tr.mode !== 3 || !tr.kit) return;
-      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
       if (!tr.kit[pad]) return;
       Doc.dispatch([O.set(['tracks', ui.editor.track, 'padMute'], (tr.padMute | 0) ^ (1 << pad))], { label: 'PAD MUTE' });
       scheduleRender();
@@ -9494,7 +9498,7 @@ async function dispatchAction(act, ev, el) {
     case 'ne_drum_solo': {
       const tr = s.tracks[ui.editor ? ui.editor.track : 0];
       if (!tr || tr.mode !== 3 || !tr.kit) return;
-      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
       if (!tr.kit[pad]) return;
       Doc.dispatch([O.set(['tracks', ui.editor.track, 'padSolo'], (tr.padSolo | 0) ^ (1 << pad))], { label: 'PAD SOLO' });
       scheduleRender();
@@ -9532,7 +9536,7 @@ async function dispatchAction(act, ev, el) {
         let startS = 0;
         if (existingSubs.length && steps > 16) startS = 16;
         const lo = isDrums ? 0 : 48;
-        const hi = isDrums ? 7 : 72;
+        const hi = isDrums ? lastPad(tr) : 72;
         rect = { s: startS, len: Math.min(16, steps - startS), lo, hi };
       }
       if (E.subFits && E.subFits(pat, rect)) {
@@ -9579,7 +9583,7 @@ async function dispatchAction(act, ev, el) {
       const steps = clamp(Math.round(targetVal) || curLen, 1, 256);
       ui.editor.reset_scroll_x = true;
       if (ui.editor.auto_fit !== false) {
-        ui.editor.step_w = computeEditorFit(!!(trLen && trLen.mode === 3), steps).step_w;
+        ui.editor.step_w = computeEditorFit(trLen, steps).step_w;
       }
       if (ui.editor.pat < 0) { ui.editor.draft_len = steps; scheduleRender(); return; }
       const ops = E.setPatternLength(s, ui.editor.track, ui.editor.pat, steps);
@@ -9626,7 +9630,7 @@ async function dispatchAction(act, ev, el) {
         const trM = s.tracks && s.tracks[ui.editor.track];
         const patM = (ui.editor.pat >= 0 && trM && trM.patterns) ? trM.patterns[ui.editor.pat] : null;
         const pLen = patM ? Math.max(1, patM.len || 16) : Math.max(1, Math.round(num * (16 / den)));
-        ui.editor.step_w = computeEditorFit(!!(trM && trM.mode === 3), pLen).step_w;
+        ui.editor.step_w = computeEditorFit(trM, pLen).step_w;
       }
       scheduleRender();
       return;
@@ -9654,7 +9658,7 @@ async function dispatchAction(act, ev, el) {
         ui.editor.reset_scroll_x = true;
         if (ui.editor.auto_fit !== false) {
           const trE = s.tracks && s.tracks[ui.editor.track];
-          ui.editor.step_w = computeEditorFit(!!(trE && trE.mode === 3), targetLen).step_w;
+          ui.editor.step_w = computeEditorFit(trE, targetLen).step_w;
         }
       }
       scheduleRender();
@@ -9694,7 +9698,7 @@ async function dispatchAction(act, ev, el) {
     // Per-row horizontal Sound strip actions
     case 'snd_select_pad': {
       const tSt = getTrackSoundState(act.track);
-      tSt.pad = clamp(act.pad || 0, 0, 7);
+      tSt.pad = clamp(act.pad || 0, 0, lastPad(act.track));
       previewNote(act.track, tSt.pad, 240);
       saveUiStateSync();
       scheduleRender();
@@ -10029,7 +10033,7 @@ async function dispatchAction(act, ev, el) {
       if (!tr) return;
       const isDrums = tr.mode === 3;
       const tSt = getTrackSoundState(act.track != null ? act.track : 0);
-      const padIdx = isDrums ? clamp(tSt.pad || 0, 0, 7) : 0;
+      const padIdx = isDrums ? clamp(tSt.pad || 0, 0, lastPad(tr)) : 0;
       const opIdx = isDrums ? 0 : clamp(act.op != null ? Number(act.op) : (tSt.op || 0), 0, 3);
       if (!isDrums) { tSt.op = opIdx; tSt.env = opIdx; }
       const curPatch = isDrums ? (tr.kit && tr.kit[padIdx]) : tr.patch;
@@ -10243,7 +10247,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'snd_env_toggle_mseg': {
       const trE = s.tracks && s.tracks[act.track];
-      const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, 7) : 0;
+      const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, lastPad(trE)) : 0;
       const envIdx = clamp(Math.round(Number(act.env) || 0), 0, 4);
       const patchE = activePatchFor(trE, padE);
       if (!patchE) return;
@@ -10273,7 +10277,7 @@ async function dispatchAction(act, ev, el) {
       const key = act.kind || (el && el.value);
       if (!key || !MSEG_PRESETS[key]) return;
       const trE = s.tracks && s.tracks[act.track];
-      const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, 7) : 0;
+      const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, lastPad(trE)) : 0;
       const envIdx = clamp(Math.round(Number(act.env) || 0), 0, 4);
       const patchE = activePatchFor(trE, padE);
       if (!patchE) return;
@@ -10287,7 +10291,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'snd_mseg_add_pt': {
       const trE = s.tracks && s.tracks[act.track];
-      const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, 7) : 0;
+      const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, lastPad(trE)) : 0;
       const envIdx = clamp(Math.round(Number(act.env) || 0), 0, 4);
       const patchE = activePatchFor(trE, padE);
       if (!patchE) return;
@@ -10455,7 +10459,7 @@ async function dispatchAction(act, ev, el) {
       if (!trC) return;
       const isDrC = trC.mode === 3;
       const tStC = getTrackSoundState(act.track);
-      const padC = isDrC ? clamp(act.pad != null ? act.pad : (tStC.pad || 0), 0, 7) : 0;
+      const padC = isDrC ? clamp(act.pad != null ? act.pad : (tStC.pad || 0), 0, lastPad(trC)) : 0;
       const opC = clamp(act.op != null ? act.op : (isDrC ? 0 : tStC.op || 0), 0, 3);
       if (!isDrC) { tStC.op = opC; tStC.env = opC; }
       const selCore = clamp(Math.round(Number(el.value) || 0), 0, 11);
@@ -10528,7 +10532,7 @@ async function dispatchAction(act, ev, el) {
       if (!trR) return;
       const isDrR = trR.mode === 3;
       const tStR = getTrackSoundState(act.track);
-      const padR = isDrR ? clamp(act.pad != null ? act.pad : (tStR.pad || 0), 0, 7) : 0;
+      const padR = isDrR ? clamp(act.pad != null ? act.pad : (tStR.pad || 0), 0, lastPad(trR)) : 0;
       const opR = isDrR ? 0 : clamp(act.op != null ? act.op : (tStR.op || 0), 0, 3);
       const curPatch = activePatchFor(trR, padR);
       const curOp = curPatch && Array.isArray(curPatch.ops) ? curPatch.ops[opR] : null;
@@ -12023,7 +12027,7 @@ async function dispatchAction(act, ev, el) {
     case 'snd_drum_pad_to_sample': {
       const tr = s.tracks[act.track];
       if (!tr || tr.mode !== 3 || !Array.isArray(tr.kit)) return;
-      const pi = clamp(act.pad | 0, 0, 7);
+      const pi = clamp(act.pad | 0, 0, lastPad(tr));
       const kp = clone(tr.kit[pi] || { name: 'PAD ' + (pi + 1), note: 60, algo: 11, filter: 0, ops: [] });
       const u = String(kp.name || '').toUpperCase();
       const pick =
@@ -12054,7 +12058,7 @@ async function dispatchAction(act, ev, el) {
     case 'snd_drum_pad_to_n9': {
       const tr = s.tracks[act.track];
       if (!tr || tr.mode !== 3 || !Array.isArray(tr.kit)) return;
-      const pi = clamp(act.pad | 0, 0, 7);
+      const pi = clamp(act.pad | 0, 0, lastPad(tr));
       const kp = clone(tr.kit[pi] || { name: 'PAD ' + (pi + 1), note: 60, algo: 11, filter: 0, ops: [] });
       const def = matchDrumDefByName(kp.name, pi, SPL.meta.n9DrumKit || []);
       if (!def) return;
@@ -12132,7 +12136,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_toggle_mute': {
       const ti = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks[ti];
       if (!tr) return;
       const next = (tr.padMute | 0) ^ (1 << pi);
@@ -12142,7 +12146,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_toggle_solo': {
       const ti = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks[ti];
       if (!tr) return;
       const next = (tr.padSolo | 0) ^ (1 << pi);
@@ -12152,7 +12156,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_strip_field': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi]) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12167,7 +12171,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_strip_send': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const si = clamp(Number(act.send) || 0, 0, 2);
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi]) return;
@@ -12181,7 +12185,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_eq_toggle': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi]) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12195,7 +12199,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_eq_flat': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi]) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12207,7 +12211,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_ins_type': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi]) return;
       const ft = String(act.type != null ? act.type : (el && el.value) || 'OFF');
@@ -12219,7 +12223,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_ins_toggle': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12230,7 +12234,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_ins_remove': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi]) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12241,7 +12245,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_ins_mix': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12253,7 +12257,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_ins_param': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -12266,7 +12270,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'pad_ins_mode': {
       const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, 7);
+      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
       const tr = s.tracks && s.tracks[ti];
       if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
@@ -13649,7 +13653,7 @@ async function renderNow() {
         const patCur = ui.editor.pat >= 0 && trCur.patterns && trCur.patterns[ui.editor.pat];
         const plenCur = patCur ? Math.max(1, patCur.len || 16) : Math.max(1, ui.editor.draft_len || getSongMeter(sCur).barSteps);
         if (ui.editor.auto_fit && neBody.clientWidth > 120) {
-          const fitNow = computeEditorFit(trCur.mode === 3, plenCur);
+          const fitNow = computeEditorFit(trCur, plenCur);
           if (fitNow.step_w !== ui.editor.step_w || (trCur.mode === 3 && fitNow.row_h !== ui.editor.row_h)) {
             ui.editor.step_w = fitNow.step_w;
             if (trCur.mode === 3) ui.editor.row_h = fitNow.row_h;
@@ -14367,7 +14371,7 @@ function computeChipStats(s) {
     const isFiring = meter > 0.008 || tSlots > 0;
     let trHasN9 = false;
     if (tr.mode === 3 && Array.isArray(tr.kit)) {
-      for (let pi = 0; pi < Math.min(8, tr.kit.length); pi++) {
+      for (let pi = 0; pi < Math.min(M.MAX_PADS, tr.kit.length); pi++) {
         const kp = tr.kit[pi];
         if (!kp) continue;
         const ops = Array.isArray(kp.ops) ? kp.ops : [];
@@ -15818,7 +15822,7 @@ function readEqForTarget(targetId) {
   if (targetId && targetId.startsWith('pad:')) {
     const parts = targetId.slice(4).split(':');
     const ti = Number(parts[0]);
-    const pi = clamp(Number(parts[1]) || 0, 0, 7);
+    const pi = clamp(Number(parts[1]) || 0, 0, lastPad(ti));
     const kp = s.tracks && s.tracks[ti] && s.tracks[ti].kit && s.tracks[ti].kit[pi];
     return Object.assign({}, def, (kp && kp.strip && kp.strip.eq) || {});
   }
@@ -15846,7 +15850,7 @@ function writeEqForTarget(targetId, nextEq, quiet, label) {
   } else if (targetId && targetId.startsWith('pad:')) {
     const parts = targetId.slice(4).split(':');
     const ti = Number(parts[0]);
-    const pi = clamp(Number(parts[1]) || 0, 0, 7);
+    const pi = clamp(Number(parts[1]) || 0, 0, lastPad(ti));
     const kp = s.tracks && s.tracks[ti] && s.tracks[ti].kit && s.tracks[ti].kit[pi];
     if (!kp) return;
     const stp = defaultPadStrip(kp.strip);
@@ -16171,7 +16175,7 @@ function bindNeZoomGestures() {
       if (!tr) return;
       const pat = (ui.editor.pat >= 0 && tr.patterns) ? tr.patterns[ui.editor.pat] : null;
       const plen = pat ? Math.max(1, pat.len || 16) : Math.max(1, ui.editor.draft_len || getSongMeter(song()).barSteps);
-      const fit = computeEditorFit(tr.mode === 3, plen);
+      const fit = computeEditorFit(tr, plen);
       if (fit.step_w !== ui.editor.step_w || (tr.mode === 3 && fit.row_h !== ui.editor.row_h)) {
         ui.editor.step_w = fit.step_w;
         if (tr.mode === 3) ui.editor.row_h = fit.row_h;
@@ -16478,7 +16482,7 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
   const isGlob = isGlobalLfoBank(ti);
   const tr = isGlob ? null : (s && s.tracks && s.tracks[ti]);
   if (!isGlob && !tr) return;
-  const padIdx = (!isGlob && tr.mode === 3) ? clamp((getTrackSoundState(ti).pad) || 0, 0, 7) : 0;
+  const padIdx = (!isGlob && tr.mode === 3) ? clamp((getTrackSoundState(ti).pad) || 0, 0, lastPad(tr)) : 0;
   const patch = getLfoBank(ti, padIdx);
   if (!patch) return;
   const li = clamp(Math.round(lfoIdx) || 0, 0, 3);
@@ -18580,7 +18584,7 @@ async function applyView(v) {
     ui.selected_sec = inSong(v.section, s.sections);
     ui.active_track = inSong(page === 'track' ? a : v.track, s.tracks);
     ui.zoom_row = null;
-    if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= 8 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
+    if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= lastPad(a - 1) + 1 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
     else if (page === 'row' && ['repl', 'genre', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
     else if (page === 'overview') ui.zoom_row = 'overview';
     else if (page === 'video') { ui.zoom_row = 'video'; window.S88Video.go(a, b, c); }
@@ -19079,7 +19083,7 @@ function buildRawMenuTree(act) {
   }
 
   if (menu === 'filter_pick') {
-    const padIdx = tr && tr.mode === 3 ? clamp(Number(act.pad) || 0, 0, 7) : 0;
+    const padIdx = tr && tr.mode === 3 ? clamp(Number(act.pad) || 0, 0, lastPad(tr)) : 0;
     const patch = activePatchFor(tr, padIdx);
     const curF = Math.round((patch && patch.filter != null) ? patch.filter : 1);
     const filters = Array.isArray(M.FILTERS) && M.FILTERS.length ? M.FILTERS : ['OFF', 'LP'];
@@ -19130,7 +19134,7 @@ function buildRawMenuTree(act) {
   }
 
   if (menu === 'pad_ins_pick') {
-    const pi = clamp(Number(act.pad) || 0, 0, 7);
+    const pi = clamp(Number(act.pad) || 0, 0, lastPad(tr));
     const kp = tr && tr.kit && tr.kit[pi];
     const curType = (kp && kp.strip && kp.strip.insert && kp.strip.insert.type) || 'OFF';
     const names = (M.INSERT_TYPES || []).map(x => x.name).filter(n => n && n !== 'CHOPPER');
@@ -20207,7 +20211,7 @@ function hydrateProMotifBuilder() {
   const c0Info = chs[0] && SPL.chordInfoFor ? SPL.chordInfoFor(gs, chs[0]) : { root: keyPc, tones: [0, 4, 7] };
   const dIdx = proRuntime.roleTracks.drums;
   const dTr = dIdx >= 0 && gs && gs.tracks && gs.tracks[dIdx];
-  const padNames = (dTr && Array.isArray(dTr.kit)) ? dTr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1))) : ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'];
+  const padNames = (dTr && Array.isArray(dTr.kit)) ? dTr.kit.slice(0, M.MAX_PADS).map((k, i) => (k && k.name) || ('PAD ' + (i + 1))) : ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'];
 
   if (step === 1 || step === 2) {
     const role = step === 1 ? 'bass' : 'lead';
