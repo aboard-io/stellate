@@ -23,7 +23,7 @@ The mixer is what follows: strips, groups, sends and the master. Sections [3](mi
 | BITS, RATE, LAW, CRUSH, DRIVE, AGE | The voice's word length, clock, distortion and wear |
 | Glide, accent, pan mode, width, CARDS | How notes join, stand out and differ |
 
-A track plays in one of four modes (`TrackMode` in `src/stellate88/Model.h`): POLY, MONO, DRUMS (eight pads, each with its own patch) and AUDIO.
+A track plays in one of four modes (`TrackMode` in `src/stellate88/Model.h`): POLY, MONO, DRUMS (8 to 16 pads, each with its own patch) and AUDIO.
 
 ### Operators and algorithms
 

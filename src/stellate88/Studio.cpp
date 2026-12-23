@@ -1709,7 +1709,7 @@ std::string Studio::statusJson(bool withTape) const {
         for (int t = 0; t < nt; ++t) {
             if (t) o += ',';
             o += '[';
-            for (int p = 0; p < 8; ++p) { if (p) o += ','; num(std::round(m.padPeak[t][p] * 1000) / 1000); }
+            for (int p = 0; p < std::max(minPads, m.pads[t]); ++p) { if (p) o += ','; num(std::round(m.padPeak[t][p] * 1000) / 1000); }
             o += ']';
         }
         o += ']';

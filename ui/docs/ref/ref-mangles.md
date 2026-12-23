@@ -47,14 +47,14 @@ Table: Controls of GROOVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **KICK** | 0 to 7 | 0 | Sets the pad for the kick. |
-| **SNARE** | 0 to 7 | 1 | Sets the pad for the snare. |
-| **CLAP** | 0 to 7 | 4 | Sets the pad for the clap. |
-| **HAT** | 0 to 7 | 2 | Sets the pad for the closed hat. |
-| **OPEN HAT** | 0 to 7 | 3 | Sets the pad for the open hat. |
-| **TOM** | 0 to 7 | 5 | Sets the pad for the tom. |
-| **RIDE** | 0 to 7 | 6 | Sets the pad for the ride cymbal. |
-| **BELL** | 0 to 7 | 7 | Sets the pad for the bell. |
+| **KICK** | 0 to 15 | 0 | Sets the pad for the kick. |
+| **SNARE** | 0 to 15 | 1 | Sets the pad for the snare. |
+| **CLAP** | 0 to 15 | 4 | Sets the pad for the clap. |
+| **HAT** | 0 to 15 | 2 | Sets the pad for the closed hat. |
+| **OPEN HAT** | 0 to 15 | 3 | Sets the pad for the open hat. |
+| **TOM** | 0 to 15 | 5 | Sets the pad for the tom. |
+| **RIDE** | 0 to 15 | 6 | Sets the pad for the ride cymbal. |
+| **BELL** | 0 to 15 | 7 | Sets the pad for the bell. |
 
 ```spl alone
 track.select t=0
@@ -121,7 +121,7 @@ mangle.add type="PROGRESSION"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`FOLLOW`](ref-mangles.md#follow), [`chord.add`](cmd-chord.md#chord-add), [Chords and voices](../chords.md).
+See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`FOLLOW`](ref-mangles.md#follow), [`chord.add`](cmd-chord.md#chord-add), [`chords`](lib-classics.md#chords).
 
 ## ACID
 
@@ -151,7 +151,7 @@ mangle.add type="ACID"
 song.tracks[1].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`SLIDE`](ref-mangles.md#slide), [`EUCLID`](ref-mangles.md#euclid), [Filters](../filters.md), [An acid line](../acid.md).
+See also: [`SLIDE`](ref-mangles.md#slide), [`EUCLID`](ref-mangles.md#euclid), [Filters](../filters.md), [`acid`](lib-classics.md#acid).
 
 ## THEME
 
@@ -179,7 +179,7 @@ mangle.add type="THEME"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`FOLLOW`](ref-mangles.md#follow), [`DEVELOP`](ref-mangles.md#develop), [Chords and voices](../chords.md).
+See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`FOLLOW`](ref-mangles.md#follow), [`DEVELOP`](ref-mangles.md#develop), [`chords`](lib-classics.md#chords).
 
 ## FOLLOW
 
@@ -202,7 +202,7 @@ mangle.add type="FOLLOW"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`PROGRESSION`](ref-mangles.md#progression), [`SCALE`](ref-mangles.md#scale), [`chord.add`](cmd-chord.md#chord-add), [Chords and voices](../chords.md).
+See also: [`PROGRESSION`](ref-mangles.md#progression), [`SCALE`](ref-mangles.md#scale), [`chord.add`](cmd-chord.md#chord-add), [`chords`](lib-classics.md#chords).
 
 ## SCALE
 
@@ -250,7 +250,7 @@ mangle.add type="CHORD"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`HARMONY`](ref-mangles.md#harmony), [`STRUM`](ref-mangles.md#strum), [`SCALE`](ref-mangles.md#scale), [Chords and voices](../chords.md).
+See also: [`HARMONY`](ref-mangles.md#harmony), [`STRUM`](ref-mangles.md#strum), [`SCALE`](ref-mangles.md#scale), [`chords`](lib-classics.md#chords).
 
 ## HARMONY
 
@@ -346,7 +346,7 @@ mangle.add type="SLIDE"
 song.tracks[1].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`ACID`](ref-mangles.md#acid), [`VELOCITY`](ref-mangles.md#velocity), [An acid line](../acid.md).
+See also: [`ACID`](ref-mangles.md#acid), [`VELOCITY`](ref-mangles.md#velocity), [`acid`](lib-classics.md#acid).
 
 ## VELOCITY
 

@@ -9,7 +9,7 @@ use "cabinet-systems"
 
 track.select t=1
 let r = rack("CABINET 15")
-style(r, "east")
+style(r, "cabinet")
 let c = cabinet15(r)
 
 # a bank of two, the second a little sharp, and the 921 an octave up and quieter

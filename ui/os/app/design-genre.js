@@ -999,7 +999,7 @@ const genreOfSong = s => {
       for (let j = 1; j < Math.max(1, Math.round((Number(x.l) || 1) * N / TR)) && at + j < cells.length; ++j) if (cells[at + j] === '.') cells[at + j] = '-'; }
     const t = cells.join(''); return bars === 2 && t.slice(0, N) === t.slice(N) ? t.slice(0, N) : t; };
   const drumOf = (/** @type {any} */ tr, /** @type {any} */ pat) => { /** @type {Record<string, string[]>} */ const o = {};
-    for (const x of pat.notes || []) { const at = Math.floor((x.s | 0) * N / TR), l = laneOfPad(tr.kit, ((x.n % 8) + 8) % 8); if (!l || at < 0 || at >= N) continue;
+    for (const x of pat.notes || []) { const at = Math.floor((x.s | 0) * N / TR), l = laneOfPad(tr.kit, M.padOf(tr, x.n)); if (!l || at < 0 || at >= N) continue;
       const a = o[l] = o[l] || Array(N).fill('.'); a[at] = (x.v || 100) >= 110 || a[at] === 'X' ? 'X' : 'x'; }
     /** @type {Record<string, string>} */ const lanes = {}; for (const l of LANES) if (o[l]) lanes[l] = o[l].join(''); return lanes; };
   // each chair's parts, a pattern each (the same text, the same part), and what each section plays

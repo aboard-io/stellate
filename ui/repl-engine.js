@@ -1183,9 +1183,9 @@ function create(host) {
     const flags = args.map(x => x.toLowerCase()), weight = flags.filter(t => WEIGHTS.includes(t)).map(t => t.toUpperCase()), free = flags.includes('chromatic');
     const o = readOptions(flags.filter(t => !WEIGHTS.includes(t) && t !== 'chromatic'), ['hits', 'vel', 'hold', 'bars', 'seed']);
     if (o.error) { push('err', o.error); return; }
-    const padNum = t => /^\d+$/.test(t) ? Number(t) : PADS.indexOf(t);
-    const pitch = o[''].length ? readRanges(o[''], 0, w.drum ? 7 : 127, w.drum ? padNum : parseKey) : [w.drum ? [0, 7] : [48, 72]];
-    if (!pitch) { push('err', w.drum ? 'On drums the range is pads: cloud kick-hat (' + PADS.join(' ') + ')' : usage); return; }
+    const last = w.drum ? M().padsOf(w.tr) - 1 : 127, padNum = t => /^\d+$/.test(t) ? Number(t) : padWords(w).indexOf(t);
+    const pitch = o[''].length ? readRanges(o[''], 0, last, w.drum ? padNum : parseKey) : [w.drum ? [0, last] : [48, 72]];
+    if (!pitch) { push('err', w.drum ? 'On drums the range is pads: cloud kick-hat (' + padWords(w).join(' ') + ')' : usage); return; }
     const ask = (name, dflt, lo, hi, one, say) => { const r = o[name] ? readRanges(o[name], lo, hi, one) : dflt; if (!r) push('err', name + ' is ' + say + '.'); return r; };
     const most = Math.max(1, Math.floor(w.barSteps / (unit || 1))), some = Math.min(8, most); // (one a place, a place a step or a unit)
     const hits = ask('hits', [[some, some]], 0, most, plainNum, 'notes a bar, 0 to ' + most + ', e.g. hits ' + Math.ceil(most / 4) + ' ' + most); if (!hits) return;
@@ -1371,11 +1371,12 @@ function create(host) {
     let edit;
     if (span) {
       const a = Number(span[1]), b = Number(span[2]);
-      let lo = 0, hi = w.drum ? 7 : 127;
+      const last = w.drum ? M().padsOf(w.tr) - 1 : 127;
+      let lo = 0, hi = last;
       if (head[1]) {
         const m = head[1].match(/^([a-g][#b]?-?\d+|\d+)-([a-g][#b]?-?\d+|\d+)$/i);
         lo = m ? parseKey(m[1]) : -1; hi = m ? parseKey(m[2]) : -1;
-        if (lo < 0 || hi < lo || hi > (w.drum ? 7 : 127)) { push('err', 'The rows are low-high, e.g. sub 12-15 c4-c5 = ...' + (w.drum ? ' (drum pads: 0-7)' : '')); return; }
+        if (lo < 0 || hi < lo || hi > last) { push('err', 'The rows are low-high, e.g. sub 12-15 c4-c5 = ...' + (w.drum ? ' (drum pads: 0-' + last + ')' : '')); return; }
       }
       if (b < a || head.length > 2 || (life && eq >= 0)) { push('err', usage); return; }
       const texts = eq < 0 ? [] : rest.slice(eq + 1).split('/');
@@ -1446,17 +1447,20 @@ function create(host) {
 
   // ---- drum rows: kick x...x... snare ....x... (a row shorter than the pattern plays again until it fills it)
   const PADS = ['kick', 'snare', 'clap', 'hat', 'open', 'tom', 'rim', 'bell'];
-  const padOf = t => { const q = String(t).toLowerCase(); return PADS.findIndex(x => x === q || x[0] === q); };
+  /** a kit's pads by name: the eight words, and pad9 to pad16 in a larger kit */
+  const padWords = w => Array.from({ length: M().padsOf(w && w.tr) }, (_, k) => PADS[k] || 'pad' + (k + 1));
+  const padOf = (t, w) => { const q = String(t).toLowerCase(); return padWords(w).findIndex((x, k) => x === q || (k < 8 && x[0] === q)); };
   function showDrums(w, push) {
     const sc = readScopedNotes(w);
     if (sc.error) { push('err', sc.error); return; }
-    const used = [...new Set(sc.notes.map(x => ((x.n % 8) + 8) % 8))].sort((a, b) => a - b);
+    const used = [...new Set(sc.notes.map(x => M().padOf(w.tr, x.n)))].sort((a, b) => a - b);
     if (!used.length) { push('out', formatScope(w) + ': no hits. Try: drums kick x... snare ....x... hat x.x.'); return; }
     const steps = w.measures ? sc.steps : (w.pat ? w.pat.len : sc.steps);
+    const words = padWords(w);
     for (const pad of used) {
       const row = Array(steps).fill('.');
-      sc.notes.forEach(x => { if (((x.n % 8) + 8) % 8 === pad && x.s < steps) row[x.s] = (x.v || 100) > 110 ? 'X' : 'x'; });
-      push('out', PADS[pad].padEnd(6) + row.join('').replace(/(.{16})(?=.)/g, '$1|'));
+      sc.notes.forEach(x => { if (M().padOf(w.tr, x.n) === pad && x.s < steps) row[x.s] = (x.v || 100) > 110 ? 'X' : 'x'; });
+      push('out', words[pad].padEnd(6) + row.join('').replace(/(.{16})(?=.)/g, '$1|'));
     }
   }
   function drumsCmd(args, push) {
@@ -1464,22 +1468,22 @@ function create(host) {
     if (!w) { push('err', 'No active track.'); return; }
     if (!w.drum) { push('err', 'This is not a drum track. Go to one first: in drums, or make one: track add drums'); return; }
     if (!args.length) { showDrums(w, push); return; }
-    const rows = new Map();
+    const rows = new Map(), words = padWords(w);
     let pad = -1;
     for (const t of args) {
       if (/^[xX.|-]+$/.test(t) && pad >= 0) { rows.set(pad, (rows.get(pad) || '') + t.replace(/\|/g, '')); continue; }
-      pad = padOf(t);
-      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? 'No pad "' + t + '". The pads: ' + PADS.join(' ') : PADS[pad] + ' is written twice.'); return; }
+      pad = padOf(t, w);
+      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? 'No pad "' + t + '". The pads: ' + words.join(' ') : words[pad] + ' is written twice.'); return; }
       rows.set(pad, '');
     }
     const empty = [...rows].find(([, r]) => !r);
-    if (empty) { push('err', PADS[empty[0]] + ' needs a row after it, e.g. ' + PADS[empty[0]] + ' x...x...'); return; }
+    if (empty) { push('err', words[empty[0]] + ' needs a row after it, e.g. ' + words[empty[0]] + ' x...x...'); return; }
     const longest = Math.max(...[...rows.values()].map(r => r.length));
     if (longest > 256) { push('err', 'A row holds 256 steps at most.'); return; }
     const res = editScopedPatterns(w, (d, pi, lo, hi) => {
       const at = ['tracks', w.ti, 'patterns', pi], pat = d.tracks[w.ti].patterns[pi];
       const end = w.measures ? hi : Math.max(hi, longest);
-      const kept = pat.notes.filter(x => x.s < lo || x.s >= end || !rows.has(((x.n % 8) + 8) % 8)), made = [];
+      const kept = pat.notes.filter(x => x.s < lo || x.s >= end || !rows.has(M().padOf(w.tr, x.n))), made = [];
       for (const [k, r] of rows) for (let i = lo; i < end; i++) { const c = r[(i - lo) % r.length]; if (c === 'x' || c === 'X') made.push({ s: i, n: k, l: 1, v: c === 'X' ? 120 : 100 }); }
       const ops = end > pat.len ? ED().setPatternLength(d, w.ti, pi, end) : [];
       return ops.concat([O().set(at.concat('notes'), cleanNotes(kept.concat(made)))]);
@@ -2810,7 +2814,7 @@ function create(host) {
     if (rawCmd === 'section' || rawCmd === 'drums') {
       const forms = rawCmd === 'section' ? [['add 8', 'A new section after this one'], ['copy', 'A copy to change'], ['repeat', 'The same scene again'], ['remove', 'Take this one out'], ['move 1', 'Move this one']]
         : [['kick x... snare ....x... hat x.x.', 'House'], ['kick x......x..x..... snare ....x.......x...', 'Broken'], ['clap ....x...', 'One pad; the others stay']];
-      baseHelp.live = rawCmd === 'section' ? ((s && s.sections) || []).length + ' sections · in section ' + (secIdx() + 1) : 'Pads: ' + PADS.join(' ');
+      baseHelp.live = rawCmd === 'section' ? ((s && s.sections) || []).length + ' sections · in section ' + (secIdx() + 1) : 'Pads: ' + padWords(where()).join(' ');
       return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
     if (rawCmd === 'abc') {

@@ -41,11 +41,11 @@
   "sel.field": {
    "about": "Sets one field of each selected note to the same value.",
    "args": {
-    "k": "The field: `\"v\"` velocity, `\"p\"` chance, `\"c\"` condition, `\"r\"` number of strikes, `\"g\"` slide, `\"a\"` accent, or `\"rv\"` release velocity.",
-    "value": "The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill."
+    "k": "The field: `\"v\"` velocity, `\"p\"` chance, `\"c\"` condition, `\"r\"` number of strikes, `\"g\"` slide, `\"a\"` accent, `\"rv\"` release velocity, or `\"f\"` a flam.",
+    "value": "The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127, `f` 0 to 60 milliseconds between the two strokes. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill."
    },
-   "ranges": { "k": "v, p, c, r, g, a, rv" },
-   "notes": "A value out of range changes nothing, except for `rv`, which stops at the end of its range.",
+   "ranges": { "k": "v, p, c, r, g, a, rv, f" },
+   "notes": "A value out of range changes nothing, except for `rv` and `f`, which stop at the end of their range.",
    "example": "track.select t=1\nphrase.put text=\"c2 eb g c3\"\nsel.set idxs=[1, 3]\nsel.field k=\"p\" value=50",
    "see": ["sel.velocity", "note.add", "notes#setting-how-a-note-is-played"]
   },

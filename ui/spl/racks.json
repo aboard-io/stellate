@@ -281,6 +281,90 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "field-case",
+   "title": "Field Case",
+   "design": "FIELD CASE",
+   "about": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-bells",
+   "title": "Field Case Bells",
+   "design": "FIELD CASE BELLS",
+   "about": "The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-clang",
+   "title": "Field Case Clang",
+   "design": "FIELD CASE CLANG",
+   "about": "One oscillator bends another at the speed of sound, and the filter as well.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-droid",
+   "title": "Field Case Droid",
+   "design": "FIELD CASE DROID",
+   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-growl",
+   "title": "Field Case Growl",
+   "design": "FIELD CASE GROWL",
+   "about": "A low pulse whose width the noise shakes: a bass with something in its throat.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-lead",
+   "title": "Field Case Lead",
+   "design": "FIELD CASE LEAD",
+   "about": "A high solo: two oscillators through the early ladder, the second one out of the mix and shaking the pitch.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-reed",
+   "title": "Field Case Reed",
+   "design": "FIELD CASE REED",
+   "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-signals",
+   "title": "Field Case Signals",
+   "design": "FIELD CASE SIGNALS",
+   "about": "The sampler picks a note from the noise at every tick: a machine thinking.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-steps",
+   "title": "Field Case Steps",
+   "design": "FIELD CASE STEPS",
+   "about": "The sampler plays the keys: a new note at each tick of the clock, slewed, the inverter closing the filter as it rises.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-thud",
+   "title": "Field Case Thud",
+   "design": "FIELD CASE THUD",
+   "about": "No oscillator at all: the filter rung by its envelope, a drum with a pitch.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-turns",
+   "title": "Field Case Turns",
+   "design": "FIELD CASE TURNS",
+   "about": "The switch gives the filter one oscillator, then the other, a fifth apart, by the clock.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-weather",
+   "title": "Field Case Weather",
+   "design": "FIELD CASE WEATHER",
+   "about": "Pink noise in a filter near singing, moved by a slow drift: the sampler through the lag.",
+   "cabinet": "field-case"
+  },
+  {
    "id": "matrix-cabinet",
    "title": "Matrix Cabinet",
    "design": "MATRIX CABINET",
@@ -372,6 +456,223 @@
    "cabinet": "matrix-cabinet"
   },
   {
+   "id": "quintet",
+   "title": "Quintet",
+   "design": "QUINTET",
+   "about": "Five warm sawtooth voices swelling open: the machine's own brass.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-clang",
+   "title": "Quintet Clang",
+   "design": "QUINTET CLANG",
+   "about": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-drawbar",
+   "title": "Quintet Drawbar",
+   "design": "QUINTET DRAWBAR",
+   "about": "A percussive organ: a square a twelfth up over a triangle.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-fifths",
+   "title": "Quintet Fifths",
+   "design": "QUINTET FIFTHS",
+   "about": "Brass again with B a fifth above, so that two keys are four.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-flutes",
+   "title": "Quintet Flutes",
+   "design": "QUINTET FLUTES",
+   "about": "A breathy pipe, its filter shaken by a slow oscillator B.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-glass",
+   "title": "Quintet Glass",
+   "design": "QUINTET GLASS",
+   "about": "No oscillator heard: the filter sings, and B rings it.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-haze",
+   "title": "Quintet Haze",
+   "design": "QUINTET HAZE",
+   "about": "A slow pad through the older filter, no two voices quite in tune.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-knock",
+   "title": "Quintet Knock",
+   "design": "QUINTET KNOCK",
+   "about": "A short round bass from the older filter, driven.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-octaves",
+   "title": "Quintet Octaves",
+   "design": "QUINTET OCTAVES",
+   "about": "Two sawtooths an octave apart, wide open and dry.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-pack",
+   "title": "Quintet Pack",
+   "design": "QUINTET PACK",
+   "about": "All five voices on one key, gliding, with the filter near singing.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-quill",
+   "title": "Quintet Quill",
+   "design": "QUINTET QUILL",
+   "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-strings",
+   "title": "Quintet Strings",
+   "design": "QUINTET STRINGS",
+   "about": "Two pulses whose widths drift, high and slow: a string section.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-tear",
+   "title": "Quintet Tear",
+   "design": "QUINTET TEAR",
+   "about": "A synced to B and swept by the filter's envelope: the lead that tears.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-tines",
+   "title": "Quintet Tines",
+   "design": "QUINTET TINES",
+   "about": "An electric piano: B bends a synced A, brightest when it is struck.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-vowel",
+   "title": "Quintet Vowel",
+   "design": "QUINTET VOWEL",
+   "about": "Voices that say ah: narrow pulses under a filter that nearly rings.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-weather",
+   "title": "Quintet Weather",
+   "design": "QUINTET WEATHER",
+   "about": "Noise and a slow wind, the filter following no key.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "silverfish",
+   "title": "Silverfish",
+   "design": "SILVERFISH",
+   "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-climb",
+   "title": "Silverfish Climb",
+   "design": "SILVERFISH CLIMB",
+   "about": "Accents one after another, each opening the filter further.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-deep",
+   "title": "Silverfish Deep",
+   "design": "SILVERFISH DEEP",
+   "about": "Closed almost to a sine, for under everything.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-rubber",
+   "title": "Silverfish Rubber",
+   "design": "SILVERFISH RUBBER",
+   "about": "No whistle, a short round pluck: a bass line for a disco.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-scream",
+   "title": "Silverfish Scream",
+   "design": "SILVERFISH SCREAM",
+   "about": "Driven hard, resonance past what the machine was given.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-square",
+   "title": "Silverfish Square",
+   "design": "SILVERFISH SQUARE",
+   "about": "The hollow wave, a slow filter and few accents.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "silverfish-whistle",
+   "title": "Silverfish Whistle",
+   "design": "SILVERFISH WHISTLE",
+   "about": "The filter sings on its own over the bass.",
+   "cabinet": "silverfish"
+  },
+  {
+   "id": "walnut",
+   "title": "Walnut",
+   "design": "WALNUT",
+   "about": "Three oscillators at once into a ladder: the wooden machine's own bass.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-fourths",
+   "title": "Walnut Fourths",
+   "design": "WALNUT FOURTHS",
+   "about": "One key plays a stack of fourths and fifths.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-harmonics",
+   "title": "Walnut Harmonics",
+   "design": "WALNUT HARMONICS",
+   "about": "A slow sweep that picks out the harmonics one by one.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-lead",
+   "title": "Walnut Lead",
+   "design": "WALNUT LEAD",
+   "about": "Two oscillators wide open, with glide between the keys.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-stalk",
+   "title": "Walnut Stalk",
+   "design": "WALNUT STALK",
+   "about": "A dark walking bass, each note a short bark.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-torn",
+   "title": "Walnut Torn",
+   "design": "WALNUT TORN",
+   "about": "The output back into the input, until it growls.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-whistle",
+   "title": "Walnut Whistle",
+   "design": "WALNUT WHISTLE",
+   "about": "No oscillators: the filter itself, played from the keys.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-wind",
+   "title": "Walnut Wind",
+   "design": "WALNUT WIND",
+   "about": "Noise through a filter that nearly sings: weather, in tune.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "west",
    "title": "West pluck",
    "design": "WEST",
@@ -382,7 +683,7 @@
    "id": "west-200",
    "title": "West 200",
    "design": "WEST 200",
-   "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
+   "about": "The numbered panels: a sequencer, low pass gates, a source of uncertainty.",
    "cabinet": ""
   },
   {
@@ -396,7 +697,7 @@
    "id": "west-cabinet",
    "title": "West Cabinet",
    "design": "WEST CABINET",
-   "about": "Twenty-seven cream panels patched to play by themselves from one held key.",
+   "about": "Twenty-seven numbered panels patched to play by themselves from one held key.",
    "cabinet": "west-cabinet"
   },
   {
@@ -1988,6 +2289,7 @@
   "cabinet-sequence": "modular/cabinet-sequence.spl",
   "cabinet-systems": "modular/cabinet-systems.spl",
   "cabinet": "modular/cabinet.spl",
+  "classics": "modular/classics.spl",
   "east": "modular/east.spl",
   "euro-control": "modular/euro-control.spl",
   "euro-cube": "modular/euro-cube.spl",

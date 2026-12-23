@@ -1775,6 +1775,9 @@
  "track.sendPre": {
   "src": "track.sendPre t=6 k=2"
  },
+ "track.shuffle": {
+  "src": "track.shuffle value=33"
+ },
  "track.snap": {
   "src": "track.snap"
  },

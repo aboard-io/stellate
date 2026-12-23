@@ -31,6 +31,30 @@
 .pt-seat .pt-ptr i { left: 0; top: 0; background: var(--pt-knob-paint, linear-gradient(#e9e9e4, #e9e9e4)) 0 0 / 176px 22px repeat-x; }
 .pt-seat .pt-top { left: -6px; top: -6px; width: 12px; height: 12px; background: var(--pt-at, radial-gradient(circle, var(--cap) 4.7px, transparent 5px)) 0 0 / 12px 12px; }
 
+/* another model: its picture, turned by the few degrees between two of them, and a painted line that turns all the way */
+.pt-seat .pt-model { --flat: radial-gradient(circle at 11px 11px, var(--cap) 9.7px, transparent 10px); }
+.pt-seat .pt-line { left: 0; top: 0; width: 0; height: 0; }
+.pt-line b { position: absolute; left: 0; width: 0.9px; transform: translateX(-50%); border-radius: 0.3px; }
+.pt-ctl[data-now]:is(:hover, :focus-visible, .is-dragging) .pt-name { opacity: 1; }
+.pt-ink .pt-now { stroke: var(--line); }
+
+/* jacks: the hole is the middle of the element. What is plugged into one stands on it, the cord coming out of its middle */
+.pt-jack { position: relative; }
+.pt-jack::before, .pt-jack::after { content: ''; position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.pt-jack::before { width: var(--j); height: var(--j); margin: calc(var(--j) / -2); background: var(--pic) 0 0 / 100% 100%; --hole: radial-gradient(circle, #08090a 3.4px, #b9bcc0 3.8px 8.6px, transparent 9px); }
+.pt-jack.is-quarter { --j: 32px; } .pt-jack.is-quarter::before { --pic: var(--pt-jack-quarter, var(--hole)); }
+.pt-jack.is-small { --j: 24px; } .pt-jack.is-small::before { --pic: var(--pt-jack-small, var(--hole)); }
+.pt-jack.is-joint { --j: 28px; } .pt-jack.is-joint::before { --pic: var(--pt-jack-joint, var(--hole)); }
+.pt-jack.is-banana { --j: 28px; } .pt-jack.is-banana::before { --pic: var(--pt-at, radial-gradient(circle, #08090a 2.4px, #b9bcc0 2.8px 4.2px, var(--cap) 4.4px 8.4px, transparent 8.6px)); }
+.pt-jack.has-plug::after { width: 32px; height: 32px; margin: -16px; background: var(--pt-in, radial-gradient(circle, var(--cord) 6.6px, transparent 7px)) 0 0 / 100% 100%; }
+.no-cables .pt-jack.has-plug::after { display: none; }
+
+/* a lamp: dark glass, and the same glass lit over it as far as its level, with its light on the panel round it */
+.pt-lamp { position: relative; display: block; width: 10px; height: 10px; }
+.pt-lamp::before, .pt-lamp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; background: var(--pt-dark, radial-gradient(circle, #3a2b2b 4px, #9a9da2 4.3px 5px, transparent 5.3px)) 0 0 / 100% 100%; }
+.pt-lamp::after { opacity: 0; background: var(--pt-lit, radial-gradient(circle, var(--l) 4px, transparent 4.3px)) 0 0 / 100% 100%, radial-gradient(circle, color-mix(in srgb, var(--l) 60%, transparent), transparent 68%); }
+.pt-lamp.is-lit::after { opacity: calc(0.4 + 0.6 * var(--v)); }
+
 /* a slot is its picture's two ends, and its middle drawn out */
 .pt-slot, .pt-mx > span { position: absolute; left: calc(50% - 6px); width: 12px; box-sizing: border-box; --flat: linear-gradient(90deg, transparent 4px, #2b2e33 4px 8px, transparent 8px); border: 0 solid transparent; border-width: 9px 0; border-image: var(--pt-slot-slider, var(--flat)) var(--pt-cut, 0) 0 fill / 9px 0 stretch; }
 .pt-slot { top: -7px; bottom: -7px; }
@@ -47,12 +71,16 @@
 .pt-sw i::before { content: ''; position: absolute; width: 22px; height: 32px; margin: -16px -11px; background: var(--pt-slot-switch) 0 0 / 100% 100%; }
 .pt-sw i::after { content: ''; position: absolute; width: 24px; height: 24px; margin: -5.8px -12px; background: var(--pt-at) 0 0 / 100% 100%; }
 .pt-sw.is-on i::after { margin-top: -18.2px; }
+/* a lever, thrown down or up: its picture has the nut */
+.pt-sw.is-bat i::before { display: none; }
+.pt-sw.is-bat i::after { width: 20px; height: 34px; margin: -17px -10px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 18px / 6px 13px no-repeat, radial-gradient(circle at 10px 17px, #b9bcc0 6px, transparent 6.4px)) 0 0 / 60px 34px; }
+.pt-sw.is-bat.is-on i::after { background-position-x: -40px; }
 /* (flat, a rectangle in the middle of its picture cannot be said as a fallback: it is said as the whole of the background) */
-html:not(.has-parts) .pt-seat .pt-body { background: radial-gradient(circle, #1b1c20 9.7px, transparent 10px) 0 0 / 22px 22px repeat-x; }
-html:not(.has-parts) .pt-sw i::before { background: linear-gradient(#2b2e33, #2b2e33) center / 14px 24px no-repeat; }
-html:not(.has-parts) .pt-sw i::after { background: linear-gradient(var(--cap), var(--cap)) center / 11px 10px no-repeat; }
-html:not(.has-parts) .pt-mx > i::before { background: linear-gradient(var(--edge), var(--edge)) center / 11.6px 9.2px no-repeat; }
-html:not(.has-parts) .pt-mx.is-in > i::before { background: linear-gradient(var(--cap), var(--cap)) center / 9px 6.6px no-repeat, linear-gradient(var(--edge), var(--edge)) center / 11.6px 9.2px no-repeat; }
+html:not(.has-knob-body) .pt-seat .pt-body { background: radial-gradient(circle, #1b1c20 9.7px, transparent 10px) 0 0 / 22px 22px repeat-x; }
+html:not(.has-slot-switch) .pt-sw i::before { background: linear-gradient(#2b2e33, #2b2e33) center / 14px 24px no-repeat; }
+html:not(.has-thumb) .pt-sw:not(.is-bat) i::after { background: linear-gradient(var(--cap), var(--cap)) center / 11px 10px no-repeat; }
+html:not(.has-matrix-cap) .pt-mx > i::before { background: linear-gradient(var(--edge), var(--edge)) center / 11.6px 9.2px no-repeat; }
+html:not(.has-matrix-cap) .pt-mx.is-in > i::before { background: linear-gradient(var(--cap), var(--cap)) center / 9px 6.6px no-repeat, linear-gradient(var(--edge), var(--edge)) center / 11.6px 9.2px no-repeat; }
 
 /* a matrix slot: the whole column takes the hand */
 .pt-mx { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 178px; cursor: ns-resize; touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -74,6 +102,10 @@ html:not(.has-parts) .pt-mx.is-in > i::before { background: linear-gradient(var(
 .pt-key:active, .pt-key.is-down { background: var(--lit, #ffb800); }
 
 .pt-plate { background-color: var(--plate, #f2f4f5); background-image: var(--pt-grain, none), var(--pt-field, none); background-size: 256px 128px, 100% 100%; background-position: var(--gx, 0) var(--gy, 0), 0 0; background-blend-mode: multiply; }
+/* any colour with the relief of another surface: a tile about middle grey, over it in hard light */
+.pt-plate.is-satin, .pt-plate.is-wrinkle, .pt-plate.is-cloth, .pt-plate.is-wood { background-color: var(--plate); background-image: var(--tile), var(--pt-field, none); background-size: var(--tw, 128px) 128px, 100% 100%; background-blend-mode: hard-light, multiply; }
+.pt-plate.is-satin { --tile: var(--pt-satin, none); } .pt-plate.is-wrinkle { --tile: var(--pt-wrinkle, none); background-size: 64px 64px, 100% 100%; } .pt-plate.is-cloth { --tile: var(--pt-cloth, none); background-size: 56px 56px, 100% 100%; }
+.pt-plate.is-wood { --tile: var(--pt-wood, none); --tw: 512px; }
 .pt-screw { position: absolute; width: 18px; height: 18px; pointer-events: none; background: var(--pt-screw, radial-gradient(circle at 9px 9px, #a9adb3 4.2px, transparent 4.5px)) 0 0 / 72px 18px repeat-x; }
 .pt-ctl:focus-visible, .pt-sw:focus-visible, .pt-mx:focus-visible, .pt-key:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 /* from far off the brushing is finer than a pixel, and would draw bands; so would the numbers */

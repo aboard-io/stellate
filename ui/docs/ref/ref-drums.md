@@ -4,13 +4,13 @@
 
 Lists the synthesized drums that a drum operator plays, and what each one is made of.
 
-All twelve share four controls. **TUNE** moves the pitch, **TONE** changes the brightness, **SNAP** changes the attack, and **DECAY** sets the length. They follow the drums of two classic drum machines, and no recordings are used.
+All of them share four controls. **TUNE** moves the pitch, **TONE** changes the brightness, **SNAP** changes the attack, and **DECAY** sets the length. They follow the drums of two classic drum machines, and no recordings are used.
 
 Table: drum models
 
 | Name | Description |
 | --- | --- |
-| **BOOM KICK** | Plays a long, low sine near 52 Hz with a soft click. A long decay turns it into a bass note. |
+| **BOOM KICK** | Rings one resonator near 52 Hz, struck by a short pulse. A long decay turns it into a bass note. |
 | **CLUB KICK** | Plays a kick near 55 Hz that starts high and drops fast, with drive and a click of noise. |
 | **BOOM SNARE** | Plays two tones, near 180 and 330 Hz, with a short noise. |
 | **CLUB SNARE** | Plays two tones that bend down, with a longer and louder noise than BOOM SNARE. |
@@ -22,6 +22,15 @@ Table: drum models
 | **OPEN HAT** | Plays the same metal cluster as CLOSED HAT with a longer decay. |
 | **CYMBAL** | Plays the metal cluster in three bands that fade at different speeds, for a long wash. |
 | **COWBELL** | Plays two square waves, near 540 and 800 Hz. |
+| **CLAVES** | Rings one high resonator at 2500 Hz, very briefly. |
+| **MARACAS** | Plays a short burst of high noise that swells and stops. |
+| **CLUB TOM** | Plays three tones that bend down together, with a little noise. |
+| **CLUB RIM** | Rings three resonators at once and drives them hard. |
+| **CLUB CLAP** | Plays quick bursts of noise and a longer tail, brighter than CLAP. |
+| **CLUB CLOSED** | Plays dense metal for a very short time. It is made here, not recorded. |
+| **CLUB OPEN** | Plays the same metal as CLUB CLOSED with a longer decay. |
+| **CRASH** | Plays dense metal that starts bright and fades slowly. |
+| **RIDE** | Plays a clear ping over a long, quiet wash of metal. |
 
 ## Related topics
 

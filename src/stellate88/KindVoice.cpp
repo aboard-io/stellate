@@ -214,6 +214,11 @@ void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numGroups) + size_t(from)) * size_t(maxBlock) + size_t(i)];
 }
 
+void Engine::hears(kind::Ctl& c, const Voice& v) const {
+    c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : std::clamp(int(&v - &voices[0]) - v.t * numVoices, 0, numVoices - 1);
+    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played;
+}
+
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
@@ -232,6 +237,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.running = playing;
     c.note = note;
     c.vel = vel;
+    hears(c, v);
     c.seed = seed;
     c.soft = v.t >= 0 && v.t < numTracks ? trk[size_t(v.t)].soft : 0.f; // (THE PEDALS: the soft pedal as the note starts)
     c.pos = kind::clip(o.pos / 127, 0, 1);
@@ -273,6 +279,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.n = n;
     c.note = v.note;
     c.vel = v.vel;
+    hears(c, v);
     c.seed = uint32_t(v.age * 2654435761u + 1);
     c.pos = pos;
     c.posY = posY;

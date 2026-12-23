@@ -31,6 +31,7 @@ try {
   }
   // two fingers
   const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await phone.newPage(); q.on('pageerror',e=>errors.push(e.message)); q.setDefaultTimeout(20000); await q.goto(studio('index.html')+'#/open/room/eurorack-plucks'); await q.waitForSelector('.rk-case .hw-ctl'); await q.waitForFunction(()=>!S88RackStudio.state.busy); await q.waitForTimeout(400);
+  await q.evaluate(()=>document.querySelector('.rk-view').scrollIntoView({block:'end'})); await q.waitForTimeout(200);
   const v=await q.locator('.rk-view').boundingBox(), cdp=await phone.newCDPSession(q), x=v.x+v.width/2, y=v.y+v.height/2, touch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{x:x-d,y,id:1},{x:x+d,y,id:2}]:[]}), s=await scale(q), n=await q.evaluate(()=>S88Doc.history.length);
   await touch('touchStart',40); for (const d of [50,60,70,80]) await touch('touchMove',d); await touch('touchEnd'); near(await scale(q)/s,2,0.05,'two fingers apart'); await touch('touchStart',80); for (const d of [60,40,20]) await touch('touchMove',d); await touch('touchEnd'); near(await scale(q)/s,0.5,0.05,'and together'); assert.equal(await q.evaluate(()=>S88Doc.history.length),n); await snap(q,'rack-pinch-390');
   assert.deepEqual(errors,[]); console.log('the racks at any scale: OK');

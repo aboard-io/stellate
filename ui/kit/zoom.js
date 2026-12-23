@@ -5,7 +5,7 @@
 'use strict';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** what a press on is the thing's own, and not the ground */
-const OWN = 'button, input, select, textarea, a, label, canvas, .hw-ctl, .mx-slot, [role=slider], [data-rk-jack]';
+const OWN = 'button, input, select, textarea, a, label, canvas, .hw-ctl, .mx-slot, [role=slider], [data-rk-jack], [data-cl-map]';
 
 /**
  * @param {HTMLElement} host the page, which may draw its view again: listened to once

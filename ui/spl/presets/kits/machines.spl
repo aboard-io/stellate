@@ -1,0 +1,90 @@
+# KITS: THE DRUM MACHINES, each pad one circuit of the machine's (docs/CLASSICS.md)
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# one pad: its name, the DRUM operator's circuit, its note, its tune in cents, tone, snap, decay in ms, level
+def drum(name, wave, note, o)
+  let q = fill({fine: 0, pos: 63.5, snap: 50, d: 400, level: 100, pan: 0, choke: 0, drive: 0, accent: 60}, o)
+  return {name: name, note: note, choke: q.choke, drive: q.drive, accent: q.accent,
+    strip: {level: q.level, pan: q.pan, sends: [0, 0, 0], sendPre: [0, 0, 0]},
+    ops: [{type: "DRUM", wave: wave, fine: q.fine, pos: q.pos, snap: q.snap, fixed: 1, keytrack: 0, vel: 70, env: {a: 0, d: q.d, s: 0, r: 200}}]}
+end
+
+def part(pads, k)
+  if has(pads, k)
+    return pads[k]
+  end
+  return {}
+end
+
+# a machine's kit: VOICES, each {id, name, wave, note, own: what it is as made}, and O, what this kit changes by the voices' ids
+def machine(name, about, voices, o)
+  let pads = []
+  let names = []
+  for v in voices
+    push(pads, drum(v.name, v.wave, v.note, fill(v.own, part(o, v.id))))
+    push(names, v.name)
+  end
+  return kit({name: name, cat: "Drums", group: "Drum machine", about: about, pads: names, kit: pads})
+end
+
+# the toms and the congas are one circuit each at three pitches
+let boom = [
+  {id: "KICK", name: "KICK", wave: 0, note: 36, own: {level: 118}},
+  {id: "SNARE", name: "SNARE", wave: 2, note: 38, own: {}},
+  {id: "CLAP", name: "CLAP", wave: 7, note: 39, own: {}},
+  {id: "HAT", name: "CLOSED HAT", wave: 8, note: 42, own: {choke: 1, level: 88}},
+  {id: "OPEN", name: "OPEN HAT", wave: 9, note: 46, own: {choke: 1, level: 84}},
+  {id: "LT", name: "LOW TOM", wave: 4, note: 45, own: {fine: -500, d: 440}},
+  {id: "RIM", name: "RIM", wave: 6, note: 37, own: {}},
+  {id: "BELL", name: "COWBELL", wave: 11, note: 56, own: {level: 86}},
+  {id: "MT", name: "MID TOM", wave: 4, note: 47, own: {fine: 200}},
+  {id: "HT", name: "HIGH TOM", wave: 4, note: 50, own: {fine: 750}},
+  {id: "LC", name: "LOW CONGA", wave: 5, note: 64, own: {fine: -720}},
+  {id: "MC", name: "MID CONGA", wave: 5, note: 63, own: {}},
+  {id: "HC", name: "HIGH CONGA", wave: 5, note: 62, own: {fine: 620}},
+  {id: "CLAVES", name: "CLAVES", wave: 12, note: 75, own: {}},
+  {id: "MARACAS", name: "MARACAS", wave: 13, note: 70, own: {level: 80}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 10, note: 49, own: {level: 88}},
+]
+
+push(presets, machine("Boom machine kit", "Sixteen analog circuits as they left the shop: a deep kick, a dry snare, ticking metal.", boom, {}))
+push(presets, machine("Long boom machine kit", "The kick held for most of a second and tuned down, to be a bass line of its own.", boom,
+  {KICK: {d: 1060, fine: -200, pos: 45, snap: 30}, SNARE: {snap: 60, d: 480}, CLAP: {d: 520}, OPEN: {d: 640}, BELL: {level: 76}}))
+push(presets, machine("Tight boom machine kit", "Short and clicking: a kick that is nearly all attack, hats like a clock.", boom,
+  {KICK: {d: 130, pos: 95, snap: 80}, SNARE: {d: 240, snap: 70, pos: 80}, HAT: {d: 220}, OPEN: {d: 170}, CLAP: {d: 260}, CYMBAL: {d: 200}, LT: {d: 240}, MT: {d: 240}, HT: {d: 240}}))
+push(presets, machine("Planet boom machine kit", "Electro: a hard kick, a bright snare, the cowbell forward.", boom,
+  {KICK: {d: 620, pos: 88, snap: 75}, SNARE: {pos: 85, snap: 85, d: 460}, BELL: {level: 104}, CLAP: {level: 110}, HAT: {pos: 85}, LT: {fine: -300, d: 700}, MT: {fine: 300, d: 640}, HT: {fine: 900, d: 600}}))
+push(presets, machine("Slow boom machine kit", "Soft edges and long congas, for a song at sixty.", boom,
+  {KICK: {d: 700, pos: 20, snap: 8}, SNARE: {pos: 40, snap: 28, level: 84}, RIM: {level: 74}, HAT: {pos: 35, level: 70}, OPEN: {pos: 35, level: 66}, LC: {d: 640}, MC: {d: 600}, HC: {d: 560}, CLAVES: {level: 76}}))
+push(presets, machine("Driven boom machine kit", "The outputs pushed into a hot desk: the kick turns to a growl.", boom,
+  {KICK: {d: 900, drive: 55, pos: 80}, SNARE: {drive: 40, snap: 65}, CLAP: {drive: 30}, LT: {d: 600, drive: 45}, MT: {d: 560, drive: 45}, HT: {d: 520, drive: 45}, BELL: {drive: 35}}))
+
+# the larger machine: eleven voices, its hats and cymbals metal of our own; its toms 1, 1.22 and 1.5 apart, as its parts are
+let club = [
+  {id: "KICK", name: "KICK", wave: 1, note: 36, own: {level: 118}},
+  {id: "SNARE", name: "SNARE", wave: 3, note: 38, own: {}},
+  {id: "CLAP", name: "CLAP", wave: 16, note: 39, own: {}},
+  {id: "HAT", name: "CLOSED HAT", wave: 17, note: 42, own: {choke: 1, level: 86, pan: 12}},
+  {id: "OPEN", name: "OPEN HAT", wave: 18, note: 46, own: {choke: 1, level: 84, pan: 12}},
+  {id: "LT", name: "LOW TOM", wave: 14, note: 45, own: {fine: -345, pan: -14}},
+  {id: "RIM", name: "RIM", wave: 15, note: 37, own: {}},
+  {id: "CRASH", name: "CRASH", wave: 19, note: 49, own: {level: 88, pan: -6}},
+  {id: "MT", name: "MID TOM", wave: 14, note: 47, own: {}},
+  {id: "HT", name: "HIGH TOM", wave: 14, note: 50, own: {fine: 357, pan: 14}},
+  {id: "RIDE", name: "RIDE", wave: 20, note: 51, own: {level: 80, pan: -14}},
+]
+
+push(presets, machine("Club machine kit", "Eleven circuits as they left the shop: a kick that punches, a snare that hisses, bright metal.", club, {}))
+push(presets, machine("Hard club machine kit", "The kick's attack all the way up and everything into a hot desk.", club,
+  {KICK: {snap: 95, pos: 90, d: 560, drive: 60}, SNARE: {snap: 75, pos: 80, drive: 35}, CLAP: {drive: 35}, HAT: {level: 94}, OPEN: {level: 94}, RIM: {drive: 45}, LT: {drive: 40}, MT: {drive: 40}, HT: {drive: 40}}))
+push(presets, machine("Deep club machine kit", "A long round kick with little click, a low snare, hats held back.", club,
+  {KICK: {snap: 18, pos: 35, d: 760, fine: -100}, SNARE: {fine: -250, snap: 38, pos: 40}, HAT: {level: 70, d: 320}, OPEN: {level: 70}, CLAP: {pos: 45, d: 520}, RIDE: {level: 88}}))
+push(presets, machine("Tight club machine kit", "Everything short, for fast records: ticks, cracks and a kick with no tail.", club,
+  {KICK: {d: 200, snap: 80}, SNARE: {d: 220, fine: 200}, CLAP: {d: 240}, HAT: {d: 230}, OPEN: {d: 210}, LT: {d: 210}, MT: {d: 210}, HT: {d: 210}, CRASH: {d: 220}, RIDE: {d: 240}}))
+push(presets, machine("Bright club machine kit", "Metal in front: hats and ride tuned up, a snare that is mostly noise.", club,
+  {KICK: {snap: 65}, SNARE: {fine: 400, snap: 90, pos: 95}, HAT: {fine: 300, level: 100}, OPEN: {fine: 300, level: 98, d: 560}, CLAP: {pos: 90}, CRASH: {fine: 200}, RIDE: {fine: 250, level: 96, d: 560}}))
+push(presets, machine("Rumble club machine kit", "The kick tuned down and driven until it hums under the bar; toms like a second bass.", club,
+  {KICK: {fine: -500, d: 1060, snap: 40, drive: 70, pos: 55}, LT: {fine: -1100, d: 900, drive: 30}, MT: {fine: -700, d: 800, drive: 30}, HT: {fine: -300, d: 700, drive: 30}, HAT: {level: 74}, SNARE: {d: 300}}))

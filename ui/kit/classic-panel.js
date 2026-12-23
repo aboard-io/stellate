@@ -1,0 +1,137 @@
+// THE CLASSICS' PANELS (docs/CLASSICS.md): six whole instruments, each a rack of one module whose sound is a unit of the
+// engine's, drawn as the one instrument it is, in the rendered parts (ui/kit/parts.js). A panel is told, not drawn: a file of
+// ui/kit/classics/ says what stands where. The hands are the rack page's own (ui/rack-studio.js), so a knob here is the same
+// knob to a lane, a controller, an undo and a script as it is on any rack.
+//
+//   C.define(unit, spec)    a panel. {w, h, body(kit): what the case is, controls: [...], line or drums: its steps, print(kit)}
+//     a control is {k: the unit's input, x, y its middle, as: 'knob' (or 'rocker', 'slider', 'choice'), r, model, cap, label, nums, w, h}
+//   C.of(graph, rack)       the panel GRAPH has, if it is a classic: {spec, unit, name, module}
+//   C.html(face, o), C.bind(el, face, track)
+(function (root) {
+'use strict';
+const PT = () => root.S88Parts, HW = () => root.S88HwControls, LN = () => root.S88ClassicLine, T = () => root.S88Type, defs = {};
+const f = v => String(Math.round(v * 100) / 100), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+if (PT()) for (const k of ['pad', 'button', 'key', 'sharp', 'rocker', 'wheel', 'tile']) PT().add('cl-' + k, 'cl-' + k);
+const define = (unit, spec) => { defs[unit] = spec; };
+function of(g, rack) {
+  const n = g.nodes.find(x => x.type === 'MODEL' && defs[x.unit]); if (!n || g.nodes.filter(x => x.type === 'MODEL').length > 1) return null;
+  const m = rack.modules.find(x => x.nodes.includes(n.id)), alone = !rack.modules.some(x => x !== m && x.name !== 'KEYS' && x.name !== 'OUT'); // (with another module beside it, it is a module of a rack)
+  return m && alone ? { spec: defs[n.unit], unit: n.unit, name: m.name, module: m } : null;
+}
+const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 5.2, track: o.track == null ? 0.24 : o.track, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn });
+/** what a panel's file draws with */
+const kit = { word, line: (x0, y0, x1, y1) => `<path d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}"/>`, path: d => `<path d="${d}"/>`,
+  plate: (x, y, w, h, colour, finish, at = 0, cls = '') => `<div class="cl-plate ${PT().metal(finish)}${cls ? ' ' + cls : ''}" style="left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(h)}px;${PT().plate(colour, at, finish)}"></div>`,
+  screw: (x, y, n) => PT().screw(x, y, n), ink: (html, colour) => `<svg class="pt-ink" aria-hidden="true"${colour ? ` style="--pt-ink:${colour}"` : ''}>${html}</svg>` };
+
+const glow = (x, y, on) => `<i class="pt-lamp cl-glow${on ? ' is-lit' : ''}" aria-hidden="true" style="left:${f(x - 5)}px;top:${f(y - 5)}px;--v:1;${PT().lamp('#ff2a1c')}"></i>`;
+function control(face, c, o) {
+  const key = c.k.toUpperCase(), k = face.module.knobs.find(x => c.voice ? x.node === c.voice && x.param === key : x.name === key || x.node.endsWith('.i_' + c.k)); if (!k) return '';
+  const d = o.dial(k), v = k.value * d.scale, name = face.name + ' ' + k.name, r = c.r || 15, attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale };
+  const q = { part: true, label: c.label == null ? k.name : c.label, name, min: d.min, max: d.max, step: d.step, value: v, def: c.def == null ? v : c.def * d.scale, unit: d.unit, curve: d.curve, stepped: !!d.names, bipolar: d.min < 0 && d.max > 0, valueText: o.reading(v, d), attrs, cap: c.cap || '#30343b', point: c.point, set: c.set };
+  if (c.as === 'rocker') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw cl-rocker${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name + ': ' + (on ? 'on' : 'off'))}"${Object.entries(attrs).map(([a, b]) => ` ${a}="${esc(b)}"`).join('')} style="left:${f(c.x - 13)}px;top:${f(c.y - 19)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-rocker', q.cap)}"></button>`; }
+  if (c.as === 'lamp') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw cl-small${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name + ': ' + (on ? 'on' : 'off'))}"${c.mono ? ' data-cl-mono="1"' : ''}${Object.entries(attrs).map(([a, b]) => ` ${a}="${esc(b)}"`).join('')} style="left:${f(c.x - 14.5)}px;top:${f(c.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${glow(c.x, c.y - 19, on)}`; }
+  if (c.as === 'switch') return PT().toggle({ on: k.value >= 0.5, label: c.label, name, tip: name, cap: c.cap, w: 28, h: 30, bare: true, k: 0.8, at: [c.x - 14, c.y - 15], attrs });
+  if (c.as === 'across') { const w = c.w || 100; return `<div class="cl-across" style="left:${f(c.x - w / 2)}px;top:${f(c.y - 12)}px;width:${f(w)}px;height:24px">${HW().renderSliderHtml({ ...q, bare: true, w: 24, h: w, at: [w / 2 - 12, 12 - w / 2], cls: 'hw-sl-h cl-turned' }).replace('aria-orientation="vertical"', 'aria-orientation="horizontal"')}</div>`; }
+  if (c.as === 'fader') { const w = c.w || 28, h = c.h || 92; return HW().renderSliderHtml({ ...q, bare: true, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
+  if (c.as === 'slider') { const w = c.w || 30, h = c.h || 110; return HW().renderSliderHtml({ ...q, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
+  const band = (face.spec.bands || []).find(b => c.x > b[0] && c.x < b[0] + b[2] && c.y > b[1] && c.y < b[1] + b[3]);
+  const w = c.w || 2 * r + 30, h = 2 * r + 30, model = c.model, out = HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - PT().middle(r, h)], nums: c.nums, now: c.now });
+  return band ? out.replace('style="', `style="--pt-ink:${band[4]};`) : out;
+}
+// ---- jacks. Those with something behind them say what it is, in a box tied to the jack; a cord put in cuts the tie. They are the
+// rack page's own jacks, so a cord is hung, pulled and undone here as in any rack
+const jackOf = (face, q) => face.module.jacks.find(j => (q.o ? j.node.endsWith('.o_' + q.o) : j.node.endsWith('.i_' + q.k + '_in') || q.k === 'in' && j.node.endsWith('.i_in')));
+function jacks(face, o) {
+  let ink = '', html = '';
+  for (const q of face.spec.jacks || []) {
+    const j = jackOf(face, q); if (!j) continue; const cut = j.wired && !q.o, size = 4.2, w = PT().wide(q.label, size, 0.16) + 6;
+    html += `<div class="cl-jack" style="left:${f(q.x - 15)}px;top:${f(q.y - 10.5)}px">${o.jack(face.module, j).replace(', free"', q.from ? `, free: it gets ${esc(q.from)}"` : ', free"')}</div>`;
+    ink += `<g${cut && q.from ? ' class="is-cut"' : ''}>${q.from ? `<path d="M${f(q.x - w / 2)},${f(q.y + 15)}h${f(w)}v9.4h${f(-w)}z"/>${cut ? '' : `<path d="M${f(q.x)},${f(q.y + 15)}V${f(q.y + 9.5)}"/>`}` : ''}${q.o ? `<path class="cl-out" d="M${f(q.x - w / 2)},${f(q.y + 14)}h${f(w)}v10h${f(-w)}z"/>` : ''}</g>` + `<g${cut && q.from ? ' class="is-cut"' : q.o ? ' class="cl-on-out"' : ''}>${word(q.label, q.x, q.y + 21.4, { size, track: 0.16 })}</g>`;
+  }
+  return kit.ink(ink) + html;
+}
+// ---- keys and wheels. A key is the rack page's (data-rk-key), so what plays and lights the keys along its foot does these. A
+// wheel is a knob that turns under a thumb; one with BACK goes back to its middle when it is let go.
+// It is one of the instrument's twelve ridden knobs, or the page is drawn again under the hand
+const BLACK = [1, 3, 6, 8, 10], TONES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+function keyboard({ x, y, low, high, white = '#ece8dc', black = '#17181b' }) {
+  let at = 0, front = '', back = ''; const one = (n, cls, left, art, cap) => `<button type="button" class="${cls}" data-rk-key="${n}" tabindex="${n === low ? 0 : -1}" aria-label="${TONES[n % 12]}${Math.floor(n / 12) - 1}" style="left:${left}px;--cap:${cap};--pt-at:${PT().ink(art, cap)}"></button>`;
+  for (let n = low; n <= high; ++n) if (BLACK.includes(n % 12)) front += one(n, 'cl-sharp', at * 22 - 12.5, 'cl-sharp', black); else { back += one(n, 'cl-key', at * 22, 'cl-key', white); ++at; }
+  return `<div class="cl-keys" role="group" aria-label="Keys" style="left:${x}px;top:${y}px;width:${at * 22}px">${back}${front}</div>`;
+}
+const FRAMES = 9, frame9 = (v, d) => Math.round((v - d.min) / (d.max - d.min) * (FRAMES - 1));
+function wheel(face, w, o) {
+  const k = face.module.knobs.find(q => q.node.endsWith('.i_' + w.k)); if (!k) return ''; const d = o.dial(k), v = k.value * d.scale, cap = w.cap || '#1a1b1e';
+  return `<div class="cl-wheel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${esc(face.name + ' ' + (w.name || k.name))}" aria-valuemin="${f(d.min)}" aria-valuemax="${f(d.max)}" aria-valuenow="${f(v)}" data-cl-wheel="${k.node}.${k.param}" data-min="${d.min}" data-max="${d.max}"${w.back ? ' data-back="1"' : ''} style="left:${w.x - 16}px;top:${w.y - 51}px;--at:${frame9(v, d)};--cap:${cap};--pt-at:${PT().ink('cl-wheel', cap)}"></div>`;
+}
+function wheels(box, track) {
+  const H = () => root.S88Hosts, put = (el, v, done) => {
+    const lo = +el.dataset.min, hi = +el.dataset.max; v = Math.max(lo, Math.min(hi, v)); turnWheel(el, v);
+    const r = H().setOps(root.S88.song, track, el.dataset.clWheel, v); if (r.ops.length) root.S88Doc.dispatch(r.ops, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false } : {}) }); void done; };
+  box.querySelectorAll('[data-cl-wheel]').forEach(el => {
+    const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
+    el.addEventListener('pointerdown', ev => {
+      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-dragging'); const y = ev.clientY, was = now(), k = 80 * el.getBoundingClientRect().height / 102;
+      const move = e => put(el, was + (y - e.clientY) / k * span), up = () => { el.classList.remove('is-dragging'); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); if (el.dataset.back) put(el, mid()); };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('dblclick', () => put(el, el.dataset.back ? mid() : +el.dataset.min));
+    el.addEventListener('keydown', ev => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[ev.key]; if (by) put(el, now() + by * span / 24); else if (ev.key === 'Home') put(el, +el.dataset.min); else if (ev.key === 'End') put(el, +el.dataset.max); else return; ev.preventDefault(); ev.stopPropagation(); });
+    if (el.dataset.back) el.addEventListener('keyup', () => put(el, mid()));
+  });
+  box.addEventListener('keydown', ev => { const b = ev.target.closest('.cl-keys [data-rk-key]'); if (!b) return; const by = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 12, ArrowDown: -12 }[ev.key]; if (!by) return; const q = box.querySelector(`.cl-keys [data-rk-key="${+b.dataset.rkKey + by}"]`); if (q) { b.tabIndex = -1; q.tabIndex = 0; q.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
+}
+const turnWheel = (el, v) => { el.style.setProperty('--at', frame9(v, { min: +el.dataset.min, max: +el.dataset.max })); el.setAttribute('aria-valuenow', f(v)); };
+/** a voice's own button: struck, and taken in hand by the steps */
+const voice = v => `<button type="button" class="cl-btn cl-voice" data-cl-voice="${v.k}" aria-pressed="false" aria-label="${esc(v.name)}" title="${esc(v.name + ': hear it, and set its steps')}" style="left:${f(v.x - 12)}px;top:${f(v.y - 12)}px;--cap:${v.cap};--pt-at:${PT().ink('cl-button', v.cap)}"></button>`;
+// ---- START and STOP, and the tempo in bars of red light
+const SEGS = ['M2,1H9', 'M10,2V8.5', 'M10,10.5V17', 'M2,18H9', 'M1,10.5V17', 'M1,2V8.5', 'M2,9.5H9'], DIGITS = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
+const digits = (t, at = i => i * 17) => [...t].map((ch, i) => `<g transform="translate(${at(i)},0)">${SEGS.map((d, k) => `<path d="${d}"${ch !== ' ' && DIGITS[+ch] >> k & 1 ? ' class="is-lit"' : ''}/>`).join('')}</g>`).join('');
+const ledOf = bpm => digits(String(Math.round(bpm * 10)).padStart(4, ' '), i => i * 17 + (i === 3 ? 6 : 0)) + '<path class="is-lit" d="M50.6,18v0.01"/>';
+// ---- the PROGRAMS: banks of eight of the instrument's own patches, on eight keys, with the bank and the number in red. They are the
+// same patches as the Preset list has, put on the track by the rack page
+const at8 = (list, id) => { const i = list.indexOf(id); return { i, bank: i < 0 ? 0 : i >> 3 }; };
+function programs(q, o) {
+  const { i, bank } = at8(q.list, o.rack), sw = (what, x, name, on) => `<button type="button" class="cl-small${on ? ' is-on' : ''}" data-cl-program="${what}" aria-label="${esc(name)}" title="${esc(name)}"${on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(x - 14.5)}px;top:${f(q.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${on == null ? '' : glow(x, q.y - 19, on)}`;
+  return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + (bank + 1) + (i % 8 + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % 8 + 1))}</svg></div>`
+    + sw('bank', q.x + 72, 'Bank ' + (bank + 1) + ' of ' + (q.list.length >> 3) + ': the next') + Array.from({ length: 8 }, (_, k) => { const id = q.list[bank * 8 + k]; return sw(id, q.first + q.by * k, 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), id === o.rack); }).join('');
+}
+function programmer(box, track, q) {
+  box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-program]'); if (!b) return; const RS = root.S88RackStudio, { i, bank } = at8(q.list, RS.state.rack), n = q.list.length >> 3, id = b.dataset.clProgram === 'bank' ? q.list[(bank + 1) % n * 8 + Math.max(0, i) % 8] : b.dataset.clProgram; ev.stopPropagation(); RS.mountRack(id, { track }); });
+}
+const led = q => `<div class="cl-led" data-cl-led aria-hidden="true" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"><svg viewBox="-9 -8 87 35"></svg></div>`;
+const run = q => `<button type="button" class="cl-key2" data-cl-run="${q.what}" aria-label="${q.what === 'start' ? 'Start' : 'Stop'}" style="left:${q.x}px;top:${q.y}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>`;
+function transport(box) {
+  const l = box.querySelector('[data-cl-led] svg'), b = box.querySelector('[data-cl-run="start"]'), S = root.S88; let was = null, on = null; const playing = () => !!(S.status && S.status.transport && S.status.transport.playing);
+  box.addEventListener('click', ev => { const q = ev.target.closest('[data-cl-run]'); if (!q) return; const start = q.dataset.clRun === 'start'; if (start !== playing()) root.S88SplHome.act({ do: 'toggle_play' }); });
+  return () => { if (l && S.song.bpm !== was) { was = S.song.bpm; l.innerHTML = ledOf(was); } if (b && playing() !== on) { on = playing(); b.classList.toggle('is-down', on); } };
+}
+function html(face, o) {
+  read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? o.reading(v, o.dial(k)) : null; };
+  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, track: o.track, machine: o.machine }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => (c.as === 'rocker' || c.as === 'lamp') && c.label).map(c => kit.word(c.label, c.x, c.y + (c.as === 'lamp' ? 17 : 26), c.as === 'lamp' ? { size: 4.6 } : {})).join('');
+  return `<section class="cl-face cl-${face.unit}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${s.w}px;height:${s.h}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => control(face, c, o)).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
+}
+/** the knobs a lane, a controller or an undo has moved, brought to where they are */
+function followed(box, track) {
+  const S = root.S88, drums = S.song.tracks[track].mode === 3, of = tr => tr && (drums ? tr.kit : tr.patch.rack), more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : []); let seen = of(S.song.tracks[track]), also = more(S.song.tracks[track]);
+  return () => {
+    const tr = S.song.tracks[track], now = of(tr); if (!now) return; const rest = more(tr); if (now === seen && rest.every((x, i) => x === also[i])) return; seen = now; also = rest;
+    for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (p.slot < 0 && !drums) continue; const el = box.querySelector(`[data-rk-node="${drums ? p.module : p.node}"][data-rk-param="${drums ? p.label : p.param}"]`); if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
+  };
+}
+let live = null, frame = 0, read = () => null;
+function bind(el, face, track, machine) {
+  root.cancelAnimationFrame(frame); live = null; const box = el.querySelector('.cl-face'); if (!box) return;
+  const knobs = followed(box, track); live = knobs;
+  if (face.spec.line) { const o = { ...face.spec.line, track }; LN().bind(box, o); live = () => { knobs(); LN().tick(box, o); }; }
+  wheels(box, track); if (face.spec.programs) programmer(box, track, face.spec.programs);
+  if (face.spec.drums) {
+    const D = root.S88ClassicDrums, o = { ...face.spec.drums, track, machine }, H = root.S88Hosts; D.bind(box, o); D.voices(box); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
+    HW().bindControls(box, (k, v) => { const key = k.dataset.rkNode + '.' + k.dataset.rkParam, r = H.setOps(root.S88.song, track, key, v); if (r.ops.length) root.S88Doc.dispatch(r.ops, { label: key.replace('.', ' '), merge: 'drums ' + track + ' ' + key }); return read(k, v); });
+    box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
+  }
+  PT().show(box); if (live) { const run = () => { if (!box.isConnected) return; if (box.offsetParent && !root.document.hidden) live(); frame = root.requestAnimationFrame(run); }; run(); }
+}
+root.S88Classics = { define, of, html, bind, defs, kit };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -273,8 +273,8 @@ Parts analyze(const Song& s, double maxSecs) {
                 const double span = double(bars) * 4 * B, secEnd = std::min(at, x.at + double(x.bars) * 4 * B);
                 // the pads that do not play here (Sequencer.cpp): muted live, dropped by the scene, or by a PAD n MUTE lane
                 const int padOff = pt.drums ? livePadMask(ht) | s.scenes[size_t(x.scene)].padMute[h] : 0;
-                const LaneDef* padL[8] = {};
-                if (pt.drums) for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_DEST && l.dest >= padMuteDest(0) && l.dest <= padMuteDest(7)) padL[l.dest - padMuteDest(0)] = &l;
+                const LaneDef* padL[maxPads] = {};
+                if (pt.drums) for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_DEST && padMutePad(l.dest) >= 0) padL[padMutePad(l.dest)] = &l;
                 const int plen = std::max(1, pat.len), barK = std::max(1, int(std::lround(16 / DIV_STEPS[std::clamp(ht.div, 0, 4)])));
                 auto padLaneMuted = [&](int pad, long k) {
                     if (!padL[pad]) return false;
@@ -291,7 +291,7 @@ Parts analyze(const Song& s, double maxSecs) {
                         const double st = t0 + (double(n["s"].integer(0)) + double(n["o"].num(0)) / 100) * stepSec;
                         if (st >= secEnd) continue;
                         if (pt.drums) {
-                            const int pad = int(((n["n"].integer(0) % 8) + 8) % 8);
+                            const int pad = tr.padOf(int(n["n"].integer(0)));
                             if ((padOff >> pad) & 1 || padLaneMuted(pad, long(n["s"].integer(0)) + long(rep) * bars * barK)) continue;
                         }
                         int vel = int(std::clamp<long>(n["v"].integer(100), 1, 127));

@@ -209,7 +209,7 @@ Needs: the chords studio, from `room.open name="chords"`.
 
 This command has no example here. The studio plays the chords as you put them in, which takes real time, and a script does not wait for it.
 
-See also: [`room.chord.clear`](cmd-room.md#room-chord-clear), [`room.chords.play`](cmd-room.md#room-chords-play), [Chords and voices](../chords.md).
+See also: [`room.chord.clear`](cmd-room.md#room-chord-clear), [`room.chords.play`](cmd-room.md#room-chords-play), [`chords`](lib-classics.md#chords).
 
 ## room.chord.clear
 
@@ -598,7 +598,7 @@ song.tracks[1].patterns[0].notes[5].n: was 43, now 38
 and 13 more changes
 ```
 
-See also: [`room.melody.minor`](cmd-room.md#room-melody-minor), [Chords and voices](../chords.md).
+See also: [`room.melody.minor`](cmd-room.md#room-melody-minor), [`chords`](lib-classics.md#chords).
 
 ## room.melody.clear
 

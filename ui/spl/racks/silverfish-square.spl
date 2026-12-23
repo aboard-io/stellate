@@ -1,0 +1,12 @@
+# SILVERFISH SQUARE: The square, whose width moves with the note. DECAY is long, so the filter falls through each held note.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/silverfish-square.spl
+# @icon T_OSC
+# @title Silverfish Square
+# @about The hollow wave, a slow filter and few accents.
+use "classics"
+
+track.select t=1
+silverfish(rack("SILVERFISH SQUARE"), {wave: 1, cutoff: 420, resonance: 0.7, env: 0.5, decay: 1.1, accent: 0.5})
+patch.value key="gain" value=4.10
+pattern.len value=16
+note.add notes=acid(33, "0 - 0 12/ - 7 . 0! 3 - 5/ - 0 . -2! 0/")

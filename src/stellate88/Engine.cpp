@@ -120,12 +120,20 @@ void Engine::prepare(double rate, int block) {
     for (auto& e : groupEqs) e.prepare(sr);
     for (int t = 0; t < numTracks; ++t)
         for (int p = 0; p < 8; ++p) { padIns[t][p].prepare(sr, false, false, true); padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
+    for (int t = 0; t < numTracks; ++t) if (PadMore* m = padMore[t].get()) readyPads(*m, t);
     trim.prepare(sr); // ---- MXA-88
     master.prepare(sr);
     tape.assign(size_t(sr * TAPE_SECS), 0.f);
     tapePos = 0;
     tapeWrite = 0;
     tapeLen = 0;
+}
+
+void Engine::readyPads(PadMore& m, int t) {
+    for (auto& l : m.at) { l.ins.prepare(sr, false, false, true); l.eq.prepare(sr); l.conv.prepare(sr, &ladders[t], t); }
+    m.conv = -1; // (its converters' model: set when the audio thread first runs them)
+    m.buf.assign(size_t((maxPads - minPads) * 2 * maxBlock), 0.f);
+    m.key.assign(size_t((maxPads - minPads) * maxBlock), 0.f);
 }
 
 void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
@@ -160,7 +168,12 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     // a DRUMS track's pads' inserts: every kit it may play (its own and its programs')
     if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
         auto& tr = s->song.tracks[size_t(t)];
-        auto padsOf = [&](std::vector<Patch>& kit) { for (int p = 0; p < std::min(8, int(kit.size())); ++p) { padIns[t][p].provisionPack(kit[size_t(p)].strip.insert.type); padIns[t][p].provisionMicro(kit[size_t(p)].strip.insert, s->song); padIns[t][p].provisionConv(kit[size_t(p)].strip.insert); padIns[t][p].provisionTest(kit[size_t(p)].strip.insert.type); } };
+        if (tr.mode == MODE_DRUMS && tr.pads() > minPads && padMore[t].get() == nullptr) {
+            auto m = std::make_unique<PadMore>();
+            readyPads(*m, t);
+            padMore[t].p.store(m.release(), std::memory_order_release); // (made whole before the audio thread sees it)
+        }
+        auto padsOf = [&](std::vector<Patch>& kit) { for (int p = 0; p < std::min(padsMade(t), int(kit.size())); ++p) { padIn(t, p).provisionPack(kit[size_t(p)].strip.insert.type); padIn(t, p).provisionMicro(kit[size_t(p)].strip.insert, s->song); padIn(t, p).provisionConv(kit[size_t(p)].strip.insert); padIn(t, p).provisionTest(kit[size_t(p)].strip.insert.type); } };
         padsOf(tr.kit);
         for (auto& pr : tr.sounds) padsOf(pr.kit);
     }
@@ -243,7 +256,7 @@ void Engine::pdcProvision(const Song& S) {
         auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) late = late || insertCanLate(p.strip.insert, S, sr); };
         kitLate(tr.kit);
         for (const auto& pr : tr.sounds) kitLate(pr.kit);
-        if (late) for (auto& q : pdcPad[t]) q.make(2);
+        if (late) { for (int p = 0; p < tr.pads(); ++p) pdcPad[t][p].make(2); pdcPad[t][maxPads].make(2); } // (the kit's own voices' last)
     }
     for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
         for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) if (keyed(S.groups[size_t(g)].inserts[size_t(k)])) pdcKey[numTracks + g][k].make(1);
@@ -424,7 +437,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     const int pg = tr.soundOk(rtp.snd);
     // a pad muted live never triggers: it neither sounds nor chokes its group (a drum machine's mute; the sequence, the mangles
     // and the SUBs go on as ever, Sequencer.cpp drops the scene's and the lanes' muted pads before they get here)
-    if (tr.mode == MODE_DRUMS && (livePadMask(tr) >> imod(note, 8)) & 1) return -1;
+    if (tr.mode == MODE_DRUMS && (livePadMask(tr) >> tr.padOf(note)) & 1) return -1;
     // every operator lifted into a MANGLE's layer: the track's own sound has nothing left to play (its layers play)
     if (tr.mode != MODE_DRUMS && tr.sound(pg).cost == 0 && !tr.layersOf(pg).empty()) return -1;
     if (noteLog != nullptr && noteLog->size() < noteLog->capacity()) noteLog->push_back({ playing ? pos16 : -1.0, rtp.nextBy >= 0 ? rtp.nextBy : t, note, vel, flags });
@@ -444,7 +457,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         }
     }
     if (tr.mode == MODE_DRUMS) {
-        const int vi = imod(note, 8);
+        const int vi = tr.padOf(note);
         const auto& kit = tr.kitOf(pg);
         const Patch& P = kit[size_t(vi)];
         if (P.choke)
@@ -486,10 +499,16 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         case GM_SLIDE: legato = (slide && sounding) || overlap; glide = slide && sounding; break;
         default: legato = overlap; glide = sounding; break;
         }
-        if (legato && v.snd == pg) {
+        if (overlap && v.snd == pg && P.priority != KP_LAST && v.nstack > 0) { // a key that is not the one waits under the one that is
+            const int k = keyOf(v, P);
+            if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return 0; }
+        }
+        const bool strike = !legato || (P.again && !(slide && P.glideMode == GM_SLIDE));
+        if (!strike && v.snd == pg) {
             retarget(v, note, vel, P, flags, glide);
             return 0;
         }
+        if (keeps(v, P, pg)) { strikeAgain(v, note, vel, P, flags, glide); return 0; }
         makeRoom(t, P.cost, t * numVoices);
         steal(vs[0]);
         vs[0].pad = -1;
@@ -578,7 +597,17 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     // a free voice, or else the least audible: released voices before held ones, the quietest first
     // (a held voice still in its attack counts at the level it is heading for), the oldest on a tie
     int vi = 0;
-    if (tr.mode == MODE_POLY) {
+    if (P.voices > 0 && tr.mode == MODE_POLY) { // so many circuits: the key's own again if it still rings, else the one longest at rest, else the oldest held
+        int same = -1; bool rest = false; uint64_t old = ~uint64_t(0);
+        for (int i = 0; i < P.voices; ++i) {
+            const Voice& v = vs[i];
+            const bool free = !v.on || !v.held;
+            if (v.on && v.note == note && v.snd == pg && v.pad < 0) same = i;
+            if (free && !rest) { rest = true; old = ~uint64_t(0); }
+            if (free == rest && uint64_t(v.age) < old) { old = uint64_t(v.age); vi = i; }
+        }
+        if (same >= 0) vi = same;
+    } else if (tr.mode == MODE_POLY) {
         double best = 1e300;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = vs[i];
@@ -587,6 +616,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             if (s < best) { best = s; vi = i; }
         }
     }
+    if (tr.mode == MODE_POLY && !paraOn(tr) && keeps(vs[vi], P, pg)) { vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, P.glide > 0); return vi; }
     makeRoom(t, P.cost, t * numVoices + vi);
     steal(vs[vi]);
     vs[vi].pad = -1;
@@ -712,7 +742,7 @@ void Engine::lift(int t, int note, int rvel) {
             if (w > 0) {
                 v.nstack = w;
                 if (note == v.note) {
-                    v.note = v.stack[v.nstack - 1];
+                    v.note = keyOf(v, patchOf(v));
                     if (v.gesture.slot>=0)
                         v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0);
                     v.pitchTarget = keyPitch(v.t, v.note);
@@ -839,6 +869,7 @@ void Engine::hushInserts() {
         insHush[t] = true;
         for (auto& f : inserts[t]) f.reset();
         for (auto& f : padIns[t]) f.reset();
+        if (PadMore* m = padMore[t].get()) for (auto& l : m->at) l.ins.reset();
     }
     groupHush = true;
     for (auto& g : groupIns) for (auto& f : g) f.reset();
@@ -864,7 +895,7 @@ void Engine::say(int t) {
 float Engine::renderPadVoice(Voice& v, int t, int i0, int i1) {
     const int p = v.pad;
     if ((padSplit[t] >> p) & 1) {
-        voiceOut = &padBuf[size_t((t * 8 + p) * 2 * maxBlock)];
+        voiceOut = padOut(t, p);
         const float pk = renderVoice(v, i0, i1);
         voiceOut = nullptr;
         return pk;
@@ -878,7 +909,7 @@ float Engine::renderPadVoice(Voice& v, int t, int i0, int i1) {
     voiceOut = nullptr;
     float* bL = &trackBuf[size_t(t * 2 * maxBlock)];
     float* bR = bL + maxBlock;
-    float* k = &keyPadBuf[size_t((t * 8 + p) * maxBlock)];
+    float* k = padKey(t, p);
     for (int i = i0; i < i1; ++i) { bL[i] += sL[i]; bR[i] += sR[i]; k[i] += (sL[i] + sR[i]) * 0.5f; }
     return pk;
 }
@@ -888,7 +919,7 @@ bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
     const bool voc = s.type == INS_VOCODER || s.type == INS_USER; // (section 37: its modulator, the whole track; a USER program's second input, 49.4)
     if (!(insertKeyed(s.type) || voc) || s.key < 0 || s.key >= S.nTracks) return false;
     tr = s.key;
-    pad = !voc && s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min(s.keyPad, 7) : -1;
+    pad = !voc && s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
     return true;
 }
 
@@ -896,7 +927,6 @@ void Engine::deskMasks() {
     const Song& S = cur->song;
     trackKeyMask = 0;
     for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; }
-    static const int dPad = destIndex("PAD 1 LEVEL");
     auto key = [&](const InsertSlot& s) {
         int kt, kp;
         if (!s.on || !keyTap(s, kt, kp)) return;
@@ -909,11 +939,11 @@ void Engine::deskMasks() {
         if (tr.mode != MODE_DRUMS) continue;
         const TrackRt& rt = trk[size_t(t)];
         const std::vector<Patch>& kit = tr.kitOf(rt.snd);
-        for (int p = 0; p < 8 && p < int(kit.size()); ++p) {
+        for (int p = 0; p < padsMade(t) && p < int(kit.size()); ++p) {
             const PadStrip& ps = kit[size_t(p)].strip;
             key(ps.insert);
             bool moved = false; // a lane or a route on the pad's strip splits it too
-            if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(dPad + p * 5 + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
+            if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(padStripDest(p) + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
             if (!ps.pass() || moved) padSplit[t] |= 1 << p;
         }
     }
@@ -989,7 +1019,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             Voice& v = voices[size_t(t * numVoices + vi)];
             if (!v.on) continue;
             any = true;
-            if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; }
+            if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; }
             if (lanes && groupable(tr.sound(v.snd)) && laneable(v)) {
                 if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 gsnd = v.snd;
@@ -1013,7 +1043,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             Voice& v = voiceAt(t, vi);
             if (!v.on) continue;
             any = true;
-            if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; } // (a layer's pad: its strip too)
+            if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; } // (a layer's pad: its strip too)
             if (simdOn && groupable(patchOf(v)) && laneable(v)) {
                 if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 gsnd = v.snd;
@@ -1030,7 +1060,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             Voice& v = ghosts[size_t(t * numGhosts + g)];
             if (!v.on || (para && v.layer < 0)) continue;
             any = true;
-            if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, begin, end); }
+            if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, begin, end); }
             else renderVoice(v, begin, end);
         }
     };
@@ -1058,10 +1088,10 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     }
     any |= renderWood(t, i0, i1);
     // a split pad's own DC blocker and converter (its individual output), as the track's below
-    for (int p = 0; padSplit[t] && p < 8; ++p) {
+    for (int p = 0; padSplit[t] >> p; ++p) {
         if (!((padSplit[t] >> p) & 1)) continue;
-        float* pL = &padBuf[size_t((t * 8 + p) * 2 * maxBlock)];
-        float* st4 = padDc[t][p];
+        float* pL = padOut(t, p);
+        float* st4 = padDcOf(t, p);
         const bool live = ((padAny >> p) & 1) || st4[0] != 0 || st4[1] != 0 || st4[2] != 0 || st4[3] != 0;
         if (live) {
             const float Rk = 1 - float(2 * PI * 5 / sr);
@@ -1073,7 +1103,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
                 st4[2 + c] = std::fabs(y1) < 1e-15f ? 0 : y1;
             }
         }
-        if (convMode[t] != DAC_CLEAN) padConvs[t][p].process(pL, pL + maxBlock, i0, i1, live);
+        if (convMode[t] != DAC_CLEAN) padConv(t, p).process(pL, pL + maxBlock, i0, i1, live);
     }
     // Voices share one instrument on this track. The top octave and a
     // half have no dampers. Sustain lifts every other damper.

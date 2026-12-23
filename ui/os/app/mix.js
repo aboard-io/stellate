@@ -429,7 +429,7 @@ C.defs('mix', [
 function mixCols(s) {
   /** @type {MixCol[]} */
   const cols = [];
-  s.tracks.forEach((tr, t) => { cols.push({ t }); if (tr.mode === 3 && U.mix.pads && U.mix.pads[t] && Array.isArray(tr.kit)) for (let p = 0; p < Math.min(8, tr.kit.length); ++p) cols.push({ t, pad: p }); });
+  s.tracks.forEach((tr, t) => { cols.push({ t }); if (tr.mode === 3 && U.mix.pads && U.mix.pads[t] && Array.isArray(tr.kit)) for (let p = 0; p < Math.min(M.MAX_PADS, tr.kit.length); ++p) cols.push({ t, pad: p }); });
   (s.groups || []).forEach((g, i) => { cols.push({ g: i }); });
   return cols;
 }

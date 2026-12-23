@@ -46,6 +46,7 @@ Table: Commands on this page
 | [`design.remove`](#design-remove) | Deletes the open design. |
 | [`design.removeNode`](#design-removenode) | Deletes a node and its cables. |
 | [`design.rename`](#design-rename) | Names the open design. |
+| [`design.ride`](#design-ride) | Put a knob on the next of the twelve that lanes, LFOs and controllers move. |
 | [`design.script`](#design-script) | Copies the open design as a script into the script editor and opens the editor. |
 | [`design.select`](#design-select) | Selects a node, so that the design page shows its settings. |
 | [`design.setting`](#design-setting) | Sets where a knob of a voice design stands. |
@@ -1018,6 +1019,23 @@ song.micro[0].about: was "Hold a note and listen to a single steady pitch.", now
 ```
 
 See also: [`design.new`](cmd-design.md#design-new), [`design.knob`](cmd-design.md#design-knob).
+
+## design.ride
+
+```text
+design.ride id=TEXT [name=TEXT]
+```
+
+Put a knob on the next of the twelve that lanes, LFOs and controllers move.
+
+Table: Arguments of design.ride
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `name` | string | No |  |  |  |
+
+See also: [`design.removeNode`](cmd-design.md#design-removenode), [`design.rename`](cmd-design.md#design-rename), [`design.script`](cmd-design.md#design-script), [`design.select`](cmd-design.md#design-select).
 
 ## design.script
 

@@ -174,7 +174,7 @@ const controls = v => control(v) ? [v] : Array.isArray(v) && v.length && v.every
 function shape(v) {
   if (controls(v).length) return 'control';
   if (Array.isArray(v) && v.length) {
-    if (v.every(x => isMap(x) && typeof x.s === 'number' && typeof x.n === 'number')) return v.every(x => x.n < 8) ? 'hits' : 'notes';
+    if (v.every(x => isMap(x) && typeof x.s === 'number' && typeof x.n === 'number')) return v.every(x => x.n < 16) ? 'hits' : 'notes';
     if (v.length >= 4 && v.length <= 64 && (v.every(x => typeof x === 'boolean') || v.every(x => x === 0 || x === 1))) return 'steps';
     if (v.length >= 16 && v.every(x => typeof x === 'number' && Number.isFinite(x))) return 'wave';
   }

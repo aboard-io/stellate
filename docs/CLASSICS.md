@@ -1,0 +1,214 @@
+# The classics
+
+[Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md) · [the modeller](MODELLER-GUIDE.md)
+
+Six whole instruments, each after a machine everyone knows. This page is the survey and the plan, and then the record of what
+was built, measured and left out.
+
+| Ours (working name) | Studied from | What it is here | State |
+| --- | --- | --- | --- |
+| SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | built |
+| BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | built |
+| WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | built |
+| CLUB MACHINE | Roland TR-909 | a DRUMS kit of 11 pads, each its circuit | built |
+| QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
+| FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
+
+The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
+operator already uses for its two families.
+
+## What was there
+
+| Bit | State on 23 December 2026 |
+| --- | --- |
+| Ladder | `BLADDER`, `BPOLES`, `LADDER 24`, `ACID 24`. In tune and stable. The rack's saturates at its input only, and runs twice a sample with no filter against aliasing |
+| Diode ladder | `BDIODE`, `DIODE 24`. The coupled ladder with one high-pass in its loop. No coupling round it, no input or output high-pass, no resonance that changes with the accent |
+| Prophet's filters | `OTA 24` is near one of them. The other, and the difference between them, is missing |
+| Oscillators | `BVCO` has a saw, pulse and triangle with sync. No shapes of a real one: the bent triangle, the drooping square, the triangle and saw mixed |
+| `acid-box.spl`, `acid-pair.spl`, EURO ACID BOX | A saw, a filter, two envelopes. Accent is velocity, so there is no build-up, and no shortened decay. Glide is the track's |
+| Accent and slide | The song's notes have both, as marks. The engine's own synth counts accents in a row. A rack or a unit is told neither |
+| Drums | `Drums.cpp`: 12 models, sines with drawn envelopes. No resonator that is rung, no toms or claves of the smaller machine, no ride or crash, one kick each |
+| Kits | 8 pads, in the engine and the interface. The smaller drum machine needs 16, the larger 11 |
+| Monophony | The last key wins. No lowest-key priority, no single triggering by choice. A new note takes a new voice, so a filter, a capacitor or an oscillator's place is forgotten at each |
+| Polyphony | 32 voices a track, and no way to ask for five |
+| Voice differences | `VoiceCard.h` has them for the engine's synth. A unit is told a seed that changes with each note, not which voice it is |
+| Units | 28 inputs at most. The two keyboards need more than 40 |
+| Semi-modular | The rack's jacks replace a wire when a cord goes in. Nothing puts the wire back when it comes out, and nothing on the panel says what was there |
+| Loops | Refused in a rack. The Model D's output into its own input is one |
+| Panels | One layout for every rack: modules side by side. None drawn as a whole instrument |
+| JUICE | Works on a rack's voice. Our filters and mixers now do their own share, so it starts at 0 in these |
+
+## Three questions
+
+**Does a five-voice synth with modulation at audio rate fit a rack's limit?** Not well as SPL. A voice may have 512
+instructions, the heaviest patch now takes 294, and its machine runs a sample at a time when it stands beside a model. The whole
+synth would fit, but not at the two or four times oversampling its cross modulation and sync need. As a native unit each
+voice oversamples only the part that needs it.
+
+**Rack, studio or unit?** Each where it is strongest:
+
+- **SILVERFISH, WALNUT, QUINTET and FIELD CASE are units** (`Unit.h`), each a module in a rack. The sound is C++, where a filter with a loop inside
+  a sample belongs. As a module it has a jack for each of its inputs, so it takes cords and stands in a Eurorack case beside
+  anything else. As a rack it already saves, undoes, exports, and has twelve knobs for lanes, controllers and LFOs.
+- **The drum machines are kits.** Their patterns are then the song's own drum patterns with the song's own editor, and each voice
+  has the mixer's strip that a pad has now: level, pan, sends, EQ, an insert. That is the individual output. No second sequencer.
+- **FIELD CASE was to be SPL modules**, since its point is that you patch it. It became a unit with a jack for everything, 45 in and
+  30 out. Its filter can then be solved whole and its oscillators run at twice the rate, and it is told which of its jacks have
+  a cord in them (`Unit::plug`), which is all a normal is. Its cords are the rack's own.
+
+**What does the engine need?**
+
+1. `NoteOn` says whether the note is accented, whether it slides, and which of the track's voices plays it.
+2. A MONO track may keep its voice from note to note, so what is charged stays charged. Its priority may be LAST, LOW or HIGH,
+   and it may trigger once or each time.
+3. A POLY track may be limited to a number of voices, taken in turn.
+4. A unit may have 128 inputs and 32 outputs, and is told which have a cord in them.
+5. A kit may have up to 16 pads. A kit of 8 is as it was.
+6. Shared circuits in one new file, `Analog.h`: oscillators with sync and moving width without aliasing, the ladder with a pair
+   saturating in each stage, both filters of the five-voice, the diode ladder with its coupling, charging envelopes, bridged-T resonators.
+
+## Each machine
+
+**SILVERFISH.** One oscillator, saw or square, the square bent from the saw and its width moving with the pitch. The diode ladder
+with its high-passes. The accent's capacitor kept between notes, so accents in a row climb. Accent shortens the decay. The
+slide is a charge toward the new pitch, with the gate held. On its panel, two ways to write one ordinary pattern: the step lane
+with pitch, accent and slide shown together, and FLOW, the old way: the pitches are one list and the times another, so a rest put
+in moves every pitch after it along. PITCH and TIME turn one list round against the other. WRITE takes the pitches from the keys.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Ladder against its own equations, 30 Hz to 9.5 kHz | within 1.1 dB, the worst at the top | |
+| Loop gain that makes it sing | 17.0; 23.8 with the capacitors in the loop, so as sold it does not | 17.0 |
+| Fall of the loudness, T20 | 3.53 s | 3.45 s |
+| Slide | 22 ms to two thirds of the way | 22 ms |
+| Sound left after a note ends | none 18 ms later | |
+| Four accents in a row, how bright the fourth is over the first | 1.35 times | it climbs; no figure found |
+| Aliasing, a saw at 1109 Hz | -80 dB | |
+
+No figure was found for how far the envelope opens the filter, how much louder an accent is, or the square's exact width. Those
+three were chosen. DRIVE, WILD and SWEEP are ours: what owners have had changed inside.
+
+**BOOM MACHINE.** Resonators that are rung by a trigger, not sines: kick, toms, congas, rim, claves, the snare's two. Six squares for the
+hats, cymbal and cowbell, free running and shared. Accent is the height of the trigger, so it changes the tone as well as the level.
+Sixteen pads. The old machine shares a circuit between tom and conga, rim and claves, clap and maracas, so it plays eleven at once.
+Here all sixteen play. A track is a BOOM MACHINE when its pads are these circuits in this order. Nothing else is kept in the song.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Kick, pitch in its fourth cycle | 52.7 Hz | 48 to 58 in a paper on the circuit, 56 in the maker's table |
+| Kick, decay at the shortest, middle, longest | 55, 312, 833 ms | 50, 300, 800 |
+| Snare, its two resonators | 176, 336 Hz | 173, 336, worked out from the later parts |
+| Toms, pitch | 96, 142, 194 Hz | 90, 135, 185 |
+| Congas, pitch | 193, 289, 411 Hz | 185, 280, 400 |
+| Claves; rim's high resonator | 2500; 1666 Hz | 2500; 1667 |
+| Closed hat; open hat | 50; 423 ms | 50; 450 |
+| Cymbal | 732 ms | 800 |
+| Clap | 83 ms | 100 |
+| Full accent | 10.5 dB | 9 to 12, from the trigger's 3.5 to 12 volts |
+
+No figure was found for how loud each voice is against the others, or for the mix of the cymbal's three bands. Those were chosen.
+TUNE on every voice, and DECAY and SNAPPY where the old panel has none, are ours.
+
+**WALNUT.** Three oscillators that drift, the third a modulator when asked. The mixer drives the ladder. The output fed back to
+the external input, inside the unit, where a loop can be. Contours that share the decay switch. Lowest key, single trigger.
+The panel has its two wheels and its keys. The pitch wheel goes back to the middle when it is let go, and is no step of undo.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Ladder against four equal poles | the same | 24 dB an octave, 12 down at the corner |
+| Loop gain that makes it sing; EMPHASIS there | 4.0; 7.75 | 4; 7 to 8, the factory's trim |
+| The makers' own test: CUTOFF at -1, EMPHASIS at 10 | 429 Hz | 440, trimmed by hand |
+| Both keyboard switches, three octaves of keys | 3.02 octaves | 3 |
+| Pulse widths | 50, 29, 15% | 50, 29, 15 |
+| Attack set to 1 s; decay set to 3 s | 0.93 s; a time constant of 1.0 s | 1; a third of the knob |
+| Aliasing, a saw at 2489 Hz | -72 dB | |
+
+The filter contour opens ten octaves at the top of its knob. That is worked out from the circuit; a printed specification says
+four. How far the oscillators drift (a cent or two, over seconds), how hard the mixer drives the ladder, and how rough FEEDBACK
+gets had no figures, and were chosen.
+
+**CLUB MACHINE.** Kick, snare, toms, clap and rim as circuits. Hats, crash and ride made from metal of our own, since no recording goes in
+the repository: they are of the kind, not a copy. SHUFFLE is the track's own (`track.shuffle`), on top of the song's swing, and
+goes as far as the machine's seventh setting. A flam is a note's own number, `f`, the milliseconds from a light stroke to the
+note, the same at every tempo. Any track may have either.
+
+| Measured (`tests/classics.cpp`, `tests/classics.test.mjs`) | Here | Published |
+| --- | --- | --- |
+| Kick, its first five cycles against the maker's trace | within 13% | the trace reads to 10 or 15% |
+| Kick, where it settles; how long it holds before it falls | 52 Hz; 88 ms | 49 to 55; 50 to 80 ms |
+| Tom, second oscillator over the first | 1.49 | 1.47 to 1.50 |
+| Toms, middle and high over low | 1.22, 1.50 | 1.22, 1.50 |
+| Rim, its middle resonator; its length | 493 Hz; 12 ms | 495, from its parts; 15 to 18 |
+| Closed hat; open hat | 82; 399 ms | 80; about 600 to nothing |
+| Shuffle at the top, 120 BPM; a flam set to 24 ms | 62.5; 24 ms | 62.5; 10 to 38 in steps of 4 |
+
+No figure was found for the toms' pitches in Hz (only how far apart they are), the snare's, the longest kick, or the spectra of
+the hats and cymbals. Those were chosen. The hats and cymbals are the voices least like the old machine, which played recordings.
+
+**QUINTET.** Five voices, each always itself. The filter's envelope and oscillator B to pitch A, width A and the filter, at audio
+rate. Sync, unison, both filters on a switch, programs on buttons.
+
+A POLY track with `voices: 5` takes its voices in turn, and voice 3 is always the same voice 3. UNISON puts all five on the lowest
+key and makes the track MONO. The five share one LFO by reading the engine's own clock (`SongClock::time`). Sixteen
+programs, two banks of eight, are the same patches as the Patch list's.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Filter against four equal poles; loop gain that makes it sing | the same; 4.0 | 24 dB an octave; 4 |
+| Bottom lost at the edge of singing, the filter alone | 13.8 dB | 14 |
+| RESONANCE where each voice sings, the voices at their most unlike | all by 9.2, within 1.4 marks | 7 to 9.5, within 1.5: the service limits |
+| CUTOFF at 440 Hz and singing, later and older filter | 441; 438 Hz | |
+| Two octaves of keys move the filter | 2.02; 2.07 octaves | 2 |
+| Attack, halfway through | .65 of the peak | .67: it aims at 1.3 times the peak |
+| Aliasing, a saw at 2489 Hz; a synced saw at 880 Hz | -69; -68 dB | |
+| CPU, five voices held, in the browser's engine | 10 to 12% of a core | |
+
+No figure was found for how far POLY-MOD reaches (chosen: five octaves of envelope, three either way of oscillator B), how far the
+filter's envelope opens it (ten), how long GLIDE takes, or how far apart the voices were left. SPREAD turns the last, and sits at a
+few cents. The older filter bends sooner and keeps more of the bottom; by how much was chosen.
+
+**FIELD CASE.** Three oscillators, filter, two envelopes, ring, sample and hold, noise, lag, voltage processors, follower, switch,
+reverb. Its own wiring is drawn on the panel. A plug breaks it, and taking the plug out mends it.
+
+Every jack is a voltage. A 1 in a cord is ten volts, an octave of pitch is one, and middle C is none. The box under a jack says what
+is in it already. A cord takes its place, and the box goes dim. A script does the same: `fieldcase(rack("X"), {cutoff: 400},
+[["held", "vcf_env"]])`. A cord is a sample late, and what is wired inside is not.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Two octaves of keys; the slow range | 2.003 octaves; 2.9 Hz where 1000 is | 2; a 333rd of it |
+| ADSR, longest attack; halfway up; decay at 10 s | 2.2 s; 6.3 V; a time constant of 2 s | 2.2; 6.3; 2, all from its parts |
+| A second key | starts the ADSR again and not the AR | so |
+| Filter: slider it starts to sing at; later and early at 1000 Hz | 0.54; 918, 965 Hz | about half |
+| Highest it goes, later and early filter | 12.5; 18.4 kHz | 12, its fault; 35 |
+| Ring modulator, two 5 V sines | within 10% of X Y / 5 | X Y / 5 |
+| Lag at the right, to nine tenths | 0.50 s | 0.5 |
+| Follower, to half and to nine tenths | 10; 33 ms | 10; 30 |
+| Aliasing, a saw at 1046 Hz | -80 dB | |
+| CPU, with springs | 5% of a core | |
+
+No figure was found for how long the springs ring, for artists' patches, or for the colours of the sliders. Those were chosen: the
+springs fall to a tenth in 0.6 s, and the sliders are white for sound, blue for control and red for what you reach for first. Of the
+filter's own wiring only the moving part of a wave goes in, so that a key does not thump. The multiple is left out, as an output
+takes any number of cords. The loudspeakers are only drawn.
+
+## Panels
+
+One new file draws a whole instrument from a layout: `ui/kit/classic-panel.js`. It uses the rendered parts and their hands, keys and
+names (`ui/kit/parts.js`, `ui/hw-controls.js`). The parts only these need are rendered by `tools/blender/classics.py`. They load
+when shown, and fall back to flat drawing. The parts shared with the modular racks stay with the work on those.
+
+## Order
+
+1. The engine's five changes, and `Analog.h`.
+2. SILVERFISH: sound, measures, presets, patterns, panel.
+3. BOOM MACHINE, WALNUT, CLUB MACHINE, QUINTET, FIELD CASE, each whole before the next, each its own commit.
+4. A short song with all six: SIX IN A ROOM (`ui/spl/songs/six-in-a-room.spl`), two minutes in A minor.
+
+All four are done.
+
+## Limits known from the start
+
+- Twelve of a rack's knobs can be automated at once, here as in every rack.
+- `EURO ACID BOX`, `EURO DRUM88` and `MONO32` stay as modules. So do the acid racks, which show how one is patched.
+- Nobody here can listen. What is measured is set beside published figures, with their source. What has none is said to have none.

@@ -23,16 +23,16 @@ const MangleInfo MANGLES[MG_COUNT] = {
         { "steps", "STEPS", 1, 32, 16, nullptr, "THE CYCLE, IN STEPS (IT CAN RUN AGAINST THE BAR)" },
         { "hits", "HITS", 0, 32, 5, nullptr, "HOW MANY HITS, SPREAD AS EVENLY AS THEY GO" },
         { "rot", "ROTATE", 0, 31, 0, nullptr, "TURN THE PATTERN" },
-        { "note", "NOTE", 0, 127, 36, nullptr, "THE NOTE (ON DRUMS: 36 = PAD 1 .. 43 = PAD 8, OR 0..7)" },
+        { "note", "NOTE", 0, 127, 36, nullptr, "THE NOTE (ON DRUMS: 36 = PAD 1, 37 = PAD 2 AND ON, OR THE PAD FROM 0)" },
         { "vel", "VELOCITY", 1, 127, 100, nullptr, "HOW HARD" },
         { "accent", "ACCENT", 0, 16, 0, nullptr, "ACCENT EVERY NTH HIT (0: NONE)" },
         { "len", "LENGTH", 1, 16, 1, nullptr, "NOTE LENGTH IN STEPS" } },
       "HITS SPREAD EVENLY OVER A CYCLE OF STEPS" },
     { "GROOVE", "gen", DR, "text", "HOUSE", "HOUSE", "A GENRE'S DRUMS (ITS LANES ARE KEPT IN lanes)", 8, {
-        { "K", "KICK", 0, 7, 0, nullptr, "THE PAD THE KICK LANE PLAYS" }, { "S", "SNARE", 0, 7, 1, nullptr, "THE PAD THE SNARE LANE PLAYS" },
-        { "C", "CLAP", 0, 7, 4, nullptr, "THE PAD THE CLAP LANE PLAYS" }, { "H", "HAT", 0, 7, 2, nullptr, "THE PAD THE CLOSED HAT LANE PLAYS" },
-        { "O", "OPEN HAT", 0, 7, 3, nullptr, "THE PAD THE OPEN HAT LANE PLAYS" }, { "T", "TOM", 0, 7, 5, nullptr, "THE PAD THE TOM LANE PLAYS" },
-        { "R", "RIDE", 0, 7, 6, nullptr, "THE PAD THE RIDE LANE PLAYS" }, { "B", "BELL", 0, 7, 7, nullptr, "THE PAD THE BELL LANE PLAYS" } },
+        { "K", "KICK", 0, 15, 0, nullptr, "THE PAD THE KICK LANE PLAYS" }, { "S", "SNARE", 0, 15, 1, nullptr, "THE PAD THE SNARE LANE PLAYS" },
+        { "C", "CLAP", 0, 15, 4, nullptr, "THE PAD THE CLAP LANE PLAYS" }, { "H", "HAT", 0, 15, 2, nullptr, "THE PAD THE CLOSED HAT LANE PLAYS" },
+        { "O", "OPEN HAT", 0, 15, 3, nullptr, "THE PAD THE OPEN HAT LANE PLAYS" }, { "T", "TOM", 0, 15, 5, nullptr, "THE PAD THE TOM LANE PLAYS" },
+        { "R", "RIDE", 0, 15, 6, nullptr, "THE PAD THE RIDE LANE PLAYS" }, { "B", "BELL", 0, 15, 7, nullptr, "THE PAD THE BELL LANE PLAYS" } },
       "A GENRE'S DRUM LANES (Kx...x... PER LANE), MAPPED TO THE KIT" },
     { "ARP", "gen", PITCHED, nullptr, nullptr, nullptr, nullptr, 5, {
         { "mode", "MODE", 0, 5, 0, "UP|DOWN|UP-DOWN|RANDOM|ORDER|CHORD", "THE ORDER IT PLAYS THE HELD NOTES IN" },
@@ -278,6 +278,7 @@ inline uint8_t clampVel(float v) { return uint8_t(std::clamp(int(std::lround(v))
 inline int beatSteps(const MangleCtx& c) { return std::max(1, c.steps % 4 == 0 ? c.steps / 4 : c.steps / 3); }
 inline float msToSteps(const MangleCtx& c, float ms) { return float(ms / 1000.0 * c.bpm / 60 * 4 / c.D); }
 inline bool drums(const MangleCtx& c) { return c.mode == MODE_DRUMS; }
+inline int padsOf(const MangleCtx& c) { return c.track != nullptr ? c.track->pads() : minPads; } // (its kit's length)
 // a note an octave-ish near n with pitch class pc
 inline int nearPc(int n, int pc) { return n - pmod(n - pc, 12); } // at or below n
 int rootNear(const MangleCtx& c, int around) { return nearPc(around + 6, c.chord.root); }
@@ -424,7 +425,7 @@ void lanes(const MangleCtx& c, const std::string& text, const float* map, float 
     while (i < text.size()) {
         const char* L = std::strchr(LETTERS, std::toupper((unsigned char)text[i]));
         if (L == nullptr || *L == 0) { ++i; continue; }
-        const int pad = std::clamp(int(map[L - LETTERS]), 0, 7);
+        const int pad = std::clamp(int(map[L - LETTERS]), 0, padsOf(c) - 1);
         size_t j = i + 1;
         while (j < text.size() && (text[j] == '.' || text[j] == 'x' || text[j] == 'X' || text[j] == '-')) ++j;
         const int n = int(j - i - 1);
@@ -446,7 +447,7 @@ void lanes(const MangleCtx& c, const std::string& text, const float* map, float 
 void euclid(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     const int S = std::max(1, int(m.p[0])), H = std::min(S, int(m.p[1])), rot = int(m.p[2]);
     int note = int(m.p[3]);
-    if (drums(c)) note = note < 8 ? note : pmod(note - 36, 8);
+    if (drums(c)) note = note < padsOf(c) ? note : pmod(note - 36, padsOf(c)); // (a pad's number, or a key from 36: Track::padOfKey)
     const int acc = int(m.p[5]);
     for (int j = 0; j < c.steps; ++j) {
         const long g = c.bar * c.steps + j;
@@ -963,7 +964,7 @@ void develop(int word, const MangleCtx& c, NoteList& io, NoteList& tmp) {
     case DW_PEDAL: {
         if (io.n == 0) return;
         if (dr) { // the lowest pad on every beat
-            int pad = 8;
+            int pad = padsOf(c);
             for (int i = 0; i < io.n; ++i) pad = std::min(pad, int(io.e[i].n));
             for (int b = 0; b < K; b += beatSteps(c)) { MNote x; x.t = float(b); x.n = int16_t(pad); x.v = firstVel(); tmp.add(x); }
         } else {
@@ -1351,6 +1352,10 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
                 if (nt.a) x.flags |= MNote::A;
                 if (nt.c == 4) x.flags |= MNote::FILL;
                 if (nt.c == 5) x.flags |= MNote::NOFILL;
+                if (q == 0 && nt.flam > 0 && c.bpm > 0) { // (the light stroke on the step, the note after it)
+                    const float late = float(std::min(.9, double(nt.flam) * c.bpm / 15000 / c.D)); MNote y = x; y.len = late * .9f; y.v = clampVel(float(x.v) * .6f); y.flags &= uint8_t(~MNote::A); out.add(y);
+                    x.t += late; x.len = std::max(.05f, x.len - late); x.u = -1; x.flags &= uint8_t(~MNote::G);
+                }
                 out.add(x);
             }
         }

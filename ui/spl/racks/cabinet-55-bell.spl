@@ -10,7 +10,7 @@ use "cabinet-systems"
 
 track.select t=1
 let r = rack("CABINET 55 BELL")
-style(r, "east")
+style(r, "cabinet")
 let c = cabinet55(r, 6)
 
 # the key and a fifth up, their sines, into the mixer

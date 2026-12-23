@@ -1,0 +1,12 @@
+# WALNUT BASS: 32' square under two at 16', a little apart. The filter shuts in half a second.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut.spl
+# @icon T_OSC
+# @title Walnut
+# @about Three oscillators at once into a ladder: the wooden machine's own bass.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT"), {range1: 1, wave1: 3, range2: 2, wave2: 4, freq2: -0.07, range3: 2, wave3: 2, freq3: 0.06, vol1: 1, vol2: 0.65, vol3: 0.65, cutoff: 110, emphasis: 0, contour: 0.28, keys: 3, attack: 0.006, decay: 1.1, sustain: 0, loud_attack: 0.001, loud_decay: 2.4, loud_sustain: 1, let_go: 0})
+patch.value key="gain" value=-2.90
+pattern.len value=16
+note.add notes=acid(36, "0 . 0 12 . 0 . 10 0 . 3 0 . 5 7 10")

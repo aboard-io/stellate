@@ -324,7 +324,7 @@ interface S88Model {
   routeUnit(dst: string | number): RouteUnit;
   lfo(o?: Init): Lfo;
   route(o?: Init): Route;
-  DEFAULTS: { patch: Patch; op: Operator; lfo: Lfo; track: { level: number; pan: number; sends: number[]; groove: number; human: number; div: number } };
+  DEFAULTS: { patch: Patch; op: Operator; lfo: Lfo; track: { level: number; pan: number; sends: number[]; groove: number; human: number; shuffle: number; div: number } };
 
   // samples and wavetables
   samples: Sample[];
@@ -369,6 +369,14 @@ interface S88Model {
   pattern(name: string, len: number, notes: number[][], lanes?: Lane[] | { dst: number; vals: number[] } | null): Pattern;
   newPattern(name: string, len?: number): Pattern;
   COLORS: string[];
+  MIN_PADS: number;
+  MAX_PADS: number;
+  /** how many pads a drum track's kit has (8 to 16) */
+  padsOf(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined): number;
+  /** the pad (from 0) a pattern's note plays: the note mod the kit's length */
+  padOf(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined, note: number): number;
+  /** the pad (from 0) a key plays: counted from C1 (36), or from `first` */
+  padOfKey(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined, key: number, first?: number): number;
   newTrack(i: number, o?: Init): Track & { patch: Patch };
   newId(): string;
   SONG_DEFAULTS(): {

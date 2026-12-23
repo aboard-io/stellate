@@ -353,7 +353,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     if (P.chip.on) chipNoteOn(v.chip);
     if (v.pitch != v.pitchTarget) ++rt.glides;
     if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
-    v.accent = (flags & NOTE_ACCENT) != 0;
+    v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (layer ? 0.f : rt.accRun - 1)) : 0.f;
     v.menv = 0;
@@ -418,7 +418,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.age * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
         switch (program) {
         case Kernel::PCM: {
-            int& rr = rt.rr[std::max(0, v.pad) & 7][i];
+            int& rr = rt.rr[std::max(0, v.pad) & (maxPads - 1)][i];
             // a chop the operator carries is of one recording: that sample, no zones or round robins (section 31)
             const bool chopped = o.nsl > 0 && o.slice != -1;
             const int smp = chopped ? o.sample : bank.pick(o.sample, note, vel, o.rrMode, rr, rnd(t));
@@ -495,7 +495,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             }
             break;
         }
-        case Kernel::Drum: s.dr.start(rnd(t)); break;
+        case Kernel::Drum: s.dr.start(rnd(t), double(sampleClock + uint64_t(std::max(0, blockPos))) / sr); break;
         case Kernel::Choir: if (voiceOp < 0) voiceOp = i; s.mt = 0; break; // (mt: the vowel square's path, from the note)
         case Kernel::Model: case Kernel::Graph:
             kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos)));
@@ -606,6 +606,26 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
     if (v.hold < 0) for (int j = nCarried; j < v.nsegs; ++j) if (v.segs[j].kind == 'G' || v.segs[j].kind == 'S' || v.segs[j].kind == 'N') v.hold = j;
 }
 
+int Engine::keyOf(const Voice& v, const Patch& P) {
+    int k = v.stack[std::max(0, v.nstack - 1)];
+    if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) k = P.priority == KP_LOW ? std::min(k, v.stack[j]) : std::max(k, v.stack[j]);
+    return k;
+}
+bool Engine::keeps(const Voice& v, const Patch& P, int snd) const {
+    if (!P.keep || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
+    for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
+    return false;
+}
+// the glide, the keys and the marks are a slur's; the envelopes begin again from where they are
+void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
+    retarget(v, note, vel, P, flags, glide);
+    v.struck = true; v.fresh = true; v.mst = 1;
+    for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) v.ops[i].st = 1;
+    TrackRt& rt = trk[size_t(v.t)];
+    v.age = ++ageCount; rt.newestAge = v.age;
+    rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
+}
+
 void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
@@ -628,7 +648,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (!v.held) v.nstack = 0;
     if (v.nstack < 16) v.stack[v.nstack++] = note;
     else { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); v.stack[15] = note; }
-    v.accent = (flags & NOTE_ACCENT) != 0;
+    v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;
     // a slide holds the gate: a voice the sequencer just let go of carries on where it was
@@ -1134,7 +1154,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         }
         if (anyV && allDone) v.spDone = true;
     }
-    const float accGain = 1 + (v.accent ? 0.6f * clampf(v.accAmt, 0, 1.5f) : 0.f);
+    const bool circuit = drums && P.ops[0].type == OP_DRUM; // (a drum's circuit is struck harder by an accent: its loudness is its own)
+    const float accGain = 1 + (v.accent && !circuit ? 0.6f * clampf(v.accAmt, 0, 1.5f) : 0.f);
     const float vlev = P.level / 100 * vol * accGain * (cOn && P.chip.mac[MAC_VOL].n > 0 ? CHIP_VOL[cs.vol] : 1.f); // (section 63: the VOL macro, 4-bit steps)
     b.vlev = vlev; // the track's level, pan and mute: its strip (Process.cpp)
     // the DAC: bits (and AGE wearing them down) and the rate it runs at
@@ -1363,6 +1384,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             d.snap = o.snap / 100;
             d.decay = o.env.d / 400 * envK;
             d.accent = v.accent ? clampf(v.accAmt, 0, 1) : 0.f;
+            if (drums && v.pad >= 0 && tr.genT) { // PAD n TUNE, TONE, SNAP, DECAY: a lane's value or none, and the routes, on top of its own
+                const int at = padDrumDest(v.pad);
+                float x[4];
+                for (int q = 0; q < 4; ++q) {
+                    const DestDef& D = dests()[size_t(at + q)];
+                    const float ln = rt.glane[size_t(at + q)];
+                    x[q] = clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : 0.f, rt.txN[size_t(at + q)]), D.lo, D.hi);
+                }
+                if (x[0] != 0) d.tune *= s88m::pow(2.f, x[0] / 12);
+                if (x[1] != 0) d.tone = clampf((o.pos + tpos + x[1]) / 127, 0, 1);
+                if (x[2] != 0) d.snap = clampf((o.snap + x[2]) / 100, 0, 1);
+                if (x[3] != 0) d.decay *= s88m::pow(2.f, x[3] * 3 / 100);
+            }
             break;
         }
         case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model: {

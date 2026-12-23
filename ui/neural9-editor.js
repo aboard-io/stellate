@@ -797,7 +797,7 @@ function mount(root,host){
     state.capture=!state.capture;host.refresh();
   },!!state.capture);
   button(bar,'Audition',host.audition,true,'play');
-  if(drums)tr.kit.slice(0,8).forEach((k,i)=>button(root.querySelector('.n9-pads'),k.name||'Pad',()=>{
+  if(drums)tr.kit.slice(0,16).forEach((k,i)=>button(root.querySelector('.n9-pads'),k.name||'Pad',()=>{
     state.op=0;state.link=null;host.action('snd_select_pad',i,{pad:i});
   },pad===i));
   if(!active(p.ops[state.op]))state.op=Math.max(0,p.ops.findIndex(active));

@@ -1,0 +1,12 @@
+# FIELD CASE SIGNALS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/field-case-signals.spl
+# @icon T_OSC
+# @title Field Case Signals
+# @about The sampler picks a note from the noise at every tick: a machine thinking.
+use "classics"
+
+track.select t=1
+fieldcase(rack("FIELD CASE SIGNALS"), {freq1: 500, freq2: 6, low2: 1, freq3: 700, fm1_sh: 0.62, vcf_square: 0.8, vcf_saw: 0, vcf_env: 0.3, cutoff: 900, resonance: 0.42, clocked: 1, rate: 7, sample: 0.9, noise: 0.75, attack: 0.001, decay: 0.35, sustain: 0, let_go: 0.2, rise: 0.001, fall: 0.16, colour: 0.5, spring_l: 0.25, spring_r: 0.25}, [])
+patch.value key="gain" value=-0.60
+pattern.len value=16
+note.add notes=acid(60, "0 - - - - - - - - - - - - - - -")

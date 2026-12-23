@@ -46,7 +46,7 @@ function automation(s, from, to, tools) {
     else if (mod === 'bus') { if (!s.groups || !s.groups[k]) continue; path = ['groups', k, pid === 'bus_pan' ? 'pan' : 'level']; }
     else if (mod === 'send') { if (!s.fx || !s.fx[k]) continue; path = ['fx', k, pid === 'send_feed' ? 'feed' : 'ret']; }
     else if (!tr) continue;
-    else if (tr.mode === 3 && pad != null && pad >= 0 && pad < 8 && def.padPath) path = ['tracks', track, 'kit', pad | 0, ...def.padPath];
+    else if (tr.mode === 3 && pad != null && pad >= 0 && pad < 16 && def.padPath) path = ['tracks', track, 'kit', pad | 0, ...def.padPath];
     else if (tr.mode !== 3 && def.opPath) path = ['tracks', track, 'patch', ...def.opPath];
     else if ((index = tools.engineParam(track | 0, pid)) < 0) continue;
     const half = mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1;

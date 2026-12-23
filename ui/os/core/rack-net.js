@@ -42,7 +42,7 @@ const add = (g, a) => {
   if (u.name === 'nest' && !a.config) { m.p = { patch: clamp(a.patch | 0, 0, U().library.length - 1) }; }
   for (const i of u.in) {
     // (a force or a sound comes in by a cord; anything else has a knob as well)
-    const plain = /^(in|push|phase|sync)$/.test(i.name), label = i.name.toUpperCase(), n = node('i_' + i.name.replace(/\W/g, ''), 'MODEL IN', { ins: { in: label }, ...(plain ? {} : { knobs: { v: label } }) });
+    const plain = /^(in|push|phase|sync)$|_in$/.test(i.name), label = i.name.replace(/_in$/, '').toUpperCase(), n = node('i_' + i.name.replace(/\W/g, ''), 'MODEL IN', { ins: { in: label }, ...(plain ? {} : { knobs: { v: label } }) });
     n.port = i.name; n.p = { v: i.def }; if (plain) continue;
     const pct = i.unit === '' && i.lo >= -1 && i.hi <= 1, [unit, scale] = pct ? ['%', 100] : SHOWN[i.unit] || [i.unit.length < 5 && !i.unit.includes('/') ? i.unit : '', 1];
     n.dial = { v: { unit, low: round(i.lo * scale), high: round(i.hi * scale), curve: i.log ? 'log' : 'lin' } };

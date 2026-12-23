@@ -101,6 +101,10 @@ function trackField(id,label,tip) {
 /** @type {Record<string, SoundField>} */
 const PF = {
   glide: ['GLIDE', 0, 1000, 0, C.fmt.ms, 'Glide time'], glideMode: ['WHEN', 0, 2, 0, null, 'Glide always, on overlapping notes, or on notes marked slide'],
+  gain: ['TRIM', -24, 24, 0, null, 'Decibels that bring this sound level with the others'],
+  keep: ['KEEP', 0, 1, 0, null, 'A new note plays the voice as it stands, with what is still charged in it, and not a fresh one'],
+  priority: ['PRIORITY', 0, 2, 0, null, 'Which held key a MONO track plays'], again: ['AGAIN', 0, 1, 0, null, 'A key played under a held one starts the envelopes again'],
+  voices: ['VOICES', 0, 32, 0, null, 'How many notes a POLY track plays at once, its voices taken in turn. 0 is all of them'],
   accent: ['ACCENT', 0, 100, 50, C.fmt.pct, 'Accent amount: louder, with a sharper filter envelope'], filter: ['FILTER', 0, (M.FILTERS || []).length - 1 || 6, 1, null, 'Filter type'], fshape: ['SHAPE', 0, 127, 64, null, 'What it does is the filter type\'s'], cut: trackField('cutoff','CUT','Cutoff'),
   res: trackField('res','RES','Resonance'), fenv: trackField('env','ENV','Filter envelope amount'), drive: trackField('drive','DRIVE','Drive into the filter'),
   keytrack: ['KEY', 0, 100, 30, C.fmt.pct, 'Filter key tracking'], level: ['LEVEL', 0, 100, 90, null, 'Voice level'], width: ['WIDE', 0, 100, 30, C.fmt.pct, 'Stereo width'],
@@ -115,7 +119,7 @@ const PF = {
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** the voice settings that are one of a few: their choices @type {Record<string, () => any[]>} */
-const PF_CHOICES = { filter: () => D.filterOpts(), glideMode: () => D.GLIDE_MODES, panMode: () => M.PANMODES || ['CENTRE'], rate: () => D.DAC_RATES, law: () => D.DAC_LAWS };
+const PF_CHOICES = { filter: () => D.filterOpts(), glideMode: () => D.GLIDE_MODES, priority: () => ['LAST KEY', 'LOWEST KEY', 'HIGHEST KEY'], panMode: () => M.PANMODES || ['CENTRE'], rate: () => D.DAC_RATES, law: () => D.DAC_LAWS };
 /** @type {(T: Record<string, SoundField>, key: string) => SoundField} */
 const f = (T, key) => T[key] || [key.toUpperCase(), 0, 100, 0, null, key];
 // a field's widget options, its value from the song
@@ -186,9 +190,9 @@ C.defs('sound', [
     run: (c, a) => L.saveUser('patches', a.value, { name: a.value, cat: c.drum ? 'DRUM' : 'USER', patch: A.clone(Object.assign({}, patchOf(c), { name: a.value })) }).then(() => { Host.say('Saved ' + a.value + ' as a user preset'); return null; }) },
   { id: 'menu.trackKind', args: { open: 'fn?' }, label: 'KIND', noIcon: 'a word', tip: 'What kind of track this is: POLY, MONO, DRUMS or AUDIO', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'track.mode', args: { v: 'int' }, label: 'TRACK KIND', noIcon: 'its label', short: (c, a) => ['POLY', 'MONO', 'DRUMS', 'AUDIO'][a.v], icon: (c, a) => ['mPOLY', 'mMONO', 'mDRUMS', 'mAUDIO'][a.v], on: (c, a) => c.tr.mode === [0, 1, 3, 4][a.v] || (a.v === 1 && c.tr.mode === 2),
-    tip: (c, a) => ['Poly: up to eight voices', 'Mono: one note at a time, with glide', 'Drums: eight pads, each with its own sound', 'Audio: clips of recorded audio on the bars'][a.v], gen: (c, r) => ({ v: rnd(r, 4) }),
+    tip: (c, a) => ['Poly: up to eight voices', 'Mono: one note at a time, with glide', 'Drums: eight pads or more, each with its own sound', 'Audio: clips of recorded audio on the bars'][a.v], gen: (c, r) => ({ v: rnd(r, 4) }),
     run: (c, a) => { const m = [0, 1, 3, 4][a.v], T = ['tracks', c.t], ops = /** @type {Op[]} */ ([]); if (c.tr.mode === m) return []; if (m === 4 && !Array.isArray(c.tr.clips)) ops.push(O.set(T.concat('clips'), [])); if (m === 3 && !c.tr.kit) ops.push(O.set(T.concat('kit'), A.INIT.kit())); if (m !== 3 && !c.tr.patch) ops.push(O.set(T.concat('patch'), D.initPatch())); /* (a drum track has no patch of its own) */ ops.push(O.set(T.concat('mode'), m)); if (m === 3) ops.push(O.set(T.concat('follow'), 'OFF')); else if ((c.tr.follow || 'OFF') === 'OFF' && c.tr.mode === 3) ops.push(O.set(T.concat('follow'), 'DEGREE')); A.selectPad(0); Host.say(c.tr.name + ' is now ' + D.MODE_NAME(m)); return ops; } },
-  { id: 'sound.pad', args: { pad: 'int' }, label: 'A PAD', icon: 'mDRUMS', when: (c, a) => c.drum && a.pad >= 0 && a.pad < 8, tip: (c, a) => 'Edit pad ' + (a.pad + 1) + ', ' + (((c.tr.kit || [])[a.pad]) || {}).name + ', MIDI note ' + (36 + a.pad), gen: (c, r) => ({ pad: rnd(r, 8) }),
+  { id: 'sound.pad', args: { pad: 'int' }, label: 'A PAD', icon: 'mDRUMS', when: (c, a) => c.drum && a.pad >= 0 && a.pad < M.padsOf(c.tr), tip: (c, a) => 'Edit pad ' + (a.pad + 1) + ', ' + (((c.tr.kit || [])[a.pad]) || {}).name + ', MIDI note ' + (36 + a.pad), gen: (c, r) => ({ pad: rnd(r, M.padsOf(c.tr)) }),
     run: (c, a) => { A.selectPad(a.pad); M.liveNoteOn(c.t, 36 + a.pad, 110); setTimeout(() => M.liveNoteOff(c.t, 36 + a.pad), 150); } },
   { id: 'pop.open', args: { id: 'str' }, label: 'OPEN', icon: 'more16', tip: 'Open', gen: (c, r) => ({ id: ['kind0', 'kind1', 'kind2', 'kind3'][rnd(r, 4)] }), run: (c, a) => { A.popToggle(a.id); } },
   { id: 'pop.close', args: {}, label: 'CLOSE', icon: 'windowClose', when: () => !!U.pop, needs: () => ['pop.open', { id: 'kind' + (U.op | 0) }], tip: 'Close', gen: () => ({}), run: () => { U.pop = null; } },

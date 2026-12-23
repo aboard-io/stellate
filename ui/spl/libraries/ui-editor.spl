@@ -111,7 +111,7 @@ def render_raw_editor(song_d, st, ctx)
     let v_avg = round(v_sum / len(sel))
     let l_avg = round(l_sum / len(sel) * 100) / 100
     let one = pat.notes[sel[0]]
-    let what = len(sel) == 1 ? ((is_drums ? _raw_drum_name(one.n ?? 0) : _raw_note_name(one.n ?? 60)) + " · " + str((one.s ?? 0) + 1)) : (str(len(sel)) + " NOTES")
+    let what = len(sel) == 1 ? ((is_drums ? _raw_pad_row_name(tr, one.n ?? 0) : _raw_note_name(one.n ?? 60)) + " · " + str((one.s ?? 0) + 1)) : (str(len(sel)) + " NOTES")
     if narrow
       push(bar, p_menu("", len(sel) == 1 ? what : "×" + str(len(sel)), "ne_sel", none, true, "blue", "Change what is selected"))
     else
@@ -138,7 +138,7 @@ def render_raw_editor(song_d, st, ctx)
   let key_w = ctx.ne_key_w ?? (is_drums ? 168 : 68)
   let cells_w = plen * step_w
   let grid_w = key_w + cells_w
-  let body_ch = _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, adj_mode, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx.drum_pad_mutes ?? [], ctx.drum_pad_solos ?? [], narrow)
+  let body_ch = _render_editor_grid(ed, tr, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, adj_mode, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx.drum_pad_mutes ?? [], ctx.drum_pad_solos ?? [], narrow)
   let sub_dock = _render_editor_sub_dock(ed, ti, pi, pat, plen, narrow, ctx.sub_types ?? [], ctx.life_lab == true)
   let adj_dock = _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_mode, sel, narrow)
   let modal_ch = [head, toolbar, p_el("div", "ne-body", body_ch)]

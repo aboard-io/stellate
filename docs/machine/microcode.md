@@ -464,7 +464,7 @@ Tested by `tests/west-racks.test.mjs`.
 
 ### 49.12 Colours, drift and the frequency shifter
 
-**Colours.** `style(r, "east")` or `style(r, "west")` gives a rack its panels, knobs and jacks, and a set of colourways to pick from. Each is declared with `design.look`: a name of up to 12 letters, its style, and a map of colours such as `{plate: "#141518", ink: "#f2f1ea", knob: "silver"}`. A rack keeps the last eight.
+**Colours.** `style(r, "east")`, `style(r, "west")` or `style(r, "cabinet")` gives a rack its panels, knobs and jacks, and a set of colourways to pick from. Each is declared with `design.look`: a name of up to 12 letters, its style, and a map of colours such as `{plate: "#141518", ink: "#f2f1ea", metal: "satin", case: "#5a3822"}`. `metal` is the finish of the plate: `brushed`, `satin` or `wrinkle`. A rack keeps the last eight.
 
 **Drift.** The DRIFT node has a mode for an old oscillator. Each note starts a little off, by its own amount, and heads for a new place every two seconds.
 

@@ -18,7 +18,7 @@ constexpr int MAX_PATS = 64, MAX_SOUNDS = Track::maxSounds;
 int gcdi(int a, int b) { return b ? gcdi(b, a % b) : a; }
 int lcmi(int a, int b) { return a / gcdi(a, b) * b; }
 double round1(double x) { return std::floor(x * 10 + 0.5) / 10; } // (JavaScript's Math.round)
-int pmod8(int n) { return ((n % 8) + 8) % 8; }
+int pmod(int n, int m) { return ((n % m) + m) % m; }
 Json* mut(Json& j, const char* k) { return j.find(k); }
 void erase(Json& o, const std::string& key) {
     auto& m = o.members();
@@ -70,11 +70,12 @@ struct Folder {
         p.set("gain", round1(std::clamp(p["gain"].num(0) + d, -24.0, 24.0)));
     }
     static double dB(double lb, double la) { return 20 * s88m::log10(std::max(0.1, lb) / std::max(0.1, la)); }
+    int kitLen(int t) { return std::clamp(int(tr(t)["kit"].size()), minPads, maxPads); } // (Track::pads, of a track with no sounds)
     std::vector<int> padsOf(int t) {
         std::set<int> u;
         for (const auto& p : pats(t).items()) {
-            for (const auto& x : p["notes"].items()) u.insert(pmod8(x["n"].integer(0)));
-            for (const auto& v : p["subs"].items()) for (const auto& vr : v["vars"].items()) for (const auto& x : vr["notes"].items()) u.insert(pmod8(x["n"].integer(0)));
+            for (const auto& x : p["notes"].items()) u.insert(pmod(x["n"].integer(0), kitLen(t)));
+            for (const auto& v : p["subs"].items()) for (const auto& vr : v["vars"].items()) for (const auto& x : vr["notes"].items()) u.insert(pmod(x["n"].integer(0), kitLen(t)));
         }
         return std::vector<int>(u.begin(), u.end());
     }
@@ -138,7 +139,7 @@ struct Folder {
         }
         const std::vector<int> pa = padsOf(a), pb = padsOf(b);
         std::vector<int> free;
-        for (int k = 0; k < 8; ++k) if (std::find(pa.begin(), pa.end(), k) == pa.end()) free.push_back(k);
+        for (int k = 0; k < kitLen(a); ++k) if (std::find(pa.begin(), pa.end(), k) == pa.end()) free.push_back(k);
         if (pb.size() > free.size()) return false;
         for (size_t i = 0; i < pb.size(); ++i) plan.map[pb[i]] = free[i];
         const std::set<int> U = used();
@@ -164,6 +165,7 @@ struct Folder {
         const double d = dB(level(b), level(a));
         Json B = tr(b);
         Json& A = tr(a);
+        const int nb = kitLen(b);
         std::set<int> chokes;
         for (const auto& p : A["kit"].items()) if (p["choke"].integer(0) > 0) chokes.insert(p["choke"].integer(0));
         std::map<int, int> chokeMap;
@@ -178,7 +180,7 @@ struct Folder {
             }
             if (kit != nullptr && size_t(to) < kit->size()) kit->at(size_t(to)) = p;
         }
-        auto remap = [&](const Json& x) { Json y = x; y.set("n", plan.map.at(pmod8(x["n"].integer(0)))); return y; };
+        auto remap = [&](const Json& x) { Json y = x; y.set("n", plan.map.at(pmod(x["n"].integer(0), nb))); return y; };
         for (const auto& [qa, qb] : plan.combos) {
             const Json& P = B["patterns"][size_t(qb)];
             if (qa < 0) {
@@ -189,7 +191,7 @@ struct Folder {
                 if (Json* ms = mut(q, "mangles"))
                     for (auto& m : ms->items())
                         if (Json* mp = mut(m, "p"); mp != nullptr && (*mp)["note"].isNumber()) {
-                            const auto it = plan.map.find(pmod8((*mp)["note"].integer(0)));
+                            const auto it = plan.map.find(pmod((*mp)["note"].integer(0), nb));
                             if (it != plan.map.end()) mp->set("note", it->second);
                         }
                 q.set("name", upto(P["name"].str("B"), 16));

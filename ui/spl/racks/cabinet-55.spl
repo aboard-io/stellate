@@ -12,7 +12,7 @@ use "cabinet-systems"
 
 track.select t=1
 let r = rack("CABINET 55")
-style(r, "east")
+style(r, "cabinet")
 let pan = panel(r, ["SHAPE"], [])
 design.control k=0 label="Ribbon" group="Controllers" unit="%" tip="Slide the ribbon to bend every oscillator up or down."
 let c = cabinet55(r, 6)

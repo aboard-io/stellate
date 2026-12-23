@@ -346,7 +346,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     for (size_t q = 0; q < 8; ++q) if (ins["fir"][q].isNumber()) is.fir[q] = int8_t(std::clamp(ins["fir"][q].integer(0), -128, 127)); // (FIR ECHO's OWN taps)
     is.on = inum(ins, "on", 1) ? 1 : 0;
     is.key = std::clamp(inum(ins, "key", -1), -1, numTracks - 1);
-    is.keyPad = std::clamp(inum(ins, "keyPad", -1), -1, 7);
+    is.keyPad = std::clamp(inum(ins, "keyPad", -1), -1, maxPads - 1);
     is.keyHp = clampf(num(ins, "keyHp", 0), 0, 127);
     is.prog = std::clamp(inum(ins, "prog", -1), -1, 255);
     if (is.type == INS_USER && ins["net"].isString()) is.net = std::make_shared<const std::string>(ins["net"].str());
@@ -647,7 +647,7 @@ NoteEv noteFrom(const Json& j) {
         n.p = inum(j, "p", 100); n.c = inum(j, "c", 0); n.r = std::max(1, inum(j, "r", 1)); n.o = num(j, "o", 0);
         n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0;
     }
-    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); }
+    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); n.flam = std::clamp(num(j, "f", 0), 0.f, 60.f); }
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
     if (n.l <= 0) n.l = 1;
@@ -793,7 +793,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
     Pattern p;
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
-    if (drums) for (size_t i = 0; i < 8 && i < j["padSteps"].size(); ++i)
+    if (drums) for (size_t i = 0; i < size_t(maxPads) && i < j["padSteps"].size(); ++i)
         p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
     std::vector<const Json*> from; // (each note as written, for the SUBs' lines and groups)
     for (const auto& n : j["notes"].items()) {
@@ -1277,6 +1277,10 @@ Patch patchFromJson(const Json& j) {
         p.menv = envFrom(j["menv"], Env { 5, 300, 0, 300 });
         p.glide = std::max(0.f, num(j, "glide", 0));
         p.glideMode = std::clamp(inum(j, "glideMode", GM_ALWAYS), 0, 2);
+        p.keep = std::clamp(inum(j, "keep", 0), 0, 1);
+        p.priority = std::clamp(inum(j, "priority", KP_LAST), 0, 2);
+        p.again = std::clamp(inum(j, "again", 0), 0, 1);
+        p.voices = std::clamp(inum(j, "voices", 0), 0, numVoices);
         p.accent = clampf(num(j, "accent", 50), 0, 100);
         p.panMode = std::clamp(inum(j, "panMode", 0), 0, 3);
         p.width = num(j, "width", 30);
@@ -1612,20 +1616,23 @@ int fxTypeIndex(const std::string& name) {
 
 namespace {
 // a track's patch and kit (songFromJson, and an edit to a patch alone: patchesFromJson)
-void readKit(std::vector<Patch>& kit, const Patch& patch, const Json& kj) {
+void readKit(std::vector<Patch>& kit, const Patch& patch, const Json& kj, int pads) {
     kit.clear();
     if (kj.isArray())
         for (const auto& pj : kj.items()) kit.push_back(patchFromJson(pj));
-    while (kit.size() < 8) { // a drum track without a kit plays its patch on every pad
+    while (kit.size() < size_t(pads)) { // a drum track without a kit plays its patch on every pad
         Patch p = patch;
         p.note = 36 + int(kit.size());
         kit.push_back(p);
     }
-    kit.resize(8);
+    kit.resize(size_t(pads));
 }
 void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale, int slots) { // slots: song.limits', 0 free
     tr.patch = patchFromJson(tj["patch"]);
-    readKit(tr.kit, tr.patch, tj["kit"]);
+    // the kit's length: its longest kit's (its own, its sounds'), so a note plays the same pad whichever of them sounds
+    int pads = std::clamp(int(tj["kit"].size()), minPads, maxPads);
+    if (tr.mode == MODE_DRUMS) for (const auto& pj : tj["sounds"].items()) if (pj["kit"].isArray()) pads = std::clamp(int(pj["kit"].size()), pads, maxPads);
+    readKit(tr.kit, tr.patch, tj["kit"], pads);
     // sounds (section 22): a patch, or on a drum track a kit (its patch the first pad's, as a kit preset's)
     tr.sounds.clear();
     for (const auto& pj : tj["sounds"].items()) {
@@ -1633,7 +1640,7 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
         Track::Sound g;
         g.name = pj["name"].str("SOUND");
         g.patch = pj["patch"].isObject() ? patchFromJson(pj["patch"]) : tr.patch;
-        if (tr.mode == MODE_DRUMS && pj["kit"].isArray()) readKit(g.kit, g.patch, pj["kit"]);
+        if (tr.mode == MODE_DRUMS && pj["kit"].isArray()) readKit(g.kit, g.patch, pj["kit"], pads);
         else g.kit = tr.kit;
         tr.sounds.push_back(std::move(g));
     }
@@ -1650,7 +1657,7 @@ void trackBases(Track& tr) {
     tr.baseLevel = tr.level; tr.basePan = tr.pan; tr.baseDecay = tr.decay;
     for (int k = 0; k < 3; ++k) tr.baseSends[k] = tr.sends[k];
     for (int g = 0; g <= int(tr.sounds.size()); ++g)
-        for (int k = 0; k < 9; ++k) {
+        for (int k = 0; k <= tr.pads(); ++k) {
             const Patch& P = k == 0 ? tr.sound(g) : tr.kitOf(g)[size_t(k - 1)];
             Track::Base& b = tr.basesOf(g)[k];
             for (int o = 0; o < numOps; ++o) { b.d[o] = P.ops[size_t(o)].env.d; b.r[o] = P.ops[size_t(o)].env.r; }
@@ -1800,14 +1807,15 @@ Song songFromJson(const Json& j0) {
         for (int k = 0; k < 3; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
         tr.mute = inum(tj, "mute", 0);
         tr.solo = inum(tj, "solo", 0);
-        tr.padMute = inum(tj, "padMute", 0) & 255;
-        tr.padSolo = inum(tj, "padSolo", 0) & 255;
+        tr.padMute = inum(tj, "padMute", 0) & 0xFFFF;
+        tr.padSolo = inum(tj, "padSolo", 0) & 0xFFFF;
         for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
         if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
         tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
         tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
         tr.groove = num(tj, "groove", 0);
         tr.human = num(tj, "human", 0);
+        tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);
         tr.freeClock = tj["clock"].str("RESET") == "FREE";
         tr.midiCh = t < s.nTracks ? std::clamp(inum(tj, "midiCh", t + 1), 0, 16) : 0; // an empty slot claims no channel
         tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
@@ -1989,7 +1997,7 @@ Song songFromJson(const Json& j0) {
         for (int t = 0; t < s.nTracks; ++t) {
             const int p = sc["pats"][size_t(t)].isNumber() ? sc["pats"][size_t(t)].integer(-1) : -1;
             c.pats[t] = p >= 0 && p < int(s.tracks[size_t(t)].patterns.size()) ? p : -1;
-            c.padMute[t] = uint8_t(sc["padMute"][size_t(t)].isNumber() ? sc["padMute"][size_t(t)].integer(0) & 255 : 0);
+            c.padMute[t] = uint16_t(sc["padMute"][size_t(t)].isNumber() ? sc["padMute"][size_t(t)].integer(0) & 0xFFFF : 0);
         }
         const std::string pid = sc["prog"].str("");
         for (size_t k = 0; k < s.progs.size(); ++k) if (!pid.empty() && s.progs[k].id == pid) c.prog = int(k);
@@ -2198,7 +2206,7 @@ void applyDecay(Track& t) { applyDecayValue(t, t.decay); }
 void applyDecayValue(Track& t, float decay) {
     const float mul = s88m::pow(2.f, (clampf(decay, 0, 100) - 50) / 25);
     for (int g = 0; g <= int(t.sounds.size()); ++g)
-    for (int k = 0; k < 9; ++k) {
+    for (int k = 0; k <= t.pads(); ++k) {
         Patch& P = k == 0 ? t.sound(g) : t.kitOf(g)[size_t(k - 1)];
         const Track::Base& b = t.basesOf(g)[k];
         // shorter: the decay and release scale down and the sustain comes down with them (or a held or drum
@@ -2220,7 +2228,7 @@ void applyDrumMacros(Track& t) { // the track's DRIVE and ENV move every pad fro
     if (t.mode != MODE_DRUMS) return;
     const float dd = t.patch.drive - t.base[0].drive, de = t.patch.fenv - t.base[0].fenv;
     for (int g = 0; g <= int(t.sounds.size()); ++g)
-        for (int k = 0; k < 8; ++k) {
+        for (int k = 0; k < t.pads(); ++k) {
             Patch& P = t.kitOf(g)[size_t(k)];
             const Track::Base* B = t.basesOf(g);
             P.drive = clampf(B[k + 1].drive + dd, 0, 127);

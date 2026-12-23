@@ -39,6 +39,7 @@ constexpr double PI = 3.14159265358979323846;
 #define S88_TRACKS 16
 #endif
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
+constexpr int minPads = 8, maxPads = 16; // a DRUMS track's kit: 8 pads, or as many as 16 (a pad is a voice, so maxPads <= numVoices)
 static_assert(numTracks >= 8 && numTracks <= 32, "bit masks over the tracks are ints");
 constexpr int numFx = 3;
 
@@ -73,7 +74,8 @@ constexpr int numPartials = 16; // ADDITIVE: the drawn partials' amplitudes, 0..
 
 enum PdShape { PD_SAW, PD_SQUARE, PD_PULSE, PD_DOUBLESINE, PD_SAWPULSE, PD_RESO1, PD_RESO2, PD_RESO3, PD_COUNT };
 enum PluckExcite { PL_NOISE, PL_SOFT, PL_PICK, PL_BOWED, PL_COUNT };
-enum DrumModel { DR_KICK808, DR_KICK909, DR_SNARE808, DR_SNARE909, DR_TOM, DR_CONGA, DR_RIM, DR_CLAP, DR_CLOSEDHAT, DR_OPENHAT, DR_CYMBAL, DR_COWBELL, DR_COUNT };
+enum DrumModel { DR_KICK808, DR_KICK909, DR_SNARE808, DR_SNARE909, DR_TOM, DR_CONGA, DR_RIM, DR_CLAP, DR_CLOSEDHAT, DR_OPENHAT, DR_CYMBAL, DR_COWBELL,
+    DR_CLAVES, DR_MARACAS, DR_TOM909, DR_RIM909, DR_CLAP909, DR_HAT909, DR_OPEN909, DR_CRASH, DR_RIDE, DR_COUNT };
 // the singers (spec section 21, "Voice types"): the classic four, ROBOT and WHISPER, then the characters (roadmap 14.3)
 enum VoiceType { VT_BASS, VT_TENOR, VT_ALTO, VT_SOPRANO, VT_ROBOT, VT_WHISPER, VT_CHILD, VT_OLDMAN, VT_OLDWOMAN, VT_GIANT,
                  VT_CHIPMUNK, VT_DIVA, VT_MONK, VT_GHOST, VT_BREATHER, VT_GOBLINS, VT_COCAINE, VT_LUTEFISK, VT_PRIMASOW,
@@ -84,6 +86,7 @@ enum VoiceType { VT_BASS, VT_TENOR, VT_ALTO, VT_SOPRANO, VT_ROBOT, VT_WHISPER, V
                  VT_FLAMENCO, VT_BLUESMOAN, VT_LULLABY, VT_AUTOTUNE, VT_COUNT };
 enum Harmony { HM_UNISON, HM_OCTAVES, HM_FIFTHS, HM_TRIAD, HM_SPREAD, HM_COUNT };
 enum GlideMode { GM_ALWAYS, GM_LEGATO, GM_SLIDE };
+enum KeyPriority { KP_LAST, KP_LOW, KP_HIGH };
 enum TrackMode { MODE_POLY, MODE_MONO, MODE_DRUMS = 3, MODE_AUDIO = 4 }; // (2 is not used). AUDIO: clips on the song's bars (section 44)
 // PARAPHONIC (section 65), a POLY track's voicing: OFF (a voice a key, each its own filter and envelopes), PARA (an
 // oscillator a key, every key through one filter, one amp envelope and one VCA), DIVIDE (PARA with every key's pitch
@@ -439,7 +442,7 @@ struct Driver {
 
 // key, keyPad, keyHp (section 35, the MXA-88 desk): what a COMPRESSOR or NOISE GATE listens to (key is the VOCODER's modulator too, section 37). key -1 the track itself,
 // 0..7 another track's voices (before its inserts, EQ and fader; heard muted too: a silent key track is a trick of the
-// trade); keyPad -1 the whole track, 0..7 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
+// trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
 struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
@@ -495,6 +498,10 @@ struct Patch {
     float glide = 0;    // ms
     int glideMode = GM_ALWAYS;
     float accent = 50;  // what an accented note does, 0..100
+    // THE CLASSICS (docs/CLASSICS.md): keep, a voice still sounding is played again as it stands and not made anew, so what
+    // is charged in it stays charged; priority, which held key a MONO track plays; again, a key under a held one starts
+    // the envelopes too; voices, how many a POLY track has, taken in turn (0: all of them)
+    int keep = 0, priority = KP_LAST, again = 0, voices = 0;
     int micPair=0, micPattern=1;
     float micLX=27, micLY=62, micRX=73, micRY=62, micHeight=32;
     float board = 0, sympathy = 0, hammerNoise = 0; // shared body and open strings, percent
@@ -537,8 +544,9 @@ Algo algoOf(const Patch& p);
 constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
+// flam (JSON "f"): struck twice, a light stroke on the step and the note itself so many ms after it, at any tempo
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -678,8 +686,8 @@ struct Sub {
 };
 struct Pattern {
     // Zero follows the kit. Positive lengths use the same uninterrupted section clock.
-    uint16_t padSteps[8] = {};
-    int loopSteps(int pad) const { return unsigned(pad) < 8 && padSteps[pad] ? padSteps[pad] : len; }
+    uint16_t padSteps[maxPads] = {};
+    int loopSteps(int pad) const { return unsigned(pad) < unsigned(maxPads) && padSteps[pad] ? padSteps[pad] : len; }
     std::string name; int len = 16; std::vector<NoteEv> notes; std::vector<MangleDef> mangles; std::vector<LaneDef> lanes; std::vector<Sub> subs;
     std::vector<std::string> w, ph; // each note's syllable and its own phonemes (note.w, note.ph: Words.h)
     std::vector<int16_t> sung;      // its syllables (Track::words) in the order they are sung: live notes sing them in turn
@@ -689,7 +697,7 @@ struct Pattern {
 // Song version 3: scenes (which pattern each track plays, -1 silent, and the chord sequence under them) placed in order
 // by sections; chord sequences
 // padMute: per track, the drum pads the scene drops (bit n: pad n silent; 0 for every other track and for a scene without)
-struct Scene { std::string id, name; int pats[numTracks]; int prog = -1; uint8_t padMute[numTracks] = {}; Scene() { for (int& p : pats) p = -1; } };
+struct Scene { std::string id, name; int pats[numTracks]; int prog = -1; uint16_t padMute[numTracks] = {}; Scene() { for (int& p : pats) p = -1; } };
 // pc: a sound change per track at the section's start (-1 none, 0 the track's own sound, k its sound k)
 // a section's TRANSITION (the transition track, 2026-12-12): the DSP-88 TRANSITION armed as the section starts, run
 // over its last bars into the next (as a pad pressed in it, quant END); tMode -1 none
@@ -727,7 +735,7 @@ struct Track {
     std::string name;
     int mode = MODE_POLY;
     Patch patch;
-    std::vector<Patch> kit; // 8 pads in DRUMS mode
+    std::vector<Patch> kit; // minPads to maxPads pads in DRUMS mode, as many in each of its sounds' kits (readTrackPatch)
     std::string lyric;
     std::vector<NoteExpr> exprs; // its notes' curves (NoteEv::x: Mpe.h)
     std::vector<Word> words;  // what its notes sing (NoteEv::u), prepared for the audio thread
@@ -752,7 +760,7 @@ struct Track {
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
     int cur = 0, div = 1;
-    float groove = 0, human = 0;
+    float groove = 0, human = 0, shuffle = 0; // (shuffle: every second sixteenth late, 100 half a sixteenth, on top of the song's swing)
     bool freeClock = false; // the part's clock at a section (docs/CUBE.md case 3): RESET (false) starts its patterns again, FREE counts on from the song's start
     int midiCh = 1;
     // MIDI out (section 60): the port its notes go to (0 none, 1..4: A..D), on a channel; LOCAL off, it sounds no voice
@@ -779,14 +787,21 @@ struct Track {
     int follow = 1;   // how the notes follow the chords (FOLLOW_NAMES): written against the scene's home chord, moved as it changes
     // as parsed, for the macros (DECAY scales the envelopes; DRIVE and ENV on a drum track move every pad)
     struct Base { float d[4] = {}, r[4] = {}, s[4] = {}, py[4] = {}, md = 300, mr = 300, drive = 0, fenv = 0, cut = 110, res = 10; }; // (py: an FM6 or FM4 operator's TIME, which DECAY moves)
-    Base base[9]; // the patch, then the 8 pads
+    Base base[1 + maxPads]; // the patch, then the pads
     // sounds (section 22): other sounds the track switches to at a section's sound change; sound 0 is patch/kit
-    struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[9]; std::vector<OpLayer> layers; };
+    struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[1 + maxPads]; std::vector<OpLayer> layers; };
     std::vector<Sound> sounds; // sounds 1..n
     static constexpr int maxSounds = 15;
     int soundOk(int p) const { return p > 0 && p <= int(sounds.size()) ? p : 0; }
     const Patch& sound(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].patch : patch; }
     Patch& sound(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].patch : patch; }
+    // which pad a note plays: the one rule (ui/model.js M.padOf and M.padOfKey are the same two lines).
+    //   A pattern's note (and noteOn's) is a pad number from 0, and wraps at the kit's length: pad = note mod pads().
+    //   A key (the screen's, MIDI's) counts from C1, 36: pad = (key - 36) mod pads(). So key 36 is pad 1 of any kit, and
+    //   of a kit of 16, 44 is pad 9 and 51 pad 16; of a kit of 8, 44 is pad 1 again. (A KEY ZONE counts from its LOW key.)
+    int pads() const { return std::clamp(int(kit.size()), minPads, maxPads); }
+    int padOf(int note) const { const int n = pads(); return ((note % n) + n) % n; }
+    int padOfKey(int key, int first = 36) const { return padOf(key - first); }
     const std::vector<Patch>& kitOf(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].kit : kit; }
     std::vector<Patch>& kitOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].kit : kit; }
     Base* basesOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].base : base; }
@@ -839,7 +854,7 @@ inline bool bowedOnly(const Patch& P) {
     return any;
 }
 // the pads a DRUMS track silences live (its padMute, and every pad a solo leaves out); 0 on any other track
-inline int livePadMask(const Track& tr) { return tr.mode != MODE_DRUMS ? 0 : (tr.padMute | (tr.padSolo ? ~tr.padSolo : 0)) & 255; }
+inline int livePadMask(const Track& tr) { return tr.mode != MODE_DRUMS ? 0 : (tr.padMute | (tr.padSolo ? ~tr.padSolo : 0)) & ((1 << tr.pads()) - 1); }
 // a track's routes and lanes to the general destinations: Track::genV, each route's and lane's slot (after patches and patterns)
 void resolveDests(Track& tr);
 // The operators' MANGLE chains (docs/STELLATE88.md 30): the layers of each of the track's patches (its own and its

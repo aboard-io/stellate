@@ -362,7 +362,7 @@ song.prog.text: was "i9 VI III VII", now "i9 VImaj7 III VII"
 song.progs[0].chords[1].q: was "MAJ", now "MAJ7"
 ```
 
-See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.inv`](cmd-chord.md#chord-inv), [Chords and voices](../chords.md).
+See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.inv`](cmd-chord.md#chord-inv), [`chords`](lib-classics.md#chords).
 
 ## chord.remove
 
@@ -551,7 +551,7 @@ song.prog.bars: was 2, now 1
 song.progs[0].chords length: was 4, now 3
 ```
 
-See also: [`chord.add`](cmd-chord.md#chord-add), [`prog.path`](cmd-chord.md#prog-path), [Chords and voices](../chords.md).
+See also: [`chord.add`](cmd-chord.md#chord-add), [`prog.path`](cmd-chord.md#prog-path), [`chords`](lib-classics.md#chords).
 
 ## prog.dup
 

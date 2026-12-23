@@ -198,7 +198,7 @@ void s88SetBlockSampleIdx(int idx) { g_blockSample = idx; }
 
 int Engine::screenNote(int t, int n) const {
     if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return n;
-    return cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? rtmod(n - 36, 8) : n;
+    return cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? cur->song.tracks[size_t(t)].padOfKey(n) : n;
 }
 
 void Engine::runCommand(const Command& c) {
@@ -448,18 +448,18 @@ void Engine::lagMeters(int n) {
     float v[lagK];
     for (int t = 0; t < numTracks; ++t) {
         v[t] = peaks[t];
-        for (int p = 0; p < 8; ++p) v[numTracks + t * 8 + p] = padPeaks[t][p];
-        v[numTracks * 9 + t] = st.mix.dynGr[t];
+        std::copy_n(padPeaks[t], maxPads, &v[numTracks * 2 + t * maxPads]);
+        v[numTracks + t] = st.mix.dynGr[t];
     }
-    for (int g = 0; g < numGroups; ++g) v[numTracks * 10 + g] = st.mix.groupGr[g];
+    for (int g = 0; g < numGroups; ++g) v[numTracks * (2 + maxPads) + g] = st.mix.groupGr[g];
     m->push(sampleClock, n, v);
     for (int t = 0; t < S.nTracks; ++t) {
         const int og = S.outOf(S.tracks[size_t(t)]);
         peaks[t] = m->read(t, pdc.total - (og > 0 ? pdc.groupIn[og - 1] : pdc.total));
-        for (int p = 0; p < 8; ++p) padPeaks[t][p] = m->read(numTracks + t * 8 + p, pdc.total - pdc.padLat[t]);
-        st.mix.dynGr[t] = m->read(numTracks * 9 + t, pdc.total - pdc.trackLat[t]);
+        for (int p = 0; padSplit[t] >> p; ++p) padPeaks[t][p] = m->read(numTracks * 2 + t * maxPads + p, pdc.total - pdc.padLat[t]);
+        st.mix.dynGr[t] = m->read(numTracks + t, pdc.total - pdc.trackLat[t]);
     }
-    for (int g = 0; g < S.nGroups; ++g) st.mix.groupGr[g] = m->read(numTracks * 10 + g, pdc.total - pdc.groupLat[g]);
+    for (int g = 0; g < S.nGroups; ++g) st.mix.groupGr[g] = m->read(numTracks * (2 + maxPads) + g, pdc.total - pdc.groupLat[g]);
 }
 
 void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
@@ -470,7 +470,7 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         const Track& tr = S.tracks[size_t(t)];
         if (tr.mode == MODE_DRUMS) {
             const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
-            for (int p = 0; p < 8 && p < int(kit.size()); ++p) {
+            for (int p = 0; padSplit[t] >> p && p < int(kit.size()); ++p) {
                 const InsertSlot& ps = kit[size_t(p)].strip.insert;
                 if (((padSplit[t] >> p) & 1) && ps.on && !(insHush[t] && ps.type == INS_USER) && pdcPad[t][p].get() != nullptr) pdc.padLat[t] = std::max(pdc.padLat[t], insertLatency(ps, S, sr));
             }
@@ -735,24 +735,24 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     };
     static const int dLevel = destIndex("LEVEL"), dPan = destIndex("PAN"), dSend = destIndex("SEND A"), dEq = destIndex("EQ LOW"), dIns = destIndex("INSERT 1 P1");
     static const int dFeed = destIndex("FEED A"), dWidth = destIndex("TRACK WIDTH"), dFxp = destIndex("FX A P1");
-    static const int dKeyHp = destIndex("INSERT 1 KEY HP"), dPad = destIndex("PAD 1 LEVEL");
+    static const int dKeyHp = destIndex("INSERT 1 KEY HP");
     static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
     static const int dInsHi = destIndex("INSERT 1 P5"); // (spec 73: a USER insert's P5..P16, twelve an insert)
     // ---- the MXA-88 desk (section 35): the keys, taken before anything moves the tracks: a keyed track's voices (its
     // split pads with them), a keyed pad's (a split one's from its own buffer; the rest were caught as they played)
     for (int t = 0; t < S.nTracks; ++t) {
         float* bL = &trackBuf[size_t(t * 2 * maxBlock)];
-        for (int p = 0; p < 8; ++p)
+        for (int p = 0; (padKeyMask[t] & padSplit[t]) >> p; ++p)
             if (((padKeyMask[t] & padSplit[t]) >> p) & 1) {
-                const float* pL = &padBuf[size_t((t * 8 + p) * 2 * maxBlock)];
-                float* k = &keyPadBuf[size_t((t * 8 + p) * maxBlock)];
+                const float* pL = padOut(t, p);
+                float* k = padKey(t, p);
                 for (int i = 0; i < n; ++i) k[i] = (pL[i] + pL[i + maxBlock]) * 0.5f;
             }
         if (!((trackKeyMask >> t) & 1)) continue;
         float* k = &keyBuf[size_t(t * maxBlock)];
         for (int i = 0; i < n; ++i) k[i] = (bL[i] + bL[i + maxBlock]) * 0.5f;
-        for (int p = 0; p < 8; ++p)
-            if ((padSplit[t] >> p) & 1) { const float* pL = &padBuf[size_t((t * 8 + p) * 2 * maxBlock)]; for (int i = 0; i < n; ++i) k[i] += (pL[i] + pL[i + maxBlock]) * 0.5f; }
+        for (int p = 0; padSplit[t] >> p; ++p)
+            if ((padSplit[t] >> p) & 1) { const float* pL = padOut(t, p); for (int i = 0; i < n; ++i) k[i] += (pL[i] + pL[i + maxBlock]) * 0.5f; }
     }
     // the key a slot listens to (nullptr: the track itself, as ever); its own signal when it only high-passes it
     // ---- PDC (section 69): a KEY is the voices as they are, before any insert; the slot that hears it is as late as
@@ -814,22 +814,22 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
-            PdcLine* kitLine = pdc.on ? pdcPad[t][8].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
+            PdcLine* kitLine = pdc.on ? pdcPad[t][maxPads].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
             if (kitLine != nullptr) kitLine->run(aL[t], aR[t], n, pdc.comp ? pdc.padLat[t] : 0);
-            for (int p = 0; p < 8; ++p) {
-                if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrips[t][p].reset(); continue; }
+            for (int p = 0; p < padsMade(t); ++p) {
+                if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrip(t, p).reset(); continue; }
                 const PadStrip& ps = kit[size_t(p)].strip;
-                float* pL = &padBuf[size_t((t * 8 + p) * 2 * maxBlock)];
+                float* pL = padOut(t, p);
                 float* pR = pL + maxBlock;
                 const bool padRuns = ps.insert.type != INS_OFF && ps.insert.on && !(insHush[t] && ps.insert.type == INS_USER);
-                if (padRuns) padIns[t][p].process(ps.insert, pL, pR, n, clk, hash32(S.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, keyOf(ps.insert, pL, pR));
+                if (padRuns) padIn(t, p).process(ps.insert, pL, pR, n, clk, hash32(S.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, keyOf(ps.insert, pL, pR));
                 if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - (padRuns ? insertLatency(ps.insert, S, sr) : 0) : 0);
-                padEqs[t][p].process(ps.eq, pL, pR, n);
+                padEq(t, p).process(ps.eq, pL, pR, n);
                 float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
-                if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, dPad + p * 5 + q, ps5[q]);
+                if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, padStripDest(p) + q, ps5[q]);
                 const float psends[numFx] = { clampf(ps5[2], 0, 100) / 100, clampf(ps5[3], 0, 100) / 100, clampf(ps5[4], 0, 100) / 100 };
-                padStrips[t][p].process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
-                padPeaks[t][p] = std::max(padPeaks[t][p], padStrips[t][p].peak);
+                padStrip(t, p).process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
+                padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
         }
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
@@ -1424,14 +1424,18 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     for (int t = 0; t < S.nTracks; ++t) std::fill_n(&trackBuf[size_t(t * 2 * maxBlock)], 2 * maxBlock, 0.f);
     deskMasks(); // ---- the MXA-88 desk (section 35): the split pads and the keys, their buffers clean
     for (int t = 0; t < S.nTracks; ++t)
-        for (int p = 0; p < 8; ++p) {
-            if ((padSplit[t] >> p) & 1) std::fill_n(&padBuf[size_t((t * 8 + p) * 2 * maxBlock)], 2 * maxBlock, 0.f);
-            if ((padKeyMask[t] >> p) & 1) std::fill_n(&keyPadBuf[size_t((t * 8 + p) * maxBlock)], maxBlock, 0.f);
+        for (int p = 0; (padSplit[t] | padKeyMask[t]) >> p; ++p) {
+            if ((padSplit[t] >> p) & 1) std::fill_n(padOut(t, p), 2 * maxBlock, 0.f);
+            if ((padKeyMask[t] >> p) & 1) std::fill_n(padKey(t, p), maxBlock, 0.f);
         }
     std::fill(groupBuf.begin(), groupBuf.end(), 0.f);
     // each track's converter: its own (Track.dac) or the song's; a change wakes it clean, as either converter
     for (int t = 0; t < numTracks; ++t) {
         const int m = S.tracks[size_t(t)].dac >= 0 ? S.tracks[size_t(t)].dac : S.machine.dac;
+        if (PadMore* q = padMore[t].get(); q != nullptr && q->conv != m) { // (pads 9 to 16: as the track's, or just made)
+            q->conv = m;
+            for (auto& l : q->at) l.conv.setModel(m == DAC_8BIT, m == DAC_8BIT ? &ladders8[t] : &ladders[t]);
+        }
         if (m == convMode[t]) continue;
         convMode[t] = m;
         const bool e8 = m == DAC_8BIT;
@@ -1627,7 +1631,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     st.slots = st.voices = 0;
     st.slotsMax = poolSize();
     for (int t = 0; t < numTracks; ++t) { // (section 35: the pad strips' and the groups' meters)
-        for (int p = 0; p < 8; ++p) { st.mix.padPeak[t][p] = (padSplit[t] >> p) & 1 ? std::max(st.mix.padPeak[t][p] * decay, padPeaks[t][p]) : 0.f; padPeaks[t][p] = 0; }
+        st.mix.pads[t] = t < S.nTracks ? S.tracks[size_t(t)].pads() : minPads;
+        for (int p = 0; p < maxPads; ++p) { st.mix.padPeak[t][p] = (padSplit[t] >> p) & 1 ? std::max(st.mix.padPeak[t][p] * decay, padPeaks[t][p]) : 0.f; padPeaks[t][p] = 0; }
         if (t >= S.nTracks) st.mix.dynGr[t] = 0;
         if (notesOnly || t >= S.nTracks) for (auto& level : st.mix.userLevels[t]) level = {};
     }

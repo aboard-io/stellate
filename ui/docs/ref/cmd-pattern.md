@@ -917,7 +917,7 @@ roll.chord value=1
 
 The song does not change.
 
-See also: [`roll.draw`](cmd-pattern.md#roll-draw), [Chords and voices](../chords.md).
+See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`chords`](lib-classics.md#chords).
 
 ## roll.draw
 
@@ -1156,7 +1156,7 @@ step.slide s=1
 song.tracks[1].patterns[0].notes[1].g: was 0, now 1
 ```
 
-See also: [`step.tie`](cmd-pattern.md#step-tie), [`step.accent`](cmd-pattern.md#step-accent), [An acid line](../acid.md).
+See also: [`step.tie`](cmd-pattern.md#step-tie), [`step.accent`](cmd-pattern.md#step-accent), [`acid`](lib-classics.md#acid).
 
 ## step.tie
 

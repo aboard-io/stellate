@@ -241,9 +241,9 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     const Pattern& p = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
     const double raw = (pos16 - rt.origin) / DIV_STEPS[tr.div], q = quant / 100.0;
     const double near = std::round(raw), at = raw + (near - raw) * q;
-    const int s = rtmod(long(std::round(at)), p.loopSteps(rtmod(n, 8)));
+    const int s = rtmod(long(std::round(at)), p.loopSteps(tr.padOf(n)));
     const int off = int(std::lround((at - std::round(at)) * 100));
-    const int nn = tr.mode == MODE_DRUMS ? rtmod(n, 8) : n;
+    const int nn = tr.mode == MODE_DRUMS ? tr.padOf(n) : n;
     RecordEvent e;
     e.on = true; e.t = t; e.pat = rt.cur; e.s = s; e.n = nn; e.v = vel; e.o = std::clamp(off, -50, 50); e.l = 1;
     records.push(e);
@@ -294,7 +294,7 @@ void Engine::zoneRoute(int src, int key, int vel, KeyRoute& r) const {
         const KeyZone& z = S.zones[size_t(i)];
         if (z.t >= S.nTracks || key < z.lo || key > z.hi || (z.ch != 0 && z.ch != ch)) continue;
         if (vel > 0 && (vel < z.vlo || vel > z.vhi)) continue;
-        const int note = S.tracks[size_t(z.t)].mode == MODE_DRUMS ? rtmod(key - z.lo, 8) : std::clamp(key + z.tr, 0, 127);
+        const int note = S.tracks[size_t(z.t)].mode == MODE_DRUMS ? S.tracks[size_t(z.t)].padOfKey(key, z.lo) : std::clamp(key + z.tr, 0, 127);
         bool have = false;
         for (int k = 0; k < r.n; ++k) have = have || (r.t[k] == z.t && r.note[k] == note);
         if (!have) { r.t[r.n] = int8_t(z.t); r.note[r.n++] = uint8_t(note); }
@@ -308,7 +308,7 @@ void Engine::plainRoute(int src, int key, int fallback, KeyRoute& r) const {
     if (src == 0) { if (fallback >= 0 && fallback < cur->song.nTracks) ts[nt++] = fallback; }
     else nt = channelTracks(src, ts);
     r.n = 0;
-    for (int i = 0; i < nt; ++i) { r.t[r.n] = int8_t(ts[i]); r.note[r.n++] = uint8_t(src == 0 ? screenNote(ts[i], key) : cur->song.tracks[size_t(ts[i])].mode == MODE_DRUMS ? rtmod(key - 36, 8) : key); }
+    for (int i = 0; i < nt; ++i) { r.t[r.n] = int8_t(ts[i]); r.note[r.n++] = uint8_t(src == 0 ? screenNote(ts[i], key) : cur->song.tracks[size_t(ts[i])].mode == MODE_DRUMS ? cur->song.tracks[size_t(ts[i])].padOfKey(key) : key); }
 }
 
 void Engine::keyDown(int src, int key, int vel, int fallback) {

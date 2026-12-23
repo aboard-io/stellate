@@ -1824,6 +1824,90 @@
    "icon": "T_OSC"
   },
   {
+   "id": "field-case-bells",
+   "name": "FIELD CASE BELLS",
+   "path": "spl/racks/field-case-bells.spl",
+   "about": "The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-clang",
+   "name": "FIELD CASE CLANG",
+   "path": "spl/racks/field-case-clang.spl",
+   "about": "One oscillator bends another at the speed of sound, and the filter as well.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-droid",
+   "name": "FIELD CASE DROID",
+   "path": "spl/racks/field-case-droid.spl",
+   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-growl",
+   "name": "FIELD CASE GROWL",
+   "path": "spl/racks/field-case-growl.spl",
+   "about": "A low pulse whose width the noise shakes: a bass with something in its throat.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-lead",
+   "name": "FIELD CASE LEAD",
+   "path": "spl/racks/field-case-lead.spl",
+   "about": "A high solo: two oscillators through the early ladder, the second one out of the mix and shaking the pitch.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-reed",
+   "name": "FIELD CASE REED",
+   "path": "spl/racks/field-case-reed.spl",
+   "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-signals",
+   "name": "FIELD CASE SIGNALS",
+   "path": "spl/racks/field-case-signals.spl",
+   "about": "The sampler picks a note from the noise at every tick: a machine thinking.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-steps",
+   "name": "FIELD CASE STEPS",
+   "path": "spl/racks/field-case-steps.spl",
+   "about": "The sampler plays the keys: a new note at each tick of the clock, slewed, the inverter closing the filter as it rises.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-thud",
+   "name": "FIELD CASE THUD",
+   "path": "spl/racks/field-case-thud.spl",
+   "about": "No oscillator at all: the filter rung by its envelope, a drum with a pitch.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-turns",
+   "name": "FIELD CASE TURNS",
+   "path": "spl/racks/field-case-turns.spl",
+   "about": "The switch gives the filter one oscillator, then the other, a fifth apart, by the clock.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case-weather",
+   "name": "FIELD CASE WEATHER",
+   "path": "spl/racks/field-case-weather.spl",
+   "about": "Pink noise in a filter near singing, moved by a slow drift: the sampler through the lag.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "field-case",
+   "name": "FIELD CASE",
+   "path": "spl/racks/field-case.spl",
+   "about": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "matrix-cabinet-bass",
    "name": "MATRIX BASS",
    "path": "spl/racks/matrix-cabinet-bass.spl",
@@ -1915,10 +1999,227 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-clang",
+   "name": "QUINTET CLANG",
+   "path": "spl/racks/quintet-clang.spl",
+   "about": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-drawbar",
+   "name": "QUINTET DRAWBAR",
+   "path": "spl/racks/quintet-drawbar.spl",
+   "about": "A percussive organ: a square a twelfth up over a triangle.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-fifths",
+   "name": "QUINTET FIFTHS",
+   "path": "spl/racks/quintet-fifths.spl",
+   "about": "Brass again with B a fifth above, so that two keys are four.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-flutes",
+   "name": "QUINTET FLUTES",
+   "path": "spl/racks/quintet-flutes.spl",
+   "about": "A breathy pipe, its filter shaken by a slow oscillator B.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-glass",
+   "name": "QUINTET GLASS",
+   "path": "spl/racks/quintet-glass.spl",
+   "about": "No oscillator heard: the filter sings, and B rings it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-haze",
+   "name": "QUINTET HAZE",
+   "path": "spl/racks/quintet-haze.spl",
+   "about": "A slow pad through the older filter, no two voices quite in tune.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-knock",
+   "name": "QUINTET KNOCK",
+   "path": "spl/racks/quintet-knock.spl",
+   "about": "A short round bass from the older filter, driven.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-octaves",
+   "name": "QUINTET OCTAVES",
+   "path": "spl/racks/quintet-octaves.spl",
+   "about": "Two sawtooths an octave apart, wide open and dry.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-pack",
+   "name": "QUINTET PACK",
+   "path": "spl/racks/quintet-pack.spl",
+   "about": "All five voices on one key, gliding, with the filter near singing.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-quill",
+   "name": "QUINTET QUILL",
+   "path": "spl/racks/quintet-quill.spl",
+   "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-strings",
+   "name": "QUINTET STRINGS",
+   "path": "spl/racks/quintet-strings.spl",
+   "about": "Two pulses whose widths drift, high and slow: a string section.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-tear",
+   "name": "QUINTET TEAR",
+   "path": "spl/racks/quintet-tear.spl",
+   "about": "A synced to B and swept by the filter's envelope: the lead that tears.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-tines",
+   "name": "QUINTET TINES",
+   "path": "spl/racks/quintet-tines.spl",
+   "about": "An electric piano: B bends a synced A, brightest when it is struck.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-vowel",
+   "name": "QUINTET VOWEL",
+   "path": "spl/racks/quintet-vowel.spl",
+   "about": "Voices that say ah: narrow pulses under a filter that nearly rings.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-weather",
+   "name": "QUINTET WEATHER",
+   "path": "spl/racks/quintet-weather.spl",
+   "about": "Noise and a slow wind, the filter following no key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet",
+   "name": "QUINTET",
+   "path": "spl/racks/quintet.spl",
+   "about": "Five warm sawtooth voices swelling open: the machine's own brass.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-climb",
+   "name": "SILVERFISH CLIMB",
+   "path": "spl/racks/silverfish-climb.spl",
+   "about": "Accents one after another, each opening the filter further.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-deep",
+   "name": "SILVERFISH DEEP",
+   "path": "spl/racks/silverfish-deep.spl",
+   "about": "Closed almost to a sine, for under everything.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-rubber",
+   "name": "SILVERFISH RUBBER",
+   "path": "spl/racks/silverfish-rubber.spl",
+   "about": "No whistle, a short round pluck: a bass line for a disco.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-scream",
+   "name": "SILVERFISH SCREAM",
+   "path": "spl/racks/silverfish-scream.spl",
+   "about": "Driven hard, resonance past what the machine was given.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-square",
+   "name": "SILVERFISH SQUARE",
+   "path": "spl/racks/silverfish-square.spl",
+   "about": "The hollow wave, a slow filter and few accents.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish-whistle",
+   "name": "SILVERFISH WHISTLE",
+   "path": "spl/racks/silverfish-whistle.spl",
+   "about": "The filter sings on its own over the bass.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "silverfish",
+   "name": "SILVERFISH",
+   "path": "spl/racks/silverfish.spl",
+   "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-fourths",
+   "name": "WALNUT FOURTHS",
+   "path": "spl/racks/walnut-fourths.spl",
+   "about": "One key plays a stack of fourths and fifths.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-harmonics",
+   "name": "WALNUT HARMONICS",
+   "path": "spl/racks/walnut-harmonics.spl",
+   "about": "A slow sweep that picks out the harmonics one by one.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-lead",
+   "name": "WALNUT LEAD",
+   "path": "spl/racks/walnut-lead.spl",
+   "about": "Two oscillators wide open, with glide between the keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-stalk",
+   "name": "WALNUT STALK",
+   "path": "spl/racks/walnut-stalk.spl",
+   "about": "A dark walking bass, each note a short bark.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-torn",
+   "name": "WALNUT TORN",
+   "path": "spl/racks/walnut-torn.spl",
+   "about": "The output back into the input, until it growls.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-whistle",
+   "name": "WALNUT WHISTLE",
+   "path": "spl/racks/walnut-whistle.spl",
+   "about": "No oscillators: the filter itself, played from the keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-wind",
+   "name": "WALNUT WIND",
+   "path": "spl/racks/walnut-wind.spl",
+   "about": "Noise through a filter that nearly sings: weather, in tune.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut",
+   "name": "WALNUT",
+   "path": "spl/racks/walnut.spl",
+   "about": "Three oscillators at once into a ladder: the wooden machine's own bass.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/racks/west-200.spl",
-   "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
+   "about": "The numbered panels: a sequencer, low pass gates, a source of uncertainty.",
    "icon": "studioWest"
   },
   {
@@ -1967,7 +2268,7 @@
    "id": "west-cabinet",
    "name": "WEST CABINET",
    "path": "spl/racks/west-cabinet.spl",
-   "about": "Twenty-seven cream panels patched to play by themselves from one held key.",
+   "about": "Twenty-seven numbered panels patched to play by themselves from one held key.",
    "icon": "studioWest"
   },
   {

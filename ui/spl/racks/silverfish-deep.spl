@@ -1,0 +1,12 @@
+# SILVERFISH DEEP: The saw with only its first few harmonics left.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/silverfish-deep.spl
+# @icon T_OSC
+# @title Silverfish Deep
+# @about Closed almost to a sine, for under everything.
+use "classics"
+
+track.select t=1
+silverfish(rack("SILVERFISH DEEP"), {cutoff: 210, resonance: 0.35, env: 0.12, decay: 0.8, accent: 0.3})
+patch.value key="gain" value=7.20
+pattern.len value=16
+note.add notes=acid(28, "0 - - . 0 . 3/ - 5 - - . 0! . -2 .")

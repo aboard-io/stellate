@@ -635,7 +635,7 @@ scene.prog k=0 p=1
 song.scenes[0].prog: added "p2"
 ```
 
-See also: [`scene.newProg`](cmd-arrange.md#scene-newprog), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [Chords and voices](../chords.md).
+See also: [`scene.newProg`](cmd-arrange.md#scene-newprog), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`chords`](lib-classics.md#chords).
 
 ## scene.rename
 

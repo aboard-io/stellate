@@ -1,0 +1,12 @@
+# FIELD CASE REED
+# Run from an empty machine: node tools/spl.js ui/spl/racks/field-case-reed.spl
+# @icon T_OSC
+# @title Field Case Reed
+# @about A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.
+use "classics"
+
+track.select t=1
+fieldcase(rack("FIELD CASE REED"), {freq2: 261.63, width2: 0.16, freq3: 261.63, width3: 0.2, vcf_saw: 0.6, vcf_pulse: 0.75, vcf_square: 0, cutoff: 1700, resonance: 0.44, vcf_env: 0.06, attack: 0.03, decay: 1, sustain: 0.8, let_go: 0.3, rise: 0.03, fall: 0.25, spring_l: 0.2, spring_r: 0.2}, [["pulse3", "vcf_saw"]])
+patch.value key="gain" value=3.90
+pattern.len value=16
+note.add notes=acid(60, "0 - 4 - 7 - - 5 4 - 2 - 0 - - -")

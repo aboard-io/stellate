@@ -169,10 +169,10 @@ Table: Arguments of sel.field
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | string | Yes | v, p, c, r, g, a, rv |  | The field: `"v"` velocity, `"p"` chance, `"c"` condition, `"r"` number of strikes, `"g"` slide, `"a"` accent, or `"rv"` release velocity. |
-| `value` | whole number | Yes |  |  | The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill. |
+| `k` | string | Yes | v, p, c, r, g, a, rv, f |  | The field: `"v"` velocity, `"p"` chance, `"c"` condition, `"r"` number of strikes, `"g"` slide, `"a"` accent, `"rv"` release velocity, or `"f"` a flam. |
+| `value` | whole number | Yes |  |  | The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127, `f` 0 to 60 milliseconds between the two strokes. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill. |
 
-> **Note:** A value out of range changes nothing, except for `rv`, which stops at the end of its range.
+> **Note:** A value out of range changes nothing, except for `rv` and `f`, which stop at the end of their range.
 
 ```spl alone
 track.select t=1

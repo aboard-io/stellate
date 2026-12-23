@@ -1,8 +1,8 @@
 # every song in ui/songs: 8 bars from the top, SONG mode
 # name<TAB>FNV-1a 64 of the 16-bit output (tests/s88golden.cpp; S88_UPDATE_GOLDEN=1 rewrites)
-acid-jam.json	d3c3582a14274a5c
-acid-line.json	7819cd07b4201656
-band-acid-house.json	4dffb27c0b6a3c70
+acid-jam.json	a30b2fcd1bf6d15d
+acid-line.json	b252d520e7ec209d
+band-acid-house.json	0a9bf570dffb93a0
 band-afrobeat.json	2c23149c7f9d6771
 band-bossa.json	648deb6c501700ce
 band-jazz.json	ff1b5a3a4c6432c1
@@ -18,13 +18,14 @@ fugue.json	af06826dabdcfcce
 general-midi.json	54248a19dadd1f46
 hymn.json	c324f93ae2135f10
 init.json	25b412286cb3b383
-karaoke-mall.json	4ad6a8dd92197d08
+karaoke-mall.json	049fd897b3a5c721
 matrix-motor.json	b948499ff77f6b02
 matrix-room.json	1187d2e95434b81f
-necklaces.json	f49751f5a500e1e1
+necklaces.json	3b49a81b3f69d69d
 new-river.json	8172d51067452b58
 night-shift.json	50d1aed127b7779f
-quarterly-results.json	4582653f4c0af4ad
+quarterly-results.json	55fcfca56b56d409
 river.json	79389c2a14578506
-trance-gate.json	bfc299fbc170b8bf
-turnstile.json	d6d5df3e7cee4338
+six-in-a-room.json	16c8f2648bf57e25
+trance-gate.json	385b20d3664b9f33
+turnstile.json	a9c675a4a9600136

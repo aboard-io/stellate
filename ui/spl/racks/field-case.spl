@@ -1,0 +1,12 @@
+# FIELD CASE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/field-case.spl
+# @icon T_OSC
+# @title Field Case
+# @about As it stands, no cord in it: three oscillators, the filter and a little spring.
+use "classics"
+
+track.select t=1
+fieldcase(rack("FIELD CASE"), {freq1: 130.815, freq2: 130.815, freq3: 261.63, fine2: 0.06, vcf_square: 0.5, vcf_pulse: 0.55, vcf_saw: 0.75, cutoff: 260, resonance: 0.3, vcf_env: 0.42, attack: 0.004, decay: 1.4, sustain: 0.25, let_go: 0.8, rise: 0.003, fall: 0.5, spring_l: 0.2, spring_r: 0.2}, [])
+patch.value key="gain" value=4.60
+pattern.len value=16
+note.add notes=acid(48, "0 - 0 . 7 - 5 . 3 - 0 . -2 - 0 .")

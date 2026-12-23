@@ -1,0 +1,120 @@
+# THE CLASSICS: six whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use "classics").
+# The sound is a unit of the engine's; what a track needs to play it as it should be played, one voice or five, which key
+# wins, what is kept from note to note, comes with it. Its first twelve knobs are the ones lanes and controllers move.
+use "racks"
+
+# instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order
+def classic(r, kind, title, at, rides, hold)
+  let m = module(r, title)
+  design.model unit=kind mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row
+  for k in keys(at)
+    design.param id=m.p + ".i_" + k name="v" value=at[k]
+  end
+  for k in rides
+    design.ride id=m.p + ".i_" + k
+  end
+  if kind != "fieldcase"
+    design.wire from=m.p + ".o_out" out=0 to="out" in=0
+  end
+  design.juice amount=0
+  play(r, hold)
+  return {r: r, m: m}
+end
+
+# how its keys are played, on the shown track
+def keys_play(values)
+  for k in keys(values)
+    patch.value key=k value=values[k]
+  end
+end
+
+# SILVERFISH: one note at a time, sliding only into the notes marked so, 22 ms to two thirds of the way, and one circuit
+# from first note to last
+def silverfish(r, at)
+  let c = classic(r, "silverfish", "SILVERFISH", at, ["cutoff", "resonance", "env", "decay", "accent", "tune", "wave", "drive", "wild", "sweep", "volume"], 1500)
+  track.mode v=1
+  keys_play({glide: 66, glideMode: 2, keep: 1})
+  return c
+end
+
+# WALNUT: one note at a time, the lowest key winning, its contours struck again only when every key has been let go, and one
+# circuit from first note to last. Its glide is its own knob
+def walnut(r, at)
+  let c = classic(r, "walnut", "WALNUT", at, ["cutoff", "emphasis", "contour", "wheel", "vol1", "vol2", "vol3", "noise", "feedback", "glide", "decay", "bend"], 4000)
+  track.mode v=1
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0})
+  return c
+end
+
+# five voices taken in turn, each keeping what it was doing; with unison all five are on the one key
+def quintet(r, at)
+  let c = classic(r, "quintet", "QUINTET", at, ["cutoff", "resonance", "env_amount", "wheel", "bend", "poly_env", "poly_b", "lfo", "freq_a", "width_a", "glide", "mix_b"], 6000)
+  let one = has(at, "unison")
+  if one
+    track.mode v=1
+  else
+    track.mode v=0
+  end
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0, voices: 5})
+  return c
+end
+
+# the machine in two cases; CORDS from an output to a jack, by name: [["held", "fm3_noise"]]. A cord takes the place of what
+# the jack had behind it
+def fieldcase(r, at, cords)
+  let c = classic(r, "fieldcase", "FIELD CASE", at, ["cutoff", "resonance", "vcf_env", "vcf_sine", "freq1", "freq2", "freq3", "fm1_sh", "lag", "rate", "volume", "bend"], 6000)
+  design.wire from=c.m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=c.m.p + ".o_right" out=0 to="out" in=1
+  for q in cords
+    if q[1] == "in"
+      design.wire from=c.m.p + ".o_" + q[0] out=0 to=c.m.p + ".i_in" in=0
+    else
+      design.wire from=c.m.p + ".o_" + q[0] out=0 to=c.m.p + ".i_" + q[1] + "_in" in=0
+    end
+  end
+  track.mode v=1
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 1})
+  return c
+end
+
+# chords written the short way, each [step, steps long, [semitones over ROOT]]
+def chords(root, rows)
+  let out = []
+  for c in rows
+    for n in c[2]
+      push(out, {s: c[0], n: root + n, l: c[1], v: 96})
+    end
+  end
+  return out
+end
+
+# a line written the short way: a string of steps, each a note's semitones over ROOT, "." a rest, "-" the last note held on;
+# a "!" after it is an accent, a "/" a slide into it: "0 0/ 12! . 3 -". A plain note is held 58% of its step, one slid from
+# until the next
+def acid(root, text)
+  let out = []
+  let s = 0
+  for w in split(text, " ")
+    let n = len(out)
+    if w == "-"
+      if n > 0
+        out[n - 1].l = out[n - 1].l + 1
+      end
+    elif w != "."
+      let bare = join(split(join(split(w, "!"), ""), "/"), "")
+      let o = {s: s, n: root + num(bare), l: 0.58, v: 96}
+      if has(w, "!")
+        o.a = 1
+      end
+      if has(w, "/")
+        o.g = 1
+        if n > 0
+          out[n - 1].l = s - out[n - 1].s
+        end
+      end
+      push(out, o)
+    end
+    s = s + 1
+  end
+  return out
+end

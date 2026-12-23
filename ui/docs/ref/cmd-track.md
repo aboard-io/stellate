@@ -68,6 +68,7 @@ Table: Commands on this page
 | [`track.select`](#track-select) | Selects a track. |
 | [`track.send`](#track-send) | Sets how much of a track goes to a send effect. |
 | [`track.sendPre`](#track-sendpre) | Changes a send of a track between before and after its fader. |
+| [`track.shuffle`](#track-shuffle) | Plays every second sixteenth of the selected track late. |
 | [`track.snap`](#track-snap) | Turns the scale snap of the selected track on or off. |
 | [`track.solo`](#track-solo) | Solos a track, or stops soloing it. |
 | [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
@@ -848,7 +849,7 @@ track.follow t=1 value=3
 song.tracks[1].follow: was "DEGREE", now "CHORD TONES"
 ```
 
-See also: [`track.snap`](cmd-track.md#track-snap), [Chords and voices](../chords.md).
+See also: [`track.snap`](cmd-track.md#track-snap), [`chords`](lib-classics.md#chords).
 
 ## track.groove
 
@@ -1472,6 +1473,31 @@ song.tracks[2].sendPre: added [1,0,0]
 ```
 
 See also: [`track.send`](cmd-track.md#track-send), [`group.sendPre`](cmd-track.md#group-sendpre).
+
+## track.shuffle
+
+```text
+track.shuffle value=NUMBER
+```
+
+Plays every second sixteenth of the selected track late. The song's swing comes on top of it, so one track can shuffle against the others.
+
+Table: Arguments of track.shuffle
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 0 | How late: 100 is half a sixteenth. |
+
+```spl alone
+track.select t=1
+track.shuffle value=33
+```
+
+```result
+song.tracks[1].shuffle: was 0, now 33
+```
+
+See also: [`track.groove`](cmd-track.md#track-groove), [`track.human`](cmd-track.md#track-human), [`song.swing`](cmd-song.md#song-swing).
 
 ## track.snap
 

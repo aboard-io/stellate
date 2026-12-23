@@ -401,6 +401,7 @@ window.S88App.splFiles = {
     "night-shift",
     "quarterly-results",
     "river",
+    "six-in-a-room",
     "trance-gate",
     "turnstile"
   ],
@@ -550,6 +551,18 @@ window.S88App.splFiles = {
     "eurorack-two-throats",
     "eurorack-undertones",
     "eurorack-wide",
+    "field-case",
+    "field-case-bells",
+    "field-case-clang",
+    "field-case-droid",
+    "field-case-growl",
+    "field-case-lead",
+    "field-case-reed",
+    "field-case-signals",
+    "field-case-steps",
+    "field-case-thud",
+    "field-case-turns",
+    "field-case-weather",
     "matrix-cabinet",
     "matrix-cabinet-bass",
     "matrix-cabinet-bell",
@@ -563,6 +576,37 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
+    "quintet",
+    "quintet-clang",
+    "quintet-drawbar",
+    "quintet-fifths",
+    "quintet-flutes",
+    "quintet-glass",
+    "quintet-haze",
+    "quintet-knock",
+    "quintet-octaves",
+    "quintet-pack",
+    "quintet-quill",
+    "quintet-strings",
+    "quintet-tear",
+    "quintet-tines",
+    "quintet-vowel",
+    "quintet-weather",
+    "silverfish",
+    "silverfish-climb",
+    "silverfish-deep",
+    "silverfish-rubber",
+    "silverfish-scream",
+    "silverfish-square",
+    "silverfish-whistle",
+    "walnut",
+    "walnut-fourths",
+    "walnut-harmonics",
+    "walnut-lead",
+    "walnut-stalk",
+    "walnut-torn",
+    "walnut-whistle",
+    "walnut-wind",
     "west",
     "west-200",
     "west-208",
@@ -805,6 +849,7 @@ window.S88App.splFiles = {
     "cabinet-filters",
     "cabinet-sequence",
     "cabinet-systems",
+    "classics",
     "controls",
     "course",
     "cube",
@@ -2567,6 +2612,7 @@ window.S88App.splPaths = {
   "libraries/cabinet-sequence": "libraries/modular/cabinet-sequence",
   "libraries/cabinet-systems": "libraries/modular/cabinet-systems",
   "libraries/cabinet": "libraries/modular/cabinet",
+  "libraries/classics": "libraries/modular/classics",
   "libraries/east": "libraries/modular/east",
   "libraries/euro-control": "libraries/modular/euro-control",
   "libraries/euro-cube": "libraries/modular/euro-cube",
@@ -2624,6 +2670,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
@@ -2682,9 +2729,9 @@ window.S88App.splLibraries = {
   "ui-dialogs-b": {"funcs":{"render_raw_patchbay":["song_d","st","ctx"],"render_raw_floppy":["song_d","st","ctx"],"render_raw_perform":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","ui-kit","ui-dialogs"]},
   "ui-dialogs": {"funcs":{"dg_modal":["cls","size","title","close_act","head_nodes","body"],"dg_gap":[],"dg_tile":["pic","label","on","tip","act"],"dg_tiles":["name","tiles"],"dg_named":["name","node"],"render_raw_meter_modal":["song_d","st","ctx"],"render_raw_tuning":["song_d","st","ctx"],"render_raw_style_modal":["st"],"render_raw_scope_modal":["song_d","st","ctx"],"dg_hook":["cls","id","first"],"render_raw_cpu":["song_d","st","ctx"]},"fields":{"dg_tile":["t","c","a","on","ch"]},"uses":["ui-prim","ui-kit"]},
   "ui-editor-docks": {"funcs":{"_ed_pop":["icon","label","tip","nodes","cls"],"_ed_pic":["what","key","args"],"p_tool":["icon","name","act"],"_ed_act":["icon","label","tip","act"],"_ed_lines":["ed","ti","pi","pat","k","tool","step_w","row_h","plen","key_w"],"_render_editor_lines_dock":["ed","pat","k"],"_render_editor_sub_dock":["ed","ti","pi","pat","plen","narrow","types","lab"],"_ed_adj_of":["nt","mode"],"_render_editor_adj_dock":["ti","pi","pat","plen","step_w","key_w","cells_w","col","adj_mode","sel","narrow"]},"fields":{"_ed_pic":["t","c","kit"],"p_tool":["t","c","a","on","ch"],"_ed_act":["t","c","a","on","ch"]},"uses":["ui-prim"]},
-  "ui-editor-grid": {"funcs":{"_ed_val_of":["nt","mode"],"_ed_val_txt":["v","mode"],"_render_editor_grid":["ed","ti","pi","pat","is_drums","is_staff","plen","bar_steps","beat_steps","step_w","row_h","key_w","cells_w","grid_w","col","tool","adj_mode","snap_on","fold_on","root_pc","scale_pcs","chord_pcs","mutes","solos","narrow"]},"fields":{},"uses":["ui-prim"]},
+  "ui-editor-grid": {"funcs":{"_ed_val_of":["nt","mode"],"_ed_val_txt":["v","mode"],"_render_editor_grid":["ed","tr","ti","pi","pat","is_drums","is_staff","plen","bar_steps","beat_steps","step_w","row_h","key_w","cells_w","grid_w","col","tool","adj_mode","snap_on","fold_on","root_pc","scale_pcs","chord_pcs","mutes","solos","narrow"]},"fields":{},"uses":["ui-prim"]},
   "ui-editor": {"funcs":{"render_raw_editor":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-helpers-a": {"funcs":{"_raw_pan_str":["p"],"_raw_eq_db":["v"],"_raw_is_vox_track":["tr"],"_raw_mode_icon":["mode"],"_raw_preset_lbl":["tr"],"_raw_zoom_btn":["st","row_id"],"_raw_zoom_bar":["song_d","zr"],"_raw_scene_of":["song_d","k"],"_raw_prog_of":["song_d","sc"],"_raw_note_name":["midi"],"_raw_drum_name":["pad"],"_raw_list_has":["arr","val"],"_raw_row_view":["st","ti"],"_raw_clip_roll_svg":["pat","is_drums","bars","col"],"_raw_lane_col":["lane_def"],"render_lane_svg_rich":["lane","n_bars","cyc","locked","vals","div","note_ts"],"_raw_find_lane_def":["all_lanes","op_nm"],"_raw_lbl_overlay":["labels"]},"fields":{},"uses":["ui-prim"]},
+  "ui-helpers-a": {"funcs":{"_raw_pan_str":["p"],"_raw_eq_db":["v"],"_raw_is_vox_track":["tr"],"_raw_mode_icon":["mode"],"_raw_preset_lbl":["tr"],"_raw_zoom_btn":["st","row_id"],"_raw_zoom_bar":["song_d","zr"],"_raw_scene_of":["song_d","k"],"_raw_prog_of":["song_d","sc"],"_raw_note_name":["midi"],"_raw_drum_name":["pad"],"_raw_pad_count":["tr"],"_raw_pad_row_name":["tr","pad"],"_raw_list_has":["arr","val"],"_raw_row_view":["st","ti"],"_raw_clip_roll_svg":["pat","is_drums","bars","col","pads"],"_raw_lane_col":["lane_def"],"render_lane_svg_rich":["lane","n_bars","cyc","locked","vals","div","note_ts"],"_raw_find_lane_def":["all_lanes","op_nm"],"_raw_lbl_overlay":["labels"]},"fields":{},"uses":["ui-prim"]},
   "ui-helpers-b": {"funcs":{"_raw_head_wrap":["card_cls","ch"],"_raw_fx_param_val_lbl":["pd","raw_v"],"_raw_lfo_mod_cnt":["pch","li"],"_raw_mod_has":["pch","dst"],"_raw_lfo_is_cube":["pch","li"],"_raw_cube_name":["tr","ctx"],"_raw_cube_idx":["tr","ctx"],"_raw_view_icon":["rv"],"_raw_fmt_ms":["ms"],"_raw_adsr_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_mseg_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_eq_svg":["target_id","eq_obj","col","ti_opt"],"_raw_row_lfos":["bank_id","ctx_banks","compact"],"_raw_send_lbl":["song_d","fi"],"_raw_has_auto":["song_d","scope","idx","param"],"_raw_is_mix_auto_lane":["ln"]},"fields":{"_raw_adsr_svg":["t","svg","c","a","ch"]},"uses":["ui-prim"]},
   "ui-home": {"funcs":{"render_home":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","ui-kit","transform-lanes","ui-helpers-a","ui-helpers-b","ui-sound-drums","ui-sound-src","ui-track-sound","ui-track-mix","ui-tl-head","ui-tl-video","ui-tl-top","ui-timeline","ui-desk-strips","ui-desk-final","ui-desk","ui-editor-grid","ui-editor-docks","ui-editor","ui-browser","ui-dialogs","ui-dialogs-b","ui-modals-b","ui-modals-c","ui-modals-hub","ui-modals-d","ui-modals-e","ui-compose"]},
   "ui-icons": {"funcs":{"_p_icon_svg_el":["tag","attrs","ch"],"_p_sw":["v"],"_p_fc":["d","col","sw"],"_p_rc":["x","y","w","h","col","sw"],"_p_sc":["d","col","sw"],"_p_dc":["cx","cy","r","col","sw"],"p_icon":["name","sz"]},"fields":{"_p_icon_svg_el":["t","svg","a","ch"]},"uses":[]},
@@ -3886,6 +3933,66 @@ window.S88App.splMetadata = {
     "title": "Eurorack",
     "about": "A case of your own: one voice from single modules, and room for more."
   },
+  "racks/field-case-bells": {
+    "icon": "T_OSC",
+    "title": "Field Case Bells",
+    "about": "The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs."
+  },
+  "racks/field-case-clang": {
+    "icon": "T_OSC",
+    "title": "Field Case Clang",
+    "about": "One oscillator bends another at the speed of sound, and the filter as well."
+  },
+  "racks/field-case-droid": {
+    "icon": "T_OSC",
+    "title": "Field Case Droid",
+    "about": "It has something to say: chirps slid from one to the next, with a whistle over them."
+  },
+  "racks/field-case-growl": {
+    "icon": "T_OSC",
+    "title": "Field Case Growl",
+    "about": "A low pulse whose width the noise shakes: a bass with something in its throat."
+  },
+  "racks/field-case-lead": {
+    "icon": "T_OSC",
+    "title": "Field Case Lead",
+    "about": "A high solo: two oscillators through the early ladder, the second one out of the mix and shaking the pitch."
+  },
+  "racks/field-case-reed": {
+    "icon": "T_OSC",
+    "title": "Field Case Reed",
+    "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag."
+  },
+  "racks/field-case-signals": {
+    "icon": "T_OSC",
+    "title": "Field Case Signals",
+    "about": "The sampler picks a note from the noise at every tick: a machine thinking."
+  },
+  "racks/field-case-steps": {
+    "icon": "T_OSC",
+    "title": "Field Case Steps",
+    "about": "The sampler plays the keys: a new note at each tick of the clock, slewed, the inverter closing the filter as it rises."
+  },
+  "racks/field-case-thud": {
+    "icon": "T_OSC",
+    "title": "Field Case Thud",
+    "about": "No oscillator at all: the filter rung by its envelope, a drum with a pitch."
+  },
+  "racks/field-case-turns": {
+    "icon": "T_OSC",
+    "title": "Field Case Turns",
+    "about": "The switch gives the filter one oscillator, then the other, a fifth apart, by the clock."
+  },
+  "racks/field-case-weather": {
+    "icon": "T_OSC",
+    "title": "Field Case Weather",
+    "about": "Pink noise in a filter near singing, moved by a slow drift: the sampler through the lag."
+  },
+  "racks/field-case": {
+    "icon": "T_OSC",
+    "title": "Field Case",
+    "about": "As it stands, no cord in it: three oscillators, the filter and a little spring."
+  },
   "racks/matrix-cabinet-bass": {
     "icon": "T_OSC",
     "title": "Matrix Bass",
@@ -3951,10 +4058,165 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
+  "racks/quintet-clang": {
+    "icon": "T_OSC",
+    "title": "Quintet Clang",
+    "about": "Bells: A bent by B a sixth away, at the speed B sounds."
+  },
+  "racks/quintet-drawbar": {
+    "icon": "T_OSC",
+    "title": "Quintet Drawbar",
+    "about": "A percussive organ: a square a twelfth up over a triangle."
+  },
+  "racks/quintet-fifths": {
+    "icon": "T_OSC",
+    "title": "Quintet Fifths",
+    "about": "Brass again with B a fifth above, so that two keys are four."
+  },
+  "racks/quintet-flutes": {
+    "icon": "T_OSC",
+    "title": "Quintet Flutes",
+    "about": "A breathy pipe, its filter shaken by a slow oscillator B."
+  },
+  "racks/quintet-glass": {
+    "icon": "T_OSC",
+    "title": "Quintet Glass",
+    "about": "No oscillator heard: the filter sings, and B rings it."
+  },
+  "racks/quintet-haze": {
+    "icon": "T_OSC",
+    "title": "Quintet Haze",
+    "about": "A slow pad through the older filter, no two voices quite in tune."
+  },
+  "racks/quintet-knock": {
+    "icon": "T_OSC",
+    "title": "Quintet Knock",
+    "about": "A short round bass from the older filter, driven."
+  },
+  "racks/quintet-octaves": {
+    "icon": "T_OSC",
+    "title": "Quintet Octaves",
+    "about": "Two sawtooths an octave apart, wide open and dry."
+  },
+  "racks/quintet-pack": {
+    "icon": "T_OSC",
+    "title": "Quintet Pack",
+    "about": "All five voices on one key, gliding, with the filter near singing."
+  },
+  "racks/quintet-quill": {
+    "icon": "T_OSC",
+    "title": "Quintet Quill",
+    "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops."
+  },
+  "racks/quintet-strings": {
+    "icon": "T_OSC",
+    "title": "Quintet Strings",
+    "about": "Two pulses whose widths drift, high and slow: a string section."
+  },
+  "racks/quintet-tear": {
+    "icon": "T_OSC",
+    "title": "Quintet Tear",
+    "about": "A synced to B and swept by the filter's envelope: the lead that tears."
+  },
+  "racks/quintet-tines": {
+    "icon": "T_OSC",
+    "title": "Quintet Tines",
+    "about": "An electric piano: B bends a synced A, brightest when it is struck."
+  },
+  "racks/quintet-vowel": {
+    "icon": "T_OSC",
+    "title": "Quintet Vowel",
+    "about": "Voices that say ah: narrow pulses under a filter that nearly rings."
+  },
+  "racks/quintet-weather": {
+    "icon": "T_OSC",
+    "title": "Quintet Weather",
+    "about": "Noise and a slow wind, the filter following no key."
+  },
+  "racks/quintet": {
+    "icon": "T_OSC",
+    "title": "Quintet",
+    "about": "Five warm sawtooth voices swelling open: the machine's own brass."
+  },
+  "racks/silverfish-climb": {
+    "icon": "T_OSC",
+    "title": "Silverfish Climb",
+    "about": "Accents one after another, each opening the filter further."
+  },
+  "racks/silverfish-deep": {
+    "icon": "T_OSC",
+    "title": "Silverfish Deep",
+    "about": "Closed almost to a sine, for under everything."
+  },
+  "racks/silverfish-rubber": {
+    "icon": "T_OSC",
+    "title": "Silverfish Rubber",
+    "about": "No whistle, a short round pluck: a bass line for a disco."
+  },
+  "racks/silverfish-scream": {
+    "icon": "T_OSC",
+    "title": "Silverfish Scream",
+    "about": "Driven hard, resonance past what the machine was given."
+  },
+  "racks/silverfish-square": {
+    "icon": "T_OSC",
+    "title": "Silverfish Square",
+    "about": "The hollow wave, a slow filter and few accents."
+  },
+  "racks/silverfish-whistle": {
+    "icon": "T_OSC",
+    "title": "Silverfish Whistle",
+    "about": "The filter sings on its own over the bass."
+  },
+  "racks/silverfish": {
+    "icon": "T_OSC",
+    "title": "Silverfish",
+    "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb."
+  },
+  "racks/walnut-fourths": {
+    "icon": "T_OSC",
+    "title": "Walnut Fourths",
+    "about": "One key plays a stack of fourths and fifths."
+  },
+  "racks/walnut-harmonics": {
+    "icon": "T_OSC",
+    "title": "Walnut Harmonics",
+    "about": "A slow sweep that picks out the harmonics one by one."
+  },
+  "racks/walnut-lead": {
+    "icon": "T_OSC",
+    "title": "Walnut Lead",
+    "about": "Two oscillators wide open, with glide between the keys."
+  },
+  "racks/walnut-stalk": {
+    "icon": "T_OSC",
+    "title": "Walnut Stalk",
+    "about": "A dark walking bass, each note a short bark."
+  },
+  "racks/walnut-torn": {
+    "icon": "T_OSC",
+    "title": "Walnut Torn",
+    "about": "The output back into the input, until it growls."
+  },
+  "racks/walnut-whistle": {
+    "icon": "T_OSC",
+    "title": "Walnut Whistle",
+    "about": "No oscillators: the filter itself, played from the keys."
+  },
+  "racks/walnut-wind": {
+    "icon": "T_OSC",
+    "title": "Walnut Wind",
+    "about": "Noise through a filter that nearly sings: weather, in tune."
+  },
+  "racks/walnut": {
+    "icon": "T_OSC",
+    "title": "Walnut",
+    "about": "Three oscillators at once into a ladder: the wooden machine's own bass."
+  },
   "racks/west-200": {
     "icon": "studioWest",
     "title": "West 200",
-    "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty."
+    "about": "The numbered panels: a sequencer, low pass gates, a source of uncertainty."
   },
   "racks/west-208": {
     "icon": "studioWest",
@@ -3989,7 +4251,7 @@ window.S88App.splMetadata = {
   "racks/west-cabinet": {
     "icon": "studioWest",
     "title": "West Cabinet",
-    "about": "Twenty-seven cream panels patched to play by themselves from one held key."
+    "about": "Twenty-seven numbered panels patched to play by themselves from one held key."
   },
   "racks/west-coast": {
     "icon": "studioWest",

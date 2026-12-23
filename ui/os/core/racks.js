@@ -43,7 +43,7 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
     const oi = typeof w.out === 'number' ? w.out : NTs[a.type].outs.findIndex(q => q[0] === w.out), ii = typeof w.in === 'number' ? w.in : NTs[b.type].ins.findIndex(q => q[0] === w.in);
     if (oi < 0 || ii < 0) continue;
     const ma = /** @type {RackModule} */ (at.get(a.id)), mb = /** @type {RackModule} */ (at.get(b.id));
-    if (ma === mb) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate)
+    if (ma === mb && !(a.type === 'MODEL OUT' && b.type === 'MODEL IN')) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate; one from a model to itself is a cord on it)
     // (between two modules' nodes neither of whose faceplates names that socket: behind the panels, as the 962 reads its
     // 960 or a 921B its driver's DRIFT, so not a jack and not a cable)
     if (a.mod && b.mod && !(a.jout && a.jout[String(NTs[a.type].outs[oi][0])]) && !(b.jin && b.jin[String(NTs[b.type].ins[ii][0])])) continue;
@@ -54,10 +54,11 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   return { modules, cables };
 };
 // THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
-// one of LOOK_KEYS (METAL brushed: a panel that shines); a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
+// one of LOOK_KEYS (METAL what a panel is made of: brushed, satin or wrinkle; CASE the colour of the case it stands in; PAINT own: each module has
+// its own plate); a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
 // pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
 // (coloured by the signal: CV, PULSE, small black AUDIO)
-const LOOK_KEYS = ['metal', 'plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
+const LOOK_KEYS = ['metal', 'case', 'paint', 'plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
 /** @type {(spec: unknown) => Record<string, string>} */
 const lookParse = spec => { /** @type {Record<string, string>} */ const o = {};
   for (const [k, v] of namedPairs(spec)) { if (!LOOK_KEYS.includes(k) || !v) continue;
@@ -65,8 +66,9 @@ const lookParse = spec => { /** @type {Record<string, string>} */ const o = {};
   return o; };
 // (a rack that declares none: its style's first look, as racks.spl declares it)
 const LOOK_BASE = /** @type {Record<string, Record<string, string>>} */ ({
-  east: { name: 'BLACK', style: 'east', plate: '#141518', ink: '#f2f1ea', head: '#1d1f23', rail: '#8d9096', knob: 'silver', skirt: '#050505', cap: '#c9ccd2', pointer: '#ffffff', jack: 'ring', ring: '#b9bcc2', out: '#2b2d32', outInk: '#f2f1ea' },
-  west: { name: 'CREAM', style: 'west', plate: '#ece3c9', ink: '#1c2d6b', head: '#e1d5b3', rail: '#8d9096', knob: 'caps', skirt: '#1a1a1a', cap: '#f4f2ea', pointer: '#111111', jack: 'banana', ring: '#d8d2c0', out: '#d9ccaa', outInk: '#1c2d6b', pitch: '#2c5ad0', timbre: '#cf3326', time: '#eea21b', level: '#f4f2ea', cv: '#2c5ad0', pulse: '#d42a20', audio: '#141414' },
+  cabinet: { name: 'BLACK', style: 'cabinet', metal: 'satin', plate: '#17181b', ink: '#f1f1ea', rail: '#0c0c0d', case: '#5e3b24', skirt: '#17181b', cap: '#f1f1ee' },
+  east: { name: 'BLACK', style: 'east', metal: 'wrinkle', plate: '#24272b', ink: '#f0e8d2', rail: '#0c0c0d', case: '#2a2c31', skirt: '#17181b', cap: '#e8dcc0' },
+  west: { name: 'ALUMINIUM', style: 'west', metal: 'brushed', plate: '#dcdee1', ink: '#17489c', rail: '#0c0c0d', case: '#9a673c', skirt: '#17181b', cap: '#f1f1ee' },
 });
 /** the look a rack wears for a module's STYLE: the one picked (g.look) if it is of that style, else the style's first
  * @type {(g: MicroGraph | null | undefined, style?: string) => Record<string, string>} */
@@ -198,7 +200,7 @@ const print = e => e.wave && !e.error ? MC().voiceFrames(e.wave, MC().readsShape
 // ======================================================================= a rack's script, run
 // Every command a rack file uses, on a song of its own: nothing the player has is touched until what it made is mounted.
 // A script that does more (another track's kit) runs whole in SCRIPT on the machine; here it is noted in `other`.
-/** @typedef {{ t: number, graph: MicroGraph, name: string, about?: string, entry?: MicroProg, op: any, patch: Record<string, number>, inserts: string[], len: number, notes: any[] }} Built */
+/** @typedef {{ t: number, graph: MicroGraph, name: string, about?: string, entry?: MicroProg, op: any, patch: Record<string, number>, inserts: string[], len: number, notes: any[], mode?: number }} Built */
 /** @param {string} src @param {{ lib: (name: string) => any, graph?: MicroGraph }} o */
 const run = async (src, o) => {
   const built = /** @type {Built[]} */ ([]), other = /** @type {string[]} */ ([]), notesOf = /** @type {Record<number, any>} */ ({});
@@ -227,13 +229,14 @@ const run = async (src, o) => {
     'insert.add': a => { const l = track(a.t != null ? a.t | 0 : t).inserts; if (l.length >= 3) { reason = 'Three inserts at most'; return false; } l.push(String(a.type)); },
     'insert.remove': a => { track(a.t != null ? a.t | 0 : t).inserts.splice(a.slot | 0, 1); },
     'pattern.len': a => { track(t).len = clamp(a.value | 0, 1, 256); },
-    'note.add': a => { track(t).notes.push(...a.notes.map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100 }))); },
+    'note.add': a => { track(t).notes.push(...a.notes.map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
     // the patch
     'design.add': (/** @type {any} */ a) => { const g = b && b.graph, NTs = MC().NODES; if (!g) return false;
       if (!NTs[a.type] || a.type === 'IN' || a.type === 'OUT') { reason = 'No such node'; return false; }
       if (a.id != null && (!/^[A-Za-z0-9_.]{1,40}$/.test(String(a.id)) || nodeOf(g, a.id))) { reason = a.id + (nodeOf(g, a.id) ? ' exists' : ' is no name for a node'); return false; }
       add(g, NTs, a); },
     'design.model': a => { if (!b) return false; reason = window.S88RackNet.add(b.graph, a); return !reason; },
+    'design.ride': a => { if (!b) return false; reason = P().ride(b.graph, a); return !reason; },
     'design.look': a => { if (!b) return false; addLook(b.graph, a); },
     'design.move': a => { const n = b && nodeOf(b.graph, a.id); if (!n) return false; n.x = clamp(a.x | 0, 0, 2000); n.y = clamp(a.y | 0, 0, 2000); },
     'design.removeNode': a => { if (!b || !nodeOf(b.graph, a.id)) return false; remove(b.graph, a.id); },
@@ -258,7 +261,7 @@ const run = async (src, o) => {
       if (!on[id]) { other.push(id); return true; }
       if (b && /^design\./.test(id) && id !== 'design.use') delete b.entry;
       return on[id](a) !== false; } });
-  for (const x of built) { const n = track(x.t); Object.assign(x, { patch: n.patch, inserts: n.inserts, len: n.len, notes: n.notes, trackName: n.name }); K().fix(x.graph); compiled(x); }
+  for (const x of built) { const n = track(x.t); Object.assign(x, { patch: n.patch, inserts: n.inserts, len: n.len, notes: n.notes, trackName: n.name, mode: n.mode }); K().fix(x.graph); compiled(x); }
   return { ok: result.ok, error: result.error || '', line: result.line || 0, out: result.out || [], built, other, song };
 };
 /** a module of the catalogue (ui/spl/racks.json: { lib, fn, title, args }) made on graph G by its own SPL function: a new
@@ -266,7 +269,7 @@ const run = async (src, o) => {
 const addModule = async (g, def, row, lib) => {
   const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|EURO|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
   for (let k = 2; have.has(name); ++k) name = base.slice(0, 16 - String(k).length - 1) + ' ' + k;
-  const g2 = clone(g), style = /^west/.test(def.lib) ? 'west' : 'east', want = '[' + (def.args || []).join(', ') + ']';
+  const g2 = clone(g), style = (/^(west|cabinet)/.exec(def.lib) || ['east'])[0], want = '[' + (def.args || []).join(', ') + ']';
   const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row | 0) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +
     def.fn + '(r, ' + JSON.stringify(name) + (def.args || []).map((/** @type {any} */ _, /** @type {number} */ i) => ', a[' + i + ']').join('') + ')\n', { lib: (/** @type {string} */ q) => (def.src && q === def.lib ? def.src : lib(q)), graph: g2 });
   if (r.ok && def.src && g2.case) K().keep(r.built[0].graph, def.src);
@@ -296,7 +299,9 @@ const mountOps = (song, t, x, o = {}) => {
   Object.assign(patch, { name }, x.patch); follow(patch, op, null, x.graph);
   ops.push(O.set(['tracks', t, 'patch'], patch));
   if (tr.host) ops.push(O.set(['tracks', t, 'host'], null)); // (a studio that was its instrument: os/core/hosts.js)
-  if (tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], 0));
+  // (a script that says MONO makes the track so; one with circuits of its own to keep says which, and a POLY one makes it that)
+  const says = x.mode === 1 ? 1 : x.patch && x.patch.voices ? 0 : null;
+  if (says != null ? tr.mode !== says : tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], says || 0));
   // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
   const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept).slice(0, 3);
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
@@ -308,13 +313,21 @@ const mountOps = (song, t, x, o = {}) => {
 /** the patch made to follow what graph G asks of it (S88RackPasses.wants), and no longer what WAS did: its operator's point
  * as KNOBs 1 to 3, and how the key is played on the twelve @param {any} patch @param {any} op @param {any} was @param {any} g */
 const follow = (patch, op, was, g) => {
-  const a = P().wants(was), b = P().wants(g), dst = (/** @type {any} */ r) => 'RACK ' + (r.slot + 1), src = (/** @type {any} */ r) => M().MOD_SRCS.indexOf(r.src); if (JSON.stringify(a) === JSON.stringify(b)) return false;
+  const a = P().wants(was), b = P().wants(g), dst = (/** @type {any} */ r) => 'RACK ' + (r.slot + 1), src = (/** @type {any} */ r) => M().MOD_SRCS.indexOf(r.src); if (!was && g && g.moves && g.moves.length) patch.rack = P().stand(g, patch.rack); if (JSON.stringify(a) === JSON.stringify(b)) return false;
   if (b.cube) { patch.rackCube = 1; if (!a.cube) for (const [i, k] of ['pos', 'posY', 'posZ'].entries()) if (g.cube) op[k] = (g.cube.at || [0, 0, 0])[i];
     if (!a.cube && g.cube && g.cube.path) { patch.paths = [C8().path(g.cube.path.corners, M()._internal.SYNC_BEATS.indexOf(g.cube.path.beats))].concat(patch.paths || []).slice(0, 4); op.drive = 1; } } else if (a.cube) patch.rackCube = 0;
   const mod = (patch.mod || []).filter((/** @type {any} */ r) => r && r.amt && !a.routes.some((/** @type {any} */ q) => r.src === src(q) && r.dst === dst(q)));
   patch.mod = mod.concat(b.routes.map((/** @type {any} */ r) => M().route({ src: src(r), dst: dst(r), amt: 100 }))).slice(0, 32);
   if (b.routes.length) { const rack = Array.from({ length: 12 }, (_, i) => (patch.rack || [])[i] ?? 50); for (const r of b.routes) rack[r.slot] = 0; patch.rack = rack; }
   return true;
+};
+/** what sets track T to a design a script puts on operator K: the twelve and the point where its graph has them, as mountOps does; nothing
+ * when it plays that design already @param {Song} song @param {number} t @param {number} k @param {number} prog */
+const useOps = (song, t, k, prog) => {
+  const O = window.S88Ops, S = /** @type {any} */ (song), g = S.micro[prog] && S.micro[prog].graph, at = rackAt(song, t); if (!g || (at && at.design === prog)) return [];
+  const was = S.tracks[t].patch, patch = clone(was), op = patch.ops[k]; follow(patch, op, null, g);
+  return [...['rack', 'rackCube', 'mod', 'paths'].map(f => [patch, was, f, ['tracks', t, 'patch', f]]), ...['pos', 'posY', 'posZ', 'drive'].map(f => [op, was.ops[k], f, ['tracks', t, 'patch', 'ops', k, f]])]
+    .filter(([a, b, f]) => a[f] !== undefined && JSON.stringify(a[f]) !== JSON.stringify(b[f])).map(([a, , f, path]) => O.set(/** @type {any} */ (path), a[f]));
 };
 /** the rack track T plays: { design, table, op }, or null @param {Song} song @param {number} t */
 const rackAt = (song, t) => {
@@ -336,5 +349,5 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, rackAt, editOps };
+window.S88Racks = { JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, useOps, rackAt, editOps };
 })();

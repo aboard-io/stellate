@@ -73,7 +73,7 @@ M.isNoiseWave = w => w === 6 || w === 7 || (w >= 29 && w <= 38);
 M.WAVE_SHAPES = { 15: 5, 17: 4, 18: 4, 22: 5, 23: 5, 24: 6, 25: 6, 26: 6, 27: 2 };
 M.PD_SHAPES = ['SAW', 'SQUARE', 'PULSE', 'DOUBLE SINE', 'SAW-PULSE', 'RESO 1', 'RESO 2', 'RESO 3'];
 M.PLUCK_EXCITE = ['NOISE', 'SOFT', 'PICK', 'BOWED'];
-M.DRUM_MODELS = ['BOOM KICK', 'CLUB KICK', 'BOOM SNARE', 'CLUB SNARE', 'TOM', 'CONGA', 'RIM', 'CLAP', 'CLOSED HAT', 'OPEN HAT', 'CYMBAL', 'COWBELL'];
+M.DRUM_MODELS = ['BOOM KICK', 'CLUB KICK', 'BOOM SNARE', 'CLUB SNARE', 'TOM', 'CONGA', 'RIM', 'CLAP', 'CLOSED HAT', 'OPEN HAT', 'CYMBAL', 'COWBELL', 'CLAVES', 'MARACAS', 'CLUB TOM', 'CLUB RIM', 'CLUB CLAP', 'CLUB CLOSED', 'CLUB OPEN', 'CRASH', 'RIDE'];
 M.WAVE_NAMES = { OSC: M.WAVES, PD: M.PD_SHAPES, PLUCK: M.PLUCK_EXCITE, DRUM: M.DRUM_MODELS };
 M.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 M.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',
@@ -415,6 +415,13 @@ M.DESTS = (() => {
   // NEURON's patch matrix (appended, as the engine's): how much of one operator reaches another, on a connection the patch has
   for (let k = 0; k < 4; ++k) for (let q = 0; q < 4; ++q) if (q !== k) row('OP ' + 'ABCD'[k] + ' FROM ' + 'ABCD'[q], 'OP ' + 'ABCD'[k], 'voice', 'lin', -100, 100, 0, 0, 'MATRIX');
   for (let k = 1; k <= 12; ++k) V('RACK ' + k, 'RACK', 'lin', 0, 100, 0, 0, 'RACK'); // (docs/STUDIO-INSTRUMENTS.md: a rack's parameters; appended, as the engine's)
+  // a kit of 9 to 16 pads (appended, as the engine's): those pads' mutes and strips, as pads 1 to 8 have above. Then every
+  // pad's DRUM operators, moved from their own values: TUNE in semitones, TONE on operator 1's own scale, SNAP, and DECAY
+  // (100: eight times as long; -100: an eighth)
+  const P = (/** @type {number} */ k, /** @type {string} */ what, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {boolean} */ int = false) => row('PAD ' + k + ' ' + what, 'PADS', 'track', 'lin', lo, hi, 0, int ? 1 : 0, 'DRUMS');
+  for (let k = 9; k <= 16; ++k) P(k, 'MUTE', 0, 1, true);
+  for (let k = 9; k <= 16; ++k) { P(k, 'LEVEL', 0, 127); P(k, 'PAN', -100, 100); for (const s of 'ABC') P(k, 'SEND ' + s, 0, 100); }
+  for (let k = 1; k <= 16; ++k) { P(k, 'TUNE', -24, 24); P(k, 'TONE', -127, 127); P(k, 'SNAP', -100, 100); P(k, 'DECAY', -100, 100); }
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -792,8 +799,8 @@ M.migrateInserts = t => {
 // modes it works on; text: the mangle has a text field p.text (def, drums: its default on a drum track); params:
 // p[id], min..max, def, list (the value is an index into it).
 M.MANGLES = [
-  {"name": "EUCLID", "kind": "gen", "modes": [0, 1, 3], "text": null, "params": [{"id": "steps", "label": "STEPS", "min": 1, "max": 32, "def": 16, "help": "THE CYCLE, IN STEPS (IT CAN RUN AGAINST THE BAR)"}, {"id": "hits", "label": "HITS", "min": 0, "max": 32, "def": 5, "help": "HOW MANY HITS, SPREAD AS EVENLY AS THEY GO"}, {"id": "rot", "label": "ROTATE", "min": 0, "max": 31, "def": 0, "help": "TURN THE PATTERN"}, {"id": "note", "label": "NOTE", "min": 0, "max": 127, "def": 36, "help": "THE NOTE (ON DRUMS: 36 = PAD 1 .. 43 = PAD 8, OR 0..7)"}, {"id": "vel", "label": "VELOCITY", "min": 1, "max": 127, "def": 100, "help": "HOW HARD"}, {"id": "accent", "label": "ACCENT", "min": 0, "max": 16, "def": 0, "help": "ACCENT EVERY NTH HIT (0: NONE)"}, {"id": "len", "label": "LENGTH", "min": 1, "max": 16, "def": 1, "help": "NOTE LENGTH IN STEPS"}], "help": "HITS SPREAD EVENLY OVER A CYCLE OF STEPS"},
-  {"name": "GROOVE", "kind": "gen", "modes": [3], "text": {"def": "HOUSE", "drums": "HOUSE", "help": "A GENRE'S DRUMS (ITS LANES ARE KEPT IN lanes)"}, "params": [{"id": "K", "label": "KICK", "min": 0, "max": 7, "def": 0, "help": "THE PAD THE KICK LANE PLAYS"}, {"id": "S", "label": "SNARE", "min": 0, "max": 7, "def": 1, "help": "THE PAD THE SNARE LANE PLAYS"}, {"id": "C", "label": "CLAP", "min": 0, "max": 7, "def": 4, "help": "THE PAD THE CLAP LANE PLAYS"}, {"id": "H", "label": "HAT", "min": 0, "max": 7, "def": 2, "help": "THE PAD THE CLOSED HAT LANE PLAYS"}, {"id": "O", "label": "OPEN HAT", "min": 0, "max": 7, "def": 3, "help": "THE PAD THE OPEN HAT LANE PLAYS"}, {"id": "T", "label": "TOM", "min": 0, "max": 7, "def": 5, "help": "THE PAD THE TOM LANE PLAYS"}, {"id": "R", "label": "RIDE", "min": 0, "max": 7, "def": 6, "help": "THE PAD THE RIDE LANE PLAYS"}, {"id": "B", "label": "BELL", "min": 0, "max": 7, "def": 7, "help": "THE PAD THE BELL LANE PLAYS"}], "help": "A GENRE'S DRUM LANES (Kx...x... PER LANE), MAPPED TO THE KIT"},
+  {"name": "EUCLID", "kind": "gen", "modes": [0, 1, 3], "text": null, "params": [{"id": "steps", "label": "STEPS", "min": 1, "max": 32, "def": 16, "help": "THE CYCLE, IN STEPS (IT CAN RUN AGAINST THE BAR)"}, {"id": "hits", "label": "HITS", "min": 0, "max": 32, "def": 5, "help": "HOW MANY HITS, SPREAD AS EVENLY AS THEY GO"}, {"id": "rot", "label": "ROTATE", "min": 0, "max": 31, "def": 0, "help": "TURN THE PATTERN"}, {"id": "note", "label": "NOTE", "min": 0, "max": 127, "def": 36, "help": "THE NOTE (ON DRUMS: 36 = PAD 1, 37 = PAD 2 AND ON, OR THE PAD FROM 0)"}, {"id": "vel", "label": "VELOCITY", "min": 1, "max": 127, "def": 100, "help": "HOW HARD"}, {"id": "accent", "label": "ACCENT", "min": 0, "max": 16, "def": 0, "help": "ACCENT EVERY NTH HIT (0: NONE)"}, {"id": "len", "label": "LENGTH", "min": 1, "max": 16, "def": 1, "help": "NOTE LENGTH IN STEPS"}], "help": "HITS SPREAD EVENLY OVER A CYCLE OF STEPS"},
+  {"name": "GROOVE", "kind": "gen", "modes": [3], "text": {"def": "HOUSE", "drums": "HOUSE", "help": "A GENRE'S DRUMS (ITS LANES ARE KEPT IN lanes)"}, "params": [{"id": "K", "label": "KICK", "min": 0, "max": 15, "def": 0, "help": "THE PAD THE KICK LANE PLAYS"}, {"id": "S", "label": "SNARE", "min": 0, "max": 15, "def": 1, "help": "THE PAD THE SNARE LANE PLAYS"}, {"id": "C", "label": "CLAP", "min": 0, "max": 15, "def": 4, "help": "THE PAD THE CLAP LANE PLAYS"}, {"id": "H", "label": "HAT", "min": 0, "max": 15, "def": 2, "help": "THE PAD THE CLOSED HAT LANE PLAYS"}, {"id": "O", "label": "OPEN HAT", "min": 0, "max": 15, "def": 3, "help": "THE PAD THE OPEN HAT LANE PLAYS"}, {"id": "T", "label": "TOM", "min": 0, "max": 15, "def": 5, "help": "THE PAD THE TOM LANE PLAYS"}, {"id": "R", "label": "RIDE", "min": 0, "max": 15, "def": 6, "help": "THE PAD THE RIDE LANE PLAYS"}, {"id": "B", "label": "BELL", "min": 0, "max": 15, "def": 7, "help": "THE PAD THE BELL LANE PLAYS"}], "help": "A GENRE'S DRUM LANES (Kx...x... PER LANE), MAPPED TO THE KIT"},
   {"name": "ARP", "kind": "gen", "modes": [0, 1], "text": null, "params": [{"id": "mode", "label": "MODE", "min": 0, "max": 5, "def": 0, "list": ["UP", "DOWN", "UP-DOWN", "RANDOM", "ORDER", "CHORD"], "help": "THE ORDER IT PLAYS THE HELD NOTES IN"}, {"id": "rate", "label": "RATE", "min": 0, "max": 4, "def": 1, "list": ["1/8", "1/16", "1/32", "1/8 T", "1/16 T"], "help": "HOW FAST"}, {"id": "oct", "label": "OCTAVES", "min": 1, "max": 4, "def": 1, "help": "OVER HOW MANY OCTAVES"}, {"id": "gate", "label": "GATE", "min": 5, "max": 100, "def": 60, "help": "NOTE LENGTH, % OF A STEP"}, {"id": "latch", "label": "LATCH", "min": 0, "max": 1, "def": 0, "list": ["OFF", "ON"], "help": "KEEP PLAYING AFTER THE KEYS ARE LET GO"}], "help": "PLAYS THE NOTES HELD (IN THE PATTERN OR FROM MIDI) ONE AT A TIME"},
   {"name": "PROGRESSION", "kind": "gen", "modes": [0, 1], "text": {"def": "SONG", "drums": "SONG", "help": "'SONG' FOLLOWS THE CHORD TRACK; OR ROMAN NUMERALS (i VI III VII) OR CHORDS (Dm7 Bb C/E)"}, "params": [{"id": "bars", "label": "BARS", "min": 1, "max": 8, "def": 2, "help": "BARS PER CHORD (YOUR OWN TEXT)"}, {"id": "style", "label": "STYLE", "min": 0, "max": 5, "def": 0, "list": ["BLOCK", "STAB", "OFFBEAT", "STRUM", "PAD", "ARP"], "help": "HOW THE CHORDS ARE PLAYED"}, {"id": "low", "label": "LOW NOTE", "min": 24, "max": 84, "def": 48, "help": "THE LOWEST NOTE OF THE VOICING"}, {"id": "spread", "label": "SPREAD", "min": 0, "max": 2, "def": 0, "help": "OPEN THE VOICING BY OCTAVES"}, {"id": "vel", "label": "VELOCITY", "min": 1, "max": 127, "def": 90, "help": "HOW HARD"}], "help": "WRITES THE CHORDS OF A PROGRESSION (A MONO TRACK PLAYS THE ROOTS)"},
   {"name": "ACID", "kind": "gen", "modes": [1], "text": null, "params": [{"id": "seed", "label": "SEED", "min": 1, "max": 999, "def": 1, "help": "A NEW NUMBER, A NEW LINE"}, {"id": "steps", "label": "STEPS", "min": 1, "max": 32, "def": 16, "help": "THE LINE'S LENGTH"}, {"id": "density", "label": "DENSITY", "min": 0, "max": 100, "def": 65, "help": "% OF STEPS THAT PLAY"}, {"id": "slide", "label": "SLIDE", "min": 0, "max": 100, "def": 25, "help": "% OF NOTES THAT SLIDE IN"}, {"id": "accent", "label": "ACCENT", "min": 0, "max": 100, "def": 25, "help": "% OF NOTES ACCENTED"}, {"id": "range", "label": "RANGE", "min": 1, "max": 3, "def": 1, "help": "OCTAVES"}, {"id": "lock", "label": "LOCK", "min": 0, "max": 1, "def": 1, "list": ["OFF", "ON"], "help": "ON: THE SAME LINE EVERY BAR UNTIL THE SEED CHANGES"}, {"id": "note", "label": "ROOT", "min": 24, "max": 72, "def": 36, "help": "THE LINE'S LOWEST ROOT"}], "help": "AN ACID LINE IN THE SONG'S SCALE: SLIDES AND ACCENTS"},
@@ -1041,7 +1048,7 @@ M.cubeOps = p => {
 };
 M.patch = o => {
   /** @type {Patch} */ const p = /** @type {any} */ (Object.assign({ name: 'INIT', algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
-    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, player: 0, handling: 50, micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
+    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, keep: 0, priority: 0, again: 0, voices: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, player: 0, handling: 50, micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
     speech: { rate: 100, size: 100, vib: 30, glide: 35 } }, o));
   p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));
   M.cubeOps(p); // (docs/CUBE.md: an OSC's plain and combined waves, and a PD operator, are shapes of the one oscillator)
@@ -1080,7 +1087,7 @@ M.routeUnit = dst => {
   return pct;
 };
 M.lfo = lfo; M.route = route;
-M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80, pan: 0, sends: [0, 0, 0], groove: 0, human: 0, div: 1 } };
+M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80, pan: 0, sends: [0, 0, 0], groove: 0, human: 0, shuffle: 0, div: 1 } };
 
 // ======================================================================= samples
 M.samples = []; // { name, group, vel, rr, cat, data: Float32Array, rate, root, loop, slices, user, card; cardIn: the card put in that it came from (THE GM CARD) }
@@ -1435,8 +1442,17 @@ M.pattern = (name, len, notes, lanes) => ({ name, len, notes: notes.map(note), m
 M.newPattern = (name, len = 16) => M.pattern(name, len, []);
 M.COLORS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'];
 // (a pitched track follows the chords, a drum track nothing: FOLLOW is OFF on it, as the engine plays it, Model.cpp)
+// ---- a kit's pads (as the engine's: Model.h, Track::pads, padOf and padOfKey)
+// A DRUMS track's kit holds 8 to 16 pads; its longest kit counts (its own, and those of its sounds).
+// ONE RULE says which pad a note plays: in a pattern a note IS the pad's number from 0, and wraps at the kit's length (note
+// mod pads); a key (the screen's, MIDI's) counts from C1: key 36 is pad 1 of any kit, 37 pad 2, and wraps the same way. So
+// in a kit of 16, 44 is pad 9 and 51 pad 16; in a kit of 8, 44 is pad 1 again.
+M.MIN_PADS = 8; M.MAX_PADS = 16;
+M.padsOf = tr => Math.max(M.MIN_PADS, Math.min(M.MAX_PADS, Math.max(0, ...[tr, ...((tr && tr.sounds) || [])].map(x => (x && Array.isArray(x.kit) ? x.kit.length : 0)))));
+M.padOf = (tr, note) => { const n = M.padsOf(tr); return ((Math.round(note) % n) + n) % n; };
+M.padOfKey = (tr, key, first = 36) => M.padOf(tr, key - first);
 M.newTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: M.COLORS[i % 8], mode: 0, patch: M.patch({}), kit: null, lyric: '', word: 0, level: 80, pan: 0,
-  sends: [0, 0, 0], mute: 0, solo: 0, patterns: [M.newPattern('A')], cur: 0, div: 1, groove: 0, human: 0, snap: 1, midiCh: Math.min(16, i + 1),
+  sends: [0, 0, 0], mute: 0, solo: 0, patterns: [M.newPattern('A')], cur: 0, div: 1, groove: 0, human: 0, shuffle: 0, snap: 1, midiCh: Math.min(16, i + 1),
   inserts: [], follow: o && o.mode === 3 ? 'OFF' : 'DEGREE', decay: 50, role: 'AUTO' }, o);
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 3, a scene

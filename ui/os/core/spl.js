@@ -1129,7 +1129,7 @@
     const pitch=/^pitch last ([1-9]\d?)$/.exec(source);
     if (pitch) return {kind:'pitch',count:Number(pitch[1])};
     if (source==='time last 1') return {kind:'time'};
-    const pad=/^move pad ([0-7])$/.exec(source);
+    const pad=/^move pad (\d|1[0-5])$/.exec(source);
     return pad?{kind:'pad',pad:Number(pad[1])}:null;
   }
 

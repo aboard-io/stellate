@@ -1064,6 +1064,21 @@
         "unpatch"
       ]
     },
+    "modular/classics": {
+      "uses": [
+        "racks"
+      ],
+      "exports": [
+        "acid",
+        "chords",
+        "classic",
+        "fieldcase",
+        "keys_play",
+        "quintet",
+        "silverfish",
+        "walnut"
+      ]
+    },
     "modular/east": {
       "uses": [
         "racks"
@@ -2337,6 +2352,8 @@
         "_raw_list_has",
         "_raw_mode_icon",
         "_raw_note_name",
+        "_raw_pad_count",
+        "_raw_pad_row_name",
         "_raw_pan_str",
         "_raw_preset_lbl",
         "_raw_prog_of",
@@ -4001,6 +4018,11 @@
     ],
     "design.rename": [
       "about",
+      "value"
+    ],
+    "design.ride": [
+      "id",
+      "name",
       "value"
     ],
     "design.script": [
@@ -7748,6 +7770,9 @@
     "track.sendPre": [
       "k",
       "t",
+      "value"
+    ],
+    "track.shuffle": [
       "value"
     ],
     "track.snap": [

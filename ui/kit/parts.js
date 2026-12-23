@@ -5,18 +5,27 @@
 //
 //   P.knob / P.slider / P.toggle    what hw-controls draws with, when asked for {part: true}
 //     cap '#rrggbb' the cap; line the value's own line (the cap's colour); r a knob's radius (sm 15, md 20, lg 26); w, h the
-//     room it has, at [x, y] in a panel; set [size, track, width] of its letters; ends [low, high] printed under a knob
+//     room it has, at [x, y] in a panel; set [size, track, width] of its letters; ends [low, high] printed under a knob;
+//     model another knob of MODELS (tall, selector, dial, ring, knurl, ribs, lobes); bare no name of its own; now its value
+//     always printed over it; nums [[place 0..1, word]] round it. A switch's model bat is a lever
 //   P.slot({dir, line, w, ...})     a matrix slot, its cap at a line: the slot is one tall column to take hold of anywhere
 //   P.stand(slot, line)             its cap brought to a line (0: off, by the name); P.lineAt(side, y), P.lineY(side, line)
 //   P.keys({low, octaves, w, h, attr})   keys printed upright, the high ones at the top: each a button with ATTR=note
 //   P.plate(colour, at)             the style of an element of class pt-plate; AT moves the brushing, so no two are alike
 //   P.screw(x, y, n)                a screw's head, its slot at one of four angles
 //   P.print(text, o)                a word of ui/kit/lettering.js as a path for an <svg class="pt-ink">
+//   P.jack(kind, colour)            the class and the style of an element that is a jack: quarter, small, banana (of any colour),
+//     joint. P.plug(el, kind, colour) puts a plug in it, its cord's colour; without a KIND it is pulled out
+//   P.lamp(colour)                  the style of a lamp (class pt-lamp): dark glass, lit as far as its --v
+//   P.metal(finish)                 the class of a surface of any colour: brushed, satin (anodised), wrinkle (paint), cloth, wood
+//   P.add(kind, name)           another dyed picture, kit/parts/NAME.webp; P.ink(kind, colour) is it in a colour, for a style
 //   P.show(el)                      EL has parts in it: their pictures come when it is on the screen, once for the page
 //   P.near(el, on)                  EL is looked at closely (more than LO pixels a unit): the finer pictures, made when first asked for
 //
+// A picture is fetched when something first drawn needs it, so a page costs what is on it and no more.
 // Until its picture is there a part is drawn flat, in its own colours and in its own place; so it is if none ever comes.
-// A unit is a panel's pixel at 100%. A knob is three still layers and a pointer: the light does not turn with it.
+// A unit is a panel's pixel at 100%. A knob is three still layers and a pointer: the light does not turn with it. Another
+// model has FRAMES pictures across the PERIOD its ribs repeat at, and is turned by what is left, at most half a frame.
 (function (root) {
 'use strict';
 const doc = root.document, T = root.S88Type || (typeof require === 'function' ? (require('./lettering.js'), globalThis.S88Type) : null);
@@ -31,8 +40,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), hexOf = c => (/^#[0-
 const lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
 const enc = Uint8ClampedArray.from({ length: 4097 }, (_, i) => { const v = i / 4096; return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); });
 const rgb = hex => [1, 3, 5].map(i => lin[parseInt(hex.slice(i, i + 2), 16)]), light = hex => { const l = rgb(hex); return l[0] * 0.21 + l[1] * 0.72 + l[2] * 0.07; };
-const NAMES = ['knob-shade', 'knob-body', 'knob-paint', 'knob-top', 'slider-cap', 'matrix-cap', 'thumb', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw', 'grain', 'field'];
-const state = { on: false, failed: false, ms: 0, bytes: 0, near: false }, pics = {}, asked = new Map(), made = new Set(), keep = [];
+// a knob's model: its pictures and the degrees they cover (tools/blender/parts.py has the same table), and where its line runs
+const MODELS = { tall: { n: 3, period: 30, line: [9.5, 6.1] }, selector: { n: 27, period: 270 }, dial: { n: 1, line: [9.6, 5.4] }, ring: { n: 1, line: [7.5, 1.2], ink: '#16181c' }, knurl: { n: 1, period: 9, line: [9.4, 2.2], cap: 7.3 }, ribs: { n: 2, period: 20, line: [9, 2.6], cap: 10 }, lobes: { n: 4, period: 45, line: [9.6, 3.4], cap: 10 } };
+const WIDE = { grain: 0, field: 0, satin: 4, wrinkle: 4, cloth: 4, wood: 2.5, rail: 0, 'knob-selector': 12 }, fine = n => WIDE[n] ?? (/^knob/.test(n) ? 18 : 12); // (a file's pixels a unit; 0: used as it is)
+const state = { on: false, failed: false, ms: 0, bytes: 0, near: false }, pics = {}, asked = new Map(), files = new Set(), made = new Set(), got = new Map(), keep = [];
 let coming = null, css = null;
 const canvas = (w, h) => Object.assign(doc.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
 const picture = src => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
@@ -41,7 +52,7 @@ const rest = () => new Promise(ok => setTimeout(ok, 0));
 
 /** a piece of a picture, SX, SY, W by H of it, at PER pixels a unit */
 function cut(name, per, sx = 0, sy = 0, w = pics[name].width, h = pics[name].height) {
-  const knob = /^knob/.test(name), k = (knob ? KNOB[per] : per) / (knob ? KNOB[HI] : HI), c = canvas(w * k, h * k), g = c.getContext('2d', { willReadFrequently: true });
+  const k = Math.min(1, (/^knob/.test(name) ? KNOB[per] : per) / fine(name)), c = canvas(w * k, h * k), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high'; g.drawImage(pics[name], sx, sy, w, h, 0, 0, c.width, c.height); return c;
 }
 /** a part dyed: black + colour x (white - black), light by light. INLAY: [half width, half height, colour] of a flat middle */
@@ -63,38 +74,48 @@ const DYES = {
   thumb: (c, per) => dye(...both('thumb', per), c, per),
   out: (c, per) => dye(...both('matrix-cap', per), c, per),
   in: (c, per) => dye(...both('matrix-cap', per), c, per, [4.75, 3.55, WHITE]),
+  bat: (c, per) => dye(...rows('bat', per), c, per),
 };
+/** the file each is made from (a knob's model, a jack, a plug, a lamp: its own) */
+const FILE = { top: 'knob-top', cap: 'slider-cap', thumb: 'thumb', out: 'matrix-cap', in: 'matrix-cap' };
+for (const m of Object.keys(MODELS)) { FILE[m] = 'knob-' + m; DYES[m] = (c, per) => dye(...rows(FILE[m], per), c, per); }
+for (const n of ['jack-banana', 'plug-round', 'plug-stack', 'lamp']) DYES[n] = (c, per) => dye(...both(n, per), c, per);
 const both = (name, per) => { const w = pics[name].width / 2; return [cut(name, per, 0, 0, w), cut(name, per, w, 0, w)]; };
+const rows = (name, per) => { const { width: w, height } = pics[name], h = height / 2; return [cut(name, per, 0, 0, w, h), cut(name, per, 0, h, w, h)]; };
 /** a canvas as an address a style can name, ready to be drawn */
 async function address(c) { const b = await new Promise(ok => c.toBlob(ok, 'image/png')), u = URL.createObjectURL(b); state.bytes += c.width * c.height * 4; keep.push(await picture(u)); return u; }
 const rule = (per, vars) => (vars.length ? `${per === LO ? ':root' : '.is-near'}{${vars.join(';')}}\n` : '');
+const file = n => { if (!got.has(n)) got.set(n, picture(where(n)).then(i => { pics[n] = i; })); return got.get(n); };
+const turned = src => { const c = canvas(src.height, src.width), g = c.getContext('2d'); g.rotate(Math.PI / 2); g.drawImage(src, 0, -src.height); return c; };
 
 /** every picture asked for that is not made yet, at PER */
 async function make(per) {
-  const want = [...asked].filter(([k]) => !made.has(per + k)); want.forEach(([k]) => made.add(per + k)); let vars = [], t = performance.now();
-  for (const [k, [kind, colour]] of want) { vars.push(`--pt-${k}:url(${await address(DYES[kind](colour, per))})`); if (performance.now() - t > 12) { await rest(); t = performance.now(); } } // (a frame is let through)
-  css.append(rule(per, vars));
+  const inks = [...asked].filter(([k]) => !made.has(per + k)), still = [...files].filter(n => !made.has(per + n)); for (const k of [...inks.map(x => x[0]), ...still]) made.add(per + k);
+  await Promise.all([...new Set([...inks.map(([, [kind]]) => FILE[kind] || kind), ...still])].map(file)); const vars = []; let t = performance.now();
+  const add = async (k, c) => { vars.push(`--pt-${k}:url(${typeof c === 'string' ? c : await address(c)})`); if (performance.now() - t > 12) { await rest(); t = performance.now(); } }; // (a frame is let through)
+  for (const n of still) {
+    if (n === 'slider-cap') { const half = pics[n].width / 2; await add('cap-shade', cut(n, per, half, 0, half)); continue; }
+    if (n in WIDE && !/^knob/.test(n)) { if (per === LO) { await add(n, pics[n].src); if (n === 'wood') await add('wood-up', turned(pics[n])); } continue; } // (a tile is as fine as it will be)
+    await add(n, per === HI ? pics[n].src : cut(n, per)); // (what is not dyed is, at its full size, the file itself)
+  }
+  for (const [k, [kind, colour]] of inks) await add(k, DYES[kind](colour, per));
+  css.append(rule(per, vars)); if (per === LO) for (const n of [...still, ...inks.map(([, [kind]]) => FILE[kind] || kind)]) doc.documentElement.classList.add('has-' + n);
 }
 async function load() {
-  const t = performance.now();
-  await Promise.all(NAMES.map(async n => { pics[n] = await picture(where(n)); }));
-  css = doc.createElement('style'); doc.head.append(css); const vars = [`--pt-cut:${9 * LO}`, `--pt-grain:url(${pics.grain.src})`, `--pt-field:url(${pics.field.src})`], half = pics['slider-cap'].width / 2;
-  for (const n of ['knob-shade', 'knob-body', 'knob-paint', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw']) vars.push(`--pt-${n}:url(${await address(cut(n, LO))})`);
-  vars.push(`--pt-cap-shade:url(${await address(cut('slider-cap', LO, half, 0, half))})`);
-  css.append(rule(LO, vars)); await make(LO); state.on = true; doc.documentElement.classList.add('has-parts'); await make(LO); state.ms = Math.round(performance.now() - t); if (state.near) finer();
+  const t = performance.now(); css = doc.createElement('style'); doc.head.append(css); css.append(rule(LO, [`--pt-cut:${9 * LO}`]));
+  await make(LO); state.on = true; doc.documentElement.classList.add('has-parts'); await make(LO); state.ms = Math.round(performance.now() - t); if (state.near) finer();
 }
 let finest = null;
-/** the pictures at their full size: what is not dyed is the file itself */
-function finer() {
-  return finest = finest || (async () => {
-    const half = pics['slider-cap'].width / 2, vars = [`--pt-cut:${9 * HI}`, ...['knob-shade', 'knob-body', 'knob-paint', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw'].map(n => `--pt-${n}:url(${pics[n].src})`)];
-    vars.push(`--pt-cap-shade:url(${await address(cut('slider-cap', HI, half, 0, half))})`); css.append(rule(HI, vars)); await make(HI);
-  })();
-}
+function finer() { return finest = finest || (async () => { css.append(rule(HI, [`--pt-cut:${9 * HI}`])); await make(HI); })(); }
 let soon = 0;
+const more = () => { if (state.on && !soon) soon = setTimeout(() => { soon = 0; make(LO).catch(e => console.warn('the rendered parts', e)); if (finest) finest.then(() => make(HI)); }, 0); };
+/** another file's part, dyed as these are: its picture NAME has the black over the white (docs/CLASSICS.md) */
+const add = (kind, name) => { FILE[kind] = name; DYES[kind] = (c, per) => dye(...rows(name, per), c, per); };
+/** pictures that are used as they are */
+const need = (...names) => { for (const n of names) if (!files.has(n)) { files.add(n); more(); } };
 /** a colour of a part: the custom property that will have its picture */
 function ink(kind, colour) {
-  const k = kind + '-' + colour.slice(1); if (!asked.has(k)) { asked.set(k, [kind, colour]); if (state.on && !soon) soon = setTimeout(() => { soon = 0; make(LO); if (finest) finest.then(() => make(HI)); }, 0); }
+  const k = kind + '-' + colour.slice(1); if (!asked.has(k)) { asked.set(k, [kind, colour]); more(); }
   return `var(--pt-${k})`;
 }
 const fetchAll = () => { coming = coming || load().catch(e => { state.failed = true; console.warn('the rendered parts', e); }); return coming; };
@@ -119,37 +140,64 @@ const letters = o => o.set || [LABEL, 0.26, 1];
 /** a control's words: its name, and the value that takes its place while it is touched */
 const words = (o, y) => { const [size, track, w] = letters(o); return `<g class="pt-name"><path d="${o.label ? say(o.label, { x: o.w / 2, y, size, track, wide: w, anchor: 'middle' }) : ''}"/></g><path class="pt-says"/>`; };
 
+/** which picture of a model an angle is, and the degrees left over that it is turned by */
+function frameOf(m, deg) {
+  const { n, period } = MODELS[m]; if (!period) return [0, 0]; const step = period / n;
+  if (m === 'selector') { const i = clamp(Math.round((deg - FROM) / step - 0.5), 0, n - 1); return [i, deg - FROM - (i + 0.5) * step]; }
+  const i = Math.round((((deg % period) + period) % period) / step); return [i % n, ((deg % period) + period) % period - i * step];
+}
+/** a model's body and its line. The line is pale, or dark on a pale cap */
+function modelHtml(m, cap, deg, point) {
+  const M = MODELS[m], [i, left] = frameOf(m, deg), art = m === 'selector' ? (need('knob-selector'), 'var(--pt-knob-selector, var(--flat))') : ink(m, cap).replace(')', ', var(--flat))'), dark = '#16181c', pale = '#f3f3ee';
+  const bar = (a, b, c) => `<b style="top:${f(-a)}px;height:${f(a - b)}px;background:${c}"></b>`, on = point || (light(cap) > 0.36 ? dark : pale), line = !M.line ? '' : M.ink ? bar(...M.line, M.ink) : M.cap && M.cap < M.line[0] ? bar(M.line[0], M.cap, pale) + bar(M.cap, M.line[1], on) : bar(...M.line, on);
+  return `<i class="pt-model" style="background:${art} ${-i * BODY}px 0 / ${M.n * BODY}px ${BODY}px;transform:rotate(${f(left)}deg)"></i><i class="pt-line" style="transform:rotate(${f(deg)}deg)">${line}</i>`;
+}
 /** o: hw-controls' own, with cap, r, w, h, at, set, ends. s: {u, origin, notches, text}. OPEN(style, attrs) is its opening tag */
 function knob(o, s, open) {
-  const r = o.r || SIZES[o.size] || SIZES.md, name = o.label || '', cap = hexOf(o.cap) || '#30343b', h = o.h || 2 * r + RING + UNDER + 4, w = o.w || Math.ceil(Math.max(2 * r + 2 * RING + 6, name ? wide(name, letters(o)[0], letters(o)[1]) + 6 : 0)), q = Object.assign({}, o, { w, h }), mid = w / 2, cy = middle(r, h), y = under(r, h), steps = s.notches ? s.notches - 1 : 10; let marks = '', ends = '';
+  const model = MODELS[o.model] ? o.model : '', bare = !!o.bare, r = o.r || SIZES[o.size] || SIZES.md, name = bare ? '' : o.label || '', cap = hexOf(o.cap) || '#30343b', h = o.h || 2 * r + RING + UNDER + 4, w = o.w || Math.ceil(Math.max(2 * r + 2 * RING + 6, name ? wide(name, letters(o)[0], letters(o)[1]) + 6 : 0)), q = Object.assign({}, o, { w, h, label: name }), mid = w / 2, cy = bare ? r + RING + Math.max(0, (h - 2 * r - 2 * RING - 7) / 2) : middle(r, h) + (o.now ? 3 : 0), y = bare ? Math.min(h - 0.6, cy + r + RING + 5) : under(r, h) + (o.now ? 3 : 0), steps = s.notches ? s.notches - 1 : 10; let marks = '', ends = '';
   for (let i = 0; i <= steps; ++i) { const v = i / steps, long = i === 0 || i === steps || Math.abs(v - (s.origin || 0.5)) < 0.01; marks += spoke(r + 3.6, r + (long ? 6 : 4.9), angle(v)); }
-  if (o.ends && r > 20) { const [x, dy] = spot(r + 8, 135), tw = o.ends.map(t => wide(t, SMALL)); if (mid - x - Math.max(...tw) > 1 && wide(name) / 2 < x - 1) ends = say(o.ends[0], { x: mid - x, y: cy + dy + 4.4, size: SMALL, anchor: 'end' }) + say(o.ends[1], { x: mid + x, y: cy + dy + 4.4, size: SMALL }); }
-  const deg = angle(s.u), p = -phase(deg) * BODY, at = `transform="translate(${f(mid)} ${f(cy)})"`;
-  return open(`${room(q)}--line:${tint(hexOf(o.line) || cap)};`, { 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) })
-    + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" d="${ends}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
-    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${f(r / 10)});--cap:${cap};--pt-at:${ink('top', cap)}"><i class="pt-shade"></i><i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i></span><span class="hw-val" style="top:${f(y - LABEL - 2)}px">${esc(s.text)}</span></div>`;
+  if (o.nums) for (const [u, t] of o.nums) { const [x, dy] = spot(r + 8.4, angle(u)), up = Math.abs(u - 0.5) > 0.45 && r < 20 ? 0.8 : 2.2; ends += say(t, { x: mid + x, y: cy + dy + up, size: SMALL, track: 0.14, anchor: Math.abs(u - 0.5) < 0.05 ? 'middle' : u < 0.5 ? 'end' : 'start' }); }
+  else if (o.ends && r > 20) { const [x, dy] = spot(r + 8, 135), tw = o.ends.map(t => wide(t, SMALL)); if (mid - x - Math.max(...tw) > 1 && wide(name) / 2 < x - 1) ends = say(o.ends[0], { x: mid - x, y: cy + dy + 4.4, size: SMALL, anchor: 'end' }) + say(o.ends[1], { x: mid + x, y: cy + dy + 4.4, size: SMALL }); }
+  need('knob-shade'); if (!model) need('knob-body', 'knob-paint');
+  const deg = angle(s.u), p = -phase(deg) * BODY, at = `transform="translate(${f(mid)} ${f(cy)})"`, over = o.now ? f(mid) + ',' + f(cy - r - 7.4) : '';
+  return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};`, Object.assign({ 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) }, model ? { 'data-model': model } : {}, over ? { 'data-now': over } : {}))
+    + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
+    + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${f(r / 10)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
 }
+/** the value printed over a control, as large as fits */
+const nowPath = (at, text, w) => { const [x, y] = at.split(',').map(Number), t = T.draw(text, { size: LABEL, track: 0.2 }).w; return say(text, { x, y, size: t > w - 2 ? LABEL * (w - 2) / t : LABEL, track: 0.2, anchor: 'middle' }); };
 const modOf = (at, r, m) => { const [x, y] = spot(r + 2.2, angle(m.now ?? m.hi)); return `<g class="pt-mod" ${at}><path d="${arc(r + 6.4, angle(m.lo), angle(m.hi))}"/><circle r="1.7" cx="${f(x)}" cy="${f(y)}"/></g>`; };
 /** (upright only) o as a knob's, and length; bare: no name of its own, for one of a row in a table */
 function slider(o, s, open) {
-  const cap = hexOf(o.cap) || '#30343b', h = o.h || (o.length || LONG[o.size] || LONG.md) + 20.5, w = o.w || Math.ceil(Math.max(26, o.label ? wide(o.label, letters(o)[0], letters(o)[1]) + 4 : 0)), q = Object.assign({}, o, { w, h }), bare = !!o.bare, mid = w / 2, top = 6.5, end = h - (bare ? 6.5 : 14), len = end - top, steps = s.notches ? s.notches - 1 : bare ? 4 : 10; let marks = '';
+  const cap = hexOf(o.cap) || '#30343b', h = o.h || (o.length || LONG[o.size] || LONG.md) + 20.5, w = (need('slider-cap', 'slot-slider'), o.w) || Math.ceil(Math.max(26, o.label ? wide(o.label, letters(o)[0], letters(o)[1]) + 4 : 0)), q = Object.assign({}, o, { w, h }), bare = !!o.bare, mid = w / 2, top = 6.5, end = h - (bare ? 6.5 : 14), len = end - top, steps = o.marks || (s.notches ? s.notches - 1 : bare ? 4 : 10); let marks = '';
   for (let i = 0; i <= steps; ++i) { const y = top + len * i / steps, long = i === 0 || i === steps || Math.abs(1 - i / steps - (s.origin || 0.5)) < 0.01, a = 4.4, b = bare || w < 24 ? (long ? 7.4 : 6) : long ? 9 : 6.6; marks += `M${f(mid - b)},${f(y)}H${f(mid - a)}M${f(mid + a)},${f(y)}H${f(mid + b)}`; }
-  return open(`${room(q)}--line:${tint(hexOf(o.line) || cap)};--p:${s.u.toFixed(4)};--a:${Math.min(s.origin, s.u).toFixed(4)};--n:${Math.abs(s.u - s.origin).toFixed(4)};`, { 'data-says': f(mid) + ',' + f(bare ? h - 1 : h - 3) })
+  return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};--p:${s.u.toFixed(4)};--a:${Math.min(s.origin, s.u).toFixed(4)};--n:${Math.abs(s.u - s.origin).toFixed(4)};`, { 'data-says': f(mid) + ',' + f(bare ? h - 1 : h - 3) })
     + `<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/>${words(q, h - 3)}</svg><span class="hw-sl-body pt-hit" style="top:${top}px;height:${f(len)}px"><span class="hw-sl-rail"><span class="pt-slot"></span><span class="hw-sl-fill"></span>${o.mod ? `<span class="hw-sl-mod" style="--a:${o.mod.lo};--n:${o.mod.hi - o.mod.lo}"></span>` : ''}<span class="hw-sl-cap" style="--cap:${cap};--pt-at:${ink('cap', cap)}"></span></span></span><span class="hw-val"${bare ? ' hidden' : ` style="top:${f(h - 11)}px"`}>${esc(s.text)}</span></div>`;
 }
-/** a slide switch: {on, label, name, tip, cap, w, h, at, set, y its middle, k its size, attrs, cls, disabled} */
+/** a slide switch: {on, label, name, tip, cap, w, h, at, set, y its middle, k its size, model 'bat', bare, attrs, cls, disabled} */
 function toggle(o) {
-  const cap = hexOf(o.cap) || '#30343b', w = o.w || Math.ceil(Math.max(28, o.label ? wide(o.label) + 6 : 0)), h = o.h || 44, q = Object.assign({}, o, { w, h }), y = o.y || h / 2 - 5;
-  return `<button type="button" class="pt-sw${o.on ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${!!o.on}" aria-label="${esc(o.name || o.label)}" title="${esc(o.tip || o.name || o.label)}"${o.disabled ? ' disabled' : ''} style="${room(q)}--y:${f(y)}px;--k:${f(o.k || 1)};--cap:${cap};--pt-at:${ink('thumb', cap)}"${Object.entries(o.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}><i></i><svg class="pt-ink" aria-hidden="true"><path class="pt-word" d="${o.label ? say(o.label, { x: w / 2, y: o.low || y + 22.5, size: letters(q)[0], track: letters(q)[1], wide: letters(q)[2], anchor: 'middle' }) : ''}"/></svg></button>`;
+  const bat = o.model === 'bat'; if (!bat) need('slot-switch'); const word = o.bare ? '' : o.label;
+  const cap = hexOf(o.cap) || '#30343b', w = o.w || Math.ceil(Math.max(28, word ? wide(word) + 6 : 0)), h = o.h || 44, q = Object.assign({}, o, { w, h }), y = o.y || h / 2 - (o.bare ? 0 : 5);
+  return `<button type="button" class="pt-sw${bat ? ' is-bat' : ''}${o.on ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${!!o.on}" aria-label="${esc(o.name || o.label)}" title="${esc(o.tip || o.name || o.label)}"${o.disabled ? ' disabled' : ''} style="${room(q)}--y:${f(y)}px;--k:${f(o.k || 1)};--cap:${cap};--pt-at:${ink(bat ? 'bat' : 'thumb', cap)}"${Object.entries(o.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}><i></i><svg class="pt-ink" aria-hidden="true"><path class="pt-word" d="${word ? say(word, { x: w / 2, y: o.low || y + 22.5, size: letters(q)[0], track: letters(q)[1], wide: letters(q)[2], anchor: 'middle' }) : ''}"/></svg></button>`;
 }
-const screw = (x, y, n = 0) => `<i class="pt-screw" style="left:${f(x - 9)}px;top:${f(y - 9)}px;background-position-x:${-(n % 4) * 18}px"></i>`;
+const screw = (x, y, n = 0, k = 1) => (need('screw'), `<i class="pt-screw" style="${k === 1 ? '' : `transform:scale(${k});`}left:${f(x - 9)}px;top:${f(y - 9)}px;background-position-x:${-(n % 4) * 18}px"></i>`);
+/** a surface's class: what it is made of */
+const metal = (finish = 'brushed') => { const t = finish in WIDE && finish !== 'knob-selector' ? finish : ''; need('field', t || 'grain'); return t ? 'pt-plate is-' + t : 'pt-plate'; };
+const JACKS = { quarter: 1, small: 1, joint: 1, banana: 0 };
+function jack(kind, colour) { if (JACKS[kind]) { need('jack-' + kind); return { cls: 'pt-jack is-' + kind, style: '' }; } return { cls: 'pt-jack is-banana', style: `--cap:${colour};--pt-at:${ink('jack-banana', colour)}` }; }
+const plug = (el, kind, colour) => { el.classList.toggle('has-plug', !!kind); if (kind) { el.style.setProperty('--cord', colour); el.style.setProperty('--pt-in', ink('plug-' + kind, colour)); } };
+/** a colour K times as bright */
+const dim = (c, k) => '#' + rgb(c).map(v => enc[Math.round(4096 * Math.min(1, v * k))].toString(16).padStart(2, '0')).join('');
+const lamp = c => `--l:${c};--pt-dark:${ink('lamp', dim(c, 0.07))};--pt-lit:${ink('lamp', c)}`;
 /** the panel's colour, a little lighter than it is to be: the light and the brushing over it take some back */
-const plate = (colour, at = 0) => { const c = hexOf(colour) || '#dfe3e6', l = light(c) > 0.3 ? 0.4 : 1; return `--plate:#${[1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * l + 255 * (1 - l)).toString(16).padStart(2, '0')).join('')};--gx:${-(at * 97) % 256}px;--gy:${-(at * 41) % 128}px;`; };
+const plate = (colour, at = 0, finish = 'brushed') => { metal(finish); const c = hexOf(colour) || '#dfe3e6', l = finish === 'brushed' && light(c) > 0.3 ? 0.4 : 1; return `--plate:#${[1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * l + 255 * (1 - l)).toString(16).padStart(2, '0')).join('')};--gx:${-(at * 97) % 256}px;--gy:${-(at * 41) % 128}px;`; };
 
 /** a value put on a knob or a slider that is drawn already */
 function put(el, s, u, text) {
   const r = Number(el.dataset.r); s.text = text;
-  if (r) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, p = -phase(deg) * BODY + 'px', ptr = seat[2]; seat[1].style.backgroundPositionX = p; ptr.style.transform = `rotate(${f(deg)}deg)`; ptr.firstChild.style.transform = `rotate(${f(-deg)}deg)`; ptr.firstChild.style.backgroundPositionX = p; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
+  if (r && el.dataset.now) el.querySelector('.pt-now').setAttribute('d', nowPath(el.dataset.now, text, el.offsetWidth));
+  if (r && el.dataset.model) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, [i, left] = frameOf(el.dataset.model, deg); seat[1].style.backgroundPositionX = -i * BODY + 'px'; seat[1].style.transform = `rotate(${f(left)}deg)`; seat[2].style.transform = `rotate(${f(deg)}deg)`; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
+  else if (r) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, p = -phase(deg) * BODY + 'px', ptr = seat[2]; seat[1].style.backgroundPositionX = p; ptr.style.transform = `rotate(${f(deg)}deg)`; ptr.firstChild.style.transform = `rotate(${f(-deg)}deg)`; ptr.firstChild.style.backgroundPositionX = p; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
   if (el.classList.contains('is-dragging') || el.matches(':hover, :focus-visible')) write(el, text);
 }
 /** the reach of what moves a knob, drawn outside its scale; without LO, taken away */
@@ -159,7 +207,7 @@ function move(el, lo, hi, now) {
 }
 /** the value in the name's place, as large as it fits */
 function write(el, text) {
-  const p = el.querySelector('.pt-says'); if (!p) return; const [x, y] = el.dataset.says.split(',').map(Number), w = el.offsetWidth - 2, t = T.draw(text, { size: LABEL }).w, d = say(text, { x, y, size: t > w ? LABEL * w / t : LABEL, anchor: 'middle' }); if (p.getAttribute('d') !== d) p.setAttribute('d', d);
+  const p = el.querySelector('.pt-says'); if (!p || el.dataset.now) return; const [x, y] = el.dataset.says.split(',').map(Number), w = el.offsetWidth - 2, t = T.draw(text, { size: LABEL }).w, d = say(text, { x, y, size: t > w ? LABEL * w / t : LABEL, anchor: 'middle' }); if (p.getAttribute('d') !== d) p.setAttribute('d', d);
 }
 if (doc) for (const k of ['pointerover', 'focusin']) doc.addEventListener(k, ev => { const el = ev.target.closest && ev.target.closest('.pt-ctl'); if (el) write(el, el.getAttribute('aria-valuetext') || ''); });
 
@@ -172,6 +220,7 @@ const capOf = (dir, line) => { const c = line ? LINES[line - 1] : OFF; return `-
 const number = line => (line ? `<svg viewBox="0 0 12 10" aria-hidden="true"><path d="${say(String(line), { x: 6, y: 7.2, size: 4.4, anchor: 'middle', track: 0.2 })}"/></svg>` : '');
 /** {side 'a' above | 'b' below, dir 'in' | 'out', line, w, x its left, y its top, name, attrs} */
 function slot(o) {
+  need('slot-matrix');
   return `<div class="pt-mx is-${o.dir} is-${o.side}${o.line ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${o.line}" aria-valuetext="${o.line ? 'line ' + o.line : 'off'}" aria-label="${esc(o.name)}"${Object.entries(o.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')} style="${o.x == null ? '' : `left:${f(o.x)}px;top:${f(o.y || 0)}px;`}width:${f(o.w || 22)}px"><span></span><i style="top:${lineY(o.side, o.line)}px;${capOf(o.dir, o.line)}">${number(o.line)}</i></div>`;
 }
 function stand(el, line) {
@@ -190,6 +239,6 @@ function keys(o) {
   out.sort((a, b) => b[0] - a[0]); return `<div class="pt-keys k-rove" role="toolbar" aria-orientation="vertical" aria-label="${esc(o.name || 'Keys')}" style="${room(o)}">${out.map(q => q[1]).join('')}<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/></svg></div>`;
 }
 
-root.S88Parts = { knob, slider, toggle, slot, stand, keys, plate, screw, print, say, wide, put, move, write, show, near, ready: fetchAll, middle, under, lineY, lineAt, state,
+root.S88Parts = { add, ink, need, MODELS, knob, slider, toggle, slot, stand, keys, plate, metal, jack, plug, lamp, light, screw, print, say, wide, put, move, write, show, near, ready: fetchAll, middle, under, lineY, lineAt, state,
   LINES, SIZES, RING, UNDER, LABEL, SMALL, PEN, STRIP, LINE, TOP, REST, N, LO };
 })(typeof window !== 'undefined' ? window : globalThis);

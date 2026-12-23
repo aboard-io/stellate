@@ -172,7 +172,7 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
 namespace kind {
 namespace {
 struct St {
-    graph::Pool* pool; graph::Voice* v; uint32_t gen; const graph::Pool* next; int track, note; bool dead; Expr x;
+    graph::Pool* pool; graph::Voice* v; uint32_t gen; const graph::Pool* next; int track, note; uint32_t played; bool dead; Expr x;
 };
 static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value, "a NET note's state is the voice's to copy");
 
@@ -185,7 +185,7 @@ graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
     k.track = c.n > 0 ? c.side : nullptr;
     return k;
 }
-unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; return n; }
+unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; n.accent = c.accent; n.slide = c.slid; n.voice = c.voice; return n; }
 bool claim(St& S, graph::Pool* p, const Ctl& c, const void* owner) {
     graph::Voice* v = p->claim(owner, c.now); if (v == nullptr) return false;
     S.pool = p; S.v = v; S.gen = v->gen; S.next = nullptr;
@@ -193,7 +193,7 @@ bool claim(St& S, graph::Pool* p, const Ctl& c, const void* owner) {
     return true;
 }
 void start(Mem m, const Ctl& c) {
-    St& S = state<St>(m); S = St {}; S.track = c.track; S.note = c.note;
+    St& S = state<St>(m); S = St {}; S.track = c.track; S.note = c.note; S.played = c.played;
     const graph::Use* u = c.op ? c.op->netUse.get() : nullptr;
     if (u == nullptr || u->pool->sr != c.sr || !claim(S, u->pool.get(), c, m.st)) { S.dead = true; return; }
     S.x.start(c.x);
@@ -216,7 +216,10 @@ void block(Mem m, const Ctl& c) {
         }
     } else if (S.next) { S.next = nullptr; r->stay(); } // (changed back before it had left)
     S.v->used = c.now; S.pool->used.store(c.now, std::memory_order_relaxed);
-    if (c.note != S.note) { S.note = c.note; r->start(noteOf(c, true), k); } // (a MONO track's next note under the last: a slur)
+    if (c.note != S.note || c.played != S.played) { // (a MONO track's next note under the last: a slur. A kept voice's: the same units, struck again)
+        const bool slur = c.played == S.played || !c.struck;
+        S.note = c.note; S.played = c.played; r->start(noteOf(c, slur), k);
+    }
     r->control(k);
 }
 float tick(Mem m, float pm) {

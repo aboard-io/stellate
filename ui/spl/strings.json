@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5449,
+ "count": 5552,
  "strings": [
   {
    "id": "001698d357",
@@ -72,6 +72,14 @@
    "at": [
     "studios/melody:17 tunestep(goal)"
    ]
+  },
+  {
+   "id": "008eead2d0",
+   "text": "Walnut Wind",
+   "at": [
+    "racks/walnut-wind:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0091fc6499",
@@ -417,6 +425,13 @@
    ]
   },
   {
+   "id": "030459dcfd",
+   "text": "The kick's attack all the way up and everything into a hot desk.",
+   "at": [
+    "presets/machines:81 machine(about)"
+   ]
+  },
+  {
    "id": "0305e6ba82",
    "text": "Bass Split patch",
    "at": [
@@ -582,6 +597,14 @@
    "max": 180
   },
   {
+   "id": "03ca47a314",
+   "text": "Walnut Whistle",
+   "at": [
+    "racks/walnut-whistle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "03cd61c431",
    "text": "Turn TIMBRE up past two fifths. Listen for the sine turning hollow and bright.",
    "at": [
@@ -629,6 +652,13 @@
    "text": "Tap 1-8 to play in scale, or tap I / V / vi / IV to write chords",
    "at": [
     "studios/pocket-canvas:63 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "04223ff9ca",
+   "text": "The outputs pushed into a hot desk: the kick turns to a growl.",
+   "at": [
+    "presets/machines:62 machine(about)"
    ]
   },
   {
@@ -1611,6 +1641,14 @@
    "max": 180
   },
   {
+   "id": "0b58ba3ebc",
+   "text": "Accents one after another, each opening the filter further.",
+   "at": [
+    "racks/silverfish-climb:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0b5ad7f026",
    "text": "Hat",
    "at": [
@@ -2580,6 +2618,14 @@
    ]
   },
   {
+   "id": "1105d23af6",
+   "text": "No oscillator heard: the filter sings, and B rings it.",
+   "at": [
+    "racks/quintet-glass:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "110c315bea",
    "text": "A square through the acid filter, short and rubbery.",
    "at": [
@@ -2591,6 +2637,13 @@
    "text": "Follow Am, F, C and G. Hold each root for 16 steps. Start near A1.",
    "at": [
     "courses/bass:40 guide(prompt)"
+   ]
+  },
+  {
+   "id": "111ed5e1ab",
+   "text": "Soft edges and long congas, for a song at sixty.",
+   "at": [
+    "presets/machines:60 machine(about)"
    ]
   },
   {
@@ -2851,6 +2904,14 @@
    ]
   },
   {
+   "id": "128e04cb6d",
+   "text": "No oscillators: the filter itself, played from the keys.",
+   "at": [
+    "racks/walnut-whistle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "129faaa888",
    "text": "Steep Band patch",
    "at": [
@@ -3095,6 +3156,13 @@
    ]
   },
   {
+   "id": "13f90308c4",
+   "text": "WALNUT",
+   "at": [
+    "libraries/classics:43 classic(title)"
+   ]
+  },
+  {
    "id": "13fc8f206e",
    "text": "Repeat three bars. Fill the last two beats with four snare or tom hits.",
    "at": [
@@ -3244,6 +3312,14 @@
    ]
   },
   {
+   "id": "151d5fb39a",
+   "text": "Quintet Weather",
+   "at": [
+    "racks/quintet-weather:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "153192a177",
    "text": "Listen for the tail of D under the answering notes.",
    "at": [
@@ -3279,6 +3355,14 @@
     "studios/acid:24 takebar(label)",
     "studios/east-coast:19 knobrange(label)"
    ]
+  },
+  {
+   "id": "15782163a2",
+   "text": "The hollow wave, a slow filter and few accents.",
+   "at": [
+    "racks/silverfish-square:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "15a42e95a6",
@@ -4642,6 +4726,13 @@
    ]
   },
   {
+   "id": "1efeaef80e",
+   "text": "Everything short, for fast records: ticks, cracks and a kick with no tail.",
+   "at": [
+    "presets/machines:85 machine(about)"
+   ]
+  },
+  {
    "id": "1f15c35c95",
    "text": ". Choose ",
    "at": [
@@ -4653,6 +4744,13 @@
    "text": "Every grand piano note has two or three strings tuned a hair apart so the sustain stays alive.",
    "at": [
     "studios/piano-pedals:36 step(recap)"
+   ]
+  },
+  {
+   "id": "1f1eadf1f0",
+   "text": "Short and clicking: a kick that is nearly all attack, hats like a clock.",
+   "at": [
+    "presets/machines:56 machine(about)"
    ]
   },
   {
@@ -5291,6 +5389,14 @@
    ]
   },
   {
+   "id": "2320f5d333",
+   "text": "Quintet Octaves",
+   "at": [
+    "racks/quintet-octaves:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "233064dd90",
    "text": "Accent",
    "at": [
@@ -5749,6 +5855,14 @@
    ]
   },
   {
+   "id": "253b04682e",
+   "text": "Field Case",
+   "at": [
+    "racks/field-case:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "253cd325c7",
    "text": "A loop",
    "at": [
@@ -5970,6 +6084,14 @@
    "at": [
     "studios/pendulum-clock:39 sdk_step(hint)"
    ]
+  },
+  {
+   "id": "26eca1bffb",
+   "text": "Quintet Tines",
+   "at": [
+    "racks/quintet-tines:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2703cd6b95",
@@ -6928,6 +7050,14 @@
    "max": 80
   },
   {
+   "id": "2cd478c99e",
+   "text": "One oscillator bends another at the speed of sound, and the filter as well.",
+   "at": [
+    "racks/field-case-clang:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2cd4ce222a",
    "text": "WEST CABINET DRIFT: ",
    "at": [
@@ -7128,6 +7258,14 @@
    "at": [
     "tutorials/return:32 map:ask"
    ]
+  },
+  {
+   "id": "2dde7ca279",
+   "text": "Brass again with B a fifth above, so that two keys are four.",
+   "at": [
+    "racks/quintet-fifths:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2ddfe7a016",
@@ -7443,6 +7581,14 @@
    "at": [
     "libraries/gm-bank-ext:198 control(tip)"
    ]
+  },
+  {
+   "id": "2fad750679",
+   "text": "One key plays a stack of fourths and fifths.",
+   "at": [
+    "racks/walnut-fourths:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2fb58cbcbd",
@@ -7863,6 +8009,14 @@
    ]
   },
   {
+   "id": "324fc480aa",
+   "text": "Field Case Signals",
+   "at": [
+    "racks/field-case-signals:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3250f55fb4",
    "text": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a",
    "at": [
@@ -8091,6 +8245,13 @@
    "text": "FIRST SPECIES",
    "at": [
     "courses/counterpoint:64 phase(title)"
+   ]
+  },
+  {
+   "id": "334cd6e739",
+   "text": "Eleven circuits as they left the shop: a kick that punches, a snare that hisses, bright metal.",
+   "at": [
+    "presets/machines:80 machine(about)"
    ]
   },
   {
@@ -8830,6 +8991,14 @@
    ]
   },
   {
+   "id": "37bd03eb86",
+   "text": "A thin pulse and a wide one, plucked: a harpsichord of two stops.",
+   "at": [
+    "racks/quintet-quill:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "37c064d948",
    "text": "How much of the room is heard",
    "at": [
@@ -8901,7 +9070,7 @@
    "id": "38062e44f5",
    "text": "CV 2 AMT",
    "at": [
-    "libraries/euro:79 octin(label)"
+    "libraries/euro:81 octin(label)"
    ]
   },
   {
@@ -9210,6 +9379,14 @@
    ]
   },
   {
+   "id": "39be036f8c",
+   "text": "Quintet Flutes",
+   "at": [
+    "racks/quintet-flutes:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "39bf58ba26",
    "text": "preamplifier (its drive the detector's SENS) and envelope detector; white noise; a random voltage that wanders and one",
    "at": [
@@ -9324,6 +9501,14 @@
    "at": [
     "courses/bass:121 card(text)"
    ]
+  },
+  {
+   "id": "3a4d3c4a7a",
+   "text": "Quintet Clang",
+   "at": [
+    "racks/quintet-clang:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3a59c4ee70",
@@ -9478,6 +9663,14 @@
     "wipes/243-line-dissolve:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3b23c910ed",
+   "text": "Walnut Torn",
+   "at": [
+    "racks/walnut-torn:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3b3422701f",
@@ -9679,6 +9872,14 @@
    "at": [
     "presets/guitar:501 map:about"
    ]
+  },
+  {
+   "id": "3c9f868e02",
+   "text": "Noise through a filter that nearly sings: weather, in tune.",
+   "at": [
+    "racks/walnut-wind:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3cba0a9009",
@@ -10237,6 +10438,13 @@
    "text": "Lip opening on reed",
    "at": [
     "libraries/gm-bank-ext:56 control(tip)"
+   ]
+  },
+  {
+   "id": "40da10daaa",
+   "text": "SILVERFISH",
+   "at": [
+    "libraries/classics:34 classic(title)"
    ]
   },
   {
@@ -11225,6 +11433,13 @@
    ]
   },
   {
+   "id": "46f1b24a3d",
+   "text": "QUINTET",
+   "at": [
+    "libraries/classics:51 classic(title)"
+   ]
+  },
+  {
    "id": "471fd98050",
    "text": "Attack, decay, sustain and release, each with an input: the times in octaves, the sustain added. TIME CV moves all three",
    "at": [
@@ -11636,7 +11851,7 @@
    "text": "CUTOFF",
    "at": [
     "libraries/euro-voices:7 pot(label)",
-    "libraries/euro:76 pot(label)",
+    "libraries/euro:78 pot(label)",
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
     "libraries/ui-track-sound:196 map:label"
@@ -12877,6 +13092,14 @@
    ]
   },
   {
+   "id": "51bd72d31e",
+   "text": "Quintet Knock",
+   "at": [
+    "racks/quintet-knock:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "51caf8807f",
    "text": "Mirror it",
    "at": [
@@ -13570,6 +13793,14 @@
    ]
   },
   {
+   "id": "569652a246",
+   "text": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.",
+   "at": [
+    "racks/field-case-reed:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "56985eef10",
    "text": "A recorded recorder, plain and steady.",
    "at": [
@@ -13877,6 +14108,14 @@
    ]
   },
   {
+   "id": "585155aa1b",
+   "text": "Field Case Steps",
+   "at": [
+    "racks/field-case-steps:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "58515ba86a",
    "text": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier.",
    "at": [
@@ -13962,6 +14201,14 @@
    "at": [
     "tutorials/mirror:26 map:ask"
    ]
+  },
+  {
+   "id": "58bc1b3d0c",
+   "text": "Quintet Glass",
+   "at": [
+    "racks/quintet-glass:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "58ceb805ce",
@@ -14444,6 +14691,14 @@
    ]
   },
   {
+   "id": "5c07b07087",
+   "text": "A slow sweep that picks out the harmonics one by one.",
+   "at": [
+    "racks/walnut-harmonics:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5c09b62512",
    "text": "CABINET 55 BASS: ",
    "at": [
@@ -14775,6 +15030,14 @@
    "at": [
     "courses/harmony:131 guide(prompt)"
    ]
+  },
+  {
+   "id": "5d84daed33",
+   "text": "Field Case Thud",
+   "at": [
+    "racks/field-case-thud:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5d84eb9e92",
@@ -15279,6 +15542,14 @@
    "at": [
     "studios/horns:22 step(goal)"
    ]
+  },
+  {
+   "id": "60d2acce43",
+   "text": "The ring modulator by its own wiring: a saw against a sine, neither in step with the other, into the springs.",
+   "at": [
+    "racks/field-case-bells:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "60df64d31a",
@@ -16412,6 +16683,14 @@
    ]
   },
   {
+   "id": "6701a73ffa",
+   "text": "Two pulses whose widths drift, high and slow: a string section.",
+   "at": [
+    "racks/quintet-strings:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "670fa1b709",
    "text": "INVERSIONS",
    "at": [
@@ -16738,6 +17017,14 @@
    ]
   },
   {
+   "id": "691ecbcbc1",
+   "text": "Walnut",
+   "at": [
+    "racks/walnut:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6920e4532c",
    "text": "GM Drum Kit (Ch 10)",
    "at": [
@@ -16794,6 +17081,22 @@
    "at": [
     "libraries/ui-tl-head:49 p_btn(tip)"
    ]
+  },
+  {
+   "id": "698ee2a2c3",
+   "text": "Field Case Lead",
+   "at": [
+    "racks/field-case-lead:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "6993c5d915",
+   "text": "Silverfish",
+   "at": [
+    "racks/silverfish:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "699ee697bc",
@@ -16866,14 +17169,6 @@
    "at": [
     "libraries/euro-shapers:190 @module about"
    ]
-  },
-  {
-   "id": "6a0dfddbb4",
-   "text": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
-   "at": [
-    "racks/west-200:11 @about"
-   ],
-   "max": 180
   },
   {
    "id": "6a20d919ef",
@@ -17896,6 +18191,14 @@
    "at": [
     "libraries/genre-ears:67 step(goal)"
    ]
+  },
+  {
+   "id": "6fdb92ef23",
+   "text": "Quintet Haze",
+   "at": [
+    "racks/quintet-haze:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6fde700ff9",
@@ -19338,6 +19641,14 @@
    ]
   },
   {
+   "id": "7963e29aed",
+   "text": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
+   "at": [
+    "racks/field-case:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "79699663b6",
    "text": "A count down, a square-wave tune over octave bass, and drums that open up in the second half",
    "at": [
@@ -19569,6 +19880,22 @@
    ]
   },
   {
+   "id": "7a9667ee57",
+   "text": "The switch gives the filter one oscillator, then the other, a fifth apart, by the clock.",
+   "at": [
+    "racks/field-case-turns:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "7aa010092c",
+   "text": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "at": [
+    "racks/quintet-clang:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7ab32da0c4",
    "text": "EVEN bands 2, 4, 6 ...; OUT them all. Jacks in: IN, CV 1 to CV 16. Out: OUT, ODD, EVEN, ENV 1 to ENV 16.",
    "at": [
@@ -19763,6 +20090,13 @@
     "loss/machines:28 map:hint"
    ],
    "max": 104
+  },
+  {
+   "id": "7cac26c2e7",
+   "text": "The kick held for most of a second and tuned down, to be a bass line of its own.",
+   "at": [
+    "presets/machines:54 machine(about)"
+   ]
   },
   {
    "id": "7cb16759ca",
@@ -19967,6 +20301,14 @@
    ]
   },
   {
+   "id": "7df729f11d",
+   "text": "Closed almost to a sine, for under everything.",
+   "at": [
+    "racks/silverfish-deep:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7e063dbeeb",
    "text": "Free reeds in a wooden box.",
    "at": [
@@ -20094,6 +20436,14 @@
    "at": [
     "libraries/cube:513 fail"
    ]
+  },
+  {
+   "id": "7f50cc69e5",
+   "text": "A breathy pipe, its filter shaken by a slow oscillator B.",
+   "at": [
+    "racks/quintet-flutes:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7f69421e9b",
@@ -20575,7 +20925,7 @@
    "id": "829a3925de",
    "text": "CV 1 AMT",
    "at": [
-    "libraries/euro:78 octin(label)"
+    "libraries/euro:80 octin(label)"
    ]
   },
   {
@@ -20786,6 +21136,14 @@
    ]
   },
   {
+   "id": "84083d5f13",
+   "text": "Quintet",
+   "at": [
+    "racks/quintet:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "841373c40a",
    "text": "Snap Chord",
    "at": [
@@ -20806,6 +21164,14 @@
     "repertoire/musette:4 map:title",
     "scores/anon-musette-in-d:115 map:title"
    ]
+  },
+  {
+   "id": "8430fd09da",
+   "text": "The numbered panels: a sequencer, low pass gates, a source of uncertainty.",
+   "at": [
+    "racks/west-200:11 @about"
+   ],
+   "max": 180
   },
   {
    "id": "846b559f0c",
@@ -21255,6 +21621,14 @@
    ]
   },
   {
+   "id": "87926e2c6e",
+   "text": "Quintet Pack",
+   "at": [
+    "racks/quintet-pack:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8797f4a669",
    "text": "Closing the lid rolls off upper partials just like a low-pass filter on the soundboard.",
    "at": [
@@ -21385,6 +21759,14 @@
     "racks/eurorack-endless:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8881107969",
+   "text": "Field Case Growl",
+   "at": [
+    "racks/field-case-growl:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8898c2992b",
@@ -21758,6 +22140,14 @@
    ]
   },
   {
+   "id": "8ad6d45698",
+   "text": "Noise and a slow wind, the filter following no key.",
+   "at": [
+    "racks/quintet-weather:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8add547f05",
    "text": "c am f g",
    "at": [
@@ -21955,6 +22345,14 @@
     "libraries/lists:67 fail",
     "libraries/lists:78 fail"
    ]
+  },
+  {
+   "id": "8bc832603f",
+   "text": "Field Case Weather",
+   "at": [
+    "racks/field-case-weather:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8bf82d115b",
@@ -22166,6 +22564,22 @@
    ]
   },
   {
+   "id": "8ce23913c4",
+   "text": "Field Case Reed",
+   "at": [
+    "racks/field-case-reed:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "8cf294ded2",
+   "text": "Silverfish Scream",
+   "at": [
+    "racks/silverfish-scream:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8cf8be5a84",
    "text": "Write your hook note by note over your bass & chords. In Step 5, SPL transforms will develop this motif into a full song.",
    "at": [
@@ -22270,6 +22684,14 @@
    "at": [
     "voices/half-sine:1 header"
    ]
+  },
+  {
+   "id": "8d6dbf4bb1",
+   "text": "The output back into the input, until it growls.",
+   "at": [
+    "racks/walnut-torn:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8d8408c73f",
@@ -22544,12 +22966,28 @@
    ]
   },
   {
+   "id": "8f3826fcfe",
+   "text": "Voices that say ah: narrow pulses under a filter that nearly rings.",
+   "at": [
+    "racks/quintet-vowel:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8f44075f64",
    "text": "FM depth",
    "at": [
     "racks/west:15 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "8f4776e538",
+   "text": "Two sawtooths an octave apart, wide open and dry.",
+   "at": [
+    "racks/quintet-octaves:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8f54719b78",
@@ -23335,6 +23773,13 @@
    ]
   },
   {
+   "id": "9412d554e5",
+   "text": "Electro: a hard kick, a bright snare, the cowbell forward.",
+   "at": [
+    "presets/machines:58 machine(about)"
+   ]
+  },
+  {
    "id": "9417aef8b3",
    "text": "Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation",
    "at": [
@@ -24092,6 +24537,14 @@
    ]
   },
   {
+   "id": "982696fb07",
+   "text": "Two oscillators wide open, with glide between the keys.",
+   "at": [
+    "racks/walnut-lead:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "982ff72fba",
    "text": "A kick on every beat with offbeat hats at 124.",
    "at": [
@@ -24227,6 +24680,14 @@
    "at": [
     "libraries/gm-bank:91 control(tip)"
    ]
+  },
+  {
+   "id": "9922af6da2",
+   "text": "A high solo: two oscillators through the early ladder, the second one out of the mix and shaking the pitch.",
+   "at": [
+    "racks/field-case-lead:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "994080e2b6",
@@ -24870,6 +25331,7 @@
     "songs/matrix-motor:108 say",
     "songs/matrix-room:113 say",
     "songs/necklaces:214 say",
+    "songs/six-in-a-room:108 say",
     "songs/trance-gate:100 say"
    ]
   },
@@ -26107,6 +26569,13 @@
    "max": 180
   },
   {
+   "id": "a535f40639",
+   "text": "Sixteen analog circuits as they left the shop: a deep kick, a dry snare, ticking metal.",
+   "at": [
+    "presets/machines:53 machine(about)"
+   ]
+  },
+  {
    "id": "a549e5fac4",
    "text": "Clip the peaks, then filter the result. Bite clips the positive peaks sooner.",
    "at": [
@@ -26316,6 +26785,14 @@
    "at": [
     "lessons/space:19 step(title)"
    ]
+  },
+  {
+   "id": "a5fcd5d84d",
+   "text": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "at": [
+    "racks/silverfish:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a60ec4bdf3",
@@ -26573,6 +27050,13 @@
    ]
   },
   {
+   "id": "a85ac2aa96",
+   "text": "Metal in front: hats and ride tuned up, a snare that is mostly noise.",
+   "at": [
+    "presets/machines:87 machine(about)"
+   ]
+  },
+  {
    "id": "a862279c6a",
    "text": "Glass Choir Pluck",
    "at": [
@@ -26687,6 +27171,13 @@
    "at": [
     "libraries/ui-editor:85 p_menu(tip)",
     "libraries/ui-editor:131 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "a935bc9b6b",
+   "text": "The kick tuned down and driven until it hums under the bar; toms like a second bass.",
+   "at": [
+    "presets/machines:89 machine(about)"
    ]
   },
   {
@@ -26993,6 +27484,14 @@
    "at": [
     "studios/piano-pedals:14 knobrange(label)"
    ]
+  },
+  {
+   "id": "ab95585571",
+   "text": "Silverfish Climb",
+   "at": [
+    "racks/silverfish-climb:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ab9de9d3c0",
@@ -27599,6 +28098,14 @@
    "at": [
     "clip-mangles/16-bounce:1 @title",
     "pictures/80-confetti:8 slider(label)"
+   ],
+   "max": 40
+  },
+  {
+   "id": "af8e1d24ad",
+   "text": "Quintet Tear",
+   "at": [
+    "racks/quintet-tear:4 @title"
    ],
    "max": 40
   },
@@ -28580,6 +29087,14 @@
    ]
   },
   {
+   "id": "b52a7cda3d",
+   "text": "All five voices on one key, gliding, with the filter near singing.",
+   "at": [
+    "racks/quintet-pack:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b540574e93",
    "text": "Jingles on a frame.",
    "at": [
@@ -28680,6 +29195,14 @@
    ]
   },
   {
+   "id": "b5ceddb135",
+   "text": "The sampler plays the keys: a new note at each tick of the clock, slewed, the inverter closing the filter as it rises.",
+   "at": [
+    "racks/field-case-steps:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b5fae1c377",
    "text": "Four operators, a hard knock and a hollow body.",
    "at": [
@@ -28692,6 +29215,14 @@
    "at": [
     "presets/programs:51 map:about"
    ]
+  },
+  {
+   "id": "b62470fed0",
+   "text": "Quintet Vowel",
+   "at": [
+    "racks/quintet-vowel:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b628c08a49",
@@ -29087,6 +29618,14 @@
    ]
   },
   {
+   "id": "b8b30d5bd8",
+   "text": "A low pulse whose width the noise shakes: a bass with something in its throat.",
+   "at": [
+    "racks/field-case-growl:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b8be620674",
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
@@ -29119,6 +29658,13 @@
    "text": "Hand each band's loudness to another band on every turn of the clock",
    "at": [
     "effects/band-shuffle:6 about"
+   ]
+  },
+  {
+   "id": "b9053610e1",
+   "text": "SIX IN A ROOM: ",
+   "at": [
+    "songs/six-in-a-room:108 say"
    ]
   },
   {
@@ -29508,6 +30054,14 @@
    ]
   },
   {
+   "id": "bb8076edda",
+   "text": "Field Case Bells",
+   "at": [
+    "racks/field-case-bells:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bb8c33deb6",
    "text": "A vowel from trains of short pulses.",
    "at": [
@@ -29631,6 +30185,14 @@
    "at": [
     "presets/recipes:29 map:about"
    ]
+  },
+  {
+   "id": "bc2d71878e",
+   "text": "Field Case Droid",
+   "at": [
+    "racks/field-case-droid:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "bc3a4adad7",
@@ -30102,14 +30664,6 @@
    "text": "Try an odd number of rays. Increase the weight of radius to slow the tips.",
    "at": [
     "wipes/333-starburst:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "c0026a6fdf",
-   "text": "Twenty-seven cream panels patched to play by themselves from one held key.",
-   "at": [
-    "racks/west-cabinet:11 @about"
    ],
    "max": 180
   },
@@ -30818,6 +31372,14 @@
    ]
   },
   {
+   "id": "c4c14f2300",
+   "text": "Silverfish Square",
+   "at": [
+    "racks/silverfish-square:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c4c51eeb13",
    "text": "BODY",
    "at": [
@@ -31069,6 +31631,14 @@
    ]
   },
   {
+   "id": "c6e9400212",
+   "text": "Walnut Harmonics",
+   "at": [
+    "racks/walnut-harmonics:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c6f573e38c",
    "text": "ACID BOX: ",
    "at": [
@@ -31094,6 +31664,14 @@
    "text": "Clock hands",
    "at": [
     "wipes/146-clock:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c728f846d6",
+   "text": "Silverfish Whistle",
+   "at": [
+    "racks/silverfish-whistle:4 @title"
    ],
    "max": 40
   },
@@ -31196,6 +31774,14 @@
    "at": [
     "presets/keys:345 map:about"
    ]
+  },
+  {
+   "id": "c7ebe6173b",
+   "text": "Walnut Fourths",
+   "at": [
+    "racks/walnut-fourths:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c7ec2e2858",
@@ -31370,6 +31956,14 @@
    ]
   },
   {
+   "id": "c907fba774",
+   "text": "A slow pad through the older filter, no two voices quite in tune.",
+   "at": [
+    "racks/quintet-haze:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c908e6ed04",
    "text": "How strong the colour in a slider is",
    "at": [
@@ -31453,6 +32047,14 @@
    "at": [
     "courses/drums:165 phase(title)"
    ]
+  },
+  {
+   "id": "c9643b1b8a",
+   "text": "Quintet Strings",
+   "at": [
+    "racks/quintet-strings:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c965fcc6c8",
@@ -31673,6 +32275,14 @@
    "at": [
     "studios/dj:50 djstep(ask)"
    ]
+  },
+  {
+   "id": "cb0eb9816e",
+   "text": "No oscillator at all: the filter rung by its envelope, a drum with a pitch.",
+   "at": [
+    "racks/field-case-thud:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cb10e3dc85",
@@ -32042,6 +32652,14 @@
    "at": [
     "libraries/west200-shapers:128 @module about"
    ]
+  },
+  {
+   "id": "ccf6ba152c",
+   "text": "A dark walking bass, each note a short bark.",
+   "at": [
+    "racks/walnut-stalk:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cd0d8ca1e7",
@@ -32708,6 +33326,14 @@
    ]
   },
   {
+   "id": "d0f0032889",
+   "text": "Five warm sawtooth voices swelling open: the machine's own brass.",
+   "at": [
+    "racks/quintet:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d109f4356e",
    "text": "Toggle L2 → Y",
    "at": [
@@ -32989,6 +33615,14 @@
    ]
   },
   {
+   "id": "d297ddf0f3",
+   "text": "The sampler picks a note from the noise at every tick: a machine thinking.",
+   "at": [
+    "racks/field-case-signals:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d29f1a34fd",
    "text": " has no setting called ",
    "at": [
@@ -33249,6 +33883,14 @@
    ]
   },
   {
+   "id": "d444f198f5",
+   "text": "Silverfish Deep",
+   "at": [
+    "racks/silverfish-deep:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d449ca9d23",
    "text": "MUNCHING SQUARES",
    "at": [
@@ -33457,6 +34099,14 @@
     "libraries/cube-paths:66 fail",
     "libraries/cube-paths:369 fail"
    ]
+  },
+  {
+   "id": "d5523199b0",
+   "text": "A percussive organ: a square a twelfth up over a triangle.",
+   "at": [
+    "racks/quintet-drawbar:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d561c18528",
@@ -33714,6 +34364,14 @@
    "at": [
     "libraries/cube:405 fail"
    ]
+  },
+  {
+   "id": "d7466d863b",
+   "text": "A synced to B and swept by the filter's envelope: the lead that tears.",
+   "at": [
+    "racks/quintet-tear:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d750e42bb6",
@@ -34527,12 +35185,28 @@
    "max": 40
   },
   {
+   "id": "dc29372b85",
+   "text": "Field Case Clang",
+   "at": [
+    "racks/field-case-clang:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dc29b6acac",
    "text": "Stagger",
    "at": [
     "pictures/brickwork:68 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "dc2a5be071",
+   "text": "Silverfish Rubber",
+   "at": [
+    "racks/silverfish-rubber:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "dc2d1a8217",
@@ -35065,6 +35739,14 @@
    ]
   },
   {
+   "id": "df984a6ffa",
+   "text": "A short round bass from the older filter, driven.",
+   "at": [
+    "racks/quintet-knock:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dfa77958c0",
    "text": "Four operators whose brightness swells and settles.",
    "at": [
@@ -35320,6 +36002,14 @@
    "at": [
     "courses/bass:48 phase(title)"
    ]
+  },
+  {
+   "id": "e137db591e",
+   "text": "No whistle, a short round pluck: a bass line for a disco.",
+   "at": [
+    "racks/silverfish-rubber:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e13b283853",
@@ -35764,6 +36454,14 @@
    ]
   },
   {
+   "id": "e444a3d728",
+   "text": "Driven hard, resonance past what the machine was given.",
+   "at": [
+    "racks/silverfish-scream:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e44622ef8a",
    "text": "dB",
    "at": [
@@ -35814,6 +36512,14 @@
    "at": [
     "presets/programs:153 map:about"
    ]
+  },
+  {
+   "id": "e4923873bc",
+   "text": "Three oscillators at once into a ladder: the wooden machine's own bass.",
+   "at": [
+    "racks/walnut:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e496fd2013",
@@ -36139,6 +36845,14 @@
    ]
   },
   {
+   "id": "e67e365b9f",
+   "text": "An electric piano: B bends a synced A, brightest when it is struck.",
+   "at": [
+    "racks/quintet-tines:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e682747041",
    "text": "The substation at the end of the road.",
    "at": [
@@ -36266,6 +36980,14 @@
    "at": [
     "presets/voice:404 map:about"
    ]
+  },
+  {
+   "id": "e71905f71a",
+   "text": "Quintet Fifths",
+   "at": [
+    "racks/quintet-fifths:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e7193062a5",
@@ -36412,6 +37134,13 @@
    ]
   },
   {
+   "id": "e7fbc1d2db",
+   "text": "FIELD CASE",
+   "at": [
+    "libraries/classics:65 classic(title)"
+   ]
+  },
+  {
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
@@ -36551,6 +37280,14 @@
    "at": [
     "lessons/tremolo:27 say"
    ]
+  },
+  {
+   "id": "e93740a263",
+   "text": "Twenty-seven numbered panels patched to play by themselves from one held key.",
+   "at": [
+    "racks/west-cabinet:11 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e93c84d515",
@@ -36717,6 +37454,14 @@
    "at": [
     "presets/guitar:436 plucked(about)"
    ]
+  },
+  {
+   "id": "ea501a4969",
+   "text": "Quintet Quill",
+   "at": [
+    "racks/quintet-quill:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ea597852c9",
@@ -37359,6 +38104,14 @@
    ]
   },
   {
+   "id": "ee18d6caeb",
+   "text": "It has something to say: chirps slid from one to the next, with a whistle over them.",
+   "at": [
+    "racks/field-case-droid:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
@@ -37799,6 +38552,14 @@
    ]
   },
   {
+   "id": "f1110f2f2f",
+   "text": "The filter sings on its own over the bass.",
+   "at": [
+    "racks/silverfish-whistle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f12299c7a2",
    "text": "longer or shorter, in octaves. MOVING is a gate while it is on its way. A sound comes through dulled.",
    "at": [
@@ -38061,6 +38822,14 @@
    ]
   },
   {
+   "id": "f2d1d585c4",
+   "text": "Walnut Stalk",
+   "at": [
+    "racks/walnut-stalk:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f2d8526a81",
    "text": "Canon",
    "at": [
@@ -38187,6 +38956,14 @@
    "at": [
     "studios/acid:15 padbutton(label)"
    ]
+  },
+  {
+   "id": "f35e775fc3",
+   "text": "Field Case Turns",
+   "at": [
+    "racks/field-case-turns:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f37c772b2d",
@@ -39402,6 +40179,14 @@
    ]
   },
   {
+   "id": "fb4c3a6db6",
+   "text": "Quintet Drawbar",
+   "at": [
+    "racks/quintet-drawbar:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "fb791dc4d5",
    "text": "This section ends at step {end}. Tap a step from 1 to {end} so you can hear the hit.",
    "at": [
@@ -39624,6 +40409,14 @@
    "at": [
     "presets/strings:22 map:about"
    ]
+  },
+  {
+   "id": "fcf5e2878f",
+   "text": "Walnut Lead",
+   "at": [
+    "racks/walnut-lead:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fcf66ad960",
@@ -39887,6 +40680,14 @@
    ]
   },
   {
+   "id": "fe8d6af1a9",
+   "text": "Pink noise in a filter near singing, moved by a slow drift: the sampler through the lag.",
+   "at": [
+    "racks/field-case-weather:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fe9824916e",
    "text": "Take away every line in this variant",
    "at": [
@@ -39905,6 +40706,13 @@
    "text": "Staff, score, library, keyboard, look and processor load",
    "at": [
     "libraries/ui-tl-head:35 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "feb78f2f14",
+   "text": "A long round kick with little click, a low snare, hats held back.",
+   "at": [
+    "presets/machines:83 machine(about)"
    ]
   },
   {

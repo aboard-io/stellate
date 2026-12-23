@@ -370,7 +370,7 @@ song.scale value="DORIAN"
 song.scale: was "MINOR", now "DORIAN"
 ```
 
-See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale), [Chords and voices](../chords.md).
+See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale), [`chords`](lib-classics.md#chords).
 
 ## song.master
 

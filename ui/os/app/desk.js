@@ -25,11 +25,11 @@ A.padSplit = (tr, p) => isDrum(tr) && !M.padStripPass(((tr.kit || [])[p] || {}).
 const padOps = (/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ p, /** @type {(st: FullPadStrip) => void} */ fn) => { const st = clone(A.padStrip(s.tracks[t], p)); fn(st); return O.equal(st, ((s.tracks[t].kit || [])[p] || {}).strip) ? [] : [O.set(['tracks', t, 'kit', p, 'strip'], st)]; };
 const groupOf = (/** @type {Song} */ s, /** @type {number} */ g) => groups(s)[g];
 const groupOps = (/** @type {Song} */ s, /** @type {number} */ g, /** @type {(x: Group) => void} */ fn) => { const x = clone(groupOf(s, g)); fn(x); return [O.set(['groups', g], x)]; };
-const okPad = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => isDrum(c.s.tracks[a.t]) && a.pad >= 0 && a.pad < 8 && !!(c.s.tracks[a.t].kit || [])[a.pad];
+const okPad = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => isDrum(c.s.tracks[a.t]) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]) && !!(c.s.tracks[a.t].kit || [])[a.pad];
 const okGroup = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.g >= 0 && !!groupOf(c.s, a.g);
-C.need('desk.pad', okPad, 'a pad (0..7) of a DRUMS track that has a sound (t, pad)');
+C.need('desk.pad', okPad, 'a pad of a DRUMS track that has a sound, from 0 (t, pad)');
 C.need('desk.group', okGroup, 'a GROUP bus that exists (g)');
-const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ts = c.s.tracks.map((t, i) => i).filter(i => isDrum(c.s.tracks[i])); return ts.length ? { t: ts[rnd(r, ts.length)], pad: rnd(r, 8) } : null; };
+const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ts = c.s.tracks.map((t, i) => i).filter(i => isDrum(c.s.tracks[i])); if (!ts.length) return null; const t = ts[rnd(r, ts.length)]; return { t, pad: rnd(r, M.padsOf(c.s.tracks[t])) }; };
 const groupGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => groups(c.s).length ? { g: rnd(r, groups(c.s).length) } : null;
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const groupNeeds = c => groups(c.s).length ? null : ['group.add', {}];
@@ -66,7 +66,7 @@ A.keyChoices = (s, a) => {
   (s.tracks || []).forEach((tr, i) => {
     if (a.g == null && a.pad == null && i === a.t) return; // (a track keyed by itself is ITSELF)
     out.push({ key: i, keyPad: -1, label: tr.name });
-    if (dyn && isDrum(tr)) for (let p = 0; p < 8; ++p) out.push({ key: i, keyPad: p, label: tr.name + ': ' + A.padName(tr, p) });
+    if (dyn && isDrum(tr)) for (let p = 0; p < M.padsOf(tr); ++p) out.push({ key: i, keyPad: p, label: tr.name + ': ' + A.padName(tr, p) });
   });
   return out;
 };

@@ -273,13 +273,14 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `sends` | list of 3 of 0 to 100 | 0, 0, 0 | The amounts to send effects A, B and C |
 | `mute` | 0 or 1 | 0 | Silences the track |
 | `solo` | 0 or 1 | 0 | Plays only the soloed tracks |
-| `padMute` | whole number, 0 to 255 | 0 | The muted pads, one bit for each pad |
-| `padSolo` | whole number, 0 to 255 | 0 | The soloed pads, one bit for each pad |
+| `padMute` | whole number, 0 to 65535 | 0 | The muted pads, one bit for each pad |
+| `padSolo` | whole number, 0 to 65535 | 0 | The soloed pads, one bit for each pad |
 | `patterns` | list, 1 to 64 objects | required | The patterns: see [Pattern](#pattern) |
 | `cur` | whole number, 0 to 63 | 0 | The pattern in hand |
 | `div` | whole number, 0 to 4 | 1 | The length of a step: 0 1/8, 1 1/16, 2 1/32, 3 1/8 T, 4 1/16 T |
 | `groove` | number, -100 to 100 | 0 | Plays the track late or early. Under 0 is early |
 | `human` | number, 0 to 100 | 0 | Loosens the timing of the notes |
+| `shuffle` | number, 0 to 100 | 0 | Plays every second sixteenth late. 100 is half a sixteenth. The song's swing comes on top |
 | `clock` | RESET, FREE | `RESET` | RESET starts the pattern again with each section. FREE runs on |
 | `snap` | 0 or 1 | 1 | Keeps written notes in the scale |
 | `midiCh` | whole number, 0 to 16 | 1 | The MIDI channel that plays the track. 0 is every channel |
@@ -643,7 +644,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `wave` | whole number, 0 to 38: see [Waves](ref/ref-waves.md) | 0 | The wave, shape or model. The type decides the list |
 | `pos` | number, 0 to 127 | 0 | The first main control of the type, or the place in a wave set |
 | `ratio` | number, 0 to 32 | 3 | The pitch over the note, as a place in this list: 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 |
-| `fine` | number, -100 to 100 | 0 | The fine tuning, in cents |
+| `fine` | number, -2400 to 2400 | 0 | The fine tuning, in cents |
 | `fixed` | 0 or 1 | 0 | Plays at one pitch whatever the key |
 | `hz` | number, 0 to 30000 | 440 | That pitch, in hertz |
 | `level` | number, 0 to 127 | 100 | The level of the operator |
@@ -826,7 +827,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `padSteps` | list, 0 to 8 of 0 to 256 | empty | The length of each pad's own cycle, on a drum track. 0 is the length of the pattern |
+| `padSteps` | list, 0 to 16 of 0 to 256 | empty | The length of each pad's own cycle, on a drum track. 0 is the length of the pattern |
 | `name` | text, up to 16 characters | required | The name of the pattern |
 | `len` | whole number, 1 to 256 | required | The length, in steps |
 | `notes` | list, 0 to 4096 objects | required | The notes: see [Note](#note) |
@@ -856,6 +857,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `ph` | text, up to 64 characters | empty | The sounds of the syllable, in ARPAbet |
 | `cl` | whole number, -1 to 400 | -1 | How long before the beat the consonants start, in milliseconds. -1 is as long as they are |
 | `rv` | whole number, 0 to 127 | 64 | The release velocity |
+| `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
@@ -929,7 +931,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `id` | text, up to 16 characters | required | The identifier that sections use |
 | `name` | text, up to 16 characters | `SCENE` | The name of the scene |
 | `pats` | list, 0 to 16 of -1 to 63 | required | The pattern of each track. -1 rests |
-| `padMute` | list, 0 to 16 of 0 to 255 | empty | The muted pads of each track, one bit for each pad |
+| `padMute` | list, 0 to 16 of 0 to 65535 | empty | The muted pads of each track, one bit for each pad |
 | `color` | text, up to 12 characters | empty | The colour of the scene |
 | `lanes` | list, 0 to 32 objects | empty | Lanes that belong to the scene: see [Lane](#lane) |
 | `prog` | text, up to 16 characters | empty | The chord sequence of the scene, by its `id`. Empty is the first one |
@@ -994,7 +996,7 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |
 | `on` | 0 or 1 | 1 | Runs the effect |
 | `key` | whole number, -1 to 15 | -1 | The track that a compressor or a gate listens to. -1 is its own |
-| `keyPad` | whole number, -1 to 7 | -1 | The pad of that track. -1 is the whole track |
+| `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
 | `fir` | list, 0 to 8 of -128 to 127 | empty | The eight taps of a FIR ECHO of your own |

@@ -1124,6 +1124,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
 - [The chord editor](ref-controls.md#the-chord-editor), Controls of the Studio
 - [The chord window](../chords.md#the-chord-window), Chords and voices
+- [The classics library](lib-classics.md)
 - [The clock shop](../clocks.md)
 - [The command line](../repl.md)
 - [The conditional](../spl-expressions.md#the-conditional), Expressions

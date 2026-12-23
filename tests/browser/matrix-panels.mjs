@@ -53,8 +53,9 @@ try {
   const bare=await page({viewport:{width:1280,height:1000},serviceWorkers:'block'},'matrix-cabinet',q=>q.route('**/kit/parts/*.webp',r=>r.abort())); await bare.waitForFunction(()=>S88Parts.state.failed); assert.deepEqual(await faults(bare),[]); await snap(bare,'panels-no-pictures');
   assert.match(await bare.evaluate(()=>getComputedStyle(document.querySelector('.pt-top')).backgroundImage),/gradient/);
   assert.equal(await bare.evaluate(()=>[...document.querySelectorAll('.pt-body')].filter(b=>!/^22px/.test(getComputedStyle(b).backgroundSize)||!/gradient/.test(getComputedStyle(b).backgroundImage)).length),0,'a body at every angle'); await bare.context().close();
-  // and only a rendered rack asks for them
-  const got=[]; const c=await browser.newContext(), other=await c.newPage(); other.on('request',r=>{ if (/kit\/parts\/.*webp/.test(r.url())) got.push(r.url()); }); await other.goto(studio('index.html')+'#/open/room/cabinet-15'); await other.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy); await other.waitForTimeout(800); assert.deepEqual(got,[]); await c.close();
+  // and a page asks only for what is drawn on it: the timeline for none, a cabinet for its own knobs and jacks
+  const got=[]; const c=await browser.newContext(), other=await c.newPage(); other.on('request',r=>{ if (/kit\/parts\/.*webp/.test(r.url())) got.push(r.url()); }); await other.goto(studio('index.html')); await other.waitForFunction(()=>window.S88SplHome?.ui.ready); await other.waitForTimeout(800); assert.deepEqual(got,[]);
+  await other.goto(studio('index.html')+'#/open/room/cabinet-15'); await other.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy&&S88Parts.state.on); await other.waitForTimeout(800); assert(got.some(u=>/knob-tall/.test(u))&&!got.some(u=>/knob-(body|dial|lobes)|matrix|banana/.test(u)),got.join()); await c.close();
 
   // a finger, on a phone: taken by its name, dragged to line 3 of the strip above, and a pull across is the page's
   if (!safari) {

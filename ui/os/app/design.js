@@ -660,6 +660,8 @@ C.defs('design', [
   // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
   { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88NetUnits.get(String(a.unit)), whyNot: c => okPatch(c) ? 'No such model, or this is no voice' : NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
+  { id: 'design.ride', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
+    run: (c, a) => editGraph(c, g => { const why = window.S88RackPasses.ride(g, a); if (why) Host.say(why); }) },
   // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
   { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
@@ -708,7 +710,7 @@ C.defs('design', [
         const frames=voiceFrames(p);
         if (!frames) return [];
         Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
-        return printVoice(c,p,i,frames);
+        return printVoice(c,p,i,frames).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
       }
       if (toolOfProg(p) === 'MANGLER') { // at the end of the pattern's chain, its settings where the design starts them
         const d = p.defaults || [64, 64, 64, 64], m = { type: 'USER', on: 1, prog: i, p: { k1: d[0], k2: d[1], k3: d[2], k4: d[3] } };

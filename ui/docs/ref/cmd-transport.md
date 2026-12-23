@@ -96,7 +96,7 @@ follow.adopt t=2
 song.tracks[2].follow: was "OFF", now "DEGREE"
 ```
 
-See also: [`follow.all`](cmd-transport.md#follow-all), [`track.follow`](cmd-track.md#track-follow), [Chords and voices](../chords.md).
+See also: [`follow.all`](cmd-transport.md#follow-all), [`track.follow`](cmd-track.md#track-follow), [`chords`](lib-classics.md#chords).
 
 ## follow.all
 
@@ -786,7 +786,7 @@ play.solarChord dir=1
 
 The song does not change.
 
-See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [Chords and voices](../chords.md).
+See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`chords`](lib-classics.md#chords).
 
 ## play.solarCommit
 
@@ -999,7 +999,7 @@ play.storyMood k=1 mood="DARKER"
 song.progs[0].chords[1].q: was "MAJ", now "M7"
 ```
 
-See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.storyKeep`](cmd-transport.md#play-storykeep), [Chords and voices](../chords.md).
+See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.storyKeep`](cmd-transport.md#play-storykeep), [`chords`](lib-classics.md#chords).
 
 ## play.storySelect
 
@@ -1062,7 +1062,7 @@ song.progs[0].chords[1].deg: was "VI", now "V"
 and 8 more changes
 ```
 
-See also: [`play.subwayLine`](cmd-transport.md#play-subwayline), [`play.subwayStop`](cmd-transport.md#play-subwaystop), [Chords and voices](../chords.md).
+See also: [`play.subwayLine`](cmd-transport.md#play-subwayline), [`play.subwayStop`](cmd-transport.md#play-subwaystop), [`chords`](lib-classics.md#chords).
 
 ## play.subwayLine
 

@@ -130,7 +130,7 @@ See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.type`](cmd-voice.md#voi
 
 Plays one of twelve synthesized drums.
 
-Models: BOOM KICK, CLUB KICK, BOOM SNARE, CLUB SNARE, TOM, CONGA, RIM, CLAP, CLOSED HAT, OPEN HAT, CYMBAL, COWBELL.
+Models: BOOM KICK, CLUB KICK, BOOM SNARE, CLUB SNARE, TOM, CONGA, RIM, CLAP, CLOSED HAT, OPEN HAT, CYMBAL, COWBELL, CLAVES, MARACAS, CLUB TOM, CLUB RIM, CLUB CLAP, CLUB CLOSED, CLUB OPEN, CRASH, RIDE.
 
 ```spl alone
 track.select t=2

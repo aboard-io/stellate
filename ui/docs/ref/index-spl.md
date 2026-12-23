@@ -22,6 +22,7 @@ This index lists every function, library function, command and block word of SPL
 - [ACCENT](words-note.md#accent), Note program nodes
 - [accenton](lib-room.md#accenton), The room library
 - [accents](lib-room.md#accents), The room library
+- [acid](lib-classics.md#acid), The classics library
 - [acidbox](lib-euro-voices.md#acidbox), The euro-voices library
 - [acoustic_drum_presets](lib-universal-gm.md#acoustic-drum-presets), The universal-gm library
 - [act_all](lib-sdk.md#act-all), The sdk library
@@ -309,11 +310,13 @@ This index lists every function, library function, command and block word of SPL
 - [chord.voicing](cmd-chord.md#chord-voicing), Chord and progression commands
 - [chord.walk](cmd-chord.md#chord-walk), Chord and progression commands
 - [chordfinder](lib-euro-tools.md#chordfinder), The euro-tools library
+- [chords](lib-classics.md#chords), The classics library
 - [chords_walked](lib-room.md#chords-walked), The room library
 - [chordstep](lib-room.md#chordstep), The room library
 - [chorus](lib-genres.md#chorus), The genres library
 - [clamp](functions.md#clamp), Built-in functions
 - [clarinet](lib-euro-units.md#clarinet), The euro-units library
+- [classic](lib-classics.md#classic), The classics library
 - [CLIP](words-dsp.md#clip), Sound program nodes
 - [CLOCK](words-dsp.md#clock), Sound program nodes
 - [clockin](lib-euro.md#clockin), The euro library
@@ -552,6 +555,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.remove](cmd-design.md#design-remove), Design commands
 - [design.removeNode](cmd-design.md#design-removenode), Design commands
 - [design.rename](cmd-design.md#design-rename), Design commands
+- [design.ride](cmd-design.md#design-ride), Design commands
 - [design.script](cmd-design.md#design-script), Design commands
 - [design.select](cmd-design.md#design-select), Design commands
 - [design.setting](cmd-design.md#design-setting), Design commands
@@ -722,6 +726,7 @@ This index lists every function, library function, command and block word of SPL
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
 - [FFT](words-dsp.md#fft), Sound program nodes
 - [field](lib-controls.md#field), The controls library
+- [fieldcase](lib-classics.md#fieldcase), The classics library
 - [fifths](lib-sdk.md#fifths), The sdk library
 - [fifths_walk](lib-theory.md#fifths-walk), The theory library
 - [file.export](cmd-song.md#file-export), Song and file commands
@@ -978,6 +983,7 @@ This index lists every function, library function, command and block word of SPL
 - [keys](functions.md#keys), Built-in functions
 - [keys_ask](lib-genre-room.md#keys-ask), The genre-room library
 - [keys_for](lib-instrument.md#keys-for), The instrument library
+- [keys_play](lib-classics.md#keys-play), The classics library
 - [keys.modwheel](cmd-transport.md#keys-modwheel), Transport and performance commands
 - [keys.note](cmd-transport.md#keys-note), Transport and performance commands
 - [keys.octDown](cmd-transport.md#keys-octdown), Transport and performance commands
@@ -1818,6 +1824,7 @@ This index lists every function, library function, command and block word of SPL
 - [quantiser](lib-euro-control.md#quantiser), The euro-control library
 - [quarters](lib-euro-tools.md#quarters), The euro-tools library
 - [quick_genres](lib-step-compose.md#quick-genres), The step-compose library
+- [quintet](lib-classics.md#quintet), The classics library
 
 ## R
 
@@ -2097,6 +2104,7 @@ This index lists every function, library function, command and block word of SPL
 - [sideband](lib-sideband.md#sideband), The sideband library
 - [sign](functions.md#sign), Built-in functions
 - [silence](lib-course.md#silence), The course library
+- [silverfish](lib-classics.md#silverfish), The classics library
 - [sin](functions.md#sin), Built-in functions
 - [SIN](words-pixel.md#sin), Picture program nodes
 - [sine](lib-cube-frames.md#sine), The cube-frames library
@@ -2363,6 +2371,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.follow](cmd-track.md#track-follow), Track, group and zone commands
 - [track.groove](cmd-track.md#track-groove), Track, group and zone commands
 - [track.human](cmd-track.md#track-human), Track, group and zone commands
+- [track.knob](cmd-track.md#track-knob), Track, group and zone commands
 - [track.lang](cmd-track.md#track-lang), Track, group and zone commands
 - [track.level](cmd-track.md#track-level), Track, group and zone commands
 - [track.midiCh](cmd-track.md#track-midich), Track, group and zone commands
@@ -2384,8 +2393,10 @@ This index lists every function, library function, command and block word of SPL
 - [track.select](cmd-track.md#track-select), Track, group and zone commands
 - [track.send](cmd-track.md#track-send), Track, group and zone commands
 - [track.sendPre](cmd-track.md#track-sendpre), Track, group and zone commands
+- [track.shuffle](cmd-track.md#track-shuffle), Track, group and zone commands
 - [track.snap](cmd-track.md#track-snap), Track, group and zone commands
 - [track.solo](cmd-track.md#track-solo), Track, group and zone commands
+- [track.studio](cmd-track.md#track-studio), Track, group and zone commands
 - [track.tuning](cmd-track.md#track-tuning), Track, group and zone commands
 - [track.width](cmd-track.md#track-width), Track, group and zone commands
 - [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, group and zone commands
@@ -2719,6 +2730,7 @@ This index lists every function, library function, command and block word of SPL
 ## W
 
 - [walk_chord](lib-cube-harmony.md#walk-chord), The cube-harmony library
+- [walnut](lib-classics.md#walnut), The classics library
 - [wander](lib-cube-paths.md#wander), The cube-paths library
 - [wavecloud](lib-euro-sound.md#wavecloud), The euro-sound library
 - [wavecube](lib-widgets.md#wavecube), The widgets library

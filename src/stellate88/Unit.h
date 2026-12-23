@@ -21,7 +21,7 @@
 namespace s88 {
 namespace unit {
 
-constexpr int maxIn = 28, maxOut = 10, maxPort = 4;
+constexpr int maxIn = 128, maxOut = 32, maxPort = 4;
 
 enum class Rate : uint8_t { Control, Audio };
 enum class Curve : uint8_t { Lin, Log };        // Log: even steps are even ratios (lo must be above 0)
@@ -70,6 +70,7 @@ struct SongClock {
     double beat = 0, step = 120.0 / 60 / 48000; // quarter notes since the start, and in a sample
     double bpm = 120;
     bool running = false;
+    double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
 };
 struct NoteOn {
     double hz = 440;
@@ -77,6 +78,8 @@ struct NoteOn {
     float vel = 1;
     uint32_t seed = 1;
     bool slur = false; // the player goes on: what it was doing is not reset
+    bool accent = false, slide = false; // the song's marks on it (slide: it slid here from the note before)
+    int voice = 0;     // which of its track's voices plays it: a circuit that is always the same one
 };
 struct Block {
     const float* in = nullptr; // each input's value now, in its own unit
@@ -109,6 +112,8 @@ struct Unit {
     virtual double lost() const { return 0; }   // given up as heat or sound since reset(), J (when books is on)
     virtual bool done() const { return true; }  // nothing more to hear once the key is up
     bool books = false;
+    uint64_t plugged[2] = {}, heard = 0; // the inputs a cord is in and the outputs one is taken from, a bit each (set by the graph): what a jack normally gets, it gets until then
+    bool plug(int i) const { return plugged[i >> 6] >> (i & 63) & 1; }
     unsigned joinedPorts = 0; // the ports a joint holds now, a bit each (set by the graph)
 };
 

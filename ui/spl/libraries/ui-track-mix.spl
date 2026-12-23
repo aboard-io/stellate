@@ -132,7 +132,7 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
   end
   let zr = (st != none and st.zoom_row != none) ? str(st.zoom_row) : ""
   let out_rows = []
-  for pi in range(8)
+  for pi in range(_raw_pad_count(tr))
     let kp = (pi < len(kit_arr) and kit_arr[pi] != none) ? kit_arr[pi] : {}
     let pnm = (kp.name != none and kp.name != "") ? str(kp.name) : _raw_drum_name(pi)
     let pcol = raw_track_color((ti + pi) % 8)

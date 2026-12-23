@@ -71,3 +71,11 @@ test('every patch is heard, below full, silent after its key, and in tune where 
     e.call('noteOff', 1, 57); const t = e.play(5); assert(rms(t.subarray(t.length - 4800)) < 1e-3, id + ' ends');
   }
 });
+
+test('every colourway of a rack is its own, in its case too', async () => {
+  for (const spl of ['use "euro"\nlet r = eurorack("T", 1, 84)', ...['east', 'west', 'cabinet'].map(s => `use "racks"\nlet r = rack("T")\nstyle(r, "${s}")`)]) {
+    const b = await R.run(spl, { lib }); assert(b.ok, spl + ': ' + b.error);
+    const looks = b.built[0].graph.looks, worn = new Set(looks.map(l => [l.metal, l.plate, l.paint].join()));
+    assert(looks.length > 2 && worn.size === looks.length, looks.map(l => l.name + ' ' + l.plate).join());
+  }
+});

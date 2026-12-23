@@ -10,8 +10,10 @@ use "matrix"
 def eurorack(name, rows, hp)
   let r = rack(name)
   r.style = "east"
-  let knobs = {knob: "silver", skirt: "#0b0c0e", cap: "#e8eaec", pointer: "#111111", jack: "ring"}
-  design.look name="ALUMINIUM" style="east" value=fill({plate: "#d4d6d8", ink: "#15181c", head: "#c2c5c8", rail: "#8f9499", ring: "#54585d", out: "#15181c", outInk: "#d4d6d8"}, knobs)
+  let bare = {metal: "brushed", plate: "#d4d6d8", ink: "#15181c", rail: "#0c0c0d", case: "#b98f63", skirt: "#17181b", cap: "#f1f1ee"}
+  design.look name="MIXED" style="east" value=fill(bare, {paint: "own"})
+  design.look name="ALUMINIUM" style="east" value=bare
+  design.look name="BLACK" style="east" value=fill(bare, {metal: "satin", plate: "#1a1b1e", ink: "#f1f1ea", case: "#2b2d32"})
   design.case rows=rows hp=hp
   return r
 end

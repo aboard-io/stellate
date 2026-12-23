@@ -1,0 +1,12 @@
+# SILVERFISH WHISTLE: WILD past the middle: the loop sings, and CUTOFF is a second voice to play.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/silverfish-whistle.spl
+# @icon T_OSC
+# @title Silverfish Whistle
+# @about The filter sings on its own over the bass.
+use "classics"
+
+track.select t=1
+silverfish(rack("SILVERFISH WHISTLE"), {wave: 1, cutoff: 900, resonance: 0.95, env: 0.25, decay: 1.6, accent: 0.4, wild: 0.8})
+patch.value key="gain" value=-8.90
+pattern.len value=16
+note.add notes=acid(33, "0 - - 0 . . 0! - 5/ - . 0 3 - 0! .")

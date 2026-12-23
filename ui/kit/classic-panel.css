@@ -1,0 +1,77 @@
+/* The classics' panels (ui/kit/classic-panel.js): the case, and what is pressed */
+.rk-case.is-classic { padding: 0; background: none; }
+.cl-face { position: relative; box-sizing: border-box; isolation: isolate; }
+.cl-plate { position: absolute; box-sizing: border-box; }
+/* a case that stands up from the table: its edges bent, its shadow under it */
+.cl-body { border-radius: 9px; box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.75), inset 1.5px 0 0.5px rgba(255, 255, 255, 0.35), inset 0 -3px 2px rgba(0, 0, 0, 0.32), inset -2px 0 1px rgba(0, 0, 0, 0.2); }
+/* a plate let into it */
+.cl-inset { border-radius: 3px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 0.6px rgba(0, 0, 0, 0.5), 0 1px 0.5px rgba(255, 255, 255, 0.6); }
+.cl-raised { border-radius: 3px; box-shadow: inset 0 1px 0.4px rgba(255, 255, 255, 0.6), inset 0 -1px 0.6px rgba(0, 0, 0, 0.3), 0 1.4px 2px rgba(0, 0, 0, 0.45); }
+.cl-lane { position: absolute; --pt-ink: var(--lane-ink, rgba(236, 238, 240, 0.9)); }
+.cl-lane .cl-beat { stroke: rgba(255, 255, 255, 0.16); stroke-width: 0.6px; }
+.cl-run { position: absolute; }
+.cl-btn { position: absolute; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle at 12px 12px, var(--cap) 6.5px, #8d9197 6.8px 8px, transparent 8.3px)) 0 0 / 48px 24px no-repeat; }
+.cl-btn:active { background-position-x: -24px; }
+.cl-btn:disabled { opacity: 0.3; cursor: default; }
+.cl-btn:focus-visible, .cl-rocker:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-lane .cl-mark { stroke: #16181c; stroke-width: 1.5px; }
+.cl-lane > .pt-ink { z-index: 1; }
+.cl-pitch.is-rest .pt-seat, .cl-pitch.is-rest .hw-sl-cap, .cl-pitch.is-hold .hw-sl-cap { opacity: 0.35; }
+.cl-rocker { position: absolute; width: 26px; height: 38px; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 12px 24px no-repeat, linear-gradient(#17181b, #17181b) 5px 5px / 16px 28px no-repeat) 0 0 / 52px 38px; }
+.cl-rocker.is-on { background-position-x: -26px; }
+.cl-lane .cl-way { stroke: #eceef0; stroke-width: 1.1px; }
+/* a drum machine's steps */
+.cl-pad { position: absolute; width: 34px; height: 46px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 20px 32px no-repeat) 0 0 / 68px 46px; }
+.cl-pad:active { background-position-x: -34px; }
+.cl-pad:disabled { opacity: 0.25; cursor: default; }
+.cl-pad:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-drums .cl-map { position: absolute; z-index: 1; touch-action: none; cursor: pointer; }
+.cl-map .is-off { fill: var(--off); }
+.cl-map .is-off.is-beat { fill: color-mix(in srgb, var(--off) 60%, #fff); }
+.cl-map .is-on { fill: var(--on); }
+.cl-map .is-hard { fill: var(--hard); }
+.cl-map .cl-row { fill: rgba(255, 255, 255, 0.1); }
+.cl-map .cl-head { fill: rgba(255, 255, 255, 0.13); }
+.cl-drums > .pt-ink { z-index: 2; pointer-events: none; }
+.cl-drums .cl-end { stroke: rgba(255, 255, 255, 0.5); }
+.cl-voice { width: 24px; height: 24px; }
+.cl-voice.is-on { filter: brightness(1.15) saturate(1.2); }
+.cl-voice.is-on::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 1.6px #ff8a3c, 0 0 7px 1px rgba(255, 138, 60, 0.7); }
+/* keys and wheels */
+.cl-keys { position: absolute; height: 118px; touch-action: none; }
+.cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
+.cl-key { width: 22px; height: 118px; background-size: 44px 118px; }
+.cl-sharp { width: 25px; height: 88px; background-size: 50px 88px; z-index: 1; }
+.cl-sharp::before { content: ''; position: absolute; }
+.cl-key.is-down { background-position-x: -22px; }
+.cl-sharp.is-down { background-position-x: -25px; }
+.cl-key:focus-visible, .cl-sharp:focus-visible, .cl-wheel:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
+.cl-wheel { position: absolute; width: 32px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }
+/* the wide key, and a display of red bars */
+.cl-pad.is-tile { width: 58px; height: 42px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
+.cl-pad.is-tile:active { background-position-x: -58px; }
+.cl-over { --pt-ink: #2c2b2f; z-index: 2; pointer-events: none; }
+.cl-led { position: absolute; border-radius: 3px; background: #1a0605; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #0b0b0c; }
+.cl-led svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cl-led path { stroke-width: 2.3; stroke-linecap: round; fill: none; stroke: #3a0d0a; }
+.cl-led path.is-lit { stroke: #ff3a22; filter: drop-shadow(0 0 2px rgba(255, 58, 34, 0.8)); }
+.cl-key2 { position: absolute; width: 58px; height: 42px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
+.cl-key2:active, .cl-key2.is-down { background-position-x: -58px; }
+.cl-key2:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-glass { --pt-ink: rgba(240, 236, 224, 0.92); }
+/* a slider that goes across: the upright one, turned */
+.cl-across { position: absolute; }
+.cl-across .cl-turned { transform: rotate(90deg); }
+/* a jack, and the box that says what is behind it */
+.cl-jack { position: absolute; width: 30px; height: 26px; z-index: 3; }
+.cl-jack .rk-jack { position: absolute; inset: 0; min-width: 0; min-height: 0; }
+.cl-jack .rk-jack span { display: none; }
+.cl-face .is-cut { opacity: 0.35; }
+.cl-face .cl-out { fill: var(--pt-ink); }
+.cl-face .cl-on-out { --pt-ink: var(--out-ink, #26282c); stroke: var(--out-ink, #26282c); }
+.is-classic .rk-cables { z-index: 4; }
+/* a small key with a lamp over it */
+.cl-small { position: absolute; width: 29px; height: 21px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
+.cl-small:active { background-position-x: -29px; }
+.cl-small:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.pt-lamp.cl-glow { position: absolute; pointer-events: none; }

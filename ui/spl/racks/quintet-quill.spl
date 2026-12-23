@@ -1,0 +1,12 @@
+# QUINTET QUILL
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-quill.spl
+# @icon T_OSC
+# @title Quintet Quill
+# @about A thin pulse and a wide one, plucked: a harpsichord of two stops.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET QUILL"), {saw_a: 0, pulse_a: 1, width_a: 0.12, freq_a: 24, saw_b: 0, pulse_b: 1, width_b: 0.9, freq_b: 36, mix_a: 0.6, mix_b: 0.8, cutoff: 15468, resonance: 0.35, env_amount: 0, attack: 0.001, decay: 0.001, sustain: 0, let_go: 0.001, loud_attack: 0.001, loud_decay: 1.5713, loud_sustain: 0, loud_let_go: 0.0679})
+patch.value key="gain" value=2.70
+pattern.len value=32
+note.add notes=chords(60, [[0, 2, [0]], [2, 2, [7]], [4, 2, [12]], [6, 2, [15]], [8, 2, [19]], [10, 2, [15]], [12, 2, [12]], [14, 2, [7]], [16, 2, [-4]], [18, 2, [3]], [20, 2, [8]], [22, 2, [12]], [24, 2, [15]], [26, 2, [12]], [28, 2, [8]], [30, 2, [3]]])

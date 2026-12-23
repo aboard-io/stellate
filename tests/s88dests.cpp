@@ -71,7 +71,8 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     std::string notes;
     const int ns[4] = { 48, 55, 60, 52 };
     const bool drums = need == "DRUMS"; // (a pad strip's: a DRUMS track, each pad struck in turn, section 35)
-    if (drums) for (int k = 0; k < 8; ++k) notes += std::string(k ? "," : "") + "{\"s\":" + std::to_string(k) + ",\"n\":" + std::to_string(k) + ",\"l\":1,\"v\":100}";
+    // (two pads a step; the first two again, as a route reaches a pad the block after its first hit, and a TONE is mostly the strike)
+    if (drums) for (int k = 0; k < 18; ++k) notes += std::string(k ? "," : "") + "{\"s\":" + std::to_string(k / 2) + ",\"n\":" + std::to_string(k % 16) + ",\"l\":1,\"v\":100}";
     else for (int k = 0; k < 4; ++k) notes += std::string(k ? "," : "") + "{\"s\":" + std::to_string(k * 4) + ",\"n\":" + std::to_string(ns[k]) + ",\"l\":" + (mono ? "5" : "3") + ",\"v\":100,\"a\":1}";
     std::string lanes = "[]";
     if (!lane.empty()) {
@@ -81,7 +82,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     }
     if (need == "KEY") ins0 = ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[20,90,5,30],\"mix\":100,\"keyHp\":40},{\"type\":\"COMPRESSOR\",\"p\":[20,90,5,30],\"mix\":100,\"keyHp\":40},{\"type\":\"COMPRESSOR\",\"p\":[20,90,5,30],\"mix\":100,\"keyHp\":40}]";
     std::string kit;
-    if (drums) { kit = ",\"kit\":["; for (int k = 0; k < 8; ++k) kit += std::string(k ? "," : "") + patch; kit += "]"; }
+    if (drums) { kit = ",\"kit\":["; for (int k = 0; k < 16; ++k) kit += std::string(k ? "," : "") + patch; kit += "]"; }
     // (PLACE's three, section 67: heard with the track placed, PHONES, a few metres off)
     if (d.field == F_T_PLACE) ins0 = ",\"place\":{\"render\":\"PHONES\",\"az\":30,\"el\":10,\"dist\":4}";
     // (the vector pad's two: heard with the pad on, off its middle; Neural9)
@@ -164,7 +165,7 @@ int main(int argc, char** argv) {
         if (!deafLane.empty()) std::printf("     not moved by a lane:%s\n", deafLane.c_str());
         check(routed == mineN && mineN + minePads > 0, "every destination (M.DESTS) can be reached by a route and moves the sound (the pads' mutes: by a lane; VIDEO's, the picture)" + partOf);
         check(laned == mineN, "every destination can be reached by a lane and moves the sound" + partOf);
-        check(pads == 8, "PAD 1 MUTE .. PAD 8 MUTE: a destination a pad");
+        check(pads == maxPads, "PAD 1 MUTE .. PAD 16 MUTE: a destination a pad");
     }
     // ---------------------------------------------------------------- an older song's numbers are the names they always were
     {

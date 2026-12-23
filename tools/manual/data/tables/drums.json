@@ -1,7 +1,7 @@
 {
  "items": {
   "BOOM KICK": {
-   "about": "Plays a long, low sine near 52 Hz with a soft click. A long decay turns it into a bass note."
+   "about": "Rings one resonator near 52 Hz, struck by a short pulse. A long decay turns it into a bass note."
   },
   "CLUB KICK": {
    "about": "Plays a kick near 55 Hz that starts high and drops fast, with drive and a click of noise."
@@ -35,10 +35,37 @@
   },
   "COWBELL": {
    "about": "Plays two square waves, near 540 and 800 Hz."
+  },
+  "CLAVES": {
+   "about": "Rings one high resonator at 2500 Hz, very briefly."
+  },
+  "MARACAS": {
+   "about": "Plays a short burst of high noise that swells and stops."
+  },
+  "CLUB TOM": {
+   "about": "Plays three tones that bend down together, with a little noise."
+  },
+  "CLUB RIM": {
+   "about": "Rings three resonators at once and drives them hard."
+  },
+  "CLUB CLAP": {
+   "about": "Plays quick bursts of noise and a longer tail, brighter than CLAP."
+  },
+  "CLUB CLOSED": {
+   "about": "Plays dense metal for a very short time. It is made here, not recorded."
+  },
+  "CLUB OPEN": {
+   "about": "Plays the same metal as CLUB CLOSED with a longer decay."
+  },
+  "CRASH": {
+   "about": "Plays dense metal that starts bright and fades slowly."
+  },
+  "RIDE": {
+   "about": "Plays a clear ping over a long, quiet wash of metal."
   }
  },
  "about": "Lists the synthesized drums that a drum operator plays, and what each one is made of.",
- "intro": "All twelve share four controls. **TUNE** moves the pitch, **TONE** changes the brightness, **SNAP** changes the attack, and **DECAY** sets the length. They follow the drums of two classic drum machines, and no recordings are used.",
+ "intro": "All of them share four controls. **TUNE** moves the pitch, **TONE** changes the brightness, **SNAP** changes the attack, and **DECAY** sets the length. They follow the drums of two classic drum machines, and no recordings are used.",
  "guide": [
   "drum-kits",
   "sound"
