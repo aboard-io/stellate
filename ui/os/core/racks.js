@@ -173,6 +173,8 @@ const blank = () => /** @type {MicroGraph} */ ({ knobs: KNOBS.slice(), defaults:
   wires: [{ from: 'in', out: 'L', to: 's', in: 'in' }, { from: 's', out: 'out', to: 'out', in: 'L' }] });
 /** how far from perfect a rack's parts are (src/stellate88/Juice.h): as it is set, or as one ships @param {any} g */
 const ROOM = 14, JUICE = 50, juiceOf = g => (g.juice == null ? JUICE : Math.max(0, Math.min(100, Number(g.juice) || 0)));
+/** has a voice a right side: something of its own in OUT's R @param {any} g */
+const wideOf = g => { const out = g.nodes.find((/** @type {any} */ n) => n.type === 'OUT'), w = out && g.wires.find((/** @type {any} */ x) => x.to === out.id && (x.in === 'R' || x.in === 1)), a = w && g.nodes.find((/** @type {any} */ n) => n.id === w.from); return !!a && a.type !== 'IN'; };
 /** a voice (section 49, VOICE DESIGN) as the song keeps it: its patch, and its DSP-88 program as `wave`, to print or to play
  * LIVE; no insert's program (code empty: an insert pointed at it plays dry). GAIN: how loud to play it LIVE, when it is
  * known already (a knob turned under a held note must not make the machine turn everything else down)
@@ -182,7 +184,7 @@ const entry = (g, name, about, gain) => {
   /** @type {MicroProg} */
   const e = { mc: mc.VERSION, name: String(name).toUpperCase().slice(0, 24), knobs: (g.knobs || KNOBS).slice(0, 4), tool: 'VOICE', graph: g, cost: r.cost, lines: [], init: [], code: [],
     defaults: (g.defaults || [0, 50, 50, 50]).slice(0, 4) };
-  if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code };
+  if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code, ...(wideOf(g) ? { wide: 1 } : {}) }; // (wide: its right side is its own)
   if (about) e.about = about;
   if (g.nodes.some(n => n.mod)) /** @type {any} */ (e).juice = juiceOf(g);
   const err = !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';

@@ -79,7 +79,8 @@ play(r, 400)
 | 1027 SEQUENCER | ten steps, three rows, 20 to 400 a minute | the same, and faster |
 | 1050 MIXSEQ | a sequencer that opens the inputs of a mixer | two rows of four, or one of eight |
 | 1045 VOICE | a whole voice on a panel | the same |
-| KEYBOARD, OUTPUT | | our own |
+| STEREO MIX | | our own: four sounds, a level and a pan each, a control input for each pan, and LEFT and RIGHT out |
+| KEYBOARD, OUTPUT | | our own. OUTPUT is in stereo: IN 1 on the left, IN 2 on the right, a PAN each. One alone is heard in the middle |
 
 Sources: [the ARP 2500 module pages at till.com](https://till.com/arptech/modmain.htm),
 [Sound on Sound](https://www.soundonsound.com/reviews/arp-2500),

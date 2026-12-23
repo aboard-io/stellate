@@ -167,6 +167,25 @@ def mixer4(r, name)
   return j
 end
 
+# @module EURO STEREO MIX
+# Four sounds, each with a LEVEL and a PAN, and one MASTER. A cord in PAN CV moves a sound from where its PAN stands: 1 is
+# from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.
+def stereomixer(r, name)
+  let m = unit(r, name, "UTILITY", 25, 45, 45, "")
+  let x = fourpans(m)
+  let j = {left: jack(x.left, 0), right: jack(x.right, 0)}
+  for k in range(4)
+    dialed(x.g[k], "amt", 0.6, "%", 0, 100)
+    design.dial id=x.g[k] name="amt" unit="%" low=0 high=100 kind="slider"
+    capped(x.p[k], "pan", "sm", "yellow")
+    j["in" + str(k + 1)] = jack(x.g[k], 0)
+    j["pan" + str(k + 1)] = jack(x.p[k], 2)
+  end
+  dialed(x.all, "v", 1, "%", 0, 200)
+  capped(x.all, "v", "md", "black")
+  return j
+end
+
 # @module EURO DRIVE
 # Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.
 def driver(r, name)
@@ -344,19 +363,24 @@ def scope(r, name)
 end
 
 # @module EURO OUTPUT
-# The way out of the case, to the track. DRIVE rounds the top off. One case has one.
+# The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a
+# cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.
 def output2(r, name)
   let m = unit(r, name, "UTILITY", 25, 30, 30, "#1d2126")
-  let l = node(m, "l", "GAIN", {in: "IN 1"}, {}, {amt: "LEVEL 1"})
-  let h = node(m, "h", "GAIN", {in: "IN 2"}, {}, {amt: "LEVEL 2"})
-  dialed(l, "amt", 0.7, "%", 0, 100)
-  capped(l, "amt", "md", "black")
-  dialed(h, "amt", 0.7, "%", 0, 100)
-  capped(h, "amt", "md", "black")
-  let d = node(m, "d", "DRIVE", {}, {}, {drive: "DRIVE"})
-  dialed(d, "drive", 1, "x", 0.5, 8)
-  capped(d, "drive", "sm", "orange")
-  wire(two(m, "s", "ADD", l, h), d, 0)
-  design.wire from=d out=0 to="out" in=0
-  return {in1: jack(l, 0), in2: jack(h, 0)}
+  let w = twoways(m, 0.7)
+  dialed(w.id, "amt1", 0.7, "%", 0, 100)
+  capped(w.id, "amt1", "md", "black")
+  dialed(w.id, "amt2", 0.7, "%", 0, 100)
+  capped(w.id, "amt2", "md", "black")
+  let d = pot(m, "drive", "DRIVE", 1, "x", 0.5, 8)
+  capped(d, "v", "sm", "orange")
+  let left = node(m, "left", "DRIVE", {}, {out: "LEFT"}, {})
+  let right = node(m, "right", "DRIVE", {}, {out: "RIGHT"}, {})
+  wire(w.left, left, 0)
+  wire(w.right, right, 0)
+  wire(d, left, 1)
+  wire(d, right, 1)
+  wire(left, "out", 0)
+  wire(right, "out", 1)
+  return {in1: jack(w.id, 0), in2: jack(w.id, 1), left: jack(left, 0), right: jack(right, 0)}
 end

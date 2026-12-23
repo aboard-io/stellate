@@ -93,6 +93,8 @@ struct OpState {
     float liveG = -1;            //   how loud it is, on its way to its design's (-1: there at once)
     Juice juice;                 //   what a rack's hardware does to it
     float liveX = 0, liveY = 0;  //   the high-pass that lets its average go
+    bool liveWide = false;       //   its right side has parted from its left, and has a hardware and a high-pass of its own:
+    Juice juiceR; float liveXR = 0, liveYR = 0;
     float tpos[3] = {};
     // TABLE, moving: the operator's own point (its X Y Z and a lane) glided over ~15 ms (two lags) (a slider or a lane steps; the
     // glide takes the step out), and where the last control block left the read (lattice units, its mip level), so a

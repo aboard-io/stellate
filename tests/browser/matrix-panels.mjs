@@ -45,6 +45,10 @@ try {
   }
   await p.context().close();
 
+  // STEREO MIX and the OUTPUT: packed, and a PAN of 0 points up
+  const wide=await page({viewport:{width:1500,height:1000}},'matrix-cabinet-wide'); assert.deepEqual(await faults(wide),[]); const pan=await wide.evaluate(()=>[...document.querySelectorAll('.mx-mod .pt-knob')].filter(k=>/ PAN \d$/.test(k.getAttribute('aria-label'))).map(k=>[Number(k.getAttribute('aria-valuenow')),k.dataset.hwMin,k.dataset.hwMax,k.querySelector('.pt-ptr').style.transform]));
+  assert.equal(pan.length,6); assert(pan.some(q=>q[0]===0)); for (const q of pan) assert.equal(q[3]==='rotate(0deg)',q[0]===0,JSON.stringify(q)); await snap(wide,'panels-wide'); await wide.context().close();
+
   // without the pictures: every part is there, flat, in its colour
   const bare=await page({viewport:{width:1280,height:1000},serviceWorkers:'block'},'matrix-cabinet',q=>q.route('**/kit/parts/*.webp',r=>r.abort())); await bare.waitForFunction(()=>S88Parts.state.failed); assert.deepEqual(await faults(bare),[]); await snap(bare,'panels-no-pictures');
   assert.match(await bare.evaluate(()=>getComputedStyle(document.querySelector('.pt-top')).backgroundImage),/gradient/);

@@ -447,6 +447,8 @@
     GAIN: { group: 'LEVEL', ins: [['in', 'a'], ['amt', 'c']], outs: [['out', 'a']], params: [['amt', 1, -16, 16]], about: 'THE SIGNAL TIMES AMT' },
     ADD: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'TWO SIGNALS ADDED' },
     MULT: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'TWO SIGNALS MULTIPLIED (A RING MODULATOR)' },
+    PAIR: { group: 'LEVEL', ins: [['in1', 'a'], ['in2', 'a'], ['amt1', 'c'], ['amt2', 'c']], outs: [['1', 'a'], ['2', 'a']], params: [['amt1', 0.6, -16, 16], ['amt2', 0.6, -16, 16]], about: 'TWO SIGNALS, A LEVEL EACH. WITH A CABLE IN ONE ONLY, THAT ONE COMES OUT OF BOTH, AT ITS OWN LEVEL' },
+    PAN: { group: 'LEVEL', ins: [['in', 'a'], ['pan', 'c'], ['cv', 'a']], outs: [['L', 'a'], ['R', 'a']], params: [['pan', 0, -1, 1]], about: 'PLACED BETWEEN LEFT (-1) AND RIGHT (1), AS LOUD ALL THE WAY. CV ADDS TO PAN' },
     MIX: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a'], ['x', 'c']], outs: [['out', 'a']], params: [['x', 0.5, 0, 1]], about: 'A TO B BY X' },
     LOWPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 2000, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'A LOW-PASS FILTER' },
     HIGHPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 200, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'A HIGH-PASS FILTER' },
@@ -1319,6 +1321,29 @@
             out(h, { a: b });
           }
           delays.push({ n, line });
+          continue;
+        }
+        if (T === 'PAIR') { // (which of the two has a cable is known here: the other takes after it)
+          const has = [0, 1].map(i => feeds.has(n.id + ':' + i)), from = [has[0] || !has[1] ? 0 : 1, has[1] || !has[0] ? 1 : 0];
+          const x = from[0] === from[1] ? [input(n, from[0], 'a')] : [input(n, 0, 'a'), input(n, 1, 'a')], k = [0, 1].map(o => input(n, 2 + from[o], 'c')), b = [bTake(), bTake()];
+          for (const o of [0, 1]) emit('BMULK', b[o], (x[o] || x[0]).a, k[o].c);
+          done(...x, ...k); for (const o of [0, 1]) if (readers.get(n.id + ':' + o)) out(o, { a: b[o] }); else give(b[o]);
+          continue;
+        }
+        if (T === 'PAN') { // the angle, a quarter of a cycle from left to right: its sine the right, its cosine the left
+          const x = input(n, 0, 'a'), p = input(n, 1, 'c'), r = bTake(), l = bTake();
+          if (!feeds.has(n.id + ':2')) { // (a knob alone: two levels, worked out once a control step)
+            const a = kNew(), b = kNew(); emit('KMIN', a, p.c, constK(1)); emit('KMAX', a, a, constK(-1));
+            emit('KMULI', a, a, 0, 0.125); emit('KADDI', a, a, 0, 0.125); emit('KMULI', b, a, 0, -1); emit('KADDI', b, b, 0, 0.25);
+            emit('KSIN', a, a); emit('KSIN', b, b); emit('BMULK', l, x.a, b); emit('BMULK', r, x.a, a);
+            done(x, p); for (const [o, q] of [[0, l], [1, r]]) if (readers.get(n.id + ':' + o)) out(o, { a: q }); else give(q);
+            continue;
+          }
+          { const c = input(n, 2, 'a'); emit('BADDK', r, c.a, p.c); done(c); }
+          emit('BCLIP', r, r, 0, 1); emit('BMULI', r, r, 0, 0.125); emit('BADDI', r, r, 0, 0.125);
+          emit('BMULI', l, r, 0, -1); emit('BADDI', l, l, 0, 0.25);
+          emit('BSIN', l, l); emit('BSIN', r, r); emit('BMUL', l, l, x.a); emit('BMUL', r, r, x.a);
+          done(x, p); for (const [o, b] of [[0, l], [1, r]]) if (readers.get(n.id + ':' + o)) out(o, { a: b }); else give(b);
           continue;
         }
         // the rest take a signal in and give one out (into a register of its own; its inputs given back after)
@@ -2374,12 +2399,12 @@
   /** does a graph read KNOB 1 (SHAPE)? */
   const readsShape = g => !!(g && (g.cube || (g.nodes || []).some(n => n.type === 'KNOB' && [0, 16].includes(Math.round(+((n.p || {}).knob || 0))))));
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
-  function voiceFrames(prog, shape, knobs, raw) {
+  function voiceFrames(prog, shape, knobs, raw, side) {
     const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, ph = new Float32Array(2 * N), out = [];
     for (let i = 0; i < 2 * N; ++i) ph[i] = (i % N) / N;
     const k = knobs || [50, 50, 50];
     for (let f = 0; f < nf; ++f) {
-      const m = machine(prog, N), r = m.run(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]), w = r.L.slice(N);
+      const m = machine(prog, N), r = m.run(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]), w = r[side === 'R' ? 'R' : 'L'].slice(N); if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (w[i] + r.R[N + i]) / 2; // (the print is one side: the middle)
       let mean = 0; for (let i = 0; i < N; ++i) mean += Number.isFinite(w[i]) ? w[i] : 0; mean /= N;
       for (let i = 0; i < N; ++i) w[i] = Number.isFinite(w[i]) ? w[i] - mean : 0;
       out.push(w);
@@ -2392,7 +2417,7 @@
   /** @param {Float32Array[]} fs */
   const peakOf = fs => { let peak = 0; for (const w of fs) for (let i = 0; i < w.length; ++i) peak = Math.max(peak, Math.abs(w[i])); return peak; };
   /** (52, LIVE) the gain the print scales a design by (its loudest point full), for the engine to play it LIVE as loud */
-  const voiceGain = (prog, shape, knobs) => { const p = peakOf(voiceFrames(prog, shape, knobs, true)); return p > 1e-9 ? 1 / p : 1; };
+  const voiceGain = (prog, shape, knobs) => { const p = Math.max(...(prog.wide ? ['L', 'R'] : ['L']).map(s => peakOf(voiceFrames(prog, shape, knobs, true, s)))); return p > 1e-9 ? 1 / p : 1; };
   // ---- THE BLOCKS (roadmap 4): a sound to hear each block by. A test sound (four plucked saw notes, a click on each)
   // through a small patch round the block, rendered here by the interpreter (machine): no engine, no track touched.
   // [id, type, params] and [from, out, to, in]; the block is 'b'. NATIVE has none (its C++ is the engine's)
@@ -2416,6 +2441,8 @@
       case 'MIX': return DG([['n', 'NOISE'], ['b', 'MIX', { x: 0.3 }]], [['in', 'L', 'b', 'a'], ['n', 0, 'b', 'b'], ['b', 0, 'out', 'L'], ['b', 0, 'out', 'R']]);
       case 'DELAY': return DG([['b', 'DELAY', { secs: 0.18, max: 1 }], ['g', 'GAIN', { amt: 0.6 }], ['a', 'ADD']], [['in', 'L', 'b', 'in'], ['b', 0, 'g', 'in'], ['in', 'L', 'a', 'a'], ['g', 0, 'a', 'b'], ['a', 0, 'out', 'L'], ['a', 0, 'out', 'R']]);
       case 'GAIN': return thru({ amt: 0.5 });
+      case 'PAIR': return DG([['b', 'PAIR']], [['in', 'L', 'b', 0], ['b', 0, 'out', 'L'], ['b', 1, 'out', 'R']]);
+      case 'PAN': return DG([['o', 'LFO', { hz: 1, depth: 1 }], ['b', 'PAN']], [['in', 'L', 'b', 'in'], ['o', 0, 'b', 'cv'], ['b', 0, 'out', 'L'], ['b', 1, 'out', 'R']]);
       case 'Z1': return DG([['a', 'ADD'], ['g', 'GAIN', { amt: -0.9 }], ['b', 'Z1'], ['h', 'GAIN', { amt: 0.2 }]], // (a loop a sample long: a one-pole high-pass, the test sound made thin)
         [['in', 'L', 'a', 'a'], ['a', 0, 'g', 'in'], ['g', 0, 'b', 'in'], ['b', 0, 'a', 'b'], ['a', 0, 'h', 'in'], ['h', 0, 'out', 'L'], ['h', 0, 'out', 'R']]);
       case 'DRIVE': return thru({ drive: 8 });

@@ -48,7 +48,7 @@ test('a case comes back from its script, from a preset and from an undo', async 
   K.move(g, 'SPRINGS', 0, 66); K.start(g, { rows: 3, depth: 60 });
   const b = await R.run(A.rackScript(M.song.micro[0]), { lib }); assert(b.ok, b.line + ' ' + b.error); assert.deepEqual(b.built[0].graph.case, g.case); assert.deepEqual(b.built[0].graph.nodes.map(n => n.dial), g.nodes.map(n => n.dial)); assert.deepEqual(b.built[0].entry.wave.code, R.entry(g, 'T').wave.code);
   const p = await Hosts.read(Hosts.write(M.song, 1)); assert(!p.error, p.error); assert.deepEqual(p.data.graph.case, g.case);
-  const before = JSON.stringify(M.song.micro[0].graph.case), n = clone(M.song.micro[0].graph); K.move(n, 'KEYS', 1, 0); const e = R.editOps(M.song, R.rackAt(M.song, 1), n); assert(!e.error); Doc.dispatch(e.ops, { label: 'MOVE' }); assert.notEqual(JSON.stringify(M.song.micro[0].graph.case), before); Doc.undo(); assert.equal(JSON.stringify(M.song.micro[0].graph.case), before);
+  const before = JSON.stringify(M.song.micro[0].graph.case), n = clone(M.song.micro[0].graph); K.move(n, 'KEYS', 2, 0); const e = R.editOps(M.song, R.rackAt(M.song, 1), n); assert(!e.error); Doc.dispatch(e.ops, { label: 'MOVE' }); assert.notEqual(JSON.stringify(M.song.micro[0].graph.case), before); Doc.undo(); assert.equal(JSON.stringify(M.song.micro[0].graph.case), before);
 });
 test('a rack without a case has none, and is as it was', async () => { const x = await built('cabinet-15-bass'); assert(!x.graph.case); assert.deepEqual(K.script(x.graph), []); });
 test('a module of one\'s own: its source is kept with the rack, and a mistake in it is said', async () => {

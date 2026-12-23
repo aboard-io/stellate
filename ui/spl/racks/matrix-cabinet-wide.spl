@@ -1,0 +1,40 @@
+# MATRIX WIDE: two paths side by side. The first 1004 goes through the 1006 and the second through the 1047 and the 1005. The
+# STEREO MIX puts one on each side, and the 1016's slow wanders move them.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-wide.spl
+# @icon T_OSC
+# @title Matrix Wide
+# @about Two oscillators through two filters, one on each side, wandering slowly.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX WIDE")
+let c = maincabinet(r)
+sound(1, [c.osc1.saw, c.filt.in1])
+sound(2, [c.osc2.saw, c.multi.in1])
+sound(3, [c.multi.low, c.ring.a])
+sound(4, [c.filt.amp, c.mix.in1])
+sound(5, [c.ring.amp, c.mix.in2])
+sound(9, [c.mix.right, c.out.in2])
+sound(10, [c.mix.left, c.out.in1])
+control(1, [c.env.env1, c.filt.acv1, c.ring.cv1])
+control(2, [c.env.env2, c.filt.fcv1, c.multi.fcv1])
+control(3, [c.noise.slow1, c.mix.pan1])
+control(4, [c.noise.slow2, c.mix.pan2])
+turn("STEREO MIX", "p1", "pan", -0.7)
+turn("STEREO MIX", "p2", "pan", 0.7)
+turn("1005 MODAMP", "pick", "x", 0)
+turn("1004 OSC 2", "fine", "v", 0.006)
+turn("1016 NOISE", "aslow", "rate", 0.5)
+turn("1016 NOISE", "bslow", "rate", 0.4)
+turn("1006 FILTAMP", "cut", "v", 4)
+turn("1006 FILTAMP", "fa1", "b", 1)
+turn("1047 FILTER", "freq", "v", 4)
+turn("1047 FILTER", "res", "v", 0.3)
+turn("1047 FILTER", "fa1", "b", 1)
+shape("1003 ENVELOPES", 1, 200, 800, 0.8, 900)
+shape("1003 ENVELOPES", 2, 500, 1200, 0.5, 900)
+
+play(r, 1100)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 96}, {s: 0, n: 52, l: 16, v: 88}, {s: 0, n: 59, l: 16, v: 88}]
+say "MATRIX WIDE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

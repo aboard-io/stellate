@@ -50,8 +50,8 @@ void Spatial::reset() {
     fresh = true;
 }
 
-void Spatial::targets(int render, float az, float el, float dist, bool doppler, bool air, Target& t) const {
-    const double common = doppler ? double(dist) / C : 0;
+void Spatial::targets(int render, float az, float el, float dist, bool doppler, bool air, float bend, Target& t) const {
+    const double common = doppler ? double(dist) * double(bend) / C : 0;
     const double y = s88m::cos(double(az) * DEG) * s88m::cos(double(el) * DEG); // (ahead positive)
     t.back = float(std::max(0.0, -y));
     t.air = air ? float(airHzOf(dist)) : 0.f;
@@ -83,12 +83,13 @@ void Spatial::targets(int render, float az, float el, float dist, bool doppler, 
     }
 }
 
-void Spatial::process(int render, float az, float el, float dist, bool doppler, bool air, float* L, float* R, int n) {
+void Spatial::process(int render, float az, float el, float dist, bool doppler, bool air, float* L, float* R, int n, float bend) {
     if (line.empty() || render == PLACE_OFF) return;
     const int N = int(line.size());
     auto tap = [&](float d) { // the source d seconds ago (the sample just written is 0)
         double rp = double(w) - double(d) * sr;
         while (rp < 0) rp += N;
+        if (rp >= N) rp = 0; // (a hair under 0 rounds up to N)
         const int i0 = int(rp), i1 = i0 + 1 >= N ? 0 : i0 + 1;
         const float f = float(rp - i0);
         return line[size_t(i0)] + (line[size_t(i1)] - line[size_t(i0)]) * f;
@@ -96,7 +97,7 @@ void Spatial::process(int render, float az, float el, float dist, bool doppler, 
     for (int i = 0; i < n; i += 16) {
         const int m = std::min(16, n - i);
         Target t;
-        targets(render, az, el, dist, doppler, air, t);
+        targets(render, az, el, dist, doppler, air, bend, t);
         if (fresh) { now = t; fresh = false; }
         // the filters' coefficients for the block (their states kept)
         shL.b0 = t.shL.b0; shL.b1 = t.shL.b1; shL.a1 = t.shL.a1;

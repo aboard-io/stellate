@@ -1810,6 +1810,13 @@
    "icon": "T_OSC"
   },
   {
+   "id": "eurorack-wide",
+   "name": "WIDE",
+   "path": "spl/racks/eurorack-wide.spl",
+   "about": "Three oscillators placed left, middle and right, two of them changing places.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "eurorack",
    "name": "EURORACK",
    "path": "spl/racks/eurorack.spl",
@@ -1841,7 +1848,7 @@
    "id": "matrix-cabinet-duet",
    "name": "MATRIX DUET",
    "path": "spl/racks/matrix-cabinet-duet.spl",
-   "about": "Two 1045 voices from one key, the second a fifth up and slower to speak.",
+   "about": "Two 1045 voices from one key, one to each side, the second a fifth up and slower to speak.",
    "icon": "T_OSC"
   },
   {
@@ -1884,6 +1891,13 @@
    "name": "MATRIX STRINGS",
    "path": "spl/racks/matrix-cabinet-strings.spl",
    "about": "Two pulses whose widths drift apart, slow in and slow out.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "matrix-cabinet-wide",
+   "name": "MATRIX WIDE",
+   "path": "spl/racks/matrix-cabinet-wide.spl",
+   "about": "Two oscillators through two filters, one on each side, wandering slowly.",
    "icon": "T_OSC"
   },
   {

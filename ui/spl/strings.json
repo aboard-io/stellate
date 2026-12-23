@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5424,
+ "count": 5443,
  "strings": [
   {
    "id": "001698d357",
@@ -1525,7 +1525,7 @@
    "id": "0af497508f",
    "text": "EURO DRIVE",
    "at": [
-    "libraries/euro-shapers:170 @module"
+    "libraries/euro-shapers:189 @module"
    ]
   },
   {
@@ -3284,7 +3284,7 @@
    "id": "15be408423",
    "text": "Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.",
    "at": [
-    "libraries/euro-shapers:337 @module about"
+    "libraries/euro-shapers:356 @module about"
    ]
   },
   {
@@ -3501,7 +3501,7 @@
    "id": "172667bee5",
    "text": "reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.",
    "at": [
-    "libraries/euro-shapers:235 @module about"
+    "libraries/euro-shapers:254 @module about"
    ]
   },
   {
@@ -3955,7 +3955,7 @@
    "id": "1a05b8707e",
    "text": "A spring tank. The tail is the machine's SPRING insert, put on the rack's track after OUTPUT when this is added; here",
    "at": [
-    "libraries/euro-shapers:312 @module about"
+    "libraries/euro-shapers:331 @module about"
    ]
   },
   {
@@ -4470,6 +4470,13 @@
    ]
   },
   {
+   "id": "1dd5cb502e",
+   "text": "WIDE: ",
+   "at": [
+    "racks/eurorack-wide:34 say"
+   ]
+  },
+  {
    "id": "1ddff9937c",
    "text": "A metallic edge",
    "at": [
@@ -4695,7 +4702,7 @@
    "id": "1f7ad6eefa",
    "text": "FB AMT",
    "at": [
-    "libraries/euro-shapers:255 att(label)"
+    "libraries/euro-shapers:274 att(label)"
    ]
   },
   {
@@ -5897,6 +5904,13 @@
    "text": "Begin on I and close with V to I. Try an inversion for a smoother bass or a seventh before the end.",
    "at": [
     "courses/harmony:157 card(text)"
+   ]
+  },
+  {
+   "id": "26aa3b2c8e",
+   "text": "PAN 1",
+   "at": [
+    "libraries/matrix:219 panned(label)"
    ]
   },
   {
@@ -7370,7 +7384,7 @@
    "id": "2f45e7a7ca",
    "text": "Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. CV moves the rate in",
    "at": [
-    "libraries/euro-shapers:193 @module about"
+    "libraries/euro-shapers:212 @module about"
    ]
   },
   {
@@ -7839,6 +7853,13 @@
    "at": [
     "studios/acid:14 padbutton(label)",
     "studios/pulse:13 padbutton(label)"
+   ]
+  },
+  {
+   "id": "3250f55fb4",
+   "text": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a",
+   "at": [
+    "libraries/euro-shapers:366 @module about"
    ]
   },
   {
@@ -8362,14 +8383,6 @@
    "max": 40
   },
   {
-   "id": "34f65afddd",
-   "text": "Two 1045 voices from one key, the second a fifth up and slower to speak.",
-   "at": [
-    "racks/matrix-cabinet-duet:6 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "34fca31a90",
    "text": "Jacks in: IN, FREQ CV, Q CV. Out: BAND, LOW, HIGH. Knobs: FREQUENCY, Q.",
    "at": [
@@ -8559,7 +8572,7 @@
    "id": "35fde42f33",
    "text": "octaves; BITS CV takes away or adds eight.",
    "at": [
-    "libraries/euro-shapers:194 @module about"
+    "libraries/euro-shapers:213 @module about"
    ]
   },
   {
@@ -11087,7 +11100,7 @@
    "at": [
     "libraries/euro-control:60 pace(label)",
     "libraries/euro-control:83 pace(label)",
-    "libraries/euro-shapers:198 pace(label)",
+    "libraries/euro-shapers:217 pace(label)",
     "libraries/euro-sound:9 pace(label)",
     "libraries/euro-sound:192 pace(label)",
     "libraries/euro-tools:549 pace(label)"
@@ -11158,7 +11171,7 @@
    "id": "46b9fd971f",
    "text": "EURO SCOPE",
    "at": [
-    "libraries/euro-shapers:336 @module"
+    "libraries/euro-shapers:355 @module"
    ]
   },
   {
@@ -11414,7 +11427,7 @@
    "id": "489edc9160",
    "text": "FEEDBACK",
    "at": [
-    "libraries/euro-shapers:253 pot(label)",
+    "libraries/euro-shapers:272 pot(label)",
     "libraries/euro-sound:341 pot(label)"
    ]
   },
@@ -15433,7 +15446,7 @@
    "id": "61fbed3ea7",
    "text": "EURO SPRINGS",
    "at": [
-    "libraries/euro-shapers:311 @module"
+    "libraries/euro-shapers:330 @module"
    ]
   },
   {
@@ -15806,7 +15819,7 @@
    "id": "64269f9bd2",
    "text": "TIME",
    "at": [
-    "libraries/euro-shapers:341 pot(label)",
+    "libraries/euro-shapers:360 pot(label)",
     "libraries/euro-sound:313 pot(label)"
    ]
   },
@@ -16195,6 +16208,21 @@
     "libraries/studios:155 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "664850b4cb",
+   "text": "Two oscillators through two filters, one on each side, wandering slowly.",
+   "at": [
+    "racks/matrix-cabinet-wide:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "664bcd20cd",
+   "text": "MATRIX WIDE: ",
+   "at": [
+    "racks/matrix-cabinet-wide:40 say"
+   ]
   },
   {
    "id": "665ee9d393",
@@ -16801,7 +16829,7 @@
    "id": "6a0b2efcbf",
    "text": "Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.",
    "at": [
-    "libraries/euro-shapers:171 @module about"
+    "libraries/euro-shapers:190 @module about"
    ]
   },
   {
@@ -17008,7 +17036,7 @@
    "id": "6ae25d0076",
    "text": "MATRIX DUET: ",
    "at": [
-    "racks/matrix-cabinet-duet:29 say"
+    "racks/matrix-cabinet-duet:36 say"
    ]
   },
   {
@@ -19371,7 +19399,7 @@
    "id": "79f434a606",
    "text": "are the springs' chirp and its amount.",
    "at": [
-    "libraries/euro-shapers:313 @module about"
+    "libraries/euro-shapers:332 @module about"
    ]
   },
   {
@@ -19422,17 +19450,19 @@
     "racks/eurorack-sympathy:24 say",
     "racks/eurorack-two-throats:31 say",
     "racks/eurorack-undertones:20 say",
+    "racks/eurorack-wide:34 say",
     "racks/eurorack:33 say",
     "racks/matrix-cabinet-bass:24 say",
     "racks/matrix-cabinet-bell:29 say",
     "racks/matrix-cabinet-brass:41 say",
-    "racks/matrix-cabinet-duet:29 say",
+    "racks/matrix-cabinet-duet:36 say",
     "racks/matrix-cabinet-ping:35 say",
     "racks/matrix-cabinet-random:31 say",
     "racks/matrix-cabinet-sequence:35 say",
     "racks/matrix-cabinet-siren:44 say",
     "racks/matrix-cabinet-stepper:39 say",
     "racks/matrix-cabinet-strings:32 say",
+    "racks/matrix-cabinet-wide:40 say",
     "racks/matrix-cabinet-wind:29 say",
     "racks/matrix-cabinet:28 say",
     "racks/west-cabinet-arcs:49 say",
@@ -19626,6 +19656,13 @@
    "text": "Let the function cycle",
    "at": [
     "studios/west-200:48 step(goal)"
+   ]
+  },
+  {
+   "id": "7c2344ed4a",
+   "text": "The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. With only",
+   "at": [
+    "libraries/matrix-control:349 @module about"
    ]
   },
   {
@@ -20223,7 +20260,7 @@
    "id": "80887f60ec",
    "text": "Matrix Duet",
    "at": [
-    "racks/matrix-cabinet-duet:5 @title"
+    "racks/matrix-cabinet-duet:6 @title"
    ],
    "max": 40
   },
@@ -20886,6 +20923,14 @@
    "at": [
     "panels/accent:4 let title"
    ]
+  },
+  {
+   "id": "8568d32c7d",
+   "text": "Two 1045 voices from one key, one to each side, the second a fifth up and slower to speak.",
+   "at": [
+    "racks/matrix-cabinet-duet:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "857442ded7",
@@ -22146,6 +22191,13 @@
    "text": "a broken chord",
    "at": [
     "presets/tree:14 map:about"
+   ]
+  },
+  {
+   "id": "8d5714fc59",
+   "text": "Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.",
+   "at": [
+    "libraries/matrix-control:333 @module about"
    ]
   },
   {
@@ -23683,6 +23735,7 @@
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
+    "libraries/euro-shapers:375 pot(label)",
     "libraries/ui-sound-drums:57 map:label",
     "libraries/ui-sound-src:91 map:label",
     "libraries/ui-track-mix:267 map:label",
@@ -23780,7 +23833,7 @@
    "id": "969ee75c5e",
    "text": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.",
    "at": [
-    "libraries/euro-shapers:297 @module about"
+    "libraries/euro-shapers:316 @module about"
    ]
   },
   {
@@ -24984,6 +25037,14 @@
    ]
   },
   {
+   "id": "9ec4d86f6b",
+   "text": "Wide",
+   "at": [
+    "racks/eurorack-wide:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9ed5d22bb1",
    "text": "Two edges part from a line. Set phase to 32 for a diagonal seam.",
    "at": [
@@ -25135,6 +25196,14 @@
    "text": "A recording on tape is a thing you can hold. Everything in this studio is done to that strip.",
    "at": [
     "studios/tape:16 tapelisten(recap)"
+   ]
+  },
+  {
+   "id": "9fbb397449",
+   "text": "above",
+   "at": [
+    "libraries/matrix-control:340 map:left",
+    "libraries/matrix-control:340 map:right"
    ]
   },
   {
@@ -25880,6 +25949,13 @@
    ]
   },
   {
+   "id": "a482e8fdc9",
+   "text": "RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes.",
+   "at": [
+    "libraries/matrix-control:335 @module about"
+   ]
+  },
+  {
    "id": "a4a66bbc7f",
    "text": "Wear is saturation, wow and flutter, and hiss. A little warms a sound. A lot makes it a memory of itself.",
    "at": [
@@ -26496,7 +26572,7 @@
    "at": [
     "libraries/euro-shapers:92 att(label)",
     "libraries/euro-shapers:114 att(label)",
-    "libraries/euro-shapers:251 octin(label)",
+    "libraries/euro-shapers:270 octin(label)",
     "libraries/euro-sound:171 octin(label)",
     "libraries/euro-sound:339 octin(label)",
     "libraries/euro-sound:373 att(label)",
@@ -26703,6 +26779,13 @@
    "max": 40
   },
   {
+   "id": "aa2edadfd2",
+   "text": "PAN 2",
+   "at": [
+    "libraries/matrix:220 panned(label)"
+   ]
+  },
+  {
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
@@ -26788,6 +26871,13 @@
    "text": "LENGTH",
    "at": [
     "libraries/euro-tools:391 pot(label)"
+   ]
+  },
+  {
+   "id": "aaf4ec86d7",
+   "text": "PAN ",
+   "at": [
+    "libraries/matrix:187 panned(label)"
    ]
   },
   {
@@ -27242,13 +27332,6 @@
    "text": "Turn RESONANCE up past three quarters. Listen for the wet, vocal edge on every note.",
    "at": [
     "studios/acid-line:57 step(ask)"
-   ]
-  },
-  {
-   "id": "ae01b2cbb9",
-   "text": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.",
-   "at": [
-    "libraries/matrix-control:333 @module about"
    ]
   },
   {
@@ -28508,7 +28591,7 @@
    "id": "b580996869",
    "text": "EURO THREE BANDS",
    "at": [
-    "libraries/euro-shapers:270 @module"
+    "libraries/euro-shapers:289 @module"
    ]
   },
   {
@@ -30940,7 +31023,7 @@
    "id": "c6a8da8dcb",
    "text": "EURO CRUSHER",
    "at": [
-    "libraries/euro-shapers:192 @module"
+    "libraries/euro-shapers:211 @module"
    ]
   },
   {
@@ -31648,6 +31731,14 @@
    "max": 80
   },
   {
+   "id": "cb94c76cb1",
+   "text": "Matrix Wide",
+   "at": [
+    "racks/matrix-cabinet-wide:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "cb9abb6fe7",
    "text": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full",
    "at": [
@@ -32233,7 +32324,7 @@
    "id": "cf07fb6d01",
    "text": "Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its",
    "at": [
-    "libraries/euro-shapers:234 @module about"
+    "libraries/euro-shapers:253 @module about"
    ]
   },
   {
@@ -32264,6 +32355,14 @@
    "text": "Copy a loop through a slower clock or a narrower word. Compare the first copy with the latest.",
    "at": [
     "loss/digital:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "cf31e18eb6",
+   "text": "Three oscillators placed left, middle and right, two of them changing places.",
+   "at": [
+    "racks/eurorack-wide:6 @about"
    ],
    "max": 180
   },
@@ -32431,6 +32530,13 @@
    "text": "Robotic lyric vocoder voice.",
    "at": [
     "presets/recipes:149 map:about"
+   ]
+  },
+  {
+   "id": "d02524336e",
+   "text": "MATRIX STEREO MIX",
+   "at": [
+    "libraries/matrix-control:332 @module"
    ]
   },
   {
@@ -33557,7 +33663,7 @@
    "id": "d715be8f4c",
    "text": "EURO PHASER",
    "at": [
-    "libraries/euro-shapers:233 @module"
+    "libraries/euro-shapers:252 @module"
    ]
   },
   {
@@ -33589,13 +33695,6 @@
    ]
   },
   {
-   "id": "d76927cbcb",
-   "text": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
-   "at": [
-    "libraries/euro-shapers:347 @module about"
-   ]
-  },
-  {
    "id": "d76b0d1915",
    "text": "SUSTAIN",
    "at": [
@@ -33620,7 +33719,7 @@
    "id": "d77e619524",
    "text": "BITS",
    "at": [
-    "libraries/euro-shapers:201 pot(label)"
+    "libraries/euro-shapers:220 pot(label)"
    ]
   },
   {
@@ -35407,6 +35506,13 @@
    ]
   },
   {
+   "id": "e2a88e0d8c",
+   "text": "from the middle to the right, -1 to the left. Out: LEFT and RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else.",
+   "at": [
+    "libraries/euro-shapers:172 @module about"
+   ]
+  },
+  {
    "id": "e2af5307f2",
    "text": "Keep the fold",
    "at": [
@@ -35815,6 +35921,13 @@
    "max": 180
   },
   {
+   "id": "e5a7057a72",
+   "text": "EURO STEREO MIX",
+   "at": [
+    "libraries/euro-shapers:170 @module"
+   ]
+  },
+  {
    "id": "e5aaeaac2e",
    "text": "Radius",
    "at": [
@@ -35838,6 +35951,13 @@
     "racks/dnb-rig:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e5ca70ba72",
+   "text": "cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.",
+   "at": [
+    "libraries/euro-shapers:367 @module about"
+   ]
   },
   {
    "id": "e5d30ac1d3",
@@ -36016,7 +36136,7 @@
    "id": "e6a3379add",
    "text": "Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
    "at": [
-    "libraries/euro-shapers:298 @module about"
+    "libraries/euro-shapers:317 @module about"
    ]
   },
   {
@@ -36507,7 +36627,7 @@
    "id": "ea01b4edcd",
    "text": "MATRIX OUTPUT",
    "at": [
-    "libraries/matrix-control:332 @module"
+    "libraries/matrix-control:348 @module"
    ]
   },
   {
@@ -36879,6 +36999,13 @@
    "text": "Write the ",
    "at": [
     "libraries/genre-room:506 let goal"
+   ]
+  },
+  {
+   "id": "ebfab14642",
+   "text": "PAN CV moves a sound from where its PAN stands: 1 takes it from the middle to the right, -1 to the left. Out: LEFT and",
+   "at": [
+    "libraries/matrix-control:334 @module about"
    ]
   },
   {
@@ -37602,6 +37729,13 @@
    ]
   },
   {
+   "id": "f0e3a63d57",
+   "text": "Four sounds, each with a LEVEL and a PAN, and one MASTER. A cord in PAN CV moves a sound from where its PAN stands: 1 is",
+   "at": [
+    "libraries/euro-shapers:171 @module about"
+   ]
+  },
+  {
    "id": "f0f35ec492",
    "text": "EMPTY CASE: ",
    "at": [
@@ -38259,7 +38393,7 @@
    "id": "f54aa611a3",
    "text": "EURO ECHO",
    "at": [
-    "libraries/euro-shapers:296 @module"
+    "libraries/euro-shapers:315 @module"
    ]
   },
   {
@@ -39144,7 +39278,7 @@
    "id": "facdcbbfde",
    "text": "LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz.",
    "at": [
-    "libraries/euro-shapers:271 @module about"
+    "libraries/euro-shapers:290 @module about"
    ]
   },
   {
@@ -39779,7 +39913,7 @@
    "id": "ff2552d226",
    "text": "EURO OUTPUT",
    "at": [
-    "libraries/euro-shapers:346 @module"
+    "libraries/euro-shapers:365 @module"
    ]
   },
   {
@@ -39883,6 +40017,13 @@
    "text": "FOUR VOICES",
    "at": [
     "courses/harmony:49 phase(title)"
+   ]
+  },
+  {
+   "id": "ffc0ca1eda",
+   "text": "one of them in use, it is heard in the middle. A rack has one.",
+   "at": [
+    "libraries/matrix-control:350 @module about"
    ]
   },
   {

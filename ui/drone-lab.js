@@ -312,7 +312,7 @@ function voiceCard(parent, k) {
   const at = () => [v.x / 127, v.y / 127, v.z / 127]; sets(card, 'Voice ' + (k + 1) + ' waves', D.CUBES, v.cube, at, n => { v.cube = n; c.again(); push(); });
   const xyz = []; const c = cube(card, { label: 'Voice ' + (k + 1) + ' wave', color, get: at, set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); xyz.forEach(x => x.sync()); }, live: () => { const n = now(); return n && s.routes.some(r => r.to.startsWith(id + '.') && 'xyz'.includes(r.to.slice(3))) ? n.cube[k].slice() : null; }, pane: wavePane(v) });
   const three = el(card, 'div', 'dl-ks three'); for (const q of ['x', 'y', 'z']) xyz.push(knob(three, id + '.' + q, { color, label: q.toUpperCase(), done: () => c.again() }));
-  const a = el(card, 'div', 'dl-ks three'); for (const q of ['ratio', 'fine', 'level', 'pan', 'noise']) knob(a, id + '.' + q, { color, done: q === 'ratio' || q === 'fine' ? () => { if (lab.ruler) lab.ruler(); } : undefined });
+  const a = el(card, 'div', 'dl-ks three'); for (const q of ['ratio', 'fine', 'level', 'pan', 'noise']) knob(a, id + '.' + q, { color, cls: q === 'pan' && v.orbit ? 'idle' : '', done: q === 'ratio' || q === 'fine' ? () => { if (lab.ruler) lab.ruler(); } : undefined });
   tint(card, id + '.color', v);
 }
 // the tuning laid out, low to high: every pitch in it a tick, the piano's keys along the foot, and the four voices to drag
@@ -334,6 +334,47 @@ function tuning(parent) {
   const b = btn(top, 'p-btn dl-open', 'TUNING: ' + tn.name + ' ▾', 'Tuning: ' + tn.name, () => pop(b, 'Tuning', 'dl-pop-tun', (p, close) => { for (const group of T.GROUPS) { const g = L.group(group, L.picker(group, T.LIST.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: octave(x) })), tn.id, id => { D.retune(s, id); push(); close(); draw(); }, { cls: 'dl-tuns' })); g.classList.add('full'); p.append(g); } })); b.dataset.key = 'tuning'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
   el(top, 'span', 'dl-about', tn.about); ruler(box);
   const tries = el(box, 'div', 'dl-tries'); el(tries, 'span', 'dl-goes-t', 'HEAR IT AS'); tn.tries.forEach((x, i) => { const is = x.ratios.every((r, k) => T.nearest(tn, r) === Math.round(s.voices[k].ratio)), y = btn(tries, 'dl-try' + (is ? ' on' : ''), null, x.name, () => { D.example(s, i); push(); draw(); }); y.dataset.key = 'try' + i; y.setAttribute('aria-pressed', is); el(y, 'b', '', x.name); el(y, 'span', '', x.ratios.map(r => tn.pitches[T.nearest(tn, r)][0]).join('  ')); if (x.about) el(y, 'i', '', x.about); });
+}
+
+// ============================================================================ the orbits: a stage seen from above, your head in it
+// Each voice on its ellipse, the head at one focus. Drag a voice along its way, the far end to size and turn it, the side to narrow it
+const HEAD = 'M-3 -13 L0 -19 L3 -13 M-13 -4 q-5 4 0 8 M13 -4 q5 4 0 8';
+function orbits(parent) {
+  const s = st(), sec = section(parent, 'ORBITS', 'dl-orb dl-fb'), left = el(sec, 'div', 'dl-ring dl-sky'), g = svg('svg', { viewBox: '0 0 560 460', role: 'group', 'aria-label': 'The voices round your head, from above' }, left), right = el(sec, 'div', 'dl-fb-r');
+  const on = s.voices.map((v, k) => k).filter(k => s.voices[k].orbit), far = v => D.metres(v.size) * (1 + v.stretch / 100), scale = () => 205 / Math.max(1.5, ...on.map(k => far(s.voices[k]))); let px = scale();
+  const rings = svg('g', {}, g), ways = svg('g', {}, g), head = svg('g', { class: 'dl-me', transform: 'translate(280 230)' }, g); svg('path', { d: HEAD }, head); svg('circle', { r: 13 }, head); const hands = svg('g', {}, g), X = p => 280 + p[0] * px, Y = p => 230 - p[1] * px;
+  const ring = () => { rings.replaceChildren(); for (const m of [0.5, 1, 2, 4, 8]) if (m * px > 24 && m * px < 222) { svg('circle', { cx: 280, cy: 230, r: m * px, class: 'dl-ring-o' }, rings); svg('text', { x: 283, y: 230 - m * px - 3, class: 'dl-node-w' }, rings).textContent = m + ' m'; } }; ring();
+  const behind = [], all = [], knobs = k => right.querySelectorAll(`[data-ctl^="v${k + 1}."]`).forEach(w => w.sync && w.sync());
+  for (const k of on) {
+    const v = s.voices[k], ink = COLORS[k], id = 'v' + (k + 1), up = svg('path', { stroke: ink, class: 'dl-way-up' }, ways), down = svg('path', { stroke: ink, class: 'dl-way-up low' }, ways);
+    const grip = (cls, name, get, lo, hi, text) => { const h = svg('g', { class: 'dl-grip ' + cls, role: 'slider', tabindex: 0, 'aria-label': 'Voice ' + (k + 1) + ', ' + name, 'aria-valuemin': lo, 'aria-valuemax': hi, 'data-drag-lock': '', 'data-key': cls + k }, hands); svg('circle', { r: 17, class: 'dl-tie-hit' }, h); h.say = () => { h.setAttribute('aria-valuenow', Math.round(get())); h.setAttribute('aria-valuetext', text()); }; return h; };
+    const show = q => D.control(s, id + '.' + q).show(v[q]);
+    const side = grip('side', 'how round', () => v.stretch, 0, 95, () => show('stretch')), end = grip('end', 'its far end', () => v.size, 0, 100, () => show('size') + ', ' + show('turn')), dot = grip('dot', 'where it starts', () => v.start, 0, 360, () => show('start'));
+    for (const h of [side, end]) svg('rect', { x: -5, y: -5, width: 10, height: 10, fill: '#FFF', stroke: ink }, h); svg('circle', { r: 13, fill: ink, stroke: '#111' }, dot); const n = svg('text', { y: 4.5, fill: ON[k], class: 'dl-node-n' }, dot); n.textContent = k + 1;
+    const lay = () => { let a = '', b = '', was = null; for (let i = 0; i <= 96; ++i) { const p = D.orbitAt(v, i / 96 * 2 * Math.PI), at = X(p).toFixed(1) + ' ' + Y(p).toFixed(1); if (was) { if (p[2] + was.z >= -1e-6) a += 'M' + was.at + 'L' + at; else b += 'M' + was.at + 'L' + at; } was = { at, z: p[2] }; } up.setAttribute('d', a || 'M0 0'); down.setAttribute('d', b || 'M0 0');
+      const q = D.orbitAt(v, Math.PI), r = D.orbitAt(v, Math.PI / 2); end.setAttribute('transform', `translate(${X(q)} ${Y(q)})`); side.setAttribute('transform', `translate(${X(r)} ${Y(r)})`); for (const h of [side, end, dot]) h.say(); };
+    const move = () => { const n = now(), p = n && n.place && n.place[k][0] ** 2 + n.place[k][1] ** 2 > 1e-6 ? n.place[k] : D.orbitAt(v, D.sweep(v.start / 360, v.stretch / 100)); dot.setAttribute('transform', `translate(${X(p)} ${Y(p)})`); return p; };
+    const at = e => { const m = g.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [(p.x - 280) / px, (230 - p.y) / px]; }, done = () => { lay(); knobs(k); push(); };
+    const nearest = p => { let best = 0, d = 1e9; for (let i = 0; i < 180; ++i) { const q = D.orbitAt(v, i / 90 * Math.PI), n = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (n < d) { d = n; best = i / 90 * Math.PI; } } return (best - v.stretch / 100 * Math.sin(best)) * 180 / Math.PI; };
+    const pull = { dot: (p, o) => { const a = nearest(p); v.start = Math.round(((v.start + a - o.a) % 360 + 360) % 360); o.a = a; }, // (it goes on moving: the hand moves it by as much along its way)
+      end: p => { const r = Math.hypot(p[0], p[1]), e = v.stretch / 100; v.size = Math.round(D.sizeOf(r / (1 + e)) * 2) / 2; v.turn = Math.round((Math.atan2(p[0], p[1]) * 180 / Math.PI + 360) % 360); },
+      side: p => { const t = v.turn * Math.PI / 180, b = Math.abs(p[1] * Math.sin(t) - p[0] * Math.cos(t)) / Math.max(0.2, Math.cos(v.tilt * Math.PI / 180)), q = clamp(b / D.metres(v.size), 0.3, 1); v.stretch = clamp(Math.round(100 * Math.sqrt(1 - q * q)), 0, 95); } };
+    const step = { dot: (x, y) => { v.start = (v.start + (x + y) * 5 + 360) % 360; }, end: (x, y) => { v.turn = (v.turn + x * 5 + 360) % 360; v.size = clamp(v.size + y * 2, 0, 100); }, side: (x, y) => { v.stretch = clamp(v.stretch - (x + y) * 3, 0, 95); } };
+    for (const [what, h] of Object.entries({ dot, end, side })) { let o = null; h.addEventListener('pointerdown', e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); h.focus({ preventScroll: true }); h.setPointerCapture(e.pointerId); o = { a: nearest(at(e)) }; }); h.addEventListener('pointermove', e => { if (o) { pull[what](at(e), o); done(); } });
+      const drop = () => { if (o) { o = null; fitAll(); } }; h.addEventListener('pointerup', drop); h.addEventListener('pointercancel', drop); h.addEventListener('keydown', e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown'); if (!x && !y) return; e.preventDefault(); e.stopPropagation(); step[what](x, y); done(); fitAll(); }); }
+    all.push(lay); behind.push([k, move]); lay(); move();
+  }
+  const fitAll = () => { px = scale(); ring(); all.forEach(f => f()); };
+  if (!on.length) svg('text', { x: 280, y: 290, class: 'dl-orb-none' }, g).textContent = 'Tap a number to send that voice round your head';
+  // the same from behind you: how high each one is
+  const cards = el(right, 'div', 'dl-orbs');
+  s.voices.forEach((v, k) => { const id = 'v' + (k + 1), c = el(cards, 'div', 'dl-mod' + (v.orbit ? '' : ' idle')), top = el(c, 'div', 'dl-orb-t'), b = btn(top, 'dl-mod-k', null, 'Voice ' + (k + 1) + ' in orbit', () => { v.orbit = v.orbit ? 0 : 1; push(); draw(); }); b.setAttribute('aria-pressed', !!v.orbit); b.dataset.key = 'orbit' + k; b.title = 'In orbit, or where its pan puts it'; const n = el(b, 'b', '', String(k + 1)); if (v.orbit) { n.style.background = COLORS[k]; n.style.color = ON[k]; } el(b, 'span', '', v.orbit ? 'IN ORBIT' : 'STILL');
+    const w = btn(top, 'p-btn', v.back ? '↺' : '↻', 'Voice ' + (k + 1) + ' goes ' + (v.back ? 'left' : 'right') + ' round you', () => { v.back = v.back ? 0 : 1; push(); draw(); }); w.dataset.key = 'back' + k;
+    const ks = el(c, 'div', 'dl-ks'); for (const [q, label] of [['period', 'ONE TURN'], ['size', 'SIZE'], ['stretch', 'STRETCH'], ['turn', 'FAR END'], ['tilt', 'TILT']]) knob(ks, id + '.' + q, { color: COLORS[k], label, done: () => fitAll() }); });
+  const foot = el(right, 'div', 'dl-ring-f'), every = s.voices.every(v => v.orbit), ab = btn(foot, 'p-btn' + (every ? ' active' : ''), 'ALL IN ORBIT', '', () => { for (const v of s.voices) v.orbit = every ? 0 : 1; push(); draw(); }); ab.setAttribute('aria-pressed', every); ab.dataset.key = 'all in orbit';
+  foot.append(L.group('Heard on', L.seg('Heard on', [['PHONES', 'HEADPHONES'], ['SPEAKERS', 'SPEAKERS']], s.orbit.for, x => { s.orbit.for = x; push(); }))); const ks = el(foot, 'div', 'dl-ks'); knob(ks, 'orbit.speed'); knob(ks, 'orbit.doppler');
+  const view = el(foot, 'div', 'dl-behind'), b = svg('svg', { viewBox: '0 0 180 84', role: 'img', 'aria-label': 'The same from behind you' }, view); svg('path', { d: 'M4 42H176', class: 'dl-ring-o' }, b); svg('circle', { cx: 90, cy: 42, r: 6, class: 'dl-me-b' }, b); const dots = behind.map(([k]) => svg('circle', { r: 4.5, fill: COLORS[k], stroke: '#111' }, b)); el(view, 'span', '', 'FROM BEHIND');
+  lab.paint.push(() => { behind.forEach(([, move], i) => { const p = move(), q = px * 0.39; dots[i].setAttribute('cx', 90 + p[0] * q); dots[i].setAttribute('cy', clamp(42 - p[2] * q, 5, 79)); }); });
 }
 
 // ============================================================================ the feedback, played as a circle
@@ -556,7 +597,7 @@ function draw() {
   for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); for (const q of ['space', 'level']) knob(ks, q);
   pictures(wrap); lfos(wrap);
   const v = section(wrap, 'VOICES'); tuning(v); const four = el(v, 'div', 'dl-voices'); for (let k = 0; k < 4; ++k) voiceCard(four, k);
-  feedback(wrap); trays(wrap); lab.lay = true;
+  orbits(wrap); feedback(wrap); trays(wrap); lab.lay = true;
   if (key) { const back = key.startsWith('in ') ? box.querySelector(`[role=radiogroup][aria-label="${key.slice(3)}"] [aria-checked=true]`) : [...box.querySelectorAll('[data-key]')].find(x => x.dataset.key === key); if (back) back.focus({ preventScroll: true, focusVisible: false }); }
 }
 /** (host.hosted: it is a track's instrument, ui/host-window.js, and its state is the song's: { state(), changed(state), status() }) */

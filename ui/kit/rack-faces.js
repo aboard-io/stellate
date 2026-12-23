@@ -95,7 +95,7 @@ const FACES = [
 const JOBS = /** @type {[RegExp, string][]} */ ([[/^(1004|1023|1045)/, '#1f5fcc'], [/^(1006|1047)/, '#d3322a'], [/^1005/, '#c2660a'], [/^(1003|1033|1046)/, '#1d8a4e'], [/^(1027|1050)/, '#e08a00'], [/^(1016|1036)/, '#7a3fc4']]);
 const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
 // a rendered cap (ui/kit/parts.js) says what it moves, and two that go together share a colour (WIDTH and PULSE). What none of these names has the module's own
-const HUES = /** @type {[RegExp, string][]} */ ([[/^FINE|^LEVEL|^GAIN/, 'white'], [/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/, 'blue'], [/^WIDTH|^SAW PULSE/, 'yellow'], [/^PWM|^RES|^DRIVE/, 'orange'], [/^FM|AMT|^MODULATE/, 'violet'],
+const HUES = /** @type {[RegExp, string][]} */ ([[/^FINE|^LEVEL|^GAIN/, 'white'], [/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/, 'blue'], [/^WIDTH|^PAN|^SAW PULSE/, 'yellow'], [/^PWM|^RES|^DRIVE/, 'orange'], [/^FM|AMT|^MODULATE/, 'violet'],
   [/^SINE|^LAG|^SPEED|^RELEASE/, 'sky'], [/^TRI|^SUSTAIN/, 'green'], [/^SQUARE|^IN \d/, 'silver'], [/^SAW|^ATTACK/, 'red'], [/^PULSE|^DECAY/, 'yellow'], [/^A\d/, 'red'], [/^B\d/, 'yellow'], [/^[CD]\d/, 'sky']]);
 const hue = (m, name) => { const x = HUES.find(q => q[0].test(name)); return x ? C[x[1]] : job(m); };
 const EMPTY = {}, base = { east: { cap: 'skirt' }, west: { cap: 'dial' } };

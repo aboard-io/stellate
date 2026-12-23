@@ -18,7 +18,7 @@ turn("LADDER", "cut", "v", 6)
 turn("LADDER", "c1a", "b", 3)
 turn("MIXER", "g1", "amt", 0.9)
 turn("MIXER", "g2", "amt", 0.35)
-turn("OUTPUT", "l", "amt", 1)
+turn("OUTPUT", "i", "amt1", 1)
 
 play(r, 900)
 say "SYMPATHY: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

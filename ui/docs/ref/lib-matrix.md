@@ -25,6 +25,10 @@ Table: Functions of matrix
 | [`tuned`](#tuned) | An oscillator's pitch: TUNE times the key, or RATE cycles a second when KEYS is off. |
 | [`adsr`](#adsr) | An ADSR on GATE's node: up over ATTACK, down over DECAY to SUSTAIN, let go over RELEASE. |
 | [`gatein`](#gatein) | A gate input the key holds until something stands on its line. |
+| [`wireout`](#wireout) | Wire() from output OUT of a node: a PAN's 0 is its left side and 1 its right. |
+| [`panned`](#panned) | A PAN knob called LABEL, START from left (-1) to right (1), CV its jack: {cv: "NAME"}, or {} for none. |
+| [`fourpans`](#fourpans) | Four sounds, a level and a pan each, and their two sides under one MASTER: {g: the levels, p: the pans, left, right}. |
+| [`twoways`](#twoways) | The two ways in of an OUTPUT, IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. |
 
 ## matrixrack
 
@@ -202,3 +206,67 @@ Table: Parameters of gatein
 | `m` |  |  |
 | `part` |  |  |
 | `name` |  |  |
+
+## wireout
+
+```text
+wireout(from, out, to, port)
+```
+
+Wire() from output OUT of a node: a PAN's 0 is its left side and 1 its right.
+
+Table: Parameters of wireout
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from` |  |  |
+| `out` |  |  |
+| `to` |  |  |
+| `port` |  |  |
+
+## panned
+
+```text
+panned(m, part, label, cv, start)
+```
+
+A PAN knob called LABEL, START from left (-1) to right (1), CV its jack: {cv: "NAME"}, or {} for none.
+
+Table: Parameters of panned
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `m` |  |  |
+| `part` |  |  |
+| `label` |  |  |
+| `cv` |  |  |
+| `start` |  |  |
+
+## fourpans
+
+```text
+fourpans(m)
+```
+
+Four sounds, a level and a pan each, and their two sides under one MASTER: {g: the levels, p: the pans, left, right}.
+
+Table: Parameters of fourpans
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `m` |  |  |
+
+## twoways
+
+```text
+twoways(m, start)
+```
+
+The two ways in of an OUTPUT, IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a cable in one only, it goes to both sides. {id: the node with the jacks, left, right}.
+
+Table: Parameters of twoways
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `m` |  |  |
+| `start` |  |  |

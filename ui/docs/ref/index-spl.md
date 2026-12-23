@@ -794,6 +794,7 @@ This index lists every function, library function, command and block word of SPL
 - [four](lib-genres.md#four), The genres library
 - [four](lib-songs.md#four), The songs library
 - [fourfades](lib-euro-sound.md#fourfades), The euro-sound library
+- [fourpans](lib-matrix.md#fourpans), The matrix library
 - [fraction](lib-rhythm.md#fraction), The rhythm library
 - [fraction_add](lib-rhythm.md#fraction-add), The rhythm library
 - [fraction_steps](lib-rhythm.md#fraction-steps), The rhythm library
@@ -1608,10 +1609,13 @@ This index lists every function, library function, command and block word of SPL
 - [paint.tool](cmd-paint.md#paint-tool), Paint commands
 - [paint.twitter](cmd-paint.md#paint-twitter), Paint commands
 - [paint.zoom](cmd-paint.md#paint-zoom), Paint commands
+- [PAIR](words-dsp.md#pair), Sound program nodes
 - [palettes](lib-palettes.md#palettes), The palettes library
+- [PAN](words-dsp.md#pan), Sound program nodes
 - [panel](lib-racks.md#panel), The racks library
 - [panel](lib-sdk.md#panel), The sdk library
 - [panel_col](lib-sdk.md#panel-col), The sdk library
+- [panned](lib-matrix.md#panned), The matrix library
 - [panned](lib-room.md#panned), The room library
 - [panto](lib-room.md#panto), The room library
 - [paper](lib-neon.md#paper), The neon library
@@ -2210,6 +2214,8 @@ This index lists every function, library function, command and block word of SPL
 - [STEPS](words-dsp.md#steps), Sound program nodes
 - [STEPS](words-note.md#steps), Note program nodes
 - [steps_path](lib-cube-paths.md#steps-path), The cube-paths library
+- [stereomix](lib-matrix-control.md#stereomix), The matrix-control library
+- [stereomixer](lib-euro-shapers.md#stereomixer), The euro-shapers library
 - [storyboard](lib-sdk.md#storyboard), The sdk library
 - [str](functions.md#str), Built-in functions
 - [strap](lib-broadcast.md#strap), The broadcast library
@@ -2431,6 +2437,7 @@ This index lists every function, library function, command and block word of SPL
 - [twice](lib-room.md#twice), The room library
 - [two](lib-euro.md#two), The euro library
 - [twocv](lib-matrix.md#twocv), The matrix library
+- [twoways](lib-matrix.md#twoways), The matrix library
 - [type](functions.md#type), Built-in functions
 
 ## U
@@ -2720,6 +2727,7 @@ This index lists every function, library function, command and block word of SPL
 - [wind](lib-parts.md#wind), The parts library
 - [WIPE](words-pixel.md#wipe), Picture program nodes
 - [wire](lib-racks.md#wire), The racks library
+- [wireout](lib-matrix.md#wireout), The matrix library
 - [wood](lib-euro-units.md#wood), The euro-units library
 - [word_of](lib-parts.md#word-of), The parts library
 - [wordlen](lib-writing.md#wordlen), The writing library

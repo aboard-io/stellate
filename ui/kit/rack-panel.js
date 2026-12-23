@@ -54,8 +54,8 @@ function banks(list) {
   if (!list.length) return [];
   const env = [...new Set(list.map(c => unit(c.name)[1]))].sort();
   if (list.every(c => PHASES.includes(unit(c.name)[0])) && list.length === 4 * env.length && env.every(n => PHASES.every(k => list.some(c => c.name === (n ? k + ' ' + n : k))))) return env.map(n => ({ head: n ? 'ENV ' + n : '', list: PHASES.map(k => list.find(c => c.name === (n ? k + ' ' + n : k))), names: PHASES }));
-  const w = list.map(c => c.name.split(' ')), many = list.length > 1, last = many && w.every(x => x.length > 1 && x[x.length - 1] === w[0][w[0].length - 1]), first = many && w.every(x => x.length > 1 && x[0] === w[0][0]);
-  const bank = { head: last ? w[0][w[0].length - 1].replace('LVL', 'LEVELS') : first ? w[0][0] : '', list, names: w.map(x => (last ? x.slice(0, -1) : first ? x.slice(1) : x).join(' ')) };
+  const w = list.map(c => c.name.split(' ')), end = w.length > 3 && w[w.length - 1][0] === 'MASTER' ? w.pop() : null, many = list.length > 1, last = many && w.every(x => x.length > 1 && x[x.length - 1] === w[0][w[0].length - 1]), first = many && w.every(x => x.length > 1 && x[0] === w[0][0]);
+  const bank = { head: last ? w[0][w[0].length - 1].replace('LVL', 'LEVELS') : first ? w[0][0] : '', list, names: w.map(x => (last ? x.slice(0, -1) : first ? x.slice(1) : x).join(' ')).concat(end ? end.join(' ') : []) }; // (a mix's MASTER stands after its levels)
   if (list.length <= 10) return [bank]; // (more than ten stand in two banks)
   const half = Math.ceil(list.length / 2); return [0, half].map(i => ({ ...bank, list: list.slice(i, i + half), names: bank.names.slice(i, i + half) }));
 }

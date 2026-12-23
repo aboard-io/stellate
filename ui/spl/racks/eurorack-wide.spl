@@ -1,0 +1,34 @@
+# WIDE: three oscillators in a STEREO MIX. Two stand left and right and are pulled across each other by one slow wave, turned
+# upside down for the second. The low one stays in the middle.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-wide.spl
+# @icon T_OSC
+# @title Wide
+# @about Three oscillators placed left, middle and right, two of them changing places.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("WIDE", 2, 104)
+let k = keyed(r, "KEYS")
+let e = envelope(r, "ENVELOPE")
+let l = lfo4(r, "LFO")
+let o1 = oscillator(r, "OSCILLATOR 1", 1)
+let o2 = oscillator(r, "OSCILLATOR 2", 1.005)
+let o3 = oscillator(r, "OSCILLATOR 3", 0.5)
+row(r)
+let a = amplifiers(r, "VCA")
+let f = offsets(r, "OFFSETS")
+let x = stereomixer(r, "STEREO MIX")
+let y = output2(r, "OUTPUT")
+cords([[o1.saw, x.in1], [o2.saw, x.in2], [o3.tri, x.in3], [x.left, a.in1], [x.right, a.in2], [a.out1, y.in1], [a.out2, y.in2]])
+cords([[l.sine, f.in1], [l.sine, f.in2], [f.out1, x.pan1], [f.out2, x.pan2], [k.gate, e.gate], [e.out, a.cv1], [e.out, a.cv2]])
+turn("OFFSETS", "a1", "amt", 0.8)
+turn("OFFSETS", "a2", "amt", -0.8)
+turn("LFO", "hz", "hz", 0.12)
+turn("STEREO MIX", "g1", "amt", 0.4)
+turn("STEREO MIX", "g2", "amt", 0.4)
+shape_env("ENVELOPE", 120, 900, 0.8, 900)
+
+play(r, 1100)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 15, v: 100}, {s: 0, n: 52, l: 15, v: 90}, {s: 16, n: 41, l: 15, v: 100}, {s: 16, n: 53, l: 15, v: 90}]
+say "WIDE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

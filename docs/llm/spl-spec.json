@@ -1188,6 +1188,7 @@
         "scope",
         "springs",
         "statefilter",
+        "stereomixer",
         "threebands",
         "wavefolder"
       ]
@@ -1318,15 +1319,19 @@
       "exports": [
         "adsr",
         "control",
+        "fourpans",
         "gatein",
         "into",
         "linked",
         "matrixrack",
         "octaves",
         "out",
+        "panned",
         "sound",
         "tuned",
-        "twocv"
+        "twocv",
+        "twoways",
+        "wireout"
       ]
     },
     "modular/matrix-control": {
@@ -1345,6 +1350,7 @@
         "sequencer1027",
         "shape",
         "steps",
+        "stereomix",
         "voice1045"
       ]
     },

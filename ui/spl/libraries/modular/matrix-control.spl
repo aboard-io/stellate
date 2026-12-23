@@ -329,20 +329,34 @@ def keyboard(r, name)
   return j
 end
 
+# @module MATRIX STEREO MIX
+# Four sounds, each with a LEVEL and a PAN from left (-100) to right (100), as loud all the way across, and one MASTER.
+# PAN CV moves a sound from where its PAN stands: 1 takes it from the middle to the right, -1 to the left. Out: LEFT and
+# RIGHT, for the OUTPUT's IN 1 and IN 2 or anywhere else a sound goes.
+def stereomix(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let x = fourpans(m)
+  let j = {left: out(x.left, 0, "above"), right: out(x.right, 0, "above")}
+  for k in range(4)
+    j["in" + str(k + 1)] = into(x.g[k], 0, "above")
+    j["pan" + str(k + 1)] = into(x.p[k], 2, "both")
+  end
+  return j
+end
+
 # @module MATRIX OUTPUT
-# The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.
+# The way out, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each, and a soft ceiling. With only
+# one of them in use, it is heard in the middle. A rack has one.
 def output(r, name)
   role(r, "mix")
   let m = module(r, name)
-  let i1 = node(m, "i1", "GAIN", {in: "IN 1"}, {}, {amt: "LEVEL 1"})
-  let i2 = node(m, "i2", "GAIN", {in: "IN 2"}, {}, {amt: "LEVEL 2"})
-  let s = node(m, "s", "ADD", {}, {}, {})
-  let lim = node(m, "lim", "SATURATE", {}, {}, {})
-  set(i1, "amt", 0.6)
-  set(i2, "amt", 0.6)
-  wire(i1, s, 0)
-  wire(i2, s, 1)
-  wire(s, lim, 0)
-  wire(lim, "out", 0)
-  return {in1: into(i1, 0, "above"), in2: into(i2, 0, "above")}
+  let w = twoways(m, 0.6)
+  let left = node(m, "left", "SATURATE", {}, {}, {})
+  let right = node(m, "right", "SATURATE", {}, {}, {})
+  wire(w.left, left, 0)
+  wire(w.right, right, 0)
+  wire(left, "out", 0)
+  wire(right, "out", 1)
+  return {in1: into(w.id, 0, "above"), in2: into(w.id, 1, "above")}
 end

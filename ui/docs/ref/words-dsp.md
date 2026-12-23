@@ -219,6 +219,31 @@ Inputs: `a`, `b`. Outputs: `out`.
 
 See also: [`GAIN`](words-dsp.md#gain), [`FUNC`](words-dsp.md#func), [`SINE`](words-dsp.md#sine).
 
+## PAIR
+
+Two signals, a level each. with a cable in one only, that one comes out of both, at its own level.
+
+Inputs: `in1`, `in2`, `amt1`, `amt2`. Outputs: `1`, `2`.
+
+Table: Parameters of PAIR
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `amt1` | -16 to 16 | 0.6 |  |
+| `amt2` | -16 to 16 | 0.6 |  |
+
+## PAN
+
+Placed between left (-1) and right (1), as loud all the way. cv adds to pan.
+
+Inputs: `in`, `pan`, `cv`. Outputs: `L`, `R`.
+
+Table: Parameters of PAN
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `pan` | -1 to 1 | 0 |  |
+
 ## MIX
 
 Fades from one sound to another.
