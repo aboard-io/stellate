@@ -10,6 +10,38 @@
 const DSP = () => root.S88WestDistributorDsp;
 const NS = 'http://www.w3.org/2000/svg';
 
+const isNative = () => !!(root.__JUCE__ && root.__JUCE__.backend);
+const _wdJuceCalls = new Map();
+let _wdJuceNextId = 3e9;
+let _wdJuceBound = false;
+function nativeCall(cmd, ...args) {
+  if (!isNative()) return Promise.resolve(null);
+  const backend = root.__JUCE__.backend;
+  if (!_wdJuceBound) {
+    _wdJuceBound = true;
+    backend.addEventListener('__juce__complete', ({ promiseId, result }) => {
+      const done = _wdJuceCalls.get(promiseId);
+      if (done) { _wdJuceCalls.delete(promiseId); done(result); }
+    });
+  }
+  return new Promise((resolve) => {
+    const id = _wdJuceNextId++;
+    _wdJuceCalls.set(id, resolve);
+    backend.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id });
+  });
+}
+const westNoteNative = midi => { nativeCall('wdSetState', JSON.stringify(runtime.state)); nativeCall('wdNote', midi, 0.88); };
+const westStrikeNative = () => { nativeCall('wdSetState', JSON.stringify(runtime.state)); for (let ch = 0; ch < 4; ch++) nativeCall('wdStrike', ch, Math.round(runtime.rt.pitch[ch])); };
+let nativeSyncTimer = 0;
+function pushNativeState() {
+  if (!isNative() || !runtime.state) return;
+  if (nativeSyncTimer) return;
+  nativeSyncTimer = root.setTimeout(() => {
+    nativeSyncTimer = 0;
+    if (runtime.state) nativeCall('wdSetState', JSON.stringify(runtime.state));
+  }, 16);
+}
+
 const runtime = {
   state: null,
   rt: null,
@@ -741,7 +773,22 @@ function tick(ts) {
   const dt = runtime.lastTs ? Math.min(0.05, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
   DSP().stepControlTick(runtime.state, runtime.rt, dt);
-  if (runtime.audio && !runtime.splReady && runtime.state.power) runtime.audio.sync(runtime.state, runtime.rt);
+  if (isNative()) {
+    if (runtime.state) pushNativeState();
+    nativeCall('wdTelemetry').then(raw => {
+      if (!raw || !runtime.state || !runtime.state.power) return;
+      try {
+        const t = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (Array.isArray(t.leadVolt)) runtime.rt.leadVolt = t.leadVolt;
+        if (Array.isArray(t.outLevel)) runtime.rt.outLevel = t.outLevel;
+        if (Array.isArray(t.lpg)) runtime.rt.lpg = t.lpg;
+        if (Array.isArray(t.pulseFlash)) runtime.rt.pulseFlash = t.pulseFlash;
+        if (typeof t.vu === 'number') runtime.rt.vu = t.vu;
+      } catch (_) {}
+    });
+  } else if (runtime.audio && !runtime.splReady && runtime.state.power) {
+    runtime.audio.sync(runtime.state, runtime.rt);
+  }
   paintFrame();
   runtime.raf = root.requestAnimationFrame(tick);
 }
@@ -759,7 +806,10 @@ function bindEvents() {
       const act = btn.getAttribute('data-wd-btn');
       if (act === 'power') {
         st.power = !st.power;
-        if (st.power) {
+        if (isNative()) {
+          nativeCall('wdSetState', JSON.stringify(st));
+          setStatus(st.power ? 'POWER ON (Native C++ DSP) — drag compasses, knobs, or repatch.' : 'POWER OFF — monochrome schematic standby.');
+        } else if (st.power) {
           ensureSplMounted().then(ok => {
             if (ok) {
               runtime.spl.noteOn(st.rootMidi, 108);
@@ -782,12 +832,14 @@ function bindEvents() {
         return;
       } else if (act === 'orbit') {
         st.running = !st.running;
+        pushNativeState();
         setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused — drag compass dials manually.');
         paintFrame();
       } else if (act === 'strike') {
         if (!st.power) {
           st.power = true;
-          ensureSplMounted().then(ok => {
+          if (isNative()) westStrikeNative();
+          else ensureSplMounted().then(ok => {
             if (ok) runtime.spl.noteOn(st.rootMidi, 118);
             else {
               if (!runtime.audio) runtime.audio = D.createAudioEngine();
@@ -795,6 +847,8 @@ function bindEvents() {
               for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
             }
           });
+        } else if (isNative()) {
+          westStrikeNative();
         } else if (runtime.splReady && runtime.spl) {
           runtime.spl.noteOn(st.rootMidi, 118);
         } else {
@@ -806,6 +860,7 @@ function bindEvents() {
         paintFrame();
       } else if (act === 'reset') {
         D.resetLeads(st);
+        pushNativeState();
         runtime.selectedSrc = null;
         box.querySelectorAll('.wd-jack.is-selected').forEach(el => el.classList.remove('is-selected'));
         redrawLeads();
@@ -829,6 +884,7 @@ function bindEvents() {
     if (pBtn) {
       const pid = pBtn.getAttribute('data-wd-preset');
       D.applyPreset(st, pid);
+      pushNativeState();
       box.querySelectorAll('[data-wd-preset]').forEach(el => el.classList.toggle('is-active', el.getAttribute('data-wd-preset') === pid));
       const scEl = box.querySelector('[data-wd-scale]');
       if (scEl) scEl.value = st.scale;
@@ -842,7 +898,8 @@ function bindEvents() {
       const midi = Number(plBtn.getAttribute('data-wd-plate'));
       if (!st.power) {
         st.power = true;
-        ensureSplMounted().then(ok => {
+        if (isNative()) westNoteNative(midi);
+        else ensureSplMounted().then(ok => {
           if (ok) runtime.spl.noteOn(midi, 110);
           else {
             if (!runtime.audio) runtime.audio = D.createAudioEngine();
@@ -850,6 +907,8 @@ function bindEvents() {
             runtime.audio.triggerNote(midi, runtime.rt);
           }
         });
+      } else if (isNative()) {
+        westNoteNative(midi);
       } else if (runtime.splReady && runtime.spl) {
         runtime.spl.noteOn(midi, 110);
       } else {
@@ -890,9 +949,11 @@ function bindEvents() {
         setStatus(`Patched ${runtime.selectedSrc.fromCh + 1}·${D.OUTPUTS[runtime.selectedSrc.fromOut].code} → ${lbl}.`);
         runtime.selectedSrc = null;
         redrawLeads();
+        pushNativeState();
         paintFrame();
       } else if (kind === 'dist') {
         const next = D.toggleMatrixPin(st, ch, idx);
+        pushNativeState();
         setStatus(`Matrix pin ${ch + 1}·${D.OUTPUTS[idx].code} bias → ${Math.round(next * 100)}%.`);
         paintFrame();
       }
@@ -944,6 +1005,7 @@ function bindEvents() {
         const onMove = mv => {
           const sens = mv.shiftKey ? 340 : 130;
           writeVal(startV + (startY - mv.clientY) / sens);
+          pushNativeState();
           paintFrame();
         };
         const onUp = () => {
@@ -975,6 +1037,7 @@ function bindEvents() {
           runtime.rt.angle[ch] = Math.atan2(dy, dx);
           runtime.rt.trails[ch].push([dx, dy]);
           if (runtime.rt.trails[ch].length > 18) runtime.rt.trails[ch].shift();
+          pushNativeState();
           paintFrame();
         };
         updateFromEvent(ev);
@@ -999,7 +1062,8 @@ function bindEvents() {
     if (semi == null || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (!st.power) {
       st.power = true;
-      ensureSplMounted().then(ok => {
+      if (isNative()) westNoteNative(st.rootMidi + semi);
+      else ensureSplMounted().then(ok => {
         if (ok) runtime.spl.noteOn(st.rootMidi + semi, 108);
         else {
           if (!runtime.audio) runtime.audio = D.createAudioEngine();
@@ -1007,6 +1071,8 @@ function bindEvents() {
           runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
         }
       });
+    } else if (isNative()) {
+      westNoteNative(st.rootMidi + semi);
     } else if (runtime.splReady && runtime.spl) {
       runtime.spl.noteOn(st.rootMidi + semi, 108);
     } else {
@@ -1039,6 +1105,17 @@ function mount(container, host) {
       ${renderMarginHtml(runtime.state)}
     </div>
   </div>`;
+  if (isNative()) {
+    nativeCall('wdGetState').then(raw => {
+      if (!raw) return;
+      try {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        Object.assign(runtime.state, parsed);
+        redrawLeads();
+        paintFrame();
+      } catch (_) {}
+    });
+  }
   cacheDom();
   bindEvents();
   paintFrame();

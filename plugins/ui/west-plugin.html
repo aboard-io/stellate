@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>West Distributor</title>
+<link rel="stylesheet" href="west-distributor.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #23201b; height: 100%; overflow: auto; }
+  #mount { min-height: 100%; }
+</style>
+</head>
+<body>
+<div id="mount"></div>
+<script src="sketch-paper.js"></script>
+<script src="west-distributor-dsp.js"></script>
+<script src="west-distributor.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('mount');
+    if (window.S88WestDistributor) {
+      window.S88WestDistributor.mount(el, {
+        runSplCode: () => {},
+      });
+    }
+  });
+</script>
+</body>
+</html>
