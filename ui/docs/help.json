@@ -820,6 +820,7 @@
 ["","Rocks","0 to 30 s","Sets how long the tilt takes to go round the table. 0 keeps it still.","ref-controls","tape-table",""],
 ["","Leans to","0 to 360 degrees","Sets which way the table tilts.","ref-controls","tape-table",""],
 ["","Dish","0 to 100 %","Hollows the table, so marbles roll to the middle.","ref-controls","tape-table",""],
+["","Light","0 to 100 %","Sets how bright the studio is.","ref-controls","tape-table",""],
 ["","Turning speed","-10 to 10 turns a minute","Sets how fast the log turns. The knob says Turning.","ref-controls","tape-table",""],
 ["","Face","0 to 360 degrees","Turns the log by hand.","ref-controls","tape-table",""],
 ["","Strength","0 to 100 %","Sets how strong the magnet is.","ref-controls","tape-table",""],

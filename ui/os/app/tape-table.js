@@ -201,6 +201,7 @@ C.defs('tapeTable', [
   value('tilt', 'TILT', 'How far the table leans, in degrees. A marble rolls down it', { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + '\u00b0' }),
   value('lean', 'LEANS TO', 'Which way it leans', { step: 1, fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
   value('rock', 'ROCKS', 'How long the lean takes to go once round the table. It keeps a marble rolling. 0: it stands still', { step: 0.1, fmt: (/** @type {number} */ v) => (v > 0 ? r1(v) + ' s' : 'Still') }),
+  value('light', 'ROOM LIGHT', 'How bright the studio is', { fmt: pct }),
   value('dish', 'DISH', 'How deep the table is hollowed. A marble circles in it', { fmt: pct }),
   { id: 'tapeTable.arm', args: { value: 'num' }, label: 'TAKES BAR', noIcon: 'a value', tip: 'The song records the loop itself, each time it passes this bar. OFF: by hand', writes: ['tapeTable'], when: open, whyNot: NONE, get: c => table(c.s)?.arm ?? -1, range: { min: -1, max: 9999, step: 1, def: -1 },
     gen: (_c, r) => ({ value: rnd(r, 9) - 1 }), run: (_c, a) => [O.set(['tapeTable', 'arm'], clamp(Math.round(a.value), -1, 9999)), ...(a.value >= 0 && table(M.song)?.tape ? [O.set(['tapeTable', 'tape'], undefined)] : [])] },

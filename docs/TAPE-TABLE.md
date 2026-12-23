@@ -1,6 +1,6 @@
 # The Tape Table
 
-A loop of tape that runs over bark, stone and rust, is knocked by marbles and hammers, with four heads on it, in a dark room without walls. It wears a little
+A loop of tape that runs over bark, stone and rust, is knocked by marbles and hammers, with four heads on it, in a studio with a ceiling. It wears a little
 every lap. The path of the tape is the length of the loop, up to an hour of it, and one zoom goes from the bark to the whole.
 
 It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole song's tabs on the DAW page.
@@ -12,7 +12,8 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | The tape kept with the song | `src/stellate88/StudioTape.cpp` |
 | The commands, the starting tables, the chords and drones to put on it | `ui/os/app/tape-table.js` |
 | Where the tape goes, and more of it (`stretch`, `zigzag`) | `ui/os/core/tape-path.js` |
-| The room, and the view of it | `ui/tape-room.js` |
+| What stands in the room, and the view of it | `ui/tape-room.js` |
+| The studio round it, and its light | `ui/tape-studio.js` |
 | The hand, and the settings under the picture | `ui/tape-table.js`, `ui/tape-table.css` |
 | A script | `ui/spl/examples/tape-table.spl` |
 | Tests | `tests/s88tape.cpp`, `tests/commands/tape-table.js`, `tests/browser/tape-table.mjs` |
@@ -101,6 +102,9 @@ its creases are in the tape and click each lap. HAMMER and PINCH go in time with
 | OFF | Off the tape |
 
 ## The room
+
+The studio stands on bays of 120 cm fixed to the floor. A longer loop uncovers more bays, and the walls between the eye and the tape
+sink away, so half an hour of tape has a hall. The ceiling's rails are always 240 cm up. `tapeTable.light` is its light.
 
 Centimetres, 0, 0 the middle. A thing is a POST, a log of one of eleven materials, a MAGNET, a MARBLE or another mover, 48 at most. The tape visits posts and logs
 in order, inside the loop or leaning on it from outside; `S88TapePath.settle` finds its way again after each move, and `carry`

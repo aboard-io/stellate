@@ -1221,6 +1221,7 @@
 "tapeTable.later":["value"],
 "tapeTable.lean":["value"],
 "tapeTable.level":["value"],
+"tapeTable.light":["value"],
 "tapeTable.lock":["value"],
 "tapeTable.material":["k","value"],
 "tapeTable.more":["value","folds"],

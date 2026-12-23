@@ -12940,7 +12940,7 @@
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 89,
+  "cells": 90,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13297,6 +13297,10 @@
    {
     "id": "tapetable-level",
     "text": "tapeTable.level"
+   },
+   {
+    "id": "tapetable-light",
+    "text": "tapeTable.light"
    },
    {
     "id": "tapetable-lock",

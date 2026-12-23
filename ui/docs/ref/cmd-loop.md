@@ -109,6 +109,7 @@ Table: Commands on this page
 | [`tapeTable.later`](#tapetable-later) | Lets laps go by unheard in a few seconds. |
 | [`tapeTable.lean`](#tapetable-lean) | Sets which way the table tilts. |
 | [`tapeTable.level`](#tapetable-level) | Sets how loud the tape is in the song. |
+| [`tapeTable.light`](#tapetable-light) | Sets how bright the studio round the Tape Table is. |
 | [`tapeTable.lock`](#tapetable-lock) | Sets how the length of the path becomes the length of the loop. |
 | [`tapeTable.material`](#tapetable-material) | Changes what a log is made of. |
 | [`tapeTable.more`](#tapetable-more) | Puts more tape in the loop, folded back and forth round new posts. |
@@ -2221,7 +2222,7 @@ tapeTable.lean value=90
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.lock`](cmd-loop.md#tapetable-lock).
+See also: [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](cmd-loop.md#tapetable-light).
 
 ## tapeTable.level
 
@@ -2248,7 +2249,34 @@ tapeTable.level value=70
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.lean`](cmd-loop.md#tapetable-lean), [`tapeTable.lock`](cmd-loop.md#tapetable-lock), [`tapeTable.material`](cmd-loop.md#tapetable-material).
+See also: [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.lean`](cmd-loop.md#tapetable-lean), [`tapeTable.light`](cmd-loop.md#tapetable-light), [`tapeTable.lock`](cmd-loop.md#tapetable-lock).
+
+## tapeTable.light
+
+```text
+tapeTable.light value=NUMBER
+```
+
+Sets how bright the studio round the Tape Table is.
+
+Table: Arguments of tapeTable.light
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 80 | The light. |
+
+Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
+
+```spl alone
+tapeTable.use value="BARK"
+tapeTable.light value=60
+```
+
+```result
+song.tapeTable: added a map
+```
+
+See also: [`tapeTable.lean`](cmd-loop.md#tapetable-lean), [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.lock`](cmd-loop.md#tapetable-lock), [`tapeTable.material`](cmd-loop.md#tapetable-material).
 
 ## tapeTable.lock
 
@@ -2276,7 +2304,7 @@ tapeTable.secs value=9
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.lean`](cmd-loop.md#tapetable-lean), [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.material`](cmd-loop.md#tapetable-material), [`tapeTable.more`](cmd-loop.md#tapetable-more).
+See also: [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](cmd-loop.md#tapetable-light), [`tapeTable.material`](cmd-loop.md#tapetable-material), [`tapeTable.more`](cmd-loop.md#tapetable-more).
 
 ## tapeTable.material
 
@@ -2304,7 +2332,7 @@ tapeTable.material k=3 value="TIN"
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.lock`](cmd-loop.md#tapetable-lock), [`tapeTable.more`](cmd-loop.md#tapetable-more), [`tapeTable.move`](cmd-loop.md#tapetable-move).
+See also: [`tapeTable.light`](cmd-loop.md#tapetable-light), [`tapeTable.lock`](cmd-loop.md#tapetable-lock), [`tapeTable.more`](cmd-loop.md#tapetable-more), [`tapeTable.move`](cmd-loop.md#tapetable-move).
 
 ## tapeTable.more
 

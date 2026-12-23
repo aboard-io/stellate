@@ -1251,6 +1251,15 @@
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.rock value=9"
   },
+  "tapeTable.light": {
+   "about": "Sets how bright the studio round the Tape Table is.",
+   "args": {
+    "value": "The light."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.light value=60"
+  },
   "tapeTable.dish": {
    "about": "Hollows the table, so a marble rolls back to the middle.",
    "args": {

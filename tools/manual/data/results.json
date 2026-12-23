@@ -170,6 +170,7 @@
 "1010f44b4e91":"TASK: Write a line above the cantus. End on C.",
 "1019d68576da":"song.micro: added a list of 1",
 "102320d496e0":"song.video.clips[0].cycle length: was 1, now 0",
+"1027093b0cfe":"song.tapeTable: added a map",
 "10ada27a0306":"song.video: added a map",
 "10cf8b52c4bd":"song.tables[0].frames length: was 1, now 2",
 "10de58da6a01":"{kind: \"tabs\", items: [{label: \"PLAY\", body: {kind: \"keyboard\", track: 0, oct: 4}}, {label: \"MIX\", body: {kind: \"mixer\", tracks: [0, 1]}}]}",

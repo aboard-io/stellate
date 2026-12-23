@@ -241,7 +241,7 @@ Table: The feedback modules
 
 ## Tape Table
 
-The Tape Table is a loop of tape in a dark room. It runs over bark, stone and rust, is knocked by marbles, and wears a little every lap. The glowing line on the tape is the sound.
+The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust, is knocked by marbles, and wears a little every lap. The glowing line on the tape is the sound.
 
 To make a first loop:
 
