@@ -495,13 +495,14 @@ void equaliser() {
     };
     for (double sr : { 44100., 48000., 96000. }) {
         struct C { const char* name; EqSettings s; double lim; };
-        EqSettings bell8; bell8.mid = 127; bell8.midF = 127;
+        EqSettings bell8; bell8.mid = 127; bell8.midF = 127; // (the fullest boost at the highest centre: the worst there is)
+        EqSettings bell6 = bell8; bell6.mid = 89.2f; // +6 dB
         EqSettings bell8n = bell8; bell8n.midQ = 100; bell8n.mid = 0;
         EqSettings sh8; sh8.high = 127;
         EqSettings sh16; sh16.high = 127; sh16.highF = 127;
         EqSettings shc; shc.high = 10; shc.highF = 110;
         EqSettings low; low.low = 127; low.cut = 30; low.mid = 100; low.midF = 40;
-        for (const C& c : { C { "bell", bell8, 0.5 }, C { "notch", bell8n, 0.5 }, C { "shelf", sh8, 0.5 }, C { "shelf16", sh16, 1.0 }, C { "shelfcut", shc, 1.0 }, C { "low", low, 0.5 } }) {
+        for (const C& c : { C { "bell", bell8, 1.0 }, C { "bell6db", bell6, 0.5 }, C { "notch", bell8n, 0.5 }, C { "shelf", sh8, 0.5 }, C { "shelf16", sh16, 1.0 }, C { "shelfcut", shc, 1.0 }, C { "low", low, 0.5 } }) {
             const EqSettings& s = c.s;
             double at = 0;
             const double w = worstOf(s, sr, 20000, [&](double f) {

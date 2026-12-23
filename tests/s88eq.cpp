@@ -64,7 +64,9 @@ int main() {
             // and the curve where it is specified: a shelf's gain far below/above it, the bell's at its centre
             const double lowDc = 20 * std::log10(eq::response(b[0], 1, SR)), bellC = 20 * std::log10(eq::response(b[1], eq::midHz(c.e.midF), SR));
             const double highNy = 20 * std::log10(eq::response(b[2], SR / 2 * 0.999999, SR));
-            const double spec = std::max({ std::fabs(lowDc - eq::gainDb(c.e.low)), std::fabs(bellC - eq::gainDb(c.e.mid)), std::fabs(highNy - eq::gainDb(c.e.high)) });
+            // (matched to the analogue shelf, whose gain is not yet all there at half the rate: the curve's value at that frequency)
+            const double x4 = std::pow(SR / 2 / eq::highHz(c.e.highF), 4), hg = std::pow(10, eq::gainDb(c.e.high) / 20), highWant = 10 * std::log10((1 + x4 * hg) / (1 + x4 / hg));
+            const double spec = std::max({ std::fabs(lowDc - eq::gainDb(c.e.low)), std::fabs(bellC - eq::gainDb(c.e.mid)), std::fabs(highNy - highWant) });
             std::printf("     %-58s measured vs analytic within %.4f dB; the curve's set points within %.3f dB\n", c.what, w, spec);
             worst = std::max(worst, std::max(w, spec));
         }
