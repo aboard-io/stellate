@@ -197,7 +197,7 @@ public:
         // The fixed bench perspective and movable microphones are alternate listeners.
         if (pair) {
             if(!fieldPair.ready)near.reset();
-            fieldPair.prepare(*pair,OP_PIANO,60,float(rate));
+            fieldPair.prepare(*pair,OP_PIANO,0,60,float(rate));
         } else fieldPair.ready=false;
         // the lid
         if (lid != lidNow) {

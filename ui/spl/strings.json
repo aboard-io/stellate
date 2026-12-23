@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5387,
+ "count": 5390,
  "strings": [
   {
    "id": "001698d357",
@@ -650,7 +650,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:152 map:label"
+    "libraries/ui-track-sound:154 map:label"
    ]
   },
   {
@@ -2769,6 +2769,13 @@
    "text": "West-Coast acid bite",
    "at": [
     "instruments/talking-acid:20 control(tip)"
+   ]
+  },
+  {
+   "id": "1260c23482",
+   "text": "Put two microphones on it",
+   "at": [
+    "libraries/ui-sound-src:178 p_btn(tip)"
    ]
   },
   {
@@ -7077,7 +7084,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:128 p_btn(tip)"
+    "libraries/ui-track-sound:130 p_btn(tip)"
    ]
   },
   {
@@ -7812,7 +7819,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:182 p_btn(tip)"
+    "libraries/ui-sound-src:195 p_btn(tip)"
    ]
   },
   {
@@ -9622,6 +9629,13 @@
    ]
   },
   {
+   "id": "3d32f5abae",
+   "text": "Take the microphones away",
+   "at": [
+    "libraries/ui-sound-src:178 p_btn(tip)"
+   ]
+  },
+  {
    "id": "3d373949a3",
    "text": "Ball",
    "at": [
@@ -10535,7 +10549,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:183 p_btn(tip)"
+    "libraries/ui-sound-src:196 p_btn(tip)"
    ]
   },
   {
@@ -11492,7 +11506,7 @@
     "libraries/euro:76 pot(label)",
     "libraries/ui-sound-drums:54 map:label",
     "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:149 map:label"
+    "libraries/ui-track-sound:151 map:label"
    ]
   },
   {
@@ -13516,7 +13530,7 @@
    "id": "5704e53def",
    "text": "Play the sample backwards",
    "at": [
-    "libraries/ui-track-sound:164 p_btn(tip)"
+    "libraries/ui-track-sound:166 p_btn(tip)"
    ]
   },
   {
@@ -14737,7 +14751,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:137 p_btn(tip)"
+    "libraries/ui-track-sound:139 p_btn(tip)"
    ]
   },
   {
@@ -15233,7 +15247,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:184 p_btn(tip)"
+    "libraries/ui-sound-src:197 p_btn(tip)"
    ]
   },
   {
@@ -15373,7 +15387,7 @@
    "id": "624893e307",
    "text": "Switch track to 4-voice Neural9 synth",
    "at": [
-    "libraries/ui-track-sound:140 p_btn(tip)"
+    "libraries/ui-track-sound:142 p_btn(tip)"
    ]
   },
   {
@@ -16387,6 +16401,13 @@
    "text": "Each repeat is crisper than the one before.",
    "at": [
     "presets/inserts:158 map:about"
+   ]
+  },
+  {
+   "id": "684415a6f1",
+   "text": "The instrument large, with its settings",
+   "at": [
+    "libraries/ui-sound-src:179 p_btn(tip)"
    ]
   },
   {
@@ -17943,7 +17964,7 @@
    "id": "7196e7c29d",
    "text": "START",
    "at": [
-    "libraries/ui-track-sound:167 map:label"
+    "libraries/ui-track-sound:169 map:label"
    ]
   },
   {
@@ -19096,7 +19117,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:181 p_menu(tip)"
+    "libraries/ui-sound-src:194 p_menu(tip)"
    ]
   },
   {
@@ -23453,7 +23474,7 @@
     "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-sound-src:44 map:label",
     "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:151 map:label",
+    "libraries/ui-track-sound:153 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -24024,7 +24045,7 @@
    "id": "99b08c82cf",
    "text": "Open Samples Hub",
    "at": [
-    "libraries/ui-track-sound:169 p_btn(tip)"
+    "libraries/ui-track-sound:171 p_btn(tip)"
    ]
   },
   {
@@ -24894,7 +24915,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:129 p_btn(tip)"
+    "libraries/ui-track-sound:131 p_btn(tip)"
    ]
   },
   {
@@ -27676,7 +27697,7 @@
    "id": "b2becf50d6",
    "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them · Dbl-click: center",
    "at": [
-    "libraries/ui-sound-src:187 p_cube(tip)"
+    "libraries/ui-sound-src:200 p_cube(tip)"
    ]
   },
   {
@@ -29926,7 +29947,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:147 p_menu(tip)"
+    "libraries/ui-track-sound:149 p_menu(tip)"
    ]
   },
   {
@@ -30973,7 +30994,7 @@
    "id": "c8c7727a23",
    "text": "Pick instrument, model, voice, or kit",
    "at": [
-    "libraries/ui-track-sound:132 p_menu(tip)"
+    "libraries/ui-track-sound:134 p_menu(tip)"
    ]
   },
   {
@@ -36947,7 +36968,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:185 p_btn(tip)"
+    "libraries/ui-sound-src:198 p_btn(tip)"
    ]
   },
   {
@@ -37845,7 +37866,7 @@
    "at": [
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:150 map:label"
+    "libraries/ui-track-sound:152 map:label"
    ]
   },
   {
@@ -38339,7 +38360,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:128 p_btn(tip)"
+    "libraries/ui-track-sound:130 p_btn(tip)"
    ]
   },
   {

@@ -2961,26 +2961,31 @@ python tools/model_lab/fit_grand3.py baseline /tmp/grand3-check
 python tools/model_lab/fit_grand3.py baseline
 ```
 
-### Capture in Neural9
+### The microphones
 
-In Sound, load Grand Piano 3 and open Capture. Direct keeps the existing
-bench view. Stereo enables a downward-facing pair. Drag either letter or
-use its arrow keys (Shift for larger steps). Moving a control enables
-the pair. Swap exchanges the two positions. Height and pickup pattern
-are shared. Coincident positions give the same pickup in both channels.
+In Sound & Mix, a track whose sound is a model shows the instrument, what
+plays it and two microphones, L and R. Off is the bench view. Dragging
+either letter, or its arrow keys (Shift for single steps), turns the pair on.
+OPEN shows it large, with a view from the side for the distance, the pickup
+pattern and the model's settings. Coincident positions give the same
+pickup in both channels.
 
-The patch stores micPair (0 direct, 1 stereo), micLX, micLY, micRX, micRY,
+The patch stores micPair (0 off, 1 on), micLX, micLY, micRX, micRY,
 micHeight (0–100), and micPattern (0 omni, 1 cardioid, 2 figure eight).
-X runs from bass to treble. Y runs from tail to keyboard. Height spans
-12 cm to 1.02 m. The near-field model uses two effective sources per key,
-a direct action tap and a dispersed body, over a 1.38 by 1.65 m area.
+X and Y run across and down the drawing: on a piano, bass to treble and
+tail to keyboard. Height spans 12 cm to 1.02 m. The size of every instrument
+and its two sources, the attack and the body, are in src/stellate88/CaptureTable.h,
+written by tools/model_shapes.mjs from the drawings (ui/kit/model-shapes.js),
+so a letter in the picture is where the engine has the microphone. On instruments
+with a bar, string or pipe a key, the sources move with the key.
 Moving a mic changes path delay, attenuation and pickup angle. The
-delay line caps each path at 254 samples. The common sympathetic bank
+delay line holds 512 samples, 3.6 m of air at 48 kHz. The common sympathetic bank
 is driven before pickup, then captured along with pedal noise. The fixed
 bench reflections are bypassed in this view. The mic pair does not feed
 the Neural9 modulation matrix. With matrix processing or ring modulation
 the key uses the processed body alone to keep the dry action from leaking.
 
-Other single-copy physical operators approximate contact and body with
-two frequency bands over a smaller surface. This is a near-field
+Other single-copy physical operators approximate attack and body with
+two frequency bands. Both microphones face the drawing, so a brass bell is
+heard from beside it, not from in front. This is a near-field
 approximation. It does not simulate walls or a full room impulse response.

@@ -121,6 +121,8 @@ def _render_row_sound(tr, ti, col, ctx)
     src_bay = _render_sound_n9_bay(tr, ti, col, pch, sd, uml, n9_op, op_lets, op_let)
   elif is_vox
     src_bay = _render_sound_vox_bay(tr, ti, v_eng, v_lbl, v_choir, v_spoken)
+  elif sd != none and str(sd.model ?? "") != ""
+    src_bay = _render_sound_model_bay(ti, pch, str(sd.model))
   else
     src_bay = _render_sound_cube_bay(ti, col, pch, cube_nm, cube_i)
   end

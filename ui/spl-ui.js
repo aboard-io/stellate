@@ -5629,6 +5629,7 @@ function buildHostContext(s) {
       vec_mod_y: findVecMod('VEC Y'),
       voice_ui: voiceUi,
       universal_ml: umlUi,
+      model: (!isDrums && patch && Array.isArray(patch.ops) && (window.S88ModelShapes.of(patch.ops[0]) || {}).name) || '',
       phys_ui: physUi,
       sample_ui: sampleUi,
       pad_level: isDrums && activeOp && activeOp.level != null ? Math.round(activeOp.level) : 100,
@@ -10725,6 +10726,8 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'model_open': modelPictures.open(act.track); return;
+    case 'model_mics': modelPictures.mics(act.track); return;
     case 'open_instrument': { const t = act.track == null ? ui.active_track : act.track; ui.active_track = t; if (window.S88HostWindow) window.S88HostWindow.open(t); scheduleRender(); return; }
     case 'close_instrument': { if (window.S88HostWindow) window.S88HostWindow.close(); scheduleRender(); return; }
     case 'open_perform': {
@@ -16100,6 +16103,10 @@ applyCoreStylePrefs(ui.style_prefs, false);
 const fxPictures = window.S88FxPictures;
 fxPictures.host({ song, insertSpec, clone, O, padStrip: defaultPadStrip, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
 
+// The modelled instruments and their microphones: ui/kit/model-pictures.js.
+const modelPictures = window.S88ModelPictures;
+modelPictures.host({ song, O, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
+
 let _neZoomBound = false;
 function bindNeZoomGestures() {
   if (_neZoomBound) return;
@@ -18043,6 +18050,7 @@ function updateLiveMetersAndVisuals(nowMs) {
   drawAllModulatedInfosliders(nowMs);
   stepGlobalLfoAudio(nowMs);
   fxPictures.tick(nowMs);
+  modelPictures.tick(nowMs);
   if (playingNow) stepVectorOrbits(nowMs);
   if (activeVid || !_idleCanvasPainted) renderVideoFrameNow(nowMs, samples, bins);
   _idleCanvasPainted = true;

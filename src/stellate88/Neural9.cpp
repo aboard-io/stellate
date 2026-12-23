@@ -68,7 +68,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         auto& mic=v.ops[k].capture;
         const auto type=P.ops[k].type;
         if ((P.micPair || mic.ready) && Capture::supports(type))
-            mic.prepare(P,type,v.note,float(engine.sr));
+            mic.prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
     }
     for (int j = 0; j < n; ++j) {
         s88SetBlockSampleIdx(i + j);
