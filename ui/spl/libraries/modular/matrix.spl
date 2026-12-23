@@ -158,3 +158,73 @@ def gatein(m, part, name)
   wire(key, g, 0)
   return g
 end
+
+# ---- left and right
+
+# wire() from output OUT of a node: a PAN's 0 is its left side and 1 its right
+def wireout(from, out, to, port)
+  design.wire from=from out=out to=to in=port
+end
+
+# a PAN knob called LABEL, START from left (-1) to right (1), CV its jack: {cv: "NAME"}, or {} for none
+def panned(m, part, label, cv, start)
+  let p = node(m, part, "PAN", cv, {}, {pan: label})
+  set(p, "pan", start)
+  design.dial id=p name="pan" unit="%" low=-100 high=100
+  return p
+end
+
+# four sounds, a level and a pan each, and their two sides under one MASTER: {g: the levels, p: the pans, left, right}
+def fourpans(m)
+  let gs = []
+  let ps = []
+  let l = ""
+  let r = ""
+  for k in range(4)
+    let n = str(k + 1)
+    let g = node(m, "g" + n, "GAIN", {in: "IN " + n}, {}, {amt: "LEVEL " + n})
+    set(g, "amt", 0.6)
+    let p = panned(m, "p" + n, "PAN " + n, {cv: "PAN CV " + n}, 0)
+    wire(g, p, 0)
+    let a = node(m, "l" + n, "ADD", {}, {}, {})
+    let b = node(m, "r" + n, "ADD", {}, {}, {})
+    wireout(p, 0, a, 0)
+    wireout(p, 1, b, 0)
+    if k > 0
+      wire(l, a, 1)
+      wire(r, b, 1)
+    end
+    l = a
+    r = b
+    gs = gs + [g]
+    ps = ps + [p]
+  end
+  let all = node(m, "all", "NUMBER", {}, {}, {v: "MASTER"})
+  set(all, "v", 1)
+  let left = node(m, "left", "GAIN", {}, {out: "LEFT"}, {})
+  let right = node(m, "right", "GAIN", {}, {out: "RIGHT"}, {})
+  wire(l, left, 0)
+  wire(r, right, 0)
+  wire(all, left, 1)
+  wire(all, right, 1)
+  return {g: gs, p: ps, all: all, left: left, right: right}
+end
+
+# the two ways in of an OUTPUT, IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a cable in one only,
+# it goes to both sides. {id: the node with the jacks, left, right}
+def twoways(m, start)
+  let i = node(m, "i", "PAIR", {in1: "IN 1", in2: "IN 2"}, {}, {amt1: "LEVEL 1", amt2: "LEVEL 2"})
+  set(i, "amt1", start)
+  set(i, "amt2", start)
+  let p1 = panned(m, "p1", "PAN 1", {}, -1)
+  let p2 = panned(m, "p2", "PAN 2", {}, 1)
+  wireout(i, 0, p1, 0)
+  wireout(i, 1, p2, 0)
+  let l = node(m, "l", "ADD", {}, {}, {})
+  let r = node(m, "r", "ADD", {}, {}, {})
+  wireout(p1, 0, l, 0)
+  wireout(p2, 0, l, 1)
+  wireout(p1, 1, r, 0)
+  wireout(p2, 1, r, 1)
+  return {id: i, p1: p1, p2: p2, left: l, right: r}
+end

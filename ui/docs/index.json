@@ -6623,6 +6623,10 @@
     "text": "mixer4"
    },
    {
+    "id": "stereomixer",
+    "text": "stereomixer"
+   },
+   {
     "id": "driver",
     "text": "driver"
    },
@@ -7841,6 +7845,22 @@
    {
     "id": "gatein",
     "text": "gatein"
+   },
+   {
+    "id": "wireout",
+    "text": "wireout"
+   },
+   {
+    "id": "panned",
+    "text": "panned"
+   },
+   {
+    "id": "fourpans",
+    "text": "fourpans"
+   },
+   {
+    "id": "twoways",
+    "text": "twoways"
    }
   ]
  },
@@ -7897,6 +7917,10 @@
    {
     "id": "keyboard",
     "text": "keyboard"
+   },
+   {
+    "id": "stereomix",
+    "text": "stereomix"
    },
    {
     "id": "output",
@@ -17009,6 +17033,14 @@
    {
     "id": "mult",
     "text": "MULT"
+   },
+   {
+    "id": "pair",
+    "text": "PAIR"
+   },
+   {
+    "id": "pan",
+    "text": "PAN"
    },
    {
     "id": "mix",

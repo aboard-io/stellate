@@ -361,6 +361,7 @@ Prog fromJson(const Json& j) {
     }
     p.name = j["name"].str("USER");
     if (p.name.size() > 24) p.name.resize(24);
+    p.wide = j["wide"].integer(0) != 0;
     const Json& ls = j["lines"];
     if (ls.isArray()) {
         if (ls.items().size() > size_t(NLINE)) { p.error = "TOO MANY LINES"; return p; }
