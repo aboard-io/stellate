@@ -176,6 +176,13 @@ too far roars and does not run away. A sample is 21 millionths of a second: it l
 about 2 kHz, and tunes a loop that sings a little flat, more the higher it sings (measured in
 [SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)). A filter's own resonance is inside the filter and is not affected.
 
+## How clean
+
+An oscillator's corners are rounded over four samples, so a high note brings few tones that are not its own: a saw at 4 kHz has them
+56 dB down, a synced one 53. An oscillator is heard 1.2 samples after it is worked out. A sync input is best fed a saw, a
+triangle or a sine: they cross nought on a slope, and a square does not (29 dB down at 4 kHz). A rack holds 48 oscillators,
+an output that is used counting as one.
+
 ## How loud
 
 A rack is played as loud as its printed cycle's peak, but turned up no more than twice, so it never meets the engine's clamp.

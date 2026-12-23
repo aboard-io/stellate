@@ -169,7 +169,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 |---|---|---|
 | BPHASE | 4 | a ramp from 0 to 1, stepped by `b` a sample |
 | BNOISE | 4 | noise from a seed |
-| BVCO | 20 | an oscillator free of aliasing: saw, pulse or triangle, with FM, sync and pulse width |
+| BVCO | 20 | an oscillator all but free of aliasing: saw, pulse or triangle, with FM, sync and pulse width. 1.2 samples late |
 | BCHASE | 24 | an oscillator that chases the pitch of `a`: a phase-locked loop. imm says what it compares: the waves, their edges, or a flip-flop the edges turn |
 | BFUNC | 8 | a rise and a fall: fired once, going round, or held |
 | BDRIFT | 8 | a slow random wander |

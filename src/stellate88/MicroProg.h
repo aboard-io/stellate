@@ -75,7 +75,7 @@ enum Op : uint8_t {
     // THE RACKS' blocks (roadmap 6): each a loop over the chunk's samples inside one instruction, its memory and its
     // settings a run of scalar registers from K b (OpInfo::span of them), its other inputs block registers named in
     // imm, a hex digit each. All in doubles with + - x / alone, so the core computes them to the bit.
-    BVCO,    // a band-limited oscillator (PolyBLEP, PolyBLAMP): hard sync, through-zero FM
+    BVCO,    // a band-limited oscillator (its steps rounded over four samples: Corner): hard sync, through-zero FM
     BLADDER, // the ladder filter: four one-poles, tanh in the feedback, run twice a sample
     BFOLD,   // the wavefolder: the FOLD wave's triangle fold, averaged over each sample's travel
     BLPG,    // the low-pass gate: a fast rise and a slow, level-dependent fall on a filter and a VCA together
@@ -164,7 +164,7 @@ enum Op : uint8_t {
 struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm; int span = 0; int immMax = 0; int since = 1; };
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
-constexpr int NCLEAN = 48; // (BCLEAN; BLADDER and BPOLES) a program's hard curves, and its ladders: each has a memory of its own in the machine
+constexpr int NCLEAN = 48; // (BCLEAN; BLADDER and BPOLES; BVCO) a program's hard curves, its ladders, its oscillators: each has a memory of its own in the machine
 constexpr int RING = 4096, NRING = 2; // (BRING) a machine's own line, in samples: one has all of it, two half each
 
 // (BPOLES) what goes into the ladder and its four stages, how much of each: with L one stage, a high-pass is 1 - L, so

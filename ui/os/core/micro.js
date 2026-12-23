@@ -280,7 +280,7 @@
       if (L.samples < 0) return fail('A LATENCY OF 0 TO ' + LATE_SAMPLES + ' SAMPLES'); } // (74.1)
     /** @type {[string, number, number, number, number, number][]} */
     const named = code.map(c => [OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] ? OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]][0] : '', c[1] || 0, c[2] || 0, c[3] || 0, c[4] == null ? 0 : c[4], c[5] ? 1 : 0]);
-    let block = 0, rings = 0, curves = 0, ladders = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
+    let block = 0, rings = 0, curves = 0, ladders = 0, vcos = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
     let region = -1, nreg = 0; const lineAt = new Array(NLINE).fill(-2); // (version 4: the SAMPLE region it is in; each line's: -2 unused, -1 outside, else its region)
     const nk = nkOf(v); // (version 1: K0..K63)
     for (let i = 0; i < code.length; ++i) {
@@ -336,6 +336,7 @@
       if (nm === 'BRING' && ++rings > NRING) return fail(at + 'TWO SHORT LINES AT MOST');
       if (nm === 'BCLEAN' && ++curves > NCLEAN) return fail(at + NCLEAN + ' HARD CURVES AT MOST');
       if ((nm === 'BLADDER' || nm === 'BPOLES') && ++ladders > NCLEAN) return fail(at + NCLEAN + ' LADDERS AT MOST');
+      if (nm === 'BVCO' && ++vcos > NCLEAN) return fail(at + NCLEAN + ' OSCILLATORS AT MOST');
       if (nm === 'TREAD' && ((iq & 3) >= tables.length || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? 'A CONSTANT OUT OF RANGE' : 'A TABLE IT DID NOT ASK FOR'));
       if (nm === 'BUP') {
         // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
@@ -1582,6 +1583,11 @@
       return (s[0] + s[1]) + (s[2] + s[3]);
     };
   };
+  // (BVCO) a step and a corner rounded over four samples: the engine's (Shaper.h, Corner), a row for each of the four
+  const LAG = 0.2, STEP = [[0, 0, 0.283197500671, -0.181896768659, 0.371100554739, -0.150398092119], [-0.677996805368, 0.753116453728, 0.075448949518, 0.211636747536, -0.595663664116, 0.224202089211],
+    [-0.00925622949, 0.277280384965, -0.394074270898, -0.100248703034, 0.295639938288, -0.081865971013], [-0.012524851183, -0.038384367847, 0.066399259112, 0.013171424522, -0.009378899078, -0.019282565526]];
+  const BEND = [[0, 0, 0, 0.09439916689, -0.045474192165, 0.074220110948, -0.025066348686], [0.298078736987, -0.677996805368, 0.376558226864, 0.025149649839, 0.052909186884, -0.119132732823, 0.037367014869],
+    [-0.007066722748, -0.00925622949, 0.138640192482, -0.131358090299, -0.025062175759, 0.059127987658, -0.013644328502], [0.011380633342, -0.012524851183, -0.019192183924, 0.022133086371, 0.003292856131, -0.001875779816, -0.003213760921]];
   // (BLADDER, BPOLES) the two ends of a filter run twice a sample, and its bend: the engine's (Shaper.h, Twice)
   const twice = () => {
     let x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0, P = 0, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, met = false; const { f: bend } = CURVES[0];
@@ -1696,6 +1702,7 @@
     const ring = nring ? new Float32Array(RING) : null, ringAt = [0, 0]; // (BRING)
     const clean = code.map(c => (OPS[c[0]][0] === 'BCLEAN' ? near() : null));
     const ends = code.map(c => (OPS[c[0]][0] === 'BLADDER' || OPS[c[0]][0] === 'BPOLES' ? twice() : null));
+    const edges = code.map(c => (OPS[c[0]][0] === 'BVCO' ? { late: [0, 0], add: [0, 0, 0, 0] } : {})); // (what each oscillator's last steps still have to add; this sample's)
     let tick = 0, mlo = 0, inReg = false; // (the samples run since the start, mod 8; this chunk's at a rate down; in a region)
     let since = 0;
     (prog.init || []).forEach((v, i) => { if (i < NK) K[i] = +v || 0; });
@@ -1801,6 +1808,7 @@
           case 'NATIVE': { const a1 = B[ai + 1], d1 = B[di + 1]; for (let i = 0; i < m; ++i) { const x = f32(a[i]), y = f32(a1[i]); d[i] = x; d1[i] = y; } break; }
           case 'BVCO': {
             const q = im | 0, wave = q & 3, fm = B[(q >> 4) & 15], sy = B[(q >> 8) & 15], pw = B[(q >> 12) & 15];
+            const { late, add } = edges[ci]; if (!late) break;
             let ph = K[bi], z = K[bi + 1], sp = K[bi + 2];
             const base = K[bi + 3] / sr, amt = K[bi + 4];
             for (let i = 0; i < m; ++i) {
@@ -1809,45 +1817,48 @@
               if (!(inc <= 0.5)) inc = 0.5;
               if (inc < -0.5) inc = -0.5;
               w = !(w >= 0.02) ? 0.02 : w > 0.98 ? 0.98 : w;
-              let cp = 0, cc = 0, p1 = ph + inc;
-              const step = (h, t) => { const u = 1 - t; cp += h * (t * t * 0.5); cc -= h * (u * u * 0.5); };
-              const ramp = (dl, t) => { const u = 1 - t; cp += dl * (t * t * t / 6); cc += dl * (u * u * u / 6); };
+              add[0] = add[1] = add[2] = add[3] = 0; // (what the steps since the last sample put on it, and on the three to come)
+              const step = (h, t) => { for (let l = 0; l < 4; ++l) { const S = STEP[l]; add[l] += h * (((((S[5] * t + S[4]) * t + S[3]) * t + S[2]) * t + S[1]) * t + S[0]); } }; // a step of h, a corner of dl, t of a sample ago
+              const ramp = (dl, t) => { for (let l = 0; l < 4; ++l) { const R = BEND[l]; add[l] += dl * ((((((R[6] * t + R[5]) * t + R[4]) * t + R[3]) * t + R[2]) * t + R[1]) * t + R[0]); } };
               const naive = p => wave === 1 ? (p < w ? 1 : -1) : wave === 2 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : 2 * p - 1;
-              if (s > 0 && !(sp > 0)) {
-                const al = s / (s - sp);
-                let px = ph + inc * (1 - al);
-                if (px >= 1) px -= 1;
-                if (px < 0) px += 1;
+              // the phase from P on by BY, over the edges in its way, AFTER of a sample before now
+              const walk = (p, by, after) => {
+                let p1 = p + by;
+                if (inc > 0) {
+                  if (wave === 1 && p < w && p1 >= w) step(-2, after + (p1 - w) / inc);
+                  if (wave === 2 && p < 0.5 && p1 >= 0.5) ramp(-8 * inc, after + (p1 - 0.5) / inc);
+                  if (p1 >= 1) {
+                    p1 -= 1;
+                    const t = after + p1 / inc;
+                    if (wave === 1) { step(2, t); if (p1 >= w) step(-2, after + (p1 - w) / inc); }
+                    else if (wave === 2) ramp(8 * inc, t);
+                    else step(-2, t);
+                  }
+                } else if (inc < 0) {
+                  if (wave === 1 && p >= w && p1 < w) step(2, after + (p1 - w) / inc);
+                  if (wave === 2 && p >= 0.5 && p1 < 0.5) ramp(8 * inc, after + (p1 - 0.5) / inc);
+                  if (p1 < 0) {
+                    p1 += 1;
+                    const t = after + (p1 - 1) / inc;
+                    if (wave === 1) { step(-2, t); if (p1 < w) step(2, after + (p1 - w) / inc); }
+                    else if (wave === 2) ramp(-8 * inc, t);
+                    else step(2, t);
+                  }
+                }
+                return p1;
+              };
+              if (s > 0 && !(sp > 0)) { // hard sync: the phase starts over where the input crossed zero
+                const al = s / (s - sp), px = walk(ph, inc * (1 - al), al);
                 const v0 = naive(px), v1 = wave === 1 ? (inc >= 0 ? 1 : -1) : wave === 2 ? -1 : (inc >= 0 ? -1 : 1);
                 step(v1 - v0, al);
                 if (wave === 2) ramp((inc >= 0 ? 4 * inc : -4 * inc) - (px < 0.5 ? 4 * inc : -4 * inc), al);
-                p1 = inc * al;
-                if (p1 < 0) p1 += 1;
-              } else if (inc > 0) {
-                if (wave === 1 && ph < w && p1 >= w) step(-2, (p1 - w) / inc);
-                if (wave === 2 && ph < 0.5 && p1 >= 0.5) ramp(-8 * inc, (p1 - 0.5) / inc);
-                if (p1 >= 1) {
-                  p1 -= 1;
-                  const t = p1 / inc;
-                  if (wave === 1) { step(2, t); if (p1 >= w) step(-2, (p1 - w) / inc); }
-                  else if (wave === 2) ramp(8 * inc, t);
-                  else step(-2, t);
-                }
-              } else if (inc < 0) {
-                if (wave === 1 && ph >= w && p1 < w) step(2, (p1 - w) / inc);
-                if (wave === 2 && ph >= 0.5 && p1 < 0.5) ramp(8 * inc, (p1 - 0.5) / inc);
-                if (p1 < 0) {
-                  p1 += 1;
-                  const t = (p1 - 1) / inc;
-                  if (wave === 1) { step(-2, t); if (p1 < w) step(2, (p1 - w) / inc); }
-                  else if (wave === 2) ramp(-8 * inc, t);
-                  else step(2, t);
-                }
-              }
-              sp = s; ph = p1;
-              d[i] = z + cp;
-              z = naive(p1) + cc;
-            }
+                ph = walk(inc < 0 ? 1 : 0, inc * al, 0);
+              } else ph = walk(ph, inc, 0);
+              sp = s;
+              d[i] = z + add[0];
+              z = naive(ph) - LAG * (wave === 1 ? 0 : wave === 2 ? (ph < 0.5 ? 4 * inc : -4 * inc) : 2 * inc) + late[0] + add[1];
+              late[0] = late[1] + add[2]; late[1] = add[3];
+          }
             if (!(ph >= 0 && ph <= 1)) ph = 0;
             K[bi] = ph; K[bi + 1] = z; K[bi + 2] = sp;
             break;

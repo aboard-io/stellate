@@ -131,6 +131,7 @@ int main(int argc, char** argv) {
                 int b = mc::info(op).b == mc::K_NONE || op == opOf("DTAP") || op == opOf("BQ") ? 0 : op == opOf("TREAD") ? 5 : k;
                 ins(op, 8 + c % 8, a, b, op == opOf("DTAP") ? 0 : t.imm);
                 if (op == opOf("DTAP")) { p.code.back().a = 6; }
+                if (op == opOf("BVCO")) p.init[k + 3] = 800 + 100 * c; // (Hz: an edge has work to do, and one that never moves has none)
             }
             if (op == opOf("DLOOP") || op == opOf("BCOMB")) for (size_t c = size_t(base); c < p.code.size(); ++c) p.code[c].imm = double(t.imm);
             if (!mc::verify(p)) { std::printf("%-8s %s\n", t.name, p.error.c_str()); continue; }

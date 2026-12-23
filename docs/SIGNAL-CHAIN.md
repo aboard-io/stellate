@@ -113,7 +113,7 @@ no cord zips. 1 on a cord is about 5 V.
 | MATRIX OUTPUT's ceiling | -40 dB of harmonics at half level, -28 at full: a colour, a note at a time |
 | Offsets | let through on the cords, as they must be; taken out at 5 Hz as the voice leaves. What is left: -70 dB at most |
 | Bass width | bass sides reach +1 dB of the middle at the widest (FIELD CASE BELLS); the master's mono bass folds them |
-| False tones at 1.3 kHz and 4 kHz | saw -42, -39; synced -41, -39; swept by a sine as fast -42, -35; FOLD -56, -47; DRIVE -77, -61; CLIP -72, -61; the OUTPUT's ceiling -94, -71; a ladder driven 4x: a sine -86, -61, a saw -38, -32 |
+| False tones at 1.3 kHz and 4 kHz | saw -59, -56; square -59, -64; triangle -87, -84; synced at 1.6, saw -58, -53, square -61, -59; swept by a sine as fast -52, -38; FOLD -56, -47; DRIVE -77, -61; CLIP -72, -61; the OUTPUT's ceiling -94, -71; a ladder driven 4x: a sine -86, -61, a saw -42, -36 |
 | A loop | what comes back is one sample old. A mixer fed back is right within 0.02 dB of that. A loop that sings is flat: with a DRIVE in it (0.6 of a sample more) 23 cents at 110 Hz, 86 at 440, 299 at 1.8 kHz |
 | Turned up too far | held at 4: it roars and stays finite |
 | TRACK IN from another track | one block late (128 samples, 2.7 ms), before that track's fader and mute |
@@ -127,9 +127,29 @@ filter's own resonance is tuned inside the filter. So: one sample, and the docs 
 **Hard curves.** DRIVE, SATURATE, CLIP and FOLD run four times a sample, averaged over each step, and come back 0.6 of a
 sample late (`Near` in `Shaper.h`). At 4 kHz they were -24, -70, -28 and -33 dB. The level of a low note is as it was, to 0.001 dB.
 Inside an UP the plain curves run. LADDER and POLES, which run twice a sample, now draw the half sample, average their bend
-and filter what comes out: 0.55 of a sample late, in tune as before. What is left of a driven saw is the saw's own: its false
-tones go in with it, at -42 and -39. A cord mixed with its own driven copy is out by that 0.6 of a sample: 3 dB down at 20 kHz,
-0.2 at 5.
+and filter what comes out: 0.55 of a sample late, in tune as before. A cord mixed with its own driven copy is out by that
+0.6 of a sample: 3 dB down at 20 kHz, 0.2 at 5.
+
+**An oscillator's corners.** They were rounded over two samples (polyBLEP); now over four, by a curve fitted for it (`Corner`
+in `Shaper.h`), and 0.2 of a sample later: 1.2 in all. False tones, under 16 kHz, before and after:
+
+| | 110 Hz | 440 | 1319 | 2217 | 3951 | 7040 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saw | -53, -69 | -47, -62 | -42, -59 | -40, -57 | -39, -56 | -33, -53 |
+| Square | -55, -70 | -48, -63 | -43, -59 | -40, -57 | -39, -64 | -33, -54 |
+| Saw at 1.6, synced | -51, -67 | -45, -61 | -41, -58 | -38, -57 | -39, -53 | -28, -49 |
+| Square at 1.6, synced | -51, -67 | -46, -62 | -42, -61 | -42, -57 | -20, -59 | -16, -49 |
+| Saw, its pitch moved an octave each way by a sine as fast | -53, -69 | -47, -62 | -43, -54 | -40, -48 | -38, -41 | |
+| Saw through a ladder driven 4x | -60, -63 | -48, -51 | -38, -42 | -35, -39 | -32, -36 | -28, -28 |
+
+The tone is the same: harmonics within 0.1 dB to 16 kHz and 0.45 at 20. Tuning and offset are exact as before. A step goes 4% past its
+end, so a saw's peak is up to 0.7 dB higher, its loudness not. An oscillator bending its own pitch plays 0.2 to 7 cents nearer
+its pitch. It costs 12 ns a sample at a kilohertz, from 11. Two things are as weak as they were, or nearly: a slave synced to a square
+(-34, -29), whose edge does not say well where it crossed nought, and a sweep past nought at 4 kHz (-19).
+
+**What holds the driven ladder.** Itself, not the saw: a perfect saw gives -44 and -37 through it. It draws its half samples from five
+samples and none to come, which fails over 12 kHz, where a saw still has harmonics and a sine has none. Waiting 0.8 of a sample
+more there would give -51 and -44 (tried in the script's copy of the machine, not built).
 
 **A stage for the whole chord.** Each key held is a whole rack, so its mixer and its ceiling act on one note, never on the
 chord. That is right for a modular, which has one voice. For a stage that should squash the chord, hang a second rack on the
@@ -166,7 +186,7 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 
 | What | Measured | Limit | |
 | --- | --- | --- | --- |
-| A rack's saw at 4 kHz, plain and through a ladder driven 4x, false tones | -39, -32 dB | -45 | see Modular |
+| A rack's saw through a ladder driven 4x, at 1.3 and 4 kHz, false tones | -42, -36 dB | -45 | the ladder's own: see Modular |
 | EXCITER, TAPE insert at 44.1 kHz | -58.6, -59.8 | -60 | leave |
 | Master limiter, 50 Hz pushed 6 dB over | -38.6 dB of harmonics | -40 | a slower release in the bass; listen first |
 | HALL, time until its echoes are dense | 185 ms | 150 | listen first: a slow start may be its charm |
@@ -189,8 +209,8 @@ the engine's. The wasm build (these are native numbers).
 ## Next, in order
 
 1. **SMART MIX, by listeners.** It does what it means to; whether its places are the right ones needs ears.
-2. **A cleaner saw inside a rack.** Its corners are rounded over two samples; four would be cleaner and a sample later. The
-   driven ladder is held up by it: a sine through the same ladder is at -61 dB.
+2. **A cleaner driven ladder inside a rack.** The saw into it is clean now (-56 dB at 4 kHz). The half samples the ladder draws are
+   not: 0.8 of a sample more of waiting gives 8 dB, and needs a decision on loops that hold a ladder.
 3. **More than two outputs from a rack**: SEND to another track or a bus, lined up as a group is.
 4. **Measure the list above**, stolen voices and mono fold-down first.
 

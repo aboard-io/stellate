@@ -12,6 +12,7 @@
 //   Shaper   two channels through one curve, with their dry
 //   Near     one channel a sample a call, for a rack's voice, where a cable may come round again and a dry cord run beside:
 //            the same two ideas, 0.6 of a sample late in place of 3.75
+//   Corner   an oscillator's steps and corners, which have the same trouble and need no higher rate
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -190,6 +191,30 @@ struct Twice {
 private:
     double x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0, P = 0, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0;
     bool met = false;
+};
+
+// A step or a corner in a wave that is drawn a sample at a time (a rack's oscillator), rounded over four samples: what to
+// add to the wave, a sample late, in the sample after the step and the three that follow. The step is the integral of a
+// bump made of four quartics, a least squares fit. Under 20 kHz the bump's level is that of the triangle, two samples wide,
+// that rounds a corner in a polyBLEP (within 0.08 dB to 16 kHz, 0.4 at 20), so a wave has the tone it had with that;
+// round the rate and its multiples, whence a harmonic folds down, it is 15 to 20 dB lower. Its middle is LAG
+// past one sample, where a fit of four samples is at its best (at one sample exactly it is 7 dB worse, and 0.3 later no better),
+// so what stands still between the steps is moved back by LAG too. It goes 4% past a step's end and comes back
+struct Corner {
+    static constexpr double LAG = 0.2;
+    double a = 0, b = 0; // (what is still to be added two samples on, and three)
+    // a step of 1, T of a sample ago; a corner, its slope up by 1
+    static inline simd::d4 step(double t) { return ((((S5 * t + S4) * t + S3) * t + S2) * t + S1) * t + S0; }
+    static inline simd::d4 bend(double t) { return (((((R6 * t + R5) * t + R4) * t + R3) * t + R2) * t + R1) * t + R0; }
+
+private:
+    static constexpr simd::d4 S0 { 0, -0.677996805368, -0.00925622949, -0.012524851183 }, S1 { 0, 0.753116453728, 0.277280384965, -0.038384367847 },
+        S2 { 0.283197500671, 0.075448949518, -0.394074270898, 0.066399259112 }, S3 { -0.181896768659, 0.211636747536, -0.100248703034, 0.013171424522 },
+        S4 { 0.371100554739, -0.595663664116, 0.295639938288, -0.009378899078 }, S5 { -0.150398092119, 0.224202089211, -0.081865971013, -0.019282565526 };
+    static constexpr simd::d4 R0 { 0, 0.298078736987, -0.007066722748, 0.011380633342 }, R1 { 0, -0.677996805368, -0.00925622949, -0.012524851183 },
+        R2 { 0, 0.376558226864, 0.138640192482, -0.019192183924 }, R3 { 0.09439916689, 0.025149649839, -0.131358090299, 0.022133086371 },
+        R4 { -0.045474192165, 0.052909186884, -0.025062175759, 0.003292856131 }, R5 { 0.074220110948, -0.119132732823, 0.059127987658, -0.001875779816 },
+        R6 { -0.025066348686, 0.037367014869, -0.013644328502, -0.003213760921 };
 };
 
 class Shaper {
