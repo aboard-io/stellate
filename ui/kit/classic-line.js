@@ -21,7 +21,9 @@ function read(p) {
   return out;
 }
 function write(steps, notes, note = o => o) {
-  const kept = new Set(steps.map(s => s.was).filter(Boolean)), out = (notes || []).filter(q => q.s >= steps.length || (!kept.has(q) && steps[q.s].t === 'note'));
+  // (one note of a step is the line's, the one read() takes; others under it stay while the step is a note)
+  const line = new Map(); for (const q of [...(notes || [])].sort((a, b) => a.s - b.s || a.n - b.n)) line.set(q.s, q);
+  const out = (notes || []).filter(q => q.s >= steps.length || (line.get(q.s) !== q && steps[q.s].t === 'note'));
   steps.forEach((s, i) => {
     if (s.t !== 'note') return; let k = 1; while (i + k < steps.length && steps[i + k].t === 'hold') ++k;
     const next = steps[(i + k) % steps.length], slid = next.t === 'note' && next.g && steps.length > 1, was = s.was;

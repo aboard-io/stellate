@@ -16,3 +16,7 @@ assert.equal(text(L.roll(s, 'pitch', 1)), '41 36 48! . 39/ - - .'); assert.equal
 // a chord's other notes are left alone
 const chord = { len: 4, notes: [note({ s: 0, n: 36, l: 1, v: 90 }), note({ s: 0, n: 43, l: 1, v: 90 })] }; assert.deepEqual(L.write(L.set(L.read(chord), 0, { n: 45 }), chord.notes, note).map(q => q.n), [36, 45]);
 console.log('classic-line ok');
+// a pitch FLOW pushes off the end leaves nothing under the step it was on; a chord under a step stays
+{ const flat = [0, 1, 2, 3].map(k => note({ s: k, n: 40 + k, l: 0.58, v: 96 })), r = L.flow(L.read({ len: 4, notes: flat }), 1, 'rest'), out = L.write(r.steps, flat, note);
+  assert.deepEqual(out.map(q => [q.s, q.n]), [[0, 40], [2, 41], [3, 42]]); assert.deepEqual(L.write(L.flow(L.read({ len: 4, notes: out }), 1, 'note', r.spare).steps, out, note).map(q => [q.s, q.n]), flat.map(q => [q.s, q.n]));
+  const two = [note({ s: 0, n: 40, l: 1, v: 96 }), note({ s: 0, n: 47, l: 1, v: 96 })]; assert.deepEqual(L.write(L.read({ len: 4, notes: two }), two, note).map(q => q.n), [40, 47]); }
