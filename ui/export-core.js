@@ -244,6 +244,12 @@ async function render(eng, job, io = {}) {
     if (job.midi === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: done + e.frame, b: e.b });
     return pk;
   };
+  // setText: values changed inside a text of the song that is JSON itself (the Drone Lab's state), [[path in it, value]]
+  const texts = new Map(), tell = (/** @type {any[]} */ a) => {
+    if (a[1] !== 'setText') { if (a[1] === 'setValues') for (const [p, v] of a[2]) if (typeof v === 'string') texts.delete(p.join('.')), texts.set(p.join('.'), { text: v, doc: null }); if (a[1] === 'setSong') texts.clear(); return eng.call(a[1], ...a.slice(2)); }
+    const k = a[2].join('.'), t = texts.get(k) || { text: a[2].reduce((/** @type {any} */ o, /** @type {any} */ q) => o[q], song), doc: null }; texts.set(k, t); if (!t.doc) t.doc = JSON.parse(t.text);
+    for (const [p, v] of a[3]) { let o = t.doc; for (let i = 0; i < p.length - 1; ++i) o = o[p[i]]; o[p[p.length - 1]] = v; } return eng.call('setValues', [[a[2], JSON.stringify(t.doc)]]);
+  };
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
@@ -259,7 +265,7 @@ async function render(eng, job, io = {}) {
   while (true) {
     if (!stopped && done >= stopAt) { eng.call('stop'); stopped = true; }
     if (stopped) { if (!tail) { if (done >= stopAt + more) break; } else if (done >= most + more) { end = most; break; } }
-    if (ai < auto.length) { const pos = stepAt(times, times[job.from] + done / rate); while (ai < auto.length && auto[ai][0] <= pos + 1e-6) { const a = auto[ai++]; eng.call(a[1], ...a.slice(2)); } }
+    if (ai < auto.length) { const pos = stepAt(times, times[job.from] + done / rate); while (ai < auto.length && auto[ai][0] <= pos + 1e-6) { tell(auto[ai++]); } }
     const left = (stopped ? most + more : stopAt) - done, n = Math.min(BLOCK, stopped && !tail ? stopAt + more - done : left);
     const pk = block(n, done, tail ? most : stopAt, tail ? most : stopAt);
     done += n;

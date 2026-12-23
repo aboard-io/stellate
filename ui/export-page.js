@@ -38,7 +38,7 @@ function automation(s, from, to, tools) {
   const out = [];
   if (!tools) return out;
   for (const lane of s.automation || []) {
-    if (!lane || lane.on === 0 || lane.on === false || !lane.target) continue;
+    if (!lane || lane.on === 0 || lane.on === false || !lane.target || String(lane.target.param).startsWith('host:')) continue; // (host: S88Hosts.automation)
     const { module: mod = '', param: pid = 'cutoff', track = 0, pad } = lane.target, k = Math.max(0, Math.min(3, lane.target.k | 0)), tr = s.tracks[track | 0];
     const def = tools.params.find(x => x.id === pid) || { lo: 0, hi: 127 }, lo = lane.target.lo ?? def.lo, hi = lane.target.hi ?? def.hi;
     let path = null, index = -1;
@@ -75,11 +75,13 @@ function plan(source, o, tools = root.S88SplHome && root.S88SplHome.automation) 
   if (!opts.mix && !opts.stems && !opts.midi) return { error: 'Choose at least one of mix, stems and MIDI.' };
   if (!root.S88Export.FORMATS[opts.format]) return { error: 'The formats are 16, 24 and 32f.' };
   if (![44100, 48000, 96000].includes(opts.rate)) return { error: 'The rates are 44.1, 48 and 96 kHz.' };
-  const song = JSON.parse(M.songForEngine ? M.songForEngine(source) : JSON.stringify(source)), map = M.tempoMap(song), steps = songBars(song) * 16;
+  // (lanes on the knobs of a track's instrument: the song as they leave it at the start, and what they send after)
+  const hosted = M.hosts && tools ? M.hosts.automation(source, r.from, r.to, tools.eval) : { song: source, auto: [] };
+  const song = JSON.parse(M.songForEngine ? M.songForEngine(hosted.song) : JSON.stringify(hosted.song)), map = M.tempoMap(song), steps = songBars(song) * 16;
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: opts.midi === 'written' ? grown(song) : null, auto: automation(song, r.from, r.to, tools) };
+    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: opts.midi === 'written' ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
 }
 
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };

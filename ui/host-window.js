@@ -46,11 +46,13 @@ function addLane(ti, key) {
 const applied = new Map();
 /** one point of an automation lane on the timeline, NORM 0..1 */
 function automate(lane, norm) {
-  const t = lane.target.track | 0, key = String(lane.target.param).slice(5), v = Math.round(norm * 250) / 250; if (applied.get(lane.id) === v) return; applied.set(lane.id, v);
+  const t = lane.target.track | 0, key = String(lane.target.param).slice(5), now = root.performance.now(), was = applied.get(lane.id) || {}, still = was.last === norm; was.last = norm; applied.set(lane.id, was);
+  // (as fine as it is drawn, and no oftener than the engine is told of an edit: 20 times a second)
+  if (norm === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(norm - was.at) < H().LANE_STEP)) return; was.at = norm; was.when = now;
   const p = H().params(song(), t).find(x => x.key === key); if (!p) return;
-  const r = H().setOps(song(), t, key, fromNorm(p, v)); if (r.ops.length) root.S88SplHome.quiet(r.ops, { label: 'AUTO ' + p.name, merge: 'auto:' + lane.id });
+  const r = H().setOps(song(), t, key, H().fromNorm(p, norm)); if (r.ops.length) root.S88SplHome.quiet(r.ops, { label: 'AUTO ' + p.name, merge: 'auto:' + lane.id });
 }
-const isLog = p => p.curve === 'log' && p.min > 0, fromNorm = (p, x) => (isLog(p) ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min));
+const isLog = p => p.curve === 'log' && p.min > 0, fromNorm = (p, x) => H().fromNorm(p, x);
 
 // ======================================================================= presets
 async function load(src, ti = W.t) {

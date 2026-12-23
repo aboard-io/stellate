@@ -28,6 +28,8 @@ One file comes as it is; more than one come as a zip. The page goes on while it 
 An engine of its own, in a worker, plays the song in blocks of 128 frames, as the page's does. Its delay (the limiter's
 lookahead, and the delay compensation of section 69) is taken off, so bar 1 is at the first sample. The Studio's
 automation is applied by the page while a song plays, so the render is given it as timed commands, four to a sixteenth.
+A lane on a knob of a track's instrument (`host:`, docs/STUDIO-INSTRUMENTS.md) is worked out by `S88Hosts.automation`: the same
+edits live play sends, each a step of 1/2000 of the knob's reach or more. `setText` is what changed inside a Drone Lab's state.
 
 **Is it what you hear?** A render is the same, to the bit, as a play begun one second after the song came into the
 engine. Parts that run free of the bar (a chorus, an unsynced LFO, breath) start wherever they are, so two plays by hand

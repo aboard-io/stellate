@@ -88,6 +88,35 @@ const setOps = (song, t, key, value) => {
   if (m) { const list = rackList(song.tracks[t]); list[m.slot] = Math.round(P().norm(m, v) * 1000) / 1000; return { ops: [O().set(['tracks', t, 'patch', 'rack'], list)], error: '' }; }
   const next = clone(g); R().param(next, root.S88Micro.NODES, { id: p.node, name: p.param, value: v }); if (next.cube) for (const c of next.cube.corners) delete c[p.node + '.' + p.param]; /* (the same at every corner) */ return R().editOps(song, a, next, { gain: true });
 };
+const isLog = (/** @type {any} */ p) => p.curve === 'log' && p.min > 0;
+/** a knob's value at X, 0..1 of its reach: what a lane or a controller means by its height */
+const fromNorm = (/** @type {any} */ p, /** @type {number} */ x) => (isLog(p) ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min));
+/** a lane's height moves a knob once it is this far from where it last did: 2000 places in a knob's reach, and always the last one */
+const LANE_STEP = 1 / 2000;
+/** The lanes that move instruments' knobs, over bars [FROM, TO), as commands for an engine: each quarter of a sixteenth where one
+ * moves, what live play sends there (setOps, then the bridge's edits). { song: as it starts, auto: [[sixteenth, command, ...]] }
+ * @param {any} song @param {number} from @param {number} to @param {(lane: any, bar: number) => number | null} height */
+const automation = (song, from, to, height) => {
+  const lanes = (song.automation || []).filter((/** @type {any} */ l) => l && l.on !== 0 && l.on !== false && l.target && String(l.target.param).startsWith('host:')).map((/** @type {any} */ l) => ({ l, t: l.target.track | 0, key: String(l.target.param).slice(5), at: /** @type {number | null} */ (null), last: /** @type {number | null} */ (null) }));
+  const auto = /** @type {any[][]} */ ([]); if (!lanes.length) return { song, auto };
+  let s = song, played = /** @type {any} */ (null); const texts = new Map();
+  for (let q = from * 64; q < to * 64; ++q) {
+    let moved = false;
+    for (const x of lanes) {
+      const n = height(x.l, q / 64); if (n == null) continue; const still = n === x.last; x.last = n;
+      if (n === x.at || (x.at != null && !still && Math.abs(n - x.at) < LANE_STEP)) continue; x.at = n;
+      const p = params(s, x.t).find(k => k.key === x.key); if (!p) continue;
+      const r = setOps(s, x.t, x.key, fromNorm(p, n)); if (r.ops.length) { s = O().applyAll(s, r.ops); moved = true; }
+    }
+    if (!moved && played) continue; const now = expand(s); if (!played) { song = s; played = now; continue; }
+    const edits = M().editsBetween(played, now); played = now; if (edits && !edits.length) continue;
+    // (a studio's state is text inside the song: what changed in it, not the whole of it 64 times a bar)
+    if (edits) auto.push(...edits.map((/** @type {any} */ [path, v]) => { const k = path.join('.'), had = texts.get(k), is = path[path.length - 1] === 'drone' && typeof v === 'string' ? JSON.parse(v) : null; if (is) texts.set(k, is);
+      const d = had && is ? O().diff(had, is) : null; return d && d.every((/** @type {any} */ o) => o.op === 'set' && o.value !== undefined) ? [q / 4, 'setText', path, d.map((/** @type {any} */ o) => [o.path, o.value])] : [q / 4, 'setValues', [[path, v]]]; }));
+    else auto.push([q / 4, 'setSong', M().songForEngine(s)]);
+  }
+  return { song, auto };
+};
 /** the twelve, by name: ['CUTOFF', '', ...] (what a lane or an LFO sent to RACK n moves) @param {any} song @param {number} t */
 const slotNames = (song, t) => {
   const a = at(song, t), out = Array(SLOTS).fill(''); if (!a) return out;
@@ -174,7 +203,7 @@ const studios = song => {
       let q = 2; const name = () => s.name.slice(0, 21) + ' ' + q; while (L.some((/** @type {any} */ x) => x.name === name())) ++q; const nn = name(), before = rename, was = JSON.stringify(s.name), now = JSON.stringify(nn); L.push({ ...s, name: nn }); rename = x => JSON.parse(JSON.stringify(before(x)).split(was).join(now)); }
     const ins = (/** @type {any[]} */ l) => (l || []).map(x => (x && x.type === 'USER' && x.prog >= 0 ? { ...x, prog: progs[x.prog] ?? x.prog } : x)), scale = tr.level / DEFAULT_LEVEL;
     let out0 = tr.out;
-    if (b.group) { if (room) { const G = list('groups'); G.push({ ...b.group, level: clamp(b.group.level * scale, 0, 100), pan: tr.pan, out: tr.out, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute, inserts: ins(b.group.inserts) }); out0 = G.length; } }
+    if (b.group) { if (room) { const G = list('groups'); G.push({ ...b.group, level: clamp(b.group.level * scale, 0, 100), pan: tr.pan, out: tr.out, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute, inserts: ins(b.group.inserts) }); const g = G[G.length - 1]; for (const f in g) if (g[f] === undefined) delete g[f]; out0 = G.length; } }
     const own = h.notes === 'OWN' && b.own, bus = b.group && room;
     take.forEach((/** @type {any} */ p, /** @type {number} */ k) => {
       const q = rename(p), key = b.keys[k];
@@ -190,7 +219,8 @@ const studios = song => {
       // the track's own LFOs and routes, sent on to what the part has where the instrument's knobs are
       const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {any} */ r) => r && r.amt).flatMap((/** @type {any} */ r) => { const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+m[1] - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
       if (routes.length && x.patch) x.patch = { ...x.patch, lfo: tr.patch.lfo, mod: (x.patch.mod || []).filter((/** @type {any} */ r) => r && r.amt).concat(routes).slice(0, 16) };
-      delete x.host; if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;
+      delete x.host; for (const f in x) if (x[f] === undefined) delete x[f]; // (what the copy the bridge keeps has not either: or each edit is a whole song sent)
+      if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;
     });
     const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s four buses are used, so its own bus effects are not heard' : '';
     map.set(t, { t, parts: idx.map((/** @type {number} */ i, /** @type {number} */ k) => ({ i, key: b.keys[k] })), short, note });
@@ -279,6 +309,6 @@ function save(song, t, name) {
   try { root.localStorage.setItem(KEPT, JSON.stringify(list)); return ''; } catch (e) { return 'This browser has no room for it. Copy its script instead.'; }
 }
 
-root.S88Hosts = { saved, save, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
+root.S88Hosts = { saved, save, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, fromNorm, LANE_STEP, automation, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
 if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)
 })();

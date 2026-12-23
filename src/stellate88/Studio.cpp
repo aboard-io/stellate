@@ -215,6 +215,7 @@ bool Studio::setValues(const Json& edits) {
     std::vector<Json*> at;
     std::vector<int> tracks, designs, sets;
     std::vector<Command> mixCmds;
+    std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
     bool patchOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
@@ -241,6 +242,7 @@ bool Studio::setValues(const Json& edits) {
             else mixOnly = false;
         }
         if (part) continue;
+        if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -277,6 +279,10 @@ bool Studio::setValues(const Json& edits) {
     }
     for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
     Song s = *last;
+    for (const auto& [t, k] : drones) { // (a knob of the lab moved, by hand or by a lane: only its own text is read)
+        if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
+        s.tracks[size_t(t)].inserts[size_t(k)].drone = drone::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["drone"].str());
+    }
     if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets)) { publish(); return true; }
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
