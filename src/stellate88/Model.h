@@ -950,6 +950,7 @@ struct Song {
     std::vector<NoteProg> notes; // the same designs' note programs (49, MANGLER DESIGN): its USER mangles' (song.micro[i].nm), index for index
     std::vector<mc::Prog> waves; // and their voice programs (52, LIVE: song.micro[i].wave; not ok where a design has none), index for index
     std::vector<std::array<float, 3>> waveSet; // and a voice design's three settings (defaults[1..3], 0..100): KNOBs 2 to 4
+    std::vector<float> waveJuice; // (Juice.h) how far from perfect a rack is, 0..1
     std::vector<float> waveGain; // and the gain its print was scaled by (its loudest point full): LIVE played as loud
     double bpm = 120;
     double swing = 50;
@@ -1004,6 +1005,8 @@ Song songFromJson(const Json& j);
 // an edit to tracks' patches (or kits) alone: those tracks of s read again from the (version 3) document, as songFromJson
 // reads them. False when it cannot (an older song, a track's mode changed): read the whole song then
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
+// the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
+bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
 // an insert slot and a strip EQ as the song writes them (a track's inserts[k], its eq)
 void insertSlotFromJson(const Json& j, InsertSlot& is);
 void eqFromJson(const Json& j, EqSettings& q);

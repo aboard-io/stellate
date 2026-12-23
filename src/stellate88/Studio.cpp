@@ -213,7 +213,7 @@ bool Studio::setValues(const Json& edits) {
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
     std::vector<Json*> at;
-    std::vector<int> tracks;
+    std::vector<int> tracks, designs, sets;
     std::vector<Command> mixCmds;
     bool patchOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
     for (const Json& e : edits.items()) {
@@ -226,8 +226,12 @@ bool Studio::setValues(const Json& edits) {
             else j = nullptr;
             if (j == nullptr) return false;
         }
-        if (j->isObject() || j->isArray()) return false;
+        // (a design's or a set's part may be written whole: a cable changes how many numbers there are)
+        const std::string p0 = path[size_t(0)].str("");
+        const bool part = path.size() >= 2 && path[size_t(1)].isNumber() && (p0 == "micro" || p0 == "tables");
+        if (!part && (j->isObject() || j->isArray())) return false;
         at.push_back(j);
+        if (part) { auto& to = p0 == "micro" ? designs : sets; const int i = path[size_t(1)].integer(-1); if (std::find(to.begin(), to.end(), i) == to.end()) to.push_back(i); }
         const bool inPatch = path.size() >= 4 && path[size_t(0)].str("") == "tracks" && path[size_t(1)].isNumber() &&
                              (path[size_t(2)].str("") == "patch" || path[size_t(2)].str("") == "kit");
         if (path[size_t(0)].str("") != "video") videoOnly = false;
@@ -236,6 +240,7 @@ bool Studio::setValues(const Json& edits) {
             if (parseMixEdit(path, e[size_t(1)], mc)) mixCmds.push_back(mc);
             else mixOnly = false;
         }
+        if (part) continue;
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -272,7 +277,7 @@ bool Studio::setValues(const Json& edits) {
     }
     for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
     Song s = *last;
-    if (!patchesFromJson(s, doc, tracks)) { publish(); return true; }
+    if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets)) { publish(); return true; }
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
             for (int k = 0; k < TP_COUNT; ++k) {

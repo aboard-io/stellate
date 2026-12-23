@@ -533,10 +533,12 @@ window.S88App.splFiles = {
     "eurorack-acid",
     "eurorack-bells",
     "eurorack-bowed-wood",
+    "eurorack-canon",
     "eurorack-choir",
     "eurorack-corners",
     "eurorack-drums",
     "eurorack-empty",
+    "eurorack-endless",
     "eurorack-nine-in-a-case",
     "eurorack-pipes",
     "eurorack-plucks",
@@ -817,8 +819,10 @@ window.S88App.splFiles = {
     "euro-models",
     "euro-sequence",
     "euro-shapers",
+    "euro-sound",
     "euro-sources",
     "euro-systems",
+    "euro-tools",
     "euro-units",
     "euro-voices",
     "faces",
@@ -1366,7 +1370,7 @@ window.S88App.splModules = [
     "fn": "glide",
     "title": "EURO GLIDE",
     "args": [],
-    "about": "A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch.",
+    "about": "A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch. Their inputs make each longer or shorter, in octaves. MOVING is a gate while it is on its way. A sound comes through dulled.",
     "group": "UTILITY"
   },
   {
@@ -1590,7 +1594,7 @@ window.S88App.splModules = [
     "fn": "crusher",
     "title": "EURO CRUSHER",
     "args": [],
-    "about": "Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. CV moves the rate in octaves.",
+    "about": "Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. CV moves the rate in octaves; BITS CV takes away or adds eight.",
     "group": "SHAPE"
   },
   {
@@ -1598,7 +1602,7 @@ window.S88App.splModules = [
     "fn": "phaser",
     "title": "EURO PHASER",
     "args": [],
-    "about": "Six all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach in octaves; CV moves it too.",
+    "about": "Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.",
     "group": "SHAPE"
   },
   {
@@ -1640,6 +1644,94 @@ window.S88App.splModules = [
     "args": [],
     "about": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
     "group": "UTILITY"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "endless",
+    "title": "EURO ENDLESS",
+    "args": [],
+    "about": "A tone that climbs for ever and never gets higher: six voices an equal way apart, each silent when it starts again. SPAN is how far each goes. PHASE 1 to 4 are where the first four are, 0 to 1, to sweep anything else the same way.",
+    "group": "SOURCE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "mixture",
+    "title": "EURO MIXTURE",
+    "args": [],
+    "about": "Four oscillators under the key: each is the key divided by a whole number, 1 to 24, the notes of a chord no keyboard has. There are four rows of numbers, A to D. ROW and its CV choose the one that sounds.",
+    "group": "SOURCE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "suboctaves",
+    "title": "EURO SUB OCTAVES",
+    "args": [],
+    "about": "Squares one, two, three and four octaves under any sound that goes in, counted from its own waves, and DRY beside them.",
+    "group": "SHAPE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "chaser",
+    "title": "EURO CHASER",
+    "args": [],
+    "about": "An oscillator that chases whatever goes in and never quite sits on it. LAG is how slow it is to learn the pitch: a slow one swoops and warbles. TIMES keeps it that many times the pitch. BY is how the two are compared. PULL is how far it is dragged.",
+    "group": "SOURCE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "digitalnoise",
+    "title": "EURO DIGITAL NOISE",
+    "args": [],
+    "about": "STEPS: noise caught RATE times a second, from a rumble to a hiss. BITS is the same with nothing between up and down. METAL is six square waves that share no pitch, a cymbal's.",
+    "group": "SOURCE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "polemixer",
+    "title": "EURO POLE MIXER",
+    "args": [],
+    "about": "One ladder, sixteen filters. FROM and TO are what it is at either end of MORPH: lows, bands, highs, a notch, or the phase turned. MORPH CV sweeps between them as CUTOFF sweeps either.",
+    "group": "FILTER"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "threepeaks",
+    "title": "EURO THREE PEAKS",
+    "args": [],
+    "about": "Three resonant filters on one sound, each with a slow wave of its own: vowels, and bodies that move. A cord in CV takes the wave's place. FREQ stays where it is whatever the key.",
+    "group": "FILTER"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "buckets",
+    "title": "EURO BUCKETS",
+    "args": [],
+    "about": "A delay short enough to play: the sound passed down a line of buckets, up to 85 ms. Swept by RATE and DEPTH it is a chorus or a flanger. With KEYS on and FEEDBACK up it is a string at TUNE times the key, plucked by what goes in. TAPS is six places along the line at their own levels.",
+    "group": "SHAPE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "fourfades",
+    "title": "EURO FOUR FADES",
+    "args": [],
+    "about": "Four sounds under one knob: PLACE goes from the first to the fourth and fades each into the next. PLACE CV moves it. ALL opens the four at once, a mixer with an input for each level. FADE 1 to 4 are how far open each is.",
+    "group": "SHAPE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "wavecloud",
+    "title": "EURO WAVE CLOUD",
+    "args": [],
+    "about": "Any saw or triangle made into five: four copies of it, each moved along its own cycle and drifting there. RATE and DEPTH are the drift; CV 1 to 4 move a copy each. COPIES is the four without the wave that went in.",
+    "group": "SHAPE"
+  },
+  {
+    "lib": "euro-sound",
+    "fn": "topbottom",
+    "title": "EURO TOP AND BOTTOM",
+    "args": [],
+    "about": "A sound's upper half and lower half taken apart. Each is clipped where its CLIP says and turned up, or upside down, by its LEVEL. Then they are put back together with the ORIGINAL. LEAN moves the line between them. CV clips each harder.",
+    "group": "SHAPE"
   },
   {
     "lib": "euro-sources",
@@ -1692,6 +1784,102 @@ window.S88App.splModules = [
     "args": [],
     "about": "White noise, pink (the highs falling as the lows are left), and DUST: now and then a single click, RATE a second.",
     "group": "SOURCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "manytoone",
+    "title": "EURO MANY TO ONE",
+    "args": [],
+    "about": "Eight in, one out. PLACE says which is heard, PLACE CV moves it, and each CLOCK goes on to the next, round STEPS of them. GATE 1 to 8 are up while theirs is the one.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "onetomany",
+    "title": "EURO ONE TO MANY",
+    "args": [],
+    "about": "One in, eight out: what comes in goes to the one that PLACE, its CV and the CLOCK say. The others are silent.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "handdown",
+    "title": "EURO HAND DOWN",
+    "args": [],
+    "about": "A voltage passed along a line. At each CLOCK, OUT 1 takes what is at IN, OUT 2 what OUT 1 had, and so on to OUT 4. One tune in, a canon out. MOVE shifts each.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "director",
+    "title": "EURO DIRECTOR",
+    "args": [],
+    "about": "Eight steps played any way: FORWARD, BACK, SWING (there and back), RANDOM, or where PLACE CV says. FIRST and LAST are the stretch it plays. CV is the step's pitch, GATE its switch; START comes up on the first.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "chordfinder",
+    "title": "EURO CHORD FINDER",
+    "args": [],
+    "about": "The nearest note of a GRID: the song's scale, octaves, fifths, a chord or a scale on ROOT, which counts from the key played. OUT follows IN. HELD moves at CLOCK alone. DICE is a new note of the grid at each one, over REACH. NEW is a pulse when OUT changes.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "ratchet",
+    "title": "EURO RATCHET",
+    "args": [],
+    "about": "The song's beat, each split into TIMES: a roll. TIMES CV adds up to eight, read as the beat starts, so none is cut. ODDS is how often a beat is split at all. WIDTH is how much of each is up. BEAT is the beat itself.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "divider",
+    "title": "EURO DIVIDER",
+    "args": [],
+    "about": "Any clock, divided four ways at once: DOUBLES 2 4 8 16, PRIMES 3 5 7 11, or COUNT 3 4 5 6. FORM: a LONG gate, the whole of its first clock, or as SHORT as the clock's own.",
+    "group": "SEQUENCE"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "gatetools",
+    "title": "EURO GATE TOOLS",
+    "args": [],
+    "about": "What can be made of a gate. UP and DOWN: a pulse as A rises, as it falls. TOGGLE changes over at each rise of A. LATCH is set by A and cleared by B. LATE: DELAY after A rises, a gate LENGTH long. OVER is up while A is more than LEVEL, and does not chatter within GAP of it.",
+    "group": "UTILITY"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "mostleast",
+    "title": "EURO MOST AND LEAST",
+    "args": [],
+    "about": "Four signals: MOST is always the largest of them, LEAST the smallest, MIDDLE what is halfway between those two. An input with no cord has what is in the one before it.",
+    "group": "UTILITY"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "cvenvelope",
+    "title": "EURO CV ENVELOPE",
+    "args": [],
+    "about": "Attack, decay, sustain and release, each with an input: the times in octaves, the sustain added. TIME CV moves all three times. AGAIN starts it over with the gate still up. PEAK comes up when the attack is done.",
+    "group": "CONTROL"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "quarters",
+    "title": "EURO QUARTERS",
+    "args": [],
+    "about": "One slow wave at four places, a quarter of a cycle apart: OUT 1 to OUT 4, what goes round a circle. With KEYS on it is in tune, and with TUNE an oscillator. RATE CV moves it in octaves.",
+    "group": "CONTROL"
+  },
+  {
+    "lib": "euro-tools",
+    "fn": "latelfo",
+    "title": "EURO LATE LFO",
+    "args": [],
+    "about": "Vibrato as a player does it: nothing for WAIT, then it comes in over FADE. The key starts it until a cord is in GATE. DEPTH is how far it goes, an octave at 100%.",
+    "group": "CONTROL"
   },
   {
     "lib": "euro-units",
@@ -2368,8 +2556,10 @@ window.S88App.splPaths = {
   "libraries/euro-models": "libraries/modular/euro-models",
   "libraries/euro-sequence": "libraries/modular/euro-sequence",
   "libraries/euro-shapers": "libraries/modular/euro-shapers",
+  "libraries/euro-sound": "libraries/modular/euro-sound",
   "libraries/euro-sources": "libraries/modular/euro-sources",
   "libraries/euro-systems": "libraries/modular/euro-systems",
+  "libraries/euro-tools": "libraries/modular/euro-tools",
   "libraries/euro-units": "libraries/modular/euro-units",
   "libraries/euro-voices": "libraries/modular/euro-voices",
   "libraries/euro": "libraries/modular/euro",
@@ -2423,8 +2613,10 @@ window.S88App.splLibraries = {
   "euro-models": {"funcs":{"struck":["m","ratios","loud","dull","damp","bend"],"bar":["r","name"],"skin":["r","name"],"bell":["r","name"],"throat":["r","name"],"pipe":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sequence": {"funcs":{"clocks":["r","name"],"sequencer8":["r","name"],"notes":["name","values"],"buttons":["m","rows","steps"],"triggers8":["r","name"],"triggers16":["r","name"],"beats":["name","l","text"],"spreadbeats":["r","name"],"switch4":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-sound": {"funcs":{"endless":["r","name"],"mixture":["r","name"],"suboctaves":["r","name"],"chaser":["r","name"],"digitalnoise":["r","name"],"polemixer":["r","name"],"threepeaks":["r","name"],"buckets":["r","name"],"fourfades":["r","name"],"wavecloud":["r","name"],"topbottom":["r","name"]},"fields":{},"uses":["euro-tools"]},
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units"]},
+  "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units","euro-tools","euro-sound"]},
+  "euro-tools": {"funcs":{"ctl":["m","part","from"],"steady":["m","part","v"],"normal":["m","part","label","from"],"count":["m","part","label","start","low","high"],"blip":["m","part","gate","label"],"of1":["m","part","f","from"],"of2":["m","part","f","a","b"],"addressed":["m","most"],"manytoone":["r","name"],"onetomany":["r","name"],"handdown":["r","name"],"director":["r","name"],"chordfinder":["r","name"],"ratchet":["r","name"],"divider":["r","name"],"gatetools":["r","name"],"mostleast":["r","name"],"cvenvelope":["r","name"],"quarters":["r","name"],"latelfo":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"capped":["id","param","size","cap"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{},"uses":["matrix"]},
@@ -3587,6 +3779,11 @@ window.S88App.splMetadata = {
     "title": "Bowed wood",
     "about": "A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato."
   },
+  "racks/eurorack-canon": {
+    "icon": "T_OSC",
+    "title": "Canon",
+    "about": "One tune by chance, three voices a step apart, a chorus made of buckets."
+  },
   "racks/eurorack-choir": {
     "icon": "T_OSC",
     "title": "Mouths",
@@ -3606,6 +3803,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Empty case",
     "about": "The key, an oscillator to hear, the way out, and three empty rows."
+  },
+  "racks/eurorack-endless": {
+    "icon": "T_OSC",
+    "title": "Staircase",
+    "about": "A tone that climbs for ever, through three moving peaks and a ringing phaser."
   },
   "racks/eurorack-nine-in-a-case": {
     "icon": "T_OSC",

@@ -1,0 +1,500 @@
+# EURORACK modules: more sources, filters and shapers. A library (use "euro-systems" brings them all).
+use "euro-tools"
+
+# @module EURO ENDLESS
+# A tone that climbs for ever and never gets higher: six voices an equal way apart, each silent when it starts again. SPAN is
+# how far each goes. PHASE 1 to 4 are where the first four are, 0 to 1, to sweep anything else the same way.
+def endless(r, name)
+  let m = unit(r, name, "SOURCE", 30, 90, 70, "#6b4fa0")
+  let p = pace(m, "RATE", 0.08, 0.005, 5)
+  let way = pot(m, "way", "WAY", 0, "", 0, 1)
+  design.dial id=way name="v" unit="UP/DOWN" low=0 high=1
+  let span = pot(m, "span", "SPAN", 6, "oct", 1, 8)
+  capped(span, "v", "md", "skirt")
+  let v = node(m, "voct", "GAIN", {in: "V/OCT"}, {}, {})
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(p.id, ph, 0)
+  let on = node(m, "on", "PICK", {}, {}, {})
+  wire(of1(m, "down", "1 - A", ph), on, 0)
+  wire(ph, on, 1)
+  wire(way, on, 2)
+  let j = {ratecv: p.cv, voct: jack(v, 0)}
+  let sum = ""
+  for k in range(6)
+    let n = str(k + 1)
+    let outs = {}
+    if k < 4
+      outs = {out: "PHASE " + n}
+    end
+    let u = formula(m, "u" + n, "A + " + str(k) + " / 6 - floor(A + " + str(k) + " / 6)", outs)
+    wire(on, u, 0)
+    if k < 4
+      j["phase" + n] = jack(u, 0)
+    end
+    let q = node(m, "q" + n, "VCO", {}, {}, {})
+    set(q, "hz", 1)
+    wire(two(m, "p" + n, "ADD", of2(m, "o" + n, "(A - 0.5) * B", u, span), v), q, 1)
+    let l = of1(m, "l" + n, "0.2 + 0.2 * sine(A + 0.75)", u)
+    let x = node(m, "x" + n, "MULT", {}, {}, {})
+    design.wire from=q out=2 to=x in=0
+    wire(l, x, 1)
+    if k == 0
+      sum = x
+    else
+      sum = two(m, "t" + n, "ADD", sum, x)
+    end
+  end
+  let o = node(m, "o", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+  dialed(o, "amt", 1, "%", 0, 200)
+  capped(o, "amt", "sm", "black")
+  wire(sum, o, 0)
+  j.out = jack(o, 0)
+  return j
+end
+
+# @module EURO MIXTURE
+# Four oscillators under the key: each is the key divided by a whole number, 1 to 24, the notes of a chord no keyboard has.
+# There are four rows of numbers, A to D. ROW and its CV choose the one that sounds.
+def mixture(r, name)
+  let m = unit(r, name, "SOURCE", 32, 100, 80, "#e7dfc8")
+  let v = node(m, "voct", "GAIN", {in: "V/OCT"}, {}, {})
+  let row = pot(m, "row", "ROW", 0, "", 0, 3)
+  design.dial id=row name="v" unit="A/B/C/D" low=0 high=3
+  let rc = node(m, "rc", "GAIN", {in: "ROW CV"}, {}, {})
+  let wave = pot(m, "wave", "WAVE", 0, "", 0, 1)
+  design.dial id=wave name="v" unit="SAW/PULSE" low=0 high=1
+  let at = of2(m, "at", "A + B * 4 + 0.001", row, rc)
+  let on = {}
+  for k in [2, 3, 4]
+    let s = node(m, "s" + str(k), "STAGE", {}, {}, {})
+    set(s, "stage", k)
+    wire(at, s, 0)
+    on["r" + str(k)] = s
+  end
+  let j = {voct: jack(v, 0), row: jack(rc, 0)}
+  let sum = ""
+  for k in range(4)
+    let n = str(k + 1)
+    let by = ""
+    for q in [[1, 2, 3, 4], [2, 3, 4, 5], [4, 5, 6, 8], [3, 5, 7, 9]] as i
+      let d = count(m, "d" + str(i) + n, ["A", "B", "C", "D"][i] + " " + n, q[k], 1, 24)
+      if i == 0
+        by = d
+      else
+        let p = node(m, "p" + str(i) + n, "PICK", {}, {}, {})
+        wire(d, p, 0)
+        wire(by, p, 1)
+        wire(on["r" + str(i + 1)], p, 2)
+        by = p
+      end
+    end
+    let hz = node(m, "hz" + n, "C/", {}, {}, {})
+    set(hz, "a", 1)
+    wire(ctl(m, "c" + n, by), hz, 1)
+    let o = node(m, "q" + n, "VCO", {}, {}, {})
+    wire(hz, o, 0)
+    wire(v, o, 1)
+    let w = node(m, "w" + n, "PICK", {}, {out: "OUT " + n}, {})
+    design.wire from=o out=1 to=w in=0
+    wire(o, w, 1)
+    wire(wave, w, 2)
+    j["out" + n] = jack(w, 0)
+    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "LEVEL " + n})
+    dialed(g, "amt", 0.3, "%", 0, 100)
+    capped(g, "amt", "sm", "black")
+    wire(w, g, 0)
+    if k == 0
+      sum = g
+    else
+      if k == 3
+        let t = node(m, "mix", "ADD", {}, {out: "MIX"}, {})
+        wire(sum, t, 0)
+        wire(g, t, 1)
+        sum = t
+      else
+        sum = two(m, "t" + n, "ADD", sum, g)
+      end
+    end
+  end
+  j.mix = jack(sum, 0)
+  return j
+end
+
+# @module EURO SUB OCTAVES
+# Squares one, two, three and four octaves under any sound that goes in, counted from its own waves, and DRY beside them.
+def suboctaves(r, name)
+  let m = unit(r, name, "SHAPE", 20, 30, 20, "#1d2126")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let up = two(m, "up", "GREATER", i, steady(m, "zero", 0.01))
+  let s = node(m, "n", "STEPS", {}, {}, {})
+  set(s, "stages", 16)
+  set(s, "hz", 0)
+  wire(up, s, 1)
+  let dry = node(m, "dry", "GAIN", {}, {}, {amt: "DRY"})
+  dialed(dry, "amt", 0.7, "%", 0, 100)
+  capped(dry, "amt", "sm", "pale")
+  wire(i, dry, 0)
+  let j = {input: jack(i, 0)}
+  let sum = dry
+  for by in [2, 4, 8, 16] as k
+    let n = str(k + 1)
+    let b = of1(m, "b" + n, "A / " + str(by) + " - floor(A / " + str(by) + ")", s)
+    let q = two(m, "q" + n, "GREATER", steady(m, "h" + n, 0.499), b)
+    let o = formula(m, "o" + n, "A * 2 - 1", {out: "OUT " + n})
+    wire(q, o, 0)
+    j["out" + n] = jack(o, 0)
+    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "LEVEL " + n})
+    dialed(g, "amt", [0.3, 0.2, 0, 0][k], "%", 0, 100)
+    design.dial id=g name="amt" unit="%" low=0 high=100 kind="slider"
+    wire(o, g, 0)
+    let outs = {}
+    if k == 3
+      outs = {out: "MIX"}
+    end
+    let t = node(m, "t" + n, "ADD", {}, outs, {})
+    wire(sum, t, 0)
+    wire(g, t, 1)
+    sum = t
+  end
+  j.mix = jack(sum, 0)
+  return j
+end
+
+# @module EURO CHASER
+# An oscillator that chases whatever goes in and never quite sits on it. LAG is how slow it is to learn the pitch: a slow one
+# swoops and warbles. TIMES keeps it that many times the pitch. BY is how the two are compared. PULL is how far it is dragged.
+def chaser(r, name)
+  let m = unit(r, name, "SOURCE", 28, 50, 40, "#b9d94a")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let t = pot(m, "tune", "TUNE", 1, "x", 0.0625, 16)
+  capped(t, "v", "lg", "skirt")
+  let c = octin(m, "cv", "TUNE CV", "CV AMT", 1)
+  let q = node(m, "q", "CHASE", {}, {saw: "SAW", square: "SQUARE", error: "PULL"}, {lag: "LAG", range: "RANGE", times: "TIMES", type: "BY"})
+  dialed(q, "lag", 30, "ms", 1, 2000)
+  design.dial id=q name="lag" unit="ms" low=1 high=2000 kind="knob"
+  capped(q, "lag", "md", "green")
+  dialed(q, "range", 2, "oct", 0, 4)
+  capped(q, "range", "sm", "yellow")
+  dialed(q, "times", 1, "", 1, 16)
+  design.dial id=q name="times" unit="" low=1 high=16 whole=true
+  capped(q, "times", "sm", "bar")
+  dialed(q, "type", 1, "WAVES/EDGES/FLIP", 0, 2)
+  wire(i, q, 0)
+  wire(two(m, "hz", "Cx", t, octaves(m, "up", c.amt)), q, 1)
+  return {input: jack(i, 0), cv: jack(c.id, 0), saw: jack(q, 0), square: jack(q, 1), pull: jack(q, 2)}
+end
+
+# @module EURO DIGITAL NOISE
+# STEPS: noise caught RATE times a second, from a rumble to a hiss. BITS is the same with nothing between up and down. METAL
+# is six square waves that share no pitch, a cymbal's.
+def digitalnoise(r, name)
+  let m = unit(r, name, "SOURCE", 22, 40, 20, "#22304a")
+  let p = pace(m, "RATE", 4000, 5, 20000)
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(p.id, ph, 0)
+  let nz = node(m, "nz", "NOISE", {}, {}, {})
+  let h = node(m, "h", "SH", {}, {out: "STEPS"}, {})
+  wire(nz, h, 0)
+  wire(ph, h, 1)
+  let hi = two(m, "hi", "GREATER", h, steady(m, "zero", 0))
+  let b = formula(m, "b", "A * 2 - 1", {out: "BITS"})
+  wire(hi, b, 0)
+  let tn = pot(m, "tune", "METAL", 1, "x", 0.25, 4)
+  capped(tn, "v", "md", "skirt")
+  let sum = ""
+  for f in [205.3, 369.6, 304.4, 522.7, 540, 800] as k
+    let n = str(k)
+    let hz = node(m, "f" + n, "HERTZ", {}, {}, {})
+    set(hz, "hz", f)
+    let q = node(m, "q" + n, "VCO", {}, {}, {})
+    wire(two(m, "x" + n, "Cx", hz, tn), q, 0)
+    let g = node(m, "g" + n, "GAIN", {}, {}, {})
+    set(g, "amt", 0.2)
+    design.wire from=q out=1 to=g in=0
+    if k == 0
+      sum = g
+    else
+      if k == 5
+        let t = node(m, "mix", "ADD", {}, {out: "METAL"}, {})
+        wire(sum, t, 0)
+        wire(g, t, 1)
+        sum = t
+      else
+        sum = two(m, "t" + n, "ADD", sum, g)
+      end
+    end
+  end
+  return {ratecv: p.cv, steps: jack(h, 0), bits: jack(b, 0), metal: jack(sum, 0)}
+end
+
+# @module EURO POLE MIXER
+# One ladder, sixteen filters. FROM and TO are what it is at either end of MORPH: lows, bands, highs, a notch, or the phase
+# turned. MORPH CV sweeps between them as CUTOFF sweeps either.
+def polemixer(r, name)
+  let m = unit(r, name, "FILTER", 32, 70, 70, "#22304a")
+  let c = cutoff(m, 4)
+  let q = pot(m, "res", "RES", 0.3, "%", 0, 120)
+  capped(q, "v", "md", "red")
+  let rc = node(m, "rc", "ADD", {b: "RES CV"}, {}, {})
+  wire(q, rc, 0)
+  let mo = pot(m, "morph", "MORPH", 0, "%", 0, 100)
+  capped(mo, "v", "md", "pale")
+  let mc = att(m, "mc", "MORPH CV", "MORPH AMT", 1)
+  let f = node(m, "f", "POLES", {in: "IN"}, {out: "OUT"}, {one: "FROM", two: "TO", drive: "DRIVE"})
+  dialed(f, "one", 0, "LOW 24/LOW 18/LOW 12/LOW 6/BAND 24/BAND 12/BAND LOW/BAND HI", 0, 7)
+  dialed(f, "two", 0, "HIGH 24/HIGH 18/HIGH 12/HIGH 6/NOTCH/DIP LOW/PHASE/PHASE LO", 0, 7)
+  dialed(f, "drive", 1.4, "x", 0.1, 8)
+  capped(f, "drive", "sm", "orange")
+  wire(c.hz, f, 1)
+  wire(rc, f, 2)
+  wire(two(m, "ms", "ADD", mo, mc), f, 3)
+  return {input: jack(f, 0), cv1: c.cv1, cv2: c.cv2, rescv: jack(rc, 1), morph: jack(mc, 0), out: jack(f, 0)}
+end
+
+# @module EURO THREE PEAKS
+# Three resonant filters on one sound, each with a slow wave of its own: vowels, and bodies that move. A cord in CV takes the
+# wave's place. FREQ stays where it is whatever the key.
+def threepeaks(r, name)
+  let m = unit(r, name, "FILTER", 32, 80, 70, "#2f7f79")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let dry = node(m, "dry", "GAIN", {}, {}, {amt: "DRY"})
+  dialed(dry, "amt", 0, "%", 0, 100)
+  capped(dry, "amt", "sm", "pale")
+  wire(i, dry, 0)
+  let j = {input: jack(i, 0)}
+  let sum = dry
+  for q in [[350, 0.13], [1100, 0.21], [2700, 0.08]] as k
+    let n = str(k + 1)
+    let f = node(m, "f" + n, "HERTZ", {}, {}, {hz: "FREQ " + n})
+    dialed(f, "hz", q[0], "Hz", 40, 8000)
+    capped(f, "hz", "sm", "navy")
+    let rs = pot(m, "r" + n, "RES " + n, 0.8, "%", 0, 100)
+    capped(rs, "v", "sm", "red")
+    let rt = node(m, "rt" + n, "HERTZ", {}, {}, {hz: "RATE " + n})
+    dialed(rt, "hz", q[1], "Hz", 0.02, 20)
+    let ph = node(m, "ph" + n, "RAMP", {}, {}, {})
+    wire(rt, ph, 0)
+    let cv = normal(m, "cv" + n, "CV " + n, of1(m, "tri" + n, "1 - abs(A * 4 - 2)", ph))
+    let d = node(m, "d" + n, "Cx", {}, {}, {b: "DEPTH " + n})
+    dialed(d, "b", 0.6, "oct", 0, 4)
+    capped(d, "b", "sm", "yellow")
+    wire(ctl(m, "c" + n, cv), d, 0)
+    let s = node(m, "s" + n, "SVF", {}, {out: "OUT " + n}, {mode: "MODE " + n})
+    dialed(s, "mode", 1, "LOW/BAND", 0, 1)
+    wire(i, s, 0)
+    wire(two(m, "hz" + n, "Cx", f, octaves(m, "u" + n, d)), s, 1)
+    wire(rs, s, 2)
+    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "LEVEL " + n})
+    dialed(g, "amt", 0.7, "%", 0, 100)
+    capped(g, "amt", "sm", "black")
+    wire(s, g, 0)
+    let outs = {}
+    if k == 2
+      outs = {out: "MIX"}
+    end
+    let t = node(m, "t" + n, "ADD", {}, outs, {})
+    wire(sum, t, 0)
+    wire(g, t, 1)
+    sum = t
+    j["cv" + n] = jack(cv, 0)
+    j["out" + n] = jack(s, 0)
+  end
+  j.mix = jack(sum, 0)
+  return j
+end
+
+# @module EURO BUCKETS
+# A delay short enough to play: the sound passed down a line of buckets, up to 85 ms. Swept by RATE and DEPTH it is a chorus
+# or a flanger. With KEYS on and FEEDBACK up it is a string at TUNE times the key, plucked by what goes in. TAPS is six places
+# along the line at their own levels.
+def buckets(r, name)
+  let m = unit(r, name, "SHAPE", 32, 60, 50, "#2f7f79")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let t = pot(m, "time", "TIME", 6, "ms", 0.2, 80)
+  design.dial id=t name="v" unit="ms" low=0.2 high=80 kind="knob"
+  capped(t, "v", "md", "skirt")
+  let keys = pot(m, "keys", "KEYS", 0, "switch", 0, 1)
+  let tn = pot(m, "tune", "TUNE", 1, "x", 0.125, 8)
+  let per = node(m, "per", "C/", {}, {}, {})
+  set(per, "a", 1000)
+  wire(t, per, 1)
+  let real = node(m, "real", "HERTZ", {}, {}, {})
+  wire(per, real, 0)
+  # KEYS off: the time; on: the key
+  let no = node(m, "no", "Cx", {}, {}, {})
+  set(no, "b", -1)
+  wire(keys, no, 0)
+  let off = node(m, "off", "C+", {}, {}, {})
+  set(off, "b", 1)
+  wire(no, off, 0)
+  let hz = two(m, "hz", "C+", two(m, "w1", "Cx", real, off), two(m, "w2", "Cx", tn, keys))
+  let rate = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  dialed(rate, "hz", 0.4, "Hz", 0.02, 20)
+  let l = node(m, "l", "LFO", {}, {}, {})
+  wire(rate, l, 0)
+  let dep = node(m, "dep", "Cx", {}, {}, {b: "DEPTH"})
+  dialed(dep, "b", 0.1, "oct", 0, 2)
+  capped(dep, "b", "sm", "yellow")
+  wire(ctl(m, "lc", l), dep, 0)
+  let c = octin(m, "cv", "TIME CV", "CV AMT", 1)
+  let go = two(m, "go", "Cx", hz, octaves(m, "up", two(m, "su", "C+", dep, c.amt)))
+  let fb = pot(m, "fb", "FEEDBACK", 0.3, "%", -110, 110)
+  capped(fb, "v", "md", "red")
+  let fc = node(m, "fc", "ADD", {b: "FB CV"}, {}, {})
+  wire(fb, fc, 0)
+  let names = {tone: "TONE"}
+  for k in range(6)
+    names["tap" + str(k + 1)] = "TAP " + str(k + 1)
+  end
+  let b = node(m, "b", "RING", {}, {taps: "TAPS"}, names)
+  dialed(b, "tone", 8000, "Hz", 500, 16000)
+  for k in range(6)
+    dialed(b, "tap" + str(k + 1), [0.5, -0.4, 0.4, -0.3, 0.3, 0][k], "%", -100, 100)
+    design.dial id=b name=("tap" + str(k + 1)) unit="%" low=-100 high=100 kind="slider"
+  end
+  wire(i, b, 0)
+  wire(go, b, 1)
+  wire(fc, b, 2)
+  let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "BLEND"})
+  dialed(mix, "x", 0.5, "%", 0, 100)
+  capped(mix, "x", "sm", "pale")
+  wire(i, mix, 0)
+  wire(b, mix, 1)
+  return {input: jack(i, 0), cv: jack(c.id, 0), fbcv: jack(fc, 1), out: jack(mix, 0), taps: jack(b, 1)}
+end
+
+# @module EURO FOUR FADES
+# Four sounds under one knob: PLACE goes from the first to the fourth and fades each into the next. PLACE CV moves it. ALL
+# opens the four at once, a mixer with an input for each level. FADE 1 to 4 are how far open each is.
+def fourfades(r, name)
+  let m = unit(r, name, "SHAPE", 28, 60, 50, "")
+  let p = pot(m, "place", "PLACE", 1, "", 1, 4)
+  capped(p, "v", "lg", "navy")
+  let c = att(m, "cv", "PLACE CV", "CV AMT", 1)
+  let all = pot(m, "all", "ALL", 0, "switch", 0, 1)
+  let at = of2(m, "at", "min(max(A + B * 3, 1), 4)", p, c)
+  let one = steady(m, "one", 1)
+  let j = {cv: jack(c, 0)}
+  let sum = ""
+  for k in range(4)
+    let n = str(k + 1)
+    let f = of1(m, "f" + n, "max(1 - abs(A - " + n + "), 0)", at)
+    let o = node(m, "g" + n, "MAX", {}, {out: "FADE " + n}, {})
+    wire(f, o, 0)
+    wire(all, o, 1)
+    j["fade" + n] = jack(o, 0)
+    let v = normal(m, "v" + n, "CV " + n, one)
+    j["cv" + n] = jack(v, 0)
+    let l = node(m, "l" + n, "GAIN", {in: "IN " + n}, {}, {amt: "LEVEL " + n})
+    dialed(l, "amt", 0.8, "%", 0, 100)
+    design.dial id=l name="amt" unit="%" low=0 high=100 kind="slider"
+    j["in" + n] = jack(l, 0)
+    let x = two(m, "x" + n, "MULT", l, two(m, "z" + n, "MULT", o, v))
+    if k == 0
+      sum = x
+    else
+      let outs = {}
+      if k == 3
+        outs = {out: "OUT"}
+      end
+      let t = node(m, "t" + n, "ADD", {}, outs, {})
+      wire(sum, t, 0)
+      wire(x, t, 1)
+      sum = t
+    end
+  end
+  j.out = jack(sum, 0)
+  return j
+end
+
+# @module EURO WAVE CLOUD
+# Any saw or triangle made into five: four copies of it, each moved along its own cycle and drifting there. RATE and DEPTH are
+# the drift; CV 1 to 4 move a copy each. COPIES is the four without the wave that went in.
+def wavecloud(r, name)
+  let m = unit(r, name, "SHAPE", 25, 50, 40, "#e0563f")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let rate = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  dialed(rate, "hz", 0.6, "Hz", 0.02, 10)
+  let dep = pot(m, "depth", "DEPTH", 0.6, "%", 0, 100)
+  capped(dep, "v", "md", "yellow")
+  let j = {input: jack(i, 0)}
+  let sum = ""
+  for q in [[0.25, 1], [-0.4, 0.73], [0.6, 1.31], [-0.8, 0.87]] as k
+    let n = str(k + 1)
+    let s = pot(m, "s" + n, "SHIFT " + n, q[0], "%", -100, 100)
+    let x = node(m, "r" + n, "Cx", {}, {}, {})
+    set(x, "b", q[1])
+    wire(rate, x, 0)
+    let l = node(m, "l" + n, "LFO", {}, {}, {})
+    wire(x, l, 0)
+    let by = two(m, "by" + n, "MULT", l, dep)
+    let cv = node(m, "cv" + n, "ADD", {b: "CV " + n}, {}, {})
+    wire(two(m, "a" + n, "ADD", s, by), cv, 0)
+    j["cv" + n] = jack(cv, 1)
+    let w = two(m, "w" + n, "ADD", i, cv)
+    let c = of1(m, "c" + n, "A - 2 * floor(A * 0.5 + 0.5)", w)
+    if k == 0
+      sum = c
+    else
+      sum = two(m, "t" + n, "ADD", sum, c)
+    end
+  end
+  let co = node(m, "co", "GAIN", {}, {out: "COPIES"}, {})
+  set(co, "amt", 0.35)
+  wire(sum, co, 0)
+  let bl = node(m, "bl", "GAIN", {}, {}, {amt: "BLEND"})
+  dialed(bl, "amt", 1, "%", 0, 100)
+  capped(bl, "amt", "sm", "pale")
+  wire(co, bl, 0)
+  let o = formula(m, "o", "(A * 0.35 + B) * 0.8", {out: "OUT"})
+  wire(i, o, 0)
+  wire(bl, o, 1)
+  j.out = jack(o, 0)
+  j.copies = jack(co, 0)
+  return j
+end
+
+# @module EURO TOP AND BOTTOM
+# A sound's upper half and lower half taken apart. Each is clipped where its CLIP says and turned up, or upside down, by its
+# LEVEL. Then they are put back together with the ORIGINAL. LEAN moves the line between them. CV clips each harder.
+def topbottom(r, name)
+  let m = unit(r, name, "SHAPE", 25, 40, 40, "#b9d94a")
+  let g = node(m, "in", "GAIN", {in: "IN"}, {}, {amt: "DRIVE"})
+  dialed(g, "amt", 1, "x", 0.1, 8)
+  capped(g, "amt", "md", "orange")
+  let ln = pot(m, "lean", "LEAN", 0, "%", -100, 100)
+  let lc = node(m, "lc", "ADD", {b: "LEAN CV"}, {}, {})
+  wire(ln, lc, 0)
+  let x = two(m, "x", "ADD", g, lc)
+  let j = {input: jack(g, 0), lean: jack(lc, 1)}
+  let parts = []
+  for q in [["TOP", "max(A, 0)", "min(A, B)", 1], ["LOW", "min(A, 0)", "max(A, -B)", 1.5]]
+    let p = lower(q[0])
+    let cl = pot(m, p + "c", q[0] + " CLIP", 1, "%", 0, 100)
+    capped(cl, "v", "sm", "red")
+    let cc = node(m, p + "v", "GAIN", {in: q[0] + " CV"}, {}, {})
+    j[p + "cv"] = jack(cc, 0)
+    let at = of2(m, p + "a", "max(A - B, 0)", cl, cc)
+    let h = of1(m, p + "h", q[1], x)
+    let e = of2(m, p + "e", q[2], h, at)
+    let l = node(m, p, "GAIN", {}, {out: q[0]}, {amt: q[0] + " LEVEL"})
+    dialed(l, "amt", q[3], "x", -4, 4)
+    capped(l, "amt", "sm", "yellow")
+    wire(e, l, 0)
+    j[p] = jack(l, 0)
+    parts = parts + [l]
+  end
+  let og = node(m, "og", "GAIN", {}, {}, {amt: "ORIGINAL"})
+  dialed(og, "amt", 0, "%", -100, 100)
+  capped(og, "amt", "sm", "pale")
+  wire(g, og, 0)
+  let all = two(m, "s", "ADD", two(m, "s1", "ADD", parts[0], parts[1]), og)
+  # (halves of a sound lean to one side: the steady part taken off)
+  let o = node(m, "o", "HIGHPASS", {}, {out: "OUT"}, {})
+  let lo = node(m, "lo", "HERTZ", {}, {}, {})
+  set(lo, "hz", 12)
+  wire(all, o, 0)
+  wire(lo, o, 1)
+  j.out = jack(o, 0)
+  return j
+end

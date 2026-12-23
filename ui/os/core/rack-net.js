@@ -80,7 +80,7 @@ const split = g => {
 
 // ---- the whole as a patch (docs/MODELLER-GUIDE.md): the one place that writes one
 /** a rack's compiled voice as a rack unit's config @param {any} e the design @param {any} [o] { scale, key, effect } */
-const config = (e, o = {}) => ({ prog: e.wave, gain: o.effect ? 1 : has(e.graph) ? MODELS : e.gain || 1, set: (e.defaults || [0, 50, 50, 50]).slice(1, 4), cube: P().wants(e.graph).cube ? 1 : 0, ...(o.scale ? { scale: o.scale, key: o.key || 0 } : {}) });
+const config = (e, o = {}) => ({ prog: e.wave, gain: o.effect ? 1 : has(e.graph) ? MODELS : e.gain || 1, set: (e.defaults || [0, 50, 50, 50]).slice(1, 4), cube: P().wants(e.graph).cube ? 1 : 0, ...(e.juice && !o.effect ? { juice: e.juice } : {}), ...(o.scale ? { scale: o.scale, key: o.key || 0 } : {}) });
 /** what a note, the point and the knobs send to the slot called RACK that plays design E */
 const wiring = (/** @type {any} */ e, slot = 'rack', effect = false) => {
   const w = P().wants(e.graph), g = e.graph || { nodes: [] }, used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(w.routes.map((/** @type {any} */ r) => r.slot)));

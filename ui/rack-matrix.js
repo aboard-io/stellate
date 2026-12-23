@@ -5,7 +5,9 @@
 (function (root) {
 'use strict';
 const X = () => root.S88RackMatrix, COL = 19, LINE = 14, OFF = 15, NAME = 58, N = 10, HEAD = 58;
-const COLOURS = ['#ff6b5e', '#ffb02e', '#f7e14a', '#8bdc4f', '#2fd6a0', '#36c5f0', '#6f9bff', '#b98bff', '#ff7fd0', '#ffffff'];
+const COLOURS = ['#d3281f', '#c85a00', '#8f6b00', '#2f7d14', '#007a5e', '#0070a8', '#2b4fd8', '#7a2fd0', '#c01c80', '#14171b']; // (each read on a light panel)
+/** the cabinet's metal, for its lines */
+const metal = l => ` style="--mx:${l.plate};--mx-hi:${l.head};--mx-lo:${l.rail};--mx-ink:${l.ink}"`;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), HIGH = N * LINE + OFF + NAME;
 const word = s => (s === 'a' ? 'above' : 'below');
@@ -106,5 +108,5 @@ function bind(el, page) {
   const over = ev => { const s = ev.target.closest && ev.target.closest('.mx-slot'); if (!P.el() || P.el().querySelector('.is-held')) return; const line = s ? Number(s.dataset.mxLine) : 0; light(line ? ownOf(s, line) : ''); if (line) P.say(tell(ownOf(s, line))); };
   el.addEventListener('mouseover', over); el.addEventListener('focusin', over);
 }
-root.S88MatrixPage = { width, strip, ends, lines, bind, HIGH };
+root.S88MatrixPage = { metal, width, strip, ends, lines, bind, HIGH };
 })(typeof window !== 'undefined' ? window : globalThis);

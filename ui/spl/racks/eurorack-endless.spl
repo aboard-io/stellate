@@ -1,0 +1,25 @@
+# STAIRCASE: a tone that never stops climbing, its own rise sweeping three peaks, and a phaser that rings.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-endless.spl
+# @icon T_OSC
+# @title Staircase
+# @about A tone that climbs for ever, through three moving peaks and a ringing phaser.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("STAIRCASE", 2, 84)
+let e = endless(r, "ENDLESS")
+let p = threepeaks(r, "THREE PEAKS")
+let h = phaser(r, "PHASER")
+row(r)
+let b = buckets(r, "BUCKETS")
+let s = springs(r, "SPRINGS")
+let y = output2(r, "OUTPUT")
+cords([[e.out, p.input], [e.phase1, p.cv2], [p.mix, h.input], [h.out, b.input], [b.out, s.input], [s.out, y.in1]])
+turn("ENDLESS", "hz", "hz", 0.12)
+turn("THREE PEAKS", "dry", "amt", 0.3)
+turn("PHASER", "fb", "v", 0.6)
+
+play(r, 1200)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 32, v: 104}]
+say "STAIRCASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

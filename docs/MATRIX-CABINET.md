@@ -6,6 +6,10 @@ A large modular of 1970 patched by sliding switches and no cords, after the publ
 cabinet and two wings, 20 modules, 12 patches, two songs. It is a rack as the others are, so it plays a track, opens in a
 track's window, and is saved in the song.
 
+Its panels are light brushed metal: **Colour** has aluminium, champagne, ice, mint and rose, each a look in `matrix.spl`
+(`metal: "brushed"`). The stripe, knobs and sliders of a module say what it does: blue oscillators, red filters, green
+envelopes, orange sequencers, violet noise and holds. The choice is saved in the song, one undo step. The colours are ours.
+
 Nobody has listened to it yet. Its patches are tested for silence, clipping, pitch and letting go, not for beauty.
 
 | What | Where |

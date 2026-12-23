@@ -70,10 +70,11 @@ public:
     void setRate(double rate) { srate = rate; }
     // (52, LIVE) a voice's machine: made once with its code's room (reserveLive, off the audio thread), then bound to a
     // program at each note on the audio thread with nothing allocated (bindLive: a liveOk program, else refused)
-    void reserveLive() { pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
+    void reserveLive() { ring.assign(size_t(RING), 0.f); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
     bool bindLive(const Prog& p) {
         if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
         if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
+        glides = 0;
         pr.code.assign(p.code.begin(), p.code.end());
         std::memcpy(pr.init, p.init, sizeof pr.init);
         pr.lines.clear(); pr.natives.clear();
@@ -91,6 +92,8 @@ public:
     // (THE RACKS) which voice this machine is (DRIFT wanders differently in each), and the song's scale for QUANT (a
     // bit a pitch class from the key; the key 0..11)
     void setVoice(uint32_t v) { salt = v; }
+    // (Juice.h) how far from perfect a rack's oscillators and ladders are, 0 (none, to the bit) .. 1; HZ the engine's rate
+    void setJuice(double j, double hz) { juice = j; hertz = hz; }
     void setScale(int mask, int key) { scaleMask = (mask & 0xFFF) ? (mask & 0xFFF) : 0xFFF; scaleKey = ((key % 12) + 12) % 12; }
     // (THE RACKS) the voice's key, for KNOTE: its gate (1 held, 0 let go) and velocity (0..1); 1 and 1 until told
     void setNote(double g, double v) { gate = g; vel = v; }
@@ -170,12 +173,27 @@ private:
     std::vector<Dec> dec;          // the hoisted first (ncold of them), then the rest in order
     int ncold = 0;
     uint16_t coldUsedMask = 0;     // OR of all dec[0..ncold-1].mask (skip dirty scan if 0)
+    std::vector<float> ring;       // (BRING) the short line, nring of them in it, each at its own place
+    int nring = 0;
+    uint32_t ringAt[NRING] = {};
     uint8_t kw[NK] = {};           // the scalar registers it writes (kept finite), nkw of them
     int nkw = 0;
     uint16_t qused = 0;            // the biquads it runs
     bool coldK[NK] = {};           // (a hoisted instruction's result: gone to NaN and zeroed, it is worked out again)
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
+    // (retune) what is on its way: an instruction's number (AT its place) or a scalar register (AT -1 less it)
+    double juice = 0, hertz = 48000;
+    struct Osc { double off = 0, y = 0, aim = 0, pace = 1; uint32_t s = 0; int left = 0, turn = 0; bool met = false; };
+    double wander(Osc& o, int which, double hz, double pit, double& ph);
+    static constexpr int NOSC = 24; // (the oscillators of a program that run free; one past them is perfect)
+    Osc osc[NOSC];
+    static constexpr int GLIDE_EVERY = 32, GLIDE_STEPS = 75, GLIDES = 96; // (50 ms at 48 kHz; more moved at once than GLIDES go at once)
+    struct Glide { int at = 0; double from = 0, to = 0; bool now = false; };
+    Glide gl[GLIDES], old[GLIDES];
+    int glides = 0, gone = 0, wait = 0;
+    void glideStep();
+    void glideEnd();
     uint64_t refused = 0;          // (retune: the last program it was offered and could not take)
     int since = 0;                 // (the samples run since the registers were last looked at)
     bool hasOs = false;            // (a program with BUP: chunks of 32, so twice that fits a block register)

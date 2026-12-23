@@ -663,6 +663,7 @@
 "46887fabdb60":"CHORUS\nVERSE\nINTRO",
 "468ed891e91a":"song.tracks[2].patterns[0].notes length: was 0, now 1",
 "46a1dbf47082":"[{id: \"gates.stage1\", port: 0}, {id: \"gates.stage2\", port: 0}, {id: \"gates.stage3\", port: 0}, {id: \"gates.stage4\", port: 0}]",
+"46a5c8ec0c23":"song.micro[0].graph.juice: added 70",
 "46f09bf09029":"007\n1234",
 "46f9d4e4e22b":"song.prog.text: was \"i VI III VII\", now \"i VI III VII V7\"\nsong.progs[0].chords length: was 4, now 5",
 "47139a4fb94b":"[{t: 0, d: 1, st: 30}, {t: 0, d: 1, st: 32}, {t: 4, d: 1, st: 28}]",

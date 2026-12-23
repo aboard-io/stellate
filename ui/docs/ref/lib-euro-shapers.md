@@ -23,8 +23,8 @@ Table: Functions of euro-shapers
 | [`ring`](#ring) | @module EURO RING Two signals multiplied. |
 | [`mixer4`](#mixer4) | @module EURO MIXER Four in, each a slider, and MASTER. |
 | [`driver`](#driver) | @module EURO DRIVE Pushed into a soft clip, then its highs taken down by TONE. |
-| [`crusher`](#crusher) | @module EURO CRUSHER Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. |
-| [`phaser`](#phaser) | @module EURO PHASER Six all-pass stages swept together by a slow sine: notches that move. |
+| [`crusher`](#crusher) | @module EURO CRUSHER Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. |
+| [`phaser`](#phaser) | @module EURO PHASER Four to twelve all-pass stages swept together by a slow sine: notches that move. |
 | [`threebands`](#threebands) | @module EURO THREE BANDS LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz. |
 | [`echo`](#echo) | @module EURO ECHO An echo. |
 | [`springs`](#springs) | @module EURO SPRINGS A spring tank. |
@@ -172,7 +172,7 @@ Table: Parameters of driver
 crusher(r, name)
 ```
 
-@module EURO CRUSHER Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. CV moves the rate in octaves.
+@module EURO CRUSHER Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. CV moves the rate in octaves; BITS CV takes away or adds eight.
 
 Table: Parameters of crusher
 
@@ -187,7 +187,7 @@ Table: Parameters of crusher
 phaser(r, name)
 ```
 
-@module EURO PHASER Six all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach in octaves; CV moves it too.
+@module EURO PHASER Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.
 
 Table: Parameters of phaser
 

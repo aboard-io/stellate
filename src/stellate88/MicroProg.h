@@ -150,6 +150,10 @@ enum Op : uint8_t {
     // run any other way reads silence, and sends to nobody
     BRECV,      // d = the rack's input imm, 0..7
     BSEND,      // a to the rack's output imm, 0..7
+    BPOLES,     // the ladder with its stages mixed: sixteen filters, MORPH between two (POLES, below)
+    BPHASER,    // all-pass stages in a row, fed back a sample late
+    BRING,      // a short line of the machine's own, fed back: a flanger, a chorus, a plucked string, in a voice too
+    BCHASE,     // an oscillator that chases the pitch of what goes in: a phase-locked loop
     OP_COUNT
 };
 
@@ -159,6 +163,16 @@ enum Op : uint8_t {
 struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm; int span = 0; int immMax = 0; int since = 1; };
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
+constexpr int RING = 4096, NRING = 2; // (BRING) a machine's own line, in samples: one has all of it, two half each
+
+// (BPOLES) what goes into the ladder and its four stages, how much of each: with L one stage, a high-pass is 1 - L, so
+// (1 - L)^4 is four of them, L (1 - L) a band, 1 - 2L + 2L^2 a notch, (1 - 2L)^3 a turn of the phase. A band as loud as a low
+constexpr double POLES[16][5] = {
+    { 0, 0, 0, 0, 1 }, { 0, 0, 0, 1, 0 }, { 0, 0, 1, 0, 0 }, { 0, 1, 0, 0, 0 },         // low, 24 18 12 6 dB
+    { 0, 0, 4, -8, 4 }, { 0, 2, -2, 0, 0 }, { 0, 0, 0, 3, -3 }, { 0, 3, -9, 9, -3 },    // band 24, 12; steep above; steep below
+    { 1, -4, 6, -4, 1 }, { 1, -3, 3, -1, 0 }, { 1, -2, 1, 0, 0 }, { 1, -1, 0, 0, 0 },   // high, 24 18 12 6 dB
+    { 1, -2, 2, 0, 0 }, { 0, 1, -2, 2, 0 }, { 1, -6, 12, -8, 0 }, { 0, 1, -6, 12, -8 }, // notch; notch and low; phase; phase and low
+};
 
 // the scalar registers an instruction keeps from K b: OpInfo's span, BSTEP's and BPICK's by their stages
 struct Ins;

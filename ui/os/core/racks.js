@@ -54,10 +54,10 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   return { modules, cables };
 };
 // THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
-// one of LOOK_KEYS; a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
+// one of LOOK_KEYS (METAL brushed: a panel that shines); a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
 // pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
 // (coloured by the signal: CV, PULSE, small black AUDIO)
-const LOOK_KEYS = ['plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
+const LOOK_KEYS = ['metal', 'plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
 /** @type {(spec: unknown) => Record<string, string>} */
 const lookParse = spec => { /** @type {Record<string, string>} */ const o = {};
   for (const [k, v] of namedPairs(spec)) { if (!LOOK_KEYS.includes(k) || !v) continue;
@@ -171,6 +171,8 @@ const KNOBS = ['SHAPE', 'K2', 'K3', 'K4'];
 /** a new voice: a sine at the key @returns {MicroGraph} */
 const blank = () => /** @type {MicroGraph} */ ({ knobs: KNOBS.slice(), defaults: [0, 50, 50, 50], nodes: [{ id: 'in', type: 'IN', x: 30, y: 150 }, { id: 's', type: 'SINE', x: 250, y: 150 }, { id: 'out', type: 'OUT', x: 480, y: 150 }],
   wires: [{ from: 'in', out: 'L', to: 's', in: 'in' }, { from: 's', out: 'out', to: 'out', in: 'L' }] });
+/** how far from perfect a rack's parts are (src/stellate88/Juice.h): as it is set, or as one ships @param {any} g */
+const ROOM = 14, JUICE = 50, juiceOf = g => (g.juice == null ? JUICE : Math.max(0, Math.min(100, Number(g.juice) || 0)));
 /** a voice (section 49, VOICE DESIGN) as the song keeps it: its patch, and its DSP-88 program as `wave`, to print or to play
  * LIVE; no insert's program (code empty: an insert pointed at it plays dry). GAIN: how loud to play it LIVE, when it is
  * known already (a knob turned under a held note must not make the machine turn everything else down)
@@ -182,6 +184,7 @@ const entry = (g, name, about, gain) => {
     defaults: (g.defaults || [0, 50, 50, 50]).slice(0, 4) };
   if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code };
   if (about) e.about = about;
+  if (g.nodes.some(n => n.mod)) /** @type {any} */ (e).juice = juiceOf(g);
   const err = !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
   if (err) { e.error = err; e.cost = 0; delete e.wave; }
   else if (e.wave) e.gain = gain || +mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1)).toPrecision(6); // (52, LIVE: played as loud as the print)
@@ -236,6 +239,7 @@ const run = async (src, o) => {
     'design.param': a => { const n = b && nodeOf(b.graph, a.id); if (!b || !n || !MC().NODES[n.type].params.some((/** @type {any} */ q) => q[0] === a.name)) { reason = n ? n.type + ' has no ' + a.name : 'No node ' + a.id; return false; } param(b.graph, MC().NODES, a); },
     'design.wire': a => { const NTs = MC().NODES, f = b && nodeOf(b.graph, a.from), to = b && nodeOf(b.graph, a.to);
       if (!b || !f || !to || f === to || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
+    'design.juice': a => { if (!b) return false; /** @type {any} */ (b.graph).juice = juiceOf({ juice: a.amount }); },
     'design.matrix': () => { if (!b) return false; X().start(b.graph); },
     'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
     'design.case': a => { if (!b) return false; K().start(b.graph, a); }, 'design.place': a => !!b && K().place(b.graph, a), 'design.own': a => { if (!b) return false; reason = K().keep(b.graph, String(a.value)); return !reason; },
@@ -294,6 +298,8 @@ const mountOps = (song, t, x, o = {}) => {
   // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
   const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept).slice(0, 3);
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
+  // (one with no springs and no repeats of its own stands in a little of the song's room)
+  if (!list.length && (tr.sends || []).every((/** @type {number} */ v) => !v)) ops.push(O.set(['tracks', t, 'sends', 0], ROOM));
   if (o.notes && tr.patterns && tr.patterns[0]) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], x.len), O.set(['tracks', t, 'patterns', 0, 'notes'], clone(x.notes)));
   return ops;
 };
@@ -328,5 +334,5 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, rackAt, editOps };
+window.S88Racks = { JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, rackAt, editOps };
 })();

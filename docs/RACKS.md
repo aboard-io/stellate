@@ -17,7 +17,29 @@ one undo step.
 - To take a cable out, click its input and then an empty place. Escape puts it back.
 - Click a module's name to pick it: its own cables stand out, and the bar moves or removes it. Drag the name to move it.
   **Module** adds one.
+- Zoom, 10% to 600%: Ctrl or Cmd with the wheel, a trackpad's pinch, or two fingers, about the place they are at. `+` and `-`
+  (the keys or the buttons) go in steps, the percentage goes back to 100%, and **Fit** (or `0`) shows the whole rack. Drag
+  the bare panel, or hold the middle button anywhere, to move about. A cable carried to the edge moves the view on
+  (`ui/kit/zoom.js`).
 - Knobs and sliders are heard as they move, under a held note too. A changed cable starts the held note again.
+- A turned knob goes to the engine as the few numbers that changed (`patchEdits` in `ui/bridge.js`, `Studio::setValues`), and
+  the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a
+  knob turns, so a level knob is heard as one.
+
+## Juice
+
+**JUICE** in the bar is what real parts do to a sound, 0 to 100, 50 as a rack ships. In SPL it is `design.juice amount=50`.
+It is saved with the rack. 0 is the rack without it, to the bit.
+
+- Every oscillator that is heard runs free: it starts anywhere in its cycle, a few cents its own way, and wanders. One
+  slower than 25 Hz keeps time, so clocks and sequences do.
+- The ladder filters are driven harder.
+- Each voice then goes through a transformer, a supply that gives a little, a stage that rounds more on one side, and an
+  exciter that makes the top a dark patch has not got (`src/stellate88/Juice.h`). The clean sound runs beside the driven one.
+- It is matched to the loudness of the rack without it. Measured over 20 racks at 50: 0.7 dB louder in the middle, from
+  -0.5 to 2; about 6 dB more from 4 to 8 kHz. It costs a voice up to 0.6% more of a core.
+
+A rack with no springs or repeats of its own is put in the song with a little of the first send (14), which the mixer shows.
 
 ## The cabinets
 
@@ -26,7 +48,7 @@ one undo step.
 | Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
 | Cabinet 35 | 26, in three rows | 35, Brass, Choir |
 | Cabinet 15 | 14, in two rows | 15, Bass, Wind |
-| [Eurorack](EURORACK.md) | what you put in it, fifty-five to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Swarm, Temple, Two semis, Undertones, Wood and water |
+| [Eurorack](EURORACK.md) | what you put in it, ninety-eight to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |

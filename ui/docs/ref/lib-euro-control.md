@@ -155,7 +155,7 @@ Table: Parameters of offsets
 glide(r, name)
 ```
 
-@module EURO GLIDE A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch.
+@module EURO GLIDE A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch. Their inputs make each longer or shorter, in octaves. MOVING is a gate while it is on its way. A sound comes through dulled.
 
 Table: Parameters of glide
 

@@ -192,7 +192,9 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 s.live->setRate(inc > 1e-9 ? 1 / inc : 1e9);
                 float l = 0, r = 0;
                 s.live->run(&x, &x, &l, &r, 1, kn, 120, 0, 0);
-                const float y = std::isfinite(l) ? clampf(l * engine.cur->song.waveGain[size_t(o.liveProg)], -4, 4) : 0.f;
+                const float loud = engine.cur->song.waveGain[size_t(o.liveProg)];
+                s.liveG = s.liveG < 0 ? loud : s.liveG + (loud - s.liveG) * 0.0008f; // (a rack made as loud as it was: no step)
+                const float y = s.juice.tick(std::isfinite(l) ? clampf(l * s.liveG, -4, 4) : 0.f);
                 const float hp = y - s.liveX + s.liveY * float(1 - 2 * PI * 5 / engine.sr);
                 s.liveX = y; s.liveY = std::fabs(hp) < 1e-20f ? 0.f : hp;
                 mono = s.liveY;

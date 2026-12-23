@@ -66,10 +66,12 @@ function reader(graph, probes, { note = 60, vel = 0.8 } = {}) {
     MIX: (n, inp, p, w, out) => { const a = inp(0), b = inp(1), x = inp(2); return () => { const u = x(); out[0] = u === 0 ? a() : u === 1 ? b() : a() + (b() - a()) * u; }; },
     DRIVE: pure((a, b) => Math.tanh(a * b)), CONTROL: pure(a => a), RECTIFY: pure(a => Math.abs(a)), SINE: pure(a => Math.sin(2 * Math.PI * a)),
     // (scale 0 is the song's own, not asked for here: to the nearest semitone, near enough for a lamp)
-    QUANT: (n, inp, p, w, out) => { const a = inp(0), mask = p('scale') & 4095 || 4095, key = p('key');
+    QUANT: (n, inp, p, w, out) => { const a = inp(0), mask = [0, 1, 129, 145, 137, 2741, 1453, 4095][p('grid')] || p('scale') & 4095 || 4095, key = p('key');
       return () => { const x = a() * 12, r = Math.round(x); if (Number.isNaN(x)) { out[0] = NaN; return; } let best = r, far = 99; for (let k = r - 7; k <= r + 7; k++) if (mask >> (((k - key) % 12 + 12) % 12) & 1 && Math.abs(k - x) <= far) { far = Math.abs(k - x); best = k; } out[0] = best / 12; }; },
     CLIP: (n, inp, p, w, out) => { const a = inp(0), l = p('level'); return () => { const v = a(); out[0] = v > l ? l : v < -l ? -l : v; }; },
     AND: pure((a, b) => (a <= 0.5 || b <= 0.5 ? 0 : Number.isNaN(a + b) ? NaN : 1)), OR: pure((a, b) => (a > 0.5 || b > 0.5 ? 1 : Number.isNaN(a + b) ? NaN : 0)),
+    MIN: pure((a, b) => Math.min(a, b)), MAX: pure((a, b) => Math.max(a, b)), ROUND: pure(a => Math.round(a)), FLOOR: pure(a => Math.floor(a)),
+    PICK: (n, inp, p, w, out) => { const a = inp(0), b = inp(1), on = inp(2); return () => { const g = on(); out[0] = Number.isNaN(g) ? NaN : g > 0.5 ? a() : b(); }; },
     GREATER: pure((a, b) => (Number.isNaN(a + b) ? NaN : a > b ? 1 : 0)),
     SMOOTH: (n, inp, p, w, out) => { const a = inp(0), k = 1 - Math.exp(-STEP * 1000 / p('ms')); let y = 0; return () => { y += (a() - y) * k; out[0] = y; }; },
     LFO: (n, inp, p, w, out) => { const ph = phase(inp(0)), d = inp(1); return () => { out[0] = Math.sin(2 * Math.PI * ph()) * d(); }; },
@@ -85,7 +87,7 @@ function reader(graph, probes, { note = 60, vel = 0.8 } = {}) {
         ph = (ph + f * STEP) % 1; if (ph < 0) ph += 1;
       };
     },
-    SLEW: (n, inp, p, w, out) => { const a = inp(0), t = v => (v > 0 ? STEP / v : Infinity), up = t(p('up')), dn = t(p('down')); let y = 0, first = !w(0) || (by.get(into.get(n.id + ':0').from) || {}).type === 'NUMBER'; return () => { const v = a(); if (first) { y = v; first = false; } y += Math.max(-dn, Math.min(up, v - y)); out[0] = y; }; },
+    SLEW: (n, inp, p, w, out) => { const a = inp(0), rise = inp(1), fall = inp(2), t = v => (v > 0 ? STEP / v : Infinity); let y = 0, first = !w(0) || (by.get(into.get(n.id + ':0').from) || {}).type === 'NUMBER'; return () => { const v = a(); if (first) { y = v; first = false; } y += Math.max(-t(fall()), Math.min(t(rise()), v - y)); out[0] = y; }; },
     SH: (n, inp, p, w, out) => { const a = inp(0), t = inp(1); let h = 0, was = 0; return () => { const g = t(); if (Number.isNaN(g)) h = NaN; else if (g > 0.5 && !(was > 0.5)) h = a(); was = g; out[0] = h; }; },
     FUNC: (n, inp, p, w, out) => {
       const trig = inp(0), rise = inp(1), fall = inp(2), mode = Math.round(p('mode')), bend = p('shape'); let y = 0, st = 0, was = 0;
@@ -100,10 +102,10 @@ function reader(graph, probes, { note = 60, vel = 0.8 } = {}) {
       };
     },
     STEPS: (n, inp, p, w, out) => {
-      const hz = inp(0), pulse = inp(1), reset = inp(2), count = Math.round(p('stages')), once = p('once') >= 0.5, timing = p('timing'), play = [], v = [];
+      const hz = inp(0), pulse = inp(1), reset = inp(2), most = inp(3), count = Math.round(p('stages')), once = p('once') >= 0.5, timing = p('timing'), play = [], v = [];
       for (let k = 1; k <= count; k++) { play.push(p('play' + k) >= 0.5); v.push(p('v' + k)); }
       const first = Math.max(0, play.indexOf(true)); let st = first, ph = 0, lp = 1, lr = 1, lost = false;
-      const next = () => { for (let s = st + 1; s < count; s++) if (play[s]) return s; return -1; };
+      const next = () => { for (let s = st + 1, end = Math.min(count, Math.max(1, Math.round(most()))); s < end; s++) if (play[s]) return s; return -1; };
       return () => {
         const pu = pulse(), rs = reset(), f = hz() * f0; if (Number.isNaN(pu + rs + f)) lost = true;
         if (lost) { out[0] = out[1] = NaN; return; }

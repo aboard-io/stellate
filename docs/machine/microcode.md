@@ -169,6 +169,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | BPHASE | 4 | a ramp from 0 to 1, stepped by `b` a sample |
 | BNOISE | 4 | noise from a seed |
 | BVCO | 20 | an oscillator free of aliasing: saw, pulse or triangle, with FM, sync and pulse width |
+| BCHASE | 24 | an oscillator that chases the pitch of `a`: a phase-locked loop. imm says what it compares: the waves, their edges, or a flip-flop the edges turn |
 | BFUNC | 8 | a rise and a fall: fired once, going round, or held |
 | BDRIFT | 8 | a slow random wander |
 | BGLIDE, BSLIDE | 4 | goes toward a number, or crosses to it over the block |
@@ -198,6 +199,8 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | BDIODE | 64 | a diode ladder |
 | BCOMB | 18 | a comb filter on lines 0 to 3 |
 | BLPG | 36 | a low-pass gate |
+| BPOLES | 104 | a four-pole ladder heard as a mixture of its stages: sixteen responses, and any place between two of them |
+| BPHASER | 60 | 4, 6, 8 or 12 all-pass stages with feedback round them, and a spread between the stages |
 
 **Delay lines and tables.**
 
@@ -207,6 +210,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | DCUBIC | 18 | reads a line between four |
 | DWRITE | 2 | writes a line |
 | DLOOP | 12 | a delay fed back on itself, down to a loop shorter than a chunk. Lines 0 to 3 |
+| BRING | 40 | a short line of a voice's own, 4096 samples (two in a program: 2048 each), fed back through a tone, with six taps. The one delay a rack may have |
 | TREAD | 14 | reads a table: as a wave, once, or looped |
 
 **Bands.** Prices are for one band.
@@ -268,10 +272,10 @@ The nodes are `S88Micro.NODES` in `ui/os/core/micro.js`, each with its sockets, 
 | IO | IN, OUT |
 | CONTROL | KNOB, NUMBER, BEATS, C+, Cx, C/, CONTROL, ROW, GATE, VELOCITY, HERTZ |
 | LEVEL | GAIN, ADD, MULT, MIX |
-| FILTER | LOWPASS, HIGHPASS, ALLPASS, BANDPASS, BUTTER, ELLIPTIC, XOVER, LADDER, SVF, DIODE, COMB, LPG |
-| TIME | DELAY, Z1, TAPE, CLOCK, FEEDBACK |
-| SOURCE | LFO, NOISE, KEY, VCO, FUNC, STEPS, DRIFT, RAMP |
-| SHAPE | DRIVE, SATURATE, CLIP, SINE, RECTIFY, FLOOR, FOLLOW, SMOOTH, FOLD, SH, SLEW, QUANT, TABLE |
+| FILTER | LOWPASS, HIGHPASS, ALLPASS, BANDPASS, BUTTER, ELLIPTIC, XOVER, LADDER, SVF, DIODE, COMB, LPG, POLES, PHASER |
+| TIME | DELAY, Z1, TAPE, CLOCK, FEEDBACK, RING |
+| SOURCE | LFO, NOISE, KEY, VCO, FUNC, STEPS, DRIFT, RAMP, CHASE |
+| SHAPE | DRIVE, SATURATE, CLIP, SINE, RECTIFY, FLOOR, FOLLOW, SMOOTH, FOLD, SH, SLEW, QUANT, TABLE, ROUND, MIN, MAX, PICK |
 | SPACE | ENCODE, ROTATE, DECODE |
 | LOGIC | STAGE, GATES, AND, OR, GREATER |
 | SPECTRAL | FFT, IFFT, FREEZE, BLUR, SHIFT, MORPH, KEEP, ROBOT, VOCODE, BINS, CURVE, CONV |
