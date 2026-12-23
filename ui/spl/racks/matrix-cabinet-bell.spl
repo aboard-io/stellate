@@ -24,7 +24,7 @@ turn("1006 FILTAMP", "ladder", "res", 0.05)
 shape("1003 ENVELOPES", 1, 1, 2600, 0, 1800)
 
 play(r, 2200)
-patch.value key="gain" value=-4.80
+patch.value key="gain" value=-2.70
 pattern.len value=16
 note.add notes=[{s: 0, n: 72, l: 2, v: 112}, {s: 3, n: 79, l: 2, v: 90}, {s: 6, n: 76, l: 2, v: 100}, {s: 10, n: 83, l: 2, v: 86}, {s: 12, n: 71, l: 4, v: 104}]
 say "MATRIX BELL: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

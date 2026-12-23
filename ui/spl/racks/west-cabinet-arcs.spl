@@ -44,7 +44,7 @@ patch(c.mix.out, c.dly.input)
 patch(c.dly.out, r.out)
 
 play(r, 1200)
-patch.value key="gain" value=-11.20
+patch.value key="gain" value=0.60
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 32, v: 110}]
 say "WEST CABINET ARCS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

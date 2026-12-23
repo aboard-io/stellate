@@ -80,7 +80,7 @@ patch(mix.out, dly.input)
 patch(dly.out, r.out)
 
 play(r, 900)
-patch.value key="gain" value=1.00
+patch.value key="gain" value=3.40
 pattern.len value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
 say "WEST 200: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name

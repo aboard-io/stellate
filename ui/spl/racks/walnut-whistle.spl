@@ -7,6 +7,6 @@ use "classics"
 
 track.select t=1
 walnut(rack("WALNUT WHISTLE"), {vol1: 0, vol2: 0, vol3: 0, noise: 0.06, pink: 1, cutoff: 349.23, emphasis: 0.98, contour: 0, keys: 3, loud_attack: 0.06, loud_decay: 1, loud_sustain: 1, glide: 0.24, let_go: 1, range3: 0, wave3: 0, free3: 1, freq3: 7, wheel: 0.16, filter_mod: 1})
-patch.value key="gain" value=-5.80
+patch.value key="gain" value=-3.70
 pattern.len value=16
 note.add notes=acid(60, "0 - - 7 - - 5 - 3 - - 2 0 - - -")

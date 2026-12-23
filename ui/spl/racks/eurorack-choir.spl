@@ -36,7 +36,7 @@ turn("THROAT 2", "tune", "v", 0.5)
 turn("PHASER", "mix", "x", 0.25)
 
 play(r, 700)
-patch.value key="gain" value=-13.80
+patch.value key="gain" value=4.10
 pattern.len value=32
 note.add notes=[{s: 0, n: 57, l: 7, v: 96}, {s: 8, n: 60, l: 7, v: 96}, {s: 16, n: 64, l: 7, v: 96}, {s: 24, n: 62, l: 7, v: 96}]
 say "MOUTHS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

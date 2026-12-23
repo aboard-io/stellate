@@ -26,7 +26,7 @@ patch(c.env1.out, c.vca.cv1)
 patch(c.vca.out, r.out)
 
 play(r, 120)
-patch.value key="gain" value=-2.30
+patch.value key="gain" value=1.60
 pattern.len value=16
 note.add notes=[{s: 0, n: 33, l: 2, v: 118}, {s: 3, n: 33, l: 1, v: 90}, {s: 4, n: 45, l: 1, v: 104}, {s: 6, n: 36, l: 2, v: 110}, {s: 9, n: 33, l: 1, v: 96}, {s: 10, n: 40, l: 2, v: 112}, {s: 13, n: 43, l: 1, v: 100}, {s: 14, n: 31, l: 2, v: 112}]
 say "CABINET 15 BASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

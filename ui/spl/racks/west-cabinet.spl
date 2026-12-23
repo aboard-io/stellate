@@ -63,7 +63,7 @@ patch(c.mix.out, c.dly.input)
 patch(c.dly.out, r.out)
 
 play(r, 900)
-patch.value key="gain" value=-8.00
+patch.value key="gain" value=-6.30
 pattern.len value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
 say "WEST CABINET: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name

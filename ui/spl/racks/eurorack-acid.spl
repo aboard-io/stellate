@@ -21,7 +21,7 @@ turn("DRIVE", "d", "drive", 2.4)
 turn("ECHO", "g", "amt", 0.7)
 
 play(r, 120)
-patch.value key="gain" value=-3.80
+patch.value key="gain" value=-0.50
 pattern.len value=32
 note.add notes=[{s: 0, n: 33, l: 16, v: 104}, {s: 16, n: 36, l: 16, v: 104}]
 say "ACID CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

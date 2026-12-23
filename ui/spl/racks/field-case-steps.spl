@@ -7,6 +7,6 @@ use "classics"
 
 track.select t=1
 fieldcase(rack("FIELD CASE STEPS"), {freq1: 261.63, freq3: 130.815, fm1_sh: 0.55, fm3_noise: 0.55, vcf_square: 0.5, vcf_saw: 0.7, vcf_env: 0.35, cutoff: 2200, resonance: 0.48, clocked: 1, rate: 5.5, sample: 0.6, noise: 0.5, inv_a: 0.6, attack: 0.002, decay: 0.5, sustain: 0.1, let_go: 0.2, rise: 0.002, fall: 0.35, spring_l: 0.35, spring_r: 0.35}, [["held", "inv_a"], ["held", "fm3_noise"], ["inv_1", "vcf_sine"]])
-patch.value key="gain" value=10.70
+patch.value key="gain" value=12.50
 pattern.len value=16
 note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

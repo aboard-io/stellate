@@ -21,7 +21,7 @@ turn("NEURON", "i_x", "amt", 0.5)
 turn("LFO", "hz", "hz", 0.2)
 
 play(r, 500)
-patch.value key="gain" value=-6.40
+patch.value key="gain" value=-5.00
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 15, v: 96}, {s: 0, n: 52, l: 15, v: 90}, {s: 16, n: 43, l: 15, v: 96}, {s: 16, n: 55, l: 15, v: 90}]
 say "NINE IN A CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -156,6 +156,12 @@ if (wants('route')) {
     plain(song, 1); const at = song.micro.length - 1, dry = H.clone(song), noise = window.S88.patch({}); noise.ops[0] = window.S88.op({ type: 'OSC', wave: 2, level: 60 }); noise.filter = 0; dry.tracks[1].patch = noise; dry.tracks[1].inserts = [];
     const wet = H.clone(dry); wet.tracks[1].inserts = [S88Hosts.effectOf(song, at)]; const a = (await hear(dry, { note: 33 })).L, b = (await hear(wet, { note: 33 })).L, d = later(a, b, 400); if (!(rms(a) > 1e-4 && rms(b) > 1e-4)) throw new Error('route: silent, ' + rms(a) + ' ' + rms(b));
     atMost('route.effect.late', Math.abs(d), 0, 'smp', 'a rack as a track\'s effect, TRACK IN straight out: how late (its level ' + db(rms(b) / rms(a)).toFixed(2) + ' dB)');
+    // ... and a rack that listens to another track, muted: how late against that track
+    const far = H.clone(song), solo = H.clone(dry), src = H.clone(dry.tracks[1]); solo.tracks[2] = { ...solo.tracks[2], ...src, name: 'B', mode: 0, mute: 0, solo: 0 }; far.tracks[2] = { ...far.tracks[2], ...src, name: 'B', mode: 0, mute: 1, solo: 0 };
+    far.tracks[1].patch.n9Input = [[2, 0, 0, 0]]; far.tracks[1].inserts = [];
+    const both = async (q, held) => { const e = await engine(q); if (held) e.call('noteOn', 1, 57, 100); e.play(0.1); e.call('noteOn', 2, 33, 100); e.play(0.5); return e.play(1).L; };
+    const c = await both(solo, false), f = await both(far, true); if (!(rms(c) > 1e-4 && rms(f) > 1e-4)) throw new Error('route: silent, ' + rms(c) + ' ' + rms(f));
+    atMost('route.track.late', Math.abs(later(c, f, 400)), 128, 'smp', "TRACK IN from another track: how late (its level " + db(rms(f) / rms(c)).toFixed(2) + ' dB)');
   }
 }
 
@@ -170,12 +176,15 @@ if (wants('factory')) {
     const s = bare(H.clone(M.song)); s.tracks[1] = { ...s.tracks[x.t], level: 100, sends: [0, 0, 0] };
     if (!x.notes.length) continue; // (an effect: silent by itself)
     const e = await engine(s); e.call('noteOn', 1, x.notes[0] ? x.notes[0].n : 45, 100); const y = e.play(8), side = y.L.map((v, i) => v - y.R[i]), low = z => { let p = z; for (let k = 0; k < 2; ++k) p = biquad(p, [6.1e-5, 1.22e-4, 6.1e-5], [-1.97778, 0.97803]); return rms(p); }; // (under 120 Hz)
+    const d = s.micro.at(-1); let clip = 0; // (a rack is held within +-4 on its way out: the same rack played 30 dB down says whether it was)
+    if (S88Hosts.expand(s).tracks[1].patch.ops[0].type !== 'NET') { const top = async g => { const q = H.clone(s); Object.assign(q.micro.at(-1), { gain: g, juice: 0 }); const w = await engine(q); w.call('noteOn', 1, x.notes[0].n, 100); return peak(w.play(3).L); }; clip = db(await top(d.gain / 32) * 32 / await top(d.gain)); }
     const lu = loudest(y), dc = Math.abs(y.L.reduce((q, v) => q + v, 0) / y.L.length), wide = rms(side) < 1e-6 ? -99 : db(low(side) / Math.max(low(y.L.map((v, i) => v + y.R[i])), 1e-9));
-    got.push({ id, lu: lu - ref, dc: db(dc), wide, peak: peak(y.L) }); if (process.env.SAY) console.log('       ' + id.padEnd(26), (lu - ref).toFixed(1).padStart(6), 'LU', db(peak(y.L)).toFixed(1).padStart(6), 'dB peak', db(dc).toFixed(0).padStart(5), 'dB DC', wide.toFixed(0).padStart(5), 'dB low side');
+    got.push({ id, lu: lu - ref, dc: db(dc), wide, peak: peak(y.L), clip }); if (process.env.SAY) console.log('       ' + id.padEnd(26), (lu - ref).toFixed(1).padStart(6), 'LU', db(peak(y.L)).toFixed(1).padStart(6), 'dB peak', db(dc).toFixed(0).padStart(5), 'dB DC', wide.toFixed(0).padStart(5), 'dB low side');
   }
   const by = got.slice().sort((a, b) => a.lu - b.lu), mid = by[by.length >> 1].lu, inside = by.filter(g => Math.abs(g.lu) <= 1.5).length;
   say('factory.middle', mid, 'LU', 'the middle one of ' + by.length + ' racks against -20 LUFS, where every preset is');
   atMost('factory.loud', by.at(-1).lu, 6, 'LU', 'the loudest (' + by.at(-1).id + ') over it, 8 s held (the leveller holds 2: one that swells on is louder)'); atMost('factory.quiet', -by[0].lu, 6, 'LU', 'the quietest (' + by[0].id + ') under it; ' + inside + ' of ' + by.length + ' are within 1.5');
+  const cl = got.reduce((a, b) => (a.clip > b.clip ? a : b)); atMost('factory.clamp', cl.clip, 0.5, 'dB', 'the most a rack is clipped on its way out of its voice (' + cl.id + ')');
   const dc = got.reduce((a, b) => (a.dc > b.dc ? a : b)), wd = got.reduce((a, b) => (a.wide > b.wide ? a : b)); atMost('factory.dc', dc.dc, -60, 'dBFS', 'the most steady offset left (' + dc.id + ')'); atMost('factory.wide.bass', wd.wide, -6, 'dB', 'under 120 Hz, the sides against the middle, before the master makes the bass mono (' + wd.id + ')', true);
 }
 console.log(`${checks} checks, ${missed} missed, ${colours} colours past their limit`);

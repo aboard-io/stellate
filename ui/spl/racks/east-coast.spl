@@ -41,7 +41,7 @@ patch(aenv.out, amp1.cv)
 patch(amp1.out, r.out)
 
 play(r, 700)
-patch.value key="gain" value=0.50
+patch.value key="gain" value=3.00
 pattern.len value=16
 note.add notes=[{s: 0, n: 36, l: 3, v: 112}, {s: 4, n: 36, l: 1, v: 90}, {s: 6, n: 48, l: 2, v: 100}, {s: 8, n: 39, l: 3, v: 110}, {s: 12, n: 34, l: 2, v: 100}, {s: 14, n: 46, l: 2, v: 96}]
 say "EAST COAST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[1].name

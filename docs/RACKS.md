@@ -176,6 +176,12 @@ too far roars and does not run away. A sample is 21 millionths of a second: it l
 about 2 kHz, and tunes a loop that sings a little flat, more the higher it sings (measured in
 [SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)). A filter's own resonance is inside the filter and is not affected.
 
+## How loud
+
+A rack is played as loud as its printed cycle's peak, but turned up no more than twice, so it never meets the engine's clamp.
+Its track's own filter is off until it is asked for. The racks here are levelled to -20 LUFS, as every preset is:
+`node tools/rack_levels.mjs --write NAME`.
+
 ## Limits
 
 A voice has 512 instructions, 256 values and 32 filters. The heaviest shipped patch, West Cabinet Vocoder, takes 294

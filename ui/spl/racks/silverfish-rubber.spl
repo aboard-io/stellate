@@ -7,6 +7,6 @@ use "classics"
 
 track.select t=1
 silverfish(rack("SILVERFISH RUBBER"), {cutoff: 330, resonance: 0.15, env: 0.62, decay: 0.24, accent: 0.55})
-patch.value key="gain" value=4.30
+patch.value key="gain" value=6.80
 pattern.len value=16
 note.add notes=acid(33, "0 . 0 12 . 0 10! . 0 . 7 0/ 3! . 5 7/")

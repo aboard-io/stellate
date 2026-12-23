@@ -26,7 +26,7 @@ turn("1006 FILTAMP", "ladder", "res", 0)
 shape("1003 ENVELOPES", 1, 10, 500, 0.85, 500)
 
 play(r, 600)
-patch.value key="gain" value=-8.50
+patch.value key="gain" value=2.00
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 16, v: 104}, {s: 16, n: 41, l: 16, v: 104}]
 say "MATRIX RANDOM: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

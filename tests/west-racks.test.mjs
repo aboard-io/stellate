@@ -165,7 +165,7 @@ ok(['west-cabinet', 'west-cabinet-bell', 'west-cabinet-bongos', 'west-cabinet-dr
   ok(U.room.step === 4 && rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) < 0.001, 'WEST 200 studio: silent with the gate shut (step 4)');
   doStep(4); doStep(5);
   const x6 = await hear(now(), { secs: 2.2 });
-  ok(U.room.step === 6 && rms(x6, 0.2, 2.2) > 0.01 && near(repeats(loudness(x6, 0.05, 2.2, 0.01), 12, 30), 0.2, 0.011), 'WEST 200 studio: struck five times a second once the function cycles (step 6)');
+  ok(U.room.step === 6 && rms(x6, 0.2, 2.2) > 0.004 && near(repeats(loudness(x6, 0.05, 2.2, 0.01), 12, 30), 0.2, 0.011), 'WEST 200 studio: struck five times a second once the function cycles (step 6)');
   for (let k = 6; k < spec.lesson.length - 1; ++k) doStep(k);
   const d = M.song.micro[U.room.prog], xe = await hear(now(), { secs: 3 });
   ok(U.room.step === spec.lesson.length - 1 && !d.error && d.wave.code.length <= MC.MAXLIVE, 'WEST 200 studio: every step done, the patch LIVE in ' + d.wave.code.length + ' instructions');

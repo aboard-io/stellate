@@ -31,7 +31,7 @@ turn("MIXER", "g1", "amt", 0.9)
 turn("MIXER", "g2", "amt", 0.9)
 
 play(r, 900)
-patch.value key="gain" value=-8.40
+patch.value key="gain" value=-4.70
 pattern.len value=32
 note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 52, l: 16, v: 104}]
 say "WOOD AND WATER: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

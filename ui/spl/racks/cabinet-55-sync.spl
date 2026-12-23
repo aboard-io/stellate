@@ -39,7 +39,7 @@ patch(c.vca1.out, c.rev.input)
 patch(c.rev.out, r.out)
 
 play(r, 300)
-patch.value key="gain" value=-3.30
+patch.value key="gain" value=4.30
 pattern.len value=16
 note.add notes=[{s: 0, n: 57, l: 3, v: 110}, {s: 4, n: 60, l: 2, v: 100}, {s: 6, n: 64, l: 4, v: 110}, {s: 11, n: 62, l: 2, v: 100}, {s: 13, n: 60, l: 3, v: 100}]
 say "CABINET 55 SYNC: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

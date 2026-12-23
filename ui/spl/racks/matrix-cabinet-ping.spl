@@ -30,7 +30,7 @@ control(1, [c.env.env1, c.filt.acv1])
 shape("1003 ENVELOPES", 1, 1, 100, 1, 300)
 
 play(r, 500)
-patch.value key="gain" value=1.00
+patch.value key="gain" value=6.20
 pattern.len value=32
 note.add notes=[{s: 0, n: 50, l: 32, v: 108}]
 say "MATRIX PING: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

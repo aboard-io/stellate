@@ -14,7 +14,7 @@ song.key value=5
 track.select t=0
 track.rename t=0 value="BREAK"
 preset.load for="kit" name="Room kit, sampled"
-patch.value key="gain" value=-3.00
+patch.value key="gain" value=-0.70
 pattern.len value=16
 
 track.select t=1

@@ -42,7 +42,7 @@ patch(c.bank.out, c.rev.input)
 patch(c.rev.out, r.out)
 
 play(r, 900)
-patch.value key="gain" value=5.30
+patch.value key="gain" value=7.90
 pattern.len value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
 say "CABINET 55: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[1].name
