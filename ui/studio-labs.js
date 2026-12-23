@@ -12,6 +12,7 @@ const APPS = [
   { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Every lab, play studio and rack.' },
   { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.' },
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
+  { id: 'west-distributor', title: 'WEST DISTRIBUTOR', cat: 'LABS', col: 'amber', about: 'Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },
   { id: 'life', title: 'LIFELAB', cat: 'PLAY', col: 'green', about: 'Cells that live by a rule, played as notes: Life, and fifty more.' },
@@ -221,6 +222,7 @@ function stopAll() {
   if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
+  if (root.S88WestDistributor) root.S88WestDistributor.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   runtime.solar.playing = false;
   runtime.gravity.playing = runtime.garden.playing = false;
@@ -242,7 +244,7 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: 'LABS', ids: ['drone', 'stellate-85', 'visuals'] },
+    { label: 'LABS', ids: ['drone', 'stellate-85', 'west-distributor', 'visuals'] },
     { label: 'PLAY STUDIOS', ids: ['solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
     { label: 'TAPE AND RACKS', ids: ['racks'] },
   ];
@@ -851,6 +853,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
+    if (id !== 'west-distributor' && root.S88WestDistributor) root.S88WestDistributor.stop();
     if (id !== 'room' && root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   } else {
     clearRafAndTimers();
@@ -861,6 +864,7 @@ function mountStudioStage(container, appId, host) {
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
+  else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);
   else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)
