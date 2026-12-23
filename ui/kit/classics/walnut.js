@@ -9,13 +9,13 @@ const FEET = ['LO', '32', '16', '8', '4', '2'].map((t, i) => [i / 5, t]), TENS =
 const WAVES = ['M0,3L3,-3L9,3', 'M0,3L4,-2L5.5,-3V3H9', 'M0,3L8,-3V3', 'M0,3V-3H4.5V3H9V-3', 'M0,3V-3H2.8V3H9', 'M0,3V-3H1.4V3H9'], BACK = 'M0,3V-3L8,3';
 const glyphs = (P, cx, cy, third) => WAVES.map((d, i) => { const a = (-135 + 54 * i) * Math.PI / 180, x = cx + 29 * Math.sin(a) - 4.5, y = cy - 28 * Math.cos(a); return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">${P.path(third && i === 1 ? BACK : d)}</g>`; }).join('');
 const title = (P, t, x, y) => P.word(t, x, y, { size: 7, track: 0.3 });
-root.S88Classics.define('walnut', {
+root.S88Classics.define('walnut', { face: 'geo',
   w: W, h: H, ink: 'rgba(240, 240, 236, 0.94)',
   body: P => P.plate(0, 0, W, H, WOOD, 'wood', 2, 'cl-body') + P.plate(22, 18, W - 44, 330, BLACK, 'satin', 4, 'cl-raised') + P.plate(22, 362, 232, 134, BLACK, 'satin', 8, 'cl-raised') + P.plate(262, 362, 796, 134, '#0c0c0d', 'satin', 6, 'cl-inset') + P.plate(1074, 408, 176, 42, '#c2c5c9', 'brushed', 5, 'cl-raised') + P.plate(22, 510, W - 44, 236, BLACK, 'satin', 9, 'cl-inset'),
   print: P => title(P, 'CONTROLLERS', 110, 40) + title(P, 'OSCILLATOR BANK', 368, 40) + title(P, 'MIXER', 640, 40) + title(P, 'MODIFIERS', 925, 40) + title(P, 'OUTPUT', 1185, 40) + P.word('ON', 640, 62, { size: 4.8 })
     + [198, 538, 742, 1104].map(x => P.line(x, 26, x, 340)).join('') + ['1', '2', '3'].map((n, i) => P.word('OSCILLATOR ' + n, 368, [R1, R2, R3][i] - (i ? 42 : 0) + (i ? 0 : -14), { size: 4.8 })).join('')
     + [R1, R2, R3].map((y, i) => glyphs(P, 480, y, i === 2)).join('') + P.word('FILTER CONTOUR', 955, R2 - 38, { size: 4.8 }) + P.word('LOUDNESS CONTOUR', 955, R3 - 38, { size: 4.8 }) + P.word('FILTER', 1010, R1 - 36, { size: 4.8 })
-    + `<g style="--pt-ink:#1d1e21">${P.word('WALNUT', 1162, 434, { size: 14, track: 0.32, wide: 1.1 })}</g>` + P.word('PITCH', 68, 490) + P.word('MOD', 126, 490),
+    + `<g style="--pt-ink:#1d1e21">${P.word('WALNUT', 1162, 434, { size: 15, track: 0.34, wide: 1.1, pen: 1.7 })}</g>` + P.word('PITCH', 68, 490) + P.word('MOD', 126, 490),
   controls: [
     tall('tune', 110, R1, 'TUNE', { nums: [[0, '-2'], [0.5, '0'], [1, '2']] }), tall('glide', 70, R2, 'GLIDE', { nums: TENS }), tall('mod_mix', 152, R2, 'MODULATION MIX', { nums: [[0, 'OSC 3'], [1, 'NOISE']] }), rock('osc_mod', 70, R3, 'OSC MOD', ORANGE), rock('free3', 152, R3, 'OSC 3 FREE', ORANGE),
     turn('range1', 262, R1, 'RANGE', FEET), turn('range2', 262, R2, 'RANGE', FEET), turn('range3', 262, R3, 'RANGE', FEET),

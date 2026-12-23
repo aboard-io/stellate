@@ -19,15 +19,15 @@ try {
   await p.click('[data-rc-act="case"]'); await p.fill('[data-rc-size="hp"]','60'); await p.locator('[data-rc-size="hp"]').press('Enter'); assert.equal((await g()).case.hp,60); await p.click('[data-rk-act="undo"]'); assert.equal((await g()).case.hp,84); await p.click('[data-rc-act="modules"]');
 
   // the drawer: found by a word, with its panel and what it takes; dragged to a place; clicked in where there is room
-  await p.fill('[data-rc-q]','ladder'); const card=p.locator('.rc-card').first(); assert.match(await card.textContent(),/LADDER/); await p.waitForFunction(()=>/11 HP/.test(document.querySelector('.rc-card .rc-facts').textContent));
+  await p.fill('[data-rc-q]','ladder'); const card=p.locator('.rc-card').first(); assert.match(await card.textContent(),/LADDER/); await p.waitForFunction(()=>/7 HP/.test(document.querySelector('.rc-card .rc-facts').textContent));
   const c=await card.boundingBox(), rail=await p.locator('.rc-rail').nth(1).boundingBox(), hp=rail.width/84; let n=await steps();
   await p.mouse.move(c.x+30,c.y+40); await p.mouse.down(); await p.mouse.move(c.x-100,c.y+90,{steps:4}); await p.mouse.move(rail.x+hp*24,rail.y+rail.height/2,{steps:6}); assert.equal(await p.locator('.rc-mark').count(),1,'where it will go'); await snap(p,'eurorack-drag-1280'); await p.mouse.up(); await p.waitForSelector('.rc-rail [data-rk-module="LADDER"]');
-  assert.deepEqual([(await place('LADDER')).row,(await place('LADDER')).x],[1,18]); assert.equal(await steps(),n+1); assert.match(await p.locator('[data-rc-use="1"]').textContent(),/HP 11 of 84/);
+  assert.deepEqual([(await place('LADDER')).row,(await place('LADDER')).x],[1,20]); assert.equal(await steps(),n+1); assert.match(await p.locator('[data-rc-use="1"]').textContent(),/HP 7 of 84/);
   await p.fill('[data-rc-q]','envelope'); await p.locator('.rc-card',{has:p.locator('b',{hasText:/^ENVELOPE$/})}).click(); await p.waitForSelector('.rc-rail [data-rk-module="ENVELOPE"]'); await busy(p);
 
   // moved along the rail by the mouse and by the keyboard
-  const t=await p.locator('[data-rk-title="LADDER"]').boundingBox(); await p.mouse.move(t.x+20,t.y+8); await p.mouse.down(); await p.mouse.move(t.x+20+hp*10,t.y+12,{steps:6}); await p.mouse.up(); assert.equal((await place("LADDER")).x,28);
-  await p.locator('[data-rk-title="LADDER"]').click(); await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal((await place("LADDER")).x,29); await p.keyboard.press('ArrowUp'); assert.equal((await place('LADDER')).row,0); assert.equal(await p.evaluate(()=>document.activeElement.dataset.rkTitle),'LADDER');
+  const t=await p.locator('[data-rk-title="LADDER"]').boundingBox(); await p.mouse.move(t.x+20,t.y+8); await p.mouse.down(); await p.mouse.move(t.x+20+hp*10,t.y+12,{steps:6}); await p.mouse.up(); assert.equal((await place("LADDER")).x,30);
+  await p.locator('[data-rk-title="LADDER"]').click(); await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal((await place("LADDER")).x,31); await p.keyboard.press('ArrowUp'); assert.equal((await place('LADDER')).row,0); assert.equal(await p.evaluate(()=>document.activeElement.dataset.rkTitle),'LADDER');
 
   // patched: the oscillator through the ladder, the envelope on its cutoff
   const jack=(m,n2)=>p.locator(`[data-rk-mod="${m}"]`).filter({has:p.locator('span',{hasText:new RegExp('^'+n2+'$')})}).first(), cord=async(a,b)=>{ await a.scrollIntoViewIfNeeded(); const x=await a.locator('i').boundingBox(); await p.mouse.move(x.x+x.width/2,x.y+x.height/2); await p.mouse.down(); const y=await b.locator('i').boundingBox(); await p.mouse.move((x.x+y.x)/2,(x.y+y.y)/2+20,{steps:3}); await p.mouse.move(y.x+y.width/2,y.y+y.height/2,{steps:5}); await p.mouse.up(); };

@@ -8,9 +8,9 @@
 use "west200"
 
 # THE 200 CABINET, four rows. Controllers: the 218 touch keys, two 281 quad function generators, the 248 arbitrary
-# function generator, the 230 detectors and the 280 envelope. Voltages: the 245 and 246 sequencers, the 266 source of
-# uncertainty, the 257 processor and the 256 CV mixer, with the 285 shifter and the 277 delay at the end. Sources: two 259
-# complex oscillators, the 261, two 258 dual oscillators, the 295 comb filter and the 212 dodecamodule. Shapers: two 292
+# function generator, the 230 detectors, the 280 envelope and the 266 source of uncertainty. Voltages: the 245 and 246
+# sequencers, the 257 processor and the 256 CV mixer, with the 285 shifter, the 277 delay and the 261 oscillator at the end.
+# Sources: two 259 complex oscillators, two 258 dual oscillators and the 212 dodecamodule. Shapers: the 295 comb filter, two 292
 # quad gates, the 291 (one filter, and the pair), the 296 spectral processor, the 207 mixer and the 227 interface.
 def cabinet200(r)
   let c = {}
@@ -20,23 +20,23 @@ def cabinet200(r)
   c.any = functions248(r, "248 ARBITRARY")
   c.det = detectors230(r, "230 DETECTORS")
   c.env = envelope280(r, "280 ENVELOPE", 0.01, 0.2, 0.6)
+  c.dice = uncertainty266(r, "266 UNCERTAINTY")
   row(r)
   c.seq = seq245(r, "245 SEQUENCER")
   c.long = seq246(r, "246 SEQUENCER")
-  c.dice = uncertainty266(r, "266 UNCERTAINTY")
   c.proc = processor257(r, "257 PROCESSOR")
   c.cvs = cvmixer256(r, "256 CV MIXER")
   c.shift = shifter285(r, "285 SHIFTER")
   c.dly = delay277(r, "277 DELAY")
+  c.cx3 = complex261(r, "261 COMPLEX")
   row(r)
   c.cx1 = complex259(r, "259 COMPLEX 1")
   c.cx2 = complex259(r, "259 COMPLEX 2")
-  c.cx3 = complex261(r, "261 COMPLEX")
   c.duo1 = osc258(r, "258 DUAL OSC 1")
   c.duo2 = osc258(r, "258 DUAL OSC 2")
-  c.comb = comb295(r, "295 COMB")
   c.dodeca = dodeca212(r, "212 DODECAMODULE")
   row(r)
+  c.comb = comb295(r, "295 COMB")
   c.lpg1 = gates292(r, "292 GATES 1")
   c.lpg2 = gates292(r, "292 GATES 2")
   c.filt = filter291(r, "291 FILTER")

@@ -19,7 +19,7 @@ const S = [
 ];
 const controls = [], jacks = [], ink = [], cut = [], step = s => s.step || C, wide = s => (s.w || s.cols.length) * step(s) + (s.cols.length === 2 ? 4 : 6);
 for (const s of S) {
-  const x0 = s.x, w = wide(s), mid = x0 + w / 2, at = i => x0 + 3 + step(s) * (i + 0.5); ink.push(P => P.word(s.t, mid, Y.title, { size: 6.4, track: 0.26 })); if (s.x > 22) cut.push(x0 - 3);
+  const x0 = s.x, w = wide(s), mid = x0 + w / 2, at = i => x0 + 3 + step(s) * (i + 0.5); ink.push(P => P.word(s.t, mid, Y.title, { size: 7, track: 0.2, face: 'stencil', pen: 1.3 })); if (s.x > 22) cut.push(x0 - 3);
   (s.across || []).forEach(([k, label], i) => { const y = [Y.a, Y.b, Y.c][i], lw = s.t === 'MIXER' || s.t === 'AMPLIFIER' ? w - 14 : w - 58; controls.push({ k, x: x0 + 7 + lw / 2, y, w: lw, as: 'across', cap: i ? WHITE : RED, label: '' }); ink.push(P => (lw > w - 20 ? P.word(label, mid, y + 19, { size: 4.6 }) : P.word(label, x0 + lw + 12, y + 2, { size: 4.4, anchor: 'start', track: 0.14 }))); });
   s.cols.forEach(([k, cap, jack, label, from], i) => { const x = at(i); if (k) controls.push({ k, x, y: Y.fader, as: 'fader', w: 28, h: 96, cap, label: '' }); if (jack) jacks.push({ k: jack.replace(/_in$/, ''), x, y: Y.jack, label, from }); if (jack && !k && from) ink.push(P => P.line(x, Y.jack - 10, x, Y.fader + 34)); });
   s.outs && s.outs.forEach(([o, label], i) => jacks.push({ o, x: x0 + 18 + 32 * i, y: Y.out, label }));
@@ -32,7 +32,7 @@ controls.push({ k: 'clocked', x: 950, y: 182, as: 'switch', cap: RED, label: 'CL
 jacks.push({ k: 'gate', x: 950, y: 222, label: 'GATE', from: 'the keys, or the clock' }, { k: 'trig', x: 983, y: 222, label: 'TRIG', from: KBD }, { o: 'adsr', x: 888, y: Y.out, label: 'ADSR' }, { o: 'ar', x: 922, y: Y.out, label: 'AR' });
 ink.push(P => P.word('ADSR', 934, 50, { size: 4.6 }) + P.word('AR', 903, 158, { size: 4.6 }) + P.word('CLOCK', 950, 204, { size: 4.2 }) + P.word('START', 983, 204, { size: 4.2 }) + P.word('SPRINGS', 1219, 240, { size: 4.2 }));
 // the lower case: noise, inverters, the lag, the sampler with its clock and switch
-const LY = 416, LJ = 480, low = (k, x, cap, jack, label, from) => { if (k) controls.push({ k, x, y: LY, as: 'fader', w: 28, h: 84, cap, label: '' }); if (jack) jacks.push({ k: jack, x, y: LJ, label, from }); }, out = (o, x, y, label) => jacks.push({ o, x, y, label }), name = (t, x) => ink.push(P => P.word(t, x, 362, { size: 5.8, track: 0.24 }));
+const LY = 416, LJ = 480, low = (k, x, cap, jack, label, from) => { if (k) controls.push({ k, x, y: LY, as: 'fader', w: 28, h: 84, cap, label: '' }); if (jack) jacks.push({ k: jack, x, y: LJ, label, from }); }, out = (o, x, y, label) => jacks.push({ o, x, y, label }), name = (t, x) => ink.push(P => P.word(t, x, 363, { size: 6.4, track: 0.18, face: 'stencil', pen: 1.2 }));
 name('KEYS', 206); out('keys', 206, 386, 'KEYS'); out('gate', 206, 433, 'GATE'); out('trigger', 206, LJ, 'TRIG');
 name('NOISE', 268); low('colour', 252, WHITE); low('noise', 284, WHITE); out('hiss', 268, LJ, 'NOISE'); ink.push(P => P.word('COLOUR', 251, 465, { size: 3.8 }) + P.word('LEVEL', 285, 465, { size: 3.8 }));
 name('INVERTERS', 432); low('inv_a', 326, BLUE, 'inv_a', '-10 V', '-10 volts'); low('inv_b', 357, BLUE, 'inv_b', 'KEYS', KBD); low(null, 388, 0, 'inv_c', 'IN'); low(null, 419, 0, 'inv_d', 'IN'); out('inv_1', 404, 400, 'OUT 1'); low('inv_e', 465, BLUE, 'inv_e', '+10 V', '+10 volts'); low(null, 496, 0, 'inv_f', 'IN'); out('inv_2', 496, 400, 'OUT 2');
@@ -43,11 +43,11 @@ ink.push(P => P.path('M782,406L793,432M782,474L793,448M842,436L856,408M842,444L8
 name('VOLUME', 918); low('volume', 918, RED);
 controls.push({ k: 'gain', x: 41, y: Y.fader, as: 'fader', w: 28, h: 96, cap: RED, label: '' });
 const grille = (P, x, y, w, h) => P.plate(x, y, w, h, '#1a1b1d', 'cloth', 3, 'cl-inset');
-root.S88Classics.define('fieldcase', {
+root.S88Classics.define('fieldcase', { face: 'din', pen: 0.7,
   w: W, h: H, ink: 'rgba(245, 243, 236, 0.95)',
   body: P => P.plate(0, 0, W, 528, DARK, 'wrinkle', 1, 'cl-body') + P.plate(12, 14, W - 24, 324, STEEL, 'satin', 4, 'cl-raised') + P.plate(12, 344, W - 24, 172, STEEL, 'satin', 9, 'cl-raised') + grille(P, 24, 356, 150, 148) + grille(P, 962, 356, 150, 148) + P.plate(0, 536, W, 180, DARK, 'wrinkle', 6, 'cl-body') + P.plate(12, 548, W - 24, 156, STEEL, 'satin', 2, 'cl-raised')
     + P.screw(20, 22, 0) + P.screw(W - 20, 22, 1) + P.screw(20, 330, 2) + P.screw(W - 20, 330, 3) + P.screw(20, 556, 1) + P.screw(W - 20, 556, 2),
-  print: P => ink.map(f => f(P)).join('') + cut.map(x => P.line(x, 26, x, 326)).join('') + [231, 305, 523, 594, 748, 886, 950].map(x => P.line(x, 354, x, 506)).join('') + P.word('FIELD CASE', 1180, 432, { size: 11, track: 0.3, wide: 1.1 }) + P.word('A CORD TAKES THE PLACE OF WHAT IS IN THE BOX', 1180, 450, { size: 3.4, track: 0.12 }) + P.word('BEND', 60, 694, { size: 4.8 }),
+  print: P => ink.map(f => f(P)).join('') + cut.map(x => P.line(x, 26, x, 326)).join('') + [231, 305, 523, 594, 748, 886, 950].map(x => P.line(x, 354, x, 506)).join('') + P.word('FIELD CASE', 1180, 434, { size: 14, track: 0.16, wide: 1.1, face: 'stencil', pen: 2.4 }) + P.word('A CORD TAKES THE PLACE OF WHAT IS IN THE BOX', 1180, 450, { size: 3.4, track: 0.12 }) + P.word('BEND', 60, 694, { size: 4.8 }),
   controls: [...controls, ...[['glide', 'GLIDE', 128], ['tune', 'TUNE', 178], ['interval', 'INTERVAL', 228]].map(([k, label, x]) => ({ k, x, y: 612, r: 15, model: 'tall', cap: WHITE, label, w: 50 }))],
   jacks,
   wheels: [{ k: 'bend', x: 60, y: 622, back: true, name: 'pitch wheel' }],

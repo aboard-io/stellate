@@ -41,21 +41,20 @@
 /* the racks' panels (ui/kit/rack-dress.js): what is printed on them, and the lamps */
 .rkp-back circle { fill: none; stroke-width: 1px; }
 .rkp-back rect { fill: var(--ink); }
-.pt-ink .rkp-out path { stroke: var(--paper); stroke-width: 0.8px; }
+.pt-ink .rkp-out path { stroke: var(--paper); }
 .pt-ink .rkp-fine { stroke-width: 0.6px; opacity: 0.75; }
-.pt-ink .rkp-name { stroke-width: 0.95px; }
-.pt-ink .rkp-far { display: none; stroke-width: 1.7px; }
+.pt-ink .rkp-far { display: none; }
 .rkp-stripe { position: absolute; left: 0; right: 0; top: 30px; height: 2.4px; background: var(--stripe); }
 /* from far off: the names large, a thicker pen, and nothing that would only be grain */
 .is-small .rkp-name { display: none; }
 .is-small .rkp-far { display: block; }
 .is-small .rk-mod .pt-ink path { stroke-width: 0.95px; }
-.is-small .rk-mod .pt-ink .rkp-far { stroke-width: 1.8px; }
+.is-small .rk-mod .pt-ink .rkp-far { stroke-width: var(--w); }
 .is-tiny .rk-mod .pt-ink path:not(.rkp-far) { display: none; }
 
 .rkf-lamps { position: absolute; left: calc(50% - 25px); top: 6px; display: grid; gap: 2px; pointer-events: auto; }
 .rk-row > span > .rkf-lamps { left: -4px; top: 50%; transform: translateY(-50%); }
-.rk-cell:not(.is-jack) > .rkf-lamps { left: 2px; top: 5px; }
+.rk-cell:not(.is-jack) > .rkf-lamps { left: calc(50% - 24px); top: 5px; }
 /* one that cannot be known here has a line across it */
 .rkf-lamp.is-blind::after { opacity: 1; width: 7px; height: 1.2px; margin: -0.6px -3.5px; background: #b4b4b4; }
 .rkf-col { position: absolute; top: -2px; height: 12px; font-weight: 400; line-height: 12px; text-align: center; }

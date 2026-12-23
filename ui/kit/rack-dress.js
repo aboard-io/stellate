@@ -28,6 +28,9 @@ const KIN = {
   west: { jack: 'banana', sw: 'bat', line: '' }, euro: { jack: 'small', sw: 'bat', line: '' },
 };
 const kin = m => (m.euro != null ? 'euro' : F().styleOf(m)), CASES = { cabinet: 'wood', west: 'wood', east: 'cloth', euro: 'wood' };
+// each family's lettering (ui/kit/lettering.js); a case's modules come from many makers, so theirs goes by the drawer's group they are in
+const LETTERS = { cabinet: 'geo', west: 'low', east: 'square', euro: 'din' }, MAKERS = { FILTER: 'square', SEQUENCE: 'square', RANDOM: 'low', MODEL: 'slab', YOURS: 'slab', SHAPE: 'geo' };
+const letters = m => (m.euro != null && MAKERS[m.euro]) || LETTERS[kin(m)];
 const dark = c => PT().light(c) < 0.2;
 /** a knob's model and its colour */
 function knobOf(m, name, look) {
@@ -38,18 +41,19 @@ function knobOf(m, name, look) {
 const capOf = (m, name, look) => { const own = kin(m), c = own === 'east' ? look.cap : F().tint(m, name), night = dark(look.plate); return own !== 'cabinet' ? c : night && c === F().COLOURS.black ? '#8f949b' : !night && c === F().COLOURS.white ? BLACK : c; };
 
 // ======================================================================= the lettering
-const SETS = [[NAME, 0.26, 1], [NAME, 0.18, 0.94], [4.9, 0.14, 0.86], [4.6, 0.12, 0.78], [4.2, 0.1, 0.7]];
-const wide = (t, [size, track, w]) => T().draw(t, { size, track, wide: w }).w, fit = (t, w, sets = SETS) => sets.find(s => wide(t, s) <= w) || sets[sets.length - 1];
+const SETS = [[NAME, 0.26, 1], [NAME, 0.2, 0.96], [4.7, 0.18, 0.94], [4.3, 0.16, 0.92], [4, 0.14, 0.88], [3.7, 0.1, 0.82], [3.4, 0.1, 0.76]];
+let least = 0; // (a panel's names are all of one size, the largest that most of them fit in)
+const wide = (t, [size, track, w]) => T().draw(t, { size, track, wide: w }).w, fit = (t, w, sets = SETS) => sets.find((s, i) => (sets !== SETS || i >= least) && wide(t, s) <= w) || sets[sets.length - 1];
 /** a word printed at X, Y, no wider than W */
 const word = (t, x, y, w, o = {}) => { const [size, track, wd] = fit(t, w, o.sets); return PT().print(t, { x, y, size, track, wide: wd, anchor: o.anchor || 'middle', turn: o.turn }); };
 /** a name in one line or, where that is larger, two: [[line, y], ...] and how it is set */
 function lines(name, w, high, sizes) {
   const cuts = [[name]], s = name.split(' '); for (let i = 1; i < s.length; ++i) cuts.push([s.slice(0, i).join(' '), s.slice(i).join(' ')]);
   let best = null; for (const c of cuts) for (const set of sizes) { if (c.length * set[0] * 1.45 - set[0] * 0.45 > high || c.some(t => wide(t, set) > w)) continue; if (!best || set[0] > best.set[0] * (c.length > best.list.length ? 1.12 : 1)) best = { list: c, set }; break; }
-  return best || { list: [name], set: [Math.max(3, sizes[sizes.length - 1][0] * w / wide(name, sizes[sizes.length - 1])), 0.1, 0.8] };
+  if (best) return best; let set = [4.6, 0.12, 0.88]; while (set[0] > 3 && wide(name, set) > w) set = [set[0] - 0.2, 0.1, 0.84]; return { list: [name], set };
 }
-const TITLE = [[7, 0.32, 1], [6.4, 0.26, 1], [5.8, 0.2, 1], [5.2, 0.16, 0.95], [4.8, 0.12, 0.88]], FAR = [15, 13.5, 12, 11, 10, 9, 8, 7, 6].map(s => [s, 0.16, 0.92]);
-const titled = (name, w, mid, high, sizes, cls = '') => { const q = lines(name, w, high, sizes), [size, track, wd] = q.set, step = size * 1.45; return q.list.map((t, i) => `<path${cls} data-t="${esc(t)}" d="${PT().say(t, { x: w / 2 + 3, y: mid + size / 2 + (i - (q.list.length - 1) / 2) * step, size, track, wide: wd, anchor: 'middle' })}"/>`).join(''); };
+const TITLE = [[7, 0.3, 1], [6.4, 0.24, 1], [5.8, 0.2, 1], [5.2, 0.18, 0.96]], FAR = [15, 13.5, 12, 11, 10, 9, 8, 7, 6].map(s => [s, 0.16, 0.92]);
+const titled = (name, w, mid, high, sizes, cls = '') => { const heavy = T().FACES[T().now()].name / 7, T0 = q0 => Math.max(0.7, q0 * heavy), q = lines(name, w, high, sizes), [size, track, wd] = q.set, step = size * 1.45, pen = f(Math.min(2.6, T0(size))); return q.list.map((t, i) => `<path${cls} data-t="${esc(t)}" d="${PT().say(t, { x: w / 2 + 3, y: mid + size / 2 + (i - (q.list.length - 1) / 2) * step, size, track, wide: wd, anchor: 'middle', pen })}" style="--w:${pen}px"/>`).join(''); };
 
 // ======================================================================= the controls
 /** a control in its room, W by H; BARE in a table, where its row and column name it */
@@ -58,9 +62,9 @@ function control(m, p, w, h, o, bare) {
   if (d.kind === 'switch') { const on = k.value >= 0.5, r = 17; return HW().renderToggleHtml({ part: true, model: KIN[own].sw, on, bare, label: p.name, name, tip: name + ': ' + (on ? 'on' : 'off'), cap: capOf(m, k.name, look), w, h, k: bare ? Math.min(1, h / 32) : 1, cls: 'rk-sw', set, attrs, ...(!bare && h > 50 ? { y: PT().middle(r, h), low: PT().under(r, h) } : {}) }); }
   const v = k.value * d.scale, q = { part: true, size: p.size || 'sm', label: bare ? '' : p.name, name, min: d.min, max: d.max, step: d.step, value: v, def: v, unit: d.unit, curve: d.curve, stepped: !!d.names, valueText: o.reading(v, d), attrs, w, h, set, bare, line: look.line || (dark(look.plate) ? '#ffb800' : '') };
   if (d.kind === 'slider') return HW().renderSliderHtml({ ...q, cap: capOf(m, k.name, look) });
-  if (d.kind === 'choice') return HW().renderKnobHtml({ ...q, model: 'selector', cap: BLACK, now: !bare || h > 46, r: Math.min(13, (w - 13) / 2, (h - (bare ? 13 : 33)) / 2) });
-  const big = p.size === 'lg', r = bare ? Math.min(15, (w - 13) / 2, (h - 13) / 2) : big ? 29 : p.size === 'md' ? Math.min(22, (w - 12) / 2) : Math.min(18, (w - 16) / 2), [model, cap] = knobOf(m, k.name, look);
-  const at = u => F().short(HW().valueAt(u, d.min, d.max, d.curve), d.unit), ends = [[0, at(0)], [1, at(1)]], nums = d.names || bare ? null : big ? [0, 1, 2, 3, 4, 5, 6].map(i => [i / 6, at(i / 6)]) : own !== 'euro' && r < 20 && ends.every(e => e[1].length < 4) ? ends : null;
+  if (d.kind === 'choice') return HW().renderKnobHtml({ ...q, model: 'selector', cap: BLACK, now: !bare || h > 46, r: bare ? Math.min(13, (w - 13) / 2, (h - 13) / 2) : Math.min(p.r || 13, (h - 32) / 2) });
+  const big = p.size === 'lg', r = bare ? Math.min(15, (w - 13) / 2, (h - 13) / 2) : p.r || 15, [model, cap] = knobOf(m, k.name, look);
+  const at = u => F().short(HW().valueAt(u, d.min, d.max, d.curve), d.unit), ends = [[0, at(0)], [1, at(1)]], nums = d.names || bare ? null : big ? [0, 1, 2, 3, 4, 5, 6].map(i => [i / 6, at(i / 6)]) : ends.every(e => e[1].length < 5) && w / 2 > 0.72 * (r + 9.4) + 9 && wide(p.name, set) / 2 < 0.7 * (r + 9.4) - 1 ? ends : null;
   return HW().renderKnobHtml({ ...q, model, cap, r, nums });
 }
 function jackIn(m, j) {
@@ -73,8 +77,10 @@ function plugs(host, list) {
 }
 
 // ======================================================================= a panel
-function html(m, L, o) {
+const html = (m, L, o) => T().use(letters(m), () => panel(m, L, o));
+function panel(m, L, o) {
   const own = kin(m), look = o.look, W = L.w, H = L.h, at = o.at || 0, face = F(), ink = [], fine = [], back = [], out = [], px = f;
+  least = 0; const need = L.cells.map(c => SETS.indexOf(fit(c.part.name, c.w - (c.part.jack ? 5 : 2)))).sort((a, b) => a - b); least = Math.min(3, need[Math.floor(need.length * 0.85)] || 0);
   const line = (x0, y0, x1, y1) => fine.push(`M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}`), ring = (x, y, r, c) => back.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" style="stroke:${c}"/>`);
   /** what is printed round a jack: its name, an output's on a patch of ink, and in a case a ring in the colour of what it carries */
   const jackInk = (j, x, y, w, name) => {
@@ -85,8 +91,8 @@ function html(m, L, o) {
   };
   // ---- the tables
   const tables = L.tables.map(t => {
-    const x0 = t.x + t.gutter; let s = `<div class="rk-table" style="left:${px(t.x)}px;width:${px(t.w)}px"><div class="rk-cols">`;
-    t.cols.forEach((c, i) => { const x = x0 + t.cw * (i + 0.5); ink.push(word(String(c), x, BODY + 6.6, t.cw, { sets: [[5, 0.2, 1]] })); s += `<b class="rkf-col" style="left:${px(t.gutter + t.cw * i)}px;width:${t.cw}px"><u>${esc(c)}</u>${t.staged ? o.lamps('STAGE ' + c) : ''}</b>`; });
+    const x0 = t.x + t.gutter; let s = `<div class="rk-table" style="left:${px(t.x)}px;width:${px(t.w)}px"><div class="rk-cols" style="top:${px(t.y)}px">`;
+    t.cols.forEach((c, i) => { const x = x0 + t.cw * (i + 0.5); ink.push(word(String(c), x, BODY + t.y + 6.6, t.cw, { sets: [[5, 0.2, 1]] })); s += `<b class="rkf-col" style="left:${px(t.gutter + t.cw * i)}px;width:${t.cw}px"><u>${esc(c)}</u>${t.staged ? o.lamps('STAGE ' + c) : ''}</b>`; });
     s += '</div>';
     for (const r of t.rows) {
       const y = BODY + r.y, d = r.kind === 'slider' && r.cells.find(Boolean).dial;
@@ -97,8 +103,8 @@ function html(m, L, o) {
   }).join('');
   // ---- the rest
   const cells = L.cells.map(c => {
-    const p = c.part, x = c.x + c.w / 2, y = BODY + c.y; if (p.jack) { jackInk(p.jack, x, y + 10.5, c.w, p.name); const s = face.signOf(m, p.name); if (s) ink.push(`<path d="${s}" transform="translate(${f(x + 11.5)} ${f(y + 6)}) scale(0.86)"/>`); }
-    else if (c.kind === 'slider' && !p.dial.names && own !== 'euro') for (const [v, dy] of [[p.dial.max, 8.5], [p.dial.min, c.h - 14]]) ink.push(PT().print(face.short(v, p.dial.unit), { x: x + 10.6, y: y + dy, size: TINY, track: 0.12 }));
+    const p = c.part, x = c.x + c.w / 2, y = BODY + c.y; if (p.jack) { jackInk(p.jack, x, y + 10.5, c.w, p.name); const s = face.signOf(m, p.name); if (s && c.w > 38) ink.push(`<path d="${s}" transform="translate(${f(x + 11.5)} ${f(y + 6)}) scale(0.86)"/>`); }
+    else if (c.kind === 'slider' && !p.dial.names && own !== 'euro') if (c.w > 48) for (const [v, dy] of [[p.dial.max, 8.5], [p.dial.min, c.h - 14]]) ink.push(PT().print(face.short(v, p.dial.unit), { x: x + 12.4, y: y + dy, size: TINY, track: 0.12 }));
     return `<div class="rk-cell is-${c.kind}${p.size && p.size !== 'sm' ? ' is-' + p.size : ''}" style="left:${px(c.x)}px;top:${px(c.y)}px;width:${c.w}px;height:${c.h}px">${p.jack ? o.jack(p.jack, p.name) : control(m, p, c.w, c.h - (c.kind === 'slider' ? 2 : 0), o)}${o.lamps(p.name)}</div>`;
   }).join('');
   // ---- the sections: a word with a line either side of it, or a line
@@ -113,7 +119,7 @@ function html(m, L, o) {
   if (m.name) { ink.push(titled(m.name, W - 6, 18.6, 19, TITLE, ' class="rkp-name"'), titled(m.name, W - 6, 16.4, 28, FAR, ' class="rkp-far"')); if (!o.stripe) line(5, HEAD, W - 5, HEAD); }
   const y1 = H - (own === 'euro' ? 5 : 6), screws = (W < 40 ? [[W / 2, 6], [W / 2, y1]] : [[7.5, 6], [W - 7.5, 6], [7.5, y1], [W - 7.5, y1]]).map(([x, y], i) => PT().screw(x, y, at * 3 + i * 5, 0.72)).join('');
   const finish = look.metal || 'satin';
-  return `<section class="rk-mod is-${own} ${PT().metal(finish)}${dark(look.plate) ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${W}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--paper:${look.plate};${o.stripe ? `--stripe:${o.stripe};` : ''}">${o.stripe ? '<b class="rkp-stripe"></b>' : ''}${screws}`
+  return `<section class="rk-mod is-${own} ${PT().metal(finish)}${dark(look.plate) ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" data-face="${letters(m)}" style="width:${W}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--pt-pen:${T().pen(letters(m))}px;--paper:${look.plate};${o.stripe ? `--stripe:${o.stripe};` : ''}">${o.stripe ? '<b class="rkp-stripe"></b>' : ''}${screws}`
     + `<svg class="pt-ink rkp-ink" aria-hidden="true"><g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`
     + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div></section>`;
 }
@@ -123,5 +129,5 @@ const CORDS = { audio: '#d8382c', cv: '#eeae22', pulse: '#3b82f0', joint: '#b07a
 const hides = look => (/^#[0-9a-f]{6}$/i.test(look.plate || '') ? Object.keys(CORDS).filter(k => near(look.plate, CORDS[k])).map(k => ' hides-' + k).join('') : '');
 /** the case: wood, or cloth, in the look's own colour */
 function box(own, look, soft) { const of = soft ? 'cloth' : CASES[own]; PT().metal(of); if (own === 'euro') PT().metal('rail'); return { cls: `is-cased is-${of}${hides(look)}`, style: `--case:${soft ? `color-mix(in srgb, ${look.case || '#5a3822'} 58%, #17120f)` : look.case || '#5a3822'};` }; }
-root.S88RackDress = { CORDS, kin, html, jackIn, plugs, box, dark, knobOf, capOf };
+root.S88RackDress = { CORDS, kin, html, jackIn, plugs, box, dark, knobOf, capOf, letters };
 })(typeof window !== 'undefined' ? window : globalThis);

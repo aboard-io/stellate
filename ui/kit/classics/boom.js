@@ -14,10 +14,10 @@ for (const [k, name, wide, own] of COLS) {
   voices.push({ k, name: def.voices[k][0], x: mid, y: 264, cap: '#d8d3c6' }); x += w;
 }
 controls.push({ k: 'LEVEL', voice: 'ACCENT', x: X0 + COL / 2, y: 98, r: 13, model: 'ribs', cap: LEVEL, label: 'LEVEL', w: 58 }); voices.push({ k: -1, name: 'ACCENT', x: X0 + COL / 2, y: 264, cap: LEVEL });
-root.S88Classics.define('boom', {
+root.S88Classics.define('boom', { face: 'square',
   w: W, h: H, ink: INK, controls, voices,
   body: P => P.plate(0, 0, W, H, CASE, 'satin', 2, 'cl-body') + P.plate(20, 48, W - 40, 236, '#26282c', 'satin', 7, 'cl-inset'),
-  print: P => P.word('BOOM MACHINE', 30, 32, { size: 12, track: 0.3, anchor: 'start', wide: 1.15 }) + `<g style="--pt-ink:${ORANGE}">${P.word('SIXTEEN VOICES', W - 30, 32, { size: 5, anchor: 'end' })}</g>`
+  print: P => P.word('BOOM MACHINE', 30, 34, { size: 14, track: 0.34, anchor: 'start', wide: 1.12, pen: 2.2 }) + `<g style="--pt-ink:${ORANGE}">${P.word('SIXTEEN VOICES', W - 30, 32, { size: 5, anchor: 'end' })}</g>`
     + at.map(([a, w, name, mid]) => { const n = name.split(' '), wide = w > COL; return P.line(a, 56, a, 276) + (wide || n.length < 2 ? P.word(name, mid, wide ? 68 : 71, { size: 5 }) : P.word(n[0], mid, 65, { size: 5 }) + P.word(n[1], mid, 74, { size: 5 })); }).join('') + P.word('ACCENT', X0 + COL / 2, 71, { size: 5 }),
   drums: { x: 20, y: 290, left: 238, col: 57, row: 9, order: COLS.map(c => c[0]), colours: ['#cf3a2a', '#e8802c', '#e9c53c', '#ebe7dc'], ink: { on: '#ff7a3a', accent: '#ffd23f', off: '#4a4d54' }, caps: { on: '#ff8a3c', off: '#8d8f94' } },
 });
