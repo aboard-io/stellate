@@ -19,12 +19,7 @@ inline float lk(double ms) { return ms > 1e-20 ? float(-0.691 + 10 * s88m::log10
 void Master::prepare(double rate) {
     sr = rate;
     lookahead = std::clamp(int(std::lround(sr * 0.001)), 8, MAX_LA);
-    for (int p = 1; p <= 3; ++p)
-        for (int j = 0; j < 2 * TP_HALF; ++j) {
-            const double t = j - (TP_HALF - 1) - p / 4.0;
-            const double w = 0.5 + 0.5 * s88m::cos(PI * t / (TP_HALF + 0.5)); // Hann
-            tpTaps[p - 1][j] = float((std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI * t) / (PI * t)) * w);
-        }
+    tpTaps = &TruePeak::taps();
     relK = 1 - s88m::exp(-1 / (0.1 * sr));
     dcK = float(1 - s88m::exp(-2 * PI * 5 / sr));
     const double att[3] = { 0.03, 0.015, 0.008 }, rel[3] = { 0.25, 0.18, 0.12 };
@@ -52,14 +47,13 @@ void Master::reset() {
     eq.reset();
     cLR = cLL = cRR = 0;
     for (int k = 0; k < 2; ++k) { lo1[k].reset(); mhi1[k].reset(); }
-    hw = 0;
     sinceLow = 1 << 20;
     for (int b = 0; b < 3; ++b) glueEnv[b] = glueGr[b] = 0;
     for (int c = 0; c < 2; ++c) {
         tapeU1[c] = dcY[c] = 0;
         err[c][0] = err[c][1] = 0;
-        for (auto& h : hist[c]) h = 0;
-        for (auto& h : oHist[c]) h = 0;
+        hist[c].reset();
+        oHist[c].reset();
         for (auto& d : dly[c]) d = 0;
     }
     for (auto& q : minQ) q = 1;
@@ -75,19 +69,6 @@ void Master::reset() {
     for (auto& h : hops) h = 0;
     hopW = hopsSeen = 0;
     for (auto& h : histCount) h = 0;
-}
-
-float Master::interPeak(const float* w) const { // the three points between w[TP_HALF - 1] and w[TP_HALF], the largest
-    float a[4] = {}, b[4] = {}, c[4] = {}; // four running sums a phase, so the multiplies run side by side
-    for (int j = 0; j < 2 * TP_HALF; j += 4)
-        for (int q = 0; q < 4; ++q) {
-            const float x = w[j + q];
-            a[q] += x * tpTaps[0][j + q];
-            b[q] += x * tpTaps[1][j + q];
-            c[q] += x * tpTaps[2][j + q];
-        }
-    const float ya = (a[0] + a[1]) + (a[2] + a[3]), yb = (b[0] + b[1]) + (b[2] + b[3]), yc = (c[0] + c[1]) + (c[2] + c[3]);
-    return std::max(std::fabs(ya), std::max(std::fabs(yb), std::fabs(yc)));
 }
 
 void Master::process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st) {
@@ -178,12 +159,12 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
     } else for (auto& g : st.glueGr) g = 0;
     // ---------------------------------------------------------------- the true-peak limiter
     const float ceil = m.limiter ? s88m::pow(10.f, clampf(m.ceiling, -12, 0) / 20) : 1e9f;
-    const int DL = MAX_LA + 2 * TP_HALF, delay = latency(), H = 2 * TP_HALF;
+    const int DL = MAX_LA + 2 * TP_HALF, delay = latency();
     float bpk = 0;
     for (int i = 0; i < n; ++i) bpk = std::max(bpk, std::max(std::fabs(L[i]), std::fabs(R[i])));
     // (and the block before's last samples, which this one's first windows still judge: a burst cut short went by unseen)
     float seen = bpk;
-    for (int c = 0; c < 2; ++c) for (int j = 0; j < H; ++j) seen = std::max(seen, std::fabs(hist[c][j]));
+    for (auto& h : hist) seen = std::max(seen, h.loudest());
     // switched on over a loud sound: what already waits in the lookahead is held down from here on
     if (m.limiter && !limWas) {
         float waiting = 0;
@@ -195,23 +176,17 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         }
     }
     limWas = m.limiter != 0;
-    const bool easy = seen < ceil * 0.5f; // 6 dB under the ceiling: no peak between the samples can reach it
+    const bool easy = seen * tpTaps->most < ceil; // no peak between samples as low as these can reach it, whatever they do
     float gMin = 1;
     for (int i = 0; i < n; ++i) {
         float pk = 0;
         const float in[2] = { L[i], R[i] };
         for (int c = 0; c < 2; ++c) {
-            float* h = hist[c]; // a ring written twice, so the last H samples are always h[hw + 1 .. hw + H]
-            h[hw] = h[hw + H] = in[c];
-            const float* w = h + hw + 1;
-            // between two samples well under the ceiling no peak reaches it: interpolate only near it
-            if (!easy && std::max(std::fabs(w[TP_HALF - 1]), std::fabs(w[TP_HALF])) > ceil * 0.7f) {
-                pk = std::max(pk, std::fabs(w[TP_HALF - 1]));
-                pk = std::max(pk, interPeak(w));
-            }
+            const float* w = hist[c].push(in[c]);
+            // (every pair of samples: a bright, loud sound peaks well over the ceiling between two samples well under it)
+            if (!easy) pk = std::max(pk, std::max(std::fabs(w[TP_HALF - 1]), TruePeak::between(*tpTaps, w)));
             dly[c][dw] = in[c];
         }
-        if (++hw >= H) hw = 0;
         const float t = pk > ceil ? ceil / pk : 1.f;
         minQ[qw] = t;
         if (++qw >= lookahead) qw = 0;
@@ -293,17 +268,14 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         const float in[2] = { L[i], R[i] };
         double e = 0;
         for (int c = 0; c < 2; ++c) {
-            float* h = oHist[c];
-            h[ohw] = h[ohw + H] = in[c];
-            const float* w = h + ohw + 1;
+            const float* w = oHist[c].push(in[c]);
             tp = std::max(tp, std::fabs(in[c]));
             // the output's interpolated peaks, where they could beat the loudest so far (a meter, not the limiter)
             if (std::max(std::fabs(w[TP_HALF - 1]), std::fabs(w[TP_HALF])) * 1.4f > std::max(tp, tpBins[tpBin]))
-                tp = std::max(tp, interPeak(w));
+                tp = std::max(tp, TruePeak::between(*tpTaps, w));
             const double k = kHp.run(kShelf.run(in[c], c), c);
             e += k * k;
         }
-        if (++ohw >= H) ohw = 0;
         kE += e;
         if (++kN >= hop) {
             hops[hopW] = kE / hop;
