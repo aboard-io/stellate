@@ -221,6 +221,7 @@
     "net-units.js",
     "rack-net.js",
     "racks.js",
+    "drum-machines.js",
     "hosts.js",
     "host-studios.js",
     "png.js",

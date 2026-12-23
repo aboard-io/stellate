@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {chromium, studio} from './site.mjs';
 
 const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-const LINES=['silverfish'].filter(x=>!only||x===only);
+const LINES=['silverfish'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit']].filter(x=>!only||x[0]===only);
 try {
   const p=await browser.newPage({viewport:{width:1400,height:1000}}), errors=[], got=[]; p.on('pageerror',e=>errors.push(e.message)); p.on('request',r=>{ if (/parts\/cl-/.test(r.url())) got.push(r.url()); }); p.setDefaultTimeout(20000);
   const shot=async n=>{ if (pics) await p.screenshot({path:join(pics,n+'.png')}); }, ready=()=>p.waitForFunction(()=>window.S88SplHome&&S88SplHome.ui.ready&&S88Web.masterScope);
@@ -34,6 +34,27 @@ try {
     await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('.cl-run.is-lit')); await shot(id+'-plays'); await p.evaluate(()=>S88SplHome.act({do:'stop'}));
     await p.evaluate(()=>S88Doc.dispatch([S88Ops.set(['tracks',0,'patterns',0,'notes'],[S88.note({s:3,n:40,l:1,v:100})])],{label:'ELSEWHERE'})); await p.waitForFunction(()=>document.querySelectorAll('.cl-pitch.is-note').length===1);
     const names=await p.evaluate(()=>[...document.querySelectorAll('.cl-face button, .cl-face [role=slider]')].filter(e=>!(e.getAttribute('aria-label')||'').trim()).length); assert.equal(names,0,id+' every control has a name');
+    await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500); await shot(id+'-390'); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' fits a phone'); await p.setViewportSize({width:1400,height:1000});
+  }
+  // the drum machines: a kit on a DRUMS track, its knobs the pads' own numbers, its steps the pattern's notes
+  for (const [id,kit] of DRUMS) {
+    await p.evaluate(async name=>{ S88SplHome.act({do:'close_instrument'}); const k=(await fetch('presets/kits.json').then(r=>r.json())).find(x=>x.name===name), s=JSON.parse(JSON.stringify(S88.song)), t=S88.newTrack(0,{name,mode:3,level:80,kit:k.kit.map(S88.patch)}); s.tracks=[t]; s.scenes=s.scenes.map(x=>({...x,pats:[0]})); S88Doc.load(s); S88SplHome.act({do:'open_instrument',track:0}); },kit);
+    await p.waitForSelector('.cl-'+id+' .hw-ctl'); await p.waitForTimeout(700); await p.click('.kw-tools [title="Fills the page"]'); await p.waitForTimeout(400);
+    const hits=()=>p.evaluate(()=>S88.song.tracks[0].patterns[0].notes.map(q=>q.n+'@'+q.s+(q.a?'!':'')+(q.r>1?'x'+q.r:'')).join(' ')), step=i=>p.locator(`[data-cl-step="${i}"]`), tone=()=>p.evaluate(()=>S88.song.tracks[0].kit[0].ops[0].env.d);
+    assert.equal(await p.evaluate(()=>S88HostWindow.nameOn(0)),await p.evaluate(x=>S88DrumMachines.defs[x].name,id));
+    // a knob
+    const was=await tone(), n=await depth(), b=await p.locator('[data-rk-node="KICK"][data-rk-param="DECAY"] .pt-hit').boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(500);
+    assert(await tone()>was*1.1,id+' kick longer'); assert.equal(await depth(),n+1,id+' one undo step'); await undo(); assert.equal(await tone(),was); await p.waitForTimeout(100);
+    // steps: pressed, drawn across, by another voice, accented all together and alone, by key
+    await step(0).click(); await step(4).click(); assert.equal(await hits(),'0@0 0@4'); await step(4).click(); assert.equal(await hits(),'0@0',id+' and off again');
+    const m0=await step(8).boundingBox(), m1=await step(11).boundingBox(), d0=await depth(); await p.mouse.move(m0.x+m0.width/2,m0.y+m0.height/2); await p.mouse.down(); await p.mouse.move(m1.x+m1.width/2,m1.y+m1.height/2,{steps:20}); await p.mouse.up(); assert.equal(await hits(),'0@0 0@8 0@9 0@10 0@11',id+' drawn across'); assert.equal(await depth(),d0+1,id+' one step back'); await undo(); await p.waitForTimeout(100);
+    await p.click('[data-cl-voice="9"]'); await step(0).click(); assert.equal(await hits(),'0@0 9@0',id+' another voice'); await p.click('[data-cl-voice="-1"]'); await step(0).click(); assert.equal(await hits(),'0@0! 9@0!',id+' the step accented'); await step(6).click(); await p.click('[data-cl-voice="1"]'); await step(6).click(); assert.equal(await hits(),'0@0! 9@0! 1@6!',id+' an accent waits for its note');
+    await step(6).focus(); await p.keyboard.press('a'); assert.equal(await hits(),'0@0! 9@0! 1@6',id+' a: its accent off'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space'); assert.equal(await hits(),'0@0! 9@0! 1@6 1@7',id+' by key'); await shot(id);
+    // the window: a press in a voice's row is that voice's step
+    const map=await p.locator('[data-cl-map]').boundingBox(), at=await p.evaluate(()=>{ const s=S88Classics.defs[document.querySelector('.cl-face').className.match(/cl-(\w+)$/)[1]].drums; return {x:s.left+s.col*2.5,y:17+s.row*1.5,k:s.order[1],w:parseFloat(document.querySelector('[data-cl-map]').style.width)}; }), z=map.width/at.w; await p.mouse.click(map.x+at.x*z,map.y+at.y*z); assert((await hits()).split(' ').includes(at.k+'@2'),id+' the window '+await hits());
+    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('[data-cl-head]').getAttribute('visibility')==='visible'); await shot(id+'-plays'); await p.evaluate(()=>S88SplHome.act({do:'stop'}));
+    await p.evaluate(()=>S88Doc.dispatch([S88Ops.set(['tracks',0,'patterns',0,'notes'],[S88.note({s:3,n:1,l:1,v:100})])],{label:'ELSEWHERE'})); await p.waitForFunction(()=>[...document.querySelectorAll('.cl-pad.is-on')].map(b=>b.dataset.clStep).join()==='3');
+    assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.cl-face button, .cl-face [role=slider]')].filter(e=>!(e.getAttribute('aria-label')||'').trim()).length),0,id+' every control has a name');
     await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500); await shot(id+'-390'); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' fits a phone'); await p.setViewportSize({width:1400,height:1000});
   }
   assert.deepEqual(errors,[]); console.log('classics on their panels: OK');

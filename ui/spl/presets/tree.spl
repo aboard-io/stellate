@@ -60,7 +60,7 @@ let tree = [
   {shelf: "Kits", kinds: ["kits"], families: [
     {name: "Init", icon: "init", glyph: "init", phrase: "beat", home: 36, groups: ["Init"]},
     {name: "Drums", icon: "drums", glyph: "mDRUMS", phrase: "beat", home: 36,
-      groups: ["Acoustic kit", "Electronic kit", "Percussion kit", "Chip kit"]},
+      groups: ["Acoustic kit", "Drum machine", "Electronic kit", "Percussion kit", "Chip kit"]},
   ]},
   {shelf: "Effects", kinds: ["fx", "inserts", "chains"], families: [
     {name: "Init", icon: "init", glyph: "init", phrase: "chord", home: 60, groups: ["Init"]},

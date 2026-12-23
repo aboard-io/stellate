@@ -8,7 +8,7 @@ was built, measured and left out.
 | Ours (working name) | Studied from | What it is here | State |
 | --- | --- | --- | --- |
 | SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | built |
-| BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | planned |
+| BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | built |
 | WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | planned |
 | CLUB MACHINE | Roland TR-909 | a DRUMS kit, each pad its circuit | planned |
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | planned |
@@ -88,7 +88,24 @@ three were chosen. DRIVE, WILD and SWEEP are ours: what owners have had changed 
 
 **BOOM MACHINE.** Resonators that are rung by a trigger, not sines: kick, toms, congas, rim, claves, the snare's two. Six squares for the
 hats, cymbal and cowbell, free running and shared. Accent is the height of the trigger, so it changes the tone as well as the level.
-Sixteen pads.
+Sixteen pads. The old machine shares a circuit between tom and conga, rim and claves, clap and maracas, so it plays eleven at once.
+Here all sixteen play. A track is a BOOM MACHINE when its pads are these circuits in this order. Nothing else is kept in the song.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Kick, pitch in its fourth cycle | 52.7 Hz | 48 to 58 in a paper on the circuit, 56 in the maker's table |
+| Kick, decay at the shortest, middle, longest | 55, 312, 833 ms | 50, 300, 800 |
+| Snare, its two resonators | 176, 336 Hz | 173, 336, worked out from the later parts |
+| Toms, pitch | 96, 142, 194 Hz | 90, 135, 185 |
+| Congas, pitch | 193, 289, 411 Hz | 185, 280, 400 |
+| Claves; rim's high resonator | 2500; 1666 Hz | 2500; 1667 |
+| Closed hat; open hat | 50; 423 ms | 50; 450 |
+| Cymbal | 732 ms | 800 |
+| Clap | 83 ms | 100 |
+| Full accent | 10.5 dB | 9 to 12, from the trigger's 3.5 to 12 volts |
+
+No figure was found for how loud each voice is against the others, or for the mix of the cymbal's three bands. Those were chosen.
+TUNE on every voice, and DECAY and SNAPPY where the old panel has none, are ours.
 
 **WALNUT.** Three oscillators that drift, the third a modulator when asked. The mixer drives the ladder. The output fed back to
 the external input, inside the unit, where a loop can be. Contours that share the decay switch. Lowest key, single trigger.

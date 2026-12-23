@@ -20,3 +20,30 @@
 .cl-rocker { position: absolute; width: 26px; height: 38px; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 12px 24px no-repeat, linear-gradient(#17181b, #17181b) 5px 5px / 16px 28px no-repeat) 0 0 / 52px 38px; }
 .cl-rocker.is-on { background-position-x: -26px; }
 .cl-lane .cl-way { stroke: #eceef0; stroke-width: 1.1px; }
+/* a drum machine's steps */
+.cl-pad { position: absolute; width: 34px; height: 46px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 20px 32px no-repeat) 0 0 / 68px 46px; }
+.cl-pad:active { background-position-x: -34px; }
+.cl-pad:disabled { opacity: 0.25; cursor: default; }
+.cl-pad:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-drums .cl-map { position: absolute; z-index: 1; touch-action: none; cursor: pointer; }
+.cl-map .is-off { fill: var(--off); }
+.cl-map .is-off.is-beat { fill: color-mix(in srgb, var(--off) 60%, #fff); }
+.cl-map .is-on { fill: var(--on); }
+.cl-map .is-hard { fill: var(--hard); }
+.cl-map .cl-row { fill: rgba(255, 255, 255, 0.1); }
+.cl-map .cl-head { fill: rgba(255, 255, 255, 0.13); }
+.cl-drums > .pt-ink { z-index: 2; pointer-events: none; }
+.cl-drums .cl-end { stroke: rgba(255, 255, 255, 0.5); }
+.cl-voice { width: 24px; height: 24px; }
+.cl-voice.is-on { filter: brightness(1.15) saturate(1.2); }
+.cl-voice.is-on::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 1.6px #ff8a3c, 0 0 7px 1px rgba(255, 138, 60, 0.7); }
+/* keys and wheels */
+.cl-keys { position: absolute; height: 118px; touch-action: none; }
+.cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
+.cl-key { width: 22px; height: 118px; background-size: 44px 118px; }
+.cl-sharp { width: 25px; height: 88px; background-size: 50px 88px; z-index: 1; }
+.cl-sharp::before { content: ''; position: absolute; }
+.cl-key.is-down { background-position-x: -22px; }
+.cl-sharp.is-down { background-position-x: -25px; }
+.cl-key:focus-visible, .cl-sharp:focus-visible, .cl-wheel:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
+.cl-wheel { position: absolute; width: 32px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }

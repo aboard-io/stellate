@@ -1,0 +1,63 @@
+# KITS: THE DRUM MACHINES, each pad one circuit of the machine's (docs/CLASSICS.md)
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# one pad: its name, the DRUM operator's circuit, its note, its tune in cents, tone, snap, decay in ms, level
+def drum(name, wave, note, o)
+  let q = fill({fine: 0, pos: 63.5, snap: 50, d: 400, level: 100, pan: 0, choke: 0, drive: 0, accent: 60}, o)
+  return {name: name, note: note, choke: q.choke, drive: q.drive, accent: q.accent,
+    strip: {level: q.level, pan: q.pan, sends: [0, 0, 0], sendPre: [0, 0, 0]},
+    ops: [{type: "DRUM", wave: wave, fine: q.fine, pos: q.pos, snap: q.snap, fixed: 1, keytrack: 0, vel: 70, env: {a: 0, d: q.d, s: 0, r: 200}}]}
+end
+
+def part(pads, k)
+  if has(pads, k)
+    return pads[k]
+  end
+  return {}
+end
+
+# a machine's kit: VOICES, each {id, name, wave, note, own: what it is as made}, and O, what this kit changes by the voices' ids
+def machine(name, about, voices, o)
+  let pads = []
+  let names = []
+  for v in voices
+    push(pads, drum(v.name, v.wave, v.note, fill(v.own, part(o, v.id))))
+    push(names, v.name)
+  end
+  return kit({name: name, cat: "Drums", group: "Drum machine", about: about, pads: names, kit: pads})
+end
+
+# the toms and the congas are one circuit each at three pitches
+let boom = [
+  {id: "KICK", name: "KICK", wave: 0, note: 36, own: {level: 118}},
+  {id: "SNARE", name: "SNARE", wave: 2, note: 38, own: {}},
+  {id: "CLAP", name: "CLAP", wave: 7, note: 39, own: {}},
+  {id: "HAT", name: "CLOSED HAT", wave: 8, note: 42, own: {choke: 1, level: 88}},
+  {id: "OPEN", name: "OPEN HAT", wave: 9, note: 46, own: {choke: 1, level: 84}},
+  {id: "LT", name: "LOW TOM", wave: 4, note: 45, own: {fine: -500, d: 440}},
+  {id: "RIM", name: "RIM", wave: 6, note: 37, own: {}},
+  {id: "BELL", name: "COWBELL", wave: 11, note: 56, own: {level: 86}},
+  {id: "MT", name: "MID TOM", wave: 4, note: 47, own: {fine: 200}},
+  {id: "HT", name: "HIGH TOM", wave: 4, note: 50, own: {fine: 750}},
+  {id: "LC", name: "LOW CONGA", wave: 5, note: 64, own: {fine: -720}},
+  {id: "MC", name: "MID CONGA", wave: 5, note: 63, own: {}},
+  {id: "HC", name: "HIGH CONGA", wave: 5, note: 62, own: {fine: 620}},
+  {id: "CLAVES", name: "CLAVES", wave: 12, note: 75, own: {}},
+  {id: "MARACAS", name: "MARACAS", wave: 13, note: 70, own: {level: 80}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 10, note: 49, own: {level: 88}},
+]
+
+push(presets, machine("Boom machine kit", "Sixteen analog circuits as they left the shop: a deep kick, a dry snare, ticking metal.", boom, {}))
+push(presets, machine("Long boom machine kit", "The kick held for most of a second and tuned down, to be a bass line of its own.", boom,
+  {KICK: {d: 1060, fine: -200, pos: 45, snap: 30}, SNARE: {snap: 60, d: 480}, CLAP: {d: 520}, OPEN: {d: 640}, BELL: {level: 76}}))
+push(presets, machine("Tight boom machine kit", "Short and clicking: a kick that is nearly all attack, hats like a clock.", boom,
+  {KICK: {d: 130, pos: 95, snap: 80}, SNARE: {d: 240, snap: 70, pos: 80}, HAT: {d: 220}, OPEN: {d: 170}, CLAP: {d: 260}, CYMBAL: {d: 200}, LT: {d: 240}, MT: {d: 240}, HT: {d: 240}}))
+push(presets, machine("Planet boom machine kit", "Electro: a hard kick, a bright snare, the cowbell forward.", boom,
+  {KICK: {d: 620, pos: 88, snap: 75}, SNARE: {pos: 85, snap: 85, d: 460}, BELL: {level: 104}, CLAP: {level: 110}, HAT: {pos: 85}, LT: {fine: -300, d: 700}, MT: {fine: 300, d: 640}, HT: {fine: 900, d: 600}}))
+push(presets, machine("Slow boom machine kit", "Soft edges and long congas, for a song at sixty.", boom,
+  {KICK: {d: 700, pos: 20, snap: 8}, SNARE: {pos: 40, snap: 28, level: 84}, RIM: {level: 74}, HAT: {pos: 35, level: 70}, OPEN: {pos: 35, level: 66}, LC: {d: 640}, MC: {d: 600}, HC: {d: 560}, CLAVES: {level: 76}}))
+push(presets, machine("Driven boom machine kit", "The outputs pushed into a hot desk: the kick turns to a growl.", boom,
+  {KICK: {d: 900, drive: 55, pos: 80}, SNARE: {drive: 40, snap: 65}, CLAP: {drive: 30}, LT: {d: 600, drive: 45}, MT: {d: 560, drive: 45}, HT: {d: 520, drive: 45}, BELL: {drive: 35}}))

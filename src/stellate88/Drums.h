@@ -1,15 +1,20 @@
-// The engine's analog drum models (DRUM operators): BOOM and CLUB kicks and snares, tom, conga, rim, clap,
-// hats, cymbal and cowbell, each modelled on its circuit's way of making sound:
-//   BOOM KICK   a bridged-T resonator rung by the trigger: a sine that falls a little in pitch, with a click
-//   CLUB KICK   a swept oscillator through a waveshaper: a fast pitch dive, a saturated body, a noise click
-//   BOOM SNARE  two bridged-T resonators (about 180 and 330 Hz) and high-passed noise (the snappy)
-//   CLUB SNARE  two detuned swept oscillators and noise through a low-pass and a high-pass
-//   TOM, CONGA  bridged-T resonators with a pitch bend down (the tom with a little noise)
-//   RIM         two resonators at 455 and 1667 Hz, very short, through a high-pass and a clipper
-//   CLAP        noise through a band-pass at 1 kHz, a sawtooth envelope of four bursts, then a tail
-//   HATS        six square oscillators (the classic machine's 205 to 800 Hz) through band-passes and a high-pass
-//   CYMBAL      the same metal in three bands with their own decays
-//   COWBELL     two squares at 540 and 800 Hz through a band-pass, a fast then a slow decay
+// The engine's analog drum models (DRUM operators): two families, each voice its circuit's way of making sound.
+// Figures and their sources are in docs/CLASSICS.md; tests/classics.cpp holds each voice to them.
+//   BOOM KICK    a bridged-T resonator rung by the trigger. For the first 5 ms it is tuned an octave and more up, then its
+//                pitch falls a little as it dies; TONE is the low-pass after it, SNAP the trigger heard straight
+//   BOOM SNARE   two resonators (TONE from the low to the high) and high-passed noise (SNAP)
+//   TOM, CONGA   a resonator whose pitch is higher while it swings wide; the tom with a little low noise behind it
+//   RIM, CLAVES  two resonators through a distorting amplifier; one resonator alone
+//   CLAP         band-passed noise in three sawtooth bursts and a fourth that is left to fall, with a room behind
+//   MARACAS      high-passed noise with a rounded start
+//   HATS, CYMBAL, COWBELL   six pulse oscillators that are always running, the same six for all of them, through band-passes,
+//                amplifiers that clip, and high-passes. The cymbal has three bands, each with its own fall
+//   CLUB KICK    a rounded triangle falling from three times its pitch (TONE: how long that takes), held, then let fall; SNAP
+//                is the click and the breath of noise in front of it
+//   CLUB SNARE   two rounded triangles a fifth and more apart, and two noises. TONE is how long the noise lasts
+//   CLUB TOM     three triangles, the highest the shortest; CLUB RIM three resonators, clipped; CLUB CLAP as CLAP, quicker
+//   CLUB CLOSED, CLUB OPEN, CRASH, RIDE   metal of our own: many small modes struck together, with the wash between them, at
+//                the coarse steps and rate the machine kept its recordings in. They are of the kind, not a copy
 #pragma once
 #include <cstdint>
 
@@ -18,25 +23,32 @@ namespace s88 {
 struct DrumParams {
     int model = 0;
     double sr = 48000;
-    float tune = 1;   // frequency multiple (keytracking, ratio, fine)
+    float tune = 1;    // frequency multiple (keytracking, ratio, fine)
     float tone = 0.5f; // 0..1, 0.5 the circuit's own
     float snap = 0.5f; // 0..1
-    float decay = 1;  // multiple of the circuit's own decay (env.d / 400)
-    float accent = 0; // 0..1
+    float decay = 1;   // multiple of the circuit's own decay (env.d / 400)
+    float accent = 0;  // 0..1: the height of the trigger, so an accent is brighter as well as louder
 };
 
 struct DrumState {
-    double t = 0;        // seconds since the hit
-    double ph[6] = {};   // oscillator phases
-    float e[4] = {};     // envelopes
-    float z[12] = {};    // filter states
-    float amp = 0;       // the loudest envelope now, for the voice's activity
+    double t = 0;         // seconds since the hit
+    double ph[6] = {};    // oscillator phases, 0..1
+    double inc[6] = {};   // and their steps
+    float e[6] = {}, m[6] = {}; // envelopes and what each is multiplied by a sample
+    float z[64] = {};     // filter states, two each
+    float c[96] = {};     // filter coefficients, three each
+    float g[8] = {};      // gains
+    float amp = 0;        // the loudest envelope now, for the voice's activity
+    float held = 0;       // a sample held between the coarse steps
+    double step = 0;
+    int tick = 0;
     bool done = true;
     uint32_t rng = 22222;
-    void start(uint32_t seed);
+    /** SEED for its noise; CLOCK, seconds, where the oscillators that never stop have come to */
+    void start(uint32_t seed, double clock = 0);
 };
 
-// one sample of the model; pm is the operator's modulators (phase modulation of its oscillators)
+// one sample of the model; pm is the operator's modulators (its pitch moved by them)
 float drumSample(DrumState& s, const DrumParams& p, float pm);
 
 } // namespace s88

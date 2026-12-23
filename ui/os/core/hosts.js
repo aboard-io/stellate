@@ -3,6 +3,7 @@
 // notes and sound go in, its knobs with their units and reach, its page, its cost. Then the song holds it like any sound:
 //   a rack      IS the track's voice: its patch is in song.micro and the engine plays it LIVE. A rack with models among
 //               its modules, or a second rack in one sound, is given to the engine as a NEURON patch (S88RackNet.netOf)
+//   a drum machine  is a DRUMS track's kit of the machine's circuits (drum-machines.js)
 //   a studio    of several parts (the Drone Lab's four voices, STELLATE 85's three) is kept whole at track.host
 //               { id, v, name, notes: KEYS | OWN, state }. The song has one track; expand() gives the engine the parts it
 //               stands for, and strip() takes them away from what the engine gives back
@@ -11,7 +12,7 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const M = () => root.S88, O = () => root.S88Ops, R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet;
+const M = () => root.S88, O = () => root.S88Ops, R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet, D = () => root.S88DrumMachines;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const SLOTS = 12, PLAYS = ['glide', 'glideMode', 'keep', 'priority', 'again', 'voices'];
@@ -25,6 +26,7 @@ const get = (/** @type {string} */ id) => defs.get(id) || null;
 const at = (song, t) => {
   const tr = song && song.tracks && song.tracks[t]; if (!tr) return null;
   const h = tr.host; if (h && h.id !== 'rack' && defs.has(h.id)) return { kind: 'studio', id: h.id, def: defs.get(h.id), name: h.name || defs.get(h.id).title, host: h };
+  const dm = D() && D().of(tr); if (dm) return { kind: 'drums', id: 'drums', def: defs.get('drums'), name: dm.name, machine: dm, host: h || null };
   const k = R() && R().rackAt(song, t); if (!k) return null;
   return { kind: 'rack', id: 'rack', def: defs.get('rack'), name: song.micro[k.design].name, host: h || null, ...k };
 };
@@ -47,6 +49,7 @@ const stateOps = (/** @type {any} */ song, /** @type {number} */ t, /** @type {a
 const params = (song, t) => {
   const a = at(song, t); if (!a) return [];
   if (a.kind === 'studio') return a.def.params(a.host.state).map((/** @type {any} */ p) => ({ rate: 'control', slot: -1, unit: '', ...p }));
+  if (a.kind === 'drums') return D().params(song.tracks[t]);
   const g = song.micro[a.design].graph, by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n])), rack = song.tracks[t].patch.rack || [], out = /** @type {any[]} */ ([]);
   for (const m of R().rackOf(g).modules) for (const k of m.knobs) {
     const d = R().dial(k, by.get(k.node).type, m.name), v = (g.moves || []).find((/** @type {any} */ q) => q.node === k.node && q.param === k.param), can = P().movable({ ...g }, k.node, k.param);
@@ -83,6 +86,7 @@ const releaseOps = (song, t, key) => {
 const setOps = (song, t, key, value) => {
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
   if (a.kind === 'studio') { const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' }; }
+  if (a.kind === 'drums') return D().ops(song, t, key, value);
   const p = params(song, t).find(x => x.key === key); if (!p) return { ops: [], error: 'No knob ' + key };
   const v = clamp(value, p.min, p.max) / p.scale, g = song.micro[a.design].graph, m = (g.moves || []).find((/** @type {any} */ q) => q.node === p.node && q.param === p.param);
   if (m) { const list = rackList(song.tracks[t]); list[m.slot] = Math.round(P().norm(m, v) * 1000) / 1000; return { ops: [O().set(['tracks', t, 'patch', 'rack'], list)], error: '' }; }
@@ -243,6 +247,7 @@ const noteOf = (/** @type {number} */ t) => (last.get(t) || {}).note || '';
 const write = (song, t) => { // (PLAYS: how its keys are played, for a rack that says)
   const a = at(song, t); if (!a) return ''; const v = root.S88SongSpl.value, tr = song.tracks[t]; let data;
   if (a.kind === 'studio') data = { id: a.id, v: a.host.v, name: a.name, notes: a.host.notes, state: a.host.state };
+  else if (a.kind === 'drums') data = { id: 'drums', v: 1, name: tr.name, kit: tr.kit };
   else { const e = song.micro[a.design], { ops, name, mod, rack, rackCube, ...rest } = tr.patch, op = ops[a.op]; void rest; void name;
     data = { id: 'rack', v: 1, name: e.name, ...(e.about ? { about: e.about } : {}), graph: e.graph, env: op.env, rack: rack || [], ...(rackCube ? { cube: [op.pos, op.posY || 0, op.posZ || 0] } : {}),
       mod: (mod || []).filter((/** @type {any} */ r) => r && r.amt), inserts: (tr.inserts || []).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && x.type !== 'USER'), level: tr.patch.level, gain: tr.patch.gain, ...(PLAYS.some(k => tr.patch[k]) ? { plays: Object.fromEntries(PLAYS.map(k => [k, tr.patch[k] || 0]).concat([['mode', tr.mode === 1 ? 1 : 0]])) } : {}) }; }
@@ -258,6 +263,7 @@ const read = async src => {
 };
 /** what puts a preset's data on track T: { ops } or { error } @param {any} song @param {number} t @param {any} d */
 const presetOps = (song, t, d) => {
+  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: 'It has no kit', ops: [] }; return { ops: [O().set(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
   if (d.id !== 'rack') { const ops = mountOps(song, t, d.id, d); return ops.length ? { ops } : { error: 'It cannot go on this track', ops }; }
   const e = R().entry(d.graph, d.name, d.about); if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops: [] };
   const x = { t, graph: d.graph, name: e.name, entry: e, op: { live: 1, ...d.env }, patch: {}, inserts: [], len: 16, notes: [] }, ops = R().mountOps(song, t, x, {});
@@ -269,6 +275,7 @@ const presetOps = (song, t, d) => {
 };
 
 define({ id: 'rack', title: 'RACK', about: 'A modular rack as the track\'s voice.', face: 'rack', in: { notes: true, audio: false } });
+define({ id: 'drums', title: 'DRUM MACHINE', about: 'A drum machine: a kit on a DRUMS track, and its steps.', face: 'drums', in: { notes: true, audio: false } });
 // ======================================================================= the instruments kept by name, in this browser, each its own script
 const KEPT = 's88.instruments';
 /** @returns {{ name: string, id: string, src: string }[]} */
