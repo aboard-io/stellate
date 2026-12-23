@@ -3,6 +3,7 @@
 //
 //   L.html(list)                    the lamps of one place on a panel
 //   L.watch(host, {graph, modules, track})   after each draw of the rack in HOST
+//                                   TELL(notes) hears which notes the engine holds on the track, whoever plays them
 //   L.key(note | 0)                 a key of the page's own keyboard, so that a lamp does not wait for the engine to say so
 //   L.stop()                        all off
 // A lamp that cannot be known (a random voltage, the size of a sound) is drawn off, with a line across it, and says so.
@@ -30,15 +31,15 @@ function list(modules, graph) {
 
 const now = () => root.performance.now() / 1000;
 let on = null, held = [], note = 0, t0 = 0, off = 0, frame = 0, mine = 0, quiet = 0;
-function watch(host, { graph, modules, track, lamps }) {
+function watch(host, { graph, modules, track, lamps, tell }) {
   if (on && on.track !== track) { note = 0; held = []; }
   const els = new Map([...host.querySelectorAll('[data-rkf]')].map(e => [e.dataset.rkf, e])), live = lamps.filter(l => l.at && !l.blind && els.has(l.id));
-  on = { host, graph, track, live, els: live.map(l => els.get(l.id)), read: null, state: live.map(() => ({ lit: false, v: -1, until: 0 })) };
-  hear(); if (note) run();
+  on = { host, graph, track, live, tell, els: live.map(l => els.get(l.id)), read: null, state: live.map(() => ({ lit: false, v: -1, until: 0 })) };
+  hear(); if (tell) tell(held); if (note) run();
 }
 let chained = false;
 function hear() { if (chained || !M()) return; chained = true; const E = M(), was = E.onStatus;
-  E.onStatus = st => { if (was) was(st); if (!on || !st || !st.heldNotes) return; const list = st.heldNotes[on.track] || [], fresh = list.filter(n => !held.includes(n)); held = list.slice();
+  E.onStatus = st => { if (was) was(st); if (!on || !st || !st.heldNotes) return; const list = st.heldNotes[on.track] || [], fresh = list.filter(n => !held.includes(n)); if (on.tell && (fresh.length || list.length !== held.length)) on.tell(list); held = list.slice();
     if (mine) return; if (fresh.length) begin(fresh[fresh.length - 1]); else if (!list.length && note && !off) off = now(); }; }
 function begin(n) { note = n; t0 = now(); off = 0; quiet = 0; if (on) { on.read = null; on.state.forEach(s => { s.lit = false; s.v = -1; s.until = 0; }); run(); } }
 function key(n) { if (n) { mine = n; begin(n); } else if (mine) { mine = 0; if (note && !off) off = now(); } }

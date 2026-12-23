@@ -1,44 +1,50 @@
-/* STELLATE 88: a rack's matrix switches (ui/rack-matrix.js). Each line has its own colour, --l. The cabinet is of a light
- * brushed metal (--mx, its light and its shade), the one place here that shines. */
-.mx-mod { flex: 0 0 auto; }
-.mx-strip { position: relative; box-sizing: border-box; display: flex; border-right: 1px solid var(--mx-lo); }
-.mx-slot { position: relative; flex: 0 0 auto; height: 100%; cursor: ns-resize; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
-.mx-slot::before { content: ''; position: absolute; left: 50%; width: 3px; margin-left: -1.5px; background: #747b83; box-shadow: 1px 0 0 #ffffff; }
-.is-a .mx-slot::before { top: 3px; height: 149px; }
-.is-b .mx-slot::before { top: 61px; height: 149px; }
-.is-b .mx-slot i { margin-top: 58px; }
-.mx-slot i { position: absolute; left: 2px; right: 2px; height: 14px; box-sizing: border-box; border: 2px solid #4b5159; background: #ffffff; color: transparent; font: 700 9px/10px var(--mono); text-align: center; z-index: 3; }
-.mx-slot.is-out i { background: #4b5159; }
-.mx-slot.is-on i { border-color: var(--l); background: #ffffff; color: var(--l); }
-.mx-slot.is-on.is-out i { background: var(--l); color: #ffffff; }
-.mx-slot:hover i, .mx-slot.is-held i { outline: 2px solid #111111; }
-.mx-slot b { position: absolute; left: 0; width: 100%; height: 58px; writing-mode: vertical-rl; display: flex; align-items: center; font: 600 9px/19px var(--mono); color: var(--mx-ink); white-space: nowrap; pointer-events: none; }
-.mx-slot.is-on b { color: #000000; font-weight: 800; }
-.is-a .mx-slot b { bottom: 0; transform: rotate(180deg); justify-content: flex-start; padding-top: 3px; box-sizing: border-box; }
-.is-b .mx-slot b { top: 0; transform: rotate(180deg); justify-content: flex-end; padding-bottom: 3px; box-sizing: border-box; }
-.mx-slot.is-out b { text-decoration: underline; text-underline-offset: 2px; }
-.mx-side { flex: 0 0 auto; border-right: 1px solid var(--mx-lo); }
-.mx-ends { position: relative; }
-.mx-ends > div { position: absolute; left: 0; display: flex; gap: 2px; height: 14px; }
-.mx-ends.is-b > div { margin-top: 58px; }
-.mx-gap { height: 368px; }
-.mx-num, .mx-link { box-sizing: border-box; height: 13px; padding: 0 !important; border: 0; background: none; color: var(--l); font: 700 9px/13px var(--mono) !important; cursor: pointer; }
-.mx-num { width: 22px; }
-.mx-link { width: 31px; border: 1px solid var(--mx-ink); color: var(--mx-ink); line-height: 11px !important; }
-.mx-link[aria-pressed="true"] { border-color: var(--l); background: var(--l); color: #ffffff; }
-.mx-lines { position: absolute; left: 0; pointer-events: none; z-index: 2; }
+/* STELLATE 88: the Matrix Cabinet on a rack's page (ui/rack-matrix.js, ui/kit/rack-panel.js), of the rendered parts
+ * (ui/kit/parts.css). Order on the metal: the plates, the ten lines printed on them, the slots and letters, the caps. Each line
+ * has its own colour, --l. */
+.rk-rail.has-matrix { position: relative; isolation: isolate; border-color: var(--mx-lo); background: var(--plate); }
+.mx-mod, .mx-side { position: relative; flex: 0 0 auto; height: 663px; user-select: none; -webkit-user-select: none; }
+.mx-mod > *, .mx-side > * { z-index: 2; }
+.mx-mod::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0.6px 0 rgba(255, 255, 255, 0.75), inset -0.6px 0 rgba(0, 0, 0, 0.38); }
+.mx-mod > .mx-slot { position: absolute; }
+.mx-mod.is-sel::after { box-shadow: none; outline: 2px solid #1d5bff; outline-offset: -2px; z-index: 4; }
+.mx-mod.is-lifted { opacity: 0.45; }
+.mx-mod.is-before::after { box-shadow: inset 4px 0 #1d5bff; z-index: 4; }
+.mx-panel { position: absolute; left: 0; right: 0; top: 178px; height: 307px; }
+.mx-bar { position: absolute; left: 0; right: 0; top: 178px; height: 2px; background: var(--job); opacity: 0.9; }
+.mx-title { position: absolute; left: 0; top: 178px; width: 100%; height: 15px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.mx-title:hover { background: rgba(20, 23, 27, 0.08); }
+
+.mx-lines { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.mx-lines.is-b { top: auto; bottom: 0; }
 .mx-lines path { fill: none; stroke: var(--l); }
-.mx-rail { stroke-width: 1; opacity: 0.4; }
-.mx-join { stroke-width: 4; }
+.mx-rail { stroke-width: 0.5; opacity: 0.42; }
+.mx-join { stroke-width: 1.5; opacity: 0.92; }
 .is-open .mx-join { stroke-dasharray: 3 4; opacity: 0.7; }
-.mx-lines.is-b { transform: translateY(58px); }
+.mx-lines .mx-land { stroke-width: 11; opacity: 0.4; }
 .mx-lit [data-mx-row]:not(.is-lit) .mx-join { opacity: 0.18; }
-.mx-lit [data-mx-row].is-lit .mx-join { stroke-width: 6; }
-.mx-lit .mx-slot.is-on:not(.is-lit) i { opacity: 0.4; }
-.rk-rail.has-matrix { position: relative; border-color: var(--mx-lo); background: repeating-linear-gradient(0deg, var(--grain-hi, rgba(255, 255, 255, 0.24)) 0 1px, var(--grain-lo, rgba(0, 0, 0, 0.024)) 1px 2px), linear-gradient(96deg, var(--mx-hi), var(--mx) 14%, #ffffff 27%, var(--mx) 46%, color-mix(in srgb, var(--mx), var(--mx-lo) 45%) 58%, var(--mx-hi) 70%, #ffffff 82%, var(--mx)); }
-.rk-mod.is-metal { border-left-color: #ffffff; border-right-color: rgba(0, 0, 0, 0.45); background: repeating-linear-gradient(0deg, var(--grain-hi, rgba(255, 255, 255, 0.24)) 0 1px, var(--grain-lo, rgba(0, 0, 0, 0.024)) 1px 2px), linear-gradient(112deg, var(--plate), var(--head) 24%, #ffffff 38%, var(--head) 50%, var(--plate) 78%, color-mix(in srgb, var(--plate), var(--line) 55%)); }
-.is-metal .rk-title { border-top: 5px solid var(--rk-cap); border-bottom-color: rgba(0, 0, 0, 0.35); background: none; }
-.rk-case.no-cables .mx-join { display: none; }
-.mx-tag { position: fixed; z-index: 99999; max-width: 300px; padding: 5px 8px; background: #ffffff; color: #111111; font: 700 11px/1.3 var(--mono); pointer-events: none; }
-/* (from far off the grain is finer than a pixel, and would draw bands) */
-.rk-case.is-small { --grain-hi: transparent; --grain-lo: transparent; }
+.mx-lit [data-mx-row].is-lit .mx-join { stroke-width: 3.5; opacity: 1; }
+.mx-lit .mx-slot.is-on:not(.is-lit) > i { opacity: 0.4; }
+.no-cables .mx-join { display: none; }
+.is-small .mx-rail { display: none; }
+
+.mx-num, .mx-link { position: absolute; box-sizing: border-box; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
+.mx-num { left: 0; width: 16px; }
+.mx-num path { stroke: var(--l); }
+.mx-link { left: 19px; width: 23px; height: 10px; margin-top: 1px; border: 0.72px solid var(--pt-ink); }
+.mx-link:hover { background: rgba(255, 255, 255, 0.7); }
+.mx-link[aria-pressed="true"] { border-color: var(--l); background: var(--l); }
+.mx-link[aria-pressed="true"] path { stroke: #ffffff; }
+
+.mx-lamps { position: absolute; }
+.mx-lamps .rkf-lamps { position: static; transform: none; }
+.mx-jack { position: absolute; display: flex; justify-content: center; }
+.mx-jack .rk-jack { min-width: 0; width: 100%; }
+/* a note sounding above or below the three octaves printed */
+.pt-keys.has-over::before, .pt-keys.has-under::after { content: ''; position: absolute; right: 2px; border: 4px solid transparent; }
+.pt-keys.has-over::before { top: -2px; border-bottom-color: #d8332a; }
+.pt-keys.has-under::after { bottom: -2px; border-top-color: #d8332a; }
+
+.mx-tag { position: fixed; z-index: 99999; display: flex; align-items: center; gap: 8px; max-width: min(320px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px 9px 6px 6px; background: #ffffff; color: #111111; font: 700 11px/1.3 var(--mono); pointer-events: none; }
+.mx-tag b { flex: 0 0 auto; min-width: 24px; box-sizing: border-box; padding: 5px 4px; background: var(--l); color: #ffffff; text-align: center; font-size: 13px; line-height: 1; }
+/* (a ring on a light panel has to be dark) */
+.has-matrix :focus-visible { outline: 2px solid #1d5bff; outline-offset: -1px; }

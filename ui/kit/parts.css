@@ -1,0 +1,81 @@
+/* The rendered parts (ui/kit/parts.js). A picture's address is a custom property that is not there until it has come: each
+ * part then falls back to a flat drawing of itself (the second value of its var()), so nothing is ever blank.
+ * All print is one ink and one pen: rank is size and spacing. On the metal the letters and lines are printed, the slots
+ * cut through them, the caps over all. */
+:root { --pt-ink: rgba(22, 25, 31, 0.86); } /* (a little of the brushing shows through) */
+.pt-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pt-ink path { fill: none; stroke: var(--pt-ink); stroke-width: 0.72px; stroke-linecap: round; stroke-linejoin: round; }
+.pt-ink .pt-ends { opacity: 0.8; }
+.pt-ink .pt-arc { stroke: var(--line); stroke-width: 1.3px; stroke-linecap: butt; }
+.pt-mod path { stroke: var(--k-mod, #00B4D8); stroke-width: 1.3px; stroke-linecap: butt; }
+.pt-mod circle { fill: var(--k-mod, #00B4D8); stroke: #14171b; stroke-width: 0.5px; }
+
+/* a control has the room it is given, but only the part itself takes the hand: between two is the panel */
+.pt-ctl.hw-ctl, .pt-sw { position: relative; display: inline-block; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; vertical-align: top; }
+.pt-ctl.hw-ctl { pointer-events: none; }
+.pt-hit { position: absolute; border-radius: 50%; pointer-events: auto; cursor: ns-resize; touch-action: none; }
+.pt-ctl[aria-disabled="true"] .pt-hit, .pt-sw:disabled { cursor: default; } .pt-sw:disabled, .pt-ctl[aria-disabled="true"] { opacity: 0.35; }
+/* the value takes the name's place while it is touched; a screen reader has both all the time */
+.pt-says { opacity: 0; }
+.pt-ctl:is(:hover, :focus-visible, .is-dragging) .pt-says { opacity: 1; }
+.pt-ctl:is(:hover, :focus-visible, .is-dragging) .pt-name { opacity: 0; }
+.pt-ctl.hw-ctl > .hw-val { position: absolute; left: 0; display: block; width: 100%; height: 9px; opacity: 0; overflow: hidden; contain: strict; pointer-events: auto; cursor: text; font-size: 9px; line-height: 9px; }
+.pt-ctl .hw-entry { width: 100%; max-width: 60px; height: 14px; font-size: 9px; line-height: 12px; pointer-events: auto; }
+
+/* the knob: its shade, its body and the top stand still; the pointer turns, and what is seen through it is turned back */
+.pt-seat { position: absolute; width: 0; height: 0; pointer-events: none; }
+.pt-seat i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; }
+.pt-seat .pt-shade { left: -24px; top: -24px; width: 48px; height: 48px; background: var(--pt-knob-shade, none) 0 0 / 48px 48px no-repeat; }
+.pt-seat .pt-body { background: var(--pt-knob-body, none) 0 0 / 176px 22px repeat-x; }
+.pt-seat .pt-ptr { clip-path: inset(1.3px 10.05px 16.1px 10.05px round 0.4px); }
+.pt-seat .pt-ptr i { left: 0; top: 0; background: var(--pt-knob-paint, linear-gradient(#e9e9e4, #e9e9e4)) 0 0 / 176px 22px repeat-x; }
+.pt-seat .pt-top { left: -6px; top: -6px; width: 12px; height: 12px; background: var(--pt-at, radial-gradient(circle, var(--cap) 4.7px, transparent 5px)) 0 0 / 12px 12px; }
+
+/* a slot is its picture's two ends, and its middle drawn out */
+.pt-slot, .pt-mx > span { position: absolute; left: calc(50% - 6px); width: 12px; box-sizing: border-box; --flat: linear-gradient(90deg, transparent 4px, #2b2e33 4px 8px, transparent 8px); border: 0 solid transparent; border-width: 9px 0; border-image: var(--pt-slot-slider, var(--flat)) var(--pt-cut, 0) 0 fill / 9px 0 stretch; }
+.pt-slot { top: -7px; bottom: -7px; }
+.pt-slider .pt-hit { left: calc(50% - min(50%, 12px)); width: min(100%, 24px); border-radius: 0; }
+.pt-slider .hw-sl-rail { inset: 0; }
+.pt-slider .hw-sl-fill { left: calc(50% - 0.65px); width: 1.3px; bottom: calc(var(--a) * 100%); height: calc(var(--n) * 100%); background: var(--line); }
+.pt-slider .hw-sl-mod { left: calc(50% + 3.4px); width: 1.3px; bottom: calc(var(--a) * 100%); height: calc(var(--n) * 100%); }
+.pt-slider.pt-ctl.hw-ctl .hw-sl-cap { left: calc(50% - 9px); width: 18px; height: 8px; bottom: calc(var(--p) * 100% - 4px); border: 0; outline: 0; background: none; }
+.pt-slider .hw-sl-cap::before { content: ''; position: absolute; left: -9px; top: -10px; width: 36px; height: 28px; background: var(--pt-at, linear-gradient(var(--cap) 3.4px, #f4f4f2 3.4px 4.6px, var(--cap) 4.6px)) 9px 10px / 18px 8px no-repeat, var(--pt-cap-shade, none) 0 0 / 100% 100%; }
+.pt-slider .hw-sl-cap::after { display: none; }
+
+.pt-sw { cursor: pointer; }
+.pt-sw i { position: absolute; left: 50%; top: var(--y); transform: scale(var(--k, 1)); }
+.pt-sw i::before { content: ''; position: absolute; width: 22px; height: 32px; margin: -16px -11px; background: var(--pt-slot-switch) 0 0 / 100% 100%; }
+.pt-sw i::after { content: ''; position: absolute; width: 24px; height: 24px; margin: -5.8px -12px; background: var(--pt-at) 0 0 / 100% 100%; }
+.pt-sw.is-on i::after { margin-top: -18.2px; }
+/* (flat, a rectangle in the middle of its picture cannot be said as a fallback: it is said as the whole of the background) */
+html:not(.has-parts) .pt-seat .pt-body { background: radial-gradient(circle, #1b1c20 9.7px, transparent 10px) 0 0 / 22px 22px repeat-x; }
+html:not(.has-parts) .pt-sw i::before { background: linear-gradient(#2b2e33, #2b2e33) center / 14px 24px no-repeat; }
+html:not(.has-parts) .pt-sw i::after { background: linear-gradient(var(--cap), var(--cap)) center / 11px 10px no-repeat; }
+html:not(.has-parts) .pt-mx > i::before { background: linear-gradient(var(--edge), var(--edge)) center / 11.6px 9.2px no-repeat; }
+html:not(.has-parts) .pt-mx.is-in > i::before { background: linear-gradient(var(--cap), var(--cap)) center / 9px 6.6px no-repeat, linear-gradient(var(--edge), var(--edge)) center / 11.6px 9.2px no-repeat; }
+
+/* a matrix slot: the whole column takes the hand */
+.pt-mx { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 178px; cursor: ns-resize; touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pt-mx > span { top: 3px; height: 136px; border-image-source: var(--pt-slot-matrix, var(--flat)); }
+.pt-mx.is-b > span { top: auto; bottom: 3px; }
+.pt-mx > i { position: absolute; left: 50%; width: 0; height: 0; }
+.pt-mx > i::before { content: ''; position: absolute; left: -12px; top: -11px; width: 24px; height: 22px; background: var(--pt-at) 0 0 / 100% 100%; }
+.pt-mx > i svg { position: absolute; left: -6px; top: -5px; width: 12px; height: 10px; }
+.pt-mx > i path { fill: none; stroke: #16191f; stroke-width: 0.8px; stroke-linecap: round; stroke-linejoin: round; }
+.pt-mx.is-out > i path { stroke: #ffffff; }
+.pt-mx:hover::after, .pt-mx.is-held::after { content: ''; position: absolute; inset: 0 max(0px, calc(50% - 9px)); background: rgba(20, 23, 27, 0.07); pointer-events: none; }
+
+/* printed keys: outlines on the metal until one sounds */
+.pt-keys { position: relative; touch-action: none; }
+.pt-key { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0.72px solid var(--pt-ink); border-radius: 0; margin-bottom: -0.72px; background: rgba(255, 255, 255, 0.34); cursor: pointer; touch-action: none; }
+.pt-key.is-black { z-index: 1; background: #24272d; }
+.pt-key:hover { background: rgba(255, 255, 255, 0.75); } .pt-key.is-black:hover { background: #4b5159; }
+/* (a press is shown before its sound is heard) */
+.pt-key:active, .pt-key.is-down { background: var(--lit, #ffb800); }
+
+.pt-plate { background-color: var(--plate, #f2f4f5); background-image: var(--pt-grain, none), var(--pt-field, none); background-size: 256px 128px, 100% 100%; background-position: var(--gx, 0) var(--gy, 0), 0 0; background-blend-mode: multiply; }
+.pt-screw { position: absolute; width: 18px; height: 18px; pointer-events: none; background: var(--pt-screw, radial-gradient(circle at 9px 9px, #a9adb3 4.2px, transparent 4.5px)) 0 0 / 72px 18px repeat-x; }
+.pt-ctl:focus-visible, .pt-sw:focus-visible, .pt-mx:focus-visible, .pt-key:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+/* from far off the brushing is finer than a pixel, and would draw bands; so would the numbers */
+.is-small .pt-plate, .is-small.pt-plate { background-image: none, var(--pt-field, none); }
+.is-small .pt-mx > i svg { display: none; }
