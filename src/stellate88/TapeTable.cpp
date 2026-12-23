@@ -45,7 +45,7 @@ float ceiling(float v) {
 }
 struct Barks {
     static constexpr int N = 1024;
-    float h[3][2][N];
+    float h[TT_HONEY - TT_PINE + 1][2][N];
     Barks() {
         for (int side = 0; side < 2; ++side)
             for (int i = 0; i < N; ++i) {
@@ -67,9 +67,39 @@ struct Barks {
                 // oak: long ridges close together, no two of a height
                 const float ridge = 0.5f + 0.5f * float(std::cos(PI2 * (t * 23 + 0.35 * roundNoise(307, t, 9))));
                 h[2][side][i] = clamp01(ridge * (0.62f + 0.38f * both(331, 23, 0.4f)));
+                const auto of = [&](int kind) -> float& { return h[kind - TT_PINE][side][i]; };
+                of(TT_SAND) = clamp01(0.55f + 0.1f * both(401, 311, 1)); // grit: the same all over
+                of(TT_STONE) = clamp01(0.08f + 0.05f * both(411, 5, 0.1f)); // worn smooth, and not quite round
+                of(TT_GLASS) = 0.02f;
+                of(TT_FELT) = clamp01(0.3f + 0.12f * both(431, 170, 0.9f)); // fibres
+                const float pit = both(441, 61, 0.5f), flake = both(451, 193, 0.8f);
+                of(TT_IRON) = clamp01(0.28f + 0.55f * std::max(0.f, pit) + 0.35f * std::fabs(flake)); // scale and pits
+                of(TT_TIN) = clamp01(0.5f + 0.42f * float(std::cos(PI2 * t * 32)) + 0.04f * both(461, 60, 1)); // folded evenly
+                of(TT_ICE) = clamp01(0.42f + 0.3f * both(471, 45, 0.5f) + 0.16f * both(481, 160, 0.8f)); // frost
+                of(TT_HONEY) = clamp01(0.12f + 0.09f * both(491, 9, 0.1f)); // a thick coat, run a little
             }
     }
 };
+// what a pass takes, scuffs and leaves: how each thing differs by its nature, beside its shape
+struct Stuff { float take, scuff, most, dirt, creep, even; }; // most: how rough it can make the tape, microns. even: how little it asks how weak the coating is
+Stuff stuff(int kind) {
+    switch (kind) {
+    case TT_PINE: return { 1, 1, 28, 1, 1, 0 };
+    case TT_BIRCH: return { 0.8f, 1, 28, 1, 1, 0 };
+    case TT_OAK: return { 0.9f, 1, 28, 1, 1, 0 };
+    case TT_SAND: return { 2.0f, 1.7f, 28, 0.6f, 0.4f, 0.9f };  // cuts all alike, and fast
+    case TT_STONE: return { 0.12f, 0.12f, 3, 0.2f, 0.3f, 0.5f };
+    case TT_GLASS: return { 0, 0.05f, 0.4f, 0, 0.2f, 1 };
+    case TT_FELT: return { 0, 1.4f, 9, 9, 1.8f, 1 };           // cuts nothing: its fluff holds the tape off
+    case TT_IRON: return { 0.75f, 1.2f, 28, 2.2f, 1, 0.2f };
+    case TT_TIN: return { 0.3f, 0.35f, 9, 0.3f, 0.5f, 0.6f };
+    case TT_ICE: return { 0.55f, 0.8f, 16, 0, 0.6f, 0.4f };
+    case TT_HONEY: return { 0, 0.3f, 4, 0.5f, 0.6f, 1 };
+    default: return {};
+    }
+}
+uint16_t up16(uint16_t is, float to, float by) { return uint16_t(std::lround(std::clamp(is + (to * 65535 - is) * by, 0.f, 65535.f))); }
+constexpr float WAVE = 0.3f; // cm from fold to fold of tin
 const Barks& barks() { static const Barks b; return b; }
 } // namespace
 
@@ -174,7 +204,7 @@ void TapeReel::join(const float* before, long frames) {
 
 // ---------------------------------------------------------------- the table
 float TapeTable::bark(int kind, double turn, int side) {
-    if (kind < TT_PINE || kind > TT_OAK) return 0;
+    if (!tapeLog(kind)) return 0;
     const double x = (turn - std::floor(turn)) * Barks::N;
     const int i = int(x) % Barks::N;
     const float* h = barks().h[kind - TT_PINE][side & 1];
@@ -312,7 +342,9 @@ float TapeTable::slipAt(double u) const {
     c = c < 0 ? c + nc : c >= nc ? c - nc : c;
     const auto of = [&](int k) { const TapeCell& q = reel->cell[size_t(k / TapeReel::partCells)][k % TapeReel::partCells]; return q.epoch >= reel->newAt ? q.slip : 0.f; };
     const struct { float slip; } a { of(c) }, b { of(c + 1 >= nc ? 0 : c + 1) };
-    return a.slip + (b.slip - a.slip) * f;
+    const auto wave = [&](int k) { const TapeCell& q = reel->cell[size_t(k / TapeReel::partCells)][k % TapeReel::partCells]; return q.epoch >= reel->newAt ? q.ripple : uint16_t(0); };
+    const float w0 = wave(c), w1 = wave(c + 1 >= nc ? 0 : c + 1);
+    return a.slip + (b.slip - a.slip) * f + (w0 + w1 > 0 ? (w0 + (w1 - w0) * f) * (2.6f / 65535) * float(std::sin(PI2 * u / (WAVE * sr / reel->speed))) : 0.f);
 }
 
 // what head h hears at one place: the magnetism there and round it, through the gap and by the oxide left
@@ -331,8 +363,14 @@ void TapeTable::fill(int h, Reader& r, int slot, long i, const TableSettings& s,
     bool have = false;
     const bool loss = s.heads[h].kind == TH_LOSS;
     float y[2];
+    // a crease stands off the head, water runs between, and the waves tin pressed in it touch only by their tops
+    float off = 0;
+    if (A.crease | A.wet | A.ripple | B.crease | B.wet | B.ripple) {
+        const auto by = [&](uint16_t a, uint16_t b) { return (a + (b - a) * f) * (1.f / 65535); };
+        off = 16 * by(A.crease, B.crease) + 3.5f * by(A.wet, B.wet) + 2.5f * by(A.ripple, B.ripple) * (1 + float(std::sin(PI2 * double(i) / (WAVE * sr / T.speed))));
+    }
     for (int ch = 0; ch < 2; ++ch) {
-        const float ox = A.ox[ch] + (B.ox[ch] - A.ox[ch]) * f, rough = A.rough[ch] + (B.rough[ch] - A.rough[ch]) * f;
+        const float ox = A.ox[ch] + (B.ox[ch] - A.ox[ch]) * f, rough = A.rough[ch] + (B.rough[ch] - A.rough[ch]) * f + off;
         const double t1 = std::min(tauMost, (rough + H[h].lift) * perUm);
         if (t1 < 0.02 && ox > 0.9995f) { const TapeCell& q = touch(cellOf(i)); const int16_t* p = T.sound(q, i); y[ch] = p ? p[ch] * (1.f / 32767) * q.pull[ch] : 0.f; continue; }
         if (ox <= 0) { y[ch] = 0; continue; }
@@ -387,6 +425,15 @@ void TapeTable::fill(int h, Reader& r, int slot, long i, const TableSettings& s,
     const float hiss = s.hiss * 0.004f;
     air[0] = (unit(n1) - unit(n1 * 0x9E3779B1u)) * hiss * (0.35f + 0.65f * A.ox[0]);
     air[1] = (unit(n2) - unit(n2 * 0x9E3779B1u)) * hiss * (0.35f + 0.65f * A.ox[1]);
+    if (A.print) { // (what rusty iron printed: the same noise at the same place, dull as such printing is)
+        const float g = A.print * (0.02f / 65535);
+        const auto of = [&](long k, uint32_t side) { return unit(hash2(uint32_t(wrappedI(k, T.n)), T.seed + 313 + side)) - 0.5f; };
+        for (uint32_t ch = 0; ch < 2; ++ch) air[ch] += g * (of(i, ch) + of(i - 1, ch) + of(i - 2, ch) + 0.6f * of(i - 3, ch));
+    }
+    if (A.crease > 6000) { // (a crease clicks as it goes over)
+        const long in = i - long(A.crease ? cellOf(i) : 0) * tapeCell;
+        if (in >= 0 && in < 40 && touch(cellOf(i)).crease > 6000) { const float g = touch(cellOf(i)).crease * (0.13f / 65535) * float(std::sin(PI2 * double(in) / 40) * std::sin(PI2 / 2 * double(in) / 40)); air[0] += g; air[1] += g; }
+    }
     if (A.dirt > 0.02f) {
         const uint32_t g = hash2(uint32_t(i), T.seed + 911);
         if (unit(g) < A.dirt * 1.1e-4f) {
@@ -436,10 +483,11 @@ void TapeTable::readAt(int h, Reader& r, double w, const TableSettings& s, int b
 }
 
 // thing k has patch c of the tape against it
-void TapeTable::wear(const TableSettings& s, int k, long c) {
+void TapeTable::wear(const TableSettings& s, int slot, long c) {
     TapeReel& T = *reel;
+    const int k = slot < tapeThings ? slot : s.path.more[slot - tapeThings].k;
     const TapeThing& g = s.things[k];
-    ThingRt& q = Th[k];
+    ThingRt& q = Th[slot];
     TapeCell& p = touch(int(c));
     q.took = 0;
     if (g.kind == TT_MAGNET) {
@@ -454,31 +502,91 @@ void TapeTable::wear(const TableSettings& s, int k, long c) {
         }
         return;
     }
-    if (g.kind < TT_PINE || g.kind > TT_OAK) return;
+    if (!tapeLog(g.kind)) return;
     const double turn = g.turn + T.spun[k];
-    const float edge = g.kind == TT_PINE ? 1.f : g.kind == TT_BIRCH ? 0.8f : 0.9f;
-    float all = 0;
+    const Stuff m = stuff(g.kind);
+    const float ice = g.kind == TT_ICE ? 1 - 0.94f * T.motion.melt[k] : 1;
+    float all = 0, high = 0;
     if (!p.weak[0]) for (int ch = 0; ch < 2; ++ch) p.weak[ch] = uint16_t(std::clamp(std::lround(T.weakness(int(c), ch) * 2000), 1L, 65535L));
+    const float slick = 1 - 0.7f * float(p.wet) / 65535; // (wet, it slides)
     for (int ch = 0; ch < 2; ++ch) {
-        const float weak = float(p.weak[ch]) / 2000, h = bark(g.kind, turn, ch), ox = p.ox[ch];
-        const float d = std::min(ox, 0.2f * q.press * (0.15f + 0.85f * g.rough) * edge * h * weak * (0.3f + 2.6f * (1 - ox)));
-        p.ox[ch] = ox - d < 0.004f ? 0.f : ox - d;
-        T.gone += ox - p.ox[ch]; T.goneIn[size_t(c / TapeReel::partCells)] += ox - p.ox[ch];
+        const float weak = m.even + (1 - m.even) * float(p.weak[ch]) / 2000, h = bark(g.kind, turn, ch) * ice, ox = p.ox[ch];
+        const float d = std::min(ox, 0.2f * q.press * (0.15f + 0.85f * g.rough) * m.take * h * weak * slick * (0.3f + 2.6f * (1 - m.even) * (1 - ox)));
+        high = std::max(high, h);
+        if (d > 0) {
+            p.ox[ch] = ox - d < 0.004f ? 0.f : ox - d;
+            T.gone += ox - p.ox[ch]; T.goneIn[size_t(c / TapeReel::partCells)] += ox - p.ox[ch];
+        }
         // what is left is scuffed as well: the top goes a little every lap, before anything has come off
-        p.rough[ch] = std::min(28.f, p.rough[ch] + d * 9.f + 5.f * q.press * g.rough * h * (0.6f + 0.4f * weak) * (1 - p.rough[ch] / 28.f));
+        const float to = p.rough[ch] + d * 9.f + 5.f * q.press * g.rough * m.scuff * h * (0.6f + 0.4f * weak) * std::max(0.f, 1 - p.rough[ch] / m.most);
+        p.rough[ch] = std::max(p.rough[ch], std::min(std::max(28.f * float(m.take > 0), m.most), to));
         all += d;
     }
-    q.took = all;
-    p.dirt = std::min(1.f, p.dirt + all * 0.35f);
+    q.took = std::max(all, g.kind == TT_FELT || g.kind == TT_ICE ? 0.02f * q.press : 0.f);
+    p.dirt = std::min(1.f, p.dirt + all * 0.35f * m.dirt + (g.kind == TT_FELT ? 0.012f * q.press * g.rough : 0.f));
+    p.wet = g.kind == TT_ICE ? up16(p.wet, 0.25f + 0.75f * std::min(1.f, T.motion.melt[k] * 5), 0.7f * q.press * (1 - 0.8f * T.motion.melt[k])) : up16(p.wet, 0, g.kind == TT_FELT ? 0.9f : 0.25f); // (it dries as it goes, and felt takes it up)
+    if (g.kind == TT_IRON) { p.print = up16(p.print, 1, 0.16f * q.press * high); for (float& v : p.pull) v *= 1 - 0.012f * q.press; } // (weakly a magnet: it takes a little, and leaves a noise)
+    if (g.kind == TT_TIN) p.ripple = up16(p.ripple, 1, 0.22f * q.press * (0.3f + g.rough));
     // the drag of it: the tape creeps a little further at each pass, here forward and there back
     const uint32_t lap = uint32_t(T.travel / double(T.n));
     const int knots = std::max(3, int(double(T.n) / (0.55 * sr)));
-    p.slip = std::clamp(p.slip + 5.f * q.press * g.rough * roundNoise(T.seed * 17 + lap * 3 + uint32_t(k), (c + 0.5) / T.cells, knots), -900.f, 900.f);
+    p.slip = std::clamp(p.slip + 5.f * m.creep * q.press * g.rough * roundNoise(T.seed * 17 + lap * 3 + uint32_t(k), (c + 0.5) / T.cells, knots), -900.f, 900.f);
+}
+
+// a step of what rolls and pulls: where the tape is now at each head and each thing, and what they do to it
+void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads) {
+    TapeReel& T = *reel;
+    TapeMotion& m = T.motion;
+    m.step({ dt, cm, T.travel / double(T.n), song, c.sps / sr, c.playing, s.hold, T.seed, s.flick, s.flicks }, s.things, s.path, s.floor);
+    const double cmFrames = sr / T.speed; // the frames of a centimetre
+    if (m.crumple.k >= 0) { // (what had piled up before the jaws)
+        const double at = T.pos - s.things[m.crumple.k].at * double(T.n) + m.shift(s.things[m.crumple.k].at, s.things, s.path) * cmFrames;
+        const int from = cellOf(long(wrapped(at, double(T.n))) % T.n), many = std::min(T.cells / 2, int(m.crumple.cm * cmFrames / tapeCell));
+        for (int i = 0; i < many; ++i) {
+            const float w = unit(hash2(m.crumple.seed, uint32_t(i / 2)));
+            if (w < 0.93f) continue;
+            TapeCell& q = touch(int(wrappedI(from + i, T.cells)));
+            q.crease = std::max(q.crease, uint16_t(65535 * std::min(1.f, (0.25f + 0.75f * m.crumple.press) * (0.35f + 0.65f * (w - 0.93f) / 0.07f))));
+        }
+    }
+    glassy = tinny = -1;
+    for (int k = 0; k < tapeThings; ++k) {
+        const TapeThing& g = s.things[k];
+        if (g.kind == TT_NONE || g.kind == TT_POST) continue;
+        if (g.kind == TT_ICE && !s.hold) m.melt[k] = std::min(1.f, m.melt[k] + float(dt / (300 - 240 * g.press)));
+        if (g.kind == TT_GLASS) glassy = k;
+        if (g.kind == TT_TIN) tinny = k;
+        Th[k].shift = m.still ? 0.f : float(m.shift(g.at, s.things, s.path) * cmFrames);
+    }
+    for (int k = 0; k < s.path.mores; ++k) Th[tapeThings + k].shift = m.still ? 0.f : float(m.shift(s.path.more[k].at, s.things, s.path) * cmFrames);
+    if (!heads) return;
+    const float most = float(cm * dt * cmFrames); // (no head hears the tape run back, or more than twice and a half as fast)
+    for (int h = 0; h < tapeHeads; ++h) {
+        HeadRt& q = H[h];
+        float slack = 0;
+        const float to = m.still ? 0.f : float(m.shift(q.at, s.things, s.path, &slack) * cmFrames), was = q.sh[3];
+        q.sh[0] = q.sh[1]; q.sh[1] = q.sh[2]; q.sh[2] = was;
+        q.sh[3] = q.placed ? was + std::clamp(to - was, -0.985f * most, 1.5f * most) : to;
+        q.slack += (std::min(1.f, slack / 1.5f) - q.slack) * 0.08f;
+    }
+    // glass takes hold and lets go hundreds of times a second, by fits: a squeal. Tin's folds go by one after another: a hum
+    const double lap = T.travel / sr;
+    if (glassy >= 0) {
+        const TapeThing& g = s.things[glassy];
+        const float fit = roundNoise(T.seed + 71, lap / 23, 61) + 0.5f * roundNoise(T.seed + 72, lap / 7, 53);
+        whineTo[0] = s.hold ? 0 : g.press * clamp01(fit * 2.2f - 0.15f);
+        whineHz = float(1150 * std::sqrt(std::max(0.05, cm) / 19.05)) * (1 + 0.22f * fit);
+    } else whineTo[0] = 0;
+    whineTo[1] = tinny >= 0 && !s.hold ? s.things[tinny].press : 0;
+}
+
+void TapeTable::meet(const TableSettings& s) {
+    for (int k = 0; k < s.path.mores; ++k) { ThingRt& q = Th[tapeThings + k]; q.at = s.path.more[k].at; q.press = Th[s.path.more[k].k].press; }
 }
 
 void TapeTable::jump(double to) {
     TapeReel& T = *reel;
-    for (auto& h : H) loose(h, T.pos - h.at * double(T.n));
+    for (auto& h : H) loose(h, T.pos - h.at * double(T.n) + h.sh[2]);
     T.pos = wrapped(to, double(T.n));
     for (auto& t : Th) t.cell = -1;
     for (bool& k : stoodOk) k = false;
@@ -493,6 +601,7 @@ void TapeTable::begin(int i, const TableSettings& s) {
     T.full = false; T.travel = 0; T.seed = s.seed;
     for (double& v : T.spun) v = 0;
     for (double& v : T.swung) v = 0;
+    T.motion.start(s.things);
     state = TS_REC;
     recFrom = i; recLeft = T.n;
     dub = false; dubGain = 0;
@@ -502,7 +611,7 @@ void TapeTable::begin(int i, const TableSettings& s) {
 void TapeTable::past(const TableSettings& s, int k, bool wears, bool stands) {
     TapeReel& T = *reel;
     ThingRt& q = Th[k];
-    const long at = cellOf(long(wrapped(T.pos - q.at * double(T.n), double(T.n))) % T.n);
+    const long at = cellOf(long(wrapped(T.pos - q.at * double(T.n) + q.shift, double(T.n))) % T.n);
     if (at == q.cell) return;
     if (wears && q.cell >= 0) {
         long d = at - q.cell;
@@ -519,10 +628,12 @@ void TapeTable::later(const TableSettings& s, long frames, double r) {
     while (frames > 0 && ahead > 0) {
         const double step = std::min({ double(tapeCell), double(frames), ahead });
         frames -= long(std::ceil(step)); ahead -= step;
+        Ctx q; q.sr = sr;
+        motion(q, s, step / (r * sr), r * T.speed, 0, false);
         T.pos = wrapped(T.pos + step, double(T.n)); T.travel += step;
         for (int k = 0; k < tapeThings; ++k) {
             const TapeThing& g = s.things[k];
-            if (g.kind < TT_PINE) continue;
+            if (g.kind < TT_PINE || g.kind > TT_MAGNET) continue;
             Th[k].at = g.at; Th[k].press = g.press;
             if (!s.hold) {
                 const double secs = step / (r * sr);
@@ -531,6 +642,8 @@ void TapeTable::later(const TableSettings& s, long frames, double r) {
             }
             past(s, k, !s.hold, true);
         }
+        meet(s);
+        for (int k = 0; k < s.path.mores; ++k) past(s, tapeThings + k, !s.hold, true);
     }
 }
 
@@ -598,7 +711,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
     if (before >= 0 && reel) {
         double far = 0;
         for (const auto& h : s.heads) if (h.kind == TH_LOSS) far = std::max(far, wrapped(h.at - s.heads[before].at, 1));
-        keepsHeard = std::min(reel->n, long(far * double(reel->n)) + 2 * margin);
+        keepsHeard = std::min(reel->n, long(far * double(reel->n)) + 2 * margin + (s.path.lines > 0 ? long(48 * sr / reel->speed) : 0));
     } else {
         keepsHeard = reel ? reel->n : 0;
         if (reel) for (auto& p : reel->heard) if (p) { reel->rest(p); p = nullptr; }
@@ -644,7 +757,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
                 if (a == TA_LOAD && next) { TapeReel* x = next; const int d = dip; take(x); dip = d; state = TS_PLAY; continue; }
                 if (a == TA_CLEAR) { take(nullptr); state = TS_EMPTY; continue; }
                 if (a == TA_ERASE) { ++T.epoch; T.lazy = 1; }
-                if (a == TA_RESTART) { ++T.epoch; T.lazy = 2; T.gone = 0; T.travel = 0; for (double& v : T.spun) v = 0; }
+                if (a == TA_RESTART) { ++T.epoch; T.lazy = 2; T.gone = 0; T.travel = 0; for (double& v : T.spun) v = 0; T.motion.start(s.things); }
                 if (a == TA_LENGTH) { // (the pages past its end stay where they are: made longer again, it has them back)
                     const double was = n, is = double(T.nextN);
                     T.travel *= is / was; T.n = T.nextN; T.cells = TapeReel::cellsOf(T.n); T.steps = T.nextSteps;
@@ -662,10 +775,17 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
         if (ahead > 0 && heard) { ++dip; continue; } // (until the next block: play)
         // ---- the things in its path
         const bool wears = !s.hold && !capturing && moved && state != TS_EMPTY;
+        const bool turns = moved && !capturing && T.full && state == TS_PLAY;
+        if (turns && --stepAt <= 0) { stepAt = every; motion(c, s, every / sr, r * T.speed, c.p0 + double(i) / c.sps, true); }
+        const float part = turns ? 1 - float(stepAt - 1) / every : 1;
+        if (turns) {
+            for (int k = 0; k < 2; ++k) whine[k] += (whineTo[k] - whine[k]) * lp5 * 0.2f;
+            whineAt += whineHz / sr; whineAt -= std::floor(whineAt);
+        }
         for (int k = 0; k < tapeThings; ++k) {
             const TapeThing& g = s.things[k];
             ThingRt& q = Th[k];
-            if (g.kind == TT_NONE || g.kind == TT_POST) { q.placed = false; continue; }
+            if (g.kind < TT_PINE || g.kind > TT_MAGNET) { q.placed = false; continue; }
             if (!q.placed || std::fabs(nearer(g.at - q.at, 1)) * n > sr) { q.placed = true; q.at = g.at; q.press = g.press; q.cell = -1; } // (carried far, it is put down there)
             q.at = wrapped(q.at + nearer(g.at - q.at, 1) * glide, 1);
             q.press += (g.press - q.press) * glide;
@@ -675,6 +795,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             }
             past(s, k, wears, false);
         }
+        if (s.path.mores) { meet(s); for (int k = 0; k < s.path.mores; ++k) past(s, tapeThings + k, wears, false); }
         // ---- the heads
         float sl = 0, sr2 = 0;
         const bool edge = edgeLeft > 0;
@@ -687,10 +808,18 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             if (!q.placed || g.kind == TH_OFF) { q.placed = true; q.at = g.at; if (g.kind == TH_OFF) { q.now.base = -1; q.gl = q.gr = 0; q.fade = 0; stoodOk[h] = false; continue; } }
             double d = nearer(g.at - q.at, 1);
             if (std::fabs(d) * n > 0.75 * sr && q.fade == 0) { // (carried far along the tape, it does not read all that lies between)
-                loose(q, T.pos - q.at * n); q.at = g.at; d = 0; q.moved = false; stoodOk[h] = false;
+                loose(q, T.pos - q.at * n + q.sh[2]); q.at = g.at; d = 0; q.moved = false; stoodOk[h] = false;
             }
             q.at = std::fabs(d) * n < 0.01 ? double(g.at) : wrapped(q.at + std::clamp(d * glide, -most, most), 1); // (moved by hand, it reads faster or slower on the way)
-            const double u = wrapped(T.pos - q.at * n, n);
+            double on = 0; // how far on the tape is here (between the motion's last steps but one)
+            float near1 = 0, near2 = 0;
+            if (T.full && !capturing) {
+                const float *v = q.sh, x = part;
+                on = v[1] + 0.5f * x * (v[2] - v[0] + x * (2 * v[0] - 5 * v[1] + 4 * v[2] - v[3] + x * (3 * (v[1] - v[2]) + v[3] - v[0])));
+                if (whine[0] > 1e-4f && glassy >= 0) { near1 = whine[0] * std::max(0.f, 1 - float(std::fabs(nearer(s.things[glassy].at - q.at, 1))) * s.path.length / 150); on += near1 * 0.7f * std::sin(PI2 * whineAt); }
+                if (whine[1] > 1e-4f && tinny >= 0) { near2 = whine[1] * std::max(0.f, 1 - float(std::fabs(nearer(s.things[tinny].at - q.at, 1))) * s.path.length / 150); on += near2 * 2.2f * std::sin(PI2 * T.travel / (WAVE * sr / T.speed)); }
+            }
+            const double u = wrapped(T.pos - q.at * n + on, n);
             stood[h][size_t(i)] = u;
             const float want = g.kind == TH_LOSS ? 4 * g.level : plays ? g.level : 0, p = g.pan; // (what is lost in a pass is small: 12 dB more of it)
             q.gl += (want - q.gl) * lp5;
@@ -698,7 +827,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             if (!plays || (state == TS_EMPTY && s.armAt < 0)) { q.now.base = -1; continue; }
             // a head that stands on the log is lifted by it
             float lift = 0;
-            for (int k = 0; k < tapeThings; ++k) if (s.things[k].kind >= TT_PINE && s.things[k].kind <= TT_OAK && !s.hold) {
+            for (int k = 0; k < tapeThings; ++k) if (tapeLog(s.things[k].kind) && !s.hold) {
                 const float near_ = 1 - float(std::fabs(nearer(Th[k].at - q.at, 1)) * n / (0.12 * sr));
                 if (near_ > 0) lift = std::max(lift, near_ * 14 * Th[k].press * bark(s.things[k].kind, s.things[k].turn + T.spun[k], 0));
             }
@@ -717,6 +846,20 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             // (a head hears the tape move, not the tape: standing still it is silent)
             const float go = std::min(1.f, float(std::fabs(i || q.moved ? nearer(u - q.was, n) : r)) * 6);
             q.was = u; q.moved = true;
+            if (g.kind == TH_PLAY && T.full && !capturing) { // (a loss head hears only the tape, so it is silent with nothing lost)
+                const TapeMotion& m = T.motion;
+                if (q.slack > 0.01f || q.thin > 0) { // slack tape stands off the head
+                    q.thin = q.slack > 0.01f ? 1.f : std::max(0.f, q.thin - lp5);
+                    const float a = 1 - s88m::exp(-float(PI2) * 0.055f * T.speed * 1e4f / (0.3f + 7 * q.slack) / float(sr));
+                    q.lp[0] += (l - q.lp[0]) * a; q.lp[1] += (rr - q.lp[1]) * a;
+                    l += (q.lp[0] - l) * q.thin; rr += (q.lp[1] - rr) * q.thin;
+                } else { q.lp[0] = l; q.lp[1] = rr; }
+                const float blow = m.thump + m.tick;
+                float air = blow;
+                if (near1 > 0) air += near1 * 0.02f * (std::sin(PI2 * whineAt) + 0.35f * std::sin(2 * PI2 * whineAt));
+                if (near2 > 0) { const double w = PI2 * T.travel / (WAVE * sr / T.speed); air += near2 * 0.012f * float(std::sin(w) + 0.7 * std::sin(2 * w) + 0.4 * std::sin(3 * w)); }
+                l += air; rr += air;
+            }
             q.moves += ((q.fade > 0 ? 1.f : go) - q.moves) * lp5;
             const float a = q.gl * ease(q.up) * down * q.moves;
             l *= a; rr *= a;
@@ -840,6 +983,10 @@ void TapeTable::status(TapeStatus& o) const {
     o.left = float(1 - T.gone / (2. * T.cells));
     for (int h = 0; h < tapeHeads; ++h) o.heads[h] = H[h].pk;
     for (int k = 0; k < tapeThings; ++k) { o.turns[k] = float(T.spun[k]); o.swings[k] = float(T.swung[k]); o.taking[k] = Th[k].took; }
+    const TapeMotion& m = T.motion;
+    for (int k = 0; k < tapeThings; ++k) { const auto& q = m.of[k]; const bool ball = std::fabs(q.x) + std::fabs(q.y) > 0; const float v[4] = { ball ? q.x : q.d, ball ? q.y : q.a, q.phase, ball ? std::hypot(q.vx, q.vy) : q.t }; std::copy(v, v + 4, o.moves[k]); o.melt[k] = m.melt[k]; }
+    for (int k = 0; k < tapeKnocks; ++k) if (m.knock[k].on) { o.knocks[k][0] = float(m.knock[k].at); o.knocks[k][1] = m.knock[k].d; o.knocks[k][2] = m.knock[k].a; }
+    o.flicked = m.flicked; o.floor = m.time;
 }
 
 void TapeTable::map(int bins, uint8_t* out, double from, double to) const {
@@ -856,7 +1003,7 @@ void TapeTable::map(int bins, uint8_t* out, double from, double to) const {
             const int c = int(((i % T.cells) + T.cells) % T.cells);
             const TapeCell q = T.cellNow(c);
             ox[0] += q.ox[0]; ox[1] += q.ox[1];
-            ro += (q.rough[0] + q.rough[1]) / 2; di += q.dirt;
+            ro += (q.rough[0] + q.rough[1]) / 2 + 28.f * float(std::max(q.crease, q.ripple)) / 65535; di += q.dirt;
             const long a = long(c) * tapeCell;
             if (const int16_t* p = T.sound(q, a)) for (int j = 0; j < tapeCell; j += 13) m = std::max(m, std::fabs(float(p[2 * j])) * (1.f / 32767) * q.ox[0] * q.pull[0]);
         }

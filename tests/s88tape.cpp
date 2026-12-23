@@ -7,6 +7,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <functional>
@@ -64,7 +65,66 @@ static TapeReel* tone(Rig& g, long n, double hz, double steps = 0) {
 static TapeCell& own(TapeReel& r, int c) { TapeCell& q = r.cell[size_t(c / TapeReel::partCells)][c % TapeReel::partCells]; q = r.cellNow(c); return q; }
 static std::vector<float> sound(const TapeReel& r) { std::vector<float> x; for (long i = 0; i < r.n; ++i) for (int ch = 0; ch < 2; ++ch) x.push_back(r.now(i, ch)); return x; }
 
+// four posts in a square, a loop of `n` frames round them, and room for more: what moves the tape stands in the last places
+static void square(TableSettings& s, long n, std::initializer_list<TapeThing> more) {
+    const float side = float((double(n) / SR * s.speed - TAU * 2) / 4);
+    const float X[] = { 0, side, side, 0 }, Y[] = { 0, 0, side, side };
+    for (int k = 0; k < 4; ++k) { s.things[k] = {}; s.things[k].kind = TT_POST; s.things[k].x = X[k]; s.things[k].y = Y[k]; s.things[k].at = k / 4.; }
+    int k = 4; for (const TapeThing& t : more) s.things[k++] = t;
+    s.path.make(s.things, s.heads);
+}
+static TapeThing thing(int kind, double at, float press, float x = 0, float y = 0, float vx = 0, float vy = 0) { TapeThing t; t.kind = kind; t.at = at; t.press = press; t.x = x; t.y = y; t.r = kind == TT_MARBLE ? 1.7f : 2; t.vx = vx; t.vy = vy; t.period = 1.7f; t.spin = 24; return t; }
+// how fast a tone goes by, against its own speed: one number each hundredth of a second (by the turn of its phase)
+static std::vector<double> speeds(const std::vector<float>& x, long from, long to, double hz) {
+    std::vector<double> out; const int hop = 24; double was = 0; bool any = false;
+    for (long a = from; a + 480 < to; a += hop) {
+        double c = 0, d = 0; for (int i = 0; i < 480; ++i) { const double w = 0.5 - 0.5 * std::cos(TAU * i / 480), p = TAU * hz * double(a + i) / SR; c += w * x[size_t(a + i)] * std::cos(p); d -= w * x[size_t(a + i)] * std::sin(p); }
+        const double ph = std::atan2(d, c); if (any) { double e = ph - was; e -= TAU * std::round(e / TAU); out.push_back(1 + e / (TAU * hz * hop / SR)); } was = ph; any = true;
+    }
+    return out;
+}
+
 int main() {
+    if (const char* only = std::getenv("MOTION"); true) { // ---- what rolls and pulls
+        const long n = 16 * 48000; // (305 cm: a side is 73)
+        struct Kind { const char* name; TapeThing t; } kinds[] = {
+            { "marble", thing(TT_MARBLE, 0, 0.5f, 30, 30, 70, 33) }, { "cam", thing(TT_CAM, 0.12, 0.5f) }, { "hammer", thing(TT_HAMMER, 0.12, 0.5f) },
+            { "arm", thing(TT_ARM, 0.12, 0.5f) }, { "roller", thing(TT_ROLLER, 0.12, 0.5f) }, { "pinch", thing(TT_PINCH, 0.12, 0.4f) }, { "honey", thing(TT_HONEY, 0.12, 0.5f) }, { "stone", thing(TT_STONE, 0.12, 0.5f) } };
+        for (auto& e : kinds) {
+            Rig g; g.s.heads[0].at = 0.2; g.s.floor.dish = 0.25f; square(g.s, n, { e.t }); g.s.things[4].rough = 0;
+            g.t.act(TA_LOAD, tone(g, n, 600)); g.playing = false; g.s.bars = false;
+            const clock_t c0 = clock(); g.run(n); const double cpu = double(clock() - c0) / CLOCKS_PER_SEC / 16;
+            const auto v = speeds(g.L, 96000, n, 600); double lo = 9, hi = 0, mean = 0; for (double x : v) { lo = std::min(lo, x); hi = std::max(hi, x); mean += x; } mean /= double(v.size());
+            std::printf("       %-7s speed %.2f to %.2f, mean %.4f; corner %.4f; peak %.2f; %.2f%% of a core\n", e.name, lo, hi, mean, g.corner(96000, n), g.peak(96000, n), cpu * 100);
+            check(hi - lo > 0.02 || e.t.kind == TT_STONE, "it moves the tape");
+            check(hi < 2.8 && g.corner(96000, n) < 0.07 && std::fabs(mean - 1) < 0.03, "within bounds, with no click, and it is as far on as the motor in the end");
+            float end[2]; for (int k = 0; k < 2; ++k) { Rig q; q.block = k ? 517 : 128; q.s = g.s; q.t.act(TA_LOAD, tone(q, n, 600)); q.playing = false; q.run(8 * 48000); const auto& w = q.t.current()->motion; end[k] = w.of[4].x + w.of[4].y + w.of[4].d + w.of[4].a + w.of[4].phase; }
+            check(end[0] == end[1], "the same each time, in blocks of any size");
+        }
+        { // all of them at once, a play head and a loss head after it: with nothing between the two that wears, it is silent, however the tape runs
+            Rig g; g.s.bars = false; g.s.floor.tilt = 2; g.s.floor.rock = 5; g.s.heads[0] = { TH_PLAY, 0.05, 0, 0 }; g.s.heads[1] = { TH_LOSS, 0.4, 1, 0 };
+            square(g.s, n, { thing(TT_MARBLE, 0, 0.8f, 30, 30, 90, 40), thing(TT_MARBLE, 0, 0.5f, 50, 40, -60, 40), thing(TT_CAM, 0.12, 0.7f), thing(TT_HAMMER, 0.2, 0.7f), thing(TT_ROLLER, 0.3, 0.6f), thing(TT_ARM, 0.45, 0.5f), thing(TT_PINCH, 0.8, 0.5f) });
+            g.t.act(TA_LOAD, tone(g, n, 600)); g.playing = false; g.run(3 * n);
+            const TapeReel& T = *g.t.current(); int folded = 0; for (int c = 0; c < T.cells; ++c) folded += T.cellNow(c).crease > 0;
+            std::printf("       loss head, the tape pulled about: %.1f dB; %d places creased of %d\n", db(g.peak(n, 3 * n)), folded, T.cells);
+            check(g.peak(n, 3 * n) == 0, "the loss head is silent with nothing lost, though the tape runs fast and slow");
+            check(folded > 10 && folded < T.cells / 3, "the jaws leave creases on the tape");
+            g.s.things[10].kind = TT_NONE; g.s.heads[0].level = 1; g.s.heads[1].kind = TH_OFF; g.s.hold = true; g.run(2 * n);
+            check(std::fabs(g.t.current()->motion.shift(0.2, g.s.things, g.s.path)) < 1e-3, "held, the tape is where the motor has it");
+        }
+        { // in time with the song, lap after lap
+            Rig g; g.s.heads[0].at = 0.3; const long m = 4 * 96000; square(g.s, m, { thing(TT_PINCH, 0.2, 0.6f), thing(TT_ROLLER, 0.7, 0.8f) }); g.t.act(TA_LOAD, tone(g, m, 600, 64)); g.run(20 * m);
+            TapeStatus st; g.t.status(st); const double off = st.pos * double(m) - std::fmod(g.at * g.sps, double(m)); std::printf("       after 20 laps by the bar: %.2f samples from the song\n", off); check(std::fabs(off) < 2 || std::fabs(std::fabs(off) - double(m)) < 2, "it keeps to the song");
+        }
+        for (const int kind : { TT_PINE, TT_BIRCH, TT_OAK, TT_SAND, TT_STONE, TT_GLASS, TT_FELT, TT_IRON, TT_TIN, TT_ICE, TT_HONEY }) { // what each does in eight laps
+            Rig g; g.s.bars = false; g.s.heads[0].at = 0.3; const long m = 4 * 48000; TapeThing w = thing(kind, 0.12, 0.6f); w.rough = 0.6f; w.spin = 1.5f; square(g.s, m, { w }); TapeReel* r = g.reel(m, 0); for (long i = 0; i < m; ++i) { float a, b; chord(i, a, b); const float hi = float(0.1 * std::sin(TAU * 5000 * double(i) / SR)); r->at(r->take, i)[0] = r->at(r->take, i)[1] = int16_t((a * 0.6f + hi) * 32767); } r->fresh(); r->full = true;
+            g.t.act(TA_LOAD, r); g.playing = false; g.run(8 * m); const long z = long(g.L.size());
+            const auto band = [&](double hz, long a) { double c = 0, d = 0, e = 0; for (long k = 0; k < m / 480; ++k) { c = d = 0; for (int i = 0; i < 480; ++i) { const double p = TAU * hz * i / SR, w2 = 0.5 - 0.5 * std::cos(TAU * i / 480); c += w2 * g.L[size_t(a + k * 480 + i)] * std::cos(p); d += w2 * g.L[size_t(a + k * 480 + i)] * std::sin(p); } e += c * c + d * d; } return std::sqrt(e); };
+            double ro = 0, di = 0, pr = 0, wt = 0; const TapeReel& T = *g.t.current(); for (int c = 0; c < T.cells; ++c) { const TapeCell q = T.cellNow(c); ro += q.rough[0]; di += q.dirt; pr += q.print; wt += q.wet; } TapeStatus st; g.t.status(st);
+            std::printf("       %-2d after 8 laps: low %5.1f dB, high %5.1f dB; oxide %.2f, rough %4.1f um, dirt %.2f, printed %.2f, wet %.2f\n", kind, db(band(250, z - m) / band(250, m)), db(band(5000, z - m) / band(5000, m)), st.left, ro / T.cells, di / T.cells, pr / T.cells / 65535, wt / T.cells / 65535);
+        }
+        if (only) return failed;
+    }
     const long bar = 96000;
     { // one bar taken from a held chord that never repeats by itself: it goes round with no click, in time
         Rig g; g.run(500, chord); g.playing = true;

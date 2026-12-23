@@ -1,0 +1,84 @@
+// THE TAPE TABLE's motion (docs/TAPE-TABLE.md): what makes the tape on it run late or early for a while. The motor draws the
+// tape round at its own speed; between, it is light and it gives. Whatever takes hold of it (a marble that rolls into it, a
+// lump on a wheel, a hammer, honey) carries the tape there a little back or on, and its stretch draws it home again, so it
+// swings to and fro and comes to rest. What was held back lies slack before that place, and runs through after it.
+//   shift(at): how far on the tape at a place of the path is of where the motor has it, in centimetres. It is a sum of tents,
+//   each one source's and round its own place, so the loop always closes, and every one is drawn back to nothing: the tape is
+//   never early or late for good. Two heads in two places hear two speeds.
+// A marble rolls on the floor by its own weight: it leans with the table, circles in its dish, bounces off posts, logs, heads,
+// other marbles and the tape, is slowed by the floor, and the tape it rests on carries it along.
+// All of it is a sum of its past alone: the table, the seed, the flicks and the time the tape has run. No clock, no page.
+// Pure, no allocation; stepped every 16 samples by TapeTable.
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace s88 {
+
+constexpr int tapeHeads = 4, tapeThings = 48, tapeLines = 128, tapeMore = 32, tapeFlicks = 64, tapeKnocks = 10;
+
+enum TapeHeadKind { TH_OFF, TH_PLAY, TH_REC, TH_ERASE, TH_LOSS };
+// what stands there: a post; what wears it (TT_PINE..TT_HONEY are round and turn), a magnet; what moves it
+enum TapeThingKind { TT_NONE, TT_POST, TT_PINE, TT_BIRCH, TT_OAK, TT_SAND, TT_STONE, TT_GLASS, TT_FELT, TT_IRON, TT_TIN, TT_ICE, TT_HONEY,
+    TT_MAGNET, TT_MARBLE, TT_CAM, TT_HAMMER, TT_ARM, TT_ROLLER, TT_PINCH };
+inline bool tapeLog(int kind) { return kind >= TT_PINE && kind <= TT_HONEY; }
+inline bool tapeWraps(int kind) { return kind == TT_POST || tapeLog(kind) || kind == TT_CAM || kind == TT_ARM || kind == TT_ROLLER; } // (the tape goes round it)
+inline bool tapeMoves(int kind) { return kind >= TT_MARBLE || kind == TT_HONEY || kind == TT_STONE; }
+
+struct TapeHead {
+    int kind = TH_OFF;
+    double at = 0;
+    float level = 1, pan = 0; // at: how far round the path, 0..1
+};
+struct TapeThing {
+    int kind = TT_NONE;
+    double at = 0;
+    float press = 0.5f, rough = 0.5f; // bark: how hard it leans on the tape, how sharp it is. A mover: how strong
+    float turn = 0, spin = 0;         // which side of the log faces the tape (turns), and its motor (turns a minute)
+    float strength = 0.5f, dist = 1, period = 4, swing = 3; // a magnet: its pull, cm from the tape, seconds a swing, cm each way
+    float every = 0;                  // a hammer or a pinch: every so many sixteenths of the song (0: by `period`)
+    float x = 0, y = 0, r = 2, side = 1, vx = 0, vy = 0; // where it stands, how thick; a marble's first push, cm a second
+};
+// The path in straights and rounds, for what rolls among them. As ui/os/core/tape-path.js finds it
+struct TapePath {
+    struct Line { float x0, y0, x1, y1, len; double at0, at1; } line[tapeLines];
+    struct Disc { float x, y, r; int thing; } disc[tapeThings + tapeHeads];
+    struct More { int k; double at; } more[tapeMore]; // a log the tape meets a second time
+    int lines = 0, discs = 0, mores = 0;
+    float length = 0, cx = 0, cy = 0;
+    void make(const TapeThing* things, const TapeHead* heads); // (their at and side as the page settled them. Off the audio thread)
+};
+struct TapeFlick { int k = 0; double lap = 0; float vx = 0, vy = 0; };
+struct TapeFloor { float tilt = 0, lean = 0, rock = 0, dish = 0; }; // degrees; which way, in turns; seconds for the lean to go round (0: still); 0..1
+
+struct TapeMotion {
+    static constexpr int numbers = 12; // of each thing, to be saved
+    static constexpr double reachMost = 150; // cm
+    struct Of { // a thing's own state
+        float x = 0, y = 0, vx = 0, vy = 0; // a marble
+        float d = 0, v = 0, a = 0, b = 0;   // the tape there: how far on it is, and how fast; what it takes up, and how fast
+        float phase = 0, mode = 0, t = 0, count = 0;
+    } of[tapeThings];
+    struct Knock { double at = 0; float d = 0, v = 0, a = 0, hz = 8; bool on = false; } knock[tapeKnocks];
+    float melt[tapeThings] = {}; // how much of a log of ice is gone, 0..1
+    double flicked = 0; // how many of the flicks have been
+    double time = 0;    // seconds it has run
+    // what the step before heard: thumps for the heads
+    float thump = 0, tick = 0;
+    struct Crumple { int k = -1; float cm = 0, press = 0; uint32_t seed = 0; } crumple; // (one made in this step, for the tape to keep)
+
+    void start(const TapeThing* t); // as it was put down
+    struct Step { double dt, cm, laps, song, sixteenth; bool playing, rests; uint32_t seed; const TapeFlick* flick; int flicks; }; // cm: the tape's speed. song: where it is, in sixteenths; sixteenth: how long one is. rests: held
+    void step(const Step& s, const TapeThing* t, const TapePath& p, const TapeFloor& f);
+    double shift(double at, const TapeThing* t, const TapePath& p, float* slack = nullptr) const; // cm
+    bool fresh = true;  // not begun yet: the first step puts everything where it starts
+    bool still = true; // nothing moves the tape, and nothing has lately
+private:
+    struct Rt { float homeX = 1e9f, homeY = 1e9f, clear = 0; uint64_t side[2] = {}; int knock = -1; float held = 0; } rt[tapeThings];
+    float ty = 0, tv = 0, cy = 0, cv = 0, hit = 0, chip = 0;
+    int take(double at, float hz);
+    void roll(int k, const Step& s, const TapeThing* t, const TapePath& p, const TapeFloor& f);
+};
+
+} // namespace s88

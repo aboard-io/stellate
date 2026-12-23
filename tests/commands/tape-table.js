@@ -14,7 +14,7 @@ module.exports = (H, assert) => {
       for (const o of t().things) if (['PINE', 'BIRCH', 'OAK'].includes(o.kind)) assert(o.at > 0, x.id);
       let q = P.point(p, 0); for (let i = 1; i <= 2000; ++i) { const r = P.point(p, i / 2000); assert(Math.hypot(r.x - q.x, r.y - q.y) < p.length / 2000 * 1.02, 'the tape is one closed line'); q = r; }
     }
-    H.undo(); assert.strictEqual(t().name, 'MINUTE'); await run('tapeTable.remove'); assert(!t()); H.undo(); assert(t());
+    H.undo(); assert.strictEqual(t().name, A.tapeTables.at(-2).id); await run('tapeTable.remove'); assert(!t()); H.undo(); assert(t());
   };
   T['tape table: what stands by a post stays by it when things move, and nothing is lost of the path'] = async () => {
     await run('tapeTable.use', { value: 'BARK' }); const pine = t().things.findIndex(x => x.kind === 'PINE'), was = t().things[pine];
@@ -31,12 +31,12 @@ module.exports = (H, assert) => {
       await run('tapeTable.use', { value: id }); if (id === 'BARK') await run('tapeTable.add', { kind: 'MAGNET', at: 0.62 });
       const pick = f => { const l = t().things.map((x, k) => (f(x) ? k : -1)).filter(k => k >= 0); return l[Math.floor(R() * l.length)]; }, magnet = () => pick(x => x.kind === 'MAGNET');
       for (let i = 0; i < 90; ++i) {
-        const w = Math.floor(R() * 8), k = pick(P.wraps), [c, a] = [['move', { k, x: R() * 120 - 60, y: R() * 80 - 40 }], ['move', { k, x: t().things[k].x + R() * 8 - 4, y: t().things[k].y + R() * 8 - 4 }], ['size', { k, value: 1.5 + R() * 10 }], ['headAt', { k: Math.floor(R() * 4), value: R() }], ['headKind', { k: Math.floor(R() * 4), value: ['OFF', 'PLAY', 'LOSS'][Math.floor(R() * 3)] }], ['magnetAt', { k: magnet(), value: R() }], ['swing', { k: magnet(), value: R() * 8 }], ['add', { kind: ['POST', 'OAK', 'MAGNET'][Math.floor(R() * 3)], x: R() * 80 - 40, y: R() * 40 - 20 }]][w];
-        if (c === 'add' && t().things.length > 12) continue; await run('tapeTable.' + c, a); apart(id + ' ' + i + ' ' + c + ' ' + JSON.stringify(a));
+        const w = Math.floor(R() * 8), k = pick(P.wraps), [c, a] = [['move', { k, x: R() * 120 - 60, y: R() * 80 - 40 }], ['move', { k, x: t().things[k].x + R() * 8 - 4, y: t().things[k].y + R() * 8 - 4 }], ['size', { k, value: 1.5 + R() * 10 }], ['headAt', { k: Math.floor(R() * 4), value: R() }], ['headKind', { k: Math.floor(R() * 4), value: ['OFF', 'PLAY', 'LOSS'][Math.floor(R() * 3)] }], ['place', { k: magnet(), value: R() }], ['swing', { k: magnet(), value: R() * 8 }], ['add', { kind: ['POST', 'OAK', 'MAGNET', 'MARBLE', 'HAMMER', 'ROLLER', 'ICE'][Math.floor(R() * 7)], x: R() * 80 - 40, y: R() * 40 - 20 }]][w];
+        if (c === 'add' && t().things.length > 14) continue; await run('tapeTable.' + c, a); apart(id + ' ' + i + ' ' + c + ' ' + JSON.stringify(a));
       }
     }
     // the magnet put right on the log, by the command and by the song itself
-    await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); const m = t().things.length - 1, pine = t().things.find(x => x.kind === 'PINE'); await run('tapeTable.magnetAt', { k: m, value: pine.at }); apart('on the pine'); assert(Math.abs(t().things[m].at - pine.at) > 0.01);
+    await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); const m = t().things.length - 1, pine = t().things.find(x => x.kind === 'PINE'); await run('tapeTable.place', { k: m, value: pine.at }); apart('on the pine'); assert(Math.abs(t().things[m].at - pine.at) > 0.01);
     const s = JSON.parse(JSON.stringify(M.song)); s.tapeTable.things[m].at = pine.at; s.tapeTable.things[1].x = pine.x + 1; s.tapeTable.things[1].y = pine.y; s.tapeTable.heads[1].at = s.tapeTable.heads[0].at; window.S88Doc.load(s); apart('loaded');
     const was = JSON.stringify(t()); await run('tapeTable.level', { value: 50 }); window.S88Doc.load(JSON.parse(JSON.stringify(M.song))); assert.strictEqual(JSON.stringify({ ...t(), level: JSON.parse(was).level }), was, 'and then it stands still');
   };
@@ -79,6 +79,15 @@ module.exports = (H, assert) => {
     const { song } = await window.S88L.songWithMedia(JSON.stringify(M.song)); const long = now().frames; await run('tapeTable.clear'); H.engAudio(0.2, 0); window.S88Doc.load(song); await H.tick(3); await settle(); assert.strictEqual(now().frames, long, 'saved so'); assert.strictEqual(now().whole, n);
     await run('tapeTable.secs', { value: 10 }); await settle(); assert(now().frames < n); await run('tapeTable.secs', { value: cm / 19.05 }); await settle(); assert.strictEqual(now().frames, n, 'and back');
     const left = now().left, laps = now().laps; await run('tapeTable.later', { value: 5 }); H.engAudio(2, 0); assert(now().laps > laps + 5 && now().laps < laps + 6, 'five laps in a moment: ' + (now().laps - laps)); assert(now().left < left - 0.02, 'worn by them'); assert.strictEqual(now().later, 0);
+  };
+  T['tape table: a marble rolls by the engine, is flicked, saved as it is, and rolls the same again'] = async () => {
+    await H.ready; H.eng('stop'); await run('tapeTable.use', { value: 'MARBLES' }); await run('tapeTable.lock', { value: 'FREE' }); await run('tapeTable.secs', { value: 16 }); const lap = A.tapeSecs(), k = t().things.findIndex(P.free), at = () => now().moves.slice(4 * k, 4 * k + 2);
+    H.engAudio(0.05, 0); await run('tapeTable.record'); H.engAudio(lap + 0.5, 0); await H.tick(3); assert.strictEqual(now().state, 'PLAY'); const a = at(); H.engAudio(1, 0); await H.tick(2); const b = at(); assert(Math.hypot(a[0] - b[0], a[1] - b[1]) > 5, 'it rolls: ' + a + ' ' + b);
+    H.engAudio(3, 0); await H.tick(2); await run('tapeTable.flick', { k, vx: 90, vy: -60 }); assert.strictEqual(t().flicks.length, 1); H.engAudio(0.12, 0); await H.tick(2); assert.strictEqual(now().flicked, 1); assert(now().moves[4 * k + 3] > 60, 'flicked: ' + now().moves[4 * k + 3]);
+    const { song } = await window.S88L.songWithMedia(JSON.stringify(M.song)); assert(song.tapeTable.tape.moved.length > 13 * k); const go = () => { H.engAudio(6, 0); }; go(); await H.tick(3); const one = at(), laps = now().laps;
+    await run('tapeTable.clear'); H.engAudio(0.2, 0); window.S88Doc.load(song); await H.tick(3); let n = 0; do { H.engAudio(0.01, 0); await H.tick(1); } while (now().laps < laps - 1e-9 && ++n < 900); const two = at(); assert(Math.hypot(one[0] - two[0], one[1] - two[1]) < 2.5, 'saved and gone on with: ' + one + ' / ' + two);
+    await run('tapeTable.again'); H.engAudio(0.5, 0); await H.tick(2); assert.strictEqual(now().flicked, 0, 'from the start, the flick is yet to come');
+    for (const x of window.S88App.tapeKinds.things) { await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.add', { kind: x }); assert.strictEqual(t().things.at(-1).kind, x); assert.deepStrictEqual(P.clashes(t()), [], x); assert.deepStrictEqual(window.S88Schema.validate(M.song), [], x); }
   };
   T['tape table: its settings go to the engine as values, not as a whole song'] = async () => {
     await run('tapeTable.use', { value: 'BARK' }); const a = JSON.parse(JSON.stringify(M.song)); await run('tapeTable.headAt', { k: 1, value: 0.31 }); await run('tapeTable.move', { k: 3, x: 5, y: 12 });

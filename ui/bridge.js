@@ -611,9 +611,9 @@ M.audioGc = ids => call('audioGc', ids || []);
 const emptyLoop = () => ({ state: 'EMPTY', pend: null, frames: 0, steps: 0, pos: 0, level: 100, fade: 100, peak: 0, track: -1, rev: false, undo: false, redo: false, ready: false });
 M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emptyLoop(), emptyLoop()], monitor: false, io: 0, trim: 0, late: 0 };
 // THE TAPE TABLE (docs/TAPE-TABLE.md): M.tapeTable as the status says it ({state EMPTY ARMED REC PLAY, dub, laps, speed, pos,
-// done, left, later, whole, dry, heads, turns, swings, taking, tape}); M.onTapeTable: the commands', each status. M.tableSnapshot():
+// done, left, later, whole, dry, heads, turns, swings, taking, moves, knocks, melt, flicked, rocked, tape}); M.onTapeTable: the commands', each status. M.tableSnapshot():
 // the tape as worn as it is, kept as a take, to be saved with the song (its song.tapeTable.tape)
-M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], turns: [], swings: [], taking: [], when: 0 };
+M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], turns: [], swings: [], taking: [], moves: [], knocks: [], melt: [], flicked: 0, rocked: 0, when: 0 };
 M.onTapeTable = null;
 M.tableSnapshot = async song => {
   if (!song || !song.tapeTable) return;

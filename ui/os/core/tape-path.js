@@ -15,12 +15,12 @@
 // The commands and the picture both read it, so what is drawn is what is heard. Pure. Defines window.S88TapePath.
 (function (root) {
 'use strict';
-const TAU = Math.PI * 2, WRAPS = ['POST', 'PINE', 'BIRCH', 'OAK'];
+const TAU = Math.PI * 2, LOGS = ['PINE', 'BIRCH', 'OAK', 'SANDPAPER', 'STONE', 'GLASS', 'FELT', 'IRON', 'TIN', 'ICE', 'HONEY'], WRAPS = ['POST', ...LOGS, 'CAM', 'ARM', 'ROLLER'];
 /** @param {any} t */
 const wraps = t => !!t && WRAPS.includes(t.kind);
 const turn = (/** @type {number} */ a) => ((a % TAU) + TAU) % TAU;
 /** how thick each thing is, unless it says */
-const SIZE = /** @type {Record<string, number>} */ ({ POST: 2.2, PINE: 6, BIRCH: 4.5, OAK: 7 });
+const SIZE = /** @type {Record<string, number>} */ ({ POST: 2.2, PINE: 6, BIRCH: 4.5, OAK: 7, SANDPAPER: 5, STONE: 6, GLASS: 4, FELT: 6, IRON: 5, TIN: 5, ICE: 6, HONEY: 5, MARBLE: 1.7, CAM: 4.5, ARM: 2.6, ROLLER: 2.6 }); // (and src/stellate88/StudioTape.cpp's SIZES)
 /** what lies loose on the floor */
 const FREE = ['MARBLE'], free = (/** @type {any} */ t) => !!t && FREE.includes(t.kind);
 const radius = (/** @type {any} */ t) => t.r || SIZE[t.kind] || 2;
@@ -232,6 +232,6 @@ function berth(t, down, gap) {
   }
   return best && { x: Math.round(best.x * 100) / 100, y: Math.round(best.y * 100) / 100 };
 }
-root.S88TapePath = { FREE, free, body, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, settle, carry, stretch, zigzag };
+root.S88TapePath = { FREE, LOGS, free, body, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, settle, carry, stretch, zigzag };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88TapePath;
 })(typeof window !== 'undefined' ? window : globalThis);
