@@ -196,8 +196,10 @@ turn anywhere. Zero holds a little. One drag is one undo step.
 **On a rendered panel** (every rack, `ui/kit/parts.js`) the same three are pictures of real ones, rendered by
 `tools/blender`: `renderKnobHtml({part: true, cap: '#1f62c4'})`, and so the slider and the switch. Hands, keys and names are
 the same; only the drawing differs. Cap colours say what a control is for, one colour for one job. Every word is printed in
-one thin lettering (`ui/kit/lettering.js`), never narrowed to fit: the panel gets wider. The value takes the name's place
-while it is touched. The panel is packed (`ui/kit/rack-panel.js`): knobs grow to fill their room, and nothing is left empty.
+the panel's own alphabet (`ui/kit/lettering.js`), its letters spaced by eye and its pen as fine as the word is small. A panel's names
+are one size; a long one makes its column wider. The value takes the name's place while it is touched. Panels are packed, the
+Matrix Cabinet's by `ui/kit/rack-panel.js` and the rest by `ui/os/core/rack-case.js`: each is as narrow as its parts can stand,
+and knobs grow to fill their room.
 Each family of racks has its own knobs, jacks, metal and case ([RACKS.md](RACKS.md#how-a-rack-is-drawn)); a new one picks from the
 parts before it adds any. A picture comes only when a part that needs it is on the screen; until then each part is drawn flat in its place and colour.
 Do not mix the two drawings on one panel. COMPONENTS, Panel parts, shows them.

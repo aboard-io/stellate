@@ -13,10 +13,10 @@ for (const [, c0, , rows] of PARTS) rows.forEach((row, r) => row.forEach((q, i) 
 const button = (name, c) => { const k = def.voices.findIndex(v => v[0] === name); voices.push({ k, name, x: mid(c), y: 274, cap: '#d8d3c6' }); };
 [['KICK', 1.5], ['SNARE', 3.5], ['LOW TOM', 5], ['MID TOM', 6], ['HIGH TOM', 7], ['RIM', 8], ['CLAP', 9], ['CLOSED HAT', 10], ['OPEN HAT', 11], ['CRASH', 12], ['RIDE', 13]].forEach(([n, c]) => button(n, c)); voices.push({ k: -1, name: 'ACCENT', x: mid(0), y: 274, cap: ORANGE });
 knob('TIME', 'TEMPO', 592, 338, 'TEMPO', { r: 18, w: 90 }); knob('TIME', 'SHUFFLE', 700, 338, 'SHUFFLE', { r: 18, w: 90 }); knob('TIME', 'FLAM', 790, 338, 'FLAM', { r: 18, w: 90 });
-root.S88Classics.define('club', {
+root.S88Classics.define('club', { face: 'din',
   w: W, h: H, ink: INK, laneInk: INK, controls, voices,
   body: P => P.plate(0, 0, W, H, CASE, 'satin', 3, 'cl-body') + P.plate(26, 46, W - 52, 246, BAND, 'satin', 6, 'cl-inset'),
-  print: P => P.word('CLUB MACHINE', W - 40, 344, { size: 15, track: 0.2, anchor: 'end', wide: 1.2 }) + `<g style="--pt-ink:${ORANGE}">${PARTS.map(([t, c, w]) => P.word(t, X0 + (c + w / 2) * COL, 66, { size: 5.6 })).join('')}</g><g style="--pt-ink:rgba(241, 236, 224, 0.4)">${PARTS.slice(1).map(([, c]) => P.line(X0 + c * COL, 56, X0 + c * COL, 284)).join('')}</g>`,
+  print: P => P.word('CLUB MACHINE', W - 44, 344, { size: 16, track: 0.32, anchor: 'end', wide: 1.3, slant: 0.22, pen: 2.4 }) + `<g style="--pt-ink:${ORANGE}">${PARTS.map(([t, c, w]) => P.word(t, X0 + (c + w / 2) * COL, 66, { size: 5.6 })).join('')}</g><g style="--pt-ink:rgba(241, 236, 224, 0.4)">${PARTS.slice(1).map(([, c]) => P.line(X0 + c * COL, 56, X0 + c * COL, 284)).join('')}</g>`,
   bands: [[26, 46, W - 52, 246, PALE]], run: [{ x: 238, y: 316, what: 'start', cap: '#ece3cd', label: 'START' }, { x: 308, y: 316, what: 'stop', cap: '#ece3cd', label: 'STOP' }], led: { x: 398, y: 312, w: 124, h: 48 },
   drums: { x: 20, y: 372, left: 238, col: 57, row: 11, tile: true, flam: true, order: [0, 1, 5, 8, 9, 6, 2, 3, 4, 7, 10], colours: [KEY, KEY, KEY, KEY], ink: { on: '#ff7a3a', accent: '#ffd23f', off: '#4a4d54' }, caps: { on: ORANGE, off: '#8f8c82' } },
 });

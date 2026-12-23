@@ -104,7 +104,7 @@ const LENGTHS = [8, 12, 16, 24, 32, 48, 64];
 function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const t = o.track;
   const put = (steps, label, merge) => { const { p, pat } = pattern(t), notes = write(steps, pat.notes, M().note); Doc().dispatch([O().set(['tracks', t, 'patterns', p, 'notes'], notes)], { label, merge }); state.seen = pattern(t).pat; state.wrote = state.seen.notes; };
-  const redraw = () => { const keep = document.activeElement && box.contains(document.activeElement) ? [...document.activeElement.attributes].find(a => /^data-cl-/.test(a.name)) : null; const n = document.createElement('div'); n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); if (keep) { const b = el.querySelector(`[${keep.name}="${keep.value}"]`); if (b) b.focus({ preventScroll: true }); } };
+  const redraw = () => root.S88Type.at(box, again), again = () => { const keep = document.activeElement && box.contains(document.activeElement) ? [...document.activeElement.attributes].find(a => /^data-cl-/.test(a.name)) : null; const n = document.createElement('div'); n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); if (keep) { const b = el.querySelector(`[${keep.name}="${keep.value}"]`); if (b) b.focus({ preventScroll: true }); } };
   o.redraw = redraw; state.seen = pattern(t).pat;
   HW().bindControls(box, (el2, v, { done }) => {
     const i = Number(el2.dataset.clPitch), steps = read(pattern(t).pat), was = steps[i];

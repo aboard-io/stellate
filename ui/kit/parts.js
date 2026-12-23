@@ -128,7 +128,7 @@ const spot = (r, deg) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg *
 const arc = (r, a, b) => { if (Math.abs(b - a) < 1.5) return ''; const [x0, y0] = spot(r, a), [x1, y1] = spot(r, b); return `M${f(x0)},${f(y0)}A${f(r)},${f(r)} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${f(x1)},${f(y1)}`; };
 const spoke = (a, b, deg) => { const p = spot(a, deg), q = spot(b, deg); return `M${f(p[0])},${f(p[1])}L${f(q[0])},${f(q[1])}`; };
 const say = (t, o) => T.draw(t, o).d, wide = (t, size = LABEL, track) => T.draw(t, { size, track }).w;
-const print = (t, o) => `<path data-t="${esc(t)}" d="${say(t, o)}"/>`;
+const print = (t, o) => `<path data-t="${esc(t)}"${o.face === 'stencil' ? ' class="is-cut-out"' : ''}${` style="--w:${o.pen || T.nib(o.size, o.face)}px"`} d="${say(t, o)}"/>`;
 /** the value's line in the cap's own colour; a light cap's in a grey that shows on the metal */
 const tint = hex => (light(hex) > 0.55 ? '#7d858e' : hex);
 /** which of the 8 pictures of the flutes an angle is */
@@ -138,7 +138,7 @@ const middle = (r, h) => RING + r + Math.max(0, (h - 2 * r - RING - UNDER) / 2),
 const room = o => { const [x, y] = o.at || []; return `${o.at ? `position:absolute;left:${f(x)}px;top:${f(y)}px;` : ''}width:${f(o.w)}px;height:${f(o.h)}px;`; };
 const letters = o => o.set || [LABEL, 0.26, 1];
 /** a control's words: its name, and the value that takes its place while it is touched */
-const words = (o, y) => { const [size, track, w] = letters(o); return `<g class="pt-name"><path d="${o.label ? say(o.label, { x: o.w / 2, y, size, track, wide: w, anchor: 'middle' }) : ''}"/></g><path class="pt-says"/>`; };
+const words = (o, y) => { const [size, track, w] = letters(o); return `<g class="pt-name"><path style="--w:${T.nib(size)}px" d="${o.label ? say(o.label, { x: o.w / 2, y, size, track, wide: w, anchor: 'middle' }) : ''}"/></g><path class="pt-says"/>`; };
 
 /** which picture of a model an angle is, and the degrees left over that it is turned by */
 function frameOf(m, deg) {
@@ -156,12 +156,12 @@ function modelHtml(m, cap, deg, point) {
 function knob(o, s, open) {
   const model = MODELS[o.model] ? o.model : '', bare = !!o.bare, r = o.r || SIZES[o.size] || SIZES.md, name = bare ? '' : o.label || '', cap = hexOf(o.cap) || '#30343b', h = o.h || 2 * r + RING + UNDER + 4, w = o.w || Math.ceil(Math.max(2 * r + 2 * RING + 6, name ? wide(name, letters(o)[0], letters(o)[1]) + 6 : 0)), q = Object.assign({}, o, { w, h, label: name }), mid = w / 2, cy = bare ? r + RING + Math.max(0, (h - 2 * r - 2 * RING - 7) / 2) : middle(r, h) + (o.now ? 3 : 0), y = bare ? Math.min(h - 0.6, cy + r + RING + 5) : under(r, h) + (o.now ? 3 : 0), steps = s.notches ? s.notches - 1 : 10; let marks = '', ends = '';
   for (let i = 0; i <= steps; ++i) { const v = i / steps, long = i === 0 || i === steps || Math.abs(v - (s.origin || 0.5)) < 0.01; marks += spoke(r + 3.6, r + (long ? 6 : 4.9), angle(v)); }
-  if (o.nums) for (const [u, t] of o.nums) { const [x, dy] = spot(r + 8.4, angle(u)), up = Math.abs(u - 0.5) > 0.45 && r < 20 ? 0.8 : 2.2; ends += say(t, { x: mid + x, y: cy + dy + up, size: SMALL, track: 0.14, anchor: Math.abs(u - 0.5) < 0.05 ? 'middle' : u < 0.5 ? 'end' : 'start' }); }
+  if (o.nums) for (const [u, t] of o.nums) { const [x, dy] = spot(r + 9.4, angle(u)), up = Math.abs(u - 0.5) <= 0.45 ? 2.2 : name && wide(name, ...letters(o).slice(0, 2)) / 2 > Math.abs(x) - 2 || r < 20 ? -2.4 : 2.2; ends += say(t, { x: mid + x, y: cy + dy + up, size: SMALL, track: 0.14, anchor: Math.abs(u - 0.5) < 0.05 ? 'middle' : u < 0.5 ? 'end' : 'start' }); }
   else if (o.ends && r > 20) { const [x, dy] = spot(r + 8, 135), tw = o.ends.map(t => wide(t, SMALL)); if (mid - x - Math.max(...tw) > 1 && wide(name) / 2 < x - 1) ends = say(o.ends[0], { x: mid - x, y: cy + dy + 4.4, size: SMALL, anchor: 'end' }) + say(o.ends[1], { x: mid + x, y: cy + dy + 4.4, size: SMALL }); }
   need('knob-shade'); if (!model) need('knob-body', 'knob-paint');
   const deg = angle(s.u), p = -phase(deg) * BODY, at = `transform="translate(${f(mid)} ${f(cy)})"`, over = o.now ? f(mid) + ',' + f(cy - r - 7.4) : '';
   return open(`${room(q)}--line:${hexOf(o.line) || tint(cap)};`, Object.assign({ 'data-r': f(r), 'data-says': f(mid) + ',' + f(y) }, model ? { 'data-model': model } : {}, over ? { 'data-now': over } : {}))
-    + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
+    + `<svg class="pt-ink" aria-hidden="true"><path ${at} d="${marks}"/><path class="pt-arc" ${at} d="${arc(r + 2.2, angle(s.origin), deg)}"/>${ends ? `<path class="pt-ends" style="--w:${T.nib(SMALL)}px" d="${ends}"/>` : ''}${over ? `<path class="pt-now" d="${nowPath(over, s.text, w)}"/>` : ''}${words(q, y)}${o.mod ? modOf(at, r, o.mod) : ''}</svg>`
     + `<span class="pt-hit" style="left:${f(mid - r - 4)}px;top:${f(cy - r - 4)}px;width:${f(2 * r + 8)}px;height:${f(2 * r + 8)}px"></span><span class="pt-seat" style="left:${f(mid)}px;top:${f(cy)}px;transform:scale(${f(r / 10)});--cap:${cap}${model ? '' : `;--pt-at:${ink('top', cap)}`}"><i class="pt-shade"></i>${model ? modelHtml(model, cap, deg, hexOf(o.point)) : `<i class="pt-body" style="background-position-x:${p}px"></i><i class="pt-ptr" style="transform:rotate(${f(deg)}deg)"><i style="transform:rotate(${f(-deg)}deg);background-position-x:${p}px"></i></i><i class="pt-top"></i>`}</span><span class="hw-val" style="top:${f(y - LABEL - 2)}px"${bare ? ' hidden' : ''}>${esc(s.text)}</span></div>`;
 }
 /** the value printed over a control, as large as fits */
@@ -195,7 +195,7 @@ const plate = (colour, at = 0, finish = 'brushed') => { metal(finish); const c =
 /** a value put on a knob or a slider that is drawn already */
 function put(el, s, u, text) {
   const r = Number(el.dataset.r); s.text = text;
-  if (r && el.dataset.now) el.querySelector('.pt-now').setAttribute('d', nowPath(el.dataset.now, text, el.offsetWidth));
+  if (r && el.dataset.now) el.querySelector('.pt-now').setAttribute('d', T.at(el, () => nowPath(el.dataset.now, text, el.offsetWidth)));
   if (r && el.dataset.model) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, [i, left] = frameOf(el.dataset.model, deg); seat[1].style.backgroundPositionX = -i * BODY + 'px'; seat[1].style.transform = `rotate(${f(left)}deg)`; seat[2].style.transform = `rotate(${f(deg)}deg)`; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
   else if (r) { const deg = angle(u), seat = el.querySelector('.pt-seat').children, p = -phase(deg) * BODY + 'px', ptr = seat[2]; seat[1].style.backgroundPositionX = p; ptr.style.transform = `rotate(${f(deg)}deg)`; ptr.firstChild.style.transform = `rotate(${f(-deg)}deg)`; ptr.firstChild.style.backgroundPositionX = p; el.querySelector('.pt-arc').setAttribute('d', arc(r + 2.2, angle(s.origin), deg)); }
   if (el.classList.contains('is-dragging') || el.matches(':hover, :focus-visible')) write(el, text);
@@ -206,7 +206,8 @@ function move(el, lo, hi, now) {
   const a = el.querySelector('.pt-arc'); a.insertAdjacentHTML('afterend', modOf(`transform="${a.getAttribute('transform')}"`, Number(el.dataset.r), { lo, hi, now }));
 }
 /** the value in the name's place, as large as it fits */
-function write(el, text) {
+const write = (el, text) => T.at(el, () => says(el, text));
+function says(el, text) {
   const p = el.querySelector('.pt-says'); if (!p || el.dataset.now) return; const [x, y] = el.dataset.says.split(',').map(Number), w = el.offsetWidth - 2, t = T.draw(text, { size: LABEL }).w, d = say(text, { x, y, size: t > w ? LABEL * w / t : LABEL, anchor: 'middle' }); if (p.getAttribute('d') !== d) p.setAttribute('d', d);
 }
 if (doc) for (const k of ['pointerover', 'focusin']) doc.addEventListener(k, ev => { const el = ev.target.closest && ev.target.closest('.pt-ctl'); if (el) write(el, el.getAttribute('aria-valuetext') || ''); });

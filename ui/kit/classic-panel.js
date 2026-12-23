@@ -18,7 +18,7 @@ function of(g, rack) {
   const m = rack.modules.find(x => x.nodes.includes(n.id)), alone = !rack.modules.some(x => x !== m && x.name !== 'KEYS' && x.name !== 'OUT'); // (with another module beside it, it is a module of a rack)
   return m && alone ? { spec: defs[n.unit], unit: n.unit, name: m.name, module: m } : null;
 }
-const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 5.2, track: o.track == null ? 0.24 : o.track, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn });
+const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 5.2, track: o.track == null ? 0.24 : o.track, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn, face: o.face, slant: o.slant, pen: o.pen });
 /** what a panel's file draws with */
 const kit = { word, line: (x0, y0, x1, y1) => `<path d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}"/>`, path: d => `<path d="${d}"/>`,
   plate: (x, y, w, h, colour, finish, at = 0, cls = '') => `<div class="cl-plate ${PT().metal(finish)}${cls ? ' ' + cls : ''}" style="left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(h)}px;${PT().plate(colour, at, finish)}"></div>`,
@@ -107,10 +107,11 @@ function transport(box) {
   box.addEventListener('click', ev => { const q = ev.target.closest('[data-cl-run]'); if (!q) return; const start = q.dataset.clRun === 'start'; if (start !== playing()) root.S88SplHome.act({ do: 'toggle_play' }); });
   return () => { if (l && S.song.bpm !== was) { was = S.song.bpm; l.innerHTML = ledOf(was); } if (b && playing() !== on) { on = playing(); b.classList.toggle('is-down', on); } };
 }
-function html(face, o) {
+const html = (face, o) => root.S88Type.use(face.spec.face, () => drawn(face, o));
+function drawn(face, o) {
   read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? o.reading(v, o.dial(k)) : null; };
   const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, track: o.track, machine: o.machine }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => (c.as === 'rocker' || c.as === 'lamp') && c.label).map(c => kit.word(c.label, c.x, c.y + (c.as === 'lamp' ? 17 : 26), c.as === 'lamp' ? { size: 4.6 } : {})).join('');
-  return `<section class="cl-face cl-${face.unit}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${s.w}px;height:${s.h}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => control(face, c, o)).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
+  return `<section class="cl-face cl-${face.unit}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" data-face="${s.face || 'guide'}" style="width:${s.w}px;height:${s.h}px;--pt-pen:${s.pen || root.S88Type.pen(s.face)}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => control(face, c, o)).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
 function followed(box, track) {

@@ -73,7 +73,7 @@ const strike = (t, k, vel = 100) => { if (M().start) M().start(); const n = KEY 
 function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const t = o.track, map = box.querySelector('[data-cl-map]');
   const dispatch = (notes, label, merge) => { const { p } = pattern(t); Doc().dispatch([O().set(['tracks', t, 'patterns', p, 'notes'], notes)], { label, merge }); };
-  const redraw = () => { const a = document.activeElement, keep = a && box.contains(a) ? [...a.attributes].find(x => /^data-cl-/.test(x.name)) : null, n = document.createElement('div'); state.seen = pattern(t).pat; n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); voices(el);
+  const redraw = () => root.S88Type.at(box, again), again = () => { const a = document.activeElement, keep = a && box.contains(a) ? [...a.attributes].find(x => /^data-cl-/.test(x.name)) : null, n = document.createElement('div'); state.seen = pattern(t).pat; n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); voices(el);
     if (keep) { const b = el.querySelector(`.cl-lane [${keep.name}="${CSS.escape(keep.value)}"]`); if (b) b.focus({ preventScroll: true }); } };
   o.redraw = redraw; state.seen = pattern(t).pat;
   const set = (k, s, on, merge) => {

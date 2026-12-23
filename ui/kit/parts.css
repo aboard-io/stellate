@@ -4,7 +4,8 @@
  * cut through them, the caps over all. */
 :root { --pt-ink: rgba(22, 25, 31, 0.86); } /* (a little of the brushing shows through) */
 .pt-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.pt-ink path { fill: none; stroke: var(--pt-ink); stroke-width: 0.72px; stroke-linecap: round; stroke-linejoin: round; }
+.pt-ink path { fill: none; stroke: var(--pt-ink); stroke-width: var(--w, var(--pt-pen, 0.72px)); stroke-linecap: round; stroke-linejoin: round; }
+.pt-ink .is-cut-out { stroke-linecap: butt; }
 .pt-ink .pt-ends { opacity: 0.8; }
 .pt-ink .pt-arc { stroke: var(--line); stroke-width: 1.3px; stroke-linecap: butt; }
 .pt-mod path { stroke: var(--k-mod, #00B4D8); stroke-width: 1.3px; stroke-linecap: butt; }

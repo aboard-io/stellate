@@ -73,6 +73,10 @@ it is as a knob turns.
 | Small racks | black wrinkle paint | cream, eight-lobed | quarter-inch | grained cloth | black, walnut, silver, yellow |
 | Matrix Cabinet | brushed metal | coloured caps, matrix sliders | none | see [its page](MATRIX-CABINET.md) | five metals |
 
+- Each family has its own alphabet, drawn in single strokes in `ui/kit/lettering.js`; none is a font. The Matrix Cabinet has the
+  engraver's guide, the Cabinets compass-and-rule capitals, the West small round letters, the small racks rounded squares. A
+  Eurorack module's goes by its group in the drawer. [The classics](CLASSICS.md) have theirs, a slab and a stencil among them.
+- A panel is as narrow as its parts and their names allow (`ui/os/core/rack-case.js`). A long row of stages folds into two.
 - `ui/kit/rack-dress.js` says which parts a family wears and draws a panel. `ui/kit/parts.js` draws a part.
 - Colours are data: `design.look` in `ui/spl/libraries/modular/racks.spl` and `euro.spl`
   ([49.12](machine/microcode.md)). `metal` is the finish: `brushed`, `satin`, `wrinkle`. `case` is the case's colour.
