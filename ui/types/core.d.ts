@@ -244,7 +244,7 @@ interface UiState {
   roll: {
     editCell?: { t: number; k: number; p: number; existing?: boolean;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
-    scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; sel: number[]; selKey: string;
+    scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; snap: number; sel: number[]; selKey: string;
     rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;

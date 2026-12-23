@@ -35,7 +35,7 @@ private:
     double erTap[8] = {}, erGain[8] = {}, early = 0;
     // GATED
     bool gated = false;
-    double gate = 0, gateEnv = 0, gateTimer = 0, gateLen = 0;
+    double gate = 0, gateEnv = 0, gateSlow = 0, gateTimer = 0, gateLen = 0, gateFall = 0, gateRise = 0, gateRest = 0; // (the level now, and as it has lately been)
     // SHIMMER: an octave up of the tail back into the tank. A shifter a side (the right a few cents from the left), each
     // two read heads at twice speed, crossfaded; a low-pass and a soft limit in the loop
     DelayLine shim, shimR;

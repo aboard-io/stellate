@@ -188,7 +188,7 @@ interface S88Model {
 
   // the budget (section 22)
   OP_COST: Record<string, number>; MAX_OP_MANGLES: number;
-  KINDS: Record<string, { tip: string; cost: number; models: string[]; uni: number; fields: [string, string, string, number][] }>; kindFields(op: Partial<Operator> | null | undefined): [string, string, string, number][]; // (spec 55)
+  KINDS: Record<string, { tip: string; cost: number; models: string[]; uni: number; fields: [string, string, string, number][] }>; filterUses(type: number, id: string): boolean; insertUses(x: any, id: string): boolean; kindFields(op: Partial<Operator> | null | undefined): [string, string, string, number][]; // (spec 55)
   kindUnison(op: Partial<Operator> | null | undefined): boolean; unisonOf(o: Partial<Operator> | null | undefined): number; // (spec 57.1, 57.2)
   opLayers(p: Patch | null | undefined, mode: number): { op: number }[];
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;

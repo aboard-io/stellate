@@ -14,17 +14,17 @@ namespace graph {
 namespace {
 const char* const LIB[] = {
     // BOWED STRING: a bow on a string on a violin's body, two-way all the way
-    R"J({"v":2,"name":"BOWED STRING","slots":[{"unit":"bow"},{"unit":"string","level":0.6},{"unit":"body","level":4,"set":{"shape":5}}],"cables":[["note.press","bow.force",0.3],["knob.x","bow.force",0.4],["knob.y","string.place",0.3]],"joints":[["bow.hair","string.contact"],["string.bridge","body.mount"]]})J",
+    R"J({"v":2,"name":"BOWED STRING","slots":[{"unit":"bow"},{"unit":"string","level":0.6},{"unit":"body","level":4,"set":{"shape":5}}],"cables":[["note.press","bow.force",0.3],["knob.x","bow.force",0.4],["knob.y","string.place",0.3],["knob.z","body.size",0.4]],"joints":[["bow.hair","string.contact"],["string.bridge","body.mount"]]})J",
     // REED CELLO: a reed blowing the fitted cello
-    R"J({"v":2,"name":"REED CELLO","slots":[{"unit":"reed"},{"unit":"cello"}],"cables":[["note.press","reed.breath",0.3],["knob.x","reed.breath",0.3]],"joints":[["reed.mouth","cello.contact","turn"]]})J",
+    R"J({"v":2,"name":"REED CELLO","slots":[{"unit":"reed"},{"unit":"cello"}],"cables":[["note.press","reed.breath",0.3],["knob.x","reed.breath",0.3],["knob.y","reed.grip",0.6],["knob.z","reed.opening",0.5]],"joints":[["reed.mouth","cello.contact","turn"]]})J",
     // CROWD PIANO: a crowd in front of a piano's open strings, one set of strings for every voice
-    R"J({"v":2,"name":"CROWD PIANO","slots":[{"unit":"crowd","level":0.3},{"unit":"open_strings","level":4}],"joints":[["crowd.air","open_strings.bridge","turn"]]})J",
+    R"J({"v":2,"name":"CROWD PIANO","slots":[{"unit":"crowd","level":0.3},{"unit":"open_strings","level":4}],"cables":[["knob.x","crowd.vowel",0.9],["knob.y","crowd.rough",0.7],["knob.z","crowd.roar",0.7]],"joints":[["crowd.air","open_strings.bridge","turn"]]})J",
     // GROWING DRUM: a skin that grows while the key is pressed harder
-    R"J({"v":2,"name":"GROWING DRUM","slots":[{"unit":"hammer"},{"unit":"body","level":2,"set":{"shape":3}}],"cables":[["note.press","body.size",0.4],["knob.x","body.size",0.4]],"joints":[["hammer.head","body.strike"]]})J",
+    R"J({"v":2,"name":"GROWING DRUM","slots":[{"unit":"hammer"},{"unit":"body","level":2,"set":{"shape":3}}],"cables":[["note.press","body.size",0.4],["knob.x","body.size",0.4],["knob.y","body.place",0.6],["knob.z","body.decay",0.5]],"joints":[["hammer.head","body.strike"]]})J",
     // DOUBLE VOICE: two folds of a syrinx in one windpipe
-    R"J({"v":2,"name":"DOUBLE VOICE","slots":[{"name":"left","unit":"fold"},{"name":"right","unit":"fold","set":{"tune":7}},{"unit":"tube","level":4}],"cables":[["knob.y","right.tune",0.25],["note.slide","right.tune",0.25]],"joints":[["left.mouth","tube.mouth"],["right.mouth","tube.mouth"]]})J",
+    R"J({"v":2,"name":"DOUBLE VOICE","slots":[{"name":"left","unit":"fold"},{"name":"right","unit":"fold","set":{"tune":7}},{"unit":"tube","level":4}],"cables":[["knob.x","left.grip",0.6],["knob.x","right.grip",0.6],["knob.y","right.tune",0.25],["knob.z","tube.size",0.4],["note.slide","right.tune",0.25]],"joints":[["left.mouth","tube.mouth"],["right.mouth","tube.mouth"]]})J",
     // GONG LION: lips that growl into a metal plate
-    R"J({"v":2,"name":"GONG LION","slots":[{"unit":"lips"},{"unit":"tube","set":{"cone":1}},{"unit":"body","set":{"shape":4}}],"joints":[["lips.mouth","tube.mouth"],["tube.mouth","body.strike","turn",{"ratio":0.3}]]})J",
+    R"J({"v":2,"name":"GONG LION","slots":[{"unit":"lips"},{"unit":"tube","set":{"cone":1}},{"unit":"body","set":{"shape":4}}],"cables":[["knob.x","lips.grip",0.6],["knob.y","body.size",0.4],["knob.z","body.decay",0.5]],"joints":[["lips.mouth","tube.mouth"],["tube.mouth","body.strike","turn",{"ratio":0.3}]]})J",
     // EIGHT CORNERS: a cube of eight patches of one bow and string; the finger's slide, its press and the knobs move in it
     R"J({"v":2,"name":"EIGHT CORNERS","cube":[)J"
     R"J({"slots":[{"unit":"bow"},{"unit":"string"}],"joints":[["bow.hair","string.contact"]]},)J"
@@ -36,9 +36,9 @@ const char* const LIB[] = {
     R"J({"slots":[{"unit":"osc","level":0.3}]},)J"
     R"J({"slots":[{"unit":"osc","level":0.2},{"unit":"noise","level":0.02}]})J"
     R"J(],"place":[0,0,0],"paths":[["note.slide","x",0.5],["note.press","y",1],["knob.x","x",1],["knob.y","y",1],["knob.z","z",1]]})J",
-    R"J({"v":2,"name":"PLAIN","slots":[{"unit":"osc","level":0.5}]})J",
+    R"J({"v":2,"name":"PLAIN","slots":[{"unit":"osc","level":0.5}],"cables":[["knob.x","osc.shape",0.9],["knob.y","osc.tune",0.25]]})J",
     // CELLO IN WOOD: the fitted cello, its bow and player, on a cello's body: heard through the wood, and loaded by it
-    R"J({"v":2,"name":"CELLO IN WOOD","slots":[{"unit":"cello","level":0},{"unit":"wood","level":1,"set":{"heard":0,"strings":0.4}}],"cables":[["cello","wood.push",1],["knob.x","wood.size",0.5]],"joints":[["cello.bridge","wood.bridge"]]})J",
+    R"J({"v":2,"name":"CELLO IN WOOD","slots":[{"unit":"cello","level":0},{"unit":"wood","level":1,"set":{"heard":0,"strings":0.4}}],"cables":[["cello","wood.push",1],["knob.x","wood.size",0.5],["knob.y","wood.strings",0.6],["knob.z","cello.place",0.5]],"joints":[["cello.bridge","wood.bridge"]]})J",
 };
 } // namespace
 

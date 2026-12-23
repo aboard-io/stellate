@@ -28,6 +28,7 @@ struct Part {
     virtual Domain domain(int p) const = 0;
     virtual void prepare(double sr) = 0;
     virtual void tune(double hz, End e) = 0;
+    virtual void refresh() {}                       // at a note's start, before tune: works out again what a control moved
     virtual void begin(bool attached) = 0;
     virtual Drive line(int p) const = 0;
     virtual void put(int p, double e) = 0;
@@ -202,6 +203,7 @@ struct Board : Part {
                 Y[p * P + q] = s;
             }
     }
+    void refresh() override { build(); } // (what a control moved: the bridge's give)
     void tune(double, End) override {}
     void begin(bool) override {
         for (int k = 0; k < K; ++k) vf[k] = a[k] * v[k] - b[k] * x[k];
@@ -862,6 +864,11 @@ struct Mallet : Hammer {
     Mallet() { M = 0.02; K = 2e7; p = 2.3; mu = 3e-4; vmax = 3; }
     const char* name() const override { return "mallet"; }
     void tune(double) override {}
+    int params(Param* pp) override { // (its own numbers, no key's)
+        pp[0] = { "mass", "kg", 1e-3, 0.03, &M }; pp[1] = { "K", "N/m^p", 1e7, 1e13, &K };
+        pp[2] = { "p", "", 1.5, 4, &p }; pp[3] = { "mu", "s/m", 0, 1e-3, &mu }; pp[4] = { "speed", "m/s", 0.2, 7, &vmax };
+        return 5;
+    }
 };
 
 // The glottis as a one-way source: the flow by Rd (the four-parameter model's pulse, Glottis.h's pulseShape and

@@ -744,7 +744,7 @@ what it says as `instruments/NAME.json`. Example (the whole of `instruments/unis
 
 ```
 let i = instrument("UNISON")
-part(i, "hammer", "hammer", {}, ["mass", "K"])
+part(i, "hammer", "hammer", {}, ["weight", "hardness"])
 part(i, "s1", "string.bridged", {detune: -0.8}, ["detune"])
 part(i, "s2", "string.bridged", {detune: 0}, [])
 part(i, "s3", "string.bridged", {detune: 1.1}, ["detune"])

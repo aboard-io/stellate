@@ -4205,6 +4205,17 @@
       "s",
       "value"
     ],
+    "drum.clear": [
+      "pad",
+      "value"
+    ],
+    "drum.fill": [
+      "pad",
+      "every",
+      "from",
+      "v",
+      "value"
+    ],
     "drum.hit": [
       "pad",
       "s",
@@ -4217,6 +4228,11 @@
     "drum.pad": [
       "pad",
       "tap",
+      "value"
+    ],
+    "drum.shift": [
+      "pad",
+      "by",
       "value"
     ],
     "drum.sound": [
@@ -5657,12 +5673,21 @@
       "s",
       "value"
     ],
+    "note.join": [
+      "i",
+      "value"
+    ],
     "note.lead": [
       "i",
       "value"
     ],
     "note.remove": [
       "i",
+      "value"
+    ],
+    "note.split": [
+      "i",
+      "at",
       "value"
     ],
     "note.word": [
@@ -5672,11 +5697,19 @@
     "notes.abc": [
       "value"
     ],
+    "notes.erase": [
+      "idxs",
+      "value"
+    ],
     "notes.svg": [
       "value"
     ],
     "notes.transpose": [
       "d",
+      "value"
+    ],
+    "notes.velocity": [
+      "to",
       "value"
     ],
     "notes.view": [
@@ -6222,6 +6255,9 @@
     "pattern.delete": [
       "value"
     ],
+    "pattern.double": [
+      "value"
+    ],
     "pattern.dup": [
       "value"
     ],
@@ -6652,6 +6688,9 @@
     "roll.select": [
       "value"
     ],
+    "roll.snap": [
+      "value"
+    ],
     "roll.sub": [
       "value"
     ],
@@ -7060,6 +7099,11 @@
     "sel.copy": [
       "value"
     ],
+    "sel.copyTo": [
+      "dn",
+      "ds",
+      "value"
+    ],
     "sel.cut": [
       "value"
     ],
@@ -7110,7 +7154,15 @@
       "idxs",
       "value"
     ],
+    "sel.slide": [
+      "by",
+      "value"
+    ],
     "sel.split": [
+      "value"
+    ],
+    "sel.stretch": [
+      "dl",
       "value"
     ],
     "sel.toggle": [

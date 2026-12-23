@@ -442,6 +442,7 @@ struct Env {
 struct Hammer : Exciter {
     double sr = 48000, dt = 1.0 / 48000;
     double M = 0.0087, K = 4.5e9, p = 2.5, mu = 2e-4, gap = 2e-4;
+    double heavy = 1, hard = 1; // times the key's own mass and stiffness (a key's tune() sets both, so a dial has to multiply)
     double xh = 0, vh = 0, xs = 0, F = 0, src = 0, vmax = 5;
     double away = 1e-3; // gone once it has touched and fallen this far below the string, moving away (m)
     bool touched = false, gone = false;
@@ -458,10 +459,11 @@ struct Hammer : Exciter {
         const double t = std::min(1.0, std::max(0.0, std::log2(hz / 65.4) / 5)); // C2 0 .. C7 1
         const double lm = t < 0.4 ? std::log(4.9e-3) + (std::log(2.97e-3) - std::log(4.9e-3)) * t / 0.4
                                   : std::log(2.97e-3) + (std::log(2.2e-3) - std::log(2.97e-3)) * (t - 0.4) / 0.6;
-        M = std::exp(lm);
+        M = std::exp(lm) * heavy;
         p = t < 0.4 ? 2.3 + 0.2 * t / 0.4 : 2.5 + 0.5 * (t - 0.4) / 0.6;
         K = t < 0.4 ? std::exp(std::log(4e8) + (std::log(4.5e9) - std::log(4e8)) * t / 0.4)
                     : std::exp(std::log(4.5e9) + (std::log(1e12) - std::log(4.5e9)) * (t - 0.4) / 0.6);
+        K *= hard;
     }
     double V(double c) const { return c > 0 ? K * std::pow(c, p + 1) / (p + 1) : 0; }
     double dV(double c) const { return c > 0 ? K * std::pow(c, p) : 0; }
@@ -518,9 +520,9 @@ struct Hammer : Exciter {
     bool detached() const override { return gone; }
     void reattach(double disp) override { xh += disp - xs; xs = disp; }
     int params(Param* pp) override {
-        pp[0] = { "mass", "kg", 1e-3, 0.03, &M }; pp[1] = { "K", "N/m^p", 1e7, 1e13, &K };
-        pp[2] = { "p", "", 1.5, 4, &p }; pp[3] = { "mu", "s/m", 0, 1e-3, &mu }; pp[4] = { "speed", "m/s", 0.2, 7, &vmax };
-        return 5;
+        pp[0] = { "weight", "times the key's", 0.2, 5, &heavy }; pp[1] = { "hardness", "times the key's", 0.01, 100, &hard };
+        pp[2] = { "mu", "s/m", 0, 1e-3, &mu }; pp[3] = { "speed", "m/s", 0.2, 7, &vmax };
+        return 4;
     }
 };
 

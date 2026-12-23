@@ -27,7 +27,7 @@ const ICONS = {
   drum: 'M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9', bass: 'M2 16C6-2 9 2 12 12s6 14 10-4', pad: 'M2 8c5-5 8 5 20-1M2 13c5-5 8 5 20-1M2 18c5-5 8 5 20-1',
   voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
 };
-const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys, k = typeof d === 'string' ? { lines: d } : d; if (k === d) w = size < 26 ? 1.25 : 0.9;
+const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys, k = typeof d === 'string' ? { lines: d } : d; if (k === d && w === 2.2) w = size < 26 ? 1.25 : 0.9;
   return h('span', { 'aria-hidden': 'true', html: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 4 : w}" stroke-linecap="round" stroke-linejoin="round">${k.tint ? `<path d="${k.tint}" fill="currentColor" stroke="none" opacity=".3"></path>` : ''}<path d="${k.lines}"></path>${k.solid ? `<path d="${k.solid}" fill="currentColor" stroke="none"></path>` : ''}</svg>` }); };
 
 /** what the arrows, Home, End and a double click do, for anything with a value */

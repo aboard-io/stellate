@@ -39,7 +39,7 @@ const Field PHYS_FIELDS[] = {
     { "posY", "GAP", "Tongue clearance and bend", FREE_REEDS },
     { "posZ", "BANK", "Air direction between the two banks", FREE_REEDS },
     { "pos", "STRIKE", "Contact hardness and force", SKIN | LOOSE },
-    { "posY", "PLACE", "From the rim to the center", SKIN },
+    { "posY", "PLACE", "From the rim to the center", 0x4C3F0000 },
     { "posZ", "PRESS", "Hand tension on the skin", SKIN },
     { "snap", "ROLL", "Repeated strokes on a held note", SKIN },
     { "snap", "SHAKE", "Keep collisions going on a held note", LOOSE },
@@ -53,7 +53,7 @@ const Field PHYS_FIELDS[] = {
     { "posY", "PLACE", "Where the bow sits, from the bridge up the string", BOW },
     { "posY", "PLACE", "Where it is struck, the edge to the middle", MODAL | SCAN },
     { "posZ", "SPEED", "How fast the string moves under the scan", SCAN },
-    { "damp", "DAMP", "How quickly it dies away", 0x3ffffff },
+    { "damp", "DAMP", "How quickly it dies away", 0x2ffffff },
     { "snap", "NOISE", "Breath in the tone", WIND },
 };
 // ---- ADD: additive in full. Sixteen drawn partials each with its own envelope; a sample analysed into partials as
@@ -221,7 +221,7 @@ const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
 const Field NET_FIELDS[] = {
     { "pos", "X", "The first knob, wherever the cables of the patch take it", 0 },
     { "posY", "Y", "The second knob", 0 },
-    { "posZ", "Z", "The third knob", 0 },
+    { "posZ", "Z", "The third knob", 0x17f },
 };
 
 // ---- GUITAR (docs/GUITAR.md, Guitar.h): plucked strings by physical model, each instrument fitted to recordings of a
@@ -252,7 +252,7 @@ const Field STRUCK_FIELDS[] = {
     { "posZ", "STIFF", "How stiff the strings are: their partials pulled sharp", 0x30038 },
     { "posZ", "TUBE", "The resonators under the bars, shut to open", 0x5C0 },
     { "damp", "DECAY", "How long it rings. 50 as measured", 0 },
-    { "snap", "NOISE", "The knock of the blow and the thump of the frame", 0 },
+    { "snap", "NOISE", "The knock of the blow and the thump of the frame", 0x3FFF9 },
     { "cons", "MOTOR", "The fans in the resonators: still at 0, then slow to fast", 0x80 },
     { "cons", "TREMOLO", "The tremolo built into the piano, off at 0, then deeper", 0x3 },
     { "cons", "4 FOOT", "A second choir of strings an octave up", 0x10 },

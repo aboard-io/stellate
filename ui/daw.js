@@ -8,7 +8,7 @@ const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops,
 const SI = window.S88SynthIcons;
 const { h, icon, slider, fader, choice, menu, closeMenu, defs } = window.S88Plain, P = window.S88Plain, knob = window.S88Controls.control;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), KEY = 's88_daw_song', S = () => M.song, $ = q => document.querySelector(q);
-let X = null, Z = null; // (the rows along the song: ui/daw-rows.js; an instrument and a channel: ui/daw-parts.js)
+let X = null, Z = null, N = null; // (the notes: ui/daw-notes.js; the rows along the song: ui/daw-rows.js; an instrument and a channel: ui/daw-parts.js)
 const U = { zoom: 1, view: 'arrange', t: 0, k: 0, tab: 'sound', more: 0, pad: 0, sel: [], shut: false, rec: null, live: null, loop: false, open: new Set() };
 
 // ======================================================================= words and colours
@@ -180,8 +180,8 @@ function remix() {
 const TABS = [['sound', 'Sound'], ['notes', 'Notes'], ['effects', 'Effects']], WHOLE = [['chords', 'Chords'], ['mix', 'Mix'], ['moves', 'Perform'], ['video', 'Video']];
 function drawer() {
   const tr = cur(), go = v => { U.shut = v === U.tab && !U.shut ? U.shut : false; U.tab = v; U.sel = []; paint(); }, own = TABS.some(x => x[0] === U.tab);
-  const body = h('div', { class: 'body' + (U.tab === 'notes' ? ' stack' : ''), 'data-scroll': U.tab, style: { '--c': color(U.t), '--tint': tint(color(U.t)) } }); if (!U.shut) ({ sound, notes, effects, chords, mix, moves, video: X.drawVideo })[U.tab](body); pack(body);
-  return h('section', { class: 'draw' + (U.shut ? ' shut' : U.tab === 'moves' ? ' low' : U.tab === 'sound' && Z.shapeOf(tr) ? ' tall' : ''), 'aria-label': 'Editor' }, h('div', { class: 'dtop' },
+  const body = h('div', { class: 'body' + (U.tab === 'notes' ? ' stack' : ''), 'data-scroll': U.tab, style: { '--c': color(U.t), '--tint': tint(color(U.t)) } }); if (!U.shut) ({ sound, notes: N.notes, effects, chords, mix, moves, video: X.drawVideo })[U.tab](body); pack(body);
+  return h('section', { class: 'draw' + (U.shut ? ' shut' : U.tab === 'moves' ? ' low' : U.tab === 'notes' ? ' tall notes' : U.tab === 'sound' && Z.shapeOf(tr) ? ' tall' : ''), 'aria-label': 'Editor' }, h('div', { class: 'dtop' },
     h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice('This sound', TABS, own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'More for ' + nice(tr.name), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
     U.tab === 'mix' && !U.shut && choice('How much to show', [[0, 'Simple'], [1, 'More']], everyOpen() ? 1 : 0, v => { U.open = new Set(v ? S().tracks.map((_, t) => 't' + t).concat('song') : []); paint(); }),
     U.tab === 'sound' && !U.shut && choice('How much to show', [[0, 'Simple'], [1, 'More'], [2, 'All']].slice(0, tr.mode === 3 ? 2 : 3), Math.min(U.more, tr.mode === 3 ? 1 : 2), v => { U.more = v; paint(); }),
@@ -221,7 +221,7 @@ function sound(body) {
   const two = { style: { 'max-width': '190px' } }, kn = (o, ...k) => h('div', Object.assign({ class: 'kn' }, o), k), small = { size: 'small' };
   body.append(card('Playing', kn({ style: { 'max-width': '96px' } }, K('Glide', PP.concat('glide'), { max: 1000, def: 0, about: 'Slides from note to note', ...small }), K('Loose', T.concat('human'), { def: 0, about: 'How far from the grid it strays', ...small }))));
   if (U.more === 2) { i.forEach((k, j) => { const q = PP.concat('ops', k), op = tr.patch.ops[k]; body.append(card(h('span', { class: 'withic' }, icon(SI.ofOp(op).id, 20), SI.ofOp(op).name), h('div', { class: 'kn', style: { 'max-width': '180px' } }, K('Level', q.concat('level'), { hear, ...small }), K('Fine tune', q.concat('fine'), { min: -100, max: 100, def: 0, mid: true, hear, ...small, format: v => (v > 0 ? '+' : '') + Math.round(v) + ' ct' }), K('Place', q.concat('pan'), { min: -100, max: 100, def: 0, mid: true, hear, ...small, format: panText }), K('Touch', q.concat('vel'), { def: 50, ...small, about: 'How much playing harder changes it' })))); }); }
-  body.append(card('Filter', kn(two, K('Bright', PP.concat('cut'), { max: 127, def: 110, hear, about: 'How much of the top you hear', ...small }), K('Edge', PP.concat('res'), { max: 127, def: 10, hear, about: 'A peak where the top is cut', ...small }), K('Sweep', PP.concat('fenv'), { min: -127, max: 127, def: 0, mid: true, hear, about: 'Opens or shuts as each note starts', ...small }), K('Follow', PP.concat('keytrack'), { max: 100, def: 30, hear, about: 'High notes are brighter', ...small }))),
+  body.append(card('Filter', kn(two, K('Bright', PP.concat('cut'), { max: 127, def: 110, hear, about: 'How much of the top you hear', ...small }), M.filterUses(M.FILTERS.indexOf(tr.patch.filter) >= 0 ? M.FILTERS.indexOf(tr.patch.filter) : tr.patch.filter | 0, 'res') && K('Edge', PP.concat('res'), { max: 127, def: 10, hear, about: 'A peak where the top is cut', ...small }), K('Sweep', PP.concat('fenv'), { min: -127, max: 127, def: 0, mid: true, hear, about: 'Opens or shuts as each note starts', ...small }), K('Follow', PP.concat('keytrack'), { max: 100, def: 30, hear, about: 'High notes are brighter', ...small }))),
     card('Shape', kn({ style: { 'flex-wrap': 'nowrap' } }, env('Attack', 'a', 5000), env('Decay', 'd', 8000), env('Hold', 's', 100), env('Release', 'r', 8000), K('Length', T.concat('decay'), { def: 50, mid: true, hear, about: 'All of it, shorter or longer than it was made' }))),
     card('Colour', kn(two, K('Drive', PP.concat('drive'), { max: 127, def: 0, hear, ...small }), K('Age', PP.concat('age'), { max: 127, def: 0, hear, about: 'Drift and wear', ...small }), K('Width', PP.concat('width'), { def: 30, hear, ...small }))),
     card('Level', kn(two, K('Level', T.concat('level'), { def: 80, ...small }), ...sendKnobs(t, small))));
@@ -236,49 +236,6 @@ function drums(body, tr, t) {
     card('Whole kit', h('div', { class: 'kn', style: { 'max-width': '184px' } }, K('Level', ['tracks', t, 'level'], { def: 80, size: 'small' }), K('Length', ['tracks', t, 'decay'], { def: 50, mid: true, hear, shape: 'dial', size: 'small' }), ...sendKnobs(t, { size: 'small' }))));
 }
 
-// ======================================================================= Notes
-function notes(body) {
-  const t = U.t, tr = cur(), pi = curPat();
-  if (tr.mode === 4) return body.append(h('p', { class: 'none' }, 'This row plays recordings, not notes.'));
-  if (pi < 0) return body.append(h('div', { class: 'none' }, nice(tr.name) + ' doesn\u2019t play in ' + secName(U.k) + '.', h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => addHere(e.currentTarget, U.k, t) }, icon('plus', 15), 'Add notes here')));
-  const p = tr.patterns[pi], drum = tr.mode === 3, spb = perBar(tr), uses = S().sections.filter((_, k) => patAt(k, t) === pi).length, names = drum ? padsOf(tr) : null;
-  U.sel = U.sel.filter(i => p.notes[i]);
-  const used = p.notes.map(n => n.n), lo = drum ? 0 : Math.max(0, Math.min(...used, homeNote(tr) - 9) - 5), hi = drum ? names.length - 1 : Math.min(127, Math.max(...used, homeNote(tr) + 9) + 5), rows = hi - lo + 1;
-  const roll = h('div', { class: 'roll', 'data-scroll': 'roll' + t }), cv = h('canvas', { tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': 'Notes. Press a space to add a note, drag one to move it, drag its end for its length. Delete removes the ones chosen.' }); roll.append(cv);
-  const Kw = drum ? 104 : 54, setw = () => Math.max((roll.clientWidth || 900) - Kw, p.len * 14), RH = drum ? Math.max(24, Math.floor(252 / rows)) : 15;
-  const draw = () => { const q = S().tracks[t] && S().tracks[t].patterns[pi]; if (!q || !cv.isConnected) return; const W = setw(), sw = W / q.len, c = sized(cv, W + Kw, rows * RH), y = n => (drum ? n : hi - n) * RH, sc = new Set((M.SCALES[S().scale] || []).map(x => (x + (S().key || 0)) % 12)), col = color(t);
-    for (let r = 0; r < rows; ++r) { const n = drum ? r : hi - r; c.fillStyle = drum ? (r % 2 ? '#f3f5f5' : '#fff') : sc.has(n % 12) ? '#fff' : '#edf0f0'; c.fillRect(Kw, r * RH, W, RH); if (!drum && n % 12 === (S().key || 0)) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(Kw, r * RH, W, RH); } }
-    for (let i = 0; i <= q.len; ++i) { c.fillStyle = i % spb === 0 ? '#a9afb0' : i % (spb / 4) === 0 ? '#d0d5d5' : '#eceeee'; c.fillRect(Kw + i * sw, 0, 1, rows * RH); }
-    q.notes.forEach((n, i) => { const x = Kw + n.s * sw + 1, w = Math.max(5, (drum ? Math.min(n.l, 1) : n.l) * sw - 2), on = U.sel.includes(i); c.globalAlpha = 0.45 + n.v / 127 * 0.55; c.fillStyle = col; c.beginPath(); c.roundRect(x, y(n.n) + 1.5, w, RH - 3, 4); c.fill(); c.globalAlpha = 1; if (on) { c.strokeStyle = '#1c1e21'; c.lineWidth = 2.5; c.stroke(); } if (n.p < 100) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 6, y(n.n) + RH / 2, 2, 0, 7); c.fill(); } });
-    c.fillStyle = '#fff'; c.fillRect(0, 0, Kw, rows * RH); c.textBaseline = 'middle'; c.font = '600 12px "Avenir Next", system-ui, sans-serif';
-    for (let r = 0; r < rows; ++r) { const n = drum ? r : hi - r, bl = !drum && [1, 3, 6, 8, 10].includes(n % 12); if (bl) { c.fillStyle = '#34373b'; c.beginPath(); c.roundRect(-4, r * RH + 1, Kw * 0.6, RH - 2, 3); c.fill(); } else { c.fillStyle = '#e4e7e7'; c.fillRect(0, (r + 1) * RH - 1, Kw, 1); } if (drum || n % 12 === 0) { c.fillStyle = '#3c4146'; c.textAlign = drum ? 'left' : 'right'; c.fillText(drum ? names[r] : M.noteName(n), drum ? 10 : Kw - 6, r * RH + RH / 2 + 0.5); } }
-    c.fillStyle = '#c3c9c9'; c.fillRect(Kw - 1, 0, 1, rows * RH); };
-  const where = ev => { const r = cv.getBoundingClientRect(), sw = setw() / p.len, x = ev.clientX - r.left - Kw, row = Math.floor((ev.clientY - r.top) / RH); return { x, s: x / sw, n: clamp(drum ? row : hi - row, lo, hi), sw }; };
-  const hit = w => { const q = S().tracks[t].patterns[pi].notes; for (let i = q.length; i--;) { const n = q[i], l = drum ? Math.min(n.l, 1) : n.l; if (n.n === w.n && w.s >= n.s && w.s < n.s + Math.max(l, 6 / w.sw)) return i; } return -1; };
-  let merge = 0;
-  cv.addEventListener('pointerdown', ev => { if (ev.button) return; const w = where(ev); cv.focus({ preventScroll: true }); if (w.x < 0) { heard(t, w.n); return; }
-    ev.preventDefault(); cv.setPointerCapture(ev.pointerId); let i = hit(w); const id = 'n' + (++merge) + performance.now(), notes0 = () => S().tracks[t].patterns[pi].notes; let mode = 'move';
-    P.dragging = true;
-    if (i < 0) { const n = { s: Math.floor(w.s), n: w.n, l: drum ? 1 : Math.min(U.len || 2, p.len - Math.floor(w.s)), v: 100 }; if (!edit(E.addNotes(S(), t, pi, [n]), 'ADD NOTE', id)) { P.dragging = false; return; } i = notes0().length - 1; U.sel = [i]; mode = drum ? 'none' : 'len'; }
-    else { if (ev.shiftKey) U.sel = U.sel.includes(i) ? U.sel.filter(x => x !== i) : U.sel.concat(i); else if (!U.sel.includes(i)) U.sel = [i]; const n = notes0()[i]; if (!drum && (n.s + n.l - w.s) * w.sw < 8 && n.l * w.sw > 16) mode = 'len'; }
-    if (!playing()) heard(t, w.n); const from = U.sel.map(k => ({ ...notes0()[k] })), n0 = notes0()[i], len0 = n0.l, s0 = n0.s; let last = w.n; draw();
-    const move = q => { const e = where(q); if (mode === 'none') return; if (mode === 'len') { const l = clamp(Math.round(e.s - s0) || 1, 1, p.len - s0); U.len = l; edit(E.setNotes(S(), t, pi, U.sel, (_, k) => { const f = from[U.sel.indexOf(k)] || n0; return { l: clamp(f.l + l - len0, 1, p.len - f.s) }; }), 'LENGTH', id); }
-      else { const ds = Math.round(e.s - w.s), dn = e.n - w.n; edit(U.sel.flatMap((k, j) => E.setNote(S(), t, pi, k, { s: clamp(from[j].s + ds, 0, p.len - 1), n: clamp(from[j].n + dn, drum ? 0 : 0, drum ? rows - 1 : 127) })), 'MOVE', id); if (e.n !== last) { last = e.n; if (!playing()) heard(t, e.n); } } draw(); };
-    const up = () => { cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); P.dragging = false; paint(); };
-    cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); });
-  const drop = () => { const x = U.sel; U.sel = []; if (x.length) edit(E.removeNotes(S(), t, pi, x), 'REMOVE NOTES'); };
-  cv.addEventListener('dblclick', ev => { const i = hit(where(ev)); if (i >= 0) { U.sel = [i]; drop(); } });
-  cv.addEventListener('keydown', ev => { const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, drum ? -1 : ev.shiftKey ? 12 : 1], ArrowDown: [0, drum ? 1 : ev.shiftKey ? -12 : -1] }[ev.key]; if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); drop(); } else if ((ev.metaKey || ev.ctrlKey) && ev.key === 'a') { ev.preventDefault(); U.sel = p.notes.map((_, i) => i); paint(); } else if (by && U.sel.length) { ev.preventDefault(); edit(E.setNotes(S(), t, pi, U.sel, n => ({ s: clamp(n.s + by[0], 0, p.len - 1), n: clamp(n.n + by[1], 0, drum ? rows - 1 : 127) })), 'NUDGE', 'nudge'); } });
-  const one = p.notes[U.sel[0]], bar = p.len / spb;
-  const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: color(t), set: (v, id) => { edit(E.setNotes(S(), t, pi, U.sel, () => ({ [f]: v })), label.toUpperCase(), id); draw(); }, done: () => { paint(); if (!playing()) heard(t, one.n, S().tracks[t].patterns[pi].notes[U.sel[0]].v); } }, o))];
-  const side = h('div', { class: 'side' }, one ? [h('div', null, h('b', null, U.sel.length > 1 ? U.sel.length + ' notes' : drum ? names[one.n] : M.noteName(one.n))), h('div', null, all('Loudness', 'v', { min: 1, max: 127 })), h('div', null, all('Chance', 'p', { about: 'How often it plays' })), h('div', null, all('Repeats', 'r', { min: 1, max: 8 })), h('button', { type: 'button', class: 'pl-b', onclick: drop }, 'Remove')]
-    : [h('div', null, h('label', null, 'Length'), h('div', { style: { 'margin-top': '5px' } }, choice('Pattern length', [1, 2, 4].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), bar, n => edit(E.setPatternLength(S(), t, pi, n * spb), 'PATTERN LENGTH')))),
-      uses > 1 && [h('p', null, 'These notes play in ' + uses + ' places. A change here changes them all.'), h('button', { type: 'button', class: 'pl-b', onclick: () => { if (edit(E.copyCell(S(), U.k, t), 'OWN PATTERN')) say('Only ' + secName(U.k) + ' changes now'); } }, 'Make this one different')], p.notes.length ? h('p', null, 'Press a note to set its loudness, chance and repeats.') : h('p', null, 'Press anywhere to add a note.')]);
-  body.append(roll, side); rollDraw = draw;
-  requestAnimationFrame(() => { draw(); if (!drum && !scrolls['roll' + t + '.' + pi]) { scrolls['roll' + t + '.' + pi] = 1; const m = used.length ? (Math.min(...used) + Math.max(...used)) / 2 : homeNote(tr); roll.scrollTop = (hi - m) * RH - roll.clientHeight / 2; } });
-}
-let rollDraw = null; const scrolls = {};
-
 // ======================================================================= Effects
 const GOOD = [['Space', ['HALL 16', 'PLATE', 'ROOM', 'SPRING', 'SHIMMER', 'CLOUD']], ['Echo', ['ECHO', 'PING-PONG', 'TAPE ECHO', 'BBD']], ['Modulation', ['ENSEMBLE', 'PHASER', 'FLANGER', 'ROTARY', 'TREMOLO', 'AUTOPAN', 'TRANCE GATE']], ['Colour', ['DRIVE', 'TAPE', 'AMP', 'CRUSHER', 'LO-FI', 'VINYL', 'FILTER', 'EXCITER']], ['Level', ['COMPRESSOR', 'MULTIBAND', 'TRANSIENT', 'LIMITER', 'NOISE GATE']]];
 /** an effect's mode, where it has some: a bucket-brigade line is a chorus, an echo or a flanger */
@@ -290,7 +247,7 @@ function effects(body) {
   const t = U.t, tr = cur(), I = ['tracks', t, 'inserts'], ins = tr.inserts || [];
   body.append(Z.eqCard(t));
   ins.forEach((x, i) => { if (!x || x.type === 'OFF') return; const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, many = T.params.length > 6 && !U['fx' + t + i];
-    const c = card(h('span', null, nice(x.type)), h('div', { class: many || T.params.length < 6 ? 'kn' : 'mods', style: { 'max-width': '360px', opacity: on ? 1 : 0.45 } }, (many || T.params.length < 6 ? l => l : l => window.S88Controls.modules('', l))([...T.params.slice(0, many ? 5 : 12).map((q, j) => paramKnob(I.concat(i, 'p', j), q)), K('Amount', I.concat(i, 'mix'), { def: T.mix ?? 100, about: 'How much of it you hear' })])));
+    const c = card(h('span', null, nice(x.type)), h('div', { class: many || T.params.length < 6 ? 'kn' : 'mods', style: { 'max-width': '360px', opacity: on ? 1 : 0.45 } }, (many || T.params.length < 6 ? l => l : l => window.S88Controls.modules('', l))([...T.params.slice(0, many ? 5 : 12).map((q, j) => M.insertUses(x, q.id) && paramKnob(I.concat(i, 'p', j), q)).filter(Boolean), K('Amount', I.concat(i, 'mix'), { def: T.mix ?? 100, about: 'How much of it you hear' })])));
     c.querySelector('h3').append(h('span', { style: { display: 'flex', gap: '2px' } }, modeOf(I.concat(i), x), many && h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => { U['fx' + t + i] = 1; paint(); } }, 'More'), Z.lamp(on ? 'On' : 'Off', on, Z.LIGHT.in, { 'aria-label': nice(x.type) + ' on', onclick: () => edit([O.set(I.concat(i, 'on'), on ? 0 : 1)], 'EFFECT') }), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Remove ' + nice(x.type), onclick: () => edit([O.remove(I, i)], 'REMOVE EFFECT') }, icon('close', 15)))); body.append(c); });
   const n = ins.filter(x => x && x.type !== 'OFF').length;
   if (n < M.MAX_INSERTS) { const add = (name, g) => edit([O.set(I, ins.filter(x => x && x.type !== 'OFF').concat(newEffect(name, g)))], 'ADD EFFECT'); body.append(h('button', { type: 'button', class: 'pl-b', 'data-k': 'addfx', style: { 'align-self': 'center' }, onclick: e => { const el = e.currentTarget, known = new Set(GOOD.flatMap(g => g[1])); menu(el, GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(x => M.INSERT_TYPES.some(y => y.name === x)).map(x => ({ label: nice(x), go: () => add(x, g) }))]).concat('-', { label: 'All the others\u2026', go: () => menu(el, M.INSERT_TYPES.filter(y => !known.has(y.name) && !['OFF', 'USER', 'CONVOLVER', 'VOCODER'].includes(y.name)).map(y => ({ label: nice(y.name), go: () => add(y.name) }))) }), { label: 'Effects' }); } }, icon('plus', 15), 'Add an effect')); }
@@ -375,12 +332,12 @@ function browse() {
 // ======================================================================= painting: the page made again from the song, the place in it kept
 function keep(f) { const k = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, sc = [...document.querySelectorAll('.surface, [data-scroll]')].map(e => [e.dataset.scroll || 'work' + U.view, e.scrollLeft, e.scrollTop]); f(); for (const e of document.querySelectorAll('.surface, [data-scroll]')) { const w = sc.find(x => x[0] === (e.dataset.scroll || 'work' + U.view)); if (w) { e.scrollLeft = w[1]; e.scrollTop = w[2]; } } if (k) { const e = document.querySelector(`[data-k="${CSS.escape(k)}"]`); if (e) e.focus({ preventScroll: true }); } }
 let due = 0;
-function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); if (U.host) return U.host(); keep(() => { rollDraw = null; $('#daw').replaceChildren(barEl(), h('main', { class: 'work' }, U.view === 'arrange' ? arrange() : remix()), drawer()); }); line = $('.head2'); }); }
+function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); if (U.host) return U.host(); keep(() => { $('#daw').replaceChildren(barEl(), h('main', { class: 'work' }, U.view === 'arrange' ? arrange() : remix()), drawer()); }); line = $('.head2'); }); }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
 let line = null, lastPos = '', wasOn = false, wasWait = false;
 function frame() {
   requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
-  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); if (!U.host) { X.drawFrame(b); window.S88Controls.follow(); window.S88ModelPictures.tick(); }
+  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); if (!U.host) { X.drawFrame(b); window.S88Controls.follow(); window.S88ModelPictures.tick(); N.tick(); }
   if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
   const secs = on && (U.loop || U.view === 'remix') ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   const text = Math.floor(b) + 1 + '.' + (Math.floor(b * 4) % 4 + 1); if (text !== lastPos || !$('.pos')?.textContent) { lastPos = text; const e = $('.pos'); if (e) e.textContent = text; }
@@ -391,7 +348,7 @@ function frame() {
     if (U.rec) { const n = Math.floor(b); if (U.rec.from == null) U.rec.from = n; while (U.rec.bars.length <= n - U.rec.from) U.rec.bars.push(soundsNow()); U.rec.bars[n - U.rec.from] = soundsNow(); const e = $('.take'); if (e) e.textContent = 'Recording, ' + U.rec.bars.length + (U.rec.bars.length > 1 ? ' bars' : ' bar'); } }
 }
 let saveTimer = 0; const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(X.plain())); } catch (e) { /* (a full disk: the song is still open) */ } }, 600); };
-const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) Doc.redo(); else Doc.undo(); } };
+const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if (!U.host && N.keys(e)) return e.preventDefault(); const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) Doc.redo(); else Doc.undo(); } };
 
 async function openPage() {
   await Promise.all([Lib.ready(), L.presetsReady && (typeof L.presetsReady === 'function' ? L.presetsReady() : L.presetsReady)].filter(Boolean)); L.loadPresets('patches'); L.loadPresets('kits');
@@ -399,11 +356,12 @@ async function openPage() {
   try { const known = A.genres ? A.genres() : null; const g = known || (await (await fetch('genres.json')).json()).genres; const names = (Array.isArray(g) ? g.map(x => x.name || x) : Object.keys(g)); styles = STYLES.filter(x => names.includes(x)); if (styles.length < 6) styles = names.slice(0, 14); } catch (e) { styles = ['HOUSE']; }
   const kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })(); if (kept && kept.tracks) Doc.load(kept);
   Z = window.S88DawParts({ U, nice, color, tint, edit, set, say, paint, K, panText, playing, hearSoon });
+  N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
   X = window.S88DawRows({ U, nice, color, tint, edit, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) return; save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-async function lend(host) { U.host = host; await openPage(); return { songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, K, knobs: sendKnobs, paramKnob, modeOf, newEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, GOOD, X, U }; }
+async function lend(host) { U.host = host; await openPage(); return { songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, K, knobs: sendKnobs, paramKnob, modeOf, newEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, GOOD, X, N, U }; }
 window.S88Daw = { open: openPage, lend, ui: U, paint, ready: false };
 })();

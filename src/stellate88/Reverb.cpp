@@ -53,7 +53,7 @@ void Reverb::reset() {
     inHp[0] = inHp[1] = 0;
     shimFb = 0;
     shimPh = 0;
-    gate = gateEnv = gateTimer = 0;
+    gate = gateEnv = gateSlow = gateTimer = 0;
 }
 
 void Reverb::restart() {
@@ -100,7 +100,7 @@ void Reverb::set(int t, const float* p) {
     }
     preLen = std::max(1.0, preLen);
     width = 0.5 + p[3] * 0.5;
-    gateLen = secs * sr;
+    gateLen = secs * sr; gateFall = s88m::exp(-1 / (0.05 * sr)); gateRise = 1 - s88m::exp(-1 / (0.03 * sr)); gateRest = 1 - s88m::exp(-1 / (0.15 * sr));
     modDepth = mod * sr;
     for (int k = 0; k < N; ++k) {
         len[k] = std::min(LINE_MS[k] * size * 0.001 * sr, double(line[k].buf.size()) - modDepth * 2 - 8);
@@ -152,8 +152,10 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         }
         if (gated) { // the gate opens on a hit and holds for the gate time
             const double a = std::fabs(0.5 * (x[0] + x[1]));
-            const bool onset = a > 0.02 && a > gateEnv * 1.6;
-            gateEnv = std::max(a, gateEnv * 0.9995);
+            // (a hit is the level well over what it has lately been: a drum, and a chord or a voice that swells in too)
+            gateEnv = std::max(a, gateEnv * gateFall);
+            gateSlow += (gateEnv - gateSlow) * (gateEnv > gateSlow ? gateRise : gateRest);
+            const bool onset = gateEnv > 0.003 && gateEnv > gateSlow * 1.6;
             if (onset) gateTimer = gateLen;
             const double tg = gateTimer > 0 ? 1.0 : 0.0;
             gateTimer -= 1;

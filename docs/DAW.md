@@ -48,6 +48,11 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 
 ## For whoever changes it
 
+- Notes are written with the tools on the number keys: 1 Pointer, 2 Pencil, 3 Brush, 4 Eraser, 5 Scissors, 6 Glue, 7 Loudness.
+  Command held swaps Pointer and Pencil. Alt with a drag copies. Drums have no Scissors or Glue: with the Pencil a press adds a
+  hit or takes it out, and a drag along the row does more. A row's menu fills, shifts or clears it.
+- `ui/daw-notes.js` is the note editor, on this page and on the surface. It changes nothing itself: every press runs a command
+  (`ui/os/app/notes.js`), so a script does the same by name. The rest of the page still sends its edits as ops.
 - `ui/daw.js` draws the page from the song after each edit. Every edit is ops through `S88Doc`, so it can be undone. A drag
   gives all its edits one merge id, which makes it one step.
 - What is launched in Remix goes straight to the engine. It is not an edit and makes no step of undo.

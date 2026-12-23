@@ -24,7 +24,7 @@ feel, the tempo and the video. Below are the sounds, the studios and the manual.
 | Filling the window | Every setting it has |
 
 "Every setting" is read from the song's schema (`ui/os/doc/schema.js`), so a setting added there is here too. A setting that
-does nothing for the kind of source is left out. A region of notes near enough is a piano roll. A chapter is its title, then
+does nothing for the kind of source is left out. A region of notes near enough is the DAW page's note editor, with its tools (docs/DAW.md). A chapter is its title, then
 its headings, then all of its words in columns. A studio is a card with a button that runs it where it stands.
 
 ## Like with like

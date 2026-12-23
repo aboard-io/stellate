@@ -640,6 +640,7 @@ struct Voice {
         keyGain = std::pow(10.0, -I.dbAt(key) / 20);
         for (size_t k = 0; k < moves.size(); ++k) setControl(k, ctl[k]);
         hz = f; t = 0; sinceOff = -1; damped = false;
+        for (auto& p : parts) if (p) p->refresh(); // (a part no note tunes takes what its controls moved here)
         for (size_t i = 0; i < parts.size(); ++i) if (parts[i] && I.parts[i].tune && parts[i]->tuned()) { parts[i]->damp(false); parts[i]->tune(hz * I.parts[i].ratio, endFor(int(i))); }
         for (size_t i = 0; i < exciters.size(); ++i) if (exciters[i]) exciters[i]->tune(hz * I.parts[i].ratio);
         net.finish();
