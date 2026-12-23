@@ -273,7 +273,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const bool electric = P.pickupM > 0;
     const double body = electric ? 0.5 : std::min(1., snapK+.13*c.player+correction(2)*std::min(1.,2*snapK));
     const double pickM = electric ? P.pickupM * s88m::pow(8.0, snapK - 0.5) : 0;
-    const double symKnob = std::clamp(op.cons / 100.0, 0.0, 1.0) * (1 - std::clamp((0.5 - std::clamp(op.damp / 100.0, 0.0, 1.0)) / 0.5, 0.0, 1.0)); // (the palm mutes the other strings too)
+    const double symTurn = std::clamp(op.cons / 100.0, 0.0, 1.0), symOver = std::max(0.0, symTurn - 0.5);
+    // (to the middle as fitted; past it more than any real bridge passes, five times at the end: a sitar's under-strings, an electric's body that is not there)
+    const double symKnob = symTurn * (1 + 16 * symOver * symOver) * (1 - std::clamp((0.5 - std::clamp(op.damp / 100.0, 0.0, 1.0)) / 0.5, 0.0, 1.0)); // (the palm mutes the other strings too)
     // the place: string and fret, the string's length there
     const Place pl = placeOf(P, c.note, neck);
     n.string = pl.string; n.fret = pl.fret;

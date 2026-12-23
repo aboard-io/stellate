@@ -85,6 +85,10 @@ int eqFieldIndex(const std::string& k) {
     if (k == "high") return 6;
     if (k == "highF") return 7;
     if (k == "cut") return 8;
+    if (k == "mid2") return 9;
+    if (k == "mid2F") return 10;
+    if (k == "mid2Q") return 11;
+    if (k == "top") return 12;
     return -1;
 }
 
@@ -116,6 +120,8 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         if (key == "comp") return make(MIX_COMP);
         if (key == "glue") return make(MIX_GLUE);
         if (key == "tape") return make(MIX_TAPE);
+        static const char* const BUS[8] = { "bus", "busThr", "busRatio", "busAtk", "busRel", "busMake", "busMix", "busHp" };
+        for (int k = 0; k < 8; ++k) if (key == BUS[k]) return make(MIX_BUS, 0, k);
         if (key == "limiter") return make(MIX_LIMITER);
         if (key == "ceiling") return make(MIX_CEILING);
         if (key == "bits") return make(MIX_BITS);
@@ -1675,7 +1681,8 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"truePeak\":"; num(std::round(m.truePeak * 10) / 10);
         o += ",\"limiter\":"; num(std::round(m.limiterGr * 100) / 100);
         o += ",\"glue\":["; num(std::round(m.glueGr[0] * 100) / 100); o += ','; num(std::round(m.glueGr[1] * 100) / 100); o += ','; num(std::round(m.glueGr[2] * 100) / 100);
-        o += "],\"tape\":"; num(std::round(m.tapeDb * 10) / 10);
+        o += "],\"bus\":"; num(std::round(m.busGr * 100) / 100);
+        o += ",\"tape\":"; num(std::round(m.tapeDb * 10) / 10);
         o += ",\"latency\":"; num(eng->latencySamples());
         // ---- PDC (section 69): on, the delay it adds now, each track's and GROUP's latency (samples), the rate
         o += ",\"pdc\":{\"on\":"; o += s.pdcOn ? "true" : "false";

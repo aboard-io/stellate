@@ -1,5 +1,6 @@
 // MXA-88's master section (docs/STELLATE88.md section 12), after the master level and the REMIX:
 //   mono bass (the side below song.mix.monoHz high-passed away, as an elliptic EQ does for a vinyl cut)
+//   -> the bus compressor (one gain for both sides, from the louder; threshold, ratio, attack, release or AUTO, make-up; off by default)
 //   -> glue (three bands: a 4th-order low under 200 Hz, a 4th-order high over 2.5 kHz and the rest; each a slow,
 //      gentle compressor; complementary, so at rest the sum is the input exactly)
 //   -> tape (a soft bus saturation, its distortion antiderivative-antialiased)
@@ -30,6 +31,11 @@ private:
     float monoW = 1;
     float widthNow = -1;     // (the mix's width, gliding; -1: not set yet)
     float monoHzNow = -1;
+    // the bus compressor: its ear's high-pass, the reduction (dB) that moves with the beat and the one under it (AUTO), what is mixed in, its make-up
+    Biquad busEar;
+    float busHpNow = -1, busWet = 0, busMake = 1;
+    double busFast = 0, busSlow = 0;
+    int busLoud = 0;
     // glue
     Biquad lo1[2], mhi1[2]; // two stages each (4th order); a Biquad runs both channels
     double glueEnv[3] = {}, glueGr[3] = {};

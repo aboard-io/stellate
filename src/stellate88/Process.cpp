@@ -24,6 +24,10 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         case 6: q.high = clampf(x, 0.f, 127.f); break;
         case 7: q.highF = clampf(x, 0.f, 127.f); break;
         case 8: q.cut = clampf(x, 0.f, 127.f); break;
+        case 9: q.mid2 = clampf(x, 0.f, 127.f); break;
+        case 10: q.mid2F = clampf(x, 0.f, 127.f); break;
+        case 11: q.mid2Q = clampf(x, 0.f, 127.f); break;
+        case 12: q.top = clampf(x, 0.f, 127.f); break;
         default: break;
         }
     };
@@ -36,6 +40,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_MONO_HZ: S.mix.monoHz = clampf(x, 40.f, 300.f); break;
     case MIX_WIDTH: S.mix.width = clampf(x, 0.f, 200.f); break;
     case MIX_COMP: S.mix.comp = x != 0.f ? 1 : 0; break;
+    case MIX_BUS: S.mix.bus.set(c, x); break;
     case MIX_GLUE: S.mix.glue = clampf(x, 0.f, 100.f); break;
     case MIX_TAPE: S.mix.tape = clampf(x, 0.f, 100.f); break;
     case MIX_LIMITER: S.mix.limiter = x != 0.f ? 1 : 0; break;

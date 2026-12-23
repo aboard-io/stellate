@@ -364,6 +364,8 @@ void eqFrom(const Json& e, EqSettings& q) {
     q.midQ = clampf(num(e, "midQ", q.midQ), 0, 127);
     q.high = clampf(num(e, "high", 64), 0, 127); q.highF = clampf(num(e, "highF", q.highF), 0, 127);
     q.cut = clampf(num(e, "cut", 0), 0, 127); // (LOW CUT; missing: off)
+    q.mid2 = clampf(num(e, "mid2", 64), 0, 127); q.mid2F = clampf(num(e, "mid2F", q.mid2F), 0, 127); q.mid2Q = clampf(num(e, "mid2Q", q.mid2Q), 0, 127);
+    q.top = clampf(num(e, "top", 0), 0, 127); // (HIGH CUT; missing: off)
 }
 // a kit pad's strip (section 35; missing: pass-through)
 void padStripFrom(const Json& j, PadStrip& s) {
@@ -2145,6 +2147,7 @@ Song songFromJson(const Json& j0) {
         m.monoHz = clampf(num(mx, "monoHz", m.monoHz), 40, 300);
         m.width = clampf(num(mx, "width", m.width), 0, 200);
         m.comp = inum(mx, "comp", m.comp) ? 1 : 0;
+        { int k = 0; for (const char* key : { "bus", "busThr", "busRatio", "busAtk", "busRel", "busMake", "busMix", "busHp" }) { if (mx[key].isNumber()) m.bus.set(k, float(mx[key].num(0))); ++k; } }
         m.glue = clampf(num(mx, "glue", m.glue), 0, 100);
         m.consoleDrive = clampf(num(mx, "consoleDrive", 0), 0, 100);
         m.consoleOn = num(mx, "consoleOn", 1) != 0;

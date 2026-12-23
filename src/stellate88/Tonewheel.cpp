@@ -58,7 +58,7 @@ void control(Mem m, const Ctl& c, bool first) {
         if (first) {
             S.ph[i] = wrap(clock * wheelHz(n));
             S.wait[i] = S.rng.uni() * float(.0045 * sr);
-            S.kOn[i] = rate(.00004 + .00025 * double(1 - clip(o.damp / 100, 0, 1))); // CLICK: the contacts clean or dirty
+            { const double clean = double(1 - clip(o.damp / 100, 0, 1)); S.kOn[i] = rate(.00004 + .004 * clean * clean * clean * clean); } // CLICK: from a soft start (4 ms) to bare contacts
         }
     }
     if (first) {

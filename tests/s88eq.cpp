@@ -182,6 +182,21 @@ int main() {
         check(off.flat() && eq::cutHz(0) == 0, "LOW CUT 0 is off: a strip without it is still bypassed");
     }
 
+    // ---------------------------------------------------------------- the second bell and the HIGH CUT
+    {
+        const auto shape = [](const EqSettings& e) { StripEq q; q.prepare(SR); std::vector<float> L(16384, 0.f), R(16384, 0.f); L[0] = R[0] = 1; q.process(e, L.data(), R.data(), 16384); return L; };
+        EqSettings e; e.mid2 = 127; const auto bell = shape(e); const double at = 20 * std::log10(magAt(bell, eq::midHz(e.mid2F))), off = 20 * std::log10(magAt(bell, 100));
+        check(std::fabs(at - 15) < 0.1 && std::fabs(off) < 0.1 && std::fabs(eq::midHz(e.mid2F) - 3000) < 20, "the second bell: +15 dB at its frequency (3 kHz at rest), none at 100 Hz");
+        EqSettings t; t.top = 40; const double hz = eq::topHz(40); const auto cut = shape(t); const double c0 = 20 * std::log10(magAt(cut, hz)), up = 20 * std::log10(magAt(cut, std::min(hz * 2, 21000.0))), lo = 20 * std::log10(magAt(cut, 500));
+        std::printf("     HIGH CUT at %.0f Hz: %.2f dB there, %.1f an octave over, %.2f at 500 Hz\n", hz, c0, up, lo);
+        check(std::fabs(c0 + 3.01) < 0.1 && up < -11 && std::fabs(lo) < 0.05, "HIGH CUT: -3 dB at its frequency, 12 dB an octave over it");
+        EqSettings all; all.low = 90; all.mid = 40; all.mid2 = 100; all.high = 80; all.cut = 40; all.top = 30; const auto h = shape(all); double w = 0;
+        for (double f = 60; f < 15000; f *= 1.4) w = std::max(w, std::fabs(20 * std::log10(magAt(h, f)) - 10 * std::log10(eq::stripPower(all, f))));
+        check(w < 0.1, "every band at once: the strip's analytic power is what it does (" + std::to_string(w) + " dB)");
+        // the two at rest: the samples are those of the strip without them
+        EqSettings a; a.low = 90; EqSettings b = a; b.mid2F = 20; b.mid2Q = 90; check(shape(a) == shape(b), "a second bell at 0 dB changes no sample");
+    }
+
     std::printf("%s\n", failures ? "STELLATE 88 EQ TEST FAILED" : "STELLATE 88 EQ TEST PASSED");
     return failures ? 1 : 0;
 }

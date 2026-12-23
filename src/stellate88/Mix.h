@@ -37,6 +37,7 @@ struct MixStatus {
     // the master (Master.cpp)
     float lufsM = -100, lufsS = -100, lufsI = -100; // momentary (400 ms), short-term (3 s), integrated since play
     float truePeak = -100;                          // dBTP, the last 3 s
+    float busGr = 0;                                // the bus compressor's, dB
     float limiterGr = 0, glueGr[3] = {}, tapeDb = 0; // dB of reduction (limiter, glue per band), tape's saturation
     // ---- the MXA-88 desk (section 35): the output's phase correlation (-1..+1, 300 ms) and its mid and side (dB, 300 ms);
     // each strip's dynamics (its inserts' deepest reduction now, dB >= 0: a keyed compressor pumping shows here); the

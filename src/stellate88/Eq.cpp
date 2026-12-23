@@ -73,6 +73,11 @@ Band design(int kind, double hz, double q, double db, double sr) {
         b.g = s88m::tan(PI_ * std::min(hz > 0 ? hz : 20.0, sr * 0.49) / sr);
         b.m0 = 1; b.m1 = hz > 0 ? -b.k : 0; b.m2 = hz > 0 ? -1 : 0;
         break;
+    case LOW_PASS: // the SVF's low (Butterworth); hz 0: off
+        b.k = 1.4142135623730951;
+        b.g = s88m::tan(PI_ * std::min(hz > 0 ? hz : 20000.0, sr * 0.49) / sr);
+        b.m0 = hz > 0 ? 0 : 1; b.m1 = 0; b.m2 = hz > 0 ? 1 : 0;
+        break;
     default: // the bell: k = 1 / (Q A), m1 = k (A^2 - 1)
         b.k = 1 / (q * A);
         b.g = w;
@@ -91,6 +96,8 @@ double stripPower(const EqSettings& s, double f, double sr) {
     if (s.flat()) return 1;
     double g = 1;
     if (s.cut > 0) { const double r = response(design(HIGH_PASS, cutHz(s.cut), 0.7071, 0, sr), f, sr); g *= r * r; }
+    if (s.top > 0) { const double r = response(design(LOW_PASS, topHz(s.top), 0.7071, 0, sr), f, sr); g *= r * r; }
+    if (std::fabs(s.mid2 - 64) > 0) { const double r = response(design(BELL, midHz(s.mid2F), midQ(s.mid2Q), gainDb(s.mid2), sr), f, sr); g *= r * r; }
     const Band b[3] = { design(LOW_SHELF, lowHz(s.lowF), 0.7071, gainDb(s.low), sr), design(BELL, midHz(s.midF), midQ(s.midQ), gainDb(s.mid), sr),
                         design(HIGH_SHELF, highHz(s.highF), 0.7071, gainDb(s.high), sr) };
     for (const Band& x : b) { const double r = response(x, f, sr); g *= r * r; }
@@ -108,6 +115,8 @@ void StripEq::reset() {
 
 void StripEq::designAll(const EqSettings& s, eq::Band* out) const {
     out[3] = eq::design(eq::HIGH_PASS, s.on ? eq::cutHz(s.cut) : 0, 0.7071, 0, sr);
+    out[4] = eq::design(eq::BELL, eq::midHz(s.mid2F), eq::midQ(s.mid2Q), s.on ? eq::gainDb(s.mid2) : 0, sr);
+    out[5] = eq::design(eq::LOW_PASS, s.on ? eq::topHz(s.top) : 0, 0.7071, 0, sr);
     out[0] = eq::design(eq::LOW_SHELF, eq::lowHz(s.lowF), 0.7071, s.on ? eq::gainDb(s.low) : 0, sr);
     out[1] = eq::design(eq::BELL, eq::midHz(s.midF), eq::midQ(s.midQ), s.on ? eq::gainDb(s.mid) : 0, sr);
     out[2] = eq::design(eq::HIGH_SHELF, eq::highHz(s.highF), 0.7071, s.on ? eq::gainDb(s.high) : 0, sr);
@@ -115,19 +124,23 @@ void StripEq::designAll(const EqSettings& s, eq::Band* out) const {
 
 void StripEq::process(const EqSettings& s, float* L, float* R, int n) {
     if (s.flat() && !live) return; // bypassed: not a sample touched (the golden renders hold)
-    if (live && s.same(last)) std::copy(prev, prev + 4, next);
+    if (live && s.same(last)) std::copy(prev, prev + BANDS, next);
     else { designAll(s, next); last = s; }
-    if (!live) { std::copy(next, next + 4, prev); reset(); live = true; } // from flat: no glide from where it never was
+    if (!live) { std::copy(next, next + BANDS, prev); reset(); live = true; } // from flat: no glide from where it never was
     // the LOW CUT first (off at both ends of the block: not run, so the shelves alone are what they always were)
-    static const int ORDER[4] = { 3, 0, 1, 2 };
-    const bool cutRuns = prev[3].m1 != 0 || next[3].m1 != 0;
-    if (!cutRuns) { ic1[3][0] = ic1[3][1] = ic2[3][0] = ic2[3][1] = 0; }
+    // (the second bell and the HIGH CUT the same: not run at rest)
+    int order[BANDS], runs = 0;
+    for (int b : { 3, 0, 1, 4, 2, 5 }) {
+        const bool rests = b == 3 || b == 4 ? !(prev[b].m1 != 0 || next[b].m1 != 0) : b == 5 && !(prev[b].m2 != 0 || next[b].m2 != 0);
+        if (rests) ic1[b][0] = ic1[b][1] = ic2[b][0] = ic2[b][1] = 0;
+        else order[runs++] = b;
+    }
     const double inv = 1.0 / std::max(1, n);
     // a band that does not move in this block: its interpolation is its own value at every sample (p + (p - p) * f is
     // p), so its coefficients are worked out once here, the same numbers bit for bit (most blocks: an EQ held still)
-    bool still[4];
-    double ca1[4], ca2[4], ca3[4];
-    for (int b = 0; b < 4; ++b) {
+    bool still[BANDS];
+    double ca1[BANDS], ca2[BANDS], ca3[BANDS];
+    for (int b = 0; b < BANDS; ++b) {
         const eq::Band& p = prev[b];
         const eq::Band& q = next[b];
         still[b] = p.g == q.g && p.k == q.k && p.m0 == q.m0 && p.m1 == q.m1 && p.m2 == q.m2;
@@ -136,8 +149,8 @@ void StripEq::process(const EqSettings& s, float* L, float* R, int n) {
     for (int i = 0; i < n; ++i) {
         const double f = double(i + 1) * inv;
         double x[2] = { L[i], R[i] };
-        for (int bi = cutRuns ? 0 : 1; bi < 4; ++bi) {
-            const int b = ORDER[bi];
+        for (int bi = 0; bi < runs; ++bi) {
+            const int b = order[bi];
             const eq::Band& p = prev[b];
             const eq::Band& q = next[b];
             double m0, m1, m2, a1, a2, a3;
@@ -158,7 +171,7 @@ void StripEq::process(const EqSettings& s, float* L, float* R, int n) {
         L[i] = float(x[0]);
         R[i] = float(x[1]);
     }
-    std::copy(next, next + 4, prev);
+    std::copy(next, next + BANDS, prev);
     if (s.flat()) live = false; // it has glided to flat: bypassed from the next block (the state starts clean then)
 }
 

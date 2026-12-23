@@ -897,6 +897,25 @@ int convolverCost(double secs);
 int dspLoad(const Song& s, bool (*fits)[maxInserts] = nullptr, int* bypassed = nullptr);
 
 // ---- MXA-88: song.mix, the track trim and the master section (Mix.h, Master.h); an old song's "arbiter" is ignored
+// THE BUS COMPRESSOR (Master.cpp): one gain for both sides, as a desk's middle section has
+struct BusSettings {
+    int on = 0;
+    float thr = -12, ratio = 4, atk = 10, rel = 0, make = 0, mix = 100, hp = 60; // dB; :1; ms; ms, 0 AUTO; dB; %; Hz its ear is cut under, 0 off
+    void set(int k, float x) {
+        const auto lim = [](float v, float a, float b) { return v > a ? (v < b ? v : b) : a; };
+        switch (k) {
+        case 0: on = x > 0 || x < 0 ? 1 : 0; break;
+        case 1: thr = lim(x, -40, 0); break;
+        case 2: ratio = lim(x, 1.5f, 10); break;
+        case 3: atk = lim(x, 0.1f, 30); break;
+        case 4: rel = x < 20 ? 0 : lim(x, 50, 1200); break;
+        case 5: make = lim(x, 0, 15); break;
+        case 6: mix = lim(x, 0, 100); break;
+        case 7: hp = x < 20 ? 0 : lim(x, 20, 300); break;
+        default: break;
+        }
+    }
+};
 struct MixSettings {
     EqSettings eq;           // the master EQ (section 35), first in the master section; missing: flat (bypassed)
     float gain = 0;          // dB, -24..24: the song's trim into the master section (the leveller sets it)
@@ -906,6 +925,7 @@ struct MixSettings {
     int comp = 1;            // drive and resonance gain compensation per track
     float consoleDrive = 0;   // 0..100, zero preserves the clean summing path
     int consoleOn = 1;
+    BusSettings bus;         // the bus compressor, before the glue
     float glue = 0;          // 0..100: the three-band glue
     float tape = 0;          // 0..100: tape saturation on the bus
     int limiter = 1;         // the true-peak limiter

@@ -130,7 +130,7 @@ enum MixField : int {
     MIX_TRK_VEC_X,
     MIX_TRK_VEC_Y,
     MIX_TRK_VEC_ORBIT,
-    MIX_TRK_EQ,      // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut
+    MIX_TRK_EQ,      // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
     MIX_TRK_INS_MIX, // c: insert idx
     MIX_TRK_INS_ON,  // c: insert idx
     MIX_TRK_INS_P,   // c: insert idx, d: param idx
@@ -148,12 +148,13 @@ enum MixField : int {
     MIX_FX_P,
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
-    MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut
+    MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
     MIX_GAIN,
     MIX_MONO_BASS,
     MIX_MONO_HZ,
     MIX_COMP,
     MIX_GLUE,
+    MIX_BUS,       // c: BusSettings::set's
     MIX_TAPE,
     MIX_LIMITER,
     MIX_CEILING,

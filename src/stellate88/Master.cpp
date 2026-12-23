@@ -44,6 +44,7 @@ void Master::prepare(double rate) {
 void Master::reset() {
     for (auto& b : sideHp) b.reset();
     midAp.reset();
+    busEar.reset(); busHpNow = -1; busWet = 0; busFast = busSlow = 0; busLoud = 0;
     eq.reset();
     cLR = cLL = cRR = 0;
     for (int k = 0; k < 2; ++k) { lo1[k].reset(); mhi1[k].reset(); }
@@ -121,6 +122,39 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
                 R[i] = mid - side;
             }
     }
+    // ---------------------------------------------------------------- the bus compressor
+    // The louder side, its low end cut, gives one reduction for both (6 dB knee), smoothed in dB: up in the attack, down in the release. AUTO holds
+    // what has gone on for a while in a slow part (0.4 s up, 1.5 s down) and lets only what is over it back in 0.1 s: a hit recovers at once, a chorus does not pump
+    const BusSettings& bs = m.bus;
+    const float wetTo = bs.on ? bs.mix / 100 : 0, makeTo = float(s88m::pow(10.0, bs.make / 20));
+    if (wetTo > 0 || busWet > 0) {
+        if (!(busWet > 0)) { busFast = busSlow = 0; busMake = makeTo; busEar.reset(); busHpNow = -1; }
+        if (std::fabs(bs.hp - busHpNow) > 0) { busHpNow = bs.hp; if (bs.hp > 0) busEar.highpass(bs.hp, 0.70710678, sr); }
+        const bool autoRel = bs.rel <= 0;
+        const double knee = 6, slope = 1 - 1 / double(bs.ratio), up = 1 - s88m::exp(-1000 / (double(bs.atk) * sr)), down = 1 - s88m::exp(-1 / ((autoRel ? 0.1 : bs.rel / 1000.0) * sr));
+        const double slowUp = 1 - s88m::exp(-1 / (0.4 * sr)), slowDown = 1 - s88m::exp(-1 / (1.5 * sr)), under = s88m::pow(10.0, (bs.thr - knee / 2) / 20);
+        const float wetStep = (wetTo - busWet) / float(n), makeStep = (makeTo - busMake) / float(n);
+        double most = 0;
+        for (int i = 0; i < n; ++i) {
+            const float l = bs.hp > 0 ? busEar.run(L[i], 0) : L[i], r = bs.hp > 0 ? busEar.run(R[i], 1) : R[i];
+            const double x = std::max(std::fabs(l), std::fabs(r));
+            double want = 0;
+            if (x > under) { const double over = 20 * s88m::log10(x) - bs.thr; want = over > knee / 2 ? over * slope : slope * (over + knee / 2) * (over + knee / 2) / (2 * knee); }
+            const double rest = autoRel ? std::max(0.0, want - busSlow) : want;
+            busFast += (rest - busFast) * (rest > busFast ? up : down);
+            if (busFast < 1e-9) busFast = 0;
+            busLoud = want > 0 ? int(sr / 100) : std::max(0, busLoud - 1); // (10 ms over a wave's own zeros: still loud. A hit's tail is not)
+            if (autoRel) { busSlow += busLoud > 0 && busFast > 0.01 ? busFast * slowUp : -busSlow * slowDown; if (busSlow < 1e-9) busSlow = 0; }
+            else busSlow = 0;
+            const double gr = busFast + busSlow;
+            most = std::max(most, gr);
+            busWet += wetStep; busMake += makeStep;
+            const float g = 1 + busWet * ((gr > 1e-4 ? float(s88m::pow(10.0, -gr / 20)) : 1.f) * busMake - 1);
+            L[i] *= g; R[i] *= g;
+        }
+        busWet = wetTo; busMake = makeTo;
+        st.busGr = bs.on ? float(most) : 0;
+    } else st.busGr = 0;
     // ---------------------------------------------------------------- glue
     const float glue = clampf(m.glue, 0, 100) / 100;
     if (glue > 0) {

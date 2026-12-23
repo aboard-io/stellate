@@ -591,6 +591,34 @@ int main(int argc, char** argv) {
         }
     }
 
+    // ---------------------------------------------------------------- the bus compressor (Master.cpp)
+    {
+        struct Out { std::vector<float> l, r; std::vector<float> gr; };
+        // a 1 kHz tone, its level by time and side, through the master with nothing on but this
+        const auto run = [](const MixSettings& ms, auto level, double secs) {
+            Master m; m.prepare(SR); MixStatus st; Out o; std::vector<float> L(BLOCK), R(BLOCK);
+            for (int i = 0; i < int(secs * SR); i += BLOCK) {
+                for (int k = 0; k < BLOCK; ++k) { const double t = (i + k) / SR, x = std::sin(2 * 3.14159265358979 * 1000 * t); L[size_t(k)] = float(x * level(t, 0)); R[size_t(k)] = float(x * level(t, 1)); }
+                m.process(L.data(), R.data(), BLOCK, ms, true, st); o.l.insert(o.l.end(), L.begin(), L.end()); o.r.insert(o.r.end(), R.begin(), R.end()); o.gr.push_back(st.busGr);
+            }
+            return o;
+        };
+        const auto peak = [](const std::vector<float>& x, double a, double b) { float p = 0; for (size_t i = size_t(a * SR); i < size_t(b * SR) && i < x.size(); ++i) p = std::max(p, std::fabs(x[i])); return 20 * std::log10(std::max(double(p), 1e-9)); };
+        MixSettings off; off.monoBass = 0; off.limiter = 0; off.comp = 0; MixSettings on = off; on.bus.on = 1; on.bus.thr = -20; on.bus.ratio = 4; on.bus.atk = 1; on.bus.rel = 100;
+        const auto steady = [](double db) { return [db](double, int) { return std::pow(10.0, db / 20); }; };
+        const double hi = peak(run(on, steady(-4), 1).l, 0.6, 0.9), lo = peak(run(on, steady(-12), 1).l, 0.6, 0.9);
+        std::printf("     4:1 over -20 dB: -4 comes out at %.2f, -12 at %.2f (%.2f:1)\n", hi, lo, 8 / (hi - lo));
+        check(std::fabs(8 / (hi - lo) - 4) < 0.5 && std::fabs(hi + 16) < 1.5, "the bus compressor: 4:1 over its threshold");
+        const Out one = run(on, [](double, int c) { return c ? 0.02 : 0.63; }, 1); const double drop = peak(run(off, [](double, int c) { return c ? 0.02 : 0.63; }, 1).r, 0.6, 0.9) - peak(one.r, 0.6, 0.9), left = 20 * std::log10(0.63) - peak(one.l, 0.6, 0.9);
+        check(drop > 8 && std::fabs(drop - left) < 0.05, "both sides turned down as one, so the picture stays where it is");
+        const Out quiet = run(on, steady(-40), 0.5), dry = run(off, steady(-40), 0.5); check(quiet.l == dry.l, "under the threshold: the samples as they came");
+        // AUTO: a hit is let go in 0.1 s; three seconds held, it lets go slowly
+        MixSettings au = on; au.bus.rel = 0; const auto held = [](double secs) { return [secs](double t, int) { return t < secs ? 0.63 : 0.01; }; };
+        const auto after = [&](double secs) { const Out o = run(au, held(secs), secs + 0.5); return o.gr[size_t((secs + 0.35) * SR / BLOCK)]; }; const float hit = after(0.02), chorus = after(3);
+        std::printf("     AUTO, 0.35 s after: a hit %.2f dB, three seconds held %.2f dB\n", hit, chorus); check(hit < 1.2f && chorus > 5, "AUTO: a hit recovers at once, a long loud part does not");
+        MixSettings up = on; up.bus.make = 6; up.bus.thr = 0; check(std::fabs(peak(run(up, steady(-20), 0.5).l, 0.3, 0.45) + 14) < 0.1, "make-up is 6 dB when it says 6"); MixSettings half = on; half.bus.mix = 0; check(peak(run(half, steady(-4), 0.5).l, 0.3, 0.45) > -4.05, "MIX 0: only the sound that goes round it");
+    }
+
     std::printf("%s\n", failures ? "MXA-88 TEST FAILED" : "MXA-88 TEST PASSED");
     return failures ? 1 : 0;
 }

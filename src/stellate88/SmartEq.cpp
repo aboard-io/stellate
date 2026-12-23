@@ -267,6 +267,8 @@ void eqPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per, Js
             o.set("on", 1); o.set("low", double(nx.low)); o.set("lowF", double(nx.lowF)); o.set("mid", double(nx.mid)); o.set("midF", double(nx.midF));
             o.set("midQ", double(nx.midQ)); o.set("high", double(nx.high)); o.set("highF", double(nx.highF));
             if (nx.cut > 0 || (hadEq && in.doc["tracks"][size_t(t)]["eq"]["cut"].isNumber())) o.set("cut", double(nx.cut));
+            if (std::fabs(nx.mid2 - 64) > 0) { o.set("mid2", double(nx.mid2)); o.set("mid2F", double(nx.mid2F)); o.set("mid2Q", double(nx.mid2Q)); } // (yours: kept)
+            if (nx.top > 0) o.set("top", double(nx.top));
             ops.push(setOp(pathOf(t, "eq"), o));
             after.tracks[size_t(t)].eq = nx;
             after.tracks[size_t(t)].baseEq = nx;
