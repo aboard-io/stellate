@@ -686,6 +686,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [MAP WANTS A LIST](../spl-errors.md#map-wants-a-list), Error messages
 - [Maps](../spl-types.md#maps), Types and values
 - [Maps](../spl.md#maps), SPL, a tour
+- [Marbles](../studios.md#marbles), Studios and rooms
 - [Master strip](../song-format.md#master-strip), The song format
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
 - [Memory and the budget](../memory.md)

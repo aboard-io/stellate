@@ -1113,15 +1113,15 @@
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.size k=3 value=8"
   },
-  "tapeTable.wood": {
-   "about": "Changes the wood of a log. Pine has broad plates, birch is smooth with sharp lines and oak has close ridges.",
+  "tapeTable.material": {
+   "about": "Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, glass makes it squeal, felt drags and leaves fluff, iron prints a little noise, tin hums, ice melts and wets the tape, and honey sticks and lets go.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "value": "`\"PINE\"`, `\"BIRCH\"` or `\"OAK\"`."
+    "value": "`\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SANDPAPER\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"` or `\"HONEY\"`."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"BARK\"\ntapeTable.wood k=3 value=\"OAK\""
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.material k=3 value=\"TIN\""
   },
   "tapeTable.press": {
    "about": "Sets how hard a log leans on the tape.",
@@ -1203,15 +1203,72 @@
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.swing k=4 value=3"
   },
-  "tapeTable.magnetAt": {
-   "about": "Moves a magnet along the tape.",
+  "tapeTable.place": {
+   "about": "Moves a magnet, a hammer or a pinch along the tape.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The place, from 0 to 1 round the loop."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
-   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.magnetAt k=4 value=0.4"
+   "example": "tapeTable.use value=\"PENDULUM\"\ntapeTable.place k=4 value=0.4"
+  },
+  "tapeTable.flick": {
+   "about": "Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "vx": "The speed to the right, in centimetres a second.",
+    "vy": "The speed to the front, in centimetres a second."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.flick k=4 vx=80 vy=-40"
+  },
+  "tapeTable.tilt": {
+   "about": "Tilts the table, so what rolls on it rolls down.",
+   "args": {
+    "value": "The slope, in degrees."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.tilt value=2"
+  },
+  "tapeTable.lean": {
+   "about": "Sets which way the table tilts.",
+   "args": {
+    "value": "The direction, in degrees."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.lean value=90"
+  },
+  "tapeTable.rock": {
+   "about": "Turns the tilt round the table, so a marble does not come to rest.",
+   "args": {
+    "value": "The time of one turn, in seconds. 0 keeps the tilt still."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.rock value=9"
+  },
+  "tapeTable.dish": {
+   "about": "Hollows the table, so a marble rolls back to the middle.",
+   "args": {
+    "value": "How deep the hollow is."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.dish value=20"
+  },
+  "tapeTable.every": {
+   "about": "Sets how often a hammer strikes or a pinch closes, in time with the song.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The step: a fraction of a bar or whole bars. 0 goes by its own seconds, from `tapeTable.period`."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"STUMBLE\"\ntapeTable.add kind=\"HAMMER\"\ntapeTable.every k=6 value=0"
   },
   "tapeTable.chord": {
    "about": "Plays a wide chord in the key of the song and records it on the tape.",

@@ -1,6 +1,6 @@
 # The Tape Table
 
-A loop of tape that runs over bark and past a magnet, with four heads on it, in a dark room without walls. It wears a little
+A loop of tape that runs over bark, stone and rust, is knocked by marbles and hammers, with four heads on it, in a dark room without walls. It wears a little
 every lap. The path of the tape is the length of the loop, up to an hour of it, and one zoom goes from the bark to the whole.
 
 It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole song's tabs on the DAW page.
@@ -8,6 +8,7 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | Part | File |
 | --- | --- |
 | The tape, the heads, the wear | `src/stellate88/TapeTable.*` |
+| What moves the tape: marbles, the wheel, the arm, the hammer | `src/stellate88/TapeMotion.*` |
 | The tape kept with the song | `src/stellate88/StudioTape.cpp` |
 | The commands, the starting tables, the chords and drones to put on it | `ui/os/app/tape-table.js` |
 | Where the tape goes, and more of it (`stretch`, `zigzag`) | `ui/os/core/tape-path.js` |
@@ -56,6 +57,39 @@ Each patch of tape has its own oxide, scuffing, weakness and dirt, left and righ
   the law says 1.43, 7.17 and 14.33. A slower tape has shorter waves and loses more.
 - **A magnet** on a string takes level where it swings near, and no oxide.
 
+### Materials
+
+Loss after eight laps under the same press, measured in `tests/s88tape.cpp`, low and high:
+
+| Log | dB | What is its own |
+| --- | --- | --- |
+| PINE, BIRCH, OAK | -1.6 / -6.2, -0.2 / -2.3, -1.0 / -5.9 | Broad plates; smooth with sharp lines; close ridges |
+| SANDPAPER | -2.0 / -13.6 | An even, fast loss, the top first |
+| STONE | 0 / -0.2 | Out of round: a slow wobble in pitch, almost no wear |
+| GLASS | 0 / 0 | Sticks and slips: a squeal near 1150 Hz, by fits |
+| FELT | -0.1 / -4.4 | Drags, damps what moves the tape, and leaves fluff on it |
+| IRON | -1.7 / -9.6 | Scrapes, and prints a little noise that stays at its place on the tape |
+| TIN | -0.3 / -5.3 | Presses a ripple every 0.3 cm: a hum whose pitch follows the tape's speed |
+| ICE | -0.4 / -7.4 | Melts, gets smoother, and wets the tape |
+| HONEY | 0 / -0.5 | Holds the tape, then lets go: 0.20 to 2.35 of its speed |
+
+## What moves it
+
+A **MARBLE** rolls by its weight and momentum, off posts, logs, other marbles and the tape, which it pushes aside like a string.
+A tilted table (`tilt`, `lean`), one whose tilt goes round (`rock`) or a hollow one (`dish`) keeps it going; on a flat one it comes to
+rest. A **CAM** is a lumpy wheel, a **HAMMER** strikes, an **ARM** dances on its spring, a **ROLLER** sticks, and a **PINCH** crumples:
+its creases are in the tape and click each lap. HAMMER and PINCH go in time with the song (`every`) or by their own seconds.
+
+- **The engine moves them** and the picture draws what it says (`moves`, `knocks`). A roll follows from the table, where the marble was
+  put and its flicks, each kept with the lap and place it came at (`tapeTable.flick`), so it is the same each time, exported or live.
+- **The loop closes**: each mover shifts the tape near itself, up to 150 cm away, by an amount that is drawn back to nothing. The motor
+  holds the tape's mean place. What is held back lies slack before that place and runs through after it, so by BARS the tape is never
+  early or late for good: after 20 laps it is on the song to the sample.
+- **The speed is bounded**, measured between 0.20 and 2.65 times its own, and never jumps. Each head hears the pitch and the timing where it stands.
+  Slack tape lifts off a head a little and loses its top. A LOSS head hears nothing of any of it.
+- **Hold** puts all of it to rest.
+- A knock still ringing when the song is saved is not kept, so the first second after opening can differ by that much.
+
 ## The heads
 
 | Head | What it does |
@@ -68,7 +102,7 @@ Each patch of tape has its own oxide, scuffing, weakness and dirt, left and righ
 
 ## The room
 
-Centimetres, 0, 0 the middle. A thing is a POST, a log (PINE, BIRCH, OAK) or a MAGNET, 48 at most. The tape visits posts and logs
+Centimetres, 0, 0 the middle. A thing is a POST, a log of one of eleven materials, a MAGNET, a MARBLE or another mover, 48 at most. The tape visits posts and logs
 in order, inside the loop or leaning on it from outside; `S88TapePath.settle` finds its way again after each move, and `carry`
 keeps the heads and magnets by what they stood by.
 

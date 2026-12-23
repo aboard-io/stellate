@@ -241,7 +241,7 @@ Table: The feedback modules
 
 ## Tape Table
 
-The Tape Table is a loop of tape in a dark room. It runs over bark and past a magnet, and wears a little every lap. The glowing line on the tape is the sound.
+The Tape Table is a loop of tape in a dark room. It runs over bark, stone and rust, is knocked by marbles, and wears a little every lap. The glowing line on the tape is the sound.
 
 To make a first loop:
 
@@ -260,10 +260,20 @@ Table: What stands on the table
 | **Erase** head | Wipes the tape as it passes. |
 | **Loss** head | Plays only what the tape has lost since the last **Play** head. |
 | **Pine**, **Birch**, **Oak** | A log that turns. Its bark takes the brown off the tape. |
+| **Sandpaper**, **Rusty iron**, **Corrugated tin** | Wear it too: evenly, with a little noise, or with a hum. |
+| **River stone**, **Glass**, **Felt** | Hardly wear it: a slow wobble, a squeal, or softer highs. |
+| **Ice**, **Honey** | Ice melts and wets the tape. Honey holds it, then lets go. |
 | **Magnet** | Swings over the tape and makes the sound fainter. |
+| **Marble** | Rolls about, pushes the tape and jogs it. |
+| **Lumpy wheel**, **Sprung arm**, **Sticky roller** | Pull the tape and let it go. |
+| **Hammer**, **Pinch** | Strike it or crumple it, in time with the song if you like. |
 | **Post** | Holds the tape out. |
 
 Drag a head along the tape. Drag a log or a post anywhere. Press one to see its settings under the picture.
+
+### Marbles
+
+Choose **Add**, then **Marble**. Drag it to put it down, or let go on the move to roll it. **Tilt**, **Rocks** and **Dish** keep it going. Your throws are kept with the song, so it rolls the same way each time. **Two marbles** starts you off with a pair.
 
 ### Long loops
 

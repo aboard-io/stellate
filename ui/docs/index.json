@@ -12683,6 +12683,14 @@
     "text": "drum.accentStep"
    },
    {
+    "id": "drum-clear",
+    "text": "drum.clear"
+   },
+   {
+    "id": "drum-fill",
+    "text": "drum.fill"
+   },
+   {
     "id": "drum-hit",
     "text": "drum.hit"
    },
@@ -12693,6 +12701,10 @@
    {
     "id": "drum-pad",
     "text": "drum.pad"
+   },
+   {
+    "id": "drum-shift",
+    "text": "drum.shift"
    },
    {
     "id": "drum-sound",
@@ -12940,7 +12952,7 @@
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 83,
+  "cells": 89,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13223,6 +13235,10 @@
     "text": "tapeTable.cut"
    },
    {
+    "id": "tapetable-dish",
+    "text": "tapeTable.dish"
+   },
+   {
     "id": "tapetable-dist",
     "text": "tapeTable.dist"
    },
@@ -13239,8 +13255,16 @@
     "text": "tapeTable.erase"
    },
    {
+    "id": "tapetable-every",
+    "text": "tapeTable.every"
+   },
+   {
     "id": "tapetable-feed",
     "text": "tapeTable.feed"
+   },
+   {
+    "id": "tapetable-flick",
+    "text": "tapeTable.flick"
    },
    {
     "id": "tapetable-from",
@@ -13279,6 +13303,10 @@
     "text": "tapeTable.later"
    },
    {
+    "id": "tapetable-lean",
+    "text": "tapeTable.lean"
+   },
+   {
     "id": "tapetable-level",
     "text": "tapeTable.level"
    },
@@ -13287,8 +13315,8 @@
     "text": "tapeTable.lock"
    },
    {
-    "id": "tapetable-magnetat",
-    "text": "tapeTable.magnetAt"
+    "id": "tapetable-material",
+    "text": "tapeTable.material"
    },
    {
     "id": "tapetable-more",
@@ -13307,6 +13335,10 @@
     "text": "tapeTable.period"
    },
    {
+    "id": "tapetable-place",
+    "text": "tapeTable.place"
+   },
+   {
     "id": "tapetable-press",
     "text": "tapeTable.press"
    },
@@ -13317,6 +13349,10 @@
    {
     "id": "tapetable-remove",
     "text": "tapeTable.remove"
+   },
+   {
+    "id": "tapetable-rock",
+    "text": "tapeTable.rock"
    },
    {
     "id": "tapetable-rough",
@@ -13363,16 +13399,16 @@
     "text": "tapeTable.take"
    },
    {
+    "id": "tapetable-tilt",
+    "text": "tapeTable.tilt"
+   },
+   {
     "id": "tapetable-turn",
     "text": "tapeTable.turn"
    },
    {
     "id": "tapetable-use",
     "text": "tapeTable.use"
-   },
-   {
-    "id": "tapetable-wood",
-    "text": "tapeTable.wood"
    },
    {
     "id": "related-topics",
@@ -13524,7 +13560,7 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-mix",
-  "cells": 31,
+  "cells": 39,
   "heads": [
    {
     "id": "fx-boost",
@@ -13577,6 +13613,38 @@
    {
     "id": "mix-bits",
     "text": "mix.bits"
+   },
+   {
+    "id": "mix-bus",
+    "text": "mix.bus"
+   },
+   {
+    "id": "mix-busatk",
+    "text": "mix.busAtk"
+   },
+   {
+    "id": "mix-bushp",
+    "text": "mix.busHp"
+   },
+   {
+    "id": "mix-busmake",
+    "text": "mix.busMake"
+   },
+   {
+    "id": "mix-busmix",
+    "text": "mix.busMix"
+   },
+   {
+    "id": "mix-busratio",
+    "text": "mix.busRatio"
+   },
+   {
+    "id": "mix-busrel",
+    "text": "mix.busRel"
+   },
+   {
+    "id": "mix-busthr",
+    "text": "mix.busThr"
    },
    {
     "id": "mix-ceiling",
@@ -14687,12 +14755,20 @@
     "text": "note.edit"
    },
    {
+    "id": "note-join",
+    "text": "note.join"
+   },
+   {
     "id": "note-lead",
     "text": "note.lead"
    },
    {
     "id": "note-remove",
     "text": "note.remove"
+   },
+   {
+    "id": "note-split",
+    "text": "note.split"
    },
    {
     "id": "note-word",
@@ -14703,12 +14779,20 @@
     "text": "notes.abc"
    },
    {
+    "id": "notes-erase",
+    "text": "notes.erase"
+   },
+   {
     "id": "notes-svg",
     "text": "notes.svg"
    },
    {
     "id": "notes-transpose",
     "text": "notes.transpose"
+   },
+   {
+    "id": "notes-velocity",
+    "text": "notes.velocity"
    },
    {
     "id": "notes-view",
@@ -14721,6 +14805,10 @@
    {
     "id": "pattern-delete",
     "text": "pattern.delete"
+   },
+   {
+    "id": "pattern-double",
+    "text": "pattern.double"
    },
    {
     "id": "pattern-dup",
@@ -14775,6 +14863,10 @@
     "text": "rhythm.path"
    },
    {
+    "id": "roll-brush",
+    "text": "roll.brush"
+   },
+   {
     "id": "roll-chord",
     "text": "roll.chord"
    },
@@ -14783,8 +14875,24 @@
     "text": "roll.draw"
    },
    {
+    "id": "roll-eraser",
+    "text": "roll.eraser"
+   },
+   {
     "id": "roll-fold",
     "text": "roll.fold"
+   },
+   {
+    "id": "roll-glue",
+    "text": "roll.glue"
+   },
+   {
+    "id": "roll-loudness",
+    "text": "roll.loudness"
+   },
+   {
+    "id": "roll-scissors",
+    "text": "roll.scissors"
    },
    {
     "id": "roll-scrollx",
@@ -14793,6 +14901,10 @@
    {
     "id": "roll-select",
     "text": "roll.select"
+   },
+   {
+    "id": "roll-snap",
+    "text": "roll.snap"
    },
    {
     "id": "roll-sub",
@@ -15123,6 +15235,10 @@
     "text": "sel.copy"
    },
    {
+    "id": "sel-copyto",
+    "text": "sel.copyTo"
+   },
+   {
     "id": "sel-cut",
     "text": "sel.cut"
    },
@@ -15179,8 +15295,16 @@
     "text": "sel.set"
    },
    {
+    "id": "sel-slide",
+    "text": "sel.slide"
+   },
+   {
     "id": "sel-split",
     "text": "sel.split"
+   },
+   {
+    "id": "sel-stretch",
+    "text": "sel.stretch"
    },
    {
     "id": "sel-toggle",
@@ -15272,7 +15396,7 @@
   "group": "Commands",
   "number": "7.107",
   "path": "ref/cmd-song",
-  "cells": 21,
+  "cells": 22,
   "heads": [
    {
     "id": "disk-delete",
@@ -15317,6 +15441,10 @@
    {
     "id": "song-bpm",
     "text": "song.bpm"
+   },
+   {
+    "id": "song-edit",
+    "text": "song.edit"
    },
    {
     "id": "song-init",
@@ -18121,6 +18249,11 @@
    {
     "id": "tape-table",
     "text": "Tape Table"
+   },
+   {
+    "id": "marbles",
+    "text": "Marbles",
+    "sub": 1
    },
    {
     "id": "long-loops",

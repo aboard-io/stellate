@@ -7757,6 +7757,16 @@
     "tapeTable.erase": [
       "value"
     ],
+    "tapeTable.every": [
+      "k",
+      "value"
+    ],
+    "tapeTable.flick": [
+      "k",
+      "vx",
+      "vy",
+      "value"
+    ],
     "tapeTable.from": [
       "value"
     ],
@@ -7768,6 +7778,10 @@
       "value"
     ],
     "tapeTable.lock": [
+      "value"
+    ],
+    "tapeTable.material": [
+      "k",
       "value"
     ],
     "tapeTable.more": [
@@ -7805,10 +7819,6 @@
       "value"
     ],
     "tapeTable.use": [
-      "value"
-    ],
-    "tapeTable.wood": [
-      "k",
       "value"
     ],
     "text.type": [

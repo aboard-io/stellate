@@ -634,9 +634,12 @@ This index lists every function, library function, command and block word of SPL
 - [drum_grid](lib-notes.md#drum-grid), The notes library
 - [drum.accent](cmd-drum.md#drum-accent), Drum and pad commands
 - [drum.accentStep](cmd-drum.md#drum-accentstep), Drum and pad commands
+- [drum.clear](cmd-drum.md#drum-clear), Drum and pad commands
+- [drum.fill](cmd-drum.md#drum-fill), Drum and pad commands
 - [drum.hit](cmd-drum.md#drum-hit), Drum and pad commands
 - [drum.length](cmd-drum.md#drum-length), Drum and pad commands
 - [drum.pad](cmd-drum.md#drum-pad), Drum and pad commands
+- [drum.shift](cmd-drum.md#drum-shift), Drum and pad commands
 - [drum.sound](cmd-drum.md#drum-sound), Drum and pad commands
 - [drum.velocity](cmd-drum.md#drum-velocity), Drum and pad commands
 - [drum88](lib-euro-voices.md#drum88), The euro-voices library
@@ -1199,6 +1202,14 @@ This index lists every function, library function, command and block word of SPL
 - [mix.ab](cmd-mix.md#mix-ab), Mixer commands
 - [mix.abForget](cmd-mix.md#mix-abforget), Mixer commands
 - [mix.bits](cmd-mix.md#mix-bits), Mixer commands
+- [mix.bus](cmd-mix.md#mix-bus), Mixer commands
+- [mix.busAtk](cmd-mix.md#mix-busatk), Mixer commands
+- [mix.busHp](cmd-mix.md#mix-bushp), Mixer commands
+- [mix.busMake](cmd-mix.md#mix-busmake), Mixer commands
+- [mix.busMix](cmd-mix.md#mix-busmix), Mixer commands
+- [mix.busRatio](cmd-mix.md#mix-busratio), Mixer commands
+- [mix.busRel](cmd-mix.md#mix-busrel), Mixer commands
+- [mix.busThr](cmd-mix.md#mix-busthr), Mixer commands
 - [mix.ceiling](cmd-mix.md#mix-ceiling), Mixer commands
 - [mix.comp](cmd-mix.md#mix-comp), Mixer commands
 - [mix.console](cmd-mix.md#mix-console), Mixer commands
@@ -1372,16 +1383,20 @@ This index lists every function, library function, command and block word of SPL
 - [note_rows](lib-notes.md#note-rows), The notes library
 - [note.add](cmd-pattern.md#note-add), Pattern and note commands
 - [note.edit](cmd-pattern.md#note-edit), Pattern and note commands
+- [note.join](cmd-pattern.md#note-join), Pattern and note commands
 - [note.lead](cmd-pattern.md#note-lead), Pattern and note commands
 - [note.remove](cmd-pattern.md#note-remove), Pattern and note commands
+- [note.split](cmd-pattern.md#note-split), Pattern and note commands
 - [note.word](cmd-pattern.md#note-word), Pattern and note commands
 - [notename](lib-pitch.md#notename), The pitch library
 - [notes](lib-euro-sequence.md#notes), The euro-sequence library
 - [notes](lib-genres.md#notes), The genres library
 - [notes_between](lib-notes.md#notes-between), The notes library
 - [notes.abc](cmd-pattern.md#notes-abc), Pattern and note commands
+- [notes.erase](cmd-pattern.md#notes-erase), Pattern and note commands
 - [notes.svg](cmd-pattern.md#notes-svg), Pattern and note commands
 - [notes.transpose](cmd-pattern.md#notes-transpose), Pattern and note commands
+- [notes.velocity](cmd-pattern.md#notes-velocity), Pattern and note commands
 - [notes.view](cmd-pattern.md#notes-view), Pattern and note commands
 - [notes85](lib-s85.md#notes85), The s85 library
 - [notesof](lib-lesson.md#notesof), The lesson library
@@ -1681,6 +1696,7 @@ This index lists every function, library function, command and block word of SPL
 - [pattern](lib-songs.md#pattern), The songs library
 - [pattern.clear](cmd-pattern.md#pattern-clear), Pattern and note commands
 - [pattern.delete](cmd-pattern.md#pattern-delete), Pattern and note commands
+- [pattern.double](cmd-pattern.md#pattern-double), Pattern and note commands
 - [pattern.dup](cmd-pattern.md#pattern-dup), Pattern and note commands
 - [pattern.launch](cmd-pattern.md#pattern-launch), Pattern and note commands
 - [pattern.len](cmd-pattern.md#pattern-len), Pattern and note commands
@@ -1905,11 +1921,17 @@ This index lists every function, library function, command and block word of SPL
 - [role_track_index](lib-step-compose.md#role-track-index), The step-compose library
 - [roll](lib-panels.md#roll), The panels library
 - [ROLL](words-pixel.md#roll), Picture program nodes
+- [roll.brush](cmd-pattern.md#roll-brush), Pattern and note commands
 - [roll.chord](cmd-pattern.md#roll-chord), Pattern and note commands
 - [roll.draw](cmd-pattern.md#roll-draw), Pattern and note commands
+- [roll.eraser](cmd-pattern.md#roll-eraser), Pattern and note commands
 - [roll.fold](cmd-pattern.md#roll-fold), Pattern and note commands
+- [roll.glue](cmd-pattern.md#roll-glue), Pattern and note commands
+- [roll.loudness](cmd-pattern.md#roll-loudness), Pattern and note commands
+- [roll.scissors](cmd-pattern.md#roll-scissors), Pattern and note commands
 - [roll.scrollx](cmd-pattern.md#roll-scrollx), Pattern and note commands
 - [roll.select](cmd-pattern.md#roll-select), Pattern and note commands
+- [roll.snap](cmd-pattern.md#roll-snap), Pattern and note commands
 - [roll.sub](cmd-pattern.md#roll-sub), Pattern and note commands
 - [roll.zoom](cmd-pattern.md#roll-zoom), Pattern and note commands
 - [room](lib-parts.md#room), The parts library
@@ -2058,6 +2080,7 @@ This index lists every function, library function, command and block word of SPL
 - [SEED](words-pixel.md#seed), Picture program nodes
 - [sel.all](cmd-select.md#sel-all), Selection commands
 - [sel.copy](cmd-select.md#sel-copy), Selection commands
+- [sel.copyTo](cmd-select.md#sel-copyto), Selection commands
 - [sel.cut](cmd-select.md#sel-cut), Selection commands
 - [sel.delete](cmd-select.md#sel-delete), Selection commands
 - [sel.dup](cmd-select.md#sel-dup), Selection commands
@@ -2072,7 +2095,9 @@ This index lists every function, library function, command and block word of SPL
 - [sel.quantize](cmd-select.md#sel-quantize), Selection commands
 - [sel.reverse](cmd-select.md#sel-reverse), Selection commands
 - [sel.set](cmd-select.md#sel-set), Selection commands
+- [sel.slide](cmd-select.md#sel-slide), Selection commands
 - [sel.split](cmd-select.md#sel-split), Selection commands
+- [sel.stretch](cmd-select.md#sel-stretch), Selection commands
 - [sel.toggle](cmd-select.md#sel-toggle), Selection commands
 - [sel.velocity](cmd-select.md#sel-velocity), Selection commands
 - [SEND](words-dsp.md#send), Sound program nodes
@@ -2157,6 +2182,7 @@ This index lists every function, library function, command and block word of SPL
 - [song_form](lib-sdk.md#song-form), The sdk library
 - [song_knob](lib-sdk.md#song-knob), The sdk library
 - [song.bpm](cmd-song.md#song-bpm), Song and file commands
+- [song.edit](cmd-song.md#song-edit), Song and file commands
 - [song.init](cmd-song.md#song-init), Song and file commands
 - [song.key](cmd-song.md#song-key), Song and file commands
 - [song.master](cmd-song.md#song-master), Song and file commands
@@ -2346,11 +2372,14 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.chord](cmd-loop.md#tapetable-chord), Looper, tape and deck commands
 - [tapeTable.clear](cmd-loop.md#tapetable-clear), Looper, tape and deck commands
 - [tapeTable.cut](cmd-loop.md#tapetable-cut), Looper, tape and deck commands
+- [tapeTable.dish](cmd-loop.md#tapetable-dish), Looper, tape and deck commands
 - [tapeTable.dist](cmd-loop.md#tapetable-dist), Looper, tape and deck commands
 - [tapeTable.drone](cmd-loop.md#tapetable-drone), Looper, tape and deck commands
 - [tapeTable.dub](cmd-loop.md#tapetable-dub), Looper, tape and deck commands
 - [tapeTable.erase](cmd-loop.md#tapetable-erase), Looper, tape and deck commands
+- [tapeTable.every](cmd-loop.md#tapetable-every), Looper, tape and deck commands
 - [tapeTable.feed](cmd-loop.md#tapetable-feed), Looper, tape and deck commands
+- [tapeTable.flick](cmd-loop.md#tapetable-flick), Looper, tape and deck commands
 - [tapeTable.from](cmd-loop.md#tapetable-from), Looper, tape and deck commands
 - [tapeTable.headAt](cmd-loop.md#tapetable-headat), Looper, tape and deck commands
 - [tapeTable.headKind](cmd-loop.md#tapetable-headkind), Looper, tape and deck commands
@@ -2360,16 +2389,19 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.hold](cmd-loop.md#tapetable-hold), Looper, tape and deck commands
 - [tapeTable.keep](cmd-loop.md#tapetable-keep), Looper, tape and deck commands
 - [tapeTable.later](cmd-loop.md#tapetable-later), Looper, tape and deck commands
+- [tapeTable.lean](cmd-loop.md#tapetable-lean), Looper, tape and deck commands
 - [tapeTable.level](cmd-loop.md#tapetable-level), Looper, tape and deck commands
 - [tapeTable.lock](cmd-loop.md#tapetable-lock), Looper, tape and deck commands
-- [tapeTable.magnetAt](cmd-loop.md#tapetable-magnetat), Looper, tape and deck commands
+- [tapeTable.material](cmd-loop.md#tapetable-material), Looper, tape and deck commands
 - [tapeTable.more](cmd-loop.md#tapetable-more), Looper, tape and deck commands
 - [tapeTable.move](cmd-loop.md#tapetable-move), Looper, tape and deck commands
 - [tapeTable.on](cmd-loop.md#tapetable-on), Looper, tape and deck commands
 - [tapeTable.period](cmd-loop.md#tapetable-period), Looper, tape and deck commands
+- [tapeTable.place](cmd-loop.md#tapetable-place), Looper, tape and deck commands
 - [tapeTable.press](cmd-loop.md#tapetable-press), Looper, tape and deck commands
 - [tapeTable.record](cmd-loop.md#tapetable-record), Looper, tape and deck commands
 - [tapeTable.remove](cmd-loop.md#tapetable-remove), Looper, tape and deck commands
+- [tapeTable.rock](cmd-loop.md#tapetable-rock), Looper, tape and deck commands
 - [tapeTable.rough](cmd-loop.md#tapetable-rough), Looper, tape and deck commands
 - [tapeTable.run](cmd-loop.md#tapetable-run), Looper, tape and deck commands
 - [tapeTable.secs](cmd-loop.md#tapetable-secs), Looper, tape and deck commands
@@ -2381,9 +2413,9 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.strength](cmd-loop.md#tapetable-strength), Looper, tape and deck commands
 - [tapeTable.swing](cmd-loop.md#tapetable-swing), Looper, tape and deck commands
 - [tapeTable.take](cmd-loop.md#tapetable-take), Looper, tape and deck commands
+- [tapeTable.tilt](cmd-loop.md#tapetable-tilt), Looper, tape and deck commands
 - [tapeTable.turn](cmd-loop.md#tapetable-turn), Looper, tape and deck commands
 - [tapeTable.use](cmd-loop.md#tapetable-use), Looper, tape and deck commands
-- [tapeTable.wood](cmd-loop.md#tapetable-wood), Looper, tape and deck commands
 - [task](lib-course.md#task), The course library
 - [temperament](lib-genres.md#temperament), The genres library
 - [tempo](lib-genres.md#tempo), The genres library
