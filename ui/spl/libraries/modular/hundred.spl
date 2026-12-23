@@ -1,0 +1,401 @@
+# THE HUNDRED modules: the first of the West Coast modulars, from the middle of the 1960s, its panels numbered from 100 up. A
+# plate to touch in place of keys, a row of stages in place of a player, and a panel that makes chance. Sounds go by the
+# small jacks with a six-sided nut and voltages by the banana sockets, and any of them may be joined to any other.
+# A library (use "hundred"); hundred(r) at its end is the whole cabinet.
+#
+# A rack is one voice played from the key (spec 49.1): both oscillators follow the plate that is touched, and a PITCH
+# input moves one in octaves from there. A voltage is 0 to 1 and a pulse 0 or 1.
+use "racks"
+
+# a signal leaving the module as a control voltage, its jack NAME
+def leave(m, part, src, name)
+  let c = node(m, part, "CONTROL", {}, {v: name}, {})
+  wire(src, c, 0)
+  return jack(c, 0)
+end
+
+# a node's setting as a knob: START in its own numbers; UNIT, LOW and HIGH as the panel shows them
+def turns(id, param, start, unit, low, high)
+  set(id, param, start)
+  design.dial id=id name=param unit=unit low=low high=high kind="knob"
+end
+
+# @module HUNDRED 140 CLOCK
+# The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. RUN off, a touch
+# gives one pulse and it stays high. PULSES gives every one, ODD and EVEN each other one. A pulse at RESET starts it over;
+# TEMPO CV moves it in octaves. Jacks in: TEMPO CV, RESET. Out: PULSES, ODD, EVEN. Knobs: TEMPO, LENGTH, RUN.
+def clock140(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let tempo = node(m, "tempo", "NUMBER", {}, {}, {v: "TEMPO"})
+  let run = node(m, "run", "Cx", {}, {}, {b: "RUN"})
+  let cv = node(m, "cv", "CONTROL", {in: "TEMPO CV"}, {}, {})
+  let twice = node(m, "octaves", "KNOB", {}, {}, {})
+  let pace = node(m, "pace", "Cx", {}, {}, {})
+  let beat = node(m, "beat", "Cx", {}, {}, {})
+  let hz = node(m, "hz", "HERTZ", {}, {}, {})
+  let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let steps = node(m, "steps", "STEPS", {}, {}, {})
+  let len = node(m, "length", "NUMBER", {}, {}, {v: "LENGTH"})
+  let part = formula(m, "part", "A - floor(A)", {})
+  let high = node(m, "pulses", "GREATER", {}, {out: "PULSES"}, {})
+  turns(tempo, "v", 112, "", 40, 230)
+  design.dial id=tempo name="v" unit="" low=40 high=230 kind="knob" whole=true
+  set(run, "b", 1)
+  design.dial id=run name="b" unit="switch"
+  set(twice, "lo", 1)
+  set(twice, "hi", 2)
+  set(twice, "curve", 1)
+  set(beat, "b", 1 / 30)
+  set(steps, "stages", 2)
+  turns(len, "v", 0.5, "%", 5, 95)
+  wire(tempo, run, 0)
+  wire(cv, twice, 0)
+  wire(run, pace, 0)
+  wire(twice, pace, 1)
+  wire(pace, beat, 0)
+  wire(beat, hz, 0)
+  wire(hz, steps, 0)
+  wire(reset, steps, 2)
+  wire(steps, part, 0)
+  wire(len, high, 0)
+  wire(part, high, 1)
+  let j = {cv: jack(cv, 0), reset: jack(reset, 0), pulses: jack(high, 0)}
+  for q in [["odd", 1], ["even", 2]]
+    let on = node(m, q[0] + "stage", "STAGE", {}, {}, {})
+    let gate = node(m, q[0], "AND", {}, {out: upper(q[0])}, {})
+    set(on, "stage", q[1])
+    wire(steps, on, 0)
+    wire(on, gate, 0)
+    wire(high, gate, 1)
+    j[q[0]] = jack(gate, 0)
+  end
+  return j
+end
+
+# @module HUNDRED 165 RANDOM
+# The 165 random voltage source: at each pulse two new voltages, and white noise beside them. DRIFT is a small one, either side
+# of nothing, for an oscillator that never quite settles; RANDOM goes from 0 up to RANGE. Jacks in: PULSE IN.
+# Out: DRIFT, RANDOM, NOISE. Knobs: DRIFT (hundredths of a semitone), RANGE.
+def random165(r, name)
+  role(r, "noise")
+  let m = module(r, name)
+  let pulse = node(m, "pulse", "GAIN", {in: "PULSE IN"}, {}, {})
+  let noise = node(m, "noise", "NOISE", {}, {out: "NOISE"}, {})
+  let other = node(m, "other", "NOISE", {}, {}, {})
+  let a = node(m, "held", "SH", {}, {}, {})
+  let b = node(m, "heldb", "SH", {}, {}, {})
+  let drift = node(m, "driftby", "GAIN", {}, {}, {amt: "DRIFT"})
+  let up = formula(m, "up", "A * 0.5 + 0.5", {})
+  let range = node(m, "rangeby", "GAIN", {}, {}, {amt: "RANGE"})
+  turns(drift, "amt", 0.01, "", 0, 0.1)
+  design.dial id=drift name="amt" unit="%" low=0 high=10 kind="knob"
+  turns(range, "amt", 0.5, "%", 0, 100)
+  wire(noise, a, 0)
+  wire(pulse, a, 1)
+  wire(other, b, 0)
+  wire(pulse, b, 1)
+  wire(a, drift, 0)
+  wire(b, up, 0)
+  wire(up, range, 0)
+  return {pulsein: jack(pulse, 0), noise: jack(noise, 0), drift: leave(m, "drift", drift, "DRIFT"), random: leave(m, "random", range, "RANDOM")}
+end
+
+# @module HUNDRED 158 OSCILLATORS
+# The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a
+# sawtooth, and what comes in at FM bends it, through nothing and backwards.
+# Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B.
+def oscillators158(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let j = {}
+  for q in [["A", 1, 0.23], ["B", 1.5, 0]]
+    let l = q[0]
+    let p = lower(l)
+    let osc = node(m, "osc" + p, "VCO", {pitch: "PITCH " + l, fm: "FM " + l}, {}, {hz: "FREQ " + l})
+    let sine = node(m, "sine" + p, "DRIVE", {}, {}, {})
+    let cv = node(m, "wavecv" + p, "CONTROL", {in: "WAVE CV " + l}, {}, {})
+    let wave = node(m, "wave" + p, "C+", {}, {}, {b: "WAVE " + l})
+    let mix = node(m, "out" + p, "MIX", {}, {out: "OUT " + l}, {})
+    set(osc, "hz", q[1])
+    design.dial id=osc name="hz" unit="x" low=0.25 high=5.01 kind="knob"
+    set(osc, "fmamt", 2)
+    set(sine, "drive", 1.6)
+    turns(wave, "b", q[2], "%", 0, 100)
+    design.wire from=osc out=2 to=sine in=0
+    wire(sine, mix, 0)
+    wire(osc, mix, 1)
+    wire(cv, wave, 0)
+    wire(wave, mix, 2)
+    j["pitch" + p] = jack(osc, 1)
+    j["fm" + p] = jack(osc, 2)
+    j["wave" + p] = jack(cv, 0)
+    j["out" + p] = jack(mix, 0)
+  end
+  return j
+end
+
+# @module HUNDRED 111 MODULATION
+# The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends
+# another; two sounds and it is a ring modulator; two voltages and one shapes the other. With nothing at BY it is a level.
+# Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2.
+def modulation111(r, name)
+  role(r, "vca")
+  let m = module(r, name)
+  let one = node(m, "one", "NUMBER", {}, {}, {})
+  let j = {}
+  set(one, "v", 1)
+  for l in ["1", "2"]
+    let a = node(m, "in" + l, "MULT", {a: "IN " + l, b: "BY " + l}, {}, {})
+    let g = node(m, "out" + l, "GAIN", {}, {out: "OUT " + l}, {amt: "DEPTH " + l})
+    wire(one, a, 1)
+    wire(a, g, 0)
+    turns(g, "amt", 1, "%", 0, 100)
+    j["in" + l] = jack(a, 0)
+    j["by" + l] = jack(a, 1)
+    j["out" + l] = jack(g, 0)
+  end
+  return j
+end
+
+# @module HUNDRED 180 ENVELOPE
+# The 180 attack and decay generator: a pulse, and it goes up over ATTACK and down over DECAY, quick at first and slow at the
+# end. MODE is ONCE a pulse, CYCLE, again and again by itself, or HOLD, at the top while the pulse is.
+# Jacks in: PULSE IN (the plate until another is cabled). Out: ENV, INVERT. Knobs: ATTACK, DECAY, MODE.
+def envelope180(r, name)
+  role(r, "env")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", {}, {}, {})
+  let tr = node(m, "trig", "GAIN", {in: "PULSE IN"}, {}, {})
+  let f = node(m, "f", "FUNC", {}, {out: "ENV"}, {rise: "ATTACK", fall: "DECAY", mode: "MODE"})
+  let inv = formula(m, "inv", "1 - A", {out: "INVERT"})
+  set(f, "rise", 0.008)
+  design.dial id=f name="rise" unit="s" low=0.001 high=0.24 kind="knob" curve="log"
+  set(f, "fall", 0.38)
+  design.dial id=f name="fall" unit="s" low=0.04 high=0.95 kind="knob" curve="log"
+  design.dial id=f name="mode" unit="ONCE/CYCLE/HOLD"
+  set(f, "shape", -0.7)
+  wire(key, tr, 0)
+  wire(tr, f, 0)
+  wire(f, inv, 0)
+  return {trig: jack(tr, 0), out: jack(f, 0), inv: jack(inv, 0), f: f}
+end
+
+# @module HUNDRED 110 GATE
+# The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the
+# first's CV and LEVEL until it has cords of its own, so one envelope opens both.
+# Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2.
+def gate110(r, name)
+  role(r, "vca")
+  let m = module(r, name)
+  let one = node(m, "one", "NUMBER", {}, {}, {})
+  let j = {}
+  let cvs = []
+  let levels = []
+  set(one, "v", 1)
+  for l in ["1", "2"] as k
+    let cv = node(m, "cv" + l, "GAIN", {in: "CV " + l}, {}, {})
+    let level = node(m, "level" + l, "GAIN", {in: "LEVEL " + l}, {}, {})
+    let open = node(m, "open" + l, "MULT", {}, {}, {})
+    let g = node(m, "gate" + l, "MULT", {a: "IN " + l}, {out: "OUT " + l}, {})
+    if k == 0
+      wire(one, level, 0)
+    else
+      wire(cvs[0], cv, 0)
+      wire(levels[0], level, 0)
+    end
+    cvs = cvs + [cv]
+    levels = levels + [level]
+    wire(cv, open, 0)
+    wire(level, open, 1)
+    wire(open, g, 1)
+    j["in" + l] = jack(g, 0)
+    j["cv" + l] = jack(cv, 0)
+    j["level" + l] = jack(level, 0)
+    j["out" + l] = jack(g, 0)
+  end
+  return j
+end
+
+# @module HUNDRED 106 MIXER
+# The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all.
+# Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER.
+def mixer106(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let master = node(m, "master", "NUMBER", {}, {}, {v: "MASTER"})
+  let j = {}
+  let sums = ["", ""]
+  turns(master, "v", 0.8, "%", 0, 100)
+  for l in ["1", "2", "3", "4"]
+    let g = node(m, "g" + l, "GAIN", {in: "IN " + l}, {}, {amt: "LEVEL " + l})
+    let p = node(m, "p" + l, "PAN", {}, {}, {pan: "PAN " + l})
+    turns(g, "amt", 0.8, "%", 0, 100)
+    turns(p, "pan", 0, "%", -100, 100)
+    wire(g, p, 0)
+    j["in" + l] = jack(g, 0)
+    for side in [0, 1]
+      if sums[side] == ""
+        sums[side] = [p, side]
+      else
+        let s = node(m, ["l", "r"][side] + l, "ADD", {}, {}, {})
+        design.wire from=sums[side][0] out=sums[side][1] to=s in=0
+        design.wire from=p out=side to=s in=1
+        sums[side] = [s, 0]
+      end
+    end
+  end
+  for side in [0, 1]
+    let o = node(m, ["left", "right"][side], "GAIN", {}, {out: ["LEFT", "RIGHT"][side]}, {})
+    design.wire from=sums[side][0] out=sums[side][1] to=o in=0
+    wire(master, o, 1)
+    j[["left", "right"][side]] = jack(o, 0)
+  end
+  return j
+end
+
+# @module HUNDRED 123 SEQUENCER
+# The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a
+# PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes
+# on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C,
+# STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8.
+def sequencer123(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let pulse = node(m, "pulse", "GAIN", {in: "PULSE IN"}, {out: "PULSE OUT"}, {})
+  let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let seq = node(m, "seq", "STEPS", {}, {}, {count: "STAGES"})
+  let j = {pulsein: jack(pulse, 0), reset: jack(reset, 0), pulse: jack(pulse, 0), seq: seq, stages: []}
+  set(seq, "hz", 0)
+  set(seq, "count", 8)
+  design.dial id=seq name="count" unit="" low=1 high=8 kind="knob" whole=true
+  wire(pulse, seq, 1)
+  wire(reset, seq, 2)
+  for l in ["A", "B", "C"]
+    let names = {}
+    for k in range(8)
+      names["v" + str(k + 1)] = l + str(k + 1)
+    end
+    let row = node(m, lower(l), "ROW", {}, {v: "ROW " + l}, names)
+    for k in range(8)
+      if l == "A"
+        turns(row, "v" + str(k + 1), 0, "st", 0, 24)
+      else
+        turns(row, "v" + str(k + 1), 0.5, "%", 0, 100)
+      end
+    end
+    wire(seq, row, 0)
+    j["row" + lower(l)] = jack(row, 0)
+  end
+  for k in range(8)
+    let g = node(m, "stage" + str(k + 1), "STAGE", {}, {out: "STAGE " + str(k + 1)}, {})
+    set(g, "stage", k + 1)
+    wire(seq, g, 0)
+    j.stages = j.stages + [jack(g, 0)]
+  end
+  return j
+end
+
+# @module HUNDRED 112 TOUCH
+# The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is
+# touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched,
+# GATE is up while it is. BASE is the page's: it is the note of the first plate, and what START holds.
+# Jacks out: PRESSURE, PULSE, GATE. Knobs: BASE.
+def touch112(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let base = node(m, "base", "NUMBER", {}, {}, {v: "BASE"})
+  let g = node(m, "gate", "GATE", {}, {}, {})
+  let struck = node(m, "struck", "VELOCITY", {}, {}, {})
+  let press = node(m, "press", "KNOB", {}, {}, {})
+  let some = node(m, "some", "NUMBER", {}, {}, {})
+  let moved = node(m, "moved", "GREATER", {}, {}, {})
+  let which = node(m, "which", "PICK", {}, {}, {})
+  let held = node(m, "held", "MULT", {}, {}, {})
+  let f = node(m, "f", "FUNC", {}, {}, {})
+  let pulse = node(m, "pulse", "GREATER", {}, {out: "PULSE"}, {})
+  let out = node(m, "gateout", "C+", {}, {v: "GATE"}, {})
+  set(base, "v", 48)
+  design.dial id=base name="v" unit="" low=28 high=72 kind="knob" whole=true
+  set(press, "knob", 19)
+  set(some, "v", 0.001)
+  set(f, "rise", 0.0002)
+  set(f, "fall", 0.006)
+  wire(press, which, 0)
+  wire(struck, which, 1)
+  wire(press, moved, 0)
+  wire(some, moved, 1)
+  wire(moved, which, 2)
+  wire(which, held, 0)
+  wire(g, held, 1)
+  wire(g, f, 0)
+  wire(f, pulse, 0)
+  wire(some, pulse, 1)
+  wire(g, out, 0)
+  return {base: base, pressure: leave(m, "pressure", held, "PRESSURE"), pulse: jack(pulse, 0), gate: jack(out, 0)}
+end
+
+# ---- the cabinet
+
+# THE HUNDRED CABINET, two rows: what makes and shapes a sound over what plays it. Unpatched. Returns its modules' jacks
+def hundred(r)
+  let c = {}
+  c.clock = clock140(r, "140 CLOCK")
+  c.dice = random165(r, "165 RANDOM")
+  c.env = envelope180(r, "180 ENVELOPE")
+  c.osc = oscillators158(r, "158 OSCILLATORS")
+  c.mod = modulation111(r, "111 MODULATION")
+  c.gate = gate110(r, "110 GATE")
+  c.mix = mixer106(r, "106 MIXER")
+  row(r)
+  c.seq = sequencer123(r, "123 SEQUENCER")
+  c.touch = touch112(r, "112 TOUCH")
+  return c
+end
+
+# the cords most of its patches share: the clock moves the stages, each stage's pulse fires the envelope, row A is both
+# oscillators' pitch, row B how loud each stage is, and the second oscillator bends the first by row C, as far as the envelope is up
+def played(r, c)
+  patch(c.clock.pulses, c.seq.pulsein)
+  patch(c.clock.pulses, c.dice.pulsein)
+  patch(c.seq.pulse, c.env.trig)
+  patch(c.seq.rowa, c.osc.pitcha)
+  patch(c.seq.rowa, c.osc.pitchb)
+  design.wire from=c.dice.drift.id out=c.dice.drift.port to=c.osc.pitchb.id in=c.osc.pitchb.port add=1
+  patch(c.env.out, c.mod.in2)
+  patch(c.seq.rowc, c.mod.by2)
+  design.wire from=c.mod.out2.id out=c.mod.out2.port to=c.mod.by1.id in=c.mod.by1.port cord=1
+  patch(c.osc.outb, c.mod.in1)
+  patch(c.mod.out1, c.osc.fma)
+  patch(c.osc.outa, c.gate.in1)
+  patch(c.osc.outb, c.gate.in2)
+  patch(c.env.out, c.gate.cv1)
+  patch(c.seq.rowb, c.gate.level1)
+  patch(c.gate.out1, c.mix.in1)
+  patch(c.gate.out2, c.mix.in2)
+  patch(c.mix.left, r.out)
+  design.wire from=c.mix.right.id out=0 to="out" in=1
+end
+
+# a study of the old school, all in one word: S has tempo, base, ratio, wave, mod, attack, decay, random (as the panel shows
+# them) and rows, three of eight: A in semitones, B and C from 0 to 100
+def study(r, c, s)
+  let rows = [["a", 12], ["b", 100], ["c", 100]]
+  for q in rows as i
+    for v in s.rows[i] as k
+      set("123sequencer." + q[0], "v" + str(k + 1), v / q[1])
+    end
+  end
+  set("140clock.tempo", "v", s.tempo)
+  set("112touch.base", "v", s.base)
+  set("158oscillators.oscb", "hz", s.ratio)
+  set("158oscillators.wavea", "b", s.wave / 100)
+  set("111modulation.out1", "amt", s.mod / 100)
+  set("180envelope.f", "rise", s.attack / 1000)
+  set("180envelope.f", "fall", s.decay / 1000)
+  set("165random.driftby", "amt", s.random / 1000)
+  set("106mixer.g1", "amt", 0.8)
+  set("106mixer.p1", "pan", -0.12)
+  set("106mixer.g2", "amt", 0.18)
+  set("106mixer.p2", "pan", 0.4)
+end

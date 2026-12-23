@@ -372,6 +372,83 @@
    "cabinet": "field-case"
   },
   {
+   "id": "hundred",
+   "title": "Hundred",
+   "design": "HUNDRED",
+   "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-beacon",
+   "title": "Beacon",
+   "design": "HUNDRED BEACON",
+   "about": "A small bright figure, close to even.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-crossing",
+   "title": "Crossing",
+   "design": "HUNDRED CROSSING",
+   "about": "Falling from the top, dry as a click.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-eclipse",
+   "title": "Eclipse",
+   "design": "HUNDRED ECLIPSE",
+   "about": "Coming down through the high notes, clouded.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-last-car",
+   "title": "Last car",
+   "design": "HUNDRED LAST CAR",
+   "about": "One low note, and now and then the octave.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-orbit",
+   "title": "Orbit",
+   "design": "HUNDRED ORBIT",
+   "about": "Soft notes going round one another.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-points",
+   "title": "Points",
+   "design": "HUNDRED POINTS",
+   "about": "A low note that jumps the octave, hard and short.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-return",
+   "title": "Return",
+   "design": "HUNDRED RETURN",
+   "about": "Up to the twelfth and home again.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-siding",
+   "title": "Siding",
+   "design": "HUNDRED SIDING",
+   "about": "Two notes trading places, a fifth apart.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-signal",
+   "title": "Signal",
+   "design": "HUNDRED SIGNAL",
+   "about": "High and quick, a bell on a pole.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-uplink",
+   "title": "Uplink",
+   "design": "HUNDRED UPLINK",
+   "about": "Slow swells climbing in leaps.",
+   "cabinet": "hundred"
+  },
+  {
    "id": "matrix-cabinet",
    "title": "Matrix Cabinet",
    "design": "MATRIX CABINET",
@@ -2720,6 +2797,69 @@
    "group": "VOICE"
   },
   {
+   "lib": "hundred",
+   "fn": "clock140",
+   "title": "HUNDRED 140 CLOCK",
+   "args": [],
+   "about": "The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. RUN off, a touch gives one pulse and it stays high. PULSES gives every one, ODD and EVEN each other one. A pulse at RESET starts it over; TEMPO CV moves it in octaves. Jacks in: TEMPO CV, RESET. Out: PULSES, ODD, EVEN. Knobs: TEMPO, LENGTH, RUN."
+  },
+  {
+   "lib": "hundred",
+   "fn": "random165",
+   "title": "HUNDRED 165 RANDOM",
+   "args": [],
+   "about": "The 165 random voltage source: at each pulse two new voltages, and white noise beside them. DRIFT is a small one, either side of nothing, for an oscillator that never quite settles; RANDOM goes from 0 up to RANGE. Jacks in: PULSE IN. Out: DRIFT, RANDOM, NOISE. Knobs: DRIFT (hundredths of a semitone), RANGE."
+  },
+  {
+   "lib": "hundred",
+   "fn": "oscillators158",
+   "title": "HUNDRED 158 OSCILLATORS",
+   "args": [],
+   "about": "The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a sawtooth, and what comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B."
+  },
+  {
+   "lib": "hundred",
+   "fn": "modulation111",
+   "title": "HUNDRED 111 MODULATION",
+   "args": [],
+   "about": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends another; two sounds and it is a ring modulator; two voltages and one shapes the other. With nothing at BY it is a level. Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2."
+  },
+  {
+   "lib": "hundred",
+   "fn": "envelope180",
+   "title": "HUNDRED 180 ENVELOPE",
+   "args": [],
+   "about": "The 180 attack and decay generator: a pulse, and it goes up over ATTACK and down over DECAY, quick at first and slow at the end. MODE is ONCE a pulse, CYCLE, again and again by itself, or HOLD, at the top while the pulse is. Jacks in: PULSE IN (the plate until another is cabled). Out: ENV, INVERT. Knobs: ATTACK, DECAY, MODE."
+  },
+  {
+   "lib": "hundred",
+   "fn": "gate110",
+   "title": "HUNDRED 110 GATE",
+   "args": [],
+   "about": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the first's CV and LEVEL until it has cords of its own, so one envelope opens both. Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2."
+  },
+  {
+   "lib": "hundred",
+   "fn": "mixer106",
+   "title": "HUNDRED 106 MIXER",
+   "args": [],
+   "about": "The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all. Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER."
+  },
+  {
+   "lib": "hundred",
+   "fn": "sequencer123",
+   "title": "HUNDRED 123 SEQUENCER",
+   "args": [],
+   "about": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8."
+  },
+  {
+   "lib": "hundred",
+   "fn": "touch112",
+   "title": "HUNDRED 112 TOUCH",
+   "args": [],
+   "about": "The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched, GATE is up while it is. BASE is the page's: it is the note of the first plate, and what START holds. Jacks out: PRESSURE, PULSE, GATE. Knobs: BASE."
+  },
+  {
    "lib": "matrix-control",
    "fn": "envelopes1003",
    "title": "MATRIX 1003 ENVELOPES",
@@ -3158,6 +3298,7 @@
   "euro-units": "modular/euro-units.spl",
   "euro-voices": "modular/euro-voices.spl",
   "euro": "modular/euro.spl",
+  "hundred": "modular/hundred.spl",
   "matrix-control": "modular/matrix-control.spl",
   "matrix-sound": "modular/matrix-sound.spl",
   "matrix-systems": "modular/matrix-systems.spl",

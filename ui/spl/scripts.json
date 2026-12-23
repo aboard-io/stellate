@@ -1921,6 +1921,83 @@
    "icon": "T_OSC"
   },
   {
+   "id": "hundred-beacon",
+   "name": "BEACON",
+   "path": "spl/racks/hundred-beacon.spl",
+   "about": "A small bright figure, close to even.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-crossing",
+   "name": "CROSSING",
+   "path": "spl/racks/hundred-crossing.spl",
+   "about": "Falling from the top, dry as a click.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-eclipse",
+   "name": "ECLIPSE",
+   "path": "spl/racks/hundred-eclipse.spl",
+   "about": "Coming down through the high notes, clouded.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-last-car",
+   "name": "LAST CAR",
+   "path": "spl/racks/hundred-last-car.spl",
+   "about": "One low note, and now and then the octave.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-orbit",
+   "name": "ORBIT",
+   "path": "spl/racks/hundred-orbit.spl",
+   "about": "Soft notes going round one another.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-points",
+   "name": "POINTS",
+   "path": "spl/racks/hundred-points.spl",
+   "about": "A low note that jumps the octave, hard and short.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-return",
+   "name": "RETURN",
+   "path": "spl/racks/hundred-return.spl",
+   "about": "Up to the twelfth and home again.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-siding",
+   "name": "SIDING",
+   "path": "spl/racks/hundred-siding.spl",
+   "about": "Two notes trading places, a fifth apart.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-signal",
+   "name": "SIGNAL",
+   "path": "spl/racks/hundred-signal.spl",
+   "about": "High and quick, a bell on a pole.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-uplink",
+   "name": "UPLINK",
+   "path": "spl/racks/hundred-uplink.spl",
+   "about": "Slow swells climbing in leaps.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred",
+   "name": "HUNDRED",
+   "path": "spl/racks/hundred.spl",
+   "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
+   "icon": "studioWest"
+  },
+  {
    "id": "matrix-cabinet-bass",
    "name": "MATRIX BASS",
    "path": "spl/racks/matrix-cabinet-bass.spl",
