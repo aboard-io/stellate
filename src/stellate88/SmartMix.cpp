@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <memory>
 #include <tuple>
 #include "Maths.h"
 
@@ -458,7 +459,8 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
     Json ops = Json::array();
     std::vector<Json> perTrack(size_t(s.nTracks), Json::object());
     Json eqNotes = Json::object();
-    Song after = s;
+    const auto copy = std::unique_ptr<Song>(new Song(s)); // (a big thing for a browser's stack)
+    Song& after = *copy;
     {
         PlanIn in { s, doc, parts, prof, {} };
         for (int t = 0; t < s.nTracks; ++t) in.offsetDb.push_back(offsetOf(t));

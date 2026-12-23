@@ -1,6 +1,6 @@
-// SMART MIX (Paul: "It should never render! It should evaluate the math of each track and the range of the notes";
-// 2026-12-10: "You're not supposed to measure. You're supposed to analyze note ranges and instrument function and mix
-// based on that"). An engineer's rules, worked from the score: no audio is made, measured or simulated.
+// SMART MIX by the notes: an engineer's rules, worked from the score, with no audio made. SmartListen.h plays the song and
+// meters each part, and hands that in as opts.heard: then the levels are what was heard, and only the function, the EQ
+// and the arrangement come from here. Alone, this is what BUILD uses, and what is left when nothing can listen.
 //
 //   the premise   every factory sound is levelled to one loudness (tools/level_presets.cpp: -20 LUFS, C3 at velocity
 //                 100, the track at 100; ctest s88levels holds them there), as a manual's sounds were. So a fader says

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <memory>
 
 namespace s88 {
 namespace smart {
@@ -68,6 +69,10 @@ struct Ear {
         return abs > 0 ? db(over(std::max(-70.0, db(abs) - 10))) : -100;
     }
 };
+
+// (a Song is over a quarter of a megabyte, and the browser engine's stack is one)
+std::unique_ptr<Song> songOf(const Json& doc) { return std::unique_ptr<Song>(new Song(songFromJson(doc))); }
+Json mixOf(const Json& doc, const Json& opts) { return smartMix(*songOf(doc), doc, opts); }
 
 struct Passage { int bar = 0, bars = 0; double weight = 1; };
 // What to play: two bars at a time out of each scene, where it first comes, until every part has been heard for `enough`
@@ -150,7 +155,8 @@ Heard listen(Studio& st, const Json& doc, double most, double enough) {
     Json d = doc;
     if (Json* ts = d.find("tracks")) for (size_t t = 0; t < ts->size(); ++t) if (ts->at(t)["solo"].num(0) != 0) ts->at(t).set("solo", 0);
     if (Json* gs = d.find("groups")) for (size_t g = 0; g < gs->size(); ++g) if (gs->at(g)["solo"].num(0) != 0) gs->at(g).set("solo", 0);
-    const Song s = songFromJson(d);
+    const auto held = songOf(d);
+    const Song& s = *held;
     int bars = 0;
     for (const Section& x : s.sections) bars += std::max(1, x.repeat) * std::max(1, x.bars);
     if (bars < 1) return h;
@@ -217,9 +223,9 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
     if (Json* ts = bare.find("tracks")) for (size_t t = 0; t < ts->size(); ++t)
         if (Json* in = ts->at(t).find("inserts")) for (size_t q = 0; q < in->size(); ++q) if (in->at(q)["type"].str("") == "COMPRESSOR") in->at(q).set("on", 0);
     const Heard first = listen(st, bare, opts["first"].num(24), 6);
-    if (!first.ok) return smartMix(songFromJson(doc), doc, opts);
+    if (!first.ok) return mixOf(doc, opts);
     Json o1 = opts; o1.set("heard", first.json());
-    Json r = smartMix(songFromJson(song), song, o1);
+    Json r = mixOf(song, o1);
     applyOps(song, r["ops"]);
     // then for longer, with everything in: the faders exactly, and the trim. That is all
     const Heard second = listen(st, song, opts["most"].num(72), opts["enough"].num(24));
@@ -229,7 +235,7 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
         h2.set("slope", std::fabs(in) > 1.5 ? std::clamp(out / in, 0.4, 1.0) : 1.0);
     }
     Json o2 = opts; o2.set("heard", h2); o2.set("eq", 0); o2.set("inserts", 0);
-    const Json r2 = smartMix(songFromJson(song), song, o2);
+    const Json r2 = mixOf(song, o2);
     // one list: a path set twice keeps its last value; the report's before from the first, its after from the second
     Json ops = Json::array();
     for (const Json& a : r["ops"].items()) {

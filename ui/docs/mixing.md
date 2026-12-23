@@ -61,7 +61,8 @@ Table: Controls at the head of the row
 To balance a song:
 
 1. Open [the final mix](#/row/final).
-2. Choose **MIX > Balance the mix (-14 LUFS)**.
+2. Choose **MIX > Balance the mix**.
+   STELLATE plays the song to itself, without a sound, for 10 to 20 seconds. You can go on working.
    The levels and equalisers of the tracks change, and so does **GAIN** on the master. The loudness becomes that of most music services.
 3. Click **PLAY**.
 4. Raise **VOL** on the track that matters most, and lower the ones that cover it.
@@ -69,7 +70,7 @@ To balance a song:
 5. Click **S** on one track to hear it alone.
    The others are silent until you click **S** again.
 
-The balance comes from the sound of the tracks. It cannot know which part is the main one.
+The balance comes from how loud each track really is. A singer is put in front, and a lead when nobody sings.
 
 > **Tip:** Keep the kick drum and the bass in the middle. Low notes give little sense of direction, and small speakers play them better when both sides agree.
 

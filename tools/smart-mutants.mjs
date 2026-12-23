@@ -2,7 +2,7 @@
 // a copy of the source, built and judged on a few demo songs: the line named must miss. The working tree is not touched.
 //   node tools/smart-mutants.mjs [words of a fault's name]     a first run builds the engine, then a few minutes each
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +31,7 @@ const misses = () => {
 };
 mkdirSync(tree, { recursive: true });
 run('rsync', ['-rlc', '--delete', '--exclude', 'build*', '--exclude', 'node_modules', '--exclude', '.git', '--exclude', '.claude', root + '/', tree + '/']);
-if (!existsSync(join(out, 'CMakeCache.txt'))) run('cmake', ['-S', tree, '-B', out, '-DCMAKE_BUILD_TYPE=Release']);
+run('cmake', ['-S', tree, '-B', out, '-DCMAKE_BUILD_TYPE=Release']);
 const settle = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1100); // (make counts in whole seconds)
 for (const f of [EAR, MIX]) utimesSync(join(tree, f), new Date(), new Date());
 build();

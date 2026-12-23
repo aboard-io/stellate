@@ -7,7 +7,7 @@ do next. The numbers are from 23 December 2026, on a Mac, native build. Run it a
     build/s88chain --only pdc                                      # one part
     node tools/chain-mutants.mjs                                   # breaks the engine 15 ways: is each one caught?
     node tools/rack-audit.mjs                                      # the modular racks, through the browser engine, 2 min
-    build/s88smartaudit ui/songs/*.json                            # SMART MIX's rule against the meter, 2 min
+    build/s88smartlab --secs 400 ui/songs/*.json                   # SMART MIX, by ear and by the notes, 10 min
 
 A check marked ERR must pass, or the run fails. A check marked COLOUR is a stage meant to be heard; it prints, and does
 not fail the run.
@@ -18,8 +18,8 @@ not fail the run.
 track and the master is at -152 dB, under the floor of 24 bits. Nothing audible is to be gained there. It was not so
 before this work: a group inside a group was out of time, one bad number could silence the sound until a reload, the
 limiter let peaks past, the EQ was wrong in the top octave, the drives made false tones, and 23 of the 109 modular racks
-were clipped before they reached the mixer. The stages meant to colour the sound are good, not best: see the plan. How
-loud SMART MIX sets each part is the weakest link left.
+were clipped before they reached the mixer. The stages meant to colour the sound are good, not best: see the plan.
+SMART MIX was the weakest link; it listens now, and 95 parts in 100 land within 0.6 LU ([SMART-MIX.md](SMART-MIX.md)).
 
 **How do we know?** The checks compare the real engine with arithmetic, not with a document. Fifteen faults put in on
 purpose are all caught. The first run of that caught ten: the audit itself had holes, now closed.
@@ -43,7 +43,7 @@ Costs are for a stereo sample, native; a sample at 48 kHz lasts 20,833 ns. Wasm 
 | 8 | Sidechain tap, trim, REMIX, PLACE, WIDTH | device | 0 | small | no | glide | small |
 | 9 | Track strip: fader, pan, sends, mute | device | 0 | 1 number a gain | no | a line a block, then 4 ms | small |
 | 10 | Groups, one may feed another | as a track | lined up | as a track | as a track | as a track | as a track |
-| 11 | Sends 1 to 3, with FEED, and returns | device; DRIVE 4x | not lined up | long delay lines | DRIVE, TAPE ECHO | glide | HALL 78 ns, ROOM 106, SHIMMER 145 |
+| 11 | Sends 1 to 3, with FEED, and returns | device; DRIVE 4x | DRIVE 0.6 samples, the rest none | long delay lines | DRIVE, TAPE ECHO | glide | HALL 78 ns, ROOM 106, SHIMMER 145 |
 | 12 | Console, loops, loss | device | 0 | small | by choice (0: none) | - | small |
 | 13 | Master: EQ, mono bass, glue | device | 0 | filters | no | glide | small |
 | 14 | Master limiter | judged at 8x | 1 ms + 15 | 1 ms of sound | only over the ceiling | - | 95 ns, loud white noise |
@@ -87,7 +87,7 @@ A standard or a paper gives some of these limits. The rest are ours, chosen to s
 | 3 | False tones: EXCITER | -20 dB | -61 | 1.9 to 11 us |
 | | DRIVE insert | -22 | -98 | 1.6 to 9.7 |
 | | FUZZ (at 44.1 kHz) | -29 (-10) | -69 (-65) | 5.6 to 21 |
-| | DRIVE send | -36 | -105 | not timed alone |
+| | DRIVE send | -36 | -70 (-61 at 44.1 kHz) | not timed alone |
 | | MULTIMODE with drive | -44 | -109 | 1.2 to 12 |
 | | AMP | -45 | -67 | 21 to 29 |
 | | DIODE CLIP | -54 | -79 | 20 to 33 |
@@ -174,15 +174,11 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 
 ## Known limits
 
-- **Sends are not lined up.** The DRIVE send comes back about 4 samples late, so mixed with its own dry sound it dips
-  near 6 kHz. As an insert DRIVE is in time.
+- **A DRIVE send is 0.6 of a sample late.** Mixed with its own dry sound it is 1 dB down at 10 kHz and 2.5 at 15. It was 4
+  samples late, and made a 24 dB hole at 6 kHz; the shorter curve costs 35 dB of cleanness nobody can hear (-70 dB).
 - **A lane or fader moves once a block.** Between blocks it glides, so there is no zip (-120 dB), but a fast move in blocks
   of 128 is not the same as in 32 (-34 dB). Live and export both use 128, so they agree.
-- **DSP prices are out of date.** DRIVE, FUZZ, EXCITER, MULTIMODE, AMP and DIODE CLIP now cost more than the pool charges. Raising the prices
-  would drop inserts from songs, so that is left as a choice.
-- **SMART MIX works from notes and never listens.** Over 152 parts of the demo songs, half land within 1.6 LU of where its
-  rule has them and nine in ten within 5.5; the worst is 12.8 off. Drums and basses come out 1 to 2 LU quieter than it
-  believes, percussion and some modular basses up to 11. This is the biggest error left in a finished mix.
+- **SMART MIX leaves some parts covered**: 11 of 191, mostly pads and guitars. BUILD still mixes by the notes, for speed.
 
 ## Not measured
 
@@ -192,14 +188,11 @@ the engine's. The wasm build (these are native numbers).
 
 ## Next, in order
 
-1. **SMART MIX, a measured correction.** Play each part alone once, quietly in the background, meter it, and use that in
-   place of the rule's guess. Up to 11 LU is there to win; everything else on this list is smaller.
+1. **SMART MIX, by listeners.** It does what it means to; whether its places are the right ones needs ears.
 2. **A cleaner saw inside a rack.** Its corners are rounded over two samples; four would be cleaner and a sample later. The
    driven ladder is held up by it: a sine through the same ladder is at -61 dB.
 3. **More than two outputs from a rack**: SEND to another track or a bus, lined up as a group is.
-4. **Line up the sends**, so a DRIVE send can sit under its dry sound.
-5. **Measure the list above**, stolen voices and mono fold-down first.
-6. **Set the DSP prices again**, with the songs checked.
+4. **Measure the list above**, stolen voices and mono fold-down first.
 
 ## Only listening settles
 

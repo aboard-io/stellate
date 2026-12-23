@@ -1,6 +1,5 @@
-// SMART MIX's levels (src/stellate88/SmartMix.h): from each part's notes and role, by rule. Paul: "It should never
-// render! It should evaluate the math of each track and the range of the notes"; 2026-12-10: "You're not supposed to
-// measure. You're supposed to analyze note ranges and instrument function and mix based on that."
+// SMART MIX's levels (src/stellate88/SmartMix.h). 1 to 8: from each part's notes and role, by rule, with the rule as its own
+// judge. 9: by ear (SmartListen.h), judged by a meter of the test's own. tools/smart_lab.cpp is the whole trial.
 //   1. it is quick (every demo song under 20 ms) and deterministic (twice, the same answer, byte for byte)
 //   2. the notes read: a part's range, its notes at once, a kit's hits a beat, the share of the song it plays
 //   3. the rules: a doubling of the notes at once 3 dB; under C2 2 dB less an octave; velocity 50 6 dB under 100

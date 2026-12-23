@@ -19305,7 +19305,7 @@ function buildRawMenuTree(act) {
 
   if (menu === 'master_menu') {
     return [
-      { label: 'Balance the mix (-14 LUFS)', onSelect: () => dispatchAction({ do: 'mix_smart_mix' }) },
+      { label: 'Balance the mix', onSelect: () => dispatchAction({ do: 'mix_smart_mix' }) },
       { label: 'EQ every track', onSelect: () => dispatchAction({ do: 'mix_smart_eq' }) },
       { label: 'Add a submix bus', onSelect: () => dispatchAction({ do: 'sub_add' }) },
       { label: 'Routing', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
