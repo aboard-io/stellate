@@ -1745,6 +1745,9 @@
  "track.mute": {
   "src": "track.mute t=6"
  },
+ "track.auxOut": {
+  "src": "track.auxOut t=6 k=0 value=0"
+ },
  "track.out": {
   "src": "track.out t=6 value=0"
  },

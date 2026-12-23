@@ -304,6 +304,7 @@ wordsFrom = The track whose words this track sings. -1 is its own
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
+auxOut = Where each of a rack's aux outputs goes: 0 its main output, 1 to 4 a group
 out = Where the strip goes: 0 the main mix, 1 to 4 a group
 sendPre = Takes each send before the fader
 phase = Turns the polarity over

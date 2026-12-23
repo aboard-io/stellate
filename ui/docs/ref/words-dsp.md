@@ -69,6 +69,21 @@ Table: Parameters of RECEIVE
 
 See also: [`SEND`](words-dsp.md#send), [`slotsin`](lib-euro-cube.md#slotsin).
 
+## AUX OUT
+
+Gives a rack another stereo output, one of four. Each goes to a group that the track chooses, or with the main output of the rack.
+
+Inputs: `L`, `R`.
+
+Table: Parameters of AUX OUT
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `n` | 1 to 4 | 1 | Picks which of the four outputs it is. Two nodes with one number are added. |
+| `amt` | 0 to 16 | 1 | Multiplies the sound. |
+
+See also: [`track.auxOut`](cmd-track.md#track-auxout), [Modular racks](../racks.md).
+
 ## MODEL
 
 Stands for a model of the engine in a rack, such as a bow or a string. The model runs beside the program of the rack.

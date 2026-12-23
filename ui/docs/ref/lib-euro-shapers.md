@@ -33,6 +33,7 @@ Table: Functions of euro-shapers
 | [`springs`](#springs) | A spring tank. |
 | [`scope`](#scope) | Draws what is at IN, as this patch plays it when a key is struck. |
 | [`output2`](#output2) | The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. |
+| [`auxout`](#auxout) | Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. |
 
 ## ladder
 
@@ -969,6 +970,65 @@ song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
 and 3 more changes
 ```
+
+## auxout
+
+```text
+auxout(r, name)
+```
+
+Adds the module AUX OUT. Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.
+
+Table: Parameters of auxout
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: a map of its jacks.
+
+Table: Jacks of auxout
+
+| In the map | On the panel | Direction |
+| --- | --- | --- |
+| `l1` | 1 L | In |
+| `r1` | 1 R | In |
+| `l2` | 2 L | In |
+| `r2` | 2 R | In |
+| `l3` | 3 L | In |
+| `r3` | 3 R | In |
+| `l4` | 4 L | In |
+| `r4` | 4 R | In |
+
+Table: Knobs of auxout
+
+| Knob | Node and setting | Range | Start | On the panel |
+| --- | --- | --- | --- | --- |
+| LEVEL 1 to LEVEL 4 | `o1` `amt` to `o4` `amt` | 0 to 1 | 0.7 | 0 to 100 % |
+
+```spl alone
+use "euro-systems"
+track.select t=2
+let r = eurorack("CASE", 1, 104)
+let k = keyed(r, "KEYS")
+let d = kick(r, "KICK")
+let h = hats(r, "HATS")
+let out = auxout(r, "AUX OUT")
+patch(k.gate, d.trig)
+patch(k.gate, h.shut)
+patch(d.out, out.l1)
+patch(h.out, out.l2)
+play(r, 300)
+group.add
+track.auxOut t=2 k=1 value=1
+```
+
+```result
+song.tracks[2].auxOut: added [0,1,0,0]
+```
+
+See also: [`track.auxOut`](cmd-track.md#track-auxout), [Modular racks](../racks.md).
 
 ## Related topics
 

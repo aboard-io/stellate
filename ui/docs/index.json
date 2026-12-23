@@ -1305,6 +1305,11 @@
     "text": "Grouping tracks on a bus"
    },
    {
+    "id": "giving-a-part-of-a-rack-its-own-bus",
+    "text": "Giving a part of a rack its own bus",
+    "sub": 1
+   },
+   {
     "id": "playing-one-instrument-from-several-tracks",
     "text": "Playing one instrument from several tracks"
    },
@@ -2235,7 +2240,7 @@
   "part": "rack",
   "group": "Rack",
   "number": "4.1",
-  "cells": 1,
+  "cells": 2,
   "heads": [
    {
     "id": "purpose",
@@ -2244,6 +2249,10 @@
    {
     "id": "opening-the-racks",
     "text": "Opening the racks"
+   },
+   {
+    "id": "sending-parts-of-a-rack-to-the-mixer",
+    "text": "Sending parts of a rack to the mixer"
    },
    {
     "id": "in-spl",
@@ -6660,7 +6669,7 @@
   "group": "Libraries",
   "number": "7.25",
   "path": "ref/lib-euro-shapers",
-  "cells": 17,
+  "cells": 18,
   "heads": [
    {
     "id": "ladder",
@@ -6729,6 +6738,10 @@
    {
     "id": "output2",
     "text": "output2"
+   },
+   {
+    "id": "auxout",
+    "text": "auxout"
    },
    {
     "id": "related-topics",
@@ -15516,7 +15529,7 @@
   "group": "Commands",
   "number": "7.110",
   "path": "ref/cmd-track",
-  "cells": 72,
+  "cells": 73,
   "heads": [
    {
     "id": "group-add",
@@ -15605,6 +15618,10 @@
    {
     "id": "track-addpreset",
     "text": "track.addPreset"
+   },
+   {
+    "id": "track-auxout",
+    "text": "track.auxOut"
    },
    {
     "id": "track-clock",
@@ -17117,6 +17134,10 @@
    {
     "id": "receive",
     "text": "RECEIVE"
+   },
+   {
+    "id": "aux-out",
+    "text": "AUX OUT"
    },
    {
     "id": "model",

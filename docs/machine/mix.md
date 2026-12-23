@@ -332,6 +332,8 @@ insert.keyHp g=0 slot=0 value=20
 
 The bass goes through a group whose COMPRESSOR ducks when the drums play. Removing a group sends its tracks to the master.
 
+A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 4 a group. An output that goes to a group has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut t=1 k=0 value=1` sends the first output of track 1 to the first group, and a value one past the last group makes a group. A group's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
+
 ### Pad strips
 
 Each pad of a kit can have a strip: `level` 0 to 127 with 100 as unity, `pan`, `sends`, `sendPre`, one `insert` and an `eq`. A pad whose strip is untouched plays straight into the kit. The strip is saved with the kit. A pad cannot hold a CHOPPER, and the other inserts that need the long memory pass dry there. The commands start with `pad.`; `pad.reset` clears a strip.
@@ -562,6 +564,7 @@ Code: `insertLatency` in `src/stellate88/Insert.cpp`, `lateSamples` in `MicroPro
 |---|---|
 | a pad of a kit | the kit's latest pad |
 | a track in a group | the group's latest track |
+| an AUX OUT of a rack, into a group | the group's latest track |
 | a track or group to the master | the latest path of all |
 | the sends of a group's tracks | the group's own inserts |
 | a KEY | the inserts before the one that hears it |

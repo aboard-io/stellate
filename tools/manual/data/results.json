@@ -1015,6 +1015,7 @@
 "6605adfffe21":"song.tracks[1].patch.chip.arp.v length: was 0, now 3\nsong.tracks[1].patch.chip.arp.loop: was -1, now 0",
 "66380e6bafae":"[{t: 0, d: 0.25, st: 28}, {t: 4, d: 0.25, st: 30}]\n[{t: 0, d: 2, st: 28}, {t: 4, d: 2, st: 30}]\n[{t: 0, d: 4, st: 28}, {t: 4, d: 12, st: 30}]\n[{t: 0, d: 5, st: 28}, {t: 4, d: 14, st: 30}]",
 "66600ccddb3f":"",
+"66646a101a7c":"song.tracks[1].auxOut: added [1,0,0,0]",
 "66746416aac9":"",
 "667fec02ed15":"song.video.clips[0].cat: added \"A-1931-07\"",
 "66ae1a29b26e":"song.mix.tape: was 0, now 35",

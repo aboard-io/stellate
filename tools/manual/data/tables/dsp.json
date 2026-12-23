@@ -1002,6 +1002,17 @@
     "euro-cube:slotsin"
    ]
   },
+  "AUX OUT": {
+   "about": "Gives a rack another stereo output, one of four. Each goes to a group that the track chooses, or with the main output of the rack.",
+   "params": {
+    "n": "Picks which of the four outputs it is. Two nodes with one number are added.",
+    "amt": "Multiplies the sound."
+   },
+   "see": [
+    "track.auxOut",
+    "racks"
+   ]
+  },
   "MODEL": {
    "about": "Stands for a model of the engine in a rack, such as a bow or a string. The model runs beside the program of the rack.",
    "params": {

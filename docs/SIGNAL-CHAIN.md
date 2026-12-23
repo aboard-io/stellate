@@ -155,8 +155,11 @@ more there would give -51 and -44 (tried in the script's copy of the machine, no
 chord. That is right for a modular, which has one voice. For a stage that should squash the chord, hang a second rack on the
 track as an effect, or use the track's inserts, a group or the glue. No new part is needed.
 
-**Out of a rack, and back.** A rack is stereo. A third output to another track, or a DAW send back into a rack, is not there.
-TRACK IN is the one way back, and its block of delay is not made up for: listening to a track is fine, mixing its sound with
+**Out of a rack, and back.** A rack has its stereo output and four more, AUX OUT, each to a mixer group
+([RACKS.md](RACKS.md#other-outputs)). The rack's sound sent out twice, once each way and once upside down, cancels at the master
+to -216 dB: with a late insert on the track, on the group, on both or on another track, for a chord and in any block size. With
+the delay compensation off it does not cancel. An output nobody has sent anywhere is in the main one, equal to -120 dB. One that
+overflows stays out of its group. A DAW send back into a rack is not there. TRACK IN is the one way back, and its block of delay is not made up for: listening to a track is fine, mixing its sound with
 the original combs. A rack as an effect has neither problem, so use that.
 
 **In a song.** SMART MIX takes a sound to be at -20 LUFS. The racks now are, held 2 seconds; one that swells for longer goes
@@ -211,8 +214,7 @@ the engine's. The wasm build (these are native numbers).
 1. **SMART MIX, by listeners.** It does what it means to; whether its places are the right ones needs ears.
 2. **A cleaner driven ladder inside a rack.** The saw into it is clean now (-56 dB at 4 kHz). The half samples the ladder draws are
    not: 0.8 of a sample more of waiting gives 8 dB, and needs a decision on loops that hold a ladder.
-3. **More than two outputs from a rack**: SEND to another track or a bus, lined up as a group is.
-4. **Measure the list above**, stolen voices and mono fold-down first.
+3. **Measure the list above**, stolen voices and mono fold-down first.
 
 ## Only listening settles
 

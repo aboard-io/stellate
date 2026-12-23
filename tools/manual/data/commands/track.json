@@ -540,6 +540,19 @@
     "cell.set"
    ]
   },
+  "track.auxOut": {
+   "about": "Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own.",
+   "args": {
+    "k": "The output, 0 to 3: AUX OUT 1 to 4 in the rack.",
+    "value": "0 is the main output of the rack, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the output to it."
+   },
+   "example": "group.add\ntrack.auxOut t=1 k=0 value=1",
+   "see": [
+    "track.out",
+    "group.add",
+    "racks"
+   ]
+  },
   "track.out": {
    "about": "Chooses where a track goes: straight to the master, or through a group.",
    "args": {

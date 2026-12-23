@@ -36,6 +36,7 @@ Table: Commands on this page
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
+| [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
@@ -642,6 +643,33 @@ song.scenes[0].pats length: was 7, now 8
 ```
 
 See also: [`track.add`](cmd-track.md#track-add), [`preset.load`](cmd-sound.md#preset-load).
+
+## track.auxOut
+
+```text
+track.auxOut k=WHOLE t=WHOLE value=NUMBER
+```
+
+Chooses where an aux output of a track's rack goes: with the rack's main output, or to a group of its own.
+
+Table: Arguments of track.auxOut
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The output, 0 to 3: AUX OUT 1 to 4 in the rack. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 4 |  | 0 is the main output of the rack, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the output to it. |
+
+```spl alone
+group.add
+track.auxOut t=1 k=0 value=1
+```
+
+```result
+song.tracks[1].auxOut: added [1,0,0,0]
+```
+
+See also: [`track.out`](cmd-track.md#track-out), [`group.add`](cmd-track.md#group-add), [Modular racks](../racks.md).
 
 ## track.clock
 

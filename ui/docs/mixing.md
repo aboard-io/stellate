@@ -159,6 +159,10 @@ Table: Controls of a bus
 
 > **Warning:** Raise **FB** slowly. A high value keeps the sound of the bus going round and distorts it. A limiter inside the loop holds the level.
 
+### Giving a part of a rack its own bus
+
+A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a bus each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equaliser, effects and sends of its bus.
+
 ## Playing one instrument from several tracks
 
 A piano has one set of strings, one soundboard and one pedal, whichever hand plays. The hands can be on separate tracks and still share one piano.

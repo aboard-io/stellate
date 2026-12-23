@@ -159,6 +159,7 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `decay` | 0 to 100 | 50 | one control over the envelopes' decays |
 | `eq` | | flat | below |
 | `out` | 0 to 4 | 0 | the main mix, or a group |
+| `auxOut` | 4 numbers, 0 to 4 | 0 | where each AUX OUT of its rack goes: the rack's main output, or a group |
 | `dac` | SONG, LADDER, CLEAN, 8-BIT | SONG | |
 | `tuning` | [section 40](#40-tunings) | the song's | |
 | `para`, `paraTrig` | OFF, PARA, DIVIDE; ANY, FIRST | OFF | many oscillators into one filter; POLY only ([section 65](voices.md#65-paraphonic-many-oscillators-one-filter)) |

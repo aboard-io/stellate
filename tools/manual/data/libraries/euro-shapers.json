@@ -26,6 +26,13 @@
   },
   "output2": {
    "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\npatch(osc.saw, way.in1)\nturn(\"OUTPUT\", \"drive\", \"v\", 3)\nplay(r, 300)"
+  },
+  "auxout": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet d = kick(r, \"KICK\")\nlet h = hats(r, \"HATS\")\nlet out = auxout(r, \"AUX OUT\")\npatch(k.gate, d.trig)\npatch(k.gate, h.shut)\npatch(d.out, out.l1)\npatch(h.out, out.l2)\nplay(r, 300)\ngroup.add\ntrack.auxOut t=2 k=1 value=1",
+   "see": [
+    "track.auxOut",
+    "racks"
+   ]
   }
  }
 }

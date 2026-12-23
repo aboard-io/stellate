@@ -41,6 +41,27 @@ It is saved with the rack. 0 is the rack without it, to the bit.
 
 A rack with no springs or repeats of its own is put in the song with a little of the first send (14), which the mixer shows.
 
+## Other outputs
+
+AUX OUT has four more stereo outputs. Each can go to a mixer group of its own, so a kick, a snare and hats in one rack each
+get a fader, an EQ, inserts and sends. *Buttons apart* is made that way. The module is in a case's drawer, under Utility, and
+stands in any rack; in a patch of your own it is the node `AUX OUT` (`n` 1 to 4, `amt`, L and R).
+
+- The bar shows **Out 1** to **Out 4** for the outputs with a cord in them. Choose a group, **New group** or **Main**. In a
+  script it is `track.auxOut t=1 k=0 value=1`; the song keeps it in the track's `auxOut`.
+- **Main**, where each starts, is the rack's own output: nothing you patch goes silent. It is added to OUTPUT, before the
+  track's filter. A group that is removed gives its outputs back to Main.
+- A cord in L alone, or in R alone, is heard in the middle.
+- Every voice adds its own. Each goes through the voice's envelope, its level and pan and the JUICE, then to the group. It
+  does not pass the track's filter, inserts, EQ, fader, pan or sends: the group has those.
+- It stays in time with the rest to the sample, however late the track's inserts or the group's are.
+- The track's mute and solo take all of its outputs. A group's solo keeps what goes into that group.
+- An exported stem of the group has it; the track's own stem has what goes to Main.
+- On a pad of a kit, on a PARAPHONIC track, and in a rack that is an effect or a slot of a patch, every output is Main.
+
+A song has four groups, so four is also the most that can go anywhere. Code: `src/stellate88/RackOuts.h`. Tests:
+`tests/s88rackouts.cpp`, `tests/rack-outs.test.mjs`, `tests/browser/rack-outs.mjs`.
+
 ## The cabinets
 
 | Cabinet | Modules | Patches |
@@ -48,7 +69,7 @@ A rack with no springs or repeats of its own is put in the song with a little of
 | Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
 | Cabinet 35 | 26, in three rows | 35, Brass, Choir |
 | Cabinet 15 | 14, in two rows | 15, Bass, Wind |
-| [Eurorack](EURORACK.md) | what you put in it, ninety-eight to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
+| [Eurorack](EURORACK.md) | what you put in it, ninety-nine to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Buttons apart, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
@@ -164,8 +185,8 @@ Written from published descriptions, manuals and measurements. "New" was built f
 
 - **Springs and long delays in the voice.** A voice keeps no delay lines, so a 905, 207 or 277 puts an insert on the
   track. It sounds after OUT, whether or not a cable reaches the panel.
-- **More than two outputs.** A rack is stereo: OUT has a left and a right, so the 227's BUS A and BUS B can go to a side each,
-  and its MIX is the two together. It cannot yet send a third signal to another track.
+- **Outputs to another track.** The 227's BUS A and BUS B can go to a side of OUT each, or to an AUX OUT each, and so to two
+  mixer groups. A track listens to another by TRACK IN.
 - **Headphone drivers, microphone inputs and power panels.** They have nothing to do in a browser.
 - **A ribbon surface.** The 956 follows a panel knob, which the track's lanes and modulation can move.
 
@@ -202,5 +223,6 @@ instructions and about 820 cycles a sample. A module without cables costs nothin
 | `ui/os/core/racks.js` | a rack's patch and edits, and running a rack file; the machine's DESIGN uses it too |
 | `ui/spl/racks/`, `ui/spl/libraries/modular/` | the patches and the modules |
 | `tests/rack-files.test.mjs` | every rack file built, mounted, heard and undone |
+| `src/stellate88/RackOuts.h` | its other outputs, on their way to the groups |
 | `tests/rack-modules.test.mjs` | what each new module does |
 | `tests/browser/racks.mjs` | every rack opened in the page, and each cabinet worked by hand |
