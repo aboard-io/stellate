@@ -12935,12 +12935,12 @@
  {
   "name": "cmd-loop",
   "title": "Looper, tape and deck commands",
-  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.",
+  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Warren.",
   "part": "library",
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 44,
+  "cells": 82,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13189,6 +13189,182 @@
    {
     "id": "tape-wear",
     "text": "tape.wear"
+   },
+   {
+    "id": "tapewarren-add",
+    "text": "tapeWarren.add"
+   },
+   {
+    "id": "tapewarren-again",
+    "text": "tapeWarren.again"
+   },
+   {
+    "id": "tapewarren-always",
+    "text": "tapeWarren.always"
+   },
+   {
+    "id": "tapewarren-arm",
+    "text": "tapeWarren.arm"
+   },
+   {
+    "id": "tapewarren-bars",
+    "text": "tapeWarren.bars"
+   },
+   {
+    "id": "tapewarren-chord",
+    "text": "tapeWarren.chord"
+   },
+   {
+    "id": "tapewarren-clear",
+    "text": "tapeWarren.clear"
+   },
+   {
+    "id": "tapewarren-cut",
+    "text": "tapeWarren.cut"
+   },
+   {
+    "id": "tapewarren-dist",
+    "text": "tapeWarren.dist"
+   },
+   {
+    "id": "tapewarren-drone",
+    "text": "tapeWarren.drone"
+   },
+   {
+    "id": "tapewarren-dub",
+    "text": "tapeWarren.dub"
+   },
+   {
+    "id": "tapewarren-erase",
+    "text": "tapeWarren.erase"
+   },
+   {
+    "id": "tapewarren-feed",
+    "text": "tapeWarren.feed"
+   },
+   {
+    "id": "tapewarren-from",
+    "text": "tapeWarren.from"
+   },
+   {
+    "id": "tapewarren-headat",
+    "text": "tapeWarren.headAt"
+   },
+   {
+    "id": "tapewarren-headkind",
+    "text": "tapeWarren.headKind"
+   },
+   {
+    "id": "tapewarren-headlevel",
+    "text": "tapeWarren.headLevel"
+   },
+   {
+    "id": "tapewarren-headpan",
+    "text": "tapeWarren.headPan"
+   },
+   {
+    "id": "tapewarren-hiss",
+    "text": "tapeWarren.hiss"
+   },
+   {
+    "id": "tapewarren-hold",
+    "text": "tapeWarren.hold"
+   },
+   {
+    "id": "tapewarren-keep",
+    "text": "tapeWarren.keep"
+   },
+   {
+    "id": "tapewarren-level",
+    "text": "tapeWarren.level"
+   },
+   {
+    "id": "tapewarren-lock",
+    "text": "tapeWarren.lock"
+   },
+   {
+    "id": "tapewarren-magnetat",
+    "text": "tapeWarren.magnetAt"
+   },
+   {
+    "id": "tapewarren-move",
+    "text": "tapeWarren.move"
+   },
+   {
+    "id": "tapewarren-on",
+    "text": "tapeWarren.on"
+   },
+   {
+    "id": "tapewarren-period",
+    "text": "tapeWarren.period"
+   },
+   {
+    "id": "tapewarren-press",
+    "text": "tapeWarren.press"
+   },
+   {
+    "id": "tapewarren-record",
+    "text": "tapeWarren.record"
+   },
+   {
+    "id": "tapewarren-remove",
+    "text": "tapeWarren.remove"
+   },
+   {
+    "id": "tapewarren-rough",
+    "text": "tapeWarren.rough"
+   },
+   {
+    "id": "tapewarren-run",
+    "text": "tapeWarren.run"
+   },
+   {
+    "id": "tapewarren-secs",
+    "text": "tapeWarren.secs"
+   },
+   {
+    "id": "tapewarren-seed",
+    "text": "tapeWarren.seed"
+   },
+   {
+    "id": "tapewarren-send",
+    "text": "tapeWarren.send"
+   },
+   {
+    "id": "tapewarren-size",
+    "text": "tapeWarren.size"
+   },
+   {
+    "id": "tapewarren-speed",
+    "text": "tapeWarren.speed"
+   },
+   {
+    "id": "tapewarren-spin",
+    "text": "tapeWarren.spin"
+   },
+   {
+    "id": "tapewarren-strength",
+    "text": "tapeWarren.strength"
+   },
+   {
+    "id": "tapewarren-swing",
+    "text": "tapeWarren.swing"
+   },
+   {
+    "id": "tapewarren-take",
+    "text": "tapeWarren.take"
+   },
+   {
+    "id": "tapewarren-turn",
+    "text": "tapeWarren.turn"
+   },
+   {
+    "id": "tapewarren-use",
+    "text": "tapeWarren.use"
+   },
+   {
+    "id": "tapewarren-wood",
+    "text": "tapeWarren.wood"
    },
    {
     "id": "related-topics",
@@ -17935,6 +18111,10 @@
     "sub": 1
    },
    {
+    "id": "tape-warren",
+    "text": "Tape Warren"
+   },
+   {
     "id": "stellate-85",
     "text": "Stellate 85"
    },
@@ -18569,6 +18749,10 @@
    {
     "id": "drone-lab",
     "text": "Drone Lab"
+   },
+   {
+    "id": "tape-warren",
+    "text": "Tape Warren"
    },
    {
     "id": "stellate-85",

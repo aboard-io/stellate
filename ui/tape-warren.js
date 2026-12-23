@@ -2,7 +2,7 @@
 // what is chosen. It changes nothing itself: every press and drag runs one of ui/os/app/tape-warren.js's commands, one step of
 // undo a drag, so a script does the same by name. In the Studio it is a lab (#/open/lab/tape-warren), on the DAW page the Tape
 // button.
-//   S88TapeWarren.mount(element, { close() })     .stop()
+//   S88TapeWarren.mount(element, { close(), file(song) })     .stop()      (file: the song with its recordings in it, in the Studio)
 // Drag a rabbit along the tape, or a post or a log anywhere. Defines window.S88TapeWarren. Its look is tape-warren.css.
 (function (root) {
 'use strict';
@@ -38,7 +38,7 @@ function borrow(el, host) {
   };
   const me = page = { el, box, off() { home().catch(e => { console.error(e); if (host.toast) host.toast('The tape could not be brought over'); }).then(() => kernel.close()); } };
   me.opened = kernel.ready.then(async got => {
-    if (page !== me) return; const { media, ...rest } = await root.S88Takes.file(root.S88.song), song = JSON.parse(JSON.stringify(rest)), map = await got.S88.audioIn(media || []); if (page !== me) return;
+    if (page !== me) return; const { media, ...rest } = await host.file(root.S88.song), song = JSON.parse(JSON.stringify(rest)), map = await got.S88.audioIn(media || []); if (page !== me) return;
     got.S88L.remapMedia(song, map); first = song.tapeWarren || null; if (first) first = { always: first.always }; if (song.tapeWarren) song.tapeWarren.always = 1;
     got.S88App.setSong(song, 'TAPE WARREN'); got.S88Doc.clearHistory(); had = bare(got.S88.song); w = got; M = w.S88; A = w.S88App; C = w.S88C;
     build(el, host, w); const inner = page, quit = inner.off; inner.off = () => { quit(); me.off(); };

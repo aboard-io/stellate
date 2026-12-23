@@ -2338,6 +2338,50 @@ This index lists every function, library function, command and block word of SPL
 - [tapelisten](lib-room.md#tapelisten), The room library
 - [tapeshow](lib-room.md#tapeshow), The room library
 - [tapestep](lib-room.md#tapestep), The room library
+- [tapeWarren.add](cmd-loop.md#tapewarren-add), Looper, tape and deck commands
+- [tapeWarren.again](cmd-loop.md#tapewarren-again), Looper, tape and deck commands
+- [tapeWarren.always](cmd-loop.md#tapewarren-always), Looper, tape and deck commands
+- [tapeWarren.arm](cmd-loop.md#tapewarren-arm), Looper, tape and deck commands
+- [tapeWarren.bars](cmd-loop.md#tapewarren-bars), Looper, tape and deck commands
+- [tapeWarren.chord](cmd-loop.md#tapewarren-chord), Looper, tape and deck commands
+- [tapeWarren.clear](cmd-loop.md#tapewarren-clear), Looper, tape and deck commands
+- [tapeWarren.cut](cmd-loop.md#tapewarren-cut), Looper, tape and deck commands
+- [tapeWarren.dist](cmd-loop.md#tapewarren-dist), Looper, tape and deck commands
+- [tapeWarren.drone](cmd-loop.md#tapewarren-drone), Looper, tape and deck commands
+- [tapeWarren.dub](cmd-loop.md#tapewarren-dub), Looper, tape and deck commands
+- [tapeWarren.erase](cmd-loop.md#tapewarren-erase), Looper, tape and deck commands
+- [tapeWarren.feed](cmd-loop.md#tapewarren-feed), Looper, tape and deck commands
+- [tapeWarren.from](cmd-loop.md#tapewarren-from), Looper, tape and deck commands
+- [tapeWarren.headAt](cmd-loop.md#tapewarren-headat), Looper, tape and deck commands
+- [tapeWarren.headKind](cmd-loop.md#tapewarren-headkind), Looper, tape and deck commands
+- [tapeWarren.headLevel](cmd-loop.md#tapewarren-headlevel), Looper, tape and deck commands
+- [tapeWarren.headPan](cmd-loop.md#tapewarren-headpan), Looper, tape and deck commands
+- [tapeWarren.hiss](cmd-loop.md#tapewarren-hiss), Looper, tape and deck commands
+- [tapeWarren.hold](cmd-loop.md#tapewarren-hold), Looper, tape and deck commands
+- [tapeWarren.keep](cmd-loop.md#tapewarren-keep), Looper, tape and deck commands
+- [tapeWarren.level](cmd-loop.md#tapewarren-level), Looper, tape and deck commands
+- [tapeWarren.lock](cmd-loop.md#tapewarren-lock), Looper, tape and deck commands
+- [tapeWarren.magnetAt](cmd-loop.md#tapewarren-magnetat), Looper, tape and deck commands
+- [tapeWarren.move](cmd-loop.md#tapewarren-move), Looper, tape and deck commands
+- [tapeWarren.on](cmd-loop.md#tapewarren-on), Looper, tape and deck commands
+- [tapeWarren.period](cmd-loop.md#tapewarren-period), Looper, tape and deck commands
+- [tapeWarren.press](cmd-loop.md#tapewarren-press), Looper, tape and deck commands
+- [tapeWarren.record](cmd-loop.md#tapewarren-record), Looper, tape and deck commands
+- [tapeWarren.remove](cmd-loop.md#tapewarren-remove), Looper, tape and deck commands
+- [tapeWarren.rough](cmd-loop.md#tapewarren-rough), Looper, tape and deck commands
+- [tapeWarren.run](cmd-loop.md#tapewarren-run), Looper, tape and deck commands
+- [tapeWarren.secs](cmd-loop.md#tapewarren-secs), Looper, tape and deck commands
+- [tapeWarren.seed](cmd-loop.md#tapewarren-seed), Looper, tape and deck commands
+- [tapeWarren.send](cmd-loop.md#tapewarren-send), Looper, tape and deck commands
+- [tapeWarren.size](cmd-loop.md#tapewarren-size), Looper, tape and deck commands
+- [tapeWarren.speed](cmd-loop.md#tapewarren-speed), Looper, tape and deck commands
+- [tapeWarren.spin](cmd-loop.md#tapewarren-spin), Looper, tape and deck commands
+- [tapeWarren.strength](cmd-loop.md#tapewarren-strength), Looper, tape and deck commands
+- [tapeWarren.swing](cmd-loop.md#tapewarren-swing), Looper, tape and deck commands
+- [tapeWarren.take](cmd-loop.md#tapewarren-take), Looper, tape and deck commands
+- [tapeWarren.turn](cmd-loop.md#tapewarren-turn), Looper, tape and deck commands
+- [tapeWarren.use](cmd-loop.md#tapewarren-use), Looper, tape and deck commands
+- [tapeWarren.wood](cmd-loop.md#tapewarren-wood), Looper, tape and deck commands
 - [task](lib-course.md#task), The course library
 - [temperament](lib-genres.md#temperament), The genres library
 - [tempo](lib-genres.md#tempo), The genres library

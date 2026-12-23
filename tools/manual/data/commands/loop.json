@@ -1,6 +1,6 @@
 {
- "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.",
- "intro": "There are four groups of commands here.\n\n- `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.\n- `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.\n- `dj`: two decks, A and B, that each play a whole song, with a mixer between them.\n- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name=\"tape\"`. Only `tape.grab` works without it.\n\nThe argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.",
+ "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Warren.",
+ "intro": "There are five groups of commands here.\n\n- `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.\n- `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.\n- `dj`: two decks, A and B, that each play a whole song, with a mixer between them.\n- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name=\"tape\"`. Only `tape.grab` works without it.\n- `tapeWarren`: a loop of tape that runs over bark and past a magnet, with four heads. It is in the song. Put one there first with `tapeWarren.use`.\n\nThe argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.",
  "guide": [
   "live",
   "samples",
@@ -791,6 +791,424 @@
    "see": [
     "tape.cut",
     "room.fresh"
+   ]
+  },
+  "tapeWarren.use": {
+   "about": "Puts a Tape Warren in the song, set out as one of the starting pages. A loop on the tape stays.",
+   "args": {
+    "value": "The page: `\"BARK\"`, `\"PENDULUM\"`, `\"LOST\"` or `\"AGAIN\"`."
+   },
+   "needs": "an open song",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"PENDULUM\"",
+   "see": [
+    "tapeWarren.record",
+    "tapeWarren.chord"
+   ]
+  },
+  "tapeWarren.remove": {
+   "about": "Takes the Tape Warren and its tape out of the song.",
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.remove"
+  },
+  "tapeWarren.record": {
+   "about": "Records a new loop on the tape, from the next bar. When the song is stopped it starts at once.",
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the tape",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.bars value=2\ntapeWarren.record",
+   "see": [
+    "tapeWarren.from",
+    "tapeWarren.arm"
+   ]
+  },
+  "tapeWarren.dub": {
+   "about": "Records on top of the loop until you run it again.",
+   "needs": "a loop on the tape, from `tapeWarren.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "tapeWarren.again": {
+   "about": "Puts the recording back as it was before it wore.",
+   "needs": "a loop on the tape, from `tapeWarren.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "tapeWarren.erase": {
+   "about": "Erases the sound and leaves the tape as worn as it is. `tapeWarren.again` brings the recording back.",
+   "needs": "a loop on the tape, from `tapeWarren.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "tapeWarren.clear": {
+   "about": "Takes the tape off, so the page is ready for a new loop.",
+   "needs": "a loop on the tape, from `tapeWarren.record`",
+   "changes": "the song's Tape Warren",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "tapeWarren.on": {
+   "about": "Turns the Tape Warren on or off. Off, it is silent and the tape stands still.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.on value=0"
+  },
+  "tapeWarren.run": {
+   "about": "Starts or stops the tape. It slows down and speeds up as a tape does.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.run value=0"
+  },
+  "tapeWarren.hold": {
+   "about": "Holds the tape as worn as it is. The loop plays on and nothing wears it.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.hold value=1"
+  },
+  "tapeWarren.always": {
+   "about": "Sets whether the tape goes round while the song is stopped.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.always value=0"
+  },
+  "tapeWarren.lock": {
+   "about": "Sets how the length of the next loop is chosen.",
+   "args": {
+    "value": "`\"BARS\"` for a length in bars that follows the tempo, or `\"FREE\"` for a length in seconds."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.lock value=\"FREE\"\ntapeWarren.secs value=9"
+  },
+  "tapeWarren.bars": {
+   "about": "Sets the length of the next loop in bars.",
+   "args": {
+    "value": "The number of bars. The loop is 240 seconds at most."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.bars value=2"
+  },
+  "tapeWarren.secs": {
+   "about": "Sets the length of the next loop in seconds, when the length is free.",
+   "args": {
+    "value": "The length in seconds."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.secs value=12"
+  },
+  "tapeWarren.speed": {
+   "about": "Sets the speed of the tape. A slower tape loses more of its high notes.",
+   "args": {
+    "value": "The speed in centimetres a second."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.speed value=9.5"
+  },
+  "tapeWarren.cut": {
+   "about": "Sets how long the ends of the next loop fade into each other.",
+   "args": {
+    "value": "The length in seconds. A long one suits a held chord and a short one suits a beat."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.cut value=1.5"
+  },
+  "tapeWarren.level": {
+   "about": "Sets how loud the tape is in the song.",
+   "args": {
+    "value": "The level."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.level value=70"
+  },
+  "tapeWarren.hiss": {
+   "about": "Sets the level of the noise of the tape.",
+   "args": {
+    "value": "The level."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.hiss value=40"
+  },
+  "tapeWarren.feed": {
+   "about": "Sets how much of what the heads play goes back to a record head.",
+   "args": {
+    "value": "The amount."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.feed value=35"
+  },
+  "tapeWarren.keep": {
+   "about": "Sets how much of the old sound a record head leaves under the new.",
+   "args": {
+    "value": "The amount."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.keep value=88"
+  },
+  "tapeWarren.seed": {
+   "about": "Chooses the tape. Each number is weak in other places.",
+   "args": {
+    "value": "Any number from 0 to 65535."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.seed value=12"
+  },
+  "tapeWarren.arm": {
+   "about": "Makes the song record the loop itself, each time it passes a bar.",
+   "args": {
+    "value": "The bar, counted from 0. Use -1 to record by hand."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.arm value=0"
+  },
+  "tapeWarren.from": {
+   "about": "Chooses what the tape records.",
+   "args": {
+    "value": "The track, counted from 0. Use -1 for the whole song and -2 for nothing."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.from value=0"
+  },
+  "tapeWarren.send": {
+   "about": "Sets how much of the tape goes to one of the three effects of the song.",
+   "args": {
+    "slot": "The effect, from 0 to 2.",
+    "value": "The amount."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.send slot=0 value=40"
+  },
+  "tapeWarren.headKind": {
+   "about": "Sets what a head does.",
+   "args": {
+    "k": "The head, counted from 0. There are 4.",
+    "value": "`\"PLAY\"` hears the tape, `\"RECORD\"` writes on it and `\"ERASE\"` wipes it. `\"LOSS\"` plays only what was lost since the play head before it. `\"OFF\"` lifts the head."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.headKind k=3 value=\"LOSS\""
+  },
+  "tapeWarren.headAt": {
+   "about": "Moves a head along the tape. A head that plays bends in pitch as it moves.",
+   "args": {
+    "k": "The head, counted from 0. There are 4.",
+    "value": "The place, from 0 to 1 round the loop."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.headAt k=0 value=0.5"
+  },
+  "tapeWarren.headLevel": {
+   "about": "Sets how loud a head is, or how hard it writes or wipes.",
+   "args": {
+    "k": "The head, counted from 0. There are 4.",
+    "value": "The level."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.headLevel k=0 value=60"
+  },
+  "tapeWarren.headPan": {
+   "about": "Sets where a head is heard from left to right.",
+   "args": {
+    "k": "The head, counted from 0. There are 4.",
+    "value": "The place. Negative values are left."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.headPan k=1 value=-40"
+  },
+  "tapeWarren.add": {
+   "about": "Puts a post, a log or a magnet on the page. There is room for 16.",
+   "args": {
+    "kind": "`\"POST\"`, `\"PINE\"`, `\"BIRCH\"`, `\"OAK\"` or `\"MAGNET\"`.",
+    "x": "The place across the page, from -84 to 84.",
+    "y": "The place down the page, from -40 to 40.",
+    "at": "The place round the loop, from 0 to 1, in place of `x` and `y`."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.add kind=\"BIRCH\" x=50 y=0",
+   "see": [
+    "tapeWarren.move",
+    "tapeWarren.take"
+   ]
+  },
+  "tapeWarren.take": {
+   "about": "Takes a thing off the page. Two posts or logs must stay to hold the tape.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.take k=0"
+  },
+  "tapeWarren.move": {
+   "about": "Moves a post or a log. The tape finds its way round it.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "x": "The place across the page, from -84 to 84.",
+    "y": "The place down the page, from -40 to 40."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.move k=1 x=10 y=-26"
+  },
+  "tapeWarren.size": {
+   "about": "Sets how thick a post or a log is. The tape goes round it, so the loop on the page changes.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The size, from 2.5 to 13."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.size k=1 value=8"
+  },
+  "tapeWarren.wood": {
+   "about": "Changes the wood of a log. Pine has broad plates, birch is smooth with sharp lines and oak has close ridges.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "`\"PINE\"`, `\"BIRCH\"` or `\"OAK\"`."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.wood k=1 value=\"OAK\""
+  },
+  "tapeWarren.press": {
+   "about": "Sets how hard a log leans on the tape.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The pressure."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.press k=1 value=80"
+  },
+  "tapeWarren.rough": {
+   "about": "Sets how sharp the bark of a log is.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The amount."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.rough k=1 value=30"
+  },
+  "tapeWarren.turn": {
+   "about": "Turns a log by hand, so other bark meets the tape.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The angle."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.turn k=1 value=90"
+  },
+  "tapeWarren.spin": {
+   "about": "Sets how fast a log turns.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The speed in turns a minute. Negative values turn it the other way."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"BARK\"\ntapeWarren.spin k=1 value=-2"
+  },
+  "tapeWarren.strength": {
+   "about": "Sets how strong a magnet is.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The strength."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"PENDULUM\"\ntapeWarren.strength k=3 value=60"
+  },
+  "tapeWarren.dist": {
+   "about": "Sets how far over the tape a magnet hangs.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The distance in centimetres."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"PENDULUM\"\ntapeWarren.dist k=3 value=2"
+  },
+  "tapeWarren.period": {
+   "about": "Sets how long one swing of a magnet takes.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The time in seconds."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"PENDULUM\"\ntapeWarren.period k=3 value=5"
+  },
+  "tapeWarren.swing": {
+   "about": "Sets how far a magnet swings to each side.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The distance in centimetres."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"PENDULUM\"\ntapeWarren.swing k=3 value=3"
+  },
+  "tapeWarren.magnetAt": {
+   "about": "Moves a magnet along the tape.",
+   "args": {
+    "k": "The thing on the page, counted from 0 in the order the tape passes.",
+    "value": "The place, from 0 to 1 round the loop."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the song's Tape Warren",
+   "example": "tapeWarren.use value=\"PENDULUM\"\ntapeWarren.magnetAt k=3 value=0.4"
+  },
+  "tapeWarren.chord": {
+   "about": "Plays a wide chord in the key of the song and records it on the tape.",
+   "args": {
+    "value": "The sound: `\"PAD\"`, `\"CHOIR\"`, `\"REEDS\"` or `\"ANALOG\"`."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the tape",
+   "why": "It plays the sound on a second engine, which a script run without a page does not have.",
+   "see": [
+    "tapeWarren.drone",
+    "tapeWarren.record"
+   ]
+  },
+  "tapeWarren.drone": {
+   "about": "Records one of the drones of the Drone Lab on the tape.",
+   "args": {
+    "value": "The name of the drone, such as `\"cab55\"`."
+   },
+   "needs": "a Tape Warren in the song, from `tapeWarren.use`",
+   "changes": "the tape",
+   "why": "It plays the sound on a second engine, which a script run without a page does not have.",
+   "see": [
+    "tapeWarren.chord"
    ]
   }
  }

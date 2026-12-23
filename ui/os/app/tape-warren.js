@@ -4,10 +4,11 @@
 // log finds the tape's way round them again. No drawing: the page is ui/tape-warren.js.
 (function () {
 'use strict';
-const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, Host = window.S88Host;
+const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;
 const Path = /** @type {any} */ (window).S88TapePath, Schema = window.S88Schema;
 const HEADS = 4, THINGS = 16, KINDS = ['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], STANDS = ['POST', 'PINE', 'BIRCH', 'OAK', 'MAGNET'], BARKS = ['PINE', 'BIRCH', 'OAK'];
-const words = (/** @type {string} */ w) => w[0] + w.slice(1).toLowerCase();
+/** choices a script gives by name @param {string[]} l */
+const named = l => l.map(x => ({ label: x, value: x }));
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = O.clone, r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
 
@@ -50,7 +51,7 @@ const build = (t, was) => {
   let things = settle(settle(t.things.map((/** @type {any} */ x, /** @type {number} */ i) => ({ press: 50, rough: 50, turn: 0, spin: 0, ...x, at: i / t.things.length }))));
   const path = Path.solve(things), at = (/** @type {any} */ x) => Math.round(Path.nearest(path, x.x, x.y).s * 1e5) / 1e5;
   things = things.map((/** @type {any} */ x) => { if (x.kind !== 'MAGNET') return x; const { x: _x, y: _y, ...m } = x; return { ...m, at: at(x) }; });
-  return { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', bars: 4, secs: 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...t.set, bars: (t.set.bars || 4) * slow, sends: toHall(t.set.sends || [0, 0, 0]),
+  return { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', secs: 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...t.set, bars: (t.set.bars || 4) * slow, sends: toHall(t.set.sends || [0, 0, 0]),
     ...(was ? { from: was.from, arm: was.arm, ...(was.tape ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id, heads: t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: at(h), level: h.level, pan: h.pan })), things };
 };
 A.tapeWarrens = TABLES; A.tapeBuild = build;
@@ -118,7 +119,7 @@ C.defs('tapeWarren', [
     id: 'tapeWarren.' + key, args: { value: 'int?' }, label, icon, tip, writes: ['tapeWarren'], when: open, whyNot: NONE, on: (/** @type {CommandCtx} */ c) => !!table(c.s)?.[key], gen: () => ({}),
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [O.set(['tapeWarren', key], a.value == null ? (table(c.s)[key] ? 0 : 1) : a.value ? 1 : 0)] })),
   { id: 'tapeWarren.lock', args: { value: 'str' }, label: 'LENGTH BY', noIcon: 'a choice', tip: 'BARS keeps the loop to the song and follows its tempo. FREE is a length of tape, by its speed', writes: ['tapeWarren'], when: open, whyNot: NONE,
-    opts: () => ['BARS', 'FREE'], get: c => (table(c.s)?.lock === 'FREE' ? 1 : 0), gen: (_c, r) => ({ value: ['BARS', 'FREE'][rnd(r, 2)] }), run: (_c, a) => [O.set(['tapeWarren', 'lock'], a.value === 'FREE' ? 'FREE' : 'BARS')] },
+    opts: () => named(['BARS', 'FREE']), get: c => table(c.s)?.lock || 'BARS', gen: (_c, r) => ({ value: ['BARS', 'FREE'][rnd(r, 2)] }), run: (_c, a) => [O.set(['tapeWarren', 'lock'], a.value === 'FREE' ? 'FREE' : 'BARS')] },
   value('bars', 'BARS', 'How many bars the next loop is', { step: 1 }),
   value('secs', 'SECONDS', 'How long the next loop is', { step: 0.1, fmt: (/** @type {number} */ v) => v + ' s' }),
   value('speed', 'SPEED', 'How fast the tape runs. A slower tape loses more of its top, and a loop by length turns slower and lower', { step: 0.01, fmt: (/** @type {number} */ v) => r1(v) + ' cm/s' }),
@@ -138,7 +139,7 @@ C.defs('tapeWarren', [
 
   // ---- the heads
   { id: 'tapeWarren.headKind', args: { k: 'int', value: 'str' }, label: 'HEAD', noIcon: 'a choice', tip: 'PLAY hears the tape. RECORD writes on it, ERASE wipes it. LOSS plays only what was lost since the play head before it', writes: ['tapeWarren'], when: (c, a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',
-    opts: () => KINDS, get: (c, a) => Math.max(0, KINDS.indexOf(table(c.s)?.heads[a.k]?.kind)), gen: (_c, r) => ({ k: rnd(r, HEADS), value: KINDS[rnd(r, 5)] }), run: (_c, a) => (KINDS.includes(a.value) ? [O.set(['tapeWarren', 'heads', a.k, 'kind'], a.value)] : null) },
+    opts: () => named(KINDS), get: (c, a) => table(c.s)?.heads[a.k]?.kind || 'OFF', gen: (_c, r) => ({ k: rnd(r, HEADS), value: KINDS[rnd(r, 5)] }), run: (_c, a) => (KINDS.includes(a.value) ? [O.set(['tapeWarren', 'heads', a.k, 'kind'], a.value)] : null) },
   headValue('headAt', 'at', 'PLACE', 'How far round the loop the head stands: its delay. Moving it bends the pitch', { step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e5) / 1e5 }),
   headValue('headLevel', 'level', 'HEAD LEVEL', 'How loud this head is, or how hard it writes or wipes', { fmt: pct }),
   headValue('headPan', 'pan', 'PAN', 'Where the head is heard, left to right', { fmt: C.fmt.pan }),
@@ -167,8 +168,8 @@ C.defs('tapeWarren', [
   { id: 'tapeWarren.size', args: { k: 'int', value: 'num' }, label: 'SIZE', noIcon: 'a value', tip: 'How thick it is. The tape goes round it, so what is further along comes later', writes: ['tapeWarren'], when: (c, a) => Path.wraps(at(c, a)), whyNot: 'Choose a post or a log', range: { min: 2.5, max: 13, step: 0.1, def: 6 },
     get: (c, a) => Path.radius(at(c, a) || {}), gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, value: 3 + rnd(r, 8) } : null; },
     run: (c, a) => { const things = clone(table(c.s).things); things[a.k].r = r1(clamp(a.value, 2.5, 13)); return put(c, things); } },
-  { id: 'tapeWarren.wood', args: { k: 'int', value: 'str' }, label: 'WOOD', noIcon: 'a choice', tip: 'Pine is broad plates and deep cracks. Birch is smooth with a few sharp lines. Oak is close ridges', writes: ['tapeWarren'], when: (c, a) => BARKS.includes(at(c, a)?.kind), whyNot: 'Choose a log', opts: () => BARKS,
-    get: (c, a) => Math.max(0, BARKS.indexOf(at(c, a)?.kind)), gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => BARKS.includes(t.kind)); return k >= 0 ? { k, value: BARKS[rnd(r, 3)] } : null; },
+  { id: 'tapeWarren.wood', args: { k: 'int', value: 'str' }, label: 'WOOD', noIcon: 'a choice', tip: 'Pine is broad plates and deep cracks. Birch is smooth with a few sharp lines. Oak is close ridges', writes: ['tapeWarren'], when: (c, a) => BARKS.includes(at(c, a)?.kind), whyNot: 'Choose a log', opts: () => named(BARKS),
+    get: (c, a) => at(c, a)?.kind || '', gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => BARKS.includes(t.kind)); return k >= 0 ? { k, value: BARKS[rnd(r, 3)] } : null; },
     run: (c, a) => { if (!BARKS.includes(a.value)) return null; const things = clone(table(c.s).things); things[a.k].kind = a.value; return put(c, things); } },
   thingValue('press', 'PRESS', 'How hard the log leans on the tape', BARKS, { fmt: pct }),
   thingValue('rough', 'ROUGH', 'How sharp the bark is', BARKS, { fmt: pct }),

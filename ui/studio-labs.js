@@ -863,7 +863,7 @@ function mountStudioStage(container, appId, host) {
     root.S88StudioRunner.mountRoom(container, (host && host.getActiveRoom) ? host.getActiveRoom() : {}, host);
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
-  else if (id === 'tape-warren') root.S88TapeWarren.mount(container, host); // (ui/tape-warren.js)
+  else if (id === 'tape-warren') root.S88TapeWarren.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-warren.js)
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);

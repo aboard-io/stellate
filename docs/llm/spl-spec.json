@@ -7726,6 +7726,75 @@
     "tape.wear": [
       "value"
     ],
+    "tapeWarren.add": [
+      "kind",
+      "x",
+      "y",
+      "at",
+      "value"
+    ],
+    "tapeWarren.again": [
+      "value"
+    ],
+    "tapeWarren.arm": [
+      "value"
+    ],
+    "tapeWarren.chord": [
+      "value"
+    ],
+    "tapeWarren.clear": [
+      "value"
+    ],
+    "tapeWarren.drone": [
+      "value"
+    ],
+    "tapeWarren.dub": [
+      "value"
+    ],
+    "tapeWarren.erase": [
+      "value"
+    ],
+    "tapeWarren.from": [
+      "value"
+    ],
+    "tapeWarren.headKind": [
+      "k",
+      "value"
+    ],
+    "tapeWarren.lock": [
+      "value"
+    ],
+    "tapeWarren.move": [
+      "k",
+      "x",
+      "y",
+      "value"
+    ],
+    "tapeWarren.record": [
+      "value"
+    ],
+    "tapeWarren.remove": [
+      "value"
+    ],
+    "tapeWarren.send": [
+      "slot",
+      "value"
+    ],
+    "tapeWarren.size": [
+      "k",
+      "value"
+    ],
+    "tapeWarren.take": [
+      "k",
+      "value"
+    ],
+    "tapeWarren.use": [
+      "value"
+    ],
+    "tapeWarren.wood": [
+      "k",
+      "value"
+    ],
     "text.type": [
       "value"
     ],

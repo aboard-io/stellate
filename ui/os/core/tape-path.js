@@ -20,7 +20,7 @@ const radius = (/** @type {any} */ t) => t.r || SIZE[t.kind] || 2;
 /** @param {any[]} things @returns {any} */
 function solve(things) {
   const on = things.map((t, k) => ({ t, k })).filter(e => wraps(e.t)).sort((a, b) => (a.t.at || 0) - (b.t.at || 0) || a.k - b.k);
-  const n = on.length, at = things.map(t => (t && t.at) || 0), side = things.map(t => (t && t.side < 0 ? -1 : 1));
+  const n = on.length, at = things.map(t => (t && t.at) || 0), side = /** @type {number[]} */ (things.map(t => (t && t.side < 0 ? -1 : 1)));
   if (n < 2) { // (one thing alone holds no loop: a round one, so there is always something to draw)
     const r = 30, parts = [{ arc: true, k: -1, cx: 0, cy: 0, r, a: -Math.PI / 2, turn: TAU, from: 0, len: TAU * r }];
     return { length: TAU * r, parts, at, side, touch: things.map(() => false) };

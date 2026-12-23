@@ -2,14 +2,15 @@
 
 <!-- reference -->
 
-These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.
+These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Warren.
 
-There are four groups of commands here.
+There are five groups of commands here.
 
 - `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.
 - `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.
 - `dj`: two decks, A and B, that each play a whole song, with a mixer between them.
 - `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name="tape"`. Only `tape.grab` works without it.
+- `tapeWarren`: a loop of tape that runs over bark and past a magnet, with four heads. It is in the song. Put one there first with `tapeWarren.use`.
 
 The argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.
 
@@ -81,6 +82,50 @@ Table: Commands on this page
 | [`tape.speed`](#tape-speed) | Sets the speed of the tape. |
 | [`tape.tool`](#tape-tool) | Chooses what a drag on the tape does. |
 | [`tape.wear`](#tape-wear) | Sets how worn the tape is. |
+| [`tapeWarren.add`](#tapewarren-add) | Puts a post, a log or a magnet on the page. |
+| [`tapeWarren.again`](#tapewarren-again) | Puts the recording back as it was before it wore. |
+| [`tapeWarren.always`](#tapewarren-always) | Sets whether the tape goes round while the song is stopped. |
+| [`tapeWarren.arm`](#tapewarren-arm) | Makes the song record the loop itself, each time it passes a bar. |
+| [`tapeWarren.bars`](#tapewarren-bars) | Sets the length of the next loop in bars. |
+| [`tapeWarren.chord`](#tapewarren-chord) | Plays a wide chord in the key of the song and records it on the tape. |
+| [`tapeWarren.clear`](#tapewarren-clear) | Takes the tape off, so the page is ready for a new loop. |
+| [`tapeWarren.cut`](#tapewarren-cut) | Sets how long the ends of the next loop fade into each other. |
+| [`tapeWarren.dist`](#tapewarren-dist) | Sets how far over the tape a magnet hangs. |
+| [`tapeWarren.drone`](#tapewarren-drone) | Records one of the drones of the Drone Lab on the tape. |
+| [`tapeWarren.dub`](#tapewarren-dub) | Records on top of the loop until you run it again. |
+| [`tapeWarren.erase`](#tapewarren-erase) | Erases the sound and leaves the tape as worn as it is. |
+| [`tapeWarren.feed`](#tapewarren-feed) | Sets how much of what the heads play goes back to a record head. |
+| [`tapeWarren.from`](#tapewarren-from) | Chooses what the tape records. |
+| [`tapeWarren.headAt`](#tapewarren-headat) | Moves a head along the tape. |
+| [`tapeWarren.headKind`](#tapewarren-headkind) | Sets what a head does. |
+| [`tapeWarren.headLevel`](#tapewarren-headlevel) | Sets how loud a head is, or how hard it writes or wipes. |
+| [`tapeWarren.headPan`](#tapewarren-headpan) | Sets where a head is heard from left to right. |
+| [`tapeWarren.hiss`](#tapewarren-hiss) | Sets the level of the noise of the tape. |
+| [`tapeWarren.hold`](#tapewarren-hold) | Holds the tape as worn as it is. |
+| [`tapeWarren.keep`](#tapewarren-keep) | Sets how much of the old sound a record head leaves under the new. |
+| [`tapeWarren.level`](#tapewarren-level) | Sets how loud the tape is in the song. |
+| [`tapeWarren.lock`](#tapewarren-lock) | Sets how the length of the next loop is chosen. |
+| [`tapeWarren.magnetAt`](#tapewarren-magnetat) | Moves a magnet along the tape. |
+| [`tapeWarren.move`](#tapewarren-move) | Moves a post or a log. |
+| [`tapeWarren.on`](#tapewarren-on) | Turns the Tape Warren on or off. |
+| [`tapeWarren.period`](#tapewarren-period) | Sets how long one swing of a magnet takes. |
+| [`tapeWarren.press`](#tapewarren-press) | Sets how hard a log leans on the tape. |
+| [`tapeWarren.record`](#tapewarren-record) | Records a new loop on the tape, from the next bar. |
+| [`tapeWarren.remove`](#tapewarren-remove) | Takes the Tape Warren and its tape out of the song. |
+| [`tapeWarren.rough`](#tapewarren-rough) | Sets how sharp the bark of a log is. |
+| [`tapeWarren.run`](#tapewarren-run) | Starts or stops the tape. |
+| [`tapeWarren.secs`](#tapewarren-secs) | Sets the length of the next loop in seconds, when the length is free. |
+| [`tapeWarren.seed`](#tapewarren-seed) | Chooses the tape. |
+| [`tapeWarren.send`](#tapewarren-send) | Sets how much of the tape goes to one of the three effects of the song. |
+| [`tapeWarren.size`](#tapewarren-size) | Sets how thick a post or a log is. |
+| [`tapeWarren.speed`](#tapewarren-speed) | Sets the speed of the tape. |
+| [`tapeWarren.spin`](#tapewarren-spin) | Sets how fast a log turns. |
+| [`tapeWarren.strength`](#tapewarren-strength) | Sets how strong a magnet is. |
+| [`tapeWarren.swing`](#tapewarren-swing) | Sets how far a magnet swings to each side. |
+| [`tapeWarren.take`](#tapewarren-take) | Takes a thing off the page. |
+| [`tapeWarren.turn`](#tapewarren-turn) | Turns a log by hand, so other bark meets the tape. |
+| [`tapeWarren.use`](#tapewarren-use) | Puts a Tape Warren in the song, set out as one of the starting pages. |
+| [`tapeWarren.wood`](#tapewarren-wood) | Changes the wood of a log. |
 
 ## dj.blendGo
 
@@ -1528,6 +1573,1136 @@ tape.wear value=0.7
 The song does not change.
 
 See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`loss.set`](cmd-loop.md#loss-set), [Ageing and loss](../aging.md).
+
+## tapeWarren.add
+
+```text
+tapeWarren.add kind=TEXT [x=NUMBER] [y=NUMBER] [at=NUMBER]
+```
+
+Puts a post, a log or a magnet on the page. There is room for 16.
+
+Table: Arguments of tapeWarren.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | Yes |  |  | `"POST"`, `"PINE"`, `"BIRCH"`, `"OAK"` or `"MAGNET"`. |
+| `x` | number | No |  |  | The place across the page, from -84 to 84. |
+| `y` | number | No |  |  | The place down the page, from -40 to 40. |
+| `at` | number | No |  |  | The place round the loop, from 0 to 1, in place of `x` and `y`. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.add kind="BIRCH" x=50 y=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.move`](cmd-loop.md#tapewarren-move), [`tapeWarren.take`](cmd-loop.md#tapewarren-take).
+
+## tapeWarren.again
+
+```text
+tapeWarren.again
+```
+
+Puts the recording back as it was before it wore.
+
+Needs: a loop on the tape, from `tapeWarren.record`. Changes: the tape.
+
+This command has no example here. It needs a loop on the tape, and recording takes real time.
+
+See also: [`tapeWarren.add`](cmd-loop.md#tapewarren-add), [`tapeWarren.always`](cmd-loop.md#tapewarren-always), [`tapeWarren.arm`](cmd-loop.md#tapewarren-arm).
+
+## tapeWarren.always
+
+```text
+tapeWarren.always [value=WHOLE]
+```
+
+Sets whether the tape goes round while the song is stopped.
+
+Table: Arguments of tapeWarren.always
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.always value=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.add`](cmd-loop.md#tapewarren-add), [`tapeWarren.again`](cmd-loop.md#tapewarren-again), [`tapeWarren.arm`](cmd-loop.md#tapewarren-arm), [`tapeWarren.bars`](cmd-loop.md#tapewarren-bars).
+
+## tapeWarren.arm
+
+```text
+tapeWarren.arm value=NUMBER
+```
+
+Makes the song record the loop itself, each time it passes a bar.
+
+Table: Arguments of tapeWarren.arm
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | The bar, counted from 0. Use -1 to record by hand. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.arm value=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.again`](cmd-loop.md#tapewarren-again), [`tapeWarren.always`](cmd-loop.md#tapewarren-always), [`tapeWarren.bars`](cmd-loop.md#tapewarren-bars), [`tapeWarren.chord`](cmd-loop.md#tapewarren-chord).
+
+## tapeWarren.bars
+
+```text
+tapeWarren.bars value=NUMBER
+```
+
+Sets the length of the next loop in bars.
+
+Table: Arguments of tapeWarren.bars
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0.25 to 256 | 4 | The number of bars. The loop is 240 seconds at most. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.bars value=2
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.always`](cmd-loop.md#tapewarren-always), [`tapeWarren.arm`](cmd-loop.md#tapewarren-arm), [`tapeWarren.chord`](cmd-loop.md#tapewarren-chord), [`tapeWarren.clear`](cmd-loop.md#tapewarren-clear).
+
+## tapeWarren.chord
+
+```text
+tapeWarren.chord [value=TEXT]
+```
+
+Plays a wide chord in the key of the song and records it on the tape.
+
+Table: Arguments of tapeWarren.chord
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The sound: `"PAD"`, `"CHOIR"`, `"REEDS"` or `"ANALOG"`. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the tape.
+
+This command has no example here. It plays the sound on a second engine, which a script run without a page does not have.
+
+See also: [`tapeWarren.drone`](cmd-loop.md#tapewarren-drone), [`tapeWarren.record`](cmd-loop.md#tapewarren-record).
+
+## tapeWarren.clear
+
+```text
+tapeWarren.clear
+```
+
+Takes the tape off, so the page is ready for a new loop.
+
+Needs: a loop on the tape, from `tapeWarren.record`. Changes: the song's Tape Warren.
+
+This command has no example here. It needs a loop on the tape, and recording takes real time.
+
+See also: [`tapeWarren.bars`](cmd-loop.md#tapewarren-bars), [`tapeWarren.chord`](cmd-loop.md#tapewarren-chord), [`tapeWarren.cut`](cmd-loop.md#tapewarren-cut), [`tapeWarren.dist`](cmd-loop.md#tapewarren-dist).
+
+## tapeWarren.cut
+
+```text
+tapeWarren.cut value=NUMBER
+```
+
+Sets how long the ends of the next loop fade into each other.
+
+Table: Arguments of tapeWarren.cut
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0.005 to 2 | 0.03 | The length in seconds. A long one suits a held chord and a short one suits a beat. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.cut value=1.5
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.chord`](cmd-loop.md#tapewarren-chord), [`tapeWarren.clear`](cmd-loop.md#tapewarren-clear), [`tapeWarren.dist`](cmd-loop.md#tapewarren-dist), [`tapeWarren.drone`](cmd-loop.md#tapewarren-drone).
+
+## tapeWarren.dist
+
+```text
+tapeWarren.dist k=WHOLE value=NUMBER
+```
+
+Sets how far over the tape a magnet hangs.
+
+Table: Arguments of tapeWarren.dist
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0.2 to 8 |  | The distance in centimetres. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="PENDULUM"
+tapeWarren.dist k=3 value=2
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.clear`](cmd-loop.md#tapewarren-clear), [`tapeWarren.cut`](cmd-loop.md#tapewarren-cut), [`tapeWarren.drone`](cmd-loop.md#tapewarren-drone), [`tapeWarren.dub`](cmd-loop.md#tapewarren-dub).
+
+## tapeWarren.drone
+
+```text
+tapeWarren.drone [value=TEXT]
+```
+
+Records one of the drones of the Drone Lab on the tape.
+
+Table: Arguments of tapeWarren.drone
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The name of the drone, such as `"cab55"`. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the tape.
+
+This command has no example here. It plays the sound on a second engine, which a script run without a page does not have.
+
+See also: [`tapeWarren.chord`](cmd-loop.md#tapewarren-chord).
+
+## tapeWarren.dub
+
+```text
+tapeWarren.dub
+```
+
+Records on top of the loop until you run it again.
+
+Needs: a loop on the tape, from `tapeWarren.record`. Changes: the tape.
+
+This command has no example here. It needs a loop on the tape, and recording takes real time.
+
+See also: [`tapeWarren.dist`](cmd-loop.md#tapewarren-dist), [`tapeWarren.drone`](cmd-loop.md#tapewarren-drone), [`tapeWarren.erase`](cmd-loop.md#tapewarren-erase), [`tapeWarren.feed`](cmd-loop.md#tapewarren-feed).
+
+## tapeWarren.erase
+
+```text
+tapeWarren.erase
+```
+
+Erases the sound and leaves the tape as worn as it is. `tapeWarren.again` brings the recording back.
+
+Needs: a loop on the tape, from `tapeWarren.record`. Changes: the tape.
+
+This command has no example here. It needs a loop on the tape, and recording takes real time.
+
+See also: [`tapeWarren.drone`](cmd-loop.md#tapewarren-drone), [`tapeWarren.dub`](cmd-loop.md#tapewarren-dub), [`tapeWarren.feed`](cmd-loop.md#tapewarren-feed), [`tapeWarren.from`](cmd-loop.md#tapewarren-from).
+
+## tapeWarren.feed
+
+```text
+tapeWarren.feed value=NUMBER
+```
+
+Sets how much of what the heads play goes back to a record head.
+
+Table: Arguments of tapeWarren.feed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 0 | The amount. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.feed value=35
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.dub`](cmd-loop.md#tapewarren-dub), [`tapeWarren.erase`](cmd-loop.md#tapewarren-erase), [`tapeWarren.from`](cmd-loop.md#tapewarren-from), [`tapeWarren.headAt`](cmd-loop.md#tapewarren-headat).
+
+## tapeWarren.from
+
+```text
+tapeWarren.from value=WHOLE
+```
+
+Chooses what the tape records.
+
+Table: Arguments of tapeWarren.from
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The track, counted from 0. Use -1 for the whole song and -2 for nothing. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.from value=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.erase`](cmd-loop.md#tapewarren-erase), [`tapeWarren.feed`](cmd-loop.md#tapewarren-feed), [`tapeWarren.headAt`](cmd-loop.md#tapewarren-headat), [`tapeWarren.headKind`](cmd-loop.md#tapewarren-headkind).
+
+## tapeWarren.headAt
+
+```text
+tapeWarren.headAt k=WHOLE value=NUMBER
+```
+
+Moves a head along the tape. A head that plays bends in pitch as it moves.
+
+Table: Arguments of tapeWarren.headAt
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.headAt k=0 value=0.5
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.feed`](cmd-loop.md#tapewarren-feed), [`tapeWarren.from`](cmd-loop.md#tapewarren-from), [`tapeWarren.headKind`](cmd-loop.md#tapewarren-headkind), [`tapeWarren.headLevel`](cmd-loop.md#tapewarren-headlevel).
+
+## tapeWarren.headKind
+
+```text
+tapeWarren.headKind k=WHOLE value=TEXT
+```
+
+Sets what a head does.
+
+Table: Arguments of tapeWarren.headKind
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `value` | string | Yes |  |  | `"PLAY"` hears the tape, `"RECORD"` writes on it and `"ERASE"` wipes it. `"LOSS"` plays only what was lost since the play head before it. `"OFF"` lifts the head. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.headKind k=3 value="LOSS"
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.from`](cmd-loop.md#tapewarren-from), [`tapeWarren.headAt`](cmd-loop.md#tapewarren-headat), [`tapeWarren.headLevel`](cmd-loop.md#tapewarren-headlevel), [`tapeWarren.headPan`](cmd-loop.md#tapewarren-headpan).
+
+## tapeWarren.headLevel
+
+```text
+tapeWarren.headLevel k=WHOLE value=NUMBER
+```
+
+Sets how loud a head is, or how hard it writes or wipes.
+
+Table: Arguments of tapeWarren.headLevel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `value` | number | Yes | 0 to 100 |  | The level. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.headLevel k=0 value=60
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.headAt`](cmd-loop.md#tapewarren-headat), [`tapeWarren.headKind`](cmd-loop.md#tapewarren-headkind), [`tapeWarren.headPan`](cmd-loop.md#tapewarren-headpan), [`tapeWarren.hiss`](cmd-loop.md#tapewarren-hiss).
+
+## tapeWarren.headPan
+
+```text
+tapeWarren.headPan k=WHOLE value=NUMBER
+```
+
+Sets where a head is heard from left to right.
+
+Table: Arguments of tapeWarren.headPan
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `value` | number | Yes | -100 to 100 |  | The place. Negative values are left. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.headPan k=1 value=-40
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.headKind`](cmd-loop.md#tapewarren-headkind), [`tapeWarren.headLevel`](cmd-loop.md#tapewarren-headlevel), [`tapeWarren.hiss`](cmd-loop.md#tapewarren-hiss), [`tapeWarren.hold`](cmd-loop.md#tapewarren-hold).
+
+## tapeWarren.hiss
+
+```text
+tapeWarren.hiss value=NUMBER
+```
+
+Sets the level of the noise of the tape.
+
+Table: Arguments of tapeWarren.hiss
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 20 | The level. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.hiss value=40
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.headLevel`](cmd-loop.md#tapewarren-headlevel), [`tapeWarren.headPan`](cmd-loop.md#tapewarren-headpan), [`tapeWarren.hold`](cmd-loop.md#tapewarren-hold), [`tapeWarren.keep`](cmd-loop.md#tapewarren-keep).
+
+## tapeWarren.hold
+
+```text
+tapeWarren.hold [value=WHOLE]
+```
+
+Holds the tape as worn as it is. The loop plays on and nothing wears it.
+
+Table: Arguments of tapeWarren.hold
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.hold value=1
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.headPan`](cmd-loop.md#tapewarren-headpan), [`tapeWarren.hiss`](cmd-loop.md#tapewarren-hiss), [`tapeWarren.keep`](cmd-loop.md#tapewarren-keep), [`tapeWarren.level`](cmd-loop.md#tapewarren-level).
+
+## tapeWarren.keep
+
+```text
+tapeWarren.keep value=NUMBER
+```
+
+Sets how much of the old sound a record head leaves under the new.
+
+Table: Arguments of tapeWarren.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 100 | The amount. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.keep value=88
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.hiss`](cmd-loop.md#tapewarren-hiss), [`tapeWarren.hold`](cmd-loop.md#tapewarren-hold), [`tapeWarren.level`](cmd-loop.md#tapewarren-level), [`tapeWarren.lock`](cmd-loop.md#tapewarren-lock).
+
+## tapeWarren.level
+
+```text
+tapeWarren.level value=NUMBER
+```
+
+Sets how loud the tape is in the song.
+
+Table: Arguments of tapeWarren.level
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 85 | The level. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.level value=70
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.hold`](cmd-loop.md#tapewarren-hold), [`tapeWarren.keep`](cmd-loop.md#tapewarren-keep), [`tapeWarren.lock`](cmd-loop.md#tapewarren-lock), [`tapeWarren.magnetAt`](cmd-loop.md#tapewarren-magnetat).
+
+## tapeWarren.lock
+
+```text
+tapeWarren.lock value=TEXT
+```
+
+Sets how the length of the next loop is chosen.
+
+Table: Arguments of tapeWarren.lock
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | `"BARS"` for a length in bars that follows the tempo, or `"FREE"` for a length in seconds. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.lock value="FREE"
+tapeWarren.secs value=9
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.keep`](cmd-loop.md#tapewarren-keep), [`tapeWarren.level`](cmd-loop.md#tapewarren-level), [`tapeWarren.magnetAt`](cmd-loop.md#tapewarren-magnetat), [`tapeWarren.move`](cmd-loop.md#tapewarren-move).
+
+## tapeWarren.magnetAt
+
+```text
+tapeWarren.magnetAt k=WHOLE value=NUMBER
+```
+
+Moves a magnet along the tape.
+
+Table: Arguments of tapeWarren.magnetAt
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="PENDULUM"
+tapeWarren.magnetAt k=3 value=0.4
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.level`](cmd-loop.md#tapewarren-level), [`tapeWarren.lock`](cmd-loop.md#tapewarren-lock), [`tapeWarren.move`](cmd-loop.md#tapewarren-move), [`tapeWarren.on`](cmd-loop.md#tapewarren-on).
+
+## tapeWarren.move
+
+```text
+tapeWarren.move k=WHOLE x=NUMBER y=NUMBER
+```
+
+Moves a post or a log. The tape finds its way round it.
+
+Table: Arguments of tapeWarren.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `x` | number | Yes |  |  | The place across the page, from -84 to 84. |
+| `y` | number | Yes |  |  | The place down the page, from -40 to 40. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.move k=1 x=10 y=-26
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.lock`](cmd-loop.md#tapewarren-lock), [`tapeWarren.magnetAt`](cmd-loop.md#tapewarren-magnetat), [`tapeWarren.on`](cmd-loop.md#tapewarren-on), [`tapeWarren.period`](cmd-loop.md#tapewarren-period).
+
+## tapeWarren.on
+
+```text
+tapeWarren.on [value=WHOLE]
+```
+
+Turns the Tape Warren on or off. Off, it is silent and the tape stands still.
+
+Table: Arguments of tapeWarren.on
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.on value=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.magnetAt`](cmd-loop.md#tapewarren-magnetat), [`tapeWarren.move`](cmd-loop.md#tapewarren-move), [`tapeWarren.period`](cmd-loop.md#tapewarren-period), [`tapeWarren.press`](cmd-loop.md#tapewarren-press).
+
+## tapeWarren.period
+
+```text
+tapeWarren.period k=WHOLE value=NUMBER
+```
+
+Sets how long one swing of a magnet takes.
+
+Table: Arguments of tapeWarren.period
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0.2 to 120 |  | The time in seconds. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="PENDULUM"
+tapeWarren.period k=3 value=5
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.move`](cmd-loop.md#tapewarren-move), [`tapeWarren.on`](cmd-loop.md#tapewarren-on), [`tapeWarren.press`](cmd-loop.md#tapewarren-press), [`tapeWarren.record`](cmd-loop.md#tapewarren-record).
+
+## tapeWarren.press
+
+```text
+tapeWarren.press k=WHOLE value=NUMBER
+```
+
+Sets how hard a log leans on the tape.
+
+Table: Arguments of tapeWarren.press
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0 to 100 |  | The pressure. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.press k=1 value=80
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.on`](cmd-loop.md#tapewarren-on), [`tapeWarren.period`](cmd-loop.md#tapewarren-period), [`tapeWarren.record`](cmd-loop.md#tapewarren-record), [`tapeWarren.remove`](cmd-loop.md#tapewarren-remove).
+
+## tapeWarren.record
+
+```text
+tapeWarren.record
+```
+
+Records a new loop on the tape, from the next bar. When the song is stopped it starts at once.
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the tape.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.bars value=2
+tapeWarren.record
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.from`](cmd-loop.md#tapewarren-from), [`tapeWarren.arm`](cmd-loop.md#tapewarren-arm).
+
+## tapeWarren.remove
+
+```text
+tapeWarren.remove
+```
+
+Takes the Tape Warren and its tape out of the song.
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.remove
+```
+
+The song does not change.
+
+See also: [`tapeWarren.press`](cmd-loop.md#tapewarren-press), [`tapeWarren.record`](cmd-loop.md#tapewarren-record), [`tapeWarren.rough`](cmd-loop.md#tapewarren-rough), [`tapeWarren.run`](cmd-loop.md#tapewarren-run).
+
+## tapeWarren.rough
+
+```text
+tapeWarren.rough k=WHOLE value=NUMBER
+```
+
+Sets how sharp the bark of a log is.
+
+Table: Arguments of tapeWarren.rough
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0 to 100 |  | The amount. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.rough k=1 value=30
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.record`](cmd-loop.md#tapewarren-record), [`tapeWarren.remove`](cmd-loop.md#tapewarren-remove), [`tapeWarren.run`](cmd-loop.md#tapewarren-run), [`tapeWarren.secs`](cmd-loop.md#tapewarren-secs).
+
+## tapeWarren.run
+
+```text
+tapeWarren.run [value=WHOLE]
+```
+
+Starts or stops the tape. It slows down and speeds up as a tape does.
+
+Table: Arguments of tapeWarren.run
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.run value=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.remove`](cmd-loop.md#tapewarren-remove), [`tapeWarren.rough`](cmd-loop.md#tapewarren-rough), [`tapeWarren.secs`](cmd-loop.md#tapewarren-secs), [`tapeWarren.seed`](cmd-loop.md#tapewarren-seed).
+
+## tapeWarren.secs
+
+```text
+tapeWarren.secs value=NUMBER
+```
+
+Sets the length of the next loop in seconds, when the length is free.
+
+Table: Arguments of tapeWarren.secs
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0.1 to 240 | 16 | The length in seconds. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.secs value=12
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.rough`](cmd-loop.md#tapewarren-rough), [`tapeWarren.run`](cmd-loop.md#tapewarren-run), [`tapeWarren.seed`](cmd-loop.md#tapewarren-seed), [`tapeWarren.send`](cmd-loop.md#tapewarren-send).
+
+## tapeWarren.seed
+
+```text
+tapeWarren.seed value=NUMBER
+```
+
+Chooses the tape. Each number is weak in other places.
+
+Table: Arguments of tapeWarren.seed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 65535 | 88 | Any number from 0 to 65535. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.seed value=12
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.run`](cmd-loop.md#tapewarren-run), [`tapeWarren.secs`](cmd-loop.md#tapewarren-secs), [`tapeWarren.send`](cmd-loop.md#tapewarren-send), [`tapeWarren.size`](cmd-loop.md#tapewarren-size).
+
+## tapeWarren.send
+
+```text
+tapeWarren.send slot=WHOLE value=NUMBER
+```
+
+Sets how much of the tape goes to one of the three effects of the song.
+
+Table: Arguments of tapeWarren.send
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The effect, from 0 to 2. |
+| `value` | number | Yes | 0 to 100 |  | The amount. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.send slot=0 value=40
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.secs`](cmd-loop.md#tapewarren-secs), [`tapeWarren.seed`](cmd-loop.md#tapewarren-seed), [`tapeWarren.size`](cmd-loop.md#tapewarren-size), [`tapeWarren.speed`](cmd-loop.md#tapewarren-speed).
+
+## tapeWarren.size
+
+```text
+tapeWarren.size k=WHOLE value=NUMBER
+```
+
+Sets how thick a post or a log is. The tape goes round it, so the loop on the page changes.
+
+Table: Arguments of tapeWarren.size
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes |  |  | The size, from 2.5 to 13. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.size k=1 value=8
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.seed`](cmd-loop.md#tapewarren-seed), [`tapeWarren.send`](cmd-loop.md#tapewarren-send), [`tapeWarren.speed`](cmd-loop.md#tapewarren-speed), [`tapeWarren.spin`](cmd-loop.md#tapewarren-spin).
+
+## tapeWarren.speed
+
+```text
+tapeWarren.speed value=NUMBER
+```
+
+Sets the speed of the tape. A slower tape loses more of its high notes.
+
+Table: Arguments of tapeWarren.speed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 2 to 80 | 19.05 | The speed in centimetres a second. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.speed value=9.5
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.send`](cmd-loop.md#tapewarren-send), [`tapeWarren.size`](cmd-loop.md#tapewarren-size), [`tapeWarren.spin`](cmd-loop.md#tapewarren-spin), [`tapeWarren.strength`](cmd-loop.md#tapewarren-strength).
+
+## tapeWarren.spin
+
+```text
+tapeWarren.spin k=WHOLE value=NUMBER
+```
+
+Sets how fast a log turns.
+
+Table: Arguments of tapeWarren.spin
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | -60 to 60 |  | The speed in turns a minute. Negative values turn it the other way. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.spin k=1 value=-2
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.size`](cmd-loop.md#tapewarren-size), [`tapeWarren.speed`](cmd-loop.md#tapewarren-speed), [`tapeWarren.strength`](cmd-loop.md#tapewarren-strength), [`tapeWarren.swing`](cmd-loop.md#tapewarren-swing).
+
+## tapeWarren.strength
+
+```text
+tapeWarren.strength k=WHOLE value=NUMBER
+```
+
+Sets how strong a magnet is.
+
+Table: Arguments of tapeWarren.strength
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0 to 100 |  | The strength. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="PENDULUM"
+tapeWarren.strength k=3 value=60
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.speed`](cmd-loop.md#tapewarren-speed), [`tapeWarren.spin`](cmd-loop.md#tapewarren-spin), [`tapeWarren.swing`](cmd-loop.md#tapewarren-swing), [`tapeWarren.take`](cmd-loop.md#tapewarren-take).
+
+## tapeWarren.swing
+
+```text
+tapeWarren.swing k=WHOLE value=NUMBER
+```
+
+Sets how far a magnet swings to each side.
+
+Table: Arguments of tapeWarren.swing
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0 to 8 |  | The distance in centimetres. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="PENDULUM"
+tapeWarren.swing k=3 value=3
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.spin`](cmd-loop.md#tapewarren-spin), [`tapeWarren.strength`](cmd-loop.md#tapewarren-strength), [`tapeWarren.take`](cmd-loop.md#tapewarren-take), [`tapeWarren.turn`](cmd-loop.md#tapewarren-turn).
+
+## tapeWarren.take
+
+```text
+tapeWarren.take k=WHOLE
+```
+
+Takes a thing off the page. Two posts or logs must stay to hold the tape.
+
+Table: Arguments of tapeWarren.take
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.take k=0
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.strength`](cmd-loop.md#tapewarren-strength), [`tapeWarren.swing`](cmd-loop.md#tapewarren-swing), [`tapeWarren.turn`](cmd-loop.md#tapewarren-turn), [`tapeWarren.use`](cmd-loop.md#tapewarren-use).
+
+## tapeWarren.turn
+
+```text
+tapeWarren.turn k=WHOLE value=NUMBER
+```
+
+Turns a log by hand, so other bark meets the tape.
+
+Table: Arguments of tapeWarren.turn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | number | Yes | 0 to 360 |  | The angle. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.turn k=1 value=90
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.swing`](cmd-loop.md#tapewarren-swing), [`tapeWarren.take`](cmd-loop.md#tapewarren-take), [`tapeWarren.use`](cmd-loop.md#tapewarren-use), [`tapeWarren.wood`](cmd-loop.md#tapewarren-wood).
+
+## tapeWarren.use
+
+```text
+tapeWarren.use [value=TEXT]
+```
+
+Puts a Tape Warren in the song, set out as one of the starting pages. A loop on the tape stays.
+
+Table: Arguments of tapeWarren.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The page: `"BARK"`, `"PENDULUM"`, `"LOST"` or `"AGAIN"`. |
+
+Needs: an open song. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="PENDULUM"
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.record`](cmd-loop.md#tapewarren-record), [`tapeWarren.chord`](cmd-loop.md#tapewarren-chord).
+
+## tapeWarren.wood
+
+```text
+tapeWarren.wood k=WHOLE value=TEXT
+```
+
+Changes the wood of a log. Pine has broad plates, birch is smooth with sharp lines and oak has close ridges.
+
+Table: Arguments of tapeWarren.wood
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the page, counted from 0 in the order the tape passes. |
+| `value` | string | Yes |  |  | `"PINE"`, `"BIRCH"` or `"OAK"`. |
+
+Needs: a Tape Warren in the song, from `tapeWarren.use`. Changes: the song's Tape Warren.
+
+```spl alone
+tapeWarren.use value="BARK"
+tapeWarren.wood k=1 value="OAK"
+```
+
+```result
+song.tapeWarren: added a map
+```
+
+See also: [`tapeWarren.turn`](cmd-loop.md#tapewarren-turn), [`tapeWarren.use`](cmd-loop.md#tapewarren-use).
 
 ## Related topics
 

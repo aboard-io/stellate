@@ -1196,6 +1196,42 @@ Table: Controls: drone lab
 | **FILTER BANK** | 0 to 100 % | Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz. |
 | **FINAL MIX** | 0 to 100 % | Sets how much of each part goes straight out. |
 
+## Tape Warren
+
+The Tape Warren is a loop of tape that runs over bark and past a magnet. Each rabbit on the page is one part of the machine.
+
+Open it at [`#/open/lab/tape-warren`](#/open/lab/tape-warren).
+
+Table: Controls: tape warren
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Page** | Button | Opens the four starting pages. The button shows the name of the page. The tape stays. |
+| **Record** | Button | Records a new loop from the next bar, or at once when the song is stopped. |
+| **Sounds** | Button | Records a chord in the key of the song, or a drone from the Drone Lab. |
+| **Turning** | Button | Stops the tape and starts it again. |
+| **Overdub** | Button | Records on top of the loop until you press it again. |
+| **Hold** | Button | Plays the loop and wears nothing. The rabbits have a rest. |
+| **Start again** | Button | Puts back the recording as it was before it wore. |
+| **Add** | Button | Puts a post, a log or a magnet on the page. |
+| **Records** | Button | Chooses what the tape records: the song, a track or nothing. |
+| **Bars** | 1 to 32 bars | Sets the length of the next loop. |
+| **Splice** | 5 ms to 2 s | Sets how long the ends of the loop fade into each other. |
+| **Level** | 0 to 100 % | Sets how loud the tape or the head is. |
+| **Hiss** | 0 to 100 % | Sets the noise of the tape. |
+| **Speed** | 4.75 to 38.1 | Sets the speed of the tape in centimetres a second. |
+| **Head** | Button | Sets what the head does: Off, Play, Record, Erase or Loss. |
+| **Place** | 0 to 100 % | Moves the head or the magnet along the tape. |
+| **Pan** | left to right | Sets where the head is heard. |
+| **Press** | 0 to 100 % | Sets how hard the log leans on the tape. |
+| **Rough** | 0 to 100 % | Sets how sharp the bark is. |
+| **Turning speed** | -10 to 10 turns a minute | Sets how fast the log turns. The knob says Turning. |
+| **Face** | 0 to 360 degrees | Turns the log by hand. |
+| **Strength** | 0 to 100 % | Sets how strong the magnet is. |
+| **Height** | 0.5 to 8 cm | Sets how far over the tape the magnet hangs. |
+| **Swing time** | 0.5 to 30 s | Sets how long one swing takes. |
+| **Swing** | 0 to 8 cm | Sets how far the magnet swings to each side. |
+
 ## Stellate 85
 
 Stellate 85 is an 8-bit studio of four tracks and four screens. The keys 1 to 4 choose the screen.
