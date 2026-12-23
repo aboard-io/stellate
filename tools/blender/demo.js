@@ -1,0 +1,97 @@
+// The demo's page (demo.html): the module as it is drawn now, in rendered parts, and as one render; the ways to turn a knob.
+(async () => {
+'use strict';
+const R = window.S88Rendered, H = window.S88HwControls, $ = s => document.querySelector(s), where = n => (window.PARTS ? window.PARTS[n] : `parts/${n}.webp`);
+const LOOKS = { Aluminium: ['#dfe3e6', '#edf0f2', '#b9bfc5'], Champagne: ['#e9dcbd', '#f4ebd5', '#c9b98f'], Ice: ['#cfe1ee', '#e2eef6', '#a3bccd'], Mint: ['#cfe6d8', '#e2f1e8', '#a2c2b0'], Rose: ['#eed6d3', '#f7e6e4', '#cdaaa6'] };
+const JOBS = ['#1f5fcc', '#d3322a', '#c2660a', '#1d8a4e', '#e08a00', '#7a3fc4', '#30343b'], BLUE = JOBS[0];
+const ask = new URLSearchParams(location.search);
+await R.load(where, JOBS);
+
+if (ask.has('bench')) { await bench(ask.get('bench'), Number(ask.get('n')) || 120); return; }
+
+// ---- the module, twice
+const held = $('#module').innerHTML, html = held.includes('<div') ? held : await (await fetch('module-1004.html')).text();
+const topOf = (side, l) => (side === 'a' ? (l ? (l - 1) * 14 : 140) : (l ? 73 + (l - 1) * 14 : 58));
+function lines(el) {
+  for (const side of ['a', 'b']) {
+    let s = el.querySelector('.mx-lines.is-' + side); if (!s) { el.insertAdjacentHTML('beforeend', `<svg class="mx-lines is-${side}" width="314" height="213" style="top:${side === 'a' ? 0 : 585}px;transform:none"></svg>`); s = el.querySelector('.mx-lines.is-' + side); }
+    s.innerHTML = R.LINES.map((c, i) => { const y = topOf(side, i + 1) + 7, at = [...el.querySelectorAll(`.is-${side} .mx-slot`)].filter(q => Number(q.dataset.mxLine) === i + 1).map(q => q.offsetLeft + 9.5); return `<g style="--l:${c}"><path class="mx-rail" d="M0,${y}H314"/>${at.length ? `<path class="mx-join" d="M${Math.min(...at)},${y}H314"/>` : ''}</g>`; }).join('');
+  }
+}
+const both = [$('#now'), $('#new')];
+for (const el of both) { el.innerHTML = html; const m = el.querySelector('.mx-mod'); m.style.width = '314px'; }
+R.dress($('#new'), BLUE); both.forEach(lines);
+$('#whole').innerHTML = `<img alt="" src="${where('module')}">`;
+const patched = [...$('#now').querySelectorAll('.hw-ctl')].map(e => Number(e.getAttribute('aria-valuenow')));
+const twin = el => both.map(b => b.querySelector(`[data-rk-node="${el.dataset.rkNode}"]`));
+const tell = (el, v) => { const u = el.dataset.hwUnit, n = Number(Number(v).toPrecision(3)); return n + (u === '%' || u === 'x' ? '' : ' ') + u; };
+const put = (el, v) => { for (const t of twin(el)) { H.updateKnobElement(t, v, tell(t, v)); if (t.dataset.hwKnob) R.follow(t); } };
+for (const b of both) H.bindControls(b, (el, v) => { put(el, v); return tell(el, v); });
+for (const b of both) b.addEventListener('click', ev => { const s = ev.target.closest('.rk-sw'); if (s) both.forEach(q => q.querySelector('.rk-sw').classList.toggle('is-on')); if (s) ev.preventDefault(); });
+for (const b of both) b.addEventListener('pointerdown', ev => {
+  const s = ev.target.closest('.mx-slot'); if (!s) return; ev.preventDefault(); const side = s.dataset.mx[0];
+  const move = e => {
+    const r = s.getBoundingClientRect(), y = (e.clientY - r.top) * 213 / r.height, l = side === 'a' ? Math.floor(y / 14) + 1 : Math.floor((y - 73) / 14) + 1, line = side === 'a' ? (l > 10 ? 0 : Math.max(1, l)) : Math.min(10, Math.max(0, l));
+    for (const q of both) { const t = q.querySelector(`[data-mx="${s.dataset.mx}"]`), i = t.querySelector('i'); t.dataset.mxLine = line; t.classList.toggle('is-on', !!line); i.textContent = line || ''; i.style.top = topOf(side, line) - (side === 'b' ? 58 : 0) + 'px'; if (line) i.style.setProperty('--l', R.LINES[line - 1]); }
+    R.seat($('#new').querySelector(`[data-mx="${s.dataset.mx}"]`)); both.forEach(lines);
+  };
+  move(ev); const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+
+// ---- the bar
+const press = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+function zoom(k) {
+  document.querySelectorAll('.scale').forEach(e => { e.style.transform = `scale(${k})`; e.classList.toggle('is-small', k < 0.6); e.classList.toggle('is-near', k * devicePixelRatio > 4); e.parentNode.style.cssText = `width:${314 * k + 40}px;height:${798 * k + 40}px`; });
+  $('#new').classList.toggle('r3-plate', true);
+}
+$('#zoom').innerHTML = [0.1, 0.25, 0.5, 1, 1.5, 2, 4, 6].map(k => `<button data-k="${k}">${k * 100}%</button>`).join('');
+$('#zoom').onclick = ev => { const k = Number(ev.target.dataset.k); if (k) { zoom(k); press($('#zoom'), ev.target); } };
+function look(name) { const [plate, head, rail] = LOOKS[name]; for (const b of both) { for (const e of [b, b.querySelector('.rk-mod')]) { e.style.setProperty('--plate', plate); e.style.setProperty('--head', head); e.style.setProperty('--line', rail); e.style.setProperty('--mx', plate); e.style.setProperty('--mx-hi', head); e.style.setProperty('--mx-lo', rail); e.style.setProperty('--mx-ink', '#14171b'); } } }
+$('#colour').innerHTML = Object.keys(LOOKS).map(k => `<button>${k}</button>`).join('');
+$('#colour').onclick = ev => { if (LOOKS[ev.target.textContent]) { look(ev.target.textContent); press($('#colour'), ev.target); } };
+$('#ends').onclick = ev => { const u = ev.target.dataset.u; if (u == null) return; [...$('#now').querySelectorAll('.hw-ctl')].forEach((e, i) => { const d = e.dataset; put(e, u === '' ? patched[i] : H.valueAt(Number(u), d.hwMin, d.hwMax, d.hwCurve)); }); };
+look('Aluminium'); press($('#colour'), $('#colour button')); zoom(1); press($('#zoom'), $('#zoom [data-k="1"]'));
+const views = [...document.querySelectorAll('.view')]; views.forEach(v => v.addEventListener('scroll', () => views.forEach(o => { if (o !== v && (Math.abs(o.scrollTop - v.scrollTop) > 1 || Math.abs(o.scrollLeft - v.scrollLeft) > 1)) { o.scrollTop = v.scrollTop; o.scrollLeft = v.scrollLeft; } })));
+
+// ---- the ways side by side
+const WAYS = [['As drawn now', 'flat colours, SVG'], ['Whole render turned', 'its light and shade turn too: the fault to avoid'], ['Strip, 128 angles at 2x', 'right, but steps, and soft when near'], ['Layers', 'still body in 8 flute steps, turning pointer, still top'], ['Shader', 'a normal map lit in WebGL']];
+const svg = '<svg class="w-svg" viewBox="0 0 34 34"><circle cx="17" cy="17" r="10" fill="#17191d" stroke="#000"/><g class="hand"><path d="M17,12V7.5" stroke="#fff" stroke-width="2"/></g><circle cx="17" cy="17" r="5.6" fill="#1f5fcc" stroke="rgba(0,0,0,.45)" stroke-width=".75"/></svg>';
+const dyed = await stripDyed();
+const cell = (i, k) => (i === 4 ? '<canvas></canvas>' : `<div class="w-at r3${k > 2 ? ' is-near' : ''}" style="transform:scale(${k})">${i === 0 ? svg : i === 3 ? R.knob(BLUE) : `<div class="w-whole w-frame" style="background-image:url(${dyed});background-size:768px 384px"></div>`}</div>`);
+$('#ways').innerHTML = WAYS.map(([n, t], i) => `<div><b>${n}</b>${t}</div>` + [1, 2, 6].map(k => `<div class="metal${k === 6 ? ' big' : ''}" data-way="${i}" data-k="${k}">${cell(i, k)}</div>`).join('')).join('');
+const shaders = await Promise.all([...document.querySelectorAll('[data-way="4"]')].map(async d => { const c = d.querySelector('canvas'), k = Number(d.dataset.k), px = Math.round(48 * k * devicePixelRatio); c.width = c.height = px; c.style.cssText = `width:${48 * k}px;height:${48 * k}px;margin:${-24 * k}px`; const s = await R.Shader(c, where); return t => s.draw([{ x: px / 2, y: px / 2, size: k * devicePixelRatio, turn: t, colour: BLUE }]); }));
+function angle(u) {
+  const t = -135 + 270 * u; $('#deg').textContent = Math.round(t) + '°'; const f = Math.round(u * 127), back = f0 => `${-(f0 % 16) * 48}px ${-Math.floor(f0 / 16) * 48}px`;
+  document.querySelectorAll('[data-way="0"] .hand').forEach(g => g.setAttribute('transform', `rotate(${t} 17 17)`));
+  document.querySelectorAll('[data-way="1"] .w-frame').forEach(e => { e.style.backgroundPosition = back(64); e.style.transform = `rotate(${t - (-135 + 270 * 64 / 127)}deg)`; });
+  document.querySelectorAll('[data-way="2"] .w-frame').forEach(e => { e.style.backgroundPosition = back(f); });
+  document.querySelectorAll('[data-way="3"] .r3-knob').forEach(e => R.turn(e, t)); shaders.forEach(d => d(t));
+}
+$('#angle').oninput = ev => angle(Number(ev.target.value)); angle(0.18);
+let going = 0; $('#spin').onchange = ev => { cancelAnimationFrame(going); if (ev.target.checked) { const go = n => { const u = 0.5 - 0.5 * Math.cos(n / 1800); $('#angle').value = u; angle(u); going = requestAnimationFrame(go); }; going = requestAnimationFrame(go); } };
+
+const plates = Object.values(LOOKS); $('#tints').innerHTML = JOBS.map((c, i) => `<div class="r3 r3-plate" style="--plate:${plates[i % 5][0]}"><div class="w-at r3 is-near">${R.knob(c)}</div></div>`).join('');
+document.querySelectorAll('#tints .r3-knob').forEach((k, i) => R.turn(k, -135 + 45 * i));
+document.documentElement.dataset.ready = '1';
+
+/** the strip's tops dyed, as the layers' are (its frames are grey there) */
+async function stripDyed() {
+  const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; }), [strip, top] = await Promise.all([load(where('knob-strip')), load(getComputedStyle($('#new')).getPropertyValue('--r3-top-1f5fcc').slice(4, -1).replace(/"/g, ''))]);
+  const c = document.createElement('canvas'); c.width = strip.width; c.height = strip.height; const g = c.getContext('2d'); g.drawImage(strip, 0, 0); g.imageSmoothingQuality = 'high'; for (let i = 0; i < 128; ++i) g.drawImage(top, (i % 16) * 96, Math.floor(i / 16) * 96, 96, 96);
+  return new Promise(ok => c.toBlob(b => ok(URL.createObjectURL(b))));
+}
+/** N knobs all turning, one way: ?bench=svg|strip|layers|shader&n=120&zoom=1 */
+async function bench(way, n) {
+  const k = Number(ask.get('zoom')) || 1, cols = 20; document.body.innerHTML = `<div id="b" class="r3${k * devicePixelRatio > 4 ? ' is-near' : ''}" style="position:relative;width:${cols * 48 * k}px;height:${Math.ceil(n / cols) * 48 * k}px;background:#dfe3e6;overflow:hidden"></div>`;
+  const box = $('#b'), at = i => [(i % cols + 0.5) * 48 * k, (Math.floor(i / cols) + 0.5) * 48 * k]; let set;
+  if (way === 'shader') { const c = document.createElement('canvas'); c.width = cols * 48 * k * devicePixelRatio; c.height = Math.ceil(n / cols) * 48 * k * devicePixelRatio; c.style.cssText = 'width:100%;height:100%'; box.append(c); const s = await R.Shader(c, where); set = f => s.draw(Array.from({ length: n }, (_, i) => ({ x: at(i)[0] * devicePixelRatio, y: at(i)[1] * devicePixelRatio, size: k * devicePixelRatio, turn: f(i), colour: BLUE }))); }
+  else {
+    box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="w-at" style="left:${at(i)[0]}px;top:${at(i)[1]}px;transform:scale(${k})">${way === 'layers' ? R.knob(JOBS[0]) : way === 'svg' ? `<svg class="w-svg" viewBox="0 0 34 34"><circle cx="17" cy="17" r="10" fill="#17191d" stroke="#000"/><path class="arc" stroke="#1f5fcc" stroke-width="2" fill="none"/><g class="hand"><path d="M17,12V7.5" stroke="#fff" stroke-width="2"/></g><circle cx="17" cy="17" r="5.6" fill="#1f5fcc"/></svg>` : `<div class="w-whole w-frame" style="background-image:url(${where('knob-strip')});background-size:768px 384px"></div>`}</div>`).join('');
+    const el = [...box.children].map(e => e.firstElementChild);
+    set = f => el.forEach((e, i) => { const t = f(i); if (way === 'layers') R.turn(e, t); else if (way === 'svg') { e.querySelector('.hand').setAttribute('transform', `rotate(${t.toFixed(1)} 17 17)`); e.querySelector('.arc').setAttribute('d', `M7.45,26.55A13.5,13.5 0 ${t > 45 ? 1 : 0} 1 ${(17 + 13.5 * Math.sin(t * Math.PI / 180)).toFixed(2)},${(17 - 13.5 * Math.cos(t * Math.PI / 180)).toFixed(2)}`); } else { const q = Math.round((t + 135) / 270 * 127); e.style.backgroundPosition = `${-(q % 16) * 48}px ${-Math.floor(q / 16) * 48}px`; } });
+  }
+  const gaps = []; let last = 0; const still = ask.has('still');
+  const go = now => { if (last) gaps.push(now - last); last = now; if (!still) set(i => 134 * Math.sin(now / 700 + i * 0.4)); requestAnimationFrame(go); }; set(i => i * 2 - 100); requestAnimationFrame(go);
+  window.BENCH = { gaps }; document.documentElement.dataset.ready = '1';
+}
+})();
