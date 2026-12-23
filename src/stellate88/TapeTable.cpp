@@ -127,7 +127,7 @@ static void joinWeights(double ab, double aa, double bb, double t, double& wa, d
     wa *= g; wb *= g;
 }
 void TapeReel::join(const float* before, long frames) {
-    const long x = std::min(frames, spliceFrames(n));
+    const long x = std::min(frames, n / 4);
     if (x < 2) return;
     const float* b = before + 2 * (frames - x);
     double ab = 0, aa = 0, bb = 0;
@@ -326,7 +326,8 @@ void TapeTable::readAt(int h, Reader& r, double w, const TableSettings& s, int b
                 for (int k = 0; k < 3; ++k) for (int ch = 0; ch < 2; ++ch) { r.v[k][ch] = r.v[k + 1][ch]; r.air[k][ch] = r.air[k + 1][ch]; }
                 r.base = wrappedI(r.base + 1, n);
                 fill(h, r, 3, wrappedI(r.base + 2, n), s, before, ghost);
-                if (!ghost && H[h].run < n - 2 * pre) ++H[h].run;
+                if (state != TS_PLAY) H[h].run = 0; // (what it hears of a tape being recorded is no measure of what is lost)
+                else if (!ghost && H[h].run < n - margin) ++H[h].run;
             }
         } else if (d < 0 && d >= -8) {
             for (; d < 0; ++d) {
@@ -381,7 +382,8 @@ void TapeTable::wear(const TableSettings& s, int k, long c) {
         const float d = std::min(ox, 0.2f * q.press * (0.15f + 0.85f * g.rough) * edge * h * p.weak[ch] * (0.3f + 2.6f * (1 - ox)));
         p.ox[ch] = ox - d < 0.004f ? 0.f : ox - d;
         T.gone += ox - p.ox[ch];
-        p.rough[ch] = std::min(28.f, p.rough[ch] + d * 9.f);
+        // what is left is scuffed as well: the top goes a little every lap, before anything has come off
+        p.rough[ch] = std::min(28.f, p.rough[ch] + d * 9.f + 5.f * q.press * g.rough * h * (0.6f + 0.4f * p.weak[ch]) * (1 - p.rough[ch] / 28.f));
         all += d;
     }
     q.took = all;
@@ -516,7 +518,7 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
             q.at = std::fabs(d) * n < 0.01 ? double(g.at) : wrapped(q.at + std::clamp(d * glide, -most, most), 1); // (moved by hand, it reads faster or slower on the way)
             const double u = wrapped(T.pos - q.at * n, n);
             stood[h][size_t(i)] = u;
-            const float want = plays ? g.level : 0, p = g.pan;
+            const float want = g.kind == TH_LOSS ? 4 * g.level : plays ? g.level : 0, p = g.pan; // (what is lost in a pass is small: 12 dB more of it)
             q.gl += (want - q.gl) * lp5;
             q.gr += (p - q.gr) * lp5;
             if (!plays || (state == TS_EMPTY && s.armAt < 0)) { q.now.base = -1; continue; }
@@ -571,16 +573,26 @@ void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, c
         if (state == TS_REC && reel && (recFrom < 0 || i >= recFrom)) {
             TapeReel& T = *reel;
             if (i == recFrom) { // (what came just before is kept: it is the splice's other half)
-                const long k = TapeReel::spliceFrames(T.n);
-                for (long j = 0; j < k; ++j) for (int ch = 0; ch < 2; ++ch) lap[size_t(2 * j + ch)] = ring[size_t(((ringAt - uint32_t(k) + uint32_t(j)) % uint32_t(pre)) * 2 + uint32_t(ch))];
+                cutN = TapeReel::spliceFrames(T.n, std::lround(s.cut * sr));
+                cutAb = cutAa = cutBb = 0;
+                for (long j = 0; j < cutN; ++j) for (int ch = 0; ch < 2; ++ch) lap[size_t(2 * j + ch)] = ring[size_t(((ringAt - uint32_t(cutN) + uint32_t(j)) % pre) * 2 + uint32_t(ch))];
                 T.splice = recStart;
             }
             if (recLeft > 0) {
                 touch(cellOf(recPlace));
+                if (recLeft <= cutN) { // the end runs on into what came before the start
+                    const float* b = lap.data() + 2 * (cutN - recLeft);
+                    const double keep = 1 - 1 / (0.1 * sr);
+                    cutAb = cutAb * keep + x[0] * b[0] + x[1] * b[1];
+                    cutAa = cutAa * keep + x[0] * x[0] + x[1] * x[1];
+                    cutBb = cutBb * keep + b[0] * b[0] + b[1] * b[1];
+                    double wa = 0, wb = 0;
+                    joinWeights(cutAb, cutAa, cutBb, double(cutN - recLeft + 1) / double(cutN), wa, wb);
+                    for (int ch = 0; ch < 2; ++ch) x[ch] = float(x[ch] * wa + b[ch] * wb);
+                }
                 for (int ch = 0; ch < 2; ++ch) T.take[2 * recPlace + ch] = T.mag[2 * recPlace + ch] = q16(ceiling(x[ch]), 0x80000000u);
                 recPlace = wrappedI(recPlace + 1, T.n);
                 if (--recLeft == 0) {
-                    T.join(lap.data(), TapeReel::spliceFrames(T.n));
                     T.full = true;
                     state = TS_PLAY;
                     T.made.fetch_add(1);
@@ -619,15 +631,15 @@ void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, c
                         const long b = wrappedI(at - behind, T.n);
                         touch(cellOf(b));
                         for (int ch = 0; ch < 2; ++ch) {
-                            const float v = ring[size_t(((ringAt - uint32_t(behind)) % uint32_t(pre)) * 2 + uint32_t(ch))] * dubGain;
-                            for (int16_t* p : { T.mag, T.take }) p[2 * b + ch] = q16(ceiling(p[2 * b + ch] * (1.f / 32767) + v), 0x80000000u);
+                            const float v = ring[size_t(((ringAt - uint32_t(behind)) % pre) * 2 + uint32_t(ch))] * dubGain;
+                            for (int16_t* p : { T.mag, T.take, T.heard }) p[2 * b + ch] = q16(ceiling(p[2 * b + ch] * (1.f / 32767) + v), 0x80000000u);
                         }
                     }
                 }
             }
         }
         inWas[0] = x[0]; inWas[1] = x[1];
-        ring[size_t((ringAt % uint32_t(pre)) * 2)] = x[0]; ring[size_t((ringAt % uint32_t(pre)) * 2 + 1)] = x[1];
+        ring[size_t((ringAt % pre) * 2)] = x[0]; ring[size_t((ringAt % pre) * 2 + 1)] = x[1];
         ++ringAt;
     }
     inPk = std::max(inPk * 0.9f, ip);

@@ -10,6 +10,7 @@
 // stood. Both on the audio thread, no allocation: a reel's memory is made by whoever hands it over. Pure:
 // tests/s88tape.cpp drives it with no engine.
 #pragma once
+#include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -42,6 +43,7 @@ struct TableSettings {
     bool bars = true;       // its length keeps to the song's bars; else it runs by its own speed
     float speed = 19.05f;   // cm a second
     float level = 1, keep = 1, feed = 0, hiss = 0.2f; // keep: what a record head leaves of what was there; feed: the table's own sound back in
+    float cut = 0.033f;     // the splice's length, seconds
     float armAt = -1;       // the sixteenth of the song a take is made at, every time it is passed (-1: by hand)
     uint32_t seed = 88;
     TapeHead heads[tapeHeads];
@@ -85,8 +87,9 @@ struct TapeReel {
     TapeCell cellNow(int c) const;
     float now(long frame, int ch) const;
     // The splice: what came just before the recording's start goes under its end, so the end runs on into the start.
-    static constexpr long spliceMost = 1600;
-    static long spliceFrames(long n) { return n / 8 < spliceMost ? n / 8 : spliceMost; }
+    // A long cut (`cut` frames) carries a held sound over without a seam; a short one keeps a beat sharp.
+    static constexpr long spliceMost = 1 << 17;
+    static long spliceFrames(long n, long cut) { return std::max(2L, std::min({ n / 4, cut, spliceMost })); }
     void join(const float* before, long frames); // before: `frames` stereo frames, ending where the recording began
     void fresh();                                // unworn, as recorded. (off the audio thread: all of it at once)
     static float weakness(uint32_t seed, int c, int cells, int ch);
@@ -125,7 +128,8 @@ public:
     static double lossFrames(double microns, double speed, double sr) { return microns * 1e-4 / speed * sr; } // a gap, in frames of tape
 
 private:
-    static constexpr int R = 32, tauSteps = 96, pre = 2048, fadeN = 480;
+    static constexpr int R = 32, tauSteps = 96, margin = 4096, fadeN = 480;
+    static constexpr uint32_t pre = uint32_t(TapeReel::spliceMost);
     static constexpr double tauMost = 12;
     float kern[tauSteps][R + 1] = {};
     double sr = 48000;
@@ -136,6 +140,8 @@ private:
     bool dub = false, wasPlaying = false, aligned = false;
     float dubGain = 0;
     long recPlace = 0, recLeft = 0, recStart = 0; // the capture: the place it writes next, the frames to go, where it began
+    long cutN = 0;                                // the splice, in frames
+    double cutAb = 0, cutAa = 0, cutBb = 0;       // how far the two sounds in it agree, as it goes
     int recFrom = -1;                             // the sample of this block it begins at
     double edgeLeft = 0;                          // while the recording's first edge has not been round
     int dip = 0, after = -1;     // the heads down, an act, and up again

@@ -31,6 +31,7 @@ void tapeFromJson(Song& s, const Json& j) {
     t.keep = part(j, "keep", 100, 0, 100) / 100;
     t.feed = part(j, "feed", 0, 0, 100) / 100;
     t.hiss = part(j, "hiss", 20, 0, 100) / 100;
+    t.cut = part(j, "cut", 0.03, 0.005, 2);
     const double arm = j["arm"].num(-1);
     t.armAt = arm >= 0 ? float(arm * 16) : -1.f;
     t.seed = uint32_t(std::clamp(j["seed"].integer(88), 0, 65535));
@@ -117,7 +118,10 @@ bool Studio::tablePut(int id, long before, double steps) {
     r->steps = steps > 0 ? steps : 0;
     r->speed = std::clamp(doc["tapeTable"]["speed"].num(19.05), 2., 80.);
     r->seed = uint32_t(std::clamp(doc["tapeTable"]["seed"].integer(88), 0, 65535));
-    if (before > 0) r->join(x.data(), before);
+    if (before > 0) { // (as long a splice as the table is set to)
+        const long cut = std::min(before, TapeReel::spliceFrames(n, std::lround(std::clamp(doc["tapeTable"]["cut"].num(0.03), 0.005, 2.) * sr)));
+        r->join(x.data() + 2 * (before - cut), cut);
+    }
     r->fresh();
     r->full = true;
     r->made = 1; // (to be kept with the song as any take made here)

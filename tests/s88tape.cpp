@@ -74,6 +74,15 @@ int main() {
         double lo = 9, hi = 0; for (long k = from; k < from + 2 * bar; k += 4800) { const double v = g.rms(k, k + 4800); lo = std::min(lo, v); hi = std::max(hi, v); }
         std::printf("       level from %.1f to %.1f dB\n", db(lo), db(hi));
         check(db(hi) - db(lo) < 5, "no hole or bump there");
+        const auto swell = [&](long i, float& l, float& r) { const uint32_t h = uint32_t(i + 1) * 2654435761u; l = r = 0.3f * std::clamp(float(i) / float(2 * bar), 0.1f, 1.f) * (float((h ^ (h >> 15)) * 2246822519u >> 8) / 8388608.f - 1); };
+        double jump[2];
+        for (int k = 0; k < 2; ++k) {
+            Rig w; w.s.cut = k ? 0.5f : 0.03f; w.run(bar, swell); w.t.act(TA_RECORD, w.reel(bar, 16)); w.run(bar * 3, swell);
+            double was = w.rms(2 * bar, 2 * bar + 4800); jump[k] = 0;
+            for (long i = 2 * bar + 4800; i < 4 * bar; i += 4800) { const double v = w.rms(i, i + 4800); jump[k] = std::max(jump[k], std::fabs(db(v) - db(was))); was = v; }
+        }
+        std::printf("       a swelling sound: a step of %.1f dB at a short cut, %.1f at a long one\n", jump[0], jump[1]);
+        check(jump[1] < jump[0] * 0.75, "a long cut carries a swelling sound over");
         // in time: a tick on the bar comes back on the bar
         Rig q; q.t.act(TA_RECORD, q.reel(bar, 16));
         q.run(bar * 3, [&](long i, float& l, float& r) { l = r = i == 24000 ? 0.6f : 0.f; });
@@ -134,6 +143,11 @@ int main() {
         g.run(bar * 6);
         std::printf("       nothing between the heads: %.1f dB\n", db(g.peak(0, bar * 6)));
         check(g.peak(0, bar * 6) == 0, "the loss head is silent with nothing between");
+        Rig r; r.s.heads[0] = g.s.heads[0]; r.s.heads[1] = g.s.heads[1]; // a take made while it listens, then a layer on it
+        r.t.act(TA_RECORD, r.reel(bar, 16)); r.run(bar * 3, chord);
+        r.t.act(TA_DUB); r.run(bar, chord); r.t.act(TA_DUB); r.run(bar * 2);
+        std::printf("       a take and a layer made under it: %.1f dB\n", db(r.peak(0, bar * 6)));
+        check(r.peak(0, bar * 6) < 2e-4, "nor does it take a recording for a loss");
         g.s.things[0].at = 0.25f; g.run(bar); const long z = long(g.L.size()); g.run(bar * 3);
         std::printf("       bark between them: %.1f dB\n", db(g.peak(z, z + bar * 3)));
         check(g.peak(z, z + bar * 3) > 0.003, "and with bark between, it is what the bark took");
