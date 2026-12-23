@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5420,
+ "count": 5424,
  "strings": [
   {
    "id": "001698d357",
@@ -213,7 +213,8 @@
    "id": "01c8c0791f",
    "text": "Start again with a sound of four mixed voices",
    "at": [
-    "libraries/ui-sound-src:28 p_btn(tip)"
+    "libraries/ui-sound-src:28 p_btn(tip)",
+    "libraries/ui-sound-src:227 p_btn(tip)"
    ]
   },
   {
@@ -657,7 +658,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:165 map:label"
+    "libraries/ui-track-sound:167 map:label"
    ]
   },
   {
@@ -1188,6 +1189,13 @@
    "text": "Sound flows from sources (the oscillators) through shapers (the filter) to the amplifier. No path, no sound.",
    "at": [
     "studios/east-coast:28 step(recap)"
+   ]
+  },
+  {
+   "id": "083a994872",
+   "text": "The score this was made from, at ",
+   "at": [
+    "libraries/ui-modals-b:247 map:title"
    ]
   },
   {
@@ -2180,7 +2188,7 @@
    "id": "0ebe04e96d",
    "text": "Import ABC to active pattern",
    "at": [
-    "libraries/ui-modals-b:254 p_btn(tip)"
+    "libraries/ui-modals-b:255 p_btn(tip)"
    ]
   },
   {
@@ -2804,6 +2812,13 @@
    "text": "West-Coast acid bite",
    "at": [
     "instruments/talking-acid:20 control(tip)"
+   ]
+  },
+  {
+   "id": "1260c23482",
+   "text": "Put two microphones on it",
+   "at": [
+    "libraries/ui-sound-src:225 p_btn(tip)"
    ]
   },
   {
@@ -6052,7 +6067,7 @@
    "id": "27b103413f",
    "text": "Copy ABC text",
    "at": [
-    "libraries/ui-modals-b:255 p_btn(tip)"
+    "libraries/ui-modals-b:256 p_btn(tip)"
    ]
   },
   {
@@ -6102,7 +6117,7 @@
    "id": "2819475b0e",
    "text": "Pick a ",
    "at": [
-    "libraries/ui-track-sound:138 p_menu(tip)"
+    "libraries/ui-track-sound:140 p_menu(tip)"
    ]
   },
   {
@@ -7147,7 +7162,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:144 p_btn(tip)"
+    "libraries/ui-track-sound:146 p_btn(tip)"
    ]
   },
   {
@@ -7168,7 +7183,7 @@
    "id": "2e71a77a3d",
    "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them · Dbl-click: center",
    "at": [
-    "libraries/ui-sound-src:234 p_cube(tip)"
+    "libraries/ui-sound-src:248 p_cube(tip)"
    ]
   },
   {
@@ -7889,7 +7904,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:229 p_btn(tip)"
+    "libraries/ui-sound-src:243 p_btn(tip)"
    ]
   },
   {
@@ -9713,6 +9728,13 @@
    ]
   },
   {
+   "id": "3d32f5abae",
+   "text": "Take the microphones away",
+   "at": [
+    "libraries/ui-sound-src:225 p_btn(tip)"
+   ]
+  },
+  {
    "id": "3d373949a3",
    "text": "Ball",
    "at": [
@@ -10626,7 +10648,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:230 p_btn(tip)"
+    "libraries/ui-sound-src:244 p_btn(tip)"
    ]
   },
   {
@@ -11258,7 +11280,7 @@
    "id": "47b4d01b25",
    "text": " sound",
    "at": [
-    "libraries/ui-track-sound:138 p_menu(tip)"
+    "libraries/ui-track-sound:140 p_menu(tip)"
    ]
   },
   {
@@ -11583,7 +11605,7 @@
     "libraries/euro:76 pot(label)",
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:162 map:label"
+    "libraries/ui-track-sound:164 map:label"
    ]
   },
   {
@@ -14849,7 +14871,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:149 p_btn(tip)"
+    "libraries/ui-track-sound:151 p_btn(tip)"
    ]
   },
   {
@@ -15367,7 +15389,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:231 p_btn(tip)"
+    "libraries/ui-sound-src:245 p_btn(tip)"
    ]
   },
   {
@@ -16514,6 +16536,13 @@
    "text": "Each repeat is crisper than the one before.",
    "at": [
     "presets/inserts:158 map:about"
+   ]
+  },
+  {
+   "id": "684415a6f1",
+   "text": "The instrument large, with its settings",
+   "at": [
+    "libraries/ui-sound-src:226 p_btn(tip)"
    ]
   },
   {
@@ -19265,7 +19294,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:228 p_menu(tip)"
+    "libraries/ui-sound-src:242 p_menu(tip)"
    ]
   },
   {
@@ -23289,113 +23318,113 @@
    "text": "i VI III VII",
    "at": [
     "presets/mangles:98 map:text",
-    "scores/albeniz-malaguena:18 map:text",
+    "scores/albeniz-malaguena:19 map:text",
     "scores/anon-musette-in-d:17 map:text",
     "scores/anon-polonaise-in-g-minor:17 map:text",
-    "scores/arbeau-belle-qui:19 map:text",
-    "scores/bach-bourree-lute:18 map:text",
-    "scores/bach-contrapunctus-1:18 map:text",
-    "scores/bach-fugue-c:18 map:text",
-    "scores/bach-invention-8:18 map:text",
-    "scores/bach-kommst-du:19 map:text",
-    "scores/bach-menuet-g:18 map:text",
-    "scores/bach-o-haupt:18 map:text",
-    "scores/bach-prelude-c:18 map:text",
-    "scores/bach-prelude-lute:18 map:text",
+    "scores/arbeau-belle-qui:20 map:text",
+    "scores/bach-bourree-lute:19 map:text",
+    "scores/bach-contrapunctus-1:19 map:text",
+    "scores/bach-fugue-c:19 map:text",
+    "scores/bach-invention-8:19 map:text",
+    "scores/bach-kommst-du:20 map:text",
+    "scores/bach-menuet-g:19 map:text",
+    "scores/bach-o-haupt:19 map:text",
+    "scores/bach-prelude-c:19 map:text",
+    "scores/bach-prelude-lute:19 map:text",
     "scores/bach-sarabande-english-suite-no-2:17 map:text",
-    "scores/bach-toccata-fugue:18 map:text",
+    "scores/bach-toccata-fugue:19 map:text",
     "scores/beach-years-at-the-spring:18 map:text",
-    "scores/beethoven-fur-elise:18 map:text",
+    "scores/beethoven-fur-elise:19 map:text",
     "scores/beethoven-op18-4-minuet:18 map:text",
-    "scores/beethoven-pathetique-2:18 map:text",
+    "scores/beethoven-pathetique-2:19 map:text",
     "scores/borodin-nocturne:22 map:text",
     "scores/boulanger-elle-etait:18 map:text",
-    "scores/brahms-intermezzo:18 map:text",
-    "scores/brahms-wiegenlied:18 map:text",
-    "scores/burgmuller-arabesque:18 map:text",
+    "scores/brahms-intermezzo:19 map:text",
+    "scores/brahms-wiegenlied:19 map:text",
+    "scores/burgmuller-arabesque:19 map:text",
     "scores/burleigh-go-down-moses:18 map:text",
-    "scores/buxtehude-nun-bitten:18 map:text",
+    "scores/buxtehude-nun-bitten:19 map:text",
     "scores/carcassi-etude-7:19 map:text",
     "scores/chaminade-ete:18 map:text",
-    "scores/chopin-fantaisie-impromptu:22 map:text",
-    "scores/chopin-minute-waltz:19 map:text",
-    "scores/chopin-prelude-4:28 map:text",
-    "scores/chopin-raindrop:18 map:text",
+    "scores/chopin-fantaisie-impromptu:23 map:text",
+    "scores/chopin-minute-waltz:20 map:text",
+    "scores/chopin-prelude-4:29 map:text",
+    "scores/chopin-raindrop:19 map:text",
     "scores/chopin-revolutionary:18 map:text",
     "scores/clara-er-ist-gekommen:19 map:text",
     "scores/clara-liebst-du:19 map:text",
     "scores/coleridge-taylor-when-i-am-dead:18 map:text",
-    "scores/debussy-arabesque-1:18 map:text",
-    "scores/debussy-clair-de-lune:18 map:text",
+    "scores/debussy-arabesque-1:19 map:text",
+    "scores/debussy-clair-de-lune:19 map:text",
     "scores/debussy-mandoline:18 map:text",
-    "scores/dowland-come-again:19 map:text",
+    "scores/dowland-come-again:20 map:text",
     "scores/dvorak-american-lento:19 map:text",
     "scores/farrenc-berger:18 map:text",
     "scores/faure-apres-un-reve:18 map:text",
-    "scores/foster-hard-times:18 map:text",
-    "scores/franck-prelude:19 map:text",
-    "scores/froberger-gigue:18 map:text",
-    "scores/gibbons-silver-swan:18 map:text",
+    "scores/foster-hard-times:19 map:text",
+    "scores/franck-prelude:20 map:text",
+    "scores/froberger-gigue:19 map:text",
+    "scores/gibbons-silver-swan:19 map:text",
     "scores/gonzaga-ai-que-broma:18 map:text",
-    "scores/greensleeves:18 map:text",
+    "scores/greensleeves:19 map:text",
     "scores/grieg-anitra:18 map:text",
     "scores/grieg-mountain-king:18 map:text",
-    "scores/grieg-troldhaugen:19 map:text",
+    "scores/grieg-troldhaugen:20 map:text",
     "scores/gunn-teetotal:17 map:text",
-    "scores/handel-rejouissance:19 map:text",
+    "scores/handel-rejouissance:20 map:text",
     "scores/haydn-emperor-2:18 map:text",
     "scores/haydn-lark-4:18 map:text",
     "scores/hensel-schwanenlied:21 map:text",
-    "scores/janequin-oyseaux:18 map:text",
-    "scores/joplin-bethena:18 map:text",
-    "scores/joplin-entertainer:18 map:text",
+    "scores/janequin-oyseaux:19 map:text",
+    "scores/joplin-bethena:19 map:text",
+    "scores/joplin-entertainer:19 map:text",
     "scores/joplin-maple-leaf-rag:17 map:text",
-    "scores/joplin-solace:19 map:text",
-    "scores/josquin-el-grillo:19 map:text",
-    "scores/kappore:19 map:text",
-    "scores/knize-monferrina:18 map:text",
+    "scores/joplin-solace:20 map:text",
+    "scores/josquin-el-grillo:20 map:text",
+    "scores/kappore:20 map:text",
+    "scores/knize-monferrina:19 map:text",
     "scores/mayer-scherzo:22 map:text",
-    "scores/mendelssohn-gondola:18 map:text",
-    "scores/milan-pavan:18 map:text",
-    "scores/mozart-alla-turca:19 map:text",
+    "scores/mendelssohn-gondola:19 map:text",
+    "scores/milan-pavan:19 map:text",
+    "scores/mozart-alla-turca:20 map:text",
     "scores/mozart-fantasy-d-minor:23 map:text",
-    "scores/mozart-horn-duet:19 map:text",
+    "scores/mozart-horn-duet:20 map:text",
     "scores/mozart-k421-minuet:18 map:text",
-    "scores/mozart-nachtmusik:18 map:text",
-    "scores/new-britain:19 map:text",
-    "scores/old-hundredth:19 map:text",
-    "scores/praetorius-es-ist-ein-ros:19 map:text",
-    "scores/rameau-sauvages:18 map:text",
-    "scores/rameau-tambourin:18 map:text",
+    "scores/mozart-nachtmusik:19 map:text",
+    "scores/new-britain:20 map:text",
+    "scores/old-hundredth:20 map:text",
+    "scores/praetorius-es-ist-ein-ros:20 map:text",
+    "scores/rameau-sauvages:19 map:text",
+    "scores/rameau-tambourin:19 map:text",
     "scores/saint-georges-rondeau:18 map:text",
-    "scores/saint-saens-romance:18 map:text",
-    "scores/sakura-miyotote:18 map:text",
-    "scores/sanz-preludio:18 map:text",
+    "scores/saint-saens-romance:19 map:text",
+    "scores/sakura-miyotote:19 map:text",
+    "scores/sanz-preludio:19 map:text",
     "scores/satie-gymnopedie-1:18 map:text",
     "scores/satie-gymnopedie-3:18 map:text",
     "scores/satie-je-te-veux:22 map:text",
-    "scores/scarlatti-c-major:18 map:text",
-    "scores/schubert-ave-maria:18 map:text",
-    "scores/schubert-forelle:18 map:text",
-    "scores/schubert-gretchen:18 map:text",
+    "scores/scarlatti-c-major:19 map:text",
+    "scores/schubert-ave-maria:19 map:text",
+    "scores/schubert-forelle:19 map:text",
+    "scores/schubert-gretchen:19 map:text",
     "scores/schubert-impromptu-gb:23 map:text",
     "scores/schubert-leiermann:18 map:text",
-    "scores/schubert-moment-3:18 map:text",
+    "scores/schubert-moment-3:19 map:text",
     "scores/schubert-standchen:18 map:text",
-    "scores/schumann-foreign-lands:18 map:text",
+    "scores/schumann-foreign-lands:19 map:text",
     "scores/schumann-im-wunderschonen:18 map:text",
     "scores/schumann-the-wild-rider:17 map:text",
-    "scores/schumann-traumerei:32 map:text",
-    "scores/scriabin-etude:18 map:text",
-    "scores/sor-etude-14:18 map:text",
+    "scores/schumann-traumerei:33 map:text",
+    "scores/scriabin-etude:19 map:text",
+    "scores/sor-etude-14:19 map:text",
     "scores/sousa-stars-and-stripes:18 map:text",
-    "scores/stille-nacht:19 map:text",
-    "scores/tallis-if-ye-love-me:18 map:text",
-    "scores/tarrega-lagrima:19 map:text",
+    "scores/stille-nacht:20 map:text",
+    "scores/tallis-if-ye-love-me:19 map:text",
+    "scores/tarrega-lagrima:20 map:text",
     "scores/tchaikovsky-andante-cantabile:18 map:text",
-    "scores/tchaikovsky-january:18 map:text",
+    "scores/tchaikovsky-january:19 map:text",
     "scores/tchaikovsky-mazurka-in-d-minor:17 map:text",
-    "scores/tchaikovsky-old-french-song:18 map:text",
+    "scores/tchaikovsky-old-french-song:19 map:text",
     "scores/viardot-havanaise:19 map:text",
     "songs/band-acid-house:13 map:text",
     "songs/band-afrobeat:13 map:text",
@@ -23657,7 +23686,7 @@
     "libraries/ui-sound-drums:57 map:label",
     "libraries/ui-sound-src:91 map:label",
     "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:164 map:label",
+    "libraries/ui-track-sound:166 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -25098,7 +25127,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:145 p_btn(tip)"
+    "libraries/ui-track-sound:147 p_btn(tip)"
    ]
   },
   {
@@ -27630,7 +27659,7 @@
    "id": "b0c4a7c47d",
    "text": "Record, add a sound file, and edit the clips",
    "at": [
-    "libraries/ui-track-sound:141 p_btn(tip)"
+    "libraries/ui-track-sound:143 p_btn(tip)"
    ]
   },
   {
@@ -30129,7 +30158,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:160 p_menu(tip)"
+    "libraries/ui-track-sound:162 p_menu(tip)"
    ]
   },
   {
@@ -37171,7 +37200,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:232 p_btn(tip)"
+    "libraries/ui-sound-src:246 p_btn(tip)"
    ]
   },
   {
@@ -38076,7 +38105,7 @@
    "at": [
     "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:163 map:label"
+    "libraries/ui-track-sound:165 map:label"
    ]
   },
   {
@@ -38563,7 +38592,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:144 p_btn(tip)"
+    "libraries/ui-track-sound:146 p_btn(tip)"
    ]
   },
   {

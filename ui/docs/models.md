@@ -55,9 +55,9 @@ Table: Where the shouts, machines and patches are
 
 ## Changing the controls of a model
 
-Each model has controls of its own, such as the hammer, the breath or the length of the ring. [Operators](ref/ref-operators.md) says what each one does. The Studio has no page with all of them, so you set them in the script of the song.
+Each model has controls of its own, such as the hammer, the breath or the length of the ring. [Operators](ref/ref-operators.md) says what each one does. Click **OPEN** over the picture of the instrument to see them as sliders. **LFO** beside a slider lets an LFO move it.
 
-To change a control of a model:
+You can also set them in the script of the song:
 
 1. Put a model on the track.
 2. Open [the script of the open song](#/source/songs/this-song).
@@ -85,7 +85,15 @@ Table: The keys of the controls
 
 In a cell or another script, [`op.value`](ref/cmd-op.md#op-value) sets the same keys.
 
-In the row Sound & Mix, a drag to the side in the cube moves the first two controls of a model together, over their whole range. **X**, **Y** and **Z** over the cube let an LFO move each of the three by itself. The waves in the picture belong to wavetables, and do not show the sound of a model.
+## Seeing the instrument and placing the microphones
+
+A track that plays a model shows the instrument under **Sound & Mix**, drawn to scale. The yellow or blue mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
+
+- Drag the mark to change where the instrument is played. The line under the picture gives the distance, such as *Bowed 3.4 cm from the bridge*.
+- Drag **L** or **R** to place a microphone. The pair turns on when you move one. **MICS** turns it on and off.
+- Click **OPEN** to see the instrument large. The view from the side sets how far off the microphones stand, from 12 cm to 1.02 m. **Omni**, **Cardioid** and **Figure 8** are how they pick up.
+
+An electric instrument is heard through a speaker, so its microphones start in front of the speaker. Every handle also moves with the arrow keys. WILD, NET and instruments built from parts have no picture.
 
 ## Struck and plucked instruments
 
