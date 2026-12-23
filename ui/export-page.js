@@ -237,5 +237,6 @@ function open() {
   if (root.S88SplHome) root.S88SplHome.render();
 }
 
+/** @type {any} */ (M).smartListen = listen; // (SMART MIX's ears, for the engine's calls: web-backend.js)
 root.S88ExportPage = { listen, open, close, isOpen, plan, automation, run, stop, says, command, USAGE };
 })(window);

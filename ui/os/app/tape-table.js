@@ -98,6 +98,7 @@ const solid = (t, was) => {
   const long = Path.solve(t.things).length; for (let f = 1.15; !to && f < 9; f *= 1.15) to = Path.clear({ ...t, things: Path.stretch(t.things, long * f) }); // (a table with no room on it: drawn out until there is)
   return to;
 };
+/** @type {any} */ (window).S88Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 /** @type {any} */ (window).S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is) => {
   const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads) || t === old || t.hill || (old && lies(t) === lies(old))) return null; // (on a hill, tapeTable.move keeps things apart along the ground)
   const other = !old || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1, to = solid(t, other ? undefined : old); if (!to) return other ? null : { no: 'There is no room for it there' };
@@ -155,15 +156,15 @@ A.tapeHeadState = h => { const is = { ...HeadsAre.GOOD, ...(h && h.set) }; retur
 const pct = C.fmt.pct;
 /** [name, key, label, tip, more] */
 const value = (/** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {any} */ v = {}, /** @type {any} */ o = {}) => ({
-  id: 'tapeTable.' + key, args: { value: 'num' }, label, noIcon: 'a value', tip, writes: ['tapeTable'], when: open, whyNot: NONE,
+  id: 'tapeTable.' + key, args: { value: 'num' }, label, noIcon: 'a value', tip, when: open, whyNot: NONE,
   gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = /** @type {any} */ (Schema.at(['tapeTable', key])); return { value: r1(n.min + r() * (Math.min(n.max, 60) - n.min)) }; },
   value: { path: () => ['tapeTable', key], ...v }, ...o });
 const headValue = (/** @type {string} */ id, /** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {any} */ v = {}) => ({
-  id: 'tapeTable.' + id, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip, writes: ['tapeTable'], when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',
+  id: 'tapeTable.' + id, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',
   gen: (/** @type {CommandCtx} */ _c, /** @type {() => number} */ r) => ({ k: rnd(r, HEADS), value: key === 'at' ? r() : rnd(r, 100) }),
   value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'heads', a.k, key], ...v } });
 const thingValue = (/** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {string[]} */ kinds, /** @type {any} */ v = {}) => ({
-  id: 'tapeTable.' + key, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip, writes: ['tapeTable'],
+  id: 'tapeTable.' + key, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip,
   when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => kinds.includes(at(c, a)?.kind), whyNot: 'Choose ' + (kinds[0] === 'MAGNET' ? 'a magnet' : kinds.length > 2 ? 'a log' : 'a hammer or a pinch'),
   gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = (table(c.s)?.things || []).map((/** @type {any} */ t, /** @type {number} */ k) => (kinds.includes(t.kind) ? k : -1)).filter((/** @type {number} */ k) => k >= 0); return l.length ? { k: l[rnd(r, l.length)], value: rnd(r, 50) } : null; },
   value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'things', a.k, key], ...v } });
@@ -219,7 +220,7 @@ C.defs('tapeTable', [
   { id: 'tapeTable.from', args: { value: 'int' }, label: 'RECORDS', noIcon: 'a list', tip: 'What the tape records: the whole song, one track, or nothing', writes: ['tapeTable'], when: open, whyNot: NONE,
     opts: c => [{ label: 'THE SONG', value: -1 }, ...c.s.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => ({ label: t.name || 'TRACK ' + (i + 1), value: i })), { label: 'NOTHING', value: -2 }], get: c => table(c.s)?.from ?? -1,
     gen: (c, r) => ({ value: rnd(r, c.s.tracks.length + 2) - 2 }), run: (c, a) => [O.set(['tapeTable', 'from'], clamp(a.value | 0, -2, c.s.tracks.length - 1))] },
-  { id: 'tapeTable.send', args: { slot: 'int', value: 'num' }, label: (c, a) => 'TO ' + (c.s.fx[a.slot]?.type || 'EFFECT'), noIcon: 'a value', tip: 'How much of the tape goes to one of the song\u2019s three effects', writes: ['tapeTable'], when: (c, a) => open(c) && a.slot >= 0 && a.slot < 3, whyNot: NONE,
+  { id: 'tapeTable.send', args: { slot: 'int', value: 'num' }, label: (c, a) => 'TO ' + (c.s.fx[a.slot]?.type || 'EFFECT'), noIcon: 'a value', tip: 'How much of the tape goes to one of the song\u2019s three effects', when: (c, a) => open(c) && a.slot >= 0 && a.slot < 3, whyNot: NONE,
     gen: (_c, r) => ({ slot: rnd(r, 3), value: rnd(r, 100) }), value: { path: (_c, a) => ['tapeTable', 'sends', a.slot], fmt: pct } },
 
   // ---- the heads
@@ -232,7 +233,7 @@ C.defs('tapeTable', [
     opts: (c, a) => named(Object.keys(states(c, a))), get: (c, a) => A.tapeHeadState(table(c.s)?.heads[a.k]), gen: (c, r) => { const k = rnd(r, HEADS), l = Object.keys(states(c, { k })); return l.length ? { k, value: l[rnd(r, l.length)] } : null; },
     run: (c, a) => [O.set(['tapeTable', 'heads', a.k, 'set'], { ...HeadsAre.GOOD, ...states(c, a)[a.value] })] },
   { id: 'tapeTable.headSet', args: { k: 'int', what: 'str', value: 'num' }, label: (_c, a) => ({ worn: 'WORN', dirt: 'DIRT', cakes: 'CAKES UP', tilt: 'OUT OF LINE', magnet: 'MAGNETISED', loose: 'LOOSE', crack: 'CRACKED', left: 'LEFT SIDE', right: 'RIGHT SIDE', hum: 'HUM', mains: 'MAINS', cross: 'LEAKS ACROSS', bias: 'BIAS', dc: 'CONSTANT BIAS', unsteady: 'UNSTEADY BIAS', drive: 'DRIVE' })[a.what || ''] || 'HEAD SETTING', noIcon: 'a value',
-    tip: (_c, a) => FAULTS[a.what || ''] || 'One thing wrong with a head, or its bias', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k] && (a.what === undefined || a.what in HeadsAre.RANGES), whyNot: 'No such setting of a head',
+    tip: (_c, a) => FAULTS[a.what || ''] || 'One thing wrong with a head, or its bias', when: (c, a) => !!table(c.s)?.heads[a.k] && (a.what === undefined || a.what in HeadsAre.RANGES), whyNot: 'No such setting of a head',
     gen: (_c, r) => { const l = Object.entries(HeadsAre.RANGES), [what, [lo, hi]] = l[rnd(r, l.length)]; return { k: rnd(r, HEADS), what, value: Math.round((lo + r() * (hi - lo)) * 100) / 100 }; },
     value: { path: (_c, a) => ['tapeTable', 'heads', a.k, 'set', a.what || 'worn'], step: 0.01 } },
   { id: 'tapeTable.clean', args: { k: 'int?' }, label: 'CLEAN', icon: 'clear', tip: 'A cotton bud: take the oxide off a head, or off them all', writes: ['tapeTable'], when: open, whyNot: NONE, gen: (_c, r) => ({ k: rnd(r, HEADS) }),
@@ -294,7 +295,7 @@ C.defs('tapeTable', [
     run: (c, a) => makeChord(c, CHORDS.find(x => x.id === a.value) || CHORDS[0]) },
   { id: 'tapeTable.drone', args: { value: 'str?' }, label: 'RECORD A DRONE', icon: 'synth', tip: 'Record one of the Drone Lab\u2019s drones on the loop', writes: ['tapeTable'], when: c => open(c) && canMake() && !!drones(), whyNot: 'Here, record what you play', opts: () => (drones() ? drones().PRESETS.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) : []), get: () => '', noGen: 1,
     run: (c, a) => { const D = drones(), s = D.preset(a.value || 'cab55'); s.root = c.s.key || 0; return made(c, D.song(s), [[0, D.root(s), 100]], 6, (D.PRESETS.find((/** @type {any} */ p) => p.id === a.value) || { name: 'DRONE' }).name); } },
-].map((/** @type {any} */ c) => (c.gen || c.noGen || !c.writes ? c : { ...c, gen: () => ({}) })));
+].map((/** @type {any} */ c) => (c.gen ? c : { ...c, gen: () => (c.noGen || !c.writes ? null : {}) })));
 
 // ======================================================================= a held sound, made off line and put on the tape
 const canMake = () => !!(/** @type {any} */ (window).S88Web && /** @type {any} */ (window).S88Web.offline);

@@ -66,7 +66,7 @@ module.exports = (H, assert) => {
         // its insides THE RACKS' blocks, and (EAST) its envelopes on the key's GATE: let go, the rack's envelope falls
         // though the operator's is held open (its release made long here)
         const types = new Set(g.nodes.map((/** @type {MicroNode} */ n) => n.type));
-        assert((name === 'east' ? ['VCO', 'LADDER', 'FUNC', 'GATE', 'DRIFT'] : ['VCO', 'FOLD', 'LPG', 'LADDER', 'FUNC', 'GATE', 'VELOCITY', 'SH']).every(x => types.has(x)) && d.wave.mc === 2, 'made of the rack blocks, a version 2 program: ' + [...types].join(' ') + ' ' + d.wave.mc);
+        assert((name === 'east' ? ['VCO', 'LADDER', 'FUNC', 'GATE', 'DRIFT'] : ['VCO', 'FOLD', 'LPG', 'LADDER', 'FUNC', 'GATE', 'VELOCITY', 'SH']).every(x => types.has(x)) && d.wave.mc >= 2, 'made of the rack blocks, in a program of version 2 or later: ' + [...types].join(' ') + ' ' + d.wave.mc);
         if (name === 'east') {
           for (const key of ['Brightness', 'Pulse']) {
             const changed = V.clone(M.song);

@@ -88,6 +88,7 @@ Table: Commands on this page
 | [`tapeTable.arm`](#tapetable-arm) | Makes the song record the loop itself, each time it passes a bar. |
 | [`tapeTable.bars`](#tapetable-bars) | Sets how many bars the loop is. |
 | [`tapeTable.chord`](#tapetable-chord) | Plays a wide chord in the key of the song and records it on the tape. |
+| [`tapeTable.clean`](#tapetable-clean) | A cotton bud: take the oxide off a head, or off them all. |
 | [`tapeTable.clear`](#tapetable-clear) | Takes the tape off, so the table is ready for a new loop. |
 | [`tapeTable.cut`](#tapetable-cut) | Sets how long the ends of the next loop fade into each other. |
 | [`tapeTable.dish`](#tapetable-dish) | Hollows the table, so a marble rolls back to the middle. |
@@ -103,6 +104,8 @@ Table: Commands on this page
 | [`tapeTable.headKind`](#tapetable-headkind) | Sets what a head does. |
 | [`tapeTable.headLevel`](#tapetable-headlevel) | Sets how loud a head is, or how hard it writes or wipes. |
 | [`tapeTable.headPan`](#tapetable-headpan) | Sets where a head is heard from left to right. |
+| [`tapeTable.headSet`](#tapetable-headset) | One thing wrong with a head, or its bias. |
+| [`tapeTable.headState`](#tapetable-headstate) | What is wrong with the head, or how its bias is set: a starting point for the settings. |
 | [`tapeTable.hiss`](#tapetable-hiss) | Sets the level of the noise of the tape. |
 | [`tapeTable.hold`](#tapetable-hold) | Holds the tape as worn as it is. |
 | [`tapeTable.keep`](#tapetable-keep) | Sets how much of the old sound a record head leaves under the new. |
@@ -1706,7 +1709,7 @@ tapeTable.bars value=2
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clear`](cmd-loop.md#tapetable-clear).
+See also: [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clean`](cmd-loop.md#tapetable-clean).
 
 ## tapeTable.chord
 
@@ -1728,6 +1731,22 @@ This command has no example here. It plays the sound on a second engine, which a
 
 See also: [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.record`](cmd-loop.md#tapetable-record).
 
+## tapeTable.clean
+
+```text
+tapeTable.clean [k=WHOLE]
+```
+
+A cotton bud: take the oxide off a head, or off them all.
+
+Table: Arguments of tapeTable.clean
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The loop, counted from 0. There are 4. |
+
+See also: [`tapeTable.bars`](cmd-loop.md#tapetable-bars), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.cut`](cmd-loop.md#tapetable-cut).
+
 ## tapeTable.clear
 
 ```text
@@ -1740,7 +1759,7 @@ Needs: a loop on the tape, from `tapeTable.record`. Changes: the song's Tape Tab
 
 This command has no example here. It needs a loop on the tape, and recording takes real time.
 
-See also: [`tapeTable.bars`](cmd-loop.md#tapetable-bars), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dish`](cmd-loop.md#tapetable-dish).
+See also: [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clean`](cmd-loop.md#tapetable-clean), [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dish`](cmd-loop.md#tapetable-dish).
 
 ## tapeTable.cut
 
@@ -1767,7 +1786,7 @@ tapeTable.cut value=1.5
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.dish`](cmd-loop.md#tapetable-dish), [`tapeTable.dist`](cmd-loop.md#tapetable-dist).
+See also: [`tapeTable.clean`](cmd-loop.md#tapetable-clean), [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.dish`](cmd-loop.md#tapetable-dish), [`tapeTable.dist`](cmd-loop.md#tapetable-dist).
 
 ## tapeTable.dish
 
@@ -2066,7 +2085,7 @@ tapeTable.headLevel k=0 value=60
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss).
+See also: [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset).
 
 ## tapeTable.headPan
 
@@ -2094,7 +2113,42 @@ tapeTable.headPan k=1 value=-40
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.hold`](cmd-loop.md#tapetable-hold).
+See also: [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
+
+## tapeTable.headSet
+
+```text
+tapeTable.headSet k=WHOLE what=TEXT value=NUMBER
+```
+
+One thing wrong with a head, or its bias.
+
+Table: Arguments of tapeTable.headSet
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `what` | string | Yes |  |  |  |
+| `value` | number | Yes | 0 to 1 |  |  |
+
+See also: [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.headState`](cmd-loop.md#tapetable-headstate), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss).
+
+## tapeTable.headState
+
+```text
+tapeTable.headState k=WHOLE value=TEXT
+```
+
+What is wrong with the head, or how its bias is set: a starting point for the settings.
+
+Table: Arguments of tapeTable.headState
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `value` | string | Yes |  |  |  |
+
+See also: [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.hold`](cmd-loop.md#tapetable-hold).
 
 ## tapeTable.hiss
 
@@ -2121,7 +2175,7 @@ tapeTable.hiss value=40
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.keep`](cmd-loop.md#tapetable-keep).
+See also: [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.headState`](cmd-loop.md#tapetable-headstate), [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.keep`](cmd-loop.md#tapetable-keep).
 
 ## tapeTable.hold
 
@@ -2148,7 +2202,7 @@ tapeTable.hold value=1
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later).
+See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later).
 
 ## tapeTable.keep
 

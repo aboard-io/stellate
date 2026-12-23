@@ -7762,6 +7762,10 @@
     "tapeTable.chord": [
       "value"
     ],
+    "tapeTable.clean": [
+      "k",
+      "value"
+    ],
     "tapeTable.clear": [
       "value"
     ],
@@ -7788,6 +7792,15 @@
       "value"
     ],
     "tapeTable.headKind": [
+      "k",
+      "value"
+    ],
+    "tapeTable.headSet": [
+      "k",
+      "what",
+      "value"
+    ],
+    "tapeTable.headState": [
       "k",
       "value"
     ],

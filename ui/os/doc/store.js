@@ -18,7 +18,7 @@ Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
 // What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
 // given the song before (null: a song just loaded) and after, and says nothing, the ops that put it right, or {no: why not}
-Doc.rules = [];
+Doc.rules = []; Doc.onRefused = null; // (who says why not)
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // A studio on the screen whose state is not in the song (the Drone Lab) has steps of its own, and undo takes them in turn with
 // the song's, the latest first, while it is there. {history, future: entries with `when`, step(back): takes one}
@@ -59,7 +59,7 @@ Doc.dispatch = (ops, o = {}) => {
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
     const more = f(M.song, d); if (!more) continue;
-    if (!Array.isArray(more)) { if (window.S88Host) window.S88Host.say(more.no); return false; }
+    if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); d = O.apply(d, O.clone(op)); }
     ops = ops.concat(more);
   }

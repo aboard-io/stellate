@@ -315,6 +315,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vecX` | number, 0 to 100 | 50 | The stick from left to right |
 | `vecY` | number, 0 to 100 | 50 | The stick from bottom to top |
 | `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
+| `host` | object, open, or `null` | none | The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself |
 | `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
@@ -427,6 +428,8 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | `algo` | whole number, 0 to 11: see [Algorithms](ref/ref-algorithms.md) | 11 | How the operators are joined. 11 is LAYER, where all four are heard |
 | `filter` | whole number, 0 to 40: see [Filters](ref/ref-filters.md) | 1 | The type of the filter |
 | `fshape` | number, 0 to 127 | 64 | The extra control of the filter. What it does depends on the type |
+| `rack` | list, 0 to 12 of 0 to 100 | empty | Where the twelve knobs of a rack or a studio instrument stand, in percent. An empty place is 50 |
+| `rackCube` | 0 or 1 | 0 | Moves knobs 2 and 3 of the rack with the Y and Z of the operator, as its X moves knob 1 |
 | `cut` | number, 0 to 127 | 110 | The cutoff |
 | `res` | number, 0 to 127 | 10 | The resonance |
 | `drive` | number, 0 to 127 | 0 | The drive into the filter |
@@ -436,6 +439,10 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | `menv` | object | none | The modulation envelope: see [Envelope](#envelope) |
 | `glide` | number, 0 to 5000 | 0 | The time from one pitch to the next, in milliseconds |
 | `glideMode` | whole number, 0 to 2 | 0 | When notes glide: 0 ALWAYS, 1 LEGATO, 2 SLIDE |
+| `keep` | whole number, 0 to 1 | 0 | Keeps the voice as it stands when a new note starts, with what still rings in it |
+| `priority` | whole number, 0 to 2 | 0 | The key that a MONO track plays when several are held: 0 the last, 1 the lowest, 2 the highest |
+| `again` | whole number, 0 to 1 | 0 | Starts the envelopes again when a key is played while another is held |
+| `voices` | whole number, 0 to 32 | 0 | How many notes a POLY track plays at once. 0 is as many as the engine has |
 | `accent` | number, 0 to 100 | 50 | What an accented note adds |
 | `panMode` | whole number, 0 to 3 | 0 | How the voices spread: 0 CENTRE, 1 ALTERNATE, 2 RANDOM, 3 BY KEY |
 | `width` | number, 0 to 100 | 30 | How far the voices spread |

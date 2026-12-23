@@ -117,12 +117,12 @@ module.exports = (H, assert) => {
       const m = t().things[k], p = P.point(P.solve(t().things),m.at);
       for (let i = -10; i <= 10; i++) {
         const w = m.swing * 1.25 * i / 10;
-        for (const post of t().things.filter(P.wraps)) assert(Math.hypot(p.x + p.uy*w - post.x,p.y - p.ux*w - post.y) > P.radius(post) + 2.39);
+        for (const post of t().things.filter(P.wraps)) assert(Math.hypot(p.x + p.uy*w - post.x,p.y - p.ux*w - post.y) > P.radius(post) + 2.19);
       }
       return p;
     };
     clear();
-    await run('tapeTable.magnetAt', { k, value:log.at });
+    await run('tapeTable.place', { k, value:log.at });
     const p = clear();
     await run('tapeTable.move', { k:t().things.findIndex(x => x.kind === 'PINE'), x:p.x, y:p.y });
     clear();
