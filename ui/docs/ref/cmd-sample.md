@@ -191,7 +191,7 @@ Table: Arguments of sample.interp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes | 0 to 3 |  | 0 NONE holds each frame, which sounds rough. 1 LINEAR draws straight lines. 2 CUBIC draws a smooth curve. 3 GAUSS is softer, with less treble. |
+| `value` | whole number | Yes | 0 to 4 |  | 0 NONE holds each frame, which sounds rough. 1 LINEAR draws straight lines. 2 CUBIC draws a smooth curve. 3 GAUSS is softer, with less treble. 4 SINC is the cleanest and keeps all the treble. |
 
 Needs: a SAMPLE operator.
 

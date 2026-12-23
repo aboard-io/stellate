@@ -2,6 +2,7 @@
 // Native equivalents of the WebAudio graphs in engine.js's buildFx(). All memory is
 // allocated in prepare(); process() does not allocate.
 #pragma once
+#include "Shaper.h"
 #include "Model.h"
 #include <algorithm>
 #include <memory>
@@ -98,6 +99,7 @@ private:
     // chorus, flanger
     DelayLine dl[2], ens[2];
     Biquad lp2, tone;
+    Shaper bend; // the DRIVE's curve
     double lfo[3] = { 0, 0, 0 };
     double ensSlow = 0, ensFast = 0; // ENSEMBLE: its two oscillators' phases (the voices are offsets of them)
     // phaser

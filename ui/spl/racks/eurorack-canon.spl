@@ -36,6 +36,7 @@ turn("LOW PASS GATE", "g1", "fall", 300)
 turn("LOW PASS GATE", "g2", "fall", 700)
 
 play(r, 900)
+patch.value key="gain" value=4.40
 pattern.len value=32
 note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 53, l: 16, v: 104}]
 say "CANON: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

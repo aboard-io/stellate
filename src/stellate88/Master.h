@@ -3,7 +3,7 @@
 //   -> glue (three bands: a 4th-order low under 200 Hz, a 4th-order high over 2.5 kHz and the rest; each a slow,
 //      gentle compressor; complementary, so at rest the sum is the input exactly)
 //   -> tape (a soft bus saturation, its distortion antiderivative-antialiased)
-//   -> the true-peak limiter (4x oversampled detection, 1 ms lookahead, at song.mix.ceiling dBTP)
+//   -> the true-peak limiter (8 points a sample, 1 ms lookahead, at song.mix.ceiling dBTP)
 //   -> the DAC (song.mix.bits < 16: TPDF dither and noise shaping)
 //   -> the loudness meter (BS.1770: momentary, short-term, integrated since play) and the true-peak meter.
 // All on by default at gentle settings. Latency: latency() samples (the limiter's lookahead), constant.
@@ -11,6 +11,7 @@
 #include "Fx.h"
 #include "Eq.h"
 #include "Mix.h"
+#include "TruePeak.h"
 
 namespace s88 {
 
@@ -22,8 +23,7 @@ public:
     void reset();
 
 private:
-    static constexpr int TP_HALF = 16, MAX_LA = 256; // the true-peak interpolator's half length; the longest lookahead
-    float interPeak(const float* w) const;
+    static constexpr int TP_HALF = TruePeak::HALF, MAX_LA = 256; // the true-peak interpolator's half length; the longest lookahead
     double sr = 48000;
     // mono bass
     Biquad sideHp[2], midAp; // (mono bass: the side's two high-passes, and the all-pass that turns the middle by as much)
@@ -38,9 +38,9 @@ private:
     float dcK = 0;
     // limiter
     int lookahead = 48;
-    float tpTaps[3][2 * TP_HALF] = {};
-    float hist[2][4 * TP_HALF] = {};     // the last inputs, for the interpolator (a ring written twice)
-    int hw = 0, sinceLow = 1 << 20;      // its write point; samples since the limiter last wanted to act
+    const TruePeak::Taps* tpTaps = nullptr;
+    TruePeak::Line hist[2];              // the last inputs, for the interpolator
+    int sinceLow = 1 << 20;              // samples since the limiter last wanted to act
     float dly[2][MAX_LA + 2 * TP_HALF] = {};
     int dw = 0;
     float minQ[MAX_LA + 1] = {};         // the lookahead window's targets (a ring), and their minimum
@@ -52,8 +52,7 @@ private:
     float limGr = 0;
     bool limWas = true;        // the limiter was on in the last block
     // the output's true peak
-    float oHist[2][4 * TP_HALF] = {};
-    int ohw = 0;
+    TruePeak::Line oHist[2];
     float tpHold = 0;
     int tpHoldN = 0;
     // the true peak held 3 s: the loudest of the last thirty 100 ms bins (a sliding window: a peak a little under the

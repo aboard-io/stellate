@@ -75,6 +75,8 @@ end
 # the rack on the shown track: printed into a wavetable set, operator A a TABLE playing it LIVE, the operator's own
 # envelope held open (HOLD ms after the key lifts) so the rack's envelopes are what is heard
 def play(r, hold)
+  # (a rack has its own filters: the track's stays off until it is asked for)
+  patch.value key="filter" value=0
   op.select k=0
   design.use
   op.live k=0

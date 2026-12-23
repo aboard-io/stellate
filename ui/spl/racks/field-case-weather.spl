@@ -7,6 +7,6 @@ use "classics"
 
 track.select t=1
 fieldcase(rack("FIELD CASE WEATHER"), {vcf_saw: 0, vcf_noise: 0.8, colour: 0.55, noise: 0.45, cutoff: 620, resonance: 0.5, vcf_env: 0.18, vcf_sine: 0.03, freq2: 1900, low2: 1, rate: 1.1, sample: 0.7, lag: 0.5, vca_ar: 1, rise: 1.4, fall: 6, spring_l: 0.4, spring_r: 0.4}, [["held", "lag"], ["lagged", "vcf_env"]])
-patch.value key="gain" value=-2.00
+patch.value key="gain" value=0.30
 pattern.len value=16
 note.add notes=acid(60, "0 - - - - - - - - - - - - - - -")

@@ -1,4 +1,5 @@
 #include "Warp.h"
+#include "Vintage.h"
 #include "Model.h"
 #include "FmVoice.h"
 #include "Kinds.h"
@@ -134,7 +135,8 @@ int insertPackFx(int t) {
 }
 // ---- what an effect costs (docs/STELLATE88.md 22.8), in cycles a sample. Each program's price is three
 // times what the engine measures it takes, in ns a stereo sample on one core of an M-series Mac (tests/s88fxchain.cpp
-// prints both), to the nearest 4: the work in proportion.
+// prints both), to the nearest 4: the work in proportion. (DRIVE, FUZZ, EXCITER and MULTIMODE's DRIVE keep the price they had
+// before Shaper.h made them clean: 75 to 170 ns now. At their true price a song would lose inserts it has.)
 const int FX_COST[FX_COUNT] = {
     0,   // OFF
     196, // HALL: pre-delay, eight diffusers, eight modulated lines and their allpasses, the matrix, the absorption
@@ -495,7 +497,7 @@ Op opFrom(const Json& j) {
     o.rev = inum(j, "rev", 0);
     o.coarse = std::clamp(inum(j, "coarse", 0), -48, 48);
     o.root = std::clamp(inum(j, "root", -1), -1, 127);
-    o.interp = std::clamp(inum(j, "interp", 2), 0, 3); // (section 62: NONE LINEAR CUBIC GAUSS; missing CUBIC)
+    o.interp = std::clamp(inum(j, "interp", 2), 0, vin::INTERP_COUNT - 1); // (section 62: NONE LINEAR CUBIC GAUSS SINC; missing CUBIC)
     o.codec = std::clamp(inum(j, "codec", 0), 0, 4);
     o.xfade = clampf(num(j, "xfade", 0), 0, 1000);
     for (const auto& x : j["slices"].items()) { if (o.nsl >= int(o.sl.size())) break; if (x.isNumber()) o.sl[size_t(o.nsl++)] = std::max(0, x.integer(0)); }

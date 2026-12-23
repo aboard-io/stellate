@@ -36,6 +36,7 @@ set("207mixer.g2", "amt", 0.15)
 patch(c.mix.out, r.out)
 
 play(r, 1500)
+patch.value key="gain" value=-8.00
 pattern.len value=16
 note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
 say "WEST CABINET BELL: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

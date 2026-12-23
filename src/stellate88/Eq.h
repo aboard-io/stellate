@@ -1,7 +1,8 @@
 // MXA-88 strip EQ (docs/STELLATE88.md 14.1): a low shelf, a bell and a high shelf per track, after the inserts and
 // before the level and pan. Each band is a TPT (zero-delay-feedback) state-variable filter with Andrew
-// Simper's shelf and bell mixes, so its response is the bilinear transform of the analog prototype, warped at its own
-// frequency. Every value is 0..127 as the perform controls: gains 64 = 0 dB, 0 = -15 dB, 127 = +15 dB; lowF 20..500 Hz,
+// Simper's mixes. The LOW shelf and the LOW CUT are the bilinear transform of the analog prototype (they sit where it is
+// exact to 0.01 dB); the bell and the HIGH shelf are matched to the analog curve up to half the rate, so a boost at the
+// top is the same shape at 44.1, 48 and 96 kHz (Eq.cpp). Every value is 0..127 as the perform controls: gains 64 = 0 dB, 0 = -15 dB, 127 = +15 dB; lowF 20..500 Hz,
 // midF 200 Hz..8 kHz, highF 1.5..16 kHz; midQ 0.3..6 (log, through the defaults: 64 100 Hz, 55 1 kHz, 90 8 kHz, 51 Q 1). The coefficients glide in a line across each block
 // (a ramp or a lane is heard a sample at a time). Flat (every gain 64, no LOW CUT, or off) is bypassed: the samples pass
 // untouched. LOW CUT (cut, 0 off; 1..127 the LOW shelf's scale, 20..500 Hz through 100 at 64) is a 12 dB/octave
@@ -19,6 +20,7 @@ struct EqSettings {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
     bool flat() const { return !on || (low == 64 && mid == 64 && high == 64 && cut <= 0); }
+    bool same(const EqSettings& o) const { return on == o.on && low == o.low && lowF == o.lowF && mid == o.mid && midF == o.midF && midQ == o.midQ && high == o.high && highF == o.highF && cut == o.cut; }
 #pragma clang diagnostic pop
 };
 
@@ -40,7 +42,7 @@ enum Kind { LOW_SHELF, BELL, HIGH_SHELF, HIGH_PASS };
 // the power gain of a whole strip at f (every band, the LOW CUT's too; 1 when off or flat)
 double stripPower(const EqSettings& s, double f, double sr = 48000);
 Band design(int kind, double hz, double q, double db, double sr);
-// the analog prototype's response at f (what the band does, bilinear: exact for the TPT filter), as a magnitude
+// what the band does at f, as a magnitude
 double response(const Band& b, double f, double sr);
 } // namespace eq
 
@@ -55,6 +57,7 @@ private:
     void designAll(const EqSettings& s, eq::Band* out) const;
     double sr = 48000;
     eq::Band prev[4], next[4]; // the LOW CUT, then LOW, MID, HIGH
+    EqSettings last;           // what prev was designed from: held still, it is not designed again
     double ic1[4][2] = {}, ic2[4][2] = {};
     bool live = false; // processing (not bypassed) since the last flat block
 };

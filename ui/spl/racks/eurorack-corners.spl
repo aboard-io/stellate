@@ -34,6 +34,7 @@ end
 design.cube value={corners: corners, path: {corners: [0, 1, 3, 2, 6, 7, 5, 4], beats: 2}}
 
 play(r, 600)
+patch.value key="gain" value=1.10
 pattern.len value=32
 note.add notes=[{s: 0, n: 45, l: 15, v: 96}, {s: 0, n: 57, l: 15, v: 90}, {s: 0, n: 64, l: 15, v: 86}, {s: 16, n: 41, l: 15, v: 96}, {s: 16, n: 57, l: 15, v: 90}, {s: 16, n: 65, l: 15, v: 86}]
 say "EIGHT CORNERS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

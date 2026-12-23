@@ -65,7 +65,7 @@ patch Bell tree, sampled	0fe9ee7720e76e0f
 patch Bird on a cello	5adb1a9cf973e273
 patch Birds, sampled	b9dfe96c1277b32b
 patch Boom sub bass	dec364c767b14e8f
-patch Bowed bar, built	6236637341da91bb
+patch Bowed bar, built	2b263fe46eeb46f3
 patch Bowed glass, sampled	88ea7f445bf081c9
 patch Bowed metal, sampled	3ef904e63e72029f
 patch Bowed plate, built	b5eb98b36a1b4e3f
@@ -90,7 +90,7 @@ patch Chaos lead	a0b241dd2400335b
 patch Chaos storm	f082268eefcd3d97
 patch Chip buzz bass	ae5442503e7c1b2b
 patch Chip duty sweep	9b9f72b77e1d012f
-patch Chip echo pluck	9b750bf371401a7b
+patch Chip echo pluck	882a97683d932e63
 patch Chip filter bass	3421bf7f81e07843
 patch Chip major arp	49b75284b540529b
 patch Chip major chord	90cb281a3756acc7
@@ -102,7 +102,7 @@ patch Chip organ	6924043321f6bb4f
 patch Chip pulse pair	e9e4955fca12d59f
 patch Chip ring bells	b0d2d819f37460d7
 patch Chip sync lead	874371d58f5a875f
-patch Chip thin pulse	98087f9fb582421b
+patch Chip thin pulse	6ef594236cf90743
 patch Chip triangle bass	0b0b321d7a99edcb
 patch Chip vibrato lead	1cf3520fea990aff
 patch Chip wave bass	3e72d44dba5e7677
@@ -235,7 +235,7 @@ patch Marimba, sampled	da3669c36ba9fb8a
 patch Melodica, model	ea462298c44bf007
 patch Melodica, sampled	9b2eaba05f1eeabf
 patch Metal hit	7d64026d4411176f
-patch Music box, model	97c615c923e079ef
+patch Music box, model	91e345b19e4f7a23
 patch Music box, sampled	389cfcfc85910d97
 patch Muted guitar, sampled	0860b4591cfe74b3
 patch Muted trumpet, model	d90ada06ae12e01f
@@ -320,7 +320,7 @@ patch Siren, sampled	93e6ffc5a9f408b3
 patch Sitar, model	91de17bb4c9e6c7b
 patch Sitar, sampled	7b7e85cccfc8d1f7
 patch Slap bass, sampled	d92a443317e3db5f
-patch Slap tubes, built	3352a21d7b3d8aab
+patch Slap tubes, built	82f5906372841abb
 patch Slow FM drone	f918eb8289b69adb
 patch Slow strings, sampled	21168fde9df7e6a3
 patch Small bird	9be87cb30f0a703f
@@ -348,7 +348,7 @@ patch Steel pan, model	184c4c6ef5de8d8f
 patch Steel pans, sampled	36e6d06765f7a672
 patch Stopping train	0b4f3713c376d9bf
 patch Stretched piano	bb1dbbc127e6c8db
-patch String bass, synth	5b210c23330880f3
+patch String bass, synth	ca1a7a227c629bd3
 patch String into plate	1cbe7954bc8e0cbb
 patch String machine	7df60d928cb42b4a
 patch String quartet, model	cdf935e2688af61a
@@ -369,7 +369,7 @@ patch Synth pluck	dd6f7e3e9b1306af
 patch Synth strings, sampled	466bfefc0717c4a0
 patch Talking bass	5468050d6f2aac13
 patch Tangent string, built	c89f882e02dac13f
-patch Tanpura, synth	252ca2f121dc7e10
+patch Tanpura, synth	2a41f951ae164da7
 patch Tenor duet, sung	d052d7c8feb7ea2b
 patch Tenor sax, model	ef3f27472a3f0957
 patch Tenor sax, sampled	2deff40beaacbcd3

@@ -25,6 +25,7 @@ patch(aenv.out, amp1.cv)
 patch(amp1.out, r.out)
 
 play(r, 60)
+patch.value key="gain" value=-0.90
 patch.value key="glide" value=60
 patch.value key="glideMode" value=2
 pattern.len value=16

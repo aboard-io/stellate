@@ -1,4 +1,5 @@
 #include "EngineRt.h"
+#include "Vintage.h"
 #include "Glottis.h"
 #include "Dests.h"
 #include "VoiceDsp.h"
@@ -19,6 +20,7 @@ constexpr double TAPE_SECS = 30;
 
 Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
+    sincTab(); // (its table made here, never on the audio thread)
     liveM.resize(voices.size());
     for (auto& m : liveM) { m = std::make_unique<mc::Machine>(); m->reserveLive(); }
     for (int t = 0; t < numTracks; ++t) {
@@ -874,6 +876,33 @@ void Engine::hushInserts() {
     groupHush = true;
     for (auto& g : groupIns) for (auto& f : g) f.reset();
     for (auto& g : lossIns) for (auto& f : g) f.reset();
+}
+// every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
+// the PDC holds stay as they are, and so do the takes and loops
+void Engine::healAll() {
+    for (auto& f : fx) f.reset();
+    hushInserts();
+    trim.reset();
+    for (int t = 0; t < numTracks; ++t) {
+        eqs[t].reset(); strips[t].reset(); places[t].reset(); convs[t].reset();
+        for (int p = 0; p < padsMade(t); ++p) { padEq(t, p).reset(); padStrip(t, p).reset(); }
+    }
+    for (auto& e : groupEqs) e.reset();
+    for (auto& g : groupStrips) g.reset();
+    for (auto& f : subFbDc) f[0] = f[1] = 0;
+    std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
+    std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
+    auto wipe = [](PdcSlot& q) { if (PdcLine* l = q.get()) l->wipe(); };
+    for (auto& q : pdcTrack) wipe(q);
+    for (auto& q : pdcGroup) wipe(q);
+    for (auto& r : pdcGroupSend) for (auto& q : r) wipe(q);
+    for (auto& r : pdcKey) for (auto& q : r) wipe(q);
+    for (auto& r : pdcPad) for (auto& q : r) wipe(q);
+    wipe(pdcLoop);
+    lossReturn.resetDC();
+    master.reset();
+    led.reset();
+    outLimit.reset();
 }
 void Engine::allOffSoft() { for (auto& rt : trk) std::memset(rt.keys, 0, sizeof rt.keys); outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
 

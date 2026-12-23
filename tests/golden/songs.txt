@@ -1,17 +1,17 @@
 # every song in ui/songs: 8 bars from the top, SONG mode
 # name<TAB>FNV-1a 64 of the 16-bit output (tests/s88golden.cpp; S88_UPDATE_GOLDEN=1 rewrites)
-acid-jam.json	a30b2fcd1bf6d15d
-acid-line.json	b252d520e7ec209d
-band-acid-house.json	0a9bf570dffb93a0
-band-afrobeat.json	2c23149c7f9d6771
-band-bossa.json	648deb6c501700ce
-band-jazz.json	ff1b5a3a4c6432c1
-band-river-road.json	bc3c1c026eab06b3
+acid-jam.json	d9e1c56ad8e5f813
+acid-line.json	0b38683edda7c4d9
+band-acid-house.json	57a72b5ec0621730
+band-afrobeat.json	d2d7411feb521b0a
+band-bossa.json	7626d838a1147903
+band-jazz.json	c2b2181bf928b472
+band-river-road.json	8743320558e9fe8a
 channel-88.json	26ae56949540609d
-chant-beat.json	09f10511cfbb42c7
+chant-beat.json	a7169c4e20265ad5
 choir.json	a114f46dda86bd2a
 euclid.json	98381fa7f5d2a3ce
-fifty-hertz.json	5370b74e86862b6d
+fifty-hertz.json	eefc281ef970f4fd
 first-light.json	edd721bdbc137de0
 fugue-stellate.json	986c4f75b28885ac
 fugue.json	af06826dabdcfcce
@@ -20,12 +20,12 @@ hymn.json	c324f93ae2135f10
 init.json	25b412286cb3b383
 karaoke-mall.json	049fd897b3a5c721
 matrix-motor.json	b948499ff77f6b02
-matrix-room.json	1187d2e95434b81f
-necklaces.json	3b49a81b3f69d69d
+matrix-room.json	b78a94c6096463b9
+necklaces.json	2c253d2f95e61708
 new-river.json	8172d51067452b58
-night-shift.json	50d1aed127b7779f
-quarterly-results.json	55fcfca56b56d409
-river.json	79389c2a14578506
+night-shift.json	c222dd210b7f43b8
+quarterly-results.json	b700370f778ac292
+river.json	335c207285818204
 six-in-a-room.json	16c8f2648bf57e25
 trance-gate.json	385b20d3664b9f33
 turnstile.json	a9c675a4a9600136

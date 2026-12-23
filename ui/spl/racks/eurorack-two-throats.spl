@@ -26,6 +26,7 @@ turn("LADDER", "cut", "v", 14)
 turn("VCA", "c1", "amt", 8)
 
 play(r, 400)
+patch.value key="gain" value=7.00
 pattern.len value=32
 note.add notes=[{s: 0, n: 52, l: 14, v: 96}, {s: 16, n: 47, l: 14, v: 100}]
 say "TWO THROATS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

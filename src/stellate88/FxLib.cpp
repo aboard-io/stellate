@@ -1,8 +1,10 @@
 // The DSP-88's library inserts (FxLib.h; docs/STELLATE88.md section 71).
 #include "FxLib.h"
+#include "Shaper.h"
 #include "Antialias.h"
 #include "Insert.h"
 #include "Maths.h"
+#include "TruePeak.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -353,9 +355,9 @@ private:
 } // namespace
 
 // ============================================================================ LIMITER
-// INPUT 0 .. +24 dB, CEILING -24 .. 0 dB, RELEASE 10 .. 1000 ms, LOOK 0.5 .. 5 ms (L samples). The gain each sample
-// needs (1, or the ceiling over the larger side's peak), its minimum over the last L + 1 samples (a monotonic queue),
-// that averaged over the last L (a box): at the sample the line hands out L later, every value the box holds has seen
+// INPUT 0 .. +24 dB, CEILING -24 .. 0 dB, RELEASE 10 .. 1000 ms, LOOK 0.5 .. 5 ms (L samples; the true peaks are known 15 later). The gain each sample
+// needs (1, or the ceiling over the larger side's true peak: the ones between the samples too, TruePeak.h), its minimum over the last L + 1 samples (a monotonic queue),
+// that averaged over the last L (a box): at the sample the line hands out L + 15 later, every value the box holds has seen
 // it, so the gain there is no more than it needs. The release lets the gain rise no faster than RELEASE; it never
 // falls slower than the box. Last, a clip at the ceiling, which the gain leaves nothing to do.
 namespace {
@@ -364,7 +366,8 @@ public:
     void prepare(double rate) override {
         sr = rate;
         maxL = int(std::ceil(5e-3 * sr)) + 2;
-        for (auto& d : dly) d.assign(size_t(maxL + 2), 0.f);
+        T = &TruePeak::taps();
+        for (auto& d : dly) d.assign(size_t(maxL + LATE + 1), 0.f);
         qv.assign(size_t(maxL + 4), 0.f); qi.assign(size_t(maxL + 4), 0);
         box.assign(size_t(maxL + 2), 1.f);
         L = -1;
@@ -372,18 +375,25 @@ public:
     }
     void reset() override {
         for (auto& d : dly) std::fill(d.begin(), d.end(), 0.f);
+        for (auto& h : hist) h.reset();
         restart(L < 1 ? 1 : L);
         rel = 1;
     }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx&) override {
         const float gin = s88m::pow(10.f, 0.24f * clampf(p[0], 0, 100) / 20), ceil = s88m::pow(10.f, limiterCeilingDb(p[1]) / 20);
         const float kRel = float(1 - s88m::exp(-1 / (10 * s88m::pow(100.0, double(u01(p[2]))) * 1e-3 * sr)));
-        const int want = limiterLook(p[3], sr);
+        const int want = limiterLook(p[3], sr) - LATE;
         if (want != L) restart(want); // (a new look-ahead: the queue and the box begun again; the line kept)
         const int D = int(dly[0].size());
+        float seen = 0;
+        for (int j = 0; j < n; ++j) seen = std::max(seen, std::max(std::fabs(xl[j]), std::fabs(xr[j])));
+        for (auto& h : hist) seen = std::max(seen, h.loudest() / gin);
+        const bool easy = seen * gin * T->most < ceil; // (nothing between samples as low as these can reach the ceiling)
         for (int j = 0; j < n; ++j) {
             const float a = xl[j] * gin, b = xr[j] * gin;
-            const float pk = std::max(std::fabs(a), std::fabs(b));
+            const float *wa = hist[0].push(a), *wb = hist[1].push(b);
+            float pk = std::max(std::fabs(wa[LATE]), std::fabs(wb[LATE]));
+            if (!easy) pk = std::max(pk, std::max(TruePeak::between(*T, wa, ceil), TruePeak::between(*T, wb, ceil)));
             const float need = pk > ceil ? ceil / pk : 1.f;
             // the queue: values rising from its head; those the new one beats are gone, the head when it is too old
             while (qn > 0 && qv[size_t(back())] >= need) --qn;
@@ -396,9 +406,9 @@ public:
             if (++bw >= L) bw = 0;
             const float g = std::min(1.f, float(boxSum / L));
             rel = g < rel ? g : rel + (g - rel) * kRel;
-            // the line: L samples late
+            // the line: L + 15 samples late
             dly[0][size_t(dw)] = a; dly[1][size_t(dw)] = b;
-            int rd = dw - L; if (rd < 0) rd += D;
+            int rd = dw - L - LATE; if (rd < 0) rd += D;
             if (++dw >= D) dw = 0;
             const float da = dly[0][size_t(rd)], db = dly[1][size_t(rd)];
             yl[j] = clampf(da * rel, -ceil, ceil);
@@ -420,6 +430,9 @@ private:
         boxSum = L; bw = 0;
     }
     double sr = 48000;
+    static constexpr int LATE = TruePeak::HALF - 1;
+    const TruePeak::Taps* T = nullptr;
+    TruePeak::Line hist[2];
     int maxL = 1, L = -1, Q = 1, qh = 0, qn = 0, t = 0, bw = 0, dw = 0;
     std::vector<float> dly[2], qv, box;
     std::vector<int> qi;
@@ -500,36 +513,39 @@ private:
 // solved in closed form: b = sgn(a) (|a| + 2 R Is - 2 nVt omega(log(R Is / nVt) + (|a| + R Is) / nVt)), the pair
 // as one diode a side (the published closed form of 2015). TONE sets the capacitor (its corner 800 Hz .. 12 kHz); ASYM
 // makes the negative side's diode a different one (a higher knee: even harmonics); LEVEL the output (-12 .. +6 dB, the
-// diodes' 0.6 V brought to about full scale). At twice the rate (the input interpolated, a halfband down), its DC taken out.
+// diodes' 0.6 V brought to about full scale). At four times the rate (Over4: twice over 50 kHz), its DC taken out.
 namespace {
 class DiodeClip final : public Fx {
 public:
-    void prepare(double rate) override { sr = rate; dcK = float(1 - s88m::exp(-2 * PI_D * 8 / sr)); reset(); }
-    void reset() override { for (int c = 0; c < 2; ++c) { cap[c] = 0; last[c] = 0; dc[c] = 0; hb[c].reset(); } }
+    void prepare(double rate) override { sr = rate; dcK = float(1 - s88m::exp(-2 * PI_D * 8 / sr)); over.prepare(sr); reset(); }
+    const float* lateDry(int c) const override { return dry[c]; }
+    void reset() override { for (int c = 0; c < 2; ++c) { cap[c] = 0; dc[c] = 0; } over.reset(); }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx&) override {
         const float drive = s88m::pow(10.f, 36 * u01(p[0]) / 20);
         const double fc = 800 * s88m::pow(15.0, double(u01(p[1])));
-        const double R = 2200, C = 1 / (2 * PI_D * R * fc), T = 1 / (2 * sr), Rc = T / (2 * C);
+        const double R = 2200, C = 1 / (2 * PI_D * R * fc), T = 1 / (over.times * sr), Rc = T / (2 * C);
         const float Gs = float(1 / R), Gc = float(1 / Rc), Rp = float(R * Rc / (R + Rc));
         const float asym = u01(p[2]), level = s88m::pow(10.f, (-12 + 18 * u01(p[3])) / 20) / 0.7f;
         const float Is[2] = { 2.52e-9f, 2.52e-9f * (1 - 0.9f * asym) }, nVt[2] = { 0.04529f, 0.04529f * (1 + 1.2f * asym) };
         float kA[2], kB[2];
         for (int s = 0; s < 2; ++s) { kA[s] = s88m::log(Rp * Is[s] / nVt[s]); kB[s] = Rp * Is[s]; }
         for (int j = 0; j < n; ++j) {
-            const float in[2] = { xl[j] * drive, xr[j] * drive };
+            simd::f4 v[4];
+            over.up(simd::f4 { xl[j], xr[j], xl[j], xr[j] }, v);
+            for (int i = 0; i < over.times; ++i) for (int ch = 0; ch < 2; ++ch) v[i][ch] = step(ch, v[i][ch] * drive, Gs, Gc, nVt, kA, kB);
+            const simd::f4 all = over.down(v);
+            dry[0][j] = all[2]; dry[1][j] = all[3];
             float out[2];
             for (int ch = 0; ch < 2; ++ch) {
-                const float mid = 0.5f * (last[ch] + in[ch]);
-                last[ch] = in[ch];
-                const float v0 = step(ch, mid, Gs, Gc, nVt, kA, kB), v1 = step(ch, in[ch], Gs, Gc, nVt, kA, kB);
-                float y = hb[ch].run(v0, v1);
+                const float y = all[ch];
                 dc[ch] += (y - dc[ch]) * dcK;
                 out[ch] = (y - dc[ch]) * level;
             }
             yl[j] = out[0];
             yr[j] = out[1];
         }
-        for (int c = 0; c < 2; ++c) { hb[c].flush(); if (std::fabs(cap[c]) < 1e-20f) cap[c] = 0; if (std::fabs(dc[c]) < 1e-20f) dc[c] = 0; }
+        over.flush();
+        for (int c = 0; c < 2; ++c) { if (std::fabs(cap[c]) < 1e-20f) cap[c] = 0; if (std::fabs(dc[c]) < 1e-20f) dc[c] = 0; }
     }
 
 private:
@@ -546,8 +562,8 @@ private:
         return v;
     }
     double sr = 48000;
-    float cap[2] = {}, last[2] = {}, dc[2] = {}, dcK = 0;
-    isd::Halfband2x hb[2];
+    float cap[2] = {}, dc[2] = {}, dcK = 0, dry[2][256] = {};
+    Over4 over;
 };
 } // namespace
 
@@ -555,7 +571,7 @@ private:
 float hall16Time(float p) { return timeOf(p); }
 float hall16Mult(float p, int band) { return multOf(p, band); }
 float limiterCeilingDb(float p) { return -24 + 0.24f * clampf(p, 0, 100); }
-int limiterLook(float p, double sr) { return std::max(1, int(std::lround(0.5e-3 * s88m::pow(10.0, double(u01(p))) * sr))); }
+int limiterLook(float p, double sr) { return TruePeak::HALF - 1 + std::max(1, int(std::lround(0.5e-3 * s88m::pow(10.0, double(u01(p))) * sr))); } // (and the 15 a peak between samples takes to know)
 float shiftHz(float p) {
     const float s = (clampf(p, 0, 100) - 50) / 50;
     const float m = s88m::exp2(std::fabs(s) * 11) - 1;

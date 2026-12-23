@@ -421,6 +421,9 @@ public:
     // tests (section 69): slot k of track t (t < 0: GROUP -1 - t) made a pure delay of `samples` (INS_TEST_DELAY) in
     // the song playing, its lines made as setSnapshot makes them (not thread safe against process()); the PDC's delay now
     void testLatency(int t, int k, int samples);
+    // tests: one NaN written into track t's buffer in the next block, as a voice gone wrong would (or, late, as its
+    // inserts or EQ would): the audit's
+    void testPoison(int t, bool late = false) { poison = late ? -2 - t : t; }
     int pdcDelay() const { return pdcTotal.load(std::memory_order_relaxed); }
 
     struct Voice;
@@ -791,6 +794,9 @@ private:
     PdcSlot pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> pdcSendBuf; // numGroups * numFx * 2 * maxBlock: a GROUP's tracks' sends, on their way to the sends
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it
+    int poison = -1; // (tests: testPoison)
+    void healVoices(int t);
+    void healAll();
     std::atomic<int> pdcTotal { 0 }; // the delay the PDC adds to the output now (samples)
     bool pdcSong(const Song& S) const; // a song with any insert that reports latency (its lines are made)
     void pdcProvision(const Song& S);

@@ -91,10 +91,10 @@
   "sample.interp": {
    "about": "Chooses how a recording is read between its frames when it plays at another pitch.",
    "args": {
-    "value": "0 NONE holds each frame, which sounds rough. 1 LINEAR draws straight lines. 2 CUBIC draws a smooth curve. 3 GAUSS is softer, with less treble."
+    "value": "0 NONE holds each frame, which sounds rough. 1 LINEAR draws straight lines. 2 CUBIC draws a smooth curve. 3 GAUSS is softer, with less treble. 4 SINC is the cleanest and keeps all the treble."
    },
    "ranges": {
-    "value": "0 to 3"
+    "value": "0 to 4"
    },
    "needs": "a SAMPLE operator",
    "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.interp value=0",

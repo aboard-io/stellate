@@ -191,7 +191,9 @@ const entry = (g, name, about, gain) => {
   if (g.nodes.some(n => n.mod)) /** @type {any} */ (e).juice = juiceOf(g);
   const err = !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
   if (err) { e.error = err; e.cost = 0; delete e.wave; }
-  else if (e.wave) e.gain = gain || +mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1)).toPrecision(6); // (52, LIVE: played as loud as the print)
+  // (52, LIVE: played as loud as the print. A rack no more than twice as loud as it is: its cords carry about 1, and one whose
+  // filter is shut for the printed cycle was turned up by hundreds, into the engine's clamp)
+  else if (e.wave) { const loud = mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1)); e.gain = gain || +(g.nodes.some(n => n.mod) ? Math.min(2, loud) : loud).toPrecision(6); }
   return e;
 };
 /** the wavetable set printed from a voice: its frames as the song keeps them @param {MicroProg} e */
@@ -296,7 +298,8 @@ const mountOps = (song, t, x, o = {}) => {
   Object.assign(op, { type: 'TABLE', table: name, live: x.op && x.op.live ? 1 : 0, morph: D().newMorph() });
   if (MC().readsShape(e.graph)) op.pos = Math.round((e.defaults[0] || 0) * 127 / 100);
   op.env = Object.assign({}, op.env, x.op ? { a: x.op.a, d: x.op.d, s: x.op.s, r: x.op.r } : {});
-  Object.assign(patch, { name }, x.patch); follow(patch, op, null, x.graph);
+  // (a rack has its own filters: the track's, which bends a wave as loud as a rack's, stays off until it is asked for)
+  Object.assign(patch, { name, filter: 0 }, x.patch); follow(patch, op, null, x.graph);
   ops.push(O.set(['tracks', t, 'patch'], patch));
   if (tr.host) ops.push(O.set(['tracks', t, 'host'], null)); // (a studio that was its instrument: os/core/hosts.js)
   // (a script that says MONO makes the track so; one with circuits of its own to keep says which, and a POLY one makes it that)

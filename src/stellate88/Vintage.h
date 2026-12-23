@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include "Sinc.h"
 
 namespace s88 {
 
@@ -26,8 +27,9 @@ struct SampleAlts {
 
 namespace vin {
 
-// op.interp: the order the screen lists them. CUBIC (a 4-point Hermite) is the default, as every song before it played
-enum Interp { INTERP_NONE, INTERP_LINEAR, INTERP_CUBIC, INTERP_GAUSS, INTERP_COUNT };
+// op.interp: the order the screen lists them. CUBIC (a 4-point Hermite) is the default. SINC is the clean one: it keeps the
+// sample's top, and adds and folds back nothing to hear
+enum Interp { INTERP_NONE, INTERP_LINEAR, INTERP_CUBIC, INTERP_GAUSS, INTERP_SINC, INTERP_COUNT };
 // op.codec: how the sample was stored. BLOCK: 9-byte blocks of 16 four-bit codes, a shift and one of four predictors;
 // ADPCM: four-bit codes on an adaptive step (89 steps); MU-LAW 8 and LINEAR 8: a byte a frame
 enum Codec { CODEC_NONE, CODEC_BLOCK, CODEC_ADPCM, CODEC_MULAW, CODEC_LINEAR8, CODEC_COUNT };
@@ -46,6 +48,26 @@ inline float tap(const float* d, long k, size_t end, int loop) {
 // GAUSSIAN: the early-90s console chip's 4-point table, 256 fractions of four weights out of 2048 (a bell of the
 // distance, sigma 0.63 of a frame: its neighbours at 0.285 of the centre, so it rolls the top octave off)
 const std::array<std::array<int16_t, 4>, 256>& gaussTable();
+
+// SINC: a frame read at p by a sound read `step` frames a sample: 32 taps, cut lower the faster it is read
+inline float readSinc(const float* d, double p, double step, size_t end, int loop) {
+    const SincTab& T = sincTab();
+    const long i = long(p), k0 = i - SincTab::half + 1;
+    const float x = float(p - double(i)) * float(SincTab::phases);
+    const int ph = std::min(int(x), SincTab::phases - 1);
+    const float g = x - float(ph);
+    const auto& bank = T.w[SincTab::bankOf(step)];
+    const float *a = bank[ph], *b = bank[ph + 1];
+    float edge[SincTab::taps];
+    const float* q = d + k0;
+    if (k0 < 0 || size_t(k0 + SincTab::taps) > end) { // (near an end, or a loop's)
+        for (int k = 0; k < SincTab::taps; ++k) edge[k] = k0 + k < 0 ? 0.f : tap(d, k0 + k, end, loop);
+        q = edge;
+    }
+    float s[4] = {};
+    for (int k = 0; k < SincTab::taps; k += 4) for (int c = 0; c < 4; ++c) s[c] += q[k + c] * (a[k + c] + (b[k + c] - a[k + c]) * g);
+    return (s[0] + s[1]) + (s[2] + s[3]);
+}
 
 // a frame read at p by INTERP mode (NONE, LINEAR, GAUSS; CUBIC is VoiceDsp.h's hermite, unchanged)
 inline float read(int mode, const float* d, double p, size_t end, int loop) {

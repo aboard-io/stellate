@@ -17,17 +17,6 @@ inline float softClip(float x) {
     return x * (27 + x * x) / (27 + 9 * x * x);
 }
 inline double rateBeats(float idx) { return RATE_SYNC_BEATS[std::clamp(int(std::lround(idx)), 0, numRateSync - 1)]; }
-// the FUZZ's clipper, x / sqrt(1 + x^2) (a diode pair's soft knee), antialiased to the first order: the difference of
-// its antiderivative sqrt(1 + x^2) over the step (Parker, Zavalishin, Le Bivic 2016), the clipper at the midpoint when
-// the step is too small for that
-inline float adaaClip(float x, float& x1) {
-    const float dx = x - x1;
-    float y;
-    if (std::fabs(dx) > 1e-4f) y = (std::sqrt(1 + x * x) - std::sqrt(1 + x1 * x1)) / dx;
-    else { const float m = 0.5f * (x + x1); y = m / std::sqrt(1 + m * m); }
-    x1 = x;
-    return y;
-}
 inline int16_t toRing(float x) { return int16_t(std::lround(clampf(std::isfinite(x) ? x : 0.f, -1.99f, 1.99f) * 16384)); } // +-2 full scale
 } // namespace
 
@@ -48,6 +37,7 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (mcm) mcm->prepare(sr);
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);
     for (int i = 0; i < fxl::COUNT; ++i) { if (libs[i]) libs[i]->prepare(sr); if (fxl::Fx* f = libNew[i].load()) f->prepare(sr); }
+    for (auto& b : bend) b.prepare(sr);
     reset();
 }
 
@@ -141,7 +131,8 @@ void InsertProc::reset() {
     gPk = 0; gGain = 1; gHold = 0; gOpen = true;
     keyHpf.reset(); keyHz = -1;
     for (Biquad* b : { &fzHp1, &fzLp1, &fzHp2, &fzLp2, &fzMid, &dblLp }) b->reset();
-    fzX1[0] = fzX1[1] = fzX2[0] = fzX2[1] = 0;
+    for (auto& b : bend) b.reset();
+    thru = 0;
     fzEnv = 0;
     fzTl[0] = fzTl[1] = fzTh[0] = fzTh[1] = 0;
     for (float& f : fzLast) f = -1;
@@ -171,11 +162,17 @@ void InsertProc::reset() {
 // fixed, or along a knob, at the slot's knobs now: the plan, made each block, follows the knob as the LIMITER's LOOK)
 int microLatency(const mc::Prog& p, const float* knobs, double sr) { return p.ok ? std::max(0, p.latency) + mc::lateSamples(p, knobs, sr) : 0; }
 
+// the inserts that run a curve (Shaper.h) are as late as its filters: MULTIMODE with a DRIVE, the FUZZ twice
+static int bendLatency(const InsertSlot& s, double sr) {
+    if (s.mix <= 0) return 0;
+    const int one = sr > 50000 ? 2 : 4;
+    return s.type == INS_DRIVE || s.type == INS_EXCITER || s.type == INS_DIODE || s.type == INS_AMP || (s.type == INS_MULTIMODE && s.p[3] > 0) ? one : s.type == INS_FUZZ ? 2 * one - (sr > 50000 ? 0 : 1) : 0;
+}
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_TEST_DELAY) return std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
     if (s.type == INS_USER) return s.prog >= 0 && s.prog < int(song.micro.size()) ? microLatency(song.micro[size_t(s.prog)], s.p, sr) : 0;
     if (s.type == INS_LIMITER) return fxl::limiterLook(s.p[3], sr); // (section 71: LOOK, its look-ahead)
-    return 0; // (every other native type: see Insert.h)
+    return bendLatency(s, sr); // (every other native type: see Insert.h)
 }
 bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
     if (insertLatency(s, song, sr) > 0) return true;
@@ -193,7 +190,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         return;
     }
     lat = type == INS_USER && mcm ? microLatency(mcm->prog(), s.p, sr)
-        : s.type == INS_LIMITER && type == INS_LIMITER && libs[INS_LIMITER - INS_HALL16] ? fxl::limiterLook(s.p[3], sr) : 0; // (section 71: dry until made)
+        : s.type == INS_LIMITER && type == INS_LIMITER && libs[INS_LIMITER - INS_HALL16] ? fxl::limiterLook(s.p[3], sr) : bendLatency(s, sr); // (section 71: dry until made)
     if (RingStore* r = ringStore.exchange(nullptr, std::memory_order_acq_rel)) { // (a ring made for it: no allocation here)
         ring[0].swap(r->ch[0]); ring[1].swap(r->ch[1]);
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
@@ -308,13 +305,17 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
                 if ((i & 15) == 0) tone.lowpass(800 + clampf(at(1, i), 0, 100) / 100 * 16000, 0.7, sr);
             }
             wet += (target - wet) * wk;
-            float io[2] = { L[i], R[i] };
+            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
+            float io[2] = { L[i], R[i] }, y[2], dry[2];
+            bend[0].run(curve::Soft(), io, io, drive, bias, y, dry);
+            const float rest = softClip(bias);
             for (int c = 0; c < 2; ++c) {
-                const float y = tone.run((softClip(io[c] * drive + bias) - softClip(bias)) * comp * 1.6f, c) * lev;
-                io[c] += (y - io[c]) * wet;
+                y[c] = tone.run((y[c] - rest) * comp * 1.6f, c) * lev;
+                io[c] += (dry[c] - io[c]) * thru + (y[c] - dry[c]) * wet;
             }
             L[i] = io[0]; R[i] = io[1];
         }
+        bend[0].flush();
         break;
     }
     case INS_CRUSHER: {
@@ -472,21 +473,24 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             fzEnv += (a - fzEnv) * (a > fzEnv ? envUp : envDn);
             const float ex = fzEnv >= thr ? 1.f : (fzEnv / thr) * (fzEnv / thr); // 1:3 below: 2 dB down for each dB under
             wet += (target - wet) * wk;
-            float io[2] = { L[i], R[i] };
+            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
+            float io[2] = { L[i], R[i] }, a1[2], a2[2], dry[2];
+            for (int c = 0; c < 2; ++c) a1[c] = fzHp1.run(io[c] * ex, c);
+            bend[0].run(curve::Diode(), a1, io, g, 0, a2, dry);
+            for (int c = 0; c < 2; ++c) a1[c] = fzHp2.run(fzLp1.run(a2[c], c), c);
+            bend[1].run(curve::Diode(), a1, dry, g, 0, a2, dry);
             for (int c = 0; c < 2; ++c) {
-                float x = fzHp1.run(io[c] * ex, c);
-                x = fzLp1.run(adaaClip(x * g, fzX1[c]), c);
-                x = fzHp2.run(x, c);
-                x = fzLp2.run(adaaClip(x * g, fzX2[c]), c);
+                const float x = fzLp2.run(a2[c], c);
                 fzTl[c] += (x - fzTl[c]) * kLo;
                 fzTh[c] += (x - fzTh[c]) * kHi;
                 const float lo = fzTl[c], hi = x - fzTh[c], mid = fzMid.run(x - lo, c);
                 const float y = (lo * (1 - tn) + hi * tn + mid * mids * 0.9f) * lev * 0.5f;
-                io[c] += (y - io[c]) * wet;
+                io[c] += (dry[c] - io[c]) * thru + (y - dry[c]) * wet;
             }
             L[i] = io[0]; R[i] = io[1];
         }
         if (fzEnv < 1e-20f) fzEnv = 0;
+        for (auto& b : bend) b.flush();
         for (int c = 0; c < 2; ++c) { if (std::fabs(fzTl[c]) < 1e-20f) fzTl[c] = 0; if (std::fabs(fzTh[c]) < 1e-20f) fzTh[c] = 0; }
         break;
     }
@@ -615,12 +619,15 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         FxCtx cc = c;
         cc.pos16 = c.pos16 + c.inc16 * i0;
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
+        const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         if (std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {
             wet += (target - wet) * wk;
             if (std::fabs(target - wet) < 1e-4f) wet = target; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
-            xl[j] += (tw[0][j] - xl[j]) * wet;
-            xr[j] += (tw[1][j] - xr[j]) * wet;
+            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
+            const float a = dl ? dl[j] : xl[j], b = dr ? dr[j] : xr[j]; // (beside a late wet, a dry as late: MIX does not comb)
+            xl[j] += (a - xl[j]) * thru + (tw[0][j] - a) * wet;
+            xr[j] += (b - xr[j]) * thru + (tw[1][j] - b) * wet;
         }
     }
 }
@@ -868,14 +875,24 @@ void InsertProc::multimode(const InsertSlot& s, float* L, float* R, int n, float
         mmFresh = false;
         for (int j = i; j < std::min(n, i + 16); ++j) {
             float l = L[j], r = R[j];
-            if (drive > 1) { l = isd::fl::sat(l * drive) * gk; r = isd::fl::sat(r * drive) * gk; }
-            mmf.tick(l, r);
             wet += (target - wet) * wk;
+            // (with DRIVE at nothing the curve is not run, and the dry is the track itself)
+            const bool bent = drive > 1;
+            thru += ((target > 0 && bent ? 1.f : 0.f) - thru) * wk;
+            if (bent || thru > 1e-4f) {
+                float io[2] = { l, r }, y[2], dry[2];
+                bend[0].run(curve::Tanh(), io, io, drive, 0, y, dry);
+                l = bent ? y[0] * gk : dry[0]; r = bent ? y[1] * gk : dry[1];
+                L[j] += (dry[0] - L[j]) * thru; R[j] += (dry[1] - R[j]) * thru;
+                if (!bent) { l = L[j]; r = R[j]; }
+            }
+            mmf.tick(l, r);
             L[j] += (l - L[j]) * wet;
             R[j] += (r - R[j]) * wet;
         }
     }
     mmf.flush();
+    bend[0].flush();
 }
 
 } // namespace s88

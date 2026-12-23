@@ -164,10 +164,23 @@ Written from published descriptions, manuals and measurements. "New" was built f
 
 - **Springs and long delays in the voice.** A voice keeps no delay lines, so a 905, 207 or 277 puts an insert on the
   track. It sounds after OUT, whether or not a cable reaches the panel.
-- **Stereo and four buses.** A rack is one voice with one output. The 227's two buses are added at MIX.
-- **Feedback cables.** A cable that would make a loop is refused, and the page says so.
+- **More than two outputs.** A rack is stereo: OUT has a left and a right, so the 227's BUS A and BUS B can go to a side each,
+  and its MIX is the two together. It cannot yet send a third signal to another track.
 - **Headphone drivers, microphone inputs and power panels.** They have nothing to do in a browser.
 - **A ribbon surface.** The 956 follows a panel knob, which the track's lanes and modulation can move.
+
+## Feedback
+
+A cable may make a loop. What comes back is one sample old and held within 4 either way (1 is about 5 V), so a loop turned up
+too far roars and does not run away. A sample is 21 millionths of a second: it leaves a mixer's feedback as it should be up to
+about 2 kHz, and tunes a loop that sings a little flat, more the higher it sings (measured in
+[SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)). A filter's own resonance is inside the filter and is not affected.
+
+## How loud
+
+A rack is played as loud as its printed cycle's peak, but turned up no more than twice, so it never meets the engine's clamp.
+Its track's own filter is off until it is asked for. The racks here are levelled to -20 LUFS, as every preset is:
+`node tools/rack_levels.mjs --write NAME`.
 
 ## Limits
 

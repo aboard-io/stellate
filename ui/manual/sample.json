@@ -70,7 +70,7 @@
     {
       "name": "VINTAGE",
       "where": "MORE, under CHOP",
-      "text": "These settings read the sample as older samplers did. ERA sets them all, normally CLEAN. INTERP is how the values between two samples are found: NONE is rough, then LINEAR, GAUSS (soft) and CUBIC, the normal one. CODEC stores the sound with loss, normally NONE. IMPORT ERA is the ERA that your own samples get on USE.",
+      "text": "These settings read the sample as older samplers did. ERA sets them all, normally CLEAN. INTERP is how the values between two samples are found: NONE is rough, then LINEAR, GAUSS (soft), CUBIC, the normal one, and SINC, the cleanest. CODEC stores the sound with loss, normally NONE. IMPORT ERA is the ERA that your own samples get on USE.",
       "cmds": [
         "sample.era",
         "sample.interp",

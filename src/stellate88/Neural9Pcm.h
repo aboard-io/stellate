@@ -4,6 +4,9 @@
 
 namespace s88::n9 {
 using namespace eng;
+inline float frame(int mode, const float* d, double p, double rate, size_t end, int loop) {
+    return mode == vin::INTERP_CUBIC ? hermite(d, p, end, loop) : mode == vin::INTERP_SINC ? vin::readSinc(d, p, rate, end, loop) : vin::read(mode, d, p, end, loop);
+}
 // One sampler for scalar voices and looping SIMD lanes. Preserve reverse,
 // fractional loop endpoints, slices and the one-shot release transition.
 inline float pcm(OpState& s, const Op& o, const VoiceBlock& b, int k, int u, float pm) {
@@ -17,7 +20,7 @@ inline float pcm(OpState& s, const Op& o, const VoiceBlock& b, int k, int u, flo
     const bool loops = sm->loop >= 0 && o.slice == -1 && sm->loop < int(end) - 1;
     if (o.rev) {
         if (p <= s.st0) { w = 0; if (u == 0 && sm->loop < 0) { s.done = true; s.st = 0; } }
-        else { w = o.interp == vin::INTERP_CUBIC ? hermite(d, std::max(0.0, p), size_t(end), -1) : vin::read(o.interp, d, std::max(0.0, p), size_t(end), -1); s.sp[u] = p - rate; }
+        else { w = frame(o.interp, d, std::max(0.0, p), rate, size_t(end), -1); s.sp[u] = p - rate; }
     } else {
         // the loop is [loop, end): it comes round when the read point reaches its end (it came round a
         // sample early, so every loop played a sample short: a single-cycle loop of 36 samples 17 cents
@@ -27,7 +30,7 @@ inline float pcm(OpState& s, const Op& o, const VoiceBlock& b, int k, int u, flo
             p = sm->loop + std::fmod(p - end, std::max(1.0, end - sm->loop));
         }
         if (p < 0) p = 0; // FM can push the read point backwards
-        w = o.interp == vin::INTERP_CUBIC ? hermite(d, p, size_t(end), loops ? sm->loop : -1) : vin::read(o.interp, d, p, size_t(end), loops ? sm->loop : -1); // (INTERP, section 62)
+        w = frame(o.interp, d, p, rate, size_t(end), loops ? sm->loop : -1); // (INTERP, section 62)
         s.sp[u] = p + rate * (1 + pm * 0.04);
     }
     return w;

@@ -12,7 +12,7 @@
 //   build/s88level presets [ui] --check     fails (exit 1) when a preset is more than 1.5 LU from the target (ctest
 //                                           s88levels: a preset too quiet for the 24 dB trim, as CLAV and BOWED
 //                                           STRING were, or one changed without levelling)
-//   build/s88level sounds FILE             any sounds, as [{ name, patch | kit, home }]: the trim each wants (tools/classic_levels.mjs)
+//   build/s88level sounds FILE             any sounds, as [{ name, patch | kit, home, micro?, tables? }]: the trim each wants (tools/rack_levels.mjs)
 //   build/s88level songs [ui] [--write]     every demo song (its sections, up to 240 s): each track's loudness against its
 //                                           role's place in the mix, then the whole to -14 LUFS. --write puts the trims
 //                                           in tools/levels.json, which tools/make_songs.js applies (tools/mix_levels.js);
@@ -125,6 +125,7 @@ struct Measure {
         Json& tr = song.find("tracks")->at(0);
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
         else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); if (speaks(item)) tr.set("lyric", item["lyric"]); }
+        for (const char* k : { "micro", "tables" }) if (item[k].isArray()) song.set(k, item[k]); // (a rack's own designs, which its patch only names)
         st->setSong(song);
         Engine& e = st->engine();
         std::vector<float> L(BLOCK), R(BLOCK);
@@ -220,7 +221,7 @@ int main(int argc, char** argv) {
     if (!ok || !levels.isObject()) levels = Json::object();
     auto section = [&](const char* k) -> Json& { Json* s = levels.find(k); return s && s->isObject() ? *s : levels.set(k, Json::object()); };
 
-    if (mode == "sounds") { // (tools/classic_levels.mjs: [{ name, patch | kit, home }] in the file named; each one's trim in dB, a line each)
+    if (mode == "sounds") { // (tools/rack_levels.mjs: [{ name, patch | kit, home }] in the file named; each one's trim in dB, a line each)
         const Json list = Json::parse(readFile(ui), &ok);
         for (const Json& item : list.items()) {
             double peak = -200;

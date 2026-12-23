@@ -7,6 +7,6 @@ use "classics"
 
 track.select t=1
 quintet(rack("QUINTET WEATHER"), {mix_a: 0.12, mix_b: 0, noise: 0.9, follow: 0, wheel: 0.75, wheel_mix: 0.35, wheel_freq_a: 0, wheel_freq_b: 0, wheel_filter: 1, lfo: 0.17, saw_a: 1, cutoff: 830, resonance: 0.74, env_amount: 0, attack: 1.1329, decay: 1.1329, sustain: 1, let_go: 1.1329, loud_attack: 1.1329, loud_decay: 1.1329, loud_sustain: 1, loud_let_go: 1.5713})
-patch.value key="gain" value=4.60
+patch.value key="gain" value=7.20
 pattern.len value=32
 note.add notes=chords(48, [[0, 15, [0, 7]], [16, 15, [-2, 5]]])
