@@ -22,6 +22,7 @@ struct Source {
     explicit Source(const Clip& c, const ClipWarp& x) : w(c.take.get()), n(w->n), base(x.rev ? double(c.from) + x.v1 - 1 : double(c.from)), dir(x.rev ? -1 : 1) {}
     void frame(long f, float& l, float& r) const {
         if (f < 0 || f >= n) { l = r = 0; return; }
+        if (!w->packed.empty()) { l = w->at(f, 0); r = w->at(f, 1); return; }
         const float* p = w->parts[size_t(f >> Take::partBits)].get() + (f & (Take::partFrames - 1)) * 2;
         l = p[0]; r = p[1];
     }
@@ -40,7 +41,7 @@ struct Source {
         const long k0 = i - SincTab::half + 1;
         float sl = 0, sr = 0;
         const long off = k0 & (Take::partFrames - 1);
-        if (k0 >= 0 && k0 + SincTab::taps <= n && off + SincTab::taps <= Take::partFrames) {
+        if (w->packed.empty() && k0 >= 0 && k0 + SincTab::taps <= n && off + SincTab::taps <= Take::partFrames) {
             const float* q = w->parts[size_t(k0 >> Take::partBits)].get() + off * 2;
             for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); sl += c * q[k * 2]; sr += c * q[k * 2 + 1]; }
         } else

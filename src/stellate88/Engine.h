@@ -9,7 +9,7 @@
 #include "ConsoleColor.h"
 #include "Audio.h"
 #include "Looper.h"
-#include "TapeWarren.h"
+#include "TapeTable.h"
 #include "LossReturn.h"
 #include "ClockIn.h"
 #include "Converter.h"
@@ -100,7 +100,7 @@ struct Command {
         AudioRec,     // section 44: a: the AUDIO track, b: punch in (bar), c: punch out (bar; -1 until stopped), d: count-in bars; sink, cap (frames)
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
-        Table,        // THE TAPE WARREN: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
+        Table,        // THE TAPE TABLE: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
@@ -323,7 +323,7 @@ public:
     // to read) and the hand trim (ms, + earlier, - later)
     std::atomic<int> ioLatency { 0 }, loopTrimMs { 0 };
     int loopLate() const { const double t = loopTrimMs.load(std::memory_order_relaxed) * sr / 1000; return ioLatency.load(std::memory_order_relaxed) + int(t < 0 ? t - 0.5 : t + 0.5); }
-    TapeWarren& tapeWarren() { return table; }
+    TapeTable& tapeTable() { return table; }
     std::atomic<unsigned> tableSeen { 0 }; // (the last tape command taken)
     std::atomic<unsigned> loopLoads { 0 }; // the saved loops taken (the studio frees each one's frames after)
 
@@ -646,10 +646,10 @@ private:
     // ---- THE LOOPER (section 60): its loops; the master's share of them (loops through no track); a free loop's tempo
     // held until the song has it (bpmHold), and told to the message thread
     Looper looper;
-    TapeWarren table;
+    TapeTable table;
     std::vector<float> tableIn, tableOut;
     void playTable(int n, float* const* sl, float* const* sr2);
-    void recordWarren(int n, const float* mainL, const float* mainR);
+    void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
     std::vector<float> loopBuf, lossBuf;
     double lossStart = 0, lossSps = 1;

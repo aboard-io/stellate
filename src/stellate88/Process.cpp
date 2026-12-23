@@ -297,7 +297,7 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
-    case Command::Table: table.act(c.a, c.reel); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
+    case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
         case LOOP_CAPTURE: {
@@ -380,9 +380,9 @@ void Engine::runLooper(int n, double p0, double sps) {
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); loopWantPlay = true; } // (the transport starts with the next block)
 }
 
-// THE TAPE WARREN: its heads into the sends and (after them) the mix; then what this block sounded like, onto the tape. The
+// THE TAPE TABLE: its heads into the sends and (after them) the mix; then what this block sounded like, onto the tape. The
 // tape runs with what is heard now, which the song's clock is ahead of by the mix's own delay
-static TapeWarren::Ctx tapeCtx(bool playing, double p0, double sps, int n, double sr, int late) { return { playing, p0 - late / std::max(1e-9, sps), sps, n, sr }; }
+static TapeTable::Ctx tapeCtx(bool playing, double p0, double sps, int n, double sr, int late) { return { playing, p0 - late / std::max(1e-9, sps), sps, n, sr }; }
 void Engine::playTable(int n, float* const* sl, float* const* sr2) {
     const TapeRoute& r = cur->song.table;
     float* l = tableOut.data();
@@ -392,7 +392,7 @@ void Engine::playTable(int n, float* const* sl, float* const* sr2) {
     table.play(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed)), r.set, l, rr);
     for (int k = 0; k < numFx; ++k) if (r.sends[k] > 0) for (int i = 0; i < n; ++i) { sl[k][i] += l[i] * r.sends[k]; sr2[k][i] += rr[i] * r.sends[k]; }
 }
-void Engine::recordWarren(int n, const float* mainL, const float* mainR) {
+void Engine::recordTable(int n, const float* mainL, const float* mainR) {
     const TapeRoute& r = cur->song.table;
     if (!r.set.on && !table.active()) return;
     float* l = tableIn.data();
@@ -1304,7 +1304,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts.data(), std::min(maxInserts, S.loss[k].nInserts), lossIns[k], S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
-    recordWarren(n, mainL, mainR);
+    recordTable(n, mainL, mainR);
     if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)

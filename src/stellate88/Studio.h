@@ -108,13 +108,15 @@ public:
     // (61.5) the loops saved with the song: each loop whose frames settled since last time a take in the media store (its
     // own id, kept from save to save); song.loops as they are now (the screen writes them into its song; the plugin's
     // state saves them); the takes they are (kept as the song's)
-    // ---- THE TAPE WARREN (StudioTape.cpp): RECORD, OVERDUB, ERASE, RESTART, CLEAR; a take of the media store put on it, its
+    // ---- THE TAPE TABLE (StudioTape.cpp): RECORD, OVERDUB, ERASE, RESTART, CLEAR; a take of the media store put on it, its
     // first `before` frames what came just before it (the splice's other half); how it is now, kept with the song (its
-    // take when there is a new one; saving: the worn tape too), and song.tapeWarren.tape as that is
-    bool warrenAct(const std::string& act);
-    bool warrenPut(int media, long before, double steps);
-    bool syncWarren(bool saving = false); // false: no room for the worn tape
-    Json warrenTape() const;
+    // take when there is a new one; saving: the worn tape too), and song.tapeTable.tape as that is
+    int tableAct(const std::string& act, double x = 0); // (LATER: x laps gone by unheard.) -1: there is no memory for the tape
+    bool tablePut(int media, long before, double steps);
+    bool syncTable(bool saving = false); // false: no room for the worn tape
+    int saveWorn(int cells);             // the worn tape, a little at a time: 1 while there is more
+    bool wornFull() const { return tapeFull; }
+    Json tableTape() const;
     std::set<int> tableTakes() const { std::set<int> s; for (int m : { tapeMedia, tapeWorn }) if (m > 0) s.insert(m); return s; }
     void syncLoops(bool saving = false);
     Json loopsJson() const;
@@ -192,8 +194,14 @@ private:
     unsigned tapeSeq = 0;
     int tapeMedia = 0, tapeWorn = 0;       // the takes that hold the tape as recorded and as it is
     double tapeKept = -1;                  // how far it had run when the worn one was written
-    long warrenFrames(double& steps) const; // the loop the settings ask for
-    void sendReel(int act, std::unique_ptr<TapeReel> r);
+    struct WornSave { explicit WornSave(int rate) : out(rate, true) {} TapeReel* of = nullptr; TakeWriter out; int cells = 0, cell = 0; size_t part = 0; std::vector<int> parts; };
+    std::unique_ptr<WornSave> tapeSave;
+    bool tapeFull = false;
+    long tapeAsked = 0; int tapeWait = 0;  // the length asked for, and for how long it has been that
+    double tableCm() const;
+    long tableFrames(double& steps, double& speed) const; // the loop the settings ask for
+    long tableLength(TapeReel& r, double& steps) const;   // how long a recorded one should be now
+    void sendReel(int act, std::unique_ptr<TapeReel> r, double x = 0);
     void tableFromSong(const Json& old);
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them

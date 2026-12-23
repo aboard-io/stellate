@@ -1967,7 +1967,7 @@ Song songFromJson(const Json& j0) {
         for (const auto& ins : entry["inserts"].items()) if (ins.isObject() && r.nInserts < maxInserts) insertSlotFrom(ins, r.inserts[size_t(r.nInserts++)]);
         s.lossActive |= r.on;
     }
-    tapeFromJson(s, j["tapeWarren"]);
+    tapeFromJson(s, j["tapeTable"]);
     s.master = float(j["master"].num(85));
     // chord sequences
     for (const auto& q : j["progs"].items()) {
