@@ -93,7 +93,7 @@ public:
     // bit a pitch class from the key; the key 0..11)
     void setVoice(uint32_t v) { salt = v; }
     // (Juice.h) how far from perfect a rack's oscillators and ladders are, 0 (none, to the bit) .. 1; HZ the engine's rate
-    void setJuice(double j, double hz) { juice = j; hertz = hz; }
+    void setJuice(double j, double hz, double hit = 1) { juice = j; hertz = hz; push = j * hit; } // (HIT: how hard the key was struck, Juice::touch)
     void setScale(int mask, int key) { scaleMask = (mask & 0xFFF) ? (mask & 0xFFF) : 0xFFF; scaleKey = ((key % 12) + 12) % 12; }
     // (THE RACKS) the voice's key, for KNOTE: its gate (1 held, 0 let go) and velocity (0..1); 1 and 1 until told
     void setNote(double g, double v) { gate = g; vel = v; }
@@ -183,7 +183,7 @@ private:
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
     // (retune) what is on its way: an instruction's number (AT its place) or a scalar register (AT -1 less it)
-    double juice = 0, hertz = 48000;
+    double juice = 0, push = 0, hertz = 48000;
     struct Osc { double off = 0, y = 0, aim = 0, pace = 1; uint32_t s = 0; int left = 0, turn = 0; bool met = false; };
     double wander(Osc& o, int which, double hz, double pit, double& ph);
     static constexpr int NOSC = 24; // (the oscillators of a program that run free; one past them is perfect)

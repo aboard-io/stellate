@@ -36,6 +36,9 @@ It is saved with the rack. 0 is the rack without it, to the bit.
 - The ladder filters are driven harder.
 - Each voice then goes through a transformer, a supply that gives a little, a stage that rounds more on one side, and an
   exciter that makes the top a dark patch has not got (`src/stellate88/Juice.h`). The clean sound runs beside the driven one.
+- It answers the hand. A soft key comes through nearly clean, a hard one is driven past the middle, and a note cleans up as it
+  dies. At 50, a sine's third harmonic is 35 dB down at a velocity of 30, 18 at 100 and 17 at 127. A velocity of 100 is driven as every note was before.
+  The filter in WALNUT's circuit does so (`tools/circuit`), and that is where this came from.
 - It is matched to the loudness of the rack without it. Measured over 20 racks at 50: 0.7 dB louder in the middle, from
   -0.5 to 2; about 6 dB more from 4 to 8 kHz. It costs a voice up to 0.6% more of a core.
 

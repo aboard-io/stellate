@@ -41,7 +41,7 @@ struct Rack : Unit {
         const bool fresh = !bound || (pending && !on.slur);
         wide = c.prog.wide;
         if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
-        pending = false; juice.set(c.juice, float(sr)); if (apart) juiceR.set(c.juice, float(sr)); m.setJuice(juice.amount(), sr);
+        pending = false; const float hit = Juice::touch(b.vel); juice.set(c.juice, float(sr), hit); if (apart) juiceR.set(c.juice, float(sr), hit); m.setJuice(juice.amount(), sr, hit);
         gain = c.gain; shape = b.in[X] * 100;
         for (int i = 0; i < 3; ++i) set[i] = c.set[i];
         m.setScale(c.scale, c.key);
