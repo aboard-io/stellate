@@ -1,0 +1,78 @@
+// WHAT MOVES A SOUND, ALONG THE SONG (the DAW page and the surface; docs/SURFACE.md, "Movement"): the lines drawn over it and the waves that
+// move its settings, under its notes and on the same bars. Far off they are a strip. Nearer, the strip grows until its lanes fill
+// the window and the notes shrink to a guide along the top; the bars stay where they are, so time never jumps.
+// Defines window.S88DawMoves: a function of the page's helpers (g).
+(function () {
+'use strict';
+const M = window.S88, O = window.S88Ops, P = window.S88Plain, Sch = window.S88Schema, { h, icon, menu } = P, S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const SRC = [2, 3, 12, 13], BEATS = [1, 1 / 8, 1 / 6, 1 / 4, 3 / 8, 1 / 3, 1 / 2, 3 / 4, 2 / 3, 1, 1.5, 4 / 3, 2, 3, 4, 8, 12, 16, 32, 64, 128];
+/** what a wave can be put on here, by the names people use, and how far to begin with */
+const CAN = [['Bright', 'CUTOFF', 20], ['Pitch', 'PITCH', 0.3], ['Loudness', 'VOICE VOLUME', 20], ['Place', 'VOICE PAN', 30], ['Edge', 'RESONANCE', 20], ['Drive', 'DRIVE', 20], ['Through the cube, X', 'TABLE X', 30], ['Through the cube, Y', 'TABLE Y', 30], ['Through the cube, Z', 'TABLE Z', 30], ['Pulse width', 'PULSE WIDTH', 20]];
+
+window.S88DawMoves = g => {
+const { nice, color, edit } = g, sayDst = d => (CAN.find(c => c[1] === d) || [])[0] || nice(String(d));
+/** a sound's lanes: {kind: 'line', l} or {kind: 'wave', i, on: what it moves}. A wave that moves nothing is not one */
+function lanes(t) { const p = S().tracks[t].patch || {}, out = g.X.own(t).map(l => ({ kind: 'line', l, name: g.X.sayWhat(l.target.param), off: l.on === 0 || l.on === false }));
+  if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); return out; }
+const noise = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }, STEP = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
+/** a wave at a place in its cycles, -1 to 1: the engine's shapes (Synth.cpp, lfoValue). What is random there is random here too, not the same */
+function shape(l, c) { const n = Math.floor(c), p = c - n, st = l.steps || []; let y;
+  switch (l.shape) { case 1: y = p < 0.5 ? 4 * p - 1 : 3 - 4 * p; break; case 2: y = 2 * p - 1; break; case 3: y = 1 - 2 * p; break; case 4: y = p < 0.5 ? 1 : -1; break; case 5: y = p < 51 / 256 ? 1 : -1; break; case 6: case 12: y = noise(n, l.shape); break; case 7: { const s = p * p * (3 - 2 * p), a = noise(n, 7); y = a + (noise(n + 1, 7) - a) * s; break; }
+    case 8: y = STEP[Math.min(7, Math.floor(p * 8))]; break; case 9: y = Math.abs(Math.sin(Math.PI * p)) * 2 - 1; break; case 10: y = (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1; break; case 11: y = st.length ? st[Math.min(st.length - 1, Math.floor(p * st.length))] / 100 : Math.sin(p * 6.2832); break; default: y = Math.sin(p * 6.2832); }
+  return l.uni ? (y + 1) / 2 : y; }
+const turns = l => l.div ? 4 / BEATS[l.div] : 0.02 * 2 ** (clamp(l.rate, -64, 127) / 127 * 12) * 240 / S().bpm; // (cycles a bar)
+let kept = new Map();
+/** the bars at which a sound's notes start: a wave that starts with each note starts there */
+function starts(t) { const tr = S().tracks[t], k = kept.get(t); if (k && g.tick != null && k.tick === g.tick) return k.v; const v = new Set([0]); S().sections.forEach((q, i) => { const p = g.patAt(i, t); if (p < 0) return; const pat = tr.patterns[p], per = g.perBar(tr), from = g.secStart(i), len = g.secBars(q); for (let b = 0; b < len; b += pat.len / per) for (const n of pat.notes) if (n.s < pat.len && b + n.s / per < len) v.add(from + b + n.s / per); }); const r = [...v].sort((a, b) => a - b); kept.set(t, { tick: g.tick, v: r }); return r; }
+/** a lane drawn on a canvas. X: a bar's place across it, U: how many pixels a bar is */
+function trace(c, t, lane, col, x0, U, w, y, ht, bars, thick) {
+  const mid = y + ht / 2, a = Math.max(0, x0), b = Math.min(w, x0 + bars * U); if (b <= a) return; c.save(); c.beginPath(); c.rect(a, y, b - a, ht); c.clip(); c.strokeStyle = c.fillStyle = col; c.lineWidth = thick; c.lineJoin = 'round'; const al = c.globalAlpha * (lane.off ? 0.4 : 1); c.globalAlpha = al;
+  if (lane.kind === 'line') { const pts = lane.l.points || [], Y = v => y + 2 + (1 - v) * (ht - 4); c.beginPath(); c.moveTo(a, Y(pts[0] ? pts[0].val : 0.5)); pts.forEach((p, i) => { if (i && pts[i - 1].to === 'HOLD') c.lineTo(x0 + p.bar * U, Y(pts[i - 1].val)); c.lineTo(x0 + p.bar * U, Y(p.val)); }); c.lineTo(b, Y(pts.length ? pts[pts.length - 1].val : 0.5)); c.stroke(); c.lineTo(b, y + ht); c.lineTo(a, y + ht); c.closePath(); c.globalAlpha = al * 0.16; c.fill(); }
+  else { const l = S().tracks[t].patch.lfo[lane.i], per = turns(l), amp = (ht / 2 - 3) * (l.depth ?? 100) / 100, px = U / per, from = l.retrig ? starts(t) : [0]; let k = 0;
+    const at = bar => { while (k + 1 < from.length && from[k + 1] <= bar) k++; const d = bar - from[k]; return shape(l, d * per) * (l.delay > 0 ? clamp(d * 240000 / S().bpm / l.delay, 0, 1) : 1); };
+    if (px < 3) { c.globalAlpha = al * 0.4; c.fillRect(a, l.uni ? mid - amp : mid - amp, b - a, l.uni ? amp : amp * 2); } // (too quick to see from here: how far it goes)
+    else { c.beginPath(); const s = Math.min(1.5, Math.max(0.5, px / 24)); for (let x = a; x <= b; x += s) { const v = mid - at((x - x0) / U) * amp; if (x === a) c.moveTo(x, v); else c.lineTo(x, v); } c.stroke(); } }
+  c.restore(); }
+/** the strip, from far off */
+function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `color-mix(in srgb, ${it.c} ${l.length ? 13 : 5}%, ${l.length ? '#fff' : '#e6eaea'})`; c.beginPath(); c.roundRect(x, y, iw, ih, Math.min(ih / 2, 8)); c.fill(); if (ih < 5) return;
+  const each = ih / Math.max(1, l.length); l.forEach((q, i) => trace(c, it.t, q, it.c, x, U, w, y + i * each + 1, each - 2, g.bars(), Math.min(2, 0.8 + each / 40)));
+  if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : 'Nothing moves yet', tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
+
+// ======================================================================= adding and taking away
+const pick = (label, list, now, put) => h('select', { class: 'pl-pick', 'aria-label': label, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x))));
+/** a wave's first controls: its shape, its time, how fast and how far */
+function hands(t, i) { const D = ['tracks', t, 'patch', 'lfo', i], l = S().tracks[t].patch.lfo[i], c = color(t); return [h('div', { class: 'mvpick' }, pick('Shape', M.LFO_SHAPES, l.shape, v => edit([O.set(D.concat('shape'), v)], 'SHAPE')), pick('In time', M.LFO_DIVS, l.div || 0, v => edit([O.set(D.concat('div'), v)], 'IN TIME'))), h('div', { class: 'kn' }, !l.div && g.K('Speed', D.concat('rate'), { min: Math.min(0, l.rate), max: 127, color: c, size: 'small' }), g.K('Amount', D.concat('depth'), { color: c, size: 'small' }))]; }
+/** a wave as a row of the DAW page */
+function row(t, q, W) { const c = h('canvas', { 'aria-hidden': 'true', style: { display: 'block', width: W + 'px', height: '48px' } }), d = Math.min(2, devicePixelRatio || 1); c.width = Math.min(16000, W * d); c.height = 48 * d; const x = c.getContext('2d'); x.scale(c.width / W, d); trace(x, t, q, color(t), 0, W / g.bars(), W, 3, 42, g.bars(), 1.6);
+  return { id: 'wave' + q.i, h: 48, head: h('div', { class: 'rh sub' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'The wave on ' + q.name, onclick: e => menu(e.currentTarget, [{ head: 'The wave on ' + q.name }, h('div', { class: 'mvpop' }, hands(t, q.i)), '-', ...options(t, q)]) }, icon('more', 15))), row: h('div', { class: 'xrow wv', style: { width: W + 'px', height: '48px' } }, c) }; }
+const options = (t, q) => { const L = S().tracks[t].patch.lfo[q.i]; return [{ label: L.retrig ? 'Run on through the notes' : 'Start again with each note', go: () => edit([O.set(['tracks', t, 'patch', 'lfo', q.i, 'retrig'], L.retrig ? 0 : 1)], 'WAVE') }, { label: 'Remove', bad: true, go: () => dropWave(t, q.i) }]; };
+function addWave(el, t) { const Q = ['tracks', t, 'patch'], p = S().tracks[t].patch, lfo = p.lfo || [], mod = p.mod || []; let i = [0, 1, 2, 3].find(k => !mod.some(r => r.src === SRC[k])); const cube = (p.ops || []).some(o => o.type === 'TABLE');
+  menu(el, [{ head: 'A wave that moves' }, ...CAN.filter(c => cube || !/^TABLE/.test(c[1])).map(([label, dst, amt]) => ({ label, off: i == null, go: () => { const item = Sch.patch.fields.lfo.item, ops = []; const list = lfo.map(l => ({ ...l })); while (list.length <= i) list.push(Sch.def ? Sch.def(item) : { shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100 }); if (list.length !== lfo.length) ops.push(O.set(Q.concat('lfo'), list));
+    const free = mod.findIndex(r => !r.src), route = { src: SRC[i], dst, amt }; ops.push(O.set(Q.concat('mod'), free < 0 ? mod.concat(route) : mod.map((r, k) => k === free ? route : r))); edit(ops, 'ADD WAVE'); } }))], { label: 'Add a wave' }); }
+const dropWave = (t, i) => { const at = ['tracks', t, 'patch', 'mod']; edit([O.set(at, (S().tracks[t].patch.mod || []).filter(r => r.src !== SRC[i]))], 'REMOVE WAVE'); };
+
+// ======================================================================= the lanes, grown
+/** el: the whole of it; show(p, r): p how far it has grown; r where the notes and the strip lie now; tidy(): drawn afresh */
+function grown(root) {
+  const HEAD = innerWidth < 700 ? 118 : 236, STRIP = 74, el = h('div', { class: 'mv', role: 'group', hidden: true }), back = h('div', { class: 'mvback' }), cv = h('canvas', { 'aria-hidden': 'true' }), top = h('div', { class: 'mvtop', style: { width: HEAD + 'px' } }), body = h('div', { class: 'mvbody' }); el.append(back, cv, top, body); root.append(el);
+  let made = '', made0 = null, waves = [], lines = [], it = null, H = 100;
+  const sized = (c, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
+  function build(U, full) { const t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', it.of + ', Movement'); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD + 'px');
+    top.replaceChildren(h('b', null, it.of), h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), 'Line'), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), 'Wave')));
+    H = clamp(Math.floor((full - 74) / Math.max(1, list.length)) - 8, 118, 230);
+    body.replaceChildren(...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
+      if (q.kind === 'line') { const r = g.X.laneRow(q.l, W, H), slide = h('div', { class: 'mvslide' }, r.row); lines.push(slide); row.append(slide, h('div', { class: 'mvhead' }, r.head, q === list[0] && h('small', null, 'Press to add a point. Drag it to move it, press it twice to take it away.'))); }
+      else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Options for the wave on ' + q.name, onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15))), hands(t, q.i))); }
+      return row; }), list.length ? '' : h('p', { class: 'mvnone' }, it.of + ' stays as it is all through the song. Add a line to change a setting from bar to bar' + (S().tracks[t].mode < 3 ? ', or a wave to keep one moving.' : '.')), h('div', { class: 'mvall' }, it.all().filter(Boolean)));
+    body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
+  function show(item, p, r) { const [w, ht] = [innerWidth, innerHeight], fresh = it !== item; it = item; el.hidden = false; const e = p * p * (3 - 2 * p), mix = (a, b) => a + (b - a) * e, y1 = r.top + STRIP + 8, full = ht - y1, by = mix(r.y, y1), bh = Math.max(1, mix(r.h, full)), ny = mix(r.ny, r.top + 4), nh = mix(r.nh, STRIP), key = item.id + '|' + g.tick + '|' + w + '|' + ht;
+    if (fresh || key !== made || (r.quiet && Math.abs(r.U / made0 - 1) > 0.004)) { made = key; build(r.U, full); }
+    back.style.opacity = Math.min(1, e * 1.6); top.style.opacity = clamp((e - 0.5) * 2, 0, 1); top.style.top = r.top + 4 + 'px'; body.style.transform = `translateY(${by}px) scaleY(${bh / full})`; body.style.height = full + 'px'; body.style.opacity = Math.min(1, e * 3); body.classList.toggle('whole', e > 0.97);
+    for (const s of lines) s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`;
+    for (const [c, q] of waves) trace(sized(c, w, H), it.t, q, it.c, r.x, r.U, w, 8, H - 16, g.bars(), 2.2);
+    const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > 0 && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
+  return { el, HEAD, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
+}
+return { lanes, far, grown, row, addWave };
+};
+})();

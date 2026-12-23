@@ -8,11 +8,11 @@ same song as the DAW page (`docs/DAW.md`), with the same engine and the same und
 
 The signal runs from left to right, one row for each sound:
 
-**notes → source → filter, shape, movement → colour → effects → tone → level → shared effects → master**
+**notes, and what moves over them → playing → source → filter → shape → colour → effects → tone → level → shared effects → master**
 
 A row is laid out from what its sound has: a layer for each source it uses, a card for each effect, pads for a kit. The stages
 stand in columns, so the same thing is above and below itself. Over the notes are the parts, the chords, the transitions, the
-feel, the tempo and the video; a sound's changes over the song are under its row. Below are the sounds, the studios and the manual.
+feel, the tempo and the video. Below are the sounds, the studios and the manual.
 
 ## Near and far
 
@@ -27,7 +27,27 @@ feel, the tempo and the video; a sound's changes over the song are under its row
 does nothing for the kind of source is left out. A region of notes near enough is a piano roll. A chapter is its title, then
 its headings, then all of its words in columns. A studio is a card with a button that runs it where it stands.
 
-## Moving
+## Like with like
+
+Things that share an axis or a job stand together, here and in anything added here:
+
+- What runs along time is on the bars: notes, movement, chords, transitions, feel, tempo, video.
+- How notes are played (glide, looseness, groove) is beside the notes, before the source.
+- A setting is on one card, the one named for its job. How long a sound lasts is on Shape, the bass kept in the middle is on
+  the master's Tone, and bits and dither are on Out.
+- Seen near, a thing keeps its neighbour in sight. It does not turn into a different editor.
+
+## Movement
+
+Under a sound's notes is a strip of what moves it, on the same bars: **lines**, drawn over the song, and **waves**, which keep a
+setting moving. A wave is drawn as the engine plays it, from each note if it starts with the notes; a random one is random here too.
+
+Click the strip, or zoom in on it. The bars stay where they are while the lanes grow to fill the window, and the notes shrink to
+a guide along the top. Zoom on for finer time. **Line** and **Wave** add one. A line's points are dragged; a wave has its shape,
+time, speed and amount beside it, and every other setting under the lanes. Zooming in on the notes still opens the notes.
+The DAW page has the lines under each sound, and the waves too with **Rows, Waves**. `ui/daw-moves.js` draws both.
+
+## Moving about
 
 | To | Do |
 | --- | --- |
@@ -51,6 +71,6 @@ bottom left say what you are looking at, and the address keeps the place (`surfa
 
 ## Not here
 
-What is drawn by hand rather than set (points of a drawn envelope, a cube's path, the cables of a rack), adding a movement
-route, and recording. The Studio has these. The idea of living things on one canvas, with F to walk up to one, is from
+What is drawn by hand rather than set (points of a drawn envelope, a cube's path, the cables of a rack),
+waves on a drum pad, and recording. The Studio has these. The idea of living things on one canvas, with F to walk up to one, is from
 [Tapestries](https://blog.archive.org/2026/10/29/weaving-tapestries/) at the Internet Archive.

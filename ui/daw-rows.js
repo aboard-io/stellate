@@ -9,9 +9,10 @@ const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi
 
 window.S88DawRows = g => {
 const { U, nice, color, tint, edit, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
-let on = { chords: true, trans: true, feel: false, tempo: false, video: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+let on = { chords: true, trans: true, feel: false, tempo: false, video: false, waves: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
 const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
-const ROWS = [['chords', 'Chords'], ['trans', 'Transitions'], ['feel', 'Feel'], ['tempo', 'Tempo'], ['video', 'Video']];
+const ROWS = [['chords', 'Chords'], ['trans', 'Transitions'], ['feel', 'Feel'], ['tempo', 'Tempo'], ['video', 'Video'], ['waves', 'Waves, under each sound']];
 const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
 
 // ======================================================================= a line with points, along the bars
@@ -95,13 +96,13 @@ function addLane(t, param) {
   const s = S(), n = bars(), w = t < 0 ? ['Song level', 0, 100] : WHAT[param] || [param, 0, 127], q = M.PARAMS.findIndex(p => p.id === rampId(t, t < 0 ? 'master' : param)), v = clamp(((q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1); let i = 1; while (lanes().some(l => l.id === 'a' + i)) i++;
   const lane = { id: 'a' + i, name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase().slice(0, 32), target: t < 0 ? { track: 0, param: 'master', module: 'master', label: 'Song level', lo: 0, hi: 100 } : { track: t, param, label: sayWhat(param).slice(0, 24), lo: w[1], hi: w[2] }, mode: 'override', on: 1, points: AU.clean([{ bar: 0, val: v }, { bar: n, val: v }]) };
   if (edit([O.set(['automation'], lanes().concat(lane))], 'ADD LANE')) say('Drag the line to change ' + (t < 0 ? 'the song\u2019s level' : nice(s.tracks[t].name) + '\u2019s ' + sayWhat(param).toLowerCase()) + ' as the song plays'); }
-const laneMenu = (el, t) => menu(el, [{ head: 'Change ' + nice(S().tracks[t].name) + ' over the song' }, ...Object.keys(WHAT).filter(id => !/^send/.test(id) || ((S().fx || [])['ABC'.indexOf(id[4])] || {}).type !== 'OFF').filter(id => !lanes().some(l => own(l) && l.target.track === t && l.target.param === id)).map(id => ({ label: sayWhat(id), go: () => addLane(t, id) }))], { label: 'Automation' });
-function laneRow(l, W) {
+const laneMenu = (el, t) => menu(el, [{ head: 'Change ' + nice(S().tracks[t].name) + ' over the song' }, ...Object.keys(WHAT).filter(id => !/^send/.test(id) || ((S().fx || [])['ABC'.indexOf(id[4])] || {}).type !== 'OFF').filter(id => !lanes().some(l => own(l) && l.target.track === t && l.target.param === id)).map(id => ({ label: sayWhat(id), go: () => addLane(t, id) })), ...(S().tracks[t].mode < 3 ? ['-', { label: 'A wave that keeps it moving\u2026', go: () => { if (!U.host && !on.waves) show('waves', true); moves().addWave(document.querySelector('[data-k=rows]') || el, t); } }] : [])], { label: 'Automation' });
+function laneRow(l, W, tall = 48) {
   const i = lanes().indexOf(l), t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127, off = l.on === 0 || l.on === false;
   const text = v => { const x = lo + v * (hi - lo); return l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Math.round(v * 100) + '%' : String(Math.round(x)); };
   const head = h('div', { class: 'rh sub' + (off ? ' off' : '') }, h('b', null, whole(l) ? 'Song level' : sayWhat(l.target.param)), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Options for this lane', onclick: e => menu(e.currentTarget, [{ label: off ? 'Turn it on' : 'Turn it off', go: () => edit([O.set(['automation', i, 'on'], off ? 1 : 0)], 'LANE') }, { label: 'Make it flat', go: () => { const v = l.points[0] ? l.points[0].val : 0.5; edit([O.set(['automation', i, 'points'], AU.clean([{ bar: 0, val: v }, { bar: bars(), val: v }]))], 'FLAT LANE'); } }, '-', { label: 'Remove', bad: true, go: () => edit([O.remove(['automation'], i)], 'REMOVE LANE') }]) }, icon('more', 15)));
-  const row = curve({ w: W, h: 48, color: c, label: (whole(l) ? 'Song' : nice(S().tracks[t].name)) + ' ' + (whole(l) ? 'level' : sayWhat(l.target.param)), points: l.points || [], text, min: 1, set: (p, id) => edit([O.set(['automation', i, 'points'], AU.clean(p))], 'LANE', id), done: paint }); if (off) row.style.opacity = 0.4;
-  return { id: l.id, h: 48, head, row };
+  const row = curve({ w: W, h: tall, color: c, label: (whole(l) ? 'Song' : nice(S().tracks[t].name)) + ' ' + (whole(l) ? 'level' : sayWhat(l.target.param)), points: l.points || [], text, min: 1, set: (p, id) => edit([O.set(['automation', i, 'points'], AU.clean(p))], 'LANE', id), done: paint }); if (off) row.style.opacity = 0.4;
+  return { id: l.id, h: tall, head, row };
 }
 // played: each lane's value at the bar goes to the engine's own setting, which makes no step of undo; when the song stops, what was set by hand comes back
 const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map(), idx = id => M.PARAMS.findIndex(p => p.id === id);
@@ -145,10 +146,11 @@ function drawFrame(bar) { if (vid !== 2 || U.shut || U.tab !== 'video') return; 
   VE().renderFrame(p, { nowMs: performance.now(), selScene: i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-return { curve, stretch, run, rest, plain, drawVideo, drawFrame, laneMenu, show, isOn: id => !!on[id],
+const api = { curve, stretch, laneRow, sayWhat, own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')), run, rest, plain, drawVideo, drawFrame, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
-  under: (t, W) => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')).map(l => laneRow(l, W)),
+  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },
   menu: el => menu(el, [{ head: 'Show along the song' }, ...ROWS.map(([id, w]) => ({ label: w, note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), '-', { head: 'Change over the song' }, { label: nice(S().tracks[U.t].name) + '\u2026', go: () => laneMenu(el, U.t) }, { label: 'The whole song\u2019s level', off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: 'Rows' }) };
+return api;
 };
 })();
