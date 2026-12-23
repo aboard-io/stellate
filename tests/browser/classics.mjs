@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {chromium, studio} from './site.mjs';
 
 const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-const LINES=['silverfish'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit']].filter(x=>!only||x[0]===only);
+const LINES=['silverfish','walnut'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit']].filter(x=>!only||x[0]===only);
 try {
   const p=await browser.newPage({viewport:{width:1400,height:1000}}), errors=[], got=[]; p.on('pageerror',e=>errors.push(e.message)); p.on('request',r=>{ if (/parts\/cl-/.test(r.url())) got.push(r.url()); }); p.setDefaultTimeout(20000);
   const shot=async n=>{ if (pics) await p.screenshot({path:join(pics,n+'.png')}); }, ready=()=>p.waitForFunction(()=>window.S88SplHome&&S88SplHome.ui.ready&&S88Web.masterScope);
@@ -21,6 +21,13 @@ try {
     const cut=()=>p.evaluate(()=>S88Hosts.params(S88.song,0).find(x=>/CUTOFF/.test(x.name)).value), was=await cut(), n=await depth();
     const k=p.locator('[data-rk-node$="i_cutoff"] .pt-hit'), b=await k.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(700);
     assert((await cut())>was*1.2,id+' cutoff turned '+was+' '+await cut()); assert.equal(await depth(),n+1,id+' one undo step'); await undo(); assert(Math.abs(await cut()-was)<was*0.01,id+' undone'); await p.waitForTimeout(100); assert(Math.abs(await p.evaluate(()=>+document.querySelector('[data-rk-node$="i_cutoff"]').getAttribute('aria-valuenow'))-was)<was*0.02,id+' and the knob is back');
+    // wheels and keys, where it has them: the pitch wheel goes back by itself and is no step of undo, the other stays; a key sounds and is let go
+    if (await p.locator('.cl-wheel').count()) {
+      const val=k=>p.evaluate(k=>S88Hosts.params(S88.song,0).find(x=>x.key.includes('.i_'+k+'.')||x.key.endsWith('.i_'+k)||x.key.includes('i_'+k+'.')).value,k), pull=async(k,by)=>{ const w=await p.locator(`[data-cl-wheel*=".i_${k}."]`).boundingBox(); await p.mouse.move(w.x+w.width/2,w.y+w.height/2); await p.mouse.down(); await p.mouse.move(w.x+w.width/2,w.y+w.height/2-by,{steps:4}); }, d=await depth(), m=await val('wheel');
+      await pull('bend',30); assert(await val('bend')>1,id+' bent up '+await val('bend')); await p.mouse.up(); assert(Math.abs(await val('bend'))<1e-6,id+' and back'); assert.equal(await depth(),d,id+' no undo step of it');
+      await pull('wheel',30); await p.mouse.up(); assert(await val('wheel')>m+0.1,id+' its other wheel stays up'); await undo(); assert.equal(await val('wheel'),m); await p.waitForTimeout(100);
+    }
+    if (await p.locator('.cl-keys').count()) { const q=p.locator('.cl-keys [data-rk-key="60"]'), b2=await q.boundingBox(); await p.mouse.move(b2.x+b2.width/2,b2.y+b2.height*0.9); await p.mouse.down(); await p.waitForSelector('.cl-keys [data-rk-key="60"].is-down'); await p.mouse.up(); await p.waitForFunction(()=>!document.querySelector('.cl-keys [data-rk-key="60"].is-down')); assert.equal(await p.locator('.rk-keys').count(),0,id+' one keyboard'); }
     // the steps: accent, slide, time, and the old way
     const first=await line(), at=(a,i)=>p.locator(`[data-cl-${a}="${i}"]`), note=first.split(' ').findIndex((s,i,l)=>i&&/^\d/.test(l[i-1])&&/^\d+$/.test(s)&&/^\d/.test(l[i+1]||''));
     await at('a',note).click(); let q=(await line()).split(' '); assert(q[note].includes('!'),id+' accent'); await undo(); assert.equal(await line(),first,id+' accent undone'); await p.waitForTimeout(100);

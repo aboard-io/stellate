@@ -1,0 +1,12 @@
+# WALNUT TORN: the bass with its output sent round again through the external input.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-torn.spl
+# @icon T_OSC
+# @title Walnut Torn
+# @about The output back into the input, until it growls.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT TORN"), {range1: 1, wave1: 3, range2: 2, wave2: 4, freq2: -0.07, range3: 2, wave3: 2, freq3: 0.06, vol1: 1, vol2: 0.7, vol3: 0.7, feedback: 0.65, cutoff: 150, emphasis: 0.25, contour: 0.34, keys: 3, attack: 0.004, decay: 0.9, sustain: 0.1, loud_decay: 2, loud_sustain: 0.9})
+patch.value key="gain" value=-5.00
+pattern.len value=16
+note.add notes=acid(36, "0 - . 0 3 . 0 . 0 - . 10 12 . 10 7")

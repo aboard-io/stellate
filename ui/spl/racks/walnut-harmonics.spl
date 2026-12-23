@@ -1,0 +1,12 @@
+# WALNUT HARMONICS: a narrow pulse, the emphasis high, the filter climbing slowly past each harmonic in turn.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-harmonics.spl
+# @icon T_OSC
+# @title Walnut Harmonics
+# @about A slow sweep that picks out the harmonics one by one.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT HARMONICS"), {range1: 2, wave1: 5, vol1: 0.7, vol2: 0, cutoff: 90, emphasis: 0.72, contour: 0.62, keys: 1, attack: 2.4, decay: 3, sustain: 0.1, loud_attack: 0.02, loud_decay: 3, loud_sustain: 1, let_go: 1})
+patch.value key="gain" value=-1.40
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

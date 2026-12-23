@@ -9,7 +9,7 @@ was built, measured and left out.
 | --- | --- | --- | --- |
 | SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | built |
 | BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | built |
-| WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | planned |
+| WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | built |
 | CLUB MACHINE | Roland TR-909 | a DRUMS kit, each pad its circuit | planned |
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | planned |
 | FIELD CASE | ARP 2600 | a rack of modules with cords | planned, last |
@@ -109,6 +109,21 @@ TUNE on every voice, and DECAY and SNAPPY where the old panel has none, are ours
 
 **WALNUT.** Three oscillators that drift, the third a modulator when asked. The mixer drives the ladder. The output fed back to
 the external input, inside the unit, where a loop can be. Contours that share the decay switch. Lowest key, single trigger.
+The panel has its two wheels and its keys. The pitch wheel goes back to the middle when it is let go, and is no step of undo.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Ladder against four equal poles | the same | 24 dB an octave, 12 down at the corner |
+| Loop gain that makes it sing; EMPHASIS there | 4.0; 7.75 | 4; 7 to 8, the factory's trim |
+| The makers' own test: CUTOFF at -1, EMPHASIS at 10 | 429 Hz | 440, trimmed by hand |
+| Both keyboard switches, three octaves of keys | 3.02 octaves | 3 |
+| Pulse widths | 50, 29, 15% | 50, 29, 15 |
+| Attack set to 1 s; decay set to 3 s | 0.93 s; a time constant of 1.0 s | 1; a third of the knob |
+| Aliasing, a saw at 2489 Hz | -67 dB | |
+
+The filter contour opens ten octaves at the top of its knob. That is worked out from the circuit; a printed specification says
+four. How far the oscillators drift (a cent or two, over seconds), how hard the mixer drives the ladder, and how rough FEEDBACK
+gets had no figures, and were chosen.
 
 **CLUB MACHINE.** Kick, snare, toms, clap and rim as circuits. Hats, crash and ride made from metal of our own, since no recording goes in
 the repository: they will be of the kind, not a copy. Flam is the song's own ratchet or two notes, shuffle the song's groove.

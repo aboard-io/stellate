@@ -421,6 +421,62 @@
    "cabinet": "silverfish"
   },
   {
+   "id": "walnut",
+   "title": "Walnut",
+   "design": "WALNUT",
+   "about": "Three oscillators at once into a ladder: the wooden machine's own bass.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-fourths",
+   "title": "Walnut Fourths",
+   "design": "WALNUT FOURTHS",
+   "about": "One key plays a stack of fourths and fifths.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-harmonics",
+   "title": "Walnut Harmonics",
+   "design": "WALNUT HARMONICS",
+   "about": "A slow sweep that picks out the harmonics one by one.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-lead",
+   "title": "Walnut Lead",
+   "design": "WALNUT LEAD",
+   "about": "Two oscillators wide open, with glide between the keys.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-stalk",
+   "title": "Walnut Stalk",
+   "design": "WALNUT STALK",
+   "about": "A dark walking bass, each note a short bark.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-torn",
+   "title": "Walnut Torn",
+   "design": "WALNUT TORN",
+   "about": "The output back into the input, until it growls.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-whistle",
+   "title": "Walnut Whistle",
+   "design": "WALNUT WHISTLE",
+   "about": "No oscillators: the filter itself, played from the keys.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-wind",
+   "title": "Walnut Wind",
+   "design": "WALNUT WIND",
+   "about": "Noise through a filter that nearly sings: weather, in tune.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "west",
    "title": "West pluck",
    "design": "WEST",

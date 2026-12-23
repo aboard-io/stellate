@@ -1,0 +1,12 @@
+# WALNUT WIND: noise alone, the filter near singing and following the keys, with the third oscillator moving it slowly.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-wind.spl
+# @icon T_OSC
+# @title Walnut Wind
+# @about Noise through a filter that nearly sings: weather, in tune.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT WIND"), {vol1: 0, vol2: 0, vol3: 0, noise: 0.8, pink: 0, cutoff: 349.23, emphasis: 0.7, contour: 0.05, keys: 3, attack: 1.2, decay: 3, sustain: 0.3, loud_attack: 0.7, loud_decay: 3, loud_sustain: 0.9, let_go: 1, range3: 0, wave3: 0, free3: 1, freq3: -4, wheel: 0.45, filter_mod: 1})
+patch.value key="gain" value=4.30
+pattern.len value=16
+note.add notes=acid(60, "0 - - - - - 7 - - - - - 3 - - -")

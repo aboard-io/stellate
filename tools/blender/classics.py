@@ -1,8 +1,8 @@
 """The six classics' own parts, on the bench of parts.py (its light, camera and materials): what is pressed.
 
-  zsh tools/blender/classics.sh OUT [part ...]      parts: pad button key sharp rocker   (none: all of them)
+  zsh tools/blender/classics.sh OUT [part ...]      parts: pad button key sharp rocker wheel   (none: all of them)
 
-Each is one picture of two rows, dyed black above and white, and of two columns, as it stands and as it is pressed, so the
+Each is one picture of two rows, dyed black above and white, and of two columns (the wheel: nine), as it stands and as it is pressed, so the
 page can make it any colour (ui/kit/parts.js, dye). Its shade on the panel is in it. Sizes are the panel's units.
 """
 import os
@@ -98,5 +98,27 @@ def make_rocker():
     states('rocker', 26, 38, b, [tip(11), tip(-11)], (0, 0, 12.8, 23.6, 0.5), (0.34, 0.15))
 
 
-CL = dict(pad=make_pad, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker)
+def make_wheel():
+    """A ribbed wheel on its side, 16 across, showing through a slot 19 by 88; a deep notch says where it is. Nine places."""
+    def b(s, m):
+        R, n = 50.0, 360; bm = bmesh.new(); rings = []
+        for x, d in ((-8, -1.4), (-7.2, -0.2), (-6.4, 0), (6.4, 0), (7.2, -0.2), (8, -1.4)):
+            row = []
+            for i in range(n):
+                a = 360.0 * i / n; rib = -0.75 * (0.5 - 0.5 * math.cos(math.radians(a * 45))) if abs(x) < 7 else 0; cut = -2.6 * max(0, 1 - (min(a, 360 - a) / 2.6) ** 4)
+                q = R + d + (cut if cut < 0 else rib); row.append(bm.verts.new((x, q * math.sin(math.radians(a)), q * math.cos(math.radians(a)))))
+            rings.append(row)
+        for a, c in zip(rings, rings[1:]):
+            for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], c[(i + 1) % n], c[i]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); w = add(s, 'wheel', bm, m, (0, 0, -40)); black = material('frame', (0.014, 0.014, 0.016), 0.4)
+        f = add(s, 'frame', loft([(23.4, 92.4, 2.2, 0), (23.4, 92.4, 2.2, 0.8), (22.8, 91.8, 2.0, 1.2)], False), black)
+        g = add(s, 'lip', sheet(22.8, 91.8, [(0, 0, 19, 88, 1.0)]), black, (0, 0, 1.2), smooth=False); return [w], [f, g] + well(s, 19, 88, 1.0, 30)
+    def turn(deg):
+        def mv(objs):
+            for o in objs: o.rotation_euler = (math.radians(-deg), 0, 0)
+        return mv
+    states('wheel', 32, 102, b, [turn(-44 + 11 * i) for i in range(9)], (0, 0, 19, 88, 1.0), (0.45, 0.10), 8)
+
+
+CL = dict(pad=make_pad, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel)
 for k in WANT or CL: CL[k]()

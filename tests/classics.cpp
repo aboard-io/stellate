@@ -109,6 +109,33 @@ void silverfish() {
     }
 }
 
+// ---- WALNUT
+double transistorAt(double f, double w, double k) { // the transistor ladder's gain at f, each stage at w (Hz), small
+    const double r = 2 * SR; analog::TransistorLadder L; L.fb.set(1, 1, r); const double g = std::tan(PI * w / r); double c = 0, s = 0; const int n = int(r * std::max(.5, 40 / f));
+    for (int i = 0; i < 2 * n; ++i) { const double t = 2 * PI * f * i / r, y = L.run(1e-3 * std::sin(t), g, k); if (i >= n) { c += y * std::cos(t); s += y * std::sin(t); } }
+    return 2 * std::hypot(c, s) / n / 1e-3;
+}
+void walnut() {
+    using M = std::map<std::string, float>;
+    double off = 0; for (double f : { 100., 500., 1000., 2000., 4000., 8000. }) { const double wa = std::tan(PI * f / (2 * SR)) / std::tan(PI * 1000 / (2 * SR)); off = std::max(off, std::fabs(db(transistorAt(f, 1000, 0)) + 40 * std::log10(1 + wa * wa))); }
+    check(off < .3, "walnut ladder, worst error against four equal poles, dB", off, "0; 24 dB an octave, 12 down at the corner");
+    double lo = 2, hi = 8; for (int i = 0; i < 14; ++i) { const double k = (lo + hi) / 2; analog::TransistorLadder L; L.fb.set(1, 1, 2 * SR); const double g = std::tan(PI * 1000 / (2 * SR)); double a = 0, b = 0; const int n = int(SR); for (int j = 0; j < 4 * n; ++j) { const double y = std::fabs(L.run(j == 0 ? .01 : 0, g, k)); if (j >= n && j < 2 * n) a = std::max(a, y); if (j >= 3 * n) b = std::max(b, y); } (b > a * .98 && b > 1e-7 ? hi : lo) = k; }
+    check(std::fabs(lo - 4) < .1, "walnut ladder, the loop gain it sings at", lo, "4: published");
+    const M still = { { "vol1", 0 }, { "vol2", 0 }, { "contour", 0 }, { "keys", 0 }, { "emphasis", 1 }, { "cutoff", 440 }, { "loud_sustain", 1 }, { "loud_attack", .001f }, { "volume", 1 } };
+    { const Wave x = play("walnut", still, { { 0, 3, 110 } }, 3); const double f = loudest(x, 1.5, 3, 380, 500); check(std::fabs(1200 * std::log2(f / 440)) < 60, "walnut, the makers' test: cutoff at -1, emphasis at 10, Hz", f, "440"); }
+    { M s = still; s["keys"] = 3; const double a = loudest(play("walnut", s, { { 0, 3, 87.307 } }, 3), 1.5, 3, 380, 500), b = loudest(play("walnut", s, { { 0, 3, 87.307 * 8 } }, 3), 1.5, 3, 3000, 4000); check(std::fabs(std::log2(b / a) - 3) < .04, "walnut, both keyboard switches: three octaves of keys move it, octaves", std::log2(b / a), "3"); }
+    auto starts = [&](double hz) { for (double e = .6; e <= 1.001; e += .025) { M s = still; s["emphasis"] = float(e); s["cutoff"] = float(hz); const Wave x = play("walnut", s, { { 0, 6, 110 } }, 6); if (rms(x, 5, 6) > .02) return e * 10; } return 99.; };
+    { const double e = starts(440); check(e >= 7 && e <= 8.3, "walnut, the emphasis it starts to sing at", e, "7 to 8: the factory's trim"); }
+    const M open = { { "cutoff", 28160 }, { "emphasis", 0 }, { "contour", 0 }, { "keys", 0 }, { "loud_sustain", 1 }, { "vol1", .1f }, { "vol2", 0 }, { "range1", 3 } };
+    { const Wave x = play("walnut", open, { { 0, 2, 440 } }, 2); const double f = loudest(x, .5, 2, 400, 480); check(std::fabs(1200 * std::log2(f / 440)) < 6, "walnut, an A at 8', cents off", 1200 * std::log2(f / 440), "within 6: it wanders 4 or so"); check(std::fabs(db(tone(x, .5, 2, 2 * f) / tone(x, .5, 2, f)) + 6.02) < .5, "walnut saw, second harmonic, dB", db(tone(x, .5, 2, 2 * f) / tone(x, .5, 2, f)), "-6.02"); }
+    { M s = open; const double want[3] = { .5, .29, .15 }; for (int w = 0; w < 3; ++w) { s["wave1"] = float(3 + w); const Wave x = play("walnut", s, { { 0, 2, 220 } }, 2); const double f = loudest(x, .5, 2, 200, 240), got = tone(x, .5, 2, 3 * f) / tone(x, .5, 2, f), is = std::fabs(std::sin(3 * PI * want[w]) / 3 / std::sin(PI * want[w])); check(std::fabs(got - is) < .03, w == 0 ? "walnut square, third harmonic" : w == 1 ? "walnut wide pulse, third harmonic" : "walnut narrow pulse, third harmonic", got, w == 0 ? ".333: 50%" : w == 1 ? ".164: 29%" : ".726: 15%"); } }
+    { M s = open; s["wave1"] = 2; const Wave x = play("walnut", s, { { 0, 1.2, 2489 } }, 1.2); const double f = loudest(x, .2, 1.2, 2400, 2600); check(folded(x, .2, 1.2, f, 18000) < -60, "walnut, what folds back of a saw at 2489 Hz, dB", folded(x, .2, 1.2, f, 18000), "under -60"); }
+    { M s = open; s["loud_attack"] = 1; const Wave x = play("walnut", s, { { 0, 2, 220 } }, 2); double t = 0; while (t < 1.9 && rms(x, t, t + .02) < .985 * rms(x, 1.7, 1.9)) t += .005; check(std::fabs(t - 1) < .08, "walnut, an attack of 1 s, s", t, "1"); }
+    { M s = open; s["loud_decay"] = 3; s["loud_sustain"] = 0; const Wave x = play("walnut", s, { { 0, 3, 220 } }, 3); const double tau = 1 / std::log(rms(x, .5, .6) / rms(x, 1.5, 1.6)); check(std::fabs(tau - 1) < .06, "walnut, a decay of 3 s, its time constant, s", tau, "1: a third of it"); }
+    { M s = open; const Wave x = play("walnut", s, { { 0, .5, 220 }, }, 1); check(rms(x, .58, .6) < .03 * rms(x, .3, .5), "walnut, let go with DECAY off, 80 ms on", rms(x, .58, .6) / rms(x, .3, .5), "under .03"); }
+    { M s = open; const double one = [&] { s["vol1"] = 1; const Wave x = play("walnut", s, { { 0, 1, 110 } }, 1); return tone(x, .2, 1, 110.); }(); s["vol1"] = .1f; const Wave y = play("walnut", s, { { 0, 1, 110 } }, 1); check(db(one / tone(y, .2, 1, 110)) < 20.8, "walnut, one oscillator from 1 to 10, louder by dB", db(one / tone(y, .2, 1, 110)), "short of the 21.1 the knob gives: the ladder bends"); }
+}
+
 // ---- the drum machines: a voice struck once, its knobs in the middle
 Wave drum(int model, double accent = 0, double decay = 1, double tone = .5, double tune = 1) {
     DrumParams p; p.model = model; p.accent = float(accent); p.decay = float(decay); p.tone = float(tone); p.tune = float(tune); DrumState s; s.start(77, 1.5); Wave x;
@@ -152,7 +179,7 @@ void club() {
 
 int main(int argc, char** argv) {
     const char* only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "boom", boom }, { "club", club } };
+    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "walnut", walnut }, { "boom", boom }, { "club", club } };
     for (const auto& t : all) if (std::strstr(t.first, only)) t.second();
     std::printf(failures ? "%d FAILED\n" : "all as published\n", failures);
     return failures ? 1 : 0;

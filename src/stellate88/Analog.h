@@ -112,5 +112,42 @@ struct DiodeLadder {
     bool sane() { for (int i = 0; i < 4; ++i) { if (!(std::fabs(s[i]) < 1e4)) { reset(); return false; } if (std::fabs(s[i]) < 1e-18) s[i] = 0; } return true; }
 };
 
+// ---- THE TRANSISTOR LADDER: four like stages, each a pair of transistors passing on tanh of what is across it, and none
+// loading the one before. 24 dB an octave; it rings at its own w, and sings at a loop gain of 4 (Stinchcombe). Nothing
+// makes up what the feedback takes from the bottom. fb: the capacitors the feedback goes through
+struct TransistorLadder {
+    double s[4] = {}, v[4] = {}, u = 0; Lead fb;
+    void reset() { for (int i = 0; i < 4; ++i) s[i] = v[i] = 0; u = 0; fb.s = 0; }
+    double run(double x, double g, double k) {
+        const double A = fb.through(), B = fb.rest(), t0 = tanhOver(u);
+        double a = 0, c = 0, in = t0; // each stage as a + c J, J the input and all that comes round
+        double as[4], cs[4], ts[4];
+        for (int i = 0; i < 4; ++i) {
+            ts[i] = tanhOver(v[i]); const double d = 1 / (1 + g * ts[i]);
+            a = (s[i] + g * in * a) * d; c = i ? g * in * c * d : g * t0 * d; as[i] = a; cs[i] = c; in = ts[i];
+        }
+        const double y = (a + c * (x - k * B)) / (1 + c * k * A), f = fb.run(y);
+        u = x - k * f;
+        for (int i = 0; i < 4; ++i) { v[i] = as[i] + cs[i] * u; s[i] = 2 * v[i] - s[i]; }
+        return v[3];
+    }
+    bool sane() { for (int i = 0; i < 4; ++i) { if (!(std::fabs(s[i]) < 1e4)) { reset(); return false; } if (std::fabs(s[i]) < 1e-18) s[i] = 0; } if (std::fabs(fb.s) < 1e-18) fb.s = 0; return true; }
+};
+
+// ---- a capacitor charged through a resistor toward more than it is let reach, then let down to where it is held. It is
+// never emptied: struck again on the way down, it climbs from there. OVER: what it aims at, against its peak
+struct Contour {
+    enum { Rest, Up, Down };
+    double v = 0, up = 1, down = 1, off = 1, over = 1.5, hold = 0; int at = Rest;
+    // attack: seconds from nothing to the peak. fall and let go: time constants
+    void set(double attack, double fall, double letGo, double sustain, double sr) { up = step(std::max(5e-4, attack) / s88m::log(over / (over - 1)), sr); down = step(fall, sr); off = step(letGo, sr); hold = sustain; }
+    double run() {
+        if (at == Up) { v += (over - v) * up; if (v >= 1) { v = 1; at = Down; } }
+        else if (at == Down) v += (hold - v) * down;
+        else v -= v * off;
+        return v;
+    }
+};
+
 } // namespace analog
 } // namespace s88

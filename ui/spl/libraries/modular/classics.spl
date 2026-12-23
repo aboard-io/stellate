@@ -35,6 +35,15 @@ def silverfish(r, at)
   return c
 end
 
+# WALNUT: one note at a time, the lowest key winning, its contours struck again only when every key has been let go, and one
+# circuit from first note to last. Its glide is its own knob
+def walnut(r, at)
+  let c = classic(r, "walnut", "WALNUT", at, ["cutoff", "emphasis", "contour", "wheel", "vol1", "vol2", "vol3", "noise", "feedback", "glide", "decay", "bend"], 4000)
+  track.mode v=1
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0})
+  return c
+end
+
 # a line written the short way: a string of steps, each a note's semitones over ROOT, "." a rest, "-" the last note held on;
 # a "!" after it is an accent, a "/" a slide into it: "0 0/ 12! . 3 -". A plain note is held 58% of its step, one slid from
 # until the next

@@ -33,7 +33,8 @@ function control(face, c, o) {
   const w = c.w || 2 * r + 30, h = 2 * r + 30, model = c.model; return HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - PT().middle(r, h)], nums: c.nums, now: c.now });
 }
 // ---- keys and wheels. A key is the rack page's (data-rk-key), so what plays and lights the keys along its foot does these. A
-// wheel is a knob that turns under a thumb; one with BACK goes back to its middle when it is let go
+// wheel is a knob that turns under a thumb; one with BACK goes back to its middle when it is let go.
+// It is one of the instrument's twelve ridden knobs, or the page is drawn again under the hand
 const BLACK = [1, 3, 6, 8, 10], TONES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function keyboard({ x, y, low, high, white = '#ece8dc', black = '#17181b' }) {
   let at = 0, front = '', back = ''; const one = (n, cls, left, art, cap) => `<button type="button" class="${cls}" data-rk-key="${n}" tabindex="${n === low ? 0 : -1}" aria-label="${TONES[n % 12]}${Math.floor(n / 12) - 1}" style="left:${left}px;--cap:${cap};--pt-at:${PT().ink(art, cap)}"></button>`;
@@ -67,7 +68,7 @@ const turnWheel = (el, v) => { el.style.setProperty('--at', frame9(v, { min: +el
 const voice = v => `<button type="button" class="cl-btn cl-voice" data-cl-voice="${v.k}" aria-pressed="false" aria-label="${esc(v.name)}" title="${esc(v.name + ': hear it, and set its steps')}" style="left:${f(v.x - 12)}px;top:${f(v.y - 12)}px;--cap:${v.cap};--pt-at:${PT().ink('cl-button', v.cap)}"></button>`;
 function html(face, o) {
   read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? o.reading(v, o.dial(k)) : null; };
-  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, track: o.track, machine: o.machine }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = s.print ? s.print(kit, face) : '';
+  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, track: o.track, machine: o.machine }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.controls || []).filter(c => c.as === 'rocker' && c.label).map(c => kit.word(c.label, c.x, c.y + 26)).join('');
   return `<section class="cl-face cl-${face.unit}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${s.w}px;height:${s.h}px;${s.ink ? `--pt-ink:${s.ink};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => control(face, c, o)).join('')}${(s.voices || []).map(voice).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
