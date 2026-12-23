@@ -6,7 +6,7 @@
 .r3-body { background: var(--r3-knob-body) calc(var(--phase, 0) * -48px) 0 / 384px 48px no-repeat; }
 .r3-ptr { clip-path: inset(14.3px 23.05px 29.1px 23.05px round 0.4px); transform: rotate(var(--turn, 0deg)); }
 .r3-ptr i { background: var(--r3-knob-paint) 0 0 / 48px 48px; transform: rotate(calc(-1 * var(--turn, 0deg))); }
-.r3-top { background: var(--r3-top) 0 0 / 48px 48px; }
+.r3 .r3-top { inset: 18px; background: var(--r3-top) 0 0 / 12px 12px; }
 .r3 .hw-knob-cap, .r3 .hw-knob-rotor, .r3 .rkf-top, .r3 .hw-knob-arc, .r3 .hw-sl-fill { display: none; }
 
 /* a slot is its picture's two ends and its middle drawn out */
@@ -16,7 +16,7 @@
 .r3 .is-a .mx-slot::before { top: -1px; }
 .r3 .is-b .mx-slot::before { top: 57px; }
 .r3 .hw-sl-v .hw-sl-cap, .r3 .hw-ctl:hover .hw-sl-cap { border: 0; background: none; outline: 0; z-index: 1; }
-.r3 .hw-sl-cap::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 36px; height: 28px; margin: -14px -18px; background: var(--r3-cap) 0 0 / 100% 100%; }
+.r3 .hw-sl-cap::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 36px; height: 28px; margin: -14px -18px; background: var(--r3-cap) 9px 10px / 18px 8px no-repeat, var(--r3-slider-shade) 0 0 / 100% 100%; }
 .r3 .hw-sl-cap::after { display: none; }
 .r3 .mx-slot i, .r3 .mx-slot.is-on i { border: 0; background: none; line-height: 14px; font-size: 8.5px; }
 .r3 .mx-slot.is-out.is-on i { color: #ffffff; }

@@ -26,6 +26,10 @@ figcaption { padding: 0 0 5px; font: 600 12px var(--mono); }
 .w-frame { background-repeat: no-repeat; }
 .w-svg { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; }
 .tints { display: flex; flex-wrap: wrap; gap: 0; margin: 0 16px 40px; border: var(--b1); }
-.tints > div { flex: 1 1 130px; height: 150px; position: relative; }
-.tints .w-at { left: 50%; top: 50%; transform: scale(2.6); }
+.tints > div { flex: 1 1 80px; height: 200px; position: relative; }
+.tints > div > span { position: absolute; left: 8px; top: 6px; font: 700 11px var(--mono); color: #14171b; }
+.tints .w-at { left: 50%; top: 42%; transform: scale(2.6); }
+.tints .low { top: 82%; }
+.tints .low .hw-slider { position: absolute; display: block; width: 0; height: 0; padding: 0; }
+.tints .low .hw-sl-cap { left: -9px !important; width: 18px !important; bottom: -4px !important; height: 8px !important; }
 input[type=range] { width: 200px; vertical-align: middle; accent-color: #111; }

@@ -514,8 +514,9 @@ def make_module():
     holes = [(X(o['x']), Y(o['y']), o['w'], o['h'], o['r']) for o in lay['slots']]
     p = add(s, 'plate', sheet(W, H, holes), metal(colour=linear(lay.get('plate', '#dfe3e6'))), smooth=False); field(s, p, W, H)
     for o in lay['slots']: slot(s, o['w'], o['h'], o['r'], (X(o['x']), Y(o['y']), 0))
-    ins = spun(); ins.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*linear(lay['colour']), 1)
-    for k in lay['knobs']: knob(s, body_material('line'), ins, (X(k['x']), Y(k['y']), 0), k['turn'])
+    for k in lay['knobs']:
+        ins = spun(); ins.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*linear(k.get('colour', lay['colour'])), 1)
+        knob(s, body_material('line'), ins, (X(k['x']), Y(k['y']), 0), k['turn'])
     col = lambda c: material('c', linear(c), 0.34, coat=0.15)
     for o in lay['caps']: (slider_cap if o['kind'] == 'slider' else matrix_cap if o['kind'] == 'matrix' else thumb)(s, col(o['colour']), (X(o['x']), Y(o['y']), 0))
     for i, o in enumerate(lay['screws']): screw(s, (X(o['x']), Y(o['y']), 0), (12, 57, 98, 151)[i % 4])

@@ -4,8 +4,9 @@
 const R = window.S88Rendered, H = window.S88HwControls, $ = s => document.querySelector(s), where = n => (window.PARTS ? window.PARTS[n] : `parts/${n}.webp`);
 const LOOKS = { Aluminium: ['#dfe3e6', '#edf0f2', '#b9bfc5'], Champagne: ['#e9dcbd', '#f4ebd5', '#c9b98f'], Ice: ['#cfe1ee', '#e2eef6', '#a3bccd'], Mint: ['#cfe6d8', '#e2f1e8', '#a2c2b0'], Rose: ['#eed6d3', '#f7e6e4', '#cdaaa6'] };
 const JOBS = ['#1f5fcc', '#d3322a', '#c2660a', '#1d8a4e', '#e08a00', '#7a3fc4', '#30343b'], BLUE = JOBS[0];
+const CAPS = { Blue: '#1f62c4', Sky: '#3f97dc', Green: '#1f8a5c', Yellow: '#e3b21c', Orange: '#ee6a1f', Red: '#d8332a', Violet: '#8f78d8', White: '#f1f1ee', Silver: '#d3d6da', Nickel: '#b9bcc2', Grey: '#8b9098', Black: '#17181b' }; // (ui/kit/rack-faces.js)
 const ask = new URLSearchParams(location.search);
-await R.load(where, JOBS);
+await R.load(where, JOBS); await Promise.all(Object.values(CAPS).flatMap(c => [R.cap(c), R.slide(c)]));
 
 if (ask.has('bench')) { await bench(ask.get('bench'), Number(ask.get('n')) || 120); return; }
 
@@ -70,14 +71,14 @@ function angle(u) {
 $('#angle').oninput = ev => angle(Number(ev.target.value)); angle(0.18);
 let going = 0; $('#spin').onchange = ev => { cancelAnimationFrame(going); if (ev.target.checked) { const go = n => { const u = 0.5 - 0.5 * Math.cos(n / 1800); $('#angle').value = u; angle(u); going = requestAnimationFrame(go); }; going = requestAnimationFrame(go); } };
 
-const plates = Object.values(LOOKS); $('#tints').innerHTML = JOBS.map((c, i) => `<div class="r3 r3-plate" style="--plate:${plates[i % 5][0]}"><div class="w-at r3 is-near">${R.knob(c)}</div></div>`).join('');
-document.querySelectorAll('#tints .r3-knob').forEach((k, i) => R.turn(k, -135 + 45 * i));
+const plates = Object.values(LOOKS); $('#tints').innerHTML = Object.entries(CAPS).map(([n, c], i) => `<div class="r3 r3-plate" style="--plate:${plates[i < 7 ? 0 : i % 5][0]}"><span>${n}</span><div class="w-at r3 is-near">${R.knob(c)}</div><div class="w-at low r3 is-near"><span class="hw-slider hw-sl-v"><span class="hw-sl-cap" style="--p:0;--r3-cap:var(--r3-cap-${c.slice(1)})"></span></span></div></div>`).join('');
+document.querySelectorAll('#tints .r3-knob').forEach((k, i) => R.turn(k, -135 + 270 * i / 11));
 document.documentElement.dataset.ready = '1';
 
 /** the strip's tops dyed, as the layers' are (its frames are grey there) */
 async function stripDyed() {
   const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; }), [strip, top] = await Promise.all([load(where('knob-strip')), load(getComputedStyle($('#new')).getPropertyValue('--r3-top-1f5fcc').slice(4, -1).replace(/"/g, ''))]);
-  const c = document.createElement('canvas'); c.width = strip.width; c.height = strip.height; const g = c.getContext('2d'); g.drawImage(strip, 0, 0); g.imageSmoothingQuality = 'high'; for (let i = 0; i < 128; ++i) g.drawImage(top, (i % 16) * 96, Math.floor(i / 16) * 96, 96, 96);
+  const c = document.createElement('canvas'); c.width = strip.width; c.height = strip.height; const g = c.getContext('2d'); g.drawImage(strip, 0, 0); g.imageSmoothingQuality = 'high'; for (let i = 0; i < 128; ++i) g.drawImage(top, (i % 16) * 96 + 36, Math.floor(i / 16) * 96 + 36, 24, 24);
   return new Promise(ok => c.toBlob(b => ok(URL.createObjectURL(b))));
 }
 /** N knobs all turning, one way: ?bench=svg|strip|layers|shader&n=120&zoom=1 */

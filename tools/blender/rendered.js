@@ -2,13 +2,15 @@
 // turning layers so that the light never moves. Not in the Studio: tools/blender/demo.html shows it. parts.py says how they are made.
 //
 //   await S88Rendered.load(url => address, [colours])   dyes the pictures and writes the styles (.r3)
-//   S88Rendered.dress(el)                               the module's own controls (.hw-knob, .hw-slider, .rk-sw, .mx-slot) in them
+//   await S88Rendered.cap(colour), .slide(colour)       one more colour of a knob's cap, of a slider's, any time: nothing is rendered or fetched
+//   S88Rendered.dress(el)                               the module's own controls (.hw-knob, .hw-slider, .rk-sw, .mx-slot) in them;
+//                                                       data-cap="#rrggbb" on a knob or a slider is its cap's colour, else the module's
 //   S88Rendered.turn(knob, degrees)                     a knob at an angle: one transform there, one back, one step of a strip
 //   S88Rendered.Shader(canvas)                          the other way: a normal map lit in WebGL, any number in one canvas
 (function (root) {
 'use strict';
 // units are the rack's pixels at 100%; HI is what the pictures have a unit, LO what they are drawn at below 200%
-const HI = 12, LO = 4, TILE = 48, PHASES = 8, FLUTE = 18, REACH = [5.1, 9.7], WIDE = 1.9;
+const HI = 12, LO = 4, TILE = 48, CAP = 12, SLIDE = [18, 8], SHEEN = 0.045, PHASES = 8, FLUTE = 18, REACH = [5.1, 9.7], WIDE = 1.9;
 const LINES = ['#d3281f', '#c85a00', '#8f6b00', '#2f7d14', '#007a5e', '#0070a8', '#2b4fd8', '#7a2fd0', '#c01c80', '#14171b'], OFF = '#4b5159', WHITE = '#f4f4f2';
 const lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
 const enc = Uint8ClampedArray.from({ length: 4097 }, (_, i) => { const v = i / 4096; return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); });
@@ -19,7 +21,7 @@ const address = (c, type = 'image/png') => new Promise(ok => c.toBlob(b => ok(UR
 const id = c => c.slice(1);
 
 /** the picture at PER pixels a unit */
-function at(img, per, w = img.width, sx = 0) { const k = per / HI, c = canvas(Math.round(w * k), Math.round(img.height * k)), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, 0, w, img.height, 0, 0, c.width, c.height); return c; }
+function at(img, per, w = img.width, sx = 0, sy = 0, h = img.height) { const k = per / HI, c = canvas(Math.round(w * k), Math.round(h * k)), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, w, h, 0, 0, c.width, c.height); return c; }
 /** a part dyed: black + colour x (white - black), light by light. INLAY: [half width, half height, colour] of a flat middle */
 function dye(black, white, colour, per, inlay) {
   const g = white.getContext('2d'), a = black && black.getContext('2d').getImageData(0, 0, white.width, white.height).data, out = g.getImageData(0, 0, white.width, white.height), d = out.data, w = white.width, h = white.height, c = rgb(colour), m = inlay && rgb(inlay[2]);
@@ -31,24 +33,45 @@ function dye(black, white, colour, per, inlay) {
   const o = canvas(w, h); o.getContext('2d').putImageData(out, 0, 0); return o;
 }
 
-const S = { css: null, pics: {}, bytes: 0, small: 0, ms: 0 };
+const S = { css: null, pics: {}, bytes: 0, small: 0, ms: 0, caps: new Map() };
 async function load(where, colours) {
   const t = performance.now(), names = ['knob-body', 'knob-top', 'knob-paint', 'slider-cap', 'matrix-cap', 'thumb', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw', 'grain', 'field'], pics = S.pics;
   await Promise.all(names.map(async n => { pics[n] = await image(where(n)); }));
   const rules = [], jobs = [];
   S.bytes = S.small = 0;
   for (const per of [LO, HI]) {
-    const vars = [], put = (name, c) => { S.bytes += c.width * c.height * 4; if (per === LO) S.small += c.width * c.height * 4; jobs.push(address(c).then(u => vars.push(`--r3-${name}:url(${u})`))); };
+    const vars = [], shade = at(pics['slider-cap'], per, pics['slider-cap'].width / 2), put = (name, c) => { S.bytes += c.width * c.height * 4; if (per === LO) S.small += c.width * c.height * 4; jobs.push(address(c).then(u => vars.push(`--r3-${name}:url(${u})`))); };
     for (const n of ['knob-body', 'knob-paint', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw']) put(n, at(pics[n], per));
-    const pair = n => [at(pics[n], per, pics[n].width / 2, 0), at(pics[n], per, pics[n].width / 2, pics[n].width / 2)], cap = pair('slider-cap'), thumb = pair('thumb'), key = pair('matrix-cap'), top = at(pics['knob-top'], per);
-    for (const c of colours) { put('top-' + id(c), dye(null, top, c, per)); put('cap-' + id(c), dye(cap[0], cap[1], c, per, [8.5, 0.6, WHITE])); put('thumb-' + id(c), dye(thumb[0], thumb[1], c, per)); }
+    put('slider-shade', shade);
+    const pair = n => [at(pics[n], per, pics[n].width / 2, 0), at(pics[n], per, pics[n].width / 2, pics[n].width / 2)], thumb = pair('thumb'), key = pair('matrix-cap');
+    for (const c of colours) { put('thumb-' + id(c), dye(thumb[0], thumb[1], c, per)); }
     for (const c of [...LINES, OFF]) { put('out-' + id(c), dye(key[0], key[1], c, per)); put('in-' + id(c), dye(key[0], key[1], c, per, [6.3, 4.8, WHITE])); }
     rules.push([per === LO ? '.r3' : '.r3.is-near', vars, per]);
   }
-  await Promise.all(jobs);
+  await Promise.all(jobs); S.caps.clear(); await Promise.all(colours.flatMap(c => [cap(c), slide(c)]));
   if (!S.css) { S.css = document.createElement('style'); document.head.appendChild(S.css); }
   S.css.textContent = rules.map(([sel, vars, per]) => `${sel}{${vars.join(';')};--r3-cut:${9 * per}}`).join('\n') + `\n.r3{--r3-grain:url(${pics.grain.src});--r3-field:url(${pics.field.src})}`;
   S.ms = Math.round(performance.now() - t); return S;
+}
+
+/** the picture NAME in COLOUR, dyed by MAKE(pixels a unit) the first time it is asked for */
+function ink(name, colour, make) {
+  const key = name + '-' + id(colour);
+  if (!S.caps.has(key)) S.caps.set(key, (async () => {
+    const css = await Promise.all([LO, HI].map(async per => { const c = make(per); S.bytes += c.width * c.height * 4; if (per === LO) S.small += c.width * c.height * 4; return `${per === LO ? '.r3' : '.r3.is-near'}{--r3-${key}:url(${await address(c)})}`; }));
+    const s = document.createElement('style'); s.textContent = css.join('\n'); document.head.appendChild(s);
+  })());
+  return S.caps.get(key);
+}
+/** a knob's cap in COLOUR. Only its middle is dyed, so a colour is small; a dark metal keeps a little sheen of its own */
+function cap(colour) {
+  const l = rgb(colour), sheen = SHEEN * Math.max(0, 1 - Math.max(...l) / 0.2), hex = '#' + l.map(v => enc[Math.round(4096 * (v + sheen))].toString(16).padStart(2, '0')).join('');
+  return ink('top', colour, per => dye(null, at(S.pics['knob-top'], per, CAP * HI, (TILE - CAP) / 2 * HI, (TILE - CAP) / 2 * HI, CAP * HI), hex, per));
+}
+/** a slider's cap in COLOUR, over the shade every slider shares; its line is dark on a light one */
+function slide(colour) {
+  const l = rgb(colour), light = l[0] * 0.21 + l[1] * 0.72 + l[2] * 0.07 > 0.4, img = S.pics['slider-cap'], w = img.width / 2, cut = (x, per) => at(img, per, SLIDE[0] * HI, x + (w - SLIDE[0] * HI) / 2, (img.height - SLIDE[1] * HI) / 2, SLIDE[1] * HI);
+  return ink('cap', colour, per => dye(cut(0, per), cut(w, per), colour, per, [8.5, 0.6, light ? '#17181b' : WHITE]));
 }
 
 const LAYERS = '<i class="r3-body"></i><i class="r3-ptr"><i></i></i><i class="r3-top"></i>';
@@ -57,8 +80,8 @@ const knob = colour => `<span class="r3-knob" style="--r3-top:var(--r3-top-${id(
 function turn(el, deg) { el.style.setProperty('--turn', deg.toFixed(2) + 'deg'); const p = ((deg % FLUTE) + FLUTE) % FLUTE; el.style.setProperty('--phase', String(Math.round(p / FLUTE * PHASES) % PHASES)); }
 function dress(el, colour) {
   el.classList.add('r3');
-  el.querySelectorAll('.hw-knob').forEach(k => { const g = k.querySelector('.hw-knob-svg'), box = document.createElement('span'); box.className = 'r3-seat'; g.replaceWith(box); box.append(g); box.insertAdjacentHTML('beforeend', knob(colour)); follow(k); });
-  el.querySelectorAll('.hw-sl-cap').forEach(c => c.style.setProperty('--r3-cap', `var(--r3-cap-${id(colour)})`));
+  el.querySelectorAll('.hw-knob').forEach(k => { const g = k.querySelector('.hw-knob-svg'), box = document.createElement('span'); box.className = 'r3-seat'; g.replaceWith(box); box.append(g); box.insertAdjacentHTML('beforeend', knob(k.dataset.cap || colour)); follow(k); });
+  el.querySelectorAll('.hw-sl-cap').forEach(c => c.style.setProperty('--r3-cap', `var(--r3-cap-${id(c.closest('.hw-slider').dataset.cap || colour)})`));
   el.querySelectorAll('.rk-sw i').forEach(i => i.style.setProperty('--r3-cap', `var(--r3-thumb-${id(colour)})`));
   el.querySelectorAll('.mx-slot').forEach(seat);
   const mod = el.querySelector('.rk-mod'), w = mod.offsetWidth, h = mod.offsetHeight;
@@ -101,5 +124,5 @@ async function Shader(cv, where) {
     g.bufferData(g.ARRAY_BUFFER, new Float32Array(list.flatMap(k => [k.x, k.y, k.size, k.turn * Math.PI / 180, ...rgb(k.colour)])), g.DYNAMIC_DRAW); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, list.length);
   } };
 }
-root.S88Rendered = { load, dress, knob, turn, follow, seat, Shader, LINES, TILE, state: S };
+root.S88Rendered = { load, cap, slide, dress, knob, turn, follow, seat, Shader, LINES, TILE, state: S };
 })(window);
