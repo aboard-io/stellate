@@ -1,6 +1,6 @@
 """The six classics' own parts, on the bench of parts.py (its light, camera and materials): what is pressed.
 
-  zsh tools/blender/classics.sh OUT [part ...]      parts: pad tile button key sharp rocker wheel   (none: all of them)
+  zsh tools/blender/classics.sh OUT [part ...]      parts: pad tile button key sharp rocker wheel bar paddle press peg dome   (none: all of them)
 
 Each is one picture of two rows, dyed black above and white, and of two columns (the wheel: nine), as it stands and as it is pressed, so the
 page can make it any colour (ui/kit/parts.js, dye). Its shade on the panel is in it. Sizes are the panel's units.
@@ -130,5 +130,53 @@ def make_wheel():
     states('wheel', 32, 102, b, [turn(-44 + 11 * i) for i in range(9)], (0, 0, 19, 88, 1.0), (0.45, 0.10), 8)
 
 
-CL = dict(pad=make_pad, tile=make_tile, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel)
+def make_bar():
+    """The foot of a long wooden bar, 20 by 84: square shouldered, dished for a finger, its front edge rounded. Pressed it dips."""
+    def b(s, m):
+        k = add(s, 'foot', loft([(19, 83, 2.4, -6), (19, 83, 2.4, 4.0), (18.4, 82.4, 2.3, 5.4), (17, 81, 2.0, 6.0), (13, 74, 3.2, 5.2), (8, 62, 3.0, 4.4), (3, 40, 1.4, 4.1)]), m); return [k], []
+    states('bar', 20, 84, b, [tip(0), tip(3.4, -3)], None, (0.34, 0.3), 8)
+
+
+def make_paddle():
+    """A big lever, 18 wide and 30 long, thrown down and up out of a nickel plate. It leans over its own shadow."""
+    def b(s, m):
+        lever = add(s, 'lever', loft([(8, 6.6, 2.2, 0), (9, 6.8, 2.4, 6), (14, 7.6, 2.8, 13), (18, 8.6, 3.2, 21), (18.6, 9, 3.4, 27), (17.6, 8.2, 3.2, 29.6), (15, 6, 2.6, 30.6)]), m, (0, 0, 1.5))
+        plate_ = add(s, 'base', loft([(23, 40, 0.7, 0), (23, 40, 0.7, 1.3), (22.2, 39.2, 0.3, 1.9)], False), nickel(0.34)); top = add(s, 'face', sheet(22.2, 39.2, [(0, 0, 11.5, 22, 3.5)]), nickel(0.34), (0, 0, 1.9), smooth=False)
+        screws = [add(s, 'head', lathe(bend([(2.1, 1.9, 0, 0), (2.1, 2.5, 0, 0.3), (0.05, 2.7, 0, 0)]), 64), nickel(0.2), (0, y, 0)) for y in (-15.4, 15.4)]
+        return [lever], [plate_, top] + screws + well(s, 11.5, 22, 3.5, 8)
+    def lean(deg):
+        def mv(objs):
+            for o in objs: o.rotation_euler = (math.radians(deg), 0, 0)
+        return mv
+    states('paddle', 40, 66, b, [lean(40), lean(-40)], (0, 0, 11.5, 22, 3.5), (0.34, 0.25))
+
+
+def make_press():
+    """A deep square button, 26 across, that stays where it is pushed: standing 9 high, or almost level with its collar."""
+    def b(s, m):
+        bm = loft([(26, 26, 4.6, -12), (26, 26, 4.6, 0), (25.6, 25.6, 4.5, 7.6), (24.6, 24.6, 4.2, 8.8), (22.8, 22.8, 3.8, 9.2), (17, 17, 4.2, 8.7), (10, 10, 4, 8.3), (3, 3, 1.4, 8.1)])
+        rim = add(s, 'rim', loft([(33, 33, 7.2, 0), (33, 33, 7.2, 1.6), (32, 32, 6.9, 2.2), (27.6, 27.6, 5.2, 2.0), (27.2, 27.2, 5.1, -4)], False), nickel(0.3)); return [add(s, 'cap', bm, m)], [rim] + well(s, 27.2, 27.2, 5.1, 12)
+    states('press', 44, 44, b, [sink(0), sink(-6.6)], (0, 0, 27.2, 27.2, 5.1), (0.36, 0.2))
+
+
+def make_peg():
+    """A peg in its hole, 10 across: low, and a tall one."""
+    def one(h): return lathe(bend([(4.0, -3, 0, 0), (4.0, 0.4, 0, 0), (5.0, 1.0, 0, 0.5), (5.0, h - 1.4, 0, 1.6), (2.6, h, 0, 1.6), (0.05, h, 0, 0)]), 128)
+    def b(s, m): return [add(s, 'low', one(5.5), m), add(s, 'tall', one(13), m)], []
+    def show(i):
+        def mv(objs):
+            for k, o in enumerate(objs): o.location.z = 0 if k == i else -60; o.hide_render = k != i
+        return mv
+    states('peg', 28, 28, b, [show(0), show(1)], None, (0.20, 0.5))
+
+
+def make_dome():
+    """A body: a polished half ball, 17 across, on a turned foot. Pressed it sinks to its waist."""
+    def b(s, m):
+        ball = add(s, 'ball', lathe([(8.4, -9, 0), (8.4, 0, 0)] + [(8.4 * math.cos(a), 8.2 * math.sin(a), 0) for a in (math.radians(6 * i) for i in range(1, 15))] + [(0.04, 8.2, 0)], 160), m)
+        foot = add(s, 'foot', lathe(bend([(12, 0, 0, 0), (12, 1.0, 0, 0.5), (10.4, 1.9, 0, 0.8), (9.0, 1.4, 0, 0.3), (8.8, -3, 0, 0)]), 160, lid=False), material('foot', (0.72, 0.50, 0.22), 0.26, 1.0)); return [ball], [foot] + well(s, 17.6, 17.6, 8.79)
+    states('dome', 32, 32, b, [sink(0), sink(-4.6)], (0, 0, 17.6, 17.6, 8.79), (0.12, 0.6))
+
+
+CL = dict(pad=make_pad, tile=make_tile, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel, bar=make_bar, paddle=make_paddle, press=make_press, peg=make_peg, dome=make_dome)
 for k in WANT or CL: CL[k]()

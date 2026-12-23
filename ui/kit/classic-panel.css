@@ -13,12 +13,12 @@
 .cl-btn { position: absolute; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle at 12px 12px, var(--cap) 6.5px, #8d9197 6.8px 8px, transparent 8.3px)) 0 0 / 48px 24px no-repeat; }
 .cl-btn:active { background-position-x: -24px; }
 .cl-btn:disabled { opacity: 0.3; cursor: default; }
-.cl-btn:focus-visible, .cl-rocker:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.cl-btn:focus-visible, .cl-big:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 .cl-lane .cl-mark { stroke: #16181c; stroke-width: 1.5px; }
 .cl-lane > .pt-ink { z-index: 1; }
 .cl-pitch.is-rest .pt-seat, .cl-pitch.is-rest .hw-sl-cap, .cl-pitch.is-hold .hw-sl-cap { opacity: 0.35; }
-.cl-rocker { position: absolute; width: 26px; height: 38px; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 12px 24px no-repeat, linear-gradient(#17181b, #17181b) 5px 5px / 16px 28px no-repeat) 0 0 / 52px 38px; }
-.cl-rocker.is-on { background-position-x: -26px; }
+.cl-big { position: absolute; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 11px 13px / 18px 40px no-repeat) 0 0 / calc(2 * var(--w)) 100%; }
+.cl-big.is-on { background-position-x: calc(-1 * var(--w)); }
 .cl-lane .cl-way { stroke: #eceef0; stroke-width: 1.1px; }
 /* a drum machine's steps */
 .cl-pad { position: absolute; width: 34px; height: 46px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 20px 32px no-repeat) 0 0 / 68px 46px; }
@@ -75,3 +75,27 @@
 .cl-small:active { background-position-x: -29px; }
 .cl-small:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 .pt-lamp.cl-glow { position: absolute; pointer-events: none; }
+/* the peg board: long wooden bars, each a key at its foot and a row of holes above it */
+.cl-bar { position: absolute; top: 0; box-sizing: border-box; border-radius: 2px 2px 0 0; box-shadow: inset 1px 0.6px 0.4px rgba(255, 240, 215, 0.45), inset -1px 0 0.6px rgba(0, 0, 0, 0.45), 1px 2px 2px rgba(0, 0, 0, 0.5); }
+.cl-holes { position: absolute; touch-action: none; cursor: crosshair; }
+.cl-holes::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #0d0603 0 2.5px, rgba(13, 6, 3, 0.65) 2.9px, transparent 3.3px), radial-gradient(circle at 53% 56%, rgba(255, 236, 205, 0.42) 0 3.2px, transparent 3.8px); background-size: var(--col) var(--row); }
+.cl-bars-line { stroke: rgba(20, 8, 2, 0.5); stroke-width: 1.1px; }
+.cl-sweep { position: absolute; pointer-events: none; opacity: 0; background: linear-gradient(rgba(255, 196, 92, 0.1), rgba(255, 214, 130, 0.62) 45%, rgba(255, 196, 92, 0.1)); mix-blend-mode: screen; }
+.cl-sweep.is-lit { opacity: 1; }
+.cl-pegs { position: absolute; inset: 0; pointer-events: none; }
+.cl-pegs svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cl-peg { position: absolute; width: 42px; height: 42px; background: var(--pt-at, radial-gradient(circle at 14px 14px, var(--cap) 5px, transparent 5.6px)) 0 0 / 84px 42px no-repeat; }
+.cl-peg.is-tall { background-position-x: -42px; }
+.cl-peg.is-rest, .cl-peg.is-hold { background: none; }
+.cl-peg.is-out { opacity: 0.45; }
+.cl-peg:focus { outline: none; }
+.cl-peg:focus-visible::after { content: ''; position: absolute; inset: 11px; border-radius: 50%; border: 2px solid var(--blue, #1D5BFF); }
+.cl-rod { stroke: #7d5a1d; stroke-width: 7px; stroke-linecap: round; fill: none; }
+.cl-rod-top { stroke: #e9c878; stroke-width: 3px; stroke-linecap: round; fill: none; }
+.cl-cord { stroke: rgba(0, 0, 0, 0.4); stroke-width: 3.4px; fill: none; transform: translate(1.4px, 2.2px); }
+.cl-cord-top { stroke: var(--cord, #3f86c9); stroke-width: 3px; fill: none; stroke-linecap: round; }
+.cl-feet { height: 84px; }
+.cl-foot { position: absolute; top: 0; margin: 0; padding: 0; border: 0; height: 84px; cursor: pointer; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 / 200% 84px no-repeat; }
+.cl-foot.is-down { background-position-x: 100%; filter: brightness(1.12) sepia(0.25) saturate(1.5); }
+.cl-foot:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
+.cl-dot { height: 18px; background-position-y: -3px; }
