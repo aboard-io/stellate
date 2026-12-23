@@ -21,6 +21,7 @@
 #include "Kinds.h"
 #include "Mseg.h"
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include "Maths.h"
 
@@ -153,6 +154,7 @@ struct Engine::Voice {
     float relVel = 0; // its release velocity, 0..1, once its key is let go (section 57.3: RELEASE VEL)
     uint64_t age = 0;
     int t = 0, pad = -1;
+    int by = 0;  // the track whose note it plays: t, or one that plays into t (Hands.cpp)
     int snd = 0; // the track's sound the note started on (section 22)
     int layer = -1; // a MANGLE operator's layer it plays (Track::layersOf(snd)[layer].patch); -1 the track's own sound
     float menv = 0;
@@ -246,6 +248,14 @@ struct LayerRt {
 };
 
 struct Engine::TrackRt : LiveRt {
+    // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
+    // [1 + j] its MANGLE layer j's) and when each was last struck
+    uint32_t keys[1 + maxLayers][128] = {};
+    uint64_t struckAt[1 + maxLayers][128] = {};
+    uint8_t struckVel[1 + maxLayers][128] = {};
+    float hand[3] = { -1, -1, -1 }; // this track's own pedal lanes: SUSTAIN, SOSTENUTO, SOFT (the instrument's lane has them all together)
+    bool quiet = false;             // its notes were muted at the last block
+    int nextBy = -1;                // the track whose note is starting
     Performer performer;
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;

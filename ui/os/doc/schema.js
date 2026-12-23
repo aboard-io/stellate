@@ -206,6 +206,7 @@ function build(M) {
     // sounds (section 22): other sounds the track switches to at a section's sound change (sound 0 is its own)
     sounds: arr(obj({ name: str(24, 'SOUND'), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)) }, { req: ['name'] }), 0, M.MAX_SOUNDS || 15),
     lang: oneOf(['EN', 'LA', 'JA'], 'EN'), wordsFrom: int(-1, 15, -1), // the words' language; a track whose words it sings, by time (-1: its own)
+    playsInto: int(-1, 15, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,
     // the polarity inverted

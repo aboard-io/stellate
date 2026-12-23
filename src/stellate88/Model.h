@@ -733,6 +733,7 @@ struct Track {
     std::vector<Word> words;  // what its notes sing (NoteEv::u), prepared for the audio thread
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
+    int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;

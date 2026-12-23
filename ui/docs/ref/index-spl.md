@@ -2377,6 +2377,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.para](cmd-track.md#track-para), Track, group and zone commands
 - [track.paraTrig](cmd-track.md#track-paratrig), Track, group and zone commands
 - [track.phase](cmd-track.md#track-phase), Track, group and zone commands
+- [track.playsInto](cmd-track.md#track-playsinto), Track, group and zone commands
 - [track.remove](cmd-track.md#track-remove), Track, group and zone commands
 - [track.rename](cmd-track.md#track-rename), Track, group and zone commands
 - [track.role](cmd-track.md#track-role), Track, group and zone commands

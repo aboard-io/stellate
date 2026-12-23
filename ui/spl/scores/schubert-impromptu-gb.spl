@@ -61,9 +61,7 @@ data.sections = [
 ]
 
 # ---- 1 MELODY
-let melody = {
-  name: "MELODY", mode: "POLY", color: "ORANGE", level: 74, pan: 10, sends: [0, 0, 26], follow: "OFF",
-}
+let melody = {name: "MELODY", mode: "POLY", color: "ORANGE", level: 74, sends: [0, 0, 26], follow: "OFF"}
 melody.patterns = [
   {name: "1-8", "len": 256, notes: [
     [32, "A#4", 16, 90],
@@ -262,9 +260,7 @@ melody.patterns = [
 ]
 
 # ---- 2 INNER NOTES
-let inner_notes = {
-  name: "INNER NOTES", mode: "POLY", color: "SKY", level: 74, pan: 4, sends: [0, 0, 26], follow: "OFF",
-}
+let inner_notes = {name: "INNER NOTES", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "MELODY"}
 inner_notes.patterns = [
   {name: "1-8", "len": 256, notes: [
     [33, "A#3", 1.333, 36, {o: 33}], [35, "C#4", 1.333, 36, {o: -33}], [36, "F#4", 1.333, 36],
@@ -851,7 +847,7 @@ inner_notes.patterns = [
 ]
 
 # ---- 3 BASS
-let bass = {name: "BASS", mode: "POLY", level: 74, pan: -10, sends: [0, 0, 26], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", follow: "OFF", playsInto: "MELODY"}
 bass.patterns = [
   {name: "1-8", "len": 256, notes: [
     [32, "F#2", 16, 68], [32, "C#3", 16, 68],
@@ -1177,29 +1173,7 @@ bass.patterns = [
 # ---- the sounds
 # MELODY
 melody.patch = {
-  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 10.81, slop: 0,
-  sympathy: 30,
-  ops: [
-    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# INNER NOTES
-inner_notes.patch = {
-  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 12.31, slop: 0,
-  sympathy: 30,
-  ops: [
-    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# BASS
-bass.patch = {
-  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 20.31, slop: 0,
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 14.81, slop: 0,
   sympathy: 30,
   ops: [
     {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},

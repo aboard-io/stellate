@@ -1305,6 +1305,10 @@
     "text": "Grouping tracks on a bus"
    },
    {
+    "id": "playing-one-instrument-from-several-tracks",
+    "text": "Playing one instrument from several tracks"
+   },
+   {
     "id": "the-routing-window",
     "text": "The routing window"
    },
@@ -15396,7 +15400,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-track",
-  "cells": 68,
+  "cells": 69,
   "heads": [
    {
     "id": "group-add",
@@ -15581,6 +15585,10 @@
    {
     "id": "track-phase",
     "text": "track.phase"
+   },
+   {
+    "id": "track-playsinto",
+    "text": "track.playsInto"
    },
    {
     "id": "track-remove",

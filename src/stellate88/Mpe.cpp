@@ -175,11 +175,11 @@ bool Engine::mpeMessage(int ch, int type, int d1, int d2) {
 // a key's own value: to the note it plays and to those the mangles made of it, and into the recording
 void Engine::keyExpr(int t, int note, int dim, float v) {
     TrackRt& rt = trk[size_t(t)];
-    auto set = [&](int n) { KeyExpr& k = rt.kx[n & 127]; k.on = true; k.v[dim] = v; };
+    auto set = [&](int n) { for (TrackRt* r : { &rt, &trk[size_t(playsOn[t])] }) { KeyExpr& k = r->kx[n & 127]; k.on = true; k.v[dim] = v; } };
     set(note);
     for (int q = 0; q < rt.nouts[note]; ++q) set(rt.outs[note][q].n);
     for (auto& R : rt.lay) for (int q = 0; q < R.live.nouts[note]; ++q) set(R.live.outs[note][q].n);
-    if (dim == XD_PRESS) outPolyPressure(t, note, int(v));
+    if (dim == XD_PRESS) outPolyPressure(playsOn[t], note, int(v));
     recordExpr(t, note, dim, v, false);
 }
 
@@ -205,7 +205,8 @@ void Engine::exprStart(Voice& v, bool legato) {
     VoiceExpr& x = v.x;
     const VoiceExpr was = x;
     x = VoiceExpr();
-    const auto& all = cur->song.tracks[size_t(v.t)].exprs;
+    if (rt.nextBy >= 0) v.by = rt.nextBy;
+    const auto& all = cur->song.tracks[size_t(v.by)].exprs; // (a note's curves are its own track's)
     if (rt.nextX >= 0 && size_t(rt.nextX) < all.size()) { x.mode = VoiceExpr::CURVE; *v.xc = all[size_t(rt.nextX)]; }
     else if (rt.nextU == -2 && rt.kx[(v.pad >= 0 ? v.pad : v.note) & 127].on) x.mode = VoiceExpr::LIVE;
     if (legato && was.mode != VoiceExpr::NONE && x.mode != VoiceExpr::NONE) std::copy(was.now, was.now + XD_COUNT, x.now);
@@ -219,7 +220,7 @@ void Engine::exprStep(Voice& v, int n) {
     float to[XD_COUNT];
     if (x.mode == VoiceExpr::CURVE) {
         for (int d = 0; d < XD_COUNT; ++d) to[d] = v.xc->at(d, x.t, x.seg[d]);
-        x.t += float(n / (s16() * DIV_STEPS[cur->song.tracks[size_t(v.t)].div]));
+        x.t += float(n / (s16() * DIV_STEPS[cur->song.tracks[size_t(v.by)].div]));
     } else std::copy(rt.kx[(v.pad >= 0 ? v.pad : v.note) & 127].v, rt.kx[(v.pad >= 0 ? v.pad : v.note) & 127].v + XD_COUNT, to);
     const float g = x.fresh ? 1.f : float(1 - s88m::exp(-double(n) / (0.004 * sr)));
     x.fresh = false;

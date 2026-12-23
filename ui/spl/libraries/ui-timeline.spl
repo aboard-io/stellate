@@ -30,6 +30,7 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
       lfo_pch = (pad_i < len(kit_arr) and kit_arr[pad_i] != none) ? kit_arr[pad_i] : {}
     end
     let tr_lvl = round(tr.level ?? 80)
+    let into_t = _raw_into(ctx, ti).to
     let head_ch = [
       p_el_s("div", "track-stripe", {background: col}, []),
       mob_badge,
@@ -46,13 +47,13 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
             p_menu("", "", "track_more", {track: ti}, false, "", "Track actions")
           ])
         ]),
-        p_el("div", "raw-head-vol-row", [
+        into_t >= 0 ? p_el("div", "raw-head-vol-row raw-head-into", [_raw_into_btn(song_d, ti, into_t)]) : p_el("div", "raw-head-vol-row", [
           p_slider("VOL", 0, 100, 1, tr_lvl, str(tr_lvl), {do: "mix_track_level", track: ti, quiet: true}, {col: col, def: 80, cls: "raw-head-vol m-trlvl-" + str(ti), mod: {track: ti, pad: 0, dst: "VOICE VOLUME"}}),
           p_el("div", "raw-head-vu", [p_el_a("div", "track-vu-fill", {"data-vu-track": str(ti), style: "background:" + col}, [])])
         ]),
         p_el("div", "raw-head-tools", [
           p_el("div", "raw-mode-seg", mode_tabs),
-          p_el("div", "raw-head-lfos", [
+          into_t >= 0 ? none : p_el("div", "raw-head-lfos", [
             p_lfo_wave(ti, 0, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 0), _raw_lfo_is_cube(lfo_pch, 0)),
             p_lfo_wave(ti, 1, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 1), _raw_lfo_is_cube(lfo_pch, 1)),
             p_lfo_wave(ti, 2, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 2), _raw_lfo_is_cube(lfo_pch, 2))

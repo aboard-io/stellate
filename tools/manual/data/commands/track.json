@@ -718,6 +718,23 @@
     "track.phase"
    ]
   },
+  "track.playsInto": {
+   "about": "Makes the notes of a track play another track's instrument, as the two hands of a pianist play one piano. The track has no sound of its own then: it uses the sound, the level and the effects of the other track.",
+   "args": {
+    "t": "The track. The selected one when it is left out.",
+    "value": "0 gives the track its own instrument again. 1 is the first track, 2 the second, and so on: one more than the number in `t`. The name of a track works too."
+   },
+   "ranges": {
+    "value": "0 to 8"
+   },
+   "needs": "two melodic tracks or two drum tracks, and a track that plays its own instrument to play into",
+   "example": "track.playsInto t=3 value=3\nsay song.tracks[3].name + \" plays into \" + song.tracks[2].name",
+   "see": [
+    "track.mute",
+    "track.out",
+    "track.wordsFrom"
+   ]
+  },
   "track.wordsFrom": {
    "about": "Makes the selected track sing the words of another track. Each note sings the syllable that sounds in the other track when the note starts.",
    "args": {

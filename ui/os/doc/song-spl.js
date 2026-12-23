@@ -7,7 +7,7 @@
 // The songs the machine comes with are kept this way (ui/spl/songs), and any song can be. Defines window.S88SongSpl.
 (function () {
 'use strict';
-const M = window.S88, S = window.S88Schema, O = window.S88Ops;
+const M = window.S88, S = window.S88Schema, O = window.S88Ops, E = window.S88Edits;
 const X = /** @type {any} */ ({});
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], LETTER = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
 const PADS = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN HAT', 'TOM', 'RIM', 'BELL'];
@@ -118,6 +118,18 @@ X.build = (/** @type {any} */ data) => {
     });
     return t;
   });
+  // PLAYS INTO names its track, or counts from 0; a track that plays into another and has no sound of its own keeps a copy
+  s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+    if (typeof t.playsInto === 'string') {
+      const to = s.tracks.findIndex((/** @type {any} */ x) => x.name === t.playsInto);
+      if (to < 0) throw new Error(t.name + ' plays into ' + t.playsInto + ', and no track has that name');
+      t.playsInto = to;
+    }
+    if (!(t.playsInto >= 0)) return;
+    const to = s.tracks[t.playsInto], no = E.whyNotInto(s, i, t.playsInto, true); if (no) throw new Error(t.name + ' cannot play into track ' + (t.playsInto + 1) + ': ' + no);
+    if (data.tracks[i].patch === undefined) t.patch = clone(to.patch);
+    if (data.tracks[i].kit === undefined) t.kit = clone(to.kit);
+  });
   const out = S.migrate(s), bad = S.validate(out);
   if (bad.length) throw new Error('This is not a song yet: ' + bad[0]);
   return out;
@@ -188,9 +200,12 @@ X.write = (song, o = {}) => {
     return (l.includes('\n') ? '  # ' + (sc.name || '') + '\n' + l : l + ' # ' + (sc.name || '')) + '\n'; }).join('') + ']', '');
   const sounds = /** @type {string[]} */ ([]), vars = /** @type {string[]} */ ([]), modeName = (/** @type {number} */ m) => Object.keys(MODES).find(k => MODES[k] === m) || m;
   tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
-    const { patch, kit, sounds: other, patterns, mode, name: called, kindWas, ...mix } = t, drums = mode === 3, id = name(called, 'track');
+    const { patch: ownPatch, kit: ownKit, sounds: other, patterns, mode, name: called, kindWas, ...mix } = t, into = E.playsInto(s, i), its = tracks[into];
+    const patch = its && same(ownPatch, its.patch) ? null : ownPatch, kit = its && same(ownKit, its.kit) ? null : ownKit, // (the same sound twice is said once)
+      drums = mode === 3, id = name(called, 'track');
     vars.push(id); void kindWas; // (what it was before is no part of the song's text)
     const top = less(mix, trackBase(i, mode)), kind = drums ? 'drums' : 'pitch';
+    if (its && tracks.filter((/** @type {any} */ x) => x.name === its.name).length === 1) top.playsInto = its.name;
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';
     for (const p of patterns) {
       const { notes, subs, mangles, lanes, ...head } = p, tail = /** @type {any} */ ({}); // (the notes, then what is done to them)
@@ -202,7 +217,7 @@ X.write = (song, o = {}) => {
     out.push(line + ']', '');
     // (what the track cannot play is left out: a drum track's own patch, a melodic track's kit)
     let snd = '';
-    if (drums) snd += id + '.kit = ' + (kit ? lines(kit.map(lessPatch)) : 'none') + '\n';
+    if (drums && !(its && !kit)) snd += id + '.kit = ' + (kit ? lines(kit.map(lessPatch)) : 'none') + '\n';
     if (!drums && patch) { snd += id + '.patch = ' + text(lessPatch(patch), '', id.length + 9) + '\n'; }
     if (other && other.length) snd += id + '.sounds = ' + lines(other.map((/** @type {any} */ g) => ({ ...g, ...(g.patch ? { patch: lessPatch(g.patch) } : {}), ...(g.kit ? { kit: g.kit.map(lessPatch) } : {}) }))) + '\n';
     if (snd) sounds.push('# ' + called + '\n' + snd);

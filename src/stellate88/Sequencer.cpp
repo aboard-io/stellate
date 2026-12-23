@@ -267,6 +267,7 @@ void Engine::stop() {
         rt.laneNow = -1; rt.playStep = -1; rt.nShp = 0; rt.firstShp = -1;
         rt.silent = false; // (stopped: every track on its current pattern again)
         for (float& l : rt.lane) l = -1;
+        for (float& h : rt.hand) h = -1;
         rt.muteHold = -1;
         rt.barK0 = -1;
         rt.sungEnd = -1e9; // (from here, the first sung note is a phrase's)
@@ -360,8 +361,11 @@ void Engine::buildTrackBar(int t, long k0) {
     EngineSource src;
     src.S = &S; src.t = t; src.mode = mode; src.cur = rt.cur; src.silent = rt.silent;
     // the MANGLE operators' layers of the sound the bar plays (docs/STELLATE88.md 1)
-    const int pg = tr.mode == MODE_DRUMS ? 0 : tr.soundOk(soundAt(t, k0) >= 0 ? soundAt(t, k0) : rt.snd);
-    const std::vector<OpLayer>& Ls = tr.mode == MODE_DRUMS ? tr.layers : tr.layersOf(pg);
+    const int in = playsOn[t]; // (PLAYS INTO: the instrument's)
+    const Track& ins = S.tracks[size_t(in)];
+    const int ks = soundAt(in, in == t ? k0 : long(std::floor(double(k0) * D / DIV_STEPS[ins.div] + 1e-9)));
+    const int pg = tr.mode == MODE_DRUMS ? 0 : ins.soundOk(ks >= 0 ? ks : trk[size_t(in)].snd);
+    const std::vector<OpLayer>& Ls = tr.mode == MODE_DRUMS ? tr.layers : ins.layersOf(pg);
     bool follows = false;
     for (const OpLayer& L : Ls) follows = follows || L.follows;
     buildBar(c, src, k0, rt.bar, rt.carryNext, *scratch, follows ? &rt.pre : nullptr);
@@ -453,8 +457,10 @@ void Engine::scheduleStep(int t, long k) {
         rt.lanePadMask &= has;
         padDrop = rt.barPadMask | rt.lanePadMask;
     }
-    const int snd = soundAt(t, k);
-    const Patch& sp = tr.sound(snd >= 0 ? snd : rt.snd);
+    const int in = playsOn[t]; // (PLAYS INTO: the sound is the instrument's)
+    const Track& ins = S.tracks[size_t(in)];
+    const int snd = soundAt(in, in == t ? k : long(std::floor(double(k) * D / DIV_STEPS[ins.div] + 1e-9)));
+    const Patch& sp = ins.sound(snd >= 0 ? snd : trk[size_t(in)].snd);
     bool singing = false; // a track that sings (a VOICE operator)
     if (!drum) for (const auto& o : sp.ops) singing = singing || isSingingOp(o);
     const int from = tr.wordsFrom >= 0 && tr.wordsFrom < S.nTracks && tr.wordsFrom != t ? tr.wordsFrom : -1;
@@ -470,7 +476,7 @@ void Engine::scheduleStep(int t, long k) {
     // the MANGLE operators' layers: their own bars, on their own voices (their singer's consonants early as the track's)
     for (int q = 0; q < rt.nLay; ++q) {
         LayerRt& R = rt.lay[q];
-        const auto& Ls = tr.layersOf(rt.laySound);
+        const auto& Ls = ins.layersOf(rt.laySound);
         if (q >= int(Ls.size())) break;
         const auto& Lq = Ls[size_t(q)];
         const bool lsings = Lq.type == OP_VOICE || (Lq.op >= 0 && Lq.op < numOps && isSingingOp(Lq.patch.ops[size_t(Lq.op)]));
@@ -496,11 +502,12 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
     const double D = DIV_STEPS[tr.div];
     const int K = barSteps(D);
     const bool drum = tr.mode == MODE_DRUMS;
-    const Patch& sp = tr.sound(snd >= 0 ? snd : rt.snd);
+    const Track& ins = S.tracks[size_t(playsOn[t])];
+    const Patch& sp = ins.sound(snd >= 0 ? snd : trk[size_t(playsOn[t])].snd);
     const float speechRate = sp.speech.rate;
     float inhale = 0; // BREATH SYNC: a phrase after a rest starts with a breath in, the note started that much earlier
     bool ownBreath = true; // (BREATH SYNC set; else the style's, left out where the note cannot start early enough)
-    { const auto& Ls = tr.layersOf(rt.laySound); // (a MANGLE operator's layer sings from its own patch)
+    { const auto& Ls = ins.layersOf(rt.laySound); // (a MANGLE operator's layer sings from its own patch)
       const Patch& ip = lay >= 0 && lay < int(Ls.size()) ? Ls[size_t(lay)].patch : sp;
       if (singing) for (const auto& o : ip.ops) if (isSingingOp(o)) { ownBreath = o.inhale > 0; inhale = ownBreath ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); break; } } // (0: the style's own breath)
     {
@@ -553,9 +560,9 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         // a driver's hard restart (section 24): its ticks before the note (never into a slide)
         // (a layer's note restarts the layer's own voices, not the track's: section 30)
-        if (!drum && tr.patch.drv.on && tr.patch.drv.hr > 0 && !(x.flags & MNote::G)) {
+        if (!drum && ins.patch.drv.on && ins.patch.drv.hr > 0 && !(x.flags & MNote::G)) {
             const int b0 = numPending;
-            schedule(at - early - before16(at - early, tr.patch.drv.hr / tr.patch.drv.tickHz(bpmNear(at))), ev::HR, t, x.n, 0);
+            schedule(at - early - before16(at - early, ins.patch.drv.hr / ins.patch.drv.tickHz(bpmNear(at))), ev::HR, t, x.n, 0);
             if (numPending > b0) pend[numPending - 1].layer = int8_t(lay);
         }
         const int before = numPending;
@@ -572,6 +579,7 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     Track& tr = cur->song.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
+    ownPedals(t);
     // the shaped lanes (section "Lane shapes"): the levels about this step, before the step lands. A lane's -1 holds the
     // level it held (not where its shape had taken it)
     {
@@ -636,7 +644,7 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
     std::copy(next, next + LD_COUNT, rt.lane);
     rt.laneNow = first;
     if (rt.nShp > 0) shapeLanes(t, at); // (its value at the step's start: RISE's starts low)
-    else lanePedals(t);
+    else { sharePedals(t); lanePedals(playsOn[t]); }
     applyLaneDecay(t);
 }
 
@@ -660,6 +668,7 @@ void Engine::shapeLanes(int t, double at16) {
     TrackRt& rt = trk[size_t(t)];
     const float x = float(std::clamp((at16 - rt.stepAt) / rt.stepLen, 0.0, 1.0));
     bool decay = false;
+    ownPedals(t);
     for (int i = 0; i < rt.nShp; ++i) {
         const TrackRt::Shaped& s = rt.shp[i];
         const float v = laneShaped(s.shape, s.k, s.prev, s.cur, s.next, s.next2, x);
@@ -667,7 +676,8 @@ void Engine::shapeLanes(int t, double at16) {
         else { rt.lane[s.dst] = v; decay = decay || s.dst == LD_DECAY; }
         if (i == rt.firstShp) rt.laneNow = int(v + 0.5f); // NOLINT(bugprone-incorrect-roundings): a lane's value, never negative
     }
-    lanePedals(t);
+    sharePedals(t);
+    lanePedals(playsOn[t]);
     if (decay) applyLaneDecay(t);
 }
 
@@ -697,7 +707,7 @@ void Engine::sequenceTo(double p1, double limit) {
         if (warpOn) for (double q = 0; q <= 16; q += 2) fast = std::max(fast, bpmNear(p1 + q));
         rt.ahead = 0; // a singer that breathes before its phrases is scheduled as far ahead as the breath
         if (tr.mode != MODE_DRUMS && !tr.words.empty())
-            for (const auto& o : tr.patch.ops) if (isSingingOp(o)) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * fast / 15; break; }
+            for (const auto& o : S.tracks[size_t(playsOn[t])].patch.ops) if (isSingingOp(o)) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * fast / 15; break; }
         for (int guard = 0; guard < 4096; ++guard) {
             const double nominal = rt.origin + double(rt.k) * D;
             if (limit >= 0 && nominal >= limit - 1e-9) break;

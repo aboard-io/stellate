@@ -421,6 +421,24 @@ public:
     ExprValues newestNote(int t) const; // what the last note started on a track is doing (Expr.h); the audio thread's
 private:
     Prof prof; // MEMORY's CPU (Prof.h)
+    // Hands.cpp: PLAYS INTO. noteOn and noteOff take a track's note to the instrument it plays; press and lift are the
+    // instrument's own (Engine.cpp)
+    int8_t playsOn[numTracks];         // the track whose instrument each track plays: itself, or another
+    uint32_t hands[numTracks] = {};  // the tracks that play each instrument, itself among them (0: only itself)
+    bool shared(int t) const { return hands[playsOn[t]] != 0; }
+    void link(const Song& S);
+    bool handMuted(int t) const;     // this track's notes are not to sound (its MUTE, another's SOLO)
+    void quietHands();
+    void letGo(int t);               // every key it holds on the instrument comes up
+    bool sharesKeys(int t, int lay) const;
+    int handOn(int s, int lay, int note, int vel, int flags, int snd, int u, int ut, int lead);
+    void handOff(int s, int lay, int note, int rvel);
+    void ownPedals(int t);
+    void sharePedals(int t);
+    int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
+    void lift(int t, int note, int rvel);
+    int pressLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead);
+    void liftLayer(int t, int j, int note, int rvel);
     // Engine.cpp (the voices)
     void renderTrackVoices(int t, int i0, int i1, bool tail = true);
     static int woodOps(const Patch& P); // 0: no bowed string sounds; 1: the patch is one; 2: there are others beside it

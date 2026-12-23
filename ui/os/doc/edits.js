@@ -75,29 +75,61 @@ E.addTrack = (s, o = {}) => {
 E.keyRemap = null; // (the kernel calls up to no page: a page puts its logic in here)
 /** @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
 const remapKeys = (s, map) => E.keyRemap ? E.keyRemap(s, map) : [];
+// ======================================================================= PLAYS INTO: several tracks on one track's instrument
+// (src/stellate88/Hands.cpp says what is shared.) One step only: the track named plays its own instrument, so there
+// are no loops and no chains; notes go to notes and drums to drums.
+/** the track whose instrument track t plays, -1 its own: as the engine reads it (Model.cpp, linkTracks)
+ * @param {Song} s @param {number} t */
+E.playsInto = (s, t) => { const to = s.tracks[t]?.playsInto ?? -1; return to >= 0 && !E.whyNotInto(s, t, to, true) ? to : -1; };
+/** the tracks that play into track t @param {Song} s @param {number} t @returns {number[]} */
+E.handsOf = (s, t) => s.tracks.map((_, k) => k).filter(k => k !== t && E.playsInto(s, k) === t);
+/** why track t cannot play into track to, '' when it can (set: it already does, so what plays into t is not asked)
+ * @param {Song} s @param {number} t @param {number} to @param {boolean} [set] */
+E.whyNotInto = (s, t, to, set) => {
+  const a = s.tracks[t], b = s.tracks[to];
+  if (!a || !b) return 'There is no such track';
+  if (t === to) return a.name + ' cannot play into itself';
+  if (a.mode === 4 || b.mode === 4) return 'An AUDIO track has no instrument to share';
+  if ((a.mode === 3) !== (b.mode === 3)) return 'Notes play into notes, and drums into drums';
+  if ((b.playsInto ?? -1) >= 0) return b.name + ' plays into another track itself';
+  if (!set) { const k = s.tracks.findIndex((x, i) => i !== t && x.playsInto === t); if (k >= 0) return s.tracks[k].name + ' plays into ' + a.name; }
+  return '';
+};
+/** track t plays track to's instrument, or its own (-1) @param {Song} s @param {number} t @param {number} to @returns {Op[]} */
+E.playInto = (s, t, to) => to < 0 ? ((s.tracks[t]?.playsInto ?? -1) < 0 ? [] : [O.set(T(t, 'playsInto'), undefined)])
+  : E.whyNotInto(s, t, to) || s.tracks[t].playsInto === to ? [] : [O.set(T(t, 'playsInto'), to)];
+// they follow the track they name; one whose track is removed plays its own sound again
+/** @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
+const remapInto = (s, map) => s.tracks.flatMap((x, t) => {
+  const to = x.playsInto ?? -1; if (to < 0 || map(t) < 0) return [];
+  const n = map(to); return n === to ? [] : [O.set(T(t, 'playsInto'), n < 0 ? undefined : n)];
+});
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
-  return remapKeys(s, map).concat(remapScenes(s, map), [O.remove(['tracks'], i)]);
+  return remapKeys(s, map).concat(remapInto(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 E.duplicateTrack = (s, i) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16) || !s.tracks[i]) return [];
-  const c = clone(s.tracks[i]); c.name = (c.name.slice(0, 7) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
+  const c = clone(s.tracks[i]); if (/** @type {number} */ (c.playsInto) > i) c.playsInto = /** @type {number} */ (c.playsInto) + 1;
+  c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
   // the copy plays what the original does in every scene, and changes sound where it does
   const pcs = (s.sections || []).map((x, k) => {
     if (!Array.isArray(x.pc) || x.pc.length <= i) return null;
     const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); return O.set(['sections', k, 'pc'], v);
   }).filter(x => x !== null);
   const zones = Array.isArray(s.zones) && s.zones.some(x => x.t > i) ? [O.set(['zones'], s.zones.map(x => x.t > i ? Object.assign({}, x, { t: x.t + 1 }) : x))] : []; // (the KEY ZONES follow their tracks)
-  return remapKeys(s, t => t > i ? t + 1 : t).concat(zones, [O.insert(['tracks'], i + 1, c)], s.scenes.map((sc, k) => { const v = sc.pats.slice(); v.splice(i + 1, 0, sc.pats[i] != null ? sc.pats[i] : -1); return O.set(['scenes', k, 'pats'], v.slice(0, s.tracks.length + 1)); }), pcs,
+  /** @param {number} t */
+  const map = t => t > i ? t + 1 : t;
+  return remapKeys(s, map).concat(remapInto(s, map), zones, [O.insert(['tracks'], i + 1, c)], s.scenes.map((sc, k) => { const v = sc.pats.slice(); v.splice(i + 1, 0, sc.pats[i] != null ? sc.pats[i] : -1); return O.set(['scenes', k, 'pats'], v.slice(0, s.tracks.length + 1)); }), pcs,
     s.scenes.map((sc, k) => { if (!sc.padMute || sc.padMute.length <= i) return null; const v = sc.padMute.slice(); v.splice(i + 1, 0, sc.padMute[i] | 0); return O.set(['scenes', k, 'padMute'], v.slice(0, s.tracks.length + 1)); }).filter(x => x !== null));
 };
 E.moveTrack = (s, from, to) => {
   const n = s.tracks.length; if (from === to || from < 0 || to < 0 || from >= n || to >= n) return [];
   /** @param {number} t */
   const map = t => { if (t === from) return to; if (from < to && t > from && t <= to) return t - 1; if (from > to && t >= to && t < from) return t + 1; return t; };
-  return remapKeys(s, map).concat([O.move(['tracks'], from, 1, to)], remapScenes(s, map));
+  return remapKeys(s, map).concat(remapInto(s, map), [O.move(['tracks'], from, 1, to)], remapScenes(s, map));
 };
 
 // ======================================================================= track sounds (docs/STELLATE88.md 22)

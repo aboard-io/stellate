@@ -165,6 +165,7 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `place` | `render`, `az`, `el`, `dist` .5 to 50, `doppler`, `air` | OFF | a place in space ([section 67](mix.md#67-place-a-track-in-the-space-around-you)) |
 | `role` | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER | AUTO | what SMART MIX takes it for |
 | `snap` | 0 or 1 | 1 | keep written notes in the scale |
+| `playsInto` | -1 or a track | -1 | its notes play another track's instrument: a piano's two hands (src/stellate88/Hands.cpp says what is shared) |
 | `lang`, `wordsFrom` | EN, LA, JA; -1 or a track | EN, -1 | the singer's language; sing another track's words |
 | `midiCh`, `midiPort` | 0 to 16, 0 to 4 | its number, 0 | what comes in; 0 is any |
 | `midiOutCh`, `midiLocal` | 1 to 16; 0 or 1 | 1, 1 | what goes out, and whether it sounds here too |

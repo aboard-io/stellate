@@ -360,6 +360,14 @@ button, input, textarea, select {
   flex: 0 0 auto;
 }
 
+/* PLAYS INTO: a track on another track's instrument */
+.raw-into-bay { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; align-self: flex-start; gap: var(--sp-1); flex: 0 0 auto; max-width: min(380px, 100%); }
+.raw-inline-into .raw-into-bay { max-width: 100%; flex-shrink: 1; }
+.raw-inline-into { align-items: center; align-content: flex-start; }
+.raw-into-note { font-size: 12px; font-weight: 700; }
+.raw-head-into .p-btn { flex: 1 1 auto; min-width: 0; min-height: 20px; height: 20px; overflow: hidden; }
+.raw-head-into .p-lbl, .is-into > .p-btn .p-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .raw-spacer {
   flex: 1 1 6px;
 }

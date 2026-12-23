@@ -22,9 +22,9 @@ const std::vector<MangleDef>& Engine::liveMangles(int t) const {
 // then its own chain (as a POLY track's), into its own voices; its ARP holds the keys on its own. lay -1: the track's own
 const OpLayer* Engine::liveLayer(int t, int lay) const {
     if (lay < 0 || lay >= maxLayers) return nullptr;
-    const Track& tr = cur->song.tracks[size_t(t)];
+    const Track& tr = cur->song.tracks[size_t(playsOn[t])]; // (PLAYS INTO: the instrument's)
     if (tr.mode == MODE_DRUMS) return nullptr;
-    const auto& Ls = tr.layersOf(trk[size_t(t)].snd);
+    const auto& Ls = tr.layersOf(trk[size_t(playsOn[t])].snd);
     return lay < int(Ls.size()) ? &Ls[size_t(lay)] : nullptr;
 }
 
@@ -346,8 +346,9 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
     for (int i = 0; i < r.n; ++i) {
         const int t = r.t[i], note = r.note[i];
         TrackRt& rt = trk[size_t(t)];
-        rt.polyPressure[note] = 0;
-        if (src > 0 && (rt.sustain || rt.sostCaught[note])) { // the key is up: its length is recorded now, the sound waits for the pedal (THE PEDALS: or the sostenuto)
+        TrackRt& in = trk[size_t(playsOn[t])]; // (the pedals are the instrument's: PLAYS INTO)
+        rt.polyPressure[note] = in.polyPressure[note] = 0;
+        if (src > 0 && (in.sustain || in.sostCaught[note])) { // the key is up: its length is recorded now, the sound waits for the pedal (THE PEDALS: or the sostenuto)
             rt.sustained[note] = true;
             rt.keyRel[note] = uint8_t(rvel & 127);
             recordOff(t, note, rvel);
@@ -374,7 +375,7 @@ void Engine::handleMidi(const MidiEvent& e) {
     // a key's own pressure: where the key went
     if (type == 0xA0) {
         const KeyRoute& r = keyRoutes[ch][e.d1 & 127];
-        for (int i = 0; i < r.n; ++i) { trk[size_t(r.t[i])].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(r.t[i], r.note[i], e.d2 & 127); }
+        for (int i = 0; i < r.n; ++i) { const int in = playsOn[r.t[i]]; trk[size_t(in)].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(in, r.note[i], e.d2 & 127); }
         thruMsg(ch, e.status, e.d1, e.d2);
         return;
     }
@@ -390,9 +391,30 @@ void Engine::handleMidi(const MidiEvent& e) {
             for (int k = 0; k < nt; ++k) have = have || targets[k] == z.t;
             if (!have) targets[nt++] = z.t;
         }
+    const bool offs = type == 0xB0 && (e.d1 == 120 || e.d1 == 123);
+    if (!offs) { // PLAYS INTO: a wheel or a pedal is the instrument's, whichever of its tracks the keyboard plays
+        int w = 0;
+        for (int i = 0; i < nt; ++i) {
+            const int in = playsOn[targets[i]];
+            bool have = false;
+            for (int k = 0; k < w; ++k) have = have || targets[k] == in;
+            if (!have) targets[w++] = in;
+        }
+        nt = w;
+    }
     for (int i = 0; i < nt; ++i) {
         const int t = targets[i];
         TrackRt& rt = trk[size_t(t)];
+        // the keys let go and waiting for this pedal, on every track that plays the instrument
+        auto waiting = [&](int n) { bool any = false; for (int h = 0; h < numTracks; ++h) any = any || (playsOn[h] == t && trk[size_t(h)].sustained[n]); return any; };
+        auto comeUp = [&](int n) {
+            for (int h = 0; h < numTracks; ++h) {
+                TrackRt& hr = trk[size_t(h)];
+                if (playsOn[h] != t || !hr.sustained[n]) continue;
+                hr.sustained[n] = false;
+                liveUp(h, n, sampleClock + uint64_t(blockPos), hr.keyRel[n]);
+            }
+        };
         Track& tr = S.tracks[size_t(t)];
         if (type == 0xC0) { // a program change: THE GM CARD's program on the track (the message thread writes it, 58)
             RecordEvent pc;
@@ -417,13 +439,13 @@ void Engine::handleMidi(const MidiEvent& e) {
                 rt.sustain = e.d2 >= 64;
                 rt.pedal = float(e.d2) / 127.f;
                 if (!rt.sustain)
-                    for (int n = 0; n < 128; ++n) if (rt.sustained[n] && !rt.sostCaught[n]) { rt.sustained[n] = false; liveUp(t, n, sampleClock + uint64_t(blockPos), rt.keyRel[n]); } // (THE PEDALS: the sostenuto keeps its own)
+                    for (int n = 0; n < 128; ++n) if (!rt.sostCaught[n]) comeUp(n); // (THE PEDALS: the sostenuto keeps its own)
                 break;
             // ---- THE PEDALS (docs/PIANO.md 9.12): the sostenuto and the soft pedal
             case 66:
                 if (!rt.sostenuto && e.d2 >= 64) { // down: it catches the dampers that are up now
                     rt.sostenuto = true;
-                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = rt.sustain || rt.sustained[n];
+                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = rt.sustain || waiting(n);
                     for (int j = 0; j < numVoices; ++j) {
                         const Voice& v = voices[size_t(t * numVoices + j)];
                         if (v.on && v.held && v.note >= 0 && v.note < 128) rt.sostCaught[v.note] = true;
@@ -433,14 +455,15 @@ void Engine::handleMidi(const MidiEvent& e) {
                     for (int n = 0; n < 128; ++n) {
                         if (!rt.sostCaught[n]) continue;
                         rt.sostCaught[n] = false;
-                        if (rt.sustained[n] && !rt.sustain) { rt.sustained[n] = false; liveUp(t, n, sampleClock + uint64_t(blockPos), rt.keyRel[n]); }
+                        if (!rt.sustain) comeUp(n);
                     }
                 }
                 break;
             case 67: rt.soft = float(e.d2) / 127.f; break;
             case 74: rt.slide = clampf((float(e.d2) - SLIDE_REST) / 63, -1, 1); break;
             case 120: case 123: { // all sound off (now), all notes off (released)
-                releaseTrack(t, e.d1 == 120);
+                if (shared(t) && (playsOn[t] != t || e.d1 == 123)) letGo(t); // (its own keys: another track may hold others on the same instrument)
+                else { releaseTrack(t, e.d1 == 120); std::memset(rt.keys, 0, sizeof rt.keys); }
                 for (auto& s : rt.sustained) s = false;
                 for (bool& c : rt.sostCaught) c = false; // (THE PEDALS)
                 for (int n = 0; n < 128; ++n) { rt.nouts[n] = 0; rt.arpNn[n] = 0; }

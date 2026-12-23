@@ -296,9 +296,15 @@ end
 
 
 def _render_row_sound_mix(song_d, tr, ti, col, ctx)
+  let into_el = _render_into_bay(song_d, ti, ctx)
+  let to = _raw_into(ctx, ti).to
+  # its notes play another track's sound, level and effects: they are changed there
+  if to >= 0
+    return p_el_s("div", "raw-inline-body raw-inline-into", {"border-top": "3px solid " + col}, [into_el, p_btn("sndmix", "OPEN " + str(song_d.tracks[to].name), false, "", "Its sound, level and effects", {do: "set_row_view", track: to, view: "sound", stop: true})])
+  end
   let snd_el = _render_row_sound(tr, ti, col, ctx)
   let mix_el = _render_row_mix(song_d, tr, ti, col, ctx)
-  let kids = []
+  let kids = into_el != none ? [into_el] : []
   for node in snd_el.ch
     push(kids, node)
   end
