@@ -58,6 +58,7 @@
     "ui/os/music/phrase.js",
     "ui/os/music/rhythm.js",
     "ui/stellate.js",
+    "ui/kit/model-shapes.js",
     "ui/os/app/spl-panel.js",
     "ui/os/app/notes.js",
     "ui/os/app/video.js",

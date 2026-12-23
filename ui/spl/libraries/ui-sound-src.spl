@@ -216,6 +216,20 @@ def _render_sound_vox_bay(tr, ti, v_eng, v_lbl, v_choir, v_spoken)
   return src_bay
 end
 
+# a modelled instrument: what it looks like, where it is played, and its microphones (ui/kit/model-pictures.js draws it)
+def _render_sound_picture_bay(ti, pch, model_nm)
+  let has_mics = (pch.micPair ?? 0) == 1
+  return p_el("div", "raw-cube-bay raw-pic-bay", [
+    p_el("div", "raw-cube-bar", [
+      p_txt("span", "raw-model-name", upper(model_nm)),
+      p_btn("", "MICS", has_mics, "blue", has_mics ? "Take the microphones away" : "Put two microphones on it", {do: "model_mics", track: ti}),
+      p_btn("", "OPEN", false, "green", "The instrument large, with its settings", {do: "model_open", track: ti}),
+      p_btn("", "4 VOICES", false, "", "Start again with a sound of four mixed voices", {do: "sound_first_neuron", track: ti})
+    ]),
+    {t: "svg", svg: true, c: "mp", a: {"data-mp": str(ti), role: "group"}, ch: []}
+  ])
+end
+
 def _render_sound_cube_bay(ti, col, pch, cube_nm, cube_i)
   let src_bay = none
   let op0 = (pch != none and type(pch.ops) == "list" and len(pch.ops) > 0) ? pch.ops[0] : none

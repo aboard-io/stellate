@@ -127,6 +127,8 @@ def _render_row_sound(tr, ti, col, ctx)
     src_bay = _render_sound_vox_bay(tr, ti, v_eng, v_lbl, v_choir, v_spoken)
   elif kind == "SAMPLE"
     src_bay = _render_sound_sample_bay(tr, ti)
+  elif kind == "NEURON" and sd != none and str(sd.model ?? "") != ""
+    src_bay = _render_sound_picture_bay(ti, pch, str(sd.model))
   elif kind == "NEURON"
     src_bay = _render_sound_model_bay(tr, ti, col)
   else

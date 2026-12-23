@@ -979,6 +979,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Section transitions](ref-transitions.md)
 - [Sections](../spl-time.md#sections), Time in a script
 - [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
+- [Seeing the instrument and placing the microphones](../models.md#seeing-the-instrument-and-placing-the-microphones), Models of instruments
 - [Selecting](../making-changes.md#selecting), Making changes
 - [Selection commands](cmd-select.md)
 - [Send effect](../song-format.md#send-effect), The song format
