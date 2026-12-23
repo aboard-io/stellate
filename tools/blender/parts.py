@@ -2,7 +2,7 @@
 switch, slots, a screw and the brushed plate. Nothing is downloaded: every shape and texture is made here.
 
   /Applications/Blender.app/Contents/MacOS/Blender --background --python tools/blender/parts.py -- OUT [part ...]
-  parts: knob strip shader slider switch slots screw plate module matcap    (none: all of them)
+  parts: knob slider switch slots screw plate field    (none: all of them)
 
 One unit is one CSS pixel of the rack at 100%. The camera is straight above, orthographic; +y is up the screen. All the
 light is far away and the same for every part (an environment made below, and a sun), so a part looks the same wherever it
@@ -19,7 +19,7 @@ TMP = os.path.join(OUT, 'tmp'); os.makedirs(TMP, exist_ok=True)
 TIMES = {}
 SUN = (-0.45, 0.56, 0.74)      # where the light comes from: over the left shoulder
 SPP = int(os.environ.get('SPP', '256'))
-KNOB = dict(px=12, tile=48, flutes=20, phases=8)      # pixels a unit, units a picture
+KNOB = dict(tile=48, body=22, top=12, flutes=20, phases=8)      # units a picture
 FINE = 18      # the knob's own pictures have more: a module's main knob is two and a half times this one's size
 rng = np.random.default_rng(88)
 
@@ -244,32 +244,13 @@ def sheet(w, h, holes=()):
 
 # ------------------------------------------------------------------ the knob
 def body_material(paint):
-    """Black phenolic. PAINT: 'none', 'line' (the pointer's white line in it) or 'all' (as if all of it were that paint)."""
-    m = material('body-' + paint, (0.012, 0.012, 0.014), 0.30, coat=0.25)
-    if paint == 'none': return m
-    nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs['A'].default_value = (0.012, 0.012, 0.014, 1); mx.inputs['B'].default_value = (0.86, 0.86, 0.84, 1)
-    if paint == 'all': mx.inputs['Factor'].default_value = 1
-    else:
-        tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])
-        def math_(op, a, c):
-            n = nt.nodes.new('ShaderNodeMath'); n.operation = op
-            nt.links.new(a, n.inputs[0]); n.inputs[1].default_value = c if isinstance(c, float) else 0
-            if not isinstance(c, float): nt.links.new(c, n.inputs[1])
-            return n.outputs[0]
-        ab = nt.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; nt.links.new(sp.outputs[0], ab.inputs[0])
-        f = math_('MULTIPLY', math_('LESS_THAN', ab.outputs[0], POINTER[0] / 2), math_('MULTIPLY', math_('GREATER_THAN', sp.outputs[1], POINTER[1]), math_('LESS_THAN', sp.outputs[1], POINTER[2])))
-        nt.links.new(f, mx.inputs['Factor'])
-    nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
-    return m
+    """Black phenolic, or with PAINT 'all' as if all of it were the pointer's white."""
+    return material('body-' + paint, (0.70, 0.70, 0.685) if paint == 'all' else (0.012, 0.012, 0.014), 0.30, coat=0.25)
 
 
-POINTER = (1.9, 5.1, 9.7)     # the white line: its width, and from where to where up the radius
-
-
-def knob(s, mat, insert=None, at=(0, 0, 0), turn=0.0, flutes=True):
+def knob(s, mat, insert=None, at=(0, 0, 0), turn=0.0):
     n = KNOB['flutes']
-    wave = (lambda a: 0.75 * (0.5 - 0.5 * math.cos(n * (a - math.pi / 2))) ** 1.3) if flutes else None
+    wave = (lambda a: 0.75 * (0.5 - 0.5 * math.cos(n * (a - math.pi / 2))) ** 1.3)
     pts = bend([(10, 0.5, 0, 0), (10, 1.7, 0, 0.5), (9.3, 2.5, 0, 0.6), (7.45, 3.1, 0, 0.5), (6.95, 3.6, 0.6, 0.4), (6.5, 9.6, 1, 0), (6.4, 10.5, 1, 0.5), (5.8, 10.9, 0.4, 0.35), (5.05, 10.9, 0, 0.12), (4.92, 10.3, 0, 0)])
     body = add(s, 'body', lathe(pts, n * 24, wave), mat, at)
     top = None
@@ -321,70 +302,25 @@ def spun():
 
 
 def make_knob():
+    """The body and its shade, the body all in the pointer's paint, and the spun top. The flutes repeat every 18 degrees, so
+    the body and the paint are one strip of 8 steps across one flute; the light never moves."""
     s = clear(); t = KNOB['tile']; camera(s, t, t, FINE)
     plate = plate_under(s, 400); body, top = knob(s, body_material('none'), spun())
     shade = shade_of(s, plate, [body, top], 'knob')
+    write_png(OUT + '/knob-shade.png', np.concatenate([np.zeros((*shade.shape, 3)), shade[..., None]], -1))
+    s.camera.data.ortho_scale = KNOB['body']; s.render.resolution_x = s.render.resolution_y = KNOB['body'] * FINE
     see([top], False); step = 360 / KNOB['flutes'] / KNOB['phases']; strip = []
-    top.hide_render = False
     for i in range(KNOB['phases']):
-        body.rotation_euler[2] = -math.radians(i * step); strip.append(over(shoot(s, f'knob-body-{i}'), shade))
+        body.rotation_euler[2] = -math.radians(i * step); strip.append(plain(shoot(s, f'knob-body-{i}')))
     write_png(OUT + '/knob-body.png', np.concatenate(strip, 1))
-    see([body], False); see([top], True); write_png(OUT + '/knob-top.png', plain(shoot(s, 'knob-top')))
-    # the pointer's paint, lit where the pointer can be: the same body with no flutes, painted all over
-    bpy.data.objects.remove(body); body, _ = knob(s, body_material('all'), None, flutes=False); see([top], False)
-    write_png(OUT + '/knob-paint.png', plain(shoot(s, 'knob-paint')))
-
-
-def make_strip():
-    """Every angle rendered whole: what the other ways are measured against."""
-    n = int(os.environ.get('FRAMES', '128')); s = clear(); t, px = KNOB['tile'], KNOB['px']; camera(s, t, t, px)
-    plate = plate_under(s, 400); body, top = knob(s, body_material('line'), spun()); shade = shade_of(s, plate, [body, top], 'strip')
-    os.makedirs(OUT + '/strip', exist_ok=True)
-    for i in range(n):
-        body.rotation_euler[2] = -math.radians(-135 + 270 * i / (n - 1))
-        write_png(OUT + f'/strip/{i:03d}.png', over(shoot(s, f'strip-{i}'), shade))
-
-
-def make_atlas():
-    """The strip's frames in one picture: at 2 pixels a unit for the page, and whole for the reckoning."""
-    d = OUT + '/strip/'; fr = []
-    for f in sorted(os.listdir(d)):
-        im = bpy.data.images.load(d + f); im.colorspace_settings.name = 'Non-Color'; im.alpha_mode = 'CHANNEL_PACKED'; w, h = im.size
-        a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); fr.append(a.reshape(h, w, 4)[::-1])
-    grid = lambda fs, n: np.concatenate([np.concatenate(fs[i:i + n], 1) for i in range(0, len(fs), n)], 0)
-    def small(a, k):
-        h, w, _ = a.shape; p = a.copy(); p[..., :3] *= p[..., 3:]; p = p.reshape(h // k, k, w // k, k, 4).mean((1, 3)); p[..., :3] /= np.maximum(p[..., 3:], 1e-4); return p
-    write_png(OUT + '/knob-strip.png', grid([small(a, KNOB['px'] // 2) for a in fr], 16)); write_png(TMP + '/strip-whole.png', grid(fr, 16))
-
-
-def make_shader():
-    """For the shader: which way the knob's surface faces, and how much of the room each point sees."""
-    s = clear(); t, px = KNOB['tile'], KNOB['px']; camera(s, t, t, px)
-    def flat(kind):
-        m = bpy.data.materials.new(kind); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
-        e = nt.nodes.new('ShaderNodeEmission'); o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0])
-        if kind == 'normal':
-            g = nt.nodes.new('ShaderNodeNewGeometry'); v = nt.nodes.new('ShaderNodeVectorMath'); v.operation = 'MULTIPLY_ADD'
-            v.inputs[1].default_value = (0.5,) * 3; v.inputs[2].default_value = (0.5,) * 3
-            nt.links.new(g.outputs['Normal'], v.inputs[0]); nt.links.new(v.outputs[0], e.inputs[0])
-        else:
-            a = nt.nodes.new('ShaderNodeAmbientOcclusion'); a.inputs['Distance'].default_value = 12; a.samples = 16; nt.links.new(a.outputs['AO'], e.inputs[0])
-        return m
-    body, top = knob(s, flat('normal'), None); n = shoot(s, 'shader-normal', False, 128); k = np.clip(n[..., 3:], 0, 1)
-    body.data.materials[0] = flat('ao'); ao = shoot(s, 'shader-ao', True, 128)
-    write_png(OUT + '/knob-normal.png', np.concatenate([np.where(k > 0.01, n[..., :3] / np.maximum(k, 1e-3), 0.5), k], -1))
-    write_png(OUT + '/knob-ao.png', np.clip(ao[..., :1] / np.maximum(ao[..., 3:], 1e-3), 0, 1))
-
-
-def make_matcap():
-    """A ball of the knob's black and one of its paint in the same light: the look of every direction a surface can face."""
-    s = clear(); camera(s, 2, 2, 128)
-    pair = []
-    for paint in ('none', 'all'):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=1); o = bpy.context.object; bpy.ops.object.shade_smooth()
-        o.data.materials.append(body_material(paint)); a = shoot(s, 'matcap-' + paint); bpy.data.objects.remove(o)
-        pair.append(tone(a[..., :3] / np.maximum(a[..., 3:], 1e-3)) * (a[..., 3:] > 0.02))
-    write_png(OUT + '/matcap.png', np.concatenate(pair, 1))
+    see([body], False); see([top], True); s.camera.data.ortho_scale = KNOB['top']; s.render.resolution_x = s.render.resolution_y = KNOB['top'] * FINE
+    write_png(OUT + '/knob-top.png', plain(shoot(s, 'knob-top')))
+    # the pointer is this seen through a narrow window that turns: the ridges and their shade are in it
+    body.data.materials[0] = body_material('all'); see([body], True); see([top], False); strip = []
+    s.camera.data.ortho_scale = KNOB['body']; s.render.resolution_x = s.render.resolution_y = KNOB['body'] * FINE
+    for i in range(KNOB['phases']):
+        body.rotation_euler[2] = -math.radians(i * step); strip.append(plain(shoot(s, f'knob-paint-{i}')))
+    write_png(OUT + '/knob-paint.png', np.concatenate(strip, 1))
 
 
 # ------------------------------------------------------------------ what slides
@@ -482,7 +418,7 @@ def shoot_after(s, plate, o, i):
     return shoot(s, f'screw-body-{i}')
 
 
-# ------------------------------------------------------------------ the plate, and a whole module
+# ------------------------------------------------------------------ the plate
 def make_plate():
     """The brushing alone, one tile without a seam, about middle grey; and the light that falls over a cabinet's height."""
     s = clear(); camera(s, *GRAIN, 4); add(s, 'plate', sheet(3000, 3000), metal(), smooth=False)
@@ -506,28 +442,10 @@ def make_field():
     write_png(OUT + '/field.png', np.clip(a / a.max(), 0, 1)[..., None] ** 0.4)      # (gentler than the lamps: the letters lie on it)
 
 
-def make_module():
-    """The oscillator whole, its parts where the page has them: the picture the assembled one is held against."""
-    lay = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'module-1004.json')))
-    W, H = lay['size']; X, Y = lambda x: x - W / 2, lambda y: H / 2 - y; linear = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (1, 3, 5))
-    s = clear(); camera(s, W, H, float(os.environ.get('MODULE_PX', '2')))
-    holes = [(X(o['x']), Y(o['y']), o['w'], o['h'], o['r']) for o in lay['slots']]
-    p = add(s, 'plate', sheet(W, H, holes), metal(colour=linear(lay.get('plate', '#dfe3e6'))), smooth=False); field(s, p, W, H)
-    for o in lay['slots']: slot(s, o['w'], o['h'], o['r'], (X(o['x']), Y(o['y']), 0))
-    for k in lay['knobs']:
-        ins = spun(); ins.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*linear(k.get('colour', lay['colour'])), 1)
-        
-        for o in knob(s, body_material('line'), ins, (X(k['x']), Y(k['y']), 0), k['turn']): o.scale = (k.get('k', 1),) * 3
-    col = lambda c: material('c', linear(c), 0.34, coat=0.15)
-    for o in lay['caps']: (slider_cap if o['kind'] == 'slider' else matrix_cap if o['kind'] == 'matrix' else thumb)(s, col(o['colour']), (X(o['x']), Y(o['y']), 0))
-    for i, o in enumerate(lay['screws']): screw(s, (X(o['x']), Y(o['y']), 0), (12, 57, 98, 151)[i % 4])
-    write_png(OUT + '/module.png', plain(shoot(s, 'module'))[..., :3])
-
-
-ALL = dict(knob=make_knob, strip=make_strip, atlas=make_atlas, shader=make_shader, matcap=make_matcap, slider=make_slider, switch=make_switch, slots=make_slots, screw=make_screw, plate=make_plate, field=make_field, module=make_module)
+ALL = dict(knob=make_knob, slider=make_slider, switch=make_switch, slots=make_slots, screw=make_screw, plate=make_plate, field=make_field)
 for k in WANT or ALL:
     t = time.time(); ALL[k](); TIMES['= ' + k] = round(time.time() - t, 2)
     old = {}
     if os.path.exists(OUT + '/times.json'): old = json.load(open(OUT + '/times.json'))
-    old.update({a: b for a, b in TIMES.items() if a.startswith('=') or a in ('plate-level', 'field-level', 'module', 'knob-body-0', 'strip-0')}); json.dump(old, open(OUT + '/times.json', 'w'), indent=1)
+    old.update({a: b for a, b in TIMES.items() if a.startswith('=') or a in ('plate-level', 'field-level', 'knob-body-0')}); json.dump(old, open(OUT + '/times.json', 'w'), indent=1)
 print('TIMES', json.dumps({a: b for a, b in TIMES.items() if a.startswith('=')}))

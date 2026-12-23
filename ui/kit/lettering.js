@@ -1,10 +1,11 @@
-// The panels' lettering: our own alphabet of single strokes, as an engraver's or a silkscreen draughtsman's lettering guide
-// has it, not the outline of any font. Every letter is a few lines and curves drawn with one round pen, so the ink is
-// as thick in a small word as in a large one, and rank is told by size and spacing alone.
+// THE SILKSCREEN: the lettering printed on a panel (docs/HIG.md, "Rendered parts"). Our own alphabet of single strokes, as an
+// engraver's lettering guide has it, not the outline of any font. Every letter is a few lines and curves drawn with one
+// round pen, so the ink is as thick in a small word as in a large one, and rank is told by size and spacing alone.
 //
 //   S88Type.draw(text, {x, y, size, wide, track, anchor, turn})   {d, w}: path data, and how long the line is
 //     x, y the start of the baseline; size a capital's height; wide its width (1 as drawn); track the space between
 //     letters, in capitals' heights; anchor 'start', 'middle', 'end'; turn degrees (-90 reads upward)
+//   A letter it does not have is drawn without its accent, or as a dot.
 (function (root) {
 'use strict';
 // Each is [width, strokes] on a capital 10 high: 0 the top, 10 the baseline. Only M, L and C, so that a width can be scaled.
@@ -49,20 +50,25 @@ const GLYPHS = {
   '.': [0, 'M0,9.4L0,10'], ',': [1, 'M1,9.6L0,11.6'], ':': [0, 'M0,3.5L0,3.6M0,9.4L0,9.5'],
   '-': [4.2, 'M0,5.2L4.2,5.2'], '+': [6, 'M0,5.2L6,5.2M3,2.2L3,8.2'], '/': [4.4, 'M0,11L4.4,-1'],
   '×': [4.6, 'M0,3.2L4.6,7.8M4.6,3.2L0,7.8'], '&': [7.8, 'M7.8,10L2,3.6C0.9,2.3 1.5,0 3.4,0C5.3,0 5.8,2.6 4.2,3.8L1.8,5.4C-0.8,7.2 -0.2,10 2.8,10C5.4,10 7,8 7.2,5.6'],
-  '%': [8.6, 'M0,2.2C0,0.8 0.7,0 1.8,0C2.9,0 3.6,0.8 3.6,2.2C3.6,3.6 2.9,4.4 1.8,4.4C0.7,4.4 0,3.6 0,2.2M7.6,0L1,10M5,7.8C5,6.4 5.7,5.6 6.8,5.6C7.9,5.6 8.6,6.4 8.6,7.8C8.6,9.2 7.9,10 6.8,10C5.7,10 5,9.2 5,7.8'],
+  '·': [0, 'M0,5L0,5.1'], '%': [8.6, 'M0,2.2C0,0.8 0.7,0 1.8,0C2.9,0 3.6,0.8 3.6,2.2C3.6,3.6 2.9,4.4 1.8,4.4C0.7,4.4 0,3.6 0,2.2M7.6,0L1,10M5,7.8C5,6.4 5.7,5.6 6.8,5.6C7.9,5.6 8.6,6.4 8.6,7.8C8.6,9.2 7.9,10 6.8,10C5.7,10 5,9.2 5,7.8'],
   '#': [7, 'M2.6,0L1.4,10M5.8,0L4.6,10M0.4,3.3L7,3.3M0,6.7L6.6,6.7'], '(': [2, 'M2,-1C-0.7,2 -0.7,8 2,11'], ')': [2, 'M0,-1C2.7,2 2.7,8 0,11'],
 };
 const SPACE = 5, ALIAS = { '−': '-', x: '×' };
 // pairs whose sides lean away from each other stand a little closer
 const LEAN = { AV: -1.4, VA: -1.4, AT: -1.3, TA: -1.3, LV: -1.2, LT: -1.2, AY: -1.4, AW: -1, WA: -1, LY: -1.2, FA: -1, PA: -1, KO: -0.5, RT: -0.4, 'P.': -1.2, '7.': -1 };
+const known = c => (GLYPHS[c] || c === ' ' ? c : ALIAS[c] || (GLYPHS[c.toUpperCase()] ? c.toUpperCase() : '·'));
 const f = v => String(Math.round(v * 1000) / 1000);
+const kept = new Map(); // (the same words are drawn at every redraw)
 function draw(text, o = {}) {
-  const k = (o.size || 6) / 10, wx = k * (o.wide || 1), gap = (o.track == null ? 0.26 : o.track) * 10 * k, s = [...String(text)].map(c => GLYPHS[c] ? c : ALIAS[c] || c.toUpperCase());
+  const key = text + '|' + [o.x, o.y, o.size, o.wide, o.track, o.anchor, o.turn].join(), have = kept.get(key); if (have) return have;
+  const made = strokes(text, o); if (kept.size > 6000) kept.clear(); kept.set(key, made); return made;
+}
+function strokes(text, o) {
+  const k = (o.size || 6) / 10, wx = k * (o.wide || 1), gap = (o.track == null ? 0.26 : o.track) * 10 * k, s = [...String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')].map(known);
   let at = 0, last = ''; const put = [];
   for (const c of s) {
     if (c === ' ') { at += SPACE * wx + gap * 0.5; last = ''; continue; }
-    const g = GLYPHS[c]; if (!g) throw new Error('no letter for ' + c);
-    if (last) at += (LEAN[last + c] || 0) * wx; put.push([at, g[1]]); at += g[0] * wx + gap; last = c;
+    const g = GLYPHS[c]; if (last) at += (LEAN[last + c] || 0) * wx; put.push([at, g[1]]); at += g[0] * wx + gap; last = c;
   }
   const w = Math.max(0, at - gap), from = o.anchor === 'middle' ? -w / 2 : o.anchor === 'end' ? -w : 0, r = (o.turn || 0) * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), X = o.x || 0, Y = o.y || 0;
   const d = put.map(([x0, d0]) => d0.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, a, b) => { const x = from + x0 + a * wx, y = (b - 10) * k; return f(X + x * c - y * n) + ',' + f(Y + x * n + y * c); })).join('');

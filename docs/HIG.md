@@ -193,6 +193,14 @@ turn anywhere. Zero holds a little. One drag is one undo step.
     p_knob("CUTOFF", 20, 20000, 1, hz, none, {do: "set_cut", quiet: true}, {unit: "Hz", def: 1000})
     p_fader("LEVEL", 0, 100, 1, level, none, {do: "set_level", quiet: true}, {unit: "%", vertical: false})
 
+**On a rendered panel** (the Matrix Cabinet, `ui/kit/parts.js`) the same three are pictures of real ones, rendered by
+`tools/blender`: `renderKnobHtml({part: true, cap: '#1f62c4'})`, and so the slider and the switch. Hands, keys and names are
+the same; only the drawing differs. Cap colours say what a control is for, one colour for one job. Every word is printed in
+one thin lettering (`ui/kit/lettering.js`), never narrowed to fit: the panel gets wider. The value takes the name's place
+while it is touched. The panel is packed (`ui/kit/rack-panel.js`): knobs grow to fill their room, and nothing is left empty.
+The pictures come only when such a panel is on the screen; until then each part is drawn flat in its place and colour.
+Do not mix the two drawings on one panel. COMPONENTS, Panel parts, shows them.
+
 ## 17. Words
 
 For labels, help, lessons and these documents.

@@ -1,36 +1,23 @@
-// STELLATE 88: THE MATRIX SWITCHES as a rack's page draws them (ui/rack-studio.js; what they join is ui/os/core/rack-matrix.js).
-// Above and below each cabinet's modules run ten lines, and every jack is a slider that stands at one or is off. A line's
-// colour is its number's; it is drawn bold between the jacks it joins, an output a filled cap and an input an open one.
-// Drag a slider, click the line it should stand at, or with the keyboard: 1 to 9 and 0 pick a line, the arrows move, Delete is off.
+// STELLATE 88: THE MATRIX CABINET as a rack's page works it (ui/rack-studio.js; what its switches join is
+// ui/os/core/rack-matrix.js, and how its panels are laid out and drawn ui/kit/rack-panel.js). Above and below each cabinet's
+// modules run ten lines, and every jack is a slider that stands at one or is off. A line's colour is its number's; it is drawn
+// bold between the jacks it joins, an output a filled cap and an input an open one. Take a slider anywhere along its slot and
+// drag, click the line it should stand at, or with the keyboard: 1 to 9 and 0 pick a line, the arrows move, Delete is off.
 (function (root) {
 'use strict';
-const X = () => root.S88RackMatrix, COL = 19, LINE = 14, OFF = 15, NAME = 58, N = 10, HEAD = 58;
-const COLOURS = ['#d3281f', '#c85a00', '#8f6b00', '#2f7d14', '#007a5e', '#0070a8', '#2b4fd8', '#7a2fd0', '#c01c80', '#14171b']; // (each read on a light panel)
-/** the cabinet's metal, for its lines */
-const metal = l => ` style="--mx:${l.plate};--mx-hi:${l.head};--mx-lo:${l.rail};--mx-ink:${l.ink}"`;
-const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), HIGH = N * LINE + OFF + NAME;
-const word = s => (s === 'a' ? 'above' : 'below');
-let P = null; // the page: { g(), rack(), rows(), el(), edit, say }
+const X = () => root.S88RackMatrix, PT = root.S88Parts, RP = root.S88RackPanel, { N, LINE, STRIP, LINES: COLOURS } = PT, HIGH = RP.HIGH, SIDE = 44;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), word = s => (s === 'a' ? 'above' : 'below');
+let P = null; // the page: { g(), rack(), el(), edit, say }
 
-const jacksOn = (g, m, side) => m.jacks.filter(j => X().sidesOf(g, j.dir, j.node, j.port).includes(side));
-/** the least a module of these many sliders takes */
-const width = (g, m) => 4 + COL * Math.max(jacksOn(g, m, 'a').length, jacksOn(g, m, 'b').length);
-const keyOf = (side, j) => `${side}|${j.dir}|${j.node}|${j.port}`;
-/** how far down its slot a slider stands: above the modules line 1 is at the top and off by the name; below, off is by the name */
-const topOf = (side, line) => (side === 'a' ? (line ? (line - 1) * LINE : N * LINE) : (line ? OFF + (line - 1) * LINE : 0));
-function strip(g, m, side, w) {
-  const set = g.matrix.set || {}, list = jacksOn(g, m, side), pad = Math.max(2, Math.floor((w - list.length * COL) / 2));
-  return `<div class="mx-strip is-${side}" style="width:${w}px;height:${HIGH}px;padding-left:${pad}px">${list.map(j => {
-    const k = keyOf(side, j), line = set[k] || 0, name = m.name + ' ' + j.name;
-    return `<div class="mx-slot is-${j.dir}${line ? ' is-on' : ''}" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${line}" aria-valuetext="${line ? 'line ' + line : 'off'}" aria-label="${esc(name)} ${j.dir === 'out' ? 'output' : 'input'}, ${word(side)}" data-mx="${esc(k)}" data-mx-line="${line}" data-mx-name="${esc(name)}" style="width:${COL}px"><i style="top:${topOf(side, line)}px;${line ? `--l:${COLOURS[line - 1]}` : ''}">${line || ''}</i><b>${esc(j.name)}</b></div>`;
-  }).join('')}</div>`;
-}
+/** the cabinet's metal, for its rail and its left end */
+const metal = l => ` style="--mx-lo:${l.rail};--pt-ink:color-mix(in srgb, ${l.ink} 86%, transparent)"`;
 /** a cabinet's left end: its lines' numbers, and what links each to the cabinet under it */
-function ends(g, row, more) {
-  const links = g.matrix.links || [];
-  const side = s => `<div class="mx-ends is-${s}" style="height:${HIGH}px">${Array.from({ length: N }, (_, i) => { const l = i + 1, on = links.includes(`${row}|${s}|${l}`); return `<div style="top:${topOf(s, l)}px"><button type="button" class="mx-num" data-mx-num="${row}|${s}|${l}" title="Line ${l} ${word(s)}: what it joins" style="--l:${COLOURS[i]}">${l}</button>${more ? `<button type="button" class="mx-link" data-mx-link="${row}|${s}|${l}" aria-pressed="${on}" title="${on ? 'Part' : 'Join'} line ${l} ${on ? 'from' : 'to'} the next cabinet's" style="--l:${COLOURS[i]}">Link</button>` : ''}</div>`; }).join('')}</div>`;
-  return `<div class="mx-side" style="width:${HEAD}px">${side('a')}<div class="mx-gap"></div>${side('b')}</div>`;
+function ends(g, row, more, plate) {
+  const links = g.matrix.links || [], show = (t, o) => `<svg class="pt-ink" aria-hidden="true">${PT.print(t, o)}</svg>`;
+  const side = s => Array.from({ length: N }, (_, i) => { const l = i + 1, own = `${row}|${s}|${l}`, on = links.includes(own), y = PT.lineY(s, l) - LINE / 2 + (s === 'b' ? HIGH - STRIP : 0), css = `top:${y}px;--l:${COLOURS[i]}`;
+    return `<button type="button" class="mx-num" data-mx-num="${own}" aria-label="Line ${l} ${word(s)}" title="Line ${l} ${word(s)}: what it joins" style="${css}">${show(String(l), { x: 8, y: 8.4, size: 4.8, anchor: 'middle' })}</button>${more ? `<button type="button" class="mx-link" data-mx-link="${own}" aria-pressed="${on}" aria-label="Link line ${l} ${word(s)}" title="${on ? 'Part' : 'Join'} line ${l} ${on ? 'from' : 'to'} the next cabinet's" style="${css}">${show('LINK', { x: 11, y: 7.3, size: 4, anchor: 'middle', track: 0.3 })}</button>` : ''}`; }).join('');
+  const name = (t, y, anchor) => PT.print(t, { x: 24.5, y, size: 5, track: 0.3, turn: -90, anchor });
+  return `<div class="mx-side pt-plate" style="width:${SIDE}px;${PT.plate(plate, 90 + row)}"><svg class="pt-ink" aria-hidden="true">${name('SOUND', STRIP - 3, 'start')}${name('CONTROL', HIGH - STRIP + 3, 'end')}</svg>${side('a')}${side('b')}${PT.screw(SIDE / 2, STRIP + 15, row)}${PT.screw(SIDE / 2, HIGH - STRIP - 15, row + 1)}</div>`;
 }
 const nameAt = () => { const at = new Map(); for (const m of P.rack().modules) for (const j of m.jacks) at.set(`${j.dir}|${j.node}|${j.port}`, m.name + ' ' + j.name); return at; };
 const lineAt = own => X().lines(P.g()).find(l => l.at.includes(own));
@@ -39,18 +26,17 @@ function tell(own) {
   const [, side, line] = own.split('|'), l = lineAt(own), at = nameAt(), names = list => [...new Set(list.map(s => at.get(`${s.dir}|${s.n.id}|${s.port}`) || s.n.id))].join(', '), who = `Line ${line} ${word(side)}: `;
   if (!l) return who + 'free'; if (!l.outs.length) return who + names(l.ins) + ' wait for an output'; if (!l.ins.length) return who + names(l.outs) + ' goes nowhere yet'; return who + names(l.outs) + ' into ' + names(l.ins);
 }
-/** the lines of every cabinet, drawn over its sliders' slots */
+/** the lines of every cabinet, printed on its plates under the slots: a faint one all the way, a full one from the first slider on it to the last */
 function lines() {
   const el = P && P.el(), g = P && P.g(); if (!el || !g || !g.matrix) return; const all = X().lines(g);
   el.querySelectorAll('.rk-rail').forEach(rail => {
-    const row = rail.dataset.rkRow, w = rail.scrollWidth;
+    const row = rail.dataset.rkRow, w = rail.offsetWidth, at = { a: [], b: [] };
+    rail.querySelectorAll('.mx-mod').forEach(m => { const x = m.offsetLeft; m.querySelectorAll('.mx-slot').forEach(s => at[s.dataset.mx[0]].push([Number(s.dataset.mxLine), x + Number(s.dataset.x)])); });
     for (const side of ['a', 'b']) {
-      const svg = rail.querySelector('.mx-lines.is-' + side), slots = [...rail.querySelectorAll('.mx-strip.is-' + side + ' .mx-slot')]; if (!svg) continue;
-      const x = s => { let n = s, v = 0; while (n && n !== rail) { v += n.offsetLeft; n = n.offsetParent; } return v + COL / 2; };
-      svg.setAttribute('width', w); svg.setAttribute('height', HIGH); svg.style.top = (side === 'a' ? 0 : rail.querySelector('.mx-strip.is-b').offsetTop) + 'px';
-      svg.innerHTML = Array.from({ length: N }, (_, i) => {
-        const l = i + 1, own = `${row}|${side}|${l}`, e = all.find(q => q.at.includes(own)), xs = slots.filter(s => Number(s.dataset.mxLine) === l).map(x), y = topOf(side, l) + LINE / 2, live = !!e && e.outs.length && e.ins.length;
-        if (e && e.at.length > 1) xs.push(rail.querySelector('.mx-side').offsetWidth - 2);
+      const svg = rail.querySelector('.mx-lines.is-' + side); if (!svg) continue; svg.setAttribute('width', w); svg.setAttribute('height', STRIP);
+      svg.innerHTML = '<path class="mx-land"/>' + Array.from({ length: N }, (_, i) => {
+        const l = i + 1, own = `${row}|${side}|${l}`, e = all.find(q => q.at.includes(own)), xs = at[side].filter(s => s[0] === l).map(s => s[1]), y = PT.lineY(side, l), live = !!e && e.outs.length && e.ins.length;
+        if (e && e.at.length > 1) xs.push(SIDE - 2);
         return `<g data-mx-row="${own}" style="--l:${COLOURS[i]}" class="${live ? 'is-live' : e ? 'is-open' : ''}"><path class="mx-rail" d="M0,${y}H${w}"/>${xs.length > 1 ? `<path class="mx-join" d="M${Math.min(...xs)},${y}H${Math.max(...xs)}"/>` : ''}</g>`;
       }).join('');
     }
@@ -70,21 +56,27 @@ function put(slot, line) {
   if (!ok) { const now = P.el().querySelector(`[data-mx="${CSS.escape(slot.dataset.mx)}"]`); if (now) show(now, Number(now.dataset.mxLine)); return; }
   P.say(line ? tell(own) : name + ' is off'); if (line) light(own);
 }
-function show(slot, line) { const i = slot.querySelector('i'); i.style.top = topOf(slot.dataset.mx[0], line) + 'px'; i.textContent = line || ''; if (line) i.style.setProperty('--l', COLOURS[line - 1]); else i.style.removeProperty('--l'); slot.classList.toggle('is-on', !!line); }
-function under(slot, ev) {
-  const r = slot.getBoundingClientRect(), y = (ev.clientY - r.top) * HIGH / r.height, above = slot.dataset.mx[0] === 'a', top = above ? y : y - NAME;
-  const line = Math.floor(above ? top / LINE : (top - OFF) / LINE) + 1; return above ? (line > N ? 0 : clamp(line, 1, N)) : clamp(line, 0, N);
+const show = (slot, line) => PT.stand(slot, line);
+/** the line under the hand: anywhere along the slot, the nearest */
+function under(slot, ev) { const r = slot.getBoundingClientRect(); return PT.lineAt(slot.dataset.mx[0], (ev.clientY - r.top) * STRIP / r.height); }
+/** the line a slider in the hand will be left at: a band the whole length of its cabinet */
+function land(slot, line) {
+  const side = slot.dataset.mx[0]; P.el().querySelectorAll('.mx-land[d]').forEach(p => p.removeAttribute('d')); if (!line) return;
+  const p = slot.closest('.rk-rail').querySelector(`.mx-lines.is-${side} .mx-land`); p.setAttribute('d', `M0,${PT.lineY(side, line)}H${p.ownerSVGElement.getAttribute('width')}`); p.style.setProperty('--l', COLOURS[line - 1]);
 }
 function drag(ev, slot) {
-  const was = Number(slot.dataset.mxLine), from = { x: ev.clientX, y: ev.clientY }, first = under(slot, ev); let line = first, moved = false;
+  const was = Number(slot.dataset.mxLine), from = { x: ev.clientX, y: ev.clientY }, first = under(slot, ev), touch = ev.pointerType === 'touch'; let line = first, moved = false;
   slot.focus({ preventScroll: true }); slot.classList.add('is-held');
   const tag = document.createElement('div'); tag.className = 'mx-tag'; document.body.appendChild(tag);
-  const tip = e => { tag.textContent = line ? tell(ownOf(slot, line)) : slot.dataset.mxName + ' off'; tag.style.left = clamp(e.clientX + 16, 8, root.innerWidth - tag.offsetWidth - 8) + 'px'; tag.style.top = clamp(e.clientY - 44, 8, root.innerHeight - 40) + 'px'; };
-  const move = e => { if (!moved && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 4) return; moved = true; const next = under(slot, e); if (next !== line || moved) { line = next; show(slot, line); light(line ? ownOf(slot, line) : ''); tip(e); } };
-  const stop = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); slot.classList.remove('is-held'); tag.remove(); };
-  const up = () => { stop(); put(slot, moved ? line : first === was ? 0 : first); };
-  const cancel = () => { stop(); show(slot, was); }; // (a finger that went on to scroll the cabinet)
+  // (above a finger, which covers what is under it)
+  const tip = e => { tag.style.setProperty('--l', line ? COLOURS[line - 1] : '#4b5159'); tag.innerHTML = '<b></b><span></span>'; tag.firstChild.textContent = line || 'OFF'; tag.lastChild.textContent = line ? tell(ownOf(slot, line)) : slot.dataset.mxName + ' off'; tag.style.left = clamp(touch ? e.clientX - tag.offsetWidth / 2 : e.clientX + 16, 8, root.innerWidth - tag.offsetWidth - 8) + 'px'; tag.style.top = clamp(e.clientY - (touch ? 64 + tag.offsetHeight : 44), 8, root.innerHeight - tag.offsetHeight - 8) + 'px'; };
+  const at = e => { show(slot, line); light(line ? ownOf(slot, line) : ''); land(slot, line); tip(e); };
+  const move = e => { if (e.pointerId !== ev.pointerId || (!moved && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 4)) return; moved = true; line = under(slot, e); at(e); };
+  const stop = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); slot.classList.remove('is-held'); land(slot, 0); tag.remove(); };
+  const up = e => { if (e.pointerId !== ev.pointerId) return; stop(); put(slot, moved ? line : first === was ? 0 : first); };
+  const cancel = e => { if (e.pointerId !== ev.pointerId) return; stop(); show(slot, was); light(was ? ownOf(slot, was) : ''); }; // (a finger that went on to scroll the cabinet)
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
+  if (first === was) { land(slot, line); tip(ev); } else at(ev);
 }
 function key(ev, slot) {
   const line = Number(slot.dataset.mxLine), above = slot.dataset.mx[0] === 'a', k = ev.key; let to = -1;
@@ -92,7 +84,7 @@ function key(ev, slot) {
   else if (k === 'Delete' || k === 'Backspace') to = 0;
   else if (k === 'ArrowDown') to = above ? (line === 0 ? 0 : line === N ? 0 : line + 1) : Math.min(N, line + 1);
   else if (k === 'ArrowUp') to = above ? (line === 0 ? N : Math.max(1, line - 1)) : Math.max(0, line - 1);
-  else if (k === 'ArrowLeft' || k === 'ArrowRight') { const all = [...slot.closest('.rk-rail').querySelectorAll('.mx-strip.is-' + slot.dataset.mx[0] + ' .mx-slot')], n = all[all.indexOf(slot) + (k === 'ArrowLeft' ? -1 : 1)]; if (n) { n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') { const all = [...slot.closest('.rk-rail').querySelectorAll('.mx-slot.is-' + slot.dataset.mx[0])], n = all[all.indexOf(slot) + (k === 'ArrowLeft' ? -1 : 1)]; if (n) { n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
   else return; ev.preventDefault(); ev.stopPropagation(); if (to >= 0) put(slot, to);
 }
 /** the page's hands on its matrix, once for each place it is drawn in */
@@ -108,5 +100,5 @@ function bind(el, page) {
   const over = ev => { const s = ev.target.closest && ev.target.closest('.mx-slot'); if (!P.el() || P.el().querySelector('.is-held')) return; const line = s ? Number(s.dataset.mxLine) : 0; light(line ? ownOf(s, line) : ''); if (line) P.say(tell(ownOf(s, line))); };
   el.addEventListener('mouseover', over); el.addEventListener('focusin', over);
 }
-root.S88MatrixPage = { metal, width, strip, ends, lines, bind, HIGH };
+root.S88MatrixPage = { metal, ends, lines, bind };
 })(typeof window !== 'undefined' ? window : globalThis);
