@@ -48,6 +48,7 @@ void Master::prepare(double rate) {
 
 void Master::reset() {
     for (auto& b : sideHp) b.reset();
+    midAp.reset();
     eq.reset();
     cLR = cLL = cRR = 0;
     for (int k = 0; k < 2; ++k) { lo1[k].reset(); mhi1[k].reset(); }
@@ -108,20 +109,23 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
     // bands and LOW CUT, as a rack EQ before the bus compressor; flat is bypassed (bit-transparent)
     eq.process(m.eq, L, R, n);
     st.masterEq = !m.eq.flat();
-    // ---------------------------------------------------------------- mono bass
-    if (m.monoHz != monoHzNow) { monoHzNow = m.monoHz; for (auto& b : sideHp) b.highpass(m.monoHz, 0.70710678, sr); }
+    // ---------------------------------------------------------------- mono bass: the side loses what is under monoHz, 24 dB
+    // an octave. The middle goes through the all-pass with the same phase (a Linkwitz-Riley crossover's two bands summed), or
+    // the two would be turned against each other round the corner and left would come out on the right. Its level is unchanged
+    if (m.monoHz != monoHzNow) { monoHzNow = m.monoHz; for (auto& b : sideHp) b.highpass(m.monoHz, 0.70710678, sr); midAp.allpass(m.monoHz, 0.70710678, sr); }
     {
-        const float target = m.monoBass ? 1.f : 0.f, k = float(1 - s88m::exp(-1 / (0.01 * sr)));
-        if (target > 0 || monoW > 1e-4f)
+        const float target = m.monoBass ? 1.f : 0.f, k = float((m.monoBass ? 1 : -1) / (0.05 * sr)); // (on or off in 50 ms, its slope smooth at both ends)
+        if (target > 0 && monoW <= 0) { for (auto& b : sideHp) b.reset(); midAp.reset(); } // (coming on: nothing left of the last time)
+        if (target > 0 || monoW > 0)
             for (int i = 0; i < n; ++i) {
-                monoW += (target - monoW) * k;
+                monoW = clampf(monoW + k, 0, 1);
+                const float w = monoW * monoW * (3 - 2 * monoW);
                 const float mid = (L[i] + R[i]) * 0.5f, side = (L[i] - R[i]) * 0.5f;
                 const float hp = sideHp[1].run(sideHp[0].run(side, 0), 0);
-                const float s2 = side + (hp - side) * monoW;
-                L[i] = mid + s2;
-                R[i] = mid - s2;
+                const float s2 = side + (hp - side) * w, m2 = mid + (midAp.run(mid, 0) - mid) * w;
+                L[i] = m2 + s2;
+                R[i] = m2 - s2;
             }
-        else monoW = 0;
     }
     // ---------------------------------------------------------------- glue
     const float glue = clampf(m.glue, 0, 100) / 100;

@@ -174,7 +174,7 @@ D.track = (s, i = 0) => {
   tr.level = 80; tr.pan = 0; tr.sends = [0, 0, 0]; return tr;
 };
 /** the song the lab's own engine plays */
-D.song = s => { const m = M(), g = m.initSong(1); return Object.assign(g, { name: 'DRONE', id: 'drone-lab', scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: [D.track(s)], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 0, limiter: 1, ceiling: -3 }) }); };
+D.song = s => { const m = M(), g = m.initSong(1); return Object.assign(g, { name: 'DRONE', id: 'drone-lab', scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: [D.track(s)], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -3 }) }); };
 /** a new state for a song that is playing, as the engine's setValues takes it */
 D.told = (s, track = 0) => [[['tracks', track, 'inserts', 0, 'drone'], D.spec(s)]];
 /** a track of the song with the lab as its instrument, holding the note for `bars` */

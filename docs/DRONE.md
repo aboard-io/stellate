@@ -54,8 +54,8 @@ it, fast when near and slow when far. `orbit.speed` scales all four, 50 as they 
 The place goes through PLACE's head (`Spatial.h`): the delay and shadow between the ears, dull behind, quieter with distance. For
 headphones, each ear also has its own distance, so a voice that comes close is louder in that ear at every pitch. `orbit.doppler` is
 how much of the true Doppler shift is heard, up to three times. It is never nearer than 0.2 m. Going in or out of orbit, or from
-headphones to speakers, is a fade. The feedback circle hears the voice as it was before all this. The page's
-own song has no mono bass (`mix.monoBass` 0): that stage turns left and right over near its corner.
+headphones to speakers, is a fade. The feedback circle hears the voice as it was before all this. Mono bass on the
+master brings what is under 120 Hz to the middle, and leaves the side of the rest.
 
 ## The delay
 
