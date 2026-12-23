@@ -99,7 +99,7 @@ const solid = (t, was) => {
   return to;
 };
 /** @type {any} */ (window).S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is) => {
-  const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads) || t === old || (old && lies(t) === lies(old))) return null;
+  const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads) || t === old || t.hill || (old && lies(t) === lies(old))) return null; // (on a hill, tapeTable.move keeps things apart along the ground)
   const other = !old || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1, to = solid(t, other ? undefined : old); if (!to) return other ? null : { no: 'There is no room for it there' };
   if (lies(to) === lies(t)) return null; const cm = Path.solve(to.things).length;
   return [O.set(['tapeTable', 'things'], to.things), O.set(['tapeTable', 'heads'], to.heads), ...(Math.abs(cm - lengthOf(t)) > 0.01 ? Object.entries(lasting(t, cm)).map(([k, v]) => O.set(['tapeTable', k], v)) : [])];
@@ -239,7 +239,8 @@ C.defs('tapeTable', [
   { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move a post or a log. The tape finds its way round it, and the loop is as long as its path. It stands in nothing else: it goes to the nearest clear place', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)), whyNot: 'Choose something that stands on the floor',
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, x: r() * 80 - 40, y: r() * 40 - 20 } : null; },
     run: (c, a) => {
-      const T = table(c.s), W = way(T), things = clone(T.things), t = things[a.k], x0 = t.x, y0 = t.y, x = clamp(a.x, -FAR, FAR), y = clamp(a.y, -FAR, FAR);
+      const T = table(c.s), W = way(T), things = clone(T.things), t = things[a.k], x0 = t.x, y0 = t.y; let x = clamp(a.x, -FAR, FAR), y = clamp(a.y, -FAR, FAR);
+      if (T.hill) for (const o of things) if (o !== t && Path.wraps(o)) { const d = Math.hypot(x - o.x, y - o.y), least = Path.radius(o) + Path.radius(t) + 1.5; if (d < least) { const f = least / (d || 1); x = o.x + (d ? (x - o.x) * f : least); y = o.y + (y - o.y) * f; } }
       if (Path.free(t)) { const p = Path.clear({ ...T, things: things.map((/** @type {any} */ o) => (o === t ? { ...t, x: r1(x), y: r1(y), vx: 0, vy: 0 } : o)) }, T); return p ? [O.set(['tapeTable', 'things', a.k], p.things[a.k])] : null; } // (put down, it lies still: flick it)
       const long = (/** @type {number} */ f) => { t.x = r1(x0 + (x - x0) * f); t.y = r1(y0 + (y - y0) * f); return W.solve(W.settle(things)).length; }, all = most(T);
       if (long(1) > all && long(1) > lengthOf(T)) { let lo = 0, hi = 1; for (let i = 0; i < 24; ++i) { const m = (lo + hi) / 2; if (long(m) > all) hi = m; else lo = m; } long(lo); tooLong(); } // (as far as the tape goes)
