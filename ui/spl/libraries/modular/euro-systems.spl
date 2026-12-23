@@ -7,6 +7,8 @@ use "euro-models"
 use "euro-voices"
 use "euro-cube"
 use "euro-units"
+use "euro-tools"
+use "euro-sound"
 
 # cords, each [from, to]
 def cords(pairs)

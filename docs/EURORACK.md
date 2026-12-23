@@ -20,19 +20,19 @@ panel from its declaration, so no width is typed by hand. Depth and current are 
 
 ## The modules
 
-Seventy-five, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
+Ninety-eight, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
 room there is. The cabinets', the matrix's and the west modules stand in the same case.
 
 | Group | Modules |
 |---|---|
-| Control | ENVELOPE, SLOPES, LFO, FOLLOWER, KEYS, CUBE, TOUCH |
+| Control | ENVELOPE, SLOPES, LFO, FOLLOWER, KEYS, CUBE, TOUCH, CV ENVELOPE, QUARTERS, LATE LFO |
 | Random | RANDOM, SAMPLE HOLD |
-| Sequence | QUANTISER, CLOCK, SEQUENCER, TRIGGERS, BIG TRIGGERS, SPREAD BEATS, SWITCH |
-| Utility | OFFSETS, GLIDE, LOGIC, MIXER, SCOPE, OUTPUT, TRACK IN, SLOTS |
+| Sequence | QUANTISER, CLOCK, SEQUENCER, TRIGGERS, BIG TRIGGERS, SPREAD BEATS, SWITCH, MANY TO ONE, ONE TO MANY, HAND DOWN, DIRECTOR, CHORD FINDER, RATCHET, DIVIDER |
+| Utility | OFFSETS, GLIDE, LOGIC, MIXER, SCOPE, OUTPUT, TRACK IN, SLOTS, GATE TOOLS, MOST AND LEAST |
 | Model | BAR, SKIN, BELL, THROAT, PIPE; BOW, HAMMER, REED, LIPS, FOLD, JET, STRING, BODY, TUBE, WOOD, OPEN STRINGS, CROWD, DOOR STOP, CELLO, ANVIL, GRAND, TINE, CLARINET, TRUMPET, NEURAL |
-| Filter | LADDER, STATE FILTER, DIODE FILTER, LOW PASS GATE |
-| Shape | VCA, FOLDER, RING, DRIVE, CRUSHER, PHASER, THREE BANDS, ECHO, SPRINGS, CUBE MIX |
-| Source | OSCILLATOR, COMPLEX OSC, HARMONICS, SWARM, NOISE |
+| Filter | LADDER, STATE FILTER, DIODE FILTER, LOW PASS GATE, POLE MIXER, THREE PEAKS |
+| Shape | VCA, FOLDER, RING, DRIVE, CRUSHER, PHASER, THREE BANDS, ECHO, SPRINGS, CUBE MIX, SUB OCTAVES, BUCKETS, FOUR FADES, WAVE CLOUD, TOP AND BOTTOM |
+| Source | OSCILLATOR, COMPLEX OSC, HARMONICS, SWARM, NOISE, ENDLESS, MIXTURE, CHASER, DIGITAL NOISE |
 | Voice | MONO32, ACID BOX, POLY SUB, DRUM88, KICK, SNARE, HATS |
 
 BAR, SKIN, BELL, THROAT and PIPE are small models made here from resonators. Their inputs use the names the modeller's design
@@ -40,6 +40,11 @@ gives them: pitch, force, pressure, place, tension, size, damping. The others ar
 jacks: [Models as modules](RACK-CUBE.md#models-as-modules).
 
 CUBE, CUBE MIX, TOUCH, TRACK IN and SLOTS are in [A rack as a cube](RACK-CUBE.md), with the page's Cube and Slots drawers.
+
+BUCKETS is the one delay inside a case: up to 85 ms, so a cord can sweep it, feed it back or carry its sound on. ECHO and
+SPRINGS are longer, and come after OUTPUT.
+
+[Beside the Doepfer A-100](RACK-A100.md) lists that whole line and what does each one's job here.
 
 SCOPE draws what goes into it. The drawing is worked out by the page from the patch, on the key held or on A, not taken from
 the sound playing.

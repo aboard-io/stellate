@@ -466,7 +466,7 @@ const LIST = [
   ["rack","A modular rack, a voice of it. config: its program","note",1,6,[37,38,27,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61],[10,11,12,13,14,15,16,17,18,19],[]],
   ["string","A string: plucked, struck, bowed or blown at a place along it","note",1,3,[62,27,63,64,65,66,67,68],[20,21],[["contact","mech","line","Where it is played"],["bridge","mech","line","Near its end, where it pulls on a body"]]],
   ["body","A body of any size, material and shape: string, tube, bar, skin, plate, bell, room","note",1,3,[69,27,70,71,72,73,74,75,76],[22,23],[["strike","mech","line","Where it is struck"],["mount","mech","line","Where it is held"]]],
-  ["tube","A tube, closed where it is blown and open at the far end. config: bore, mm","player",1,3,[77,27,78,79,80,81],[24,25],[["mouth","acoustic","line","Its closed end"]]],
+  ["tube","A tube, open at the far end; shut by what blows it at the mouth, or blown across its edge. config: bore, mm","player",1,3,[77,27,78,79,80,81],[24,25],[["mouth","acoustic","line","Its closed end: for a reed, lips, a fold"],["edge","acoustic","line","Its open end, blown across: for a jet"]]],
   ["open_strings","A piano's strings with the pedal down, ringing with what reaches them. config: low, high, partials","instrument",1,12,[82,83,84,85,86],[26,1],[["bridge","mech","line","The bridge they hang from"]]],
   ["scrape","A point drawn over ridges, on what it is joined to: a comb to a stone on concrete","player",0,1,[87,88,27,89,90,91,92,93],[27],[["point","mech","law","What it is drawn over"]]],
   ["shout","One person yelling a word, with a mouth that can be held to things","note",1,5,[94,95,27,96,97,98,99,100,101,102],[22,28],[["mouth","acoustic","line","The lips"]]],

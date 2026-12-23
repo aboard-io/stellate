@@ -410,6 +410,38 @@ Inputs: `in`. Outputs: `out`.
 
 See also: [`DRIVE`](words-dsp.md#drive), [`DELAY`](words-dsp.md#delay).
 
+## MIN
+
+Gives the smaller of two signals.
+
+Inputs: `a`, `b`. Outputs: `out`.
+
+See also: [`MAX`](words-dsp.md#max), [`CLIP`](words-dsp.md#clip).
+
+## MAX
+
+Gives the larger of two signals.
+
+Inputs: `a`, `b`. Outputs: `out`.
+
+See also: [`MIN`](words-dsp.md#min), [`CLIP`](words-dsp.md#clip).
+
+## ROUND
+
+Gives the nearest whole number.
+
+Inputs: `in`. Outputs: `out`.
+
+See also: [`FLOOR`](words-dsp.md#floor), [`QUANT`](words-dsp.md#quant).
+
+## PICK
+
+Gives A while the third input is over a half, and B if not.
+
+Inputs: `a`, `b`, `on`. Outputs: `out`.
+
+See also: [`GREATER`](words-dsp.md#greater), [`MIX`](words-dsp.md#mix).
+
 ## CLIP
 
 Cuts the peaks off flat at a level, for a hard distortion.
@@ -595,6 +627,82 @@ Table: Parameters of DIODE
 
 See also: [`LADDER`](words-dsp.md#ladder), [`SVF`](words-dsp.md#svf).
 
+## POLES
+
+Runs a ladder filter and mixes its stages, which gives sixteen kinds of filter from one.
+
+Inputs: `in`, `hz`, `res`, `morph`. Outputs: `out`.
+
+Table: Parameters of POLES
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `hz` | 0.1 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `res` | 0 to 1.2 | 0.5 | Sets the resonance. |
+| `morph` | 0 to 1 | 0 | Moves from the first kind to the second. |
+| `drive` | 0.1 to 16 | 1 | Sets how hard the sound is driven in. |
+| `one` | 0 to 7 | 0 | Picks the first kind, from 0 to 7: lows, bands and mixtures. |
+| `two` | 0 to 7 | 0 | Picks the second kind, from 0 to 7: highs, notches and phase. |
+
+See also: [`LADDER`](words-dsp.md#ladder), [`SVF`](words-dsp.md#svf).
+
+## PHASER
+
+Turns the phase of a sound in stages that sweep together, with feedback round them. Mix it with the dry sound to hear the notches.
+
+Inputs: `in`, `hz`, `fb`. Outputs: `out`.
+
+Table: Parameters of PHASER
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `hz` | 0.1 to 20000 | 700 | Sets the frequency, in hertz. |
+| `fb` | -0.98 to 0.98 | 0 | Sets how much goes round again. Below 0 it goes round upside down. |
+| `stages` | 0 to 3 | 1 | Picks how many stages there are: 0 for 4, 1 for 6, 2 for 8 and 3 for 12. |
+| `spread` | 0 to 3 | 0 | Sets how far apart the stages are, in octaves. |
+
+See also: [`ALLPASS`](words-dsp.md#allpass), [`LFO`](words-dsp.md#lfo).
+
+## RING
+
+Delays a sound by up to 85 milliseconds. A frequency sets the time, so with feedback it rings at that pitch. It is the one delay a voice can hold.
+
+Inputs: `in`, `hz`, `fb`. Outputs: `out`, `taps`.
+
+Table: Parameters of RING
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `hz` | 0.1 to 20000 | 200 | Sets the frequency, in hertz. |
+| `fb` | -1.1 to 1.1 | 0 | Sets how much goes round again. Below 0 it goes round upside down. |
+| `tone` | 200 to 20000 | 8000 | Sets how bright each repeat is, in hertz. |
+| `tap1` | -1 to 1 | 0 | Sets the level of the first of six places along the line. |
+| `tap2` | -1 to 1 | 0 |  |
+| `tap3` | -1 to 1 | 0 |  |
+| `tap4` | -1 to 1 | 0 |  |
+| `tap5` | -1 to 1 | 0 |  |
+| `tap6` | -1 to 1 | 0 |  |
+
+See also: [`COMB`](words-dsp.md#comb), [`DELAY`](words-dsp.md#delay).
+
+## CHASE
+
+Plays an oscillator that follows the pitch of the sound going in, a little late.
+
+Inputs: `in`, `hz`. Outputs: `saw`, `square`, `error`.
+
+Table: Parameters of CHASE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `hz` | 0.0001 to 20000 | 1 | Sets the frequency, in hertz. |
+| `lag` | 0.1 to 5000 | 20 | Sets how slowly it follows, in milliseconds. |
+| `range` | 0 to 6 | 2 | Sets how far it can be pulled, in octaves. |
+| `times` | 1 to 32 | 1 | Sets how many times the pitch it plays. |
+| `type` | 0 to 2 | 0 | Picks how the two are compared: 0 for the waves, 1 for their edges, 2 for a switch that the edges turn. |
+
+See also: [`VCO`](words-dsp.md#vco), [`FOLLOW`](words-dsp.md#follow).
+
 ## COMB
 
 Adds the sound to itself one cycle later, so it rings at a pitch.
@@ -674,7 +782,7 @@ See also: [`NOISE`](words-dsp.md#noise), [`STEPS`](words-dsp.md#steps), [`QUANT`
 
 Follows a signal no faster than a set speed, for a glide between notes.
 
-Inputs: `in`. Outputs: `out`.
+Inputs: `in`, `up`, `down`. Outputs: `out`.
 
 Table: Parameters of SLEW
 
@@ -689,7 +797,7 @@ See also: [`SMOOTH`](words-dsp.md#smooth), [`STEPS`](words-dsp.md#steps).
 
 Runs through up to sixteen stages, each with a value of its own, as a sequencer does.
 
-Inputs: `hz`, `pulse`, `reset`. Outputs: `at`, `v`.
+Inputs: `hz`, `pulse`, `reset`, `count`. Outputs: `at`, `v`.
 
 Table: Parameters of STEPS
 
@@ -697,6 +805,7 @@ Table: Parameters of STEPS
 | --- | --- | --- | --- |
 | `hz` | 0 to 1000 | 4 | Sets the speed in stages. In a voice it counts stages for each cycle of the note, unless **HERTZ** is wired in. |
 | `stages` | 1 to 16 | 8 | Sets how many stages there are, from 1 to 16. |
+| `count` | 1 to 16 | 16 | Sets how many of its stages it plays. It takes a wire. |
 | `once` | 0 to 1 | 0 | Stops at the last stage at 1, and repeats at 0. |
 | `timing` | -4 to 4 | 0 | Sets how much the value of a stage changes its speed, in octaves. |
 | `play1` | 0 to 1 | 1 | Plays stage 1 at 1 and skips it at 0. |
@@ -821,6 +930,7 @@ Table: Parameters of QUANT
 | --- | --- | --- | --- |
 | `scale` | 0 to 4095 | 0 | Sets the scale. At 0 it is the scale of the song. Any other number adds 1, 2, 4 and so on for each semitone it holds, so major is 2741. |
 | `key` | 0 to 11 | 0 | Sets the root of a scale of your own, from 0 for C to 11 for B. |
+| `grid` | 0 to 7 | 0 | Picks a scale by number: 1 octaves, 2 fifths, 3 a major chord, 4 a minor chord, 5 major, 6 minor, 7 all twelve. At 0 the scale setting is used. |
 
 See also: [`STEPS`](words-dsp.md#steps), [`SH`](words-dsp.md#sh), [`VCO`](words-dsp.md#vco).
 

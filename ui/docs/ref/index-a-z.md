@@ -1150,8 +1150,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The euro-models library](lib-euro-models.md)
 - [The euro-sequence library](lib-euro-sequence.md)
 - [The euro-shapers library](lib-euro-shapers.md)
+- [The euro-sound library](lib-euro-sound.md)
 - [The euro-sources library](lib-euro-sources.md)
 - [The euro-systems library](lib-euro-systems.md)
+- [The euro-tools library](lib-euro-tools.md)
 - [The euro-units library](lib-euro-units.md)
 - [The euro-voices library](lib-euro-voices.md)
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI

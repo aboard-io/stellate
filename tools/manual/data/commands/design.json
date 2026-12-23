@@ -561,6 +561,16 @@
    ],
    "why": "The sound engine has to check the patch, so it runs only in the program.",
    "notes": "For a patch to start from, use `net={v: 2, slots: [{unit: \"shout\"}, {unit: \"string\"}], joints: [[\"shout.mouth\", \"string.contact\", \"turn\"]]}`."
+  },
+  "design.juice": {
+   "about": "Sets how much of a real circuit's behavior a rack's sound has: parts that warm, sag and wander.",
+   "args": {
+    "amount": "From 0 to 100. A new rack has 50. At 0 the sound is exact."
+   },
+   "example": "design.tool value=2\ndesign.new\ndesign.juice amount=70",
+   "see": [
+    "design.param"
+   ]
   }
  },
  "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",

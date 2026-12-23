@@ -159,14 +159,30 @@ def offsets(r, name)
 end
 
 # @module EURO GLIDE
-# A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch.
+# A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch. Their inputs make each
+# longer or shorter, in octaves. MOVING is a gate while it is on its way. A sound comes through dulled.
 def glide(r, name)
-  let m = unit(r, name, "UTILITY", 20, 15, 15, "")
-  let s = node(m, "s", "SLEW", {in: "IN"}, {out: "OUT"}, {up: "UP", down: "DOWN"})
-  for q in ["up", "down"]
-    dialed(s, q, 0.08, "s", 0.001, 10)
+  let m = unit(r, name, "UTILITY", 25, 25, 20, "")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let s = node(m, "s", "SLEW", {}, {out: "OUT"}, {})
+  let j = {input: jack(i, 0), out: jack(s, 0)}
+  wire(i, s, 0)
+  for q in ["UP", "DOWN"] as k
+    let v = pot(m, lower(q), q, 0.08, "s", 0.001, 10)
+    let c = node(m, "c" + str(k), "CONTROL", {in: q + " CV"}, {}, {})
+    wire(two(m, "x" + str(k), "Cx", v, octaves(m, "o" + str(k), c)), s, k + 1)
+    j[lower(q) + "cv"] = jack(c, 0)
   end
-  return {input: jack(s, 0), out: jack(s, 0)}
+  let d = formula(m, "d", "abs(A - B)", {})
+  wire(i, d, 0)
+  wire(s, d, 1)
+  let least = node(m, "least", "NUMBER", {}, {}, {})
+  set(least, "v", 0.002)
+  let g = node(m, "moving", "GREATER", {}, {out: "MOVING"}, {})
+  wire(d, g, 0)
+  wire(least, g, 1)
+  j.moving = jack(g, 0)
+  return j
 end
 
 # @module EURO LOGIC

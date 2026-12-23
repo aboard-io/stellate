@@ -24,6 +24,7 @@ Table: Commands on this page
 | [`design.hear`](#design-hear) | Plays the open design. |
 | [`design.hearOn`](#design-hearon) | Plays the open design again after each change to a knob or a cable, or stops doing so. |
 | [`design.instrument`](#design-instrument) | Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. |
+| [`design.juice`](#design-juice) | Sets how much of a real circuit's behavior a rack's sound has: parts that warm, sag and wander. |
 | [`design.knob`](#design-knob) | Names a knob of the open design. |
 | [`design.link`](#design-link) | Join a line to the same one in the cabinet below. |
 | [`design.look`](#design-look) | Gives the rack of the open design a set of colors that it can wear. |
@@ -450,6 +451,32 @@ and 3 more changes
 
 See also: [`design.use`](cmd-design.md#design-use), [`instrument`](lib-instrument.md#instrument), [`part`](lib-instrument.md#part).
 
+## design.juice
+
+```text
+design.juice amount=NUMBER
+```
+
+Sets how much of a real circuit's behavior a rack's sound has: parts that warm, sag and wander.
+
+Table: Arguments of design.juice
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `amount` | number | Yes |  |  | From 0 to 100. A new rack has 50. At 0 the sound is exact. |
+
+```spl alone
+design.tool value=2
+design.new
+design.juice amount=70
+```
+
+```result
+song.micro[0].graph.juice: added 70
+```
+
+See also: [`design.param`](cmd-design.md#design-param).
+
 ## design.knob
 
 ```text
@@ -498,7 +525,7 @@ Table: Arguments of design.link
 | `line` | whole number | Yes |  |  |  |
 | `on` | true or false | No |  |  |  |
 
-See also: [`design.instrument`](cmd-design.md#design-instrument), [`design.knob`](cmd-design.md#design-knob), [`design.look`](cmd-design.md#design-look), [`design.matrix`](cmd-design.md#design-matrix).
+See also: [`design.juice`](cmd-design.md#design-juice), [`design.knob`](cmd-design.md#design-knob), [`design.look`](cmd-design.md#design-look), [`design.matrix`](cmd-design.md#design-matrix).
 
 ## design.look
 

@@ -471,7 +471,8 @@
     "v13": "Sets the value of stage 13.",
     "v14": "Sets the value of stage 14.",
     "v15": "Sets the value of stage 15.",
-    "v16": "Sets the value of stage 16."
+    "v16": "Sets the value of stage 16.",
+    "count": "Sets how many of its stages it plays. It takes a wire."
    },
    "notes": "A signal at **pulse** moves to the next stage each time it rises, and one at **reset** goes back to the first",
    "see": [
@@ -522,7 +523,8 @@
    "about": "Moves a pitch to the nearest note of a scale. The pitch is counted in octaves.",
    "params": {
     "scale": "Sets the scale. At 0 it is the scale of the song. Any other number adds 1, 2, 4 and so on for each semitone it holds, so major is 2741.",
-    "key": "Sets the root of a scale of your own, from 0 for C to 11 for B."
+    "key": "Sets the root of a scale of your own, from 0 for C to 11 for B.",
+    "grid": "Picks a scale by number: 1 octaves, 2 fifths, 3 a major chord, 4 a minor chord, 5 major, 6 minor, 7 all twelve. At 0 the scale setting is used."
    },
    "see": [
     "dsp:STEPS",
@@ -896,6 +898,83 @@
    "see": [
     "dsp:BANK",
     "dsp:SUM"
+   ]
+  },
+  "POLES": {
+   "about": "Runs a ladder filter and mixes its stages, which gives sixteen kinds of filter from one.",
+   "params": {
+    "morph": "Moves from the first kind to the second.",
+    "one": "Picks the first kind, from 0 to 7: lows, bands and mixtures.",
+    "two": "Picks the second kind, from 0 to 7: highs, notches and phase."
+   },
+   "see": [
+    "dsp:LADDER",
+    "dsp:SVF"
+   ]
+  },
+  "PHASER": {
+   "about": "Turns the phase of a sound in stages that sweep together, with feedback round them. Mix it with the dry sound to hear the notches.",
+   "params": {
+    "fb": "Sets how much goes round again. Below 0 it goes round upside down.",
+    "stages": "Picks how many stages there are: 0 for 4, 1 for 6, 2 for 8 and 3 for 12.",
+    "spread": "Sets how far apart the stages are, in octaves."
+   },
+   "see": [
+    "dsp:ALLPASS",
+    "dsp:LFO"
+   ]
+  },
+  "RING": {
+   "about": "Delays a sound by up to 85 milliseconds. A frequency sets the time, so with feedback it rings at that pitch. It is the one delay a voice can hold.",
+   "params": {
+    "fb": "Sets how much goes round again. Below 0 it goes round upside down.",
+    "tone": "Sets how bright each repeat is, in hertz.",
+    "tap1": "Sets the level of the first of six places along the line."
+   },
+   "see": [
+    "dsp:COMB",
+    "dsp:DELAY"
+   ]
+  },
+  "CHASE": {
+   "about": "Plays an oscillator that follows the pitch of the sound going in, a little late.",
+   "params": {
+    "lag": "Sets how slowly it follows, in milliseconds.",
+    "range": "Sets how far it can be pulled, in octaves.",
+    "times": "Sets how many times the pitch it plays.",
+    "type": "Picks how the two are compared: 0 for the waves, 1 for their edges, 2 for a switch that the edges turn."
+   },
+   "see": [
+    "dsp:VCO",
+    "dsp:FOLLOW"
+   ]
+  },
+  "MIN": {
+   "about": "Gives the smaller of two signals.",
+   "see": [
+    "dsp:MAX",
+    "dsp:CLIP"
+   ]
+  },
+  "MAX": {
+   "about": "Gives the larger of two signals.",
+   "see": [
+    "dsp:MIN",
+    "dsp:CLIP"
+   ]
+  },
+  "ROUND": {
+   "about": "Gives the nearest whole number.",
+   "see": [
+    "dsp:FLOOR",
+    "dsp:QUANT"
+   ]
+  },
+  "PICK": {
+   "about": "Gives A while the third input is over a half, and B if not.",
+   "see": [
+    "dsp:GREATER",
+    "dsp:MIX"
    ]
   }
  },

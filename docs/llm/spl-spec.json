@@ -1192,6 +1192,24 @@
         "wavefolder"
       ]
     },
+    "modular/euro-sound": {
+      "uses": [
+        "euro-tools"
+      ],
+      "exports": [
+        "buckets",
+        "chaser",
+        "digitalnoise",
+        "endless",
+        "fourfades",
+        "mixture",
+        "polemixer",
+        "suboctaves",
+        "threepeaks",
+        "topbottom",
+        "wavecloud"
+      ]
+    },
     "modular/euro-sources": {
       "uses": [
         "euro"
@@ -1214,10 +1232,39 @@
         "euro-models",
         "euro-voices",
         "euro-cube",
-        "euro-units"
+        "euro-units",
+        "euro-tools",
+        "euro-sound"
       ],
       "exports": [
         "cords"
+      ]
+    },
+    "modular/euro-tools": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "addressed",
+        "blip",
+        "chordfinder",
+        "count",
+        "ctl",
+        "cvenvelope",
+        "director",
+        "divider",
+        "gatetools",
+        "handdown",
+        "latelfo",
+        "manytoone",
+        "mostleast",
+        "normal",
+        "of1",
+        "of2",
+        "onetomany",
+        "quarters",
+        "ratchet",
+        "steady"
       ]
     },
     "modular/euro-units": {

@@ -1,0 +1,584 @@
+# EURORACK modules: switches, clocks and voltages. A library (use "euro-systems" brings them all).
+use "euro"
+
+# a signal as a control
+def ctl(m, part, from)
+  let c = node(m, part, "CONTROL", {}, {}, {})
+  wire(from, c, 0)
+  return c
+end
+
+# a number with no knob
+def steady(m, part, v)
+  let n = node(m, part, "NUMBER", {}, {}, {})
+  set(n, "v", v)
+  return n
+end
+
+# an input that has FROM in it until a cord takes its place
+def normal(m, part, label, from)
+  let g = node(m, part, "GAIN", {in: label}, {}, {})
+  wire(from, g, 0)
+  return g
+end
+
+# a knob of whole numbers
+def count(m, part, label, start, low, high)
+  let id = pot(m, part, label, start, "", low, high)
+  design.dial id=id name="v" unit="" low=low high=high whole=true
+  capped(id, "v", "sm", "bar")
+  return id
+end
+
+# a pulse of a few ms each time GATE rises
+def blip(m, part, gate, label)
+  let f = node(m, part + "f", "FUNC", {}, {}, {})
+  set(f, "rise", 0.0002)
+  set(f, "fall", 0.005)
+  wire(gate, f, 0)
+  let outs = {}
+  if label != ""
+    outs = {out: label}
+  end
+  let g = node(m, part, "GREATER", {}, outs, {})
+  wire(f, g, 0)
+  wire(steady(m, part + "n", 0.05), g, 1)
+  return g
+end
+
+# FROM through a formula over A
+def of1(m, part, f, from)
+  let x = formula(m, part, f, {})
+  wire(from, x, 0)
+  return x
+end
+
+def of2(m, part, f, a, b)
+  let x = formula(m, part, f, {})
+  wire(a, x, 0)
+  wire(b, x, 1)
+  return x
+end
+
+# which of eight: the knob, what CV adds, and the CLOCK's count, round STEPS
+def addressed(m, most)
+  let j = {}
+  let k = count(m, "place", "PLACE", 1, 1, most)
+  capped(k, "v", "md", "bar")
+  let st = count(m, "steps", "STEPS", most, 2, most)
+  let cv = att(m, "cv", "PLACE CV", "CV AMT", 1)
+  let ck = node(m, "clk", "GAIN", {in: "CLOCK"}, {}, {})
+  let rs = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let s = node(m, "seq", "STEPS", {}, {}, {})
+  set(s, "stages", most)
+  set(s, "hz", 0)
+  wire(ck, s, 1)
+  wire(rs, s, 2)
+  wire(st, s, 3)
+  let sum = two(m, "sum", "ADD", k, s)
+  let at = of2(m, "at", "A - 1 + B * " + str(most) + " + 0.001", sum, cv)
+  # round and round: what is left over STEPS
+  let one = node(m, "one", "C/", {}, {}, {})
+  wire(st, one, 1)
+  let part = two(m, "part", "MULT", at, one)
+  let left = of1(m, "left", "A - floor(A)", part)
+  let w = two(m, "w", "MULT", left, st)
+  j.at = w
+  j.cv = jack(cv, 0)
+  j.clock = jack(ck, 0)
+  j.reset = jack(rs, 0)
+  return j
+end
+
+# @module EURO MANY TO ONE
+# Eight in, one out. PLACE says which is heard, PLACE CV moves it, and each CLOCK goes on to the next, round STEPS of them.
+# GATE 1 to 8 are up while theirs is the one.
+def manytoone(r, name)
+  let m = unit(r, name, "SEQUENCE", 25, 50, 20, "")
+  let a = addressed(m, 8)
+  let j = {cv: a.cv, clock: a.clock, reset: a.reset}
+  let sum = ""
+  for k in range(8)
+    let n = str(k + 1)
+    let g = node(m, "g" + n, "STAGE", {}, {out: "GATE " + n}, {})
+    set(g, "stage", k + 1)
+    wire(a.at, g, 0)
+    j["gate" + n] = jack(g, 0)
+    let soft = node(m, "f" + n, "SMOOTH", {}, {}, {})
+    set(soft, "ms", 0.5)
+    wire(g, soft, 0)
+    let x = node(m, "x" + n, "MULT", {a: "IN " + n}, {}, {})
+    wire(soft, x, 1)
+    j["in" + n] = jack(x, 0)
+    if k == 0
+      sum = x
+    else
+      sum = two(m, "t" + n, "ADD", sum, x)
+    end
+  end
+  let o = node(m, "o", "GAIN", {}, {out: "OUT"}, {})
+  wire(sum, o, 0)
+  j.out = jack(o, 0)
+  return j
+end
+
+# @module EURO ONE TO MANY
+# One in, eight out: what comes in goes to the one that PLACE, its CV and the CLOCK say. The others are silent.
+def onetomany(r, name)
+  let m = unit(r, name, "SEQUENCE", 25, 50, 20, "")
+  let a = addressed(m, 8)
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let j = {input: jack(i, 0), cv: a.cv, clock: a.clock, reset: a.reset}
+  for k in range(8)
+    let n = str(k + 1)
+    let g = node(m, "g" + n, "STAGE", {}, {}, {})
+    set(g, "stage", k + 1)
+    wire(a.at, g, 0)
+    let soft = node(m, "f" + n, "SMOOTH", {}, {}, {})
+    set(soft, "ms", 0.5)
+    wire(g, soft, 0)
+    let x = node(m, "x" + n, "MULT", {}, {out: "OUT " + n}, {})
+    wire(i, x, 0)
+    wire(soft, x, 1)
+    j["out" + n] = jack(x, 0)
+  end
+  return j
+end
+
+# @module EURO HAND DOWN
+# A voltage passed along a line. At each CLOCK, OUT 1 takes what is at IN, OUT 2 what OUT 1 had, and so on to OUT 4. One
+# tune in, a canon out. MOVE shifts each.
+def handdown(r, name)
+  let m = unit(r, name, "SEQUENCE", 25, 40, 20, "#1d2126")
+  let c = clockin(m, 0.5)
+  let no = of1(m, "no", "1 - A", c)
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let j = {input: jack(i, 0), clock: jack(c, 0)}
+  let prev = i
+  for k in range(4)
+    let n = str(k + 1)
+    let h = two(m, "h" + n, "SH", prev, c)
+    let v = pot(m, "v" + n, "MOVE " + n, 0, "st", -24, 24)
+    let o = node(m, "o" + n, "ADD", {}, {out: "OUT " + n}, {})
+    wire(h, o, 0)
+    wire(v, o, 1)
+    j["out" + n] = jack(o, 0)
+    if k < 3
+      prev = two(m, "c" + n, "SH", h, no)
+    end
+  end
+  return j
+end
+
+# @module EURO DIRECTOR
+# Eight steps played any way: FORWARD, BACK, SWING (there and back), RANDOM, or where PLACE CV says. FIRST and LAST are the
+# stretch it plays. CV is the step's pitch, GATE its switch; START comes up on the first.
+def director(r, name)
+  let m = unit(r, name, "SEQUENCE", 32, 100, 20, "")
+  let c = clockin(m, 0.25)
+  let rs = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let pc = node(m, "pc", "GAIN", {in: "PLACE CV"}, {}, {})
+  let way = pot(m, "way", "WAY", 0, "", 0, 4)
+  design.dial id=way name="v" unit="FORWARD/BACK/SWING/RANDOM/CV" low=0 high=4
+  let first = count(m, "first", "FIRST", 1, 1, 8)
+  let last = count(m, "last", "LAST", 8, 1, 8)
+  let span = of2(m, "span", "max(A - B, 0)", last, first)
+  let swing = node(m, "swing", "STAGE", {}, {}, {})
+  set(swing, "stage", 3)
+  wire(way, swing, 0)
+  # how many before it comes round: the stretch, or there and back
+  let once = of1(m, "once", "A + 1", span)
+  let both = of1(m, "both", "max(A * 2, 1)", span)
+  let many = node(m, "many", "PICK", {}, {}, {})
+  wire(both, many, 0)
+  wire(once, many, 1)
+  wire(swing, many, 2)
+  let s = node(m, "seq", "STEPS", {}, {}, {})
+  set(s, "stages", 16)
+  set(s, "hz", 0)
+  wire(c, s, 1)
+  wire(rs, s, 2)
+  wire(ctl(m, "manyc", many), s, 3)
+  let nz = node(m, "nz", "NOISE", {}, {}, {})
+  let dice = two(m, "dice", "SH", nz, c)
+  let least = of2(m, "back", "max(A - B, 0)", span, s)
+  let there = of2(m, "there", "A - abs(A - B)", span, s)
+  let rand = of2(m, "rand", "min(floor((A * 0.5 + 0.5) * (B + 1)), B)", dice, span)
+  let by = of2(m, "by", "min(floor(max(A, 0) * (B + 1)), B)", pc, span)
+  let at = s
+  for q in [[least, 2], [there, 3], [rand, 4], [by, 5]]
+    let n = str(q[1])
+    let on = swing
+    if q[1] != 3
+      on = node(m, "w" + n, "STAGE", {}, {}, {})
+      set(on, "stage", q[1])
+      wire(way, on, 0)
+    end
+    let p = node(m, "p" + n, "PICK", {}, {}, {})
+    wire(q[0], p, 0)
+    wire(at, p, 1)
+    wire(on, p, 2)
+    at = p
+  end
+  let place = of2(m, "place", "A + B - 0.9", at, first)
+  let cv = {}
+  let on = {}
+  for k in range(8)
+    cv["v" + str(k + 1)] = "CV " + str(k + 1)
+    on["v" + str(k + 1)] = "ON " + str(k + 1)
+  end
+  let row = node(m, "cv", "ROW", {}, {v: "CV"}, cv)
+  let sw = node(m, "on", "GATES", {}, {}, on)
+  for k in range(8)
+    let v = "v" + str(k + 1)
+    design.dial id=row name=v unit="st" low=-24 high=24 kind="slider"
+    set(sw, v, 1)
+    design.dial id=sw name=v unit="switch"
+  end
+  wire(place, row, 0)
+  wire(place, sw, 0)
+  let g = node(m, "gate", "AND", {}, {out: "GATE"}, {})
+  wire(c, g, 0)
+  wire(sw, g, 1)
+  let z = node(m, "z", "STAGE", {}, {}, {})
+  set(z, "stage", 1)
+  wire(s, z, 0)
+  let e = node(m, "start", "AND", {}, {out: "START"}, {})
+  wire(c, e, 0)
+  wire(z, e, 1)
+  return {clock: jack(c, 0), reset: jack(rs, 0), place: jack(pc, 0), cv: jack(row, 0), gate: jack(g, 0), start: jack(e, 0)}
+end
+
+# @module EURO CHORD FINDER
+# The nearest note of a GRID: the song's scale, octaves, fifths, a chord or a scale on ROOT, which counts from the key played.
+# OUT follows IN. HELD moves at CLOCK alone. DICE is a new note of the grid at each one, over REACH. NEW is a pulse when OUT
+# changes.
+def chordfinder(r, name)
+  let m = unit(r, name, "SEQUENCE", 25, 50, 20, "#f0c33c")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let c = clockin(m, 0.25)
+  let grids = "SONG/OCTAVE/FIFTH/MAJ TRI/MIN TRI/MAJOR/MINOR/ALL"
+  let q = node(m, "q", "QUANT", {}, {}, {grid: "GRID"})
+  let q2 = node(m, "q2", "QUANT", {}, {}, {grid: "DICE GRID"})
+  for x in [q, q2]
+    dialed(x, "grid", 0, grids, 0, 7)
+  end
+  let root = pot(m, "root", "ROOT", 0, "st", -12, 12)
+  let reach = pot(m, "reach", "REACH", 1, "oct", 0, 5)
+  capped(reach, "v", "sm", "yellow")
+  let mv = node(m, "mv", "ADD", {b: "MOVE CV"}, {}, {})
+  wire(root, mv, 0)
+  wire(i, q, 0)
+  let o = node(m, "o", "ADD", {}, {out: "OUT"}, {})
+  wire(q, o, 0)
+  wire(mv, o, 1)
+  let h = node(m, "h", "SH", {}, {out: "HELD"}, {})
+  wire(o, h, 0)
+  wire(c, h, 1)
+  let nz = node(m, "nz", "NOISE", {}, {}, {})
+  let dice = two(m, "dice", "SH", nz, c)
+  wire(of2(m, "dr", "(A * 0.5 + 0.5) * B", dice, reach), q2, 0)
+  let d = node(m, "d", "ADD", {}, {out: "DICE"}, {})
+  wire(q2, d, 0)
+  wire(mv, d, 1)
+  let late = node(m, "late", "SMOOTH", {}, {}, {})
+  set(late, "ms", 3)
+  wire(o, late, 0)
+  let new = node(m, "new", "GREATER", {}, {out: "NEW"}, {})
+  wire(of2(m, "far", "abs(A - B)", o, late), new, 0)
+  wire(steady(m, "least", 0.02), new, 1)
+  return {input: jack(i, 0), clock: jack(c, 0), move: jack(mv, 1), out: jack(o, 0), held: jack(h, 0), dice: jack(d, 0), new: jack(new, 0)}
+end
+
+# @module EURO RATCHET
+# The song's beat, each split into TIMES: a roll. TIMES CV adds up to eight, read as the beat starts, so none is cut. ODDS is
+# how often a beat is split at all. WIDTH is how much of each is up. BEAT is the beat itself.
+def ratchet(r, name)
+  let m = unit(r, name, "SEQUENCE", 22, 40, 5, "#e0563f")
+  let b = node(m, "beat", "CLOCK", {}, {}, {beats: "BEATS"})
+  dialed(b, "beats", 0.5, "beat", 0.125, 4)
+  let t = count(m, "times", "TIMES", 3, 1, 8)
+  capped(t, "v", "md", "bar")
+  let odds = pot(m, "odds", "ODDS", 0.5, "%", 0, 100)
+  capped(odds, "v", "md", "violet")
+  let w = pot(m, "width", "WIDTH", 0.5, "%", 5, 95)
+  let cv = node(m, "cv", "GAIN", {in: "TIMES CV"}, {}, {})
+  let half = steady(m, "half", 0.5)
+  let beat = node(m, "g", "GREATER", {}, {out: "BEAT"}, {})
+  wire(half, beat, 0)
+  wire(b, beat, 1)
+  let nz = node(m, "nz", "NOISE", {}, {}, {})
+  let dice = two(m, "dice", "SH", nz, beat)
+  let on = two(m, "on", "GREATER", odds, of1(m, "uni", "A * 0.5 + 0.5", dice))
+  let much = of2(m, "much", "min(max(round(A + B * 8), 1), 16)", t, cv)
+  let held = two(m, "held", "SH", much, beat)
+  let many = of2(m, "many", "1 + (A - 1) * B", held, on)
+  let ph = two(m, "ph", "MULT", b, many)
+  let u = of1(m, "u", "A - floor(A)", ph)
+  let o = node(m, "o", "GREATER", {}, {out: "OUT"}, {})
+  wire(w, o, 0)
+  wire(u, o, 1)
+  return {times: jack(cv, 0), out: jack(o, 0), beat: jack(beat, 0)}
+end
+
+# @module EURO DIVIDER
+# Any clock, divided four ways at once: DOUBLES 2 4 8 16, PRIMES 3 5 7 11, or COUNT 3 4 5 6. FORM: a LONG gate, the whole
+# of its first clock, or as SHORT as the clock's own.
+def divider(r, name)
+  let m = unit(r, name, "SEQUENCE", 20, 30, 5, "#1d2126")
+  let c = clockin(m, 0.25)
+  let rs = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let set1 = pot(m, "by", "BY", 0, "", 0, 2)
+  design.dial id=set1 name="v" unit="DOUBLES/PRIMES/COUNT" low=0 high=2
+  let form = pot(m, "form", "FORM", 0, "", 0, 1)
+  design.dial id=form name="v" unit="LONG/SHORT" low=0 high=1
+  let j = {clock: jack(c, 0), reset: jack(rs, 0)}
+  for q in [[2, 3, 3], [4, 5, 4], [8, 7, 5], [16, 11, 6]] as k
+    let n = str(k + 1)
+    # (a row of knobs goes no further than 5: a quarter of each)
+    let row = node(m, "row" + n, "ROW", {}, {}, {})
+    set(row, "stages", 3)
+    for v in q as i
+      set(row, "v" + str(i + 1), v / 4)
+    end
+    wire(set1, row, 0)
+    let four = node(m, "four" + n, "Cx", {}, {}, {})
+    set(four, "b", 4)
+    wire(row, four, 0)
+    let s = node(m, "s" + n, "STEPS", {}, {}, {})
+    set(s, "stages", 16)
+    set(s, "hz", 0)
+    wire(c, s, 1)
+    wire(rs, s, 2)
+    wire(four, s, 3)
+    let g = node(m, "g" + n, "STAGE", {}, {}, {})
+    set(g, "stage", 1)
+    wire(s, g, 0)
+    let o = node(m, "o" + n, "PICK", {}, {out: "OUT " + n}, {})
+    wire(two(m, "a" + n, "AND", g, c), o, 0)
+    wire(g, o, 1)
+    wire(form, o, 2)
+    j["out" + n] = jack(o, 0)
+  end
+  return j
+end
+
+# @module EURO GATE TOOLS
+# What can be made of a gate. UP and DOWN: a pulse as A rises, as it falls. TOGGLE changes over at each rise of A. LATCH is
+# set by A and cleared by B. LATE: DELAY after A rises, a gate LENGTH long. OVER is up while A is more than LEVEL, and does
+# not chatter within GAP of it.
+def gatetools(r, name)
+  let m = unit(r, name, "UTILITY", 25, 40, 10, "#1d2126")
+  let a = node(m, "a", "GAIN", {in: "A"}, {}, {})
+  let b = node(m, "b", "GAIN", {in: "B"}, {}, {})
+  let up = blip(m, "up", a, "UP")
+  let first = steady(m, "half", 0.5)
+  # (it has to have been up to come down)
+  let was = two(m, "was", "GREATER", a, first)
+  let dn = blip(m, "dn", of1(m, "no", "1 - A", was), "DOWN")
+  let s = node(m, "seq", "STEPS", {}, {}, {})
+  set(s, "stages", 2)
+  set(s, "hz", 0)
+  wire(a, s, 1)
+  let t = node(m, "toggle", "STAGE", {}, {out: "TOGGLE"}, {})
+  set(t, "stage", 2)
+  wire(s, t, 0)
+  let bp = blip(m, "bp", b, "")
+  let l = node(m, "latch", "SH", {}, {out: "LATCH"}, {})
+  wire(two(m, "which", "GREATER", a, b), l, 0)
+  wire(two(m, "either", "OR", up, bp), l, 1)
+  let d = pot(m, "delay", "DELAY", 200, "ms", 2, 5000)
+  let n = pot(m, "length", "LENGTH", 100, "ms", 2, 5000)
+  for q in [d, n]
+    design.dial id=q name="v" unit="ms" low=2 high=5000 kind="knob"
+  end
+  let f1 = node(m, "f1", "FUNC", {}, {}, {})
+  let f2 = node(m, "f2", "FUNC", {}, {}, {})
+  set(f1, "fall", 0.001)
+  set(f2, "rise", 0.0002)
+  let ds = node(m, "ds", "Cx", {}, {}, {})
+  let ns = node(m, "ns", "Cx", {}, {}, {})
+  set(ds, "b", 0.001)
+  set(ns, "b", 0.001)
+  wire(d, ds, 0)
+  wire(n, ns, 0)
+  wire(a, f1, 0)
+  wire(ds, f1, 1)
+  wire(two(m, "due", "GREATER", f1, steady(m, "most", 0.995)), f2, 0)
+  wire(ns, f2, 2)
+  let lt = node(m, "late", "GREATER", {}, {out: "LATE"}, {})
+  wire(f2, lt, 0)
+  wire(steady(m, "least", 0.002), lt, 1)
+  let lv = pot(m, "level", "LEVEL", 0.5, "%", -100, 100)
+  let gp = pot(m, "gap", "GAP", 0.1, "%", 0, 50)
+  let over = two(m, "above", "GREATER", a, two(m, "hi", "ADD", lv, gp))
+  let under = two(m, "below", "GREATER", of2(m, "lo", "A - B", lv, gp), a)
+  let h = node(m, "over", "SH", {}, {out: "OVER"}, {})
+  wire(over, h, 0)
+  wire(two(m, "far", "OR", over, under), h, 1)
+  return {a: jack(a, 0), b: jack(b, 0), up: jack(up, 0), down: jack(dn, 0), toggle: jack(t, 0), latch: jack(l, 0), late: jack(lt, 0), over: jack(h, 0)}
+end
+
+# @module EURO MOST AND LEAST
+# Four signals: MOST is always the largest of them, LEAST the smallest, MIDDLE what is halfway between those two. An input
+# with no cord has what is in the one before it.
+def mostleast(r, name)
+  let m = unit(r, name, "UTILITY", 20, 30, 30, "")
+  let j = {}
+  let prev = ""
+  let hi = ""
+  let lo = ""
+  for k in range(4)
+    let n = str(k + 1)
+    let i = node(m, "i" + n, "GAIN", {in: "IN " + n}, {}, {})
+    j["in" + n] = jack(i, 0)
+    let a = node(m, "a" + n, "GAIN", {}, {}, {amt: "AMOUNT " + n})
+    dialed(a, "amt", 1, "%", -100, 100)
+    capped(a, "amt", "sm", "yellow")
+    if k > 0
+      wire(prev, i, 0)
+    end
+    wire(i, a, 0)
+    prev = i
+    if k == 0
+      hi = a
+      lo = a
+    else
+      if k < 3
+        hi = two(m, "hi" + n, "MAX", hi, a)
+        lo = two(m, "lo" + n, "MIN", lo, a)
+      else
+        let x = node(m, "most", "MAX", {}, {out: "MOST"}, {})
+        let y = node(m, "low", "MIN", {}, {out: "LEAST"}, {})
+        wire(hi, x, 0)
+        wire(a, x, 1)
+        wire(lo, y, 0)
+        wire(a, y, 1)
+        hi = x
+        lo = y
+      end
+    end
+  end
+  let mid = formula(m, "mid", "(A + B) * 0.5", {out: "MIDDLE"})
+  wire(hi, mid, 0)
+  wire(lo, mid, 1)
+  j.most = jack(hi, 0)
+  j.least = jack(lo, 0)
+  j.middle = jack(mid, 0)
+  return j
+end
+
+# @module EURO CV ENVELOPE
+# Attack, decay, sustain and release, each with an input: the times in octaves, the sustain added. TIME CV moves all three
+# times. AGAIN starts it over with the gate still up. PEAK comes up when the attack is done.
+def cvenvelope(r, name)
+  let m = unit(r, name, "CONTROL", 30, 60, 40, "")
+  let g = gatein(m, "gate", "GATE")
+  let ag = node(m, "ag", "GAIN", {in: "AGAIN"}, {}, {})
+  let all = node(m, "all", "CONTROL", {in: "TIME CV"}, {}, {})
+  let j = {gate: jack(g, 0), again: jack(ag, 0), time: jack(all, 0)}
+  let secs = {}
+  for q in [["ATTACK", "a", 3, "ATT"], ["DECAY", "d", 400, "DEC"], ["RELEASE", "r", 250, "REL"]]
+    let v = pot(m, q[1], q[0], q[2], "ms", 1, 10000)
+    design.dial id=v name="v" unit="ms" low=1 high=10000 kind="knob"
+    capped(v, "v", "sm", "green")
+    let c = node(m, q[1] + "c", "CONTROL", {in: q[3] + " CV"}, {}, {})
+    let up = octaves(m, q[1] + "u", two(m, q[1] + "s", "C+", c, all))
+    let s = node(m, q[1] + "x", "Cx", {}, {}, {})
+    set(s, "b", 0.001)
+    wire(v, s, 0)
+    secs[q[1]] = two(m, q[1] + "t", "Cx", s, up)
+    j[q[1] + "cv"] = jack(c, 0)
+  end
+  let su = pot(m, "s", "SUSTAIN", 0.6, "%", 0, 100)
+  let sc = node(m, "sc", "GAIN", {in: "SUS CV"}, {}, {})
+  j.scv = jack(sc, 0)
+  let lv = of2(m, "lv", "min(max(A + B, 0), 1)", su, sc)
+  let hold = node(m, "hold", "FUNC", {}, {}, {})
+  let fall = node(m, "fall", "FUNC", {}, {}, {})
+  set(hold, "mode", 2)
+  set(hold, "shape", 0.4)
+  set(fall, "shape", -0.6)
+  wire(g, hold, 0)
+  wire(secs["a"], hold, 1)
+  wire(secs["r"], hold, 2)
+  wire(of2(m, "fire", "A * (1 - B)", g, blip(m, "re", ag, "")), fall, 0)
+  wire(secs["a"], fall, 1)
+  wire(secs["d"], fall, 2)
+  let shape = of2(m, "shape", "A * (1 - B) + B", fall, lv)
+  let o = node(m, "o", "MULT", {}, {out: "OUT"}, {})
+  wire(hold, o, 0)
+  wire(shape, o, 1)
+  let inv = formula(m, "inv", "1 - A", {out: "INV"})
+  wire(o, inv, 0)
+  let pk = node(m, "peak", "GREATER", {}, {out: "PEAK"}, {})
+  wire(hold, pk, 0)
+  wire(steady(m, "top", 0.99), pk, 1)
+  j.out = jack(o, 0)
+  j.inv = jack(inv, 0)
+  j.peak = jack(pk, 0)
+  return j
+end
+
+# @module EURO QUARTERS
+# One slow wave at four places, a quarter of a cycle apart: OUT 1 to OUT 4, what goes round a circle. With KEYS on it is in
+# tune, and with TUNE an oscillator. RATE CV moves it in octaves.
+def quarters(r, name)
+  let m = unit(r, name, "CONTROL", 22, 30, 30, "#22304a")
+  let hz = pitched(m, 1, 0.25)
+  set(m.p + ".keys", "v", 0)
+  let c = node(m, "rc", "CONTROL", {in: "RATE CV"}, {}, {})
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(two(m, "pace", "Cx", hz, octaves(m, "up", c)), ph, 0)
+  let j = {ratecv: jack(c, 0)}
+  for k in range(4)
+    let n = str(k + 1)
+    let f = formula(m, "o" + n, "sine(A + " + str(k / 4) + ")", {out: "OUT " + n})
+    wire(ph, f, 0)
+    j["out" + n] = jack(f, 0)
+  end
+  return j
+end
+
+# @module EURO LATE LFO
+# Vibrato as a player does it: nothing for WAIT, then it comes in over FADE. The key starts it until a cord is in GATE. DEPTH
+# is how far it goes, an octave at 100%.
+def latelfo(r, name)
+  let m = unit(r, name, "CONTROL", 22, 40, 30, "#e7dfc8")
+  let g = gatein(m, "gate", "GATE")
+  let p = pace(m, "RATE", 5.5, 0.05, 50)
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(p.id, ph, 0)
+  let w = pot(m, "wait", "WAIT", 300, "ms", 1, 5000)
+  let f = pot(m, "fade", "FADE", 500, "ms", 1, 10000)
+  design.dial id=w name="v" unit="ms" low=1 high=5000 kind="knob"
+  design.dial id=f name="v" unit="ms" low=1 high=10000 kind="knob"
+  let d = pot(m, "depth", "DEPTH", 0.03, "%", 0, 100)
+  capped(d, "v", "md", "yellow")
+  let ws = node(m, "ws", "Cx", {}, {}, {})
+  let fs = node(m, "fs", "Cx", {}, {}, {})
+  set(ws, "b", 0.001)
+  set(fs, "b", 0.001)
+  wire(w, ws, 0)
+  wire(f, fs, 0)
+  let hold = node(m, "hold", "FUNC", {}, {}, {})
+  let come = node(m, "come", "FUNC", {}, {out: "FADE"}, {})
+  set(hold, "mode", 2)
+  set(hold, "fall", 0.002)
+  set(come, "mode", 2)
+  set(come, "fall", 0.05)
+  wire(g, hold, 0)
+  wire(ws, hold, 1)
+  wire(two(m, "due", "GREATER", hold, steady(m, "most", 0.995)), come, 0)
+  wire(fs, come, 1)
+  let amt = two(m, "amt", "MULT", come, d)
+  let j = {gate: jack(g, 0), ratecv: p.cv, fade: jack(come, 0)}
+  for q in [["SINE", "sine(A)"], ["TRI", "1 - abs(A * 4 - 2)"]]
+    let x = of1(m, lower(q[0]) + "w", q[1], ph)
+    let o = node(m, lower(q[0]), "MULT", {}, {out: q[0]}, {})
+    wire(x, o, 0)
+    wire(amt, o, 1)
+    j[lower(q[0])] = jack(o, 0)
+  end
+  return j
+end

@@ -1,0 +1,41 @@
+# CANON: a tune by chance handed down three oscillators, each a beat behind the last, through a filter that changes its kind.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-canon.spl
+# @icon T_OSC
+# @title Canon
+# @about One tune by chance, three voices a step apart, a chorus made of buckets.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("CANON", 3, 104)
+let q = chordfinder(r, "CHORD FINDER")
+let h = handdown(r, "HAND DOWN")
+let o1 = oscillator(r, "OSCILLATOR 1", 1)
+let o2 = oscillator(r, "OSCILLATOR 2", 1)
+let o3 = oscillator(r, "OSCILLATOR 3", 0.5)
+row(r)
+let c = clocks(r, "CLOCK")
+let d = divider(r, "DIVIDER")
+let g = lowpassgate(r, "LOW PASS GATE")
+let x = mixer4(r, "MIXER")
+let l = lfo4(r, "LFO")
+let f = polemixer(r, "POLE MIXER")
+row(r)
+let b = buckets(r, "BUCKETS")
+let s = springs(r, "SPRINGS")
+let y = output2(r, "OUTPUT")
+cords([[c.clock, q.clock], [c.clock, h.clock], [c.clock, d.clock], [q.dice, h.input], [h.out1, o1.voct], [h.out2, o2.voct], [h.out3, o3.voct]])
+cords([[o1.tri, g.in1], [c.clock, g.cv1], [o2.saw, g.in2], [d.out1, g.cv2], [g.out1, x.in1], [g.out2, x.in2], [o3.tri, x.in3]])
+cords([[x.out, f.input], [l.sine, f.morph], [f.out, b.input], [b.out, s.input], [s.out, y.in1]])
+turn("LFO", "hz", "hz", 0.11)
+turn("DIVIDER", "form", "v", 1)
+turn("MIXER", "g3", "amt", 0.4)
+turn("POLE MIXER", "cut", "v", 9)
+turn("POLE MIXER", "f", "one", 0)
+turn("POLE MIXER", "f", "two", 5)
+turn("LOW PASS GATE", "g1", "fall", 300)
+turn("LOW PASS GATE", "g2", "fall", 700)
+
+play(r, 900)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 53, l: 16, v: 104}]
+say "CANON: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -1698,6 +1698,13 @@
    "icon": "T_OSC"
   },
   {
+   "id": "eurorack-canon",
+   "name": "CANON",
+   "path": "spl/racks/eurorack-canon.spl",
+   "about": "One tune by chance, three voices a step apart, a chorus made of buckets.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "eurorack-choir",
    "name": "MOUTHS",
    "path": "spl/racks/eurorack-choir.spl",
@@ -1723,6 +1730,13 @@
    "name": "EMPTY CASE",
    "path": "spl/racks/eurorack-empty.spl",
    "about": "The key, an oscillator to hear, the way out, and three empty rows.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "eurorack-endless",
+   "name": "STAIRCASE",
+   "path": "spl/racks/eurorack-endless.spl",
+   "about": "A tone that climbs for ever, through three moving peaks and a ringing phaser.",
    "icon": "T_OSC"
   },
   {

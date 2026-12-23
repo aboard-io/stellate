@@ -190,27 +190,49 @@ def driver(r, name)
 end
 
 # @module EURO CRUSHER
-# Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. CV moves the rate in octaves.
+# Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. CV moves the rate in
+# octaves; BITS CV takes away or adds eight.
 def crusher(r, name)
   let m = unit(r, name, "SHAPE", 22, 25, 15, "#22304a")
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let p = pace(m, "RATE", 6000, 100, 16000)
   let w = node(m, "w", "RAMP", {}, {}, {})
   let s = node(m, "s", "SH", {}, {}, {})
+  let bits = pot(m, "bits", "BITS", 16, "", 1, 16)
+  design.dial id=bits name="v" unit="" low=1 high=16 whole=true
+  capped(bits, "v", "md", "orange")
+  let bc = node(m, "bc", "CONTROL", {in: "BITS CV"}, {}, {})
+  let by = node(m, "by", "Cx", {}, {}, {})
+  set(by, "b", 8)
+  wire(bc, by, 0)
+  let less = node(m, "less", "C+", {}, {}, {})
+  set(less, "b", -1)
+  wire(two(m, "bs", "C+", bits, by), less, 0)
+  let steps = octaves(m, "steps", less)
+  let one = node(m, "one", "C/", {}, {}, {})
+  wire(steps, one, 1)
+  let up = node(m, "gup", "GAIN", {}, {}, {})
+  let near = node(m, "near", "ROUND", {}, {}, {})
+  let dn = node(m, "gdn", "GAIN", {}, {}, {})
   let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "BLEND"})
   dialed(mix, "x", 1, "%", 0, 100)
   capped(mix, "x", "sm", "pale")
   wire(p.id, w, 0)
   wire(i, s, 0)
   wire(w, s, 1)
+  wire(s, up, 0)
+  wire(steps, up, 1)
+  wire(up, near, 0)
+  wire(near, dn, 0)
+  wire(one, dn, 1)
   wire(i, mix, 0)
-  wire(s, mix, 1)
-  return {input: jack(i, 0), ratecv: p.cv, out: jack(mix, 0)}
+  wire(dn, mix, 1)
+  return {input: jack(i, 0), ratecv: p.cv, bitscv: jack(bc, 0), out: jack(mix, 0)}
 end
 
 # @module EURO PHASER
-# Six all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach
-# in octaves; CV moves it too.
+# Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its
+# reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.
 def phaser(r, name)
   let m = unit(r, name, "SHAPE", 28, 50, 40, "#6b4fa0")
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
@@ -228,20 +250,21 @@ def phaser(r, name)
   wire(lc, dep, 0)
   let c = octin(m, "cv", "CV", "CV AMT", 1)
   let f = two(m, "fq", "Cx", hz, octaves(m, "up", two(m, "su", "C+", dep, c.amt)))
-  let prev = i
-  for k in range(6)
-    let a = node(m, "a" + str(k + 1), "ALLPASS", {}, {}, {})
-    set(a, "q", 0.5)
-    wire(prev, a, 0)
-    wire(f, a, 1)
-    prev = a
-  end
+  let fb = pot(m, "fb", "FEEDBACK", 0.3, "%", -98, 98)
+  capped(fb, "v", "md", "red")
+  let fc = att(m, "fc", "FB CV", "FB AMT", 0.5)
+  let prev = node(m, "p", "PHASER", {}, {out: "WET"}, {stages: "STAGES", spread: "SPREAD"})
+  dialed(prev, "stages", 1, "4/6/8/12", 0, 3)
+  dialed(prev, "spread", 0, "oct", 0, 3)
+  wire(i, prev, 0)
+  wire(f, prev, 1)
+  wire(two(m, "fs", "ADD", fb, fc), prev, 2)
   let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "BLEND"})
   dialed(mix, "x", 0.5, "%", 0, 100)
   capped(mix, "x", "sm", "pale")
   wire(i, mix, 0)
   wire(prev, mix, 1)
-  return {input: jack(i, 0), cv: jack(c.id, 0), out: jack(mix, 0)}
+  return {input: jack(i, 0), cv: jack(c.id, 0), fbcv: jack(fc, 0), wet: jack(prev, 0), out: jack(mix, 0)}
 end
 
 # @module EURO THREE BANDS

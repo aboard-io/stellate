@@ -114,3 +114,7 @@
     { "BPICK", K_B, K_B, K_K, 3, false, true, 1, 63, 4 },     // d = K b + the stage of a (BSTEP's); imm: stages - 1 + 16 glide to the next. Or a gate: 32 + s while a is in stage s, 48 the first half of each
     { "BRECV", K_B, K_NONE, K_NONE, 2, false, true, 0, 7, 4 },      // d = the rack's input imm, from the patch it is a slot of
     { "BSEND", K_NONE, K_B, K_NONE, 2, false, true, 0, 7, 4 },      // a to the rack's output imm
+    { "BPOLES", K_B, K_B, K_KW, 104, false, true, 6, 262143, 4 },  // d = a through the ladder, its four stages and what goes into them mixed; K b.. as BLADDER's; imm: Hz + 16 resonance + 256 morph (blocks) + 4096 mixture (0..7) + 32768 the other (0..7), MORPH from one to the other
+    { "BPHASER", K_B, K_B, K_KW, 60, false, true, 14, 1023, 4 },  // d = a through 4, 6, 8 or 12 all-pass stages, fed back; K b.. their twelve states, the last sample out, the second half's Hz times; imm: Hz + 16 feedback (blocks) + 256 (0..3)
+    { "BRING", K_B, K_B, K_KW, 40, false, true, 12, 255, 4 },     // d = a, 1 / Hz ago, from a short line of the machine's own; K b.. loop low-pass, high-pass (2), the taps' sum, a spare, tone, six taps; imm: Hz + 16 feedback (blocks)
+    { "BCHASE", K_B, K_B, K_KW, 24, false, true, 9, 63, 4 },      // d = a saw that chases a's pitch; K b.. place, error, detector, a's side, its own side, its square, lag, octaves, times; imm: Hz (block) + 16 detector (0..2)
