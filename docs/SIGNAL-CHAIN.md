@@ -198,7 +198,7 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
   samples late, and made a 24 dB hole at 6 kHz; the shorter curve costs 35 dB of cleanness nobody can hear (-70 dB).
 - **A lane or fader moves once a block.** Between blocks it glides, so there is no zip (-120 dB), but a fast move in blocks
   of 128 is not the same as in 32 (-34 dB). Live and export both use 128, so they agree.
-- **SMART MIX leaves some parts covered**: about one in twelve, mostly pads and guitars, no fewer than before it listened. BUILD still mixes by the notes, for speed.
+- **SMART MIX ends loud, bass-heavy genres up to 2 LU quiet**, at the limiter. BUILD still mixes by the notes, for speed.
 
 ## Not measured
 

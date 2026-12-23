@@ -79,22 +79,22 @@ right, covered each other. And it counted a part that never plays as buried.
     build/s88smartmix                                                           # 40 s, one song, in ctest
     node tests/browser/run.mjs studio-balance                                   # 25 s, the button
 
-The limits were written down before the ear was built. Two sets of songs, one a genre: 43 (191 parts), seen while it was
-built, and 40 (181 parts) with another seed and, but for four, other genres, run once, after the code was finished:
+The limits were written down before the code they judge. Three sets of songs, one song a genre, each with its own seed. The first
+(43) was seen while this was built. The last (47, all but 7 of other genres) was run once, when it was finished:
 
-| measured on the finished song | limit | by ear, 43 | by ear, the fresh 40 | by the notes, the fresh 40 |
+| measured on the finished song | limit | by ear, first set | by ear, last set | by the notes, last set |
 |---|---|---|---|---|
-| how far a part lands from its place, 95 in 100 | 1 LU | 0.60 | 0.57 | 6.23 |
-| the same, the middle part | | 0.08 | 0.09 | 1.46 |
-| the worst part | | 1.50 | 3.10 | 11.37 |
-| faders thrown at random first: how far the balance ends from where it did, 95 in 100 | 0.5 LU | 0.02 | 0.07 | 2.14 |
+| how far a part lands from its place, 95 in 100 | 1 LU | 0.60 | 0.58 | 5.49 |
+| the same, the worst part | | 1.50 | 0.77 | 12.92 |
+| faders thrown at random first: how far the balance ends from where it did, 95 in 100 | 0.5 LU | 0.02 | 0.02 | 2.14 (a middle set of 40) |
 | run a second time: how far it moves, 95 in 100 | 0.5 LU | 0.10 | 0.10 | 0.00 |
-| the whole mix from its target, 95 in 100 | 1 LU, for 90 in 100 | 0.90 | 0.87 | 3.34 |
-| parts lost under the others | no more than by the notes | 11 (notes 14, as made 13) | 18 | 18 (as made 15) |
+| the whole mix from its target, 90 in 100 | 1 LU | 0.88 | 0.99 | over 3 at 95 in 100 |
+| parts lost under the others | half of what they are with nothing let through | 0 of 184 (2) | 1 of 197 (5) | 7 (as made 5) |
+| how clearly singers and leads come through, the middle one | no less than with nothing let through | 0.38 (0.38) | 0.39 (0.39) | 0.42 |
 
-The last line is the weak one. The levels are right and as many parts are covered as before, most of them pads and guitars. Two
-parts with one sound in one register cover each other at any fader setting; that is for the arrangement, or the EQ, which
-still works from the notes.
+In brackets: by ear with nothing let through. Singers and leads were a little clearer by the notes, which had them louder than it
+knew. The weakest line is the whole mix: loud genres with a deep bass (dubstep, trap, at -9 LUFS) end up to 2 LU quiet, because
+the limiter gives less back for each decibel in. It is not pushed further.
 
 ## What it does not know
 
