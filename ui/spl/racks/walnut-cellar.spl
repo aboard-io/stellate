@@ -1,0 +1,12 @@
+# WALNUT CELLAR: one triangle at 32', turned up until the ladder rounds it. Long notes, and little else.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-cellar.spl
+# @icon T_OSC
+# @title Walnut Cellar
+# @about One low triangle, for under everything else.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT CELLAR"), {range1: 1, wave1: 0, vol1: 1, vol2: 0, vol3: 0, cutoff: 180, emphasis: 0, contour: 0, keys: 0, loud_attack: 0.012, loud_decay: 3, loud_sustain: 1, glide: 0.14, let_go: 0})
+patch.value key="gain" value=-3.60
+pattern.len value=16
+note.add notes=acid(55, "0 - - - - - 0 - 3/ - - - -2/ - - -")

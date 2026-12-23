@@ -1,0 +1,13 @@
+# WALNUT MOLASSES: three saws, one of them at 32', about ten cents either side. Everything is late: the filter, the
+# loudness and the glide.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-molasses.spl
+# @icon T_OSC
+# @title Walnut Molasses
+# @about A thick bass that takes its time.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT MOLASSES"), {range1: 2, wave1: 2, range2: 2, wave2: 2, freq2: 0.13, range3: 1, wave3: 2, freq3: -0.09, vol1: 0.9, vol2: 0.9, vol3: 0.9, cutoff: 130, emphasis: 0.18, contour: 0.32, keys: 1, attack: 0.45, decay: 2.2, sustain: 0.35, loud_attack: 0.06, loud_decay: 3, loud_sustain: 1, let_go: 1, glide: 0.36})
+patch.value key="gain" value=-4.20
+pattern.len value=32
+note.add notes=acid(41, "0 - - - - - - - 3 - - - - - 5 - 0 - - - - - - - -4 - - - -2 - - -")

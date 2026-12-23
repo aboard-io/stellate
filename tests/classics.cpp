@@ -6,6 +6,7 @@
 #include "../src/stellate88/Model.h"
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <cstring>
 #include <functional>
@@ -151,20 +152,53 @@ double t20(const Wave& x, double w = .010) {
 double cycle(const Wave& x, int n) { double last = -1; for (size_t i = 1; i < x.size(); ++i) if (x[i - 1] < 0 && x[i] >= 0) { const double at = double(i) - x[i] / (x[i] - x[i - 1]); if (last >= 0 && n-- == 0) return SR / (at - last); last = at; } return 0; }
 double share(const Wave& x, double lo, double hi) { double in = 0, all = 0; for (double f = 60; f < 20000; f *= 1.012) { const double t = tone(x, 0, std::min(1., double(x.size()) / SR), f), e = t * t * f; all += e; if (f >= lo && f < hi) in += e; } return in / all; }
 void near(const char* what, double got, double want, double part, const char* from) { char w[96]; std::snprintf(w, sizeof w, "%g within %g%%: %s", want, part * 100, from); check(std::fabs(got - want) <= part * want, what, got, w); }
-double otaAt(double f, double w, double k, double room, double knee) { // its gain at f, a small sound
-    analog::OtaFilter L; const double r = 2 * SR, g = std::tan(PI * w / r); double c = 0, s = 0; const int n = int(r * std::max(.25, 40 / f));
-    for (int i = 0; i < 2 * n; ++i) { const double t = 2 * PI * f * i / r, y = L.run(1e-3 * std::sin(t), g, k, room, knee, 0); if (i >= n) { c += y * std::cos(t); s += y * std::sin(t); } }
-    return 2 * std::hypot(c, s) / n / 1e-3;
+constexpr analog::Chip PLAIN = { 1.9, 0, 1e9, 1e9, .9, 0, 0 };
+double chipAt(double f, double w, double k, const analog::Chip& chip, const analog::Shape& mix, double amp = 1e-3) { // its gain at f, a small sound
+    analog::FilterChip L; const double r = 2 * SR, g = std::tan(PI * w / r); double c = 0, s = 0; const int n = int(r * std::max(.25, 40 / f));
+    for (int i = 0; i < 2 * n; ++i) { const double t = 2 * PI * f * i / r, y = L.run(amp * std::sin(t), g, k, chip, mix); if (i >= n) { c += y * std::cos(t); s += y * std::sin(t); } }
+    return 2 * std::hypot(c, s) / n / amp;
+}
+double chipSings(const analog::Chip& chip, double w, int mode = 0) {
+    double lo = 2, hi = 12;
+    for (int i = 0; i < 14; ++i) { const double k = (lo + hi) / 2; analog::FilterChip L; const double g = std::tan(PI * w / (2 * SR)); double a = 0, b = 0; const int n = int(SR); for (int j = 0; j < 4 * n; ++j) { const double y = std::fabs(L.run(j == 0 ? .01 : 0, g, k, chip, analog::POLES[mode])); if (j >= n && j < 2 * n) a = std::max(a, y); if (j >= 3 * n) b = std::max(b, y); } (b > a * .98 && b > 1e-7 ? hi : lo) = k; }
+    return lo;
+}
+// how much of harmonic N there is in what a chip makes of a sine of AMP two octaves under its corner, dB
+double chipBends(const analog::Chip& chip, double amp, int n) {
+    analog::FilterChip L; const double r = 2 * SR, f = 1000, g = std::tan(PI * 4000 / r); const int m = int(r / 2); double c[2] = {}, s[2] = {};
+    for (int i = 0; i < 2 * m; ++i) { const double t = 2 * PI * f * i / r, y = L.run(amp * std::sin(t), g, 0, chip, analog::POLES[0]); if (i >= m) for (int q = 0; q < 2; ++q) { const double u = t * (q ? n : 1); c[q] += y * std::cos(u); s[q] += y * std::sin(u); } }
+    return db(std::hypot(c[1], s[1]) / std::hypot(c[0], s[0]));
+}
+void chips() {
+    using cx = std::complex<double>; const char* NAME[15] = { "low 24", "low 18", "low 12", "low 6", "high 18", "high 12", "high 6", "band 12", "band 6", "notch", "phase", "high 12 low 6", "high 18 low 6", "notch low 6", "phase low 6" };
+    const auto want = [](int m, cx p) -> cx { const cx h = 1. - p, a = 2. * p - 1.; switch (m) { case 0: return p * p * p * p; case 1: return p * p * p; case 2: return p * p; case 3: return p; case 4: return h * h * h; case 5: return h * h; case 6: return h; case 7: return 4. * p * p * h * h; case 8: return 2. * p * h; case 9: return p * p + h * h; case 10: return (1. - a * a * a) / 2.; case 11: return h * h * p; case 12: return h * h * h * p; case 13: return (p * p + h * h) * p; default: return (1. - a * a * a) / 2. * p; } };
+    double worst = 0; int which = 0;
+    for (int m = 0; m < 15; ++m) for (double f : { 125., 500., 1000., 1732., 4000., 9000. }) { const double wa = std::tan(PI * f / (2 * SR)) / std::tan(PI * 1000 / (2 * SR)), got = chipAt(f, 1000, 0, PLAIN, analog::POLES[m]), is = std::abs(want(m, 1. / cx(1, wa))), e = std::fabs(got - is); if (e > worst) { worst = e; which = m; } }
+    check(worst < .012, (std::string("chip, fifteen shapes against their own equations, the worst: ") + NAME[which]).c_str(), worst, "0, but for the first stage, out of the way and not gone");
+    check(std::fabs(chipSings(PLAIN, 1000, 4) - 8) < .3, "chip, the gain three poles sing at", chipSings(PLAIN, 1000, 4), "8");
+    { const double a = chipAt(20, 1000, 0, analog::CHIP_POLES, analog::POLES[0]), b = chipAt(20, 1000, 3.8, analog::CHIP_POLES, analog::POLES[0]); check(std::fabs(db(b / a)) < .2, "chip, twelve, what the resonance takes from its bottom, dB", db(b / a), "none: the datasheet's"); }
+    for (const auto& q : { std::pair<const char*, const analog::Chip*>{ "clean", &analog::CHIP_CLEAN }, { "round", &analog::CHIP_ROUND }, { "twelve", &analog::CHIP_POLES } }) {
+        const double k = chipSings(*q.second, 1000); check(k > 3.95 && k < 4.35, (std::string("chip, ") + q.first + ", the loop gain it sings at").c_str(), k, "4, and a little more as it leans");
+        std::printf("     %s: at half full level its 2nd harmonic is %.1f dB, its 3rd %.1f\n", q.first, chipBends(*q.second, 1, 2), chipBends(*q.second, 1, 3));
+    }
+    check(chipBends(analog::CHIP_ROUND, 1, 3) > chipBends(analog::CHIP_CLEAN, 1, 3) + 6, "chip, the older bends more than the later, dB", chipBends(analog::CHIP_ROUND, 1, 3) - chipBends(analog::CHIP_CLEAN, 1, 3), "over 6");
+    // the two-pole: low, notch and high from one set of integrators, and never singing
+    const auto two = [](double f, double damp, double what, double amp = 1e-3) { analog::StateFilter L; const double r = 2 * SR, g = std::tan(PI * 1000 / r); double c = 0, s = 0; const int n = int(r * .25); for (int i = 0; i < 2 * n; ++i) { const double t = 2 * PI * f * i / r; L.run(amp * std::sin(t), g, damp); const double y = what > 1 ? L.band : L.at(what); if (i >= n) { c += y * std::cos(t); s += y * std::sin(t); } } return 2 * std::hypot(c, s) / n / amp; };
+    check(std::fabs(db(two(8000, 1.4142, 0) / two(4000, 1.4142, 0)) + 12.3) < .8, "two-pole, low, from two to three octaves up, dB", db(two(8000, 1.4142, 0) / two(4000, 1.4142, 0)), "-12, and the rate's own warp");
+    check(std::fabs(db(two(125, 1.4142, 1) / two(250, 1.4142, 1)) + 12) < .3, "two-pole, high, two to three octaves down, dB", db(two(125, 1.4142, 1) / two(250, 1.4142, 1)), "-12");
+    check(db(two(1000, 1.4142, .5)) < -50, "two-pole, the notch at its middle, dB", db(two(1000, 1.4142, .5)), "none left");
+    { const double top = analog::StateFilter::damping(1), small = db(two(1000, top, 2, 1e-4)), loud = db(two(1000, top, 2, 1)); check(small > 35 && loud < small - 12, "two-pole, its sharpest peak falls when it is played loud, by dB", small - loud, "over 12: the diodes, and then the rails"); }
+    for (double w : { 1., .75, .5, .25, .1 }) { const double want = 1 / (w / (.33 + .5 * w * (1 - w))), got = 1 / (analog::StateFilter::damping(1 - w) - .012); check(std::fabs(got / want - 1) < .01, "two-pole, Q down its knob", got, w == 1 ? ".33" : w == .75 ? ".57" : w == .5 ? ".91" : w == .25 ? "1.7" : "3.75"); }
+    { analog::StateFilter L; double b = 0; const double g = std::tan(PI * 1000 / (2 * SR)); for (int i = 0; i < int(2 * SR); ++i) { L.run(i == 0 ? 1 : 0, g, analog::StateFilter::damping(1)); if (i > int(1.9 * SR)) b = std::max(b, std::fabs(L.band)); } check(b < 1e-4, "two-pole, two seconds after a knock at its sharpest", b, "silent: it does not sing"); }
 }
 void quintet() {
     using M = std::map<std::string, float>;
-    double off = 0; for (double f : { 100., 500., 1000., 2000., 4000., 8000. }) { const double wa = std::tan(PI * f / (2 * SR)) / std::tan(PI * 1000 / (2 * SR)); off = std::max(off, std::fabs(db(otaAt(f, 1000, 0, 1.9, .9)) + 40 * std::log10(1 + wa * wa))); }
+    double off = 0; for (double f : { 100., 500., 1000., 2000., 4000., 8000. }) { const double wa = std::tan(PI * f / (2 * SR)) / std::tan(PI * 1000 / (2 * SR)); off = std::max(off, std::fabs(db(chipAt(f, 1000, 0, PLAIN, analog::POLES[0])) + 40 * std::log10(1 + wa * wa))); }
     check(off < .3, "quintet filter, worst error against four equal poles, dB", off, "0; 24 dB an octave");
-    { double lo = 2, hi = 8; for (int i = 0; i < 14; ++i) { const double k = (lo + hi) / 2; analog::OtaFilter L; const double g = std::tan(PI * 1000 / (2 * SR)); double a = 0, b = 0; const int n = int(SR); for (int j = 0; j < 4 * n; ++j) { const double y = std::fabs(L.run(j == 0 ? .01 : 0, g, k, 1.9, .9, 0)); if (j >= n && j < 2 * n) a = std::max(a, y); if (j >= 3 * n) b = std::max(b, y); } (b > a * .98 && b > 1e-7 ? hi : lo) = k; }
-      check(std::fabs(lo - 4) < .1, "quintet filter, the loop gain it sings at", lo, "4: four stages, 45 degrees each"); }
-    check(std::fabs(db(otaAt(20, 1000, 4 * .98, 1.9, .9)) + 13.9) < .5, "quintet filter alone, the bottom it loses at the edge of singing, dB", db(otaAt(20, 1000, 4 * .98, 1.9, .9)), "-14: the chip's");
-    const M sing = { { "mix_a", 0 }, { "mix_b", 0 }, { "env_amount", 0 }, { "cutoff", 440 }, { "follow", 2 }, { "resonance", 1 }, { "loud_sustain", 1 }, { "spread", 0 }, { "volume", 1 } };
-    for (int old = 0; old < 2; ++old) { M s = sing; s["old"] = float(old); const double a = loudest(play("quintet", s, { { 0, 2, 261.63 } }, 2), 1, 2, 350, 560), b = loudest(play("quintet", s, { { 0, 2, 261.63 * 4 } }, 2), 1, 2, 1400, 2200); check(std::fabs(1200 * std::log2(a / 440)) < 90, old ? "quintet older filter sings at, Hz" : "quintet later filter sings at, Hz", a, "440"); check(std::fabs(std::log2(b / a) - 2) < .07, "quintet, two octaves of keys move it, octaves", std::log2(b / a), "2"); }
+    check(std::fabs(chipSings(PLAIN, 1000) - 4) < .1, "quintet filter, the loop gain it sings at", chipSings(PLAIN, 1000), "4: four stages, 45 degrees each");
+    check(std::fabs(db(chipAt(20, 1000, 4 * .98, PLAIN, analog::POLES[0])) + 13.9) < .5, "quintet filter alone, the bottom it loses at the edge of singing, dB", db(chipAt(20, 1000, 4 * .98, PLAIN, analog::POLES[0])), "-14: the chip's");
+    const M sing = { { "mix_a", 0 }, { "mix_b", 0 }, { "env_amount", 0 }, { "cutoff", 440 }, { "follow", 2 }, { "resonance", 1 }, { "loud_sustain", 1 }, { "spread", 0 }, { "wide", 0 }, { "volume", 1 } };
+    for (int old = 0; old < 2; ++old) { M s = sing; s["chip"] = float(old); const double a = loudest(play("quintet", s, { { 0, 2, 261.63 } }, 2), 1, 2, 350, 560), b = loudest(play("quintet", s, { { 0, 2, 261.63 * 4 } }, 2), 1, 2, 1400, 2200); check(std::fabs(1200 * std::log2(a / 440)) < 90, old ? "quintet older filter sings at, Hz" : "quintet later filter sings at, Hz", a, "440"); check(std::fabs(std::log2(b / a) - 2) < .07, "quintet, two octaves of keys move it, octaves", std::log2(b / a), "2"); }
     { double least = 99, most = 0; for (int v = 0; v < 5; ++v) { double at = 99; for (double e = .6; e <= 1.001; e += .02) { M s = sing; s["resonance"] = float(e); s["spread"] = 1; const Wave x = play("quintet", s, { { 0, 5, 261.63 } }, 5, {}, 0, v); if (rms(x, 4, 5) > .02) { at = e * 10; break; } } least = std::min(least, at); most = std::max(most, at); }
       check(least >= 6.9 && most <= 9.5, "quintet, five voices at their most unlike: the last sings at", most, "all from 7 to 9.5: the service manual's limits"); check(most - least <= 1.5, "quintet, and the first and last apart by, marks", most - least, "1.5 at most"); }
     const M open = { { "cutoff", 24000 }, { "resonance", 0 }, { "env_amount", 0 }, { "follow", 0 }, { "loud_sustain", 1 }, { "loud_attack", .001f }, { "mix_a", .5f }, { "mix_b", 0 }, { "spread", 0 }, { "volume", .7f } };
@@ -181,7 +215,7 @@ void quintet() {
       check(bright(b) > 1.3 * bright(a), "quintet, POLY-MOD from B at 220 Hz: brighter by", bright(b) / bright(a), "over 1.3"); }
     { M s = open; s["mix_a"] = 0; s["resonance"] = 1; s["cutoff"] = 300; s["poly_env"] = .5f; s["poly_filter"] = 1; s["attack"] = .001f; s["decay"] = 30; s["sustain"] = 1; const double f = loudest(play("quintet", s, { { 0, 2, 220 } }, 2), 1, 2, 1200, 2400); check(std::fabs(std::log2(f / 300) - 2.5) < .1, "quintet, half of POLY-MOD's envelope moves the filter by octaves", std::log2(f / 300), "2.5: chosen, five at the top"); }
     { M s = open; s["lfo"] = 6; s["wheel"] = 1; double t[2]; for (int v = 0; v < 2; ++v) { const Wave x = play("quintet", s, { { .1 + .137 * v, 2, 440 } }, 2, {}, 0, v); double best = 0, at = 0; for (double q = 1; q < 1.166; q += .002) { const double p = tone(x, q, q + .03, 440 * std::exp2(.69)); if (p > best) { best = p; at = q; } } t[v] = at; } const double d = std::fabs(t[0] - t[1]); check(std::min(d, 1 / 6. - d) < .008, "quintet, two voices struck apart, their vibratos apart by s", std::min(d, 1 / 6. - d), "0: one LFO"); }
-    for (float res : { 0.f, .5f, .9f }) for (int old = 0; old < 2; ++old) { M s = { { "resonance", res }, { "old", float(old) }, { "volume", 1 }, { "mix_a", 1 }, { "mix_b", 1 } }; const Wave y = play("quintet", s, { { 0, .5, 65.4 } }, .5); std::printf("     res %.1f old %d: peak %.3f rms %.3f\n", res, old, peak(y, 0, .5), rms(y, 0, .3)); }
+    for (float res : { 0.f, .5f, .9f }) for (int old = 0; old < 2; ++old) { M s = { { "resonance", res }, { "chip", float(old) }, { "volume", 1 }, { "mix_a", 1 }, { "mix_b", 1 } }; const Wave y = play("quintet", s, { { 0, .5, 65.4 } }, .5); std::printf("     res %.1f old %d: peak %.3f rms %.3f\n", res, old, peak(y, 0, .5), rms(y, 0, .3)); }
 }
 // the machine in two cases, with cords (from an output to a jack, a sample late), and one output listened to, in volts
 Wave wired(std::map<std::string, float> set, const std::vector<std::pair<const char*, const char*>>& cords, const std::vector<Hit>& hits, double secs, const char* hear = "left", double* ms = nullptr) {
@@ -221,6 +255,24 @@ void fieldcase() {
     { const Wave x = wired({ { "spring_l", 1 }, { "attack", .001f }, { "rise", .001f }, { "fall", .003f } }, {}, { { 0, .02, 523.25 } }, 5, "springs"); double t = .1; const double top = rms(x, .08, .2); while (t < 4.9 && rms(x, t, t + .05) > top * .1) t += .02; std::printf("     springs: to a tenth in %.2f s, %.2f V\n", t, top); check(t > .4 && t < 3 && rms(x, 4.5, 5) < .01 * top, "fieldcase, the springs die away, to a tenth in s", t, "none published"); }
     { const Wave x = wired({}, {}, { { 0, .5, 130.8 } }, 1.5); std::printf("     as it stands: peak %.2f rms %.2f V\n", peak(x, 0, .5), rms(x, 0, .4)); check(rms(x, 1.4, 1.5) < .05, "fieldcase, wired as it stands it plays a key and stops", rms(x, 0, .4), "and stops"); }
 }
+void orrery() {
+    using M = std::map<std::string, float>; const M open = { { "saw2", 0 }, { "vol2", 0 }, { "vol1", 1 }, { "cutoff", 24000 }, { "resonance", 0 }, { "env_cut", 0 }, { "env2_sustain", 1 }, { "env2_attack", .001f }, { "spread", 0 }, { "wide", 0 }, { "volume", 1 }, { "follow", 0 }, { "touch", 0 } };
+    const auto with = [&](M a) { for (const auto& q : open) a.insert(q); return a; };
+    { const Wave x = play("orrery", with({ { "vol1", 0 }, { "resonance", 1 }, { "cutoff", 440 }, { "follow", 1 }, { "noise", .02f } }), { { 0, 2, 261.63 } }, 2), y = play("orrery", with({ { "vol1", 0 }, { "resonance", 1 }, { "cutoff", 440 }, { "follow", 1 }, { "noise", .02f } }), { { 0, 2, 1046.5 } }, 2); const double a = loudest(x, 1, 2, 350, 560), b = loudest(y, 1, 2, 1400, 2200); check(std::fabs(1200 * std::log2(a / 440)) < 60, "orrery, the filter sings at, Hz", a, "440"); check(std::fabs(std::log2(b / a) - 2) < .06, "orrery, and two octaves of keys move it, octaves", std::log2(b / a), "2"); }
+    { const Wave x = play("orrery", with({}), { { 0, 1.2, 2489 } }, 1.2); const double f = loudest(x, .2, 1.2, 2400, 2600); check(folded(x, .2, 1.2, f, 18000) < -60, "orrery, what folds back of a saw at 2489 Hz, dB", folded(x, .2, 1.2, f, 18000), "under -60"); check(std::fabs(1200 * std::log2(f / 2489)) < 5, "orrery, in tune, cents", 1200 * std::log2(f / 2489), "within 5"); }
+    { const Wave x = play("orrery", with({ { "env2_attack", 1 } }), { { 0, 2, 220 } }, 2); double t = 0; while (t < 1.9 && rms(x, t, t + .02) < .985 * rms(x, 1.7, 1.9)) t += .005; check(std::fabs(t - .95) < .06, "orrery, an attack of 1 s, s", t, ".95"); }
+    { const Wave x = play("orrery", with({ { "env2_delay", .5f } }), { { 0, 1, 220 } }, 1); check(peak(x, 0, .49) < .002 && peak(x, .52, .6) > .1, "orrery, a delay of half a second", peak(x, 0, .49), "silent until then"); }
+    { const Wave x = play("orrery", with({ { "env2_release", 1 }, { "env2_sustain", 1 } }), { { 0, .5, 220 } }, 2); check(std::fabs(db(rms(x, 1.4, 1.5) / rms(x, .3, .5)) + 33) < 4, "orrery, a release of 1 s, 0.95 s after it, dB", db(rms(x, 1.4, 1.5) / rms(x, .3, .5)), "-33: four time constants"); }
+    // a route: an LFO to the pitch, its depth from an envelope, its rate from another LFO
+    const auto wob = [&](const M& m, double a, double b) { const Wave x = play("orrery", with(m), { { 0, 3, 440 } }, 3); double lo = 1e9, hi = 0; for (double t = a; t < b; t += .01) { const double f = loudest(x, t, t + .03, 330, 590); lo = std::min(lo, f); hi = std::max(hi, f); } return 1200 * std::log2(hi / lo); };
+    { const double w = wob({ { "tri1", 1 }, { "saw1", 0 }, { "lfo1_rate", 2 }, { "m1_from", 6 }, { "m1_to", 1 }, { "m1_amount", .25f } }, 1, 2); check(std::fabs(w - 600) < 60, "orrery, a quarter of LFO 1 to the pitch, from end to end, cents", w, "600: the square of it, of four octaves either way"); }
+    { const M m = { { "tri1", 1 }, { "saw1", 0 }, { "lfo1_rate", 4 }, { "lfo1_depth", 0 }, { "m1_from", 6 }, { "m1_to", 1 }, { "m1_amount", .25f }, { "ramp1", 2 }, { "m2_from", 12 }, { "m2_to", 23 }, { "m2_amount", 1 } }; const double early = wob(m, .05, .35), late = wob(m, 2.2, 2.7); check(late > 400 && early < .1 * late, "orrery, a ramp to LFO 1's depth: the vibrato comes in late, cents after 2 s", late, "over 400, and a tenth of it at first"); }
+    { const M m = { { "wide", 0 }, { "m1_from", 1 }, { "m1_to", 14 }, { "m1_amount", 1 }, { "env1_sustain", 1 } }; const Wave l = play("orrery", with(m), { { 0, 1, 220 } }, 1, {}, 0), r = play("orrery", with(m), { { 0, 1, 220 } }, 1, {}, 1); check(rms(r, .5, 1) > 50 * rms(l, .5, 1), "orrery, envelope 1 to the pan: right over left", rms(r, .5, 1) / rms(l, .5, 1), "all of it on the right"); }
+    { const M m = { { "lfo2_rate", 1 }, { "m1_from", 7 }, { "m1_to", 13 }, { "m1_amount", 1 } }; double t[2]; for (int v = 0; v < 2; ++v) { const Wave x = play("orrery", with(m), { { .1 + .21 * v, 3, 220 } }, 3, {}, 0, v); double best = 0, at = 0; for (double q = 1.5; q < 2.5; q += .02) { const double p = rms(x, q, q + .02); if (p > best) { best = p; at = q; } } t[v] = at; } check(std::fabs(t[0] - t[1]) < .06, "orrery, two voices struck apart swell together, apart by s", std::fabs(t[0] - t[1]), "0: a free LFO is the machine's"); }
+    { const M m = { { "cutoff", 300 }, { "resonance", 1 }, { "vol1", 0 }, { "noise", .02f }, { "track1_1", 0 }, { "track1_2", 0 }, { "track1_3", 0 }, { "track1_4", 0 }, { "track1_5", 1 }, { "m1_from", 16 }, { "m1_to", 10 }, { "m1_amount", .5f } }; const double lo = loudest(play("orrery", with(m), { { 0, 2, 65.4 } }, 2), 1, 2, 200, 500), hi = loudest(play("orrery", with(m), { { 0, 2, 261.63 * 16 } }, 2), 1, 2, 300, 3000); check(std::fabs(lo - 300) < 20 && hi > 1.8 * lo, "orrery, a track flat to the middle and up from there: the filter four octaves up, over the bottom", hi / lo, "over 1.8"); }
+    { double least = 1e9; int which = 0; for (int f = 0; f < 19; ++f) { const Wave x = play("orrery", with({ { "shape", float(f) }, { "cutoff", 800 }, { "resonance", .3f } }), { { 0, .6, 220 } }, .6); const double r = rms(x, .2, .6); if (r < least) { least = r; which = f; } } check(least > .03, ("orrery, nineteen shapes all heard, the quietest: " + std::to_string(which)).c_str(), least, "over .03"); }
+    { const Wave a = play("orrery", with({ { "stack", 6 }, { "detune", .5f } }), { { 0, 1, 110 } }, 1); check(peak(a, 0, 1) < 1.6 && rms(a, .3, 1) > .1, "orrery, six circuits on one key, peak", peak(a, 0, 1), "under 1.6"); }
+}
 void boom() {
     const char* const R = "the maker's table";
     { const Wave x = drum(DR_KICK808); near("boom kick, its pitch in the fourth cycle, Hz", cycle(x, 3), 53, .1, "48 to 58 in the paper, 56 in the table"); check(cycle(x, 0) > cycle(x, 12), "boom kick, its pitch falls as it dies, Hz", cycle(x, 0) - cycle(x, 12), "over 0"); near("boom kick, decay in the middle, ms", t20(x), 300, .15, R); }
@@ -249,7 +301,7 @@ void club() {
 
 int main(int argc, char** argv) {
     const char* only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "fieldcase", fieldcase }, { "boom", boom }, { "club", club } };
+    const std::pair<const char*, void (*)()> all[] = { { "chips", chips }, { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "fieldcase", fieldcase }, { "orrery", orrery }, { "boom", boom }, { "club", club } };
     for (const auto& t : all) if (std::strstr(t.first, only)) t.second();
     std::printf(failures ? "%d FAILED\n" : "all as published\n", failures);
     return failures ? 1 : 0;

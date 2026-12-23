@@ -167,21 +167,70 @@ struct Spring {
     }
 };
 
-// ---- FOUR OTA STAGES in a row with the last fed back: each passes tanh of the difference across it, so what is bent is the
-// movement and not the level, and a slow sound stays clean where the ladder's would not. ROOM is how much each takes before
-// it bends; KNEE how soon the current coming round does; LEAN pushes each stage a little to one side, as a chip's do.
-// It rings at w and sings at a loop gain of 4
-struct OtaFilter {
-    double s[4] = {}, t[4] = { 1, 1, 1, 1 }, y3 = 0;
-    void reset() { *this = OtaFilter(); }
-    double run(double x, double g, double k, double room, double knee, double lean) {
-        double a = 0, c = 1, as[4], cs[4];
-        for (int i = 0; i < 4; ++i) { const double G = g * t[i], d = 1 / (1 + G); a = (s[i] + G * a) * d; c *= G * d; as[i] = a; cs[i] = c; }
-        const double kt = k * tanhOver(y3 * knee), y = (a + c * x) / (1 + c * kt), u = x - kt * y; double in = u;
-        for (int i = 0; i < 4; ++i) { const double v = as[i] + cs[i] * u; t[i] = tanhOver((in - v) / room + lean); s[i] = 2 * v - s[i]; in = v; }
-        return y3 = y;
+// ---- ONE FILTER CHIP that can be any of the old ones, or something between two of them (docs/CLASSICS.md). Four OTA stages
+// in a row, every one of them brought out, and the way back from the last through a cell of its own. Each stage passes tanh
+// of the difference across it, so what is bent is the movement and not the level. CHIP is what tells one maker's from another's:
+//   room    how much is across a stage before it bends;  lean  how far to one side, which is where even harmonics come from
+//   floor   how far a stage's output can go one way. Each stage turns its sound over, so the side changes at every one
+//   rail    how far it can go either way;  knee, askew  how the way back bends, and how far to one side
+//   keep    how much of the bottom is spared as the resonance rises: 1 is all of it (what goes back is the output less the input)
+// It rings at w and sings at a loop gain of 4.
+struct Chip { double room, lean, floor, rail, knee, askew, keep; };
+constexpr Chip CHIP_CLEAN = { 6, .02, 1e9, 5, 1.2, .06, .12 };       // the later five-voice's: clean until it clips, and then mostly a second harmonic
+constexpr Chip CHIP_ROUND = { 2.65, .01, .75, 1e9, 1.54, 0, 0 };     // the first one's: one volt and no further, and a way back that is squared off before that
+constexpr Chip CHIP_POLES = { 3.2, .02, 1e9, 4, .8, .02, 1 };        // the twelve-voice's: its bottom held whatever the resonance
+
+// The stages mixed give every other shape. With p one stage, low-passes are p^n, high-passes (1 - p)^n, and the others as
+// said. Eight sets of weights make fifteen of them, because the first stage can be moved up out of hearing: then the taps
+// after it are one pole fewer, and three poles are left in the loop, which ring higher and need twice the gain to sing
+constexpr int poleModes = 15;
+struct Shape { double mix[5]; bool first; };
+constexpr Shape POLES[poleModes] = {
+    { { 0, 0, 0, 0, 1 }, true }, { { 0, 0, 0, 0, 1 }, false }, { { 0, 0, 1, 0, 0 }, true }, { { 0, 0, 1, 0, 0 }, false }, // low, 24, 18, 12 and 6 dB an octave
+    { { 0, 1, -3, 3, -1 }, false }, { { 0, 1, -2, 1, 0 }, false }, { { 0, 1, -1, 0, 0 }, false },                        // high, 18, 12, 6
+    { { 0, 0, 4, -8, 4 }, true }, { { 0, 2, -2, 0, 0 }, true },                                                          // band, 12 a side and 6 (made as loud at the top as the rest)
+    { { 0, 1, -2, 2, 0 }, false }, { { 0, 1, -3, 6, -4 }, false },                                                       // notch; and three stages of phase with the sound itself
+    { { 0, 1, -2, 1, 0 }, true }, { { 0, 1, -3, 3, -1 }, true }, { { 0, 1, -2, 2, 0 }, true }, { { 0, 1, -3, 6, -4 }, true }, // high 12, high 18, notch and phase again, through the first stage
+};
+struct FilterChip {
+    double s[4] = {}, t[4] = { 1, 1, 1, 1 }, back = 0;
+    void reset() { *this = FilterChip(); }
+    double run(double x, double g, double k, const Chip& c, const Shape& to) {
+        double a = 0, b = 1, as[4], bs[4], gs[4] = { to.first ? g : std::min(1e3, 330 * g), g, g, g };
+        for (int i = 0; i < 4; ++i) { const double G = gs[i] * t[i], d = 1 / (1 + G); a = (s[i] + G * a) * d; b *= G * d; as[i] = a; bs[i] = b; }
+        const double kt = k * tanhOver(back * c.knee + c.askew), in0 = x * (1 + c.keep * kt), y = (a + b * in0) / (1 + b * kt), u = in0 - kt * y; double in = u, out = to.mix[0] * u, side = 1;
+        for (int i = 0; i < 4; ++i, side = -side) {
+            const double v = as[i] + bs[i] * u; t[i] = tanhOver((in - v) / c.room + c.lean); double n = 2 * v - s[i];
+            if (std::fabs(n) > c.rail) n = n > 0 ? c.rail + soft(n - c.rail) : soft(n + c.rail) - c.rail;
+            if (side * n < -c.floor) n = -side * (c.floor + .4 * soft((-side * n - c.floor) / .4)); // (it has no further to go that way)
+            s[i] = n; in = v; out += to.mix[i + 1] * v;
+        }
+        back = y; return out;
     }
     bool sane() { for (double& v : s) { if (!(std::fabs(v) < 1e4)) { reset(); return false; } if (std::fabs(v) < 1e-18) v = 0; } return true; }
+};
+
+// ---- THE STATE VARIABLE FILTER: two integrators in a ring, 12 dB an octave, whose low, middle and high are there at once. One
+// knob goes from the low through the notch, where there is as much of each, to the high. It is nearly clean, and never
+// sings: what limits its ringing is a pair of diodes from the middle, which let a little more of it go once it is loud, so a
+// loud sound rings less than a quiet one; and after them the amplifiers' own rails. (1 here is about three volts there)
+struct StateFilter {
+    static constexpr double ROOM = 7.9, RAIL = 4.3, DIODE = .16;
+    double lo = 0, md = 0, tl = 1, tm = 1, bent = 0, low = 0, band = 0, high = 0;
+    void reset() { *this = StateFilter(); }
+    // the resonance knob's own network, 0 to 1: a Q of a third, to as much as the parts allow
+    static double damping(double knob) { const double w = 1 - knob; return .012 + w / (.33 + .5 * w * knob); }
+    void run(double x, double g, double damp) {
+        const double r = damp + DIODE * bent, a = g * tm, b = g * tl;
+        // high = x - r band - low, band = md + a high, low = lo + b band
+        high = (x - (r + b) * md - lo) / (1 + a * (r + b)); band = md + a * high; low = lo + b * band;
+        tm = tanhOver(high / ROOM); tl = tanhOver(band / ROOM); md = stop(2 * band - md); lo = stop(2 * low - lo);
+        const double q = band * band * band * band; bent = q / (1 + q);
+    }
+    static double stop(double v) { return std::fabs(v) < RAIL ? v : v > 0 ? RAIL + soft(v - RAIL) : soft(v + RAIL) - RAIL; }
+    // what: 0 the low, .5 the notch, 1 the high
+    double at(double what) const { return low * (1 - what) + high * what; }
+    bool sane() { if (!(std::fabs(lo) < 1e4) || !(std::fabs(md) < 1e4)) { reset(); return false; } if (std::fabs(lo) < 1e-18) lo = 0; if (std::fabs(md) < 1e-18) md = 0; return true; }
 };
 
 // ---- a capacitor charged through a resistor toward more than it is let reach, then let down to where it is held. It is

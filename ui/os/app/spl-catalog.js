@@ -576,6 +576,7 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
+    "orrery",
     "quintet",
     "quintet-clang",
     "quintet-drawbar",
@@ -600,13 +601,45 @@ window.S88App.splFiles = {
     "silverfish-square",
     "silverfish-whistle",
     "walnut",
+    "walnut-banner",
+    "walnut-barrel",
+    "walnut-bear",
+    "walnut-blaze",
+    "walnut-bugle",
+    "walnut-candle",
+    "walnut-celeste",
+    "walnut-cellar",
+    "walnut-chime",
+    "walnut-clarinet",
+    "walnut-clockwork",
+    "walnut-comet",
+    "walnut-drizzle",
+    "walnut-elastic",
+    "walnut-elbow",
+    "walnut-flute",
     "walnut-fourths",
+    "walnut-furnace",
     "walnut-harmonics",
+    "walnut-harp",
+    "walnut-horn",
+    "walnut-kettle",
     "walnut-lead",
+    "walnut-loom",
+    "walnut-molasses",
+    "walnut-needle",
+    "walnut-pinball",
+    "walnut-piston",
+    "walnut-reed",
+    "walnut-siren",
+    "walnut-snare",
+    "walnut-stairs",
     "walnut-stalk",
+    "walnut-stomp",
     "walnut-torn",
+    "walnut-upright",
     "walnut-whistle",
     "walnut-wind",
+    "walnut-zap",
     "west",
     "west-200",
     "west-208",
@@ -2670,7 +2703,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
@@ -4058,6 +4091,11 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
+  "racks/orrery": {
+    "icon": "T_OSC",
+    "title": "Orrery",
+    "about": "Twelve voices, each drifting round its own slow orbit."
+  },
   "racks/quintet-clang": {
     "icon": "T_OSC",
     "title": "Quintet Clang",
@@ -4173,30 +4211,185 @@ window.S88App.splMetadata = {
     "title": "Silverfish",
     "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb."
   },
+  "racks/walnut-banner": {
+    "icon": "T_OSC",
+    "title": "Walnut Banner",
+    "about": "A lead in parallel fifths."
+  },
+  "racks/walnut-barrel": {
+    "icon": "T_OSC",
+    "title": "Walnut Barrel",
+    "about": "A round, quiet bass with no edge on it."
+  },
+  "racks/walnut-bear": {
+    "icon": "T_OSC",
+    "title": "Walnut Bear",
+    "about": "A low growl: the filter shaken fast, with feedback."
+  },
+  "racks/walnut-blaze": {
+    "icon": "T_OSC",
+    "title": "Walnut Blaze",
+    "about": "Three saws wide open and loud."
+  },
+  "racks/walnut-bugle": {
+    "icon": "T_OSC",
+    "title": "Walnut Bugle",
+    "about": "A brassy lead that speaks just after the key."
+  },
+  "racks/walnut-candle": {
+    "icon": "T_OSC",
+    "title": "Walnut Candle",
+    "about": "A soft triangle lead, close to a hum."
+  },
+  "racks/walnut-celeste": {
+    "icon": "T_OSC",
+    "title": "Walnut Celeste",
+    "about": "A small keyboard of pure tones, struck and left."
+  },
+  "racks/walnut-cellar": {
+    "icon": "T_OSC",
+    "title": "Walnut Cellar",
+    "about": "One low triangle, for under everything else."
+  },
+  "racks/walnut-chime": {
+    "icon": "T_OSC",
+    "title": "Walnut Chime",
+    "about": "Struck metal, from a filter bent by an oscillator."
+  },
+  "racks/walnut-clarinet": {
+    "icon": "T_OSC",
+    "title": "Walnut Clarinet",
+    "about": "A hollow, woody wind from a single square."
+  },
+  "racks/walnut-clockwork": {
+    "icon": "T_OSC",
+    "title": "Walnut Clockwork",
+    "about": "A ticking machine: the filter thrown open and shut."
+  },
+  "racks/walnut-comet": {
+    "icon": "T_OSC",
+    "title": "Walnut Comet",
+    "about": "A gliding lead with a steady vibrato."
+  },
+  "racks/walnut-drizzle": {
+    "icon": "T_OSC",
+    "title": "Walnut Drizzle",
+    "about": "Small round plucks, high and separate."
+  },
+  "racks/walnut-elastic": {
+    "icon": "T_OSC",
+    "title": "Walnut Elastic",
+    "about": "A rubber bass that bounces and slides."
+  },
+  "racks/walnut-elbow": {
+    "icon": "T_OSC",
+    "title": "Walnut Elbow",
+    "about": "A short, pointed funk bass with room between the notes."
+  },
+  "racks/walnut-flute": {
+    "icon": "T_OSC",
+    "title": "Walnut Flute",
+    "about": "A breathy flute with a slow vibrato."
+  },
   "racks/walnut-fourths": {
     "icon": "T_OSC",
     "title": "Walnut Fourths",
     "about": "One key plays a stack of fourths and fifths."
+  },
+  "racks/walnut-furnace": {
+    "icon": "T_OSC",
+    "title": "Walnut Furnace",
+    "about": "A torn drone that breathes."
   },
   "racks/walnut-harmonics": {
     "icon": "T_OSC",
     "title": "Walnut Harmonics",
     "about": "A slow sweep that picks out the harmonics one by one."
   },
+  "racks/walnut-harp": {
+    "icon": "T_OSC",
+    "title": "Walnut Harp",
+    "about": "A bright string pluck with a long tail."
+  },
+  "racks/walnut-horn": {
+    "icon": "T_OSC",
+    "title": "Walnut Horn",
+    "about": "A dark, distant horn call."
+  },
+  "racks/walnut-kettle": {
+    "icon": "T_OSC",
+    "title": "Walnut Kettle",
+    "about": "A whistled lead with a little steam in it."
+  },
   "racks/walnut-lead": {
     "icon": "T_OSC",
     "title": "Walnut Lead",
     "about": "Two oscillators wide open, with glide between the keys."
+  },
+  "racks/walnut-loom": {
+    "icon": "T_OSC",
+    "title": "Walnut Loom",
+    "about": "A steady sequence that opens and closes slowly."
+  },
+  "racks/walnut-molasses": {
+    "icon": "T_OSC",
+    "title": "Walnut Molasses",
+    "about": "A thick bass that takes its time."
+  },
+  "racks/walnut-needle": {
+    "icon": "T_OSC",
+    "title": "Walnut Needle",
+    "about": "A thin, nasal lead that cuts through."
+  },
+  "racks/walnut-pinball": {
+    "icon": "T_OSC",
+    "title": "Walnut Pinball",
+    "about": "Springy notes that leap about."
+  },
+  "racks/walnut-piston": {
+    "icon": "T_OSC",
+    "title": "Walnut Piston",
+    "about": "A dry sequenced bass, the same length every time."
+  },
+  "racks/walnut-reed": {
+    "icon": "T_OSC",
+    "title": "Walnut Reed",
+    "about": "A pinched double reed with a fixed throat."
+  },
+  "racks/walnut-siren": {
+    "icon": "T_OSC",
+    "title": "Walnut Siren",
+    "about": "A siren, rising and falling every two seconds."
+  },
+  "racks/walnut-snare": {
+    "icon": "T_OSC",
+    "title": "Walnut Snare",
+    "about": "A noise snare with a short tuned body."
+  },
+  "racks/walnut-stairs": {
+    "icon": "T_OSC",
+    "title": "Walnut Stairs",
+    "about": "A bass in octaves, one foot low and one foot high."
   },
   "racks/walnut-stalk": {
     "icon": "T_OSC",
     "title": "Walnut Stalk",
     "about": "A dark walking bass, each note a short bark."
   },
+  "racks/walnut-stomp": {
+    "icon": "T_OSC",
+    "title": "Walnut Stomp",
+    "about": "A kick drum from the filter alone."
+  },
   "racks/walnut-torn": {
     "icon": "T_OSC",
     "title": "Walnut Torn",
     "about": "The output back into the input, until it growls."
+  },
+  "racks/walnut-upright": {
+    "icon": "T_OSC",
+    "title": "Walnut Upright",
+    "about": "A plucked wooden bass that dies away by itself."
   },
   "racks/walnut-whistle": {
     "icon": "T_OSC",
@@ -4207,6 +4400,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Walnut Wind",
     "about": "Noise through a filter that nearly sings: weather, in tune."
+  },
+  "racks/walnut-zap": {
+    "icon": "T_OSC",
+    "title": "Walnut Zap",
+    "about": "A falling electric zap."
   },
   "racks/walnut": {
     "icon": "T_OSC",

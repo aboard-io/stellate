@@ -1,0 +1,12 @@
+# ORRERY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery.spl
+# @icon T_OSC
+# @title Orrery
+# @about Twelve voices, each drifting round its own slow orbit.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY"), {fine2: 0.09, pulse1: 1, width1: 0.4, vol1: 0.8, vol2: 0.8, cutoff: 420, resonance: 0.22, env_cut: 0.36, env1_attack: 0.5, env1_decay: 3, env1_sustain: 0.45, env1_release: 2.4, env2_attack: 0.28, env2_decay: 2, env2_sustain: 0.85, env2_release: 2.6, lfo1_rate: 0.23, lfo2_rate: 0.37, lfo3_rate: 0.11, spread: 0.5, wide: 0.8}, [["lfo1", "width1", 0.5], ["lfo2", "freq2", 0.045], ["lfo3", "cutoff", 0.1], ["dice", "lfo3_rate", 0.3], ["voice", "lfo1_rate", 0.15], ["wheel", "cutoff", 0.3]])
+patch.value key="gain" value=0
+pattern.len value=32
+note.add notes=chords(57, [[0, 15, [-12, 0, 7, 10, 15]], [16, 15, [-16, -1, 3, 8, 12]]])

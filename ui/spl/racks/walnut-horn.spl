@@ -1,0 +1,13 @@
+# WALNUT HORN: a saw in the middle of the keys, swelling slowly, the filter never far open. The leaps are fifths and
+# fourths, as on a horn with no valves.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-horn.spl
+# @icon T_OSC
+# @title Walnut Horn
+# @about A dark, distant horn call.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT HORN"), {range1: 3, wave1: 2, range2: 3, wave2: 0, freq2: 0.03, vol1: 0.6, vol2: 0.5, vol3: 0, cutoff: 260, emphasis: 0.12, contour: 0.18, keys: 2, attack: 0.2, decay: 1.5, sustain: 0.6, loud_attack: 0.1, loud_decay: 2, loud_sustain: 0.85, let_go: 1})
+patch.value key="gain" value=-3.60
+pattern.len value=32
+note.add notes=acid(53, "0 - - - 7 - - - - - 12 - 7 - - - 0 - - - 5 - - - 7 - - - - - . .")

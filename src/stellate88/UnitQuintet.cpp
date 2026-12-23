@@ -43,13 +43,13 @@ struct Vco {
 
 struct Now { // what the panel says, the same for every voice
     double a = 0, b = 0, glide = 1, wa = .5, wb = .5, lvA = 0, lvB = 0, noise = 0, cut = 9, res = 0, env = 0, follow = 1, spread = .3;
-    double pe = 0, pb = 0; bool pfa = false, ppa = false, pfl = false, sync = false, low = false, keyed = true, old = false, release = true;
+    double pe = 0, pb = 0; bool pfa = false, ppa = false, pfl = false, sync = false, low = false, keyed = true, release = true; int chip = 0; double shape = 0;
     double wheel = 0, wmix = 0; bool wfa = false, wfb = false, wpa = false, wpb = false, wfl = false; double sawA = 1, pulA = 0, sawB = 1, triB = 0, pulB = 0;
     double A1 = 0, D1 = 0, S1 = 0, R1 = 0, A2 = 0, D2 = 0, S2 = 0, R2 = 0;
 };
 
 struct Voice {
-    Vco A, B; OtaFilter filter; Half half; Contour filt, loud; Lead dc;
+    Vco A, B; FilterChip filter; StateFilter state; Half half; Contour filt, loud; Lead dc;
     double tol[9] = {}, pitch = 0, incA = 0, incB = 0, toA = 0, toB = 0, wander[2] = {}, g = .1, k = 0, kTo = 0, base = 9, comp = 1, lvA = 0, lvB = 0, red = 0; uint32_t rng = 1; bool first = true;
     double draw() { rng = rng * 1664525u + 1013904223u; return double(int32_t(rng)) / 2147483648.; }
     void reset(int who, double sr) {
@@ -76,26 +76,29 @@ struct Voice {
         incA += (toA - incA) * .2; incB += (toB - incB) * .2; k += (kTo - k) * .01; lvA += (n.lvA - lvA) * .01; lvB += (n.lvB - lvB) * .01;
         const double wa = n.wa + .02 * s * tol[6] + (n.wpa ? .45 * mixW : 0), wb = n.wb + .02 * s * tol[7] + (n.wpb ? .45 * mixW : 0), white = draw(); red += (white - red) * .05;
         // (singing, the stages bend and it would fall flat: trimmed, as the makers did)
-        base = n.cut + n.follow * (pitch - 8.03) + 10 * n.env * envF + .16 * s * tol[2] + (n.old ? .2 * std::clamp(k - 4, 0., 1.4) : .03 * std::clamp(k - 4, 0., 1.4)) + (n.wfl ? 2.5 * mixW : 0);
-        const double envM = 5 * n.pe * envF; double y[2]; const double room = n.old ? 1.6 : 6, knee = n.old ? 1.4 : 1.2, drive = n.old ? 1.7 : .9, out = l * (n.old ? .62 : .8) * (1 + .06 * s * tol[8]);
+        base = n.cut + n.follow * (pitch - 8.03) + 10 * n.env * envF + .16 * s * tol[2] + (n.chip == 1 ? -.015 : n.chip == 0 ? .03 : 0) * std::clamp(k - 4, 0., 1.4) + (n.wfl ? 2.5 * mixW : 0);
+        // (the first machine's lost its bottom to the resonance; how much the later one's kept was chosen)
+        const bool two = n.chip >= 2, old = n.chip == 1; const Chip& c = old ? CHIP_ROUND : CHIP_CLEAN; const double damp = StateFilter::damping(n.res) * (1 + .1 * s * tol[3]);
+        const double envM = 5 * n.pe * envF; double y[2]; const double drive = two ? 1.15 : old ? 1.7 : .9, out = l * (two ? .74 : old ? .62 : .8) * (1 + .06 * s * tol[8]);
         const bool bent = n.pb > 0 && (n.pfa || n.ppa || n.pfl), moved = bent || (n.pe > 0 && (n.pfa || n.pfl)); const double fixed = gOf(base, sr);
         for (int i = 0; i < 2; ++i) {
             const double b = B.run(incB, wb, false, 0), m = envM + (bent ? 3 * n.pb * B.plain : 0); // (as it leaves the oscillator, its level with it)
             const double a = A.run(moved && n.pfa ? incA * s88m::exp2(std::clamp(m, -9., 9.)) : incA, wa + (n.ppa ? .16 * m : 0), n.sync && B.wrapped, B.at);
             const double x = drive * (lvA * a + lvB * b) + n.noise * white * .8 + 1e-5 * white;
-            // (each chip has its own way of keeping some of the bottom as the resonance takes it: the older one keeps more)
-            y[i] = soft(out * filter.run(x * (1 + (n.old ? .30 : .12) * k), moved && n.pfl ? gOf(base + m, sr) : fixed, k, room, knee, n.old ? .10 : .02));
+            const double g = moved && n.pfl ? gOf(base + m, sr) : fixed;
+            if (two) { state.run(x, g, damp); y[i] = soft(out * (n.chip == 3 ? 1.3 * state.band : state.at(n.shape))); }
+            else y[i] = soft(out * filter.run(x, g, k, c, POLES[0]));
         }
         return dc.run(half.down(y[0], y[1])) * 1.25;
     }
     static double gOf(double oct, double sr) { return tanPi(std::min(.42, s88m::exp2(std::clamp(oct, 3., 14.6)) / (2 * sr))); }
-    void calm() { if (!filter.sane()) half.reset(); half.calm(); }
+    void calm() { if (!filter.sane() || !state.sane()) half.reset(); half.calm(); }
 };
 
 struct Quintet : Unit {
-    enum { Tune, Bend, FreqA, SawA, PulseA, WidthA, Sync, FreqB, Fine, SawB, TriB, PulseB, WidthB, Low, Keyed, MixA, MixB, Noise, Cut, Res, EnvAmt, Follow, Old, A1, D1, S1, R1, A2, D2, S2, R2, Release,
-           PolyEnv, PolyB, PolyFA, PolyPA, PolyFl, LfoHz, LfoSaw, LfoTri, LfoSq, Wheel, WheelMix, WheelFA, WheelFB, WheelPA, WheelPB, WheelFl, Glide, Unison, Spread, Volume };
-    Voice v[5]; Now n; int who = 0; bool all = false, gate = false; double to = 8, quiet = 0, lfo = 0, lfoStep = 0, lfoHz = 0, still = 0, lfoLevel[3] = {}, volume = 1, lfoRaw = 0; uint32_t rng = 9;
+    enum { Tune, Bend, FreqA, SawA, PulseA, WidthA, Sync, FreqB, Fine, SawB, TriB, PulseB, WidthB, Low, Keyed, MixA, MixB, Noise, Cut, Res, EnvAmt, Follow, ChipOf, Shape, A1, D1, S1, R1, A2, D2, S2, R2, Release,
+           PolyEnv, PolyB, PolyFA, PolyPA, PolyFl, LfoHz, LfoSaw, LfoTri, LfoSq, Wheel, WheelMix, WheelFA, WheelFB, WheelPA, WheelPB, WheelFl, Glide, Unison, Spread, Volume, Wide };
+    Voice v[5]; Now n; int who = 0; bool all = false, gate = false; double to = 8, quiet = 0, lfo = 0, lfoStep = 0, lfoHz = 0, still = 0, lfoLevel[3] = {}, place[5][2] = {}, volume = 1, lfoRaw = 0; uint32_t rng = 9;
 
     void reset() override { for (int i = 0; i < 5; ++i) v[i].reset(i, sr); who = 0; gate = false; quiet = 0; lfo = 0; lfoHz = 0; still = 0; rng = 9; }
     void start(const NoteOn& note) override {
@@ -109,10 +112,11 @@ struct Quintet : Unit {
         const double gl = in[Glide]; n.glide = gl <= 0 ? 1 : step(1.6 * gl * gl * gl, sr);
         n.sawA = on(SawA); n.pulA = on(PulseA); n.sawB = on(SawB); n.triB = on(TriB); n.pulB = on(PulseB); n.wa = in[WidthA]; n.wb = in[WidthB]; n.sync = on(Sync); n.low = on(Low); n.keyed = on(Keyed);
         n.lvA = .5 * in[MixA]; n.lvB = .5 * in[MixB]; n.noise = .7 * in[Noise] * in[Noise];
-        n.cut = s88m::log2(double(in[Cut])); n.res = in[Res]; n.env = in[EnvAmt]; n.follow = .5 * int(in[Follow] + .5f); n.old = on(Old);
+        n.cut = s88m::log2(double(in[Cut])); n.res = in[Res]; n.env = in[EnvAmt]; n.follow = .5 * int(in[Follow] + .5f); n.chip = std::clamp(int(in[ChipOf] + .5f), 0, 3); n.shape = in[Shape];
         n.A1 = in[A1]; n.D1 = in[D1] / 3; n.S1 = in[S1]; n.R1 = in[R1] / 3; n.A2 = in[A2]; n.D2 = in[D2] / 3; n.S2 = in[S2]; n.R2 = in[R2] / 3; n.release = on(Release);
         n.pe = in[PolyEnv]; n.pb = double(in[PolyB]) * in[PolyB]; n.pfa = on(PolyFA); n.ppa = on(PolyPA); n.pfl = on(PolyFl);
         n.wheel = double(in[Wheel]) * in[Wheel]; n.wmix = in[WheelMix]; n.wfa = on(WheelFA); n.wfb = on(WheelFB); n.wpa = on(WheelPA); n.wpb = on(WheelPB); n.wfl = on(WheelFl);
+        for (int i = 0; i < 5; ++i) { const double at = (1 + in[Wide] * (((i * 2) % 5) / 2. - 1)) * .785398; place[i][0] = 1.41421 * s88m::cos(at); place[i][1] = 1.41421 * s88m::sin(at); } // (each voice has its own place, and keeps it)
         n.spread = in[Spread]; volume = in[Volume] * (all ? .5 : 1); lfoLevel[0] = on(LfoSaw); lfoLevel[1] = on(LfoTri); lfoLevel[2] = on(LfoSq);
         // one LFO for the whole machine: each voice runs its own, and all are drawn to the same place on the engine's clock,
         // except while the knob is being turned
@@ -128,17 +132,17 @@ struct Quintet : Unit {
         lfo += lfoStep; if (lfo >= 1) lfo -= 1;
         // (the triangle goes both ways, the saw and the square only up)
         const double mod = lfoLevel[0] * lfo + lfoLevel[1] * (lfo < .5 ? 4 * lfo - 1 : 3 - 4 * lfo) + lfoLevel[2] * (lfo < .5 ? 1 : 0); lfoRaw += (mod - lfoRaw) * .05;
-        double x = 0, l = 0;
-        for (int i = 0; i < 5; ++i) if (all || i == who) { x += v[i].run(n, to, lfoRaw, sr); l = std::max(l, v[i].loud.v); }
+        double L = 0, R = 0, l = 0;
+        for (int i = 0; i < 5; ++i) if (all || i == who) { const double x = v[i].run(n, to, lfoRaw, sr); L += place[i][0] * x; R += place[i][1] * x; l = std::max(l, v[i].loud.v); }
         if (!gate) quiet = l < 2e-4 ? quiet + 1 / sr : 0;
-        o[0] = float(volume * x); o[1] = float(v[who].B.plain);
+        o[0] = float(volume * L); o[1] = float(volume * R); o[2] = float(v[who].B.plain);
     }
     bool done() const override { return !gate && quiet > .05; }
 };
 } // namespace
 
 const Decl& quintet() {
-    static const Decl d = { "quintet", "The five-voice machine: two oscillators that bend each other, a filter of either make, and no two voices quite alike", {
+    static const Decl d = { "quintet", "The five-voice machine: two oscillators that bend each other, a choice of filter chips, and no two voices quite alike", {
         { "tune", "semitones", -2, 2, 0, Rate::Control, Curve::Lin, "The whole machine" },
         { "bend", "semitones", -7, 7, 0, Rate::Control, Curve::Lin, "The pitch wheel: a fifth either way" },
         { "freq_a", "semitones", 0, 48, 24, Rate::Control, Curve::Lin, "Oscillator A, in semitones up from its lowest; 24 is the key's own pitch" },
@@ -161,7 +165,8 @@ const Decl& quintet() {
         { "resonance", "", 0, 1, .1f, Rate::Control, Curve::Lin, "It sings from about eight marks" },
         { "env_amount", "", 0, 1, .4f, Rate::Control, Curve::Lin, "How far the filter's envelope opens it: ten octaves at the top" },
         { "follow", "", 0, 2, 2, Rate::Control, Curve::Lin, "The filter follows the keys: not, half, all the way" },
-        { "old", "", 0, 1, 0, Rate::Control, Curve::Lin, "The filter of the first machines, driven harder and rounder; off, that of the later ones" },
+        { "chip", "", 0, 3, 0, Rate::Control, Curve::Lin, "The filter: the later machine's, clean; the first one's, rounder and driven harder; two poles from low through notch to high; two poles of band" },
+        { "shape", "", 0, 1, 0, Rate::Control, Curve::Lin, "The two-pole filter's: low, the notch halfway, high" },
         { "attack", "s", .001f, 30, .004f, Rate::Control, Curve::Log, "The filter's envelope" },
         { "decay", "s", .004f, 30, .6f, Rate::Control, Curve::Log, "" },
         { "sustain", "", 0, 1, .4f, Rate::Control, Curve::Lin, "" },
@@ -191,7 +196,8 @@ const Decl& quintet() {
         { "unison", "", 0, 1, 0, Rate::Control, Curve::Lin, "All five on one key (the track MONO)" },
         { "spread", "", 0, 1, .3f, Rate::Control, Curve::Lin, "How unlike each other the five are" },
         { "volume", "", 0, 1, .7f, Rate::Control, Curve::Lin, "" },
-    }, { { "out" }, { "osc_b", "Oscillator B by itself" } }, {}, { 14, 1, false, true }, Life::Player, [](const Decl& D, const Json& c, double sr, std::string* why) -> std::unique_ptr<Unit> {
+        { "wide", "", 0, 1, .35f, Rate::Control, Curve::Lin, "How far apart the five voices stand" },
+    }, { { "left" }, { "right" }, { "osc_b", "Oscillator B by itself" } }, {}, { 14, 1, false, true }, Life::Player, [](const Decl& D, const Json& c, double sr, std::string* why) -> std::unique_ptr<Unit> {
         auto u = std::make_unique<Quintet>(); u->decl = &D; u->sr = sr; (void)c; (void)why; u->reset(); return u; } };
     return d;
 }

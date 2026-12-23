@@ -456,6 +456,13 @@
    "cabinet": "matrix-cabinet"
   },
   {
+   "id": "orrery",
+   "title": "Orrery",
+   "design": "ORRERY",
+   "about": "Twelve voices, each drifting round its own slow orbit.",
+   "cabinet": "orrery"
+  },
+  {
    "id": "quintet",
    "title": "Quintet",
    "design": "QUINTET",
@@ -624,10 +631,129 @@
    "cabinet": "walnut"
   },
   {
+   "id": "walnut-banner",
+   "title": "Walnut Banner",
+   "design": "WALNUT BANNER",
+   "about": "A lead in parallel fifths.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-barrel",
+   "title": "Walnut Barrel",
+   "design": "WALNUT BARREL",
+   "about": "A round, quiet bass with no edge on it.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-bear",
+   "title": "Walnut Bear",
+   "design": "WALNUT BEAR",
+   "about": "A low growl: the filter shaken fast, with feedback.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-blaze",
+   "title": "Walnut Blaze",
+   "design": "WALNUT BLAZE",
+   "about": "Three saws wide open and loud.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-bugle",
+   "title": "Walnut Bugle",
+   "design": "WALNUT BUGLE",
+   "about": "A brassy lead that speaks just after the key.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-candle",
+   "title": "Walnut Candle",
+   "design": "WALNUT CANDLE",
+   "about": "A soft triangle lead, close to a hum.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-celeste",
+   "title": "Walnut Celeste",
+   "design": "WALNUT CELESTE",
+   "about": "A small keyboard of pure tones, struck and left.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-cellar",
+   "title": "Walnut Cellar",
+   "design": "WALNUT CELLAR",
+   "about": "One low triangle, for under everything else.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-chime",
+   "title": "Walnut Chime",
+   "design": "WALNUT CHIME",
+   "about": "Struck metal, from a filter bent by an oscillator.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-clarinet",
+   "title": "Walnut Clarinet",
+   "design": "WALNUT CLARINET",
+   "about": "A hollow, woody wind from a single square.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-clockwork",
+   "title": "Walnut Clockwork",
+   "design": "WALNUT CLOCKWORK",
+   "about": "A ticking machine: the filter thrown open and shut.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-comet",
+   "title": "Walnut Comet",
+   "design": "WALNUT COMET",
+   "about": "A gliding lead with a steady vibrato.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-drizzle",
+   "title": "Walnut Drizzle",
+   "design": "WALNUT DRIZZLE",
+   "about": "Small round plucks, high and separate.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-elastic",
+   "title": "Walnut Elastic",
+   "design": "WALNUT ELASTIC",
+   "about": "A rubber bass that bounces and slides.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-elbow",
+   "title": "Walnut Elbow",
+   "design": "WALNUT ELBOW",
+   "about": "A short, pointed funk bass with room between the notes.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-flute",
+   "title": "Walnut Flute",
+   "design": "WALNUT FLUTE",
+   "about": "A breathy flute with a slow vibrato.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "walnut-fourths",
    "title": "Walnut Fourths",
    "design": "WALNUT FOURTHS",
    "about": "One key plays a stack of fourths and fifths.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-furnace",
+   "title": "Walnut Furnace",
+   "design": "WALNUT FURNACE",
+   "about": "A torn drone that breathes.",
    "cabinet": "walnut"
   },
   {
@@ -638,10 +764,94 @@
    "cabinet": "walnut"
   },
   {
+   "id": "walnut-harp",
+   "title": "Walnut Harp",
+   "design": "WALNUT HARP",
+   "about": "A bright string pluck with a long tail.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-horn",
+   "title": "Walnut Horn",
+   "design": "WALNUT HORN",
+   "about": "A dark, distant horn call.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-kettle",
+   "title": "Walnut Kettle",
+   "design": "WALNUT KETTLE",
+   "about": "A whistled lead with a little steam in it.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "walnut-lead",
    "title": "Walnut Lead",
    "design": "WALNUT LEAD",
    "about": "Two oscillators wide open, with glide between the keys.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-loom",
+   "title": "Walnut Loom",
+   "design": "WALNUT LOOM",
+   "about": "A steady sequence that opens and closes slowly.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-molasses",
+   "title": "Walnut Molasses",
+   "design": "WALNUT MOLASSES",
+   "about": "A thick bass that takes its time.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-needle",
+   "title": "Walnut Needle",
+   "design": "WALNUT NEEDLE",
+   "about": "A thin, nasal lead that cuts through.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-pinball",
+   "title": "Walnut Pinball",
+   "design": "WALNUT PINBALL",
+   "about": "Springy notes that leap about.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-piston",
+   "title": "Walnut Piston",
+   "design": "WALNUT PISTON",
+   "about": "A dry sequenced bass, the same length every time.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-reed",
+   "title": "Walnut Reed",
+   "design": "WALNUT REED",
+   "about": "A pinched double reed with a fixed throat.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-siren",
+   "title": "Walnut Siren",
+   "design": "WALNUT SIREN",
+   "about": "A siren, rising and falling every two seconds.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-snare",
+   "title": "Walnut Snare",
+   "design": "WALNUT SNARE",
+   "about": "A noise snare with a short tuned body.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-stairs",
+   "title": "Walnut Stairs",
+   "design": "WALNUT STAIRS",
+   "about": "A bass in octaves, one foot low and one foot high.",
    "cabinet": "walnut"
   },
   {
@@ -652,10 +862,24 @@
    "cabinet": "walnut"
   },
   {
+   "id": "walnut-stomp",
+   "title": "Walnut Stomp",
+   "design": "WALNUT STOMP",
+   "about": "A kick drum from the filter alone.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "walnut-torn",
    "title": "Walnut Torn",
    "design": "WALNUT TORN",
    "about": "The output back into the input, until it growls.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-upright",
+   "title": "Walnut Upright",
+   "design": "WALNUT UPRIGHT",
+   "about": "A plucked wooden bass that dies away by itself.",
    "cabinet": "walnut"
   },
   {
@@ -670,6 +894,13 @@
    "title": "Walnut Wind",
    "design": "WALNUT WIND",
    "about": "Noise through a filter that nearly sings: weather, in tune.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-zap",
+   "title": "Walnut Zap",
+   "design": "WALNUT ZAP",
+   "about": "A falling electric zap.",
    "cabinet": "walnut"
   },
   {

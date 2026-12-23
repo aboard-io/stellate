@@ -1,0 +1,13 @@
+# WALNUT UPRIGHT: the bent triangle and a little pink noise. Nothing is sustained, and DECAY lets the string ring on
+# after the key.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-upright.spl
+# @icon T_OSC
+# @title Walnut Upright
+# @about A plucked wooden bass that dies away by itself.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT UPRIGHT"), {range1: 2, wave1: 1, range2: 3, wave2: 0, freq2: 0.03, vol1: 1, vol2: 0.25, vol3: 0, noise: 0.3, pink: 1, cutoff: 150, emphasis: 0.12, contour: 0.36, keys: 2, attack: 0.001, decay: 0.32, sustain: 0.08, loud_attack: 0.002, loud_decay: 1.1, loud_sustain: 0, let_go: 1})
+patch.value key="gain" value=-1.40
+pattern.len value=16
+note.add notes=acid(48, "0 - - 0 4 - 5 - 7 - - 9 7 - 4 2")

@@ -21,7 +21,7 @@
 namespace s88 {
 namespace unit {
 
-constexpr int maxIn = 128, maxOut = 32, maxPort = 4;
+constexpr int maxIn = 192, maxOut = 32, maxPort = 4;
 
 enum class Rate : uint8_t { Control, Audio };
 enum class Curve : uint8_t { Lin, Log };        // Log: even steps are even ratios (lo must be above 0)
@@ -112,7 +112,7 @@ struct Unit {
     virtual double lost() const { return 0; }   // given up as heat or sound since reset(), J (when books is on)
     virtual bool done() const { return true; }  // nothing more to hear once the key is up
     bool books = false;
-    uint64_t plugged[2] = {}, heard = 0; // the inputs a cord is in and the outputs one is taken from, a bit each (set by the graph): what a jack normally gets, it gets until then
+    uint64_t plugged[maxIn / 64] = {}, heard = 0; // the inputs a cord is in and the outputs one is taken from, a bit each (set by the graph): what a jack normally gets, it gets until then
     bool plug(int i) const { return plugged[i >> 6] >> (i & 63) & 1; }
     unsigned joinedPorts = 0; // the ports a joint holds now, a bit each (set by the graph)
 };
