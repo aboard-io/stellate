@@ -10,10 +10,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), KEY = 's88_daw_song'
 const U = { view: 'arrange', t: 0, k: 0, tab: 'sound', more: 0, pad: 0, sel: [], shut: false, rec: null, live: null, loop: false };
 
 // ======================================================================= words and colours
-const KEEP = /^(FM|EQ|LFO|VHS|BBD|FIR|II|III|IV|VI|AM|PM|DJ|TV|[A-Z]?\d.*|.*\d.*)$/;
+const KEEP = /^(FM|EQ|LFO|VHS|BBD|FIR|II|III|IV|VI|AM|PM|DJ|TV|[A-Z]?\d.*|[^a-z]{0,3}\d[^a-z]{0,3})$/;
 const nice = s => { s = String(s || ''); if (s !== s.toUpperCase()) return s; return s.split(' ').map((w, i) => KEEP.test(w) ? w : i ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase()).join(' '); };
 const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'], tint = c => `color-mix(in srgb, ${c} 17%, #fff)`, color = t => PAL[t % 8];
-const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).toUpperCase(); return tr.mode === 3 ? 'drum' : tr.mode === 4 ? 'audio' : /BASS|SUB|ACID|CELLO/.test(s) ? 'bass' : /SING|VOICE|VOCAL|CHOIR|SOPRANO|ALTO|TENOR/.test(s) ? 'voice' : /PAD|STRING|ORGAN|SWARM/.test(s) ? 'pad' : /LEAD|FLUTE|VIOLIN|SYNTH/.test(s) ? 'lead' : 'keys'; };
+const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).toUpperCase(); return tr.mode === 3 ? 'drum' : tr.mode === 4 ? 'audio' : /BASS|SUB|ACID|CELLO/.test(s) ? 'bass' : /FLUTE|VIOLIN|SAX/.test(s) ? 'lead' : /SING|VOICE|VOCAL|CHOIR|SOPRANO|ALTO|TENOR/.test(s) ? 'voice' : /PAD|STRING|ORGAN|SWARM/.test(s) ? 'pad' : /LEAD|FLUTE|VIOLIN|SYNTH/.test(s) ? 'lead' : 'keys'; };
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
 const say = s => { const old = $('.say'); if (old) old.remove(); const e = h('div', { class: 'say', role: 'status' }, s); document.body.append(e); clearTimeout(sayTimer); sayTimer = setTimeout(() => e.remove(), 2600); };
@@ -25,7 +25,7 @@ const secStart = k => E.sectionStart(S(), k), sceneAt = k => E.sceneOf(S(), k), 
 const secBars = x => x.bars * (x.repeat || 1);
 const patAt = (k, t) => { const sc = sceneAt(k), p = sc ? sc.pats[t] ?? -1 : -1; return p >= 0 && S().tracks[t].patterns[p] ? p : -1; };
 const perBar = tr => 16 / (M._internal.DIV_STEPS[tr.div] || 1);
-const secName = k => nice(((sceneAt(k) || {}).name || 'Part').replace(/ [A-D\d]$| \*$/, ''));
+const secName = k => nice(((sceneAt(k) || {}).name || 'Part').replace(/ [A-D\d]$|\/\d+$| \*$/, ''));
 const cur = () => S().tracks[U.t], curPat = () => patAt(U.k, U.t);
 const padsOf = tr => (tr.kit || []).map((p, i) => nice(p && p.name && p.name !== 'INIT' ? p.name : 'Pad ' + (i + 1)));
 /** every colour and state is worked out from the song, so a choice that no longer exists moves to one that does */
@@ -161,7 +161,7 @@ function remix() {
   const s = S(), list = sceneList(), l = U.live, on = playing(), wait = on && l && barNow() < l.due;
   const top = h('div', { class: 'recbar' }, h('button', { type: 'button', class: 'pl-b rec', 'aria-pressed': String(!!U.rec), onclick: () => { if (U.rec) { stopTake(); A.transport('STOP'); U.live = null; paint(); return; } U.rec = { bars: [], from: null }; if (!on) launch(list[0]); paint(); } }, h('span', { class: 'dot' }), U.rec ? 'Stop and keep it' : 'Record a remix'), h('span', { class: 'take' }, U.rec ? 'Recording\u2026' : 'Press a part to play it. Mix in single sounds from any other part.'));
   const cell = clamp(Math.floor((innerHeight - 64 - 48 - 40 - (U.shut ? 58 : 300)) / (s.tracks.length + 1)) - 7, 34, 60);
-  const g = h('div', { class: 'grid', style: { '--ch': cell + 'px', 'grid-template-columns': `${innerWidth < 821 ? 116 : 190}px repeat(${list.length}, minmax(104px, 1fr))` } }, h('div', { class: 'stick' }), list.map(i => h('button', { type: 'button', class: 'part' + (on && l && l.scene === i ? wait ? ' next' : ' on' : ''), 'data-k': 'sc' + i, onclick: () => launch(i) }, nice(s.scenes[i].name))));
+  const g = h('div', { class: 'grid', style: { '--ch': cell + 'px', 'grid-template-columns': `${innerWidth < 821 ? 116 : 190}px repeat(${list.length}, minmax(104px, 1fr))` } }, h('div', { class: 'stick' }), list.map(i => h('button', { type: 'button', class: 'part' + (on && l && l.scene === i ? wait ? ' next' : ' on' : ''), 'data-k': 'sc' + i, onclick: () => launch(i) }, nice(s.scenes[i].name.replace(/\/(\d+)$/, ', $1')))));
   s.tracks.forEach((tr, t) => { g.append(h('div', { class: 'stick', style: { '--c': color(t) } }, headEl(t, false)));
     list.forEach(i => { const p = s.scenes[i].pats[t] ?? -1, pat = tr.patterns[p]; if (p < 0 || !pat) { g.append(h('div', { class: 'none', 'aria-hidden': 'true' })); return; }
       const live = on && l && l.pats[t] === p && l.at[t] === i && !tr.mute, cv = h('canvas');
