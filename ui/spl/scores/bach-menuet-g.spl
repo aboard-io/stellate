@@ -47,7 +47,7 @@ data.sections = [
 
 # ---- 1 RIGHT HAND
 let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 70, pan: 10, sends: [0, 0, 24], follow: "OFF",
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 24], follow: "OFF",
 }
 right_hand.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -107,9 +107,7 @@ right_hand.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [0, 0, 24], follow: "OFF",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "G3", 8, 70], [0, "B3", 8, 72], [0, "D4", 8, 74], [8, "A3", 4, 71], [12, "B3", 12, 78],
@@ -158,19 +156,6 @@ left_hand.patterns = [
 # RIGHT HAND
 right_hand.patch = {
   name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# LEFT HAND
-left_hand.patch = {
-  name: "Harpsichord, model", "filter": 0, gain: 8.87, slop: 0,
   ops: [
     {
       "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},

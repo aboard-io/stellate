@@ -77,7 +77,7 @@ voice.patterns = [
 
 # ---- 2 PIANO RIGHT HAND
 let piano_right_hand = {
-  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, pan: 12, sends: [0, 0, 14], follow: "OFF",
+  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [0, 0, 14], follow: "OFF",
 }
 piano_right_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -147,9 +147,7 @@ piano_right_hand.patterns = [
 ]
 
 # ---- 3 PIANO LEFT HAND
-let piano_left_hand = {
-  name: "PIANO LEFT HAND", mode: "POLY", level: 74, pan: -12, sends: [0, 0, 14], follow: "OFF",
-}
+let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", follow: "OFF", playsInto: "PIANO RIGHT HAND"}
 piano_left_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
     [4, "D#3", 2, 69], [6, "A#3", 2, 69], [8, "G3", 2, 73], [10, "A#3", 2, 71], [12, "D#3", 2, 72],
@@ -218,20 +216,7 @@ voice.patch = {
 
 # PIANO RIGHT HAND
 piano_right_hand.patch = {
-  name: "Upright piano, model", "filter": 0, gain: 5.23, slop: 0,
-  ops: [
-    {
-      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# PIANO LEFT HAND
-piano_left_hand.patch = {
-  name: "Upright piano, model", "filter": 0, gain: -1.27, slop: 0,
+  name: "Upright piano, model", "filter": 0, gain: 1.23, slop: 0,
   ops: [
     {
       "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},

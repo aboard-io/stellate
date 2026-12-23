@@ -2510,6 +2510,26 @@ function layerSong(out, g) {
   out.band.layers = (out.band.layers || []).concat([{ track: n, of: t }]);
 }
 B.layerSong = layerSong;
+// one piano: the bass, the chords and the tune on one acoustic keyboard are one player's hands, so they play one
+// instrument (PLAYS INTO), the chords' chair's, in the middle and with nothing cut from its bass. What a hand's fader
+// had over the instrument's goes into how hard it strikes, as far as 24 in 127. (A doubled chair is a second take, not a hand.)
+const KEYBOARD = /^(Grand piano|Layered grand|Upright piano|Felt piano|Honky-tonk piano|Harpsichord|Double harpsichord)/;
+/** @param {BandBuiltSong} song */
+function oneKeyboard(song) {
+  const takes = ((song.band && song.band.layers) || []).flatMap(x => [x.track, x.of]), chairs = ((song.band && song.band.members) || []).slice(1).filter(t => t >= 0 && !takes.includes(t));
+  for (const sound of new Set(chairs.map(t => song.tracks[t].sound || ''))) {
+    const hands = chairs.filter(t => song.tracks[t].sound === sound && song.tracks[t].mode < 3); if (!KEYBOARD.test(sound) || hands.length < 2) continue;
+    const at = hands.includes(song.band.members[2]) ? song.band.members[2] : hands[0], its = song.tracks[at];
+    its.mode = 0; its.pan = 0; if (its.eq) Object.assign(its.eq, { low: 64, lowF: 64 });
+    for (const t of hands) {
+      const tr = song.tracks[t]; if (t === at) continue;
+      const by = clamp(Math.round(20 * Math.log10(Math.max(1, tr.level) / Math.max(1, its.level)) / 0.12), -24, 24);
+      for (const p of tr.patterns) p.notes.forEach(n => { n.v = clamp(n.v + by, 1, 127); });
+      tr.playsInto = at;
+    }
+  }
+}
+B.oneKeyboard = oneKeyboard;
 // a layer plays its source's part again (after MORE LIKE moved the source's notes)
 /** @param {BandSong} song */
 function relayer(song) {
@@ -3143,7 +3163,7 @@ B.rollScore = (g, score, seed, hold) => {
     score: { id: score.id, source: score.source, seeds, picks },
     units: score.order.map((_, i) => ({ start: i * L, bars: L, si: i })) };
   for (const [hand, name] of ['LEFT HAND', 'RIGHT HAND'].entries()) {
-    newTrack(song, { name, mode: 0, patch: clone(patch.patch), sound: score.patch, level: 74, follow: 'OFF',
+    newTrack(song, { name, mode: 0, patch: clone(patch.patch), sound: score.patch, level: 74, follow: 'OFF', ...(hand ? { playsInto: 0 } : {}), // (one piano, two hands)
       patterns: score.order.map(section => {
         const notes = /** @type {BandPatternNote[]} */ ([]);
         picks[section.part].forEach((id, i) => {
@@ -3496,6 +3516,7 @@ B.build = (song, o) => {
   }
   if (!ch) arrangeSong(out, g, gx, units, lanesAt);   // (the arrangement on the machine, section 28: lanes, throws, mangles)
   layerSong(out, g);
+  oneKeyboard(out);
   fxPackSong(out, g);  // (the effects pack, section 37)
   B.moveSlots(out, B.BAND_SLOTS); // (after the style's space: the reverb to C, the chain A B C)
   B.chainFx(out);     // (it feeds the echo, nothing else)
@@ -4096,6 +4117,7 @@ B.moreLike = (song0, o) => {
   // (MORE LIKE again and again can stretch a note past what a song holds, 256 steps: the kernel refused the song)
   for (const tr of song.tracks || []) for (const q of tr.patterns || []) for (const n of q.notes || []) if (n.l > 256) n.l = 256;
   relayer(song); // (a doubled chair plays its source's moved part)
+  for (const tr of song.tracks) { const to = /** @type {number} */ (tr.playsInto ?? -1); if (to >= 0 && song.tracks[to]?.sound !== tr.sound) delete tr.playsInto; } // (a hand given another instrument plays it)
   matchMixLanes(song0, song);
   B.fitBudget(song);
   if (typeof B.smartMix === 'function') B.smartMix(song);

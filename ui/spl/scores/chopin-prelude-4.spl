@@ -50,7 +50,7 @@ data.sections = [
 
 # ---- 1 RIGHT HAND
 let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, pan: 10, sends: [0, 0, 26], follow: "OFF",
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [0, 0, 26], follow: "OFF",
 }
 right_hand.patterns = [
   {name: "0-8", "len": 128, notes: [
@@ -93,9 +93,7 @@ right_hand.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 74, pan: -10, sends: [0, 0, 26], follow: "OFF",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "0-8", "len": 128, notes: [
     [4, "G3", 2, 33], [4, "B3", 2, 34], [4, "E4", 2, 35], [6, "G3", 2, 28], [6, "B3", 2, 30], [6, "E4", 2, 31],
@@ -216,18 +214,7 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
-  sympathy: 30,
-  ops: [
-    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-}
-
-# LEFT HAND
-left_hand.patch = {
-  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 23.81, slop: 0,
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 22.31, slop: 0,
   sympathy: 30,
   ops: [
     {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
