@@ -632,6 +632,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
 - [LO-FI](ref-inserts.md#lo-fi), Insert effects
 - [Logic](../spl-expressions.md#logic), Expressions
+- [Long loops](../studios.md#long-loops), Studios and rooms
 - [Looking ahead](../effects.md#looking-ahead), The effect block
 - [Loop](../song-format.md#loop), The song format
 - [Looper, tape and deck commands](cmd-loop.md)
@@ -1103,8 +1104,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [TAPE](ref-inserts.md#tape), Insert effects
 - [TAPE ECHO](ref-effects.md#tape-echo), Send effects
 - [TAPE ECHO](ref-inserts.md#tape-echo), Insert effects
-- [Tape Warren](../studios.md#tape-warren), Studios and rooms
-- [Tape Warren](ref-controls.md#tape-warren), Controls of the Studio
+- [Tape Table](../studios.md#tape-table), Studios and rooms
+- [Tape Table](ref-controls.md#tape-table), Controls of the Studio
 - [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
 - [Tempo point](../song-format.md#tempo-point), The song format
 - [Testing a library](../libraries.md#testing-a-library), Writing a library

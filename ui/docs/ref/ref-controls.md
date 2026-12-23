@@ -1196,32 +1196,38 @@ Table: Controls: drone lab
 | **FILTER BANK** | 0 to 100 % | Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz. |
 | **FINAL MIX** | 0 to 100 % | Sets how much of each part goes straight out. |
 
-## Tape Warren
+## Tape Table
 
-The Tape Warren is a loop of tape that runs over bark and past a magnet. Each rabbit on the page is one part of the machine.
+The Tape Table is a loop of tape that runs over bark and past a magnet, in a dark room. The path of the tape is the length of the loop.
 
-Open it at [`#/open/lab/tape-warren`](#/open/lab/tape-warren).
+Open it at [`#/open/lab/tape-table`](#/open/lab/tape-table).
 
-Table: Controls: tape warren
+Table: Controls: tape table
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Page** | Button | Opens the four starting pages. The button shows the name of the page. The tape stays. |
+| **Table** | Button | Opens the six starting tables. The button shows the name of the table. The tape stays. |
 | **Record** | Button | Records a new loop from the next bar, or at once when the song is stopped. |
 | **Sounds** | Button | Records a chord in the key of the song, or a drone from the Drone Lab. |
 | **Turning** | Button | Stops the tape and starts it again. |
 | **Overdub** | Button | Records on top of the loop until you press it again. |
-| **Hold** | Button | Plays the loop and wears nothing. The rabbits have a rest. |
+| **Hold** | Button | Plays the loop and wears nothing. The logs and the magnets rest. |
+| **Run on** | Button | Lets laps go by unheard in a few seconds, with all their wear. Press it again to stop there. |
 | **Start again** | Button | Puts back the recording as it was before it wore. |
-| **Add** | Button | Puts a post, a log or a magnet on the page. |
+| **Add** | Button | Puts a post, a log or a magnet on the table. |
+| **Closer, Farther** | Button | Zooms the view. The wheel or two fingers do the same where they point. |
+| **Show the whole loop** | Button | Fits all of the tape in the view. |
+| **Go to what is chosen** | Button | Brings the view to the head, the log or the post you chose. |
 | **Records** | Button | Chooses what the tape records: the song, a track or nothing. |
-| **Bars** | 1 to 32 bars | Sets the length of the next loop. |
+| **Bars, Free** | Button | Bars rounds the loop to whole bars that follow the tempo. Free makes it as long as its tape. |
+| **Bars, Time** | up to an hour | Draws the table out or in until the path takes that much tape. |
+| **More tape** | Button | Adds 10 to 340 metres of tape, folded back and forth or in one long run. |
 | **Splice** | 5 ms to 2 s | Sets how long the ends of the loop fade into each other. |
 | **Level** | 0 to 100 % | Sets how loud the tape or the head is. |
 | **Hiss** | 0 to 100 % | Sets the noise of the tape. |
-| **Speed** | 4.75 to 38.1 | Sets the speed of the tape in centimetres a second. |
+| **Speed** | 4.75 to 38.1 | Sets the speed of the tape in centimetres a second. With Bars, a recorded loop keeps its speed. |
 | **Head** | Button | Sets what the head does: Off, Play, Record, Erase or Loss. |
-| **Place** | 0 to 100 % | Moves the head or the magnet along the tape. |
+| **Place** | 0 to the length of the loop | Moves the head or the magnet along the tape. |
 | **Pan** | left to right | Sets where the head is heard. |
 | **Press** | 0 to 100 % | Sets how hard the log leans on the tape. |
 | **Rough** | 0 to 100 % | Sets how sharp the bark is. |

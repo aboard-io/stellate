@@ -36,7 +36,7 @@ export const COMMAND_PAGES = [
   ['automation', 'Automation commands', ['auto', 'lane']],
   ['mix', 'Mixer commands', ['mix', 'fx']],
   ['insert', 'Insert commands', ['insert']],
-  ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeWarren', 'loss', 'dj']],
+  ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],

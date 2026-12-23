@@ -12935,12 +12935,12 @@
  {
   "name": "cmd-loop",
   "title": "Looper, tape and deck commands",
-  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Warren.",
+  "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Table.",
   "part": "library",
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 82,
+  "cells": 83,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13191,180 +13191,188 @@
     "text": "tape.wear"
    },
    {
-    "id": "tapewarren-add",
-    "text": "tapeWarren.add"
+    "id": "tapetable-add",
+    "text": "tapeTable.add"
    },
    {
-    "id": "tapewarren-again",
-    "text": "tapeWarren.again"
+    "id": "tapetable-again",
+    "text": "tapeTable.again"
    },
    {
-    "id": "tapewarren-always",
-    "text": "tapeWarren.always"
+    "id": "tapetable-always",
+    "text": "tapeTable.always"
    },
    {
-    "id": "tapewarren-arm",
-    "text": "tapeWarren.arm"
+    "id": "tapetable-arm",
+    "text": "tapeTable.arm"
    },
    {
-    "id": "tapewarren-bars",
-    "text": "tapeWarren.bars"
+    "id": "tapetable-bars",
+    "text": "tapeTable.bars"
    },
    {
-    "id": "tapewarren-chord",
-    "text": "tapeWarren.chord"
+    "id": "tapetable-chord",
+    "text": "tapeTable.chord"
    },
    {
-    "id": "tapewarren-clear",
-    "text": "tapeWarren.clear"
+    "id": "tapetable-clear",
+    "text": "tapeTable.clear"
    },
    {
-    "id": "tapewarren-cut",
-    "text": "tapeWarren.cut"
+    "id": "tapetable-cut",
+    "text": "tapeTable.cut"
    },
    {
-    "id": "tapewarren-dist",
-    "text": "tapeWarren.dist"
+    "id": "tapetable-dist",
+    "text": "tapeTable.dist"
    },
    {
-    "id": "tapewarren-drone",
-    "text": "tapeWarren.drone"
+    "id": "tapetable-drone",
+    "text": "tapeTable.drone"
    },
    {
-    "id": "tapewarren-dub",
-    "text": "tapeWarren.dub"
+    "id": "tapetable-dub",
+    "text": "tapeTable.dub"
    },
    {
-    "id": "tapewarren-erase",
-    "text": "tapeWarren.erase"
+    "id": "tapetable-erase",
+    "text": "tapeTable.erase"
    },
    {
-    "id": "tapewarren-feed",
-    "text": "tapeWarren.feed"
+    "id": "tapetable-feed",
+    "text": "tapeTable.feed"
    },
    {
-    "id": "tapewarren-from",
-    "text": "tapeWarren.from"
+    "id": "tapetable-from",
+    "text": "tapeTable.from"
    },
    {
-    "id": "tapewarren-headat",
-    "text": "tapeWarren.headAt"
+    "id": "tapetable-headat",
+    "text": "tapeTable.headAt"
    },
    {
-    "id": "tapewarren-headkind",
-    "text": "tapeWarren.headKind"
+    "id": "tapetable-headkind",
+    "text": "tapeTable.headKind"
    },
    {
-    "id": "tapewarren-headlevel",
-    "text": "tapeWarren.headLevel"
+    "id": "tapetable-headlevel",
+    "text": "tapeTable.headLevel"
    },
    {
-    "id": "tapewarren-headpan",
-    "text": "tapeWarren.headPan"
+    "id": "tapetable-headpan",
+    "text": "tapeTable.headPan"
    },
    {
-    "id": "tapewarren-hiss",
-    "text": "tapeWarren.hiss"
+    "id": "tapetable-hiss",
+    "text": "tapeTable.hiss"
    },
    {
-    "id": "tapewarren-hold",
-    "text": "tapeWarren.hold"
+    "id": "tapetable-hold",
+    "text": "tapeTable.hold"
    },
    {
-    "id": "tapewarren-keep",
-    "text": "tapeWarren.keep"
+    "id": "tapetable-keep",
+    "text": "tapeTable.keep"
    },
    {
-    "id": "tapewarren-level",
-    "text": "tapeWarren.level"
+    "id": "tapetable-later",
+    "text": "tapeTable.later"
    },
    {
-    "id": "tapewarren-lock",
-    "text": "tapeWarren.lock"
+    "id": "tapetable-level",
+    "text": "tapeTable.level"
    },
    {
-    "id": "tapewarren-magnetat",
-    "text": "tapeWarren.magnetAt"
+    "id": "tapetable-lock",
+    "text": "tapeTable.lock"
    },
    {
-    "id": "tapewarren-move",
-    "text": "tapeWarren.move"
+    "id": "tapetable-magnetat",
+    "text": "tapeTable.magnetAt"
    },
    {
-    "id": "tapewarren-on",
-    "text": "tapeWarren.on"
+    "id": "tapetable-more",
+    "text": "tapeTable.more"
    },
    {
-    "id": "tapewarren-period",
-    "text": "tapeWarren.period"
+    "id": "tapetable-move",
+    "text": "tapeTable.move"
    },
    {
-    "id": "tapewarren-press",
-    "text": "tapeWarren.press"
+    "id": "tapetable-on",
+    "text": "tapeTable.on"
    },
    {
-    "id": "tapewarren-record",
-    "text": "tapeWarren.record"
+    "id": "tapetable-period",
+    "text": "tapeTable.period"
    },
    {
-    "id": "tapewarren-remove",
-    "text": "tapeWarren.remove"
+    "id": "tapetable-press",
+    "text": "tapeTable.press"
    },
    {
-    "id": "tapewarren-rough",
-    "text": "tapeWarren.rough"
+    "id": "tapetable-record",
+    "text": "tapeTable.record"
    },
    {
-    "id": "tapewarren-run",
-    "text": "tapeWarren.run"
+    "id": "tapetable-remove",
+    "text": "tapeTable.remove"
    },
    {
-    "id": "tapewarren-secs",
-    "text": "tapeWarren.secs"
+    "id": "tapetable-rough",
+    "text": "tapeTable.rough"
    },
    {
-    "id": "tapewarren-seed",
-    "text": "tapeWarren.seed"
+    "id": "tapetable-run",
+    "text": "tapeTable.run"
    },
    {
-    "id": "tapewarren-send",
-    "text": "tapeWarren.send"
+    "id": "tapetable-secs",
+    "text": "tapeTable.secs"
    },
    {
-    "id": "tapewarren-size",
-    "text": "tapeWarren.size"
+    "id": "tapetable-seed",
+    "text": "tapeTable.seed"
    },
    {
-    "id": "tapewarren-speed",
-    "text": "tapeWarren.speed"
+    "id": "tapetable-send",
+    "text": "tapeTable.send"
    },
    {
-    "id": "tapewarren-spin",
-    "text": "tapeWarren.spin"
+    "id": "tapetable-size",
+    "text": "tapeTable.size"
    },
    {
-    "id": "tapewarren-strength",
-    "text": "tapeWarren.strength"
+    "id": "tapetable-speed",
+    "text": "tapeTable.speed"
    },
    {
-    "id": "tapewarren-swing",
-    "text": "tapeWarren.swing"
+    "id": "tapetable-spin",
+    "text": "tapeTable.spin"
    },
    {
-    "id": "tapewarren-take",
-    "text": "tapeWarren.take"
+    "id": "tapetable-strength",
+    "text": "tapeTable.strength"
    },
    {
-    "id": "tapewarren-turn",
-    "text": "tapeWarren.turn"
+    "id": "tapetable-swing",
+    "text": "tapeTable.swing"
    },
    {
-    "id": "tapewarren-use",
-    "text": "tapeWarren.use"
+    "id": "tapetable-take",
+    "text": "tapeTable.take"
    },
    {
-    "id": "tapewarren-wood",
-    "text": "tapeWarren.wood"
+    "id": "tapetable-turn",
+    "text": "tapeTable.turn"
+   },
+   {
+    "id": "tapetable-use",
+    "text": "tapeTable.use"
+   },
+   {
+    "id": "tapetable-wood",
+    "text": "tapeTable.wood"
    },
    {
     "id": "related-topics",
@@ -18111,8 +18119,13 @@
     "sub": 1
    },
    {
-    "id": "tape-warren",
-    "text": "Tape Warren"
+    "id": "tape-table",
+    "text": "Tape Table"
+   },
+   {
+    "id": "long-loops",
+    "text": "Long loops",
+    "sub": 1
    },
    {
     "id": "stellate-85",
@@ -18751,8 +18764,8 @@
     "text": "Drone Lab"
    },
    {
-    "id": "tape-warren",
-    "text": "Tape Warren"
+    "id": "tape-table",
+    "text": "Tape Table"
    },
    {
     "id": "stellate-85",
