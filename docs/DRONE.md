@@ -122,19 +122,19 @@ what rings there is struck by it. The weight does not slow it: a peg answers at 
 ## The machine
 
 `ui/drone-machine.js` is the same state drawn as a line cut from an old textbook, black on white, chosen by PANEL or MACHINE at the top of the page (kept in the
-browser, not in the sound). Its file's head says what each part stands for. What to keep when changing it:
+browser, not in the sound). Its file's head says what each part stands for, and that of `ui/drone-desk.js` the parts that stand beside the wheels. What to keep when changing it:
 
 - It holds no sound of its own: everything is read from the state (`shown`, which is on its way during a move) and from what the engine reports, and written to the state.
 - No greys, gradients or colour: shade is ruled lines that swell and thin (`S88Engrave` in `ui/drone-tubes.js`). The light is fixed. A wheel turns under its shading.
 - The seismograph stands where the panel has a voice's cube: the same `cube`, `x`, `y`, `z`. The hand pulls the line and `nearest` finds the place in the set whose wave comes closest to it, so the line goes near the hand, not always to it. A wave of one's own cannot be drawn: the engine plays only what is in the sets.
-- The sound runs through one line of tube. Each effect is a length of it with a drawing of its own, in `FX` in `ui/drone-tubes.js`. A new kind of effect needs one; without it a plain tube is drawn. Wires that leave the line are thin tubes behind it.
+- The tubes are the engine's order: one from each wheel, through its own effects, into the room; one out of the room, through the bank and the effects for all, to the drive, the level and the horn. The echo and the hall are heard between the last effect and the drive, though they are drawn as the room. The four are nested (`lanes`), so none crosses another when the wheels change places. Each effect is a length of its tube with a drawing of its own, in `FX` in `ui/drone-tubes.js`. A new kind of effect needs one; without it a plain tube is drawn. Wires that leave the line are thin tubes behind it, and an effect nothing feeds is marked loose.
 - A solid part is where the sound is, a dashed one where it is headed (`ghost`). The dashed one follows the hand at once, however heavy the weight.
 - `D.through` puts a new effect in the way of the sound, `D.without` takes it out and joins the ends, and `D.carry` moves one, with its settings and what moves them, between a voice's own (`D.branch`) and the shared.
 - A voice put down in the room is `orbit: 1, still: 1`. Let go while moving, it is no longer still.
-- Everything the hand can take is in `grasp`, with the words that describe it. A part has a slider for the keyboard in `keys`.
+- Everything the hand can take is in `grasp`, with the words that describe it. The desk's parts put theirs in `m.hits` as they are drawn. A part has a slider for the keyboard in `keys`.
 - Wheels in mesh share a rim speed. The disc inside is the rhythm and turns on its own.
 - `arrange` is each wheel's angle from the one before: only the drawing, saved with the sound.
-- LFOs, feedback modules and the effects' own knobs are on the panel only.
+- LFOs, feedback modules, the tuning, the effects' own knobs and the echo's feedback and tone are on the panel only.
 
 ## Checks
 
