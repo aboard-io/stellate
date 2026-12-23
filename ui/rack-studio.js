@@ -112,7 +112,7 @@ function barHtml(rack) {
     <label class="rkb-lbl">Track <select class="p-field" data-rk-sel="track">${tracks}</select></label>`}
     ${outsHtml(s)}
     ${CU().buttons()}${cased ? CP().buttons() : '<button type="button" class="p-btn" data-rk-sel="add" aria-haspopup="dialog">+ MODULE</button>'}
-    ${rackNow().whole.nodes.some(n => n.mod) ? `<label class="rkb-lbl rkb-juice" title="What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. 0 is none.">JUICE <input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="Juice"><output>${e && e.juice || 0}</output></label>` : ''}
+    ${rackNow().whole.nodes.some(n => n.mod) ? `<label class="rkb-lbl rkb-juice" title="What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. Play harder for more of it. 0 is none.">JUICE <input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="Juice"><output>${e && e.juice || 0}</output></label>` : ''}
     ${looks.length > 1 ? `<label class="rkb-lbl"><span class="rkb-word">Colour</span> <select class="p-field" data-rk-sel="colour" aria-label="Colour">${looks.map(l => opt(l.name, l.name.toLowerCase(), l.name === worn)).join('')}</select></label>` : ''}
     ${state.classic ? '' : `<div class="k-seg"><button type="button" class="k-seg-btn${state.cables ? ' active' : ''}" data-rk-act="cables" aria-pressed="${state.cables}">CABLES</button></div>`}
     <div class="k-seg" role="group" aria-label="Zoom"><button type="button" class="k-seg-btn" data-rk-act="out" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" class="k-seg-btn rkb-zoom" data-rk-act="full" title="Back to 100%" aria-label="Zoom ${pct()}. Back to 100%">${pct()}</button><button type="button" class="k-seg-btn" data-rk-act="in" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="k-seg-btn${state.fit === 'all' ? ' active' : ''}" data-rk-act="fit" title="The whole rack (0)" aria-pressed="${state.fit === 'all'}">FIT</button></div>
@@ -157,7 +157,7 @@ function redraw(el) {
   const classic = CL() && !g.matrix && !g.case ? CL().of(g, rack) : null; // (one whole instrument: ui/kit/classic-panel.js draws it)
   state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules.filter(m => m.jacks.length), g);
   el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${classic ? ' is-classic' : box ? ' ' + box.cls : ''}"${g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`}>${
-    classic ? CL().html(classic, { dial: k => R().dial(k, state.types.get(k.node) || '', classic.name), reading, track: state.track, rack: state.rack, jack: (m, j) => jackHtml(m, j, ''), title: id => (state.data.racks.find(r => r.id === id) || { title: id }).title }) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${MX().ends(now.graph, r, r < rows.length - 1, metal.plate) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${classic && classic.spec.keys ? '' : keysHtml()}</div>`;
+    classic ? CL().html(classic, { dial: k => R().dial(k, state.types.get(k.node) || '', classic.name), reading, track: state.track, rack: state.rack, jack: (m, j) => jackHtml(m, j, ''), title: id => (state.data.racks.find(r => r.id === id) || { title: id }).title }) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${MX().ends(now.graph, r, r < rows.length - 1, metal.plate) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${classic && (classic.spec.keys || (classic.spec.line || {}).pegs) ? '' : keysHtml()}</div>`;
   if (now.graph.matrix) MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
   if (classic) CL().bind(el.querySelector('.rk-case'), classic, state.track);
   bindPage(el); place(); LP().watch(el, { graph: g, track: state.track, lamps: state.lamps, tell: lightKeys }); if (g.matrix) MX().lines(); PT().show(el.querySelector('.rk-case'));
@@ -231,8 +231,11 @@ function edit(label, change, done = '', all = false) {
   const g = clone(all ? now.whole : now.graph); if (change(g) === false) return false; // (ALL: the cube itself, not the corner shown)
   const r = R().editOps(song(), now.at, all ? g : CU().fold(now.whole, g));
   if (r.error) { say(sentence(r.error), true); return false; }
-  Doc().dispatch(r.ops, { label }); strike(); say(done); draw(); return true;
+  const was = plan(now.entry); Doc().dispatch(r.ops, { label }); if (plan(r.entry) !== was) strike(); say(done); draw(); return true;
 }
+/** what a held key plays: the program, the modules and the cables. A module moved to another place is none of these, and is not to be heard */
+const program = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
+const plan = e => { const g = e.graph; return JSON.stringify([program(e), g.nodes.map(n => [n.id, n.type, n.unit, n.config]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), g.wires.map(w => [w.from, w.out, w.to, w.in].join()).sort(), g.cube && g.cube.cords]); };
 const sentence = t => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return low + (/[.!?]$/.test(low) ? '' : '.'); };
 
 /** a knob that is one of the instrument's twelve: only its number moves, with nothing compiled */
@@ -255,8 +258,7 @@ function finishTurn() {
   Doc().dispatch([O().set(['micro', t.at.design], t.was)], { label: t.label, history: false });
   const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph), { gain: true }); if (r.error) { say(sentence(r.error), true); draw(); return; } // (as loud as it was: a knob that is a level is heard as one)
   Doc().dispatch(r.ops, { label: t.label });
-  const code = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
-  if (state.key && code(r.entry) !== code(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
+  if (state.key && program(r.entry) !== program(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
   state.seen = (rackNow() || {}).entry;
 }
 

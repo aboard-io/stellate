@@ -1,0 +1,12 @@
+# QUINTET EMBER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-ember.spl
+# @icon T_OSC
+# @title Quintet Ember
+# @about A low warm pad, glowing through the first machine's filter.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET EMBER"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.8, saw_b: 0, tri_b: 1, pulse_b: 1, freq_b: 12, mix_b: 0.7, fine: 0.06, width_b: 0.4, chip: 1, cutoff: 130, resonance: 0.12, env_amount: 0.32, attack: 0.8, decay: 1.6, sustain: 0.4, let_go: 0.7, loud_attack: 0.45, loud_decay: 1, loud_sustain: 0.9, loud_let_go: 1.5, wheel: 0.28, lfo: 0.6, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 0, wheel_width_b: 1, wheel_filter: 0, spread: 0.6, wide: 0.7})
+patch.value key="gain" value=-9.03
+pattern.len value=32
+note.add notes=chords(48, [[0, 13, [-7, 0, 9, 16, 19]], [16, 13, [-8, -1, 7, 14, 21]]])

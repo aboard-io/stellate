@@ -1,0 +1,12 @@
+# QUINTET FLARE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-flare.spl
+# @icon T_OSC
+# @title Quintet Flare
+# @about Five synced voices on one key, burning up as they fall.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET FLARE"), {unison: 1, glide: 0.22, saw_a: 0, pulse_a: 1, freq_a: 33, mix_a: 0.9, width_a: 0.4, sync_a: 1, saw_b: 1, tri_b: 0, pulse_b: 0, freq_b: 24, mix_b: 0.3, fine: 0.01, poly_env: 0.55, poly_freq_a: 1, chip: 2, cutoff: 1300, resonance: 0.55, env_amount: 0.2, shape: 0, attack: 0.03, decay: 1.2, sustain: 0.2, let_go: 0.4, loud_attack: 0.004, loud_decay: 0.5, loud_sustain: 0.95, loud_let_go: 0.25, wheel: 0.14, lfo: 5.6, wheel_freq_a: 1, wheel_freq_b: 1, wheel_width_a: 0, wheel_width_b: 0, wheel_filter: 0, spread: 0.35, wide: 0.7})
+patch.value key="gain" value=-11.53
+pattern.len value=32
+note.add notes=chords(60, [[0, 5, [11]], [6, 1, [14]], [7, 1, [16]], [8, 6, [18]], [14, 2, [16]], [16, 3, [14]], [19, 3, [9]], [22, 2, [11]], [24, 7, [6]]])

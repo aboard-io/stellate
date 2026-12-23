@@ -1,0 +1,12 @@
+# ORRERY BRONZE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-bronze.spl
+# @icon T_OSC
+# @title Orrery Bronze
+# @about A great slow brass wall, spreading wider as it swells.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY BRONZE"), {stack: 3, detune: 0.22, pulse2: 1, saw2: 0, width2: 0.4, fine2: 0.05, cutoff: 560, resonance: 0.2, chip: 1, follow: 0.5, env_cut: 0.46, drive: 2.2, spread: 0.5, wide: 0.8, env1_delay: 0, env1_attack: 0.9, env1_decay: 1.8, env1_sustain: 0.6, env1_release: 0.5, env2_delay: 0, env2_attack: 0.16, env2_decay: 2, env2_sustain: 0.95, env2_release: 0.55, lfo1_rate: 0.4, lfo1_start: 1, lfo2_rate: 5.4, lfo2_start: 1, lfo2_depth: 0, ramp1: 1.7}, [["ramp1", "detune", 0.28], ["ramp1", "lfo2_depth", 0.5], ["lfo2", "freq1", 0.055], ["lfo2", "cutoff", 0.05], ["lfo1", "width2", 0.6], ["lfo1", "cutoff", 0.07], ["dice", "env1_time", 0.1], ["key", "env1_time", 0.4], ["velocity", "env1_time", 0.15], ["wheel", "detune", 0.4]])
+patch.value key="gain" value=-15.15
+pattern.len value=32
+note.add notes=[{s: 0, n: 38, l: 15.4, v: 104}, {s: 0, n: 45, l: 15.4, v: 104}, {s: 0, n: 54, l: 15.4, v: 104}, {s: 0, n: 64, l: 15.4, v: 104}, {s: 16, n: 35, l: 7.4, v: 100}, {s: 16, n: 45, l: 7.4, v: 100}, {s: 16, n: 50, l: 7.4, v: 100}, {s: 16, n: 54, l: 7.4, v: 100}, {s: 24, n: 31, l: 7.4, v: 108}, {s: 24, n: 47, l: 7.4, v: 108}, {s: 24, n: 50, l: 7.4, v: 108}, {s: 24, n: 57, l: 7.4, v: 108}]

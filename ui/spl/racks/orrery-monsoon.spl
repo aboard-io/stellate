@@ -1,0 +1,12 @@
+# ORRERY MONSOON
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-monsoon.spl
+# @icon T_OSC
+# @title Orrery Monsoon
+# @about Rain on a tin roof, coming on faster the longer a chord is held.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY MONSOON"), {fine2: 0.08, pulse2: 1, width2: 0.35, cutoff: 800, shape: 11, resonance: 0.5, follow: 0.3, env_cut: 0.15, noise: 0.3, spread: 0.5, wide: 0.9, env1_delay: 0, env1_attack: 1, env1_decay: 2, env1_sustain: 0.5, env1_release: 0.8, env2_delay: 0, env2_attack: 0.1, env2_decay: 2, env2_sustain: 0.9, env2_release: 0.9, lfo1_rate: 4, lfo1_wave: 2, lfo1_start: 1, lfo1_depth: 0.75, lfo2_rate: 8, lfo2_wave: 4, lfo2_start: 1, lfo3_rate: 0.3, lfo3_wave: 5, lfo3_start: 1, ramp1: 3.4}, [["ramp1", "lfo1_rate", 0.32], ["ramp1", "lfo2_rate", 0.25], ["lfo1", "loudness", 0.85], ["lfo2", "cutoff", 0.16], ["lfo2", "pan", 0.55], ["voice", "lfo1_rate", 0.05], ["lfo1", "noise", 0.2], ["lfo3", "width2", 0.4], ["wheel", "lfo1_rate", 0.3]])
+patch.value key="gain" value=-8.72
+pattern.len value=64
+note.add notes=[{s: 0, n: 47, l: 31, v: 94}, {s: 0, n: 54, l: 31, v: 94}, {s: 0, n: 62, l: 31, v: 94}, {s: 0, n: 69, l: 31, v: 94}, {s: 0, n: 73, l: 31, v: 94}, {s: 32, n: 43, l: 31, v: 94}, {s: 32, n: 50, l: 31, v: 94}, {s: 32, n: 59, l: 31, v: 94}, {s: 32, n: 66, l: 31, v: 94}, {s: 32, n: 69, l: 31, v: 94}]

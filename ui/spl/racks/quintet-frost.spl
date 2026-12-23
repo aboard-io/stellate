@@ -1,0 +1,12 @@
+# QUINTET FROST
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-frost.spl
+# @icon T_OSC
+# @title Quintet Frost
+# @about Only the top of the chord is left, thin and cold.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET FROST"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.8, saw_b: 0, tri_b: 0, pulse_b: 1, freq_b: 36, mix_b: 0.5, fine: 0.12, width_b: 0.2, noise: 0.1, follow: 1, chip: 2, cutoff: 1000, resonance: 0.3, env_amount: 0.06, shape: 0.88, attack: 1, decay: 2, sustain: 0.5, let_go: 1.5, loud_attack: 0.35, loud_decay: 1, loud_sustain: 0.9, loud_let_go: 1.8, wheel: 0.4, lfo: 0.4, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 0, wheel_width_b: 1, wheel_filter: 1, spread: 0.8, wide: 1})
+patch.value key="gain" value=-6.09
+pattern.len value=32
+note.add notes=chords(60, [[0, 14, [-5, 10, 14, 17, 21]], [16, 14, [-9, 7, 10, 14, 17]]])

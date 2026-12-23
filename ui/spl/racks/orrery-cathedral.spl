@@ -1,0 +1,12 @@
+# ORRERY CATHEDRAL
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-cathedral.spl
+# @icon T_OSC
+# @title Orrery Cathedral
+# @about Stone and coloured glass: a fifth hangs far above every key.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY CATHEDRAL"), {saw1: 0, saw2: 0, pulse1: 1, width1: 0.5, pulse2: 1, width2: 0.25, freq2: 43, vol1: 0.75, vol2: 0, cutoff: 1500, shape: 14, resonance: 0.5, follow: 0.5, env_cut: 0, spread: 0.35, wide: 1, env2_delay: 0, env2_attack: 0.2, env2_decay: 2, env2_sustain: 0.95, env2_release: 2, env3_delay: 0.4, env3_attack: 1.2, env3_decay: 2, env3_sustain: 0.9, env3_release: 1.6, lfo1_rate: 0.45, lfo1_start: 1, lfo2_rate: 0.3, lfo3_rate: 5.1, lfo3_start: 1, ramp1: 2}, [["env3", "vol2", 0.22], ["lfo1", "vol2", 0.16], ["voice", "lfo1_rate", 0.15], ["lfo2", "cutoff", 0.2], ["lfo1", "width1", 0.5], ["lfo2", "width2", 0.3], ["ramp1", "lfo3_depth", 0.2], ["lfo3", "loudness", 0.16], ["lfo3", "freq2", 0.035], ["wheel", "vol2", 0.4]])
+patch.value key="gain" value=-13.65
+pattern.len value=64
+note.add notes=[{s: 0, n: 36, l: 15.5, v: 92}, {s: 0, n: 55, l: 15.5, v: 92}, {s: 0, n: 60, l: 15.5, v: 92}, {s: 0, n: 63, l: 15.5, v: 92}, {s: 0, n: 74, l: 15.5, v: 92}, {s: 16, n: 32, l: 15.5, v: 92}, {s: 16, n: 56, l: 15.5, v: 92}, {s: 16, n: 60, l: 15.5, v: 92}, {s: 16, n: 63, l: 15.5, v: 92}, {s: 16, n: 72, l: 15.5, v: 92}, {s: 32, n: 39, l: 15.5, v: 92}, {s: 32, n: 55, l: 15.5, v: 92}, {s: 32, n: 58, l: 15.5, v: 92}, {s: 32, n: 63, l: 15.5, v: 92}, {s: 32, n: 70, l: 15.5, v: 92}, {s: 48, n: 43, l: 15.5, v: 92}, {s: 48, n: 53, l: 15.5, v: 92}, {s: 48, n: 58, l: 15.5, v: 92}, {s: 48, n: 62, l: 15.5, v: 92}, {s: 48, n: 69, l: 15.5, v: 92}]

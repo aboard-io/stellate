@@ -1269,7 +1269,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double* k = &K[in.b];
             Twice& ends = *static_cast<Twice*>(xi.p);
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
-            const double hard = live ? 1 + 0.5 * juice : 1, soft = live && juice > 0 ? 1 / (1 + 0.46 * juice) : 1; // (JUICE: driven harder, and as loud)
+            const double hard = live ? 1 + 0.5 * push : 1, soft = live && push > 0 ? 1 / (1 + 0.46 * push) : 1; // (JUICE: driven harder, and as loud)
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr; // (4.8 Hz at 48 kHz; a voice's rate is a cycle, its Hz a harmonic)
             double* c = xi.c; // (its cutoff, resonance and rate when last worked out, and G and kf: kept from call to call)
             double G = c[3], kf = c[4];
@@ -1317,7 +1317,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double* k = &K[in.b];
             Twice& ends = *static_cast<Twice*>(xi.p);
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
-            const double hard = live ? 1 + 0.5 * juice : 1, soft = live && juice > 0 ? 1 / (1 + 0.46 * juice) : 1;
+            const double hard = live ? 1 + 0.5 * push : 1, soft = live && push > 0 ? 1 / (1 + 0.46 * push) : 1;
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
             double* c = xi.c;
             double G = c[3], kf = c[4];

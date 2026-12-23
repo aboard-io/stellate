@@ -1,0 +1,12 @@
+# ORRERY HERALD
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-herald.spl
+# @icon T_OSC
+# @title Orrery Herald
+# @about Bright brass that scoops up to its note; the wheel makes it growl.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY HERALD"), {fine2: 0.07, cutoff: 680, resonance: 0.16, follow: 0.5, env_cut: 0.4, touch: 0.6, touch_cut: 0.5, drive: 1.5, spread: 0.45, wide: 0.6, env1_delay: 0, env1_attack: 0.07, env1_decay: 0.7, env1_sustain: 0.55, env1_release: 0.25, env2_delay: 0, env2_attack: 0.03, env2_decay: 1, env2_sustain: 0.88, env2_release: 0.22, env3_delay: 0, env3_attack: 0.002, env3_decay: 0.11, env3_sustain: 0, env3_release: 0.1, lfo1_rate: 24, lfo1_start: 1, lfo1_depth: 0, ramp1: 1.3, vib_rate: 5.2}, [["env3", "pitch", -0.2], ["velocity", "env1_time", 0.2], ["velocity", "cutoff", 0.1], ["ramp1", "vib", 0.17], ["ramp1", "cutoff", 0.07], ["dice", "env1_time", 0.08], ["dice", "freq2", 0.05], ["wheel", "lfo1_depth", 0.6], ["lfo1", "cutoff", 0.2], ["lfo1", "freq1", 0.06]])
+patch.value key="gain" value=-12.54
+pattern.len value=32
+note.add notes=[{s: 0, n: 53, l: 2.6, v: 112}, {s: 0, n: 57, l: 2.6, v: 112}, {s: 0, n: 60, l: 2.6, v: 112}, {s: 0, n: 65, l: 2.6, v: 112}, {s: 3, n: 53, l: 0.8, v: 86}, {s: 3, n: 57, l: 0.8, v: 86}, {s: 3, n: 60, l: 0.8, v: 86}, {s: 3, n: 65, l: 0.8, v: 86}, {s: 4, n: 51, l: 7.6, v: 120}, {s: 4, n: 58, l: 7.6, v: 120}, {s: 4, n: 62, l: 7.6, v: 120}, {s: 4, n: 67, l: 7.6, v: 120}, {s: 12, n: 50, l: 3.6, v: 96}, {s: 12, n: 57, l: 3.6, v: 96}, {s: 12, n: 60, l: 3.6, v: 96}, {s: 12, n: 65, l: 3.6, v: 96}, {s: 16, n: 46, l: 2.6, v: 112}, {s: 16, n: 57, l: 2.6, v: 112}, {s: 16, n: 62, l: 2.6, v: 112}, {s: 16, n: 65, l: 2.6, v: 112}, {s: 19, n: 46, l: 0.8, v: 84}, {s: 19, n: 57, l: 0.8, v: 84}, {s: 19, n: 62, l: 0.8, v: 84}, {s: 19, n: 65, l: 0.8, v: 84}, {s: 20, n: 48, l: 11, v: 122}, {s: 20, n: 58, l: 11, v: 122}, {s: 20, n: 62, l: 11, v: 122}, {s: 20, n: 67, l: 11, v: 122}]

@@ -1,0 +1,12 @@
+# ORRERY KESTREL
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-kestrel.spl
+# @icon T_OSC
+# @title Orrery Kestrel
+# @about A hard cry that hangs, then stoops; hit it harder and it tears.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY KESTREL"), {stack: 4, detune: 0.18, sync_1: 1, freq1: 31, saw2: 1, vol2: 0.3, cutoff: 3800, shape: 2, resonance: 0.2, follow: 0.4, env_cut: 0, drive: 1.8, spread: 0.3, wide: 0.7, touch: 0.5, env2_delay: 0, env2_attack: 0.003, env2_decay: 1, env2_sustain: 0.85, env2_release: 0.22, env3_delay: 0, env3_attack: 0.002, env3_decay: 0.55, env3_sustain: 0.15, env3_release: 0.3, env4_delay: 0, env4_attack: 0.001, env4_decay: 0.05, env4_sustain: 0, env4_release: 0.05, lfo1_rate: 6, lfo1_start: 1, lfo1_depth: 0, lfo2_rate: 0.6, ramp1: 0.7}, [["env3", "freq1", 0.6], ["velocity", "env3_depth", 0.25], ["ramp1", "lfo1_depth", 0.3], ["lfo1", "freq1", 0.5], ["ramp1", "vib", 0.18], ["env4", "pitch", -0.18], ["lfo2", "freq1", 0.16], ["dice", "freq1", 0.08], ["env3", "cutoff", 0.1], ["wheel", "freq1", 0.5]])
+patch.value key="gain" value=-7.89
+pattern.len value=32
+note.add notes=[{s: 0, n: 62, l: 3.6, v: 122}, {s: 4, n: 65, l: 0.8, v: 90}, {s: 5, n: 67, l: 0.8, v: 84}, {s: 6, n: 69, l: 5.6, v: 118}, {s: 12, n: 72, l: 1.6, v: 104}, {s: 14, n: 69, l: 1.6, v: 84}, {s: 16, n: 67, l: 7.6, v: 122}, {s: 24, n: 65, l: 1.6, v: 90}, {s: 26, n: 62, l: 5.6, v: 112}]

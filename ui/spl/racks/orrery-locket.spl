@@ -1,0 +1,12 @@
+# ORRERY LOCKET
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-locket.spl
+# @icon T_OSC
+# @title Orrery Locket
+# @about A tiny comb of steel teeth, its spring not quite even.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY LOCKET"), {saw1: 0, saw2: 0, tri1: 1, freq1: 36, tri2: 1, freq2: 60, vol1: 0.85, vol2: 0.12, cutoff: 5200, shape: 6, resonance: 0.1, follow: 0.3, env_cut: -0.2, touch: 0.5, spread: 0.5, wide: 0.5, env1_delay: 0, env1_attack: 0.001, env1_decay: 0.3, env1_sustain: 0, env1_release: 0.3, env2_delay: 0, env2_attack: 0.001, env2_decay: 1.1, env2_sustain: 0, env2_release: 0.9, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.035, env3_sustain: 0, env3_release: 0.03, lfo1_rate: 0.8, lfo1_wave: 5, lfo2_rate: 4.4, lfo3_rate: 0.19}, [["env3", "noise", 0.5], ["env3", "fm", 0.5], ["lfo1", "pitch", 0.06], ["lfo3", "lfo1_rate", 0.3], ["lfo2", "loudness", 0.16], ["lfo2", "vol2", 0.1], ["dice", "env2_time", 0.16], ["key", "pan", 0.8], ["velocity", "fm", 0.16], ["wheel", "lfo1_depth", 1]])
+patch.value key="gain" value=4.41
+pattern.len value=32
+note.add notes=[{s: 0, n: 70, l: 3, v: 104}, {s: 2, n: 74, l: 3, v: 84}, {s: 4, n: 77, l: 3, v: 92}, {s: 6, n: 81, l: 3, v: 84}, {s: 8, n: 79, l: 3, v: 108}, {s: 11, n: 77, l: 2, v: 80}, {s: 12, n: 74, l: 4, v: 92}, {s: 0, n: 58, l: 8, v: 80}, {s: 8, n: 55, l: 8, v: 80}, {s: 16, n: 75, l: 3, v: 104}, {s: 18, n: 79, l: 3, v: 84}, {s: 20, n: 82, l: 3, v: 96}, {s: 22, n: 86, l: 3, v: 88}, {s: 24, n: 84, l: 3, v: 108}, {s: 27, n: 81, l: 2, v: 80}, {s: 28, n: 77, l: 4, v: 92}, {s: 16, n: 63, l: 8, v: 80}, {s: 24, n: 53, l: 8, v: 80}]

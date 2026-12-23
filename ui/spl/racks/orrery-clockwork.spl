@@ -1,0 +1,12 @@
+# ORRERY CLOCKWORK
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-clockwork.spl
+# @icon T_OSC
+# @title Orrery Clockwork
+# @about Hold a chord and it runs by itself: three wheels turning at three speeds.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY CLOCKWORK"), {fine2: 0.05, pulse2: 1, saw2: 0, width2: 0.3, cutoff: 420, shape: 0, resonance: 0.55, follow: 0.5, env_cut: 0, touch: 0.2, spread: 0.3, wide: 0.7, env2_delay: 0, env2_attack: 0.003, env2_decay: 0.252, env2_sustain: 0, env2_release: 0.3, env2_loop: 1, env3_delay: 0, env3_attack: 0.003, env3_decay: 0.38, env3_sustain: 0, env3_release: 0.3, env3_loop: 1, env4_delay: 0, env4_attack: 0.003, env4_decay: 0.508, env4_sustain: 0, env4_release: 0.3, env4_loop: 1, env5_delay: 0, env5_attack: 1.5, env5_decay: 1, env5_sustain: 1, env5_release: 0.4, lfo1_rate: 0.5}, [["env3", "cutoff", 0.34], ["env4", "width2", 0.7], ["env4", "pan", 0.8], ["env3", "pan", -0.5], ["env5", "cutoff", 0.12], ["env5", "noise", 0.1], ["env4", "vol2", 0.3], ["key", "env3_depth", 0.3], ["wheel", "cutoff", 0.25]])
+patch.value key="gain" value=-6.63
+pattern.len value=32
+note.add notes=[{s: 0, n: 40, l: 15.8, v: 100}, {s: 0, n: 59, l: 15.8, v: 100}, {s: 0, n: 62, l: 15.8, v: 100}, {s: 0, n: 67, l: 15.8, v: 100}, {s: 16, n: 36, l: 7.8, v: 100}, {s: 16, n: 59, l: 7.8, v: 100}, {s: 16, n: 64, l: 7.8, v: 100}, {s: 16, n: 67, l: 7.8, v: 100}, {s: 24, n: 33, l: 7.8, v: 100}, {s: 24, n: 60, l: 7.8, v: 100}, {s: 24, n: 64, l: 7.8, v: 100}, {s: 24, n: 67, l: 7.8, v: 100}]

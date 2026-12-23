@@ -1,0 +1,12 @@
+# WALNUT BLAZE: three saws at 16', 8' and 8', all three turned up past the middle, and the filter out of the way.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-blaze.spl
+# @icon T_OSC
+# @title Walnut Blaze
+# @about Three saws wide open and loud.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT BLAZE"), {range1: 3, wave1: 2, range2: 3, wave2: 2, freq2: 0.16, range3: 2, wave3: 2, freq3: -0.1, vol1: 1, vol2: 1, vol3: 0.9, cutoff: 16000, emphasis: 0, contour: 0, keys: 0, loud_attack: 0.003, loud_decay: 1, loud_sustain: 0.9, glide: 0.14, let_go: 0})
+patch.value key="gain" value=-10.40
+pattern.len value=16
+note.add notes=acid(60, "0 - 0 . 7 - - 10 12 - 10 7 5 - 3 -")

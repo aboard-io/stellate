@@ -1,0 +1,12 @@
+# ORRERY PARLOR
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-parlor.spl
+# @icon T_OSC
+# @title Orrery Parlor
+# @about An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY PARLOR"), {saw1: 0, saw2: 1, tri1: 1, freq2: 24, fine2: 0.04, vol1: 0.9, vol2: 0.06, cutoff: 1800, shape: 2, resonance: 0, follow: 0.3, env_cut: 0, touch: 0.75, spread: 0.25, wide: 0.15, env2_delay: 0, env2_attack: 0.002, env2_decay: 3, env2_sustain: 0.05, env2_release: 0.28, env3_delay: 0, env3_attack: 0.001, env3_decay: 1.6, env3_sustain: 0.5, env3_release: 0.3, env3_depth: 0.45, env4_delay: 0, env4_attack: 0.001, env4_decay: 0.06, env4_sustain: 0, env4_release: 0.05, lfo1_rate: 4.6, track1_from: 21, track1_1: 0, track1_2: 0, track1_3: 0.12, track1_4: 0.42, track1_5: 1, track2_from: 20, track2_1: 0.35, track2_2: 0.25, track2_3: 0, track2_4: -0.45, track2_5: -0.8}, [["track1", "env3_depth", 0.8], ["env3", "fm", 0.33], ["env3", "vol2", 0.5], ["track2", "fm", 0.2], ["env4", "noise", 0.25], ["env4", "cutoff", 0.15], ["lfo1", "pan", 0.55], ["lfo1", "loudness", 0.12], ["key", "env2_time", 0.4], ["velocity", "cutoff", 0.2], ["dice", "freq2", 0.035], ["wheel", "lfo1_rate", 0.25]])
+patch.value key="gain" value=-2.32
+pattern.len value=32
+note.add notes=[{s: 0, n: 49, l: 5.5, v: 92}, {s: 0, n: 53, l: 5.5, v: 72}, {s: 0, n: 60, l: 5.5, v: 80}, {s: 0, n: 63, l: 5.5, v: 96}, {s: 6, n: 68, l: 1, v: 70}, {s: 7, n: 63, l: 1, v: 118}, {s: 8, n: 48, l: 7, v: 88}, {s: 8, n: 51, l: 7, v: 70}, {s: 8, n: 58, l: 7, v: 76}, {s: 8, n: 67, l: 7, v: 100}, {s: 16, n: 46, l: 5.5, v: 96}, {s: 16, n: 53, l: 5.5, v: 72}, {s: 16, n: 56, l: 5.5, v: 80}, {s: 16, n: 61, l: 5.5, v: 90}, {s: 20, n: 65, l: 1, v: 80}, {s: 22, n: 72, l: 1.6, v: 122}, {s: 24, n: 39, l: 5, v: 100}, {s: 24, n: 49, l: 5, v: 74}, {s: 24, n: 55, l: 5, v: 80}, {s: 24, n: 60, l: 5, v: 96}, {s: 29, n: 65, l: 0.8, v: 84}, {s: 30, n: 68, l: 1.6, v: 108}]

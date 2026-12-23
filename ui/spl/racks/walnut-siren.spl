@@ -1,0 +1,13 @@
+# WALNUT SIREN: the third oscillator, off the keyboard and once in two seconds, takes the other two up and down most
+# of an octave.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-siren.spl
+# @icon T_OSC
+# @title Walnut Siren
+# @about A siren, rising and falling every two seconds.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT SIREN"), {range1: 3, wave1: 3, range2: 3, wave2: 2, freq2: 0.1, vol1: 0.6, vol2: 0.5, vol3: 0, range3: 0, wave3: 0, free3: 1, freq3: -1.776, wheel: 0.72, osc_mod: 1, cutoff: 2400, emphasis: 0.35, contour: 0, keys: 1, loud_attack: 0.02, loud_decay: 1, loud_sustain: 1, let_go: 1})
+patch.value key="gain" value=-3.70
+pattern.len value=32
+note.add notes=acid(69, "0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")

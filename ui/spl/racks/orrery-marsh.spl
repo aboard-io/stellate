@@ -1,0 +1,12 @@
+# ORRERY MARSH
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-marsh.spl
+# @icon T_OSC
+# @title Orrery Marsh
+# @about Wind finding its note in the reeds, one stem after another.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY MARSH"), {saw1: 0, saw2: 0, tri1: 1, vol1: 0.03, vol2: 0, noise: 0.75, cutoff: 261.6, shape: 18, resonance: 0.95, follow: 1, env_cut: 0, touch_cut: 0, touch: 0.3, spread: 0.1, wide: 1, drive: 1.6, env2_delay: 0, env2_attack: 0.5, env2_decay: 2, env2_sustain: 0.85, env2_release: 1.1, env3_delay: 0, env3_attack: 1, env3_decay: 2, env3_sustain: 0.6, env3_release: 1, lfo1_rate: 1.1, lfo1_wave: 5, lfo1_start: 1, lfo2_rate: 2.6, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.3}, [["lfo1", "loudness", 1], ["lfo1", "resonance", 0.03], ["lfo2", "noise", 0.18], ["lfo3", "lfo1_rate", 0.2], ["lfo1", "cutoff", 0.018], ["voice", "env2_time", 0.16], ["lfo2", "pan", 0.3], ["env3", "resonance", 0.025], ["env3", "vol1", 0.05], ["wheel", "resonance", -0.12]])
+patch.value key="gain" value=-12.40
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 15, v: 92}, {s: 0, n: 64, l: 15, v: 92}, {s: 0, n: 67, l: 15, v: 92}, {s: 0, n: 71, l: 15, v: 92}, {s: 0, n: 74, l: 15, v: 92}, {s: 16, n: 53, l: 15, v: 92}, {s: 16, n: 60, l: 15, v: 92}, {s: 16, n: 67, l: 15, v: 92}, {s: 16, n: 69, l: 15, v: 92}, {s: 16, n: 76, l: 15, v: 92}]

@@ -1,0 +1,13 @@
+# WALNUT ELASTIC: one saw, a slow lip on the filter and a good deal of emphasis, so that each note opens like a mouth.
+# It slides between keys.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-elastic.spl
+# @icon T_OSC
+# @title Walnut Elastic
+# @about A rubber bass that bounces and slides.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT ELASTIC"), {range1: 2, wave1: 2, vol1: 0.9, vol2: 0, vol3: 0, cutoff: 95, emphasis: 0.6, contour: 0.38, keys: 2, attack: 0.055, decay: 0.3, sustain: 0.05, loud_attack: 0.003, loud_decay: 0.8, loud_sustain: 0.7, glide: 0.27})
+patch.value key="gain" value=5.20
+pattern.len value=16
+note.add notes=acid(45, "0 . 12/ 0 . . 3 0/ . 7 . 5/ 3 . -2 -")

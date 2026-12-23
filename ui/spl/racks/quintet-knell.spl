@@ -1,0 +1,12 @@
+# QUINTET KNELL
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-knell.spl
+# @icon T_OSC
+# @title Quintet Knell
+# @about A great low gong, its overtones going out one by one.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET KNELL"), {saw_a: 1, pulse_a: 1, freq_a: 33, mix_a: 0.75, width_a: 0.4, saw_b: 0, tri_b: 1, pulse_b: 0, freq_b: 24, mix_b: 1, fine: 0.03, poly_b: 0.5, poly_freq_a: 1, poly_filter: 1, chip: 1, cutoff: 420, resonance: 0.2, env_amount: 0.42, attack: 0.008, decay: 3, sustain: 0.05, let_go: 3, loud_attack: 0.003, loud_decay: 5, loud_sustain: 0, loud_let_go: 4, spread: 0.6, wide: 0.7})
+patch.value key="gain" value=-5.09
+pattern.len value=32
+note.add notes=chords(48, [[0, 15, [-10, -3]], [6, 10, [9]], [12, 6, [12]], [16, 15, [-12, -5]], [22, 8, [7]], [27, 5, [14]]])

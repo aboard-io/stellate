@@ -654,12 +654,14 @@ def make_tiles():
 
 
 def make_rail():
-    """The slotted rail a small module is screwed to: five of its pitches, 14.55 units each."""
-    s = clear(); u = 14.55; camera(s, u * 5, 10, 12); m = material('rail', (0.62, 0.63, 0.64), 0.34, 0.9, 0.5, 'x'); dark = material('dark', (0.02, 0.02, 0.022), 0.7)
-    add(s, 'bar', sheet(u * 9, 10, [(u * (i - 4), 0, 5.4, 5.4, 2.69) for i in range(9)]), m, smooth=False); add(s, 'under', sheet(u * 9, 10), dark, (0, 0, -3), smooth=False)
+    """The rail a small module is screwed to, five of its pitches (14.55 units) long and 31 high: an extrusion with a lip along
+    each edge and a groove down its middle, in the groove a strip with a thread at every pitch. A panel's screws go in there."""
+    s = clear(); u = 14.55; w = u * 9; camera(s, u * 5, 31, 12); m = material('rail', (0.60, 0.61, 0.62), 0.36, 0.9, 0.5, 'x'); steel = material('steel', (0.30, 0.31, 0.32), 0.42, 0.9, 0.5, 'x'); dark = material('dark', (0.012, 0.012, 0.014), 0.7)
+    for y in (-9.9, 9.9): add(s, 'bar', loft([(w, 11.2, 0.1, -4), (w, 11.2, 0.1, 0), (w - 0.3, 10.8, 0.1, 0.2)]), m, (0, y, 0), smooth=False)
+    for y in (-14.4, 14.4): add(s, 'lip', loft([(w, 2.2, 0.1, 0), (w, 2.2, 0.1, 2.2), (w - 0.4, 1.7, 0.1, 2.6)]), m, (0, y, 0), smooth=False)
+    add(s, 'strip', sheet(w, 9, [(u * (i - 4), 0, 5.2, 5.2, 2.59) for i in range(9)]), steel, (0, 0, -1.6), smooth=False); add(s, 'under', sheet(w, 9), dark, (0, 0, -7), smooth=False)
     for i in range(9):
-        for o in tube(s, 2.6, 1.7, 0.1, nickel(0.3)): o.location = (u * (i - 4), 0, -1.2)
-    for y, z in ((4.3, 0.9), (-4.3, 0.9)): add(s, 'lip', loft([(u * 9, 1.4, 0.1, 0), (u * 9, 1.4, 0.1, z), (u * 9 - 0.3, 1.0, 0.1, z + 0.3)]), m, (0, y, 0), smooth=False)
+        for o in tube(s, 2.6, 2.1, 4.0, steel): o.location = (u * (i - 4), 0, -5.4)
     a = shoot(s, 'rail'); write_png(OUT + '/rail.png', plain(a)[..., :3])
 
 

@@ -33,6 +33,11 @@ try {
   const jack=(m,n2)=>p.locator(`[data-rk-mod="${m}"]`).filter({has:p.locator('span',{hasText:new RegExp('^'+n2+'$')})}).first(), cord=async(a,b)=>{ await a.scrollIntoViewIfNeeded(); const x=await a.locator('i').boundingBox(); await p.mouse.move(x.x+x.width/2,x.y+x.height/2); await p.mouse.down(); const y=await b.locator('i').boundingBox(); await p.mouse.move((x.x+y.x)/2,(x.y+y.y)/2+20,{steps:3}); await p.mouse.move(y.x+y.width/2,y.y+y.height/2,{steps:5}); await p.mouse.up(); };
   const was=await render(); assert(was.rms>0.01); await cord(jack('OSCILLATOR','SAW'),jack('LADDER','IN')); assert.match(await note(),/OSCILLATOR SAW into LADDER IN/); await cord(jack('LADDER','OUT'),jack('VCA','IN 1')); assert.match(await note(),/LADDER OUT into VCA IN 1/);
   const now=await render(); assert(now.rms>0.01&&now.out.some((v,i)=>Math.abs(v-was.out[i])>0.01),'the ladder is heard');
+  // under a held key a module is moved without a sound of its own; a cable taken out starts the key again
+  { const struck=()=>p.evaluate(()=>window.struck); await p.evaluate(()=>{ window.struck=0; const on=S88.noteOn; S88.noteOn=(...a)=>{ ++window.struck; return on(...a); }; });
+    await p.click('[data-rk-act="hold"]'); await p.locator('[data-rk-key="57"]').first().click(); const held=await struck(); assert(held>0,'the key is heard'); const x0=(await place('LADDER')).x;
+    await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal((await place('LADDER')).x,x0+1); assert.equal(await struck(),held,'moved, and not struck again'); await p.keyboard.press('ArrowLeft');
+    await cord(jack('OSCILLATOR','SAW'),jack('VCA','IN 1')); assert(await struck()>held,'another patch is struck'); await p.click('[data-rk-act="undo"]'); await p.click('[data-rk-act="hold"]'); }
   // a place with no room says so
   n=await steps(); await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowUp'); assert.equal(await steps(),n);
 

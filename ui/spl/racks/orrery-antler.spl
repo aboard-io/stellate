@@ -1,0 +1,12 @@
+# ORRERY ANTLER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-antler.spl
+# @icon T_OSC
+# @title Orrery Antler
+# @about Soft horns across a valley, breath first and vibrato last.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY ANTLER"), {saw1: 0, tri1: 1, saw2: 1, fine2: 0.04, vol1: 0.7, vol2: 0.42, cutoff: 640, shape: 1, chip: 2, resonance: 0.18, follow: 0.5, env_cut: 0.15, touch: 0.5, spread: 0.3, wide: 0.7, vib_rate: 4.8, env1_delay: 0, env1_attack: 0.16, env1_decay: 1.2, env1_sustain: 0.6, env1_release: 0.35, env2_delay: 0, env2_attack: 0.11, env2_decay: 1, env2_sustain: 0.9, env2_release: 0.4, env3_delay: 0, env3_attack: 0.03, env3_decay: 0.22, env3_sustain: 0.1, env3_release: 0.2, lfo1_rate: 0.9, lfo1_wave: 5, lfo1_start: 1, ramp1: 1.7, track1_from: 12, track1_1: 0, track1_2: 0, track1_3: 0, track1_4: 0.1, track1_5: 1}, [["env3", "noise", 0.42], ["env3", "pitch", -0.07], ["track1", "vib", 0.18], ["track1", "cutoff", 0.07], ["dice", "env1_time", 0.12], ["dice", "env2_time", 0.12], ["lfo1", "loudness", 0.14], ["lfo1", "freq2", 0.05], ["velocity", "cutoff", 0.16], ["key", "vol2", -0.4], ["wheel", "cutoff", 0.3]])
+patch.value key="gain" value=1.35
+pattern.len value=32
+note.add notes=[{s: 0, n: 52, l: 11.6, v: 100}, {s: 0, n: 59, l: 11.6, v: 100}, {s: 0, n: 68, l: 11.6, v: 100}, {s: 12, n: 54, l: 3.6, v: 84}, {s: 12, n: 57, l: 3.6, v: 84}, {s: 12, n: 66, l: 3.6, v: 84}, {s: 16, n: 49, l: 7.6, v: 96}, {s: 16, n: 56, l: 7.6, v: 96}, {s: 16, n: 64, l: 7.6, v: 96}, {s: 24, n: 45, l: 7.6, v: 104}, {s: 24, n: 52, l: 7.6, v: 104}, {s: 24, n: 61, l: 7.6, v: 104}, {s: 24, n: 68, l: 7.6, v: 104}]

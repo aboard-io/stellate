@@ -1,0 +1,12 @@
+# ORRERY UNDERTOW
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-undertow.spl
+# @icon T_OSC
+# @title Orrery Undertow
+# @about A round bass whose wobble quickens while you hold it.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY UNDERTOW"), {freq1: 24, saw1: 1, pulse2: 1, saw2: 0, freq2: 12, width2: 0.5, vol1: 0.7, vol2: 0.6, cutoff: 380, resonance: 0.42, follow: 0.5, env_cut: 0.26, touch: 0.5, drive: 1.7, spread: 0.1, wide: 0, glide: 0, env1_delay: 0, env1_attack: 0.003, env1_decay: 0.3, env1_sustain: 0.12, env1_release: 0.12, env2_delay: 0, env2_attack: 0.002, env2_decay: 0.8, env2_sustain: 0.85, env2_release: 0.09, lfo1_rate: 2, lfo1_start: 1, lfo1_depth: 0, lfo2_rate: 0.3, ramp1: 1.2}, [["ramp1", "lfo1_depth", 0.9], ["ramp1", "lfo1_rate", 0.32], ["lfo1", "cutoff", 0.26], ["lfo1", "loudness", 0.12], ["velocity", "cutoff", 0.2], ["velocity", "env1_time", -0.1], ["lfo2", "width2", 0.4], ["dice", "cutoff", 0.03], ["wheel", "lfo1_rate", 0.3]])
+patch.value key="gain" value=-2.41
+pattern.len value=32
+note.add notes=[{s: 0, n: 29, l: 1.6, v: 118}, {s: 3, n: 29, l: 0.7, v: 80}, {s: 4, n: 41, l: 0.7, v: 92}, {s: 6, n: 32, l: 7.6, v: 112}, {s: 14, n: 36, l: 1.6, v: 90}, {s: 16, n: 37, l: 1.6, v: 118}, {s: 19, n: 37, l: 0.7, v: 80}, {s: 20, n: 32, l: 0.7, v: 92}, {s: 22, n: 27, l: 9.6, v: 114}]

@@ -10,6 +10,8 @@ namespace unit {
 namespace {
 using namespace analog;
 
+constexpr Chip LATE = { 3.5, .01, 1e9, 1e9, 1, 0, 0 }; // (its later filter)
+
 struct FieldCase : Unit {
     enum { Tune, Bend, Glide, Interval, Gain, Follow, RingA, RingB, RingDc, Freq1, Fine1, Low1, Fm1Sh, Fm1Env, Fm1Sine, Freq2, Fine2,
            Width2, Low2, Fm2Sh, Fm2Env, Fm2Square, Freq3, Fine3, Width3, Low3, Fm3Noise, Fm3Env, Fm3Sine, Pwm2, Cutoff, FineCutoff,
@@ -22,7 +24,7 @@ struct FieldCase : Unit {
            JInvCIn, JInvDIn, JInvEIn, JInvFIn, JLagIn, JSampleIn, JStrikeIn, JWayAIn, JWayBIn, JWayCIn };
     enum { OLeft, ORight, OPreamp, OFollower, ORing, OSaw1, OSquare1, OTriangle2, OSaw2, OSine2, OPulse2, OSaw3, OPulse3, OVcf, OAdsr, OAr,
            OVca, OSprings, OKeys, OGate, OTrigger, OHiss, OInv1, OInv2, OLagged, OHeld, OClock, OWayC, OWayA, OWayB };
-    ThreeWaves o[3]; TransistorLadder early; OtaFilter late; Half half, halfVca, halfRing, wave[7]; Contour adsr, ar; Lead ringA, ringB, dcL, dcR, dcVcf; Spring spring[2];
+    ThreeWaves o[3]; TransistorLadder early; FilterChip late; Half half, halfVca, halfRing, wave[7]; Contour adsr, ar; Lead ringA, ringB, dcL, dcR, dcVcf; Spring spring[2];
     double v[Volume + 1] = {}, inc[3] = {}, pitch = 0, to = 0, slide = 1, red = 0, pink[3] = {}, follow = 0, lagged = 0, lagK = 1, held = 0, clock = 0, rate = 0, w0 = 0, g = .1, k = 0;
     double sine = 0, sq1 = -1, saw1 = 0, saw3 = 0, pulse2 = -1, ring = 0, vcf = 0, vca = 0, hiss = 0, drift[3] = {}, quiet = 0, tail = 0, lvl[24] = {}; // (each where the last sample left it)
     bool gate = false, down = false, was = false, struck = false, high = false, taken = false, side = false, first = true, wet = false; uint32_t rng = 77; int trig = 0;
@@ -89,7 +91,7 @@ struct FieldCase : Unit {
             o[2].run(bent3 ? s88m::exp2(std::min(-1.2, f3 + lvl[10] * sine)) : s3, v[Width3]); saw3 = 5 * o[2].saw;
             double a = lvl[0] * jack(JRingAIn, saw1), b = lvl[1] * jack(JRingBIn, sine); if (v[RingDc] < .5) { a = ringA.run(a); b = ringB.run(b); } ring = 10 * soft(a * b / 50);
             const double x = lvl[11] * jack(JVcfRingIn, ring) + lvl[12] * jack(JVcfSquareIn, sq1) + lvl[13] * jack(JVcfPulseIn, pulse2) + lvl[14] * jack(JVcfSawIn, saw3) + lvl[15] * jack(JVcfNoiseIn, hiss) + 1e-5 * wh;
-            const double gg = bentF ? gOf(fc + v[VcfSine] * sine, old) : gf; vcf = old ? 12.5 * early.run(x * .08, gg, k) : 10 * late.run(x * .1, gg, k, 3.5, 1.0, .01);
+            const double gg = bentF ? gOf(fc + v[VcfSine] * sine, old) : gf; vcf = old ? 12.5 * early.run(x * .08, gg, k) : 10 * late.run(x * .1, gg, k, LATE, POLES[0]);
             yv[i] = vcf; yr[i] = ring; if (asked & 0xff) { const double q[7] = { saw1, sq1, 5 * o[1].tri, 5 * o[1].saw, pulse2, saw3, 5 * o[2].pulse }; for (int n = 0; n < 7; ++n) yw[n][i] = q[n]; }
             vca = 10 * soft(gain * (lvl[16] * jack(JVcaVcfIn, vcf) + lvl[17] * jack(JVcaRingIn, ring)) / 10); ya[i] = vca;
         }

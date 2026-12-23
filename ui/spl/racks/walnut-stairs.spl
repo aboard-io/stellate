@@ -1,0 +1,12 @@
+# WALNUT STAIRS: a wide pulse at 16' and a saw at 4', two octaves apart, both short. The line jumps octaves as well.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-stairs.spl
+# @icon T_OSC
+# @title Walnut Stairs
+# @about A bass in octaves, one foot low and one foot high.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT STAIRS"), {range1: 2, wave1: 4, range2: 4, wave2: 2, freq2: 0.05, vol1: 0.9, vol2: 0.6, vol3: 0, cutoff: 1100, emphasis: 0.1, contour: 0.26, keys: 3, attack: 0.001, decay: 0.35, sustain: 0.1, loud_attack: 0.001, loud_decay: 0.5, loud_sustain: 0.4})
+patch.value key="gain" value=-5.50
+pattern.len value=16
+note.add notes=acid(41, "0 12 0 12 0 12 0 12 3 15 3 15 -2 10 -2 10")

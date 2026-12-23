@@ -1,0 +1,13 @@
+# WALNUT LOOM: a square and another an octave up, sixteenths without a break, and the third oscillator opening and
+# shutting the filter every four seconds.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-loom.spl
+# @icon T_OSC
+# @title Walnut Loom
+# @about A steady sequence that opens and closes slowly.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT LOOM"), {range1: 2, wave1: 3, range2: 3, wave2: 3, freq2: 0.06, vol1: 0.7, vol2: 0.6, vol3: 0, range3: 0, wave3: 0, free3: 1, freq3: -4.4, wheel: 1, filter_mod: 1, cutoff: 700, emphasis: 0.45, contour: 0.1, keys: 2, attack: 0.001, decay: 0.2, sustain: 0, loud_attack: 0.001, loud_decay: 0.45, loud_sustain: 0.3})
+patch.value key="gain" value=-1.30
+pattern.len value=32
+note.add notes=acid(60, "0 7 10 7 12 10 7 3 0 7 10 7 14 10 7 3 0 7 8 7 12 8 7 3 0 5 8 5 12 8 5 3")

@@ -1,0 +1,12 @@
+# ORRERY VESPERS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-vespers.spl
+# @icon T_OSC
+# @title Orrery Vespers
+# @about Low voices in a dark room, humming more than singing.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY VESPERS"), {pulse1: 0, fine2: 0.05, tri2: 1, saw2: 0, vol1: 0.7, vol2: 0.5, cutoff: 380, shape: 13, resonance: 0.62, follow: 0.12, env_cut: 0.05, noise: 0.25, spread: 0.6, wide: 0.9, vib_rate: 4.7, env1_delay: 0, env1_attack: 0.5, env1_decay: 2, env1_sustain: 0.5, env1_release: 0.8, env2_delay: 0, env2_attack: 0.28, env2_decay: 2, env2_sustain: 0.95, env2_release: 0.9, lfo1_rate: 1.1, lfo1_wave: 5, lfo1_start: 1, lfo2_rate: 0.33, lfo2_start: 1, lfo3_rate: 0.6, lfo3_wave: 5, lfo3_start: 1, ramp1: 1.8}, [["lfo2", "cutoff", 0.13], ["dice", "lfo2_rate", 0.3], ["dice", "cutoff", 0.05], ["lfo1", "freq1", 0.06], ["lfo3", "freq2", 0.06], ["ramp1", "vib", 0.14], ["lfo3", "loudness", 0.25], ["lfo2", "vol1", 0.25], ["env1", "resonance", 0.1], ["wheel", "cutoff", 0.25]])
+patch.value key="gain" value=-7.61
+pattern.len value=32
+note.add notes=[{s: 0, n: 38, l: 15.6, v: 94}, {s: 0, n: 45, l: 15.6, v: 94}, {s: 0, n: 53, l: 15.6, v: 94}, {s: 0, n: 60, l: 15.6, v: 94}, {s: 16, n: 34, l: 7.6, v: 94}, {s: 16, n: 46, l: 7.6, v: 94}, {s: 16, n: 53, l: 7.6, v: 94}, {s: 16, n: 62, l: 7.6, v: 94}, {s: 24, n: 31, l: 7.6, v: 94}, {s: 24, n: 46, l: 7.6, v: 94}, {s: 24, n: 50, l: 7.6, v: 94}, {s: 24, n: 57, l: 7.6, v: 94}]

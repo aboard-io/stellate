@@ -1,0 +1,12 @@
+# QUINTET FANFARE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-fanfare.spl
+# @icon T_OSC
+# @title Quintet Fanfare
+# @about Wide open horns through two poles, all edge and air.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET FANFARE"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.9, saw_b: 1, tri_b: 0, pulse_b: 0, freq_b: 24, mix_b: 0.9, fine: 0.12, chip: 2, cutoff: 300, resonance: 0.5, env_amount: 0.52, shape: 0.1, attack: 0.09, decay: 0.9, sustain: 0.6, let_go: 0.5, loud_attack: 0.015, loud_decay: 0.5, loud_sustain: 0.85, loud_let_go: 0.45, spread: 0.6, wide: 0.8})
+patch.value key="gain" value=-11.23
+pattern.len value=32
+note.add notes=chords(48, [[0, 5, [2, 9, 14, 18, 21]], [6, 1, [2, 9, 14, 18, 21]], [8, 7, [0, 7, 14, 16, 19]], [16, 7, [-5, 7, 11, 14, 19]], [24, 3, [-3, 9, 14, 16, 21]], [28, 4, [-3, 9, 13, 16, 21]]])

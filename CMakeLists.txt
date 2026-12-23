@@ -839,3 +839,5 @@ if(NODE_EXECUTABLE)
     COMMENT "Running Stellate 88 unified code quality pipeline checks"
     VERBATIM)
 endif()
+add_executable(circuit_ladder EXCLUDE_FROM_ALL tools/circuit/ladder.cpp) # WALNUT's filter against its circuit, part by part (docs/CLASSICS.md)
+target_link_libraries(circuit_ladder PRIVATE s88_engine)

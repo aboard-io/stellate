@@ -117,7 +117,7 @@ function panel(m, L, o) {
   for (const x of L.posts) line(x, HEAD + 5, x, H - 8);
   // ---- its name, small and, from far off, as large as its room
   if (m.name) { ink.push(titled(m.name, W - 6, 18.6, 19, TITLE, ' class="rkp-name"'), titled(m.name, W - 6, 16.4, 28, FAR, ' class="rkp-far"')); if (!o.stripe) line(5, HEAD, W - 5, HEAD); }
-  const y1 = H - (own === 'euro' ? 5 : 6), screws = (W < 40 ? [[W / 2, 6], [W / 2, y1]] : [[7.5, 6], [W - 7.5, 6], [7.5, y1], [W - 7.5, y1]]).map(([x, y], i) => PT().screw(x, y, at * 3 + i * 5, 0.72)).join('');
+  const rail = own === 'euro', x0 = rail ? 7.275 : 7.5, y0 = rail ? 8.5 : 6, y1 = H - y0, /* (a small module's are in its rail's threads: rack-case.css) */ screws = (W < 40 ? [[rail ? x0 : W / 2, y0], [rail ? W - x0 : W / 2, y1]] : [[x0, y0], [W - x0, y0], [x0, y1], [W - x0, y1]]).map(([x, y], i) => PT().screw(x, y, at * 3 + i * 5, 0.72)).join('');
   const finish = look.metal || 'satin';
   return `<section class="rk-mod is-${own} ${PT().metal(finish)}${dark(look.plate) ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" data-face="${letters(m)}" style="width:${W}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--pt-pen:${T().pen(letters(m))}px;--paper:${look.plate};${o.stripe ? `--stripe:${o.stripe};` : ''}">${o.stripe ? '<b class="rkp-stripe"></b>' : ''}${screws}`
     + `<svg class="pt-ink rkp-ink" aria-hidden="true"><g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`

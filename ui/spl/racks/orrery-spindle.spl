@@ -1,0 +1,12 @@
+# ORRERY SPINDLE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-spindle.spl
+# @icon T_OSC
+# @title Orrery Spindle
+# @about Every note throws a second one an octave up, winding faster as the thread thins.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY SPINDLE"), {pulse1: 1, saw1: 0, width1: 0.4, freq1: 30, saw2: 1, freq2: 24, vol2: 0.35, cutoff: 900, shape: 15, resonance: 0.5, follow: 0.6, env_cut: 0.22, touch: 0.5, spread: 0.3, wide: 0.7, env1_delay: 0, env1_attack: 0.002, env1_decay: 0.3, env1_sustain: 0.1, env1_release: 0.3, env2_delay: 0, env2_attack: 0.002, env2_decay: 0.9, env2_sustain: 0, env2_release: 0.6, lfo1_rate: 4, lfo1_wave: 3, lfo1_start: 1, lfo2_rate: 0.5, ramp1: 0.8}, [["lfo1", "freq1", -0.35355], ["ramp1", "lfo1_rate", 0.3], ["lfo1", "pan", 0.6], ["lfo2", "width1", 0.5], ["lfo2", "cutoff", 0.14], ["velocity", "cutoff", 0.12], ["dice", "cutoff", 0.05], ["lfo1", "loudness", -0.15], ["wheel", "lfo1_rate", 0.2]])
+patch.value key="gain" value=-2.05
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 2, v: 108}, {s: 0, n: 64, l: 2, v: 104}, {s: 3, n: 59, l: 2, v: 84}, {s: 6, n: 61, l: 2, v: 92}, {s: 8, n: 68, l: 2, v: 104}, {s: 11, n: 64, l: 2, v: 84}, {s: 14, n: 59, l: 2, v: 84}, {s: 16, n: 42, l: 2, v: 108}, {s: 16, n: 61, l: 2, v: 100}, {s: 19, n: 57, l: 2, v: 84}, {s: 22, n: 64, l: 2, v: 92}, {s: 24, n: 50, l: 2, v: 100}, {s: 24, n: 66, l: 2, v: 108}, {s: 27, n: 64, l: 2, v: 84}, {s: 30, n: 69, l: 2, v: 92}]

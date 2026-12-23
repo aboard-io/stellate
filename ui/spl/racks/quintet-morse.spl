@@ -1,0 +1,12 @@
+# QUINTET MORSE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-morse.spl
+# @icon T_OSC
+# @title Quintet Morse
+# @about Held chords, sent out in dots.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET MORSE"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.8, saw_b: 0, tri_b: 0, pulse_b: 1, freq_b: 36, mix_b: 0.5, fine: 0.08, width_b: 0.35, chip: 2, cutoff: 75, resonance: 0.5, env_amount: 0.06, shape: 0, attack: 0.3, decay: 1, sustain: 0.8, let_go: 0.5, loud_attack: 0.02, loud_decay: 0.5, loud_sustain: 1, loud_let_go: 0.5, wheel: 1, lfo: 8, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 0, wheel_width_b: 0, wheel_filter: 1, lfo_tri: 0, lfo_square: 1, spread: 0.4, wide: 0.9})
+patch.value key="gain" value=-8.16
+pattern.len value=32
+note.add notes=chords(48, [[0, 12, [-6, 9, 13, 16, 20]], [12, 4, [-6, 9, 13, 16, 21]], [16, 12, [-10, 9, 13, 16, 18]], [28, 4, [-8, 8, 11, 14, 18]]])

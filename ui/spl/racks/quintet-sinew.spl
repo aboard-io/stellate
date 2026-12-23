@@ -1,0 +1,12 @@
+# QUINTET SINEW
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-sinew.spl
+# @icon T_OSC
+# @title Quintet Sinew
+# @about Three bowed lines, each leaning on the next.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET SINEW"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.9, saw_b: 0, tri_b: 0, pulse_b: 1, freq_b: 24, mix_b: 0.4, fine: 0.04, width_b: 0.22, chip: 2, cutoff: 1100, resonance: 0.25, env_amount: 0.12, shape: 0, attack: 0.25, decay: 0.8, sustain: 0.6, let_go: 0.4, loud_attack: 0.13, loud_decay: 0.6, loud_sustain: 0.85, loud_let_go: 0.35, wheel: 0.17, lfo: 5.4, wheel_freq_a: 1, wheel_freq_b: 1, wheel_width_a: 0, wheel_width_b: 0, wheel_filter: 0, follow: 1, spread: 0.5, wide: 0.8})
+patch.value key="gain" value=-7.55
+pattern.len value=32
+note.add notes=chords(48, [[0, 8, [-5, 10, 14]], [8, 8, [-2, 10]], [8, 4, [17]], [12, 4, [19]], [16, 8, [0, 7, 15]], [24, 8, [2, 6]], [24, 4, [14]], [28, 4, [12]]])

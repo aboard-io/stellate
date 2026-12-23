@@ -1,0 +1,12 @@
+# ORRERY BEACON
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-beacon.spl
+# @icon T_OSC
+# @title Orrery Beacon
+# @about Signals between distant towers, each LFO setting the speed of the next.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY BEACON"), {saw1: 0, saw2: 0, tri1: 1, pulse2: 1, width2: 0.3, freq2: 43, vol1: 0.7, vol2: 0.3, cutoff: 1100, shape: 16, resonance: 0.75, follow: 0.5, env_cut: 0, spread: 0.4, wide: 1, env2_delay: 0, env2_attack: 0.02, env2_decay: 1, env2_sustain: 0.9, env2_release: 1, env3_delay: 0, env3_attack: 1, env3_decay: 1.4, env3_sustain: 0.2, env3_release: 1, lfo1_rate: 5, lfo1_wave: 2, lfo1_start: 1, lfo2_rate: 1, lfo2_wave: 3, lfo2_start: 1, lfo3_rate: 0.5, lfo3_start: 1, lfo4_rate: 0.8, lfo4_wave: 5, lfo4_start: 1, lfo5_rate: 30, lfo5_start: 1, lfo5_depth: 0}, [["lfo3", "lfo2_rate", 0.3], ["lfo2", "lfo1_rate", 0.22], ["lfo4", "lfo3_rate", 0.3], ["lfo1", "loudness", 0.85], ["lfo1", "cutoff", 0.2], ["lfo2", "freq2", 0.35355], ["lfo4", "pan", 0.9], ["env3", "lfo5_depth", 0.5], ["lfo5", "freq1", 0.12], ["voice", "lfo2_rate", 0.15], ["lfo3", "fm", 0.3], ["wheel", "lfo2_rate", 0.4]])
+patch.value key="gain" value=-2.86
+pattern.len value=64
+note.add notes=chords(52, [[0, 30, [0, 7, 14, 19]], [32, 30, [-4, 3, 12, 19]]])
