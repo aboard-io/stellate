@@ -1,0 +1,19 @@
+# SWITCHYARD, Siding: one of ten short studies for the Hundred, a loop each for the tape decks of the RADIOPHONIC WORKSHOP.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/hundred-siding.spl
+# @icon studioWest
+# @title Siding
+# @about Two notes trading places, a fifth apart.
+use "hundred"
+
+track.select t=2
+let r = rack("HUNDRED SIDING")
+style(r, "hundred")
+let c = hundred(r)
+played(r, c)
+study(r, c, {tempo: 120, base: 38, ratio: 1.5, wave: 33, mod: 56, attack: 2, decay: 295, random: 4, rows: [
+  [0, 7, 0, 5, 10, 5, 7, 3], [100, 8, 64, 30, 96, 17, 62, 42], [30, 80, 12, 63, 21, 92, 44, 10]]})
+
+play(r, 900)
+patch.value key="gain" value=12
+pattern.len value=16
+note.add notes=[{s: 0, n: 38, l: 16, v: 90}]

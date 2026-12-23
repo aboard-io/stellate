@@ -1,0 +1,28 @@
+/* THE HUNDRED'S PANELS (ui/kit/hundred-panel.js): its plungers, its plates, its jacks, and the case on a phone. */
+.rk-mod.is-hundred { flex: 0 0 auto; }
+.hp-fine { opacity: 0.8; } .pt-ink .hp-fine { stroke-width: 0.6px; }
+.hp-jack { position: absolute; width: 30px; height: 30px; }
+.hp-jack .rk-jack { position: absolute; inset: 0; width: 100%; } .hp-jack .rk-jack i { top: calc(50% - 8.5px); } .hp-jack .rk-jack span { display: none; }
+.is-hundred .rk-title { height: 27px; }
+.hp-lamp { position: absolute; width: 0; height: 0; } .hp-lamp .rkf-lamps { left: -5px; top: -5px; }
+
+.hp-stage { position: absolute; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: none;
+  background: var(--pt-at, radial-gradient(circle, var(--cap) 7px, #b9bcc0 7.4px 11px, transparent 11.4px)) 0 0 / 300% 100%; }
+.hp-stage:active, .hp-stage.is-in, .hp-stage[aria-pressed="true"] { background-position-x: 50%; }
+.hp-stage .rkf-lamps { position: absolute; inset: 0; display: block; }
+.hp-stage .rkf-lamp { position: absolute; inset: 0; width: auto; height: auto; }
+.hp-stage .rkf-lamp::before { display: none; }
+.hp-stage .rkf-lamp::after { inset: 0; width: auto; height: auto; margin: 0; background: var(--pt-hot, none) 100% 0 / 300% 100%, radial-gradient(circle, rgba(255, 74, 40, 0.75) 20%, transparent 70%); filter: drop-shadow(0 0 4px rgba(255, 84, 48, 0.9)); }
+
+.hp-plate { position: absolute; padding: 0; border: 0; border-radius: 2px; cursor: pointer; touch-action: none; overflow: hidden; background: var(--cap); box-shadow: 0 1px 1px rgba(255, 255, 255, 0.5), 0 0 0 0.6px rgba(0, 0, 0, 0.7); }
+.hp-plate::before, .hp-plate i { content: ''; position: absolute; inset: 0; background: var(--pt-at, none) 0 0 / 200% 100%; }
+.hp-plate i { background-position-x: 100%; opacity: 0; transition: opacity 0.12s; }
+.hp-plate.is-down i, .hp-plate.is-under i { opacity: 1; transition: none; }
+.hp-plate b { position: absolute; left: 50%; top: var(--y, 50%); width: 84px; height: 84px; margin: -42px; opacity: 0; background: radial-gradient(circle, rgba(255, 226, 160, 0.95), rgba(255, 160, 60, 0.5) 32%, transparent 68%); mix-blend-mode: screen; transition: opacity 0.18s; }
+.hp-plate.is-under b { opacity: calc(0.35 + 0.65 * var(--v, 0.5)); transition: none; }
+.hp-plate:focus-visible, .hp-stage:focus-visible { outline: 2px solid #ffb800; outline-offset: 1px; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .hp-plate i, .hp-plate b { transition: none; } }
+
+/* on a phone the case is one panel's width, and the nine stand under one another */
+.rk-case.is-cased.is-narrow { padding: 10px 8px; } .is-narrow.is-wood::before, .is-narrow.is-wood::after { width: 6px; }
+.is-narrow > .rk-rail { flex-wrap: wrap; width: 420px; margin-bottom: 8px; } .is-narrow > .rk-rail > .rk-blank { display: none; }

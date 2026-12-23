@@ -1,0 +1,19 @@
+# SWITCHYARD, Signal: one of ten short studies for the Hundred, a loop each for the tape decks of the RADIOPHONIC WORKSHOP.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/hundred-signal.spl
+# @icon studioWest
+# @title Signal
+# @about High and quick, a bell on a pole.
+use "hundred"
+
+track.select t=2
+let r = rack("HUNDRED SIGNAL")
+style(r, "hundred")
+let c = hundred(r)
+played(r, c)
+study(r, c, {tempo: 120, base: 50, ratio: 3, wave: 14, mod: 76, attack: 4, decay: 275, random: 4, rows: [
+  [12, 19, 15, 22, 14, 19, 17, 10], [70, 33, 80, 0, 55, 85, 20, 53], [30, 80, 12, 63, 21, 92, 44, 10]]})
+
+play(r, 900)
+patch.value key="gain" value=12
+pattern.len value=16
+note.add notes=[{s: 0, n: 50, l: 16, v: 90}]

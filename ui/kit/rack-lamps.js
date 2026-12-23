@@ -18,7 +18,7 @@ const FLASH = 0.09; // (a pulse of a few milliseconds is seen for this long)
 const word = l => (l.stage ? 'Stage ' + l.stage : l.of + (l.part ? ' ' + l.part : '')) + ' lamp';
 const say = (l, lit) => word(l) + (l.set == null && l.blind ? ', not known here' : lit ? ', lit' : ', off');
 const tip = l => (l.blind ? word(l) + ': it would follow a random voltage or a sound, which cannot be read here, so it stays off' : word(l));
-const html = list => (!list || !list.length ? '' : `<span class="rkf-lamps">${list.map(l => `<i class="rkf-lamp pt-lamp is-${l.kind}${l.set ? ' is-lit' : ''}${l.blind ? ' is-blind' : ''}" role="img" data-rkf="${esc(l.id)}" style="${root.S88Parts.lamp(l.col)}--v:${l.set ? 1 : 0}" aria-label="${esc(say(l, l.set))}" title="${esc(tip(l))}"></i>`).join('')}</span>`);
+const html = list => (!list || !list.length ? '' : `<span class="rkf-lamps">${list.map(l => `<i class="rkf-lamp pt-lamp is-${l.kind}${l.set ? ' is-lit' : ''}${l.blind ? ' is-blind' : ''}" role="img" data-rkf="${esc(l.id)}" style="${root.S88Parts.lamp(l.col)};--v:${l.set ? 1 : 0}" aria-label="${esc(say(l, l.set))}" title="${esc(tip(l))}"></i>`).join('')}</span>`);
 
 /** MODULES' lamps in GRAPH, each with its id and whether it can be known at all */
 function list(modules, graph) {
@@ -34,7 +34,7 @@ let on = null, held = [], note = 0, t0 = 0, off = 0, frame = 0, mine = 0, quiet 
 function watch(host, { graph, modules, track, lamps, tell }) {
   if (on && on.track !== track) { note = 0; held = []; }
   const els = new Map([...host.querySelectorAll('[data-rkf]')].map(e => [e.dataset.rkf, e])), live = lamps.filter(l => l.at && !l.blind && els.has(l.id));
-  on = { host, graph, track, live, tell, els: live.map(l => els.get(l.id)), read: null, state: live.map(() => ({ lit: false, v: -1, until: 0 })) };
+  on = { host, graph, track, live, tell, els: live.map(l => els.get(l.id)), read: null, state: live.map(l => ({ lit: els.get(l.id).classList.contains('is-lit'), v: -1, until: 0 })) }; // (a lamp may be lit already, when only the patch has changed)
   hear(); if (tell) tell(held); if (note) run();
 }
 let chained = false;

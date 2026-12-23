@@ -48,6 +48,7 @@
 .pt-jack::before { width: var(--j); height: var(--j); margin: calc(var(--j) / -2); background: var(--pic) 0 0 / 100% 100%; --hole: radial-gradient(circle, #08090a 3.4px, #b9bcc0 3.8px 8.6px, transparent 9px); }
 .pt-jack.is-quarter { --j: 32px; } .pt-jack.is-quarter::before { --pic: var(--pt-jack-quarter, var(--hole)); }
 .pt-jack.is-small { --j: 24px; } .pt-jack.is-small::before { --pic: var(--pt-jack-small, var(--hole)); }
+.pt-jack.is-hex { --j: 24px; } .pt-jack.is-hex::before { --pic: var(--pt-jack-hex, var(--hole)); }
 .pt-jack.is-joint { --j: 28px; } .pt-jack.is-joint::before { --pic: var(--pt-jack-joint, var(--hole)); }
 .pt-jack.is-banana { --j: 28px; } .pt-jack.is-banana::before { --pic: var(--pt-at, radial-gradient(circle, #08090a 2.4px, #b9bcc0 2.8px 4.2px, var(--cap) 4.4px 8.4px, transparent 8.6px)); }
 .pt-jack.has-plug::after { width: 32px; height: 32px; margin: -16px; background: var(--pt-in, radial-gradient(circle, var(--cord) 6.6px, transparent 7px)) 0 0 / 100% 100%; }

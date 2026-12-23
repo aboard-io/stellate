@@ -1,0 +1,23 @@
+# HUNDRED: the first West Coast modular, patched as its players did. The clock moves eight stages; each stage fires the
+# envelope and sets the pitch, the loudness and how far the second oscillator bends the first. Touch a plate and it plays from
+# there, for as long as it is touched; press higher up the plate and the bend goes deeper.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/hundred.spl
+# @icon studioWest
+# @title Hundred
+# @about Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.
+use "hundred"
+
+track.select t=2
+let r = rack("HUNDRED")
+style(r, "hundred")
+let c = hundred(r)
+played(r, c)
+study(r, c, {tempo: 112, base: 48, ratio: 1.5, wave: 23, mod: 32, attack: 8, decay: 380, random: 12, rows: [
+  [0, 7, 3, 12, 10, 5, 14, 7], [75, 35, 60, 20, 85, 38, 75, 50], [12, 25, 50, 20, 70, 25, 60, 90]]})
+design.wire from=c.touch.pressure.id out=0 to=c.mod.by2.id in=c.mod.by2.port add=1
+
+play(r, 900)
+patch.value key="gain" value=12
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
+say "HUNDRED: " + str(song.micro[len(song.micro) - 1].wave.code.length) + " instructions, " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -1,6 +1,6 @@
 # Switchyard and Lunar Relay
 
-Both scores run for twenty bars in five four-bar cues. In Buchla 100 the ten **Study patch** entries are the source loops, in score order. The three-deck cues and the film gestures live in [workshop.mjs](workshop.mjs). Deck numbers in the score start at zero. Each cue specifies source, speed, copies, level, reverse and entry time in seconds. Sources 0–4 are patches. Sources 5–7 are struck metal, sweep and pulses.
+Both scores run for twenty bars in five four-bar cues. In Buchla 100 the ten patches after Hundred are the source loops, in score order. The three-deck cues and the film gestures live in [workshop.mjs](workshop.mjs). Deck numbers in the score start at zero. Each cue specifies source, speed, copies, level, reverse and entry time in seconds. Sources 0–4 are patches. Sources 5–7 are struck metal, sweep and pulses.
 
 | Cue | Switchyard · 120 BPM | Lunar Relay · 96 BPM |
 | --- | --- | --- |

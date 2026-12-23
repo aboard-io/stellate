@@ -1331,6 +1331,27 @@
         "snare"
       ]
     },
+    "modular/hundred": {
+      "uses": [
+        "racks"
+      ],
+      "exports": [
+        "clock140",
+        "envelope180",
+        "gate110",
+        "hundred",
+        "leave",
+        "mixer106",
+        "modulation111",
+        "oscillators158",
+        "played",
+        "random165",
+        "sequencer123",
+        "study",
+        "touch112",
+        "turns"
+      ]
+    },
     "modular/matrix": {
       "uses": [
         "racks"

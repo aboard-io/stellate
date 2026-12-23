@@ -565,6 +565,17 @@ window.S88App.splFiles = {
     "field-case-thud",
     "field-case-turns",
     "field-case-weather",
+    "hundred",
+    "hundred-beacon",
+    "hundred-crossing",
+    "hundred-eclipse",
+    "hundred-last-car",
+    "hundred-orbit",
+    "hundred-points",
+    "hundred-return",
+    "hundred-siding",
+    "hundred-signal",
+    "hundred-uplink",
     "matrix-cabinet",
     "matrix-cabinet-bass",
     "matrix-cabinet-bell",
@@ -1000,6 +1011,7 @@ window.S88App.splFiles = {
     "genre-room",
     "genres",
     "grooves",
+    "hundred",
     "instrument",
     "intervals",
     "lesson",
@@ -2263,6 +2275,69 @@ window.S88App.splModules = [
     "group": "VOICE"
   },
   {
+    "lib": "hundred",
+    "fn": "clock140",
+    "title": "HUNDRED 140 CLOCK",
+    "args": [],
+    "about": "The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. RUN off, a touch gives one pulse and it stays high. PULSES gives every one, ODD and EVEN each other one. A pulse at RESET starts it over; TEMPO CV moves it in octaves. Jacks in: TEMPO CV, RESET. Out: PULSES, ODD, EVEN. Knobs: TEMPO, LENGTH, RUN."
+  },
+  {
+    "lib": "hundred",
+    "fn": "random165",
+    "title": "HUNDRED 165 RANDOM",
+    "args": [],
+    "about": "The 165 random voltage source: at each pulse two new voltages, and white noise beside them. DRIFT is a small one, either side of nothing, for an oscillator that never quite settles; RANDOM goes from 0 up to RANGE. Jacks in: PULSE IN. Out: DRIFT, RANDOM, NOISE. Knobs: DRIFT (hundredths of a semitone), RANGE."
+  },
+  {
+    "lib": "hundred",
+    "fn": "oscillators158",
+    "title": "HUNDRED 158 OSCILLATORS",
+    "args": [],
+    "about": "The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a sawtooth, and what comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B."
+  },
+  {
+    "lib": "hundred",
+    "fn": "modulation111",
+    "title": "HUNDRED 111 MODULATION",
+    "args": [],
+    "about": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends another; two sounds and it is a ring modulator; two voltages and one shapes the other. With nothing at BY it is a level. Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2."
+  },
+  {
+    "lib": "hundred",
+    "fn": "envelope180",
+    "title": "HUNDRED 180 ENVELOPE",
+    "args": [],
+    "about": "The 180 attack and decay generator: a pulse, and it goes up over ATTACK and down over DECAY, quick at first and slow at the end. MODE is ONCE a pulse, CYCLE, again and again by itself, or HOLD, at the top while the pulse is. Jacks in: PULSE IN (the plate until another is cabled). Out: ENV, INVERT. Knobs: ATTACK, DECAY, MODE."
+  },
+  {
+    "lib": "hundred",
+    "fn": "gate110",
+    "title": "HUNDRED 110 GATE",
+    "args": [],
+    "about": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the first's CV and LEVEL until it has cords of its own, so one envelope opens both. Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2."
+  },
+  {
+    "lib": "hundred",
+    "fn": "mixer106",
+    "title": "HUNDRED 106 MIXER",
+    "args": [],
+    "about": "The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all. Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER."
+  },
+  {
+    "lib": "hundred",
+    "fn": "sequencer123",
+    "title": "HUNDRED 123 SEQUENCER",
+    "args": [],
+    "about": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8."
+  },
+  {
+    "lib": "hundred",
+    "fn": "touch112",
+    "title": "HUNDRED 112 TOUCH",
+    "args": [],
+    "about": "The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched, GATE is up while it is. BASE is the page's: it is the note of the first plate, and what START holds. Jacks out: PRESSURE, PULSE, GATE. Knobs: BASE."
+  },
+  {
     "lib": "matrix-control",
     "fn": "envelopes1003",
     "title": "MATRIX 1003 ENVELOPES",
@@ -2756,6 +2831,7 @@ window.S88App.splPaths = {
   "libraries/euro-units": "libraries/modular/euro-units",
   "libraries/euro-voices": "libraries/modular/euro-voices",
   "libraries/euro": "libraries/modular/euro",
+  "libraries/hundred": "libraries/modular/hundred",
   "libraries/matrix-control": "libraries/modular/matrix-control",
   "libraries/matrix-sound": "libraries/modular/matrix-sound",
   "libraries/matrix-systems": "libraries/modular/matrix-systems",
@@ -2814,6 +2890,7 @@ window.S88App.splLibraries = {
   "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"capped":["id","param","size","cap"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{},"uses":["matrix"]},
+  "hundred": {"funcs":{"leave":["m","part","src","name"],"turns":["id","param","start","unit","low","high"],"clock140":["r","name"],"random165":["r","name"],"oscillators158":["r","name"],"modulation111":["r","name"],"envelope180":["r","name"],"gate110":["r","name"],"mixer106":["r","name"],"sequencer123":["r","name"],"touch112":["r","name"],"hundred":["r"],"played":["r","c"],"study":["r","c","s"]},"fields":{},"uses":["racks"]},
   "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"stereomix":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-sound": {"funcs":{"osc1004":["r","name","tune"],"osc1023":["r","name","tune1","tune2"],"noise1016":["r","name"],"filtamp1006":["r","name"],"filter1047":["r","name"],"modamp1005":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-systems": {"funcs":{"at":["name","p"],"turn":["name","p","param","value"],"maincabinet":["r"],"sequencewing":["r","c"],"voicewing":["r","c"],"plainvoice":["c","sources"]},"fields":{},"uses":["matrix-sound","matrix-control"]},
@@ -4127,6 +4204,61 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Field Case",
     "about": "As it stands, no cord in it: three oscillators, the filter and a little spring."
+  },
+  "racks/hundred-beacon": {
+    "icon": "studioWest",
+    "title": "Beacon",
+    "about": "A small bright figure, close to even."
+  },
+  "racks/hundred-crossing": {
+    "icon": "studioWest",
+    "title": "Crossing",
+    "about": "Falling from the top, dry as a click."
+  },
+  "racks/hundred-eclipse": {
+    "icon": "studioWest",
+    "title": "Eclipse",
+    "about": "Coming down through the high notes, clouded."
+  },
+  "racks/hundred-last-car": {
+    "icon": "studioWest",
+    "title": "Last car",
+    "about": "One low note, and now and then the octave."
+  },
+  "racks/hundred-orbit": {
+    "icon": "studioWest",
+    "title": "Orbit",
+    "about": "Soft notes going round one another."
+  },
+  "racks/hundred-points": {
+    "icon": "studioWest",
+    "title": "Points",
+    "about": "A low note that jumps the octave, hard and short."
+  },
+  "racks/hundred-return": {
+    "icon": "studioWest",
+    "title": "Return",
+    "about": "Up to the twelfth and home again."
+  },
+  "racks/hundred-siding": {
+    "icon": "studioWest",
+    "title": "Siding",
+    "about": "Two notes trading places, a fifth apart."
+  },
+  "racks/hundred-signal": {
+    "icon": "studioWest",
+    "title": "Signal",
+    "about": "High and quick, a bell on a pole."
+  },
+  "racks/hundred-uplink": {
+    "icon": "studioWest",
+    "title": "Uplink",
+    "about": "Slow swells climbing in leaps."
+  },
+  "racks/hundred": {
+    "icon": "studioWest",
+    "title": "Hundred",
+    "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another."
   },
   "racks/matrix-cabinet-bass": {
     "icon": "T_OSC",

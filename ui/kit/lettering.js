@@ -9,6 +9,7 @@
 //
 // Each make of panel has an alphabet of its own (FACES), all drawn here in the same way:
 //   guide    the engraver's guide: the Matrix Cabinet
+//   lean     the same guide held at a slope, with a fine pen: the Hundred
 //   geo      compass and rule: round O, pointed A and M, narrow E and S: the Cabinets, WALNUT
 //   low      small letters, round and light: the West Cabinet
 //   square   round-cornered squares, wide: the East Coast, BOOM MACHINE
@@ -130,7 +131,7 @@ function cut(d, lo, hi) {
 }
 const STENCIL = Object.fromEntries(Object.entries(DIN).map(([c, [w, d]]) => [c, [w, BRIDGE[c] && BRIDGE[c].length ? cut(d, BRIDGE[c][0] - 0.15, BRIDGE[c][1] + 0.15) : d]]));
 // (k: how large it is drawn for the size asked for; pen and name, px: its small print's and its names')
-const FACES = { guide: { of: GLYPHS, pen: 0.72, name: 0.95 }, geo: { of: GEO, pen: 0.8, name: 1.05 }, low: { of: LOW, k: 1.24, pen: 0.8, name: 1.05 }, square: { of: SQUARE, k: 0.96, pen: 0.82, name: 1.25 }, din: { of: DIN, k: 1.1, pen: 0.9, name: 1.5 }, slab: { of: SLAB, k: 0.98, pen: 0.78, name: 1 }, stencil: { of: STENCIL, k: 1.2, pen: 1.3, name: 1.6 } };
+const FACES = { guide: { of: GLYPHS, pen: 0.72, name: 0.95 }, lean: { of: GLYPHS, slant: 0.2, pen: 0.74, name: 0.9 }, geo: { of: GEO, pen: 0.8, name: 1.05 }, low: { of: LOW, k: 1.24, pen: 0.8, name: 1.05 }, square: { of: SQUARE, k: 0.96, pen: 0.82, name: 1.25 }, din: { of: DIN, k: 1.1, pen: 0.9, name: 1.5 }, slab: { of: SLAB, k: 0.98, pen: 0.78, name: 1 }, stencil: { of: STENCIL, k: 1.2, pen: 1.3, name: 1.6 } };
 let face = 'guide';
 const use = (name, f) => { const was = face; face = FACES[name] ? name : 'guide'; try { return f(); } finally { face = was; } }, at = (el, f) => { const p = el && el.closest && el.closest('[data-face]'); return use(p ? p.dataset.face : 'guide', f); };
 const pen = name => (FACES[name] || FACES.guide).pen;
@@ -164,7 +165,7 @@ function draw(text, o = {}) {
   const made = strokes(text, o); if (kept.size > 6000) kept.clear(); kept.set(key, made); return made;
 }
 function strokes(text, o) {
-  const F = FACES[o.face || face] || FACES.guide, set = F.of, size = o.size || 6, lean = o.slant || 0, r = (o.turn || 0) * Math.PI / 180, flat = !r, k = size / 10 * (F.k || 1), wx = k * (o.wide || 1);
+  const F = FACES[o.face || face] || FACES.guide, set = F.of, size = o.size || 6, lean = o.slant || F.slant || 0, r = (o.turn || 0) * Math.PI / 180, flat = !r, k = size / 10 * (F.k || 1), wx = k * (o.wide || 1);
   // (a capital is a whole number of pixels high and stands on one, so its bars are sharp)
   const ky = flat ? Math.max(4, Math.round(k * 10)) / 10 : k, nib = +o.pen || penOf(F, size), gap = Math.max((o.track == null ? 0.26 : o.track) * size, nib + 0.1 * size) - 0.05 * size, s = [...String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')].map(known);
   let at = 0, last = null, end = 0; const put = [];

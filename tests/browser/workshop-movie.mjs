@@ -8,9 +8,10 @@ const press=name=>p.locator('.ws').getByText(name,{exact:true}).click();
 try {
   await p.goto(studio('#/open/lab/buchla-100'));
   await p.getByLabel('Loop name').fill('Copper');
-  await press('Keep loop');
+  await p.locator('.b1').getByText('Keep loop',{exact:true}).click();
+  await p.waitForFunction(()=>window.S88Workshop.takes.length===1);
   assert.equal(await p.evaluate(()=>window.S88Workshop.takes[0].data.length),Math.round(48000*240/112));
-  await press('Open Workshop');
+  await p.locator('.b1').getByText('Open Workshop',{exact:true}).click();
   await p.getByLabel('Deck 1 source').selectOption({index:1});
   await p.getByLabel('Mix name').fill('Splice');
   await press('Keep mix');await press('Film Lab');

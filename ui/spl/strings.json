@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5800,
+ "count": 5860,
  "strings": [
   {
    "id": "001698d357",
@@ -1120,6 +1120,13 @@
    "max": 180
   },
   {
+   "id": "077a237e6b",
+   "text": "The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is",
+   "at": [
+    "libraries/hundred:300 @module about"
+   ]
+  },
+  {
    "id": "077a3b5930",
    "text": "Bar ",
    "at": [
@@ -1622,6 +1629,13 @@
    ]
   },
   {
+   "id": "0af57cd466",
+   "text": "HUNDRED 140 CLOCK",
+   "at": [
+    "libraries/hundred:23 @module"
+   ]
+  },
+  {
    "id": "0b000ef32e",
    "text": "Key shadow",
    "at": [
@@ -1849,6 +1863,14 @@
    "at": [
     "presets/chip:213 map:about"
    ]
+  },
+  {
+   "id": "0c47519300",
+   "text": "Soft notes going round one another.",
+   "at": [
+    "racks/hundred-orbit:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0c4fc33588",
@@ -2596,6 +2618,13 @@
    "text": "Play another track's instrument: a piano's two hands on one piano",
    "at": [
     "libraries/ui-track-sound:89 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "102eac90d3",
+   "text": "GATE is up while it is. BASE is the page's: it is the note of the first plate, and what START holds.",
+   "at": [
+    "libraries/hundred:302 @module about"
    ]
   },
   {
@@ -3918,6 +3947,14 @@
    "max": 40
   },
   {
+   "id": "18813d9835",
+   "text": "Coming down through the high notes, clouded.",
+   "at": [
+    "racks/hundred-eclipse:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1889cf9327",
    "text": "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4",
    "at": [
@@ -4679,6 +4716,13 @@
    "max": 180
   },
   {
+   "id": "1d80e4711f",
+   "text": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a",
+   "at": [
+    "libraries/hundred:258 @module about"
+   ]
+  },
+  {
    "id": "1d88403f0f",
    "text": "A long narrow bore, the hand in the bell.",
    "at": [
@@ -5183,6 +5227,13 @@
    "text": "A jet of breath across an edge.",
    "at": [
     "presets/models:34 map:about"
+   ]
+  },
+  {
+   "id": "2058f77ec1",
+   "text": "another; two sounds and it is a ring modulator; two voltages and one shapes the other. With nothing at BY it is a level.",
+   "at": [
+    "libraries/hundred:140 @module about"
    ]
   },
   {
@@ -5995,6 +6046,13 @@
    ]
   },
   {
+   "id": "24ab699b7a",
+   "text": "The 180 attack and decay generator: a pulse, and it goes up over ATTACK and down over DECAY, quick at first and slow at the",
+   "at": [
+    "libraries/hundred:162 @module about"
+   ]
+  },
+  {
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
@@ -6043,6 +6101,14 @@
    "at": [
     "libraries/euro-tools:368 @module about"
    ]
+  },
+  {
+   "id": "24f096b221",
+   "text": "Return",
+   "at": [
+    "racks/hundred-return:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "24f6d9f0e1",
@@ -6145,6 +6211,14 @@
    "at": [
     "lessons/bell:33 say"
    ]
+  },
+  {
+   "id": "254a99ee41",
+   "text": "Up to the twelfth and home again.",
+   "at": [
+    "racks/hundred-return:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "25720469d6",
@@ -6498,6 +6572,14 @@
    "at": [
     "libraries/studios:31 fail"
    ]
+  },
+  {
+   "id": "27bed13a88",
+   "text": "Signal",
+   "at": [
+    "racks/hundred-signal:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "27cd4bde5a",
@@ -7471,6 +7553,13 @@
    ]
   },
   {
+   "id": "2d3df8bb37",
+   "text": "Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2.",
+   "at": [
+    "libraries/hundred:187 @module about"
+   ]
+  },
+  {
    "id": "2d409a89ce",
    "text": "SCALE",
    "at": [
@@ -7526,6 +7615,13 @@
    "text": "A SONG",
    "at": [
     "lessons/acid:88 step(title)"
+   ]
+  },
+  {
+   "id": "2daf038992",
+   "text": "Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B.",
+   "at": [
+    "libraries/hundred:107 @module about"
    ]
   },
   {
@@ -10995,6 +11091,13 @@
    "max": 104
   },
   {
+   "id": "4156c15654",
+   "text": "HUNDRED 112 TOUCH",
+   "at": [
+    "libraries/hundred:299 @module"
+   ]
+  },
+  {
    "id": "41747148de",
    "text": "THE BROKEN BEAT",
    "at": [
@@ -11733,6 +11836,14 @@
    ]
   },
   {
+   "id": "45fc6c80b5",
+   "text": "Eclipse",
+   "at": [
+    "racks/hundred-eclipse:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "45fe13391f",
    "text": ": a list of parts holds parts, like string({}) or room({}), not ",
    "at": [
@@ -11869,6 +11980,14 @@
    "at": [
     "tutorials/rock:1 @title",
     "tutorials/rock:4 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "46934febb2",
+   "text": "Uplink",
+   "at": [
+    "racks/hundred-uplink:4 @title"
    ],
    "max": 40
   },
@@ -12081,6 +12200,14 @@
    "at": [
     "studios/east-coast:36 step(ask)"
    ]
+  },
+  {
+   "id": "48133b2a09",
+   "text": "High and quick, a bell on a pole.",
+   "at": [
+    "racks/hundred-signal:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "48148fa48c",
@@ -12596,6 +12723,14 @@
    ]
   },
   {
+   "id": "4b2a6a3149",
+   "text": "Points",
+   "at": [
+    "racks/hundred-points:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4b36c7289f",
    "text": "Listen for octaves and fifths that make two voices sound like one.",
    "at": [
@@ -12968,6 +13103,14 @@
    "at": [
     "libraries/step-compose:357 map:label"
    ]
+  },
+  {
+   "id": "4d431daddf",
+   "text": "Slow swells climbing in leaps.",
+   "at": [
+    "racks/hundred-uplink:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4d67beb4e8",
@@ -15010,6 +15153,13 @@
    ]
   },
   {
+   "id": "5933a8ee60",
+   "text": "PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes",
+   "at": [
+    "libraries/hundred:259 @module about"
+   ]
+  },
+  {
    "id": "5944ae2541",
    "text": "keys",
    "at": [
@@ -16233,6 +16383,14 @@
    "max": 40
   },
   {
+   "id": "606e4664f2",
+   "text": "Crossing",
+   "at": [
+    "racks/hundred-crossing:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "606edd7110",
    "text": "Fourth species: a held clash falls a step. Tension, then release.",
    "at": [
@@ -16594,6 +16752,13 @@
    "text": "One key plays a major triad on three chip pulses.",
    "at": [
     "presets/chip:17 map:about"
+   ]
+  },
+  {
+   "id": "624b7a497e",
+   "text": "sawtooth, and what comes in at FM bends it, through nothing and backwards.",
+   "at": [
+    "libraries/hundred:106 @module about"
    ]
   },
   {
@@ -17590,6 +17755,13 @@
    ]
   },
   {
+   "id": "67ce2c76cb",
+   "text": "gives one pulse and it stays high. PULSES gives every one, ODD and EVEN each other one. A pulse at RESET starts it over;",
+   "at": [
+    "libraries/hundred:25 @module about"
+   ]
+  },
+  {
    "id": "67d97ae618",
    "text": "Let the first short note go by. Start counting on the next note, in two groups of three.",
    "at": [
@@ -17906,6 +18078,13 @@
    ]
   },
   {
+   "id": "69a501ef40",
+   "text": "Out: DRIFT, RANDOM, NOISE. Knobs: DRIFT (hundredths of a semitone), RANGE.",
+   "at": [
+    "libraries/hundred:79 @module about"
+   ]
+  },
+  {
    "id": "69aae5e133",
    "text": "Fux",
    "at": [
@@ -18184,6 +18363,13 @@
     "libraries/studios:165 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "6af5cf4733",
+   "text": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends",
+   "at": [
+    "libraries/hundred:139 @module about"
+   ]
   },
   {
    "id": "6b00cb3c2f",
@@ -19435,6 +19621,14 @@
    ]
   },
   {
+   "id": "71e1601140",
+   "text": "A small bright figure, close to even.",
+   "at": [
+    "racks/hundred-beacon:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "71ea347dcb",
    "text": "A sine bent by a curve: clean when soft, buzzing when hard.",
    "at": [
@@ -19862,6 +20056,13 @@
     "pictures/wipe-ribbons:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "74b8f0a3bc",
+   "text": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the",
+   "at": [
+    "libraries/hundred:185 @module about"
+   ]
   },
   {
    "id": "74c74d23ed",
@@ -20750,6 +20951,7 @@
     "racks/eurorack-undertones:21 say",
     "racks/eurorack-wide:35 say",
     "racks/eurorack:34 say",
+    "racks/hundred:23 say",
     "racks/matrix-cabinet-bass:25 say",
     "racks/matrix-cabinet-bell:30 say",
     "racks/matrix-cabinet-brass:42 say",
@@ -20882,6 +21084,13 @@
    "text": "PlayerNet lip tension",
    "at": [
     "instruments/sub-organ-brass:17 control(tip)"
+   ]
+  },
+  {
+   "id": "7b14b31d03",
+   "text": "end. MODE is ONCE a pulse, CYCLE, again and again by itself, or HOLD, at the top while the pulse is.",
+   "at": [
+    "libraries/hundred:163 @module about"
    ]
   },
   {
@@ -21308,6 +21517,13 @@
    ]
   },
   {
+   "id": "7e16761b73",
+   "text": "on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C,",
+   "at": [
+    "libraries/hundred:260 @module about"
+   ]
+  },
+  {
    "id": "7e25ce4f12",
    "text": "Hold one bass note under the next chords: a pedal",
    "at": [
@@ -21347,6 +21563,13 @@
    "text": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in",
    "at": [
     "libraries/matrix-control:312 @module about"
+   ]
+  },
+  {
+   "id": "7e6fc47166",
+   "text": "HUNDRED 106 MIXER",
+   "at": [
+    "libraries/hundred:220 @module"
    ]
   },
   {
@@ -22197,6 +22420,13 @@
    ]
   },
   {
+   "id": "846c4a1dd0",
+   "text": "The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a",
+   "at": [
+    "libraries/hundred:105 @module about"
+   ]
+  },
+  {
    "id": "847bb973c4",
    "text": "Only notes above it move.",
    "at": [
@@ -22704,6 +22934,13 @@
    ]
   },
   {
+   "id": "87f710c4f2",
+   "text": "first's CV and LEVEL until it has cords of its own, so one envelope opens both.",
+   "at": [
+    "libraries/hundred:186 @module about"
+   ]
+  },
+  {
    "id": "87fa427f71",
    "text": "Rewrite the groove",
    "at": [
@@ -22953,6 +23190,14 @@
    ]
   },
   {
+   "id": "894c7d1de2",
+   "text": "Two notes trading places, a fifth apart.",
+   "at": [
+    "racks/hundred-siding:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "895f49cf28",
    "text": "Band",
    "at": [
@@ -23078,6 +23323,13 @@
    "text": "VCA",
    "at": [
     "libraries/east:166 @module"
+   ]
+  },
+  {
+   "id": "8a3b6179f0",
+   "text": "Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2.",
+   "at": [
+    "libraries/hundred:141 @module about"
    ]
   },
   {
@@ -23293,6 +23545,7 @@
    "id": "8b22345452",
    "text": " instructions, ",
    "at": [
+    "racks/hundred:23 say",
     "racks/west-cabinet-bell:42 say",
     "racks/west-cabinet-bongos:50 say",
     "racks/west-cabinet-drift:51 say",
@@ -25498,6 +25751,13 @@
    ]
   },
   {
+   "id": "96d89aac3f",
+   "text": "HUNDRED 180 ENVELOPE",
+   "at": [
+    "libraries/hundred:161 @module"
+   ]
+  },
+  {
    "id": "96dc2a460c",
    "text": "Three parts now count the same three beats, each in its own way.",
    "at": [
@@ -26215,6 +26475,14 @@
    "at": [
     "studios/fux:20 map:ask"
    ]
+  },
+  {
+   "id": "9adfc2cf38",
+   "text": "A low note that jumps the octave, hard and short.",
+   "at": [
+    "racks/hundred-points:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9af03ea167",
@@ -27143,6 +27411,14 @@
    "at": [
     "lessons/tremolo:24 step(title)"
    ]
+  },
+  {
+   "id": "a11cae10c9",
+   "text": "One low note, and now and then the octave.",
+   "at": [
+    "racks/hundred-last-car:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a1244b8f63",
@@ -28096,6 +28372,13 @@
    "max": 180
   },
   {
+   "id": "a656e15dc2",
+   "text": "Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER.",
+   "at": [
+    "libraries/hundred:222 @module about"
+   ]
+  },
+  {
    "id": "a6826a98e1",
    "text": "Patch 902 VCA 1 OUT to 1630 SHIFTER IN, then 1630 SHIFTER A UP to 905 REVERB IN.",
    "at": [
@@ -28216,6 +28499,13 @@
    "text": "A variation is the same idea, changed. The ear knows it and is surprised a little.",
    "at": [
     "studios/melody:24 tunestep(recap)"
+   ]
+  },
+  {
+   "id": "a79f75de76",
+   "text": "Jacks out: PRESSURE, PULSE, GATE. Knobs: BASE.",
+   "at": [
+    "libraries/hundred:303 @module about"
    ]
   },
   {
@@ -28478,6 +28768,13 @@
    "at": [
     "libraries/ui-editor:65 p_btn(tip)",
     "libraries/ui-editor:83 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "a96df5bf9b",
+   "text": "STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8.",
+   "at": [
+    "libraries/hundred:261 @module about"
    ]
   },
   {
@@ -29456,6 +29753,14 @@
     "loss/machines:62 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "af762bc830",
+   "text": "Last car",
+   "at": [
+    "racks/hundred-last-car:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "af7ed27586",
@@ -30567,6 +30872,14 @@
    ]
   },
   {
+   "id": "b5c6ad2ecf",
+   "text": "Hundred",
+   "at": [
+    "racks/hundred:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b5cb96e48d",
    "text": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
    "at": [
@@ -30762,6 +31075,14 @@
    ]
   },
   {
+   "id": "b6c22d03ac",
+   "text": "Orbit",
+   "at": [
+    "racks/hundred-orbit:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b6c93ef9fe",
    "text": "Raise Scratch. Switch from 33 to 45 rpm and listen for the clicks to move closer together.",
    "at": [
@@ -30810,6 +31131,14 @@
    "at": [
     "courses/bass:90 phase(title)"
    ]
+  },
+  {
+   "id": "b75ca7d4cb",
+   "text": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
+   "at": [
+    "racks/hundred:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b76861433d",
@@ -32127,6 +32456,13 @@
    "max": 180
   },
   {
+   "id": "bff4583dfa",
+   "text": "HUNDRED 111 MODULATION",
+   "at": [
+    "libraries/hundred:138 @module"
+   ]
+  },
+  {
    "id": "c0052b5f27",
    "text": "Drifting rhythm",
    "at": [
@@ -32381,6 +32717,14 @@
    "max": 80
   },
   {
+   "id": "c1782207a0",
+   "text": "Siding",
+   "at": [
+    "racks/hundred-siding:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c192a07d9a",
    "text": "Tap your foot on one and three. Clap on two and four. The snare plays those claps, the backbeat.",
    "at": [
@@ -32551,6 +32895,13 @@
    "text": "C MAJ",
    "at": [
     "studios/tonnetz-lattice:19 pad_tri(label)"
+   ]
+  },
+  {
+   "id": "c2de3adda9",
+   "text": "TEMPO CV moves it in octaves. Jacks in: TEMPO CV, RESET. Out: PULSES, ODD, EVEN. Knobs: TEMPO, LENGTH, RUN.",
+   "at": [
+    "libraries/hundred:26 @module about"
    ]
   },
   {
@@ -33353,6 +33704,13 @@
    "max": 40
   },
   {
+   "id": "c808cdf2a6",
+   "text": "HUNDRED 110 GATE",
+   "at": [
+    "libraries/hundred:184 @module"
+   ]
+  },
+  {
    "id": "c8125f4646",
    "text": "QUARTERLY RESULTS: ",
    "at": [
@@ -33688,6 +34046,13 @@
    "text": "Hum the pitch after the strike. Oscillator B carries it. We call B the carrier.",
    "at": [
     "lessons/bell:22 say"
+   ]
+  },
+  {
+   "id": "c9f2f92057",
+   "text": "Jacks in: PULSE IN (the plate until another is cabled). Out: ENV, INVERT. Knobs: ATTACK, DECAY, MODE.",
+   "at": [
+    "libraries/hundred:164 @module about"
    ]
   },
   {
@@ -34573,6 +34938,13 @@
    "text": "Try song.swing value=62 or drag Swing beside the tempo. Listen to the spaces between hits.",
    "at": [
     "courses/drums:101 card(text)"
+   ]
+  },
+  {
+   "id": "cf1b431694",
+   "text": "touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched,",
+   "at": [
+    "libraries/hundred:301 @module about"
    ]
   },
   {
@@ -36414,6 +36786,13 @@
    ]
   },
   {
+   "id": "d94a09c303",
+   "text": "The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. RUN off, a touch",
+   "at": [
+    "libraries/hundred:24 @module about"
+   ]
+  },
+  {
    "id": "d95dcf0250",
    "text": "A PULSE INSIDE A NOTE",
    "at": [
@@ -37623,6 +38002,13 @@
    ]
   },
   {
+   "id": "e0615e9864",
+   "text": "The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all.",
+   "at": [
+    "libraries/hundred:221 @module about"
+   ]
+  },
+  {
    "id": "e06fe56895",
    "text": "The columns open together. Change 32 and 31 to 16 and 15 for thinner slats.",
    "at": [
@@ -37967,6 +38353,13 @@
     "libraries/ui-modals-b:112 p_btn(tip)",
     "libraries/ui-modals-d:29 map:title",
     "libraries/ui-tl-head:141 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "e2c7a4209c",
+   "text": "HUNDRED 123 SEQUENCER",
+   "at": [
+    "libraries/hundred:257 @module"
    ]
   },
   {
@@ -38777,6 +39170,13 @@
    "max": 180
   },
   {
+   "id": "e731c5a4eb",
+   "text": "of nothing, for an oscillator that never quite settles; RANDOM goes from 0 up to RANGE. Jacks in: PULSE IN.",
+   "at": [
+    "libraries/hundred:78 @module about"
+   ]
+  },
+  {
    "id": "e738c7d89a",
    "text": "Echo",
    "at": [
@@ -38879,6 +39279,14 @@
    "at": [
     "studios/breaks-resample:29 step(ask)"
    ]
+  },
+  {
+   "id": "e7dbd758eb",
+   "text": "Beacon",
+   "at": [
+    "racks/hundred-beacon:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e7de67c4d1",
@@ -39704,6 +40112,13 @@
    ]
   },
   {
+   "id": "ecb598b577",
+   "text": "The 165 random voltage source: at each pulse two new voltages, and white noise beside them. DRIFT is a small one, either side",
+   "at": [
+    "libraries/hundred:77 @module about"
+   ]
+  },
+  {
    "id": "ecbab8a70a",
    "text": "Two tracks chase each other up and down in D minor, a bar apart. Only a wood block keeps time, and there is one word",
    "at": [
@@ -40174,6 +40589,13 @@
    "text": "Kx...x...x...x...Hx.x.x.x.x.x.x.x.",
    "at": [
     "presets/mangles:209 map:text"
+   ]
+  },
+  {
+   "id": "ef8769acb6",
+   "text": "HUNDRED 158 OSCILLATORS",
+   "at": [
+    "libraries/hundred:104 @module"
    ]
   },
   {
@@ -42272,6 +42694,14 @@
    ]
   },
   {
+   "id": "fc08892e09",
+   "text": "Falling from the top, dry as a click.",
+   "at": [
+    "racks/hundred-crossing:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fc1664bdfe",
    "text": "FM bell tine index",
    "at": [
@@ -42414,6 +42844,13 @@
    "text": "The snares",
    "at": [
     "studios/drum-and-bass:133 step(goal)"
+   ]
+  },
+  {
+   "id": "fd30c18521",
+   "text": "HUNDRED: ",
+   "at": [
+    "racks/hundred:23 say"
    ]
   },
   {
@@ -42661,6 +43098,13 @@
    "text": "Take away every line in this variant",
    "at": [
     "libraries/ui-editor-docks:99 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "fe9cc66de6",
+   "text": "HUNDRED 165 RANDOM",
+   "at": [
+    "libraries/hundred:76 @module"
    ]
   },
   {

@@ -3,7 +3,7 @@
 // what a module's caps, sections, signs and lamps are is ui/kit/rack-faces.js's; the colours are the look the rack wears. Here:
 // which parts a family is built of, and the drawing. (The Matrix Cabinet, packed by its own rule, is ui/kit/rack-panel.js.)
 //
-//   D.kin(module)            'cabinet', 'west', 'east' or 'euro': the family a module is of
+//   D.kin(module)            'cabinet', 'west', 'hundred' (its nine are ui/kit/hundred-panel.js's), 'east' or 'euro': the family a module is of
 //   D.html(m, L, o)          its panel: L its layout; o {look, at (its place, for the brushing and the screws), sel, stripe,
 //                            reading(value, dial), jack(j): a jack's button, lamps(name): the lamps by a part's name}
 //   D.jackIn(m, j)           what a jack's button holds: the jack itself, of its family's kind, in the colour of what it carries
@@ -21,15 +21,16 @@ const KNOBS = {
   cabinet: { all: ['tall', 'skirt'], bar: ['selector', BLACK] },
   east: { all: ['lobes', 'cap'], bar: ['selector', BLACK] },
   west: { all: ['dial', ''], mini: ['ring', '#1f62c4'], black: ['dial', BLACK], bar: ['selector', BLACK], red: ['knurl', ''], pale: ['knurl', ''], navy: ['knurl', ''], skirt: ['tall', BLACK] },
+  hundred: { all: ['dome', BLACK], navy: ['dome', '#2d567f'], red: ['dome', '#8c2a22'], yellow: ['dome', '#b8862f'], bar: ['selector', BLACK] },
   euro: { all: ['knurl', ''], skirt: ['tall', BLACK], dial: ['dial', ''], mini: ['ring', '#1f62c4'], black: ['lobes', BLACK], pale: ['ribs', ''], bar: ['selector', BLACK] },
 };
 const KIN = {
   cabinet: { jack: 'quarter', sw: '', line: '' }, east: { jack: 'quarter', sw: '', line: '' },
-  west: { jack: 'banana', sw: 'bat', line: '' }, euro: { jack: 'small', sw: 'bat', line: '' },
+  west: { jack: 'banana', sw: 'bat', line: '' }, hundred: { jack: 'banana', sw: 'bat', line: '' }, euro: { jack: 'small', sw: 'bat', line: '' },
 };
-const kin = m => (m.euro != null ? 'euro' : F().styleOf(m)), CASES = { cabinet: 'wood', west: 'wood', east: 'cloth', euro: 'wood' };
+const kin = m => (m.euro != null ? 'euro' : F().styleOf(m)), CASES = { cabinet: 'wood', west: 'wood', hundred: 'wood', east: 'cloth', euro: 'wood' };
 // each family's lettering (ui/kit/lettering.js); a case's modules come from many makers, so theirs goes by the drawer's group they are in
-const LETTERS = { cabinet: 'geo', west: 'low', east: 'square', euro: 'din' }, MAKERS = { FILTER: 'square', SEQUENCE: 'square', RANDOM: 'low', MODEL: 'slab', YOURS: 'slab', SHAPE: 'geo' };
+const LETTERS = { cabinet: 'geo', west: 'low', hundred: 'lean', east: 'square', euro: 'din' }, MAKERS = { FILTER: 'square', SEQUENCE: 'square', RANDOM: 'low', MODEL: 'slab', YOURS: 'slab', SHAPE: 'geo' };
 const letters = m => (m.euro != null && MAKERS[m.euro]) || LETTERS[kin(m)];
 const dark = c => PT().light(c) < 0.2;
 /** a knob's model and its colour */
@@ -68,7 +69,7 @@ function control(m, p, w, h, o, bare) {
   return HW().renderKnobHtml({ ...q, model, cap, r, nums });
 }
 function jackIn(m, j) {
-  const own = KIN[kin(m)], what = F().carries(m, j), colour = F().jack(m, j), plain = colour === F().COLOURS.nickel, kind = j.kind === 'j' ? 'joint' : own.jack === 'banana' && plain ? 'small' : own.jack, x = PT().jack(kind, colour);
+  const own = KIN[kin(m)], what = F().carries(m, j), colour = F().jack(m, j), plain = colour === F().COLOURS.nickel, kind = j.kind === 'j' ? 'joint' : own.jack === 'banana' && plain ? (own === KIN.hundred ? 'hex' : 'small') : own.jack, x = PT().jack(kind, colour);
   return `<i class="${x.cls} is-${what}"${x.style ? ` style="${x.style}"` : ''}></i>`;
 }
 function plugs(host, list) {
@@ -77,7 +78,7 @@ function plugs(host, list) {
 }
 
 // ======================================================================= a panel
-const html = (m, L, o) => T().use(letters(m), () => panel(m, L, o));
+const html = (m, L, o) => (L.items ? root.S88HundredPanel.html(m, L, o) : T().use(letters(m), () => panel(m, L, o)));
 function panel(m, L, o) {
   const own = kin(m), look = o.look, W = L.w, H = L.h, at = o.at || 0, face = F(), ink = [], fine = [], back = [], out = [], px = f;
   least = 0; const need = L.cells.map(c => SETS.indexOf(fit(c.part.name, c.w - (c.part.jack ? 5 : 2)))).sort((a, b) => a - b); least = Math.min(3, need[Math.floor(need.length * 0.85)] || 0);
