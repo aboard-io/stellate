@@ -161,6 +161,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | BSEL, BCMP, BAND, BOR, BGT | 2 | picks by a gate, compares, logic |
 | BFN | 12 | a function from the list above |
 | BSAT, BTANH, BSIN, BFOLD | 6, 8, 12, 12 | soft clip, tanh, sine shaper, wave folder |
+| BCLEAN | 24 | a hard curve with no false tones, 0.6 of a sample late. imm 0 is BTANH's, 1 BSAT's, 2 cut flat at the constant, 3 folded. 48 at most in a program |
 
 **Sources and time.**
 
@@ -195,7 +196,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | BQ | 10 | runs a biquad on one channel |
 | BQGATE | 11 | the same, only where a gate is open |
 | BSVF | 20 | a state-variable filter: low, band, high, notch or between |
-| BLADDER | 96 | a transistor ladder |
+| BLADDER | 96 | a transistor ladder, 0.55 of a sample late |
 | BDIODE | 64 | a diode ladder |
 | BCOMB | 18 | a comb filter on lines 0 to 3 |
 | BLPG | 36 | a low-pass gate |

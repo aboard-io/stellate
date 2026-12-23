@@ -113,8 +113,8 @@ no cord zips. 1 on a cord is about 5 V.
 | MATRIX OUTPUT's ceiling | -40 dB of harmonics at half level, -28 at full: a colour, a note at a time |
 | Offsets | let through on the cords, as they must be; taken out at 5 Hz as the voice leaves. What is left: -70 dB at most |
 | Bass width | bass sides reach +1 dB of the middle at the widest (FIELD CASE BELLS); the master's mono bass folds them |
-| False tones at 1.3 kHz and 4 kHz | saw -42, -39; synced -41, -39; swept by a sine as fast -42, -35; folded -41, -33; DRIVE -59, -24; CLIP -42, -28; a saw into a ladder driven 4x -25, -21 |
-| A loop | what comes back is one sample old. A mixer fed back is right within 0.02 dB of that. A loop that sings is flat: 15 cents at 110 Hz, 55 at 440, 195 at 1.8 kHz |
+| False tones at 1.3 kHz and 4 kHz | saw -42, -39; synced -41, -39; swept by a sine as fast -42, -35; FOLD -56, -47; DRIVE -77, -61; CLIP -72, -61; the OUTPUT's ceiling -94, -71; a ladder driven 4x: a sine -86, -61, a saw -38, -32 |
+| A loop | what comes back is one sample old. A mixer fed back is right within 0.02 dB of that. A loop that sings is flat: with a DRIVE in it (0.6 of a sample more) 23 cents at 110 Hz, 86 at 440, 299 at 1.8 kHz |
 | Turned up too far | held at 4: it roars and stays finite |
 | TRACK IN from another track | one block late (128 samples, 2.7 ms), before that track's fader and mute |
 | A rack as a track's effect | 0 samples late, level within 0.02 dB |
@@ -123,6 +123,13 @@ no cord zips. 1 on a cord is about 5 V.
 sample. Solving would tune it right but costs 2 to 4 times the voice by our estimate and may not settle; running the
 voice twice as fast halves the error for twice the cost. One sample is enough for feedback in a mixer, the usual use, and a
 filter's own resonance is tuned inside the filter. So: one sample, and the docs say how flat.
+
+**Hard curves.** DRIVE, SATURATE, CLIP and FOLD run four times a sample, averaged over each step, and come back 0.6 of a
+sample late (`Near` in `Shaper.h`). At 4 kHz they were -24, -70, -28 and -33 dB. The level of a low note is as it was, to 0.001 dB.
+Inside an UP the plain curves run. LADDER and POLES, which run twice a sample, now draw the half sample, average their bend
+and filter what comes out: 0.55 of a sample late, in tune as before. What is left of a driven saw is the saw's own: its false
+tones go in with it, at -42 and -39. A cord mixed with its own driven copy is out by that 0.6 of a sample: 3 dB down at 20 kHz,
+0.2 at 5.
 
 **A stage for the whole chord.** Each key held is a whole rack, so its mixer and its ceiling act on one note, never on the
 chord. That is right for a modular, which has one voice. For a stage that should squash the chord, hang a second rack on the
@@ -159,7 +166,7 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 
 | What | Measured | Limit | |
 | --- | --- | --- | --- |
-| A rack's DRIVE, CLIP, FOLD and driven ladder at 4 kHz, false tones | -24, -28, -33, -21 dB | -45 | see Modular |
+| A rack's saw at 4 kHz, plain and through a ladder driven 4x, false tones | -39, -32 dB | -45 | see Modular |
 | EXCITER, TAPE insert at 44.1 kHz | -58.6, -59.8 | -60 | leave |
 | Master limiter, 50 Hz pushed 6 dB over | -38.6 dB of harmonics | -40 | a slower release in the bass; listen first |
 | HALL, time until its echoes are dense | 185 ms | 150 | listen first: a slow start may be its charm |
@@ -187,8 +194,8 @@ the engine's. The wasm build (these are native numbers).
 
 1. **SMART MIX, a measured correction.** Play each part alone once, quietly in the background, meter it, and use that in
    place of the rule's guess. Up to 11 LU is there to win; everything else on this list is smaller.
-2. **Clean curves inside a rack.** DRIVE, CLIP and SATURATE averaged over their step, as FOLD is: about 12 dB cleaner by
-   the DRIVE's measure, one instruction each, no delay. The ladder needs its loop run faster, so listen first.
+2. **A cleaner saw inside a rack.** Its corners are rounded over two samples; four would be cleaner and a sample later. The
+   driven ladder is held up by it: a sine through the same ladder is at -61 dB.
 3. **More than two outputs from a rack**: SEND to another track or a bus, lined up as a group is.
 4. **Line up the sends**, so a DRIVE send can sit under its dry sound.
 5. **Measure the list above**, stolen voices and mono fold-down first.
