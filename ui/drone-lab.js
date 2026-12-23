@@ -27,7 +27,7 @@ function settle() {
 }
 const later = () => { clearTimeout(settling); settling = setTimeout(() => (touched ? later() : settle()), 350); };
 /** a state put back whole */
-function recall(json) { const was = st().preset; text = json; lab.state = D.state(JSON.parse(json)); if (lab.run && was !== st().preset) lab.run.fresh = true; push(); remember(); draw(); }
+function recall(json) { const was = st().preset; text = json; lab.state = D.state(JSON.parse(json)); if (lab.run && was !== st().preset) lab.run.fresh = !st().weight; push(); remember(); draw(); }
 if (D) try { const kept = root.localStorage.getItem(KEEP); if (kept) lab.state = D.state(JSON.parse(kept)); } catch (e) { /* not there, or not one: the first program */ }
 if (root.addEventListener) { root.addEventListener('pagehide', settle); for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { touched = false; }, true); }
 const seen = () => lab.run || lab.tap || null; // what sounds: the lab's own engine, or, as a track's instrument, the song's
@@ -36,6 +36,9 @@ const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 
 const now = () => { const r = seen(), s = r && r.status; return (s && (lab.run ? s.drone && s.drone[0] : s.drone)) || null; };
 
 // ============================================================================ the sound
+// how far its move had come when the sound last stopped: it goes on from there. (Not in the state: a song's move begins with its note)
+const progress = () => { const t = st().travel, n = now(); if (!t) { lab.moved = null; return 1; } if (n && n.moved >= 0 && lab.told === t.n) lab.moved = { n: t.n, x: n.moved }; return lab.moved && lab.moved.n === t.n ? lab.moved.x : 0; };
+const resumed = () => { const s = st(), x = progress(); if (s.travel) lab.told = s.travel.n; return s.travel ? { ...s, travel: { ...s.travel, at: x } } : s; };
 async function start() {
   if (lab.run || lab.busy) return;
   const job = lab.busy = {}; lab.say = ''; head();
@@ -44,7 +47,7 @@ async function start() {
     const run = { status: null, pending: 0 };
     engine = await root.S88Web.engine({ status: s => { run.status = s; }, failed: () => { if (lab.run === run) { lab.run = null; lab.say = 'The sound stopped. Press PLAY to start it again.'; head(); } } });
     if (lab.busy !== job) { engine.dispose(); return; } // (left, or stopped, while it loaded)
-    const ac = engine.context, song = D.song(st()); song.bpm = run.bpm = bpm(); run.note = D.root(st());
+    const ac = engine.context, song = D.song(resumed()); song.bpm = run.bpm = bpm(); run.note = D.root(st());
     const gain = ac.createGain(), split = ac.createChannelSplitter(2), tap = (size, smooth) => { const a = ac.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = smooth; return a; };
     gain.gain.value = 0; engine.node.connect(gain); gain.connect(ac.destination); gain.connect(split);
     Object.assign(run, { engine, gain, ac, whole: tap(32768, 0.55), left: tap(4096, 0), right: tap(4096, 0) });
@@ -65,6 +68,7 @@ async function start() {
   head();
 }
 function stop() {
+  progress(); // (kept)
   lab.busy = false;
   const r = lab.run; lab.run = null;
   if (r) {
@@ -80,7 +84,7 @@ function send() {
   const r = lab.run, s = st(); if (!r) return; r.pending = 0;
   const values = D.told(s), n = D.root(s); if (r.bpm !== bpm()) values.push([['bpm'], r.bpm = bpm()]);
   if (r.fresh) { r.fresh = false; r.engine.call('noteOff', 0, r.note, 64); r.note = -1; r.pending = setTimeout(send, 60); return; } // (another program starts on its own note: no glide from the last)
-  r.engine.call('setValues', values);
+  r.engine.call('setValues', values); const t = s.travel; if (t && lab.told !== t.n) setTimeout(() => { lab.told = t.n; }, 150); // (what the engine says is of the move before for a moment)
   if (n !== r.note) { r.engine.call('noteOn', 0, n, 100); if (r.note >= 0) r.engine.call('noteOff', 0, r.note, 64); r.note = n; } // (the new key first: the note glides)
 }
 function keep() {
@@ -593,7 +597,7 @@ function head() { // the top line as things stand (its buttons stay, so the keyb
   h.say.textContent = lab.say || ''; h.asSong.hidden = !lab.full || !!lab.hosted;
 }
 /** another sound in the lab's place */
-function put(state) { const step = () => (lab.hosted ? root.S88Doc.seal() : settle()); step(); lab.state = state; lab.line = ''; if (lab.run) lab.run.fresh = true; push(); step(); draw(); }
+function put(state) { const step = () => (lab.hosted ? root.S88Doc.seal() : settle()); step(); const was = st(); state.weight = was.weight; state.secs = was.secs; if (!Object.keys(state.stops).length) state.stops = was.stops; lab.state = state; lab.line = ''; if (lab.run) lab.run.fresh = !state.weight; push(); step(); draw(); }
 /** the ones saved by name, first in the list of programs, and a name for this one */
 const read = new Map();
 function yours(p, mine, close) {
@@ -609,6 +613,25 @@ function program(parent) { // what it starts from: one button, and every kind wi
   const b = btn(parent, 'dl-prog', null, 'Program: ' + at.name, () => pop(b, 'Program', 'dl-pop-prog', (p, close) => { yours(p, mine, close); for (const group of D.GROUPS) { const g = L.group(group, L.picker(group, D.PRESETS.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: programArt(x.id) })), s.preset, id => { close(); put(D.preset(id)); }, { cls: 'dl-progs' })); g.classList.add('full'); p.append(g); } }));
   b.dataset.key = 'program'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); if (at.id) small(b, programArt(at.id)); const w = el(b, 'span', 'dl-prog-w'); el(w, 'b', '', at.name + ' ▾'); el(w, 'span', '', at.about);
 }
+// ============================================================================ from one state to another
+/** a time from LO seconds to HI, as a knob: most of its turn is the short ones. id: the control it is */
+const slowly = (id, lo, hi) => { const c = D.control(st(), id), at = v => lo + (hi - lo) * Math.pow(v / 100, 4), of = t => 100 * Math.pow(clamp((t - lo) / (hi - lo), 0, 1), 1 / 4), whole = t => (t < 10 ? Math.round(t * 10) / 10 : Math.round(t));
+  return { name: id === 'weight' ? 'WEIGHT, how long any change takes' : 'TIME, how long a move takes', label: id === 'weight' ? 'WEIGHT' : 'TIME', lo: 0, hi: 100, step: 1, fine: 0.1, def: of(c.def), show: v => D.span(whole(at(v))), get: () => of(D.control(st(), id).get()), set: v => D.control(st(), id).set(whole(at(v))), read: D.reads.time(lo, hi, of) }; };
+function travel(parent) {
+  const s = st(), sec = section(parent, 'TRAVEL', 'dl-travel'), row = el(sec, 'div', 'dl-stops'), changed = () => { push(); draw(); };
+  for (const k of D.STOPS) {
+    const stop_ = s.stops[k], b = el(row, 'div', 'dl-stop' + (stop_ ? '' : ' empty')), go = btn(b, 'dl-stop-go', null, stop_ ? 'Go to ' + k : k + ', empty', () => { if (D.go(st(), k, progress())) { changed(); if (!seen()) tell('It sets off when the drone plays.'); } });
+    go.dataset.key = 'go ' + k; go.disabled = !stop_; el(go, 'b', '', k); if (stop_) small(go, programArt('', stop_)); else el(go, 'span', 'dl-goes-t', 'EMPTY'); if (s.travel && s.travel.to === k) go.setAttribute('aria-current', 'true');
+    const keep_ = btn(b, 'p-btn', 'STORE', 'Store the sound as ' + k, () => { D.store(st(), k, progress()); changed(); }); keep_.dataset.key = 'store ' + k; keep_.title = 'Keeps the sound as it is now as ' + k;
+  }
+  const way = el(sec, 'div', 'dl-way-on'); knob(way, 'travel.time', { control: slowly('travel.time', 1, D.LONGEST) }).removeAttribute('data-ctl');
+  const mid = el(way, 'div', 'dl-road'), says = el(mid, 'span', 'dl-road-t'), bar = el(mid, 'div', 'dl-road-bar'), fill = el(bar, 'i'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'The move'); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
+  const keys = el(mid, 'div', 'dl-row'), held = btn(keys, 'p-btn', 'HOLD', 'Hold the move where it is', () => { const t = st().travel; if (!t) return; t.hold = t.hold ? 0 : 1; changed(); }), back = btn(keys, 'p-btn', 'GO BACK', 'Go back to where the move began', () => { if (D.back(st(), progress())) changed(); }), stay = btn(keys, 'p-btn', 'STAY HERE', 'End the move and keep the sound as it is now', () => { if (D.stay(st(), progress())) changed(); });
+  held.dataset.key = 'hold'; back.dataset.key = 'back'; stay.dataset.key = 'stay'; let shown = '';
+  const paint = () => { const t = st().travel, x = progress(), there = t && x >= 1, left = t ? t.secs * (1 - x) : 0, name = t && t.to, text_ = !t ? 'Store two sounds, then tap one to go there.' : there ? (name ? 'At ' + name : 'Back where it began') : (t.hold ? 'Held on the way ' : 'On the way ') + (name ? 'to ' + name : 'back') + ', ' + D.span(Math.max(1, Math.round(left))) + ' left'; if (says.textContent !== text_) says.textContent = text_;
+    fill.style.width = (t ? x * 100 : 0) + '%'; bar.setAttribute('aria-valuenow', Math.round(t ? x * 100 : 0)); const key = [!!t, there, t && t.hold, x > 0].join(); if (key === shown) return; shown = key; held.disabled = !t || there; held.textContent = t && t.hold ? 'GO ON' : 'HOLD'; held.classList.toggle('active', !!(t && t.hold)); back.disabled = !t || x <= 0; stay.disabled = !t; };
+  lab.paint.push(paint); paint();
+}
 function draw() {
   const box = lab.box, s = st(); if (!box) return; if (lab.pop) lab.pop.close(); if (lab.held) hold(null);
   const was = document.activeElement, key = was && box.contains(was) && (was.dataset.key || (was.closest('[role=radiogroup]') && 'in ' + was.closest('[role=radiogroup]').getAttribute('aria-label')));
@@ -620,11 +643,11 @@ function draw() {
   const set = el(wrap, 'div', 'dl-set'); program(set); const moved = () => push();
   set.append(L.group('Note', L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group('Octave', L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));
   const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
-  const ks = el(set, 'div', 'dl-ks dl-master'); knob(ks, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(ks, 'drive');
+  const ks = el(set, 'div', 'dl-ks dl-master'); knob(ks, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(ks, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl'); knob(ks, 'drive');
   const d = el(ks, 'div', 'dl-delay'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) }; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Delay'); el(d, 'b', 'dl-delay-t', 'DELAY');
   knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => { s.delay.div = s.delay.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
   for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); for (const q of ['space', 'level']) knob(ks, q);
-  pictures(wrap); lfos(wrap);
+  pictures(wrap); travel(wrap); lfos(wrap);
   const v = section(wrap, 'VOICES'); tuning(v); const four = el(v, 'div', 'dl-voices'); for (let k = 0; k < 4; ++k) voiceCard(four, k);
   orbits(wrap); feedback(wrap); trays(wrap); lab.lay = true;
   if (key) { const back = key.startsWith('in ') ? box.querySelector(`[role=radiogroup][aria-label="${key.slice(3)}"] [aria-checked=true]`) : [...box.querySelectorAll('[data-key]')].find(x => x.dataset.key === key); if (back) back.focus({ preventScroll: true, focusVisible: false }); }

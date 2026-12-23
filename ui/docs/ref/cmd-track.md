@@ -46,6 +46,7 @@ Table: Commands on this page
 | [`track.follow`](#track-follow) | Chooses how the notes of a track follow the chord track of the song. |
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
+| [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
 | [`track.level`](#track-level) | Sets the fader of a track. |
 | [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
@@ -68,6 +69,7 @@ Table: Commands on this page
 | [`track.sendPre`](#track-sendpre) | Changes a send of a track between before and after its fader. |
 | [`track.snap`](#track-snap) | Turns the scale snap of the selected track on or off. |
 | [`track.solo`](#track-solo) | Solos a track, or stops soloing it. |
+| [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
@@ -897,6 +899,38 @@ song.tracks[2].human: was 0, now 25
 
 See also: [`track.groove`](cmd-track.md#track-groove), [`rhythm.feel`](cmd-pattern.md#rhythm-feel).
 
+## track.knob
+
+```text
+track.knob t=WHOLE key=TEXT value=NUMBER
+```
+
+Sets a knob of the instrument on a track, when the instrument is a studio or a rack.
+
+Table: Arguments of track.knob
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `key` | string | Yes |  |  | The knob. In the Drone Lab, `v1.level` is the level of voice 1. `weight` is how long a change takes. `travel.store` keeps the sound as A to D. `travel.to` starts a move to one of them. |
+| `value` | number | Yes |  |  | The value, in the units of the knob. For `travel.store` and `travel.to`, 1 to 4 is A to D. |
+
+```spl alone
+track.studio t=0 id="drone"
+track.knob t=0 key="travel.store" value=1
+track.knob t=0 key="v1.level" value=20
+track.knob t=0 key="travel.store" value=2
+track.knob t=0 key="travel.time" value=600
+track.knob t=0 key="travel.to" value=1
+```
+
+```result
+song.tracks[0].host.state.voices[0].level: was 20, now 90
+song.tracks[0].host.state.travel: was null, now a map
+```
+
+See also: [`track.studio`](cmd-track.md#track-studio).
+
 ## track.lang
 
 ```text
@@ -1452,6 +1486,33 @@ song.tracks[1].solo: was 0, now 1
 ```
 
 See also: [`track.mute`](cmd-track.md#track-mute), [`group.solo`](cmd-track.md#group-solo).
+
+## track.studio
+
+```text
+track.studio t=WHOLE id=TEXT [preset=TEXT]
+```
+
+Gives a track a studio as its instrument, such as the Drone Lab. The notes of the track then play it.
+
+Table: Arguments of track.studio
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `id` | string | Yes |  |  | The studio: `"drone"` for the Drone Lab, or `"s85"` for Stellate 85. |
+| `preset` | string | No |  |  | One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound. |
+
+```spl alone
+track.studio t=0 id="drone" preset="BRONZE SHADOW"
+```
+
+```result
+song.tracks[0].mode: was 3, now 0
+song.tracks[0].host: added a map
+```
+
+See also: [`track.knob`](cmd-track.md#track-knob).
 
 ## track.tuning
 

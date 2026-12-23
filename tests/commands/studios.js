@@ -72,6 +72,16 @@ module.exports = (H, assert) => {
     } finally {V.setSong(start); V.selectTrack(track); Object.assign(U.design,design);}
   };
 
+  T['studios: a script gives a track the Drone Lab, keeps two sounds and sets off from one to the other'] = async () => {
+    const start=V.clone(M.song);
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      const r=await A.splRun(['track.studio t=0 id="drone" preset="BRONZE SHADOW"','track.knob t=0 key="travel.store" value=1','track.knob t=0 key="v1.level" value=20','track.knob t=0 key="travel.store" value=2','track.knob t=0 key="weight" value=8','track.knob t=0 key="travel.time" value=600','track.knob t=0 key="travel.to" value=1'].join('\n'));
+      assert(r.ok,r.error); const s=M.song.tracks[0].host.state;
+      assert.equal(s.travel.to,'A'); assert.equal(s.travel.secs,600); assert.equal(s.weight,8); assert.equal(s.travel.from.voices[0].level,20); assert.notEqual(s.voices[0].level,20);
+      assert(!C.can('track.knob',{t:0,key:'nothing',value:1})); assert(!C.can('track.knob',{t:1,key:'level',value:1})); assert(!C.can('track.studio',{t:0,id:'nothing'}));
+    } finally {V.setSong(start);}
+  };
+
   return T;
 };
-

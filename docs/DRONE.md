@@ -26,7 +26,9 @@ instrument like any other (`S88Hosts.saveState`), so a track can have it too; it
       inserts: [{ id, type, on, p }],                      ids 1 to 8 are tray one, 9 to 16 tray two
       routes:  [{ lfo, to, amt }],                         an LFO on a control
       ties:    [{ from, to, amt }],                        a line in the feedback circle: v1..v4, f1..f8
-      wires:   [{ from, to, amt }] }                       sound: v1..v4, fb, i1..i16, bank, into i.., bank, out
+      wires:   [{ from, to, amt }],                        sound: v1..v4, fb, i1..i16, bank, into i.., bank, out
+      weight, secs, stops: { A..D: a state },              how it changes (below); stops are the page's, the engine never sees them
+      travel:  { to, secs, n, at, hold, from: a state } }  the move it is on, or null
 
 `ratio` is a place in the tuning's list of pitches. A control (`D.control`) has a `show` and a `read`, its inverse: what is typed is what
 the readout shows, in its unit (`3/2`, `702 ct`, `90 s`, `1:30`, `0.5 Hz`, `L30`). The page fills in whatever is missing (`S88DroneVoices.state`).
@@ -75,9 +77,38 @@ a second a second, so what is in the line bends in pitch and does not click. FEE
 let go; the loop is bent under full scale and loses its lowest end, so it stays bounded. The engine's own echoes move their time in
 steps, which is why it is not one of them.
 
+## Changing slowly, and Travel
+
+`weight` is how many seconds a change takes, whoever makes it: a knob, a cable, a program. 0 is at once. The note keeps GLIDE for itself.
+
+Travel moves from one state to another in 1 second to 4 hours. The state is always where the move is going; `travel.from` is where it came
+from, `n` tells one move from the next. The engine keeps the time, so a hidden page does not stop it. A move told while the drone sounds
+starts from whatever is sounding, so it can turn back or go to a third state from anywhere. Told of one as a note begins, the engine
+starts at `from`, `at` of the way along: a song keeps `at` 0, so its note makes the move, and an export makes the same one. After a
+move, STAY HERE (`D.stay`) drops `travel`, and then a song's note begins on the state itself. A new sound in the lab's place ends the
+move too.
+
+- A number goes from one end to the other, slow at both. A pitch goes by equal steps of pitch, across tunings too. A sound line goes by
+  loudness, so what leaves one place and arrives at another adds up. A cable at one end only fades. An angle takes the short way.
+- A state on another note takes the note there with it, in the time of the move and not of GLIDE.
+- What has no middle: a voice's cube, a feedback module's kind, an insert (its type, kind, ON, or a knob that is a list), the order of
+  the inserts, an LFO's shape or table or its beat, an orbit turned on or off or round. If any differs, two of the instrument sound,
+  up to the delay, and one fades into the other. Everything they have alike has the same numbers and phases in both, and still moves.
+  The level is held to what lies between the two. Mute and solo are levels, and fade.
+- A third such state while two sound: the fainter goes first, in at most half a second, and then the change begins.
+- A control moved during a move goes where it is put (over the weight), and the rest travels on. What is put in with no middle, such as
+  an insert, is heard as far as the move has come.
+
+On this machine a drone with two inserts costs 2% of a core, and 3.5% while two sound. `D.between(a, b, x)` is the same
+move worked out as a state, for STORE, GO BACK and STAY HERE in the middle of one; a thing with no middle is the nearer end's. In the
+song and in SPL the knobs are `weight`, `travel.to` (0 none, 1 to 4 for A to D), `travel.time` in seconds and `travel.store`.
+
+Not done, and nearer now: a root in Hz (the engine's note is already a number of octaves), a list of ratios of one's own (the engine takes
+any list as `ratios`; `D.ratioOf` reads one), and a feedback module's TUNE that follows the tuning.
+
 ## Checks
 
-- `tests/s88drone.cpp`: pitch, glides, lines, orbits, colours of noise, trays, and random patches that must stay finite and bounded. `s88drone
+- `tests/s88drone.cpp`: pitch, glides, lines, orbits, colours of noise, trays, travel and weight, and random patches that must stay finite and bounded. `s88drone
   wild 60` runs only those; build it with the address and undefined-behaviour checks when the instrument changes.
 - `tests/drone-lab.test.mjs`: every kind between -23 and -17.5 LUFS and under the limiter; the tunings' examples; every connection heard.
 - `tests/browser/labs.mjs`: the page, by drag, tap and keyboard.

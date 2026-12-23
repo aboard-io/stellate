@@ -163,6 +163,7 @@ Table: The controls of Drone Lab
 | Note | 12 keys | D | Sets the note that all the voices are tuned from. |
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
 | **GLIDE** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
+| **WEIGHT** | At once to 1 hour | **AT ONCE** | Sets how long any other change takes. |
 | **DRIVE** | 0 to 100% | The program | Adds distortion. |
 | **DELAY**, **TIME** | 20 ms to 6 s | The program | Sets how long after the sound its echo comes. |
 | **DELAY**, **IN TIME** | ON, OFF | OFF | Sets the time in beats of the song. |
@@ -171,6 +172,19 @@ Table: The controls of Drone Lab
 | **DELAY**, **MIX** | 0 to 100% | The program | Sets how loud the echo is. At 100% only the echo is heard. |
 | **SPACE** | 0 to 100% | The program | Adds reverberation. |
 | **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
+
+Table: The controls of TRAVEL, which moves slowly from one sound to another
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **STORE** | Button | None | Keeps the sound as it is now as A, B, C or D. |
+| **A**, **B**, **C**, **D** | Button | Empty | Starts a move to that sound, from the sound you hear now. |
+| **TIME** | 1 second to 4 hours | 60 s | Sets how long the next move takes. |
+| **HOLD**, **GO ON** | Button | None | Stops the move where it is, and starts it again. |
+| **GO BACK** | Button | None | Returns to where the move began, in the time it took to come. |
+| **STAY HERE** | Button | None | Ends the move and keeps the sound as it is now. |
+
+In a song, the move begins when the note begins.
 
 Table: The controls of one LFO
 

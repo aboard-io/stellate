@@ -11,7 +11,7 @@ const put = (/** @type {any} */ o, /** @type {string} */ path, /** @type {any} *
 // ---- THE DRONE LAB: one part, the engine's drone unit. The key played is the root; each voice is at its ratio to it
 const D = root.S88DroneVoices;
 if (D) {
-  const ids = ['level', 'drive', 'delay.time', 'delay.feedback', 'delay.tone', 'delay.mix', 'space', 'orbit.speed', 'orbit.doppler', 'feed'].concat([1, 2, 3, 4].flatMap(v => ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'x', 'y', 'z', 'size', 'stretch', 'turn', 'tilt', 'period', 'start'].map(k => 'v' + v + '.' + k)), [1, 2, 3, 4, 5, 6, 7, 8].flatMap(f => ['tune', 'tone', 'level'].map(k => 'f' + f + '.' + k)),
+  const ids = ['weight', 'travel.to', 'travel.time', 'travel.store', 'level', 'drive', 'delay.time', 'delay.feedback', 'delay.tone', 'delay.mix', 'space', 'orbit.speed', 'orbit.doppler', 'feed'].concat([1, 2, 3, 4].flatMap(v => ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'x', 'y', 'z', 'size', 'stretch', 'turn', 'tilt', 'period', 'start'].map(k => 'v' + v + '.' + k)), [1, 2, 3, 4, 5, 6, 7, 8].flatMap(f => ['tune', 'tone', 'level'].map(k => 'f' + f + '.' + k)),
     Array.from({ length: 12 }, (_, i) => 'lfo' + (i + 1)).flatMap(l => ['rate', 'depth', 'phase'].map(k => l + '.' + k)), D.BANDS.map((/** @type {number} */ _, /** @type {number} */ i) => 'bank.' + (i + 1)));
   const card = (/** @type {any} */ s, /** @type {string} */ id) => { const c = D.control(s, id); return c && { key: id, name: id.startsWith('bank.') ? 'BAND ' + c.name : c.name, unit: '', min: c.lo, max: c.hi, def: c.def, value: c.get() }; };
   H.define({ id: 'drone', v: 2, title: 'DRONE LAB', about: 'Four voices, a circle of feedback, twelve LFOs and two trays of inserts with a filter bank between them. A key moves all four voices, each at its ratio.', face: 'drone', parts: 1, ownMod: true,
@@ -20,7 +20,7 @@ if (D) {
     set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, D.state(s)); const c = D.control(s, key); if (c) c.set(v); },
     slots: ['ALL CUBES X', 'ALL CUBES Y', 'ALL CUBES Z', 'FEEDBACK', 'DRIVE', 'SPACE', 'LEVEL', 'PITCH'].map((name, i) => ({ name, dst: 'INSERT 1 P' + (i + 1) })), // (the unit's own knobs, 50 their middle: Drone.cpp, turnBy)
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
-      const s = D.state(state), tr = D.track(s); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
+      const s = D.state(state), tr = D.track(s.travel ? { ...s, travel: { ...s.travel, at: 0, hold: 0 } } : s); /* (a move begins with its note) */ tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
       return { tracks: [tr], keys: [(/** @type {number} */ n) => n], own: (/** @type {number} */ _i, /** @type {number} */ _k, /** @type {any} */ pat) => ({ len: pat.len, notes: [root.S88.note({ s: 0, n: D.root(s), l: pat.len, v: 100 })] }) };
     } });
 }

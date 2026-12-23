@@ -685,6 +685,28 @@
     "tunings"
    ]
   },
+  "track.studio": {
+   "about": "Gives a track a studio as its instrument, such as the Drone Lab. The notes of the track then play it.",
+   "args": {
+    "id": "The studio: `\"drone\"` for the Drone Lab, or `\"s85\"` for Stellate 85.",
+    "preset": "One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound."
+   },
+   "example": "track.studio t=0 id=\"drone\" preset=\"BRONZE SHADOW\"",
+   "see": [
+    "track.knob"
+   ]
+  },
+  "track.knob": {
+   "about": "Sets a knob of the instrument on a track, when the instrument is a studio or a rack.",
+   "args": {
+    "key": "The knob. In the Drone Lab, `v1.level` is the level of voice 1. `weight` is how long a change takes. `travel.store` keeps the sound as A to D. `travel.to` starts a move to one of them.",
+    "value": "The value, in the units of the knob. For `travel.store` and `travel.to`, 1 to 4 is A to D."
+   },
+   "example": "track.studio t=0 id=\"drone\"\ntrack.knob t=0 key=\"travel.store\" value=1\ntrack.knob t=0 key=\"v1.level\" value=20\ntrack.knob t=0 key=\"travel.store\" value=2\ntrack.knob t=0 key=\"travel.time\" value=600\ntrack.knob t=0 key=\"travel.to\" value=1",
+   "see": [
+    "track.studio"
+   ]
+  },
   "track.width": {
    "about": "Sets how wide a track is between left and right.",
    "args": {

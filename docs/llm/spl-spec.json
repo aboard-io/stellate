@@ -7659,6 +7659,11 @@
     "track.human": [
       "value"
     ],
+    "track.knob": [
+      "t",
+      "key",
+      "value"
+    ],
     "track.lang": [
       "value"
     ],
@@ -7743,6 +7748,12 @@
     ],
     "track.solo": [
       "t",
+      "value"
+    ],
+    "track.studio": [
+      "t",
+      "id",
+      "preset",
       "value"
     ],
     "track.tuning": [

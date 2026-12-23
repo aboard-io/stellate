@@ -41,3 +41,12 @@ test('STELLATE 85 and a rack: their lanes are in the file', async () => {
   got = await render({ ...M.song, automation: [lane(0, p.key, [0, 1], [4, 0])] }); assert.ok(got.job.auto.length > 100 && got.job.auto.every(c => c[1] === 'setValues'), 'rack ' + got.job.auto.length);
   const edge = (x, f) => { let y = 0, d = 0, s0 = 0; const o = Math.floor(f * 48000); for (let i = o; i < o + 24000; ++i) { d += (x[i] - y) ** 2; s0 += x[i] ** 2; y = x[i]; } return d / s0; }; assert.ok(edge(got.x, 0.5) > 1.5 * edge(got.x, 7), p.name + ': duller as it closes, ' + edge(got.x, 0.5) + ' ' + edge(got.x, 7));
 });
+
+test('the Drone Lab: a move kept in a song, and one a lane sets off, are in the file', async () => {
+  await base(); const D = window.S88DroneVoices, voice = ratio => D.state({ root: 2, oct: 2, space: 0, voices: [{ level: 80, cube: 'BASICS', x: 0, y: 0, z: 0, ratio }, { level: 0 }, { level: 0 }, { level: 0 }] }), a = voice(4), b = voice(16);
+  const hz = (x, at) => { let n = 0, first = 0, last = 0; const f = Math.floor((at - 0.15) * 48000), t = Math.floor((at + 0.15) * 48000); for (let i = f + 1; i < t; ++i) if (x[i - 1] < 0 && x[i] >= 0) { const c = i - x[i] / (x[i] - x[i - 1]); if (!n++) first = c; last = c; } return 48000 * (n - 1) / (last - first); }, near = (x, y, m) => assert.ok(Math.abs(1200 * Math.log2(x / y)) < 40, m + ': ' + x.toFixed(2) + ' Hz, not ' + y.toFixed(2)), low = 440 * Math.pow(2, (50 - 69) / 12);
+  const s = D.state({ ...a, stops: { A: D.plain(a), B: D.plain(b) }, secs: 6 }); D.go(s, 'B'); s.travel.at = 0.9; Doc.dispatch(Hosts.mountOps(M.song, 0, 'drone', { state: s }), { label: 'D' }); const { x } = await render(M.song);
+  near(hz(x, 0.3), low, 'it begins with its note'); near(hz(x, 3), low * Math.SQRT2, 'half way'); near(hz(x, 7), low * 2, 'there');
+  await base(); Doc.dispatch(Hosts.mountOps(M.song, 0, 'drone', { state: D.state({ ...a, stops: { A: D.plain(a), B: D.plain(b) }, secs: 2 }) }), { label: 'D' }); const y = (await render({ ...M.song, automation: [lane(0, 'travel.to', [0, 0], [1.999, 0], [2, 0.5], [4, 0.5])] })).x;
+  near(hz(y, 3.7), low, 'before the lane says B'); near(hz(y, 5), low * Math.SQRT2, 'half way'); near(hz(y, 7), low * 2, 'at B');
+});

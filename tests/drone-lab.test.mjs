@@ -116,3 +116,16 @@ test('the pictures: beats between voices, partials and their notes', () => {
   const db0 = new Float32Array(4096).fill(-120); db0[100] = -20; db0[99] = db0[101] = -26; db0[300] = -40; db0[299] = -44; db0[301] = -50;
   const p = D.partials(db0, 4.4, 5); assert.equal(p.length, 2); assert.ok(Math.abs(p[0].hz - 440) < 0.1); assert.ok(p[1].hz < 1320); assert.deepEqual({ ...D.noteName(440) }, { name: 'A4', cents: 0 });
 });
+
+test('from one state to another: gone to, half way, back, stayed at, and in the engine', async () => {
+  const s = D.preset('cab55'), a = D.plain(s), b = D.preset('bronze'), near = (x, y, by, m) => assert.ok(Math.abs(x - y) <= by, m + ': ' + x + ', ' + y);
+  assert.equal(D.go(s, 'B'), false); D.store(s, 'A'); s.stops.B = D.plain(b); s.secs = 4; assert.deepEqual(D.state(s), s); assert.ok(D.go(s, 'B')); assert.deepEqual(D.plain(s), D.plain(b)); assert.deepEqual(s.travel.from, a); assert.deepEqual(D.state(s), s);
+  assert.deepEqual(D.between(a, D.plain(b), 0).voices, a.voices); const end = D.between(a, D.plain(b), 1); end.voices.forEach((v, k) => { for (const q in v) if (typeof v[q] === 'number') near(v[q], b.voices[k][q], 0.02, 'voice ' + k + ' ' + q); });
+  const mid = D.here(s, 0.5); mid.voices.forEach((v, k) => near(D.pitch({ ...mid, root: 0, oct: 0 }, v).note, (D.pitch({ ...a, root: 0, oct: 0 }, a.voices[k]).note + D.pitch({ ...b, root: 0, oct: 0 }, b.voices[k]).note) / 2, 0.51, 'half way in pitch'));
+  const e = await start(s), said = () => e.status().drone[0]; e.render(2); near(said().moved, 0.5, 0.01, 'half way');
+  const back = D.state(s); assert.ok(D.back(back, 0.5)); assert.equal(back.travel.to, 'A'); near(back.travel.secs, 2, 0.01, 'back in the time it took'); assert.deepEqual(D.plain(back), a); e.call('setValues', D.told(back)); e.render(0.1); assert.ok(said().moved < 0.1); e.render(2.2); assert.equal(said().moved, 1); assert.equal(said().blend, 1);
+  assert.ok(D.stay(back, 1)); assert.equal(back.travel, null); assert.deepEqual(D.plain(back), a);
+  // its knobs, as a script and a lane have them; no LFO on them
+  const k = D.state(s); k.travel = null; D.control(k, 'travel.time').set(90); D.control(k, 'travel.to').set(2); assert.equal(k.travel.to, 'B'); assert.equal(k.travel.secs, 90); const n = k.travel.n; D.control(k, 'travel.to').set(2); assert.equal(k.travel.n, n); D.control(k, 'travel.store').set(3); assert.ok(k.stops.C); assert.equal(D.connect(k, 1, 'weight'), null);
+  const c = D.control(k, 'weight'); c.set(c.read('2 min', '')); assert.equal(k.weight, 120); assert.ok(JSON.parse(D.spec(k)).travel.from.ratios.length > 1); assert.equal(JSON.parse(D.spec(k)).stops, undefined);
+});

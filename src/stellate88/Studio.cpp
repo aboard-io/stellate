@@ -1584,7 +1584,7 @@ std::string Studio::statusJson(bool withTape) const {
         o += "{\"lfo\":["; for (int k = 0; k < drone::LFOS; ++k) { if (k) o += ','; list(d.lfo[k], 1 + drone::VOICES); }
         o += "],\"cube\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.cube[k], 3); }
         o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
-        o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += '}';
+        o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += ",\"moved\":"; num(d.moved); o += ",\"blend\":"; num(d.blend); o += '}';
     }
     o += "],\"filtPos\":[";
     for (int t = 0; t < nt; ++t) { // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null

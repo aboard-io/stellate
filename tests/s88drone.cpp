@@ -1,14 +1,16 @@
 // The Drone Lab's instrument (src/stellate88/Drone.h) through the engine.
 //   sound: it sounds while a key is held, dies away after, and is the same whatever the block's size
 //   lines: a feedback line, an insert's line, an LFO and a loop of inserts each change the sound
+//   travel: from one state to another, held, back, to a third; and the weight
 //   wild: settings and lines thrown at random, changed under the note: finite, limited, never stuck, nothing allocated
-//   build/s88drone [sound | lines | wild SEEDS]
+//   build/s88drone [sound | lines | orbits | travel | wild SEEDS]
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Drone.h"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <new>
 #include <string>
 #include <vector>
@@ -130,6 +132,47 @@ void orbits() {
     Rig q(state("", sine + "0}")); q.key(true); q.run(3); q.set(state("", sine + "1,\"size\":80,\"stretch\":70,\"period\":20}")); q.run(2); q.set(state("", sine + "1,\"size\":10,\"turn\":200,\"stretch\":0,\"start\":90}")); q.run(1); q.set(state("\"orbit\":{\"for\":\"SPEAKERS\"}", sine + "1,\"size\":10}")); q.run(1); q.set(state("", sine + "0}")); q.run(1);
     check(corner(q.l, 3, 8) < 0.004 && corner(q.r, 3, 8) < 0.004, "on, moved, over speakers, off: no click, " + n2(std::max(corner(q.l, 3, 8), corner(q.r, 3, 8))));
 }
+// from one state to another, and changes that take their time
+std::string moving(const std::string& from, const std::string& to, double secs, const std::string& more = "") { return to.substr(0, to.size() - 1) + ",\"travel\":{\"to\":\"B\",\"secs\":" + std::to_string(secs) + (more.empty() ? ",\"n\":1" : more) + ",\"from\":" + from + "}}"; }
+double corner(const std::vector<float>& x, double a, double b) { double m = 0; for (size_t i = size_t(a * SR) + 3; i < size_t(b * SR) && i < x.size(); ++i) m = std::max(m, std::fabs(double(x[i]) - 3 * double(x[i - 1]) + 3 * double(x[i - 2]) - double(x[i - 3]))); return m; }
+double db(double a, double b) { return 20 * std::log10((a + 1e-9) / (b + 1e-9)); }
+void travels() {
+    const auto now = [](Rig& g) { return g.st.engine().status().drone[0]; };
+    const std::string sineA = "{\"ratio\":4,\"level\":60,\"cube\":\"BASICS\",\"x\":0,\"y\":0,\"z\":0}", sineB = "{\"ratio\":16,\"level\":60,\"pan\":60,\"cube\":\"BASICS\",\"x\":0,\"y\":0,\"z\":0}";
+    { // numbers alone: a pitch goes by equal steps of pitch, at its middle half way, and it arrives
+        Rig g(moving(state("", sineA), state("", sineB), 4)); g.key(true, 45); g.run(0.01); const double a = now(g).hz[0]; g.run(1.99); const auto m = now(g); g.run(2.6); const auto z = now(g);
+        check(std::fabs(a - 110) < 0.5 && std::fabs(m.hz[0] - 155.6) < 4 && std::fabs(z.hz[0] - 220) < 0.1, "an octave on the way from A to B: " + n2(a) + ", " + n2(m.hz[0]) + ", " + n2(z.hz[0])); check(std::fabs(m.moved - 0.5) < 0.01 && z.moved == 1 && m.blend == 1, "and it says how far it is: " + n2(m.moved));
+        const auto one = play(state("", sineA), 2), two = play(state("", sineB), 3); check(corner(g.l, 1, 4.6) < 2.5 * std::max(corner(one, 1, 2), corner(two, 1, 3)), "with no click: " + n2(corner(g.l, 1, 4.6)) + " beside " + n2(std::max(corner(one, 1, 2), corner(two, 1, 3))));
+    }
+    { // everything that has no middle: another wave, kind, insert and order of inserts, LFO, orbit, delay
+        const std::string A = state("\"space\":0,\"modules\":[{\"kind\":\"STRING\",\"tune\":7,\"level\":60}],\"ties\":[{\"from\":\"v1\",\"to\":\"f1\",\"amt\":60}],\"inserts\":[{\"id\":1,\"type\":\"CHORUS\"},{\"id\":2,\"type\":\"MULTIMODE\"}],\"wires\":[{\"from\":\"i1\",\"to\":\"i2\",\"amt\":100}],\"lfos\":[{\"shape\":0,\"rate\":70}],\"routes\":[{\"lfo\":1,\"to\":\"i2.p1\",\"amt\":30}],\"delay\":{\"time\":60,\"mix\":20}");
+        const std::string B = state("\"space\":0,\"modules\":[{\"kind\":\"RING\",\"tune\":-5,\"level\":60}],\"ties\":[{\"from\":\"v1\",\"to\":\"f1\",\"amt\":80}],\"inserts\":[{\"id\":1,\"type\":\"MULTIMODE\"},{\"id\":2,\"type\":\"DRIVE\"}],\"wires\":[{\"from\":\"i2\",\"to\":\"i1\",\"amt\":100}],\"lfos\":[{\"shape\":1,\"rate\":80}],\"routes\":[{\"lfo\":1,\"to\":\"i1.p1\",\"amt\":30},{\"lfo\":1,\"to\":\"v1.pan\",\"amt\":40}],\"delay\":{\"div\":6,\"mix\":30}", "{\"ratio\":4,\"level\":70,\"cube\":\"SQUARE\",\"orbit\":1},{\"ratio\":13,\"level\":60,\"cube\":\"SAW\"}");
+        Rig g(moving(A, B, 12)); g.key(true, 45); g.run(6); const auto mid = now(g); g.run(12); const auto a = play(A, 18), b = play(B, 18);
+        check(mid.blend > 0.45 && mid.blend < 0.55 && now(g).blend == 1, "two sound on the way, one at the end"); const double end = db(rms(g.l, 14, 18), rms(b, 14, 18)); check(std::fabs(end) < 0.7, "it arrives at B: " + n2(end) + " dB from it");
+        double low = 99, high = -99; const double la = rms(a, 3, 18), lb = rms(b, 3, 18); for (double t = 1.5; t < 11; t += 0.5) { const double d = db(rms(g.l, t, t + 1), 1); low = std::min(low, d); high = std::max(high, d); }
+        check(low > db(std::min(la, lb), 1) - 3 && high < db(std::max(la, lb), 1) + 3, "no hole on the way, and no hump: " + n2(low) + " to " + n2(high) + " dB, A " + n2(db(la, 1)) + ", B " + n2(db(lb, 1)));
+        const double most = std::max(corner(a, 2, 18), corner(b, 2, 18)); check(corner(g.l, 2, 18) < 1.6 * most, "and no click: " + n2(corner(g.l, 2, 18)) + " beside " + n2(most));
+        const auto p = [&](int block) { Rig q(moving(A, B, 3)); q.key(true); q.run(4, block); return q.l; }; const auto x = p(64), y = p(100); check(apart(x, y, 0.2) < 0.02 * rms(x, 0.2, 4), "the same whatever the block: " + n2(apart(x, y, 0.2) / rms(x, 0.2, 4)));
+        // held, it stands; let go on; and back, from where it is; and from there to a third
+        const auto go = [&](const std::string& from, const std::string& to, int n, double secs, bool hold = false) { return to.substr(0, to.size() - 1) + ",\"travel\":{\"to\":\"B\",\"n\":" + std::to_string(n) + ",\"hold\":" + (hold ? "1" : "0") + ",\"secs\":" + std::to_string(secs) + ",\"from\":" + from + "}}"; };
+        Rig h(go(A, B, 1, 4)); h.key(true); h.run(1.5); h.set(go(A, B, 1, 4, true)); h.run(2); const auto s1 = now(h); h.run(1); const auto s2 = now(h); check(s1.moved == s2.moved && s1.blend == s2.blend && s1.moved > 0.3 && s1.moved < 0.45, "held, it stands at " + n2(s1.moved));
+        h.set(go(B, A, 2, 1.5)); h.run(0.3); const auto s3 = now(h); h.run(1.6); const auto s4 = now(h); check(s3.blend > 0.6 && s4.blend == 1 && s4.moved == 1, "and goes back: " + n2(s3.blend));
+        h.set(go(A, B, 3, 6)); h.run(3); const std::string C = state("\"modules\":[{\"kind\":\"HOWL\",\"level\":60}],\"ties\":[{\"from\":\"v1\",\"to\":\"f1\",\"amt\":60}]"); h.set(go(B, C, 4, 2)); h.run(5); const auto s5 = now(h); const auto c = play(C, 5); check(s5.blend == 1 && s5.moved == 1 && std::fabs(db(rms(h.l, 12.5, 13.3), rms(c, 4, 5))) < 1.5, "half way, to a third: it arrives, " + n2(db(rms(h.l, 12.5, 13.3), rms(c, 4, 5))) + " dB from it"); check(corner(h.l, 1, 13) < 1.8 * std::max(most, corner(c, 1, 5)), "no click in any of it: " + n2(corner(h.l, 1, 13)));
+        // the time it takes: two sound at once
+        const auto cost = [](const std::string& s) { Rig q(s); q.key(true); q.run(1); const auto t = std::clock(); q.run(10); return double(std::clock() - t) / CLOCKS_PER_SEC / 10; }; const double ca = cost(A), cm = cost(moving(A, B, 11)); std::printf("     of one core: %.1f%% at A, %.1f%% on the way\n", 100 * ca, 100 * cm);
+    }
+    { // a state on another note
+        const auto on = [&](int root, int oct) { return state("\"root\":" + std::to_string(root) + ",\"oct\":" + std::to_string(oct) + ",\"glide\":0", sineA); };
+        Rig g(on(9, 2)); g.key(true, 45); g.run(1); g.set(moving(on(9, 2), on(9, 3), 4)); g.key(true, 57); g.key(false, 45); g.run(2); const double m = now(g).hz[0]; g.run(2.5); const double z = now(g).hz[0]; check(std::fabs(m - 155.6) < 6 && std::fabs(z - 220) < 0.2, "its note goes there with it: " + n2(m) + ", " + n2(z));
+        Rig q(moving(on(9, 2), on(9, 3), 4)); q.key(true, 57); q.run(0.05); const double a = now(q).hz[0]; q.run(4.2); check(std::fabs(a - 110) < 1 && std::fabs(now(q).hz[0] - 220) < 0.2, "in a song too: " + n2(a) + ", " + n2(now(q).hz[0]));
+    }
+    { // the weight: a change by hand takes its time, whatever it is
+        const std::string W = "\"weight\":4"; Rig g(state(W, sineA)); g.key(true); g.run(1); g.set(state(W, sineB)); g.run(0.1); const double a = now(g).hz[0]; g.run(0.9); const double b = now(g).hz[0]; g.run(4); const double z = now(g).hz[0];
+        check(a < 111 && b > 125 && b < 200 && std::fabs(z - 220) < 1, "a ratio, over four seconds: " + n2(a) + ", " + n2(b) + ", " + n2(z));
+        g.set(state(W, "{\"ratio\":16,\"level\":60,\"cube\":\"SQUARE\"}")); g.run(2); const double m = now(g).blend; g.run(2.5); check(m > 0.4 && m < 0.6 && now(g).blend == 1, "another wave: " + n2(m) + " of it half way");
+        g.set(state("", sineA)); g.run(0.5); check(std::fabs(now(g).hz[0] - 110) < 0.5, "and with none, at once: " + n2(now(g).hz[0]));
+    }
+}
 uint32_t rs = 1; uint32_t rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 int below(int n) { return int(rnd() % uint32_t(n)); }
 std::string wildState() {
@@ -156,7 +199,7 @@ void wild(int seeds) {
     for (int s = 1; s <= seeds; ++s) {
         rs = uint32_t(s) * 2654435761u | 1u; Rig g(wildState()); g.key(true, 24 + below(60));
         const long before = allocations;
-        for (int k = 0; k < 6; ++k) { g.run(0.25, 32 + below(480)); g.set(wildState()); if (below(3) == 0) g.key(below(2) != 0, 24 + below(60)); }
+        for (int k = 0; k < 6; ++k) { g.run(0.25, 32 + below(480)); const int how = below(4); std::string w = wildState(); if (how == 1) w = w.substr(0, w.size() - 1) + ",\"weight\":0.5}"; if (how > 1) w = moving(wildState(), w, 0.1 * below(12), ",\"n\":" + std::to_string(below(9))); g.set(w); if (below(3) == 0) g.key(below(2) != 0, 24 + below(60)); }
         allocated += allocations - before;
         const double p = std::max(peak(g.l), peak(g.r)); most = std::max(most, p);
         if (p > 1.05) { ++bad; std::printf("     seed %d: peak %g\n", s, p); }
@@ -173,6 +216,7 @@ int main(int argc, char** argv) {
     if (w.empty() || w == "sound") glides();
     if (w.empty() || w == "lines") lines();
     if (w.empty() || w == "orbits") orbits();
+    if (w.empty() || w == "travel") travels();
     if (w.empty() || w == "wild") wild(argc > 2 ? std::atoi(argv[2]) : 40);
     std::printf("%d failures\n", failures); return failures != 0;
 }

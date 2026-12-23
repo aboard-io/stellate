@@ -10,6 +10,10 @@
 // A voice may go round the listener's head: an ellipse with the head at one focus, swept as Kepler has it (fast when near, slow
 // when far), heard through PLACE's head or speakers (Spatial.h). What it sends to the feedback circle is as it was before that.
 //
+// It changes slowly (its weight), or moves from one state to another over seconds or hours. A number, a pitch, a line's amount goes
+// there smoothly. What has no middle (a wave set, a kind, an insert, an LFO's shape) is heard as two of the instrument, one faded
+// into the other, up to the delay, which they share; all their numbers but those things' own are the same and move together.
+//
 // Why it cannot run away: a feedback line is heard a sample later, what reaches a module is bent under full scale
 // (x / sqrt(1 + x^2)) and every module gives back no more than it is given; a line that closes a loop of inserts is a delay of
 // LAG samples and is bent the same way. The output is limited, and a number that is not one empties the whole instrument.
@@ -43,7 +47,7 @@ enum { L_RATE, L_DEPTH, L_PHASE, L_X, L_Y, L_Z, L_COUNT };
 enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_SPEED, O_DOPPLER, O_COUNT }; // (from O_TIME: the delay's time, feedback, tone and mix; then the orbits')
 constexpr int I_COUNT = KNOBS + 1; // (its knobs, then its mix)
 constexpr int AT_V = 0, AT_F = AT_V + VOICES * V_COUNT, AT_L = AT_F + MODULES * F_COUNT, AT_O = AT_L + LFOS * L_COUNT, AT_I = AT_O + O_COUNT,
-              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, COUNT = AT_WIRE + SOURCES * SINKS;
+              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, AT_HEARD = AT_WIRE + SOURCES * SINKS, AT_SPREAD = AT_HEARD + VOICES, COUNT = AT_SPREAD + 1; // (AT_HEARD: 1 a voice that is not muted; AT_SPREAD: turns, voice to voice)
 inline int tieAt(int from, int to) { return AT_TIE + from * NODES + to; }
 inline int wireAt(int from, int to) { return AT_WIRE + from * SINKS + to; }
 void range(int at, float& lo, float& hi); // a control's own units, at 0 and at 1 (a ratio's is its place in the tuning)
@@ -52,13 +56,12 @@ int place(const std::string& name);
 
 struct Route { int lfo = 0, to = 0; float amt = 0; };
 struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
-struct Insert { int type = 0, mode = 0; bool on = true, used = false; };
+struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0; }; // (steps: a bit for each knob that is a list)
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
     std::array<bool, VOICES> orbit {}, back {}; // each voice: in orbit, not panned; the other way round
     int render = 1;                         // the orbits: PLACE_PHONES or PLACE_SPEAKERS
     int echoDiv = 0;                        // the delay's time in the song's: 0 free
-    std::array<bool, VOICES> heard {};
     std::array<std::string, VOICES> cube;
     std::array<const WaveSet*, VOICES> set {};
     std::array<int, MODULES> kind {};
@@ -67,9 +70,14 @@ struct Spec {
     std::array<int, PARTS> order {}, rank {}; // the inserts and the bank, each after those that feed it where that can be
     std::vector<double> tuning; // the voices' pitches to choose from, octaves over the root, rising
     std::vector<Route> routes;
-    float spread = 0; // turns, voice to voice
     float glide = 20; // seconds from one note to the next while a key is held; a key pressed after a rest starts on its own note
     const TableRom* rom = nullptr;
+    // how it changes (Drone.cpp, Unit::State): weight, the seconds a change takes, 0 at once. A move: from another state to this one
+    uint32_t serial = 0;                    // (each one read is another)
+    float weight = 0, secs = 60, at = 0;    // (at: how much of the move is done as a note begins)
+    float root = 48;                        // the note it was made on
+    int move = 0; bool hold = false;        // (move: which one it is; another number is another move, from wherever the sound is)
+    std::shared_ptr<const Spec> from;
 };
 std::shared_ptr<const Spec> read(const std::string& text); // (never null: what is missing is as a new one)
 std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
@@ -77,7 +85,7 @@ std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
 // what the page draws: each LFO's place in its cycle and its value for the four voices; the cubes; the levels
 struct Report {
     bool on = false;
-    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0;
+    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0, moved = -1, blend = 1; // (moved: how much of its move is done, -1 none; blend: under 1, two are sounding)
 };
 
 class Unit {

@@ -1131,10 +1131,18 @@ Table: Controls: drone lab
 | **PLAY DRONE** | Button | Starts the drone. While it plays the button says "STOP DRONE". |
 | **KEEP IN SONG** | Button | Adds the drone to the open song as a track. |
 | **Program** | Button | Opens the 39 ready drones, each with a picture of its sound. |
+| **SAVE THIS SOUND** | Button | In the list of programs: keeps the sound under the name you type, in this browser. A track can use it too. |
 | **Note** | C to B | Sets the note that all the voices are tuned from. |
 | **Octave** | 1 to 4 | Sets the octave of the note. |
 | **GLIDE** | 0 to 4 minutes | Sets how long the drone takes to reach a new note. |
+| **WEIGHT** | at once to 1 hour | Sets how long any other change takes. |
 | **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
+| **STORE** | Button | Under A, B, C and D in Travel: keeps the sound as it is now. |
+| **A, B, C, D** | Button | Starts a slow move to the sound stored there. |
+| **TRAVEL TIME** | 1 second to 4 hours | Sets how long the next move takes. |
+| **HOLD** | Button | Stops the move where it is. GO ON starts it again. |
+| **GO BACK** | Button | Returns to where the move began, in the time it took to come. |
+| **STAY HERE** | Button | Ends the move and keeps the sound as it is now. |
 | **DELAY TIME** | 20 ms to 6 s | Sets how long after the sound its echo comes. A change slides, and bends the pitch of the echo. |
 | **DELAY IN TIME** | Button | Sets the time of the delay in beats of the song. |
 | **DELAY FEEDBACK** | 0 to 100 % | Sets how much of the echo is repeated. |
@@ -1178,7 +1186,7 @@ Table: Controls: drone lab
 | **TONE** | 0 to 100 % | Sets how bright a feedback module is. |
 | **+ INSERT** | Button | Puts an effect in the tray. |
 | **OUT** | Button | Takes the sound of an insert in hand: drop it on another insert to join them. |
-| **FILTER BANK** | 0 to 100 % | Sets the level of one of 12 bands, from 125 Hz to 5.6 kHz. |
+| **FILTER BANK** | 0 to 100 % | Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz. |
 | **FINAL MIX** | 0 to 100 % | Sets how much of each part goes straight out. |
 
 ## Stellate 85

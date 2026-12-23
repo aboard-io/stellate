@@ -27,7 +27,10 @@ try {
   await p.getByRole('radio', {name: 'F#', exact: true}).focus(); await press('ArrowRight'); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 7);
   for (const [id, text, shows] of [['v1.ratio', '3/2', '3/2'], ['lfo8.rate', '600', '10.0 min'], ['v1.fine', '1.23', '+1.23ct']]) { const k = p.locator(`[data-ctl="${id}"] [role=slider]`).first(); await k.focus(); await p.keyboard.type(text); await press('Enter'); assert.equal(await k.getAttribute('aria-valuetext'), shows, 'typed ' + id); }
   await p.waitForTimeout(500); const left = await st(); await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=bronze]').click(); await at(() => window.S88Doc.undo()); assert.deepEqual(await st(), left, 'Undo brings back what a program took the place of');
-  await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await p.getByText('STOP DRONE').click();
+  const key = k => p.locator(`[data-key="${k}"]`).click(), on = () => at(() => { const r = window.S88DroneLab.runtime.run, d = r && r.status && r.status.drone && r.status.drone[0]; return d ? d.moved : null; });
+  await key('store A'); await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=bronze]').click(); await key('store B'); await p.locator('[data-key="travel.time"]').focus(); await p.keyboard.type('6'); await press('Enter'); assert.equal((await st()).secs, 6);
+  await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await key('go A'); await p.waitForFunction(() => /\d s left/.test(document.querySelector('.dl-road-t').textContent) && parseFloat(document.querySelector('.dl-road-bar i').style.width) > 15); await key('hold'); await p.waitForTimeout(400); const stood = await on(); await p.waitForTimeout(400); assert.equal(await on(), stood, 'held'); await key('hold'); await key('back'); await p.waitForFunction(() => /^(At B|Back)/.test(document.querySelector('.dl-road-t').textContent)); await key('stay'); assert.equal((await st()).travel, null);
+  await p.getByText('STOP DRONE').click();
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
 
   // the Visual Lab

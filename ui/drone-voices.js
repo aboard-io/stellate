@@ -89,10 +89,14 @@ const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, p
 const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62, measured(TIME, 0.02, 6, secs => 100 * Math.log(secs / 0.02) / Math.log(300))], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
 const make = (o, key, id, who, [name, lo, hi, step, show, def, read, fine]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, read: read || plain(), fine: fine || 0, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
 const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
+D.span = t => (t < 0.05 ? 'AT ONCE' : t < 10 ? +t.toFixed(1) + ' s' : t < 90 ? Math.round(t) + ' s' : t < 5400 ? (t / 60).toFixed(1) + ' min' : (t / 3600).toFixed(1) + ' h');
 D.label = id => { const m = /^([vfi])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
 /** a control: { id, name, lo, hi, step, fine (its step under Shift, 0 for none), def, show(v), read(text, shown), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
  * i5.p2, i5.mix, drive, v1>f3 (a feedback line's amount), v1:i2 (an insert line's) */
 D.control = (s, id) => {
+  if (id === 'weight') return make(s, 'weight', id, '', ['WEIGHT', 0, D.HEAVIEST, 1, D.span, 0, measured(TIME, 0, D.HEAVIEST, t => t)]);
+  if (id === 'travel.time') return make(s, 'secs', id, '', ['TRAVEL TIME', 1, D.LONGEST, 1, D.span, 60, measured(TIME, 1, D.LONGEST, t => t)]);
+  if (id === 'travel.to' || id === 'travel.store') { const go = id === 'travel.to'; return { id, name: go ? 'TRAVEL TO' : 'STORE AS', label: go ? 'TO' : 'STORE', lo: 0, hi: 4, step: 1, fine: 0, def: 0, show: v => D.STOPS[Math.round(v) - 1] || 'NONE', read: oneOf(['NONE', ...D.STOPS]), get: () => (go && s.travel ? D.STOPS.indexOf(s.travel.to) + 1 : 0), set: v => { const k = D.STOPS[Math.round(v) - 1]; if (!k) return; if (go) { if (!s.travel || s.travel.to !== k) D.go(s, k); } else D.store(s, k); } }; }
   if (ALL[id]) return make(s, id, id, '', ALL[id]);
   const line = /^(\w+)([>:])(\w+)$/.exec(id);
   if (line) { const x = (line[2] === '>' ? lineOf : wireOf)(s, line[1], line[3]); return x ? make(x, 'amt', id, '', [D.label(line[1]) + ' TO ' + D.label(line[3]), 0, 100, 1, pct, 60]) : null; }
@@ -116,7 +120,7 @@ D.route = (s, lfo, to) => s.routes.find(r => r.lfo === lfo && r.to === to) || nu
 D.routes = (s, to) => s.routes.filter(r => r.to === to);
 /** LFO n (1..12) onto a control. Null when it cannot go there */
 D.connect = (s, lfo, to, amt) => { const w = /^(\w+):(\w+)$/.exec(to); if (w && !D.control(s, to)) { const own = D.wires(s).find(x => x.own && x.from === w[1] && x.to === w[2]); if (own) D.wire(s, w[1], w[2], own.amt); else if (w[2] === 'out') D.mix(s, w[1], 0); }
-  if (!D.control(s, to) || to.startsWith('lfo' + lfo + '.') || (s.routes.length >= 256 && !D.route(s, lfo, to))) return null; const r = upsert(s.routes, q => q.lfo === lfo && q.to === to, () => ({ lfo, to, amt: 30 })); if (amt != null) r.amt = clamp(amt, -100, 100); return r; };
+  if (!D.control(s, to) || to === 'weight' || to.startsWith('travel.') || to.startsWith('lfo' + lfo + '.') || (s.routes.length >= 256 && !D.route(s, lfo, to))) return null; const r = upsert(s.routes, q => q.lfo === lfo && q.to === to, () => ({ lfo, to, amt: 30 })); if (amt != null) r.amt = clamp(amt, -100, 100); return r; };
 D.unroute = (s, lfo, to) => less(s, 'routes', r => r.lfo !== lfo || r.to !== to);
 D.NODES = ['v1', 'v2', 'v3', 'v4', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'];
 D.tie = (s, from, to, amt) => { if (!D.NODES.includes(from) || !D.NODES.includes(to)) return null; const x = upsert(s.ties, q => q.from === from && q.to === to, () => ({ from, to, amt: 50 })); if (amt != null) x.amt = clamp(amt, 0, 100); return x; };
@@ -138,6 +142,12 @@ D.removeInsert = (s, id) => { const me = 'i' + id; less(s, 'inserts', x => x.id 
 
 // ---------------------------------------------------------------- the state, whole and in range, from any part of one
 D.state = o => {
+  const s = plainState(o), t = o && o.travel; s.weight = clamp(+(o && o.weight) || 0, 0, D.HEAVIEST); s.secs = clamp(+(o && o.secs) || 60, 1, D.LONGEST); s.stops = {};
+  for (const k of D.STOPS) if (o && o.stops && o.stops[k]) s.stops[k] = plainState(o.stops[k]);
+  s.travel = t && t.from ? { to: D.STOPS.includes(t.to) ? t.to : '', n: Math.max(1, Math.round(t.n) || 1), secs: clamp(+t.secs || 60, 0.05, D.LONGEST), at: clamp(+t.at || 0, 0, 1), hold: t.hold ? 1 : 0, from: plainState(t.from) } : null;
+  return s;
+};
+const plainState = o => {
   o = o || {};
   const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0, delay: D.delay(o.delay), orbit: D.orbits(o.orbit) };
   for (const k of ['root', 'oct', 'glide', 'drive', 'space', 'level', 'feed', 'spread']) if (Number.isFinite(o[k])) s[k] = o[k];
@@ -155,8 +165,43 @@ D.DELAY_DIVS = 15; // (the longest it is offered: two bars)
 D.delay = o => { const d = { time: 62, div: 0, feedback: 45, tone: 55, mix: 0 }; for (const k in d) if (o && Number.isFinite(o[k])) d[k] = clamp(o[k], 0, k === 'div' ? D.DELAY_DIVS : 100); d.div = Math.round(d.div); return d; };
 D.delayTime = v => { const t = 0.02 * Math.pow(300, v / 100); return t < 1 ? Math.round(t * 1000) + ' ms' : t.toFixed(1) + ' s'; };
 D.delayAt = secs => clamp(Math.round(1000 * Math.log(secs / 0.02) / Math.log(300)) / 10, 0, 100);
-/** what the engine's drone unit is given: the state, and the tuning's ratios */
-D.spec = s => JSON.stringify(Object.assign({}, s, { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)) }));
+// ---------------------------------------------------------------- how it changes (src/stellate88/Drone.cpp does it; docs/DRONE.md)
+// weight: the seconds any change takes, 0 at once. stops: up to four states kept, A to D. travel: a move to one of them, which the
+// state then is: { to, secs, n (another number is another move), at (how much is done as a note begins), hold, from: a state }
+D.STOPS = ['A', 'B', 'C', 'D']; D.HEAVIEST = 3600; D.LONGEST = 14400;
+const OWN = ['stops', 'travel', 'weight', 'secs']; // (the instrument's, not a stop's)
+D.plain = s => { const o = clone(s); for (const k of OWN) delete o[k]; return o; };
+const become = (s, o) => Object.assign(s, clone(D.plain(o)));
+/** the state as it is now, kept as A, B, C or D */
+D.store = (s, letter, x = 1) => { if (!D.STOPS.includes(letter)) return false; s.stops[letter] = D.here(s, x); return true; };
+/** what sounds, X of the way along its move, as a state */
+D.here = (s, x = 1) => (s.travel && x < 1 ? D.between(s.travel.from, D.plain(s), x) : D.plain(s));
+const move = (s, from, dest, to, secs) => { const n = (s.travel ? s.travel.n : 0) % 1e6 + 1; become(s, dest); s.travel = { to, n, secs: clamp(Math.round(secs * 100) / 100, 0.05, D.LONGEST), at: 0, hold: 0, from: D.plain(from) }; return true; };
+/** off to a stop, from wherever it is, X of the way along the move it is on. False: nothing there, or already on its way */
+D.go = (s, letter, x = 1) => { if (!s.stops[letter] || (s.travel && s.travel.to === letter && x < 1)) return false; return move(s, D.here(s, x), s.stops[letter], letter, s.secs); };
+/** back to where this move began, in the time it took to come */
+D.back = (s, x = 1) => { if (!s.travel || x <= 0) return false; const was = s.travel.from, to = D.STOPS.find(k => s.stops[k] && JSON.stringify(s.stops[k]) === JSON.stringify(D.plain(was))) || ''; return move(s, D.here(s, x), was, to, Math.max(1, s.travel.secs * x)); };
+/** the move over, and the sound kept as it is here */
+D.stay = (s, x = 1) => { if (!s.travel) return false; become(s, D.here(s, x)); s.travel = null; return true; };
+/** a state between two, X of the way. What has no middle is the nearer one's */
+D.between = (a, b, x) => {
+  const e = x * x * (3 - 2 * x), near = e < 0.5 ? a : b, s = clone(near), r = v => Math.round(v * 1000) / 1000, mix = (p, q) => r(p + (q - p) * e), each = (to, p, q, keys) => { for (const k of keys) to[k] = mix(p[k], q[k]); };
+  const round = (p, q) => r((((p + ((((q - p) % 360) + 540) % 360 - 180) * e) % 360) + 360) % 360), loud = (p, q) => r(100 * Math.pow(Math.pow(p / 100, 1.5) * (1 - e) + Math.pow(q / 100, 1.5) * e, 2 / 3));
+  each(s, a, b, ['drive', 'space', 'level', 'feed', 'spread', 'glide']); s.bank = a.bank.map((v, i) => mix(v, b.bank[i])); each(s.delay, a.delay, b.delay, ['feedback', 'tone', 'mix'].concat(a.delay.div || b.delay.div ? [] : ['time'])); each(s.orbit, a.orbit, b.orbit, ['speed', 'doppler']);
+  const root_ = Math.round(D.root(a) + (D.root(b) - D.root(a)) * e); s.root = root_ % 12; s.oct = Math.floor(root_ / 12) - 1;
+  s.voices.forEach((v, k) => { const p = a.voices[k], q = b.voices[k]; each(v, p, q, ['level', 'pan', 'noise', 'color'].concat(p.cube === q.cube ? ['x', 'y', 'z'] : [])); if (p.orbit === q.orbit && p.back === q.back) { each(v, p, q, ['size', 'stretch', 'tilt', 'period']); v.turn = round(p.turn, q.turn); v.start = round(p.start, q.start); }
+    const pitch = (o, w) => Math.log2(D.ratio(o, w)[1]) + w.fine / 1200, at = pitch(a, p) + (pitch(b, q) - pitch(a, p)) * e; v.ratio = T.nearest(D.tuning(s), Math.pow(2, at)); v.fine = clamp(r(1200 * (at - Math.log2(D.ratio(s, v)[1]))), -50, 50); });
+  s.modules.forEach((m, k) => each(m, a.modules[k], b.modules[k], a.modules[k].kind === b.modules[k].kind ? ['tune', 'tone', 'level'] : ['level']));
+  s.lfos.forEach((l, k) => { const p = a.lfos[k], q = b.lfos[k]; l.depth = mix(p.depth, q.depth); if (p.shape === q.shape && p.div === q.div && p.table === q.table) { each(l, p, q, ['rate', 'x', 'y', 'z']); l.phase = round(p.phase, q.phase); } });
+  const lists = x => (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params; let alike = a.inserts.length === b.inserts.length;
+  s.inserts.forEach(i => { const p = a.inserts.find(q => q.id === i.id), q = b.inserts.find(o => o.id === i.id); if (!p || !q || p.type !== q.type || p.mode !== q.mode || p.on !== q.on) { alike = false; return; } i.mix = mix(p.mix, q.mix); lists(i).forEach((d, k) => { if (!d.list) i.p[k] = mix(p.p[k], q.p[k]); }); });
+  const union = (p, q, same, amt) => { const out = p.map(l => ({ ...l, amt: amt(l.amt, (q.find(o => same(l, o)) || { amt: 0 }).amt) })); for (const l of q) if (!p.some(o => same(l, o))) out.push({ ...l, amt: amt(0, l.amt) }); return out; }, line = (l, o) => l.from === o.from && l.to === o.to;
+  s.ties = union(a.ties, b.ties, line, mix); if (alike) s.wires = union(D.wires(a).map(({ from, to, amt }) => ({ from, to, amt })), D.wires(b).map(({ from, to, amt }) => ({ from, to, amt })), line, loud);
+  s.routes = union(a.routes, b.routes, (l, o) => l.lfo === o.lfo && l.to === o.to, mix); return D.plain(D.state(s));
+};
+/** what the engine's drone unit is given: the state, the tuning's ratios, and which knobs of an insert are lists */
+const told = s => Object.assign({}, D.plain(s), { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)), inserts: s.inserts.map(x => ({ ...x, steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
+D.spec = s => JSON.stringify(Object.assign(told(s), { weight: s.weight || 0 }, s.travel ? { travel: { ...s.travel, from: told(s.travel.from) } } : {}));
 
 // ---------------------------------------------------------------- the kinds it starts from (ui/drone-kinds.js)
 D.PRESETS = (root.S88DroneKinds || (typeof require === 'function' ? require('./drone-kinds.js') : []));
