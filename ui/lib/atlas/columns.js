@@ -10,6 +10,7 @@ function node(space, held, i) {
   return {
     id, name: c.names[i] || id, note: c.notes[i], kind: c.kinds[c.kind[i]],
     like: c.likes?.[c.like?.[i]], size: c.size[i], more, rev: c.rev,
+    color: c.colors?.[c.color?.[i]] || '',
     own, kids: own ? own.kids[cut ? 0 : i] : []
   };
 }
@@ -117,6 +118,7 @@ function move(state, key, prefix = '') {
 }
 
 function count(n, unit) {
+  if (n.note === 'KB') return n.size.toLocaleString('en') + ' KB';
   if (unit && n.size) {
     const word = n.size === 1 ? unit.replace(/([^s])s$/, '$1') : unit;
     return n.size.toLocaleString('en') + ' ' + word;

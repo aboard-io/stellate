@@ -52,7 +52,10 @@ try {
   await rest();
   assert.equal(await chosen(), 'in1');
   assert.equal(await boxes.count(), 2);
-  assert.match(await preview.innerText(), /Near the coast/);
+  // The same bar, key and colors as the map's, and what holds things is shown as on the map
+  assert(await page.locator('#bar').isVisible() && await page.locator('#key').isVisible());
+  assert(!await page.locator('.access-bar').first().isVisible());
+  assert.equal(await page.locator('.browser-map canvas').count(), 1);
   for (let i = 2; i <= 5; ++i) {
     await key('ArrowRight');
     await rest();
@@ -65,7 +68,7 @@ try {
   assert.equal(await chosen(), documentId);
   assert.equal(await current.count(), 1);
   assert(await current.evaluate(e => e === document.activeElement));
-  assert.match(await page.locator('.browser-path').innerText(), /Region 1/);
+  assert.match(await page.locator('#bar .where').innerText(), /Region 1/);
   await key('Tab');
   assert(await grip.evaluate(e => e === document.activeElement));
   const before = await preview.boundingBox();
@@ -107,11 +110,13 @@ try {
   assert(await tree.evaluate(e => e.clientWidth > 100 && e.clientHeight > 44));
   await page.evaluate(id => map.go(id, { now: true }), documentId);
   await rest();
-  assert.equal(await current.getAttribute('data-id'), documentId);
+  // (the columns follow the map a frame later)
+  await page.waitForFunction(id =>
+    document.querySelector('.browser-lists [tabindex="0"]')?.dataset.id === id, documentId);
   await page.setViewportSize({ width: 320, height: 720 });
   await rest();
   await page.waitForFunction(() => document.querySelectorAll('[role=listbox]').length === 1);
-  await button('Back').tap();
+  await page.locator('#bar [data-k=up]').tap();
   await rest();
   assert.equal(await chosen(), 'in5');
   await current.tap();
@@ -120,7 +125,7 @@ try {
   await page.getByRole('option', { name: /Lake/ }).tap();
   await rest();
   assert.equal(await chosen(), documentId);
-  for (let i = 0; i < 6; ++i) await button('Type +').click();
+  await page.evaluate(() => map.run('type.size', { times: 4 }));
   await rest();
   assert.equal(await page.evaluate(() => map.model.set.type), 4);
   assert(await page.locator('.atlas-access').evaluate(e => e.scrollWidth <= e.clientWidth));

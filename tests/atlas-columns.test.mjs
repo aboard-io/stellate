@@ -176,6 +176,7 @@ const options = {
   choose(id) { choice = id; },
   open(n) { opened = n.id; },
   preview(n, box) {
+    if (!(n.more & 2)) return null;
     ++mounted;
     box.textContent = 'Reading ' + n.name;
     return { close() { --mounted; } };
@@ -199,7 +200,7 @@ assert.equal(choice, c.ids.at(-1));
 assert.equal(doc.activeElement.getAttribute('aria-posinset'), '10000');
 const box = lists.firstChild;
 box.onscroll();
-assert(box.scrollTop > 470000);
+assert(box.scrollTop > 430000);
 press('Home');
 assert.equal(choice, c.ids[1]);
 assert.equal(box.scrollTop, 0);

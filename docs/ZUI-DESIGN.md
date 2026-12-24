@@ -235,3 +235,11 @@ A box is for what has something in it. What is inside a file is shown in the for
 - **A sign is on all of a group or on none.**
 - **What is open has an edge**, whether its heading is held at the top or not.
 - **What only tells of a thing** (an About) is a small box, last, however long it is.
+
+## The browser is the map in columns
+
+It stands where the map does, under the same bar and the same key. A row has the tile its kind has on the map, and what holds several kinds has the
+color of each, as much of it as there is. The number is the map's number. What is chosen has its own color and the black edge a chosen box has.
+
+Below the columns is the thing itself: a file as the map opens it, with the same views, and what holds other things as the map shows it. A press in
+that small map goes there in the columns. **Map** leaves for the same place on the map.

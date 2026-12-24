@@ -65,3 +65,6 @@ and asks nothing of the disk or of the net. Null says that the file is not of th
 
 `tests/atlas-kinds.test.mjs` holds every kind to this: each has a file in `tests/fixtures/kinds/NAMESPACE/KIND.*` or in the project, is set at five
 sizes, and is given broken text. A kind that fails is passed over, the server says so, and the file is shown as its text.
+
+`node tools/atlas/kinds-wanted.mjs FOLDER` says which files of any repository are still shown as text, the commonest first. That is where the next
+kind is.

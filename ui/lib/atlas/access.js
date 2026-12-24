@@ -217,6 +217,7 @@ function mount(el, map, look = {}) {
     for (const key in modes) switches[key].setAttribute('aria-pressed', String(key === mode));
     actions.hidden = mode === 'map'; article.hidden = mode !== 'card';
     const browsing = mode === 'browser';
+    nav.classList.toggle('barred', !!look.bar);
     items.hidden = browsing;
     el.tabIndex = browsing ? -1 : 0;
     for (const b of outlineTools) b.hidden = browsing;
@@ -497,7 +498,10 @@ function mount(el, map, look = {}) {
     refresh();
   }
   update(); show('map', false); tick();
-  return { show, get mode() { return mode; }, update, announce, close() {
+  return {
+    show, get mode() { return mode; },
+    /** the way to what is chosen in the browser */ get path() { return browser ? browser.path : null; },
+     update, announce, close() {
     if (browser) {
       browser.close();
       map.setBrowser?.(false);

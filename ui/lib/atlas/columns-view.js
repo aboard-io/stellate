@@ -3,7 +3,22 @@
 'use strict';
 const Columns = root.S88AtlasColumns;
 const HEIGHT = 's88.atlas.preview';
+const coarse = () => root.matchMedia?.('(pointer: coarse)').matches ?? true;
 const clamp = n => Math.max(20, Math.min(80, Math.round(n)));
+
+// What holds several kinds has the color of each, as much of it as there is.
+function mixed(n) {
+  const c = n.own?.c, parts = c ? n.kids.map(i => [c.colors[c.color[i]], c.size[i] || 1]) : [];
+  if (new Set(parts.map(p => p[0])).size < 2) return '';
+  const all = parts.reduce((sum, p) => sum + p[1], 0);
+  let at = 0;
+  const bands = parts.map(([color, size]) => {
+    const from = at;
+    at += 100 * size / all;
+    return color + ' ' + from.toFixed(1) + '% ' + at.toFixed(1) + '%';
+  });
+  return 'linear-gradient(90deg, ' + bands.join(', ') + ')';
+}
 
 // Keep one scroll surface per parent. Names can wrap at any type size.
 // Reuse the reader's line heights to find a row without measuring its siblings.
@@ -46,14 +61,26 @@ function list(box, select, sign) {
         const icon = doc.createElement('span'), words = doc.createElement('span');
         const fact = doc.createElement('small');
         icon.setAttribute('aria-hidden', 'true');
-        const image = n.like && sign?.(n.like, ink);
-        if (image) icon.style.backgroundImage = 'url("' + image + '")';
-        else icon.textContent = root.S88AtlasScene?.PARTS[n.kind]?.[0] ||
-          (n.kids.length || !n.own ? '▸' : '•');
+        const image = n.like && sign?.(n.like, '#1c1e21');
+        // As on the map: a thing has its kind's color and sign, and a part of a file its letter.
+        const part = root.S88AtlasScene?.PARTS[n.kind];
+        if (part) {
+          icon.className = 'part';
+          icon.textContent = part[0];
+          icon.style.setProperty('--p', part[1]);
+        } else {
+          icon.className = 'tile';
+          if (n.color) icon.style.setProperty('--c', n.color);
+          if (!image) icon.style.background = mixed(n);
+          if (image) icon.style.backgroundImage = 'url("' + image + '")';
+        }
+        row.style.setProperty('--c', part ? part[1] : n.color || '');
         words.textContent = item.name;
-        fact.textContent = count;
-        words.append(fact);
-        row.replaceChildren(icon, words);
+        // The number alone is the map's way of saying it; the words are in the label.
+        const brief = root.S88AtlasScene?.count;
+        fact.textContent = unit && n.size && brief
+          ? brief(n.size) + (n.note === 'KB' ? ' KB' : '') : count;
+        row.replaceChildren(icon, words, fact);
         row.setAttribute('aria-label', label);
         row.dataset.ink = ink;
       }
@@ -86,7 +113,7 @@ function list(box, select, sign) {
   return {
     box,
     update(next, active, look, reveal) {
-      const size = Math.max(44, Math.ceil(48 * look.type));
+      const size = Math.max(coarse() ? 44 : 34, Math.ceil(34 * look.type));
       if (size !== minimum || next.length !== col?.length || width !== box.clientWidth) {
         minimum = size;
         width = box.clientWidth;
@@ -179,6 +206,9 @@ function mount(parent, map, options) {
   retry.hidden = true;
   const open = add(head, 'button', '', 'Open in map');
   back.disabled = open.disabled = true;
+  // A page with its own bar says there where one is, and what one may do.
+  const plain = options.bar;
+  back.hidden = path.hidden = open.hidden = !!plain;
   const split = add(panel, 'div', 'browser-split');
   // Each column has one selection of its own. Listboxes let a reader hear
   // the parent's name and position without implying other branches are open.
@@ -199,7 +229,7 @@ function mount(parent, map, options) {
   function resize(value, save = true) {
     height = clamp(value);
     // Fractions share the space left after the handle, even on a short screen.
-    split.style.gridTemplateRows = (100 - height) + 'fr 44px ' + height + 'fr';
+    split.style.gridTemplateRows = (100 - height) + 'fr ' + (coarse() ? 44 : 14) + 'px ' + height + 'fr';
     grip.setAttribute('aria-valuenow', height);
     grip.setAttribute('aria-valuetext', height + ' percent');
     if (save) try { localStorage.setItem(HEIGHT, String(height)); } catch {}
@@ -292,10 +322,8 @@ function mount(parent, map, options) {
     preview.setAttribute('aria-label', 'Preview of ' + n.name);
     preview.setAttribute('aria-description', n.more & 2
       ? 'Press Enter to use the preview. Escape returns to the columns.' : '');
-    if (n.more & 2 && options.preview) {
-      mounted = options.preview(n, preview, map);
-      return;
-    }
+    mounted = options.preview?.(n, preview, map, choose) || null;
+    if (mounted) return;
     add(preview, 'h2', '', n.name);
     if (n.note) add(preview, 'p', '', n.note);
     if (!n.own) {
@@ -355,6 +383,7 @@ function mount(parent, map, options) {
     showPreview(look);
     const pending = state.pending;
     retry.hidden = !pending || !space.gone(pending.id);
+    head.hidden = !!plain && retry.hidden;
     if (!retry.hidden) retry.textContent = 'Try loading ' + pending.name + ' again';
     waiting = !!pending && retry.hidden;
     lists.setAttribute('aria-busy', String(waiting));

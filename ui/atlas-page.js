@@ -162,8 +162,9 @@ const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, 
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
-  sign: icon, unit: () => about.unit,
-  preview: (/** @type {any} */ n, /** @type {HTMLElement} */ box) => viewer(n, box, map, true)
+  sign: icon, unit: () => about.unit || 'lines',
+  bar: true,
+  preview: (/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map, /** @type {(id: string) => void} */ choose) => n.more & 2 ? viewer(n, box, map, true) : small(n, box, choose)
 });
 const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', ts: 'TypeScript', css: 'CSS', json: 'JSON', md: 'Markdown', html: 'HTML', py: 'Python', cpp: 'C++', hpp: 'C++', cc: 'C++', h: 'C++', c: 'C', mm: 'Objective-C++', spl: 'SPL', sh: 'Shell', cmake: 'CMake', yml: 'YAML', txt: 'text' });
 /** the file a thing is, or is in */ const fileOf = (/** @type {string} */ id) => /^(?:f:|s:|j:)([^#]+)/.exec(id)?.[1] || '';
@@ -173,8 +174,9 @@ function paintKey() {
   const k = $('#key'); if (!k || !map) return; const l = map.model.likes, inn = locked(), n = inn && map.scene.of(map.lock.id), t = map.space.text && inn ? map.space.text(map.lock.id, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' ' + (about.unit || 'lines') + (n.note ? ', ' + n.note : '')) : n.note : '';
   const now = [inn, fact, t && t.note, map.model.set.like, map.model.set.layer, l.length, map.model.set.links ? linksOf + !!linked : ''].join('|'); const had = document.activeElement instanceof HTMLElement && k.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   // Inside a file the key says what its parts are, in the same place: one can always tell how deep one is
-  const at = inn ? null : whereNow(), deep = at && (W.S88AtlasScene.PARTS[at.kind] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter((/** @type {any} */ s) => fileOf(s.id) === fileOf(deep.id)).map((/** @type {any} */ s) => s.kind))].filter(q => W.S88AtlasScene.PARTS[q]) : []; const now2 = now + '|' + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
+  const cols = browsing() && !inn, at = inn || cols ? null : whereNow(), deep = at && (W.S88AtlasScene.PARTS[at.kind] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter((/** @type {any} */ s) => fileOf(s.id) === fileOf(deep.id)).map((/** @type {any} */ s) => s.kind))].filter(q => W.S88AtlasScene.PARTS[q]) : []; const now2 = now + '|' + browsing() + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
   if (deep && !map.model.set.links) k.replaceChildren(h('span', { class: 'fact in' }, 'Inside ' + langOf(deep)), ...Object.keys(W.S88AtlasScene.PARTS).filter(q => seen.includes(q)).map(q => { const [g, c, w] = W.S88AtlasScene.PARTS[q]; return h('span', { class: 'part', style: `--p:${c}` }, h('b', { 'aria-hidden': 'true' }, g), w); }), h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+  else if (cols) k.replaceChildren(...l.map((/** @type {any} */ q) => h('span', { class: 'kind', style: `--c:${q.color}` }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), h('span', { class: 'fact wide' }, about.credit || ''));
   else if (inn) k.replaceChildren(h('span', { class: 'fact' }, [fact, t && t.note].filter(Boolean).join(', ')));
   else if (map.model.set.links) k.replaceChildren(...[tiesButton(), h('span', { class: 'gap' }), h('button', { type: 'button', class: 'as', 'data-k': 'untie', onclick: () => map.run('see.links', { on: false }) }, 'Hide connections')].filter(q => q != null));
   else k.replaceChildren(...l.map((/** @type {any} */ q) => h('button', { type: 'button', 'data-k': 'k' + q.id, 'aria-pressed': String(map.model.set.like === q.id), title: about.title ? `${q.name}: ${q.n}` : `${q.name}, in ${q.n} products`, style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), about.credit ? h('span', { class: 'fact wide' }, about.credit) : '',
@@ -183,21 +185,43 @@ function paintKey() {
 }
 
 // ---- the bar: where you are is the way out of it too
+/** THE MAP, SMALL: what holds other things is shown in the browser as it is on the map, and a press in it goes there. There is one, and it is kept
+ * @type {{ el: HTMLElement, map: any, choose: (id: string) => void, at: string } | null} */ let little = null;
+function small(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {(id: string) => void} */ choose) {
+  if (!little) {
+    const el = h('div', { class: 'browser-map' });
+    const l = little = { el, choose, at: '', map: /** @type {any} */ (null) };
+    l.map = W.S88Atlas.create(el, { source, icon, ground: '#f4f3ee', likes: map.model.likes, words: { map: 'What is in it' }, traits: () => null, moved: (/** @type {any} */ m) => { const id = m.chosen; if (id && l.at && id !== l.at) { l.at = id; setTimeout(() => l.choose(id)); } } });
+    // (the columns say all of it in words)
+    el.setAttribute('aria-hidden', 'true');
+    el.tabIndex = -1;
+  }
+  const l = little;
+  l.choose = choose;
+  l.at = '';
+  box.append(l.el);
+  l.map.run('type.size', { times: map.model.set.type });
+  l.map.run('type.ground', { name: map.model.set.ground });
+  l.map.go(n.id, { now: true, share: 1 }).then(() => { l.at = n.id; });
+  return { close() { l.at = ''; l.el.remove(); } };
+}
 let finding = false, key = '', live = false; /** @type {any[]} */ let hits = []; let pickAt = 0, asking = 0;
+/** the columns are shown, and not the map */ function browsing() { return reads?.mode === 'browser'; }
 function locked() { return map.lock.state === 'locked' || map.lock.state === 'pulling'; }
-function trail() { const n = locked() ? map.scene.of(map.lock.id) || { id: map.lock.id, name: map.lock.id.split('/').pop() } : whereNow(), out = []; for (let q = n; q; q = q.up && map.scene.of(q.up)) out.unshift(q); return out.length ? out : [{ id: source.root, name: 'System' }]; }
+function trail() { if (browsing() && reads.path?.length) return reads.path; const n = locked() ? map.scene.of(map.lock.id) || { id: map.lock.id, name: map.lock.id.split('/').pop() } : whereNow(), out = []; for (let q = n; q; q = q.up && map.scene.of(q.up)) out.unshift(q); return out.length ? out : [{ id: source.root, name: 'System' }]; }
 /** the thing the window is about: the one at its middle, or what holds it when that is only a part of what is to be seen */
-function whereNow() { const c = map.chosen && map.scene.of(map.chosen); if (c && c.kind !== 'bundle' && Math.max(c.w / map.size.w, c.h / map.size.h) > 0.5) return c; const r = map.scene.of(map.space.source.root); if (r && r.w <= map.size.w * 1.02 && r.h <= map.size.h * 1.02) return r; let n = map.facing(); while (n && n.up && Math.max(n.w / map.size.w, n.h / map.size.h) < 0.7) n = map.scene.of(n.up); return n; }
+function whereNow() { if (browsing()) return reads.path?.at(-1); const c = map.chosen && map.scene.of(map.chosen); if (c && c.kind !== 'bundle' && Math.max(c.w / map.size.w, c.h / map.size.h) > 0.5) return c; const r = map.scene.of(map.space.source.root); if (r && r.w <= map.size.w * 1.02 && r.h <= map.size.h * 1.02) return r; let n = map.facing(); while (n && n.up && Math.max(n.w / map.size.w, n.h / map.size.h) < 0.7) n = map.scene.of(n.up); return n; }
 let lastTrail = /** @type {any[]} */ ([]);
 function paintBar() {
-  if (people) people.update(); if (finding) return; const l = locked() && lastTrail.length && lastTrail[lastTrail.length - 1].id === map.lock.id ? lastTrail : trail(), k = l.map(q => q.id + ' ' + q.name).join('|') + locked() + map.model.set.layer + live + plain + map.model.set.turn; if (k === key) return; key = k; lastTrail = l; const n = l[l.length - 1], inn = locked(), partly = !!n.parts, had = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-  bar.className = 'ab'; bar.replaceChildren(...[h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? 'Close and return to the map' : 'Up', title: inn ? 'Close (Escape)' : 'Up (Escape)', onclick: () => map.run('back') }, pic(inn ? CLOSE : UP)),
+  if (people) people.update(); if (finding) return; const l = locked() && lastTrail.length && lastTrail[lastTrail.length - 1].id === map.lock.id ? lastTrail : trail(), k = l.map(q => q.id + ' ' + q.name).join('|') + locked() + map.model.set.layer + live + plain + map.model.set.turn + reads?.mode + !!people; if (k === key) return; key = k; lastTrail = l; const n = l[l.length - 1], inn = locked(), partly = !!n.parts, had = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  bar.className = 'ab'; bar.replaceChildren(...[h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? 'Close and return to the map' : 'Up', title: inn ? 'Close (Escape)' : 'Up (Escape)', onclick: () => { if (inn || !browsing()) map.run('back'); else if (l.length > 1) map.go(l[l.length - 2].id, { now: true }); } }, pic(inn ? CLOSE : UP)),
     h('nav', { class: 'where', 'aria-label': 'Where' }, l.flatMap((q, i) => [i ? h('i', { 'aria-hidden': 'true' }, '/') : null, h('button', { type: 'button', 'data-k': 'w' + i, title: W.S88AtlasScene.PARTS[q.kind] ? W.S88AtlasScene.PARTS[q.kind][2] + ' ' + q.name : q.name, 'aria-current': i === l.length - 1 ? 'true' : null, onclick: () => { if (locked()) { map.run('lock.close'); if (i < l.length - 1) { const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(q.id); } }, 30); } } else map.go(q.id); } }, W.S88AtlasScene.PARTS[q.kind] ? h('b', { class: 'sig', style: `--p:${W.S88AtlasScene.PARTS[q.kind][1]}`, 'aria-hidden': 'true' }, W.S88AtlasScene.PARTS[q.kind][0]) : null, q.name)])),
     W.S88AtlasScene.PARTS[n.kind] || partly && LANG[(n.name.split('.').pop() || '').toLowerCase()] ? h('span', { class: 'what' }, W.S88AtlasScene.PARTS[n.kind] ? W.S88AtlasScene.PARTS[n.kind][2] : LANG[(n.name.split('.').pop() || '').toLowerCase()] + ' file') : null,
-    n.more & 2 && (partly) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? 'Back to its parts (Escape)' : 'As text (F)', onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? 'Map' : 'File') : null,
+    n.more & 2 && (partly) && !(browsing() && !inn) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? 'Back to its parts (Escape)' : 'As text (F)', onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? 'Map' : 'File') : null,
     inn && (madeFor(n.id) || map.space.text(n.id, 0, 0).sheet) ? h('button', { class: 'as', 'data-k': 'plain', type: 'button', 'aria-pressed': String(plain), title: 'The text as it is written (V)', onclick: () => map.run('view.source') }, 'Source') : null,
-    inn || about.turns === false ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
-    inn ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
+    inn || browsing() || about.turns === false ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
+    inn || browsing() ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
+    browsing() && !inn ? h('button', { class: 'as', 'data-k': 'tomap', type: 'button', title: 'This place on the map', onclick: () => { const id = map.chosen; reads.show('map'); if (id) map.go(id, { now: true }); } }, 'Map') : null,
     h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': 'Find', title: 'Find (/)', onclick: () => find(true) }, pic(FIND)),
     inn ? null : h('button', { class: 'sq dots', 'data-k': 'more', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': String(!!more), 'aria-label': 'More', title: 'More', onclick: openMore }, pic(MORE))].filter(Boolean)); if (people) bar.insertBefore(people.button, bar.querySelector('[data-k=more]'));
   if (had) { const e = bar.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
@@ -295,6 +319,7 @@ function openMore() {
       ...[['tree', 'Outline'], ['card', 'One at a time'], ['browser', 'Browser']]
         .map(([mode, name]) => h('button', { type: 'button', role: 'menuitem',
           onclick: () => { closeMore(); reads.show(mode); } }, h('span', {}, name)))),
+    group('Reading', item('Larger type', 'type.larger'), item('Smaller type', 'type.smaller'), ...[['paper', 'On paper'], ['white', 'On white'], ['black', 'On black']].map(([name, w]) => item(w, 'type.ground', { name }, m.set.ground === name))),
     layers().length > 1 ? group('Colors say', ...layers().map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v))) : null,
     about.credit ? h('p', { class: 'credit' }, about.credit) : null].filter(q => q != null), 'More');
 }
