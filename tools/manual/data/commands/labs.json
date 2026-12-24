@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -945,6 +945,286 @@
    "why": "It needs the sound of the rack, and the machine that makes this page has none.",
    "see": [
     "synthbook.play"
+   ]
+  },
+  "radiophonic.set": {
+   "about": "Puts one control of the Radiophonic Bench at a value.",
+   "args": {
+    "control": "A deck, 1 to 3, and its control: `\"1.in\"`, `\"1.out\"`, `\"1.speed\"`, `\"1.start\"`, `\"1.copies\"`, `\"1.level\"` or `\"1.reverse\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.set control=\"1.speed\" value=0.5",
+   "see": [
+    "radiophonic.put",
+    "radiophonic.choose"
+   ]
+  },
+  "radiophonic.choose": {
+   "about": "Gives one control of the Radiophonic Bench one of its kinds.",
+   "args": {
+    "control": "A deck and its sound: `\"1.source\"`, `\"2.source\"` or `\"3.source\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.choose control=\"1.source\" value=\"NOISE PULSES\"",
+   "see": [
+    "radiophonic.put"
+   ]
+  },
+  "radiophonic.put": {
+   "about": "Sets everything about the Radiophonic Bench at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.put value={\"decks\": [{\"speed\": 0.25, \"count\": 4}]}",
+   "see": [
+    "radiophonic.clear"
+   ]
+  },
+  "radiophonic.clear": {
+   "about": "Takes the Radiophonic Bench out of the song. It starts new next time.",
+   "needs": "the Radiophonic Bench in the song",
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.set control=\"1.speed\" value=2\nradiophonic.clear",
+   "see": [
+    "radiophonic.put"
+   ]
+  },
+  "radiophonic.play": {
+   "about": "Plays the mix, or one deck alone.",
+   "args": {
+    "deck": "The deck, 1 to 3. Without it, all three."
+   },
+   "needs": "a browser, and an out point after the in point on each deck, and a mix of two minutes at most",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "radiophonic.stop",
+    "radiophonic.keep"
+   ]
+  },
+  "radiophonic.stop": {
+   "about": "Stops the mix.",
+   "needs": "the mix playing",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "radiophonic.play"
+   ]
+  },
+  "radiophonic.keep": {
+   "about": "Keeps the mix as a take. A take can be the sound of a deck, or the soundtrack of the Film Lab or the Glitch Lab.",
+   "args": {
+    "name": "A name for the take, 36 letters at most."
+   },
+   "needs": "an out point after the in point on each deck, and a mix of two minutes at most",
+   "changes": "nothing in the song. A take lasts as long as the window is open",
+   "example": "radiophonic.keep name=\"Lift\"",
+   "see": [
+    "filmLab.choose",
+    "radiophonic.wav"
+   ]
+  },
+  "radiophonic.wav": {
+   "about": "Prints the mix as a WAV file.",
+   "needs": "a browser, and an out point after the in point on each deck, and a mix of two minutes at most",
+   "why": "A browser makes the file, and the machine that makes this page is not one.",
+   "see": [
+    "radiophonic.keep"
+   ]
+  },
+  "chordHarp.choose": {
+   "about": "Gives one control of the Chord Harp one of its kinds.",
+   "args": {
+    "control": "`\"chord\"` or `\"grid\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.choose control=\"chord\" value=\"Am\"",
+   "see": [
+    "chordHarp.put"
+   ]
+  },
+  "chordHarp.put": {
+   "about": "Sets everything about the Chord Harp at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.put value={\"chord\": \"F\", \"take\": [53, 57, 60]}",
+   "see": [
+    "chordHarp.clear"
+   ]
+  },
+  "chordHarp.clear": {
+   "about": "Takes the Chord Harp out of the song. It starts new next time.",
+   "needs": "the Chord Harp in the song",
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.pluck value=1\nchordHarp.clear",
+   "see": [
+    "chordHarp.put"
+   ]
+  },
+  "chordHarp.pluck": {
+   "about": "Plucks one string. The note is heard, and written in the take.",
+   "args": {
+    "value": "The string, 1 to 16. The lowest is 1."
+   },
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.choose control=\"chord\" value=\"F\"\nchordHarp.pluck value=3",
+   "see": [
+    "chordHarp.sweep",
+    "chordHarp.keep"
+   ]
+  },
+  "chordHarp.sweep": {
+   "about": "Plucks each string from one to another, in order.",
+   "args": {
+    "from": "The first string, 1 to 16.",
+    "to": "The last string, 1 to 16."
+   },
+   "changes": "the song's Chord Harp",
+   "notes": "A take holds four bars. After that the strings sound, and nothing is written.",
+   "example": "chordHarp.sweep from=1 to=8",
+   "see": [
+    "chordHarp.pluck",
+    "chordHarp.keep"
+   ]
+  },
+  "chordHarp.erase": {
+   "about": "Clears the take.",
+   "needs": "a note in the take",
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.sweep from=1 to=8\nchordHarp.erase",
+   "see": [
+    "chordHarp.clear"
+   ]
+  },
+  "chordHarp.strum": {
+   "about": "Plays the chord. Nothing is written.",
+   "needs": "a track that can have an instrument",
+   "example": "chordHarp.strum",
+   "see": [
+    "chordHarp.pluck"
+   ]
+  },
+  "chordHarp.keep": {
+   "about": "Puts the take on a track, as a new pattern.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand."
+   },
+   "needs": "a note in the take",
+   "changes": "the patterns of the track",
+   "example": "chordHarp.sweep from=1 to=8\nchordHarp.keep t=1",
+   "see": [
+    "chordHarp.sweep",
+    "graphical.keep"
+   ]
+  },
+  "graphical.choose": {
+   "about": "Gives one control of the Graphical Sound bench one of its kinds.",
+   "args": {
+    "control": "`\"tuning\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.choose control=\"tuning\" value=\"HARMONIC SERIES\"",
+   "see": [
+    "graphical.put"
+   ]
+  },
+  "graphical.put": {
+   "about": "Sets everything about the Graphical Sound bench at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.put value={\"columns\": [1, 2, 4, 8, 16, 8, 4, 2]}",
+   "see": [
+    "graphical.clear"
+   ],
+   "notes": "`columns` has a number for each step. It is the sum of 1 for the lowest row, 2 for the next, 4 for the next, up to 32768."
+  },
+  "graphical.clear": {
+   "about": "Takes the Graphical Sound bench out of the song. It starts new next time.",
+   "needs": "the Graphical Sound bench in the song",
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.rhythmicon\ngraphical.clear",
+   "see": [
+    "graphical.put"
+   ]
+  },
+  "graphical.cell": {
+   "about": "Draws a mark on the picture, or takes one off.",
+   "args": {
+    "step": "The step, 1 to 32.",
+    "row": "The row, 1 to 16. The lowest is 1.",
+    "on": "`true` for a mark, `false` for none. Without it, the mark goes on if it is off, and off if it is on."
+   },
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.cell step=1 row=4 on=true",
+   "see": [
+    "graphical.wipe",
+    "graphical.keep"
+   ]
+  },
+  "graphical.rhythmicon": {
+   "about": "Draws eight harmonics. Each beats as many times in the picture as its number.",
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.rhythmicon",
+   "see": [
+    "graphical.choose"
+   ]
+  },
+  "graphical.wipe": {
+   "about": "Takes every mark off the picture.",
+   "needs": "a mark on the picture",
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.wipe",
+   "see": [
+    "graphical.cell"
+   ]
+  },
+  "graphical.play": {
+   "about": "Plays the picture round and round at the tempo of the song.",
+   "needs": "a browser",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "graphical.stop"
+   ]
+  },
+  "graphical.stop": {
+   "about": "Stops the picture.",
+   "needs": "the picture playing",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "graphical.play"
+   ]
+  },
+  "graphical.keep": {
+   "about": "Puts the picture on a track, as a new pattern of two bars. A harmonic goes to the nearest key.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand."
+   },
+   "needs": "a mark on the picture",
+   "changes": "the patterns of the track",
+   "example": "graphical.keep t=2",
+   "see": [
+    "graphical.discs",
+    "chordHarp.keep"
+   ]
+  },
+  "graphical.discs": {
+   "about": "Puts sixteen turning discs in the film, one for each row of the picture.",
+   "args": {
+    "to": "The scene that gets the clip, counted from 1. 1 if left out.",
+    "t": "The track whose notes make the discs glow, counted from 0."
+   },
+   "needs": "a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "newSchool.plug"
    ]
   }
  }

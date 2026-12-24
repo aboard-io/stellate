@@ -206,7 +206,8 @@
     "S88SynthbookLab",
     "S88RackPlayer",
     "S88LabTakes",
-    "S88OpticalLab"
+    "S88OpticalLab",
+    "S88LabBenches"
    ],
    "uses": [
     "engine",
@@ -254,6 +255,7 @@
     "lab-west.js",
     "lab-synthbook.js",
     "rack-player.js",
+    "lab-benches.js",
     "lab-videotape.js",
     "lab-optical.js",
     "png.js",
@@ -346,6 +348,7 @@
     "lab-optical.js",
     "lab-newschool.js",
     "lab-synthbook.js",
+    "lab-benches.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",

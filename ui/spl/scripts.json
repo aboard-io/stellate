@@ -1085,6 +1085,12 @@
    "about": "A call in triplets and an answer in half the time. Change the pitches or reverse the durations."
   },
   {
+   "id": "chord-harp",
+   "name": "CHORD HARP",
+   "path": "spl/examples/chord-harp.spl",
+   "about": "The Chord Harp: four chords swept across the strings, kept as notes on a track."
+  },
+  {
    "id": "cube-euclid",
    "name": "CUBE EUCLID",
    "path": "spl/examples/cube-euclid.spl",
@@ -1157,10 +1163,22 @@
    "about": "The Glitch Lab: scene 1 torn into scene 2 over four beats."
   },
   {
+   "id": "graphical",
+   "name": "GRAPHICAL",
+   "path": "spl/examples/graphical.spl",
+   "about": "The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track."
+  },
+  {
    "id": "new-school",
    "name": "NEW SCHOOL",
    "path": "spl/examples/new-school.spl",
    "about": "New School: the notes of two tracks move a ring in the film. The bass sets its size, the drum's decay its glow."
+  },
+  {
+   "id": "radiophonic",
+   "name": "RADIOPHONIC",
+   "path": "spl/examples/radiophonic.spl",
+   "about": "The Radiophonic Bench: a lift that arrives on the moon. Three decks of found sound, cut, slowed and laid over each other."
   },
   {
    "id": "synthbook",

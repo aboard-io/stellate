@@ -15,6 +15,9 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.
 - `newSchool`: New School, cables from the notes of a track to a thing in the film.
 - `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.
+- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.
+- `chordHarp`: the Chord Harp, a chord on sixteen strings.
+- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.
 
 The undo of the song takes back each command.
 
@@ -22,6 +25,14 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`chordHarp.choose`](#chordharp-choose) | Gives one control of the Chord Harp one of its kinds. |
+| [`chordHarp.clear`](#chordharp-clear) | Takes the Chord Harp out of the song. |
+| [`chordHarp.erase`](#chordharp-erase) | Clears the take. |
+| [`chordHarp.keep`](#chordharp-keep) | Puts the take on a track, as a new pattern. |
+| [`chordHarp.pluck`](#chordharp-pluck) | Plucks one string. |
+| [`chordHarp.put`](#chordharp-put) | Sets everything about the Chord Harp at once. |
+| [`chordHarp.strum`](#chordharp-strum) | Plays the chord. |
+| [`chordHarp.sweep`](#chordharp-sweep) | Plucks each string from one to another, in order. |
 | [`drone.back`](#drone-back) | Goes back to where the move began. |
 | [`drone.carry`](#drone-carry) | Moves an effect to another voice, or to those for all. |
 | [`drone.choose`](#drone-choose) | Gives one control of the drone one of its kinds. |
@@ -73,9 +84,27 @@ Table: Commands on this page
 | [`glitchLab.setWipe`](#glitchlab-setwipe) | Makes the damage the change that the scene on strip b comes in with. |
 | [`glitchLab.sheet`](#glitchlab-sheet) | Prints the 64 frames as one PNG picture file, eight across. |
 | [`glitchLab.source`](#glitchlab-source) | Puts a picture on a strip of the Glitch Lab. |
+| [`graphical.cell`](#graphical-cell) | Draws a mark on the picture, or takes one off. |
+| [`graphical.choose`](#graphical-choose) | Gives one control of the Graphical Sound bench one of its kinds. |
+| [`graphical.clear`](#graphical-clear) | Takes the Graphical Sound bench out of the song. |
+| [`graphical.discs`](#graphical-discs) | Puts sixteen turning discs in the film, one for each row of the picture. |
+| [`graphical.keep`](#graphical-keep) | Puts the picture on a track, as a new pattern of two bars. |
+| [`graphical.play`](#graphical-play) | Plays the picture round and round at the tempo of the song. |
+| [`graphical.put`](#graphical-put) | Sets everything about the Graphical Sound bench at once. |
+| [`graphical.rhythmicon`](#graphical-rhythmicon) | Draws eight harmonics. |
+| [`graphical.stop`](#graphical-stop) | Stops the picture. |
+| [`graphical.wipe`](#graphical-wipe) | Takes every mark off the picture. |
 | [`newSchool.move`](#newschool-move) | Changes one cable: its track, its signal, its socket or its amount. |
 | [`newSchool.plug`](#newschool-plug) | Joins a signal of a track to a socket of a thing in the film. |
 | [`newSchool.unplug`](#newschool-unplug) | Takes one cable off a thing, or all of them. |
+| [`radiophonic.choose`](#radiophonic-choose) | Gives one control of the Radiophonic Bench one of its kinds. |
+| [`radiophonic.clear`](#radiophonic-clear) | Takes the Radiophonic Bench out of the song. |
+| [`radiophonic.keep`](#radiophonic-keep) | Keeps the mix as a take. |
+| [`radiophonic.play`](#radiophonic-play) | Plays the mix, or one deck alone. |
+| [`radiophonic.put`](#radiophonic-put) | Sets everything about the Radiophonic Bench at once. |
+| [`radiophonic.set`](#radiophonic-set) | Puts one control of the Radiophonic Bench at a value. |
+| [`radiophonic.stop`](#radiophonic-stop) | Stops the mix. |
+| [`radiophonic.wav`](#radiophonic-wav) | Prints the mix as a WAV file. |
 | [`synthbook.clear`](#synthbook-clear) | Takes the Synthbook out of the song. |
 | [`synthbook.keep`](#synthbook-keep) | Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it. |
 | [`synthbook.note`](#synthbook-note) | Holds a key of the page in place of the last one. |
@@ -102,6 +131,204 @@ Table: Commands on this page
 | [`west.stop`](#west-stop) | Switches the lab off. |
 | [`west.strike`](#west-strike) | Strikes the four gates: the same note again, hard. |
 | [`west.use`](#west-use) | Starts from one of the five patches. |
+
+## chordHarp.choose
+
+```text
+chordHarp.choose control=TEXT [value=TEXT]
+```
+
+Gives one control of the Chord Harp one of its kinds.
+
+Table: Arguments of chordHarp.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | `"chord"` or `"grid"`. |
+| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
+
+Changes: the song's Chord Harp.
+
+```spl alone
+chordHarp.choose control="chord" value="Am"
+```
+
+```result
+song.labs: added {"chordHarp":{"chord":"Am","grid":1,"take":[]}}
+```
+
+See also: [`chordHarp.put`](cmd-labs.md#chordharp-put).
+
+## chordHarp.clear
+
+```text
+chordHarp.clear
+```
+
+Takes the Chord Harp out of the song. It starts new next time.
+
+Needs: the Chord Harp in the song. Changes: the song's Chord Harp.
+
+```spl alone
+chordHarp.pluck value=1
+chordHarp.clear
+```
+
+```result
+song.labs: added {}
+```
+
+See also: [`chordHarp.put`](cmd-labs.md#chordharp-put).
+
+## chordHarp.erase
+
+```text
+chordHarp.erase
+```
+
+Clears the take.
+
+Needs: a note in the take. Changes: the song's Chord Harp.
+
+```spl alone
+chordHarp.sweep from=1 to=8
+chordHarp.erase
+```
+
+```result
+song.labs: added {"chordHarp":{"chord":"C","grid":1,"take":[]}}
+```
+
+See also: [`chordHarp.clear`](cmd-labs.md#chordharp-clear).
+
+## chordHarp.keep
+
+```text
+chordHarp.keep [t=WHOLE]
+```
+
+Puts the take on a track, as a new pattern.
+
+Table: Arguments of chordHarp.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+
+Needs: a note in the take. Changes: the patterns of the track.
+
+```spl alone
+chordHarp.sweep from=1 to=8
+chordHarp.keep t=1
+```
+
+```result
+song.tracks[1].patterns length: was 1, now 2
+song.tracks[1].cur: was 0, now 1
+song.labs: added a map
+```
+
+See also: [`chordHarp.sweep`](cmd-labs.md#chordharp-sweep), [`graphical.keep`](cmd-labs.md#graphical-keep).
+
+## chordHarp.pluck
+
+```text
+chordHarp.pluck value=WHOLE
+```
+
+Plucks one string. The note is heard, and written in the take.
+
+Table: Arguments of chordHarp.pluck
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The string, 1 to 16. The lowest is 1. |
+
+Changes: the song's Chord Harp.
+
+```spl alone
+chordHarp.choose control="chord" value="F"
+chordHarp.pluck value=3
+```
+
+```result
+song.labs: added {"chordHarp":{"chord":"F","grid":1,"take":[60]}}
+```
+
+See also: [`chordHarp.sweep`](cmd-labs.md#chordharp-sweep), [`chordHarp.keep`](cmd-labs.md#chordharp-keep).
+
+## chordHarp.put
+
+```text
+chordHarp.put value=MAP
+```
+
+Sets everything about the Chord Harp at once.
+
+Table: Arguments of chordHarp.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's Chord Harp.
+
+```spl alone
+chordHarp.put value={"chord": "F", "take": [53, 57, 60]}
+```
+
+```result
+song.labs: added {"chordHarp":{"chord":"F","grid":1,"take":[53,57,60]}}
+```
+
+See also: [`chordHarp.clear`](cmd-labs.md#chordharp-clear).
+
+## chordHarp.strum
+
+```text
+chordHarp.strum
+```
+
+Plays the chord. Nothing is written.
+
+Needs: a track that can have an instrument.
+
+```spl alone
+chordHarp.strum
+```
+
+The song does not change.
+
+See also: [`chordHarp.pluck`](cmd-labs.md#chordharp-pluck).
+
+## chordHarp.sweep
+
+```text
+chordHarp.sweep from=WHOLE to=WHOLE
+```
+
+Plucks each string from one to another, in order.
+
+Table: Arguments of chordHarp.sweep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes |  |  | The first string, 1 to 16. |
+| `to` | whole number | Yes |  |  | The last string, 1 to 16. |
+
+Changes: the song's Chord Harp.
+
+> **Note:** A take holds four bars. After that the strings sound, and nothing is written.
+
+```spl alone
+chordHarp.sweep from=1 to=8
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`chordHarp.pluck`](cmd-labs.md#chordharp-pluck), [`chordHarp.keep`](cmd-labs.md#chordharp-keep).
 
 ## drone.back
 
@@ -1344,6 +1571,226 @@ song.labs: added a map
 
 See also: [`glitchLab.set`](cmd-labs.md#glitchlab-set), [`glitchLab.keep`](cmd-labs.md#glitchlab-keep).
 
+## graphical.cell
+
+```text
+graphical.cell step=WHOLE row=WHOLE [on=TRUE]
+```
+
+Draws a mark on the picture, or takes one off.
+
+Table: Arguments of graphical.cell
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, 1 to 32. |
+| `row` | whole number | Yes |  |  | The row, 1 to 16. The lowest is 1. |
+| `on` | true or false | No |  |  | `true` for a mark, `false` for none. Without it, the mark goes on if it is off, and off if it is on. |
+
+Changes: the song's Graphical Sound bench.
+
+```spl alone
+graphical.cell step=1 row=4 on=true
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`graphical.wipe`](cmd-labs.md#graphical-wipe), [`graphical.keep`](cmd-labs.md#graphical-keep).
+
+## graphical.choose
+
+```text
+graphical.choose control=TEXT [value=TEXT]
+```
+
+Gives one control of the Graphical Sound bench one of its kinds.
+
+Table: Arguments of graphical.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | `"tuning"`. |
+| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
+
+Changes: the song's Graphical Sound bench.
+
+```spl alone
+graphical.choose control="tuning" value="HARMONIC SERIES"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`graphical.put`](cmd-labs.md#graphical-put).
+
+## graphical.clear
+
+```text
+graphical.clear
+```
+
+Takes the Graphical Sound bench out of the song. It starts new next time.
+
+Needs: the Graphical Sound bench in the song. Changes: the song's Graphical Sound bench.
+
+```spl alone
+graphical.rhythmicon
+graphical.clear
+```
+
+```result
+song.labs.graphical: removed
+```
+
+See also: [`graphical.put`](cmd-labs.md#graphical-put).
+
+## graphical.discs
+
+```text
+graphical.discs [to=WHOLE] [t=WHOLE]
+```
+
+Puts sixteen turning discs in the film, one for each row of the picture.
+
+Table: Arguments of graphical.discs
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | whole number | No |  |  | The scene that gets the clip, counted from 1. 1 if left out. |
+| `t` | whole number | No |  |  | The track whose notes make the discs glow, counted from 0. |
+
+Needs: a browser. Changes: the film.
+
+This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
+
+See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
+
+## graphical.keep
+
+```text
+graphical.keep [t=WHOLE]
+```
+
+Puts the picture on a track, as a new pattern of two bars. A harmonic goes to the nearest key.
+
+Table: Arguments of graphical.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+
+Needs: a mark on the picture. Changes: the patterns of the track.
+
+```spl alone
+graphical.keep t=2
+```
+
+```result
+song.tracks[2].patterns length: was 1, now 2
+song.tracks[2].cur: was 0, now 1
+```
+
+See also: [`graphical.discs`](cmd-labs.md#graphical-discs), [`chordHarp.keep`](cmd-labs.md#chordharp-keep).
+
+## graphical.play
+
+```text
+graphical.play
+```
+
+Plays the picture round and round at the tempo of the song.
+
+Needs: a browser.
+
+This command has no example here. It needs a browser's sound, and the machine that makes this page is not a browser.
+
+See also: [`graphical.stop`](cmd-labs.md#graphical-stop).
+
+## graphical.put
+
+```text
+graphical.put value=MAP
+```
+
+Sets everything about the Graphical Sound bench at once.
+
+Table: Arguments of graphical.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's Graphical Sound bench.
+
+> **Note:** `columns` has a number for each step. It is the sum of 1 for the lowest row, 2 for the next, 4 for the next, up to 32768.
+
+```spl alone
+graphical.put value={"columns": [1, 2, 4, 8, 16, 8, 4, 2]}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`graphical.clear`](cmd-labs.md#graphical-clear).
+
+## graphical.rhythmicon
+
+```text
+graphical.rhythmicon
+```
+
+Draws eight harmonics. Each beats as many times in the picture as its number.
+
+Changes: the song's Graphical Sound bench.
+
+```spl alone
+graphical.rhythmicon
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`graphical.choose`](cmd-labs.md#graphical-choose).
+
+## graphical.stop
+
+```text
+graphical.stop
+```
+
+Stops the picture.
+
+Needs: the picture playing.
+
+This command has no example here. It needs a browser's sound, and the machine that makes this page is not a browser.
+
+See also: [`graphical.play`](cmd-labs.md#graphical-play).
+
+## graphical.wipe
+
+```text
+graphical.wipe
+```
+
+Takes every mark off the picture.
+
+Needs: a mark on the picture. Changes: the song's Graphical Sound bench.
+
+```spl alone
+graphical.wipe
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`graphical.cell`](cmd-labs.md#graphical-cell).
+
 ## newSchool.move
 
 ```text
@@ -1442,6 +1889,179 @@ song.film: added a map
 ```
 
 See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
+
+## radiophonic.choose
+
+```text
+radiophonic.choose control=TEXT [value=TEXT]
+```
+
+Gives one control of the Radiophonic Bench one of its kinds.
+
+Table: Arguments of radiophonic.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | A deck and its sound: `"1.source"`, `"2.source"` or `"3.source"`. |
+| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
+
+Changes: the song's Radiophonic Bench.
+
+```spl alone
+radiophonic.choose control="1.source" value="NOISE PULSES"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`radiophonic.put`](cmd-labs.md#radiophonic-put).
+
+## radiophonic.clear
+
+```text
+radiophonic.clear
+```
+
+Takes the Radiophonic Bench out of the song. It starts new next time.
+
+Needs: the Radiophonic Bench in the song. Changes: the song's Radiophonic Bench.
+
+```spl alone
+radiophonic.set control="1.speed" value=2
+radiophonic.clear
+```
+
+```result
+song.labs.radiophonic: removed
+```
+
+See also: [`radiophonic.put`](cmd-labs.md#radiophonic-put).
+
+## radiophonic.keep
+
+```text
+radiophonic.keep [name=TEXT]
+```
+
+Keeps the mix as a take. A take can be the sound of a deck, or the soundtrack of the Film Lab or the Glitch Lab.
+
+Table: Arguments of radiophonic.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | No |  |  | A name for the take, 36 letters at most. |
+
+Needs: an out point after the in point on each deck, and a mix of two minutes at most. Changes: nothing in the song. A take lasts as long as the window is open.
+
+```spl alone
+radiophonic.keep name="Lift"
+```
+
+The song does not change.
+
+See also: [`filmLab.choose`](cmd-labs.md#filmlab-choose), [`radiophonic.wav`](cmd-labs.md#radiophonic-wav).
+
+## radiophonic.play
+
+```text
+radiophonic.play [deck=WHOLE]
+```
+
+Plays the mix, or one deck alone.
+
+Table: Arguments of radiophonic.play
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deck` | whole number | No |  |  | The deck, 1 to 3. Without it, all three. |
+
+Needs: a browser, and an out point after the in point on each deck, and a mix of two minutes at most.
+
+This command has no example here. It needs a browser's sound, and the machine that makes this page is not a browser.
+
+See also: [`radiophonic.stop`](cmd-labs.md#radiophonic-stop), [`radiophonic.keep`](cmd-labs.md#radiophonic-keep).
+
+## radiophonic.put
+
+```text
+radiophonic.put value=MAP
+```
+
+Sets everything about the Radiophonic Bench at once.
+
+Table: Arguments of radiophonic.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's Radiophonic Bench.
+
+```spl alone
+radiophonic.put value={"decks": [{"speed": 0.25, "count": 4}]}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`radiophonic.clear`](cmd-labs.md#radiophonic-clear).
+
+## radiophonic.set
+
+```text
+radiophonic.set control=TEXT value=NUMBER
+```
+
+Puts one control of the Radiophonic Bench at a value.
+
+Table: Arguments of radiophonic.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | A deck, 1 to 3, and its control: `"1.in"`, `"1.out"`, `"1.speed"`, `"1.start"`, `"1.copies"`, `"1.level"` or `"1.reverse"`. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's Radiophonic Bench.
+
+```spl alone
+radiophonic.set control="1.speed" value=0.5
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`radiophonic.put`](cmd-labs.md#radiophonic-put), [`radiophonic.choose`](cmd-labs.md#radiophonic-choose).
+
+## radiophonic.stop
+
+```text
+radiophonic.stop
+```
+
+Stops the mix.
+
+Needs: the mix playing.
+
+This command has no example here. It needs a browser's sound, and the machine that makes this page is not a browser.
+
+See also: [`radiophonic.play`](cmd-labs.md#radiophonic-play).
+
+## radiophonic.wav
+
+```text
+radiophonic.wav
+```
+
+Prints the mix as a WAV file.
+
+Needs: a browser, and an out point after the in point on each deck, and a mix of two minutes at most.
+
+This command has no example here. A browser makes the file, and the machine that makes this page is not one.
+
+See also: [`radiophonic.keep`](cmd-labs.md#radiophonic-keep).
 
 ## synthbook.clear
 

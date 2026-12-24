@@ -3168,6 +3168,24 @@
       "p",
       "value"
     ],
+    "chordHarp.erase": [
+      "value"
+    ],
+    "chordHarp.keep": [
+      "t",
+      "value"
+    ],
+    "chordHarp.pluck": [
+      "value"
+    ],
+    "chordHarp.strum": [
+      "value"
+    ],
+    "chordHarp.sweep": [
+      "from",
+      "to",
+      "value"
+    ],
     "chords.inspect": [
       "step",
       "value"
@@ -4637,6 +4655,33 @@
     ],
     "fx.type": [
       "k",
+      "value"
+    ],
+    "graphical.cell": [
+      "step",
+      "row",
+      "on",
+      "value"
+    ],
+    "graphical.discs": [
+      "to",
+      "t",
+      "value"
+    ],
+    "graphical.keep": [
+      "t",
+      "value"
+    ],
+    "graphical.play": [
+      "value"
+    ],
+    "graphical.rhythmicon": [
+      "value"
+    ],
+    "graphical.stop": [
+      "value"
+    ],
+    "graphical.wipe": [
       "value"
     ],
     "groove.save": [
@@ -6740,6 +6785,20 @@
     "prog.wander": [
       "p",
       "seed",
+      "value"
+    ],
+    "radiophonic.keep": [
+      "name",
+      "value"
+    ],
+    "radiophonic.play": [
+      "deck",
+      "value"
+    ],
+    "radiophonic.stop": [
+      "value"
+    ],
+    "radiophonic.wav": [
       "value"
     ],
     "remix.amount": [

@@ -30,6 +30,5 @@ const canvas = (width=384,height=216) => Object.assign(document.createElement('c
 const row = (...kids) => h('div',{class:'ws-row'},...kids);
 const panel = (name,...kids) => h('div',{class:'ws-panel'},h('h3',{},name),...kids);
 // The takes the benches share are ui/os/core/lab-takes.js: local to this tab.
-const {list:takes,keep}=root.S88LabTakes, keepTake=(title,data)=>keep(title,data);
-root.S88Workshop = { takes,keepTake,builders, mount, stop, h, button, range, pick, canvas, row, panel };
+root.S88Workshop = { keepTake: root.S88LabTakes.keep, builders, mount, stop, h, button, range, pick, canvas, row, panel };
 })(window);

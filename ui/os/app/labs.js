@@ -27,7 +27,7 @@ A.labCommands = (id, o, list) => {
     { id: id + '.clear', args: {}, label: 'PUT AWAY', icon: 'trash', tip: 'Take ' + o.what + ' out of the song. It starts afresh next time', writes: ['labs'], when: () => !!Store.raw(id), whyNot: 'It is not in the song', gen: () => ({}), run: () => [O.set(['labs', id], undefined)] },
     ...list];
   // two of these are the lab's own way to name a thing: left out where it has none
-  C.defs(id, specs.filter(s => !((s.id === id + '.choose' && !named(at(null), true).length) || (s.id === id + '.set' && !lab.keys(at(null)).length))).map(s => {
+  C.defs(id, specs.filter(s => !((s.id === id + '.choose' && !named(at(null), true).length) || (s.id === id + '.set' && !named(at(null), false).length))).map(s => {
     if (!s.act) return s; const { act, choices, ...spec } = s;
     return Object.assign({ writes, gen: () => ({}), whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => (!there(a) ? away : Store.change(id, at(a), act, a).no),
       when: (/** @type {any} */ _c, /** @type {any} */ a) => there(a) && ((!!choices && a.value === undefined) || !Store.change(id, at(a), act, a).no), run: (/** @type {any} */ _c, /** @type {any} */ a) => Store.ops(id, act, a, a.t).ops,
