@@ -78,6 +78,15 @@ int main() {
     folded(play(waves[0].op, { 48 }, 1), hz(48), &top);
     std::printf("     a saw's harmonic at 15 kHz against a true one's: %.1f dB\n", top);
     check(std::fabs(top) < 0.3, "the top is all there");
+    // a triangle's corners, and BEND's: the wave's two halves at two speeds
+    for (const W& w : { W { "triangle", osc("\"wave\":1") }, W { "bent sine", osc("\"wave\":0,\"bend\":80") }, W { "bent triangle", osc("\"wave\":1,\"bend\":80") },
+                        W { "bent saw", osc("\"wave\":2,\"bend\":80") }, W { "bent pulse", osc("\"wave\":3,\"pw\":30,\"bend\":80") } }) {
+        double worst = -300;
+        std::printf("     %-15s folded:", w.name);
+        for (const int n : { 36, 60, 84, 103 }) { const double d = folded(play(w.op, { n }, 1), hz(n)); worst = std::max(worst, d); std::printf(" %.1f", d); }
+        std::printf(" dB at C2, C4, C6, G7\n");
+        check(worst < (w.op.find("\"wave\":0") != std::string::npos ? -50 : -80), std::string(w.name) + ": clean"); // (a bent sine has its bends too, not only its corners)
+    }
     // hard sync: an operator restarted by a silent one, seven semitones and nineteen over it, from either side of it
     const std::string master = "{\"type\":\"OSC\",\"level\":0,\"wave\":0,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}";
     struct Y { const char* name; int wave; double most; }; // (a triangle's own corners are what is left of it)
@@ -101,7 +110,7 @@ int main() {
         check(buzz < -80, "a level moves in a line");
     }
     // the lanes and the reference: unison, PWM from an LFO, PM from a second operator, a chord out of step
-    const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
+    const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":1") + "," + osc("\"wave\":2,\"bend\":60") + "," + osc("\"wave\":3,\"pw\":30,\"bend\":90") + "," + osc("\"wave\":0,\"bend\":40"), osc("\"wave\":1,\"fb\":20,\"bend\":50"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
     bool same = true;
     for (const auto& ops : four) for (const char* mod : { "", "{\"src\":2,\"dst\":\"OP A PW\",\"amt\":60},{\"src\":2,\"dst\":\"PITCH\",\"amt\":3}" }) {
         const auto a = play(ops, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, true, mod), b = play(ops, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, false, mod);

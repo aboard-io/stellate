@@ -269,6 +269,31 @@ inline float pdWave(int shape, double p, float a) {
     }
 }
 
+// and a corner's: a change of slope of one a sample, band-limited the same way
+inline float corners(double p, double dt) {
+    const double span = isd::FineStep::HALF * dt;
+    float y = 0;
+    for (double q = p; q < span; q += 1) y += isd::fineStep.corner(q / dt);
+    for (double q = p - 1; q > -span; q -= 1) y += isd::fineStep.corner(q / dt);
+    return y;
+}
+// the four plain waves at phase r, moving dt a sample. BEND (bb under 0.5: where the wave's middle comes) plays the first half
+// at one speed and the second at another, so its steps and corners are cleaned where they fall, before it is bent
+inline double unwrap1(double q) { return q < 0 ? q + 1 : q; }
+inline float plainWave(int wv, double r, double dt, double pw, double bb) {
+    const bool bent = bb < 0.5;
+    const double p = !bent ? r : r < bb ? r * 0.5 / bb : 0.5 + (r - bb) * 0.5 / (1 - bb), up = bent ? 0.5 / bb : 1, down = bent ? 0.5 / (1 - bb) : 1;
+    switch (wv) {
+    case W_SINE: return bent ? fsin(p) + float(6.28318530717958647692 * (up - down) * dt) * (corners(r, dt) + corners(unwrap1(r - bb), dt)) : fsin(p);
+    case W_TRIANGLE: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p) + float(4 * (up + down) * dt) * (corners(r, dt) - corners(unwrap1(r - bb), dt));
+    case W_SAW: {
+        const float w = float(2 * p - 1) - 2 * edge(r, dt);
+        return bent ? w + float(2 * (up - down) * dt) * (corners(r, dt) - corners(unwrap1(r - bb), dt)) : w;
+    }
+    default: return (p < pw ? 1.f : -1.f) + 2 * edge(r, dt) - 2 * edge(unwrap1(r - (!bent ? pw : pw < 0.5 ? pw / up : bb + (pw - 0.5) / down)), dt);
+    }
+}
+
 // an operator's sample for the waveform types (OSC, FM, PD, TABLE: not SAMPLE, PLUCK, DRUM or VOICE), one unison
 // voice u at sample j of the block, playing wave wv: the reference (Synth.cpp) and the lanes (VoiceSimd.cpp) both
 // call this, so they cannot drift apart. wrapped: set when voice 0's phase came round (the chip tricks' hard sync)
@@ -322,7 +347,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     if (dtp > 0.5 || dtp < 1e-7) dtp = inc[k][u];
     dtp = std::min(dtp, 0.25);
     s.prev[u] = p;
-    if (wp[k] > 0 && b.program[k] != n9::Kernel::FM) { const double bb = (128 - wp[k]) / 256; p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
+    const double raw = p, bb = wp[k] > 0 && b.program[k] != n9::Kernel::FM ? (128 - wp[k]) / 256 : 0.5;
+    if (bb < 0.5) { p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
     switch (b.program[k]) {
     case n9::Kernel::FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
     case n9::Kernel::PhaseDistortion: w = pdWave(wv, p, pdAmt[k]); break;
@@ -343,14 +369,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                 const bool wy = (b.wrap[k] & 2) != 0, wz = (b.wrap[k] & 4) != 0; // (wrapped: past the last, on into the first)
                 const int y0 = std::clamp(int(cy), 0, wy ? 3 : 2), y1 = wy ? (y0 + 1) & 3 : y0 + 1; const float ay = cy - float(y0);
                 nz = col[y0] + (col[y1] - col[y0]) * ay;
-                auto basic = [&](int z) -> float {
-                    switch (z) {
-                    case 0: return fsin(p);
-                    case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
-                    case 2: return float(2 * p - 1) - 2 * edge(p, dtp);
-                    default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * edge(p, dtp) - 2 * edge(t2, dtp); }
-                    }
-                };
+                auto basic = [&](int z) -> float { return plainWave(z, raw, dtp, 0.5, bb); };
                 const int z0 = std::clamp(int(cz), 0, wz ? 3 : 2), z1 = wz ? (z0 + 1) & 3 : z0 + 1; const float az = cz - float(z0);
                 fw = az < 0.001f ? basic(z0) : az > 0.999f ? basic(z1) : basic(z0) + (basic(z1) - basic(z0)) * az;
             }
@@ -360,12 +379,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                 if (g == GEN_PD) return pdWave(x, p, b.gpd[k][x]);
                 const int tri = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), saw = int(p * 4095), pul = p < wd ? 4095 : 0;
                 if (g == GEN_COMBINED) return float(x == 0 ? (tri & saw) : x == 1 ? (pul & saw) : x == 2 ? (pul & tri) : (pul & tri & saw)) / 2047.5f - 1;
-                switch (x) {
-                case 0: return fsin(p);
-                case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
-                case 2: return float(2 * p - 1) - 2 * edge(p, dtp);
-                default: { double t2 = p - wd; if (t2 < 0) t2 += 1; return (p < wd ? 1.f : -1.f) + 2 * edge(p, dtp) - 2 * edge(t2, dtp); }
-                }
+                return plainWave(x, raw, dtp, wd, bb);
             };
             w = 0;
             if (!tm.still) { for (int q = 0; q < tm.n; ++q) w += rd(tm.frame[q]) * tm.w[q][j]; }
@@ -382,15 +396,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     default: return 0;
     case n9::Kernel::Analog:
         switch (wv) {
-        case W_SINE: w = fsin(p); break;
-        case W_TRIANGLE: w = float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p); break;
-        case W_SAW: w = float(2 * p - 1) - 2 * edge(p, dtp); break;
-        case W_PULSE: {
-            double t2 = p - pwv[k];
-            if (t2 < 0) t2 += 1;
-            w = (p < pwv[k] ? 1.f : -1.f) + 2 * edge(p, dtp) - 2 * edge(t2, dtp);
-            break;
-        }
+        case W_SINE: case W_TRIANGLE: case W_SAW: case W_PULSE: w = plainWave(wv, raw, dtp, pwv[k], bb); break;
         case W_TRISAW: { const int a = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
         case W_PULSESAW: { const int a = p < pwv[k] ? 4095 : 0, bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
         case W_PULSETRI: { const int a = p < pwv[k] ? 4095 : 0, bb = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095); w = float(a & bb) / 2047.5f - 1; break; }

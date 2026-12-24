@@ -86,6 +86,17 @@ inline f4 edge4(d4 p, d4 dt) { // (a lane at a time: the reference's own, and on
     for (int l = 0; l < 4; ++l) y[l] = eng::edge(p[l], dt[l]);
     return y;
 }
+inline f4 corners4(d4 p, d4 dt) {
+    const m4 near = p < double(isd::FineStep::HALF) * dt | p > 1 - double(isd::FineStep::HALF) * dt;
+    if (!simd::any(near)) return f4(0);
+    f4 y;
+    for (int l = 0; l < 4; ++l) y[l] = eng::corners(p[l], dt[l]);
+    return y;
+}
+inline f4 triangle4(d4 p, d4 dt) {
+    const d4 q = p - 0.5;
+    return simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)) + simd::tof(8 * dt) * (corners4(p, dt) - corners4(sel(q < 0, q + 1, q), dt));
+}
 inline f4 tanh4(f4 x) {
     const f4 x2 = x * x;
     const f4 y = x * (135135 + x2 * (17325 + x2 * (378 + x2))) / (135135 + x2 * (62370 + x2 * (3150 + x2 * 28)));
@@ -353,6 +364,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             dtp = sel(dtp > 0.5 | dtp < 1e-7, incu, dtp);
                             dtp = sel(0.25 < dtp, d4(0.25), dtp);
                             prvu = p;
+                            const d4 raw = p;
                             if (bendable) p = sel(bend, sel(p < bb, p * 0.5 / bb, 0.5 + (p - bb) * 0.5 / (1 - bb)), p);
                             f4 w;
                             if (moving) {
@@ -382,7 +394,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                 f1u = w;
                             } else switch (o.wave) {
                                 case W_SINE: w = fsin4(p); break;
-                                case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
+                                case W_TRIANGLE: w = triangle4(p, dtp); break;
                                 case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp); break;
                                 default: { // W_PULSE
                                     d4 t2 = p - pw;
@@ -391,6 +403,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                     break;
                                 }
                             }
+                            if (bendable && !table) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
                             if (ring) w *= ringJ[j];
                             mono[j] += w;
                             if (nu > 1) {
@@ -468,21 +481,14 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         dtp = sel(dtp > 0.5 | dtp < 1e-7, inc[k][u], dtp);
                         dtp = sel(0.25 < dtp, d4(0.25), dtp);
                         prv[k][u] = sel(onw, p, prv[k][u]);
-                        if (b0.program[k] != n9::Kernel::FM) {
-                            const m4 bend = wide(wp[k] > 0);
-                            if (simd::any(bend)) {
-                                const d4 bb = simd::tod((128 - wp[k]) / 256);
-                                const d4 q = sel(p < bb, p * 0.5 / bb, 0.5 + (p - bb) * 0.5 / (1 - bb));
-                                p = sel(bend, q, p);
-                            }
-                        }
+                        const d4 raw = p;
                         if (b0.program[k] == n9::Kernel::FM) {
                             w = fsin4(p);
                             fy2[k][u] = sel(on, fy1[k][u], fy2[k][u]);
                             fy1[k][u] = sel(on, w, fy1[k][u]);
                         } else switch (o.wave) {
                             case W_SINE: w = fsin4(p); break;
-                            case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
+                            case W_TRIANGLE: w = triangle4(p, dtp); break;
                             case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp); break;
                             case W_PULSE: {
                                 const d4 pw = simd::tod(pwv[k]);
@@ -493,6 +499,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             }
                             default: break;
                         }
+                        if (b0.program[k] != n9::Kernel::FM && simd::any(wp[k] > 0)) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
                     } else {
                         for (int l = 0; l < 4; ++l)
                             if (on[l]) w[l] = laneWave(V[l]->ops[k], o, k, u, *B[l], pm[l], fbk[l], j);

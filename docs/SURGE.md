@@ -114,13 +114,26 @@ gain before and after, so one filter shapes what is distorted and the other tame
 is the largest new range of sounds here, and the largest job: engine, SIMD, and controls. **Cost:** about one more filter
 a voice.
 
-### 7. Clean the last raw corners: take
+### 7. Clean the last raw corners: done
 
 **Surge.** Modern's triangle is made by the same clean method as its saw (`ModernOscillator.cpp`).
 
-**Stellate.** Our triangle is drawn plainly: -87 dB at C2, but -69 at C4, -50 at C6 and -35 at G7. BEND on a saw is
-worse, -39 at C2 to -17 at G7, because the edge is cleaned for the wrong speed. The chip waves (triangle AND saw) are
-raw on purpose. **Take** the first two: the sync work made the table they need. **Cost:** small.
+**Stellate, before.** Our triangle was drawn plainly, and BEND's edges were cleaned for the wrong speed. **Now** the four plain
+waves clean every step and corner where it falls, bent or not (`plainWave` in `src/stellate88/VoiceDsp.h`).
+
+| Aliasing | C2 | C4 | C6 | G7 |
+| --- | --- | --- | --- | --- |
+| Triangle, before | -87 | -69 | -50 | -35 |
+| Triangle, now | -88 | -88 | -88 | -93 |
+| Saw, BEND 80, before | -39 | -29 | -22 | -17 |
+| Saw, BEND 80, now | -89 | -89 | -89 | -90 |
+| Pulse, BEND 80, before | -36 | -25 | -19 | -14 |
+| Pulse, BEND 80, now | -90 | -90 | -89 | -89 |
+| Sine, BEND 80, before | -85 | -65 | -46 | -31 |
+| Sine, BEND 80, now | -89 | -88 | -85 | -53 |
+
+BEND on a table or a library wave is as it was. The chip waves (triangle AND saw) are raw on purpose. **Cost:** nothing
+on low notes; a high triangle now costs about what a saw does.
 
 ### 8. Drift should wander: adapt
 
@@ -174,10 +187,9 @@ raw on purpose. **Take** the first two: the sync work made the table they need. 
 
 ## What to do next, in order
 
-1. **Triangle and BEND** (7). Small, and safe.
-2. **A clean filter at DRIVE 0** (3). Small code, but it needs your ears.
-3. **Drift that wanders** (8). Small.
-4. **Two filters with the drive between them** (6). Large.
+1. **A clean filter at DRIVE 0** (3). Small code, but it needs your ears.
+2. **Drift that wanders** (8). Small.
+3. **Two filters with the drive between them** (6). Large.
 
 ## Licence
 

@@ -6,12 +6,12 @@ band-acid-house.json	46e7d57259758dc4
 band-afrobeat.json	8ba81bc48fa2017d
 band-bossa.json	b1a38bdba55aa137
 band-jazz.json	b309da03b422a62a
-band-river-road.json	ed60040fdf883d44
+band-river-road.json	27bf17598a25a915
 channel-88.json	5d07364bbf5e785f
-chant-beat.json	74c6001764c7a5de
+chant-beat.json	0d415caa7964e477
 choir.json	7c323918f2e19cb7
 euclid.json	98381fa7f5d2a3ce
-fifty-hertz.json	37d51ff3eb89e233
+fifty-hertz.json	32f12c1c7825bf70
 first-light.json	36cd0efd22cb1b6b
 fugue-stellate.json	97a4cfd6f38a1dbe
 fugue.json	015c5001459d1e9f

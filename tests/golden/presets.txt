@@ -7,7 +7,7 @@ kit Boom machine kit	2f7753929329ac13
 kit Bright club machine kit	f7ded547d7a69417
 kit Brush kit, sampled	609ddbf5ec74fb07
 kit Chip kit	1b6ea1974ae8ef03
-kit Chip noise kit	636ccba77f3516ef
+kit Chip noise kit	e07473b4c3a056df
 kit Club kit	0e7b357037eac037
 kit Club machine kit	118973587f8f545a
 kit Deep club machine kit	a566522a8a1d39ba
@@ -64,7 +64,7 @@ patch Bell plate, model	7e41f3964665f103
 patch Bell tree, sampled	1b98b9dc9a8ad936
 patch Bird on a cello	07d3ab2ab32ba1d7
 patch Birds, sampled	cd4fab5c2989280f
-patch Boom sub bass	b6c767ea975f5983
+patch Boom sub bass	799b26587331f7a3
 patch Bowed bar, built	2b263fe46eeb46f3
 patch Bowed glass, sampled	9b18b661d28a3788
 patch Bowed metal, sampled	0936ab80fc3263ff
@@ -91,7 +91,7 @@ patch Chaos storm	2bd1108eb40694df
 patch Chip buzz bass	ae5442503e7c1b2b
 patch Chip duty sweep	9b9f72b77e1d012f
 patch Chip echo pluck	882a97683d932e63
-patch Chip filter bass	a8fa6d295af534cf
+patch Chip filter bass	3c037d07f3f9a4b7
 patch Chip major arp	49b75284b540529b
 patch Chip major chord	b9cacc0a7a1de9cb
 patch Chip metal noise	2e67c87a7c59aecb
@@ -100,7 +100,7 @@ patch Chip minor-seventh arp	fd0ba9ffc235876f
 patch Chip octave lead	68a25edcede5b613
 patch Chip organ	f64cb7d93cbd3b37
 patch Chip pulse pair	e9e4955fca12d59f
-patch Chip ring bells	6c0f92db58a63fc6
+patch Chip ring bells	8f9075a75451ef33
 patch Chip sync lead	d38f2a19e6c2b6ff
 patch Chip thin pulse	6ef594236cf90743
 patch Chip triangle bass	0b0b321d7a99edcb
@@ -178,7 +178,7 @@ patch Glass bell, 6-op	5bc53a57b96ce013
 patch Glass harmonica	5e33b5db3b6edc3f
 patch Glass pad	50f3674a38b3f6c1
 patch Glass partials	6610d576a6393d5f
-patch Glass ping pad	cf7afd08dcda348a
+patch Glass ping pad	796e3fa158420b24
 patch Gliding lead guitar	6e913d2e6d035a67
 patch Glitch	7b71ae8a3677daaf
 patch Glockenspiel, model	28ca1a67c5a25693
@@ -290,7 +290,7 @@ patch Reed piano, model	c76fd0314775b30f
 patch Reed pipe, built	1b45e628b6ae020f
 patch Reese bass	71c7f53a9e144690
 patch Repeating thrush	7f661145f5d06b9f
-patch Ring-mod bell	ee61a3ed86a64d8e
+patch Ring-mod bell	24a675cf094007bb
 patch Ringing nylon guitar	552d595cf61fb828
 patch Riser	6fa6ceba5b2e4696
 patch Rising motor	306960467faa7847
@@ -326,7 +326,7 @@ patch Slow strings, sampled	163006bd1c267316
 patch Small bird	8010b36dc4b98e33
 patch Smeared strings	a9a7331f14fad563
 patch Soaring sync lead	cb4c1397e0717a95
-patch Soft saw pad	551e8d03129acb98
+patch Soft saw pad	fe6184509ddf63cb
 patch Solid bass, 6-op	17727b1c3bc9b723
 patch Soprano quartet, sung	7cff1bd97c1f5b1c
 patch Soprano sax, model	3ce3a560fd38538b
@@ -356,7 +356,7 @@ patch String section, cube	05609568aabc4c98
 patch String section, sampled	19ec2090e5894e3a
 patch Struck string, built	7bd00f7d460a4b17
 patch Struck vowel, built	a180f3d4e5d21747
-patch Sub bass	6da25289821ba91f
+patch Sub bass	243d4216038bef4b
 patch Subtone tenor sax, model	b71c68b1fa361d8f
 patch Supersaw	ba452160c9ef84c9
 patch Swelled guitar	addcc17db023df93
@@ -379,7 +379,7 @@ patch Tine piano, model	49ba61623bc27d43
 patch Tine piano, sampled	4e3ec29e73c47973
 patch Tonewheel organ, model	5b24ef1cc25df27f
 patch Touch choir	a644bf6d1b346dae
-patch Touch coupled	a9e25b1d95f01dab
+patch Touch coupled	b3055d8327734733
 patch Touch cube	d25afefa66e9e407
 patch Touch matrix	5b02749e882802fb
 patch Toy piano, 6-op	8a393fbaaa70d8cf
