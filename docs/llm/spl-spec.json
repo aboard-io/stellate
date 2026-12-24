@@ -9,6 +9,7 @@
     "def",
     "else",
     "end",
+    "export",
     "fail",
     "false",
     "for",
@@ -620,6 +621,15 @@
         "rhythm_place",
         "rhythm_read",
         "sweep_density"
+      ]
+    },
+    "dsp": {
+      "uses": [],
+      "exports": [
+        "dcblock",
+        "onepole",
+        "softsat",
+        "stereoWidth"
       ]
     },
     "effects": {

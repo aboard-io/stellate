@@ -36,7 +36,14 @@
   const MAX_STEPS = 50000000, MAX_STEPS_LIVE = 5000000, MAX_CMDS = 5000, MAX_LOOP = 1048576, MAX_LEN = 65536, MAX_DEPTH = 256, MAX_LIBS = 128;
   const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
   const KEYWORDS = new Set(['let', 'repeat', 'as', 'end', 'if', 'elif', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'song',
-    'for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here']);
+    'for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here', 'export']);
+  const TYPE_MAP = /** @type {Record<string, string>} */ ({ num: 'num', number: 'num', str: 'str', string: 'str', bool: 'bool', boolean: 'bool', list: 'list', map: 'map', fn: 'fn', func: 'fn', function: 'fn', none: 'none', any: 'any', dyn: 'any' });
+  const VALID_TYPES = 'num, str, bool, list, map, fn, none, any';
+  const CLOSURES = new WeakMap(); // fn -> { name, ps, minArity, maxArity, hasRest, env, file, line, async, defaults }
+  /** @param {string} raw @param {number} line */
+  const normType = (raw, line) => { const t = TYPE_MAP[raw]; if (!t) throw spErr(line, 'UNKNOWN TYPE ' + String(raw).toUpperCase() + ': USE ' + VALID_TYPES); return t; };
+  /** @param {any} f @param {any} meta */
+  const mkFn = (f, meta) => { CLOSURES.set(f, meta); return f; };
   // a word SPL keeps for itself, said as such where a name was wanted (break, list, type: not a name of the script's)
   /** @param {any} t @returns {string} */
   const reserved = t => !t || t.t !== 'id' ? '' : KEYWORDS.has(t.v) ? t.v.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME'
@@ -50,7 +57,7 @@
 
   // ---------------------------------------------------------------- the words of a line
   // (sticky: each read where the last left off)
-  const RE_NUM = /(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|\?\?|\?\.|[-+*/%<>()=,\[\]{}:?]/y;
+  const RE_NUM = /(\d+(?:\.(?!\.)\d*)?|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.=|\.\.|=>|->|[-+*/%<>()=,\[\]{}:?|]/y;
   /** @param {RegExp} re @param {string} s @param {number} i */
   const at = (re, s, i) => { re.lastIndex = i; return re.exec(s); };
   // (a line's words kept by its text, as read: a line met again, in a library or a script, a later run or the same
@@ -78,6 +85,38 @@
       const cc = s.charCodeAt(i), kind = cc < 128 ? CK[cc] : 0;
       if (kind === 3) { ++i; continue; }
       if (cc === 35) break; // (#: a comment, to the end)
+      if (cc === 102 && i + 1 < s.length && s.charCodeAt(i + 1) === 34) { // (an f"..." interpolated string)
+        let j = i + 2, litBuf = '';
+        /** @type {({ k: 'str', v: string } | { k: 'expr', tk: any[] })[]} */ const parts = [];
+        const flush = () => { if (litBuf) { parts.push({ k: 'str', v: litBuf }); litBuf = ''; } };
+        while (j < s.length && s[j] !== '"') {
+          const ch = s[j];
+          if (ch === '\\' && j + 1 < s.length) { const e = s[j + 1]; litBuf += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; continue; }
+          if (ch === '{') {
+            if (s[j + 1] === '{') { litBuf += '{'; j += 2; continue; }
+            flush();
+            let depth = 1, k = j + 1, inStr = false;
+            while (k < s.length && depth > 0) {
+              const c2 = s[k];
+              if (inStr) { if (c2 === '\\' && k + 1 < s.length) { k += 2; continue; } if (c2 === '"') inStr = false; k++; continue; }
+              if (c2 === '"') { inStr = true; k++; continue; }
+              if (c2 === '{') depth++;
+              else if (c2 === '}') depth--;
+              k++;
+            }
+            if (depth !== 0) err('Add } to close { in f-string.');
+            const inner = s.slice(j + 1, k - 1);
+            if (!inner.trim()) err('EMPTY {} IN F-STRING');
+            parts.push({ k: 'expr', tk: lex(inner, line) });
+            j = k; continue;
+          }
+          if (ch === '}' && s[j + 1] === '}') { litBuf += '}'; j += 2; continue; }
+          litBuf += ch; j++;
+        }
+        if (j >= s.length) err('Add " at the end of the text.');
+        flush();
+        out.push({ t: 'fstr', parts }); i = j + 1; continue;
+      }
       if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
         while (j < s.length && s[j] !== '"') { if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
@@ -161,7 +200,7 @@
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
     str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'NOT A NUMBER: ' + show(x)); return n; },
     upper: (l, s) => String(s).toUpperCase(), lower: (l, s) => String(s).toLowerCase(), trim: (l, s) => String(s).trim(),
-    type: (l, x) => x == null ? 'none' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'number' : 'string',
+    type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'number' : 'string',
     slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'SLICE WANTS A LIST OR A STRING'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
     join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'JOIN WANTS A LIST'); return x.map(show).join(sep == null ? '' : String(sep)); },
     split: (l, s, sep) => cap(l, String(s).split(sep == null ? '' : String(sep))),
@@ -192,6 +231,7 @@
   /** a value as words: what SAY prints @param {any} x @returns {string} */
   function show(x) {
     if (x == null) return 'none';
+    if (typeof x === 'function') return '<fn ' + (CLOSURES.get(x)?.name || 'lambda') + '>';
     if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v)).join(', ') + ']';
     if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k]))).join(', ') + '}';
     return String(x);
@@ -219,16 +259,217 @@
   }
 
   // ---------------------------------------------------------------- expressions (a small Pratt parser)
-  const PREC = { '??': 0.5, or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+  const PREC = { '|': 0.25, '??': 0.5, or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '..': 4.5, '..=': 4.5, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+  /** check whether an AST node contains an unshadowed `_` pipe placeholder @param {any} node @returns {number} */
+  function countPlaceholder(node) {
+    if (!node || typeof node !== 'object') return 0;
+    if (node.k === 'var') return node.n === '_' ? 1 : 0;
+    if (node.k === 'lambda' && node.ps && node.ps.includes('_')) return 0;
+    if (node.k === 'def') return 0;
+    if (node.k === 'comp' && (node.v === '_' || node.as === '_')) return 0;
+    let c = 0;
+    if (node.a) c += countPlaceholder(node.a);
+    if (node.b) c += countPlaceholder(node.b);
+    if (node.e) c += countPlaceholder(node.e);
+    if (node.y) c += countPlaceholder(node.y);
+    if (node.n && typeof node.n === 'object') c += countPlaceholder(node.n);
+    if (node.f && typeof node.f === 'object') c += countPlaceholder(node.f);
+    if (node.xs) c += countPlaceholder(node.xs);
+    if (node.fn && typeof node.fn === 'object') c += countPlaceholder(node.fn);
+    if (node.cond) c += countPlaceholder(node.cond);
+    if (node.iter) c += countPlaceholder(node.iter);
+    if (node.items) for (const x of node.items) c += countPlaceholder(x);
+    if (node.args) for (const x of node.args) c += countPlaceholder(x);
+    if (node.kw) for (const kv of node.kw) c += countPlaceholder(kv[1]);
+    if (node.kv) for (const kv of node.kv) c += countPlaceholder(kv[1]);
+    if (node.parts) for (const x of node.parts) c += countPlaceholder(x);
+    if (node.path) for (const x of node.path) if (typeof x !== 'string') c += countPlaceholder(x);
+    return c;
+  }
+  /** substitute unshadowed `_` pipe placeholders @param {any} node @param {any} rep @returns {any} */
+  function substPlaceholder(node, rep) {
+    if (!node || typeof node !== 'object') return node;
+    if (node.k === 'var' && node.n === '_') return rep;
+    if (node.k === 'lambda' && node.ps && node.ps.includes('_')) return node;
+    if (node.k === 'def') return node;
+    if (node.k === 'comp' && (node.v === '_' || node.as === '_')) return node;
+    const o = { ...node };
+    if (o.a) o.a = substPlaceholder(o.a, rep);
+    if (o.b) o.b = substPlaceholder(o.b, rep);
+    if (o.e) o.e = substPlaceholder(o.e, rep);
+    if (o.y) o.y = substPlaceholder(o.y, rep);
+    if (o.n && typeof o.n === 'object') o.n = substPlaceholder(o.n, rep);
+    if (o.f && typeof o.f === 'object') o.f = substPlaceholder(o.f, rep);
+    if (o.xs) o.xs = substPlaceholder(o.xs, rep);
+    if (o.fn && typeof o.fn === 'object') o.fn = substPlaceholder(o.fn, rep);
+    if (o.cond) o.cond = substPlaceholder(o.cond, rep);
+    if (o.iter) o.iter = substPlaceholder(o.iter, rep);
+    if (o.items) o.items = o.items.map((/** @type {any} */ x) => substPlaceholder(x, rep));
+    if (o.args) o.args = o.args.map((/** @type {any} */ x) => substPlaceholder(x, rep));
+    if (o.kw) o.kw = o.kw.map((/** @type {[string, any]} */ kv) => [kv[0], substPlaceholder(kv[1], rep)]);
+    if (o.kv) o.kv = o.kv.map((/** @type {any} */ kv) => kv.spread ? { ...kv, e: substPlaceholder(kv.e, rep) } : [kv[0], substPlaceholder(kv[1], rep)]);
+    if (o.parts) o.parts = o.parts.map((/** @type {any} */ x) => substPlaceholder(x, rep));
+    if (o.path) o.path = o.path.map((/** @type {any} */ x) => typeof x === 'string' ? x : substPlaceholder(x, rep));
+    return o;
+  }
+  /** check for leftover unpiped partial arrOp calls @param {any} node @param {number} line */
+  function assertNoPartialArrOp(node, line) {
+    if (!node || typeof node !== 'object') return;
+    if (node.k === 'arrop_part') throw spErr(node.line || line, node.f.toUpperCase() + ' WANTS (LIST, FN)');
+    if (node.a) assertNoPartialArrOp(node.a, line);
+    if (node.b) assertNoPartialArrOp(node.b, line);
+    if (node.e) assertNoPartialArrOp(node.e, line);
+    if (node.y) assertNoPartialArrOp(node.y, line);
+    if (node.n && typeof node.n === 'object') assertNoPartialArrOp(node.n, line);
+    if (node.f && typeof node.f === 'object') assertNoPartialArrOp(node.f, line);
+    if (node.xs) assertNoPartialArrOp(node.xs, line);
+    if (node.fn && typeof node.fn === 'object') assertNoPartialArrOp(node.fn, line);
+    if (node.cond) assertNoPartialArrOp(node.cond, line);
+    if (node.iter) assertNoPartialArrOp(node.iter, line);
+    if (node.items) for (const x of node.items) assertNoPartialArrOp(x, line);
+    if (node.args) for (const x of node.args) assertNoPartialArrOp(x, line);
+    if (node.kw) for (const kv of node.kw) assertNoPartialArrOp(kv[1], line);
+    if (node.kv) for (const kv of node.kv) assertNoPartialArrOp(kv.spread ? kv.e : kv[1], line);
+    if (node.parts) for (const x of node.parts) assertNoPartialArrOp(x, line);
+    if (node.path) for (const x of node.path) if (typeof x !== 'string') assertNoPartialArrOp(x, line);
+  }
+  /** desugar `lhs | rhs` @param {any} lhs @param {any} rhs @param {number} line */
+  function makePipe(lhs, rhs, line) {
+    if (rhs.k === 'arrop_part') {
+      const node = { k: 'arrop', f: rhs.f, xs: lhs, fn: rhs.fn, line };
+      return node;
+    }
+    if (rhs.k === 'var' && !rhs.n.includes('.')) {
+      if (rhs.n === 'call') throw spErr(line, 'CALL WANTS A FUNCTION: call(f, ...)');
+      if (FUNCS.has(rhs.n)) return { k: 'fn', f: rhs.n, args: [lhs], line };
+      return { k: 'call', f: rhs.n, args: [lhs], line };
+    }
+    if (rhs.k === 'get' || rhs.k === 'lambda') {
+      return { k: 'dcall', f: rhs, args: [lhs], line };
+    }
+    if (rhs.k === 'call' || rhs.k === 'fn' || rhs.k === 'dcall' || rhs.k === 'arrop') {
+      const hits = countPlaceholder(rhs);
+      if (hits === 1) return substPlaceholder(rhs, lhs);
+      if (hits > 1) return { k: 'pipe_bind', a: lhs, body: substPlaceholder(rhs, { k: 'pipe_ref' }), line };
+      if (rhs.k === 'arrop') return { k: 'dcall', f: { k: 'var', n: rhs.f }, args: [lhs, rhs.xs, rhs.fn], line };
+      return { ...rhs, args: [lhs].concat(rhs.args), line: rhs.line || line };
+    }
+    throw spErr(line, 'PIPE |> WANTS A FUNCTION OR CALL ON THE RIGHT');
+  }
+  /** parse parameter declarations shared by def, dsp, and lambdas
+   * @param {any[]} tk @param {number} start @param {number} line @param {boolean} allowDefaults @param {boolean} allowTypes */
+  function parseParams(tk, start, line, allowDefaults = true, allowTypes = true) {
+    /** @type {{ name: string, type: string | null, default: any }[]} */ const params = [];
+    /** @type {string[]} */ const ps = [];
+    let i = start, seenDefault = false;
+    while (tk[i] && tk[i].v !== ')') {
+      const t = tk[i];
+      if (reserved(t)) throw spErr(t.line || line, reserved(t));
+      if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(t?.line || line, 'A FUNCTION\'S INPUTS ARE NAMES');
+      const pn = t.v;
+      if (ps.includes(pn)) throw spErr(t.line || line, pn.toUpperCase() + ' TWICE');
+      ++i;
+      let type = null;
+      if (allowTypes && tk[i]?.t === 'op' && tk[i].v === ':') {
+        ++i;
+        if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'EXPECTED A TYPE NAME AFTER :');
+        type = normType(tk[i].v, tk[i].line || line);
+        ++i;
+      }
+      let dflt = null;
+      if (allowDefaults && tk[i]?.t === 'op' && tk[i].v === '=') {
+        ++i;
+        const startD = i; let depth = 0;
+        while (i < tk.length) {
+          const x = tk[i];
+          if (x.t === 'op') {
+            if ('([{'.includes(x.v)) depth++;
+            else if (')]}'.includes(x.v)) { if (depth === 0) break; depth--; }
+            else if (x.v === ',' && depth === 0) break;
+          }
+          ++i;
+        }
+        if (i === startD) throw spErr(line, 'EXPECTED DEFAULT VALUE FOR ' + pn.toUpperCase());
+        const dr = expr(tk.slice(startD, i), line);
+        if (dr.rest.length) throw spErr(line, 'MORE THAN WANTED IN DEFAULT: ' + dr.rest.map(x => x.v).join(' '));
+        dflt = dr.e;
+        seenDefault = true;
+      } else if (seenDefault) {
+        throw spErr(t.line || line, 'PARAMETER ' + pn.toUpperCase() + ' NEEDS A DEFAULT VALUE');
+      }
+      ps.push(pn);
+      params.push({ name: pn, type, default: dflt });
+      if (tk[i] && tk[i].v === ',') ++i;
+      else if (!tk[i] || tk[i].v !== ')') throw spErr(tk[i]?.line || line, 'DEF F(A, B)');
+    }
+    if (!tk[i]) throw spErr(line, 'DEF F(A, B)');
+    ++i; // consume ')'
+    let retType = null;
+    if (allowTypes && tk[i]?.t === 'op' && tk[i].v === '->') {
+      ++i;
+      if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'EXPECTED A RETURN TYPE AFTER ->');
+      retType = normType(tk[i].v, tk[i].line || line);
+      ++i;
+    }
+    return { ps, params, retType, next: i };
+  }
   /** @param {any[]} tk @param {number} line */
   function expr(tk, line) {
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
     const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'WANTED ' + v); ++p; };
-    /** the parts after a name or a value: [i], .name, and ?.name / ?.[i] @param {any} base @returns {any} */
+    /** parse positional and named call arguments (inside parentheses, after '(') */
+    function callArgs() {
+      /** @type {any[]} */ const args = [];
+      /** @type {[string, any][]} */ const kw = [];
+      const seenKw = new Set();
+      if (!is(')')) {
+        for (;;) {
+          if (peek() && peek().t === 'id' && !peek().v.includes('.') && tk[p + 1]?.t === 'op' && tk[p + 1].v === '=') {
+            const kn = next().v; ++p; // consume '='
+            if (BAD_KEYS.has(kn)) throw spErr(line, 'NO ARGUMENT ' + kn);
+            if (seenKw.has(kn)) throw spErr(line, 'DUPLICATE ARGUMENT ' + kn.toUpperCase());
+            seenKw.add(kn);
+            kw.push([kn, ternary()]);
+          } else {
+            if (kw.length) throw spErr(peek()?.line || line, 'POSITIONAL ARGUMENT AFTER NAMED ARGUMENT');
+            args.push(ternary());
+          }
+          if (is(',')) { ++p; if (is(')')) break; } else break;
+        }
+      }
+      want(')');
+      return { args, kw: kw.length ? kw : null };
+    }
+    /** look ahead from '(' to see if this is a parenthesized lambda parameter list `(...) [-> type] =>` */
+    function isParenLambda() {
+      let depth = 0, i = p;
+      while (i < tk.length) {
+        const t = tk[i];
+        if (t.t === 'op' && t.v === '(') depth++;
+        else if (t.t === 'op' && t.v === ')') {
+          depth--;
+          if (depth === 0) {
+            let j = i + 1;
+            if (tk[j]?.t === 'op' && tk[j].v === '->' && tk[j + 1]?.t === 'id') j += 2;
+            return tk[j]?.t === 'op' && tk[j].v === '=>';
+          }
+        }
+        i++;
+      }
+      return false;
+    }
+    /** the parts after a name or a value: [i], .name, ?.name / ?.[i], and direct call (args) @param {any} base @returns {any} */
     function postfix(base) {
-      /** @type {any[]} */ const path = [];
+      /** @type {any} */ let cur = base;
+      /** @type {any[]} */ let path = [];
+      const flush = () => {
+        if (!path.length) return;
+        if (cur.k === 'read') cur.path = cur.path.concat(path);
+        else cur = { k: 'get', a: cur, path };
+        path = [];
+      };
       for (;;) {
         if (is('[')) { ++p; path.push(ternary()); want(']'); }
         else if (peek() && peek().t === 'dot') path.push(next().v);
@@ -237,49 +478,135 @@
           if (is('[')) { ++p; path.push(ternary()); want(']'); }
           else if (peek() && peek().t === 'id') { for (const seg of next().v.split('.')) path.push(seg); }
           else throw spErr(peek()?.line || line, 'WANTED A NAME OR [ AFTER ?.');
+        } else if (is('(')) {
+          flush();
+          ++p;
+          const { args, kw } = callArgs();
+          cur = kw ? { k: 'dcall', f: cur, args, kw, line } : { k: 'dcall', f: cur, args, line };
         }
         else break;
       }
-      if (!path.length) return base;
-      if (base.k === 'read') { base.path = base.path.concat(path); return base; }
-      return { k: 'get', a: base, path };
+      flush();
+      return cur;
     }
     /** @returns {any} */
     function atom() {
       const t = next(); if (!t) throw spErr(t?.line || line, 'AN EXPRESSION ENDS TOO SOON');
-      if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v };
-      if (t.t === 'op' && t.v === '(') { const e = ternary(); want(')'); return postfix(e); }
-      if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom() };
-      if (t.t === 'op' && t.v === '[') { const items = []; if (!is(']')) { items.push(ternary()); while (is(',')) { ++p; if (is(']')) break; items.push(ternary()); } } want(']'); return postfix({ k: 'list', items }); }
-      if (t.t === 'op' && t.v === '{') {
-        /** @type {[string, any][]} */ const kv = [];
-        while (!is('}')) {
-          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || line, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
-          if (BAD_KEYS.has(k.v)) throw spErr(k.line || line, 'NO NAME ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
-        }
-        ++p; return postfix({ k: 'map', kv });
+      const tl = t.line || line;
+      if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v, line: tl };
+      if (t.t === 'fstr') {
+        const parts = t.parts.map((/** @type {any} */ pt) => {
+          if (pt.k === 'str') return { k: 'lit', v: pt.v, line: tl };
+          const er = expr(pt.tk, tl);
+          if (er.rest.length) throw spErr(tl, 'MORE THAN WANTED IN F-STRING: ' + er.rest.map((/** @type {any} */ x) => x.v).join(' '));
+          return er.e;
+        });
+        return { k: 'fstr', parts, line: tl };
       }
-      if (t.t === 'id' && t.v === 'not') return { k: 'not', a: bin(PREC.and) }; // (looser than a comparison: not a == b is not (a == b))
+      if (t.t === 'op' && t.v === '(') {
+        p--; // step back so isParenLambda sees '('
+        if (isParenLambda()) {
+          const parsed = parseParams(tk, p + 1, tl, true, true);
+          p = parsed.next;
+          want('=>');
+          const body = ternary();
+          return postfix({ k: 'lambda', ps: parsed.ps, params: parsed.params, retType: parsed.retType, body, line: tl });
+        }
+        ++p; // consume '('
+        const e = ternary(); want(')'); return postfix(e);
+      }
+      if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom(), line: tl };
+      if (t.t === 'op' && t.v === '[') {
+        if (is(']')) { ++p; return postfix({ k: 'list', items: [], line: tl }); }
+        if (is('...')) {
+          const items = [];
+          while (!is(']')) {
+            if (is('...')) { ++p; items.push({ k: 'spread', e: ternary(), line: tl }); }
+            else items.push(ternary());
+            if (is(',')) { ++p; if (is(']')) break; } else break;
+          }
+          want(']'); return postfix({ k: 'list', items, line: tl });
+        }
+        const first = ternary();
+        if (is('for')) {
+          ++p;
+          const vt = next();
+          if (reserved(vt)) throw spErr(vt?.line || tl, reserved(vt));
+          if (!vt || vt.t !== 'id' || vt.v.includes('.')) throw spErr(tl, 'LIST COMPREHENSION WANTS A NAME: [E FOR X IN XS]');
+          want('in');
+          const iter = ternary();
+          let as = null;
+          if (is('as')) {
+            ++p;
+            const at = next();
+            if (reserved(at)) throw spErr(at?.line || tl, reserved(at));
+            if (!at || at.t !== 'id' || at.v.includes('.')) throw spErr(tl, 'AS WANTS A NAME');
+            as = at.v;
+          }
+          let cond = null;
+          if (is('if')) { ++p; cond = ternary(); }
+          want(']');
+          return postfix({ k: 'comp', e: first, v: vt.v, iter, as, cond, line: tl });
+        }
+        const items = [first];
+        while (is(',')) {
+          ++p; if (is(']')) break;
+          if (is('...')) { ++p; items.push({ k: 'spread', e: ternary(), line: tl }); }
+          else items.push(ternary());
+        }
+        want(']'); return postfix({ k: 'list', items, line: tl });
+      }
+      if (t.t === 'op' && t.v === '{') {
+        /** @type {any[]} */ const kv = [];
+        while (!is('}')) {
+          if (is('...')) { ++p; kv.push({ spread: true, e: ternary() }); if (!is('}')) want(','); continue; }
+          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || tl, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
+          if (BAD_KEYS.has(k.v)) throw spErr(k.line || tl, 'NO NAME ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
+        }
+        ++p; return postfix({ k: 'map', kv, line: tl });
+      }
+      if (t.t === 'id' && t.v === 'not') return { k: 'not', a: bin(PREC.and), line: tl }; // (looser than a comparison: not a == b is not (a == b))
       if (t.t === 'id') {
-        if (t.v === 'true' || t.v === 'false') return { k: 'lit', v: t.v === 'true' };
-        if (t.v === 'none') { return { k: 'lit', v: null }; }
-        if (is('(')) { // a function: one of FUNCS, or the script's own
-          ++p; const args = []; if (!is(')')) { args.push(ternary()); while (is(',')) { ++p; args.push(ternary()); } } want(')');
-          if (t.v.includes('.') || KEYWORDS.has(t.v)) throw spErr(t?.line || line, 'NO FUNCTION ' + t.v.toUpperCase());
-          if (t.v === 'call') { if (!args.length) throw spErr(t?.line || line, 'CALL WANTS A FUNCTION: call(f, ...)'); return postfix({ k: 'dcall', f: args[0], args: args.slice(1) }); }
-          if (ARR_FNS.has(t.v)) { if (args.length !== 2) throw spErr(t?.line || line, t.v.toUpperCase() + ' WANTS (LIST, FN)'); return postfix({ k: 'arrop', f: t.v, xs: args[0], fn: args[1] }); }
-          if (FUNCS.has(t.v)) return postfix({ k: 'fn', f: t.v, args });
-          return postfix({ k: 'call', f: t.v, args });
+        if (t.v === 'true' || t.v === 'false') return { k: 'lit', v: t.v === 'true', line: tl };
+        if (t.v === 'none') { return { k: 'lit', v: null, line: tl }; }
+        // single-parameter lambda: x => x * 2
+        if (!t.v.includes('.') && is('=>')) {
+          if (reserved(t)) throw spErr(tl, reserved(t));
+          ++p;
+          const body = ternary();
+          return postfix({ k: 'lambda', ps: [t.v], params: [{ name: t.v, type: null, default: null }], retType: null, body, line: tl });
+        }
+        if (is('(')) { // a function: one of FUNCS, or the script's own (or a local callable variable)
+          ++p; const { args, kw } = callArgs();
+          if (t.v.includes('.')) {
+            const parts = t.v.split('.');
+            const base = parts[0] === 'song' ? { k: 'read', path: parts.slice(1) }
+              : parts[0] === 'here' ? { k: 'read', path: parts.slice(1), here: true }
+              : KEYWORDS.has(parts[0]) ? (() => { throw spErr(tl, 'NO FUNCTION ' + t.v.toUpperCase()); })()
+              : { k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) };
+            return postfix(kw ? { k: 'dcall', f: base, args, kw, line: tl } : { k: 'dcall', f: base, args, line: tl });
+          }
+          if (KEYWORDS.has(t.v)) throw spErr(tl, 'NO FUNCTION ' + t.v.toUpperCase());
+          if (t.v === 'call') { if (!args.length) throw spErr(tl, 'CALL WANTS A FUNCTION: call(f, ...)'); return postfix(kw ? { k: 'dcall', f: args[0], args: args.slice(1), kw, line: tl } : { k: 'dcall', f: args[0], args: args.slice(1), line: tl }); }
+          if (ARR_FNS.has(t.v)) {
+            if (kw) throw spErr(tl, t.v.toUpperCase() + ' TAKES (LIST, FN)');
+            if (args.length === 1) return postfix({ k: 'arrop_part', f: t.v, fn: args[0], line: tl });
+            if (args.length !== 2) throw spErr(tl, t.v.toUpperCase() + ' WANTS (LIST, FN)');
+            return postfix({ k: 'arrop', f: t.v, xs: args[0], fn: args[1], line: tl });
+          }
+          if (FUNCS.has(t.v) && !kw) return postfix({ k: 'fn', f: t.v, args, line: tl });
+          if (FUNCS.has(t.v) && kw) throw spErr(tl, t.v.toUpperCase() + ' TAKES POSITIONAL ARGUMENTS');
+          return postfix(kw ? { k: 'call', f: t.v, args, kw, line: tl } : { k: 'call', f: t.v, args, line: tl });
         }
         // a name, or a read of the song (song.a.b, then [i] and .c)
         const parts = t.v.split('.');
         if (parts[0] === 'song') return postfix({ k: 'read', path: parts.slice(1) });
         if (parts[0] === 'here') { return postfix({ k: 'read', path: parts.slice(1), here: true }); }
-        if (KEYWORDS.has(parts[0])) throw spErr(t?.line || line, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
+        if (KEYWORDS.has(parts[0])) throw spErr(tl, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
         if (parts.length > 1) { return postfix({ k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) }); }
-        return postfix({ k: 'var', n: t.v });
+        return postfix({ k: 'var', n: t.v, line: tl });
       }
-      throw spErr(t?.line || line, 'WHAT IS ' + String(t.v) + '?');
+      throw spErr(tl, 'WHAT IS ' + String(t.v) + '?');
     }
     /** @param {number} min @returns {any} */
     function bin(min) {
@@ -288,7 +615,11 @@
       for (;;) {
         const t = peek(); if (!t || (t.t !== 'op' && t.t !== 'id')) break;
         const pr = /** @type {Record<string, number>} */ (PREC)[t.v]; if (pr == null || pr <= min) break;
-        ++p; a = { k: 'bin', o: t.v, a, b: bin(pr) };
+        ++p;
+        const b = bin(pr);
+        if (t.v === '|') a = makePipe(a, b, t.line || start || line);
+        else if (t.v === '..' || t.v === '..=') a = { k: 'range', a, b, inc: t.v === '..=', line: t.line || start || line };
+        else a = { k: 'bin', o: t.v, a, b };
       }
       if (start) a.line=start;
       return a;
@@ -309,6 +640,7 @@
       return a;
     }
     const e = ternary();
+    assertNoPartialArrOp(e, line);
     return { e, rest: tk.slice(p) };
   }
 
@@ -320,21 +652,35 @@
     /** @type {any[]} */ const root = [];
     /** @type {any[]} */ const stack = [{ body: root, kind: 'root', line: 0 }];
     /** @type {Record<string, any>} */ const defs = Object.create(null);
+    /** @type {Record<string, any>} */ const dsps = Object.create(null);
     /** @type {string[]} */ const uses = [];
+    /** @type {{ path: string, alias: string | null, line: number }[]} */ const imports = [];
+    let hasExport = false;
     /** @type {any} */ let raw = null; // (inside a block of another notation: its lines as written, to its END)
+    /** @type {any} */ let rawDsp = null; // (inside a dsp module definition: its raw body lines, to its END)
     try {
       for (let n = 0; n < lines.length; ++n) {
+        if (rawDsp) {
+          const ends = /^\s*end\s*(#.*)?$/.test(lines[n]);
+          if (ends && rawDsp.depth > 0) { --rawDsp.depth; rawDsp.lines.push({ line: n + 1, text: lines[n] }); continue; }
+          if (/^\s*(?:(?:if|repeat|for|while|def|dsp)\b|export\s+(?:def|dsp)\b|oversample\s+\S*\d)/.test(lines[n])) ++rawDsp.depth;
+          if (!ends) { rawDsp.lines.push({ line: n + 1, text: lines[n] }); continue; }
+          const rd = rawDsp; rawDsp = null;
+          dsps[rd.f] = { k: 'dsp', f: rd.f, ps: rd.ps, params: rd.params, retType: rd.retType, exported: rd.exported, lines: rd.lines, line: rd.line };
+          continue;
+        }
         if (raw) {
           const ends = /^\s*end\s*(#.*)?$/.test(lines[n]);
-          if (BLOCKS[raw.word].nests) { // (a block whose body is SPL itself, an EFFECT's: its own IF, REPEAT, FOR, WHILE and DEF end inside it)
+          if (BLOCKS[raw.word].nests) { // (a block whose body is SPL itself, an EFFECT's: its own IF, REPEAT, FOR, WHILE, DEF and DSP end inside it)
             if (ends && raw.depth > 0) { --raw.depth; raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
-            if (/^\s*(?:(?:if|repeat|for|while|def)\b|oversample\s+\S*\d)/.test(lines[n])) ++raw.depth;
+            if (/^\s*(?:(?:if|repeat|for|while|def|dsp)\b|export\s+(?:def|dsp)\b|oversample\s+\S*\d)/.test(lines[n])) ++raw.depth;
           }
           if (!ends) { raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
           const r = raw; raw = null; let made;
           const text = r.above.concat(r.lines.map((/** @type {{ text: string }} */ l) => l.text), [lines[n].replace(/\s+$/, '')]).join('\n');
-          try { made = BLOCKS[r.word].read(r.head, r.lines, r.line, text); } catch (e) { const x = /** @type {any} */ (e); if (!x.line) x.line = r.line; throw x; }
+          try { made = BLOCKS[r.word].read(r.head, r.lines, r.line, text, r.imports); } catch (e) { const x = /** @type {any} */ (e); if (!x.line) x.line = r.line; throw x; }
           if (!uses.includes(made.lib)) uses.push(made.lib);
+          if (!imports.some(x => x.path === made.lib && !x.alias)) imports.push({ path: made.lib, alias: null, line: r.line });
           for (const [f, ...args] of made.calls) r.body.push({ k: 'expr', line: r.line, e: { k: 'call', f, args: args.map(v => ({ k: 'fn', f: 'copy', args: [{ k: 'lit', v }] })) } });
           continue;
         }
@@ -362,7 +708,7 @@
         const name = (/** @type {any} */ t, /** @type {string} */ why) => { if (reserved(t)) throw spErr(line, reserved(t)); if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(line, why); return t.v; };
         const inLoop = () => stack.some(s => s.kind === 'loop'), inDef = () => stack.some(s => s.kind === 'def');
         if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
-          raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
+          raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, imports: imports.slice(), above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
         if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
         if (kw('elif')) {
           if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELIF WITHOUT IF');
@@ -377,6 +723,51 @@
         // a reserved word set as if it were a name: break = 1
         if (w.t === 'id' && KEYWORDS.has(w.v) && tk[1] && tk[1].t === 'op' && tk[1].v === '=') throw spErr(line, reserved(w));
         if (kw('let')) {
+          // List destructuring: let [a, b, ...rest] = expr
+          if (tk[1] && tk[1].t === 'op' && tk[1].v === '[') {
+            /** @type {(string | null)[]} */ const names = []; let restName = null, i = 2;
+            while (tk[i] && tk[i].v !== ']') {
+              if (tk[i].t === 'op' && tk[i].v === '...') {
+                ++i;
+                restName = name(tk[i], 'REST WANTS A NAME');
+                ++i;
+                if (tk[i] && tk[i].v === ',') ++i;
+                if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'REST ...NAME MUST BE LAST');
+                break;
+              }
+              if (tk[i].t === 'id' && tk[i].v === '_') names.push(null);
+              else names.push(name(tk[i], 'LET [...] WANTS NAMES'));
+              ++i;
+              if (tk[i] && tk[i].v === ',') ++i;
+              else if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'LET [A, B] = XS');
+            }
+            if (!tk[i]) throw spErr(line, 'LET [A, B] = XS');
+            ++i;
+            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'LET WANTS =');
+            const { e, rest: r } = ex(tk.slice(i + 1)); rest(r);
+            add({ k: 'let_list', names, rest: restName, e }); continue;
+          }
+          // Map destructuring: let { cutoff, res } = expr  (or { cutoff: c })
+          if (tk[1] && tk[1].t === 'op' && tk[1].v === '{') {
+            /** @type {{ key: string, name: string }[]} */ const fields = []; let i = 2;
+            while (tk[i] && tk[i].v !== '}') {
+              const kt = tk[i];
+              if (!kt || kt.t !== 'id' || kt.v.includes('.')) throw spErr(line, 'LET {A, B} = MAP');
+              if (BAD_KEYS.has(kt.v)) throw spErr(line, 'NO NAME ' + kt.v);
+              let bn = kt.v;
+              ++i;
+              if (tk[i]?.t === 'op' && tk[i].v === ':') { ++i; bn = name(tk[i], 'LET {A: NAME} = MAP'); ++i; }
+              else if (reserved(kt)) throw spErr(line, reserved(kt));
+              fields.push({ key: kt.v, name: bn });
+              if (tk[i] && tk[i].v === ',') ++i;
+              else if (!tk[i] || tk[i].v !== '}') throw spErr(line, 'LET {A, B} = MAP');
+            }
+            if (!tk[i]) throw spErr(line, 'LET {A, B} = MAP');
+            ++i;
+            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'LET WANTS =');
+            const { e, rest: r } = ex(tk.slice(i + 1)); rest(r);
+            add({ k: 'let_map', fields, e }); continue;
+          }
           if (tk[1] && tk[1].t === 'id' && KEYWORDS.has(tk[1].v)) throw spErr(line, reserved(tk[1]));
           if (!tk[1] || tk[1].t !== 'id' || KEYWORDS.has(tk[1].v) || tk[1].v.includes('.')) throw spErr(line, 'LET WANTS A NAME');
           if (!tk[2] || tk[2].v !== '=') throw spErr(line, 'LET WANTS =');
@@ -399,20 +790,68 @@
           const { e, rest: r } = ex(tk.slice(1)); rest(r);
           const s = add({ k: 'if', e, yes: [], no: [] }); stack.push({ body: s.yes, kind: 'if', node: s, what: 'IF', line }); continue;
         }
+        // export def / export dsp / contextual dsp name(...) ... end
+        if (kw('export') || (kw('dsp') && tk[1]?.t === 'id' && !tk[1].v.includes('.') && tk[2]?.v === '(')) {
+          const exported = kw('export');
+          if (exported) {
+            if (stack.length > 1) throw spErr(line, 'EXPORT GOES AT THE TOP');
+            hasExport = true;
+            if (!tk[1] || tk[1].t !== 'id' || (tk[1].v !== 'def' && tk[1].v !== 'dsp')) throw spErr(line, 'EXPORT DEF OR EXPORT DSP');
+          }
+          const isDsp = (exported ? tk[1].v : tk[0].v) === 'dsp';
+          const off = exported ? 2 : 1;
+          const f = name(tk[off], isDsp ? 'DSP WANTS A NAME' : 'DEF WANTS A NAME');
+          if (isDsp) {
+            if (stack.length > 1) throw spErr(line, 'A DSP MODULE IS MADE AT THE TOP');
+            if (dsps[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
+            if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'DSP F(IN, P=DEF)');
+            const parsedP = parseParams(tk, off + 2, line, true, true);
+            rest(tk.slice(parsedP.next));
+            rawDsp = { f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported, lines: [], line, depth: 0 };
+            continue;
+          }
+          if (defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
+          if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'DEF F(A, B)');
+          const parsedP = parseParams(tk, off + 2, line, true, true);
+          rest(tk.slice(parsedP.next));
+          const d = { k: 'def', f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported: true, body: [], line };
+          defs[f] = d; stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
+        }
         if (kw('def')) {
-          if (stack.length > 1) throw spErr(line, 'A FUNCTION IS MADE AT THE TOP, NOT INSIDE ANOTHER BLOCK');
-          const f = name(tk[1], 'DEF WANTS A NAME'); if (defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
+          const f = name(tk[1], 'DEF WANTS A NAME');
+          if (stack.length === 1 && defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
           if (!tk[2] || tk[2].v !== '(') throw spErr(line, 'DEF F(A, B)');
-          /** @type {string[]} */ const ps = []; let i = 3;
-          while (tk[i] && tk[i].v !== ')') { const pn = name(tk[i], 'A FUNCTION\'S INPUTS ARE NAMES'); if (ps.includes(pn)) throw spErr(line, pn.toUpperCase() + ' TWICE'); ps.push(pn); ++i; if (tk[i] && tk[i].v === ',') ++i; else if (!tk[i] || tk[i].v !== ')') throw spErr(line, 'DEF F(A, B)'); }
-          if (!tk[i]) throw spErr(line, 'DEF F(A, B)'); rest(tk.slice(i + 1));
-          const d = { k: 'def', f, ps, body: [], line }; defs[f] = d; stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
+          const parsedP = parseParams(tk, 3, line, true, true);
+          rest(tk.slice(parsedP.next));
+          const d = { k: 'def', f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported: false, body: [], line };
+          if (stack.length === 1) defs[f] = d;
+          else add(d); // nested def: lexical closure bound in enclosing scope!
+          stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
         }
         if (kw('return')) { if (!inDef()) throw spErr(line, 'RETURN OUTSIDE A FUNCTION'); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
-        if (kw('use')) { if (stack.length > 1) throw spErr(line, 'USE GOES AT THE TOP'); if (!tk[1] || tk[1].t !== 'str' || !/^[a-z0-9-]{1,32}$/.test(tk[1].v)) throw spErr(line, 'USE "A-LIBRARY"'); rest(tk.slice(2)); if (!uses.includes(tk[1].v)) uses.push(tk[1].v); continue; }
+        if (kw('use')) {
+          if (stack.length > 1) throw spErr(line, 'USE GOES AT THE TOP');
+          if (!tk[1] || tk[1].t !== 'str') throw spErr(line, 'USE "A-LIBRARY"');
+          const lp = tk[1].v;
+          if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp)) throw spErr(line, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
+          let alias = null;
+          if (tk[2]) {
+            if (tk[2].t !== 'id' || tk[2].v !== 'as') throw spErr(line, 'USE "LIB" OR USE "LIB" AS ALIAS');
+            alias = name(tk[3], 'AS WANTS A NAME');
+            rest(tk.slice(4));
+          }
+          if (!uses.includes(lp)) uses.push(lp);
+          imports.push({ path: lp, alias, line });
+          continue;
+        }
         if (kw('say') || kw('fail')) { const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: w.v, e }); continue; }
-        // a function called on a line of its own: f(1, 2)
-        if (w.t === 'id' && !w.v.includes('.') && !KEYWORDS.has(w.v) && tk[1] && tk[1].v === '(') { const { e, rest: r } = ex(tk); rest(r); add({ k: 'expr', e }); continue; }
+        // a function call or pipe expression on a line of its own: f(1, 2), eu.hits(16, 5), fns[0](v), x | f | g
+        const hasTopPipe = (() => { let d = 0; for (const t of tk) { if (t.t === 'op') { if ('([{'.includes(t.v)) d++; else if (')]}'.includes(t.v)) d--; else if (t.v === '|' && d === 0) return true; } } return false; })();
+        const hasTopEq = (() => { let d = 0; for (const t of tk) { if (t.t === 'op') { if ('([{'.includes(t.v)) d++; else if (')]}'.includes(t.v)) d--; else if (t.v === '=' && d === 0) return true; } } return false; })();
+        const isDottedCall = w.t === 'id' && tk[1] && (tk[1].v === '(' || tk[1].v === '[' || tk[1].t === 'dot') && !hasTopEq;
+        if ((w.t === 'id' && !w.v.includes('.') && !KEYWORDS.has(w.v) && tk[1] && tk[1].v === '(') || isDottedCall || (hasTopPipe && !hasTopEq) || (w.t === 'op' && w.v === '(' && !hasTopEq)) {
+          const { e, rest: r } = ex(tk); rest(r); add({ k: 'expr', e }); continue;
+        }
         if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
         // an assignment: x = 1; x[i] = 1; x.a.b = 1; x[i].a = 1 (a name, then its parts, then =)
         if (w.t === 'id' && !KEYWORDS.has(w.v.split('.')[0])) {
@@ -440,11 +879,12 @@
         }
         throw spErr(line, 'WHAT IS ' + String(w.v).toUpperCase() + '?');
       }
+      if (rawDsp) throw spErr(rawDsp.line, 'DSP WITHOUT END');
       if (raw) throw spErr(raw.line, raw.word.toUpperCase() + ' WITHOUT END');
       if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, s.what + ' WITHOUT END'); }
+      check(root, defs);
     } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0 }; }
-    check(root, defs);
-    return { ok: true, prog: root, defs, uses };
+    return { ok: true, prog: root, defs, dsps, uses, imports, hasExport };
   }
 
   // ---------------------------------------------------------------- the IR: the parse, checked and typed
@@ -456,30 +896,67 @@
   // time). On a def: `cs` and `cmd` of its body. The numeric subset (numeric(), below) is what a microcode back end can
   // take, a block's reader (BLOCKS: MANGLE) the seam where one plugs in; the rest is control code, the JS back end's.
   const NUM_FNS = new Set(Object.keys(NUMS).concat(['len', 'num', 'knobvalue', 'sum', 'randint', 'rand', 'index']));
-  const STR_FNS = new Set(['str', 'upper', 'lower', 'trim', 'join', 'type']);
+  const STR_FNS = new Set(['str', 'upper', 'lower', 'trim', 'join', 'type', 'format']);
+  /** @param {string | null | undefined} want @param {string | null | undefined} got */
+  const tyCompat = (want, got) => !want || want === 'any' || !got || got === 'dyn' || got === 'any' || want === got;
   /** @param {any[]} prog @param {Record<string, any>} defs */
   function check(prog, defs) {
-    /** @param {any} e @returns {Set<string> | null} the functions of the script's it calls */
-    function ex(e) {
+    /** @type {Map<string, any>} */ const sigs = new Map();
+    for (const f of Object.keys(defs)) sigs.set(f, defs[f]);
+    /** @param {any} e @param {any} [curDef] @returns {Set<string> | null} the functions of the script's it calls */
+    function ex(e, curDef) {
       /** @type {Set<string> | null} */ let cs = null;
       const add = (/** @type {Set<string> | null} */ s) => { if (s) { if (!cs) cs = new Set(); for (const x of s) cs.add(x); } };
-      const segs = (/** @type {any[]} */ path) => { for (const s of path) if (typeof s !== 'string') add(ex(s)); };
+      const segs = (/** @type {any[]} */ path) => { for (const s of path) if (typeof s !== 'string') add(ex(s, curDef)); };
+      const checkCallTypes = (/** @type {any} */ sig, /** @type {any[]} */ args, /** @type {[string, any][] | undefined} */ kw, /** @type {number} */ line) => {
+        if (!sig?.params) return;
+        for (let i = 0; i < args.length && i < sig.params.length; ++i) {
+          const p = sig.params[i], a = args[i];
+          if (p.type && !tyCompat(p.type, a.ty)) throw spErr(a.line || line, 'TYPE ERROR: ' + sig.f.toUpperCase() + '(' + p.name + ') EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(a.ty).toUpperCase());
+        }
+        if (kw) for (const [kn, av] of kw) {
+          const p = sig.params.find((/** @type {any} */ x) => x.name === kn);
+          if (p?.type && !tyCompat(p.type, av.ty)) throw spErr(av.line || line, 'TYPE ERROR: ' + sig.f.toUpperCase() + '(' + p.name + ') EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(av.ty).toUpperCase());
+        }
+      };
       switch (e.k) {
-        case 'lit': e.ty = typeof e.v === 'number' ? 'num' : typeof e.v === 'string' ? 'str' : typeof e.v === 'boolean' ? 'bool' : 'dyn'; break;
-        case 'var': e.ty = 'dyn'; break;
-        case 'neg': add(ex(e.a)); e.ty = 'num'; break;
-        case 'not': add(ex(e.a)); e.ty = 'bool'; break;
-        case 'list': for (const x of e.items) add(ex(x)); e.ty = 'list'; break;
-        case 'map': for (const kv of e.kv) add(ex(kv[1])); e.ty = 'map'; break;
+        case 'lit': e.ty = typeof e.v === 'number' ? 'num' : typeof e.v === 'string' ? 'str' : typeof e.v === 'boolean' ? 'bool' : e.v === null ? 'none' : 'dyn'; break;
+        case 'var': case 'pipe_ref': e.ty = 'dyn'; break;
+        case 'fstr': for (const x of e.parts) add(ex(x, curDef)); e.ty = 'str'; break;
+        case 'range': add(ex(e.a, curDef)); add(ex(e.b, curDef)); e.ty = 'list'; break;
+        case 'spread': add(ex(e.e, curDef)); e.ty = 'dyn'; break;
+        case 'neg': add(ex(e.a, curDef)); e.ty = 'num'; break;
+        case 'not': add(ex(e.a, curDef)); e.ty = 'bool'; break;
+        case 'list': for (const x of e.items) add(ex(x, curDef)); e.ty = 'list'; break;
+        case 'map': for (const kv of e.kv) add(ex(kv.spread ? kv.e : kv[1], curDef)); e.ty = 'map'; break;
+        case 'comp': add(ex(e.iter, curDef)); add(ex(e.e, curDef)); if (e.cond) add(ex(e.cond, curDef)); e.ty = 'list'; break;
+        case 'pipe_bind': add(ex(e.a, curDef)); add(ex(e.body, curDef)); e.ty = e.body.ty || 'dyn'; break;
+        case 'lambda':
+          if (e.params) for (const p of e.params) if (p.default) add(ex(p.default, curDef));
+          add(ex(e.body, e));
+          if (e.retType && !tyCompat(e.retType, e.body.ty)) throw spErr(e.body.line || e.line, 'TYPE ERROR: LAMBDA RETURNS ' + e.retType.toUpperCase() + ', GOT ' + String(e.body.ty).toUpperCase());
+          e.ty = 'fn'; break;
         case 'read': segs(e.path); e.ty = 'dyn'; break;
-        case 'get': add(ex(e.a)); segs(e.path); e.ty = 'dyn'; break;
-        case 'fn': for (const x of e.args) add(ex(x)); e.ty = NUM_FNS.has(e.f) ? 'num' : STR_FNS.has(e.f) ? 'str' : 'dyn'; break;
-        case 'call': for (const x of e.args) add(ex(x)); add(new Set([e.f])); e.ty = 'dyn'; break;
-        case 'dcall': add(ex(e.f)); for (const x of e.args) add(ex(x)); add(new Set(['*'])); e.ty = 'dyn'; break; // ('*': it may call any)
-        case 'arrop': add(ex(e.xs)); add(ex(e.fn)); add(new Set(['*'])); e.ty = e.f === 'any' || e.f === 'all' ? 'bool' : e.f === 'find' ? 'dyn' : 'list'; break;
-        case 'tern': add(ex(e.e)); add(ex(e.y)); add(ex(e.n)); e.ty = e.y.ty === e.n.ty ? e.y.ty : 'dyn'; break;
+        case 'get': add(ex(e.a, curDef)); segs(e.path); e.ty = 'dyn'; break;
+        case 'fn': for (const x of e.args) add(ex(x, curDef)); e.ty = NUM_FNS.has(e.f) ? 'num' : STR_FNS.has(e.f) ? 'str' : 'dyn'; break;
+        case 'call':
+          for (const x of e.args) add(ex(x, curDef));
+          if (e.kw) for (const kv of e.kw) add(ex(kv[1], curDef));
+          add(new Set([e.f]));
+          checkCallTypes(sigs.get(e.f), e.args, e.kw, e.line);
+          e.ty = 'dyn';
+          e.hintTy = sigs.get(e.f)?.retType || null;
+          break;
+        case 'dcall':
+          add(ex(e.f, curDef));
+          for (const x of e.args) add(ex(x, curDef));
+          if (e.kw) for (const kv of e.kw) add(ex(kv[1], curDef));
+          add(new Set(['*']));
+          e.ty = 'dyn'; break; // ('*': it may call any)
+        case 'arrop': add(ex(e.xs, curDef)); add(ex(e.fn, curDef)); add(new Set(['*'])); e.ty = e.f === 'any' || e.f === 'all' ? 'bool' : e.f === 'find' ? 'dyn' : 'list'; break;
+        case 'tern': add(ex(e.e, curDef)); add(ex(e.y, curDef)); add(ex(e.n, curDef)); e.ty = e.y.ty === e.n.ty ? e.y.ty : 'dyn'; break;
         case 'bin': {
-          add(ex(e.a)); add(ex(e.b)); const o = e.o;
+          add(ex(e.a, curDef)); add(ex(e.b, curDef)); const o = e.o;
           e.ty = o === '??' ? (e.a.ty === e.b.ty ? e.a.ty : 'dyn')
             : o === 'and' || o === 'or' || o === '==' || o === '!=' || o === '<' || o === '<=' || o === '>' || o === '>=' ? 'bool'
             : o !== '+' ? 'num' : e.a.ty === 'num' && e.b.ty === 'num' ? 'num' : e.a.ty === 'str' || e.b.ty === 'str' ? 'str' : 'dyn';
@@ -488,16 +965,56 @@
       }
       e.cs = cs ? [...cs] : null; return cs;
     }
-    /** a body's statements: what they call, whether they hold a command @param {any[]} body @param {string[] | null} lets (a loop's: the names its time round makes) */
-    function block(body, lets) {
+    /** check a def's param defaults and body @param {any} d */
+    function checkDef(d) {
+      /** @type {Set<string>} */ const dcs = new Set();
+      let dcmd = false;
+      if (d.params) for (const p of d.params) if (p.default) {
+        const r = ex(p.default, d);
+        if (r) for (const x of r) dcs.add(x);
+        if (p.type && !tyCompat(p.type, p.default.ty)) throw spErr(p.default.line || d.line, 'TYPE ERROR: DEFAULT FOR ' + p.name.toUpperCase() + ' EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(p.default.ty).toUpperCase());
+      }
+      const r = block(d.body, null, d);
+      for (const x of r.cs) dcs.add(x);
+      if (r.cmd) dcmd = true;
+      d.cs = dcs.size ? [...dcs] : null; d.cmd = dcmd;
+      return { cs: dcs, cmd: dcmd };
+    }
+    /** a body's statements: what they call, whether they hold a command @param {any[]} body @param {string[] | null} lets (a loop's: the names its time round makes) @param {any} [curDef] */
+    function block(body, lets, curDef) {
       /** @type {Set<string>} */ const cs = new Set(); let cmd = false;
       for (const s of body) {
         /** @type {Set<string>} */ const mine = new Set(); let c = false;
-        const e1 = (/** @type {any} */ e) => { if (e) { const r = ex(e); if (r) for (const x of r) mine.add(x); } };
-        const b1 = (/** @type {any[]} */ b, /** @type {string[] | null} */ l) => { const r = block(b, l); for (const x of r.cs) mine.add(x); if (r.cmd) c = true; };
+        const e1 = (/** @type {any} */ e) => { if (e) { const r = ex(e, curDef); if (r) for (const x of r) mine.add(x); } };
+        const b1 = (/** @type {any[]} */ b, /** @type {string[] | null} */ l) => { const r = block(b, l, curDef); for (const x of r.cs) mine.add(x); if (r.cmd) c = true; };
         switch (s.k) {
           case 'let': e1(s.e); if (lets && !lets.includes(s.n)) lets.push(s.n); break;
-          case 'set': case 'say': case 'fail': case 'expr': case 'return': e1(s.e); break;
+          case 'let_list':
+            e1(s.e);
+            if (lets) {
+              for (const nm of s.names) if (nm && !lets.includes(nm)) lets.push(nm);
+              if (s.rest && !lets.includes(s.rest)) lets.push(s.rest);
+            }
+            break;
+          case 'let_map':
+            e1(s.e);
+            if (lets) for (const fd of s.fields) if (!lets.includes(fd.name)) lets.push(fd.name);
+            break;
+          case 'def': {
+            if (lets && !lets.includes(s.f)) lets.push(s.f);
+            const r = checkDef(s);
+            for (const x of r.cs) mine.add(x);
+            if (r.cmd) c = true;
+            break;
+          }
+          case 'return':
+            e1(s.e);
+            if (curDef?.retType) {
+              const got = s.e ? s.e.ty : 'none';
+              if (!tyCompat(curDef.retType, got)) throw spErr(s.line, 'TYPE ERROR: ' + (curDef.f || 'LAMBDA').toUpperCase() + ' RETURNS ' + curDef.retType.toUpperCase() + ', GOT ' + String(got).toUpperCase());
+            }
+            break;
+          case 'set': case 'say': case 'fail': case 'expr': e1(s.e); break;
           case 'put': e1(s.a); for (const g of s.path) if (typeof g !== 'string') e1(g); e1(s.e); break;
           case 'if': e1(s.e); b1(s.yes, lets); b1(s.no, lets); break;
           case 'repeat': case 'for': case 'while': e1(s.e); s.lets = []; b1(s.body, s.lets); break;
@@ -508,8 +1025,8 @@
       }
       return { cs, cmd };
     }
-    block(prog, null);
-    for (const f of Object.keys(defs)) { const d = defs[f], r = block(d.body, null); d.cs = r.cs.size ? [...r.cs] : null; d.cmd = r.cmd; }
+    block(prog, null, null);
+    for (const f of Object.keys(defs)) checkDef(defs[f]);
   }
 
   /** the numeric subset: what a microcode back end can take (numbers, names, arithmetic, comparisons, the functions
@@ -549,45 +1066,198 @@
     if (isList(v) && isNum(k) && k < 0) k = v.length + k;
     return hasOwn.call(v, k) ? v[k] : null;
   };
+  /** display name stripping internal library prefix */
+  const dispName = (/** @type {string} */ f) => { const i = f.lastIndexOf('::'); return i >= 0 ? f.slice(i + 2) : f; };
+  /** check if an AST body contains any closure (nested def or lambda) @param {any} node @returns {boolean} */
+  function hasClosure(node) {
+    if (!node || typeof node !== 'object') return false;
+    if (Array.isArray(node)) return node.some(hasClosure);
+    if (node.k === 'lambda' || node.k === 'def') return true;
+    for (const k of Object.keys(node)) {
+      if (k === 'line' || k === 'ty' || k === 'hintTy' || k === 'cs' || k === 'lets') continue;
+      if (hasClosure(node[k])) return true;
+    }
+    return false;
+  }
+  /** collect local variable/def names declared within a body (without crossing into nested def/lambda) @param {any[]} body @param {Set<string>} [out] */
+  function collectLocals(body, out = new Set()) {
+    for (const s of body) {
+      if (!s) continue;
+      if (s.k === 'let') out.add(s.n);
+      else if (s.k === 'let_list') { for (const n of s.names) if (n) out.add(n); if (s.rest) out.add(s.rest); }
+      else if (s.k === 'let_map') { for (const fd of s.fields) out.add(fd.name); }
+      else if (s.k === 'def') out.add(s.f);
+      else if (s.k === 'if') { collectLocals(s.yes, out); collectLocals(s.no, out); }
+      else if (s.k === 'repeat' || s.k === 'for' || s.k === 'while') collectLocals(s.body, out);
+    }
+    return out;
+  }
+  /** build final argument array for a callable given positional + optional keyword args */
+  function resolveCallArgs(/** @type {number} */ L, /** @type {string} */ label, /** @type {string[]} */ ps, /** @type {number} */ minArity, /** @type {any[]} */ pos, /** @type {[string, any][] | null | undefined} */ kw) {
+    if (pos.length > ps.length) throw spErr(L, label.toUpperCase() + ' TAKES ' + ps.length + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+    const out = new Array(ps.length).fill(U);
+    for (let i = 0; i < pos.length; ++i) out[i] = pos[i];
+    if (kw) {
+      for (let i = 0; i < kw.length; ++i) {
+        const [kn, kv] = kw[i], idx = ps.indexOf(kn);
+        if (idx < 0) throw spErr(L, label.toUpperCase() + ' HAS NO ARGUMENT ' + kn.toUpperCase());
+        if (out[idx] !== U) throw spErr(L, label.toUpperCase() + ' GOT ' + kn.toUpperCase() + ' TWICE');
+        out[idx] = kv;
+      }
+    }
+    for (let i = 0; i < ps.length; ++i) {
+      if (out[i] === U && i < minArity) {
+        throw spErr(L, label.toUpperCase() + ' TAKES ' + (minArity === ps.length ? ps.length : minArity + '..' + ps.length) + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+      }
+    }
+    return out;
+  }
+  /** capture SPL call stack once at the innermost error site */
+  function capErr(/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ fnName, /** @type {string} */ file, /** @type {number} */ line) {
+    if (er && typeof er === 'object' && !er.splFrames) {
+      const frames = [{ fn: fnName, file: file || R.file || '<script>', line: er.line || line || R.l || 0 }];
+      const st = R.stack || [];
+      for (let i = st.length - 1; i >= 0; --i) {
+        const cur = st[i], prev = i > 0 ? st[i - 1] : null;
+        frames.push({ fn: prev ? prev.fn : '<top>', file: prev ? prev.file : (R.file || '<script>'), line: cur.callLine || 0 });
+      }
+      er.splFrames = frames;
+    }
+    return er;
+  }
+  /** format captured SPL call frames */
+  function fmtStack(/** @type {any[]} */ frames) {
+    return frames.map(fr => '  at ' + fr.fn + ' (' + fr.file + ':' + fr.line + ')').join('\n');
+  }
   /** @param {number} L @param {string} o */ const want = (L, o) => spErr(L, o + ' WANTS NUMBERS');
   // what the written functions call: the operators, the checks, the commands (each given its line)
   /** @type {Record<string, any>} */
   const H = {
-    U, part, copy, show, cap, NUMS, MORE, err: spErr,
+    U, part, copy, show, cap, NUMS, MORE, err: spErr, mkFn, capErr,
     fail: (/** @type {number} */ line, /** @type {string} */ message) => Object.assign(spErr(line, message), { explicit: true }),
+    rng: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b, /** @type {boolean} */ inc) => {
+      if (!isNum(a) || !isNum(b)) throw spErr(L, 'RANGE WANTS NUMBERS');
+      const o = [];
+      for (let i = a; inc ? i <= b : i < b; ++i) {
+        if (o.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+        o.push(i);
+      }
+      return o;
+    },
+    fstr: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
+      let s = '';
+      for (let i = 0; i < parts.length; ++i) s += show(parts[i]);
+      if (s.length > MAX_LEN) throw spErr(L, 'A STRING OF ' + MAX_LEN + ' AT MOST');
+      return s;
+    },
+    spreadList: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
+      const out = [];
+      for (let i = 0; i < parts.length; ++i) {
+        const p = parts[i];
+        if (p && p.sp) {
+          if (!isList(p.v)) throw spErr(L, 'SPREAD ... WANTS A LIST');
+          for (let j = 0; j < p.v.length; ++j) {
+            if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+            out.push(p.v[j]);
+          }
+        } else {
+          if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+          out.push(p.v);
+        }
+      }
+      return out;
+    },
+    spreadMap: (/** @type {number} */ L, /** @type {any[]} */ entries) => {
+      /** @type {Record<string, any>} */ const o = {};
+      for (let i = 0; i < entries.length; ++i) {
+        const e = entries[i];
+        if (e.sp) {
+          if (!isMap(e.v)) throw spErr(L, 'MAP SPREAD ... WANTS A MAP');
+          for (const k of Object.keys(e.v)) if (!BAD_KEYS.has(k)) o[k] = e.v[k];
+        } else {
+          o[e.k] = e.v;
+        }
+      }
+      return o;
+    },
+    destrList: (/** @type {number} */ L, /** @type {any} */ val) => {
+      if (!isList(val)) throw spErr(L, 'DESTRUCTURING [...] WANTS A LIST');
+      return val;
+    },
+    destrMap: (/** @type {number} */ L, /** @type {any} */ val) => {
+      if (!isMap(val)) throw spErr(L, 'DESTRUCTURING {...} WANTS A MAP');
+      return val;
+    },
     // (a name that is no variable but a function's: the function, as its name, for call() / map() / filter())
-    nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n) => { if (R.defs[n] || n in MORE || n in NUMS) return n; throw spErr(L, 'NO NAME ' + n.toUpperCase()); },
-    // call(f, ...): the function named f (a script's or a library's), checked as a call by name is; one that may wait
-    // on a command is refused, as a call made by name at run time cannot be awaited where it was not foreseen
-    dc: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ f, /** @type {any[]} */ a) => {
+    nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n, /** @type {Record<string, string> | null} */ env) => {
+      if (env && hasOwn.call(env, n)) return env[n];
+      if (R.defs[n] || n in MORE || n in NUMS) return n;
+      throw spErr(L, 'NO NAME ' + n.toUpperCase());
+    },
+    callDef: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ pos, /** @type {[string, any][] | null} */ kw) => {
+      const d = R.defs[f];
+      if (!d || R.N[f] === undefined) throw spErr(L, 'NO FUNCTION ' + dispName(f).toUpperCase());
+      const minA = R.MIN[f] ?? d.ps.length;
+      if (!kw && pos.length === d.ps.length) return R.F[f](R, L, ...pos);
+      const args = resolveCallArgs(L, dispName(f), d.ps, minA, pos, kw);
+      return R.F[f](R, L, ...args);
+    },
+    // call(f, ...) and direct call f(...): supports both closure functions AND string function names
+    dc: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ f, /** @type {any[]} */ a, /** @type {[string, any][] | null} */ kw) => {
+      if (typeof f === 'function') {
+        const m = CLOSURES.get(f);
+        if (!m) throw spErr(L, 'CALL WANTS A FUNCTION');
+        if (m.async) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + m.name.toUpperCase());
+        const args = (!kw && a.length === m.ps.length) ? a : resolveCallArgs(L, m.name, m.ps, m.minArity, a, kw);
+        return f(R, L, ...args);
+      }
       if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, 'CALL WANTS A FUNCTION\'S NAME, NOT ' + show(f).slice(0, 40).toUpperCase());
-      if (R.N[f] !== a.length) H.bad(R, L, f, a.length);
-      if (R.W[f]) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
-      return R.F[f](R, L, ...a);
+      if (R.W[f]) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + dispName(f).toUpperCase());
+      const d = R.defs[f], minA = R.MIN[f] ?? R.N[f];
+      const args = (!kw && a.length === R.N[f]) ? a : resolveCallArgs(L, dispName(f), d.ps, minA, a, kw);
+      return R.F[f](R, L, ...args);
     },
     arrOp: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ op, /** @type {any} */ xs, /** @type {any} */ f) => {
       if (!isList(xs)) throw spErr(L, op.toUpperCase() + ' WANTS A LIST');
-      if (typeof f !== 'string') throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
       let fn;
       let arity = 1;
-      if (R.N[f] !== undefined) {
-        if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + f.toUpperCase());
-        fn = R.F[f];
-        arity = R.N[f];
-      } else if (f in MORE) {
-        const bf = /** @type {any} */ (MORE)[f];
-        fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => bf(_L, x);
-      } else if (f in NUMS) {
-        const nf = NUMS[f];
-        fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => nf(x);
+      if (typeof f === 'function') {
+        const m = CLOSURES.get(f);
+        if (!m) throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION');
+        if (m.async) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + m.name.toUpperCase());
+        arity = m.ps.length;
+        fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
+          const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
+          const args = pos.length < m.ps.length ? pos.concat(new Array(m.ps.length - pos.length).fill(U)) : pos;
+          return f(_R, _L, ...args);
+        };
+      } else if (typeof f === 'string') {
+        if (R.N[f] !== undefined) {
+          if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + dispName(f).toUpperCase());
+          const d = R.defs[f];
+          arity = R.N[f];
+          fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
+            const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
+            const args = pos.length < d.ps.length ? pos.concat(new Array(d.ps.length - pos.length).fill(U)) : pos;
+            return R.F[f](_R, _L, ...args);
+          };
+        } else if (f in MORE) {
+          const bf = /** @type {any} */ (MORE)[f];
+          fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => bf(_L, x);
+        } else if (f in NUMS) {
+          const nf = NUMS[f];
+          fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => nf(x);
+        } else {
+          throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+        }
       } else {
         throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
       }
-      if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, ...(arity > 1 ? [i] : [])));
-      if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : [])));
-      if (op === 'find') { const r = xs.find((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : []))); return r === undefined ? null : r; }
-      if (op === 'any') return xs.some((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : [])));
-      return xs.every((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, ...(arity > 1 ? [i] : [])));
+      if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, i));
+      if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
+      if (op === 'find') { const r = xs.find((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i)); return r === undefined ? null : r; }
+      if (op === 'any') return xs.some((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
+      return xs.every((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
     },
     too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
@@ -633,7 +1303,7 @@
       if (!isMap(x)) throw spErr(L, 'ONLY A LIST OR A MAP HAS PARTS TO SET');
       return String(k);
     },
-    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f]; throw k === undefined ? spErr(L, 'NO FUNCTION ' + f.toUpperCase()) : spErr(L, f.toUpperCase() + ' TAKES ' + k + ', GOT ' + n + '. Try ' + f + '(' + R.defs[f].ps.join(', ') + ')'); },
+    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f], dn = dispName(f); throw k === undefined ? spErr(L, 'NO FUNCTION ' + dn.toUpperCase()) : spErr(L, dn.toUpperCase() + ' TAKES ' + k + ', GOT ' + n + '. Try ' + dn + '(' + R.defs[f].ps.join(', ') + ')'); },
     deep: (/** @type {number} */ L) => spErr(L, 'CALLS ' + MAX_DEPTH + ' DEEP AT MOST'),
     // a library's function that failed says where in the library, and the error is the call's line
     // (an error of JavaScript's own, not SPL's, is given the line the run was at)
@@ -663,24 +1333,83 @@
   /**
    * A body as a JavaScript function's source.
    * @param {any[]} body
-   * @param {{ top: boolean, ps: string[], lib: string | null, again: boolean, waits: (f: string) => boolean, async: boolean, origins?: boolean }} o
+   * @param {{ top: boolean, ps: string[], params?: any[], fnName?: string, file?: string | null, lib: string | null, env?: Record<string, string> | null, ns?: Record<string, any> | null, again: boolean, waits: (f: string) => boolean, async: boolean, origins?: boolean }} o
    */
   function writeJs(body, o) {
     const names = new Set(o.ps), temps = /** @type {string[]} */ ([]), K = /** @type {any[]} */ ([]); let uid = 0;
+    const localNames = collectLocals(body);
+    for (const p of o.ps) localNames.add(p);
+    const fnName = o.fnName || (o.top ? '<top>' : '<fn>');
+    const fileLabel = o.file || o.lib || null;
+    const envK = o.env ? K.push(o.env) - 1 : -1;
     // a value written as it is (a block's values, lists and maps among them, are constants: K)
     const lit = (/** @type {any} */ v) => typeof v === 'number' && Number.isFinite(v) ? '(' + String(v) + ')' : typeof v === 'string' ? Q(v) : v === true ? 'true' : v === false ? 'false' : v == null ? 'null' : 'K[' + (K.push(v) - 1) + ']';
     const T = () => { const t = '$t' + temps.length; temps.push(t); return t; };
-    const V = (/** @type {string} */ n) => { names.add(n); return 'v_' + n; };
+    /** @type {Map<string, string>} */ const shadow = new Map();
+    const V = (/** @type {string} */ n) => { const sh = shadow.get(n); if (sh) return sh; names.add(n); return 'v_' + n; };
+    const envExpr = envK >= 0 ? 'K[' + envK + ']' : 'null';
+    const emitKw = (/** @type {[string, any][] | null | undefined} */ kw, /** @type {number} */ L) => kw && kw.length ? '[' + kw.map(([k, v]) => '[' + Q(k) + ', ' + ex(v, L) + ']').join(', ') + ']' : 'null';
     /** an expression @param {any} e @param {number} L @param {boolean} [bare] (a read only measured: len, type; not copied) @returns {string} */
     function ex(e, L, bare) {
       L=e.line || L;
       switch (e.k) {
         case 'lit': return lit(e.v);
-        case 'var': { const x = V(e.n); return '(' + x + ' === U ? nn(R, ' + L + ', ' + Q(e.n) + ') : ' + x + ')'; }
+        case 'pipe_ref': return '$pv_' + (pipeStack.length ? pipeStack[pipeStack.length - 1] : 0);
+        case 'pipe_bind': {
+          const id = ++uid; pipeStack.push(id);
+          const rhs = ex(e.body, L);
+          pipeStack.pop();
+          return '((() => { const $pv_' + id + ' = ' + ex(e.a, L) + '; return ' + rhs + '; })())';
+        }
+        case 'var': {
+          if (o.ns && hasOwn.call(o.ns, e.n) && !localNames.has(e.n)) return lit(o.ns[e.n]);
+          const x = V(e.n);
+          return '(' + x + ' === U ? nn(R, ' + L + ', ' + Q(e.n) + ', ' + envExpr + ') : ' + x + ')';
+        }
+        case 'fstr': return 'fstr(' + L + ', [' + e.parts.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
+        case 'range': return 'rng(' + L + ', ' + ex(e.a, L) + ', ' + ex(e.b, L) + ', ' + (!!e.inc) + ')';
         case 'neg': return e.a.ty === 'num' ? '(-' + ex(e.a, L) + ')' : 'neg(' + L + ', ' + ex(e.a, L) + ')';
         case 'not': return '(!' + ex(e.a, L) + ')';
-        case 'list': { const els = e.items.map((/** @type {any} */ x) => ex(x, L)); return els.length <= 64 ? '[' + els.join(', ') + ']' : 'cap(' + L + ', [' + els.join(', ') + '])'; }
-        case 'map': { const bodyMap = '{' + e.kv.map((/** @type {any} */ kv) => Q(kv[0]) + ': ' + ex(kv[1], L)).join(', ') + '}'; return o.origins ? 'R.mapAt(' + L + ', ' + bodyMap + ')' : '(' + bodyMap + ')'; }
+        case 'list': {
+          const hasSp = e.items.some((/** @type {any} */ x) => x.k === 'spread');
+          if (hasSp) return 'spreadList(' + L + ', [' + e.items.map((/** @type {any} */ x) => x.k === 'spread' ? '{sp:1,v:' + ex(x.e, L) + '}' : '{sp:0,v:' + ex(x, L) + '}').join(', ') + '])';
+          const els = e.items.map((/** @type {any} */ x) => ex(x, L)); return els.length <= 64 ? '[' + els.join(', ') + ']' : 'cap(' + L + ', [' + els.join(', ') + '])';
+        }
+        case 'map': {
+          const hasSp = e.kv.some((/** @type {any} */ kv) => kv.spread);
+          if (hasSp) {
+            const ents = e.kv.map((/** @type {any} */ kv) => kv.spread ? '{sp:1,v:' + ex(kv.e, L) + '}' : '{sp:0,k:' + Q(kv[0]) + ',v:' + ex(kv[1], L) + '}').join(', ');
+            const exprMap = 'spreadMap(' + L + ', [' + ents + '])';
+            return o.origins ? 'R.mapAt(' + L + ', ' + exprMap + ')' : exprMap;
+          }
+          const bodyMap = '{' + e.kv.map((/** @type {any} */ kv) => Q(kv[0]) + ': ' + ex(kv[1], L)).join(', ') + '}'; return o.origins ? 'R.mapAt(' + L + ', ' + bodyMap + ')' : '(' + bodyMap + ')';
+        }
+        case 'comp': {
+          const id = ++uid, saveV = shadow.get(e.v), saveA = e.as ? shadow.get(e.as) : undefined;
+          const iterCode = e.iter.k === 'range'
+            ? 'const $ca' + id + ' = ' + ex(e.iter.a, L) + ', $cb' + id + ' = ' + ex(e.iter.b, L) + '; for (let $ci' + id + ' = $ca' + id + '; ' + (e.iter.inc ? '$ci' + id + ' <= $cb' + id : '$ci' + id + ' < $cb' + id) + '; ++$ci' + id + ') { const $cv' + id + ' = $ci' + id + '; const $cx' + id + ' = $out' + id + '.length;'
+            : 'const $cs' + id + ' = items(' + L + ', ' + ex(e.iter, L) + '); for (let $ci' + id + ' = 0; $ci' + id + ' < $cs' + id + '.length; ++$ci' + id + ') { const $cv' + id + ' = $cs' + id + '[$ci' + id + ']; const $cx' + id + ' = $ci' + id + ';';
+          shadow.set(e.v, '$cv' + id);
+          if (e.as) shadow.set(e.as, '$cx' + id);
+          const condCode = e.cond ? 'if (' + ex(e.cond, L) + ') ' : '';
+          const valCode = ex(e.e, L);
+          if (saveV === undefined) shadow.delete(e.v); else shadow.set(e.v, saveV);
+          if (e.as) { if (saveA === undefined) shadow.delete(e.as); else shadow.set(e.as, saveA); }
+          return '(() => { const $out' + id + ' = []; ' + iterCode + ' if (++R.s > R.m) throw too(R, ' + L + '); ' + condCode + '{ if ($out' + id + '.length >= ' + MAX_LEN + ') throw err(' + L + ', "A LIST OF ' + MAX_LEN + ' AT MOST"); $out' + id + '.push(' + valCode + '); } } return $out' + id + '; })()';
+        }
+        case 'lambda': {
+          const id = ++uid, ps = /** @type {string[]} */ (e.ps || []), params = e.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
+          const minA = params.filter((/** @type {any} */ p) => !p.default).length;
+          const savedShadow = new Map(shadow);
+          const savedLocals = new Set(localNames);
+          const paramVars = ps.map((p, idx) => { const v = '$lp' + id + '_' + idx; shadow.set(p, v); localNames.add(p); return v; });
+          const defCode = params.map((/** @type {any} */ p, /** @type {number} */ idx) => p.default ? 'if (' + paramVars[idx] + ' === U) ' + paramVars[idx] + ' = ' + ex(p.default, L) + ';' : '').filter(Boolean).join(' ');
+          const bCode = ex(e.body, L);
+          shadow.clear(); for (const [k, v] of savedShadow) shadow.set(k, v);
+          localNames.clear(); for (const k of savedLocals) localNames.add(k);
+          const meta = '{name:"<lambda>",ps:' + Q(ps) + ',minArity:' + minA + ',async:false}';
+          return 'mkFn(function (R, L' + paramVars.map(v => ', ' + v).join('') + ') { if (++R.d > ' + MAX_DEPTH + ') throw deep(L); R.stack.push({fn:"<lambda>",file:' + Q(fileLabel || '') + ',callLine:L}); try { ' + defCode + ' return ' + bCode + '; } catch (x) { throw capErr(R, x, "<lambda>", ' + Q(fileLabel || '') + ', ' + L + '); } finally { R.stack.pop(); --R.d; } }, ' + meta + ')';
+        }
         case 'read': case 'get': {
           const base = e.k === 'get' ? ex(e.a, L) : 'read(R, ' + !!e.here + ')', fin = e.k === 'read' && !bare ? 'copy' : '';
           if (!e.path.length) return fin + '(' + base + ')';
@@ -700,10 +1429,23 @@
           return 'MORE.' + e.f + '(' + [String(L)].concat(a).join(', ') + ')';
         }
         case 'call': {
-          const f = Q(e.f), a = e.args.map((/** @type {any} */ x) => ex(x, L));
-          return '(R.N[' + f + '] === ' + a.length + ' || bad(R, ' + L + ', ' + f + ', ' + a.length + '), ' + (o.waits(e.f) ? 'await ' : '') + 'R.F[' + f + '](' + ['R', String(L)].concat(a).join(', ') + '))';
+          const key = o.env && hasOwn.call(o.env, e.f) ? o.env[e.f] : e.f;
+          const fq = Q(key), a = e.args.map((/** @type {any} */ x) => ex(x, L));
+          const kwStr = emitKw(e.kw, L);
+          const awaitStr = o.waits(key) ? 'await ' : '';
+          if (localNames.has(e.f)) {
+            const lv = V(e.f);
+            return '(' + lv + ' !== U ? dc(R, ' + L + ', ' + lv + ', [' + a.join(', ') + '], ' + kwStr + ') : ' + awaitStr + 'callDef(R, ' + L + ', ' + fq + ', [' + a.join(', ') + '], ' + kwStr + '))';
+          }
+          if (o.ns && hasOwn.call(o.ns, e.f)) {
+            return 'dc(R, ' + L + ', ' + lit(o.ns[e.f]) + ', [' + a.join(', ') + '], ' + kwStr + ')';
+          }
+          if (!e.kw && !awaitStr) {
+            return '((R.N[' + fq + '] === ' + a.length + ' && (R.MIN[' + fq + '] === undefined || ' + a.length + ' >= R.MIN[' + fq + '])) ? R.F[' + fq + '](' + ['R', String(L)].concat(a).join(', ') + ') : callDef(R, ' + L + ', ' + fq + ', [' + a.join(', ') + '], null))';
+          }
+          return '(' + awaitStr + 'callDef(R, ' + L + ', ' + fq + ', [' + a.join(', ') + '], ' + kwStr + '))';
         }
-        case 'dcall': return 'dc(R, ' + L + ', ' + ex(e.f, L) + ', [' + e.args.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '])';
+        case 'dcall': return 'dc(R, ' + L + ', ' + ex(e.f, L) + ', [' + e.args.map((/** @type {any} */ x) => ex(x, L)).join(', ') + '], ' + emitKw(e.kw, L) + ')';
         case 'arrop': return 'arrOp(R, ' + L + ', ' + Q(e.f) + ', ' + ex(e.xs, L) + ', ' + ex(e.fn, L) + ')';
         case 'tern': return '(' + ex(e.e, L) + ' ? ' + ex(e.y, L) + ' : ' + ex(e.n, L) + ')';
         case 'bin': {
@@ -719,16 +1461,68 @@
       }
       return '(() => { throw err(' + L + ', "WHAT IS THIS?"); })()';
     }
+    /** @type {number[]} */ const pipeStack = [];
     /** the names a loop's time round makes, put back as they were before it @param {string[]} lets @param {string} id */
     const resets = (lets, id) => lets.map((n, j) => 'if ($h' + id + '_' + j + ') ' + V(n) + ' = U;').join(' ');
     /** statements @param {any[]} body @returns {string} */
     function sts(body) { return body.map(st).join('\n'); }
     /** @param {any} s @returns {string} */
     function st(s) {
-      const L = s.line, step = 'R.l = ' + L + '; if (++R.s > R.m) throw too(R, ' + L + ');';
+      const L = s.line, step = 'R.l = ' + L + ';' + (fileLabel ? ' R.f = ' + Q(fileLabel) + ';' : '') + ' if (++R.s > R.m) throw too(R, ' + L + ');';
       const E = () => ex(s.e, L);
       switch (s.k) {
         case 'let': return step + (o.again ? '' : ' if (' + V(s.n) + ' !== U) throw err(' + L + ', ' + Q(s.n.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');') + ' ' + V(s.n) + ' = ' + E() + ';';
+        case 'let_list': {
+          const id = ++uid;
+          const linesOut = [step + ' { const $dl' + id + ' = destrList(' + L + ', ' + E() + ');'];
+          s.names.forEach((/** @type {string | null} */ nm, /** @type {number} */ idx) => {
+            if (!nm) return;
+            if (!o.again) linesOut.push('if (' + V(nm) + ' !== U) throw err(' + L + ', ' + Q(nm.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            linesOut.push(V(nm) + ' = ' + idx + ' < $dl' + id + '.length ? ($dl' + id + '[' + idx + '] === undefined ? null : $dl' + id + '[' + idx + ']) : null;');
+          });
+          if (s.rest) {
+            if (!o.again) linesOut.push('if (' + V(s.rest) + ' !== U) throw err(' + L + ', ' + Q(s.rest.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            linesOut.push(V(s.rest) + ' = $dl' + id + '.slice(' + s.names.length + ');');
+          }
+          linesOut.push('}');
+          return linesOut.join(' ');
+        }
+        case 'let_map': {
+          const id = ++uid;
+          const linesOut = [step + ' { const $dm' + id + ' = destrMap(' + L + ', ' + E() + ');'];
+          for (const fd of s.fields) {
+            if (!o.again) linesOut.push('if (' + V(fd.name) + ' !== U) throw err(' + L + ', ' + Q(fd.name.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            linesOut.push(V(fd.name) + ' = part($dm' + id + ', ' + Q(fd.key) + ', ' + L + ');');
+          }
+          linesOut.push('}');
+          return linesOut.join(' ');
+        }
+        case 'def': {
+          // nested def compiled directly inside JS lexical scope -> real closure!
+          const id = ++uid, ps = /** @type {string[]} */ (s.ps), params = s.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
+          const minA = params.filter((/** @type {any} */ p) => !p.default).length;
+          // Share outer variables via JS closure! Only shadow inner's own params + inner's own locals.
+          const innerLocals = collectLocals(s.body);
+          for (const p of ps) innerLocals.add(p);
+          const savedShadow = new Map(shadow);
+          const savedLocals = new Set(localNames);
+          const savedNames = new Set(names);
+          // Temporarily capture inner locals as fresh shadow names while leaving outer names intact!
+          for (const n of innerLocals) { localNames.add(n); shadow.set(n, '$fn' + id + '_' + n); }
+          const innerTempsStart = temps.length;
+          const defPro = params.map((/** @type {any} */ p) => p.default ? 'if (' + shadow.get(p.name) + ' === U) ' + shadow.get(p.name) + ' = ' + ex(p.default, s.line) + ';' : '').filter(Boolean).join('\n');
+          const innerSts = sts(s.body);
+          const innerTemps = temps.splice(innerTempsStart);
+          const innerLocalDecls = [...innerLocals].filter(n => !ps.includes(n)).map(n => 'let ' + shadow.get(n) + ' = U;').join(' ');
+          const innerParamList = ps.map(p => shadow.get(p)).join(', ');
+          // Make sure any outer variable touched inside inner stays declared in outer `names`!
+          for (const n of [...names]) if (innerLocals.has(n) && !savedNames.has(n)) names.delete(n);
+          shadow.clear(); for (const [k, v] of savedShadow) shadow.set(k, v);
+          localNames.clear(); for (const k of savedLocals) localNames.add(k);
+          const meta = '{name:' + Q(s.f) + ',ps:' + Q(ps) + ',minArity:' + minA + ',async:' + (!!s.cmd) + '}';
+          const fnSrc = 'mkFn(' + (s.cmd ? 'async ' : '') + 'function (R, L' + (innerParamList ? ', ' + innerParamList : '') + ') {\n' + innerLocalDecls + (innerTemps.length ? ' let ' + innerTemps.join(', ') + ';' : '') + '\nif (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(s.f) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + defPro + '\n' + innerSts + '\nreturn null;\n} catch (x) { throw capErr(R, x, ' + Q(s.f) + ', ' + Q(fileLabel || '') + ', ' + s.line + '); } finally { R.stack.pop(); --R.d; }\n}, ' + meta + ')';
+          return step + ' ' + V(s.f) + ' = ' + fnSrc + ';';
+        }
         case 'set': return step + ' if (' + V(s.n) + ' === U) throw err(' + L + ', ' + Q('NO NAME ' + s.n.toUpperCase() + ': LET MAKES ONE') + '); ' + V(s.n) + ' = ' + E() + ';';
         case 'put': {
           // (the parts worked out first, then followed, then the value: as written, left to right)
@@ -745,11 +1539,47 @@
         case 'if': return step + ' if (' + E() + ') {\n' + sts(s.yes) + '\n} else {\n' + sts(s.no) + '\n}';
         case 'repeat': case 'for': case 'while': {
           const id = ++uid, lets = /** @type {string[]} */ (s.lets), name = s.k === 'repeat' ? s.as : s.v, idx = s.k === 'for' ? s.as : null;
+          // If the loop body contains any closure, give loop vars and loop-local lets per-iteration JS `let` bindings!
+          if (hasClosure(s.body)) {
+            const savedShadow = new Map(shadow);
+            const perIter = [];
+            for (const nm of [name, idx, ...lets]) if (nm != null && !shadow.has(nm)) { shadow.set(nm, '$li' + id + '_' + nm); perIter.push(nm); }
+            let iterHead, initVars = '';
+            const preC = [step];
+            if (s.k === 'repeat') {
+              preC.push('const $n' + id + ' = rep(' + L + ', ' + E() + ');');
+              iterHead = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {';
+              if (name != null) initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
+            } else if (s.k === 'for') {
+              if (s.e.k === 'range') {
+                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "RANGE WANTS NUMBERS");');
+                iterHead = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + (s.e.inc ? '$i' + id + ' <= $rb' + id : '$i' + id + ' < $rb' + id) + '; ++$i' + id + ', ++$c' + id + ') {';
+                initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
+                if (idx != null) initVars += ' let ' + shadow.get(idx) + ' = $c' + id + ';';
+              } else {
+                preC.push('const $x' + id + ' = items(' + L + ', ' + E() + ');');
+                iterHead = 'for (let $i' + id + ' = 0; $i' + id + ' < $x' + id + '.length; ++$i' + id + ') {';
+                initVars += ' let ' + shadow.get(name) + ' = $x' + id + '[$i' + id + '];';
+                if (idx != null) initVars += ' let ' + shadow.get(idx) + ' = $i' + id + ';';
+              }
+            } else {
+              iterHead = 'for (;;) { if (!(' + E() + ')) break; if (++R.s > R.m) throw too(R, ' + L + ');';
+            }
+            for (const nm of lets) if (nm !== name && nm !== idx) initVars += ' let ' + shadow.get(nm) + ' = U;';
+            const bodySrc = sts(s.body);
+            shadow.clear(); for (const [k, v] of savedShadow) shadow.set(k, v);
+            return '{ ' + preC.join(' ') + '\n' + iterHead + initVars + '\n' + bodySrc + '\n} }';
+          }
           const pre = [step], post = [];
           for (const [j, x] of [name, idx].entries()) if (x != null) { pre.push('const $s' + id + '_' + j + ' = ' + V(x) + ';'); post.push(V(x) + ' = $s' + id + '_' + j + ';'); }
           lets.forEach((n, j) => pre.push('const $h' + id + '_' + j + ' = ' + V(n) + ' === U;'));
           let head, set = '';
           if (s.k === 'repeat') { pre.push('const $n' + id + ' = rep(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {'; if (name != null) set = V(name) + ' = $i' + id + ';'; }
+          else if (s.k === 'for' && s.e.k === 'range') {
+            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "RANGE WANTS NUMBERS");');
+            head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + (s.e.inc ? '$i' + id + ' <= $rb' + id : '$i' + id + ' < $rb' + id) + '; ++$i' + id + ', ++$c' + id + ') { if (++R.s > R.m) throw too(R, ' + L + ');';
+            set = V(name) + ' = $i' + id + ';' + (idx != null ? ' ' + V(idx) + ' = $c' + id + ';' : '');
+          }
           else if (s.k === 'for') { pre.push('const $x' + id + ' = items(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $x' + id + '.length; ++$i' + id + ') {'; set = V(name) + ' = $x' + id + '[$i' + id + '];' + (idx != null ? ' ' + V(idx) + ' = $i' + id + ';' : ''); }
           else head = 'for (;;) { if (!(' + E() + ')) break; if (++R.s > R.m) throw too(R, ' + L + ');';
           const loopSrc = head + ' ' + resets(lets, String(id)) + ' ' + set + '\n' + sts(s.body) + '\n}';
@@ -764,13 +1594,14 @@
       }
       return '';
     }
-    let inner = sts(body);
+    const defPrologue = !o.top && o.params ? o.params.map((/** @type {any} */ p) => p.default ? 'if (v_' + p.name + ' === U) v_' + p.name + ' = ' + ex(p.default, 0) + ';' : '').filter(Boolean).join('\n') : '';
+    let inner = (defPrologue ? defPrologue + '\n' : '') + sts(body);
     const locals = [...names].filter(n => !o.ps.includes(n));
     const decl = (o.top ? locals.map(n => 'let v_' + n + ' = M.has(' + Q(n) + ') ? M.get(' + Q(n) + ') : U;') : locals.map(n => 'let v_' + n + ' = U;')).join('\n')
       + (temps.length ? '\nlet ' + temps.join(', ') + ';' : '');
     if (o.top) inner = 'try {\n' + inner + '\n} finally {\n' + locals.map(n => 'if (v_' + n + ' === U) M.delete(' + Q(n) + '); else M.set(' + Q(n) + ', v_' + n + ');').join('\n') + '\n}';
-    else inner = 'if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\ntry {\n' + inner + '\nreturn null;\n}' + (o.lib ? ' catch (x) { throw wrap(R, x, ' + Q(o.lib) + ', L); }' : '') + ' finally { --R.d; }';
-    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, nn, dc, arrOp, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
+    else inner = 'if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(fnName) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + inner + '\nreturn null;\n} catch (x) { capErr(R, x, ' + Q(fnName) + ', ' + Q(fileLabel || '') + ', R.l); ' + (o.lib ? 'throw wrap(R, x, ' + Q(o.lib) + ', L);' : 'throw x;') + ' } finally { R.stack.pop(); --R.d; }';
+    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, mkFn, capErr, rng, fstr, spreadList, spreadMap, destrList, destrMap, nn, callDef, dc, arrOp, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
     // (a def: a function made by a function, the helpers held in its closure, as it is called many times; the top, run
     // once, the function itself)
     if (o.top) return { K, params: ['H', 'K', 'R', 'M'], src: head + decl + '\n' + inner };
@@ -789,13 +1620,33 @@
   // wait, as the JS back end decides. A loop at the top is where a run spends its time, so a loop is the JS back end's,
   // written once as a top of its own (its names read from the Map and written back) and kept with the statement.
   /** @param {any} f */ const mark = f => { f.w = true; return f; };
+  /** lightweight linked scope for top-level closures / lambdas @param {any} map @param {any} [parent] */
+  const mkScope = (map, parent = null) => ({
+    map, parent,
+    has(/** @type {string} */ k) { return map.has(k) || (parent ? parent.has(k) : false); },
+    get(/** @type {string} */ k) { return map.has(k) ? map.get(k) : parent ? parent.get(k) : undefined; },
+    set(/** @type {string} */ k, /** @type {any} */ val) { map.set(k, val); },
+    assign(/** @type {string} */ k, /** @type {any} */ val) {
+      if (map.has(k)) { map.set(k, val); return true; }
+      return parent ? parent.assign(k, val) : false;
+    },
+  });
   /**
    * @param {any[]} body
-   * @param {{ R: any, wf: (f: string) => boolean, again: boolean, sig: string }} X
+   * @param {{ R: any, wf: (f: string) => boolean, again: boolean, sig: string, rootNs?: Record<string, any> | null }} X
    * @returns {any} vars => undefined, or a promise of it (marked w)
    */
   function closures(body, X) {
     const R = X.R, waitsAny = (/** @type {string[] | null} */ cs) => !!cs && cs.some(X.wf);
+    const hasVar = (/** @type {any} */ v, /** @type {string} */ n) => v.has(n);
+    const getVar = (/** @type {any} */ v, /** @type {string} */ n) => v.get(n);
+    const setVar = (/** @type {any} */ v, /** @type {string} */ n, /** @type {any} */ val) => { v.set(n, val); };
+    const updVar = (/** @type {any} */ v, /** @type {string} */ n, /** @type {any} */ val) => {
+      if (typeof v.assign === 'function') return v.assign(n, val);
+      if (!v.has(n)) return false;
+      v.set(n, val); return true;
+    };
+    const isRet = (/** @type {any} */ x) => x && x.__spl_ret;
     /** @param {any} e @param {number} L @returns {any} */
     function cx(e, L) {
       L=e.line || L;
@@ -804,11 +1655,65 @@
       const all = (F, f) => !w ? (/** @type {any} */ v) => f(F.map(x => x(v))) : mark(async (/** @type {any} */ v) => { const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v)); return f(a); });
       switch (e.k) {
         case 'lit': { const val = e.v; return () => val; }
-        case 'var': { const n = e.n; return (/** @type {Map<string, any>} */ v) => { const x = v.get(n); if (x === undefined && !v.has(n)) return H.nn(R, L, n); return x; }; }
+        case 'pipe_ref': return () => R.pipeVals[R.pipeVals.length - 1];
+        case 'pipe_bind': {
+          const A = cx(e.a, L), B = cx(e.body, L);
+          if (!w) return (/** @type {any} */ v) => { R.pipeVals.push(A(v)); try { return B(v); } finally { R.pipeVals.pop(); } };
+          return mark(async (/** @type {any} */ v) => { R.pipeVals.push(A.w ? await A(v) : A(v)); try { return B.w ? await B(v) : B(v); } finally { R.pipeVals.pop(); } });
+        }
+        case 'var': { const n = e.n; return (/** @type {any} */ v) => { const x = getVar(v, n); if (x === undefined && !hasVar(v, n)) return H.nn(R, L, n); return x; }; }
+        case 'fstr': return all(e.parts.map((/** @type {any} */ x) => cx(x, L)), a => H.fstr(L, a));
+        case 'range': return all([cx(e.a, L), cx(e.b, L)], a => H.rng(L, a[0], a[1], !!e.inc));
         case 'neg': return all([cx(e.a, L)], a => H.neg(L, a[0]));
         case 'not': return all([cx(e.a, L)], a => !a[0]);
-        case 'list': return all(e.items.map((/** @type {any} */ x) => cx(x, L)), a => cap(L, a));
-        case 'map': return all(e.kv.map((/** @type {any} */ kv) => cx(kv[1], L)), a => { /** @type {Record<string, any>} */ const o = {}; e.kv.forEach((/** @type {any} */ kv, /** @type {number} */ i) => { o[kv[0]] = a[i]; }); return R.mapAt(L,o); });
+        case 'list': {
+          const hasSp = e.items.some((/** @type {any} */ x) => x.k === 'spread');
+          if (hasSp) {
+            const flags = e.items.map((/** @type {any} */ x) => x.k === 'spread');
+            return all(e.items.map((/** @type {any} */ x) => cx(x.k === 'spread' ? x.e : x, L)), a => H.spreadList(L, a.map((v, i) => ({ sp: flags[i], v }))));
+          }
+          return all(e.items.map((/** @type {any} */ x) => cx(x, L)), a => cap(L, a));
+        }
+        case 'map': {
+          const hasSp = e.kv.some((/** @type {any} */ kv) => kv.spread);
+          if (hasSp) {
+            return all(e.kv.map((/** @type {any} */ kv) => cx(kv.spread ? kv.e : kv[1], L)), a => R.mapAt(L, H.spreadMap(L, e.kv.map((/** @type {any} */ kv, /** @type {number} */ i) => kv.spread ? { sp: 1, v: a[i] } : { sp: 0, k: kv[0], v: a[i] }))));
+          }
+          return all(e.kv.map((/** @type {any} */ kv) => cx(kv[1], L)), a => { /** @type {Record<string, any>} */ const o = {}; e.kv.forEach((/** @type {any} */ kv, /** @type {number} */ i) => { o[kv[0]] = a[i]; }); return R.mapAt(L,o); });
+        }
+        case 'comp': {
+          const I = cx(e.iter, L), E = cx(e.e, L), C = e.cond ? cx(e.cond, L) : null;
+          return (/** @type {any} */ v) => {
+            const xs = e.iter.k === 'range' ? H.rng(L, cx(e.iter.a, L)(v), cx(e.iter.b, L)(v), !!e.iter.inc) : H.items(L, I(v));
+            const out = [];
+            for (let i = 0; i < xs.length; ++i) {
+              if (++R.s > R.m) throw H.too(R, L);
+              const sc = mkScope(new Map(), v);
+              sc.set(e.v, xs[i]); if (e.as) sc.set(e.as, i);
+              if (!C || C(sc)) {
+                if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+                out.push(E(sc));
+              }
+            }
+            return out;
+          };
+        }
+        case 'lambda': {
+          const ps = e.ps || [], params = e.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
+          const minA = params.filter((/** @type {any} */ p) => !p.default).length;
+          const B = cx(e.body, L);
+          const D = params.map((/** @type {any} */ p) => p.default ? cx(p.default, L) : null);
+          return (/** @type {any} */ v) => mkFn((/** @type {any} */ _R, /** @type {number} */ cL, /** @type {any[]} */ ...args) => {
+            if (++R.d > MAX_DEPTH) throw H.deep(cL);
+            R.stack.push({ fn: '<lambda>', file: R.file || '<script>', callLine: cL });
+            try {
+              const sc = mkScope(new Map(), v);
+              for (let i = 0; i < ps.length; ++i) sc.set(ps[i], args[i] === U || args[i] === undefined ? (D[i] ? D[i](sc) : null) : args[i]);
+              return B(sc);
+            } catch (x) { throw capErr(R, x, '<lambda>', R.file || '<script>', L); }
+            finally { R.stack.pop(); --R.d; }
+          }, { name: '<lambda>', ps, minArity: minA, async: false });
+        }
         case 'read': case 'get': {
           const P = e.path.map((/** @type {any} */ s) => typeof s === 'string' ? s : cx(s, L)), base = e.k === 'get' ? cx(e.a, L) : () => H.read(R, !!e.here), fin = e.k === 'read' ? copy : (/** @type {any} */ x) => x;
           if (!w) return (/** @type {any} */ v) => {
@@ -827,12 +1732,32 @@
           return all(e.args.map((/** @type {any} */ x) => cx(x, L)), f in NUMS ? a => H.nN(L, f, a) : a => MORE[f](L, ...a));
         }
         case 'call': {
-          const f = e.f, n = e.args.length, F = e.args.map((/** @type {any} */ x) => cx(x, L)), wt = X.wf(f);
-          const chk = () => { if (R.N[f] !== n) H.bad(R, L, f, n); };
-          if (!w) return (/** @type {any} */ v) => { chk(); return R.F[f](R, L, ...F.map((/** @type {any} */ x) => x(v))); };
-          return mark(async (/** @type {any} */ v) => { chk(); const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v)); return wt ? await R.F[f](R, L, ...a) : R.F[f](R, L, ...a); });
+          const f = e.f, F = e.args.map((/** @type {any} */ x) => cx(x, L)), wt = X.wf(f);
+          const kwF = e.kw ? e.kw.map((/** @type {[string, any]} */ kv) => [kv[0], cx(kv[1], L)]) : null;
+          if (!w) return (/** @type {any} */ v) => {
+            const a = F.map((/** @type {any} */ x) => x(v));
+            const kw = kwF ? kwF.map((/** @type {[string, any]} */ [kn, kf]) => [kn, kf(v)]) : null;
+            if (hasVar(v, f)) return H.dc(R, L, getVar(v, f), a, kw);
+            return H.callDef(R, L, f, a, kw);
+          };
+          return mark(async (/** @type {any} */ v) => {
+            const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v));
+            const kw = kwF ? await Promise.all(kwF.map(async (/** @type {[string, any]} */ [kn, kf]) => [kn, kf.w ? await kf(v) : kf(v)])) : null;
+            if (hasVar(v, f)) return H.dc(R, L, getVar(v, f), a, kw);
+            const r = H.callDef(R, L, f, a, kw);
+            return wt && r && typeof r.then === 'function' ? await r : r;
+          });
         }
-        case 'dcall': return all([cx(e.f, L)].concat(e.args.map((/** @type {any} */ x) => cx(x, L))), a => H.dc(R, L, a[0], a.slice(1)));
+        case 'dcall': {
+          const kwF = e.kw ? e.kw.map((/** @type {[string, any]} */ kv) => [kv[0], cx(kv[1], L)]) : null;
+          if (!kwF) return all([cx(e.f, L)].concat(e.args.map((/** @type {any} */ x) => cx(x, L))), a => H.dc(R, L, a[0], a.slice(1), null));
+          const allF = [cx(e.f, L)].concat(e.args.map((/** @type {any} */ x) => cx(x, L)), kwF.map((/** @type {[string, any]} */ kv) => kv[1]));
+          return all(allF, a => {
+            const posEnd = 1 + e.args.length;
+            const kw = kwF.map((/** @type {[string, any]} */ kv, /** @type {number} */ i) => [kv[0], a[posEnd + i]]);
+            return H.dc(R, L, a[0], a.slice(1, posEnd), kw);
+          });
+        }
         case 'arrop': return all([cx(e.xs, L), cx(e.fn, L)], a => H.arrOp(R, L, e.f, a[0], a[1]));
         case 'tern': {
           const C = cx(e.e, L), Y = cx(e.y, L), N = cx(e.n, L);
@@ -854,12 +1779,54 @@
     function st(s) {
       const L = s.line, w = s.cmd || waitsAny(s.cs), E = s.e ? cx(s.e, L) : null;
       /** a value, then what is done with it @param {any} F @param {(v: any, x: any) => any} f */
-      const then = (F, f) => !w ? (/** @type {any} */ v) => f(v, F(v)) : mark(async (/** @type {any} */ v) => f(v, F.w ? await F(v) : F(v)));
+      const then = (F, f) => (!w && !F?.w) ? (/** @type {any} */ v) => f(v, F(v)) : mark(async (/** @type {any} */ v) => f(v, F.w ? await F(v) : F(v)));
       switch (s.k) {
         case 'let': { const n = s.n, un = n.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET';
-          return then(E.w ? mark((/** @type {any} */ v) => { if (!X.again && v.has(n)) throw spErr(L, un); return E(v); }) : (/** @type {any} */ v) => { if (!X.again && v.has(n)) throw spErr(L, un); return E(v); }, (v, x) => { v.set(n, x); }); }
+          return then(E, (v, x) => { if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(n) : v.has(n))) throw spErr(L, un); setVar(v, n, x); }); }
+        case 'let_list': return then(E, (v, x) => {
+          const arr = H.destrList(L, x);
+          s.names.forEach((/** @type {string | null} */ nm, /** @type {number} */ i) => {
+            if (!nm) return;
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(nm) : v.has(nm))) throw spErr(L, nm.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            setVar(v, nm, i < arr.length ? (arr[i] === undefined ? null : arr[i]) : null);
+          });
+          if (s.rest) {
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(s.rest) : v.has(s.rest))) throw spErr(L, s.rest.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            setVar(v, s.rest, arr.slice(s.names.length));
+          }
+        });
+        case 'let_map': return then(E, (v, x) => {
+          const mp = H.destrMap(L, x);
+          for (const fd of s.fields) {
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(fd.name) : v.has(fd.name))) throw spErr(L, fd.name.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            setVar(v, fd.name, part(mp, fd.key, L));
+          }
+        });
+        case 'def': {
+          const ps = s.ps, params = s.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
+          const minA = params.filter((/** @type {any} */ p) => !p.default).length;
+          const B = closures(s.body, X);
+          const D = params.map((/** @type {any} */ p) => p.default ? cx(p.default, L) : null);
+          return (/** @type {any} */ v) => {
+            const fn = mkFn((/** @type {any} */ _R, /** @type {number} */ cL, /** @type {any[]} */ ...args) => {
+              if (++R.d > MAX_DEPTH) throw H.deep(cL);
+              R.stack.push({ fn: s.f, file: R.file || '<script>', callLine: cL });
+              const sc = mkScope(new Map(), v);
+              for (let i = 0; i < ps.length; ++i) sc.set(ps[i], args[i] === U || args[i] === undefined ? (D[i] ? D[i](sc) : null) : args[i]);
+              const done = (/** @type {any} */ res) => isRet(res) ? res.v : null;
+              try {
+                const r = B(sc);
+                if (r && typeof r.then === 'function') return r.then(done, (/** @type {any} */ x) => { throw capErr(R, x, s.f, R.file || '<script>', L); }).finally(() => { R.stack.pop(); --R.d; });
+                R.stack.pop(); --R.d;
+                return done(r);
+              } catch (x) { R.stack.pop(); --R.d; throw capErr(R, x, s.f, R.file || '<script>', L); }
+            }, { name: s.f, ps, minArity: minA, async: !!s.cmd });
+            setVar(v, s.f, fn);
+          };
+        }
+        case 'return': return then(E || (() => null), (_v, x) => ({ __spl_ret: true, v: x }));
         case 'set': { const n = s.n, un = 'NO NAME ' + n.toUpperCase() + ': LET MAKES ONE';
-          return then(E.w ? mark((/** @type {any} */ v) => { if (!v.has(n)) throw spErr(L, un); return E(v); }) : (/** @type {any} */ v) => { if (!v.has(n)) throw spErr(L, un); return E(v); }, (v, x) => { v.set(n, x); }); }
+          return then(E, (v, x) => { if (!updVar(v, n, x)) throw spErr(L, un); }); }
         case 'put': {
           const A = cx(s.a, L), P = s.path.map((/** @type {any} */ g) => typeof g === 'string' ? g : cx(g, L));
           if (!w) return (/** @type {any} */ v) => {
@@ -871,8 +1838,8 @@
             const k = ks.pop(); o = H.at(L, o, ks); o[H.place(L, o, k)] = E.w ? await E(v) : E(v);
           });
         }
-        case 'say': return then(E, (v, x) => { H.say(R, x); });
-        case 'fail': return then(E, (v, x) => { throw H.fail(L, show(x)); });
+        case 'say': return then(E, (_v, x) => { H.say(R, x); });
+        case 'fail': return then(E, (_v, x) => { throw H.fail(L, show(x)); });
         case 'expr': return then(E, () => undefined);
         case 'if': {
           const Y = closures(s.yes, X), N = closures(s.no, X);
@@ -889,8 +1856,10 @@
         case 'repeat': case 'for': case 'while': {
           // (the step for the loop's own line is the written loop's)
           const memo = s.$js || (s.$js = new Map()), key = (X.again ? 1 : 0) + '|' + X.sig;
-          let f = memo.get(key); if (!f) { f = makeJs([s], { top: true, ps: [], lib: null, again: X.again, waits: X.wf, async: w }); if (memo.size > 8) memo.clear(); memo.set(key, f); }
-          const g = f; return w ? mark((/** @type {any} */ v) => g(R, v)) : (/** @type {any} */ v) => g(R, v);
+          let f = memo.get(key); if (!f) { f = makeJs([s], { top: true, ps: [], lib: null, ns: X.rootNs || null, again: X.again, waits: X.wf, async: w }); if (memo.size > 8) memo.clear(); memo.set(key, f); }
+          const g = f;
+          const runLoop = (/** @type {any} */ v) => g(R, v.map instanceof Map ? v.map : v);
+          return w ? mark(runLoop) : runLoop;
         }
       }
       return () => undefined;
@@ -898,8 +1867,8 @@
     // each statement a step (a loop's is its own), in order
     const S = body.map(st), L = body.map(s => s.line), loops = body.map(s => s.k === 'repeat' || s.k === 'for' || s.k === 'while');
     const one = (/** @type {number} */ i) => { if (!loops[i]) { R.l = L[i]; if (++R.s > R.m) throw H.too(R, L[i]); } };
-    if (!S.some(f => f.w)) return (/** @type {any} */ v) => { for (let i = 0; i < S.length; ++i) { one(i); S[i](v); } };
-    return mark(async (/** @type {any} */ v) => { for (let i = 0; i < S.length; ++i) { one(i); const f = S[i]; if (f.w) await f(v); else f(v); } });
+    if (!S.some(f => f.w)) return (/** @type {any} */ v) => { for (let i = 0; i < S.length; ++i) { one(i); const r = S[i](v); if (isRet(r)) return r; } };
+    return mark(async (/** @type {any} */ v) => { for (let i = 0; i < S.length; ++i) { one(i); const f = S[i]; const r = f.w ? await f(v) : f(v); if (isRet(r)) return r; } });
   }
 
   /**
@@ -912,42 +1881,100 @@
   async function run(src, host, sess) {
     let pr = PARSED.get(src); if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
-    if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0 };
+    const file = host.file || '<script>';
+    if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0, stack: '  at <top> (' + file + ':' + (pr.line || 0) + ')', frames: [{ fn: '<top>', file, line: pr.line || 0 }] };
     /** @type {Record<string, any>} */ const defs = sess ? sess.defs : Object.create(null);
+    /** @type {Record<string, any>} */ const libInfo = Object.create(null); // lib -> { env, ns, exports, flatExports, hasExport }
+    /** @type {Record<string, any>} */ const rootNs = Object.create(null);
     // the libraries: each one's functions, and the ones it uses (a name the script makes again is the script's)
+    /** @type {Set<string>} */ const loading = new Set();
     /** @type {Set<string>} */ const loaded = sess ? sess.loaded : new Set();
     /** @param {string} lib @param {number} line */
-    const load = async (lib, line) => {
-      if (loaded.has(lib)) return; if (loaded.size >= MAX_LIBS) throw spErr(line, MAX_LIBS + ' LIBRARIES AT MOST'); loaded.add(lib);
+    const loadLib = async (lib, line) => {
+      if (libInfo[lib]) return libInfo[lib];
+      if (loading.has(lib)) return { lib, env: Object.create(null), ns: Object.create(null), nsObj: {}, nsKeys: [], flatMap: Object.create(null), hasExport: false };
+      if (Object.keys(libInfo).length >= MAX_LIBS) throw spErr(line, MAX_LIBS + ' LIBRARIES AT MOST');
+      loading.add(lib);
       let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') throw spErr(line, 'NO LIBRARY ' + lib.toUpperCase());
       let lp = LIBS.get(text); if (!lp) { lp = parse(text); if (LIBS.size >= 64) LIBS.clear(); LIBS.set(text, lp); }
       if (!lp.ok) throw spErr(line, 'LIBRARY ' + lib.toUpperCase() + ', LINE ' + lp.line + ': ' + lp.error);
       if ((lp.prog || []).length) throw spErr(line, 'LIBRARY ' + lib.toUpperCase() + ' DOES MORE THAN DEF AND USE');
-      for (const u of lp.uses || []) await load(u, line);
-      const own = lp.as && lp.as.lib === lib ? lp.as.defs : (lp.as = { lib, defs: Object.keys(lp.defs || {}).map(f => [f, Object.assign({}, lp.defs[f], { lib })]) }).defs;
-      for (const [f, d] of own) defs[f] = d;
+      /** @type {Record<string, string>} */ const libEnv = Object.create(null);
+      /** @type {Record<string, any>} */ const libNs = Object.create(null);
+      const flatNames = [];
+      for (const imp of lp.imports || []) {
+        const sub = await loadLib(imp.path, imp.line || line);
+        if (imp.alias) {
+          libNs[imp.alias] = sub.nsObj;
+        } else {
+          for (const [fn, key] of Object.entries(sub.flatMap)) {
+            libEnv[fn] = key;
+            flatNames.push([fn, key]);
+          }
+        }
+      }
+      const ownKeys = Object.keys(lp.defs || {});
+      for (const f of ownKeys) {
+        const key = lib + '::' + f;
+        libEnv[f] = key;
+        defs[key] = Object.assign({}, lp.defs[f], { lib, origName: f, env: libEnv, ns: libNs });
+      }
+      /** @type {Record<string, string>} */ const flatMap = Object.create(null);
+      for (const [fn, key] of flatNames) flatMap[fn] = key;
+      for (const f of ownKeys) {
+        const d = lp.defs[f];
+        if (!lp.hasExport || d.exported) flatMap[f] = lib + '::' + f;
+      }
+      // Namespace object entries are populated as closures once R.F is wired!
+      const nsKeys = ownKeys.filter(f => lp.hasExport ? !!lp.defs[f].exported : !f.startsWith('_'));
+      /** @type {Record<string, any>} */ const nsObj = {};
+      const info = { lib, env: libEnv, ns: libNs, nsObj, nsKeys, flatMap, hasExport: !!lp.hasExport };
+      libInfo[lib] = info;
+      loaded.add(lib);
+      loading.delete(lib);
+      return info;
     };
-    try { for (const u of pr.uses || []) await load(u, 0); }
-    catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: x.message, line: x.line || 1, out, cmds: 0, steps: 0 }; }
+    try {
+      for (const imp of pr.imports || []) {
+        const info = await loadLib(imp.path, imp.line || 0);
+        if (imp.alias) {
+          rootNs[imp.alias] = info.nsObj;
+        } else {
+          for (const [fn, key] of Object.entries(info.flatMap)) {
+            defs[fn] = defs[key];
+          }
+        }
+      }
+    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: x.message, line: x.line || 1, out, cmds: 0, steps: 0, stack: '  at <top> (' + file + ':' + (x.line || 1) + ')', frames: [{ fn: '<top>', file, line: x.line || 1 }] }; }
     Object.assign(defs, pr.defs);
     RNG.s = sess ? sess.rng : 88;
-    // the defs the run can reach (from the top's calls, through theirs), and which of them may wait: hold a command,
-    // or call one that may (worked out over those until nothing changes)
+    // the defs the run can reach (from the top's calls, through theirs, plus all aliased namespace exports), and which of them may wait
     const prog = pr.prog || [];
     /** @type {string[]} */ const reach = []; /** @type {Record<string, boolean>} */ const seen = Object.create(null);
-    // (call(f, ...) may call any: then every def is in reach)
-    /** @param {string[] | null} cs */ const visit = cs => { if (cs) for (const g of cs) if (g === '*') { for (const h of Object.keys(defs)) if (!seen[h]) { seen[h] = true; reach.push(h); } } else if (!seen[g] && defs[g]) { seen[g] = true; reach.push(g); } };
+    const visitOne = (/** @type {string} */ g) => { if (!seen[g] && defs[g]) { seen[g] = true; reach.push(g); } };
+    /** @param {string[] | null} cs @param {Record<string, string> | null} [env] */
+    const visit = (cs, env) => {
+      if (!cs) return;
+      for (const g of cs) {
+        if (g === '*') { for (const h of Object.keys(defs)) visitOne(h); }
+        else { const key = env && hasOwn.call(env, g) ? env[g] : g; visitOne(key); }
+      }
+    };
+    for (const info of Object.values(libInfo)) for (const f of info.nsKeys) visitOne(info.lib + '::' + f);
     for (const s of prog) visit(s.cs);
-    for (let i = 0; i < reach.length; ++i) visit(defs[reach[i]].cs);
+    for (const f of Object.keys(pr.defs || {})) visitOne(f);
+    for (let i = 0; i < reach.length; ++i) { const d = defs[reach[i]]; visit(d.cs, d.env); }
     /** @type {Record<string, boolean>} */ const waits = Object.create(null);
     for (let changed = true; changed;) {
       changed = false;
-      for (const f of reach) if (!waits[f]) { const d = defs[f]; if (d.cmd || (d.cs && d.cs.some((/** @type {string} */ g) => waits[g]))) { waits[f] = true; changed = true; } }
+      for (const f of reach) if (!waits[f]) {
+        const d = defs[f];
+        if (d.cmd || (d.cs && d.cs.some((/** @type {string} */ g) => { const k = d.env && hasOwn.call(d.env, g) ? d.env[g] : g; return waits[k]; }))) { waits[f] = true; changed = true; }
+      }
     }
     const wf = (/** @type {string} */ f) => !!waits[f];
-    // the run: its steps (R.s, to R.m: a program's bound, or a typed line's), commands, depth, output, and the table of
-    // its functions by name (each made on its first call; a name not there is no function)
-    /** @type {any} */ const R = { l: 0, s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, defs, F: Object.create(null), N: Object.create(null), W: waits };
+    // the run: its steps (R.s, to R.m: a program's bound, or a typed line's), commands, depth, output, call stack, and function table
+    /** @type {any} */ const R = { l: 0, f: file, file, stack: [], pipeVals: [], s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, defs, F: Object.create(null), N: Object.create(null), MIN: Object.create(null), W: waits };
     // Both execution paths keep preview source locations outside SPL values.
     const origins=sess?.origins;
     R.mapAt=(/** @type {number} */ line, /** @type {object} */ value)=>{
@@ -955,11 +1982,20 @@
       return value;
     };
     for (const f of reach) {
-      const d = defs[f]; R.N[f] = d.ps.length;
+      const d = defs[f];
+      const ps = d.ps || [];
+      const minArity = d.params ? d.params.filter((/** @type {any} */ p) => !p.default).length : ps.length;
+      R.N[f] = ps.length;
+      R.MIN[f] = minArity;
       R.F[f] = (/** @type {any[]} */ ...a) => {
-        const sig = (d.lib || '') + '|' + (origins ? 1 : 0) + '|' + (waits[f] ? 1 : 0) + (d.cs || []).map((/** @type {string} */ g) => waits[g] ? 1 : 0).join('');
-        const memo = d.body.$js || (d.body.$js = new Map());
-        let fn = memo.get(sig); if (!fn) { fn = makeJs(d.body, { top: false, ps: d.ps, lib: d.lib || null, again: false, origins: !!origins, waits: wf, async: !!waits[f] }); memo.set(sig, fn); }
+        const sig = (d.lib || '') + '|' + (origins ? 1 : 0) + '|' + (waits[f] ? 1 : 0) + (d.cs || []).map((/** @type {string} */ g) => { const k = d.env && hasOwn.call(d.env, g) ? d.env[g] : g; return waits[k] ? 1 : 0; }).join('');
+        const memo = !d.lib && Object.keys(rootNs).length ? null : (d.body.$js || (d.body.$js = new Map()));
+        let fn = memo ? memo.get(sig) : null;
+        if (!fn) {
+          const fnFile = d.lib ? 'libraries/' + d.lib + '.spl' : file;
+          fn = makeJs(d.body, { top: false, ps, params: d.params, fnName: d.origName || dispName(f), file: fnFile, lib: d.lib || null, env: d.env || null, ns: d.ns || (d.lib ? null : rootNs), again: false, origins: !!origins, waits: wf, async: !!waits[f] });
+          if (memo) memo.set(sig, fn);
+        }
         // Preview sessions can locate maps returned by synchronous library
         // constructors. Keep the shared compiled function and SPL data clean.
         if (origins && d.lib && !waits[f]) {
@@ -973,16 +2009,29 @@
         R.F[f] = fn; return fn(...a);
       };
     }
+    // Populate namespace map objects with real callable closures bound to R.F[lib::fn]
+    for (const info of Object.values(libInfo)) {
+      for (const f of info.nsKeys) {
+        const key = info.lib + '::' + f, d = defs[key];
+        const minArity = R.MIN[key] ?? d.ps.length;
+        info.nsObj[f] = mkFn((/** @type {any} */ _R, /** @type {number} */ cL, /** @type {any[]} */ ...args) => R.F[key](_R, cL, ...args), {
+          name: info.lib + '.' + f, ps: d.ps, minArity, async: !!waits[key],
+        });
+      }
+    }
     const top = sess ? sess.vars : new Map();
+    for (const [alias, nsObj] of Object.entries(rootNs)) top.set(alias, nsObj);
     try {
-      const main = closures(prog, { R, wf, again: !!sess, sig: reach.map(f => (waits[f] ? 'w' : 's') + f).join(',') });
+      const main = closures(prog, { R, wf, again: !!sess, sig: reach.map(f => (waits[f] ? 'w' : 's') + f).join(','), rootNs });
       if (main.w) await main(top); else main(top);
     } catch (e) {
       const x = /** @type {any} */ (e); if (sess) sess.rng = RNG.s;
-      if (x instanceof RangeError) return { ok: false, error: 'CALLS TOO DEEP', line: R.l, out, cmds: R.c, steps: R.s };
+      if (x instanceof RangeError) return { ok: false, error: 'CALLS TOO DEEP', line: R.l, out, cmds: R.c, steps: R.s, stack: fmtStack([{ fn: '<top>', file, line: R.l }]), frames: [{ fn: '<top>', file, line: R.l }] };
+      capErr(R, x, '<top>', file, x.line || R.l);
       const line = x.line || R.l;
       const error = x.explicit ? x.message : explain(src, line, x.message, Object.keys(defs), sess ? [...sess.vars.keys()] : []);
-      return { ok: false, error, line, out, cmds: R.c, steps: R.s };
+      const frames = x.splFrames || [{ fn: '<top>', file, line }];
+      return { ok: false, error, line, out, cmds: R.c, steps: R.s, stack: fmtStack(frames), frames };
     }
     if (sess) sess.rng = RNG.s;
     return { ok: true, out, cmds: R.c, steps: R.s };
@@ -1005,6 +2054,7 @@
       if (c === '\n') { start = true; ++i; continue; }
       if (c === ' ' || c === '\t' || c === '\r') { ++i; continue; }
       if (c === '#') { while (i < src.length && src[i] !== '\n') k[i++] = PAINT.rem; continue; }
+      if (c === 'f' && src[i + 1] === '"' && (i === 0 || !/[A-Za-z0-9_]/.test(src[i - 1]))) { const a = i; i += 2; while (i < src.length && src[i] !== '"' && src[i] !== '\n') i += src[i] === '\\' ? 2 : 1; if (src[i] === '"') ++i; k.fill(PAINT.str, a, Math.min(i, src.length)); start = false; continue; }
       if (c === '"') { const a = i++; while (i < src.length && src[i] !== '"' && src[i] !== '\n') i += src[i] === '\\' ? 2 : 1; if (src[i] === '"') ++i; k.fill(PAINT.str, a, Math.min(i, src.length)); start = false; continue; }
       const rest = src.slice(i, i + 64);
       const num = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(rest);
@@ -1039,7 +2089,10 @@
         if (vocab) { s.names.push(...vocab.names); s.funcs.push(...vocab.funcs); s.words.push(...vocab.words); }
         continue;
       }
-      if (w === 'use' && !s.block && t[1]?.t === 'str') s.imports.push(t[1].v);
+      if (w === 'use' && !s.block && t[1]?.t === 'str') {
+        s.imports.push(t[1].v);
+        if (t[2]?.v === 'as' && t[3]?.t === 'id') s.names.push(t[3].v);
+      }
       if (s.block && w.toLowerCase() === 'knob') {
         const knob = s.block === 'mangle' ? String(t[1]?.v || '').toUpperCase().slice(0, 10) : name;
         if (/^[a-z_]\w*$/i.test(knob)) { s.knobs.push(knob); s.names.push(knob); }
@@ -1049,11 +2102,15 @@
         if (t[1]?.v === '=') s.names.push(w);
         continue;
       }
-      if (w === 'def' && name) {
-        s.funcs.push(name);
-        stack.push({ kind: w, outer: s });
-        s.parameters[name] = t.slice(2).filter(x => x.t === 'id').map(x => x.v);
-        s = { ...s, local: true, bindings:new Map(), knobs: [], names: s.parameters[name].slice() };
+      if ((w === 'export' && (t[1]?.v === 'def' || t[1]?.v === 'dsp')) || (w === 'def' && name) || (w === 'dsp' && name && t[2]?.v === '(')) {
+        const isExp = w === 'export', off = isExp ? 2 : 1, fnName = t[off]?.t === 'id' ? t[off].v : '';
+        if (fnName) {
+          s.funcs.push(fnName);
+          stack.push({ kind: w, outer: s });
+          const ps = t.slice(off + 2).filter((x, i, a) => x.t === 'id' && a[i - 1]?.v !== ':' && a[i - 1]?.v !== '->').map(x => x.v);
+          s.parameters[fnName] = ps;
+          s = { ...s, local: true, bindings:new Map(), knobs: [], names: ps.slice() };
+        }
       } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while' || (s.block === 'effect' && w === 'oversample' && t[1]?.t === 'num')) {
         stack.push({ kind: w, outer: s });
         s = { ...s, names: s.names.slice(), bindings:new Map(s.bindings) };
@@ -1088,8 +2145,8 @@
   /** @param {string} line */
   function nextIndent(line) {
     const pad = /^\s*/.exec(line)?.[0] || '';
-    const word = /^\s*([a-z]+)\b/.exec(line)?.[1] || '';
-    return pad + (BLOCKS[word] || /^(repeat|if|else|for|while|def|oversample)$/.test(word) ? '  ' : '');
+    const word = /^\s*(?:export\s+)?([a-z]+)\b/.exec(line)?.[1] || '';
+    return pad + (BLOCKS[word] || /^(repeat|if|else|elif|for|while|def|dsp|oversample)$/.test(word) ? '  ' : '');
   }
 
   // Suggest only an unambiguous single insertion, deletion, substitution or

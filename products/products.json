@@ -49,7 +49,7 @@
    "name": "Commands",
    "does": "Everything a script or a page can do to a song, by name, run with no screen",
    "uses": ["song", "engine", "presets", "spl", "composer"],
-   "files": ["ui/consoles.js", "tools/console_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "ui/kernel.js", "ui/script.html", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/budget-zones*", "tests/archive_card*"]
+   "files": ["ui/consoles.js", "tools/console_lab.mjs", "docs/CONSOLES.md", "ui/os/app/**", "ui/os/host/**", "ui/os/video/**", "ui/os/*", "ui/kernel.js", "ui/script.html", "ui/types/**", "docs/machine/**", "tools/os_*", "tools/graph_*", "tests/graph.test.mjs", "tests/gpu-audio.test.mjs", "tests/pix-shader.test.mjs", "docs/GRAPH.md", "tests/commands/**", "tests/headless.js", "tests/budget-zones*", "tests/archive_card*"]
   },
   "studio": {
    "kind": "product",
@@ -84,7 +84,7 @@
    "name": "Engine",
    "does": "The sound: native and in the browser",
    "uses": [],
-   "files": ["tests/pattern-edit.test.mjs", "tools/edit_cost.mjs", "tests/eq-curve.test.mjs", "tests/fixtures/eq-response.json", "tools/chain-mutants.mjs", "tools/smart-mutants.mjs", "tools/rack-audit.mjs", "tools/dead_settings.mjs", "tools/rack_levels.mjs", "src/**", "wasm/**", "tests/sound-swap.test.mjs", "tests/kit16.test.mjs", "tools/net_units.mjs", "tools/units.cmake", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
+   "files": ["tests/pattern-edit.test.mjs", "tools/micro_to_cpp.mjs", "tools/edit_cost.mjs", "tests/eq-curve.test.mjs", "tests/fixtures/eq-response.json", "tools/chain-mutants.mjs", "tools/smart-mutants.mjs", "tools/rack-audit.mjs", "tools/dead_settings.mjs", "tools/rack_levels.mjs", "src/**", "wasm/**", "tests/sound-swap.test.mjs", "tests/kit16.test.mjs", "tools/net_units.mjs", "tools/units.cmake", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
   },
   "repo": {
    "kind": "shared",

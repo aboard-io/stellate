@@ -54,13 +54,18 @@ function loadSplRuntime() {
     const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     vm.runInContext(code, ctx, { filename: rel });
   }
+  win.S88Effect.setLibResolver(readLib);
   RUNTIME = win;
   return RUNTIME;
 }
 
 function readLib(name) {
-  const p = path.join(ROOT, 'ui/spl/libraries', name + '.spl');
-  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
+  if (!name || name.includes('..') || name.startsWith('/')) return null;
+  for (const rel of [name + '.spl', path.join('modular', name + '.spl')]) {
+    const p = path.join(ROOT, 'ui/spl/libraries', rel);
+    if (fs.existsSync(p)) return fs.readFileSync(p, 'utf8');
+  }
+  return null;
 }
 
 /** Write a stereo 16-bit PCM WAV file from Float32Array L/R buffers. */
@@ -177,7 +182,7 @@ export async function verifySplSource(src, opts = {}) {
 
   if (compile.ok && staticRes.kind === 'effect') {
     try {
-      const built = rt.S88Effect.from(src);
+      const built = rt.S88Effect.from(src, false, { lib: readLib });
       const prog = built.prog;
       compile.details = {
         name: prog.name || built.name,

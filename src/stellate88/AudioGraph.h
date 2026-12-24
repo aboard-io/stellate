@@ -5,7 +5,9 @@
 #include "Pdc.h"
 #include <array>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -13,14 +15,26 @@ namespace s88 {
 
 constexpr int kMaxDagNodes = 64;
 constexpr int kMaxDagWorkers = 8;
+constexpr size_t kCacheLineBytes = 128; // Apple Silicon L1/SLC coherency granule (also covers x86 64-byte pairs)
 
 using DagTaskFn = void (*)(void* ctx, int nodeIndex, int workerIndex);
+using WorkgroupSyncFn = bool (*)(void* ctx, int workerIndex, bool leaving);
 
 struct DagTask {
     DagTaskFn fn = nullptr;
     void* ctx = nullptr;
     int nodeIndex = 0;
 };
+
+struct alignas(kCacheLineBytes) WorkerState {
+    std::atomic<uint64_t> tasksCompleted { 0 };
+    std::atomic<bool> workgroupJoined { false };
+    std::atomic<bool> realtimeConfigured { false };
+    uint64_t localEpoch = 0;
+    uint64_t localWorkgroupGen = 0;
+};
+static_assert(alignof(WorkerState) == kCacheLineBytes, "WorkerState must be 128-byte aligned");
+static_assert(sizeof(WorkerState) % kCacheLineBytes == 0, "WorkerState must occupy whole 128-byte cache lines");
 
 struct DagEdge {
     int from = 0;
@@ -56,7 +70,30 @@ public:
     void start(int numExtraWorkers);
     void stop();
 
+    // Attaches or clears an Apple CoreAudio os_workgroup_t handle (void* to avoid leaking Apple headers).
+    // Off the audio thread only. Safe no-op on non-Apple / __EMSCRIPTEN__.
+    void setAudioWorkgroup(void* osWorkgroup);
+    void* audioWorkgroup() const;
+
+    // Optional platform bridge (e.g. JUCE AudioWorkgroup join/leave via public WorkgroupToken API).
+    // Called only on worker threads when starting, stopping, or after notifyAudioWorkgroupChanged().
+    void setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx);
+    void notifyAudioWorkgroupChanged();
+
+    // Controls optional Mach THREAD_TIME_CONSTRAINT_POLICY hint on Apple worker threads (default: true).
+    void setRealtimeTimeConstraint(bool enable);
+    bool realtimeTimeConstraint() const { return useTimeConstraint.load(std::memory_order_relaxed); }
+
     int workerCount() const { return activeWorkers; }
+    uint64_t workerTasksCompleted(int workerIndex) const;
+    bool workerJoinedWorkgroup(int workerIndex) const;
+    bool workerRealtimeConfigured(int workerIndex) const;
+
+    // Alignment inspection helpers (for diagnostics and hardware-alignment tests).
+    const void* workerStateAddress(int workerIndex) const;
+    const void* epochAddress() const { return &epoch; }
+    const void* ticketAddress() const { return &ticket; }
+    const void* doneCountAddress() const { return &doneCount; }
 
     // Runs `count` independent tasks across worker pool + calling thread (workerIndex 0).
     // Blocks the calling thread only until all `count` tasks finish.
@@ -69,14 +106,23 @@ public:
 
 private:
     void workerLoop(int workerIndex);
+    int take();
 
     int activeWorkers = 0;
-    std::atomic<bool> quit { false };
-    std::atomic<uint64_t> epoch { 0 };
-    std::atomic<uint64_t> ticket { 0 }; // turn << 32 | how many tasks << 16 | the next one: taken together, so a worker late from the last turn takes a task of this one or none
-    int take();
-    std::atomic<int> doneCount { 0 };
-    std::array<DagTask, kMaxDagNodes> taskBuf {};
+    std::atomic<bool> useTimeConstraint { true };
+    alignas(kCacheLineBytes) std::atomic<bool> quit { false };
+    alignas(kCacheLineBytes) std::atomic<uint64_t> epoch { 0 };
+    alignas(kCacheLineBytes) std::atomic<uint64_t> ticket { 0 }; // turn << 32 | how many tasks << 16 | the next one: taken together, so a worker late from the last turn takes a task of this one or none
+    alignas(kCacheLineBytes) std::atomic<int> doneCount { 0 };
+    alignas(kCacheLineBytes) std::atomic<uint64_t> workgroupGen { 0 };
+    alignas(kCacheLineBytes) std::array<WorkerState, kMaxDagWorkers + 1> workerStates {};
+    alignas(kCacheLineBytes) std::array<DagTask, kMaxDagNodes> taskBuf {};
+
+    // Control-plane state (never touched by dispatch() on the audio thread).
+    mutable std::mutex workgroupMutex;
+    void* currentWorkgroup = nullptr;
+    WorkgroupSyncFn workgroupSyncFn = nullptr;
+    void* workgroupSyncCtx = nullptr;
     std::vector<std::thread> workers;
 };
 

@@ -1,0 +1,27 @@
+# @title DSP Building Blocks
+# @about Composable sample-rate DSP modules usable via use "dsp" as dsp and | pipes.
+
+export dsp onepole(x, coeff = 0.25)
+  state y = 0
+  y = y + coeff * (x - y)
+  return y
+end
+
+export dsp softsat(x, drive = 1.0)
+  return softLimit(x * drive)
+end
+
+export dsp dcblock(x, coeff = 0.995)
+  state xm1 = 0
+  state ym1 = 0
+  let y = x - xm1 + coeff * ym1
+  xm1 = x
+  ym1 = y
+  return y
+end
+
+export dsp stereoWidth(x, other, width = 1.0)
+  let mid = (x + other) * 0.5
+  let side = (x - other) * 0.5
+  return mid + side * width
+end

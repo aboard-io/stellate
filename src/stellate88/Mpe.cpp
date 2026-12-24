@@ -101,6 +101,13 @@ MpeState::MpeState() {
     for (int c = 0; c < 17; ++c) {
         range[c] = 2; bend14[c] = 8192; rpn[c][0] = rpn[c][1] = 127;
         ch[c][XD_BEND] = ch[c][XD_PRESS] = 0; ch[c][XD_SLIDE] = SLIDE_REST;
+        for (int n = 0; n < 128; ++n) {
+            noteExprVal[c][n][XD_BEND] = 0.0f;
+            noteExprVal[c][n][XD_PRESS] = 0.0f;
+            noteExprVal[c][n][XD_SLIDE] = SLIDE_REST;
+            noteVel[c][n] = 0.0f;
+            noteActive[c][n] = 0;
+        }
     }
 }
 
@@ -115,7 +122,109 @@ void MpeState::zone(int masterCh, int members, float bend, float masterBend) {
         else if (m == masterCh) range[c] = bend;
         ch[c][XD_BEND] = ch[c][XD_PRESS] = 0; ch[c][XD_SLIDE] = SLIDE_REST;
         bend14[c] = 8192;
+        for (int n = 0; n < 128; ++n) {
+            noteExprVal[c][n][XD_BEND] = 0.0f;
+            noteExprVal[c][n][XD_PRESS] = 0.0f;
+            noteExprVal[c][n][XD_SLIDE] = SLIDE_REST;
+            noteVel[c][n] = 0.0f;
+            noteActive[c][n] = 0;
+        }
     }
+}
+
+size_t MpeState::feedUmp(const uint32_t* words, size_t wordCount) {
+    size_t pos = 0;
+    while (pos < wordCount) {
+        const size_t pktWords = ump::packetWordCount(words[pos]);
+        if (pos + pktWords > wordCount) break;
+        ump::UmpMessage msg;
+        if (ump::decode(words + pos, wordCount - pos, msg)) {
+            const int c = int(msg.channel) + 1; // 1..16
+            const int n = int(msg.note) & 127;
+            switch (msg.opcode) {
+                case ump::Opcode::NoteOn:
+                    noteActive[c][n] = 1;
+                    noteVel[c][n] = float(ump::unipolar16ToNormalized(msg.velocity16));
+                    break;
+                case ump::Opcode::NoteOff:
+                    noteActive[c][n] = 0;
+                    noteVel[c][n] = float(ump::unipolar16ToNormalized(msg.velocity16));
+                    break;
+                case ump::Opcode::PerNotePitchBend:
+                    noteExprVal[c][n][XD_BEND] = ump::pitchBend32ToSemitones(msg.data32, range[c]);
+                    break;
+                case ump::Opcode::PolyPressure:
+                    noteExprVal[c][n][XD_PRESS] = float(ump::unipolar32ToNormalized(msg.data32) * 127.0);
+                    break;
+                case ump::Opcode::RegisteredPerNoteCtrl:
+                case ump::Opcode::AssignablePerNoteCtrl:
+                    if (msg.index == ump::kCtrlBrightness) {
+                        noteExprVal[c][n][XD_SLIDE] = ump::unipolar32ToMidi127Centered(msg.data32);
+                    }
+                    break;
+                case ump::Opcode::PitchBend: {
+                    const float semis = ump::pitchBend32ToSemitones(msg.data32, range[c]);
+                    ch[c][XD_BEND] = semis;
+                    bend14[c] = uint16_t(msg.data32 >> 18);
+                    break;
+                }
+                case ump::Opcode::ChannelPressure:
+                    ch[c][XD_PRESS] = float(ump::unipolar32ToNormalized(msg.data32) * 127.0);
+                    break;
+                case ump::Opcode::ControlChange: {
+                    const int d1 = int(msg.index) & 127;
+                    const int d2 = int(msg.data32 >> 25);
+                    if (d1 == 101) rpn[c][0] = uint8_t(d2);
+                    else if (d1 == 100) rpn[c][1] = uint8_t(d2);
+                    else if (d1 == 98 || d1 == 99) rpn[c][0] = rpn[c][1] = 127;
+                    else if (d1 == 6 && rpn[c][0] == 0 && rpn[c][1] == 6 && (c == 1 || c == 16)) zone(c, d2);
+                    else if ((d1 == 6 || d1 == 38) && rpn[c][0] == 0 && rpn[c][1] == 0) {
+                        const float r = d1 == 6 ? float(std::min(d2, 96)) : std::floor(range[c]) + float(std::min(d2, 99)) / 100.0f;
+                        const int m = master(c);
+                        const bool isMem = m != c;
+                        for (int k = 1; k <= 16; ++k) {
+                            if (k == c || (isMem && member(k) && master(k) == m)) range[k] = r;
+                        }
+                    } else if (d1 == ump::kCtrlBrightness) {
+                        ch[c][XD_SLIDE] = ump::unipolar32ToMidi127Centered(msg.data32);
+                    }
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+        pos += pktWords;
+    }
+    return pos;
+}
+
+float MpeState::noteBend(int c, int note) const {
+    return (c >= 1 && c <= 16) ? noteExprVal[c][note & 127][XD_BEND] : 0.0f;
+}
+
+float MpeState::notePressure(int c, int note) const {
+    return (c >= 1 && c <= 16) ? noteExprVal[c][note & 127][XD_PRESS] : 0.0f;
+}
+
+float MpeState::notePressureNorm(int c, int note) const {
+    return notePressure(c, note) / 127.0f;
+}
+
+float MpeState::noteTimbre(int c, int note) const {
+    return (c >= 1 && c <= 16) ? noteExprVal[c][note & 127][XD_SLIDE] : SLIDE_REST;
+}
+
+float MpeState::noteTimbreNorm(int c, int note) const {
+    return noteTimbre(c, note) / 127.0f;
+}
+
+float MpeState::noteVelocity(int c, int note) const {
+    return (c >= 1 && c <= 16) ? noteVel[c][note & 127] : 0.0f;
+}
+
+bool MpeState::isNoteActive(int c, int note) const {
+    return (c >= 1 && c <= 16) && noteActive[c][note & 127] != 0;
 }
 
 void Engine::mpeSetup(int lower, int upper, float bend, float masterBend) {
@@ -130,6 +239,109 @@ void Engine::mpeSay() {
     const int c = mpe.lower > 0 ? 2 : mpe.upper > 0 ? 15 : 0;
     const int bend = c ? int(std::lround(mpe.range[c])) : 48, mb = c ? int(std::lround(mpe.range[c == 2 ? 1 : 16])) : 2;
     mpeNow.store(uint32_t(mpe.lower | mpe.upper << 4 | (bend & 127) << 8 | (mb & 127) << 16), std::memory_order_relaxed);
+}
+
+size_t Engine::feedUmp(const uint32_t* words, size_t wordCount) {
+    size_t pos = 0;
+    while (pos < wordCount) {
+        const size_t pktWords = ump::packetWordCount(words[pos]);
+        if (pos + pktWords > wordCount) break;
+        const uint32_t* pkt = words + pos;
+        ump::UmpMessage msg;
+        if (ump::decode(pkt, wordCount - pos, msg)) {
+            mpe.feedUmp(pkt, pktWords);
+            if (cur != nullptr) {
+                const int c = int(msg.channel) + 1;
+                const int n = int(msg.note) & 127;
+                auto applyPerNote = [&](int dim, float v) {
+                    const KeyRoute& r = keyRoutes[c][n];
+                    for (int i = 0; i < r.n; ++i) {
+                        const int t = r.t[i];
+                        const int kn = r.note[i];
+                        keyExpr(t, kn, dim, v);
+                        if (dim == XD_PRESS) {
+                            trk[size_t(playsOn[t])].polyPressure[kn & 127] = v / 127.0f;
+                        }
+                        for (Voice& voice : voices) {
+                            if (voice.t == t && (voice.pad >= 0 ? voice.pad : voice.note) == kn && voice.x.mode == VoiceExpr::NONE) {
+                                voice.x.mode = VoiceExpr::LIVE;
+                            }
+                        }
+                    }
+                };
+                switch (msg.opcode) {
+                    case ump::Opcode::NoteOn: {
+                        const uint8_t vel7 = msg.velocity16 == 0 ? 0 : uint8_t(std::clamp(int(std::lround(ump::unipolar16ToNormalized(msg.velocity16) * 126.0 + 1.0)), 1, 127));
+                        if (vel7 == 0) keyUp(c, n, 64);
+                        else keyDown(c, n, vel7);
+                        break;
+                    }
+                    case ump::Opcode::NoteOff: {
+                        const uint8_t rvel7 = uint8_t(std::clamp(int(std::lround(ump::unipolar16ToNormalized(msg.velocity16) * 127.0)), 0, 127));
+                        keyUp(c, n, rvel7);
+                        break;
+                    }
+                    case ump::Opcode::PerNotePitchBend:
+                        applyPerNote(XD_BEND, mpe.noteBend(c, n));
+                        break;
+                    case ump::Opcode::PolyPressure:
+                        applyPerNote(XD_PRESS, mpe.notePressure(c, n));
+                        break;
+                    case ump::Opcode::RegisteredPerNoteCtrl:
+                    case ump::Opcode::AssignablePerNoteCtrl:
+                        if (msg.index == ump::kCtrlBrightness) applyPerNote(XD_SLIDE, mpe.noteTimbre(c, n));
+                        break;
+                    case ump::Opcode::PitchBend: {
+                        if (mpe.member(c)) {
+                            const float semis = ump::pitchBend32ToSemitones(msg.data32, mpe.range[c]);
+                            for (int k = 0; k < 128; ++k) {
+                                const KeyRoute& r = keyRoutes[c][k];
+                                for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], XD_BEND, semis);
+                            }
+                        } else {
+                            int targets[numTracks];
+                            const int nt = channelTracks(c, targets);
+                            const float semis = ump::pitchBend32ToSemitones(msg.data32, mpe.range[c]);
+                            for (int i = 0; i < nt; ++i) trk[size_t(playsOn[targets[i]])].bend = semis;
+                        }
+                        break;
+                    }
+                    case ump::Opcode::ChannelPressure: {
+                        const float p01 = float(ump::unipolar32ToNormalized(msg.data32));
+                        if (mpe.member(c)) {
+                            for (int k = 0; k < 128; ++k) {
+                                const KeyRoute& r = keyRoutes[c][k];
+                                for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], XD_PRESS, p01 * 127.0f);
+                            }
+                        } else {
+                            int targets[numTracks];
+                            const int nt = channelTracks(c, targets);
+                            for (int i = 0; i < nt; ++i) trk[size_t(playsOn[targets[i]])].pressure = p01;
+                        }
+                        break;
+                    }
+                    case ump::Opcode::ControlChange: {
+                        const int d1 = int(msg.index) & 127;
+                        if (d1 == ump::kCtrlBrightness && mpe.member(c)) {
+                            const float s = ump::unipolar32ToMidi127Centered(msg.data32);
+                            for (int k = 0; k < 128; ++k) {
+                                const KeyRoute& r = keyRoutes[c][k];
+                                for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], XD_SLIDE, s);
+                            }
+                        } else {
+                            const uint8_t d2 = uint8_t(msg.data32 >> 25);
+                            mpeMessage(c, 0xB0, d1, d2);
+                        }
+                        break;
+                    }
+                    default:
+                        break;
+                }
+            }
+        }
+        pos += pktWords;
+    }
+    return pos;
 }
 
 // a message about a zone, its ranges, or one of its notes: true when that is all it is

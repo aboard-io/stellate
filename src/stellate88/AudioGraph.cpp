@@ -11,7 +11,71 @@ static inline void s88CpuRelax() { asm volatile("yield" ::: "memory"); }
 static inline void s88CpuRelax() { std::this_thread::yield(); }
 #endif
 
+#if defined(__APPLE__) && !defined(__EMSCRIPTEN__)
+#include <mach/mach.h>
+#include <mach/mach_time.h>
+#include <mach/thread_policy.h>
+#include <pthread.h>
+#include <pthread/qos.h>
+#if __has_include(<os/workgroup.h>)
+#include <os/workgroup.h>
+#define S88_HAS_OS_WORKGROUP 1
+#endif
+#endif
+
 namespace s88 {
+
+namespace {
+
+bool applyAppleWorkerRealtimePolicy(bool withTimeConstraint) {
+#if defined(__APPLE__) && !defined(__EMSCRIPTEN__)
+    const int qosRc = pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+    if (withTimeConstraint) {
+        mach_timebase_info_data_t tb {};
+        if (mach_timebase_info(&tb) == KERN_SUCCESS && tb.numer > 0 && tb.denom > 0) {
+            const double nsToAbs = double(tb.denom) / double(tb.numer);
+            thread_time_constraint_policy_data_t policy {};
+            policy.period = uint32_t(2666667.0 * nsToAbs);      // ~128 frames @ 48 kHz
+            policy.computation = uint32_t(1000000.0 * nsToAbs); // 1.0 ms nominal compute budget
+            policy.constraint = uint32_t(2000000.0 * nsToAbs);  // 2.0 ms deadline
+            policy.preemptible = 1;
+            const thread_t self = pthread_mach_thread_np(pthread_self());
+            (void)thread_policy_set(self, THREAD_TIME_CONSTRAINT_POLICY,
+                                    reinterpret_cast<thread_policy_t>(&policy),
+                                    THREAD_TIME_CONSTRAINT_POLICY_COUNT);
+        }
+    }
+    return qosRc == 0;
+#else
+    (void)withTimeConstraint;
+    return false;
+#endif
+}
+
+void* retainWorkgroupHandle(void* handle) {
+#if defined(S88_HAS_OS_WORKGROUP)
+    if (handle != nullptr) {
+        if (__builtin_available(macOS 11.0, iOS 14.0, *)) {
+            return os_retain(reinterpret_cast<os_workgroup_t>(handle));
+        }
+    }
+#endif
+    return handle;
+}
+
+void releaseWorkgroupHandle(void* handle) {
+#if defined(S88_HAS_OS_WORKGROUP)
+    if (handle != nullptr) {
+        if (__builtin_available(macOS 11.0, iOS 14.0, *)) {
+            os_release(reinterpret_cast<os_workgroup_t>(handle));
+        }
+    }
+#else
+    (void)handle;
+#endif
+}
+
+} // namespace
 
 DagLevelPlan DagLevelPlan::build(int numNodes, const std::vector<DagEdge>& edges) {
     DagLevelPlan plan;
@@ -52,6 +116,15 @@ AudioGraph::AudioGraph() = default;
 
 AudioGraph::~AudioGraph() {
     stop();
+    void* oldWg = nullptr;
+    {
+        const std::lock_guard<std::mutex> lock(workgroupMutex);
+        oldWg = currentWorkgroup;
+        currentWorkgroup = nullptr;
+        workgroupSyncFn = nullptr;
+        workgroupSyncCtx = nullptr;
+    }
+    releaseWorkgroupHandle(oldWg);
 }
 
 void AudioGraph::start(int numExtraWorkers) {
@@ -62,6 +135,13 @@ void AudioGraph::start(int numExtraWorkers) {
 #else
     const int n = std::clamp(numExtraWorkers, 0, kMaxDagWorkers);
     if (n <= 0) { activeWorkers = 0; return; }
+    for (auto& ws : workerStates) {
+        ws.tasksCompleted.store(0, std::memory_order_relaxed);
+        ws.workgroupJoined.store(false, std::memory_order_relaxed);
+        ws.realtimeConfigured.store(false, std::memory_order_relaxed);
+        ws.localEpoch = 0;
+        ws.localWorkgroupGen = 0;
+    }
     quit.store(false, std::memory_order_release);
     activeWorkers = n;
     workers.reserve(size_t(n));
@@ -83,6 +163,71 @@ void AudioGraph::stop() {
     activeWorkers = 0;
 }
 
+void AudioGraph::setAudioWorkgroup(void* osWorkgroup) {
+#if defined(S88_HAS_OS_WORKGROUP)
+    void* oldWg = nullptr;
+    void* newWg = nullptr;
+    {
+        const std::lock_guard<std::mutex> lock(workgroupMutex);
+        if (currentWorkgroup == osWorkgroup) return;
+        oldWg = currentWorkgroup;
+        newWg = retainWorkgroupHandle(osWorkgroup);
+        currentWorkgroup = newWg;
+    }
+    releaseWorkgroupHandle(oldWg);
+    notifyAudioWorkgroupChanged();
+#else
+    {
+        const std::lock_guard<std::mutex> lock(workgroupMutex);
+        currentWorkgroup = osWorkgroup;
+    }
+    notifyAudioWorkgroupChanged();
+#endif
+}
+
+void* AudioGraph::audioWorkgroup() const {
+    const std::lock_guard<std::mutex> lock(workgroupMutex);
+    return currentWorkgroup;
+}
+
+void AudioGraph::setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx) {
+    {
+        const std::lock_guard<std::mutex> lock(workgroupMutex);
+        workgroupSyncFn = fn;
+        workgroupSyncCtx = ctx;
+    }
+    notifyAudioWorkgroupChanged();
+}
+
+void AudioGraph::notifyAudioWorkgroupChanged() {
+    workgroupGen.fetch_add(1, std::memory_order_release);
+    epoch.fetch_add(1, std::memory_order_release);
+}
+
+void AudioGraph::setRealtimeTimeConstraint(bool enable) {
+    useTimeConstraint.store(enable, std::memory_order_relaxed);
+}
+
+uint64_t AudioGraph::workerTasksCompleted(int workerIndex) const {
+    if (workerIndex < 0 || workerIndex > kMaxDagWorkers) return 0;
+    return workerStates[size_t(workerIndex)].tasksCompleted.load(std::memory_order_acquire);
+}
+
+bool AudioGraph::workerJoinedWorkgroup(int workerIndex) const {
+    if (workerIndex < 0 || workerIndex > kMaxDagWorkers) return false;
+    return workerStates[size_t(workerIndex)].workgroupJoined.load(std::memory_order_acquire);
+}
+
+bool AudioGraph::workerRealtimeConfigured(int workerIndex) const {
+    if (workerIndex < 0 || workerIndex > kMaxDagWorkers) return false;
+    return workerStates[size_t(workerIndex)].realtimeConfigured.load(std::memory_order_acquire);
+}
+
+const void* AudioGraph::workerStateAddress(int workerIndex) const {
+    if (workerIndex < 0 || workerIndex > kMaxDagWorkers) return nullptr;
+    return &workerStates[size_t(workerIndex)];
+}
+
 // the next task of this turn, or -1
 int AudioGraph::take() {
     uint64_t v = ticket.load(std::memory_order_acquire);
@@ -95,11 +240,89 @@ void AudioGraph::workerLoop(int workerIndex) {
 #ifdef __EMSCRIPTEN__
     (void)workerIndex;
 #else
+    WorkerState& state = workerStates[size_t(workerIndex)];
+    state.realtimeConfigured.store(applyAppleWorkerRealtimePolicy(useTimeConstraint.load(std::memory_order_relaxed)),
+                                   std::memory_order_release);
+
+    void* joinedWg = nullptr;
+    WorkgroupSyncFn activeSyncFn = nullptr;
+    void* activeSyncCtx = nullptr;
+#if defined(S88_HAS_OS_WORKGROUP)
+    os_workgroup_join_token_s wgToken {};
+    bool hasOsToken = false;
+#endif
+
+    auto leaveCurrentWorkgroup = [&]() {
+#if defined(S88_HAS_OS_WORKGROUP)
+        if (hasOsToken && joinedWg != nullptr) {
+            if (__builtin_available(macOS 11.0, iOS 14.0, *)) {
+                (void)os_workgroup_leave(reinterpret_cast<os_workgroup_t>(joinedWg), &wgToken);
+            }
+            hasOsToken = false;
+        }
+        if (joinedWg != nullptr) {
+            releaseWorkgroupHandle(joinedWg);
+            joinedWg = nullptr;
+        }
+#else
+        joinedWg = nullptr;
+#endif
+        if (activeSyncFn != nullptr) {
+            (void)activeSyncFn(activeSyncCtx, workerIndex, true);
+        }
+        state.workgroupJoined.store(false, std::memory_order_release);
+    };
+
+    auto syncWorkgroup = [&](uint64_t gen) {
+        void* nextWg = nullptr;
+        WorkgroupSyncFn nextSyncFn = nullptr;
+        void* nextSyncCtx = nullptr;
+        {
+            const std::lock_guard<std::mutex> lock(workgroupMutex);
+            nextWg = retainWorkgroupHandle(currentWorkgroup);
+            nextSyncFn = workgroupSyncFn;
+            nextSyncCtx = workgroupSyncCtx;
+        }
+        leaveCurrentWorkgroup();
+        activeSyncFn = nextSyncFn;
+        activeSyncCtx = nextSyncCtx;
+        bool joined = false;
+#if defined(S88_HAS_OS_WORKGROUP)
+        if (nextWg != nullptr) {
+            if (__builtin_available(macOS 11.0, iOS 14.0, *)) {
+                const int rc = os_workgroup_join(reinterpret_cast<os_workgroup_t>(nextWg), &wgToken);
+                if (rc == 0) {
+                    joinedWg = nextWg;
+                    hasOsToken = true;
+                    joined = true;
+                } else {
+                    releaseWorkgroupHandle(nextWg);
+                }
+            } else {
+                releaseWorkgroupHandle(nextWg);
+            }
+        }
+#else
+        (void)nextWg;
+#endif
+        if (!joined && activeSyncFn != nullptr) {
+            joined = activeSyncFn(activeSyncCtx, workerIndex, false);
+        }
+        state.workgroupJoined.store(joined, std::memory_order_release);
+        state.localWorkgroupGen = gen;
+    };
+
+    syncWorkgroup(workgroupGen.load(std::memory_order_acquire));
+
     uint64_t seen = epoch.load(std::memory_order_acquire);
+    state.localEpoch = seen;
     while (!quit.load(std::memory_order_acquire)) {
         int spins = 0;
         while (epoch.load(std::memory_order_acquire) == seen) {
-            if (quit.load(std::memory_order_acquire)) return;
+            if (quit.load(std::memory_order_acquire)) {
+                leaveCurrentWorkgroup();
+                return;
+            }
             if (++spins < 512) {
                 s88CpuRelax();
             } else if (spins < 1024) {
@@ -109,15 +332,24 @@ void AudioGraph::workerLoop(int workerIndex) {
             }
         }
         seen = epoch.load(std::memory_order_acquire);
-        if (quit.load(std::memory_order_acquire)) return;
+        state.localEpoch = seen;
+        if (quit.load(std::memory_order_acquire)) break;
+
+        const uint64_t wgGen = workgroupGen.load(std::memory_order_acquire);
+        if (wgGen != state.localWorkgroupGen) {
+            syncWorkgroup(wgGen);
+        }
+
         for (;;) {
             const int idx = take();
             if (idx < 0) break;
             const DagTask& t = taskBuf[size_t(idx)];
             if (t.fn) t.fn(t.ctx, t.nodeIndex, workerIndex);
+            state.tasksCompleted.fetch_add(1, std::memory_order_relaxed);
             doneCount.fetch_add(1, std::memory_order_release);
         }
     }
+    leaveCurrentWorkgroup();
 #endif
 }
 
@@ -126,11 +358,13 @@ void AudioGraph::dispatch(const DagTask* tasks, int count) {
 #ifdef __EMSCRIPTEN__
     for (int i = 0; i < count; ++i) {
         if (tasks[i].fn) tasks[i].fn(tasks[i].ctx, tasks[i].nodeIndex, 0);
+        workerStates[0].tasksCompleted.fetch_add(1, std::memory_order_relaxed);
     }
 #else
     if (activeWorkers <= 0 || count == 1) {
         for (int i = 0; i < count; ++i) {
             if (tasks[i].fn) tasks[i].fn(tasks[i].ctx, tasks[i].nodeIndex, 0);
+            workerStates[0].tasksCompleted.fetch_add(1, std::memory_order_relaxed);
         }
         return;
     }
@@ -149,6 +383,7 @@ void AudioGraph::dispatch(const DagTask* tasks, int count) {
             if (idx < 0) break;
             const DagTask& t = taskBuf[size_t(idx)];
             if (t.fn) t.fn(t.ctx, t.nodeIndex, 0);
+            workerStates[0].tasksCompleted.fetch_add(1, std::memory_order_relaxed);
             doneCount.fetch_add(1, std::memory_order_release);
         }
         while (doneCount.load(std::memory_order_acquire) < chunk) {

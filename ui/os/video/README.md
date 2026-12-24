@@ -17,11 +17,21 @@ at the head of `vse.js`, and spec 43.17 explains it.
 - Reading: `stats()`, `opacity`, `note`, `checksum`, `rgba(copy)`, and the wipes (`wipeCount`, `wipeName`, `wipeFamily`,
   `familyName`, `wipeIcon`).
 
+## Public API: `S88PixShader`
+
+`pix-shader.js` compiles VSE-88 pixel microcode (`PixProg`, `src/vse88/Pix.h` / `ui/os/core/micro-pix.js`) to exact
+32-bit wrapping WGSL (WebGPU) and GLSL ES 3.00 (WebGL2) fragment shaders across all 32 opcodes:
+
+- `toWGSL(prog, opts)` and `toGLSL(prog, opts)`
+- `signature(prog, opts)` (stable GPU pipeline cache key)
+- `meta(prog)`, `paletteRGBA(prog, ctx)`, `fitBounds(prog, ctx)`, `packUniforms(out, prog, ctx, opts)`
+
 The driver that feeds the song's video to the chip each frame is `driver.js`.
 
 ## Files
 
 - `vse.js`
+- `pix-shader.js`
 - `driver.js`
 
 Uses: engine, host, music, core, app, doc, library.

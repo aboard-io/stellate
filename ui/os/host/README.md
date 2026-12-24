@@ -38,11 +38,20 @@ with H.264 or AAC) from coded frames; `read(bytes)` reads one back (its tracks, 
 `webm(video, audio)`; `opusHead(channels, rate, preskip)`. The protocol is at the head of `mkv.js`.
 `tests/render.test.mjs` checks it, with ffprobe where there is one.
 
+## Public API: `S88GpuAudio`
+
+Zero-dependency WebGPU compute audio accelerator for **offline** synthesis and processing, with an exact JS CPU fallback when `navigator.gpu` is unavailable:
+- `isAvailable()` / `info()`: reports WebGPU availability and active backend (`'webgpu'` or `'cpu'`).
+- `wgslModalShader(workgroupSize?)` / `wgslConvolveShader(workgroupSize?)`: returns the WGSL compute shaders for inspection and testing.
+- `renderModalBank({ modes, frames, sampleRate?, channels?, stereo?, preferGpu?, workgroupSize? })`: renders 512–2,048+ damped resonant sine modes in parallel (mono or equal-power stereo).
+- `convolve(signal, ir, { preferGpu?, outputLength?, workgroupSize? })`: parallel linear convolution for mono or stereo buffers.
+
 ## Files
 
 - `host.js`
 - `browser.js`
 - `mkv.js`
 - `encoder.js`
+- `gpu-audio.js`
 
 Uses nothing. Every other package may use it.

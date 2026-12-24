@@ -127,7 +127,7 @@ const fails2 = [
   ['def f(n)\n  return f(n + 1)\nend\nsay f(0)', 2, 'DEEP AT MOST'], ['say g(1)', 1, 'NO FUNCTION G'], ['break', 1, 'OUTSIDE A LOOP'], ['return 1', 1, 'OUTSIDE A FUNCTION'],
   ['use "nope"', 1, 'NO LIBRARY NOPE'], ['use "bad"', 1, 'DOES MORE THAN DEF'], ['song.bpm = 3', 1, 'BY ITS COMMANDS'], ['let x = [1]\nx[3] = 1', 2, 'NO PLACE 3'],
   ['let m = {}\nm.__proto__ = 1', 2, 'NO SUCH PART'], ['let x = {__proto__: 1}', 1, 'NO NAME'], ['while true\nend', 1, 'STEPS'], ['say list(70000, 0)', 1, 'A LIST OF 0 TO'],
-  ['for x in 5\nend', 1, 'FOR WANTS A LIST'], ['if true\n  def f()\n  end\nend', 2, 'AT THE TOP'], ['let x = 1\nx.a = 2', 2, 'ONLY A LIST OR A MAP'],
+  ['for x in 5\nend', 1, 'FOR WANTS A LIST'], ['if true\n  export def f()\n  end\nend', 2, 'EXPORT GOES AT THE TOP'], ['let x = 1\nx.a = 2', 2, 'ONLY A LIST OR A MAP'],
 ];
 for (const [src, line, want] of fails2) {
   const r = await run2(src);
@@ -388,7 +388,7 @@ end`);
       return ok;
     }),'reused registers preserve P16 at '+k+', per-chunk gain and delayed stereo output');
   }
-  const pressure=['effect FULL',...Array.from({length:173},(_,i)=>'let v'+i+' = left + '+i),
+  const pressure=['effect FULL',...Array.from({length:173},(_,i)=>'let v'+i+' = left + '+(i+1)),
     ...Array.from({length:173},(_,i)=>'right = right + v'+i),'end'].join('\n');
   let full;
   try { E.from(pressure); } catch(e) { full=e; }

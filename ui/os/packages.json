@@ -26,14 +26,16 @@
    "about": "What the core asks of the surface that shows it: say, now, confirm, prompt, frame, gesture, pickFile, download. Each surface puts in its own (S88Host.use); browser.js puts in a browser's file picker and download wherever there is a page.",
    "exports": [
     "S88Host",
-    "S88Mkv"
+    "S88Mkv",
+    "S88GpuAudio"
    ],
    "uses": [],
    "files": [
     "host.js",
     "browser.js",
     "mkv.js",
-    "encoder.js"
+    "encoder.js",
+    "gpu-audio.js"
    ]
   },
   {
@@ -194,10 +196,12 @@
     "S88Inst",
     "S88L",
     "S88Micro",
+    "S88MicroWasm",
     "S88MicroFrame",
     "S88Pix",
     "S88Note",
     "S88Spl",
+    "S88SplFmt",
     "S88Mangle",
     "S88SplBands",
     "S88Effect",
@@ -247,6 +251,7 @@
     "commands.js",
     "menu.js",
     "micro.js",
+    "micro-wasm.js",
     "micro-voices.js",
     "micro-frame.js",
     "micro-ported.js",
@@ -254,6 +259,7 @@
     "micro-pictures.js",
     "micro-note.js",
     "spl.js",
+    "spl-fmt.js",
     "spl-mangle.js",
     "spl-bands.js",
     "spl-effect.js",
@@ -418,7 +424,8 @@
    "dir": "video",
    "about": "The VSE-88 video chip's interface: every call to the chip by name, in plain values, over a backend (its WebAssembly module here, a port's own elsewhere).",
    "exports": [
-    "S88Vse"
+    "S88Vse",
+    "S88PixShader"
    ],
    "uses": [
     "engine",
@@ -431,6 +438,7 @@
    ],
    "files": [
     "vse.js",
+    "pix-shader.js",
     "driver.js"
    ]
   },

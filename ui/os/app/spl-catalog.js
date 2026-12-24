@@ -1003,6 +1003,7 @@ window.S88App.splFiles = {
     "cube-harmony",
     "cube-paths",
     "cube-rhythm",
+    "dsp",
     "east",
     "effects",
     "euclid",
@@ -2869,6 +2870,7 @@ window.S88App.splLibraries = {
   "cube-paths": {"funcs":{"cube_xyz":["p","where"],"cube_move":["at","mv"],"path":["items"],"cube_item":["x"],"cube_time":["x","where"],"cube_divs":[],"cube_leg":["t","where"],"slide_path":["p","by"],"mirror_path":["p","axes"],"cube_moved":["p","mv"],"stretch_path":["p","k"],"euclid_walk":["places","steps","hits","rot"],"steps_path":["places","each"],"cube_same":["a","b"],"cube_path":["c","p"],"cube_point":["v","names","what"],"delay_path":["p","t"],"then":["a","b"],"along":["c","p"],"record":["g"],"wander":["place","n"],"cube_bounce":["v"],"follow_path":["p","offset"],"answer_path":["p"],"save_path":["name","p"],"path_named":["name"],"cube_list":["w"]},"fields":{"cube_divs":[]},"uses":["euclid"]},
   "cube-rhythm": {"funcs":{"rank_mod":["a","n"],"rank_digits":["n"],"rank_take":["rank","dist","i","k"],"rank_far":["n","first","prefer"],"rank_metric":["n"],"rank_sync":["n"],"rank_hits":["hits","n"],"rank_euclid":["n","k","t"],"rhythm_corner":["spec","n"],"rank_mix":["a","b","f"],"rank_turn":["rank","t"],"rank_play":["rank","d"],"rhythm_read":["n","place","a","b"],"rhythm_place":["hits","n","a","b"],"bar_place":["t","k","row"],"rhythm_make":["row","place"],"rhythm_make_from":["row","place","a","b"],"sweep_density":["row","d"],"feel_mix":["a","b","f"],"part_clock":["mode"]},"fields":{},"uses":["euclid"]},
   "cube": {"funcs":{"cube":["kind","dims","corners"],"cube_as":["name","kind","dims","corners"],"cube_dims":["dims"],"cube_corner":["corners","d","i","j","k","at"],"cube_axis":["i","n"],"cube_key":["m","i","j","k","d"],"play_on":["c","where"],"cube_is":["c","where"],"mark":["c","name","place"],"cube_place":["c","p","where"],"read":["c","place"],"cube_corners":["c","p"],"nearest":["c","place"],"near":["c"],"point":["c"],"wrap":["c","axes"],"rule":["c","how"],"origin_at":["c","place"],"cube_settings":["c"],"cube_plain":["c"],"cube_track":["c"],"axis":["c","which"],"by_lfo":["n"],"chip_ticks":["ticks"],"drive":["target","mover"],"cube_slot":["c","a"],"cube_base":["c","a"]},"fields":{},"uses":["cube-frames","cube-paths","cube-harmony","cube-rhythm"]},
+  "dsp": {"funcs":{},"fields":{},"uses":[]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
   "faces": {"funcs":{"command":["id"],"commandwith":["id","args"],"setting":["key"],"named":["cell","label"],"drums":["cell"],"pitched":["cell"],"caption":["label"]},"fields":{"command":["cmd"],"commandwith":["cmd","args"],"setting":["cmd","args"],"named":["cmd","args","label"],"drums":["cmd","args","for"],"pitched":["cmd","args","for"],"caption":["head"]},"uses":[]},
@@ -3618,6 +3620,10 @@ window.S88App.splMetadata = {
   "lessons/three": {
     "icon": "mg:EUCLID",
     "title": "Three against two"
+  },
+  "libraries/dsp": {
+    "title": "DSP Building Blocks",
+    "about": "Composable sample-rate DSP modules usable via use \"dsp\" as dsp and | pipes."
   },
   "loss/digital": {
     "title": "Digital memory",
