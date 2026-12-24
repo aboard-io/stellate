@@ -4,6 +4,7 @@
 'use strict';
 /** @typedef {import('./index').Note} Note */
 /** @typedef {import('./index').Doing} Doing */
+/** @typedef {Doing | {id:string, at:number, who:''}} Work */
 /** @typedef {import('./index').Person} Person */
 /** @typedef {import('./index').Presence} Presence */
 /** @typedef {import('./index').Content} Content */
@@ -13,7 +14,8 @@
 /** @typedef {{id:string, kind:Kind, n:number, color:string, words:string}} Mark */
 /** @typedef {{shown?:{id:string}[], ancestor?:(id:string)=>string|undefined,
  *   quiet?:boolean, ground?:string, now?:number, type?:number}} View */
-/** @typedef {{notes:Note[], people:Person[], presence:Presence[], news:Doing[], me:string}} State */
+/** @typedef {{notes:Note[], people:Person[], presence:Presence[],
+ *   news:Doing[], me:string}} State */
 /** @typedef {import('./index').Source & Required<import('./index').MoreSource> &
  *   Record<string,any>} Live */
 /** @typedef {{source:Live, me:string|Person, goTo:(id:string)=>unknown,
@@ -42,7 +44,8 @@ const instructions = [
   'Return only JSON Lines. Use the note id in place of ID. One action per line.',
   '{"id":"ID","action":"reply","text":"Your answer"}',
   '{"id":"ID","action":"resolve"}',
-  JSON.stringify({ id: 'ID', action: 'propose', diff: '--- a/path\n+++ b/path\n@@ -1 +1 @@\n-old\n+new\n' }),
+  JSON.stringify({ id: 'ID', action: 'propose',
+    diff: '--- a/path\n+++ b/path\n@@ -1 +1 @@\n-old\n+new\n' }),
   'Use the actual file path and unified diff. Proposals are for review only.',
   'Save as answers.jsonl and run node tools/atlas/notes.mjs answer answers.jsonl',
   'Or pipe the JSON lines to node tools/atlas/notes.mjs answer -'
@@ -94,12 +97,32 @@ async function exportNotes(notes, content, options = {}) {
         ({ id, by, text, created_at, parent_id, change_ids }))
     });
   }
-  const guide = warning + ' Lines are one-based and inclusive. Null means unavailable or unquoted.';
+  const guide = warning +
+    ' Lines are one-based and inclusive. Null means unavailable or unquoted.';
   // Escape fences even inside strings. JSON also keeps physical line breaks out of hostile text.
   /** @param {unknown} data */
-  const encode = data => JSON.stringify(data, null, 2).replaceAll('`', '\\u0060').replaceAll('<', '\\u003c');
+  const encode = data => JSON.stringify(data, null, 2)
+    .replaceAll('`', '\\u0060').replaceAll('<', '\\u003c');
   if (options.json) return encode({ warning: guide, notes: records, answer: instructions }) + '\n';
   return [guide, '', '```json', encode(records), '```', '', instructions, ''].join('\n');
+}
+
+// Worktree reports include the branch in parentheses after the line counts.
+/** @param {Doing} d */
+function changes(d) {
+  const match = /^\+(\d+)\s+[-−](\d+)(?:\s|$)/.exec(d.what);
+  return match ? '+' + match[1] + ' −' + match[2] : '';
+}
+
+/** @param {number} ms */
+function ago(ms) {
+  for (const [unit, size] of /** @type {const} */ ([
+    ['day', 86400000], ['hour', 3600000], ['minute', 60000], ['second', 1000]
+  ])) {
+    const n = Math.floor(ms / size);
+    if (n > 0) return n + ' ' + unit + (n === 1 ? '' : 's') + ' ago';
+  }
+  return 'just now';
 }
 
 const verbs = {
@@ -115,13 +138,19 @@ const active = (d, now) => !['done', 'failed'].includes(d.verb) && now < end(d);
 /** @param {Doing} d @param {string} who @param {string} where @param {number} now */
 function report(d, who, where, now) {
   const action = active(d, now) || ['done', 'failed'].includes(d.verb) ? verbs[d.verb]
-    : ({ ...verbs, read: 'read', edit: 'edited', test: 'tested', run: 'ran', wait: 'waited on' })[d.verb];
+    : ({ ...verbs,
+      read: 'read', edit: 'edited', test: 'tested', run: 'ran', wait: 'waited on' })[d.verb];
+  return `${who} ${action} ${where}` + workDetail(d);
+}
+/** @param {Doing} d */
+function workDetail(d) {
   const range = d.from == null ? '' : d.to != null && d.to > d.from
     ? `, lines ${d.from + 1} to ${d.to + 1}` : `, line ${d.from + 1}`;
-  return `${who} ${action} ${where}${range}` + (d.what ? ' · ' + d.what : '');
+  const what = changes(d) || d.what;
+  return range + (what ? ' · ' + what : '');
 }
 
-/** @param {Doing[]} news */
+/** @template {Work} T @param {T[]} news */
 function recent(news) {
   const seen = new Set();
   return news.slice().sort((a, b) => b.at - a.at).filter(d => {
@@ -132,10 +161,8 @@ function recent(news) {
   });
 }
 
-// Keep drawing hints separate from the public five-field marks.
-/** @type {WeakMap<Mark,{label:string,edit?:Doing,point?:Presence['point']}>} */
-const details = new WeakMap();
-/** @param {State} state @param {View} [view] @param {(id:string)=>string} [nameOf] @returns {Mark[]} */
+/** @param {State} state @param {View} [view] @param {(id:string)=>string} [nameOf]
+ * @returns {Mark[]} */
 function bundle(state, view = {}, nameOf = id => id) {
   const { now = Date.now(), ground = 'paper', shown, quiet } = view;
   const visible = shown && new Set(shown.map(n => n.id));
@@ -145,39 +172,47 @@ function bundle(state, view = {}, nameOf = id => id) {
   /** @type {Map<string,Mark>} */
   const groups = new Map();
   const colors = new Map();
-  /** @param {Kind} kind @param {string} target @param {string} who @param {string} words
-   * @param {Doing} [edit] @param {Presence['point']} [point] */
-  function add(kind, target, who, words, edit, point) {
+  const present = new Set();
+  /** @param {Kind} kind @param {string} target @param {string} who @param {string} words */
+  function add(kind, target, who, words) {
     if (!target) return;
     const id = !visible || visible.has(target) ? target : view.ancestor?.(target);
     if (!id || visible && !visible.has(id)) return;
+    // One person may be reading several files under the same visible folder.
+    if (kind === 'person') {
+      const person = JSON.stringify([id, who]);
+      if (present.has(person)) return;
+      present.add(person);
+    }
     const key = kind + ' ' + id;
     const old = groups.get(key);
     if (old) {
       old.n++;
       old.words = old.words.replace(/ and \d+ more$/, '') + ' and ' + (old.n - 1) + ' more';
-      details.delete(old);
       return;
     }
     const i = roster.get(who)?.i ?? 0;
-    if (!colors.has(i)) colors.set(i, palette?.color(i, ground) || (ground === 'black' ? '#fff' : '#111'));
+    if (!colors.has(i)) {
+      colors.set(i, palette?.color(i, ground) || (ground === 'black' ? '#fff' : '#111'));
+    }
     const mark = { id, kind, n: 1, color: colors.get(i), words };
     groups.set(key, mark);
-    if (id === target) details.set(mark, { label: name(who), edit, point });
   }
   // (a map has room for the newest: the list has the rest)
   const latest = quiet ? [] : recent(state.news).slice(0, 80);
   for (const d of latest) {
-    if (active(d, now)) add('doing', d.id, d.who, report(d, name(d.who), nameOf(d.id), now),
-      d.verb === 'edit' ? d : undefined);
+    if (!active(d, now)) continue;
+    const kind = d.verb === 'edit' ? 'doing' : 'person';
+    add(kind, d.id, d.who, report(d, name(d.who), nameOf(d.id), now));
   }
   if (!quiet) for (const p of state.presence) {
     if (p.who === state.me) continue;
     const id = p.point?.id || locationOf(p);
-    add('person', id, p.who, name(p.who) + ' at ' + nameOf(id), undefined, p.point);
+    add('person', id, p.who, name(p.who) + ' at ' + nameOf(id));
   }
   for (const [n] of threads(state.notes)) {
-    if (!n.resolved_at) add('note', n.on, n.by, 'Open note by ' + name(n.by) + ' on ' + nameOf(n.on));
+    if (n.resolved_at) continue;
+    add('note', n.on, n.by, 'Open note by ' + name(n.by) + ' on ' + nameOf(n.on));
   }
   for (const d of latest) {
     if (!active(d, now) && ['edit', 'done'].includes(d.verb) && now - d.at < 86400000) {
@@ -186,7 +221,7 @@ function bundle(state, view = {}, nameOf = id => id) {
   }
   const all = Array.from(groups.values());
   if (all.length <= 24) return all;
-  // Keep the first twenty individual places. Roll overflow up by kind when their common root is shown.
+  // Keep twenty individual places. Roll overflow up by kind if the root is shown.
   const out = all.slice(0, 20);
   const root = shown?.find(n => n.id.split('~')[0] === 'system')?.id;
   if (shown && !root) return all.slice(0, 24);
@@ -194,8 +229,10 @@ function bundle(state, view = {}, nameOf = id => id) {
     const rest = all.slice(20).filter(m => m.kind === kind);
     if (!rest.length) continue;
     const n = rest.reduce((sum, m) => sum + m.n, 0);
-    const noun = { doing: 'active tasks', person: 'people', note: 'open notes', changed: 'changes' }[kind];
-    out.push({ ...rest[0], id: root || 'system', n, words: n + ' more ' + noun + ' across the map' });
+    const noun = { doing: 'edits', person: 'people',
+      note: 'open notes', changed: 'changes' }[kind];
+    out.push({ ...rest[0], id: root || 'system', n,
+      words: n + ' more ' + noun + ' across the map' });
   }
   return out;
 }
@@ -222,7 +259,8 @@ const bytes = value => new TextEncoder().encode(value).length;
 /** @param {Options} options */
 function create({ source, me, goTo, placeOf, nameOf, say }) {
   /** @type {State} */
-  const state = { me: typeof me === 'string' ? me : me.id, notes: [], people: [], news: [], presence: [] };
+  const state = { me: typeof me === 'string' ? me : me.id,
+    notes: [], people: [], news: [], presence: [] };
   const here = () => {
     const place = placeOf();
     return typeof place === 'string' ? { id: place } : place;
@@ -250,7 +288,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   button.dataset.k = 'people';
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-controls', 'atlas-people');
-  const badge = el('b', '0');
+  const badge = el('b');
   button.append(el('span', 'People'), badge);
   const panel = el('aside', '', 'people-panel');
   panel.id = 'atlas-people';
@@ -280,7 +318,8 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   const tip = fact('');
   const list = el('div', '', 'pp-list');
   const exports = el('div', '', 'pp-tools');
-  exports.append(action('Export', () => output(false)), action('Copy for a model', () => output(true)));
+  exports.append(action('Export', () => output(false)),
+    action('Copy for a model', () => output(true)));
   const read = action('Mark all read', async () => {
     try {
       await source.markSeen(seq);
@@ -356,7 +395,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   function grow() {
     input.style.height = 'auto';
     input.style.height = input.scrollHeight + 4 + 'px';
-    send.disabled = !input.value.trim() || sending.has(draftKey());
+    send.setAttribute('aria-disabled', String(!input.value.trim() || sending.has(draftKey())));
   }
   /** @param {string} value */
   function insert(value) {
@@ -373,7 +412,6 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     reply = note;
     const room = tab === 'Chat';
     composer.hidden = tab === 'Now';
-    exports.hidden = tab !== 'Notes';
     heading.textContent = room ? 'Everyone' : note ? 'Reply to ' + who(note.by)
       : 'Note on ' + nameOf(target.id);
     input.setAttribute('aria-label', heading.textContent);
@@ -415,8 +453,8 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     }
   };
   async function submit() {
-    if (send.disabled) return;
     const key = draftKey();
+    if (!input.value.trim() || sending.has(key)) return;
     const text = input.value;
     const room = tab === 'Chat';
     const { id, quote, block, offset } = target;
@@ -425,7 +463,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       return;
     }
     sending.add(key);
-    send.disabled = true;
+    send.setAttribute('aria-disabled', 'true');
     type(false);
     try {
       if (room) await source.sendMessage({ room_id: 'all', text });
@@ -455,7 +493,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       close();
       goTo(id);
     }, 'pp-visit');
-    b.title = id;
+    b.title = nameOf(id);
     return b;
   }
   /** @param {Note} note */
@@ -481,10 +519,15 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   function notesList() {
     const groups = threads(state.notes).reverse();
+    exports.hidden = !groups.length;
+    if (!groups.length) {
+      list.append(el('p', 'Choose something on the map, then write here.'));
+      return;
+    }
     for (const local of [true, false]) {
       const rows = groups.filter(([n]) => (n.on === target.id) === local);
+      if (!rows.length) continue;
       list.append(el('h2', local ? 'On ' + nameOf(target.id) : 'Elsewhere'));
-      if (!rows.length) list.append(fact(local ? 'No notes here yet.' : 'No other notes.'));
       for (const group of rows) {
         const n = group[0];
         const row = el('article');
@@ -526,11 +569,72 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   /** @param {Event} e */
   function hand(e) {
-    if (following && e.target instanceof Node && !panel.contains(e.target) && !button.contains(e.target)) {
+    if (following && e.target instanceof Node &&
+        !panel.contains(e.target) && !button.contains(e.target)) {
       stopFollowing();
     }
   }
-  for (const event of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(event, hand, true);
+  for (const event of ['pointerdown', 'wheel', 'keydown']) {
+    window.addEventListener(event, hand, true);
+  }
+  const expanded = new Set();
+  /** @param {Work} d */
+  function fileRow(d) {
+    const path = d.id.startsWith('f:') ? d.id.slice(2)
+      : /^[sj]:/.test(d.id) ? d.id.slice(2).split('#')[0] : '';
+    const split = path.lastIndexOf('/') + 1;
+    const file = path.slice(split) || nameOf(d.id);
+    const folder = path.slice(0, split);
+    const label = folder ? file + ' in ' + folder : file;
+    const row = visit(d.id, file);
+    row.className = 'pp-file';
+    row.dataset.file = d.id;
+    const name = el('span', file);
+    if (folder) name.append(fact(folder));
+    row.replaceChildren(name);
+    if ('verb' in d) {
+      const counts = changes(d);
+      if (counts) row.append(el('span', counts, 'pp-counts'));
+      else row.append(fact(d.verb));
+      const activity = counts ? '' : ', ' + d.verb;
+      row.setAttribute('aria-label', label + activity + workDetail(d));
+    } else row.setAttribute('aria-label', label);
+    return row;
+  }
+  /** @param {Work[]} items @param {string} section @param {number} now */
+  function workList(items, section, now) {
+    /** @type {Map<string,Work[]>} */
+    const workers = new Map();
+    for (const d of items) {
+      const files = workers.get(d.who) || [];
+      files.push(d);
+      workers.set(d.who, files);
+    }
+    for (const [worker, files] of workers) {
+      const group = el('article', '', 'pp-work');
+      const key = section + ':' + worker;
+      group.dataset.row = key;
+      const name = worker ? who(worker) : 'Other changes';
+      const noun = files.every(d => /^[fsj]:/.test(d.id)) ? 'file' : 'place';
+      const count = files.length + ' ' + noun + (files.length === 1 ? '' : 's');
+      group.append(el('strong', name), fact(' · ' + count + ' · ' + ago(now - files[0].at)));
+      for (const d of files.slice(0, 4)) group.append(fileRow(d));
+      if (files.length > 4) {
+        const open = expanded.has(key);
+        const label = open ? 'Show fewer' : 'and ' + (files.length - 4) + ' more';
+        const toggle = action(label, () => {
+          if (open) expanded.delete(key);
+          else expanded.add(key);
+          render();
+        }, 'pp-more');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', label + ' for ' + name);
+        group.append(toggle);
+        if (open) for (const d of files.slice(4)) group.append(fileRow(d));
+      }
+      list.append(group);
+    }
+  }
   function nowList() {
     list.append(el('h2', 'Here now'));
     if (!state.presence.length) list.append(fact('No one else is here.'));
@@ -539,7 +643,8 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       const row = el('article', '', 'pp-tools');
       row.dataset.row = p.who;
       const name = who(p.who);
-      row.append(visit(id, name + (p.locked ? ' has ' : ' at ') + nameOf(id) + (p.locked ? ' open' : '')));
+      const place = nameOf(id);
+      row.append(visit(id, p.locked ? name + ' has ' + place + ' open' : name + ' at ' + place));
       row.append(action(following === p.who ? 'Stop following' : 'Follow', () => {
         if (following === p.who) return stopFollowing();
         following = p.who;
@@ -554,20 +659,28 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     const now = Date.now();
     const work = recent(state.news).filter(d => active(d, now));
     if (!work.length) list.append(fact('No work reported.'));
-    for (const d of work) list.append(visit(d.id, report(d, who(d.who), nameOf(d.id), now)));
-    list.append(el('h2', 'Since you looked'));
+    workList(work, 'active', now);
+    list.append(el('h2', 'Since you were last here'));
     if (more) list.append(fact('Showing the latest updates. ' + more + ' earlier.'));
-    let count = 0;
+    /** @type {Work[]} */
+    const updates = [];
+    for (const { type, data, at } of missed) {
+      if (type === 'doing') updates.push({ at, ...data });
+      // Index changes carry ids but no worker or line counts.
+      if (type === 'changed') for (const id of data.ids || []) {
+        updates.push({ id, at, who: '' });
+      }
+    }
+    workList(recent(updates), 'missed', now);
+    let count = updates.length;
     for (const { type, data, at } of missed.slice().reverse()) {
       const row = el('article');
-      if (type === 'doing') row.append(visit(data.id, report(data, who(data.who), nameOf(data.id), now)));
-      else if (type === 'proposal') {
+      if (type === 'proposal') {
         row.append(visit(data.on, who(data.author) + ' proposed a change to ' + nameOf(data.on)));
         row.append(el('blockquote', data.text));
-      } else if (type === 'changed') {
-        for (const id of data.ids || []) row.append(visit(id, 'Changed · ' + nameOf(id)));
       } else if (data.note) {
-        row.append(visit(data.note.on, 'Note · ' + nameOf(data.note.on)), el('p', data.note.text));
+        row.append(visit(data.note.on, 'Note · ' + nameOf(data.note.on)),
+          el('p', data.note.text));
       } else if (data.message) message(data.message, row);
       else continue;
       if (at && !data.message) row.append(fact(new Date(at).toLocaleString()));
@@ -587,10 +700,13 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       r.getBoundingClientRect().bottom > panel.getBoundingClientRect().top);
     const top = anchor ? anchor.getBoundingClientRect().top : 0;
     list.replaceChildren();
+    exports.hidden = tab !== 'Notes';
     if (tab === 'Notes') notesList();
     else if (tab === 'Now') nowList();
     else {
-      if (!chat.length) list.append(fact('No messages yet. Mention someone with @ or a place with #.'));
+      if (!chat.length) {
+        list.append(fact('No messages yet. Mention someone with @ or a place with #.'));
+      }
       for (const m of chat.slice().reverse()) {
         const item = el('article');
         item.dataset.row = m.id;
@@ -600,8 +716,11 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     }
     if (focus && row && pos >= 0) {
       const next = Array.from(list.querySelectorAll('article')).find(r => r.dataset.row === key);
-      (next?.querySelectorAll('button')[pos] || buttons.find(b => !b.tabIndex))
-        ?.focus({ preventScroll: true });
+      const controls = next?.querySelectorAll('button');
+      const file = focus.getAttribute('data-file');
+      const same = file ? Array.from(controls || []).find(b => b.dataset.file === file)
+        : controls?.[pos];
+      (same || buttons.find(b => !b.tabIndex))?.focus({ preventScroll: true });
     }
     const retained = anchor && anchor.dataset.row &&
       Array.from(list.querySelectorAll('article')).find(r => r.dataset.row === anchor.dataset.row);
@@ -623,8 +742,10 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   /** @param {number} n */
   function unread(n) {
-    badge.textContent = String(n);
-    button.title = 'People, ' + n + ' unread';
+    if (!n && document.activeElement === read) buttons.find(b => !b.tabIndex)?.focus();
+    badge.hidden = read.hidden = n === 0;
+    badge.textContent = n ? String(n) : '';
+    button.title = n ? 'People, ' + n + ' unread' : 'People, nothing new';
     button.setAttribute('aria-label', button.title);
   }
   unread(0);
@@ -650,7 +771,6 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
         if (!current()) return;
         seq = info.seq;
         unread(info.unread);
-        read.hidden = info.last_seen_seq >= seq;
         if (tab !== 'Now' || panel.hidden) return;
         const result = await source.missed(info.last_seen_seq);
         if (!current()) return;
@@ -773,6 +893,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     pulse = window.setInterval(() => {
       lastPlace = '';
       publish();
+      if (tab === 'Now') render();
     }, 30000);
   }
   window.addEventListener('pagehide', () => {
@@ -791,14 +912,20 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   });
   start();
 
+  function announceWidth() {
+    const width = panel.hidden ? 0 : panel.getBoundingClientRect().width;
+    document.dispatchEvent(new CustomEvent('atlas-panel', { detail: { width } }));
+  }
   /** @param {string} [name] */
   function open(name = 'Notes') {
     type(false);
-    const next = buttons.find(b => b.textContent?.toLowerCase() === name.toLowerCase()) || buttons[0];
+    const label = name.toLowerCase();
+    const next = buttons.find(b => b.textContent?.toLowerCase() === label) || buttons[0];
     tab = next.textContent || 'Notes';
     const chosen = here();
     if (chosen.id !== target.id) reply = undefined;
     target = drafts.get('note:' + chosen.id)?.target || chosen;
+    const opening = panel.hidden;
     panel.hidden = false;
     const bar = button.closest('header');
     if (bar) panel.style.top = bar.getBoundingClientRect().bottom + 'px';
@@ -812,13 +939,16 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     status.textContent = '';
     compose(tab === 'Notes' ? reply : undefined);
     render();
+    if (opening) announceWidth();
     next.focus();
     refresh(tab === 'Now' ? 'unread' : tab.toLowerCase());
   }
   function close() {
+    if (panel.hidden) return;
     type(false);
     panel.hidden = true;
     button.setAttribute('aria-expanded', 'false');
+    announceWidth();
     button.focus();
   }
   /** @param {View} [view] */
@@ -829,7 +959,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   return { button, panel, marks, open, close };
 }
 
-// Adapter for atlas-page. Keep all view coordinates in the map. The sheet receives stable ids only.
+// Adapter for atlas-page. Keep coordinates in the map. The sheet receives stable ids only.
 /** @param {any} map @param {Live} source @param {()=>string} where */
 function mount(map, source, where) {
   /** @type {Place|undefined} */
@@ -838,13 +968,24 @@ function mount(map, source, where) {
   function placeOf() {
     const locked = map.model.isLocked() ? map.lock.id : undefined;
     const chosen = map.chosen && map.scene.of(map.chosen);
-    const id = locked || (chosen && chosen.kind !== 'bundle' && chosen.id) || where() || source.root;
+    const id = locked || (chosen && chosen.kind !== 'bundle' && chosen.id)
+      || where() || source.root;
     if (locked && selection && selection.locked === locked) return selection;
     return { id: id.split('~tall')[0].replace(/^system~kind$/, 'system'), locked };
   }
   const view = create({
     source, me: 'owner', placeOf,
-    nameOf: id => map.scene.of(id)?.name || id.replace(/^[fsj]:/, ''),
+    nameOf(id) {
+      const shown = map.scene.of(id)?.name;
+      if (shown) return shown;
+      if (id === source.root || id.split('~')[0] === 'system') {
+        // A turned or phone layout holds the same root under a different chunk id.
+        const root = map.space.source?.root || source.root;
+        return map.scene.of(root)?.name || map.space.peek?.(root)?.c.names[0]
+          || map.space.peek?.(source.root)?.c.names[0] || 'STELLATE 88';
+      }
+      return id.replace(/^[fsj]:/, '');
+    },
     say: text => map.model.say(text),
     async goTo(id) {
       if (map.model.isLocked()) {
@@ -910,11 +1051,13 @@ function mount(map, source, where) {
       layout = key;
       company = view.marks({ ...settings, shown, ancestor });
       const words = company.map(m => m.words).join('. ');
-      if (words !== button.getAttribute('aria-description')) button.setAttribute('aria-description', words);
+      if (words !== button.getAttribute('aria-description')) {
+        button.setAttribute('aria-description', words);
+      }
     }
     if (!company.length) return [];
     return palette.build(shown, size, {
-      list, measure: map.draw.measure, ground: settings.ground, u: settings.type, company, details
+      list, measure: map.draw.measure, ground: settings.ground, u: settings.type, company
     }).ops;
   }
   let key = '';
