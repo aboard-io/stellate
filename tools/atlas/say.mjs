@@ -69,7 +69,12 @@ export function parseArgs(argv) {
     if (a === '--hook') { out.mode = 'hook'; continue; }
     const eq = a.indexOf('=');
     const key = eq > 0 && a.startsWith('--') ? a.slice(0, eq) : a;
-    const val = eq > 0 && a.startsWith('--') ? a.slice(eq + 1) : (argv[i + 1] !== undefined && a.startsWith('--') ? argv[++i] : '');
+    let val = '';
+    if (eq > 0 && a.startsWith('--')) {
+      val = a.slice(eq + 1);
+    } else if (argv[i + 1] !== undefined && a.startsWith('--')) {
+      val = argv[++i];
+    }
     if (key === '--who') out.who = val;
     else if (key === '--what') out.what = val;
     else if (key === '--lines') {
@@ -114,7 +119,10 @@ export function formatHookConfig(scriptPath = 'tools/atlas/say.mjs') {
 
 function verbForTool(toolName, toolInput) {
   const t = String(toolName || '').toLowerCase();
-  if (t === 'edit' || t === 'write' || t === 'multiedit' || t === 'notebookedit' || t === 'patch') return 'edit';
+  if (t === 'edit' || t === 'write' || t === 'multiedit'
+    || t === 'notebookedit' || t === 'patch') {
+    return 'edit';
+  }
   if (t === 'read' || t === 'grep' || t === 'glob' || t === 'ls' || t === 'view') return 'read';
   if (t === 'bash' || t === 'shell' || t === 'terminal') {
     const cmd = String((toolInput && toolInput.command) || '').toLowerCase();
@@ -136,11 +144,14 @@ export function parseHookEvent(payload, opts = {}) {
   const input = payload.tool_input && typeof payload.tool_input === 'object' ? payload.tool_input : {};
   const filePath = input.file_path || input.path || input.notebook_path || input.target_file || '';
 
+  const sessionTag = typeof payload.session_id === 'string' && payload.session_id
+    ? 'agent-' + payload.session_id.slice(0, 8)
+    : '';
   const rawWho = opts.who
     || payload.agent_name
     || payload.agent_id
     || payload.subagent_id
-    || (typeof payload.session_id === 'string' && payload.session_id ? 'agent-' + payload.session_id.slice(0, 8) : '')
+    || sessionTag
     || 'agent';
 
   let verb = 'run';
@@ -150,7 +161,9 @@ export function parseHookEvent(payload, opts = {}) {
     const label = filePath ? path.basename(String(filePath)) : '';
     what = label ? `${toolName} ${label}` : (toolName || 'tool');
   } else if (ev === 'PostToolUse') {
-    const resp = payload.tool_response && typeof payload.tool_response === 'object' ? payload.tool_response : {};
+    const resp = payload.tool_response && typeof payload.tool_response === 'object'
+      ? payload.tool_response
+      : {};
     const errored = !!(payload.error || resp.is_error || resp.isError);
     verb = errored ? 'failed' : 'done';
     const label = filePath ? path.basename(String(filePath)) : '';
@@ -221,10 +234,20 @@ export function sendDoing(payload, opts = {}) {
         headers,
       }, res => {
         res.resume();
-        res.on('end', () => finish({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode || 0 }));
+        res.on('end', () => {
+          const code = res.statusCode || 0;
+          finish({ ok: code >= 200 && code < 300, status: code });
+        });
         res.on('error', () => finish({ ok: false, status: 0 }));
       });
-      const timer = setTimeout(() => { try { req.destroy(); } catch {} finish({ ok: false, status: 0 }); }, timeoutMs);
+      const timer = setTimeout(() => {
+        try {
+          req.destroy();
+        } catch {
+          // Ignore destroy failure.
+        }
+        finish({ ok: false, status: 0 });
+      }, timeoutMs);
       timer.unref();
       req.on('error', () => finish({ ok: false, status: 0 }));
       req.end(body);
@@ -232,7 +255,13 @@ export function sendDoing(payload, opts = {}) {
   }
 
   // Raw TCP HTTP/1.1 avoids loading node:http (~20 ms faster startup).
-  let head = `POST ${reqPath} HTTP/1.1\r\nHost: ${hostHeader}\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\nConnection: close\r\n`;
+  let head = [
+    `POST ${reqPath} HTTP/1.1`,
+    `Host: ${hostHeader}`,
+    'Content-Type: application/json',
+    `Content-Length: ${body.length}`,
+    'Connection: close',
+  ].join('\r\n') + '\r\n';
   if (opts.token) head += `Authorization: Bearer ${opts.token}\r\n`;
   head += '\r\n';
   const rawReq = Buffer.concat([Buffer.from(head, 'utf8'), body]);

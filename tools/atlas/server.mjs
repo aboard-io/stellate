@@ -62,7 +62,7 @@ function corsHeaders(req) {
   if (origin && LOCALHOST_ORIGIN.test(origin)) {
     return {
       'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Atlas-Token',
       'Vary': 'Origin, Accept-Encoding',
     };
@@ -127,14 +127,19 @@ export function createAtlas(opts = {}) {
     live.broadcast('live', ev);
   }
 
-  // Live store for agents, people, presence, worktrees, notes, reviews, and permissions.
+  // Live store for agents, people, presence, typing, chat, worktrees, notes, reviews, WS.
   const live = opts.live || createLive({
     index,
     dataDir: opts.dataDir,
+    dbPath: opts.dbPath,
+    store: opts.store,
+    memory: opts.memory,
+    forceNoSqlite: opts.forceNoSqlite,
     persist: opts.persist !== undefined ? opts.persist : (!!opts.dataDir || opts.watch !== false),
     now: opts.now,
     watchWorktrees: opts.watchWorktrees ?? (opts.watch !== false),
     worktreePollMs: opts.worktreePollMs,
+    wsMaxQueueBytes: opts.wsMaxQueueBytes,
     mainBranch: opts.mainBranch,
     allowedHosts: opts.allowedHosts,
     allowedOrigins: opts.allowedOrigins,
@@ -503,7 +508,15 @@ export function createAtlas(opts = {}) {
     sseClients.clear();
   }
 
-  return { atlas, index, live, close, broadcastChanged, broadcastLive };
+  return {
+    atlas,
+    index,
+    live,
+    upgrade: live.handleUpgrade,
+    close,
+    broadcastChanged,
+    broadcastLive,
+  };
 }
 
 // Lazy singleton handler so tools/serve.mjs can mount `atlas(req, res)` directly without setup.
@@ -527,6 +540,9 @@ export function startServer(opts = {}) {
   const bindHost = opts.host || HOST;
   const inst = createAtlas(opts);
   const server = http.createServer((req, res) => { inst.atlas(req, res); });
+  server.on('upgrade', (req, socket, head) => {
+    inst.live.handleUpgrade(req, socket, head);
+  });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(wantPort, bindHost, () => {

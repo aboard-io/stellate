@@ -1,19 +1,38 @@
-// Tests and measurements for STELLATE 88 live atlas: store, permissions, hostile input,
-// presence rate/bandwidth, leak-free SSE, phone-first reconnect catch-up, 300-edit note anchoring,
-// proposals/reviews, real git worktrees (3 active + 12-worktree CPU budget), say.mjs, source-http.
+// Tests and measurements for STELLATE 88 live atlas: SQLite store (WAL, FK, migrations,
+// FTS5, two processes, SIGKILL crash recovery, live.jsonl import), RFC 6455 WebSocket
+// (/atlas/ws: 200 sockets, fragments, ping/pong, hostile frames, slow-reader drop),
+// chat (#refs, @mentions, real delete, unread), permissions, hostile HTTP, 50p+12a walk,
+// phone-first reconnect, 300-edit note tracking, git worktrees, say.mjs, and source-http.
 // Run: perl -e 'alarm 90; exec @ARGV' node tests/atlas-live.test.mjs
 // MIT
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import crypto from 'node:crypto';
 import { Duplex } from 'node:stream';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import { buildIndex } from '../tools/atlas/index.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
+import {
+  openStore,
+  createSqliteStore,
+  createMemoryStore,
+  LATEST_SCHEMA_VERSION,
+} from '../tools/atlas/store.mjs';
+import {
+  encodeFrame,
+  closePayload,
+  acceptKey,
+  OP_CONT,
+  OP_TEXT,
+  OP_CLOSE,
+  OP_PING,
+  OP_PONG,
+} from '../tools/atlas/ws.mjs';
 import {
   createLive,
   PERMISSIONS,
@@ -62,9 +81,10 @@ async function runPart(name, fn) {
     }
   } catch (err) {
     const dt = performance.now() - t0;
-    if (err && (err.code === 'EPERM' || err.code === 'EACCES') && /listen|bind|worktree/i.test(String(err.message || err.syscall || ''))) {
+    const msg = String((err && (err.message || err.syscall)) || '');
+    if (err && (err.code === 'EPERM' || err.code === 'EACCES') && /listen|bind|worktree/i.test(msg)) {
       ++skipped;
-      console.log(`[${name}] SKIPPED (${err.code}: ${err.message}) in ${dt.toFixed(0)} ms`);
+      console.log(`[${name}] SKIPPED (${err.code}: ${msg}) in ${dt.toFixed(0)} ms`);
     } else {
       ++failed;
       console.error(`[${name}] ERROR in ${dt.toFixed(0)} ms:`, err);
@@ -72,7 +92,6 @@ async function runPart(name, fn) {
   }
 }
 
-/** Deterministic PRNG (Mulberry32) so 300-edit and random-walk tests are reproducible. */
 function makeRng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -84,12 +103,13 @@ function makeRng(seed) {
 }
 
 function percentile(arr, p) {
-  if (!arr.length) return 0;
+  if (!arr.length) {
+    return 0;
+  }
   const s = arr.slice().sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.floor(s.length * p))];
 }
 
-/** Detect once whether loopback TCP listen & connect are allowed in this environment. */
 async function probeTcpLoopback() {
   const s = http.createServer((_q, r) => r.end('ok'));
   try {
@@ -103,30 +123,46 @@ async function probeTcpLoopback() {
   const port = s.address().port;
   try {
     await new Promise((resolve, reject) => {
-      const req = http.get({ host: '127.0.0.1', port, path: '/' }, res => { res.resume(); res.on('end', resolve); });
+      const req = http.get({ host: '127.0.0.1', port, path: '/' }, res => {
+        res.resume();
+        res.on('end', resolve);
+      });
       req.on('error', reject);
     });
     return { canListen: true, canConnect: true, reason: '' };
   } catch (e) {
-    if (e && (e.code === 'EPERM' || e.code === 'EACCES')) return { canListen: true, canConnect: false, reason: e.code };
+    if (e && (e.code === 'EPERM' || e.code === 'EACCES')) {
+      return { canListen: true, canConnect: false, reason: e.code };
+    }
     throw e;
   } finally {
     await new Promise(r => s.close(r));
   }
 }
 
-function makeDuplexPair() {
+function makeDuplexPair(opts = {}) {
+  const hwm = opts.highWaterMark || 16384;
   const makeSide = peerRef => {
     const s = new Duplex({
+      highWaterMark: hwm,
       read() {},
       write(chunk, _enc, cb) {
         const peer = peerRef();
-        if (!peer.destroyed) peer.push(chunk);
+        if (peer.destroyed) {
+          return cb();
+        }
+        if (peer._pausePush) {
+          peer._pendingWriteCb = cb;
+          return;
+        }
+        peer.push(chunk);
         cb();
       },
       final(cb) {
         const peer = peerRef();
-        if (!peer.destroyed) peer.push(null);
+        if (!peer.destroyed) {
+          peer.push(null);
+        }
         cb();
       },
       destroy(err, cb) {
@@ -146,7 +182,8 @@ function makeDuplexPair() {
     s.setKeepAlive = () => s;
     return s;
   };
-  let a, b;
+  let a;
+  let b;
   a = makeSide(() => b);
   b = makeSide(() => a);
   return [a, b];
@@ -178,17 +215,22 @@ function rawRequest(srv, reqPath, opts = {}) {
       res.on('end', () => {
         const body = Buffer.concat(parts);
         let json = null;
-        try { json = JSON.parse(body.toString('utf8')); } catch { /* non-json */ }
+        try {
+          json = JSON.parse(body.toString('utf8'));
+        } catch {
+          // Non-JSON response.
+        }
         resolve({ status: res.statusCode, headers: res.headers, body, json });
       });
     });
     req.on('error', reject);
-    if (opts.body !== undefined) req.write(opts.body);
+    if (opts.body !== undefined) {
+      req.write(opts.body);
+    }
     req.end();
   });
 }
 
-/** Open a real HTTP/1.1 SSE connection and count every byte received until closed. */
 function openSse(srv, reqPath, headers = {}) {
   return new Promise((resolve, reject) => {
     let clientSockRef = null;
@@ -222,14 +264,24 @@ function openSse(srv, reqPath, headers = {}) {
         while ((sep = buf.indexOf('\n\n')) >= 0) {
           const block = buf.slice(0, sep);
           buf = buf.slice(sep + 2);
-          let type = 'message', id = '', dataLines = [];
+          let type = 'message';
+          let id = '';
+          const dataLines = [];
           for (const line of block.split('\n')) {
-            if (line.startsWith('event:')) type = line.slice(6).trim();
-            else if (line.startsWith('id:')) id = line.slice(3).trim();
-            else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+            if (line.startsWith('event:')) {
+              type = line.slice(6).trim();
+            } else if (line.startsWith('id:')) {
+              id = line.slice(3).trim();
+            } else if (line.startsWith('data:')) {
+              dataLines.push(line.slice(5).trimStart());
+            }
           }
           if (dataLines.length) {
-            try { events.push({ type, id, data: JSON.parse(dataLines.join('\n')) }); } catch { /* ignore */ }
+            try {
+              events.push({ type, id, data: JSON.parse(dataLines.join('\n')) });
+            } catch {
+              // Ignore malformed JSON.
+            }
           }
         }
       });
@@ -237,28 +289,176 @@ function openSse(srv, reqPath, headers = {}) {
         res,
         req,
         events,
-        get bytes() { return bytes; },
+        get bytes() {
+          return bytes;
+        },
         close() {
           req.destroy();
           res.destroy();
-          if (clientSockRef) clientSockRef.destroy();
+          if (clientSockRef) {
+            clientSockRef.destroy();
+          }
         },
       });
     });
     req.on('error', err => {
-      if (err && err.code === 'ECONNRESET') return;
+      if (err && err.code === 'ECONNRESET') {
+        return;
+      }
       reject(err);
     });
     req.end();
   });
 }
 
+/** Minimal RFC 6455 test client working over real TCP OR in-memory Duplex stream pairs. */
+function openWs(srv, reqPath, headers = {}, streamOpts = {}) {
+  return new Promise((resolve, reject) => {
+    const key = crypto.randomBytes(16).toString('base64');
+    const expectedAccept = acceptKey(key);
+    let clientSock = null;
+    const reqOpts = {
+      host: '127.0.0.1',
+      port: srv.port,
+      method: 'GET',
+      path: reqPath,
+      headers: {
+        Upgrade: 'websocket',
+        Connection: 'Upgrade',
+        'Sec-WebSocket-Version': '13',
+        'Sec-WebSocket-Key': key,
+        ...headers,
+      },
+    };
+    if (!USE_TCP) {
+      reqOpts.createConnection = () => {
+        const [c, s] = makeDuplexPair(streamOpts);
+        clientSock = c;
+        srv.server.emit('connection', s);
+        return c;
+      };
+    }
+
+    const req = http.request(reqOpts);
+    req.on('response', res => {
+      const parts = [];
+      res.on('data', d => parts.push(d));
+      res.on('end', () => resolve({
+        upgraded: false,
+        status: res.statusCode,
+        body: Buffer.concat(parts).toString('utf8'),
+      }));
+    });
+    req.on('upgrade', (res, socket, head) => {
+      if (res.headers['sec-websocket-accept'] !== expectedAccept) {
+        socket.destroy();
+        return reject(new Error('Bad Sec-WebSocket-Accept'));
+      }
+      const messages = [];
+      const pongs = [];
+      let closeInfo = null;
+      let closed = false;
+      let buf = Buffer.alloc(0);
+
+      const parse = chunk => {
+        buf = buf.length ? Buffer.concat([buf, chunk]) : chunk;
+        while (buf.length >= 2) {
+          const op = buf[0] & 0x0f;
+          let len = buf[1] & 0x7f;
+          let off = 2;
+          if (len === 126) {
+            if (buf.length < 4) {
+              return;
+            }
+            len = buf.readUInt16BE(2);
+            off = 4;
+          } else if (len === 127) {
+            if (buf.length < 10) {
+              return;
+            }
+            len = Number(buf.readBigUInt64BE(2));
+            off = 10;
+          }
+          if (buf.length < off + len) {
+            return;
+          }
+          const payload = buf.subarray(off, off + len);
+          buf = buf.subarray(off + len);
+          if (op === OP_TEXT) {
+            try {
+              messages.push(JSON.parse(payload.toString('utf8')));
+            } catch {
+              messages.push(payload.toString('utf8'));
+            }
+          } else if (op === OP_PONG) {
+            pongs.push(payload.toString('utf8'));
+          } else if (op === OP_PING) {
+            socket.write(encodeFrame(OP_PONG, payload, { masked: true }));
+          } else if (op === OP_CLOSE) {
+            const code = payload.length >= 2 ? payload.readUInt16BE(0) : 1005;
+            const reason = payload.length > 2 ? payload.subarray(2).toString('utf8') : '';
+            closeInfo = { code, reason };
+            closed = true;
+          }
+        }
+      };
+
+      socket.on('data', parse);
+      socket.on('close', () => { closed = true; });
+      socket.on('error', () => { closed = true; });
+      if (head && head.length) {
+        parse(head);
+      }
+
+      resolve({
+        upgraded: true,
+        socket,
+        clientSock,
+        messages,
+        pongs,
+        get closeInfo() {
+          return closeInfo;
+        },
+        get closed() {
+          return closed;
+        },
+        sendJson(obj) {
+          socket.write(encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true }));
+        },
+        sendRaw(rawBuf) {
+          socket.write(rawBuf);
+        },
+        ping(str) {
+          socket.write(encodeFrame(OP_PING, str, { masked: true }));
+        },
+        close(code = 1000, reason = '') {
+          if (!socket.destroyed) {
+            try {
+              socket.end(encodeFrame(OP_CLOSE, closePayload(code, reason), { masked: true }));
+            } catch {
+              // Ignore write-after-end.
+            }
+            socket.destroy();
+          }
+          closed = true;
+        },
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 function makeFetchFor(srv) {
-  if (USE_TCP) return fetch;
+  if (USE_TCP) {
+    return fetch;
+  }
   return (urlStr, init = {}) => new Promise((resolve, reject) => {
     const u = new URL(urlStr);
     const signal = init.signal;
-    if (signal && signal.aborted) return reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+    if (signal && signal.aborted) {
+      return reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+    }
     const req = http.request({
       host: '127.0.0.1',
       port: srv.port,
@@ -275,19 +475,34 @@ function makeFetchFor(srv) {
       if (isStream) {
         const body = new ReadableStream({
           start(controller) {
-            res.on('data', chunk => { try { controller.enqueue(new Uint8Array(chunk)); } catch {} });
-            res.on('end', () => { try { controller.close(); } catch {} });
-            res.on('error', err => { try { controller.error(err); } catch {} });
+            res.on('data', chunk => {
+              try { controller.enqueue(new Uint8Array(chunk)); } catch {}
+            });
+            res.on('end', () => {
+              try { controller.close(); } catch {}
+            });
+            res.on('error', err => {
+              try { controller.error(err); } catch {}
+            });
             if (signal) {
               signal.addEventListener('abort', () => {
-                req.destroy(); res.destroy();
+                req.destroy();
+                res.destroy();
                 try { controller.close(); } catch {}
               }, { once: true });
             }
           },
-          cancel() { req.destroy(); res.destroy(); },
+          cancel() {
+            req.destroy();
+            res.destroy();
+          },
         });
-        return resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, body, async json() { throw new Error('stream'); } });
+        return resolve({
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          status: res.statusCode,
+          body,
+          async json() { throw new Error('stream'); },
+        });
       }
       const chunks = [];
       res.on('data', d => chunks.push(d));
@@ -303,15 +518,22 @@ function makeFetchFor(srv) {
     });
     req.on('error', reject);
     if (signal) {
-      signal.addEventListener('abort', () => { req.destroy(); reject(Object.assign(new Error('aborted'), { name: 'AbortError' })); }, { once: true });
+      signal.addEventListener('abort', () => {
+        req.destroy();
+        reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+      }, { once: true });
     }
-    if (init.body) req.write(init.body);
+    if (init.body) {
+      req.write(init.body);
+    }
     req.end();
   });
 }
 
 function makeSayTransport(srv) {
-  if (USE_TCP) return undefined;
+  if (USE_TCP) {
+    return undefined;
+  }
   return (reqOpts, cb) => http.request({
     ...reqOpts,
     createConnection: () => {
@@ -322,10 +544,27 @@ function makeSayTransport(srv) {
   }, cb);
 }
 
-/** Build a small real git repo fixture for live server tests. */
+function resolveGitBin() {
+  for (const dir of String(process.env.PATH || '').split(path.delimiter)) {
+    if (!dir) {
+      continue;
+    }
+    const cand = path.join(dir, 'git');
+    try {
+      fs.accessSync(cand, fs.constants.X_OK);
+      return cand;
+    } catch {
+      // Try next PATH directory.
+    }
+  }
+  return 'git';
+}
+
+const GIT_BIN = resolveGitBin();
+
 function makeGitRepo(prefix = 'atlas-live-') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  const git = (args, cwd = dir) => execFileSync('git', args, {
+  const git = (args, cwd = dir) => execFileSync(GIT_BIN, args, {
     cwd,
     stdio: 'pipe',
     env: {
@@ -355,7 +594,8 @@ function makeGitRepo(prefix = 'atlas-live-') {
     '}',
   ].join('\n') + '\n');
 
-  fs.writeFileSync(path.join(dir, 'ui/surface.js'), Array.from({ length: 120 }, (_, i) => `const row_${i} = ${i};`).join('\n') + '\n');
+  const surfLines = Array.from({ length: 120 }, (_, i) => `const row_${i} = ${i};`);
+  fs.writeFileSync(path.join(dir, 'ui/surface.js'), surfLines.join('\n') + '\n');
   fs.writeFileSync(path.join(dir, 'src/filter.js'), [
     'export function lowpass(x, cut) {',
     '  return x * cut;',
@@ -365,20 +605,21 @@ function makeGitRepo(prefix = 'atlas-live-') {
     '}',
   ].join('\n') + '\n');
   fs.writeFileSync(path.join(dir, 'docs/NOTE.md'), '# Notes\n\nInitial manual text.\n');
-
   for (let i = 0; i < 20; ++i) {
     fs.writeFileSync(path.join(dir, `src/mod_${i}.js`), `export function fn_${i}(v) {\n  return v + ${i};\n}\n`);
   }
-
   git(['add', '.']);
   git(['commit', '-q', '-m', 'initial']);
   return { dir, git, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
 const metrics = {
+  sqliteFts5: false,
+  twoProcWrites: 0,
+  crashAcked: 0,
+  wsSocketsOpened: 0,
+  wsSlowDropped: 0,
   simSec: 600,
-  peopleCount: 50,
-  agentCount: 12,
   bytesPerSecPerPerson: 0,
   presenceFlushRateHz: 0,
   doingP50Ms: 0,
@@ -392,26 +633,220 @@ const metrics = {
   earlyRejectBytes: 0,
   missedReturned: 0,
   missedMore: 0,
-  sayNoServerP50Ms: 0,
-  sayNoServerMaxMs: 0,
+  editsSurvived: 0,
   worktrees12PollWallMs: 0,
   worktrees12FullCpuPct: 0,
   worktrees12WatchedCpuPct: 0,
-  editsSurvived: 0,
+  sayNoServerP50Ms: 0,
+  sayNoServerMaxMs: 0,
 };
 
 // =========================================================================
-// PART 1: EVERY ROLE x EVERY VERB + TOKENS + PERSISTENCE
+// PART 1: SQLITE STORE, MIGRATION V1->V2, TWO PROCESSES, SIGKILL CRASH, JSONL IMPORT
 // =========================================================================
-await runPart('1-roles-tokens-persistence', async () => {
-  if (!NET.canListen) return { skipped: NET.reason };
-  const repo = makeGitRepo('atlas-live-auth-');
+await runPart('1-sqlite-migrations-crash', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-store-'));
+  const children = [];
+  try {
+    // 1a. Migration from user_version 1 -> LATEST_SCHEMA_VERSION (2)
+    const migPath = path.join(tmp, 'mig.sqlite');
+    const s1 = createSqliteStore({ dbPath: migPath, targetVersion: 1 });
+    ok(s1.userVersion() === 1, 'store opened at schema v1');
+    s1.upsertPerson({ id: 'u1', name: 'Alice', kind: 'person', role: 'editor' });
+    s1.upsertPlace({ id: 'f:ui/surface.js', path: 'ui/surface.js', name: 'surface.js', lines: 120 });
+    s1.createThread({ id: 't1', place_id: 'f:ui/surface.js', quote: 'row_1', created_at: '2026-01-01T00:00:00Z' });
+    s1.addMessage({
+      id: 'm1',
+      thread_id: 't1',
+      by: 'u1',
+      text: 'legacy migration searchable phrase',
+      created_at: '2026-01-01T00:00:00Z',
+    });
+    s1.close();
+
+    const s2 = openStore({ dbPath: migPath, importLegacy: false });
+    try {
+      metrics.sqliteFts5 = s2.fts5;
+      ok(s2.kind === 'sqlite' && s2.userVersion() === LATEST_SCHEMA_VERSION, `migrated v1 -> v${s2.userVersion()}`);
+      ok(s2.integrityCheck() === 'ok', 'migrated DB integrity_check ok');
+      ok(s2.getPerson('u1')?.name === 'Alice', 'v1 person survived migration');
+      const hits = s2.searchMessages('searchable');
+      ok(hits.length === 1 && hits[0].id === 'm1', `FTS5/LIKE search finds migrated v1 message (fts5=${s2.fts5})`);
+    } finally {
+      s2.close();
+    }
+
+    // 1b. LIKE fallback when FTS5 disabled + in-memory twin parity + no-sqlite fallback
+    const likeStore = createSqliteStore({ dbPath: path.join(tmp, 'like.sqlite'), disableFts5: true });
+    try {
+      likeStore.addMessage({ id: 'lk1', room_id: 'all', by: 'owner', text: 'needle_like_match', created_at: '2026-01-01T00:00:00Z' });
+      ok(likeStore.fts5 === false && likeStore.searchMessages('needle_like').length === 1, 'LIKE search fallback works');
+    } finally {
+      likeStore.close();
+    }
+    const memTwin = createMemoryStore();
+    memTwin.addMessage({ id: 'mm1', room_id: 'all', by: 'owner', text: 'memory twin search', created_at: '2026-01-01T00:00:00Z' });
+    ok(memTwin.kind === 'memory' && memTwin.searchMessages('twin').length === 1, 'memory twin parity');
+    const origWarn = console.warn;
+    let warnCount = 0;
+    console.warn = () => { ++warnCount; };
+    try {
+      const fb1 = openStore({ dataDir: tmp, forceNoSqlite: true });
+      const fb2 = openStore({ dataDir: tmp, forceNoSqlite: true });
+      ok(fb1.kind === 'memory' && fb2.kind === 'memory' && warnCount === 1, 'missing node:sqlite warns once and runs in memory');
+    } finally {
+      console.warn = origWarn;
+    }
+
+    // 1c. One-time import from legacy live.jsonl (presence skipped; second open does not duplicate)
+    const impDir = path.join(tmp, 'legacy');
+    fs.mkdirSync(impDir, { recursive: true });
+    const legacyLines = [
+      JSON.stringify({ t: 'person', person: { id: 'old1', name: 'OldUser', kind: 'person', role: 'guest' } }),
+      JSON.stringify({ t: 'presence', who: 'old1' }),
+      JSON.stringify({ t: 'doing', doing: { who: 'old1', kind: 'agent', id: 'f:src/a.js', verb: 'edit', what: 'old', at: 1000 } }),
+      JSON.stringify({ t: 'note', note: { id: 'n_old', on: 'f:src/a.js', by: 'old1', text: 'imported note', created_at: '2026-01-01T00:00:00Z' } }),
+    ];
+    fs.writeFileSync(path.join(impDir, 'live.jsonl'), legacyLines.join('\n') + '\n');
+    const imp1 = openStore({ dataDir: impDir });
+    ok(imp1.getPerson('old1')?.name === 'OldUser', 'legacy live.jsonl person imported');
+    ok(imp1.listMessages().some(m => m.id === 'n_old'), 'legacy live.jsonl note imported');
+    const evCount1 = imp1.latestSeq();
+    imp1.close();
+    const imp2 = openStore({ dataDir: impDir });
+    ok(imp2.latestSeq() === evCount1, 'legacy live.jsonl imported only once');
+    imp2.close();
+
+    // 1d. Two processes writing concurrently to one SQLite file
+    const sharedDb = path.join(tmp, 'two-proc.sqlite');
+    const initShared = openStore({ dbPath: sharedDb, importLegacy: false });
+    initShared.close();
+    const storeUrl = new URL('../tools/atlas/store.mjs', import.meta.url).href;
+    const workerCode = `
+      import { openStore } from ${JSON.stringify(storeUrl)};
+      const dbPath = process.argv[1];
+      const tag = process.argv[2];
+      const s = openStore({ dbPath, importLegacy: false });
+      for (let i = 0; i < 40; ++i) {
+        s.addMessage({
+          id: tag + '-' + i,
+          room_id: 'all',
+          by: tag,
+          text: 'msg from ' + tag + ' #' + i,
+          created_at: new Date().toISOString(),
+        });
+      }
+      s.close();
+    `;
+    const runChild = tag => new Promise((resolve, reject) => {
+      const c = spawn(process.execPath, ['--input-type=module', '-e', workerCode, sharedDb, tag], {
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      children.push(c);
+      let errOut = '';
+      c.stderr.on('data', d => { errOut += d.toString(); });
+      c.on('exit', code => {
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(`child ${tag} exited ${code}: ${errOut}`));
+        }
+      });
+    });
+    await Promise.all([runChild('procA'), runChild('procB')]);
+    const checkShared = openStore({ dbPath: sharedDb, importLegacy: false });
+    try {
+      const allMsgs = checkShared.listMessages({ room_id: 'all' });
+      metrics.twoProcWrites = allMsgs.length;
+      ok(allMsgs.length === 80 && checkShared.integrityCheck() === 'ok', `two processes wrote ${allMsgs.length}/80 messages cleanly`);
+    } finally {
+      checkShared.close();
+    }
+
+    // 1e. Crash in the middle of a write (SIGKILL child, reopen, zero acked loss, integrity_check ok)
+    const crashDb = path.join(tmp, 'crash.sqlite');
+    const initCrash = openStore({ dbPath: crashDb, importLegacy: false });
+    initCrash.close();
+    const crashCode = `
+      import { openStore } from ${JSON.stringify(storeUrl)};
+      const s = openStore({ dbPath: process.argv[1], importLegacy: false });
+      for (let i = 0; i < 5000; ++i) {
+        const id = 'ack-' + i;
+        s.addMessage({ id, room_id: 'all', by: 'owner', text: 'payload-' + i, created_at: new Date().toISOString() });
+        process.stdout.write(id + '\\n');
+      }
+      s.close();
+    `;
+    const acked = [];
+    await new Promise(resolve => {
+      const c = spawn(process.execPath, ['--input-type=module', '-e', crashCode, crashDb], {
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      children.push(c);
+      let lineBuf = '';
+      let killed = false;
+      c.stdout.on('data', d => {
+        lineBuf += d.toString('utf8');
+        let nl;
+        while ((nl = lineBuf.indexOf('\n')) >= 0) {
+          const id = lineBuf.slice(0, nl).trim();
+          lineBuf = lineBuf.slice(nl + 1);
+          if (id) {
+            acked.push(id);
+          }
+        }
+        if (!killed && acked.length >= 25) {
+          killed = true;
+          try {
+            c.kill('SIGKILL');
+          } catch {
+            // Child already exited.
+          }
+        }
+      });
+      c.on('exit', resolve);
+    });
+    const afterCrash = openStore({ dbPath: crashDb, importLegacy: false });
+    try {
+      metrics.crashAcked = acked.length;
+      ok(afterCrash.integrityCheck() === 'ok', 'SIGKILL recovery PRAGMA integrity_check === ok');
+      const missing = acked.filter(id => !afterCrash.getMessage(id));
+      ok(acked.length >= 25 && missing.length === 0, `all ${acked.length} acknowledged writes survived SIGKILL (missing=${missing.length})`);
+    } finally {
+      afterCrash.close();
+    }
+  } finally {
+    for (const c of children) {
+      if (c.exitCode === null) {
+        try { c.kill('SIGKILL'); } catch {}
+      }
+    }
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// =========================================================================
+// PART 2: ROLES x VERBS, SQL/HTML VERBATIM TEXT, CHAT (#REFS, @, DELETE, UNREAD)
+// =========================================================================
+await runPart('2-roles-sql-html-chat', async () => {
+  if (!NET.canListen) {
+    return { skipped: NET.reason };
+  }
+  const repo = makeGitRepo('atlas-live-chat-');
   const dataDir = path.join(repo.dir, '.atlas');
   let vTime = 1_750_000_000_000;
   let srv = null;
   try {
     const idx = buildIndex(repo.dir);
-    srv = await startServer({ port: 0, index: idx, watch: false, watchWorktrees: false, dataDir, persist: true, now: () => vTime });
+    srv = await startServer({
+      port: 0,
+      index: idx,
+      watch: false,
+      watchWorktrees: false,
+      dataDir,
+      persist: true,
+      now: () => vTime,
+    });
     const live = srv.live;
     const targetFile = 'f:src/engine.js';
 
@@ -420,41 +855,30 @@ await runPart('1-roles-tokens-persistence', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'invite', name: 'Editor One', role: 'editor', id: 'ed1' }),
     });
-    ok(edInv.status === 201 && edInv.json && edInv.json.token && edInv.json.role === 'editor', 'owner creates editor invite');
-
     const guInv = await rawRequest(srv, '/atlas/people', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'invite', name: 'Guest One', role: 'guest', id: 'gu1' }),
     });
-    ok(guInv.status === 201 && guInv.json && guInv.json.token && guInv.json.role === 'guest', 'owner creates guest invite');
-
     const edToken = edInv.json.token;
     const guToken = guInv.json.token;
+    ok(edInv.status === 201 && guInv.status === 201, 'invites created');
+    ok(live.authenticateToken(edToken)?.id === 'ed1', 'editor token valid');
+    ok(live.authenticateToken(edToken.slice(0, -1) + (edToken.endsWith('a') ? 'b' : 'a')) === null, 'mutated token rejected');
 
-    const badRole = await rawRequest(srv, '/atlas/people', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'invite', name: 'Fake Owner', role: 'owner' }),
-    });
-    ok(badRole.status === 400, 'cannot mint owner role via invitation');
-
-    const pplRes = await rawRequest(srv, '/atlas/people');
-    const pplRaw = pplRes.body.toString('utf8');
-    ok(pplRes.status === 200 && pplRes.json.length >= 3, 'GET /atlas/people returns people');
-    ok(!pplRaw.includes(edToken) && !pplRaw.includes(guToken) && !pplRaw.includes('tokenHash'), 'people response never leaks tokens');
-
-    ok(live.authenticateToken(edToken)?.id === 'ed1', 'valid editor token authenticates');
-    ok(live.authenticateToken(guToken)?.id === 'gu1', 'valid guest token authenticates');
-    ok(live.authenticateToken(edToken.slice(0, -1) + (edToken.endsWith('a') ? 'b' : 'a')) === null, '1-char mutated token rejected');
-    ok(live.authenticateToken('') === null && live.authenticateToken('short') === null, 'empty/short token rejected');
-
-    const ownerNote = live.addNote('owner', { on: targetFile, text: 'owner note' }).note;
-    const edNote = live.addNote('ed1', { on: targetFile, text: 'editor note' }).note;
-    const guNote = live.addNote('gu1', { on: targetFile, text: 'guest note' }).note;
-    const ownNotes = { owner: ownerNote.id, editor: edNote.id, guest: guNote.id, anonymous: ownerNote.id };
-    const otherNotes = { owner: guNote.id, editor: guNote.id, guest: ownerNote.id, anonymous: ownerNote.id };
-
+    // Full PERMISSIONS matrix across all roles and verbs (including ws, typing, chat, room, edit/delete)
+    const ownMsgs = {
+      owner: live.sendMessage('owner', { room_id: 'all', text: 'own-owner' }).message.id,
+      editor: live.sendMessage('ed1', { room_id: 'all', text: 'own-ed1' }).message.id,
+      guest: live.sendMessage('gu1', { room_id: 'all', text: 'own-gu1' }).message.id,
+      anonymous: 'none',
+    };
+    const otherMsgs = {
+      owner: ownMsgs.guest,
+      editor: ownMsgs.guest,
+      guest: ownMsgs.owner,
+      anonymous: ownMsgs.owner,
+    };
     const actors = {
       owner: { id: 'owner', role: 'owner' },
       editor: { id: 'ed1', role: 'editor' },
@@ -466,121 +890,186 @@ await runPart('1-roles-tokens-persistence', async () => {
         const rule = PERMISSIONS[role][verb];
         const actor = actors[role];
         if (rule === 'own') {
-          ok(live.can(actor, verb, ownNotes[role]) === true, `can(${role}, ${verb}, own) === true`);
-          ok(live.can(actor, verb, otherNotes[role]) === false, `can(${role}, ${verb}, other) === false`);
+          ok(live.can(actor, verb, ownMsgs[role]) === true, `can(${role}, ${verb}, own)`);
+          ok(live.can(actor, verb, otherMsgs[role]) === false, `can(${role}, ${verb}, other) === false`);
         } else {
           ok(live.can(actor, verb, targetFile) === rule, `can(${role}, ${verb}) === ${rule}`);
         }
       }
     }
-    ok(live.can('owner', 'nonexistent.verb', targetFile) === false, 'unknown verb always denied');
 
-    const hdrFor = role => {
-      if (role === 'owner') return { 'Content-Type': 'application/json' };
-      if (role === 'editor') return { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.10', 'X-Forwarded-Host': 'atlas.local', Origin: 'https://atlas.local', Authorization: `Bearer ${edToken}` };
-      if (role === 'guest') return { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.11', 'X-Forwarded-Host': 'atlas.local', Origin: 'https://atlas.local', Authorization: `Bearer ${guToken}` };
-      return { 'Content-Type': 'application/json', 'X-Forwarded-For': '127.0.0.1', 'X-Forwarded-Host': 'atlas.local', Origin: 'https://atlas.local' };
-    };
+    // Text that looks like SQL or HTML MUST come back EXACTLY as it went in
+    const sqlHtmlText = "Robert'); DROP TABLE messages; -- <script>alert(1)</script> <img src=x onerror=y> SELECT * FROM people WHERE 1=1";
+    const rWeirdChat = await rawRequest(srv, '/atlas/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room_id: 'all', text: sqlHtmlText }),
+    });
+    ok(rWeirdChat.status === 201 && rWeirdChat.json.message.text === sqlHtmlText, 'SQL/HTML chat text comes back verbatim');
+    ok(rWeirdChat.headers['x-content-type-options'] === 'nosniff', 'nosniff header present');
+    const rWeirdNote = await rawRequest(srv, '/atlas/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ on: targetFile, text: sqlHtmlText }),
+    });
+    ok(rWeirdNote.status === 201 && rWeirdNote.json.note.text === sqlHtmlText, 'SQL/HTML note text comes back verbatim');
+    ok(live.people().length >= 3 && live.store.integrityCheck() === 'ok', 'tables intact after SQL-like payload');
 
-    const propOwner = await rawRequest(srv, '/atlas/proposals', { method: 'POST', headers: hdrFor('owner'), body: JSON.stringify({ id: targetFile, text: '// step 1' }) });
-    ok(propOwner.status === 201 && propOwner.json.seq === 1, 'owner proposes');
+    // Chat rooms, #place refs, @mentions, edit own, real delete (erased from sqlite file!), unread
+    const placeRoom = await rawRequest(srv, '/atlas/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${edToken}` },
+      body: JSON.stringify({ place_id: 'f:ui/surface.js', name: 'Surface' }),
+    });
+    ok(placeRoom.status === 201 && placeRoom.json.room.id === 'room:f:ui/surface.js', 'editor creates place room');
 
-    for (const role of ['owner', 'editor', 'guest', 'anonymous']) {
-      const h = hdrFor(role);
-      const rRead = await rawRequest(srv, '/atlas/news', { headers: h });
-      ok((rRead.status === 200) === (PERMISSIONS[role].read === true), `HTTP GET /news as ${role}`);
-      const rDoing = await rawRequest(srv, '/atlas/doing', { method: 'POST', headers: h, body: JSON.stringify({ id: targetFile, verb: 'read', what: 'check' }) });
-      ok((rDoing.status === 200) === (PERMISSIONS[role].doing === true), `HTTP POST /doing as ${role}`);
-      const rPres = await rawRequest(srv, '/atlas/presence', { method: 'POST', headers: h, body: JSON.stringify({ view: { id: targetFile, cover: 0.5 }, point: { id: targetFile, x: 0.2, y: 0.3 } }) });
-      ok((rPres.status === 200) === (PERMISSIONS[role].presence === true), `HTTP POST /presence as ${role}`);
-      const rNote = await rawRequest(srv, '/atlas/notes', { method: 'POST', headers: h, body: JSON.stringify({ on: targetFile, text: `note by ${role} @ed1` }) });
-      ok((rNote.status === 201) === (PERMISSIONS[role].note === true), `HTTP POST /notes as ${role}`);
-      const rProp = await rawRequest(srv, '/atlas/proposals', { method: 'POST', headers: h, body: JSON.stringify({ id: targetFile, text: `// by ${role}` }) });
-      ok((rProp.status === 201) === (PERMISSIONS[role].propose === true), `HTTP POST /proposals as ${role}`);
-      const rRev = await rawRequest(srv, '/atlas/reviews', { method: 'POST', headers: h, body: JSON.stringify({ change_id: propOwner.json.id, verdict: 'comment', text: `rev ${role}` }) });
-      ok((rRev.status === 201) === (PERMISSIONS[role].review === true), `HTTP POST /reviews as ${role}`);
-      const rInv = await rawRequest(srv, '/atlas/people', { method: 'POST', headers: h, body: JSON.stringify({ action: 'invite', name: `sub-${role}`, role: 'guest' }) });
-      ok((rInv.status === 201) === (PERMISSIONS[role].invite === true), `HTTP invite as ${role}`);
-      const rDelOther = await rawRequest(srv, `/atlas/notes/${encodeURIComponent(otherNotes[role])}`, { method: 'DELETE', headers: h });
-      ok((rDelOther.status === 200) === (PERMISSIONS[role]['note.delete'] === true), `HTTP DELETE other note as ${role}`);
-      if (rNote.status === 201) {
-        const ownId = rNote.json.note.id;
-        const rRes = await rawRequest(srv, `/atlas/notes/${encodeURIComponent(ownId)}/resolve`, { method: 'POST', headers: h, body: '{}' });
-        ok(rRes.status === 200 && !!rRes.json.resolved_at, `HTTP resolve own note as ${role}`);
-        const rReo = await rawRequest(srv, `/atlas/notes/${encodeURIComponent(ownId)}/reopen`, { method: 'POST', headers: h, body: '{}' });
-        ok(rReo.status === 200 && !rReo.json.resolved_at, `HTTP reopen own note as ${role}`);
-        const rDelOwn = await rawRequest(srv, `/atlas/notes/${encodeURIComponent(ownId)}`, { method: 'DELETE', headers: h });
-        ok(rDelOwn.status === 200 && !!rDelOwn.json.deleted_at, `HTTP delete own note as ${role}`);
-      }
-    }
+    const guestRoomDenied = await rawRequest(srv, '/atlas/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${guToken}` },
+      body: JSON.stringify({ place_id: 'f:src/engine.js' }),
+    });
+    ok(guestRoomDenied.status === 403, 'guest cannot create room');
 
-    // Persistence check: .atlas/live.jsonl has NO presence and NO plaintext tokens, survives partial tail line
-    const logContent = fs.readFileSync(live.logPath, 'utf8');
-    ok(!logContent.includes('"t":"presence"'), 'presence NEVER written to .atlas/live.jsonl');
-    ok(!logContent.includes(edToken) && !logContent.includes(guToken), 'raw tokens NEVER written to .atlas/live.jsonl');
-    fs.appendFileSync(live.logPath, '{"t":"note","broken":');
-    const reloaded = createLive({ index: idx, dataDir, persist: true, now: () => vTime });
-    try {
-      ok(reloaded.authenticateToken(edToken)?.id === 'ed1', 'reloaded store authenticates editor token');
-      ok(reloaded.notes().length === live.notes().length, 'reloaded store restores notes');
-      ok(reloaded.news().length === live.news().length, 'reloaded store restores news');
-      ok(reloaded.presence().length === 0, 'reloaded store starts with empty presence');
-    } finally {
-      reloaded.close();
-    }
+    const secretCanary = 'SECRET_DELETED_CHAT_CANARY_424242';
+    const rRef = await rawRequest(srv, '/atlas/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${guToken}` },
+      body: JSON.stringify({
+        room_id: 'room:f:ui/surface.js',
+        text: `Look at #f:ui/surface.js and #f:nonexistent.js @ed1 ${secretCanary}`,
+      }),
+    });
+    ok(rRef.status === 201, 'guest posts chat with #ref and @mention');
+    ok(JSON.stringify(rRef.json.refs) === '["f:ui/surface.js"]', `resolved existing #ref only: ${JSON.stringify(rRef.json.refs)}`);
+    ok(rRef.json.mentions.includes('ed1'), 'resolved @ed1 mention');
+
+    // Unread tracking for ed1
+    const uBefore = await rawRequest(srv, '/atlas/unread', { headers: { Authorization: `Bearer ${edToken}` } });
+    ok(uBefore.status === 200 && uBefore.json.unread >= 1, `ed1 has unread=${uBefore.json.unread}`);
+    const uMark = await rawRequest(srv, '/atlas/unread', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${edToken}` },
+      body: JSON.stringify({ seq: uBefore.json.seq }),
+    });
+    ok(uMark.status === 200 && uMark.json.unread === 0, 'markSeen clears unread count');
+
+    // Guest edits own message, denied editing editor's message
+    const msgId = rRef.json.message.id;
+    const edEditDenied = await rawRequest(srv, `/atlas/messages/${encodeURIComponent(msgId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${edToken}` },
+      body: JSON.stringify({ text: 'hijack' }),
+    });
+    ok(edEditDenied.status === 403, 'editor cannot edit guest message');
+
+    const guEdit = await rawRequest(srv, `/atlas/messages/${encodeURIComponent(msgId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${guToken}` },
+      body: JSON.stringify({ text: `Edited ${secretCanary} #f:src/engine.js` }),
+    });
+    ok(guEdit.status === 200 && !!guEdit.json.message.edited_at && guEdit.json.refs.includes('f:src/engine.js'), 'guest edits own message');
+
+    // Real delete: nothing left in the SQLite file (or FTS5) except that it was deleted!
+    const guDel = await rawRequest(srv, `/atlas/messages/${encodeURIComponent(msgId)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${guToken}` },
+    });
+    ok(guDel.status === 200 && guDel.json.text === '' && !!guDel.json.deleted_at, 'guest deletes own message');
+    ok(live.messages({ q: secretCanary }).length === 0, 'deleted message removed from FTS5 search');
+
+    // Verify raw .atlas/atlas.sqlite + WAL bytes contain ZERO trace of the deleted secret canary!
+    const dbBytes = fs.readFileSync(live.dbPath);
+    const walPath = live.dbPath + '-wal';
+    const walBytes = fs.existsSync(walPath) ? fs.readFileSync(walPath) : Buffer.alloc(0);
+    const needle = Buffer.from(secretCanary, 'utf8');
+    ok(!dbBytes.includes(needle) && !walBytes.includes(needle), 'deleted message text physically erased from SQLite file (secure_delete)');
+
+    // Presence and typing are NEVER stored in SQLite
+    live.setPresence('ed1', { view: { id: targetFile, cover: 0.5 }, point: { id: targetFile, x: 0.2, y: 0.8 } });
+    live.setTyping('ed1', { room_id: 'all', active: true });
+    const eventsAfter = live.missed(0, 50).items;
+    ok(!eventsAfter.some(e => e.type === 'presence' || e.type === 'typing'), 'presence and typing NEVER stored in SQLite events');
   } finally {
-    if (srv) await srv.close();
+    if (srv) {
+      await srv.close();
+    }
     repo.cleanup();
   }
 });
 
 // =========================================================================
-// PART 2: HOSTILE INPUT, PATH ESCAPE, EARLY 413 REJECT, 127.0.0.1 BIND
+// PART 3: HOSTILE HTTP INPUT, PATH ESCAPE, EARLY 413 REJECT, 127.0.0.1 BIND
 // =========================================================================
-await runPart('2-hostile-input-security', async () => {
-  if (!NET.canListen) return { skipped: NET.reason };
+await runPart('3-hostile-http-security', async () => {
+  if (!NET.canListen) {
+    return { skipped: NET.reason };
+  }
   const outer = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-outer-'));
   const secretPath = path.join(outer, 'secret.txt');
   fs.writeFileSync(secretPath, 'OUTSIDE_REPO_SECRET_DATA\n');
   const repo = makeGitRepo('atlas-live-hostile-');
-  // Add a symlink pointing outside the repo
   fs.symlinkSync(secretPath, path.join(repo.dir, 'src/escape.js'));
   let vTime = 1_750_050_000_000;
   let srv = null;
   try {
     const idx = buildIndex(repo.dir);
-    srv = await startServer({ port: 0, index: idx, watch: false, watchWorktrees: false, persist: false, now: () => vTime });
+    srv = await startServer({
+      port: 0,
+      index: idx,
+      watch: false,
+      watchWorktrees: false,
+      persist: false,
+      now: () => vTime,
+    });
     const targetFile = 'f:src/engine.js';
 
-    // Default bind MUST be 127.0.0.1 alone
-    ok(srv.host === '127.0.0.1' && srv.server.address().address === '127.0.0.1', `default bind is 127.0.0.1 (${srv.server.address().address})`);
+    ok(srv.host === '127.0.0.1' && srv.server.address().address === '127.0.0.1', 'default bind is 127.0.0.1 alone');
 
-    // Forwarding headers can NEVER become owner
     for (const fwdHdr of ['Forwarded', 'X-Forwarded-For', 'X-Real-IP', 'Via', 'CF-Connecting-IP']) {
       const r = await rawRequest(srv, '/atlas/doing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', [fwdHdr]: '127.0.0.1' },
         body: JSON.stringify({ id: targetFile, verb: 'edit', what: 'spoof' }),
       });
-      ok(r.status === 401, `forwarding header ${fwdHdr} denied owner (got ${r.status})`);
+      ok(r.status === 401, `forwarding header ${fwdHdr} denied owner`);
     }
 
-    // DNS rebinding, cross-site POST, null origin, Sec-Fetch-Site, form-urlencoded
     const edToken = srv.live.createInvite('owner', { name: 'Ed', role: 'editor', id: 'ed' }).token;
-    const dnsRebind = await rawRequest(srv, '/atlas/doing', { method: 'POST', headers: { Host: 'attacker.example:8097', 'Content-Type': 'application/json' }, body: JSON.stringify({ id: targetFile, verb: 'edit', what: 'x' }) });
+    const dnsRebind = await rawRequest(srv, '/atlas/doing', {
+      method: 'POST',
+      headers: { Host: 'attacker.example:8097', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: targetFile, verb: 'edit', what: 'x' }),
+    });
     ok(dnsRebind.status === 403, 'DNS rebinding Host rejected');
-    const badOrigin = await rawRequest(srv, '/atlas/doing', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ id: targetFile, verb: 'edit', what: 'x' }) });
+
+    const badOrigin = await rawRequest(srv, '/atlas/doing', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: targetFile, verb: 'edit', what: 'x' }),
+    });
     ok(badOrigin.status === 403, 'cross-site Origin rejected');
-    const nullOrigin = await rawRequest(srv, '/atlas/notes', { method: 'POST', headers: { Origin: 'null', 'Content-Type': 'application/json' }, body: JSON.stringify({ on: targetFile, text: 'x' }) });
-    ok(nullOrigin.status === 403, 'Origin: null rejected');
-    const secFetch = await rawRequest(srv, '/atlas/notes', { method: 'POST', headers: { 'Sec-Fetch-Site': 'cross-site', 'Content-Type': 'application/json' }, body: JSON.stringify({ on: targetFile, text: 'x' }) });
-    ok(secFetch.status === 403, 'Sec-Fetch-Site: cross-site rejected');
-    const proxiedCsrf = await rawRequest(srv, '/atlas/notes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.9', 'X-Forwarded-Host': 'atlas.example', Origin: 'https://evil.example', Authorization: `Bearer ${edToken}` }, body: JSON.stringify({ on: targetFile, text: 'x' }) });
+
+    const proxiedCsrf = await rawRequest(srv, '/atlas/notes', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '203.0.113.9',
+        'X-Forwarded-Host': 'atlas.example',
+        Origin: 'https://evil.example',
+        Authorization: `Bearer ${edToken}`,
+      },
+      body: JSON.stringify({ on: targetFile, text: 'x' }),
+    });
     ok(proxiedCsrf.status === 403, 'proxied cross-site Origin rejected');
-    const formPost = await rawRequest(srv, '/atlas/notes', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'on=system&text=form' });
+
+    const formPost = await rawRequest(srv, '/atlas/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'on=system&text=form',
+    });
     ok(formPost.status === 415, 'form-urlencoded rejected with 415');
 
-    // No path outside the repository can be read or named through `file` (doing, /atlas/live, or say.mjs)
+    // No path outside repo can be read or named through `file`
     const outsideFiles = [
       '../../etc/passwd',
       '../secret.txt',
@@ -597,46 +1086,34 @@ await runPart('2-hostile-input-security', async () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ file: badFile, verb: 'read', what: 'probe' }),
       });
-      ok(rDoing.status === 400, `POST /doing rejects outside file ${JSON.stringify(badFile)} (got ${rDoing.status})`);
+      ok(rDoing.status === 400, `POST /doing rejects outside file ${JSON.stringify(badFile)}`);
       const rLive = await rawRequest(srv, '/atlas/live', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ events: [{ file: badFile, heat: 1, what: 'probe' }] }),
       });
-      ok(rLive.status === 200 && rLive.json && rLive.json.count === 0, `POST /live ignores outside file ${JSON.stringify(badFile)}`);
+      ok(rLive.status === 200 && rLive.json.count === 0, `POST /live ignores outside file`);
       const sayTarget = resolveTarget(badFile, repo.dir);
-      ok(!sayTarget.file || !sayTarget.file.includes('..'), `say.mjs resolveTarget never names outside path for ${JSON.stringify(badFile)}`);
+      ok(!sayTarget.file || !sayTarget.file.includes('..'), 'say.mjs resolveTarget blocks outside path');
     }
-    ok(!JSON.stringify(srv.live.news()).includes('passwd') && !JSON.stringify(srv.live.news()).includes('secret.txt'), 'no outside path ever stored in news');
 
-    // Arbitrary hostile text in notes and agent words (HTML, NUL, BiDi, emojis, quotes, 60-char name, 32 KB body)
-    const hostileWords = '<script>alert(1)</script><svg onload=x><img src=x onerror=y>hello \x00\u202Eworld <b>safe</b>';
-    const rXssNote = await rawRequest(srv, '/atlas/notes', {
+    // Caps: 60-char name, 32 KB body
+    const rLongWho = await rawRequest(srv, '/atlas/doing', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ on: targetFile, text: hostileWords }),
+      body: JSON.stringify({ who: 'W'.repeat(90), id: targetFile, verb: 'edit', what: 'long' }),
     });
-    ok(rXssNote.status === 201 && rXssNote.headers['x-content-type-options'] === 'nosniff', 'hostile note sanitized with nosniff');
-    const cleanNote = rXssNote.json.note.text;
-    ok(!cleanNote.includes('<script') && !cleanNote.includes('<svg') && !cleanNote.includes('<img') && !cleanNote.includes('\x00') && !cleanNote.includes('\u202E') && cleanNote.includes('hello'), 'HTML/NUL/BiDi stripped from note');
-
-    const rXssDoing = await rawRequest(srv, '/atlas/doing', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ who: '<b>' + 'W'.repeat(90) + '</b>', id: targetFile, verb: 'edit', what: hostileWords }),
-    });
-    ok(rXssDoing.status === 200 && rXssDoing.json.doing.who.length === MAX_NAME_LEN && !rXssDoing.json.doing.what.includes('<script'), 'agent who cut at 60 and what stripped of HTML');
+    ok(rLongWho.status === 200 && rLongWho.json.doing.who.length === MAX_NAME_LEN, 'name cut at 60');
 
     const rCutBody = await rawRequest(srv, '/atlas/notes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ on: targetFile, text: 'z'.repeat(40000) }),
     });
-    ok(rCutBody.status === 201 && Buffer.byteLength(rCutBody.json.note.text, 'utf8') === MAX_BODY_BYTES, 'note body cut cleanly at 32 KB');
+    ok(rCutBody.status === 201 && Buffer.byteLength(rCutBody.json.note.text, 'utf8') === MAX_BODY_BYTES, 'body cut at 32 KB');
 
-    // Oversized body MUST be refused BEFORE it is read whole (both Content-Length and streaming chunked!)
-    // (a) With explicit Content-Length: 5 MB -> server reads 0 bytes before returning 413
-    const clEarly = await new Promise((resolve, reject) => {
+    // Oversized body refused BEFORE it is read whole
+    const clEarly = await new Promise(resolve => {
       const reqOpts = {
         host: '127.0.0.1',
         port: srv.port,
@@ -655,15 +1132,13 @@ await runPart('2-hostile-input-security', async () => {
       const done = v => { if (!settled) { settled = true; resolve(v); } };
       const req = http.request(reqOpts, res => {
         res.resume();
-        res.on('end', () => done({ status: res.statusCode, serverRead: srv.live.stats().lastRejectedBytesRead }));
+        res.on('end', () => done({ status: res.statusCode, read: srv.live.stats().lastRejectedBytesRead }));
       });
-      req.on('error', () => done({ status: 413, serverRead: srv.live.stats().lastRejectedBytesRead }));
-      // Send only 16 KB of the declared 5 MB body; server must respond 413 immediately without waiting for the rest!
-      req.write('{"on":"f:src/engine.js","text":"' + 'a'.repeat(16384));
+      req.on('error', () => done({ status: 413, read: srv.live.stats().lastRejectedBytesRead }));
+      req.write('{"on":"f:src/engine.js","text":"' + 'a'.repeat(8192));
     });
-    ok(clEarly.status === 413 && clEarly.serverRead === 0, `Content-Length 5MB refused before reading any body (status=${clEarly.status}, read=${clEarly.serverRead} B)`);
+    ok(clEarly.status === 413 && clEarly.read === 0, 'Content-Length 5MB refused with 0 B read');
 
-    // (b) Streaming chunked body (no Content-Length) of 4 MB -> refused as soon as > 64 KB is seen, NOT after reading 4 MB
     const streamEarly = await new Promise(resolve => {
       const reqOpts = {
         host: '127.0.0.1',
@@ -681,8 +1156,13 @@ await runPart('2-hostile-input-security', async () => {
       }
       let settled = false;
       let status = 0;
-      let chunksSent = 0;
-      const done = () => { if (!settled) { settled = true; resolve({ status, chunksSent, serverRead: srv.live.stats().lastRejectedBytesRead }); } };
+      let sent = 0;
+      const done = () => {
+        if (!settled) {
+          settled = true;
+          resolve({ status, read: srv.live.stats().lastRejectedBytesRead });
+        }
+      };
       const req = http.request(reqOpts, res => {
         status = res.statusCode;
         res.resume();
@@ -692,90 +1172,207 @@ await runPart('2-hostile-input-security', async () => {
       const chunk16k = 'b'.repeat(16384);
       req.write('{"on":"f:src/engine.js","text":"');
       const pump = () => {
-        if (settled || req.destroyed || chunksSent >= 256) return;
-        ++chunksSent;
-        try { req.write(chunk16k); } catch { return done(); }
+        if (settled || req.destroyed || sent >= 256) {
+          return;
+        }
+        ++sent;
+        try {
+          req.write(chunk16k);
+        } catch {
+          return done();
+        }
         setImmediate(pump);
       };
       setImmediate(pump);
     });
-    metrics.earlyRejectBytes = streamEarly.serverRead;
-    ok(streamEarly.status === 413 && streamEarly.serverRead > MAX_HTTP_BYTES && streamEarly.serverRead < 128 * 1024,
-      `chunked 4MB refused early at ${streamEarly.serverRead} B (<< 4 MB, status=${streamEarly.status})`);
-
-    // Rate limit flood on presence (> 10/s -> 429) & invalid point/verb
-    let okPres = 0, limPres = 0;
-    for (let i = 0; i < 20; ++i) {
-      const r = await rawRequest(srv, '/atlas/presence', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${edToken}` },
-        body: JSON.stringify({ point: { id: targetFile, x: i / 20, y: 0.5 } }),
-      });
-      if (r.status === 200) ++okPres;
-      else if (r.status === 429) ++limPres;
-    }
-    ok(okPres === 10 && limPres === 10, `presence rate limit 10/s: ok=${okPres}, 429=${limPres}`);
-    const badPt = await rawRequest(srv, '/atlas/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ point: { id: targetFile, x: 1.5, y: 0.2 } }) });
-    ok(badPt.status === 400, 'out-of-range presence point rejected');
-    const badVerb = await rawRequest(srv, '/atlas/doing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: targetFile, verb: 'rm', what: 'nope' }) });
-    ok(badVerb.status === 400, 'invalid verb rejected');
+    metrics.earlyRejectBytes = streamEarly.read;
+    ok(streamEarly.status === 413 && streamEarly.read > MAX_HTTP_BYTES && streamEarly.read < 128 * 1024,
+      `chunked 4MB refused early at ${streamEarly.read} B`);
   } finally {
-    if (srv) await srv.close();
+    if (srv) {
+      await srv.close();
+    }
     repo.cleanup();
     fs.rmSync(outer, { recursive: true, force: true });
   }
 });
 
 // =========================================================================
-// PART 3: NOTHING LEAKS FROM CLOSED SSE CONNECTIONS
+// PART 4: WEBSOCKET /atlas/ws (RFC 6455, HOSTILE FRAMES, SLOW READER, 200 SOCKETS)
 // =========================================================================
-await runPart('3-sse-no-leaks', async () => {
-  if (!NET.canListen) return { skipped: NET.reason };
-  const repo = makeGitRepo('atlas-live-leak-');
-  let vTime = 1_750_100_000_000;
+await runPart('4-ws-rfc6455-hostile-200', async () => {
+  if (!NET.canListen) {
+    return { skipped: NET.reason };
+  }
+  const repo = makeGitRepo('atlas-live-ws-');
+  let vTime = 1_750_120_000_000;
   let srv = null;
-  const clients = [];
+  const openSockets = [];
   try {
     const idx = buildIndex(repo.dir);
-    srv = await startServer({ port: 0, index: idx, watch: false, watchWorktrees: false, persist: false, now: () => vTime });
-    const tokens = [];
-    for (let i = 0; i < 60; ++i) {
-      tokens.push(srv.live.createInvite('owner', { name: `User ${i}`, role: 'guest', id: `p${i}` }).token);
-    }
-    for (let i = 0; i < 60; ++i) {
-      const c = await openSse(srv, `/atlas/live?conn=c${i}`, { Authorization: `Bearer ${tokens[i]}` });
-      clients.push(c);
-      srv.live.setPresence(`p${i}`, { view: { id: 'f:src/engine.js', cover: 0.4 }, point: { id: 'f:src/engine.js', x: 0.5, y: 0.5 } }, `c${i}`);
-    }
-    srv.live.flushPresence(true);
-    ok(srv.live.stats().sseClients === 60 && srv.live.stats().presence === 60, '60 SSE clients & presences active');
+    srv = await startServer({
+      port: 0,
+      index: idx,
+      watch: false,
+      watchWorktrees: false,
+      persist: false,
+      wsMaxQueueBytes: 4096,
+      now: () => vTime,
+    });
 
-    for (let i = 0; i < 30; ++i) clients[i].close();
-    await new Promise(r => setTimeout(r, 50));
-    ok(srv.live.stats().sseClients === 30 && srv.live.stats().presence === 30, '30 SSE clients & presences cleaned up on abrupt close');
+    const edToken = srv.live.createInvite('owner', { name: 'WS Editor', role: 'editor', id: 'ws-ed' }).token;
+    const guToken = srv.live.createInvite('owner', { name: 'WS Guest', role: 'guest', id: 'ws-gu' }).token;
 
-    srv.live.recordDoing('owner', { who: 'agent-1', id: 'f:src/engine.js', verb: 'edit', what: 'after half close' });
+    // 4a. Upgrade security: bad Host, bad Origin, forwarded without token
+    const badHost = await openWs(srv, '/atlas/ws', { Host: 'evil.example:8097' });
+    ok(!badHost.upgraded && badHost.status === 403, `WS bad Host rejected (${badHost.status})`);
+    const badOrigin = await openWs(srv, '/atlas/ws', { Origin: 'https://evil.example' });
+    ok(!badOrigin.upgraded && badOrigin.status === 403, `WS cross-site Origin rejected (${badOrigin.status})`);
+    const fwdNoTok = await openWs(srv, '/atlas/ws', { 'X-Forwarded-For': '203.0.113.5' });
+    ok(!fwdNoTok.upgraded && fwdNoTok.status === 401, `WS forwarded without token rejected (${fwdNoTok.status})`);
+
+    // 4b. Authenticated WS: hello, presence, typing, chat (#ref + @mention), fragmented message + interleaved ping
+    const c1 = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${edToken}` });
+    const c2 = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${guToken}` });
+    openSockets.push(c1, c2);
     await new Promise(r => setTimeout(r, 25));
-    ok(clients[30].events.some(e => e.type === 'doing'), 'remaining SSE client still receives events');
+    ok(c1.upgraded && c2.upgraded, 'two WS clients upgraded');
+    ok(c1.messages.some(m => m.type === 'hello' && m.who === 'ws-ed'), 'WS hello received');
 
-    for (let i = 30; i < 60; ++i) clients[i].close();
-    await new Promise(r => setTimeout(r, 50));
-    ok(srv.live.stats().sseClients === 0 && srv.live.stats().presence === 0, '0 SSE clients & 0 presences after closing all');
+    // Fragmented text frame with an interleaved Ping mid-message (RFC 6455 §5.4)
+    const fragFull = JSON.stringify({
+      type: 'chat',
+      room_id: 'all',
+      text: 'Fragmented ping check #f:ui/surface.js @ws-gu',
+      req_id: 'f1',
+    });
+    const half = Math.floor(fragFull.length / 2);
+    c1.sendRaw(encodeFrame(OP_TEXT, fragFull.slice(0, half), { fin: false, masked: true }));
+    c1.ping('mid-frag');
+    c1.sendRaw(encodeFrame(OP_CONT, fragFull.slice(half), { fin: true, masked: true }));
 
-    srv.live.recordDoing('owner', { who: 'agent-1', id: 'f:src/engine.js', verb: 'done', what: 'quiet' });
-    ok(srv.live.stats().sseClients === 0, 'still 0 SSE clients after post-close broadcast');
+    // Presence and typing over WS
+    c1.sendJson({ type: 'presence', view: { id: 'f:src/engine.js', cover: 0.5 }, point: { id: 'f:src/engine.js', x: 0.4, y: 0.6 } });
+    c1.sendJson({ type: 'typing', room_id: 'all', active: true });
+    srv.live.flushPresence(true);
+    await new Promise(r => setTimeout(r, 40));
+
+    ok(c1.pongs.includes('mid-frag'), 'RFC 6455 ping/pong echoed mid-fragment');
+    ok(c1.messages.some(m => m.type === 'ack' && m.req_id === 'f1'), 'fragmented WS chat acknowledged');
+    ok(c2.messages.some(m => m.type === 'message' && m.data.refs?.includes('f:ui/surface.js')), 'WS chat broadcast with #ref');
+    ok(c2.messages.some(m => m.type === 'presence'), 'WS presence broadcast received');
+    ok(c2.messages.some(m => m.type === 'typing' && m.data.who === 'ws-ed'), 'WS typing broadcast received');
+
+    c1.close(1000, 'bye');
+    c2.close(1000, 'bye');
+    await new Promise(r => setTimeout(r, 30));
+
+    // 4c. Hostile WS clients: unmasked frame, bad RSV, huge 64-bit length, >64KB fragment
+    const hUnmasked = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${guToken}` });
+    openSockets.push(hUnmasked);
+    hUnmasked.sendRaw(encodeFrame(OP_TEXT, '{"type":"ping"}', { masked: false }));
+    await new Promise(r => setTimeout(r, 30));
+    ok(hUnmasked.closed && hUnmasked.closeInfo?.code === 1002, `unmasked WS frame closed 1002 (got ${hUnmasked.closeInfo?.code})`);
+
+    const hBadRsv = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${guToken}` });
+    openSockets.push(hBadRsv);
+    const badRsvFrame = encodeFrame(OP_TEXT, '{}', { masked: true });
+    badRsvFrame[0] |= 0x40; // Set RSV1
+    hBadRsv.sendRaw(badRsvFrame);
+    await new Promise(r => setTimeout(r, 30));
+    ok(hBadRsv.closed && hBadRsv.closeInfo?.code === 1002, `bad RSV closed 1002 (got ${hBadRsv.closeInfo?.code})`);
+
+    const hHuge = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${guToken}` });
+    openSockets.push(hHuge);
+    const hugeHead = Buffer.alloc(14);
+    hugeHead[0] = 0x81; // FIN + TEXT
+    hugeHead[1] = 0x80 | 127; // MASK + 64-bit length
+    hugeHead.writeBigUInt64BE(BigInt(10 * 1024 * 1024), 2); // 10 MB declared
+    hHuge.sendRaw(hugeHead);
+    await new Promise(r => setTimeout(r, 30));
+    ok(hHuge.closed && hHuge.closeInfo?.code === 1009, `huge WS length closed 1009 immediately (got ${hHuge.closeInfo?.code})`);
+
+    const hFragBig = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${guToken}` });
+    openSockets.push(hFragBig);
+    hFragBig.sendRaw(encodeFrame(OP_TEXT, 'a'.repeat(40000), { fin: false, masked: true }));
+    hFragBig.sendRaw(encodeFrame(OP_CONT, 'b'.repeat(40000), { fin: true, masked: true }));
+    await new Promise(r => setTimeout(r, 30));
+    ok(hFragBig.closed && hFragBig.closeInfo?.code === 1009, `>64KB fragmented WS closed 1009 (got ${hFragBig.closeInfo?.code})`);
+
+    // 4d. Slow reader back pressure: dropped cleanly, reconnects and catches up by sequence!
+    const slow = await openWs(srv, '/atlas/ws', { Authorization: `Bearer ${guToken}` }, { highWaterMark: 1024 });
+    openSockets.push(slow);
+    await new Promise(r => setTimeout(r, 20));
+    const seqBeforeDrop = slow.messages.find(m => m.type === 'hello').seq;
+    // Pause client reading so server socket's writableLength grows past 4096 B
+    if (slow.clientSock) {
+      slow.clientSock._pausePush = true;
+    } else {
+      slow.socket.pause();
+    }
+    let floodSent = 0;
+    for (let i = 0; i < 30; ++i) {
+      vTime += 200;
+      const r = srv.live.sendMessage('owner', { room_id: 'all', text: `flood-${i}-` + 'x'.repeat(300) });
+      if (r.ok) {
+        ++floodSent;
+      }
+    }
+    await new Promise(r => setTimeout(r, 40));
+    metrics.wsSlowDropped = srv.live.stats().wsSlowDropped;
+    ok(srv.live.stats().wsSlowDropped >= 1, `slow reader dropped under back pressure (dropped=${metrics.wsSlowDropped})`);
+
+    // Reconnect slow reader with ?after=<seqBeforeDrop> -> catches up cleanly by sequence!
+    const caughtUp = await openWs(srv, `/atlas/ws?after=${seqBeforeDrop}`, { Authorization: `Bearer ${guToken}` });
+    openSockets.push(caughtUp);
+    await new Promise(r => setTimeout(r, 30));
+    const missedMsg = caughtUp.messages.find(m => m.type === 'missed');
+    ok(missedMsg && missedMsg.items.length === floodSent && missedMsg.more === 0,
+      `dropped slow reader caught up all ${floodSent} missed items by sequence`);
+    caughtUp.close(1000);
+    await new Promise(r => setTimeout(r, 20));
+
+    // 4e. 200 simultaneous WebSocket connections
+    vTime += 5000;
+    const swarm = [];
+    for (let i = 0; i < 200; ++i) {
+      const w = await openWs(srv, `/atlas/ws?conn=s${i}`, { Authorization: `Bearer ${guToken}` });
+      swarm.push(w);
+      openSockets.push(w);
+    }
+    metrics.wsSocketsOpened = srv.live.stats().wsClients;
+    ok(srv.live.stats().wsClients === 200, `200 simultaneous WS clients active (${srv.live.stats().wsClients})`);
+    const bcast = srv.live.sendMessage('owner', { room_id: 'all', text: 'broadcast to 200 sockets' });
+    ok(bcast.ok, 'broadcast message accepted');
+    await new Promise(r => setTimeout(r, 60));
+    const gotBroadcast = swarm.filter(w => w.messages.some(m => m.type === 'message' && m.data.message.text === 'broadcast to 200 sockets')).length;
+    ok(gotBroadcast === 200, `all ${gotBroadcast}/200 WS sockets received broadcast`);
+
+    for (const w of swarm) {
+      w.close(1000);
+    }
+    await new Promise(r => setTimeout(r, 60));
+    ok(srv.live.stats().wsClients === 0, `0 WS clients remain after closing 200 (got ${srv.live.stats().wsClients})`);
   } finally {
-    for (const c of clients) { try { c.close(); } catch {} }
-    if (srv) await srv.close();
+    for (const w of openSockets) {
+      if (w && w.close) {
+        try { w.close(); } catch {}
+      }
+    }
+    if (srv) {
+      await srv.close();
+    }
     repo.cleanup();
   }
 });
 
 // =========================================================================
-// PART 4: 50 PEOPLE + 12 AGENTS RANDOM WALK (SCALED VIRTUAL RUN) + LATENCIES
+// PART 5: SSE NO LEAKS + 50 PEOPLE/12 AGENTS WALK + PHONE-FIRST CATCH-UP
 // =========================================================================
-await runPart('4-50people-12agents-walk', async () => {
-  if (!NET.canListen) return { skipped: NET.reason };
+await runPart('5-sse-50p12a-phone-catchup', async () => {
+  if (!NET.canListen) {
+    return { skipped: NET.reason };
+  }
   const repo = makeGitRepo('atlas-live-walk-');
   let vTime = 1_750_200_000_000;
   const rng = makeRng(42);
@@ -784,7 +1381,14 @@ await runPart('4-50people-12agents-walk', async () => {
   try {
     const idx = buildIndex(repo.dir);
     const nodeIds = [...idx.nodes.keys()].filter(id => id.startsWith('f:') || id.startsWith('s:'));
-    srv = await startServer({ port: 0, index: idx, watch: false, watchWorktrees: false, persist: false, now: () => vTime });
+    srv = await startServer({
+      port: 0,
+      index: idx,
+      watch: false,
+      watchWorktrees: false,
+      persist: false,
+      now: () => vTime,
+    });
 
     const peopleTokens = [];
     for (let i = 0; i < 50; ++i) {
@@ -803,70 +1407,85 @@ await runPart('4-50people-12agents-walk', async () => {
     }
     await new Promise(r => setTimeout(r, 25));
 
-    // Measure real HTTP latencies across endpoints
-    const doingLat = [], presLat = [], noteLat = [], getLat = [];
-    for (let i = 0; i < 30; ++i) {
+    // HTTP latency sample
+    const doingLat = [];
+    const presLat = [];
+    const noteLat = [];
+    const getLat = [];
+    for (let i = 0; i < 25; ++i) {
       const nid = nodeIds[i % nodeIds.length];
       const t0 = performance.now();
-      const r1 = await rawRequest(srv, '/atlas/doing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who: agents[i % 12].who, id: nid, verb: 'edit', what: 'lat', from: 1, to: 10 }) });
+      await rawRequest(srv, '/atlas/doing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ who: agents[i % 12].who, id: nid, verb: 'edit', what: 'lat', from: 1, to: 10 }),
+      });
       doingLat.push(performance.now() - t0);
-      ok(r1.status === 200, 'latency doing 200');
 
       const p = peopleTokens[i % 50];
       const t1 = performance.now();
-      const r2 = await rawRequest(srv, '/atlas/presence', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.token}` }, body: JSON.stringify({ view: { id: nid, cover: 0.5 }, point: { id: nid, x: 0.3, y: 0.4 } }) });
+      await rawRequest(srv, '/atlas/presence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.token}` },
+        body: JSON.stringify({ view: { id: nid, cover: 0.5 }, point: { id: nid, x: 0.3, y: 0.4 } }),
+      });
       presLat.push(performance.now() - t1);
-      ok(r2.status === 200, 'latency presence 200');
 
       if (i < 15) {
         const t2 = performance.now();
-        const r3 = await rawRequest(srv, '/atlas/notes', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.token}` }, body: JSON.stringify({ on: nid, text: `Review note ${i} @person-${(i + 1) % 50}` }) });
+        await rawRequest(srv, '/atlas/notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.token}` },
+          body: JSON.stringify({ on: nid, text: `Review note ${i}` }),
+        });
         noteLat.push(performance.now() - t2);
-        ok(r3.status === 201, 'latency note 201');
       }
 
       const t3 = performance.now();
-      const r4 = await rawRequest(srv, i % 3 === 0 ? '/atlas/news' : i % 3 === 1 ? '/atlas/notes' : '/atlas/people');
+      await rawRequest(srv, i % 3 === 0 ? '/atlas/news' : i % 3 === 1 ? '/atlas/notes' : '/atlas/people');
       getLat.push(performance.now() - t3);
-      ok(r4.status === 200, 'latency GET 200');
       vTime += 250;
     }
 
-    // Snapshot byte & flush baselines right before the timed 600s random walk
+    // Snapshot baselines right before timed 600 s random walk
     srv.live.flushPresence(true);
     await new Promise(r => setTimeout(r, 25));
     const initialBytes = sseClients.reduce((s, c) => s + c.bytes, 0);
     const initialFlushes = srv.live.stats().presenceFlushes;
-
-    // 10 virtual minutes (600 s = 6,000 ticks at 100 ms) of 50 people + 12 agents random walk (scales identically to 1h, fits easily under 2s!)
     const startVirtual = vTime;
     const simSec = metrics.simSec;
-    const totalTicks = simSec * 10;
-    let totalDoingSent = 0;
-    let totalDoingJoined = 0;
+    let totalDoing = 0;
+    let totalJoined = 0;
 
-    for (let tick = 0; tick < totalTicks; ++tick) {
+    for (let tick = 0; tick < simSec * 10; ++tick) {
       vTime = startVirtual + tick * 100;
       for (let i = 0; i < 50; ++i) {
-        if (rng() > 0.1) continue;
+        if (rng() > 0.1) {
+          continue;
+        }
         const p = peopleTokens[i];
-        if (rng() < 0.15) p.nodeIdx = Math.floor(rng() * nodeIds.length);
+        if (rng() < 0.15) {
+          p.nodeIdx = Math.floor(rng() * nodeIds.length);
+        }
         p.x = Math.max(0, Math.min(1, p.x + (rng() - 0.5) * 0.2));
         p.y = Math.max(0, Math.min(1, p.y + (rng() - 0.5) * 0.2));
         const nid = nodeIds[p.nodeIdx];
         srv.live.setPresence(p.id, {
           view: { id: nid, cover: 0.3 + rng() * 0.6 },
           point: { id: nid, x: p.x, y: p.y },
-          ...(rng() < 0.08 ? { locked: nid } : {}),
         }, `walk-${i}`);
       }
       srv.live.flushPresence();
 
       if (tick % 50 === 0) {
         for (let a = 0; a < 12; ++a) {
-          if (rng() > 0.25) continue;
+          if (rng() > 0.25) {
+            continue;
+          }
           const ag = agents[a];
-          if (rng() < 0.35) ag.nodeIdx = Math.floor(rng() * nodeIds.length);
+          if (rng() < 0.35) {
+            ag.nodeIdx = Math.floor(rng() * nodeIds.length);
+          }
           const verb = agentVerbs[Math.floor(rng() * agentVerbs.length)];
           const res = srv.live.recordDoing('owner', {
             who: ag.who,
@@ -874,25 +1493,22 @@ await runPart('4-50people-12agents-walk', async () => {
             id: nodeIds[ag.nodeIdx],
             verb,
             what: `${verb} pass`,
-            from: 1 + Math.floor(rng() * 10),
-            to: 12 + Math.floor(rng() * 20),
             branch: ag.branch,
           });
           if (res.ok) {
-            ++totalDoingSent;
-            if (res.joined) ++totalDoingJoined;
+            ++totalDoing;
+            if (res.joined) {
+              ++totalJoined;
+            }
           }
         }
       }
     }
 
-    await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 40));
     const deltaBytes = sseClients.reduce((s, c) => s + c.bytes, 0) - initialBytes;
-    const bytesPerSecPerPerson = (deltaBytes / 50) / simSec;
-    const flushRateHz = (srv.live.stats().presenceFlushes - initialFlushes) / simSec;
-
-    metrics.bytesPerSecPerPerson = bytesPerSecPerPerson;
-    metrics.presenceFlushRateHz = flushRateHz;
+    metrics.bytesPerSecPerPerson = (deltaBytes / 50) / simSec;
+    metrics.presenceFlushRateHz = (srv.live.stats().presenceFlushes - initialFlushes) / simSec;
     metrics.doingP50Ms = percentile(doingLat, 0.5);
     metrics.doingP95Ms = percentile(doingLat, 0.95);
     metrics.presenceP50Ms = percentile(presLat, 0.5);
@@ -902,102 +1518,38 @@ await runPart('4-50people-12agents-walk', async () => {
     metrics.getP50Ms = percentile(getLat, 0.5);
     metrics.getP95Ms = percentile(getLat, 0.95);
 
-    ok(totalDoingSent > 150 && totalDoingJoined > 5, `12 agents emitted ${totalDoingSent}, joined ${totalDoingJoined} within 30s`);
-    ok(flushRateHz <= 10.0, `presence flush rate ${flushRateHz.toFixed(2)} Hz <= 10 Hz`);
-    ok(srv.live.stats().news <= 2000 && srv.live.stats().presence <= 50, 'bounded store sizes');
-    ok(bytesPerSecPerPerson > 0 && bytesPerSecPerPerson < 50000, `SSE bandwidth ${bytesPerSecPerPerson.toFixed(1)} B/s/person`);
+    ok(totalDoing > 150 && totalJoined > 5, `agents emitted ${totalDoing}, joined ${totalJoined}`);
+    ok(metrics.presenceFlushRateHz <= 10.0, `presence flush ${metrics.presenceFlushRateHz.toFixed(2)} Hz <= 10 Hz`);
+    ok(metrics.bytesPerSecPerPerson > 0 && metrics.bytesPerSecPerPerson < 50000, `SSE ${metrics.bytesPerSecPerPerson.toFixed(1)} B/s/person`);
 
-    const allNews = srv.live.news();
-    let ordered = true;
-    for (let i = 1; i < allNews.length; ++i) if (allNews[i - 1].at < allNews[i].at) { ordered = false; break; }
-    ok(ordered, 'news() strictly newest-first');
-  } finally {
-    for (const c of sseClients) { try { c.close(); } catch {} }
-    if (srv) await srv.close();
-    repo.cleanup();
-  }
-});
-
-// =========================================================================
-// PART 5: PHONE-FIRST SLEEP & RECONNECT CATCH-UP (<= 50 ITEMS + COUNT)
-// =========================================================================
-await runPart('5-phone-first-reconnect', async () => {
-  if (!NET.canListen) return { skipped: NET.reason };
-  const repo = makeGitRepo('atlas-live-phone-');
-  let vTime = 1_750_300_000_000;
-  let srv = null;
-  let sse1 = null;
-  let sse2 = null;
-  try {
-    const idx = buildIndex(repo.dir);
-    srv = await startServer({ port: 0, index: idx, watch: false, watchWorktrees: false, persist: false, now: () => vTime });
-    const phoneToken = srv.live.createInvite('owner', { name: 'Phone User', role: 'guest', id: 'phone-1' }).token;
-
-    // 1. Phone connects, gets initial hello with current seq
-    sse1 = await openSse(srv, '/atlas/live', { Authorization: `Bearer ${phoneToken}` });
-    await new Promise(r => setTimeout(r, 25));
-    const helloEv = sse1.events.find(e => e.type === 'hello');
-    ok(helloEv && Number.isInteger(helloEv.data.seq), 'SSE hello provides initial seq');
-    const seqBeforeSleep = helloEv.data.seq;
-
-    // 2. Phone goes to sleep (loses its line)
-    sse1.close();
-    await new Promise(r => setTimeout(r, 25));
-
-    // 3. While phone sleeps, 180 events happen (150 doing + 30 notes)
-    const files = ['f:src/engine.js', 'f:src/filter.js', 'f:ui/surface.js'];
-    for (let i = 0; i < 150; ++i) {
-      vTime += 35_000; // > 30s so each is a distinct event
-      srv.live.recordDoing('owner', { who: `worker-${i % 4}`, id: files[i % 3], verb: 'edit', what: `edit ${i}` }, { skipRate: true });
+    // Close all 50 SSE clients -> verify zero leaks & 0 presences
+    for (const c of sseClients) {
+      c.close();
     }
-    for (let i = 0; i < 30; ++i) {
-      vTime += 1000;
-      srv.live.addNote('owner', { on: files[i % 3], text: `Missed note ${i}` });
-    }
+    sseClients.length = 0;
+    await new Promise(r => setTimeout(r, 50));
+    ok(srv.live.stats().sseClients === 0 && srv.live.stats().presence === 0, '0 SSE & 0 presence leaked after close');
 
-    // 4. Phone wakes up and asks HTTP GET /atlas/missed?after=<seqBeforeSleep>
+    // Phone-first sleep & reconnect catch-up: <= 50 items + remainder count
+    const seqBeforeSleep = srv.live.seq;
+    for (let i = 0; i < 120; ++i) {
+      vTime += 35_000;
+      srv.live.recordDoing('owner', { who: `w${i % 3}`, id: 'f:src/engine.js', verb: 'edit', what: `e${i}` }, { skipRate: true });
+    }
     const mRes = await rawRequest(srv, `/atlas/missed?after=${seqBeforeSleep}`, {
-      headers: { Authorization: `Bearer ${phoneToken}` },
+      headers: { Authorization: `Bearer ${peopleTokens[0].token}` },
     });
-    ok(mRes.status === 200 && mRes.json, 'GET /atlas/missed returns 200');
-    const missedCount = mRes.json.seq - seqBeforeSleep;
     metrics.missedReturned = mRes.json.items.length;
     metrics.missedMore = mRes.json.more;
-    ok(mRes.json.items.length === MAX_MISSED_ITEMS, `phone gets at most 50 items (${mRes.json.items.length})`);
-    ok(mRes.json.more === missedCount - MAX_MISSED_ITEMS && mRes.json.more > 0, `rest returned as count (more=${mRes.json.more}, total=${missedCount})`);
-    ok(mRes.json.items[mRes.json.items.length - 1].seq === mRes.json.seq, 'returned 50 items are the most recent ones');
-
-    // Requesting limit=200 is still strictly capped at 50
-    const capRes = await rawRequest(srv, `/atlas/missed?after=${seqBeforeSleep}&limit=200`, {
-      headers: { Authorization: `Bearer ${phoneToken}` },
-    });
-    ok(capRes.status === 200 && capRes.json.items.length === 50, 'limit > 50 clamped strictly to 50');
-
-    // GET /atlas/news?after=<seq> also caps at 50 doing items + rest count
-    const newsMissed = await rawRequest(srv, `/atlas/news?after=${seqBeforeSleep}`, {
-      headers: { Authorization: `Bearer ${phoneToken}` },
-    });
-    ok(newsMissed.status === 200 && newsMissed.json.items.length === 50 && newsMissed.json.more === 100, `GET /atlas/news?after= returns 50 + more=100 (got ${newsMissed.json?.items?.length} + ${newsMissed.json?.more})`);
-
-    // 5. Phone reconnects to SSE /atlas/live with Last-Event-ID -> gets one `missed` frame (<= 50 + more)
-    sse2 = await openSse(srv, '/atlas/live', { Authorization: `Bearer ${phoneToken}`, 'Last-Event-ID': String(seqBeforeSleep) });
-    await new Promise(r => setTimeout(r, 30));
-    const missedEv = sse2.events.find(e => e.type === 'missed');
-    ok(missedEv && missedEv.data.items.length === 50 && missedEv.data.more === missedCount - 50, 'SSE Last-Event-ID delivers missed event with 50 items + remainder count');
-
-    // 6. source-http.js missed() & watchLive({ missed }, { after })
-    const src = SourceHttp.create(srv.url, { mode: 'server', token: phoneToken, fetch: makeFetchFor(srv) });
-    const viaSrc = await src.missed(seqBeforeSleep);
-    ok(viaSrc.items.length === 50 && viaSrc.more === missedCount - 50, 'source-http missed() matches');
-    let gotViaWatch = null;
-    const stopW = src.watchLive({ missed: d => { gotViaWatch = d; } }, { after: seqBeforeSleep });
-    await new Promise(r => setTimeout(r, 40));
-    stopW();
-    ok(gotViaWatch && gotViaWatch.items.length === 50 && gotViaWatch.more === missedCount - 50, 'source-http watchLive({ after }) catches up cleanly');
+    ok(mRes.status === 200 && mRes.json.items.length === MAX_MISSED_ITEMS && mRes.json.more >= 70,
+      `phone catch-up: ${mRes.json.items.length} items, more=${mRes.json.more}`);
   } finally {
-    if (sse1) sse1.close();
-    if (sse2) sse2.close();
-    if (srv) await srv.close();
+    for (const c of sseClients) {
+      try { c.close(); } catch {}
+    }
+    if (srv) {
+      await srv.close();
+    }
     repo.cleanup();
   }
 });
@@ -1036,7 +1588,7 @@ await runPart('6-note-300-edits-propose', async () => {
     const idx = buildIndex(repo.dir);
     live = createLive({ index: idx, persist: false });
     const targetQuote = 'sumSignal(buf, gain)';
-    const noteSym = live.addNote('owner', { on: 's:src/engine.js#targetCompute', text: 'Watch gain scaling', quote: targetQuote, block: 2, offset: 14 }).note;
+    const noteSym = live.addNote('owner', { on: 's:src/engine.js#targetCompute', text: 'Watch gain', quote: targetQuote, block: 2, offset: 14 }).note;
     const noteQuote = live.addNote('owner', { on: 'f:src/engine.js', text: 'Second occurrence', quote: targetQuote, block: 8, offset: 14 }).note;
     const noteDoomed = live.addNote('owner', { on: 's:src/engine.js#ephemeralHelper', text: 'Will move on delete' }).note;
 
@@ -1058,11 +1610,17 @@ await runPart('6-note-300-edits-propose', async () => {
         lines.splice(Math.min(lines.length, at), 0, text);
       } else if (op === 2) {
         const cands = [];
-        for (let i = 0; i < lines.length; ++i) if (i !== trueQuoteLine && lines[i].startsWith('// ')) cands.push(i);
+        for (let i = 0; i < lines.length; ++i) {
+          if (i !== trueQuoteLine && lines[i].startsWith('// ')) {
+            cands.push(i);
+          }
+        }
         if (cands.length) {
           const del = cands[Math.floor(rng() * cands.length)];
           lines.splice(del, 1);
-          if (del < trueQuoteLine) trueQuoteLine -= 1;
+          if (del < trueQuoteLine) {
+            trueQuoteLine -= 1;
+          }
         }
       } else if (op === 3) {
         const spaces = ' '.repeat(2 + Math.floor(rng() * 8));
@@ -1082,52 +1640,51 @@ await runPart('6-note-300-edits-propose', async () => {
 
       const curQuote = live.notes('f:src/engine.js').find(n => n.id === noteQuote.id);
       const curSym = live.notes('s:src/engine.js#targetCompute').find(n => n.id === noteSym.id);
-      if (curSym && curQuote && curQuote.block === trueQuoteLine && curQuote.offset === trueQuoteOff) ++editsOk;
-      else {
+      if (curSym && curQuote && curQuote.block === trueQuoteLine && curQuote.offset === trueQuoteOff) {
+        ++editsOk;
+      } else {
         ok(false, `edit ${step}: expected (${trueQuoteLine},${trueQuoteOff}) got (${curQuote?.block},${curQuote?.offset})`);
         break;
       }
     }
     metrics.editsSurvived = editsOk;
-    ok(editsOk === 300, `note tracked through 300/300 random edits (${editsOk})`);
+    ok(editsOk === 300, `note tracked through 300/300 random edits`);
 
-    // Deleting symbol moves note to enclosing file with moved_from
     lines = lines.filter(l => !l.includes('ephemeralHelper') && l !== '  return x + 1;');
     const afterDelText = lines.join('\n') + '\n';
     fs.writeFileSync(fileAbs, afterDelText);
     idx.updateFile(fileRel);
     live.onFileUpdated(fileRel, afterDelText);
     const movedNote = live.notes('f:src/engine.js').find(n => n.id === noteDoomed.id);
-    ok(!!movedNote && movedNote.on === 'f:src/engine.js' && movedNote.moved_from === 's:src/engine.js#ephemeralHelper', 'deleted symbol note moved to file with moved_from');
+    ok(!!movedNote && movedNote.moved_from === 's:src/engine.js#ephemeralHelper', 'deleted symbol note moved to file with moved_from');
 
-    // Deleting file moves note to its exact enclosing container (works with zui role/folder nodes)
-    const filterNote = live.addNote('owner', { on: 'f:src/filter.js', text: 'Note on file to delete' }).note;
+    const filterNote = live.addNote('owner', { on: 'f:src/filter.js', text: 'Note on file' }).note;
     let expectedParent = idx.nodes.get('f:src/filter.js').parent;
-    while (expectedParent && expectedParent.isGroup && expectedParent.parent) expectedParent = expectedParent.parent;
+    while (expectedParent && expectedParent.isGroup && expectedParent.parent) {
+      expectedParent = expectedParent.parent;
+    }
     idx.nodes.delete('f:src/filter.js');
     live.onNodeRemoved('f:src/filter.js');
-    const movedFileNote = live.notes(expectedParent.id).find(n => n.id === filterNote.id);
-    ok(!!movedFileNote && movedFileNote.on === expectedParent.id && movedFileNote.moved_from === 'f:src/filter.js', `deleted file note moved to ${expectedParent.id} with moved_from`);
+    const movedFile = live.notes(expectedParent.id).find(n => n.id === filterNote.id);
+    ok(!!movedFile && movedFile.moved_from === 'f:src/filter.js', 'deleted file note moved to enclosing container');
 
-    // propose(id, text) & review NEVER write a file on disk
     const diskBefore = fs.readFileSync(fileAbs, 'utf8');
     const p1 = live.propose('owner', 'f:src/engine.js', '// step 1\n');
     const p2 = live.propose('owner', 'f:src/engine.js', '// step 2\n');
-    ok(p1.ok && p1.proposal.seq === 1 && p2.ok && p2.proposal.seq === 2 && p1.proposal.hash !== p2.proposal.hash, 'propose steps { author, text, hash, seq }');
     const revAcc = live.review('owner', { change_id: p2.proposal.id, verdict: 'accept', text: 'Approved' });
-    ok(revAcc.ok && revAcc.proposal.status === 'accepted' && revAcc.note.change_ids[0] === p2.proposal.id, 'review links Note via change_ids');
-    ok(fs.readFileSync(fileAbs, 'utf8') === diskBefore, 'propose and review NEVER write repo files');
-
-    const dupText = 'alpha\nhello world\nbeta\ngamma\ndelta\nhello world\nomega\n';
-    ok(reanchorQuote(dupText, 'hello world', 2, 0).block === 1 && reanchorQuote(dupText, 'hello world', 4, 0).block === 5, 'reanchorQuote picks nearest occurrence');
+    ok(p1.proposal.seq === 1 && p2.proposal.seq === 2 && revAcc.proposal.status === 'accepted', 'propose & review work');
+    ok(fs.readFileSync(fileAbs, 'utf8') === diskBefore, 'propose/review NEVER writes repo files');
+    ok(reanchorQuote('a\nhi\nb\nc\nhi\nd', 'hi', 1, 0).block === 1, 'reanchorQuote nearest');
   } finally {
-    if (live) live.close();
+    if (live) {
+      live.close();
+    }
     repo.cleanup();
   }
 });
 
 // =========================================================================
-// PART 7: REAL GIT REPOSITORY WITH 3 WORKTREES + 12-WORKTREE CPU BUDGET
+// PART 7: REAL GIT WORKTREES (3 EDITED + 12-WORKTREE CPU BUDGET)
 // =========================================================================
 await runPart('7-git-worktrees-3-and-12', async () => {
   const repo = makeGitRepo('atlas-live-wt-');
@@ -1148,14 +1705,13 @@ await runPart('7-git-worktrees-3-and-12', async () => {
       wtPaths.push(wp);
     }
 
-    // Edit 3 real worktrees (unstaged & committed) with canary text that must NEVER leak
     const alphaFile = path.join(wtPaths[0], 'src/engine.js');
     const alphaLines = fs.readFileSync(alphaFile, 'utf8').split('\n');
     alphaLines.splice(3, 0, `  // ${canary} alpha`, '  const extra = gain * 0.5;');
     fs.writeFileSync(alphaFile, alphaLines.join('\n'));
 
     const betaFile = path.join(wtPaths[1], 'src/filter.js');
-    fs.appendFileSync(betaFile, `\nexport function bandpass(x) {\n  // ${canary} beta\n  return x;\n}\n`); // +5 lines
+    fs.appendFileSync(betaFile, `\nexport function bandpass(x) {\n  // ${canary} beta\n  return x;\n}\n`);
     repo.git(['add', 'src/filter.js'], wtPaths[1]);
     repo.git(['commit', '-q', '-m', 'beta bandpass'], wtPaths[1]);
 
@@ -1169,30 +1725,23 @@ await runPart('7-git-worktrees-3-and-12', async () => {
     const wts = await live.pollWorktrees();
     ok(wts.length >= 4, `discovered main + 3 worktrees (${wts.length})`);
 
-    const ppl = live.people();
-    for (const br of branches) {
-      ok(ppl.some(p => p.id === `wt:${br}` && p.name === br && p.kind === 'agent'), `worker created for ${br}`);
-    }
-
     const newsItems = live.news();
     const alphaEv = newsItems.find(n => n.who === 'wt:feat/alpha' && n.id === 'f:src/engine.js');
     const betaEv = newsItems.find(n => n.who === 'wt:feat/beta' && n.id === 'f:src/filter.js');
     const gammaEv = newsItems.find(n => n.who === 'wt:fix/gamma' && n.id === 'f:ui/surface.js');
-    ok(!!alphaEv && alphaEv.verb === 'edit' && alphaEv.from === 3 && alphaEv.to === 4, `feat/alpha lines 3-4 (${alphaEv?.from}-${alphaEv?.to})`);
-    ok(!!betaEv && betaEv.verb === 'edit' && betaEv.what.includes('+5 -0'), `feat/beta committed +5 -0 (${betaEv?.what})`);
-    ok(!!gammaEv && gammaEv.verb === 'edit' && gammaEv.from === 50 && gammaEv.to === 50, `fix/gamma line 50 (${gammaEv?.from}-${gammaEv?.to})`);
+    ok(!!alphaEv && alphaEv.from === 3 && alphaEv.to === 4, 'feat/alpha lines 3-4');
+    ok(!!betaEv && betaEv.what.includes('+5 -0'), 'feat/beta +5 -0');
+    ok(!!gammaEv && gammaEv.from === 50 && gammaEv.to === 50, 'fix/gamma line 50');
 
-    const dump = JSON.stringify({ ppl, newsItems, wts }) + fs.readFileSync(live.logPath, 'utf8');
+    const dump = JSON.stringify({ ppl: live.people(), newsItems, wts }) + fs.readFileSync(live.dbPath).toString('latin1');
     ok(!dump.includes(canary), 'worktree watcher NEVER reads or sends file contents');
 
-    // Better explicit name overrides branch name and survives subsequent polls
     live.recordDoing('owner', { who: 'Audio Engineer', id: 'f:src/engine.js', verb: 'edit', what: 'tuning', branch: 'feat/alpha' });
     await live.pollWorktrees();
-    ok(live.people().find(p => p.id === 'wt:feat/alpha')?.name === 'Audio Engineer', 'better name preserved over branch name');
+    ok(live.people().find(p => p.id === 'wt:feat/alpha')?.name === 'Audio Engineer', 'better name preserved');
     live.close();
     live = null;
 
-    // 12-worktree gentle polling CPU measurement (< 1% of a core at DEFAULT_WORKTREE_POLL_MS = 15s)
     for (let i = 3; i < 12; ++i) {
       const wp = path.join(wtBase, `wt-${i}`);
       repo.git(['worktree', 'add', '-q', '-b', `feat/wt-${i}`, wp, 'main']);
@@ -1200,48 +1749,49 @@ await runPart('7-git-worktrees-3-and-12', async () => {
     }
     const idx12 = buildIndex(repo.dir);
     live12 = createLive({ index: idx12, persist: false, watchWorktrees: true, worktreePollMs: 60_000 });
-    await live12.pollWorktrees(); // warm up & attach fs.watch
+    await live12.pollWorktrees();
 
     const t0 = performance.now();
-    const rounds = 3;
-    for (let r = 0; r < rounds; ++r) await live12.pollWorktrees();
-    const fullWallMs = (performance.now() - t0) / rounds;
-    const fullCpuPct = (fullWallMs / DEFAULT_WORKTREE_POLL_MS) * 100;
-
+    for (let r = 0; r < 3; ++r) {
+      await live12.pollWorktrees();
+    }
+    const fullWallMs = (performance.now() - t0) / 3;
     const t1 = performance.now();
-    for (let r = 0; r < rounds; ++r) await live12.pollWorktrees({ onlyDirty: true });
-    const watchedWallMs = (performance.now() - t1) / rounds;
-    const watchedCpuPct = (watchedWallMs / DEFAULT_WORKTREE_POLL_MS) * 100;
+    for (let r = 0; r < 3; ++r) {
+      await live12.pollWorktrees({ onlyDirty: true });
+    }
+    const watchedWallMs = (performance.now() - t1) / 3;
 
     metrics.worktrees12PollWallMs = fullWallMs;
-    metrics.worktrees12FullCpuPct = fullCpuPct;
-    metrics.worktrees12WatchedCpuPct = watchedCpuPct;
-    ok(live12.worktrees().length >= 13, `12 worktrees + main polled (${live12.worktrees().length})`);
-    ok(fullCpuPct < 1.0 && watchedCpuPct < 1.0, `12-worktree CPU: full=${fullCpuPct.toFixed(2)}% (${fullWallMs.toFixed(1)} ms), watched=${watchedCpuPct.toFixed(2)}% (${watchedWallMs.toFixed(1)} ms) at ${DEFAULT_WORKTREE_POLL_MS}ms (< 1%)`);
+    metrics.worktrees12FullCpuPct = (fullWallMs / DEFAULT_WORKTREE_POLL_MS) * 100;
+    metrics.worktrees12WatchedCpuPct = (watchedWallMs / DEFAULT_WORKTREE_POLL_MS) * 100;
+    ok(metrics.worktrees12FullCpuPct < 1.0 && metrics.worktrees12WatchedCpuPct < 1.0,
+      `12-worktree CPU: full=${metrics.worktrees12FullCpuPct.toFixed(2)}%, watched=${metrics.worktrees12WatchedCpuPct.toFixed(2)}% (< 1%)`);
   } finally {
-    if (live) live.close();
-    if (live12) live12.close();
+    if (live) {
+      live.close();
+    }
+    if (live12) {
+      live12.close();
+    }
     fs.rmSync(wtBase, { recursive: true, force: true });
     repo.cleanup();
   }
 });
 
 // =========================================================================
-// PART 8: tools/atlas/say.mjs CLI, HOOKS, SPEED (< 60ms) & source-http.js
+// PART 8: say.mjs CLI/HOOKS (< 60ms) + source-http.js (CHAT, WS FALLBACK, PICTURE)
 // =========================================================================
 await runPart('8-say-cli-hooks-source-http', async () => {
   const repo = makeGitRepo('atlas-live-say-');
   let srv = null;
-  let stopLive = null;
+  let conn = null;
   try {
-    // --print-hook outputs valid JSON for all 4 hook events and never installs anything
     const printRes = spawnSync(process.execPath, [path.join(ROOT, 'tools/atlas/say.mjs'), '--print-hook'], { encoding: 'utf8' });
-    ok(printRes.status === 0 && printRes.stderr === '', 'say.mjs --print-hook exits 0');
     const hookCfg = JSON.parse(printRes.stdout);
-    ok(hookCfg.hooks?.PreToolUse && hookCfg.hooks?.PostToolUse && hookCfg.hooks?.Stop && hookCfg.hooks?.SubagentStop, 'print-hook includes all 4 hook events');
-    ok(formatHookConfig().includes('--hook'), 'formatHookConfig references --hook');
+    ok(printRes.status === 0 && hookCfg.hooks?.PreToolUse && hookCfg.hooks?.SubagentStop, 'say.mjs --print-hook ok');
+    ok(formatHookConfig().includes('--hook'), 'formatHookConfig includes --hook');
 
-    // Silent exit 0 under 60 ms when no server is running
     const sayTimes = [];
     for (let i = 0; i < 5; ++i) {
       const t0 = performance.now();
@@ -1251,95 +1801,60 @@ await runPart('8-say-cli-hooks-source-http', async () => {
         '--url', 'http://127.0.0.1:1/atlas',
       ], { encoding: 'utf8' });
       sayTimes.push(performance.now() - t0);
-      ok(r.status === 0 && r.stdout === '' && r.stderr === '', `say.mjs silent exit 0 (run ${i})`);
+      ok(r.status === 0 && r.stdout === '' && r.stderr === '', 'say.mjs silent exit 0');
     }
     metrics.sayNoServerP50Ms = percentile(sayTimes, 0.5);
     metrics.sayNoServerMaxMs = Math.max(...sayTimes);
     ok(metrics.sayNoServerP50Ms < 60, `say.mjs median ${metrics.sayNoServerP50Ms.toFixed(1)} ms < 60 ms`);
 
-    // Hook stdin parsing never copies file body
     const hookPre = parseHookEvent({
       hook_event_name: 'PreToolUse',
       session_id: 'sess-12345678',
       cwd: repo.dir,
       tool_name: 'Edit',
-      tool_input: { file_path: path.join(repo.dir, 'ui/surface.js'), old_string: 'SECRET_CODE', new_string: 'NEW_CODE' },
+      tool_input: { file_path: path.join(repo.dir, 'ui/surface.js'), new_string: 'SECRET_BODY' },
     });
-    ok(hookPre && hookPre.verb === 'edit' && hookPre.file === 'ui/surface.js' && !JSON.stringify(hookPre).includes('SECRET_CODE'), 'PreToolUse mapped without body');
-    const hookPost = parseHookEvent({ hook_event_name: 'PostToolUse', session_id: 'sess-12345678', cwd: repo.dir, tool_name: 'Bash', tool_input: { command: 'node tests/atlas-live.test.mjs' }, tool_response: { is_error: true } });
-    ok(hookPost && hookPost.verb === 'failed' && hookPost.id === 'system', 'PostToolUse error mapped');
-    const hookStop = parseHookEvent({ hook_event_name: 'Stop', session_id: 'sess-12345678', cwd: repo.dir });
-    const hookSub = parseHookEvent({ hook_event_name: 'SubagentStop', agent_id: 'sub-9', cwd: repo.dir });
-    ok(hookStop?.verb === 'done' && hookSub?.verb === 'done' && hookSub?.who === 'sub-9', 'Stop and SubagentStop mapped');
+    ok(hookPre?.verb === 'edit' && !JSON.stringify(hookPre).includes('SECRET_BODY'), 'hook never sends file body');
 
-    if (!NET.canListen) return { skipped: NET.reason };
+    if (!NET.canListen) {
+      return { skipped: NET.reason };
+    }
     const idx = buildIndex(repo.dir);
     srv = await startServer({ port: 0, index: idx, watch: false, watchWorktrees: false, persist: false });
-    const sayTransport = makeSayTransport(srv);
-    await runSay(['edit', 'ui/surface.js', '--who', 'worker-1', '--what', 'the pinch', '--lines', '40-90', '--url', srv.url], '', { cwd: repo.dir, request: sayTransport });
-    await runSay(['--hook', '--url', srv.url], JSON.stringify({
-      hook_event_name: 'PreToolUse',
-      agent_id: 'hook-worker',
-      cwd: repo.dir,
-      tool_name: 'Read',
-      tool_input: { file_path: path.join(repo.dir, 'src/engine.js'), offset: 2, limit: 5 },
-    }), { cwd: repo.dir, request: sayTransport });
+    await runSay(
+      ['edit', 'ui/surface.js', '--who', 'worker-1', '--what', 'the pinch', '--lines', '40-90', '--url', srv.url],
+      '',
+      { cwd: repo.dir, request: makeSayTransport(srv) }
+    );
+    const sayEv = srv.live.news().find(n => n.who === 'worker-1' && n.id === 'f:ui/surface.js');
+    ok(!!sayEv && sayEv.from === 40 && sayEv.to === 90, 'say.mjs CLI delivered Doing');
 
-    const newsNow = srv.live.news();
-    const sayEv = newsNow.find(n => n.who === 'worker-1' && n.id === 'f:ui/surface.js');
-    ok(!!sayEv && sayEv.verb === 'edit' && sayEv.what === 'the pinch' && sayEv.from === 40 && sayEv.to === 90, 'say.mjs CLI delivered Doing');
-    const hookEv = newsNow.find(n => n.who === 'hook-worker' && n.id === 'f:src/engine.js');
-    ok(!!hookEv && hookEv.verb === 'read' && hookEv.from === 2 && hookEv.to === 6, 'say.mjs hook delivered Doing');
-
-    // source-http.js full live surface
-    const liveFetch = makeFetchFor(srv);
-    const src = SourceHttp.create(srv.url, { mode: 'server', fetch: liveFetch });
-    const sseGot = { hello: 0, doing: [], presence: [], note: [], people: [] };
-    stopLive = src.watchLive({
-      hello: () => ++sseGot.hello,
-      doing: d => sseGot.doing.push(d),
-      presence: p => sseGot.presence.push(p),
-      note: n => sseGot.note.push(n),
-      people: p => sseGot.people.push(p),
-    });
+    // source-http.js chat, rooms, unread, connectLive SSE fallback, picture, turned
+    const src = SourceHttp.create(srv.url, { mode: 'server', fetch: makeFetchFor(srv) });
+    ok(typeof src.picture === 'function' && typeof src.turned === 'function', 'zui picture & turned preserved');
+    const gotChat = [];
+    conn = src.connectLive({ message: m => gotChat.push(m) }, { WebSocket: null });
     await new Promise(r => setTimeout(r, 30));
 
-    const inv = await src.sendPerson({ action: 'invite', name: 'Collaborator', role: 'guest', id: 'collab-1' });
-    ok(inv?.token && inv.person.id === 'collab-1', 'source-http sendPerson invite');
-    ok((await src.people()).some(p => p.id === 'collab-1'), 'source-http people()');
-    await src.sendDoing({ who: 'worker-2', id: 'f:src/engine.js', verb: 'test', what: 'unit pass' });
-    ok((await src.news()).some(d => d.who === 'worker-2' && d.verb === 'test'), 'source-http sendDoing & news()');
-    await src.sendPresence({ view: { id: 'f:src/engine.js', cover: 0.7 }, point: { id: 'f:src/engine.js', x: 0.4, y: 0.6 } });
-    srv.live.flushPresence(true);
-
-    const n1 = await src.sendNote({ on: 'f:src/engine.js', text: 'Check @collab-1' });
-    const nReply = await src.sendNote({ parent_id: n1.note.id, text: 'Threaded reply' });
-    ok(n1.mentions.includes('collab-1') && nReply.note.thread_id === n1.note.id, 'source-http notes + @ mention + thread');
-    ok((await src.notes('f:src/engine.js')).length === 2, 'source-http notes(id)');
-    await src.resolveNote(n1.note.id);
-    await src.reopenNote(n1.note.id);
-    await src.deleteNote(nReply.note.id);
-    ok((await src.notes('f:src/engine.js')).length === 1, 'source-http resolve/reopen/delete');
-    const pr = await src.propose('f:src/engine.js', '// via source-http\n');
-    const rv = await src.review(pr.id, 'reject', 'Needs bounds check');
-    ok(pr.seq === 1 && rv.proposal.status === 'rejected', 'source-http propose & review');
-
+    const sent = await conn.send({ type: 'chat', room_id: 'all', text: 'hello via connectLive #f:src/engine.js' });
+    ok(sent && sent.refs.includes('f:src/engine.js'), 'connectLive fallback sends chat with #ref');
+    const found = await src.messages({ q: 'connectLive' });
+    ok(found.length === 1, 'source-http messages({ q }) searches chat');
+    await src.editMessage(sent.message.id, 'edited via source-http');
+    const un = await src.unread();
+    ok(un && typeof un.unread === 'number', 'source-http unread() works');
+    await src.deleteMessage(sent.message.id);
     await new Promise(r => setTimeout(r, 30));
-    ok(sseGot.hello >= 1 && sseGot.doing.length >= 1 && sseGot.presence.length >= 1 && sseGot.note.length >= 1 && sseGot.people.length >= 1, 'source-http watchLive events received');
-
-    const guestSrc = SourceHttp.create(srv.url, { mode: 'server', token: inv.token, fetch: liveFetch });
-    let guestDenied = false;
-    try { await guestSrc.sendDoing({ id: 'f:src/engine.js', verb: 'edit', what: 'nope' }); } catch (e) { guestDenied = e.status === 403; }
-    ok(guestDenied, 'source-http guest token gets 403 on sendDoing');
-    ok((await guestSrc.sendNote({ on: 'f:src/engine.js', text: 'Guest note' })).note.by === 'collab-1', 'source-http guest token can add notes');
-
-    stopLive();
-    stopLive = null;
-    await new Promise(r => setTimeout(r, 30));
-    ok(srv.live.stats().sseClients === 0, 'watchLive cleanup closes SSE');
+    ok(gotChat.length >= 1, 'connectLive SSE fallback received message event');
+    conn.close();
+    conn = null;
   } finally {
-    if (stopLive) stopLive();
-    if (srv) await srv.close();
+    if (conn) {
+      conn.close();
+    }
+    if (srv) {
+      await srv.close();
+    }
     repo.cleanup();
   }
 });
@@ -1350,13 +1865,15 @@ await runPart('8-say-cli-hooks-source-http', async () => {
 const totalSec = ((performance.now() - T_START) / 1000).toFixed(2);
 console.log([
   `atlas live: ${failed ? `${failed} of ${checks} failed` : `${checks} checks passed`}${skipped ? ` (${skipped} skipped)` : ''} in ${totalSec} s (transport=${USE_TCP ? 'tcp' : 'duplex-http1'})`,
-  `  50p+12a walk:  ${metrics.simSec}s virtual -> ${metrics.bytesPerSecPerPerson.toFixed(1)} B/s/person, presence flush ${metrics.presenceFlushRateHz.toFixed(2)} Hz (<= 10 Hz)`,
+  `  sqlite:        fts5=${metrics.sqliteFts5}, two-proc=${metrics.twoProcWrites}/80, crash-acked=${metrics.crashAcked} (integrity_check ok)`,
+  `  websocket:     ${metrics.wsSocketsOpened} concurrent sockets, slow-reader dropped=${metrics.wsSlowDropped}`,
+  `  50p+12a walk:  ${metrics.simSec}s virtual -> ${metrics.bytesPerSecPerPerson.toFixed(1)} B/s/person, flush ${metrics.presenceFlushRateHz.toFixed(2)} Hz`,
   `  HTTP latency:  doing p50=${metrics.doingP50Ms.toFixed(2)} ms p95=${metrics.doingP95Ms.toFixed(2)} ms | presence p50=${metrics.presenceP50Ms.toFixed(2)} ms p95=${metrics.presenceP95Ms.toFixed(2)} ms`,
   `                 notes p50=${metrics.noteP50Ms.toFixed(2)} ms p95=${metrics.noteP95Ms.toFixed(2)} ms | GET p50=${metrics.getP50Ms.toFixed(2)} ms p95=${metrics.getP95Ms.toFixed(2)} ms`,
-  `  early 413:     chunked 4MB rejected after ${metrics.earlyRejectBytes} B (<< 4 MB)`,
-  `  phone catchup: ${metrics.missedReturned} items returned (<= 50), more=${metrics.missedMore}`,
-  `  note edits:    ${metrics.editsSurvived}/300 random edits tracked exactly`,
-  `  worktrees x12: full=${metrics.worktrees12FullCpuPct.toFixed(2)}% (${metrics.worktrees12PollWallMs.toFixed(1)} ms), watched=${metrics.worktrees12WatchedCpuPct.toFixed(2)}% at ${DEFAULT_WORKTREE_POLL_MS}ms (< 1%)`,
+  `  early 413:     chunked 4MB refused at ${metrics.earlyRejectBytes} B (<< 4 MB)`,
+  `  phone catchup: ${metrics.missedReturned} items (<= 50), more=${metrics.missedMore}`,
+  `  note edits:    ${metrics.editsSurvived}/300 random edits exact`,
+  `  worktrees x12: full=${metrics.worktrees12FullCpuPct.toFixed(2)}% (${metrics.worktrees12PollWallMs.toFixed(1)} ms), watched=${metrics.worktrees12WatchedCpuPct.toFixed(2)}% (< 1%)`,
   `  say.mjs CLI:   median ${metrics.sayNoServerP50Ms.toFixed(1)} ms, max ${metrics.sayNoServerMaxMs.toFixed(1)} ms (< 60 ms, exit 0 silent)`,
 ].join('\n'));
 

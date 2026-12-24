@@ -510,6 +510,140 @@ function create(urlOrOpts, more) {
     return sendJson(base + '/people', 'POST', payload, signal);
   }
 
+  /** @param {AbortSignal} [signal] */
+  async function rooms(signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    return getLiveJson(base + '/rooms', signal);
+  }
+
+  /** @param {string} placeId @param {string} [name] @param {AbortSignal} [signal] */
+  function ensureRoom(placeId, name, signal) {
+    return sendJson(base + '/rooms', 'POST', { place_id: placeId, name }, signal);
+  }
+
+  /**
+   * List or search chat messages (room, thread, place, or full-text query `q`).
+   * @param {{ room?: string, thread?: string, place?: string, q?: string, limit?: number }} [filter]
+   * @param {AbortSignal} [signal]
+   */
+  async function messages(filter, signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    const f = filter || {};
+    const qs = [];
+    if (f.room) qs.push('room=' + encodeURIComponent(f.room));
+    if (f.thread) qs.push('thread=' + encodeURIComponent(f.thread));
+    if (f.place) qs.push('place=' + encodeURIComponent(f.place));
+    if (f.q) qs.push('q=' + encodeURIComponent(f.q));
+    if (f.limit) qs.push('limit=' + Math.floor(f.limit));
+    const url = qs.length ? `${base}/messages?${qs.join('&')}` : `${base}/messages`;
+    return getLiveJson(url, signal);
+  }
+
+  /** @param {Record<string, any>} msg @param {AbortSignal} [signal] */
+  function sendMessage(msg, signal) {
+    return sendJson(base + '/messages', 'POST', msg, signal);
+  }
+
+  /** @param {string} id @param {string} text @param {AbortSignal} [signal] */
+  function editMessage(id, text, signal) {
+    return sendJson(`${base}/messages/${encodeURIComponent(id)}`, 'PATCH', { text }, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function deleteMessage(id, signal) {
+    return sendJson(`${base}/messages/${encodeURIComponent(id)}`, 'DELETE', undefined, signal);
+  }
+
+  /** @param {AbortSignal} [signal] */
+  async function unread(signal) {
+    if ((await resolveMode(signal)) === 'static') return { last_seen_seq: 0, seq: 0, unread: 0 };
+    return getLiveJson(base + '/unread', signal);
+  }
+
+  /** @param {number} [seq] @param {AbortSignal} [signal] */
+  function markSeen(seq, signal) {
+    return sendJson(base + '/unread', 'POST', seq != null ? { seq } : {}, signal);
+  }
+
+  /**
+   * Connect to `/atlas/ws` when WebSocket is available, falling back cleanly to SSE + POST
+   * when WebSocket is unavailable or refused. Returns `{ send, close }`.
+   * @param {Record<string, (data: any) => void>} handlers
+   * @param {{ after?: number, retryMs?: number, WebSocket?: any }} [connOpts]
+   */
+  function connectLive(handlers, connOpts) {
+    const cOpts = connOpts || {};
+    const h = handlers || {};
+    const WS = cOpts.WebSocket !== undefined
+      ? cOpts.WebSocket
+      : (typeof WebSocket !== 'undefined' ? WebSocket : null);
+    let lastSeq = Number.isFinite(cOpts.after) ? Math.max(0, Math.floor(/** @type {number} */ (cOpts.after))) : 0;
+    let stopped = false;
+    let fellBack = false;
+    /** @type {any} */ let sock = null;
+    /** @type {(() => void) | null} */ let stopSse = null;
+
+    const fallback = () => {
+      if (stopped || fellBack) return;
+      fellBack = true;
+      stopSse = watchLive(h, { after: lastSeq, retryMs: cOpts.retryMs });
+    };
+
+    const wsUrl = () => {
+      const httpBase = base.replace(/^http/i, 'ws');
+      const qs = [];
+      if (lastSeq > 0) qs.push('after=' + lastSeq);
+      if (authToken) qs.push('token=' + encodeURIComponent(authToken));
+      return qs.length ? `${httpBase}/ws?${qs.join('&')}` : `${httpBase}/ws`;
+    };
+
+    if (WS && mode !== 'static' && /^https?:\/\//i.test(base)) {
+      let opened = false;
+      try {
+        sock = new WS(wsUrl());
+        sock.addEventListener('open', () => { opened = true; });
+        sock.addEventListener('message', (/** @type {any} */ e) => {
+          if (stopped) return;
+          try {
+            const msg = JSON.parse(String(e.data || ''));
+            if (Number.isFinite(msg.seq) && msg.seq > lastSeq) lastSeq = msg.seq;
+            const fn = h[msg.type];
+            if (typeof fn === 'function') fn(msg.data !== undefined ? msg.data : msg);
+          } catch { /* ignore malformed frame */ }
+        });
+        sock.addEventListener('error', () => { if (!opened) fallback(); });
+        sock.addEventListener('close', () => { if (!opened && !stopped) fallback(); });
+      } catch {
+        fallback();
+      }
+    } else {
+      fallback();
+    }
+
+    return {
+      send(/** @type {Record<string, any>} */ obj) {
+        if (sock && sock.readyState === 1) {
+          sock.send(JSON.stringify(obj));
+          return Promise.resolve({ ok: true, via: 'ws' });
+        }
+        if (obj.type === 'presence') return sendPresence(obj);
+        if (obj.type === 'typing') return sendJson(base + '/typing', 'POST', obj);
+        if (obj.type === 'chat') return sendMessage(obj);
+        if (obj.type === 'note') return sendNote(obj);
+        if (obj.type === 'edit') return editMessage(obj.id, obj.text);
+        if (obj.type === 'delete') return deleteMessage(obj.id);
+        if (obj.type === 'doing') return sendDoing(obj);
+        if (obj.type === 'seen') return markSeen(obj.seq);
+        return Promise.resolve({ ok: false });
+      },
+      close() {
+        stopped = true;
+        if (sock) { try { sock.close(1000); } catch { /* ignore */ } sock = null; }
+        if (stopSse) { stopSse(); stopSse = null; }
+      },
+    };
+  }
+
   /**
    * Subscribe to the unified /atlas/live SSE stream (hello, missed, doing, presence, note, people, proposal, review, changed, live).
    * Tracks the last sequence number so a phone waking from sleep reconnects with ?after=<seq> / Last-Event-ID
@@ -611,8 +745,11 @@ function create(urlOrOpts, more) {
   // --- end live collaboration ---
 
   const source = {
-    root: rootId, chunk, content, search, path: pathOf, watch,
-    people, notes, news, missed, sendDoing, sendPresence, sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson, watch, pictureLive,
+    root: rootId, chunk, content, search, path: pathOf, watch, picture,
+    people, notes, news, missed, rooms, ensureRoom, messages, sendMessage,
+    editMessage, deleteMessage, unread, markSeen, sendDoing, sendPresence,
+    sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson,
+    watchLive, connectLive,
   };
   /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
   const turned = (/** @type {{ turn: string, tall: boolean }} */ how) => {
