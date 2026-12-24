@@ -6,7 +6,7 @@
 'use strict';
 const need = (/** @type {string} */ f, /** @type {string} */ g) => typeof module !== 'undefined' && module.exports ? require(f) : /** @type {any} */ (root)[g];
 const A = need('./math.js', 'S88AtlasMath'), Lock = need('./lock.js', 'S88AtlasLock'), Space = need('./space.js', 'S88AtlasSpace'), Scene = need('./scene.js', 'S88AtlasScene'), Commands = need('./commands.js', 'S88AtlasCommands');
-const IN_MS = 220, OUT_MS = 260, TURN_MS = 520, BACK = 0.62, FILL = 0.86, HEAT_MS = 900;
+const IN_MS = 220, OUT_MS = 260, TURN_MS = 520, BACK = 0.62, FILL = 0.86, HEAT_MS = 900, EDGE = 0.06;
 /** @typedef {import('./index').View} View @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 /** what a person has set, and undo gives back. All of it can be written down
  * @typedef {{ layer: string, scope: import('./index').Scope | null, calm: import('./index').Calm, links: boolean, type: number, ground: string, one: boolean, quiet: boolean, like: string, turn: string, follow: string | null }} Set */
@@ -45,10 +45,23 @@ function create(o) {
   const isLocked = () => lock.state === 'locked' || lock.state === 'pulling', going = () => !!(L && L.going);
   const stop = () => { way = null; slide = null; goal = null; after = null; };
   const look = (/** @type {View} */ n) => { if (![n.x, n.y, n.z].every(Number.isFinite)) return; v = { x: n.x, y: n.y, z: A.clamp(n.z, floor, 1e13) }; keep(); woke(); };
-  /** never so far off that there is nothing to be seen */
-  function keep() { if (!space.peek(rootId()) || way || L) return; v.x = A.clamp(v.x, -size.w / v.z * 0.7, 1 - size.w / v.z * 0.3); v.y = A.clamp(v.y, -size.h / v.z * 0.7, tall() - size.h / v.z * 0.3); }
+  /** What there is fills the window: past an edge of the map there is only as much as shows that it is the edge. (A map that could be pushed nearly away left
+   * people in a blank window) @param {View} n @returns {View} */
+  function within(n) {
+    const W = size.w / n.z, H = (size.h - top) / n.z, y0 = -top / n.z, e = ends(), low = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ s) => Math.min(a, b - s) - EDGE * s;
+    return { z: n.z, x: A.clamp(n.x, low(e.x, e.x1, W), Math.max(e.x, e.x1 - W) + EDGE * W), y: y0 + A.clamp(n.y - y0, low(e.y, e.y1, H), Math.max(e.y, e.y1 - H) + EDGE * H) };
+  }
+  /** where the things on the map begin and end: its own margin, close to, is as wide as a window */
+  function ends() {
+    const h = /** @type {any} */ (space.peek(rootId()));
+    if (h.ends) return h.ends;
+    const r = h.c.rects, t = tall(), e = { x: 1, y: t, x1: 0, y1: 0 };
+    for (const k of h.kids[0]) { e.x = Math.min(e.x, r[4 * k]); e.y = Math.min(e.y, r[4 * k + 1] * t); e.x1 = Math.max(e.x1, r[4 * k] + r[4 * k + 2]); e.y1 = Math.max(e.y1, (r[4 * k + 1] + r[4 * k + 3]) * t); }
+    return h.ends = e.x1 > e.x ? e : { x: 0, y: 0, x1: 1, y1: t };
+  }
+  function keep() { if (space.peek(rootId()) && !way && !L) v = within(v); }
   /** @param {View} to @param {{ ms?: number }} [q] */
-  function fly(to, q = {}) { slide = null; const f = A.flight(v, to, size); if (still() || q.ms === 0 || !f.ms) { way = null; look(to); moved(); return; } way = { at: f.at, ms: q.ms || f.ms, to, t0: now }; woke(); }
+  function fly(to, q = {}) { if (space.peek(rootId())) to = within(to); slide = null; const f = A.flight(v, to, size); if (still() || q.ms === 0 || !f.ms) { way = null; look(to); moved(); return; } way = { at: f.at, ms: q.ms || f.ms, to, t0: now }; woke(); }
   /** the view from a place over a thing: where the middle of the window is in it, in parts of its box, and how many pixels wide it is, so that as much is open in it on any window @param {Rect} w @param {number[]} e @returns {View} */
   const eyeOn = (w, e) => { const z = e[2] / w.w; return { z, x: w.x + e[0] * w.w - size.w / 2 / z, y: w.y + e[1] * w.h - size.h / 2 / z }; };
   /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home */

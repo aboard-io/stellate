@@ -106,7 +106,18 @@ function create(o) {
       }
     }
     /** @type {any[]} */ const bundles = []; let lost = 0;
-    const bundle = (/** @type {number[]} */ ks) => { const b = round(own, ks), w = b.w * W - gap, h = b.h * H - gap, step = Math.min(type.step, 14), n = ks.length, few = n > 1 && n < 5 ? ks.map(k => c.names[k]).join(', ') : '', all = few && label(few, 11, w, h, 1, 500), l = all && all[0] === few ? all : n > 1 && label(n + ' more', step, w, h, 1, 500); if (!l || l !== all && l[0] !== n + ' more') return false; if (l === all) { bundles.push({ ...b, name: few, label: { lines: l, size: 11 * U, weight: 500, sub: null } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; } const by = ks.slice().sort((x, y) => x - y).map(k => c.names[k]), span = `${by[0]} \u2013 ${by[n - 1]}`, two = label(span, 11, w, h - step * 1.35 * U - 8 * U, 1, 400); bundles.push({ ...b, name: `${n} more: ${span}`, label: { lines: l, size: step * U, weight: 500, sub: two && two[0] } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; };
+    /** Things too small for a box of their own, where there is room for some lines: they are a list, in their order, and its last line says how many it leaves out
+     * @param {number[]} ks @param {number} w @param {number} h */
+    const listOf = (ks, w, h) => {
+      const z = 12 * U, lh = 1.5 * z, p = padOf(w), room = w - 2 * p, per = Math.floor((h - 2 * p) / lh), cols = Math.max(1, Math.min(4, Math.floor(room / (170 * U))));
+      if (per < 3 || room < 70 * U) return null;
+      const l = ks.slice().sort((x, y) => x - y), n = Math.min(l.length, per * cols), fits1 = n === l.length ? n : n - 1, used = Math.ceil((fits1 + (n < l.length ? 1 : 0)) / per), wide1 = room / used;
+      const lines = l.slice(0, fits1).map(k => cut(c.names[k], z, wide1 - 10 * U, 500));
+      if (lines.some(t => t.length < 2)) return null;
+      if (n < l.length) lines.push(cut(`${l.length - fits1} more`, z, wide1 - 10 * U, 500));
+      return { lines, size: z, weight: 500, sub: null, per, wide: wide1, lh };
+    };
+    const bundle = (/** @type {number[]} */ ks) => { const b = round(own, ks), w = b.w * W - gap, h = b.h * H - gap, step = Math.min(type.step, 14), n = ks.length, few = n > 1 && n < 5 ? ks.map(k => c.names[k]).join(', ') : '', all = few && label(few, 11, w, h, 1, 500), l = all && all[0] === few ? all : n > 1 && label(n + ' more', step, w, h, 1, 500); if (!l || l !== all && l[0] !== n + ' more') return false; const told = listOf(ks, w, h); if (told) { bundles.push({ ...b, name: `${n} more`, label: told }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; } if (l === all) { bundles.push({ ...b, name: few, label: { lines: l, size: 11 * U, weight: 500, sub: null } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; } const by = ks.slice().sort((x, y) => x - y).map(k => c.names[k]), span = `${by[0]} \u2013 ${by[n - 1]}`, two = label(span, 11, w, h - step * 1.35 * U - 8 * U, 1, 400); bundles.push({ ...b, name: `${n} more: ${span}`, label: { lines: l, size: step * U, weight: 500, sub: two && two[0] } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; };
     if (out.size) { const st = strips(own, at, kids); if (st) {
       // (what is large enough to be looked at on its own is never gathered: the box at the end begins after the last of those, and what is small before it is gathered in its own strip)
       const own2 = (/** @type {number} */ k) => names.has(k) && r[4 * k + 2] * W * r[4 * k + 3] * H > (120 * U) ** 2 && Math.min(r[4 * k + 2] * W, r[4 * k + 3] * H) > 72 * U, first = st.findIndex(l => l.some(k => out.has(k))); let last = -1; st.forEach((l, n) => { if (l.some(own2)) last = n; }); let j = Math.max(first, last + 1);
@@ -167,13 +178,16 @@ function create(o) {
       if (op <= 0) { if (depth > 0 && lab && lab.lines.length) named(lab, d, head, inkOn(fill), al, id); return; }
       // the heading keeps to the top of the window while any of it is in sight, under those of what it is in, and leaves with it. What the eye is wholly inside is named by the bar over the map
       const big = Math.max(1, s.w / win.w, s.h / win.h), hy = Math.min(Math.max(d.y, head), d.y + d.h - Math.min(bar, 20 * U)), stuck = hy > d.y + 0.5, held = A.clamp((hy - d.y) / bar, 0, 1), P = padOf(d.w), sign = signOf(c, i), hx0 = Math.max(d.x, 0) + P, hx = hx0 + (sign ? 1.45 * Math.max(11 * U, hz + (hz / big - hz) * held) : 0), end = Math.min(win.w, d.x + d.w) - P, room = end - hx, show = depth > 0 && room > 18 * U && kind !== 'record', pin = show && stuck, mid = s.x < win.w / 2 && s.x + s.w > win.w / 2, folds = pin && mid ? A.clamp(deep - room1 - (depth - 1), 0, 1) : 0, hb = (bar + (Math.max(20 * U, bar / big) - bar) * held) * (1 - folds), hs = Math.max(11 * U, hz + (hz / big - hz) * held); /* (counted from where things are, and not from where the headings came to be, or the two would chase each other) */ if (depth > 0 && mid) deeper += A.clamp(((o.top || 0) + (depth - 1) * 20 * U - d.y) / bar, 0, 1); const trail = folds > 0.5 ? over + name + '  /  ' : '';
-      if (un > 0.01 && br) {
+      // (when all but the last of a box has gone up under its heading, its heading is what is left of it: a heading in that would lie over the next line)
+      const gone = pin && d.y + d.h - hy - hb < 24 * U;
+      if (gone) { /* its name is enough */ }
+      else if (un > 0.01 && br) {
         const low = pin ? Math.max(head, hy + hb) : head, r1 = rows + (pin ? 1 : 0);
         for (const b of br.bundles) bundleAt(b, inChunk(own, -1, inOne, h, i, s, b), own, id, depth + 1, un, low, paper, base, br.gap, mine && !!q.found);
         for (const [k, l] of br.names) { const kid = own.c.ids[k]; let seen = 1; if (!q.still && (packed.has(kid) || fresh.has(kid))) { seen = A.opening(fresh.get(kid) || 0, true, dt); if (seen < 1) { fr.fresh.set(kid, seen); busy = true; } } node(own, k, inChunk(own, k, inOne, h, i, s), depth + 1, un * seen, id, low, false, r1, mine && !!q.found, { label: l, gap: br.gap, heads: br.heads }, trail); }
       } else if (un > 0.01 && src) out.push({ op: 'image', x: d.x + 8 * U, y: d.y + bar + 4 * U, w: d.w - 16 * U, h: d.h - bar - 12 * U, a: un, src, id: id + ' picture' });
       else if (un > 0.01 && text) { if (kind === 'record') lines(id, d, head, un, 0); else lines(id, d, hy + hb, un, bar); }
-      if (!show || folds > 0.5) return;
+      if (!show || folds > 0.5 || head > (o.top || 0) + 0.5 && hy < head - 0.5) return;
       // (one name all the way: from its place when closed to its place in the heading, which is the same left edge)
       const way = A.smooth(2 * op), z0 = lab ? lab.size : hs, z = z0 + (hs - z0) * way, y1 = hy + hb / 2 + z * 0.35, y0 = top1(lab, d, head), said = stuck && over ? over + name : name, t = cut(said, z, room, 700), ink = inkOn(paper); if (!t) return;
       if (stuck) { out.push({ op: 'rect', x: d.x, y: hy, w: d.w, h: hb, r: 0, color: paper, a: al, id: id + ' head' }); bars.push({ id, x: d.x, y: hy, w: d.w, h: hb }); if (big > 1) out.push({ op: 'rect', x: d.x, y: hy + hb - 1, w: d.w, h: 1, r: 0, color: mix(paper, base, 0.5), a: al, id: id + ' head line' });
@@ -192,6 +206,21 @@ function create(o) {
     function top1(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head) { if (!l) return d.y; const hh = l.lines.length * l.size * 1.2 + (l.sub ? 11 * 1.35 * U : 0), p = Math.min(padOf(d.w), Math.max(1 * U, (d.h - hh) / 2)); return Math.min(Math.max(d.y, head) + p, d.y + d.h - p - hh) + l.size * 0.92; }
     function named(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head, /** @type {string} */ color, /** @type {number} */ a, /** @type {string} */ id) {
       const P = padOf(d.w), sw = l.sign ? 1.45 * l.size : 0, wd = sw + Math.max(l.sub ? wide(l.sub, 400) * 11 * U : 0, ...l.lines.map((/** @type {string} */ t) => wide(t, l.weight) * l.size)), x = sw + Math.min(Math.max(d.x, 0) + P, Math.max(d.x + P, d.x + d.w - P - wd)), y = top1(l, d, head);
+      if (l.per) {
+        // (a short list stays in sight as long as its box has room for it)
+        const long = Math.min(l.per, l.lines.length) * l.lh, top0 = Math.max(d.y + P, Math.min(Math.max(d.y, head) + P, d.y + d.h - P - long)) + 0.92 * l.size;
+        l.lines.forEach((/** @type {string} */ t, /** @type {number} */ k) => {
+          const y1 = top0 + (k % l.per) * l.lh;
+          if (y1 - l.size > head - 0.5 && y1 < win.h + l.size) out.push({ op: 'text', x: d.x + P + Math.floor(k / l.per) * l.wide, y: y1, size: l.size, weight: l.weight, color, a, text: t, most: l.wide, id, role: 'face' });
+        });
+        return;
+      }
+      // (no half a line under a heading that is held)
+      if (head > (o.top || 0) + 0.5 && y - l.size * 0.92 < head - 0.5) {
+        const one = l.lines.length > 1 || l.sub ? cut(l.lines.join(''), l.size, d.w - 2 * P, l.weight) : '';
+        if (one.length > 2) named({ lines: [one], size: l.size, weight: l.weight }, d, head, color, a, id);
+        return;
+      }
       if (sw) signAt(l.sign, x - sw, y, l.size, color, a, id);
       l.lines.forEach((/** @type {string} */ t, /** @type {number} */ k) => out.push({ op: 'text', x, y: y + k * l.size * 1.2, size: l.size, weight: l.weight, color, a, text: t, most: d.w, id, role: 'face' }));
       if (l.sub) out.push({ op: 'text', x, y: y + l.lines.length * l.size * 1.2 + 1 * U, size: 11 * U, weight: 400, color, a: a * 0.75, text: l.sub, most: d.w, id, role: 'note' });

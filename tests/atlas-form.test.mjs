@@ -27,9 +27,22 @@ try {
       const way = x.path(id);
       const chain = [...way.slice(1), id];
       way.forEach((/** @type {string} */ c, /** @type {number} */ i) => { const q = x.chunk(c), k = q.ids.indexOf(chain[i]); if (!i) box = { x: 0, y: 0, w: 1, h: 1 / q.aspect }; if (k > 0) { const r = q.rects.slice(4 * k, 4 * k + 4); box = { x: box.x + r[0] * box.w, y: box.y + r[1] * box.h, w: r[2] * box.w, h: r[3] * box.h }; } });
+      // (scrolled up until only the last of it is in sight, by many amounts: nothing is cut through by a heading that is held)
+      for (const share of [0.6, 1.6]) for (const left of [12, 30, 46, 60, 80, 120, 200]) {
+        const v = A.hold(box, win, { share });
+        ++views; halves((await build({ z: v.z, x: v.x, y: box.y + box.h - left / v.z })).list, scene, `${id} with ${left} left at ${share} of ${win.w}, type ${unit}`);
+      }
       for (const share of [0.3, 0.6, 0.95, 1.6, 3]) { ++views; judge((await build(A.hold(box, win, { share }))).list, scene, win, unit, `${id} at ${share} of ${win.w}, type ${unit}`); }
     }
     space.close();
+  }
+  /** @param {any[]} list @param {any} scene @param {string} where */
+  function halves(list, scene, where) {
+    list.forEach((o, i) => {
+      if (o.op !== 'text' || !['face', 'heading', 'note'].includes(o.role)) return;
+      const up = o.y - 0.7 * o.size, low = o.y, over = list.slice(i + 1).find(b => b.op === 'rect' && b.a > 0.9 && b.id !== o.id && b.id.endsWith(' head') && o.x >= b.x && o.x < b.x + b.w && b.y < low - 1 && b.y + b.h > up + 1 && (b.y > up + 1 || b.y + b.h < low - 1));
+      if (over) no('no half a line under a held heading', `${where} ${o.id} \u201c${o.text}\u201d under ${over.id}`);
+    });
   }
   /** @param {any[]} list @param {any} scene @param {{ w: number, h: number }} win @param {number} U @param {string} where */
   function judge(list, scene, win, U, where) {
