@@ -62,7 +62,7 @@ const cell = (src, from = {}) => queue(async () => {
   drawing = null;
   await w.S88C.exec('song.init', {}, { confirmed: true });
   if (!from.song) { U.track = 0; U.arrange.at = 0; } // (nothing of the last cell's: an empty song is entered at its first track)
-  if (from.song) { w.S88Doc.load(copy(from.song)); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
+  if (from.song) { w.S88C.exec('song.load', { song: copy(from.song), fresh: true }); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),
     exec: (/** @type {string} */ id, /** @type {any} */ a) => { cmds.push(id); return base.exec(id, a); } };
@@ -82,7 +82,7 @@ let drawing = null;
 const picture = (song, step, status) => queue(async () => {
   const w = await ready(), vid = w.S88App.vid, M = w.S88;
   if (!vid.ready()) await vid.load(); if (!vid.ready()) return null;
-  if (drawing !== song) { w.S88Doc.load(JSON.parse(JSON.stringify(song))); vid.restart(); drawing = song; }
+  if (drawing !== song) { w.S88C.exec('song.load', { song: JSON.parse(JSON.stringify(song)), fresh: true }); vid.restart(); drawing = song; }
   const was = [M.status, M.vidMod], t = { ...((status || M.status || {}).transport || {}), playing: true, mode: 'SONG', posSteps: step };
   try { M.status = { ...(status || M.status || {}), transport: t }; M.vidMod = Array.isArray(M.status.vidMod) ? M.status.vidMod : null; vid.exportStep = step; vid.step(1); }
   finally { delete vid.exportStep; [M.status, M.vidMod] = was; }

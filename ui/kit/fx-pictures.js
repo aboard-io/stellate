@@ -237,12 +237,8 @@ const placeX = t => { if (!t.on) return clamp((t.x.v - t.x.min) / span(t.x), 0, 
 const valueX = (t, f) => { if (!t.on) return t.x.min + f * span(t.x); const { q, axis: a } = t.on, v = a.log ? a.lo * Math.pow(a.hi / a.lo, f) : a.lo + f * (a.hi - a.lo); return clamp(q.exp ? 100 * Math.log(v / q.a) / Math.log(q.b / q.a) : 100 * (v - q.a) / (q.b - q.a), 0, 100); };
 function put(t, x, y) { t.x.v = clamp(Math.round(x), t.x.min, t.x.max); t.y.v = clamp(Math.round(y), t.y.min, t.y.max); if (t.x.div) t.u.div = t.x.v; else t.u.p[t.x.k] = t.x.v; t.u.p[t.y.k] = t.y.v; }
 function write(t, quiet) {
-  const s = host.song(), { O, clone } = host, p = t.u.p.slice(); let ops = null;
-  if (t.scope === 'ins') { const l = clone(s.tracks[t.i].inserts); if (!l[t.j]) return; l[t.j].p = p; ops = [O.set(['tracks', t.i, 'inserts'], l)]; }
-  else if (t.scope === 'send') { ops = [O.set(['fx', t.i, 'p'], p.slice(0, 4))]; if (t.x.div) ops.push(O.set(['fx', t.i, 'sync'], 1), O.set(['fx', t.i, 'div'], t.x.v)); }
-  else if (t.scope === 'padins') { const strip = host.padStrip(s.tracks[t.i].kit[t.j].strip); strip.insert = Object.assign({}, strip.insert, { p }); ops = [O.set(['tracks', t.i, 'kit', t.j, 'strip'], strip)]; }
-  else if (t.scope === 'bus') { const g = clone(s.groups); if (!g[t.i] || !g[t.i].inserts[t.j]) return; g[t.i].inserts[t.j].p = p; ops = [O.set(['groups'], g)]; }
-  if (ops) host.dispatch(ops, { label: t.u.type + ' PICTURE', merge: 'fxg:' + t.visId }, quiet);
+  const how = { label: t.u.type + ' PICTURE', merge: 'fxg:' + t.visId, quiet }, send = t.scope === 'send', at = send ? { k: t.i } : { slot: t.scope === 'padins' ? 0 : t.j, ...(t.scope === 'bus' ? { g: t.i } : { t: t.i }), ...(t.scope === 'padins' ? { pad: t.j } : {}) };
+  for (const w of [t.x, t.y]) if (w.div) host.command('fx.div', { ...at, value: w.v }, how); else host.command(send ? 'fx.param' : 'insert.param', { ...at, [send ? 'j' : 'k']: w.k, value: Math.round(t.u.p[w.k]) }, how);
 }
 /** the sliders beside the picture follow it while it is dragged */
 function follow(svg, w) {

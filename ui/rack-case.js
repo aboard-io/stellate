@@ -168,7 +168,7 @@ function dragModule(ev, b) {
   drag(ev, { move: e => { card.style.transform = `translate(${(e.clientX - ev.clientX) / s}px,${(e.clientY - ev.clientY) / s}px)`; card.classList.add('is-held'); spot = spotAt(e, m.hp, off); mark(spot && spot.row < g.case.rows ? spot : null, m.hp); },
     drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); } });
 }
-const put = (name, row, x) => { if (!P.edit('MOVE ' + name, g => K().move(g, name, row, x), `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(`Row ${row + 1} has no room for ${name}`, true); P.draw(); } };
+const put = (name, row, x) => { if (!P.edit('MOVE ' + name, 'rack.move', { name, row, x }, `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(`Row ${row + 1} has no room for ${name}`, true); P.draw(); } };
 /** a module from the drawer: tapped, it goes where there is room; dragged, where it is let go */
 function dragCard(ev, b) {
   const d = defs(P.rackNow().graph)[Number(b.dataset.rcDef)]; let ghost = null, spot = null, hp = 8; shown(d).then(x => { if (x.hp) hp = x.hp; }); const touch = ev.pointerType === 'touch';
@@ -177,8 +177,6 @@ function dragCard(ev, b) {
   drag(ev, { move: e => { if (!ghost) { ghost = document.createElement('div'); ghost.className = 'rc-ghost'; ghost.textContent = titleOf(d); document.body.appendChild(ghost); } ghost.style.transform = `translate(${e.clientX + 8}px,${e.clientY + 8}px)`; spot = spotAt(e, hp, hp * K().HP / 2); mark(spot && spot.row < P.rackNow().graph.case.rows ? spot : null, hp); },
     drop: () => { if (ghost) ghost.remove(); if (spot) P.addModule(d, spot); }, tap: () => P.addModule(d) });
 }
-/** where a new module goes: SPOT if it was carried there, else the first room there is. False: the case has none */
-function settle(g, name, spot) { if (spot && !K().move(g, name, spot.row, spot.x)) return false; const m = K().places(g).list.find(q => q.name === name); if (m.row >= g.case.rows) return false; K().fix(g); return true; }
 /** the module picked, by the bar's arrows or the keyboard's */
 function shift(way) {
   const n = P.state.sel, m = K().places(P.rackNow().graph).list.find(q => q.name === n); if (!m) return;
@@ -195,10 +193,10 @@ const ACTS = {
 };
 async function use(src) {
   const d = await root.S88Hosts.read(src); if (d.error) { P.say(d.error, true); return; } if (d.data.id !== 'rack') { P.say('That is a studio, not a rack', true); return; }
-  const r = root.S88Hosts.presetOps(P.song(), P.state.track, d.data); if (r.error) { P.say(r.error, true); return; }
-  root.S88Doc.dispatch(r.ops, { label: 'RACK ' + (d.data.name || '') }); C.name = d.data.name || ''; P.state.sel = ''; P.say(''); if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw();
+  const no = root.S88Hosts.presetOps(P.song(), P.state.track, d.data).error; if (no) { P.say(no, true); return; }
+  root.S88C.exec('instrument.put', { t: P.state.track, data: d.data }, { label: 'RACK ' + (d.data.name || '') }); C.name = d.data.name || ''; P.state.sel = ''; P.say(''); if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw();
 }
-async function begin(i) { const q = K().CASES[i]; if (await P.mountRack('eurorack-empty', { fresh: true })) { P.edit('CASE', g => { K().start(g, q); return true; }, ''); C.open = 'modules'; P.draw(); } }
+async function begin(i) { const q = K().CASES[i]; if (await P.mountRack('eurorack-empty', { fresh: true })) { P.edit('CASE', 'rack.case', { size: q }); C.open = 'modules'; P.draw(); } }
 
 function bind(el, page) {
   P = page; if (el._rcBound) return; el._rcBound = true; let typing = 0;
@@ -208,7 +206,7 @@ function bind(el, page) {
     if (act) { const k = act.dataset.rcAct, over = P.state.side; P.state.side = ''; if (over && C.open === k) P.draw(); else ACTS[k](); }
     else if (grp) { C.group = grp.dataset.rcGroup; P.draw(); }
     else if (card && (ev.detail === 0 || ev.pointerType === 'touch')) P.addModule(defs(P.rackNow().graph)[Number(card.dataset.rcDef)]);
-    else if (cs) P.edit('CASE', g => { K().start(g, K().CASES[Number(cs.dataset.rcCase)]); return true; }, K().CASES[Number(cs.dataset.rcCase)].name);
+    else if (cs) P.edit('CASE', 'rack.case', { size: K().CASES[Number(cs.dataset.rcCase)] }, K().CASES[Number(cs.dataset.rcCase)].name);
     else if (ld) use(H().saved().filter(p => p.id === 'rack')[Number(ld.dataset.rcLoad)].src);
     else if (pt) P.mountRack(pt.dataset.rcPatch, { fresh: true });
     else if (em) begin(Number(em.dataset.rcEmpty));
@@ -218,7 +216,7 @@ function bind(el, page) {
     else if (ev.target.matches('[data-rc-src]')) { clearTimeout(typing); typing = setTimeout(wrote, 250); }
     else if (ev.target.matches('[data-rc-name]')) C.name = ev.target.value;
   });
-  el.addEventListener('change', ev => { const s = ev.target.closest('[data-rc-size]'); if (s) P.edit('CASE', g => { K().start(g, { [s.dataset.rcSize]: Number(s.value) }); return true; }, ''); });
+  el.addEventListener('change', ev => { const s = ev.target.closest('[data-rc-size]'); if (s) P.edit('CASE', 'rack.case', { size: { [s.dataset.rcSize]: Number(s.value) } }); });
   el.addEventListener('keydown', ev => {
     if (!P.state.sel || !P.rackNow() || !P.rackNow().graph.case || !/^Arrow/.test(ev.key) || !ev.target.closest('.rk-title')) return;
     ev.preventDefault(); ev.stopPropagation(); shift(ev.key.slice(5).toLowerCase());
@@ -230,5 +228,5 @@ function drawn() { look1(); if (C.open === 'write') wrote(); clearTimeout(C.scop
 const buttons = () => [['modules', 'MODULES'], ['case', 'CASE'], ['spl', 'SAVE']].filter(([k]) => k !== 'spl' || !P.state.only).map(([k, name]) => [k, name, !P.state.side && (C.open === k || k === 'modules' && C.open === 'write')]).map(([k, name, on]) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-rc-act="${k}" aria-pressed="${on}">${name}</button>`).join('');
 /** how much of a voice the patch takes */
 const engine = e => { const n = e.wave.code.length; return `<span class="rc-voice" title="What a voice of the engine can hold">Voice <b>${n}</b> of 512<i><u style="width:${clamp(n / 5.12, 0, 100).toFixed(0)}%"></u></i></span>`; };
-root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, settle, scopes, state: C, shown };
+root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };
 })(typeof window !== 'undefined' ? window : globalThis);

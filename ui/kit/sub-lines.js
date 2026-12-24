@@ -95,9 +95,9 @@ K.define('sub-lines', {
   drop(el) { cancelAnimationFrame(el._lines.raf); if (el._lines.see) el._lines.see.disconnect(); el.onpointerdown = el.onclick = el.onkeydown = null; },
 });
 
-// ---- the strip's actions, and the two above. host: {song, ed (the editor's state), send(ops, label), say(text), render}
+// ---- the strip's actions, and the two above. host: {song, ed (the editor's state), command(id, args, how), say(text), render}
 function act(a, host) {
-  const E = root.S88Edits, { ed } = host, s = host.song, t = ed.track, p = ed.pat, q = p >= 0 && s.tracks[t] ? s.tracks[t].patterns[p] : null, subs = (q && q.subs) || [], k = Math.max(0, Math.min(subs.length - 1, ed.sel_sub || 0));
+  const E = root.S88Edits, { ed, command } = host, s = host.song, t = ed.track, p = ed.pat, q = p >= 0 && s.tracks[t] ? s.tracks[t].patterns[p] : null, subs = (q && q.subs) || [], k = Math.max(0, Math.min(subs.length - 1, ed.sel_sub || 0));
   const where = i => [q.notes[i].s, q.notes[i].n], what = a.do.slice(9), groups = q ? E.subGroups(q, k) : [], now = groups.find(g => g.g === ed.line_group);
   if (what === 'mode') { const on = ed.tool !== 'lines' && subs.length > 0; if (on) ed.before_lines = ed.tool; ed.tool = on ? 'lines' : ed.before_lines && ed.before_lines !== 'sub' ? ed.before_lines : 'draw'; ed.line_kind = ed.line_kind || 'play'; if (!now) ed.line_group = groups[0] ? groups[0].g : 1; return host.render(); }
   if (what === 'kind') { ed.line_kind = a.kind; return host.render(); }
@@ -105,15 +105,15 @@ function act(a, host) {
   if (!subs.length) return;
   if (what === 'draw') {
     const [when, then] = KINDS[ed.line_kind] || KINDS.play, was = E.subLines(q, k).find(l => q.notes.indexOf(l.from) === a.from && q.notes.indexOf(l.to) === a.to), same = was && was.when === when && was.then === then;
-    host.send(E.setLine(s, t, p, k, where(a.from), where(a.to), same ? null : { when, then }), same ? 'NO LINE' : 'LINE');
+    command(same ? 'sub.unline' : 'sub.line', { k, from: where(a.from), to: where(a.to), ...(same ? {} : { when, then }) });
   } else if (what === 'group') {
     const g = ed.line_group || E.freeGroup(q, k) || 1, have = now ? now.notes.map(n => q.notes.indexOf(n)) : [], notes = a.add ? have.filter(i => !a.notes.includes(i)).concat(a.notes) : have.includes(a.notes[0]) ? have.filter(i => i !== a.notes[0]) : have.concat(a.notes);
-    ed.line_group = g; host.send(notes.length ? E.setGroup(s, t, p, k, g, { how: now ? now.how : 'RANDOM', n: now ? now.n : 1, notes: notes.map(where) }) : E.ungroup(s, t, p, k, g), 'GROUP');
+    ed.line_group = g; if (notes.length) command('sub.group', { k, g, how: now ? now.how : 'RANDOM', n: now ? now.n : 1, notes: notes.map(where) }); else command('sub.ungroup', { k, g });
   } else if (what === 'new') { const g = E.freeGroup(q, k); if (g) { ed.line_group = g; ed.line_kind = 'group'; } else host.say('A Sub has up to 8 groups'); }
-  else if (what === 'how') host.send(E.setGroup(s, t, p, k, ed.line_group || 1, { how: a.how }), 'GROUP PICKS');
-  else if (what === 'count') host.send(E.setGroup(s, t, p, k, ed.line_group || 1, { n: Math.max(1, Math.min(now ? now.notes.length : 1, (now ? now.n : 1) + a.delta)) }), 'GROUP PICKS');
-  else if (what === 'ungroup') host.send(E.ungroup(s, t, p, k, ed.line_group || 1), 'UNGROUP');
-  else if (what === 'clear') { const lines = E.subLines(q, k); let d = s; const ops = []; for (const n of new Set(lines.map(l => l.to))) { const o = E.clearLines(d, t, p, k, [n.s, n.n]); ops.push(...o); d = root.S88Ops.applyAll(d, o); } host.send(ops, 'NO LINES'); }
+  else if (what === 'how') command('sub.group', { k, g: ed.line_group || 1, how: a.how }, { label: 'GROUP PICKS' });
+  else if (what === 'count') command('sub.group', { k, g: ed.line_group || 1, n: Math.max(1, Math.min(now ? now.notes.length : 1, (now ? now.n : 1) + a.delta)) }, { label: 'GROUP PICKS' });
+  else if (what === 'ungroup') command('sub.ungroup', { k, g: ed.line_group || 1 });
+  else if (what === 'clear') command('sub.unline', { k }, { label: 'NO LINES' });
   host.render();
 }
 root.S88SubLines = { view, act, KINDS };

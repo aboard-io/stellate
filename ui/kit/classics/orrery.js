@@ -77,8 +77,8 @@ root.S88Classics.define('orrery', { face: 'low', w: W, h: H, ink: INK, controls,
 let hand = 6; // (the mover in the hand stays there from patch to patch)
 function alive(box, track) {
   const HS = root.S88Hosts, put = (set, label, merge) => { // (several at once are one step back)
-    let song = root.S88.song, ops = []; for (const k in set) { const r = HS.setOps(song, track, keys[k], set[k] * scale[k]); if (r.ops.length) { ops = ops.concat(r.ops); song = root.S88Ops.applyAll(song, r.ops); } }
-    if (ops.length) { root.S88Doc.dispatch(ops, { label, ...(merge ? { merge } : {}) }); const RS = root.S88RackStudio, at = HS.at(root.S88.song, track); if (RS && at) RS.state.seen = root.S88.song.micro[at.design]; look(); } }; // (this panel shows it already: the page is not drawn again under the hand)
+    const was = root.S88.song; root.S88C.exec('track.knobs', { t: track, set: Object.fromEntries(Object.keys(set).map(k => [keys[k], set[k] * scale[k]])) }, { label, ...(merge ? { merge } : {}) });
+    if (root.S88.song !== was) { const RS = root.S88RackStudio, at = HS.at(root.S88.song, track); if (RS && at) RS.state.seen = root.S88.song.micro[at.design]; look(); } }; // (this panel shows it already: the page is not drawn again under the hand)
   const keys = {}, val = {}, scale = {}; // (a panel's numbers are what is read on it; these are the engine's)
   let seen = null, routes = [];
   /** the numbers as the song has them, and everything that shows one */

@@ -4,7 +4,7 @@
 // are, how much of each comes in at SLOTS, and what the rack does to them. The corners are os/core/rack-cube.js.
 (function (root) {
 'use strict';
-const C8 = () => root.S88RackCube, R = () => root.S88Racks, M = () => root.S88, O = () => root.S88Ops, Doc = () => root.S88Doc;
+const C8 = () => root.S88RackCube, M = () => root.S88, O = () => root.S88Ops;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
 const S = { corner: 0, raf: 0 }; let P = null;
 const AX = ['pos', 'posY', 'posZ'], W = 280, H = 226, KEEP = 6; // (KEEP: the phase a slot sends in at 100, which SLOTS takes back out)
@@ -13,8 +13,9 @@ const MODES = ['Off', 'Phase', 'Ring', 'Subtract', 'Excite', 'Fold', 'Follow'], 
 /** where (x, y, z), 0 to 1, is drawn */
 const spot = (x, y, z) => [26 + x * 160 + z * 68, 200 - y * 126 - z * 48];
 const patchNow = () => { const now = P.rackNow(); return { now, t: P.state.track, k: now.at.op, patch: P.song().tracks[P.state.track].patch }; };
-const write = (label, change, merge) => { const { t, k, patch } = patchNow(), p = clone(patch); change(p, p.ops[k], k); Doc().dispatch([O().set(['tracks', t, 'patch'], p)], { label, merge }); };
-const whole = (label, change, done) => P.edit(label, change, done, true);
+const run = (id, args, label, merge) => root.S88C.exec(id, args, { at: { track: P.state.track }, label, merge });
+/** places of the sound the rack is in, each [path, value] */
+const write = (label, ...fields) => run('patch.set', { fields }, label);
 const option = (v, name, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(name)}</option>`;
 const slide = (label, key, v, max, show) => `<label class="cu-row"><span>${esc(label)}</span><input type="range" min="0" max="${max}" step="1" value="${v}" data-cu-${key} aria-label="${esc(label)}"><output>${show}</output></label>`;
 
@@ -34,14 +35,12 @@ function cubeHtml(now) {
 }
 /** the route from slot A to slot B in the matrix: [from, to, mode, amount] */
 const link = (patch, a, b) => (patch.n9Mat || []).find(r => r[0] === a && r[1] === b) || null;
-const relink = (p, a, b, mode, amt) => { p.n9Mat = (p.n9Mat || []).filter(r => !(r[0] === a && r[1] === b)).concat(mode > 0 && amt ? [[a, b, mode, amt]] : []); };
 const designs = () => { const s = P.song(), mine = patchNow().now.at.design; return (s.tables || []).filter(t => t.design >= 0 && t.design !== mine && s.micro[t.design] && s.micro[t.design].graph && s.micro[t.design].tool === 'VOICE' && s.micro[t.design].graph.nodes.some(n => n.mod)); };
 const kindOf = op => (op.type === 'OFF' ? '' : op.type === 'OSC' && WAVES.some(w => w[0] === op.wave) ? 'w' + op.wave : op.type === 'TABLE' && op.live && designs().some(t => t.name === op.table) ? 'r' + op.table : 'own');
 const hung = now => P.song().tracks.flatMap((tr, i) => ((tr.inserts || []).some(x => x && x.type === 'USER' && x.prog === now.at.design) ? [i] : []));
 function hang(i) {
-  const s = P.song(), { now } = patchNow(), list = clone(s.tracks[i].inserts || []); let at = list.findIndex(x => !x || x.type === 'OFF'); if (at < 0) at = list.length;
-  if (at >= (M().MAX_INSERTS || 3)) { P.say('That track has three effects already.', true); return; }
-  list[at] = root.S88Hosts.effectOf(s, now.at.design); Doc().dispatch([O().set(['tracks', i, 'inserts'], list)], { label: 'RACK AS EFFECT' }); P.say('On ' + s.tracks[i].name + ' as effect ' + (at + 1));
+  const { now } = patchNow(); if (run('rack.effect', { t: i }, 'RACK AS EFFECT') === false) { P.say('That track has three effects already.', true); return; }
+  const tr = P.song().tracks[i]; P.say('On ' + tr.name + ' as effect ' + (tr.inserts.findLastIndex(x => x && x.type === 'USER' && x.prog === now.at.design) + 1));
 }
 function slotsHtml(now) {
   const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
@@ -58,19 +57,12 @@ const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.
 const buttons = () => [['cube', 'CUBE'], ['slots', 'SLOTS']].map(([k, n]) => `<button type="button" class="p-btn${P.state.side === k ? ' active' : ''}" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`).join('');
 
 // ======================================================================= the hands
-const point = (at, label = 'POINT') => write(label, (p, op) => { AX.forEach((a, i) => { if (at[i] != null) op[a] = Math.round(clamp(at[i], 0, 1) * 1270) / 10; }); op.drive = 0; }, 'rack point');
+const point = at => run('op.point', { k: patchNow().k, free: true, ...Object.fromEntries(['x', 'y', 'z'].flatMap((a, i) => (at[i] != null ? [[a, clamp(at[i], 0, 1)]] : []))) }, 'POINT', 'rack point');
 const corner = i => { S.corner = i; point(C8().at(i).map(q => q / 127)); P.state.seen = null; P.draw(); };
-/** how far a knob goes, in its node's own numbers: what VARY may do with it (nothing, to a level, a pitch or a count of beats) */
-const reach = (g, n, p) => { const label = n.knobs[p]; if (/^(LEVEL|MASTER|VOLUME|SMOOTH|TUNE|TRANSPOSE|PITCH|FINE|OCTAVE|BEATS|STEPS|CV|STEP|ROOT)/.test(label)) return null; const T = root.S88Micro.NODES[n.type].params.find(q => q[0] === p), d = R().dial({ name: label, node: n.id, param: p, value: n.p[p] ?? T[1], min: T[2], max: T[3], ...(n.dial && n.dial[p] ? { dial: n.dial[p] } : {}) }, n.type, n.mod);
-  return d.kind === 'switch' || d.kind === 'choice' || d.names || d.step >= 1 && d.max - d.min < 17 ? null : { lo: Math.max(T[2], d.min / d.scale), hi: Math.min(T[3], d.max / d.scale), log: d.curve !== 'lin' }; };
 const ACTS = {
-  make: () => { S.corner = 0; whole('CUBE', g => { C8().start(g); return true; }, 'Eight corners, all the same so far. Pick one and change it.'); },
-  // as many of its knobs as the voice has room to mix: all, then fewer
-  vary: () => { const now = P.rackNow(), g = now.whole, all = new Map(); let out = null;
-    for (const part of [1, 0.6, 0.35, 0.2, 0.1, 0.05]) { const some = new Map(); out = C8().vary(g, S.corner, 0.35, (n, p) => { const key = n.id + '.' + p; if (!all.has(key)) all.set(key, reach(g, n, p)); if (!some.has(key)) some.set(key, Math.random() < part); return some.get(key) ? all.get(key) : null; }); if (!R().editOps(P.song(), now.at, out).error) break; out = null; }
-    if (!out) { P.say('This voice has no room for more knobs that differ.', true); return; }
-    whole('VARY CORNER ' + (S.corner + 1), q => { for (const k of Object.keys(q)) delete q[k]; Object.assign(q, out); return true; }, 'Corner ' + (S.corner + 1) + ' varied'); },
-  flat: () => { const k = S.corner; S.corner = 0; whole('ONE PATCH', g => { const out = C8().flat(g, k); delete g.cube; Object.assign(g, out); return true; }, 'One patch again'); },
+  make: () => { S.corner = 0; P.edit('CUBE', 'rack.cube', {}, 'Eight corners, all the same so far. Pick one and change it.'); },
+  vary: () => { P.edit('VARY CORNER ' + (S.corner + 1), 'rack.vary', {}, 'Corner ' + (S.corner + 1) + ' varied'); },
+  flat: () => { P.edit('ONE PATCH', 'rack.flat', {}, 'One patch again'); },
 };
 const slotOp = (p, i, v, own) => { while (p.ops.length < 4) p.ops.push(M().op({})); const was = p.ops[i], base = was.type === 'OFF' ? { ...M().op({}), env: clone(own.env), level: 0 } : was; p.ops[i] = v === '' ? { ...base, type: 'OFF' } : v[0] === 'w' ? { ...base, type: 'OSC', wave: Number(v.slice(1)), live: 0 } : { ...base, type: 'TABLE', table: v.slice(1), live: 1 }; };
 function bind(el, page) {
@@ -89,20 +81,22 @@ function bind(el, page) {
   });
   el.addEventListener('input', ev => {
     const d = ev.target.dataset, v = Number(ev.target.value), out = ev.target.parentElement && ev.target.parentElement.querySelector('output'); if (d.cuAxis != null) { const at = [null, null, null]; at[d.cuAxis] = v / 100; point(at); show(); }
-    else if (d.cuLevel != null) write('SLOT LEVEL', p => { p.ops[d.cuLevel].level = v; }, 'slot level' + d.cuLevel);
-    else if (d.cuInto != null) write('INTO THE RACK', (p, op, k) => relink(p, Number(d.cuInto), k, 1, v / 100 * KEEP), 'slot into' + d.cuInto);
-    else if (d.cuAmt != null) write('RACK DOES', (p, op, k) => { const r = link(p, k, Number(d.cuAmt)); if (r) relink(p, k, Number(d.cuAmt), r[2], v); }, 'slot amt' + d.cuAmt); else return;
+    else if (d.cuLevel != null) root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', Number(d.cuLevel), 'level'], v)], 'SLOT LEVEL', 'slot level' + d.cuLevel);
+    else if (d.cuInto != null) run('neuron.route', { src: Number(d.cuInto), dst: patchNow().k, mode: 1, amt: v / 100 * KEEP }, 'INTO THE RACK', 'slot into' + d.cuInto);
+    else if (d.cuAmt != null) { const { patch, k } = patchNow(), r = link(patch, k, Number(d.cuAmt)); if (r) run('neuron.route', { src: k, dst: Number(d.cuAmt), mode: r[2], amt: v }, 'RACK DOES', 'slot amt' + d.cuAmt); } else return;
     if (out) out.textContent = v + '%';
   });
   el.addEventListener('change', ev => {
     const e = ev.target, d = e.dataset, v = e.value, n = Number(v);
-    if (d.cuPath != null) write('PATH', (p, op) => { if (v === 'own') return; if (v === '') { op.drive = 0; return; } const was = pathOf(p, op), sync = was && was.places[1] ? was.places[1].sync || 5 : 5, path = C8().path(PATHS[n][1], sync), list = (p.paths || []).slice(); if (was) list[op.drive - 1] = path; else { if (list.length > 3) list.pop(); list.push(path); op.drive = list.length; } p.paths = list; });
-    else if (d.cuStep != null) write('PATH TIME', (p, op) => { const path = pathOf(p, op); path.places.forEach(q => { q.sync = n; }); });
+    if (d.cuPath != null) { const { patch: p, k } = patchNow(), op = p.ops[k], was = pathOf(p, op), list = (p.paths || []).slice(), drive = ['ops', k, 'drive'];
+      if (v === '') write('PATH', [drive, 0]); else if (v !== 'own') { const path = C8().path(PATHS[n][1], was && was.places[1] ? was.places[1].sync || 5 : 5); if (was) list[op.drive - 1] = path; else { if (list.length > 3) list.pop(); list.push(path); } write('PATH', ['paths', list], [drive, was ? op.drive : list.length]); } }
+    else if (d.cuStep != null) { const { patch: p, k } = patchNow(), list = clone(p.paths); list[p.ops[k].drive - 1].places.forEach(q => { q.sync = n; }); write('PATH TIME', ['paths', list]); }
     else if (d.cuHang != null) { if (v !== '') hang(n); }
-    else if (d.cuCopy != null) { if (v !== '') whole('COPY CORNER', g => { C8().copy(g, S.corner, n); return true; }, 'Corner ' + (S.corner + 1) + ' copied to corner ' + (n + 1)); return; }
-    else if (d.cuTrack != null) write('TRACK IN', (p, op, k) => { const r = (p.n9Input || []).find(q => q[1] === k); p.n9Input = (p.n9Input || []).filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]]); });
-    else if (d.cuKind != null) { if (v !== 'own') write('SLOT ' + LETTER[d.cuKind], (p, op, k) => { slotOp(p, Number(d.cuKind), v, op); if (v === '') p.n9Mat = (p.n9Mat || []).filter(r => r[0] !== Number(d.cuKind) && r[1] !== Number(d.cuKind)); else if (!link(p, Number(d.cuKind), k)) relink(p, Number(d.cuKind), k, 1, KEEP); }); }
-    else if (d.cuMode != null) write('RACK DOES', (p, op, k) => { const r = link(p, k, Number(d.cuMode)); relink(p, k, Number(d.cuMode), n, r ? r[3] : 50); });
+    else if (d.cuCopy != null) { if (v !== '') P.edit('COPY CORNER', 'rack.copy', { from: S.corner, to: n }, 'Corner ' + (S.corner + 1) + ' copied to corner ' + (n + 1)); return; }
+    else if (d.cuTrack != null) { const { patch: p, k } = patchNow(), l = p.n9Input || [], r = l.find(q => q[1] === k); write('TRACK IN', ['n9Input', l.filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]])]); }
+    else if (d.cuKind != null) { if (v !== 'own') { const { patch, k } = patchNow(), i = Number(d.cuKind), p = clone(patch), mat = p.n9Mat || []; slotOp(p, i, v, p.ops[k]); // (a slot turned on comes into the rack)
+      write('SLOT ' + LETTER[i], ['ops', p.ops], ['n9Mat', v === '' ? mat.filter(r => r[0] !== i && r[1] !== i) : link(p, i, k) ? mat : mat.concat([[i, k, 1, KEEP]])]); } }
+    else if (d.cuMode != null) { const { patch, k } = patchNow(), r = link(patch, k, Number(d.cuMode)); run('neuron.route', { src: k, dst: Number(d.cuMode), mode: n, amt: r ? r[3] : 50 }, 'RACK DOES'); }
     else return;
     P.draw();
   });
@@ -119,7 +113,5 @@ function drawn() {
 }
 /** the rack as the page shows it: the corner picked, when it is a cube */
 const seen = g => { if (!g.cube) { S.corner = 0; return g; } return C8().view(g, S.corner); };
-/** an edit of what is shown, taken back into the whole */
-const fold = (g, shown) => (g.cube ? C8().put(g, shown, S.corner) : shown);
-root.S88RackCubePage = { drawer, buttons, bind, drawn, seen, fold, state: S };
+root.S88RackCubePage = { drawer, buttons, bind, drawn, seen, state: S };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,6 @@
 // A modelled instrument as it stands in the room: what it looks like, where it is played, and where the microphones are.
 // The instruments and their sizes are S88ModelShapes (model-shapes.js); the engine puts its microphones by the same table.
-//   S88ModelPictures.host({song, O, dispatch, render})   the Studio, once: its song and how to change it (ui/spl-ui.js)
+//   S88ModelPictures.host({song, command, render})   the Studio, once: its song and how to change it (ui/spl-ui.js)
 //   S88ModelPictures.tick(now)                           each frame: draws the pictures whose settings changed
 //   S88ModelPictures.open(track)                         the instrument large, in a window, with its settings beside it
 //   S88ModelPictures.mics(track)                         the pair on or off
@@ -63,9 +63,9 @@ function keyOf(t) { const tr = trackOf(t); if (!tr || !Array.isArray(tr.patterns
 const LOOKS = ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'sub', 'breath', 'dens', 'detune'];
 const stamp = (t, op, p) => [op.type, op.wave, keyOf(t), ...LOOKS.map(k => op[k]), ...Object.keys(MIC).map(k => mic(p, k))].join();
 function put(t, set, label, quiet) {
-  const { O } = host, ops = [], p = patchOf(t); if (!p) return; if (set.micPair) set = Object.assign(Object.fromEntries(SPOTS.map(k => [k, mic(ready(opOf(t), p), k)])), set);
-  for (const [k, v] of Object.entries(set)) { const isMic = k in MIC, base = ['tracks', t, 'patch']; if ((isMic ? p[k] : opOf(t)[k]) !== v) ops.push(O.set(isMic ? [...base, k] : [...base, 'ops', 0, k], v)); }
-  if (ops.length) host.dispatch(ops, { label, merge: 'mp:' + t + ':' + label }, quiet); looked = 0;
+  const fields = [], p = patchOf(t); if (!p) return; if (set.micPair) set = Object.assign(Object.fromEntries(SPOTS.map(k => [k, mic(ready(opOf(t), p), k)])), set);
+  for (const [k, v] of Object.entries(set)) { const isMic = k in MIC; if ((isMic ? p[k] : opOf(t)[k]) !== v) fields.push([isMic ? k : ['ops', 0, k], v]); }
+  if (fields.length) host.command('patch.set', { fields }, { at: { track: t }, label, merge: 'mp:' + t + ':' + label, quiet }); looked = 0;
 }
 /** a move of what is held: a place on the picture, in its own pixels */
 function to(svg, t, id, x, y, quiet) {

@@ -394,7 +394,7 @@ function createSplHost(opts) {
       track = t;
       const ops = R().mountOps(S88().song, track, built, { notes: false });
       if (!ops.length) return { ok: false, error: 'Could not mount rack onto track' };
-      Doc().dispatch(ops, { label: 'Load ' + title });
+      change(ops, 'Load ' + title);
       if (S88().start) { try { await S88().start(); } catch {} }
       const info = currentAt();
       const nodes = info ? info.entry.graph.nodes.length : (built.graph ? built.graph.nodes.length : 0);
@@ -411,6 +411,9 @@ function createSplHost(opts) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
   }
+
+  /** the song changed through its commands (docs/GRAPH.md) */
+  const change = (ops, label, merge) => root.S88App.editBy(ops, label, merge);
 
   function flushEdits() {
     flushTimer = 0;
@@ -429,7 +432,7 @@ function createSplHost(opts) {
     if (!changed) return;
     const res = R().editOps(S88().song, cur.at, g, { quick: true, gain: true });
     if (!res.error && res.ops && res.ops.length) {
-      Doc().dispatch(res.ops, { label: title + ' param', merge: 'sketch ' + track });
+      change(res.ops, title + ' param', 'sketch ' + track);
     }
   }
 
@@ -443,7 +446,7 @@ function createSplHost(opts) {
     if (isRidden && H()) {
       const r = H().setOps(S88().song, track, fullKey, value);
       if (r && r.ops && r.ops.length) {
-        Doc().dispatch(r.ops, { label: title + ' ' + param, merge: 'sketch-fast ' + track + ' ' + fullKey });
+        change(r.ops, title + ' ' + param, 'sketch-fast ' + track + ' ' + fullKey);
       }
       return true;
     }
@@ -478,7 +481,7 @@ function createSplHost(opts) {
       if (!res.error && res.ops && res.ops.length) ops.push(...res.ops);
     }
     if (fastOps.length) ops.push(...fastOps);
-    if (ops.length) Doc().dispatch(ops, { label: title + ' preset' });
+    if (ops.length) change(ops, title + ' preset');
     return ops.length > 0;
   }
 

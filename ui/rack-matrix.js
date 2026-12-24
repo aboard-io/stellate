@@ -52,7 +52,7 @@ function light(own) {
 const ownOf = (slot, line) => `${slot.closest('.rk-rail').dataset.rkRow}|${slot.dataset.mx[0]}|${line}`;
 function put(slot, line) {
   const [side, dir, id, port] = slot.dataset.mx.split('|'), name = slot.dataset.mxName, own = ownOf(slot, line); if (Number(slot.dataset.mxLine) === line) { show(slot, line); return; }
-  const ok = P.edit(name + (line ? ' TO LINE ' + line : ' OFF'), g => X().slider(g, { id, dir, port: Number(port), side: word(side), line }), '');
+  const ok = P.edit(name + (line ? ' TO LINE ' + line : ' OFF'), 'rack.slider', { id, dir, port: Number(port), side: word(side), line });
   if (!ok) { const now = P.el().querySelector(`[data-mx="${CSS.escape(slot.dataset.mx)}"]`); if (now) show(now, Number(now.dataset.mxLine)); return; }
   P.say(line ? tell(own) : name + ' is off'); if (line) light(own);
 }
@@ -95,7 +95,7 @@ function bind(el, page) {
   el.addEventListener('click', ev => {
     const n = ev.target.closest('[data-mx-num]'), k = ev.target.closest('[data-mx-link]');
     if (n) { const own = n.dataset.mxNum; P.say(tell(own)); light(own); }
-    else if (k) { const [row, side, line] = k.dataset.mxLink.split('|'), on = k.getAttribute('aria-pressed') !== 'true'; if (P.edit((on ? 'LINK' : 'PART') + ' LINE ' + line, g => X().link(g, { row: Number(row), side: word(side), line: Number(line), on }), '')) P.say(tell(k.dataset.mxLink)); }
+    else if (k) { const [row, side, line] = k.dataset.mxLink.split('|'), on = k.getAttribute('aria-pressed') !== 'true'; if (P.edit((on ? 'LINK' : 'PART') + ' LINE ' + line, 'rack.link', { row: Number(row), side: word(side), line: Number(line), on })) P.say(tell(k.dataset.mxLink)); }
   });
   const over = ev => { const s = ev.target.closest && ev.target.closest('.mx-slot'); if (!P.el() || P.el().querySelector('.is-held')) return; const line = s ? Number(s.dataset.mxLine) : 0; light(line ? ownOf(s, line) : ''); if (line) P.say(tell(ownOf(s, line))); };
   el.addEventListener('mouseover', over); el.addEventListener('focusin', over);

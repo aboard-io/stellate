@@ -6,7 +6,7 @@
 // Defines window.S88HostWindow.
 (function (root) {
 'use strict';
-const H = () => root.S88Hosts, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88, HW = () => root.S88HwControls, song = () => M() && M().song;
+const H = () => root.S88Hosts, Doc = () => root.S88Doc, M = () => root.S88, HW = () => root.S88HwControls, song = () => M() && M().song;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clone = x => JSON.parse(JSON.stringify(x)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const W = { t: -1, el: null, kind: '', id: '', knobs: false, q: '', say: '', learn: '', script: false, wrote: '', racks: null, frame: 0, page: null, listening: false, held: new Map(), bar: null, title: '', seen: '' };
@@ -14,13 +14,14 @@ const ID = 'instrument';
 const at = () => (H() && song() ? H().at(song(), W.t) : null);
 const saved = () => H().saved();
 const act = a => root.S88SplHome.act(a);
-const dispatch = (ops, label, merge) => ops.length && Doc().dispatch(ops, { label, merge });
+/** a command on the instrument of track W.t, or of T in ARGS */
+const run = (id, args, label, merge) => root.S88C.exec(id, { t: W.t, ...args }, { label, merge });
 const say = (text, bad) => { W.say = text; const e = W.bar && W.bar.querySelector('.hw-say'); if (e) { e.textContent = text; e.classList.toggle('is-bad', !!bad); } };
 
 // ======================================================================= the sound picker's part
 const loadRacks = () => { if (!W.racks) { W.racks = []; root.fetch('spl/racks.json').then(r => r.json()).then(d => { W.racks = d.racks; }, () => { W.racks = null; }); } return W.racks || []; };
-async function putRack(ti, id) { const RS = root.S88RackStudio; await RS.ready(); W.t = -1; RS.state.track = ti; await RS.mountRack(id, { track: ti }); const it = loadRacks().find(r => r.id === id), a = H().at(song(), ti); if (a) dispatch([O().set(['tracks', ti, 'name'], (it ? it.title : a.name).toUpperCase().slice(0, 24))], 'NAME'); act({ do: 'open_instrument', track: ti }); }
-function putStudio(ti, id, state) { const ops = H().mountOps(song(), ti, id, state ? { state } : {}); if (dispatch(ops.concat([O().set(['tracks', ti, 'name'], H().get(id).title)]), H().get(id).title)) act({ do: 'open_instrument', track: ti }); }
+async function putRack(ti, id) { const RS = root.S88RackStudio; await RS.ready(); W.t = -1; RS.state.track = ti; await RS.mountRack(id, { track: ti }); const it = loadRacks().find(r => r.id === id), a = H().at(song(), ti); if (a) run('track.rename', { t: ti, value: (it ? it.title : a.name).toUpperCase().slice(0, 24) }, 'NAME'); act({ do: 'open_instrument', track: ti }); }
+function putStudio(ti, id, state) { const name = H().get(id).title; if (run('track.studio', { t: ti, id, name, ...(state ? { state } : {}) }, name)) act({ do: 'open_instrument', track: ti }); }
 /** the picker's first entries for track TI: what it has, open; the racks; the studios; the saved ones */
 function items(ti) {
   if (!H()) return []; const now = H().at(song(), ti), out = [], cab = new Map();
@@ -40,7 +41,7 @@ function laneItems(ti) {
 }
 function addLane(ti, key) {
   let p = H().params(song(), ti).find(x => x.key === key); if (!p) return;
-  if (H().at(song(), ti).kind === 'rack' && p.slot < 0) { const r = H().assignOps(song(), ti, key); if (r.error) return say(r.error, true), root.S88SplHome.toast && root.S88SplHome.toast(r.error); dispatch(r.ops, 'AUTOMATE ' + p.name); }
+  if (H().at(song(), ti).kind === 'rack' && p.slot < 0) { const no = H().assignOps(song(), ti, key).error; if (no) return say(no, true), root.S88SplHome.toast && root.S88SplHome.toast(no); run('instrument.assign', { t: ti, key }, 'AUTOMATE ' + p.name); }
   act({ do: 'add_auto_lane', track: ti, param: 'host:' + key, host: { id: 'host:' + key, label: p.label || p.name, lo: p.min, hi: p.max } });
 }
 const applied = new Map();
@@ -50,36 +51,33 @@ function automate(lane, norm) {
   // (as fine as it is drawn, and no oftener than the engine is told of an edit: 20 times a second)
   if (norm === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(norm - was.at) < H().LANE_STEP)) return; was.at = norm; was.when = now;
   const p = H().params(song(), t).find(x => x.key === key); if (!p) return;
-  const r = H().setOps(song(), t, key, H().fromNorm(p, norm)); if (r.ops.length) root.S88SplHome.quiet(r.ops, { label: 'AUTO ' + p.name, merge: 'auto:' + lane.id });
+  root.S88SplHome.command('track.knob', { t, key, value: H().fromNorm(p, norm) }, { quiet: true, label: 'AUTO ' + p.name, played: true });
 }
 const isLog = p => p.curve === 'log' && p.min > 0, fromNorm = (p, x) => H().fromNorm(p, x);
 
 // ======================================================================= presets
 async function load(src, ti = W.t) {
   const d = await H().read(src); if (d.error) return say(d.error, true), false;
-  const r = H().presetOps(song(), ti, d.data); if (r.error) return say(r.error, true), false;
-  dispatch(r.ops, 'INSTRUMENT ' + (d.data.name || '')); return true;
+  const no = H().presetOps(song(), ti, d.data).error; if (no) return say(no, true), false;
+  run('instrument.put', { t: ti, data: d.data }); return true;
 }
 function save(name, t = W.t) { const no = H().save(song(), t, name); say(no || name + ' saved', !!no); }
 function presetList() {
   const a = at(); if (!a) return []; const mine = saved().filter(p => p.id === a.id).map(p => ({ group: 'Saved', name: p.name, go: () => load(p.src) }));
   if (a.kind === 'rack') { const RS = root.S88RackStudio, it = (RS.state.data ? RS.state.data.racks : loadRacks()).find(r => r.design === a.name), set = it ? loadRacks().filter(r => r.cabinet === it.cabinet) : []; return set.map(r => ({ group: 'Patches', name: r.title, on: r === it || r.design === a.name, go: () => RS.mountRack(r.id, { track: W.t }) })).concat(mine); }
-  if (a.kind === 'drums') return root.S88SoundKinds.machineKits(a.machine).map(p => ({ group: 'Kits', name: p.name, on: p.name === song().tracks[W.t].name, go: () => dispatch([O().set(['tracks', W.t, 'kit'], clone(p.kit)), O().set(['tracks', W.t, 'name'], p.name.slice(0, 24))], p.name) })).concat(mine);
-  return a.def.presets().map(p => ({ group: 'Presets', name: p.name, go: () => { const s = clone(p.state); if (a.id === 's85') { const now = clone(at().host.state); s.piece.tracks.forEach((x, i) => { if (H().get('s85') && root.S88S85.TRACKS[i].name === p.state.part) now.piece.tracks[i].code = x.code; }); now.part = p.state.part; dispatch(H().stateOps(song(), W.t, now), 'PRESET ' + p.name); } else dispatch(H().stateOps(song(), W.t, s), 'PRESET ' + p.name); refresh(true); } })).concat(mine);
+  if (a.kind === 'drums') return root.S88SoundKinds.machineKits(a.machine).map(p => ({ group: 'Kits', name: p.name, on: p.name === song().tracks[W.t].name, go: () => root.S88C.exec('sound.put', { sound: { kit: clone(p.kit) }, name: p.name }, { at: { track: W.t }, label: p.name }) })).concat(mine);
+  return a.def.presets().map(p => ({ group: 'Presets', name: p.name, go: () => { const s = clone(p.state); if (a.id === 's85') { const now = clone(at().host.state); s.piece.tracks.forEach((x, i) => { if (H().get('s85') && root.S88S85.TRACKS[i].name === p.state.part) now.piece.tracks[i].code = x.code; }); now.part = p.state.part; run('instrument.state', { state: now }, 'PRESET ' + p.name); } else run('instrument.state', { state: s }, 'PRESET ' + p.name); refresh(true); } })).concat(mine);
 }
 
 // ======================================================================= MIDI: a controller learned, and a studio's keys
 const ccOf = t => { const h = song().tracks[t].host; return (h && h.cc) || {}; };
-function bind(t, cc, key) {
-  const h = song().tracks[t].host, map = Object.fromEntries(Object.entries(ccOf(t)).filter(([k, v]) => v !== key && k !== String(cc))); if (cc >= 0) map[cc] = key;
-  dispatch([O().set(['tracks', t, 'host'], h ? { ...clone(h), cc: map } : { id: 'rack', v: 1, name: '', notes: 'KEYS', cc: map })], 'MIDI KNOB');
-}
+const bind = (t, cc, key) => run('instrument.cc', { t, cc, key });
 function midi(st, d1, d2) {
   const kind = st & 0xf0, s = song(); if (!s || !H()) return false;
   if (kind === 0xb0) {
-    if (W.learn && W.t >= 0) { const key = W.learn; W.learn = ''; const a = at(); if (a.kind === 'rack' && H().params(s, W.t).find(p => p.key === key).slot < 0) { const r = H().assignOps(s, W.t, key); if (r.error) { say(r.error, true); return true; } dispatch(r.ops, 'AUTOMATE'); } bind(W.t, d1, key); say('Controller ' + d1 + ' moves it'); knobs(); return true; }
+    if (W.learn && W.t >= 0) { const key = W.learn; W.learn = ''; const a = at(); if (a.kind === 'rack' && H().params(s, W.t).find(p => p.key === key).slot < 0) { const no = H().assignOps(s, W.t, key).error; if (no) { say(no, true); return true; } run('instrument.assign', { key }, 'AUTOMATE'); } bind(W.t, d1, key); say('Controller ' + d1 + ' moves it'); knobs(); return true; }
     let took = false; s.tracks.forEach((tr, t) => { const key = tr.host && tr.host.cc && tr.host.cc[d1]; if (!key) return; const p = H().params(s, t).find(x => x.key === key); if (!p) return; took = true;
-      const r = H().setOps(s, t, key, fromNorm(p, d2 / 127)); if (r.ops.length) Doc().dispatch(r.ops, { label: 'MIDI ' + p.name, merge: 'cc ' + t + ' ' + d1 }); }); return took;
+      run('track.knob', { t, key, value: fromNorm(p, d2 / 127) }, 'MIDI ' + p.name, 'cc ' + t + ' ' + d1); }); return took;
   }
   if (kind === 0x90 || kind === 0x80) { const t = root.S88SplHome.ui.active_track; if (!s.tracks[t] || (H().at(s, t) || {}).kind !== 'studio') return false; M().keyIn(t, d1, kind === 0x90 ? d2 : 0); return true; } // (every part takes the key)
   return false;
@@ -93,14 +91,14 @@ const faces = {
   s85: el => { root.S88Stellate85.mount(el, { stopPlayback: () => M().call('stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }); },
   frame: el => framed(el),
 };
-function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || a.kind !== 'studio' || text === JSON.stringify(a.host.state)) return; W.wrote = text; dispatch(H().stateOps(song(), W.t, state), label, merge ? 'host ' + W.t + ' ' + merge : undefined); clearTimeout(W.seal); W.seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
+function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || a.kind !== 'studio' || text === JSON.stringify(a.host.state)) return; W.wrote = text; run('instrument.state', { state }, label, merge ? 'host ' + W.t + ' ' + merge : undefined); clearTimeout(W.seal); W.seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
 /** a studio with a song of its own: its page in the Studio (ui/studio-runner.js), on a kernel; the song read from the state, and
  * written back to it. One put together from parts (surface "sdk") is drawn on whatever song it is given: a kernel is opened for it */
 async function framed(el) {
   const a = at(), my = ++W.frame, t = W.t, R = root.S88StudioRunner, id = a.def.frame.id, here = () => W.frame === my && W.t === t; let timer = 0, own = null, w = null;
   const page = W.page = { get kernel() { return w; }, close: () => { w = null; R.stopAll(el); if (own) own.close(); own = null; } };
   const copy = () => { timer = 0; const now = at(); if (!here() || !w || !now || now.id !== a.id) return; const s = clone(w.S88.song), was = now.host.state; delete s.s85; write({ ...clone(was), song: s }, a.def.title, 'song'); bar(); };
-  const ready = k => { if (!here() || !k) return; w = k; const st = at().host.state; if (st.song) w.S88Doc.load(clone(st.song)); else copy(); w.S88Doc.listeners.push(() => { clearTimeout(timer); timer = setTimeout(copy, 250); }); };
+  const ready = k => { if (!here() || !k) return; w = k; const st = at().host.state; if (st.song) w.S88C.exec('song.load', { song: clone(st.song), fresh: true }); else copy(); w.S88Doc.listeners.push(() => { clearTimeout(timer); timer = setTimeout(copy, 250); }); };
   /** @type {any} */ const host = { window: true, draft: false, taken: () => { if (timer) { clearTimeout(timer); copy(); } w = null; if (own) own.close(); own = null; }, again: () => framed(el) };
   try {
     const src = await root.fetch('spl/studios/' + id + '.spl').then(r => r.text()); if (!here()) return;
@@ -153,7 +151,7 @@ function refresh(force) {
   if (W.t < 0 || !W.el) return; const a = at(); if (!a) return close();
   if (a.kind !== W.kind || a.id !== W.id || (a.kind === 'drums' && W.name !== a.name)) { face(); bar(); knobs(); return; }
   names(a);
-  if (a.kind === 'studio') { const text = JSON.stringify(a.host.state); if (force || text !== W.wrote) { W.wrote = text; if (a.id === 'drone') root.S88DroneLab.refresh(); else if (a.def.face === 'frame') { const w = W.page && W.page.kernel; if (w && w.S88Doc && a.host.state.song && JSON.stringify(w.S88.song) !== JSON.stringify(a.host.state.song)) w.S88Doc.load(clone(a.host.state.song)); } bar(); } }
+  if (a.kind === 'studio') { const text = JSON.stringify(a.host.state); if (force || text !== W.wrote) { W.wrote = text; if (a.id === 'drone') root.S88DroneLab.refresh(); else if (a.def.face === 'frame') { const w = W.page && W.page.kernel; if (w && w.S88Doc && a.host.state.song && JSON.stringify(w.S88.song) !== JSON.stringify(a.host.state.song)) w.S88C.exec('song.load', { song: clone(a.host.state.song), fresh: true }); } bar(); } }
   if (W.knobs && !(document.activeElement && document.activeElement.type === 'range')) knobs();
 }
 function open(t) {
@@ -180,11 +178,11 @@ function hands(el) {
     if (d.hwKey && ev.detail === 0) { press('key', +d.hwKey); setTimeout(() => lift('key'), 400); return; }
     if (d.hwLearn) { const had = Object.entries(ccOf(W.t)).find(([, v]) => v === d.hwLearn); if (had) bind(W.t, -1, d.hwLearn); else W.learn = W.learn === d.hwLearn ? '' : d.hwLearn; knobs(); }
     else if (d.hwLane) { addLane(W.t, d.hwLane); knobs(); say('A lane was added under the track'); }
-    else if (d.hwTake) { const r = H().assignOps(s, W.t, d.hwTake); if (r.error) say(r.error, true); else dispatch(r.ops, 'MOVE A KNOB'); knobs(); }
-    else if (d.hwFree) { dispatch(H().releaseOps(s, W.t, d.hwFree).ops, 'LEAVE A KNOB'); knobs(); }
+    else if (d.hwTake) { const no = H().assignOps(s, W.t, d.hwTake).error; if (no) say(no, true); else run('instrument.assign', { key: d.hwTake }); knobs(); }
+    else if (d.hwFree) { run('instrument.release', { key: d.hwFree }); knobs(); }
     else switch (d.hwAct) {
       case 'play': act({ do: 'toggle_play' }); break;
-      case 'undo': if (Doc().canUndo()) Doc().undo(); break;
+      case 'undo': if (Doc().canUndo()) root.S88C.exec('edit.undo'); break;
       case 'knobs': W.knobs = !W.knobs; W.script = false; bar(); knobs(); break;
       case 'script': W.script = !W.script; W.knobs = false; bar(); knobs(); break;
       case 'copy': try { await navigator.clipboard.writeText(W.el.querySelector('.hw-src').value); say('Copied'); } catch (e) { W.el.querySelector('.hw-src').select(); } break;
@@ -195,13 +193,13 @@ function hands(el) {
   });
   el.addEventListener('change', ev => { const q = ev.target.dataset.hwSel; if (!q) return; const v = ev.target.value, a = at();
     if (q === 'preset') { const p = W.presets[+v]; if (p && v !== '') Promise.resolve(p.go()).then(() => refresh()); }
-    else if (q === 'notes') dispatch([O().set(['tracks', W.t, 'host', 'notes'], v)], 'NOTES ' + v);
-    else { const [, , key] = /^state([.#])(\w+)$/.exec(q); dispatch(H().stateOps(song(), W.t, { ...clone(a.host.state), [key]: q.includes('#') ? +v : v }), 'KEYS PLAY'); W.wrote = JSON.stringify(at().host.state); }
+    else if (q === 'notes') run('instrument.notes', { value: v });
+    else { const [, , key] = /^state([.#])(\w+)$/.exec(q); run('instrument.state', { state: { ...clone(a.host.state), [key]: q.includes('#') ? +v : v } }, 'KEYS PLAY'); W.wrote = JSON.stringify(at().host.state); }
     bar(); });
   el.addEventListener('input', ev => {
     if (ev.target.classList.contains('hw-find')) { W.q = ev.target.value; knobs(); return; }
-    const key = ev.target.dataset.hwKnob; if (!key) return; const p = H().params(song(), W.t).find(x => x.key === key), v = fromNorm(p, ev.target.value / 1000), r = H().setOps(song(), W.t, key, v);
-    dispatch(r.ops, p.name, 'host knob ' + W.t + ' ' + key); ev.target.parentElement.querySelector('output').textContent = reading(v, p); if (W.id === 'drone') { W.wrote = JSON.stringify(at().host.state); root.S88DroneLab.refresh(); }
+    const key = ev.target.dataset.hwKnob; if (!key) return; const p = H().params(song(), W.t).find(x => x.key === key), v = fromNorm(p, ev.target.value / 1000);
+    run('track.knob', { key, value: v }, p.name, 'host knob ' + W.t + ' ' + key); ev.target.parentElement.querySelector('output').textContent = reading(v, p); if (W.id === 'drone') { W.wrote = JSON.stringify(at().host.state); root.S88DroneLab.refresh(); }
   });
   el.addEventListener('keydown', ev => { if (ev.key === 'Escape' && W.learn) { ev.preventDefault(); ev.stopPropagation(); W.learn = ''; knobs(); } });
 }
