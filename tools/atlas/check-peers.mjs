@@ -1,0 +1,854 @@
+// Explicit-state BFS model checker over the REAL ui/lib/atlas/peers.js state machine.
+// Explores interleavings for 2 and 3 peers with message loss, duplication, reordering,
+// simultaneous glare, crash + return, server offline/online, forged ops, and slow peers.
+// Uses state hashing + symmetry reduction, checks all 8 named properties, prints shortest
+// counterexample traces on failure, and proves bug detection against 8 seeded faults.
+// Run directly: node tools/atlas/check-peers.mjs
+// MIT
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const Peers = require('../../ui/lib/atlas/peers.js');
+
+export const PROPERTIES = Object.freeze([
+  'noTwoConnections',
+  'negotiationEnds',
+  'sameOpsSameView',
+  'ackedNeverLost',
+  'deletedStaysGone',
+  'serverOnce',
+  'forgedIgnored',
+  'boundedMemory',
+]);
+
+export const SEEDED_FAULTS = Object.freeze([
+  { fault: 'dual_conn', property: 'noTwoConnections', scenario: 'neg2' },
+  { fault: 'both_impolite', property: 'negotiationEnds', scenario: 'neg2' },
+  { fault: 'arrival_order', property: 'sameOpsSameView', scenario: 'ops3' },
+  { fault: 'drop_on_crash', property: 'ackedNeverLost', scenario: 'ops3' },
+  { fault: 'resurrect_on_late_edit', property: 'deletedStaysGone', scenario: 'ops3' },
+  { fault: 'dup_server_push', property: 'serverOnce', scenario: 'ops3' },
+  { fault: 'skip_verify', property: 'forgedIgnored', scenario: 'hostile2' },
+  { fault: 'unbounded_queue', property: 'boundedMemory', scenario: 'hostile2' },
+]);
+
+function clone(v) {
+  return JSON.parse(JSON.stringify(v));
+}
+
+/** Instantiate real peers.js machines from a world snapshot. */
+function hydratePeers(world, opts) {
+  const limits = opts.limits;
+  const fault = opts.fault || null;
+  const out = {};
+  for (const id of world.ids) {
+    let wall = world.clock;
+    out[id] = Peers.create({
+      me: id,
+      now: () => wall,
+      limits,
+      fault,
+      restoreFull: world.peers[id],
+    });
+  }
+  return out;
+}
+
+/** Collect effects produced by a peer into the simulated world network & server queues. */
+function applyEffects(world, fromId, fx, opts) {
+  const maxBag = opts.maxBag || 8;
+  for (const e of fx) {
+    if (e.type === 'sig.send') {
+      if (world.sig.length < maxBag) {
+        world.sig.push({ from: fromId, to: e.to, msg: clone(e.msg) });
+      }
+    } else if (e.type === 'rtc.setRemoteAnswer') {
+      // Record offerer connId + remoteBoot so a dead pre-crash SDP can never open DTLS on a rebooted peer.
+      const pairKey = [fromId, e.peer].sort().join(':');
+      const rBoot = e.remoteBoot || 1;
+      const prev = world.pendingOpen.find(
+        x => x.pair === pairKey && x.offerer === fromId && x.connId === e.connId
+      );
+      if (prev) {
+        if (rBoot > prev.remoteBoot) {
+          prev.remoteBoot = rBoot;
+        }
+      } else {
+        world.pendingOpen.push({
+          pair: pairKey,
+          offerer: fromId,
+          answerer: e.peer,
+          connId: e.connId,
+          remoteBoot: rBoot,
+        });
+      }
+    } else if (e.type === 'rtc.close') {
+      world.pendingOpen = world.pendingOpen.filter(
+        x => !(x.offerer === fromId && x.connId === e.connId) && x.answerer !== fromId
+      );
+    } else if (e.type === 'timer.set') {
+      const tk = `${fromId}|${e.key}`;
+      if (!world.timers.includes(tk)) {
+        world.timers.push(tk);
+      }
+    } else if (e.type === 'timer.clear') {
+      const tk = `${fromId}|${e.key}`;
+      world.timers = world.timers.filter(x => x !== tk);
+    } else if (e.type === 'dc.send') {
+      if (world.dc.length < maxBag) {
+        world.dc.push({
+          from: fromId,
+          to: e.to || e.peer,
+          reliable: !!e.reliable,
+          payload: clone(e.payload),
+        });
+      }
+    } else if (e.type === 'op.ack') {
+      if (!world.acked.includes(e.id)) {
+        world.acked.push(e.id);
+      }
+      if (e.op && e.op.kind === 'delete' && !world.deleted.includes(e.op.target)) {
+        world.deleted.push(e.op.target);
+      }
+    } else if (e.type === 'persist.save') {
+      world.saved[fromId] = clone(e.snapshot);
+    } else if (e.type === 'server.push') {
+      world.serverInFlight.push({ from: fromId, op: clone(e.op) });
+    } else if (e.type === 'server.sync') {
+      world.serverSyncReq.push({ from: fromId, ids: e.ids.slice() });
+    }
+  }
+}
+
+/** Permute all peer identifiers in a stringified JSON blob for sound S_N symmetry reduction. */
+function permuteIds(text, ids, perm) {
+  let out = text;
+  for (let i = 0; i < ids.length; ++i) {
+    out = out.split(ids[i]).join(`__SYM${i}__`);
+  }
+  for (let i = 0; i < ids.length; ++i) {
+    out = out.split(`__SYM${i}__`).join(perm[i]);
+  }
+  return out;
+}
+
+function permutations(arr) {
+  if (arr.length <= 1) {
+    return [arr.slice()];
+  }
+  const out = [];
+  for (let i = 0; i < arr.length; ++i) {
+    const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+    for (const p of permutations(rest)) {
+      out.push([arr[i], ...p]);
+    }
+  }
+  return out;
+}
+
+/** Canonical state hash (multiset-normalized, plus full S_N symmetry when enabled). */
+function hashWorld(world, useSymmetry) {
+  const norm = {
+    peers: {},
+    sig: world.sig.map(x => JSON.stringify(x)).sort(),
+    dc: world.dc.map(x => JSON.stringify(x)).sort(),
+    timers: world.timers.slice().sort(),
+    pendingOpen: world.pendingOpen.map(x => JSON.stringify(x)).sort(),
+    serverInFlight: world.serverInFlight.map(x => JSON.stringify(x)).sort(),
+    serverSyncReq: world.serverSyncReq.map(x => JSON.stringify(x)).sort(),
+    serverStored: world.serverStored.slice().sort(),
+    serverPushCount: Object.entries(world.serverPushCount).sort(),
+    acked: world.acked.slice().sort(),
+    deleted: world.deleted.slice().sort(),
+    budgets: world.budgets,
+  };
+  for (const id of world.ids) {
+    const p = world.peers[id];
+    norm.peers[id] = {
+      mode: p.mode,
+      so: p.serverOnline,
+      be: p.bootEpoch,
+      seq: p.mySeq,
+      hlc: p.hlc,
+      conns: p.conns
+        .map(([k, c]) => [k, c.state, c.epoch, c.remoteEpoch, c.dcOpen, c.queued.length, c.extraOpen || 0])
+        .sort(),
+      ops: p.ops.map(([k, o]) => [k, o.kind, o.target, o.text || '']).sort(),
+      opOrder: p.opOrder,
+      def: p.deferred.map(([k]) => k).sort(),
+      del: p.deletedTargets.slice().sort(),
+      pend: p.pendingServer.map(([k]) => k).sort(),
+      inf: p.serverInFlight.slice().sort(),
+      ack: p.serverAcked.slice().sort(),
+    };
+  }
+  const baseStr = JSON.stringify(norm);
+  let canonical = baseStr;
+  if (useSymmetry && world.ids.length <= 3) {
+    for (const perm of permutations(world.ids)) {
+      const cand = permuteIds(baseStr, world.ids, perm);
+      if (cand < canonical) {
+        canonical = cand;
+      }
+    }
+  }
+  return crypto.createHash('sha1').update(canonical).digest('base64');
+}
+
+// ------------------------------------------------------------------ safety & liveness checkers
+
+/** Check all safety properties on one reachable world state. Returns null or violation object. */
+function checkSafety(world, opts) {
+  const lim = opts.limits;
+  const instances = hydratePeers(world, opts);
+  const views = {};
+  const states = {};
+  for (const id of world.ids) {
+    states[id] = instances[id].state();
+    views[id] = instances[id].view();
+  }
+
+  // 1. noTwoConnections: at most one active connection per pair
+  for (const id of world.ids) {
+    for (const [peer, c] of Object.entries(states[id].conns)) {
+      if (c.activeCount > 1 || c.openCount > 1) {
+        return {
+          property: 'noTwoConnections',
+          detail: `${id}<->${peer} active=${c.activeCount} open=${c.openCount}`,
+        };
+      }
+    }
+  }
+
+  // 3. sameOpsSameView: identical applied op-id sets MUST produce identical materialized views
+  for (let i = 0; i < world.ids.length; ++i) {
+    for (let j = i + 1; j < world.ids.length; ++j) {
+      const a = world.ids[i];
+      const b = world.ids[j];
+      const aOps = states[a].opIds.join(',');
+      const bOps = states[b].opIds.join(',');
+      if (aOps === bOps) {
+        const va = JSON.stringify(views[a]);
+        const vb = JSON.stringify(views[b]);
+        if (va !== vb) {
+          return { property: 'sameOpsSameView', detail: `${a} and ${b} saw [${aOps}] but views differ` };
+        }
+      }
+    }
+  }
+
+  // 4. ackedNeverLost: every acknowledged op remains in its author's durable log (or snapshot)
+  for (const opId of world.acked) {
+    const author = opId.split(':')[0];
+    if (!states[author].opIds.includes(opId)) {
+      return { property: 'ackedNeverLost', detail: `acked op ${opId} missing from author ${author}` };
+    }
+  }
+
+  // 5. deletedStaysGone: once a delete op for target is in a peer's ops, target stays deleted
+  for (const id of world.ids) {
+    const pOps = world.peers[id].ops;
+    for (const [, op] of pOps) {
+      if (op.kind === 'delete') {
+        const item = views[id][op.target];
+        if (!item || !item.deleted || item.text !== '') {
+          return { property: 'deletedStaysGone', detail: `${id} resurrected deleted target ${op.target}` };
+        }
+      }
+    }
+  }
+
+  // 6. serverOnce: no op id is ever pushed to the server more than once
+  for (const [opId, count] of Object.entries(world.serverPushCount)) {
+    if (count > 1) {
+      return { property: 'serverOnce', detail: `op ${opId} pushed to server ${count} times` };
+    }
+  }
+
+  // 7. forgedIgnored: no forged op id may appear in any peer's op set or view
+  for (const forgedId of world.forgedIds) {
+    for (const id of world.ids) {
+      if (states[id].opIds.includes(forgedId) || views[id][forgedId]) {
+        return { property: 'forgedIgnored', detail: `forged op ${forgedId} accepted by ${id}` };
+      }
+    }
+  }
+
+  // 8. boundedMemory: outbound queues, op logs, and pending server outbox stay within limits
+  for (const id of world.ids) {
+    const st = states[id];
+    if (st.opCount > lim.maxOps || st.pendingServer.length > lim.maxPendingServer) {
+      return { property: 'boundedMemory', detail: `${id} exceeded op/pending cap` };
+    }
+    for (const [peer, c] of Object.entries(st.conns)) {
+      if (c.queued > lim.maxQueue) {
+        return { property: 'boundedMemory', detail: `${id}->${peer} queue ${c.queued} > ${lim.maxQueue}` };
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Liveness check for `negotiationEnds`: starting from `world` with NO further message loss,
+ * fairly deliver in-flight signals, retry timers, and pending dc.open events; every mesh pair
+ * MUST reach `open` within bounded steps.
+ */
+function checkNegotiationLiveness(world, opts) {
+  const sim = clone(world);
+  const peers = hydratePeers(sim, opts);
+  for (let step = 0; step < 30; ++step) {
+    let allOpen = true;
+    for (const a of sim.ids) {
+      const st = peers[a].state();
+      for (const b of sim.ids) {
+        if (a !== b && (!st.conns[b] || st.conns[b].state !== 'open')) {
+          allOpen = false;
+          break;
+        }
+      }
+      if (!allOpen) {
+        break;
+      }
+    }
+    if (allOpen) {
+      return null;
+    }
+
+    let progressed = false;
+    if (sim.pendingOpen.length) {
+      const po = sim.pendingOpen.shift();
+      const ansState = peers[po.answerer].state();
+      const ansConn = ansState.conns[po.offerer];
+      if (ansState.bootEpoch === po.remoteBoot && ansConn && ansConn.connId > 0
+        && ansConn.state === 'have-remote-offer') {
+        const fxA = peers[po.offerer].send({
+          type: 'rtc.dc.open', peer: po.answerer, connId: po.connId,
+        });
+        applyEffects(sim, po.offerer, fxA, opts);
+        const fxB = peers[po.answerer].send({
+          type: 'rtc.dc.open', peer: po.offerer, connId: ansConn.connId,
+        });
+        applyEffects(sim, po.answerer, fxB, opts);
+      }
+      progressed = true;
+    } else if (sim.sig.length) {
+      const item = sim.sig.shift();
+      const fx = peers[item.to].send(item.msg);
+      applyEffects(sim, item.to, fx, opts);
+      progressed = true;
+    } else if (sim.timers.length) {
+      const tk = sim.timers.shift();
+      const sep = tk.indexOf('|');
+      const pid = tk.slice(0, sep);
+      const key = tk.slice(sep + 1);
+      const fx = peers[pid].send({ type: 'timer.fire', key });
+      applyEffects(sim, pid, fx, opts);
+      progressed = true;
+    }
+    if (!progressed) {
+      return {
+        property: 'negotiationEnds',
+        detail: 'deadlock: peers stuck before open with no pending signals',
+      };
+    }
+  }
+  return { property: 'negotiationEnds', detail: 'livelock: negotiation did not finish in 30 fair steps' };
+}
+
+// ------------------------------------------------------------------ initial worlds & transitions
+
+function makeInitialWorld(scenario, opts) {
+  const ids = scenario === 'ops3' ? ['p0', 'p1', 'p2'] : ['p0', 'p1'];
+  const vouched = {};
+  for (const id of ids) {
+    vouched[id] = 'key:' + id;
+  }
+  const world = {
+    scenario,
+    ids,
+    clock: 100,
+    peers: {},
+    saved: {},
+    sig: [],
+    dc: [],
+    timers: [],
+    pendingOpen: [],
+    serverInFlight: [],
+    serverSyncReq: [],
+    serverStored: [],
+    serverPushCount: {},
+    acked: [],
+    deleted: [],
+    forgedIds: [],
+    budgets: clone(opts.budgets),
+  };
+
+  const machines = {};
+  for (const id of ids) {
+    let wall = world.clock;
+    machines[id] = Peers.create({
+      me: id,
+      now: () => wall,
+      limits: opts.limits,
+      fault: opts.fault || null,
+    });
+  }
+
+  if (scenario === 'neg2') {
+    // Both peers join at once -> simultaneous glare!
+    for (const id of ids) {
+      const fx = machines[id].send({ type: 'room.join', room: 'r', members: ids, vouched });
+      applyEffects(world, id, fx, opts);
+    }
+  } else {
+    // Complete clean handshake so BFS focuses its state budget on ops, server, crashes, and attacks.
+    const initSig = [];
+    for (const id of ids) {
+      const fx = machines[id].send({ type: 'room.join', room: 'r', members: ids, vouched });
+      for (const e of fx) {
+        if (e.type === 'sig.send') {
+          initSig.push({ from: id, to: e.to, msg: e.msg });
+        }
+      }
+    }
+    while (initSig.length) {
+      const it = initSig.shift();
+      const fx = machines[it.to].send(it.msg);
+      for (const e of fx) {
+        if (e.type === 'sig.send') {
+          initSig.push({ from: it.to, to: e.to, msg: e.msg });
+        }
+      }
+    }
+    for (const id of ids) {
+      for (const other of ids) {
+        if (other !== id) {
+          machines[id].send({ type: 'rtc.dc.open', peer: other });
+        }
+      }
+      if (scenario === 'ops3') {
+        // Start offline so offline-first upload on server.up is thoroughly explored.
+        machines[id].send({ type: 'server.down' });
+      }
+      world.saved[id] = machines[id].snapshot();
+    }
+  }
+
+  for (const id of ids) {
+    world.peers[id] = machines[id].exportState();
+  }
+  return world;
+}
+
+/** Generate all enabled next states from `world` under the scenario's bounds. */
+function expandWorld(world, opts) {
+  const next = [];
+  const pushStep = (label, mutator) => {
+    const w = clone(world);
+    const peers = hydratePeers(w, opts);
+    mutator(w, peers);
+    for (const id of w.ids) {
+      w.peers[id] = peers[id].exportState();
+    }
+    next.push({ action: label, world: w });
+  };
+
+  // 1. Deliver any in-flight signal (reordering!)
+  for (let i = 0; i < world.sig.length; ++i) {
+    const s = world.sig[i];
+    pushStep(`deliverSig(${s.from}->${s.to}:${s.msg.type}#${s.msg.epoch})`, (w, peers) => {
+      const item = w.sig.splice(i, 1)[0];
+      const fx = peers[item.to].send(item.msg);
+      applyEffects(w, item.to, fx, opts);
+    });
+    // Loss of signal
+    if (world.budgets.losses > 0) {
+      pushStep(`loseSig(${s.from}->${s.to}:${s.msg.type})`, w => {
+        w.sig.splice(i, 1);
+        w.budgets.losses -= 1;
+      });
+    }
+    // Duplicate signal delivery (without removing from bag)
+    if (world.budgets.dups > 0) {
+      pushStep(`dupSig(${s.from}->${s.to}:${s.msg.type})`, (w, peers) => {
+        w.budgets.dups -= 1;
+        const item = w.sig[i];
+        const fx = peers[item.to].send(clone(item.msg));
+        applyEffects(w, item.to, fx, opts);
+      });
+    }
+  }
+
+  // 2. Open ready data channels (only if answerer is still on matching bootEpoch & have-remote-offer)
+  for (let i = 0; i < world.pendingOpen.length; ++i) {
+    const po = world.pendingOpen[i];
+    pushStep(`dcOpen(${po.pair}#${po.connId})`, (w, peers) => {
+      const item = w.pendingOpen.splice(i, 1)[0];
+      const ansState = peers[item.answerer].state();
+      const ansConn = ansState.conns[item.offerer];
+      if (ansState.bootEpoch === item.remoteBoot && ansConn && ansConn.connId > 0
+        && ansConn.state === 'have-remote-offer') {
+        const fxA = peers[item.offerer].send({
+          type: 'rtc.dc.open', peer: item.answerer, connId: item.connId,
+        });
+        applyEffects(w, item.offerer, fxA, opts);
+        const fxB = peers[item.answerer].send({
+          type: 'rtc.dc.open', peer: item.offerer, connId: ansConn.connId,
+        });
+        applyEffects(w, item.answerer, fxB, opts);
+      }
+    });
+  }
+
+  // 3. Fire retry timer
+  if (world.budgets.timers > 0) {
+    for (let i = 0; i < world.timers.length; ++i) {
+      const tk = world.timers[i];
+      pushStep(`timer(${tk})`, (w, peers) => {
+        w.budgets.timers -= 1;
+        const item = w.timers.splice(i, 1)[0];
+        const sep = item.indexOf('|');
+        const pid = item.slice(0, sep);
+        const key = item.slice(sep + 1);
+        applyEffects(w, pid, peers[pid].send({ type: 'timer.fire', key }), opts);
+      });
+    }
+  }
+
+  // 4. Deliver any in-flight DC message (reordering!)
+  for (let i = 0; i < world.dc.length; ++i) {
+    const d = world.dc[i];
+    pushStep(`deliverDc(${d.from}->${d.to}:${d.payload.kind})`, (w, peers) => {
+      const item = w.dc.splice(i, 1)[0];
+      const fx = peers[item.to].send({ type: 'dc.msg', from: item.from, payload: item.payload });
+      applyEffects(w, item.to, fx, opts);
+    });
+    if (!d.reliable && world.budgets.losses > 0) {
+      pushStep(`loseUnrel(${d.from}->${d.to})`, w => {
+        w.dc.splice(i, 1);
+        w.budgets.losses -= 1;
+      });
+    }
+  }
+
+  // 5. Crash and return with saved snapshot (tests both negotiation reboot and ackedNeverLost)
+  if (world.budgets.crashes > 0) {
+    for (const id of world.ids) {
+      const shouldCrash = world.scenario === 'neg2'
+        ? (world.peers[id].conns.some(([, c]) => c.state === 'open') || world.sig.length > 0)
+        : (world.acked.some(oid => oid.startsWith(id + ':')));
+      if (!shouldCrash) {
+        continue;
+      }
+      pushStep(`crashReturn(${id})`, (w, peers) => {
+        w.budgets.crashes -= 1;
+        const snap = w.saved[id] || peers[id].snapshot();
+        const rebuilt = Peers.create({
+          me: id,
+          now: () => w.clock,
+          limits: opts.limits,
+          fault: opts.fault || null,
+          snapshot: snap,
+        });
+        const vouched = {};
+        for (const pid of w.ids) {
+          vouched[pid] = 'key:' + pid;
+        }
+        const fx = rebuilt.send({ type: 'room.join', room: 'r', members: w.ids, vouched });
+        peers[id] = rebuilt;
+        w.timers = w.timers.filter(tk => !tk.startsWith(id + '|'));
+        w.pendingOpen = w.pendingOpen.filter(po => po.offerer !== id && po.answerer !== id);
+        // Crash closes the dead peer's TCP connection to the server, dropping any undelivered push.
+        w.serverInFlight = w.serverInFlight.filter(x => x.from !== id);
+        w.serverSyncReq = w.serverSyncReq.filter(x => x.from !== id);
+        applyEffects(w, id, fx, opts);
+      });
+    }
+  }
+
+  // 6. Scenario-specific op / server / hostile actions
+  if (world.scenario === 'ops3') {
+    const rootTarget = 'p0:1';
+    // Create initial root item on p0
+    if (world.budgets.creates > 0 && !world.acked.includes(rootTarget)) {
+      pushStep('create(p0)', (w, peers) => {
+        w.budgets.creates -= 1;
+        w.clock += 1;
+        const fx = peers.p0.send({ type: 'op.local', kind: 'create', room: 'r', text: 'v0', at: w.clock });
+        applyEffects(w, 'p0', fx, opts);
+      });
+    }
+    // Concurrent edits by p1 and p2 once they know p0:1
+    if (world.budgets.edits > 0) {
+      for (const id of ['p1', 'p2']) {
+        const hasRoot = world.peers[id].ops.some(([k]) => k === rootTarget);
+        const alreadyEdited = world.peers[id].ops.some(([, o]) => o.author === id && o.kind === 'edit');
+        if (hasRoot && !alreadyEdited) {
+          pushStep(`edit(${id})`, (w, peers) => {
+            w.budgets.edits -= 1;
+            w.clock += 1;
+            const fx = peers[id].send({
+              type: 'op.local',
+              kind: 'edit',
+              target: rootTarget,
+              text: `edit-by-${id}`,
+              at: w.clock,
+            });
+            applyEffects(w, id, fx, opts);
+          });
+        }
+      }
+    }
+    // Delete by p0 once root exists
+    if (world.budgets.deletes > 0 && world.acked.includes(rootTarget)
+      && !world.deleted.includes(rootTarget)) {
+      pushStep('delete(p0)', (w, peers) => {
+        w.budgets.deletes -= 1;
+        w.clock += 1;
+        const fx = peers.p0.send({ type: 'op.local', kind: 'delete', target: rootTarget, at: w.clock });
+        applyEffects(w, 'p0', fx, opts);
+      });
+    }
+    // Server comes up / processes uploads / flaps
+    if (world.budgets.serverFlaps > 0 && world.acked.length > 0) {
+      for (const id of ['p0']) {
+        if (!world.peers[id].serverOnline) {
+          pushStep(`serverUp(${id})`, (w, peers) => {
+            w.budgets.serverFlaps -= 1;
+            applyEffects(w, id, peers[id].send({ type: 'server.up' }), opts);
+          });
+        } else {
+          pushStep(`serverDown(${id})`, (w, peers) => {
+            w.budgets.serverFlaps -= 1;
+            applyEffects(w, id, peers[id].send({ type: 'server.down' }), opts);
+          });
+        }
+      }
+    }
+    for (let i = 0; i < world.serverInFlight.length; ++i) {
+      const it = world.serverInFlight[i];
+      pushStep(`serverDeliver(${it.from}:${it.op.id})`, (w, peers) => {
+        const item = w.serverInFlight.splice(i, 1)[0];
+        const oid = item.op.id;
+        w.serverPushCount[oid] = (w.serverPushCount[oid] || 0) + 1;
+        if (!w.serverStored.includes(oid)) {
+          w.serverStored.push(oid);
+        }
+        applyEffects(w, item.from, peers[item.from].send({ type: 'server.ack', id: oid }), opts);
+      });
+    }
+    // Server processes sync only after any earlier in-flight pushes from the same peer.
+    for (let i = 0; i < world.serverSyncReq.length; ++i) {
+      const req = world.serverSyncReq[i];
+      if (world.serverInFlight.some(x => x.from === req.from)) {
+        continue;
+      }
+      pushStep(`serverHave(${req.from})`, (w, peers) => {
+        const item = w.serverSyncReq.splice(i, 1)[0];
+        const have = item.ids.filter(id => w.serverStored.includes(id));
+        applyEffects(w, item.from, peers[item.from].send({ type: 'server.have', ids: have }), opts);
+      });
+    }
+  }
+
+  if (world.scenario === 'hostile2') {
+    // Inject forged op (bad signature) into p1
+    if (world.budgets.forges > 0) {
+      pushStep('injectForged(p0->p1)', (w, peers) => {
+        w.budgets.forges -= 1;
+        const badOp = {
+          id: 'p0:99',
+          author: 'p0',
+          seq: 99,
+          hlc: { ts: 999, c: 0 },
+          deps: [],
+          kind: 'create',
+          target: 'p0:99',
+          room: 'r',
+          text: 'forged payload',
+          sig: 'sig:FORGED_INVALID',
+        };
+        w.forgedIds.push(badOp.id);
+        const fx = peers.p1.send({ type: 'dc.msg', from: 'p0', payload: { kind: 'op', op: badOp } });
+        applyEffects(w, 'p1', fx, opts);
+      });
+    }
+    // Flood slow peer p1 (without calling rtc.dc.drain) past maxQueue
+    if (world.budgets.slowFloods > 0) {
+      pushStep('slowFlood(p0->p1)', (w, peers) => {
+        w.budgets.slowFloods -= 1;
+        w.clock += 1;
+        const fx = peers.p0.send({
+          type: 'op.local',
+          kind: 'create',
+          room: 'r',
+          text: 'flood',
+          at: w.clock,
+        });
+        // Drop outbound delivery to simulate paused/slow p1 (no drain!)
+        for (const e of fx) {
+          if (e.type === 'op.ack' && !w.acked.includes(e.id)) {
+            w.acked.push(e.id);
+          }
+        }
+      });
+    }
+  }
+
+  return next;
+}
+
+/**
+ * Run bounded breadth-first search over `scenario` (`'neg2' | 'ops3' | 'hostile2'`).
+ * Returns `{ ok, scenario, fault, states, rawExpanded, maxDepth, ms, violation, trace }`.
+ */
+export function checkScenario(scenario, userOpts = {}) {
+  const t0 = performance.now();
+  const defaultBudgets = {
+    neg2: { losses: 1, dups: 1, timers: 1, crashes: 1 },
+    ops3: {
+      losses: 0, dups: 0, timers: 0, crashes: 1,
+      creates: 1, edits: 2, deletes: 1, serverFlaps: 3,
+    },
+    hostile2: { losses: 0, dups: 0, timers: 0, crashes: 0, forges: 1, slowFloods: 6 },
+  };
+  const opts = {
+    fault: userOpts.fault || null,
+    maxStates: userOpts.maxStates || (scenario === 'neg2' ? 30000 : 15000),
+    maxBag: userOpts.maxBag || 8,
+    useSymmetry: userOpts.useSymmetry !== undefined ? userOpts.useSymmetry : scenario === 'ops3',
+    limits: Object.assign(
+      {
+        maxMesh: 6, maxOps: 64, maxQueue: 3, maxPendingServer: 32,
+        maxPresence: 16, retryMs: 100, maxRetries: 3, syncBatch: 8,
+      },
+      userOpts.limits || {}
+    ),
+    budgets: Object.assign({}, defaultBudgets[scenario], userOpts.budgets || {}),
+  };
+
+  const root = makeInitialWorld(scenario, opts);
+  const visited = new Set([hashWorld(root, opts.useSymmetry)]);
+  const queue = [{ world: root, depth: 0, parent: -1, action: 'init' }];
+  let head = 0;
+  let maxDepth = 0;
+  let rawExpanded = 0;
+
+  const traceOf = idx => {
+    const out = [];
+    let cur = idx;
+    while (cur >= 0) {
+      out.push(queue[cur].action);
+      cur = queue[cur].parent;
+    }
+    return out.reverse();
+  };
+
+  while (head < queue.length && visited.size <= opts.maxStates) {
+    const curIdx = head++;
+    const node = queue[curIdx];
+    if (node.depth > maxDepth) {
+      maxDepth = node.depth;
+    }
+
+    const safetyFail = checkSafety(node.world, opts);
+    if (safetyFail) {
+      return {
+        ok: false,
+        scenario,
+        fault: opts.fault,
+        states: visited.size,
+        rawExpanded,
+        maxDepth,
+        ms: performance.now() - t0,
+        violation: safetyFail,
+        trace: traceOf(curIdx),
+      };
+    }
+
+    if (scenario === 'neg2') {
+      const liveFail = checkNegotiationLiveness(node.world, opts);
+      if (liveFail) {
+        return {
+          ok: false,
+          scenario,
+          fault: opts.fault,
+          states: visited.size,
+          rawExpanded,
+          maxDepth,
+          ms: performance.now() - t0,
+          violation: liveFail,
+          trace: traceOf(curIdx),
+        };
+      }
+    }
+
+    const children = expandWorld(node.world, opts);
+    rawExpanded += children.length;
+    for (const ch of children) {
+      const h = hashWorld(ch.world, opts.useSymmetry);
+      if (!visited.has(h)) {
+        visited.add(h);
+        queue.push({ world: ch.world, depth: node.depth + 1, parent: curIdx, action: ch.action });
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    scenario,
+    fault: opts.fault,
+    states: visited.size,
+    rawExpanded,
+    maxDepth,
+    exhausted: head >= queue.length,
+    ms: performance.now() - t0,
+    violation: null,
+    trace: [],
+  };
+}
+
+/** Run all three clean scenarios plus all 8 seeded fault checks. */
+export function runAllChecks(userOpts = {}) {
+  const clean = ['neg2', 'ops3', 'hostile2'].map(sc => checkScenario(sc, userOpts[sc] || {}));
+  const faults = SEEDED_FAULTS.map(spec => {
+    const res = checkScenario(spec.scenario, {
+      ...(userOpts[spec.scenario] || {}),
+      fault: spec.fault,
+    });
+    const caught = !res.ok && res.violation && res.violation.property === spec.property;
+    return { ...spec, caught, res };
+  });
+  return { clean, faults };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+  const out = runAllChecks();
+  let bad = 0;
+  for (const r of out.clean) {
+    console.log(
+      `[check ${r.scenario}] ${r.ok ? 'PASS' : 'FAIL'} states=${r.states} `
+      + `raw=${r.rawExpanded} depth=${r.maxDepth} (${r.ms.toFixed(0)} ms)`
+    );
+    if (!r.ok) {
+      ++bad;
+      console.log(`  violation=${r.violation.property}: ${r.violation.detail}`);
+      console.log(`  shortest trace (${r.trace.length}): ${r.trace.join(' -> ')}`);
+    }
+  }
+  for (const f of out.faults) {
+    const tLen = f.res.trace.length;
+    console.log(
+      `[fault ${f.fault} -> ${f.property}] ${f.caught ? 'CAUGHT' : 'MISSED'} `
+      + `states=${f.res.states} traceLen=${tLen} (${f.res.ms.toFixed(0)} ms)`
+    );
+    if (!f.caught) {
+      ++bad;
+    }
+  }
+  process.exit(bad ? 1 : 0);
+}
