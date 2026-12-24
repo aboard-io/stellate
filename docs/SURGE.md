@@ -143,12 +143,16 @@ waves clean every step and corner where it falls, bent or not (`plainWave` in `s
 BEND on a table or a library wave is as it was. The chip waves (triangle AND saw) are raw on purpose. **Cost:** nothing
 on low notes; a high triangle now costs about what a saw does.
 
-### 8. Drift should wander: adapt
+### 8. Drift should wander: done
 
 **Surge.** Each unison voice has its own slow, smoothed random walk in pitch (`OscillatorDriftUnisonCharacter.h`).
 
-**Stellate.** AGE gives each operator one random offset a note, which then stays put, and SLOP varies the voice cards.
-**Adapt:** a slow wander for each unison voice. It is subtle, and best on long notes. **Cost:** very small.
+**Stellate, before.** The copies of a unison kept a fixed distance apart, so they beat in a pattern that came round. **Now**
+each copy goes to a new place every two seconds, smoothly (`wander` in `src/stellate88/VoiceCard.h`). CARDS sets how far: 10 cents
+each way at 100, and 1.5 at 15, where it starts. At CARDS 0 nothing moves.
+
+- A song still renders the same each time, because the walk follows the song's clock.
+- An instrument model's own copies, such as a string section's, do not take part.
 
 ### 9. Leave these
 
@@ -195,8 +199,7 @@ on low notes; a high triangle now costs about what a saw does.
 
 ## What to do next, in order
 
-1. **Drift that wanders** (8). Small.
-2. **Two filters with the drive between them** (6). Large.
+1. **Two filters with the drive between them** (6). Large.
 
 ## Licence
 
@@ -207,6 +210,6 @@ need credit, and could be a problem for an iPhone version.
 ## Check it
 
     cmake --build build --target s88edge && build/s88edge    # aliasing, sync, moving levels, SIMD against scalar
-    cmake --build build --target s88unison && build/s88unison # unison: loudness, sides, synced voices
+    cmake --build build --target s88unison && build/s88unison # unison: loudness, sides, synced voices, drift
 
-The polyphony, filter and drift findings came from a throwaway probe and from reading the code; no test holds them.
+The polyphony findings came from a throwaway probe; no test holds them.

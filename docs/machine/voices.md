@@ -68,7 +68,7 @@ When a voice or a slot is needed, the engine takes the least audible: released b
 - MONO plays one voice. Letting a key go returns to the last one still held, and an overlapping note does not restart the envelopes.
 - GLIDE is a time in ms, whatever the interval. WHEN is ALWAYS, LEGATO or SLIDE.
 - PAN is CENTRE, ALTERNATE, RANDOM or BY KEY, spread by WIDE.
-- CARDS (`slop`, 0 to 100, default 15) makes each voice slightly different, as separate circuit boards were. At 100 the tuning is up to 6 cents out with 4 more of slow drift, and envelope times vary by 15%. 0 is exact. See `VoiceCard.h`.
+- CARDS (`slop`, 0 to 100, default 15) makes each voice slightly different, as separate circuit boards were. At 100 the tuning is up to 6 cents out with 4 more of slow drift, and envelope times vary by 15%. Each copy of a unison also wanders on its own, up to 10 cents. 0 is exact. See `VoiceCard.h`.
 - ACCENT makes a marked note louder and gives it a shorter, stronger mod envelope and more resonance. Accents in a row build up.
 
 ### Envelopes

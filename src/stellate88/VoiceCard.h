@@ -3,6 +3,8 @@
 // the slot, never a random number), so a chord is a little alive and a song renders the same twice:
 //   tune    a static offset, up to +-6 cents
 //   drift   a slow wander of the pitch (two sines at 0.03..0.25 Hz on the song's clock), up to +-4 cents
+//   wander  each copy of a unison on a slow random walk of its own, up to +-10 cents (never the same way twice, so the
+//           beating of the copies never comes round; the song's clock again, so a song still renders the same)
 //   cut     the filter's cutoff, up to +-5 of 127 (about +-0.4 octave)
 //   res     the resonance, up to +-6 of 127
 //   env     every envelope's times, up to +-15%
@@ -17,6 +19,7 @@ namespace isd {
 
 struct VoiceCard {
     float tune = 0, cut = 0, res = 0, env = 0; // -1..1 each
+    uint64_t seed = 0;
     float rate1 = 0.1f, rate2 = 0.07f, ph1 = 0, ph2 = 0;
 
     static uint64_t mix(uint64_t x) { // splitmix64
@@ -37,6 +40,7 @@ struct VoiceCard {
         c.rate2 = 0.1f + next() * 0.15f;
         c.ph1 = next();
         c.ph2 = next();
+        c.seed = h;
         return c;
     }
     // a sine-like wave of the phase p (cycles), cheaply (a parabola per half: the drift needs no more)
@@ -49,6 +53,17 @@ struct VoiceCard {
         if (slop <= 0) return 0;
         const float d = 0.6f * wave(rate1 * t + ph1) + 0.4f * wave(rate2 * t + ph2);
         return slop * float(tune * 6 + d * 4) / 100;
+    }
+    // a unison copy's own wander at time t, as a ratio of pitch: a new place every two seconds, gone to smoothly
+    static constexpr float WANDER = 10;
+    double wander(double t, float slop, int copy) const {
+        if (slop <= 0) return 1;
+        const uint64_t own = mix(seed + uint64_t(copy));
+        const auto place = [own](int64_t i) { return float(double(mix(own + uint64_t(i)) >> 11) / double(1ull << 53)) * 2 - 1; };
+        const double at = t * 0.5 + double(own >> 11) / double(1ull << 53); // (each turns at its own moment)
+        const double whole = std::floor(at);
+        const float x = float(at - whole), a = place(int64_t(whole)), b = place(int64_t(whole) + 1);
+        return 1 + double(slop * WANDER * (a + (b - a) * (x * x * (3 - 2 * x)))) * 0.00057762265; // (2^(cents / 1200), which is this so near to 1)
     }
     float cutOffset(float slop) const { return slop * cut * 5; }
     float resOffset(float slop) const { return slop * res * 6; }

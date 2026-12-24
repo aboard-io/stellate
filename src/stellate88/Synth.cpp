@@ -1232,11 +1232,12 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         const double dStep = byRatio ? s.mDetStep.pow2(s88m::log2(double(o.chorus)) / (nu - 1)) : nu > 1 ? s.mDetStep.pow2((o.detune + det) * 2.0 / (nu - 1) / 1200) : 1;
         double dm = byRatio ? 1 : nu > 1 ? s.mDetLow.pow2(-(o.detune + det) / 1200) : 1;
         for (int u = 0; u < nu; ++u, dm *= dStep) {
-            inc[k][u] = opHz[k] * dm / sr;
-            b.umul[k][u] = dm;
+            const double wm = nu > 1 ? dm * v.card.wander((double(sampleClock - cardOrigin) + i) / sr, slop, k * 8 + u) : dm; // (each copy's own slow walk)
+            inc[k][u] = opHz[k] * wm / sr;
+            b.umul[k][u] = wm;
             maxInc = std::max(maxInc, inc[k][u]);
             if (o.type == OP_SAMPLE && smp[k] != nullptr) {
-                srate[k][u] = smp[k]->rate / sr * (o.keytrack ? opHz[k] / (440.0 * s.mSmpRoot.pow2((double(o.root < 0 ? smp[k]->root : smp[k]->root + rootShift) + double(smp[k]->tune) / 100 - 69) / 12)) : RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200)) * dm * s.vary;
+                srate[k][u] = smp[k]->rate / sr * (o.keytrack ? opHz[k] / (440.0 * s.mSmpRoot.pow2((double(o.root < 0 ? smp[k]->root : smp[k]->root + rootShift) + double(smp[k]->tune) / 100 - 69) / 12)) : RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200)) * wm * s.vary;
                 if (o.coarse != 0) srate[k][u] *= s88m::exp2(double(o.coarse) / 12); // COARSE (section 31)
             }
         }

@@ -17,10 +17,10 @@ constexpr int BL = 128;
 struct Out { std::vector<float> L, R; };
 std::string op(const std::string& type, const std::string& f) { return "{\"type\":\"" + type + "\",\"level\":40," + f + ",\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}"; }
 std::string copies(int n, int detune) { return ",\"unison\":" + std::to_string(n) + ",\"detune\":" + std::to_string(detune); }
-Out play(const std::string& ops, const std::vector<int>& notes, double secs, int width, bool simd = true) {
+Out play(const std::string& ops, const std::vector<int>& notes, double secs, int width, bool simd = true, int cards = 0) {
     Studio st;
     st.prepare(SR, BL);
-    st.setSong("{\"v\":4,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"width\":" + std::to_string(width) + ",\"ops\":["
+    st.setSong("{\"v\":4,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":" + std::to_string(cards) + ",\"width\":" + std::to_string(width) + ",\"ops\":["
         + ops + "]},\"patterns\":[{\"len\":16,\"notes\":[]}]}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}}");
     st.engine().setSimd(simd);
     std::vector<float> L(BL), R(BL);
@@ -97,10 +97,25 @@ int main() {
         std::printf("     a synced saw's loudness swings %.2f dB alone, %.2f with three copies\n", one, three);
         check(one < 0.5 && three > 1, "synced copies beat");
     }
+    // CARDS: two copies with no DETUNE, one a side, each on a slow walk of its own (the voice's own drift moves both)
+    for (const int cards : { 0, 15, 100 }) {
+        const double hz = 440 * std::pow(2, -9 / 12.0);
+        const Out o = play(op("OSC", "\"wave\":0" + copies(2, 0)), { 60 }, 24, 100, true, cards);
+        std::vector<double> d;
+        for (size_t at = 0; at + 48000 <= o.L.size(); at += 24000) {
+            const auto part = [&](const std::vector<float>& x) { return lean(std::vector<float>(x.begin() + long(at), x.begin() + long(at) + 48000), hz); };
+            d.push_back(part(o.R) - part(o.L));
+        }
+        const auto [lo, hi] = std::minmax_element(d.begin(), d.end());
+        double step = 0;
+        for (size_t i = 1; i < d.size(); ++i) step = std::max(step, std::fabs(d[i] - d[i - 1]));
+        std::printf("     CARDS %d: the copies %.1f to %.1f cents apart over 24 s, moving %.1f at most in half a second\n", cards, *lo, *hi, step);
+        check(cards == 0 ? *hi - *lo < 0.05 : *hi - *lo > cards * 0.08 && *hi - *lo < cards * 0.4 && step < cards * 0.11, "each copy wanders, slowly, as far as CARDS says");
+    }
     bool same = true;
     for (const char* f : { "\"wave\":2", "\"wave\":3,\"pw\":30", "\"wave\":13,\"pos\":70", "\"wave\":2,\"pan\":40" }) for (const int n : { 2, 3, 8 }) for (const int w : { 0, 45, 100 }) {
         const std::string ops = op("OSC", f + copies(n, 20)) + "," + op("TABLE", "\"table\":\"SAW\",\"pos\":40" + copies(n, 12));
-        const Out a = play(ops, { 40, 55, 71, 90, 97 }, 0.2, w, true), b = play(ops, { 40, 55, 71, 90, 97 }, 0.2, w, false);
+        const Out a = play(ops, { 40, 55, 71, 90, 97 }, 0.2, w, true, 60), b = play(ops, { 40, 55, 71, 90, 97 }, 0.2, w, false, 60);
         same = same && std::memcmp(a.L.data(), b.L.data(), a.L.size() * sizeof(float)) == 0 && std::memcmp(a.R.data(), b.R.data(), a.R.size() * sizeof(float)) == 0;
     }
     check(same, "the SIMD voices and the scalar reference, bit for bit");
