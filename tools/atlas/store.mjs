@@ -368,6 +368,8 @@ export function createSqliteStore(opts = {}) {
         at = ?, until = ?, payload_json = ?
       WHERE seq = ?
     `),
+    prune: db.prepare(`DELETE FROM events WHERE type IN ('live', 'doing', 'changed')
+      AND (at < ? OR seq <= (SELECT MAX(seq) FROM events) - 20000)`),
     maxSeq: db.prepare('SELECT COALESCE(MAX(seq), 0) AS s FROM events'),
     missedAll: db.prepare(
       'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?'
@@ -414,6 +416,9 @@ export function createSqliteStore(opts = {}) {
       'UPDATE proposals SET status = ?, reviews_json = ? WHERE id = ?'
     ),
   };
+  // what was done is kept for a month, and no more than the last 20,000 of it; notes and messages are kept
+  st.prune.run(Date.now() - 30 * 86400000);
+
 
   const fts = hasFts5 ? {
     insert: db.prepare('INSERT INTO messages_fts (msg_id, body) VALUES (?, ?)'),

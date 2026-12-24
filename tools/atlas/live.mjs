@@ -619,6 +619,17 @@ export function createLive(opts) {
   const wtWatchers = new Map();
   const dirtyWorktrees = new Set();
   const worktreeCache = new Map();
+  /** where each worktree left the main branch: `head main` -> commit */
+  const forks = new Map();
+  /** Only a worktree's own changes count: what main did since it left is not its work */
+  async function forkOf(wt, mainBranch) {
+    const main = (await execGit(['rev-parse', mainBranch], index.root)).trim(), key = (wt.head || '') + ' ' + main;
+    if (!forks.has(key)) {
+      if (forks.size > 200) forks.clear();
+      forks.set(key, (await execGit(['merge-base', 'HEAD', main], wt.path)).trim());
+    }
+    return forks.get(key);
+  }
 
   let tokenCache = [];
   let seqIdCounter = 0;
@@ -905,6 +916,7 @@ export function createLive(opts) {
   /** Record a durable event in the sequence log (unless ephemeral) and fan out to SSE + WS. */
   function broadcast(eventName, payload, meta = {}) {
     const ephemeral = eventName === 'presence'
+      || eventName === 'live' // (what is lit right now: it is not news later)
       || eventName === 'typing'
       || eventName === 'hello'
       || eventName === 'missed';
@@ -2246,7 +2258,8 @@ export function createLive(opts) {
         dirtyWorktrees.delete(wt.path);
         const branch = wt.branch || path.basename(wt.path) || 'detached';
         const isMain = branch === mainBranch;
-        const baseRef = isMain ? 'HEAD' : mainBranch;
+        let baseRef = 'HEAD';
+        if (!isMain) try { baseRef = await forkOf(wt, mainBranch) || 'HEAD'; } catch { /* no commit in common: what is not committed, then */ }
         const workerId = 'wt:' + cleanName(branch, MAX_NAME_LEN - 3);
 
         let numOut = '';
@@ -2312,7 +2325,8 @@ export function createLive(opts) {
             || prevEntry.mtimeMs !== entry.mtimeMs
             || prevEntry.added !== entry.added
             || prevEntry.deleted !== entry.deleted;
-          const isRecent = entry.mtimeMs === 0 || (tNow - entry.mtimeMs) <= RECENT_WORKTREE_MS;
+          // (when a file was deleted is not known: it is news only if it was seen to go)
+          const isRecent = entry.mtimeMs === 0 ? !!prev : (tNow - entry.mtimeMs) <= RECENT_WORKTREE_MS;
           if (!changedNow || !isRecent) {
             continue;
           }

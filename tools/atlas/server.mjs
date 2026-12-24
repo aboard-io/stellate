@@ -605,6 +605,11 @@ export function atlas(req, res) {
   if (!defaultInstance) defaultInstance = createAtlas();
   return defaultInstance.atlas(req, res);
 }
+/** the same, for a WebSocket: `server.on('upgrade', upgrade)` */
+export function upgrade(req, socket, head) {
+  if (!defaultInstance) defaultInstance = createAtlas();
+  defaultInstance.upgrade(req, socket, head);
+}
 
 /**
  * Start a standalone HTTP server, binding strictly to 127.0.0.1 unless `opts.host` is explicitly set.

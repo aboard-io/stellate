@@ -165,7 +165,8 @@ function bundle(state, view = {}, nameOf = id => id) {
     groups.set(key, mark);
     if (id === target) details.set(mark, { label: name(who), edit, point });
   }
-  const latest = quiet ? [] : recent(state.news);
+  // (a map has room for the newest: the list has the rest)
+  const latest = quiet ? [] : recent(state.news).slice(0, 80);
   for (const d of latest) {
     if (active(d, now)) add('doing', d.id, d.who, report(d, name(d.who), nameOf(d.id), now),
       d.verb === 'edit' ? d : undefined);
@@ -628,6 +629,16 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   unread(0);
   const versions = new Map();
+  const soon = new Map();
+  // News comes in bursts: one question for each burst, not one for each item
+  /** @param {string} part */
+  function later(part) {
+    if (soon.has(part)) return;
+    soon.set(part, setTimeout(() => {
+      soon.delete(part);
+      refresh(part);
+    }, 400));
+  }
   /** @param {string} part */
   async function refresh(part) {
     const token = {};
@@ -725,12 +736,12 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
         sync();
       },
       note: () => refresh('notes'),
-      people: () => refresh('people'),
+      people: () => later('people'),
       doing: () => {
-        refresh('news');
-        if (tab === 'Now' && !panel.hidden) refresh('unread');
+        later('news');
+        if (tab === 'Now' && !panel.hidden) later('unread');
       },
-      changed: () => refresh('unread'),
+      changed: () => later('unread'),
       proposal: () => refresh('unread'),
       review: () => refresh('unread'),
       message: messages,
