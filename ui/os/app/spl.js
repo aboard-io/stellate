@@ -53,7 +53,7 @@ const host = {
     const bad=C.checkArgs(id,values);
     return bad.length ? bad : notNumber(id,values);
   },
-  exec: (id, args) => C.exec(id, named(id, args), { confirmed: true }),
+  exec: (id, args, o) => C.exec(id, named(id, args), { confirmed: true, ...o }),
   whyNot: (id, args) => C.whyNot(id, named(id,args)),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},

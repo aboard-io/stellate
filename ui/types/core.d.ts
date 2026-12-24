@@ -357,6 +357,7 @@ interface UiState {
 }
 
 interface S88StateApi {
+  /** the state held as it is: call what comes back to put it back */ keep(): () => void;
   /** a default for every field */
   SHAPE: UiState;
   U: UiState;
@@ -911,7 +912,7 @@ interface S88NoteApi {
 }
 declare var S88Note: S88NoteApi;
 /** SPL, the Stellate Programming Language (53): a host gives it the commands and the song */
-interface SplHost { inspect?: SplCommandCheck; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** what the script is called, in an error's list of calls */ file?: string; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number; /** functions the host adds, any name the script makes itself going first */ natives?: Record<string, SplNative>; /** a function's first call in a run, by name (lib::name) */ touch?(name: string): void; /** an EXPECT was judged */ expected?(): void; /** undo, for EXPECT ... CHANGES */ past?: { mark(): number; back(to: number): void; forward(n: number): void } }
+interface SplHost { inspect?: SplCommandCheck; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; /** o: history false, for what nobody will undo */ exec(id: string, args: any, o?: { history?: boolean }): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** what the script is called, in an error's list of calls */ file?: string; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number; /** functions the host adds, any name the script makes itself going first */ natives?: Record<string, SplNative>; /** a function's first call in a run, by name (lib::name) */ touch?(name: string): void; /** an EXPECT was judged */ expected?(): void; /** undo, for EXPECT ... CHANGES */ past?: { mark(): number; back(to: number): void; forward(n: number): void } }
 interface SplResult { studio?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number; /** the calls an error came through, the innermost first */ stack?: string; frames?: { fn: string, file: string, line: number }[]; /** what an EXPECT wanted and got */ expect?: { want: string, got: string, note?: string }; /** a function of the run called, as call() does */ call?(f: any, args: any[]): any }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
 interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string; factory?: string; insert?: string; revision?: string }

@@ -58,7 +58,7 @@ function find() {
  * @param {Job[]} jobs @param {(r: any) => void} tell */
 async function run(jobs, tell) {
   const free = Math.max(2, cpus().length - 2 - Math.floor(loadavg()[0] / 3));
-  const hands = Math.min(num('jobs') || Math.min(12, free), jobs.length), queue = jobs.slice(), touched = new Set();
+  const hands = num('jobs') || Math.min(12, free), queue = jobs.slice(), touched = new Set();
   /** @type {Map<string, any>} */ const open = new Map(), done = [];
   const keyOf = (/** @type {Job} */ j) => j.file + '|' + j.test;
   for (const j of jobs) open.set(keyOf(j), { ...j, parts: 1, result: null });
@@ -100,6 +100,7 @@ async function run(jobs, tell) {
     while (true) {
       const job = queue.shift();
       if (!job) {
+        // (nothing to do now: a long table may still send its rest back)
         if (!busy) break;
         await new Promise(r => { waiting.push(() => r(null)); });
         continue;

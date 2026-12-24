@@ -47,6 +47,10 @@ async function offline(rate) {
   await H.ready;
   const T = global.window.S88SplTest, A = global.window.S88App;
   H.M.offline = offline;
+  // (an instrument is checked by the engine that will build it, as on the page: one that it refuses fails with the reason)
+  /** @type {Promise<any> | null} */ let checker = null;
+  H.replyOverride = (/** @type {string} */ cmd, /** @type {any[]} */ args) =>
+    cmd === 'builtCheck' ? (checker = checker || offline(48000)).then(e => e.call(cmd, ...args)) : undefined;
   if (A.ready) await A.ready();
   const env = A.splTestEnv();
   env.now = now;

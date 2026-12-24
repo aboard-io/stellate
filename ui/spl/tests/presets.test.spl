@@ -1,0 +1,9 @@
+# What holds for every preset: it loads onto a part it fits, and can be heard.
+
+test "the sound {name}" for name in presets("patch")
+  preset.load for="patch" name=name
+  let s = sound(1, [[0, "C3", 8]], 0.5)
+  expect s.broken is 0
+  expect s.silent is false
+  expect s.peak <= 1.2
+end

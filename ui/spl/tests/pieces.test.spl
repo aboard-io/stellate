@@ -1,0 +1,14 @@
+# What holds for the scripts that are read for what they make, not played: each one runs, and makes the thing its kind is
+# opened for.
+
+test "the piece {name} has all its bars" for name in ["maple-leaf-rag", "mazurka", "musette", "polonaise", "sarabande", "slip-jig", "wild-rider"]
+  let study = run_script("repertoire/" + name).made.study
+  expect len(study.name) > 0
+  expect len(study.bars) > 0
+  expect study.year between 1500 and 1930
+  # (every section it is played through in is written, and the sections are as long as the music)
+  for part in study.order
+    expect study.sections has part
+  end
+  expect sum(map(keys(study.sections), k => study.sections[k])) is len(study.bars)
+end

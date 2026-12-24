@@ -62,6 +62,14 @@ const U = window.S88State.U = fresh();
 /** @param {Record<string, any>} dst @param {Record<string, any>} src (any tree of the store's) */
 const into = (dst, src) => { for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k]; for (const [k, v] of Object.entries(src)) { if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) into(dst[k], v); else dst[k] = v; } };
 St.reset = () => into(U, fresh());
+// all of it as it is now, and a way to put it back (SPL's tests run on a state of their own: ui/os/app/spl-test.js)
+/** @param {any} v @returns {any} */
+const held = v => Array.isArray(v) ? v.map(held)
+  : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, held(x)])) : v;
+St.keep = () => {
+  const was = held(U);
+  return () => into(U, was);
+};
 // what has drifted from the shape: a field of another kind (null stands for 'not chosen' anywhere)
 St.check = () => {
   /** @type {string[]} */

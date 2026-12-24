@@ -316,22 +316,22 @@
     waits: !!waits,
   });
   /** @param {number} line @param {string} why @returns {never} */
-  const stop = (line, why) => { throw Object.assign(new Error(why), { line }); };
+  const stop = (line, why) => { throw Object.assign(new Error(why), { line, explicit: true }); };
   /** @param {number} l @param {any} from @param {any} to @param {string} any */
-  const reach = (l, from, to, any) => isNum(from) && isNum(to) && from <= to ? { any, from, to } : stop(l, 'ANY_' + any.toUpperCase() + ' WANTS TWO NUMBERS, THE SMALLER FIRST');
+  const reach = (l, from, to, any) => isNum(from) && isNum(to) && from <= to ? { any, from, to } : stop(l, 'any_' + any + ' wants two numbers, the smaller first');
   /** @param {number} l @param {any} n @param {number} most */
-  const upTo = (l, n, most) => n == null ? most : isNum(n) && n >= 0 && n <= 4096 ? Math.floor(n) : stop(l, 'AT MOST HOW MANY? 0 TO 4096');
+  const upTo = (l, n, most) => n == null ? most : isNum(n) && n >= 0 && n <= 4096 ? Math.floor(n) : stop(l, 'at most how many? 0 to 4096');
   /** @type {Record<string, SplNative>} */
   const MAKERS = {
     any_int: native('from to', (l, a, b) => reach(l, Math.ceil(a), Math.floor(b), 'int')),
     any_number: native('from to', (l, a, b) => reach(l, a, b, 'number')),
     any_pitch: native('', () => ({ any: 'pitch' })),
     any_flag: native('', () => ({ any: 'flag' })),
-    any_of: native('choices', (l, xs) => isList(xs) && xs.length ? { any: 'of', of: xs } : stop(l, 'ANY_OF WANTS A LIST WITH SOMETHING IN IT')),
+    any_of: native('choices', (l, xs) => isList(xs) && xs.length ? { any: 'of', of: xs } : stop(l, 'any_of wants a list with something in it')),
     any_list: native('of most=', (l, of, n) => ({ any: 'list', of, most: upTo(l, n, 12) })),
     any_text: native('most=', (l, n) => ({ any: 'text', most: upTo(l, n, 16) })),
     any_notes: native('most=', (l, n) => ({ any: 'notes', most: upTo(l, n, 12) })),
-    any_map: native('of', (l, of) => isMap(of) ? { any: 'map', of } : stop(l, 'ANY_MAP WANTS A MAP OF MAKERS')),
+    any_map: native('of', (l, of) => isMap(of) ? { any: 'map', of } : stop(l, 'any_map wants a map of makers')),
     any_made: native('of by', (l, of, by) => ({ any: 'made', of, by })),
   };
 
