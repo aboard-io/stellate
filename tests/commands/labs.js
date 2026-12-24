@@ -73,6 +73,12 @@ module.exports = (H, assert) => {
     await run('filmLab.open', { value: made.id }); assert.strictEqual(st().layers[0].length, 4); assert.strictEqual(st().print, made.id); assert.strictEqual(st().to, 3); assert(!C.can('filmLab.movie')); await run('filmLab.source', { strip: 'b', value: 'nowhere' }); assert(!C.can('filmLab.keep')); assert.strictEqual(F.prints().length, 1);
     S.screen('filmLab', null);
   };
+  T['labs: New School is patched by commands: six cables at most, each with a track, a signal and a socket that are there'] = async () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/examples/new-school.spl'), 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost); assert(r.ok, r.error); await H.tick(2);
+    const patch = () => M.song.film.scenes[0].objects[0].patch, plug = a => C.exec('newSchool.plug', { i: 0, id: 'ring', track: 0, signal: 'gate', port: 'scan', ...a }); assert.deepStrictEqual(patch().map(c => [c.track, c.signal, c.port, c.amount]), [[1, 'PITCH', 'SCALE', 80], [0, 'FALL', 'GLOW', 65], [1, 'LFO', 'TURN', -25]]);
+    for (const bad of [{ track: 99 }, { signal: 'SMELL' }, { port: 'RATE' }, { id: 'none' }, { i: 7 }]) assert.strictEqual(plug(bad), false, JSON.stringify(bad)); for (let k = 0; k < 3; ++k) plug({ id: 0 }); assert.strictEqual(patch().length, 6); assert.strictEqual(plug({}), false); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
+    await run('newSchool.unplug', { i: 0, id: 'ring', k: 0 }); assert.strictEqual(patch()[0].signal, 'FALL'); await run('newSchool.unplug', { i: 0, id: 'ring' }); assert.strictEqual(patch().length, 0); H.undo(); assert.strictEqual(patch().length, 5);
+  };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: filmLab is film-lab.spl)
     for (const id of S.all()) {

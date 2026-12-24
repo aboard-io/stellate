@@ -13,6 +13,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
 - `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.
 - `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.
+- `newSchool`: New School, cables from the notes of a track to a thing in the film.
 
 The undo of the song takes back each command.
 
@@ -71,6 +72,9 @@ Table: Commands on this page
 | [`glitchLab.setWipe`](#glitchlab-setwipe) | Makes the damage the change that the scene on strip b comes in with. |
 | [`glitchLab.sheet`](#glitchlab-sheet) | Prints the 64 frames as one PNG picture file, eight across. |
 | [`glitchLab.source`](#glitchlab-source) | Puts a picture on a strip of the Glitch Lab. |
+| [`newSchool.move`](#newschool-move) | Changes one cable: its track, its signal, its socket or its amount. |
+| [`newSchool.plug`](#newschool-plug) | Joins a signal of a track to a socket of a thing in the film. |
+| [`newSchool.unplug`](#newschool-unplug) | Takes one cable off a thing, or all of them. |
 | [`videotape.clear`](#videotape-clear) | Takes the Videotape Lab out of the song. |
 | [`videotape.keep`](#videotape-keep) | Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film. |
 | [`videotape.put`](#videotape-put) | Sets everything about the Videotape Lab at once. |
@@ -1329,6 +1333,105 @@ song.labs: added a map
 ```
 
 See also: [`glitchLab.set`](cmd-labs.md#glitchlab-set), [`glitchLab.keep`](cmd-labs.md#glitchlab-keep).
+
+## newSchool.move
+
+```text
+newSchool.move i=WHOLE id=ANY k=WHOLE [track=WHOLE] [signal=TEXT] [port=TEXT] [amount=WHOLE]
+```
+
+Changes one cable: its track, its signal, its socket or its amount.
+
+Table: Arguments of newSchool.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
+| `k` | whole number | Yes |  |  | The cable, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `signal` | string | No |  |  | `"GATE"`, `"PITCH"`, `"VELOCITY"`, `"FALL"` (the decay of a note) or `"LFO"` (a sine on the beat). |
+| `port` | string | No |  |  | `"GATE"`, `"SCALE"`, `"TURN"`, `"GLOW"`, `"SCAN"`, or `"RATE"` for the frame of a clip. |
+| `amount` | whole number | No |  |  | How much, -100 to 100. |
+
+Needs: a cable on the thing. Changes: the film.
+
+```spl alone
+let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0}
+song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 4, bg: "#050914", objects: [ring]}]}}]
+newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+newSchool.move i=0 id="ring" k=0 port="GLOW" amount=40
+```
+
+```result
+song.film: added a map
+```
+
+See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
+
+## newSchool.plug
+
+```text
+newSchool.plug i=WHOLE id=ANY track=WHOLE signal=TEXT port=TEXT [amount=WHOLE]
+```
+
+Joins a signal of a track to a socket of a thing in the film. The notes of the track then move the picture.
+
+Table: Arguments of newSchool.plug
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
+| `signal` | string | Yes |  |  | `"GATE"`, `"PITCH"`, `"VELOCITY"`, `"FALL"` (the decay of a note) or `"LFO"` (a sine on the beat). |
+| `port` | string | Yes |  |  | `"GATE"`, `"SCALE"`, `"TURN"`, `"GLOW"`, `"SCAN"`, or `"RATE"` for the frame of a clip. |
+| `amount` | whole number | No |  |  | How much, -100 to 100. |
+
+Needs: a thing in the film with fewer than six cables. Changes: the film.
+
+```spl alone
+let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0}
+song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 4, bg: "#050914", objects: [ring]}]}}]
+newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+```
+
+```result
+song.film: added a map
+```
+
+See also: [`newSchool.move`](cmd-labs.md#newschool-move), [`newSchool.unplug`](cmd-labs.md#newschool-unplug).
+
+## newSchool.unplug
+
+```text
+newSchool.unplug i=WHOLE id=ANY [k=WHOLE]
+```
+
+Takes one cable off a thing, or all of them.
+
+Table: Arguments of newSchool.unplug
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
+| `k` | whole number | No |  |  | The cable, counted from 0. Without it, all of them. |
+
+Needs: a cable on the thing. Changes: the film.
+
+```spl alone
+let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0}
+song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 4, bg: "#050914", objects: [ring]}]}}]
+newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+newSchool.unplug i=0 id="ring"
+```
+
+```result
+song.film: added a map
+```
+
+See also: [`newSchool.plug`](cmd-labs.md#newschool-plug).
 
 ## videotape.clear
 

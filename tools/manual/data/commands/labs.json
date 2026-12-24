@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -797,6 +797,56 @@
    "see": [
     "glitchLab.choose",
     "glitchLab.source"
+   ]
+  },
+  "newSchool.plug": {
+   "about": "Joins a signal of a track to a socket of a thing in the film. The notes of the track then move the picture.",
+   "args": {
+    "i": "The scene of the film, counted from 0.",
+    "id": "The thing in the scene: its id, or its place from the back, counted from 0.",
+    "track": "The track, counted from 0.",
+    "signal": "`\"GATE\"`, `\"PITCH\"`, `\"VELOCITY\"`, `\"FALL\"` (the decay of a note) or `\"LFO\"` (a sine on the beat).",
+    "port": "`\"GATE\"`, `\"SCALE\"`, `\"TURN\"`, `\"GLOW\"`, `\"SCAN\"`, or `\"RATE\"` for the frame of a clip.",
+    "amount": "How much, -100 to 100."
+   },
+   "needs": "a thing in the film with fewer than six cables",
+   "changes": "the film",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80",
+   "see": [
+    "newSchool.move",
+    "newSchool.unplug"
+   ]
+  },
+  "newSchool.move": {
+   "about": "Changes one cable: its track, its signal, its socket or its amount.",
+   "args": {
+    "i": "The scene of the film, counted from 0.",
+    "id": "The thing in the scene: its id, or its place from the back, counted from 0.",
+    "k": "The cable, counted from 0.",
+    "track": "The track, counted from 0.",
+    "signal": "`\"GATE\"`, `\"PITCH\"`, `\"VELOCITY\"`, `\"FALL\"` (the decay of a note) or `\"LFO\"` (a sine on the beat).",
+    "port": "`\"GATE\"`, `\"SCALE\"`, `\"TURN\"`, `\"GLOW\"`, `\"SCAN\"`, or `\"RATE\"` for the frame of a clip.",
+    "amount": "How much, -100 to 100."
+   },
+   "needs": "a cable on the thing",
+   "changes": "the film",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.move i=0 id=\"ring\" k=0 port=\"GLOW\" amount=40",
+   "see": [
+    "newSchool.plug"
+   ]
+  },
+  "newSchool.unplug": {
+   "about": "Takes one cable off a thing, or all of them.",
+   "args": {
+    "i": "The scene of the film, counted from 0.",
+    "id": "The thing in the scene: its id, or its place from the back, counted from 0.",
+    "k": "The cable, counted from 0. Without it, all of them."
+   },
+   "needs": "a cable on the thing",
+   "changes": "the film",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.unplug i=0 id=\"ring\"",
+   "see": [
+    "newSchool.plug"
    ]
   }
  }

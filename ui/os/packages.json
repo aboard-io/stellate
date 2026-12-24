@@ -109,6 +109,7 @@
     "S88DroneKinds", "S88DroneTunings",
     "S88DroneVoices",
     "S88WestDistributorDsp",
+    "S88NewSchool",
     "S88GenreDials",
     "S88GenreSpl",
     "S88S85",
@@ -146,6 +147,7 @@
     "drone-kinds.js",
     "drone-voices.js",
     "west-distributor-dsp.js",
+    "new-school.js",
     "stellate-85-voices.js"
    ]
   },
@@ -338,6 +340,7 @@
     "lab-west.js",
     "lab-videotape.js",
     "lab-optical.js",
+    "lab-newschool.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",
