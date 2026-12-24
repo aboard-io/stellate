@@ -182,7 +182,7 @@ function nameOf(s, t) {
   return (root.S88HostWindow && root.S88HostWindow.nameOn(t)) || (tr.patch && tr.patch.name) || '';
 }
 
-const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, soundOps, keepOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
+const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, soundOps, keepOps, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
 /** the library's kits of one drum machine (os/core/drum-machines.js) */
 S.machineKits = m => ((studio && studio.kits()) || []).filter(p => p.kit && (root.S88DrumMachines.of({ mode: 3, kit: p.kit }) || {}).id === m.id);
 root.S88SoundKinds = S;

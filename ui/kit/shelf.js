@@ -20,7 +20,8 @@ const TREE = [
   { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.scores', 'Scores', 'studyNotes']] },
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
     ['studios.sound', 'Building sounds', 'studioWest200'], ['studios.tape', 'Tape and grain', 'studioTape'], ['studios.mix', 'Mixing and parts', 'pMix']] },
-  { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest']] },
+  { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
+    ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.sketches', 'Old machines', 'pencil']] },
   { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [['effects.delay', 'Echo', 'fx:ECHO'], ['effects.space', 'Room and width', 'fx:HALL'], ['effects.modulation', 'Modulation', 'fx:ENSEMBLE'], ['effects.filter', 'Filter', 'fx:FILTER'],
     ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
@@ -33,11 +34,11 @@ const MORE = { id: 'more', name: 'More', icon: 'folder' };
 
 const lists = o => new Map(Object.entries(o).flatMap(([node, ids]) => ids.split(' ').map(id => /** @type {[string, string]} */ ([id, node]))));
 const STUDIO = lists({
-  'studios.play': 'lab:solar lab:life lab:gravity lab:garden lab:subway lab:bandstand lab:stellate-85 lab:drone lab:visuals studio:life-sequencer studio:gravity-arp studio:pendulum-clock studio:pocket-canvas studio:bandstand-live',
+  'studios.play': 'lab:solar lab:life lab:gravity lab:garden lab:subway lab:bandstand lab:stellate-85 lab:drone lab:visuals lab:film lab:glitch lab:graphical studio:life-sequencer studio:gravity-arp studio:pendulum-clock studio:pocket-canvas studio:bandstand-live',
   'studios.beats': 'studio:acid studio:acid-line studio:pulse studio:loss studio:drum-and-bass studio:breaks-resample studio:dj studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
-  'studios.tunes': 'studio:melody studio:harmony-lab studio:chord-compass studio:tonnetz-lattice studio:genres studio:genre-ears studio:sing-a-line studio:piano-pedals studio:horns',
-  'studios.sound': 'lab:synthbook studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast lab:west-distributor lab:model-d studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
-  'studios.tape': 'lab:racks studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
+  'studios.tunes': 'studio:melody studio:harmony-lab studio:chord-compass studio:tonnetz-lattice studio:genres studio:genre-ears studio:sing-a-line studio:piano-pedals studio:horns lab:chord-harp',
+  'studios.sound': 'lab:synthbook studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast lab:west-distributor lab:model-d lab:buchla-100 studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
+  'studios.tape': 'lab:racks lab:tape-table lab:tape-mountain lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
   'studios.mix': 'studio:mix studio:tool-echo-chamber studio:tool-plate sys:components',
 });
 const PICTURE = lists({
@@ -62,7 +63,7 @@ function place(it) {
     case 'custom_genre': return at('genres.yours');
     case 'genre': { const n = TRADITION.get(String((it.raw && it.raw.tradition) || '').toUpperCase()); return at(n ? 'genres.' + slug(n) : 'more'); }
     case 'eurorack': return at('racks.play');
-    case 'rack': return at(/^cabinet-/.test(it.id) ? 'racks.cabinet' : /^matrix-/.test(it.id) ? 'racks.matrix' : /^eurorack/.test(it.id) ? 'racks.eurorack' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
+    case 'rack': return at(/^(sb-|model-d)/.test(it.id) ? 'racks.sketches' : /^(hundred|fieldcase|field-case|orrery|quintet|silverfish|walnut)/.test(it.id) ? 'racks.' + /^[a-z]+/.exec(it.id.replace('-', ''))[0].replace(/^(hundred|fieldcase|orrery|quintet|silverfish|walnut).*/, '$1') : /^cabinet-/.test(it.id) ? 'racks.cabinet' : /^matrix-/.test(it.id) ? 'racks.matrix' : /^eurorack/.test(it.id) ? 'racks.eurorack' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
     case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
     case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
     case 'picture': return at(GALLERY[it.gallery] || PICTURE.get(it.id) || 'more');

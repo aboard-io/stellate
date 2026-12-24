@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- ONE ROOM: a studio, a lab, a rack or a course by its address (#studio:acid), inside the page that opened it (ui/surface.js enter).
+     It has no song and no engine of its own: they are the page's, borrowed, so what is played here is the song's sounds and what is
+     made here is a step in the song's undo. ui/room-host.js is what a room may ask of the page. -->
+<html lang="en" data-build="dev">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stellate</title>
+<style>html, body { height: 100%; margin: 0 } .wait { padding: 40px; font: 600 16px "Avenir Next", system-ui, sans-serif } #room { min-height: 100%; }</style>
+</head>
+<body>
+<div id="room"><p class="wait" role="status">Opening…</p></div>
+<script>
+(async () => {
+  const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
+  if (!up || !up.S88Surface) { location.replace('surface.html#' + encodeURIComponent(id) + '/in'); return; }
+  // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
+  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) window[k] = up[k];
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
+  const [page, man] = await Promise.all([fetch('index.html').then(r => r.text()), fetch('os/packages.json').then(r => r.json())]), have = new Set(man.packages.flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)));
+  for (const f of ['model.js', 'midi-io.js', 'web-backend.js', 'bridge.js', 'spl-ui.js', 'studio-offline.js', 'audition.js', 'sound-kinds.js']) have.add(f);
+  const css = [...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = m[1]; document.head.append(l); return new Promise(ok => { l.onload = l.onerror = ok; }); });
+  const files = [...page.match(/const CORE = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1].split('?')[0]).filter(f => !have.has(f));
+  await Promise.all([...css, ...files.concat('room-host.js').map(load)]);
+  await window.S88RoomHost.open(id, document.getElementById('room'), up);
+})().catch(e => { console.error(e); document.getElementById('room').textContent = 'This room did not open: ' + (e && e.message || e); });
+</script>
+</body>
+</html>

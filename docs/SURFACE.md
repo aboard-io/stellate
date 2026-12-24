@@ -1,7 +1,8 @@
 # The surface
 
 `ui/surface.html` is everything on one plane: the song, the path its sound takes, the library of sounds, the studios and the
-manual. Nothing opens and nothing is hidden. There is only near and far, and what is near says more. It plays and changes the
+manual. There is near and far, and what is near says more. It opens at the song, with the DAW page's drawer under it: a click
+puts a thing in the drawer, and a second click walks up to it. It plays and changes the
 same song as the DAW page (`docs/DAW.md`), with the same engine and the same undo.
 
 ## The plane
@@ -12,7 +13,7 @@ The signal runs from left to right, one row for each sound:
 
 A row is laid out from what its sound has: a layer for each source it uses, a card for each effect, pads for a kit. The stages
 stand in columns, so the same thing is above and below itself. Over the notes are the parts, the chords, the transitions, the
-feel, the tempo and the video. Below are the sounds, the studios and the manual.
+feel, the tempo and the video. Below are the library and the manual.
 
 ## Near and far
 
@@ -25,7 +26,22 @@ feel, the tempo and the video. Below are the sounds, the studios and the manual.
 
 "Every setting" is read from the song's schema (`ui/os/doc/schema.js`), so a setting added there is here too. A setting that
 does nothing for the kind of source is left out. A region of notes near enough is the DAW page's note editor, with its tools (docs/DAW.md). A chapter is its title, then
-its headings, then all of its words in columns. A studio is a card with a button that runs it where it stands.
+its headings, then all of its words in columns. 
+
+## The library
+
+Under the song is all there is: a district for each shelf (sounds, effects, parts, songs, genres, racks, studios, pictures,
+lessons, scripts, commands), a block for each family in it, a tile for each thing. Far away a block says its family's name. The
+**Library** button, or `/`, opens the finder: the same tree as a list, and a search over all of it. What is found is dark on the
+plane, and the rest fades, so a search also shows where things stand.
+
+Choosing a sound, an effect, a rack, a song or a genre plays it on an engine of its own (`ui/audition.js`), so the song is not
+touched. **Use on Pad** puts it on the chosen sound; a song opens, and a genre writes a new one. Each is one step of undo. In the
+list, the arrows move and play, and Enter uses. A studio or a rack is a room: **Open** walks into it, and Escape comes out.
+
+`ui/browse.js` joins the lists the app already has, and has none of its own. `ui/finder.js` is the list, `ui/surface-map.js` the
+plan of the plane, `ui/room.html` one room and `ui/room-host.js` what a room may ask of the page. The song, its commands and the
+engine are the page's, so what is made in a room is in the song.
 
 ## Like with like
 
@@ -56,7 +72,7 @@ The DAW page has the lines under each sound, and the waves too with **Rows, Wave
 | Walk up to something | Click it, or choose it and press F |
 | Go back out | Escape: the card, its district, the song, everything |
 | See everything | 0 |
-| Find anything by name | / |
+| Open the library and its search | / |
 
 So that nobody is lost: the names of the rows and stages stay at the edges, the small map shows where you are, the words at the
 bottom left say what you are looking at, and the address keeps the place (`surface.html#t3.filter`).

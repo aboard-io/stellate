@@ -453,6 +453,97 @@ const API = {
   getLibrarySource,
 };
 
+const clone = v => JSON.parse(JSON.stringify(v)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** a NEURON program (meta.n9SoundPresets) as a patch, on what BASE has besides its voices: { patch, vec } */
+async function programPatch(preset, base) {
+  const nextPatch = clone(base || M.patch({}));
+  nextPatch.name = String(preset.name || 'NEURON').slice(0, 24);
+  nextPatch.algo = 11;
+  nextPatch.filter = preset.filter != null ? preset.filter : 0;
+  nextPatch.cut = preset.cut != null ? preset.cut : 127;
+  nextPatch.res = preset.res != null ? preset.res : 0;
+  nextPatch.fenv = preset.fenv != null ? preset.fenv : 0;
+  nextPatch.drive = preset.drive != null ? preset.drive : 0;
+  if (preset.menv) nextPatch.menv = clone(preset.menv);
+  nextPatch.n9Input = [];
+  nextPatch.n9Mat = Array.isArray(preset.n9_mat) ? clone(preset.n9_mat) : [];
+  nextPatch.mod = Array.isArray(preset.mod) ? clone(preset.mod) : [];
+  if (Array.isArray(preset.lfo) && preset.lfo.length > 0) {
+    const baseLfo = Array.isArray(nextPatch.lfo) ? clone(nextPatch.lfo) : [];
+    for (let li = 0; li < preset.lfo.length; li++) {
+      const pl = preset.lfo[li];
+      if (!pl) continue;
+      const prev = baseLfo[li] || { shape: 0, rate: 50, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 };
+      baseLfo[li] = Object.assign({}, prev, {
+        shape: pl.shape != null ? clamp(Math.round(pl.shape), 0, 13) : prev.shape,
+        rate: pl.rate != null ? clamp(Number(pl.rate), 0, 127) : prev.rate,
+        div: pl.div != null ? clamp(Math.round(pl.div), 0, 20) : prev.div,
+        delay: pl.delay != null ? clamp(Number(pl.delay), 0, 10000) : prev.delay,
+        retrig: pl.retrig != null ? (pl.retrig ? 1 : 0) : prev.retrig,
+        uni: pl.uni != null ? (pl.uni ? 1 : 0) : prev.uni,
+        depth: pl.depth != null ? clamp(Number(pl.depth), 0, 100) : (prev.depth != null ? prev.depth : 100),
+      });
+    }
+    nextPatch.lfo = baseLfo;
+  }
+  nextPatch.ops = [];
+  const pv = Array.isArray(preset.voices) ? preset.voices : [];
+  for (let oi = 0; oi < 4; oi++) {
+    const vp = pv[oi];
+    if (!vp || !vp.on) {
+      nextPatch.ops.push({ type: 'OFF', level: 0, ratio: 3, fine: 0, coarse: 0, fixed: 0, hz: 440, pan: 0, env: { a: 4, d: 300, s: 80, r: 250 } });
+      continue;
+    }
+    const isPcm = vp.core === 9;
+    const coreA = isPcm ? 0 : clamp(Math.round(vp.core || 0), 0, 11);
+    const progA = clamp(Math.round(vp.prog || 0), 0, 182);
+    const instObj = await API.neural9Instrument(coreA, coreA, progA, progA);
+    if (instObj && Array.isArray(instObj.parts)) {
+      const ddNew = instObj.parts.find(pt => pt && pt.kind === 'ddsp');
+      if (ddNew) {
+        ddNew.set = Object.assign({}, ddNew.set || {}, {
+          coreA, coreB: coreA,
+          cubeIdx: vp.cube != null ? Math.round(vp.cube) : 0,
+          pcmA: isPcm ? (vp.pcm != null ? vp.pcm : 0) : -1,
+          pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
+        });
+      }
+    }
+    nextPatch.ops.push({
+      type: 'BUILT', inst: instObj,
+      level: vp.level != null ? vp.level : 100,
+      pan: vp.pan != null ? vp.pan : 0,
+      coarse: vp.semi != null ? vp.semi : 0,
+      fine: vp.fine != null ? vp.fine : 0,
+      fixed: vp.fixed ? 1 : 0,
+      hz: vp.hz != null ? vp.hz : 440,
+      ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50,
+      pos: 0,
+      posY: vp.matter != null ? vp.matter : 50,
+      posZ: vp.drive != null ? vp.drive : 64,
+      damp: vp.uni != null ? vp.uni : 50,
+      snap: vp.strike != null ? vp.strike : 0,
+      cons: vp.bright != null ? vp.bright : 58,
+      breath: vp.space != null ? vp.space : 40,
+      pw: 50, fb: 50,
+      env: vp.env ? clone(vp.env) : { a: 4, d: 500, s: 80, r: 300 },
+      ...(coreA === 7 ? {
+        voiceType: vp.vt != null ? vp.vt : 2,
+        style: vp.style != null ? vp.style : 0,
+        choir: vp.choir != null ? vp.choir : 4,
+        harmony: vp.harmony != null ? vp.harmony : 0,
+        effort: vp.effort != null ? vp.effort : 58,
+        diction: 72,
+        singRing: vp.ring != null ? vp.ring : 30,
+        growl: vp.growl != null ? vp.growl : 0,
+        legato: 50, vowel: 0, vibRate: 5.5,
+      } : {}),
+    });
+  }
+  return { patch: nextPatch, vec: [preset.vec_on ? 1 : 0, preset.vec_x != null ? preset.vec_x : 0, preset.vec_y != null ? preset.vec_y : 0, preset.vec_orbit || 0] };
+}
+API.programPatch = programPatch;
+
 root.S88SplBridge = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
