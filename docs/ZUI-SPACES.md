@@ -40,3 +40,10 @@ names from all through it, those most is written about first, and how many more 
 
 A date is kept as it was given. An event known only to its year is not put on the first of January: when days are shown it is in the foot of
 the page, under "Some time in 1789".
+
+## The timeline as a table of history
+
+- **The subjects stand side by side**, as in a printed one, under headings that are held at the top. There are only those that there were: Earth and life first, then science (tools), arts, settlements, and states and belief with writing. Where one comes to be, there is a new line of headings. A window too narrow for them has them under one another in each box, each with its name.
+- **Text is wrapped**, and is put in as many lines as there is room for. What is known only to its day stays in sight as long as the day does.
+- **Zooming in goes to what there is.** What is pointed at, or else what is near and has much in it, comes a little nearer to the hand with each step; from blank time one is led to the nearest event. Moving up and down is never touched.
+- **What an event is about** is told from its own words, and from the first sentence of its article (`tools/atlas/spaces/subjects.mjs`). On 300 events that another reader sorted, the two agreed on 223.

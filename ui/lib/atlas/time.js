@@ -1,36 +1,43 @@
 // @ts-check
 // A MAP WHOSE AXIS IS TIME (docs/ZUI-SPACES.md): what is seen, by which steps, and where each event is on
 // it. It draws nothing and knows no page.
-// Time runs down, so that names have the width of the window, and it alone is zoomed. One year is as long
-// as another, everywhere: a moment has one
+// Time runs down and it alone is zoomed. Across are the subjects, as in a printed table of history: Earth and
+// life when there was nothing else, and then arts, states and the rest, each from when it begins to be one. A
+// window too narrow for them has them under one another in each box. One year is as long as another, everywhere:
+// a moment has one
 // place for good. Events are named one by one where there is room, and where there is not they are gathered
 // by the calendar: "312 events, 1789 to
 // 1799", with the names of some. What is known only to its year is never put on a day: it is told beside
-// the days, as "some time in 1789". MIT
+// the days, as "some time in 1789". Zooming in goes to what there is, and not to the blank beside it. MIT
 (function (root) {
 'use strict';
 const W = typeof require === 'function' && typeof module !== 'undefined' ? require('./when.js')
   : /** @type {any} */ (root).S88AtlasWhen;
 
-/** @typedef {{ id: string, from: number, to: number, kind: string, text: string, title: string, weight:
+/** @typedef {{ id: string, from: number, to: number, about: string, text: string, title: string, weight:
  * number }} Moment */
-/** @typedef {{ from: number, to: number, n: number, kinds: number[], some: Moment[], rest: number }} Step */
+/** @typedef {{ from: number, to: number, n: number, counts: number[], mid: number, some: Moment[], rest: number, since?: number }} Step */
 /** @typedef {{ from: number, to: number }} Span */
-/** @typedef {{ m: Moment, x: number, y: number, w: number }} Row */
-/** @typedef {{ key: string, step: Step, y: number, h: number, head: string, rows: Row[], more: number }}
- * Box */
+/** @typedef {{ id: string, name: string, color: string, since: number, n: number }} Subject */
+/** An event where it is put, and in how many lines @typedef {{ m: Moment, x: number, y: number, w: number, h: number, lines: number, date: string }} Row */
+/** @typedef {{ id: string, x: number, y: number, w: number }} Label */
+/** @typedef {{ x: number, y: number, w: number, n: number }} More */
+/** @typedef {{ key: string, step: Step, y: number, h: number, top: number, head: string, rows: Row[], labels: Label[],
+ * mores: More[] }} Box */
+/** the headings of the columns, from a height in the window on @typedef {{ y: number, columns: Array<{ id: string, x: number, w: number }> }} Strip */
 
-const HEAD = 28, ROW = 24, PAD = 6, COLUMN = 300, LEAST = HEAD + 2 * ROW + PAD;
+const HEAD = 28, LINE = 17, GAP = 6, PAD = 6, COLUMN = 140, STRIP = 32, LABEL = 22, LEAST = HEAD + 5 * LINE + 2 * PAD;
 // (there is room before the first event, so that the heading held at the top does not cover it)
 const FIRST = -14.8e9, SHORTEST = 2 / 525600, TILE = 64, KEPT = 240;
 /** the places to go to at once. The last moment is given by the page: it is now */
-const AGES = /** @type {Array<{ id: string, name: string, from: number, to: number }>} */ ([
+const AGES = /** @type {Array<{ id: string, name: string, from: number, to: number, ago?: number }>} */ ([
   { id: 'all', name: 'All time', from: FIRST, to: 0 },
     { id: 'life', name: 'Animals and plants', from: -6e8, to: 0 },
     { id: 'people', name: 'People', from: -3e6, to: 0 },
   { id: 'writing', name: 'Since writing', from: -2999, to: 0 },
     { id: 'modern', name: 'Since 1500', from: 1500, to: 0 },
-    { id: 'century', name: 'The last 100 years', from: -100, to: 0 },
+    { id: 'century', name: 'The last 100 years', from: 0, to: 0, ago: 100 },
+    { id: 'now', name: 'Now', from: 0, to: 0, ago: 1 },
 ]);
 const clamp = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) =>
   Math.max(a, Math.min(b, x));
@@ -60,7 +67,8 @@ function ticks(v, h, type = 1) {
   for (let n = 0; n < 80 && t <= v.to; ++n) {
     const y = (t - v.from) * scale, next = W.next(t, u), after = (next - v.from) * scale;
     // (what is above the window is told at its top, until the next label comes there)
-    if (y < 0 && after > 24 * type) out.push({ y: 0, text: W.label(t, u, true), held: true, t });
+    if (t < FIRST) { /* nothing was */ }
+    else if (y < 0 && after > 24 * type) out.push({ y: 0, text: W.label(t, u, true), held: true, t });
     else if (y >= 0) out.push({ y, text: out.length ? W.label(t, u) : W.label(t, u, true), held: false, t });
     if (!(next > t)) break;
     t = next;
@@ -68,35 +76,110 @@ function ticks(v, h, type = 1) {
   return out;
 }
 
-/** The names in a step's box, in time order: each at its own moment when they fit under one another,
- * otherwise in columns, and when there are
- * too many for that the ones most is written about, and how many more there are
- * @param {Step} s @param {number} h @param {number} w @param {number} [type] @param {string} [chosen]
- * @returns {{ rows: Row[], more: number }} */
-function fill(s, h, w, type = 1, chosen = '') {
-  const head = s.n > 1 ? HEAD * type : 0, row = ROW * type,
-    room = Math.max(1, Math.floor((h - head - PAD) / row)),
-    cols = Math.max(1, Math.floor(w / (COLUMN * type)));
-  if (s.n === s.some.length && s.n <= room) {
-    const scale = h / (s.to - s.from), last = h - PAD / 2;
-    let y = head;
-    return { more: 0, rows: s.some.map((m, i) => {
-      y = clamp((m.from - s.from) * scale, y, last - (s.n - i) * row);
-      const at = y;
-      y += row;
-      return { m, x: 0, y: at, w };
-    }) };
+/** Which subjects stand side by side, and which must share a column because the window is narrow @param {Subject[]} all
+ * @param {number} width @param {number} [type] @returns {Array<{ x: number, w: number, ids: string[] }>} */
+function columns(all, width, type = 1) {
+  const n = Math.min(all.length, Math.max(1, Math.floor(width / (COLUMN * type)))), w = width / Math.max(1, n);
+  return Array.from({ length: n }, (_, i) => ({ x: i * w, w,
+    ids: all.slice(Math.round(i * all.length / n), Math.round((i + 1) * all.length / n)).map(s => s.id) }));
+}
+
+/** How many lines a text takes, broken at its spaces @param {string} text @param {number} w @param {(t: string) => number} measure */
+function linesOf(text, w, measure) {
+  const space = measure(' ');
+  let n = 1, x = 0;
+  for (const word of text.split(' ')) {
+    const wide = measure(word);
+    if (x && x + space + wide > w) {
+      ++n;
+      x = 0;
+    }
+    x += (x ? space : 0) + wide;
+    while (x > w && w > 0) {
+      ++n;
+      x -= w;
+    }
   }
-  const cap = room * cols, whole = s.n === s.some.length && s.n <= cap;
-  let l = s.some;
-  if (!whole) {
-    const keep = new Set([...l].sort((a, b) => (b.id === chosen ? 1 : 0) - (a.id === chosen ? 1 : 0) ||
-      b.weight - a.weight).slice(0, Math.max(1, cap - (cap > 1 ? 1 : 0))));
-    l = l.filter(m => keep.has(m));
+  return n;
+}
+
+/** What is in one column of a step's box. Where there is room each event is beside its own moment. Where there is not, the ones
+ * most is written about, and how many more there are. What is known only to a day, or a year, was all through that time: it
+ * stays in sight as long as the day does.
+ * @param {{ step: Step, groups: Array<{ id: string, n: number, l: Moment[] }>, x: number, w: number, top: number, h: number,
+ *   seen: number, type: number, labels: boolean, measure: (t: string) => number, chosen: string }} q
+ * seen: how far down in the box what is in sight begins. top: how far its headings reach
+ * @returns {{ rows: Row[], labels: Label[], mores: More[] }} */
+function cell(q) {
+  // (what is held over the box takes its room: what is in it is set below that, and no line is cut through)
+  const { step: s, type: u, w } = q, line = LINE * u, begin = Math.min(Math.max(q.top, q.seen), Math.max(q.top, q.h - 2 * LINE * u)), room = q.h - begin - PAD * u, k = q.h / (s.to - s.from);
+  const groups = q.groups.filter(g => g.n), total = groups.reduce((a, g) => a + g.n, 0);
+  /** @type {{ rows: Row[], labels: Label[], mores: More[] }} */ const out = { rows: [], labels: [], mores: [] };
+  if (!groups.length) return out;
+  const row = (/** @type {Moment} */ m, /** @type {number} */ most) => {
+    const date = dated(m, s), n = Math.min(most, linesOf((date ? date + '  ' : '') + m.text, w - 20 * u, q.measure));
+    return { m, x: q.x, y: 0, w, h: n * line + GAP * u, lines: n, date };
+  };
+  const label = q.labels ? LABEL * u : 0;
+  const whole = groups.map(g => g.l.map(m => row(m, 8))),
+    tall = whole.reduce((a, l) => a + label + l.reduce((b, r) => b + r.h, 0), 0), named = groups.reduce((a, g) => a + g.l.length, 0);
+  if (tall + (named < total ? line : 0) <= q.h - q.top - PAD * u) {
+    let y = q.top, left = tall;
+    groups.forEach((g, i) => {
+      if (label) {
+        out.labels.push({ id: g.id, x: q.x, y, w });
+        y += label;
+        left -= label;
+      }
+      for (const r of whole[i]) {
+        if (!label) {
+          const from = (r.m.from - s.from) * k, to = (r.m.to - s.from) * k;
+          y = clamp(Math.max(from, Math.min(q.seen, to - r.h)), y, Math.max(y, q.h - left - PAD * u));
+        }
+        if (y >= Math.min(q.seen, q.top + tall) - 1) out.rows.push({ ...r, y });
+        y += r.h;
+        left -= r.h;
+      }
+    });
+    if (named < total) out.mores.push({ x: q.x, y, w, n: total - named });
+    return out;
   }
-  const used = Math.min(cols, Math.max(1, Math.ceil((l.length + (whole ? 0 : 1)) / room))), wide = w / used;
-  return { more: s.n - l.length,
-    rows: l.map((m, i) => ({ m, x: Math.floor(i / room) * wide, y: head + (i % room) * row, w: wide })) };
+  // (of every subject the first before the second of any)
+  const queue = groups.map(g => g.l.slice().sort((a, b) => (b.id === q.chosen ? 1 : 0) - (a.id === q.chosen ? 1 : 0) || b.weight - a.weight)),
+    kept = groups.map(() => /** @type {Row[]} */ ([]));
+  let used = line, n = 0;
+  // (and those with the most in them before the others, when there is no room for each)
+  const order = groups.map((_, i) => i).sort((a, b) => groups[b].n - groups[a].n);
+  for (let turn = 0, more = true; more; ++turn) {
+    more = false;
+    order.forEach(i => {
+      const m = queue[i][turn];
+      if (!m) return;
+      for (const most of [4, 2]) {
+        const r = row(m, most), cost = r.h + (kept[i].length ? 0 : label);
+        if (used + cost > room) continue;
+        kept[i].push(r);
+        used += cost;
+        ++n;
+        more = true;
+        break;
+      }
+    });
+  }
+  let y = begin;
+  groups.forEach((g, i) => {
+    if (!kept[i].length) return;
+    if (label) {
+      out.labels.push({ id: g.id, x: q.x, y, w });
+      y += label;
+    }
+    for (const r of kept[i].sort((a, b) => a.m.from - b.m.from || a.m.to - b.m.to)) {
+      out.rows.push({ ...r, y });
+      y += r.h;
+    }
+  });
+  if (n < total && room >= line) out.mores.push({ x: q.x, y, w, n: total - n });
+  return out;
 }
 
 /** The step that now is in has only begun, and can be too short to say what is in it: then it is told with
@@ -106,10 +189,12 @@ function short(l, now, least) {
   const b = l[l.length - 1], a = l[l.length - 2];
   if (!b || b.to <= now) return l;
   const end = { ...b, to: now };
-  if (!a || now - b.from >= least || b.from - a.to > least) return [...l.slice(0, -1), end];
-  const some = [...a.some, ...b.some], n = a.n + b.n;
+  if (now - b.from >= least) return [...l.slice(0, -1), end];
+  // (with nothing before it, it takes of the blank what room it needs. Its heading says what it is of)
+  if (!a || b.from - a.to > least) return [...l.slice(0, -1), { ...end, from: now - least, since: b.from }];
+  const some = [...a.some, ...b.some], n = a.n + b.n, mid = a.n > b.n ? a.mid : b.mid;
   return [...l.slice(0, -2),
-    { from: a.from, to: now, n, kinds: a.kinds.map((x, i) => x + b.kinds[i]), some, rest: n - some.length }];
+    { from: a.from, to: now, n, mid, counts: a.counts.map((x, i) => x + b.counts[i]), some, rest: n - some.length }];
 }
 
 /** The date of an event, without what the heading over it has said already @param {Moment} m @param {Step}
@@ -122,7 +207,7 @@ function dated(m, s) {
 
 /** what is said of a step @param {Step} s */
 const heading = s =>
-  `${s.n.toLocaleString('en')} ${s.n === 1 ? 'event' : 'events'}, ${W.span(s.from, s.to)}`;
+  `${s.n.toLocaleString('en')} ${s.n === 1 ? 'event' : 'events'}, ${W.span(s.since ?? s.from, s.to)}`;
 /** a span to see an event in, with what was near it: the shorter it was, the closer @param {Span} m
  * @returns {Span} */
 function around(m) {
@@ -139,7 +224,7 @@ const obj = (/** @type {Record<string, any>} */ properties, /** @type {string[]}
 const COMMANDS = [
   { id: 'time.home', doc: 'Shows all of time', keys: ['0', 'Home'], input: obj({}),
     does: m => m.go(m.age('all')) },
-  { id: 'time.closer', doc: 'Zooms in, at a height in the window or in its middle', keys: ['+', '='],
+  { id: 'time.closer', doc: 'Zooms in, at a height in the window or in its middle, towards what there is', keys: ['+', '='],
     input: obj({ at: { type: 'number' }, by: { type: 'number', minimum: 1.01, maximum: 100 } }),
     does: (m, a) => m.zoom(a.by || 2.5, a.at, true) },
   { id: 'time.farther', doc: 'Zooms out', keys: ['-', '_'],
@@ -165,7 +250,7 @@ const COMMANDS = [
     input: obj({ id: { type: 'string' } }, ['id']), does: (m, a) => m.choose(a.id) },
   { id: 'time.open', doc: 'Opens the article of the event that is chosen', keys: ['Enter'],
     input: obj({ id: { type: 'string' } }), does: (m, a) => m.open(a.id) },
-  { id: 'time.like', doc: 'Shows one kind of event alone, or all of them again',
+  { id: 'time.like', doc: 'Shows one subject alone, or all of them again',
     input: obj({ like: { type: 'string', maxLength: 40 } }, ['like']), does: (m, a) => m.like(a.like) },
   { id: 'time.type', doc: 'Sets the size of the type, 1 being as it was drawn',
     input: obj({ size: { type: 'number', minimum: 1, maximum: 2 } }, ['size']),
@@ -175,7 +260,7 @@ const COMMANDS = [
 ];
 
 /** @param {{ ask: (what: string, q: Record<string, string | number>) => Promise<any>, now?: number,
- * height?: number, width?: number, changed?: () => void,
+ * height?: number, width?: number, subjects?: Subject[], measure?: (t: string) => number, changed?: () => void,
  *   say?: (words: string) => void, opened?: (id: string) => void, still?: () => boolean, clock?: () =>
  * number }} o */
 function create(o) {
@@ -183,6 +268,8 @@ function create(o) {
     changed = () => { if (o.changed) o.changed(); }, say = o.say || (() => {});
   /** @type {Span} */ let v = { from: FIRST, to: now };
   let height = o.height || 800, width = o.width || 1000, like = '', type = 1;
+  /** @type {Subject[]} */ let subjects = o.subjects || [];
+  const measure = (/** @type {string} */ t) => (o.measure ? o.measure(t) : t.length * 6.4) * type;
   /** @type {Moment | null} */ let chosen = null;
   /** @type {{ from: Span, to: Span, t0: number, ms: number, done: (r: boolean) => void } | null} */
   let way = null;
@@ -206,7 +293,7 @@ function create(o) {
   };
   const scale = () => height / (v.to - v.from);
   const age = (/** @type {string} */ id) => { const a = AGES.find(x => x.id === id) || AGES[0];
-    return { from: a.id === 'century' ? now - 100 : a.from, to: now }; };
+    return { from: a.ago ? now - a.ago : a.from, to: now }; };
 
   /** the parts of the axis that are asked for at once, for a unit @param {any} u */
   const wanted = u => {
@@ -215,9 +302,11 @@ function create(o) {
       k * wide < v.to; ++k) out.push({ key: `${u.id}|${k}|${like}`, from: k * wide, to: (k + 1) * wide });
     return out;
   };
+  /** (a box in which subjects are under one another is a taller one) */
+  const unit = () => unitFor(scale(), type * (columns(about(v.to), width, type).length < about(v.to).length ? 1.8 : 1));
   /** what is seen now, by the unit that fits it, or by the last one while that is on its way */
   function see() {
-    const u = unitFor(scale(), type), want = wanted(u);
+    const u = unit(), want = wanted(u);
     let whole = true;
     for (const w of want) {
       const had = tiles.get(w.key);
@@ -239,16 +328,40 @@ function create(o) {
     if (whole) last = { unit: u, steps: want.flatMap(w => /** @type {any} */ (tiles.get(w.key)).steps) };
     return { unit: last.unit, steps: last.steps.filter(s => s.to > v.from && s.from < v.to), whole };
   }
+  /** the subjects there are by a moment @param {number} t */
+  const about = t => subjects.filter(q => like ? q.id === like : q.since < t);
   /** everything there is to draw, in pixels of the window @param {number} [left] the width of the axis */
   function picture(left = 0) {
-    const q = see(), k = scale();
-    /** @type {Box[]} */ const boxes = short(q.steps, now, LEAST * type / k).map(s => {
-      const y = (s.from - v.from) * k, h = (s.to - s.from) * k,
-        f = fill(s, h, width - left, type, chosen ? chosen.id : '');
-      return { key: String(s.from), step: s, y, h, head: s.n > 1 ? heading(s) : '', rows: f.rows,
-        more: f.more };
+    const q = see(), k = scale(), across = width - left, head = (/** @type {Step} */ s) => s.n > 1 ? HEAD * type : 0;
+    /** @type {Strip[]} */ const strips = [];
+    const steps = short(q.steps, now, LEAST * type / k), at = (/** @type {Step} */ s) => (s.from - v.from) * k;
+    // (columns of one subject each have their headings over all the boxes; where the subjects change there is a new line of headings)
+    let of = steps.length && at(steps[0]) <= 0 ? about(steps[0].to) : about(v.from);
+    const strip = (/** @type {number} */ y) => {
+      const l = columns(of, across, type);
+      if (l.length === of.length && of.length) strips.push({ y, columns: l.map(c => ({ id: c.ids[0], x: c.x, w: c.w })) });
+      return l;
+    };
+    let l = strip(0);
+    /** @type {Box[]} */ const boxes = steps.map(s => {
+      const y = at(s), h = (s.to - s.from) * k, now1 = about(s.to), fresh = now1.length !== of.length;
+      if (fresh) {
+        of = now1;
+        l = strip(y);
+      }
+      const labels = l.length < of.length, over = labels ? 0 : STRIP * type,
+        top = Math.max(fresh ? over : 0, over - y, 0), inner = (fresh ? over : 0) + head(s) + 2 * type,
+        cells = l.map(c => cell({ step: s, x: c.x, w: c.w, top: inner, h, type, labels, measure, chosen: chosen ? chosen.id : '',
+          seen: top + head(s) + 2 * type,
+          groups: c.ids.map(id => ({ id, n: s.counts[subjects.findIndex(b => b.id === id)] || 0, l: s.some.filter(m => m.about === id) })) }));
+      return { key: String(s.from), step: s, y, h, head: s.n > 1 ? heading(s) : '',
+        // (a heading is held under the headings of the columns while what it is of goes by)
+        top: Math.min(top, Math.max(0, h - 4 - HEAD * type)), rows: cells.flatMap(c => c.rows), labels: cells.flatMap(c => c.labels), mores: cells.flatMap(c => c.mores) };
     });
-    return { boxes, ticks: ticks(v, height, type), unit: q.unit, whole: q.whole,
+    if (strips.length > 1 && strips[0].y === 0) strips[0].y = Math.min(0, strips[1].y - STRIP * type);
+    const nowAt = (now - v.from) * k, marks = ticks(v, height, type);
+    return { boxes, strips, unit: q.unit, whole: q.whole, now: nowAt <= height ? nowAt : null,
+      ticks: nowAt <= height ? marks.filter(t => t.held || Math.abs(t.y - nowAt) > 20 * type) : marks,
       title: W.span(Math.max(v.from, -13.8e9), Math.min(v.to, now)) };
   }
   /** what holds what is seen, the widest first: 1700 to 1799, 1789, July 1789 */
@@ -293,11 +406,65 @@ function create(o) {
     done(true);
     return false;
   }
-  /** @param {number} by @param {number} [at] a height in the window @param {boolean} [slowly] */
-  function zoom(by, at = height / 2, slowly = false) {
+  // ---- WHAT ONE IS ZOOMING TO. Nearly all of time is blank, and a hand on a wheel is never quite at the place that is meant. So what a
+  // person zooms to is taken to be something that is there: what is pointed at, or else what is near and has much in it. With each
+  // step in it comes a little nearer to the hand. Moving up and down is never touched: who wants to look at nothing can
+  /** @type {{ t: number, m: Moment | null, when: number } | null} */ let meant = null;
+  /** the events next to blank time, on both sides @type {{ key: string, before: Moment | null, after: Moment | null } | null} */ let beside = null;
+  /** @param {number} at @param {string} id what is pointed at @param {Span} base @returns {number | null} the moment that is meant */
+  function aim(at, id, base) {
+    const k = height / (base.to - base.from), t = base.from + at / k, t0 = clock(), long = base.to - base.from,
+      yOf = (/** @type {number} */ x) => (x - base.from) * k;
+    // (known to the year, it was all through the year: it is where the hand is)
+    const near = (/** @type {Moment} */ m) => clamp(t, m.from, Math.max(m.from, Math.min(m.to, now)));
+    const q = picture(), rows = q.boxes.flatMap(b => b.step.some), kept = meant && t0 - meant.when < 450 ? meant : null;
+    const on = kept && kept.m || rows.find(m => m.id === id);
+    if (on && on.to - on.from < long / 2) {
+      meant = { t: near(on), m: on, when: t0 };
+      return meant.t;
+    }
+    let best = null, most = 0;
+    const could = (/** @type {number} */ x, /** @type {number} */ n) => {
+      const y = yOf(x);
+      if (y < 0 || y > height) return;
+      const good1 = Math.log2(1 + n) * Math.exp(-Math.abs(y - at) / (height * 0.2)) * (kept && Math.abs(yOf(kept.t) - y) < 12 ? 1.6 : 1);
+      if (good1 > most) {
+        most = good1;
+        best = x;
+      }
+    };
+    for (const m of rows) could(near(m), 1);
+    for (const b of q.boxes) if (b.step.n > 1) could(b.step.mid, b.step.n);
+    // (now has a line of its own, which can be pointed at)
+    if (Math.abs(yOf(now) - at) < 14) could(now, 1e6);
+    if (best == null) {
+      const l = beside ? [beside.before, beside.after].flatMap(m => m ? [near(m)] : []) : [];
+      best = l.sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0] ?? null;
+    }
+    meant = best == null ? null : { t: best, m: null, when: t0 };
+    return best;
+  }
+  /** in blank time, what is on either side of it is asked for, so that one can be led there */
+  function besides() {
+    const q = see(), t = (v.from + v.to) / 2;
+    if (!q.whole || q.steps.length || !q.unit) return Promise.resolve();
+    const key = q.unit.id + like, is = beside;
+    if (is && is.key === key && (!is.before || is.before.from < v.from) && (!is.after || is.after.from > v.to)) return Promise.resolve();
+    /** @type {any} */ const b = beside = { key, before: null, after: null }, ask = (/** @type {number} */ back) =>
+      o.ask('near', { at: t, back, like, within: q.unit.years * 1.03 }).then(m => { b[back ? 'before' : 'after'] = m && m.id ? m : null; }, () => { beside = null; });
+    return Promise.all([ask(1), ask(0)]);
+  }
+  /** @param {number} by @param {number} [at] a height in the window @param {boolean} [slowly] @param {string} [on] the event that is pointed at */
+  function zoom(by, at = height / 2, slowly = false, on = '') {
     const base = slowly && way ? way.to : v, long = clamp((base.to - base.from) / by, shortest(base.from), longest()),
-      t = base.from + (base.to - base.from) * at / height, from = t - long * at / height,
-      to = { from, to: from + long };
+      k = height / (base.to - base.from), goal = by > 1 ? aim(at, on, base) : null;
+    let t = base.from + at / k, y = at;
+    if (goal != null) {
+      const off = (goal - base.from) * k - at, far = goal < base.from || goal > base.to;
+      t = goal;
+      y = at + off * by ** (far ? -1 : -0.5);
+    }
+    const from = t - long * y / height, to = { from, to: from + long };
     if (slowly) return go(to, true);
     stop();
     set(to);
@@ -355,7 +522,8 @@ function create(o) {
     get view() { return { ...v }; }, get height() { return height; }, get width() { return width; },
       get chosen() { return chosen; }, get liked() { return like; }, get size() { return type; },
     get moving() { return !!way; }, get canBack() { return past.length > 0; }, AGES, commands: COMMANDS,
-    age, picture, holders, go, zoom, pan, set, stop, tick, choose, step, pick,
+    age, picture, holders, go, zoom, besides, unit,
+    get subjects() { return subjects; }, /** @param {Subject[]} l */ setSubjects(l) { subjects = l; changed(); }, pan, set, stop, tick, choose, step, pick,
     /** the time at a height in the window @param {number} y */
     at: y => v.from + (v.to - v.from) * y / height,
     /** @param {number} w @param {number} h */
@@ -385,8 +553,8 @@ function create(o) {
   return api;
 }
 
-const api = { create, clamp, unitFor, tickFor, ticks, fill, short, dated, heading, around, AGES, COMMANDS,
-  HEAD, ROW, LEAST };
+const api = { create, clamp, unitFor, tickFor, ticks, columns, linesOf, cell, short, dated, heading, around, AGES, COMMANDS,
+  HEAD, LINE, STRIP, LABEL, LEAST };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 /** @type {any} */ (root).S88AtlasTime = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

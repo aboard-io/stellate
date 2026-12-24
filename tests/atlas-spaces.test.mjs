@@ -13,6 +13,7 @@ import { gather, take } from '../tools/atlas/spaces/gather.mjs';
 import { markdown, parse, text } from '../tools/atlas/spaces/html.mjs';
 import { listed, religions } from '../tools/atlas/spaces/religions.mjs';
 import { serveSpace } from '../tools/atlas/spaces/serve.mjs';
+import { SUBJECTS, ofArticle, subjectOf } from '../tools/atlas/spaces/subjects.mjs';
 import { moments, stepsOf, time } from '../tools/atlas/spaces/time.mjs';
 import { indexTree } from '../tools/atlas/spaces/tree.mjs';
 import { openZim } from '../tools/atlas/spaces/zim.mjs';
@@ -131,22 +132,35 @@ try {
   eq(ask.loose({ at: 1789.5, unit: 'm' })?.map(g => [g.from, g.to, g.n]), [[1789, 1790, 1]],
     'and is told beside them');
   eq(ask.steps({ unit: 'nonsense', from: 0, to: 1 }), null, 'an unknown unit');
-  const step = /** @type {any} */ (ten).steps[1];
-  for (const [h, w, type] of [[82, 300, 1], [200, 300, 1], [400, 1300, 1], [400, 1300, 2]]) {
-    const f = T.fill(step, h, w, type), seen = new Set();
-    ok(f.rows.length > 0 && f.rows.length + f.more === step.n,
-      `names and the rest are all of them, ${h} by ${w}`);
-    for (const r of f.rows) {
-      ok(r.y >= T.HEAD * type - 1e-6 && r.y + T.ROW * type <= h + 1e-6 && r.x + r.w <= w + 1e-6,
-        'a name is inside its box');
-      ok(!seen.has(r.x + '|' + r.y), 'and over no other');
-      seen.add(r.x + '|' + r.y);
-    }
+  const step = /** @type {any} */ (ten).steps[1], measure = (/** @type {string} */ t) => t.length * 7,
+    base = { x: 10, top: T.HEAD, seen: T.HEAD, labels: false, chosen: '' };
+  for (const [h, w, type] of [[125, 150, 1], [200, 300, 1], [400, 160, 1], [400, 300, 2]]) for (const labels of [false, true]) {
+    const l = step.some, half = l.length >> 1,
+      groups = [{ id: 'a', n: half, l: l.slice(0, half) }, { id: 'b', n: step.n - half, l: l.slice(half) }],
+      f = T.cell({ ...base, step, groups, h, w, type, top: T.HEAD * type, labels, measure });
+    ok(f.rows.length > 0 && f.rows.length + (f.mores[0]?.n || 0) === step.n,
+      `events and the rest are all of them, ${h} by ${w}`);
+    const all1 = [...f.rows, ...f.labels.map((/** @type {any} */ q) => ({ ...q, h: T.LABEL * type })),
+      ...f.mores.map((/** @type {any} */ q) => ({ ...q, h: T.LINE * type }))].sort((a, b) => a.y - b.y);
+    all1.forEach((r, i) => {
+      ok(r.y >= T.HEAD * type - 1e-6 && r.y + r.h <= h + 1e-6 && r.w <= w, `it is inside its box: ${r.y} ${r.h} of ${h}`);
+      ok(!i || r.y >= all1[i - 1].y + all1[i - 1].h - 1e-6, 'and over no other');
+    });
   }
-  const few = T.fill({ from: 1789, to: 1790, n: 2, kinds: [], rest: 0,
-    some: [{ ...all[0], from: 1789.25 }, { ...all[1], from: 1789.75 }] }, 400, 300);
-  eq(few.rows.map((/** @type {any} */ r) => r.y), [100, 300],
-    'where there is room each is at its own moment');
+  const two = { from: 1789, to: 1790, n: 2, counts: [], mid: 1789, rest: 0,
+    some: [{ ...all[0], from: 1789.25, to: 1789.26 }, { ...all[1], from: 1789.75, to: 1789.76 }] };
+  eq(T.cell({ ...base, step: two, groups: [{ id: 'a', n: 2, l: two.some }], h: 400, w: 300, type: 1, measure })
+    .rows.map((/** @type {any} */ r) => r.y), [100, 300], 'where there is room each is at its own moment');
+  // what was all day long stays in sight as long as the day does
+  eq(T.cell({ ...base, seen: 5000, step: { ...two, n: 1 }, groups: [{ id: 'a', n: 1, l: [{ ...all[0], from: 1789, to: 1790 }] }],
+    h: 9000, w: 300, type: 1, measure }).rows[0].y, 5000, 'what is known only to its day is held at the top');
+  eq(T.linesOf('one two three', 35, measure), 3, 'a text is broken at its spaces');
+  eq(T.linesOf('unbreakable', 35, measure), 3, 'and a word where it must be');
+  const of9 = SUBJECTS.map(q => ({ ...q, n: 1 }));
+  for (const w of [100, 300, 700, 1300]) for (let n = 0; n <= of9.length; ++n) {
+    const l = T.columns(of9.slice(0, n), w);
+    eq(l.flatMap((/** @type {any} */ c) => c.ids), of9.slice(0, n).map(q => q.id), 'every subject has one column, in their order');
+  }
   for (const [a, b] of [[-13.8e9, 2027], [-3000, 2027], [1700, 1850], [1969.54, 1969.56],
     [1969.5480, 1969.5481]]) for (const h of [500, 900]) {
     const l = T.ticks({ from: a, to: b }, h);
@@ -155,18 +169,58 @@ try {
       'and none is over another');
   }
 
+  // ---- what an event is about
+  const is = (/** @type {string} */ lead) => ofArticle({ lead });
+  eq([is('Ada Ray was a French politician and writer.'), is('Ada Ray was a French writer and politician.'),
+    is('The Sun Cup is a football tournament.'), is('Moon is a natural thing. It is a species of bird.')],
+    ['states', 'arts', 'living', 'life'], 'an article is of what it says first');
+  eq([subjectOf({ kind: 'happened', text: 'Ada: she was elected mayor and led the government', from: 1900 }, 'arts'),
+    subjectOf({ kind: 'happened', text: 'Ada: she went home', from: 1900 }, 'arts'),
+    subjectOf({ kind: 'happened', text: 'A king made war', from: -9000 }, 'states'),
+    subjectOf({ kind: 'happened', text: 'A king made war', from: -9e9 }, 'states')],
+    ['states', 'arts', 'living', 'sky'], 'an event goes by its own words, and no subject is there before its time');
+
   // ---- the view is run by commands
   const m = T.create({ ask: async (/** @type {string} */ what, /** @type {any} */ q) => what === 'steps'
     ? ask.steps(q) : what === 'near' ? { ...ask.near({ ...q, back: !!q.back }), id: '1' } : null, now: 2027,
-    height: 800, width: 1200, still: () => true });
+    height: 800, width: 1200, subjects: of9, still: () => true });
   await m.run('time.show', { from: 1780, to: 1810 });
   await m.ready();
   const pic = m.picture();
   ok(pic.whole && pic.boxes.length &&
     pic.boxes.every((/** @type {any} */ b) => b.head || b.rows.length === 1), 'no box is without a name');
   const at = m.at(200);
-  m.zoom(3, 200);
-  ok(near(m.at(200), at, 1e-9), 'the moment under a finger stays under it');
+  m.zoom(1 / 3, 200);
+  ok(near(m.at(200), at, 1e-9), 'the moment under a finger stays under it, going out');
+  // going in, one always comes to something: from anywhere in a window that has anything in it, and from blank time beside it
+  let seed = 11, blank = 0;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  for (let trip = 0; trip < 60; ++trip) {
+    const long = 10 ** (1 + rnd() * 3), from = trip % 3 ? 1795 - long * rnd() : 1800 + long * (0.2 + 3 * rnd());
+    m.set({ from, to: from + long });
+    await m.ready();
+    await m.besides();
+    for (let n = 0; n < 34 && m.view.to - m.view.from > 0.2; ++n) {
+      m.zoom(1.5, 80 + 640 * rnd());
+      await m.ready();
+      await m.besides();
+    }
+    if (!m.picture().boxes.length && m.view.to < 2027) ++blank;
+  }
+  eq(blank, 0, 'no way in ends where nothing is');
+  // what is pointed at comes to the hand, though more is beside it
+  m.set({ from: 1700, to: 2027 });
+  await m.ready();
+  const want = m.picture().boxes.flatMap((/** @type {any} */ b) => b.rows).at(-1).m;
+  for (let n = 0; n < 12; ++n) {
+    m.zoom(1.5, 300, false, want.id);
+    await m.ready();
+  }
+  ok(want.from >= m.view.from && want.from <= m.view.to, 'what is pointed at is what one comes to');
+  // moving is never touched
+  m.set({ from: 1900, to: 1910 });
+  m.pan(4000);
+  ok(near(m.view.from, 1950, 1e-9), 'and up and down one can go where there is nothing');
   m.zoom(1e-9, 200);
   ok(m.view.from >= -14.2e9 && m.view.to <= 2027 + 61, 'there is an end to time both ways');
   m.zoom(1e30, 200);
@@ -174,10 +228,12 @@ try {
   await m.back();
   assert.throws(() => m.run('time.show', { from: 'x', to: 2 }), /does not take/);
   assert.throws(() => m.run('time.age', {}), /needs age/);
-  eq(T.short([{ from: 1990, to: 2000, n: 2, kinds: [2], some: [], rest: 2 },
-    { from: 2000, to: 2010, n: 3, kinds: [3], some: [], rest: 3 }], 2001, 5)
+  eq(T.short([{ from: 1990, to: 2000, n: 2, counts: [2], mid: 1995, some: [], rest: 2 },
+    { from: 2000, to: 2010, n: 3, counts: [3], mid: 2001, some: [], rest: 3 }], 2001, 5)
     .map((/** @type {any} */ s) => [s.from, s.to, s.n]), [[1990, 2001, 5]],
     'a step that has only begun is told with the one before');
+  const lone = T.short([{ from: 1, to: 1e6, n: 3, counts: [3], mid: 1900, some: [], rest: 3 }], 2026, 9e5)[0];
+  eq([lone.from, T.heading(lone)], [2026 - 9e5, '3 events, AD 1 to 2025'], 'or has the room it needs, when nothing is before it');
 
   // ---- an offline wiki, from the file to the map
   const zim = path.join(dir, 'made.zim'), out = path.join(dir, 'gathered');

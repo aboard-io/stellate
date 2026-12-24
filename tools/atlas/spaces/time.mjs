@@ -10,32 +10,26 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { markdown, parse } from './html.mjs';
 import { readLines } from './gather.mjs';
+import { ofArticle, subjectOf, SUBJECTS } from './subjects.mjs';
 import { indexTree } from './tree.mjs';
 
 const W = createRequire(import.meta.url)('../../../ui/lib/atlas/when.js');
 
-/** id: its place in time order. weight: how much is written about it, by which some are named before others
- * @typedef {{ id: number, from: number, to: number, kind: string, text: string, path: string, weight:
+/** id: its place in time order. about: its subject. weight: how much is written about it, by which some are named before others
+ * @typedef {{ id: number, from: number, to: number, kind: string, about: string, text: string, path: string, weight:
  * number }} Moment */
-/** some: known only to within more than this step. @typedef {{ from: number, to: number, n: number, kinds:
- * number[], some: Moment[], rest: number }} Step */
+/** counts: how many of each subject. mid: when the middle one of them was, which is where most is told of
+ * @typedef {{ from: number, to: number, n: number, counts: number[], mid: number, some: Moment[], rest: number }} Step */
 
-export const KINDS = [
-  { id: 'earth', name: 'Earth and sky', color: '#86bf98', main: true },
-  { id: 'happened', name: 'Happened', color: '#7fa6d6', main: true },
-  { id: 'born', name: 'Born', color: '#cdb565' },
-  { id: 'died', name: 'Died', color: '#a9a69c' },
-  { id: 'made', name: 'Made', color: '#d98fa5' },
-  { id: 'founded', name: 'Founded', color: '#b59dcf' },
-];
-const MOST_NAMED = 40, MOST_STEPS = 400, PARTS = 16, NOW = 2030, MOST_LIST = 300;
-const KIND_NO = new Map(KINDS.map((k, i) => [k.id, i]));
+const MOST_NAMED = 40, EACH = 14, MOST_STEPS = 400, PARTS = 16, NOW = 2030, MOST_LIST = 300;
+const NO = new Map(SUBJECTS.map((k, i) => [k.id, i]));
 
 /** What was gathered, without what only looks like an event: a row of a table, a play that "dies", a date
  * that is a mistake
  * @param {any[]} events @param {Map<string, any>} articles @returns {Moment[]} */
 export function moments(events, articles) {
   /** @type {Set<string>} */ const had = new Set();
+  /** @type {Map<string, string>} */ const of = new Map();
   /** @type {Moment[]} */ const out = [];
   for (const e of events) {
     const a = articles.get(e.path);
@@ -60,9 +54,10 @@ export function moments(events, articles) {
     const key = Math.round(e.from * 366) + '|' + said.slice(0, 60);
     if (had.has(key)) continue;
     had.add(key);
-    const whole = e.text === name || e.kind === 'earth' ? 3 : e.kind === 'happened' ? 0.5 : 1;
-    out.push({ id: 0, from: e.from, to: e.to, kind: e.kind, text: e.text, path: e.path,
-      weight: Math.round(a.words * whole) });
+    const whole = e.text === name || e.kind === 'earth' ? 3 : e.kind === 'happened' ? 0.5 : 1, list = /^(List|Lists|Timeline|Index|Outline) of/.test(a.title) ? 0.1 : 1;
+    if (!of.has(e.path)) of.set(e.path, ofArticle(a));
+    out.push({ id: 0, from: e.from, to: e.to, kind: e.kind, about: subjectOf(e, of.get(e.path) || ''), text: e.text, path: e.path,
+      weight: Math.round(a.words * whole * list) });
   }
   out.sort((x, y) => x.from - y.from || y.to - x.to || y.weight - x.weight);
   out.forEach((m, i) => { m.id = i; });
@@ -96,22 +91,25 @@ export function stepsOf(all) {
     while (i < end) {
       const at = W.floor(all[i].from + 1e-9 * Math.min(1, u.years), u), next = W.next(at, u);
       /** @type {Step} */
-      const s = { from: at, to: next, n: 0, kinds: KINDS.map(() => 0), some: [], rest: 0 };
+      const s = { from: at, to: next, n: 0, counts: SUBJECTS.map(() => 0), mid: 0, some: [], rest: 0 };
       /** @type {Moment[]} */ const l = [];
       const start = i;
       for (; i < all.length && all[i].from < next - 1e-9 * Math.min(1, u.years); ++i) {
         const m = all[i];
-        if (m.to - m.from > least || q.like && m.kind !== q.like) continue;
+        if (m.to - m.from > least || q.like && m.about !== q.like) continue;
         ++s.n;
-        ++s.kinds[KIND_NO.get(m.kind) ?? 1];
+        ++s.counts[NO.get(m.about) ?? 0];
         l.push(m);
       }
       if (i === start) ++i;
       if (!s.n) continue;
       // (when there are few, all are sent; those that come second from an article keep their place after
       // the others)
-      const begin = named(l), at1 = new Map(begin.map(m => [m.id, m]));
-      s.some = l.length <= MOST_NAMED ? l.map(m => at1.get(m.id) || { ...m, weight: 0 }) : begin;
+      // (of each subject some, or the one that most is written about would leave the others' columns bare)
+      const begin = q.like ? named(l, MOST_NAMED) : SUBJECTS.flatMap(k => named(l.filter(m => m.about === k.id), EACH));
+      const at1 = new Map(begin.map(m => [m.id, m]));
+      s.some = l.length <= MOST_NAMED ? l.map(m => at1.get(m.id) || { ...m, weight: 0 }) : begin.sort((a, b) => a.id - b.id);
+      s.mid = l[l.length >> 1].from;
       s.rest = l.length - s.some.length;
       out.push(s);
       if (out.length >= MOST_STEPS) break;
@@ -122,8 +120,9 @@ export function stepsOf(all) {
    * parts, and the most written about of each
    * is named before the second of any. The parts are even as seen from now, so that in five billion years
    * the Sun has a place beside the wars.
-   * Each article once, in time order; the weight becomes the place in the queue @param {Moment[]} l */
-  const named = l => {
+   * Each article once, in time order; the weight becomes the place in the queue @param {Moment[]} l @param {number} most */
+  const named = (l, most) => {
+    if (!l.length) return [];
     const old = (/** @type {Moment} */ m) => Math.log(Math.max(1, NOW - m.from)), a = old(l[0]),
       long = Math.max(1e-9, a - old(l[l.length - 1]));
     /** @type {Moment[][]} */ const parts = Array.from({ length: PARTS }, () => []);
@@ -132,13 +131,13 @@ export function stepsOf(all) {
     for (const p of parts) p.sort((x, y) => y.weight - x.weight);
     /** @type {Set<string>} */ const of = new Set();
     /** @type {Moment[]} */ const out = [];
-    for (let left = true; left && out.length < MOST_NAMED;) {
+    for (let left = true; left && out.length < most;) {
       left = false;
       // (the best of the round first, so that a box with room for three has the three that most is written
       // about)
       const round = parts.flatMap(p => { while (p.length && of.has(p[0].path)) p.shift();
         const m = p.shift(); return m ? [m] : []; }).sort((x, y) => y.weight - x.weight);
-      for (const m of round) if (!of.has(m.path) && out.length < MOST_NAMED) {
+      for (const m of round) if (!of.has(m.path) && out.length < most) {
         of.add(m.path);
         out.push({ ...m, weight: 1e6 - out.length });
         left = true;
@@ -154,19 +153,20 @@ export function stepsOf(all) {
     /** @type {Map<string, { from: number, to: number, n: number, some: Moment[] }>} */ const by = new Map();
     for (let i = first(q.at - longest - 1); i < all.length && all[i].from <= q.at; ++i) {
       const m = all[i];
-      if (m.to <= q.at || m.to - m.from <= u.years * 1.03 || q.like && m.kind !== q.like) continue;
+      if (m.to <= q.at || m.to - m.from <= u.years * 1.03 || q.like && m.about !== q.like) continue;
       const k = m.from + '|' + m.to, g = by.get(k);
       if (g) g.some.push(m);
       else by.set(k, { from: m.from, to: m.to, n: 0, some: [m] });
     }
     return [...by.values()].sort((a, b) => a.to - a.from - (b.to - b.from))
-      .map(g => ({ ...g, n: g.some.length, some: g.some.length > MOST_NAMED ? named(g.some) : g.some }));
+      .map(g => ({ ...g, n: g.some.length, some: g.some.length > MOST_NAMED ? named(g.some, MOST_NAMED) : g.some }));
   };
-  /** the next event, or the one before @param {{ at: number, back?: boolean, like?: string }} q @returns
+  /** the next event, or the one before. within: whose time is known at least so well, in years
+   * @param {{ at: number, back?: boolean, like?: string, within?: number }} q @returns
    * {Moment | null} */
   const near = q => {
     let i = q.back ? first(q.at) - 1 : first(q.at);
-    while (all[i] && q.like && all[i].kind !== q.like) i += q.back ? -1 : 1;
+    while (all[i] && (q.like && all[i].about !== q.like || q.within && all[i].to - all[i].from > q.within)) i += q.back ? -1 : 1;
     return all[i] || null;
   };
   return { steps, loose, near };
@@ -218,14 +218,14 @@ export function time(o) {
     return out.sort((a, b) => a.at - b.at);
   };
   const most = (/** @type {Moment[]} */ g) => {
-    const n = KINDS.map(() => 0);
-    for (const m of g) ++n[KIND_NO.get(m.kind) ?? 1];
-    return KINDS[n.indexOf(Math.max(...n))].id;
+    const n = SUBJECTS.map(() => 0);
+    for (const m of g) ++n[NO.get(m.about) ?? 0];
+    return SUBJECTS[n.indexOf(Math.max(...n))].id;
   };
   const leaf = (/** @type {Moment} */ m) =>
     /** @type {import('./tree.mjs').Thing} */ (
     { id: idOf(m), name: m.text.length > 90 ? m.text.slice(0, 88).replace(/\s+\S*$/, '') + '\u2026' : m.text,
-    kind: 'event', like: m.kind, size: 1, words: true, note: W.said(m.from, m.to), when: [m.from, m.to] });
+    kind: 'event', like: m.about, size: 1, words: true, note: W.said(m.from, m.to), when: [m.from, m.to] });
   /** the ages a person looks for first, each with what is in it */
   const AGES = /** @type {Array<[string, number, number]>} */ (
     [['Before people', -14e9, -3e6], ['Before writing', -3e6, -2999], ['The first cities', -2999, -499],
@@ -240,7 +240,7 @@ export function time(o) {
 
   const index = indexTree({
     title: 'Events in time', note: `${all.length.toLocaleString('en')} events`, unit: 'events', credit,
-      likes: KINDS, things: things(), ordered: true,
+      likes: SUBJECTS.map(k => ({ id: k.id, name: k.name, color: k.color })), things: things(), ordered: true,
     read(id) {
       const m = momentOf(id), a = m && o.zim.article(m.path);
       if (!m || !a) return null;
@@ -249,19 +249,18 @@ export function time(o) {
     },
   });
   const send = (/** @type {Moment} */ m) =>
-    ({ id: idOf(m), from: m.from, to: m.to, kind: m.kind, text: m.text, title: m.path.replace(/_/g, ' '),
+    ({ id: idOf(m), from: m.from, to: m.to, about: m.about, text: m.text, title: m.path.replace(/_/g, ' '),
     weight: m.weight });
   /** what the page asks: /time/about, /time/steps?unit=&from=&to=&like=, /time/loose?unit=&at=,
    * /time/near?at=&back=1, /time/find?q=, /time/event?id=
    * @param {string} what @param {URLSearchParams} q @returns {any} */
   const answer = (what, q) => {
-    const like = KIND_NO.has(q.get('like') || '') ? q.get('like') || '' : '',
+    const like = NO.has(q.get('like') || '') ? q.get('like') || '' : '',
       num = (/** @type {string} */ k) => { const v = q.get(k);
       return v == null || v === '' ? NaN : Number(v); };
     if (what === 'about') return { title: 'Events in time', n: all.length, credit, from: all[0].from,
       to: all[all.length - 1].to,
-      kinds: KINDS.map(
-      k => ({ id: k.id, name: k.name, color: k.color, n: all.filter(m => m.kind === k.id).length })) };
+      subjects: SUBJECTS.map(k => ({ ...k, n: all.filter(m => m.about === k.id).length })) };
     if (what === 'steps') {
       const s = ask.steps({ unit: q.get('unit') || '', from: num('from'), to: num('to'), like });
       return s && { unit: s.unit, steps: s.steps.map(x => ({ ...x, some: x.some.map(send) })) };
@@ -272,7 +271,7 @@ export function time(o) {
       return l && { loose: l.map(x => ({ ...x, some: x.some.map(send) })) };
     }
     if (what === 'near') {
-      const m = Number.isFinite(num('at')) ? ask.near({ at: num('at'), back: q.get('back') === '1', like })
+      const m = Number.isFinite(num('at')) ? ask.near({ at: num('at'), back: q.get('back') === '1', like, within: num('within') || 0 })
         : null;
       return m ? send(m) : { id: '' };
     }

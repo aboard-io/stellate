@@ -76,6 +76,9 @@ try {
           seen = (/** @type {DOMRect} */ r) => r.height > 1 && r.bottom > main.top && r.top < main.bottom;
         for (const b of document.querySelectorAll('.tb')) if (!b.textContent.trim()) out.push(
           'a box with no name');
+        // (the subjects are over their columns, or, on a narrow window, in each box)
+        if (document.querySelector('.te') && !document.querySelector('.ths button, .tn')) out.push('events with no subject');
+        for (const e of document.querySelectorAll('.te:not(.rest) > span')) if (e.scrollWidth > e.clientWidth + 1) out.push('a text is not wrapped: ' + e.textContent);
         for (const sel of ['.tx span:not(.held)', '.te:not([hidden])']) {
           const l = [...document.querySelectorAll('#time ' + sel)].map(
             e => ({ e, r: e.getBoundingClientRect() })).filter(q => seen(q.r))
@@ -105,7 +108,7 @@ try {
     await p.evaluate(() => time.set({ from: 1789.53000, to: 1789.53002 }));
     await p.evaluate(() => time.ready());
     await p.waitForTimeout(300);
-    assert.equal(await p.locator('#time button:visible').count(), 0, 'blank time is blank');
+    assert.equal(await p.locator('#time .tb button:visible').count(), 0, 'blank time is blank');
     const long = () => p.evaluate(() => time.view.to - time.view.from), box = /** @type {any} */ (await p.locator('#time').boundingBox());
     await p.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
     for (const [turn, way] of [[60, 1], [-60, -1], [60, 1]]) for (let k = 0; k < 4; ++k) {
@@ -126,15 +129,34 @@ try {
     await p.keyboard.up('Control');
     await p.waitForTimeout(200);
     const after = await p.evaluate(() => ({ at: time.at(300), long: time.view.to - time.view.from }));
-    assert.ok(Math.abs(after.at - at) < 0.01 && after.long < 149,
-      `${name}: it zooms where the finger is, ${at} ${after.at} ${after.long}`);
+    assert.ok(Math.abs(after.at - at) < 40 && after.long < 149,
+      `${name}: it zooms to what is near the finger, ${at} ${after.at} ${after.long}`);
+    // from anywhere, going in comes to something that happened, and moving is left alone
+    for (const y of [0.2, 0.5, 0.8]) {
+      await p.evaluate(() => time.run('time.home'));
+      await p.waitForFunction(() => !time.moving);
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height * y);
+      for (let n = 0; n < 30; ++n) {
+        await p.keyboard.down('Control');
+        await p.mouse.wheel(0, -60);
+        await p.keyboard.up('Control');
+        await p.waitForTimeout(25);
+      }
+      await p.evaluate(() => time.ready());
+      await p.waitForTimeout(300);
+      assert(await p.locator('#time .te:visible').count() > 0, `${name}: going in at ${y} comes to an event, ${await p.evaluate(() => { const q = time.picture(90); return JSON.stringify([time.view, q.whole, q.unit, q.boxes.map((/** @type {any} */ b) => ({ ...b, rows: b.rows.length, step: { ...b.step, some: b.step.some.length } }))]); })}`);
+    }
+    await show(1700, 1850);
     await p.keyboard.press('j');
     await p.waitForSelector('.te.on');
     const said = await p.textContent('#say');
     assert.ok(/\d{4}\. \w/.test(said || ''), `${name}: what is chosen is said with its date: ${said}`);
-    await p.click('.tk button:nth-child(2)');
-    assert.equal(await p.evaluate(() => time.liked), 'happened');
-    await p.click('.tk button:nth-child(2)');
+    if (name === 'desk') await p.locator('.ths button', { hasText: 'States' }).click();
+    else await p.selectOption('.tk select[aria-label=Subject]', 'states');
+    assert.equal(await p.evaluate(() => time.liked), 'states');
+    if (name === 'desk') await p.locator('.ths button', { hasText: 'States' }).click();
+    else await p.selectOption('.tk select[aria-label=Subject]', '');
+    assert.equal(await p.evaluate(() => time.liked), '', 'and all of them again');
     await p.waitForTimeout(400);
     assert.ok(/from=1/.test(p.url()), `${name}: the address keeps the place`);
     // ---- it is opened with its article

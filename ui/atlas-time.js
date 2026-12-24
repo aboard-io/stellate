@@ -21,11 +21,23 @@ const el = (tag, o = {}, kids = []) => {
 };
 const icon = (/** @type {string} */ d) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const main = $('#time'), axis = el('div', { className: 'tx', 'aria-hidden': 'true' }), boxes = el('div'),
+const main = $('#time'), axis = el('div', { className: 'tx', 'aria-hidden': 'true' }), boxes = el('div'), over = el('div', { className: 'th' }),
   loose = el('div', { className: 'tl' });
-main.append(axis, boxes);
+main.append(axis, boxes, over);
 $('#foot').append(loose, el('span', { id: 'credit' }));
-/** @type {Array<{ id: string, name: string, color: string, n: number }>} */ let kinds = [];
+/** @type {Map<string, { id: string, name: string, color: string, n: number }>} */ let subjects = new Map();
+/** how wide words are in the letters they are set in, each reckoned once */
+const pen = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d')), wide = new Map();
+function measure(/** @type {string} */ t) {
+  let w = wide.get(t);
+  if (w == null) {
+    if (wide.size > 50000) wide.clear();
+    pen.font = `500 13px ${getComputedStyle(document.body).fontFamily}`;
+    // (a hair more than it is, so that a line is never one more than was reckoned)
+    wide.set(t, w = pen.measureText(t).width * 1.01);
+  }
+  return w;
+}
 let asked = false, loosely = '', settle = 0;
 
 const time = T.create({
@@ -37,6 +49,7 @@ const time = T.create({
     if (!r.ok) throw Error(String(r.status));
     return r.json();
   },
+  measure,
   still: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   say: (/** @type {string} */ s) => { $('#say').textContent = s; },
   opened: (/** @type {string} */ id) => { address();
@@ -66,94 +79,87 @@ function wake() {
 }
 /** the things on the page now, by what they are, so that one that stays is moved and not made again @type
  * {Map<string, any>} */ const had = new Map();
-const color = (/** @type {string} */ k) => (kinds.find(q => q.id === k) || { color: '#999' }).color;
-const px = (/** @type {number} */ n) => `translateY(${n.toFixed(2)}px)`;
+const px = (/** @type {number} */ n) => `translateY(${n.toFixed(2)}px)`,
+  to = (/** @type {any} */ q) => `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;
+const swatch = (/** @type {string} */ id) => el('i', { style: 'background:' + subjects.get(id)?.color });
+/** the name of a subject, which shows it alone and then all of them again */
+const subject = (/** @type {string} */ id) => el('button', { type: 'button', 'aria-pressed': String(time.liked === id),
+  onclick: () => { run('time.like', { like: id }); keys(); settled(); } }, [swatch(id), el('span', { textContent: subjects.get(id)?.name })]);
 
 function paint() {
-  const u = time.size, left = parseFloat(getComputedStyle(axis).width), q = time.picture(left + 8 + 6),
+  const u = time.size, left = parseFloat(getComputedStyle(axis).width), q = time.picture(left + 8),
     seen = new Set(), chosen = time.chosen ? time.chosen.id : '';
-  const put = (/** @type {string} */ key, /** @type {() => any} */ make, /** @type {HTMLElement} */ into) =>
-    {
-    let e = had.get(key);
+  /** what is in a holder by its key: made when it is new, and taken out when it is not asked for again
+   * @param {Map<string, any>} map @param {Set<string>} kept @param {string} key @param {() => any} make @param {HTMLElement} into */
+  const put = (map, kept, key, make, into) => {
+    let e = map.get(key);
     if (!e) {
       e = make();
-      had.set(key, e);
+      map.set(key, e);
       into.append(e);
     }
-    seen.add(key);
+    kept.add(key);
     return e;
   };
+  const clear = (/** @type {Map<string, any>} */ map, /** @type {Set<string>} */ kept) => {
+    for (const [k, e] of map) if (!kept.has(k)) {
+      e.remove();
+      map.delete(k);
+    }
+  };
   for (const t of q.ticks) {
-    const e = put('x' + t.t + t.text + t.held,
+    const e = put(had, seen, 'x' + t.t + t.text + t.held,
       () => el('span', { textContent: t.text, className: t.held ? 'held' : '' }), axis);
     e.style.transform = px(t.y);
   }
+  if (q.now != null) put(had, seen, 'now', () => el('span', { textContent: 'Now', className: 'now' }), axis).style.transform = px(q.now);
+  for (const s of q.strips) {
+    const key = 's' + s.columns.map((/** @type {any} */ c) => c.id).join() + time.liked;
+    const e = put(had, seen, key, () => el('div', { className: 'ths' }, s.columns.map((/** @type {any} */ c) => subject(c.id))), over);
+    e.style.transform = px(s.y);
+    s.columns.forEach((/** @type {any} */ c, /** @type {number} */ i) => { e.children[i].style.width = c.w + 'px'; });
+  }
   for (const b of q.boxes) {
-    const key = 'b' + b.key + '|' + b.step.to + '|' + b.step.n, one = b.step.n === 1, e = put(key, () => {
-      const s = el('section',
-        { className: one ? 'tb one' : 'tb', 'aria-label': b.head || b.step.some[0].text });
-      const bar = el('div', { className: 'kb' });
-      b.step.kinds.forEach((/** @type {number} */ n, /** @type {number} */ i) =>
-        { if (n && kinds[i]) bar.append(el('b', { style: `flex:${n};background:${kinds[i].color}` })); });
-      s.append(bar);
-      if (!one) s.append(
-        el('h2', {}, [el('button',
-        { type: 'button', textContent: b.head,
+    const one = b.step.n === 1, e = put(had, seen, 'b' + b.key + '|' + b.step.to + '|' + b.step.n, () => {
+      const s = el('section', { className: one ? 'tb one' : 'tb', 'aria-label': b.head || b.step.some[0].text });
+      if (!one) s.append(el('h2', {}, [el('button', { type: 'button', textContent: b.head,
         onclick: () => run('time.show', { from: b.step.from, to: b.step.to }) })]));
       s.rows = new Map();
       return s;
     }, boxes);
     e.style.transform = px(b.y);
-    e.style.height = (one ? T.ROW * u : Math.max(4, b.h - 4)) + 'px';
+    e.style.height = Math.max(4, b.h - 4) + 'px';
     // (a heading is held at the top while what it is of goes by under it)
-    const h = one ? null : e.children[1];
-    if (h) h.style.transform = px(T.clamp(-b.y, 0, Math.max(0, b.h - 4 - T.HEAD * u)));
+    if (!one) e.children[0].style.transform = px(b.top);
     const here = new Set();
-    let last = null;
+    for (const l of b.labels) {
+      const w = put(e.rows, here, 'l' + l.id + time.liked, () => Object.assign(subject(l.id), { className: 'tn' }), e);
+      w.style.transform = to(l);
+      w.style.width = l.w + 'px';
+    }
     for (const r of b.rows) {
-      here.add(r.m.id);
-      let w = e.rows.get(r.m.id);
-      if (!w) {
-        w = el('button', { type: 'button', className: 'te', title: r.m.text, tabIndex: -1 },
-          [el('i', { style: `background:${color(r.m.kind)}` }),
-          el('time', { textContent: T.dated(r.m, b.step), className: b.h < 200 ? 'far' : '' }),
-          el('span', { textContent: r.m.text })]);
+      const w = put(e.rows, here, r.m.id, () => {
+        const w = el('button', { type: 'button', className: 'te', title: r.m.text, tabIndex: -1 }, [
+          el('span', {}, [el('time', { textContent: r.date }), r.m.text])]);
         w.moment = r.m;
-        e.rows.set(r.m.id, w);
-        if (last) last.after(w);
-        else (h || e.children[0]).after(w);
-      }
-      last = w;
+        return w;
+      }, e);
       w.className = r.m.id === chosen ? 'te on' : 'te';
-      w.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px)`;
+      w.style.transform = to(r);
       w.style.width = r.w + 'px';
+      w.style.height = r.h + 'px';
+      w.firstChild.style.webkitLineClamp = String(r.lines);
     }
-    if (b.more) {
-      here.add('more');
-      const room = Math.max(1, Math.floor((b.h - T.HEAD * u - 6) / (T.ROW * u))), i = b.rows.length;
-      let w = e.rows.get('more');
-      if (!w) {
-        w = el('button', { type: 'button', className: 'te rest', tabIndex: -1,
-          onclick: () => run('time.show', { from: b.step.from, to: b.step.to }) });
-        e.append(w);
-        e.rows.set('more', w);
-      }
-      const wide = b.rows[0].w,
-        fits = room * Math.round((b.rows[0].w ? (time.width - left - 14) / wide : 1)) > i;
-      w.hidden = !fits;
-      w.textContent = `and ${b.more.toLocaleString('en')} more`;
-      w.style.transform =
-        `translate(${(Math.floor(i / room) * wide).toFixed(1)}px,${(T.HEAD * u + (i % room) * T.ROW * u).toFixed(1)}px)`;
+    for (const m of b.mores) {
+      const w = put(e.rows, here, 'more' + Math.round(m.x), () => el('button', { type: 'button', className: 'te rest', tabIndex: -1,
+        onclick: () => run('time.show', { from: b.step.from, to: b.step.to }) }), e);
+      w.textContent = `and ${m.n.toLocaleString('en')} more`;
+      w.style.transform = to(m);
+      w.style.width = m.w + 'px';
     }
-    for (const [id, w] of e.rows) if (!here.has(id)) {
-      w.remove();
-      e.rows.delete(id);
-    }
+    clear(e.rows, here);
   }
-  for (const [k, e] of had) if (!seen.has(k)) {
-    e.remove();
-    had.delete(k);
-  }
+  clear(had, seen);
   bar(q.title);
 }
 
@@ -219,17 +225,17 @@ function find() {
     innerHTML: icon('M6 6l12 12M18 6 6 18'), onclick: shut }), hits);
   field.focus();
 }
+/** the ages to go to, and on a narrow window, where the subjects have no headings of their own, a list of those */
 function keys() {
-  const jump = el('select',
-    { 'aria-label': 'Go to', onchange: (/** @type {any} */ e) => { run('time.age', { age: e.target.value });
-    e.target.selectedIndex = 0; main.focus(); } },
-    [el('option', { textContent: 'Go to', value: '', disabled: true, selected: true }),
-    ...time.AGES.map((/** @type {any} */ a) => el('option', { textContent: a.name, value: a.id }))]);
+  const list = (/** @type {string} */ name, /** @type {any[]} */ options, /** @type {(v: string) => void} */ does) => el('select',
+    { 'aria-label': name, onchange: (/** @type {any} */ e) => { does(e.target.value); main.focus(); } },
+    options.map(o => el('option', { textContent: o.name, value: o.id, selected: !!o.on, disabled: !!o.off })));
+  const age = (/** @type {string} */ id) => run('time.age', { age: id });
   $('#key').replaceChildren(
-    ...kinds.map(k =>
-    el('button', { type: 'button', 'aria-pressed': String(time.liked === k.id),
-    title: `${k.n.toLocaleString('en')} events`, onclick: () => { run('time.like', { like: k.id }); keys();
-    settled(); } }, [el('i', { style: 'background:' + k.color }), k.name])), jump);
+    ...time.AGES.map((/** @type {any} */ a) => el('button', { type: 'button', className: 'age', textContent: a.name, onclick: () => age(a.id) })),
+    list('Go to', [{ id: '', name: 'Go to', on: true, off: true }, ...time.AGES], id => { age(id); keys(); }),
+    list('Subject', [{ id: '', name: 'All subjects' }, ...[...subjects.values()].map(s => ({ ...s, on: s.id === time.liked }))],
+      id => { if (id !== time.liked) run('time.like', { like: id || time.liked }); settled(); paint(); }));
 }
 
 // ---- when it has come to rest: the address, and what is only known to a year or a century here
@@ -245,8 +251,9 @@ async function settled() {
   address();
   // (where nothing is known to have happened there is only time, and one goes on through it: it is told to who cannot see that)
   const seen = time.picture();
+  time.besides();
   if (seen.whole && !seen.boxes.length) $('#say').textContent = 'No events, ' + seen.title;
-  const u = T.unitFor(time.height / (time.view.to - time.view.from), time.size),
+  const u = time.unit(),
     mid = time.at(time.height / 2), key = u.id + '|' + When.floor(mid, u) + time.liked;
   if (key === loosely) return;
   loosely = key;
@@ -270,7 +277,7 @@ async function settled() {
         g.some.map((/** @type {any} */ m) =>
         el('li', {}, [el('button',
         { type: 'button', className: 'te', onclick: () => run('time.open', { id: m.id }) },
-        [el('i', { style: 'background:' + color(m.kind) }),
+        [swatch(m.about),
         el('span', { style: 'white-space:normal', textContent: m.text })])]))));
     };
     return b;
@@ -280,7 +287,11 @@ async function settled() {
 main.addEventListener('wheel', e => {
   e.preventDefault();
   const y = e.clientY - main.getBoundingClientRect().top, d = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
-  if (e.ctrlKey || e.metaKey) time.zoom(Math.exp(-T.clamp(d, -80, 80) * 0.01), y);
+  if (e.ctrlKey || e.metaKey) {
+    const on = /** @type {any} */ (/** @type {Element} */ (e.target).closest('.te'));
+    time.zoom(Math.exp(-T.clamp(d, -80, 80) * 0.01), y, false, on && on.moment ? on.moment.id : '');
+    time.besides();
+  }
   else time.pan(d);
 }, { passive: false });
 /** @type {Map<number, { x: number, y: number }>} */ const down = new Map();
@@ -308,6 +319,7 @@ window.addEventListener('pointermove', e => {
     const is = gap();
     time.pan(was.y - is.y);
     time.zoom(is.d / was.d, is.y - main.getBoundingClientRect().top);
+    time.besides();
     return;
   }
   time.pan(-dy);
@@ -365,7 +377,8 @@ new ResizeObserver(size).observe(main);
 (async () => {
   const about = await fetch(at + 'about').then(r => r.json()).catch(() => null);
   if (!about) { main.textContent = 'The events could not be fetched. Is the server running?'; return; }
-  kinds = about.kinds;
+  subjects = new Map(about.subjects.map((/** @type {any} */ q) => [q.id, q]));
+  time.setSubjects(about.subjects);
   document.title = about.title;
   $('#credit').append(
     el('b', { textContent: `${about.n.toLocaleString('en')} events, in the words of their articles. ` }),
@@ -373,7 +386,7 @@ new ResizeObserver(size).observe(main);
   size();
   const from = Number(params.get('from')), to = Number(params.get('to'));
   time.set(params.has('from') && to > from ? { from, to } : time.age('all'));
-  if (params.get('like')) time.like(params.get('like'));
+  if (subjects.has(params.get('like') || '')) time.like(params.get('like'));
   keys();
   await time.ready();
   W.timeReady = true;
