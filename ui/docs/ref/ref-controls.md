@@ -1210,7 +1210,7 @@ Table: Controls: tape table
 | **Record** | Button | Records a new loop from the next bar, or at once when the song is stopped. |
 | **Sounds** | Button | Records a chord in the key of the song, or a drone from the Drone Lab. |
 | **Turning** | Button | Stops the tape and starts it again. |
-| **Backwards** | Button | Runs the tape the other way, and forwards again. It slows, stops and comes up to speed. With Bars, it comes up on a beat. |
+| **Backwards** | Button | Runs the tape the other way, and forwards again. It slows, stops and comes up to speed. By the clock of the song, it comes up on a beat. |
 | **Overdub** | Button | Records on top of the loop until you press it again. |
 | **Hold** | Button | Plays the loop and wears nothing. The logs and the magnets rest. |
 | **Run on** | Button | Lets laps go by unheard in a few seconds, with all their wear. Press it again to stop there. |
@@ -1220,13 +1220,17 @@ Table: Controls: tape table
 | **Show the whole loop** | Button | Fits all of the tape in the view. |
 | **Go to what is chosen** | Button | Brings the view to the head, the log or the post you chose. |
 | **Records** | Button | Chooses what the tape records: the song, a track or nothing. |
-| **Bars, Free** | Button | Bars rounds the loop to whole bars that follow the tempo. Free makes it as long as its tape. |
+| **Clock** | Button | Chooses the clock of the loop. By the song's it is whole beats at any tempo, and the motor follows. By its own it is as long as its tape. |
+| **The strip of beats** | Button | Shows the loop as a length of time, with its heads. Press a length between two heads to set it: 3 beats, a triplet, 2 bars. The head moves there and is kept there. |
+| **Loop** | Button | Sets how long the whole loop is, in beats or bars. |
+| **Snap** | Button | Sets what lengths stop at when you drag. Hold Shift to drag anywhere. |
+| **After, By** | Button | Sets what the chosen head is counted from, and how long after it. |
 | **Bars, Time** | up to an hour | Draws the table out or in until the path takes that much tape. |
 | **More tape** | Button | Adds 10 to 340 metres of tape, folded back and forth or in one long run. |
 | **Splice** | 5 ms to 2 s | Sets how long the ends of the loop fade into each other. |
 | **Level** | 0 to 100 % | Sets how loud the tape or the head is. |
 | **Hiss** | 0 to 100 % | Sets the noise of the tape. |
-| **Speed** | 4.75 to 38.1 | Sets the speed of the tape in centimetres a second. With Bars, a recorded loop keeps its speed. |
+| **Speed** | 4.75 to 38.1 | Sets the speed of the tape in centimetres a second. By the clock of the song, a recorded loop keeps its speed. |
 | **Head** | Button | Sets what the head does: Off, Play, Record, Erase or Loss. |
 | **Place** | 0 to the length of the loop | Moves the head, the magnet, the hammer or the pinch along the tape. |
 | **Pan** | left to right | Sets where the head is heard. |
@@ -1240,7 +1244,8 @@ Table: Controls: tape table
 | **Weight** | 0 to 100 % | Sets how heavy the marble or the hanging weight is. A heavy marble pushes the tape farther. A heavy weight pulls the loop tighter. |
 | **Flick** | Button | Sends the marble off, each time another way. You can throw it by hand too. |
 | **Lump, Slack spring, Stick, Force, Bunch** | 0 to 100 % | Sets how much the wheel, the arm, the roller, the hammer or the pinch moves the tape. |
-| **Every** | Button | Sets how often the hammer or the pinch goes, in time with the song or by seconds. |
+| **Every, Strikes every, Turns every, Swings every** | Button | Sets how often it goes, in time with the song or by its own time. |
+| **Rocks every** | Button | Turns the tilt of the table round in time with the song. |
 | **Tilt** | 0 to 6 degrees | Tilts the table under the marbles. |
 | **Rocks** | 0 to 30 s | Sets how long the tilt takes to go round the table. 0 keeps it still. |
 | **Leans to** | 0 to 360 degrees | Sets which way the table tilts. |

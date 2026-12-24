@@ -13137,7 +13137,7 @@
   "group": "Commands",
   "number": "7.96",
   "path": "ref/cmd-loop",
-  "cells": 95,
+  "cells": 99,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13448,6 +13448,10 @@
     "text": "tapeTable.erase"
    },
    {
+    "id": "tapetable-even",
+    "text": "tapeTable.even"
+   },
+   {
     "id": "tapetable-every",
     "text": "tapeTable.every"
    },
@@ -13462,6 +13466,10 @@
    {
     "id": "tapetable-from",
     "text": "tapeTable.from"
+   },
+   {
+    "id": "tapetable-grid",
+    "text": "tapeTable.grid"
    },
    {
     "id": "tapetable-headat",
@@ -13568,6 +13576,10 @@
     "text": "tapeTable.rock"
    },
    {
+    "id": "tapetable-rocks",
+    "text": "tapeTable.rocks"
+   },
+   {
     "id": "tapetable-rough",
     "text": "tapeTable.rough"
    },
@@ -13578,6 +13590,10 @@
    {
     "id": "tapetable-secs",
     "text": "tapeTable.secs"
+   },
+   {
+    "id": "tapetable-section",
+    "text": "tapeTable.section"
    },
    {
     "id": "tapetable-seed",

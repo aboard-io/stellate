@@ -2396,10 +2396,12 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.drone](cmd-loop.md#tapetable-drone), Looper, tape and deck commands
 - [tapeTable.dub](cmd-loop.md#tapetable-dub), Looper, tape and deck commands
 - [tapeTable.erase](cmd-loop.md#tapetable-erase), Looper, tape and deck commands
+- [tapeTable.even](cmd-loop.md#tapetable-even), Looper, tape and deck commands
 - [tapeTable.every](cmd-loop.md#tapetable-every), Looper, tape and deck commands
 - [tapeTable.feed](cmd-loop.md#tapetable-feed), Looper, tape and deck commands
 - [tapeTable.flick](cmd-loop.md#tapetable-flick), Looper, tape and deck commands
 - [tapeTable.from](cmd-loop.md#tapetable-from), Looper, tape and deck commands
+- [tapeTable.grid](cmd-loop.md#tapetable-grid), Looper, tape and deck commands
 - [tapeTable.headAt](cmd-loop.md#tapetable-headat), Looper, tape and deck commands
 - [tapeTable.headKind](cmd-loop.md#tapetable-headkind), Looper, tape and deck commands
 - [tapeTable.headLevel](cmd-loop.md#tapetable-headlevel), Looper, tape and deck commands
@@ -2426,9 +2428,11 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.record](cmd-loop.md#tapetable-record), Looper, tape and deck commands
 - [tapeTable.remove](cmd-loop.md#tapetable-remove), Looper, tape and deck commands
 - [tapeTable.rock](cmd-loop.md#tapetable-rock), Looper, tape and deck commands
+- [tapeTable.rocks](cmd-loop.md#tapetable-rocks), Looper, tape and deck commands
 - [tapeTable.rough](cmd-loop.md#tapetable-rough), Looper, tape and deck commands
 - [tapeTable.run](cmd-loop.md#tapetable-run), Looper, tape and deck commands
 - [tapeTable.secs](cmd-loop.md#tapetable-secs), Looper, tape and deck commands
+- [tapeTable.section](cmd-loop.md#tapetable-section), Looper, tape and deck commands
 - [tapeTable.seed](cmd-loop.md#tapetable-seed), Looper, tape and deck commands
 - [tapeTable.send](cmd-loop.md#tapetable-send), Looper, tape and deck commands
 - [tapeTable.size](cmd-loop.md#tapetable-size), Looper, tape and deck commands

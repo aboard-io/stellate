@@ -922,9 +922,9 @@
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.always value=0"
   },
   "tapeTable.lock": {
-   "about": "Sets how the length of the path becomes the length of the loop.",
+   "about": "Sets the clock the loop goes by: the song's, or its own.",
    "args": {
-    "value": "`\"BARS\"` rounds it to whole bars that follow the tempo. `\"FREE\"` makes the loop as long as its tape."
+    "value": "`\"BARS\"` for the song's clock: whole beats, at any tempo. `\"FREE\"` for its own: the loop is as long as its tape."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
@@ -933,11 +933,47 @@
   "tapeTable.bars": {
    "about": "Sets how many bars the loop is. The table is drawn out or in until its path takes that much tape.",
    "args": {
-    "value": "The number of bars. The loop is an hour at most."
+    "value": "The number of bars. 3.25 is three bars and a beat. The loop is an hour at most."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.bars value=2"
+  },
+  "tapeTable.section": {
+   "about": "Sets how long the tape runs from one head or thing to another, in the time of the song. The head goes along the tape to there and is kept there at any tempo. Between two posts, the second post is moved.",
+   "args": {
+    "from": "Where the length starts: `h0` for the first head, `t0` for the first thing.",
+    "to": "Where it ends.",
+    "value": "The length in sixteenths: 4 is a beat, 16 is a bar. 0 lets it go."
+   },
+   "needs": "a Tape Table in the song that goes by the song's clock",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.section from=\"h0\" to=\"h1\" value=12",
+   "see": [
+    "tapeTable.grid",
+    "tapeTable.bars"
+   ]
+  },
+  "tapeTable.grid": {
+   "about": "Sets what lengths snap to when you drag a head or a post.",
+   "args": {
+    "value": "The step in sixteenths: 4 is a beat. 0 snaps to nothing."
+   },
+   "needs": "a Tape Table in the song that goes by the song's clock",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.grid value=2",
+   "see": [
+    "tapeTable.section"
+   ]
+  },
+  "tapeTable.even": {
+   "about": "Makes the loop a whole number of bars, the nearest to what it is.",
+   "needs": "a Tape Table in the song that goes by the song's clock",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.bars value=3.25\ntapeTable.even",
+   "see": [
+    "tapeTable.bars"
+   ]
   },
   "tapeTable.secs": {
    "about": "Sets how long the loop is in seconds. The table is drawn out or in until its path takes that much tape.",
@@ -1165,7 +1201,8 @@
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "x": "The place across the table in centimetres. 0 is the middle.",
-    "y": "The place down the table in centimetres. 0 is the middle."
+    "y": "The place down the table in centimetres. 0 is the middle.",
+    "snap": "`true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
@@ -1175,7 +1212,8 @@
    "about": "Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "value": "The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it."
+    "value": "The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it.",
+    "snap": "`true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
@@ -1333,6 +1371,18 @@
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.rock value=9"
   },
+  "tapeTable.rocks": {
+   "about": "Turns the tilt round the table in time with the song.",
+   "args": {
+    "value": "The time of one turn in sixteenths: 16 is a bar. 0 goes by seconds, from `tapeTable.rock`."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.rocks value=16",
+   "see": [
+    "tapeTable.rock"
+   ]
+  },
   "tapeTable.light": {
    "about": "Sets how bright the studio round the Tape Table is.",
    "args": {
@@ -1352,10 +1402,10 @@
    "example": "tapeTable.use value=\"MARBLES\"\ntapeTable.dish value=20"
   },
   "tapeTable.every": {
-   "about": "Sets how often a hammer strikes or a pinch closes, in time with the song.",
+   "about": "Sets how often a hammer or a lumpy wheel strikes, a pinch closes, a magnet swings or a log turns, in time with the song.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "value": "The step: a fraction of a bar or whole bars. 0 goes by its own seconds, from `tapeTable.period`."
+    "value": "The time in sixteenths: 4 is a beat. 0 goes by its own seconds."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",

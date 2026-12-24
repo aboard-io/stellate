@@ -13,6 +13,7 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | The tape kept with the song | `src/stellate88/StudioTape.cpp` |
 | The commands, the starting tables, the chords and drones to put on it | `ui/os/app/tape-table.js` |
 | Where the tape goes, and more of it (`stretch`, `zigzag`) | `ui/os/core/tape-path.js` |
+| Lengths in beats and bars, and what is kept to them | `ui/os/core/tape-time.js`, `ui/os/app/tape-sections.js` |
 | What stands in the room, and the view of it | `ui/tape-room.js` |
 | The studio round it, and its light | `ui/tape-studio.js` |
 | The videotape beside it | `ui/videotape.js` |
@@ -23,8 +24,8 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 ## The loop
 
 - **Length**: `cm`, the length of the path at true scale, one unit of the table to a centimetre. FREE, a lap is `cm / speed`. By
-  BARS it is rounded to whole bars (`pace`: how many centimetres go to a bar) and the tape runs a little faster or slower to
-  fit. The path sets the bars; `tapeTable.bars` and `tapeTable.secs` draw the table out or in until the path agrees.
+  BARS, the song's clock, it is rounded to whole beats (`pace`: how many centimetres go to a bar) and the tape runs a little faster or
+  slower to fit. The path sets the length; `tapeTable.bars` and `tapeTable.secs` draw the table out or in until the path agrees.
 - **Nothing stands in anything else**: posts, logs, heads and a magnet's whole swing. What is moved gives way: a post or a log
   to the nearest clear floor, a head or a magnet along the tape. With no room anywhere it stays where it was. `S88TapePath.clear`
   sees to it in one place (`S88Doc.rules`), for a hand, a value, a script or a song brought in.
@@ -51,6 +52,30 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
   hour goes by in 7 seconds. With a record or an erase head on, every sample is worked out, eight times as fast as it sounds.
 
 An export and the live sound come from the same code. Rendered in blocks of other sizes, they differ by -90 dB.
+
+## In time
+
+- **Two clocks** (`tapeTable.lock`). BARS is the song's: the loop is so many sixteenths long and its place is worked out from the song's,
+  so it cannot drift. FREE is its own. The page has it as one switch, **Clock: The song's, Its own**.
+- **What gives way is the motor.** Another tempo keeps the path and every length in beats, and turns the tape faster or slower. When the
+  song jumps, the tape goes to its new place at once. What bends the tape for a moment (slack, a hammer, a hand) is pulled back slowly, by 2 % at most.
+- **A stretch** runs from one head or thing to the next. `tapeTable.section from=h0 to=h1 value=12` makes it three beats: the head goes
+  along the tape to there. Nothing is delayed: the length is the tape between them. `h0` is the first head and `t0` the first thing.
+- **It is kept.** `after` and `gap` on a head, or on a thing that stands beside the tape, say what it is kept from and by how many
+  sixteenths. When the loop's length changes, `S88TapeTime.keep` puts it where that length is now, and what is kept from it goes along. A
+  head dragged by hand has its new length kept. With something in the way they all move along the tape together, as little as will do. If
+  that will not do either, the head stays where it is and the page says that it does not fit.
+- **Between two posts** the second is moved until the tape is that long. That is not kept: a post stays where it is put.
+- **Any length**: thirds, dotted lengths, 7 sixteenths, 13 beats. Three beats and four beats from the same head come round together every twelve.
+- **Snap** (`tapeTable.grid`, a beat to begin with): a head dragged stops at whole beats, a post where the loop is a whole number of
+  them. Shift lets it go anywhere. `tapeTable.even` makes the loop whole bars.
+- **What moves** keeps time as well (`tapeTable.every`, `tapeTable.rocks`): hammers, pinches, a lumpy wheel's strikes, a magnet's
+  swing, a log's turns and the lean of the table.
+- **A mark** is a flag beside the tape that does nothing. A length can be counted from it.
+- Backwards, the lengths are the same and the order is the other way round.
+
+An echo three beats long was 0 samples off after 30 laps, and 1 sample off after a change of tempo and a jump in the song
+(`tests/s88tape.cpp`).
 
 ## What wears it
 
