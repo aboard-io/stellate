@@ -1,0 +1,10 @@
+{
+  "name": "हिन्दी",
+  "dir": "ltr",
+  "plurals": [
+    "one",
+    "other"
+  ],
+  "numerals": "latn",
+  "font": "\"Noto Sans Devanagari\", Kohinoor Devanagari, Mangal, system-ui, sans-serif"
+}

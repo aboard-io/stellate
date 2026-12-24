@@ -20,14 +20,17 @@
 <link rel="stylesheet" href="kit/plain.css"><link rel="stylesheet" href="kit/model-pictures.css"><link rel="stylesheet" href="daw.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="rooms.css">
 </head>
 <body class="pl">
-<div id="daw"><p class="loading" role="status">Loading the instruments…</p></div>
+<div id="daw"><p class="loading" role="status"></p></div>
 <script>
 { const id = new URLSearchParams(location.search).get('studio') || new URLSearchParams(location.search).get('refresh'); if (id) history.replaceState(null, '', './#studio:' + encodeURIComponent(id) + '/in'); } // (a studio's short address)
 (async () => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
-  await Promise.all(['model.js', 'i18n.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'web-backend.js']), 'bridge.js'].map(load)); // (an app or a plug-in has an engine of its own)
-  await window.S88I18n.ready();
-  { const l = document.querySelector('.loading'); if (l) l.textContent = window.S88I18n.t('app.loading'); }
+  const prelude = ['lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/index.js',
+    'music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
+  await prelude[2]; // Fluent and the packed English messages are ready.
+  window.S88L10n.el(document.querySelector('.loading'), 'app-loading');
+  window.S88L10n.el(document.querySelector('title'), 'app-title');
+  await Promise.all(prelude);
   const man = await (await fetch('os/packages.json')).json();
   await Promise.all(man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'kit/icons.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/fx-measure.js', 'kit/fx-pictures.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'new-school.js', 'video-engine.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'takes.js', 'kept-song.js', 'daw.js', 'audition.js', 'browse.js', 'finder.js', 'rooms.js', 'daw-clips.js', 'daw-freeform.js', 'daw-mixing.js', 'daw-plugins.js', 'daw-writing.js', 'daw-moving.js', 'daw-voice.js', 'daw-playing.js', 'daw-files.js', 'daw-video.js', 'lib/surface/camera.js', 'lib/surface/layout.js', 'surface-folders.js', 'surface-land.js', 'surface-near.js', 'chapter.js', 'surface-map.js', 'surface.js', 'midi-knobs.js', 'home.js').map(load));
   await window.S88App.ready();
@@ -35,7 +38,11 @@
 })().catch(e => {
   // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
   try { if (/did not load|fetch/i.test(String(e && e.message)) && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', '1'); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
-  console.error(e); const l = document.querySelector('.loading'); if (l) l.textContent = (window.S88I18n ? window.S88I18n.t('app.loadError', { error: e && e.message || e }) : 'The page did not load: ' + (e && e.message || e)); });
+  console.error(e);
+  const loading = document.querySelector('.loading');
+  const error = String(e?.message || e);
+  if (loading) loading.textContent = window.S88L10n?.t('app-load-error', { error }) || error;
+});
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@
 // Defines window.S88DawGrid: a function of the page's helpers (g).
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
 const { h, icon } = window.S88Plain, GAP = 10, PITCH = 92, HEAD = 34, PADX = 12, PADY = 11, MOST = 3, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** how many cells a control takes, across and down, in R rows */
@@ -30,7 +31,7 @@ const parts = (groups, have = []) => { const had = new Set(have.map(e => e && e.
     const t = m.querySelector('h4'), n = t ? t.textContent : '', up = q !== m && q.querySelector('h3') ? q.querySelector('h3').textContent : ''; out.push({ name: n, of: up, list: l }); }
   return out; };
 /** the button every module with more to show has, in the same place in each */
-const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g-more', 'data-k': 'open' + id, 'aria-expanded': String(open(id)), 'aria-label': (open(id) ? 'Less of ' : 'More of ') + of, onclick: () => { if (open(id)) U.open.delete(id); else { U.open.add(id); requestAnimationFrame(() => requestAnimationFrame(() => { const e = document.querySelector(`[data-card="${CSS.escape(id)}"]`), b = e && e.parentElement; if (!b) return; const r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.right > q.right - 20) b.scrollLeft += Math.min(r.left - q.left - 20, r.right - q.right + 20); })); } paint(); } }, open(id) ? 'Less' : 'More', icon(open(id) ? 'back1' : 'fwd', 12));
+const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g-more', 'data-k': 'open' + id, 'aria-expanded': String(open(id)), 'aria-label': open(id) ? msg('grid-less-of', { name: of }) : msg('grid-more-of', { name: of }), onclick: () => { if (open(id)) U.open.delete(id); else { U.open.add(id); requestAnimationFrame(() => requestAnimationFrame(() => { const e = document.querySelector(`[data-card="${CSS.escape(id)}"]`), b = e && e.parentElement; if (!b) return; const r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.right > q.right - 20) b.scrollLeft += Math.min(r.left - q.left - 20, r.right - q.right + 20); })); } paint(); } }, open(id) ? msg('grid-less') : msg('app-more'), icon(open(id) ? 'back1' : 'fwd', 12));
 
 /** lay modules out in BODY. A module: {id, name, title (in place of the name, an element), icon, acts, actsW, off, cls, attrs, sections, last}, or {el, w} for a
  *  thing with no card of its own. A section: {name, list, body: element or (width, height) => element, w: [least, wanted, most]}. The first

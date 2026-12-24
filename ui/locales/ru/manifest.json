@@ -1,0 +1,12 @@
+{
+  "name": "Русский",
+  "dir": "ltr",
+  "plurals": [
+    "one",
+    "few",
+    "many",
+    "other"
+  ],
+  "numerals": "latn",
+  "font": "Arial, system-ui, sans-serif"
+}

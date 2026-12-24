@@ -1,0 +1,9 @@
+{
+  "name": "简体中文",
+  "dir": "ltr",
+  "plurals": [
+    "other"
+  ],
+  "numerals": "latn",
+  "font": "\"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", system-ui, sans-serif"
+}

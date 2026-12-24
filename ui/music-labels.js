@@ -1,27 +1,14 @@
-// Global Reach i18n, regional note naming, cyclic meter helpers, and microtonal key labels.
-// Zero dependencies. Works in browser (window.S88I18n) and Node (module.exports).
+// SPDX-License-Identifier: MIT
+// Note spelling, cyclic meters, key labels and canvas word wrapping.
 (function (root) {
 'use strict';
-
-const SUPPORTED = ['en', 'ja', 'es', 'zh', 'ko', 'de', 'fr', 'ar', 'pt'];
-const RTL_LANGS = new Set(['ar']);
-const LANG_LABELS = {
-  en: 'English',
-  ja: '日本語',
-  es: 'Español',
-  zh: '中文',
-  ko: '한국어',
-  de: 'Deutsch',
-  fr: 'Français',
-  ar: 'العربية',
-  pt: 'Português',
-};
-
+const language = root.S88L10n || require('./lib/l10n/index.js');
+const msg = language.t;
 const NOTE_SYSTEMS = ['cde', 'solfege', 'german'];
 const NOTE_SYSTEM_LABELS = {
-  cde: 'C D E',
-  solfege: 'Do Re Mi',
-  german: 'C D E F G A H',
+  get cde() { return msg('song-menu-note-system-cde'); },
+  get solfege() { return msg('song-menu-note-system-solfege'); },
+  get german() { return msg('song-menu-note-system-german'); }
 };
 const NOTE_TABLES = {
   cde: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
@@ -29,32 +16,32 @@ const NOTE_TABLES = {
   german: ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'B', 'H'],
 };
 
-const KEY_LANG = 's88.lang';
 const KEY_NOTE = 's88.noteSystem';
 
 // Cyclic meter & free-pulse presets (Hindustani/Carnatic tala, Balkan aksak, Afro-Latin clave, unmetered)
 const METER_PRESETS = [
-  { id: '4/4', num: 4, den: 4, groups: [], unmetered: 0, labelKey: 'meter.standard44' },
-  { id: '3/4', num: 3, den: 4, groups: [], unmetered: 0, labelKey: 'meter.standard34' },
-  { id: '6/8', num: 6, den: 8, groups: [3, 3], unmetered: 0, labelKey: 'meter.standard68' },
-  { id: '5/4', num: 5, den: 4, groups: [3, 2], unmetered: 0, labelKey: 'meter.standard54' },
-  { id: '7/8-322', num: 7, den: 8, groups: [3, 2, 2], unmetered: 0, labelKey: 'meter.aksak322' },
-  { id: '7/8-223', num: 7, den: 8, groups: [2, 2, 3], unmetered: 0, labelKey: 'meter.aksak223' },
-  { id: '9/8-2223', num: 9, den: 8, groups: [2, 2, 2, 3], unmetered: 0, labelKey: 'meter.aksak98' },
-  { id: '8/8-332', num: 8, den: 8, groups: [3, 3, 2], unmetered: 0, labelKey: 'meter.tresillo' },
-  { id: '16/16-clave', num: 16, den: 16, groups: [3, 3, 4, 2, 4], unmetered: 0, labelKey: 'meter.clave32' },
-  { id: '16/4-teental', num: 16, den: 4, groups: [4, 4, 4, 4], unmetered: 0, cycleName: 'Teental', labelKey: 'meter.talaTeental' },
-  { id: '10/8-jhaptal', num: 10, den: 8, groups: [2, 3, 2, 3], unmetered: 0, cycleName: 'Jhaptal', labelKey: 'meter.talaJhaptal' },
-  { id: '7/8-rupak', num: 7, den: 8, groups: [3, 2, 2], unmetered: 0, cycleName: 'Rupak', labelKey: 'meter.talaRupak' },
-  { id: 'free', num: 4, den: 4, groups: [], unmetered: 1, cycleName: 'Free', labelKey: 'meter.freePulse' },
+  { id: '4/4', num: 4, den: 4, groups: [], unmetered: 0, label: () => msg('meter-standard44') },
+  { id: '3/4', num: 3, den: 4, groups: [], unmetered: 0, label: () => msg('meter-standard34') },
+  { id: '6/8', num: 6, den: 8, groups: [3, 3], unmetered: 0, label: () => msg('meter-standard68') },
+  { id: '5/4', num: 5, den: 4, groups: [3, 2], unmetered: 0, label: () => msg('meter-standard54') },
+  { id: '7/8-322', num: 7, den: 8, groups: [3, 2, 2], unmetered: 0, label: () => msg('meter-aksak322') },
+  { id: '7/8-223', num: 7, den: 8, groups: [2, 2, 3], unmetered: 0, label: () => msg('meter-aksak223') },
+  { id: '9/8-2223', num: 9, den: 8, groups: [2, 2, 2, 3], unmetered: 0, label: () => msg('meter-aksak98') },
+  { id: '8/8-332', num: 8, den: 8, groups: [3, 3, 2], unmetered: 0, label: () => msg('meter-tresillo') },
+  { id: '16/16-clave', num: 16, den: 16, groups: [3, 3, 4, 2, 4], unmetered: 0,
+    label: () => msg('meter-clave32') },
+  { id: '16/4-teental', num: 16, den: 4, groups: [4, 4, 4, 4], unmetered: 0, cycleName: 'Teental',
+    label: () => msg('meter-tala-teental') },
+  { id: '10/8-jhaptal', num: 10, den: 8, groups: [2, 3, 2, 3], unmetered: 0, cycleName: 'Jhaptal',
+    label: () => msg('meter-tala-jhaptal') },
+  { id: '7/8-rupak', num: 7, den: 8, groups: [3, 2, 2], unmetered: 0, cycleName: 'Rupak',
+    label: () => msg('meter-tala-rupak') },
+  { id: 'free', num: 4, den: 4, groups: [], unmetered: 1, cycleName: 'Free',
+    label: () => msg('meter-free-pulse') },
 ];
 
-const dicts = Object.create(null);
-const listeners = new Set();
-let curLang = 'en';
-let curNoteSys = 'cde';
-let readyPromise = null;
 
+let curNoteSys = normNoteSystem(readStorage(KEY_NOTE)) || 'cde';
 function readStorage(k) {
   try { return root.localStorage ? root.localStorage.getItem(k) : null; } catch { return null; }
 }
@@ -62,83 +49,10 @@ function writeStorage(k, v) {
   try { if (root.localStorage) root.localStorage.setItem(k, v); } catch { /* ignore */ }
 }
 
-function normLang(code) {
-  if (!code) return null;
-  const base = String(code).trim().toLowerCase().split(/[-_]/)[0];
-  return SUPPORTED.includes(base) ? base : null;
-}
-
 function normNoteSystem(sys) {
   const v = String(sys || '').trim().toLowerCase();
   return NOTE_SYSTEMS.includes(v) ? v : null;
 }
-
-function detectInitialLang() {
-  try {
-    if (root.location && root.location.search) {
-      const q = new URLSearchParams(root.location.search).get('lang');
-      const nl = normLang(q);
-      if (nl) return nl;
-    }
-  } catch { /* ignore */ }
-  const kept = normLang(readStorage(KEY_LANG));
-  if (kept) return kept;
-  try {
-    if (root.navigator) {
-      const navList = Array.isArray(root.navigator.languages) && root.navigator.languages.length
-        ? root.navigator.languages
-        : [root.navigator.language];
-      for (const c of navList) {
-        const nl = normLang(c);
-        if (nl) return nl;
-      }
-    }
-  } catch { /* ignore */ }
-  return 'en';
-}
-
-function detectInitialNoteSystem() {
-  return normNoteSystem(readStorage(KEY_NOTE)) || 'cde';
-}
-
-function applyDocAttrs(code) {
-  if (typeof document !== 'undefined' && document.documentElement) {
-    document.documentElement.lang = code;
-    document.documentElement.dir = dir(code);
-  }
-}
-
-function notify() {
-  for (const fn of listeners) {
-    try { fn({ lang: curLang, dir: dir(curLang), noteSystem: curNoteSys }); } catch { /* ignore */ }
-  }
-}
-
-async function fetchLocale(code) {
-  if (dicts[code]) return dicts[code];
-  if (typeof fetch !== 'function') return null;
-  try {
-    const r = await fetch('locales/' + code + '.json');
-    if (!r.ok) return null;
-    const data = await r.json();
-    if (data && typeof data === 'object') dicts[code] = data;
-    return dicts[code] || null;
-  } catch {
-    return null;
-  }
-}
-
-function register(code, dict) {
-  const nl = normLang(code);
-  if (nl && dict && typeof dict === 'object') dicts[nl] = dict;
-}
-
-function dir(code) {
-  const l = normLang(code) || curLang;
-  return RTL_LANGS.has(l) ? 'rtl' : 'ltr';
-}
-
-function lang() { return curLang; }
 
 function noteSystem() { return curNoteSys; }
 
@@ -147,33 +61,14 @@ function setNoteSystem(sys) {
   if (ns === curNoteSys) return ns;
   curNoteSys = ns;
   writeStorage(KEY_NOTE, ns);
-  notify();
+  language.refresh();
   return ns;
 }
 
-async function setLang(code) {
-  const nl = normLang(code) || 'en';
-  if (!dicts[nl]) await fetchLocale(nl);
-  curLang = nl;
-  writeStorage(KEY_LANG, nl);
-  applyDocAttrs(nl);
-  notify();
-  return nl;
-}
-
-function t(key, vars) {
-  const d = dicts[curLang];
-  const en = dicts.en;
-  let s = (d && Object.prototype.hasOwnProperty.call(d, key)) ? d[key]
-    : (en && Object.prototype.hasOwnProperty.call(en, key)) ? en[key]
-      : key;
-  if (vars && typeof vars === 'object') {
-    s = String(s).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) && vars[k] != null ? String(vars[k]) : m));
-  }
-  return s;
-}
-
-/** Pitch class (0..11) or full MIDI note (with octave when passMidi=true or pc >= 12) */
+/**
+ * @param {number} pc Pitch class or MIDI note.
+ * @param {boolean} [withOct] Include the octave even for a pitch class.
+ */
 function noteName(pc, withOct) {
   const tbl = NOTE_TABLES[curNoteSys] || NOTE_TABLES.cde;
   if (typeof pc !== 'number' || !Number.isFinite(pc)) return tbl[0];
@@ -183,30 +78,10 @@ function noteName(pc, withOct) {
   return tbl[idx];
 }
 
-function ready() {
-  if (readyPromise) return readyPromise;
-  curLang = detectInitialLang();
-  curNoteSys = detectInitialNoteSystem();
-  applyDocAttrs(curLang);
-  readyPromise = (async () => {
-    const loads = [fetchLocale('en')];
-    if (curLang !== 'en') loads.push(fetchLocale(curLang));
-    await Promise.all(loads);
-    applyDocAttrs(curLang);
-    notify();
-    return curLang;
-  })();
-  return readyPromise;
-}
-
-function onChange(fn) {
-  if (typeof fn === 'function') listeners.add(fn);
-  return () => listeners.delete(fn);
-}
-
 /**
  * Pure helper for cyclic meters (tala, aksak, clave) and unmetered free-pulse mode.
- * Returns { unmetered, label, groups, total, accents: [{ step, group, kind: 'sam'|'tali'|'khali'|'accent' }] }.
+ * @param {{num:number, den:number, groups?:number[], unmetered?:number, cycleName?:string}} meter
+ * @param {number} spb Steps in one bar.
  */
 function meterInfo(meter, spb) {
   const m = meter && typeof meter === 'object' ? meter : { num: 4, den: 4 };
@@ -221,7 +96,7 @@ function meterInfo(meter, spb) {
       groups: [],
       total: 0,
       cycleName: m.cycleName || 'Free',
-      label: t('meter.freeShort') === 'meter.freeShort' ? 'Free' : t('meter.freeShort'),
+      label: msg('meter-free-short'),
       accents: [],
     };
   }
@@ -239,9 +114,11 @@ function meterInfo(meter, spb) {
     };
   }
   const total = raw.reduce((a, b) => a + b, 0);
-  const isTeental = raw.length === 4 && raw.every(x => x === 4) && (/teental/i.test(m.cycleName || '') || (num === 16 && den === 4));
+  const isTeental = raw.length === 4 && raw.every(x => x === 4)
+    && (/teental/i.test(m.cycleName || '') || (num === 16 && den === 4));
   const isJhaptal = raw.length === 4 && raw[0] === 2 && raw[1] === 3 && raw[2] === 2 && raw[3] === 3;
-  const isRupak = raw.length === 3 && raw[0] === 3 && raw[1] === 2 && raw[2] === 2 && /rupak/i.test(m.cycleName || '');
+  const isRupak = raw.length === 3 && raw[0] === 3 && raw[1] === 2 && raw[2] === 2
+    && /rupak/i.test(m.cycleName || '');
   const accents = [];
   let acc = 0;
   for (let i = 0; i < raw.length; i++) {
@@ -260,7 +137,7 @@ function meterInfo(meter, spb) {
     groups: raw,
     total,
     cycleName: m.cycleName || '',
-    label: m.cycleName ? m.cycleName + ' ' + shortLabel : shortLabel,
+    label: m.cycleName ? msg('meter-cycle', { cycle: m.cycleName, grouping: shortLabel }) : shortLabel,
     shortLabel,
     accents,
   };
@@ -268,7 +145,10 @@ function meterInfo(meter, spb) {
 
 /**
  * Pure helper for microtonal piano roll key labels when a track/song uses an alternate tuning.
- * Returns null for standard 12-TET equal tuning (when tuning is null/empty or matches exact 12x100 cents without map).
+ * Returns null for standard equal temperament without a key map.
+ * @param {number} midiNote
+ * @param {{scale:number[], map?:number[], root?:number, keyed?:boolean, name?:string}} tuning
+ * @param {number} baseKey
  */
 function microtonalLabel(midiNote, tuning, baseKey) {
   if (!tuning || !Array.isArray(tuning.scale) || !tuning.scale.length) return null;
@@ -286,7 +166,9 @@ function microtonalLabel(midiNote, tuning, baseKey) {
     const mLen = tuning.map.length;
     const mIdx = ((diff % mLen) + mLen) % mLen;
     const mapped = tuning.map[mIdx];
-    if (mapped == null || mapped < 0) return { label: '—', degree: -1, cents: 0, offset: 0, accidental: '', unmapped: true };
+    if (mapped == null || mapped < 0) {
+      return { label: '—', degree: -1, cents: 0, offset: 0, accidental: '', unmapped: true };
+    }
     degRaw = Math.floor(diff / mLen) * n + mapped;
   }
   const octShift = Math.floor(degRaw / n);
@@ -297,7 +179,7 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   let nearestMidi = Math.round(midiFloat);
   let offset = Math.round((midiFloat - nearestMidi) * 100); // -50..+50 vs nearest 12-TET semitone
   if (Math.abs(offset) === 50) {
-    // At exact quarter-tone ties, spell against the natural pitch class (e.g. 50c -> C half-sharp, 350c -> E half-flat)
+    // Spell quarter-tone ties against the natural pitch class.
     const lo = Math.floor(midiFloat);
     const hi = lo + 1;
     const isNat = m => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
@@ -314,16 +196,21 @@ function microtonalLabel(midiNote, tuning, baseKey) {
   const label = n === 12 && !hasMap
     ? pcName + accidental + (centTxt ? ' ' + centTxt : '')
     : 'd' + degNum + (accidental ? accidental : '') + (centTxt ? ' ' + centTxt : '');
-  const title = (tuning.name || 'Custom') + ' · ' + (degNum) + '/' + n + ' · '
-    + Math.round(centsFromRoot * 10) / 10 + '\u00a2 from root' + (centTxt ? ' (' + centTxt + ' vs ' + pcName + ')' : '');
-  return { label, degree: degNum, steps: n, cents: Math.round(centsFromRoot * 10) / 10, offset, accidental, note: pcName, unmapped: false, title };
+  const name = tuning.name || msg('tuning-custom');
+  const cents = Math.round(centsFromRoot * 10) / 10;
+  const title = centTxt
+    ? msg('tuning-key-offset', { name, degree: degNum, steps: n, cents, offset: centTxt, note: pcName })
+    : msg('tuning-key', { name, degree: degNum, steps: n, cents });
+  return { label, degree: degNum, steps: n, cents, offset, accidental, note: pcName,
+    unmapped: false, title };
 }
 
 /**
  * CJK-aware text segmentation into wrappable units using Intl.Segmenter when available,
  * with a clean Unicode CJK fallback when unavailable.
  */
-const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\u1100-\u11ff\u3130-\u318f\u3000-\u303f\uff00-\uffef]/;
+const CJK_RE = new RegExp('[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff' +
+  '\uac00-\ud7af\u1100-\u11ff\u3130-\u318f\u3000-\u303f\uff00-\uffef]');
 function hasCJK(text) { return CJK_RE.test(String(text || '')); }
 function segmentWords(text, locale) {
   const s = String(text || '');
@@ -331,7 +218,7 @@ function segmentWords(text, locale) {
   if (!hasCJK(s)) return s.split(' ').map((w, i, arr) => i < arr.length - 1 ? w + ' ' : w);
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
     try {
-      const seg = new Intl.Segmenter(locale || curLang || 'en', { granularity: 'word' });
+      const seg = new Intl.Segmenter(locale || language.lang(), { granularity: 'word' });
       const out = [];
       for (const part of seg.segment(s)) out.push(part.segment);
       return out;
@@ -346,7 +233,7 @@ function segmentGraphemes(text, locale) {
   if (!s) return [];
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
     try {
-      const seg = new Intl.Segmenter(locale || curLang || 'en', { granularity: 'grapheme' });
+      const seg = new Intl.Segmenter(locale || language.lang(), { granularity: 'grapheme' });
       const out = [];
       for (const part of seg.segment(s)) out.push(part.segment);
       return out;
@@ -430,22 +317,13 @@ function wrapLines(text, maxWidth, most, measure, locale) {
 }
 
 const api = {
-  SUPPORTED,
-  LANG_LABELS,
   NOTE_SYSTEMS,
   NOTE_SYSTEM_LABELS,
   NOTE_TABLES,
   METER_PRESETS,
-  t,
-  lang,
-  setLang,
-  dir,
   noteName,
   noteSystem,
   setNoteSystem,
-  ready,
-  onChange,
-  register,
   meterInfo,
   microtonalLabel,
   hasCJK,
@@ -454,6 +332,6 @@ const api = {
   wrapLines,
 };
 
-root.S88I18n = api;
+root.S88MusicLabels = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

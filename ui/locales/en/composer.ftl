@@ -1,0 +1,249 @@
+### Composer
+
+## Compose
+
+compose-32-bars = 32 bars
+compose-a-bar-of-its-drums = A bar of its drums
+compose-a-new-song = A new song
+compose-add-a-copy = Add a copy
+compose-another-one = Another one
+compose-another-take = Another take
+compose-bars = { $count ->
+        [one] { $name }, one bar
+       *[other] { $name }, { $count } bars
+    }
+compose-begin-from = Begin from
+compose-change-the-dials-then-keep-it = Change the dials, then keep it under a name.
+compose-changed-since-you-kept-it = Changed since you kept it.
+compose-choose-a-genre-to-begin = Choose a genre to begin.
+compose-clear = Clear
+compose-copy-is = Copy { $value } is
+compose-drum-bell = Bell
+compose-drum-clap = Clap
+compose-drum-hat = Hat
+compose-drum-hits = Drum hits
+compose-drum-kick = Kick
+compose-drum-open-hat = Open hat
+compose-drum-rim = Rim
+compose-drum-snare = Snare
+compose-drum-tom = Tom
+compose-energy = Energy
+compose-energy-as-it-goes = As it goes
+compose-energy-falls = Falls
+compose-energy-level = Level
+compose-energy-rises = Rises
+compose-energy-up-and-down = Up and down
+compose-energy-waves = Waves
+compose-every-dial = Every dial
+compose-family = Family
+compose-find-a-genre = Find a genre
+# Head here means the opening tune in a jazz performance.
+compose-forms-a-tune-solos-then-the-tune = a tune, solos, then the tune
+compose-forms-builds-and-drops = builds and drops
+compose-forms-one-long-rise = one long rise
+compose-forms-twelve-bar-rounds = twelve-bar rounds
+compose-forms-verses-and-choruses = verses and choruses
+compose-forms-verses-that-fall-away-to-echoes = verses that fall away to echoes
+compose-from-a-genre = From a genre
+compose-from-an-idea = From an idea
+compose-genres = Genres
+compose-group-the-band = The band
+compose-group-the-bass = The bass
+compose-group-the-chords = The chords
+compose-group-the-drums = The drums
+compose-group-the-mix = The mix
+compose-group-the-tune = The tune
+compose-group-time = Time
+compose-grow-again = Again
+compose-grow-answer = Answer
+compose-grow-backwards = Backwards
+compose-grow-higher = Higher
+compose-grow-lower = Lower
+compose-grow-upside-down = Upside down
+compose-grow-varied = Varied
+compose-grown = Grown
+compose-grown-into-a-line = Grown into a line
+compose-hear = Hear
+compose-high = High
+compose-how-high = How high
+compose-how-it-is-played = How it is played
+compose-how-long = How long
+compose-how-this-copy-goes = How this copy goes
+compose-is-kept-under-yours = { $name } is kept under Yours
+compose-is-open-undo-brings-the-last = { $value } is open. Undo brings the last song back
+compose-is-removed = { $name } is removed
+compose-it-has-nothing-to-put-there = It has nothing to put there
+compose-its-name = Its name
+compose-its-parts = Its parts: { $name }
+compose-its-parts-2 = Its parts
+compose-keep-it = Keep it
+compose-length = Length
+compose-low = Low
+compose-middle = Middle
+compose-mode-a-five-note-major-scale = a five-note major scale
+compose-mode-chahargah = chahargah
+compose-mode-dorian-a-minor-key-with-a = dorian, a minor key with a brighter sixth
+compose-mode-harmonic-minor = harmonic minor
+compose-mode-hijaz = hijaz
+compose-mode-homayun = homayun
+compose-mode-lydian-a-floating-major-key = lydian, a floating major key
+compose-mode-major = major
+compose-mode-minor = minor
+compose-mode-mixolydian-a-bluesy-major-key = mixolydian, a bluesy major key
+compose-mode-pelog = pelog
+compose-mode-phrygian-a-dark-minor-key = phrygian, a dark minor key
+compose-mode-shur = shur
+compose-more-of-the-genre = More of the genre
+compose-no-drums = No drums.
+compose-nothing-by-that-name = Nothing by that name.
+compose-one-bar = One bar
+compose-one-part = One part
+compose-one-part-of-this-song = One part of this song
+compose-one-sound-of-this-song = One sound of this song
+compose-open-as-the-song = Open as the song
+compose-part = Part
+compose-plays-it-in = { $value } plays it in { $value2 }
+compose-press-again-to-remove-it-for = Press again to remove it for good
+compose-press-to-put-a-note-down = Press to put a note down, and drag to the right to hold it. Press a
+    note to take it away.
+compose-put-it-in = Put it in
+compose-remove-it = Remove it
+compose-remove-this-genre = Remove this genre
+compose-rewritten = { $name } is written again. Undo brings it back
+compose-rich-bluesy-seventh-chords = Bluesy seventh chords
+compose-rich-four-note-seventh-chords = Four-note seventh chords
+compose-rich-jazz-chords-full-of-extra-notes = Jazz chords, full of extra notes
+compose-rich-lush-ninth-chords = Lush ninth chords
+compose-rich-plain-three-note-chords = Plain three-note chords
+compose-sound = Sound
+compose-step = { $value }, step { $index }
+compose-take-it-from = Take it from { $name }
+compose-that-could-not-be-written = That could not be written
+compose-that-genre-is-not-here = That genre is not here
+compose-the-copies-in-order = The copies, in order
+compose-the-genre = The genre
+compose-the-idea = The idea
+compose-the-idea-steps-across-notes-of = The idea: steps across, notes of the scale up
+compose-the-one-shown-here-your-song = The one shown here. Your song can be brought back with Undo.
+compose-the-song-it-writes = The song it writes
+compose-there-is-a-genre-by-that = There is a genre by that name already
+compose-this-genre-has-nothing-to-put = This genre has nothing to put there
+compose-this-genre-sets-none-turn-on = This genre sets none. Turn on every dial to add some.
+compose-this-one-is-yours = This one is yours.
+compose-this-sound-plays-no-tune-here = This sound plays no tune here
+compose-two-bars = Two bars
+compose-what-to-do-with-it = What to do with it
+compose-who-plays = Who plays
+compose-whole-song = Whole song
+compose-write-a-song = Write a song
+compose-write-it = Write it
+compose-write-the-part-again = Write the part again
+compose-write-the-sound-again = Write the sound again
+compose-writing = Writing…
+compose-your-own-genre = Your own genre
+
+## First
+
+first-a-beat-is-a-steady-pulse = A beat is a steady pulse. A bar groups { $value } beats. Read left to
+    right. Each & is halfway to the next beat. Tap at least two more places for your note. An empty
+    space is a rest.
+first-a-chord-is-a-group-of = A chord is a group of notes heard together. A triad has three. Start on
+    any letter in C D E F G A B and take every other letter, wrapping around. That’s how we built the
+    choices below. If it shares a letter with your first melody note, listen for how the two fit.
+first-a-clear-hummable-tune-with-light = A clear, hummable tune with light hand percussion.
+first-a-court-dance-with-a-strong = A court dance with a strong first step and two lighter steps.
+first-a-gap-in-the-tune-lets = A gap in the tune lets you hear the chord on its own. Try another chord.
+first-a-melody-is-the-line-you = A melody is the line you could sing back. Each column is a moment in
+    time. Tap a higher or lower row in the same column to move a note. These seven letters belong to C
+    major. Try a neighbour, then a leap. Which feels more like you?
+first-a-new-colour-at-the-end = A new colour at the end
+first-a-note-has-a-pitch-how = A note has a pitch (how high or low) and a length (how long it lasts).
+    Tap a letter to hear it on the { $value }. Try another until you like it.
+first-a-pattern-is-a-bit-of = A pattern is a bit of music for one instrument. Your patterns play
+    together for { $bars } bars to make section A. Copy your first section, A, to B. Give B a different
+    melody ending. The other players keep going so we can hear what changed.
+first-a-relaxed-groove-with-a-singing = A relaxed groove with a singing top line.
+first-a-steady-pulse-with-room-for = A steady pulse with room for a bouncing bass.
+first-accent-a-melody-note = Accent a melody note
+first-add-a-pulse-of-your-own = Add a pulse of your own
+first-back = Back
+first-bass = Bass
+first-beat = { $half ->
+        [yes] { $label } { $note } on the & after { $beat }
+       *[other] { $label } { $note } on beat { $beat }
+    }
+first-bpm-4 = { $name } · { $bpm } { -bpm } · { $value }/4
+first-bring-a-back = Bring A back
+first-change-at-least-one-note-in = Change at least one note in B and keep a melody.
+first-change-the-harmony = Change the harmony
+first-choose-a-different-chord-for-the = Choose a different chord for the last beat.
+first-choose-a-note = Choose a note.
+first-choose-one-chord-for-the-opening = Choose one chord for the opening.
+first-continue-step = Continue step { $value } →
+first-copy-a-again = Copy A again
+first-copy-a-to-b = Copy A to B
+first-count-one-two-three-choose-a = Count ONE, two, three. Choose a note to lean on. Can you feel the
+    first step without any drums?
+first-decide-how-to-end = Decide how to end
+first-end-on-b = End on B
+first-explore-this-idea-on-ableton = Explore this idea on Ableton
+first-find-the-beat = Find the beat
+first-give-it-a-groove = Give it a groove
+first-hear = Hear
+first-hear-order = Hear { $order }
+first-keep-the-melody-pick-a-different = Keep the melody. Pick a different chord for the last beat. A
+    small m means minor. The middle note sits a little closer to the bottom note than in a major chord.
+    Listen with and without chords. What changed about the same melody?
+first-listen-for-the-change-between-a = Listen for the change between A and B. Try a smaller change or a
+    bigger one.
+first-listen-from-the-bottom-up = Listen from the bottom up
+first-listen-to-a-followed-by-b = Listen to A followed by B. Try bringing A back. Does it feel like
+    coming home, or do you prefer to leave the question open? Name your piece, then open it in Notes to
+    keep writing.
+first-make-a-melody = Make a melody
+first-meter = { $tempo } { -bpm } · { $meter }
+first-my-song = My song
+first-next = Next →
+first-now-we-need-chords = Now we need chords
+first-one-note = One note
+first-one-pitch-different-timing = One pitch, different timing
+first-open-in-notes = Open in Notes
+first-opening-chord = Opening chord · { $value }
+first-pitch-and-rhythm-together = Pitch and rhythm together
+first-place-at-least-one-hit-leave = Place at least one hit. Leave space to hear your bass.
+first-place-at-least-two-bass-notes = Place at least two bass notes. Compare with and without bass.
+first-position = { $name } position { $index }
+first-put-a-chord-under-the-melody = Put a chord under the melody
+first-shape-the-dance = Shape the dance
+first-song-name = Song name
+first-start = Start →
+first-start-fresh = Start fresh
+first-start-with-a-single-note-you = Start with a single note. You write every note. The style sets the
+    instruments and speed in beats per minute ({ -bpm }). Each style keeps a separate draft in this browser.
+first-step-of = Step { $index } of { $count }
+first-stop = Stop
+first-styles = ‹ Styles
+first-take-back = Take back
+first-tap-a-note-to-make-it = Tap a note to make it stronger.
+first-tap-the-low-drum-where-you = Tap the low drum where you would stamp a foot. Add a lighter sound
+    where you would clap.
+first-the-bass-is-the-low-line = The bass is the low line. It can anchor a chord or move against the
+    melody. Try the root, the letter that names the chord. Then put another low note where the melody
+    rests or changes direction.
+first-the-editor-opens-a-new-song = The editor opens a new song. Undo brings your previous song back.
+first-try-humming-your-line-without-pressing = Try humming your line without pressing Hear. Which note
+    do you remember best?
+first-try-the-numbered-beats-for-a = Try the numbered beats for a regular kick. Put a hat between two
+    kicks and notice the lift.
+first-try-the-snare-on-beats-two = Try the snare on beats two and four. Let the kick answer a gap in the
+    bass.
+first-tune = Tune
+first-turn-a-loop-into-sections = Turn a loop into sections
+first-use-at-least-three-spaces-tap = Use at least three spaces. Tap again to erase.
+first-use-three-notes-and-at-least = Use three notes and at least two different pitches.
+first-what-does-the-bass-do = What does the bass do?
+first-without = Without { $mute }
+first-write-an-answer = Write an answer
+first-write-my-first-song = Write my first song
+first-your-arrangement = Your arrangement
+first-your-first-pitch = Your first pitch
