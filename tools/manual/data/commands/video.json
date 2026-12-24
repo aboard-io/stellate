@@ -1180,7 +1180,6 @@
    "example": "vid.libSlot value=2",
    "see": [
     "vid.libPut",
-    "vid.artPut",
     "vid.photoPut"
    ]
   },
@@ -1395,77 +1394,23 @@
   "vid.libKind": {
    "about": "Chooses what the library shows.",
    "args": {
-    "value": "0 films, 1 clip art or 2 photos."
+    "value": "0 films or 1 photos."
    },
    "example": "vid.libKind value=1",
    "see": [
     "vid.libOpen",
-    "vid.artCat",
     "vid.photoCat"
    ]
   },
   "vid.libOpen": {
-   "about": "Opens the library of films, clip art and photos.",
+   "about": "Opens the library of films and photos.",
    "args": {
-    "value": "0 films, 1 clip art or 2 photos."
+    "value": "0 films or 1 photos."
    },
-   "example": "vid.libOpen value=2",
+   "example": "vid.libOpen value=1",
    "see": [
     "vid.libPick",
-    "vid.artPick",
     "vid.photoPick"
-   ]
-  },
-  "vid.artCat": {
-   "about": "Chooses which group of clip art the library shows, and selects its first icon.",
-   "args": {
-    "value": "The group, counted from 0."
-   },
-   "example": "vid.artCat value=1",
-   "see": [
-    "vid.artPick",
-    "vid.libOpen"
-   ]
-  },
-  "vid.artPick": {
-   "about": "Selects an icon of the clip art.",
-   "args": {
-    "k": "The icon, counted from 0 across all groups."
-   },
-   "example": "vid.artPick k=17",
-   "see": [
-    "vid.artSize",
-    "vid.artPut",
-    "vid.artBrush"
-   ]
-  },
-  "vid.artSize": {
-   "about": "Sets how large the selected icon is when it is used.",
-   "args": {
-    "value": "0 for 16 by 16 pixels, 1 for 32 by 32 or 2 for 64 by 64."
-   },
-   "example": "vid.artSize value=2",
-   "see": [
-    "vid.artPut",
-    "vid.artBrush"
-   ]
-  },
-  "vid.artPut": {
-   "about": "Puts the selected icon into the clip slot from `vid.libSlot` as a picture, for a CLIP layer or a SPRITE.",
-   "example": "vid.artCat value=1\nvid.artSize value=1\nvid.artPick k=17\nvid.artPut",
-   "see": [
-    "vid.artPick",
-    "vid.libSlot",
-    "motion.add"
-   ]
-  },
-  "vid.artBrush": {
-   "about": "Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`.",
-   "example": "vid.artCat value=1\nvid.artSize value=1\nvid.artPick k=17\nvid.artBrush",
-   "see": [
-    "vid.artPut",
-    "paint.stroke",
-    "paint.brush"
    ]
   },
   "vid.photoCat": {

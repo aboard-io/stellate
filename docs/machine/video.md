@@ -778,22 +778,11 @@ It comes after SMEAR and STUTTER and before the title and the crawl, which stay 
 
 A layer has one place, not keys. Modulation ([43.4](#434-notes-and-modulation-drive-it)) can move it while the song plays.
 
-### 43.37 CLIP ART DISK 1 and PHOTO DISK 1
+### 43.37 PHOTO DISK 1
 
-The library has FILMS, CLIP ART and PHOTOS. The code is `ui/os/app/art.js`.
+The library has FILMS and PHOTOS. The code is `ui/os/app/art.js`.
 
-**CLIP ART DISK 1** is icons of 16 x 16 in drawers by subject, drawn for the machine. They are text maps in `tools/clipart/*.txt`, a letter a pixel, baked by `tools/make_clipart.mjs` into `ui/clipart/icons.json`. Their pixels are indexes of a new picture's palette, with 0 the key.
-
-| Command | What it does |
-|---|---|
-| `vid.artCat`, `vid.artPick` | the drawer, the icon |
-| `vid.artSize` | 16, 32 or 64 pixels |
-| `vid.artPut` | a one-frame picture in the slot, the icon in the middle on the key. One undo step |
-| `vid.artBrush` | the icon as PAINT's brush in MATTE, on that slot |
-
-A SPRITE that names the slot draws the icon. When the picture being painted has a palette of its own, the brush takes the nearest colours in it.
-
-**PHOTO DISK 1** is stock photos in drawers by subject, public domain or CC0. `ui/photos/index.json` lists each with its author, year, licence and page, and `ui/CREDITS.txt` credits them. `tools/make_photos.mjs` makes each from `tools/photos.json` with PAINT's own photo maths: 320 x 200, 64 colours of its own, the 4 x 4 dither. Its colours are in entries 192 up. Entries 0 to 191 stay a new picture's, so clip art and drawing over a photo keep their colours.
+**PHOTO DISK 1** is stock photos in drawers by subject, public domain or CC0. `ui/photos/index.json` lists each with its author, year, licence and page, and `ui/CREDITS.txt` credits them. `tools/make_photos.mjs` makes each from `tools/photos.json` with PAINT's own photo maths: 320 x 200, 64 colours of its own, the 4 x 4 dither. Its colours are in entries 192 up. Entries 0 to 191 stay a new picture's, so drawing over a photo keeps its colours.
 
 | Command | What it does |
 |---|---|
@@ -801,7 +790,7 @@ A SPRITE that names the slot draws the icon. When the picture being painted has 
 | `vid.photoPut` | the photo in the slot with its card. One undo step |
 | `vid.photoPaint` | the photo held on PAINT's PHOTO panel, to change and KEEP |
 
-The photos are PNGs of 8-bit indexes. `ART.readPNG` decodes them itself, so their indexes and palette arrive exactly, in the browser and in node. `vid.libSlot` picks the slot for all three kinds. Test: `tests/commands/art.js`.
+The photos are PNGs of 8-bit indexes. `ART.readPNG` decodes them itself, so their indexes and palette arrive exactly, in the browser and in node. `vid.libSlot` picks the slot for both kinds. Test: `tests/commands/art.js`.
 
 ### 43.38 One clock per video clip
 

@@ -17520,7 +17520,7 @@
   "group": "Commands",
   "number": "7.115",
   "path": "ref/cmd-video",
-  "cells": 151,
+  "cells": 146,
   "heads": [
    {
     "id": "film-add",
@@ -17597,26 +17597,6 @@
    {
     "id": "vid-aa",
     "text": "vid.aa"
-   },
-   {
-    "id": "vid-artbrush",
-    "text": "vid.artBrush"
-   },
-   {
-    "id": "vid-artcat",
-    "text": "vid.artCat"
-   },
-   {
-    "id": "vid-artpick",
-    "text": "vid.artPick"
-   },
-   {
-    "id": "vid-artput",
-    "text": "vid.artPut"
-   },
-   {
-    "id": "vid-artsize",
-    "text": "vid.artSize"
    },
    {
     "id": "vid-backdrop",

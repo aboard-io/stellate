@@ -348,8 +348,8 @@ interface UiState {
   /** the blocks' channel (ui/os/app/blocks.js) and the video page's (ui/os/app/video.js) */
   channel?: Record<string, any>;
   vid?: { sel: number; view: number; fam: number; page: number; cue: number; full: number; box: number; clip: number; lib: number;
-    /** LIBRARY's kind (FILMS, CLIP ART, PHOTOS), the clip art's drawer, icon and size, the photos' drawer and photo (43.37) */
-    libKind: number; artCat: number; art: number; artSize: number; photoCat: number; photo: number };
+    /** LIBRARY's kind (FILMS, PHOTOS), the photos' drawer and photo (43.37) */
+    libKind: number; photoCat: number; photo: number };
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */

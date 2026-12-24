@@ -1,9 +1,7 @@
-// STELLATE 88 core: CLIP ART DISK 1 and PHOTO DISK 1 (docs/STELLATE88.md 43.37), the machine's raw pictures on VID's
-// LIBRARY beside the films: icons drawn for it (tools/make_clipart.mjs: ui/clipart/icons.json, 16 x 16 in PAINT's
-// palette, key 0 round them) and stock photos (tools/make_photos.mjs: ui/photos/*.png, each a PAINT picture already,
-// 320 x 200 in a palette of its own, made by PAINT's photo maths). Either goes into a clip slot as a picture (one undo
-// step; a SPRITE on MOTION takes a slot's picture, a CLIP source plays it); an icon is also PAINT's brush to stamp with
-// and a photo PAINT's photo to retouch. Its logic and commands, no drawing. Defines S88App.art.
+// STELLATE 88 core: PHOTO DISK 1 (docs/STELLATE88.md 43.37), VID's raw pictures beside the films: stock photos
+// (tools/make_photos.mjs: ui/photos/*.png, each a PAINT picture already, 320 x 200 in a palette of its own, made by
+// PAINT's photo maths). One goes into a clip slot as a picture (one undo step; a SPRITE on MOTION takes a slot's
+// picture, a CLIP source plays it), or is PAINT's photo to retouch. Its logic and commands, no drawing. Defines S88App.art.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -15,53 +13,10 @@ const vid = A.vid, PT = A.paint, clamp = Host.clamp;
 const ART = A.art = /** @type {ArtApi} */ ({});
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // what LIBRARY shows (vid.ui().libKind)
-ART.KINDS = ['FILMS', 'CLIP ART', 'PHOTOS'];
+ART.KINDS = ['FILMS', 'PHOTOS'];
 ART.kind = () => clamp(vid.ui().libKind | 0, 0, ART.KINDS.length - 1);
-// ======================================================================= the clip art
-// an icon is { id, name, cat, w, h, px }: px its w x h indexes of PAINT's palette (a new picture's), 0 the key
-/** @type {{ disk: string, cats: string[], list: ArtIcon[] } | null} */
-let art = null;
-/** @type {Promise<void> | null} */
-let artWait = null;
-ART.setIcons = v => {
-  const o = /** @type {any} */ (v) || {}, raw = Array.isArray(o.icons) ? o.icons : [];
-  const list = raw.map((/** @type {any} */ q) => ({ id: String(q.id), name: String(q.name || q.id).toUpperCase(), cat: String(q.cat || 'MORE').toUpperCase(), w: q.w | 0 || 16, h: q.h | 0 || 16, px: P64.fromB64(String(q.px || '')) }))
-    .filter((/** @type {ArtIcon} */ q) => q.px.length === q.w * q.h);
-  const cats = /** @type {string[]} */ ([]); for (const q of list) if (cats.indexOf(q.cat) < 0) cats.push(q.cat);
-  art = { disk: String(o.disk || 'CLIP ART DISK 1'), cats, list }; artWait = null;
-};
-ART.icons = () => { if (!art && !artWait) artWait = L.fetchJSON('clipart/icons.json').then(v => { ART.setIcons(v); }); return art ? art.list : []; };
-ART.iconsReady = () => { ART.icons(); return artWait || Promise.resolve(); };
-ART.iconCats = () => { ART.icons(); return art ? art.cats : []; };
-// the category shown, and the icons in it (each with its place in the whole disk)
-ART.artCat = () => clamp(vid.ui().artCat | 0, 0, Math.max(0, ART.iconCats().length - 1));
-ART.inCat = cat => { const c = ART.iconCats()[cat]; return ART.icons().map((q, k) => ({ q, k })).filter(e => e.q.cat === c); };
-ART.icon = () => { const l = ART.icons(); return l[clamp(vid.ui().art | 0, 0, Math.max(0, l.length - 1))] || null; };
-// the sizes an icon comes in: as drawn, doubled, four times (each pixel a square of them)
-ART.SIZES = [1, 2, 4];
-ART.size = () => ART.SIZES[clamp(vid.ui().artSize | 0, 0, ART.SIZES.length - 1)];
-ART.scaled = (q, k) => {
-  const w = q.w * k, h = q.h * k, px = new Uint8Array(w * h);
-  for (let y = 0; y < h; ++y) for (let x = 0; x < w; ++x) px[y * w + x] = q.px[Math.floor(y / k) * q.w + Math.floor(x / k)];
-  return { w, h, px };
-};
 // its number on the disk's catalogue card
 const catNo = (/** @type {string} */ pre, /** @type {number} */ k) => pre + '-' + String(k + 1).padStart(3, '0');
-// an icon as a picture: a frame of key with the icon in its middle, in PAINT's palette; its card says where it came from
-ART.iconClip = (q, k) => {
-  const b = ART.scaled(q, k), px = new Uint8Array(PT.W * PT.H), x0 = (PT.W - b.w) >> 1, y0 = (PT.H - b.h) >> 1;
-  for (let y = 0; y < b.h; ++y) px.set(b.px.subarray(y * b.w, (y + 1) * b.w), (y0 + y) * PT.W + x0);
-  const at = ART.icons().indexOf(q);
-  return { name: q.name.slice(0, 24), n: 1, pal: PT.defPal(), data: '', fd: [vid.frameTo(px)], note: 'An icon from ' + (art ? art.disk : 'CLIP ART DISK 1') + ', ' + q.cat.toLowerCase() + ', ' + b.w + ' x ' + b.h,
-    title: art ? art.disk : 'CLIP ART DISK 1', year: '', cat: catNo('ART', at < 0 ? 0 : at), licence: 'Ours' };
-};
-// an icon as PAINT's brush: held by its middle, the key left out, its colours the picture's nearest when the picture
-// PAINT shows has a palette of its own
-ART.brushOf = (q, k, pal) => {
-  const b = ART.scaled(q, k), def = PT.defPal(), own = pal && pal.some((c, i) => (c | 0) !== (def[i] | 0));
-  const px = own && PT.photo ? PT.photo.maths.remap(b.px, b.w, b.h, def, /** @type {number[]} */ (pal), { keep: 1 }) : b.px;
-  return { w: b.w, h: b.h, px, ox: b.w >> 1, oy: b.h >> 1, key: 0 };
-};
 // ======================================================================= the photos
 // ui/photos/index.json: each { id, name, cat, file, title, author, year, licence, page, note }; its picture a PNG of
 // 8-bit indexes whose palette is the picture's (256 entries, each gun a multiple of 17)
@@ -141,26 +96,11 @@ const NO_ROOM = 'The clip memory is full. Empty a slot first';
 const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); };
 const toPaint = () => go('PAINT');
 C.defs('vid', [
-  { id: 'vid.libKind', args: { value: 'int' }, label: 'LIBRARY', noIcon: 'a choice', tip: 'Show films, clip art or photos', get: () => ART.kind(), opts: () => ART.KINDS.slice(),
+  { id: 'vid.libKind', args: { value: 'int' }, label: 'LIBRARY', noIcon: 'a choice', tip: 'Show films or photos', get: () => ART.kind(), opts: () => ART.KINDS.slice(),
     on: (c, a) => ART.kind() === (a.value | 0), gen: (c, r) => ({ value: rnd(r, ART.KINDS.length) }), run: (c, a) => { vid.ui().libKind = clamp(a.value | 0, 0, ART.KINDS.length - 1); } },
-  { id: 'vid.libOpen', args: { value: 'int' }, label: (c, a) => (a.value | 0) === 2 ? 'STOCK PHOTOS' : (a.value | 0) === 1 ? 'CLIP ART' : 'THE LIBRARY', icon: 'open',
-    tip: (c, a) => (a.value | 0) === 2 ? 'The photo disk on LIBRARY: a stock photo to put in a slot or retouch' : (a.value | 0) === 1 ? 'The clip art disk on LIBRARY: an icon to stamp or put in a slot' : 'The film library',
+  { id: 'vid.libOpen', args: { value: 'int' }, label: (c, a) => (a.value | 0) === 1 ? 'STOCK PHOTOS' : 'THE LIBRARY', icon: 'open',
+    tip: (c, a) => (a.value | 0) === 1 ? 'The photo disk on LIBRARY: a stock photo to put in a slot or retouch' : 'The film library',
     gen: (c, r) => ({ value: rnd(r, ART.KINDS.length) }), run: (c, a) => { vid.ui().libKind = clamp(a.value | 0, 0, ART.KINDS.length - 1); go('LIBRARY'); } },
-  // the clip art
-  { id: 'vid.artCat', args: { value: 'int' }, label: 'CATEGORY', noIcon: 'a choice', tip: 'Which of the clip art disk\'s drawers is shown', get: () => ART.artCat(), opts: () => ART.iconCats().slice(),
-    on: (c, a) => ART.artCat() === (a.value | 0), gen: (c, r) => { const n = ART.iconCats().length; return n ? { value: rnd(r, n) } : null; },
-    run: (c, a) => { const u = vid.ui(); u.artCat = clamp(a.value | 0, 0, Math.max(0, ART.iconCats().length - 1)); const f = ART.inCat(u.artCat)[0]; if (f) u.art = f.k; } },
-  { id: 'vid.artPick', args: { k: 'int' }, label: 'ICON', noIcon: 'its picture', tip: c => { const q = ART.icon(); return q ? 'An icon: ' + q.name.toLowerCase() + '. Put it in a slot, or stamp it in PAINT' : 'An icon from the clip art disk'; },
-    on: (c, a) => (vid.ui().art | 0) === (a.k | 0), gen: (c, r) => { const n = ART.icons().length; return n ? { k: rnd(r, n) } : null; },
-    run: (c, a) => { const u = vid.ui(), q = ART.icons()[clamp(a.k | 0, 0, Math.max(0, ART.icons().length - 1))]; u.art = clamp(a.k | 0, 0, Math.max(0, ART.icons().length - 1)); if (q) u.artCat = Math.max(0, ART.iconCats().indexOf(q.cat)); } },
-  { id: 'vid.artSize', args: { value: 'int' }, label: 'SIZE', noIcon: 'a choice', tip: 'How big the icon comes: as drawn, twice or four times', get: () => clamp(vid.ui().artSize | 0, 0, 2),
-    opts: () => ART.SIZES.map(k => (16 * k) + ' X ' + (16 * k)), gen: (c, r) => ({ value: rnd(r, ART.SIZES.length) }), run: (c, a) => { vid.ui().artSize = clamp(a.value | 0, 0, ART.SIZES.length - 1); } },
-  { id: 'vid.artPut', args: {}, label: 'PUT IN SLOT', icon: 'import', tip: () => 'The icon as a picture in clip slot ' + (slotNow() + 1) + ', for a SPRITE or a CLIP source',
-    when: c => !!ART.icon() && ART.room(c.s, slotNow()), whyNot: c => !ART.icon() ? 'The clip art disk is still coming in' : NO_ROOM, gen: c => ART.icon() && ART.room(c.s, slotNow()) ? {} : null,
-    run: c => { const q = ART.icon(); return q ? vid.clipOps(c.s, slotNow(), ART.iconClip(q, ART.size())) : []; } },
-  { id: 'vid.artBrush', args: {}, label: 'STAMP IN PAINT', short: 'STAMP', icon: 'pickup', tip: () => 'The icon as PAINT\'s brush, on slot ' + (slotNow() + 1) + ': each press stamps it', writes: [],
-    when: () => !!ART.icon(), whyNot: 'The clip art disk is still coming in', gen: () => ART.icon() ? {} : null,
-    run: c => { const q = ART.icon(); if (!q) return; const u = PT.ui(); if (u.slot !== slotNow()) { u.slot = slotNow(); u.frame = 0; } const cl = PT.clip(c.s, u.slot); PT.setCustom(ART.brushOf(q, ART.size(), cl ? cl.pal : null)); u.mode = 1; u.tool = 'DRAW'; toPaint(); } },
   // the photos
   { id: 'vid.photoCat', args: { value: 'int' }, label: 'CATEGORY', noIcon: 'a choice', tip: 'Which of the photo disk\'s drawers is shown', get: () => ART.photoCat(), opts: () => ART.photoCats().slice(),
     on: (c, a) => ART.photoCat() === (a.value | 0), gen: (c, r) => { const n = ART.photoCats().length; return n ? { value: rnd(r, n) } : null; },

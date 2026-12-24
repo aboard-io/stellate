@@ -29,11 +29,6 @@ Table: Commands on this page
 | [`film.thingSwap`](#film-thingswap) | Puts another thing in the place of one. |
 | [`vid.a`](#vid-a) | Sets the attack of the layer's envelope: the time from the start of a note to full strength. |
 | [`vid.aa`](#vid-aa) | Sets how much the slanted edges in the picture are smoothed. |
-| [`vid.artBrush`](#vid-artbrush) | Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`. |
-| [`vid.artCat`](#vid-artcat) | Chooses which group of clip art the library shows, and selects its first icon. |
-| [`vid.artPick`](#vid-artpick) | Selects an icon of the clip art. |
-| [`vid.artPut`](#vid-artput) | Puts the selected icon into the clip slot from `vid.libSlot` as a picture, for a CLIP layer or a SPRITE. |
-| [`vid.artSize`](#vid-artsize) | Sets how large the selected icon is when it is used. |
 | [`vid.backdrop`](#vid-backdrop) | Saves a scene drawn by a generator among the scenes of the song. |
 | [`vid.blend`](#vid-blend) | Sets how a layer mixes with the layers behind it. |
 | [`vid.boxAd`](#vid-boxad) | Chooses the advertisement that an item plays. |
@@ -118,7 +113,7 @@ Table: Commands on this page
 | [`vid.libLicence`](#vid-liblicence) | Changes what the library says about who owns a film and how it may be used. |
 | [`vid.libName`](#vid-libname) | Renames a film of the library. |
 | [`vid.libNote`](#vid-libnote) | Writes a note about a film of the library. |
-| [`vid.libOpen`](#vid-libopen) | Opens the library of films, clip art and photos. |
+| [`vid.libOpen`](#vid-libopen) | Opens the library of films and photos. |
 | [`vid.libPick`](#vid-libpick) | Selects a film of the library, so that its note and its source are shown. |
 | [`vid.libPut`](#vid-libput) | Puts the selected film of the library into a clip slot, with its note and its source. |
 | [`vid.libSlot`](#vid-libslot) | Chooses the clip slot that films, icons and photos from the library go into. |
@@ -752,112 +747,6 @@ song.video: added a map
 ```
 
 See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.fps`](cmd-video.md#vid-fps).
-
-## vid.artBrush
-
-```text
-vid.artBrush
-```
-
-Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`.
-
-```spl alone
-vid.artCat value=1
-vid.artSize value=1
-vid.artPick k=17
-vid.artBrush
-```
-
-The song does not change.
-
-See also: [`vid.artPut`](cmd-video.md#vid-artput), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.brush`](cmd-paint.md#paint-brush).
-
-## vid.artCat
-
-```text
-vid.artCat value=WHOLE
-```
-
-Chooses which group of clip art the library shows, and selects its first icon.
-
-Table: Arguments of vid.artCat
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The group, counted from 0. |
-
-```spl alone
-vid.artCat value=1
-```
-
-The song does not change.
-
-See also: [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.libOpen`](cmd-video.md#vid-libopen).
-
-## vid.artPick
-
-```text
-vid.artPick k=WHOLE
-```
-
-Selects an icon of the clip art.
-
-Table: Arguments of vid.artPick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The icon, counted from 0 across all groups. |
-
-```spl alone
-vid.artPick k=17
-```
-
-The song does not change.
-
-See also: [`vid.artSize`](cmd-video.md#vid-artsize), [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artBrush`](cmd-video.md#vid-artbrush).
-
-## vid.artPut
-
-```text
-vid.artPut
-```
-
-Puts the selected icon into the clip slot from `vid.libSlot` as a picture, for a CLIP layer or a SPRITE.
-
-```spl alone
-vid.artCat value=1
-vid.artSize value=1
-vid.artPick k=17
-vid.artPut
-```
-
-```result
-song.video: added a map
-```
-
-See also: [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.libSlot`](cmd-video.md#vid-libslot), [`motion.add`](cmd-motion.md#motion-add).
-
-## vid.artSize
-
-```text
-vid.artSize value=WHOLE
-```
-
-Sets how large the selected icon is when it is used.
-
-Table: Arguments of vid.artSize
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 for 16 by 16 pixels, 1 for 32 by 32 or 2 for 64 by 64. |
-
-```spl alone
-vid.artSize value=2
-```
-
-The song does not change.
-
-See also: [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artBrush`](cmd-video.md#vid-artbrush).
 
 ## vid.backdrop
 
@@ -2808,7 +2697,7 @@ Table: Arguments of vid.libKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 films, 1 clip art or 2 photos. |
+| `value` | whole number | Yes |  |  | 0 films or 1 photos. |
 
 ```spl alone
 vid.libKind value=1
@@ -2816,7 +2705,7 @@ vid.libKind value=1
 
 The song does not change.
 
-See also: [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.artCat`](cmd-video.md#vid-artcat), [`vid.photoCat`](cmd-video.md#vid-photocat).
+See also: [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.photoCat`](cmd-video.md#vid-photocat).
 
 ## vid.libLen
 
@@ -2909,21 +2798,21 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libName`](cmd-video.m
 vid.libOpen value=WHOLE
 ```
 
-Opens the library of films, clip art and photos.
+Opens the library of films and photos.
 
 Table: Arguments of vid.libOpen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 films, 1 clip art or 2 photos. |
+| `value` | whole number | Yes |  |  | 0 films or 1 photos. |
 
 ```spl alone
-vid.libOpen value=2
+vid.libOpen value=1
 ```
 
 The song does not change.
 
-See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.photoPick`](cmd-video.md#vid-photopick).
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.photoPick`](cmd-video.md#vid-photopick).
 
 ## vid.libPick
 
@@ -2983,7 +2872,7 @@ vid.libSlot value=2
 
 The song does not change.
 
-See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.artPut`](cmd-video.md#vid-artput), [`vid.photoPut`](cmd-video.md#vid-photoput).
+See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.photoPut`](cmd-video.md#vid-photoput).
 
 ## vid.libTitle
 

@@ -1404,7 +1404,7 @@ const topics = [
   ['System','gear','']
 ];
 const names = /** @type {Record<string,string>} */ ({
-  vid:'Channel', 'vid.art':'Clip art', 'vid.box':'Blocks', 'vid.clip':'Clips', 'vid.cue':'Cues',
+  vid:'Channel', 'vid.box':'Blocks', 'vid.clip':'Clips', 'vid.cue':'Cues',
   'vid.kara':'Lyrics', 'vid.lib':'Library', 'vid.photo':'Photos', 'vid.wipe':'Wipes',
   paint:'Canvas', 'paint.brush':'Brush', 'paint.cycle':'Colour cycle', 'paint.move':'Move',
   'paint.photo':'Photos','paint.text':'Text', 'design.genre.sec':'Genre sections',

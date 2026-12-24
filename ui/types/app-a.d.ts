@@ -655,7 +655,7 @@ interface S88AppApi {
   kara: any;
   /** PAINT, the VSE-88's paint program (paint.js, 43.18) */
   paint: PaintApi;
-  /** CLIP ART DISK 1 and PHOTO DISK 1 (43.37, art.js) */
+  /** PHOTO DISK 1 (43.37, art.js) */
   art: ArtApi;
   videoParts: VideoParts;
   mixCols(): MixCol[];
