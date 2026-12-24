@@ -2483,6 +2483,7 @@ export function createLive(opts) {
       client.ws.sendJson({
         type: 'error',
         ...(reqId ? { req_id: reqId } : {}),
+        about: t.slice(0, 40),
         status: 429,
         error: 'Rate limit exceeded',
       });
