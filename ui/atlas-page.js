@@ -335,5 +335,5 @@ addEventListener('keydown', e => { if (e.key === '/' && !finding && !/** @type {
 // (the bar follows the eye: looked at a few times a second, not every frame)
 setInterval(() => { paintBar(); paintKey(); }, 160); paintBar();
 // a new person is told once that there is something inside
-try { if (!localStorage.getItem('s88.atlas.seen')) { const t = h('div', { class: 'tip' }, matchMedia('(pointer: coarse)').matches ? 'Pinch or press + to see inside' : 'Scroll with a pinch, or press +, to see inside'); document.body.append(t); const z = () => map.ready && map.view.z; let z0 = 0; const w = setInterval(() => { if (!z0) z0 = z(); else if (z() > z0 * 1.3 || locked()) { clearInterval(w); t.remove(); localStorage.setItem('s88.atlas.seen', '1'); } }, 200); } } catch { /* no storage: no tip */ }
+try { if (!localStorage.getItem('s88.atlas.seen')) { const t = h('div', { class: 'tip' }, matchMedia('(pointer: coarse)').matches ? 'Pinch to see inside' : 'Scroll with a pinch, or press +, to see inside'); document.body.append(t); const z = () => map.ready && map.view.z; let z0 = 0; const w = setInterval(() => { if (!z0) z0 = z(); else if (z() > z0 * 1.3 || locked()) { clearInterval(w); t.remove(); localStorage.setItem('s88.atlas.seen', '1'); } }, 200); } } catch { /* no storage: no tip */ }
 })();

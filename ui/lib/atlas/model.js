@@ -33,7 +33,14 @@ function create(o) {
   const lock = Lock.create({ traits: (/** @type {string} */ id) => { const n = L && L.id === id ? L.n : known(id); return traitsOf(n); } });
 
   const say = (/** @type {string} */ t) => { if (o.say && t) o.say(t); }, rootId = () => space.source.root, tall = () => { const h = space.peek(rootId()); return h ? 1 / h.c.aspect : 0.6; };
-  const home = () => A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top, bottom: o.foot ? o.foot() : 0 } }), box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
+  function home() {
+    const all = A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top, bottom: o.foot ? o.foot() : 0 } });
+    const z = size.w * 0.96;
+    // A short phone: as wide as it will go, from the top, and the rest is a scroll away. A narrow column is no use to anyone
+    if (size.w >= size.h * 0.8 || all.z >= z) return all;
+    return { z, x: -(size.w - z) / 2 / z, y: -(top + size.w * 0.02) / z };
+  }
+  const box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
   const worldOf = (/** @type {Rect} */ s) => ({ x: v.x + s.x / v.z, y: v.y + s.y / v.z, w: s.w / v.z, h: s.h / v.z });
   const isLocked = () => lock.state === 'locked' || lock.state === 'pulling', going = () => !!(L && L.going);
   const stop = () => { way = null; slide = null; goal = null; after = null; };
