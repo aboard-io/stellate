@@ -32,6 +32,7 @@ function facts(c, i) {
     return join([n && count(n, kind === 'region' ? 'note' : 'bar'), note]);
   }
   if (note === 'KB') return n + ' KB';
+  if (c.ids[i].startsWith('j:')) return note;
   if (kind === 'part' || kind === 'role') return join([n && count(n.toLocaleString('en-US'), 'line'), note]);
   return join([n && (c.more[i] & 2) && /^(f:|s:)/.test(c.ids[i]) && count(n, 'line'), note || kind]);
 }
@@ -58,7 +59,9 @@ function tree(space, scene, chosen) {
       const row = { id, name, box, level: trail.length + 1, setsize: siblings.length, posinset: j + 1,
         expanded, facts: facts(c, i), up: parent && parent.id, path: trail, siblings,
         children: kids.map(k => ({ id: own.c.ids[k], name: own.c.names[k] || own.c.ids[k] })),
-        pending: !own, chosen: id === chosen, more: c.more[i], kind: c.kinds[c.kind[i]] };
+        pending: !own, chosen: id === chosen, more: c.more[i], kind: c.kinds[c.kind[i]], color: c.colors[c.color[i]] || '', like: c.like && c.likes ? c.likes[c.like[i]] || '' : '', size: c.size[i],
+        parts: own && !cut && kids.length && own.c.like && kids.every(k => own.c.likes[own.c.like[k]]) && !(own.c.likes[own.c.like[i]]) ? kids.map(k => ({ size: own.c.size[k] || 0, color: own.c.colors[own.c.color[k]] })) : [],
+        most: Math.max(1, ...indexes.map(q => c.size[q] || 0)) };
       rows.push(row);
       if (expanded) walk(own, kids, row, cut ? box : frame);
     });
@@ -108,7 +111,10 @@ function card(node, news = [], notes = [], joined = []) {
     uses: joined.filter(j => j.dir === 'out'), usedBy: joined.filter(j => j.dir === 'in') };
 }
 
-function mount(el, map) {
+/** what a row says it is, in a word, where its name does not: a tag beside it */
+const TAGS = { command: 'command', class: 'class', table: 'table', list: 'list', quote: 'quote', object: 'object', range: 'range', 'code-block': 'code' };
+/** @param {HTMLElement} el @param {any} map @param {{ sign?: (like: string, ink: string) => string, noun?: Record<string, string> }} [look] sign: the picture of a kind, as the map draws it */
+function mount(el, map, look = {}) {
   const doc = el.ownerDocument;
   // The map changes its space when it is turned about, stood on end, or shows only a scope.
   let space = map.space, first = space.source.root;
@@ -133,23 +139,57 @@ function mount(el, map) {
   let mode = 'map', rows = [], current = map.chosen || first, selected = current, data = {};
   let waiting = null, message = '', frame, shut = false, lastFrame = -1, locked = false;
   let travelling = false, destination = null, lastCard = '';
-  const row = () => rows.find(r => r.id === current);
+  /* root: the item zoomed in on, or '' for everything. range: whole items chosen, from a to b. Both are the view's, as folds are */
+  let root = '', range = null;
+  const row = () => rows.find(r => r.id === current), within = (r, id) => r.id === id || r.path.some(p => p.id === id);
+  /** what a range takes: its rows and all that is under them */
+  function span() {
+    if (!range) return []; const i = rows.findIndex(r => r.id === range.a), j = rows.findIndex(r => r.id === range.b); if (i < 0 || j < 0) return [];
+    const lo = Math.min(i, j); let hi = Math.max(i, j); for (const last = rows[hi]; hi + 1 < rows.length && within(rows[hi + 1], last.id); ) ++hi; return rows.slice(lo, hi + 1);
+  }
+  function extend(by) {
+    if (!range) range = { a: current, b: current };
+    else { let i = rows.findIndex(r => r.id === range.b); const at = rows[i]; if (!at) return; if (by > 0) { do ++i; while (rows[i] && within(rows[i], at.id)); } else --i; if (rows[i]) range.b = rows[i].id; }
+    refresh(); cells.get(range.b)?.scrollIntoView({ block: 'nearest' }); announce({ message: count(span().length, 'item') + ' chosen' });
+  }
+  /** as the outliner writes a list: a dash, and two spaces for each level under the shallowest */
+  function listed() { const l = span(), base = Math.min(...l.map(r => r.level)); return l.map(r => '  '.repeat(r.level - base) + '- ' + r.name).join('\n') + '\n'; }
+  function fold(id, shut) {
+    const r = rows.find(q => q.id === id); if (!r || r.expanded == null || r.expanded === !shut) return; range = null;
+    if (shut) { expanded.delete(id); return choose(within(row() || r, id) ? id : current, false, { message: 'Folded ' + r.name }); }
+    if (space.gone(id)) space.retry(); expanded.add(id); choose(id, false, { type: 'expand' });
+  }
+  function foldAll(shut) {
+    range = null; if (shut) { for (const r of rows) if (r.id !== (root || first)) expanded.delete(r.id); const top = row() && row().path.concat(ref(row())).find(p => p.id !== first && p.id !== root && rows.find(q => q.id === p.id)?.level === 2); choose(top ? top.id : current, false, { message: 'Folded all' }); return; }
+    // (all there is can be a hundred thousand rows: a level at a time, and never more than can be scrolled)
+    let n = rows.length; for (const r of rows.slice()) { if (r.expanded !== false || n > 1500) continue; expanded.add(r.id); n += r.children.length || 12; if (r.pending) space.soon(r.id, 0); } space.end(); refresh(); focus(); announce({ message: 'Unfolded a level' });
+  }
+  function zoomTo(id) { const r = rows.find(q => q.id === id); range = null; if (!r || r.expanded == null) return announce({ message: 'Nothing inside to zoom to' }); root = id === first ? '' : id; expanded.add(id); choose(id, false, { message: 'Zoomed in on ' + r.name }); }
+  function zoomOut() { if (!root) return announce({ message: 'This is everything' }); const p = row()?.path, up = rows[0]?.up; range = null; const was = root; root = up && up !== first ? up : ''; choose(p ? was : first, false, { message: 'Zoomed out' }); }
+  function trail() {
+    const at = root && rows[0] ? rows[0].path.concat(ref(rows[0])) : [], key = at.map(p => p.id + p.name).join('|'); if (key === crumbs.dataset.key) return; crumbs.dataset.key = key; crumbs.hidden = !at.length; crumbs.replaceChildren();
+    at.forEach((p, i) => { if (i) add(crumbs, 'span', '\u203a').setAttribute('aria-hidden', 'true'); const b = button(crumbs, i ? p.name : 'Everything', () => { root = i ? p.id : ''; choose(p.id, false, { message: i ? 'Zoomed in on ' + p.name : 'Everything' }); }); if (i === at.length - 1) b.setAttribute('aria-current', 'true'); });
+  }
   function button(parent, text, fn) {
     const b = add(parent, 'button', text); b.type = 'button'; b.onclick = fn; return b;
   }
-  const modes = { map: 'Map', tree: 'Tree', card: 'One at a time' }, switches = {};
+  const modes = { map: 'Map', tree: 'Outline', card: 'One at a time' }, switches = {};
   for (const [k, name] of Object.entries(modes)) switches[k] = button(bar, name, () => show(k));
   const actions = add(nav, 'div');
   nav.insertBefore(actions, items);
-  actions.className = 'access-bar';
-  button(actions, 'Expand', () => expand(false));
-  button(actions, 'Collapse', collapse);
+  actions.className = 'access-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'How to look'); actions.setAttribute('role', 'toolbar'); actions.setAttribute('aria-label', 'Outline');
+  const crumbs = add(nav, 'nav'); nav.insertBefore(crumbs, items); crumbs.className = 'access-trail'; crumbs.hidden = true; crumbs.setAttribute('aria-label', 'Zoomed in on'); items.setAttribute('aria-multiselectable', 'true');
+  button(actions, 'Zoom in', () => zoomTo(current));
+  button(actions, 'Zoom out', zoomOut);
+  button(actions, 'Fold all', () => foldAll(true));
+  button(actions, 'Unfold a level', () => foldAll(false));
   button(actions, 'Open', enter);
   function resize(delta) {
     if (map.run) return map.run(delta > 0 ? 'type.larger' : 'type.smaller');
     const u = size(size(data.u).u + delta).u;
     update({ u }); announce({ message: 'Type ' + u + ' of 4' });
   }
+  add(actions, 'span').className = 'access-gap';
   button(actions, 'Type −', () => resize(-1));
   button(actions, 'Type +', () => resize(1));
   for (const ground of ['paper', 'white', 'black'])
@@ -205,6 +245,10 @@ function mount(el, map) {
   function refresh() {
     const prior = row(), active = doc.activeElement, had = items.contains(active), inCard = body.contains(active);
     rows = tree(space, { expanded, of: map.scene.of }, current);
+    if (root) { // (inside a zoom only what is in it, and its levels from there)
+      const z = rows.find(r => r.id === root), at = row() || prior; if (!z || at && !within(at, root) && rows.some(r => r.id === at.id)) root = ''; else rows = rows.filter(r => within(r, root)).map(r => ({ ...r, level: r.level - z.level + 1, ...(r === z ? { setsize: 1, posinset: 1 } : {}) }));
+    }
+    trail(); const taken = new Set(span().map(r => r.id));
     const ids = new Set(rows.map(r => r.id));
     if (!ids.has(current)) current = prior?.path.slice().reverse().find(p => ids.has(p.id))?.id || first;
     for (const p of row()?.path || []) expanded.add(p.id);
@@ -214,7 +258,12 @@ function mount(el, map) {
       let e = cells.get(r.id);
       if (!e) {
         e = doc.createElement('div'); cells.set(r.id, e); e.dataset.id = r.id;
-        e.setAttribute('role', 'treeitem'); e.onclick = () => choose(r.id);
+        e.setAttribute('role', 'treeitem');
+        // The arrow folds, the bullet zooms in, and the words choose: three things to press, and the row's keys do all of them.
+        const arrow = add(e, 'span'), dot = add(e, 'span'), words = add(e, 'span'); arrow.className = 'fold'; dot.className = 'dot'; words.className = 'words'; add(words, 'b'); add(words, 'em'); add(words, 'small'); add(e, 'u').className = 'much'; add(e, 'i').className = 'inside'; for (const q of [arrow, dot]) q.setAttribute('aria-hidden', 'true');
+        arrow.title = 'Fold or unfold'; dot.title = 'Zoom in';
+        const id = r.id; e.onclick = ev => { const q = rows.find(n => n.id === id); if (!q) return; if (ev.shiftKey) { range = { a: range ? range.a : current, b: id }; refresh(); announce({ message: count(span().length, 'item') + ' chosen' }); return; } range = null; if (arrow.contains(ev.target) && q.expanded != null) fold(id, q.expanded); else if (dot.contains(ev.target) && q.expanded != null) zoomTo(id); else choose(id); };
+        e.ondblclick = ev => { if (words.contains(ev.target)) enter(); };
       }
       if (before !== e) items.insertBefore(e, before);
       before = e.nextSibling;
@@ -226,10 +275,17 @@ function mount(el, map) {
       }
       if (e.style.getPropertyValue('--depth') !== String(r.level - 1)) e.style.setProperty('--depth', r.level - 1);
       const name = join([r.name, r.facts]);
-      if (e.textContent !== name) e.textContent = name;
-      const selected = r.id === current;
-      if (e.getAttribute('aria-selected') !== String(selected)) {
-        e.tabIndex = selected ? 0 : -1;
+      if (e.dataset.name !== name) { e.dataset.name = name; e.setAttribute('aria-label', name); e.querySelector('b').textContent = r.name; e.querySelector('small').textContent = r.facts || '';
+        // How it looks: the kind's own sign and color where the thing is all of one kind, a bullet in that color where it is in one, and a bar for how much of its level it is. A reader hears the name and the facts, once.
+        const sign = (r.kind === 'part' || r.kind === 'role') && r.like && look.sign ? look.sign(r.like, '#111') : '', tag = TAGS[r.kind] || '', em = e.querySelector('em');
+        e.dataset.kind = r.kind; e.dataset.level = String(r.path.length); e.style.setProperty('--c', r.color || 'var(--edge)'); e.classList.toggle('signed', !!sign); e.querySelector('.dot').style.backgroundImage = sign ? `url("${sign}")` : ''; em.textContent = tag; em.hidden = !tag;
+        const much = e.querySelector('.much'), share = r.setsize > 1 && r.size ? Math.max(0.03, r.size / r.most) : 0; let at = 0; const all = r.parts.reduce((q, n) => q + n.size, 0) || 1; if (r.parts.length) much.style.setProperty('--mix', r.parts.map(n => { const a = at; at += n.size / all * 100; return `${n.color} ${a.toFixed(1)}% ${at.toFixed(1)}%`; }).join(', ')); much.style.setProperty('--n', String(Math.round(share * 100) / 100)); much.hidden = !share; much.setAttribute('aria-hidden', 'true'); }
+      const n = r.expanded === false && r.children.length ? String(r.children.length) : ''; if (e.lastChild.textContent !== n) e.lastChild.textContent = n;
+      const pic = space.source.picture && r.more & 8 ? space.source.picture(r.id) : '', was = e.dataset.pic || ''; // (what a sound or a picture looks like, before its name)
+      if (pic !== was) { e.dataset.pic = pic; let i = e.querySelector('img'); if (pic) { if (!i) { i = doc.createElement('img'); i.alt = ''; i.loading = 'lazy'; e.insertBefore(i, e.querySelector('.much')); } i.src = pic; } else { delete e.dataset.pic; if (i) i.remove(); } }
+      const selected = taken.size ? taken.has(r.id) : r.id === current, here = r.id === current;
+      if (e.getAttribute('aria-selected') !== String(selected) || (e.tabIndex === 0) !== here) {
+        e.tabIndex = here ? 0 : -1;
         e.setAttribute('aria-selected', String(selected));
       }
     }
@@ -286,15 +342,29 @@ function mount(el, map) {
     else choose(current, true);
   }
   const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  nav.addEventListener('copy', e => { if (!range || !e.clipboardData) return; e.clipboardData.setData('text/plain', listed()); e.preventDefault(); announce({ message: count(span().length, 'item') + ' copied' }); });
   items.onfocusin = () => { if (mode !== 'tree') show('tree', false); };
   nav.onkeydown = e => {
     e.stopPropagation();
-    if (e.ctrlKey || e.metaKey || e.altKey || !row()) return;
-    const k = e.key, r = row(), i = rows.indexOf(r);
+    if (!row()) return;
+    if (!e.shiftKey && range && /^(Arrow|Home|End|Enter)/.test(e.key)) { current = range.b; range = null; }
+    const k = e.key, r = row(), i = rows.indexOf(r), mod = e.ctrlKey || e.metaKey;
+    // (the keys of the outliner in TinyLittleOffice: fold, zoom, whole families chosen, and copied as a list)
+    if (mod && mode === 'tree' && items.contains(e.target)) {
+      if (e.altKey && (k === 'ArrowUp' || k === 'ArrowDown')) fold(current, k === 'ArrowUp');
+      else if (e.shiftKey && e.code === 'Period') zoomTo(current);
+      else if (e.shiftKey && e.code === 'Comma') zoomOut();
+      else if (!e.altKey && k.toLowerCase() === 'a') { range = { a: rows[0].id, b: rows[rows.length - 1].id }; refresh(); announce({ message: count(rows.length, 'item') + ' chosen' }); }
+      else return; // (Mod+C is the page's copy event)
+      e.preventDefault(); return;
+    }
+    if (mod || e.altKey) return;
+    if (e.shiftKey && mode === 'tree' && items.contains(e.target) && (k === 'ArrowUp' || k === 'ArrowDown')) { extend(k === 'ArrowUp' ? -1 : 1); e.preventDefault(); return; }
+    if (k === 'Escape' && range) { range = null; refresh(); e.preventDefault(); return; }
     if (k === 'Escape') show('map');
     else if (!items.contains(e.target) && e.target !== title) return;
     else if (k === 'Enter') enter();
-    else if (k === 'Home') choose(first);
+    else if (k === 'Home') choose(rows[0].id);
     else if (k === 'End') choose(rows[rows.length - 1].id);
     else if (k === '[') choose(r.up);
     else if (k === ']') {
@@ -373,7 +443,7 @@ function mount(el, map) {
     const u = size(data.u).u;
     el.style.setProperty('--atlas-u', u);
     for (const b of actions.children) {
-      const name = b.textContent.toLowerCase();
+      const name = b.textContent.toLowerCase(); if (b.localName !== 'button') continue;
       if (['white', 'paper', 'black'].includes(name)) b.setAttribute('aria-pressed', String(name === el.dataset.ground));
       if (name.startsWith('type')) b.setAttribute('aria-label', b.textContent + ', now ' + u + ' of 4');
     }

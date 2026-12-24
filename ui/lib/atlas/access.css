@@ -26,19 +26,53 @@
 .atlas-access[data-view="map"] { bottom: auto; max-height: min(100%, max(40%, var(--target) + 4 * var(--gap))); border-bottom: 2px solid var(--edge) }
 .atlas-access .access-bar { display: flex; gap: var(--gap); flex-wrap: wrap; padding: var(--gap) }
 .atlas-access [hidden], .atlas-access[hidden] { display: none }
-.atlas-access button, .atlas[data-ground] .atlas-x, .atlas-access [role="treeitem"] {
+.atlas-access button, .atlas[data-ground] .atlas-x {
   display: block; min-height: var(--target); min-width: var(--target); max-width: 100%;
   font: 500 calc(14px * var(--u))/1.43 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   padding: var(--gap) calc(2 * var(--gap)); border: 2px solid var(--edge); color: var(--ink);
   border-radius: var(--gap); background: var(--paper); white-space: normal; overflow-wrap: anywhere; cursor: pointer
 }
+/* THE OUTLINE, in the manner of TinyLittleOffice's: a sheet with a measure, a gutter for the arrow that folds, then the bullet, then the words. Every item of a level is in line,
+   and a line runs down from each to what is in it. The colors are the kinds', as on the map: washes under what is of one kind, bullets for what is in one. All of it is also said in words. */
+.atlas-access[data-view="tree"] { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); padding: 0 }
+.atlas-access[data-view="tree"] > :is(.access-bar, .access-trail, [role="tree"]) { max-width: calc(880px * min(var(--u), 1.5)); margin-inline: auto; padding-inline: 16px }
+.atlas-access[data-view="tree"] > [role="tree"] { background: var(--sheet, #fff); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 12px; padding: 20px 20px 40px 12px; margin-block: 4px 40px; box-shadow: 0 8px 28px rgb(0 0 0 / .07) }
+.atlas[data-ground="black"] { --sheet: #000 }
+.atlas-access .access-bar button, .atlas-access .access-trail button { border: 1px solid transparent; border-radius: 8px; padding-inline: 12px; font-weight: 600; background: none }
+.atlas-access .access-bar[role="toolbar"] button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); text-decoration: none } .atlas-access .access-bar[role="toolbar"] button { border-color: color-mix(in srgb, var(--ink) 22%, transparent); background: var(--sheet, #fff) } .atlas-access .access-gap { flex: 1 }
+.atlas-access .access-bar[role="group"] { gap: 0 } .atlas-access .access-bar[role="group"] button[aria-pressed="true"] { background: var(--ink); color: var(--paper); text-decoration: none }
 .atlas-access [role="treeitem"] {
-  padding-inline-start: min(24%, calc((1 + 3 * var(--depth)) * var(--gap)));
-  font-size: calc(16px * var(--u)); border-color: transparent
+  --step: calc(24px * min(var(--u), 1.2)); --row: max(44px, calc(30px * var(--u))); --at: min(34%, calc(var(--depth) * var(--step))); position: relative; display: flex; align-items: flex-start; min-height: var(--row); box-sizing: border-box; padding: 0 12px 0 0;
+  padding-inline-start: var(--at); font-size: calc(16px * var(--u)); font-weight: 400; background: none; border: 1px solid transparent; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; content-visibility: auto; contain-intrinsic-height: auto 44px
 }
-.atlas-access [aria-expanded="false"]::before { content: "+ " / "" }
-.atlas-access [aria-expanded="true"]::before { content: "− " / "" }
-.atlas-access [aria-pressed="true"], .atlas-access [aria-selected="true"] {
+/* the lines that say what is in what: one for each level above */
+.atlas-access [role="treeitem"]::before { content: ""; position: absolute; inset: -8px auto -1px 0; width: var(--at); pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 13px, color-mix(in srgb, var(--ink) 13%, transparent) 13px 14px, transparent 14px var(--step)) }
+.atlas-access .fold, .atlas-access .dot { flex: none; width: 28px; height: var(--row); display: grid; place-items: center }
+.atlas-access .fold::before { content: ""; width: 7px; height: 7px; border: solid var(--facts); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg) }
+.atlas-access [aria-expanded="false"] .fold::before { transform: translateX(-2px) rotate(-45deg) }
+.atlas-access [role="treeitem"]:not([aria-expanded]) .fold::before { display: none }
+/* a bullet: full for a thing with more in it, a ring for one with nothing, and a halo when it is folded shut over something */
+.atlas-access .dot::before { content: ""; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c) 72%, var(--ink)) }
+.atlas-access [aria-expanded] .dot::before { background: color-mix(in srgb, var(--c) 72%, var(--ink)) }
+.atlas-access [aria-expanded="false"] .dot::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 40%, transparent) }
+/* what is all of one kind has the kind's own sign on its color, as in the key */
+.atlas-access .signed .dot { width: 26px; height: 26px; margin: calc((var(--row) - 26px) / 2) 1px 0; border-radius: 7px; background: var(--c) center / 18px no-repeat } .atlas-access .signed .dot::before { display: none }
+.atlas-access .words { flex: 1; min-width: 0; padding: calc((var(--row) - 1.43em) / 2) 8px; line-height: 1.43 }
+.atlas-access .words b { font-weight: 500 } .atlas-access .words small { font-size: .875em; color: var(--facts); margin-inline-start: .6em }
+.atlas-access [data-level="0"] .words b { font-size: 1.375em; font-weight: 700; letter-spacing: -.01em } .atlas-access [data-level="1"] .words b { font-size: 1.125em; font-weight: 700 } .atlas-access [data-level="2"] .words b { font-weight: 600 }
+.atlas-access [data-level="1"]:not(:first-child) { margin-top: 6px }
+.atlas-access .words em { display: inline-block; margin-inline-start: .6em; padding: 1px 8px; border-radius: 99px; font: 600 .6875em/1.5 "Avenir Next", system-ui, sans-serif; letter-spacing: .02em; background: color-mix(in oklab, var(--c) 28%, var(--sheet, #fff)); color: color-mix(in oklab, var(--c) 25%, var(--ink)) } .atlas-access .words em[hidden] { display: none }
+/* how much of its level a thing is, and how many are in it */
+.atlas-access .much { flex: none; align-self: flex-start; width: 72px; height: 6px; margin: calc((var(--row) - 6px) / 2) 0 0 8px; border-radius: 3px; text-decoration: none; background: linear-gradient(90deg, var(--mix, color-mix(in srgb, var(--c) 80%, var(--ink)), color-mix(in srgb, var(--c) 80%, var(--ink)))) 0 0 / calc(var(--n) * 100%) 100% no-repeat color-mix(in srgb, var(--ink) 9%, transparent) } .atlas-access .much[hidden] { display: none }
+.atlas-access .inside { flex: none; min-width: 2.4em; text-align: end; font: 600 .75em/var(--row) "Avenir Next", system-ui, sans-serif; color: var(--facts); font-variant-numeric: tabular-nums; padding-inline-start: 8px }
+.atlas-access [role="treeitem"] img { flex: none; height: calc(var(--row) - 8px); width: 104px; margin: 4px 0; object-fit: contain; object-position: right; border-radius: 4px }
+.atlas-access [role="treeitem"][aria-selected="true"] img { height: 120px; width: min(320px, 45%) }
+.atlas-access .access-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px } .atlas-access .access-trail [aria-current] { font-weight: 700 }
+@media (hover: hover) { .atlas-access [role="treeitem"]:hover { background-color: color-mix(in srgb, var(--c) 16%, transparent) } .atlas-access .dot:hover::before { outline: 3px solid color-mix(in srgb, var(--c) 45%, transparent) } }
+@media (max-width: 600px) { .atlas-access[data-view="tree"] > [role="tree"] { border: 0; border-radius: 0; box-shadow: none; padding: 8px 4px 40px 0 } .atlas-access[data-view="tree"] > :is(.access-bar, .access-trail) { padding-inline: 8px } .atlas-access .much { display: none } .atlas-access [role="treeitem"] { --step: calc(18px * min(var(--u), 1.2)) } .atlas-access .words small { display: block; margin: 0 } .atlas-access .access-bar[role="toolbar"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .atlas-access .access-bar[role="toolbar"] button { flex: none } .atlas-access .access-gap { display: none } }
+@media (forced-colors: active) { .atlas-access .dot::before, .atlas-access .much { forced-color-adjust: none } }
+.atlas-access [role="treeitem"][aria-selected="true"] { background-color: color-mix(in srgb, var(--c) 24%, var(--sheet, #fff)); border-color: var(--ink) } .atlas-access [role="treeitem"][aria-selected="true"] b { font-weight: 700 }
+.atlas-access [aria-pressed="true"] {
   font-weight: 700; text-decoration: underline; border-color: var(--ink)
 }
 .atlas-access :focus-visible, .atlas[data-ground] .atlas-x:focus-visible {

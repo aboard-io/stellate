@@ -1,17 +1,15 @@
 /* The system's map (atlas.html). Sizes and colors are docs/ZUI-DESIGN.md's. */
-:root { --ink: #111; --mut: #4a4a44; --bg: #f4f3ee; --surf: #fff; --rec: #e8e6de; --line: #d4d1c7; --blue: #1d5bff; --bar: calc(56px + env(safe-area-inset-top)); --sans: "Avenir Next", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace }
+:root { --ink: #111; --mut: #4a4a44; --bg: #f4f3ee; --surf: #fff; --rec: #e8e6de; --line: #d4d1c7; --blue: #1d5bff; --bar: calc(56px + env(safe-area-inset-top)); --row: 48px; --sans: "Avenir Next", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 500 14px/20px var(--sans) }
 button, input { font: inherit; color: inherit }
 .ab { position: fixed; z-index: 5; inset: 0 0 auto; box-sizing: border-box; min-height: var(--bar); padding: env(safe-area-inset-top) 12px 0; display: flex; align-items: center; gap: 8px; background: var(--surf); border-bottom: 1px solid var(--line) }
-#map { position: fixed; inset: var(--bar) 0 0; background: var(--bg) }
+#map { position: fixed; inset: calc(var(--bar) + var(--row)) 0 0; background: var(--bg) }
 .ab .sq { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; cursor: pointer }
 .ab .sq svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .ab .where { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 2px; overflow: hidden; white-space: nowrap }
 .ab .where button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; height: 44px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--mut); cursor: pointer }
 .ab .where button:last-of-type { flex-shrink: 0; max-width: 60%; font: 600 16px/20px var(--sans); color: var(--ink) }
 .ab .where i { flex: none; color: var(--mut); font-style: normal }
-.ab .fact { flex: none; color: var(--mut); font: 500 12px/16px var(--sans); font-variant-numeric: tabular-nums }
-.ab select { height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); padding: 0 8px; font: 500 14px var(--sans); color: var(--ink) }
 @media (hover: hover) { .ab button:hover { background: var(--rec) } }
 .ab :focus-visible, .cv :focus-visible, .atlas-x:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
 .ab.finding { flex-wrap: wrap; padding-bottom: 8px }
@@ -21,28 +19,34 @@ button, input { font: inherit; color: inherit }
 .ab .hits [aria-selected=true] { background: var(--rec) }
 .ab .hits small { color: var(--mut); font: 500 12px/16px var(--sans); overflow: hidden; text-overflow: ellipsis }
 .ab .none { padding: 12px; color: var(--mut); flex-basis: 100% }
-.tip { position: fixed; z-index: 4; left: 50%; top: calc(var(--bar) + 12px); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: var(--ink); color: #fff; font: 600 13px/20px var(--sans); pointer-events: none }
+.tip { position: fixed; z-index: 4; left: 50%; top: calc(var(--bar) + var(--row) + 12px); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: var(--ink); color: #fff; font: 600 13px/20px var(--sans); pointer-events: none }
 /* a file, locked: only the lines in sight are in the page */
 .atlas-x { display: none }
-.cv { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--surf); font: 400 14px/21px var(--mono); tab-size: 2 }
+.cv { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--cg); color: var(--ci); font: 400 calc(14px * var(--atlas-u, 1))/var(--row, 21px) var(--mono); tab-size: 2; --cg: #fff; --ci: #111; --cq: #6e6d66; --ch: #fff1c2; --k: #7b2cbf; --s: #0b6b3a; --n: #a33d00; --v: #1846c7 }
 .cv .lines { position: relative; min-width: 100%; width: max-content }
-.cv .ln { position: absolute; left: 0; white-space: pre; height: 21px; padding-right: 24px }
-.cv .ln::before { content: attr(data-n); display: inline-block; width: 5ch; margin-right: 2ch; text-align: right; color: #6e6d66; position: sticky; left: 0; background: var(--surf); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums }
-.cv .ln.hot { background: #fff1c2 } .cv .ln.hot::before { background: #fff1c2 }
-.cv .keyword { color: #7b2cbf } .cv .string { color: #0b6b3a } .cv .comment { color: #6e6d66 } .cv .number { color: #a33d00 } .cv .name { color: #1846c7 }
+.cv .ln { position: absolute; left: 0; white-space: pre; height: var(--row, 21px); padding-right: 24px }
+.cv .ln::before { content: attr(data-n); display: inline-block; width: 5ch; margin-right: 2ch; text-align: right; color: var(--cq); position: sticky; left: 0; background: var(--cg); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums }
+.cv .ln.hot { background: var(--ch); min-width: 100% } .cv .ln.hot::before { background: var(--ch); color: var(--ci) }
+[data-ground=black] .cv { --cg: #000; --ci: #fff; --cq: #b9b8b0; --ch: #33290a; --k: #d9a8ff; --s: #7fe0a8; --n: #ffb27a; --v: #9dbcff }
+.cv .keyword { color: var(--k) } .cv .string { color: var(--s) } .cv .comment { color: var(--cq) } .cv .number { color: var(--n) } .cv .name { color: var(--v) }
 .cv img { display: block; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: 24px auto; background: repeating-conic-gradient(#eceae3 0 25%, #fff 0 50%) 0 0 / 20px 20px }
+.cv img.made { background: none }
+.cv.media { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box } .cv.media img { margin: 0; min-height: 0; max-width: 100%; max-height: none; flex: 0 1 auto; object-fit: contain } .cv.media audio { width: min(100%, 640px); flex: none } .cv.media p { margin: 0; font: 400 14px/20px var(--sans); flex: none }
+.ab .hits img { float: right; width: 72px; height: 32px; margin-left: 8px; object-fit: contain }
 .cv .pad { padding: 24px; font: 400 16px/24px var(--sans) }
-/* the kinds of thing: the key to the colors, and a press lights one everywhere */
-.key { position: fixed; z-index: 4; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surf); border: 1px solid var(--line) }
-.key:empty { display: none }
+.ab .as { height: 44px; min-width: 60px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); font: 600 14px/20px var(--sans); cursor: pointer }
+/* the second row says how the map looks: the kinds, which are the key to the colors (a press lights one everywhere), the layers, and how near. Nothing is at the bottom, where it would be missed */
+.key { position: fixed; z-index: 4; inset: var(--bar) 0 auto; height: var(--row); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--surf); border-bottom: 1px solid var(--line) }
 .key button { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; background: none; font: 500 14px/20px var(--sans); cursor: pointer }
-.key svg { width: 18px; height: 18px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: var(--ink); stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round }
+.key button:not(.sq) svg { width: 18px; height: 18px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: #111; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round }
 .key [aria-pressed=true] { background: var(--ink); color: #fff }
-.ab [aria-pressed=true] { background: var(--rec) }
-body:has(.locked) .key, body:has(#map[data-view=tree]) .key, body:has(#map[data-view=card]) .key, body:has(#map[data-view=tree]) .zoom, body:has(#map[data-view=card]) .zoom { display: none }
-/* a phone: the bar and the key are under the thumb, and the map has the rest */
-@media (max-width: 820px) { :root { --bar: 52px; --foot: env(safe-area-inset-bottom) }
-  .ab { inset: auto 0 0; min-height: calc(var(--bar) + var(--foot)); padding: 0 4px var(--foot); gap: 0; border: 0; border-top: 1px solid var(--line) } .ab.finding { flex-wrap: wrap-reverse; padding-top: 8px } #map { inset: 0 0 calc(var(--bar) + 48px + var(--foot)) } body:has(.locked) #map { bottom: calc(var(--bar) + var(--foot)) }
-  .ab .fact, .ab .wide, .ab .where button:not(:last-of-type), .ab .where i { display: none } .ab .where button:last-of-type { max-width: 100% }
-  .key { left: 0; right: 0; bottom: calc(var(--bar) + var(--foot)); height: 48px; box-sizing: border-box; padding: 2px 4px; gap: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key svg { width: 16px; height: 16px; padding: 3px }
-  .ab .zoom { position: fixed; right: 12px; bottom: calc(var(--bar) + 60px + var(--foot)); width: 48px; height: 48px; background: var(--surf); border: 1px solid var(--line) } .ab .zoom.in { bottom: calc(var(--bar) + 112px + var(--foot)) } .tip { top: calc(12px + env(safe-area-inset-top)) } }
+.key .gap { flex: 1 } .key .sq { width: 44px; padding: 0; justify-content: center } .key .sq svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+.key select { height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); padding: 0 8px; font: 500 14px var(--sans); color: var(--ink) }
+.key .fact { padding: 0 8px; color: var(--mut); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.key :focus-visible { outline: 3px solid var(--blue); outline-offset: -3px } @media (hover: hover) { .key button:not([aria-pressed=true]):hover { background: var(--rec) } }
+.ab [aria-pressed=true] { background: var(--rec) } .ab { border-bottom-color: transparent } .ab.finding { border-bottom-color: var(--line) }
+/* a phone: the same two rows. A tap goes nearer and Up goes farther, so the zoom pair is not needed */
+@media (max-width: 820px) { :root { --bar: calc(52px + env(safe-area-inset-top)) }
+  .ab { padding: env(safe-area-inset-top) 4px 0; gap: 0 } .ab.finding { padding-bottom: 8px }
+  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap { display: none } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
+  .key { padding: 0 4px; gap: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }

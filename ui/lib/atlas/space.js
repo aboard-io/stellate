@@ -58,10 +58,10 @@ function create(source, o = {}) {
     /** ask again for what failed */ retry() { failed.clear(); told(); },
     /** the lines of a text near line `at`, as far as they are here; asks for the rest @param {string} id @param {number} at @param {number} [to] */
     text(id, at, to = at) {
-      let t = texts.get(id); if (!t) { t = { lines: [], total: -1, spans: new Map(), classes: [], pages: new Set(), seen: 0, url: '', type: '' }; texts.set(id, t); if (texts.size > 60) { const q = [...texts].filter(e => e[0] !== id).sort((a, b) => a[1].seen - b[1].seen)[0]; texts.delete(q[0]); } }
+      let t = texts.get(id); if (!t) { t = { lines: [], total: -1, spans: new Map(), classes: [], pages: new Set(), seen: 0, url: '', type: '', file: '', note: '', whole: '', at: 0, to: 0 }; texts.set(id, t); if (texts.size > 60) { const q = [...texts].filter(e => e[0] !== id).sort((a, b) => a[1].seen - b[1].seen)[0]; texts.delete(q[0]); } }
       t.seen = tick;
       for (let p = Math.max(0, Math.floor(at / LINES)); p <= Math.max(0, Math.floor(to / LINES)); ++p) { const k = id + '|' + p; if (t.pages.has(p) || reading.has(k) || t.total >= 0 && p * LINES >= t.total && p) continue; const stop1 = new AbortController(); reading.set(k, stop1);
-        source.content(id, p * LINES, stop1.signal).then(c => { t.type = c.type; t.url = c.url || ''; t.total = c.total ?? (c.lines ? c.lines.length : 0); t.classes = c.classes || t.classes; (c.lines || []).forEach((l, i) => { t.lines[(c.from || 0) + i] = l; }); for (const s of c.spans || []) { const l = t.spans.get(s[0]); if (l) l.push(s); else t.spans.set(s[0], [s]); } t.pages.add(p); }).catch(() => { t.pages.add(p); t.failed = true; }).finally(() => { reading.delete(k); if (!shut) told(); }); }
+        source.content(id, p * LINES, stop1.signal).then(c => { t.type = c.type; t.url = c.url || ''; t.file = c.file || ''; t.note = c.note || ''; if (c.of) { t.whole = c.of; t.at = c.at; t.to = c.to; } t.total = c.total ?? (c.lines ? c.lines.length : 0); t.classes = c.classes || t.classes; (c.lines || []).forEach((l, i) => { t.lines[(c.from || 0) + i] = l; }); for (const s of c.spans || []) { const l = t.spans.get(s[0]); if (l) l.push(s); else t.spans.set(s[0], [s]); } t.pages.add(p); }).catch(() => { t.pages.add(p); t.failed = true; }).finally(() => { reading.delete(k); if (!shut) told(); }); }
       return t;
     },
     get size() { return { chunks: held.size, nodes, going: going.size, texts: texts.size, wanted: want.size }; },

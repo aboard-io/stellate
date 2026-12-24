@@ -11,7 +11,7 @@ const IN_MS = 220, OUT_MS = 260, TURN_MS = 520, BACK = 0.62, FILL = 0.86, HEAT_M
 /** what a person has set, and undo gives back. All of it can be written down
  * @typedef {{ layer: string, scope: import('./index').Scope | null, calm: import('./index').Calm, links: boolean, type: number, ground: string, one: boolean, quiet: boolean, like: string, turn: string, follow: string | null }} Set */
 const GROUNDS = /** @type {const} */ (['paper', 'white', 'black']);
-/** @param {{ source: import('./index').Source & import('./index').MoreSource, measure: (t: string, w: number) => number, traits?: (n: any) => import('./index').LockTraits | null, unit?: number, top?: number, foot?: () => number, code?: Record<string, string>, ground?: string,
+/** @param {{ source: import('./index').Source & import('./index').MoreSource, measure: (t: string, w: number) => number, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, unit?: number, top?: number, foot?: () => number, code?: Record<string, string>, ground?: string,
  *   woke?: () => void, say?: (words: string) => void, moved?: () => void, only?: (source: any, found: any) => import('./index').Source, commands?: any[], icon?: (like: string, ink: string) => string, likes?: any[], still?: () => boolean, live?: (e: import('./index').LiveEvent) => void, wait?: (ms: number) => Promise<void>,
  *   lock?: { begin?: (L: any) => void, move?: (r: Rect) => void, arrive?: (L: any) => void, leave?: (L: any) => void, land?: () => void, pull?: (scale: number, goes: boolean) => void, edge?: () => boolean } }} o */
 function create(o) {
@@ -28,7 +28,9 @@ function create(o) {
   /** a flight @type {{ at: (t: number) => View, ms: number, to: View, t0: number } | null} */ let way = null; /** @type {{ vx: number, vy: number, t0: number, x: number, y: number, z: number } | null} */ let slide = null;
   /** a thing it is going to whose place is not known yet @type {{ id: string, path: string[] | null, share: number, lock: boolean, now: boolean, n: number } | null} */ let goal = null; let goals = 0;
   /** what is locked, or on its way @type {any} */ let L = null;
-  const lock = Lock.create({ traits: (/** @type {string} */ id) => { const n = L && L.id === id ? L.n : scene.of(id); return n && o.traits ? o.traits(n) : null; } });
+  /** what is to open as the text that it is, though it has parts to go into @type {string | null} */ let text = null; const traitsOf = (/** @type {any} */ n) => n && o.traits ? o.traits(n, text === n.id) : null;
+  function asText(/** @type {string} */ id) { text = id; stop(); send({ type: 'press', id }); if (lock.state === 'free' || lock.state === 'approach') text = null; }
+  const lock = Lock.create({ traits: (/** @type {string} */ id) => { const n = L && L.id === id ? L.n : scene.of(id); return traitsOf(n); } });
 
   const say = (/** @type {string} */ t) => { if (o.say && t) o.say(t); }, rootId = () => space.source.root, tall = () => { const h = space.peek(rootId()); return h ? 1 / h.c.aspect : 0.6; };
   const home = () => A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top, bottom: o.foot ? o.foot() : 0 } }), box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
@@ -65,7 +67,7 @@ function create(o) {
   }
   function enter(/** @type {string} */ id) { const n = scene.of(id); if (!n) { lock.lose(); return; } const w = worldOf(n), from = lock.by === 'press' ? { ...v } : null; stop(); after = null; L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; chosen = id; if (hook.begin) hook.begin(L); woke(); }
   function leave() { if (!L) return; const p = L.going === 'in' ? L.p : 1, to = L.home ? home() : L.from || frameOf(L.w, BACK); L = { ...L, going: 'out', t0: now, p, p0: p, to, start: { ...v } }; if (hook.leave) hook.leave(L); woke(); }
-  function land() { L = null; if (hook.land) hook.land(); moved(); }
+  function land() { L = null; if (lock.state === 'free') text = null; if (hook.land) hook.land(); moved(); }
   function lockTick() {
     if (!L || !L.going) return; const b = box();
     if (L.going === 'in') { const t = still() ? 1 : (now - L.t0) / IN_MS, p = A.smooth(t), to = frameOf(L.w, 1); L.p = p; v = t >= 1 ? to : A.flight(L.view, to, size).at(A.clamp(t, 0, 1)); if (hook.move) hook.move(A.between(L.a, b, p)); if (t >= 1) { L.going = ''; lock.send({ type: 'arrived' }); if (hook.arrive) hook.arrive(L); say(L.n.name + ', open'); moved(); } }
@@ -82,7 +84,7 @@ function create(o) {
     let list = null; const covered = L && !L.going;
     if (!covered) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: lit && !found ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
-      if (after && !way && !goal) { if (scene.of(after.id)) { const id = after.id; after = null; send({ type: 'press', id }); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
+      if (after && !way && !goal) { if (scene.of(after.id)) { const id = after.id; after = null; asText(id); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
     }
     if (!ready && space.peek(rootId())) { ready = true; floor = home().z * 0.6; v = home(); more = true; moved(); }
     return { list, more: more || !!way || !!slide };
@@ -112,7 +114,7 @@ function create(o) {
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },
     facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },
     get view() { return { ...v }; }, get size() { return size; }, get top() { return top; }, get floor() { return floor; }, /** what a pixel of the rules is now, with the person's size of type */ get unit() { return (o.unit || 1) * set.type; }, get now() { return now; }, get chosen() { return chosen; }, get set() { return set; }, get ready() { return ready; }, get lit() { return lit; }, get only() { return !!whole; }, get canTurn() { return !!(/** @type {any} */ (o.source).turned); }, get likes() { return o.likes || /** @type {any} */ (o.source).likes || []; }, get upright() { return upright; }, get way() { return way; }, get goal() { return goal && goal.id; }, get L() { return L; }, get canUndo() { return past.length > 0; },
-    lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: (/** @type {any} */ n) => n && o.traits ? o.traits(n) : null, get moving() { return !!way || !!slide || going() || !!goal || !!after || !!turning; }, get why() { return why; }, commands: registry,
+    lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: traitsOf, asText, get moving() { return !!way || !!slide || going() || !!goal || !!after || !!turning; }, get why() { return why; }, commands: registry,
     /** do a command. Gives what it said, or false when it cannot be done now (and then nothing has changed; `why` says why) @param {string} id @param {any} [args] @param {number} [t] */
     run(id, args, t) { if (t != null) now = Math.max(now, t); const c = registry.get(id); if (!c) { why = 'there is no command ' + id; return false; } const bad = Commands.wrong(c.input, args || {}); if (bad) { why = bad; return false; } const can = c.when ? c.when(m) : true; if (can !== true) { why = typeof can === 'string' ? can : 'not now'; return false; } why = ''; const said = c.does(m, args || {}); if (!c.reads) woke(); if (typeof said === 'string') { if (!c.reads) say(said); return said; } return true; },
     /** all of it, to be written down and given back @returns {any} */ save: () => JSON.parse(JSON.stringify({ view: way ? way.to : v, chosen, locked: isLocked() ? lock.id : null, set })),

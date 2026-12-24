@@ -414,6 +414,7 @@ function verifyIndexInvariants(idx, label) {
       if (!(rx >= 0 && ry >= 0 && rw > 0 && rh > 0 && rx + rw <= 1 + 1e-5 && ry + rh <= 1 + 1e-5)) {
         ok(false, `${label}: rect out of unit bounds in ${cid}[${i}]: ${[rx, ry, rw, rh]}`);
       }
+      if (i > 0 && (c.more[i] & 1) && nid.startsWith('f:') && idx.nodes.get(nid).lazy) continue; // (a JSON file's parts are made when asked for: tests/atlas-parts.test.mjs)
       if (i > 0 && (c.more[i] & 1)) {
         walkChunk(nid, nid);
       }
