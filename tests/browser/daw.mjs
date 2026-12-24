@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
 p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
-const url = new URL('daw.html', site).href, k = s => p.locator(`[data-k="${s}"]`), ev = f => p.evaluate(f), ready = () => p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }), settle = () => p.waitForTimeout(250);
+const url = new URL('daw.html?demo=river', site).href, k = s => p.locator(`[data-k="${s}"]`), ev = f => p.evaluate(f), ready = () => p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }), settle = () => p.waitForTimeout(250);
 const undo = async () => { await p.getByRole('button', { name: 'Undo' }).click(); await settle(); };
 try {
   await p.goto(url); await ready(); await settle();

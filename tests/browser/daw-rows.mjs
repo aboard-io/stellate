@@ -9,7 +9,7 @@ const drag = async (x, y, x2, y2) => { await p.mouse.move(x, y); await p.mouse.d
 const mid = async l => { const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }, undo = async () => { await p.getByRole('button', { name: 'Undo' }).click(); await settle(); };
 const song = () => ev(() => JSON.stringify({ ...window.S88.song, curScene: 0, tracks: window.S88.song.tracks.map(t => ({ ...t, cur: 0 })) }));
 try {
-  await p.goto(new URL('daw.html', site).href); await p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }); await settle();
+  await p.goto(new URL('daw.html?demo=river', site).href); await p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }); await settle();
   const start = await song(), ppb = await ev(() => document.querySelector('[data-k=sec2]').offsetWidth + 2) / await ev(() => window.S88.song.sections[2].bars);
   const same = async why => assert.ok((await song()) === start, why);
   // a part, stretched by its edge: one step
