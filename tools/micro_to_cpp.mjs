@@ -111,7 +111,7 @@ inline void lineWrite(Line& l, double v) {
     if (++l.w == l.buf.size()) l.w = 0;
 }
 inline void bandpass(Biquad& b, double hz, double q, double sr) {
-    hz = std::clamp(hz, 10.0, sr * 0.45);
+    hz = std::clamp(hz, sr < 8000 ? sr * 10 / 48000 : 10.0, sr * 0.45);
     const double w = 2.0 * kPi * hz / sr, al = s88m::sin(w) / (2.0 * q), cs = s88m::cos(w), a0 = 1.0 + al;
     b.b0 = al / a0; b.b1 = 0.0; b.b2 = -al / a0; b.a1 = -2.0 * cs / a0; b.a2 = (1.0 - al) / a0;
 }

@@ -230,6 +230,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     if (!av->on) av->reset(s.juice);
                     const bool two = engine.cur->song.waves[size_t(o.liveProg)].wide;
                     const float down = float(1 - 2 * PI * 5 / engine.sr);
+                    const float lv = blk.opLv0[k] + (opLv[k] - blk.opLv0[k]) * (float(j + 1) / float(blk.n)); // (in a line across the block, as the main output's)
                     for (int c = 0; c < 2 * auxOuts; ++c) {
                         if (!((auxed >> (c >> 1)) & 1)) continue;
                         if (!two && (c & 1)) { av->juice[c] = av->juice[c - 1]; av->x[c] = av->x[c - 1]; av->y[c] = av->y[c - 1]; }
@@ -237,7 +238,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                             const float w = av->juice[c].tick(std::isfinite(ax[c]) ? clampf(ax[c] * s.liveG, -4, 4) : 0.f), h = w - av->x[c] + av->y[c] * down;
                             av->x[c] = w; av->y[c] = std::fabs(h) < 1e-20f ? 0.f : h;
                         }
-                        ax[c] = av->y[c] * opLv[k] * ((c & 1) ? 1 + opPan[k] : 1 - opPan[k]);
+                        ax[c] = av->y[c] * lv * ((c & 1) ? 1 + opPan[k] : 1 - opPan[k]);
                     }
                 }
                 const bool parting = !s.liveWide && r != l && engine.cur->song.waves[size_t(o.liveProg)].wide;

@@ -1096,6 +1096,10 @@ bool pure(int op) {
 }
 } // namespace
 
+// (a filter is designed at 48 kHz's numbers when its rate is a voice's: LIVE, or a print at 256 a cycle. A Hz there is a
+// harmonic, and the design's floor of 10 Hz would be the tenth)
+static double perNote(bool live, double sr) { return live || sr < 8000 ? 48000 / sr : 1; }
+
 size_t Machine::decSize() { return sizeof(Dec); }
 
 void Machine::decode() {
@@ -2567,12 +2571,12 @@ void Machine::execSwitch(Dec* it, Dec* const end, int mm, double bpm, double pos
         case KIFNEG: if (*xi.kd < 0) *xi.kd = *xi.ka; break;
         case KLEN: *xi.kd = double(L[pr.code[xi.insIdx].a].buf.size()); break;
         case KLAST: if constexpr (M == 1) { *xi.kd = xi.a[0]; } else if (m > 0) { *xi.kd = xi.a[m - 1]; } break;
-        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
+        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
         case QVAR: {
-            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = live ? 48000 / sr : 1, ka = *xi.ka;
+            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = perNote(live, sr), ka = *xi.ka;
             const int dIdx = pr.code[xi.insIdx].d, im = int(xi.imm);
             if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
             else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
@@ -2907,12 +2911,12 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
     lbl_KIFNEG: if (*it->kd < 0) *it->kd = *it->ka; MC_DISPATCH_NEXT;
     lbl_KLEN: *it->kd = double(L[pr.code[it->insIdx].a].buf.size()); MC_DISPATCH_NEXT;
     lbl_KLAST: *it->kd = it->a[0]; MC_DISPATCH_NEXT;
-    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
     lbl_QVAR: {
-        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = live ? 48000 / sr : 1, ka = *it->ka;
+        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = perNote(live, sr), ka = *it->ka;
         const int dIdx = pr.code[it->insIdx].d, im = int(it->imm);
         if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
         else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
