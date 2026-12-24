@@ -173,6 +173,8 @@ export function attachWebSocket(socket, head, opts = {}) {
     socket.off('close', onSocketClose);
     socket.off('end', onSocketEnd);
     socket.off('error', onSocketError);
+    // (a reset can still come after the end, and one that nobody hears would end the whole server)
+    socket.on('error', () => {});
     onClose(code, reason);
   }
 

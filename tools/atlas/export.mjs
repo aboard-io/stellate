@@ -8,6 +8,8 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildIndex, safeId } from './index.mjs';
+import { buildLinks } from './links.mjs';
+import { readFileTimestamps } from './scope.mjs';
 import { tokenizeLines } from './tokens.mjs';
 
 const PAGE_LINES = 2000;
@@ -134,7 +136,7 @@ export async function exportStatic(opts) {
     }
   });
 
-  // 3. Build one compact search + path + symbol-range index.
+  // 3. Build one compact search + path + scope + symbol-range index.
   const up = chunkIds.map(id => {
     const p = index.chunkParent.get(id);
     return p ? (chunkIndex.get(p) ?? -1) : -1;
@@ -145,11 +147,22 @@ export async function exportStatic(opts) {
   const names = [];
   const kind = [];
   const chunk = [];
+  const parent = [];
+  const age = [];
+  const churn = [];
+  const tests = [];
+  const ts = [];
   const ranges = []; // flat triples [itemIdx, startLine, endLine] for symbols
+
+  const tsMap = readFileTimestamps(index);
+  const itemList = [];
+  const itemIndexById = new Map();
 
   for (const n of index.nodes.values()) {
     if (n.isGroup) continue;
     const itemIdx = ids.length;
+    itemIndexById.set(n.id, itemIdx);
+    itemList.push(n);
     ids.push(n.id);
     const derived = derivedName(n.id);
     names.push(derived === n.name ? '' : n.name);
@@ -158,9 +171,21 @@ export async function exportStatic(opts) {
     kind.push(ki);
     const ci = chunkIndex.get(n.ownChunkId || n.chunkId) ?? 0;
     chunk.push(ci);
+    age.push(Math.round((n.age || 0) * 100));
+    churn.push(Math.round((n.churn || 0) * 100));
+    tests.push(Math.round((n.tests || 0) * 100));
+    const fileTsMs = n.relPath ? (tsMap.get(n.relPath) || 0) : 0;
+    ts.push(fileTsMs ? Math.floor(fileTsMs / 1000) : 0);
     if (n.endLine > n.startLine) {
       ranges.push(itemIdx, n.startLine, n.endLine);
     }
+  }
+
+  // Record nearest non-group parent item index for static scope `within` and `under` counts.
+  for (let i = 0; i < itemList.length; ++i) {
+    let p = itemList[i].parent;
+    while (p && p.isGroup) p = p.parent;
+    parent.push(p && itemIndexById.has(p.id) ? itemIndexById.get(p.id) : -1);
   }
 
   const searchJson = JSON.stringify({
@@ -173,11 +198,23 @@ export async function exportStatic(opts) {
     names,
     kind,
     chunk,
+    parent,
+    layers: { age, churn, tests },
+    ts,
     ranges,
   });
   await fsp.writeFile(path.join(outDir, 'search.json'), searchJson);
 
-  // 4. Write manifest.json so source-http.js auto-detects static mode.
+  // 4. Write links.json (full graph) and links-between.json (module-level summary).
+  const linksIndex = opts.links || buildLinks(index);
+  const linksAllJson = JSON.stringify(linksIndex.all());
+  const linksBetweenJson = JSON.stringify(linksIndex.between());
+  await Promise.all([
+    fsp.writeFile(path.join(outDir, 'links.json'), linksAllJson),
+    fsp.writeFile(path.join(outDir, 'links-between.json'), linksBetweenJson),
+  ]);
+
+  // 5. Write manifest.json so source-http.js auto-detects static mode.
   const manifest = {
     v: 1,
     mode: 'static',
@@ -186,6 +223,7 @@ export async function exportStatic(opts) {
     chunks: chunkIds.length,
     nodes: index.nodes.size,
     pics,
+    links: true,
   };
   await fsp.writeFile(path.join(outDir, 'manifest.json'), JSON.stringify(manifest));
 
@@ -196,6 +234,8 @@ export async function exportStatic(opts) {
     contentFiles,
     assetFiles,
     searchBytes: Buffer.byteLength(searchJson, 'utf8'),
+    linksBytes: Buffer.byteLength(linksAllJson, 'utf8'),
+    linksBetweenBytes: Buffer.byteLength(linksBetweenJson, 'utf8'),
     ms: performance.now() - t0,
   };
 }
