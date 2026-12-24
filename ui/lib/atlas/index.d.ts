@@ -140,4 +140,4 @@ export interface MoreSource {
 }
 
 // ------------------------------------------------------------------ commands (8)
-export interface Command<M = any> { id: string; doc: string; keys?: string; input?: Record<string, unknown>; when?: (m: M) => boolean | string; does: (m: M, args: any) => string | void; reads?: true }
+export interface Command<M = any> { id: string; doc: string; keys?: string; /** how a thumb gets to it: 'bar', 'more', 'tap', 'pinch', 'drag', 'find', 'view' (in the locked view), or 'gesture' for what only reports one */ touch?: string; input?: Record<string, unknown>; when?: (m: M) => boolean | string; does: (m: M, args: any) => string | void; reads?: true }

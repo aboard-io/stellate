@@ -31,7 +31,7 @@ function create(song, o = {}) {
   /** the pattern a track plays in a part */
   const plays = (/** @type {any} */ p, /** @type {any} */ t, /** @type {number} */ i) => { const n = (p.scene.pats || [])[i]; return n >= 0 && t.patterns ? t.patterns[n] || null : null; };
   /** the inside of a thing under its heading */
-  const inner = (/** @type {number} */ a) => { const h = headOf(a), g = 0.006; return { x: g / Math.max(1, a), y: h, w: 1 - 2 * g / Math.max(1, a), h: 1 - h - g }; };
+  const inner = (/** @type {number} */ a) => { const h = headOf(a), g = 0.012; return { x: g / Math.max(1, a), y: h, w: 1 - 2 * g / Math.max(1, a), h: 1 - h - g }; };
 
   // where a part is in the song, and a track in a part: said once, so that the place a thing has and the shape its own chunk says are the same
   /** @param {any} p @param {number} bars @param {number} a */

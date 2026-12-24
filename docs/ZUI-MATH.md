@@ -71,7 +71,9 @@ A node is $w \times h$ on the screen, and looks as large as $e = \sqrt{wh}$. (No
 
 - Not in the window, or $w < 1$: nothing, and nothing under it.
 - **Near** when $e \ge 160$, or when its cover ([10](#10-lock)) is 0.6 and its shorter side is over 20. Then its children are drawn. Else **far**.
-- **Opening** $q$ goes to 1 (near) or 0 (far) at $\pm dt/260$ ms. The face is $1 - \sigma(2q)$, what is under it $\sigma(2q-1)$, $\sigma(t)=t^2(3-2t)$ held to 0..1. One is gone before the other comes, so two names are never on each other.
+- **Opening** $q$ goes to 1 (near) or 0 (far) at $\pm dt/260$ ms. What is under it is seen by $\sigma(2q-1)$, $\sigma(t)=t^2(3-2t)$ held to 0..1. Its **name** is one name all the way: each of its lines goes from the middle of the face to its place in the heading, across and in size by $\sigma(4q)$ and then up by $\sigma(4q-1)$, so its lines pass beside each other, and is there before anything under it is seen. So it is never without a name and never has two. A thing whose heading's band is under 11 is closed at once.
+- **Named**: a name fits when one to three lines of it in $0.86w \times 0.72h$ are 11 or larger (12 for what was in a bundle in the last frame, so that it does not flicker). What does not fit is **gathered** with its neighbours while the union of two boxes is a box that meets no other: along the rows, then along the columns, up to three times. A bundle that cannot be named is counted in the heading.
+- A thing opens only when the named and the gathered are over 0.55 of the area in it, and closes under 0.4.
 - A node that is near and whose chunk is not here is drawn far. It asks for the chunk.
 - The heading's band, $\min(0.12\,h, 0.08\,w)$ and 30 at most, is the ground the layout left for it, so a heading never lies on what is under it.
 
@@ -88,7 +90,7 @@ moves things. So: a few classes of size, the largest first, and in a class the o
 - **Class**: $\operatorname{round}(\frac12\log_2 g)$, highest first.
 - **Strips** (squarified, Bruls and others): along the shorter side of the ground that is left goes a strip of things, one more for as long as the mean of $\max(w/h, h/w)$ over the strip
   does not get worse. Then the same with the ground that is left. The last strip takes all of it.
-- The heading takes $\min(0.12\,r_h, 0.06\,r_w)$ of the top, and the gap between things is $0.006$ of the shorter side.
+- The heading takes $\min(0.12\,r_h, 0.08\,r_w)$ of the top, and $0.012$ of the shorter side is left free round the rest. The gap between things is not in the layout. It is the drawing's: $0.009\sqrt{wh}$ of what holds them, 2 to 10, half of it taken from each side of each.
 
 **Moved** is measured: the mean of how far the middles of the things that stayed went, over the diagonal. An edit to one file must give under 0.01.
 

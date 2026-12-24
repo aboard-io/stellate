@@ -539,11 +539,10 @@ function layoutSubtree(node) {
   const kids = node.children;
   if (!kids.length) return;
   const inner = A.ground(node.rect);
-  const weights = kids.map(c => Math.max(1, c.weight));
+  const weights = A.fair(kids.map(c => Math.max(1, c.weight)));
   const rects = A.strips(weights, inner);
-  const gap = 0.003 * Math.min(inner.w, inner.h);
   for (let i = 0; i < kids.length; ++i) {
-    kids[i].rect = A.inset(rects[i], gap);
+    kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
     layoutSubtree(kids[i]);
   }
 }
