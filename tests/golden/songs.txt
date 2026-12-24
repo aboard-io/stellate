@@ -6,8 +6,8 @@ band-acid-house.json	46e7d57259758dc4
 band-afrobeat.json	8ba81bc48fa2017d
 band-bossa.json	b1a38bdba55aa137
 band-jazz.json	b309da03b422a62a
-band-river-road.json	397d50bf65a282ff
-channel-88.json	b7a7464e6d929f30
+band-river-road.json	ed60040fdf883d44
+channel-88.json	5d07364bbf5e785f
 chant-beat.json	74c6001764c7a5de
 choir.json	7c323918f2e19cb7
 euclid.json	98381fa7f5d2a3ce
@@ -22,10 +22,10 @@ karaoke-mall.json	b68ec5381fd1a17b
 matrix-motor.json	0b7d9d3f00e430fd
 matrix-room.json	6d2d386917a9430f
 necklaces.json	7000861369ad9aaf
-new-river.json	96671366ae9d0ada
+new-river.json	707dc9c9bd3a8e28
 night-shift.json	3cf736e25013d8c2
 quarterly-results.json	4897cab33e37bc2a
-river.json	46f51209da23a9ce
+river.json	d9cecbb9ed241658
 six-in-a-room.json	16c8f2648bf57e25
-trance-gate.json	d03c08ab80586832
+trance-gate.json	2e4b3c959a78002a
 turnstile.json	5934ed2ada479aca
