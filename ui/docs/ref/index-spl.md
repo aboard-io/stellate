@@ -2342,8 +2342,10 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.again](cmd-loop.md#tapetable-again), Looper, tape and deck commands
 - [tapeTable.always](cmd-loop.md#tapetable-always), Looper, tape and deck commands
 - [tapeTable.arm](cmd-loop.md#tapetable-arm), Looper, tape and deck commands
+- [tapeTable.back](cmd-loop.md#tapetable-back), Looper, tape and deck commands
 - [tapeTable.bars](cmd-loop.md#tapetable-bars), Looper, tape and deck commands
 - [tapeTable.chord](cmd-loop.md#tapetable-chord), Looper, tape and deck commands
+- [tapeTable.clean](cmd-loop.md#tapetable-clean), Looper, tape and deck commands
 - [tapeTable.clear](cmd-loop.md#tapetable-clear), Looper, tape and deck commands
 - [tapeTable.cut](cmd-loop.md#tapetable-cut), Looper, tape and deck commands
 - [tapeTable.dish](cmd-loop.md#tapetable-dish), Looper, tape and deck commands
@@ -2359,6 +2361,9 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.headKind](cmd-loop.md#tapetable-headkind), Looper, tape and deck commands
 - [tapeTable.headLevel](cmd-loop.md#tapetable-headlevel), Looper, tape and deck commands
 - [tapeTable.headPan](cmd-loop.md#tapetable-headpan), Looper, tape and deck commands
+- [tapeTable.headSet](cmd-loop.md#tapetable-headset), Looper, tape and deck commands
+- [tapeTable.headState](cmd-loop.md#tapetable-headstate), Looper, tape and deck commands
+- [tapeTable.height](cmd-loop.md#tapetable-height), Looper, tape and deck commands
 - [tapeTable.hiss](cmd-loop.md#tapetable-hiss), Looper, tape and deck commands
 - [tapeTable.hold](cmd-loop.md#tapetable-hold), Looper, tape and deck commands
 - [tapeTable.keep](cmd-loop.md#tapetable-keep), Looper, tape and deck commands
@@ -2374,6 +2379,7 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.period](cmd-loop.md#tapetable-period), Looper, tape and deck commands
 - [tapeTable.place](cmd-loop.md#tapetable-place), Looper, tape and deck commands
 - [tapeTable.press](cmd-loop.md#tapetable-press), Looper, tape and deck commands
+- [tapeTable.pull](cmd-loop.md#tapetable-pull), Looper, tape and deck commands
 - [tapeTable.record](cmd-loop.md#tapetable-record), Looper, tape and deck commands
 - [tapeTable.remove](cmd-loop.md#tapetable-remove), Looper, tape and deck commands
 - [tapeTable.rock](cmd-loop.md#tapetable-rock), Looper, tape and deck commands

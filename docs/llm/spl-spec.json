@@ -7731,6 +7731,7 @@
       "x",
       "y",
       "at",
+      "z",
       "value"
     ],
     "tapeTable.again": [
@@ -7743,6 +7744,10 @@
       "value"
     ],
     "tapeTable.chord": [
+      "value"
+    ],
+    "tapeTable.clean": [
+      "k",
       "value"
     ],
     "tapeTable.clear": [
@@ -7774,6 +7779,19 @@
       "k",
       "value"
     ],
+    "tapeTable.headSet": [
+      "k",
+      "what",
+      "value"
+    ],
+    "tapeTable.headState": [
+      "k",
+      "value"
+    ],
+    "tapeTable.height": [
+      "k",
+      "value"
+    ],
     "tapeTable.later": [
       "value"
     ],
@@ -7792,6 +7810,11 @@
       "k",
       "x",
       "y",
+      "value"
+    ],
+    "tapeTable.pull": [
+      "cm",
+      "hold",
       "value"
     ],
     "tapeTable.record": [

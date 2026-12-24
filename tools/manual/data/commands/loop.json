@@ -796,7 +796,7 @@
   "tapeTable.use": {
    "about": "Puts a Tape Table in the song, set out as one of the starting tables. A loop on the tape stays.",
    "args": {
-    "value": "The table: `\"BARK\"`, `\"PENDULUM\"`, `\"LOST\"`, `\"AGAIN\"`, `\"MINUTE\"` or `\"HALFHOUR\"`."
+    "value": "The table: `\"BARK\"`, `\"PENDULUM\"`, `\"LOST\"`, `\"AGAIN\"`, `\"MARBLES\"`, `\"STUMBLE\"`, `\"CEILING\"`, `\"MINUTE\"` or `\"HALFHOUR\"`."
    },
    "needs": "an open song",
    "changes": "the song's Tape Table",
@@ -876,6 +876,32 @@
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.run value=0"
+  },
+  "tapeTable.back": {
+   "about": "Runs the tape backwards, or forwards again. It slows, stops and comes up to speed. With bars, it comes up on a beat of the song.",
+   "args": {
+    "value": "1 for backwards, 0 for forwards. Without it, the command changes from one to the other."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.back value=1",
+   "see": [
+    "tapeTable.pull",
+    "tapeTable.lock"
+   ]
+  },
+  "tapeTable.pull": {
+   "about": "Pulls the tape by hand. You hear it go by, and it wears as it goes.",
+   "args": {
+    "cm": "How far, in centimetres along the path. Less than 0 pulls it back.",
+    "hold": "`true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go."
+   },
+   "needs": "a loop on the tape, from `tapeTable.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time.",
+   "see": [
+    "tapeTable.back"
+   ]
   },
   "tapeTable.hold": {
    "about": "Holds the tape as worn as it is. The loop plays on and nothing wears it.",
@@ -1067,19 +1093,61 @@
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.headPan k=1 value=-40"
   },
-  "tapeTable.add": {
-   "about": "Puts a post, a log or a magnet on the table. There is room for 48.",
+  "tapeTable.headState": {
+   "about": "Sets what is wrong with a head, or how its bias is set, all at once.",
    "args": {
-    "kind": "`\"POST\"`, `\"PINE\"`, `\"BIRCH\"`, `\"OAK\"` or `\"MAGNET\"`.",
+    "k": "The head, counted from 0. There are 4.",
+    "value": "For a play head: `\"GOOD\"`, `\"WORN\"`, `\"DIRTY\"`, `\"CROOKED\"`, `\"MAGNETISED\"`, `\"LOOSE\"`, `\"CRACKED\"`, `\"ONE SIDE\"`, `\"HUMMING\"`, `\"LEAKING\"` or `\"OLD TIMER\"`. For a record head: `\"LINED UP\"`, `\"UNDER-BIASED\"`, `\"OVER-BIASED\"`, `\"NO BIAS\"`, `\"DC BIAS\"`, `\"UNSTEADY\"` or `\"TOO LOUD\"`. For an erase head: `\"WIPES CLEAN\"`, `\"WEAK\"` or `\"MAGNET\"`."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headState k=0 value=\"LOOSE\"",
+   "see": [
+    "tapeTable.headSet",
+    "tapeTable.clean"
+   ]
+  },
+  "tapeTable.headSet": {
+   "about": "Sets one fault of a head, or its bias.",
+   "args": {
+    "k": "The head, counted from 0. There are 4.",
+    "what": "The fault: `\"worn\"`, `\"dirt\"`, `\"cakes\"`, `\"tilt\"`, `\"magnet\"`, `\"loose\"`, `\"crack\"`, `\"left\"`, `\"right\"`, `\"hum\"`, `\"mains\"`, `\"cross\"`, `\"bias\"`, `\"dc\"`, `\"unsteady\"` or `\"drive\"`.",
+    "value": "How much, from 0 to 1. `\"tilt\"` goes from -2 to 2 degrees, `\"bias\"` from 0 to 2 with 1 as lined up, `\"drive\"` from 0 to 24 dB, and `\"mains\"` is 50 or 60. For `\"left\"` and `\"right\"`, 1 is a good side."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headSet k=0 what=\"tilt\" value=0.6",
+   "see": [
+    "tapeTable.headState"
+   ]
+  },
+  "tapeTable.clean": {
+   "about": "Takes the oxide off a head, or off all of them.",
+   "args": {
+    "k": "The head, counted from 0. There are 4. Without it, all of them."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table and the heads",
+   "example": "tapeTable.use value=\"BARK\"\ntapeTable.headState k=0 value=\"DIRTY\"\ntapeTable.clean k=0",
+   "see": [
+    "tapeTable.headState"
+   ]
+  },
+  "tapeTable.add": {
+   "about": "Puts something on the table, or hangs it from the ceiling. There is room for 48.",
+   "args": {
+    "kind": "What it is. These hold the tape: `\"POST\"`, `\"HOOK\"`, `\"PULLEY\"` and `\"WEIGHT\"`. A weight needs tape that hangs from a hook or a pulley. These wear it: `\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SAND\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"`, `\"HONEY\"` and `\"MAGNET\"`. These move it: `\"MARBLE\"`, `\"CAM\"`, `\"HAMMER\"`, `\"ARM\"`, `\"ROLLER\"` and `\"PINCH\"`.",
     "x": "The place across the table in centimetres. 0 is the middle.",
     "y": "The place down the table in centimetres. 0 is the middle.",
-    "at": "The place round the loop, from 0 to 1, in place of `x` and `y`."
+    "at": "The place round the loop, from 0 to 1, in place of `x` and `y`.",
+    "z": "How high it holds the tape, in centimetres over the floor."
    },
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.add kind=\"BIRCH\" x=50 y=0",
    "see": [
     "tapeTable.move",
+    "tapeTable.height",
     "tapeTable.take"
    ]
   },
@@ -1093,7 +1161,7 @@
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.take k=0"
   },
   "tapeTable.move": {
-   "about": "Moves a post or a log. The loop is as long as its path, so a post pulled out makes a longer loop.",
+   "about": "Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "x": "The place across the table in centimetres. 0 is the middle.",
@@ -1102,6 +1170,20 @@
    "needs": "a Tape Table in the song, from `tapeTable.use`",
    "changes": "the song's Tape Table",
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.move k=3 x=10 y=-26"
+  },
+  "tapeTable.height": {
+   "about": "Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it."
+   },
+   "needs": "a Tape Table in the song, from `tapeTable.use`",
+   "changes": "the song's Tape Table",
+   "example": "tapeTable.use value=\"CEILING\"\ntapeTable.height k=2 value=150",
+   "see": [
+    "tapeTable.add",
+    "tapeTable.move"
+   ]
   },
   "tapeTable.size": {
    "about": "Sets how thick a post or a log is. The tape goes round it, so the length of the path changes.",
@@ -1124,7 +1206,7 @@
    "example": "tapeTable.use value=\"BARK\"\ntapeTable.material k=3 value=\"TIN\""
   },
   "tapeTable.press": {
-   "about": "Sets how hard a log leans on the tape.",
+   "about": "Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
     "value": "The pressure."

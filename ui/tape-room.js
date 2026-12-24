@@ -379,7 +379,7 @@ function make(canvas) {
   /** the picture as it is now. t: seconds, always going up */
   function draw(t) {
     if (!S.table || gl.isContextLost()) return; const dt = clamp(t - S.at, 0, 0.1); S.at = t;
-    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const d = Math.min(root.devicePixelRatio || 1, w < 500 ? 2.5 : 2), W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } S.w = w; S.h = h;
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const d = Math.min(root.devicePixelRatio || 1, S.view.d < 30 ? 1.5 : w < 500 ? 2.5 : 2), W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } S.w = w; S.h = h;
     string(); glide(dt); camera(); hang();
     // the engine says how it is some twenty times a second: between, it goes on as it was going
     const n = S.now, turns = n && (n.state === 'PLAY' || n.state === 'REC') ? n.speed / S.path.length : 0; S.run = turns * dt;

@@ -82,12 +82,14 @@ Table: Commands on this page
 | [`tape.speed`](#tape-speed) | Sets the speed of the tape. |
 | [`tape.tool`](#tape-tool) | Chooses what a drag on the tape does. |
 | [`tape.wear`](#tape-wear) | Sets how worn the tape is. |
-| [`tapeTable.add`](#tapetable-add) | Puts a post, a log or a magnet on the table. |
+| [`tapeTable.add`](#tapetable-add) | Puts something on the table, or hangs it from the ceiling. |
 | [`tapeTable.again`](#tapetable-again) | Puts the recording back as it was before it wore. |
 | [`tapeTable.always`](#tapetable-always) | Sets whether the tape goes round while the song is stopped. |
 | [`tapeTable.arm`](#tapetable-arm) | Makes the song record the loop itself, each time it passes a bar. |
+| [`tapeTable.back`](#tapetable-back) | Runs the tape backwards, or forwards again. |
 | [`tapeTable.bars`](#tapetable-bars) | Sets how many bars the loop is. |
 | [`tapeTable.chord`](#tapetable-chord) | Plays a wide chord in the key of the song and records it on the tape. |
+| [`tapeTable.clean`](#tapetable-clean) | Takes the oxide off a head, or off all of them. |
 | [`tapeTable.clear`](#tapetable-clear) | Takes the tape off, so the table is ready for a new loop. |
 | [`tapeTable.cut`](#tapetable-cut) | Sets how long the ends of the next loop fade into each other. |
 | [`tapeTable.dish`](#tapetable-dish) | Hollows the table, so a marble rolls back to the middle. |
@@ -103,6 +105,9 @@ Table: Commands on this page
 | [`tapeTable.headKind`](#tapetable-headkind) | Sets what a head does. |
 | [`tapeTable.headLevel`](#tapetable-headlevel) | Sets how loud a head is, or how hard it writes or wipes. |
 | [`tapeTable.headPan`](#tapetable-headpan) | Sets where a head is heard from left to right. |
+| [`tapeTable.headSet`](#tapetable-headset) | Sets one fault of a head, or its bias. |
+| [`tapeTable.headState`](#tapetable-headstate) | Sets what is wrong with a head, or how its bias is set, all at once. |
+| [`tapeTable.height`](#tapetable-height) | Sets how high a post, a hook, a pulley or a weight holds the tape. |
 | [`tapeTable.hiss`](#tapetable-hiss) | Sets the level of the noise of the tape. |
 | [`tapeTable.hold`](#tapetable-hold) | Holds the tape as worn as it is. |
 | [`tapeTable.keep`](#tapetable-keep) | Sets how much of the old sound a record head leaves under the new. |
@@ -113,11 +118,12 @@ Table: Commands on this page
 | [`tapeTable.lock`](#tapetable-lock) | Sets how the length of the path becomes the length of the loop. |
 | [`tapeTable.material`](#tapetable-material) | Changes what a log is made of. |
 | [`tapeTable.more`](#tapetable-more) | Puts more tape in the loop, folded back and forth round new posts. |
-| [`tapeTable.move`](#tapetable-move) | Moves a post or a log. |
+| [`tapeTable.move`](#tapetable-move) | Moves what holds the tape. |
 | [`tapeTable.on`](#tapetable-on) | Turns the Tape Table on or off. |
 | [`tapeTable.period`](#tapetable-period) | Sets how long one swing of a magnet takes. |
 | [`tapeTable.place`](#tapetable-place) | Moves a magnet, a hammer or a pinch along the tape. |
-| [`tapeTable.press`](#tapetable-press) | Sets how hard a log leans on the tape. |
+| [`tapeTable.press`](#tapetable-press) | Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is. |
+| [`tapeTable.pull`](#tapetable-pull) | Pulls the tape by hand. |
 | [`tapeTable.record`](#tapetable-record) | Records a new loop on the tape, from the next bar. |
 | [`tapeTable.remove`](#tapetable-remove) | Takes the Tape Table and its tape out of the song. |
 | [`tapeTable.rock`](#tapetable-rock) | Turns the tilt round the table, so a marble does not come to rest. |
@@ -1586,19 +1592,20 @@ See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`loss.set`](cmd-loop.md
 ## tapeTable.add
 
 ```text
-tapeTable.add kind=TEXT [x=NUMBER] [y=NUMBER] [at=NUMBER]
+tapeTable.add kind=TEXT [x=NUMBER] [y=NUMBER] [at=NUMBER] [z=NUMBER]
 ```
 
-Puts a post, a log or a magnet on the table. There is room for 48.
+Puts something on the table, or hangs it from the ceiling. There is room for 48.
 
 Table: Arguments of tapeTable.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `kind` | string | Yes |  |  | `"POST"`, `"PINE"`, `"BIRCH"`, `"OAK"` or `"MAGNET"`. |
+| `kind` | string | Yes |  |  | What it is. These hold the tape: `"POST"`, `"HOOK"`, `"PULLEY"` and `"WEIGHT"`. A weight needs tape that hangs from a hook or a pulley. These wear it: `"PINE"`, `"BIRCH"`, `"OAK"`, `"SAND"`, `"STONE"`, `"GLASS"`, `"FELT"`, `"IRON"`, `"TIN"`, `"ICE"`, `"HONEY"` and `"MAGNET"`. These move it: `"MARBLE"`, `"CAM"`, `"HAMMER"`, `"ARM"`, `"ROLLER"` and `"PINCH"`. |
 | `x` | number | No |  |  | The place across the table in centimetres. 0 is the middle. |
 | `y` | number | No |  |  | The place down the table in centimetres. 0 is the middle. |
 | `at` | number | No |  |  | The place round the loop, from 0 to 1, in place of `x` and `y`. |
+| `z` | number | No |  |  | How high it holds the tape, in centimetres over the floor. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
@@ -1611,7 +1618,7 @@ tapeTable.add kind="BIRCH" x=50 y=0
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.take`](cmd-loop.md#tapetable-take).
+See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.height`](cmd-loop.md#tapetable-height), [`tapeTable.take`](cmd-loop.md#tapetable-take).
 
 ## tapeTable.again
 
@@ -1652,7 +1659,7 @@ tapeTable.always value=0
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.add`](cmd-loop.md#tapetable-add), [`tapeTable.again`](cmd-loop.md#tapetable-again), [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.bars`](cmd-loop.md#tapetable-bars).
+See also: [`tapeTable.add`](cmd-loop.md#tapetable-add), [`tapeTable.again`](cmd-loop.md#tapetable-again), [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.back`](cmd-loop.md#tapetable-back).
 
 ## tapeTable.arm
 
@@ -1679,7 +1686,34 @@ tapeTable.arm value=0
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.again`](cmd-loop.md#tapetable-again), [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.bars`](cmd-loop.md#tapetable-bars), [`tapeTable.chord`](cmd-loop.md#tapetable-chord).
+See also: [`tapeTable.again`](cmd-loop.md#tapetable-again), [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.back`](cmd-loop.md#tapetable-back), [`tapeTable.bars`](cmd-loop.md#tapetable-bars).
+
+## tapeTable.back
+
+```text
+tapeTable.back [value=WHOLE]
+```
+
+Runs the tape backwards, or forwards again. It slows, stops and comes up to speed. With bars, it comes up on a beat of the song.
+
+Table: Arguments of tapeTable.back
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  | 1 for backwards, 0 for forwards. Without it, the command changes from one to the other. |
+
+Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
+
+```spl alone
+tapeTable.use value="BARK"
+tapeTable.back value=1
+```
+
+```result
+song.tapeTable: added a map
+```
+
+See also: [`tapeTable.pull`](cmd-loop.md#tapetable-pull), [`tapeTable.lock`](cmd-loop.md#tapetable-lock).
 
 ## tapeTable.bars
 
@@ -1706,7 +1740,7 @@ tapeTable.bars value=2
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clear`](cmd-loop.md#tapetable-clear).
+See also: [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.back`](cmd-loop.md#tapetable-back), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clean`](cmd-loop.md#tapetable-clean).
 
 ## tapeTable.chord
 
@@ -1728,6 +1762,34 @@ This command has no example here. It plays the sound on a second engine, which a
 
 See also: [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.record`](cmd-loop.md#tapetable-record).
 
+## tapeTable.clean
+
+```text
+tapeTable.clean [k=WHOLE]
+```
+
+Takes the oxide off a head, or off all of them.
+
+Table: Arguments of tapeTable.clean
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The head, counted from 0. There are 4. Without it, all of them. |
+
+Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table and the heads.
+
+```spl alone
+tapeTable.use value="BARK"
+tapeTable.headState k=0 value="DIRTY"
+tapeTable.clean k=0
+```
+
+```result
+song.tapeTable: added a map
+```
+
+See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
+
 ## tapeTable.clear
 
 ```text
@@ -1740,7 +1802,7 @@ Needs: a loop on the tape, from `tapeTable.record`. Changes: the song's Tape Tab
 
 This command has no example here. It needs a loop on the tape, and recording takes real time.
 
-See also: [`tapeTable.bars`](cmd-loop.md#tapetable-bars), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dish`](cmd-loop.md#tapetable-dish).
+See also: [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clean`](cmd-loop.md#tapetable-clean), [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dish`](cmd-loop.md#tapetable-dish).
 
 ## tapeTable.cut
 
@@ -1767,7 +1829,7 @@ tapeTable.cut value=1.5
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.dish`](cmd-loop.md#tapetable-dish), [`tapeTable.dist`](cmd-loop.md#tapetable-dist).
+See also: [`tapeTable.clean`](cmd-loop.md#tapetable-clean), [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.dish`](cmd-loop.md#tapetable-dish), [`tapeTable.dist`](cmd-loop.md#tapetable-dist).
 
 ## tapeTable.dish
 
@@ -2066,7 +2128,7 @@ tapeTable.headLevel k=0 value=60
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss).
+See also: [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset).
 
 ## tapeTable.headPan
 
@@ -2094,7 +2156,92 @@ tapeTable.headPan k=1 value=-40
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.hold`](cmd-loop.md#tapetable-hold).
+See also: [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
+
+## tapeTable.headSet
+
+```text
+tapeTable.headSet k=WHOLE what=TEXT value=NUMBER
+```
+
+Sets one fault of a head, or its bias.
+
+Table: Arguments of tapeTable.headSet
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `what` | string | Yes |  |  | The fault: `"worn"`, `"dirt"`, `"cakes"`, `"tilt"`, `"magnet"`, `"loose"`, `"crack"`, `"left"`, `"right"`, `"hum"`, `"mains"`, `"cross"`, `"bias"`, `"dc"`, `"unsteady"` or `"drive"`. |
+| `value` | number | Yes | 0 to 1 |  | How much, from 0 to 1. `"tilt"` goes from -2 to 2 degrees, `"bias"` from 0 to 2 with 1 as lined up, `"drive"` from 0 to 24 dB, and `"mains"` is 50 or 60. For `"left"` and `"right"`, 1 is a good side. |
+
+Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
+
+```spl alone
+tapeTable.use value="BARK"
+tapeTable.headSet k=0 what="tilt" value=0.6
+```
+
+```result
+song.tapeTable: added a map
+```
+
+See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
+
+## tapeTable.headState
+
+```text
+tapeTable.headState k=WHOLE value=TEXT
+```
+
+Sets what is wrong with a head, or how its bias is set, all at once.
+
+Table: Arguments of tapeTable.headState
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `value` | string | Yes |  |  | For a play head: `"GOOD"`, `"WORN"`, `"DIRTY"`, `"CROOKED"`, `"MAGNETISED"`, `"LOOSE"`, `"CRACKED"`, `"ONE SIDE"`, `"HUMMING"`, `"LEAKING"` or `"OLD TIMER"`. For a record head: `"LINED UP"`, `"UNDER-BIASED"`, `"OVER-BIASED"`, `"NO BIAS"`, `"DC BIAS"`, `"UNSTEADY"` or `"TOO LOUD"`. For an erase head: `"WIPES CLEAN"`, `"WEAK"` or `"MAGNET"`. |
+
+Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
+
+```spl alone
+tapeTable.use value="BARK"
+tapeTable.headState k=0 value="LOOSE"
+```
+
+```result
+song.tapeTable: added a map
+```
+
+See also: [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.clean`](cmd-loop.md#tapetable-clean).
+
+## tapeTable.height
+
+```text
+tapeTable.height k=WHOLE value=NUMBER
+```
+
+Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.
+
+Table: Arguments of tapeTable.height
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `value` | number | Yes |  |  | The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it. |
+
+Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
+
+```spl alone
+tapeTable.use value="CEILING"
+tapeTable.height k=2 value=150
+```
+
+```result
+song.tapeTable: added a map
+```
+
+See also: [`tapeTable.add`](cmd-loop.md#tapetable-add), [`tapeTable.move`](cmd-loop.md#tapetable-move).
 
 ## tapeTable.hiss
 
@@ -2121,7 +2268,7 @@ tapeTable.hiss value=40
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.keep`](cmd-loop.md#tapetable-keep).
+See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate), [`tapeTable.height`](cmd-loop.md#tapetable-height), [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.keep`](cmd-loop.md#tapetable-keep).
 
 ## tapeTable.hold
 
@@ -2148,7 +2295,7 @@ tapeTable.hold value=1
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later).
+See also: [`tapeTable.height`](cmd-loop.md#tapetable-height), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later).
 
 ## tapeTable.keep
 
@@ -2368,7 +2515,7 @@ See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.secs`](cmd
 tapeTable.move k=WHOLE x=NUMBER y=NUMBER
 ```
 
-Moves a post or a log. The loop is as long as its path, so a post pulled out makes a longer loop.
+Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.
 
 Table: Arguments of tapeTable.move
 
@@ -2472,7 +2619,7 @@ tapeTable.place k=4 value=0.4
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.press`](cmd-loop.md#tapetable-press), [`tapeTable.record`](cmd-loop.md#tapetable-record).
+See also: [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.press`](cmd-loop.md#tapetable-press), [`tapeTable.pull`](cmd-loop.md#tapetable-pull).
 
 ## tapeTable.press
 
@@ -2480,7 +2627,7 @@ See also: [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.period`](cmd-l
 tapeTable.press k=WHOLE value=NUMBER
 ```
 
-Sets how hard a log leans on the tape.
+Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is.
 
 Table: Arguments of tapeTable.press
 
@@ -2500,7 +2647,28 @@ tapeTable.press k=3 value=80
 song.tapeTable: added a map
 ```
 
-See also: [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.place`](cmd-loop.md#tapetable-place), [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.remove`](cmd-loop.md#tapetable-remove).
+See also: [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.place`](cmd-loop.md#tapetable-place), [`tapeTable.pull`](cmd-loop.md#tapetable-pull), [`tapeTable.record`](cmd-loop.md#tapetable-record).
+
+## tapeTable.pull
+
+```text
+tapeTable.pull cm=NUMBER [hold=TRUE]
+```
+
+Pulls the tape by hand. You hear it go by, and it wears as it goes.
+
+Table: Arguments of tapeTable.pull
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cm` | number | Yes |  |  | How far, in centimetres along the path. Less than 0 pulls it back. |
+| `hold` | true or false | No |  |  | `true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go. |
+
+Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
+
+This command has no example here. It needs a loop on the tape, and recording takes real time.
+
+See also: [`tapeTable.back`](cmd-loop.md#tapetable-back).
 
 ## tapeTable.record
 
@@ -2541,7 +2709,7 @@ tapeTable.remove
 
 The song does not change.
 
-See also: [`tapeTable.press`](cmd-loop.md#tapetable-press), [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.rock`](cmd-loop.md#tapetable-rock), [`tapeTable.rough`](cmd-loop.md#tapetable-rough).
+See also: [`tapeTable.pull`](cmd-loop.md#tapetable-pull), [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.rock`](cmd-loop.md#tapetable-rock), [`tapeTable.rough`](cmd-loop.md#tapetable-rough).
 
 ## tapeTable.rock
 
@@ -2940,7 +3108,7 @@ Table: Arguments of tapeTable.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The table: `"BARK"`, `"PENDULUM"`, `"LOST"`, `"AGAIN"`, `"MINUTE"` or `"HALFHOUR"`. |
+| `value` | string | No |  |  | The table: `"BARK"`, `"PENDULUM"`, `"LOST"`, `"AGAIN"`, `"MARBLES"`, `"STUMBLE"`, `"CEILING"`, `"MINUTE"` or `"HALFHOUR"`. |
 
 Needs: an open song. Changes: the song's Tape Table.
 

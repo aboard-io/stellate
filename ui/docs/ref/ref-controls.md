@@ -1198,7 +1198,7 @@ Table: Controls: drone lab
 
 ## Tape Table
 
-The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a studio. The path of the tape is the length of the loop.
+The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a studio. It can hang from the ceiling and run backwards. The path of the tape is the length of the loop.
 
 Open it at [`#/open/lab/tape-table`](#/open/lab/tape-table).
 
@@ -1210,6 +1210,7 @@ Table: Controls: tape table
 | **Record** | Button | Records a new loop from the next bar, or at once when the song is stopped. |
 | **Sounds** | Button | Records a chord in the key of the song, or a drone from the Drone Lab. |
 | **Turning** | Button | Stops the tape and starts it again. |
+| **Backwards** | Button | Runs the tape the other way, and forwards again. It slows, stops and comes up to speed. With Bars, it comes up on a beat. |
 | **Overdub** | Button | Records on top of the loop until you press it again. |
 | **Hold** | Button | Plays the loop and wears nothing. The logs and the magnets rest. |
 | **Run on** | Button | Lets laps go by unheard in a few seconds, with all their wear. Press it again to stop there. |
@@ -1229,10 +1230,14 @@ Table: Controls: tape table
 | **Head** | Button | Sets what the head does: Off, Play, Record, Erase or Loss. |
 | **Place** | 0 to the length of the loop | Moves the head, the magnet, the hammer or the pinch along the tape. |
 | **Pan** | left to right | Sets where the head is heard. |
+| **Condition** | Button | Sets what is wrong with the head, or how its bias is set, as a starting point. |
+| **Fault** | Button | Adds one thing wrong with the head. Each one has a knob, and can be seen on the head. |
+| **Bias** | 0 to 200 % | Sets the bias of a record or an erase head. 100 % is lined up. Less distorts, and more dulls. |
+| **Clean** | Button | Takes the oxide off the head. |
 | **Press** | 0 to 100 % | Sets how hard the log leans on the tape. |
 | **Rough** | 0 to 100 % | Sets how sharp the surface is. On a stone the knob says Wobble. |
 | **Made of** | Button | Chooses one of eleven materials for the log. |
-| **Weight** | 0 to 100 % | Sets how heavy the marble is. A heavy one pushes the tape farther. |
+| **Weight** | 0 to 100 % | Sets how heavy the marble or the hanging weight is. A heavy marble pushes the tape farther. A heavy weight pulls the loop tighter. |
 | **Flick** | Button | Sends the marble off, each time another way. You can throw it by hand too. |
 | **Lump, Slack spring, Stick, Force, Bunch** | 0 to 100 % | Sets how much the wheel, the arm, the roller, the hammer or the pinch moves the tape. |
 | **Every** | Button | Sets how often the hammer or the pinch goes, in time with the song or by seconds. |
@@ -1244,7 +1249,7 @@ Table: Controls: tape table
 | **Turning speed** | -10 to 10 turns a minute | Sets how fast the log turns. The knob says Turning. |
 | **Face** | 0 to 360 degrees | Turns the log by hand. |
 | **Strength** | 0 to 100 % | Sets how strong the magnet is. |
-| **Height** | 0.5 to 8 cm | Sets how far over the tape the magnet hangs. |
+| **Height** | 0.5 to 8 cm, 5.3 to 225 cm | Sets how far over the tape the magnet hangs, or how high a post, a hook, a pulley or a weight holds the tape. |
 | **Swing time** | 0.5 to 30 s | Sets how long one swing takes. |
 | **Swing** | 0 to 8 cm | Sets how far the magnet swings to each side. |
 

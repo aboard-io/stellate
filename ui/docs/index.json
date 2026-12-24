@@ -12940,7 +12940,7 @@
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 90,
+  "cells": 95,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13207,12 +13207,20 @@
     "text": "tapeTable.arm"
    },
    {
+    "id": "tapetable-back",
+    "text": "tapeTable.back"
+   },
+   {
     "id": "tapetable-bars",
     "text": "tapeTable.bars"
    },
    {
     "id": "tapetable-chord",
     "text": "tapeTable.chord"
+   },
+   {
+    "id": "tapetable-clean",
+    "text": "tapeTable.clean"
    },
    {
     "id": "tapetable-clear",
@@ -13275,6 +13283,18 @@
     "text": "tapeTable.headPan"
    },
    {
+    "id": "tapetable-headset",
+    "text": "tapeTable.headSet"
+   },
+   {
+    "id": "tapetable-headstate",
+    "text": "tapeTable.headState"
+   },
+   {
+    "id": "tapetable-height",
+    "text": "tapeTable.height"
+   },
+   {
     "id": "tapetable-hiss",
     "text": "tapeTable.hiss"
    },
@@ -13333,6 +13353,10 @@
    {
     "id": "tapetable-press",
     "text": "tapeTable.press"
+   },
+   {
+    "id": "tapetable-pull",
+    "text": "tapeTable.pull"
    },
    {
     "id": "tapetable-record",
@@ -18149,6 +18173,21 @@
    {
     "id": "tape-table",
     "text": "Tape Table"
+   },
+   {
+    "id": "hang-the-tape",
+    "text": "Hang the tape",
+    "sub": 1
+   },
+   {
+    "id": "backwards",
+    "text": "Backwards",
+    "sub": 1
+   },
+   {
+    "id": "broken-heads",
+    "text": "Broken heads",
+    "sub": 1
    },
    {
     "id": "marbles",
