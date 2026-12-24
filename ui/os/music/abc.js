@@ -1072,5 +1072,5 @@ function engraveLine(parts, opts = {}) {
 }
 
 const api = { onStyle: /** @type {((css: string) => void) | null} */ (null), patternToAbc, abcToPattern, engrave, engraveLine, lineStep, renderAbc2Svg, svgFile, keyNameOf, keySigMap, velToDynamic, DRUM_MAP };
-window.S88Abc = api;
+globalThis.S88Abc = api;
 })();

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Visuals — FX Curves &amp; Sketch Paper</title>
+<link rel="stylesheet" href="../../kit/fx-pictures.css">
+<link rel="stylesheet" href="../../synthbook.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e7e7; color: #1c1e21; font: 500 14px/1.4 "Avenir Next", system-ui, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 18px 40px; display: grid; gap: 18px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-bottom: 1px solid rgba(28,30,33,0.14); padding-bottom: 10px; }
+  header a { color: #3566bf; text-decoration: none; font-weight: 600; font-size: 13px; }
+  header h1 { margin: 0; font-size: 20px; }
+  .card { background: #fbfbfa; border: 1px solid rgba(28,30,33,0.14); border-radius: 14px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #555a60; }
+  .curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .fx-tile { background: #f2f4f4; border: 1px solid rgba(28,30,33,0.12); border-radius: 10px; padding: 10px; display: grid; gap: 6px; }
+  .fx-tile header { border: 0; padding: 0; display: flex; justify-content: space-between; font-size: 12px; }
+  .fx-tile .art { height: 104px; display: flex; align-items: center; justify-content: center; }
+  .fx-tile .art svg { width: 100%; height: 100%; }
+  .sketch-box { overflow: auto; }
+  .sb-sheet { max-width: 820px; margin: 0 auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  button { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(28,30,33,0.2); background: #fff; font: 600 13px/1 inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../index.html">&larr; Libraries</a>
+    <h1>Audio Visuals &amp; Sketch Paper</h1>
+  </header>
+  <section class="card">
+    <h2>Measured Effect Response Curves (<code>fx-start.json</code> + <code>FxPictures.draw</code>)</h2>
+    <div class="curves" id="curves"></div>
+  </section>
+  <section class="card">
+    <div class="row">
+      <h2 style="margin:0;margin-right:auto">Procedural Hand-Drawn Modular Panel (<code>Sketch.compilePage</code>)</h2>
+      <button id="reseed" type="button">Reseed Sketch</button>
+    </div>
+    <div class="sketch-box">
+      <div class="sb-sheet is-embedded" id="sketch"></div>
+    </div>
+  </section>
+</div>
+<script type="module">
+import { drawEffectPicture, compileSketchPage } from './index.mjs';
+
+const COLORS = {
+  FILTER: '#d9541e',
+  COMPRESSOR: '#22875a',
+  DRIVE: '#c02a45',
+  'TRANCE GATE': '#a26c00',
+  ECHO: '#0f8193',
+  HALL: '#3a63cc',
+  PHASER: '#7d4cc2',
+  TRANSIENT: '#1d7a5f',
+};
+
+const fxStart = await (await fetch('../../kit/fx-start.json')).json();
+const curvesEl = document.getElementById('curves');
+for (const name of Object.keys(COLORS)) {
+  const data = fxStart[name];
+  if (!data) continue;
+  const tile = document.createElement('div');
+  tile.className = 'fx-tile';
+  const rendered = drawEffectPicture(data, 240, 100, { color: COLORS[name] });
+  tile.innerHTML =
+    `<header><b>${name}</b><span style="color:${COLORS[name]}">${data.kind}</span></header>` +
+    `<div class="art"><svg viewBox="0 0 240 100" role="img" aria-label="${name} ${data.kind} curve">${rendered.html}</svg></div>`;
+  curvesEl.append(tile);
+}
+
+let seed = 7;
+function drawSketch() {
+  document.getElementById('sketch').innerHTML = compileSketchPage({
+    chapter: '01',
+    title: 'Dual Voltage Controlled Filter',
+    year: '2026',
+    badge: `SEED #${seed}`,
+    seed,
+    viewBox: [0, -24, 780, 340],
+    stains: [
+      { kind: 'coffee', x: 690, y: 74, r: 42 },
+      { kind: 'smudge', x: 185, y: 268, rx: 64, ry: 18 },
+      { kind: 'tape', x: 112, y: 46, w: 62, h: 18, angle: -24 },
+      { kind: 'tape', x: 688, y: 262, w: 58, h: 18, angle: 16 },
+    ],
+    woods: [
+      { x: 46, y: 58, w: 22, h: 214 },
+      { x: 726, y: 58, w: 22, h: 214 },
+    ],
+    boxes: [
+      { x: 74, y: 60, w: 300, h: 210, label: 'FILTER A — LADDER' },
+      { x: 400, y: 60, w: 320, h: 210, label: 'FILTER B — SVF' },
+    ],
+    crossouts: [
+      { x: 108, y: 120, wrong: '12dB', right: '24dB/oct' },
+    ],
+    notes: [
+      { text: 'Drive feeds back gently at >60%', x: 102, y: 210, arrow: [215, 198, 250, 165, 290, 145] },
+      { text: 'Morph LP -> BP -> HP continuously', x: 432, y: 224 },
+    ],
+  });
+}
+document.getElementById('reseed').addEventListener('click', () => { seed += 11; drawSketch(); });
+drawSketch();
+</script>
+</body>
+</html>

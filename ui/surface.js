@@ -48,18 +48,16 @@ function grows(now) { const dt = Math.min(60, now - F0); F0 = now; if (!F) retur
 function toward(x, y) { if (F && F.held) return; const it = view.z > NEAR[0] && W.items.find(i => i.kind === 'moves' && x > i.x && x < i.x + i.w && y > i.y - 12 && y < i.y + i.h + 12); if (it) { choose(it); F = { id: it.id, p: F && F.id === it.id ? F.p : 0, held: true, pin: false }; } }
 let flying0 = false;
 /** a smooth way from here to there that goes up when it is far, so what lies between is seen (van Wijk and Nuij) */
+const Core = window.S88SurfaceCore;
 function fly(to, ms, stay, then) {
-  if (!stay) letGo(); const [w, ht] = size(), id = ++flying; if (still.matches || ms === 0) { look(to); settle = 0; if (then) then(); return; } flying0 = true;
-  const c = v => [v.x + w / 2 / v.z, v.y + ht / 2 / v.z, w / v.z], [ax, ay, aw] = c(view), [bx, by, bw] = c(to), d = Math.hypot(bx - ax, by - ay), dz = Math.abs(Math.log(bw / aw)), dist = d / Math.max(aw, bw), hop = dz < 0.45 && dist < 2.2, r = hop ? 0.45 : 1.05, r2 = r * r; let L, at;
-  if (d < 1e-3 * aw) { L = dz / r; const s = bw < aw ? -1 : 1; at = t => [bx, by, aw * Math.exp(s * r * t * L)]; }
-  else { const b0 = (bw * bw - aw * aw + r2 * r2 * d * d) / (2 * aw * r2 * d), b1 = (bw * bw - aw * aw - r2 * r2 * d * d) / (2 * bw * r2 * d), r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1); L = (r1 - r0) / r;
-    at = t => { const s = t * L, u = aw / (r2 * d) * (Math.cosh(r0) * Math.tanh(r * s + r0) - Math.sinh(r0)); return [ax + u * (bx - ax), ay + u * (by - ay), aw * Math.cosh(r0) / Math.cosh(r * s + r0)]; }; }
-  const T = ms || (hop ? clamp(190 + dist * 65, 190, 290) : clamp(L * 195, 200, 480)), t0 = performance.now(), step = now => { if (id !== flying) { flying0 = false; return; } const t = clamp((now - t0) / T, 0, 1), e = 1 - (1 - t) ** 3, [x, y, ww] = at(e), z = w / ww; look({ z, x: x - w / 2 / z, y: y - ht / 2 / z }); if (t < 1) requestAnimationFrame(step); else { flying0 = false; look(to); settle = 0; address(); if (then) then(); } }; requestAnimationFrame(step);
+  if (!stay) letGo(); const [w, ht] = size(), id = ++flying, traj = Core.flyTrajectory(view, to, { width: w, height: ht }, { durationMs: ms, reducedMotion: still.matches });
+  if (traj.durationMs === 0) { look(to); settle = 0; if (then) then(); return; }
+  flying0 = true; const T = traj.durationMs, t0 = performance.now(), step = now => { if (id !== flying) { flying0 = false; return; } const t = clamp((now - t0) / T, 0, 1); look(traj.sample(t)); if (t < 1) requestAnimationFrame(step); else { flying0 = false; look(to); settle = 0; address(); if (then) then(); } }; requestAnimationFrame(step);
 }
 const zoomAt = (f, px, py) => { if (room) return; const z = clamp(view.z * f, lowest(), 30), x = view.x + px / view.z, y = view.y + py / view.z; look({ z, x: x - px / z, y: y - py / z }); if (f > 1) { toward(x, y); const it = facing(); if (holds(it) && ripe(it)) snap(it, 0, true); } };
 const zoomStep = (f, px, py) => { if (room) return; const z = clamp(view.z * f, lowest(), 30), x = view.x + px / view.z, y = view.y + py / view.z; fly({ z, x: x - px / z, y: y - py / z }, 150, !!(F && F.held)); };
-let lastTrackpadAt = -9999;
-const isMouseWheel = e => { if (e.ctrlKey || e.metaKey) return false; if (e.deltaMode !== 0) return true; if (e.deltaX !== 0 || !Number.isInteger(e.deltaY) || Math.abs(e.deltaY) < 50) { lastTrackpadAt = performance.now(); return false; } return Math.abs(e.deltaY) >= 100 && performance.now() - lastTrackpadAt > 450; };
+const wheelClassifier = Core.createWheelClassifier();
+const isMouseWheel = e => wheelClassifier.isMouseWheel(e);
 
 // ======================================================================= how near a card is: 0 a mark, 1 a picture, 2 its first controls, 3 everything
 const isLive = it => !!it && (it.kind === 'place' || it.kind === 'tile' && mapped && it.e.open && (!!window.S88Rooms.of(it.e.id) || ['learn', 'studios', 'racks'].includes(it.shelf))), panel = it => it.kind === 'card' || it.kind === 'tile' && !!it.main;
@@ -98,11 +96,7 @@ function draw(it, L) {
 const partGrip = it => { const x = S().sections[it.k]; return h('i', { class: 'pgrip', title: 'Drag to make ' + it.name + ' longer or shorter', onpointerdown: ev => { ev.stopPropagation(); g.X.stretch(ev, x.bars, W.BAR * view.z * (x.repeat || 1), b => g.act('section.bars', { k: it.k, bars: b })); } }); };
 let fitted = [];
 const d3Cache = new Map();
-const fitAll = () => { for (const [it, box] of fitted) { const inner = box.querySelector('.all'), ck = it.id + '|' + it.sig(), apply = D => { box.style.width = D + 'px'; box.style.height = D * it.h / it.w + 'px'; box.style.transform = `scale(${it.w / D})`; }, need = D => { apply(D); return box.scrollHeight > box.clientHeight + 1 || inner.scrollWidth > inner.clientWidth + 1; };
-    let lo = Math.max(330, wide(it) * 0.95), hi = d3Cache.get(ck) || lo;
-    if (d3Cache.has(ck) && !need(hi)) { it.d3 = hi; if (it.kind === 'tile') near.keep(it); continue; }
-    if (need(lo)) { hi = lo; for (let i = 0; i < 5 && hi < 6000; ++i) { lo = hi; hi = Math.min(6000, hi * 1.45); if (!need(hi)) break; } for (let i = 0; i < 4 && hi - lo > 16; ++i) { const m = (lo + hi) / 2; if (need(m)) lo = m; else hi = m; } apply(hi); } else hi = lo;
-    it.d3 = hi; d3Cache.set(ck, hi); if (d3Cache.size > 600) d3Cache.clear(); if (it.kind === 'tile') near.keep(it); } fitted = []; };
+const fitAll = () => { for (const [it, box] of fitted) { Core.fitScaledBox(it, box, box.querySelector('.all'), { cache: d3Cache, cacheKey: it.id + '|' + it.sig(), minWidth: Math.max(330, wide(it) * 0.95) }); if (it.kind === 'tile') near.keep(it); } fitted = []; };
 
 // ---- a chapter of the manual, in columns
 const Chapter = window.S88Chapter;
@@ -114,7 +108,7 @@ const columns = md => Math.max(2, Math.ceil(Chapter.lines(md) / 34));
 
 // ======================================================================= what is on the screen now
 const drop = it => { const e = els.get(it.id); if (e) { e.el.remove(); els.delete(it.id); } };
-const seen = (it, m = 0) => { const [w, ht] = size(), x = (it.x - view.x) * view.z, y = (it.y - view.y) * view.z; return x < w + m && y < ht + m && x + it.w * view.z > -m && y + it.h * view.z > -m; };
+const seen = (it, m = 0) => { const [w, ht] = size(); return Core.isVisible(it, view, { width: w, height: ht }, m); };
 let owed = false;
 // ---- names on the canvas
 const FONT = '"Avenir Next", system-ui, sans-serif', fits = new Map();

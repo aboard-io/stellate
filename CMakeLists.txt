@@ -17,16 +17,24 @@ set(S88_LTO_FLAGS $<$<BOOL:${S88_LTO}>:juce::juce_recommended_lto_flags>)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# Composable JUCE-free static libraries (downstream projects can link s88_dsp_core, s88_micro, s88_vse, or all of s88_engine)
+set(S88_DSP_CORE_SOURCES
+  src/stellate88/Json.cpp src/stellate88/Eq.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp
+  src/stellate88/Bbd.cpp src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
+  src/stellate88/Glottis.cpp src/stellate88/FmVoice.cpp)
+set(S88_MICRO_SOURCES
+  src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp)
+
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
-  src/stellate88/Json.cpp src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
+  src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Studio.cpp
-  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
+  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
-  src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
-  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
+  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
+  src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
+  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
@@ -164,12 +172,29 @@ enable_testing()
 # =============================================================================
 # The engine is plain C++17 with no JUCE, so it can run headless (and in WebAssembly).
 find_package(Threads REQUIRED)
+# Composable sub-libraries (s88_dsp_core, s88_micro) expose standalone DSP primitives and the DSP-88 VM without Engine.h/Model.h.
+add_library(s88_dsp_core STATIC ${S88_DSP_CORE_SOURCES})
+target_include_directories(s88_dsp_core PUBLIC ${CMAKE_SOURCE_DIR}/src/stellate88)
+target_link_libraries(s88_dsp_core PUBLIC s88_musl_math)
+target_compile_features(s88_dsp_core PUBLIC cxx_std_17)
+
+add_library(s88_micro STATIC ${S88_MICRO_SOURCES})
+target_include_directories(s88_micro PUBLIC ${CMAKE_SOURCE_DIR}/src/stellate88)
+target_link_libraries(s88_micro PUBLIC s88_dsp_core s88_musl_math)
+target_compile_features(s88_micro PUBLIC cxx_std_17)
+
 add_library(s88_engine STATIC ${S88_ENGINE_SOURCES})
-target_link_libraries(s88_engine PUBLIC s88_musl_math Threads::Threads)
+target_link_libraries(s88_engine PUBLIC s88_micro s88_dsp_core s88_musl_math Threads::Threads)
 target_compile_features(s88_engine PUBLIC cxx_std_17)
 if(MSVC)
+  target_compile_options(s88_dsp_core PRIVATE /W4)
+  target_compile_options(s88_micro PRIVATE /W4)
   target_compile_options(s88_engine PRIVATE /W4)
 else()
+  target_compile_options(s88_dsp_core PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  target_compile_options(s88_micro PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  target_compile_options(s88_dsp_core PUBLIC -ffp-contract=off)
+  target_compile_options(s88_micro PUBLIC -ffp-contract=off)
   target_compile_options(s88_engine PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
   # (x86-64 without AVX: the four-voice lanes' double and mask vectors are 256 bits wide and pass in memory, between the
   # engine's own functions only; the compiler's note on that ABI is not a fault)
@@ -762,6 +787,8 @@ add_test(NAME s88dac COMMAND s88dac WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # The VSE-88, the video chip (spec section 43): its own library, never linked by the audio engine. The test: blends, the
 # envelope, KEY-OVER, the budget dropping the frame rate (not the frame), determinism and a frame checksum as a golden
 add_library(vse88 STATIC src/vse88/Vse88.cpp src/vse88/Wipes.cpp src/vse88/Type.cpp src/vse88/Pix.cpp src/vse88/Motion.cpp)
+add_library(s88_vse ALIAS vse88)
+target_include_directories(vse88 PUBLIC ${CMAKE_SOURCE_DIR}/src/vse88)
 target_compile_features(vse88 PUBLIC cxx_std_17)
 if(MSVC)
   target_compile_options(vse88 PRIVATE /W4)
