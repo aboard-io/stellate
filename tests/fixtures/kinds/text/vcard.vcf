@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Nora Lindholm
+N:Lindholm;Nora;;;
+ORG:North Pier Studio
+TITLE:Lead Cartographer
+EMAIL;TYPE=WORK:nora@example.test
+TEL;TYPE=CELL:+1-555-0142
+URL:https://example.test/nora
+NOTE:Maintains coastal chart data and tide models.
+END:VCARD
