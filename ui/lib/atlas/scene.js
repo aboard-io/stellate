@@ -53,7 +53,7 @@ function create(o) {
     /** one thing. s: where it is on the screen. a: how much of it is seen. head: how far down headings already reach @returns {void} */
     function node(h, i, s, depth, a, up, head, ask, rows = 0) {
       if (!A.inSight(s, win) || s.w < 1) return;
-      const c = h.c, id = c.ids[i], kind = c.kinds[c.kind[i]], name = c.names[i], was = open.get(id), isNear = A.isNear(s, win, (was || 0) > 0.5, FAR), split = !!(c.more[i] & 1) && i > 0;
+      const c = h.c, id = c.ids[i], kind = c.kinds[c.kind[i]], name = c.names[i], was = open.get(id), isNear = A.isNear(s, win, (was || 0) > 0.5, FAR) && (!depth || A.past(A.head(s), 13 * U, (was || 0) > 0.5)), split = !!(c.more[i] & 1) && i > 0;
       let own = h, at = i, kids = h.kids[i];
       if (split && isNear) { const got = space.get(id, (ask ? 0 : 10) + A.cost(s, win)); if (got) { own = got; at = 0; kids = got.kids[0]; } }
       if (ask) { if (isNear) for (const k of kids) node(own, k, inChunk(own, k, own === h ? null : s, h, i, s), depth + 1, 1, id, 0, true); return; }
@@ -64,7 +64,7 @@ function create(o) {
       out.push({ op: 'rect', x: s.x, y: s.y, w: s.w, h: s.h, r: Math.min(10 * U, 0.03 * Math.min(s.w, s.h)), color: heat > 0.01 ? mix(fill, '#ff7a1a', heat) : fill, a: al, id });
       if (id === q.chosen) out.push({ op: 'rect', x: s.x - 3 * U, y: s.y - 3 * U, w: s.w + 6 * U, h: s.h + 6 * U, r: -3 * U, color: INK, a: 1, id: id + ' chosen' }); // (a corner under 0: a frame that thick)
       const fa = A.faceOf(op) * al, un = A.underOf(op) * al;
-      if (fa > 0.01 && depth > 0) { const f = s.w > 28 * U && s.h > 12 * U && face(name, s.w * 0.86, s.h * 0.72, 56 * U); if (f) { const n = f.lines.length, lh = f.size * 1.15, y0 = s.y + s.h / 2 - (n - 1) * lh / 2 + f.size * 0.35; f.lines.forEach((t, k) => out.push({ op: 'text', x: s.x + (s.w - wide(t, 600) * f.size) / 2, y: y0 + k * lh, size: f.size, weight: 600, color: ink, a: fa, text: t, most: s.w, id, role: 'face' })); } }
+      if (fa > 0.01 && depth > 0) { const f = s.w > 28 * U && s.h > 12 * U && face(name, s.w * 0.86, s.h * 0.72, 24 * U); if (f) { const n = f.lines.length, lh = f.size * 1.15, y0 = s.y + s.h / 2 - (n - 1) * lh / 2 + f.size * 0.35; f.lines.forEach((t, k) => out.push({ op: 'text', x: s.x + (s.w - wide(t, 600) * f.size) / 2, y: y0 + k * lh, size: f.size, weight: 600, color: ink, a: fa, text: t, most: s.w, id, role: 'face' })); } }
       if (un > 0.01) {
         // its heading keeps to the top of the window while any of it is in sight, under those of what it is in, and leaves with it
         const bar = Math.min(30 * U, has ? A.head(s) : Math.max(A.head(s), Math.min(24 * U, 0.12 * s.h))), size = A.clamp(bar * 0.64, 0, 15 * U), hy = rows < 2 ? Math.min(Math.max(s.y, head), s.y + s.h - bar) : s.y, stuck = hy > s.y + 0.5, hx = Math.max(s.x, 0), room = Math.min(win.w, s.x + s.w) - hx - 16 * U; let reach = head;

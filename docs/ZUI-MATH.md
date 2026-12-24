@@ -73,7 +73,7 @@ A node is $w \times h$ on the screen, and looks as large as $e = \sqrt{wh}$. (No
 - **Near** when $e \ge 160$, or when its cover ([10](#10-lock)) is 0.6 and its shorter side is over 20. Then its children are drawn. Else **far**.
 - **Opening** $q$ goes to 1 (near) or 0 (far) at $\pm dt/260$ ms. The face is $1 - \sigma(2q)$, what is under it $\sigma(2q-1)$, $\sigma(t)=t^2(3-2t)$ held to 0..1. One is gone before the other comes, so two names are never on each other.
 - A node that is near and whose chunk is not here is drawn far. It asks for the chunk.
-- The heading's band, $\min(0.12\,h, 0.06\,w)$ and 30 at most, is the ground the layout left for it, so a heading never lies on what is under it.
+- The heading's band, $\min(0.12\,h, 0.08\,w)$ and 30 at most, is the ground the layout left for it, so a heading never lies on what is under it.
 
 **The order of asking**: $\text{cost} = d / \sqrt{\text{area on the screen}}$, $d$ from the middle of the window to the node, 0 inside it. The least first, six at a time.
 

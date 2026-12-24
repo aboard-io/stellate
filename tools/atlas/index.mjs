@@ -432,7 +432,7 @@ function bucketLabel(first, last) {
     return (clean.slice(0, 3) || s.slice(0, 3)).toLowerCase();
   };
   const a = head(first), b = head(last);
-  return a === b ? a + '..' : a + '..' + b;
+  return a === b ? a + '\u2026' : a + ' \u2013 ' + b;
 }
 
 /**
@@ -850,7 +850,7 @@ export function buildIndex(rootDir) {
   const fileNodes = new Map(); // relPath -> node
   const sysNode = makeNode({
     id: ROOT_ID,
-    name: path.basename(root) || 'STELLATE 88',
+    name: 'STELLATE 88',
     kind: 'system',
     color: KIND_COLORS.system,
     note: files.length + ' files',

@@ -13,7 +13,7 @@ const hue = (/** @type {string} */ c) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : H
 const hash = (/** @type {string} */ s) => { let h = 2166136261; for (let i = 0; i < s.length; ++i) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], pitch = (/** @type {number} */ n) => NOTES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
 /** where the heading of a thing is, as a share of its height: the same rule as math.js's head */
-const headOf = (/** @type {number} */ aspect) => Math.min(0.12, 0.06 * aspect);
+const headOf = (/** @type {number} */ aspect) => Math.min(0.12, 0.08 * aspect);
 
 /** columns, one row a node @param {string} id @param {string} name @param {number} aspect @param {string} color @param {number} size @param {string} note */
 function table(id, name, aspect, color, size, note) {

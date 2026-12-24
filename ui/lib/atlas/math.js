@@ -99,7 +99,7 @@ function strips(weights, box) {
   return out;
 }
 /** how much of the top of a thing is its heading's. The layout keeps it free and the drawing keeps to it @param {{ w: number, h: number }} r */
-const head = r => Math.min(0.12 * r.h, 0.06 * r.w);
+const head = r => Math.min(0.12 * r.h, 0.08 * r.w);
 /** the ground inside a thing, under its heading @param {Rect} r @returns {Rect} */
 const ground = r => { const g = 0.006 * Math.min(r.w, r.h), t = head(r); return { x: r.x + g, y: r.y + t, w: r.w - 2 * g, h: r.h - t - g }; };
 /** a thing with the gap round it @param {Rect} r @param {number} g @returns {Rect} */

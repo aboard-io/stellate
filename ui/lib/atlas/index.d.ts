@@ -107,3 +107,37 @@ export interface Renderer {
 }
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Insets { top?: number; right?: number; bottom?: number; left?: number }
+
+// ------------------------------------------------------------------ what is happening (docs/ZUI.md, 9)
+export type Verb = 'read' | 'edit' | 'test' | 'run' | 'wait' | 'done' | 'failed';
+/** Someone doing something to a thing, now. `at` and `until` are ms since 1970; from and to are lines, 0 the first */
+export interface Doing { who: string; kind: 'agent' | 'person'; id: string; verb: Verb; what: string; at: number; until?: number; from?: number; to?: number; branch?: string }
+export interface Person { id: string; name: string; kind: 'agent' | 'person'; color?: string }
+/** Where a person's eye is: a view of the space, the thing they have locked, and their pointer as a place in a thing, 0..1 across it */
+export interface Presence { who: string; at: number; view?: { id: string; cover: number }; locked?: string; point?: { id: string; x: number; y: number } }
+/** A note: Tiny Little Office v2's Comment row, with the thing it hangs on */
+export interface Note { id: string; on: string; thread_id?: string; parent_id?: string; quote?: string; block?: number; offset?: number; by: string; text: string; change_ids?: string[]; resolved_at?: string; created_at: string; deleted_at?: string; /** what it hung on is gone and this holds it now */ moved_from?: string }
+
+// ------------------------------------------------------------------ connections (10)
+/** a uses b, `n` times. By column, like a chunk; kind indexes kinds ('import', 'call', 'command', 'include', 'test', 'signal') */
+export interface Links { v: 1; rev: string; ids: string[]; from: number[]; to: number[]; n: number[]; kind: number[]; kinds: string[] }
+/** What a chosen thing is joined to, rolled up to what is drawn now */
+export interface Joined { id: string; dir: 'in' | 'out'; n: number; kinds: string[]; /** true: it is closed and holds `under` ends */ under: number }
+
+// ------------------------------------------------------------------ seeing less (11)
+export interface Scope { name?: string; within?: string[]; kinds?: string[]; words?: string; layer?: { name: string; min: number }; doing?: boolean; notes?: boolean; since?: number }
+export type Calm = 'lit' | 'sparse' | 'only';
+/** What a scope finds: matching ids with how many matches are under each container, so that a closed folder can say "7" */
+export interface Found { total: number; ids: string[]; under: Record<string, number> }
+
+// ------------------------------------------------------------------ what a Source may also have
+export interface MoreSource {
+  links?(id: string, signal?: AbortSignal): Promise<Links>;
+  scope?(s: Scope, signal?: AbortSignal): Promise<Found>;
+  people?(): Promise<Person[]>;
+  notes?(id?: string): Promise<Note[]>;
+  news?(since?: number): Promise<Doing[]>;
+}
+
+// ------------------------------------------------------------------ commands (8)
+export interface Command<M = any> { id: string; doc: string; keys?: string; input?: Record<string, unknown>; when?: (m: M) => boolean | string; does: (m: M, args: any) => string | void; reads?: true }

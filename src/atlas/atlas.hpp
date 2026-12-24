@@ -445,7 +445,7 @@ inline bool strips(const double* weights, std::size_t n, Rect box, Rect* out) no
 }
 
 // How much of the top of a thing is its heading's: the layout keeps it free and the drawing keeps to it.
-inline double head(Rect r) noexcept { return detail::jsMin(0.12 * r.h, 0.06 * r.w); }
+inline double head(Rect r) noexcept { return detail::jsMin(0.12 * r.h, 0.08 * r.w); }
 
 inline Rect ground(Rect r) noexcept {
     const double g = 0.006 * detail::jsMin(r.w, r.h);

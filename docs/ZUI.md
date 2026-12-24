@@ -107,3 +107,59 @@ Tests measure these in a running page (`tests/browser/atlas*.mjs`). Nobody judge
 
 The idea is Perlin and Fox's Pad and Bederson's Pad++ and Piccolo. The way over is van Wijk and Nuij's. Seadragon and Deep Zoom gave
 tiles by level, 3D Tiles the choice of tile by its error on the screen, Mapbox text from distance fields. Ordered treemaps are Shneiderman and Wattenberg's.
+
+## 8. Everything is a command
+
+The page's hands, the keys, a screen reader, a script, an agent and a fuzz test all do the same things by the same list, `ui/lib/atlas/commands.js`. It is Tiny Little
+Office's way (a registry declared once, everything else drawn or checked from it) with a state that can be written down.
+
+- **The model** (`model.js`) is all of the map but its drawing: where the eye is, what is chosen, the lock, the layer, the filter, whose links are shown, the size of type, who is
+  followed. It has no page in it and takes the time as an argument, so a test runs an hour of use in a second.
+- **A command** is `{ id, doc, keys?, input?, when?, does, reads? }`. `input` is a JSON Schema: a fuzz makes arguments from it, an agent reads it as a tool. `when(m)` says if it can be done now,
+  and a command that cannot be done now changes nothing and says why.
+- **The graph**: a node is a kind of state (free, near, locked, finding, filtered, following…), an edge a command. It is walked, not drawn by hand, and tests hold that: every kind of state is reached
+  by keys alone; from every one of them `home` leads back in at most three commands; no key means two things in one state; nothing is a trap.
+- **What always holds**, after any commands in any order: numbers are finite; one thing at most is locked; the chosen thing exists or nothing is chosen; a filter never hides the thing that is locked or the way
+  to it; `undo` of a filter, layer or link change gives back the same state; the same commands from the same state give the same state.
+
+## 9. What is happening: agents and people
+
+One kind of news, from anything that works on the system: `Doing { who, kind: 'agent' | 'person', id, what, verb, at, until?, from?, to?, branch? }`. `verb` is one of read, edit, test, run, wait, done, failed.
+
+- **On the map** a thing being edited has its worker's colored corner, a flag with a name as far out as names are drawn, and a line across its face for the lines being changed. Farther out, what holds
+  it carries a count. It fades over two minutes from "edit" to "changed today", which is a layer. Nothing flashes, nothing moves.
+- **News** is a list, newest first, one line each, joined when the same worker does the same to the same thing. Choosing one goes there. It is never put over the map without being asked for: a count in the bar.
+- **Where it comes from**, best first: a worker says so (`tools/atlas/say.mjs`, or a hook of its tool); its worktree shows it (a file changed in a git worktree of this repository is that branch's worker's); the file changed.
+- **People** are the same, with a view: their pointer's place as a point in a thing (id and 0..1 across it, never pixels), what they have locked, and a flag when out of sight at the edge nearest them.
+  Following someone moves the eye with theirs until any hand of your own.
+- **Notes** hang on a thing by its id, or on words in it by their quote (Tiny Little Office v2's `Comment` rows, threads, "@", and its `Review` rows to accept or reject a change). A note whose thing is gone goes to what held it, and says so.
+- **What may be changed** by whom is said by the platform (`can(who, verb, id)`), asked by the server at every write. The page only draws the answer. The default: this machine's own user may do everything, a guest reads and notes.
+
+## 10. Connections that are not the tree
+
+Imports, calls, commands to their module, a send to its return. There are thousands, and all of them at once say nothing. So:
+
+1. **Nothing is drawn until asked for**, but each thing may say how many: "used by 14, uses 6".
+2. **One thing's**, when it is chosen and links are on: what it uses and what uses it, rolled up to what is now drawn. A link into a folder that is closed ends at the folder, with its count as its width. At most 12 each way, the
+   heaviest, and "and 9 more". In is one color with one dash, out another. They follow the borders between things, gathered where they go the same way, never across a name.
+3. **Between modules**, when the space is far: only links between the products now in sight, at most 2 a product, those above the usual (more than their sizes would lead one to expect), and always every link that goes against the layers (a cycle).
+4. **All of them** is a table, not a drawing: modules by modules, in an order that puts cycles in blocks on the diagonal. It is a classic view: it locks.
+
+## 11. Calm: seeing less
+
+- **A scope** is a rule kept by name: within these things, these kinds, this layer above that number, these words, being worked on now, with notes, changed since a day.
+- **Three ways to apply it.** *Lit*: all is there, what is not in it is pale. *Sparse*: what is not in it is an outline with no name and no inside, and is not asked for. *Only*: the results alone, laid out anew, each with its path.
+  Lit and sparse never move a thing. Only is another place, and says so: a flight there and a flight back to where the eye was.
+- The scope is in the address, and in the bar with its count and a way out of it. Searching is a scope that has not been kept.
+- **Quiet** turns off all news, flags and other people at once, until it is turned off. What was missed is counted.
+
+## 12. For eyes that do not see well, or at all
+
+Not a mode beside the map. The map has these always, and a test holds each.
+
+- **Type** is a setting of the person, 1 to 4 times, and is not the zoom: names, bars and editors grow, and a thing opens when its larger heading can be read. At 4 times on a window 1280 wide all still works, with no scrolling two ways.
+- **Contrast**: three grounds (paper, white, black) at 7 to 1 for words, 3 to 1 for edges; color is never the only sign.
+- **One at a time**: the thing chosen, alone, as large as the window will hold, with where it is, what is in it, what is beside it, and the news and notes on it, all as text. The arrows walk the same map. It is the map with one thing on it, not another page.
+- **As a tree**: the same things as a real tree in the page (roles, levels, "3 of 12"), always there for a screen reader and shown when wanted. It holds what is held, no more, and grows as it is walked.
+- **Said**: every command says what it did in one sentence ("Studio, 412 files, 3 being worked on"), once, and never while moving.
+- **The eye follows** the chosen thing, and a magnifier (the system's own) finds a real focus to follow. All targets are 44 or more. All of it works at 400% browser zoom and with colors forced.
