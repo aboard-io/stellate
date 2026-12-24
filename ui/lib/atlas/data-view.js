@@ -129,7 +129,7 @@
   }
 
   /** @param {any} v */
-  function preview(v) {
+  function preview(v, narrow = false) {
     if (!branch(v)) return JSON.stringify(v);
     const list = Array.isArray(v);
     const keys = list ? [] : Object.keys(v);
@@ -139,13 +139,15 @@
       if (!branch(x)) return String(x);
       const title = x.name ?? x.title ?? x.id;
       if (title != null && !branch(title)) return String(title);
+      if (narrow) return Array.isArray(x) ? 'list' : 'object';
       return Array.isArray(x) ? '[…]' : '{…}';
     }) : keys.slice(0, 3);
     const unit = list ? 'item' : 'field';
-    return n + ' ' + unit + (n === 1 ? '' : 's') + ': ' + names.join(', ') + (n > 3 ? '…' : '');
+    const more = narrow ? ' + ' + (n - 3) + ' more' : '…';
+    return n + ' ' + unit + (n === 1 ? '' : 's') + ': ' + names.join(', ') + (n > 3 ? more : '');
   }
 
-  // Words in a table need no quote marks, unless they could be taken for something else ("12", "true", nothing)
+  // Quote text that could be mistaken for a different JSON value.
   /** @param {string} s */
   function plain(s) {
     if (!s.trim() || s !== s.trim()) return JSON.stringify(s);
@@ -157,11 +159,21 @@
     }
   }
 
+  // A path, URL, identifier or literal gets a fixed pitch. Leave sentences alone.
+  /** @param {any} v */
+  function codeLike(v) {
+    if (typeof v !== 'string') return !branch(v);
+    if (/^(?:https?:|[./~]?[\\/]|[a-z]:[\\/])/i.test(v)) return true;
+    if (/^(?:const |let |var |function |import |export )|[{}]|=>/.test(v)) return true;
+    return !/\s/.test(v) && (v.length >= 24 || /[/:_@#\\=]|\.\w/.test(v));
+  }
+
   /** @param {any} v @param {boolean} [cell] */
-  function token(v, cell) {
+  function token(v, cell = false, narrow = false) {
     const text = el('span', 'dv-token');
     text.dataset.type = v === null ? 'null' : type(v);
-    text.textContent = cell && typeof v === 'string' ? plain(v) : preview(v);
+    text.textContent = cell && typeof v === 'string' ? plain(v) : preview(v, narrow);
+    if (codeLike(v)) text.classList.add('dv-code');
     if (text.dataset.type === 'color') {
       const chip = el('i');
       chip.style.backgroundColor = v;
@@ -170,13 +182,74 @@
     return text;
   }
 
-  // Two blank spacers keep the native scrollbar and sticky headings. Reuse overlapping
-  // rows, in DOM order, so a scroll of one row does not disturb focus or text selection.
+  // A prefix sum of corrections to the estimate. A jump to a distant record
+  // needs no walk through its predecessors, even after many measurements.
+  /** @param {number} count @param {number} estimate */
+  function heights(count, estimate) {
+    const changes = new Float64Array(count + 1);
+
+    /** @param {number} i */
+    function offset(i) {
+      let y = i * estimate;
+      for (; i > 0; i -= i & -i) y += changes[i];
+      return y;
+    }
+
+    /** @param {number} y */
+    function at(y) {
+      let lo = 0;
+      let hi = count;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (offset(mid + 1) <= y) lo = mid + 1;
+        else hi = mid;
+      }
+      return Math.min(lo, count - 1);
+    }
+
+    /** @param {number} i @param {number} height */
+    function measure(i, height) {
+      const delta = height - (offset(i + 1) - offset(i));
+      if (!delta) return;
+      for (let j = i + 1; j <= count; j += j & -j) changes[j] += delta;
+    }
+
+    return { offset, at, measure };
+  }
+
+  /**
+   * @typedef {{narrow:boolean, width:number, font:number}} Layout
+   * @param {number} count @param {Layout} layout
+   * @param {(i:number, chars:number, line:number)=>number} estimate
+   */
+  function average(count, layout, estimate) {
+    if (!count) return 1;
+    const sample = Math.min(count, 16);
+    const chars = Math.max(1, Math.floor(layout.width / (layout.font * .6)));
+    let sum = 0;
+    for (let k = 0; k < sample; k++) {
+      sum += estimate(Math.floor(k * count / sample), chars, layout.font * 1.5);
+    }
+    // Leave room for corrections within the browser's scroll height limit.
+    return Math.max(1, Math.min(Math.ceil(sum / sample), Math.floor(16000000 / count)));
+  }
+
+  /** @param {any} v @param {number} chars */
+  function lines(v, chars) {
+    const length = typeof v === 'string' ? v.length : branch(v) ? 32 : 8;
+    return Math.max(1, Math.ceil(length / Math.max(1, chars)));
+  }
+
+  // Keep native scrolling and reuse overlapping rows in DOM order so focus
+  // and text selection survive a scroll. Only the two spacers fake height.
   /**
    * @param {HTMLElement} pane @param {HTMLElement} body @param {number} h
-   * @param {(index:number)=>HTMLElement} make @param {number} [columns]
+   * @param {Layout} layout @param {(index:number)=>HTMLElement} make
+   * @param {(i:number, chars:number, line:number)=>number} estimate
+   * @param {number} [columns]
+   * @param {(rows:Map<number, HTMLElement>)=>void} [fit]
    */
-  function windowRows(pane, body, h, make, columns = 0) {
+  function windowRows(pane, body, h, layout, make, estimate, columns = 0, fit) {
     function space() {
       const pad = columns ? el('tbody') : el('div');
       pad.setAttribute('aria-hidden', 'true');
@@ -197,34 +270,29 @@
     /** @type {Map<number, HTMLElement>} */
     const here = new Map();
     let count = 0;
-    let after = -1;
-    let extra = 0;
+    let sizes = heights(0, h);
     let dead = false;
+    const resize = new ResizeObserver(() => paint());
+    resize.observe(pane);
+    pane.addEventListener('scroll', scroll);
 
-    /** @param {number} index */
-    const offset = index => index * h + (index > after ? extra : 0);
-    /** @param {number} y */
-    function indexAt(y) {
-      const end = (after + 1) * h;
-      if (y < end) return Math.floor(y / h);
-      if (y < end + extra) return after;
-      return Math.floor((y - extra) / h);
+    function scroll() {
+      paint();
     }
 
-    function paint() {
-      if (dead) return;
-      const y = pane.scrollTop;
-      const a = Math.max(0, indexAt(y) - 4);
-      const b = Math.min(count, indexAt(y + pane.clientHeight) + 6);
+    /** @param {number} i @param {HTMLElement} node */
+    function remove(i, node) {
+      if (node.contains(document.activeElement)) pane.focus({ preventScroll: true });
+      resize.unobserve(node);
+      node.remove();
+      here.delete(i);
+    }
+
+    /** @param {number} a @param {number} b */
+    function render(a, b) {
       for (const [i, node] of here) {
-        if (i >= a && i < b) continue;
-        // Keep Escape and the next arrow inside the lock as focus scrolls away.
-        if (node.contains(document.activeElement)) pane.focus({ preventScroll: true });
-        node.remove();
-        here.delete(i);
+        if (i < a || i >= b) remove(i, node);
       }
-      above.style.height = offset(a) + 'px';
-      below.style.height = (offset(count) - offset(b)) + 'px';
       /** @type {HTMLElement} */
       let before = bottom;
       for (let i = b - 1; i >= a; i--) {
@@ -233,58 +301,107 @@
           node = make(i);
           here.set(i, node);
           body.insertBefore(node, before);
+          if (layout.narrow) resize.observe(node);
         }
         before = node;
       }
+      if (!layout.narrow) return;
+      fit?.(here);
+      for (const [i, node] of here) {
+        const height = node.getBoundingClientRect().height;
+        if (height) sizes.measure(i, height);
+      }
+    }
+
+    // Save both the first visible row and the distance into it before measuring.
+    // A newly measured row above it can move the scrollbar, never the text.
+    function paint(y = pane.scrollTop) {
+      if (dead) return;
+      const room = pane.clientHeight;
+      const { at, offset } = sizes;
+      const first = at(y);
+      const within = first < 0 ? 0 : y - offset(first);
+      let a = Math.max(0, first - 4);
+      let b = Math.min(count, a + 76, at(y + room) + 6);
+      while (count) {
+        render(a, b);
+        y = offset(first) + Math.min(within, offset(first + 1) - offset(first) - 1);
+        y = Math.max(0, Math.min(y, offset(count) - room + (columns && !layout.narrow ? h : 0)));
+        if (!layout.narrow || b - a >= 76) break;
+        if (offset(a) > y && a) a = Math.max(0, b - 76, at(y) - 4);
+        else if (b < count && offset(b) < y + room) b = Math.min(count, a + 76, b + 6);
+        else break;
+      }
+      above.style.height = offset(a) + 'px';
+      below.style.height = (offset(count) - offset(b)) + 'px';
+      // Scroll positions can round down into the previous row at fractional sizes.
+      if (pane.scrollTop !== y) pane.scrollTop = Math.ceil(y);
       const stop = columns ? 'td button[tabindex="0"]' : '[role=treeitem][tabindex="0"]';
       pane.tabIndex = body.querySelector(stop) ? -1 : 0;
     }
-    const resize = new ResizeObserver(paint);
-    resize.observe(pane);
-    pane.addEventListener('scroll', paint);
 
     /** @param {number} i */
     function reveal(i) {
-      const y = offset(i);
-      const room = pane.clientHeight - (columns ? h : 0);
-      if (y < pane.scrollTop || y + h > pane.scrollTop + room) {
-        pane.scrollTop = Math.max(0, y - Math.min(2 * h, room - h));
+      const y = sizes.offset(i);
+      const room = pane.clientHeight - (columns && !layout.narrow ? h : 0);
+      let target = pane.scrollTop;
+      if (y < target || y + h > target + room) {
+        target = layout.narrow ? y : Math.max(0, y - Math.min(2 * h, room - h));
       }
-      paint();
+      paint(target);
       return here.get(i);
+    }
+
+    /** @param {number} n */
+    function reset(n, expanded = -1, height = 0, keep = false) {
+      const y = pane.scrollTop;
+      const anchor = keep ? sizes.at(y) : -1;
+      const focused = body.contains(document.activeElement);
+      count = n;
+      const step = layout.narrow ? average(n, layout, estimate) : h;
+      sizes = heights(n, step);
+      if (expanded >= 0) sizes.measure(expanded, step + height);
+      for (const [i, node] of here) remove(i, node);
+      paint(anchor >= 0 ? sizes.offset(anchor) : y);
+      if (keep && focused) {
+        const next = body.querySelector('[tabindex="0"]');
+        if (next instanceof HTMLElement) next.focus({ preventScroll: true });
+      }
     }
 
     return {
       reveal,
-      first: () => Math.min(count - 1, indexAt(pane.scrollTop + h - 1)),
-      /** @param {number} n */
-      reset(n, expanded = -1, height = 0) {
-        count = n;
-        after = expanded;
-        extra = height;
-        for (const node of here.values()) node.remove();
-        here.clear();
-        above.style.height = '0px';
-        below.style.height = offset(n) + 'px';
-        paint();
-      },
+      reset,
+      first: () => sizes.at(pane.scrollTop + (layout.narrow ? 0 : h - 1)),
       close() {
         dead = true;
         resize.disconnect();
-        pane.removeEventListener('scroll', paint);
+        pane.removeEventListener('scroll', scroll);
         pane.onkeydown = null;
         pane.removeAttribute('tabindex');
       }
     };
   }
 
+  /** @param {HTMLElement} pane @param {HTMLElement} target */
+  function bringIntoView(pane, target) {
+    const box = pane.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    if (rect.top < box.top || rect.bottom > box.bottom) {
+      pane.scrollTop += rect.top - box.top;
+    }
+  }
+
   /**
    * @typedef {{v:any, key:string, parent:number, level:number, pos:number, size:number}} Entry
    * @typedef {(path:string[], v:any)=>void} Select
    * @param {HTMLElement} pane @param {any} value @param {string} name @param {number} h
+   * @param {Layout} layout
    * @param {string[]} base @param {string[]} at @param {Select} select
    */
-  function tree(pane, value, name, h, base, at, select) {
+  function tree(pane, value, name, h, base, at, select, layout) {
+    /** @type {Set<string>} */
+    const shown = new Set();
     pane.setAttribute('role', 'tree');
     pane.setAttribute('aria-label', name);
     const body = el('div');
@@ -324,15 +441,57 @@
       }
       const label = el('b');
       label.textContent = key || '""';
-      row.append(arrow, label, token(v));
+      const text = token(v, false, layout.narrow);
+      row.append(arrow, label);
+      if (layout.narrow) {
+        const wrap = el('div', 'dv-value');
+        if (!shown.has(JSON.stringify(path(i)))) text.classList.add('dv-folded');
+        wrap.append(text);
+        row.append(wrap);
+      } else row.append(text);
       row.onclick = () => {
         move(i);
         if (hasKids(v)) toggle(i);
       };
-      row.onkeydown = e => keys(e, i);
+      row.onkeydown = e => {
+        if (e.target === row) keys(e, i);
+      };
       return row;
     }
-    const view = windowRows(pane, body, h, make);
+
+    // Read all line boxes before adding buttons so long values cost one layout.
+    /** @param {Map<number, HTMLElement>} mounted */
+    function fit(mounted) {
+      const changes = [];
+      for (const [i, row] of mounted) {
+        const text = row.querySelector('.dv-folded');
+        if (!text) continue;
+        const more = text.nextElementSibling;
+        if (text.scrollHeight <= text.clientHeight) {
+          if (more) changes.push(() => more.remove());
+        } else if (!more) {
+          const show = button('Show all', () => {
+            shown.add(JSON.stringify(path(i)));
+            text.classList.remove('dv-folded');
+            show.remove();
+            move(i);
+          });
+          show.className = 'dv-more';
+          show.addEventListener('click', e => e.stopPropagation());
+          changes.push(() => text.after(show));
+        }
+      }
+      for (const change of changes) change();
+    }
+
+    const view = windowRows(pane, body, h, layout, make, (i, chars, line) => {
+      const { key, v } = rows[i];
+      const width = chars * .65;
+      const length = lines(v, width);
+      const label = lines(key, chars * .25);
+      const rowsHigh = Math.max(label, Math.min(6, length));
+      return Math.max(h, rowsHigh * line + (length > 6 ? 44 : 0));
+    }, 0, fit);
 
     /** @param {number} i */
     function move(i, focus = true) {
@@ -346,6 +505,7 @@
       select(path(i), rows[i].v);
       const row = view.reveal(i);
       if (row) {
+        if (layout.narrow && focus) bringIntoView(pane, row);
         pane.tabIndex = -1;
         row.tabIndex = 0;
         row.setAttribute('aria-selected', 'true');
@@ -494,10 +654,15 @@
         view.close();
       },
       fold,
+      resize() {
+        view.reset(rows.length, -1, 0, true);
+      },
       find(text = '') {
         matches.clear();
         if (text && branch(value)) filter(value, text.toLowerCase());
-        if (!branch(value)) return Number(preview(value).toLowerCase().includes(text.toLowerCase()));
+        if (!branch(value)) {
+          return Number(preview(value).toLowerCase().includes(text.toLowerCase()));
+        }
         build();
         active = rows.length > 1 && text ? 1 : 0;
         view.reset(rows.length);
@@ -517,9 +682,10 @@
 
   /**
    * @param {HTMLElement} pane @param {any} value @param {Shape} s @param {string} name
+   * @param {Layout} layout @param {HTMLElement} line
    * @param {number} h @param {string[]} at @param {Select} select
    */
-  function table(pane, value, s, name, h, at, select) {
+  function table(pane, value, s, name, h, at, select, layout, line) {
     const rows = s.path.length ? value[s.path[0]] : value;
     const names = Array.isArray(rows) ? null : Object.keys(rows);
     const count = names ? names.length : rows.length;
@@ -529,6 +695,10 @@
     if (!fields.length) labels.push('Value');
     if (names || !fields.length) labels.unshift(names ? 'Key' : '#');
     const n = labels.length;
+    const indices = labels.map((_, i) => i);
+    const titles = ['name', 'title', 'id'].flatMap(name =>
+      indices.filter(j => labels[j].toLowerCase() === name));
+    if (!fields.length && !names) titles.push(1);
     const table = el('table');
     pane.append(table);
     table.createCaption().textContent = [name, ...s.path].join(' / ');
@@ -537,9 +707,10 @@
       const c = s.columns[j - Number(!!names)];
       if (!j) return 9;
       if (c?.long || !c) return 18;
-      return Math.min(18, Math.max(k.length * 0.65 + 3, c.numeric || c.type === 'yes/no' ? 7 : 11));
+      const min = c.numeric || c.type === 'yes/no' ? 7 : 11;
+      return Math.min(18, Math.max(k.length * 0.65 + 3, min));
     });
-    table.style.width = 'max(100%, ' + widths.reduce((a, b) => a + b) + 'em)';
+    table.style.setProperty('--dv-width', widths.reduce((a, b) => a + b) + 'em');
     /** @type {number[]|null} */
     let order = null;
     let query = '';
@@ -559,6 +730,7 @@
     function cell(i, j) {
       const k = key(i);
       const v = rows[k];
+      if (j < 0) return v;
       if (!j && (names || !fields.length)) return names ? k : i;
       if (!fields.length) return v;
       const f = fields[j - Number(!!names)];
@@ -574,9 +746,29 @@
     }
 
     /** @param {number} i @param {number} j */
-    function mark(i, j, focus = true) {
+    function visible(i, j) {
       const v = cell(ordinal(i), j);
-      if (v === undefined) return;
+      return v !== undefined && (!layout.narrow || (v !== null && v !== ''));
+    }
+
+    // Keep column numbers stable for sorting, copying and returning to the wide table.
+    /** @param {number} i */
+    function heading(i) {
+      if (!layout.narrow) return 0;
+      for (const j of titles) {
+        if (visible(i, j)) return j;
+      }
+      return indices.find(j => visible(i, j)) ?? -1;
+    }
+
+    /** @param {number} i @param {number} j */
+    function selectCell(i, j) {
+      const whole = !j && (names || !fields.length);
+      select(path(i, j), whole ? rows[key(ordinal(i))] : cell(ordinal(i), j));
+    }
+
+    /** @param {number} i @param {number} j */
+    function mark(i, j, focus = true) {
       const old = table.querySelector('td [aria-current]');
       if (old) {
         old.removeAttribute('aria-current');
@@ -584,31 +776,30 @@
       }
       active = i;
       column = j;
-      select(path(i, j), !j && (names || !fields.length) ? rows[key(ordinal(i))] : v);
-      const b = view.reveal(i)?.querySelectorAll('td')[j].querySelector('button');
-      if (b) {
-        b.setAttribute('aria-current', 'true');
-        pane.tabIndex = -1;
-        b.tabIndex = 0;
-        if (focus) {
-          b.focus({ preventScroll: true });
-          const td = b.parentElement;
-          if (j && td) {
-            const left = td.offsetLeft - pane.scrollLeft;
-            const edge = head.cells[0].offsetWidth;
-            if (left < edge) pane.scrollLeft += left - edge;
-            else if (left + td.offsetWidth > pane.clientWidth) {
-              pane.scrollLeft += left + td.offsetWidth - pane.clientWidth;
-            }
-          }
+      selectCell(i, j);
+      const b = view.reveal(i)?.querySelector('button[data-column="' + j + '"]');
+      if (!(b instanceof HTMLButtonElement)) return;
+      b.setAttribute('aria-current', 'true');
+      pane.tabIndex = -1;
+      b.tabIndex = 0;
+      if (!focus) return;
+      b.focus({ preventScroll: true });
+      if (layout.narrow) return bringIntoView(pane, b);
+      const td = b.parentElement;
+      if (j && td) {
+        const left = td.offsetLeft - pane.scrollLeft;
+        const edge = head.cells[0].offsetWidth;
+        if (left < edge) pane.scrollLeft += left - edge;
+        else if (left + td.offsetWidth > pane.clientWidth) {
+          pane.scrollLeft += left + td.offsetWidth - pane.clientWidth;
         }
       }
     }
 
-    function reset() {
+    function reset(keep = false) {
       const size = order ? order.length : count;
-      table.setAttribute('aria-rowcount', String(size + 1));
-      view.reset(size, detail, height);
+      table.setAttribute('aria-rowcount', String(size + Number(!layout.narrow)));
+      view.reset(size, detail, height, keep);
       return size;
     }
 
@@ -622,7 +813,7 @@
     /** @param {number} i @param {number} j */
     function choose(i, j) {
       const v = cell(ordinal(i), j);
-      if (!hasKids(v)) return mark(i, j);
+      if (j < 0 || !hasKids(v)) return mark(i, j);
       const opening = i !== detail || j !== sub;
       collapse();
       if (opening) {
@@ -632,11 +823,12 @@
         detailBox = el('div', 'dv-pane dv-inside');
         detailBox.style.height = height + 'px';
       }
-      reset();
+      reset(true);
       mark(i, j);
       if (opening) {
         const base = path(i, j);
-        nested = tree(detailBox, v, labels[j], h, base, base, select);
+        nested = tree(detailBox, v, labels[j], h, base, base, select, layout);
+        if (layout.narrow) return bringIntoView(pane, detailBox);
         const room = pane.clientHeight - h;
         const gap = (i + 1) * h + height - pane.scrollTop - room;
         if (gap > 0) pane.scrollTop = Math.min(i * h, pane.scrollTop + gap);
@@ -649,14 +841,18 @@
       const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
       const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp');
       if (e.key === 'Home' || e.key === 'End') {
-        const end = e.key === 'End';
-        i = end ? last : 0;
-        j = 0;
-        while (j < n && cell(ordinal(i), j) === undefined) j++;
-        if (j < n) mark(i, j);
-      } else if (dx || dy) {
-        for (i += dy, j += dx; i >= 0 && i <= last && j >= 0 && j < n; i += dy, j += dx) {
-          if (cell(ordinal(i), j) === undefined) continue;
+        if (last >= 0) first(e.key === 'End' ? last : 0, true);
+      } else if (dx) {
+        const list = columns(i).filter(k => visible(i, k));
+        const next = list[list.indexOf(j) + dx];
+        if (next !== undefined) mark(i, next);
+      } else if (dy) {
+        for (i += dy; i >= 0 && i <= last; i += dy) {
+          if (j < 0) {
+            first(i, true);
+            break;
+          }
+          if (!visible(i, j)) continue;
           mark(i, j);
           break;
         }
@@ -665,11 +861,29 @@
     }
 
     /** @param {number} i */
+    function columns(i) {
+      if (!layout.narrow) return indices;
+      const title = heading(i);
+      return [title, ...indices.filter(j => j !== title)];
+    }
+
+    /** @param {number} i */
     function make(i) {
       const group = el('tbody');
       const tr = group.insertRow();
-      tr.setAttribute('aria-rowindex', String(i + 2));
-      for (let j = 0; j < n; j++) {
+      const card = layout.narrow;
+      const list = columns(i);
+      let empty = 0;
+      tr.setAttribute('aria-rowindex', String(i + (card ? 1 : 2)));
+      if (card) {
+        group.setAttribute('role', 'rowgroup');
+        tr.setAttribute('role', 'row');
+      }
+      for (const j of list) {
+        if (card && j >= 0 && !visible(i, j)) {
+          empty++;
+          continue;
+        }
         const td = tr.insertCell();
         const v = cell(ordinal(i), j);
         if (v === undefined) {
@@ -678,25 +892,62 @@
           continue;
         }
         const b = button('', () => choose(i, j));
+        b.dataset.column = String(j);
         const selected = i === active && j === column;
         b.tabIndex = selected ? 0 : -1;
         if (selected) b.setAttribute('aria-current', 'true');
-        if (hasKids(v)) {
+        if (card) {
+          const title = j === list[0];
+          const label = el('span', 'dv-label');
+          label.textContent = title ? '#' + (i + 1) : labels[j];
+          if (title) td.className = 'dv-heading';
+          td.setAttribute('role', 'cell');
+          td.setAttribute('aria-label', labels[j] ?? 'Row');
+          b.append(label);
+        }
+        const text = j < 0 ? el('span') : token(v, true, card);
+        if (j >= 0 && hasKids(v)) {
           const on = i === detail && j === sub;
           b.setAttribute('aria-expanded', String(on));
-          b.append(on ? '▾ ' : '▸ ');
+          if (card) text.prepend(on ? '▾ ' : '▸ ');
+          else b.append(on ? '▾ ' : '▸ ');
         }
         if (typeof v === 'number') b.className = 'dv-number';
-        b.append(token(v, true));
+        b.append(text);
         b.onkeydown = e => arrows(e, i, j);
         td.append(b);
+        if (card && i === detail && j === sub) td.append(detailBox);
       }
-      if (i === detail) {
+      if (empty) {
+        const td = tr.insertCell();
+        td.className = 'dv-empty';
+        td.setAttribute('role', 'cell');
+        td.textContent = empty + ' empty';
+      }
+      if (!card && i === detail) {
         const td = group.insertRow().insertCell();
         td.colSpan = n;
         td.append(detailBox);
       }
       return group;
+    }
+
+    /** @param {number} i @param {number} chars @param {number} line */
+    function estimate(i, chars, line) {
+      const title = heading(i);
+      let height = 8;
+      let empty = false;
+      for (const j of indices) {
+        if (!visible(i, j)) {
+          empty = true;
+          continue;
+        }
+        const label = j === title ? 1 : lines(labels[j], chars * .3);
+        const value = lines(cell(ordinal(i), j), chars * (j === title ? .8 : .6));
+        height += Math.max(h, Math.max(label, value) * line + 8);
+      }
+      if (title < 0) height += h;
+      return height + (empty ? line : 0);
     }
 
     function reorder() {
@@ -727,12 +978,39 @@
 
     /** @param {number} i @param {boolean} focus */
     function first(i, focus) {
-      for (let j = 0; j < n; j++) {
-        if (cell(ordinal(i), j) !== undefined) return mark(i, j, focus);
+      if (layout.narrow) return mark(i, heading(i), focus);
+      for (const j of indices) {
+        if (visible(i, j)) return mark(i, j, focus);
       }
     }
 
+    const picker = el('label', 'dv-sort');
+    const menu = el('select');
+    const choice = el('span');
+    menu.setAttribute('aria-label', 'Sort by');
+    menu.add(new Option('Original order', '0'));
+    picker.append('Sort by ', choice, menu);
+    line.append(picker);
+
+    function sorted() {
+      for (const th of Array.from(head.cells)) th.setAttribute('aria-sort', 'none');
+      if (direction) {
+        head.cells[sort].setAttribute('aria-sort', direction > 0 ? 'ascending' : 'descending');
+      }
+      menu.value = String(direction * (sort + 1));
+      choice.textContent = menu.selectedOptions[0].text;
+    }
+    menu.onchange = () => {
+      const value = Number(menu.value);
+      direction = Math.sign(value);
+      sort = Math.abs(value) - 1;
+      sorted();
+      reorder();
+    };
+
     labels.forEach((label, j) => {
+      menu.add(new Option(label + ' ↑', String(j + 1)));
+      menu.add(new Option(label + ' ↓', String(-j - 1)));
       const th = el('th');
       th.scope = 'col';
       th.style.width = j ? widths[j] + 'em' : 'min(9em, 38cqw)';
@@ -741,15 +1019,25 @@
         if (sort !== j) direction = 0;
         sort = j;
         direction = direction === 1 ? -1 : direction === -1 ? 0 : 1;
-        for (const cell of Array.from(head.cells)) cell.setAttribute('aria-sort', 'none');
-        if (direction) th.setAttribute('aria-sort', direction > 0 ? 'ascending' : 'descending');
+        sorted();
         reorder();
       });
       b.title = 'Sort by ' + label;
       th.append(b);
       head.append(th);
     });
-    const view = windowRows(pane, table, h, make, n);
+    sorted();
+    const view = windowRows(pane, table, h, layout, make, estimate, n);
+    function resize(keep = true) {
+      if (layout.narrow) table.setAttribute('role', 'table');
+      else table.removeAttribute('role');
+      if (keep && (order ? order.length : count) && (column < 0 || !visible(active, column))) {
+        column = heading(active);
+        selectCell(active, column);
+      }
+      reset(keep);
+      nested?.resize();
+    }
     pane.onkeydown = e => {
       if (e.target !== pane) return;
       const i = view.first();
@@ -757,12 +1045,12 @@
       if (e.key.startsWith('Arrow')) first(i, true);
       arrows(e, i, column);
     };
-    reset();
+    resize(false);
     const [k, field] = at.slice(s.path.length);
     const i = names ? names.indexOf(k) : Number(k);
     if (k !== undefined && i >= 0 && i < count && key(i) === k) {
       const j = fields.indexOf(field);
-      if (j >= 0 && cell(i, j + Number(!!names)) !== undefined) mark(i, j + Number(!!names));
+      if (j >= 0 && visible(i, j + Number(!!names))) mark(i, j + Number(!!names));
       else {
         first(i, true);
         select(s.path.concat(k), rows[k]);
@@ -772,7 +1060,9 @@
       if (s.path.length && at.length === s.path.length) select(s.path, rows);
     }
     return {
+      resize,
       close() {
+        picker.remove();
         collapse();
         view.close();
       },
@@ -780,7 +1070,7 @@
         if (detail < 0) return false;
         const i = detail;
         collapse();
-        reset();
+        reset(true);
         mark(i, sub);
         return true;
       },
@@ -816,6 +1106,9 @@
     status.setAttribute('role', 'status');
     const facts = el('div', 'dv-facts');
     const current = el('div', 'dv-current');
+    const layout = { narrow: false, width: -1, font: 14 * u };
+    const probe = el('span', 'dv-probe');
+    probe.setAttribute('aria-hidden', 'true');
     let selected = value;
     let path = (options.at || []).map(String);
     let pointer = '';
@@ -829,7 +1122,8 @@
       pointer = keys.map(k => '/' + k.replace(/~/g, '~0').replace(/\//g, '~1')).join('');
       const label = el('b');
       label.textContent = pointer || name;
-      current.replaceChildren(label, token(v));
+      label.className = 'dv-code';
+      current.replaceChildren(label, token(v, false, layout.narrow));
     }
 
     async function send(asPath = false) {
@@ -840,6 +1134,17 @@
         status.textContent = asPath ? 'Path copied' : 'Value copied';
       } catch {
         status.textContent = 'Copy failed';
+      }
+    }
+
+    function factsForTable() {
+      facts.replaceChildren();
+      if (!s.path.length) return;
+      for (const k of Object.keys(value)) {
+        if (s.path[0] === k) continue;
+        const fact = el('span');
+        fact.append(k + ' ', token(value[k], false, layout.narrow));
+        facts.append(fact);
       }
     }
 
@@ -855,8 +1160,29 @@
     if (open) tools.append(button('Open', () => open(path.slice(), selected)));
     line.append(input, fold, unfold, status);
     bar.append(tools, facts, line, current);
-    root.append(bar, pane);
+    root.append(bar, pane, probe);
     box.append(root);
+
+    function measure() {
+      const width = parseFloat(getComputedStyle(root).width) || root.clientWidth;
+      const font = parseFloat(getComputedStyle(probe).fontSize);
+      if (width === layout.width && font === layout.font) return;
+      const reflow = layout.narrow || width < 700;
+      layout.width = width;
+      layout.font = font;
+      layout.narrow = width < 700;
+      root.classList.toggle('dv-narrow', layout.narrow);
+      if (layout.narrow) pane.scrollLeft = 0;
+      if (view && reflow) {
+        if ('escape' in view) factsForTable();
+        view.resize();
+        select(path, selected);
+      }
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(probe);
+    measure();
 
     /** @param {'table'|'tree'} mode */
     function show(mode) {
@@ -872,21 +1198,14 @@
       asTree.setAttribute('aria-pressed', String(!grid));
       fold.hidden = grid || !hasKids(value);
       unfold.hidden = fold.hidden;
-      if (grid && s.path.length) {
-        for (const k of Object.keys(value)) {
-          if (s.path[0] === k) continue;
-          const fact = el('span');
-          fact.append(k + ' ', token(value[k]));
-          facts.append(fact);
-        }
-      }
       if (grid) {
+        factsForTable();
         const rows = s.path.length ? value[s.path[0]] : value;
         const count = s.count || (Array.isArray(rows) ? rows.length : Object.keys(rows).length);
         status.textContent = (s.path.length ? s.path[0] + ' · ' : '') + count + ' rows';
-        view = table(pane, value, s, name, h, path, select);
+        view = table(pane, value, s, name, h, path, select, layout, line);
       } else {
-        view = tree(pane, value, name, h, [], path, select);
+        view = tree(pane, value, name, h, [], path, select, layout);
       }
     }
 
@@ -920,6 +1239,7 @@
       show,
       find,
       close() {
+        observer.disconnect();
         view.close();
         root.remove();
       }
@@ -927,6 +1247,8 @@
   }
 
   const api = { shape, mount };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { ...api, heights, average, lines, codeLike };
+  }
   /** @type {any} */ (root).S88AtlasData = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
