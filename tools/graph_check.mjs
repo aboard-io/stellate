@@ -1,0 +1,70 @@
+// Every write to the song that goes round the commands, by file and line. The command registry (ui/os/core/commands.js) is the
+// one description of what the system can do (docs/GRAPH.md), so a page changes the song by running a command: C.exec, or
+// A.editBy, which finds the command that makes a given change. This reads the pages' code and lists what does neither.
+//   node tools/graph_check.mjs             the list, and the count of each file
+//   node tools/graph_check.mjs --count     the counts only
+//   node tools/graph_check.mjs --json      [{ file, line, kind, text }]
+// The commands themselves (ui/os/app, ui/os/core, ui/os/video) are the registry's side and are not read; nor is ui/os/doc, the song's store.
+// tests/graph.test.mjs fails on what this finds outside the exceptions (tools/graph_exceptions.json).
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), UI = join(ROOT, 'ui');
+const SKIP = new Set(['os', 'vendor', 'spl', 'songs', 'docs', 'manual', 'tutorials', 'fonts', 'icons', 'clips', 'generators', 'types', 'presets', 's88engine.js', 'vse88.js']);
+
+/** the page's own code, with what is in comments and strings blanked, so that a word in one is not a write (lines and columns kept) @param {string} src */
+export function bare(src) {
+  let out = '', i = 0; const n = src.length, blank = (/** @type {string} */ s) => s.replace(/[^\n]/g, ' ');
+  /** @type {number[]} */ const braces = []; // (the ${ }s open: code again until its brace closes)
+  const string = (/** @type {string} */ q) => { // from after the quote to after its end, or to a ${
+    let j = i; while (j < n && src[j] !== q) { if (src[j] === '\\') j++; else if (q === '`' && src[j] === '$' && src[j + 1] === '{') { out += blank(src.slice(i, j)) + '  '; i = j + 2; braces.push(0); return; } else if (q !== '`' && src[j] === '\n') break; j++; }
+    out += blank(src.slice(i, Math.min(n, j))) + (j < n ? src[j] : ''); i = j + 1;
+  };
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    if (c === '/' && d === '/') { const e = src.indexOf('\n', i), end = e < 0 ? n : e; out += blank(src.slice(i, end)); i = end; }
+    else if (c === '/' && d === '*') { const e = src.indexOf('*/', i + 2), end = e < 0 ? n : e + 2; out += blank(src.slice(i, end)); i = end; }
+    else if (c === '/' && /(^|[=(,:;!&|?{}[\n+]|=>|\breturn)\s*$/.test(out.slice(-24))) { // a regular expression
+      let j = i + 1, cls = false; while (j < n && src[j] !== '\n' && (cls || src[j] !== '/')) { if (src[j] === '\\') j++; else if (src[j] === '[') cls = true; else if (src[j] === ']') cls = false; j++; }
+      out += blank(src.slice(i, j + 1)); i = j + 1; }
+    else if (c === "'" || c === '"' || c === '`') { out += c; i++; string(c); }
+    else if (c === '{' && braces.length) { braces[braces.length - 1]++; out += c; i++; }
+    else if (c === '}' && braces.length) { if (braces[braces.length - 1]-- === 0) { braces.pop(); out += ' '; i++; string('`'); } else { out += c; i++; } }
+    else { out += c; i++; }
+  }
+  return out;
+}
+
+/** what counts as a write round the commands: [kind, what it looks like] @type {[string, RegExp][]} */
+export const WRITES = [
+  ['ops', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:dispatch|fromEngine|engineSong)\b|(?<!function )\bdispatchQuiet\b/g], // the store given changes (also handed on as a function)
+  ['song', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*load\b/g], // another song put in
+  ['undo', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:undo|redo)\b/g], // edit.undo, edit.redo
+  ['in place', /\b(?:M|S88|root\.S88|window\.S88)\.song(?:\.\w+|\[[^\]\n]*\])*\s*(?:=(?![=>])|\+=|-=|\+\+|--|\.(?:push|splice|unshift|pop|shift|sort|reverse)\()/g], // the song changed where it stands
+];
+/** the pages' files @returns {string[]} */
+export function files(dir = UI) {
+  return readdirSync(dir).sort().flatMap(name => { if (dir === UI && SKIP.has(name)) return []; const p = join(dir, name); return statSync(p).isDirectory() ? files(p) : /\.js$/.test(name) ? [p] : []; });
+}
+/** @typedef {{ file: string, line: number, kind: string, text: string }} Write */
+/** the writes of one file's code @param {string} file @param {string} src @returns {Write[]} */
+export function read(file, src) {
+  const code = bare(src), lines = src.split('\n'), at = [0]; for (let i = 0; i < code.length; ++i) if (code[i] === '\n') at.push(i + 1);
+  const lineOf = (/** @type {number} */ i) => { let a = 0, b = at.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (at[m] <= i) a = m; else b = m - 1; } return a + 1; };
+  /** @type {Write[]} */ const out = [];
+  for (const [kind, re] of WRITES) for (const m of code.matchAll(re)) { const line = lineOf(m.index), col = m.index - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
+  return out.sort((a, b) => a.line - b.line);
+}
+/** every write round the commands, in every page @returns {Write[]} */
+export const writes = () => files().flatMap(p => read(relative(ROOT, p), readFileSync(p, 'utf8')));
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const all = writes(), flag = process.argv[2];
+  if (flag === '--json') console.log(JSON.stringify(all, null, 1));
+  else {
+    if (flag !== '--count') for (const w of all) console.log(w.file + ':' + w.line + '  ' + w.kind + '  ' + w.text);
+    const by = new Map(); for (const w of all) by.set(w.file, (by.get(w.file) || 0) + 1);
+    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + '  writes to the song that go round the commands');
+  }
+}
