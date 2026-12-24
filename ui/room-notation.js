@@ -2,6 +2,7 @@
 // Only built-in symbols go to the engraver. A quiz never reads or edits the song.
 (function(root) {
 'use strict';
+const msg = window.S88L10n.t;
 const {h} = root.S88Plain;
 const alphabet = 'CDEFGAB';
 function pitch(step,bass=false) {
@@ -9,62 +10,68 @@ function pitch(step,bass=false) {
   const index = (step+14)%7, letter = alphabet[index], octave = Math.floor(step/7);
   const abc = octave>0 ? letter.toLowerCase() : letter+','.repeat(-octave);
   const pos = step+(bass?10:-2);
-  const place = pos===-2?'the short line below the staff':pos===-1?'just below the staff':
-    pos===10?'the short line above the staff':pos===9?'just above the staff':
-    (pos%2?'space ':'line ')+(1+Math.floor(pos/2))+' from the bottom';
-  return {abc:abc+'2',bass,answer:letter,midi:[60+12*octave+[0,2,4,5,7,9,11][index]],
-    desc:'Note position · '+place,why:(step===0?'Middle C':letter)+' sits '+(place.startsWith('space')?'in ':place.startsWith('just')?'':'on ')+place+'.',label:letter+(4+octave)};
+  const where = pos === -2 ? 'below-line' : pos === -1 ? 'below' : pos === 10 ? 'above-line'
+    : pos === 9 ? 'above' : pos % 2 ? 'space' : 'line';
+  const indexFromBottom = 1 + Math.floor(pos / 2);
+  const place = msg('notation-place', { where, index: indexFromBottom });
+  const note = step === 0 ? msg('notation-middle-c') : letter;
+  return {
+    abc: abc + '2', bass, answer: letter, midi: [60 + 12 * octave + [0, 2, 4, 5, 7, 9, 11][index]],
+    desc: msg('notation-note-position', { place }),
+    why: msg('notation-explain-place', { note, where, index: indexFromBottom }),
+    label: letter + (4 + octave)
+  };
 }
 const notes = (steps,bass)=>steps.map(n=>pitch(n,bass));
-const durations = [
-  ['8','4 beats','An open oval without a stem is a whole note.','A whole rest hangs below the fourth line.'],
-  ['4','2 beats','An open oval with a stem is a half note.','A half rest sits on the middle line.'],
-  ['2','1 beat','A filled oval with a stem is a quarter note.','The crooked stroke is a quarter rest.'],
-  ['','½ beat','One flag makes this an eighth note.','One hook marks an eighth rest.']
-];
+const durations = window.S88L10n.table(() => ([
+  ['8','4 beats',msg('notation-an-open-oval-without-a-stem'),msg('notation-a-whole-rest-hangs-below-the')],
+  ['4','2 beats',msg('notation-an-open-oval-with-a-stem'),msg('notation-a-half-rest-sits-on-the')],
+  ['2','1 beat',msg('notation-a-filled-oval-with-a-stem'),msg('notation-the-crooked-stroke-is-a-quarter')],
+  ['','½ beat',msg('notation-one-flag-makes-this-an-eighth'),msg('notation-one-hook-marks-an-eighth-rest')]
+]));
 const rhythm = rest=>durations.map(([len,answer,n,r],i)=>({
   abc:(rest?'z':'B')+len,answer,why:rest?r:n,desc:(rest?
-    ['A block hanging from a line','A block sitting on a line','A crooked stroke','A stroke with one hook']:
-    ['Open oval','Open oval with stem','Filled oval with stem','Filled oval with one flag'])[i],
+    [msg('notation-a-block-hanging-from-a-line'),msg('notation-a-block-sitting-on-a-line'),msg('notation-a-crooked-stroke'),msg('notation-a-stroke-with-one-hook')]:
+    [msg('notation-open-oval'),msg('notation-open-oval-with-stem'),msg('notation-filled-oval-with-stem'),msg('notation-filled-oval-with-one-flag')])[i],
   ...(!rest && {midi:[71],ms:[2400,1200,600,300][i]})
 }));
-const lessons = [
-  {title:'One line, one space',link:10,
-    text:'The five lines are a staff. The curl on the left is a treble clef. Find the oval part of the note. The bottom line runs through E. Move into the gap above it for F. The next line is G.',
-    ask:'Which letter is this?',cards:notes([2,3,4])},
-  {title:'The treble staff',link:10,
-    text:'Move up one letter for every line or space. After G, start again at A. Read the spaces from the bottom up to spell FACE. The lines are E G B D F. Numbers after letters show the octave, so E5 is higher than E4.',
-    ask:'Name this treble note.',cards:notes([2,3,4,5,6,7,8,9,10])},
-  {title:'Find middle C',link:10,
-    text:'A short extra line is called a ledger line. Middle C sits on the first ledger line below the treble staff. D fits between that line and the bottom line. Look at the oval even when the stem points down.',
-    ask:'Which note do you see?',cards:notes([0,1,2,3,4,5,6])},
-  {title:'Read the bass clef',link:10,
-    text:'The bass clef shows lower pitches. Its two dots surround the F line. From the bottom, the lines are G B D F A and the spaces are A C E G. Middle C now sits above the staff.',
-    ask:'Name this bass note.',cards:notes([-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0],true)},
-  {title:'How long is a note?',link:11,
-    text:'Here a quarter note gets one beat. Look at the oval, the vertical stem and any curved flag. Adding a flag halves the length. Press Hear and count at a steady pace of 100 beats per minute.',
-    ask:'How long does this note last?',cards:rhythm(false)},
-  {title:'Count the silence',link:13,
-    text:'A rest is a measured silence. Keep counting when the sound stops. In these 4/4 examples, a whole rest fills four beats. Picture a whole rest hanging like a hammock and a half rest sitting like a hat.',
-    ask:'How long is this rest in 4/4?',cards:rhythm(true)},
-  {title:'Beats in a bar',link:12,
-    text:'These stacked numbers are a time signature. The bottom 4 means a quarter note gets one beat. The top number tells you how many beats fill a bar. Count aloud and lean on ONE each time.',
-    ask:'How many quarter notes fill a bar?',cards:[2,3,4,5].map(n=>({
-      meter:n+'/4',abc:'x2',answer:String(n),desc:n+' above 4',why:'The upper '+n+' counts the beats. The lower 4 makes each one a quarter note.'}))},
-  {title:'Sharps, flats and naturals',link:20,
-    text:'Read the letter first. A sharp ♯ raises it by one piano key, a flat ♭ lowers it by one key and a natural ♮ cancels the alteration. Include the black keys when counting.',
-    ask:'Which pitch is written?',cards:[['F',65],['B',71]].flatMap(([letter,midi])=>
+const lessons = window.S88L10n.table(() => [
+  {get title() { return msg('notation-one-line-one-space'); },link:10,
+    get text() { return msg('notation-the-five-lines-are-a-staff'); },
+    get ask() { return msg('notation-which-letter-is-this'); },cards:notes([2,3,4])},
+  {get title() { return msg('notation-the-treble-staff'); },link:10,
+    get text() { return msg('notation-move-up-one-letter-for-every'); },
+    get ask() { return msg('notation-name-this-treble-note'); },cards:notes([2,3,4,5,6,7,8,9,10])},
+  {get title() { return msg('notation-find-middle-c'); },link:10,
+    get text() { return msg('notation-a-short-extra-line-is-called'); },
+    get ask() { return msg('notation-which-note-do-you-see'); },cards:notes([0,1,2,3,4,5,6])},
+  {get title() { return msg('notation-read-the-bass-clef'); },link:10,
+    get text() { return msg('notation-the-bass-clef-shows-lower-pitches'); },
+    get ask() { return msg('notation-name-this-bass-note'); },cards:notes([-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0],true)},
+  {get title() { return msg('notation-how-long-is-a-note'); },link:11,
+    get text() { return msg('notation-here-a-quarter-note-gets-one'); },
+    get ask() { return msg('notation-how-long-does-this-note-last'); },cards:rhythm(false)},
+  {get title() { return msg('notation-count-the-silence'); },link:13,
+    get text() { return msg('notation-a-rest-is-a-measured-silence'); },
+    get ask() { return msg('notation-how-long-is-this-rest-in'); },cards:rhythm(true)},
+  {get title() { return msg('notation-beats-in-a-bar'); },link:12,
+    get text() { return msg('notation-these-stacked-numbers-are-a-time'); },
+    get ask() { return msg('notation-how-many-quarter-notes-fill-a'); },cards:[2,3,4,5].map(n=>({
+      meter:n+'/4',abc:'x2',answer:String(n),desc:msg('notation-above-4', { value: n }),why:msg('notation-time-signature', { beats: n })}))},
+  {get title() { return msg('notation-sharps-flats-and-naturals'); },link:20,
+    get text() { return msg('notation-read-the-letter-first-a-sharp'); },
+    get ask() { return msg('notation-which-pitch-is-written'); },cards:[['F',65],['B',71]].flatMap(([letter,midi])=>
       [['^','♯',1,'raises'],['_','♭',-1,'lowers'],['=','♮',0,'restores']].map(([abc,sign,delta,verb])=>({
-        abc:abc+letter+'2',answer:letter+sign,midi:[midi+delta],desc:sign+' at '+(letter==='F'?'the first space':'the middle line'),
-        why:letter+' is '+(letter==='F'?'in the first space':'on the middle line')+'. The '+sign+' '+verb+' it'+(delta?' by a half step.':' to its natural pitch.')})))},
-  {title:'Notes stacked together',link:40,
-    text:'Notes stacked vertically sound together. Read from bottom to top. These three-note chords are triads. Each skips a letter twice. Find the bottom letter, then check the other two.',
-    ask:'Which letters sound together?',cards:[['CEG',[60,64,67]],['DFA',[62,65,69]],['EGB',[64,67,71]],['FAc',[65,69,72]],['GBd',[67,71,74]]].map(([abc,midi])=>{
+        abc:abc+letter+'2',answer:letter+sign,midi:[midi+delta],desc:msg('notation-sign', { sign, note: letter }),
+        why:msg('notation-accidental', { note: letter, sign, verb })})))},
+  {get title() { return msg('notation-notes-stacked-together'); },link:40,
+    get text() { return msg('notation-notes-stacked-vertically-sound-together-read'); },
+    get ask() { return msg('notation-which-letters-sound-together'); },cards:[['CEG',[60,64,67]],['DFA',[62,65,69]],['EGB',[64,67,71]],['FAc',[65,69,72]],['GBd',[67,71,74]]].map(([abc,midi])=>{
       const answer = abc.toUpperCase().split('').join(' · ');
-      return {abc:'['+abc+']2',answer,midi,desc:'Three stacked notes starting at '+pitch(alphabet.indexOf(abc[0])).desc.toLowerCase(),
-        why:'Read upward from '+abc[0]+' in skips. You get '+answer+'.'};
+      return {abc:'['+abc+']2',answer,midi,desc:msg('notation-three-stacked-notes-starting-at', { value: pitch(alphabet.indexOf(abc[0])).desc.toLowerCase() }),
+        why:msg('notation-read-chord', { root: abc[0], answer })};
     })}
-];
+]);
 function shuffled(list) {
   const out=list.slice();
   for(let i=out.length-1;i>0;i--){
@@ -76,7 +83,7 @@ function shuffled(list) {
 function staff(card) {
   const text=['%%scale 1.8','%%stretchlast 1','X:1','M:'+(card.meter||'none'),'L:1/8',
     'K:C clef='+(card.bass?'bass':'treble'),card.abc].join('\n');
-  const box=h('div',{class:'nt-paper',role:'img','aria-label':(card.bass?'Bass':'Treble')+' clef. '+card.desc});
+  const box=h('div',{class:'nt-paper',role:'img','aria-label':msg('notation-clef', { clef: card.bass ? 'bass' : 'treble', description: card.desc })});
   box.innerHTML=root.S88Abc.renderAbc2Svg(text,{width:320}).svg;
   return box;
 }
@@ -105,41 +112,41 @@ root.S88Notation=function(el,g,{steps,progress,keep,reading,voice}){
     const r=state.rounds[i], pair=r?.queue[0], lesson=lessons[pair?pair[0]:i];
     const card=lesson?.cards[pair?pair[1]:example], answered=r?.answer!=null;
     const correct=answered && r.answer===card.answer;
-    const nav=h('div',{class:'rbar'},h('h2',null,'Read music'),button('Piano sight-reading','sight',()=>g.enter('learn:sight')),
+    const nav=h('div',{class:'rbar'},h('h2',null,msg('notation-read-music')),button(msg('notation-piano-sight-reading'),'sight',()=>g.enter('learn:sight')),
       steps(mixed+1,i,title,n=>P.done[key(n)],open),h('span',{class:'sp'}),voice.picker());
     const main=h('div',{class:'nt-main'}), side=h('section',{class:'rcard nt-guide'}),
       work=h('section',{class:'rcard nt-work'});
     main.append(side,work);
     const best=state.best[i];
-    side.append(h('small',null,i===mixed?'Final quiz':'Lesson '+(i+1)+' of '+mixed),h('h2',null,title(i)));
-    if(best) side.append(h('b',null,'Best first try · '+best));
+    side.append(h('small',null,i===mixed?msg('notation-final-quiz'):msg('notation-lesson-of', { index: (i+1), mixed })),h('h2',null,title(i)));
+    if(best) side.append(h('b',null,msg('notation-best-first-try', { best })));
     if(!r){
-      side.append(h('p',null,lesson?.text || 'Try one question from each lesson, in a new order. Look for the clef first, then read the symbol.'),
-        h('p',{class:'soft'},'Your first answer counts. You’ll try missed cards again before you finish.'));
-      if(lesson)side.append(reading('More on musictheory.net','https://www.musictheory.net/lessons/'+lesson.link));
+      side.append(h('p',null,lesson?.text || msg('notation-try-one-question-from-each-lesson')),
+        h('p',{class:'soft'},msg('notation-your-first-answer-counts-you-ll')));
+      if(lesson)side.append(reading(msg('notation-more-on-musictheory-net'),'https://www.musictheory.net/lessons/'+lesson.link));
       if(card){
-        work.append(h('h3',null,'Explore the symbols'),staff(card),
+        work.append(h('h3',null,msg('notation-explore-the-symbols')),staff(card),
           h('div',{class:'nt-picks'},lesson.cards.map((c,j)=>{
             const b=button(c.label && lesson.cards.length>7?c.label:c.answer,'example'+j,()=>{example=j;draw('example'+j);if(c.midi)hear(c);});
             b.setAttribute('aria-pressed',String(example===j));
-            b.setAttribute('aria-label',c.answer+', example '+(j+1));
+            b.setAttribute('aria-label',msg('notation-example', { value: c.answer, index: (j+1) }));
             return b;
           })),h('p',{role:'status'},card.why));
-      }else work.append(h('h3',null,'Nine questions'),h('p',null,'Choose a topic to revisit it or start the mixed quiz.'),
+      }else work.append(h('h3',null,msg('notation-nine-questions')),h('p',null,msg('notation-choose-a-topic-to-revisit-it')),
         h('div',{class:'nt-picks'},lessons.map((l,j)=>button(l.title,'topic'+j,()=>open(j)))));
-      work.append(h('div',{class:'lacts'},card?.midi && button('Hear','hear',()=>hear(card)),
-        button('Start quiz · '+(lesson?.cards.length||mixed),'start',begin,true)));
+      work.append(h('div',{class:'lacts'},card?.midi && button(msg('notation-hear'),'hear',()=>hear(card)),
+        button(msg('notation-start-quiz', { count: (lesson?.cards.length||mixed) }),'start',begin,true)));
     }else if(!pair){
-      side.append(h('p',null,'You answered every card correctly'+(r.score===r.total?' on the first try.':' after review.')));
-      work.append(h('h3',null,r.score+' of '+r.total+' right on the first try'),
-        h('p',null,r.score===r.total?'Try the next challenge or practise again in a new order.':'You worked through '+(r.total-r.score)+' missed cards. Try a fresh shuffle whenever you like.'),
-        h('div',{class:'lacts'},button('Review lesson','study',study),button('Try again','again',begin),
-          i<mixed?button(i===mixed-1?'Mixed quiz':'Next lesson','next',()=>open(i+1),true):
-            button('Build a chord','chords',()=>g.enter('learn:theory'),true)));
+      side.append(h('p',null,msg('notation-perfect', { first: r.score === r.total ? 'yes' : 'no' })));
+      work.append(h('h3',null,msg('notation-of-right-on-the-first-try', { value: r.score, value2: r.total })),
+        h('p',null,r.score===r.total?msg('notation-try-the-next-challenge-or-practise'):msg('notation-you-worked-through-missed-cards-try', { value: (r.total-r.score) })),
+        h('div',{class:'lacts'},button(msg('notation-review-lesson'),'study',study),button(msg('notation-try-again'),'again',begin),
+          i<mixed?button(i===mixed-1?msg('notation-mixed-quiz'):msg('notation-next-lesson'),'next',()=>open(i+1),true):
+            button(msg('notation-build-a-chord'),'chords',()=>g.enter('learn:theory'),true)));
     }else {
-      side.append(h('p',null,r.review?'Review · '+r.queue.length+' left':'Question '+(1+r.total-r.queue.length)+' of '+r.total),
-        h('p',{class:'soft'},r.score+' right on the first try'),
-        button(hint?'Hide lesson':'Review lesson','study',study),hint && h('p',null,lesson.text));
+      side.append(h('p',null,r.review?msg('notation-review-left', { count: r.queue.length }):msg('notation-question-of', { count: (1+r.total-r.queue.length), value: r.total })),
+        h('p',{class:'soft'},msg('notation-right-on-the-first-try', { value: r.score })),
+        button(hint?msg('notation-hide-lesson'):msg('notation-review-lesson'),'study',study),hint && h('p',null,lesson.text));
       work.append(h('h3',null,lesson.ask),staff(card));
       if(!r.options){
         const alternatives=[...new Set(lesson.cards.map(c=>c.answer))].filter(a=>a!==card.answer);
@@ -160,12 +167,14 @@ root.S88Notation=function(el,g,{steps,progress,keep,reading,voice}){
         }
         return b;
       })));
-      const message=answered?(correct?'Correct. ':'You chose '+r.answer+'. It’s '+card.answer+'. ')+card.why:
-        hint?'Use the guide to check the symbol.':'Choose one answer. Take your time.';
+      const message = answered ? (correct
+        ? msg('notation-correct', { why: card.why })
+        : msg('notation-reveal', { chosen: r.answer, answer: card.answer, why: card.why })) :
+        hint?msg('notation-use-the-guide-to-check-the'):msg('notation-choose-one-answer-take-your-time');
       work.append(h('p',{role:'status',class:correct?'said ok':'said'},message),
-        h('div',{class:'lacts'},card.midi && button('Hear','hear',()=>hear(card)),
-          !answered && button(hint?'Hide hint':'Hint','hint',()=>{hint=!hint;draw('hint');}),
-          answered && button(r.queue.length>1?'Continue':r.missed.length||!correct?'Review misses':'See results','continue',advance,true)));
+        h('div',{class:'lacts'},card.midi && button(msg('notation-hear'),'hear',()=>hear(card)),
+          !answered && button(hint?msg('notation-hide-hint'):msg('notation-hint'),'hint',()=>{hint=!hint;draw('hint');}),
+          answered && button(r.queue.length>1?msg('notation-continue'):r.missed.length||!correct?msg('notation-review-misses'):msg('notation-see-results'),'continue',advance,true)));
     }
     function study(){
       if(!pair){delete state.rounds[i];open(i);return;}

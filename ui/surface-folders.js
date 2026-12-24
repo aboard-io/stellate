@@ -6,6 +6,7 @@
 //   lay(folder, x, y, w, h, o) the folder and all in it, in a box: [{ node, up, x, y, w, h, head }] and [{ e, up, x, y, w, h }]
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const MOST = 14, slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const say = s => { s = String(s || ''); return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[ -])([a-z])/g, (_, a, b, i) => a + (i ? b : b.toUpperCase())).replace(/\br&b\b/i, 'R&B').replace(/\b(sa|uk) /i, m => m.toUpperCase()).replace(/\b(african|cuban|asian|american|brazilian|french|chinese|japanese|arab|rio|plata)\b/g, m => m[0].toUpperCase() + m.slice(1)) : s; };
 /** things put together by what KEY says of each, in the order they are met. Those that are the only one of their kind are together, last */
@@ -50,13 +51,43 @@ const tradition = e => e.src && e.src.raw && e.src.raw.tradition, WAYS = { genre
 const HUE = { sounds: '#3566bf', genres: '#b8452f', songs: '#8a5a12', effects: '#7a3fa0', studios: '#1d7a5f', racks: '#5d6a12', learn: '#a02f6a', pictures: '#19708c', scripts: '#4d5358', parts: '#4b4aa8', commands: '#5b5048' };
 /** how much room a thing of a shelf asks for: a studio is walked into, a command is a name */
 const ROOM = { sounds: 1.3, genres: 1.35, songs: 1.1, effects: 1, studios: 3.4, racks: 1.3, learn: 13, pictures: 2.6, scripts: 1, parts: 0.55, commands: 0.26, yours: 1 };
+const folderName = {
+  'Pianos and keys': () => msg('folder-pianos-and-keys'),
+  'Plucked strings': () => msg('folder-plucked-strings'),
+  'Bowed strings': () => msg('folder-bowed-strings'),
+  'Woodwind': () => msg('folder-woodwind'),
+  'Brass': () => msg('folder-brass'),
+  'Organs and reeds': () => msg('folder-organs-and-reeds'),
+  'Struck bars and skins': () => msg('folder-struck-bars-and-skins'),
+  'Built from parts': () => msg('folder-built-from-parts'),
+  'Modelled instruments': () => msg('folder-modelled-instruments'),
+  'Voices': () => msg('folder-voices'),
+  'Analogue': () => msg('folder-analogue'),
+  'FM': () => msg('folder-fm'),
+  'Wavetable': () => msg('folder-wavetable'),
+  'Bent and shaped waves': () => msg('folder-bent-and-shaped-waves'),
+  'Spectra and grains': () => msg('folder-spectra-and-grains'),
+  'Creatures and chaos': () => msg('folder-creatures-and-chaos'),
+  'Neural cubes': () => msg('folder-neural-cubes'),
+  'Drones': () => msg('folder-drones'),
+  'Drum kits': () => msg('folder-drum-kits'),
+  'Sampled': () => msg('folder-sampled'),
+  Others: () => msg('shelves-others'),
+  Yours: () => msg('shelves-yours')
+};
 function tree(shelves, { patchOf = () => null } = {}) {
   const made = shelves.map(s => { const fams = s.families.filter(f => f.name !== 'Yours');
     const kids = s.id === 'sounds' ? sounds(fams.flatMap(f => f.items).filter(e => !/^Init$/.test(e.family)), patchOf) : fams.map(f => ({ name: f.name, key: f.id, icon: FX[f.name] || (f.items[0] || {}).icon || s.icon, items: f.items, kids: divide(f.items, WAYS[s.id] || []) }));
     return { id: s.id, name: s.name, icon: s.icon, items: kids.flatMap(k => k.items), kids }; });
-  const own = shelves.flatMap(s => s.families.filter(f => f.name === 'Yours').map(f => ({ name: 'Your ' + s.name.toLowerCase(), icon: s.icon, items: f.items }))); if (own.length) made.push({ id: 'yours', name: 'Yours', icon: 'pencil', items: own.flatMap(o => o.items), kids: own });
+  const own = shelves.flatMap(s => s.families.filter(f => f.name === 'Yours').map(f => ({ key: 'yours.' + s.id, name: msg('folder-own', { shelf: s.name.toLowerCase() }), icon: s.icon, items: f.items }))); if (own.length) made.push({ id: 'yours', name: msg('shelves-yours'), icon: 'pencil', items: own.flatMap(o => o.items), kids: own });
   const finish = (n, up, shelf) => { n.id = up ? n.key || up.id + '.' + slug(n.name) : n.id; n.shelf = shelf; n.up = up; n.c = HUE[shelf] || '#4d5358'; n.n = n.items.length; if (n.kids && n.kids.length > 1 || n.kids && !up) { const seen = new Set(); n.kids.forEach(k => { k.icon = k.icon || (k.name === 'Others' ? n.icon : shelf === 'genres' ? musicOf(tradition(k.items[0])) : ICON[k.name] || (k.items[0] || {}).icon || n.icon); finish(k, n, shelf); while (seen.has(k.id)) k.id += '-'; seen.add(k.id); }); delete n.items; } else delete n.kids; n.weight = n.kids ? n.kids.reduce((a, k) => a + k.weight, 0) * 1.06 : Math.max(n.n, 2.6) ** 0.94 * (ROOM[shelf] || 1); return n; };
-  return made.filter(m => m.items.length).map(m => finish(m, null, m.id));
+  // Translate after deriving stable addresses and choosing icons.
+  function display(n) {
+    if (Object.hasOwn(folderName, n.name)) n.name = folderName[n.name]();
+    n.kids?.forEach(display);
+    return n;
+  }
+  return made.filter(m => m.items.length).map(m => display(finish(m, null, m.id)));
 }
 
 // ---- where they go (delegates to the standalone ui/lib/surface/layout.js packer)

@@ -1,0 +1,10 @@
+{
+  "name": "اردو",
+  "dir": "rtl",
+  "plurals": [
+    "one",
+    "other"
+  ],
+  "numerals": "latn",
+  "font": "\"Noto Nastaliq Urdu\", \"Noto Naskh Arabic\", Geeza Pro, system-ui, sans-serif"
+}

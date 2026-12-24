@@ -26,6 +26,14 @@ const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases
 // commands by the first word of their names
 const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo', Playing: 'transport perf dj loop loss play perform jam remix machine', Notes: 'cell roll note phrase groove place words notes pattern step pat gen motif sel', Chords: 'chord chords prog tuning key scale cof', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind', Movement: 'auto macro mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus', Recording: 'aud audio clip midi smp sample take tape tapeTable tapeAir tapeWalk tapeHill', Video: 'vid paint solid motion icon', Building: 'design cube rack net host sdk spl path paths console table fm studio', Learning: 'room course drum dnb rhythm', Chips: 'chip drv', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
+// Only presentation is localized. The command id remains the searchable, executable name.
+const msg = window.S88L10n.t;
+const commandText = {
+  'transport.toggle': {
+    label: () => msg('command-transport-toggle-label'),
+    doc: () => msg('command-transport-toggle-doc')
+  }
+};
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
@@ -148,7 +156,8 @@ async function make() {
     const r = it.kind === 'rack' && racks.get(it.id), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? 'Write a song' : song ? 'Open' : 'Use', open: !song && shelf !== 'pictures' }); }
   const S = { lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); add('scripts', S[k], { id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
-  for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: typeof c.tip === 'string' ? c.tip : '', says: label ? g.nice(label) : '', icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: 'Do it' }); }
+  for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
+      says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: 'Do it' }); }
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   for (const e of all) hay.set(e, [e.name.toLowerCase(), (e.says + ' ' + e.family + ' ' + ((e.item || {}).tags || []).join(' ')).toLowerCase(), (e.about + ' ' + (e.src && e.src.raw ? [e.src.raw.place, e.src.raw.tradition, e.src.raw.composer].join(' ') : '')).toLowerCase()]);
 }

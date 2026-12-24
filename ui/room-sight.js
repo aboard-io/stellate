@@ -2,6 +2,7 @@
 // Do not execute song.put on the editor or play the reference part.
 (function(root){
 'use strict';
+const msg = window.S88L10n.t;
 const {h}=root.S88Plain, Abc=root.S88Abc, name=n=>root.S88.noteName(n);
 const originals=[
   ['bach-menuet-g','Minuet in G · Petzold','Anna Magdalena Bach’s notebook · BWV Anh. 114'],
@@ -16,12 +17,12 @@ function midi(n){
 }
 async function load(index){
   const response=await fetch('spl/scores/'+originals[index][0]+'.spl');
-  if(!response.ok)throw Error('This score is unavailable.');
+  if(!response.ok)throw Error(msg('sight-this-score-is-unavailable'));
   let song;
   const r=await root.S88Spl.run(await response.text(),{
     has:id=>id==='song.put', check:()=>true,exec:(id,args)=>{song=args.value;return true;}
   });
-  if(!r.ok||!song)throw Error('Cannot read this score.');
+  if(!r.ok||!song)throw Error(msg('sight-cannot-read-this-score'));
   const parts=[[],[]],beats=song.meter.num;
   let offset=0,end=0;
   for(const section of song.sections){
@@ -44,7 +45,7 @@ const field=(label,input)=>h('label',null,label,input);
 const pick=(key,items,onchange)=>h('select',{class:'pl-pick','data-k':key,onchange},items.map((x,j)=>h('option',{value:String(j)},x)));
 const number=(key,min,max,value,onchange)=>h('input',{class:'pl-pick',type:'number',min,max,value,'data-k':key,
   onchange:e=>{const t=e.target;t.value=clamp(Math.round(+t.value||min),min,max);onchange();}});
-const timing=ms=>Math.abs(ms)<25?'On time':Math.round(Math.abs(ms))+' ms '+(ms<0?'early':'late');
+const timing=ms=>Math.abs(ms)<25?msg('sight-on-time'):Math.round(Math.abs(ms))+' ms '+(ms<0?'early':'late');
 
 root.S88Sight=function(el,g,voice,route='sight'){
   const books=root.S88PianoBooks, groups=[originals,books.notebook,books.hanon];
@@ -62,15 +63,15 @@ root.S88Sight=function(el,g,voice,route='sight'){
     report=h('div',{class:'sr-report'}),position=h('strong'),count=h('b'),piano=h('div',{class:'sr-piano'}),
     ribbon=h('div',{class:'sr-ribbon'}),sign=h('div',{class:'sr-sign'}),gate=h('div',{class:'sr-gate'}),
     viewport=h('div',{class:'sr-view'},ribbon,gate,sign);
-  const book=pick('book',['Piano favourites','Anna Magdalena Bach · 1725','Hanon · The Virtuoso Pianist'],()=>{chooseBook();changeScore();});
-  book.setAttribute('aria-label','Collection');
+  const book=pick('book',[msg('sight-piano-favourites'),'Anna Magdalena Bach · 1725','Hanon · The Virtuoso Pianist'],()=>{chooseBook();changeScore();});
+  book.setAttribute('aria-label',msg('sight-collection'));
   book.value=String(route==='notebook'?1:route==='hanon'?2:clamp(saved.book||0,0,2));
   const piece=pick('piece',[],changeScore);
-  piece.setAttribute('aria-label','Piece');
+  piece.setAttribute('aria-label',msg('sight-piece'));
   let passages=[];
   const passage=pick('passage',[],openPassage);
-  passage.setAttribute('aria-label','Practice passage');
-  const download=h('a',{class:'study-link'},'Save MIDI ↓');
+  passage.setAttribute('aria-label',msg('sight-practice-passage'));
+  const download=h('a',{class:'study-link'},msg('sight-save-midi'));
   function chooseBook(){
     library=groups[+book.value];
     piece.replaceChildren(...library.map((entry,index)=>h('option',{value:String(index)},entry[1])));
@@ -78,40 +79,40 @@ root.S88Sight=function(el,g,voice,route='sight'){
     const index=preferred?library.findIndex(x=>x[0]===preferred):-1;
     piece.value=String(starter&&library===originals?0:index>=0?index:library===books.notebook?library.findIndex(e=>e[0]==='anna-magdalena-04'):library===originals?clamp(saved.piece||0,0,2):0);
   }
-  const hands=pick('hands',['Right hand','Left hand','Both hands'],prepare);
-  const tolerance=pick('tolerance',['Standard','Generous','Precise'],()=>{save();showWindow();});
+  const hands=pick('hands',[msg('sight-option-right-hand'),msg('sight-option-left-hand'),msg('sight-option-both-hands')],prepare);
+  const tolerance=pick('tolerance',[msg('sight-option-standard'),msg('sight-option-generous'),msg('sight-option-precise')],()=>{save();showWindow();});
   const mode=()=>['normal','wide','close'][+tolerance.value];
   const bpm=number('bpm',1,300,saved.bpm||48,tempo);
   let rate=+bpm.value;
   const from=number('from',1,1,1,()=>{if(+to.value<+from.value)to.value=from.value;prepare();});
   const to=number('to',1,1,1,()=>{if(+from.value>+to.value)from.value=to.value;prepare();});
   const offset=number('offset',-500,500,saved.offset||0,save);
-  const speed=button('At tempo','tempo',()=>{bpm.value=score.bpm;tempo();});
-  const play=button('Start','play',toggle),again=button('Restart','restart',()=>{reset();toggle();});
-  const firstKey=button('Start on first note','first-key',()=>{
+  const speed=button(msg('sight-at-tempo'),'tempo',()=>{bpm.value=score.bpm;tempo();});
+  const play=button(msg('sight-start'),'play',toggle),again=button(msg('sight-restart'),'restart',()=>{reset();toggle();});
+  const firstKey=button(msg('sight-start-on-first-note'),'first-key',()=>{
     if(run==='waiting'){reset();return;}
     if(g.playing())g.play();
-    reset();run='waiting';firstKey.textContent='Cancel';
-    feedback.textContent='Play '+name(task.targets[0].n)+' to start';
+    reset();run='waiting';firstKey.textContent=msg('sight-cancel');
+    feedback.textContent=msg('sight-play-to-start', { name: name(task.targets[0].n) });
   });
   const loop=h('input',{type:'checkbox',onchange:e=>{looping=e.target.checked;}});
   const monitor=h('input',{type:'checkbox',checked:true,onchange:()=>voice.stop()});
-  const connect=button('Connect MIDI','connect',connectMidi),inputs=h('select',{class:'pl-pick','aria-label':'MIDI input',hidden:true,onchange:selectPort});
+  const connect=button(msg('sight-connect-midi'),'connect',connectMidi),inputs=h('select',{class:'pl-pick','aria-label':msg('sight-midi-input'),hidden:true,onchange:selectPort});
   const controls=(...items)=>h('div',{class:'sr-controls'},items);
   chooseBook();
   hands.value=String(saved.hands||0);tolerance.value=String(saved.tolerance||0);
-  page.append(controls(h('h2',null,'Piano sight-reading'),book,piece,passage,download),controls(hands,connect,inputs,
-      button('Read music','notation',()=>g.enter('learn:notation'))),
+  page.append(controls(h('h2',null,msg('sight-piano-sight-reading')),book,piece,passage,download),controls(hands,connect,inputs,
+      button(msg('sight-read-music'),'notation',()=>g.enter('learn:notation'))),
     source,info,
-    controls(play,firstKey,again,field('BPM',bpm),speed,field('Bars',from),field('to',to),
-      button('All bars','all',()=>{if(!score)return;from.value=1;to.value=score.bars;prepare();}),field('Repeat',loop)),
+    controls(play,firstKey,again,field(msg('sight-bpm'),bpm),speed,field(msg('sight-bars'),from),field(msg('sight-to'),to),
+      button(msg('sight-all-bars'),'all',()=>{if(!score)return;from.value=1;to.value=score.bars;prepare();}),field(msg('sight-repeat'),loop)),
     h('div',{class:'sr-strip'},position,feedback,count),viewport,report,
-    controls(field('Timing',tolerance),guide,field('Piano sound',monitor)),
+    controls(field(msg('sight-timing'),tolerance),guide,field(msg('sight-piano-sound'),monitor)),
     piano,
-    h('details',null,h('summary',null,'How to practise and adjust MIDI timing'),
-      h('p',null,'Connect a USB MIDI keyboard or tap the piano below. Choose a hand and a few bars. Play each note as its centre crosses the blue line. Green means matched, gold means missed. A chord turns green once you play all its keys. Only the attack counts. Holding a note does not play it again.'),
-      h('p',null,'The shaded strip is the timing allowance. Generous gives you more room. At very slow tempos the count-in takes at most four seconds. Change speed even while playing. Repeat gives you a fresh count-in after each pass.'),
-      field('Input delay (ms)',offset),h('p',null,'Leave at zero to start. If a device consistently delivers notes late, enter its delay here. Positive values move those events earlier. Turn off Piano sound if your keyboard already makes sound.')));
+    h('details',null,h('summary',null,msg('sight-how-to-practise-and-adjust-midi')),
+      h('p',null,msg('sight-connect-a-usb-midi-keyboard-or')),
+      h('p',null,msg('sight-the-shaded-strip-is-the-timing')),
+      field(msg('sight-input-delay-ms'),offset),h('p',null,msg('sight-leave-at-zero-to-start-if'))));
   el.append(page);
   function save(){
     saved.last||={};saved.last[book.value]=library[+piece.value][0];
@@ -128,7 +129,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   }
   function showWindow(){
     const {early,late}=windows(rate,mode());
-    guide.textContent='Up to '+Math.round(early)+' ms early · '+Math.round(late)+' ms late';
+    guide.textContent=msg('sight-up-to-ms-early-ms-late', { value: Math.round(early), value2: Math.round(late) });
     const px=beatWidth*rate/60000;
     gate.style.setProperty('--left',late*px+'px');gate.style.setProperty('--right',early*px+'px');
   }
@@ -136,7 +137,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     const id=++loading;
     passage.style.display='none';passages=[];
     stop();score=null;play.disabled=firstKey.disabled=again.disabled=speed.disabled=true;
-    report.replaceChildren();source.textContent='Opening the score…';ribbon.replaceChildren();sign.replaceChildren();
+    report.replaceChildren();source.textContent=msg('sight-opening-the-score');ribbon.replaceChildren();sign.replaceChildren();
     try{
       const entry=library[+piece.value],isMidi=library!==originals;
       download.hidden=!isMidi;
@@ -153,9 +154,9 @@ root.S88Sight=function(el,g,voice,route='sight'){
     score=passages[+passage.value];
     if(!score)return;
     const midi=library!==originals;
-    source.textContent=library[+piece.value][2]+' · '+(score.meter||score.beats+'/4')+' · '+score.bars+' bars'+(midi?' · Quarter-note BPM':'')+(passages.length>1?' · Passage '+(+passage.value+1)+' of '+passages.length:'');
-    if(library===books.hanon&&+piece.value>=20)source.append(' · ',h('a',{href:'notebook/SOURCES.md',target:'_blank',rel:'noopener'},'Schirmer 1900 · RANOTE / Opuslin · CC BY 4.0'));
-    speed.textContent='At tempo · '+score.bpm;
+    source.textContent=msg('sight-source', { source: library[+piece.value][2], meter: (score.meter||score.beats+'/4'), count: score.bars, midi: midi ? 'yes' : 'no', page: +passage.value + 1, total: passages.length });
+    if(library===books.hanon&&+piece.value>=20)source.append(' · ',h('a',{href:'notebook/SOURCES.md',target:'_blank',rel:'noopener'},msg('sight-schirmer-1900-ranote-opuslin-cc-by')));
+    speed.textContent=msg('sight-at-tempo-2', { bpm: score.bpm });
     from.max=to.max=score.bars;from.value=1;to.value=Math.min(4,score.bars);
     prepare();
   }
@@ -169,7 +170,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     }));
     handNotes=parts.flatMap(p=>p.notes);
     play.disabled=firstKey.disabled=again.disabled=speed.disabled=!handNotes.length;
-    if(!handNotes.length){feedback.textContent='No notes here. Select more bars.';ribbon.replaceChildren();return;}
+    if(!handNotes.length){feedback.textContent=msg('sight-no-notes-here-select-more-bars');ribbon.replaceChildren();return;}
     drawScore(parts,len);keyboard();showWindow();reset();
   }
   function drawScore(parts,len){
@@ -234,7 +235,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     }
   }
   function stop(){
-    cancelAnimationFrame(frame);run='idle';play.textContent='Start';firstKey.textContent='Start on first note';voice.stop();
+    cancelAnimationFrame(frame);run='idle';play.textContent=msg('sight-start');firstKey.textContent=msg('sight-start-on-first-note');voice.stop();
   }
   function reset(){
     stop();task=exercise(handNotes,mode());at=0;snapshot=0;
@@ -244,20 +245,20 @@ root.S88Sight=function(el,g,voice,route='sight'){
       m.heads=m.glyphs.map((head,i)=>[head,m.notes[i]]);
       for(const head of m.glyphs)head.classList.remove('sr-hit');
     });
-    feedback.textContent='Play when the note meets the line';
+    feedback.textContent=msg('sight-play-when-the-note-meets-the');
     paint(0);
   }
   function pause(){
     if(run!=='playing')return;
     const now=performance.now();at=time.at(now).beat;time.change(now,0);
-    cancelAnimationFrame(frame);run='paused';play.textContent='Resume';voice.stop();
+    cancelAnimationFrame(frame);run='paused';play.textContent=msg('sight-resume');voice.stop();
   }
   function toggle(){
     if(run==='playing')return pause();
     if(g.playing())g.play();
     if(run==='paused')time.change(performance.now(),rate);
-    else{reset();time.start(performance.now(),+bpm.value,score.beats);feedback.textContent='Get ready';}
-    run='playing';play.textContent='Pause';tick();
+    else{reset();time.start(performance.now(),+bpm.value,score.beats);feedback.textContent=msg('sight-get-ready');}
+    run='playing';play.textContent=msg('sight-pause');tick();
   }
   function paint(beat){
     const bar=Math.floor(beat/score.beats),within=beat-bar*score.beats;
@@ -266,7 +267,9 @@ root.S88Sight=function(el,g,voice,route='sight'){
     const x=(beat+.6/(score.triplets?3:score.fine?8:4))*beatWidth;
     ribbon.style.transform='translate3d('+(-x)+'px,0,0)';
     const {early,late}=windows(rate,mode()),bms=60000/rate;
-    const label=beat<0?'In '+(-beat*bms/1000).toFixed(1)+' s':'Bar '+Math.min(+to.value,+from.value+bar)+' · beat '+(1+Math.floor(within));
+    const label = beat < 0
+      ? msg('sight-countdown', { seconds: (-beat * bms / 1000).toFixed(1) })
+      : msg('sight-position', { bar: Math.min(+to.value, +from.value + bar), beat: 1 + Math.floor(within) });
     if(position.textContent!==label)position.textContent=label;
 
     for(const m of marks){
@@ -275,7 +278,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
       if(state!==m.state){m.e.dataset.state=state;m.state=state;}
       for(const [head,t] of m.heads)if(t.delta!=null && !head.classList.contains('sr-hit'))head.classList.add('sr-hit');
     }
-    if(beat>=0&&feedback.textContent==='Get ready')feedback.textContent='Play now';
+    if(beat>=0&&feedback.textContent===msg('sight-get-ready'))feedback.textContent=msg('sight-play-now');
     if(run==='playing')position.style.setProperty('--pulse',String(1-(within%1)));
     const tally=task.tally();
     const text=tally.hits+' / '+tally.total+' notes · '+tally.extra+' extra';
@@ -291,8 +294,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
       stop();
       const {hits,extra,total:n,median}=task.result();
       passes++;
-      report.textContent='Pass '+passes+' · '+hits+' matched · '+(n-hits)+' missed · '+extra+' extra'+
-        (median==null?'':' · Median timing · '+timing(median));
+      report.textContent=msg('sight-report', { passes, hits, missed: n - hits, extra, median: median == null ? 'none' : timing(median) });
       const misses=new Map();
       for(const t of task.targets)if(t.delta==null){
         const bar=+from.value+Math.floor(t.beat/score.beats);
@@ -300,11 +302,11 @@ root.S88Sight=function(el,g,voice,route='sight'){
       }
       if(misses.size && +from.value!==+to.value){
         const [bar]=[...misses].sort((a,b)=>b[1]-a[1])[0];
-        report.append(' ',button('Practise bar '+bar,'retry',()=>{
+        report.append(' ',button(msg('sight-practise-bar', { bar }),'retry',()=>{
           from.value=to.value=bar;prepare();
         }));
       }
-      feedback.textContent='Pass complete';
+      feedback.textContent=msg('sight-pass-complete');
       if(looping)toggle();
       return;
     }
@@ -318,10 +320,10 @@ root.S88Sight=function(el,g,voice,route='sight'){
     if(run==='waiting'){
       const first=task.targets[0];
       if(!task.targets.some(t=>t.s===first.s&&t.n===n)){
-        feedback.textContent=name(n)+' · Try '+name(first.n)+' to start';return;
+        feedback.textContent=msg('sight-try-to-start', { name: name(n), name2: name(first.n) });return;
       }
       time.start(ms-first.beat*60000/rate,rate,0);
-      run='playing';play.textContent='Pause';firstKey.textContent='Start on first note';tick();
+      run='playing';play.textContent=msg('sight-pause');firstKey.textContent=msg('sight-start-on-first-note');tick();
     }
     if(run!=='playing'){feedback.textContent=name(n);return;}
     const event=time.at(ms);
@@ -362,14 +364,14 @@ root.S88Sight=function(el,g,voice,route='sight'){
   function selectPort(){
     disconnect();
     port=access.inputs.get(inputs.value);
-    if(!port){info.textContent='No MIDI keyboard found. Plug one in or use the piano below.';return;}
+    if(!port){info.textContent=msg('sight-no-midi-keyboard-found-plug-one');return;}
     root.S88MidiIO?.practiceInputs.add(port.id);
     port.addEventListener('midimessage',message);
-    info.textContent='Listening to '+(port.name||'MIDI keyboard');
+    info.textContent=msg('sight-listening', { device: port.name || msg('sight-midi-keyboard') });
   }
   function devices(){
     const list=[...access.inputs.values()].filter(x=>x.state!=='disconnected');
-    inputs.replaceChildren(...list.map(p=>h('option',{value:p.id},p.name||'Keyboard')));
+    inputs.replaceChildren(...list.map(p=>h('option',{value:p.id},p.name||msg('sight-keyboard'))));
     inputs.hidden=list.length<2;
     if(port&&list.includes(port)){inputs.value=port.id;return;}
     if(port)pause();
@@ -381,13 +383,13 @@ root.S88Sight=function(el,g,voice,route='sight'){
   }
   async function connectMidi(){
     if(access){devices();return;}
-    if(!navigator.requestMIDIAccess){info.textContent='Web MIDI unavailable. Use Chrome or Edge over HTTPS, or play the piano below.';return;}
+    if(!navigator.requestMIDIAccess){info.textContent=msg('sight-web-midi-unavailable-use-chrome-or');return;}
     connect.disabled=true;
     try{
       access=await navigator.requestMIDIAccess();
       if(closed)return;
-      access.addEventListener('statechange',devices);devices();connect.textContent='Check MIDI';
-    }catch{info.textContent='MIDI access was unavailable. Allow MIDI in site settings or use the piano below.';}
+      access.addEventListener('statechange',devices);devices();connect.textContent=msg('sight-check-midi');
+    }catch{info.textContent=msg('sight-midi-access-was-unavailable-allow-midi');}
     finally{connect.disabled=false;}
   }
   function visible(){if(document.hidden){if(run==='waiting')reset();else pause();}}

@@ -277,3 +277,13 @@ body.pl { background: var(--pl-ground) }
 .ff-vca { display: flex; flex-direction: column; gap: 8px }
 .ff-vcalist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-evenly }
 .ff-prewrap { display: flex; flex-wrap: wrap; gap: 5px }
+
+/* Let the script's marks and tails clear the next line. Keep musical time left to right. */
+:is(:lang(hi), :lang(bn), :lang(ur), :lang(ar), :lang(zh)) body.pl {
+  font-family: var(--s88-language-font, system-ui, sans-serif);
+  line-height: 1.65;
+}
+[dir="rtl"] :is(.ff-lane, .ff-ruler, .ff-roll, .ff-warp, .sr-piano, .sr-view) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

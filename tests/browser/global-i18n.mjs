@@ -1,5 +1,5 @@
 // Browser verification for Global Reach foundation:
-//   - ja, ar (RTL), es at 1440×900 and 390×844: zero bar overlap/overflow, zero horizontal overflow, zero page errors
+//   - zh-Hans, ar and ur (RTL), es at 1440×900 and 390×844: zero bar overlap/overflow, zero horizontal overflow, zero page errors
 //   - Arabic RTL mirrors chrome (.finder right-aligned) while keeping timelines/rolls/ruler2/plane strictly LTR
 //   - Restored Lyric field + singing language picker in Sound drawer (daw-voice.js)
 //   - Cyclic meter groupings (3+2+2/8) & unmetered free-pulse mode in ruler2 & piano roll
@@ -35,7 +35,7 @@ const barFaults = page => page.evaluate(() => {
 });
 
 try {
-  for (const lang of ['ja', 'ar', 'es']) {
+  for (const lang of ['zh-Hans', 'ar', 'ur', 'es']) {
     for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const page = await browser.newPage({ viewport: vp });
       page.on('pageerror', e => errors.push(`${lang}@${vp.width}: ${e.stack || e}`));
@@ -46,15 +46,15 @@ try {
       const meta = await page.evaluate(() => ({
         lang: document.documentElement.lang,
         dir: document.documentElement.dir,
-        i18nLang: window.S88I18n.lang(),
+        i18nLang: window.S88L10n.lang(),
         scrollW: document.documentElement.scrollWidth,
         innerW: window.innerWidth,
         planeDir: getComputedStyle(document.querySelector('.plane')).direction,
         rulerDir: document.querySelector('.ruler2') ? getComputedStyle(document.querySelector('.ruler2')).direction : 'ltr',
       }));
       assert.equal(meta.lang, lang, `html lang should be ${lang}`);
-      assert.equal(meta.i18nLang, lang, `S88I18n.lang() should be ${lang}`);
-      assert.equal(meta.dir, lang === 'ar' ? 'rtl' : 'ltr', `dir mismatch for ${lang}`);
+      assert.equal(meta.i18nLang, lang, `S88L10n.lang() should be ${lang}`);
+      assert.equal(meta.dir, ['ar', 'ur'].includes(lang) ? 'rtl' : 'ltr', `dir mismatch for ${lang}`);
       assert.equal(meta.planeDir, 'ltr', `canvas plane stays LTR for ${lang}`);
       assert.equal(meta.rulerDir, 'ltr', `ruler2 stays LTR for ${lang}`);
       assert(meta.scrollW <= meta.innerW + 1, `${lang}@${vp.width} overflow: scrollWidth=${meta.scrollW} > ${meta.innerW}`);

@@ -1,0 +1,10 @@
+{
+  "name": "বাংলা",
+  "dir": "ltr",
+  "plurals": [
+    "one",
+    "other"
+  ],
+  "numerals": "beng",
+  "font": "\"Noto Sans Bengali\", Kohinoor Bangla, Vrinda, system-ui, sans-serif"
+}

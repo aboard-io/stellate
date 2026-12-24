@@ -7,12 +7,69 @@
 /* global window, document, performance, devicePixelRatio */
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, SI = window.S88SynthIcons, { h, icon, menu, slider } = P, S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const INK = '#1c1e21', FONT = '600 11px "Avenir Next", system-ui, sans-serif', ms = v => v < 1000 ? Math.round(v) + ' ms' : (v / 1000).toFixed(v < 9950 ? 1 : 0) + ' s';
-const SRC = { 'MOD ENV': 'Free envelope', 'LFO 1': 'Wave 1', 'LFO 2': 'Wave 2', 'LFO 3': 'Wave 3', 'LFO 4': 'Wave 4', 'GLOBAL LFO': 'The song\u2019s wave', VELOCITY: 'How hard', KEY: 'Which key', 'MOD WHEEL': 'Mod wheel', RANDOM: 'Chance', 'AMP ENV': 'Loudness envelope', LANE: 'A step lane', SINGER: 'The singer', 'RELEASE VEL': 'How it is let go', PRESSURE: 'Pressure', SLIDE: 'Finger slide', BEND: 'Pitch bend' };
-const KINDS = { VOICE: 'Every layer', FILTER: 'Filter', AMP: 'Loudness', ENVELOPES: 'Envelopes', LFOS: 'The waves', 'TRACK/MIX': 'Level and place', INSERTS: 'Its effects', EFFECTS: 'Shared effects', DAC: 'Grit', SPEECH: 'Speech', SINGER: 'The singer', CHOIR: 'The choir', DRIVER: 'The ticks', RACK: 'The rack', VIDEO: 'The picture' }, RARE = ['DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'RACK', 'VIDEO'];
-const SHAPES = [[null, 'Attack, decay, hold'], ['pluck', 'Pluck'], ['swell', 'Swell'], ['tail30', 'Long tail'], ['pulse', 'Pulse'], ['bounce', 'Bounce'], ['stair', 'Stairs']], LOOPS = { NONE: 'No', REPEAT: 'Again and again', ALTERNATE: 'There and back', HOLD: 'Stay at the end' };
-const TICKS = [['arp', 'Notes', -24, 24], ['pitch', 'Bend', -100, 100], ['vol', 'Level', 0, 15], ['duty', 'Pulse width', 0, 7], ['noise', 'Tone or noise', 0, 2], ['cube', 'Cube X', 0, 127], ['cubeY', 'Cube Y', 0, 127], ['cubeZ', 'Cube Z', 0, 127]];
+const SRC = window.S88L10n.table(() => ({
+  'MOD ENV': msg('moving-src-free-envelope'),
+  'LFO 1': msg('moving-src-wave-1'),
+  'LFO 2': msg('moving-src-wave-2'),
+  'LFO 3': msg('moving-src-wave-3'),
+  'LFO 4': msg('moving-src-wave-4'),
+  'GLOBAL LFO': msg('moving-src-the-song-s-wave'),
+  VELOCITY: msg('moving-src-how-hard'),
+  KEY: msg('moving-src-which-key'),
+  'MOD WHEEL': msg('moving-src-mod-wheel'),
+  RANDOM: msg('moving-src-chance'),
+  'AMP ENV': msg('moving-src-loudness-envelope'),
+  LANE: msg('moving-src-a-step-lane'),
+  SINGER: msg('moving-src-the-singer'),
+  'RELEASE VEL': msg('moving-src-how-it-is-let-go'),
+  PRESSURE: msg('moving-src-pressure'),
+  SLIDE: msg('moving-src-finger-slide'),
+  BEND: msg('moving-src-pitch-bend')
+}));
+const KINDS = window.S88L10n.table(() => ({
+  VOICE: msg('moving-kinds-every-layer'),
+  FILTER: msg('moving-kinds-filter'),
+  AMP: msg('moving-kinds-loudness'),
+  ENVELOPES: msg('moving-kinds-envelopes'),
+  LFOS: msg('moving-kinds-the-waves'),
+  'TRACK/MIX': msg('moving-kinds-level-and-place'),
+  INSERTS: msg('moving-kinds-its-effects'),
+  EFFECTS: msg('moving-kinds-shared-effects'),
+  DAC: msg('moving-kinds-grit'),
+  SPEECH: msg('moving-kinds-speech'),
+  SINGER: msg('moving-kinds-the-singer'),
+  CHOIR: msg('moving-kinds-the-choir'),
+  DRIVER: msg('moving-kinds-the-ticks'),
+  RACK: msg('moving-kinds-the-rack'),
+  VIDEO: msg('moving-kinds-the-picture')
+})), RARE = ['DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'RACK', 'VIDEO'];
+const SHAPES = window.S88L10n.table(() => ([
+  [null, msg('moving-shapes-attack-decay-hold')],
+  ['pluck', msg('moving-shapes-pluck')],
+  ['swell', msg('moving-shapes-swell')],
+  ['tail30', msg('moving-shapes-long-tail')],
+  ['pulse', msg('moving-shapes-pulse')],
+  ['bounce', msg('moving-shapes-bounce')],
+  ['stair', msg('moving-shapes-stairs')]
+])), LOOPS = window.S88L10n.table(() => ({
+  NONE: msg('moving-loops-no'),
+  REPEAT: msg('moving-loops-again-and-again'),
+  ALTERNATE: msg('moving-loops-there-and-back'),
+  HOLD: msg('moving-loops-stay-at-the-end')
+}));
+const TICKS = window.S88L10n.table(() => ([
+  ['arp', msg('moving-ticks-notes'), -24, 24],
+  ['pitch', msg('moving-ticks-bend'), -100, 100],
+  ['vol', msg('moving-ticks-level'), 0, 15],
+  ['duty', msg('moving-ticks-pulse-width'), 0, 7],
+  ['noise', msg('moving-ticks-tone-or-noise'), 0, 2],
+  ['cube', msg('moving-ticks-cube-x'), 0, 127],
+  ['cubeY', msg('moving-ticks-cube-y'), 0, 127],
+  ['cubeZ', msg('moving-ticks-cube-z'), 0, 127]
+]));
 const STARTS = [['MAJOR ARP', 'Major chord'], ['MINOR ARP', 'Minor chord'], ['DUTY SWEEP', 'Pulse sweep'], ['PLUCK FADE', 'Pluck'], ['NOISE SNARE', 'Noise snare'], ['PITCH TOM', 'Falling tom'], ['BUZZ BASS', 'Buzz bass'], ['WAVE BASS', 'Wave bass'], ['VIBRATO', 'Late vibrato']];
 document.head.append(h('style', null, `
 .mv-cv { display: block; width: 100%; height: 100%; touch-action: none; border-radius: 9px; background: #f3f5f5; outline-offset: 2px } .mv-pills { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow: auto } .pl .mv-pills .pl-b { min-height: 32px; padding: 0 10px; font-size: 13px } .pl .mv-pills .pl-b[aria-pressed=true] { background: var(--c); color: #fff }
@@ -36,7 +93,7 @@ window.S88Daw.plug('sound', g => {
   const pick = (label, list, v, fn, o = {}) => h('select', { class: 'pl-pick mv-pick', 'aria-label': label, 'data-k': o.k || 'mv:' + label, disabled: o.off, onchange: e => fn(list[e.target.selectedIndex][0]) }, list.map(([x, w]) => h('option', { selected: x === v }, w)));
 
   // ======================================================================= Envelope
-  const ops = (p.ops || []).map((o, k) => k).filter(k => p.ops[k].type !== 'OFF' && p.ops[k].level > 0 && p.ops[k].env), names = [...ops.map((k, j) => ['op' + k, (SI.ofOp ? SI.ofOp(p.ops[k]).name : 'Layer') + (ops.length > 1 ? ' ' + (j + 1) : '')]), ['menv0', 'Free envelope']];
+  const ops = (p.ops || []).map((o, k) => k).filter(k => p.ops[k].type !== 'OFF' && p.ops[k].level > 0 && p.ops[k].env), names = [...ops.map((k, j) => ['op' + k, (SI.ofOp ? SI.ofOp(p.ops[k]).name : 'Layer') + (ops.length > 1 ? ' ' + (j + 1) : '')]), ['menv0', msg('moving-free-envelope')]];
   const id = t + (drum ? '.' + U.pad : ''), X = PICK[id] || (PICK[id] = { env: names[0][0], i: 0, tick: 0 }); if (!names.some(n => n[0] === X.env)) X.env = names[0][0]; const at = X.env === 'menv0' ? { where: 'menv', k: 0 } : { where: 'op', k: +X.env.slice(2) };
   const env = () => { const q = now(); return (at.where === 'menv' ? q.menv : q.ops[at.k].env) || { a: 5, d: 300, s: 0, r: 300 }; }, e0 = env(), drawn = e0.pts && e0.pts.length > 0;
   /** the stops of the picture, [ms from the one before, level, bend, name] and where the key is let go */
@@ -50,7 +107,7 @@ window.S88Daw.plug('sound', g => {
       c.strokeStyle = col; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); c.lineTo(end, y(0, e)); c.lineTo(10, y(0, e)); c.closePath(); c.globalAlpha = 0.14; c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.setLineDash([3, 4]); c.strokeStyle = '#8c9395'; c.lineWidth = 1.25; c.beginPath(); c.moveTo(off, 6); c.lineTo(off, H - 20); c.stroke(); c.setLineDash([]);
       const dot = (x, v, i) => { c.beginPath(); c.arc(x, y(v, e), i === X.i ? 7 : 5.5, 0, 7); c.fillStyle = i === X.i ? col : '#fff'; c.fill(); c.strokeStyle = col; c.lineWidth = 2.5; c.stroke(); }; l.forEach((q, i) => dot(xs[i], q[1], i)); dot(end, 0, l.length); if (e.pts && e.sus >= 0 && xs[e.sus] != null) { c.fillStyle = INK; c.fillRect(xs[e.sus] - 1, y(l[e.sus][1], e) + 9, 2, H - 24 - y(l[e.sus][1], e)); }
       const i = X.i, word = i >= l.length ? 'Release ' + ms(e.r || 0) : e.pts && e.pts.length ? 'Point ' + (i + 1) + ', ' + ms(l[i][0]) + ', ' + Math.round(l[i][1]) + '%' : i ? 'Decay ' + ms(e.d || 0) + ', hold ' + Math.round(l[1][1]) + '%' : 'Attack ' + ms(e.a || 0); c.fillStyle = INK; c.fillText(word, 10, H - 9); };
-    X.i = clamp(X.i, 0, stops(e0).length); const cv = canvas('Envelope. Left and right choose a point; with Shift they change its time, and up and down its level.', w, H, draw, { k: 'envelope' });
+    X.i = clamp(X.i, 0, stops(e0).length); const cv = canvas(msg('moving-envelope-left-and-right-choose-a'), w, H, draw, { k: 'envelope' });
     const set = (i, time, level, merge) => { const e = env(); time = Math.round(clamp(time, 0, 30000)); if (i >= stops(e).length) run('env.put', { ...at, env: { r: Math.min(time, 30000) } }, merge); else if (e.pts && e.pts.length) run('env.put', { ...at, env: { pts: e.pts.map((q, j) => j === i ? [time, level, q[2] || 0] : q) } }, merge); else run('env.put', { ...at, env: i ? { d: Math.min(time, 10000), s: level } : { a: Math.min(time, 10000) } }, merge); cv.redraw(); };
     const near = ([x, Y]) => { const e = env(), q = lay(e, w), all = q.xs.map((a, i) => [a, y(q.l[i][1], e)]).concat([[q.end, y(0, e)]]); let best = -1, d = 22; all.forEach(([a, b], i) => { const z = Math.hypot(a - x, b - Y); if (z < d) { d = z; best = i; } }); return best; };
     cv.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); cv.focus({ preventScroll: true }); const q = cv.at(ev), i = near(q), m = gesture(), e = env(), L = lay(e, w); scale = L.k;
@@ -62,8 +119,8 @@ window.S88Daw.plug('sound', g => {
     return cv;
   }
   const shape = drawn ? '' : null, points = () => { const e = env(), i = Math.min(X.i, e.pts.length - 1), one = c => { run('env.pick', { ...at, i }); go(c, at); };
-    return h('div', { class: 'mv-pills' }, h('b', null, 'Point ' + (i + 1)), btn('Add one after', () => { one('env.add'); X.i = i + 1; paint(); }, { off: e.pts.length >= M.MSEG_MAX }), btn('Remove', () => one('env.remove'), { k: 'mv:rempoint', off: e.pts.length < 2, cls: 'bad' }), btn('Hold here', () => one('env.sus'), { on: e.sus === i, title: 'It waits here while the key is down' }), h('b', null, 'Going round'), pick('Going round', Object.entries(LOOPS), e.loop || 'NONE', v => { const n = A.MSEG_LOOPS.indexOf(v), q = env(); run('env.put', { ...at, env: { loop: A.MSEG_LOOPS[n], ...(n && !(q.ls >= 0) ? { ls: 0 } : {}), ...(n && !(q.le >= 0) ? { le: q.pts.length - 1 } : {}) } }); hear(); paint(); }), btn('From here', () => one('env.ls'), { on: e.ls === i }), btn('To here', () => one('env.le'), { on: e.le === i }), btn('Upside down', () => go('env.invert', at), { on: !!e.inv })); };
-  const envMod = { id: 'env' + t, name: 'Envelope', actsW: 160, acts: [pick('Which envelope', names, X.env, v => { X.env = v; X.i = 0; paint(); }, { k: 'whichenv' })], sections: [{ w: [4, 4, 6], body: envelope }], more: () => [{ name: 'Shape', w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, SHAPES.map(([q, w]) => btn(w, () => { X.i = 0; run('env.shape', { ...at, ...(q ? { shape: q } : {}) }); hear(); paint(); }, { k: 'shape:' + (q || 'plain'), on: q ? null : shape == null })), !drawn && btn('Draw it in points', () => go('env.mseg', at), { k: 'shape:points' }), at.where === 'menv' && h('b', null, 'The free envelope moves nothing until a route uses it.')) }, drawn && { name: 'Points', w: [3, 3, 4], body: points }].filter(Boolean) };
+    return h('div', { class: 'mv-pills' }, h('b', null, msg('moving-point', { index: (i + 1) })), btn(msg('moving-add-one-after'), () => { one('env.add'); X.i = i + 1; paint(); }, { off: e.pts.length >= M.MSEG_MAX }), btn(msg('app-remove'), () => one('env.remove'), { k: 'mv:rempoint', off: e.pts.length < 2, cls: 'bad' }), btn(msg('moving-hold-here'), () => one('env.sus'), { on: e.sus === i, title: msg('moving-it-waits-here-while-the-key') }), h('b', null, msg('moving-going-round')), pick(msg('moving-going-round'), Object.entries(LOOPS), e.loop || 'NONE', v => { const n = A.MSEG_LOOPS.indexOf(v), q = env(); run('env.put', { ...at, env: { loop: A.MSEG_LOOPS[n], ...(n && !(q.ls >= 0) ? { ls: 0 } : {}), ...(n && !(q.le >= 0) ? { le: q.pts.length - 1 } : {}) } }); hear(); paint(); }), btn(msg('moving-from-here'), () => one('env.ls'), { on: e.ls === i }), btn(msg('moving-to-here'), () => one('env.le'), { on: e.le === i }), btn(msg('moving-upside-down'), () => go('env.invert', at), { on: !!e.inv })); };
+  const envMod = { id: 'env' + t, name: msg('moving-envelope'), actsW: 160, acts: [pick(msg('moving-which-envelope'), names, X.env, v => { X.env = v; X.i = 0; paint(); }, { k: 'whichenv' })], sections: [{ w: [4, 4, 6], body: envelope }], more: () => [{ name: msg('moving-shape'), w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, SHAPES.map(([q, w]) => btn(w, () => { X.i = 0; run('env.shape', { ...at, ...(q ? { shape: q } : {}) }); hear(); paint(); }, { k: 'shape:' + (q || 'plain'), on: q ? null : shape == null })), !drawn && btn(msg('moving-draw-it-in-points'), () => go('env.mseg', at), { k: 'shape:points' }), at.where === 'menv' && h('b', null, msg('moving-the-free-envelope-moves-nothing-until'))) }, drawn && { name: msg('moving-points'), w: [3, 3, 4], body: points }].filter(Boolean) };
 
   // ======================================================================= What moves what
   const srcs = M.MOD_SRCS.map((s, i) => [i, SRC[s] || nice(s).replace(/^Path/, 'Path')]).slice(1), routes = () => (now().mod || []).map((r, k) => ({ r, k })).filter(q => q.r && q.r.src && M.destId(q.r.dst) !== 'OFF');
@@ -72,22 +129,22 @@ window.S88Daw.plug('sound', g => {
   const targets = (el, now1, set) => { const G = M.MOD_GROUPS.filter(q => q.dsts.length && (!/^OP /.test(q.id) || ops.includes('ABCD'.indexOf(q.id[3])))), name = q => /^OP /.test(q.id) ? 'Layer ' + (ops.indexOf('ABCD'.indexOf(q.id[3])) + 1) : KINDS[q.id] || nice(q.name), rare = q => RARE.includes(q.id);
     const tall = b => { if (b && b.style) { b.style.maxHeight = '70vh'; b.style.overflow = 'auto'; const r = b.getBoundingClientRect(); b.style.top = clamp(r.top, 8, Math.max(8, window.innerHeight - r.height - 8)) + 'px'; } }, mark = y => y ? true : null;
     const kind = q => ({ label: name(q), on: mark(q.dsts.includes(now1)), go: () => tall(menu(el, [{ head: name(q) }, ...q.dsts.map(d => ({ label: /^OP /.test(d) ? nice(M.destShort(d)) : dst(d), on: mark(d === now1), go: () => set(d) }))], { label: name(q) })) });
-    tall(menu(el, [{ head: 'What it moves' }, ...G.filter(q => !rare(q)).map(kind), '-', { label: 'More\u2026', go: () => tall(menu(el, G.filter(rare).map(kind), { label: 'More to move' })) }], { label: 'What it moves' })); };
+    tall(menu(el, [{ head: msg('moving-what-it-moves') }, ...G.filter(q => !rare(q)).map(kind), '-', { label: msg('moving-more'), go: () => tall(menu(el, G.filter(rare).map(kind), { label: msg('moving-more-to-move') })) }], { label: msg('moving-what-it-moves') })); };
   const add = e => targets(e.currentTarget, '', d => { run('mod.wire', { src: 'LFO 1', dst: d, amt: 25, lfo: {} }); hear(); paint(); }), list = () => { const l = routes(); return h('div', { class: 'mv-list', 'data-scroll': 'routes' }, l.length ? l.map(({ r, k }) => { const o = h('output', null, amount(r.amt)), what = (SRC[M.MOD_SRCS[r.src]] || '') + ' to ' + dst(r.dst);
-    return h('div', { class: 'mv-r', role: 'group', 'aria-label': what }, h('select', { class: 'pl-pick', 'aria-label': 'What moves it', 'data-k': 'rsrc' + k, onchange: e => { run('mod.src', { k, value: srcs[e.target.selectedIndex][0] }); hear(); paint(); } }, srcs.map(([i, w]) => h('option', { selected: i === r.src }, w))), h('span', { class: 'ar' }, icon('fwd', 12)), btn(dst(r.dst), e => targets(e.currentTarget, M.destId(r.dst), d => { run('mod.dst', { k, value: d }); hear(); paint(); }), { k: 'rdst' + k, title: dst(r.dst) }),
-      slider({ id: 'route.' + t + '.' + k, label: 'How far, ' + what, value: r.amt, min: -100, max: 100, color: col, set: (v, m) => { v = Math.abs(v) < 5 ? Math.round(v * 10) / 10 : Math.round(v); run('mod.amt', { k, value: v }, m); o.textContent = amount(v); }, done: () => { hear(); paint(); } }), o, h('button', { type: 'button', class: 'pl-b pl-q bin', 'data-k': 'rbin' + k, 'aria-label': 'Remove ' + what, onclick: () => go('mod.remove', { k }) }, icon('close', 13))); }) : h('p', null, 'Nothing moves this sound by itself. Add a wave, a key or a hand to move any setting.')); };
-  const via = () => { const l = routes(); return h('div', { class: 'mv-list' }, l.map(({ r, k }) => h('div', { class: 'mv-r via' }, h('span', null, dst(r.dst)), h('select', { class: 'pl-pick', 'aria-label': 'Only as much as, for ' + dst(r.dst), 'data-k': 'rvia' + k, onchange: e => go('mod.via', { k, value: e.target.selectedIndex }) }, [[0, 'All of it'], ...srcs].map(([i, w]) => h('option', { selected: i === (r.via | 0) }, w)))))); };
-  const routeMod = { id: 'routes' + t, name: 'What moves what', actsW: 84, acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'addroute', disabled: routes().length >= M.MAX_ROUTES, onclick: add }, icon('plus', 13), 'Add')], sections: [{ w: [5, 5, 6], body: list }], more: () => [routes().length > 0 && { name: 'Only as much as', w: [3, 3, 4], body: via }, !p.chip && { name: 'Tick by tick', w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, h('b', null, 'Notes, levels and tones that change many times a second. Begin with one.'), STARTS.map(([n, w]) => btn(w, () => { run('chip.start', { name: n }); hear(); paint(); }, { k: 'tick:' + n }))) }].filter(Boolean) };
+    return h('div', { class: 'mv-r', role: 'group', 'aria-label': what }, h('select', { class: 'pl-pick', 'aria-label': msg('moving-what-moves-it'), 'data-k': 'rsrc' + k, onchange: e => { run('mod.src', { k, value: srcs[e.target.selectedIndex][0] }); hear(); paint(); } }, srcs.map(([i, w]) => h('option', { selected: i === r.src }, w))), h('span', { class: 'ar' }, icon('fwd', 12)), btn(dst(r.dst), e => targets(e.currentTarget, M.destId(r.dst), d => { run('mod.dst', { k, value: d }); hear(); paint(); }), { k: 'rdst' + k, title: dst(r.dst) }),
+      slider({ id: 'route.' + t + '.' + k, label: msg('moving-how-far', { what }), value: r.amt, min: -100, max: 100, color: col, set: (v, m) => { v = Math.abs(v) < 5 ? Math.round(v * 10) / 10 : Math.round(v); run('mod.amt', { k, value: v }, m); o.textContent = amount(v); }, done: () => { hear(); paint(); } }), o, h('button', { type: 'button', class: 'pl-b pl-q bin', 'data-k': 'rbin' + k, 'aria-label': msg('moving-remove', { what }), onclick: () => go('mod.remove', { k }) }, icon('close', 13))); }) : h('p', null, msg('moving-nothing-moves-this-sound-by-itself'))); };
+  const via = () => { const l = routes(); return h('div', { class: 'mv-list' }, l.map(({ r, k }) => h('div', { class: 'mv-r via' }, h('span', null, dst(r.dst)), h('select', { class: 'pl-pick', 'aria-label': msg('moving-only-as-much-as-for', { value: dst(r.dst) }), 'data-k': 'rvia' + k, onchange: e => go('mod.via', { k, value: e.target.selectedIndex }) }, [[0, msg('moving-all-of-it')], ...srcs].map(([i, w]) => h('option', { selected: i === (r.via | 0) }, w)))))); };
+  const routeMod = { id: 'routes' + t, name: msg('moving-what-moves-what'), actsW: 84, acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'addroute', disabled: routes().length >= M.MAX_ROUTES, onclick: add }, icon('plus', 13), msg('moving-add'))], sections: [{ w: [5, 5, 6], body: list }], more: () => [routes().length > 0 && { name: msg('moving-only-as-much-as'), w: [3, 3, 4], body: via }, !p.chip && { name: msg('moving-tick-by-tick'), w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, h('b', null, msg('moving-notes-levels-and-tones-that-change')), STARTS.map(([n, w]) => btn(w, () => { run('chip.start', { name: n }); hear(); paint(); }, { k: 'tick:' + n }))) }].filter(Boolean) };
 
   // ======================================================================= Tick by tick
   const chip = () => now().chip || {}, mac = () => { const m = chip()[TICKS[X.tick][0]]; return m && Array.isArray(m.v) ? m : { v: [], loop: -1, rel: -1, mode: 0 }; };
   function ticks(w, H) {
-    const draw = c => { const m = mac(), [key, , lo, hi] = TICKS[X.tick], n = m.v.length, cw = w / Math.max(1, n), a = Math.min(lo, ...m.v), b = Math.max(hi, ...m.v), y = v => 8 + (1 - (v - a) / (b - a)) * (H - 30), z = y(a < 0 ? 0 : a); if (!n) { c.fillStyle = '#5d6467'; c.fillText('Press to begin', 12, H / 2); return; } if (m.loop >= 0) { c.fillStyle = 'rgba(28,30,33,.08)'; c.fillRect(m.loop * cw, 0, w - m.loop * cw, H - 18); }
+    const draw = c => { const m = mac(), [key, , lo, hi] = TICKS[X.tick], n = m.v.length, cw = w / Math.max(1, n), a = Math.min(lo, ...m.v), b = Math.max(hi, ...m.v), y = v => 8 + (1 - (v - a) / (b - a)) * (H - 30), z = y(a < 0 ? 0 : a); if (!n) { c.fillStyle = '#5d6467'; c.fillText(msg('moving-press-to-begin'), 12, H / 2); return; } if (m.loop >= 0) { c.fillStyle = 'rgba(28,30,33,.08)'; c.fillRect(m.loop * cw, 0, w - m.loop * cw, H - 18); }
       m.v.forEach((v, i) => { c.fillStyle = col; c.beginPath(); c.roundRect(i * cw + 1.5, Math.min(z, y(v)) - 1.5, Math.max(2, cw - 3), Math.abs(z - y(v)) + 3, 2); c.fill(); if (cw > 22) { c.fillStyle = INK; c.textAlign = 'center'; c.fillText(key === 'noise' ? 'TLS'[v] || v : String(v).replace('-', '\u2212'), i * cw + cw / 2, H - 8); c.textAlign = 'left'; } }); if (m.rel >= 0) { c.fillStyle = INK; c.fillRect(m.rel * cw, 0, 2, H - 18); } };
     const cv = canvas(TICKS[X.tick][1] + ', a bar for each tick. Drag across to draw', w, H, draw, { k: 'ticks' }); cv.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); const id1 = gesture(); let last = null; const put = e => { const m = mac(), [, , lo, hi] = TICKS[X.tick], v = m.v.length ? m.v.slice() : Array(8).fill(X.tick === 2 ? 15 : 0), a = Math.min(lo, ...v), b = Math.max(hi, ...v), [x, Y] = cv.at(e), i = clamp(Math.floor(x / w * v.length), 0, v.length - 1), q = Math.round(a + clamp(1 - (Y - 8) / (H - 30), 0, 1) * (b - a)); for (let j = last == null ? i : last; ; j += Math.sign(i - j)) { v[j] = q; if (j === i) break; } last = i; run('chip.set', { mac: X.tick, v, loop: m.loop, rel: m.rel, mode: m.mode }, id1); cv.redraw(); }; put(ev); cv.drag(ev, put, () => { hear(); paint(); }); }); return cv;
   }
-  const tickSet = () => { const m = mac(), n = m.v.length, places = [[-1, 'No']].concat(Array.from({ length: n }, (_, i) => [i, 'Tick ' + (i + 1)])), put = o => { run('chip.set', { mac: X.tick, v: m.v, loop: m.loop, rel: m.rel, mode: m.mode, ...o }); hear(); paint(); }; return h('div', { class: 'mv-pills' }, h('b', null, 'How many ticks'), btn('Fewer', () => put({ v: m.v.slice(0, -1), loop: Math.min(m.loop, n - 2), rel: Math.min(m.rel, n - 2) }), { off: n < 2 }), btn('More', () => put({ v: m.v.concat(m.v[n - 1] ?? 0) }), { k: 'mv:moreticks', off: n >= 64 }), h('b', null, 'Goes back to'), pick('Goes back to', places, m.loop, v => put({ loop: v })), h('b', null, 'Goes on to, when let go'), pick('Goes on to, when let go', places, m.rel, v => put({ rel: v }))); };
-  const tickMod = p.chip && { id: 'ticks' + t, name: 'Tick by tick', actsW: 160, acts: [pick('Which ticks', TICKS.map((q, i) => [i, q[1]]).filter(([i]) => i < 5 || ops.some(k => p.ops[k].type === 'TABLE')), X.tick, v => { X.tick = v; paint(); }, { k: 'whichtick' })], sections: [{ w: [4, 4, 6], body: ticks }], more: () => [{ name: 'Going round', w: [3, 3, 4], body: tickSet }, { name: 'Begin again with', w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, STARTS.map(([n, w]) => btn(w, () => { run('chip.start', { name: n }); hear(); paint(); }, { k: 'tick:' + n })), btn('Take the ticks off', () => go('chip.remove'), { cls: 'bad' })) }] };
+  const tickSet = () => { const m = mac(), n = m.v.length, places = [[-1, 'No']].concat(Array.from({ length: n }, (_, i) => [i, 'Tick ' + (i + 1)])), put = o => { run('chip.set', { mac: X.tick, v: m.v, loop: m.loop, rel: m.rel, mode: m.mode, ...o }); hear(); paint(); }; return h('div', { class: 'mv-pills' }, h('b', null, msg('moving-how-many-ticks')), btn(msg('moving-fewer'), () => put({ v: m.v.slice(0, -1), loop: Math.min(m.loop, n - 2), rel: Math.min(m.rel, n - 2) }), { off: n < 2 }), btn(msg('app-more'), () => put({ v: m.v.concat(m.v[n - 1] ?? 0) }), { k: 'mv:moreticks', off: n >= 64 }), h('b', null, msg('moving-goes-back-to')), pick(msg('moving-goes-back-to'), places, m.loop, v => put({ loop: v })), h('b', null, msg('moving-goes-on-to-when-let-go')), pick(msg('moving-goes-on-to-when-let-go'), places, m.rel, v => put({ rel: v }))); };
+  const tickMod = p.chip && { id: 'ticks' + t, name: msg('moving-tick-by-tick'), actsW: 160, acts: [pick(msg('moving-which-ticks'), TICKS.map((q, i) => [i, q[1]]).filter(([i]) => i < 5 || ops.some(k => p.ops[k].type === 'TABLE')), X.tick, v => { X.tick = v; paint(); }, { k: 'whichtick' })], sections: [{ w: [4, 4, 6], body: ticks }], more: () => [{ name: msg('moving-going-round'), w: [3, 3, 4], body: tickSet }, { name: msg('moving-begin-again-with'), w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, STARTS.map(([n, w]) => btn(w, () => { run('chip.start', { name: n }); hear(); paint(); }, { k: 'tick:' + n })), btn(msg('moving-take-the-ticks-off'), () => go('chip.remove'), { cls: 'bad' })) }] };
   return [envMod, routeMod, tickMod].filter(Boolean);
 });
 })();

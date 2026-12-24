@@ -5,9 +5,20 @@
 /* global window, document, requestAnimationFrame, performance, devicePixelRatio */
 (function () {
 'use strict';
+const msg = window.S88L10n.t;
+const musicLabels = window.S88MusicLabels;
+const toolName = {
+  Pointer: () => msg('notes-pointer'),
+  Pencil: () => msg('notes-pencil'),
+  Brush: () => msg('notes-brush'),
+  Eraser: () => msg('notes-eraser'),
+  Scissors: () => msg('notes-scissors'),
+  Glue: () => msg('notes-glue'),
+  Loudness: () => msg('notes-loudness'),
+};
 const M = window.S88, A = window.S88App, C = window.S88C, E = window.S88Edits, P = window.S88Plain, { h, icon, slider, menu, choice } = P;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = () => M.song, R = () => A.U.roll, BLACK = [1, 3, 6, 8, 10];
-const I18n = () => window.S88I18n, trT = (k, fb) => I18n() ? I18n().t(k) : fb, noteTxt = n => I18n() ? I18n().noteName(n) : M.noteName(n);
+const noteTxt = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 Object.assign(P.ICONS, {
   minus: 'M5 12h14', fillwin: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   tpointer: { lines: 'M6 3l12 10h-6.500l3.500 7-2.500 1.200-3.500-7L6 18z' }, tpencil: { lines: 'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500' },
@@ -16,13 +27,20 @@ Object.assign(P.ICONS, {
 });
 // the tools, in the order of their number keys: [name, its command, the roll.tool it sets, what it does to notes, to drums]
 const TOOLS = [
-  ['Pointer', 'roll.select', 1, 'Drag a box to select. Drag notes to move them, with Alt to copy', 'Drag a box to select. Drag hits to move them, with Alt to copy'],
-  ['Pencil', 'roll.draw', 0, 'Press to add a note and drag for its length', 'Press to add a hit or take one out. Drag along the row for more'],
-  ['Brush', 'roll.brush', 3, 'Drag to paint notes on the grid', 'Drag to paint hits on any row'],
-  ['Eraser', 'roll.eraser', 4, 'Drag over notes to remove them', 'Drag over hits to remove them'],
-  ['Scissors', 'roll.scissors', 5, 'Press inside a note to cut it there', null],
-  ['Glue', 'roll.glue', 6, 'Press a note to join it to the next one', null],
-  ['Loudness', 'roll.loudness', 7, 'Drag a note up or down', 'Drag a hit up or down'],
+  ['Pointer', 'roll.select', 1,
+    () => msg('notes-pointer-help'), () => msg('notes-pointer-drums')],
+  ['Pencil', 'roll.draw', 0,
+    () => msg('notes-pencil-help'), () => msg('notes-pencil-drums')],
+  ['Brush', 'roll.brush', 3,
+    () => msg('notes-brush-help'), () => msg('notes-brush-drums')],
+  ['Eraser', 'roll.eraser', 4,
+    () => msg('notes-eraser-help'), () => msg('notes-eraser-drums')],
+  ['Scissors', 'roll.scissors', 5,
+    () => msg('notes-scissors-help'), null],
+  ['Glue', 'roll.glue', 6,
+    () => msg('notes-glue-help'), null],
+  ['Loudness', 'roll.loudness', 7,
+    () => msg('notes-loudness-help'), () => msg('notes-loudness-drums')],
 ];
 
 window.S88DawNotes = g => {
@@ -42,8 +60,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const k = k0, t = t0, tr = S().tracks[t], pi = patAt(k, t), host = !!U.host;
   /** a command, on this pattern. On a page with several open it comes to the front first */
   const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label) => { front(); return run0(id, args, merge, label); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, args || {}); if (host) { [U.k, U.t] = was; aim(); } return r; };
-  if (tr.mode === 4) return body.append(h('p', { class: 'none' }, trT('notes.playsRecordings', 'This row plays recordings, not notes.'), h('br'), g.enter && h('button', { type: 'button', class: 'pl-b', onclick: () => g.enter('room:recording') }, trT('notes.recordAndEdit', 'Record and edit'))));
-  if (pi < 0) return body.append(h('div', { class: 'none' }, nice(tr.name) + ' doesn\u2019t play in ' + secName(k) + '.', h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => g.addHere(e.currentTarget, k, t) }, icon('plus', 15), trT('notes.addNotesHere', 'Add notes here'))));
+  if (tr.mode === 4) return body.append(h('p', { class: 'none' }, msg('notes-plays-recordings'), h('br'), g.enter && h('button', { type: 'button', class: 'pl-b', onclick: () => g.enter('room:recording') }, msg('notes-record-and-edit'))));
+  if (pi < 0) return body.append(h('div', { class: 'none' }, msg('notes-doesn-t-play-in', { name: nice(tr.name), part: secName(k) }), h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => g.addHere(e.currentTarget, k, t) }, icon('plus', 15), msg('notes-add-notes-here'))));
   if (!host) aim();
   const pat = () => S().tracks[t].patterns[pi], p = pat(), drum = tr.mode === 3, beatSteps = perBar(tr) / 4,
     triple = S().meter?.num === 3 && S().meter?.den === 4, spb = beatSteps * (triple ? 3 : 4), names = drum ? padsOf(tr) : null, col = color(t), fold = R().fold | 0, tool = () => toolNow(drum), sel = () => R().selKey === t + ':' + pi ? R().sel : [];
@@ -54,15 +72,15 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, TOP = 20;
   let RH = drum ? 30 : 15, W = 600;
   // cyclic meter & microtonal tuning metadata for this track
-  const mi = I18n() && I18n().meterInfo ? I18n().meterInfo(S().meter, spb) : { unmetered: false, groups: [], accents: [], label: '' };
+  const mi = musicLabels && musicLabels.meterInfo ? musicLabels.meterInfo(S().meter, spb) : { unmetered: false, groups: [], accents: [], label: '' };
   const activeTuning = tr.tuning || S().tuning || null;
-  const microOf = n => (!drum && activeTuning && I18n() && I18n().microtonalLabel) ? I18n().microtonalLabel(n, activeTuning, S().key || 0) : null;
+  const microOf = n => (!drum && activeTuning && musicLabels && musicLabels.microtonalLabel) ? musicLabels.microtonalLabel(n, activeTuning, S().key || 0) : null;
   const hasMicro = !drum && !!microOf(61);
   // what More has to know of the editor, and the lane it puts under the notes
   const w88 = writing(), ctx = { k, t, pi, pat, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw() }, low = w88 && w88.low(ctx), LOUD = low ? low.H : 58, KW = drum ? 128 : hasMicro ? 88 : low ? 76 : 54;
   // (each is as large as its notes, with a canvas in it no larger than what is seen of it, so any zoom costs the same)
-  const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': (drum ? trT('notes.drumGrid', 'Drum grid') : trT('notes.notes', 'Notes')) + '. Number keys choose a tool. Arrows move what is selected, Delete removes it.' }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? low.name + ', a value for each cell. Drag across it to draw' : 'How loud each one is' }), heads = h('div', { class: 'neh' });
-  const roll = h('div', { class: 'roll ne', 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? trT('notes.loudness', 'Loudness') : trT('notes.loud', 'Loud')), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
+  const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': msg('notes-grid-help', { grid: (drum ? msg('notes-drum-grid') : msg('notes-notes')) }) }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? msg('notes-a-value-for-each-cell-drag', { name: low.name }) : msg('notes-how-loud-each-one-is') }), heads = h('div', { class: 'neh' });
+  const roll = h('div', { class: 'roll ne', 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? msg('notes-loudness') : msg('notes-loud')), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
   // ---- drawing
@@ -107,7 +125,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (box) { const [a, b, d, e] = box; c.fillStyle = 'rgba(28,30,33,.10)'; c.strokeStyle = '#1c1e21'; c.lineWidth = 1; c.fillRect(a, b, d - a, e - b); c.strokeRect(a + 0.5, b + 0.5, d - a, e - b); }
     const u = on2(ruler, TOP); u.fillStyle = '#eceeee'; u.fillRect(0, 0, W, TOP); u.font = '600 11px "Avenir Next", system-ui, sans-serif'; u.textBaseline = 'middle';
     if (mi.unmetered) {
-      u.fillStyle = '#5d6569'; u.fillText(mi.label || trT('meter.freeShort', 'Free'), 6, TOP / 2);
+      u.fillStyle = '#5d6569'; u.fillText(mi.label || msg('meter-free-short'), 6, TOP / 2);
     } else {
       for (let i = 0; i < grid; i += beat) { const bar = i % spb === 0; u.fillStyle = bar ? '#7d8485' : '#bcc3c3'; u.fillRect(x(i), bar ? 0 : 12, 1, TOP); if (bar || sw() * beat > 44) { u.fillStyle = bar ? '#1c1e21' : '#6a7073'; u.fillText(bar ? (i === 0 && mi.groups && mi.groups.length ? '1 \u00b7 ' + mi.label : String(i / spb + 1)) : (Math.floor(i / spb) + 1) + '.' + (i % spb / beat + 1), x(i) + 5, TOP / 2); } }
       if (mi.groups && mi.groups.length) {
@@ -139,10 +157,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
   };
 
   // ---- the rows' names: a pad plays, and its menu fills, clears or shifts its row
-  const rowMenu = (el, n) => menu(el, [{ head: names[n] }, ...[[1, 'every step'], [2, 'every 2 steps'], [beatSteps, 'every beat'], [beatSteps * 2, 'every 2 beats']].filter(([e], i, l) => e >= 1 && l.findIndex(z => z[0] === e) === i).map(([every, word]) => ({ label: 'Fill ' + word, go: () => run('drum.fill', { pad: n, every }) })), !triple && spb >= 8 && { label: 'Fill beats 2 and 4', go: () => run('drum.fill', { pad: n, every: beatSteps * 2, from: beatSteps }) }, '-',
-    { label: 'Shift a step earlier', off: !can('drum.shift', { pad: n, by: -1 }), go: () => run('drum.shift', { pad: n, by: -1 }) }, { label: 'Shift a step later', off: !can('drum.shift', { pad: n, by: 1 }), go: () => run('drum.shift', { pad: n, by: 1 }) }, '-',
-    { label: 'Select the row', go: () => { run('sel.set', { idxs: pat().notes.map((q, i) => q.n === n ? i : -1).filter(i => i >= 0) }); paint(); } }, { label: 'Clear the row', bad: true, off: !can('drum.clear', { pad: n }), go: () => run('drum.clear', { pad: n }) }], { label: names[n] });
-  heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: 'Hear it, and choose its row', onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, names[n]), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': 'Fill, shift or clear ' + names[n], onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
+  const rowMenu = (el, n) => menu(el, [{ head: names[n] }, ...[[1, 'every step'], [2, 'every 2 steps'], [beatSteps, 'every beat'], [beatSteps * 2, 'every 2 beats']].filter(([e], i, l) => e >= 1 && l.findIndex(z => z[0] === e) === i).map(([every, word]) => ({ label: msg('notes-fill', { word }), go: () => run('drum.fill', { pad: n, every }) })), !triple && spb >= 8 && { label: msg('notes-fill-beats-2-and-4'), go: () => run('drum.fill', { pad: n, every: beatSteps * 2, from: beatSteps }) }, '-',
+    { label: msg('notes-shift-a-step-earlier'), off: !can('drum.shift', { pad: n, by: -1 }), go: () => run('drum.shift', { pad: n, by: -1 }) }, { label: msg('notes-shift-a-step-later'), off: !can('drum.shift', { pad: n, by: 1 }), go: () => run('drum.shift', { pad: n, by: 1 }) }, '-',
+    { label: msg('notes-select-the-row'), go: () => { run('sel.set', { idxs: pat().notes.map((q, i) => q.n === n ? i : -1).filter(i => i >= 0) }); paint(); } }, { label: msg('notes-clear-the-row'), bad: true, off: !can('drum.clear', { pad: n }), go: () => run('drum.clear', { pad: n }) }], { label: names[n] });
+  heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: msg('notes-hear-it-and-choose-its-row'), onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, names[n]), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': msg('notes-fill-shift-or-clear', { value: names[n] }), onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
     : (() => { const ml = microOf(n), lbl = ml ? ml.label : noteTxt(n), isBlack = !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n), onpointerdown: () => heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
 
   // ---- pressing
@@ -181,7 +199,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   cv.addEventListener('pointerdown', onNotes);
   cv.addEventListener('dblclick', ev => { const w = where(ev), i = hit(w), z = tool(); if (z === 1 && i < 0) { const j = put(w.s, w.n, U.len || 2); if (j >= 0) { run('sel.set', { idxs: [j] }); hear(w.n); } } else if (i >= 0 && (z === 1 || (z === 0 && !drum)) && performance.now() - born > 700) run('notes.erase', { idxs: [i] }); });
   cv.addEventListener('contextmenu', ev => { ev.preventDefault(); const w = where(ev), i = hit(w); if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] }); draw(); const it = (label, id, note, bad) => ({ label, note, bad, off: !can(id), go: () => { run(id); paint(); } });
-    menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus: () => cv.focus() }, [it('Cut', 'sel.cut', '\u2318X'), it('Copy', 'sel.copy', '\u2318C'), it('Paste', 'sel.paste', '\u2318V'), it('Duplicate', 'sel.dup', '\u2318D'), '-', it('Select all', 'sel.all', '\u2318A'), it('Quantise', 'sel.quantize'), it('Reverse', 'sel.reverse'), !drum && it('Split in two', 'sel.split'), !drum && it('Join', 'sel.join'), '-', it('Delete', 'sel.delete', '\u232b', true)], { label: 'Notes' }); });
+    menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus: () => cv.focus() }, [it(msg('notes-cut'), 'sel.cut', '\u2318X'), it(msg('notes-copy'), 'sel.copy', '\u2318C'), it(msg('notes-paste'), 'sel.paste', '\u2318V'), it(msg('notes-duplicate'), 'sel.dup', '\u2318D'), '-', it(msg('notes-select-all'), 'sel.all', '\u2318A'), it(msg('notes-quantise'), 'sel.quantize'), it(msg('notes-reverse'), 'sel.reverse'), !drum && it(msg('notes-split-in-two'), 'sel.split'), !drum && it(msg('notes-join'), 'sel.join'), '-', it(msg('notes-delete'), 'sel.delete', '\u232b', true)], { label: msg('notes-notes') }); });
   if (host) cv.addEventListener('keydown', ev => { front(); if (keys(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
   // the loudness lane: drag across it to draw; it changes what is selected, else the row in front or every note there
   const onLoud = ev => { if (ev.button) return; ev.preventDefault(); if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
@@ -206,19 +224,19 @@ function notes(body, k0 = U.k, t0 = U.t) {
   roll.addEventListener('touchmove', ev => { if (!ev.cancelable) return; if (off) return ev.preventDefault(); if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev); roll.scrollLeft -= m[0] - two[0]; roll.scrollTop -= m[1] - two[1]; two = m; }, { passive: false });
 
   // ---- the toolbar, and what is chosen
-  const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[1], grids = [[spb, trT('notes.bar', 'Bar')], [beatSteps, trT('notes.beat', 'Beat')], [beatSteps / 2, trT('notes.halfBeat', 'Half beat')], [1, trT('notes.step', 'Step')], [0, trT('notes.off', 'Off')]].filter(([v], i, l) => (v >= 1 || !v) && l.findIndex(z => z[0] === v) === i);
-  const bar = h('div', { class: 'nebar' }, h('div', { class: 'pl-seg', role: 'group', 'aria-label': trT('notes.tools', 'Tools') }, T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': trT('notes.' + x[0].toLowerCase(), x[0]), title: trT('notes.' + x[0].toLowerCase(), x[0]) + ' (' + x[5] + '). ' + x[drum ? 4 : 3], onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))), h('span', { class: 'netip' }, h('b', null, trT('notes.' + now[0].toLowerCase(), now[0])), ' ', now[drum ? 4 : 3]), h('span', { class: 'sp' }),
-    h('label', null, trT('notes.snap', 'Snap'), h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': trT('notes.snap', 'Snap'), onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: v === snap() }, w)))),
-    h('label', null, trT('notes.rows', 'Rows'), h('select', { class: 'pl-pick', 'data-k': 'fold', 'aria-label': trT('notes.rows', 'Rows'), onchange: e => { run('roll.fold', { value: [0, 1, 3].filter(v => v !== 1 || !drum)[e.target.selectedIndex] }); paint(); } }, (drum ? [[0, trT('notes.all', 'All')], [3, trT('notes.inUse', 'In use')]] : [[0, trT('notes.all', 'All')], [1, trT('notes.inKey', 'In the key')], [3, trT('notes.inUse', 'In use')]]).map(([v, w]) => h('option', { selected: v === fold }, w)))),
-    h('div', { class: 'pl-seg', role: 'group', 'aria-label': trT('notes.zoom', 'Zoom') }, [['minus', 'Zoom out', trT('notes.zoomOut', 'Zoom out'), { axis: 'both', d: -1 }], ['plus', 'Zoom in', trT('notes.zoomIn', 'Zoom in'), { axis: 'both', d: 1 }]].map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: 'The size it was at first', disabled: !zoomed().some(Boolean), onclick: () => { run('roll.zoom', { axis: 'both', to: 0 }); paint(); } }, trT('notes.fit', 'Fit'))),
-    U.docked && g.settle && h('button', { type: 'button', class: 'pl-b', 'data-k': 'fillwin', 'aria-label': trT('notes.fillWindow', 'Fill the window with the notes'), title: trT('notes.fillWindow', 'Fill the window with the notes'), onclick: () => g.settle('t' + t + '.p' + k) }, icon('fillwin', 16)),
-    choice(trT('notes.patternLength', 'Pattern length'), [1, 2, 4].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), p.len / spb, n => run('pattern.len', { value: n * spb })), h('button', { type: 'button', class: 'pl-b', 'data-k': 'double', disabled: !can('pattern.double'), title: 'Twice as long, with the notes again in the second half', onclick: () => run('pattern.double') }, trT('notes.double', 'Double')), w88 && w88.bar(ctx, tr.mode === 0 && now[0] === 'Pencil'));
+  const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[1], grids = [[spb, msg('notes-bar')], [beatSteps, msg('notes-beat')], [beatSteps / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 1 || !v) && l.findIndex(z => z[0] === v) === i);
+  const bar = h('div', { class: 'nebar' }, h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('notes-tools') }, T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': toolName[x[0]](), title: msg('notes-tool-tip', { tool: toolName[x[0]](), key: x[5], tip: x[drum ? 4 : 3]() }), onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))), h('span', { class: 'netip' }, h('b', null, toolName[now[0]]()), ' ', now[drum ? 4 : 3]()), h('span', { class: 'sp' }),
+    h('label', null, msg('notes-snap'), h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': msg('notes-snap'), onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: v === snap() }, w)))),
+    h('label', null, msg('notes-rows'), h('select', { class: 'pl-pick', 'data-k': 'fold', 'aria-label': msg('notes-rows'), onchange: e => { run('roll.fold', { value: [0, 1, 3].filter(v => v !== 1 || !drum)[e.target.selectedIndex] }); paint(); } }, (drum ? [[0, msg('notes-all')], [3, msg('notes-in-use')]] : [[0, msg('notes-all')], [1, msg('notes-in-key')], [3, msg('notes-in-use')]]).map(([v, w]) => h('option', { selected: v === fold }, w)))),
+    h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('notes-zoom') }, [['minus', 'Zoom out', msg('notes-zoom-out'), { axis: 'both', d: -1 }], ['plus', 'Zoom in', msg('notes-zoom-in'), { axis: 'both', d: 1 }]].map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-the-size-it-was-at-first'), disabled: !zoomed().some(Boolean), onclick: () => { run('roll.zoom', { axis: 'both', to: 0 }); paint(); } }, msg('notes-fit'))),
+    U.docked && g.settle && h('button', { type: 'button', class: 'pl-b', 'data-k': 'fillwin', 'aria-label': msg('notes-fill-window'), title: msg('notes-fill-window'), onclick: () => g.settle('t' + t + '.p' + k) }, icon('fillwin', 16)),
+    choice(msg('notes-pattern-length'), [1, 2, 4].map(n => [n, msg('notes-pattern-bars', { count: n })]), p.len / spb, n => run('pattern.len', { value: n * spb })), h('button', { type: 'button', class: 'pl-b', 'data-k': 'double', disabled: !can('pattern.double'), title: msg('notes-twice-as-long-with-the-notes'), onclick: () => run('pattern.double') }, msg('notes-double')), w88 && w88.bar(ctx, tr.mode === 0 && now[0] === 'Pencil'));
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]], uses = S().sections.filter((_, q) => patAt(q, t) === pi).length;
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
-  const side = h('div', { class: 'side' }, one ? [h('b', null, picked.length > 1 ? picked.length + (drum ? ' hits' : ' notes') : drum ? names[one.n] : (microOf(one.n) ? microOf(one.n).label : noteTxt(one.n))), h('div', null, all(trT('notes.loudness', 'Loudness'), 'v', { min: 1, max: 127 })), h('div', null, all(trT('notes.chance', 'Chance'), 'p', { about: 'How often it plays' })), h('div', null, all(trT('notes.repeats', 'Repeats'), 'r', { min: 1, max: 8 })), h('div', { class: 'two' }, b(trT('notes.duplicate', 'Duplicate'), 'sel.dup'), b(trT('notes.remove', 'Remove'), 'sel.delete'))]
-    : [uses > 1 && [h('button', { type: 'button', class: 'pl-b', onclick: () => { run('cell.copyNotes', { k, t }); say('Only ' + secName(k) + ' changes now'); paint(); } }, trT('notes.makeDifferent', 'Make this one different')), h('p', null, 'These notes play in ' + uses + ' places. A change here changes them all.')],
-      drum && [h('b', null, names[U.pad]), h('label', null, trT('notes.hitEvery', 'A hit every')), h('div', { class: 'two' }, b(trT('notes.beat', 'Beat'), 'drum.fill', { pad: U.pad, every: Math.max(1, beatSteps) }), b('2 steps', 'drum.fill', { pad: U.pad, every: 2 }), b(trT('notes.step', 'Step'), 'drum.fill', { pad: U.pad, every: 1 }), b(trT('notes.clearRow', 'Clear'), 'drum.clear', { pad: U.pad })), h('label', null, trT('notes.shiftRow', 'Shift the row')), h('div', { class: 'two' }, b(trT('notes.earlier', 'Earlier'), 'drum.shift', { pad: U.pad, by: -1 }), b(trT('notes.later', 'Later'), 'drum.shift', { pad: U.pad, by: 1 }))],
-      !drum && !p.notes.length && h('p', null, trT('notes.pressToAdd', 'Press anywhere to add a note.'))]);
+  const side = h('div', { class: 'side' }, one ? [h('b', null, picked.length > 1 ? picked.length + (drum ? ' hits' : ' notes') : drum ? names[one.n] : (microOf(one.n) ? microOf(one.n).label : noteTxt(one.n))), h('div', null, all(msg('notes-loudness'), 'v', { min: 1, max: 127 })), h('div', null, all(msg('notes-chance'), 'p', { about: msg('notes-how-often-it-plays') })), h('div', null, all(msg('notes-repeats'), 'r', { min: 1, max: 8 })), h('div', { class: 'two' }, b(msg('notes-duplicate'), 'sel.dup'), b(msg('notes-remove'), 'sel.delete'))]
+    : [uses > 1 && [h('button', { type: 'button', class: 'pl-b', onclick: () => { run('cell.copyNotes', { k, t }); say(msg('notes-only-changes-now', { part: secName(k) })); paint(); } }, msg('notes-make-different')), h('p', null, msg('notes-these-notes-play-in-places-a', { count: uses }))],
+      drum && [h('b', null, names[U.pad]), h('label', null, msg('notes-hit-every')), h('div', { class: 'two' }, b(msg('notes-beat'), 'drum.fill', { pad: U.pad, every: Math.max(1, beatSteps) }), b('2 steps', 'drum.fill', { pad: U.pad, every: 2 }), b(msg('notes-step'), 'drum.fill', { pad: U.pad, every: 1 }), b(msg('notes-clear-row'), 'drum.clear', { pad: U.pad })), h('label', null, msg('notes-shift-row')), h('div', { class: 'two' }, b(msg('notes-earlier'), 'drum.shift', { pad: U.pad, by: -1 }), b(msg('notes-later'), 'drum.shift', { pad: U.pad, by: 1 }))],
+      !drum && !p.notes.length && h('p', null, msg('notes-press-to-add'))]);
   body.append(bar, h('div', { class: 'nemid' }, roll, w88 && w88.panel(ctx) || side)); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
