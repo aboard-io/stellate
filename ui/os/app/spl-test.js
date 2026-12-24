@@ -65,8 +65,16 @@
       throw x;
     }));
   };
-  /** a second let go by, so that nothing of the sound before is left and the tempo has stopped gliding @param {any} e */
-  const settle = e => { for (let i = 0; i * BLOCK < RATE; ++i) e.process(BLOCK); };
+  /** a second let go by, so that the tempo has stopped gliding, and then what is left of the sound before, a long hall's
+   * tail, until a quarter of a second is silent (or 20 seconds: a drone that never ends) @param {any} e */
+  const settle = e => {
+    const second = Math.ceil(RATE / BLOCK), blocks = second * 20;
+    for (let i = 0, still = 0; i < blocks && (i < second || still < second / 4); ++i) {
+      const [l, r] = e.process(BLOCK);
+      still = l.some(heard) || r.some(heard) ? 0 : still + 1;
+    }
+  };
+  const heard = (/** @type {number} */ x) => Math.abs(x) > 1e-4;
   /** the song with only these notes on the part in front @param {any} song @param {any[]} notes @param {number} t @param {number} steps */
   const only = (song, notes, t, steps) => {
     const k = A.patternIndex(t);
