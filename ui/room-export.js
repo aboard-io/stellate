@@ -74,15 +74,15 @@ window.S88Rooms.made.export = async (el, g) => {
     const { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, 'Making the sound') }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
     const au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await blob.arrayBuffer()), L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L, block = 48000 / FPS, n = Math.ceil(au.length / block), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto' }); if (enc.why) throw new Error(enc.why);
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
-    const v = g.X.film, t1 = performance.now() + v.ahead; let q = 0, now = t1, missing = false;
-    const draw = (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); now = t1 + k * 1000 / FPS; VE.renderFrame(proj, { nowMs: now, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, bar), audio: { cv: window.S88NewSchool.clock(song, bar), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv, null); };
+    const v = g.X.film, clock = x => barSecs(song, x); let q = 0, missing = false;
+    const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, bar), audio: { cv: window.S88NewSchool.clock(song, bar), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
     v.on = true; // (the pictures have one clock. It is the film's until the film is done, so the drawer's stage waits)
     try {
       for (let i = 0; (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, 'Loading the pictures'); await wait(100); }
       for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const bar = Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 4); const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
-        draw(k, bar, l, r); enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, 'Drawing the video'); }
+        await draw(k, bar, l, r); enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, 'Drawing the video'); }
       const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext, file = new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, out.bytes, out.mime); return { name, blob: file, frames: n, missing };
-    } finally { v.on = false; v.ahead = Math.max(0, now - performance.now()); enc.close(); }
+    } finally { v.on = false; enc.close(); }
   }
   const ready = () => !!(window.S88Video && window.S88VideoEngine && window.S88NewSchool && (() => { try { return window.S88Video.project().scenes.length; } catch (e) { return 0; } })()), barSecs = (s, bar) => { const m = M.tempoMap(s); return m ? bar >= all() ? m.secs : m.at(bar * 16) : bar * 240 / (s.bpm || 120); };
 

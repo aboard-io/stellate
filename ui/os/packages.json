@@ -346,6 +346,7 @@
     "karaoke.js",
     "vid.js",
     "film.js",
+    "film-cut.js",
     "render.js",
     "raster.js",
     "icon-editor.js",
@@ -425,7 +426,9 @@
    "about": "The VSE-88 video chip's interface: every call to the chip by name, in plain values, over a backend (its WebAssembly module here, a port's own elsewhere).",
    "exports": [
     "S88Vse",
-    "S88PixShader"
+    "S88PixShader",
+    "S88Mp4",
+    "S88Footage"
    ],
    "uses": [
     "engine",
@@ -439,6 +442,8 @@
    "files": [
     "vse.js",
     "pix-shader.js",
+    "mp4.js",
+    "footage.js",
     "driver.js"
    ]
   },

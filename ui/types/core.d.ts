@@ -961,6 +961,10 @@ declare var S88SplFmt: { format(src: string): string };
 declare var S88MicroWasm: { canCompile(prog: any): boolean; emit(prog: any, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: any, o?: { srate?: number, simd?: boolean }): any; SUPPORTED_OPS: string[] };
 /** a picture program as a GPU shader (ui/os/video/pix-shader.js) */
 declare var S88PixShader: Record<string, any>;
+/** an MP4's tables (ui/os/video/mp4.js) */
+declare var S88Mp4: any;
+/** films' pictures by their time (ui/os/video/footage.js) */
+declare var S88Footage: any;
 /** a genre as SPL (ui/genre-spl.js): a map says a genre in words, a whole map everything its parent gives it too */
 type GenreMap = Record<string, any>;
 interface S88GenreSplApi {

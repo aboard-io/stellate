@@ -72,7 +72,14 @@ interface S88AppApi {
     bind<X extends object = {}>(id: string, args: CommandArgs, extra?: X): CommandBinding & X; CHCOL: string[];
   }; // (vid.js)
   /** the film of the song (film.js): whether it follows the music, a thing one place forward or back, and a scene as the song has it */
-  film: { linked(s: Song): boolean; order(shot: any, id: any, dir: number): boolean; shotAt(s: Song, i: number): any };
+  film: {
+    linked(s: Song): boolean; order(shot: any, id: any, dir: number): boolean; shotAt(s: Song, i: number | CommandArgs): any;
+    /** for the commands that cut it (film-cut.js) */
+    placeOf(shot: any, id: any): number; inScene(c: CommandCtx, a: CommandArgs, fn: (list: any[], at: number) => any): Op[];
+    hasThing(c: CommandCtx, a: CommandArgs): boolean; beatsOf(s: Song, a: CommandArgs): number; thing: any;
+    fresh(shots: any[], letter: string): () => string; shots(s: Song, a: CommandArgs): any[];
+    [cut: string]: any;
+  };
   /** track.eq's defaults, 0..127 each */
   EQ_DEF: ReturnType<S88Model['EQ_DEFAULTS']>; // (perform.js)
   PERF: PerfDef[]; // (perform.js)

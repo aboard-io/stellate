@@ -27,45 +27,54 @@ const LOOK_MODES = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'];
 const CLIP_LOOKS = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
 const LYRIC_STYLES = ['KARAOKE', 'MTV', 'SUBTITLE', 'BIG', 'CRAWL'];
 
-// (two clips' files as older songs name them)
+// (two clips as older songs name them)
 // real-names: off
-const CLIP_WAS = { 'futurama.png': 'tomorrow.png', 'chevrolet.png': 'sedan.png' };
+const CLIP_WAS = { futurama: 'tomorrow', chevrolet: 'sedan' };
 // real-names: on
 const BUILTIN_CLIPS = [
-  { id: 'cat', name: 'CAT', file: 'cat.png', fps: 12 },
-  { id: 'bert', name: 'THE TURTLE', file: 'bert.png', fps: 12 },
-  { id: 'devils', name: "EAT AT THE DEVIL'S", file: 'devils.png', fps: 12 },
-  { id: 'tomorrow', name: 'TOMORROW CITY', file: 'tomorrow.png', fps: 12 },
-  { id: 'tvad', name: 'TV COMMERCIAL', file: 'tvad.png', fps: 12 },
-  { id: 'singalong', name: 'SING-ALONG', file: 'singalong.png', fps: 12 },
-  { id: 'dancer', name: 'DANCER', file: 'dancer.png', fps: 12 },
-  { id: 'gears', name: 'GEARS', file: 'gears.png', fps: 12 },
-  { id: 'balance', name: 'BALANCE WHEEL', file: 'balance.png', fps: 12 },
-  { id: 'phone', name: 'PUSH-BUTTON PHONE', file: 'phone.png', fps: 12 },
-  { id: 'sedan', name: 'SEDAN 1955', file: 'sedan.png', fps: 12 },
-  { id: 'openroad', name: 'OPEN ROAD', file: 'openroad.png', fps: 12 },
-  { id: 'splash', name: 'SPLASH', file: 'splash.png', fps: 12 },
-  { id: 'marketst', name: 'MARKET STREET 1906', file: 'marketst.png', fps: 12 },
-  { id: 'goldengate', name: 'GOLDEN GATE', file: 'goldengate.png', fps: 12 },
-  { id: 'citydrive', name: 'CITY DRIVE', file: 'citydrive.png', fps: 12 },
-  { id: 'citynight', name: 'CITY AT NIGHT', file: 'citynight.png', fps: 12 },
-  { id: 'f-road', name: 'ROAD AT NIGHT', file: 'f-road.png', fps: 12 },
-  { id: 'f-pool', name: 'POOL', file: 'f-pool.png', fps: 12 },
-  { id: 'f-fire', name: 'FIREPLACE', file: 'f-fire.png', fps: 12 },
-  { id: 'f-rain', name: 'RAIN ON GLASS', file: 'f-rain.png', fps: 12 },
-  { id: 'f-clock', name: 'CLOCK', file: 'f-clock.png', fps: 12 },
-  { id: 'f-weather', name: 'WEATHER MAP', file: 'f-weather.png', fps: 12 },
-  { id: 'f-ident', name: 'STATION IDENT', file: 'f-ident.png', fps: 12 },
-  { id: 'f-flag', name: 'FLAG', file: 'f-flag.png', fps: 12 },
-  { id: 'f-countdown', name: 'COUNTDOWN', file: 'f-countdown.png', fps: 12 },
+  { id: 'cat', name: 'CAT', file: 'cat' },
+  { id: 'bert', name: 'THE TURTLE', file: 'bert' },
+  { id: 'devils', name: "EAT AT THE DEVIL'S", file: 'devils' },
+  { id: 'tomorrow', name: 'TOMORROW CITY', file: 'tomorrow' },
+  { id: 'tvad', name: 'TV COMMERCIAL', file: 'tvad' },
+  { id: 'singalong', name: 'SING-ALONG', file: 'singalong' },
+  { id: 'dancer', name: 'DANCER', file: 'dancer' },
+  { id: 'gears', name: 'GEARS', file: 'gears' },
+  { id: 'balance', name: 'BALANCE WHEEL', file: 'balance' },
+  { id: 'phone', name: 'PUSH-BUTTON PHONE', file: 'phone' },
+  { id: 'sedan', name: 'SEDAN 1955', file: 'sedan' },
+  { id: 'openroad', name: 'OPEN ROAD', file: 'openroad' },
+  { id: 'splash', name: 'SPLASH', file: 'splash' },
+  { id: 'marketst', name: 'MARKET STREET 1906', file: 'marketst' },
+  { id: 'goldengate', name: 'GOLDEN GATE', file: 'goldengate' },
+  { id: 'citydrive', name: 'CITY DRIVE', file: 'citydrive' },
+  { id: 'citynight', name: 'CITY AT NIGHT', file: 'citynight' },
+  { id: 'f-road', name: 'ROAD AT NIGHT', file: 'f-road' },
+  { id: 'f-pool', name: 'POOL', file: 'f-pool' },
+  { id: 'f-fire', name: 'FIREPLACE', file: 'f-fire' },
+  { id: 'f-rain', name: 'RAIN ON GLASS', file: 'f-rain' },
+  { id: 'f-clock', name: 'CLOCK', file: 'f-clock' },
+  { id: 'f-weather', name: 'WEATHER MAP', file: 'f-weather' },
+  { id: 'f-ident', name: 'STATION IDENT', file: 'f-ident' },
+  { id: 'f-flag', name: 'FLAG', file: 'f-flag' },
+  { id: 'f-countdown', name: 'COUNTDOWN', file: 'f-countdown' },
 ];
 
 const faults = ['ROW TEAR','BLOCK HOLD','SIGNAL SMEAR'];
+// the changes a codec makes: what each is to the breaker (ui/video-glitch.js). MOSH moves the one picture by the other
+const CODEC = { 'JPEG': 'JPEG', 'JPEG TABLES': 'TABLES', 'JPEG FLOOD': 'FLOOD', 'JPEG TEAR': 'TEAR', 'MOSH': 'MOSH' };
+/** changes made here before the graphics card has the picture */
+const made = mode => faults.includes(mode) || mode in CODEC;
 const TRANS_MODES = [
   { id: 'CUT', label: 'CUT', icon: '┃', cat: 'Cut' },
   { id: 'CROSSFADE', label: 'CROSSFADE', icon: '◐', cat: 'Fade' },
   { id: 'DIP BLACK', label: 'DIP BLACK', icon: '●', cat: 'Fade' },
   { id: 'DIP WHITE', label: 'DIP WHITE', icon: '○', cat: 'Fade' },
+  { id: 'JPEG', label: 'JPEG COLLAPSE', icon: '▚', cat: 'Codec' },
+  { id: 'JPEG TABLES', label: 'TABLE SWAP', icon: '▦', cat: 'Codec' },
+  { id: 'JPEG FLOOD', label: 'COLOUR FLOOD', icon: '▤', cat: 'Codec' },
+  { id: 'JPEG TEAR', label: 'RESTART TEAR', icon: '▞', cat: 'Codec' },
+  { id: 'MOSH', label: 'MOTION THEFT', icon: '▓', cat: 'Codec' },
   { id: 'WIPE L', label: 'WIPE L', icon: '◧', cat: 'Wipe' },
   { id: 'WIPE R', label: 'WIPE R', icon: '◨', cat: 'Wipe' },
   { id: 'WIPE U', label: 'WIPE U', icon: '⬒', cat: 'Wipe' },
@@ -204,13 +213,19 @@ function makeObject(kind, layerIdx, overrides) {
     font: 'WIDE',
     look: 'CHROME',
     photo: 'city-at-night.png',
-    clip: 'cat.png',
-    clipFps: 12,
-    clipRev: false,
-    clipPing: false,
-    clipBeat: false,
+    clip: 'cat',
+    from: 0,
+    to: 0,
+    rate: 1,
+    rev: false,
+    loop: 'LOOP',
+    fit: 0,
     clipLook: 'RAW',
-    clipUrl: '',
+    at: 0,
+    len: 0,
+    keys: [],
+    fx: [],
+    grade: null,
     solid: 'CREATURES/DUCK',
     solidFolder: 'CREATURES',
     solidPacked: '',
@@ -334,7 +349,7 @@ function createDefaultProject() {
     color: '#0e7490',
     trans: { mode: 'CUT', beats: 1, soft: 0, border: 0, bcol: '#55ddff', angle: 0, rev: false },
     objects: [
-      makeObject('CLIP', 3, { name: 'THE TURTLE', clip: 'bert.png', clipLook: 'TINT', color: '#38bdf8', clipFps: 12, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 78 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 112, opacity: 88 } }),
+      makeObject('CLIP', 3, { name: 'THE TURTLE', clip: 'bert', clipLook: 'TINT', color: '#38bdf8', start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 78 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 112, opacity: 88 } }),
       makeObject('VSE', 2, { name: 'Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
       makeObject('SOLID3D', 1, { name: 'DUCK', solid: 'CREATURES/DUCK', color: '#ffbb22', style: 'FILL', spin: 52, react: 'SCALE', start: { x: 50, y: 46, w: 42, h: 42, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 50, y: 44, w: 42, h: 42, scale: 112, rx: 22, ry: 220, opacity: 100 } }),
       makeObject('TEXT', 0, { name: 'Title Card', text: 'STELLATE 88', font: 'WIDE', look: 'CHROME', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 92, opacity: 30 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
@@ -349,7 +364,7 @@ function createDefaultProject() {
     trans: { mode: 'STAR', beats: 2, soft: 18, border: 4, bcol: '#ff44aa', angle: 35, rev: false },
     objects: [
       makeObject('VSE', 3, { name: 'Road grid', gen: 'GRID', speed: 80, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
-      makeObject('CLIP', 2, { name: 'CAT TV', clip: 'cat.png', clipLook: 'VHS', clipFps: 14, blend: 'SCREEN', start: { x: 74, y: 34, w: 40, h: 40, scale: 100, rot: -6, opacity: 86 }, end: { x: 72, y: 38, w: 40, h: 40, scale: 112, rot: 4, opacity: 92 } }),
+      makeObject('CLIP', 2, { name: 'CAT TV', clip: 'cat', clipLook: 'VHS', blend: 'SCREEN', start: { x: 74, y: 34, w: 40, h: 40, scale: 100, rot: -6, opacity: 86 }, end: { x: 72, y: 38, w: 40, h: 40, scale: 112, rot: 4, opacity: 92 } }),
       makeObject('SOLID3D', 1, { name: 'TEAPOT', solid: 'PRIMITIVES/TEAPOT', color: '#55ddff', style: 'WIRE', spin: 72, react: 'SCALE', start: { x: 38, y: 48, w: 44, h: 44, scale: 88, rx: 18, ry: 0, opacity: 100 }, end: { x: 40, y: 46, w: 44, h: 44, scale: 114, rx: 28, ry: 240, opacity: 100 } }),
       makeObject('TEXT', 0, { name: 'Drop Header', text: 'CHANNEL 88 LIVE', font: 'TECH', look: 'NEON', color: '#ffbb22', wipeIn: 'LEFT', fadeIn: 0.5, start: { x: 50, y: 16, w: 80, h: 16, scale: 96, opacity: 95 }, end: { x: 50, y: 16, w: 80, h: 16, scale: 104, opacity: 100 } }),
     ],
@@ -362,7 +377,7 @@ function createDefaultProject() {
     color: '#0f766e',
     trans: { mode: 'SPIRAL', beats: 3, soft: 30, border: 3, bcol: '#99ff66', angle: 25, rev: false },
     objects: [
-      makeObject('CLIP', 3, { name: 'TOMORROW CITY', clip: 'tomorrow.png', clipLook: 'DUOTONE', color: '#38bdf8', clipFps: 10, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 116, opacity: 92 } }),
+      makeObject('CLIP', 3, { name: 'TOMORROW CITY', clip: 'tomorrow', clipLook: 'DUOTONE', color: '#38bdf8', start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 116, opacity: 92 } }),
       makeObject('SOLID3D', 1, { name: 'PINEAPPLE', solid: 'FOOD/PINEAPPLE', color: '#99ff66', style: 'FILL', spin: -48, react: 'SCALE', start: { x: 50, y: 46, w: 38, h: 38, scale: 90, rx: 12, ry: 0, opacity: 100 }, end: { x: 50, y: 46, w: 38, h: 38, scale: 108, rx: 24, ry: -200, opacity: 100 } }),
       makeObject('WAVE', 2, { name: 'Live Scope', color: '#ffbb22', style: 'NEON', start: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 }, end: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 } }),
       makeObject('TEXT', 0, { name: 'Horizon Text', text: 'PLEASE STAND BY', font: 'ROUND', look: 'SOLID', color: '#55ddff', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 86, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 84, w: 80, h: 16, scale: 100, opacity: 100 } }),
@@ -421,6 +436,7 @@ function normalizeProject(raw) {
         angle: clamp(Number(t.angle != null ? t.angle : 35), 0, 360),
         rev: !!t.rev,
         amount: clamp(Number(t.amount ?? 1), 0, 1),
+        seed: Math.max(1, Math.round(Number(t.seed) || 1)),
       },
       layers,
       objects,
@@ -429,6 +445,9 @@ function normalizeProject(raw) {
   return { v: 1, master, scenes };
 }
 
+const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
+/** a clip's name without the file's ending older songs gave it */
+const plainClip = c => (c.startsWith('own:') ? c : c.replace(/\.(png|mp4)$/, ''));
 function normalizeObject(o) {
   const kind = OBJ_KINDS.some(k => k.id === (o && o.kind)) ? o.kind : 'BOX';
   const def = makeObject(kind, o && o.layer);
@@ -448,13 +467,26 @@ function normalizeObject(o) {
   res.font = FONT_MODES.includes(res.font) ? res.font : 'WIDE';
   res.look = LOOK_MODES.includes(res.look) ? res.look : 'CHROME';
   res.gen = VSE_GENS.includes(res.gen) ? res.gen : 'GLOBE';
-  res.clip = typeof res.clip === 'string' && res.clip ? (CLIP_WAS[res.clip] || res.clip) : 'cat.png';
-  res.clipFps = clamp(Number(res.clipFps != null ? res.clipFps : 12), 2, 30);
-  res.clipRev = !!res.clipRev;
-  res.clipPing = !!res.clipPing;
-  res.clipBeat = !!res.clipBeat;
+  res.clip = typeof res.clip === 'string' && res.clip ? (CLIP_WAS[plainClip(res.clip)] || plainClip(res.clip)) : 'cat';
+  // (songs kept before the clips were films: 12 pictures a second was their own speed)
+  if (o && o.rate == null && o.clipFps) res.rate = o.clipFps / 12;
+  if (o && o.rev == null && o.clipRev) res.rev = true;
+  if (o && o.loop == null && o.clipPing) res.loop = 'PING';
+  if (o && o.fit == null && o.clipBeat) res.fit = 16;
+  for (const k of ['clipFps', 'clipRev', 'clipPing', 'clipBeat', 'clipUrl']) delete res[k];
+  res.from = Math.max(0, Number(res.from) || 0);
+  res.to = Math.max(0, Number(res.to) || 0);
+  res.rate = clamp(Number(res.rate) || 1, 0.125, 8);
+  res.rev = !!res.rev;
+  res.loop = LOOPS.includes(res.loop) ? res.loop : 'LOOP';
+  res.fit = clamp(Number(res.fit) || 0, 0, 256);
+  res.at = Math.max(0, Number(res.at) || 0);
+  res.len = Math.max(0, Number(res.len) || 0);
+  res.skip = Number(res.skip) || 0;
+  res.skipB = Number(res.skipB) || 0;
+  res.keys = (Array.isArray(res.keys) ? res.keys : []).filter(k => k && Number.isFinite(k.at)).sort((a, b) => a.at - b.at).slice(0, 128);
+  res.fx = (Array.isArray(res.fx) ? res.fx : []).filter(f => f && f.type).slice(0, 4);
   res.clipLook = CLIP_LOOKS.includes(res.clipLook) ? res.clipLook : 'RAW';
-  res.clipUrl = typeof res.clipUrl === 'string' ? res.clipUrl : '';
   res.solid = typeof res.solid === 'string' && res.solid ? res.solid : 'CREATURES/DUCK';
   res.solidFolder = typeof res.solidFolder === 'string' && res.solidFolder ? res.solidFolder : (res.solid.split('/')[0] || 'CREATURES');
   res.solidPacked = typeof res.solidPacked === 'string' ? res.solidPacked : '';
@@ -535,8 +567,10 @@ const rt = {
   vseOff: null, vseImg: null, vseLastGen: '', vseLastSpd: -1, vseLastTick: 0,
   rampCache: new Map(),
   photoCache: new Map(),
-  clipCache: new Map(),
-  videoElCache: new Map(),
+  q: 1, // (how many of a buffer's pixels there are to one of the stage's 384 x 216)
+  low: null, // the pictures the breaker is given, 640 x 360 whatever the stage's size
+  fx: null,
+  missing: null, // (an export: the pictures it has to wait for)
   meshCache: new Map(),
   timeSec: 0,
   lastNow: 0,
@@ -550,11 +584,16 @@ function ensureCanvas(w, h) {
   return c;
 }
 
-function ensureBuffers() {
-  if (!rt.bufA) { rt.bufA = ensureCanvas(W, H); rt.ctxA = rt.bufA && rt.bufA.getContext('2d'); }
-  if (!rt.bufB) { rt.bufB = ensureCanvas(W, H); rt.ctxB = rt.bufB && rt.bufB.getContext('2d'); }
-  if (!rt.bufM) { rt.bufM = ensureCanvas(W, H); rt.ctxM = rt.bufM && rt.bufM.getContext('2d'); }
-  if (!rt.bufT) { rt.bufT = ensureCanvas(W, H); rt.ctxT = rt.bufT && rt.bufT.getContext('2d'); }
+/** the stage's buffers, at q pixels to one of its own. All that is drawn on them is in the stage's 384 x 216 */
+function ensureBuffers(q = rt.q) {
+  for (const k of ['A', 'B', 'M', 'T']) {
+    let c = rt['buf' + k];
+    if (c && rt.q === q) continue;
+    c = rt['buf' + k] = ensureCanvas(Math.round(W * q), Math.round(H * q));
+    const g = rt['ctx' + k] = c && c.getContext('2d');
+    if (g) g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+  }
+  rt.q = q;
   if (!rt.maskCvs) {
     rt.maskCvs = ensureCanvas(MW, MH);
     rt.maskCtx = rt.maskCvs && rt.maskCvs.getContext('2d');
@@ -574,32 +613,6 @@ function getPhoto(src) {
   img.src = src.startsWith('data:') ? src : ('photos/' + src);
   rt.photoCache.set(key, img);
   return img;
-}
-
-function getClipImage(file) {
-  if (!file) return null;
-  if (rt.clipCache.has(file)) return rt.clipCache.get(file);
-  if (typeof Image === 'undefined') return null;
-  const img = new Image();
-  img.onload = img.onerror = arrived;
-  img.src = 'clips/' + file;
-  rt.clipCache.set(file, img);
-  return img;
-}
-
-function getClipVideo(url) {
-  if (!url) return null;
-  if (rt.videoElCache.has(url)) return rt.videoElCache.get(url);
-  if (typeof document === 'undefined') return null;
-  const vid = document.createElement('video');
-  vid.src = url;
-  vid.muted = true;
-  vid.loop = true;
-  vid.playsInline = true;
-  vid.autoplay = true;
-  try { vid.play().catch(() => {}); } catch (_) {}
-  rt.videoElCache.set(url, vid);
-  return vid;
 }
 
 function solidToMesh(m) {
@@ -795,13 +808,31 @@ function totalBars(proj) {
 }
 
 // Compute interpolated pose & visibility envelope for object inside a scene at localFrac [0..1]
+/** where a thing is in its own time: how many beats it has been there, how many it has, and whether it is there at all.
+ * A scene that is on its way out goes on past its end (localFrac over 1), and so does what lasted to its end */
+function timeOf(obj, sc, localFrac) {
+  const all = Math.max(1, sc.bars || 4) * 4, from = Math.min(obj.at || 0, all), here = localFrac * all - from;
+  const beats = Math.max(0.01, obj.len > 0 ? Math.min(obj.len, all - from) : all - from);
+  const last = from + beats >= all - 1e-6;
+  return { from, here, beats, on: here >= -1e-6 && (last || here < beats - 1e-6) };
+}
+const POSE = ['x', 'y', 'w', 'h', 'scale', 'rot', 'rx', 'ry', 'opacity'];
+/** the pose the keys give at a beat of the thing's own time */
+function poseAt(obj, beat) {
+  const k = obj.keys;
+  let i = 0;
+  while (i < k.length - 1 && k[i + 1].at <= beat) i++;
+  const a = k[i], b = k[Math.min(i + 1, k.length - 1)], base = obj.start || makePose(), out = {};
+  const t = b.at > a.at ? applyEase(a.ease || obj.ease, clamp((beat - a.at) / (b.at - a.at), 0, 1)) : 0;
+  for (const f of POSE) out[f] = lerp(a[f] ?? base[f], b[f] ?? base[f], t);
+  return out;
+}
 function evalObject(obj, sc, localFrac, audio) {
-  const bars = Math.max(1, sc.bars || 4);
-  const beats = bars * 4;
-  const curBeat = localFrac * beats;
-  const e = applyEase(obj.ease, localFrac);
-  const s = obj.start || makePose();
-  const d = obj.end || makePose();
+  const own = timeOf(obj, sc, localFrac), beats = own.beats, curBeat = clamp(own.here, 0, beats);
+  const keyed = obj.keys && obj.keys.length ? poseAt(obj, curBeat) : null;
+  const e = keyed ? 0 : applyEase(obj.ease, curBeat / beats);
+  const s = keyed || obj.start || makePose();
+  const d = keyed || obj.end || makePose();
   const lv = clamp((audio && audio.level) || 0, 0, 1);
 
   let x = lerp(s.x, d.x, e);
@@ -1030,7 +1061,8 @@ function rasterSolid(g, mesh, proj, style, rgb, fov, size) {
   }
   const {c,ctx,z,image} = retro, pixels = image.data;
   pixels.fill(0); z.fill(0);
-  const near = .4, line = style === 'HIDDEN', centre = g.getTransform();
+  const near = .4, line = style === 'HIDDEN', full = g.getTransform(), q = g.canvas.width / W;
+  const centre = {e: full.e / q, f: full.f / q};
   const project = v => [centre.e + v[3]*size*fov/(fov+v[5]), centre.f + v[4]*size*fov/(fov+v[5]), 1/(fov+v[5])];
   const paint = (i,k) => {
     for (let j=0;j<3;j++) pixels[4*i+j] = rgb[j]*Math.min(k,1)+Math.max(0,k-1)*250;
@@ -1074,7 +1106,7 @@ function rasterSolid(g, mesh, proj, style, rgb, fov, size) {
       if(px>=0&&py>=0&&px<W&&py<H&&lerp(d,e,j/n)+.003>=z[i]) paint(i,1);
     }
   }
-  ctx.putImageData(image,0,0); g.save(); g.resetTransform(); g.drawImage(c,0,0); g.restore();
+  ctx.putImageData(image,0,0); g.save(); g.setTransform(q,0,0,q,0,0); g.drawImage(c,0,0); g.restore();
 }
 function draw3DMesh(g, obj, p, glow, timeSec) {
   const mesh = getMesh(obj.kind, obj);
@@ -1156,6 +1188,46 @@ function draw3DMesh(g, obj, p, glow, timeSec) {
   }
 }
 
+/** the time in a film that a clip shows, and which way it is going. sec, beat: how long it has been there
+ * @returns {{ at: number, dir: number } | null} null: it has ended */
+function clipTime(obj, secs, sec, beat) {
+  const to = obj.to > (obj.from || 0) ? Math.min(obj.to, secs) : secs, from = Math.min(obj.from || 0, Math.max(0, to - 0.02));
+  const span = Math.max(0.02, to - from);
+  // (skip: what a cut before it has shown already, in seconds of the film, and in beats for one that is fitted to them)
+  const gone = obj.fit > 0 ? (beat + (obj.skipB || 0)) / obj.fit * span : sec * (obj.rate || 1) + (obj.skip || 0);
+  // (pulled out past its beginning, a film that goes round has its end there, and one that does not has its first picture)
+  const round = obj.loop === 'PING' ? span * 2 : span, turns = obj.loop === 'LOOP' || obj.loop === 'PING';
+  let on = gone >= 0 ? gone : turns ? ((gone % round) + round) % round : 0, dir = 1;
+  if (on >= span) {
+    if (obj.loop === 'ONCE') return null;
+    if (obj.loop === 'HOLD') on = span - 1e-4;
+    else if (obj.loop === 'PING') {
+      on %= span * 2;
+      if (on >= span) {
+        on = span * 2 - on;
+        dir = -1;
+      }
+    } else on %= span;
+  }
+  on = Math.min(on, span - 1e-4);
+  return obj.rev ? { at: from + span - 1e-4 - on, dir: -dir } : { at: from + on, dir };
+}
+/** the picture a clip shows now, or null: it is not here yet (it is sent for), it is not to be had, or it is over */
+function clipShot(obj, p) {
+  const F = root.S88Footage;
+  if (!F) return null;
+  const film = F.film(obj.clip || 'cat');
+  p.film = film;
+  const span = Math.max(0.02, (obj.to > 0 ? obj.to : film.secs) - (obj.from || 0));
+  const now = p.frame != null ? { at: (obj.from || 0) + p.frame / 63 * span * 0.999, dir: 0 } : clipTime(obj, film.secs, p.sec || 0, p.beat || 0);
+  if (!now) {
+    p.over = true;
+    return null;
+  }
+  // (a still, and an export, have to have the very picture)
+  if (rt.missing && film.state !== 'lost' && !film.has(now.at)) rt.missing.push(film.exact(now.at, now.dir, obj.id));
+  return film.at(now.at, now.dir, obj.id);
+}
 function drawClipObject(g, obj, p, audio, nowMs) {
   const bw = (p.w / 100) * W;
   const bh = (p.h / 100) * H;
@@ -1165,47 +1237,37 @@ function drawClipObject(g, obj, p, audio, nowMs) {
   const look = obj.clipLook || 'RAW';
 
   let srcEl = null, sx = 0, sy = 0, sw = 0, sh = 0;
-  if (obj.clipUrl) {
-    const vid = getClipVideo(obj.clipUrl);
-    if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {
-      srcEl = vid; sw = vid.videoWidth; sh = vid.videoHeight;
-      if (vid.paused) try { vid.play().catch(() => {}); } catch (_) {}
+  if (obj.tapePrint) {
+    // (a loop a studio printed: 64 pictures on one sheet)
+    const img = getPhoto(obj.tapePrint);
+    if (img && img.complete && img.naturalWidth > 0) {
+      const at = Math.floor(p.frame || 0) % 64;
+      sw = Math.floor(img.naturalWidth / 8);
+      sh = Math.floor(img.naturalHeight / 8);
+      sx = (at % 8) * sw;
+      sy = Math.floor(at / 8) * sh;
+      srcEl = img;
     }
   } else {
-    const img = obj.tapePrint ? getPhoto(obj.tapePrint) : getClipImage(obj.clip || 'cat.png');
-    if (img && img.complete && img.naturalWidth > 0) {
-      const fps = clamp(Number(obj.clipFps != null ? obj.clipFps : 12), 2, 30);
-      const bpm = (audio && audio.bpm) || 120;
-      const effFps = obj.clipBeat ? clamp((bpm / 60) * 4, 2, 30) : fps;
-      let rawIdx = p.frame ?? Math.floor(((nowMs || 0) * 0.001) * effFps);
-      let frameIdx;
-      if (obj.clipPing) {
-        const cyc = rawIdx % 126;
-        frameIdx = cyc < 64 ? cyc : (126 - cyc);
-      } else {
-        frameIdx = rawIdx % 64;
-      }
-      if (obj.clipRev) frameIdx = 63 - frameIdx;
-      const cols = 8, rows = 8;
-      sw = Math.floor(img.naturalWidth / cols);
-      sh = Math.floor(img.naturalHeight / rows);
-      sx = (frameIdx % cols) * sw;
-      sy = Math.floor(frameIdx / cols) * sh;
-      srcEl = img;
+    const shot = clipShot(obj, p);
+    if (p.over) return;
+    if (shot) {
+      srcEl = shot.image;
+      sw = shot.w;
+      sh = shot.h;
     }
   }
 
   if (!srcEl || sw <= 0 || sh <= 0) {
-    // Graceful retro loading placeholder
-    const grd = g.createLinearGradient(-dw * 0.5, -dh * 0.5, dw * 0.5, dh * 0.5);
-    grd.addColorStop(0, '#0f172a');
-    grd.addColorStop(1, '#1e293b');
-    g.fillStyle = grd;
+    // it is on its way: the ground it will stand on. Only a film that is not to be had says so
+    g.fillStyle = '#10141c';
     g.fillRect(-dw * 0.5, -dh * 0.5, dw, dh);
-    g.fillStyle = 'rgba(255,255,255,0.45)';
-    g.font = '700 10px ui-monospace, monospace';
-    g.textAlign = 'center';
-    g.fillText(obj.name || 'LOADING CLIP…', 0, 4);
+    if (p.film && p.film.state === 'lost') {
+      g.fillStyle = 'rgba(255,255,255,0.75)';
+      g.font = '600 9px ui-sans-serif, system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.fillText('This film is not here: ' + (obj.name || ''), 0, 0, dw * 0.9);
+    }
     return;
   }
 
@@ -1625,7 +1687,106 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
   g.restore();
 }
 
-function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyrics) {
+/** a scene's clock: the bar of the song it begins at, and the seconds there are to a bar of the song */
+const plainClock = audio => ({ start: 0, secs: b => b * 240 / ((audio && audio.bpm) || 120) });
+/** how strongly an effect is on: held, or with the beat, the bar, the sound, or over the thing's own length */
+function driven(f, own, sceneBeat, audio) {
+  const k = clamp((f.amount ?? 50) / 100, 0, 1), way = f.drive, part = clamp(own.here / own.beats, 0, 1);
+  if (way === 'BEAT') return k * Math.pow(1 - (sceneBeat % 1), 2);
+  if (way === 'BAR') return k * Math.pow(1 - (sceneBeat % 4) / 4, 2);
+  if (way === 'SOUND') return k * clamp((audio && audio.level || 0) * 1.5, 0, 1);
+  if (way === 'RISE') return k * part * part;
+  if (way === 'FALL') return k * (1 - part) * (1 - part);
+  return k;
+}
+const ground = c => {
+  c.ctx.setTransform(c.c.width / W, 0, 0, c.c.height / H, 0, 0);
+  c.ctx.clearRect(0, 0, W, H);
+  return c;
+};
+/** a canvas of the breaker's size, by its name */
+const lowCanvas = name => {
+  rt.low = rt.low || {};
+  return rt.low[name] = rt.low[name] || root.S88VideoGlitch.canvas(root.S88VideoGlitch.W, root.S88VideoGlitch.H);
+};
+/** a thing drawn on its own through its colour and its effects. draw(g, beatsBack): it, on g */
+function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
+  const FX = root.S88VideoFx, GL = root.S88VideoGlitch, w = Math.round(W * rt.q), h = Math.round(H * rt.q);
+  if (!rt.fx || rt.fx.c.width !== w) {
+    const c = ensureCanvas(w, h);
+    rt.fx = { c, ctx: c.getContext('2d') };
+  }
+  let pic = ground(rt.fx).c, at = 0;
+  draw(rt.fx.ctx, 0);
+  const cards = [], flush = () => {
+    if (cards.length && FX) pic = FX.run(pic, cards, sec);
+    cards.length = 0;
+  };
+  const q = obj.grade;
+  if (q) {
+    const n = k => (Number(q[k]) || 0) / 100;
+    cards.push({ type: 'GRADE', k: 1, c0: [n('light') * 2, n('contrast'), n('colour'), n('warm')], c1: [n('hue') * 0.5, n('fade'), 0, n('grain')] });
+  }
+  for (const f of obj.fx || []) {
+    if (f.off) continue;
+    const k = driven(f, own, sceneBeat, audio), seed = (f.seed || 1) * 131 + Math.floor(sceneBeat * 2);
+    if (k <= 0.004) continue;
+    if (FX && FX.has(f.type)) {
+      const c0 = f.colour ? hexToRgb(f.colour).map(v => v / 255).concat(1) : undefined;
+      cards.push({ type: f.type, k, a: (f.a ?? 50) / 100, b: (f.b ?? 50) / 100, seed: f.seed || 1, c0 });
+      continue;
+    }
+    if (!GL) continue;
+    if (!GL.ready()) {
+      const l = GL.load();
+      if (rt.missing) rt.missing.push(l);
+      continue;
+    }
+    flush();
+    // what the breaker is given is drawn for it when it is first in the row, so that it is the same at every size of stage
+    const low = ground(lowCanvas('fx'));
+    if (at === 0 && pic === rt.fx.c) draw(low.ctx, 0);
+    else low.ctx.drawImage(pic, 0, 0, W, H);
+    let got = null;
+    if (f.type === 'MELT') {
+      // from each window's beginning the picture is moved on by the film's vectors and never sent again
+      const every = [1, 2, 4, 8][clamp(Math.floor((f.b ?? 50) / 25), 0, 3)], into = ((own.here % every) + every) % every;
+      const per = sec > 0 && own.here > 0 ? own.sec / own.here : 0.5, step = Math.floor(into * per * 30);
+      const past = n => {
+        const c = ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
+        draw(c.ctx, into - n / 30 / per);
+        return rt.missing && rt.missing.length > held ? null : c;
+      };
+      got = GL.mosh({ key: 'melt:' + obj.id + ':' + Math.floor(own.here / every) + ':' + (f.seed || 1), step, most: rt.missing ? 999 : 6, first: () => past(0), at: past,
+        gain: 1 + k * 1.5, rest: (1 - k) * (f.a ?? 30) / 100, fresh: () => 0, seed });
+    } else if (GL.breaks(f.type)) got = GL.broken(low, f.type, k * 100, f.a ?? 50, f.b ?? 50, seed);
+    at++;
+    if (!got) continue;
+    const c = lowCanvas('out'), o = c.ctx;
+    ground(c);
+    o.drawImage(got, 0, 0, W, H);
+    // (a JPEG has no clear parts: the thing's own edge is kept. What sorting or melting moved goes where it went)
+    if (obj.kind !== 'CLIP' && obj.kind !== 'PHOTO' && obj.kind !== 'VSE') {
+      o.globalCompositeOperation = 'destination-in';
+      o.drawImage(low.c, 0, 0, W, H);
+      o.globalCompositeOperation = 'source-over';
+    }
+    const n = pic === rt.fx.c ? rt.fx.ctx : (() => {
+      ground(rt.fx).ctx.drawImage(pic, 0, 0, W, H);
+      return rt.fx.ctx;
+    })();
+    n.save();
+    n.imageSmoothingEnabled = false;
+    n.drawImage(c.c, 0, 0, W, H);
+    n.restore();
+    pic = rt.fx.c;
+  }
+  flush();
+  g.globalCompositeOperation = blendToCanvasOp(obj.blend);
+  g.globalAlpha *= p.opacity;
+  g.drawImage(pic, 0, 0, W, H);
+}
+function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyrics, clock = plainClock(audio)) {
   g.save();
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
@@ -1647,7 +1808,11 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
     g.globalAlpha = clamp((l.opacity != null ? l.opacity : 100) / 100, 0, 1);
     for (const o of objs) {
       if (o.kind === 'LYRICS') hasLyricsObj = true;
+      const own = timeOf(o, sc, localFrac), born = clock.secs(clock.start + own.from / 4);
+      if (!own.on) continue;
       const p = evalObject(o, sc, localFrac, audio);
+      p.beat = own.here;
+      p.sec = own.sec = clock.secs(clock.start + (own.from + own.here) / 4) - born;
       if (o.tapePrint) {
         const phase = o.loopBars > 0 ? (localFrac * sc.bars / o.loopBars) % 1 : localFrac;
         p.frame = Math.min(63, Math.floor(phase * 64));
@@ -1657,8 +1822,19 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
       const draw = ctx => drawObject(ctx, o, p, audio, nowMs, lyricsState);
       g.save();
       if (p.light) g.filter = 'brightness(' + Math.max(0, 1 + p.light) + ') drop-shadow(0 0 5px ' + o.color + ')';
+      const effects = o.grade || (o.fx && o.fx.length);
       if (p.scan != null) root.S88NewSchool.raster(g, draw, p, o.color);
-      else draw(g);
+      else if (effects) {
+        const bare = { ...o, blend: 'NORMAL' };
+        throughFx(g, o, p, own, localFrac * Math.max(1, sc.bars || 4) * 4, born + p.sec, audio, (ctx, back) => {
+          const q = back ? evalObject(o, sc, localFrac - back / (Math.max(1, sc.bars || 4) * 4), audio) : { ...p };
+          q.opacity = 1;
+          q.beat = own.here - back;
+          q.sec = clock.secs(clock.start + (own.from + q.beat) / 4) - born;
+          q.frame = p.frame;
+          drawObject(ctx, bare, q, audio, nowMs, lyricsState);
+        });
+      } else draw(g);
       g.restore();
     }
     g.restore();
@@ -1672,7 +1848,9 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
 // Time-addressed faults. Each block has a fixed switching point. The
 // transient distortion peaks halfway through a wipe and vanishes at both ends.
 function fault(g, a, b, mode, t, amount = 1, phase = t) {
-  if (t <= 0 || t >= 1) { g.drawImage(t <= 0 ? a : b,0,0); return; }
+  if (t <= 0 || t >= 1) { g.drawImage(t <= 0 ? a : b,0,0,W,H); return; }
+  // (a picture may have more pixels than the stage's 384 across)
+  const q = a.width / W, cut = (src, x, y, w, h, X, Y, U, V) => g.drawImage(src, x * q, y * q, w * q, h * q, X, Y, U, V);
   const block = mode === 'BLOCK HOLD', smear = mode === 'SIGNAL SMEAR';
   const h = block ? 18 : smear ? 3 : 6, w = block ? 24 : W;
   const hash = n => { const f = Math.sin(n * 33.37 + 17) * 4381; return f - Math.floor(f); };
@@ -1683,19 +1861,69 @@ function fault(g, a, b, mode, t, amount = 1, phase = t) {
     const d = Math.round(power * (hash(k + Math.floor(phase * 12)) - .5) * (block ? 48 : 128));
     if (smear) {
       const n = Math.round(power * (30 + 120 * hash(k))), start = Math.min(W-n-1, Math.floor(hash(k+5)*(W-n)));
-      g.drawImage(src,0,y,W,h,0,y,W,h);
-      if (n) g.drawImage(src,start,y,1,h,start,y,n,h);
+      cut(src,0,y,W,h,0,y,W,h);
+      if (n) cut(src,start,y,1,h,start,y,n,h);
     } else if (block) {
       const dx = Math.max(0, Math.min(W-w,x+d));
-      g.drawImage(src,dx,y,w,h,x,y,w,h);
+      cut(src,dx,y,w,h,x,y,w,h);
     } else {
       const dx = (d+W)%W;
-      g.drawImage(src,dx,y,W-dx,h,0,y,W-dx,h);
-      if (dx) g.drawImage(src,0,y,dx,h,W-dx,y,dx,h);
+      cut(src,dx,y,W-dx,h,0,y,W-dx,h);
+      if (dx) cut(src,0,y,dx,h,W-dx,y,dx,h);
     }
   }
 }
-function compositeTransition(outCtx, cvsA, cvsB, trans, progress) {
+/** the change a codec makes. low: {a, b} the two pictures as the breaker is given them, and for a mosh key, step, of (how many),
+ * first() and at(step). Without it (a still of the change) they are made from the pictures there are */
+function codecChange(g, a, b, trans, t, low) {
+  const GL = root.S88VideoGlitch, kind = CODEC[trans.mode], amount = trans.amount ?? 1, seed = trans.seed || 1;
+  if (t <= 0 || t >= 1 || !GL || !GL.ready()) {
+    if (GL && !GL.ready()) {
+      const l = GL.load();
+      if (rt.missing) rt.missing.push(l);
+    }
+    g.drawImage(t < 0.5 ? a : b, 0, 0, W, H);
+    return;
+  }
+  const taken = (src, name) => { const c = ground(lowCanvas(name)); c.ctx.drawImage(src, 0, 0, W, H); return c; };
+  const inA = low ? low.a() : taken(a, 'a'), inB = low ? low.b() : taken(b, 'b');
+  g.save();
+  g.imageSmoothingEnabled = false;
+  if (kind === 'MOSH') {
+    // the first picture is what the decoder has. It is moved as the second film moves, and near the end the second is sent whole
+    const n = low ? low.of : 12, whole = k => { const u = clamp((k / n - 0.62) / 0.38, 0, 1); return u * u * 1.02; };
+    const slid = k => { const c = ground(lowCanvas('slid')), z = 1 + k * 0.012; c.ctx.drawImage(b, W * (1 - z) / 2, H * (1 - z) / 2, W * z, H * z); return c; };
+    const got = GL.mosh({ key: low ? low.key : 'still:' + Math.random(), step: low ? low.step : Math.round(t * n), most: rt.missing || !low ? 999 : 5,
+      first: low ? low.first : () => inA, at: low ? low.at : slid, gain: 1 + amount * 0.7, rest: 0.75 - amount * 0.4, fresh: whole, seed });
+    g.drawImage(got || a, 0, 0, W, H);
+    // (the last step's blocks give way to the picture itself, so that the end is exactly the second)
+    g.globalAlpha = clamp((t - 0.93) / 0.07, 0, 1);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(b, 0, 0, W, H);
+  } else {
+    const r = GL.take(inA, inB, t, kind, amount, seed, trans.soft ?? 24);
+    // where the file is whole the pictures themselves are seen, as sharp as they are; where it is broken, what decodes
+    const over = taken(r.second, 'mask');
+    over.ctx.imageSmoothingEnabled = false;
+    ground(over).ctx.drawImage(r.second, 0, 0, r.second.width * 16 * W / GL.W, r.second.height * 16 * W / GL.W);
+    g.drawImage(a, 0, 0, W, H);
+    const m = rt.ctxM === g ? rt.ctxT2 || (rt.ctxT2 = (() => { const c = ensureCanvas(1, 1); return c.getContext('2d'); })()) : rt.ctxM, w = Math.round(W * rt.q), h = Math.round(H * rt.q);
+    if (m === rt.ctxT2 && m.canvas.width !== w) { m.canvas.width = w; m.canvas.height = h; }
+    m.save();
+    m.setTransform(m.canvas.width / W, 0, 0, m.canvas.height / H, 0, 0);
+    m.globalCompositeOperation = 'copy';
+    m.imageSmoothingEnabled = false;
+    m.drawImage(over.c, 0, 0, W, H);
+    m.globalCompositeOperation = 'source-in';
+    m.imageSmoothingEnabled = true;
+    m.drawImage(b, 0, 0, W, H);
+    m.restore();
+    g.drawImage(m.canvas, 0, 0, W, H);
+    g.drawImage(r.broken, 0, 0, W, H);
+  }
+  g.restore();
+}
+function compositeTransition(outCtx, cvsA, cvsB, trans, progress, low) {
   const t = clamp(progress, 0, 1);
   const mode = (trans && trans.mode) || 'CROSSFADE';
   const eff = (trans && trans.rev) ? (1 - t) : t;
@@ -1706,30 +1934,31 @@ function compositeTransition(outCtx, cvsA, cvsB, trans, progress) {
   outCtx.globalCompositeOperation = 'source-over';
   outCtx.globalAlpha = 1;
 
-  if (faults.includes(mode)) fault(outCtx,fromCvs,toCvs,mode,eff,trans.amount ?? 1);
+  if (mode in CODEC) codecChange(outCtx, cvsA, cvsB, trans, t, low);
+  else if (faults.includes(mode)) fault(outCtx,fromCvs,toCvs,mode,eff,trans.amount ?? 1);
   else if (mode === 'CUT') {
-    outCtx.drawImage(t < 0.5 ? cvsA : cvsB, 0, 0);
+    outCtx.drawImage(t < 0.5 ? cvsA : cvsB, 0, 0, W, H);
   } else if (mode === 'CROSSFADE') {
-    outCtx.drawImage(cvsA, 0, 0);
+    outCtx.drawImage(cvsA, 0, 0, W, H);
     outCtx.globalAlpha = t * t * (3 - 2 * t);
-    outCtx.drawImage(cvsB, 0, 0);
+    outCtx.drawImage(cvsB, 0, 0, W, H);
   } else if (mode === 'DIP BLACK' || mode === 'DIP WHITE') {
     const col = mode === 'DIP WHITE' ? '#ffffff' : '#000000';
     if (t < 0.5) {
-      outCtx.drawImage(cvsA, 0, 0);
+      outCtx.drawImage(cvsA, 0, 0, W, H);
       outCtx.globalAlpha = t * 2;
       outCtx.fillStyle = col;
       outCtx.fillRect(0, 0, W, H);
     } else {
-      outCtx.drawImage(cvsB, 0, 0);
+      outCtx.drawImage(cvsB, 0, 0, W, H);
       outCtx.globalAlpha = (1 - t) * 2;
       outCtx.fillStyle = col;
       outCtx.fillRect(0, 0, W, H);
     }
   } else if (mode === 'SLIDE L') {
     const e = t * t * (3 - 2 * t);
-    outCtx.drawImage(cvsA, -W * e, 0);
-    outCtx.drawImage(cvsB, W * (1 - e), 0);
+    outCtx.drawImage(cvsA, -W * e, 0, W, H);
+    outCtx.drawImage(cvsB, W * (1 - e), 0, W, H);
   } else if (mode === 'ZOOM') {
     const e = t * t * (3 - 2 * t);
     const zA = 1 + e * 0.45;
@@ -1746,7 +1975,7 @@ function compositeTransition(outCtx, cvsA, cvsB, trans, progress) {
     const [br, bg, bb] = hexToRgb((trans && trans.bcol) || '#55ddff');
 
     // Draw base (fromCvs)
-    outCtx.drawImage(fromCvs, 0, 0);
+    outCtx.drawImage(fromCvs, 0, 0, W, H);
 
     // Build feathered mask in maskCtx (alpha of incoming toCvs)
     const md = rt.maskImg.data;
@@ -1765,9 +1994,9 @@ function compositeTransition(outCtx, cvsA, cvsB, trans, progress) {
     rt.ctxM.clearRect(0, 0, W, H);
     rt.ctxM.drawImage(rt.maskCvs, 0, 0, W, H);
     rt.ctxM.globalCompositeOperation = 'source-in';
-    rt.ctxM.drawImage(toCvs, 0, 0);
+    rt.ctxM.drawImage(toCvs, 0, 0, W, H);
     rt.ctxM.globalCompositeOperation = 'source-over';
-    outCtx.drawImage(rt.bufM, 0, 0);
+    outCtx.drawImage(rt.bufM, 0, 0, W, H);
 
     // Draw colored wipe border band if enabled
     if (borderW > 0.002) {
@@ -1807,16 +2036,19 @@ function resolveAtBar(proj, songBar) {
           localFrac,
           inTrans: true,
           prevIdx: i - 1,
-          prevFrac: 0.98,
+          // (the scene before goes on while it leaves)
+          prevFrac: 1 + localBar / Math.max(1, prev.bars || 4),
+          transBars,
+          start: songBar - localBar,
           transProg: clamp(localBar / transBars, 0, 1),
           trans,
         };
       }
-      return { sceneIdx: i, localFrac, inTrans: false };
+      return { sceneIdx: i, localFrac, inTrans: false, start: songBar - localBar };
     }
     cur += len;
   }
-  return { sceneIdx: 0, localFrac: 0, inTrans: false };
+  return { sceneIdx: 0, localFrac: 0, inTrans: false, start: songBar };
 }
 
 function drawSelectionGuides(g, sc, localFrac, selObjId, audio) {
@@ -1848,51 +2080,92 @@ function drawSelectionGuides(g, sc, localFrac, selObjId, audio) {
   g.restore();
 }
 
+/** which scenes are seen, and how far into each */
+function stateOf(proj, opts) {
+  const o = opts || {}, idx = clamp(o.selScene || 0, 0, proj.scenes.length - 1);
+  const before = proj.scenes.slice(0, idx).reduce((n, x) => n + Math.max(1, x.bars || 4), 0);
+  if (o.previewTrans && o.previewTrans.active) {
+    const t = clamp(o.previewTrans.progress, 0, 1), prevIdx = idx > 0 ? idx - 1 : proj.scenes.length - 1, sc = proj.scenes[idx];
+    const trans = sc.trans || { mode: 'CROSSFADE', beats: 2, soft: 24, border: 2, bcol: '#55ddff' }, transBars = (trans.beats || 2) / 4;
+    const bar = t * transBars;
+    return { sceneIdx: idx, localFrac: bar / Math.max(1, sc.bars || 4), inTrans: true, prevIdx, transBars, start: before, transProg: t, trans,
+      prevFrac: 1 + bar / Math.max(1, proj.scenes[prevIdx].bars || 4) };
+  }
+  if (o.syncPlayhead && (o.playing || o.still)) return resolveAtBar(proj, o.songBar || 0);
+  return { sceneIdx: idx, localFrac: clamp(o.scrubFrac || 0, 0, 1), inTrans: false, start: before };
+}
+/** the scenes of a moment on the stage's buffers: one, or two and the change between them made as far as it is made here */
+function drawScenes(proj, opts, state, audio, nowMs) {
+  const sc = proj.scenes[state.sceneIdx], was = state.inTrans ? proj.scenes[state.prevIdx] : null;
+  const ly = (opts && opts.lyrics) || null, auto = (proj.master || {}).showLyrics !== false;
+  const secs = (opts && opts.secs) || plainClock(audio).secs, clock = { start: state.start || 0, secs };
+  const wasClock = was && { start: clock.start - Math.max(1, was.bars || 4), secs };
+  const sceneB = (g, frac = state.localFrac) => renderSceneTo(g, sc, frac, audio, nowMs, ly, auto, clock);
+  const sceneA = (g, frac = state.prevFrac) => renderSceneTo(g, was, frac, audio, nowMs, ly, auto, wasClock);
+  if (!was) {
+    sceneB(rt.ctxA);
+    return false;
+  }
+  sceneA(rt.ctxA);
+  sceneB(rt.ctxB);
+  if (!made(state.trans.mode)) return false;
+  let low = null;
+  if (state.trans.mode in CODEC && root.S88VideoGlitch) {
+    const len = Math.max(1, sc.bars || 4), all = clock.secs(clock.start + state.transBars) - clock.secs(clock.start);
+    const into = clock.secs(clock.start + state.transProg * state.transBars) - clock.secs(clock.start);
+    const onto = (name, draw) => { const c = ground(lowCanvas(name)), n = rt.missing ? rt.missing.length : 0; draw(c.ctx); return rt.missing && rt.missing.length > n ? null : c; };
+    // (a mosh goes by thirtieths of a second, whatever the page's own rate)
+    const step = Math.floor(into * 30 + 1e-6), of = Math.max(1, Math.floor(all * 30));
+    low = { a: () => onto('a', sceneA) || lowCanvas('a'), b: () => onto('b', sceneB) || lowCanvas('b'), step, of, key: 'change:' + sc.id + ':' + clock.start + ':' + JSON.stringify(state.trans),
+      first: () => onto('a', g => sceneA(g, 1)), at: k => onto('past', g => sceneB(g, Math.min(1, k / of) * state.transBars / len)) };
+  }
+  compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg, low);
+  return true;
+}
+/** the size the stage is drawn at: as large as the page can keep up with. The sound is not asked to wait */
+const SIZES = [1280 / W, 960 / W, 640 / W, 1];
+const pace = { at: 1, slow: 0, quick: 0 };
+function paced(ms) {
+  if (ms > 20) pace.slow++;
+  else pace.slow = Math.max(0, pace.slow - 0.25);
+  pace.quick = ms < 6 ? pace.quick + 1 : 0;
+  if (pace.slow > 8 && pace.at < SIZES.length - 1) Object.assign(pace, { at: pace.at + 1, slow: 0, quick: 0 });
+  else if (pace.quick > 240 && pace.at > 0) Object.assign(pace, { at: pace.at - 1, slow: 0, quick: 0 });
+}
+/** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
+async function exactFrame(proj, opts, canvas) {
+  ensureBuffers(SIZES[0]);
+  const audio = opts.audio || { level: 0, bpm: 120 }, state = stateOf(proj, opts);
+  rt.timeSec = (opts.secs || plainClock(audio).secs)(opts.songBar || 0);
+  try {
+    for (let i = 0; i < 2000; ++i) {
+      rt.missing = [];
+      drawScenes(proj, opts, state, audio, rt.timeSec * 1000);
+      if (!rt.missing.length) break;
+      await Promise.all(rt.missing);
+    }
+    return renderFrame(proj, { ...opts, exact: true }, canvas, null);
+  } finally { rt.missing = null; }
+}
 function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   if (!proj || !Array.isArray(proj.scenes) || !proj.scenes.length) return null;
-  ensureBuffers();
+  const began = typeof performance !== 'undefined' ? performance.now() : 0, exact = !!(opts && opts.exact);
+  ensureBuffers(exact ? SIZES[0] : SIZES[pace.at]);
   if (!rt.ctxA || !rt.ctxB) return null;
-
-  const nowMs = (opts && opts.nowMs) || (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  if (rt.lastNow > 0) rt.timeSec += clamp((nowMs - rt.lastNow) / 1000, 0, 0.08);
-  rt.lastNow = nowMs;
-
   const audio = (opts && opts.audio) || { level: 0, bins: null, scope: null, bpm: 120 };
-  let state;
-  if (opts && opts.previewTrans && opts.previewTrans.active) {
-    const idx = clamp(opts.selScene || 0, 0, proj.scenes.length - 1);
-    const prevIdx = idx > 0 ? idx - 1 : (proj.scenes.length - 1);
-    state = {
-      sceneIdx: idx,
-      localFrac: opts.previewTrans.progress,
-      inTrans: true,
-      prevIdx,
-      prevFrac: 0.92,
-      transProg: clamp(opts.previewTrans.progress, 0, 1),
-      trans: proj.scenes[idx].trans || { mode: 'CROSSFADE', beats: 2, soft: 24, border: 2, bcol: '#55ddff' },
-    };
-  } else if (opts && opts.syncPlayhead && opts.playing) {
-    state = resolveAtBar(proj, opts.songBar || 0);
-  } else {
-    const idx = clamp((opts && opts.selScene) || 0, 0, proj.scenes.length - 1);
-    state = { sceneIdx: idx, localFrac: clamp((opts && opts.scrubFrac) || 0, 0, 1), inTrans: false };
-  }
-
+  const state = stateOf(proj, opts);
+  // what moves by itself goes by the song's own time, so it is the same each time that bar is come to
+  const secs = (opts && opts.secs) || plainClock(audio).secs;
+  rt.timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
+  const nowMs = rt.timeSec * 1000;
   const sc = proj.scenes[state.sceneIdx];
   const master = proj.master || {};
-  const lyricsState = (opts && opts.lyrics) || null;
-  const showAutoLyrics = master.showLyrics !== false;
-  renderSceneTo(rt.ctxA, state.inTrans ? proj.scenes[state.prevIdx] : sc, state.inTrans ? state.prevFrac : state.localFrac, audio, nowMs, lyricsState, showAutoLyrics);
-  if (state.inTrans) {
-    renderSceneTo(rt.ctxB, sc, state.localFrac, audio, nowMs, lyricsState, showAutoLyrics);
-  }
+  const pre = drawScenes(proj, opts, state, audio, nowMs);
 
   const mainCtx = targetCanvas ? targetCanvas.getContext('2d') : null;
   const GPU = root.S88VideoGPU;
   let gpuRes = null;
   if (GPU && GPU.composeFrame) {
-    const pre = state.inTrans && faults.includes(state.trans.mode);
-    if (pre) compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg);
     gpuRes = GPU.composeFrame(pre ? rt.bufM : rt.bufA, state.inTrans && !pre ? rt.bufB : null, {
       inTrans: state.inTrans && !pre,
       trans: state.trans,
@@ -1923,23 +2196,23 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
     const destCvs = rt.bufB;
     const destCtx = rt.ctxB;
     if (state.inTrans) {
-      compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg);
+      if (!pre) compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg);
       destCtx.globalCompositeOperation = 'source-over';
       destCtx.globalAlpha = 1;
-      destCtx.drawImage(rt.bufM, 0, 0);
+      destCtx.drawImage(rt.bufM, 0, 0, W, H);
     } else {
       destCtx.globalCompositeOperation = 'source-over';
       destCtx.globalAlpha = 1;
-      destCtx.drawImage(rt.bufA, 0, 0);
+      destCtx.drawImage(rt.bufA, 0, 0, W, H);
     }
     if ((master.trails || 0) > 2 && rt.ctxT) {
       const keep = clamp((master.trails || 0) / 110, 0, 0.85);
       rt.ctxT.globalCompositeOperation = 'source-over';
       rt.ctxT.globalAlpha = 1 - keep;
-      rt.ctxT.drawImage(destCvs, 0, 0);
+      rt.ctxT.drawImage(destCvs, 0, 0, W, H);
       destCtx.globalCompositeOperation = 'source-over';
       destCtx.globalAlpha = 1;
-      destCtx.drawImage(rt.bufT, 0, 0);
+      destCtx.drawImage(rt.bufT, 0, 0, W, H);
     }
     if ((master.vignette || 0) > 0) {
       const vg = destCtx.createRadialGradient(W * 0.5, H * 0.5, W * 0.25, W * 0.5, H * 0.5, W * 0.62);
@@ -1967,6 +2240,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
     }
   }
 
+  if (!exact && typeof performance !== 'undefined') paced(performance.now() - began);
   return {
     sceneIdx: state.sceneIdx,
     sceneName: sc.name,
@@ -1980,22 +2254,33 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
 
 // ---- stills: one scene, or the middle of a change between two, on a canvas of the caller's (384 x 216). The stage's own
 // buffers, trails and clock are left as they were.
-/** is everything the scene shows here? asks for what is not */
-function sceneReady(sc) {
+/** is everything the scene shows at frac of its length here? asks for what is not */
+function sceneReady(sc, frac = 0.45) {
   let ok = true;
+  const clock = plainClock(null), beats = Math.max(1, sc.bars || 4) * 4;
   for (const o of (sc.objects || [])) {
-    const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && !o.clipUrl ? (o.tapePrint ? getPhoto(o.tapePrint) : getClipImage(o.clip || 'cat.png')) : null;
+    const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && o.tapePrint ? getPhoto(o.tapePrint) : null;
     if (img && !img.complete) ok = false;
+    const own = timeOf(o, sc, frac);
+    if (o.kind === 'CLIP' && !o.tapePrint && own.on && root.S88Footage) {
+      const film = root.S88Footage.film(o.clip || 'cat');
+      const now = film.state === 'ready' && clipTime(o, film.secs, clock.secs(own.here / 4), own.here);
+      if (film.state === 'opening' || (now && !film.has(now.at))) ok = false;
+    }
+    if ((o.fx || []).length && root.S88VideoGlitch && !root.S88VideoGlitch.ready()) {
+      root.S88VideoGlitch.load();
+      ok = false;
+    }
     if (o.kind === 'VSE') {
       const GPU = root.S88VideoGPU, X = root.S88Vse;
       if (!(GPU && GPU.getInfo && GPU.getInfo().ready) && X && typeof X.ready === 'function' && !X.ready()) { if (typeof root.ensureVseStarted === 'function') root.ensureVseStarted(); ok = false; }
     }
   }
-  return ok;
+  return ok && beats > 0;
 }
 /** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
 function still(canvas, sc, frac, sec, cv) {
-  if (!sceneReady(sc)) return false;
+  if (!sceneReady(sc, frac)) return false;
   ensureBuffers();
   const was = rt.timeSec, tick = rt.vseLastTick;
   rt.timeSec = sec;
@@ -2119,7 +2404,7 @@ function composeVideoForSong(song, genreName, seed) {
     const objs = [];
 
     if (recipe === 0) {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: pick(CLIP_LOOKS), color: c1, clipFps: 10 + Math.floor(rand() * 8) }));
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: pick(CLIP_LOOKS), color: c1, rate: 0.75 + Math.floor(rand() * 3) * 0.25 }));
       objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: pick(['FILL', 'NEON', 'WIRE']), spin: (rand() < 0.5 ? 1 : -1) * (40 + Math.floor(rand() * 50)) }));
       objs.push(makeObject('TEXT', 0, { text: title, font: pick(FONT_MODES), look: pick(LOOK_MODES), color: c1, start: { x: 50, y: 18, w: 80, h: 16, scale: 95, opacity: 90 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 105, opacity: 100 } }));
     } else if (recipe === 1) {
@@ -2127,7 +2412,7 @@ function composeVideoForSong(song, genreName, seed) {
       objs.push(makeObject('CLIP', 2, { clip: clip.file, clipLook: 'VHS', blend: 'SCREEN', start: { x: 74, y: 36, w: 42, h: 42, scale: 95, rot: -6, opacity: 88 }, end: { x: 72, y: 38, w: 42, h: 42, scale: 110, rot: 5, opacity: 92 } }));
       objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'WIRE', spin: 72, start: { x: 34, y: 50, w: 42, h: 42, scale: 92, rx: 18, ry: 0, opacity: 100 }, end: { x: 38, y: 48, w: 42, h: 42, scale: 112, rx: 28, ry: 260, opacity: 100 } }));
     } else if (recipe === 2) {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'KALEID', color: c1, clipPing: true }));
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'KALEID', color: c1, loop: 'PING' }));
       objs.push(makeObject('WAVE', 2, { color: c2, style: 'NEON', start: { x: 50, y: 50, w: 94, h: 36, scale: 100, opacity: 90 }, end: { x: 50, y: 50, w: 94, h: 36, scale: 100, opacity: 95 } }));
       objs.push(makeObject('TEXT', 0, { text: title, font: 'STENCIL', look: 'NEON', color: c1, start: { x: 50, y: 20, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 20, w: 80, h: 16, scale: 105, opacity: 100 } }));
     } else if (recipe === 3) {
@@ -2135,7 +2420,7 @@ function composeVideoForSong(song, genreName, seed) {
       objs.push(makeObject('SOLID3D', 1, { solid, color: c1, style: 'FILL', spin: 55, start: { x: 28, y: 50, w: 38, h: 38, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 72, y: 46, w: 38, h: 38, scale: 112, rx: 24, ry: 300, opacity: 100 } }));
       objs.push(makeObject('VSE', 2, { gen: 'STARS', speed: 48, blend: 'ADD', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 45 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 55 } }));
     } else if (recipe === 4) {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'DUOTONE', color: c1, clipRev: rand() < 0.4 }));
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'DUOTONE', color: c1, rev: rand() < 0.4 }));
       objs.push(makeObject('CLIP', 2, { clip: clip2.file, clipLook: 'RAW', blend: 'DIFFERENCE', start: { x: 50, y: 50, w: 66, h: 66, scale: 92, rot: -4, opacity: 72 }, end: { x: 50, y: 50, w: 66, h: 66, scale: 112, rot: 4, opacity: 78 } }));
       objs.push(makeObject('RING', 1, { color: c2, style: 'NEON', react: 'SCALE' }));
     } else if (recipe === 5) {
@@ -2144,19 +2429,19 @@ function composeVideoForSong(song, genreName, seed) {
       objs.push(makeObject('SOLID3D', 1, { solid, color: c1, style: 'NEON', spin: -64 }));
       objs.push(makeObject('TEXT', 0, { text: title, font: 'WIDE', look: 'CHROME', start: { x: 50, y: 18, w: 80, h: 16, scale: 90, opacity: 100 }, end: { x: 50, y: 18, w: 80, h: 16, scale: 104, opacity: 100 } }));
     } else if (recipe === 6) {
-      objs.push(makeObject('CLIP', 3, { clip: 'f-countdown.png', clipLook: 'TINT', color: c1, clipBeat: true }));
+      objs.push(makeObject('CLIP', 3, { clip: 'f-countdown', clipLook: 'TINT', color: c1, fit: 16 }));
       objs.push(makeObject('SOLID3D', 1, { solid: 'ABSTRACT/TORUS KNOT 3-5', color: c2, style: 'WIRE', spin: 82 }));
       objs.push(makeObject('SOLID3D', 2, { solid, color: c1, style: 'FILL', spin: -52, start: { x: 24, y: 68, w: 28, h: 28, scale: 85, rx: 10, ry: 0, opacity: 92 }, end: { x: 76, y: 32, w: 28, h: 28, scale: 105, rx: 32, ry: 320, opacity: 92 } }));
     } else if (recipe === 7) {
       objs.push(makeObject('VSE', 3, { gen: 'PLASMA', speed: 62, color: c1 }));
-      objs.push(makeObject('CLIP', 2, { clip: 'singalong.png', clipLook: 'VHS', blend: 'SCREEN', start: { x: 50, y: 50, w: 86, h: 86, scale: 100, opacity: 70 }, end: { x: 50, y: 50, w: 86, h: 86, scale: 112, opacity: 78 } }));
+      objs.push(makeObject('CLIP', 2, { clip: 'singalong', clipLook: 'VHS', blend: 'SCREEN', start: { x: 50, y: 50, w: 86, h: 86, scale: 100, opacity: 70 }, end: { x: 50, y: 50, w: 86, h: 86, scale: 112, opacity: 78 } }));
       objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'FILL', spin: 48 }));
     } else if (recipe === 8) {
-      objs.push(makeObject('CLIP', 3, { clip: 'f-weather.png', clipLook: 'RAW', clipFps: 14 }));
+      objs.push(makeObject('CLIP', 3, { clip: 'f-weather', clipLook: 'RAW' }));
       objs.push(makeObject('SOLID3D', 1, { solid: 'VEHICLES/SUBMARINE', color: '#ffbb22', style: 'FILL', spin: 38, start: { x: 18, y: 46, w: 42, h: 42, scale: 90, rx: 8, ry: 20, opacity: 100 }, end: { x: 82, y: 50, w: 42, h: 42, scale: 105, rx: 14, ry: 160, opacity: 100 } }));
       objs.push(makeObject('TEXT', 0, { text: 'FORECAST: ' + gStr.slice(0, 12), font: 'MONO', look: 'SOLID', color: '#99ff66', start: { x: 50, y: 18, w: 86, h: 14, scale: 95, opacity: 100 }, end: { x: 50, y: 18, w: 86, h: 14, scale: 95, opacity: 100 } }));
     } else {
-      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'TINT', color: c2, clipFps: 12 }));
+      objs.push(makeObject('CLIP', 3, { clip: clip.file, clipLook: 'TINT', color: c2 }));
       objs.push(makeObject('TORUS3D', 2, { color: c1, style: 'WIRE', react: 'SCALE', start: { x: 50, y: 48, w: 56, h: 56, scale: 90, rx: 24, ry: 0, opacity: 80 }, end: { x: 50, y: 48, w: 56, h: 56, scale: 118, rx: 64, ry: 260, opacity: 90 } }));
       objs.push(makeObject('SOLID3D', 1, { solid, color: c2, style: 'FILL', spin: 60 }));
     }
@@ -2230,7 +2515,9 @@ root.S88VideoEngine = {
   renderFrame,
   still,
   change,
-  sceneReady,
+  sceneReady, exactFrame, clipTime, timeOf, evalObject, LOOPS, CODEC,
+  /** (how large the stage is drawn now, in pixels across; the tests) */
+  size: () => Math.round(W * SIZES[pace.at]),
   hitTestObject,
 };
 })(typeof window !== 'undefined' ? window : globalThis);
