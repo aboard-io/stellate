@@ -1435,6 +1435,19 @@
    "see": [
     "tapeTable.chord"
    ]
+  },
+  "dj.song": {
+   "about": "Puts one of the library's songs on a deck.",
+   "args": {
+    "deck": "0 for deck A, 1 for deck B.",
+    "file": "The song's file, such as \"river.json\".",
+    "name": "The name to show for it."
+   },
+   "example": "dj.song deck=0 file=\"river.json\"",
+   "see": [
+    "dj.play",
+    "dj.cue"
+   ]
   }
  }
 }

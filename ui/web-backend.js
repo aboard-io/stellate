@@ -335,12 +335,12 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       return post({ type: 'call', cmd: 'audioImportPcm', args: [toBase64(x), buf.sampleRate, ch, name || 'TAKE'] });
     },
     // the microphone into the worklet's input (the recorder's), asked for the first time it is wanted; off: let go
-    async audioInput(/** @type {boolean} */ on) {
+    async audioInput(/** @type {boolean} */ on, /** @type {string} */ device) { // (device: the input's own name for itself, or the browser's choice)
       if (!on) { if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; } return false; }
       if (mic) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } });
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, ...(device ? { deviceId: { exact: device } } : {}) } });
         const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src };
         // (61.5) the round trip the looper records earlier by: the context's output latency and the microphone's, as reported
         const c = /** @type {any} */ (ctx), tr = /** @type {any} */ (stream.getAudioTracks()[0]), st = tr && tr.getSettings ? tr.getSettings() : {};

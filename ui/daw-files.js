@@ -11,7 +11,7 @@ const need = (...f) => window.S88Rooms.need(...f);
 const put = (g, song, name) => { g.openSong(song, name); g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
 async function open(g, file) {
   try {
-    if (/\.scl$/i.test(file.name)) return g.enter('room:tuning');
+    if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error('That picture has no song in it'); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
     if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error('That file has no song in it'); return put(g, window.S88Schema.migrate(s)); }
     if (/\.(spl|txt)$/i.test(file.name)) { await need('kernel.js', 'song-runner.js'); const r = await window.S88Songs.run(await file.text()); if (!r.ok) throw new Error(r.error); return put(g, r.song); }
@@ -33,7 +33,7 @@ async function link(g, hash) {
   } catch (e) { g.say('That link has no song in it'); return true; }
 }
 const items = (g, el) => [
-  { label: 'New song', go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } }, { label: 'New from a genre\u2026', go: () => g.find('genres') }, { label: 'Open\u2026', note: 'yours, and others', go: () => g.find('songs') }, { label: 'Open a file\u2026', go: () => choose(g) }, '-',
+  { label: 'New song', go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } }, { label: 'Write a new song\u2026', note: 'a genre, or your idea', go: () => g.enter('room:compose') }, { label: 'Open\u2026', note: 'yours, and others', go: () => g.find('songs') }, { label: 'Open a file\u2026', go: () => choose(g) }, '-',
   { label: 'Keep a copy', note: 'in this browser', go: () => keepIt(g) }, { label: 'Rename\u2026', go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) }, '-',
   { label: 'Export\u2026', note: 'sound, notes, video', go: () => g.enter('room:export') }, { label: 'Save as a disk', note: 'a picture with the song in it', go: () => save(g) }, { label: 'Copy a link', note: 'the song is in it', go: () => share(g) }];
 addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files') && !e.defaultPrevented) e.preventDefault(); });

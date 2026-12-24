@@ -1,0 +1,40 @@
+/* NEURON, the sound designer (ui/room-neuron.js). Two strips of modules on the editor's grid: the voices, and what moves them */
+.r-neuron { overflow: hidden }
+.r-neuron .nv-strip { flex: 1.12 1 0; min-height: 0 } .r-neuron .nv-strip.low { flex: 1 1 0 } .r-neuron .nv-strip[hidden] { display: none }
+.r-neuron .rbar h2 { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* the blend: a voice at each corner of the square between them */
+.nv-blend { display: grid; grid-template: 44px minmax(0, 1fr) 44px / minmax(0, 1fr) minmax(0, 1fr); gap: 7px }
+.pl .nv-v { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 9px; border-radius: 10px; text-align: left; background: color-mix(in srgb, var(--c) 13%, #fff); box-shadow: 0 1px 2px rgba(24, 30, 34, .22); position: relative; overflow: hidden }
+.nv-v i { position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--n, 0) * 100%); background: var(--c) }
+.pl .nv-v[aria-pressed=true] { background: var(--c); color: #fff } .nv-v[aria-pressed=true] i { background: rgba(255, 255, 255, .75) }
+.nv-v b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 13px } .nv-v[aria-pressed=true] b { background: #fff; color: var(--c) }
+.nv-v span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 13px } .nv-v small { flex: none; font-size: 12px; font-variant-numeric: tabular-nums }
+.pl .nv-v.none { background: none; box-shadow: none; border: 2px dashed #c3caca; color: var(--pl-soft); justify-content: center } .pl .nv-v.none:hover { background: #fff; color: var(--pl-ink) } .nv-v.none span { flex: none }
+.nv-pad { grid-column: 1 / 3; position: relative; border-radius: 12px; background-color: #e9ecec; box-shadow: var(--pl-sunk); touch-action: none; cursor: crosshair; overflow: hidden; min-height: 0 }
+.nv-pad.off { cursor: default } .nv-pad svg { position: absolute; left: 18px; top: 18px; width: calc(100% - 36px); height: calc(100% - 36px); pointer-events: none; overflow: visible }
+.nv-pad u { position: absolute; left: calc(18px + (100% - 36px) * var(--x)); top: calc(18px + (100% - 36px) * var(--y)); width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dfe4e4 70%); box-shadow: 0 0 0 2.5px var(--pl-ink), 0 3px 9px rgba(24, 30, 34, .5) } .nv-pad u[hidden] { display: none }
+.nv-pad.idle u { opacity: .45 } .nv-pad p { position: absolute; left: 10px; right: 10px; bottom: 8px; margin: 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--pl-soft); pointer-events: none }
+/* movement: its lanes on one line of time */
+.nv-time { display: flex; flex-direction: column; min-height: 0 } .nv-lanes { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 5px }
+.nv-lane { flex: 1 0 50px; min-height: 50px; max-height: 260px; display: grid; grid-template-columns: 128px minmax(0, 1fr); border-radius: 10px; background: #f2f4f4; overflow: hidden } .nv-lane.on { flex-grow: 2.4; flex-basis: 96px; background: color-mix(in srgb, var(--c) 9%, #fff); box-shadow: 0 0 0 2px var(--c) inset }
+.pl .nv-lane > button { text-align: left; padding: 4px 10px; min-width: 0; display: flex; flex-direction: column; justify-content: center; border-radius: 10px 0 0 10px } .nv-lane > button b, .nv-lane > button small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px } .nv-lane > button small { font-size: 12px; color: var(--pl-soft) }
+.nv-lane > button:focus-visible { outline-offset: -4px } .nv-lane > div { position: relative; min-height: 0; min-width: 0 } .nv-lane canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block } .nv-lane.on canvas { cursor: grab; touch-action: none }
+.nv-rule { flex: none; height: 18px; margin-left: 128px; display: flex; justify-content: space-between; font-size: 11px; color: var(--pl-soft); font-variant-numeric: tabular-nums; padding: 3px 4px 0 }
+/* what moves what */
+.nv-routes { overflow: hidden auto; display: flex; flex-direction: column; gap: 6px } .nv-route { flex: none; display: flex; align-items: flex-end; gap: 4px; background: #f2f4f4; border-radius: 10px; padding: 5px 4px 3px 10px }
+.nv-route .pc-sl { flex: 1; width: auto; min-width: 0; padding: 2px 0 } .nv-route .pc-sl b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .nv-route .pc-sl > span { min-width: 0 } .nv-route .pl-pick { width: 112px; flex: none; font-size: 12px; align-self: center } .pl .nv-route > .pl-b { flex: none; padding: 0 !important }
+.nv-routes p { margin: auto; text-align: center; color: var(--pl-soft); font-size: 14px; max-width: 250px }
+/* choosing: a sheet over the room */
+.nv-sheet { position: absolute; inset: 10px 20px 16px; z-index: 4; background: #f6f7f7; border-radius: 16px; box-shadow: 0 14px 50px rgba(24, 30, 34, .4); display: flex; flex-direction: column; padding: 14px 18px 16px; gap: 12px; min-height: 0 }
+.nv-sheet header { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap } .nv-sheet header h2 { margin: 0; font-size: 20px } .nv-sheet header .sp { flex: 1 }
+.nv-all { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px } .nv-two { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 14px }
+.nv-two > section { min-height: 0; overflow: auto; background: #fff; border-radius: 13px; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) } .nv-two h3 { margin: 0; font-size: 16px }
+.nv-set h4 { margin: 0 0 6px; font-size: 13px; color: var(--pl-soft); font-weight: 700 } .nv-set > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 6px } .pl .nv-set .pl-b { justify-content: flex-start; min-width: 0; min-height: 38px } .nv-set .pl-b span { overflow: hidden; text-overflow: ellipsis }
+.pl .nv-set .pl-b[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
+.nv-draw { display: flex; min-height: 0 } .nv-draw svg { width: 100%; height: 100% } .nv-shape { width: 100%; height: 100%; border-radius: 12px; background: var(--tint); box-shadow: var(--pl-sunk) }
+.nv-morph { display: flex; flex-direction: column; gap: 6px } .nv-morph > div:last-child { flex: none; display: flex; justify-content: space-between; gap: 8px } .nv-morph .pl-b { min-width: 0; max-width: 49% } .nv-morph .pl-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (max-width: 820px) {
+  .r-neuron { overflow: auto } .r-neuron .nv-strip, .r-neuron .nv-strip.low { flex: none; overflow: visible }
+  .nv-lane { grid-template-columns: 92px minmax(0, 1fr) } .nv-rule { margin-left: 92px }
+  .nv-sheet { position: fixed; inset: 74px 8px 8px; padding: 12px } .nv-two { overflow: auto; display: flex; flex-direction: column } .nv-two > section { overflow: visible; flex: none } .nv-set > div { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)) }
+}

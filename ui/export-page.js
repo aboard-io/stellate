@@ -40,17 +40,8 @@ function automation(s, from, to, tools) {
   if (!tools) return out;
   for (const lane of s.automation || []) {
     if (!lane || lane.on === 0 || lane.on === false || !lane.target || String(lane.target.param).startsWith('host:')) continue; // (host: S88Hosts.automation)
-    const { module: mod = '', param: pid = 'cutoff', track = 0, pad } = lane.target, k = Math.max(0, Math.min(3, lane.target.k | 0)), tr = s.tracks[track | 0];
-    const def = tools.params.find(x => x.id === pid) || { lo: 0, hi: 127 }, lo = lane.target.lo ?? def.lo, hi = lane.target.hi ?? def.hi;
-    let path = null, index = -1;
-    if (mod === 'master') { if (pid === 'master') path = ['master']; else { s.mix = Object.assign(M.MIX_DEFAULTS(), s.mix); path = ['mix', pid]; } }
-    else if (mod === 'bus') { if (!s.groups || !s.groups[k]) continue; path = ['groups', k, pid === 'bus_pan' ? 'pan' : 'level']; }
-    else if (mod === 'send') { if (!s.fx || !s.fx[k]) continue; path = ['fx', k, pid === 'send_feed' ? 'feed' : 'ret']; }
-    else if (!tr) continue;
-    else if (tr.mode === 3 && pad != null && pad >= 0 && pad < 16 && def.padPath) path = ['tracks', track, 'kit', pad | 0, ...def.padPath];
-    else if (tr.mode !== 3 && def.opPath) path = ['tracks', track, 'patch', ...def.opPath];
-    else if ((index = tools.engineParam(track | 0, pid)) < 0) continue;
-    const half = mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1;
+    if (lane.target.module === 'master' && lane.target.param !== 'master') s.mix = Object.assign(M.MIX_DEFAULTS(), s.mix);
+    const to1 = tools.goes(s, lane); if (!to1) continue; const { path = null, index = -1, lo, hi, half } = to1;
     let was = null;
     for (let q = from * 64; q < to * 64; ++q) {
       const n = tools.eval(lane, q / 64);

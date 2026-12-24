@@ -7,7 +7,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = v => JSON.pa
 async function open(id, el, up) {
   const M = up.S88, O = up.S88Ops, page = up.S88Surface.page, g = page.g, song = () => M.song, now = () => clamp(g.U.t || 0, 0, song().tracks.length - 1);
   /** a change to the song, through its commands */
-  const write = (ops, { label, merge } = {}) => up.S88C.exec('song.edit', { ops, label }, merge ? { merge } : {});
+  const write = (ops, { label, merge } = {}) => up.S88C.exec('song.edit', up.structuredClone({ ops, label }), merge ? { merge } : {});
   const melodic = (n = 0) => { const l = song().tracks.map((t, i) => (t.mode !== 3 ? i : -1)).filter(i => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(now())) + n) % l.length] : now(); }, drums = () => Math.max(0, song().tracks.findIndex(t => t.mode === 3));
   const note = (t, n, ms = 360, v = 100) => { M.start(); M.noteOn(t, n, clamp(Math.round(v), 16, 127)); setTimeout(() => M.noteOff(t, n), ms); };
   const patch = (t, k, v, label) => write([O.set(['tracks', t, 'patch', k], v)], { label, merge: label + t });

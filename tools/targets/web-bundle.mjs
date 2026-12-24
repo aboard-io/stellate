@@ -23,7 +23,7 @@ const PACKS = {
   surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/[\w-]+\.spl$/,
 };
 /** @type {Record<string, { js?: string, packs: string[] }>} */
-const PAGES = { 'index.html': { js: 'studio', packs: ['start', 'studio'] }, 'daw.html': { js: 'daw', packs: ['start'] }, 'surface.html': { js: 'surface', packs: ['start', 'surface'] }, 'script.html': { packs: ['start'] } };
+const PAGES = { 'index.html': { js: 'studio', packs: ['start', 'studio'] }, 'daw.html': { js: 'daw', packs: ['start'] }, 'surface.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped
@@ -77,8 +77,8 @@ export function bundle({ files, read, core }) {
     if (!LOAD.test(html)) throw new Error(page + ' has no script loader of the known shape');
     let mine = scripts.core;
     if (p.js) {
-      // (the Studio lists every script it loads; the other pages load the core's, then those they name)
-      const all = p.js === 'studio', list = (all ? /const CORE = \[([\s\S]*?)\];/ : /\.concat\(('[^)]*)\)/).exec(html);
+      // (the Studio and a room list every script they load; the other pages load the core's, then those they name)
+      const all = p.js === 'studio' || p.js === 'room', list = (all ? /const (?:CORE|DRAWN) = \[([\s\S]*?)\];/ : /\.concat\(('[^)]*)\)/).exec(html);
       const named = list ? [...list[1].matchAll(/'([\w./-]+\.js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [], lost = named.filter(f => !have.has(f));
       if (!named.length || lost.length) throw new Error(page + (lost.length ? ' loads ' + lost.join(', ') + ', not in ui/' : ' has no list of scripts'));
       join(p.js, all ? named : named.filter(f => !core.includes(f))); mine = all ? scripts[p.js] : { ...scripts.core, ...scripts[p.js] };

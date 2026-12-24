@@ -144,7 +144,7 @@ for (const wait of [401, 1024]) {
 
 // the Studio's automation, which its page applies as the song plays: a master that rises
 { const w = { S88: ctxM(), S88Export: X }; new Function('window', read('export-page.js').toString())(w);
-  const lane = { id: 'a', on: 1, target: { module: 'master', param: 'master' }, points: [{ bar: 0, val: 0.1 }, { bar: 4, val: 0.9 }] }, tools = { params: [{ id: 'master', lo: 0, hi: 100 }], engineParam: () => -1, eval: (l, b) => 0.1 + 0.2 * b };
+  const lane = { id: 'a', on: 1, target: { module: 'master', param: 'master' }, points: [{ bar: 0, val: 0.1 }, { bar: 4, val: 0.9 }] }, tools = { goes: () => ({ path: ['master'], lo: 0, hi: 100, half: 1 }), eval: (l, b) => 0.1 + 0.2 * b };
   const j = w.S88ExportPage.plan({ ...song, automation: [lane] }, { mix: true, tail: 0 }, tools), flat = w.S88ExportPage.plan(song, { mix: true, tail: 0 }, tools), e = await X.openEngine(factory, roms, 48000), g = await X.openEngine(factory, roms, 48000);
   const a = wav(await joined((await X.render(e, j)).files[0])), b = wav(await joined((await X.render(g, { ...flat, song: { ...flat.song, mix: j.song.mix } })).files[0])), rms = (z, k) => Math.sqrt(z.x[0].subarray(k * 120000, k * 120000 + 120000).reduce((m, v) => m + v * v, 0));
   const gain = [0, 3].map(k => rms(a, k) / rms(b, k)); // (the master is 80 in the song: a value of 20 and of 80 half way through bars 1 and 4)

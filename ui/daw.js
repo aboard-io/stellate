@@ -145,11 +145,13 @@ function arrange() {
   right.append(h('div', { class: 'rowend' }), h('div', { class: 'head2' }));
   return h('div', { class: 'surface' }, h('div', { class: 'arr', style: { '--rh': rh + 'px' } }, left, right));
 }
+/** the recordings on a track, each from a bar to a bar */
+const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || 'Recording', from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
 /** one sound's patterns along the song: runs of the same pattern are joined */
 function drawRow(cv, t, W) {
   const s = S(), tr = s.tracks[t], c = sized(cv, W, rh), col = color(t), spb = perBar(tr); if (tr.mute) c.globalAlpha = 0.4;
   c.fillStyle = '#dcdfdf'; c.beginPath(); c.roundRect(0, 3, W, rh - 6, 8); c.fill();
-  if (tr.mode === 4) { c.fillStyle = col; for (const q of tr.clips || []) { c.beginPath(); c.roundRect((q.bar || 0) * ppb, 4, Math.max(6, (q.bars || 2) * ppb), rh - 8, 7); c.fill(); } return; }
+  if (tr.mode === 4) { c.fillStyle = col; for (const q of clipSpans(t)) { c.beginPath(); c.roundRect(q.from * ppb, 4, Math.max(6, (q.to - q.from) * ppb), rh - 8, 7); c.fill(); } return; }
   for (let k = 0; k < s.sections.length;) { const p = patAt(k, t); let e = k + 1; if (p < 0) { k = e; continue; } while (e < s.sections.length && patAt(e, t) === p) e++;
     const x = secStart(k) * ppb + 1, w = (secStart(e) - secStart(k)) * ppb - 2, g = c.createLinearGradient(0, 4, 0, rh - 4);
     g.addColorStop(0, `color-mix(in srgb, ${col} 80%, #fff)`); g.addColorStop(0.2, col); g.addColorStop(1, `color-mix(in srgb, ${col} 90%, #000)`);
@@ -158,7 +160,7 @@ function drawRow(cv, t, W) {
     for (let j = k; j < e; ++j) { const a = secStart(j) * ppb, b = secBars(s.sections[j]); if (j > k) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(a, 4, 1, rh); } drawNotes(c, tr, pat, a + 5, b * ppb - 9, 10, rh - 21, b * spb, 'rgba(255,255,255,.95)'); }
     c.restore(); k = e; }
 }
-const addTrack = mode => { const s = S(), n = s.tracks.length, name = { 3: 'DRUMS', 1: 'BASS', 0: 'KEYS' }[mode], pre = { 3: ['kit', 'Room kit, sampled'], 1: ['patch', 'Sub bass'], 0: ['patch', 'Grand piano, sampled'] }[mode];
+const addTrack = mode => { if (mode === 4) { const n = S().tracks.length; if (act('track.add', { mode: 4 }) && S().tracks.length > n) { pickTrack(n); if (LENT.enter) LENT.enter('room:recording'); } return; } const s = S(), n = s.tracks.length, name = { 3: 'DRUMS', 1: 'BASS', 0: 'KEYS' }[mode], pre = { 3: ['kit', 'Room kit, sampled'], 1: ['patch', 'Sub bass'], 0: ['patch', 'Grand piano, sampled'] }[mode];
   if (act('track.addPreset', { kind: pre[0], name: pre[1], as: name }) && S().tracks.length > n) { pickTrack(n); if (U.host) U.toSounds(n); else browse(); } };
 
 // ======================================================================= Remix: the parts as buttons, and what you do kept as a new arrangement
@@ -195,10 +197,12 @@ function drawer() {
     h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice('This sound', TABS, own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Menu for ' + nice(tr.name), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
     choice('Whole song', WHOLE, own ? '' : U.tab, go), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': U.shut ? 'Open the editor' : 'Close the editor', 'aria-expanded': String(!U.shut), onclick: () => { U.shut = !U.shut; paint(); } }, icon(U.shut ? 'up' : 'down'))), body);
   /** what is in it, once it has a size: every tab but Notes is modules on one grid (ui/daw-grid.js) */
-  e.fill = () => { if (U.shut) return; if (U.tab === 'notes') N.notes(body); else D.lay(body, ({ sound, effects, chords, mix, moves, video: X.videoMods })[U.tab]().concat(plugged(U.tab))); }; return e;
+  e.fill = () => { if (U.shut) return; if (U.tab === 'notes') N.notes(body); else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[U.tab](), U.tab)); }; return e;
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
+/** a tab's modules with those plugged into it: each at the end, or before the first whose id starts with its `before` */
+const withPlugs = (l, tab) => { const out = l.filter(Boolean), more = plugged(tab); for (const m of more) { const i = m.first ? Math.min(1, out.length) : m.before ? out.findIndex(x => String(x.id || '').startsWith(m.before) && !more.includes(x)) : -1; if (i < 0) out.push(m); else out.splice(i, 0, m); } return out; };
 const card = (title, ...kids) => h('div', { class: 'card' }, title && h('h3', null, title), kids);
 const K = (label, path, o = {}) => { const now = deep(S(), path); return knob(Object.assign({ id: path.join('.'), k: path[path.length - 1], label, value: now ?? o.def ?? 0, max: 100, color: color(U.t), set: (v, id) => { set(path, label.toUpperCase())(v, id); if (o.hear) o.hear(); }, done: paint }, o)); };
 /** the send that goes to the first effect of a kind: its name says which */
@@ -217,7 +221,7 @@ const soundCard = (tr, what) => { const cv = h('canvas'); const b = h('button', 
 /** the sound that is chosen, as modules, in the order it is made: what it is, its layers, how it plays, filter, shape, colour, then how loud and where to */
 function sound() {
   const t = U.t, tr = cur(), T = ['tracks', t], c = color(t), hear = () => { if (!playing()) hearSoon(t); };
-  if (tr.mode === 4) return [{ el: h('p', { class: 'none' }, 'This row plays recordings. Its level is on the left and in Mix.'), w: [4, 6, 99] }];
+  if (tr.mode === 4) return [{ el: h('p', { class: 'none' }, 'This row plays recordings.', h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, 'Record and edit')), w: [4, 6, 99] }];
   if (tr.mode === 3) return drums(tr, t);
   const PP = T.concat('patch'), i = (tr.patch.ops || []).map((o, k) => k).filter(k => tr.patch.ops[k].type !== 'OFF' && tr.patch.ops[k].level > 0), pic = Z.shapeOf(tr), wc = i.find(k => tr.patch.ops[k].type === 'TABLE'), every = (at, F, name, only, o) => G.every(at, F, c, name, { only, ...o });
   /** one envelope for every layer: each moves by as much as the first does */
@@ -378,7 +382,7 @@ async function openPage() {
   LENT = helpers(); U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, exportSong, blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { open: openPage, lend, plug, ui: U, paint, ready: false };
 })();

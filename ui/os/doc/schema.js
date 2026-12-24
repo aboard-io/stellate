@@ -187,7 +187,7 @@ function build(M) {
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 167772159, 0), 0, 4096) }, { req: ['src', 'controls'] });
   // type: what makes its notes, and that type's own field (sub-types.js)
   S.sub = obj({ ...TYPES.fields({ obj, arr, int, num, bit, str, oneOf }), panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
+  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the

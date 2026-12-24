@@ -70,7 +70,7 @@ function sync() {
         const why = info(id) ? 'keep' : 'bring'; // (given up on only for the reason it failed: a take just recorded is in the song before it is known here)
         if (busy.get(id) === why) continue;
         try { if (!info(id)) { if (await bring(id)) got = true; else busy.set(id, why); } else if (!kept.has(id)) await keepOne(id); }
-        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); if (root.S88SplHome) root.S88SplHome.toast(info(id) ? 'A recording could not be kept in this browser: ' + trouble + '. Save the song as a file.' : 'A recording could not be read back: ' + trouble); }
+        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); root.S88Host.say(info(id) ? 'A recording could not be kept in this browser: ' + trouble + '. Save the song as a file.' : 'A recording could not be read back: ' + trouble); }
       }
       if (got) await M.refreshTakes();
     } while (again);

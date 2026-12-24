@@ -208,7 +208,7 @@ X.write = (song, o = {}) => {
     if (its && tracks.filter((/** @type {any} */ x) => x.name === its.name).length === 1) top.playsInto = its.name;
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';
     for (const p of patterns) {
-      const { notes, subs, mangles, lanes, ...head } = p, tail = /** @type {any} */ ({}); // (the notes, then what is done to them)
+      const { notes, subs, mangles, lanes, shaped, ...head } = p, tail = /** @type {any} */ ({}); void shaped; // (the notes, then what is done to them)
       if (mangles && mangles.length) tail.mangles = mangles; if (lanes && lanes.length) tail.lanes = lanes;
       if (subs && subs.length) tail.subs = subs.map((/** @type {any} */ u) => ({ ...u, vars: u.vars.map((/** @type {any} */ x) => ({ ...x, notes: x.notes.map((/** @type {any} */ n) => row(n, 'number')) })) }));
       const keys = (/** @type {any} */ x) => Object.keys(x).map(k => word(k) + ': ' + text(x[k], '   ', k.length + 3)).join(', ');

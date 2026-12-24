@@ -20,7 +20,8 @@ const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null,
 function curve(o) {
   const n = bars(), el = h('div', { class: 'curve', style: { width: o.w + 'px', height: o.h + 'px', '--c': o.color } }), pic = h('span'), X = b => b / n * o.w, Y = v => 7 + (1 - v) * (o.h - 14), step = o.step || (o.w / n < 18 ? 1 : 0.25);
   let pts = o.points.map(p => ({ ...p })).sort((a, b) => a.bar - b.bar), dots = []; el.append(pic);
-  const line = () => { const a = pts.length ? pts : [{ bar: 0, val: 0.5 }], d = `M0 ${Y(a[0].val)}` + a.map((p, i) => (i && a[i - 1].to === 'HOLD' ? `L${X(p.bar).toFixed(1)} ${Y(a[i - 1].val).toFixed(1)}` : '') + `L${X(p.bar).toFixed(1)} ${Y(p.val).toFixed(1)}`).join('') + `L${o.w} ${Y(a[a.length - 1].val)}`;
+  const line = () => { const a = pts.length ? pts : [{ bar: 0, val: 0.5 }]; let d = `M0 ${Y(a[0].val)}` + a.map((p, i) => (i && a[i - 1].to === 'HOLD' ? `L${X(p.bar).toFixed(1)} ${Y(a[i - 1].val).toFixed(1)}` : '') + `L${X(p.bar).toFixed(1)} ${Y(p.val).toFixed(1)}`).join('') + `L${o.w} ${Y(a[a.length - 1].val)}`;
+    if (o.at && pts.length) { const m = Math.min(400, Math.ceil(o.w / 4)); d = 'M' + Array.from({ length: m + 1 }, (_, i) => `${(i / m * o.w).toFixed(1)} ${Y(o.at(pts, i / m * n)).toFixed(1)}`).join('L'); }
     pic.innerHTML = `<svg width="${o.w}" height="${o.h}" aria-hidden="true"><path d="${d}L${o.w} ${o.h}L0 ${o.h}Z" fill="${o.color}" opacity=".16"></path><path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.500" stroke-linejoin="round" ${pts.length ? '' : 'stroke-dasharray="4 5" opacity=".6"'}></path></svg>`; };
   const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', `${o.label}, bar ${+(p.bar + 1).toFixed(2)}, ${o.text(p.val)}`); };
   const put = (i, b, v, id) => { const p = pts[i], lo = i ? pts[i - 1].bar + step : 0, hi = i < pts.length - 1 ? pts[i + 1].bar - step : n; p.bar = clamp(Math.round(b / step) * step, Math.min(lo, hi), Math.max(lo, hi)); p.val = clamp(v, 0, 1); where(i); line(); o.set(pts.map(q => ({ ...q })), id); };
@@ -82,9 +83,12 @@ function feelRow(W) {
   const dark = { groove: '#a87400', warmth: '#27855a', energy: '#cf3a1c', space: '#1b7d90' }[q.id] || q.col;
   return { id: 'feel', h: 58, head, row: curve({ w: W, h: 58, color: dark, label: q.name, points: f.curves[q.id], text: half, min: 2, set: p => { feel.curves = { ...feel.curves, [q.id]: GQ().cleanPoints(p, bars()) }; }, done: () => applyFeel(q.name.toUpperCase()) }) };
 }
+const TEMPO_TO = { HOLD: 'Holds, then jumps', LINE: 'Moves evenly', LATE: 'Moves late', EARLY: 'Moves early' };
+function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => [{ head: 'After bar ' + ((p.bar || 0) + 1) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
+  { head: 'Each bar' }, ...[[0, 'Steady'], [6, 'Starts faster'], [-6, 'Starts slower']].map(([value, label]) => ({ label, on: Math.sign(sw) === Math.sign(value), go: () => act('song.swell', { value }) }))], { label: 'Tempo' }); }
 function tempoRow(W) {
   const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(30, Math.min(...all) - 20), hi = Math.min(290, Math.max(...all) + 20);
-  return { id: 'tempo', h: 46, head: name('Tempo'), row: curve({ w: W, h: 46, color: GREY, label: 'Tempo', points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Math.round(lo + v * (hi - lo)) + ' bpm', set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, 'Tempo'), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Options for the tempo', onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, label: 'Tempo', points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Math.round(lo + v * (hi - lo)) + ' bpm', set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -98,17 +102,26 @@ const laneMenu = (el, t) => menu(el, [{ head: 'Change ' + nice(S().tracks[t].nam
 function laneRow(l, W, tall = 48) {
   const t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127, off = l.on === 0 || l.on === false;
   const text = v => { const x = lo + v * (hi - lo); return l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Math.round(v * 100) + '%' : String(Math.round(x)); };
-  const head = h('div', { class: 'rh sub' + (off ? ' off' : '') }, h('b', null, whole(l) ? 'Song level' : sayWhat(l.target.param)), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Options for this lane', onclick: e => menu(e.currentTarget, [{ label: off ? 'Turn it on' : 'Turn it off', go: () => act('auto.toggle', { id: l.id }) }, { label: 'Make it flat', go: () => { const v = l.points[0] ? l.points[0].val : 0.5; act('auto.points', { id: l.id, points: AU.clean([{ bar: 0, val: v }, { bar: bars(), val: v }]) }); } }, '-', { label: 'Remove', bad: true, go: () => act('auto.remove', { id: l.id }) }]) }, icon('more', 15)));
-  const row = curve({ w: W, h: tall, color: c, label: (whole(l) ? 'Song' : nice(S().tracks[t].name)) + ' ' + (whole(l) ? 'level' : sayWhat(l.target.param)), points: l.points || [], text, min: 1, set: (p, id) => act('auto.points', { id: l.id, points: AU.clean(p) }, id), done: paint }); if (off) row.style.opacity = 0.4;
+  const head = h('div', { class: 'rh sub' + (off ? ' off' : '') }, h('b', null, whole(l) ? 'Song level' : sayWhat(l.target.param)), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Options for this lane', onclick: e => menu(e.currentTarget, [{ label: off ? 'Turn it on' : 'Turn it off', go: () => act('auto.toggle', { id: l.id }) }, { label: 'Make it flat', go: () => { const v = l.points[0] ? l.points[0].val : 0.5; act('auto.points', { id: l.id, points: AU.clean([{ bar: 0, val: v }, { bar: bars(), val: v }]) }); } }, { head: 'Draw it as' }, ...[['RISE', 'A rise'], ['FALL', 'A fall'], ['SWELL', 'Up and back'], ['DROP', 'Builds, then drops'], ['WAVE', 'Two waves']].map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind }) })), '-', { label: 'Remove', bad: true, go: () => act('auto.remove', { id: l.id }) }]) }, icon('more', 15)));
+  const row = curve({ w: W, h: tall, color: c, label: (whole(l) ? 'Song' : nice(S().tracks[t].name)) + ' ' + (whole(l) ? 'level' : sayWhat(l.target.param)), points: l.points || [], text, min: 1, at: (points, b) => AU.eval({ ...l, points }, b) ?? 0.5, set: (p, id) => act('auto.points', { id: l.id, points: AU.clean(p) }, id), done: paint }); if (off) row.style.opacity = 0.4;
   return { id: l.id, h: tall, head, row };
 }
 // played: each lane's value at the bar goes to the engine's own setting, which makes no step of undo; when the song stops, what was set by hand comes back
-const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map(), idx = id => M.PARAMS.findIndex(p => p.id === id);
-function run(bar) { for (const l of lanes()) { if (!l || l.on === 0 || l.on === false || !(own(l) || whole(l)) || String(l.target.param).startsWith('host:')) continue; const id = rampId(whole(l) ? -1 : l.target.track | 0, l.target.param), q = idx(id), v = AU.eval(l, bar); if (q < 0 || v == null) continue;
-  const x = Math.round((l.target.lo ?? 0) + v * ((l.target.hi ?? 127) - (l.target.lo ?? 0))); if (sent.get(id) === x) continue; if (!hand.has(id)) hand.set(id, M.paramGet(S(), q)); sent.set(id, x); M.ramp(id, x, 'JUMP'); } }
-function rest() { const ops = [...hand].map(([id, v]) => { const q = M.PARAMS[idx(id)]; return q.track != null && !S().tracks[q.track] ? null : O.set((q.track != null ? ['tracks', q.track] : []).concat(q.at), v); }).filter(Boolean); hand.clear(); sent.clear(); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { history: false, played: true }); }
+const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map();
+const pathOf = q => q.path || (p => (p.track != null ? ['tracks', p.track] : []).concat(p.at))(M.PARAMS[q.index]);
+/** the studio on track T, whose parts take their settings from the song */
+const studioOn = q => { const p = q.index != null && M.PARAMS[q.index], tr = p && p.track != null && S().tracks[p.track]; return !!(tr && tr.host && tr.host.id !== 'rack'); };
+function run(bar) { const ops = []; for (const l of lanes()) { if (!l || l.on === 0 || l.on === false || !l.target) continue; const v = AU.eval(l, bar); if (v == null) continue;
+  if (String(l.target.param).startsWith('host:')) { knobRun(l, v); continue; } const q = AU.goes(S(), l); if (!q) continue;
+  const path = pathOf(q), id = path.join('.'), x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half; if (sent.get(id) === x) continue; const was = O.get(S(), path); if (!hand.has(id)) hand.set(id, [path, was]); sent.set(id, x);
+  if (q.path || studioOn(q)) { if (was !== x) ops.push(O.set(path, x)); } else M.ramp(q.index, x, 'JUMP'); } if (ops.length) A.editBy(ops, 'LANES', null, { played: true }); }
+/** a knob of the track's instrument, as finely as it steps and no oftener than the engine hears of an edit */
+const turned = new Map(), HO = () => window.S88Hosts;
+function knobRun(l, v) { const t = l.target.track | 0, key = String(l.target.param).slice(5), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v; was.last = v; turned.set(l.id, was); if (!S().tracks[t] || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return; was.at = v; was.when = now;
+  const p = HO().params(S(), t).find(x => x.key === key); if (!p) return; const id = 'host.' + t + '.' + key; if (!hand.has(id)) hand.set(id, [null, p.value, t, key]); window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true }); }
+function rest() { const all = [...hand.values()]; hand.clear(); sent.clear(); turned.clear(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
 /** a copy of the song as it is without what the lanes have moved, to keep */
-const plain = () => { const s = JSON.parse(JSON.stringify(S())); for (const [id, v] of hand) M.paramSet(s, idx(id), v); return s; };
+const plain = () => { let s = JSON.parse(JSON.stringify(S())); for (const [p, v] of hand.values()) if (p && v !== undefined && O.get(s, p.slice(0, -1)) != null) s = O.apply(s, O.set(p, v)); return s; };
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
 let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);
@@ -119,6 +132,8 @@ const keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify({ key: vke
 function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
   window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; on.video = false; say('The video did not load'); paint(); } })(); } return false; }
+/** once the video is here: what a lab prints goes in it */
+const videoReady = async () => { for (let i = 0; i < 400 && !needVideo(); ++i) await new Promise(r => setTimeout(r, 50)); };
 const vBars = sc => Math.max(1, sc.bars || 4);
 function videoRow(W, ppb) {
   const row = h('div', { class: 'xrow vid', style: { width: W + 'px', height: '58px' } }), head = name('Video'); if (!needVideo()) { row.append(h('p', { class: 'wait' }, 'Loading the video\u2026')); return { id: 'video', h: 58, head, row }; }
@@ -142,11 +157,13 @@ function videoMods() {
 }
 const rewrite = () => window.S88Video.replace('ANOTHER VIDEO', VE().composeVideoForSong(S(), S().genre || '', 1 + Math.floor(Math.random() * 1e6)));
 let frames = 0;
-function drawFrame(bar) { if (vid !== 2 || U.shut || U.tab !== 'video') return; const c = document.querySelector('.stage'); if (!c || (!playing() && ++frames % 2)) return; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), run1 = playing(), b = run1 ? bar : p.scenes.slice(0, i).reduce((a, x) => a + vBars(x), 0);
-  VE().renderFrame(p, { nowMs: performance.now(), selScene: i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
+/** while a film is made (ui/room-export.js) the pictures' clock is the film's: on, the stage waits. ahead: how far past the page's clock the film left it, in ms */
+const film = { on: false, ahead: 0 };
+function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video') return; const c = document.querySelector('.stage'); if (!c || (!playing() && ++frames % 2)) return; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), run1 = playing(), b = run1 ? bar : p.scenes.slice(0, i).reduce((a, x) => a + vBars(x), 0);
+  VE().renderFrame(p, { nowMs: performance.now() + film.ahead, selScene: i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-const api = { curve, stretch, laneRow, sayWhat, own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')), run, rest, plain, videoMods, drawFrame, laneMenu, show, isOn: id => !!on[id],
+const api = { curve, stretch, laneRow, sayWhat, own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')), run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },

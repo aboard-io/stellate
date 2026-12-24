@@ -1,6 +1,7 @@
 // The DAW page's note editor (docs/DAW.md): a toolbar, the notes or the drum grid, and how loud each one is under it, on the same
 // steps. Nothing here changes the song: every press ends in a named command (run, below), so a script, a test or a macro can do
-// what a hand does. The commands are ui/os/app/notes.js. Defines window.S88DawNotes.
+// what a hand does. The commands are ui/os/app/notes.js. More opens ui/daw-writing.js beside the notes: changes to them, what plays
+// in place of them and Subs, with a lane of its own under the notes when it has one. Defines window.S88DawNotes.
 /* global window, document, requestAnimationFrame, performance, devicePixelRatio */
 (function () {
 'use strict';
@@ -28,7 +29,8 @@ let live = null; const seen = {};
 /** the commands work on the pattern in front: this says which that is */
 const aim = () => { const p = patAt(U.k, U.t), at = A.U; at.track = U.t; at.page = 'notes'; if (p >= 0 && !(R().editCell && R().editCell.k === U.k && R().editCell.t === U.t && R().editCell.p === p)) R().editCell = { k: U.k, t: U.t, p, existing: true }; return p; };
 /** every change goes through here */
-const run0 = (id, args, merge) => { aim(); return C.exec(id, args || {}, merge ? { merge } : {}); };
+const run0 = (id, args, merge, label) => { aim(); return C.exec(id, args || {}, { ...(merge && { merge }), ...(label && { label }) }); };
+let more = null; const writing = () => more || (window.S88DawWriting && (more = window.S88DawWriting(g))); // (ui/daw-writing.js: a page without it has no More)
 const chosen = () => { const p = aim(); return R().selKey === U.t + ':' + p ? R().sel : []; };
 Object.defineProperty(U, 'sel', { get: chosen, set: l => { const p = patAt(U.k, U.t); R().sel = l; R().selKey = U.t + ':' + p; }, configurable: true });
 const toolNow = drum => { const v = R().tool; return TOOLS.some(x => x[2] === v && x[drum ? 4 : 3]) ? v : 0; };
@@ -37,8 +39,8 @@ const toolNow = drum => { const v = R().tool; return TOOLS.some(x => x[2] === v 
 function notes(body, k0 = U.k, t0 = U.t) {
   const k = k0, t = t0, tr = S().tracks[t], pi = patAt(k, t), host = !!U.host;
   /** a command, on this pattern. On a page with several open it comes to the front first */
-  const front = () => { U.k = k; U.t = t; }, run = (id, args, merge) => { front(); return run0(id, args, merge); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, args || {}); if (host) { [U.k, U.t] = was; aim(); } return r; };
-  if (tr.mode === 4) return body.append(h('p', { class: 'none' }, 'This row plays recordings, not notes.'));
+  const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label) => { front(); return run0(id, args, merge, label); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, args || {}); if (host) { [U.k, U.t] = was; aim(); } return r; };
+  if (tr.mode === 4) return body.append(h('p', { class: 'none' }, 'This row plays recordings, not notes.', h('br'), g.enter && h('button', { type: 'button', class: 'pl-b', onclick: () => g.enter('room:recording') }, 'Record and edit')));
   if (pi < 0) return body.append(h('div', { class: 'none' }, nice(tr.name) + ' doesn\u2019t play in ' + secName(k) + '.', h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => g.addHere(e.currentTarget, k, t) }, icon('plus', 15), 'Add notes here')));
   if (!host) aim();
   const pat = () => S().tracks[t].patterns[pi], p = pat(), drum = tr.mode === 3, spb = perBar(tr), names = drum ? padsOf(tr) : null, col = color(t), fold = R().fold | 0, tool = () => toolNow(drum), sel = () => R().selKey === t + ':' + pi ? R().sel : [];
@@ -46,10 +48,12 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const used = new Set(p.notes.map(n => n.n)), inKey = n => M.inScale(n, S()), lo = drum ? 0 : Math.max(0, Math.min(24, Math.floor((Math.min(...used, 60) - 5) / 12) * 12)), hi = drum ? names.length - 1 : Math.min(127, Math.max(96, Math.ceil((Math.max(...used, 60) + 5) / 12) * 12)); // (C1 to C7, or whole octaves past them: a new note doesn't move the rows)
   // the rows, top to bottom: every one, the key's, or those with notes
   let rows = Array.from({ length: hi - lo + 1 }, (_, i) => drum ? i : hi - i); if (fold === 3) { const r = rows.filter(n => used.has(n) || (drum && n === U.pad)); if (used.size) rows = r; } else if (fold === 1 && !drum) rows = rows.filter(n => inKey(n) || used.has(n));
-  const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, KW = drum ? 128 : 54, TOP = 20, LOUD = 58;
+  const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, TOP = 20;
   let RH = drum ? 30 : 15, W = 600;
-  const cv = h('canvas', { tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': (drum ? 'Drum grid' : 'Notes') + '. Number keys choose a tool. Arrows move what is selected, Delete removes it.' }), ruler = h('canvas', { class: 'ner' }), loud = h('canvas', { class: 'nel', 'data-k': 'loud', 'aria-label': 'How loud each one is' }), heads = h('div', { class: 'neh' });
-  const roll = h('div', { class: 'roll ne', 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, h('span', { class: 'nec nelh' }, h('b', null, drum ? 'Loudness' : 'Loud'), drum && h('small', null, names[U.pad])), loud, h('i', { class: 'nep' })));
+  // what More has to know of the editor, and the lane it puts under the notes
+  const w88 = writing(), ctx = { k, t, pi, pat, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw() }, low = w88 && w88.low(ctx), LOUD = low ? low.H : 58, KW = drum ? 128 : low ? 76 : 54;
+  const cv = h('canvas', { tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': (drum ? 'Drum grid' : 'Notes') + '. Number keys choose a tool. Arrows move what is selected, Delete removes it.' }), ruler = h('canvas', { class: 'ner' }), loud = h('canvas', { class: 'nel', 'data-k': 'loud', 'aria-label': low ? low.name + ', a value for each cell. Drag across it to draw' : 'How loud each one is' }), heads = h('div', { class: 'neh' });
+  const roll = h('div', { class: 'roll ne', 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? 'Loudness' : 'Loud'), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
   // ---- drawing
@@ -62,19 +66,21 @@ function notes(body, k0 = U.k, t0 = U.t) {
       for (let s = 0; s < len(n); ++s) { c.fillStyle = Math.floor(s / beat) % 2 ? '#eff2f2' : '#e2e7e7'; c.beginPath(); c.roundRect(x(s) + 1.5, r * RH + 2, sw() - 3, RH - 4, Math.min(5, sw() / 4)); c.fill(); }
     });
     for (let i = 0; i <= grid; ++i) { const bar = i % spb === 0, bt = i % beat === 0; if (drum && !bar && !bt) continue; c.fillStyle = bar ? '#9aa1a2' : bt ? '#cdd3d3' : '#eceeee'; c.fillRect(Math.min(x(i), W - 1), 0, 1, HT); }
+    if (w88) { w88.under(ctx, c); c.globalAlpha = w88.faint(ctx) ? 0.35 : 1; }
     q.notes.forEach((n, i) => { const r = rowOf(n.n); if (r < 0) return; const X = x(at(n)) + 1.5, w = Math.max(5, wide(n) * sw() - 3), Y = r * RH + (drum ? 2 : 1.5), H = RH - (drum ? 4 : 3), f = n.v / 127, k = Math.min(5, w / 3);
       c.save(); c.beginPath(); c.roundRect(X, Y, w, H, k); c.fillStyle = drum ? `color-mix(in srgb, ${col} 34%, #fff)` : `color-mix(in srgb, ${col} ${Math.round(45 + f * 55)}%, #fff)`; c.fill();
       if (drum) { c.clip(); c.fillStyle = col; c.fillRect(X, Y + H * (1 - f), w, H * f); } c.restore();
       if (n.r > 1) { c.fillStyle = '#fff'; for (let j = 1; j < n.r; ++j) c.fillRect(X + w * j / n.r - 0.5, Y, 1, H); } if (n.p < 100) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X + 6, Y + H / 2, 2, 0, 7); c.fill(); }
       if (on.has(i)) { c.strokeStyle = '#1c1e21'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(X, Y, w, H, k); c.stroke(); } });
+    c.globalAlpha = 1; if (w88) w88.over(ctx, c);
     if (box) { const [a, b, d, e] = box; c.fillStyle = 'rgba(28,30,33,.10)'; c.strokeStyle = '#1c1e21'; c.lineWidth = 1; c.fillRect(a, b, d - a, e - b); c.strokeRect(a + 0.5, b + 0.5, d - a, e - b); }
     const u = sized(ruler, W, TOP); u.fillStyle = '#eceeee'; u.fillRect(0, 0, W, TOP); u.font = '600 11px "Avenir Next", system-ui, sans-serif'; u.textBaseline = 'middle';
     for (let i = 0; i < grid; i += beat) { const bar = i % spb === 0; u.fillStyle = bar ? '#7d8485' : '#bcc3c3'; u.fillRect(x(i), bar ? 0 : 12, 1, TOP); if (bar || sw() * beat > 44) { u.fillStyle = bar ? '#1c1e21' : '#6a7073'; u.fillText(bar ? String(i / spb + 1) : (Math.floor(i / spb) + 1) + '.' + (i % spb / beat + 1), x(i) + 5, TOP / 2); } }
-    const v = sized(loud, W, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
+    const v = sized(loud, W, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
     q.notes.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum) return; const mine = on.size ? on.has(i) : !drum || n.n === U.pad, H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
   };
   const fit = () => {
-    const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth - KW; W = Math.max(wide0, grid * (drum ? 22 : 14)); RH = drum ? clamp(Math.floor(room / rows.length), 28, 40) : 15; roll.style.setProperty('--rh', RH + 'px');
+    const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth - KW; W = Math.max(wide0, grid * (w88 && w88.shown(ctx) ? 10 : drum ? 22 : 14)); RH = drum ? clamp(Math.floor(room / rows.length), 28, 40) : 15; roll.style.setProperty('--rh', RH + 'px');
     draw(); const key = [k, t, pi].join('.'), was = seen[key]; if (was && was.fold === fold) { roll.scrollTop = was.top + (drum || fold ? 0 : (hi - was.hi) * RH); roll.scrollLeft = was.left; } else if (!drum) { const m = used.size ? (Math.min(...used) + Math.max(...used)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - room / 2; }
     const note = () => { seen[key] = { top: roll.scrollTop, left: roll.scrollLeft, hi, fold }; }; note(); roll.onscroll = note;
   };
@@ -92,7 +98,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const hit = w => { const q = pat().notes; for (let i = q.length; i--;) { const n = q[i]; if (n.n === w.n && w.s >= at(n) && w.s < at(n) + Math.max(wide(n), 6 / sw())) return i; } return -1; };
   const start = s => { const k = snap(); return k ? Math.floor(s / k) * k : Math.floor(s); }, taken = (s, n) => pat().notes.some(q => q.n === n && (drum ? q.s === s : s >= q.s && s < q.s + q.l));
   /** a note put at a place, if it is free */
-  const put = (s0, n, l, id) => { const s = start(s0); if (s >= len(n) || taken(s, n)) return -1; const o = snap() ? 0 : Math.round((s0 - s) * 100); if (!run('note.add', { notes: [{ s, n, l: drum ? 1 : Math.min(l, len(n) - s), o }] }, id)) return -1; return pat().notes.length - 1; };
+  const put = (s0, n, l, id, ns = [n]) => { const s = start(s0); ns = ns.filter(q => !taken(s, q)); if (s >= len(n) || !ns.includes(n)) return -1; const o = snap() ? 0 : Math.round((s0 - s) * 100), was = pat().notes.length; if (!run('note.add', { notes: ns.map(q => ({ s, n: q, l: drum ? 1 : Math.min(l, len(q) - s), o })) }, id)) return -1; return was; }; // (gives the first one's place; ns: the chord a press writes)
   const drag = (e0, move, end) => { const el = e0.currentTarget; el.setPointerCapture(e0.pointerId); P.dragging = true; const m = ev => { move(ev); draw(); }, up = ev => { el.removeEventListener('pointermove', m); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); P.dragging = false; if (end) end(ev); paint(); }; el.addEventListener('pointermove', m); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); draw(); };
   const hear = (n, v) => { if (!playing()) heard(t, n, v); };
   let count = 0, born = 0;
@@ -110,12 +116,12 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const painting = (ev, id, row) => { let last = null; const dab = e => { const w = where(e), n = row ?? w.n, a = last ?? w.s, k = snap() || 1; for (let s = a; ; s += Math.sign(w.s - a) * k) { const over = w.s >= a ? s > w.s : s < w.s; put(start(over ? w.s : s), n, k, id); if (over || w.s === a) break; } last = w.s; }; dab(ev); hear(row ?? where(ev).n); drag(ev, dab); };
   const lasso = ev => { const w = where(ev), was = ev.shiftKey ? sel().slice() : []; drag(ev, e => { const z = where(e); box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)]; }, () => { const b = box; box = null; run('sel.set', { idxs: was.concat(b ? pat().notes.map((n, i) => { const r = rowOf(n.n); return r >= 0 && x(at(n) + wide(n)) > b[0] && x(at(n)) < b[2] && (r + 1) * RH > b[1] && r * RH < b[3] ? i : -1; }).filter(i => i >= 0) : []) }); }); };
   cv.addEventListener('pointerdown', ev => {
-    if (ev.button) return; ev.preventDefault(); cv.focus({ preventScroll: true }); const w = where(ev), i = hit(w), id = 'ne' + (++count) + performance.now(); front(); let z = tool(); if (ev.metaKey) z = z === 1 ? 0 : 1; if (drum) U.pad = w.n;
+    if (ev.button) return; ev.preventDefault(); cv.focus({ preventScroll: true }); const w = where(ev), i = hit(w), id = 'ne' + (++count) + performance.now(); if (w88 && w88.down(ctx, ev, w)) return; front(); let z = tool(); if (ev.metaKey) z = z === 1 ? 0 : 1; if (drum) U.pad = w.n;
     if (z === 4) return erase(ev, id); if (z === 3) return painting(ev, id); if (z === 7) return i >= 0 ? louder(ev, i, id) : lasso(ev);
     if (z === 5) { if (i >= 0) { const c = snap() || 1; run('note.split', { i, at: Math.round(w.s / c) * c }); } return; } if (z === 6) { if (i >= 0) run('note.join', { i }); return; }
     if (z === 0 && drum) return i >= 0 ? erase(ev, id, w.n) : painting(ev, id, w.n);
     if (i < 0 && z === 1) return lasso(ev);
-    if (i < 0) { const j = put(w.s, w.n, U.len || Math.max(2, snap()), id); if (j < 0) return; born = performance.now(); run('sel.set', { idxs: [j] }); hear(w.n); const n = pat().notes[j]; let l0 = n.l; return drag(ev, e => { const c = snap() || 1, l = clamp(Math.ceil((where(e).s - n.s) / c) * c, 1, len(n.n) - n.s); if (Math.abs(where(e).X - w.X) > 4 && l !== l0) { run('sel.length', { dl: Math.round(l - l0) }, id); l0 = U.len = l; } }); }
+    if (i < 0) { const ns = w88 && tr.mode === 0 && z === 0 ? w88.pitches(w.n) : [w.n], j = put(w.s, w.n, U.len || Math.max(2, snap()), id, ns); if (j < 0) return; born = performance.now(); run('sel.set', { idxs: pat().notes.map((_, q) => q).slice(j) }); pat().notes.slice(j).forEach(q => hear(q.n)); const n = pat().notes[j]; let l0 = n.l; return drag(ev, e => { const c = snap() || 1, l = clamp(Math.ceil((where(e).s - n.s) / c) * c, 1, len(n.n) - n.s); if (Math.abs(where(e).X - w.X) > 4 && l !== l0) { run('sel.length', { dl: Math.round(l - l0) }, id); l0 = U.len = l; } }); }
     if (ev.shiftKey) { run('sel.toggle', { i }); return paint(); } if (!sel().includes(i)) run('sel.set', { idxs: [i] }); hear(w.n, pat().notes[i].v); moving(ev, i, id);
   });
   cv.addEventListener('dblclick', ev => { const w = where(ev), i = hit(w), z = tool(); if (z === 1 && i < 0) { const j = put(w.s, w.n, U.len || 2); if (j >= 0) { run('sel.set', { idxs: [j] }); hear(w.n); } } else if (i >= 0 && (z === 1 || (z === 0 && !drum)) && performance.now() - born > 700) run('notes.erase', { idxs: [i] }); });
@@ -123,7 +129,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus: () => cv.focus() }, [it('Cut', 'sel.cut', '\u2318X'), it('Copy', 'sel.copy', '\u2318C'), it('Paste', 'sel.paste', '\u2318V'), it('Duplicate', 'sel.dup', '\u2318D'), '-', it('Select all', 'sel.all', '\u2318A'), it('Quantise', 'sel.quantize'), it('Reverse', 'sel.reverse'), !drum && it('Split in two', 'sel.split'), !drum && it('Join', 'sel.join'), '-', it('Delete', 'sel.delete', '\u232b', true)], { label: 'Notes' }); });
   if (host) cv.addEventListener('keydown', ev => { front(); if (keys(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
   // the loudness lane: drag across it to draw; it changes what is selected, else the row in front or every note there
-  loud.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
+  loud.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
     const set = e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1, a = { s: (e.clientX - r.left) * z / sw(), v: clamp((1 - ((e.clientY - r.top) * z - 4) / (LOUD - 8)) * 127, 1, 127) }, b = last || a, l = Math.min(a.s, b.s), u = Math.max(a.s, b.s), to = [];
       pat().notes.forEach((n, i) => { const m = at(n); if (pick.length ? !pick.includes(i) : drum && n.n !== U.pad) return; if (Math.floor(l) <= m && m <= u) { const f = a.s === b.s ? 1 : clamp((m + 0.5 - b.s) / (a.s - b.s), 0, 1); to.push([i, { v: Math.round(b.v + (a.v - b.v) * f) }]); } }); if (to.length) run('notes.set', { to }, id); last = a; };
     set(ev); drag(ev, set); });
@@ -133,13 +139,13 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const bar = h('div', { class: 'nebar' }, h('div', { class: 'pl-seg', role: 'group', 'aria-label': 'Tools' }, T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': x[0], title: x[0] + ' (' + x[5] + '). ' + x[drum ? 4 : 3], onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))), h('span', { class: 'netip' }, h('b', null, now[0]), ' ', now[drum ? 4 : 3]), h('span', { class: 'sp' }),
     h('label', null, 'Snap', h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': 'Snap', onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: v === snap() }, w)))),
     h('label', null, 'Rows', h('select', { class: 'pl-pick', 'data-k': 'fold', 'aria-label': 'Rows', onchange: e => { run('roll.fold', { value: [0, 1, 3].filter(v => v !== 1 || !drum)[e.target.selectedIndex] }); paint(); } }, (drum ? [[0, 'All'], [3, 'In use']] : [[0, 'All'], [1, 'In the key'], [3, 'In use']]).map(([v, w]) => h('option', { selected: v === fold }, w)))),
-    choice('Pattern length', [1, 2, 4].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), p.len / spb, n => run('pattern.len', { value: n * spb })), h('button', { type: 'button', class: 'pl-b', 'data-k': 'double', disabled: !can('pattern.double'), title: 'Twice as long, with the notes again in the second half', onclick: () => run('pattern.double') }, 'Double'));
+    choice('Pattern length', [1, 2, 4].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), p.len / spb, n => run('pattern.len', { value: n * spb })), h('button', { type: 'button', class: 'pl-b', 'data-k': 'double', disabled: !can('pattern.double'), title: 'Twice as long, with the notes again in the second half', onclick: () => run('pattern.double') }, 'Double'), w88 && w88.bar(ctx, tr.mode === 0 && now[0] === 'Pencil'));
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]], uses = S().sections.filter((_, q) => patAt(q, t) === pi).length;
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
   const side = h('div', { class: 'side' }, one ? [h('b', null, picked.length > 1 ? picked.length + (drum ? ' hits' : ' notes') : drum ? names[one.n] : M.noteName(one.n)), h('div', null, all('Loudness', 'v', { min: 1, max: 127 })), h('div', null, all('Chance', 'p', { about: 'How often it plays' })), h('div', null, all('Repeats', 'r', { min: 1, max: 8 })), h('div', { class: 'two' }, b('Duplicate', 'sel.dup'), b('Remove', 'sel.delete'))]
     : [drum && [h('b', null, names[U.pad]), h('label', null, 'A hit every'), h('div', { class: 'two' }, b('Beat', 'drum.fill', { pad: U.pad, every: Math.max(1, spb / 4) }), b('2 steps', 'drum.fill', { pad: U.pad, every: 2 }), b('Step', 'drum.fill', { pad: U.pad, every: 1 }), b('Clear', 'drum.clear', { pad: U.pad })), h('label', null, 'Shift the row'), h('div', { class: 'two' }, b('Earlier', 'drum.shift', { pad: U.pad, by: -1 }), b('Later', 'drum.shift', { pad: U.pad, by: 1 }))],
       uses > 1 && [h('p', null, 'These notes play in ' + uses + ' places. A change here changes them all.'), h('button', { type: 'button', class: 'pl-b', onclick: () => { run('cell.copyNotes', { k, t }); say('Only ' + secName(k) + ' changes now'); paint(); } }, 'Make this one different')], !drum && !p.notes.length && h('p', null, 'Press anywhere to add a note.')]);
-  body.append(bar, h('div', { class: 'nemid' }, roll, side)); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
+  body.append(bar, h('div', { class: 'nemid' }, roll, w88 && w88.panel(ctx) || side)); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {

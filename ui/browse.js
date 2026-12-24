@@ -78,7 +78,10 @@ async function partOps(t, i, p, whole) {
   if (i.kind === 'recipes') { await need('spl-bridge.js'); await root.S88SplBridge.ensureReady(); const x = root.S88SplBridge.meta.n9Recipes.find(q => q.name === i.ref); if (!x) throw new Error(i.name + ' is not here'); const op = await recipeOp(x); return s => { if (s.tracks[t].mode === 3 || s.tracks[t].mode === 4) throw new Error('Choose a sound other than the drums first'); return [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, cut: 127, ops: [op] }))]; }; }
 }
 /** a NEURON recipe as one layer */
-async function recipeOp(x) { const n = (v, hi) => Math.max(0, Math.min(hi, Math.round(v || 0))), inst = await root.S88SplBridge.neural9Instrument(n(x.ca, 11), n(x.cb, 11), n(x.pa, 182), n(x.pb, 182)); return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, pos: n(x.morph, 127), posY: n(x.matter, 127), posZ: n(x.drive, 127), pw: x.matter_b != null ? n(x.matter_b, 100) : n(x.matter * 100 / 127, 100), fb: x.drive_b != null ? n(x.drive_b, 100) : n(x.drive * 100 / 127, 100), env: { a: 5, d: 900, s: 80, r: 350, ...(x.env || {}) } }); }
+/** a recipe as one voice, with all it says of the singer too */
+async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Instrument(n(r.ca, 11), n(r.cb, 11), n(r.pa, 182), n(r.pb, 182));
+  return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
+    ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, harmony: r.harmony || 0, effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
 async function partHeard(i) {
   const drums = i.kind === 'grooves' || !!(Lib.phrase(i) || {}).drums;
   if (i.kind === 'ops' || i.kind === 'recipes') { const f = await partOps(0, i, 0, true); return Au.sample(f, { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }); }
@@ -148,6 +151,7 @@ function search(q, shelf) {
 }
 // (a sound or a song kept anywhere in the page is in the library at once)
 for (const k of ['saveUser', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
+root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
 return { ready: () => coming || (coming = make()), get shelves() { return shelves; }, get: id => byId.get(id) || null, search, hear, use, stop, circuitOps, remove, again, get on() { return on; }, family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null };
 };
 })(window);

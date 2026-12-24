@@ -1,0 +1,29 @@
+// The recording room: a row is made, a sound file goes on it and is moved, trimmed, faded, split and turned round, each one step
+// of undo; it is heard; the input is recorded round a bar and the best of the takes is swiped into one. The file is a tone made
+// here and the input is the browser's own test one, never a real microphone.
+import assert from 'node:assert/strict';
+import { chromium, studio } from './site.mjs';
+const rate = 44100, n = rate * 4, wav = Buffer.alloc(44 + n * 2);
+wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
+for (let i = 0; i < n; i++) wav.writeInt16LE(Math.round(Math.sin(i / rate * 2 * Math.PI * (110 + 55 * (Math.floor(i / (rate / 2)) % 4))) * Math.exp(-(i % (rate / 2)) / rate * 7) * 26000), 44 + i * 2); // (a note every half second, four to a bar: 120)
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+try {
+  const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['microphone'] })).newPage(), errors = []; p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await p.goto(new URL('surface.html', studio()).href); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  const key = k => p.locator(`[data-k="rec.${k}"]`), row = f => p.evaluate(`(${f})(window.S88.song.tracks.at(-1))`), clips = () => row('t => t.clips'), steps = () => p.evaluate(() => window.S88Doc.history.length);
+  await p.evaluate(() => { const s = window.S88Surface.page.g; s.enter('room:recording'); }); await key('new').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).mode === 4);
+  await p.locator('.r-recording input[type=file]').setInputFiles({ name: 'Beats.wav', mimeType: 'audio/wav', buffer: wav }); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips.length === 1);
+  await key('Find its tempo').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips[0].lock === 1, null, { timeout: 15000 }); let c = (await clips())[0]; assert.ok(Math.abs(c.bpm - 120) < 0.5, 'its tempo is found'); assert.equal(c.at, 0);
+  const b = await p.locator('.rec-view canvas').boundingBox(), px = b.width / 256, drag = async (x0, y, x1) => { await p.mouse.move(b.x + x0, b.y + y); await p.mouse.down(); await p.mouse.move(b.x + (x0 + x1) / 2, b.y + y, { steps: 3 }); await p.mouse.move(b.x + x1, b.y + y, { steps: 3 }); await p.mouse.up(); };
+  let was = await steps(); await drag(80, 250, 80 + 32 * px); assert.equal((await clips())[0].at, 32, 'moved two bars'); assert.equal(await steps(), was + 1, 'a drag is one step');
+  await drag(64 * px, 250, 56 * px); assert.ok(Math.abs((await clips())[0].len - rate * 3) < 4, 'its end trimmed by two beats'); await drag(32 * px + 9, 53, 32 * px + 50); assert.ok((await clips())[0].fadeIn > rate / 4, 'faded in');
+  await p.mouse.click(b.x + 44 * px, b.y + 12); await p.keyboard.press('s'); await p.keyboard.press('r'); c = await clips(); assert.equal(c.length, 2, 'split'); assert.equal(c[1].rev, 1, 'turned round');
+  was = await steps(); await p.evaluate(() => window.S88C.exec('edit.undo')); await p.evaluate(() => window.S88C.exec('edit.undo')); assert.equal((await clips()).length, 1, 'undone');
+  // it is heard: every other row silent
+  await p.evaluate(() => { const t = window.S88.song.tracks.length - 1; window.S88C.exec('track.solo', { t }); window.S88Surface.page.g.goBar(2); window.S88Surface.page.g.play(); }); await p.waitForFunction(() => window.S88.meters[window.S88.song.tracks.length - 1] > 0.05, null, { timeout: 10000 }); await p.evaluate(() => window.S88Surface.page.g.play());
+  // round a bar, and the best of the takes
+  await key('Takes').selectOption({ label: 'Round 1 bar' }); await key('Count in').selectOption({ label: 'None' }); await p.mouse.click(b.x + 128 * px + 3, b.y + 12); await key('go').click(); await p.waitForFunction(() => window.S88.audioRec.state === 2, null, { timeout: 10000 }); await p.waitForTimeout(6200); await key('go').click();
+  await p.waitForFunction(() => (window.S88.song.tracks.at(-1).comps || []).length === 1, null, { timeout: 15000 }); let k = (await row('t => t.comps'))[0]; assert.ok(k.lanes.length >= 2, 'a take each time round'); assert.equal(k.at, 128); assert.equal(k.parts.length, 1);
+  const other = k.parts[0].lane ? 0 : 1, y = 24 + 5 + Math.max(84, Math.min(170, b.height * 0.36)) + 8 + other * 50 + 25; await drag(b.width * 0.4, y, b.width * 0.55); k = (await row('t => t.comps'))[0]; assert.ok(k.parts.some(q => q.lane === other), 'swiped'); await key('Make one clip').click(); await p.waitForFunction(() => !(window.S88.song.tracks.at(-1).comps || []).length);
+  await p.evaluate(() => window.S88Surface.page.g.leave()); assert.deepEqual(errors, []); console.log('the recording room: ok');
+} finally { await browser.close(); }

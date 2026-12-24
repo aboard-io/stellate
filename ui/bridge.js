@@ -298,7 +298,7 @@ function lanesOf(name) {
 }
 /** @type {(k: string, v: any) => any} */
 const withGrooves = (k, v) => {
-  if (k === 'kindWas' || k === 'mixWas' || (k === 'mic' && v && v.name !== undefined && v.near !== undefined)) return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
+  if (k === 'kindWas' || k === 'mixWas' || k === 'shaped' || (k === 'mic' && v && v.name !== undefined && v.near !== undefined)) return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };
@@ -664,7 +664,7 @@ M.audioImport = (b64, name) => call('audioImport', b64, name || 'TAKE');
 M.audioEdit = (id, op, from, to, opts) => { M.flush(); return call('audioEdit', id, op, from, to, opts || {}); };
 M.audioRecord = (t, inBar, outBar, count) => { M.flush(); return call('audioRecord', t, inBar, outBar == null ? -1 : outBar, count == null ? 1 : count); }; // (at the engine's rate, an hour at most, 44.12)
 M.audioRecStop = () => call('audioRecStop');
-M.audioInput = on => web ? call('audioInput', !!on) : Promise.resolve(true);
+M.audioInput = (on, device) => web ? call('audioInput', !!on, device) : Promise.resolve(true);
 M.audioGc = ids => call('audioGc', ids || []);
 // THE LOOPER (section 60): M.looper as the status says it ({sel, cc, learn, loops: [{state, pend, frames, steps, pos,
 // level, fade, peak, track, rev, undo, redo, ready}]}); M.loop(k, act), M.loopSet(k, key, v), M.loopSelect(k),
