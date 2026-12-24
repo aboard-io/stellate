@@ -1,0 +1,17 @@
+# The Film Lab: two loops of film, 16 frames against 15, printed through each other, with a scratch and a hole.
+# Open the Film Lab in the Studio to see it move, and KEEP CLIP to put the print in the film.
+use "music"
+song.init
+song.name value="TWO LOOPS"
+filmLab.source strip="a" value="1"
+filmLab.source strip="b" value="black"
+filmLab.set control="b.length" value=15
+filmLab.set control="b.exposure" value="70%"
+filmLab.choose control="blend" value="ADD LIGHT"
+filmLab.set control="weave" value=3
+# a scratch that falls down the picture, a little further on each frame of strip b
+for i in range(8)
+  filmLab.mark strip="b" frame=i + 1 tool="SCRATCH" width=2 points=[[60 + i * 30, 0], [70 + i * 30, 27 * (i + 1)]]
+end
+filmLab.mark strip="b" frame=12 tool="CARMINE" width=6 points=[[40, 160], [190, 60], [340, 170]]
+filmLab.mark strip="b" frame=15 tool="PUNCH" width=8 points=[[330, 40]]

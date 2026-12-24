@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -562,6 +562,241 @@
    "see": [
     "videotape.set",
     "tapeTable.use"
+   ]
+  },
+  "filmLab.set": {
+   "about": "Puts one control of the Film Lab at a value.",
+   "args": {
+    "control": "The control by name: `\"a.length\"`, `\"a.shift\"`, `\"a.exposure\"`, `\"a.x\"`, the same for strip `b`, `\"weave\"`, `\"fps\"` or `\"to\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.set control=\"b.length\" value=15",
+   "see": [
+    "filmLab.put",
+    "filmLab.choose"
+   ]
+  },
+  "filmLab.choose": {
+   "about": "Gives one control of the Film Lab one of its kinds.",
+   "args": {
+    "control": "The control: `\"blend\"`, or `\"soundtrack\"` when a mix is kept.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.choose control=\"blend\" value=\"CONTACT\"",
+   "see": [
+    "filmLab.put"
+   ]
+  },
+  "filmLab.put": {
+   "about": "Sets everything about the Film Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.put value={\"weave\": 5, \"fps\": 8}",
+   "see": [
+    "filmLab.clear"
+   ]
+  },
+  "filmLab.clear": {
+   "about": "Takes the Film Lab out of the song. It starts new next time.",
+   "needs": "the Film Lab in the song",
+   "changes": "the song's Film Lab",
+   "example": "filmLab.set control=\"weave\" value=4\nfilmLab.clear",
+   "see": [
+    "filmLab.put"
+   ]
+  },
+  "filmLab.source": {
+   "about": "Puts a picture on a strip of the Film Lab.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`.",
+    "value": "A scene of the film by its number (`\"1\"` is the first), or a print by its id, or `\"black\"` or `\"clear\"` for leader. Without it, the command shows the list."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.source strip=\"b\" value=\"black\"",
+   "see": [
+    "filmLab.set",
+    "filmLab.keep"
+   ]
+  },
+  "filmLab.keep": {
+   "about": "Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.open",
+    "filmLab.sheet"
+   ]
+  },
+  "filmLab.sheet": {
+   "about": "Prints the 64 frames as one PNG picture file, eight across.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.keep",
+    "filmLab.movie"
+   ]
+  },
+  "filmLab.movie": {
+   "about": "Prints the frames once over the soundtrack, as a film file.",
+   "needs": "a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.sheet"
+   ]
+  },
+  "filmLab.open": {
+   "about": "Sets the Film Lab as it was when a print was made.",
+   "args": {
+    "value": "The id of the print. Without it, the command shows the list."
+   },
+   "needs": "a print of this lab in the film",
+   "changes": "the song's Film Lab",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.keep"
+   ]
+  },
+  "glitchLab.set": {
+   "about": "Puts one control of the Glitch Lab at a value.",
+   "args": {
+    "control": "The control: `\"depth\"`, `\"beats\"`, `\"fps\"` or `\"to\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.set control=\"depth\" value=\"40%\"",
+   "see": [
+    "glitchLab.put",
+    "glitchLab.choose"
+   ]
+  },
+  "glitchLab.choose": {
+   "about": "Gives one control of the Glitch Lab one of its kinds.",
+   "args": {
+    "control": "The control: `\"mode\"`, `\"way\"`, or `\"soundtrack\"` when a mix is kept.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.choose control=\"mode\" value=\"BLOCK HOLD\"",
+   "see": [
+    "glitchLab.put"
+   ]
+  },
+  "glitchLab.put": {
+   "about": "Sets everything about the Glitch Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.put value={\"mode\": \"SIGNAL SMEAR\", \"depth\": 50}",
+   "see": [
+    "glitchLab.clear"
+   ]
+  },
+  "glitchLab.clear": {
+   "about": "Takes the Glitch Lab out of the song. It starts new next time.",
+   "needs": "the Glitch Lab in the song",
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.set control=\"beats\" value=1\nglitchLab.clear",
+   "see": [
+    "glitchLab.put"
+   ]
+  },
+  "glitchLab.source": {
+   "about": "Puts a picture on a strip of the Glitch Lab.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`.",
+    "value": "A scene of the film by its number (`\"1\"` is the first), or a print by its id. Without it, the command shows the list."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.source strip=\"b\" value=\"1\"",
+   "see": [
+    "glitchLab.set",
+    "glitchLab.keep"
+   ]
+  },
+  "glitchLab.keep": {
+   "about": "Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.open",
+    "glitchLab.sheet"
+   ]
+  },
+  "glitchLab.sheet": {
+   "about": "Prints the 64 frames as one PNG picture file, eight across.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.keep",
+    "glitchLab.movie"
+   ]
+  },
+  "glitchLab.movie": {
+   "about": "Prints the frames once over the soundtrack, as a film file.",
+   "needs": "a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.sheet"
+   ]
+  },
+  "glitchLab.open": {
+   "about": "Sets the Glitch Lab as it was when a print was made.",
+   "args": {
+    "value": "The id of the print. Without it, the command shows the list."
+   },
+   "needs": "a print of this lab in the film",
+   "changes": "the song's Glitch Lab",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.keep"
+   ]
+  },
+  "filmLab.mark": {
+   "about": "Draws on one frame of a strip. The mark comes back each time that its frame does.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`.",
+    "frame": "The frame of the strip. 1 is the first.",
+    "points": "The places that the mark goes through, each `[across, down]`. The picture is 384 by 216.",
+    "tool": "`\"SCRATCH\"`, `\"INK\"`, `\"CARMINE\"` or `\"PUNCH\"`. `SCRATCH` if left out.",
+    "width": "How wide, 1 to 16. 3 if left out. A punched hole is four times as wide."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.mark strip=\"a\" frame=3 tool=\"INK\" width=4 points=[[40, 20], [300, 180]]",
+   "see": [
+    "filmLab.unmark"
+   ]
+  },
+  "filmLab.unmark": {
+   "about": "Takes the last mark off a strip.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`."
+   },
+   "needs": "a mark on that strip",
+   "changes": "the song's Film Lab",
+   "example": "filmLab.mark strip=\"a\" frame=1 points=[[20, 20], [200, 100]]\nfilmLab.unmark strip=\"a\"",
+   "see": [
+    "filmLab.mark"
+   ]
+  },
+  "glitchLab.setWipe": {
+   "about": "Makes the damage the change that the scene on strip b comes in with.",
+   "needs": "`way` at `WIPE A INTO B`, and two scenes of the film, one after the other",
+   "changes": "the film",
+   "why": "It needs a film with two scenes, and a new song has none until a browser shows one.",
+   "see": [
+    "glitchLab.choose",
+    "glitchLab.source"
    ]
   }
  }

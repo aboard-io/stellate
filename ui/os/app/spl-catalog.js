@@ -415,8 +415,10 @@ window.S88App.splFiles = {
     "cube-pipe",
     "cube-tide",
     "drone-lab",
+    "film-lab",
     "first",
     "fugue",
+    "glitch-lab",
     "tape-table",
     "videotape",
     "west"

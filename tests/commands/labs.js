@@ -2,7 +2,7 @@
 // back with no page; every setting by its name; and whatever a hand does to a lab found again as the commands that make it.
 'use strict';
 module.exports = (H, assert) => {
-  const { M } = H, W = /** @type {any} */ (window), C = W.S88C, S = W.S88LabStore, O = W.S88Ops, T = {};
+  const { M } = H, W = /** @type {any} */ (window), Doc = W.S88Doc, C = W.S88C, S = W.S88LabStore, O = W.S88Ops, T = {};
   const run = async (id, args) => { const r = await C.exec(id, args || {}); await H.tick(2); return r; }, clone = x => JSON.parse(JSON.stringify(x));
   let seed = 11; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(R() * l.length)];
   T['labs: every setting of every lab has a command, a name, a range and a readout, and takes what it says'] = async () => {
@@ -62,10 +62,21 @@ module.exports = (H, assert) => {
     ops([O.set(['film'], { linked: true, master: {} })]); assert.strictEqual(F.count(), M.song.sections.length); O.get(M.song, ['scenes']); ops([O.set(['scenes', M.song.scenes.findIndex(x => x.id === M.song.sections[0].scene), 'picture'], { id: 'p', objects: [] })]);
     ops(F.add(0, { kind: 'CLIP', id: 'b' })); assert.strictEqual(M.song.scenes.find(x => x.id === M.song.sections[0].scene).picture.objects[0].id, 'b'); ops([O.set(['sections', 0, 'picture'], { id: 'q', objects: [] })]); ops(F.add(0, { kind: 'CLIP', id: 'c' })); assert.strictEqual(M.song.sections[0].picture.objects[0].id, 'c');
   };
+  T['labs: the Film Lab is drawn on and the Glitch Lab wiped into the film by commands; a print is made, kept and opened again'] = async () => {
+    const st = () => S.state('filmLab'), F = W.S88App.labFilm, mark = a => C.exec('filmLab.mark', { strip: 'a', frame: 1, points: [[1, 2], [3, 4]], ...a });
+    await run('filmLab.set', { control: 'a.length', value: 4 }); mark({ frame: 4, tool: 'ink', width: 5 }); mark({ tool: 'PUNCH', width: 5 }); assert.deepStrictEqual(st().layers[0].marks, [{ frame: 3, tool: 'INK', width: 5, points: [[1, 2], [3, 4]] }, { frame: 0, tool: 'PUNCH', width: 20, points: [[1, 2]] }]);
+    for (const bad of [{ frame: 5 }, { tool: 'CRAYON' }, { points: [] }, { strip: 'c' }]) assert.strictEqual(mark(bad), false, JSON.stringify(bad)); await run('filmLab.unmark', { strip: 'a' }); assert.strictEqual(st().layers[0].marks.length, 1);
+    Doc.dispatch([O.set(['film'], { scenes: [1, 2, 3].map(i => ({ id: 's' + i, name: 'S' + i, bars: 4, bg: '#000000', trans: { mode: 'CUT', beats: 1 }, objects: [] })) })], { label: 'x' });
+    await run('glitchLab.choose', { control: 'mode', value: 'signal smear' }); await run('glitchLab.set', { control: 'beats', value: 3 }); await run('glitchLab.setWipe'); assert.deepStrictEqual(M.song.film.scenes[1].trans, { mode: 'SIGNAL SMEAR', beats: 3, amount: 0.8, rev: false }); await run('glitchLab.source', { strip: 'b', value: '3' }); assert(!C.can('glitchLab.setWipe'));
+    assert(/browser/.test(C.whyNot('filmLab.keep'))); S.screen('filmLab', async (what, s) => (what === 'clip' ? { kind: 'CLIP', name: 'PRINT', tapePrint: 'data:image/jpeg;base64,', printLab: 'filmLab', recipe: clone(s) } : null));
+    await run('filmLab.set', { control: 'to', value: 3 }); await run('filmLab.keep'); const made = M.song.film.scenes[2].objects[0]; assert.strictEqual(made.recipe.layers[0].marks.length, 1); await run('filmLab.clear'); assert.strictEqual(st().layers[0].marks.length, 0);
+    await run('filmLab.open', { value: made.id }); assert.strictEqual(st().layers[0].length, 4); assert.strictEqual(st().print, made.id); assert.strictEqual(st().to, 3); assert(!C.can('filmLab.movie')); await run('filmLab.source', { strip: 'b', value: 'nowhere' }); assert(!C.can('filmLab.keep')); assert.strictEqual(F.prints().length, 1);
+    S.screen('filmLab', null);
+  };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
-    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' };
+    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: filmLab is film-lab.spl)
     for (const id of S.all()) {
-      const file = path.join(dir, (EXAMPLES[id] || id) + '.spl'), before = S.clone(S.get(id).fresh()), src = fs.readFileSync(file, 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost);
+      const file = path.join(dir, (EXAMPLES[id] || id.replace(/[A-Z]/g, q => '-' + q.toLowerCase())) + '.spl'), before = S.clone(S.get(id).fresh()), src = fs.readFileSync(file, 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost);
       assert(r.ok, path.basename(file) + ' ' + r.line + ': ' + r.error); assert.deepStrictEqual(W.S88Schema.validate(M.song), [], id); assert(!S.same(before, S.state(id)), id + ' is as it was');
     }
   };

@@ -1,0 +1,11 @@
+# The Glitch Lab: scene 1 torn into scene 2 over four beats.
+# Change ROW TEAR to BLOCK HOLD or SIGNAL SMEAR. In the Studio, SET INCOMING WIPE puts it in the film.
+use "music"
+song.init
+song.name value="TORN"
+glitchLab.source strip="a" value="1"
+glitchLab.source strip="b" value="2"
+glitchLab.choose control="mode" value="ROW TEAR"
+glitchLab.choose control="way" value="WIPE A INTO B"
+glitchLab.set control="depth" value="65%"
+glitchLab.set control="beats" value=4

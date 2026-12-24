@@ -199,7 +199,9 @@
     "S88LabStore",
     "S88DronePlayer",
     "S88WestLab",
-    "S88WestPlayer"
+    "S88WestPlayer",
+    "S88LabTakes",
+    "S88OpticalLab"
    ],
    "uses": [
     "engine",
@@ -241,11 +243,13 @@
     "hosts.js",
     "host-studios.js",
     "lab-store.js",
+    "lab-takes.js",
     "drone-player.js",
     "lab-drone.js",
     "lab-west.js",
     "west-player.js",
     "lab-videotape.js",
+    "lab-optical.js",
     "png.js",
     "fm.js",
     "instrument.js",
@@ -333,6 +337,7 @@
     "lab-drone.js",
     "lab-west.js",
     "lab-videotape.js",
+    "lab-optical.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",

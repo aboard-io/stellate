@@ -1133,6 +1133,12 @@
    "about": "A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on."
   },
   {
+   "id": "film-lab",
+   "name": "FILM LAB",
+   "path": "spl/examples/film-lab.spl",
+   "about": "The Film Lab: two loops of film, 16 frames against 15, printed through each other, with a scratch and a hole."
+  },
+  {
    "id": "first",
    "name": "FIRST",
    "path": "spl/examples/first.spl",
@@ -1143,6 +1149,12 @@
    "name": "FUGUE",
    "path": "spl/examples/fugue.spl",
    "about": "A FUGUE FROM A SUBJECT: what phrase.fugue writes, given only a tune. FUGUE FOR THREE (ui/spl/songs/fugue.spl) writes"
+  },
+  {
+   "id": "glitch-lab",
+   "name": "GLITCH LAB",
+   "path": "spl/examples/glitch-lab.spl",
+   "about": "The Glitch Lab: scene 1 torn into scene 2 over four beats."
   },
   {
    "id": "tape-table",

@@ -101,7 +101,7 @@ const page = (/** @type {string} */ id, /** @type {any} */ o) => {
   };
 };
 /** what only a screen can do for a lab, by name: a page gives it (screen(name, fn)), a command asks for it (screen(name)) and says why not where there is none */
-const screens = new Map(), screen = (/** @type {string} */ name, /** @type {any} */ fn) => { if (fn) screens.set(name, fn); return screens.get(name) || null; };
+const screens = new Map(), screen = (/** @type {string} */ name, /** @type {any} */ fn) => { if (fn !== undefined) screens.set(name, fn); return screens.get(name) || null; };
 const define = (/** @type {any} */ l) => { labs.set(l.id, Object.assign({ keys: () => [], setting: () => null, acts: {} }, l)); return l; };
 root.S88LabStore = { define, get: (/** @type {string} */ id) => labs.get(id), all: () => [...labs.keys()], state, raw, base, change, ops, opsTo, follow, acts, run, page, screen, kept, nameOf, at, same, clone };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88LabStore;
