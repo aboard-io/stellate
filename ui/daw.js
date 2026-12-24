@@ -68,7 +68,7 @@ const barEl = () => h('header', { class: 'bar' },
     h('button', { type: 'button', class: 'pl-b', onclick: e => exportMenu(e.currentTarget) }, 'Export')));
 const paintBar = () => { if (U.host) return U.host(); const b = $('.bar'); if (b) keep(() => b.replaceWith(barEl())); };
 const tempoMenu = el => { const box = h('div', { style: { padding: '8px 12px 10px', width: '250px' } }), v = h('b', null, Math.round(S().bpm) + ' bpm');
-  box.append(v, slider({ id: 'bpm', label: 'Tempo', min: 50, max: 200, value: S().bpm, format: x => Math.round(x) + ' beats a minute', set: (x, id) => { v.textContent = x + ' bpm'; set(['bpm'], 'TEMPO')(x, id); } }),
+  box.append(v, slider({ id: 'bpm', label: 'Tempo', min: 50, max: 200, value: S().bpm, format: x => Math.round(x) + ' beats a minute', set: (x, id) => { v.textContent = x + ' bpm'; set(['bpm'], 'TEMPO')(x, id); }, done: paint }),
     h('b', { style: { display: 'block', 'margin-top': '8px' } }, 'Swing'), slider({ id: 'swing', label: 'Swing', min: 50, max: 75, value: S().swing || 50, format: x => Math.round(x) + ' percent', set: set(['swing'], 'SWING') })); menu(el, [box], { label: 'Tempo' }); };
 const keyMenu = el => menu(el, [{ head: 'Key' }, h('div', { style: { display: 'grid', 'grid-template-columns': 'repeat(6,1fr)', gap: '4px', padding: '4px 8px' } }, M.NOTE_NAMES.map((n, i) => h('button', { type: 'button', class: 'pl-b' + ((S().key || 0) === i ? '' : ' pl-q'), 'aria-pressed': String((S().key || 0) === i), onclick: () => { closeMenu(); C.exec('song.modulate', { key: i, scale: S().scale }); } }, n))),
   { head: 'Scale' }, ...M.SCALE_NAMES.map(n => ({ label: nice(n), on: S().scale === n, go: () => C.exec('song.modulate', { key: S().key || 0, scale: n }) }))], { label: 'Key and scale' });
@@ -117,7 +117,7 @@ const trackMenu = (el, t) => menu(el, [{ label: 'Change the sound\u2026', go: ()
 const secMenu = (el, k) => { const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   menu(el, [{ head: secName(k) + (uses > 1 ? ', played ' + uses + ' times' : '') }, h('div', { style: { padding: '2px 8px 8px' } }, choice('Length', [1, 2, 4, 8, 16].map(n => [n, n + (n > 1 ? ' bars' : ' bar')]), x.bars, n => { closeMenu(); act('section.bars', { k, bars: n }); })),
     { label: 'Rename\u2026', go: () => ask(el, 'Name', secName(k), v => edit([O.set(['scenes', E.sceneIndex(s, x.scene), 'name'], v)], 'RENAME PART')) }, { label: 'Repeat it', note: 'stays the same as this', go: () => act('section.ghost', { k }) }, { label: 'Copy to vary', note: 'can be changed alone', off: !E.sceneRoom(s), go: () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } } },
-    { label: 'Move earlier', off: !k, go: () => { U.k = k - 1; act('section.move', { k, to: k - 1 }); } }, { label: 'Move later', off: k >= s.sections.length - 1, go: () => { U.k = k + 1; act('section.move', { k, to: k + 1 }); } }, { label: 'Chords\u2026', go: () => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, '-', { label: 'Remove', bad: true, off: s.sections.length < 2, go: () => act('section.remove', { k }) }], { label: secName(k) }); };
+    { label: 'Transition…', note: x.transition?.mode ? nice(x.transition.title || x.transition.mode) : 'into the next part', go: () => X.transMenu(el, k) }, { label: 'Move earlier', off: !k, go: () => { U.k = k - 1; act('section.move', { k, to: k - 1 }); } }, { label: 'Move later', off: k >= s.sections.length - 1, go: () => { U.k = k + 1; act('section.move', { k, to: k + 1 }); } }, { label: 'Chords\u2026', go: () => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, '-', { label: 'Remove', bad: true, off: s.sections.length < 2, go: () => act('section.remove', { k }) }], { label: secName(k) }); };
 /** a section's place for a sound with nothing in it: a pattern it already has, or a new one */
 const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map((p, i) => ({ p, i })).filter(x => x.p.notes.length);
   const put = i => { if (act('cell.set', { k, t, p: i })) pickCell(k, t); };
@@ -380,7 +380,15 @@ function frame() {
   if (U.view === 'remix' && on && U.live) { const wait = b < U.live.due; if (wasWait && !wait) paint(); wasWait = wait;
     if (U.rec) { const n = Math.floor(b); if (U.rec.from == null) U.rec.from = n; while (U.rec.bars.length <= n - U.rec.from) U.rec.bars.push(soundsNow()); U.rec.bars[n - U.rec.from] = soundsNow(); const e = $('.take'); if (e) e.textContent = 'Recording, ' + U.rec.bars.length + (U.rec.bars.length > 1 ? ' bars' : ' bar'); } }
 }
-let saveTimer = 0; const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { window.S88KeptSong.put(X.plain()); }, 600); };
+let saveTimer = 0;
+const flushSong = () => {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = 0;
+  window.S88KeptSong.put(X.plain());
+};
+const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flushSong, 600); };
+addEventListener('pagehide', flushSong);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
 const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if ((!U.host || U.docked) && N.keys(e)) return e.preventDefault(); const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
 
 async function openPage() {
@@ -390,7 +398,9 @@ async function openPage() {
   const kept = await window.S88KeptSong.get(), old = await window.S88KeptSong.bring(), put = song => C.exec('song.load', { song, fresh: true });
   // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
   if (old) { try { if (put(old.song) !== false) { if (kept) await L.saveSongCopy(); else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video })); old.done(); } } catch (e) { console.warn('The last song of the old page was not kept: ' + (e && e.message || e)); } }
+  window.S88Daw.hasDraft = !!(kept || old);
   if (kept) put(kept);
+  else if (!old && !window.__JUCE__ && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });

@@ -65,5 +65,17 @@ module.exports = (H, assert) => {
     assert(quiet(await render(song,rest),2),'one-shot on an empty section');
     assert(!quiet(await render(song,[{op:'REST',parts:0}]),2),'invalid preview rejected');
   };
+  T['transitions: Dropify leaves one beat clear before a two-bar transition ends'] = async () => {
+    const song = V.clone(M.song);
+    song.bpm = 120;
+    song.mix = {...M.MIX_DEFAULTS(), comp:0, tape:0, monoBass:0, limiter:0, dither:0};
+    Object.assign(song.sections[0], {bars:2, repeat:1, transition:{mode:'DROPIFY',length:'2 BARS',mix:100}});
+    const audio = await render(song);
+    const heard = (a,b) => audio.subarray(a*sr,b*sr).some(x=>Math.abs(x)>0.0001);
+    assert(heard(0.1,2),'opening');
+    assert(heard(2.3,3.4),'filtered roll');
+    assert(!heard(3.55,3.98),'gap');
+    assert(heard(4.05,4.5),'next section');
+  };
   return T;
 };

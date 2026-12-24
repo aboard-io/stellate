@@ -871,6 +871,7 @@ M.TRANSITIONS = [
   {"name":"RATCHET","icon":"rx:RATCHET","pad":"rx:RATCHET","colour":"t1","tip":"Go from half speed to a tightening drum roll."},
   {"name":"TAKEOFF","icon":"rx:TAKEOFF","pad":"rx:TAKEOFF","colour":"t3","tip":"Hear the tape speed up, jump to double time and end in an echo."},
   {"name":"BREATH","icon":"rx:BREATH","pad":"rx:BREATH","colour":"t7","tip":"Listen for a gap after halfway, then a pickup into the next bar."},
+  {"name":"DROPIFY","icon":"rx:BUILD","pad":"rx:BUILD","colour":"t1","tip":"Let the groove run, tighten the last slice into a rising roll, then cut to silence before the downbeat."},
 ];
 M.REMIX_MODES = M.TRANSITIONS.map(t => t.name);
 M.REMIX_LENGTHS = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];

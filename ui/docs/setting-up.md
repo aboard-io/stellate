@@ -24,10 +24,13 @@ You do not need an account. Nothing has to be installed before you start.
 To open STELLATE for the first time:
 
 1. Open [3.stellate.app](https://3.stellate.app/) in the browser.
-   The page says "Loading the instruments…", and then a song called River appears.
-2. Click **Play** in the bar at the top.
+   Choose **Learn** for step-by-step lessons or **Compose** to start from an idea, a genre or an empty song.
+2. To hear the finished example River, choose **Open a default song**.
+3. Click **Play** in the bar at the top.
    The song plays. It starts with a voice that speaks, and the instruments come in under it.
-3. Click the same button to stop.
+4. Click the same button to stop.
+
+The next time you visit in this browser, the page opens where you left off. Click the song name and choose **Learn / Compose** to see the starting choices again.
 
 The sound engine arrives first, and the samples and wave tables follow it. They are about 38 megabytes together. Until they are there, a track that plays samples can be silent while the others sound.
 

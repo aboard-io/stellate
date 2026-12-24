@@ -236,6 +236,16 @@ function buildCatalog(sources) {
   }
 
   // 4. Learn & Tutorials
+  for(const [id,name,sub] of [['notebook','Anna Magdalena Bach','1725 notebook selections'],['hanon','Hanon exercises','The Virtuoso Pianist']])
+    byCat.learn.push({uid:'learn:'+id,cat:'learn',kind:'learn_studio',id,name,title:name.toUpperCase(),badge:'ROOM',sub,about:sub+' · Practise at your own speed with a MIDI keyboard.',tone:'green'});
+  byCat.learn.push({uid:'learn:sight',cat:'learn',kind:'learn_studio',id:'sight',name:'Piano sight-reading',
+    title:'PIANO SIGHT-READING',badge:'ROOM',sub:'Play a moving score',about:'Practise piano with MIDI at 1 bpm up to performance tempo.',tone:'green'});
+  byCat.learn.push({uid:'learn:notation',cat:'learn',kind:'learn_studio',id:'notation',name:'Read music',
+    title:'READ MUSIC',badge:'ROOM',sub:'Notation and quizzes',about:'Read treble and bass clefs, rhythm, rests, accidentals and chords.',tone:'green'});
+  byCat.learn.push({uid:'learn:theory', cat:'learn', kind:'learn_studio', id:'theory', name:'Build a chord',
+    title:'BUILD A CHORD', badge:'ROOM', sub:'Intervals and chords', about:'Build intervals, triads, inversions and sevenths by hand and ear.', tone:'violet'});
+  byCat.learn.push({uid:'learn:first', cat:'learn', kind:'learn_studio', id:'first', name:'Write my first song',
+    title:'WRITE MY FIRST SONG', badge:'ROOM', sub:'One note to a whole song', about:'Choose a genre and write a melody, chords, bass and contrasting sections.', tone:'green'});
   for (const c of courses) {
     byCat.learn.push({
       uid: 'course:' + c.id,

@@ -109,3 +109,69 @@ body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { l
 .words tr:first-child td { font-weight: 650; border-top: 0 }
 @media (max-width: 1000px) { .pl .read { grid-template-columns: minmax(0, 780px); padding: 18px 18px 100px } .pl .read nav { display: none } }
 @media (max-width: 700px) { .pl .read { padding: 12px 10px 88px } .words.page { padding: 18px 16px; border-radius: 12px; font-size: 15px } }
+
+/* Learn and Compose share the same first page on phones and desks. */
+.pl .s88-start {
+  position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none;
+  border:none; padding:0; background:#f4f3ed; color:#202120; overflow:auto; overscroll-behavior:contain;
+  font: inherit; touch-action:pan-y;
+}
+.s88-start::backdrop { background:#f4f3ed }
+.start-inner { max-width:1160px; margin:auto; padding:calc(var(--safe-t) + 22px) 4% calc(var(--safe-b) + 18px) }
+.s88-start header { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.s88-start header button { padding:9px 4px; font-size:14px; font-weight:650; min-height:44px; text-align:right }
+.s88-start header button:hover { text-decoration:underline }
+.s88-start .start-head { padding-bottom:16px; border-bottom:2px solid currentColor }
+.s88-start .start-head b { font:900 19px/1 system-ui; letter-spacing:-.8px; white-space:nowrap }
+.s88-start .start-head em { background:#ff7447; padding:1px 5px; border-radius:5px; font-style:normal }
+.s88-start .start-head div { display:flex; align-items:center; justify-content:flex-end; gap:16px; min-width:0 }
+.s88-start .start-head button:last-child { color:white; background:#202120; border-radius:24px; padding:10px 20px; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.s88-start main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4% }
+.s88-start h2 { margin:22px 0 16px; font:750 clamp(36px,4vw,56px)/1 system-ui; letter-spacing:-.055em }
+.s88-start section header button { margin-top:14px }
+.s88-start .start-list { display:grid; gap:8px }
+.s88-start .start-choice {
+  display:grid; grid-template-columns:76px 1fr 12px; align-items:center; gap:16px; padding:9px; padding-right:16px;
+  min-height:72px; text-align:left; background:#fff; border-radius:13px; box-shadow:0 1px 2px #20212020;
+}
+.s88-start .start-choice:first-child { min-height:116px; grid-template-columns:minmax(110px,30%) 1fr 12px }
+.start-art { align-self:stretch; display:grid; align-items:center; border-radius:7px }
+.start-art svg { width:100% }
+.start-choice strong,.start-choice small { display:block }
+.start-choice strong { font-size:17px; line-height:1.15; font-weight:700; letter-spacing:-.02em }
+.start-choice:first-child strong { font-size:22px }
+.start-choice small { margin-top:4px; line-height:1.28; font-size:14px; color:#525455 }
+.start-choice i { font:24px/1 system-ui; color:#686960 }
+.s88-start .start-choice:hover { box-shadow:0 0 0 2px #202120 }
+.s88-start footer { margin-top:22px; font-size:14px; color:#525455 }
+@media(max-width:850px) {
+  .s88-start main {grid-template-columns:1fr; gap:4px}
+  .s88-start .start-choice,.s88-start .start-choice:first-child {grid-template-columns:64px 1fr 9px;gap:12px;min-height:76px}
+  .s88-start .start-choice:first-child strong {font-size:18px}
+  .s88-start h2 {margin:16px 0 12px}
+  .s88-start .start-head {padding-bottom:10px}
+  .start-inner {padding-top:calc(var(--safe-t) + 10px)}
+}
+.start-switch { display:none }
+@media(max-width:850px) {
+  .s88-start .start-head div {gap:12px}
+  .start-switch button small {display:block;font-size:12px;font-weight:550}
+  .start-switch button {line-height:1.1}
+  .s88-start .start-head button {font-size:13px}
+  .s88-start .start-head button:last-child {max-width:125px;padding:8px 12px}
+  .start-switch { display:flex; margin-top:16px; background:#dfdfd9; padding:4px; border-radius:12px }
+  .start-switch button { flex:1; border-radius:9px; min-height:44px; font-size:17px; font-weight:700 }
+  .start-switch [aria-pressed=true] { background:#fff; box-shadow:var(--pl-lift) }
+  .s88-start[data-side=Learn] section[aria-label=Compose],.s88-start[data-side=Compose] section[aria-label=Learn] { display:none }
+  .s88-start h2 {font-size:28px}
+  .s88-start section header button {margin-top:4px}
+}
+
+.s88-start .start-head b:focus {outline:none}
+@media(max-width:530px) {
+  .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:0; padding-bottom:6px}
+  .s88-start .start-head div {display:contents}
+  .s88-start .start-head button:last-child {grid-column:2;grid-row:1;max-width:42vw}
+  .s88-start .start-head button:first-child {grid-column:1/-1;justify-self:start;padding:0;text-align:left}
+  .start-switch {margin-top:10px}
+}

@@ -10,7 +10,7 @@ song.name value="HOME"
 song.bpm value=72
 track.select t=2
 track.rename t=2 value="PIANO"
-preset.load for="patch" name="Grand piano, sampled" t=2
+preset.load for="patch" name="Grand piano, model" t=2
 note.add notes=[{s: 0, n: 48, l: 7, v: 82}, {s: 0, n: 64, l: 7, v: 75}, {s: 0, n: 67, l: 7, v: 76}]
 say "Hum C over this C major chord. Keep humming through the silence."
 

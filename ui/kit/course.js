@@ -46,7 +46,7 @@ const COURSES = {
     sound(i, d, which) {
       const f = parsed('counterpoint')[i]; if (which === 'example' && !f.hasExample) return null;
       const p = L().getFuxPair(f, this.pick(i), which === 'example' ? 'example' : 'task'), bpm = f.bpm || 80, ms = 15000 / bpm, cp = which === 'example' ? p.cp : d;
-      return { bpm, end: Math.max(...p.cf.map(n => n.s + n.l)), play: host => p.cf.map(n => ({ at: n.s, fn: () => host.playNote(host.melodicTrack(1), n.n, long(n.l, ms, 180), 78) })).concat(cp.map(n => ({ at: n.s, fn: () => host.playNote(host.melodicTrack(0), n.n, long(n.l, ms, 180), 104) }))) };
+      return { bpm, end: Math.max(...p.cf.map(n => n.s + n.l)), play: host => (which === 'line' ? [] : p.cf).map(n => ({ at: n.s, fn: () => host.playNote(host.melodicTrack(1), n.n, long(n.l, ms, 180), 78) })).concat((which === 'given' ? [] : cp).map(n => ({ at: n.s, fn: () => host.playNote(host.melodicTrack(0), n.n, long(n.l, ms, 180), 104) }))) };
     },
     view(i, d, demo) {
       const g = this.grid(i, d, demo), wrong = new Set(g.marks.map(m => m.at)), c = g.coach, last = g.cols[g.cols.length - 1].s, len = s => (s >= last ? g.end - s : g.grain);

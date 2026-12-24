@@ -94,12 +94,14 @@ async function link(g, hash) {
   } catch (e) { g.say('That link has no song in it'); return true; }
 }
 const items = (g, el) => [
+  { label: 'Learn / Compose', go: () => window.S88Start.show() },
   { label: 'New song', go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } }, { label: 'Write a new song\u2026', note: 'a genre, or your idea', go: () => g.enter('room:compose') }, { label: 'Open\u2026', note: 'yours, and others', go: () => g.find('songs') }, { label: 'Open a file\u2026', go: () => choose(g) }, '-',
+  { label: 'Open a default song', note: 'River', go: () => window.S88Start.example() },
   { label: 'Keep a copy', note: 'in this browser', go: () => keepIt(g) }, { label: 'Rename\u2026', go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) }, '-',
   { label: 'Export\u2026', note: 'sound, notes, video', go: () => g.enter('room:export') }, { label: 'Save as a disk', note: 'a picture with the song in it', go: () => save(g) }, { label: 'Copy a link', note: 'the song is in it', go: () => share(g) }];
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
 addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
-window.S88DawFiles = { items, open, land, placeAt, link };
+window.S88DawFiles = { items, save, open, land, placeAt, link };
 })();

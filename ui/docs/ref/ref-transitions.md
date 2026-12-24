@@ -42,6 +42,7 @@ Table: section transitions
 | **RATCHET** | Plays at half speed, then repeats a shrinking piece, then ends on a build of half the length. |
 | **TAKEOFF** | Brings the mix up to speed over half the length, doubles the speed and ends in echoes. |
 | **BREATH** | Leaves the first half alone, goes silent for a quarter, and then echoes a pickup into the next section. |
+| **DROPIFY** | Leaves the groove intact for nine sixteenths of the transition, tightens a filtered roll for five and cuts the last eighth to silence. Use two bars for a one-beat gap. |
 
 ## Related topics
 

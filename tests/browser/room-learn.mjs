@@ -16,20 +16,22 @@ try {
   await enter('course:bass'); await page.waitForSelector('.r-learn .gpad svg'); const steps = () => page.evaluate(() => [window.S88Doc.history.length, window.S88.song.tracks.reduce((a, t) => a + t.patterns.length, 0)]), was = await steps();
   await page.focus('.r-learn .gpad'); await page.keyboard.press('Enter'); assert.equal(await page.locator('.r-learn .n').count(), 1, 'Enter writes a note'); await K('lundo').click(); assert.equal(await page.locator('.r-learn .n').count(), 0, 'Take back');
   const more = async name => { await K('lmore').click(); await page.locator('.pl-pop').getByText(name).first().click(); };
-  await more('Show the answer'); await page.waitForSelector('.r-learn .said.ok'); await K('mine').click(); await page.waitForFunction(() => !document.querySelector('.r-learn .now').hidden); await K('mine').click();
+  await more('Show the answer'); await page.getByText('Model answer.',{exact:false}).first().waitFor(); assert.ok(!await page.evaluate(()=>S88Learn.state.progress.done['bass:0'])); await K('mine').click(); await page.waitForFunction(() => !document.querySelector('.r-learn .now').hidden); await K('mine').click();
   await more('Put it in the song'); assert.deepEqual(await steps(), [was[0] + 1, was[1] + 2], 'one step: the chords and the bass'); await undo(); assert.equal((await steps())[1], was[1], 'undone');
 
   await enter('learn:cof'); await K('cf0.7').click(); const key = () => page.evaluate(() => window.S88.song.key), k0 = await key(); await K('setkey').click(); assert.equal(await key(), 7); await undo(); assert.equal(await key(), k0);
   await enter('learn:ear'); await K('hear').click(); await K('an0').click(); assert.match(await page.locator('.r-learn .said').innerText(), /^(Yes|That was not)/);
 
   // a tutorial: the room is left, the card stays, and the song says when a step is done
-  await enter('tut:rock'); await page.waitForSelector('.tcard [data-k=tstart]'); assert.equal(await page.locator('.room .tcard').count(), 0); await page.click('[data-k=tstart]');
+  await enter('tut:rock');
+  await page.locator('.tcard [data-k=tskip]').click();
+  await page.waitForSelector('.tcard [data-k=tstart]'); assert.equal(await page.locator('.room .tcard').count(), 0); await page.click('[data-k=tstart]');
   const at = i => page.waitForFunction(n => window.S88TutorialCard.now.at === n && !document.querySelector('.r-learn'), i, { timeout: 15000 }); await at(0);
   await page.click('.bar [title=Tempo]'); await page.locator('.pl-pop [role=slider]').first().focus(); for (let i = 0; i < 60 && await page.evaluate(() => Math.round(window.S88.song.bpm)) !== 132; i++) await page.keyboard.press(await page.evaluate(() => window.S88.song.bpm < 132) ? 'ArrowRight' : 'ArrowLeft'); await page.keyboard.press('Escape'); await at(1);
   while (await page.evaluate(() => Math.round(window.S88.song.bpm)) === 132) await undo(); await at(0); await page.waitForTimeout(400); await page.evaluate(() => window.S88C.exec('edit.redo', {})); await at(1);
   await page.click('[data-k=tnext]'); await page.click('[data-k=tshow]'); await page.waitForFunction(() => { const r = document.querySelector('.tring'); return document.querySelector('.dock [data-k=row0]') && r && !r.hidden; }, null, { timeout: 8000 });
   await page.evaluate(() => window.S88C.exec('note.add', { notes: [0, 8, 10].map(s => ({ s, n: 0, l: 1, v: 100 })) })); await at(3); await page.click('[data-k=tclose]'); assert.equal(await page.locator('.tcard, .tring').count(), 0);
-  const bad = await page.evaluate(async () => { const out = []; for (const n of ['return', 'acid', 'rock', 'minuet', 'mirror']) try { await window.S88TutorialCard.read(await (await fetch('tutorials/' + n + '.spl')).text()); } catch (e) { out.push(n + ': ' + e.message); } return out; }); assert.deepEqual(bad, []);
+  const bad = await page.evaluate(async () => { const out = []; for (const n of ['return', 'drop', 'bigger', 'acid', 'rock', 'minuet', 'mirror']) try { await window.S88TutorialCard.read(await (await fetch('tutorials/' + n + '.spl')).text()); } catch (e) { out.push(n + ': ' + e.message); } return out; }); assert.deepEqual(bad, []);
 
   // a cell of the manual
   const song = await page.evaluate(() => window.S88.song.id); await page.evaluate(async () => { await window.S88Rooms.need('doc-cells-plane.js'); const el = document.createElement('div'); el.id = 'chapter'; el.style.cssText = 'position:fixed;left:0;top:70px;width:400px;z-index:60;background:#fff'; el.innerHTML = '<pre></pre>'; document.body.append(el); window.S88PlaneCells.dress(el, { name: 'a-test', md: '```spl\nsong.init\nphrase.put t=1 bar=1 bars=1 text="c3@4 e3@4 g3@4 c4@4"\n```\n' }, window.S88Surface.page.g); });

@@ -177,3 +177,10 @@ test('parseManualJson handles ALL 24 manual JSON chapters cleanly with zero raw 
     assert.ok(!plain.trim().startsWith('{'), `${f}: plain text starts with raw JSON`);
   }
 });
+
+test('transposing each diatonic triad preserves its two stacked thirds', () => {
+  for(let key=0;key<12;key++) for(let degree=0;degree<7;degree++){
+    const [a,b,c] = L.diatonicChordMidis(degree,key);
+    assert.deepEqual([b-a,c-b],degree===6?[3,3]:[0,3,4].includes(degree)?[4,3]:[3,4]);
+  }
+});

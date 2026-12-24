@@ -104,8 +104,10 @@ async function boot() {
   if (studio) return;
   // The ROMs (38 MB of samples and wavetables) stream in behind: the machine starts on the engine alone, and the
   // song is sent again once they are in, so sounds made from them are heard from then on.
-  const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
-  if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
+  // The Surface will restore a saved song or set up its empty tracks once the presets arrive.
+  const example = new URLSearchParams(location.search).get('demo') === 'river';
+  const initial = example ? await fetch('songs/river.json').then(r => r.ok ? r.text() : null).catch(() => null) : null;
+  await post({ type: 'call', cmd: 'setSong', args: [initial || JSON.stringify(M.initSong(4))] });
   banked = loadBanks(tables).then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
   banked.catch(e => { const tbl = B.line('tables'), id = tbl && tbl.state === 'busy' ? 'tables' : 'samples';
     B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wavetables will be silent. Reload to try again.'); });

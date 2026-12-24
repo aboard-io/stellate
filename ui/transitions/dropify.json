@@ -1,0 +1,12 @@
+{
+  "name": "DROPIFY",
+  "icon": "rx:BUILD",
+  "about": "Let the groove run, tighten the last slice into a rising roll, then cut to silence before the downbeat.",
+  "slot": 24,
+  "colour": "t1",
+  "steps": [
+    {"op": "DRY", "parts": 9},
+    {"op": "BUILD", "parts": 5},
+    {"op": "REST", "parts": 2}
+  ]
+}

@@ -1,6 +1,6 @@
 // Generated from ui/transitions by tools/spl_transitions.mjs
-inline constexpr int RM_COUNT = 24;
-inline constexpr const char* REMIX_MODES[RM_COUNT] = { "STUTTER", "SLOWDOWN", "SPEED UP", "HALF TIME", "DOUBLE TIME", "REVERSE", "SHUFFLE", "SCRATCH", "GATE", "BUILD", "ECHO OUT", "FILTER DROP", "PICKUP", "AUTO", "CHOPPER", "SPLICER", "BRAKE", "BOUNCE", "BACKSPIN", "VAPOUR", "TRIPWIRE", "RATCHET", "TAKEOFF", "BREATH" };
+inline constexpr int RM_COUNT = 25;
+inline constexpr const char* REMIX_MODES[RM_COUNT] = { "STUTTER", "SLOWDOWN", "SPEED UP", "HALF TIME", "DOUBLE TIME", "REVERSE", "SHUFFLE", "SCRATCH", "GATE", "BUILD", "ECHO OUT", "FILTER DROP", "PICKUP", "AUTO", "CHOPPER", "SPLICER", "BRAKE", "BOUNCE", "BACKSPIN", "VAPOUR", "TRIPWIRE", "RATCHET", "TAKEOFF", "BREATH", "DROPIFY" };
 inline constexpr TxOp TX_OPS[] = { { "STUTTER", RM_STUTTER }, { "SLOWDOWN", RM_SLOWDOWN }, { "SPEEDUP", RM_SPEEDUP }, { "HALF", RM_HALF }, { "DOUBLE", RM_DOUBLE }, { "REVERSE", RM_REVERSE }, { "SHUFFLE", RM_SHUFFLE }, { "SCRATCH", RM_SCRATCH }, { "GATE", RM_GATE }, { "BUILD", RM_BUILD }, { "ECHOOUT", RM_ECHOOUT }, { "FILTERDROP", RM_FILTERDROP }, { "PICKUP", RM_PICKUP }, { "AUTO", RM_AUTO }, { "CHOPPER", RM_CHOPPER }, { "SPLICER", RM_SPLICER }, { "DRY", RM_DRY }, { "REST", RM_REST } };
 inline constexpr TxProgram TX_PROGRAMS[RM_COUNT] = {
     { 1, 1, { { RM_STUTTER, 1 } } }, // STUTTER
@@ -27,4 +27,5 @@ inline constexpr TxProgram TX_PROGRAMS[RM_COUNT] = {
     { 3, 4, { { RM_HALF, 1 }, { RM_STUTTER, 1 }, { RM_BUILD, 2 } } }, // RATCHET
     { 3, 4, { { RM_SPEEDUP, 2 }, { RM_DOUBLE, 1 }, { RM_ECHOOUT, 1 } } }, // TAKEOFF
     { 3, 4, { { RM_DRY, 2 }, { RM_REST, 1 }, { RM_PICKUP, 1 } } }, // BREATH
+    { 3, 16, { { RM_DRY, 9 }, { RM_BUILD, 5 }, { RM_REST, 2 } } }, // DROPIFY
 };

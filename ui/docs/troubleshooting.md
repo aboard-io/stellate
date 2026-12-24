@@ -194,7 +194,7 @@ To free storage and keep your work:
 3. Free some space on the disk of the computer.
 4. Load the page again.
 5. If changes still do not stay, clear the site data of STELLATE in the settings of the browser.
-   STELLATE opens with River.
+   STELLATE opens on Learn and Compose.
 6. Open your songs from their disks.
 
 > **Warning:** Clearing the site data removes the open song, your copies, your own sounds and genres, and your changes to the examples of this manual. Do steps 1 and 2 first.

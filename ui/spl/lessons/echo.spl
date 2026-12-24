@@ -10,7 +10,7 @@ song.name value="DISTANCE"
 song.bpm value=96
 track.select t=2
 track.rename t=2 value="PIANO"
-preset.load for="patch" name="Felt piano, sampled" t=2
+preset.load for="patch" name="Upright piano, model" t=2
 phrase.put t=2 bar=1 text="[a4 e5] ~ ~ ~"
 say "Listen to the two attacks. Tap an answer in the three empty beats."
 

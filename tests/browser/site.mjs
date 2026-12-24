@@ -35,4 +35,9 @@ const given = /^https?:/.test(process.argv[2]||'') ? process.argv[2] : null;
 /** the site the script tests: ui/ as it stands, or the deployed copy for a pwa-* script */
 export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'dist/web' : 'ui'));
 /** the page that opens: the song, the library and everything else on one plane */
-export const home = (at='') => new URL('./'+at,site).href;
+// Editor fixtures use the known tracks and recording in River. Use site for a new user.
+export const home = (at='') => {
+  const url = new URL('./'+at,site);
+  url.searchParams.set('demo','river');
+  return url.href;
+};

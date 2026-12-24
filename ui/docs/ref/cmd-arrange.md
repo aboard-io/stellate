@@ -1127,7 +1127,7 @@ Table: Arguments of section.transition
 | `steps` | list | No |  |  | A list of 1 to 16 parts, each `{op, parts}`. The `op` is an operation from the second list, and `parts` is its share of the length, from 1 to 16. |
 | `source` | string | No |  |  | The text of a script to keep with the transition, so that you can edit it later. |
 
-> **Note:** The kinds that change speed or direction are SLOWDOWN, SPEED UP, HALF TIME, DOUBLE TIME, REVERSE, SCRATCH, BRAKE, BOUNCE, BACKSPIN and TAKEOFF. The kinds that cut the bar are STUTTER, SHUFFLE, GATE, CHOPPER, SPLICER, RATCHET and TRIPWIRE. The others are BUILD, ECHO OUT, FILTER DROP, PICKUP, AUTO, VAPOUR and BREATH.
+> **Note:** The kinds that change speed or direction are SLOWDOWN, SPEED UP, HALF TIME, DOUBLE TIME, REVERSE, SCRATCH, BRAKE, BOUNCE, BACKSPIN and TAKEOFF. The kinds that cut the bar are STUTTER, SHUFFLE, GATE, CHOPPER, SPLICER, RATCHET and TRIPWIRE. The others are BUILD, ECHO OUT, FILTER DROP, PICKUP, AUTO, VAPOUR, BREATH and DROPIFY.
 
 > **Note:** The operations are STUTTER, SLOWDOWN, SPEEDUP, HALF, DOUBLE, REVERSE, SHUFFLE, SCRATCH, GATE, BUILD, ECHOOUT, FILTERDROP, PICKUP, AUTO, CHOPPER, SPLICER, DRY and REST. AUTO and SPLICER must be the only step.
 

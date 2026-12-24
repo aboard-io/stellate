@@ -1,0 +1,83 @@
+# @title A big drop
+# @about Make a club track by taking the weight away before it comes back
+let tutorial = {
+  title: "A big drop",
+  order: 15,
+  about: "Make a club track with a big drop. Start with the part you want to come back. Then take the low sounds away and hear how much bigger the return feels.",
+  finish: "Save a disk to keep this version. Continue to part 2 on this song to make the drop much bigger.",
+  steps: [
+    {
+      goal: "Find the pulse",
+      ask: "Press Show me to open Notes for Drums. The top row is the kick. Under A hit every, press Beat. Each beat now starts with a kick.",
+      at: "notes 1 1", focus: ["tab:notes", "drum:1", "notes"],
+      check: {track: 1, drum: 1, on: [1, 5, 9, 13, 17, 21, 25, 29]},
+      recap: "That steady thump is called four on the floor.",
+    },
+    {
+      goal: "Give it a bass",
+      ask: "Press Show me to open Notes for Bass. Start a low note in the first square. Drag right to hold it for a beat.",
+      at: "notes 1 2", focus: ["tab:notes", "notes"],
+      check: {track: 2, on: [1]},
+      recap: "The kick gives you the hit. The bass gives it weight.",
+    },
+    {
+      goal: "Hear the full beat",
+      ask: "Press Play. Which sound lasts longer, the kick or the bass? Listen for two bars.",
+      at: "part 1", focus: ["play"], check: {listen: 2},
+      recap: "Remember how heavy this feels. We will bring back the same two sounds at the same volume.",
+    },
+    {
+      goal: "Make room for the break",
+      ask: "Stop playback. Press Verse in the black strip above Drums. Choose 2 bars in that menu. The buttons by Notes change only the pattern.",
+      at: "part 1", focus: ["part:1"], check: {part: 1, bars: 2},
+      recap: "Short sections let you try the change without waiting.",
+    },
+    {
+      goal: "Make three parts",
+      ask: "Press Verse in the black strip and choose Copy to vary. Open the first section again and repeat until you have three parts.",
+      at: "part 1", focus: ["part:1"], check: {parts: 3},
+      recap: "The middle will be the break. The start of the third part will be the drop.",
+    },
+    {
+      goal: "Take out the bass",
+      ask: "Open Bass in the middle part. Press Make this one different. Select the bass note and press Remove until the middle is empty.",
+      at: "notes 2 2", focus: ["tab:notes", "notes", "only"],
+      check: [{part: 1, track: 2, silent: false}, {part: 2, track: 2, silent: true}, {part: 3, track: 2, silent: false}],
+      recap: "Only the middle has lost its bass. The outside parts still share their notes.",
+    },
+    {
+      goal: "Leave a gap",
+      ask: "Open Drums in the middle part. Press Make this one different. On the kick row, press Clear under A hit every.",
+      at: "notes 2 1", focus: ["tab:notes", "drum:1", "only"],
+      check: [{part: 1, track: 1, drum: 1, silent: false}, {part: 2, track: 1, drum: 1, silent: true}, {part: 3, track: 1, drum: 1, silent: false}],
+      recap: "Now you can fill the gap with a lighter sound.",
+    },
+    {
+      goal: "Build a snare roll",
+      ask: "Press Show me. In the second drum row, add one snare per beat in bar 1. In bar 2, tap every other square for two beats, then all four squares of beat 3. Leave beat 4 empty.",
+      at: "notes 2 1", focus: ["tab:notes", "drum:2"],
+      check: {part: 2, track: 1, drum: 2, on: [1, 5, 9, 13, 17, 19, 21, 23, 25, 26, 27, 28], off: [2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 20, 22, 24], rest: 4},
+      recap: "The roll speeds up. The last beat of silence makes room for the impact.",
+    },
+    {
+      goal: "Bring in the high end",
+      ask: "Press Show me for the third part, then Make this one different. Add open hats on row 5 halfway between kicks. Start in the third square and repeat every four squares.",
+      at: "notes 3 1", focus: ["tab:notes", "drum:5", "only"],
+      check: [{part: 3, track: 1, drum: 5, on: [3, 7, 11, 15, 19, 23, 27, 31], own: true}, {part: 3, track: 1, drum: 1, on: [1, 5, 9, 13, 17, 21, 25, 29]}],
+      recap: "The new hats make the drop brighter than the opening.",
+    },
+    {
+      goal: "Give the drop a bass line",
+      ask: "Press Show me, then Make this one different. Keep the first bass note. Add a low note at the start of each remaining beat. Use at least two different rows.",
+      at: "notes 3 2", focus: ["tab:notes", "notes", "only"],
+      check: {part: 3, track: 2, on: [1, 5, 9, 13, 17, 21, 25, 29], own: true, pitches: 2},
+      recap: "A full bass line now arrives with the kick. Compare it with the single note at the start.",
+    },
+    {
+      goal: "Feel the drop",
+      ask: "Press Back to the start, then Play. Close your eyes and listen through all three parts. When do you want to move?",
+      at: "part 1", focus: ["play"], check: {listen: [1, 2, 3]},
+      recap: "The roll, the pause and the new layers make the return hit harder.",
+    },
+  ],
+}

@@ -22,3 +22,70 @@
   .r-learn { overflow: auto } .r-learn .rbar { flex-wrap: wrap } .r-learn .rbar .sp { display: none } .r-learn .steps { flex: 1 1 100% } .r-learn .lesson { display: flex; flex-direction: column; flex: none } .r-learn .lesson > * { flex: none } .r-learn .board { flex: none; height: 400px } .r-learn .dr { grid-template-columns: 52px repeat(16, minmax(0, 1fr)); gap: 2px } .r-learn .dr span { font-size: 11.5px } .r-learn .slots { gap: 6px } .pl .r-learn .slots button { height: 90px } .r-learn .ears { padding: 18px 12px } .r-learn .mid { flex: none } .r-learn .ans.many { grid-template-columns: repeat(2, 1fr) } .r-learn .ans .pl-b { min-width: 0; flex: 1 0 40% } .r-learn .wheel { height: 360px }
 }
 .r-learn .sgn { display: inline-flex }
+.r-learn .study-link,.tcard .study-link { display:inline-block; color:#174e83; font-size:14px; font-weight:600; text-underline-offset:3px; margin:6px 0 }
+.r-learn .first-stage { flex:1; min-height:0; overflow:auto; padding:4px; width:min(1140px,100%); margin:0 auto; box-sizing:border-box }
+.r-learn .first-intro { max-width:880px; margin:4vh auto; padding:clamp(16px,3vw,36px) }
+.r-learn .first-styles,.r-learn .first-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:14px }
+.r-learn .first-styles button { display:grid; gap:9px; padding:20px; border-radius:14px; text-align:left; color:#182126; background:#a5decf; white-space:normal; line-height:1.4; min-height:158px; height:auto }
+.r-learn .first-styles button:nth-child(2) {background:#d9cdf7}
+.r-learn .first-styles button:nth-child(3) {background:#ffba91}
+.r-learn .first-styles button:nth-child(4) {background:#f8d878}
+.r-learn .first-styles strong {font-size:22px}
+.r-learn .first-styles button:hover {box-shadow:inset 0 0 0 2px #203139}
+.r-learn .first-layout {grid-template-columns:minmax(235px,30%) minmax(0,1fr)}
+.r-learn .first-layout .ask {line-height:1.5}
+.r-learn .first-layout h2,.r-learn .first-intro h2 {font-size:26px;line-height:1.15;margin:0 0 14px}
+.r-learn .first-layout h3 {margin:0;font-size:20px}
+.r-learn .first-top,.r-learn .first-controls,.r-learn .first-order {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.r-learn .first-top {margin:8px 0 16px}
+.r-learn .first-top span,.r-learn .first-controls .go {margin-left:auto}
+.r-learn .first-work {display:grid;gap:14px;min-width:0}
+.r-learn .first-grid {display:grid;gap:5px;min-width:0;overflow:auto;padding:4px}
+.r-learn .first-grid .pl-b {min-width:0;min-height:36px; padding:4px; background:#e8efef; box-shadow:none; border-radius:7px}
+.r-learn .first-grid .pl-b[aria-pressed=true],.r-learn .first-controls .pl-b[aria-pressed=true] {background:#13594e;color:white}
+.r-learn .first-row {display:grid;align-items:center;grid-template-columns:48px repeat(var(--slots),minmax(32px,1fr));gap:4px;text-align:center;font-size:14px}
+.r-learn .first-row button:nth-child(odd):not([aria-pressed=true]) {background:#f4f5f6}
+.r-learn .first-row:first-child {color:#415356}
+.r-learn .first-chords {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.r-learn .first-chords .pl-b {display:grid;gap:6px;height:auto;padding:12px}
+.r-learn .first-notes {display:grid;gap:4px;grid-template-columns:minmax(90px,45%);justify-content:center}
+.r-learn .first-order strong {flex:1;text-align:center;padding:28px 8px;background:#a5decf;border-radius:10px}
+.r-learn .first-order strong:nth-child(2) {background:#d9cdf7}
+.r-learn .first-grid label {margin-top:14px}
+.r-learn .first-grid input {width: min(100%,230px)}
+.r-learn .first-work p {margin:0; color:#40555a}
+@media(max-width:760px) {
+  .r-learn .first-styles,.r-learn .first-layout {grid-template-columns:minmax(0,1fr)}
+  .r-learn .first-intro {margin:0}
+  .r-learn .first-row {grid-template-columns:34px repeat(var(--slots),minmax(26px,1fr));gap:2px}
+  .r-learn .first-top {font-size:13px;gap:5px}
+  .r-learn .first-layout h2 {font-size:21px}
+}
+.r-learn .chord-lab { display:flex; flex-direction:column; justify-content:center; overflow:auto; gap:18px }
+.r-learn .chord-lab h3 { font-size:24px; margin:0 }
+.r-learn .lab-keys {display:flex;flex-wrap:wrap;gap:6px}
+.r-learn .lab-keys .pl-b {flex:1 0 48px;min-height:88px;padding:7px;display:grid;place-items:center;background:#ebeeee;box-shadow:none}
+.r-learn .lab-keys .pl-b[aria-pressed=true] {background:#155f55;color:#fff}
+.r-learn .lab-keys .pl-b:first-child {background:#232628}
+.r-learn .first-chords .pl-b {min-height:64px}
+.r-learn .first-row .sounding {outline:2px solid #da7714;outline-offset:-2px;border-radius:4px}
+
+/* Notation lessons and review cards */
+.r-learn .nt-main {display:grid;grid-template-columns:minmax(245px,1fr) minmax(0,2fr);align-items:start;gap:14px;overflow:auto;width:min(100%,1020px);margin:0 auto;padding:6px;box-sizing:border-box}
+.r-learn .nt-main .rcard {padding:clamp(16px,2vw,28px);line-height:1.5}
+.r-learn .nt-main h2,.r-learn .nt-main h3 {font-size:22px;line-height:1.15;margin:0 0 10px}
+.r-learn .nt-main small {display:block;color:#246158;font-weight:700;margin-bottom:8px}
+.r-learn .nt-main .nt-work {display:grid;gap:12px;text-align:center;justify-items:center}
+.r-learn .nt-work p {margin:0;max-width:48ch}
+.r-learn .nt-paper {background:#fff9ed;color:#1a2a30;border:1px solid #efe4cd;border-radius:12px;width:100%;display:grid;place-items:center;overflow:hidden}
+.r-learn .nt-paper svg {display:block;width:min(100%,380px);height:auto}
+.r-learn .nt-picks {display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.pl .r-learn .nt-picks button {font-size:17px;min-width:50px;min-height:44px}
+.pl .r-learn .nt-picks .nt-right,.pl .r-learn .nt-picks button[aria-pressed=true] {background:#145d51;color:white;opacity:1}
+.pl .r-learn .nt-picks .nt-wrong {background:#fddcd4;color:#872812;opacity:1}
+@media(max-width:820px){
+  .r-learn .nt-main {display:flex;flex-direction:column;overflow:visible;align-items:stretch;gap:8px}
+  .r-learn .nt-main .rcard {flex:none;padding:14px}
+  .r-learn .nt-guide p {margin:5px 0}
+  .r-learn .nt-main .nt-paper svg {max-height:155px}
+}

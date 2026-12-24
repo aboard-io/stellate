@@ -15,10 +15,10 @@ let tutorial = {
     },
     {
       goal: "Choose the drums",
-      ask: "Open Sound for Drums and press Change the kit. Under Acoustic kit, choose Power kit, sampled, then Done.",
-      at: "sound 1", focus: ["tab:sound", "sound", "kind:Acoustic kit", "pick:Power kit, sampled"],
-      check: {track: 1, sound: "Power kit, sampled"},
-      recap: "These are recordings of real drums, one for each row.",
+      ask: "Open Sound for Drums and press Change the kit. Search for Room kit, model, then Done.",
+      at: "sound 1", focus: ["tab:sound", "sound", "kind:Acoustic kit", "pick:Room kit, model"],
+      check: {track: 1, sound: "Room kit, model"},
+      recap: "Each row models a different drum or cymbal. The kick carries the low pulse.",
     },
     {
       goal: "The kick",
@@ -50,10 +50,10 @@ let tutorial = {
     },
     {
       goal: "Choose the guitar",
-      ask: "Open Sound for Keys and press the name of its sound. Under Guitar, choose Driven guitar, sampled, then Done.",
-      at: "sound 3", focus: ["tab:sound", "sound", "kind:Guitar", "pick:Driven guitar, sampled"],
-      check: {track: 3, sound: "Driven guitar, sampled"},
-      recap: "A driven amplifier makes notes long and thick, so a few of them go a long way.",
+      ask: "Open Sound for Keys and press the name of its sound. Search for Electric guitar, model, then Done.",
+      at: "sound 3", focus: ["tab:sound", "sound", "kind:Guitar", "pick:Electric guitar, model"],
+      check: {track: 3, sound: "Electric guitar, model"},
+      recap: "Listen to the attack of the pick. Short strums leave space for the snare.",
     },
     {
       goal: "A power chord",
@@ -64,9 +64,9 @@ let tutorial = {
     },
     {
       goal: "Choose the bass",
-      ask: "Open Sound for Bass and press the name of its sound. Under Bass, choose Fat saw bass, then Done.",
-      at: "sound 2", focus: ["tab:sound", "sound", "kind:Bass", "pick:Fat saw bass"],
-      check: {track: 2, sound: "Fat saw bass"},
+      ask: "Open Sound for Bass and press the name of its sound. Search for Picked bass, model, then Done.",
+      at: "sound 2", focus: ["tab:sound", "sound", "kind:Bass", "pick:Picked bass, model"],
+      check: {track: 2, sound: "Picked bass, model"},
       recap: "The bass joins the kick below and the guitar above.",
     },
     {
