@@ -1,0 +1,12 @@
+abc2svg (pre-existing vendored notation engine and font)
+Files: ui/vendor/abc2svg-1.js (v1.22.1, 2022-09-13), ui/vendor/abc2svg.ttf
+Source: https://chiselapp.com/user/moinejf/repository/abc2svg
+Upstream header in ui/vendor/abc2svg-1.js:
+  // abc2svg - ABC to SVG translator
+  // @source: https://chiselapp.com/user/moinejf/repository/abc2svg
+  // Copyright (C) 2014-2022 Jean-Francois Moine - LGPL3+
+
+License: GNU Lesser General Public License v3.0 or later (LGPL-3.0-or-later).
+Compatibility: Stellate 88 is distributed under GPL-3.0-or-later (see root LICENSE).
+Full LGPL-3.0 text is published at https://www.gnu.org/licenses/lgpl-3.0.txt
+and should be vendored verbatim if abc2svg is refreshed or redistributed standalone.

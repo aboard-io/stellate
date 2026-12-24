@@ -136,6 +136,12 @@ function boot(opts = {}) {
     return st;
   };
 
+  global.fflate = require(R + 'vendor/fflate.js');
+  global.Mp4Muxer = require(R + 'vendor/mp4-muxer.js');
+  global.WebMMuxer = require(R + 'vendor/webm-muxer.js');
+  global.marked = require(R + 'vendor/marked.js');
+  global.MidiFileLib = require(R + 'vendor/midi-file.js');
+  global.Tonal = require(R + 'vendor/tonal.js');
   require(R + 'model.js');
   require(R + 'bridge.js');
   global.VSE88 = require(R + 'vse88.js'); // (the video chip's module, as a page's script would give it)

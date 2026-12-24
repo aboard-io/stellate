@@ -66,7 +66,8 @@ export function build({ root: ROOT, out: OUT }) {
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
   const read = (/** @type {string} */ rel) => generated.get(rel) ?? fs.readFileSync(from(rel));
-  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'web-backend.js', 'bridge.js', ...loadList] })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
+  const VENDOR = ['vendor/fflate.js', 'vendor/mp4-muxer.js', 'vendor/webm-muxer.js', 'vendor/marked.js', 'vendor/midi-file.js', 'vendor/tonal.js'];
+  for (const [name, data] of bundle({ files: [...files], read, core: [...VENDOR, 'model.js', 'midi-io.js', 'web-backend.js', 'bridge.js', ...loadList] })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
   const hash = crypto.createHash('sha256');
   fs.rmSync(OUT, { recursive: true, force: true });
