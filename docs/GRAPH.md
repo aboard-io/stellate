@@ -38,6 +38,7 @@ What a command tells of itself:
 | `args[].now`, `value`, `text`, `on` | How it stands now |
 | `enabled`, `why`, `needs` | Whether it can run now, and why not |
 | `writes` | The places in the song it changes. None: it changes no song |
+| `menu` | Its place in the menu tree (below) |
 | `asks` | It asks first: `confirm` or `prompt` |
 | `screen` | It needs a page, and why. All others run with no screen |
 | `example` | Arguments that would do, when it must be given some. The fields above are then told for these |
@@ -62,6 +63,49 @@ The types are `int`, `num`, `bool`, `str`, `obj`, `list`, `fn` and `null`. `fn` 
 Many commands act on what is in front. `C.front()` tells what that is, and `C.front({ track: 2 })` changes it.
 
 `C.ran` holds the last 400 commands. Put a function in `C.watchers` to hear of each as it runs, and in `S88Doc.listeners` to hear of each change to the song.
+
+## Make a menu, and controls for any hands
+
+`S88Menu` puts every command and every setting of the song at one place in one tree: `Track > Sound > Filter > Bright`. A page, the REPL's `help`, a menu on a small screen and a plug-in's parameters can all read it. It has no drawing in it.
+
+    const N = window.S88Menu;
+    N.list('Track > Sound');                                          // rows: the places under it, then what is there
+    const c = N.controls('Track 2 > Sound', { knobs: 4, pads: 8 });   // c.knobs, c.pads, c.page of c.pages
+    N.set(c.knobs[0], 90);                                            // by the command that does it, so it undoes
+
+`controls` takes any number of knobs and pads, and a `page`. It only looks: the song is not changed. What matters most comes first, so four knobs show the first four and eight the first eight. The others are on the next pages.
+
+A number in a path says which of a list, from 1: `Layer 2`. Without one it is what is in front. `at` says it as data, from 0: `{ track: 1, op: 0, lfo: 2 }`.
+
+What a control tells of itself:
+
+| Field | |
+| --- | --- |
+| `path`, `name`, `short` | Its place, its name, and a name of at most 8 characters that no other there has |
+| `control` | What kind it is (below) |
+| `value`, `text` | How it stands, and that as at most 10 characters |
+| `min`, `max`, `step`, `unit`, `def`, `curve` | For one that is turned. `curve: 'cube'` is finer at the bottom: `S88Settings.valueAt` and `placeAt` turn a knob's place into a value and back |
+| `choices`, `values` | For one that is chosen: the words, and what to set for each. No `values`: set its place in the list |
+| `count`, `value` | For a row of steps: how many, and each |
+| `x`, `y` | For a pad: its two ranges. Set both, as `[x, y]` |
+| `song`, `command`, `args`, `sets` | The place in the song, or the command and which argument it sets |
+| `enabled`, `why`, `wants` | Whether it can be used now, why not, and what it must still be told |
+
+| Kind | Goes on |
+| --- | --- |
+| `turned`, `chosen`, `switched` | A knob |
+| `pressed`, `played`, `steps`, `pad` | Pads. `played` is a note with pressure, `steps` a row, `pad` a place in two directions |
+| `typed`, `drawn` | Neither: text, or a table. `controls` lists their paths in `rest` |
+
+What is where:
+
+| To change | Edit |
+| --- | --- |
+| A setting's name, its group, its order, its choices | `ui/os/doc/settings.js`. The DAW page reads the same |
+| Where a part of the song or a family of commands is, and what comes first at a place | `ui/os/core/menu.js` |
+| Where your own package's commands are | `S88Menu.home({ lab: 'Labs' })` |
+
+A new setting is in the tree by itself. A new family of commands must be given a place: `tests/graph.test.mjs` fails until it is.
 
 ## What you must supply
 

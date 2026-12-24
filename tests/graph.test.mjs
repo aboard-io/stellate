@@ -61,4 +61,45 @@ const ok = s => console.log('ok   ' + s);
   out.length = 0; await repl.run('help track.level', push); assert.ok(out.some(([, s]) => /value: 0 to 100/.test(s)), JSON.stringify(out));
   ok('the REPL runs, completes and explains the graph\'s commands');
 }
+{ // the menu tree: every command and every setting at one place, and what is on any number of knobs and pads (S88Menu)
+  const N = globalThis.window.S88Menu, S = globalThis.window.S88Schema, w = N.whole(), paths = new Set(w.places.map(p => p.path)), at = new Map(), bad = [];
+  for (const p of w.places) {
+    const names = new Set(), shorts = new Set(p.kids.map(k => w.places.find(q => q.path === k).short.toLowerCase()));
+    if (shorts.size !== p.kids.length) bad.push(p.path + ': two places with one short name');
+    for (const l of p.leaves) {
+      const k = l.song || l.id; if (at.has(k)) bad.push(k + ' is at ' + at.get(k) + ' and at ' + l.path); at.set(k, l.path);
+      if (names.has(l.name.toLowerCase())) bad.push(l.path + ' twice'); names.add(l.name.toLowerCase());
+      if (!l.short || l.short.length > 8) bad.push(l.path + ': short name ' + l.short);
+      if (shorts.has(l.short.toLowerCase())) bad.push(l.path + ': its short name ' + l.short + ' is another\'s'); shorts.add(l.short.toLowerCase());
+      if (!/^(turned|chosen|switched|typed|pressed|played|steps|pad|drawn)$/.test(l.control)) bad.push(l.path + ': ' + l.control);
+    }
+  }
+  assert.deepEqual(bad.slice(0, 12), []);
+  assert.deepEqual(C.all().filter(c => !N.of(c.id)).map(c => c.id), [], 'a family of commands with no home: give it one in HOMES (ui/os/core/menu.js), or with S88Menu.home');
+  assert.deepEqual(C.all().filter(c => !paths.has(N.of(c.id)) && !N.find(N.of(c.id))).map(c => c.id), []);
+  assert.deepEqual(w.left.filter(k => !w.reasons[k]), [], 'what is left out says why');
+  const inner = s => s && s.t === 'or' ? s.alts.find(a => a.t === 'obj' || a.t === 'arr') || s.alts[0] : s, lost = []; let n = 0;
+  const walk = (s, key) => { s = inner(s); if (!s || w.reasons[key] || key === 'tracks.#.kit') return; if (s.t === 'obj') return Object.keys(s.fields).forEach(k => walk(s.fields[k], key ? key + '.' + k : k)); const i = s.t === 'arr' && inner(s.item); if (i && i.t === 'obj') return walk(i, key + '.#'); ++n; if (!at.has(key) && !at.has(key + '.0')) lost.push(key); };
+  walk(S.song, ''); assert.deepEqual(lost, [], 'a setting with no place');
+  // any number of knobs: the same settings in the same order, more or fewer to a page
+  const names = (path, knobs, page = 0) => N.controls(path, { knobs, page }).knobs.map(k => k.path), few = names('Track > Sound', 4), eight = names('Track > Sound', 8);
+  assert.deepEqual(eight.slice(0, 4), few); assert.deepEqual(eight.slice(4), names('Track > Sound', 4, 1)); assert.equal(few[0], 'Track > Sound > Filter > Bright');
+  const all = N.controls('Track > Sound', { knobs: 9 }); assert.deepEqual(Array.from({ length: all.pages }, (_, i) => names('Track > Sound', 9, i)).flat(), names('Track > Sound', 999)); assert.equal(names('Track > Sound', 9, 99).length > 0, true, 'past the last page is the last');
+  for (const k of N.controls('Mix', { knobs: 99, pads: 99 }).knobs) { assert.ok(k.text.length <= 10 && k.short.length <= 8, k.path); if (k.control === 'turned') assert.ok(k.min < k.max && k.step > 0, k.path); if (k.control === 'chosen') assert.ok(k.choices.length > 1, k.path); }
+  // one turned, chosen, switched and pressed, by the command that does it; a number says which of a list
+  const before = C.ran.length, cut = N.at('Track 2 > Sound > Filter > Bright'); assert.deepEqual(cut.song.slice(0, 2), ['tracks', 1]); assert.equal(cut.command, 'patch.value');
+  N.set(cut, 33); assert.equal(N.at('track 2/sound/filter/bright').value, 33); assert.ok(C.ran.length > before); C.exec('edit.undo');
+  const mute = N.at('Track 1 > Level > Mute'), was = M.song.tracks[0].mute | 0; N.set(mute, was ? 0 : 1); assert.notEqual(M.song.tracks[0].mute | 0, was); C.exec('edit.undo');
+  { const c = N.at('Track 2 > Tone > Low > Low'); assert.ok(c.enabled); N.set(c, 100); assert.equal(M.song.tracks[1].eq.low, 100, 'made by its command where the song has none yet'); C.exec('edit.undo'); }
+  N.set(N.at('Song > Key > Scale') || N.at('Song > Scale'), 'DORIAN'); assert.equal(M.song.scale, 'DORIAN');
+  assert.equal(N.of('track.level'), 'Track > Level > Level'); assert.equal(N.ofSetting(['tracks', 3, 'kit', 2, 'cut']), 'Track > Sound > Filter > Bright'); assert.equal(C.info('track.level').menu, 'Track > Level > Level');
+  assert.equal(JSON.stringify(N.controls('Track > Effect', { knobs: 9, pads: 32 })), JSON.stringify(N.controls('Track > Effect', { knobs: 9, pads: 32 })), 'to look changes nothing');
+  ok('the menu tree: ' + C.all().length + ' commands and ' + n + ' settings, each at one of ' + paths.size + ' places; knobs and pads by number');
+}
+{ // the REPL shows the same tree
+  const S = globalThis.window.S88Repl, out = [], repl = S.create({ song: () => M.song, activeTrack: () => 0, setActiveTrack() {}, selectedSec: () => 0, activePat: () => 0, setActivePat() {}, dispatch: (o, label) => Doc.dispatch(o, { label }), isPlaying: () => false });
+  const push = (k, s) => out.push(String(s)); await repl.run('help menu', push); assert.ok(out.some(l => /^MENU: Play · Track · Mix/.test(l)), out.join('\n')); out.length = 0;
+  await repl.run('help Track > Sound > Filter', push); assert.ok(out.some(l => /Bright · \d+ · patch\.value/.test(l)), out.join('\n')); assert.ok(repl.suggest('help Track > Sound > Fil').items.some(i => i.label === 'Filter'));
+  ok('help Track > Sound > Filter');
+}
 console.log('graph: all passed'); process.exit(0);

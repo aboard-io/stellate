@@ -88,7 +88,7 @@ Table: Session commands
 | `out` | `out [all]` | Goes back one level, from bars to the track and so on. `out all` goes back to the whole song. | `out` |
 | `where` | `where` | Prints the current place, the tempo, the key and the number of notes. | `where` |
 | `ls` | `ls [tracks/scenes/presets]` | Prints the tracks with their levels. `ls scenes` and `ls presets` print those instead. | `ls tracks` |
-| `help` | `help [compose/mix/spl]` | Prints a summary of the commands, or more about one subject. | `help compose` |
+| `help` | `help [compose/mix/spl/menu]` | Prints a summary of the commands, or more about one subject. | `help compose` |
 | `alias` | `alias [name=cmd]` | Prints your short names for commands, or makes a new one. The console keeps them between visits. | `alias g=view score` |
 | `history` | `history` | Prints the last 15 lines you typed, with their numbers. `!` and a number runs one again. | `history` |
 | `stats` | `stats` | Prints how many scripts have run and how many libraries are loaded. | `stats` |

@@ -422,7 +422,8 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
 // a UIButton, a UISlider or a picker. kind: 'action' (run it), 'toggle' (on: lit or not), 'number' (min..max by step),
 // 'choice' (opts, by index), 'text' (a line typed), 'ask' (it asks for its answer: a prompt). value is the value now and
 // shown the way it reads; enabled, and why not in words when not; needs, what it needs, in words.
-C.describe = (id, args = {}) => {
+C.describe = (id, args = {}, at) => {
+  if (at) return withFront(at, () => C.describe(id, args)); // (as it stands for another track, pad or layer than the one in front)
   /** @type {any} */
   const c = cmd(id), ctx = C.ctx(), cv = c.value;
   const safe = (/** @type {() => any} */ f, /** @type {any} */ d) => { try { return f(); } catch (e) { return d; } };
@@ -487,7 +488,7 @@ const exampleOf = (/** @type {CommandSpec} */ c) => { if (!c.gen || !Object.entr
 C.info = (id, given, o = {}) => {
   const c = /** @type {any} */ (cmd(id)), args = given || exampleOf(c) || {}, d = C.describe(id, args), writes = c.writes || (c.value || c.place ? C.placeOf(id) : undefined);
   /** @type {any} */ const x = { id, family: id.split('.')[0], page: c.scope, kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
-    writes, needs: C.needsOf(id).length ? C.needsOf(id) : undefined, asks: c.confirm ? 'confirm' : c.prompt ? 'prompt' : undefined, screen: c.screen };
+    writes, menu: window.S88Menu ? window.S88Menu.of(id) : undefined, needs: C.needsOf(id).length ? C.needsOf(id) : undefined, asks: c.confirm ? 'confirm' : c.prompt ? 'prompt' : undefined, screen: c.screen };
   if (o.now !== false) Object.assign(x, { value: d.value, text: d.text, on: d.on, enabled: d.enabled, why: d.why });
   for (const k in x) if (x[k] === undefined) delete x[k];
   return x;
@@ -499,13 +500,13 @@ C.graph = (o = {}) => {
     .map(c => C.info(c.id, undefined, { now: o.now })).filter(x => !q || (x.id + ' ' + x.label + ' ' + x.tip).toLowerCase().includes(q));
 };
 // and to act on it: run it, with a value for a value control (what a surface's control gives back)
-C.act = (id, args = {}, value) => {
+C.act = (id, args = {}, value, o) => {
   /** @type {any} */
-  const c = cmd(id); if (value === undefined) return C.exec(id, args);
+  const c = cmd(id); if (value === undefined) return C.exec(id, args, o);
   let v = value;
   if (c.value && c.value.unshow) v = c.value.unshow(v);
   else if (!c.value && c.opts) { const o = (c.opts(C.ctx(), args) || [])[v | 0]; if (o && typeof o === 'object' && 'value' in o) v = o.value; } // (a choice: its place, to its value)
-  return C.exec(id, Object.assign({}, args, { value: v }));
+  return C.exec(id, Object.assign({}, args, { value: v }), o);
 };
 C.buttonOpts = (id, args) => {
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);

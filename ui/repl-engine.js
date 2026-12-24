@@ -97,7 +97,7 @@ const CMD_SPECS = [
   { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', desc: 'Set track mixer level (0..100)', example: 'vol 80', takesArgs: true },
   { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', desc: 'Set track stereo pan (-50 L .. 50 R)', example: 'pan -15', takesArgs: true },
   { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', desc: 'Switch workstation room', example: 'view sound', takesArgs: true },
-  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl]', desc: 'Show console help or a focused topic', example: 'help compose', takesArgs: true },
+  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl|menu]', desc: 'Show console help or a focused topic', example: 'help compose', takesArgs: true },
   { cmd: 'alias', cat: 'SESSION', syntax: 'alias [name=cmd]', desc: 'List or define custom command shortcuts', example: 'alias g=view score', takesArgs: true },
   { cmd: 'history', cat: 'SESSION', syntax: 'history', desc: 'Show recent commands (rerun with !N)', example: 'history', takesArgs: false },
   { cmd: 'stats', cat: 'SESSION', syntax: 'stats', desc: 'Show SPL runtime stats and loaded libraries', example: 'stats', takesArgs: false },
@@ -1603,13 +1603,21 @@ function create(host) {
     }
     if (topic === 'spl') {
       push('out', 'SPL: let x = 60 · repeat 4 as i ... end · for x in xs ... end · def f(a) ... end · map · filter · say');
-push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put text="c4 e g" bar=1 · go.mix  (help <command> tells its arguments; help <family>, as in help track, lists them: ' + [...new Set(graphSpecs().map(r => r.cat.toLowerCase()))].join(' ') + ')');
+push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put text="c4 e g" bar=1 · go.mix  (help <command> tells its arguments; help <family>, as in help track, lists them; help menu, or help Track > Sound, shows them by place: ' + [...new Set(graphSpecs().map(r => r.cat.toLowerCase()))].join(' ') + ')');
+      return;
+    }
+    const N = root.S88Menu, here = N && (topic === 'menu' ? '' : /[>]/.test(topic) || !graphSpecs().some(r => r.cat.toLowerCase() === topic || r.cmd.toLowerCase() === topic) ? N.find(topic) : null);
+    if (topic && here != null) { // (a place in the menu tree: what is under it, and what is there, as it stands)
+      const c = N.at(topic); if (c) { push('out', c.path + (c.text ? ' · ' + c.text : '')); push('out', '  ' + [c.about, argWords({ ...c, choices: c.choices, type: '' }), c.command, c.enabled ? '' : 'Not now: ' + c.why].filter(Boolean).join(' · ')); return; }
+      const rows = N.list(topic === 'menu' ? '' : topic), places = rows.filter(x => x.kind === 'menu'), own = rows.filter(x => x.kind !== 'menu');
+      push('out', (here || 'MENU') + (places.length ? ': ' + places.map(x => x.name).join(' · ') : ''));
+      own.slice(0, 40).forEach(x => { const v = N.at(x.path); push('out', '  ' + x.name + (v && v.text ? ' · ' + v.text : '') + (v && v.command ? ' · ' + v.command : '')); }); if (own.length > 40) push('out', 'And ' + (own.length - 40) + ' more.');
       return;
     }
     if (topic && root.S88C && graphSpecs().length) { // (a command, a family of them, or a word to look for: from the graph)
       const C = root.S88C, rows = graphSpecs(), one = rows.find(r => r.cmd.toLowerCase() === topic);
       if (one) {
-        const x = C.info(one.cmd); push('out', one.cmd + ' · ' + x.label + ' · ' + x.tip);
+        const x = C.info(one.cmd); push('out', one.cmd + ' · ' + x.label + ' · ' + x.tip); if (x.menu) push('out', '  In the menu: ' + x.menu);
         for (const a of x.args) push('out', '  ' + a.name + (a.optional ? ' (may be left out)' : '') + ': ' + [argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · '));
         if (x.enabled === false && !x.example && x.why) push('out', '  Not now: ' + x.why);
         return;
@@ -1729,7 +1737,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
 
     try {
       if (cmd === 'clear') { host.clearLog(); return { prefill: null, adjust: null }; }
-      if (cmd === 'help' || cmd === '?') { help((args[0] || '').toLowerCase(), push); return { prefill: null, adjust: null }; }
+      if (cmd === 'help' || cmd === '?') { help(args.join(' ').toLowerCase().trim(), push); return { prefill: null, adjust: null }; }
       if (cmd === 'genre') { // (genre-book.js)
         if (!host.genres) push('err', 'Genres are in the Studio'); else await host.genres(restStr, push, setLinks);
         return { prefill: null, adjust: null };
@@ -2670,8 +2678,12 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       baseHelp.live = trackList.length + ' tracks · ' + ((s && s.scenes) ? s.scenes.length : 0) + ' scenes';
       return { help: baseHelp, items: rankItems(opts, curArg, 8) };
     }
+    if (rawCmd === 'help' && root.S88Menu) { // (down the menu tree: help Track > Sound > ...)
+      const typed = raw.replace(/^\s*\S+\s*/, ''), cut = typed.lastIndexOf('>'), over = cut < 0 ? '' : typed.slice(0, cut), rows = cut < 0 ? null : root.S88Menu.list(over);
+      if (rows) return { help: baseHelp, items: rankItems(rows.map(x => ({ label: x.name, insert: 'help ' + over.trim() + ' > ' + x.name, cat: x.kind === 'menu' ? 'MENU' : x.kind.toUpperCase(), desc: x.path, match: x.name })), typed.slice(cut + 1).trim(), 12) };
+    }
     if (rawCmd === 'help') {
-      const opts = [['compose', 'Phrase notation, ABC & transforms'], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
+      const opts = [['menu', 'Everything there is, by its place'], ['compose', 'Phrase notation, ABC & transforms'], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
         .map(([k, d]) => ({ label: k, insert: 'help ' + k, cat: 'HELP', desc: d, match: k }));
       return { help: baseHelp, items: rankItems(opts, curArg, 8) };
     }

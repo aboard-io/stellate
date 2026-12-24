@@ -14,8 +14,7 @@ let X = null, Z = null, N = null, D = null, G = null; // (D the grid, G any sett
 const U = { zoom: 1, view: 'arrange', t: 0, k: 0, tab: 'sound', pad: 0, sel: [], shut: false, rec: null, live: null, loop: false, open: new Set() };
 
 // ======================================================================= words and colours
-const KEEP = /^(FM|EQ|LFO|VHS|BBD|FIR|II|III|IV|VI|AM|PM|DJ|TV|[A-Z]?\d.*|[^a-z]{0,3}\d[^a-z]{0,3})$/;
-const nice = s => { s = String(s || ''); if (s !== s.toUpperCase()) return s; return s.split(' ').map((w, i) => KEEP.test(w) ? w : i ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase()).join(' '); };
+const nice = window.S88Settings.nice;
 const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'], tint = c => `color-mix(in srgb, ${c} 17%, #fff)`, color = t => PAL[t % 8];
 const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).toUpperCase(); return tr.mode === 3 ? 'drum' : tr.mode === 4 ? 'audio' : /BASS|SUB|ACID|CELLO/.test(s) ? 'bass' : /FLUTE|VIOLIN|SAX/.test(s) ? 'lead' : /SING|VOICE|VOCAL|CHOIR|SOPRANO|ALTO|TENOR/.test(s) ? 'voice' : /PAD|STRING|ORGAN|SWARM/.test(s) ? 'pad' : /LEAD|FLUTE|VIOLIN|SYNTH/.test(s) ? 'lead' : 'keys'; };
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
