@@ -116,6 +116,23 @@
     "west:mix3",
     "insert.add"
    ]
+  },
+  "cvout": {
+   "about": "Adds an output to a module of your own that carries a control.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "part": "(string) The name of the new node inside the module",
+    "src": "(string) The id of the node to read",
+    "port": "(whole number) Which of its outputs, counted from 0",
+    "name": "(string) The name on the jack"
+   },
+   "returns": "(string) The id of the new node",
+   "example": "use \"west200\"\nlet r = rack(\"WOBBLE\")\nlet m = module(r, \"WOBBLE\")\nlet osc = node(m, \"osc\", \"VCO\", {}, {}, {hz: \"RATE\"})\nlet out = cvout(m, \"out\", osc, 2, \"WOBBLE\")\nsay out",
+   "see": [
+    "west200:cvknob",
+    "west200-control:cvleave",
+    "racks:node"
+   ]
   }
  }
 }

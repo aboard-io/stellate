@@ -11004,12 +11004,8 @@
   "group": "Libraries",
   "number": "7.79",
   "path": "ref/lib-west200",
-  "cells": 8,
+  "cells": 7,
   "heads": [
-   {
-    "id": "cvout",
-    "text": "cvout"
-   },
    {
     "id": "cvknob",
     "text": "cvknob"
@@ -11208,8 +11204,12 @@
   "group": "Libraries",
   "number": "7.83",
   "path": "ref/lib-west200-shapers",
-  "cells": 8,
+  "cells": 9,
   "heads": [
+   {
+    "id": "cvout",
+    "text": "cvout"
+   },
    {
     "id": "gatesbody",
     "text": "gatesbody"

@@ -19,10 +19,18 @@ import { fork } from 'node:child_process';
 import { existsSync, readFileSync, statSync, watch, writeFileSync } from 'node:fs';
 import { cpus, loadavg } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ROOT, SPL, index, reader, testFiles } from './spl_tests.mjs';
 import { gaps, report } from './spl_coverage.mjs';
 
 const argv = process.argv.slice(2);
+if (argv.includes('--help')) {
+  const own = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n');
+  console.log(own.slice(1, own.findIndex(l => l && !/^(#!|\/\/)/.test(l))).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
+  process.exit(0);
+}
+// (piped into something that stopped reading, as head does)
+process.stdout.on('error', () => process.exit(0));
 /** @param {string} name */ const flag = name => argv.includes('--' + name);
 /** @param {string} name */ const option = name => {
   const i = argv.indexOf('--' + name);

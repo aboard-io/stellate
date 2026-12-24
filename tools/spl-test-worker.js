@@ -111,6 +111,9 @@ async function offline(rate) {
     }
     process.send?.({ job, result, touched: [...touched], file: file.error });
   });
+  // (the runner has gone: nobody is left to tell)
+  process.on('disconnect', () => process.exit(0));
+  process.on('error', () => process.exit(0));
   process.send?.({ ready: true });
 })().catch(e => {
   console.error(e);

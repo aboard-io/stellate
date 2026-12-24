@@ -62,7 +62,7 @@ say cvleave(m, "out", v, "TOUCH")
 touch.out
 ```
 
-See also: [`cvout`](lib-west200.md#cvout), [`node`](lib-racks.md#node).
+See also: [`cvout`](lib-west200-shapers.md#cvout), [`node`](lib-racks.md#node).
 
 ## channel
 

@@ -18,7 +18,6 @@ Table: Functions of west200
 
 | Function | What it does |
 | --- | --- |
-| [`cvout`](#cvout) | Adds an output to a module of your own that carries a control. |
 | [`cvknob`](#cvknob) | Adds a knob to a module of your own, with an input that adds to it. |
 | [`osc258`](#osc258) | Adds two oscillators on one panel. |
 | [`complexbody`](#complexbody) | Puts the complex oscillator into a module of your own. |
@@ -26,41 +25,6 @@ Table: Functions of west200
 | [`complex208`](#complex208) | Adds the complex oscillator under the name it has in the suitcase. |
 | [`uncertainty266`](#uncertainty266) | Adds a panel of random voltages: noise, two that wander, and three that change at each pulse. |
 | [`keys218`](#keys218) | Adds the touch keyboard as four controls. |
-
-## cvout
-
-```text
-cvout(m, part, src, port, name)
-```
-
-Adds an output to a module of your own that carries a control.
-
-Table: Parameters of cvout
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `m` | map | The module that `module` returned. |
-| `part` | string | The name of the new node inside the module. |
-| `src` | string | The id of the node to read. |
-| `port` | whole number | Which of its outputs, counted from 0. |
-| `name` | string | The name on the jack. |
-
-Returns: (string) The id of the new node.
-
-```spl alone
-use "west200"
-let r = rack("WOBBLE")
-let m = module(r, "WOBBLE")
-let osc = node(m, "osc", "VCO", {}, {}, {hz: "RATE"})
-let out = cvout(m, "out", osc, 2, "WOBBLE")
-say out
-```
-
-```result
-wobble.out
-```
-
-See also: [`cvknob`](lib-west200.md#cvknob), [`cvleave`](lib-west200-control.md#cvleave), [`node`](lib-racks.md#node).
 
 ## cvknob
 
@@ -96,7 +60,7 @@ say amount
 {cv: "driver.amountcv", sum: "driver.amount"}
 ```
 
-See also: [`cvout`](lib-west200.md#cvout), [`wire`](lib-racks.md#wire).
+See also: [`cvout`](lib-west200-shapers.md#cvout), [`wire`](lib-racks.md#wire).
 
 ## osc258
 

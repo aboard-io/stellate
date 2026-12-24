@@ -207,6 +207,14 @@
   "a step said twice is one note, held over both",
   "a bar with nothing in it stays empty"
  ],
+ "libraries/music.test": [
+  "beats are fractions, reduced",
+  "the first pitch is the earliest note's, the first voice's where two start together",
+  "offsets from a root, by its number or its name",
+  "a line moved up and back is the same line",
+  "a pulse puts a line's pitches at even steps",
+  "a melody wants a length for every note"
+ ],
  "libraries/neon.test": [
   "shapes at their places",
   "an outline, moved and turned"

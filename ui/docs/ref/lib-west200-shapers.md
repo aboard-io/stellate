@@ -16,6 +16,7 @@ Table: Functions of west200-shapers
 
 | Function | What it does |
 | --- | --- |
+| [`cvout`](#cvout) | Adds an output to a module of your own that carries a control. |
 | [`gatesbody`](#gatesbody) | Puts low-pass gates into a module of your own. |
 | [`gates292`](#gates292) | Adds four low-pass gates. |
 | [`gates208`](#gates208) | Adds two low-pass gates, the pair of the suitcase. |
@@ -24,6 +25,41 @@ Table: Functions of west200-shapers
 | [`spectral296`](#spectral296) | Adds sixteen fixed bands, each with a level, a control and a follower. |
 | [`delay277`](#delay277) | Adds a send to a delay, and puts a BBD insert on the selected track to make the repeats. |
 | [`mixer207`](#mixer207) | Adds a mixer of four signals, and puts a SPRING insert on the selected track for its reverb. |
+
+## cvout
+
+```text
+cvout(m, part, src, port, name)
+```
+
+Adds an output to a module of your own that carries a control.
+
+Table: Parameters of cvout
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `m` | map | The module that `module` returned. |
+| `part` | string | The name of the new node inside the module. |
+| `src` | string | The id of the node to read. |
+| `port` | whole number | Which of its outputs, counted from 0. |
+| `name` | string | The name on the jack. |
+
+Returns: (string) The id of the new node.
+
+```spl alone
+use "west200"
+let r = rack("WOBBLE")
+let m = module(r, "WOBBLE")
+let osc = node(m, "osc", "VCO", {}, {}, {hz: "RATE"})
+let out = cvout(m, "out", osc, 2, "WOBBLE")
+say out
+```
+
+```result
+wobble.out
+```
+
+See also: [`cvknob`](lib-west200.md#cvknob), [`cvleave`](lib-west200-control.md#cvleave), [`node`](lib-racks.md#node).
 
 ## gatesbody
 
