@@ -24,11 +24,456 @@ constexpr uint8_t SUB_MUL_ADD = OP_COUNT, MUL_ADD = OP_COUNT + 1;
 constexpr uint8_t TAP_LAST = OP_COUNT + 2, FILL_WRITE = OP_COUNT + 3;
 constexpr uint8_t MUL_SUB_SUB_MUL = OP_COUNT + 4, MUL_ADD_ADD = OP_COUNT + 5;
 constexpr uint8_t SATURATE = OP_COUNT + 6, COMPARE = OP_COUNT + 7, POLY_STEP = OP_COUNT + 8;
+constexpr uint8_t BMAD = OP_COUNT + 9, BSCALE_ADD = OP_COUNT + 10, BLERP = OP_COUNT + 11;
+constexpr uint8_t DISPATCH_COUNT = OP_COUNT + 12;
+
+constexpr double SR_SCALE[6] = { 1.0, 2.0, 4.0, 8.0, 0.5, 0.25 };
 
 float sat3(float y) {
     const float v = y < -1.5f ? -1.5f : y > 1.5f ? 1.5f : y;
     return v - v * v * v * (4.f / 27);
 }
+inline bool needsCache(uint8_t op) {
+    switch (op) {
+    case BVCO: case BLADDER: case BPOLES: case BPHASER: case BLPG: case BQUANT: case BCOMB: case BSVF: return true;
+    default: return false;
+    }
+}
+
+inline simd::d4 loadD4(const double* p) {
+    simd::d4 v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
+}
+inline void storeD4(double* p, simd::d4 v) {
+    std::memcpy(p, &v, sizeof v);
+}
+#if S88_SIMD
+inline simd::d4 splatD4(double x) { return simd::d4{ x, x, x, x }; }
+inline simd::f4 splatF4(float x) { return simd::f4{ x, x, x, x }; }
+inline simd::d4 minD4(simd::d4 a, simd::d4 b) { return simd::sel(b < a, b, a); }
+inline simd::d4 maxD4(simd::d4 a, simd::d4 b) { return simd::sel(a < b, b, a); }
+inline simd::d4 clampD4(simd::d4 v, simd::d4 lo, simd::d4 hi) { return simd::sel(v < lo, lo, simd::sel(hi < v, hi, v)); }
+inline simd::f4 padeTanhF4(simd::f4 x) {
+    const simd::f4 x2 = x * x;
+    const simd::f4 num = x * (135135.f + x2 * (17325.f + x2 * (378.f + x2)));
+    const simd::f4 den = 135135.f + x2 * (62370.f + x2 * (3150.f + x2 * 28.f));
+    simd::f4 y = num / den;
+    y = simd::sel(x < -4.97f, splatF4(-1.f), y);
+    y = simd::sel(x > 4.97f, splatF4(1.f), y);
+    return y;
+}
+inline simd::f4 sat3F4(simd::f4 y) {
+    constexpr float kC = 4.f / 27.f;
+    simd::f4 v = simd::sel(y < -1.5f, splatF4(-1.5f), y);
+    v = simd::sel(y > 1.5f, splatF4(1.5f), v);
+    return v - ((v * v) * v) * kC;
+}
+inline simd::d4 cmpD4(simd::d4 a, simd::d4 b, int mode) {
+    const simd::d4 z = splatD4(0.0), o = splatD4(1.0);
+    switch (mode) {
+    case 0: return simd::sel(a < b, o, z);
+    case 1: return simd::sel(a <= b, o, z);
+    case 2: return simd::sel(a == b, o, z);
+    default: return simd::sel(a != b, o, z);
+    }
+}
+#endif
+
+// Disjoint (__restrict__) and safe SIMD block kernels for M==CHUNK / m>=4 (bit-identical to scalar reference under -ffp-contract=off).
+inline void blkSet(double* __restrict__ d, double v, int m) {
+#if S88_SIMD
+    const simd::d4 vv = splatD4(v);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, vv);
+    for (; i < m; ++i) d[i] = v;
+#else
+    for (int i = 0; i < m; ++i) d[i] = v;
+#endif
+}
+inline void blkAddDisjoint(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) + loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] + b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] + b[i];
+#endif
+}
+inline void blkAddAliased(double* d, const double* a, const double* b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) + loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] + b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] + b[i];
+#endif
+}
+inline void blkSubDisjoint(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) - loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] - b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] - b[i];
+#endif
+}
+inline void blkSubAliased(double* d, const double* a, const double* b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) - loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] - b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] - b[i];
+#endif
+}
+inline void blkMulDisjoint(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) * loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] * b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] * b[i];
+#endif
+}
+inline void blkMulAliased(double* d, const double* a, const double* b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) * loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] * b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] * b[i];
+#endif
+}
+inline void blkAddKDisjoint(double* __restrict__ d, const double* __restrict__ a, double k, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) + vk);
+    for (; i < m; ++i) d[i] = a[i] + k;
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] + k;
+#endif
+}
+inline void blkAddKAliased(double* d, const double* a, double k, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) + vk);
+    for (; i < m; ++i) d[i] = a[i] + k;
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] + k;
+#endif
+}
+inline void blkMulKDisjoint(double* __restrict__ d, const double* __restrict__ a, double k, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) * vk);
+    for (; i < m; ++i) d[i] = a[i] * k;
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] * k;
+#endif
+}
+inline void blkMulKAliased(double* d, const double* a, double k, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) * vk);
+    for (; i < m; ++i) d[i] = a[i] * k;
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] * k;
+#endif
+}
+inline void blkMinDisjoint(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, minD4(loadD4(a + i), loadD4(b + i)));
+    for (; i < m; ++i) d[i] = std::min(a[i], b[i]);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::min(a[i], b[i]);
+#endif
+}
+inline void blkMinAliased(double* d, const double* a, const double* b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, minD4(loadD4(a + i), loadD4(b + i)));
+    for (; i < m; ++i) d[i] = std::min(a[i], b[i]);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::min(a[i], b[i]);
+#endif
+}
+inline void blkMaxDisjoint(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, maxD4(loadD4(a + i), loadD4(b + i)));
+    for (; i < m; ++i) d[i] = std::max(a[i], b[i]);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::max(a[i], b[i]);
+#endif
+}
+inline void blkMaxAliased(double* d, const double* a, const double* b, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, maxD4(loadD4(a + i), loadD4(b + i)));
+    for (; i < m; ++i) d[i] = std::max(a[i], b[i]);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::max(a[i], b[i]);
+#endif
+}
+inline void blkClipDisjoint(double* __restrict__ d, const double* __restrict__ a, double c, int m) {
+#if S88_SIMD
+    const simd::d4 vlo = splatD4(-c), vhi = splatD4(c);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, clampD4(loadD4(a + i), vlo, vhi));
+    for (; i < m; ++i) d[i] = std::clamp(a[i], -c, c);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::clamp(a[i], -c, c);
+#endif
+}
+inline void blkClipAliased(double* d, const double* a, double c, int m) {
+#if S88_SIMD
+    const simd::d4 vlo = splatD4(-c), vhi = splatD4(c);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, clampD4(loadD4(a + i), vlo, vhi));
+    for (; i < m; ++i) d[i] = std::clamp(a[i], -c, c);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::clamp(a[i], -c, c);
+#endif
+}
+inline void blkAbsDisjoint(double* __restrict__ d, const double* __restrict__ a, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, simd::abs(loadD4(a + i)));
+    for (; i < m; ++i) d[i] = std::fabs(a[i]);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::fabs(a[i]);
+#endif
+}
+inline void blkAbsAliased(double* d, const double* a, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, simd::abs(loadD4(a + i)));
+    for (; i < m; ++i) d[i] = std::fabs(a[i]);
+#else
+    for (int i = 0; i < m; ++i) d[i] = std::fabs(a[i]);
+#endif
+}
+inline void blkTanhDisjoint(double* __restrict__ d, const double* __restrict__ a, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, simd::tod(padeTanhF4(simd::tof(loadD4(a + i)))));
+    for (; i < m; ++i) d[i] = padeTanh(float(a[i]));
+#else
+    for (int i = 0; i < m; ++i) d[i] = padeTanh(float(a[i]));
+#endif
+}
+inline void blkTanhAliased(double* d, const double* a, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, simd::tod(padeTanhF4(simd::tof(loadD4(a + i)))));
+    for (; i < m; ++i) d[i] = padeTanh(float(a[i]));
+#else
+    for (int i = 0; i < m; ++i) d[i] = padeTanh(float(a[i]));
+#endif
+}
+inline void blkSatDisjoint(double* __restrict__ d, const double* __restrict__ a, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, simd::tod(sat3F4(simd::tof(loadD4(a + i)))));
+    for (; i < m; ++i) d[i] = sat3(float(a[i]));
+#else
+    for (int i = 0; i < m; ++i) d[i] = sat3(float(a[i]));
+#endif
+}
+inline void blkSatAliased(double* d, const double* a, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, simd::tod(sat3F4(simd::tof(loadD4(a + i)))));
+    for (; i < m; ++i) d[i] = sat3(float(a[i]));
+#else
+    for (int i = 0; i < m; ++i) d[i] = sat3(float(a[i]));
+#endif
+}
+inline void blkCmpDisjoint(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, int mode, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, cmpD4(loadD4(a + i), loadD4(b + i), mode));
+    for (; i < m; ++i) {
+        const double va = a[i], vb = b[i];
+        d[i] = mode == 0 ? (va < vb) : mode == 1 ? (va <= vb) : mode == 2 ? (va == vb) : (va != vb);
+    }
+#else
+    for (int i = 0; i < m; ++i) {
+        const double va = a[i], vb = b[i];
+        d[i] = mode == 0 ? (va < vb) : mode == 1 ? (va <= vb) : mode == 2 ? (va == vb) : (va != vb);
+    }
+#endif
+}
+inline void blkCmpAliased(double* d, const double* a, const double* b, int mode, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, cmpD4(loadD4(a + i), loadD4(b + i), mode));
+    for (; i < m; ++i) {
+        const double va = a[i], vb = b[i];
+        d[i] = mode == 0 ? (va < vb) : mode == 1 ? (va <= vb) : mode == 2 ? (va == vb) : (va != vb);
+    }
+#else
+    for (int i = 0; i < m; ++i) {
+        const double va = a[i], vb = b[i];
+        d[i] = mode == 0 ? (va < vb) : mode == 1 ? (va <= vb) : mode == 2 ? (va == vb) : (va != vb);
+    }
+#endif
+}
+inline void blkMadFast(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, const double* __restrict__ c, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) * loadD4(b + i) + loadD4(c + i));
+    for (; i < m; ++i) d[i] = a[i] * b[i] + c[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] * b[i] + c[i];
+#endif
+}
+inline void blkMadWrite(double* d, double* t1, const double* a, const double* b, const double* c, bool writeT1, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const simd::d4 vt = loadD4(a + i) * loadD4(b + i);
+        const simd::d4 vd = vt + loadD4(c + i);
+        if (writeT1) storeD4(t1 + i, vt);
+        storeD4(d + i, vd);
+    }
+    for (; i < m; ++i) {
+        const double vt = a[i] * b[i];
+        const double vd = vt + c[i];
+        if (writeT1) t1[i] = vt;
+        d[i] = vd;
+    }
+#else
+    for (int i = 0; i < m; ++i) {
+        const double vt = a[i] * b[i];
+        const double vd = vt + c[i];
+        if (writeT1) t1[i] = vt;
+        d[i] = vd;
+    }
+#endif
+}
+inline void blkScaleAddFast(double* __restrict__ d, const double* __restrict__ a, double k, const double* __restrict__ b, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) storeD4(d + i, loadD4(a + i) * vk + loadD4(b + i));
+    for (; i < m; ++i) d[i] = a[i] * k + b[i];
+#else
+    for (int i = 0; i < m; ++i) d[i] = a[i] * k + b[i];
+#endif
+}
+inline void blkScaleAddWrite(double* d, double* t1, const double* a, double k, const double* b, bool writeT1, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const simd::d4 vt = loadD4(a + i) * vk;
+        const simd::d4 vd = vt + loadD4(b + i);
+        if (writeT1) storeD4(t1 + i, vt);
+        storeD4(d + i, vd);
+    }
+    for (; i < m; ++i) {
+        const double vt = a[i] * k;
+        const double vd = vt + b[i];
+        if (writeT1) t1[i] = vt;
+        d[i] = vd;
+    }
+#else
+    for (int i = 0; i < m; ++i) {
+        const double vt = a[i] * k;
+        const double vd = vt + b[i];
+        if (writeT1) t1[i] = vt;
+        d[i] = vd;
+    }
+#endif
+}
+inline void blkLerpFastK(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, double k, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const simd::d4 va = loadD4(a + i);
+        storeD4(d + i, va + (loadD4(b + i) - va) * vk);
+    }
+    for (; i < m; ++i) { const double va = a[i]; d[i] = va + (b[i] - va) * k; }
+#else
+    for (int i = 0; i < m; ++i) { const double va = a[i]; d[i] = va + (b[i] - va) * k; }
+#endif
+}
+inline void blkLerpWriteK(double* d, double* t1, double* t2, const double* a, const double* b, double k, bool wt1, bool wt2, int m) {
+#if S88_SIMD
+    const simd::d4 vk = splatD4(k);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const simd::d4 va = loadD4(a + i);
+        const simd::d4 v1 = loadD4(b + i) - va;
+        const simd::d4 v2 = v1 * vk;
+        const simd::d4 vd = va + v2;
+        if (wt1) storeD4(t1 + i, v1);
+        if (wt2) storeD4(t2 + i, v2);
+        storeD4(d + i, vd);
+    }
+    for (; i < m; ++i) {
+        const double va = a[i], v1 = b[i] - va, v2 = v1 * k, vd = va + v2;
+        if (wt1) t1[i] = v1;
+        if (wt2) t2[i] = v2;
+        d[i] = vd;
+    }
+#else
+    for (int i = 0; i < m; ++i) {
+        const double va = a[i], v1 = b[i] - va, v2 = v1 * k, vd = va + v2;
+        if (wt1) t1[i] = v1;
+        if (wt2) t2[i] = v2;
+        d[i] = vd;
+    }
+#endif
+}
+inline void blkLerpFastB(double* __restrict__ d, const double* __restrict__ a, const double* __restrict__ b, const double* __restrict__ k, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const simd::d4 va = loadD4(a + i);
+        storeD4(d + i, va + (loadD4(b + i) - va) * loadD4(k + i));
+    }
+    for (; i < m; ++i) { const double va = a[i]; d[i] = va + (b[i] - va) * k[i]; }
+#else
+    for (int i = 0; i < m; ++i) { const double va = a[i]; d[i] = va + (b[i] - va) * k[i]; }
+#endif
+}
+inline void blkLerpWriteB(double* d, double* t1, double* t2, const double* a, const double* b, const double* k, bool wt1, bool wt2, int m) {
+#if S88_SIMD
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const simd::d4 va = loadD4(a + i);
+        const simd::d4 v1 = loadD4(b + i) - va;
+        const simd::d4 v2 = v1 * loadD4(k + i);
+        const simd::d4 vd = va + v2;
+        if (wt1) storeD4(t1 + i, v1);
+        if (wt2) storeD4(t2 + i, v2);
+        storeD4(d + i, vd);
+    }
+    for (; i < m; ++i) {
+        const double va = a[i], v1 = b[i] - va, v2 = v1 * k[i], vd = va + v2;
+        if (wt1) t1[i] = v1;
+        if (wt2) t2[i] = v2;
+        d[i] = vd;
+    }
+#else
+    for (int i = 0; i < m; ++i) {
+        const double va = a[i], v1 = b[i] - va, v2 = v1 * k[i], vd = va + v2;
+        if (wt1) t1[i] = v1;
+        if (wt2) t2[i] = v2;
+        d[i] = vd;
+    }
+#endif
+}
+
 // ---- THE RACKS' maths: doubles, with + - x / and floor alone (IEEE rounds each exactly, so the core's are the same bits)
 double tanhD(double x) { // (padeTanh, in doubles)
     if (x > 4.97) return 1;
@@ -479,7 +924,7 @@ void Machine::reset() {
     std::fill(rmem.begin(), rmem.end(), 0.0);
     tick = 0; mlo = 0;
     if (fm) resetFrames(*fm);
-    for (Dec& x : dec) x.c[0] = std::numeric_limits<double>::quiet_NaN(); // (nothing worked out yet)
+    for (Dec& x : dec) if (x.ci != NO_CACHE) opCache[x.ci] = std::numeric_limits<double>::quiet_NaN(); // (nothing worked out yet)
     fresh = true;
     since = 0;
 }
@@ -582,9 +1027,9 @@ void Machine::glideStep() {
         const Ins* in = &pr.code[size_t(g.at)];
         pr.code[size_t(g.at)].imm = v;
         if (in->op == BSET) cst[g.at] = v;
-        for (Dec& x : dec) if (x.in == in) x.imm = v;
+        for (Dec& x : dec) if (x.insIdx == uint16_t(g.at)) x.imm = v;
     }
-    for (Dec& x : dec) x.c[0] = std::numeric_limits<double>::quiet_NaN();
+    for (Dec& x : dec) if (x.ci != NO_CACHE) opCache[x.ci] = std::numeric_limits<double>::quiet_NaN();
     fresh = true;
     if (gone == GLIDE_STEPS) glides = 0;
 }
@@ -651,14 +1096,22 @@ bool pure(int op) {
 }
 } // namespace
 
+size_t Machine::decSize() { return sizeof(Dec); }
+
 void Machine::decode() {
     const bool one = live;
     dec.clear();
-    ncold = 0; nkw = 0; qused = 0; nring = 0;
+    opCache.clear();
+    ncold = 0; nsuper = 0; nsampleHoist = 0; nkw = 0; qused = 0; nring = 0;
     for (const Ins& in : pr.code) nring += in.op == BRING;
     std::memset(coldK, 0, sizeof coldK);
     if (!pr.ok) return;
     const int n = int(pr.code.size());
+    if (!one) {
+        size_t ncache = 0;
+        for (int i = 0; i < n; ++i) ncache += needsCache(pr.code[size_t(i)].op) ? 1u : 0u;
+        opCache.reserve(ncache * CACHE_STRIDE);
+    }
     // each resource: its writers (and whether all are of the pure kinds), its first and last writer, its first access
     int writers[NRES] = {}, firstW[NRES], lastW[NRES], firstAcc[NRES];
     bool allPure[NRES], firstIsWrite[NRES] = {}, cand[NRES];
@@ -739,15 +1192,22 @@ void Machine::decode() {
     auto make = [&](const Ins& in, uint16_t m) {
         Dec x;
         const OpInfo& o = OPS[in.op];
-        const bool rg = inReg[&in - pr.code.data()];
+        const uint16_t idx = uint16_t(&in - pr.code.data());
+        const bool rg = inReg[idx];
         struct Reg { Machine* me; bool rg; double* operator[](int r) const { return rg ? &me->S[r] : me->B[r]; } } R { this, rg };
-        x.op = in.op; x.f = in.f; x.mask = m; x.in = &in; x.imm = in.imm;
+        x.op = in.op; x.f = in.f; x.mask = m; x.insIdx = idx; x.imm = in.imm;
+        if (needsCache(in.op) && opCache.size() + CACHE_STRIDE <= opCache.capacity()) {
+            x.ci = uint16_t(opCache.size());
+            opCache.resize(opCache.size() + CACHE_STRIDE, 0.0);
+            opCache[x.ci] = std::numeric_limits<double>::quiet_NaN();
+        }
         x.ka = o.a == K_K || o.a == K_KW ? &K[in.a] : &zero;
         x.kb = o.b == K_K || o.b == K_KW ? &K[in.b] : &zero;
-        x.kd = &K[in.d < NK ? in.d : 0];
+        if (o.scalar) x.kd = &K[in.d < NK ? in.d : 0];
+        else if (o.d == K_B) x.d = R[in.d];
+        else x.d = nullptr;
         x.a = o.a == K_B ? R[in.a] : nullptr;
         x.b = o.b == K_B ? R[in.b] : nullptr;
-        x.d = !o.scalar && o.d == K_B ? R[in.d] : nullptr;
         const int q = o.immMax > 0 ? int(in.imm) : 0;
         switch (in.op) {
         case BPHASE: case BGLIDE: case BNOISE: x.k = &K[in.a]; break;
@@ -785,6 +1245,10 @@ void Machine::decode() {
         default: break;
         }
         if (o.span > 0) x.k = &K[in.b];
+        if (!o.scalar && o.d == K_B) {
+            const bool disj = (x.d != x.a) && (x.d != x.b) && (in.op != BSEL || x.d != x.x[0]);
+            if (disj) x.flags |= FLAG_DISJOINT;
+        }
         return x;
     };
     // (between BUP and BDOWN: twice the samples, at twice the rate)
@@ -796,13 +1260,136 @@ void Machine::decode() {
         if (ci.op == BDOWN) { in2 = 0; continue; }
         osOf[i] = uint8_t(in2);
     }
-    auto srScaleOf = [](uint8_t os) -> double {
-        static const double T[6] = { 1.0, 2.0, 4.0, 8.0, 0.5, 0.25 };
-        return T[os < 6 ? os : 0];
-    };
-    for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], replay ? triggers : insMask[i])); dec.back().os = osOf[i]; dec.back().srScale = srScaleOf(osOf[i]); }
+    for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], replay ? triggers : insMask[i])); dec.back().os = osOf[i]; }
     ncold = int(dec.size());
-    for (int i = 0; i < n; ++i) if (!hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], 0)); dec.back().os = osOf[i]; dec.back().srScale = srScaleOf(osOf[i]); }
+    for (int i = 0; i < n; ++i) if (!hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], 0)); dec.back().os = osOf[i]; }
+    // Auto-hoist pure non-feedback instructions out of SAMPLE ... END regions to block rate (CHUNK = 64).
+    // Preserves bit-identical behavior even across multiple regions and cross-region S feedback.
+    if (!one) {
+        int regRdBeforeWrCount[NBUF] = {};
+        for (size_t j = size_t(ncold); j < dec.size(); ++j) {
+            if (dec[j].op != SAMPLE) continue;
+            size_t e = j + 1;
+            while (e < dec.size() && dec[e].op != END) ++e;
+            bool wrSeen[NBUF] = {}, rdBef[NBUF] = {};
+            int brd[8], bwr[2], nbr = 0, nbw = 0;
+            for (size_t p = j + 1; p < e; ++p) {
+                blockAccess(pr.code[dec[p].insIdx], brd, nbr, bwr, nbw);
+                for (int q = 0; q < nbr; ++q) if (!wrSeen[brd[q]]) rdBef[brd[q]] = true;
+                for (int q = 0; q < nbw; ++q) wrSeen[bwr[q]] = true;
+            }
+            for (int r = 0; r < NBUF; ++r) if (rdBef[r]) ++regRdBeforeWrCount[r];
+            j = e;
+        }
+        auto pureBlockOp = [](uint8_t op) {
+            switch (op) {
+            case BSET: case BK: case BMOV: case BADD: case BSUB: case BMUL: case BADDK: case BMULK:
+            case BADDI: case BMULI: case BMIN: case BMAX: case BCLIP: case BABS: case BTANH: case BSAT:
+            case BDIV: case BFLOOR: case BROUND: case BSEL: case BAND: case BOR: case BGT: case BCMP: case BFN:
+                return true;
+            default: return false;
+            }
+        };
+        auto pureScalarOp = [](uint8_t op) {
+            switch (op) {
+            case KSET: case KMOV: case KADD: case KSUB: case KMUL: case KDIV: case KMIN: case KMAX:
+            case KADDI: case KMULI: case KPOW: case KSIN: case KFLOOR: case KCMP: case KFN:
+                return true;
+            default: return false;
+            }
+        };
+        std::vector<Dec> rebuilt;
+        rebuilt.reserve(dec.size());
+        for (size_t j = 0; j < size_t(ncold); ++j) rebuilt.push_back(dec[j]);
+        for (size_t j = size_t(ncold); j < dec.size(); ++j) {
+            if (dec[j].op != SAMPLE) { rebuilt.push_back(dec[j]); continue; }
+            size_t e = j + 1;
+            while (e < dec.size() && dec[e].op != END) ++e;
+            const size_t bodyLen = e - (j + 1);
+            if (bodyLen == 0) {
+                rebuilt.push_back(dec[j]);
+                if (e < dec.size()) rebuilt.push_back(dec[e]);
+                j = e;
+                continue;
+            }
+            int bWrCount[NBUF] = {}, bFirstRd[NBUF], bFirstWr[NBUF];
+            int kWrCount[NK] = {}, kFirstRd[NK], kFirstWr[NK];
+            for (int r = 0; r < NBUF; ++r) bFirstRd[r] = bFirstWr[r] = int(bodyLen);
+            for (int r = 0; r < NK; ++r) kFirstRd[r] = kFirstWr[r] = int(bodyLen);
+            int brd[8], bwr[2], nbr = 0, nbw = 0;
+            for (size_t idx = 0; idx < bodyLen; ++idx) {
+                const Ins& ins = pr.code[dec[j + 1 + idx].insIdx];
+                blockAccess(ins, brd, nbr, bwr, nbw);
+                for (int q = 0; q < nbr; ++q) if (bFirstRd[brd[q]] > int(idx)) bFirstRd[brd[q]] = int(idx);
+                for (int q = 0; q < nbw; ++q) { ++bWrCount[bwr[q]]; if (bFirstWr[bwr[q]] > int(idx)) bFirstWr[bwr[q]] = int(idx); }
+                access(ins, rd, nrd, wr, nwr);
+                for (int q = 0; q < nrd; ++q) if (rd[q] < NK && kFirstRd[rd[q]] > int(idx)) kFirstRd[rd[q]] = int(idx);
+                for (int q = 0; q < nwr; ++q) if (wr[q] < NK) { ++kWrCount[wr[q]]; if (kFirstWr[wr[q]] > int(idx)) kFirstWr[wr[q]] = int(idx); }
+            }
+            std::vector<uint8_t> hoistOut(bodyLen, 0);
+            bool bHoisted[NBUF] = {}, kHoisted[NK] = {};
+            for (size_t idx = 0; idx < bodyLen; ++idx) {
+                const Dec& d = dec[j + 1 + idx];
+                const Ins& ins = pr.code[d.insIdx];
+                if (pureBlockOp(d.op)) {
+                    if (bWrCount[ins.d] != 1 || bFirstRd[ins.d] <= int(idx) || regRdBeforeWrCount[ins.d] > 0) continue;
+                    blockAccess(ins, brd, nbr, bwr, nbw);
+                    bool okB = true;
+                    for (int q = 0; q < nbr; ++q) {
+                        const int rb = brd[q];
+                        if (bWrCount[rb] > 0 && !bHoisted[rb]) { okB = false; break; }
+                    }
+                    if (!okB) continue;
+                    access(ins, rd, nrd, wr, nwr);
+                    bool okK = true;
+                    for (int q = 0; q < nrd; ++q) {
+                        const int rk = rd[q];
+                        if (rk < NK && kWrCount[rk] > 0 && !kHoisted[rk]) { okK = false; break; }
+                    }
+                    if (!okK) continue;
+                    hoistOut[idx] = 1;
+                    bHoisted[ins.d] = true;
+                } else if (pureScalarOp(d.op) && d.os <= 3) {
+                    // Only hoist scalar ops when os <= 3 (guaranteed m >= 1; downsampled /2 or /4 may have mlo == 0).
+                    if (ins.d >= NK || kWrCount[ins.d] != 1 || kFirstRd[ins.d] <= int(idx)) continue;
+                    access(ins, rd, nrd, wr, nwr);
+                    bool okK = true;
+                    for (int q = 0; q < nrd; ++q) {
+                        const int rk = rd[q];
+                        if (rk < NK && kWrCount[rk] > 0 && !kHoisted[rk]) { okK = false; break; }
+                    }
+                    if (!okK) continue;
+                    hoistOut[idx] = 1;
+                    kHoisted[ins.d] = true;
+                }
+            }
+            for (size_t idx = 0; idx < bodyLen; ++idx) {
+                if (!hoistOut[idx]) continue;
+                Dec x = dec[j + 1 + idx];
+                const Ins& ins = pr.code[x.insIdx];
+                const OpInfo& o = OPS[ins.op];
+                inReg[x.insIdx] = false;
+                if (!o.scalar && o.d == K_B) x.d = B[ins.d];
+                if (o.a == K_B) x.a = B[ins.a];
+                if (o.b == K_B) x.b = B[ins.b];
+                if (ins.op == BSEL) x.x[0] = B[int(ins.imm) & 15];
+                if (!o.scalar && o.d == K_B) {
+                    const bool disj = (x.d != x.a) && (x.d != x.b) && (ins.op != BSEL || x.d != x.x[0]);
+                    if (disj) x.flags |= FLAG_DISJOINT;
+                    else x.flags &= uint8_t(~FLAG_DISJOINT);
+                }
+                rebuilt.push_back(x);
+                ++nsampleHoist;
+            }
+            rebuilt.push_back(dec[j]);
+            for (size_t idx = 0; idx < bodyLen; ++idx) {
+                if (!hoistOut[idx]) rebuilt.push_back(dec[j + 1 + idx]);
+            }
+            if (e < dec.size()) rebuilt.push_back(dec[e]);
+            j = e;
+        }
+        dec.swap(rebuilt);
+    }
     // (version 4) each SAMPLE region: where its END is, and what it copies in and out each sample. In: a register it
     // reads and never writes. Out: every register it writes (a read of one before its write is the region's own, a sample old)
     regs.clear();
@@ -814,8 +1401,8 @@ void Machine::decode() {
         rg.end = e;
         bool rdB[NBUF] = {}, wrB[NBUF] = {};
         int brd[8], bwr[2], nbr = 0, nbw = 0;
-        for (const Ins* ip = dec[j].in + 1; ip < pr.code.data() + n && ip->op != END; ++ip) {
-            blockAccess(*ip, brd, nbr, bwr, nbw);
+        for (size_t p = j + 1; p < e; ++p) {
+            blockAccess(pr.code[dec[p].insIdx], brd, nbr, bwr, nbw);
             for (int q = 0; q < nbr; ++q) rdB[brd[q]] = true;
             for (int q = 0; q < nbw; ++q) wrB[bwr[q]] = true;
         }
@@ -832,7 +1419,7 @@ void Machine::decode() {
         // an input, a constant, a scalar no instruction left writes (a hoisted result), a number so worked out
         bool hotK[NK] = {};
         for (size_t j = size_t(ncold); j < dec.size(); ++j) {
-            access(*dec[j].in, rd, nrd, wr, nwr);
+            access(pr.code[dec[j].insIdx], rd, nrd, wr, nwr);
             for (int q = 0; q < nwr; ++q) if (wr[q] < NK) hotK[wr[q]] = true;
         }
         const double* const b0 = &B[0][0];
@@ -854,7 +1441,7 @@ void Machine::decode() {
         };
         const auto writes = [&](const Dec& x, int out[2]) {
             int c = 0;
-            if (x.d) out[c++] = reg(x.d);
+            if (!OPS[x.op].scalar && x.d) out[c++] = reg(x.d);
             if (x.op == NATIVE) out[c++] = reg(x.x[1]);
             return c;
         };
@@ -884,14 +1471,14 @@ void Machine::decode() {
             const int nrp = reads(x, rp), nwv = writes(x, wv);
             for (int q = 0; q < nrp; ++q) { const int r = reg(*rp[q]); if (r >= 0 && alias[r]) *rp[q] = alias[r]; }
             for (int q = 0; q < nwv; ++q) alias[wv[q]] = nullptr;
-            const int r = x.d ? reg(x.d) : -1;
+            const int r = (!OPS[x.op].scalar && x.d) ? reg(x.d) : -1;
             if (plain(x.op) && r >= 2 && (lastWr[r] > int(j) || !wrapRead[r])) {
                 uint16_t m = x.op == BSET ? ONCE : 0;
                 bool ok = true;
                 for (int q = 0; q < nrp && ok; ++q) { const uint16_t h = holds(*rp[q]); ok = h != 0; m |= h; }
                 for (const double* kp : { x.ka, x.kb }) if (ok) { const uint16_t h = holds(kp); ok = h != 0; m |= h; }
                 if (ok) {
-                    const int at = int(x.in - pr.code.data());
+                    const int at = int(x.insIdx);
                     if (!x.f && x.op == BK) { alias[r] = x.ka; continue; }      // (its readers read the scalar)
                     if (!x.f && x.op == BMOV) { alias[r] = x.a; continue; }     // (its readers read what it copies)
                     if (!x.f && x.op == BSET) { cst[at] = x.imm; cmask[at] = ONCE; alias[r] = &cst[at]; continue; }
@@ -906,10 +1493,134 @@ void Machine::decode() {
             if (!dec[j].mask) continue;
             const Dec t = dec[j];
             size_t ins = size_t(ncold);
-            while (ins > 0 && dec[ins - 1].in > t.in) --ins;
+            while (ins > 0 && dec[ins - 1].insIdx > t.insIdx) --ins;
             for (size_t q = j; q > ins; --q) dec[q] = dec[q - 1];
             dec[ins] = t;
             ++ncold;
+        }
+    }
+    // Helper: is block register r read before being overwritten anywhere from `from` to end of dec?
+    const double* const bBase = &B[0][0];
+    auto bRegOf = [&](const double* ptr) -> int {
+        return (ptr >= bBase && ptr < bBase + NBUF * CHUNK) ? int((ptr - bBase) / CHUNK) : -1;
+    };
+    auto isBlockLiveAfter = [&](size_t from, int r) -> bool {
+        if (r < 0) return true;
+        if (r == 0 || r == 1) return true;
+        int brd[8], bwr[2], nbr = 0, nbw = 0;
+        for (size_t q = from; q < dec.size(); ++q) {
+            const uint8_t qop = dec[q].op;
+            if (qop == SAMPLE) {
+                const Region& rg = regs[size_t(dec[q].imm)];
+                for (int i = 0; i < rg.nin; ++i) if (rg.in[i] == r) return true;
+                bool wrote = false;
+                for (size_t s = q + 1; s < rg.end; ++s) {
+                    blockAccess(pr.code[dec[s].insIdx], brd, nbr, bwr, nbw);
+                    for (int i = 0; i < nbr; ++i) if (brd[i] == r && !wrote) return true;
+                    for (int i = 0; i < nbw; ++i) if (bwr[i] == r) wrote = true;
+                }
+                if (wrote) return false;
+                q = rg.end;
+                continue;
+            }
+            if (qop == END) continue;
+            const Ins& qin = pr.code[dec[q].insIdx];
+            blockAccess(qin, brd, nbr, bwr, nbw);
+            if (qin.op == NATIVE && qin.a + 1 == r) return true;
+            for (int i = 0; i < nbr; ++i) if (brd[i] == r) return true;
+            if (qin.op == NATIVE && qin.d + 1 == r) return false;
+            if (qin.op == VMIX && qin.imm != 0 && qin.d + 1 == r) return false;
+            for (int i = 0; i < nbw; ++i) if (bwr[i] == r) return false;
+        }
+        return false;
+    };
+    // Block-rate superinstructions (BMAD, BSCALE_ADD, BLERP) outside SAMPLE regions and non-live mode.
+    // Preserves exact intermediate register writes whenever a temp register is read later.
+    if (!one) {
+        for (size_t j = size_t(ncold); j + 1 < dec.size(); ++j) {
+            Dec& d0 = dec[j];
+            if (d0.f || inReg[d0.insIdx]) continue;
+            const Dec& d1 = dec[j + 1];
+            if (d1.f || d1.os != d0.os || inReg[d1.insIdx]) continue;
+            // BLERP: BSUB t1, b, a; (BMULK t2, t1, k | BMUL t2, t1, kb | BMUL t2, kb, t1); BADD d, a, t2
+            if (d0.op == BSUB && j + 2 < dec.size()) {
+                const Dec& d2 = dec[j + 2];
+                const bool okMid = (d1.op == BMULK && d1.a == d0.d) ||
+                                   (d1.op == BMUL && (d1.a == d0.d || d1.b == d0.d));
+                if (okMid && !d2.f && d2.os == d0.os && !inReg[d2.insIdx] && d2.op == BADD) {
+                    const double* t1 = d0.d;
+                    const double* t2 = d1.d;
+                    const double* va = d0.b;
+                    const double* vb = d0.a;
+                    const double* kbPtr = nullptr;
+                    if (d1.op == BMUL) kbPtr = (d1.a == t1) ? d1.b : d1.a;
+                    const bool addMatch = (d2.a == va && d2.b == t2) || (d2.b == va && d2.a == t2);
+                    const bool safeAlias = (t1 != va) && (t2 != va) && (d1.op != BMUL || t1 != kbPtr);
+                    if (addMatch && safeAlias) {
+                        const bool wt1 = (t1 != d2.d) && (t1 != t2) && isBlockLiveAfter(j + 3, bRegOf(t1));
+                        const bool wt2 = (t2 != d2.d) && isBlockLiveAfter(j + 3, bRegOf(t2));
+                        d0.op = BLERP;
+                        d0.flags = 0;
+                        d0.d = d2.d;
+                        d0.a = va;
+                        d0.b = vb;
+                        d0.x[1] = const_cast<double*>(t1);
+                        d0.x[2] = const_cast<double*>(t2);
+                        if (d1.op == BMUL) {
+                            d0.flags |= FLAG_IMM_K;
+                            d0.x[0] = const_cast<double*>(kbPtr);
+                        } else {
+                            d0.kb = d1.kb;
+                        }
+                        if (wt1) d0.flags |= FLAG_WRITE_T1;
+                        if (wt2) d0.flags |= FLAG_WRITE_T2;
+                        if (!wt1 && !wt2 && d0.d != d0.a && d0.d != d0.b && (!(d0.flags & FLAG_IMM_K) || d0.d != d0.x[0]))
+                            d0.flags |= FLAG_DISJOINT;
+                        ++nsuper;
+                        j += 2;
+                        continue;
+                    }
+                }
+            }
+            // BMAD: BMUL t, a, b; BADD d, t, c (or c, t)
+            if (d0.op == BMUL && d1.op == BADD && (d1.a == d0.d || d1.b == d0.d)) {
+                const double* t1 = d0.d;
+                const double* vc = (d1.a == t1) ? d1.b : d1.a;
+                if (t1 != vc) {
+                    const bool wt1 = (t1 != d1.d) && isBlockLiveAfter(j + 2, bRegOf(t1));
+                    d0.op = BMAD;
+                    d0.flags = 0;
+                    d0.d = d1.d;
+                    d0.x[0] = const_cast<double*>(vc);
+                    d0.x[1] = const_cast<double*>(t1);
+                    if (wt1) d0.flags |= FLAG_WRITE_T1;
+                    if (!wt1 && d0.d != d0.a && d0.d != d0.b && d0.d != d0.x[0])
+                        d0.flags |= FLAG_DISJOINT;
+                    ++nsuper;
+                    ++j;
+                    continue;
+                }
+            }
+            // BSCALE_ADD: (BMULK | BMULI) t, a, k; BADD d, t, b (or b, t)
+            if ((d0.op == BMULK || d0.op == BMULI) && d1.op == BADD && (d1.a == d0.d || d1.b == d0.d)) {
+                const double* t1 = d0.d;
+                const double* vb = (d1.a == t1) ? d1.b : d1.a;
+                if (t1 != vb) {
+                    const bool wt1 = (t1 != d1.d) && isBlockLiveAfter(j + 2, bRegOf(t1));
+                    d0.op = BSCALE_ADD;
+                    d0.flags = 0;
+                    if (pr.code[d0.insIdx].op == BMULI) d0.flags |= FLAG_IMM_K;
+                    d0.d = d1.d;
+                    d0.b = vb;
+                    d0.x[1] = const_cast<double*>(t1);
+                    if (wt1) d0.flags |= FLAG_WRITE_T1;
+                    if (!wt1 && d0.d != d0.a && d0.d != d0.b)
+                        d0.flags |= FLAG_DISJOINT;
+                    ++nsuper;
+                    ++j;
+                    continue;
+                }
+            }
         }
     }
     // Filters use sums of products and y + (x - y) * gain. Dispatch
@@ -917,7 +1628,7 @@ void Machine::decode() {
     // and independently triggered cold instructions separate.
     for (size_t j = size_t(ncold); j + 1 < dec.size(); ++j) {
         Dec& first = dec[j];
-        if (first.f || !inReg[first.in - pr.code.data()]) continue;
+        if (first.f || !inReg[first.insIdx]) continue;
         // SPL delay reads and writes cross from block to scalar or back.
         // Inside SAMPLE each block is one value. Dispatch the transfer
         // with its line operation, keeping the buffer visible to later uses.
@@ -988,205 +1699,17 @@ static inline double compareValues(double a, double b, int mode) {
     }
 }
 
-// the program's instructions over a chunk of M samples (M 0: m of them). M is 1 for a voice run LIVE (a sample a call:
-// every loop gone), CHUNK for a whole chunk (the loops a known length, vectorised), and 0 for the rest
-template <int M>
-void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
-    for (; it != end; ++it) {
-        Dec& xi = *it;
-        // Specialize m for compile-time constants: M==1 (SAMPLE/live) always runs 1 sample; M==CHUNK without os runs 64.
-        const int m = (M == 1) ? 1 : (M == CHUNK && xi.os == 0) ? CHUNK : (inReg ? 1 : xi.os == 0 ? (M ? M : mm) : xi.os <= 3 ? (M ? M : mm) << xi.os : mlo);
-        const double sr = srate * xi.srScale;
-        const Ins& in = *xi.in;
-        double* const d = xi.d;
-        const double* const a = xi.a;
-        const double* const b = xi.b;
-        const double ka = *xi.ka, kb = *xi.kb, im = xi.imm;
-        double& kd = *xi.kd;
-        switch (xi.op) {
-        case NOP: break;
-        case KSET: kd = im; break;
-        case KMOV: kd = ka; break;
-        case KADD: kd = ka + kb; break;
-        case KSUB: kd = ka - kb; break;
-        case SATURATE: {
-            *d = ka;
-            const Dec& clip = *++it;
-            *clip.d = padeTanh(float(*clip.a));
-            const Dec& read = *++it;
-            *read.kd = *read.a;
-            break;
-        }
-        case COMPARE: {
-            kd = ka - kb;
-            const Dec& test = *++it;
-            if (*test.kd < 0) *test.kd = *test.ka;
-            const Dec& cap = *++it;
-            *cap.kd = std::min(*cap.ka, *cap.kb);
-            const Dec& scale = *++it;
-            *scale.kd = *scale.ka * scale.imm;
-            break;
-        }
-        case POLY_STEP: {
-            kd = ka * kb;
-            const Dec& add = *++it;
-            *add.kd = *add.ka + add.imm;
-            break;
-        }
-        case MUL_SUB_SUB_MUL: {
-            kd = ka * kb;
-            const Dec& first = *++it;
-            *first.kd = *first.ka - *first.kb;
-            const Dec& second = *++it;
-            *second.kd = *second.ka - *second.kb;
-            const Dec& last = *++it;
-            *last.kd = *last.ka * *last.kb;
-            break;
-        }
-        case MUL_ADD_ADD: {
-            kd = ka * kb;
-            const Dec& first = *++it;
-            *first.kd = *first.ka + *first.kb;
-            const Dec& last = *++it;
-            *last.kd = *last.ka + *last.kb;
-            break;
-        }
-        case SUB_MUL_ADD:
-            kd = ka - kb;
-            ++it;
-            [[fallthrough]];
-        case MUL_ADD: {
-            const Dec& mul = *it;
-            *mul.kd = *mul.ka * *mul.kb;
-            const Dec& add = *++it;
-            *add.kd = *add.ka + *add.kb;
-            break;
-        }
-        case KMUL: kd = ka * kb; break;
-        case KDIV: kd = kb == 0 ? 0 : ka / kb; break;
-        case KMIN: kd = std::min(ka, kb); break;
-        case KMAX: kd = std::max(ka, kb); break;
-        case KADDI: kd = ka + im; break;
-        case KMULI: kd = ka * im; break;
-        case KPOW: kd = ka < 0 ? 0 : s88m::pow(ka, kb); break;
-        case KSIN: kd = sin2pi(ka); break;
-        case KFLOOR: kd = std::floor(ka); break;
-        case KCMP: kd = compareValues(ka, kb, int(im)); break;
-        case BCMP:
-            if constexpr (M == 1) { *d = compareValues(*a, *b, int(im)); } else { for (int i = 0; i < m; ++i) d[i] = compareValues(a[i], b[i], int(im)); }
-            break;
-        case KSEL: if (kb > 0.5) kd = ka; break;
-        case KIFNEG: if (kd < 0) kd = ka; break;
-        case KLEN: kd = double(L[in.a].buf.size()); break;
-        case KLAST: if constexpr (M == 1) { kd = a[0]; } else if (m > 0) { kd = a[m - 1]; } break;
-        // (a LIVE voice's rate is its samples a cycle, its Hz harmonics: both scaled to 48 kHz first, so the biquads'
-        // floor of 10 Hz is a fifth of a harmonic there and not the 10th)
-        case QLP: { const double s = live ? 48000 / sr : 1; Q[in.d].lowpass(ka * s, im, sr * s); break; }
-        case QHP: { const double s = live ? 48000 / sr : 1; Q[in.d].highpass(ka * s, im, sr * s); break; }
-        case QAP: { const double s = live ? 48000 / sr : 1; Q[in.d].allpass(ka * s, im, sr * s); break; }
-        case BSET:
-            if constexpr (M == 1) { *d = im; } else { for (int i = 0; i < m; ++i) d[i] = im; }
-            break;
-        case BK:
-            if constexpr (M == 1) { *d = ka; } else { for (int i = 0; i < m; ++i) d[i] = ka; }
-            break;
-        case BMOV:
-            if constexpr (M == 1) { *d = *a; } else if (d != a) { std::memcpy(d, a, size_t(m) * sizeof(double)); }
-            break;
-        case BADD:
-            if constexpr (M == 1) { *d = *a + *b; } else { for (int i = 0; i < m; ++i) d[i] = a[i] + b[i]; }
-            break;
-        case BSUB:
-            if constexpr (M == 1) { *d = *a - *b; } else { for (int i = 0; i < m; ++i) d[i] = a[i] - b[i]; }
-            break;
-        case BMUL:
-            if constexpr (M == 1) { *d = *a * *b; } else { for (int i = 0; i < m; ++i) d[i] = a[i] * b[i]; }
-            break;
-        case BADDK:
-            if constexpr (M == 1) { *d = *a + kb; } else { for (int i = 0; i < m; ++i) d[i] = a[i] + kb; }
-            break;
-        case BMULK:
-            if constexpr (M == 1) { *d = *a * kb; } else { for (int i = 0; i < m; ++i) d[i] = a[i] * kb; }
-            break;
-        case BADDI:
-            if constexpr (M == 1) { *d = *a + im; } else { for (int i = 0; i < m; ++i) d[i] = a[i] + im; }
-            break;
-        case BMULI:
-            if constexpr (M == 1) { *d = *a * im; } else { for (int i = 0; i < m; ++i) d[i] = a[i] * im; }
-            break;
-        case BMIN:
-            if constexpr (M == 1) { *d = std::min(*a, *b); } else { for (int i = 0; i < m; ++i) d[i] = std::min(a[i], b[i]); }
-            break;
-        case BMAX:
-            if constexpr (M == 1) { *d = std::max(*a, *b); } else { for (int i = 0; i < m; ++i) d[i] = std::max(a[i], b[i]); }
-            break;
-        case BCLIP: {
-            const double c = std::fabs(im);
-            if constexpr (M == 1) { *d = std::clamp(*a, -c, c); } else { for (int i = 0; i < m; ++i) d[i] = std::clamp(a[i], -c, c); }
-            break;
-        }
-        case BABS:
-            if constexpr (M == 1) { *d = std::fabs(*a); } else { for (int i = 0; i < m; ++i) d[i] = std::fabs(a[i]); }
-            break;
-        case BTANH:
-            if constexpr (M == 1) { *d = padeTanh(float(*a)); } else { for (int i = 0; i < m; ++i) d[i] = padeTanh(float(a[i])); }
-            break;
-        case BSAT:
-            if constexpr (M == 1) { *d = sat3(float(*a)); } else { for (int i = 0; i < m; ++i) d[i] = sat3(float(a[i])); }
-            break;
-        case BSIN: for (int i = 0; i < m; ++i) d[i] = sin2pi(a[i]); break;
-        case BPHASE: {
-            double& ph = K[in.a];
-            for (int i = 0; i < m; ++i) { ph += kb; if (ph >= 1) ph -= 1; d[i] = ph; }
-            if (!(ph >= 0 && ph < 1)) ph = 0; // (a huge or negative step: kept in range)
-            break;
-        }
-        case BSLIDE: {
-            // Keep the origin through all internal chunks, including a short tail.
-            const double delta = kb - ka;
-            for (int i = 0; i < m; ++i) d[i] = ka + delta * (double(i0 + i + 1) / renderLength);
-            if (i0 + m == renderLength) { d[m - 1] = kb; K[in.a] = kb; }
-            break;
-        }
-        case BGLIDE: {
-            double& g = K[in.a];
-            for (int i = 0; i < m; ++i) { g += (kb - g) * im; d[i] = g; }
-            break;
-        }
-        case BNOISE: {
-            const double v = K[in.a];
-            uint32_t s = v >= 0 && v < 4294967296.0 ? uint32_t(v) : 0u;
-            for (int i = 0; i < m; ++i) { s = s * 1664525u + 1013904223u; d[i] = double(s >> 8) / double(1 << 23) - 1; }
-            K[in.a] = double(s);
-            break;
-        }
-        case BLAG: {
-            double& g = K[in.b];
-            for (int i = 0; i < m; ++i) { g += (a[i] - g) * im; d[i] = g; }
-            break;
-        }
-        case BQGATE: {
-            Biquad& filter = Q[in.b];
-            const int channel = int(im) >> 4;
-            for (int i = 0; i < m; ++i) d[i] = xi.x[0][i] > 0 ? filter.run(float(a[i]), channel) : a[i];
-            break;
-        }
-        case BQ: { Biquad& q = Q[in.b]; const int c = im != 0 ? 1 : 0; for (int i = 0; i < m; ++i) d[i] = q.run(float(a[i]), c); break; }
-        case TAP_LAST:
-            *d = L[in.b].tap(*a, 0);
-            *(++it)->kd = *d;
-            break;
-        case FILL_WRITE:
-            *d = ka;
-            lineWrite(L[(++it)->in->d], ka);
-            break;
-        case DCUBIC: { const Line& l = L[in.b]; for (int i = 0; i < m; ++i) d[i] = l.cubic(a[i], size_t(i)); break; }
-        case DTAP: { const Line& l = L[in.b]; for (int i = 0; i < m; ++i) d[i] = l.tap(a[i], size_t(i)); break; }
-        case DWRITE: {
-            Line& l = L[in.d];
-            for (int i = 0; i < m; ++i) lineWrite(l, a[i]);
-            break;
-        }
+// Heavy stateful & rare ops factored out of the hot dispatch loops so exec<1> keeps a tight I-cache footprint
+// and exec<CHUNK>/exec<1> share a single source of truth.
+void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, double inc16, int i0) {
+    const Ins& in = pr.code[xi.insIdx];
+    double* const d = xi.d;
+    const double* const a = xi.a;
+    const double* const b = xi.b;
+    const double ka = *xi.ka, kb = *xi.kb, im = xi.imm;
+    double& kd = *xi.kd;
+    (void)ka; (void)bpm; (void)pos16; (void)inc16; (void)i0;
+    switch (xi.op) {
         case NATIVE: {
             const double* a1 = xi.x[0];
             for (int i = 0; i < m; ++i) { nl[i] = float(a[i]); nr[i] = float(a1[i]); }
@@ -1211,8 +1734,9 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             if (juice > 0 && live && xi.n < NOSC) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
             for (int i = 0; i < m; ++i) {
                 const double pit = a[i], s = sy[i];
-                if (!(pit == xi.c[0])) { xi.c[0] = pit; xi.c[1] = pow2(pit); } // (2^pitch: kept while the pitch holds)
-                double inc = (pit == 0 ? base : base * xi.c[1]) * (1 + fm[i] * amt), w = pw[i];
+                double* vc = cacheOf(xi);
+                if (!(pit == vc[0])) { vc[0] = pit; vc[1] = pow2(pit); } // (2^pitch: kept while the pitch holds)
+                double inc = (pit == 0 ? base : base * vc[1]) * (1 + fm[i] * amt), w = pw[i];
                 if (!(inc <= 0.5)) inc = 0.5;
                 if (inc < -0.5) inc = -0.5;
                 w = !(w >= 0.02) ? 0.02 : w > 0.98 ? 0.98 : w;
@@ -1271,7 +1795,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
             const double hard = live ? 1 + 0.5 * push : 1, soft = live && push > 0 ? 1 / (1 + 0.46 * push) : 1; // (JUICE: driven harder, and as loud)
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr; // (4.8 Hz at 48 kHz; a voice's rate is a cycle, its Hz a harmonic)
-            double* c = xi.c; // (its cutoff, resonance and rate when last worked out, and G and kf: kept from call to call)
+            double* c = cacheOf(xi); // (its cutoff, resonance and rate when last worked out, and G and kf: kept from call to call)
             double G = c[3], kf = c[4];
             for (int i = 0; i < m; ++i) {
                 double f = hz[i], r = rs[i];
@@ -1319,7 +1843,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
             const double hard = live ? 1 + 0.5 * push : 1, soft = live && push > 0 ? 1 / (1 + 0.46 * push) : 1;
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
-            double* c = xi.c;
+            double* c = cacheOf(xi);
             double G = c[3], kf = c[4];
             for (int i = 0; i < m; ++i) {
                 double f = hz[i], r = rs[i], t2 = mo[i];
@@ -1365,7 +1889,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             static constexpr int STAGES[4] = { 4, 6, 8, 12 };
             const int n = STAGES[(int(im) >> 8) & 3], half = n / 2;
             double* k = &K[in.b];
-            double* c = xi.c;
+            double* c = cacheOf(xi);
             double y = k[12];
             const double far = k[13], w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
             for (int i = 0; i < m; ++i) {
@@ -1492,7 +2016,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double* k = &K[in.b];
             double v = k[0], s1 = k[1], s2 = k[2];
             const double up = k[3], dn = k[4], hz = k[5], oct = k[6], w = RPI / sr, top = 0.45 * sr;
-            double* cc = xi.c; // (its level, Hz, octaves and rate when last worked out, and G: kept from call to call)
+            double* cc = cacheOf(xi); // (its level, Hz, octaves and rate when last worked out, and G: kept from call to call)
             double G = cc[4];
             for (int i = 0; i < m; ++i) {
                 double t = c[i];
@@ -1619,7 +2143,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         }
         case BQUANT: {
             const int q = int(im), own = q & 0xFFF, mask = own ? own : scaleMask, key = own ? (q >> 12) % 12 : scaleKey;
-            double* qc = xi.c; // (the input, scale and key when last worked out, and the note: kept from call to call)
+            double* qc = cacheOf(xi); // (the input, scale and key when last worked out, and the note: kept from call to call)
             double ly = qc[3];
             for (int i = 0; i < m; ++i) {
                 const double x = a[i];
@@ -1697,7 +2221,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const double r = unit(k[1]), sh = unit(k[2]), top = double(l.buf.size() - 3), mx = 2 * sh - 1;
             const double fb = mode == 2 ? (mx < 0 ? -0.9 : 0.9) * r : (mode == 1 ? -0.985 : 0.985) * r;
             const double dm = 1 - 0.92 * sh, mg = 1 / (1 + std::fabs(mx)), og = std::sqrt(1 - fb * fb * 0.9);
-            double* c = xi.c; // (the Hz and rate the delay was worked out from, and the delay: kept from call to call)
+            double* c = cacheOf(xi); // (the Hz and rate the delay was worked out from, and the delay: kept from call to call)
             double D = c[1];
             for (int i = 0; i < m; ++i) {
                 const double f = hz[i];
@@ -1724,7 +2248,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             double* k = xi.k;
             double s0 = k[0], s1 = k[1];
             const double sh = unit(k[2]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
-            double* c = xi.c; // (Hz, resonance, rate; a1, a2, a3, k: kept from call to call)
+            double* c = cacheOf(xi); // (Hz, resonance, rate; a1, a2, a3, k: kept from call to call)
             for (int i = 0; i < m; ++i) {
                 double f = hz[i], r = rs[i];
                 if (!(f == c[0] && r == c[1] && sr == c[2])) {
@@ -1898,27 +2422,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             }
             break;
         }
-        // ---- the factory's inserts in microcode (49.3), the second input, the clock, the band bank (49.4)
-        case BDIV:
-            if constexpr (M == 1) { *d = *b == 0 ? 0 : *a / *b; } else { for (int i = 0; i < m; ++i) d[i] = b[i] == 0 ? 0 : a[i] / b[i]; }
-            break;
-        case BFLOOR:
-            if constexpr (M == 1) { *d = std::floor(*a); } else { for (int i = 0; i < m; ++i) d[i] = std::floor(a[i]); }
-            break;
-        case BROUND:
-            if constexpr (M == 1) { *d = std::round(*a); } else { for (int i = 0; i < m; ++i) d[i] = std::round(a[i]); }
-            break;
-        case BSEL: {
-            const double* c = xi.x[0];
-            if constexpr (M == 1) { *d = *c > 0.5 ? *a : *b; } else { for (int i = 0; i < m; ++i) d[i] = c[i] > 0.5 ? a[i] : b[i]; }
-            break;
-        }
-        case BFN: {
-            const int k = int(im);
-            if constexpr (M == 1) { *d = fn(k, *a); } else { for (int i = 0; i < m; ++i) d[i] = fn(k, a[i]); }
-            break;
-        }
-        case KFN: kd = fn(int(im), ka); break;
+        // ---- BENV and the second input, clock, band bank (BDIV..KFN, QVAR, QBP handled inline in execSwitch/exec<1>)
         case BENV: {
             double* k = xi.k;
             double e = k[0];
@@ -1928,15 +2432,6 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             k[0] = std::fabs(e) < 1e-30 ? 0 : e;
             break;
         }
-        case QVAR: {
-            const double q = std::clamp(kb, .1, 128.), s = live ? 48000 / sr : 1;
-            if (im == 0) Q[in.d].lowpass(ka * s, q, sr * s);
-            else if (im == 1) Q[in.d].highpass(ka * s, q, sr * s);
-            else if (im == 2) Q[in.d].allpass(ka * s, q, sr * s);
-            else bandpass(Q[in.d], ka * s, q, sr * s);
-            break;
-        }
-        case QBP: { const double s = live ? 48000 / sr : 1; bandpass(Q[in.d], ka * s, im, sr * s); break; }
         case BSIDE: { // (read every sample: never hoisted, never kept)
             const float* sd = side;
             if (im != 0) { const double v = sd ? 1.0 : 0.0; for (int i = 0; i < m; ++i) d[i] = v; }
@@ -2041,10 +2536,302 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case VLANE: { const double* x = vreg(in.a, int(im)); for (int i = 0; i < m; ++i) d[i] = x[i]; break; }
         // ---- (49.6) the frame instructions: each one's state its own (FrameMem, by its place), never hoisted
         case FFT: case IFFT: case FBAND: case FCURVE: case FFREEZE: case FBLUR: case FSHIFT: case FMORPH: case FKEEP: case FROBOT: case FVOCODE: case CONV:
-            if (fm) frameRun(*fm, size_t(&in - pr.code.data()), in, B, K, m);
+            if (fm) frameRun(*fm, size_t(xi.insIdx), in, B, K, m);
             break;
-        case SAMPLE: { // (version 4) the region, a sample at a time: its registers copied into S, run, copied out
-            const Region& r = regs[size_t(im)];
+        default: break;
+    }
+}
+
+template <int M>
+void Machine::execSwitch(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
+    for (; it != end; ++it) {
+        Dec& xi = *it;
+        const int m = (M == 1) ? 1 : (M == CHUNK && xi.os == 0) ? CHUNK : (inReg ? 1 : xi.os == 0 ? (M ? M : mm) : xi.os <= 3 ? (M ? M : mm) << xi.os : mlo);
+        switch (xi.op) {
+        case NOP: break;
+        case KSET: *xi.kd = xi.imm; break;
+        case KMOV: *xi.kd = *xi.ka; break;
+        case KADD: *xi.kd = *xi.ka + *xi.kb; break;
+        case KSUB: *xi.kd = *xi.ka - *xi.kb; break;
+        case KMUL: *xi.kd = *xi.ka * *xi.kb; break;
+        case KDIV: { const double kb = *xi.kb; *xi.kd = kb == 0 ? 0 : *xi.ka / kb; break; }
+        case KMIN: *xi.kd = std::min(*xi.ka, *xi.kb); break;
+        case KMAX: *xi.kd = std::max(*xi.ka, *xi.kb); break;
+        case KADDI: *xi.kd = *xi.ka + xi.imm; break;
+        case KMULI: *xi.kd = *xi.ka * xi.imm; break;
+        case KPOW: { const double ka = *xi.ka; *xi.kd = ka < 0 ? 0 : s88m::pow(ka, *xi.kb); break; }
+        case KSIN: *xi.kd = sin2pi(*xi.ka); break;
+        case KFLOOR: *xi.kd = std::floor(*xi.ka); break;
+        case KCMP: *xi.kd = compareValues(*xi.ka, *xi.kb, int(xi.imm)); break;
+        case KSEL: if (*xi.kb > 0.5) *xi.kd = *xi.ka; break;
+        case KIFNEG: if (*xi.kd < 0) *xi.kd = *xi.ka; break;
+        case KLEN: *xi.kd = double(L[pr.code[xi.insIdx].a].buf.size()); break;
+        case KLAST: if constexpr (M == 1) { *xi.kd = xi.a[0]; } else if (m > 0) { *xi.kd = xi.a[m - 1]; } break;
+        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = live ? 48000 / sr : 1; bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
+        case QVAR: {
+            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = live ? 48000 / sr : 1, ka = *xi.ka;
+            const int dIdx = pr.code[xi.insIdx].d, im = int(xi.imm);
+            if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
+            else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
+            else if (im == 2) Q[dIdx].allpass(ka * s, q, sr * s);
+            else bandpass(Q[dIdx], ka * s, q, sr * s);
+            break;
+        }
+        case KFN: *xi.kd = fn(int(xi.imm), *xi.ka); break;
+        case KNOTE: { const double im = xi.imm; *xi.kd = im == 2 ? double(trackNote) : im != 0 ? vel : gate; break; }
+        case SATURATE: {
+            *xi.d = *xi.ka;
+            const Dec& clip = *++it;
+            *clip.d = padeTanh(float(*clip.a));
+            const Dec& read = *++it;
+            *read.kd = *read.a;
+            continue;
+        }
+        case COMPARE: {
+            *xi.kd = *xi.ka - *xi.kb;
+            const Dec& test = *++it;
+            if (*test.kd < 0) *test.kd = *test.ka;
+            const Dec& cap = *++it;
+            *cap.kd = std::min(*cap.ka, *cap.kb);
+            const Dec& scale = *++it;
+            *scale.kd = *scale.ka * scale.imm;
+            continue;
+        }
+        case POLY_STEP: {
+            *xi.kd = *xi.ka * *xi.kb;
+            const Dec& add = *++it;
+            *add.kd = *add.ka + add.imm;
+            continue;
+        }
+        case MUL_SUB_SUB_MUL: {
+            *xi.kd = *xi.ka * *xi.kb;
+            const Dec& first = *++it;
+            *first.kd = *first.ka - *first.kb;
+            const Dec& second = *++it;
+            *second.kd = *second.ka - *second.kb;
+            const Dec& last = *++it;
+            *last.kd = *last.ka * *last.kb;
+            continue;
+        }
+        case MUL_ADD_ADD: {
+            *xi.kd = *xi.ka * *xi.kb;
+            const Dec& first = *++it;
+            *first.kd = *first.ka + *first.kb;
+            const Dec& last = *++it;
+            *last.kd = *last.ka + *last.kb;
+            continue;
+        }
+        case SUB_MUL_ADD:
+            *xi.kd = *xi.ka - *xi.kb;
+            ++it;
+            [[fallthrough]];
+        case MUL_ADD: {
+            const Dec& mul = *it;
+            *mul.kd = *mul.ka * *mul.kb;
+            const Dec& add = *++it;
+            *add.kd = *add.ka + *add.kb;
+            continue;
+        }
+        case TAP_LAST: {
+            const double v = L[pr.code[xi.insIdx].b].tap(*xi.a, 0);
+            *xi.d = v;
+            *(++it)->kd = v;
+            continue;
+        }
+        case FILL_WRITE: {
+            const double ka = *xi.ka;
+            *xi.d = ka;
+            lineWrite(L[pr.code[(++it)->insIdx].d], ka);
+            continue;
+        }
+        case BMAD: {
+            if constexpr (M == 1) {
+                const double vt = *xi.a * *xi.b;
+                const double vd = vt + *xi.x[0];
+                if (xi.flags & FLAG_WRITE_T1) *xi.x[1] = vt;
+                *xi.d = vd;
+            } else if ((xi.flags & (FLAG_DISJOINT | FLAG_WRITE_T1)) == FLAG_DISJOINT) {
+                blkMadFast(xi.d, xi.a, xi.b, xi.x[0], m);
+            } else {
+                blkMadWrite(xi.d, xi.x[1], xi.a, xi.b, xi.x[0], (xi.flags & FLAG_WRITE_T1) != 0, m);
+            }
+            ++it;
+            continue;
+        }
+        case BSCALE_ADD: {
+            const double k = (xi.flags & FLAG_IMM_K) ? xi.imm : *xi.kb;
+            if constexpr (M == 1) {
+                const double vt = *xi.a * k;
+                const double vd = vt + *xi.b;
+                if (xi.flags & FLAG_WRITE_T1) *xi.x[1] = vt;
+                *xi.d = vd;
+            } else if ((xi.flags & (FLAG_DISJOINT | FLAG_WRITE_T1)) == FLAG_DISJOINT) {
+                blkScaleAddFast(xi.d, xi.a, k, xi.b, m);
+            } else {
+                blkScaleAddWrite(xi.d, xi.x[1], xi.a, k, xi.b, (xi.flags & FLAG_WRITE_T1) != 0, m);
+            }
+            ++it;
+            continue;
+        }
+        case BLERP: {
+            if constexpr (M == 1) {
+                const double va = *xi.a, v1 = *xi.b - va;
+                const double k = (xi.flags & FLAG_IMM_K) ? *xi.x[0] : *xi.kb;
+                const double v2 = v1 * k, vd = va + v2;
+                if (xi.flags & FLAG_WRITE_T1) *xi.x[1] = v1;
+                if (xi.flags & FLAG_WRITE_T2) *xi.x[2] = v2;
+                *xi.d = vd;
+            } else if (xi.flags & FLAG_IMM_K) {
+                if ((xi.flags & (FLAG_DISJOINT | FLAG_WRITE_T1 | FLAG_WRITE_T2)) == FLAG_DISJOINT) blkLerpFastB(xi.d, xi.a, xi.b, xi.x[0], m);
+                else blkLerpWriteB(xi.d, xi.x[1], xi.x[2], xi.a, xi.b, xi.x[0], (xi.flags & FLAG_WRITE_T1) != 0, (xi.flags & FLAG_WRITE_T2) != 0, m);
+            } else {
+                const double k = *xi.kb;
+                if ((xi.flags & (FLAG_DISJOINT | FLAG_WRITE_T1 | FLAG_WRITE_T2)) == FLAG_DISJOINT) blkLerpFastK(xi.d, xi.a, xi.b, k, m);
+                else blkLerpWriteK(xi.d, xi.x[1], xi.x[2], xi.a, xi.b, k, (xi.flags & FLAG_WRITE_T1) != 0, (xi.flags & FLAG_WRITE_T2) != 0, m);
+            }
+            it += 2;
+            continue;
+        }
+        case BSET:
+            if constexpr (M == 1) { *xi.d = xi.imm; } else { blkSet(xi.d, xi.imm, m); }
+            break;
+        case BK:
+            if constexpr (M == 1) { *xi.d = *xi.ka; } else { blkSet(xi.d, *xi.ka, m); }
+            break;
+        case BMOV:
+            if constexpr (M == 1) { *xi.d = *xi.a; } else if (xi.d != xi.a) { std::memcpy(xi.d, xi.a, size_t(m) * sizeof(double)); }
+            break;
+        case BADD:
+            if constexpr (M == 1) { *xi.d = *xi.a + *xi.b; } else if (xi.flags & FLAG_DISJOINT) { blkAddDisjoint(xi.d, xi.a, xi.b, m); } else { blkAddAliased(xi.d, xi.a, xi.b, m); }
+            break;
+        case BSUB:
+            if constexpr (M == 1) { *xi.d = *xi.a - *xi.b; } else if (xi.flags & FLAG_DISJOINT) { blkSubDisjoint(xi.d, xi.a, xi.b, m); } else { blkSubAliased(xi.d, xi.a, xi.b, m); }
+            break;
+        case BMUL:
+            if constexpr (M == 1) { *xi.d = *xi.a * *xi.b; } else if (xi.flags & FLAG_DISJOINT) { blkMulDisjoint(xi.d, xi.a, xi.b, m); } else { blkMulAliased(xi.d, xi.a, xi.b, m); }
+            break;
+        case BADDK:
+            if constexpr (M == 1) { *xi.d = *xi.a + *xi.kb; } else if (xi.flags & FLAG_DISJOINT) { blkAddKDisjoint(xi.d, xi.a, *xi.kb, m); } else { blkAddKAliased(xi.d, xi.a, *xi.kb, m); }
+            break;
+        case BMULK:
+            if constexpr (M == 1) { *xi.d = *xi.a * *xi.kb; } else if (xi.flags & FLAG_DISJOINT) { blkMulKDisjoint(xi.d, xi.a, *xi.kb, m); } else { blkMulKAliased(xi.d, xi.a, *xi.kb, m); }
+            break;
+        case BADDI:
+            if constexpr (M == 1) { *xi.d = *xi.a + xi.imm; } else if (xi.flags & FLAG_DISJOINT) { blkAddKDisjoint(xi.d, xi.a, xi.imm, m); } else { blkAddKAliased(xi.d, xi.a, xi.imm, m); }
+            break;
+        case BMULI:
+            if constexpr (M == 1) { *xi.d = *xi.a * xi.imm; } else if (xi.flags & FLAG_DISJOINT) { blkMulKDisjoint(xi.d, xi.a, xi.imm, m); } else { blkMulKAliased(xi.d, xi.a, xi.imm, m); }
+            break;
+        case BMIN:
+            if constexpr (M == 1) { *xi.d = std::min(*xi.a, *xi.b); } else if (xi.flags & FLAG_DISJOINT) { blkMinDisjoint(xi.d, xi.a, xi.b, m); } else { blkMinAliased(xi.d, xi.a, xi.b, m); }
+            break;
+        case BMAX:
+            if constexpr (M == 1) { *xi.d = std::max(*xi.a, *xi.b); } else if (xi.flags & FLAG_DISJOINT) { blkMaxDisjoint(xi.d, xi.a, xi.b, m); } else { blkMaxAliased(xi.d, xi.a, xi.b, m); }
+            break;
+        case BCLIP: {
+            const double c = std::fabs(xi.imm);
+            if constexpr (M == 1) { *xi.d = std::clamp(*xi.a, -c, c); } else if (xi.flags & FLAG_DISJOINT) { blkClipDisjoint(xi.d, xi.a, c, m); } else { blkClipAliased(xi.d, xi.a, c, m); }
+            break;
+        }
+        case BABS:
+            if constexpr (M == 1) { *xi.d = std::fabs(*xi.a); } else if (xi.flags & FLAG_DISJOINT) { blkAbsDisjoint(xi.d, xi.a, m); } else { blkAbsAliased(xi.d, xi.a, m); }
+            break;
+        case BTANH:
+            if constexpr (M == 1) { *xi.d = padeTanh(float(*xi.a)); } else if (xi.flags & FLAG_DISJOINT) { blkTanhDisjoint(xi.d, xi.a, m); } else { blkTanhAliased(xi.d, xi.a, m); }
+            break;
+        case BSAT:
+            if constexpr (M == 1) { *xi.d = sat3(float(*xi.a)); } else if (xi.flags & FLAG_DISJOINT) { blkSatDisjoint(xi.d, xi.a, m); } else { blkSatAliased(xi.d, xi.a, m); }
+            break;
+        case BCMP:
+            if constexpr (M == 1) { *xi.d = compareValues(*xi.a, *xi.b, int(xi.imm)); } else if (xi.flags & FLAG_DISJOINT) { blkCmpDisjoint(xi.d, xi.a, xi.b, int(xi.imm), m); } else { blkCmpAliased(xi.d, xi.a, xi.b, int(xi.imm), m); }
+            break;
+        case BSIN: { double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = sin2pi(a[i]); break; }
+        case BDIV:
+            if constexpr (M == 1) { const double vb = *xi.b; *xi.d = vb == 0 ? 0 : *xi.a / vb; } else { double* const d = xi.d; const double* const a = xi.a; const double* const b = xi.b; for (int i = 0; i < m; ++i) d[i] = b[i] == 0 ? 0 : a[i] / b[i]; }
+            break;
+        case BFLOOR:
+            if constexpr (M == 1) { *xi.d = std::floor(*xi.a); } else { double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = std::floor(a[i]); }
+            break;
+        case BROUND:
+            if constexpr (M == 1) { *xi.d = std::round(*xi.a); } else { double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = std::round(a[i]); }
+            break;
+        case BSEL: {
+            const double* const c = xi.x[0];
+            if constexpr (M == 1) { *xi.d = *c > 0.5 ? *xi.a : *xi.b; } else { double* const d = xi.d; const double* const a = xi.a; const double* const b = xi.b; for (int i = 0; i < m; ++i) d[i] = c[i] > 0.5 ? a[i] : b[i]; }
+            break;
+        }
+        case BFN: {
+            const int k = int(xi.imm);
+            if constexpr (M == 1) { *xi.d = fn(k, *xi.a); } else { double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = fn(k, a[i]); }
+            break;
+        }
+        case BAND: { double* const d = xi.d; const double* const a = xi.a; const double* const b = xi.b; for (int i = 0; i < m; ++i) d[i] = a[i] > 0.5 && b[i] > 0.5 ? 1 : 0; break; }
+        case BOR:  { double* const d = xi.d; const double* const a = xi.a; const double* const b = xi.b; for (int i = 0; i < m; ++i) d[i] = a[i] > 0.5 || b[i] > 0.5 ? 1 : 0; break; }
+        case BGT:  { double* const d = xi.d; const double* const a = xi.a; const double* const b = xi.b; for (int i = 0; i < m; ++i) d[i] = a[i] > b[i] ? 1 : 0; break; }
+        case BPHASE: {
+            double& ph = K[pr.code[xi.insIdx].a];
+            const double kb = *xi.kb;
+            double* const d = xi.d;
+            for (int i = 0; i < m; ++i) { ph += kb; if (ph >= 1) ph -= 1; d[i] = ph; }
+            if (!(ph >= 0 && ph < 1)) ph = 0;
+            break;
+        }
+        case BSLIDE: {
+            const double ka = *xi.ka, kb = *xi.kb, delta = kb - ka;
+            double* const d = xi.d;
+            for (int i = 0; i < m; ++i) d[i] = ka + delta * (double(i0 + i + 1) / renderLength);
+            if (i0 + m == renderLength) { d[m - 1] = kb; K[pr.code[xi.insIdx].a] = kb; }
+            break;
+        }
+        case BGLIDE: {
+            double& g = K[pr.code[xi.insIdx].a];
+            const double kb = *xi.kb, im = xi.imm;
+            double* const d = xi.d;
+            for (int i = 0; i < m; ++i) { g += (kb - g) * im; d[i] = g; }
+            break;
+        }
+        case BNOISE: {
+            const int r = pr.code[xi.insIdx].a;
+            const double v = K[r];
+            uint32_t s = v >= 0 && v < 4294967296.0 ? uint32_t(v) : 0u;
+            double* const d = xi.d;
+            for (int i = 0; i < m; ++i) { s = s * 1664525u + 1013904223u; d[i] = double(s >> 8) / double(1 << 23) - 1; }
+            K[r] = double(s);
+            break;
+        }
+        case BLAG: {
+            double& g = K[pr.code[xi.insIdx].b];
+            const double im = xi.imm;
+            double* const d = xi.d;
+            const double* const a = xi.a;
+            for (int i = 0; i < m; ++i) { g += (a[i] - g) * im; d[i] = g; }
+            break;
+        }
+        case BQGATE: {
+            Biquad& filter = Q[pr.code[xi.insIdx].b];
+            const int channel = int(xi.imm) >> 4;
+            double* const d = xi.d;
+            const double* const a = xi.a;
+            const double* const gt = xi.x[0];
+            for (int i = 0; i < m; ++i) d[i] = gt[i] > 0 ? filter.run(float(a[i]), channel) : a[i];
+            break;
+        }
+        case BQ: {
+            Biquad& q = Q[pr.code[xi.insIdx].b];
+            const int c = xi.imm != 0 ? 1 : 0;
+            double* const d = xi.d;
+            const double* const a = xi.a;
+            for (int i = 0; i < m; ++i) d[i] = q.run(float(a[i]), c);
+            break;
+        }
+        case DCUBIC: { const Line& l = L[pr.code[xi.insIdx].b]; double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = l.cubic(a[i], size_t(i)); break; }
+        case DTAP:   { const Line& l = L[pr.code[xi.insIdx].b]; double* const d = xi.d; const double* const a = xi.a; for (int i = 0; i < m; ++i) d[i] = l.tap(a[i], size_t(i)); break; }
+        case DWRITE: { Line& l = L[pr.code[xi.insIdx].d]; const double* const a = xi.a; for (int i = 0; i < m; ++i) lineWrite(l, a[i]); break; }
+        case SAMPLE: {
+            const Region& r = regs[size_t(xi.imm)];
             Dec* const e = dec.data() + r.end;
             inReg = true;
             for (int i = 0; i < m; ++i) {
@@ -2053,17 +2840,244 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                 for (int q = 0; q < r.nout; ++q) B[r.out[q]][i] = S[r.out[q]];
             }
             inReg = false;
-            it = e; // (its END: the loop steps past it)
+            it = e;
             continue;
         }
         case END: break;
-        default: break;
+        default:
+            execHeavy(xi, m, srate * SR_SCALE[xi.os], bpm, pos16, inc16, i0);
+            break;
         }
         if (__builtin_expect(xi.f, 0)) {
-            if (OPS[xi.op].scalar) { if (OPS[xi.op].d == K_KW) kd = double(float(kd)); }
-            else if (d) for (int i = 0, mf = xi.op == BUP ? (int(im) == 0 ? 2 * m : int(im) <= 2 ? m << (int(im) + 1) : mlo) : m; i < mf; ++i) d[i] = double(float(d[i]));
+            if (OPS[xi.op].scalar) { if (OPS[xi.op].d == K_KW) *xi.kd = double(float(*xi.kd)); }
+            else if (xi.d) for (int i = 0, mf = xi.op == BUP ? (int(xi.imm) == 0 ? 2 * m : int(xi.imm) <= 2 ? m << (int(xi.imm) + 1) : mlo) : m; i < mf; ++i) xi.d[i] = double(float(xi.d[i]));
         }
     }
+}
+
+template <int M>
+void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
+    execSwitch<M>(it, end, mm, bpm, pos16, inc16, i0);
+}
+
+template <>
+void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
+#if defined(__clang__) || defined(__GNUC__)
+    if (it == end) return;
+    static_assert(OP_COUNT == 111, "Update computed-goto table when OP_COUNT changes");
+    static const void* const kDispatch[DISPATCH_COUNT] = {
+        &&lbl_NOP, &&lbl_KSET, &&lbl_KMOV, &&lbl_KADD, &&lbl_KSUB, &&lbl_KMUL, &&lbl_KDIV, &&lbl_KMIN, &&lbl_KMAX, &&lbl_KADDI,
+        &&lbl_KMULI, &&lbl_KPOW, &&lbl_KSIN, &&lbl_KFLOOR, &&lbl_KIFNEG, &&lbl_KLEN, &&lbl_KLAST, &&lbl_QLP, &&lbl_QHP, &&lbl_QAP,
+        &&lbl_BSET, &&lbl_BK, &&lbl_BMOV, &&lbl_BADD, &&lbl_BSUB, &&lbl_BMUL, &&lbl_BADDK, &&lbl_BMULK, &&lbl_BADDI, &&lbl_BMULI,
+        &&lbl_BMIN, &&lbl_BMAX, &&lbl_BCLIP, &&lbl_BABS, &&lbl_BTANH, &&lbl_BSAT, &&lbl_BSIN, &&lbl_BPHASE, &&lbl_BGLIDE, &&lbl_BNOISE,
+        &&lbl_BLAG, &&lbl_BQ, &&lbl_DTAP, &&lbl_DWRITE, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
+        &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_BAND, &&lbl_BOR, &&lbl_BGT, &&lbl_HEAVY, &&lbl_KNOTE, &&lbl_HEAVY, &&lbl_HEAVY,
+        &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_BDIV, &&lbl_BFLOOR, &&lbl_BROUND, &&lbl_BSEL, &&lbl_BFN,
+        &&lbl_KFN, &&lbl_HEAVY, &&lbl_QBP, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
+        &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
+        &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_SAMPLE, &&lbl_NOP, &&lbl_QVAR, &&lbl_BSLIDE, &&lbl_KCMP, &&lbl_BCMP, &&lbl_KSEL,
+        &&lbl_DCUBIC, &&lbl_BQGATE, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
+        &&lbl_HEAVY,
+        &&lbl_SUB_MUL_ADD, &&lbl_MUL_ADD, &&lbl_TAP_LAST, &&lbl_FILL_WRITE, &&lbl_MUL_SUB_SUB_MUL, &&lbl_MUL_ADD_ADD,
+        &&lbl_SATURATE, &&lbl_COMPARE, &&lbl_POLY_STEP, &&lbl_BMAD, &&lbl_BSCALE_ADD, &&lbl_BLERP
+    };
+    (void)mm;
+    auto roundOne = [&](Dec& xi) {
+        if (OPS[xi.op].scalar) { if (OPS[xi.op].d == K_KW) *xi.kd = double(float(*xi.kd)); }
+        else if (xi.d) { *xi.d = double(float(*xi.d)); }
+    };
+#define MC_DISPATCH_NEXT do { if (__builtin_expect(it->f, 0)) roundOne(*it); if (++it == end) return; goto *kDispatch[it->op]; } while (0)
+#define MC_DISPATCH_SKIP do { if (++it == end) return; goto *kDispatch[it->op]; } while (0)
+    goto *kDispatch[it->op];
+
+    lbl_NOP: MC_DISPATCH_SKIP;
+    lbl_KSET: *it->kd = it->imm; MC_DISPATCH_NEXT;
+    lbl_KMOV: *it->kd = *it->ka; MC_DISPATCH_NEXT;
+    lbl_KADD: *it->kd = *it->ka + *it->kb; MC_DISPATCH_NEXT;
+    lbl_KSUB: *it->kd = *it->ka - *it->kb; MC_DISPATCH_NEXT;
+    lbl_KMUL: *it->kd = *it->ka * *it->kb; MC_DISPATCH_NEXT;
+    lbl_KDIV: { const double kb = *it->kb; *it->kd = kb == 0 ? 0 : *it->ka / kb; } MC_DISPATCH_NEXT;
+    lbl_KMIN: *it->kd = std::min(*it->ka, *it->kb); MC_DISPATCH_NEXT;
+    lbl_KMAX: *it->kd = std::max(*it->ka, *it->kb); MC_DISPATCH_NEXT;
+    lbl_KADDI: *it->kd = *it->ka + it->imm; MC_DISPATCH_NEXT;
+    lbl_KMULI: *it->kd = *it->ka * it->imm; MC_DISPATCH_NEXT;
+    lbl_KPOW: { const double ka = *it->ka; *it->kd = ka < 0 ? 0 : s88m::pow(ka, *it->kb); } MC_DISPATCH_NEXT;
+    lbl_KSIN: *it->kd = sin2pi(*it->ka); MC_DISPATCH_NEXT;
+    lbl_KFLOOR: *it->kd = std::floor(*it->ka); MC_DISPATCH_NEXT;
+    lbl_KIFNEG: if (*it->kd < 0) *it->kd = *it->ka; MC_DISPATCH_NEXT;
+    lbl_KLEN: *it->kd = double(L[pr.code[it->insIdx].a].buf.size()); MC_DISPATCH_NEXT;
+    lbl_KLAST: *it->kd = it->a[0]; MC_DISPATCH_NEXT;
+    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = live ? 48000 / sr : 1; bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QVAR: {
+        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = live ? 48000 / sr : 1, ka = *it->ka;
+        const int dIdx = pr.code[it->insIdx].d, im = int(it->imm);
+        if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
+        else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
+        else if (im == 2) Q[dIdx].allpass(ka * s, q, sr * s);
+        else bandpass(Q[dIdx], ka * s, q, sr * s);
+    } MC_DISPATCH_SKIP;
+    lbl_KFN: *it->kd = fn(int(it->imm), *it->ka); MC_DISPATCH_NEXT;
+    lbl_KNOTE: { const double im = it->imm; *it->kd = im == 2 ? double(trackNote) : im != 0 ? vel : gate; } MC_DISPATCH_NEXT;
+    lbl_KCMP: *it->kd = compareValues(*it->ka, *it->kb, int(it->imm)); MC_DISPATCH_NEXT;
+    lbl_KSEL: if (*it->kb > 0.5) *it->kd = *it->ka; MC_DISPATCH_NEXT;
+    lbl_BSET: *it->d = it->imm; MC_DISPATCH_NEXT;
+    lbl_BK: *it->d = *it->ka; MC_DISPATCH_NEXT;
+    lbl_BMOV: *it->d = *it->a; MC_DISPATCH_NEXT;
+    lbl_BADD: *it->d = *it->a + *it->b; MC_DISPATCH_NEXT;
+    lbl_BSUB: *it->d = *it->a - *it->b; MC_DISPATCH_NEXT;
+    lbl_BMUL: *it->d = *it->a * *it->b; MC_DISPATCH_NEXT;
+    lbl_BADDK: *it->d = *it->a + *it->kb; MC_DISPATCH_NEXT;
+    lbl_BMULK: *it->d = *it->a * *it->kb; MC_DISPATCH_NEXT;
+    lbl_BADDI: *it->d = *it->a + it->imm; MC_DISPATCH_NEXT;
+    lbl_BMULI: *it->d = *it->a * it->imm; MC_DISPATCH_NEXT;
+    lbl_BMIN: *it->d = std::min(*it->a, *it->b); MC_DISPATCH_NEXT;
+    lbl_BMAX: *it->d = std::max(*it->a, *it->b); MC_DISPATCH_NEXT;
+    lbl_BCLIP: { const double c = std::fabs(it->imm); *it->d = std::clamp(*it->a, -c, c); } MC_DISPATCH_NEXT;
+    lbl_BABS: *it->d = std::fabs(*it->a); MC_DISPATCH_NEXT;
+    lbl_BTANH: *it->d = padeTanh(float(*it->a)); MC_DISPATCH_NEXT;
+    lbl_BSAT: *it->d = sat3(float(*it->a)); MC_DISPATCH_NEXT;
+    lbl_BSIN: *it->d = sin2pi(*it->a); MC_DISPATCH_NEXT;
+    lbl_BCMP: *it->d = compareValues(*it->a, *it->b, int(it->imm)); MC_DISPATCH_NEXT;
+    lbl_BDIV: { const double vb = *it->b; *it->d = vb == 0 ? 0 : *it->a / vb; } MC_DISPATCH_NEXT;
+    lbl_BFLOOR: *it->d = std::floor(*it->a); MC_DISPATCH_NEXT;
+    lbl_BROUND: *it->d = std::round(*it->a); MC_DISPATCH_NEXT;
+    lbl_BSEL: *it->d = *it->x[0] > 0.5 ? *it->a : *it->b; MC_DISPATCH_NEXT;
+    lbl_BFN: *it->d = fn(int(it->imm), *it->a); MC_DISPATCH_NEXT;
+    lbl_BAND: *it->d = (*it->a > 0.5 && *it->b > 0.5) ? 1.0 : 0.0; MC_DISPATCH_NEXT;
+    lbl_BOR: *it->d = (*it->a > 0.5 || *it->b > 0.5) ? 1.0 : 0.0; MC_DISPATCH_NEXT;
+    lbl_BGT: *it->d = (*it->a > *it->b) ? 1.0 : 0.0; MC_DISPATCH_NEXT;
+    lbl_BPHASE: {
+        double& ph = K[pr.code[it->insIdx].a];
+        ph += *it->kb; if (ph >= 1) ph -= 1; *it->d = ph;
+        if (!(ph >= 0 && ph < 1)) ph = 0;
+    } MC_DISPATCH_NEXT;
+    lbl_BSLIDE: {
+        const double ka = *it->ka, kb = *it->kb;
+        *it->d = ka + (kb - ka) * (double(i0 + 1) / renderLength);
+        if (i0 + 1 == renderLength) { *it->d = kb; K[pr.code[it->insIdx].a] = kb; }
+    } MC_DISPATCH_NEXT;
+    lbl_BGLIDE: {
+        double& g = K[pr.code[it->insIdx].a];
+        g += (*it->kb - g) * it->imm; *it->d = g;
+    } MC_DISPATCH_NEXT;
+    lbl_BNOISE: {
+        const int r = pr.code[it->insIdx].a;
+        const double v = K[r];
+        uint32_t s = v >= 0 && v < 4294967296.0 ? uint32_t(v) : 0u;
+        s = s * 1664525u + 1013904223u;
+        *it->d = double(s >> 8) / double(1 << 23) - 1;
+        K[r] = double(s);
+    } MC_DISPATCH_NEXT;
+    lbl_BLAG: {
+        double& g = K[pr.code[it->insIdx].b];
+        g += (*it->a - g) * it->imm; *it->d = g;
+    } MC_DISPATCH_NEXT;
+    lbl_BQ: *it->d = Q[pr.code[it->insIdx].b].run(float(*it->a), it->imm != 0 ? 1 : 0); MC_DISPATCH_NEXT;
+    lbl_BQGATE: *it->d = *it->x[0] > 0 ? Q[pr.code[it->insIdx].b].run(float(*it->a), int(it->imm) >> 4) : *it->a; MC_DISPATCH_NEXT;
+    lbl_DCUBIC: *it->d = L[pr.code[it->insIdx].b].cubic(*it->a, 0); MC_DISPATCH_NEXT;
+    lbl_DTAP: *it->d = L[pr.code[it->insIdx].b].tap(*it->a, 0); MC_DISPATCH_NEXT;
+    lbl_DWRITE: lineWrite(L[pr.code[it->insIdx].d], *it->a); MC_DISPATCH_SKIP;
+    lbl_SATURATE: {
+        *it->d = *it->ka;
+        const Dec& clip = *++it;
+        *clip.d = padeTanh(float(*clip.a));
+        const Dec& read = *++it;
+        *read.kd = *read.a;
+    } MC_DISPATCH_SKIP;
+    lbl_COMPARE: {
+        *it->kd = *it->ka - *it->kb;
+        const Dec& test = *++it;
+        if (*test.kd < 0) *test.kd = *test.ka;
+        const Dec& cap = *++it;
+        *cap.kd = std::min(*cap.ka, *cap.kb);
+        const Dec& scale = *++it;
+        *scale.kd = *scale.ka * scale.imm;
+    } MC_DISPATCH_SKIP;
+    lbl_POLY_STEP: {
+        *it->kd = *it->ka * *it->kb;
+        const Dec& add = *++it;
+        *add.kd = *add.ka + add.imm;
+    } MC_DISPATCH_SKIP;
+    lbl_MUL_SUB_SUB_MUL: {
+        *it->kd = *it->ka * *it->kb;
+        const Dec& first = *++it;
+        *first.kd = *first.ka - *first.kb;
+        const Dec& second = *++it;
+        *second.kd = *second.ka - *second.kb;
+        const Dec& last = *++it;
+        *last.kd = *last.ka * *last.kb;
+    } MC_DISPATCH_SKIP;
+    lbl_MUL_ADD_ADD: {
+        *it->kd = *it->ka * *it->kb;
+        const Dec& first = *++it;
+        *first.kd = *first.ka + *first.kb;
+        const Dec& last = *++it;
+        *last.kd = *last.ka + *last.kb;
+    } MC_DISPATCH_SKIP;
+    lbl_SUB_MUL_ADD:
+        *it->kd = *it->ka - *it->kb;
+        ++it;
+    lbl_MUL_ADD: {
+        const Dec& mul = *it;
+        *mul.kd = *mul.ka * *mul.kb;
+        const Dec& add = *++it;
+        *add.kd = *add.ka + *add.kb;
+    } MC_DISPATCH_SKIP;
+    lbl_TAP_LAST: {
+        const double v = L[pr.code[it->insIdx].b].tap(*it->a, 0);
+        *it->d = v;
+        *(++it)->kd = v;
+    } MC_DISPATCH_SKIP;
+    lbl_FILL_WRITE: {
+        const double ka = *it->ka;
+        *it->d = ka;
+        lineWrite(L[pr.code[(++it)->insIdx].d], ka);
+    } MC_DISPATCH_SKIP;
+    lbl_BMAD: {
+        const double vt = *it->a * *it->b;
+        const double vd = vt + *it->x[0];
+        if (it->flags & FLAG_WRITE_T1) *it->x[1] = vt;
+        *it->d = vd;
+        ++it;
+    } MC_DISPATCH_SKIP;
+    lbl_BSCALE_ADD: {
+        const double k = (it->flags & FLAG_IMM_K) ? it->imm : *it->kb;
+        const double vt = *it->a * k;
+        const double vd = vt + *it->b;
+        if (it->flags & FLAG_WRITE_T1) *it->x[1] = vt;
+        *it->d = vd;
+        ++it;
+    } MC_DISPATCH_SKIP;
+    lbl_BLERP: {
+        const double va = *it->a, v1 = *it->b - va;
+        const double k = (it->flags & FLAG_IMM_K) ? *it->x[0] : *it->kb;
+        const double v2 = v1 * k, vd = va + v2;
+        if (it->flags & FLAG_WRITE_T1) *it->x[1] = v1;
+        if (it->flags & FLAG_WRITE_T2) *it->x[2] = v2;
+        *it->d = vd;
+        it += 2;
+    } MC_DISPATCH_SKIP;
+    lbl_SAMPLE: {
+        const Region& r = regs[size_t(it->imm)];
+        Dec* const e = dec.data() + r.end;
+        inReg = true;
+        for (int q = 0; q < r.nin; ++q) S[r.in[q]] = B[r.in[q]][0];
+        exec<1>(it + 1, e, 1, bpm, pos16, inc16, i0);
+        for (int q = 0; q < r.nout; ++q) B[r.out[q]][0] = S[r.out[q]];
+        inReg = false;
+        it = e;
+    } MC_DISPATCH_SKIP;
+    lbl_HEAVY:
+        execHeavy(*it, 1, srate * SR_SCALE[it->os], bpm, pos16, inc16, i0);
+        MC_DISPATCH_NEXT;
+#undef MC_DISPATCH_NEXT
+#undef MC_DISPATCH_SKIP
+#else
+    execSwitch<1>(it, end, mm, bpm, pos16, inc16, i0);
+#endif
 }
 
 void Machine::run(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
@@ -2106,7 +3120,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         if (fm) frameChunk(*fm); // (49.6: last chunk's spectra no longer new)
         Dec* const from = dec.data() + ncold, * const to = dec.data() + dec.size();
         if (m == CHUNK) exec<CHUNK>(from, to, m, bpm, pos16, inc16, i0);
-        else if (m == 1) exec<1>(from, to, m, bpm, pos16, inc16, i0);
+        else if (m == 1 && !hasOs) exec<1>(from, to, m, bpm, pos16, inc16, i0);
         else exec<0>(from, to, m, bpm, pos16, inc16, i0);
         for (int i = 0; i < m; ++i) { outL[i0 + i] = float(B[0][i]); outR[i0 + i] = float(B[1][i]); }
         tick = (tick + uint32_t(m)) & 7;
@@ -2126,6 +3140,971 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
     for (double& v : vst) if (!std::isfinite(v)) v = 0;
     if (pr.region) for (double& v : S) if (!std::isfinite(v)) v = 0; // (version 4: a region's feedback likewise)
     for (double& v : rmem) if (!std::isfinite(v)) v = 0; // (spec 74: the rates' half-bands)
+}
+
+// ============================================================================
+// MachineQuad: 4-voice polyphonic SIMD execution in lockstep (zero RT allocs)
+// ============================================================================
+void MachineQuad::reserveLive() {
+    for (int v = 0; v < 4; ++v) {
+        ring[v].assign(size_t(RING), 0.f);
+        clean[v].assign(size_t(NCLEAN), Near());
+        ends[v].assign(size_t(NCLEAN), Twice());
+        edges[v].assign(size_t(NCLEAN), Corner());
+    }
+    pr.code.reserve(MAXLIVE);
+    pr.tables.reserve(NTAB);
+    dec.reserve(MAXLIVE);
+    opCache.reserve(size_t(MAXLIVE) * 4u * CACHE_STRIDE);
+}
+
+bool MachineQuad::bindLive(const Prog& p) {
+    if (!liveOk(p) || p.code.size() > pr.code.capacity()) {
+        pr.ok = false;
+        dec.clear();
+        return false;
+    }
+    if (pr.ok && pr.hash == p.hash && pr.code.size() == p.code.size()) {
+        reset();
+        return true;
+    }
+    pr.code.assign(p.code.begin(), p.code.end());
+    std::memcpy(pr.init, p.init, sizeof pr.init);
+    pr.lines.clear();
+    pr.natives.clear();
+    pr.tables.assign(p.tables.begin(), p.tables.end());
+    pr.ok = true;
+    pr.cost = p.cost;
+    pr.hash = p.hash;
+    pr.vec = false;
+    pr.aux = p.aux;
+    decode();
+    reset();
+    return true;
+}
+
+void MachineQuad::decode() {
+    dec.clear();
+    opCache.clear();
+    nkw = 0; qused = 0; nring = 0;
+    if (!pr.ok) return;
+    bool writtenK[NK] = {};
+    int rd[48], wr[24], nrd = 0, nwr = 0;
+    uint8_t curOs = 0;
+    uint8_t nVco = 0, nClean = 0, nLadder = 0, nRingIdx = 0;
+    for (size_t i = 0; i < pr.code.size(); ++i) {
+        const Ins& in = pr.code[i];
+        if (in.op == BUP) curOs = uint8_t(1 + std::clamp(int(in.imm), 0, 4));
+        DecQ q;
+        q.op = in.op;
+        q.f = in.f;
+        q.os = (in.op == BUP || in.op == BDOWN) ? uint8_t(0) : curOs;
+        q.insIdx = uint16_t(i);
+        q.imm = in.imm;
+        if (in.op == BDOWN) curOs = 0;
+        if (in.op == BVCO) q.n = nVco++;
+        else if (in.op == BCLEAN) q.n = nClean++;
+        else if (in.op == BLADDER || in.op == BPOLES) q.n = nLadder++;
+        else if (in.op == BRING) { q.n = nRingIdx++; ++nring; }
+        if (needsCache(in.op) && opCache.size() + 4u * CACHE_STRIDE <= opCache.capacity()) {
+            q.ci = uint16_t(opCache.size());
+            opCache.resize(opCache.size() + 4u * CACHE_STRIDE, 0.0);
+        }
+        access(in, rd, nrd, wr, nwr);
+        for (int j = 0; j < nwr; ++j) if (wr[j] < NK) writtenK[wr[j]] = true;
+        if (OPS[in.op].b == K_Q) qused |= uint16_t(1u << in.b);
+        if (OPS[in.op].d == K_Q) qused |= uint16_t(1u << in.d);
+        dec.push_back(q);
+    }
+    for (int r = KIN; r < NK; ++r) if (writtenK[r] && !isInput(r)) kw[nkw++] = uint8_t(r);
+}
+
+void MachineQuad::reset() {
+    for (int v = 0; v < 4; ++v) resetVoice(v);
+    since = 0;
+    tick = 0;
+}
+
+void MachineQuad::resetVoice(int v) {
+    if (v < 0 || v >= 4) return;
+    for (Osc& o : osc[v]) o.met = false;
+    for (int r = 0; r < NBUF; ++r) B[r][0][v] = B[r][1][v] = 0.0;
+    for (int r = 0; r < NK; ++r) K[r][v] = pr.init[r];
+    for (int q = 0; q < NBQ; ++q) Q[q].resetLane(v);
+    for (int j = 8; j < 16; ++j) auxOut[v][j] = 0.f;
+    if (nring > 0) std::fill(ring[v].begin(), ring[v].end(), 0.f);
+    for (uint32_t& w : ringAt[v]) w = 0;
+    for (Near& c : clean[v]) c.reset();
+    for (Twice& e : ends[v]) e.reset();
+    for (Corner& e : edges[v]) e = Corner();
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const DecQ& q : dec) {
+        if (q.ci != NO_CACHE) opCache[q.ci + size_t(v) * CACHE_STRIDE] = nan;
+    }
+}
+
+double MachineQuad::wander(Osc& o, int v, int which, double hz, double pit, double& ph) {
+    const auto next = [&] { o.s = o.s * 1664525u + 1013904223u; return double(o.s >> 8) / double(1 << 23) - 1; };
+    if (o.met && --o.left > 0) return o.pace;
+    const bool heard = std::fabs(hz * pow2(pit)) > 25;
+    if (!o.met) {
+        o.met = true; o.s = ((salt[v] + 1) * 2654435761u) ^ ((uint32_t(which) + 1) * 2246822519u); next();
+        o.off = next(); o.y = next(); o.aim = next(); o.turn = 0;
+        const double at = 0.5 + 0.5 * next(); if (heard && at < 1) ph = at;
+    }
+    if (--o.turn <= 0) { o.aim = next(); o.turn = int(0.5 * hertz[v] / 64); }
+    o.y += (o.aim - o.y) * (2.5 * 64 / hertz[v]);
+    o.left = 64;
+    return o.pace = heard ? 1 + juice[v] * (0.0045 * o.off + 0.0030 * o.y) : 1;
+}
+
+void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double bpm, double pos16, double inc16, int i0) {
+    const double sr = srate[v] * SR_SCALE[xi.os];
+    const double im = xi.imm;
+    double* c = (xi.ci != NO_CACHE) ? &opCache[xi.ci + size_t(v) * CACHE_STRIDE] : nullptr;
+    (void)bpm; (void)pos16; (void)inc16; (void)i0;
+    switch (xi.op) {
+    case KPOW: { const double ka = K[in.a][v]; K[in.d][v] = ka < 0 ? 0 : s88m::pow(ka, K[in.b][v]); break; }
+    case KFN: K[in.d][v] = fn(int(im), K[in.a][v]); break;
+    case BFN: B[in.d][0][v] = fn(int(im), B[in.a][0][v]); break;
+    case QLP: {
+        const double s = 48000 / sr;
+        Biquad tmp; tmp.lowpass(K[in.a][v] * s, im, sr * s);
+        Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
+        break;
+    }
+    case QHP: {
+        const double s = 48000 / sr;
+        Biquad tmp; tmp.highpass(K[in.a][v] * s, im, sr * s);
+        Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
+        break;
+    }
+    case QAP: {
+        const double s = 48000 / sr;
+        Biquad tmp; tmp.allpass(K[in.a][v] * s, im, sr * s);
+        Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
+        break;
+    }
+    case QBP: {
+        const double s = 48000 / sr;
+        Biquad tmp; bandpass(tmp, K[in.a][v] * s, im, sr * s);
+        Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
+        break;
+    }
+    case QVAR: {
+        const double s = 48000 / sr, q = std::clamp(K[in.b][v], .1, 128.), ka = K[in.a][v];
+        Biquad tmp;
+        if (im == 0) tmp.lowpass(ka * s, q, sr * s);
+        else if (im == 1) tmp.highpass(ka * s, q, sr * s);
+        else if (im == 2) tmp.allpass(ka * s, q, sr * s);
+        else bandpass(tmp, ka * s, q, sr * s);
+        Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
+        break;
+    }
+    case BVCO: {
+        const int q = int(im), wave = q & 3;
+        const double fm = B[(q >> 4) & 15][0][v], s = B[(q >> 8) & 15][0][v], pw0 = B[(q >> 12) & 15][0][v];
+        Corner& late = edges[v][xi.n];
+        double ph = K[in.b][v], z = K[in.b + 1][v], sp = K[in.b + 2][v];
+        double base = K[in.b + 3][v] / sr;
+        const double amt = K[in.b + 4][v];
+        if (juice[v] > 0 && xi.n < NOSC) base *= wander(osc[v][xi.n], v, xi.n, base * hertz[v], B[in.a][0][v], ph);
+        for (int i = 0; i < m; ++i) {
+            const double pit = B[in.a][0][v];
+            if (!(pit == c[0])) { c[0] = pit; c[1] = pow2(pit); }
+            double inc = (pit == 0 ? base : base * c[1]) * (1 + fm * amt);
+            double w = pw0;
+            if (!(inc <= 0.5)) inc = 0.5;
+            if (inc < -0.5) inc = -0.5;
+            w = !(w >= 0.02) ? 0.02 : w > 0.98 ? 0.98 : w;
+            simd::d4 add {};
+            const auto step = [&](double h, double t) { add += h * Corner::step(t); };
+            const auto ramp = [&](double dl, double t) { add += dl * Corner::bend(t); };
+            const auto naive = [&](double p) { return wave == 1 ? (p < w ? 1.0 : -1.0) : wave == 2 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : 2 * p - 1; };
+            const auto walk = [&](double p, double by, double after) {
+                double p1 = p + by;
+                if (inc > 0) {
+                    if (wave == 1 && p < w && p1 >= w) step(-2, after + (p1 - w) / inc);
+                    if (wave == 2 && p < 0.5 && p1 >= 0.5) ramp(-8 * inc, after + (p1 - 0.5) / inc);
+                    if (p1 >= 1) {
+                        p1 -= 1;
+                        const double t = after + p1 / inc;
+                        if (wave == 1) { step(2, t); if (p1 >= w) step(-2, after + (p1 - w) / inc); }
+                        else if (wave == 2) ramp(8 * inc, t);
+                        else step(-2, t);
+                    }
+                } else if (inc < 0) {
+                    if (wave == 1 && p >= w && p1 < w) step(2, after + (p1 - w) / inc);
+                    if (wave == 2 && p >= 0.5 && p1 < 0.5) ramp(8 * inc, after + (p1 - 0.5) / inc);
+                    if (p1 < 0) {
+                        p1 += 1;
+                        const double t = after + (p1 - 1) / inc;
+                        if (wave == 1) { step(-2, t); if (p1 < w) step(2, after + (p1 - w) / inc); }
+                        else if (wave == 2) ramp(-8 * inc, t);
+                        else step(2, t);
+                    }
+                }
+                return p1;
+            };
+            if (s > 0 && !(sp > 0)) {
+                const double al = s / (s - sp), px = walk(ph, inc * (1 - al), al);
+                const double v0 = naive(px), v1 = wave == 1 ? (inc >= 0 ? 1.0 : -1.0) : wave == 2 ? -1.0 : (inc >= 0 ? -1.0 : 1.0);
+                step(v1 - v0, al);
+                if (wave == 2) ramp((inc >= 0 ? 4 * inc : -4 * inc) - (px < 0.5 ? 4 * inc : -4 * inc), al);
+                ph = walk(inc < 0 ? 1 : 0, inc * al, 0);
+            } else ph = walk(ph, inc, 0);
+            sp = s;
+            B[in.d][0][v] = z + add[0];
+            z = naive(ph) - Corner::LAG * (wave == 1 ? 0.0 : wave == 2 ? (ph < 0.5 ? 4 * inc : -4 * inc) : 2 * inc) + late.a + add[1];
+            late.a = late.b + add[2]; late.b = add[3];
+        }
+        if (!(ph >= 0 && ph <= 1)) ph = 0;
+        K[in.b][v] = ph; K[in.b + 1][v] = z; K[in.b + 2][v] = sp;
+        break;
+    }
+    case BLADDER: {
+        const int q = int(im);
+        double f = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v];
+        Twice& en = ends[v][xi.n];
+        double s1 = K[in.b][v], s2 = K[in.b + 1][v], s3 = K[in.b + 2][v], s4 = K[in.b + 3][v], y = K[in.b + 4][v];
+        const double hard = 1 + 0.5 * push[v], soft = push[v] > 0 ? 1 / (1 + 0.46 * push[v]) : 1;
+        const double drive = K[in.b + 5][v] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
+        if (!(f == c[0] && r == c[1] && sr == c[2])) {
+            c[0] = f; c[1] = r; c[2] = sr;
+            f = !(f >= low) ? low : f > top ? top : f;
+            r = !(r >= 0) ? 0 : r > 1.2 ? 1.2 : r;
+            const double x = f * w, x2 = x * x, t = tanP(x * (0.5 + 0.4 * x2)), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
+            double xc = x / rho; if (xc > 1.2) xc = 1.2;
+            const double g = tanP(xc);
+            c[3] = g / (1 + g); c[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
+        }
+        const double G = c[3], kf = c[4];
+        double u[2], z[2];
+        en.in(B[in.a][0][v] * drive, u);
+        for (int o = 0; o < 2; ++o) {
+            const double x0 = en.bend(u[o] - kf * (y + 0.5 * (y - en.before)));
+            en.before = y;
+            double dv = (x0 - s1) * G; const double y1 = dv + s1; s1 = y1 + dv;
+            dv = (y1 - s2) * G; const double y2 = dv + s2; s2 = y2 + dv;
+            dv = (y2 - s3) * G; const double y3 = dv + s3; s3 = y3 + dv;
+            dv = (y3 - s4) * G; z[o] = y = dv + s4; s4 = y + dv;
+        }
+        B[in.d][0][v] = en.out(z[0], z[1]) * soft;
+        K[in.b][v] = std::fabs(s1) < 1e-30 ? 0 : s1;
+        K[in.b + 1][v] = std::fabs(s2) < 1e-30 ? 0 : s2;
+        K[in.b + 2][v] = std::fabs(s3) < 1e-30 ? 0 : s3;
+        K[in.b + 3][v] = std::fabs(s4) < 1e-30 ? 0 : s4;
+        K[in.b + 4][v] = std::fabs(y) < 1e-30 ? 0 : y;
+        break;
+    }
+    case BPOLES: {
+        const int q = int(im);
+        double f = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v], t2 = B[(q >> 8) & 15][0][v];
+        const double *A = POLES[(q >> 12) & 7], *Z = POLES[8 + ((q >> 15) & 7)];
+        Twice& en = ends[v][xi.n];
+        double s1 = K[in.b][v], s2 = K[in.b + 1][v], s3 = K[in.b + 2][v], s4 = K[in.b + 3][v], y = K[in.b + 4][v];
+        const double hard = 1 + 0.5 * push[v], soft = push[v] > 0 ? 1 / (1 + 0.46 * push[v]) : 1;
+        const double drive = K[in.b + 5][v] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
+        if (!(f == c[0] && r == c[1] && sr == c[2])) {
+            c[0] = f; c[1] = r; c[2] = sr;
+            f = !(f >= low) ? low : f > top ? top : f;
+            r = !(r >= 0) ? 0 : r > 1.2 ? 1.2 : r;
+            const double x = f * w, x2 = x * x, t = tanP(x * (0.5 + 0.4 * x2)), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
+            double xc = x / rho; if (xc > 1.2) xc = 1.2;
+            const double g = tanP(xc);
+            c[3] = g / (1 + g); c[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
+        }
+        const double G = c[3], kf = c[4];
+        t2 = !(t2 >= 0) ? 0 : t2 > 1 ? 1 : t2;
+        const double e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
+        double u[2], z[2];
+        en.in(B[in.a][0][v] * drive, u);
+        for (int o = 0; o < 2; ++o) {
+            const double x0 = en.bend(u[o] - kf * (y + 0.5 * (y - en.before)));
+            en.before = y;
+            double dv = (x0 - s1) * G; const double y1 = dv + s1; s1 = y1 + dv;
+            dv = (y1 - s2) * G; const double y2 = dv + s2; s2 = y2 + dv;
+            dv = (y2 - s3) * G; const double y3 = dv + s3; s3 = y3 + dv;
+            dv = (y3 - s4) * G; y = dv + s4; s4 = y + dv;
+            z[o] = e0 * x0 + e1 * y1 + e2 * y2 + e3 * y3 + e4 * y;
+        }
+        B[in.d][0][v] = en.out(z[0], z[1]) * soft;
+        K[in.b][v] = std::fabs(s1) < 1e-30 ? 0 : s1;
+        K[in.b + 1][v] = std::fabs(s2) < 1e-30 ? 0 : s2;
+        K[in.b + 2][v] = std::fabs(s3) < 1e-30 ? 0 : s3;
+        K[in.b + 3][v] = std::fabs(s4) < 1e-30 ? 0 : s4;
+        K[in.b + 4][v] = std::fabs(y) < 1e-30 ? 0 : y;
+        break;
+    }
+    case BPHASER: {
+        const int q = int(im);
+        const double f = B[q & 15][0][v];
+        static constexpr int STAGES[4] = { 4, 6, 8, 12 };
+        const int ns = STAGES[(q >> 8) & 3], half = ns / 2;
+        double y = K[in.b + 12][v];
+        const double far = K[in.b + 13][v], w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
+        if (!(f == c[0] && far == c[1] && sr == c[2])) {
+            c[0] = f; c[1] = far; c[2] = sr;
+            for (int h = 0; h < 2; ++h) {
+                double fh = h ? f * far : f;
+                fh = !(fh >= low) ? low : fh > top ? top : fh;
+                const double g = tanP(fh * w);
+                c[3 + h] = g / (1 + g);
+            }
+        }
+        double r = B[(q >> 4) & 15][0][v];
+        r = !(r >= -0.98) ? -0.98 : r > 0.98 ? 0.98 : r;
+        double x = B[in.a][0][v] + r * tanhD(y);
+        for (int j = 0; j < ns; ++j) {
+            const double dv = (x - K[in.b + j][v]) * c[j < half ? 3 : 4], lo = dv + K[in.b + j][v];
+            K[in.b + j][v] = lo + dv;
+            x = 2 * lo - x;
+        }
+        B[in.d][0][v] = y = x;
+        for (int j = 0; j < 12; ++j) if (std::fabs(K[in.b + j][v]) < 1e-30) K[in.b + j][v] = 0;
+        K[in.b + 12][v] = std::fabs(y) < 1e-30 ? 0 : y;
+        break;
+    }
+    case BRING: {
+        const int q = int(im);
+        if (ring[v].size() < size_t(RING)) { B[in.d][0][v] = 0; break; }
+        const uint32_t len = nring > 1 ? RING / 2 : RING, mask = len - 1;
+        float* buf = &ring[v][size_t(xi.n) * (RING / 2)];
+        double lp = K[in.b][v], hx = K[in.b + 1][v], hy = K[in.b + 2][v], sum = 0;
+        const double tone = K[in.b + 5][v], late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013;
+        uint32_t at = ringAt[v][xi.n];
+        bool taps = false;
+        for (int j = 0; j < 6; ++j) taps = taps || K[in.b + 6 + j][v] != 0;
+        static constexpr double TAP[6] = { 0.119, 0.199, 0.359, 0.519, 0.838, 1 };
+        const auto read = [&](double back) {
+            const uint32_t n0 = uint32_t(back);
+            const double t = back - n0;
+            const double p0 = buf[(at - n0 + 1) & mask], p1 = buf[(at - n0) & mask], p2 = buf[(at - n0 - 1) & mask], p3 = buf[(at - n0 - 2) & mask];
+            return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+        };
+        const double f = B[q & 15][0][v], far = f > 0 ? sr / f : len;
+        double back = far - late;
+        back = !(back >= 2) ? 2 : back > len - 4 ? len - 4 : back;
+        const double o = read(back);
+        lp += tone * (o - lp);
+        hy = (1 - dc) * (hy + lp - hx); hx = lp;
+        double r = B[(q >> 4) & 15][0][v];
+        r = !(r >= -1.1) ? -1.1 : r > 1.1 ? 1.1 : r;
+        if (taps) { sum = 0; for (int j = 0; j < 6; ++j) if (K[in.b + 6 + j][v] != 0) { const double tb = back * TAP[j]; sum += K[in.b + 6 + j][v] * read(tb < 2 ? 2 : tb); } }
+        float val = float(B[in.a][0][v] + tanhD(r * hy));
+        if (!(std::fabs(val) <= 1e30f) || std::fabs(val) < 1e-25f) val = 0;
+        buf[at & mask] = val;
+        at = (at + 1) & mask;
+        B[in.d][0][v] = o;
+        K[in.b][v] = std::fabs(lp) < 1e-30 ? 0 : lp;
+        K[in.b + 1][v] = hx;
+        K[in.b + 2][v] = std::fabs(hy) < 1e-30 ? 0 : hy;
+        K[in.b + 3][v] = sum;
+        ringAt[v][xi.n] = at;
+        break;
+    }
+    case BCHASE: {
+        const int q = int(im), type = q >> 4;
+        const double hz = B[q & 15][0][v], ax = B[in.a][0][v];
+        double ph = K[in.b][v], s = K[in.b + 1][v], st = K[in.b + 2][v], in1 = K[in.b + 3][v], own = K[in.b + 4][v], sq = K[in.b + 5][v];
+        const double lag = K[in.b + 6][v], reach = K[in.b + 7][v];
+        double times = std::floor(K[in.b + 8][v] + 0.5);
+        times = !(times >= 1) ? 1 : times > 32 ? 32 : times;
+        const auto blep = [](double p, double dt) { if (p < dt) { const double t = p / dt; return t + t - t * t - 1; } if (p > 1 - dt) { const double t = (p - 1) / dt; return t * t + t + t + 1; } return 0.0; };
+        const double was = in1, mine = own;
+        in1 = ax > 0.02 ? 1 : ax < -0.02 ? 0 : in1;
+        own = ph < 0.5 * times ? 1 : 0;
+        const bool up = in1 > was, ours = own > mine;
+        double err;
+        if (type == 0) err = in1 != own ? 1 : -1;
+        else if (type == 1) { if (up) st += 1; if (ours) st -= 1; st = st > 1 ? 1 : st < -1 ? -1 : st; err = st; }
+        else { if (up) st = 1; else if (ours) st = -1; err = st; }
+        s += lag * (err - s);
+        double inc = hz * pow2(reach * (s + 0.1 * err)) / sr;
+        inc = !(inc > 0) ? 0 : inc > 0.45 ? 0.45 : inc;
+        const double p = ph - std::floor(ph), h = p < 0.5 ? p + 0.5 : p - 0.5;
+        B[in.d][0][v] = 2 * p - 1 - blep(p, inc);
+        sq = (p < 0.5 ? 1 : -1) + blep(p, inc) - blep(h, inc);
+        ph += inc; if (ph >= times) ph -= times; if (!(ph >= 0 && ph < times)) ph = 0;
+        K[in.b][v] = ph; K[in.b + 1][v] = s; K[in.b + 2][v] = st; K[in.b + 3][v] = in1; K[in.b + 4][v] = own; K[in.b + 5][v] = sq;
+        break;
+    }
+    case BFOLD: {
+        const double g = B[int(im) & 15][0][v];
+        const double x0 = K[in.b][v], x1 = B[in.a][0][v] * g + K[in.b + 1][v], dx = x1 - x0;
+        B[in.d][0][v] = std::fabs(dx) > 1e-6 ? (foldInt(x1) - foldInt(x0)) / dx : foldTri(0.5 * (x1 + x0));
+        K[in.b][v] = x1;
+        break;
+    }
+    case BCLEAN: {
+        Near& nc = clean[v][xi.n];
+        const double ax = B[in.a][0][v];
+        switch (int(im)) {
+        case 0: { const curve::Bend f; B[in.d][0][v] = nc.run(f, ax); break; }
+        case 1: { const curve::Cubic f; B[in.d][0][v] = nc.run(f, ax); break; }
+        case 2: { const curve::Flat f { std::fabs(K[in.b][v]) }; B[in.d][0][v] = nc.run(f, ax); break; }
+        default: { const curve::Fold f; B[in.d][0][v] = nc.run(f, ax); break; }
+        }
+        break;
+    }
+    case BLPG: {
+        const int q = int(im), mode = (q >> 4) & 3;
+        double t = B[q & 15][0][v];
+        double lv = K[in.b][v], s1 = K[in.b + 1][v], s2 = K[in.b + 2][v];
+        const double up = K[in.b + 3][v], dn = K[in.b + 4][v], hz = K[in.b + 5][v], oct = K[in.b + 6][v], w = RPI / sr, top = 0.45 * sr;
+        t = !(t >= 0) ? 0 : t > 1 ? 1 : t;
+        if (t > lv) lv += (t - lv) * up;
+        else lv += (t - lv) * dn * (0.25 + 1.5 * lv);
+        double y = B[in.a][0][v];
+        if (mode != 1) {
+            if (!(lv == c[0] && hz == c[1] && oct == c[2] && sr == c[3])) {
+                c[0] = lv; c[1] = hz; c[2] = oct; c[3] = sr;
+                double f = hz * pow2((lv - 1) * oct); if (f > top) f = top;
+                const double g = tanP(f * w);
+                c[4] = g / (1 + g);
+            }
+            const double G = c[4];
+            double e = (y - s1) * G; const double y1 = e + s1; s1 = y1 + e;
+            e = (y1 - s2) * G; y = e + s2; s2 = y + e;
+        }
+        B[in.d][0][v] = mode == 2 ? y : y * lv;
+        K[in.b][v] = lv < 1e-12 ? 0 : lv;
+        K[in.b + 1][v] = std::fabs(s1) < 1e-30 ? 0 : s1;
+        K[in.b + 2][v] = std::fabs(s2) < 1e-30 ? 0 : s2;
+        break;
+    }
+    case BSTEP: {
+        const int q = int(im), ns = ((q >> 8) & 15) + 1, play = int(K[in.b + 6][v]);
+        const bool once = (q & 4096) != 0;
+        const double timing = K[in.b + 7][v];
+        double ph = K[in.b][v], lp = K[in.b + 2][v], lr = K[in.b + 3][v], at = K[in.b + 4][v], pace = K[in.b + 5][v];
+        int st = std::clamp(int(K[in.b + 1][v]), 0, ns - 1);
+        int first = 0; while (first < ns - 1 && !((play >> first) & 1)) ++first;
+        if (!((play >> first) & 1)) first = 0;
+        const auto next = [&] { for (int s = st + 1; s < ns; ++s) if ((play >> s) & 1) return s; return -1; };
+        if (at < 0) { st = first; ph = 0; }
+        const double p = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v];
+        if (r > 0.5 && !(lr > 0.5)) { st = first; ph = 0; }
+        else if (p > 0.5 && !(lp > 0.5)) { const int s = next(); st = s < 0 ? first : s; ph = 0; }
+        lp = p; lr = r;
+        if (at != st) { at = st; pace = timing == 0 ? 1 : pow2(timing * K[in.b + 8 + st][v]); }
+        B[in.d][0][v] = st + ph;
+        double inc = B[in.a][0][v] * pace;
+        if (!(inc > 0)) inc = 0;
+        if (inc > 0.5) inc = 0.5;
+        ph += inc;
+        if (ph >= 1) {
+            const int s = next();
+            if (s < 0 && once) ph = 0.999999;
+            else { ph -= 1; st = s < 0 ? first : s; }
+        }
+        K[in.b][v] = ph; K[in.b + 1][v] = st; K[in.b + 2][v] = lp; K[in.b + 3][v] = lr; K[in.b + 4][v] = at; K[in.b + 5][v] = pace;
+        break;
+    }
+    case BPICK: {
+        const int q = int(im), ns = (q & 15) + 1;
+        const double x = B[in.a][0][v], fl = std::floor(x);
+        if (q == 49) B[in.d][0][v] = fl >= 0 && fl < 16 ? (int(K[in.b][v]) >> int(fl)) & 1 : 0;
+        else if (q == 48) B[in.d][0][v] = x - fl < 0.5 ? 1 : 0;
+        else if (q >= 32) B[in.d][0][v] = fl == q - 32 ? 1 : 0;
+        else {
+            const int s = !(fl > 0) ? 0 : fl > ns - 1 ? ns - 1 : int(fl);
+            B[in.d][0][v] = q < 16 ? K[in.b + s][v] : K[in.b + s][v] + (K[in.b + (s + 1 < ns ? s + 1 : 0)][v] - K[in.b + s][v]) * (x - fl);
+        }
+        break;
+    }
+    case BQUANT: {
+        const int q = int(im), own = q & 0xFFF, mask = own ? own : scaleMask, key = own ? (q >> 12) % 12 : scaleKey;
+        const double x = B[in.a][0][v];
+        if (!(x == c[0] && double(mask) == c[1] && double(key) == c[2])) {
+            c[0] = x; c[1] = double(mask); c[2] = double(key);
+            const double s = x * 12 - key;
+            double cc = std::floor(s + 0.5);
+            if (!(cc >= -240)) cc = -240;
+            if (cc > 240) cc = 240;
+            const int ni = int(cc), up = s >= cc ? 1 : -1;
+            int pick = ni;
+            for (int r = 0; r < 12; ++r) {
+                const int n1 = ni + up * r, n2 = ni - up * r;
+                if ((mask >> (((n1 % 12) + 12) % 12)) & 1) { pick = n1; break; }
+                if ((mask >> (((n2 % 12) + 12) % 12)) & 1) { pick = n2; break; }
+            }
+            c[3] = double(pick + key) / 12;
+        }
+        B[in.d][0][v] = c[3];
+        break;
+    }
+    case BDRIFT: {
+        const double sd = K[in.b][v];
+        uint32_t s = sd >= 0 && sd < 4294967296.0 ? uint32_t(sd) : 0u;
+        const double c1 = K[in.b + 1][v];
+        const bool old = c1 < -1.5;
+        double cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = K[in.b + 2][v], y = K[in.b + 3][v];
+        const double per = old ? 96000.0 : K[in.b + 4][v], co = old ? 0.3 / 96000.0 : K[in.b + 5][v];
+        if (cnt < 0) {
+            s ^= salt[v] * 2654435761u; cnt = 0;
+            if (old) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; y = tg; cnt = per; }
+        }
+        if (!(cnt > 0)) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; cnt = per; }
+        cnt -= 1;
+        y += (tg - y) * co;
+        B[in.d][0][v] = y;
+        K[in.b][v] = double(s); K[in.b + 1][v] = old ? -3 - cnt : cnt; K[in.b + 2][v] = tg; K[in.b + 3][v] = y;
+        break;
+    }
+    case BSVF: {
+        const int q = int(im), mode = (q >> 8) & 7;
+        const bool cl = (q >> 11) & 1;
+        double s0 = K[in.b][v], s1 = K[in.b + 1][v];
+        const double sh = unit(K[in.b + 2][v]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
+        double f = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v];
+        if (!(f == c[0] && r == c[1] && sr == c[2])) {
+            c[0] = f; c[1] = r; c[2] = sr;
+            f = !(f >= low) ? low : f > top ? top : f;
+            const double g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+            c[3] = a1; c[4] = g * a1; c[5] = g * c[4]; c[6] = kk;
+        }
+        const double x = B[in.a][0][v], v3 = x - s1, v1 = c[3] * s0 + c[4] * v3, v2 = s1 + c[4] * s0 + c[5] * v3;
+        s0 = cl ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4);
+        s1 = 2 * v2 - s1;
+        const double lp = v2, bp = v1, hp = x - c[6] * bp - lp;
+        B[in.d][0][v] = mode == 0 ? lp : mode == 1 ? bp : mode == 2 ? hp : mode == 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;
+        K[in.b][v] = std::fabs(s0) < 1e-30 ? 0 : s0;
+        K[in.b + 1][v] = std::fabs(s1) < 1e-30 ? 0 : s1;
+        break;
+    }
+    case BDIODE: {
+        const int q = int(im);
+        double f = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v];
+        double z0 = K[in.b][v], z1 = K[in.b + 1][v], z2 = K[in.b + 2][v], z3 = K[in.b + 3][v], z4 = K[in.b + 4][v];
+        const double thin = unit(K[in.b + 5][v]), drive = K[in.b + 6][v], w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
+        f = !(f >= low) ? low : f > top ? top : f;
+        const double g = tanP(f * w), gd = g / 1.195, dg = 1 + 2 * gd;
+        const double o = -gd;
+        const double i1 = 1 / dg, c1 = o * i1;
+        const double i2 = 1 / (dg - o * c1), c2 = o * i2;
+        const double i3 = 1 / (dg - o * c2), c3 = o * i3;
+        const double i4 = 1 / (1 + gd - o * c3);
+        const double r1 = gd * i1, r2 = -o * r1 * i2, r3 = -o * r2 * i3, r4 = -o * r3 * i4;
+        const double q11 = r4, q10 = r3 - c3 * q11, q9 = r2 - c2 * q10, q8 = r1 - c1 * q9;
+        const double gh = g * 0.6 * thin, Gh = gh / (1 + gh), Kh = 18.4 * 1.04 * unit(r) * (1 - Gh), og = 1 + Kh * 0.35, iu = 1 / (1 + Kh * q11);
+        const double p1 = z0 * i1, p2 = (z1 - o * p1) * i2, p3 = (z2 - o * p2) * i3, p4 = (z3 - o * p3) * i4;
+        const double s4 = p4, s3 = p3 - c3 * s4, s2 = p2 - c2 * s3, s1 = p1 - c1 * s2;
+        const double u = tanhD((B[in.a][0][v] * drive - Kh * (s4 - z4)) * iu);
+        const double y1 = s1 + u * q8, y2 = s2 + u * q9, y3 = s3 + u * q10, y4 = s4 + u * q11;
+        z0 = 2 * y1 - z0; z1 = 2 * y2 - z1; z2 = 2 * y3 - z2; z3 = 2 * y4 - z3;
+        const double dv = (y4 - z4) * Gh, yh = dv + z4;
+        z4 = yh + dv;
+        B[in.d][0][v] = y4 * og;
+        K[in.b][v] = std::fabs(z0) < 1e-30 ? 0 : z0;
+        K[in.b + 1][v] = std::fabs(z1) < 1e-30 ? 0 : z1;
+        K[in.b + 2][v] = std::fabs(z2) < 1e-30 ? 0 : z2;
+        K[in.b + 3][v] = std::fabs(z3) < 1e-30 ? 0 : z3;
+        K[in.b + 4][v] = std::fabs(z4) < 1e-30 ? 0 : z4;
+        break;
+    }
+    case BUP: {
+        double ktmp[12];
+        for (int j = 0; j < 12; ++j) ktmp[j] = K[in.b + j][v];
+        const double x = B[in.a][0][v];
+        B[in.d][0][v] = hbPath(x, ktmp, 0);
+        B[in.d][1][v] = hbPath(x, ktmp + 6, 1);
+        for (int j = 0; j < 12; ++j) K[in.b + j][v] = std::fabs(ktmp[j]) < 1e-30 ? 0 : ktmp[j];
+        break;
+    }
+    case BDOWN: {
+        double ktmp[13];
+        for (int j = 0; j < 13; ++j) ktmp[j] = K[in.b + j][v];
+        const double e = B[in.a][0][v], od = B[in.a][1][v];
+        B[in.d][0][v] = 0.5 * (hbPath(e, ktmp, 0) + hbPath(ktmp[12], ktmp + 6, 1));
+        ktmp[12] = od;
+        for (int j = 0; j < 13; ++j) K[in.b + j][v] = std::fabs(ktmp[j]) < 1e-30 ? 0 : ktmp[j];
+        break;
+    }
+    case TREAD: {
+        const Prog::Table& t = pr.tables[size_t(int(im) & 3)];
+        const float* T = t.data->data();
+        const int fr = t.frames, np = int(t.data->size()), len = np / fr, mode = (int(im) >> 4) & 3;
+        if (mode == 0) {
+            double ph = B[in.a][0][v] - std::floor(B[in.a][0][v]);
+            if (!(ph >= 0 && ph < 1)) ph = 0;
+            const double xp = ph * len, yf = unit(B[in.b][0][v]) * (fr - 1);
+            int p0 = int(xp), f0 = int(yf);
+            if (p0 >= len) p0 = len - 1;
+            if (f0 >= fr - 1) f0 = fr > 1 ? fr - 2 : 0;
+            const int p1 = p0 + 1 == len ? 0 : p0 + 1, f1 = fr > 1 ? f0 + 1 : 0;
+            const double fx = xp - p0, fy = yf - f0;
+            const float* r0 = T + f0 * len;
+            const float* r1 = T + f1 * len;
+            const double v0 = r0[p0] + (double(r0[p1]) - r0[p0]) * fx, v1 = r1[p0] + (double(r1[p1]) - r1[p0]) * fx;
+            B[in.d][0][v] = v0 + (v1 - v0) * fy;
+        } else {
+            double xp = B[in.a][0][v];
+            if (mode == 2) { xp -= std::floor(xp / np) * np; if (!(xp >= 0 && xp < np)) xp = 0; }
+            if (!(xp >= 0 && xp <= np - 1)) { B[in.d][0][v] = 0; break; }
+            const int p0 = int(xp), p1 = p0 + 1 < np ? p0 + 1 : mode == 2 ? 0 : p0;
+            B[in.d][0][v] = T[p0] + (double(T[p1]) - T[p0]) * (xp - p0);
+        }
+        break;
+    }
+    default: break;
+    }
+}
+
+void MachineQuad::run4v(const float* const inL[4], const float* const inR[4],
+                        float* const outL[4], float* const outR[4],
+                        int n, double bpm, double pos16, double inc16,
+                        uint8_t activeMask) {
+    if (!pr.ok || (activeMask & 0xFu) == 0) {
+        for (int v = 0; v < 4; ++v) {
+            if ((activeMask & (1u << v)) == 0) continue;
+            if (outL && outL[v]) std::memset(outL[v], 0, size_t(n) * sizeof(float));
+            if (outR && outR[v]) std::memset(outR[v], 0, size_t(n) * sizeof(float));
+        }
+        return;
+    }
+    renderLength = n;
+    for (int i0 = 0; i0 < n; ++i0) {
+        for (int v = 0; v < 4; ++v) {
+            for (int q = 0; q < 4; ++q) K[q][v] = double(std::clamp(knobs[v][q], 0.f, 100.f) / 100.f);
+            for (int q = 4; q < NKNOB; ++q) K[KP5 + q - 4][v] = double(std::clamp(knobs[v][q], 0.f, 100.f) / 100.f);
+            K[4][v] = srate[v];
+            K[5][v] = bpm;
+            K[6][v] = 1.0 / srate[v];
+            K[7][v] = pos16 + inc16 * i0;
+            B[0][0][v] = (inL && inL[v]) ? double(inL[v][i0]) : 0.0;
+            B[1][0][v] = (inR && inR[v]) ? double(inR[v][i0]) : 0.0;
+        }
+        for (const DecQ& q : dec) {
+            const Ins& in = pr.code[q.insIdx];
+            const double im = q.imm;
+            const int slots = (q.os == 1 && !OPS[q.op].scalar) ? 2 : 1;
+            for (int slot = 0; slot < slots; ++slot) {
+            bool handled = true;
+            switch (q.op) {
+            case NOP: break;
+#if S88_SIMD
+            case KSET: storeD4(K[in.d], splatD4(im)); break;
+            case KMOV: storeD4(K[in.d], loadD4(K[in.a])); break;
+            case KADD: storeD4(K[in.d], loadD4(K[in.a]) + loadD4(K[in.b])); break;
+            case KSUB: storeD4(K[in.d], loadD4(K[in.a]) - loadD4(K[in.b])); break;
+            case KMUL: storeD4(K[in.d], loadD4(K[in.a]) * loadD4(K[in.b])); break;
+            case KDIV: {
+                const simd::d4 va = loadD4(K[in.a]), vb = loadD4(K[in.b]);
+                storeD4(K[in.d], simd::sel(vb == 0.0, splatD4(0.0), va / vb));
+                break;
+            }
+            case KMIN: storeD4(K[in.d], minD4(loadD4(K[in.a]), loadD4(K[in.b]))); break;
+            case KMAX: storeD4(K[in.d], maxD4(loadD4(K[in.a]), loadD4(K[in.b]))); break;
+            case KADDI: storeD4(K[in.d], loadD4(K[in.a]) + splatD4(im)); break;
+            case KMULI: storeD4(K[in.d], loadD4(K[in.a]) * splatD4(im)); break;
+            case KSIN: {
+                simd::d4 x = loadD4(K[in.a]);
+                x = x - simd::floor(x);
+                const simd::m4 lo = x < 0.5;
+                const simd::d4 y = simd::sel(lo, x, x - 0.5) * 2.0;
+                const simd::d4 sgn = simd::sel(lo, splatD4(1.0), splatD4(-1.0));
+                const simd::d4 t = y * (1.0 - y);
+                storeD4(K[in.d], sgn * 16.0 * t / (5.0 - 4.0 * t));
+                break;
+            }
+            case KFLOOR: storeD4(K[in.d], simd::floor(loadD4(K[in.a]))); break;
+            case KCMP: storeD4(K[in.d], cmpD4(loadD4(K[in.a]), loadD4(K[in.b]), int(im))); break;
+            case KSEL: storeD4(K[in.d], simd::sel(loadD4(K[in.b]) > 0.5, loadD4(K[in.a]), loadD4(K[in.d]))); break;
+            case KIFNEG: storeD4(K[in.d], simd::sel(loadD4(K[in.d]) < 0.0, loadD4(K[in.a]), loadD4(K[in.d]))); break;
+            case KLEN: storeD4(K[in.d], splatD4(0.0)); break;
+            case KLAST: storeD4(K[in.d], loadD4(B[in.a][q.os == 1 ? 1 : 0])); break;
+            case KNOTE: storeD4(K[in.d], im == 2 ? splatD4(double(trackNote)) : im != 0 ? loadD4(vel) : loadD4(gate)); break;
+            case BSET: storeD4(B[in.d][slot], splatD4(im)); break;
+            case BK: storeD4(B[in.d][slot], loadD4(K[in.a])); break;
+            case BMOV: storeD4(B[in.d][slot], loadD4(B[in.a][slot])); break;
+            case BADD: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) + loadD4(B[in.b][slot])); break;
+            case BSUB: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) - loadD4(B[in.b][slot])); break;
+            case BMUL: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) * loadD4(B[in.b][slot])); break;
+            case BADDK: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) + loadD4(K[in.b])); break;
+            case BMULK: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) * loadD4(K[in.b])); break;
+            case BADDI: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) + splatD4(im)); break;
+            case BMULI: storeD4(B[in.d][slot], loadD4(B[in.a][slot]) * splatD4(im)); break;
+            case BMIN: storeD4(B[in.d][slot], minD4(loadD4(B[in.a][slot]), loadD4(B[in.b][slot]))); break;
+            case BMAX: storeD4(B[in.d][slot], maxD4(loadD4(B[in.a][slot]), loadD4(B[in.b][slot]))); break;
+            case BCLIP: { const double c = std::fabs(im); storeD4(B[in.d][slot], clampD4(loadD4(B[in.a][slot]), splatD4(-c), splatD4(c))); break; }
+            case BABS: storeD4(B[in.d][slot], simd::abs(loadD4(B[in.a][slot]))); break;
+            case BTANH: storeD4(B[in.d][slot], simd::tod(padeTanhF4(simd::tof(loadD4(B[in.a][slot]))))); break;
+            case BSAT: storeD4(B[in.d][slot], simd::tod(sat3F4(simd::tof(loadD4(B[in.a][slot]))))); break;
+            case BSIN: {
+                simd::d4 x = loadD4(B[in.a][slot]);
+                x = x - simd::floor(x);
+                const simd::m4 lo = x < 0.5;
+                const simd::d4 y = simd::sel(lo, x, x - 0.5) * 2.0;
+                const simd::d4 sgn = simd::sel(lo, splatD4(1.0), splatD4(-1.0));
+                const simd::d4 t = y * (1.0 - y);
+                storeD4(B[in.d][slot], sgn * 16.0 * t / (5.0 - 4.0 * t));
+                break;
+            }
+            case BCMP: storeD4(B[in.d][slot], cmpD4(loadD4(B[in.a][slot]), loadD4(B[in.b][slot]), int(im))); break;
+            case BDIV: {
+                const simd::d4 va = loadD4(B[in.a][slot]), vb = loadD4(B[in.b][slot]);
+                storeD4(B[in.d][slot], simd::sel(vb == 0.0, splatD4(0.0), va / vb));
+                break;
+            }
+            case BFLOOR: storeD4(B[in.d][slot], simd::floor(loadD4(B[in.a][slot]))); break;
+            case BROUND: storeD4(B[in.d][slot], simd::round(loadD4(B[in.a][slot]))); break;
+            case BSEL: storeD4(B[in.d][slot], simd::sel(loadD4(B[int(im) & 15][slot]) > 0.5, loadD4(B[in.a][slot]), loadD4(B[in.b][slot]))); break;
+            case BAND: storeD4(B[in.d][slot], simd::sel((loadD4(B[in.a][slot]) > 0.5) & (loadD4(B[in.b][slot]) > 0.5), splatD4(1.0), splatD4(0.0))); break;
+            case BOR:  storeD4(B[in.d][slot], simd::sel((loadD4(B[in.a][slot]) > 0.5) | (loadD4(B[in.b][slot]) > 0.5), splatD4(1.0), splatD4(0.0))); break;
+            case BGT:  storeD4(B[in.d][slot], simd::sel(loadD4(B[in.a][slot]) > loadD4(B[in.b][slot]), splatD4(1.0), splatD4(0.0))); break;
+            case BPHASE: {
+                simd::d4 ph = loadD4(K[in.a]) + loadD4(K[in.b]);
+                ph = simd::sel(ph >= 1.0, ph - 1.0, ph);
+                storeD4(B[in.d][slot], ph);
+                ph = simd::sel(ph >= 0.0, simd::sel(ph < 1.0, ph, splatD4(0.0)), splatD4(0.0));
+                storeD4(K[in.a], ph);
+                break;
+            }
+            case BGLIDE: {
+                simd::d4 g = loadD4(K[in.a]);
+                g = g + (loadD4(K[in.b]) - g) * splatD4(im);
+                storeD4(K[in.a], g);
+                storeD4(B[in.d][slot], g);
+                break;
+            }
+            case BLAG: {
+                simd::d4 g = loadD4(K[in.b]);
+                g = g + (loadD4(B[in.a][slot]) - g) * splatD4(im);
+                storeD4(K[in.b], g);
+                storeD4(B[in.d][slot], g);
+                break;
+            }
+            case BENV: {
+                simd::d4 e = loadD4(K[in.b]);
+                const simd::d4 ax = loadD4(B[in.a][slot]), up = loadD4(K[in.b + 1]), dn = loadD4(K[in.b + 2]);
+                if (im != 0) e = simd::sel(ax > e, ax, e * dn);
+                else e = e + (ax - e) * simd::sel(ax > e, up, dn);
+                storeD4(B[in.d][slot], e);
+                storeD4(K[in.b], simd::sel(simd::abs(e) < 1e-30, splatD4(0.0), e));
+                break;
+            }
+            case BSLEW: {
+                simd::d4 y = loadD4(K[in.b]);
+                const simd::d4 up = loadD4(K[in.b + 1]), dn = loadD4(K[in.b + 2]);
+                simd::d4 dv = loadD4(B[in.a][slot]) - y;
+                dv = simd::sel(dv > up, up, simd::sel(dv < -dn, -dn, dv));
+                y = y + dv;
+                storeD4(K[in.b], y);
+                storeD4(B[in.d][slot], y);
+                break;
+            }
+            case BSH: {
+                const simd::d4 tr = loadD4(B[int(im) & 15][slot]), ax = loadD4(B[in.a][slot]);
+                const simd::d4 tp = loadD4(K[in.b + 1]);
+                const simd::m4 trig = (tr > 0.5) & ~(tp > 0.5);
+                const simd::d4 h = simd::sel(trig, ax, loadD4(K[in.b]));
+                storeD4(K[in.b], h);
+                storeD4(K[in.b + 1], tr);
+                storeD4(B[in.d][slot], h);
+                break;
+            }
+            case BQ: {
+                Biquad4& bq = Q[in.b];
+                const int ch = im != 0 ? 1 : 0;
+                const simd::d4 x = simd::tod(simd::tof(loadD4(B[in.a][slot])));
+                const simd::d4 z1 = loadD4(bq.z1[ch]), z2 = loadD4(bq.z2[ch]);
+                const simd::d4 y = loadD4(bq.b0) * x + z1;
+                storeD4(bq.z1[ch], loadD4(bq.b1) * x - loadD4(bq.a1) * y + z2);
+                storeD4(bq.z2[ch], loadD4(bq.b2) * x - loadD4(bq.a2) * y);
+                storeD4(B[in.d][slot], simd::tod(simd::tof(y)));
+                break;
+            }
+            case BQGATE: {
+                Biquad4& bq = Q[in.b];
+                const int ch = int(im) >> 4;
+                const simd::d4 ax = loadD4(B[in.a][slot]);
+                const simd::m4 on = loadD4(B[int(im) & 15][slot]) > 0.0;
+                const simd::d4 x = simd::tod(simd::tof(ax));
+                const simd::d4 z1 = loadD4(bq.z1[ch]), z2 = loadD4(bq.z2[ch]);
+                const simd::d4 y = loadD4(bq.b0) * x + z1;
+                const simd::d4 nz1 = loadD4(bq.b1) * x - loadD4(bq.a1) * y + z2;
+                const simd::d4 nz2 = loadD4(bq.b2) * x - loadD4(bq.a2) * y;
+                storeD4(bq.z1[ch], simd::sel(on, nz1, z1));
+                storeD4(bq.z2[ch], simd::sel(on, nz2, z2));
+                storeD4(B[in.d][slot], simd::sel(on, simd::tod(simd::tof(y)), ax));
+                break;
+            }
+            case BSLIDE: {
+                const simd::d4 ka = loadD4(K[in.a]), kb = loadD4(K[in.b]);
+                const double t = double(i0 + 1) / renderLength;
+                const simd::d4 v = ka + (kb - ka) * splatD4(t);
+                storeD4(B[in.d][slot], i0 + 1 == renderLength ? kb : v);
+                if (i0 + 1 == renderLength) storeD4(K[in.a], kb);
+                break;
+            }
+#endif
+            case BNOISE:
+                for (int v = 0; v < 4; ++v) {
+                    const double val = K[in.a][v];
+                    uint32_t s = val >= 0 && val < 4294967296.0 ? uint32_t(val) : 0u;
+                    s = s * 1664525u + 1013904223u;
+                    B[in.d][slot][v] = double(s >> 8) / double(1 << 23) - 1;
+                    K[in.a][v] = double(s);
+                }
+                break;
+            case BFUNC:
+                for (int v = 0; v < 4; ++v) {
+                    const int mode = int(im);
+                    double y = K[in.b][v], st = K[in.b + 1][v], tp = K[in.b + 2][v];
+                    const double ri = K[in.b + 3][v], fi = K[in.b + 4][v], sk = K[in.b + 5][v];
+                    const double t = B[in.a][slot][v];
+                    const bool hi = t > 0.5;
+                    if (hi && !(tp > 0.5)) st = 1;
+                    else if (mode == 1 && st != 1 && st != 2) st = 1;
+                    tp = t;
+                    if (st == 1) {
+                        if (mode == 2 && !hi) st = 2;
+                        else { y += ri; if (!(y < 1)) { y = 1; if (mode != 2) st = 2; } }
+                    } else if (st == 2) {
+                        y -= fi;
+                        if (!(y > 0)) { y = 0; st = mode == 1 ? 1 : 0; }
+                    }
+                    B[in.d][slot][v] = sk == 0 ? y : y * (1 + sk) / (1 + sk * y);
+                    K[in.b][v] = y; K[in.b + 1][v] = st; K[in.b + 2][v] = tp;
+                }
+                break;
+            case BRECV:
+                for (int v = 0; v < 4; ++v) B[in.d][slot][v] = double(auxIn[v][int(im)]);
+                break;
+            case BSEND:
+                for (int v = 0; v < 4; ++v) auxOut[v][int(im)] = float(B[in.a][slot][v]);
+                break;
+            case BSIDE:
+                for (int v = 0; v < 4; ++v) B[in.d][slot][v] = 0.0;
+                break;
+            case BCLOCK:
+                for (int v = 0; v < 4; ++v) {
+                    const double nb = std::max(K[in.b][v], 1.0 / 16);
+                    const bool go = running || im == 0;
+                    const double p0 = running ? pos16 + inc16 * i0 : K[in.b + 3][v];
+                    const double c = p0 / (4 * nb);
+                    B[in.d][slot][v] = im == 2 && (!running || c < 0) ? -1 : c - std::floor(c);
+                    K[in.b + 1][v] = std::floor(c);
+                    K[in.b + 2][v] = std::floor(p0 / 4);
+                    K[in.b + 3][v] = go ? p0 + inc16 : p0;
+                }
+                break;
+            default:
+                handled = false;
+                break;
+            }
+            if (!handled) {
+#if !S88_SIMD
+                switch (q.op) {
+                case KSET: for (int v = 0; v < 4; ++v) K[in.d][v] = im; break;
+                case KMOV: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.a][v]; break;
+                case KADD: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.a][v] + K[in.b][v]; break;
+                case KSUB: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.a][v] - K[in.b][v]; break;
+                case KMUL: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.a][v] * K[in.b][v]; break;
+                case KDIV: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.b][v] == 0 ? 0 : K[in.a][v] / K[in.b][v]; break;
+                case KMIN: for (int v = 0; v < 4; ++v) K[in.d][v] = std::min(K[in.a][v], K[in.b][v]); break;
+                case KMAX: for (int v = 0; v < 4; ++v) K[in.d][v] = std::max(K[in.a][v], K[in.b][v]); break;
+                case KADDI: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.a][v] + im; break;
+                case KMULI: for (int v = 0; v < 4; ++v) K[in.d][v] = K[in.a][v] * im; break;
+                case KSIN: for (int v = 0; v < 4; ++v) K[in.d][v] = sin2pi(K[in.a][v]); break;
+                case KFLOOR: for (int v = 0; v < 4; ++v) K[in.d][v] = std::floor(K[in.a][v]); break;
+                case KCMP: for (int v = 0; v < 4; ++v) K[in.d][v] = compareValues(K[in.a][v], K[in.b][v], int(im)); break;
+                case KSEL: for (int v = 0; v < 4; ++v) if (K[in.b][v] > 0.5) K[in.d][v] = K[in.a][v]; break;
+                case KIFNEG: for (int v = 0; v < 4; ++v) if (K[in.d][v] < 0) K[in.d][v] = K[in.a][v]; break;
+                case KLEN: for (int v = 0; v < 4; ++v) K[in.d][v] = 0; break;
+                case KLAST: for (int v = 0; v < 4; ++v) K[in.d][v] = B[in.a][q.os == 1 ? 1 : 0][v]; break;
+                case KNOTE: for (int v = 0; v < 4; ++v) K[in.d][v] = im == 2 ? double(trackNote) : im != 0 ? vel[v] : gate[v]; break;
+                case BSET: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = im; break;
+                case BK: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = K[in.a][v]; break;
+                case BMOV: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v]; break;
+                case BADD: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] + B[in.b][slot][v]; break;
+                case BSUB: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] - B[in.b][slot][v]; break;
+                case BMUL: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] * B[in.b][slot][v]; break;
+                case BADDK: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] + K[in.b][v]; break;
+                case BMULK: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] * K[in.b][v]; break;
+                case BADDI: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] + im; break;
+                case BMULI: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.a][slot][v] * im; break;
+                case BMIN: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = std::min(B[in.a][slot][v], B[in.b][slot][v]); break;
+                case BMAX: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = std::max(B[in.a][slot][v], B[in.b][slot][v]); break;
+                case BCLIP: { const double c = std::fabs(im); for (int v = 0; v < 4; ++v) B[in.d][slot][v] = std::clamp(B[in.a][slot][v], -c, c); break; }
+                case BABS: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = std::fabs(B[in.a][slot][v]); break;
+                case BTANH: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = padeTanh(float(B[in.a][slot][v])); break;
+                case BSAT: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = sat3(float(B[in.a][slot][v])); break;
+                case BSIN: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = sin2pi(B[in.a][slot][v]); break;
+                case BCMP: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = compareValues(B[in.a][slot][v], B[in.b][slot][v], int(im)); break;
+                case BDIV: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[in.b][slot][v] == 0 ? 0 : B[in.a][slot][v] / B[in.b][slot][v]; break;
+                case BFLOOR: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = std::floor(B[in.a][slot][v]); break;
+                case BROUND: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = std::round(B[in.a][slot][v]); break;
+                case BSEL: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = B[int(im) & 15][slot][v] > 0.5 ? B[in.a][slot][v] : B[in.b][slot][v]; break;
+                case BAND: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = (B[in.a][slot][v] > 0.5 && B[in.b][slot][v] > 0.5) ? 1.0 : 0.0; break;
+                case BOR: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = (B[in.a][slot][v] > 0.5 || B[in.b][slot][v] > 0.5) ? 1.0 : 0.0; break;
+                case BGT: for (int v = 0; v < 4; ++v) B[in.d][slot][v] = (B[in.a][slot][v] > B[in.b][slot][v]) ? 1.0 : 0.0; break;
+                case BPHASE: for (int v = 0; v < 4; ++v) { double ph = K[in.a][v] + K[in.b][v]; if (ph >= 1) ph -= 1; B[in.d][slot][v] = ph; if (!(ph >= 0 && ph < 1)) ph = 0; K[in.a][v] = ph; } break;
+                case BGLIDE: for (int v = 0; v < 4; ++v) { K[in.a][v] += (K[in.b][v] - K[in.a][v]) * im; B[in.d][slot][v] = K[in.a][v]; } break;
+                case BLAG: for (int v = 0; v < 4; ++v) { K[in.b][v] += (B[in.a][slot][v] - K[in.b][v]) * im; B[in.d][slot][v] = K[in.b][v]; } break;
+                case BENV: for (int v = 0; v < 4; ++v) { double e = K[in.b][v]; const double ax = B[in.a][slot][v]; if (im != 0) e = ax > e ? ax : e * K[in.b + 2][v]; else e += (ax - e) * (ax > e ? K[in.b + 1][v] : K[in.b + 2][v]); B[in.d][slot][v] = e; K[in.b][v] = std::fabs(e) < 1e-30 ? 0 : e; } break;
+                case BSLEW: for (int v = 0; v < 4; ++v) { double y = K[in.b][v], dv = B[in.a][slot][v] - y; const double up = K[in.b + 1][v], dn = K[in.b + 2][v]; if (dv > up) dv = up; else if (dv < -dn) dv = -dn; y += dv; K[in.b][v] = y; B[in.d][slot][v] = y; } break;
+                case BSH: for (int v = 0; v < 4; ++v) { const double tr = B[int(im) & 15][slot][v], tp = K[in.b + 1][v]; if (tr > 0.5 && !(tp > 0.5)) K[in.b][v] = B[in.a][slot][v]; K[in.b + 1][v] = tr; B[in.d][slot][v] = K[in.b][v]; } break;
+                case BQ: for (int v = 0; v < 4; ++v) { Biquad4& bq = Q[in.b]; const int ch = im != 0 ? 1 : 0; const double x = double(float(B[in.a][slot][v])); const double y = bq.b0[v] * x + bq.z1[ch][v]; bq.z1[ch][v] = bq.b1[v] * x - bq.a1[v] * y + bq.z2[ch][v]; bq.z2[ch][v] = bq.b2[v] * x - bq.a2[v] * y; B[in.d][slot][v] = double(float(y)); } break;
+                case BQGATE: for (int v = 0; v < 4; ++v) { Biquad4& bq = Q[in.b]; const int ch = int(im) >> 4; const double ax = B[in.a][slot][v]; if (B[int(im) & 15][slot][v] > 0) { const double x = double(float(ax)); const double y = bq.b0[v] * x + bq.z1[ch][v]; bq.z1[ch][v] = bq.b1[v] * x - bq.a1[v] * y + bq.z2[ch][v]; bq.z2[ch][v] = bq.b2[v] * x - bq.a2[v] * y; B[in.d][slot][v] = double(float(y)); } else B[in.d][slot][v] = ax; } break;
+                case BSLIDE: for (int v = 0; v < 4; ++v) { const double ka = K[in.a][v], kb = K[in.b][v]; B[in.d][slot][v] = i0 + 1 == renderLength ? kb : ka + (kb - ka) * (double(i0 + 1) / renderLength); if (i0 + 1 == renderLength) K[in.a][v] = kb; } break;
+                default:
+                    if (slot == 1) {
+                        int brd[8], bwr[2], nbr = 0, nbw = 0, uniq[10], nu = 0;
+                        blockAccess(in, brd, nbr, bwr, nbw);
+                        for (int k = 0; k < nbr; ++k) { bool dup = false; for (int u = 0; u < nu; ++u) if (uniq[u] == brd[k]) dup = true; if (!dup) uniq[nu++] = brd[k]; }
+                        for (int k = 0; k < nbw; ++k) { bool dup = false; for (int u = 0; u < nu; ++u) if (uniq[u] == bwr[k]) dup = true; if (!dup) uniq[nu++] = bwr[k]; }
+                        for (int u = 0; u < nu; ++u) for (int v = 0; v < 4; ++v) std::swap(B[uniq[u]][0][v], B[uniq[u]][1][v]);
+                        for (int v = 0; v < 4; ++v) runLaneOp(q, in, 1, v, bpm, pos16, inc16, i0);
+                        for (int u = 0; u < nu; ++u) for (int v = 0; v < 4; ++v) std::swap(B[uniq[u]][0][v], B[uniq[u]][1][v]);
+                    } else {
+                        for (int v = 0; v < 4; ++v) runLaneOp(q, in, 1, v, bpm, pos16, inc16, i0);
+                    }
+                    break;
+                }
+#else
+                if (slot == 1) {
+                    int brd[8], bwr[2], nbr = 0, nbw = 0, uniq[10], nu = 0;
+                    blockAccess(in, brd, nbr, bwr, nbw);
+                    for (int k = 0; k < nbr; ++k) { bool dup = false; for (int u = 0; u < nu; ++u) if (uniq[u] == brd[k]) dup = true; if (!dup) uniq[nu++] = brd[k]; }
+                    for (int k = 0; k < nbw; ++k) { bool dup = false; for (int u = 0; u < nu; ++u) if (uniq[u] == bwr[k]) dup = true; if (!dup) uniq[nu++] = bwr[k]; }
+                    for (int u = 0; u < nu; ++u) for (int v = 0; v < 4; ++v) std::swap(B[uniq[u]][0][v], B[uniq[u]][1][v]);
+                    for (int v = 0; v < 4; ++v) runLaneOp(q, in, 1, v, bpm, pos16, inc16, i0);
+                    for (int u = 0; u < nu; ++u) for (int v = 0; v < 4; ++v) std::swap(B[uniq[u]][0][v], B[uniq[u]][1][v]);
+                } else {
+                    for (int v = 0; v < 4; ++v) runLaneOp(q, in, 1, v, bpm, pos16, inc16, i0);
+                }
+#endif
+            }
+            if (__builtin_expect(q.f, 0)) {
+                if (OPS[q.op].scalar) {
+                    if (OPS[q.op].d == K_KW) for (int v = 0; v < 4; ++v) K[in.d][v] = double(float(K[in.d][v]));
+                } else if (OPS[q.op].d == K_B) {
+                    for (int v = 0; v < 4; ++v) B[in.d][slot][v] = double(float(B[in.d][slot][v]));
+                    if (q.op == BUP) for (int v = 0; v < 4; ++v) B[in.d][1][v] = double(float(B[in.d][1][v]));
+                }
+            }
+            }
+        }
+        for (int v = 0; v < 4; ++v) {
+            if ((activeMask & (1u << v)) == 0) continue;
+            if (outL && outL[v]) outL[v][i0] = float(B[0][0][v]);
+            if (outR && outR[v]) outR[v][i0] = float(B[1][0][v]);
+        }
+        tick = (tick + 1u) & 7u;
+        if (++since >= CHUNK) {
+            since = 0;
+            for (int j = 0; j < nkw; ++j) {
+                const int r = kw[j];
+                for (int v = 0; v < 4; ++v) if (!std::isfinite(K[r][v])) K[r][v] = 0.0;
+            }
+            if (qused) for (int q = 0; q < NBQ; ++q) if ((qused >> q) & 1) {
+                for (int v = 0; v < 4; ++v)
+                    if (!std::isfinite(Q[q].z1[0][v] + Q[q].z1[1][v] + Q[q].z2[0][v] + Q[q].z2[1][v])) Q[q].resetLane(v);
+            }
+        }
+    }
 }
 
 } // namespace s88::mc

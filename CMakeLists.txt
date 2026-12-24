@@ -413,6 +413,23 @@ add_executable(s88micro tests/s88micro.cpp)
 target_link_libraries(s88micro PRIVATE s88_engine)
 target_compile_definitions(s88micro PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88micro COMMAND s88micro WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# Accelerated microcode tests: MachineQuad SIMD parity, block superinstructions, SAMPLE auto-hoist, zero RT allocs, AOT kernels
+add_executable(s88_micro_fast tests/s88_micro_fast.cpp)
+target_link_libraries(s88_micro_fast PRIVATE s88_engine)
+target_compile_definitions(s88_micro_fast PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
+if(NODE_EXECUTABLE)
+  set(S88_MICRO_AOT_HEADER ${CMAKE_BINARY_DIR}/generated/micro_aot_ported.h)
+  add_custom_command(OUTPUT ${S88_MICRO_AOT_HEADER}
+    COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/micro_to_cpp.mjs --out ${S88_MICRO_AOT_HEADER}
+    DEPENDS ${CMAKE_SOURCE_DIR}/tools/micro_to_cpp.mjs ${CMAKE_SOURCE_DIR}/ui/os/core/micro.js ${CMAKE_SOURCE_DIR}/ui/os/core/micro-ported.js
+    COMMENT "Transpiling factory DSP-88 microcode to C++17 AOT kernels"
+    VERBATIM)
+  add_custom_target(s88_micro_aot_gen DEPENDS ${S88_MICRO_AOT_HEADER})
+  add_dependencies(s88_micro_fast s88_micro_aot_gen)
+  target_include_directories(s88_micro_fast PRIVATE ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/src/stellate88)
+  target_compile_definitions(s88_micro_fast PRIVATE S88_HAVE_MICRO_AOT)
+endif()
+add_test(NAME s88_micro_fast COMMAND s88_micro_fast WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # the microcode's speed (not a test: a measure): ECHO against its C++, EAST and WEST LIVE
 add_executable(s88microbench tests/s88microbench.cpp)
 target_link_libraries(s88microbench PRIVATE s88_engine)

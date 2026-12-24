@@ -5,6 +5,7 @@
 #include "Shaper.h"
 #include "MicroFrame.h"
 #include "Fx.h"
+#include "Simd.h"
 #include <cmath>
 #include <cstring>
 #include <memory>
@@ -71,7 +72,7 @@ public:
     void setRate(double rate) { srate = rate; }
     // (52, LIVE) a voice's machine: made once with its code's room (reserveLive, off the audio thread), then bound to a
     // program at each note on the audio thread with nothing allocated (bindLive: a liveOk program, else refused)
-    void reserveLive() { ring.assign(size_t(RING), 0.f); clean.assign(size_t(NCLEAN), Near()); ends.assign(size_t(NCLEAN), Twice()); edges.assign(size_t(NCLEAN), Corner()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
+    void reserveLive() { ring.assign(size_t(RING), 0.f); clean.assign(size_t(NCLEAN), Near()); ends.assign(size_t(NCLEAN), Twice()); edges.assign(size_t(NCLEAN), Corner()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); opCache.reserve(size_t(MAXLIVE) * CACHE_STRIDE); }
     bool bindLive(const Prog& p) {
         if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
         if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
@@ -125,31 +126,44 @@ public:
     const double* b(int i) const { return B[i]; }
     int hoistedCount() const { return ncold; } // (the scalars run only when their inputs move)
     int runCount() const { return int(dec.size()) - ncold; } // (the instructions run every chunk)
+    int superCount() const { return nsuper; } // (fused block-rate superinstructions)
+    int hoistedSampleCount() const { return nsampleHoist; } // (pure instructions auto-hoisted out of SAMPLE regions)
+    static size_t decSize();
 
 private:
-    // (the executor's speed: docs/STELLATE88.md 49.5) a program decoded when it loads: each instruction's operands made
-    // pointers into the machine's own registers, and the scalars that follow only the inputs (the knobs, the rate, the
-    // key) and constants hoisted out of the program, run at a chunk's start only when what they follow has moved
+    static constexpr uint16_t NO_CACHE = 0xFFFFu;
+    static constexpr size_t CACHE_STRIDE = 7;
+    static constexpr uint8_t FLAG_DISJOINT = 1u << 0; // d does not alias a, b, or x[0]
+    static constexpr uint8_t FLAG_WRITE_T1 = 1u << 1; // fused superinstruction: first temp is read later
+    static constexpr uint8_t FLAG_WRITE_T2 = 1u << 2; // fused superinstruction: second temp is read later
+    static constexpr uint8_t FLAG_IMM_K    = 1u << 3; // BSCALE_ADD uses imm; BLERP uses block x[0]
+
+    // (the executor's speed: docs/STELLATE88.md 49.5) compact decoded instruction: operands are pointers into the
+    // machine's own registers, loaded lazily by each opcode; per-op coefficient cache lives out-of-line in opCache.
     struct Dec {
         uint8_t op = NOP, f = 0;
         uint8_t os = 0;             // (between BUP and BDOWN: its rate, 1 + BUP's imm; 0 at the song's)
-        uint8_t n = 0;              // (a vector instruction) its lanes; p its memory in vst
-        uint16_t mask = 0;          // (hoisted) the inputs it follows: a bit each of K0..K7, the gate, the velocity, the track's note, P5..P16 (one); ONCE
-        double srScale = 1.0;       // (cached from os: 1, 2, 4, 8, 0.5, 0.25 — avoids branching in exec)
-        const Ins* in = nullptr;    // the instruction as written
-        double* d = nullptr;        // its block register (a block instruction)
-        const double* a = nullptr;  // its block operands
+        uint8_t n = 0;              // (a vector instruction) its lanes; or instance index for BVCO/BCLEAN/BLADDER/BRING
+        uint8_t flags = 0;          // FLAG_DISJOINT / FLAG_WRITE_T1 / FLAG_WRITE_T2 / FLAG_IMM_K
+        uint8_t pad = 0;
+        uint16_t mask = 0;          // (hoisted) the inputs it follows: K0..K7, gate, vel, trackNote, P5..P16; ONCE
+        uint16_t ci = NO_CACHE;     // offset into opCache (stride CACHE_STRIDE), or NO_CACHE
+        uint16_t insIdx = 0;        // index in pr.code
+        union { double* d = nullptr; double* kd; }; // block dst (d) or scalar dst (kd); mutually exclusive per op
+        const double* a = nullptr;  // block operands
         const double* b = nullptr;
-        const double* ka = nullptr; // its scalar operands (a zero when it has none)
+        const double* ka = nullptr; // scalar operands (points to zero when unused)
         const double* kb = nullptr;
-        double* kd = nullptr;       // its scalar result (a scalar instruction)
-        double* k = nullptr;        // the scalar registers it keeps (THE RACKS' run from K b; BPHASE's, BLAG's)
-        double* x[3] = {};          // the other block registers its immediate names; a native block's second pair
-        void* p = nullptr;          // its biquad, line or native block
+        double* k = nullptr;        // scalar state registers it keeps (BPHASE, BLAG, span ops)
+        double* x[3] = {};          // extra block registers named by imm; a native block's second pair
+        void* p = nullptr;          // biquad, line, native block, or state object
         double imm = 0;
-        double c[8] = {};           // what it worked out last (a filter's coefficients, 2^pitch), and from what: kept from call to call
     };
+    double* cacheOf(Dec& xi) { return &opCache[xi.ci]; }
+    const double* cacheOf(const Dec& xi) const { return &opCache[xi.ci]; }
     void decode();
+    void execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, double inc16, int i0);
+    template <int M> void execSwitch(Dec* from, Dec* to, int m, double bpm, double pos, double inc16, int i0);
     template <int M> void exec(Dec* from, Dec* to, int m, double bpm, double pos, double inc16, int i0);
     static constexpr uint16_t ONCE = 1u << 15; // (a constant: worked out once, when the program starts)
     static constexpr int KX = KIN + 3;         // (the mask's bit for P5..P16, any of them)
@@ -157,23 +171,26 @@ private:
     // into S) and those it writes (each sample copied out of S). Its instructions' block operands point into S
     struct Region { size_t end = 0; uint8_t nin = 0, nout = 0; uint8_t in[NBUF] = {}, out[NBUF] = {}; };
     std::vector<Region> regs;
-    double S[NBUF] = {};           // a region's registers, a sample of each: what it wrote last stays (its feedback)
+    alignas(64) double S[NBUF] = {};           // a region's registers, a sample of each: what it wrote last stays (its feedback)
 
     Prog pr;
     int renderLength = 0;
     double srate = 48000;
-    double B[NBUF][CHUNK] = {};
-    double K[NK] = {};
+    alignas(64) double B[NBUF][CHUNK] = {};
+    alignas(64) double K[NK] = {};
     Biquad Q[NBQ];
     Line L[NLINE];
     std::unique_ptr<Native> N[NNAT];
     std::unique_ptr<FrameMem, FrameFree> fm; // (49.6) its spectra and convolutions, made when it loads
-    float nl[CHUNK] = {}, nr[CHUNK] = {};
+    alignas(64) float nl[CHUNK] = {}, nr[CHUNK] = {};
     uint32_t salt = 0;
     int scaleMask = 0xFFF, scaleKey = 0;
     double gate = 1, vel = 1;
     std::vector<Dec> dec;          // the hoisted first (ncold of them), then the rest in order
+    std::vector<double> opCache;   // out-of-line coefficient caches (CACHE_STRIDE doubles per stateful op)
     int ncold = 0;
+    int nsuper = 0;
+    int nsampleHoist = 0;
     uint16_t coldUsedMask = 0;     // OR of all dec[0..ncold-1].mask (skip dirty scan if 0)
     std::vector<float> ring;       // (BRING) the short line, nring of them in it, each at its own place
     int nring = 0;
@@ -224,6 +241,101 @@ private:
     std::vector<uint32_t> vat; // each instruction's place in vst
     std::vector<uint8_t> vn;   // each instruction's lanes
     double* vreg(int r, int lane) { return &V[size_t((r * NLANE + lane) * CHUNK)]; }
+};
+
+// 4-voice polyphonic SIMD execution: runs 4 LIVE voices sharing the same verified Prog (liveOk)
+// in lockstep across 4-lane Simd.h d4 vectors with zero heap allocations on the audio thread.
+class MachineQuad {
+public:
+    void reserveLive();
+    bool bindLive(const Prog& p);
+    void reset();
+    void resetVoice(int v);
+    void setRate(int v, double rate) { if (v >= 0 && v < 4) srate[v] = rate; }
+    void setRates(const double r[4]) { for (int v = 0; v < 4; ++v) srate[v] = r[v]; }
+    void setVoice(int v, uint32_t s) { if (v >= 0 && v < 4) salt[v] = s; }
+    void setJuice(int v, double j, double hz, double hit = 1.0) {
+        if (v >= 0 && v < 4) { juice[v] = j; hertz[v] = hz; push[v] = j * hit; }
+    }
+    void setScale(int mask, int key) { scaleMask = (mask & 0xFFF) ? (mask & 0xFFF) : 0xFFF; scaleKey = ((key % 12) + 12) % 12; }
+    void setNote(int v, double g, double vl) { if (v >= 0 && v < 4) { gate[v] = g; vel[v] = vl; } }
+    void setKnobs(const float (&p)[NKNOB]) {
+        for (int v = 0; v < 4; ++v) std::memcpy(knobs[v], p, sizeof knobs[v]);
+    }
+    void setVoiceKnobs(int v, const float (&p)[NKNOB]) {
+        if (v >= 0 && v < 4) std::memcpy(knobs[v], p, sizeof knobs[v]);
+    }
+    void setTrack(int note, bool run) { trackNote = note; running = run; }
+    void run4v(const float* const inL[4], const float* const inR[4],
+               float* const outL[4], float* const outR[4],
+               int n, double bpm = 120.0, double pos16 = 0.0, double inc16 = 0.0,
+               uint8_t activeMask = 0xF);
+    void exec4(const float* const inL[4], const float* const inR[4],
+               float* const outL[4], float* const outR[4],
+               int n, double bpm = 120.0, double pos16 = 0.0, double inc16 = 0.0,
+               uint8_t activeMask = 0xF) {
+        run4v(inL, inR, outL, outR, n, bpm, pos16, inc16, activeMask);
+    }
+    bool ready() const { return pr.ok; }
+    const Prog& prog() const { return pr; }
+    double kLane(int v, int r) const { return K[r][v]; }
+    double bLane(int v, int r, int s = 0) const { return B[r][s][v]; }
+
+    float auxIn[4][8] = {};
+    float auxOut[4][16] = {};
+
+private:
+    static constexpr uint16_t NO_CACHE = 0xFFFFu;
+    static constexpr size_t CACHE_STRIDE = 7;
+    struct Biquad4 {
+        double b0[4] = { 1, 1, 1, 1 }, b1[4] = {}, b2[4] = {}, a1[4] = {}, a2[4] = {};
+        double z1[2][4] = {}, z2[2][4] = {};
+        void reset() {
+            for (int v = 0; v < 4; ++v) { b0[v] = 1; b1[v] = b2[v] = a1[v] = a2[v] = 0; z1[0][v] = z1[1][v] = z2[0][v] = z2[1][v] = 0; }
+        }
+        void resetLane(int v) {
+            b0[v] = 1; b1[v] = b2[v] = a1[v] = a2[v] = 0; z1[0][v] = z1[1][v] = z2[0][v] = z2[1][v] = 0;
+        }
+    };
+    struct Osc { double off = 0, y = 0, aim = 0, pace = 1; uint32_t s = 0; int left = 0, turn = 0; bool met = false; };
+    struct DecQ {
+        uint8_t op = NOP, f = 0, os = 0, n = 0;
+        uint16_t ci = NO_CACHE, insIdx = 0;
+        double imm = 0;
+    };
+    void decode();
+    double wander(Osc& o, int v, int which, double hz, double pit, double& ph);
+    void runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double bpm, double pos16, double inc16, int i0);
+
+    Prog pr;
+    std::vector<DecQ> dec;
+    std::vector<double> opCache; // 4 * CACHE_STRIDE doubles per stateful op (lane-major: [ci + v * CACHE_STRIDE + j])
+    std::vector<float> ring[4];
+    std::vector<Near> clean[4];
+    std::vector<Twice> ends[4];
+    std::vector<Corner> edges[4];
+    uint32_t ringAt[4][NRING] = {};
+    int nring = 0;
+    uint8_t kw[NK] = {};
+    int nkw = 0;
+    uint16_t qused = 0;
+
+    alignas(64) double B[NBUF][2][4] = {};
+    alignas(64) double K[NK][4] = {};
+    Biquad4 Q[NBQ];
+    double srate[4] = { 48000, 48000, 48000, 48000 };
+    double gate[4] = { 1, 1, 1, 1 }, vel[4] = { 1, 1, 1, 1 };
+    float knobs[4][NKNOB] = {};
+    uint32_t salt[4] = {};
+    double juice[4] = {}, push[4] = {}, hertz[4] = { 48000, 48000, 48000, 48000 };
+    static constexpr int NOSC = 24;
+    Osc osc[4][NOSC];
+    int scaleMask = 0xFFF, scaleKey = 0;
+    int trackNote = -1;
+    bool running = true;
+    int since = 0;
+    uint32_t tick = 0;
+    int renderLength = 1;
 };
 
 } // namespace mc
