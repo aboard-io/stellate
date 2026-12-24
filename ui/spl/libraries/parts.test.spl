@@ -1,4 +1,5 @@
-# An instrument in a few lines. That the factory's instruments are heard is ui/spl/tests/instruments.test.spl.
+# An instrument in a few lines. That the factory's instruments are heard is
+# ui/spl/tests/instruments.test.spl.
 use "parts"
 
 test "the word {word} makes a part, its settings checked" for word in keys(part_words())

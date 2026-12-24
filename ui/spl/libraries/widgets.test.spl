@@ -14,5 +14,6 @@ test "two numbers from one finger, three from a cube"
 end
 
 test "rows of steps"
-  expect stepgrid("g", "Beat", ["K", "S"], ["x...", "..x."]) has {kind: "grid", rows: ["K", "S"], value: ["x...", "..x."]}
+  expect stepgrid("g", "Beat", ["K", "S"], ["x...", "..x."]) has {kind: "grid", rows: ["K", "S"],
+    value: ["x...", "..x."]}
 end

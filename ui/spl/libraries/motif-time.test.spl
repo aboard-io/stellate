@@ -16,12 +16,14 @@ def told(ns)
 end
 
 def any_line()
-  return any_list(any_map({t: any_int(0, 15), d: any_int(1, 8), st: any_int(20, 40), vel: any_number(0.1, 1)}))
+  return any_list(any_map({t: any_int(0, 15), d: any_int(1, 8), st: any_int(20, 40),
+        vel: any_number(0.1, 1)}))
 end
 
 test "stretched, and squeezed to fill the bar"
   expect told(op_stretch(line(), 2, bar())) is [[0, 8, 0], [8, 8, 1]]
-  expect told(op_stretch(line(), 0.5, bar())) is [[0, 2, 0], [2, 2, 1], [4, 2, 2], [6, 2, 3], [8, 2, 0], [10, 2, 1], [12, 2, 2], [14, 2, 3]]
+  expect told(op_stretch(line(), 0.5, bar())) is [[0, 2, 0], [2, 2, 1], [4, 2, 2], [6, 2, 3], [8, 2, 0],
+    [10, 2, 1], [12, 2, 2], [14, 2, 3]]
   expect told(op_stretch_end(line(), 2, bar())) is [[0, 8, 2], [8, 8, 3]]
 end
 
@@ -100,7 +102,8 @@ test "humanized the same way each time, and never far"
   expect op_human(line(), 0, bar()) is line()
 end
 
-test "harmony by steps of the scale" for row in [[1, [0, 7]], [2, [0, 4]], [3, [0, 2]], [4, [0, 2, 4]], [5, [0, 2, 4, 6]], [-1, [-7, 0]], [-2, [-2, 0]]]
+test "harmony by steps of the scale" for row in [[1, [0, 7]], [2, [0, 4]], [3, [0, 2]], [4, [0, 2, 4]],
+    [5, [0, 2, 4, 6]], [-1, [-7, 0]], [-2, [-2, 0]]]
   expect told(op_harm(slice(line(), 0, 1), row[0], bar())) is map(row[1], st => [0, 4, st])
 end
 
@@ -158,11 +161,13 @@ test "every second note kept, and every second dropped"
 end
 
 test "a palindrome reads the same both ways"
-  expect told(op_palin(line(), bar())) is [[0, 2, 0], [2, 2, 1], [4, 2, 2], [6, 2, 3], [8, 2, 3], [10, 2, 2], [12, 2, 1], [14, 2, 0]]
+  expect told(op_palin(line(), bar())) is [[0, 2, 0], [2, 2, 1], [4, 2, 2], [6, 2, 3], [8, 2, 3],
+    [10, 2, 2], [12, 2, 1], [14, 2, 0]]
 end
 
 test "a step said twice is one note, held over both"
-  expect told(op_dedupe([{t: 0, d: 2, st: 28}, {t: 4, d: 2, st: 28}, {t: 8, d: 2, st: 29}])) is [[0, 6, 0], [8, 2, 1]]
+  expect told(op_dedupe([{t: 0, d: 2, st: 28}, {t: 4, d: 2, st: 28}, {t: 8, d: 2, st: 29}])) is [[0, 6, 0],
+    [8, 2, 1]]
 end
 
 test "a bar with nothing in it stays empty"

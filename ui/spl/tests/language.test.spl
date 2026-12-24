@@ -1,5 +1,5 @@
-# The language's own corners, said in the language. Its reader and its two ways of running are tested in JavaScript
-# (tests/spl*.test.mjs).
+# The language's own corners, said in the language. Its reader and its two ways of running are tested in
+# JavaScript (tests/spl*.test.mjs).
 
 def twice(x)
   return x * 2
@@ -26,9 +26,9 @@ test "a loop's variable that holds no function hides no function of that name"
 end
 
 test "changing one list leaves its copy alone" for items in any_list(any_int(-9, 9))
-  let copy = copy(items)
-  push(copy, 1)
-  expect len(items) is len(copy) - 1
+  let more = copy(items)
+  push(more, 1)
+  expect len(items) is len(more) - 1
 end
 
 test "sorting is settled, and keeps every item" for items in any_list(any_int(-9, 9))

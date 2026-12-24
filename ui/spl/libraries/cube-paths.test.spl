@@ -5,7 +5,8 @@ def there()
 end
 
 test "a late entry waits at its first place"
-  expect delay_path(there(), "1 BAR") is [[0, 0, 0], "1 BAR", [0, 0, 0], "1/4", [127, 0, 0], "500 ms", [127, 127, 127]]
+  expect delay_path(there(), "1 BAR") is [[0, 0, 0], "1 BAR", [0, 0, 0], "1/4", [127, 0, 0], "500 ms",
+    [127, 127, 127]]
   expect delay_path(there(), "soon") fails "delay_path: a time is bars"
 end
 
@@ -16,7 +17,8 @@ end
 test "following: late, moved, or both"
   expect follow_path(there(), "1 BAR") is delay_path(there(), "1 BAR")
   expect follow_path(there(), [0, 10, 0])[0] is [0, 10, 0]
-  expect follow_path(there(), {late: "1 BAR", by: [0, 10, 0]}) is delay_path(slide_path(there(), [0, 10, 0]), "1 BAR")
+  expect follow_path(there(), {late: "1 BAR", by: [0, 10, 0]}) is delay_path(slide_path(there(), [0, 10,
+        0]), "1 BAR")
 end
 
 test "the answer comes back the way the call went, upside down"
@@ -30,7 +32,8 @@ test "a gesture as a path, its times kept"
   expect record([[0, 0, 0, 0], [1, 2]]) fails "place 1"
 end
 
-test "a wander stays in the cube and comes home, the same walk for the same number" for x in any_int(0, 127), y in any_int(0, 127), n in any_int(-999, 999)
+test "a wander stays in the cube and comes home, the same walk for the same number" for x in any_int(0, 127),
+  y in any_int(0, 127), n in any_int(-999, 999)
   let walk = wander([x, y, 64], n)
   let places = filter(walk, p => type(p) == "list")
   expect walk is wander([x, y, 64], n)

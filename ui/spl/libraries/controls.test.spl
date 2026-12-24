@@ -1,7 +1,8 @@
 use "controls"
 
 test "a control holds what it was left at, or where it starts"
-  expect slider("depth", "Depth", 0, 10, 4) is {kind: "slider", key: "depth", label: "Depth", low: 0, high: 10, value: 4}
+  expect slider("depth", "Depth", 0, 10, 4) is {kind: "slider", key: "depth", label: "Depth", low: 0,
+    high: 10, value: 4}
   here_is({values: {depth: 7}})
   expect slider("depth", "Depth", 0, 10, 4).value is 7
   expect setting("other", "nothing yet") is "nothing yet"

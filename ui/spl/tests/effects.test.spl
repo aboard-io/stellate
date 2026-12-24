@@ -1,6 +1,6 @@
-# What holds for every effect in the library: it reads, it says what it is, it makes a sound with its knobs where they
-# start and at their ends. The four plucked notes it is given reach 0.75. A resonator rings up on them, so a peak of 6 is
-# let pass, and with every knob right up a transient shaper may give 32.
+# What holds for every effect in the library: it reads, it says what it is, it makes a sound with its knobs
+# where they start and at their ends. The four plucked notes it is given reach 0.75. A resonator rings up on
+# them, so a peak of 6 is let pass, and with every knob right up a transient shaper may give 32.
 
 test "{name} sounds, and stays in reach" for name in scripts("effects")
   let s = effect_sound("effects/" + name)

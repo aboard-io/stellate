@@ -1,14 +1,17 @@
-# The libraries whose words are descriptions: a room's steps, a studio's controls, a faceplate's cells. Each word makes a
-# map the page reads, so what must hold for all of them is one thing: what you give a word is in what it makes.
+# The libraries whose words are descriptions: a room's steps, a studio's controls, a faceplate's cells. Each
+# word makes a map the page reads, so what must hold for all of them is one thing: what you give a word is in
+# what it makes.
 
 # (its values are all different, so none can stand in for another)
 def filled(word)
   return map(range(len(word.takes)), i => 1001 + i * 7)
 end
 
-# (words that take a list, a map or a rule, or work something out: each has a test of its own beside its library)
+# (words that take a list, a map or a rule, or work something out: each has a test of its own beside its
+# library)
 def worked_out()
-  return ["passage", "chordstep", "onpart", "earstep", "mixstep", "named", "drums", "pitched", "slider", "steps", "choice", "field",
+  return ["passage", "chordstep", "onpart", "earstep", "mixstep", "named", "drums", "pitched", "slider",
+    "steps", "choice", "field",
     "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube"]
 end
 

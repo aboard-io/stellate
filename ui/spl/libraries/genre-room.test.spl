@@ -1,4 +1,5 @@
-# A lesson's words, read from a genre's rules. That every genre gets a whole lesson is ui/spl/tests/studios.test.spl.
+# A lesson's words, read from a genre's rules. That every genre gets a whole lesson is
+# ui/spl/tests/studios.test.spl.
 use "genre-room"
 
 def house()
@@ -13,7 +14,8 @@ test "the pulse, counted"
   expect on_beats(house(), [0, 4, 8]) is false
 end
 
-test "words in a list" for row in [[[], ""], [["a"], "a"], [["a", "b"], "a and b"], [["a", "b", "c"], "a, b and c"]]
+test "words in a list" for row in [[[], ""], [["a"], "a"], [["a", "b"], "a and b"],
+    [["a", "b", "c"], "a, b and c"]]
   expect and_list(row[0]) is row[1]
 end
 
@@ -23,7 +25,8 @@ test "what house does with its drums"
   expect meter_words(house()) is "four beats a bar"
 end
 
-test "a meter in words" for row in [["34", "three beats a bar"], ["78", "seven eighths grouped 2 + 2 + 3"], ["128", "four beats a bar, each split in three"]]
+test "a meter in words" for row in [["34", "three beats a bar"], ["78", "seven eighths grouped 2 + 2 + 3"],
+    ["128", "four beats a bar, each split in three"]]
   expect meter_words({meter: row[0]}) is row[1]
 end
 
@@ -44,8 +47,9 @@ test "what each part is asked to write" for p in range(4)
 end
 
 test "a study is heard, counted, followed, changed and compared"
-  let g = fill({title: "A Rag", author: "Anon", instrument: "piano", listen: "Listen.", question: "Which hand?", answer: "The left.",
-    cue: 9, returnCue: "It comes back."}, house())
+  let g = fill({title: "A Rag", author: "Anon", instrument: "piano", listen: "Listen.",
+      question: "Which hand?", answer: "The left.",
+      cue: 9, returnCue: "It comes back."}, house())
   let lesson = study_room(g).lesson ?? study_room(g)
   expect len(lesson) > 5
   expect lesson[0].goal is "Hear A Rag"

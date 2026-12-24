@@ -6,8 +6,10 @@ test "six steps, each with a question"
 end
 
 test "genres near one: its kin first, then its family by tempo"
-  let all = [{name: "A", family: "x", bpm: 100}, {name: "B", family: "x", bpm: 140}, {name: "C", family: "x", bpm: 104}, {name: "D", family: "y", bpm: 101}]
-  expect find_sibling_genres({name: "A", family: "x", bpm: 100, kin: ["D", "NOT THERE"]}, all, 2) is ["D", "C"]
+  let all = [{name: "A", family: "x", bpm: 100}, {name: "B", family: "x", bpm: 140},
+    {name: "C", family: "x", bpm: 104}, {name: "D", family: "y", bpm: 101}]
+  expect find_sibling_genres({name: "A", family: "x", bpm: 100, kin: ["D", "NOT THERE"]}, all, 2) is ["D",
+    "C"]
   expect find_sibling_genres({name: "A", family: "x", bpm: 100, kin: []}, all, 9) is ["C", "B", "D"]
   expect find_sibling_genres(none, all, 3) is []
 end
@@ -18,13 +20,15 @@ test "where a section starts"
 end
 
 test "the section to hear first: a chorus with the most parts in it"
-  let scenes = [{id: "a", name: "INTRO", pats: [0, 0, 0]}, {id: "b", name: "CHORUS", pats: [0, 0, 0]}, {id: "c", name: "VERSE", pats: [0, -1, -1]}]
+  let scenes = [{id: "a", name: "INTRO", pats: [0, 0, 0]}, {id: "b", name: "CHORUS", pats: [0, 0, 0]},
+    {id: "c", name: "VERSE", pats: [0, -1, -1]}]
   expect featured_section_index([{scene: "a"}, {scene: "c"}, {scene: "b"}], scenes) is 2
   expect featured_section_index([], scenes) is 0
 end
 
 test "the part that plays a role, by the band or by its name"
-  let parts = [{mode: 1, name: "KEYS"}, {mode: 3, name: "KIT"}, {mode: 1, name: "SUB BASS"}, {mode: 1, name: "LEAD"}]
+  let parts = [{mode: 1, name: "KEYS"}, {mode: 3, name: "KIT"}, {mode: 1, name: "SUB BASS"},
+    {mode: 1, name: "LEAD"}]
   expect map(range(4), r => role_track_index(parts, none, r)) is [1, 2, 0, 3]
   expect role_track_index(parts, [1, 3], 1) is 3
   expect role_track_index([], none, 0) is -1

@@ -40,7 +40,8 @@ test "more hits keep the hits there were" for k in any_int(1, 16), y in any_int(
   expect filter(some, s => not has(more, s)) is []
 end
 
-test "a rhythm's place gives the rhythm back" for hits in any_of([[0, 4, 8, 12], [0, 6, 12], [4, 12], [], [2, 6, 10, 14]])
+test "a rhythm's place gives the rhythm back" for hits in any_of([[0, 4, 8, 12], [0, 6, 12], [4, 12], [],
+      [2, 6, 10, 14]])
   let place = rhythm_place(hits, 16, "METRIC", "SYNC")
   expect place.miss is 0
   expect rhythm_read(16, place.at, "METRIC", "SYNC") is hits

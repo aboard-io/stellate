@@ -1,5 +1,5 @@
-# A genre put together in GENRE DESIGN's words, and what the design then holds. The factory's genres are played by
-# ui/spl/tests/genres.test.spl.
+# A genre put together in GENRE DESIGN's words, and what the design then holds. The factory's genres are
+# played by ui/spl/tests/genres.test.spl.
 use "genres"
 
 def mine()
@@ -13,7 +13,8 @@ test "its tempo, its key and its form"
   key("C#", "DOR", "PENT")
   harmony("SEVENS", "SEMI")
   form("DANCE", 12)
-  expect genre_draft() has {name: "MINE", bpm: 97, swing: 20, meter: "34", key: 1, mode: "DOR", subj: "PENT", chord: "SEVENS",
+  expect genre_draft() has {name: "MINE", bpm: 97, swing: 20, meter: "34", key: 1, mode: "DOR",
+    subj: "PENT", chord: "SEVENS",
     follow: "SEMI", plan: "DANCE", secbars: 12}
 end
 
@@ -38,7 +39,8 @@ test "the drummer's bar, whole or a lane at a time"
   expect bar.H is offbeats()
 end
 
-test "a line said in a word has the hits it says" for row in [[four(), 4], [backbeat(), 2], [offbeats(), 4], [eighths(), 8], [sixteenths(), 16], [spread(5, 16, 0), 5]]
+test "a line said in a word has the hits it says" for row in [[four(), 4], [backbeat(), 2], [offbeats(), 4],
+    [eighths(), 8], [sixteenths(), 16], [spread(5, 16, 0), 5]]
   expect len(row[0]) is 16
   expect len(filter(split(row[0], ""), c => c == "x")) is row[1]
 end
@@ -108,7 +110,8 @@ test "who sits in each chair"
   bass("ANALOG:SUB BASS", "BASS", 1, 2, 2)
   chair3("FM6:ORGAN", "KEYS", "KEYS", "LINE", -2, 1)
   lead("ANALOG:PLUCK", "SYNTH", "SYNTH", "LONG", "JAZZ", 4, 3)
-  expect genre_draft() has {kit: "TIGHT", walk: 1, keys: "LINE", sent: "LONG", amp: "JAZZ", trim: [3, 2, -2, 4], tone: [0, 2, 1, 3]}
+  expect genre_draft() has {kit: "TIGHT", walk: 1, keys: "LINE", sent: "LONG", amp: "JAZZ",
+    trim: [3, 2, -2, 4], tone: [0, 2, 1, 3]}
   keyplayer("FM6:ORGAN", "KEYS", "KEYS", "STAB", 0, 0)
   expect genre_draft().keys is "STAB"
 end

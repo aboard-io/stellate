@@ -83,7 +83,8 @@ test "a long note turned, trilled, and spread over its chord"
   expect keys_of(op_arp(tune([60], 8), bar())) is [60, 64, 67, 72]
 end
 
-test "an ornament fills the time its note had" for op in any_of([op_trill, op_passing]), notes in any_list(any_int(48, 84), 4)
+test "an ornament fills the time its note had" for op in any_of([op_trill, op_passing]),
+  notes in any_list(any_int(48, 84), 4)
   let line = tune(notes, 4)
   expect sum(map(op(line), n => n.d)) is sum(map(line, n => n.d))
 end

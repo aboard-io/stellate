@@ -2,8 +2,10 @@ use "songs"
 
 test "drum bars, and a bass that says how far from its root it plays"
   expect drumbars([{K: "x...", H: "x.x."}, {S: "X"}]) is [
-    {s: 0, n: 0, l: 1, v: 104}, {s: 0, n: 3, l: 1, v: 74}, {s: 2, n: 3, l: 1, v: 74}, {s: 16, n: 1, l: 1, v: 120}]
-  expect four(bassline([36, 31], [[0, 2, 100, 0], [8, 2, 90, 7]]), 1) is [{s: 0, n: 31, l: 2, v: 100}, {s: 8, n: 38, l: 2, v: 90}]
+    {s: 0, n: 0, l: 1, v: 104}, {s: 0, n: 3, l: 1, v: 74}, {s: 2, n: 3, l: 1, v: 74}, {s: 16, n: 1, l: 1,
+      v: 120}]
+  expect four(bassline([36, 31], [[0, 2, 100, 0], [8, 2, 90, 7]]), 1) is [{s: 0, n: 31, l: 2, v: 100},
+    {s: 8, n: 38, l: 2, v: 90}]
 end
 
 test "a sequence of chords is made once, then changed by its name"

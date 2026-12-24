@@ -1,4 +1,5 @@
-# The words the factory's presets are written in. That every preset loads and is heard is ui/spl/tests/presets.test.spl.
+# The words the factory's presets are written in. That every preset loads and is heard is
+# ui/spl/tests/presets.test.spl.
 use "presets"
 
 test "a patch is what differs from the plain voice"
@@ -31,10 +32,12 @@ test "effects, chains and note effects start from something plain"
   expect fx({name: "ROOM", fx: {ret: 20}}).fx has {type: "HALL", ret: 20}
   expect insert({name: "I"}).insert has {type: "OFF", steps: 65535, mix: 100}
   expect chain({name: "C"}) has {bpm: 120, len: 64}
-  expect mangles({name: "M", mangles: [{type: "ARP"}, {type: "ECHO", on: 0}]}).mangles is [{type: "ARP", on: 1, p: {}}, {type: "ECHO", on: 0, p: {}}]
+  expect mangles({name: "M", mangles: [{type: "ARP"}, {type: "ECHO", on: 0}]}).mangles is [{type: "ARP",
+      on: 1, p: {}}, {type: "ECHO", on: 0, p: {}}]
 end
 
-test "steps as a number, the first the lowest" for row in [["x", 1], [".x", 2], ["x.x.", 5], ["xxxxxxxxxxxxxxxx", 65535], ["", 0]]
+test "steps as a number, the first the lowest" for row in [["x", 1], [".x", 2], ["x.x.", 5],
+    ["xxxxxxxxxxxxxxxx", 65535], ["", 0]]
   expect steps(row[0]) is row[1]
 end
 

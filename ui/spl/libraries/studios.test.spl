@@ -9,7 +9,8 @@ test "a tool goes on a part with the knobs it is told"
 end
 
 test "a tool that is not there, a knob it does not have, a number past its end" for row in [
-    ["NONSENSE", {}, "Unknown studio tool"], ["PLATE", {fuzz: 1}, "has no FUZZ"], ["PLATE", {decay: 101}, "0 to 100"], ["PLATE", 7, "a map of named knobs"]]
+    ["NONSENSE", {}, "Unknown studio tool"], ["PLATE", {fuzz: 1}, "has no FUZZ"], ["PLATE", {decay: 101},
+      "0 to 100"], ["PLATE", 7, "a map of named knobs"]]
   expect tool(2, row[0], row[1]) fails row[2]
 end
 

@@ -21,7 +21,8 @@ end
 
 test "a drum grid: pads by letter, a feel, a hat level, | for the eye"
   expect drum_grid({K: "x.X.", H: "x|x"}, {X: {v: 120, a: 1}, x: 100, hat: 70}, 16) is [
-    {s: 16, n: 0, l: 1, v: 100}, {s: 18, n: 0, l: 1, v: 120, a: 1}, {s: 16, n: 3, l: 1, v: 70}, {s: 17, n: 3, l: 1, v: 70}]
+    {s: 16, n: 0, l: 1, v: 100}, {s: 18, n: 0, l: 1, v: 120, a: 1}, {s: 16, n: 3, l: 1, v: 70}, {s: 17,
+      n: 3, l: 1, v: 70}]
 end
 
 test "a drum grid played again to fill its steps, with rolls and late hits"

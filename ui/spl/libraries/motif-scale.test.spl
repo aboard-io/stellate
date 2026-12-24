@@ -1,12 +1,14 @@
-# A motif's note stands on a step of the scale (ST, counted from the key's lowest note) with an accidental (ACC), so it can
-# be moved along the scale and be led back to the chord. What must hold is that nothing is lost on the way there and back.
+# A motif's note stands on a step of the scale (ST, counted from the key's lowest note) with an accidental
+# (ACC), so it can be moved along the scale and be led back to the chord. What must hold is that nothing is
+# lost on the way there and back.
 use "motif-scale"
 
 def in_c()
   return motif_ctx(0, "MAJOR", none, none, false, 16)
 end
 
-test "a key goes to a step of the scale and back, in any key" for p in any_pitch(), key in any_int(0, 11), name in any_of(["MAJOR", "MINOR", "DORIAN", "PENTA MINOR", "BLUES"])
+test "a key goes to a step of the scale and back, in any key" for p in any_pitch(), key in any_int(0, 11),
+  name in any_of(["MAJOR", "MINOR", "DORIAN", "PENTA MINOR", "BLUES"])
   let ctx = motif_ctx(key, name, none, none, false, 16)
   let m = motif_from_midi(p, ctx)
   expect motif_to_midi(m.st, m.acc, ctx) is p
@@ -47,7 +49,8 @@ test "a changed copy leaves the note it came from"
   expect note.d is 1
 end
 
-test "in order of time, then of pitch" for ns in any_list(any_map({t: any_int(0, 15), d: any_int(1, 4), st: any_int(20, 40)}))
+test "in order of time, then of pitch" for ns in any_list(any_map({t: any_int(0, 15), d: any_int(1, 4),
+        st: any_int(20, 40)}))
   let sorted = motif_sort_t(ns)
   expect len(sorted) is len(ns)
   for note in slice(sorted, 1) as i
@@ -55,7 +58,8 @@ test "in order of time, then of pitch" for ns in any_list(any_map({t: any_int(0,
   end
 end
 
-test "a bar keeps what starts in it, and cuts what runs over" for ns in any_list(any_map({t: any_int(-4, 24), d: any_int(1, 20), st: any_int(20, 40)}))
+test "a bar keeps what starts in it, and cuts what runs over" for ns in any_list(any_map({t: any_int(-4,
+          24), d: any_int(1, 20), st: any_int(20, 40)}))
   let kept = motif_fit(ns, 16)
   expect len(kept) is len(filter(ns, n => n.t >= 0 and n.t < 16))
   for note in kept
@@ -64,11 +68,13 @@ test "a bar keeps what starts in it, and cuts what runs over" for ns in any_list
 end
 
 test "new pitches on an old rhythm"
-  expect motif_keep_rhythm([{t: 0, d: 1, st: 1}, {t: 1, d: 3, st: 2}], [{st: 9, acc: 0}, {st: 8, acc: 1}]) is [
+  expect motif_keep_rhythm([{t: 0, d: 1, st: 1}, {t: 1, d: 3, st: 2}],
+    [{st: 9, acc: 0}, {st: 8, acc: 1}]) is[
     {t: 0, d: 1, st: 9, acc: 0}, {t: 1, d: 3, st: 8, acc: 1}]
 end
 
-test "numbers as a musician reads them" for row in [[0.5, "½"], [1.5, "1½"], [2, "2"], [0.3333, "⅓"], [1.1, "1.1"]]
+test "numbers as a musician reads them" for row in [[0.5, "½"], [1.5, "1½"], [2, "2"], [0.3333, "⅓"],
+    [1.1, "1.1"]]
   expect motif_frac(row[0]) is row[1]
 end
 
@@ -77,7 +83,8 @@ test "a lane's number, whole when it is whole"
   expect motif_fmt_v(0.333) is "0.33"
 end
 
-test "how far, in words" for row in [[0, "unison"], [2, "3rd up"], [-1, "2nd down"], [7, "octave up"], [-9, "9 steps down"]]
+test "how far, in words" for row in [[0, "unison"], [2, "3rd up"], [-1, "2nd down"], [7, "octave up"],
+    [-9, "9 steps down"]]
   expect motif_iv_name(row[0]) is row[1]
 end
 
@@ -88,7 +95,8 @@ test "a pattern laid over its bars, again and again"
   expect bars[2][0] has {s: 0, n: 60}
 end
 
-test "a bar of notes there and back is the same bar" for ns in any_list(any_map({s: any_int(0, 15), n: any_int(24, 107), l: any_int(1, 8), v: any_int(1, 127)}), 6)
+test "a bar of notes there and back is the same bar" for ns in any_list(any_map({s: any_int(0, 15),
+        n: any_int(24, 107), l: any_int(1, 8), v: any_int(1, 127)}), 6)
   # (two notes on one key at one step are one note: the first of them)
   let once = {}
   for note in ns
@@ -98,5 +106,6 @@ test "a bar of notes there and back is the same bar" for ns in any_list(any_map(
     end
   end
   let want = map(keys(once), k => once[k])
-  expect motif_to_stellate(motif_from_stellate(ns, in_c()), in_c()) plays map(want, n => [n.s, n.n, n.l, n.v])
+  expect motif_to_stellate(motif_from_stellate(ns, in_c()), in_c()) plays map(want,
+    n => [n.s, n.n, n.l, n.v])
 end

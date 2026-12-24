@@ -1497,7 +1497,6 @@
         "complex259",
         "complexbody",
         "cvknob",
-        "cvout",
         "keys218",
         "osc258",
         "uncertainty266"
@@ -1559,6 +1558,7 @@
         "sideband"
       ],
       "exports": [
+        "cvout",
         "delay277",
         "filter291",
         "gates208",

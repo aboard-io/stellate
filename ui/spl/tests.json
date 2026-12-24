@@ -1,8 +1,431 @@
 {
+ "libraries/birdsong.test": [
+  "a phrase and its answer",
+  "an answer twice as long as the call it came from"
+ ],
+ "libraries/broadcast.test": [
+  "words, plain and in the headline face",
+  "the station mark is three bands",
+  "a strap is a slanted ribbon of the size it is given",
+  "a shape that comes in, waits and leaves"
+ ],
+ "libraries/controls.test": [
+  "a control holds what it was left at, or where it starts",
+  "a value from an older panel is kept in reach",
+  "a choice says its name, and a line of text its limit"
+ ],
+ "libraries/cube-harmony.test": [
+  "round a circle, whichever way",
+  "a root by its name or its numeral",
+  "a numeral counts in the song's key",
+  "every place on the lattice is a chord, and that chord's place is where it was",
+  "a chord of each quality goes there and back",
+  "the moves P, L and R undo themselves, UP and DOWN undo each other",
+  "a place as a point of the cube",
+  "a sequence as a path, and a path as a sequence",
+  "the whole song moved a fifth"
+ ],
+ "libraries/cube-paths.test": [
+  "a late entry waits at its first place",
+  "one path, then another",
+  "following: late, moved, or both",
+  "the answer comes back the way the call went, upside down",
+  "a gesture as a path, its times kept",
+  "a wander stays in the cube and comes home, the same walk for the same number",
+  "off an edge and back in"
+ ],
+ "libraries/cube-rhythm.test": [
+  "a corner ranks every step of the bar once",
+  "the strong beats come first",
+  "a corner it does not know",
+  "halfway between two orders is an order still",
+  "all of one or all of the other",
+  "more hits keep the hits there were",
+  "a rhythm's place gives the rhythm back",
+  "a drum written from a place, and found there again",
+  "a part's clock"
+ ],
+ "libraries/cube.test": [
+  "a cube is a set of frames in the song, named in turn",
+  "a place with a name",
+  "how it is read: circles, steps, and where it starts",
+  "what can move it",
+  "a path laid through a cube is numbers, and any cube can take it",
+  "a path kept in the song by its name"
+ ],
+ "libraries/dsp.test": [
+  "a low pass takes the top off, more the smaller its share",
+  "a soft clip holds any drive under full",
+  "a level that stands off centre is brought back",
+  "width: none is one speaker's sound in both, one is what came in"
+ ],
+ "libraries/effects.test": [
+  "a control turned by its name, on the part in front",
+  "a control that is not there, or is there twice"
+ ],
+ "libraries/euclid.test": [
+  "the rhythms it is known for",
+  "it has the hits it is asked for, however it is turned",
+  "its gaps are as even as they can be: two lengths, a step apart",
+  "a whole turn is no turn"
+ ],
+ "libraries/faces.test": [
+  "a cell of the faceplate, under another name or only for drums"
+ ],
+ "libraries/fm.test": [
+  "a name is ten characters, short ones filled with spaces",
+  "six operators are written last first, twenty-one numbers each",
+  "an operator at a ratio, at half, or at a pitch of its own",
+  "four operators, their ratios from the table",
+  "an FM patch is the voice in operator A, alone, with the filter open",
+  "a four-operator voice: its operators in the chip's order, then the voice, then the extras"
+ ],
+ "libraries/genre-room.test": [
+  "the pulse, counted",
+  "words in a list",
+  "what house does with its drums",
+  "a meter in words",
+  "the sections that carry the song come first",
+  "what each part is asked to write",
+  "a study is heard, counted, followed, changed and compared"
+ ],
+ "libraries/genres.test": [
+  "its tempo, its key and its form",
+  "the changes of the verse, the chorus and the bridge",
+  "the drummer's bar, whole or a lane at a time",
+  "a line said in a word has the hits it says",
+  "a theme for each chair",
+  "how the band plays together",
+  "what it is and where it is from",
+  "a form of its own, and the rules a song keeps",
+  "progressions, themes and drum bars with names of their own",
+  "variations, and how often one is played",
+  "who sits in each chair",
+  "a chair's colour, and what moves it",
+  "where it stands among the others",
+  "an even or an uneven sixteenth",
+  "a progression taken away, and what a section plays",
+  "rules of its own, and a genre made from the song that is open",
+  "a tuning, an ensemble and a printed score, by name"
+ ],
+ "libraries/grooves.test": [
+  "{name} is a drummer's bar",
+  "{name} is a theme for the bass, the keys and the lead",
+  "changes by the name players know"
+ ],
+ "libraries/instrument.test": [
+  "a map as JSON"
+ ],
+ "libraries/intervals.test": [
+  "a major scale's intervals from its root are major or perfect",
+  "an octave wider is the same quality"
+ ],
+ "libraries/lists.test": [
+  "each value once, in the order first met",
+  "what is left has every value, and none twice",
+  "going round a list",
+  "turned, and turned back",
+  "laid end to end, one level deep",
+  "between two values",
+  "words filled out"
+ ],
+ "libraries/mangles.test": [
+  "a mangle put together from its nodes",
+  "where a cable goes in, by its name"
+ ],
+ "libraries/modular/cabinet-control.test": [
+  "eight stages, three rows, and the switch that plays the rows one after another"
+ ],
+ "libraries/motif-ops.test": [
+  "{name} at its own setting keeps to the bar and has a label",
+  "on drums, what moves a pitch does nothing",
+  "a change that is off, and one it does not know, do nothing",
+  "one after another, in order",
+  "labels with their amounts",
+  "many labels at once",
+  "sparser has fewer, busier has more",
+  "a surprise is made of changes there are"
+ ],
+ "libraries/motif-pitch.test": [
+  "moved along the scale, by semitones, by octaves",
+  "upside down, about its first note, its middle, or the chord's root",
+  "upside down twice is the right way up",
+  "wider, and narrower",
+  "led to the chord, all of it or on the beat",
+  "five notes of the seven",
+  "every other note on the root below",
+  "the head twice, or the tail",
+  "said in half the time, then again a step away",
+  "thinned towards its end, or to its beats",
+  "a third filled in",
+  "a long note turned, trilled, and spread over its chord",
+  "an ornament fills the time its note had",
+  "a canon enters late, higher and softer",
+  "a short motif goes round to fill its bar"
+ ],
+ "libraries/motif-scale.test": [
+  "a key goes to a step of the scale and back, in any key",
+  "a note of the scale has no accidental",
+  "what a bar knows of its chord",
+  "the notes of the chord around a key",
+  "a note put on a key keeps its time",
+  "a changed copy leaves the note it came from",
+  "in order of time, then of pitch",
+  "a bar keeps what starts in it, and cuts what runs over",
+  "new pitches on an old rhythm",
+  "numbers as a musician reads them",
+  "a lane's number, whole when it is whole",
+  "how far, in words",
+  "a pattern laid over its bars, again and again",
+  "a bar of notes there and back is the same bar"
+ ],
+ "libraries/motif-time.test": [
+  "stretched, and squeezed to fill the bar",
+  "turned round the bar and back",
+  "swing holds back every other sixteenth, and only those",
+  "a warp of one changes nothing, and more drags the middle",
+  "pairs dotted",
+  "set to a grid, a note that lands on itself once",
+  "every note held to the next",
+  "length from a sixty-fourth, by its own, to over the next",
+  "sliced, by steps while there are steps and then by rolls",
+  "shut, or let through",
+  "louder, softer, swelling and fading",
+  "what a note says of itself: chance, rolls, accent, glide",
+  "humanized the same way each time, and never far",
+  "harmony by steps of the scale",
+  "an echo dies away",
+  "a chord strummed up, or down",
+  "folded into an octave",
+  "a note said again and again, and repeats tied",
+  "backwards twice is forwards",
+  "the pitches backwards, the rhythm as it was",
+  "the same pitches in another order",
+  "turned by one",
+  "every second note kept, and every second dropped",
+  "a palindrome reads the same both ways",
+  "a step said twice is one note, held over both",
+  "a bar with nothing in it stays empty"
+ ],
+ "libraries/neon.test": [
+  "shapes at their places",
+  "an outline, moved and turned"
+ ],
+ "libraries/notes.test": [
+  "notes from rows, one level for all",
+  "moved in time and in pitch",
+  "moved and moved back",
+  "a stretch of them, from its own start",
+  "a drum grid: pads by letter, a feel, a hat level, | for the eye",
+  "a drum grid played again to fill its steps, with rolls and late hits",
+  "a line written as words, a note held with @ or *"
+ ],
+ "libraries/palettes.test": [
+  "eight palettes, a name and four colours each"
+ ],
+ "libraries/panels.test": [
+  "a caption and a row of keys",
+  "a note added, a note left out"
+ ],
+ "libraries/parts.test": [
+  "the word {word} makes a part, its settings checked",
+  "a player, something that rings, and a way out",
+  "two strings under one hammer, sharing a board",
+  "what cannot be joined says why",
+  "something wedged on a string",
+  "a knob starts where its part does",
+  "the part it needs, solid or air"
+ ],
+ "libraries/pitch.test": [
+  "names and numbers",
+  "a name is read back as the key it names",
+  "an interval by its letters, not only its keys",
+  "an interval down has the name it has going up"
+ ],
+ "libraries/presets.test": [
+  "a patch is what differs from the plain voice",
+  "the parts of a voice, plain",
+  "a kit is eight pads, and its two hats choke each other",
+  "effects, chains and note effects start from something plain",
+  "steps as a number, the first the lowest",
+  "a groove's drums and bass",
+  "a chip, its tables empty until they are given"
+ ],
+ "libraries/pro-compose.test": [
+  "every step says what it asks",
+  "a section's recipes are ones its parts have",
+  "a recipe it does not have is the first",
+  "the {row[0]} recipe {row[1]} makes four bars from one",
+  "a motif to start from is in its key",
+  "clear is an empty bar, and an empty bar stays empty"
+ ],
+ "libraries/rhythm.test": [
+  "hits drawn as letters",
+  "steps as they are counted aloud",
+  "fractions of a beat",
+  "fractions add whichever comes first",
+  "the euclid library comes along"
+ ],
+ "libraries/river-form.test": [
+  "every part a section names is a player's or the band's",
+  "the second chorus lands where the first did not"
+ ],
+ "libraries/room.test": [
+  "a passage starts a bar early, and never before the song",
+  "a step of chords shows I where any will do",
+  "a listening step, and a mixing step",
+  "a control for a part"
+ ],
+ "libraries/songs.test": [
+  "drum bars, and a bass that says how far from its root it plays",
+  "a sequence of chords is made once, then changed by its name",
+  "a section plays the sequence it is told to"
+ ],
+ "libraries/step-compose.test": [
+  "six steps, each with a question",
+  "genres near one: its kin first, then its family by tempo",
+  "where a section starts",
+  "the section to hear first: a chorus with the most parts in it",
+  "the part that plays a role, by the band or by its name",
+  "the chord at a bar, round the sequence",
+  "a form cut short stops at the first section over the length",
+  "a lift only goes up",
+  "the choices at step {step.id} each have a kind and a badge",
+  "no step, no choices",
+  "every quick genre is in the catalogue"
+ ],
+ "libraries/studio.test": [
+  "the variation lesson: a hit, a copy, a change, and the two side by side"
+ ],
+ "libraries/studios.test": [
+  "a tool goes on a part with the knobs it is told",
+  "a tool that is not there, a knob it does not have, a number past its end",
+  "every tool an editor's studio offers is one there is",
+  "a recording on the keys, forwards and backwards",
+  "a pattern written as rows, and a lane that moves along it",
+  "a small stage",
+  "a studio's keyboard plays a recording"
+ ],
+ "libraries/theory.test": [
+  "a key by its name or its number",
+  "scales from a root",
+  "a scale is a list of steps up from its root, inside an octave",
+  "a scale can be a list of its own, and one with no such name is refused",
+  "a scale's length of degrees is an octave, both ways",
+  "every note of a run is in its scale",
+  "snap goes to the nearest note, the lower of two as near",
+  "snap lands in the scale, and then stays",
+  "chords from a root",
+  "every quality is written in a way that is read back",
+  "a quality or a symbol it lacks",
+  "thirds stacked on a degree, and the numeral that names them",
+  "a numeral's root is the degree it names",
+  "a flat or a sharp before a numeral moves it",
+  "up and back is where it began",
+  "a fifth on and a fifth back is where it began, and it stays in its octave",
+  "twelve fifths go through every key once",
+  "steps along a scale",
+  "a step on and a step back, for a note of the scale",
+  "a chord turned over",
+  "turning a chord over keeps its notes' names, and turning it back gives it back",
+  "a chord led to the next keeps its names and moves each voice little",
+  "the three moves that keep two notes",
+  "each of the three moves undoes itself",
+  "a tritone away twice is home",
+  "a move by another of its names is the same move",
+  "a move it does not know leaves the chord alone"
+ ],
+ "libraries/transform-lanes.test": [
+  "the lane {ax.name} reads back the values it can hold",
+  "the lane {ax.name} at rest leaves the tune alone",
+  "a tile of the deck is a change there is, and gives notes in the pattern",
+  "a tune laid over two bars, the second a step up",
+  "with fit on, the strong beats of a moved bar are led to its chord",
+  "a locked bar stays as it was written",
+  "a change for one drum leaves the others",
+  "the first cells of a lane round and round",
+  "a lane as it is drawn",
+  "nothing in, nothing out"
+ ],
+ "libraries/universal-gm.test": [
+  "eight programs to a family",
+  "a kit of eight pads, each on a drum circuit",
+  "voices of core {core}: settings on their knobs, no name twice",
+  "a recipe is a model with some of its knobs moved",
+  "a program that is no model plays the first",
+  "a whole sound: {preset.name}",
+  "two programs on one chip"
+ ],
+ "libraries/widgets.test": [
+  "a knob and a switch",
+  "two numbers from one finger, three from a cube",
+  "rows of steps"
+ ],
+ "libraries/writing.test": [
+  "a word's length and its notes",
+  "chord symbols, a major triad for one it lacks"
+ ],
  "tests/commands.test": [
   "a tempo is the tempo, and nothing else",
   "a tempo out of reach goes to the nearest there is",
   "a command that cannot run says so",
   "any tempo from 20 to 300 is kept"
+ ],
+ "tests/effects.test": [
+  "{name} sounds, and stays in reach",
+  "{name} holds with every knob down, and every knob up",
+  "{name} says what it does"
+ ],
+ "tests/genres.test": [
+  "{id} makes a song"
+ ],
+ "tests/instruments.test": [
+  "{name} plays a note",
+  "General MIDI program {program} plays a note"
+ ],
+ "tests/language.test": [
+  "a function kept in a loop's variable can be called",
+  "a loop's variable that holds no function hides no function of that name",
+  "changing one list leaves its copy alone",
+  "sorting is settled, and keeps every item"
+ ],
+ "tests/modules.test": [
+  "{module.library}'s {module.name} goes in a rack"
+ ],
+ "tests/pieces.test": [
+  "the piece {name} has all its bars",
+  "the picture {name} changes what is on the screen",
+  "the mangle {name} is a design that compiles",
+  "the panel {name} is drawn, and leaves the notes it is given alone"
+ ],
+ "tests/presets.test": [
+  "the sound {name}",
+  "the kit {name}",
+  "the drum {name}",
+  "the insert {name}",
+  "the shared effect {name}",
+  "the drums' chain of note effects {name}",
+  "the bass line's chain of note effects {name}",
+  "the chain of note effects {name}",
+  "the beat {name}"
+ ],
+ "tests/racks.test": [
+  "{name} plays a note"
+ ],
+ "tests/scores.test": [
+  "{id} plays"
+ ],
+ "tests/scripts.test": [
+  "{path} means the same when it is tidied, and is tidy after"
+ ],
+ "tests/songs.test": [
+  "{path} makes a song that can be heard"
+ ],
+ "tests/studios.test": [
+  "the studio {name} declares a room",
+  "the lessons of {id}: one to write by, one to listen by"
+ ],
+ "tests/words.test": [
+  "{word.library}'s {word.name} keeps what it is given"
  ]
 }

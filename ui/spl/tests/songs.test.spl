@@ -1,5 +1,5 @@
-# What holds for every script that makes a song: it runs from an empty one, can be heard, and written out as a script it
-# is the same song again.
+# What holds for every script that makes a song: it runs from an empty one, can be heard, and written out as
+# a script it is the same song again.
 
 let kinds = ["songs", "stellate-85", "examples", "lessons", "courses"]
 

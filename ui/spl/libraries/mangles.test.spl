@@ -18,6 +18,7 @@ test "a mangle put together from its nodes"
   expect made.graph.wires | len() is 1
 end
 
-test "where a cable goes in, by its name" for row in [["OUT", "note", 0], ["MAKE", "copies", 4], ["PICK", "if", 0], ["ADD", "b", 1]]
+test "where a cable goes in, by its name" for row in [["OUT", "note", 0], ["MAKE", "copies", 4],
+    ["PICK", "if", 0], ["ADD", "b", 1]]
   expect mangle_socket(row[0], row[1]) is row[2]
 end

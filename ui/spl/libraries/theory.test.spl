@@ -41,7 +41,8 @@ test "a scale can be a list of its own, and one with no such name is refused"
   expect scale("NOPE") fails "Choose a scale"
 end
 
-test "a scale's length of degrees is an octave, both ways" for name in any_of(scale_names()), d in any_int(-20, 20)
+test "a scale's length of degrees is an octave, both ways" for name in any_of(scale_names()),
+  d in any_int(-20, 20)
   expect degree(60, name, d + len(scale(name))) is degree(60, name, d) + 12
 end
 
@@ -55,7 +56,8 @@ test "snap goes to the nearest note, the lower of two as near"
   expect snap(64, 60, "MAJOR") is 64
 end
 
-test "snap lands in the scale, and then stays" for p in any_pitch(), root in any_int(0, 11), name in any_of(scale_names())
+test "snap lands in the scale, and then stays" for p in any_pitch(), root in any_int(0, 11),
+  name in any_of(scale_names())
   let q = snap(p, root, name)
   expect in_scale(q, root, name)
   expect snap(q, root, name) is q
@@ -125,7 +127,8 @@ test "steps along a scale"
   expect step_scale(61, 60, "MAJOR", 0) is 60
 end
 
-test "a step on and a step back, for a note of the scale" for name in any_of(scale_names()), d in any_int(-10, 10)
+test "a step on and a step back, for a note of the scale" for name in any_of(scale_names()),
+  d in any_int(-10, 10)
   let n = degree(60, name, d)
   expect prev_scale_step(next_scale_step(n, 60, name), 60, name) is n
 end
@@ -136,7 +139,8 @@ test "a chord turned over"
   expect invert([], 2) is []
 end
 
-test "turning a chord over keeps its notes' names, and turning it back gives it back" for n in any_int(0, 6), q in any_of(chord_qualities())
+test "turning a chord over keeps its notes' names, and turning it back gives it back" for n in any_int(0, 6),
+  q in any_of(chord_qualities())
   let c = chord(60, q)
   expect roots(invert(c, n)) is roots(c)
   if c[len(c) - 1] - c[0] < 12
@@ -144,7 +148,8 @@ test "turning a chord over keeps its notes' names, and turning it back gives it 
   end
 end
 
-test "a chord led to the next keeps its names and moves each voice little" for a in any_int(0, 11), b in any_int(0, 11)
+test "a chord led to the next keeps its names and moves each voice little" for a in any_int(0, 11),
+  b in any_int(0, 11)
   let from = chord(60 + a, "MAJ")
   let to = chord(48 + b, "MIN")
   let led = voice_lead(from, to)
@@ -153,7 +158,8 @@ test "a chord led to the next keeps its names and moves each voice little" for a
   expect abs(led[1] - from[1]) <= 9
 end
 
-test "the three moves that keep two notes" for row in [["P", "Cm"], ["R", "Am"], ["L", "Em"], ["fifth", "G"], ["fourth", "F"], ["tritone", "F#"], ["+1", "C#"], ["-1", "B"]]
+test "the three moves that keep two notes" for row in [["P", "Cm"], ["R", "Am"], ["L", "Em"],
+    ["fifth", "G"], ["fourth", "F"], ["tritone", "F#"], ["+1", "C#"], ["-1", "B"]]
   expect chord_name(next_chord([60, 64, 67], row[0])) is row[1]
 end
 
@@ -171,7 +177,9 @@ test "a tritone away twice is home" for root in any_int(0, 11)
   expect roots(tritone_sub(tritone_sub(c))) is roots(c)
 end
 
-test "a move by another of its names is the same move" for pair in [["cw", "fifth"], ["iv", "fourth"], ["half_up", "+1"], ["relative", "r"], ["parallel", "p"], ["leading", "l"], ["sub", "tritone"], ["inv_up", "invert"]]
+test "a move by another of its names is the same move" for pair in [["cw", "fifth"], ["iv", "fourth"],
+    ["half_up", "+1"], ["relative", "r"], ["parallel", "p"], ["leading", "l"], ["sub", "tritone"],
+    ["inv_up", "invert"]]
   expect next_chord([57, 60, 64], pair[0]) is next_chord([57, 60, 64], pair[1])
 end
 

@@ -1,8 +1,9 @@
 # What holds for every instrument written out as a model, and for the General MIDI bank made of them.
 use "gm-bank"
 
-# Two are far too quiet: the folds and the sax's tract leave their models at a thousandth of full scale, and their gain is
-# also in the engine's own copy (src/stellate88/BuiltLib.h). They are held to making some sound at all.
+# Two are far too quiet: the folds and the sax's tract leave their models at a thousandth of full scale, and
+# their gain is also in the engine's own copy (src/stellate88/BuiltLib.h). They are held to making some sound
+# at all.
 let faint = ["folds", "sax-tract"]
 
 test "{name} plays a note" for name in scripts("instruments")

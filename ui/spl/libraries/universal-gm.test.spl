@@ -1,7 +1,7 @@
 # The tables Neural 9 is played from: every program in them is one there is, every setting on its knob.
 use "universal-gm"
 
-test "eight programs to a family" 
+test "eight programs to a family"
   expect len(universal_gm_families()) is 16
 end
 

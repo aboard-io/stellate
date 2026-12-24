@@ -42,7 +42,8 @@ test "the {row[0]} recipe {row[1]} makes four bars from one" for row in all_reci
   end
 end
 
-test "a motif to start from is in its key" for role in any_of(["bass", "lead"]), key in any_int(0, 11), style in any_of(["first", "pulse", "rising"])
+test "a motif to start from is in its key" for role in any_of(["bass", "lead"]), key in any_int(0, 11),
+  style in any_of(["first", "pulse", "rising"])
   let motif = pro_starter_motif(role, key, "MINOR", style)
   expect filter(motif, n => not in_scale(n.n, key, "MINOR")) is []
 end

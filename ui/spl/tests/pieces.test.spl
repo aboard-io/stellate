@@ -1,7 +1,8 @@
-# What holds for the scripts that are read for what they make, not played: each one runs, and makes the thing its kind is
-# opened for.
+# What holds for the scripts that are read for what they make, not played: each one runs, and makes the thing
+# its kind is opened for.
 
-test "the piece {name} has all its bars" for name in ["maple-leaf-rag", "mazurka", "musette", "polonaise", "sarabande", "slip-jig", "wild-rider"]
+test "the piece {name} has all its bars" for name in ["maple-leaf-rag", "mazurka", "musette", "polonaise",
+    "sarabande", "slip-jig", "wild-rider"]
   let study = run_script("repertoire/" + name).made.study
   expect len(study.name) > 0
   expect len(study.bars) > 0
@@ -27,7 +28,8 @@ test "the mangle {name} is a design that compiles" for name in scripts("mangles"
 end
 
 test "the panel {name} is drawn, and leaves the notes it is given alone" for name in scripts("panels")
-  here_is({notes: [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 80}], order: [0, 1], length: 16, lengths: [16, 16], track: 2, pattern: 0})
+  here_is({notes: [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 80}], order: [0, 1], length: 16,
+      lengths: [16, 16], track: 2, pattern: 0})
   let made = run_script("panels/" + name).made
   expect len(made.panel) > 0
 end

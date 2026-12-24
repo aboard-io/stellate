@@ -1,10 +1,12 @@
-# What holds for every module of the modular cabinets: put in a new rack on its own, it adds boxes of its own and leaves
-# at least one jack to cable, and the voice it makes compiles. Whole racks are played by ui/spl/tests/racks.test.spl.
+# What holds for every module of the modular cabinets: put in a new rack on its own, it adds boxes of its own
+# and leaves at least one jack to cable, and the voice it makes compiles. Whole racks are played by
+# ui/spl/tests/racks.test.spl.
 
 def families()
-  return ["east", "west", "cabinet-control", "cabinet-filters", "cabinet-sequence", "euro-control", "euro-cube", "euro-sequence",
-    "euro-shapers", "euro-sound", "euro-sources", "euro-tools", "euro-units", "euro-voices", "matrix-control", "matrix-sound",
-    "west200-control", "west200-generators", "west200-shapers"]
+  return ["east", "west", "cabinet-control", "cabinet-filters", "cabinet-sequence", "euro-control",
+    "euro-cube", "euro-sequence", "euro-shapers", "euro-sound", "euro-sources", "euro-tools",
+    "euro-units", "euro-voices", "matrix-control", "matrix-sound", "west200-control",
+    "west200-generators", "west200-shapers"]
 end
 
 use "racks"
