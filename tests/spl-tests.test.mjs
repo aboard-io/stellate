@@ -206,9 +206,11 @@ test('a block inside a test, and the word end in a string, do not close it', asy
 test('the formatter leaves a test meaning what it meant, and a value apart from the word before it', async () => {
   const ctx = createContext({ window: {} });
   runInContext(readFileSync(join(ROOT, 'ui/os/core/spl-fmt.js'), 'utf8'), ctx);
-  const src = 'test "t" for a in [1, 2],\n  b in [-1]\n  expect [b] is [-1]\n  expect b is -1\n  expect has([a], a)\nend\n';
+  const src = 'test "t" for a in [1, 2],\n  b in [-1]\n  expect [b] is [-1]\n  expect b is -1\n  expect has([a], a)\n' +
+    '  expect song.bpm value=-1 fails "x"\nend\n';
   assert.equal(ctx.window.S88SplFmt.format(src), src);
-  assert.equal((await runs(src))[0].ok, true);
+  const ours = src.replace(/ {2}expect song.*\n/, '');
+  assert.equal((await runs(ours))[0].ok, true);
 });
 
 let bad = 0;

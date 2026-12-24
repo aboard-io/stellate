@@ -250,9 +250,12 @@
           for (const t of toks) if (t.kind === 'op') { if ('([{'.includes(t.text)) d++; else if (')]}'.includes(t.text)) d--; else if (t.text === '|' && d === 0) return true; }
           return false;
         })();
-        const isCmdLine = bracketDepth === 0 && !inRaw && toks[0]?.kind === 'id' && toks[0].text.includes('.') && !hasTopPipe
-          && toks[1]?.kind === 'id' && toks[2]?.kind === 'op' && toks[2].text === '=';
-        formattedCode = joinTokens(toks, isCmdLine, bracketDepth);
+        // (EXPECT may have a command after it, laid out as a command is)
+        const cmd = toks[0]?.text === 'expect' ? toks.slice(1) : toks;
+        const isCmdLine = bracketDepth === 0 && !inRaw && cmd[0]?.kind === 'id' && cmd[0].text.includes('.') && !hasTopPipe
+          && cmd[1]?.kind === 'id' && cmd[2]?.kind === 'op' && cmd[2].text === '=';
+        formattedCode = isCmdLine && cmd !== toks ? 'expect ' + joinTokens(cmd, true, bracketDepth)
+          : joinTokens(toks, isCmdLine, bracketDepth);
       }
 
       if (formattedCode && comment) out.push(pad + formattedCode + '  ' + comment);
