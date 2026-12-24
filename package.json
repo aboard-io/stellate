@@ -9,6 +9,7 @@
     "manual": "node tools/manual/ref.mjs && node tools/manual/format.mjs && node tools/docs_index.mjs",
     "manual:test": "node tests/manual.test.mjs",
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
+    "start": "node tools/serve.mjs",
     "dev": "vite",
     "test:daw": "vitest run",
     "test:daw:layout": "vitest run tests/daw/layout-invariants.test.mjs",
