@@ -80,6 +80,7 @@ struct OpState {
     double nph = 0;
     int smp = 0;
     float vary = 1, gain = 1;
+    float lv = -1; // its level at the end of the last control block, where the next one's ramp starts (-1: a new note, there at once)
     bool done = true, fast = false;
     double end = 0, st0 = 0;
     float drift = 0;

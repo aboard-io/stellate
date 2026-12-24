@@ -78,6 +78,28 @@ int main() {
     folded(play(waves[0].op, { 48 }, 1), hz(48), &top);
     std::printf("     a saw's harmonic at 15 kHz against a true one's: %.1f dB\n", top);
     check(std::fabs(top) < 0.3, "the top is all there");
+    // hard sync: an operator restarted by a silent one, seven semitones and nineteen over it, from either side of it
+    const std::string master = "{\"type\":\"OSC\",\"level\":0,\"wave\":0,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}";
+    struct Y { const char* name; int wave; double most; }; // (a triangle's own corners are what is left of it)
+    for (const Y& y : { Y { "sine", 0, -70 }, Y { "triangle", 1, -50 }, Y { "saw", 2, -80 }, Y { "pulse", 3, -80 } }) for (const bool after : { true, false }) {
+        double worst = -300;
+        for (const char* over : { "\"coarse\":7,\"fine\":30", "\"coarse\":19,\"fine\":40" }) for (const int n : { 36, 48, 60, 72, 84 }) {
+            const std::string slave = osc("\"wave\":" + std::to_string(y.wave) + ",\"sync\":" + (after ? "1," : "2,") + over);
+            worst = std::max(worst, folded(play(after ? master + "," + slave : slave + "," + master, { n }, 1), hz(n)));
+        }
+        std::printf("     synced %-8s %s its master: worst %.1f dB, C2 to C6\n", y.name, after ? "after " : "before", worst);
+        check(worst < y.most, std::string("hard sync, ") + y.name + ": clean");
+    }
+    // a level on the move: a low sine dying away has nothing over 1.5 kHz (it stepped each 16 samples once, a buzz at 3 kHz)
+    for (const int d : { 100, 300 }) {
+        const auto x = play("{\"type\":\"OSC\",\"wave\":0,\"level\":60,\"env\":{\"a\":1,\"d\":" + std::to_string(d) + ",\"s\":0,\"r\":100}}", { 55 }, 0.5);
+        const auto m = power(x, 960, 8192);
+        double all = 0, over = 0;
+        for (size_t i = 0; i < m.size(); ++i) { all += m[i]; if (double(i) * SR / 8192 > 1500) over += m[i]; }
+        const double buzz = 10 * std::log10(over / all);
+        std::printf("     a sine's %d ms decay: %.1f dB over 1.5 kHz\n", d, buzz);
+        check(buzz < -80, "a level moves in a line");
+    }
     // the lanes and the reference: unison, PWM from an LFO, PM from a second operator, a chord out of step
     const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
     bool same = true;

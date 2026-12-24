@@ -31,6 +31,8 @@ FineStep::FineStep() {
         acc[i] = sum;
     }
     for (int i = 0; i <= HALF * OS; ++i) c[i] = float(acc[i] * 0.5 / sum); // (a whole step is 1: a half at its middle)
+    double tail = 0;
+    for (int i = HALF * OS - 1; i >= 0; --i) { tail += (acc[i] + acc[i + 1]) * 0.25 / sum / OS; g[i] = float(tail); }
 }
 const FineStep fineStep;
 
