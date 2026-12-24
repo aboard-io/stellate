@@ -6,7 +6,7 @@
 use "classics"
 
 track.select t=1
-quintet(rack("QUINTET GLASS"), {saw_a: 0, pulse_a: 0, saw_b: 0, tri_b: 1, freq_b: 29, mix_a: 0, mix_b: 0, poly_b: 0.3, poly_filter: 1, cutoff: 2100, resonance: 1, env_amount: 0, attack: 0.001, decay: 0.001, sustain: 0, let_go: 0.001, loud_attack: 0.001, loud_decay: 1.5713, loud_sustain: 0, loud_let_go: 1.1329})
-patch.value key="gain" value=-10.00
+quintet(rack("QUINTET GLASS"), {saw_a: 0, pulse_a: 0, saw_b: 0, tri_b: 1, freq_b: 29, mix_a: 0, mix_b: 0, poly_b: 0.3, poly_filter: 1, cutoff: 2010, resonance: 1, env_amount: 0, attack: 0.001, decay: 0.001, sustain: 0, let_go: 0.001, loud_attack: 0.001, loud_decay: 1.5713, loud_sustain: 0, loud_let_go: 1.1329, spread: 0.06, wide: 0.8})
+patch.value key="gain" value=-11.05
 pattern.len value=32
 note.add notes=chords(60, [[0, 6, [0, 7]], [6, 6, [14]], [12, 4, [12]], [16, 6, [-4, 8]], [22, 6, [15]], [28, 4, [12]]])

@@ -57,7 +57,7 @@ Table: Where the shouts, machines and patches are
 
 Each model has controls of its own, such as the hammer, the breath or the length of the ring. [Operators](ref/ref-operators.md) says what each one does. Click **OPEN** over the picture of the instrument to see them as sliders. **LFO** beside a slider lets an LFO move it.
 
-You can also set them in the script of the song:
+To set them in the script of the song:
 
 1. Put a model on the track.
 2. Open [the script of the open song](#/source/songs/this-song).

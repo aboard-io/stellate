@@ -8,3 +8,7 @@ node_modules/
 # Local engine renders and object files
 /s88_*.wav
 /*.o
+
+# the Mac instruments, built and packed (tools/package_mac_vsts.mjs)
+/downloader/dist/
+/build-vsts/

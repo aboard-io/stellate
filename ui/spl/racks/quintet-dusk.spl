@@ -1,0 +1,12 @@
+# QUINTET DUSK
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-dusk.spl
+# @icon T_OSC
+# @title Quintet Dusk
+# @about Dark and hollow, with a breath of air on top.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET DUSK"), {saw_a: 0, pulse_a: 1, freq_a: 24, mix_a: 0.7, width_a: 0.5, saw_b: 0, tri_b: 1, pulse_b: 0, freq_b: 12, mix_b: 0.9, fine: 0.04, noise: 0.13, chip: 0, cutoff: 210, resonance: 0.3, env_amount: 0.14, attack: 1.6, decay: 3, sustain: 0.4, let_go: 2, loud_attack: 0.7, loud_decay: 1, loud_sustain: 1, loud_let_go: 2, wheel: 0.35, lfo: 0.23, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 1, wheel_width_b: 0, wheel_filter: 1, spread: 0.5, wide: 0.8, follow: 1})
+patch.value key="gain" value=-7.03
+pattern.len value=32
+note.add notes=chords(48, [[0, 15, [-12, -5, 3, 10, 14]], [16, 15, [-16, -9, 0, 7, 14]]])

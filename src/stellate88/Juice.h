@@ -2,7 +2,8 @@
 // through a transformer (its bass fuller), a supply that gives a little (a hard note's front passes, its body is held), a
 // stage that rounds more on one side than the other (even harmonics and odd), and an open top. In the rack itself
 // (Micro.cpp) the oscillators run free, each a few cents its own way, and the ladder is driven harder. 0 is the rack as it
-// was, to the bit. It is as loud with it as without (tests/juice.test.mjs measures the racks).
+// was, to the bit. It answers the hand: a key struck softly comes through nearly clean, one struck hard is driven past the
+// middle, and a note cleans up as it dies, as a circuit does that bends only when it is pushed. It is as loud with it as without (tests/juice.test.mjs measures the racks).
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -10,17 +11,19 @@
 namespace s88 {
 
 struct Juice {
-    void reset() { mid = mid2 = thin = q1 = tm = 0; s1 = 1; lo = hi = env = u1 = 0; r1 = 1; top = FLOOR; li = lq = ein = eout = 0; make = 1; now = -1; }
-    // once a block: AMT 0..1, at the rate SR
-    void set(float amt, float sr) {
+    void reset() { mid = mid2 = thin = q1 = tm = 0; s1 = 1; lo = hi = env = u1 = 0; r1 = 1; top = START; li = lq = ein = eout = 0; make = 1; now = -1; }
+    // how hard a key struck at VEL (0..1) pushes: 1 at a velocity of 100
+    static float touch(float vel) { return std::min(1.45f, std::max(.08f, std::pow(std::max(0.f, vel) * 1.27f, 1.5f))); }
+    // once a block: AMT 0..1, at the rate SR, HIT what touch() says
+    void set(float amt, float sr, float hit = 1) {
         amt = std::min(1.f, std::max(0.f, amt));
         const bool first = now < 0;
         if (first) now = amt; else now += std::min(.05f, std::max(-.05f, amt - now)); // (the knob glides)
         on = now > 0; if (!on) return;
         const float w = 6.2831853f / sr;
         kLo = std::min(.5f, 110 * w); kHi = std::min(.9f, 3200 * w); kEar = std::min(.5f, 120 * w);
-        up = 1 / (.012f * sr); down = 1 / (.160f * sr); fall = 1 / (1.5f * sr); slow = 1 / (.25f * sr);
-        body = 1.0f * now; give = .9f * now; drive = 1.3f + 4.5f * now; part = std::sqrt(now) * .8f; bias = .45f * now; air = 1.2f * now; shine = 1.1f * now; kMid = std::min(.5f, 1700 * w); kThin = std::min(.8f, 3000 * w);
+        up = 1 / (.012f * sr); down = 1 / (.160f * sr); fall = 1 / (6 * sr); slow = 1 / (.25f * sr);
+        body = 1.0f * now; give = .9f * now * hit; drive = (1.3f + 4.5f * now) * hit; part = std::sqrt(now) * .8f; bias = .45f * now * std::min(1.f, hit); air = 1.2f * now; shine = 1.1f * now * std::min(1.2f, hit); kMid = std::min(.5f, 1700 * w); kThin = std::min(.8f, 3000 * w);
         rest = bias / std::sqrt(1 + bias * bias);
         level = top1(drive);
         usual = 1 / (1 + .34f * now);
@@ -49,7 +52,7 @@ struct Juice {
         mid += kMid * (y - mid);
         mid2 += kMid * (y - mid - mid2);
         const float h = y - mid - mid2, b = std::fabs(h);
-        tm = b > tm ? b : tm - fall * 6 * tm;
+        tm = b > tm ? b : tm - fall * 24 * tm;
         const float g = 5 * h / (tm + .01f * top) + LEAN, s = std::sqrt(1 + g * g), c = ((g + q1) / (s + s1) - LEAN / std::sqrt(1 + LEAN * LEAN)) * tm;
         q1 = g; s1 = s;
         thin += kThin * (c - thin);
@@ -77,7 +80,7 @@ struct Juice {
     float amount() const { return std::max(0.f, now); }
     bool on = false;
 private:
-    static constexpr float FLOOR = .02f, LEAN = .8f;
+    static constexpr float FLOOR = .02f, START = .08f, LEAN = .8f;
     static float top1(float d) { return std::sqrt(1 + d * d) / d; } // (a peak stays a peak)
     float now = -1, lo = 0, hi = 0, env = 0, u1 = 0, r1 = 1, top = FLOOR, li = 0, lq = 0, ein = 0, eout = 0, make = 1;
     float mid = 0, mid2 = 0, part = 0, level = 1, usual = 1, thin = 0, q1 = 0, s1 = 1, tm = 0, kMid = 0, kThin = 0, shine = 0;

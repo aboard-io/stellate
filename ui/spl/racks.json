@@ -190,6 +190,13 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "eurorack-drums-apart",
+   "title": "Buttons apart",
+   "design": "BUTTONS APART",
+   "about": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.",
+   "cabinet": "eurorack"
+  },
+  {
    "id": "eurorack-empty",
    "title": "Empty case",
    "design": "EMPTY CASE",
@@ -365,6 +372,83 @@
    "cabinet": "field-case"
   },
   {
+   "id": "hundred",
+   "title": "Hundred",
+   "design": "HUNDRED",
+   "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-beacon",
+   "title": "Beacon",
+   "design": "HUNDRED BEACON",
+   "about": "A small bright figure, close to even.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-crossing",
+   "title": "Crossing",
+   "design": "HUNDRED CROSSING",
+   "about": "Falling from the top, dry as a click.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-eclipse",
+   "title": "Eclipse",
+   "design": "HUNDRED ECLIPSE",
+   "about": "Coming down through the high notes, clouded.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-last-car",
+   "title": "Last car",
+   "design": "HUNDRED LAST CAR",
+   "about": "One low note, and now and then the octave.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-orbit",
+   "title": "Orbit",
+   "design": "HUNDRED ORBIT",
+   "about": "Soft notes going round one another.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-points",
+   "title": "Points",
+   "design": "HUNDRED POINTS",
+   "about": "A low note that jumps the octave, hard and short.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-return",
+   "title": "Return",
+   "design": "HUNDRED RETURN",
+   "about": "Up to the twelfth and home again.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-siding",
+   "title": "Siding",
+   "design": "HUNDRED SIDING",
+   "about": "Two notes trading places, a fifth apart.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-signal",
+   "title": "Signal",
+   "design": "HUNDRED SIGNAL",
+   "about": "High and quick, a bell on a pole.",
+   "cabinet": "hundred"
+  },
+  {
+   "id": "hundred-uplink",
+   "title": "Uplink",
+   "design": "HUNDRED UPLINK",
+   "about": "Slow swells climbing in leaps.",
+   "cabinet": "hundred"
+  },
+  {
    "id": "matrix-cabinet",
    "title": "Matrix Cabinet",
    "design": "MATRIX CABINET",
@@ -456,6 +540,349 @@
    "cabinet": "matrix-cabinet"
   },
   {
+   "id": "model-d",
+   "title": "Model D",
+   "design": "MODEL D",
+   "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
+   "cabinet": ""
+  },
+  {
+   "id": "orrery",
+   "title": "Orrery",
+   "design": "ORRERY",
+   "about": "Twelve voices, each drifting round its own slow orbit.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-abacus",
+   "title": "Orrery Abacus",
+   "design": "ORRERY ABACUS",
+   "about": "Beads sliding on wires: a new place at each count, never the same sum twice.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-antler",
+   "title": "Orrery Antler",
+   "design": "ORRERY ANTLER",
+   "about": "Soft horns across a valley, breath first and vibrato last.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-anvil",
+   "title": "Orrery Anvil",
+   "design": "ORRERY ANVIL",
+   "about": "Hot metal: the filter itself is struck, and rings.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-aurora",
+   "title": "Orrery Aurora",
+   "design": "ORRERY AURORA",
+   "about": "Curtains of light, each key swaying across the sky in its own time.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-beacon",
+   "title": "Orrery Beacon",
+   "design": "ORRERY BEACON",
+   "about": "Signals between distant towers, each LFO setting the speed of the next.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-bronze",
+   "title": "Orrery Bronze",
+   "design": "ORRERY BRONZE",
+   "about": "A great slow brass wall, spreading wider as it swells.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-carillon",
+   "title": "Orrery Carillon",
+   "design": "ORRERY CARILLON",
+   "about": "Tower bells, each one hung a little differently.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-cathedral",
+   "title": "Orrery Cathedral",
+   "design": "ORRERY CATHEDRAL",
+   "about": "Stone and coloured glass: a fifth hangs far above every key.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-chapel",
+   "title": "Orrery Chapel",
+   "design": "ORRERY CHAPEL",
+   "about": "A little organ whose horn spins up while a chord is held.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-chorister",
+   "title": "Orrery Chorister",
+   "design": "ORRERY CHORISTER",
+   "about": "High clear voices, opening from oo to ah.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-clockwork",
+   "title": "Orrery Clockwork",
+   "design": "ORRERY CLOCKWORK",
+   "about": "Hold a chord and it runs by itself: three wheels turning at three speeds.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-comet",
+   "title": "Orrery Comet",
+   "design": "ORRERY COMET",
+   "about": "A bright head and a long tail, gliding between notes.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-copper",
+   "title": "Orrery Copper",
+   "design": "ORRERY COPPER",
+   "about": "Tight stabs with a spit of air; soft ones stay closed.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-driftwood",
+   "title": "Orrery Driftwood",
+   "design": "ORRERY DRIFTWOOD",
+   "about": "Worn and salt-stained, every voice wandering a little off true.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-eclipse",
+   "title": "Orrery Eclipse",
+   "design": "ORRERY ECLIPSE",
+   "about": "The light goes out of each chord and comes slowly back.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-fireflies",
+   "title": "Orrery Fireflies",
+   "design": "ORRERY FIREFLIES",
+   "about": "Small lights that come and go over a dark field.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-glacier",
+   "title": "Orrery Glacier",
+   "design": "ORRERY GLACIER",
+   "about": "Cold and slow, with a dark crack travelling through it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-gossamer",
+   "title": "Orrery Gossamer",
+   "design": "ORRERY GOSSAMER",
+   "about": "Thin high strings, light enough to see through.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-granite",
+   "title": "Orrery Granite",
+   "design": "ORRERY GRANITE",
+   "about": "Four rough circuits on a key, ground together.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-herald",
+   "title": "Orrery Herald",
+   "design": "ORRERY HERALD",
+   "about": "Bright brass that scoops up to its note; the wheel makes it growl.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-icicle",
+   "title": "Orrery Icicle",
+   "design": "ORRERY ICICLE",
+   "about": "Struck ice, high and thin, that keeps ringing with small echoes.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-kestrel",
+   "title": "Orrery Kestrel",
+   "design": "ORRERY KESTREL",
+   "about": "A hard cry that hangs, then stoops; hit it harder and it tears.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-lantern",
+   "title": "Orrery Lantern",
+   "design": "ORRERY LANTERN",
+   "about": "A warm low glow, flickering a little when the draught finds it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-locket",
+   "title": "Orrery Locket",
+   "design": "ORRERY LOCKET",
+   "about": "A tiny comb of steel teeth, its spring not quite even.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-mantra",
+   "title": "Orrery Mantra",
+   "design": "ORRERY MANTRA",
+   "about": "One long low note, and a whistle of overtones moving over it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-marsh",
+   "title": "Orrery Marsh",
+   "design": "ORRERY MARSH",
+   "about": "Wind finding its note in the reeds, one stem after another.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-monsoon",
+   "title": "Orrery Monsoon",
+   "design": "ORRERY MONSOON",
+   "about": "Rain on a tin roof, coming on faster the longer a chord is held.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-nebula",
+   "title": "Orrery Nebula",
+   "design": "ORRERY NEBULA",
+   "about": "A cloud of saws with colours turning slowly inside it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-oracle",
+   "title": "Orrery Oracle",
+   "design": "ORRERY ORACLE",
+   "about": "It is saying something, a new vowel at every breath, and the words are nearly clear.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-parlor",
+   "title": "Orrery Parlor",
+   "design": "ORRERY PARLOR",
+   "about": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-pebble",
+   "title": "Orrery Pebble",
+   "design": "ORRERY PEBBLE",
+   "about": "Wooden bars and round stones; a harder knock is brighter and shorter.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-perihelion",
+   "title": "Orrery Perihelion",
+   "design": "ORRERY PERIHELION",
+   "about": "Harmonics lean in toward the sun and swing away again.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-porcelain",
+   "title": "Orrery Porcelain",
+   "design": "ORRERY PORCELAIN",
+   "about": "A small soft piano, each string tuned by hand.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-quicksilver",
+   "title": "Orrery Quicksilver",
+   "design": "ORRERY QUICKSILVER",
+   "about": "Short bows skipping; lean on a key and it sings longer.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-raindrop",
+   "title": "Orrery Raindrop",
+   "design": "ORRERY RAINDROP",
+   "about": "Each held key drips at its own pace, one leaf and then another.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-rosin",
+   "title": "Orrery Rosin",
+   "design": "ORRERY ROSIN",
+   "about": "A small section, bows biting harder the harder you play, vibrato coming late.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-silk",
+   "title": "Orrery Silk",
+   "design": "ORRERY SILK",
+   "about": "A full warm ensemble with its own slow sheen.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-solstice",
+   "title": "Orrery Solstice",
+   "design": "ORRERY SOLSTICE",
+   "about": "The longest day: every chord opens from dusk to full light.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-spindle",
+   "title": "Orrery Spindle",
+   "design": "ORRERY SPINDLE",
+   "about": "Every note throws a second one an octave up, winding faster as the thread thins.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-temple",
+   "title": "Orrery Temple",
+   "design": "ORRERY TEMPLE",
+   "about": "A gong that blooms after it is struck, beating slowly with its twin.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-thunderhead",
+   "title": "Orrery Thunderhead",
+   "design": "ORRERY THUNDERHEAD",
+   "about": "Weather coming over the hill: hold low keys and wait.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-tides",
+   "title": "Orrery Tides",
+   "design": "ORRERY TIDES",
+   "about": "Swell after swell comes in under the chord, and no two keys break together.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-tundra",
+   "title": "Orrery Tundra",
+   "design": "ORRERY TUNDRA",
+   "about": "Low strings, bows trembling as the wind gets up.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-undertow",
+   "title": "Orrery Undertow",
+   "design": "ORRERY UNDERTOW",
+   "about": "A round bass whose wobble quickens while you hold it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-vespers",
+   "title": "Orrery Vespers",
+   "design": "ORRERY VESPERS",
+   "about": "Low voices in a dark room, humming more than singing.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-wicker",
+   "title": "Orrery Wicker",
+   "design": "ORRERY WICKER",
+   "about": "A plucked keyboard, dry and nasal, that opens the harder it has lately been played.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-zephyr",
+   "title": "Orrery Zephyr",
+   "design": "ORRERY ZEPHYR",
+   "about": "A wooden flute, more air than note at first, then more note than air.",
+   "cabinet": "orrery"
+  },
+  {
    "id": "quintet",
    "title": "Quintet",
    "design": "QUINTET",
@@ -463,10 +890,38 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-bellows",
+   "title": "Quintet Bellows",
+   "design": "QUINTET BELLOWS",
+   "about": "Two reeds not quite together, over a drone.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-cellar",
+   "title": "Quintet Cellar",
+   "design": "QUINTET CELLAR",
+   "about": "Mostly the note itself, deep, with a soft thumb at the front.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-chime",
+   "title": "Quintet Chime",
+   "design": "QUINTET CHIME",
+   "about": "Hung tubes, struck and left to ring.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-clang",
    "title": "Quintet Clang",
    "design": "QUINTET CLANG",
-   "about": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "about": "Bells: A bent by B a tritone below, at the speed B sounds.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-dawn",
+   "title": "Quintet Dawn",
+   "design": "QUINTET DAWN",
+   "about": "A band of light that climbs through each chord.",
    "cabinet": "quintet"
   },
   {
@@ -477,10 +932,52 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-dusk",
+   "title": "Quintet Dusk",
+   "design": "QUINTET DUSK",
+   "about": "Dark and hollow, with a breath of air on top.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-eddy",
+   "title": "Quintet Eddy",
+   "design": "QUINTET EDDY",
+   "about": "A notch goes slowly up and down through ten sawtooths.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-ember",
+   "title": "Quintet Ember",
+   "design": "QUINTET EMBER",
+   "about": "A low warm pad, glowing through the first machine's filter.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-fanfare",
+   "title": "Quintet Fanfare",
+   "design": "QUINTET FANFARE",
+   "about": "Wide open horns through two poles, all edge and air.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-felt",
+   "title": "Quintet Felt",
+   "design": "QUINTET FELT",
+   "about": "A soft electric piano for late at night.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-fifths",
    "title": "Quintet Fifths",
    "design": "QUINTET FIFTHS",
    "about": "Brass again with B a fifth above, so that two keys are four.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-flare",
+   "title": "Quintet Flare",
+   "design": "QUINTET FLARE",
+   "about": "Five synced voices on one key, burning up as they fall.",
    "cabinet": "quintet"
   },
   {
@@ -491,10 +988,31 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-frost",
+   "title": "Quintet Frost",
+   "design": "QUINTET FROST",
+   "about": "Only the top of the chord is left, thin and cold.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-galleon",
+   "title": "Quintet Galleon",
+   "design": "QUINTET GALLEON",
+   "about": "Low horns that take their time to open.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-glass",
    "title": "Quintet Glass",
    "design": "QUINTET GLASS",
    "about": "No oscillator heard: the filter sings, and B rings it.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-growl",
+   "title": "Quintet Growl",
+   "design": "QUINTET GROWL",
+   "about": "A bass that talks back, its filter shaken by its own oscillator.",
    "cabinet": "quintet"
   },
   {
@@ -505,10 +1023,38 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-knell",
+   "title": "Quintet Knell",
+   "design": "QUINTET KNELL",
+   "about": "A great low gong, its overtones going out one by one.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-knock",
    "title": "Quintet Knock",
    "design": "QUINTET KNOCK",
    "about": "A short round bass from the older filter, driven.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-meteor",
+   "title": "Quintet Meteor",
+   "design": "QUINTET METEOR",
+   "about": "Stabs whose upper half drops away like a stone.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-morse",
+   "title": "Quintet Morse",
+   "design": "QUINTET MORSE",
+   "about": "Held chords, sent out in dots.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-nave",
+   "title": "Quintet Nave",
+   "design": "QUINTET NAVE",
+   "about": "Pipes in a stone room, with a little breath in them.",
    "cabinet": "quintet"
   },
   {
@@ -526,6 +1072,13 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-parade",
+   "title": "Quintet Parade",
+   "design": "QUINTET PARADE",
+   "about": "A bright section with a catch at the front of each note.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-quill",
    "title": "Quintet Quill",
    "design": "QUINTET QUILL",
@@ -533,10 +1086,45 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-ribbon",
+   "title": "Quintet Ribbon",
+   "design": "QUINTET RIBBON",
+   "about": "A smooth solo voice that slides from note to note.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-shiver",
+   "title": "Quintet Shiver",
+   "design": "QUINTET SHIVER",
+   "about": "High strings, trembling at the point of the bow.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-sinew",
+   "title": "Quintet Sinew",
+   "design": "QUINTET SINEW",
+   "about": "Three bowed lines, each leaning on the next.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-sleet",
+   "title": "Quintet Sleet",
+   "design": "QUINTET SLEET",
+   "about": "Small hard drops, each with a ring of its own.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-strings",
    "title": "Quintet Strings",
    "design": "QUINTET STRINGS",
    "about": "Two pulses whose widths drift, high and slow: a string section.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-swarm",
+   "title": "Quintet Swarm",
+   "design": "QUINTET SWARM",
+   "about": "Ten sawtooths on one key, spread right across the room.",
    "cabinet": "quintet"
   },
   {
@@ -566,6 +1154,111 @@
    "design": "QUINTET WEATHER",
    "about": "Noise and a slow wind, the filter following no key.",
    "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-wire",
+   "title": "Quintet Wire",
+   "design": "QUINTET WIRE",
+   "about": "Struck wires with the pickup close by.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "sb-808",
+   "title": "TR-808 Sketch",
+   "design": "TR-808 SKETCH",
+   "about": "Hand-drawn 1980 16-step analog drum machine on native SPL.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-additive",
+   "title": "K5 Additive",
+   "design": "K5 ADDITIVE",
+   "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-cz101",
+   "title": "CZ-101 PD",
+   "design": "CZ-101",
+   "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-dx7",
+   "title": "DX7 FM",
+   "design": "DX7 FM",
+   "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-ensemble",
+   "title": "String Ensemble",
+   "design": "STRING ENSEMBLE",
+   "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-juno60",
+   "title": "Juno-60",
+   "design": "JUNO-60",
+   "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-mellotron",
+   "title": "Mellotron M400",
+   "design": "MELLOTRON",
+   "about": "Hand-drawn 1963 8-second tape-strip replay keyboard.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-ondes",
+   "title": "Ondes Martenot",
+   "design": "ONDES MARTENOT",
+   "about": "Hand-drawn 1928 ribbon & resonant speaker synth.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-ppg",
+   "title": "PPG Wave",
+   "design": "PPG WAVE",
+   "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-radiophonic",
+   "title": "Radiophonic Bench",
+   "design": "RADIOPHONIC",
+   "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-sampler",
+   "title": "Digital Sampler",
+   "design": "SAMPLER",
+   "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-theremin",
+   "title": "Theremin",
+   "design": "THEREMIN",
+   "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-tonewheel",
+   "title": "Tonewheel Organ",
+   "design": "TONEWHEEL B3",
+   "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-vector",
+   "title": "Prophet VS",
+   "design": "PROPHET VS",
+   "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.",
+   "cabinet": ""
   },
   {
    "id": "silverfish",
@@ -624,10 +1317,129 @@
    "cabinet": "walnut"
   },
   {
+   "id": "walnut-banner",
+   "title": "Walnut Banner",
+   "design": "WALNUT BANNER",
+   "about": "A lead in parallel fifths.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-barrel",
+   "title": "Walnut Barrel",
+   "design": "WALNUT BARREL",
+   "about": "A round, quiet bass with no edge on it.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-bear",
+   "title": "Walnut Bear",
+   "design": "WALNUT BEAR",
+   "about": "A low growl: the filter shaken fast, with feedback.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-blaze",
+   "title": "Walnut Blaze",
+   "design": "WALNUT BLAZE",
+   "about": "Three saws wide open and loud.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-bugle",
+   "title": "Walnut Bugle",
+   "design": "WALNUT BUGLE",
+   "about": "A brassy lead that speaks just after the key.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-candle",
+   "title": "Walnut Candle",
+   "design": "WALNUT CANDLE",
+   "about": "A soft triangle lead, close to a hum.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-celeste",
+   "title": "Walnut Celeste",
+   "design": "WALNUT CELESTE",
+   "about": "A small keyboard of pure tones, struck and left.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-cellar",
+   "title": "Walnut Cellar",
+   "design": "WALNUT CELLAR",
+   "about": "One low triangle, for under everything else.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-chime",
+   "title": "Walnut Chime",
+   "design": "WALNUT CHIME",
+   "about": "Struck metal, from a filter bent by an oscillator.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-clarinet",
+   "title": "Walnut Clarinet",
+   "design": "WALNUT CLARINET",
+   "about": "A hollow, woody wind from a single square.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-clockwork",
+   "title": "Walnut Clockwork",
+   "design": "WALNUT CLOCKWORK",
+   "about": "A ticking machine: the filter thrown open and shut.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-comet",
+   "title": "Walnut Comet",
+   "design": "WALNUT COMET",
+   "about": "A gliding lead with a steady vibrato.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-drizzle",
+   "title": "Walnut Drizzle",
+   "design": "WALNUT DRIZZLE",
+   "about": "Small round plucks, high and separate.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-elastic",
+   "title": "Walnut Elastic",
+   "design": "WALNUT ELASTIC",
+   "about": "A rubber bass that bounces and slides.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-elbow",
+   "title": "Walnut Elbow",
+   "design": "WALNUT ELBOW",
+   "about": "A short, pointed funk bass with room between the notes.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-flute",
+   "title": "Walnut Flute",
+   "design": "WALNUT FLUTE",
+   "about": "A breathy flute with a slow vibrato.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "walnut-fourths",
    "title": "Walnut Fourths",
    "design": "WALNUT FOURTHS",
    "about": "One key plays a stack of fourths and fifths.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-furnace",
+   "title": "Walnut Furnace",
+   "design": "WALNUT FURNACE",
+   "about": "A torn drone that breathes.",
    "cabinet": "walnut"
   },
   {
@@ -638,10 +1450,94 @@
    "cabinet": "walnut"
   },
   {
+   "id": "walnut-harp",
+   "title": "Walnut Harp",
+   "design": "WALNUT HARP",
+   "about": "A bright string pluck with a long tail.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-horn",
+   "title": "Walnut Horn",
+   "design": "WALNUT HORN",
+   "about": "A dark, distant horn call.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-kettle",
+   "title": "Walnut Kettle",
+   "design": "WALNUT KETTLE",
+   "about": "A whistled lead with a little steam in it.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "walnut-lead",
    "title": "Walnut Lead",
    "design": "WALNUT LEAD",
    "about": "Two oscillators wide open, with glide between the keys.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-loom",
+   "title": "Walnut Loom",
+   "design": "WALNUT LOOM",
+   "about": "A steady sequence that opens and closes slowly.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-molasses",
+   "title": "Walnut Molasses",
+   "design": "WALNUT MOLASSES",
+   "about": "A thick bass that takes its time.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-needle",
+   "title": "Walnut Needle",
+   "design": "WALNUT NEEDLE",
+   "about": "A thin, nasal lead that cuts through.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-pinball",
+   "title": "Walnut Pinball",
+   "design": "WALNUT PINBALL",
+   "about": "Springy notes that leap about.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-piston",
+   "title": "Walnut Piston",
+   "design": "WALNUT PISTON",
+   "about": "A dry sequenced bass, the same length every time.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-reed",
+   "title": "Walnut Reed",
+   "design": "WALNUT REED",
+   "about": "A pinched double reed with a fixed throat.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-siren",
+   "title": "Walnut Siren",
+   "design": "WALNUT SIREN",
+   "about": "A siren, rising and falling every two seconds.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-snare",
+   "title": "Walnut Snare",
+   "design": "WALNUT SNARE",
+   "about": "A noise snare with a short tuned body.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-stairs",
+   "title": "Walnut Stairs",
+   "design": "WALNUT STAIRS",
+   "about": "A bass in octaves, one foot low and one foot high.",
    "cabinet": "walnut"
   },
   {
@@ -652,10 +1548,24 @@
    "cabinet": "walnut"
   },
   {
+   "id": "walnut-stomp",
+   "title": "Walnut Stomp",
+   "design": "WALNUT STOMP",
+   "about": "A kick drum from the filter alone.",
+   "cabinet": "walnut"
+  },
+  {
    "id": "walnut-torn",
    "title": "Walnut Torn",
    "design": "WALNUT TORN",
    "about": "The output back into the input, until it growls.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-upright",
+   "title": "Walnut Upright",
+   "design": "WALNUT UPRIGHT",
+   "about": "A plucked wooden bass that dies away by itself.",
    "cabinet": "walnut"
   },
   {
@@ -670,6 +1580,13 @@
    "title": "Walnut Wind",
    "design": "WALNUT WIND",
    "about": "Noise through a filter that nearly sings: weather, in tune.",
+   "cabinet": "walnut"
+  },
+  {
+   "id": "walnut-zap",
+   "title": "Walnut Zap",
+   "design": "WALNUT ZAP",
+   "about": "A falling electric zap.",
    "cabinet": "walnut"
   },
   {
@@ -740,6 +1657,13 @@
    "title": "West Coast cabinet",
    "design": "WEST COAST",
    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate.",
+   "cabinet": ""
+  },
+  {
+   "id": "west-distributor",
+   "title": "West Distributor",
+   "design": "WEST DISTRIBUTOR",
+   "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.",
    "cabinet": ""
   },
   {
@@ -1433,6 +2357,14 @@
    "group": "UTILITY"
   },
   {
+   "lib": "euro-shapers",
+   "fn": "auxout",
+   "title": "EURO AUX OUT",
+   "args": [],
+   "about": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.",
+   "group": "UTILITY"
+  },
+  {
    "lib": "euro-sound",
    "fn": "endless",
    "title": "EURO ENDLESS",
@@ -1863,6 +2795,69 @@
    "args": [],
    "about": "Four square waves out of tune with each other and noise, above TONE. SHUT is short, OPEN long; a shut hat cuts an open one.",
    "group": "VOICE"
+  },
+  {
+   "lib": "hundred",
+   "fn": "clock140",
+   "title": "HUNDRED 140 CLOCK",
+   "args": [],
+   "about": "The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. RUN off, a touch gives one pulse and it stays high. PULSES gives every one, ODD and EVEN each other one. A pulse at RESET starts it over; TEMPO CV moves it in octaves. Jacks in: TEMPO CV, RESET. Out: PULSES, ODD, EVEN. Knobs: TEMPO, LENGTH, RUN."
+  },
+  {
+   "lib": "hundred",
+   "fn": "random165",
+   "title": "HUNDRED 165 RANDOM",
+   "args": [],
+   "about": "The 165 random voltage source: at each pulse two new voltages, and white noise beside them. DRIFT is a small one, either side of nothing, for an oscillator that never quite settles; RANDOM goes from 0 up to RANGE. Jacks in: PULSE IN. Out: DRIFT, RANDOM, NOISE. Knobs: DRIFT (hundredths of a semitone), RANGE."
+  },
+  {
+   "lib": "hundred",
+   "fn": "oscillators158",
+   "title": "HUNDRED 158 OSCILLATORS",
+   "args": [],
+   "about": "The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a sawtooth, and what comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B."
+  },
+  {
+   "lib": "hundred",
+   "fn": "modulation111",
+   "title": "HUNDRED 111 MODULATION",
+   "args": [],
+   "about": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends another; two sounds and it is a ring modulator; two voltages and one shapes the other. With nothing at BY it is a level. Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2."
+  },
+  {
+   "lib": "hundred",
+   "fn": "envelope180",
+   "title": "HUNDRED 180 ENVELOPE",
+   "args": [],
+   "about": "The 180 attack and decay generator: a pulse, and it goes up over ATTACK and down over DECAY, quick at first and slow at the end. MODE is ONCE a pulse, CYCLE, again and again by itself, or HOLD, at the top while the pulse is. Jacks in: PULSE IN (the plate until another is cabled). Out: ENV, INVERT. Knobs: ATTACK, DECAY, MODE."
+  },
+  {
+   "lib": "hundred",
+   "fn": "gate110",
+   "title": "HUNDRED 110 GATE",
+   "args": [],
+   "about": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the first's CV and LEVEL until it has cords of its own, so one envelope opens both. Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2."
+  },
+  {
+   "lib": "hundred",
+   "fn": "mixer106",
+   "title": "HUNDRED 106 MIXER",
+   "args": [],
+   "about": "The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all. Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER."
+  },
+  {
+   "lib": "hundred",
+   "fn": "sequencer123",
+   "title": "HUNDRED 123 SEQUENCER",
+   "args": [],
+   "about": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8."
+  },
+  {
+   "lib": "hundred",
+   "fn": "touch112",
+   "title": "HUNDRED 112 TOUCH",
+   "args": [],
+   "about": "The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched, GATE is up while it is. BASE is the page's: it is the note of the first plate, and what START holds. Jacks out: PRESSURE, PULSE, GATE. Knobs: BASE."
   },
   {
    "lib": "matrix-control",
@@ -2303,6 +3298,7 @@
   "euro-units": "modular/euro-units.spl",
   "euro-voices": "modular/euro-voices.spl",
   "euro": "modular/euro.spl",
+  "hundred": "modular/hundred.spl",
   "matrix-control": "modular/matrix-control.spl",
   "matrix-sound": "modular/matrix-sound.spl",
   "matrix-systems": "modular/matrix-systems.spl",

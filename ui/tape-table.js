@@ -62,7 +62,8 @@ function build(el, host, w) {
   const views = h('div', { class: 'tt-view', role: 'group', 'aria-label': 'View' }, glass('Closer', 'M12 5v14M5 12h14', () => room.zoom(room.state.w / 2, room.state.h / 2, 1.8), 'closer'), glass('Farther', 'M5 12h14', () => room.zoom(room.state.w / 2, room.state.h / 2, 1 / 1.8), 'farther'),
     glass('Show the whole loop', 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', () => room.all(true), 'all'), glass('Go to what is chosen', 'M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', () => goTo(), 'goto'));
   const picks = h('div', { class: 'tt-picks', role: 'group', 'aria-label': 'On the table' }), panel = h('div', { class: 'tt-panel' });
-  const box = h('div', { class: 'pl tt' }, P().defs(), top, h('div', { class: 'tt-stage' }, canvas, marks, lift, views, long, facts, ask, line), picks, panel);
+  const video = root.S88VideoTape.mount({ h, engine:M, table, say, open:host.video });
+  const box = h('div', { class: 'pl tt' }, P().defs(), top, h('div', { class: 'tt-stage' }, canvas, marks, lift, views, long, facts, ask, line), video.el, picks, panel);
   el.replaceChildren(box);
 
   const calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)'), room = root.S88TapeRoom.make(canvas); views.hidden = !room;
@@ -157,6 +158,7 @@ function build(el, host, w) {
       btn(rec ? (st === 'ARMED' ? 'Waiting for the bar' : 'Recording') : 'Record', null, () => run('tapeTable.record'), { ...doc('tapeTable.record'), cls: 'tt-rec', on: rec, k: 'record' }), btn('Add a sound', 'plus', sounds, { k: 'sounds', off: !C.when('tapeTable.chord', {}), tip: C.when('tapeTable.chord', {}) ? 'Record a chord or a drone on the tape' : C.whyNot('tapeTable.chord', {}) }),
       h('span', { class: 'tt-gap' }), btn(t.run ? 'Turning' : 'Stopped', 'loop', () => run('tapeTable.run'), { ...doc('tapeTable.run'), on: !!t.run, k: 'run' }), btn('Backwards', 'undo', () => run('tapeTable.back'), { ...doc('tapeTable.back'), on: !!t.back, k: 'back' }), btn('Overdub', null, () => run('tapeTable.dub'), { ...doc('tapeTable.dub'), on: !!n.dub, k: 'dub' }), btn('Hold', null, () => run('tapeTable.hold'), { ...doc('tapeTable.hold'), on: !!t.hold, k: 'hold' }),
       btn(n.later > 0 ? 'Running on' : 'Run on', 'fwd', ahead, { ...doc('tapeTable.later'), on: n.later > 0, k: 'later' }), btn('Start again', 'undo', () => run('tapeTable.again'), { ...doc('tapeTable.again'), k: 'again' }), btn('', 'more', more, { k: 'more', tip: 'More' })] : [h('span', { class: 'tt-gap' })]), host.close ? btn('Close', 'close', host.close, { k: 'close', cls: 'pl-q' }) : '');
+    top.prepend(btn('Videotape', null, () => { video.el.hidden = !video.el.hidden; paintSoon(); }, { k:'videotape', on:!video.el.hidden }));
     if (room) { room.table(t || preview); room.select(t && sel !== 'tape' ? sel : ''); }
     marked = '';
     asking = !!room && (!t || (!on && !rec));
@@ -273,13 +275,13 @@ function build(el, host, w) {
     if (!live) return; if (!box.isConnected) { if (page && page.box === box) stop(); return; } wants = root.requestAnimationFrame(frame);
     if (w !== root) { w.S88Host.nextFrame(); A.beat(w.S88Host.now()); }
     if (root.document.hidden) return; if (M.song !== was || key() !== shown) paint();
-    const n = now(), quiet = calm && calm.matches; n.rate = M.sampleRate(); n.age = w.performance.now() - (n.when || 0); if (!room) return;
+    const n = now(), quiet = calm && calm.matches; video.tick(t, n); n.rate = M.sampleRate(); n.age = w.performance.now() - (n.when || 0); if (!room) return;
     if (quiet && !hand && t - drawn < 250) return; drawn = t; room.still(quiet); room.now(table() ? n : null); if (table() && P().dragging) room.table(table());
     if (table() && n.state !== 'EMPTY' && !asked && t - mapAt > 140) { asked = true; mapAt = t; const ask = room.asks(); Promise.resolve(M.call('tableMap', ask[0], ask[1], ask[2])).then(s => { if (live && typeof s === 'string') { const u = bytes(s); if (u.length === ask[0] * 5) room.map(u, ask); } }).catch(() => {}).then(() => { asked = false; }); }
     room.draw(t / 1000); mark(); lifts();
     const text = !table() || n.state === 'EMPTY' || !n.state ? '' : n.state === 'REC' ? 'Recording ' + Math.round((n.done || 0) * 100) + '%' : n.state === 'ARMED' ? 'Waiting for the bar' : (n.later > 0 ? 'Running on, ' + (n.later >= 1 ? Math.ceil(n.later) + (n.later > 1 ? ' laps' : ' lap') : 'the last of it') + ' to go\u2002' : 'Lap ' + (Math.floor(n.laps || 0) + 1) + '\u2002') + Math.round((n.left ?? 1) * 100) + '% left' + (table().hold ? '\u2002Held' : ''); const all = !table() ? '' : lasts() + (text ? '\u2002\u2002' + text : '') + (n.dry ? '\u2002The memory ran out: the rest is blank' : ''); if (facts.textContent !== all) facts.textContent = all;
   };
-  page = { el, box, w, paint, room, choose, off() { live = false; document.removeEventListener('keydown', keys, true); root.cancelAnimationFrame(wants); root.cancelAnimationFrame(soon); clearTimeout(said); P().closeMenu(); P().dragging = false; if (room) room.end(); } };
+  page = { el, box, w, paint, room, choose, off() { live = false; video.stop(); document.removeEventListener('keydown', keys, true); root.cancelAnimationFrame(wants); root.cancelAnimationFrame(soon); clearTimeout(said); P().closeMenu(); P().dragging = false; if (room) room.end(); } };
   Object.defineProperty(page, 'sel', { get: () => sel });
   Promise.resolve(M.ready).then(barks); paint(); wants = root.requestAnimationFrame(frame);
 }

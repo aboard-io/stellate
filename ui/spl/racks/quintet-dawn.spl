@@ -1,0 +1,12 @@
+# QUINTET DAWN
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-dawn.spl
+# @icon T_OSC
+# @title Quintet Dawn
+# @about A band of light that climbs through each chord.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET DAWN"), {saw_a: 0, pulse_a: 1, freq_a: 24, mix_a: 0.8, width_a: 0.35, saw_b: 0, tri_b: 0, pulse_b: 1, freq_b: 36, mix_b: 0.6, fine: 0.09, width_b: 0.3, chip: 3, cutoff: 330, resonance: 0.45, env_amount: 0.3, attack: 1.3, decay: 3, sustain: 0.7, let_go: 0.9, loud_attack: 0.4, loud_decay: 1, loud_sustain: 1, loud_let_go: 2.6, wheel: 0.45, lfo: 0.7, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 1, wheel_width_b: 1, wheel_filter: 0, spread: 0.6, wide: 1})
+patch.value key="gain" value=-10.85
+pattern.len value=32
+note.add notes=chords(60, [[0, 11, [-8, 8, 11, 15, 18]], [16, 11, [-11, 4, 8, 11, 15]]])

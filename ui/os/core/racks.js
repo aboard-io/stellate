@@ -176,13 +176,13 @@ const blank = () => /** @type {MicroGraph} */ ({ knobs: KNOBS.slice(), defaults:
 /** how far from perfect a rack's parts are (src/stellate88/Juice.h): as it is set, or as one ships @param {any} g */
 const ROOM = 14, JUICE = 50, juiceOf = g => (g.juice == null ? JUICE : Math.max(0, Math.min(100, Number(g.juice) || 0)));
 /** has a voice a right side: something of its own in OUT's R @param {any} g */
-const wideOf = g => { const out = g.nodes.find((/** @type {any} */ n) => n.type === 'OUT'), w = out && g.wires.find((/** @type {any} */ x) => x.to === out.id && (x.in === 'R' || x.in === 1)), a = w && g.nodes.find((/** @type {any} */ n) => n.id === w.from); return !!a && a.type !== 'IN' && g.wires.some((/** @type {any} */ x) => x.to === out.id && (x.in === 'L' || x.in === 0)); }; // (R alone is one signal, played on both sides)
+const wideOf = g => { if (MC().auxWide(g)) return true; const out = g.nodes.find((/** @type {any} */ n) => n.type === 'OUT'), w = out && g.wires.find((/** @type {any} */ x) => x.to === out.id && (x.in === 'R' || x.in === 1)), a = w && g.nodes.find((/** @type {any} */ n) => n.id === w.from); return !!a && a.type !== 'IN' && g.wires.some((/** @type {any} */ x) => x.to === out.id && (x.in === 'L' || x.in === 0)); }; // (R alone is one signal, played on both sides)
 /** a voice (section 49, VOICE DESIGN) as the song keeps it: its patch, and its DSP-88 program as `wave`, to print or to play
  * LIVE; no insert's program (code empty: an insert pointed at it plays dry). GAIN: how loud to play it LIVE, when it is
  * known already (a knob turned under a held note must not make the machine turn everything else down)
  * @param {MicroGraph} g @param {string} name @param {string} [about] @param {number} [gain] @returns {MicroProg} */
 const entry = (g, name, about, gain) => {
-  const mc = MC(), r = mc.compile(g, name);
+  const mc = MC(), r = mc.compile(g, name, false, true);
   /** @type {MicroProg} */
   const e = { mc: mc.VERSION, name: String(name).toUpperCase().slice(0, 24), knobs: (g.knobs || KNOBS).slice(0, 4), tool: 'VOICE', graph: g, cost: r.cost, lines: [], init: [], code: [],
     defaults: (g.defaults || [0, 50, 50, 50]).slice(0, 4) };
@@ -279,6 +279,12 @@ const addModule = async (g, def, row, lib) => {
 };
 
 // ======================================================================= in the song
+/** AUX OUT K (0 to 3) of the rack on track T sent TO a GROUP (1..; the number after the last makes one), or 0, its main output:
+ * one undo step's ops (docs/RACKS.md, Other outputs) @param {Song} song @param {number} t @param {number} k @param {number} to @returns {Op[]} */
+const auxOps = (song, t, k, to) => {
+  const O = window.S88Ops, m = window.S88, gs = song.groups || [], out = [0, 1, 2, 3].map(i => i === k ? to : (song.tracks[t].auxOut || [])[i] || 0);
+  return [...(to === gs.length + 1 && to <= m.MAX_GROUPS ? [O.set(['groups'], gs.concat([m.GROUP_DEFAULTS(gs.length)]))] : []), O.set(['tracks', t, 'auxOut'], out)];
+};
 /** what puts a built rack on track T of SONG: its design, its set, operator A playing it LIVE, its inserts, and its
  * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
@@ -352,5 +358,5 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, useOps, rackAt, editOps };
+window.S88Racks = { auxOps, JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, useOps, rackAt, editOps };
 })();

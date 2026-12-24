@@ -68,6 +68,7 @@ interface Track {
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   lossSends?: number[];
+  auxOut?: number[];
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
@@ -159,6 +160,8 @@ interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | n
 interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
+  /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
+  rules: ((was: Song | null, is: Song) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   /** the steps of a studio on the screen whose state is not in the song, undone in turn with the song's */
   beside: { history: { when: number }[]; future: { when: number }[]; step(back: boolean): string | null } | null;

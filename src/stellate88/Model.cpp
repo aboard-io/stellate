@@ -135,86 +135,87 @@ int insertPackFx(int t) {
 }
 // ---- what an effect costs (docs/STELLATE88.md 22.8), in cycles a sample. Each program's price is three
 // times what the engine measures it takes, in ns a stereo sample on one core of an M-series Mac (tests/s88fxchain.cpp
-// prints both), to the nearest 4: the work in proportion. (DRIVE, FUZZ, EXCITER and MULTIMODE's DRIVE keep the price they had
-// before Shaper.h made them clean: 75 to 170 ns now. At their true price a song would lose inserts it has.)
+// prints both), to the nearest 4: the work in proportion. (23 December 2026: timed again
+// by tests/s88fxcost.mjs, 4 cycles to a hundredth of a per cent of a core; what cost a quarter more than its price has the price it costs. The
+// rest keep theirs: an insert may idle in the test and work in a song.)
 const int FX_COST[FX_COUNT] = {
     0,   // OFF
     196, // HALL: pre-delay, eight diffusers, eight modulated lines and their allpasses, the matrix, the absorption
     196, // PLATE
     248, // ROOM: the hall's network and eight early reflections
     208, // GATED: and its gate
-    56,  // ECHO: two lines, the tape's filter and saturation, the wow
-    68,  // PING-PONG
+    92,  // ECHO: two lines, the tape's filter and saturation, the wow
+    120, // PING-PONG
     192, // ENSEMBLE: four modulated lines a side and a filter a side
-    36,  // FLANGER
+    76,  // FLANGER
     164, // PHASER: up to ten allpasses a side, swept
-    20,  // CRUSHER
-    24,  // DRIVE
+    88,  // CRUSHER
+    208, // DRIVE
     128, // TAPE ECHO: the echo's lines and the tape's band, bump, bias and drift
     348, // SHIMMER: the hall's network and a pitch shifter a side in its loop
     312, // REVERSE: a diffuser, 48 taps a side on a swelling envelope
     // the effects pack (section 37)
-    200, // SPRING
+    416, // SPRING
     100, // HARMONIZER
-    100, // ROTARY
-    40,  // SPACE
+    236, // ROTARY
+    56,  // SPACE
     100, // RESONATOR
 };
 const int INS_COST[INS_COUNT] = {
     0,   // OFF
     20,  // TRANCE GATE
-    40,  // CHOPPER: its ring and two readers
+    56,  // CHOPPER: its ring and two readers
     24,  // FILTER
-    24,  // DRIVE
-    32,  // CRUSHER
-    40,  // AUTOPAN
-    44,  // COMPRESSOR
-    40,  // TRANSIENT
-    104, // FUZZ: two clipping stages (each antialiased), their filters, the tone stack
-    72,  // DOUBLER: a modulated line, its tone and the two pans
-    32,  // NOISE GATE (section 35): a peak follower, its gain, the key's high-pass
+    244, // DRIVE
+    84,  // CRUSHER
+    72,  // AUTOPAN
+    68,  // COMPRESSOR
+    104, // TRANSIENT
+    368, // FUZZ: two clipping stages (each antialiased), their filters, the tone stack
+    100, // DOUBLER: a modulated line, its tone and the two pans
+    44,  // NOISE GATE (section 35): a peak follower, its gain, the key's high-pass
     // the effects pack (section 37)
     100, // HARMONIZER
     300, // VOCODER
-    200, // SPRING
-    100, // ROTARY
-    40,  // WAH
-    40,  // TREMOLO
-    40,  // EXCITER
+    416, // SPRING
+    236, // ROTARY
+    64,  // WAH
+    184, // TREMOLO
+    252, // EXCITER
     60,  // FORMANT
-    40,  // DE-ESSER
-    40,  // RING MOD
-    40,  // SPACE
-    60,  // TAPE
+    52,  // DE-ESSER
+    96,  // RING MOD
+    56,  // SPACE
+    156, // TAPE
     100, // RESONATOR
     60,  // LO-FI
-    60,  // VINYL: the ring, five filters, the surface
+    188, // VINYL: the ring, five filters, the surface
     // the send slots' programs as inserts: what the send costs
-    196, 196, 248, 208, 348, 312, 56, 68, 128, 192, 36, 164,
+    196, 196, 248, 208, 348, 312, 92, 120, 128, 192, 76, 164,
     // the doomed workstation's (section 37.1)
     120, // PING-PONG II: sixteen taps on the ring
-    80,  // MAIL ECHO: six taps, each its own low-pass
+    136, // MAIL ECHO: six taps, each its own low-pass
     32,  // WIDER: a short line, a high-pass
-    12,  // SPONSOR DUCK: a gain
+    32,  // SPONSOR DUCK: a gain
     160, // LAUGH TRACK: sixteen laughers, two formants each (when laughing)
-    60,  // VHS: a moving tap on the ring, a low-pass, the ticks and the dropouts
+    132, // VHS: a moving tap on the ring, a low-pass, the ticks and the dropouts
     100, // AUTO-TALENT: the HARMONIZER's shifter
-    204, // SHOEBOX: the HALL and the swell
+    280, // SHOEBOX: the HALL and the swell
     0,   // USER (section 49): its program's own cost (insertCost)
     24,  // MULTIMODE (section 50): 24 a slot of its type's cost (insertCost)
     172, // CONVOLVER (49.6): an impulse of 21 ms or less; a longer one more (convolverCost)
-    48,  // FIR ECHO (section 62): a line, eight taps, the feedback
-    60,  // BBD (section 66): one line read twice (the chorus's two chips), four anti-alias poles each side, the followers
+    76,  // FIR ECHO (section 62): a line, eight taps, the feedback
+    88,  // BBD (section 66): one line, four anti-alias poles each side, the compander's two followers
     // the library inserts (section 71)
-    280, // HALL 16: sixteen modulated lines, two splits in each, the matrix
-    140, // TANK: the diffusers, the two halves, fourteen taps
-    120, // CLOUD: two lines, eight modulated allpasses
-    152, // MULTIBAND: nine biquads a side, three detectors
-    44,  // LIMITER: the look-ahead line, its sliding minimum and box
-    80,  // FREQ SHIFT: fourteen allpasses a side, the carrier
-    220, // DIODE CLIP: the circuit solved at twice the rate
+    364, // HALL 16: sixteen modulated lines, two splits in each, the matrix
+    180, // TANK: the diffusers, the two halves, fourteen taps
+    184, // CLOUD: two lines, eight modulated allpasses
+    192, // MULTIBAND: nine biquads a side, three detectors
+    236, // LIMITER: the look-ahead line, its sliding minimum and box
+    188, // FREQ SHIFT: fourteen allpasses a side, the carrier
+    748, // DIODE CLIP: the circuit solved at twice the rate
     280, // GRANULAR (71.1): up to 28 grains of a stereo ring
-    260, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
+    568, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -1581,9 +1582,10 @@ double convolverSecs(const InsertSlot& is) {
 // (timed by tests/s88micro.cpp beside the HALL: the direct 64 points and the partitions of 64, 172; past 21 ms the larger
 // partitions' transforms, 430 in all; and their products, 75 a second. 2 s: 580)
 int convolverCost(double secs) { return secs > 1024.0 / 48000 ? int(std::lround((430 + 75 * secs) / 4)) * 4 : 172; }
+constexpr int MULTIMODE_DRIVE_COST = 272; // (its DRIVE's curve, run clean; at 0 it is not run)
 int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
-    if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost); // (stereo: a voice's slot twice, and a little)
+    if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
     if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
 }
@@ -1692,6 +1694,28 @@ void clipsFromJson(Track& tr, const Json& cj) {
         k.warpSong = warpFromJson(c); // (44.9)
         tr.clips.push_back(std::move(k));
     }
+}
+
+int Song::opOuts(const Track& t) const {
+    int to = 0;
+    auto look = [&](const Patch& p) { for (const Op& o : p.ops) if (o.type != OP_OFF && o.out >= 1 && o.out <= nGroups) to |= 1 << (o.out - 1); };
+    look(t.patch);
+    for (const Patch& p : t.kit) look(p);
+    for (const OpLayer& l : t.layers) look(l.patch);
+    for (const auto& s : t.sounds) { look(s.patch); for (const Patch& p : s.kit) look(p); for (const OpLayer& l : s.layers) look(l.patch); }
+    return to;
+}
+
+int Song::auxOn(const Track& t) const {
+    if (t.mode == MODE_DRUMS || t.mode == MODE_AUDIO || paraOn(t)) return 0;
+    int asked = 0, there = 0;
+    for (int k = 0; k < auxOuts; ++k) if (t.auxOut[k] >= 1 && t.auxOut[k] <= nGroups) asked |= 1 << k;
+    if (!asked) return 0;
+    for (int g = 0; g <= int(t.sounds.size()); ++g)
+        for (const Op& o : t.sound(g).ops)
+            if (o.liveProg >= 0 && size_t(o.liveProg) < waves.size())
+                for (int k = 0; k < auxOuts; ++k) if ((waves[size_t(o.liveProg)].aux >> (2 * k)) & 3u) there |= 1 << k;
+    return asked & there;
 }
 
 // a design, into its place
@@ -1862,6 +1886,7 @@ Song songFromJson(const Json& j0) {
         tr.baseEq = tr.eq;
         // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
         tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+        for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numGroups);
         tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
         tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
         tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);

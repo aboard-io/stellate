@@ -1,0 +1,12 @@
+# ORRERY ZEPHYR
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-zephyr.spl
+# @icon T_OSC
+# @title Orrery Zephyr
+# @about A wooden flute, more air than note at first, then more note than air.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY ZEPHYR"), {saw1: 0, saw2: 0, tri1: 1, pulse2: 1, width2: 0.5, vol1: 0.8, vol2: 0.1, fine2: 0.02, noise: 0.36, cutoff: 1300, shape: 1, chip: 1, resonance: 0.2, follow: 0.8, env_cut: 0.06, touch: 0.5, spread: 0.2, wide: 0.3, vib_rate: 5, env1_delay: 0, env1_attack: 0.06, env1_decay: 0.5, env1_sustain: 0.5, env1_release: 0.2, env2_delay: 0, env2_attack: 0.055, env2_decay: 0.6, env2_sustain: 0.85, env2_release: 0.22, env3_delay: 0, env3_attack: 0.012, env3_decay: 0.13, env3_sustain: 0.1, env3_release: 0.15, lfo1_rate: 7, lfo1_wave: 5, lfo1_start: 1, ramp1: 1, track1_from: 12, track1_1: 0, track1_2: 0, track1_3: 0, track1_4: 0.15, track1_5: 1}, [["env3", "noise", 0.55], ["env3", "pitch", -0.09], ["track1", "vib", 0.2], ["track1", "loudness", 0.12], ["vib", "loudness", 0.1], ["vib", "noise", 0.05], ["lfo1", "noise", 0.08], ["velocity", "cutoff", 0.16], ["velocity", "env2_time", 0.16], ["key", "noise", 0.1], ["wheel", "noise", 0.35]])
+patch.value key="gain" value=4.91
+pattern.len value=32
+note.add notes=[{s: 0, n: 76, l: 7.6, v: 104}, {s: 8, n: 74, l: 1.2, v: 84}, {s: 10, n: 76, l: 0.8, v: 76}, {s: 11, n: 79, l: 4.4, v: 108}, {s: 16, n: 81, l: 1.6, v: 96}, {s: 18, n: 79, l: 1.6, v: 84}, {s: 20, n: 74, l: 3.6, v: 100}, {s: 24, n: 71, l: 7.6, v: 104}]

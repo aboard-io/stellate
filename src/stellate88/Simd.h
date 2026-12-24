@@ -65,6 +65,8 @@ template <class T> inline m4 operator>(four<T> a, double b) S88_LANES(m4, a.v[i]
 template <class T> inline four<T> sel(m4 m, four<T> a, four<T> b) S88_LANES(four<T>, m.v[i] ? a.v[i] : b.v[i])
 template <class T> inline four<T> abs(four<T> a) S88_LANES(four<T>, std::fabs(a.v[i]))
 template <class T> inline four<T> sqrt(four<T> a) S88_LANES(four<T>, std::sqrt(a.v[i]))
+inline d4 floor(d4 a) S88_LANES(d4, std::floor(a.v[i]))
+inline bool any(m4 a) { return a.v[0] || a.v[1] || a.v[2] || a.v[3]; }
 inline f4 tof(d4 a) S88_LANES(f4, float(a.v[i]))
 inline d4 tod(f4 a) S88_LANES(d4, double(a.v[i]))
 #undef S88_FOUR

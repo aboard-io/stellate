@@ -292,6 +292,7 @@ midiPort = The port that the notes go out on: 0 off, 1 to 4 are A to D
 midiOutCh = The channel that the notes go out on
 midiLocal = Plays the track here as well as by MIDI
 console = The console stage of the track
+host = The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself
 follow = How the notes follow the chords. A drum track does not follow
 inserts = The effects of the track, in series: see [Insert](#insert)
 decay = One control over the decays of the sound. 50 leaves them as they are
@@ -307,6 +308,7 @@ wordsFrom = The track whose words this track sings. -1 is its own
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
+auxOut = Where each of a rack's aux outputs goes: 0 its main output, 1 to 4 a group
 out = Where the strip goes: 0 the main mix, 1 to 4 a group
 sendPre = Takes each send before the fader
 phase = Turns the polarity over
@@ -475,6 +477,12 @@ materialCorners = The settings at the four corners of the body's square
 material = The controls of the shared body, in the order of `Material.h`
 n9Input = Inputs from other tracks: the track, the operator, the mode and the amount
 n9Mat = Links between the operators: from, to, the mode and the amount
+rack = Where the twelve knobs of a rack or a studio instrument stand, in percent. An empty place is 50
+rackCube = Moves knobs 2 and 3 of the rack with the Y and Z of the operator, as its X moves knob 1
+keep = Keeps the voice as it stands when a new note starts, with what still rings in it
+priority = The key that a MONO track plays when several are held: 0 the last, 1 the lowest, 2 the highest
+again = Starts the envelopes again when a key is played while another is held
+voices = How many notes a POLY track plays at once. 0 is as many as the engine has
 @@end
 
 ### Speech

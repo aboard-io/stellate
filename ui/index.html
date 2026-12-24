@@ -30,6 +30,9 @@
 <link rel="stylesheet" href="genre-page.css">
 <link rel="stylesheet" href="clips.css">
 <link rel="stylesheet" href="stellate-85.css?v=1">
+<link rel="stylesheet" href="west-distributor.css?v=5">
+<link rel="stylesheet" href="model-d.css?v=1">
+<link rel="stylesheet" href="synthbook.css?v=1">
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="kit/fx-pictures.css">
 <link rel="stylesheet" href="kit/model-pictures.css">
@@ -51,6 +54,9 @@
 <link rel="stylesheet" href="kit/net.css">
 <link rel="stylesheet" href="kit/timeline.css">
 <link rel="stylesheet" href="kit/video.css">
+<link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="buchla-100.css">
+<link rel="stylesheet" href="kit/hundred-panel.css">
 <link rel="stylesheet" href="kit/lesson.css">
 <link rel="stylesheet" href="kit/tutorial.css">
 <link rel="stylesheet" href="kit/lesson-rack.css">
@@ -77,7 +83,7 @@
     'midi-io.js',
     'web-backend.js?v=77',
     'bridge.js?v=51',
-    'os/host/host.js',
+    'os/host/host.js', 'os/host/mkv.js', 'os/host/encoder.js',
     'os/music/theory.js',
     'os/music/abc.js?v=8',
     'os/music/phrase.js?v=4',
@@ -117,7 +123,7 @@
     'spl-bridge.js?v=67',
     'video-gpu.js?v=46',
     'os/app/solid-lib.js?v=1',
-    'video-engine.js?v=48',
+    'new-school.js', 'video-engine.js?v=49',
     'n9-pack.js?v=50',
     's88-floppy.js?v=49',
     'os/core/defs.js',
@@ -171,11 +177,19 @@
     'drone-machine.js',
     'drone-lab.js?v=5',
     'kit/plain.js', 'kit/controls.js',
-    'os/core/tape-path.js', 'os/core/tape-heads.js', 'tape-studio.js', 'tape-room.js',
+    'os/core/tape-path.js', 'os/core/tape-heads.js', 'videotape.js', 'tape-studio.js', 'tape-room.js',
     'tape-table.js',
+    'os/core/tape-ground.js', 'os/core/tape-walk.js', 'tape-ink.js', 'tape-rabbits.js', 'tape-hill.js', 'tape-mountain.js',
     'life-lab.js',
     'stellate-85-voices.js?v=1',
     'stellate-85.js?v=2',
+    'kit/sketch-paper.js?v=1',
+    'west-distributor-dsp.js?v=1',
+    'west-distributor.js?v=6',
+    'model-d-dsp.js?v=1',
+    'model-d.js?v=1',
+    'synthbook-pages.js?v=1',
+    'synthbook.js?v=1',
     'os/core/rack-matrix.js?v=2',
     'os/core/rack-case.js?v=1',
     'os/core/rack-cube.js?v=1',
@@ -186,7 +200,7 @@
     'os/core/drum-machines.js?v=1',
     'os/core/hosts.js?v=1',
     'os/core/host-studios.js?v=1',
-    'studio-labs.js?v=6',
+    'workshop.js', 'optical-labs.js', 'sound-workshops.js', 'buchla-100.js', 'studio-labs.js?v=7',
     'lesson-room.js',
     'tutorial.js',
     'lesson-views.js',
@@ -203,8 +217,9 @@
     'hw-controls.js?v=4',
     'kit/rack-signals.js',
     'kit/rack-faces.js',
-    'kit/rack-dress.js', 'kit/rack-adapters.js',
+    'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js',
     'kit/classic-line.js',
+    'kit/classic-pegs.js',
     'kit/classic-panel.js',
     'kit/classic-drums.js',
     'kit/classics/silverfish.js',
@@ -213,6 +228,7 @@
     'kit/classics/walnut.js',
     'kit/classics/quintet.js',
     'kit/classics/fieldcase.js',
+    'kit/classics/orrery.js',
     'kit/rack-lamps.js',
     'kit/rack.js',
     'kit/zoom.js',
@@ -251,8 +267,10 @@
   (async () => {
     const inPlugin = !!window.__JUCE__;
     const toLoad = CORE.filter(file => !(inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))));
-    await Promise.all(toLoad.map(load));
+    await Promise.all(toLoad.map(load)); try { sessionStorage.removeItem('s88again'); } catch { /* (no storage) */ }
   })().catch(e => {
+    // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
+    try { if (!window.__JUCE__ && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', '1'); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
     console.error(e);
     const app = document.getElementById('app');
     if (app) app.innerHTML = '<div class="loading">Could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';

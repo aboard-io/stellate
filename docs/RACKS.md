@@ -42,10 +42,34 @@ It is saved with the rack. 0 is the rack without it, to the bit.
 - The ladder filters are driven harder.
 - Each voice then goes through a transformer, a supply that gives a little, a stage that rounds more on one side, and an
   exciter that makes the top a dark patch has not got (`src/stellate88/Juice.h`). The clean sound runs beside the driven one.
+- It answers the hand. A soft key comes through nearly clean, a hard one is driven past the middle, and a note cleans up as it
+  dies. At 50, a sine's third harmonic is 35 dB down at a velocity of 30, 18 at 100 and 17 at 127. A velocity of 100 is driven as every note was before.
+  The filter in WALNUT's circuit does so (`tools/circuit`), and that is where this came from.
 - It is matched to the loudness of the rack without it. Measured over 20 racks at 50: 0.7 dB louder in the middle, from
   -0.5 to 2; about 6 dB more from 4 to 8 kHz. It costs a voice up to 0.6% more of a core.
 
 A rack with no springs or repeats of its own is put in the song with a little of the first send (14), which the mixer shows.
+
+## Other outputs
+
+AUX OUT has four more stereo outputs. Each can go to a mixer group of its own, so a kick, a snare and hats in one rack each
+get a fader, an EQ, inserts and sends. *Buttons apart* is made that way. The module is in a case's drawer, under Utility, and
+stands in any rack; in a patch of your own it is the node `AUX OUT` (`n` 1 to 4, `amt`, L and R).
+
+- The bar shows **Out 1** to **Out 4** for the outputs with a cord in them. Choose a group, **New group** or **Main**. In a
+  script it is `track.auxOut t=1 k=0 value=1`; the song keeps it in the track's `auxOut`.
+- **Main**, where each starts, is the rack's own output: nothing you patch goes silent. It is added to OUTPUT, before the
+  track's filter. A group that is removed gives its outputs back to Main.
+- A cord in L alone, or in R alone, is heard in the middle.
+- Every voice adds its own. Each goes through the voice's envelope, its level and pan and the JUICE, then to the group. It
+  does not pass the track's filter, inserts, EQ, fader, pan or sends: the group has those.
+- It stays in time with the rest to the sample, however late the track's inserts or the group's are.
+- The track's mute and solo take all of its outputs. A group's solo keeps what goes into that group.
+- An exported stem of the group has it; the track's own stem has what goes to Main.
+- On a pad of a kit, on a PARAPHONIC track, and in a rack that is an effect or a slot of a patch, every output is Main.
+
+A song has four groups, so four is also the most that can go anywhere. Code: `src/stellate88/RackOuts.h`. Tests:
+`tests/s88rackouts.cpp`, `tests/rack-outs.test.mjs`, `tests/browser/rack-outs.mjs`.
 
 ## The cabinets
 
@@ -54,10 +78,11 @@ A rack with no springs or repeats of its own is put in the song with a little of
 | Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
 | Cabinet 35 | 26, in three rows | 35, Brass, Choir |
 | Cabinet 15 | 14, in two rows | 15, Bass, Wind |
-| [Eurorack](EURORACK.md) | what you put in it, ninety-eight to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
+| [Eurorack](EURORACK.md) | what you put in it, ninety-nine to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Buttons apart, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
+| Hundred | 9, in two rows: the first West Coast modular, with twelve plates to touch. The Library has it as BUCHLA 100 | Hundred, Points, Signal, Siding, Crossing, Last car, Uplink, Beacon, Orbit, Eclipse, Return |
 
 The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
 
@@ -75,6 +100,7 @@ it is as a knob turns.
 | --- | --- | --- | --- | --- | --- |
 | Cabinets 55, 35, 15 | satin black, white lettering | tall black with a spun top, a pointer for ranges, slides | quarter-inch nickel | walnut | black, silver, bronze, ivory |
 | West | brushed metal, blue lettering | blue skirts with a spun or silver top, bat levers | bananas, coloured by what they carry; small nickel for sound | teak; the 208 in a grained suitcase | aluminium, cream, grey, red, dark |
+| Hundred | pale aluminium, thin leaning blue lettering | fluted skirts under polished domes, plungers that light, copper touch plates | bananas for voltages, small in a six-sided nut for sound | walnut | aluminium, blue, cream, black |
 | Eurorack | each module its own plate | mixed | small, with a printed ring for an output | ash, slotted rails | mixed, aluminium, black |
 | Small racks | black wrinkle paint | cream, eight-lobed | quarter-inch | grained cloth | black, walnut, silver, yellow |
 | Matrix Cabinet | brushed metal | coloured caps, matrix sliders | none | see [its page](MATRIX-CABINET.md) | five metals |
@@ -82,6 +108,8 @@ it is as a knob turns.
 - Each family has its own alphabet, drawn in single strokes in `ui/kit/lettering.js`; none is a font. The Matrix Cabinet has the
   engraver's guide, the Cabinets compass-and-rule capitals, the West small round letters, the small racks rounded squares. A
   Eurorack module's goes by its group in the drawer. [The classics](CLASSICS.md) have theirs, a slab and a stencil among them.
+- The Hundred's nine panels are laid out by hand in `ui/kit/hundred-panel.js`, for a wide screen and for a phone. Its parts are
+  rendered by `zsh tools/blender/hundred.sh`.
 - A panel is as narrow as its parts and their names allow (`ui/os/core/rack-case.js`). A long row of stages folds into two.
 - `ui/kit/rack-dress.js` says which parts a family wears and draws a panel. `ui/kit/parts.js` draws a part.
 - Colours are data: `design.look` in `ui/spl/libraries/modular/racks.spl` and `euro.spl`
@@ -174,8 +202,8 @@ Written from published descriptions, manuals and measurements. "New" was built f
 
 - **Springs and long delays in the voice.** A voice keeps no delay lines, so a 905, 207 or 277 puts an insert on the
   track. It sounds after OUT, whether or not a cable reaches the panel.
-- **More than two outputs.** A rack is stereo: OUT has a left and a right, so the 227's BUS A and BUS B can go to a side each,
-  and its MIX is the two together. It cannot yet send a third signal to another track.
+- **Outputs to another track.** The 227's BUS A and BUS B can go to a side of OUT each, or to an AUX OUT each, and so to two
+  mixer groups. A track listens to another by TRACK IN.
 - **Headphone drivers, microphone inputs and power panels.** They have nothing to do in a browser.
 - **A ribbon surface.** The 956 follows a panel knob, which the track's lanes and modulation can move.
 
@@ -185,6 +213,13 @@ A cable may make a loop. What comes back is one sample old and held within 4 eit
 too far roars and does not run away. A sample is 21 millionths of a second: it leaves a mixer's feedback as it should be up to
 about 2 kHz, and tunes a loop that sings a little flat, more the higher it sings (measured in
 [SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)). A filter's own resonance is inside the filter and is not affected.
+
+## How clean
+
+An oscillator's corners are rounded over four samples, so a high note brings few tones that are not its own: a saw at 4 kHz has them
+56 dB down, a synced one 53. An oscillator is heard 1.2 samples after it is worked out. A sync input is best fed a saw, a
+triangle or a sine: they cross nought on a slope, and a square does not (29 dB down at 4 kHz). A rack holds 48 oscillators,
+an output that is used counting as one.
 
 ## How loud
 
@@ -205,5 +240,6 @@ instructions and about 820 cycles a sample. A module without cables costs nothin
 | `ui/os/core/racks.js` | a rack's patch and edits, and running a rack file; the machine's DESIGN uses it too |
 | `ui/spl/racks/`, `ui/spl/libraries/modular/` | the patches and the modules |
 | `tests/rack-files.test.mjs` | every rack file built, mounted, heard and undone |
+| `src/stellate88/RackOuts.h` | its other outputs, on their way to the groups |
 | `tests/rack-modules.test.mjs` | what each new module does |
 | `tests/browser/racks.mjs` | every rack opened in the page, and each cabinet worked by hand |

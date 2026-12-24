@@ -539,6 +539,7 @@ window.S88App.splFiles = {
     "eurorack-choir",
     "eurorack-corners",
     "eurorack-drums",
+    "eurorack-drums-apart",
     "eurorack-empty",
     "eurorack-endless",
     "eurorack-nine-in-a-case",
@@ -564,6 +565,17 @@ window.S88App.splFiles = {
     "field-case-thud",
     "field-case-turns",
     "field-case-weather",
+    "hundred",
+    "hundred-beacon",
+    "hundred-crossing",
+    "hundred-eclipse",
+    "hundred-last-car",
+    "hundred-orbit",
+    "hundred-points",
+    "hundred-return",
+    "hundred-siding",
+    "hundred-signal",
+    "hundred-uplink",
     "matrix-cabinet",
     "matrix-cabinet-bass",
     "matrix-cabinet-bell",
@@ -577,22 +589,109 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
+    "model-d",
+    "orrery",
+    "orrery-abacus",
+    "orrery-antler",
+    "orrery-anvil",
+    "orrery-aurora",
+    "orrery-beacon",
+    "orrery-bronze",
+    "orrery-carillon",
+    "orrery-cathedral",
+    "orrery-chapel",
+    "orrery-chorister",
+    "orrery-clockwork",
+    "orrery-comet",
+    "orrery-copper",
+    "orrery-driftwood",
+    "orrery-eclipse",
+    "orrery-fireflies",
+    "orrery-glacier",
+    "orrery-gossamer",
+    "orrery-granite",
+    "orrery-herald",
+    "orrery-icicle",
+    "orrery-kestrel",
+    "orrery-lantern",
+    "orrery-locket",
+    "orrery-mantra",
+    "orrery-marsh",
+    "orrery-monsoon",
+    "orrery-nebula",
+    "orrery-oracle",
+    "orrery-parlor",
+    "orrery-pebble",
+    "orrery-perihelion",
+    "orrery-porcelain",
+    "orrery-quicksilver",
+    "orrery-raindrop",
+    "orrery-rosin",
+    "orrery-silk",
+    "orrery-solstice",
+    "orrery-spindle",
+    "orrery-temple",
+    "orrery-thunderhead",
+    "orrery-tides",
+    "orrery-tundra",
+    "orrery-undertow",
+    "orrery-vespers",
+    "orrery-wicker",
+    "orrery-zephyr",
     "quintet",
+    "quintet-bellows",
+    "quintet-cellar",
+    "quintet-chime",
     "quintet-clang",
+    "quintet-dawn",
     "quintet-drawbar",
+    "quintet-dusk",
+    "quintet-eddy",
+    "quintet-ember",
+    "quintet-fanfare",
+    "quintet-felt",
     "quintet-fifths",
+    "quintet-flare",
     "quintet-flutes",
+    "quintet-frost",
+    "quintet-galleon",
     "quintet-glass",
+    "quintet-growl",
     "quintet-haze",
+    "quintet-knell",
     "quintet-knock",
+    "quintet-meteor",
+    "quintet-morse",
+    "quintet-nave",
     "quintet-octaves",
     "quintet-pack",
+    "quintet-parade",
     "quintet-quill",
+    "quintet-ribbon",
+    "quintet-shiver",
+    "quintet-sinew",
+    "quintet-sleet",
     "quintet-strings",
+    "quintet-swarm",
     "quintet-tear",
     "quintet-tines",
     "quintet-vowel",
     "quintet-weather",
+    "quintet-wire",
+    "sb-808",
+    "sb-additive",
+    "sb-cz101",
+    "sb-dx7",
+    "sb-ensemble",
+    "sb-juno60",
+    "sb-mellotron",
+    "sb-ondes",
+    "sb-ppg",
+    "sb-radiophonic",
+    "sb-sampler",
+    "sb-theremin",
+    "sb-tonewheel",
+    "sb-vector",
     "silverfish",
     "silverfish-climb",
     "silverfish-deep",
@@ -601,13 +700,45 @@ window.S88App.splFiles = {
     "silverfish-square",
     "silverfish-whistle",
     "walnut",
+    "walnut-banner",
+    "walnut-barrel",
+    "walnut-bear",
+    "walnut-blaze",
+    "walnut-bugle",
+    "walnut-candle",
+    "walnut-celeste",
+    "walnut-cellar",
+    "walnut-chime",
+    "walnut-clarinet",
+    "walnut-clockwork",
+    "walnut-comet",
+    "walnut-drizzle",
+    "walnut-elastic",
+    "walnut-elbow",
+    "walnut-flute",
     "walnut-fourths",
+    "walnut-furnace",
     "walnut-harmonics",
+    "walnut-harp",
+    "walnut-horn",
+    "walnut-kettle",
     "walnut-lead",
+    "walnut-loom",
+    "walnut-molasses",
+    "walnut-needle",
+    "walnut-pinball",
+    "walnut-piston",
+    "walnut-reed",
+    "walnut-siren",
+    "walnut-snare",
+    "walnut-stairs",
     "walnut-stalk",
+    "walnut-stomp",
     "walnut-torn",
+    "walnut-upright",
     "walnut-whistle",
     "walnut-wind",
+    "walnut-zap",
     "west",
     "west-200",
     "west-208",
@@ -618,6 +749,7 @@ window.S88App.splFiles = {
     "west-cabinet-drift",
     "west-cabinet-vocoder",
     "west-coast",
+    "west-distributor",
     "west-suitcase",
     "west-suitcase-bongos",
     "west-suitcase-tides"
@@ -879,6 +1011,7 @@ window.S88App.splFiles = {
     "genre-room",
     "genres",
     "grooves",
+    "hundred",
     "instrument",
     "intervals",
     "lesson",
@@ -1702,6 +1835,14 @@ window.S88App.splModules = [
     "group": "UTILITY"
   },
   {
+    "lib": "euro-shapers",
+    "fn": "auxout",
+    "title": "EURO AUX OUT",
+    "args": [],
+    "about": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.",
+    "group": "UTILITY"
+  },
+  {
     "lib": "euro-sound",
     "fn": "endless",
     "title": "EURO ENDLESS",
@@ -2132,6 +2273,69 @@ window.S88App.splModules = [
     "args": [],
     "about": "Four square waves out of tune with each other and noise, above TONE. SHUT is short, OPEN long; a shut hat cuts an open one.",
     "group": "VOICE"
+  },
+  {
+    "lib": "hundred",
+    "fn": "clock140",
+    "title": "HUNDRED 140 CLOCK",
+    "args": [],
+    "about": "The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. RUN off, a touch gives one pulse and it stays high. PULSES gives every one, ODD and EVEN each other one. A pulse at RESET starts it over; TEMPO CV moves it in octaves. Jacks in: TEMPO CV, RESET. Out: PULSES, ODD, EVEN. Knobs: TEMPO, LENGTH, RUN."
+  },
+  {
+    "lib": "hundred",
+    "fn": "random165",
+    "title": "HUNDRED 165 RANDOM",
+    "args": [],
+    "about": "The 165 random voltage source: at each pulse two new voltages, and white noise beside them. DRIFT is a small one, either side of nothing, for an oscillator that never quite settles; RANDOM goes from 0 up to RANGE. Jacks in: PULSE IN. Out: DRIFT, RANDOM, NOISE. Knobs: DRIFT (hundredths of a semitone), RANGE."
+  },
+  {
+    "lib": "hundred",
+    "fn": "oscillators158",
+    "title": "HUNDRED 158 OSCILLATORS",
+    "args": [],
+    "about": "The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a sawtooth, and what comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B."
+  },
+  {
+    "lib": "hundred",
+    "fn": "modulation111",
+    "title": "HUNDRED 111 MODULATION",
+    "args": [],
+    "about": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends another; two sounds and it is a ring modulator; two voltages and one shapes the other. With nothing at BY it is a level. Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2."
+  },
+  {
+    "lib": "hundred",
+    "fn": "envelope180",
+    "title": "HUNDRED 180 ENVELOPE",
+    "args": [],
+    "about": "The 180 attack and decay generator: a pulse, and it goes up over ATTACK and down over DECAY, quick at first and slow at the end. MODE is ONCE a pulse, CYCLE, again and again by itself, or HOLD, at the top while the pulse is. Jacks in: PULSE IN (the plate until another is cabled). Out: ENV, INVERT. Knobs: ATTACK, DECAY, MODE."
+  },
+  {
+    "lib": "hundred",
+    "fn": "gate110",
+    "title": "HUNDRED 110 GATE",
+    "args": [],
+    "about": "The 110 dual voltage controlled gate: in each half a sound times what is at CV and at LEVEL. The second half takes the first's CV and LEVEL until it has cords of its own, so one envelope opens both. Jacks in: IN 1, CV 1, LEVEL 1, IN 2, CV 2, LEVEL 2. Out: OUT 1, OUT 2."
+  },
+  {
+    "lib": "hundred",
+    "fn": "mixer106",
+    "title": "HUNDRED 106 MIXER",
+    "args": [],
+    "about": "The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all. Jacks in: IN 1 to IN 4. Out: LEFT, RIGHT. Knobs: LEVEL 1 to LEVEL 4, PAN 1 to PAN 4, MASTER."
+  },
+  {
+    "lib": "hundred",
+    "fn": "sequencer123",
+    "title": "HUNDRED 123 SEQUENCER",
+    "args": [],
+    "about": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8."
+  },
+  {
+    "lib": "hundred",
+    "fn": "touch112",
+    "title": "HUNDRED 112 TOUCH",
+    "args": [],
+    "about": "The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched, GATE is up while it is. BASE is the page's: it is the note of the first plate, and what START holds. Jacks out: PRESSURE, PULSE, GATE. Knobs: BASE."
   },
   {
     "lib": "matrix-control",
@@ -2627,6 +2831,7 @@ window.S88App.splPaths = {
   "libraries/euro-units": "libraries/modular/euro-units",
   "libraries/euro-voices": "libraries/modular/euro-voices",
   "libraries/euro": "libraries/modular/euro",
+  "libraries/hundred": "libraries/modular/hundred",
   "libraries/matrix-control": "libraries/modular/matrix-control",
   "libraries/matrix-sound": "libraries/modular/matrix-sound",
   "libraries/matrix-systems": "libraries/modular/matrix-systems",
@@ -2671,13 +2876,13 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-models": {"funcs":{"struck":["m","ratios","loud","dull","damp","bend"],"bar":["r","name"],"skin":["r","name"],"bell":["r","name"],"throat":["r","name"],"pipe":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sequence": {"funcs":{"clocks":["r","name"],"sequencer8":["r","name"],"notes":["name","values"],"buttons":["m","rows","steps"],"triggers8":["r","name"],"triggers16":["r","name"],"beats":["name","l","text"],"spreadbeats":["r","name"],"switch4":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"stereomixer":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"stereomixer":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"],"auxout":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sound": {"funcs":{"endless":["r","name"],"mixture":["r","name"],"suboctaves":["r","name"],"chaser":["r","name"],"digitalnoise":["r","name"],"polemixer":["r","name"],"threepeaks":["r","name"],"buckets":["r","name"],"fourfades":["r","name"],"wavecloud":["r","name"],"topbottom":["r","name"]},"fields":{},"uses":["euro-tools"]},
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units","euro-tools","euro-sound"]},
@@ -2685,6 +2890,7 @@ window.S88App.splLibraries = {
   "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"capped":["id","param","size","cap"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{},"uses":["matrix"]},
+  "hundred": {"funcs":{"leave":["m","part","src","name"],"turns":["id","param","start","unit","low","high"],"clock140":["r","name"],"random165":["r","name"],"oscillators158":["r","name"],"modulation111":["r","name"],"envelope180":["r","name"],"gate110":["r","name"],"mixer106":["r","name"],"sequencer123":["r","name"],"touch112":["r","name"],"hundred":["r"],"played":["r","c"],"study":["r","c","s"]},"fields":{},"uses":["racks"]},
   "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"stereomix":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-sound": {"funcs":{"osc1004":["r","name","tune"],"osc1023":["r","name","tune1","tune2"],"noise1016":["r","name"],"filtamp1006":["r","name"],"filter1047":["r","name"],"modamp1005":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-systems": {"funcs":{"at":["name","p"],"turn":["name","p","param","value"],"maincabinet":["r"],"sequencewing":["r","c"],"voicewing":["r","c"],"plainvoice":["c","sources"]},"fields":{},"uses":["matrix-sound","matrix-control"]},
@@ -3859,6 +4065,11 @@ window.S88App.splMetadata = {
     "title": "Eight corners",
     "about": "Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each."
   },
+  "racks/eurorack-drums-apart": {
+    "icon": "T_OSC",
+    "title": "Buttons apart",
+    "about": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven."
+  },
   "racks/eurorack-drums": {
     "icon": "T_OSC",
     "title": "Buttons",
@@ -3994,6 +4205,61 @@ window.S88App.splMetadata = {
     "title": "Field Case",
     "about": "As it stands, no cord in it: three oscillators, the filter and a little spring."
   },
+  "racks/hundred-beacon": {
+    "icon": "studioWest",
+    "title": "Beacon",
+    "about": "A small bright figure, close to even."
+  },
+  "racks/hundred-crossing": {
+    "icon": "studioWest",
+    "title": "Crossing",
+    "about": "Falling from the top, dry as a click."
+  },
+  "racks/hundred-eclipse": {
+    "icon": "studioWest",
+    "title": "Eclipse",
+    "about": "Coming down through the high notes, clouded."
+  },
+  "racks/hundred-last-car": {
+    "icon": "studioWest",
+    "title": "Last car",
+    "about": "One low note, and now and then the octave."
+  },
+  "racks/hundred-orbit": {
+    "icon": "studioWest",
+    "title": "Orbit",
+    "about": "Soft notes going round one another."
+  },
+  "racks/hundred-points": {
+    "icon": "studioWest",
+    "title": "Points",
+    "about": "A low note that jumps the octave, hard and short."
+  },
+  "racks/hundred-return": {
+    "icon": "studioWest",
+    "title": "Return",
+    "about": "Up to the twelfth and home again."
+  },
+  "racks/hundred-siding": {
+    "icon": "studioWest",
+    "title": "Siding",
+    "about": "Two notes trading places, a fifth apart."
+  },
+  "racks/hundred-signal": {
+    "icon": "studioWest",
+    "title": "Signal",
+    "about": "High and quick, a bell on a pole."
+  },
+  "racks/hundred-uplink": {
+    "icon": "studioWest",
+    "title": "Uplink",
+    "about": "Slow swells climbing in leaps."
+  },
+  "racks/hundred": {
+    "icon": "studioWest",
+    "title": "Hundred",
+    "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another."
+  },
   "racks/matrix-cabinet-bass": {
     "icon": "T_OSC",
     "title": "Matrix Bass",
@@ -4059,40 +4325,370 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
+  "racks/model-d": {
+    "icon": "studioEast",
+    "title": "Model D",
+    "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop."
+  },
+  "racks/orrery-abacus": {
+    "icon": "T_OSC",
+    "title": "Orrery Abacus",
+    "about": "Beads sliding on wires: a new place at each count, never the same sum twice."
+  },
+  "racks/orrery-antler": {
+    "icon": "T_OSC",
+    "title": "Orrery Antler",
+    "about": "Soft horns across a valley, breath first and vibrato last."
+  },
+  "racks/orrery-anvil": {
+    "icon": "T_OSC",
+    "title": "Orrery Anvil",
+    "about": "Hot metal: the filter itself is struck, and rings."
+  },
+  "racks/orrery-aurora": {
+    "icon": "T_OSC",
+    "title": "Orrery Aurora",
+    "about": "Curtains of light, each key swaying across the sky in its own time."
+  },
+  "racks/orrery-beacon": {
+    "icon": "T_OSC",
+    "title": "Orrery Beacon",
+    "about": "Signals between distant towers, each LFO setting the speed of the next."
+  },
+  "racks/orrery-bronze": {
+    "icon": "T_OSC",
+    "title": "Orrery Bronze",
+    "about": "A great slow brass wall, spreading wider as it swells."
+  },
+  "racks/orrery-carillon": {
+    "icon": "T_OSC",
+    "title": "Orrery Carillon",
+    "about": "Tower bells, each one hung a little differently."
+  },
+  "racks/orrery-cathedral": {
+    "icon": "T_OSC",
+    "title": "Orrery Cathedral",
+    "about": "Stone and coloured glass: a fifth hangs far above every key."
+  },
+  "racks/orrery-chapel": {
+    "icon": "T_OSC",
+    "title": "Orrery Chapel",
+    "about": "A little organ whose horn spins up while a chord is held."
+  },
+  "racks/orrery-chorister": {
+    "icon": "T_OSC",
+    "title": "Orrery Chorister",
+    "about": "High clear voices, opening from oo to ah."
+  },
+  "racks/orrery-clockwork": {
+    "icon": "T_OSC",
+    "title": "Orrery Clockwork",
+    "about": "Hold a chord and it runs by itself: three wheels turning at three speeds."
+  },
+  "racks/orrery-comet": {
+    "icon": "T_OSC",
+    "title": "Orrery Comet",
+    "about": "A bright head and a long tail, gliding between notes."
+  },
+  "racks/orrery-copper": {
+    "icon": "T_OSC",
+    "title": "Orrery Copper",
+    "about": "Tight stabs with a spit of air; soft ones stay closed."
+  },
+  "racks/orrery-driftwood": {
+    "icon": "T_OSC",
+    "title": "Orrery Driftwood",
+    "about": "Worn and salt-stained, every voice wandering a little off true."
+  },
+  "racks/orrery-eclipse": {
+    "icon": "T_OSC",
+    "title": "Orrery Eclipse",
+    "about": "The light goes out of each chord and comes slowly back."
+  },
+  "racks/orrery-fireflies": {
+    "icon": "T_OSC",
+    "title": "Orrery Fireflies",
+    "about": "Small lights that come and go over a dark field."
+  },
+  "racks/orrery-glacier": {
+    "icon": "T_OSC",
+    "title": "Orrery Glacier",
+    "about": "Cold and slow, with a dark crack travelling through it."
+  },
+  "racks/orrery-gossamer": {
+    "icon": "T_OSC",
+    "title": "Orrery Gossamer",
+    "about": "Thin high strings, light enough to see through."
+  },
+  "racks/orrery-granite": {
+    "icon": "T_OSC",
+    "title": "Orrery Granite",
+    "about": "Four rough circuits on a key, ground together."
+  },
+  "racks/orrery-herald": {
+    "icon": "T_OSC",
+    "title": "Orrery Herald",
+    "about": "Bright brass that scoops up to its note; the wheel makes it growl."
+  },
+  "racks/orrery-icicle": {
+    "icon": "T_OSC",
+    "title": "Orrery Icicle",
+    "about": "Struck ice, high and thin, that keeps ringing with small echoes."
+  },
+  "racks/orrery-kestrel": {
+    "icon": "T_OSC",
+    "title": "Orrery Kestrel",
+    "about": "A hard cry that hangs, then stoops; hit it harder and it tears."
+  },
+  "racks/orrery-lantern": {
+    "icon": "T_OSC",
+    "title": "Orrery Lantern",
+    "about": "A warm low glow, flickering a little when the draught finds it."
+  },
+  "racks/orrery-locket": {
+    "icon": "T_OSC",
+    "title": "Orrery Locket",
+    "about": "A tiny comb of steel teeth, its spring not quite even."
+  },
+  "racks/orrery-mantra": {
+    "icon": "T_OSC",
+    "title": "Orrery Mantra",
+    "about": "One long low note, and a whistle of overtones moving over it."
+  },
+  "racks/orrery-marsh": {
+    "icon": "T_OSC",
+    "title": "Orrery Marsh",
+    "about": "Wind finding its note in the reeds, one stem after another."
+  },
+  "racks/orrery-monsoon": {
+    "icon": "T_OSC",
+    "title": "Orrery Monsoon",
+    "about": "Rain on a tin roof, coming on faster the longer a chord is held."
+  },
+  "racks/orrery-nebula": {
+    "icon": "T_OSC",
+    "title": "Orrery Nebula",
+    "about": "A cloud of saws with colours turning slowly inside it."
+  },
+  "racks/orrery-oracle": {
+    "icon": "T_OSC",
+    "title": "Orrery Oracle",
+    "about": "It is saying something, a new vowel at every breath, and the words are nearly clear."
+  },
+  "racks/orrery-parlor": {
+    "icon": "T_OSC",
+    "title": "Orrery Parlor",
+    "about": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo."
+  },
+  "racks/orrery-pebble": {
+    "icon": "T_OSC",
+    "title": "Orrery Pebble",
+    "about": "Wooden bars and round stones; a harder knock is brighter and shorter."
+  },
+  "racks/orrery-perihelion": {
+    "icon": "T_OSC",
+    "title": "Orrery Perihelion",
+    "about": "Harmonics lean in toward the sun and swing away again."
+  },
+  "racks/orrery-porcelain": {
+    "icon": "T_OSC",
+    "title": "Orrery Porcelain",
+    "about": "A small soft piano, each string tuned by hand."
+  },
+  "racks/orrery-quicksilver": {
+    "icon": "T_OSC",
+    "title": "Orrery Quicksilver",
+    "about": "Short bows skipping; lean on a key and it sings longer."
+  },
+  "racks/orrery-raindrop": {
+    "icon": "T_OSC",
+    "title": "Orrery Raindrop",
+    "about": "Each held key drips at its own pace, one leaf and then another."
+  },
+  "racks/orrery-rosin": {
+    "icon": "T_OSC",
+    "title": "Orrery Rosin",
+    "about": "A small section, bows biting harder the harder you play, vibrato coming late."
+  },
+  "racks/orrery-silk": {
+    "icon": "T_OSC",
+    "title": "Orrery Silk",
+    "about": "A full warm ensemble with its own slow sheen."
+  },
+  "racks/orrery-solstice": {
+    "icon": "T_OSC",
+    "title": "Orrery Solstice",
+    "about": "The longest day: every chord opens from dusk to full light."
+  },
+  "racks/orrery-spindle": {
+    "icon": "T_OSC",
+    "title": "Orrery Spindle",
+    "about": "Every note throws a second one an octave up, winding faster as the thread thins."
+  },
+  "racks/orrery-temple": {
+    "icon": "T_OSC",
+    "title": "Orrery Temple",
+    "about": "A gong that blooms after it is struck, beating slowly with its twin."
+  },
+  "racks/orrery-thunderhead": {
+    "icon": "T_OSC",
+    "title": "Orrery Thunderhead",
+    "about": "Weather coming over the hill: hold low keys and wait."
+  },
+  "racks/orrery-tides": {
+    "icon": "T_OSC",
+    "title": "Orrery Tides",
+    "about": "Swell after swell comes in under the chord, and no two keys break together."
+  },
+  "racks/orrery-tundra": {
+    "icon": "T_OSC",
+    "title": "Orrery Tundra",
+    "about": "Low strings, bows trembling as the wind gets up."
+  },
+  "racks/orrery-undertow": {
+    "icon": "T_OSC",
+    "title": "Orrery Undertow",
+    "about": "A round bass whose wobble quickens while you hold it."
+  },
+  "racks/orrery-vespers": {
+    "icon": "T_OSC",
+    "title": "Orrery Vespers",
+    "about": "Low voices in a dark room, humming more than singing."
+  },
+  "racks/orrery-wicker": {
+    "icon": "T_OSC",
+    "title": "Orrery Wicker",
+    "about": "A plucked keyboard, dry and nasal, that opens the harder it has lately been played."
+  },
+  "racks/orrery-zephyr": {
+    "icon": "T_OSC",
+    "title": "Orrery Zephyr",
+    "about": "A wooden flute, more air than note at first, then more note than air."
+  },
+  "racks/orrery": {
+    "icon": "T_OSC",
+    "title": "Orrery",
+    "about": "Twelve voices, each drifting round its own slow orbit."
+  },
+  "racks/quintet-bellows": {
+    "icon": "T_OSC",
+    "title": "Quintet Bellows",
+    "about": "Two reeds not quite together, over a drone."
+  },
+  "racks/quintet-cellar": {
+    "icon": "T_OSC",
+    "title": "Quintet Cellar",
+    "about": "Mostly the note itself, deep, with a soft thumb at the front."
+  },
+  "racks/quintet-chime": {
+    "icon": "T_OSC",
+    "title": "Quintet Chime",
+    "about": "Hung tubes, struck and left to ring."
+  },
   "racks/quintet-clang": {
     "icon": "T_OSC",
     "title": "Quintet Clang",
-    "about": "Bells: A bent by B a sixth away, at the speed B sounds."
+    "about": "Bells: A bent by B a tritone below, at the speed B sounds."
+  },
+  "racks/quintet-dawn": {
+    "icon": "T_OSC",
+    "title": "Quintet Dawn",
+    "about": "A band of light that climbs through each chord."
   },
   "racks/quintet-drawbar": {
     "icon": "T_OSC",
     "title": "Quintet Drawbar",
     "about": "A percussive organ: a square a twelfth up over a triangle."
   },
+  "racks/quintet-dusk": {
+    "icon": "T_OSC",
+    "title": "Quintet Dusk",
+    "about": "Dark and hollow, with a breath of air on top."
+  },
+  "racks/quintet-eddy": {
+    "icon": "T_OSC",
+    "title": "Quintet Eddy",
+    "about": "A notch goes slowly up and down through ten sawtooths."
+  },
+  "racks/quintet-ember": {
+    "icon": "T_OSC",
+    "title": "Quintet Ember",
+    "about": "A low warm pad, glowing through the first machine's filter."
+  },
+  "racks/quintet-fanfare": {
+    "icon": "T_OSC",
+    "title": "Quintet Fanfare",
+    "about": "Wide open horns through two poles, all edge and air."
+  },
+  "racks/quintet-felt": {
+    "icon": "T_OSC",
+    "title": "Quintet Felt",
+    "about": "A soft electric piano for late at night."
+  },
   "racks/quintet-fifths": {
     "icon": "T_OSC",
     "title": "Quintet Fifths",
     "about": "Brass again with B a fifth above, so that two keys are four."
+  },
+  "racks/quintet-flare": {
+    "icon": "T_OSC",
+    "title": "Quintet Flare",
+    "about": "Five synced voices on one key, burning up as they fall."
   },
   "racks/quintet-flutes": {
     "icon": "T_OSC",
     "title": "Quintet Flutes",
     "about": "A breathy pipe, its filter shaken by a slow oscillator B."
   },
+  "racks/quintet-frost": {
+    "icon": "T_OSC",
+    "title": "Quintet Frost",
+    "about": "Only the top of the chord is left, thin and cold."
+  },
+  "racks/quintet-galleon": {
+    "icon": "T_OSC",
+    "title": "Quintet Galleon",
+    "about": "Low horns that take their time to open."
+  },
   "racks/quintet-glass": {
     "icon": "T_OSC",
     "title": "Quintet Glass",
     "about": "No oscillator heard: the filter sings, and B rings it."
+  },
+  "racks/quintet-growl": {
+    "icon": "T_OSC",
+    "title": "Quintet Growl",
+    "about": "A bass that talks back, its filter shaken by its own oscillator."
   },
   "racks/quintet-haze": {
     "icon": "T_OSC",
     "title": "Quintet Haze",
     "about": "A slow pad through the older filter, no two voices quite in tune."
   },
+  "racks/quintet-knell": {
+    "icon": "T_OSC",
+    "title": "Quintet Knell",
+    "about": "A great low gong, its overtones going out one by one."
+  },
   "racks/quintet-knock": {
     "icon": "T_OSC",
     "title": "Quintet Knock",
     "about": "A short round bass from the older filter, driven."
+  },
+  "racks/quintet-meteor": {
+    "icon": "T_OSC",
+    "title": "Quintet Meteor",
+    "about": "Stabs whose upper half drops away like a stone."
+  },
+  "racks/quintet-morse": {
+    "icon": "T_OSC",
+    "title": "Quintet Morse",
+    "about": "Held chords, sent out in dots."
+  },
+  "racks/quintet-nave": {
+    "icon": "T_OSC",
+    "title": "Quintet Nave",
+    "about": "Pipes in a stone room, with a little breath in them."
   },
   "racks/quintet-octaves": {
     "icon": "T_OSC",
@@ -4104,15 +4700,45 @@ window.S88App.splMetadata = {
     "title": "Quintet Pack",
     "about": "All five voices on one key, gliding, with the filter near singing."
   },
+  "racks/quintet-parade": {
+    "icon": "T_OSC",
+    "title": "Quintet Parade",
+    "about": "A bright section with a catch at the front of each note."
+  },
   "racks/quintet-quill": {
     "icon": "T_OSC",
     "title": "Quintet Quill",
     "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops."
   },
+  "racks/quintet-ribbon": {
+    "icon": "T_OSC",
+    "title": "Quintet Ribbon",
+    "about": "A smooth solo voice that slides from note to note."
+  },
+  "racks/quintet-shiver": {
+    "icon": "T_OSC",
+    "title": "Quintet Shiver",
+    "about": "High strings, trembling at the point of the bow."
+  },
+  "racks/quintet-sinew": {
+    "icon": "T_OSC",
+    "title": "Quintet Sinew",
+    "about": "Three bowed lines, each leaning on the next."
+  },
+  "racks/quintet-sleet": {
+    "icon": "T_OSC",
+    "title": "Quintet Sleet",
+    "about": "Small hard drops, each with a ring of its own."
+  },
   "racks/quintet-strings": {
     "icon": "T_OSC",
     "title": "Quintet Strings",
     "about": "Two pulses whose widths drift, high and slow: a string section."
+  },
+  "racks/quintet-swarm": {
+    "icon": "T_OSC",
+    "title": "Quintet Swarm",
+    "about": "Ten sawtooths on one key, spread right across the room."
   },
   "racks/quintet-tear": {
     "icon": "T_OSC",
@@ -4134,10 +4760,85 @@ window.S88App.splMetadata = {
     "title": "Quintet Weather",
     "about": "Noise and a slow wind, the filter following no key."
   },
+  "racks/quintet-wire": {
+    "icon": "T_OSC",
+    "title": "Quintet Wire",
+    "about": "Struck wires with the pickup close by."
+  },
   "racks/quintet": {
     "icon": "T_OSC",
     "title": "Quintet",
     "about": "Five warm sawtooth voices swelling open: the machine's own brass."
+  },
+  "racks/sb-808": {
+    "icon": "T_OSC",
+    "title": "TR-808 Sketch",
+    "about": "Hand-drawn 1980 16-step analog drum machine on native SPL."
+  },
+  "racks/sb-additive": {
+    "icon": "studioEast",
+    "title": "K5 Additive",
+    "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer."
+  },
+  "racks/sb-cz101": {
+    "icon": "studioWest",
+    "title": "CZ-101 PD",
+    "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour."
+  },
+  "racks/sb-dx7": {
+    "icon": "studioWest",
+    "title": "DX7 FM",
+    "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios."
+  },
+  "racks/sb-ensemble": {
+    "icon": "studioEast",
+    "title": "String Ensemble",
+    "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus."
+  },
+  "racks/sb-juno60": {
+    "icon": "studioEast",
+    "title": "Juno-60",
+    "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II."
+  },
+  "racks/sb-mellotron": {
+    "icon": "studioEast",
+    "title": "Mellotron M400",
+    "about": "Hand-drawn 1963 8-second tape-strip replay keyboard."
+  },
+  "racks/sb-ondes": {
+    "icon": "studioEast",
+    "title": "Ondes Martenot",
+    "about": "Hand-drawn 1928 ribbon & resonant speaker synth."
+  },
+  "racks/sb-ppg": {
+    "icon": "studioWest",
+    "title": "PPG Wave",
+    "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter."
+  },
+  "racks/sb-radiophonic": {
+    "icon": "studioWest",
+    "title": "Radiophonic Bench",
+    "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench."
+  },
+  "racks/sb-sampler": {
+    "icon": "studioEast",
+    "title": "Digital Sampler",
+    "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps."
+  },
+  "racks/sb-theremin": {
+    "icon": "studioEast",
+    "title": "Theremin",
+    "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth."
+  },
+  "racks/sb-tonewheel": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ",
+    "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ."
+  },
+  "racks/sb-vector": {
+    "icon": "studioEast",
+    "title": "Prophet VS",
+    "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer."
   },
   "racks/silverfish-climb": {
     "icon": "T_OSC",
@@ -4174,30 +4875,185 @@ window.S88App.splMetadata = {
     "title": "Silverfish",
     "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb."
   },
+  "racks/walnut-banner": {
+    "icon": "T_OSC",
+    "title": "Walnut Banner",
+    "about": "A lead in parallel fifths."
+  },
+  "racks/walnut-barrel": {
+    "icon": "T_OSC",
+    "title": "Walnut Barrel",
+    "about": "A round, quiet bass with no edge on it."
+  },
+  "racks/walnut-bear": {
+    "icon": "T_OSC",
+    "title": "Walnut Bear",
+    "about": "A low growl: the filter shaken fast, with feedback."
+  },
+  "racks/walnut-blaze": {
+    "icon": "T_OSC",
+    "title": "Walnut Blaze",
+    "about": "Three saws wide open and loud."
+  },
+  "racks/walnut-bugle": {
+    "icon": "T_OSC",
+    "title": "Walnut Bugle",
+    "about": "A brassy lead that speaks just after the key."
+  },
+  "racks/walnut-candle": {
+    "icon": "T_OSC",
+    "title": "Walnut Candle",
+    "about": "A soft triangle lead, close to a hum."
+  },
+  "racks/walnut-celeste": {
+    "icon": "T_OSC",
+    "title": "Walnut Celeste",
+    "about": "A small keyboard of pure tones, struck and left."
+  },
+  "racks/walnut-cellar": {
+    "icon": "T_OSC",
+    "title": "Walnut Cellar",
+    "about": "One low triangle, for under everything else."
+  },
+  "racks/walnut-chime": {
+    "icon": "T_OSC",
+    "title": "Walnut Chime",
+    "about": "Struck metal, from a filter bent by an oscillator."
+  },
+  "racks/walnut-clarinet": {
+    "icon": "T_OSC",
+    "title": "Walnut Clarinet",
+    "about": "A hollow, woody wind from a single square."
+  },
+  "racks/walnut-clockwork": {
+    "icon": "T_OSC",
+    "title": "Walnut Clockwork",
+    "about": "A ticking machine: the filter thrown open and shut."
+  },
+  "racks/walnut-comet": {
+    "icon": "T_OSC",
+    "title": "Walnut Comet",
+    "about": "A gliding lead with a steady vibrato."
+  },
+  "racks/walnut-drizzle": {
+    "icon": "T_OSC",
+    "title": "Walnut Drizzle",
+    "about": "Small round plucks, high and separate."
+  },
+  "racks/walnut-elastic": {
+    "icon": "T_OSC",
+    "title": "Walnut Elastic",
+    "about": "A rubber bass that bounces and slides."
+  },
+  "racks/walnut-elbow": {
+    "icon": "T_OSC",
+    "title": "Walnut Elbow",
+    "about": "A short, pointed funk bass with room between the notes."
+  },
+  "racks/walnut-flute": {
+    "icon": "T_OSC",
+    "title": "Walnut Flute",
+    "about": "A breathy flute with a slow vibrato."
+  },
   "racks/walnut-fourths": {
     "icon": "T_OSC",
     "title": "Walnut Fourths",
     "about": "One key plays a stack of fourths and fifths."
+  },
+  "racks/walnut-furnace": {
+    "icon": "T_OSC",
+    "title": "Walnut Furnace",
+    "about": "A torn drone that breathes."
   },
   "racks/walnut-harmonics": {
     "icon": "T_OSC",
     "title": "Walnut Harmonics",
     "about": "A slow sweep that picks out the harmonics one by one."
   },
+  "racks/walnut-harp": {
+    "icon": "T_OSC",
+    "title": "Walnut Harp",
+    "about": "A bright string pluck with a long tail."
+  },
+  "racks/walnut-horn": {
+    "icon": "T_OSC",
+    "title": "Walnut Horn",
+    "about": "A dark, distant horn call."
+  },
+  "racks/walnut-kettle": {
+    "icon": "T_OSC",
+    "title": "Walnut Kettle",
+    "about": "A whistled lead with a little steam in it."
+  },
   "racks/walnut-lead": {
     "icon": "T_OSC",
     "title": "Walnut Lead",
     "about": "Two oscillators wide open, with glide between the keys."
+  },
+  "racks/walnut-loom": {
+    "icon": "T_OSC",
+    "title": "Walnut Loom",
+    "about": "A steady sequence that opens and closes slowly."
+  },
+  "racks/walnut-molasses": {
+    "icon": "T_OSC",
+    "title": "Walnut Molasses",
+    "about": "A thick bass that takes its time."
+  },
+  "racks/walnut-needle": {
+    "icon": "T_OSC",
+    "title": "Walnut Needle",
+    "about": "A thin, nasal lead that cuts through."
+  },
+  "racks/walnut-pinball": {
+    "icon": "T_OSC",
+    "title": "Walnut Pinball",
+    "about": "Springy notes that leap about."
+  },
+  "racks/walnut-piston": {
+    "icon": "T_OSC",
+    "title": "Walnut Piston",
+    "about": "A dry sequenced bass, the same length every time."
+  },
+  "racks/walnut-reed": {
+    "icon": "T_OSC",
+    "title": "Walnut Reed",
+    "about": "A pinched double reed with a fixed throat."
+  },
+  "racks/walnut-siren": {
+    "icon": "T_OSC",
+    "title": "Walnut Siren",
+    "about": "A siren, rising and falling every two seconds."
+  },
+  "racks/walnut-snare": {
+    "icon": "T_OSC",
+    "title": "Walnut Snare",
+    "about": "A noise snare with a short tuned body."
+  },
+  "racks/walnut-stairs": {
+    "icon": "T_OSC",
+    "title": "Walnut Stairs",
+    "about": "A bass in octaves, one foot low and one foot high."
   },
   "racks/walnut-stalk": {
     "icon": "T_OSC",
     "title": "Walnut Stalk",
     "about": "A dark walking bass, each note a short bark."
   },
+  "racks/walnut-stomp": {
+    "icon": "T_OSC",
+    "title": "Walnut Stomp",
+    "about": "A kick drum from the filter alone."
+  },
   "racks/walnut-torn": {
     "icon": "T_OSC",
     "title": "Walnut Torn",
     "about": "The output back into the input, until it growls."
+  },
+  "racks/walnut-upright": {
+    "icon": "T_OSC",
+    "title": "Walnut Upright",
+    "about": "A plucked wooden bass that dies away by itself."
   },
   "racks/walnut-whistle": {
     "icon": "T_OSC",
@@ -4208,6 +5064,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Walnut Wind",
     "about": "Noise through a filter that nearly sings: weather, in tune."
+  },
+  "racks/walnut-zap": {
+    "icon": "T_OSC",
+    "title": "Walnut Zap",
+    "about": "A falling electric zap."
   },
   "racks/walnut": {
     "icon": "T_OSC",
@@ -4258,6 +5119,11 @@ window.S88App.splMetadata = {
     "icon": "studioWest",
     "title": "West Coast cabinet",
     "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+  },
+  "racks/west-distributor": {
+    "icon": "studioWest",
+    "title": "West Distributor",
+    "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor."
   },
   "racks/west-suitcase-bongos": {
     "icon": "studioWest",

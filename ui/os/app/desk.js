@@ -132,8 +132,10 @@ A.remapKeys = window.S88Edits.keyRemap = (s, map) => A.remapInserts(s, x => {
 // ---- A/B (section 35): two mixes, swapped with one undo step. What a mix is: every strip (level, pan, sends and
 // their PRE, the output, the polarity, mute and solo, EQ, inserts; each pad's strip), the GROUPs, the effects, the
 // master section, the master level. The notes, the sounds and the arrangement are not in it.
+/** where a rack's AUX OUTs go, all four (docs/RACKS.md) @type {(tr: Track | undefined) => number[]} */
+const auxOf = tr => [0, 1, 2, 3].map(k => ((tr && tr.auxOut) || [])[k] || 0);
 /** @type {(tr: Track) => DeskMixTrack} */
-const mixTrack = tr => ({ level: tr.level, pan: tr.pan, sends: clone(tr.sends || [0, 0, 0]), sendPre: clone(tr.sendPre || [0, 0, 0]), out: tr.out || 0, phase: tr.phase || 0, mute: tr.mute || 0, solo: tr.solo || 0,
+const mixTrack = tr => ({ level: tr.level, pan: tr.pan, sends: clone(tr.sends || [0, 0, 0]), sendPre: clone(tr.sendPre || [0, 0, 0]), out: tr.out || 0, auxOut: auxOf(tr), phase: tr.phase || 0, mute: tr.mute || 0, solo: tr.solo || 0,
     eq: tr.eq ? clone(tr.eq) : null, inserts: clone(A.inserts(tr)), strips: (tr.kit || []).map(p => p && p.strip ? clone(p.strip) : null) });
 /** @type {(s: Song) => DeskMix} */
 const mixOf = s => ({
@@ -147,6 +149,7 @@ const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
   m.tracks.forEach((q, t) => {
     const tr = s.tracks[t]; if (!tr) return;
     for (const k of /** @type {('level' | 'pan' | 'sends' | 'sendPre' | 'out' | 'phase' | 'mute' | 'solo')[]} */ (['level', 'pan', 'sends', 'sendPre', 'out', 'phase', 'mute', 'solo'])) set(['tracks', t, k], q[k], tr[k] == null ? (k === 'sendPre' ? [0, 0, 0] : k === 'out' || k === 'phase' || k === 'mute' || k === 'solo' ? 0 : tr[k]) : tr[k]);
+    set(['tracks', t, 'auxOut'], q.auxOut || auxOf(tr), auxOf(tr));
     if (q.eq || tr.eq) set(['tracks', t, 'eq'], q.eq || EQ_DEF(), tr.eq || null);
     if (!O.equal(q.inserts, A.inserts(tr))) ops.push(...A.insertOps(t, () => clone(q.inserts)));
     q.strips.forEach((st, p) => { const pd = (tr.kit || [])[p]; if (pd && !O.equal(st, pd.strip || null)) ops.push(O.set(['tracks', t, 'kit', p, 'strip'], st || M.PAD_STRIP_DEFAULTS())); });
@@ -217,6 +220,7 @@ Doc.listeners.push((why, applied, recorded) => {
           if (t >= 0 || op.op !== 'splice') return other.tracks[t];
           const strip = mixTrack(op.items[i - op.at]);
           if (strip.out > other.groups.length) strip.out = 0;
+          strip.auxOut = strip.auxOut.map((/** @type {number} */ g) => g > other.groups.length ? 0 : g);
           return strip;
         });
       } else if (op.op === 'splice') {
@@ -267,14 +271,20 @@ const groupInputs = (/** @type {Song} */ s, /** @type {number} */ g) => {
       cmd:'track.out',args:{t,value}};
   });
 };
+// where a strip may go: each group, and after the last a new one (HIG 11: it is made and the strip sent to it, one undo step)
+const groupChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < (M.MAX_GROUPS || 2) ? ['A NEW GROUP'] : []);
+/** @type {(c: any, a: any) => Op[]} */
+const newGroup = (c, a) => { const n = groups(c.s).length; return a.value === n + 1 && n < (M.MAX_GROUPS || 2) ? [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))] : []; };
 C.defs('mix', [
   { id:'menu.groupInputs',args:{open:'fn?'},label:'GROUP INPUTS',icon:'mixRoute',
     tip:'Choose which tracks play through this group',gen:()=>({}),run:(c,a)=>a.open?.() },
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
-    // (HIG 11: the choice after the last group is a new one: the group is made and the track sent to it, one undo step)
-    value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => { const gs = groups((c || C.ctx()).s); return ['MASTER'].concat(gs.map(g => /** @type {string} */ (g.name)), gs.length < (M.MAX_GROUPS || 2) ? ['A NEW GROUP'] : []); },
-      prep: (c, a) => { const n = groups(c.s).length; return a.value === n + 1 && n < (M.MAX_GROUPS || 2) ? [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))] : []; } }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
+    value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => { const gs = groups((c || C.ctx()).s); return ['MASTER'].concat(groupChoices(gs)); }, prep: newGroup }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
+  { id: 'track.auxOut', args: { k: 'int', t: 'int' }, label: 'AUX OUTPUT', short: 'AUX', icon: 'mixRoute', when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 4, whyNot: (c, a) => c.s.tracks[a.t] ? 'A rack has four aux outputs, k 0 to 3' : 'No such track',
+    tip: (c, a) => 'Aux output ' + ((a.k | 0) + 1) + ' of the rack on ' + (c.s.tracks[a.t] || c.tr).name + ' goes to ' + (auxOf(c.s.tracks[a.t])[a.k] ? outName(c.s, auxOf(c.s.tracks[a.t])[a.k]) : 'its main output'),
+    value: { path: (c, a) => ['tracks', a.t, 'auxOut', a.k], choices: c => ['MAIN'].concat(groupChoices(groups((c || C.ctx()).s))),
+      prep: (c, a) => (c.s.tracks[a.t].auxOut ? [] : [O.set(['tracks', a.t, 'auxOut'], [0, 0, 0, 0])]).concat(newGroup(c, a)) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), k: rnd(r, 4), value: rnd(r, groups(c.s).length + 1) }) },
   { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
   { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 3,
@@ -287,9 +297,10 @@ C.defs('mix', [
   { id: 'group.add', args: {}, writes: ['groups'], label: 'ADD A GROUP', short: 'GROUP', icon: 'plus', when: c => groups(c.s).length < (M.MAX_GROUPS || 2), whyNot: () => 'Two groups at most',
     tip: 'Add a group bus: send tracks to it, give it inserts, EQ, a level and sends', gen: () => ({}),
     run: c => { const n = groups(c.s).length; return [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))]; } },
-  { id: 'group.remove', args: { g: 'int' }, writes: ['tracks.*.out', 'groups'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
+  { id: 'group.remove', args: { g: 'int' }, writes: ['tracks.*.out', 'tracks.*.auxOut', 'groups'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null;
-      return c.s.tracks.map((tr, t) => { const o = (tr.out || 0) | 0; return o === a.g + 1 ? O.set(['tracks', t, 'out'], 0) : o > a.g + 1 ? O.set(['tracks', t, 'out'], o - 1) : null; }).filter(x => x !== null)
+      const left = (/** @type {number} */ o) => o === a.g + 1 ? 0 : o > a.g + 1 ? o - 1 : o; // (what went to it goes nowhere now, and the groups after it move down)
+      return c.s.tracks.flatMap((tr, t) => [...(left(tr.out || 0) !== (tr.out || 0) ? [O.set(['tracks', t, 'out'], left(tr.out || 0))] : []), ...(auxOf(tr).some(o => left(o) !== o) ? [O.set(['tracks', t, 'auxOut'], auxOf(tr).map(left))] : [])])
         .concat([O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g))]); } },
   { id: 'group.rename', args: { g: 'int' }, writes: ['groups.*.name'], label: 'RENAME THE GROUP', icon: 'rename', requires: ['desk.group'], tip: 'Rename the group', gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: 'BUS ' + rnd(r, 9) }) : null; }, needs: groupNeeds,
     prompt: { title: 'RENAME GROUP', text: "The group's name:", value: (c, a) => (groupOf(c.s, a.g) || {}).name || 'GROUP ' + (a.g + 1), max: 16 }, run: (c, a) => [O.set(['groups', a.g, 'name'], String(a.value).toUpperCase().slice(0, 16) || 'GROUP')] },

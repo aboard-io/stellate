@@ -744,6 +744,8 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Video](../video.md), [Modul
 
 ## RACK
 
+Moves the twelve knobs that a rack or a studio instrument gives to the track. In a rack, `design.ride` chooses which knobs they are.
+
 Table: Controls of RACK
 
 | Control | Range | Needs | Function |
@@ -760,6 +762,8 @@ Table: Controls of RACK
 | **RACK 10** | 0 to 100 | **RACK** operator | Moves **RACK 10**. |
 | **RACK 11** | 0 to 100 | **RACK** operator | Moves **RACK 11**. |
 | **RACK 12** | 0 to 100 | **RACK** operator | Moves **RACK 12**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [`design.ride`](cmd-design.md#design-ride), [Modular racks](../racks.md).
 
 ## Related topics
 

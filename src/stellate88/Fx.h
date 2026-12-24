@@ -99,7 +99,7 @@ private:
     // chorus, flanger
     DelayLine dl[2], ens[2];
     Biquad lp2, tone;
-    Shaper bend; // the DRIVE's curve
+    Near bend[2]; // the DRIVE's curve, half a sample late: a send always stands beside its own dry sound
     double lfo[3] = { 0, 0, 0 };
     double ensSlow = 0, ensFast = 0; // ENSEMBLE: its two oscillators' phases (the voices are offsets of them)
     // phaser

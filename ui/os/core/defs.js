@@ -160,15 +160,8 @@ D.filterCurve = (type, cut = 64, res = 0, shape = 64) => {
   return (/** @type {number} */ x) => y(g(20 * Math.pow(1000, Math.max(0, Math.min(1, x)))));
 };
 // a track's EQ as it bends the sound: x 0..1 is 20 Hz to 20 kHz, the answer -1..1 is -18 to +18 dB (a wave picture's
-// function). e: the track's eq ({ low, mid, midF, high, cut, on }); off, a flat line.
-D.eqArt = e => {
-  const q = e || {}, on = q.on !== 0, db = (/** @type {number | undefined} */ v) => M.eqDb ? M.eqDb(v == null ? 64 : v) : 0;
-  const lo = db(q.low), mid = db(q.mid), hi = db(q.high), mf = M.eqMidHz ? M.eqMidHz(q.midF == null ? 55 : q.midF) : 1000, cut = q.cut > 0 && M.eqCutHz ? M.eqCutHz(q.cut) : 0;
-  const shelf = (/** @type {number} */ o) => 1 / (1 + Math.exp(-o * 2.2)); // (o: octaves past the corner)
-  return (/** @type {number} */ p) => { if (!on) return 0; const f = 20 * Math.pow(1000, p);
-    const d = lo * shelf(-Math.log2(f / 100)) + hi * shelf(Math.log2(f / 8000)) + mid * Math.exp(-Math.pow(Math.log2(f / mf) / 1.1, 2)) + (cut && f < cut ? -12 * Math.log2(cut / f) : 0);
-    return Math.max(-1, Math.min(1, d / 18)); };
-};
+// function), the engine's own response (M.eqCurve). e: the track's eq; off, a flat line.
+D.eqArt = e => { const f = M.eqCurve(e, M.sampleRate ? M.sampleRate() : 48000); return p => Math.max(-1, Math.min(1, f(20 * Math.pow(1000, p)) / 18)); };
 // the same, as a wave picture's function (-1..1 over 0..1): for a thumbnail (a menu row's art)
 D.filterArt = (type, cut = 72, res = 50, shape = 64) => { const c = D.filterCurve(type, cut, res, shape); return (/** @type {number} */ p) => c(p) * 2 - 1; };
 // an envelope's level over a note (0..1 across: attack, decay, a held stretch, release). e: { a, d, s, r }, times in ms, s 0..100

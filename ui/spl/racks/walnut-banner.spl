@@ -1,0 +1,13 @@
+# WALNUT BANNER: a saw at 8' and another a fifth over it, with a square an octave down to hold them. The melody moves
+# in parallel.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-banner.spl
+# @icon T_OSC
+# @title Walnut Banner
+# @about A lead in parallel fifths.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT BANNER"), {range1: 3, wave1: 2, range2: 3, wave2: 2, freq2: 7.02, range3: 2, wave3: 3, freq3: 0.04, vol1: 0.75, vol2: 0.65, vol3: 0.35, cutoff: 1500, emphasis: 0.12, contour: 0.15, keys: 1, attack: 0.02, decay: 0.8, sustain: 0.5, loud_attack: 0.008, loud_decay: 1, loud_sustain: 0.8, glide: 0.08})
+patch.value key="gain" value=-5.60
+pattern.len value=16
+note.add notes=acid(57, "0 - 0 3 - 5 - . 7 - 5 3 - 0 -2 -")

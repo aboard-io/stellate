@@ -80,6 +80,16 @@ const FACES = [
   [/^207/, { lamps: [[/^OUT$/, LAMP.red, 'level']] }], [/^227/, { cap: 'pale', big: /MASTER/, caps: [[/MASTER/, 'navy']], sort: [[ALL, 'knob']] }],
   [/^230/, { cap: 'dial', sort: [[/DECAY/, 'knob']], lamps: [[/^PULSE/, LAMP.red, 'pulse']] }],
   [/^212/, { cap: 'mini', sort: [[/ATTACK|DECAY|FALL/, 'knob']] }], [/^218/, { cap: 'mini' }],
+  // ---- the hundred's (drawn by ui/kit/hundred-panel.js). CARRIES: what goes by a jack, where its name alone does not say
+  [/^140 /, { cap: 'black', big: /TEMPO/, lamps: [[/^PULSES$/, LAMP.red, 'pulse']], carries: [[/CV/, 'cv'], [ALL, 'pulse']] }],
+  [/^165 /, { cap: 'yellow', carries: [[/NOISE/, 'audio'], [/PULSE/, 'pulse'], [ALL, 'cv']] }],
+  [/^180 /, { cap: 'black', carries: [[/PULSE/, 'pulse'], [ALL, 'cv']] }],
+  [/^158 /, { cap: 'black', big: /^FREQ/, carries: [[/^(PITCH|WAVE)/, 'cv'], [ALL, 'audio']] }],
+  [/^111 /, { cap: 'red', carries: [[/^BY/, 'cv']] }],
+  [/^110 /, { lamps: [[/^CV/, LAMP.red, 'open']], carries: [[/^(CV|LEVEL)/, 'cv'], [ALL, 'audio']] }],
+  [/^106 /, { cap: 'navy', carries: [[ALL, 'audio']] }],
+  [/^123 /, { cap: 'black', sort: [[ALL, 'knob']], lamps: [[/^STAGE \d/, LAMP.red, 'stage']], carries: [[/^ROW/, 'cv'], [ALL, 'pulse']] }],
+  [/^112 /, { cap: 'black', carries: [[/PRESSURE/, 'cv'], [ALL, 'pulse']] }],
   // ---- the suitcase's: a colour a job, on its sliders and its switches alike
   [/^208 SEQ/, { cap: 'bar', tint: C.blue, lamps: [[/^STAGE \d/, LAMP.amber, 'stage']] }],
   [/^208 PULSER/, { tint: C.yellow, lamps: [[/^PULSE$/, LAMP.amber, 'pulse']], jacks: [[/^RAMP/, C.yellow]] }],
@@ -96,9 +106,9 @@ const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
 const HUES = /** @type {[RegExp, string][]} */ ([[/^FINE|^LEVEL|^GAIN/, 'white'], [/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/, 'blue'], [/^WIDTH|^PAN|^SAW PULSE/, 'yellow'], [/^PWM|^RES|^DRIVE/, 'orange'], [/^FM|AMT|^MODULATE/, 'violet'],
   [/^SINE|^LAG|^SPEED|^RELEASE/, 'sky'], [/^TRI|^SUSTAIN/, 'green'], [/^SQUARE|^IN \d/, 'silver'], [/^SAW|^ATTACK/, 'red'], [/^PULSE|^DECAY/, 'yellow'], [/^A\d/, 'red'], [/^B\d/, 'yellow'], [/^[CD]\d/, 'sky']]);
 const hue = (m, name) => { const x = HUES.find(q => q[0].test(name)); return x ? C[x[1]] : job(m); };
-const EMPTY = {}, base = { cabinet: { cap: 'skirt' }, east: { cap: 'skirt' }, west: { cap: 'dial' } };
+const EMPTY = {}, base = { cabinet: { cap: 'skirt' }, east: { cap: 'skirt' }, west: { cap: 'dial' }, hundred: { cap: 'black' } };
 const names = m => (typeof m === 'string' ? m : (m && m.name) || '');
-const styleOf = m => ((/^(west|cabinet)/.exec((m && (m.face || m.like)) || '') || ['east'])[0]);
+const styleOf = m => ((/^(west|cabinet|hundred)/.exec((m && (m.face || m.like)) || '') || ['east'])[0]);
 const of = m => { const f = FACES.find(x => x[0].test(names(m))); return f ? f[1] : EMPTY; };
 const pick = (list, name) => { const x = list && list.find(q => q[0].test(name)); return x ? x[1] : null; };
 const euro = m => !!m && m.euro != null, said = (m, name) => ((m.knobs || []).find(k => k.name === name) || {}).dial || {};
@@ -114,9 +124,12 @@ const size = (m, name) => (euro(m) ? said(m, name).size || 'sm' : of(m).big && o
 // ======================================================================= what a jack carries, and its colour
 const PULSE = /TRIG|GATE|PULSE|^STAGE|CLOCK|SHIFT$|RESET|START|ADVANCE|STOP|PEAK|^T OUT|^END$/, VOLT = /CV|^ROW|PITCH|FREQ|^ENV|PRESSURE|WIDTH|STEPPED|FLUCT|STORED|QUANT|HELD|RANDOM|WANDER|INV$|INV \d|RAMP|VEL|INDEX|TIMBRE|SMOOTH/;
 const CVS = /ENV|281|280|248|911|SEQ|ATTENUATOR|256|257|FUNC|CV MIX/;
-const carries = (m, j) => (/^(NOISE|WHITE|PINK|COLOR)$/.test(j.name) ? 'audio' : PULSE.test(j.name) && !/^(1630|285)/.test(m.name) ? 'pulse' : VOLT.test(j.name) || CVS.test(m.name) ? 'cv' : 'audio');
+/** what a panel says of its own jack, or null */
+const said_ = (m, j) => pick(of(m).carries, j.name);
+const carries = (m, j) => said_(m, j) || (/^(NOISE|WHITE|PINK|COLOR)$/.test(j.name) ? 'audio' : PULSE.test(j.name) && !/^(1630|285)/.test(m.name) ? 'pulse' : VOLT.test(j.name) || CVS.test(m.name) ? 'cv' : 'audio');
 function jack(m, j) {
   const mine = pick(of(m).jacks, j.name); if (mine) return mine;
+  if (styleOf(m) === 'hundred') return { audio: C.nickel, pulse: C.red, cv: '#26282c' }[carries(m, j)];
   if (styleOf(m) !== 'west' && !euro(m)) return C.nickel;
   const kind = carries(m, j); if (kind === 'audio') return C.nickel;
   if (j.dir === 'in') return kind === 'pulse' ? C.orange : '#33363c';
@@ -154,5 +167,5 @@ function lamps(m) {
   }
   return out;
 }
-root.S88RackFaces = { job, hue, of, dial, size, tint, capOf, jack, carries, signOf, SIGNS, short, lamps, styleOf, COLOURS: C };
+root.S88RackFaces = { job, hue, of, dial, size, tint, capOf, jack, carries, says: said_, signOf, SIGNS, short, lamps, styleOf, COLOURS: C };
 })(typeof window !== 'undefined' ? window : globalThis);

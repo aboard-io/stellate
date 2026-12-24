@@ -1,0 +1,35 @@
+# SYNTHBOOK I.3 — TONEWHEEL ORGAN / B-3 (1935)
+# Four harmonic drawbar oscillators (16', 8', 5-1/3', 4') into a rotary-flavored shimmer.
+# @icon studioEast
+# @title Tonewheel Organ
+# @about Hand-drawn 1935 harmonic drawbar tonewheel organ.
+use "east"
+
+track.select t=1
+let r = rack("TONEWHEEL B3")
+style(r, "east")
+let d1 = oscillator(r, "DRAW 16", 0.5)
+let d2 = oscillator(r, "DRAW 8", 1)
+let d3 = oscillator(r, "DRAW 5", 1.5)
+let d4 = oscillator(r, "DRAW 4", 2)
+let mix = mixer4(r, "DRAWBARS")
+let rot = lfo2(r, "ROTARY", 6.1, 0.003)
+let env = adsr(r, "KEY CLICK", 2, 180, 0.92)
+let vca = amp(r, "VCA")
+patch(d1.sine, mix.in1)
+patch(d2.sine, mix.in2)
+patch(d3.sine, mix.in3)
+patch(d4.sine, mix.in4)
+set("drawbars.g1", "amt", 0.72)
+set("drawbars.g2", "amt", 0.88)
+set("drawbars.g3", "amt", 0.44)
+set("drawbars.g4", "amt", 0.58)
+patch(rot.tri, d2.pitch)
+patch(rot.tri, d4.pitch)
+patch(mix.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 900)
+patch.value key="gain" value=-2.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 8, v: 100}, {s: 0, n: 55, l: 8, v: 92}, {s: 8, n: 51, l: 8, v: 100}, {s: 8, n: 58, l: 8, v: 92}]

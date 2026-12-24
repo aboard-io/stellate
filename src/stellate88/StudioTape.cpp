@@ -21,6 +21,44 @@ double placeOf(const Json& j) { const double v = std::clamp(j.num(0), 0., 1.); r
 
 int tapeThingKind(const std::string& name) { return indexOf(THINGS, name, TT_NONE); }
 
+// who walks where (TapeWalk.h): the walks the commands found, and where everyone stands without them
+static int walkSlot(const std::string& who) {
+    const int k = who.size() > 1 ? std::atoi(who.c_str() + 1) : -1;
+    if (k < 0) return -1;
+    switch (who[0]) {
+    case 's': return k < airSpeakers ? k : -1;
+    case 'm': return k < airMics ? walkMics + k : -1;
+    case 't': return k < walkThings ? walkWheels + k : -1;
+    case 'r': return k < walkRabbits ? walkFree + k : -1;
+    default: return -1;
+    }
+}
+static std::shared_ptr<const WalkSet> walkFromJson(const Json& j) {
+    static uint32_t made = 0;
+    auto w = std::make_shared<WalkSet>();
+    w->serial = ++made;
+    const Json &h = j["hill"], &a = j["air"], &q = j["walk"];
+    if (h.isObject()) { w->hilly = true; w->x = h["x"].num(0); w->y = h["y"].num(0); w->h = h["h"].num(0); w->w = std::max(1., h["w"].num(1)); w->seed = h["seed"].num(0); }
+    const auto homes = [&](const Json& l, int from, int most) { for (int k = 0; k < most; ++k) { const Json& e = l[size_t(k)]; if (e.isObject()) { w->there[from + k] = true; w->home[from + k] = { float(e["x"].num(0)), float(e["y"].num(0)), float(e["turn"].num(0)) }; } } };
+    homes(a["speakers"], 0, airSpeakers); homes(a["mics"], walkMics, airMics); homes(j["things"], walkWheels, walkThings); homes(q["rabbits"], walkFree, walkRabbits);
+    const Json& orders = q["orders"];
+    for (size_t k = 0; k < orders.size(); ++k) {
+        const Json &o = orders[k], &legs = o["legs"];
+        for (size_t i = 0; i < legs.size(); ++i) {
+            const Json &e = legs[i], &rows = e["rows"], &heads = e["heads"];
+            WalkLeg l;
+            l.slot = walkSlot(e["who"].str(""));
+            if (l.slot < 0 || !w->there[l.slot] || rows.size() < 4) continue;
+            l.at = o["at"].num(-1); l.beat = std::clamp(o["beat"].num(0.125), 0.005, 2.); l.n = int64_t(o["n"].num(0));
+            l.lead = std::max(0., e["lead"].num(0)); l.loop = std::max(0., e["loop"].num(0));
+            for (size_t r = 0; r < rows.size() / 4 * 4; ++r) l.rows.push_back(float(rows[r].num(0)));
+            for (size_t r = 0; r < heads.size(); ++r) l.heads.push_back(float(heads[r].num(0)));
+            w->legs.push_back(std::move(l));
+        }
+    }
+    return w;
+}
+
 void tapeFromJson(Song& s, const Json& j) {
     s.table = TapeRoute {};
     if (!j.isObject()) return;
@@ -84,10 +122,45 @@ void tapeFromJson(Song& s, const Json& j) {
     const Json& fl = j["flicks"];
     t.flicks = fl.isArray() ? int(std::min(fl.size(), size_t(tapeFlicks))) : 0;
     for (int k = 0; k < t.flicks; ++k) { const Json& e = fl[size_t(k)]; t.flick[k] = { e["k"].integer(0), std::max(0., e["lap"].num(0)), part(e, "vx", 0, -160, 160), part(e, "vy", 0, -160, 160) }; }
-    const Json& w = j["way"];
-    int way[tapeLines]; const int ways = w.isArray() ? int(std::min(w.size(), size_t(tapeLines))) : 0;
+    const Json& w = j["way"]; const bool hilly = j["hill"].isObject(); // (over a hill the tape goes by its things' places)
+    int way[tapeLines]; const int ways = w.isArray() && !hilly ? int(std::min(w.size(), size_t(tapeLines))) : 0;
     for (int i = 0; i < ways; ++i) way[i] = std::clamp(w[size_t(i)].integer(0), 0, 65535);
     t.path.make(t.things, t.heads, ways ? way : nullptr, ways, j["start"].num(0));
+    if (hilly || j["air"].isObject()) t.walk = walkFromJson(j);
+    // ---- loudspeakers and microphones round it (TapeAir.h): where they stand, as the commands found it on the ground
+    const Json& a = j["air"];
+    if (!a.isObject()) return;
+    AirSettings& air = t.air;
+    constexpr double far = 100000;
+    air.amp = part(a, "amp", 0, 0, 100) / 100;
+    air.hear = part(a, "hear", 0, 0, 100) / 100;
+    air.echo = part(a, "echo", 50, 0, 100) / 100;
+    for (int k = 0; k < airSpeakers; ++k) {
+        const Json& e = a["speakers"][size_t(k)];
+        if (!e.isObject()) continue;
+        AirSpeaker& q = air.speakers[k];
+        q.on = true;
+        q.x = part(e, "x", 0, -far, far); q.y = part(e, "y", 0, -far, far); q.z = part(e, "z", 0, -far, far);
+        q.turn = part(e, "turn", 0, 0, 360) / 360;
+        q.level = part(e, "level", 50, 0, 100) / 100;
+        for (int m = 0; m < airMics; ++m) q.over[m] = float(std::clamp(e["over"][size_t(m)].num(0), 0., far));
+    }
+    for (int k = 0; k < airMics; ++k) {
+        const Json& e = a["mics"][size_t(k)];
+        if (!e.isObject()) continue;
+        AirMic& q = air.mics[k];
+        q.on = true;
+        q.x = part(e, "x", 0, -far, far); q.y = part(e, "y", 0, -far, far); q.z = part(e, "z", 0, -far, far);
+        q.level = part(e, "level", 50, 0, 100) / 100;
+    }
+    for (int k = 0; k < airFaces; ++k) {
+        const Json& e = a["faces"][size_t(k)];
+        if (!e.isObject()) continue;
+        AirFace& q = air.faces[k];
+        q.x = part(e, "x", 0, -far, far); q.y = part(e, "y", 0, -far, far); q.z = part(e, "z", 0, -far, far);
+        q.turn = part(e, "turn", 0, 0, 360) / 360;
+        q.size = part(e, "size", 0, 0, 1);
+    }
 }
 
 // how long the path is, in centimetres of tape: song.tapeTable.cm, as the page measures it (a song without: by `secs`)

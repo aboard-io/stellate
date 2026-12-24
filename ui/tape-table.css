@@ -43,3 +43,17 @@
 /* over the DAW page */
 .tt-over { position: fixed; inset: 0; z-index: 30; overflow: auto; background: var(--pl-ground); } .tt-over .tt { min-height: 100%; height: auto; } .tt-over .tt-stage { min-height: clamp(320px, calc(100vh - 320px), 1200px); }
 @media (max-width: 700px) { .tt-over .tt-stage { min-height: 56vh; } }
+
+/* Two return monitors and the record bus */
+.vt-lab:not([hidden]) { display:grid; grid-template-columns:repeat(3,minmax(0,200px)) minmax(150px,1fr); gap:10px; padding:12px; background:#27292a; border-radius:12px; color:#e7ddc6; font:600 12px/1.3 monospace; }
+.vt-crt { min-width:0; }
+.vt-crt canvas { display:block; width:100%; background:#0a1010; border:5px solid #151717; border-radius:10% / 16%; box-sizing:border-box; }
+.vt-crt div { display:flex; align-items:center; gap:6px; margin-top:5px; }
+.vt-lab input, .vt-lab select { min-width:0; width:100%; accent-color:#edaa4d; }
+.vt-lab select { color:inherit; background:#373a3a; border:1px solid #656663; padding:4px; border-radius:4px; }
+.vt-patch { display:grid; align-content:center; gap:8px; min-width:0; max-width:320px; }
+.vt-patch b { letter-spacing:1.5px; }
+.vt-patch button { background:#ffbe6a; color:#23170d; font-weight:700; border:0; padding:7px; border-radius:5px; cursor:pointer; }
+.vt-patch button:disabled { opacity:.45; }
+.tt:has(.vt-lab:not([hidden])) { height:auto; overflow:auto; }
+@media(max-width:700px) { .vt-lab:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:8px; } .vt-patch b { letter-spacing:0; } }

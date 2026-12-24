@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { machine } from './machine.mjs';
-import { splNames, splRead } from '../spl_files.mjs';
+import { splFile, splNames, splRead } from '../spl_files.mjs';
 
 export const root = fileURLToPath(new URL('../..', import.meta.url));
 export const json = f => JSON.parse(readFileSync(join(root, f), 'utf8'));
@@ -76,8 +76,8 @@ async function collect() {
   // ---- the libraries: each function with its inputs and the comment above it
   F.libraries = {};
   for (const n of splNames('libraries').sort()) { const src = splRead('libraries', n), p = Spl.parse(src), lines = src.split('\n'), head = []; for (const l of lines) { if (l[0] !== '#') break; head.push(l.replace(/^# ?/, '')); }
-    const funcs = {}; for (const [f, d] of Object.entries(p.defs || {})) { const at = lines.findIndex(l => new RegExp('^def\\s+' + f + '\\s*\\(').test(l)), about = []; for (let i = at - 1; i >= 0 && /^#/.test(lines[i]); --i) about.unshift(lines[i].replace(/^# ?/, '')); let end = at; while (end < lines.length && !/^end\b/.test(lines[end])) ++end; funcs[f] = { params: d.ps, comment: about.join(' '), source: lines.slice(at, end + 1).join('\n') }; }
-    F.libraries[n] = { uses: p.uses || [], comment: head.join('\n'), funcs, screen: n.startsWith('ui-') || n === 'faces' /* (a panel of the old screens) */ }; }
+    const funcs = {}; for (const [f, d] of Object.entries(p.defs || {})) { const at = lines.findIndex(l => new RegExp('^def\\s+' + f + '\\s*\\(').test(l)), about = []; for (let i = at - 1; i >= 0 && /^#/.test(lines[i]); --i) about.unshift(lines[i].replace(/^# ?/, '')); const tag = /^@module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)\s*$/.exec(about[0] || ''); if (tag) about.shift(); let end = at; while (end < lines.length && !/^end\b/.test(lines[end])) ++end; const source = lines.slice(at, end + 1).join('\n'); funcs[f] = { params: d.ps, comment: about.join(' '), source, module: tag && { title: tag[1], args: tag[2].trim() ? tag[2].trim().split(' ') : [], group: (/\bunit\(r, name, "([^"]+)"/.exec(source) || /\brole\(r, "([^"]+)"/.exec(source) || [])[1] || '' } /* (one that ADD MODULE offers) */ }; }
+    F.libraries[n] = { uses: p.uses || [], comment: head.join('\n'), funcs, modular: /\/modular\//.test(splFile('libraries', n)), screen: n.startsWith('ui-') || n === 'faces' /* (a panel of the old screens) */ }; }
   F.fields = Object.fromEntries(Object.entries(A.splLibraries || {}).map(([n, l]) => [n, l.fields || {}]));
 
   // ---- the tables: a chapter each, its items by name

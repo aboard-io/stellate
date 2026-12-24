@@ -41,7 +41,7 @@ struct Rack : Unit {
         const bool fresh = !bound || (pending && !on.slur);
         wide = c.prog.wide;
         if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
-        pending = false; juice.set(c.juice, float(sr)); if (apart) juiceR.set(c.juice, float(sr)); m.setJuice(juice.amount(), sr);
+        pending = false; const float hit = Juice::touch(b.vel); juice.set(c.juice, float(sr), hit); if (apart) juiceR.set(c.juice, float(sr), hit); m.setJuice(juice.amount(), sr, hit);
         gain = c.gain; shape = b.in[X] * 100;
         for (int i = 0; i < 3; ++i) set[i] = c.set[i];
         m.setScale(c.scale, c.key);
@@ -60,6 +60,7 @@ struct Rack : Unit {
         float o[2] = {};
         m.liveSide(in + Key); // (a sample a call: always this one)
         m.run(&w, &w, o, o + 1, 1, p, 120, 0, 0);
+        if (m.prog().aux) for (int i = 0; i < 8; ++i) if (std::isfinite(m.auxOut[8 + i])) o[i & 1] += m.auxOut[8 + i]; // (its AUX OUTs: a patch has no groups to send them to)
         // as loud as its print, its average let go (a 5 Hz high-pass), as a rack is played by an operator
         loud = loud < 0 ? gain : loud + (gain - loud) * .0008f;
         if (wide && !apart && o[1] != o[0]) { apart = true; juiceR = juice; x[1] = x[0]; y[1] = y[0]; }

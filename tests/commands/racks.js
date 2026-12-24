@@ -30,6 +30,21 @@ module.exports = (H, assert) => {
     ['west', 2, 45, ['PANEL', 'COMPLEX', 'FOLDER', 'LPG', 'FUNC 1', 'FUNC 2', 'RANDOM', 'CV MIX'],
       ['KEYS PHASE > COMPLEX KEY', 'COMPLEX OUT > FOLDER IN', 'FUNC 2 OUT > FOLDER CV', 'FOLDER OUT > LPG IN', 'FUNC 1 OUT > LPG CV', 'LPG OUT > OUT L', 'CV MIX OUT > COMPLEX FM'], ['SHAPE']],
   ]);
+  T['racks: HUNDRED, patched and turned by commands'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
+      const r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'racks', 'hundred.spl'), 'utf8')); H.frames(1); assert(r.ok, r.error);
+      const design = () => M.song.micro[M.song.micro.length - 1], rack = () => A.rackOf(design().graph), cords = () => A.rackSay(design().graph);
+      const jack = (/** @type {string} */ m, /** @type {string} */ n, /** @type {string} */ dir) => rack().modules.find((/** @type {{ name: string }} */ q) => q.name === m).jacks.find((/** @type {{ name: string, dir: string }} */ q) => q.name === n && q.dir === dir);
+      const from = jack('165 RANDOM', 'NOISE', 'out'), to = jack('106 MIXER', 'IN 3', 'in'), said = '165 RANDOM NOISE INTO 106 MIXER IN 3';
+      C.exec('design.wire', { from: from.node, out: from.port, to: to.node, in: to.port }); H.frames(1); assert(cords().includes(said), 'a cord');
+      C.exec('design.unwire', { to: to.node, in: to.port }); H.frames(1); assert(!cords().includes(said), 'and out again');
+      const k = rack().modules.find((/** @type {{ name: string }} */ q) => q.name === '140 CLOCK').knobs.find((/** @type {{ name: string }} */ q) => q.name === 'TEMPO');
+      C.exec('design.param', { id: k.node, name: k.param, value: 90 }); H.frames(1); assert.strictEqual(design().graph.nodes.find((/** @type {MicroNode} */ n) => n.id === k.node).p[k.param], 90); assert(!design().error, design().error);
+      const out = await hear(V.clone(M.song), 2, 48); assert(out.every(Number.isFinite) && rms(out, 480, 17800) > 0.02, 'heard');
+    } finally { A.setSong(start); H.frames(1); }
+  };
   for (const [name, t, note, mods, cables, knobs] of RACKS)
     T['racks: ' + name.toUpperCase() + ', a rack written in SPL, patches itself from an empty machine and is heard'] = async () => {
       const start = V.clone(M.song);
@@ -66,7 +81,7 @@ module.exports = (H, assert) => {
         // its insides THE RACKS' blocks, and (EAST) its envelopes on the key's GATE: let go, the rack's envelope falls
         // though the operator's is held open (its release made long here)
         const types = new Set(g.nodes.map((/** @type {MicroNode} */ n) => n.type));
-        assert((name === 'east' ? ['VCO', 'LADDER', 'FUNC', 'GATE', 'DRIFT'] : ['VCO', 'FOLD', 'LPG', 'LADDER', 'FUNC', 'GATE', 'VELOCITY', 'SH']).every(x => types.has(x)) && d.wave.mc === 2, 'made of the rack blocks, a version 2 program: ' + [...types].join(' ') + ' ' + d.wave.mc);
+        assert((name === 'east' ? ['VCO', 'LADDER', 'FUNC', 'GATE', 'DRIFT'] : ['VCO', 'FOLD', 'LPG', 'LADDER', 'FUNC', 'GATE', 'VELOCITY', 'SH']).every(x => types.has(x)) && d.wave.mc >= 2, 'made of the rack blocks, in a program of version 2 or later: ' + [...types].join(' ') + ' ' + d.wave.mc);
         if (name === 'east') {
           for (const key of ['Brightness', 'Pulse']) {
             const changed = V.clone(M.song);

@@ -1,0 +1,13 @@
+{
+ "about": "The euro-sound library holds more sources, filters and shapers for a case: tones that climb without end, chords of undertones, a morphing filter and a short delay to play.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks",
+  "filters"
+ ],
+ "functions": {
+  "chaser": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet c = chaser(r, \"CHASER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, c.input], [c.saw, way.in1]])\nplay(r, 300)"
+  }
+ }
+}

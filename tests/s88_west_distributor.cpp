@@ -1,0 +1,67 @@
+#include "WestDistributor.h"
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <vector>
+
+int main() {
+    s88::WestDistributor wd;
+    wd.prepare(48000.0);
+
+    std::vector<float> l(512), r(512);
+
+    // 1. Powered OFF -> strictly silent
+    wd.setPower(false);
+    wd.process(l.data(), r.data(), 512);
+    float peakOff = 0.0f;
+    for (int i = 0; i < 512; ++i) peakOff = std::max(peakOff, std::max(std::fabs(l[i]), std::fabs(r[i])));
+    assert(peakOff == 0.0f && "Powered-off West Distributor must be silent");
+
+    // 2. Powered ON -> finite non-zero stereo output
+    wd.setPower(true);
+    wd.noteOn(48, 0.9f);
+    float rmsOn = 0.0f;
+    for (int b = 0; b < 20; ++b) {
+        wd.process(l.data(), r.data(), 512);
+        for (int i = 0; i < 512; ++i) {
+            assert(std::isfinite(l[i]) && std::isfinite(r[i]));
+            rmsOn += 0.5f * (l[i] * l[i] + r[i] * r[i]);
+        }
+    }
+    rmsOn = std::sqrt(rmsOn / float(20 * 512));
+    assert(rmsOn > 0.01f && "Powered-on West Distributor must produce audible output");
+
+    // 3. Spatial pan test: solo Ch 0, pause orbits, steer compass A (left front) vs B (right front)
+    const char* leftJson = R"({"power":true,"running":false,"master":0.85,"spring":0.0,"distLevel":[1,0,0,0],"rates":[0,0,0,0],"compass":[{"x":-0.78,"y":-0.78},{"x":0,"y":0},{"x":0,"y":0},{"x":0,"y":0}],"matrixBias":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]})";
+    wd.loadStateJson(leftJson);
+    wd.strikeChannel(0, 52);
+    float eL = 0.0f, eR = 0.0f;
+    for (int b = 0; b < 8; ++b) {
+        wd.process(l.data(), r.data(), 512);
+        for (int i = 0; i < 512; ++i) { eL += l[i] * l[i]; eR += r[i] * r[i]; }
+    }
+    assert(eL > eR * 2.0f && "Compass A (left front) must pan strongly left");
+
+    const char* rightJson = R"({"power":true,"running":false,"master":0.85,"spring":0.0,"distLevel":[1,0,0,0],"rates":[0,0,0,0],"compass":[{"x":0.78,"y":-0.78},{"x":0,"y":0},{"x":0,"y":0},{"x":0,"y":0}],"matrixBias":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]})";
+    wd.loadStateJson(rightJson);
+    wd.strikeChannel(0, 52);
+    eL = eR = 0.0f;
+    for (int b = 0; b < 8; ++b) {
+        wd.process(l.data(), r.data(), 512);
+        for (int i = 0; i < 512; ++i) { eL += l[i] * l[i]; eR += r[i] * r[i]; }
+    }
+    assert(eR > eL * 2.0f && "Compass B (right front) must pan strongly right");
+
+    // 4. State JSON round-trip
+    const std::string saved = wd.stateJson();
+    assert(!saved.empty());
+    wd.loadStateJson(saved);
+    assert(wd.getParam(0) > 0.8f);
+
+    // 5. Telemetry JSON non-empty
+    const std::string tel = wd.telemetryJson();
+    assert(tel.find("leadVolt") != std::string::npos);
+
+    std::printf("PASS s88_west_distributor (rmsOn=%.4f, eR/eL=%.2f)\n", rmsOn, eR / std::max(1e-9f, eL));
+    return 0;
+}

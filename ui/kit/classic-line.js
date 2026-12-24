@@ -64,6 +64,7 @@ const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 4.6, tra
 
 /** o: {track, x, y, w, low (the lowest note), octaves, col, h (a slot's), caps: {note, accent, off, on}, side} */
 function lane(o) {
+  if (o.pegs) return root.S88ClassicPegs.lane(o);
   const { tr, p, pat } = pattern(o.track), steps = read(pat), pages = Math.ceil(pat.len / PER); state.page = clamp(state.page, 0, pages - 1);
   const from = state.page * PER, col = o.col, h = o.h, hi = o.low + 12 * o.octaves, yS = 15, yA = yS + h + 11, yG = yA + 27, yT = yG + 27, yB = yT + 34, ink = [], out = [];
   for (let c = 0; c < PER; ++c) {
@@ -79,21 +80,29 @@ function lane(o) {
     ink.push(word(String(i + 1), mid, yT + 31, { size: 4.2 }));
   }
   for (const [t, y] of [['PITCH', yS + h / 2], ['ACCENT', yA + 14], ['SLIDE', yG + 14], ['TIME', yT + 14]]) ink.push(word(t, -9, y, { anchor: 'end', size: 4.8 }));
-  // the row under it
+  row({ o, tr, p, pat, from, pages, yB, ink, out });
+  state.drawn = JSON.stringify([p, tr.patterns.length, pat.len, pat.name]);
+  return `<div class="cl-lane" style="left:${o.x}px;top:${o.y}px;width:${PER * col}px;height:${yB + 26}px" role="group" aria-label="The pattern's steps"><svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg>${out.join('')}</div>`;
+}
+/** the row of buttons that goes with the steps: which pattern, moving it, WRITE, CLEAR, how long */
+function row({ o, tr, p, pat, from, pages, yB, ink, out }) {
   let x = 0; const small = (attr, label, name, more = {}) => {
-    const way = /([-+])"$/.exec(attr); if (way) ink.push(`<path class="cl-way" d="${way[1] === '-' ? `M${px(x + 13.8)},${yB + 8.6}l-3.6,3.4l3.6,3.4` : `M${px(x + 10.2)},${yB + 8.6}l3.6,3.4l-3.6,3.4`}"/>`); if (/new/.test(attr)) ink.push(`<path class="cl-way" d="M${px(x + 12)},${yB + 8.4}v7.2m-3.6,-3.6h7.2"/>`);
+    const way = /([-+]|left|right|up|down)"$/.exec(attr); if (way) ink.push(`<path class="cl-way" d="${/-|left/.test(way[1]) ? `M${px(x + 13.8)},${yB + 8.6}l-3.6,3.4l3.6,3.4` : way[1] === 'up' ? `M${px(x + 8.6)},${yB + 13.8}l3.4,-3.6l3.4,3.6` : way[1] === 'down' ? `M${px(x + 8.6)},${yB + 10.2}l3.4,3.6l3.4,-3.6` : `M${px(x + 10.2)},${yB + 8.6}l3.6,3.4l-3.6,3.4`}"/>`); if (/new/.test(attr)) ink.push(`<path class="cl-way" d="M${px(x + 12)},${yB + 8.4}v7.2m-3.6,-3.6h7.2"/>`);
     const w = T().draw(label, { size: 4.8, track: 0.2 }).w; out.push(button({ x, y: yB, attr, name, cap: more.press ? o.caps.on : o.caps.off, ...more })); ink.push(word(label, x + 26, yB + 14, { anchor: 'start', size: 4.8 })); x += 26 + w + 13; };
   small('data-cl-do="pat-"', '', 'The pattern before', { off: p < 1 }); x -= 13; ink.push(word(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, x + 21, yB + 14, { size: 5.4 })); x += 42;
   small(p < tr.patterns.length - 1 ? 'data-cl-do="pat+"' : 'data-cl-do="new"', '', p < tr.patterns.length - 1 ? 'The next pattern' : 'A new pattern'); x += 4;
+  if (o.pegs) {
+    small('data-cl-do="left"', '', 'Every peg a semitone down'); x -= 14; small('data-cl-do="right"', '', 'Every peg a semitone up'); x -= 14; small('data-cl-do="up"', '', 'Every peg a step earlier'); x -= 14; small('data-cl-do="down"', 'PEGS', 'Every peg a step later');
+    small('data-cl-do="oct-"', '', 'The bars an octave lower', { off: o.lowest <= 12 }); x -= 14; small('data-cl-do="oct+"', 'OCTAVE', 'The bars an octave higher', { off: o.lowest >= 60 });
+  } else {
   small('data-cl-do="flow"', 'FLOW', 'Flow', { press: state.flow, tip: 'The pitches are one list and the times another: change a time and the pitches after it move along' });
   small('data-cl-do="pitch-"', '', 'The pitches one place earlier'); x -= 14; small('data-cl-do="pitch+"', 'PITCH', 'The pitches one place later');
   small('data-cl-do="time-"', '', 'The times one step earlier'); x -= 14; small('data-cl-do="time+"', 'TIME', 'The times one step later');
+  }
   small('data-cl-do="write"', 'WRITE', 'Write', { press: state.write, tip: 'Each key you play is the next step\'s pitch' });
   small('data-cl-do="clear"', 'CLEAR', 'Clear the pattern');
   small('data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' });
   if (pages > 1) small('data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: 'The next sixteen' });
-  state.drawn = JSON.stringify([p, tr.patterns.length, pat.len, pat.name]);
-  return `<div class="cl-lane" style="left:${o.x}px;top:${o.y}px;width:${PER * col}px;height:${yB + 26}px" role="group" aria-label="The pattern's steps"><svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg>${out.join('')}</div>`;
 }
 /** what a press of its TIME makes of a step (there is nothing to hold after a rest) */
 const after = (steps, i) => (steps[i].t === 'rest' ? 'note' : steps[i].t === 'note' && i && steps[i - 1].t !== 'rest' ? 'hold' : 'rest');
@@ -105,6 +114,7 @@ function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const t = o.track;
   const put = (steps, label, merge) => { const { p, pat } = pattern(t), notes = write(steps, pat.notes, M().note); Doc().dispatch([O().set(['tracks', t, 'patterns', p, 'notes'], notes)], { label, merge }); state.seen = pattern(t).pat; state.wrote = state.seen.notes; };
   const redraw = () => root.S88Type.at(box, again), again = () => { const keep = document.activeElement && box.contains(document.activeElement) ? [...document.activeElement.attributes].find(a => /^data-cl-/.test(a.name)) : null; const n = document.createElement('div'); n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); if (keep) { const b = el.querySelector(`[${keep.name}="${keep.value}"]`); if (b) b.focus({ preventScroll: true }); } };
+  if (o.pegs) root.S88ClassicPegs.bind(box, o, { put, redraw });
   o.redraw = redraw; state.seen = pattern(t).pat;
   HW().bindControls(box, (el2, v, { done }) => {
     const i = Number(el2.dataset.clPitch), steps = read(pattern(t).pat), was = steps[i];
@@ -133,6 +143,9 @@ function bind(el, o) {
     const { tr, p, pat } = pattern(t), steps = read(pat), go = q => { if (M().queuePattern) M().queuePattern(t, q); if (!playing()) Doc().dispatch([O().set(['tracks', t, 'cur'], q)], { label: 'PATTERN', history: false }); state.page = 0; };
     if (what === 'flow') state.flow = !state.flow; else if (what === 'write') { state.write = !state.write; state.at = 0; }
     else if (what === 'page') state.page = (state.page + 1) % Math.ceil(pat.len / PER);
+    else if (/^(left|right)$/.test(what)) { const by = what === 'left' ? -1 : 1; if (steps.every(s => s.t !== 'note' || s.n + by >= 0 && s.n + by <= 127)) put(steps.map(s => (s.t === 'note' ? { ...s, n: s.n + by } : s)), 'PEGS'); }
+    else if (/^(up|down)$/.test(what)) { const n = steps.length, by = what === 'up' ? 1 : n - 1; put(steps.map((_, i) => steps[(i + by) % n]), 'PEGS'); }
+    else if (/^oct/.test(what)) root.S88ClassicPegs.shift(t, o, what === 'oct+' ? 12 : -12);
     else if (what === 'pat-') go(p - 1); else if (what === 'pat+') go(p + 1);
     else if (what === 'new') { const pats = tr.patterns.length; if (pats < 64) { Doc().dispatch(root.S88Edits.addPattern(M().song, t, root.S88Edits.nextPatternName(tr), pat.len), { label: 'NEW PATTERN' }); go(pats); } }
     else if (what === 'len') Doc().dispatch(root.S88Edits.setPatternLength(M().song, t, p, LENGTHS.find(n => n > pat.len) || LENGTHS[0]), { label: 'STEPS' });
@@ -155,5 +168,5 @@ function tick(el, o) {
   const held = (M().status && M().status.heldNotes && M().status.heldNotes[t]) || []; if (state.write && !playing()) for (const n of held) if (!state.held.includes(n)) o.key(n); state.held = [...held];
 }
 const box = el => el.querySelector('.cl-lane').contains(document.activeElement); // (a page is not turned under a hand)
-root.S88ClassicLine = { read, write, flow, roll, set, lane, bind, tick, state, nameOf, button, word };
+root.S88ClassicLine = { read, write, flow, roll, set, lane, bind, tick, state, nameOf, button, word, row, pattern, playing, PER };
 })(typeof window !== 'undefined' ? window : globalThis);

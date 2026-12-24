@@ -1,0 +1,12 @@
+# ORRERY PEBBLE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-pebble.spl
+# @icon T_OSC
+# @title Orrery Pebble
+# @about Wooden bars and round stones; a harder knock is brighter and shorter.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY PEBBLE"), {saw1: 0, saw2: 0, tri1: 1, tri2: 1, freq2: 48, vol1: 0.9, vol2: 0, cutoff: 1100, shape: 1, resonance: 0.15, follow: 0.7, env_cut: 0.2, touch: 0.8, touch_cut: 0.8, spread: 0.3, wide: 0.7, env1_delay: 0, env1_attack: 0.001, env1_decay: 0.09, env1_sustain: 0, env1_release: 0.08, env2_delay: 0, env2_attack: 0.001, env2_decay: 0.5, env2_sustain: 0, env2_release: 0.35, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.05, env3_sustain: 0, env3_release: 0.05, lfo1_rate: 0.5, lfo1_wave: 5, lfo1_start: 1, track1_from: 20, track1_1: -0.8, track1_2: -0.35, track1_3: 0, track1_4: 0.4, track1_5: 0.8}, [["env3", "fm", 0.6], ["env1", "vol2", 0.6], ["velocity", "env3_depth", 0.4], ["velocity", "cutoff", 0.18], ["velocity", "env2_time", 0.1], ["track1", "env2_time", 0.5], ["env3", "noise", 0.3], ["key", "pan", 0.9], ["dice", "cutoff", 0.06], ["wheel", "env2_time", -0.3]])
+patch.value key="gain" value=3.49
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 1, v: 104}, {s: 0, n: 67, l: 1, v: 112}, {s: 1, n: 64, l: 1, v: 70}, {s: 2, n: 62, l: 1, v: 84}, {s: 3, n: 69, l: 1, v: 96}, {s: 4, n: 55, l: 1, v: 90}, {s: 5, n: 64, l: 1, v: 66}, {s: 6, n: 72, l: 1, v: 114}, {s: 7, n: 62, l: 1, v: 72}, {s: 8, n: 45, l: 1, v: 100}, {s: 8, n: 69, l: 1, v: 104}, {s: 9, n: 64, l: 1, v: 70}, {s: 10, n: 67, l: 1, v: 92}, {s: 11, n: 62, l: 1, v: 74}, {s: 12, n: 52, l: 1, v: 88}, {s: 13, n: 64, l: 1, v: 100}, {s: 14, n: 74, l: 1, v: 112}, {s: 15, n: 67, l: 1, v: 76}]

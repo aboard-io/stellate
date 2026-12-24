@@ -1,0 +1,35 @@
+# SYNTHBOOK III.10 — STRING ENSEMBLE / SOLINA (1974)
+# Three detuned sawtooth string ranks into a warm ladder & lush chorus vibe.
+# @icon studioEast
+# @title String Ensemble
+# @about Hand-drawn 1974 divide-down string ensemble with lush chorus.
+use "east"
+
+track.select t=1
+let r = rack("STRING ENSEMBLE")
+style(r, "east")
+let o1 = oscillator(r, "VIOLIN", 1)
+let o2 = oscillator(r, "VIOLA", 1.005)
+let o3 = oscillator(r, "CELLO", 0.5)
+let mix = mixer4(r, "STOPS")
+let filt = ladder(r, "WARMTH")
+let ens = lfo2(r, "ENSEMBLE", 0.65, 0.006)
+let vib = lfo2(r, "CHORUS", 5.8, 0.003)
+let env = adsr(r, "SWELL", 320, 680, 0.88)
+let vca = amp(r, "VCA")
+patch(o1.saw, mix.in1)
+patch(o2.saw, mix.in2)
+patch(o3.saw, mix.in3)
+set("stops.g1", "amt", 0.72)
+set("stops.g2", "amt", 0.68)
+set("stops.g3", "amt", 0.64)
+patch(ens.tri, o2.pitch)
+patch(vib.tri, o1.pitch)
+patch(mix.out, filt.input)
+patch(filt.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1400)
+patch.value key="gain" value=-1.50
+pattern.len value=16
+note.add notes=[{s: 0, n: 57, l: 16, v: 92}, {s: 0, n: 60, l: 16, v: 92}, {s: 0, n: 64, l: 16, v: 92}]

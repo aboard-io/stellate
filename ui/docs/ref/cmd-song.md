@@ -25,6 +25,7 @@ Table: Commands on this page
 | [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
 | [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
+| [`song.edit`](#song-edit) | Makes a list of changes to the song in one step. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
 | [`song.master`](#song-master) | Sets the level of the whole song. |
@@ -323,6 +324,31 @@ song.bpm: was 120, now 92
 ```
 
 See also: [`song.swing`](cmd-song.md#song-swing), [`track.div`](cmd-track.md#track-div), [`clocks`](lib-euro-sequence.md#clocks).
+
+## song.edit
+
+```text
+song.edit ops=LIST [label=TEXT]
+```
+
+Makes a list of changes to the song in one step. Use it for a change that has no command of its own. The changes are checked first, and none is made if one does not fit the song.
+
+Table: Arguments of song.edit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `ops` | list | Yes |  |  | The changes. Each is a map with `op`, `path` and what it needs: `"set"` has a `value`, and `"splice"` has `at`, `n` and `items`. |
+| `label` | string | No |  |  | A name for the change. |
+
+```spl alone
+song.edit ops=[{op: "set", path: ["bpm"], value: 96}]
+```
+
+```result
+song.bpm: was 120, now 96
+```
+
+See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm).
 
 ## song.init
 

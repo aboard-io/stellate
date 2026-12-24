@@ -511,6 +511,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             OpState& s = v.ops[i];
             const Op& o = P.ops[size_t(i)];
             s.live = nullptr;
+            if (RackOuts::Voice* a = auxVoice(v)) a->on = false; // (its AUX OUTs: from rest)
             if (!taken && o.liveProg >= 0 && size_t(o.liveProg) < cur->song.waves.size() && vix < liveM.size() && liveM[vix]->bindLive(cur->song.waves[size_t(o.liveProg)])) {
                 s.live = liveM[vix].get();
                 // (DRIFT: each note its own wander, from the voice and the track's stream as it stands, read and not
@@ -520,7 +521,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpm, 0, 0, playing); } // (its own from the first control block on)
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
                 s.liveX = s.liveY = 0; s.liveG = -1; s.juice.reset(); s.liveWide = false;
-                s.live->setJuice(cur->song.waveJuice[size_t(o.liveProg)], sr);
+                s.live->setJuice(cur->song.waveJuice[size_t(o.liveProg)], sr, Juice::touch(v.vel));
                 taken = true;
             }
         }
@@ -991,7 +992,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];
         OpState& s = v.ops[k];
-        if (s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waves.size()) { s.live->retune(S.waves[size_t(o.liveProg)]); s.juice.set(S.waveJuice[size_t(o.liveProg)], float(sr)); if (s.liveWide) s.juiceR.set(S.waveJuice[size_t(o.liveProg)], float(sr)); s.live->setJuice(s.juice.amount(), sr); } // (a rack's knob turned under the note)
+        if (s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waves.size()) { s.live->retune(S.waves[size_t(o.liveProg)]); const float hit = Juice::touch(v.vel); s.juice.set(S.waveJuice[size_t(o.liveProg)], float(sr), hit); if (s.liveWide) s.juiceR.set(S.waveJuice[size_t(o.liveProg)], float(sr), hit); s.live->setJuice(s.juice.amount(), sr, hit); } // (a rack's knob turned under the note)
         b.program[k] = n9::compile(o, cOn && P.chip.voice[k] != CV_NONE,
             s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waveSet.size());
         if (b.program[k] == Kernel::Silent) { opLv[k] = 0; continue; }

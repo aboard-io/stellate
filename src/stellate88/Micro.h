@@ -2,6 +2,7 @@
 #pragma once
 #include "MicroProg.h"
 #include "Ring.h"
+#include "Shaper.h"
 #include "MicroFrame.h"
 #include "Fx.h"
 #include <cmath>
@@ -70,7 +71,7 @@ public:
     void setRate(double rate) { srate = rate; }
     // (52, LIVE) a voice's machine: made once with its code's room (reserveLive, off the audio thread), then bound to a
     // program at each note on the audio thread with nothing allocated (bindLive: a liveOk program, else refused)
-    void reserveLive() { ring.assign(size_t(RING), 0.f); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
+    void reserveLive() { ring.assign(size_t(RING), 0.f); clean.assign(size_t(NCLEAN), Near()); ends.assign(size_t(NCLEAN), Twice()); edges.assign(size_t(NCLEAN), Corner()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
     bool bindLive(const Prog& p) {
         if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
         if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
@@ -79,7 +80,7 @@ public:
         std::memcpy(pr.init, p.init, sizeof pr.init);
         pr.lines.clear(); pr.natives.clear();
         pr.tables.assign(p.tables.begin(), p.tables.end()); // (within the room reserved: the data shared, not copied)
-        pr.ok = true; pr.cost = p.cost; pr.hash = p.hash; pr.vec = false;
+        pr.ok = true; pr.cost = p.cost; pr.hash = p.hash; pr.vec = false; pr.aux = p.aux;
         live = true;
         decode();
         reset();
@@ -93,7 +94,7 @@ public:
     // bit a pitch class from the key; the key 0..11)
     void setVoice(uint32_t v) { salt = v; }
     // (Juice.h) how far from perfect a rack's oscillators and ladders are, 0 (none, to the bit) .. 1; HZ the engine's rate
-    void setJuice(double j, double hz) { juice = j; hertz = hz; }
+    void setJuice(double j, double hz, double hit = 1) { juice = j; hertz = hz; push = j * hit; } // (HIT: how hard the key was struck, Juice::touch)
     void setScale(int mask, int key) { scaleMask = (mask & 0xFFF) ? (mask & 0xFFF) : 0xFFF; scaleKey = ((key % 12) + 12) % 12; }
     // (THE RACKS) the voice's key, for KNOTE: its gate (1 held, 0 let go) and velocity (0..1); 1 and 1 until told
     void setNote(double g, double v) { gate = g; vel = v; }
@@ -108,7 +109,8 @@ public:
     }
     void liveSide(const float* s) { lvSide = s; }
     // (a rack in a slot: UnitRack.cpp) what its RECVs read and what its SENDs left, a number each: for a sample a call
-    float auxIn[8] = {}, auxOut[8] = {};
+    // (auxOut 8 to 15: a rack's AUX OUTs, a left and a right each, RackOuts.h)
+    float auxIn[8] = {}, auxOut[16] = {};
     // (49.4, the USER insert) its KEY's signal for this block (mono, nullptr: none), read by BSIDE; the track's newest note
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
     void setSide(const float* s) { side = s; }
@@ -175,6 +177,9 @@ private:
     uint16_t coldUsedMask = 0;     // OR of all dec[0..ncold-1].mask (skip dirty scan if 0)
     std::vector<float> ring;       // (BRING) the short line, nring of them in it, each at its own place
     int nring = 0;
+    std::vector<Near> clean;       // (BCLEAN) each one's memory
+    std::vector<Twice> ends;       // (BLADDER, BPOLES) each one's: its input and output at twice the rate
+    std::vector<Corner> edges;     // (BVCO) each one's: what its last steps still have to add
     uint32_t ringAt[NRING] = {};
     uint8_t kw[NK] = {};           // the scalar registers it writes (kept finite), nkw of them
     int nkw = 0;
@@ -183,7 +188,7 @@ private:
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
     // (retune) what is on its way: an instruction's number (AT its place) or a scalar register (AT -1 less it)
-    double juice = 0, hertz = 48000;
+    double juice = 0, push = 0, hertz = 48000;
     struct Osc { double off = 0, y = 0, aim = 0, pace = 1; uint32_t s = 0; int left = 0, turn = 0; bool met = false; };
     double wander(Osc& o, int which, double hz, double pit, double& ph);
     static constexpr int NOSC = 24; // (the oscillators of a program that run free; one past them is perfect)

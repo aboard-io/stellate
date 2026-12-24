@@ -1,0 +1,12 @@
+# QUINTET EDDY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-eddy.spl
+# @icon T_OSC
+# @title Quintet Eddy
+# @about A notch goes slowly up and down through ten sawtooths.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET EDDY"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.8, saw_b: 1, tri_b: 0, pulse_b: 0, freq_b: 24, mix_b: 0.8, fine: 0.11, chip: 2, cutoff: 900, resonance: 0.35, env_amount: 0, shape: 0.5, attack: 1, decay: 1, sustain: 1, let_go: 1, loud_attack: 0.6, loud_decay: 1, loud_sustain: 1, loud_let_go: 1.8, wheel: 0.85, lfo: 0.125, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 0, wheel_width_b: 0, wheel_filter: 1, spread: 0.7, wide: 0.9})
+patch.value key="gain" value=-4.76
+pattern.len value=32
+note.add notes=chords(48, [[0, 16, [2, 9, 12, 16, 17]], [16, 16, [-2, 9, 12, 14, 17]]])

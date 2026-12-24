@@ -1,0 +1,84 @@
+# WEST DISTRIBUTOR: hand-drawn West Coast quadraphonic modular synth running natively on s88_engine.
+# Pairs 259 complex osc, 258 dual osc, 266 uncertainty, 281 cycling voltage source,
+# 292 coupled vactrol low-pass gates, and 227 spatial distributor (bus A/B + master).
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-distributor.spl
+# @icon studioWest
+# @title West Distributor
+# @about Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.
+use "west200"
+use "west200-control"
+use "west200-generators"
+use "west200-shapers"
+
+track.select t=2
+let r = rack("WEST DISTRIBUTOR")
+style(r, "west")
+
+let cx1 = complex259(r, "259 COMPLEX")
+let o2 = osc258(r, "258 DUAL")
+let un = uncertainty266(r, "266 UNCERT")
+let fn1 = functions281(r, "281 VOLTAGE")
+let lpg = gates292(r, "292 GATES")
+let dist = interface227(r, "DISTRIBUTOR")
+
+# Cycling quadrature voltage source driving vactrol strikes & wavefold/FM orbit
+set("281voltage.f1", "mode", 1)
+set("281voltage.f1", "rise", 0.08)
+set("281voltage.f1", "fall", 0.42)
+set("281voltage.f2", "mode", 1)
+set("281voltage.f2", "rise", 0.14)
+set("281voltage.f2", "fall", 0.56)
+set("281voltage.f3", "mode", 1)
+set("281voltage.f3", "rise", 0.04)
+set("281voltage.f3", "fall", 0.28)
+set("281voltage.f4", "mode", 1)
+set("281voltage.f4", "rise", 0.22)
+set("281voltage.f4", "fall", 0.72)
+
+# Ch 1: 259 complex folded oscillator -> LPG 1 -> Distributor IN 1
+set("259complex.mod", "hz", 0.5)
+set("259complex.fm", "b", 0.32)
+set("259complex.timbre", "b", 0.56)
+patch(fn1.out2, cx1.timbre)
+patch(un.fluct1, cx1.fm)
+patch(cx1.out, lpg.in1)
+patch(fn1.peak1, lpg.cv1)
+set("292gates.lpg1", "fall", 480)
+patch(lpg.out1, dist.in1)
+
+# Ch 2: 258 dual oscillator -> LPG 2 -> Distributor IN 2
+set("258dual.freqa", "v", 0.5)
+set("258dual.freqb", "v", 1.5)
+patch(o2.outa, lpg.in2)
+patch(fn1.peak2, lpg.cv2)
+set("292gates.lpg2", "fall", 620)
+patch(lpg.out2, dist.in2)
+
+# Ch 3: 258 B mallet ping -> LPG 3 -> Distributor IN 3
+patch(o2.outb, lpg.in3)
+patch(fn1.peak3, lpg.cv3)
+set("292gates.lpg3", "fall", 240)
+patch(lpg.out3, dist.in3)
+
+# Ch 4: 266 uncertainty noise & stepped voltage -> LPG 4 -> Distributor IN 4
+patch(un.noise, lpg.in4)
+patch(fn1.peak4, lpg.cv4)
+set("292gates.lpg4", "fall", 520)
+patch(lpg.out4, dist.in4)
+
+# Spatial Distributor Bus A/B balance -> Master out
+set("distributor.level1", "amt", 0.78)
+set("distributor.level2", "amt", 0.72)
+set("distributor.level3", "amt", 0.64)
+set("distributor.level4", "amt", 0.42)
+set("distributor.bus1", "v", 0.2)
+set("distributor.bus2", "v", 0.8)
+set("distributor.bus3", "v", 0.6)
+set("distributor.bus4", "v", 0.4)
+set("distributor.master", "v", 0.74)
+patch(dist.out, r.out)
+
+play(r, 900)
+patch.value key="gain" value=-4.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]

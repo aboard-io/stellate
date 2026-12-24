@@ -114,23 +114,27 @@ The demo song [River](../../ui/spl/songs/river.spl) uses a wavetable cube. Its G
 
 ## 17. SMART MIX
 
-SMART MIX sets each track's fader, EQ and dynamics from its notes and its role. It renders no audio and measures none. Running it is one undo step.
+SMART MIX sets each track's fader, EQ and dynamics. The notes and the role say where a part belongs; listening says how loud it is. An engine of its own, which nobody hears, plays the song twice, a minute at most. Running it is one undo step. [SMART-MIX.md](../SMART-MIX.md) says why, and what it measures.
 
 **The role.** `track.role` is AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS or OTHER. AUTO works it out from the track's mode, its name and its notes (`inferRole` in `Mix.cpp`). Each role has a place against the drums:
 
 | role | dB |
 |---|---|
 | DRUMS | 0 |
-| VOICE | -1 |
-| BASS | -2 |
-| LEAD | -2.5 |
-| KEYS | -4.5 |
-| PAD | -5.5 |
-| OTHER | -7 |
+| VOICE | +4.5 |
+| LEAD | +2, or -2 beside a singer |
+| BASS | -1 |
+| a guitar that is not the lead | -1 |
+| a choir beside a singer | -1.5 |
+| KEYS | -3 |
+| PAD | -4 |
+| OTHER | -5 |
 
 With fewer than six parts, KEYS, PAD and OTHER come up 0.5 dB for each part missing, 1.5 dB at most. A genre's profile can move these places.
 
-**The level.** Every factory sound is levelled to -20 LUFS, so a part's loudness can be worked out by rule:
+**The level, by ear.** Each strip is metered while it plays, and its fader moved by what it is off. A fader comes after the inserts, so one move is enough.
+
+**The level, by the notes.** For a song just made by BUILD, or where it cannot listen. Every factory sound is levelled to -20 LUFS, so a part's loudness can be worked out by rule:
 
 | what | effect |
 |---|---|
@@ -140,13 +144,15 @@ With fewer than six parts, KEYS, PAD and OTHER come up 0.5 dB for each part miss
 | register | -2 dB for each octave the middle note is under C2 |
 | inserts | the gain each one adds |
 
-A part within 1.5 dB of its place is left alone. Past 2 dB it is brought to 1 dB from it, and between the two the move grows from nothing. SMART MIX never pushes a fader over 100: if a part has no room to come up, the others come down. LEVEL lanes move with their fader. Last, it sets the master's GAIN trim to aim for -14 LUFS.
+By the notes, a part within 1.5 dB of its place is left alone; past 2 dB it is brought to 1 dB from it, and between the two the move grows from nothing. By ear it goes to its place. The highest fader is set to 90, and the others under it. LEVEL lanes move with their fader. Last, it sets the master's GAIN trim to aim for -14 LUFS.
 
 **Running it.** The command `mix.smart` sets levels, EQ and dynamics, and gives a reason for each change. `mix.smartUndo` takes it all back. In Studio, the FINAL MIX row has two actions: A-EQ sets the EQ alone, and **Balance the mix** sets levels and EQ. Neither touches the inserts.
 
+**What is lost.** Between the two listens, a part that little is heard of is let through: a bell in what covers it, or in itself, 4 dB at most, then up to 3 dB over its place. The report gives each part `clearBefore`, `clear` and `raise`.
+
 SMART MIX does not set groups or pad strips.
 
-Code: `src/stellate88/SmartMix.cpp`. Tests: `tests/s88smartmix.cpp`, `tests/s88mixdesk.cpp`, and `SMART MIX` in `tests/commands/tests.js`.
+Code: `src/stellate88/SmartMix.cpp`, `SmartListen.cpp`. Tests: `tools/smart_lab.cpp`, `tests/s88smartmix.cpp`, `tests/s88mixdesk.cpp`, and `SMART MIX` in `tests/commands/tests.js`.
 
 ### 17.3 SMART MIX's EQ and dynamics
 
@@ -328,6 +334,8 @@ insert.keyHp g=0 slot=0 value=20
 ```
 
 The bass goes through a group whose COMPRESSOR ducks when the drums play. Removing a group sends its tracks to the master.
+
+A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 4 a group. An output that goes to a group has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut t=1 k=0 value=1` sends the first output of track 1 to the first group, and a value one past the last group makes a group. A group's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
 
 ### Pad strips
 
@@ -561,6 +569,7 @@ Code: `insertLatency` in `src/stellate88/Insert.cpp`, `lateSamples` in `MicroPro
 |---|---|
 | a pad of a kit | the kit's latest pad |
 | a track in a group | the group's latest track |
+| an AUX OUT of a rack, into a group | the group's latest track |
 | a track or group to the master | the latest path of all |
 | the sends of a group's tracks | the group's own inserts |
 | a KEY | the inserts before the one that hears it |

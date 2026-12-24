@@ -1,0 +1,193 @@
+{
+ "about": "The matrix library makes a rack that has no cords. Ten lines run above the modules and ten below, and every jack has a slider that stands at a line or is off.",
+ "intro": "Jacks whose sliders stand at the same line are joined. Sound runs on the lines above, and control on the lines below. Some jacks have a slider on both sides. When several outputs are on one line, the line carries their average.\n\nThe modules are in [matrix-sound](lib-matrix-sound.md) and [matrix-control](lib-matrix-control.md), and [matrix-systems](lib-matrix-systems.md) brings them all. A pitch is in octaves, an envelope runs from 0 to 1, and times are in milliseconds.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "matrixrack": {
+   "about": "Gives a rack its lines, and five colors of panel to choose from.",
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, way.in1])\nplay(r, 300)",
+   "see": [
+    "racks:rack",
+    "design.matrix",
+    "matrix:sound"
+   ]
+  },
+  "out": {
+   "about": "Names an output of a node as a jack with a slider.",
+   "params": {
+    "port": "(whole number) Which output, counted from 0",
+    "side": "(string) Where it has its slider: \"above\" for sound, \"below\" for control, or \"both\""
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet n = node(m, \"n\", \"NOISE\", {}, {out: \"NOISE\"}, {})\nsay out(n, 0, \"above\")",
+   "returns": "(map) The jack, which `sound` and `control` take",
+   "see": [
+    "matrix:into",
+    "design.side"
+   ]
+  },
+  "into": {
+   "about": "Names an input of a node as a jack with a slider.",
+   "params": {
+    "port": "(whole number) Which input, counted from 0",
+    "side": "(string) Where it has its slider: \"above\" for sound, \"below\" for control, or \"both\""
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet g = node(m, \"g\", \"GAIN\", {in: \"IN\"}, {}, {})\nsay into(g, 0, \"above\")",
+   "returns": "(map) The jack, which `sound` and `control` take",
+   "see": [
+    "matrix:out",
+    "design.side"
+   ]
+  },
+  "sound": {
+   "about": "Joins jacks by moving their sliders to one line above the modules.",
+   "params": {
+    "line": "(whole number) The line, 1 to 10. 0 switches the sliders off",
+    "jacks": "(list) The jacks"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\nplay(r, 300)",
+   "see": [
+    "matrix:control",
+    "design.slider"
+   ]
+  },
+  "control": {
+   "about": "Joins jacks by moving their sliders to one line below the modules.",
+   "params": {
+    "line": "(whole number) The line, 1 to 10. 0 switches the sliders off",
+    "jacks": "(list) The jacks"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1003(r, \"ENVELOPES\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\ncontrol(1, [e.env1, f.fcv1])\nplay(r, 300)",
+   "see": [
+    "matrix:sound",
+    "design.slider"
+   ]
+  },
+  "linked": {
+   "about": "Joins a line of one cabinet to the same line of the cabinet under it.",
+   "params": {
+    "row": "(whole number) The row of the upper cabinet, counted from 0",
+    "line": "(whole number) The line, 1 to 10"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"TWO CABINETS\")\nlet c = maincabinet(r)\nsequencewing(r, c)\nplainvoice(c, [c.osc1.saw])\nlinked(0, \"below\", 3)\ncontrol(3, [c.seq.rowa, c.osc1.fm2])\nplay(r, 300)",
+   "see": [
+    "design.link",
+    "matrix-systems:sequencewing"
+   ]
+  },
+  "octaves": {
+   "about": "Turns a number of octaves into a number to multiply a frequency by. 1 becomes 2, and -1 becomes a half.",
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet v = node(m, \"v\", \"NUMBER\", {}, {}, {v: \"OCTAVE\"})\nsay octaves(m, \"up\", v)",
+   "returns": "(string) The id of the node",
+   "see": [
+    "matrix:twocv",
+    "euro:octin"
+   ]
+  },
+  "twocv": {
+   "about": "Adds two inputs for controls, each with an amount, and their sum.",
+   "params": {
+    "part": "(string) What the names of the nodes start with",
+    "names": "(list of strings) The names of the two jacks",
+    "amts": "(list of strings) The names of the two knobs",
+    "start": "(list of numbers) Where the two knobs stand at first"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet c = twocv(m, \"f\", [\"CV 1\", \"CV 2\"], [\"AMT 1\", \"AMT 2\"], [1, 0])\nsay keys(c)",
+   "returns": "(map) The jacks `in1` and `in2`, and `sum`, the node to wire from",
+   "see": [
+    "matrix:octaves",
+    "euro:cutoff"
+   ]
+  },
+  "tuned": {
+   "about": "Adds the TUNE, RATE and KEYS knobs of an oscillator.",
+   "params": {
+    "p": "(string) What the names of the nodes start with",
+    "n": "(string) What comes after TUNE, RATE and KEYS on the panel, such as \" 2\", or an empty string",
+    "tune": "(number) Where TUNE stands at first, times the key",
+    "rate": "(number) Where RATE stands at first, in hertz. The oscillator runs at it when KEYS is 0"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nsay tuned(m, \"\", \"\", 1, 5)",
+   "returns": "(string) The id of the node that gives the frequency",
+   "see": [
+    "euro:pitched",
+    "matrix-sound:osc1004"
+   ]
+  },
+  "adsr": {
+   "about": "Adds an envelope of four stages that a gate runs.",
+   "params": {
+    "p": "(string) What the names of its nodes start with",
+    "names": "(list of strings) The names of the four knobs",
+    "at": "(list of numbers) Where they start: attack and decay in milliseconds, sustain 0 to 1, release in milliseconds",
+    "label": "(string) The name on the jack of its output"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet g = gatein(m, \"g\", \"GATE\")\nsay adsr(m, \"e\", g, [\"ATTACK\", \"DECAY\", \"SUSTAIN\", \"RELEASE\"], [3, 400, 0.7, 250], \"ENV\")",
+   "returns": "(string) The id of the node that gives the envelope",
+   "see": [
+    "euro:shaped",
+    "matrix-control:envelopes1003"
+   ]
+  },
+  "gatein": {
+   "about": "Adds a gate input. The key runs it until something else goes in.",
+   "params": {
+    "name": "(string) The name on the jack"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nsay gatein(m, \"g\", \"GATE\")",
+   "returns": "(string) The id of the node",
+   "see": [
+    "euro:clockin",
+    "matrix:adsr"
+   ]
+  },
+  "wireout": {
+   "about": "Wires any output of a node into an input of another. `wire` takes the first output alone.",
+   "params": {
+    "out": "(whole number) Which output of the first node, counted from 0. A PAN has its left side at 0 and its right at 1",
+    "to": "(string) The id of the node that receives",
+    "port": "(whole number) Which input, counted from 0"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet p = panned(m, \"p\", \"PAN\", {}, 0)\nlet g = node(m, \"right\", \"GAIN\", {}, {out: \"RIGHT\"}, {})\nwireout(p, 1, g, 0)",
+   "see": [
+    "racks:wire",
+    "design.wire"
+   ]
+  },
+  "panned": {
+   "about": "Adds a PAN knob, which places a sound between left and right.",
+   "params": {
+    "cv": "(map) The jack that moves it, as in `{cv: \"PAN CV\"}`, or an empty map",
+    "start": "(number) Where the knob stands at first, -1 for left to 1 for right"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nsay panned(m, \"p\", \"PAN\", {cv: \"PAN CV\"}, 0)",
+   "returns": "(string) The id of the node. Its outputs are left and right",
+   "see": [
+    "matrix:wireout",
+    "dsp:PAN"
+   ]
+  },
+  "fourpans": {
+   "about": "Adds four inputs with a level and a pan each, and one MASTER.",
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet p = fourpans(m)\nsay keys(p)",
+   "returns": "(map) `g`, the four levels, `p`, the four pans, `all`, the master, and `left` and `right`, the two outputs",
+   "see": [
+    "matrix-control:stereomix",
+    "matrix:twoways"
+   ]
+  },
+  "twoways": {
+   "about": "Adds the two inputs of an output module, IN 1 on the left and IN 2 on the right, with a level and a pan each. With a cable in one alone, that sound goes to both sides.",
+   "params": {
+    "start": "(number) Where the two levels stand at first, 0 to 1"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet m = module(r, \"MINE\")\nlet w = twoways(m, 0.6)\nsay keys(w)",
+   "returns": "(map) `id`, the node with the jacks, `p1` and `p2`, the pans, and `left` and `right`, the nodes to wire out",
+   "see": [
+    "matrix-control:output",
+    "dsp:PAIR"
+   ]
+  }
+ }
+}

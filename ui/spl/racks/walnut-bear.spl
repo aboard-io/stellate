@@ -1,0 +1,13 @@
+# WALNUT BEAR: the third oscillator, off the keyboard at about 35 Hz, shakes the filter, and the output comes round
+# again.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-bear.spl
+# @icon T_OSC
+# @title Walnut Bear
+# @about A low growl: the filter shaken fast, with feedback.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT BEAR"), {range1: 2, wave1: 2, range2: 3, wave2: 4, freq2: 0.09, vol1: 0.9, vol2: 0.8, vol3: 0, range3: 1, wave3: 1, free3: 1, freq3: 1.73, wheel: 0.7, filter_mod: 1, feedback: 0.22, cutoff: 650, emphasis: 0.6, contour: 0.22, keys: 2, attack: 0.12, decay: 0.9, sustain: 0.35, loud_attack: 0.006, loud_decay: 1.5, loud_sustain: 0.9, glide: 0.15})
+patch.value key="gain" value=-2.20
+pattern.len value=16
+note.add notes=acid(43, "0 - - - . 0 3 - 1 - - - . 1/ 0 -")

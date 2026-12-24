@@ -1,0 +1,12 @@
+# ORRERY SOLSTICE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-solstice.spl
+# @icon T_OSC
+# @title Orrery Solstice
+# @about The longest day: every chord opens from dusk to full light.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY SOLSTICE"), {freq2: 36, fine2: -0.08, vol2: 0.6, cutoff: 330, shape: 0, chip: 1, resonance: 0.3, follow: 0.6, env_cut: 0, drive: 1.4, spread: 0.4, wide: 0.9, env2_delay: 0, env2_attack: 0.5, env2_decay: 2, env2_sustain: 1, env2_release: 1.3, lfo1_rate: 6, lfo1_start: 1, lfo1_depth: 0, lfo2_rate: 0.25, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.5, ramp1: 3.6, track1_from: 12, track1_1: 0, track1_2: 0, track1_3: 0, track1_4: 0.3, track1_5: 1, track2_from: 20, track2_1: 1, track2_2: 0.8, track2_3: 0.4, track2_4: 0, track2_5: -0.5}, [["track1", "cutoff", 0.55], ["track1", "lfo1_depth", 0.3], ["lfo1", "loudness", 0.5], ["lfo1", "pan", 0.7], ["track2", "cutoff", 0.1], ["lfo2", "freq1", 0.05], ["lfo3", "freq2", 0.05], ["lfo2", "cutoff", 0.07], ["ramp1", "resonance", -0.2], ["wheel", "cutoff", 0.3]])
+patch.value key="gain" value=-8.79
+pattern.len value=64
+note.add notes=[{s: 0, n: 43, l: 31, v: 92}, {s: 0, n: 62, l: 31, v: 92}, {s: 0, n: 66, l: 31, v: 92}, {s: 0, n: 71, l: 31, v: 92}, {s: 0, n: 81, l: 31, v: 92}, {s: 32, n: 40, l: 31, v: 92}, {s: 32, n: 62, l: 31, v: 92}, {s: 32, n: 67, l: 31, v: 92}, {s: 32, n: 71, l: 31, v: 92}, {s: 32, n: 78, l: 31, v: 92}]

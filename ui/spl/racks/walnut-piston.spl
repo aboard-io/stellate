@@ -1,0 +1,13 @@
+# WALNUT PISTON: a narrow pulse and a square at 8', every sixteenth, gone before the next. The line repeats after
+# three beats, so it turns against the bar.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-piston.spl
+# @icon T_OSC
+# @title Walnut Piston
+# @about A dry sequenced bass, the same length every time.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT PISTON"), {range1: 2, wave1: 5, range2: 3, wave2: 3, freq2: 0, vol1: 0.9, vol2: 0.28, vol3: 0, cutoff: 320, emphasis: 0.4, contour: 0.33, keys: 3, attack: 0.001, decay: 0.12, sustain: 0.12, loud_attack: 0.001, loud_decay: 0.24, loud_sustain: 0})
+patch.value key="gain" value=4.60
+pattern.len value=32
+note.add notes=acid(45, "0 0 12 0 7 0 3 0 10 0 5 12 0 0 12 0 7 0 3 0 10 0 5 12 0 0 12 0 7 10 12 15")

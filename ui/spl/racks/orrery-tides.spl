@@ -1,0 +1,12 @@
+# ORRERY TIDES
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-tides.spl
+# @icon T_OSC
+# @title Orrery Tides
+# @about Swell after swell comes in under the chord, and no two keys break together.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY TIDES"), {saw1: 0, pulse1: 1, width1: 0.5, saw2: 1, freq2: 12, vol2: 0.55, cutoff: 260, shape: 2, resonance: 0.3, follow: 0.4, env_cut: 0, noise: 0.05, spread: 0.4, wide: 0.8, env2_delay: 0, env2_attack: 0.4, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.6, env3_delay: 0, env3_attack: 0.75, env3_decay: 0.9, env3_sustain: 0, env3_release: 1.4, env3_loop: 1, lfo1_rate: 0.31, lfo1_start: 1, lfo2_rate: 0.11}, [["env3", "cutoff", 0.36], ["env3", "noise", 0.5], ["env3", "width1", 0.6], ["voice", "env3_time", 0.13], ["lfo2", "env3_time", 0.08], ["dice", "pan", 0.25], ["env3", "loudness", 0.4], ["lfo1", "freq2", 0.05], ["velocity", "env3_depth", 0.2], ["wheel", "env3_time", 0.3]])
+patch.value key="gain" value=-14.12
+pattern.len value=64
+note.add notes=[{s: 0, n: 38, l: 31, v: 92}, {s: 0, n: 57, l: 31, v: 92}, {s: 0, n: 60, l: 31, v: 92}, {s: 0, n: 65, l: 31, v: 92}, {s: 0, n: 76, l: 31, v: 92}, {s: 32, n: 34, l: 15, v: 92}, {s: 32, n: 57, l: 15, v: 92}, {s: 32, n: 62, l: 15, v: 92}, {s: 32, n: 65, l: 15, v: 92}, {s: 32, n: 72, l: 15, v: 92}, {s: 48, n: 43, l: 15, v: 92}, {s: 48, n: 58, l: 15, v: 92}, {s: 48, n: 62, l: 15, v: 92}, {s: 48, n: 65, l: 15, v: 92}, {s: 48, n: 69, l: 15, v: 92}]

@@ -434,7 +434,7 @@ type EqBand = [string, string, string];
 type FullEq = ReturnType<S88Model['EQ_DEFAULTS']>;
 /** a strip of a mix kept by A/B */
 interface DeskMixTrack {
-  level: number | undefined; pan: number | undefined; sends: number[]; sendPre: number[]; out: number; phase: number; mute: number; solo: number;
+  level: number | undefined; pan: number | undefined; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
   eq: EqSettings | null; inserts: Insert[]; strips: (PadStrip | null)[];
 }
 /** a mix, as A/B keeps it: every strip, the GROUPs, the effects, the master section and level */

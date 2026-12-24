@@ -1,0 +1,13 @@
+# WALNUT CLOCKWORK: pink noise and a square, and the third oscillator, off the keyboard, a square four times a second
+# that throws the filter up and down: tick, tock.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-clockwork.spl
+# @icon T_OSC
+# @title Walnut Clockwork
+# @about A ticking machine: the filter thrown open and shut.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT CLOCKWORK"), {range1: 4, wave1: 3, vol1: 0.25, vol2: 0, vol3: 0, noise: 0.45, pink: 1, range3: 0, wave3: 3, free3: 1, freq3: 5.86, wheel: 0.9, filter_mod: 1, cutoff: 620, emphasis: 0.7, contour: 0, keys: 1, loud_attack: 0.002, loud_decay: 0.4, loud_sustain: 0.8})
+patch.value key="gain" value=4.70
+pattern.len value=32
+note.add notes=acid(60, "0 - - - 0 - - - 7 - - - 0 - - - 0 - - - 0 - - - 5 - - - 3 - - -")

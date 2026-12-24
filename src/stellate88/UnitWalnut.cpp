@@ -52,7 +52,8 @@ struct Walnut : Unit {
 
     bool prepare(const Json&, std::string*) {
         filt.over = 1.8; loud.over = 1.43;
-        ladder.fb.set(0, TAU * 15, 2 * sr); dc.set(0, TAU * 7, sr); dcIn.set(0, TAU * 7, 2 * sr); dcFeed.set(0, TAU * 12, sr);
+        ladder.fb.set(0, TAU * 15, 2 * sr); ladder.into(47e3, .068e-6, 2 * sr); ladder.lean = .039; // (two millivolts)
+        dc.set(0, TAU * 7, sr); dcIn.set(0, TAU * 7, 2 * sr); dcFeed.set(0, TAU * 12, sr);
         return true;
     }
     void reset() override {
@@ -76,7 +77,7 @@ struct Walnut : Unit {
         for (int i = 0; i < 3; ++i) volTo[i] = !on(On1 + i) ? 0 : .47 * in[Vol1 + i] * (1 + .15 * in[Vol1 + i]) / 1.15;
         noise = !on(OnNoise) ? 0 : 1.1 * in[Noise] * in[Noise]; pink = on(Pink); feed = on(OnFeed) ? in[Feed] : 0; ext = in[External];
         cutOct = s88m::log2(double(in[Cut])); keyK = double(sw(Keys, 3)) / 3; amount = 10 * in[Amount];
-        k = 4 * s88m::pow(std::max(1e-4, in[Emph] / .75), 1.2);
+        k = 4.24 * s88m::pow(std::max(1e-4, in[Emph] / .75), 1.2);
         const double dF = in[D1] / 3, dL = in[D2] / 3; const bool let = on(LetGo);
         filt.set(in[A1], dF, let ? dF : .015, in[S1], sr / 4); loud.set(in[A2], dL, let ? dL : .015, in[S2], sr);
         main = in[Volume]; mix = in[ModMix]; wheel = double(in[Wheel]) * in[Wheel]; oscMod = on(OscMod); filtMod = on(FiltMod);

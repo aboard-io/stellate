@@ -1,0 +1,12 @@
+# ORRERY PORCELAIN
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-porcelain.spl
+# @icon T_OSC
+# @title Orrery Porcelain
+# @about A small soft piano, each string tuned by hand.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY PORCELAIN"), {saw1: 1, saw2: 0, pulse2: 1, width2: 0.12, fine2: 0.03, vol1: 0.55, vol2: 0.5, cutoff: 700, shape: 2, resonance: 0.05, follow: 0.6, env_cut: 0.2, touch: 0.75, touch_cut: 0.8, spread: 0.3, wide: 0.4, env1_delay: 0, env1_attack: 0.001, env1_decay: 0.5, env1_sustain: 0.1, env1_release: 0.2, env2_delay: 0, env2_attack: 0.002, env2_decay: 2.6, env2_sustain: 0, env2_release: 0.28, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.03, env3_sustain: 0, env3_release: 0.03, lfo1_rate: 0.35, lfo1_wave: 5, lfo1_start: 1, track1_from: 20, track1_1: -0.9, track1_2: -0.45, track1_3: 0, track1_4: 0.5, track1_5: 1}, [["track1", "env2_time", 0.5], ["track1", "env1_time", 0.3], ["velocity", "cutoff", 0.24], ["env3", "noise", 0.42], ["env1", "width2", 0.35], ["dice", "freq2", 0.045], ["dice", "cutoff", 0.04], ["key", "pan", 0.7], ["lfo1", "width2", 0.2], ["wheel", "env1_time", -0.3]])
+patch.value key="gain" value=0.48
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 7, v: 84}, {s: 0, n: 52, l: 7, v: 66}, {s: 0, n: 72, l: 3, v: 92}, {s: 2, n: 59, l: 3, v: 60}, {s: 3, n: 64, l: 3, v: 66}, {s: 4, n: 71, l: 4, v: 80}, {s: 6, n: 60, l: 3, v: 60}, {s: 8, n: 41, l: 7, v: 82}, {s: 8, n: 48, l: 7, v: 64}, {s: 8, n: 69, l: 3, v: 88}, {s: 10, n: 64, l: 3, v: 62}, {s: 12, n: 67, l: 4, v: 76}, {s: 14, n: 60, l: 2, v: 58}, {s: 16, n: 38, l: 7, v: 84}, {s: 16, n: 45, l: 7, v: 64}, {s: 16, n: 65, l: 3, v: 86}, {s: 18, n: 60, l: 3, v: 60}, {s: 20, n: 64, l: 4, v: 74}, {s: 22, n: 69, l: 3, v: 90}, {s: 24, n: 40, l: 7, v: 86}, {s: 24, n: 47, l: 7, v: 66}, {s: 24, n: 68, l: 3, v: 96}, {s: 26, n: 62, l: 3, v: 64}, {s: 28, n: 71, l: 4, v: 84}, {s: 30, n: 76, l: 2, v: 100}]

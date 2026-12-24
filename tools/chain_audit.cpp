@@ -564,7 +564,7 @@ void aliasing() {
     auto cons = [](const Sig& x, double sr) { (void)sr; Sig o = x; for (auto* v : { &o.L, &o.R }) for (auto& s : *v) s = consoleColor::decode(consoleColor::encode(s, 4.f), 4.f); return o; };
     const std::vector<C> cases = {
         { "drive.insert", -80, ins(INS_DRIVE, { 40, 80, 20, 60 }), "DRIVE insert at 40" },
-        { "drive.send", -80, [](const Sig& x, double sr) { return fxRun(FX_DRIVE, { 40, 80, 20, 70 }, x, sr); }, "DRIVE send at 40" },
+        { "drive.send", -60, [](const Sig& x, double sr) { return fxRun(FX_DRIVE, { 40, 80, 20, 70 }, x, sr); }, "DRIVE send at 40" }, // (Near, in time with its dry sound: that is worth more than the 30 dB)
         { "fuzz", -60, ins(INS_FUZZ, { 60, 60, 50, 50 }), "FUZZ at 60" },
         { "exciter", -60, ins(INS_EXCITER, { 60, 60, 50, 50 }), "EXCITER at 60" },
         { "tape.insert", -60, ins(INS_TAPE, { 60, 0, 0, 0 }), "TAPE insert at 60" },

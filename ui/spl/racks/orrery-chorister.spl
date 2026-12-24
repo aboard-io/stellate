@@ -1,0 +1,12 @@
+# ORRERY CHORISTER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-chorister.spl
+# @icon T_OSC
+# @title Orrery Chorister
+# @about High clear voices, opening from oo to ah.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY CHORISTER"), {pulse2: 1, saw2: 0, width2: 0.25, fine2: 0.06, cutoff: 640, shape: 7, resonance: 0.52, follow: 0.15, env_cut: 0, noise: 0.32, spread: 0.6, wide: 0.8, vib_rate: 5.3, env2_delay: 0, env2_attack: 0.2, env2_decay: 2, env2_sustain: 0.9, env2_release: 0.7, env3_delay: 0.1, env3_attack: 0.7, env3_decay: 1.5, env3_sustain: 0.45, env3_release: 0.8, lfo1_rate: 1.3, lfo1_wave: 5, lfo1_start: 1, lfo2_rate: 0.4, lfo2_wave: 5, lfo2_start: 1, ramp1: 1.3}, [["env3", "cutoff", 0.16], ["lfo2", "cutoff", 0.06], ["ramp1", "vib", 0.18], ["lfo1", "freq1", 0.055], ["lfo1", "freq2", -0.06], ["dice", "cutoff", 0.035], ["dice", "env3_time", 0.16], ["lfo2", "width2", 0.3], ["env3", "noise", -0.15], ["voice", "pan", 0.2], ["wheel", "cutoff", 0.15]])
+patch.value key="gain" value=-16.69
+pattern.len value=32
+note.add notes=[{s: 0, n: 62, l: 7.6, v: 92}, {s: 0, n: 69, l: 7.6, v: 92}, {s: 0, n: 78, l: 7.6, v: 92}, {s: 8, n: 64, l: 7.6, v: 88}, {s: 8, n: 69, l: 7.6, v: 88}, {s: 8, n: 73, l: 7.6, v: 88}, {s: 16, n: 62, l: 7.6, v: 92}, {s: 16, n: 67, l: 7.6, v: 92}, {s: 16, n: 71, l: 7.6, v: 92}, {s: 24, n: 61, l: 7.6, v: 94}, {s: 24, n: 64, l: 7.6, v: 94}, {s: 24, n: 69, l: 7.6, v: 94}, {s: 24, n: 76, l: 7.6, v: 94}]

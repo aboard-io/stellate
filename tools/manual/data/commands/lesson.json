@@ -1,6 +1,6 @@
 {
- "about": "The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece. A course teaches a subject in phases, each with an example, a task and a check.",
- "intro": "The tutorials are `\"return\"`, `\"mirror\"`, `\"acid\"`, `\"rock\"` and `\"minuet\"`. The courses are `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` and `\"drums\"`.\n\nA course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.",
+ "about": "The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.",
+ "intro": "The courses are `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` and `\"drums\"`.\n\nA course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.",
  "guide": [
   "counterpoint",
   "play-acid",
@@ -12,37 +12,6 @@
   "which": "What to use: `\"example\"` is the example of the course and `\"task\"` is your own line. Without it, the command uses your line in a phase with a task, and the example in the others."
  },
  "commands": {
-  "tutorial.start": {
-   "about": "Starts a tutorial. The steps show on the screen, and each one waits until you do it.",
-   "args": {
-    "key": "The tutorial: `\"return\"`, `\"mirror\"`, `\"acid\"`, `\"rock\"` or `\"minuet\"`."
-   },
-   "example": "tutorial.start key=\"minuet\"",
-   "see": [
-    "tutorial.skip",
-    "tutorial.stop",
-    "play-minuet"
-   ]
-  },
-  "tutorial.skip": {
-   "about": "Goes to the next step of the tutorial, whether or not the step is done.",
-   "needs": "a tutorial that is open",
-   "changes": "the tutorial, not the song",
-   "example": "tutorial.start key=\"acid\"\ntutorial.skip",
-   "see": [
-    "tutorial.start",
-    "tutorial.stop"
-   ]
-  },
-  "tutorial.stop": {
-   "about": "Closes the tutorial. The song stays as it is.",
-   "needs": "a tutorial that is open",
-   "changes": "the screen, not the song",
-   "example": "tutorial.start key=\"acid\"\ntutorial.stop",
-   "see": [
-    "tutorial.start"
-   ]
-  },
   "course.open": {
    "about": "Starts a course from its first phase, in a new song.",
    "changes": "the whole song. The old one comes back with undo",

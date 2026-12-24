@@ -432,6 +432,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Feedback around a faster block](../effects.md#feedback-around-a-faster-block), The effect block
 - [Fewer bits and samples](../aging.md#fewer-bits-and-samples), Ageing and loss
 - [FILL GOES 32 DEEP AT MOST](../spl-errors.md#fill-goes-32-deep-at-most), Error messages
+- [Film and Glitch](../video.md#film-and-glitch), Video
 - [FILTER](ref-destinations.md#filter), Modulation destinations
 - [FILTER](ref-inserts.md#filter), Insert effects
 - [Filters](../effects.md#filters), The effect block
@@ -468,6 +469,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Follow along: One picture](../play-mirror.md)
 - [Follow along: Rock](../play-rock.md)
 - [Follow along: The return](../play-return.md)
+- [Follow music scenes](../video.md#follow-music-scenes), Video
 - [Following a path](../spl-pictures.md#following-a-path), Picture programs
 - [Following the chords](../mangles.md#following-the-chords), Mangles and transform lanes
 - [Following the tempo of the song](../recording.md#following-the-tempo-of-the-song), Recording audio
@@ -503,6 +505,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Genres and the composer](../genres.md)
 - [Give the tutorial its steps](../spl-errors.md#give-the-tutorial-its-steps), Error messages
 - [Give the tutorial its X](../spl-errors.md#give-the-tutorial-its-x), Error messages
+- [Giving a part of a rack its own bus](../mixing.md#giving-a-part-of-a-rack-its-own-bus), Mixing
 - [Giving an effect a picture](../pictures.md#giving-an-effect-a-picture), Pictures
 - [Giving part of a pattern several variants](../notes.md#giving-part-of-a-pattern-several-variants), Notes and the note editor
 - [Giving the parts to other instruments](../scores.md#giving-the-parts-to-other-instruments), Taking scores apart
@@ -753,6 +756,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Naming a track](../tracks.md#naming-a-track), Tracks
 - [NET](ref-operators.md#net), Operators
 - [NEURON](../models.md#neuron), Models of instruments
+- [New School](../video.md#new-school), Video
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
 - [Night train](../night-train.md)
 - [NO ARGUMENT X](../spl-errors.md#no-argument-x), Error messages
@@ -873,6 +877,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PLATE](ref-effects.md#plate), Send effects
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
+- [Play a picture from a score](../video.md#play-a-picture-from-a-score), Video
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
@@ -881,6 +886,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PLUCK](ref-operators.md#pluck), Operators
 - [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
 - [Precedence](../spl-expressions.md#precedence), Expressions
+- [Print a scored loop](../video.md#print-a-scored-loop), Video
 - [Printing a chapter](../about-manual.md#printing-a-chapter), About this manual
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
@@ -992,6 +998,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Send effect](../song-format.md#send-effect), The song format
 - [Send effects](ref-effects.md)
 - [Sending a song as a link](../files.md#sending-a-song-as-a-link), Songs and files
+- [Sending parts of a rack to the mixer](../racks.md#sending-parts-of-a-rack-to-the-mixer), Modular racks
 - [Sending someone to a page](../about-manual.md#sending-someone-to-a-page), About this manual
 - [Sending tracks through a group](../tracks.md#sending-tracks-through-a-group), Tracks
 - [Session](ref-repl.md#session), REPL commands
@@ -1199,6 +1206,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The grooves library](lib-grooves.md)
 - [The head of a track](../studio-window.md#the-head-of-a-track), The Studio window
 - [The head of a track](../tracks.md#the-head-of-a-track), Tracks
+- [The hundred library](lib-hundred.md)
 - [The inserts of a track](../effects-rack.md#the-inserts-of-a-track), The effects rack
 - [The instrument library](lib-instrument.md)
 - [The intervals library](lib-intervals.md)
@@ -1423,6 +1431,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Video](../video.md)
 - [VIDEO](ref-destinations.md#video), Modulation destinations
 - [Video commands](cmd-video.md)
+- [Videotape Lab](../video.md#videotape-lab), Video
 - [View](ref-repl.md#view), REPL commands
 - [View and page commands](cmd-view.md)
 - [VINYL](ref-inserts.md#vinyl), Insert effects

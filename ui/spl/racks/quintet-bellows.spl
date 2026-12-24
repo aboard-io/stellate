@@ -1,0 +1,12 @@
+# QUINTET BELLOWS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-bellows.spl
+# @icon T_OSC
+# @title Quintet Bellows
+# @about Two reeds not quite together, over a drone.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET BELLOWS"), {saw_a: 0, pulse_a: 1, freq_a: 24, mix_a: 0.8, width_a: 0.2, saw_b: 0, tri_b: 0, pulse_b: 1, freq_b: 24, mix_b: 0.8, fine: 0.16, width_b: 0.25, chip: 2, cutoff: 2300, resonance: 0.62, env_amount: 0.03, shape: 0.24, attack: 0.05, decay: 0.3, sustain: 0.8, let_go: 0.1, loud_attack: 0.06, loud_decay: 0.3, loud_sustain: 0.95, loud_let_go: 0.09, wheel: 0.14, lfo: 3.2, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 0, wheel_width_b: 0, wheel_filter: 1, follow: 0, spread: 0.5, wide: 0.5})
+patch.value key="gain" value=-11.37
+pattern.len value=32
+note.add notes=chords(60, [[0, 16, [-15, -8]], [0, 3, [0, 9]], [3, 3, [2, 11]], [6, 2, [4, 12]], [8, 5, [7, 16]], [13, 3, [5, 14]], [16, 8, [-19, -7]], [16, 3, [4, 12]], [19, 3, [2, 11]], [22, 2, [0, 9]], [24, 8, [-17, -10]], [24, 5, [-1, 11]], [29, 3, [-1, 7]]])

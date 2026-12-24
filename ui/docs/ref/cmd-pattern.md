@@ -21,15 +21,20 @@ Table: Commands on this page
 | [`cell.set`](#cell-set) | Chooses the pattern that a track plays in a section, or makes the track rest there. |
 | [`note.add`](#note-add) | Adds one or more notes to the pattern shown now. |
 | [`note.edit`](#note-edit) | Moves a note to another step or key, or changes its length. |
+| [`note.join`](#note-join) | Join the note to the next one at its pitch. |
 | [`note.lead`](#note-lead) | Sets how long before its beat a sung note starts its consonants, so that the vowel falls on the beat. |
 | [`note.remove`](#note-remove) | Removes one note from the pattern shown now, and clears the selection of notes. |
+| [`note.split`](#note-split) | Cut the note in two at a step. |
 | [`note.word`](#note-word) | Sets the syllable that one note sings, or the exact sounds it sings. |
 | [`notes.abc`](#notes-abc) | Copies the pattern to the clipboard as music in ABC notation, with the tempo and key of the song. |
+| [`notes.erase`](#notes-erase) | Remove these notes and keep the others selected. |
 | [`notes.svg`](#notes-svg) | Saves the pattern as a drawn score, in an SVG file with the name of the pattern. |
 | [`notes.transpose`](#notes-transpose) | Moves the selected notes up or down by a number of semitones. |
+| [`notes.velocity`](#notes-velocity) | Set the velocity of each note given: [note, velocity]. |
 | [`notes.view`](#notes-view) | Chooses how the note editor shows a melodic pattern. |
 | [`pattern.clear`](#pattern-clear) | Removes every note, automation lane and SUB from the pattern shown now. |
 | [`pattern.delete`](#pattern-delete) | Deletes the pattern shown now. |
+| [`pattern.double`](#pattern-double) | Make the pattern twice as long, with its notes again in the second half. |
 | [`pattern.dup`](#pattern-dup) | Copies the pattern shown now, puts the copy after it and makes the copy current. |
 | [`pattern.launch`](#pattern-launch) | Chooses the pattern that the selected track plays and that the note editor shows. |
 | [`pattern.len`](#pattern-len) | Sets the length of the pattern shown now. |
@@ -43,11 +48,17 @@ Table: Commands on this page
 | [`rhythm.feel`](#rhythm-feel) | Sets the timing and velocity of every note in the pattern from a feel, or from a mix of two feels. |
 | [`rhythm.make`](#rhythm-make) | Writes the hits of one pad, or of one key, from a place in the rhythm cube. |
 | [`rhythm.path`](#rhythm-path) | Writes the hits of one pad, or of one key, with a different place in the rhythm cube for each bar. |
+| [`roll.brush`](#roll-brush) | Paint notes along the grid. |
 | [`roll.chord`](#roll-chord) | Chooses what the drawing tool of the note editor adds at each click: one note or a chord. |
 | [`roll.draw`](#roll-draw) | Selects the drawing tool of the note editor. |
+| [`roll.eraser`](#roll-eraser) | Drag over notes to remove them. |
 | [`roll.fold`](#roll-fold) | Chooses which rows the note editor shows. |
+| [`roll.glue`](#roll-glue) | Click a note to join it to the next one at its pitch. |
+| [`roll.loudness`](#roll-loudness) | Drag a note up or down to change its velocity. |
+| [`roll.scissors`](#roll-scissors) | Click inside a note to cut it there. |
 | [`roll.scrollx`](#roll-scrollx) | Scrolls the note editor along the pattern. |
 | [`roll.select`](#roll-select) | Selects the selection tool of the note editor. |
+| [`roll.snap`](#roll-snap) | The grid that drawing and moving keep to, in steps. 0 is off. |
 | [`roll.sub`](#roll-sub) | Selects the SUB tool of the note editor. |
 | [`roll.zoom`](#roll-zoom) | Makes the steps of the note editor wider or narrower, or its rows taller or shorter. |
 | [`step.accent`](#step-accent) | Turns the accent of a step on or off. |
@@ -268,6 +279,22 @@ song.tracks[1].patterns[0].notes[1].l: was 4, now 2
 
 See also: [`note.add`](cmd-pattern.md#note-add), [`note.remove`](cmd-pattern.md#note-remove), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
+## note.join
+
+```text
+note.join i=WHOLE
+```
+
+Join the note to the next one at its pitch.
+
+Table: Arguments of note.join
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`note.edit`](cmd-pattern.md#note-edit), [`note.lead`](cmd-pattern.md#note-lead), [`note.remove`](cmd-pattern.md#note-remove).
+
 ## note.lead
 
 ```text
@@ -325,6 +352,23 @@ song.tracks[1].patterns[0].notes length: was 2, now 1
 
 See also: [`note.add`](cmd-pattern.md#note-add), [`note.edit`](cmd-pattern.md#note-edit), [`pattern.clear`](cmd-pattern.md#pattern-clear).
 
+## note.split
+
+```text
+note.split i=WHOLE at=NUMBER
+```
+
+Cut the note in two at a step.
+
+Table: Arguments of note.split
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+| `at` | number | Yes |  |  |  |
+
+See also: [`note.lead`](cmd-pattern.md#note-lead), [`note.remove`](cmd-pattern.md#note-remove), [`note.word`](cmd-pattern.md#note-word).
+
 ## note.word
 
 ```text
@@ -374,6 +418,22 @@ notes.abc
 The song does not change.
 
 See also: [`notes.svg`](cmd-pattern.md#notes-svg), [Taking scores apart](../scores.md).
+
+## notes.erase
+
+```text
+notes.erase idxs=LIST
+```
+
+Remove these notes and keep the others selected.
+
+Table: Arguments of notes.erase
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `idxs` | list | Yes |  |  |  |
+
+See also: [`notes.abc`](cmd-pattern.md#notes-abc), [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
 ## notes.svg
 
@@ -425,6 +485,22 @@ song.tracks[1].patterns[0].notes[3].n: was 48, now 53
 ```
 
 See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`note.edit`](cmd-pattern.md#note-edit).
+
+## notes.velocity
+
+```text
+notes.velocity to=LIST
+```
+
+Set the velocity of each note given: [note, velocity].
+
+Table: Arguments of notes.velocity
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | list | Yes |  |  |  |
+
+See also: [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose), [`notes.view`](cmd-pattern.md#notes-view).
 
 ## notes.view
 
@@ -493,6 +569,16 @@ song.tracks[2].cur: was 1, now 0
 ```
 
 See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.new`](cmd-pattern.md#pattern-new).
+
+## pattern.double
+
+```text
+pattern.double
+```
+
+Make the pattern twice as long, with its notes again in the second half.
+
+See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.delete`](cmd-pattern.md#pattern-delete), [`pattern.dup`](cmd-pattern.md#pattern-dup), [`pattern.launch`](cmd-pattern.md#pattern-launch).
 
 ## pattern.dup
 
@@ -894,6 +980,16 @@ song.tracks[0].patterns[0].padSteps: added [0,0,0,64,0,0,0,0]
 
 See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.density`](cmd-pattern.md#rhythm-density).
 
+## roll.brush
+
+```text
+roll.brush
+```
+
+Paint notes along the grid.
+
+See also: [`roll.chord`](cmd-pattern.md#roll-chord), [`roll.draw`](cmd-pattern.md#roll-draw).
+
 ## roll.chord
 
 ```text
@@ -935,6 +1031,16 @@ The song does not change.
 
 See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.md#roll-sub), [`roll.chord`](cmd-pattern.md#roll-chord).
 
+## roll.eraser
+
+```text
+roll.eraser
+```
+
+Drag over notes to remove them.
+
+See also: [`roll.chord`](cmd-pattern.md#roll-chord), [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.glue`](cmd-pattern.md#roll-glue).
+
 ## roll.fold
 
 ```text
@@ -957,6 +1063,36 @@ roll.fold value=1
 The song does not change.
 
 See also: [`roll.zoom`](cmd-pattern.md#roll-zoom), [`notes.view`](cmd-pattern.md#notes-view).
+
+## roll.glue
+
+```text
+roll.glue
+```
+
+Click a note to join it to the next one at its pitch.
+
+See also: [`roll.eraser`](cmd-pattern.md#roll-eraser), [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.loudness`](cmd-pattern.md#roll-loudness), [`roll.scissors`](cmd-pattern.md#roll-scissors).
+
+## roll.loudness
+
+```text
+roll.loudness
+```
+
+Drag a note up or down to change its velocity.
+
+See also: [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.glue`](cmd-pattern.md#roll-glue), [`roll.scissors`](cmd-pattern.md#roll-scissors), [`roll.scrollx`](cmd-pattern.md#roll-scrollx).
+
+## roll.scissors
+
+```text
+roll.scissors
+```
+
+Click inside a note to cut it there.
+
+See also: [`roll.glue`](cmd-pattern.md#roll-glue), [`roll.loudness`](cmd-pattern.md#roll-loudness), [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.select`](cmd-pattern.md#roll-select).
 
 ## roll.scrollx
 
@@ -1000,6 +1136,22 @@ roll.select
 The song does not change.
 
 See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sel.all`](cmd-select.md#sel-all).
+
+## roll.snap
+
+```text
+roll.snap value=NUMBER
+```
+
+The grid that drawing and moving keep to, in steps. 0 is off.
+
+Table: Arguments of roll.snap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  |  |
+
+See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.md#roll-sub), [`roll.zoom`](cmd-pattern.md#roll-zoom).
 
 ## roll.sub
 

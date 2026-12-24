@@ -1,0 +1,13 @@
+# WALNUT SNARE: noise for the wires and two triangles for the skin. The filter opens for the stroke and closes behind
+# it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-snare.spl
+# @icon T_OSC
+# @title Walnut Snare
+# @about A noise snare with a short tuned body.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT SNARE"), {range1: 3, wave1: 0, range2: 3, wave2: 0, freq2: 6.6, vol1: 0.5, vol2: 0.3, vol3: 0, noise: 1, cutoff: 1500, emphasis: 0.12, contour: 0.35, keys: 0, attack: 0.001, decay: 0.3, sustain: 0, loud_attack: 0.001, loud_decay: 0.3, loud_sustain: 0, let_go: 1})
+patch.value key="gain" value=0.50
+pattern.len value=16
+note.add notes=acid(55, ". . . . 0 . . . . . . 0 0 . . .")

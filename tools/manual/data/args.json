@@ -1,0 +1,14 @@
+{
+ "()r": "(map) The rack that `rack` or `eurorack` returned",
+ "()name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+ "()m": "(map) The module that `module` or `unit` returned",
+ "()part": "(string) The name of the new node inside the module",
+ "()label": "(string) The name on the panel",
+ "()low": "(number) The lowest number that the knob shows",
+ "()high": "(number) The highest number that the knob shows",
+ "()gate": "(string) The id of the node that the gate comes from",
+ "()from": "(string) The id of the node to read",
+ "()id": "(string) The id of the node",
+ "()param": "(string) The setting of the node, such as \"v\", \"amt\" or \"hz\"",
+ "()side": "(string) \"above\" for the lines that carry sound, \"below\" for those that carry control"
+}

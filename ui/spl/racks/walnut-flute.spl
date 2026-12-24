@@ -1,0 +1,13 @@
+# WALNUT FLUTE: a triangle at 4' and pink noise through the same filter. The vibrato moves the tone as well as the
+# pitch.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-flute.spl
+# @icon T_OSC
+# @title Walnut Flute
+# @about A breathy flute with a slow vibrato.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT FLUTE"), {range1: 4, wave1: 0, vol1: 0.55, vol2: 0, vol3: 0, noise: 0.45, pink: 1, range3: 0, wave3: 0, free3: 1, freq3: 6.2, wheel: 0.2, osc_mod: 1, filter_mod: 1, cutoff: 520, emphasis: 0.45, contour: 0.06, keys: 3, attack: 0.04, decay: 0.3, sustain: 0.4, loud_attack: 0.07, loud_decay: 0.6, loud_sustain: 0.8, let_go: 0, glide: 0.06})
+patch.value key="gain" value=3.10
+pattern.len value=32
+note.add notes=acid(67, "0 - - - 3/ - 5/ 7/ - - - - 10/ - 7/ - 5 - - - 3/ - 0/ - -2/ - 0/ - - - . .")

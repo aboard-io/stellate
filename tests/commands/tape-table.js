@@ -133,5 +133,24 @@ module.exports = (H, assert) => {
     await H.tick(4); assert.strictEqual(s.tracks[3].patterns[s.scenes[0].pats[3]].notes.length, 5); assert(s.sections.map(x => s.scenes.find(q => q.id === x.scene)).slice(1).every(c => !(s.tracks[3].patterns[c.pats[3]]?.notes || []).length), 'then nothing');
     await H.ready; H.eng('stop'); H.engAudio(0.1, 0); H.eng('transport', [{ mode: 'SONG', rec: false, metro: false }]); H.eng('locate', [0]); H.eng('play'); H.engAudio(17, 0); assert.strictEqual(now().state, 'PLAY'); H.engAudio(12, 0); assert(now().laps > 0.6, 'round: ' + now().laps); assert(now().heads[0] > 0.005, 'heard: ' + now().heads); H.eng('stop');
   };
+  T['tape table: a magnet clears the entire log on both halves of its swing'] = async () => {
+    await run('tapeTable.use', { value: 'BARK' });
+    const log = t().things.find(x => x.kind === 'PINE');
+    const k = t().things.length;
+    await run('tapeTable.add', { kind:'MAGNET', at: log.at });
+    const clear = () => {
+      const m = t().things[k], p = P.point(P.solve(t().things),m.at);
+      for (let i = -10; i <= 10; i++) {
+        const w = m.swing * 1.25 * i / 10;
+        for (const post of t().things.filter(P.wraps)) assert(Math.hypot(p.x + p.uy*w - post.x,p.y - p.ux*w - post.y) > P.radius(post) + 2.19);
+      }
+      return p;
+    };
+    clear();
+    await run('tapeTable.place', { k, value:log.at });
+    const p = clear();
+    await run('tapeTable.move', { k:t().things.findIndex(x => x.kind === 'PINE'), x:p.x, y:p.y });
+    clear();
+  };
   return T;
 };

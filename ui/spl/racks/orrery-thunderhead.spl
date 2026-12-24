@@ -1,0 +1,12 @@
+# ORRERY THUNDERHEAD
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-thunderhead.spl
+# @icon T_OSC
+# @title Orrery Thunderhead
+# @about Weather coming over the hill: hold low keys and wait.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY THUNDERHEAD"), {saw1: 1, saw2: 1, freq1: 12, freq2: 19, noise: 0.6, fm: 0.25, cutoff: 240, shape: 0, chip: 2, resonance: 0.45, follow: 0.1, env_cut: 0, drive: 2.4, spread: 0.8, wide: 1, env2_delay: 0, env2_attack: 0.25, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.4, env3_delay: 0.2, env3_attack: 0.01, env3_decay: 0.9, env3_sustain: 0, env3_release: 0.8, env3_loop: 1, env4_delay: 0, env4_attack: 1.6, env4_decay: 2, env4_sustain: 1, env4_release: 1, lfo1_rate: 7, lfo1_wave: 5, lfo1_start: 1, lfo2_rate: 0.45, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 3, lfo3_wave: 4, lfo3_start: 1}, [["lfo1", "cutoff", 0.16], ["lfo2", "cutoff", 0.2], ["env3", "cutoff", 0.4], ["env3", "noise", 0.3], ["lfo3", "env3_depth", 0.7], ["lfo3", "env3_time", 0.2], ["dice", "env3_time", 0.2], ["lfo1", "loudness", 0.35], ["lfo2", "pan", 0.9], ["lfo2", "freq2", 0.2], ["env4", "fm", 0.25], ["lfo2", "lfo1_rate", 0.3], ["wheel", "cutoff", 0.4]])
+patch.value key="gain" value=-5.24
+pattern.len value=64
+note.add notes=[{s: 0, n: 36, l: 31, v: 104}, {s: 0, n: 43, l: 31, v: 104}, {s: 0, n: 49, l: 31, v: 104}, {s: 32, n: 36, l: 31, v: 110}, {s: 32, n: 42, l: 31, v: 110}, {s: 32, n: 48, l: 31, v: 110}]

@@ -87,6 +87,9 @@ void Engine::prepare(double rate, int block) {
     consoleControl.resize(size_t(maxBlock));
     consoleRamp = {};
     groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
+    opBuf.assign(size_t(numTracks * numGroups * 2 * maxBlock), 0.f);
+    for (auto& r : opStrips) for (auto& x : r) x.reset();
+    for (auto& r : pdcOp) for (auto& q : r) if (PdcLine* l = q.get()) l->reset();
     tapFrames = 0;
     subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
     for (auto& d : subFbDc) d[0] = d[1] = 0.f;
@@ -126,12 +129,28 @@ void Engine::prepare(double rate, int block) {
     for (int t = 0; t < numTracks; ++t)
         for (int p = 0; p < 8; ++p) { padIns[t][p].prepare(sr, false, false, true); padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
     for (int t = 0; t < numTracks; ++t) if (PadMore* m = padMore[t].get()) readyPads(*m, t);
+    for (int t = 0; t < numTracks; ++t) { if (RackOuts* a = rackOuts[t].get()) readyOuts(*a, t); for (auto& q : pdcAux[t]) if (PdcLine* l = q.get()) l->reset(); }
     trim.prepare(sr); // ---- MXA-88
     master.prepare(sr);
     tape.assign(size_t(sr * TAPE_SECS), 0.f);
     tapePos = 0;
     tapeWrite = 0;
     tapeLen = 0;
+}
+
+void Engine::readyOuts(RackOuts& a, int t) {
+    a.voices.assign(size_t(2 * numVoices), {});
+    a.buf.assign(size_t(auxOuts * 2 * maxBlock), 0.f);
+    for (auto& c : a.conv) c.prepare(sr, &ladders[t], t);
+    a.model = -1; a.gain = -1;
+    a.silence();
+}
+
+RackOuts::Voice* Engine::auxVoice(const Voice& v) {
+    RackOuts* a = rackOuts[v.t].get();
+    const std::ptrdiff_t at = &v - voices.data(), half = numTracks * numVoices;
+    if (a == nullptr || at < 0 || at >= 2 * half) return nullptr; // (a ghost has none)
+    return &a->voices[size_t(at < half ? at - v.t * numVoices : at - half - v.t * numVoices + numVoices)];
 }
 
 void Engine::readyPads(PadMore& m, int t) {
@@ -182,6 +201,12 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         padsOf(tr.kit);
         for (auto& pr : tr.sounds) padsOf(pr.kit);
     }
+    if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) // a rack's AUX OUTs (RackOuts.h)
+        if (rackOuts[t].get() == nullptr && maxBlock > 0 && s->song.auxOn(s->song.tracks[size_t(t)]) != 0) {
+            auto a = std::make_unique<RackOuts>();
+            readyOuts(*a, t);
+            rackOuts[t].p.store(a.release(), std::memory_order_release);
+        }
     // ---- PDC (section 69): the lines a song with latency needs, made here the first time one asks (then kept)
     if (s) {
         for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
@@ -261,6 +286,8 @@ void Engine::pdcProvision(const Song& S) {
         auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) late = late || insertCanLate(p.strip.insert, S, sr); };
         kitLate(tr.kit);
         for (const auto& pr : tr.sounds) kitLate(pr.kit);
+        if (S.auxOn(tr) != 0) for (auto& q : pdcAux[t]) q.make(2);
+        for (int g = 0, to = S.opOuts(tr); to >> g; ++g) if ((to >> g) & 1) pdcOp[t][g].make(2);
         if (late) { for (int p = 0; p < tr.pads(); ++p) pdcPad[t][p].make(2); pdcPad[t][maxPads].make(2); } // (the kit's own voices' last)
     }
     for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
@@ -671,6 +698,16 @@ void Engine::steal(Voice& v) {
         trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
     v.on = false;
     if (audibility(v) < 1e-4f) return;
+    // (a rack that sends outputs on: a ghost plays the print, which has them all in it, so its last values die away instead,
+    // each in its own output)
+    if (RackOuts::Voice* a = auxVoice(v); a != nullptr && a->on) {
+        RackOuts& q = *rackOuts[v.t].get();
+        for (int c = 0; c < 2 * auxOuts + 2; ++c) q.tail[c] += a->last[c];
+        a->on = false;
+        v.flt.reset();
+        for (auto& s : v.sat) s.reset();
+        return;
+    }
     Voice* gs = &ghosts[size_t(v.t * numGhosts)];
     int g = 0;
     for (int i = 0; i < numGhosts; ++i) { // a free ghost, or the one furthest through its fade
@@ -958,7 +995,7 @@ bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
 void Engine::deskMasks() {
     const Song& S = cur->song;
     trackKeyMask = 0;
-    for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; }
+    for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; auxRoute[t] = t < S.nTracks && rackOuts[t].get() != nullptr ? S.auxOn(S.tracks[size_t(t)]) : 0; opRoute[t] = t < S.nTracks ? S.opOuts(S.tracks[size_t(t)]) : 0; }
     auto key = [&](const InsertSlot& s) {
         int kt, kp;
         if (!s.on || !keyTap(s, kt, kp)) return;
@@ -1180,7 +1217,31 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     else trackAny[t] = trackAny[t] || any;
 }
 
+bool Engine::auxTail(int t, int i0, int i1) {
+    RackOuts* a = rackOuts[t].get();
+    if (a == nullptr) return false;
+    // (a note cut short: what each output last had, gone in a few milliseconds)
+    const float k = 1 - float(1 / (0.001 * sr)), R = 1 - float(2 * PI * 5 / sr);
+    auto die = [&](float& v, float* b) { if (v == 0) return; for (int i = i0; i < i1; ++i) { v *= k; b[i] += v; } if (std::fabs(v) < 1e-7f) v = 0; };
+    const bool main = a->tail[2 * auxOuts] != 0 || a->tail[2 * auxOuts + 1] != 0;
+    for (int c = 0; c < 2; ++c) die(a->tail[2 * auxOuts + c], &trackBuf[size_t((t * 2 + c) * maxBlock)]);
+    for (int p = 0; p < auxOuts; ++p) {
+        if (!((auxRoute[t] >> p) & 1)) { a->tail[2 * p] = a->tail[2 * p + 1] = 0; continue; }
+        for (int c = 0; c < 2; ++c) { // (then as the track's own: trackTail)
+            float* b = a->side(p, c, maxBlock);
+            die(a->tail[2 * p + c], b);
+            float x1 = a->dc[p][c], y1 = a->dc[p][2 + c];
+            for (int i = i0; i < i1; ++i) { const float x = b[i]; y1 = x - x1 + R * y1; x1 = x; b[i] = y1; }
+            a->dc[p][c] = std::fabs(x1) < 1e-15f ? 0 : x1;
+            a->dc[p][2 + c] = std::fabs(y1) < 1e-15f ? 0 : y1;
+        }
+        if (convMode[t] != DAC_CLEAN) a->conv[p].process(a->side(p, 0, maxBlock), a->side(p, 1, maxBlock), i0, i1, a->dc[p][0] != 0 || a->dc[p][1] != 0 || a->dc[p][2] != 0 || a->dc[p][3] != 0);
+    }
+    return main;
+}
+
 void Engine::trackTail(int t, int i0, int i1, bool any) {
+    any = auxTail(t, i0, i1) || any;
     // the voices' DC blocker (a one-pole high-pass at 5 Hz: PD, ring, FM feedback and the AND-ed waves
     // carry DC), run while anything sounds and until its own tail is gone
     TrackRt& rt = trk[size_t(t)];

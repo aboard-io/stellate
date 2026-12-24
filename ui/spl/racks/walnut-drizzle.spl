@@ -1,0 +1,12 @@
+# WALNUT DRIZZLE: a triangle at 4' with nothing held: drops, each ringing past its key into the next.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-drizzle.spl
+# @icon T_OSC
+# @title Walnut Drizzle
+# @about Small round plucks, high and separate.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT DRIZZLE"), {range1: 4, wave1: 0, range2: 5, wave2: 0, freq2: 0.05, vol1: 0.8, vol2: 0.2, vol3: 0, cutoff: 900, emphasis: 0.2, contour: 0.2, keys: 3, attack: 0.001, decay: 0.12, sustain: 0, loud_attack: 0.001, loud_decay: 0.42, loud_sustain: 0, let_go: 1})
+patch.value key="gain" value=2.10
+pattern.len value=32
+note.add notes=acid(64, "0 . 7 . . 12 . 3 . . 10 . 7 . . 14 0 . 7 . . 15 . 12 . 10 . . 3 . . .")

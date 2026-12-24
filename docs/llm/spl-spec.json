@@ -1074,6 +1074,9 @@
         "classic",
         "fieldcase",
         "keys_play",
+        "orrery",
+        "orrery_moved",
+        "orrery_movers",
         "quintet",
         "silverfish",
         "walnut"
@@ -1190,6 +1193,7 @@
       ],
       "exports": [
         "amplifiers",
+        "auxout",
         "crusher",
         "diodefilter",
         "driver",
@@ -1325,6 +1329,27 @@
         "mono32",
         "polysub",
         "snare"
+      ]
+    },
+    "modular/hundred": {
+      "uses": [
+        "racks"
+      ],
+      "exports": [
+        "clock140",
+        "envelope180",
+        "gate110",
+        "hundred",
+        "leave",
+        "mixer106",
+        "modulation111",
+        "oscillators158",
+        "played",
+        "random165",
+        "sequencer123",
+        "study",
+        "touch112",
+        "turns"
       ]
     },
     "modular/matrix": {
@@ -7726,6 +7751,19 @@
     "tape.wear": [
       "value"
     ],
+    "tapeAir.speakerTurn": [
+      "k",
+      "value"
+    ],
+    "tapeHill.height": [
+      "value"
+    ],
+    "tapeHill.shape": [
+      "value"
+    ],
+    "tapeHill.use": [
+      "value"
+    ],
     "tapeTable.add": [
       "kind",
       "x",
@@ -7844,6 +7882,52 @@
     "tapeTable.use": [
       "value"
     ],
+    "tapeWalk.cart": [
+      "who",
+      "value"
+    ],
+    "tapeWalk.go": [
+      "who",
+      "x",
+      "y",
+      "bar",
+      "by",
+      "value"
+    ],
+    "tapeWalk.rabbit": [
+      "x",
+      "y",
+      "value"
+    ],
+    "tapeWalk.rabbitMove": [
+      "k",
+      "x",
+      "y",
+      "value"
+    ],
+    "tapeWalk.rabbitTake": [
+      "k",
+      "value"
+    ],
+    "tapeWalk.round": [
+      "who",
+      "x",
+      "y",
+      "bar",
+      "by",
+      "more",
+      "value"
+    ],
+    "tapeWalk.stay": [
+      "who",
+      "value"
+    ],
+    "tapeWalk.wander": [
+      "who",
+      "bar",
+      "by",
+      "value"
+    ],
     "text.type": [
       "value"
     ],
@@ -7854,6 +7938,11 @@
     "track.addPreset": [
       "kind",
       "name",
+      "value"
+    ],
+    "track.auxOut": [
+      "k",
+      "t",
       "value"
     ],
     "track.clock": [

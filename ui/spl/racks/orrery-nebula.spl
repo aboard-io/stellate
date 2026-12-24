@@ -1,0 +1,12 @@
+# ORRERY NEBULA
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-nebula.spl
+# @icon T_OSC
+# @title Orrery Nebula
+# @about A cloud of saws with colours turning slowly inside it.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY NEBULA"), {stack: 2, detune: 0.42, fine2: 0.1, cutoff: 700, shape: 10, resonance: 0.72, follow: 0.35, env_cut: 0.1, noise: 0.25, spread: 0.7, wide: 0.75, env1_delay: 0, env1_attack: 1.4, env1_decay: 3, env1_sustain: 0.3, env1_release: 2, env2_delay: 0, env2_attack: 0.5, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.4, lfo1_rate: 0.33, lfo1_start: 1, lfo2_rate: 0.21, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.6}, [["lfo1", "cutoff", 0.3], ["dice", "lfo1_rate", 0.3], ["lfo2", "lfo1_rate", 0.3], ["lfo3", "detune", 0.15], ["lfo2", "noise", 0.12], ["dice", "cutoff", 0.1], ["lfo2", "vol2", 0.3], ["wheel", "detune", 0.5]])
+patch.value key="gain" value=-14.89
+pattern.len value=64
+note.add notes=[{s: 0, n: 41, l: 31, v: 92}, {s: 0, n: 60, l: 31, v: 92}, {s: 0, n: 64, l: 31, v: 92}, {s: 0, n: 69, l: 31, v: 92}, {s: 32, n: 43, l: 31, v: 92}, {s: 32, n: 59, l: 31, v: 92}, {s: 32, n: 62, l: 31, v: 92}, {s: 32, n: 69, l: 31, v: 92}]

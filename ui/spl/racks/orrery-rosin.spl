@@ -1,0 +1,12 @@
+# ORRERY ROSIN
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-rosin.spl
+# @icon T_OSC
+# @title Orrery Rosin
+# @about A small section, bows biting harder the harder you play, vibrato coming late.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY ROSIN"), {fine2: 0.05, pulse2: 1, width2: 0.2, vol2: 0.6, cutoff: 700, shape: 14, resonance: 0.3, follow: 0.5, env_cut: 0.16, spread: 0.5, wide: 0.6, vib_rate: 5.6, touch: 0.6, env1_delay: 0, env1_attack: 0.09, env1_decay: 1.2, env1_sustain: 0.45, env1_release: 0.3, env2_delay: 0, env2_attack: 0.085, env2_decay: 1, env2_sustain: 0.82, env2_release: 0.35, env3_delay: 0, env3_attack: 0.02, env3_decay: 0.16, env3_sustain: 0.08, env3_release: 0.2, lfo1_rate: 5.2, lfo1_wave: 5, lfo1_start: 1, ramp1: 1.1, track1_from: 12, track1_1: 0, track1_2: 0, track1_3: 0, track1_4: 0.15, track1_5: 1}, [["track1", "vib", 0.21], ["track1", "loudness", 0.12], ["env3", "noise", 0.5], ["velocity", "env3_depth", 0.5], ["velocity", "env2_time", 0.28], ["velocity", "cutoff", 0.16], ["lfo1", "freq1", 0.045], ["dice", "freq2", 0.05], ["dice", "env2_time", 0.1], ["lfo1", "width2", 0.2], ["wheel", "vib", 0.2]])
+patch.value key="gain" value=-4.26
+pattern.len value=32
+note.add notes=[{s: 0, n: 50, l: 11.8, v: 80}, {s: 0, n: 57, l: 11.8, v: 80}, {s: 0, n: 65, l: 11.8, v: 112}, {s: 12, n: 64, l: 3.8, v: 84}, {s: 12, n: 49, l: 3.8, v: 74}, {s: 12, n: 57, l: 3.8, v: 74}, {s: 16, n: 48, l: 5.8, v: 80}, {s: 16, n: 57, l: 5.8, v: 80}, {s: 16, n: 62, l: 5.8, v: 96}, {s: 22, n: 64, l: 1.8, v: 76}, {s: 24, n: 46, l: 7.8, v: 82}, {s: 24, n: 55, l: 7.8, v: 82}, {s: 24, n: 62, l: 7.8, v: 82}, {s: 24, n: 67, l: 7.8, v: 118}]

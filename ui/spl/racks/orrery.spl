@@ -1,0 +1,12 @@
+# ORRERY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery.spl
+# @icon T_OSC
+# @title Orrery
+# @about Twelve voices, each drifting round its own slow orbit.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY"), {pulse1: 1, width1: 0.42, fine2: 0.07, cutoff: 560, resonance: 0.28, env_cut: 0.3, spread: 0.5, wide: 0.7, env1_delay: 0, env1_attack: 0.6, env1_decay: 3, env1_sustain: 0.5, env1_release: 1.6, env2_delay: 0, env2_attack: 0.3, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.7, env3_delay: 0.3, env3_attack: 1.4, env3_decay: 2, env3_sustain: 1, env3_release: 1.5, lfo1_rate: 0.55, lfo1_depth: 0, lfo2_rate: 0.43, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.21, lfo3_start: 1, lfo4_rate: 0.17, ramp1: 1.6}, [["env3", "lfo1_depth", 1], ["lfo1", "width1", 0.72], ["lfo2", "freq2", 0.05], ["lfo3", "cutoff", 0.25], ["dice", "lfo3_rate", 0.35], ["voice", "lfo1_rate", 0.16], ["lfo3", "lfo1_rate", 0.14], ["lfo4", "pan", 0.5], ["voice", "lfo4_rate", 0.35], ["ramp1", "vib", 0.1], ["velocity", "cutoff", 0.1], ["dice", "env1_time", 0.14], ["wheel", "cutoff", 0.3], ["wheel", "lfo1_rate", 0.3]])
+patch.value key="gain" value=-9.88
+pattern.len value=64
+note.add notes=[{s: 0, n: 37, l: 15.5, v: 100}, {s: 0, n: 56, l: 15.5, v: 84}, {s: 0, n: 60, l: 15.5, v: 80}, {s: 0, n: 65, l: 15.5, v: 84}, {s: 0, n: 75, l: 15.5, v: 104}, {s: 16, n: 34, l: 15.5, v: 100}, {s: 16, n: 56, l: 15.5, v: 80}, {s: 16, n: 61, l: 15.5, v: 84}, {s: 16, n: 65, l: 15.5, v: 80}, {s: 16, n: 72, l: 15.5, v: 104}, {s: 32, n: 42, l: 15.5, v: 100}, {s: 32, n: 58, l: 15.5, v: 80}, {s: 32, n: 61, l: 15.5, v: 84}, {s: 32, n: 65, l: 15.5, v: 84}, {s: 32, n: 68, l: 15.5, v: 104}, {s: 48, n: 32, l: 15.5, v: 100}, {s: 48, n: 54, l: 15.5, v: 80}, {s: 48, n: 61, l: 15.5, v: 84}, {s: 48, n: 63, l: 15.5, v: 80}, {s: 48, n: 70, l: 15.5, v: 104}]

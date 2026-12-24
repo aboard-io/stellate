@@ -1,0 +1,12 @@
+# ORRERY DRIFTWOOD
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-driftwood.spl
+# @icon T_OSC
+# @title Orrery Driftwood
+# @about Worn and salt-stained, every voice wandering a little off true.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY DRIFTWOOD"), {saw2: 0, saw1: 1, tri2: 1, freq2: 36, vol1: 0.6, vol2: 0.5, cutoff: 750, shape: 3, resonance: 0.2, follow: 0.3, env_cut: 0.12, noise: 0.3, spread: 1, wide: 0.5, glide: 0.12, env1_delay: 0, env1_attack: 0.2, env1_decay: 1.5, env1_sustain: 0.3, env1_release: 1, env2_delay: 0, env2_attack: 0.15, env2_decay: 2, env2_sustain: 0.75, env2_release: 1.1, lfo1_rate: 1.9, lfo1_wave: 5, lfo1_start: 1, lfo2_rate: 2.3, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.9, lfo3_wave: 5, lfo3_start: 1, lag_from: 25, lag_time: 0.5}, [["lfo1", "freq1", 0.09], ["lfo2", "freq2", 0.09], ["lfo3", "pitch", 0.06], ["dice", "cutoff", 0.1], ["lag", "pan", 0.5], ["lfo2", "loudness", 0.35], ["lfo3", "cutoff", 0.2], ["lfo1", "noise", 0.15], ["wheel", "lfo1_depth", 1]])
+patch.value key="gain" value=-7.26
+pattern.len value=32
+note.add notes=[{s: 0, n: 48, l: 15.5, v: 92}, {s: 0, n: 55, l: 15.5, v: 92}, {s: 0, n: 58, l: 15.5, v: 92}, {s: 0, n: 63, l: 15.5, v: 92}, {s: 16, n: 44, l: 7.5, v: 92}, {s: 16, n: 55, l: 7.5, v: 92}, {s: 16, n: 60, l: 7.5, v: 92}, {s: 16, n: 63, l: 7.5, v: 92}, {s: 24, n: 41, l: 7.5, v: 92}, {s: 24, n: 56, l: 7.5, v: 92}, {s: 24, n: 60, l: 7.5, v: 92}, {s: 24, n: 67, l: 7.5, v: 92}]

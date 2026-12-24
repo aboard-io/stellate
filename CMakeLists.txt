@@ -24,8 +24,8 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeMotion.cpp src/stellate88/TapeHeads.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
-  src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
+  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
+  src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
@@ -261,6 +261,12 @@ target_link_libraries(classics PRIVATE s88_engine)
 add_test(NAME classics COMMAND classics)
 add_executable(s88tape tests/s88tape.cpp)
 target_link_libraries(s88tape PRIVATE s88_engine)
+add_executable(s88tapewalk tests/s88tapewalk.cpp)
+target_link_libraries(s88tapewalk PRIVATE s88_engine)
+add_test(NAME s88tapewalk COMMAND s88tapewalk WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (rabbits that walk, and push the loudspeakers on their carts)
+add_executable(s88tapeair tests/s88tapeair.cpp)
+target_link_libraries(s88tapeair PRIVATE s88_engine)
+add_test(NAME s88tapeair COMMAND s88tapeair WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (loudspeakers and microphones round a tape loop)
 add_test(NAME s88tape COMMAND s88tape WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (the Tape Table)
 add_executable(s88tapeheads tests/s88tapeheads.cpp)
 target_link_libraries(s88tapeheads PRIVATE s88_engine)
@@ -672,6 +678,11 @@ target_link_libraries(s88pdc PRIVATE s88_engine)
 target_compile_definitions(s88pdc PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88pdc COMMAND s88pdc WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
+# a rack's AUX OUTs into GROUPs (docs/RACKS.md, Other outputs)
+add_executable(s88rackouts tests/s88rackouts.cpp)
+target_link_libraries(s88rackouts PRIVATE s88_engine)
+add_test(NAME s88rackouts COMMAND s88rackouts WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
 # MANGLE operators: a layer's own notes (an ARP over a held pad, two layers, the FM rule, live keys, words), SIMD equals
 # scalar, the pool, SMART MIX
 add_executable(s88opmangle tests/s88opmangle.cpp)
@@ -711,6 +722,10 @@ target_link_libraries(s88pitch PRIVATE s88_engine)
 add_executable(s88smartaudit tools/smart_audit.cpp)
 target_link_libraries(s88smartaudit PRIVATE s88_engine)
 target_compile_definitions(s88smartaudit PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
+# SMART MIX judged by ears that are not its own (docs/SMART-MIX.md; a tool: minutes)
+add_executable(s88smartlab tools/smart_lab.cpp)
+target_link_libraries(s88smartlab PRIVATE s88_engine)
+target_compile_definitions(s88smartlab PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 
 # MXA-88 / DSP-88 measurements (loudness, masking, reverbs, CPU), before and after: build/s88mixmeasure ui [seconds]
 add_executable(s88mixmeasure tools/mix_measure.cpp)
@@ -720,6 +735,11 @@ target_compile_definitions(s88mixmeasure PRIVATE S88_MIX_STATUS)
 # The signal chain audited, stage by stage, against the limits in docs/SIGNAL-CHAIN.md: build/s88chain [--only PART]
 add_executable(s88chain tools/chain_audit.cpp)
 target_link_libraries(s88chain PRIVATE s88_engine)
+
+# The strip EQ's response, measured, for the test of the curve the Studio draws (tests/eq-curve.test.mjs):
+# build/s88eqpoints > tests/fixtures/eq-response.json
+add_executable(s88eqpoints tools/eq_points.cpp src/stellate88/Eq.cpp)
+target_link_libraries(s88eqpoints PRIVATE s88_musl_math)
 
 # The ISD-88's converter, measured (spec section 20): the ladder's THD, the clock's aliasing, the filter, determinism
 add_executable(s88dac tests/s88dac.cpp)
@@ -830,4 +850,17 @@ if(NODE_EXECUTABLE)
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMENT "Running Stellate 88 unified code quality pipeline checks"
     VERBATIM)
+endif()
+add_executable(circuit_ladder EXCLUDE_FROM_ALL tools/circuit/ladder.cpp) # WALNUT's filter against its circuit, part by part (docs/CLASSICS.md)
+target_link_libraries(circuit_ladder PRIVATE s88_engine)
+
+# Native West Distributor DSP unit test
+add_executable(s88_west_distributor tests/s88_west_distributor.cpp src/stellate88/Json.cpp)
+target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)
+add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
+
+# Self-contained individual Mac VST3/AU instrument plugins (plugins/)
+option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)
+if(S88_PLUGINS AND S88_MAC_VSTS)
+  include(plugins/plugins.cmake)
 endif()

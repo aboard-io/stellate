@@ -1,0 +1,12 @@
+# ORRERY PERIHELION
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-perihelion.spl
+# @icon T_OSC
+# @title Orrery Perihelion
+# @about Harmonics lean in toward the sun and swing away again.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY PERIHELION"), {sync_1: 1, freq1: 33, vol1: 0.8, saw2: 0, pulse2: 1, vol2: 0.4, fine2: 0, cutoff: 2600, shape: 2, chip: 1, resonance: 0.18, follow: 0.3, env_cut: 0.08, spread: 0.4, wide: 0.8, env1_delay: 0, env1_attack: 1.2, env1_decay: 2, env1_sustain: 0.4, env1_release: 1.2, env2_delay: 0, env2_attack: 0.35, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.3, env3_delay: 0, env3_attack: 1.3, env3_decay: 1.6, env3_sustain: 0.1, env3_release: 1.5, lfo1_rate: 0.37, lfo1_start: 1, lfo2_rate: 0.19, lfo3_rate: 0.8, lfo3_start: 1}, [["env3", "freq1", 0.5], ["lfo1", "freq1", 0.16], ["dice", "freq1", 0.12], ["dice", "env3_time", 0.16], ["lfo2", "lfo1_rate", 0.3], ["lfo3", "width2", 0.5], ["lfo1", "pan", 0.5], ["env3", "cutoff", 0.08], ["key", "env3_depth", -0.6], ["wheel", "freq1", 0.5]])
+patch.value key="gain" value=-5.91
+pattern.len value=64
+note.add notes=[{s: 0, n: 45, l: 31, v: 90}, {s: 0, n: 52, l: 31, v: 90}, {s: 0, n: 59, l: 31, v: 90}, {s: 0, n: 61, l: 31, v: 90}, {s: 0, n: 68, l: 31, v: 90}, {s: 32, n: 42, l: 15, v: 90}, {s: 32, n: 52, l: 15, v: 90}, {s: 32, n: 57, l: 15, v: 90}, {s: 32, n: 61, l: 15, v: 90}, {s: 32, n: 68, l: 15, v: 90}, {s: 48, n: 50, l: 15, v: 90}, {s: 48, n: 57, l: 15, v: 90}, {s: 48, n: 61, l: 15, v: 90}, {s: 48, n: 64, l: 15, v: 90}, {s: 48, n: 66, l: 15, v: 90}]

@@ -1,0 +1,19 @@
+# LUNAR RELAY, Eclipse: one of ten short studies for the Hundred, a loop each for the tape decks of the RADIOPHONIC WORKSHOP.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/hundred-eclipse.spl
+# @icon studioWest
+# @title Eclipse
+# @about Coming down through the high notes, clouded.
+use "hundred"
+
+track.select t=2
+let r = rack("HUNDRED ECLIPSE")
+style(r, "hundred")
+let c = hundred(r)
+played(r, c)
+study(r, c, {tempo: 96, base: 45, ratio: 3.01, wave: 8, mod: 32, attack: 80, decay: 880, random: 18, rows: [
+  [21, 16, 12, 7, 9, 14, 16, 12], [90, 35, 65, 55, 80, 30, 55, 20], [30, 80, 12, 63, 21, 92, 44, 10]]})
+
+play(r, 900)
+patch.value key="gain" value=12
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 90}]

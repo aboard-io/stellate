@@ -1725,6 +1725,13 @@
    "icon": "T_OSC"
   },
   {
+   "id": "eurorack-drums-apart",
+   "name": "BUTTONS APART",
+   "path": "spl/racks/eurorack-drums-apart.spl",
+   "about": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "eurorack-drums",
    "name": "BUTTONS",
    "path": "spl/racks/eurorack-drums.spl",
@@ -1914,6 +1921,83 @@
    "icon": "T_OSC"
   },
   {
+   "id": "hundred-beacon",
+   "name": "BEACON",
+   "path": "spl/racks/hundred-beacon.spl",
+   "about": "A small bright figure, close to even.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-crossing",
+   "name": "CROSSING",
+   "path": "spl/racks/hundred-crossing.spl",
+   "about": "Falling from the top, dry as a click.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-eclipse",
+   "name": "ECLIPSE",
+   "path": "spl/racks/hundred-eclipse.spl",
+   "about": "Coming down through the high notes, clouded.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-last-car",
+   "name": "LAST CAR",
+   "path": "spl/racks/hundred-last-car.spl",
+   "about": "One low note, and now and then the octave.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-orbit",
+   "name": "ORBIT",
+   "path": "spl/racks/hundred-orbit.spl",
+   "about": "Soft notes going round one another.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-points",
+   "name": "POINTS",
+   "path": "spl/racks/hundred-points.spl",
+   "about": "A low note that jumps the octave, hard and short.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-return",
+   "name": "RETURN",
+   "path": "spl/racks/hundred-return.spl",
+   "about": "Up to the twelfth and home again.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-siding",
+   "name": "SIDING",
+   "path": "spl/racks/hundred-siding.spl",
+   "about": "Two notes trading places, a fifth apart.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-signal",
+   "name": "SIGNAL",
+   "path": "spl/racks/hundred-signal.spl",
+   "about": "High and quick, a bell on a pole.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred-uplink",
+   "name": "UPLINK",
+   "path": "spl/racks/hundred-uplink.spl",
+   "about": "Slow swells climbing in leaps.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "hundred",
+   "name": "HUNDRED",
+   "path": "spl/racks/hundred.spl",
+   "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
+   "icon": "studioWest"
+  },
+  {
    "id": "matrix-cabinet-bass",
    "name": "MATRIX BASS",
    "path": "spl/racks/matrix-cabinet-bass.spl",
@@ -2005,10 +2089,381 @@
    "icon": "T_OSC"
   },
   {
+   "id": "model-d",
+   "name": "MODEL D",
+   "path": "spl/racks/model-d.spl",
+   "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "orrery-abacus",
+   "name": "ORRERY ABACUS",
+   "path": "spl/racks/orrery-abacus.spl",
+   "about": "Beads sliding on wires: a new place at each count, never the same sum twice.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-antler",
+   "name": "ORRERY ANTLER",
+   "path": "spl/racks/orrery-antler.spl",
+   "about": "Soft horns across a valley, breath first and vibrato last.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-anvil",
+   "name": "ORRERY ANVIL",
+   "path": "spl/racks/orrery-anvil.spl",
+   "about": "Hot metal: the filter itself is struck, and rings.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-aurora",
+   "name": "ORRERY AURORA",
+   "path": "spl/racks/orrery-aurora.spl",
+   "about": "Curtains of light, each key swaying across the sky in its own time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-beacon",
+   "name": "ORRERY BEACON",
+   "path": "spl/racks/orrery-beacon.spl",
+   "about": "Signals between distant towers, each LFO setting the speed of the next.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-bronze",
+   "name": "ORRERY BRONZE",
+   "path": "spl/racks/orrery-bronze.spl",
+   "about": "A great slow brass wall, spreading wider as it swells.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-carillon",
+   "name": "ORRERY CARILLON",
+   "path": "spl/racks/orrery-carillon.spl",
+   "about": "Tower bells, each one hung a little differently.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-cathedral",
+   "name": "ORRERY CATHEDRAL",
+   "path": "spl/racks/orrery-cathedral.spl",
+   "about": "Stone and coloured glass: a fifth hangs far above every key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-chapel",
+   "name": "ORRERY CHAPEL",
+   "path": "spl/racks/orrery-chapel.spl",
+   "about": "A little organ whose horn spins up while a chord is held.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-chorister",
+   "name": "ORRERY CHORISTER",
+   "path": "spl/racks/orrery-chorister.spl",
+   "about": "High clear voices, opening from oo to ah.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-clockwork",
+   "name": "ORRERY CLOCKWORK",
+   "path": "spl/racks/orrery-clockwork.spl",
+   "about": "Hold a chord and it runs by itself: three wheels turning at three speeds.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-comet",
+   "name": "ORRERY COMET",
+   "path": "spl/racks/orrery-comet.spl",
+   "about": "A bright head and a long tail, gliding between notes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-copper",
+   "name": "ORRERY COPPER",
+   "path": "spl/racks/orrery-copper.spl",
+   "about": "Tight stabs with a spit of air; soft ones stay closed.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-driftwood",
+   "name": "ORRERY DRIFTWOOD",
+   "path": "spl/racks/orrery-driftwood.spl",
+   "about": "Worn and salt-stained, every voice wandering a little off true.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-eclipse",
+   "name": "ORRERY ECLIPSE",
+   "path": "spl/racks/orrery-eclipse.spl",
+   "about": "The light goes out of each chord and comes slowly back.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-fireflies",
+   "name": "ORRERY FIREFLIES",
+   "path": "spl/racks/orrery-fireflies.spl",
+   "about": "Small lights that come and go over a dark field.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-glacier",
+   "name": "ORRERY GLACIER",
+   "path": "spl/racks/orrery-glacier.spl",
+   "about": "Cold and slow, with a dark crack travelling through it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-gossamer",
+   "name": "ORRERY GOSSAMER",
+   "path": "spl/racks/orrery-gossamer.spl",
+   "about": "Thin high strings, light enough to see through.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-granite",
+   "name": "ORRERY GRANITE",
+   "path": "spl/racks/orrery-granite.spl",
+   "about": "Four rough circuits on a key, ground together.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-herald",
+   "name": "ORRERY HERALD",
+   "path": "spl/racks/orrery-herald.spl",
+   "about": "Bright brass that scoops up to its note; the wheel makes it growl.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-icicle",
+   "name": "ORRERY ICICLE",
+   "path": "spl/racks/orrery-icicle.spl",
+   "about": "Struck ice, high and thin, that keeps ringing with small echoes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-kestrel",
+   "name": "ORRERY KESTREL",
+   "path": "spl/racks/orrery-kestrel.spl",
+   "about": "A hard cry that hangs, then stoops; hit it harder and it tears.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-lantern",
+   "name": "ORRERY LANTERN",
+   "path": "spl/racks/orrery-lantern.spl",
+   "about": "A warm low glow, flickering a little when the draught finds it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-locket",
+   "name": "ORRERY LOCKET",
+   "path": "spl/racks/orrery-locket.spl",
+   "about": "A tiny comb of steel teeth, its spring not quite even.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-mantra",
+   "name": "ORRERY MANTRA",
+   "path": "spl/racks/orrery-mantra.spl",
+   "about": "One long low note, and a whistle of overtones moving over it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-marsh",
+   "name": "ORRERY MARSH",
+   "path": "spl/racks/orrery-marsh.spl",
+   "about": "Wind finding its note in the reeds, one stem after another.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-monsoon",
+   "name": "ORRERY MONSOON",
+   "path": "spl/racks/orrery-monsoon.spl",
+   "about": "Rain on a tin roof, coming on faster the longer a chord is held.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-nebula",
+   "name": "ORRERY NEBULA",
+   "path": "spl/racks/orrery-nebula.spl",
+   "about": "A cloud of saws with colours turning slowly inside it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-oracle",
+   "name": "ORRERY ORACLE",
+   "path": "spl/racks/orrery-oracle.spl",
+   "about": "It is saying something, a new vowel at every breath, and the words are nearly clear.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-parlor",
+   "name": "ORRERY PARLOR",
+   "path": "spl/racks/orrery-parlor.spl",
+   "about": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-pebble",
+   "name": "ORRERY PEBBLE",
+   "path": "spl/racks/orrery-pebble.spl",
+   "about": "Wooden bars and round stones; a harder knock is brighter and shorter.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-perihelion",
+   "name": "ORRERY PERIHELION",
+   "path": "spl/racks/orrery-perihelion.spl",
+   "about": "Harmonics lean in toward the sun and swing away again.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-porcelain",
+   "name": "ORRERY PORCELAIN",
+   "path": "spl/racks/orrery-porcelain.spl",
+   "about": "A small soft piano, each string tuned by hand.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-quicksilver",
+   "name": "ORRERY QUICKSILVER",
+   "path": "spl/racks/orrery-quicksilver.spl",
+   "about": "Short bows skipping; lean on a key and it sings longer.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-raindrop",
+   "name": "ORRERY RAINDROP",
+   "path": "spl/racks/orrery-raindrop.spl",
+   "about": "Each held key drips at its own pace, one leaf and then another.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-rosin",
+   "name": "ORRERY ROSIN",
+   "path": "spl/racks/orrery-rosin.spl",
+   "about": "A small section, bows biting harder the harder you play, vibrato coming late.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-silk",
+   "name": "ORRERY SILK",
+   "path": "spl/racks/orrery-silk.spl",
+   "about": "A full warm ensemble with its own slow sheen.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-solstice",
+   "name": "ORRERY SOLSTICE",
+   "path": "spl/racks/orrery-solstice.spl",
+   "about": "The longest day: every chord opens from dusk to full light.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-spindle",
+   "name": "ORRERY SPINDLE",
+   "path": "spl/racks/orrery-spindle.spl",
+   "about": "Every note throws a second one an octave up, winding faster as the thread thins.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-temple",
+   "name": "ORRERY TEMPLE",
+   "path": "spl/racks/orrery-temple.spl",
+   "about": "A gong that blooms after it is struck, beating slowly with its twin.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-thunderhead",
+   "name": "ORRERY THUNDERHEAD",
+   "path": "spl/racks/orrery-thunderhead.spl",
+   "about": "Weather coming over the hill: hold low keys and wait.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-tides",
+   "name": "ORRERY TIDES",
+   "path": "spl/racks/orrery-tides.spl",
+   "about": "Swell after swell comes in under the chord, and no two keys break together.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-tundra",
+   "name": "ORRERY TUNDRA",
+   "path": "spl/racks/orrery-tundra.spl",
+   "about": "Low strings, bows trembling as the wind gets up.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-undertow",
+   "name": "ORRERY UNDERTOW",
+   "path": "spl/racks/orrery-undertow.spl",
+   "about": "A round bass whose wobble quickens while you hold it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-vespers",
+   "name": "ORRERY VESPERS",
+   "path": "spl/racks/orrery-vespers.spl",
+   "about": "Low voices in a dark room, humming more than singing.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-wicker",
+   "name": "ORRERY WICKER",
+   "path": "spl/racks/orrery-wicker.spl",
+   "about": "A plucked keyboard, dry and nasal, that opens the harder it has lately been played.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery-zephyr",
+   "name": "ORRERY ZEPHYR",
+   "path": "spl/racks/orrery-zephyr.spl",
+   "about": "A wooden flute, more air than note at first, then more note than air.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "orrery",
+   "name": "ORRERY",
+   "path": "spl/racks/orrery.spl",
+   "about": "Twelve voices, each drifting round its own slow orbit.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-bellows",
+   "name": "QUINTET BELLOWS",
+   "path": "spl/racks/quintet-bellows.spl",
+   "about": "Two reeds not quite together, over a drone.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-cellar",
+   "name": "QUINTET CELLAR",
+   "path": "spl/racks/quintet-cellar.spl",
+   "about": "Mostly the note itself, deep, with a soft thumb at the front.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-chime",
+   "name": "QUINTET CHIME",
+   "path": "spl/racks/quintet-chime.spl",
+   "about": "Hung tubes, struck and left to ring.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-clang",
    "name": "QUINTET CLANG",
    "path": "spl/racks/quintet-clang.spl",
-   "about": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "about": "Bells: A bent by B a tritone below, at the speed B sounds.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-dawn",
+   "name": "QUINTET DAWN",
+   "path": "spl/racks/quintet-dawn.spl",
+   "about": "A band of light that climbs through each chord.",
    "icon": "T_OSC"
   },
   {
@@ -2019,10 +2474,52 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-dusk",
+   "name": "QUINTET DUSK",
+   "path": "spl/racks/quintet-dusk.spl",
+   "about": "Dark and hollow, with a breath of air on top.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-eddy",
+   "name": "QUINTET EDDY",
+   "path": "spl/racks/quintet-eddy.spl",
+   "about": "A notch goes slowly up and down through ten sawtooths.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-ember",
+   "name": "QUINTET EMBER",
+   "path": "spl/racks/quintet-ember.spl",
+   "about": "A low warm pad, glowing through the first machine's filter.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-fanfare",
+   "name": "QUINTET FANFARE",
+   "path": "spl/racks/quintet-fanfare.spl",
+   "about": "Wide open horns through two poles, all edge and air.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-felt",
+   "name": "QUINTET FELT",
+   "path": "spl/racks/quintet-felt.spl",
+   "about": "A soft electric piano for late at night.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-fifths",
    "name": "QUINTET FIFTHS",
    "path": "spl/racks/quintet-fifths.spl",
    "about": "Brass again with B a fifth above, so that two keys are four.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-flare",
+   "name": "QUINTET FLARE",
+   "path": "spl/racks/quintet-flare.spl",
+   "about": "Five synced voices on one key, burning up as they fall.",
    "icon": "T_OSC"
   },
   {
@@ -2033,10 +2530,31 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-frost",
+   "name": "QUINTET FROST",
+   "path": "spl/racks/quintet-frost.spl",
+   "about": "Only the top of the chord is left, thin and cold.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-galleon",
+   "name": "QUINTET GALLEON",
+   "path": "spl/racks/quintet-galleon.spl",
+   "about": "Low horns that take their time to open.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-glass",
    "name": "QUINTET GLASS",
    "path": "spl/racks/quintet-glass.spl",
    "about": "No oscillator heard: the filter sings, and B rings it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-growl",
+   "name": "QUINTET GROWL",
+   "path": "spl/racks/quintet-growl.spl",
+   "about": "A bass that talks back, its filter shaken by its own oscillator.",
    "icon": "T_OSC"
   },
   {
@@ -2047,10 +2565,38 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-knell",
+   "name": "QUINTET KNELL",
+   "path": "spl/racks/quintet-knell.spl",
+   "about": "A great low gong, its overtones going out one by one.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-knock",
    "name": "QUINTET KNOCK",
    "path": "spl/racks/quintet-knock.spl",
    "about": "A short round bass from the older filter, driven.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-meteor",
+   "name": "QUINTET METEOR",
+   "path": "spl/racks/quintet-meteor.spl",
+   "about": "Stabs whose upper half drops away like a stone.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-morse",
+   "name": "QUINTET MORSE",
+   "path": "spl/racks/quintet-morse.spl",
+   "about": "Held chords, sent out in dots.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-nave",
+   "name": "QUINTET NAVE",
+   "path": "spl/racks/quintet-nave.spl",
+   "about": "Pipes in a stone room, with a little breath in them.",
    "icon": "T_OSC"
   },
   {
@@ -2068,6 +2614,13 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-parade",
+   "name": "QUINTET PARADE",
+   "path": "spl/racks/quintet-parade.spl",
+   "about": "A bright section with a catch at the front of each note.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-quill",
    "name": "QUINTET QUILL",
    "path": "spl/racks/quintet-quill.spl",
@@ -2075,10 +2628,45 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-ribbon",
+   "name": "QUINTET RIBBON",
+   "path": "spl/racks/quintet-ribbon.spl",
+   "about": "A smooth solo voice that slides from note to note.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-shiver",
+   "name": "QUINTET SHIVER",
+   "path": "spl/racks/quintet-shiver.spl",
+   "about": "High strings, trembling at the point of the bow.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-sinew",
+   "name": "QUINTET SINEW",
+   "path": "spl/racks/quintet-sinew.spl",
+   "about": "Three bowed lines, each leaning on the next.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-sleet",
+   "name": "QUINTET SLEET",
+   "path": "spl/racks/quintet-sleet.spl",
+   "about": "Small hard drops, each with a ring of its own.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet-strings",
    "name": "QUINTET STRINGS",
    "path": "spl/racks/quintet-strings.spl",
    "about": "Two pulses whose widths drift, high and slow: a string section.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "quintet-swarm",
+   "name": "QUINTET SWARM",
+   "path": "spl/racks/quintet-swarm.spl",
+   "about": "Ten sawtooths on one key, spread right across the room.",
    "icon": "T_OSC"
   },
   {
@@ -2110,11 +2698,116 @@
    "icon": "T_OSC"
   },
   {
+   "id": "quintet-wire",
+   "name": "QUINTET WIRE",
+   "path": "spl/racks/quintet-wire.spl",
+   "about": "Struck wires with the pickup close by.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "quintet",
    "name": "QUINTET",
    "path": "spl/racks/quintet.spl",
    "about": "Five warm sawtooth voices swelling open: the machine's own brass.",
    "icon": "T_OSC"
+  },
+  {
+   "id": "sb-808",
+   "name": "TR-808 SKETCH",
+   "path": "spl/racks/sb-808.spl",
+   "about": "Hand-drawn 1980 16-step analog drum machine on native SPL.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "sb-additive",
+   "name": "K5 ADDITIVE",
+   "path": "spl/racks/sb-additive.spl",
+   "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-cz101",
+   "name": "CZ-101 PD",
+   "path": "spl/racks/sb-cz101.spl",
+   "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-dx7",
+   "name": "DX7 FM",
+   "path": "spl/racks/sb-dx7.spl",
+   "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-ensemble",
+   "name": "STRING ENSEMBLE",
+   "path": "spl/racks/sb-ensemble.spl",
+   "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-juno60",
+   "name": "JUNO-60",
+   "path": "spl/racks/sb-juno60.spl",
+   "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-mellotron",
+   "name": "MELLOTRON M400",
+   "path": "spl/racks/sb-mellotron.spl",
+   "about": "Hand-drawn 1963 8-second tape-strip replay keyboard.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-ondes",
+   "name": "ONDES MARTENOT",
+   "path": "spl/racks/sb-ondes.spl",
+   "about": "Hand-drawn 1928 ribbon & resonant speaker synth.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-ppg",
+   "name": "PPG WAVE",
+   "path": "spl/racks/sb-ppg.spl",
+   "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-radiophonic",
+   "name": "RADIOPHONIC BENCH",
+   "path": "spl/racks/sb-radiophonic.spl",
+   "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "sb-sampler",
+   "name": "DIGITAL SAMPLER",
+   "path": "spl/racks/sb-sampler.spl",
+   "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-theremin",
+   "name": "THEREMIN",
+   "path": "spl/racks/sb-theremin.spl",
+   "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-tonewheel",
+   "name": "TONEWHEEL ORGAN",
+   "path": "spl/racks/sb-tonewheel.spl",
+   "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-vector",
+   "name": "PROPHET VS",
+   "path": "spl/racks/sb-vector.spl",
+   "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.",
+   "icon": "studioEast"
   },
   {
    "id": "silverfish-climb",
@@ -2166,10 +2859,129 @@
    "icon": "T_OSC"
   },
   {
+   "id": "walnut-banner",
+   "name": "WALNUT BANNER",
+   "path": "spl/racks/walnut-banner.spl",
+   "about": "A lead in parallel fifths.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-barrel",
+   "name": "WALNUT BARREL",
+   "path": "spl/racks/walnut-barrel.spl",
+   "about": "A round, quiet bass with no edge on it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-bear",
+   "name": "WALNUT BEAR",
+   "path": "spl/racks/walnut-bear.spl",
+   "about": "A low growl: the filter shaken fast, with feedback.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-blaze",
+   "name": "WALNUT BLAZE",
+   "path": "spl/racks/walnut-blaze.spl",
+   "about": "Three saws wide open and loud.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-bugle",
+   "name": "WALNUT BUGLE",
+   "path": "spl/racks/walnut-bugle.spl",
+   "about": "A brassy lead that speaks just after the key.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-candle",
+   "name": "WALNUT CANDLE",
+   "path": "spl/racks/walnut-candle.spl",
+   "about": "A soft triangle lead, close to a hum.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-celeste",
+   "name": "WALNUT CELESTE",
+   "path": "spl/racks/walnut-celeste.spl",
+   "about": "A small keyboard of pure tones, struck and left.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-cellar",
+   "name": "WALNUT CELLAR",
+   "path": "spl/racks/walnut-cellar.spl",
+   "about": "One low triangle, for under everything else.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-chime",
+   "name": "WALNUT CHIME",
+   "path": "spl/racks/walnut-chime.spl",
+   "about": "Struck metal, from a filter bent by an oscillator.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-clarinet",
+   "name": "WALNUT CLARINET",
+   "path": "spl/racks/walnut-clarinet.spl",
+   "about": "A hollow, woody wind from a single square.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-clockwork",
+   "name": "WALNUT CLOCKWORK",
+   "path": "spl/racks/walnut-clockwork.spl",
+   "about": "A ticking machine: the filter thrown open and shut.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-comet",
+   "name": "WALNUT COMET",
+   "path": "spl/racks/walnut-comet.spl",
+   "about": "A gliding lead with a steady vibrato.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-drizzle",
+   "name": "WALNUT DRIZZLE",
+   "path": "spl/racks/walnut-drizzle.spl",
+   "about": "Small round plucks, high and separate.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-elastic",
+   "name": "WALNUT ELASTIC",
+   "path": "spl/racks/walnut-elastic.spl",
+   "about": "A rubber bass that bounces and slides.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-elbow",
+   "name": "WALNUT ELBOW",
+   "path": "spl/racks/walnut-elbow.spl",
+   "about": "A short, pointed funk bass with room between the notes.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-flute",
+   "name": "WALNUT FLUTE",
+   "path": "spl/racks/walnut-flute.spl",
+   "about": "A breathy flute with a slow vibrato.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "walnut-fourths",
    "name": "WALNUT FOURTHS",
    "path": "spl/racks/walnut-fourths.spl",
    "about": "One key plays a stack of fourths and fifths.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-furnace",
+   "name": "WALNUT FURNACE",
+   "path": "spl/racks/walnut-furnace.spl",
+   "about": "A torn drone that breathes.",
    "icon": "T_OSC"
   },
   {
@@ -2180,10 +2992,94 @@
    "icon": "T_OSC"
   },
   {
+   "id": "walnut-harp",
+   "name": "WALNUT HARP",
+   "path": "spl/racks/walnut-harp.spl",
+   "about": "A bright string pluck with a long tail.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-horn",
+   "name": "WALNUT HORN",
+   "path": "spl/racks/walnut-horn.spl",
+   "about": "A dark, distant horn call.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-kettle",
+   "name": "WALNUT KETTLE",
+   "path": "spl/racks/walnut-kettle.spl",
+   "about": "A whistled lead with a little steam in it.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "walnut-lead",
    "name": "WALNUT LEAD",
    "path": "spl/racks/walnut-lead.spl",
    "about": "Two oscillators wide open, with glide between the keys.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-loom",
+   "name": "WALNUT LOOM",
+   "path": "spl/racks/walnut-loom.spl",
+   "about": "A steady sequence that opens and closes slowly.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-molasses",
+   "name": "WALNUT MOLASSES",
+   "path": "spl/racks/walnut-molasses.spl",
+   "about": "A thick bass that takes its time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-needle",
+   "name": "WALNUT NEEDLE",
+   "path": "spl/racks/walnut-needle.spl",
+   "about": "A thin, nasal lead that cuts through.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-pinball",
+   "name": "WALNUT PINBALL",
+   "path": "spl/racks/walnut-pinball.spl",
+   "about": "Springy notes that leap about.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-piston",
+   "name": "WALNUT PISTON",
+   "path": "spl/racks/walnut-piston.spl",
+   "about": "A dry sequenced bass, the same length every time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-reed",
+   "name": "WALNUT REED",
+   "path": "spl/racks/walnut-reed.spl",
+   "about": "A pinched double reed with a fixed throat.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-siren",
+   "name": "WALNUT SIREN",
+   "path": "spl/racks/walnut-siren.spl",
+   "about": "A siren, rising and falling every two seconds.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-snare",
+   "name": "WALNUT SNARE",
+   "path": "spl/racks/walnut-snare.spl",
+   "about": "A noise snare with a short tuned body.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-stairs",
+   "name": "WALNUT STAIRS",
+   "path": "spl/racks/walnut-stairs.spl",
+   "about": "A bass in octaves, one foot low and one foot high.",
    "icon": "T_OSC"
   },
   {
@@ -2194,10 +3090,24 @@
    "icon": "T_OSC"
   },
   {
+   "id": "walnut-stomp",
+   "name": "WALNUT STOMP",
+   "path": "spl/racks/walnut-stomp.spl",
+   "about": "A kick drum from the filter alone.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "walnut-torn",
    "name": "WALNUT TORN",
    "path": "spl/racks/walnut-torn.spl",
    "about": "The output back into the input, until it growls.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-upright",
+   "name": "WALNUT UPRIGHT",
+   "path": "spl/racks/walnut-upright.spl",
+   "about": "A plucked wooden bass that dies away by itself.",
    "icon": "T_OSC"
   },
   {
@@ -2212,6 +3122,13 @@
    "name": "WALNUT WIND",
    "path": "spl/racks/walnut-wind.spl",
    "about": "Noise through a filter that nearly sings: weather, in tune.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "walnut-zap",
+   "name": "WALNUT ZAP",
+   "path": "spl/racks/walnut-zap.spl",
+   "about": "A falling electric zap.",
    "icon": "T_OSC"
   },
   {
@@ -2282,6 +3199,13 @@
    "name": "WEST COAST CABINET",
    "path": "spl/racks/west-coast.spl",
    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "west-distributor",
+   "name": "WEST DISTRIBUTOR",
+   "path": "spl/racks/west-distributor.spl",
+   "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.",
    "icon": "studioWest"
   },
   {

@@ -1,0 +1,20 @@
+{
+ "about": "The euro-systems library brings every Eurorack module at once, and adds a short way to plug in many cords.",
+ "intro": "Start a rack for a case with `use \"euro-systems\"`, and make the case with `eurorack`.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "cords": {
+   "about": "Plugs in many cords at once.",
+   "params": {
+    "pairs": "(list) The cords, each a list of the output jack and the input jack"
+   },
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, f.input], [f.out, way.in1]])\nplay(r, 300)",
+   "see": [
+    "racks:patch",
+    "euro:turn"
+   ]
+  }
+ }
+}

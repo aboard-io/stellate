@@ -64,12 +64,12 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
   const saw = vco('saw'), m = spectrum(saw.L, 4096, N);
   const naive = new Float32Array(SR); for (let i = 0; i < SR; ++i) naive[i] = 2 * ((i * f0 / SR) % 1) - 1;
   const mn = spectrum(naive, 4096, N), h1 = harm(m, f0, 1), al = alias(m, f0, 20, 20000), aln = alias(mn, f0, 20, 20000);
-  check(Math.abs(h1 - 2 / Math.PI) < 0.02 && [2, 3, 5].every(h => Math.abs(harm(m, f0, h) * h / h1 - 1) < 0.06) && Math.abs(harm(m, f0, 8) * 8 / h1 - 0.9) < 0.1, 'VCO saw: its harmonics fall as 1/n, a little duller by 10 kHz, as PolyBLEP is (the first ' + h1.toFixed(3) + ', 2/pi; the 8th ' + (harm(m, f0, 8) * 8 / h1).toFixed(3) + ' of 1/8)');
-  check(dB(al / h1) < -36 && dB(al / aln) < -10, 'VCO saw at ' + f0.toFixed(1) + ' Hz: its loudest alias anywhere under 20 kHz ' + dB(al / h1).toFixed(1) + ' dB under the fundamental (a plain ramp\'s: ' + dB(aln / h1).toFixed(1) + ')');
+  check(Math.abs(h1 - 2 / Math.PI) < 0.02 && [2, 3, 5].every(h => Math.abs(harm(m, f0, h) * h / h1 - 1) < 0.06) && Math.abs(harm(m, f0, 8) * 8 / h1 - 0.9) < 0.1, 'VCO saw: its harmonics fall as 1/n, a little duller by 10 kHz (the first ' + h1.toFixed(3) + ', 2/pi; the 8th ' + (harm(m, f0, 8) * 8 / h1).toFixed(3) + ' of 1/8)');
+  check(dB(al / h1) < -43 && dB(al / aln) < -16, 'VCO saw at ' + f0.toFixed(1) + ' Hz: its loudest alias anywhere under 20 kHz ' + dB(al / h1).toFixed(1) + ' dB under the fundamental (a plain ramp\'s: ' + dB(aln / h1).toFixed(1) + ')');
   const lowAl = alias(m, f0, 20, 5000), lowN = alias(mn, f0, 20, 5000);
-  check(dB(lowAl / h1) < -70 && dB(lowAl / lowN) < -25, 'and under 5 kHz, where an alias is plainest: ' + dB(lowAl / h1).toFixed(1) + ' dB (a plain ramp\'s ' + dB(lowN / h1).toFixed(1) + ')');
+  check(dB(lowAl / h1) < -78 && dB(lowAl / lowN) < -40, 'and under 5 kHz, where an alias is plainest: ' + dB(lowAl / h1).toFixed(1) + ' dB (a plain ramp\'s ' + dB(lowN / h1).toFixed(1) + ')');
   const pul = vco('pulse'), mp = spectrum(pul.L, 4096, N), tri = vco('tri'), mt = spectrum(tri.L, 4096, N);
-  check(Math.abs(harm(mp, f0, 1) - 4 / Math.PI) < 0.03 && harm(mp, f0, 2) < 0.01 && Math.abs(harm(mp, f0, 3) * 3 / harm(mp, f0, 1) - 1) < 0.1 && dB(alias(mp, f0, 20, 20000) / harm(mp, f0, 1)) < -36,
+  check(Math.abs(harm(mp, f0, 1) - 4 / Math.PI) < 0.03 && harm(mp, f0, 2) < 0.01 && Math.abs(harm(mp, f0, 3) * 3 / harm(mp, f0, 1) - 1) < 0.1 && dB(alias(mp, f0, 20, 20000) / harm(mp, f0, 1)) < -43,
     'VCO pulse at width 0.5: a square, odd harmonics only (the 2nd ' + harm(mp, f0, 2).toFixed(4) + '), its aliases ' + dB(alias(mp, f0, 20, 20000) / harm(mp, f0, 1)).toFixed(1) + ' dB down');
   check(Math.abs(harm(mt, f0, 1) - 8 / Math.PI ** 2) < 0.02 && Math.abs(harm(mt, f0, 3) * 9 / harm(mt, f0, 1) - 1) < 0.15 && dB(alias(mt, f0, 20, 20000) / harm(mt, f0, 1)) < -60 && Math.max(...tri.L.slice(1000)) < 1.02,
     'VCO triangle: harmonics as 1/n^2 (the 3rd ' + (harm(mt, f0, 3) * 9 / harm(mt, f0, 1)).toFixed(3) + ' of 1/9), its aliases ' + dB(alias(mt, f0, 20, 20000) / harm(mt, f0, 1)).toFixed(1) + ' dB down');
@@ -84,6 +84,9 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
   const free = run(G({ v: ['VCO', { hz: fm0 * 1.7 }] }, [['v', 'saw', 'o', 'L']]), 1), mf = spectrum(free.L, 4096, N);
   check(harm(ms, fm0, 1) > 0.2 && harm(mf, fm0, 1) < 0.01 && dB(alias(ms, fm0, 20, 20000) / harm(ms, fm0, 1)) < -36,
     'VCO hard sync: the slave\'s cycle starts over with the master\'s, so it sounds at the master\'s pitch (' + harm(ms, fm0, 1).toFixed(3) + ' there, ' + harm(mf, fm0, 1).toFixed(4) + ' free), its aliases ' + dB(alias(ms, fm0, 20, 20000) / harm(ms, fm0, 1)).toFixed(1) + ' dB down');
+  // a slave that turns over in the very sample it is synced in has two edges there, and each is rounded
+  const fh = onBin(3951), two = ['saw', 'pulse'].map(out => { const y = run(G({ m: ['VCO', { hz: fh }], v: ['VCO', { hz: fh * 1.6 }] }, [['m', 'saw', 'v', 'sync'], ['v', out, 'o', 'L']]), 1), mh = spectrum(y.L, 4096, N); return dB(alias(mh, fh, 20, 16000) / harm(mh, fh, 1)); });
+  check(two.every(v => v < -45), 'and at ' + fh.toFixed(0) + ' Hz, where the slave may turn over in the sample it is synced in: ' + two.map(v => v.toFixed(1)).join(' dB, a pulse ') + ' dB');
   // through-zero FM: bent past zero the wave runs backwards, at the same pitch; a sine bending it makes sidebands either side
   const back = run(G({ k: ['NUMBER', { v: -2 }], v: ['VCO', { hz: 441 }] }, [['k', 0, 'v', 'fm'], ['v', 'saw', 'o', 'L']]), 0.5).L, fwd = run(G({ v: ['VCO', { hz: 441 }] }, [['v', 'saw', 'o', 'L']]), 0.5).L;
   const falls = x => { let n = 0; for (let i = 4801; i < 24000; ++i) if (x[i] < x[i - 1]) ++n; return n / 19200; };
@@ -237,6 +240,7 @@ const zeroUp = (x, a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (x[i
   check(sounds.every(([, s]) => s && rms(s.L) > 0.005 && s.L.every(Number.isFinite)), 'every rack block has a sound to hear it by (THE BLOCKS\' HEAR): ' + sounds.map(([t, s]) => t + ' ' + (s ? rms(s.L).toFixed(3) : 'none')).join(', '));
   const P = code => ({ mc: 1, name: 'X', lines: [], init: [], code }), bad = (code, why) => { const v = MC.verify(P(code)), e = call('microRun', P(code), [0], [0], [0, 0, 0, 0], 48000); return !v.ok && why.test(v.error) && e[0][0] === 0; };
   check(bad([['BVCO', 2, 0, 60, 0]], /OUT OF RANGE/) && bad([['BLADDER', 2, 0, 59, 0]], /OUT OF RANGE/) && bad([['BLPG', 2, 0, 58, 0]], /OUT OF RANGE/) && MC.verify(P([['BVCO', 2, 0, 59, 0]])).ok, 'refused: a rack instruction whose memory would run past K63');
+  check(bad(Array.from({ length: 49 }, () => ['BVCO', 2, 0, 8, 0]), /48 OSCILLATORS AT MOST/), 'refused: a 49th oscillator');
   check(bad([['BVCO', 2, 0, 8, 65536]], /CONSTANT/) && bad([['BFUNC', 2, 0, 8, 3]], /CONSTANT/) && bad([['BSH', 2, 0, 8, 1.5]], /CONSTANT/) && bad([['BQUANT', 2, 0, 0, -1]], /CONSTANT/) && bad([['BLADDER', 2, 0, 4, 0]], /OUT OF RANGE/), 'refused: a register it names that is not there, a mode that is none, an input for its memory');
 }
 

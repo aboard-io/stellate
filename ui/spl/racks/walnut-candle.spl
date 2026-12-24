@@ -1,0 +1,12 @@
+# WALNUT CANDLE: a triangle by itself, the top taken off, coming in softly. The vibrato is hardly there.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-candle.spl
+# @icon T_OSC
+# @title Walnut Candle
+# @about A soft triangle lead, close to a hum.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT CANDLE"), {range1: 3, wave1: 0, vol1: 0.75, vol2: 0, vol3: 0, range3: 0, wave3: 0, free3: 1, freq3: 6.4, wheel: 0.1, osc_mod: 1, cutoff: 700, emphasis: 0, contour: 0, keys: 3, loud_attack: 0.09, loud_decay: 1.5, loud_sustain: 0.8, glide: 0.18, let_go: 1})
+patch.value key="gain" value=-6.00
+pattern.len value=32
+note.add notes=acid(65, "0 - - 2/ 4/ - - - 7/ - 4/ - 2/ - - - -3 - - 0/ 2/ - - - 0/ - - - - - . .")

@@ -1,0 +1,97 @@
+{
+ "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEURON sound.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.\n\nThe jacks HEAD, HAIR, MOUTH, CONTACT, STRIKE, MOUNT, BRIDGE, END and AIR are joints. A cord between two joints is not a signal: each end feels the other, as a string feels a bow. A joint takes only a joint, and it can take several. The other jacks carry a voltage or a sound.\n\nA rack with one of these plays as a NEURON sound. At most eight cords can go from these modules to the others, and eight the other way.",
+ "guide": [
+  "racks",
+  "models"
+ ],
+ "functions": {
+  "model": {
+   "about": "Makes a module that is one of the models of the engine. Its knobs and its jacks are those of the model.",
+   "params": {
+    "kind": "(string) The name of the model, such as \"bow\", \"string\" or \"tube\"",
+    "depth": "(whole number) How deep it is, in millimeters",
+    "plus": "(whole number) The current it takes from +12 V, in milliamperes",
+    "minus": "(whole number) The current it takes from -12 V, in milliamperes"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = model(r, \"MY BOW\", \"bow\", 30, 40, 40)\nsay m.name",
+   "returns": "(map) The module",
+   "see": [
+    "design.model",
+    "euro-units:jacks"
+   ]
+  },
+  "jacks": {
+   "about": "Names the jacks of a module that `model` made.",
+   "params": {
+    "parts": "(map) The node of each jack by the name that you give it. A node is `i_` and an input, `o_` and an output, or `j_` or `k_` and a joint"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = model(r, \"MY BOW\", \"bow\", 30, 40, 40)\nsay jacks(m, {force: \"i_force\", hair: \"k_hair\"})",
+   "returns": "(map) The jacks, by the same names",
+   "see": [
+    "euro-units:model",
+    "racks:jack"
+   ]
+  },
+  "bow": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet b = bow(r, \"BOW\")\nlet s = string(r, \"STRING\")\nlet w = wood(r, \"WOOD\")\nlet way = output2(r, \"OUTPUT\")\ncords([[b.hair, s.contact], [s.bridge, w.bridge], [w.sound, way.in1]])\nplay(r, 300)"
+  },
+  "hammer": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet h = hammer(r, \"HAMMER\")\nlet b = body(r, \"BODY\")\nlet way = output2(r, \"OUTPUT\")\ncords([[h.head, b.strike], [b.sound, way.in1]])\nplay(r, 300)"
+  },
+  "reed": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = reed(r, \"REED\")\nlet t = tube(r, \"TUBE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.mouth, t.mouth], [t.bell_out, way.in1]])\nplay(r, 300)"
+  },
+  "lips": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = lips(r, \"LIPS\")\nlet t = tube(r, \"TUBE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.mouth, t.mouth], [t.bell_out, way.in1]])\nplay(r, 300)"
+  },
+  "fold": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = fold(r, \"FOLD\")\nlet t = tube(r, \"TUBE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.mouth, t.mouth], [t.bell_out, way.in1]])\nplay(r, 300)"
+  },
+  "jet": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = jet(r, \"JET\")\nlet t = tube(r, \"TUBE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.mouth, t.mouth], [t.bell_out, way.in1]])\nplay(r, 300)"
+  },
+  "string": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet h = hammer(r, \"HAMMER\")\nlet s = string(r, \"STRING\")\nlet way = output2(r, \"OUTPUT\")\ncords([[h.head, s.contact], [s.bridge_out, way.in1]])\nplay(r, 300)"
+  },
+  "body": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet h = hammer(r, \"HAMMER\")\nlet b = body(r, \"BODY\")\nlet way = output2(r, \"OUTPUT\")\ncords([[h.head, b.strike], [b.sound, way.in1]])\nturn(\"BODY\", \"i_decay\", \"v\", 2)\nplay(r, 300)"
+  },
+  "tube": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = reed(r, \"REED\")\nlet t = tube(r, \"TUBE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.mouth, t.mouth], [t.bell_out, way.in1]])\nturn(\"TUBE\", \"i_cone\", \"v\", 1)\nplay(r, 300)"
+  },
+  "wood": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet w = wood(r, \"WOOD\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, w.push], [w.sound, way.in1]])\nplay(r, 300)"
+  },
+  "openstrings": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = openstrings(r, \"STRINGS\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, s.push], [s.sound, way.in1]])\nplay(r, 300)"
+  },
+  "crowd": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet e = envelope(r, \"ENV\")\nlet c = crowd(r, \"CROWD\")\nlet way = output2(r, \"OUTPUT\")\ncords([[e.out, c.shout], [c.sound, way.in1]])\nplay(r, 300)"
+  },
+  "doorstop": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet h = hammer(r, \"HAMMER\")\nlet d = doorstop(r, \"DOOR STOP\")\nlet way = output2(r, \"OUTPUT\")\ncords([[h.head, d[\"end\"]], [d.sound, way.in1]])\nplay(r, 300)"
+  },
+  "cello": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet c = cello(r, \"CELLO\")\nlet way = output2(r, \"OUTPUT\")\ncords([[c.sound, way.in1]])\nplay(r, 300)"
+  },
+  "anvil": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet h = hammer(r, \"HAMMER\")\nlet a = anvil(r, \"ANVIL\")\nlet way = output2(r, \"OUTPUT\")\ncords([[h.head, a.contact], [a.sound, way.in1]])\nplay(r, 300)"
+  },
+  "grand": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = grand(r, \"GRAND\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.sound, way.in1]])\nplay(r, 300)"
+  },
+  "tine": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = tine(r, \"TINE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.sound, way.in1]])\nplay(r, 300)"
+  },
+  "clarinet": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = clarinet(r, \"CLARINET\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.sound, way.in1]])\nplay(r, 300)"
+  },
+  "trumpet": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = trumpet(r, \"TRUMPET\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.sound, way.in1]])\nplay(r, 300)"
+  },
+  "neural9": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet n = neural9(r, \"NEURAL\")\nlet way = output2(r, \"OUTPUT\")\ncords([[n.sound, way.in1]])\nplay(r, 300)"
+  }
+ }
+}

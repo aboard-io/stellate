@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-THE CLASSICS: six whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use "classics").
+The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.
 
 ```text
 use "classics"
@@ -10,18 +10,23 @@ use "classics"
 
 It brings in [`racks`](lib-racks.md), and their functions work too.
 
+Each function makes the module and puts the rack on the selected track. It also sets how the keys play: one voice or five, which key wins, and what is kept from one note to the next. The first knobs of each are the ones that lanes, LFOs and MIDI knobs move, as **RACK 1** and on.
+
 Table: Functions of classics
 
 | Function | What it does |
 | --- | --- |
-| [`classic`](#classic) | Instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order. |
-| [`keys_play`](#keys-play) | How its keys are played, on the shown track. |
-| [`silverfish`](#silverfish) | SILVERFISH: one note at a time, sliding only into the notes marked so, 22 ms to two thirds of the way, and one circuit from first note to last. |
-| [`walnut`](#walnut) | WALNUT: one note at a time, the lowest key winning, its contours struck again only when every key has been let go, and one circuit from first note to last. |
-| [`quintet`](#quintet) | Five voices taken in turn, each keeping what it was doing; with unison all five are on the one key. |
-| [`fieldcase`](#fieldcase) | The machine in two cases; CORDS from an output to a jack, by name: [["held", "fm3_noise"]]. |
-| [`chords`](#chords) | Chords written the short way, each [step, steps long, [semitones over ROOT]]. |
-| [`acid`](#acid) | A line written the short way: a string of steps, each a note's semitones over ROOT, "." a rest, "-" the last note held on; a "!" after it is an accent, a "/" a slide into it: "0 0/ 12! |
+| [`classic`](#classic) | Makes one of the instruments alone in a rack. |
+| [`keys_play`](#keys-play) | Sets how the keys of the selected track play. |
+| [`silverfish`](#silverfish) | Makes SILVERFISH, a bass machine of one oscillator and one filter. |
+| [`walnut`](#walnut) | Makes WALNUT, a synthesizer of three oscillators for one note at a time. |
+| [`quintet`](#quintet) | Makes QUINTET, a synthesizer of five voices. |
+| [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
+| [`orrery_movers`](#orrery-movers) | What can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp). |
+| [`orrery_moved`](#orrery-moved) |  |
+| [`orrery`](#orrery) | Twelve voices taken in turn; ROUTES says what moves what, up to twenty: [["lfo1", "cutoff", 0.3], ["wheel", "lfo1_depth", 1]]. |
+| [`chords`](#chords) | Writes chords in a short form. |
+| [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 
 ## classic
 
@@ -29,18 +34,35 @@ Table: Functions of classics
 classic(r, kind, title, at, rides, hold)
 ```
 
-Instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order.
+Makes one of the instruments alone in a rack. The four functions here with its name are made with it.
 
 Table: Parameters of classic
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `kind` |  |  |
-| `title` |  |  |
-| `at` |  |  |
-| `rides` |  |  |
-| `hold` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `kind` | string | The model: "silverfish", "walnut", "quintet" or "fieldcase". |
+| `title` | string | The name on the faceplate. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. |
+| `rides` | list of strings | Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order. |
+| `hold` | number | How long the voice runs on after the key lifts, in milliseconds. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+> **Note:** It does not join the output of "fieldcase", which `fieldcase` does.
+
+```spl alone
+use "classics"
+track.select t=2
+let c = classic(rack("PLAIN"), "silverfish", "SILVERFISH", {cutoff: 700}, ["cutoff"], 1500)
+say c.m.name
+```
+
+```result
+SILVERFISH
+```
+
+See also: [`design.model`](cmd-design.md#design-model), [`design.ride`](cmd-design.md#design-ride), [`silverfish`](lib-classics.md#silverfish).
 
 ## keys_play
 
@@ -48,13 +70,27 @@ Table: Parameters of classic
 keys_play(values)
 ```
 
-How its keys are played, on the shown track.
+Sets how the keys of the selected track play.
 
 Table: Parameters of keys_play
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `values` |  |  |
+| `values` | map | The settings: `glide`, `glideMode`, `keep`, `priority`, `again` and `voices`. [The song format](../song-format.md#patch) says what each does. |
+
+```spl alone
+use "classics"
+track.select t=2
+keys_play({keep: 1, priority: 1, glide: 80})
+```
+
+```result
+song.tracks[2].patch.glide: was 0, now 80
+song.tracks[2].patch.keep: was 0, now 1
+song.tracks[2].patch.priority: was 0, now 1
+```
+
+See also: [`patch.value`](cmd-view.md#patch-value), [`track.mode`](cmd-track.md#track-mode).
 
 ## silverfish
 
@@ -62,14 +98,45 @@ Table: Parameters of keys_play
 silverfish(r, at)
 ```
 
-SILVERFISH: one note at a time, sliding only into the notes marked so, 22 ms to two thirds of the way, and one circuit from first note to last.
+Makes SILVERFISH, a bass machine of one oscillator and one filter. It plays one note at a time and slides only into the notes that are marked so.
 
 Table: Parameters of silverfish
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `at` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+Table: Knobs of silverfish
+
+| Knob | Node and setting | Range | Start | On the panel |
+| --- | --- | --- | --- | --- |
+| TUNE | `i_tune` `v` | -12 to 12 | 0 | -12 to 12 st |
+| WAVE | `i_wave` `v` | 0 to 1 | 0 | 0 to 100 % |
+| CUTOFF | `i_cutoff` `v` | 150 to 2600 | 500 | 150 to 2600 Hz |
+| RESONANCE | `i_resonance` `v` | 0 to 1 | 0.6 | 0 to 100 % |
+| ENV | `i_env` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| DECAY | `i_decay` `v` | 0.2 to 2.5 | 0.5 | 0.2 to 2.5 s |
+| ACCENT | `i_accent` `v` | 0 to 1 | 0.6 | 0 to 100 % |
+| VOLUME | `i_volume` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| DRIVE | `i_drive` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WILD | `i_wild` `v` | 0 to 1 | 0 | 0 to 100 % |
+| SWEEP | `i_sweep` `v` | 0 to 2 | 1 | 0 to 2 |
+
+```spl alone
+use "classics"
+track.select t=2
+silverfish(rack("BASS"), {cutoff: 520, resonance: 0.78})
+note.add notes=acid(36, "0 0/ 12! . 3 - 0 10!")
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 6
+```
+
+See also: [`acid`](lib-classics.md#acid), [`walnut`](lib-classics.md#walnut).
 
 ## walnut
 
@@ -77,14 +144,74 @@ Table: Parameters of silverfish
 walnut(r, at)
 ```
 
-WALNUT: one note at a time, the lowest key winning, its contours struck again only when every key has been let go, and one circuit from first note to last. Its glide is its own knob.
+Makes WALNUT, a synthesizer of three oscillators for one note at a time. The lowest key wins, and the envelopes start again only when every key has been let go.
 
 Table: Parameters of walnut
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `at` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+Table: Knobs of walnut
+
+| Knob | Node and setting | Range | Start | On the panel |
+| --- | --- | --- | --- | --- |
+| TUNE | `i_tune` `v` | -2 to 2 | 0 | -2 to 2 st |
+| GLIDE | `i_glide` `v` | 0 to 1 | 0 | 0 to 100 % |
+| MOD_MIX | `i_mod_mix` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WHEEL | `i_wheel` `v` | 0 to 1 | 0 | 0 to 100 % |
+| OSC_MOD | `i_osc_mod` `v` | 0 to 1 | 0 | 0 to 100 % |
+| RANGE1 | `i_range1` `v` | 0 to 5 | 2 | 0 to 5 |
+| WAVE1 | `i_wave1` `v` | 0 to 5 | 2 | 0 to 5 |
+| RANGE2 | `i_range2` `v` | 0 to 5 | 2 | 0 to 5 |
+| FREQ2 | `i_freq2` `v` | -7.5 to 7.5 | 0.06 | -7.5 to 7.5 st |
+| WAVE2 | `i_wave2` `v` | 0 to 5 | 2 | 0 to 5 |
+| RANGE3 | `i_range3` `v` | 0 to 5 | 1 | 0 to 5 |
+| FREQ3 | `i_freq3` `v` | -7.5 to 7.5 | -0.05 | -7.5 to 7.5 st |
+| WAVE3 | `i_wave3` `v` | 0 to 5 | 3 | 0 to 5 |
+| FREE3 | `i_free3` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VOL1 | `i_vol1` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| VOL2 | `i_vol2` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+| VOL3 | `i_vol3` `v` | 0 to 1 | 0 | 0 to 100 % |
+| NOISE | `i_noise` `v` | 0 to 1 | 0 | 0 to 100 % |
+| PINK | `i_pink` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FEEDBACK | `i_feedback` `v` | 0 to 1 | 0 | 0 to 100 % |
+| CUTOFF | `i_cutoff` `v` | 27.5 to 28160 | 440 | 27.5 to 28160 Hz |
+| EMPHASIS | `i_emphasis` `v` | 0 to 1 | 0.2 | 0 to 100 % |
+| CONTOUR | `i_contour` `v` | 0 to 1 | 0.4 | 0 to 100 % |
+| FILTER_MOD | `i_filter_mod` `v` | 0 to 1 | 0 | 0 to 100 % |
+| KEYS | `i_keys` `v` | 0 to 3 | 1 | 0 to 3 |
+| ATTACK | `i_attack` `v` | 0.001 to 9 | 0.002 | 0.001 to 9 s |
+| DECAY | `i_decay` `v` | 0.004 to 30 | 0.6 | 0.004 to 30 s |
+| SUSTAIN | `i_sustain` `v` | 0 to 1 | 0.2 | 0 to 100 % |
+| LOUD_ATTAC | `i_loud_attack` `v` | 0.001 to 14 | 0.002 | 0.001 to 14 s |
+| LOUD_DECAY | `i_loud_decay` `v` | 0.004 to 30 | 0.8 | 0.004 to 30 s |
+| LOUD_SUSTA | `i_loud_sustain` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| LET_GO | `i_let_go` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+| EXTERNAL | `i_external` `v` | 0 to 1 | 0 | 0 to 100 % |
+| BEND | `i_bend` `v` | -7 to 7 | 0 | -7 to 7 st |
+| ON1 to ON3 | `i_on1` `v` to `i_on3` `v` | 0 to 1 | 1 | 0 to 100 % |
+| NOISE_ON | `i_noise_on` `v` | 0 to 1 | 1 | 0 to 100 % |
+| FEEDBACK_O | `i_feedback_on` `v` | 0 to 1 | 1 | 0 to 100 % |
+
+> **Note:** It has a GLIDE knob of its own, so the glide of the track is set to 0.
+
+```spl alone
+use "classics"
+track.select t=2
+walnut(rack("LEAD"), {cutoff: 900, emphasis: 0.4})
+note.add notes=acid(48, "0 . 7 . 3 - 12 .")
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 4
+```
+
+See also: [`quintet`](lib-classics.md#quintet), [`patch.value`](cmd-view.md#patch-value).
 
 ## quintet
 
@@ -92,14 +219,88 @@ Table: Parameters of walnut
 quintet(r, at)
 ```
 
-Five voices taken in turn, each keeping what it was doing; with unison all five are on the one key.
+Makes QUINTET, a synthesizer of five voices. The voices are taken in turn, and each goes on from where it was.
 
 Table: Parameters of quintet
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `at` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. With `unison` in the map, all five voices play one key. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+Table: Knobs of quintet
+
+| Knob | Node and setting | Range | Start | On the panel |
+| --- | --- | --- | --- | --- |
+| TUNE | `i_tune` `v` | -2 to 2 | 0 | -2 to 2 st |
+| BEND | `i_bend` `v` | -7 to 7 | 0 | -7 to 7 st |
+| FREQ_A | `i_freq_a` `v` | 0 to 48 | 24 | 0 to 48 st |
+| SAW_A | `i_saw_a` `v` | 0 to 1 | 1 | 0 to 100 % |
+| PULSE_A | `i_pulse_a` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WIDTH_A | `i_width_a` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| SYNC_A | `i_sync_a` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FREQ_B | `i_freq_b` `v` | 0 to 48 | 24 | 0 to 48 st |
+| FINE | `i_fine` `v` | 0 to 1 | 0.05 | 0 to 1 st |
+| SAW_B | `i_saw_b` `v` | 0 to 1 | 1 | 0 to 100 % |
+| TRI_B | `i_tri_b` `v` | 0 to 1 | 0 | 0 to 100 % |
+| PULSE_B | `i_pulse_b` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WIDTH_B | `i_width_b` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| LOW_B | `i_low_b` `v` | 0 to 1 | 0 | 0 to 100 % |
+| KEYED_B | `i_keyed_b` `v` | 0 to 1 | 1 | 0 to 100 % |
+| MIX_A | `i_mix_a` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| MIX_B | `i_mix_b` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| NOISE | `i_noise` `v` | 0 to 1 | 0 | 0 to 100 % |
+| CUTOFF | `i_cutoff` `v` | 16 to 24000 | 800 | 16 to 24000 Hz |
+| RESONANCE | `i_resonance` `v` | 0 to 1 | 0.1 | 0 to 100 % |
+| ENV_AMOUNT | `i_env_amount` `v` | 0 to 1 | 0.4 | 0 to 100 % |
+| FOLLOW | `i_follow` `v` | 0 to 2 | 2 | 0 to 2 |
+| CHIP | `i_chip` `v` | 0 to 3 | 0 | 0 to 3 |
+| SHAPE | `i_shape` `v` | 0 to 1 | 0 | 0 to 100 % |
+| ATTACK | `i_attack` `v` | 0.001 to 30 | 0.004 | 0.001 to 30 s |
+| DECAY | `i_decay` `v` | 0.004 to 30 | 0.6 | 0.004 to 30 s |
+| SUSTAIN | `i_sustain` `v` | 0 to 1 | 0.4 | 0 to 100 % |
+| LET_GO | `i_let_go` `v` | 0.004 to 30 | 0.5 | 0.004 to 30 s |
+| LOUD_ATTAC | `i_loud_attack` `v` | 0.001 to 30 | 0.003 | 0.001 to 30 s |
+| LOUD_DECAY | `i_loud_decay` `v` | 0.004 to 30 | 1 | 0.004 to 30 s |
+| LOUD_SUSTA | `i_loud_sustain` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| LOUD_LET_G | `i_loud_let_go` `v` | 0.004 to 30 | 0.5 | 0.004 to 30 s |
+| RELEASE | `i_release` `v` | 0 to 1 | 1 | 0 to 100 % |
+| POLY_ENV | `i_poly_env` `v` | 0 to 1 | 0 | 0 to 100 % |
+| POLY_B | `i_poly_b` `v` | 0 to 1 | 0 | 0 to 100 % |
+| POLY_FREQ_ | `i_poly_freq_a` `v` | 0 to 1 | 0 | 0 to 100 % |
+| POLY_WIDTH | `i_poly_width_a` `v` | 0 to 1 | 0 | 0 to 100 % |
+| POLY_FILTE | `i_poly_filter` `v` | 0 to 1 | 0 | 0 to 100 % |
+| LFO | `i_lfo` `v` | 0.04 to 40 | 5 | 0.04 to 40 Hz |
+| LFO_SAW | `i_lfo_saw` `v` | 0 to 1 | 0 | 0 to 100 % |
+| LFO_TRI | `i_lfo_tri` `v` | 0 to 1 | 1 | 0 to 100 % |
+| LFO_SQUARE | `i_lfo_square` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WHEEL | `i_wheel` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WHEEL_MIX | `i_wheel_mix` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WHEEL_FREQ | `i_wheel_freq_a` `v` | 0 to 1 | 1 | 0 to 100 % |
+| WHEEL_FREQ | `i_wheel_freq_b` `v` | 0 to 1 | 1 | 0 to 100 % |
+| WHEEL_WIDT | `i_wheel_width_a` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WHEEL_WIDT | `i_wheel_width_b` `v` | 0 to 1 | 0 | 0 to 100 % |
+| WHEEL_FILT | `i_wheel_filter` `v` | 0 to 1 | 0 | 0 to 100 % |
+| GLIDE | `i_glide` `v` | 0 to 1 | 0 | 0 to 100 % |
+| UNISON | `i_unison` `v` | 0 to 1 | 0 | 0 to 100 % |
+| SPREAD | `i_spread` `v` | 0 to 1 | 0.3 | 0 to 100 % |
+| VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+| WIDE | `i_wide` `v` | 0 to 1 | 0.35 | 0 to 100 % |
+
+```spl alone
+use "classics"
+track.select t=2
+quintet(rack("BRASS"), {attack: 0.05})
+note.add notes=chords(48, [[0, 6, [0, 7, 12, 16]], [8, 6, [-3, 4, 9, 12]]])
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 8
+```
+
+See also: [`chords`](lib-classics.md#chords), [`walnut`](lib-classics.md#walnut).
 
 ## fieldcase
 
@@ -107,15 +308,135 @@ Table: Parameters of quintet
 fieldcase(r, at, cords)
 ```
 
-The machine in two cases; CORDS from an output to a jack, by name: [["held", "fm3_noise"]]. A cord takes the place of what the jack had behind it.
+Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords.
 
 Table: Parameters of fieldcase
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. |
+| `cords` | list | The cords, each a list of an output and a jack, such as `["held", "fm3_noise"]`. An empty list leaves it as it is wired. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+Table: Knobs of fieldcase
+
+| Knob | Node and setting | Range | Start | On the panel |
+| --- | --- | --- | --- | --- |
+| TUNE | `i_tune` `v` | -6 to 6 | 0 | -6 to 6 st |
+| BEND | `i_bend` `v` | -12 to 12 | 0 | -12 to 12 st |
+| GLIDE | `i_glide` `v` | 0 to 1 | 0 | 0 to 100 % |
+| INTERVAL | `i_interval` `v` | 0 to 2 | 1 | 0 to 2 V |
+| GAIN | `i_gain` `v` | 1 to 1000 | 10 | 1 to 1000 x |
+| FOLLOW | `i_follow` `v` | 0 to 1 | 1 | 0 to 100 % |
+| RING_A | `i_ring_a` `v` | 0 to 1 | 1 | 0 to 100 % |
+| RING_B | `i_ring_b` `v` | 0 to 1 | 1 | 0 to 100 % |
+| RING_DC | `i_ring_dc` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FREQ1 | `i_freq1` `v` | 10 to 10000 | 261.6 | 10 to 10000 Hz |
+| FINE1 | `i_fine1` `v` | -3 to 3 | 0 | -3 to 3 st |
+| LOW1 | `i_low1` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM1_SH | `i_fm1_sh` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM1_ENV | `i_fm1_env` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM1_SINE | `i_fm1_sine` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FREQ2 | `i_freq2` `v` | 10 to 10000 | 261.6 | 10 to 10000 Hz |
+| FINE2 | `i_fine2` `v` | -3 to 3 | 0.05 | -3 to 3 st |
+| WIDTH2 | `i_width2` `v` | 0.05 to 0.95 | 0.5 | 5 to 95 % |
+| LOW2 | `i_low2` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM2_SH | `i_fm2_sh` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM2_ENV | `i_fm2_env` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM2_SQUARE | `i_fm2_square` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FREQ3 | `i_freq3` `v` | 10 to 10000 | 261.6 | 10 to 10000 Hz |
+| FINE3 | `i_fine3` `v` | -3 to 3 | -0.04 | -3 to 3 st |
+| WIDTH3 | `i_width3` `v` | 0.05 to 0.95 | 0.5 | 5 to 95 % |
+| LOW3 | `i_low3` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM3_NOISE | `i_fm3_noise` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM3_ENV | `i_fm3_env` `v` | 0 to 1 | 0 | 0 to 100 % |
+| FM3_SINE | `i_fm3_sine` `v` | 0 to 1 | 0 | 0 to 100 % |
+| PWM2 | `i_pwm2` `v` | 0 to 1 | 0 | 0 to 100 % |
+| CUTOFF | `i_cutoff` `v` | 10 to 16000 | 1000 | 10 to 16000 Hz |
+| FINE_CUTOF | `i_fine_cutoff` `v` | -3 to 3 | 0 | -3 to 3 st |
+| RESONANCE | `i_resonance` `v` | 0 to 1 | 0 | 0 to 100 % |
+| EARLY | `i_early` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCF_RING | `i_vcf_ring` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCF_SQUARE | `i_vcf_square` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCF_PULSE | `i_vcf_pulse` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCF_SAW | `i_vcf_saw` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+| VCF_NOISE | `i_vcf_noise` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCF_ENV | `i_vcf_env` `v` | 0 to 1 | 0.3 | 0 to 100 % |
+| VCF_SINE | `i_vcf_sine` `v` | 0 to 1 | 0 | 0 to 100 % |
+| ATTACK | `i_attack` `v` | 0.001 to 2.2 | 0.003 | 0.001 to 2.2 s |
+| DECAY | `i_decay` `v` | 0.003 to 12 | 0.6 | 0.003 to 12 s |
+| SUSTAIN | `i_sustain` `v` | 0 to 1 | 0.3 | 0 to 100 % |
+| LET_GO | `i_let_go` `v` | 0.003 to 12 | 0.3 | 0.003 to 12 s |
+| RISE | `i_rise` `v` | 0.001 to 2.2 | 0.002 | 0.001 to 2.2 s |
+| FALL | `i_fall` `v` | 0.003 to 12 | 0.25 | 0.003 to 12 s |
+| CLOCKED | `i_clocked` `v` | 0 to 1 | 0 | 0 to 100 % |
+| START | `i_start` `v` | 0 to 1 | 0 | 0 to 100 % |
+| INITIAL | `i_initial` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCA_VCF | `i_vca_vcf` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| VCA_RING | `i_vca_ring` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VCA_AR | `i_vca_ar` `v` | 0 to 1 | 1 | 0 to 100 % |
+| VCA_ENV | `i_vca_env` `v` | 0 to 1 | 0 | 0 to 100 % |
+| MIX_VCF | `i_mix_vcf` `v` | 0 to 1 | 0 | 0 to 100 % |
+| MIX_VCA | `i_mix_vca` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| PAN | `i_pan` `v` | -1 to 1 | 0 | -100 to 100 % |
+| SPRING_L | `i_spring_l` `v` | 0 to 1 | 0.15 | 0 to 100 % |
+| SPRING_R | `i_spring_r` `v` | 0 to 1 | 0.15 | 0 to 100 % |
+| COLOUR | `i_colour` `v` | 0 to 1 | 0 | 0 to 100 % |
+| NOISE | `i_noise` `v` | 0 to 1 | 0.6 | 0 to 100 % |
+| INV_A | `i_inv_a` `v` | 0 to 1 | 0 | 0 to 100 % |
+| INV_B | `i_inv_b` `v` | 0 to 1 | 0 | 0 to 100 % |
+| INV_E | `i_inv_e` `v` | 0 to 1 | 0 | 0 to 100 % |
+| LAG | `i_lag` `v` | 0.0001 to 0.5 | 0.02 | 0.0001 to 0.5 s |
+| SAMPLE | `i_sample` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| RATE | `i_rate` `v` | 0.2 to 100 | 5 | 0.2 to 100 Hz |
+| VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+
+> **Note:** A cord takes the place of what the jack had behind it.
+
+```spl alone
+use "classics"
+track.select t=2
+fieldcase(rack("CASE"), {}, [["held", "fm3_noise"]])
+note.add notes=acid(36, "0 - - . 7 - - .")
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 2
+```
+
+See also: [`walnut`](lib-classics.md#walnut), [`patch`](lib-racks.md#patch).
+
+## orrery_movers
+
+```text
+orrery_movers()
+```
+
+What can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp).
+
+## orrery_moved
+
+```text
+orrery_moved()
+```
+
+## orrery
+
+```text
+orrery(r, at, routes)
+```
+
+Twelve voices taken in turn; ROUTES says what moves what, up to twenty: [["lfo1", "cutoff", 0.3], ["wheel", "lfo1_depth", 1]]. With a STACK of circuits on each key there are fewer keys, so that no more than eighteen circuits run.
+
+Table: Parameters of orrery
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
 | `at` |  |  |
-| `cords` |  |  |
+| `routes` |  |  |
 
 ## chords
 
@@ -123,14 +444,27 @@ Table: Parameters of fieldcase
 chords(root, rows)
 ```
 
-Chords written the short way, each [step, steps long, [semitones over ROOT]].
+Writes chords in a short form.
 
 Table: Parameters of chords
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `root` |  |  |
-| `rows` |  |  |
+| `root` | whole number | The key that 0 stands for. |
+| `rows` | list | The chords, each a list of its step, its length in steps, and a list of semitones over the root. |
+
+Returns: (list of maps) The notes, for `note.add`.
+
+```spl alone
+use "classics"
+say chords(48, [[0, 4, [0, 7, 12]]])
+```
+
+```result
+[{s: 0, n: 48, l: 4, v: 96}, {s: 0, n: 55, l: 4, v: 96}, {s: 0, n: 60, l: 4, v: 96}]
+```
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`acid`](lib-classics.md#acid).
 
 ## acid
 
@@ -138,11 +472,32 @@ Table: Parameters of chords
 acid(root, text)
 ```
 
-A line written the short way: a string of steps, each a note's semitones over ROOT, "." a rest, "-" the last note held on; a "!" after it is an accent, a "/" a slide into it: "0 0/ 12! . 3 -". A plain note is held 58% of its step, one slid from until the next.
+Writes a line of notes from a string, one word for each step.
 
 Table: Parameters of acid
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `root` |  |  |
-| `text` |  |  |
+| `root` | whole number | The key that 0 stands for. |
+| `text` | string | The steps, with a space between them. A number is a note in semitones over the root, `.` is a rest and `-` holds the last note. `!` after a number accents it, and `/` slides into it. |
+
+Returns: (list of maps) The notes, for `note.add`.
+
+> **Note:** A plain note lasts 58% of its step. A note that is slid from lasts until the next one.
+
+```spl alone
+use "classics"
+say acid(36, "0 0/ 12! . 3 -")
+```
+
+```result
+[{s: 0, n: 36, l: 1, v: 96}, {s: 1, n: 36, l: 0.58, v: 96, g: 1}, {s: 2, n: 48, l: 0.58, v: 96, a: 1}, {s: 4, n: 39, l: 1.58, v: 96}]
+```
+
+See also: [`silverfish`](lib-classics.md#silverfish), [`note.add`](cmd-pattern.md#note-add).
+
+## Related topics
+
+- [Modular racks](../racks.md)
+- [The sound of a track](../sound.md)
+- [Modulation](../modulation.md)

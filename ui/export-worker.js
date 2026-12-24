@@ -1,13 +1,21 @@
 // EXPORT's worker (docs/machine/export.md): an engine of its own renders a job off the page's thread, so the music and
 // the screen go on.   page -> worker: {roms, job}   {stop: true}
+// SMART MIX listens here too: {roms, smart: {song, media, samples, opts}} -> {done: {ops, report}}
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
-importScripts('s88engine.js?v=73', 'export-core.js');
+importScripts('s88engine.js?v=81', 'export-core.js');
 let stop = false;
 self.onmessage = async e => {
   const d = e.data || {};
   if (d.stop) { stop = true; return; }
   try {
+    if (d.smart) { // (src/stellate88/SmartListen.h: it plays the song to itself, twice, and answers with the changes)
+      const X = /** @type {any} */ (self).S88Export, eng = await X.openEngine(/** @type {any} */ (self).S88Engine, d.roms, 48000);
+      X.carryIn(eng, d.smart);
+      const r = eng.call('smartMixHeard', { ...d.smart.opts, song: d.smart.song });
+      self.postMessage(r && Array.isArray(r.ops) ? { done: r } : { error: 'no answer from the engine' });
+      return;
+    }
     const X = /** @type {any} */ (self).S88Export, eng = await X.openEngine(/** @type {any} */ (self).S88Engine, d.roms, d.job.rate);
     let last = 0, breath = Date.now();
     const r = await X.render(eng, d.job, {

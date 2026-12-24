@@ -1,0 +1,13 @@
+# WALNUT FURNACE: a saw and a square a fifth apart, held, with a good deal of the output sent back. The third
+# oscillator breathes on the filter once in eight seconds.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/walnut-furnace.spl
+# @icon T_OSC
+# @title Walnut Furnace
+# @about A torn drone that breathes.
+use "classics"
+
+track.select t=1
+walnut(rack("WALNUT FURNACE"), {range1: 3, wave1: 2, range2: 3, wave2: 3, freq2: 7.04, vol1: 0.8, vol2: 0.7, vol3: 0, range3: 0, wave3: 0, free3: 1, freq3: -6.867, wheel: 0.8, filter_mod: 1, feedback: 0.7, cutoff: 2200, emphasis: 0.55, contour: 0, keys: 1, loud_attack: 0.6, loud_decay: 3, loud_sustain: 1, let_go: 1, glide: 0.4})
+patch.value key="gain" value=-8.50
+pattern.len value=32
+note.add notes=acid(45, "0 - - - - - - - - - - - - - - - -2 - - - - - - - - - - - - - - -")

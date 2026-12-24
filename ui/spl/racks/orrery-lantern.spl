@@ -1,0 +1,12 @@
+# ORRERY LANTERN
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-lantern.spl
+# @icon T_OSC
+# @title Orrery Lantern
+# @about A warm low glow, flickering a little when the draught finds it.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY LANTERN"), {saw1: 0, saw2: 0, tri1: 1, pulse2: 1, width2: 0.22, vol2: 0.42, cutoff: 480, shape: 1, chip: 2, resonance: 0.15, follow: 0.3, env_cut: 0.16, spread: 0.3, wide: 0.5, env1_delay: 0, env1_attack: 0.35, env1_decay: 2, env1_sustain: 0.5, env1_release: 1, env2_delay: 0, env2_attack: 0.25, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.1, env3_delay: 0.2, env3_attack: 0.9, env3_decay: 2, env3_sustain: 1, env3_release: 1, lfo1_rate: 8, lfo1_wave: 5, lfo1_start: 1, lfo1_depth: 0, lfo2_rate: 0.6, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.27}, [["env3", "lfo1_depth", 0.8], ["lfo1", "loudness", 0.42], ["lfo1", "cutoff", 0.13], ["lfo2", "lfo1_rate", 0.22], ["lfo2", "lfo1_depth", 0.35], ["lfo3", "width2", 0.3], ["dice", "cutoff", 0.06], ["lfo2", "pan", 0.35], ["ramp1", "vib", 0.08], ["wheel", "lfo1_rate", 0.3]])
+patch.value key="gain" value=-2.76
+pattern.len value=32
+note.add notes=[{s: 0, n: 41, l: 15.5, v: 92}, {s: 0, n: 48, l: 15.5, v: 92}, {s: 0, n: 57, l: 15.5, v: 92}, {s: 0, n: 64, l: 15.5, v: 92}, {s: 16, n: 38, l: 7.5, v: 88}, {s: 16, n: 48, l: 7.5, v: 88}, {s: 16, n: 53, l: 7.5, v: 88}, {s: 16, n: 57, l: 7.5, v: 88}, {s: 24, n: 34, l: 7.5, v: 92}, {s: 24, n: 50, l: 7.5, v: 92}, {s: 24, n: 57, l: 7.5, v: 92}, {s: 24, n: 60, l: 7.5, v: 92}]

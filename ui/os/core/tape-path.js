@@ -15,7 +15,7 @@
 //   point(path, s) -> { x, y, z, ux, uy, k }               the place s of the loop, the way the tape runs there, what it lies on
 //   nearest(path, x, y, z) -> { s, d }                     the place nearest to a point (near that height, if given), and how far that is
 //   thread(table) -> the table with its tape strung afresh, by its things' places (at) and sides, and untangled: where two
-//     stretches cross, the part between them is run the other way about, until none do
+//     stretches cross, the part between them is run the other way about, until none do. plain: as it is given, crossed or not
 //   change(was, is, most) -> the table is, as it can come to be from was; null: it cannot. sound(table): its way is a true one
 //   carry(was, is, s) -> the place on a changed path of what stood at s: as far along the tape from the same bend
 //   clear(table, was) -> the table with no head, magnet or marble in anything else (null: no room). clashes(table): the pairs that are
@@ -188,9 +188,9 @@ function walk(T, to, longest = Infinity) {
 }
 // ---------------------------------------------------------------- strung afresh
 /** @param {any} table @returns {any} */
-function thread(table) {
+function thread(table, plain = false) {
   let things = table.things.slice(); const on = /** @type {number[]} */ (things.map((/** @type {any} */ t, /** @type {number} */ k) => (wraps(t) ? k : -1)).filter((/** @type {number} */ k) => k >= 0)), down = /** @type {any[]} */ ([]);
-  for (const k of on) { const p = berth(things[k], down.filter(o => hangs(o) === hangs(things[k])), APART); if (!p) return null; if (p.x !== things[k].x || p.y !== things[k].y) things[k] = { ...things[k], ...p }; down.push(things[k]); }
+  if (!plain) for (const k of on) { const p = berth(things[k], down.filter(o => hangs(o) === hangs(things[k])), APART); if (!p) return null; if (p.x !== things[k].x || p.y !== things[k].y) things[k] = { ...things[k], ...p }; down.push(things[k]); }
   if (on.length < 2) return { ...table, things, way: [], start: 0 };
   const D = things.map((/** @type {any} */ t) => (wraps(t) ? roundOf(t) : null)); let order = on.slice().sort((a, b) => (things[a].at || 0) - (things[b].at || 0) || a - b), side = new Map(on.map(k => [k, things[k].side < 0 ? -1 : 1]));
   const lead = order[0], string = (/** @type {number[]} */ list) => { // round each in turn, on its side, or on its other if that is nearly a whole turn; and round what lies between
@@ -203,7 +203,7 @@ function thread(table) {
     for (let n = 0; n < 4; ++n) { heap(T); again(); } comb(T); return T;
   };
   const tangled = (/** @type {State | null} */ T) => (T ? tangles(T) : null), good = (/** @type {State | null} */ T) => !!T && !/** @type {any} */ (tangled(T)).length && T.V.every(v => v.arc < TAU - 0.35) && !through(T);
-  let T = string(order);
+  let T = string(order); if (plain && T) return write(table, things, T, 0);
   for (let n = 0; T && n < 60 && /** @type {any} */ (tangled(T)).length; ++n) { // (the part between the two is run the other way about)
     const [i, j] = /** @type {any} */ (tangled(T))[0], own = T.V.map((v, q) => (v.own ? q : -1)).filter(q => q >= 0), a = own.filter(q => q <= j).length, b = own.filter(q => q <= i).length; if (b - a < 1) break; const mid = order.slice(a, b).reverse(); if (mid.length < 2 || mid.length > order.length - 2) { const k = mid.length < 2 ? mid[0] : order[(b % order.length)]; side.set(k, -(side.get(k) || 1)); } order = [...order.slice(0, a), ...mid, ...order.slice(b)]; T = string(order);
   }

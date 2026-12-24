@@ -1,0 +1,25 @@
+# SYNTHBOOK I.2 — ONDES MARTENOT (1928)
+# Ribbon oscillator, resonant formant ladder, touche d'intensite envelope & vibrato.
+# @icon studioEast
+# @title Ondes Martenot
+# @about Hand-drawn 1928 ribbon & resonant speaker synth.
+use "east"
+
+track.select t=1
+let r = rack("ONDES MARTENOT")
+style(r, "east")
+let osc = oscillator(r, "RIBBON OSC", 1)
+let vib = lfo2(r, "VIB", 5.2, 0.009)
+let filt = ladder(r, "DIFFUSEUR")
+let env = adsr(r, "TOUCHE", 85, 480, 0.78)
+let vca = amp(r, "VCA")
+patch(vib.tri, osc.pitch)
+patch(osc.tri, filt.input)
+patch(env.out, filt.cv1)
+patch(filt.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1100)
+patch.value key="gain" value=0.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 60, l: 6, v: 98}, {s: 6, n: 63, l: 2, v: 104}, {s: 8, n: 67, l: 4, v: 110}, {s: 12, n: 62, l: 4, v: 96}]

@@ -1,0 +1,28 @@
+# SYNTHBOOK IV.16 — PPG WAVE (1981)
+# Digital wavefolder table scan fed into an analog 24dB ladder filter & envelope.
+# @icon studioWest
+# @title PPG Wave
+# @about Hand-drawn 1981 wavetable hybrid into analog ladder filter.
+use "west200"
+use "east"
+
+track.select t=1
+let r = rack("PPG WAVE")
+style(r, "east")
+let wt = complex259(r, "WAVETABLE")
+let scan = lfo2(r, "WAVE SCAN", 0.75, 0.45)
+let vcf = ladder(r, "ANALOG VCF")
+let env = adsr(r, "ENV", 18, 620, 0.48)
+let vca = amp(r, "VCA")
+set("wavetable.timbre", "b", 0.62)
+set("wavetable.fm", "b", 0.24)
+patch(scan.tri, wt.timbre)
+patch(wt.out, vcf.input)
+patch(env.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1100)
+patch.value key="gain" value=-3.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 55, l: 8, v: 98}, {s: 8, n: 60, l: 8, v: 102}]

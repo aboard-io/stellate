@@ -1,0 +1,12 @@
+# ORRERY GLACIER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-glacier.spl
+# @icon T_OSC
+# @title Orrery Glacier
+# @about Cold and slow, with a dark crack travelling through it.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY GLACIER"), {saw1: 1, saw2: 0, tri2: 1, freq2: 12, vol2: 0.8, cutoff: 1100, shape: 9, resonance: 0.35, follow: 0.6, env_cut: 0, spread: 0.4, wide: 0.9, env2_delay: 0, env2_attack: 0.8, env2_decay: 2, env2_sustain: 0.95, env2_release: 2.2, env3_delay: 0, env3_attack: 1.6, env3_decay: 2, env3_sustain: 1, env3_release: 2, lfo1_rate: 0.38, lfo2_rate: 0.17, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.9, lfo3_start: 1, lfo3_depth: 0, ramp1: 2.5}, [["lfo1", "cutoff", 0.26], ["lfo2", "cutoff", 0.12], ["lfo2", "lfo1_rate", 0.2], ["voice", "lfo1_rate", 0.1], ["env3", "lfo3_depth", 1], ["lfo3", "freq1", 0.05], ["lfo2", "pan", 0.5], ["ramp1", "resonance", 0.3], ["ramp1", "vol2", -0.35], ["key", "vol1", -0.5], ["wheel", "cutoff", 0.3]])
+patch.value key="gain" value=-12.70
+pattern.len value=64
+note.add notes=[{s: 0, n: 49, l: 31, v: 92}, {s: 0, n: 56, l: 31, v: 92}, {s: 0, n: 63, l: 31, v: 92}, {s: 0, n: 68, l: 31, v: 92}, {s: 32, n: 45, l: 31, v: 92}, {s: 32, n: 56, l: 31, v: 92}, {s: 32, n: 61, l: 31, v: 92}, {s: 32, n: 64, l: 31, v: 92}, {s: 32, n: 71, l: 31, v: 92}]

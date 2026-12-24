@@ -10,6 +10,7 @@
 #include "Dests.h"
 #include "AcousticModels.h"
 #include "SmartMix.h"
+#include "SmartListen.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -381,9 +382,9 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (wornFull()) return "FULL";
         return tableTape();
     } // (to save it: song.tapeTable.tape, the worn tape written)
-    if (cmd == "tableMap") { // (bins, from, to) -> the tape from one place to another (0..1: all of it), 5 bytes a part, base64: oxide left and right, roughness, dirt, level
+    if (cmd == "tableMap") { // (bins, from, to, video) -> the tape from one place to another (0..1: all of it), 5 bytes a part, base64: oxide left and right, roughness, dirt, level (remaining magnetism for video)
         std::vector<uint8_t> b(size_t(std::clamp(I(0, 512), 16, 4096)) * 5);
-        eng->tapeTable().map(int(b.size() / 5), b.data(), std::clamp(D(1, 0), -1., 2.), std::clamp(D(2, 1), -1., 2.));
+        eng->tapeTable().map(int(b.size() / 5), b.data(), std::clamp(D(1, 0), -1., 2.), std::clamp(D(2, 1), -1., 2.), I(3, 0) != 0);
         return base64Encode(b.data(), b.size());
     }
     if (cmd == "tableBark") { // (kind, points) -> the height of a bark round its log, 0..1, each side
@@ -558,6 +559,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "motionStop") { command({ C::MotionStop, a[0].isString() ? paramIndex(a[0].str()) : I(0, -1) }); return true; }
     if (cmd == "recordLane") return recordLane(I(0), I(1), a[2], a[3], a[4]);
+    if (cmd == "smartMixHeard") { // (opts: {song, ...}) -> {ops, report}: SMART MIX with ears (SmartListen.h). This engine
+        // plays the song to itself and is left holding it: for one of its own, never the one being listened to
+        const Json opts = a[0].isObject() ? a[0] : Json::object();
+        const Json d = migrateSong(opts["song"].isString() ? Json::parse(opts["song"].str()) : opts["song"]);
+        if (!d.isObject()) return Json();
+        return smart::smartMixHeard(*this, d, opts);
+    }
     if (cmd == "smartMix") { // (opts?) -> {ops, report}: SMART MIX, from the song's notes and its parts' roles (SmartMix.h); nothing rendered.
         // opts.song: a song other than the one playing (BUILD's, before the screen takes it): its ops are on that song
         const Json opts = a[0].isObject() ? a[0] : Json::object();

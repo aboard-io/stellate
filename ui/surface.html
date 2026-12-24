@@ -14,10 +14,13 @@
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   await Promise.all(['model.js', 'midi-io.js', 'web-backend.js', 'bridge.js'].map(load));
   const man = await (await fetch('os/packages.json')).json();
-  await Promise.all(man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'kit/icons.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'daw.js', 'surface-map.js', 'surface.js').map(load));
+  await Promise.all(man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'kit/icons.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'new-school.js', 'video-engine.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'daw.js', 'surface-map.js', 'surface.js').map(load));
   await window.S88App.ready();
-  await window.S88Surface.open();
-})().catch(e => { console.error(e); const l = document.querySelector('.loading'); if (l) l.textContent = 'The page did not load: ' + (e && e.message || e); });
+  await window.S88Surface.open(); sessionStorage.removeItem('s88again');
+})().catch(e => {
+  // (a file that did not come: the page is asked for once more, quietly, so everything runs in its order; then it says so)
+  try { if (/did not load|fetch/i.test(String(e && e.message)) && !sessionStorage.getItem('s88again')) { sessionStorage.setItem('s88again', '1'); location.reload(); return; } sessionStorage.removeItem('s88again'); } catch { /* (no storage: it says so at once) */ }
+  console.error(e); const l = document.querySelector('.loading'); if (l) l.textContent = 'The page did not load: ' + (e && e.message || e); });
 </script>
 </body>
 </html>

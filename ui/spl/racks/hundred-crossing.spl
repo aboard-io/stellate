@@ -1,0 +1,19 @@
+# SWITCHYARD, Crossing: one of ten short studies for the Hundred, a loop each for the tape decks of the RADIOPHONIC WORKSHOP.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/hundred-crossing.spl
+# @icon studioWest
+# @title Crossing
+# @about Falling from the top, dry as a click.
+use "hundred"
+
+track.select t=2
+let r = rack("HUNDRED CROSSING")
+style(r, "hundred")
+let c = hundred(r)
+played(r, c)
+study(r, c, {tempo: 120, base: 50, ratio: 2.5, wave: 14, mod: 76, attack: 4, decay: 170, random: 4, rows: [
+  [19, 15, 12, 17, 22, 14, 10, 7], [70, 33, 80, 0, 55, 85, 20, 53], [30, 80, 12, 63, 21, 92, 44, 10]]})
+
+play(r, 900)
+patch.value key="gain" value=12
+pattern.len value=16
+note.add notes=[{s: 0, n: 50, l: 16, v: 90}]
