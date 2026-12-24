@@ -46,6 +46,8 @@ const goBar = bar => { if (playing() && !U.loop) A.transport({ type: 'LOCATE', b
 /** a scene going round, from the next bar, or at once when stopped. Straight to the engine: what is launched is not an edit, so it is no step of undo */
 const goRound = i => { const on = playing(); M.start(); M.launchScene(i); from = on ? Math.floor(barNow()) + 1 : 0; if (!on) M.play(); if (M.transport) M.transport.mode = 'PATTERN'; A.followEngine(); return from; };
 const loopHere = () => { const i = E.sceneIndex(S(), S().sections[U.k].scene); if (i >= 0) goRound(i); };
+/** the chosen part goes round, or the song goes on */
+const goLoop = () => { U.loop = !U.loop; if (playing()) { if (U.loop) loopHere(); else A.transport('PLAY'); } paintBar(); };
 let from = 0; // (the bar a part going round began)
 let at = 0;
 const heard = (t, n, v = 95, ms = 260) => { M.start(); M.noteOn(t, n, v); setTimeout(() => M.noteOff(t, n), ms); };
@@ -57,7 +59,7 @@ const barEl = () => h('header', { class: 'bar' },
     choice('View', [['arrange', 'Arrange'], ['remix', 'Remix']], U.view, v => { U.view = v; if (v === 'remix') U.tab = 'moves'; else if (U.tab === 'moves') U.tab = 'sound'; U.shut = false; paint(); })),
   h('div', null, h('button', { type: 'button', class: 'pl-b', 'aria-label': 'Back to the start', onclick: () => { U.k = 0; goBar(0); paint(); } }, icon('back')),
     h('button', { type: 'button', class: 'pl-b play', 'data-k': 'play', 'aria-label': playing() ? 'Stop' : 'Play', 'aria-pressed': String(playing()), onclick: play, html: playing() ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>' : '<svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>' }),
-    U.view === 'arrange' && h('button', { type: 'button', class: 'pl-b', 'aria-label': 'Repeat this part', title: 'Repeat this part', 'aria-pressed': String(U.loop), onclick: () => { U.loop = !U.loop; if (playing()) { if (U.loop) loopHere(); else A.transport('PLAY'); } paintBar(); } }, icon('loop')),
+    U.view === 'arrange' && h('button', { type: 'button', class: 'pl-b', 'aria-label': 'Repeat this part', title: 'Repeat this part', 'aria-pressed': String(U.loop), onclick: goLoop }, icon('loop')),
     h('div', { class: 'lcd' }, h('span', { class: 'pos', 'aria-label': 'Bar and beat' }, '1.1'),
       h('button', { type: 'button', title: 'Tempo', onclick: e => tempoMenu(e.currentTarget) }, Math.round(S().bpm) + ' bpm'),
       h('button', { type: 'button', class: 'hide-s', title: 'Key and scale', onclick: e => keyMenu(e.currentTarget) }, M.NOTE_NAMES[S().key || 0] + ' ' + nice(S().scale).toLowerCase()))),
@@ -195,8 +197,10 @@ function drawer() {
     h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice('This sound', TABS, own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Menu for ' + nice(tr.name), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
     choice('Whole song', WHOLE, own ? '' : U.tab, go), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': U.shut ? 'Open the editor' : 'Close the editor', 'aria-expanded': String(!U.shut), onclick: () => { U.shut = !U.shut; paint(); } }, icon(U.shut ? 'up' : 'down'))), body);
   /** what is in it, once it has a size: every tab but Notes is modules on one grid (ui/daw-grid.js) */
-  e.fill = () => { if (U.shut) return; if (U.tab === 'notes') N.notes(body); else D.lay(body, ({ sound, effects, chords, mix, moves, video: X.videoMods })[U.tab]()); }; return e;
+  e.fill = () => { if (U.shut) return; if (U.tab === 'notes') N.notes(body); else D.lay(body, ({ sound, effects, chords, mix, moves, video: X.videoMods })[U.tab]().concat(plugged(U.tab))); }; return e;
 }
+/** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
+const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
 const card = (title, ...kids) => h('div', { class: 'card' }, title && h('h3', null, title), kids);
 const K = (label, path, o = {}) => { const now = deep(S(), path); return knob(Object.assign({ id: path.join('.'), k: path[path.length - 1], label, value: now ?? o.def ?? 0, max: 100, color: color(U.t), set: (v, id) => { set(path, label.toUpperCase())(v, id); if (o.hear) o.hear(); }, done: paint }, o)); };
 /** the send that goes to the first effect of a kind: its name says which */
@@ -373,9 +377,10 @@ async function openPage() {
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
-  U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
+  LENT = helpers(); U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-async function lend(host) { U.host = host; await openPage(); return { songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, GOOD, X, N, D, G, U }; }
-window.S88Daw = { open: openPage, lend, ui: U, paint, ready: false };
+const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, drawer, headEl, keep, K, knobs: sendKnobs, paramKnob, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, exportSong, sized, paint, GOOD, X, Z, N, D, G, U });
+async function lend(host) { U.host = host; await openPage(); return LENT; }
+window.S88Daw = { open: openPage, lend, plug, ui: U, paint, ready: false };
 })();

@@ -90,3 +90,19 @@ bottom left say what you are looking at, and the address keeps the place (`surfa
 What is drawn by hand rather than set (points of a drawn envelope, a cube's path, the cables of a rack),
 waves on a drum pad, and recording. The Studio has these. The idea of living things on one canvas, with F to walk up to one, is from
 [Tapestries](https://blog.archive.org/2026/10/29/weaving-tapestries/) at the Internet Archive.
+
+## To add a part
+
+Three places, from small to large. Use the smallest that holds it.
+
+1. **A module in the drawer.** `S88Daw.plug('mix', g => [module, …])` from a file in the list in `ui/surface.html`. The tabs are
+   `sound`, `effects`, `chords`, `mix`, `moves` (Perform) and `video`; the fields of a module are above `lay` in `ui/daw-grid.js`. Settings a
+   person needs less go in its `more`, which opens it sideways.
+2. **A room**, for an editor that wants the window: a line in `LIST` in `ui/rooms.js`, and a file that fills in
+   `S88Rooms.made[KEY]`. `g.enter('room:KEY')` opens it, Escape closes it, and its address is `#room:KEY/in`. `ui/room-remix.js` is
+   the smallest. A room works on the chosen sound (`g.U.t`) and part (`g.U.k`), and is painted again after each change.
+3. **A district or a card** on the plane: `ui/surface-map.js`.
+
+`g` is the page's helpers (`helpers()` in `ui/daw.js`): `act(command, args, merge)` for a change by its command, `edit(ops, label,
+merge)` where there is none, `K(label, path, options)` for a knob on any setting, `D.lay(body, modules)` for the module grid
+anywhere, `say`, `ask`, `nice`, `color`, `enter`, `browse`. Controls are `S88Plain` and `S88Controls` and nothing else.
