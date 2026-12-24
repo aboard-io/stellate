@@ -1,6 +1,166 @@
 {
-  "about": "What STELLATE 88's own files say. A kind here reads SPL without running it (spl.mjs).",
+  "about": "What Stellate 88 files say, read without running SPL.",
   "kinds": [
-    { "id": "genre", "name": "Genre", "ends": ["spl"], "path": "(^|/)genres/", "has": "let genre", "whole": true }
+    {
+      "id": "genre",
+      "name": "Genre",
+      "ends": ["spl"],
+      "path": "(^|/)genres/",
+      "has": "let genre",
+      "whole": true
+    },
+    {
+      "id": "song",
+      "name": "Song",
+      "path": "(^|/)ui/(spl/)?songs/(?!index\\.json$)",
+      "ends": ["spl", "json"],
+      "whole": true
+    },
+    {
+      "id": "score",
+      "name": "Score",
+      "path": "(^|/)spl/(scores|repertoire)/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "rack",
+      "name": "Rack",
+      "path": "(^|/)spl/racks/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "path": "(^|/)spl/studios/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "mangle",
+      "name": "Mangle",
+      "path": "(^|/)spl/mangles/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "clip-mangle",
+      "name": "Clip mangle",
+      "path": "(^|/)spl/clip-mangles/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "picture",
+      "name": "Picture",
+      "path": "(^|/)spl/pictures/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "voice",
+      "name": "Voice",
+      "path": "(^|/)spl/voices/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "lesson",
+      "name": "Lesson",
+      "path": "(^|/)spl/lessons/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "tutorial",
+      "name": "Tutorial",
+      "path": "(^|/)ui/tutorials/",
+      "ends": ["spl"],
+      "whole": true
+    },
+    {
+      "id": "instrument",
+      "name": "Instrument",
+      "path": "(^|/)spl/instruments/",
+      "ends": ["spl", "json"],
+      "whole": true
+    },
+    {
+      "id": "effect",
+      "name": "Effect",
+      "path": "(^|/)ui/(spl/effects/|micro/)",
+      "ends": ["spl", "json"],
+      "whole": true
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "path": "(^|/)spl/libraries/",
+      "ends": ["spl"]
+    },
+    {
+      "id": "preset",
+      "name": "Presets",
+      "path": "(^|/)ui/(spl/)?presets/(?!index\\.json$|heard\\.json$)",
+      "ends": ["json", "spl"],
+      "whole": true
+    },
+    {
+      "id": "products",
+      "name": "Products",
+      "path": "(^|/)products/",
+      "names": ["products.json"],
+      "whole": true
+    },
+    {
+      "id": "genre-table",
+      "name": "Genre guide",
+      "path": "(^|/)docs/",
+      "names": ["genres.tsv", "genre-seeds.tsv", "genre-effects.tsv"],
+      "whole": true
+    },
+    {
+      "id": "cast",
+      "name": "Cast",
+      "path": "(^|/)ui/",
+      "names": ["cast.json"],
+      "whole": true
+    },
+    {
+      "id": "manual",
+      "name": "Manual",
+      "path": "(^|/)ui/manual/",
+      "ends": ["json"],
+      "whole": true
+    },
+    {
+      "id": "loss",
+      "name": "Loss Studio",
+      "path": "(^|/)ui/loss/",
+      "ends": ["json"],
+      "whole": true
+    },
+    {
+      "id": "commands",
+      "name": "Command list",
+      "path": "(^|/)ui/spl/",
+      "names": ["commands.json"],
+      "whole": true
+    },
+    {
+      "id": "sounds",
+      "name": "Sound bank",
+      "path": "(^|/)ui/(cards/)?[^/]+$",
+      "names": ["samples.json", "tables.json", "archive.json", "gm.json"],
+      "whole": true
+    },
+    {
+      "id": "catalogue",
+      "name": "Catalogue",
+      "path": "(^|/)ui/(spl/)?(songs/|scores/|presets/|genres/|clips/|photos/)?[^/]+$",
+      "names": ["index.json", "genres.json", "library-index.json", "racks.json", "scripts.json"],
+      "whole": true
+    }
   ]
 }
