@@ -84,3 +84,10 @@ button, input { font: inherit; color: inherit }
 /* the browser has the map's key, to be read and not pressed */
 .key .kind { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
 .key .kind svg { width: 16px; height: 16px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: #1c1e21; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+
+/* A key that is longer than the page is moved with a finger, and fades where there is more */
+@media (max-width: 600px) {
+  .key:not(:has(.in)) { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent) }
+  .key::-webkit-scrollbar { display: none }
+  .key button { flex: none; white-space: nowrap }
+}

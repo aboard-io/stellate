@@ -176,7 +176,7 @@ function create(o) {
       // a media file shows what it is on its face, under its name, and that same picture grows with it as it opens
       const src = c.more[i] & 8 && depth > 0 && space.source.picture ? space.source.picture(id, c.rev) : '';
       if (src && un < al) { const p = Math.max(2 * U, Math.min(padOf(d.w), 8 * U)), hh = lab ? lab.lines.length * lab.size * 1.2 + (lab.sub ? 15 * U : 0) + p * 2 : p, w = d.w - 2 * p, hp = d.h - hh - p; if (w >= 28 * U && hp >= 14 * U) out.push({ op: 'image', x: d.x + p, y: d.y + hh, w, h: hp, a: al * (1 - A.underOf(op)), src, id: id + ' picture' }); }
-      if (op <= 0) { if (depth > 0 && lab && lab.lines.length) named(lab, d, head, inkOn(fill), al, id); return; }
+      if (op <= 0) { if (depth > 0 && lab && lab.lines.length) { named(lab, d, head, inkOn(fill), al, id); if (!src && kind !== 'record') rest(lab, d, head, inkOn(fill), al, id, c, i, kids, own, part ? '' : sized(c, i)); } return; }
       // the heading keeps to the top of the window while any of it is in sight, under those of what it is in, and leaves with it. What the eye is wholly inside is named by the bar over the map
       const big = Math.max(1, s.w / win.w, s.h / win.h), hy = Math.min(Math.max(d.y, head), d.y + d.h - Math.min(bar, 20 * U)), stuck = hy > d.y + 0.5, held = A.clamp((hy - d.y) / bar, 0, 1), P = padOf(d.w), sign = signOf(c, i), hx0 = Math.max(d.x, 0) + P, hx = hx0 + (sign ? 1.45 * Math.max(11 * U, hz + (hz / big - hz) * held) : 0), end = Math.min(win.w, d.x + d.w) - P, room = end - hx, show = depth > 0 && room > 18 * U && kind !== 'record', pin = show && stuck, mid = s.x < win.w / 2 && s.x + s.w > win.w / 2, folds = pin && mid ? A.clamp(deep - room1 - (depth - 1), 0, 1) : 0, hb = (bar + (Math.max(20 * U, bar / big) - bar) * held) * (1 - folds), hs = Math.max(11 * U, hz + (hz / big - hz) * held); /* (counted from where things are, and not from where the headings came to be, or the two would chase each other) */ if (depth > 0 && mid) deeper += A.clamp(((o.top || 0) + (depth - 1) * 20 * U - d.y) / bar, 0, 1); const trail = folds > 0.5 ? over + name + '  /  ' : '';
       // (when all but the last of a box has gone up under its heading, its heading is what is left of it: a heading in that would lie over the next line)
@@ -198,7 +198,7 @@ function create(o) {
       }
       if (sign) signAt(sign, hx0, y0 + (y1 - y0) * way, z, ink, al, id);
       out.push({ op: 'text', x: hx, y: y0 + (y1 - y0) * way, size: z, weight: op < 0.5 && lab ? lab.weight : 700, color: ink, a: al, text: t, most: room, id, role: 'heading' });
-      if (un <= 0.01 || t !== said) return; const nz = Math.max(11 * U, Math.min(below(hstep) * U, hs * 0.92)), kb = c.notes[i] === 'KB', many = !c.size[i] || part ? '' /* (inside a file a bare number says nothing: what there is to count is in its note, with its word) */ : kb ? c.size[i] >= 1000 ? (c.size[i] / 1024).toFixed(c.size[i] < 10240 ? 1 : 0) + ' MB' : c.size[i] + ' KB' : count(c.size[i]), mw = many ? wide(many, 500) * nz : 0, x1 = hx + wide(t, 700) * z + 10 * U; let to = end;
+      if (un <= 0.01 || t !== said) return; const nz = Math.max(11 * U, Math.min(below(hstep) * U, hs * 0.92)), kb = c.notes[i] === 'KB', many = part ? '' /* (inside a file a bare number says nothing: what there is to count is in its note, with its word) */ : sized(c, i), mw = many ? wide(many, 500) * nz : 0, x1 = hx + wide(t, 700) * z + 10 * U; let to = end;
       if (many && end - mw > x1 && d.x + d.w <= win.w) { out.push({ op: 'text', x: end - mw, y: y1, size: nz, weight: 500, color: ink, a: un * 0.7, text: many, most: mw, id, role: 'note' }); to = end - mw - 12 * U; }
       const note = [br && br.lost ? br.lost + ' too small to show' : '', kb ? '' : c.notes[i]].filter(Boolean).join('  '), m = note && to - x1 > 60 * U ? cut(note, nz, to - x1, 400) : ''; if (m.length > 9 || m && m === note) out.push({ op: 'text', x: x1, y: y1, size: nz, weight: 400, color: ink, a: un * 0.7, text: m, most: to - x1, id, role: 'note' });
     }
@@ -225,6 +225,39 @@ function create(o) {
       if (sw) signAt(l.sign, x - sw, y, l.size, color, a, id);
       l.lines.forEach((/** @type {string} */ t, /** @type {number} */ k) => out.push({ op: 'text', x, y: y + k * l.size * 1.2, size: l.size, weight: l.weight, color, a, text: t, most: d.w, id, role: 'face' }));
       if (l.sub) out.push({ op: 'text', x, y: y + l.lines.length * l.size * 1.2 + 1 * U, size: 11 * U, weight: 400, color, a: a * 0.75, text: l.sub, most: d.w, id, role: 'note' });
+    }
+    /** how much is in a thing, as its heading says it */
+    function sized(/** @type {any} */ c, /** @type {number} */ i) {
+      const n = c.size[i];
+      if (!n) return '';
+      if (c.notes[i] !== 'KB') return count(n);
+      return n >= 1000 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' MB' : n + ' KB';
+    }
+    /** A closed box with room to spare says more than its name: how much it is, where the heading will say it, and below what it is or what is in it */
+    function rest(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head, /** @type {string} */ color, /** @type {number} */ a, /** @type {string} */ id, /** @type {any} */ c, /** @type {number} */ i, /** @type {number[]} */ kids, /** @type {any} */ own, /** @type {string} */ many) {
+      if (l.per || l.sub || d.y < head || d.x < 0 || d.x + d.w > win.w) return;
+      const P = padOf(d.w), z = 11 * U, lh = 1.35 * z, y = top1(l, d, head), sign = l.sign ? 1.45 * l.size : 0;
+      const put = (/** @type {string} */ text, /** @type {number} */ x, /** @type {number} */ at, /** @type {number} */ most) => out.push({ op: 'text', x, y: at, size: z, weight: 400, color, a: a * 0.75, text, most, id, role: 'note' });
+      const mw = many ? wide(many, 400) * z : 0, first = sign + wide(l.lines[0], l.weight) * l.size;
+      if (many && P + first + 10 * U + mw + P <= d.w) put(many, d.x + d.w - P - mw, y, mw + 1);
+      const y0 = y + (l.lines.length - 1) * l.size * 1.2 + 0.3 * l.size + lh, down = Math.min(3, Math.floor((d.y + d.h - P - y0) / lh) + 1), W = d.w - 2 * P;
+      if (down < 1 || W < 60 * U) return;
+      const note = c.notes[i] === 'KB' ? '' : c.notes[i], said = note || kids.slice(0, 24).map(k => own.c.names[k]).filter(Boolean).join(', ');
+      if (!said || said === l.lines.join(' ')) return;
+      let left = said;
+      for (let n = 0; n < down && left; ++n) {
+        // (as many whole words as go in the line, and the last line says that there is more)
+        let line = left;
+        if (n < down - 1 && wide(line, 400) * z > W) {
+          const words1 = left.split(' ');
+          line = words1.shift() || '';
+          while (words1.length && wide(line + ' ' + words1[0], 400) * z <= W) line += ' ' + words1.shift();
+        }
+        const t = cut(line, z, W, 400);
+        if (!t || t.length < 3) return;
+        put(t, d.x + P, y0 + n * lh, W);
+        left = t === line ? left.slice(line.length).trim() : '';
+      }
     }
     /** a kind's sign, on the same line as its name: 1.1 of the letters' size */
     function signAt(/** @type {string} */ l, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {string} */ ink, /** @type {number} */ a, /** @type {string} */ id) { if (l.startsWith('part:')) { const p = PARTS[l.slice(5)]; out.push({ op: 'text', x, y, size: z * (p[0].length > 1 ? 0.8 : 1), weight: 700, color: lum(ground) < 0.3 ? mix(p[1], '#ffffff', 0.6) : p[1], a, text: p[0], most: z * 1.4, id, role: 'sign' }); return; } const src = o.icon && o.icon(l, ink); if (src) out.push({ op: 'image', x, y: y - z * 0.91, w: z * 1.1, h: z * 1.1, a, src, id: id + ' sign' }); }
