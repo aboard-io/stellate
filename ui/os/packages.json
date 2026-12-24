@@ -418,7 +418,8 @@
    "dir": "video",
    "about": "The VSE-88 video chip's interface: every call to the chip by name, in plain values, over a backend (its WebAssembly module here, a port's own elsewhere).",
    "exports": [
-    "S88Vse"
+    "S88Vse",
+    "S88PixShader"
    ],
    "uses": [
     "engine",
@@ -431,6 +432,7 @@
    ],
    "files": [
     "vse.js",
+    "pix-shader.js",
     "driver.js"
    ]
   },
