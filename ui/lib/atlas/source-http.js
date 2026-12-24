@@ -446,6 +446,19 @@ function create(urlOrOpts, more) {
     return getLiveJson(url, signal);
   }
 
+  /**
+   * Phone-first catch-up after sleeping/disconnecting: returns at most 50 missed items after `afterSeq`
+   * plus the count of remaining skipped items (`more`) and the latest `seq`.
+   * @param {number} afterSeq @param {number} [limit] @param {AbortSignal} [signal]
+   * @returns {Promise<{ seq: number, items: Array<{ seq: number, type: string, data: any, at: number }>, more: number, total: number }>}
+   */
+  async function missed(afterSeq, limit = 50, signal) {
+    if ((await resolveMode(signal)) === 'static') return { seq: 0, items: [], more: 0, total: 0 };
+    const a = Math.max(0, Math.floor(Number(afterSeq) || 0));
+    const cap = Math.max(1, Math.min(50, Math.floor(Number(limit) || 50)));
+    return getLiveJson(`${base}/missed?after=${a}&limit=${cap}`, signal);
+  }
+
   /** @param {Partial<Doing> & { file?: string, command?: string }} doing @param {AbortSignal} [signal] */
   function sendDoing(doing, signal) {
     return sendJson(base + '/doing', 'POST', doing, signal);
@@ -492,34 +505,54 @@ function create(urlOrOpts, more) {
   }
 
   /**
-   * Subscribe to the unified /atlas/live SSE stream (hello, doing, presence, note, people, proposal, review, changed, live).
+   * Subscribe to the unified /atlas/live SSE stream (hello, missed, doing, presence, note, people, proposal, review, changed, live).
+   * Tracks the last sequence number so a phone waking from sleep reconnects with ?after=<seq> / Last-Event-ID
+   * and receives at most 50 missed items plus the remaining count.
    * @param {Record<string, (data: any) => void>} handlers
+   * @param {{ after?: number, retryMs?: number }} [watchOpts]
    */
-  function watchLive(handlers) {
+  function watchLive(handlers, watchOpts) {
     if (mode === 'static') return () => {};
     const h = handlers || {};
+    const retryMs = watchOpts && watchOpts.retryMs != null ? watchOpts.retryMs : 500;
+    let lastSeq = watchOpts && Number.isFinite(watchOpts.after) ? Math.max(0, Math.floor(/** @type {number} */ (watchOpts.after))) : 0;
     let stopped = false;
     /** @type {any} */ let es = null;
     /** @type {AbortController | null} */ let ac = null;
     /** @type {any} */ let retryTimer = null;
-    const events = ['hello', 'doing', 'presence', 'note', 'people', 'proposal', 'review', 'changed', 'live'];
+    const events = ['hello', 'missed', 'doing', 'presence', 'note', 'people', 'proposal', 'review', 'changed', 'live'];
 
-    const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData) => {
+    const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData, /** @type {string} */ evId) => {
       if (stopped || !rawData) return;
-      const fn = h[evType];
-      if (typeof fn !== 'function') return;
+      if (evId) {
+        const n = parseInt(evId, 10);
+        if (Number.isFinite(n) && n > lastSeq) lastSeq = n;
+      }
       try {
         const data = JSON.parse(rawData);
-        fn(evType === 'changed' && Array.isArray(data.ids) ? data.ids : data);
+        if ((evType === 'hello' || evType === 'missed') && data && Number.isFinite(data.seq) && data.seq > lastSeq) {
+          lastSeq = data.seq;
+        }
+        const fn = h[evType];
+        if (typeof fn === 'function') fn(evType === 'changed' && Array.isArray(data.ids) ? data.ids : data);
       } catch { /* ignore malformed event */ }
+    };
+
+    const liveUrl = () => {
+      const qs = [];
+      if (lastSeq > 0) qs.push('after=' + lastSeq);
+      if (authToken && ES) qs.push('token=' + encodeURIComponent(authToken));
+      return qs.length ? `${base}/live?${qs.join('&')}` : `${base}/live`;
     };
 
     const startFetchStream = () => {
       if (stopped) return;
       ac = new AbortController();
-      doFetch(base + '/live', {
+      const hdrs = authHeaders({ Accept: 'text/event-stream' });
+      if (lastSeq > 0) hdrs['Last-Event-ID'] = String(lastSeq);
+      doFetch(liveUrl(), {
         signal: ac.signal,
-        headers: authHeaders({ Accept: 'text/event-stream' }),
+        headers: hdrs,
       }).then(async res => {
         if (stopped || !res.ok || !res.body) return;
         const reader = res.body.getReader();
@@ -533,26 +566,26 @@ function create(urlOrOpts, more) {
           while ((sep = buf.indexOf('\n\n')) >= 0) {
             const block = buf.slice(0, sep);
             buf = buf.slice(sep + 2);
-            let evType = 'message', dataLines = [];
+            let evType = 'message', evId = '', dataLines = [];
             for (const line of block.split('\n')) {
               if (line.startsWith('event:')) evType = line.slice(6).trim();
+              else if (line.startsWith('id:')) evId = line.slice(3).trim();
               else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
             }
-            if (dataLines.length) dispatch(evType, dataLines.join('\n'));
+            if (dataLines.length) dispatch(evType, dataLines.join('\n'), evId);
           }
         }
       }).catch(() => {}).finally(() => {
-        if (!stopped) retryTimer = setTimeout(startFetchStream, 500);
+        if (!stopped) retryTimer = setTimeout(startFetchStream, retryMs);
       });
     };
 
     const connect = () => {
       if (stopped) return;
       if (ES) {
-        const esUrl = authToken ? `${base}/live?token=${encodeURIComponent(authToken)}` : `${base}/live`;
-        es = new ES(esUrl);
+        es = new ES(liveUrl());
         for (const ev of events) {
-          es.addEventListener(ev, (/** @type {any} */ e) => dispatch(ev, e.data));
+          es.addEventListener(ev, (/** @type {any} */ e) => dispatch(ev, e.data, e.lastEventId || ''));
         }
       } else {
         startFetchStream();
@@ -573,7 +606,7 @@ function create(urlOrOpts, more) {
 
   const source = {
     root: rootId, chunk, content, search, path: pathOf, watch,
-    people, notes, news, sendDoing, sendPresence, sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson, watchLive,
+    people, notes, news, missed, sendDoing, sendPresence, sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson, watchLive,
   };
   /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
   const turned = (/** @type {{ turn: string, tall: boolean }} */ how) => {

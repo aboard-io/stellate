@@ -265,8 +265,8 @@ export function createAtlas(opts = {}) {
           'Content-Length': body.length,
           Connection: 'close',
         });
-        res.end(body);
-        req.resume();
+        req.pause();
+        res.end(body, () => { try { req.destroy(); } catch {} });
         return;
       }
       const chunks = [];
@@ -306,7 +306,7 @@ export function createAtlas(opts = {}) {
       for (const ev of rawEvents.slice(0, MAX_LIVE_EVENTS)) {
         if (!ev || typeof ev !== 'object') continue;
         const id = index.resolveLiveId(ev);
-        if (!id) continue;
+        if (!id || !index.nodes.has(id)) continue;
         const rawHeat = Number(ev.heat);
         const heat = Number.isFinite(rawHeat) ? Math.max(0, Math.min(1, rawHeat)) : 1;
         const what = typeof ev.what === 'string' ? ev.what.slice(0, 120) : '';
@@ -491,24 +491,25 @@ export function atlas(req, res) {
 }
 
 /**
- * Start a standalone localhost-only HTTP server on 127.0.0.1.
- * @param {{ port?: number, root?: string, index?: ReturnType<typeof buildIndex>, watch?: boolean, debounceMs?: number }} [opts]
+ * Start a standalone HTTP server, binding strictly to 127.0.0.1 unless `opts.host` is explicitly set.
+ * @param {{ port?: number, host?: string, root?: string, index?: ReturnType<typeof buildIndex>, watch?: boolean, debounceMs?: number }} [opts]
  */
 export function startServer(opts = {}) {
   const wantPort = opts.port !== undefined ? opts.port : DEFAULT_PORT;
+  const bindHost = opts.host || HOST;
   const inst = createAtlas(opts);
   const server = http.createServer((req, res) => { inst.atlas(req, res); });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(wantPort, HOST, () => {
+    server.listen(wantPort, bindHost, () => {
       server.off('error', reject);
       const addr = server.address();
       const port = typeof addr === 'object' && addr ? addr.port : wantPort;
       resolve({
         server,
-        host: HOST,
+        host: bindHost,
         port,
-        url: `http://${HOST}:${port}/atlas`,
+        url: `http://${bindHost}:${port}/atlas`,
         atlas: inst.atlas,
         index: inst.index,
         live: inst.live,

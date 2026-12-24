@@ -1,8 +1,8 @@
 // Live collaboration, agent activity, presence, worktrees, notes, reviews, and permissions
-// for the STELLATE 88 system atlas (docs/ZUI.md §9, ui/lib/atlas/index.d.ts).
+// for the STELLATE 88 system atlas (docs/ZUI.md §9 & §13, ui/lib/atlas/index.d.ts).
 // Pure Node built-ins only; in-memory state backed by an append-only JSONL log under .atlas/.
 // Presence is strictly ephemeral and never written to disk.
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -23,12 +23,15 @@ export const PRESENCE_FLUSH_MS = 100;
 const PRESENCE_TTL_MS = 60_000;
 const RECENT_WORKTREE_MS = 10 * 60_000;
 const MAX_NEWS = 2000;
+const MAX_EVENT_LOG = 2000;
+export const MAX_MISSED_ITEMS = 50;
 const MAX_PEOPLE = 500;
 const MAX_NOTES = 5000;
 const MAX_PROPOSALS = 2000;
 const MAX_REVIEWS = 5000;
 const MAX_SSE_CLIENTS = 256;
 const MAX_RATE_BUCKETS = 2048;
+export const DEFAULT_WORKTREE_POLL_MS = 15_000;
 
 const LOCALHOST_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -479,6 +482,8 @@ export function createLive(opts) {
   const leftPresence = new Set();
   /** @type {Map<string, any>} */
   const notesMap = new Map();
+  /** @type {Map<string, string[]>} */
+  const noteAncestors = new Map();
   /** @type {Map<string, any>} */
   const proposalsMap = new Map();
   /** @type {Map<string, number>} */
@@ -491,8 +496,15 @@ export function createLive(opts) {
   const sseClients = new Set();
   /** @type {Map<string, Set<string>>} */
   const connToWho = new Map();
+  /** @type {Array<{ seq: number, type: string, data: any, at: number }>} */
+  const eventLog = [];
+  /** @type {Map<string, fs.FSWatcher>} */
+  const wtWatchers = new Map();
+  /** @type {Set<string>} */
+  const dirtyWorktrees = new Set();
 
   let seqCounter = 0;
+  let eventSeq = 0;
   let lastPresenceFlushAt = -Infinity;
   let presenceTimer = null;
   let worktreeTimer = null;
@@ -736,8 +748,16 @@ export function createLive(opts) {
   // ------------------------------------------------------------------ SSE broadcasting
 
   function broadcast(eventName, payload) {
+    // Track monotonic sequence numbers for non-presence events so sleeping phones can catch up cleanly.
+    let idLine = '';
+    if (eventName !== 'presence' && eventName !== 'hello' && eventName !== 'missed') {
+      const seq = ++eventSeq;
+      eventLog.push({ seq, type: eventName, data: payload, at: now() });
+      if (eventLog.length > MAX_EVENT_LOG) eventLog.splice(0, eventLog.length - MAX_EVENT_LOG);
+      idLine = `id: ${seq}\n`;
+    }
     if (!sseClients.size) return 0;
-    const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+    const msg = `${idLine}event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
     const bytes = Buffer.byteLength(msg, 'utf8');
     for (const client of sseClients) {
       const res = client.res;
@@ -754,6 +774,29 @@ export function createLive(opts) {
       }
     }
     return bytes;
+  }
+
+  /**
+   * Phone-first catch-up: return at most 50 missed events after `afterSeq`, plus the exact count
+   * of any remaining skipped events (`more`) and the current `seq`.
+   */
+  function missed(afterSeq = 0, limit = MAX_MISSED_ITEMS, filterType = '') {
+    const after = Number.isFinite(Number(afterSeq)) ? Math.max(0, Math.floor(Number(afterSeq))) : 0;
+    const cap = Math.max(1, Math.min(MAX_MISSED_ITEMS, Number.isFinite(Number(limit)) ? Math.floor(Number(limit)) : MAX_MISSED_ITEMS));
+    if (after >= eventSeq) {
+      return { seq: eventSeq, items: [], more: 0, total: 0 };
+    }
+    const matching = [];
+    for (let i = 0; i < eventLog.length; ++i) {
+      const ev = eventLog[i];
+      if (ev.seq <= after) continue;
+      if (filterType && ev.type !== filterType) continue;
+      matching.push(ev);
+    }
+    const total = filterType ? matching.length : Math.max(matching.length, eventSeq - after);
+    const items = matching.length > cap ? matching.slice(matching.length - cap) : matching;
+    const more = Math.max(0, total - items.length);
+    return { seq: eventSeq, items, more, total };
   }
 
   function detachClient(client) {
@@ -890,15 +933,36 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ doing & news coalescing
 
+  /** Verify a relative file string stays strictly inside the repository (never reads or names outside). */
+  function isSafeRepoFile(rawFile) {
+    if (typeof rawFile !== 'string' || !rawFile || rawFile.length > 512) return '';
+    if (/[\x00-\x1f\x7f\\]/.test(rawFile)) return '';
+    if (path.isAbsolute(rawFile) || /^[a-zA-Z]:/.test(rawFile)) return '';
+    const parts = rawFile.replace(/^\.\/+/, '').split('/');
+    if (!parts.length || parts.some(p => !p || p === '.' || p === '..')) return '';
+    const clean = parts.join('/');
+    if (!isSafeId(clean)) return '';
+    const realRoot = index.realRoot || index.root;
+    const resolved = path.resolve(realRoot, clean);
+    if (resolved !== realRoot && !resolved.startsWith(realRoot + path.sep)) return '';
+    try {
+      const real = fs.realpathSync(resolved);
+      if (real !== realRoot && !real.startsWith(realRoot + path.sep)) return '';
+    } catch {
+      return '';
+    }
+    return clean;
+  }
+
   /** Resolve a target id from explicit id, relative file path, or command name, verifying existence. */
   function resolveExistingNodeId(input) {
     if (!input || typeof input !== 'object') return '';
     if (typeof input.id === 'string' && isSafeId(input.id) && index.nodes.has(input.id)) {
       return input.id;
     }
-    if (typeof input.file === 'string' && input.file.length <= 512) {
-      const clean = input.file.replace(/^\/+/, '').split(path.sep).join('/');
-      if (isSafeId(clean)) {
+    if (typeof input.file === 'string') {
+      const clean = isSafeRepoFile(input.file);
+      if (clean) {
         const fid = 'f:' + clean;
         if (index.nodes.has(fid)) return fid;
       }
@@ -1207,6 +1271,7 @@ export function createLive(opts) {
     if (changeIds && changeIds.length) note.change_ids = changeIds;
 
     notesMap.set(id, note);
+    recordAncestors(id, on);
     appendLog({ t: 'note', note });
     const mentions = resolveMentions(text);
     broadcast('note', { action: 'add', note, ...(mentions.length ? { mentions } : {}) });
@@ -1363,12 +1428,31 @@ export function createLive(opts) {
     return out;
   }
 
-  function findSurvivingParent(nodeId) {
+  function recordAncestors(noteId, nodeId) {
+    const chain = [];
+    let cur = index.nodes.get(nodeId);
+    let guard = 0;
+    while (cur && cur.parent && ++guard <= 64) {
+      cur = cur.parent;
+      if (!cur.isGroup) chain.push(cur.id);
+    }
+    if (chain.length) noteAncestors.set(noteId, chain);
+  }
+
+  function findSurvivingParent(nodeId, noteId = '') {
     const existing = index.nodes.get(nodeId);
     if (existing && existing.parent) {
       let p = existing.parent;
       while (p && p.isGroup && p.parent) p = p.parent;
       if (p && index.nodes.has(p.id)) return p.id;
+    }
+    if (noteId) {
+      const saved = noteAncestors.get(noteId);
+      if (saved) {
+        for (const ancId of saved) {
+          if (index.nodes.has(ancId)) return ancId;
+        }
+      }
     }
     // Derive enclosing target structurally when the node was already removed from index.nodes.
     if (nodeId.startsWith('s:')) {
@@ -1376,7 +1460,7 @@ export function createLive(opts) {
       if (hash > 2) {
         const fid = 'f:' + nodeId.slice(2, hash);
         if (index.nodes.has(fid)) return fid;
-        return findSurvivingParent(fid);
+        return findSurvivingParent(fid, noteId);
       }
     }
     if (nodeId.startsWith('f:')) {
@@ -1384,7 +1468,7 @@ export function createLive(opts) {
       const dir = path.posix.dirname(rel);
       if (dir && dir !== '.') {
         for (const n of index.nodes.values()) {
-          if (n.kind === 'folder' && !n.isGroup && n.id.endsWith('/' + dir)) return n.id;
+          if ((n.kind === 'folder' || n.kind === 'role') && !n.isGroup && n.id.endsWith('/' + dir)) return n.id;
         }
       }
     }
@@ -1463,9 +1547,10 @@ export function createLive(opts) {
           } else {
             // Symbol disappeared: move note to its enclosing file (or surviving parent) with moved_from.
             const prev = note.on;
-            const dest = index.nodes.has(fileId) ? fileId : findSurvivingParent(prev);
+            const dest = index.nodes.has(fileId) ? fileId : findSurvivingParent(prev, note.id);
             note.moved_from = prev;
             note.on = dest;
+            recordAncestors(note.id, dest);
             patch.moved_from = prev;
             patch.on = dest;
             if (note.quote && text !== null && dest === fileId) {
@@ -1480,9 +1565,10 @@ export function createLive(opts) {
       } else if (note.on === fileId) {
         if (!index.nodes.has(fileId)) {
           const prev = note.on;
-          const dest = findSurvivingParent(prev);
+          const dest = findSurvivingParent(prev, note.id);
           note.moved_from = prev;
           note.on = dest;
+          recordAncestors(note.id, dest);
           patch.moved_from = prev;
           patch.on = dest;
         } else if (note.quote && text !== null) {
@@ -1507,14 +1593,15 @@ export function createLive(opts) {
 
   /** Move any notes hanging on a removed node to its surviving container with moved_from. */
   function onNodeRemoved(nodeId) {
-    const dest = findSurvivingParent(nodeId);
     const moved = [];
     for (const note of notesMap.values()) {
       if (note.deleted_at) continue;
       if (note.on === nodeId || (nodeId.startsWith('f:') && note.on.startsWith('s:' + nodeId.slice(2) + '#'))) {
         const prev = note.on;
+        const dest = findSurvivingParent(nodeId, note.id);
         note.moved_from = prev;
         note.on = dest;
+        recordAncestors(note.id, dest);
         appendLog({ t: 'note.patch', id: note.id, patch: { moved_from: prev, on: dest } });
         broadcast('note', { action: 'reanchor', note });
         moved.push(note);
@@ -1565,11 +1652,23 @@ export function createLive(opts) {
     return index.rootId || 'system';
   }
 
+  function ensureWorktreeWatch(wtPath) {
+    if (!opts.watchWorktrees || closed || wtWatchers.has(wtPath)) return;
+    try {
+      const w = fs.watch(wtPath, { recursive: true }, () => {
+        dirtyWorktrees.add(wtPath);
+      });
+      w.on('error', () => {});
+      wtWatchers.set(wtPath, w);
+    } catch { /* recursive fs.watch unavailable; periodic poll still covers it */ }
+  }
+
   /**
    * Poll git worktrees once: inspects branch list, diff --numstat, file mtimes, and (only on change)
    * diff -U0 hunk line ranges. Never reads or transmits file contents.
+   * When `onlyDirty` is true and a worktree is watched without changes, skips git subprocesses completely.
    */
-  async function pollWorktrees() {
+  async function pollWorktrees(pollOpts = {}) {
     if (closed || worktreePolling) return worktrees();
     worktreePolling = true;
     try {
@@ -1588,6 +1687,12 @@ export function createLive(opts) {
       for (const wt of wts) {
         if (closed) break;
         seenPaths.add(wt.path);
+        ensureWorktreeWatch(wt.path);
+        const prev = worktreeCache.get(wt.path);
+        if (pollOpts.onlyDirty && prev && wtWatchers.has(wt.path) && !dirtyWorktrees.has(wt.path)) {
+          continue;
+        }
+        dirtyWorktrees.delete(wt.path);
         const branch = wt.branch || path.basename(wt.path) || (wt.head ? wt.head.slice(0, 7) : 'detached');
         const isMain = branch === mainBranch;
         const baseRef = isMain ? 'HEAD' : mainBranch;
@@ -1600,7 +1705,6 @@ export function createLive(opts) {
           try { numOut = await execGit(['diff', '--numstat', 'HEAD'], wt.path); } catch { continue; }
         }
 
-        const prev = worktreeCache.get(wt.path);
         const numMap = parseNumstat(numOut);
 
         // Stat only the changed files (never read file bytes) to detect recent edits and mtime advances.
@@ -1682,7 +1786,11 @@ export function createLive(opts) {
       }
 
       for (const oldPath of [...worktreeCache.keys()]) {
-        if (!seenPaths.has(oldPath)) worktreeCache.delete(oldPath);
+        if (!seenPaths.has(oldPath)) {
+          worktreeCache.delete(oldPath);
+          const w = wtWatchers.get(oldPath);
+          if (w) { try { w.close(); } catch {} wtWatchers.delete(oldPath); }
+        }
       }
       return worktrees();
     } finally {
@@ -1710,13 +1818,16 @@ export function createLive(opts) {
   }
 
   if (opts.watchWorktrees) {
-    const pollMs = Math.max(1000, opts.worktreePollMs ?? 8000);
+    const pollMs = Math.max(1000, opts.worktreePollMs ?? DEFAULT_WORKTREE_POLL_MS);
+    let sweepTick = 0;
     // Delay first automatic poll slightly so short-lived test servers shut down cleanly.
     worktreeTimer = setTimeout(() => {
       if (closed) return;
       pollWorktrees().catch(() => {});
       worktreeTimer = setInterval(() => {
-        if (!closed) pollWorktrees().catch(() => {});
+        if (closed) return;
+        // Fast dirty-only poll on most ticks, full reconciliation every 4th tick (~60 s).
+        pollWorktrees({ onlyDirty: (++sweepTick % 4) !== 0 }).catch(() => {});
       }, pollMs);
       worktreeTimer.unref();
     }, 250);
@@ -1725,31 +1836,14 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ HTTP route handling
 
+  let lastRejectedBytesRead = 0;
+
   function readJsonBody(req, res, cancelled, corsHeaders) {
     return new Promise(resolve => {
-      const cl = parseInt(req.headers['content-length'] || '0', 10);
-      if (cl > MAX_HTTP_BYTES) {
+      const rejectTooBig = (bytesReadSoFar) => {
+        lastRejectedBytesRead = bytesReadSoFar;
         const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
-        res.writeHead(413, {
-          ...corsHeaders(req),
-          'Content-Type': 'application/json; charset=utf-8',
-          'X-Content-Type-Options': 'nosniff',
-          'Content-Length': body.length,
-          Connection: 'close',
-        });
-        res.end(body);
-        req.resume();
-        return resolve({ done: true });
-      }
-      const chunks = [];
-      let total = 0;
-      let finished = false;
-      const done = val => { if (!finished) { finished = true; resolve(val); } };
-      req.on('data', part => {
-        if (finished || cancelled.aborted) return;
-        total += part.length;
-        if (total > MAX_HTTP_BYTES) {
-          const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
+        if (!res.destroyed && !res.writableEnded) {
           res.writeHead(413, {
             ...corsHeaders(req),
             'Content-Type': 'application/json; charset=utf-8',
@@ -1757,11 +1851,37 @@ export function createLive(opts) {
             'Content-Length': body.length,
             Connection: 'close',
           });
-          res.end(body, () => { req.destroy(); });
+          res.end(body, () => {
+            try { req.destroy(); } catch { /* ignore */ }
+          });
+        } else {
+          try { req.destroy(); } catch { /* ignore */ }
+        }
+      };
+
+      const cl = parseInt(req.headers['content-length'] || '0', 10);
+      if (cl > MAX_HTTP_BYTES) {
+        // Refuse BEFORE reading the body at all.
+        req.pause();
+        rejectTooBig(0);
+        return resolve({ done: true });
+      }
+      const chunks = [];
+      let total = 0;
+      let finished = false;
+      const done = val => { if (!finished) { finished = true; resolve(val); } };
+      const onData = part => {
+        if (finished || cancelled.aborted) return;
+        total += part.length;
+        if (total > MAX_HTTP_BYTES) {
+          req.off('data', onData);
+          req.pause();
+          rejectTooBig(total);
           return done({ done: true });
         }
         chunks.push(part);
-      });
+      };
+      req.on('data', onData);
       req.on('end', () => {
         if (finished || cancelled.aborted) return done({ done: true });
         const str = Buffer.concat(chunks).toString('utf8');
@@ -1781,7 +1901,7 @@ export function createLive(opts) {
   }
 
   function replyJson(req, res, status, obj, corsHeaders) {
-    if (req.destroyed || res.destroyed || res.writableEnded) return;
+    if (res.destroyed || res.writableEnded) return;
     const body = Buffer.from(JSON.stringify(obj), 'utf8');
     res.writeHead(status, {
       ...corsHeaders(req),
@@ -1802,6 +1922,7 @@ export function createLive(opts) {
       || pathname === '/atlas/people'
       || pathname.startsWith('/atlas/people/')
       || pathname === '/atlas/news'
+      || pathname === '/atlas/missed'
       || pathname === '/atlas/proposals'
       || pathname === '/atlas/reviews'
       || pathname === '/atlas/worktrees') return true;
@@ -1829,9 +1950,19 @@ export function createLive(opts) {
         'X-Accel-Buffering': 'no',
       });
       attachSse(res, actor, url.searchParams.get('conn') || undefined);
-      const hello = `event: hello\ndata: ${JSON.stringify({ who: actor.id, role: actor.role, people: people(), presence: presence() })}\n\n`;
+      const hello = `id: ${eventSeq}\nevent: hello\ndata: ${JSON.stringify({ seq: eventSeq, who: actor.id, role: actor.role, people: people(), presence: presence() })}\n\n`;
       res.write(hello);
       sseBytesSent += Buffer.byteLength(hello, 'utf8');
+      // Phone-first reconnect: if the client sends Last-Event-ID or ?after=<seq>, send at most 50 missed items + rest count.
+      const rawAfter = url.searchParams.get('after') ?? req.headers['last-event-id'];
+      if (rawAfter !== undefined && rawAfter !== null && String(rawAfter).trim() !== '') {
+        const catchup = missed(Number(rawAfter), MAX_MISSED_ITEMS);
+        if (catchup.items.length || catchup.more > 0) {
+          const msg = `id: ${catchup.seq}\nevent: missed\ndata: ${JSON.stringify(catchup)}\n\n`;
+          res.write(msg);
+          sseBytesSent += Buffer.byteLength(msg, 'utf8');
+        }
+      }
       return;
     }
 
@@ -1843,7 +1974,18 @@ export function createLive(opts) {
         const inc = url.searchParams.get('deleted') === '1';
         return replyJson(req, res, 200, notes(on, { includeDeleted: inc }), corsHeaders);
       }
+      if (pathname === '/atlas/missed') {
+        const rawAfter = url.searchParams.get('after') ?? req.headers['last-event-id'] ?? '0';
+        const limit = url.searchParams.get('limit');
+        const type = url.searchParams.get('type') || '';
+        return replyJson(req, res, 200, missed(Number(rawAfter), limit ? Number(limit) : MAX_MISSED_ITEMS, type), corsHeaders);
+      }
       if (pathname === '/atlas/news') {
+        const rawAfter = url.searchParams.get('after');
+        if (rawAfter !== null && rawAfter !== '') {
+          const limit = url.searchParams.get('limit');
+          return replyJson(req, res, 200, missed(Number(rawAfter), limit ? Number(limit) : MAX_MISSED_ITEMS, 'doing'), corsHeaders);
+        }
         const since = url.searchParams.get('since');
         return replyJson(req, res, 200, news(since !== null ? Number(since) : undefined), corsHeaders);
       }
@@ -2000,8 +2142,11 @@ export function createLive(opts) {
       reviews: reviewsMap.size,
       rateBuckets: rateBuckets.size,
       worktrees: worktreeCache.size,
+      wtWatchers: wtWatchers.size,
+      eventSeq,
       sseBytesSent,
       presenceFlushes,
+      lastRejectedBytesRead,
     };
   }
 
@@ -2011,6 +2156,9 @@ export function createLive(opts) {
     clearInterval(keepalive);
     if (presenceTimer) { clearTimeout(presenceTimer); presenceTimer = null; }
     if (worktreeTimer) { clearTimeout(worktreeTimer); clearInterval(worktreeTimer); worktreeTimer = null; }
+    for (const w of wtWatchers.values()) { try { w.close(); } catch { /* ignore */ } }
+    wtWatchers.clear();
+    dirtyWorktrees.clear();
     for (const client of [...sseClients]) {
       try { client.res.end(); } catch { /* ignore */ }
       detachClient(client);
@@ -2032,6 +2180,8 @@ export function createLive(opts) {
     people,
     recordDoing,
     news,
+    missed,
+    get seq() { return eventSeq; },
     setPresence,
     clearPresence,
     flushPresence,

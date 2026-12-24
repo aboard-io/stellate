@@ -5,7 +5,7 @@
 //   <hook-json> | node tools/atlas/say.mjs --hook
 // Uses raw node:net instead of node:http to save ~20 ms of startup latency so it always stays
 // well under 60 ms, exits 0 always, and is silent when no server is running.
-// GPL-3.0-or-later
+// MIT
 import net from 'node:net';
 import path from 'node:path';
 
@@ -20,19 +20,19 @@ function defaultBaseUrl() {
   return `http://127.0.0.1:${port}/atlas`;
 }
 
-/** Normalize a file path or atlas node id into { id?, file? }. */
+/** Normalize a file path or atlas node id into { id?, file? }. Never names a path outside cwd. */
 export function resolveTarget(rawTarget, cwd = process.cwd()) {
   if (typeof rawTarget !== 'string' || !rawTarget.trim()) return { id: 'system' };
   const s = rawTarget.trim();
-  if (s === 'system' || /^(?:f|d|p|s|g):/.test(s)) return { id: s };
-  let rel = s;
-  if (path.isAbsolute(s)) {
-    rel = path.relative(cwd, s);
-    // Reject paths outside the repository working directory.
-    if (rel.startsWith('..') || path.isAbsolute(rel)) return { id: 'system' };
-  }
-  const clean = rel.replace(/^\.\/+/, '').split(path.sep).join('/');
-  if (!clean || clean === '.') return { id: 'system' };
+  if (/[\x00-\x1f\x7f]/.test(s)) return { id: 'system' };
+  if (s === 'system' || /^(?:f|d|p|s|g|r):/.test(s)) return { id: s };
+  const normInput = s.replace(/\\/g, '/');
+  const resolved = path.resolve(cwd, normInput);
+  const rel = path.relative(cwd, resolved);
+  // Reject any absolute or relative path that escapes the repository working directory.
+  if (!rel || rel === '.' || rel.startsWith('..') || path.isAbsolute(rel)) return { id: 'system' };
+  const clean = rel.split(path.sep).join('/');
+  if (clean.split('/').some(seg => seg === '..')) return { id: 'system' };
   return { file: clean };
 }
 
