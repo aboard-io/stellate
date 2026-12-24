@@ -17,7 +17,6 @@ Not on the new page yet:
 
 | Where | What |
 | --- | --- |
-| Effects | The measured picture of what an effect does to a test sound, with handles to drag ([PICTURES.md](PICTURES.md)) |
 | Voices | The words a singer sings are set by the command `track.lyric` or a script. No field shows them |
 | Pictures | A picture's script cannot be read or changed from the library |
 | NEURON | The figure-of-eight orbits, **Make cube**, and zones that learn from a key or pass notes through |

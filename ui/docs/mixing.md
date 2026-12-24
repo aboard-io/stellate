@@ -34,7 +34,7 @@ The tab has these boxes, and it scrolls to the side:
 - A strip for each track holds its level, its place, **EQ**, **Gate**, **Comp**, **M** and **S**. A click on the name of the track opens its effects.
 - **Where it goes** shows which tracks play into a group.
 - A strip for each group has the same controls.
-- A box for each of the three shared effects holds its knobs.
+- A box for each of the three shared effects holds its knobs and [a picture](effects-rack.md#reading-the-picture) of what it does. For an echo, **In time** chooses a length of the song, or **Free**.
 - **Whole song** holds the last stage.
 
 [Controls](ref/ref-controls.md) lists every control with its range.

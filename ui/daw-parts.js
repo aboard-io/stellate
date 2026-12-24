@@ -8,7 +8,7 @@ const M = window.S88, A = window.S88App, O = window.S88Ops, P = window.S88Plain,
 const { h, icon, choice, fader, slider } = P, knob = window.S88Controls.control, S = () => M.song;
 
 window.S88DawParts = g => {
-const { U, nice, color, tint, edit, act, set, say, paint, K, panText, playing, hearSoon } = g;
+const { U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon } = g;
 /** a button that lights while what it does is on. c: the lamp's colour */
 const lamp = (text, on, c, o) => h('button', Object.assign({ type: 'button', class: 'lamp', 'aria-pressed': String(!!on), style: { '--l': c } }, o), text);
 const LIGHT = { mute: '#ff6a55', solo: '#ffd023', in: '#4fe08a' };
@@ -52,7 +52,7 @@ const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S(
   if (x) return act('insert.bypass', { t, slot: i }); const have = (S().tracks[t].inserts || []).filter(q => q && q.type !== 'OFF'); if (have.length >= M.MAX_INSERTS) return say('This channel has all the effects it can hold');
   const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
   if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
-const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K('Amount', at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: 'Under 100, some of the sound goes round it' })] }; };
+const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K('Amount', at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: 'Under 100, some of the sound goes round it' })] }; };
 /** how much is being held down now, in five lights: 1, 3, 6, 10 and 15 dB (ui/daw.js lights them). at: a channel, or bus */
 const reduced = (at, title) => h('span', { class: 'gr', 'data-gr': at, title, role: 'img', 'aria-label': title }, [15, 10, 6, 3, 1].map(d => h('i', { 'data-db': d })));
 /** a channel: its fader, its place and what is lit. With More, its EQ, gate and compressor beside them */

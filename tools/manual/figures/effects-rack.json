@@ -9,7 +9,9 @@
    "wait:500",
    "click:drawer=Add an effect",
    "click:Compressor",
-   "wait:600"
+   "wait:600",
+   "eval:document.querySelector('.dock .body').scrollLeft=658",
+   "wait:900"
   ],
   "part": [
    0,
@@ -24,27 +26,31 @@
     574
    ],
    [
-    682,
-    574
-   ],
-   [
-    770,
+    112,
     672
    ],
    [
-    912,
+    254,
     756
    ],
    [
-    1152,
+    492,
     574
    ],
    [
-    1248,
+    492,
+    614
+   ],
+   [
+    545,
+    760
+   ],
+   [
+    866,
     574
    ],
    [
-    1290,
+    912,
     574
    ]
   ]

@@ -61,9 +61,13 @@ The answer depends only on the program, the knobs and the tempo, and the last 64
 
 ## Where it is drawn
 
-Nowhere now. The first Studio page drew it, in `ui/kit/fx-pictures.js` and `ui/kit/fx-measure.js`, and the page that replaced it does not yet ([MOVE.md](MOVE.md)). Both files are in git, before 24 December 2026. The `picture` and `handle` lines are still read and checked. This is how it behaved:
+Beside the effect's own knobs, wherever the effect is: on a track, on one drum of a kit, on a group, on a channel's gate and compressor, and in the three shared effects. On the map and in the Library it is on the effect's card from close to. The master has no effects to add, and so no such picture.
 
-- A drag across the whole picture is the knob's whole range. Shift moves a tenth as fast, and a double click goes back to the start.
-- One drag is one Undo.
-- Under 40 pixels it is a small drawing that opens the effect. From 70 it has names and values under it.
-- The built-in effects have pictures too, where their SPL twin plays the same. `M.FX_PICTURE` in [model.js](../ui/model.js) lists them. The rest show their settings as a [cube](CUBE.md).
+[fx-pictures.js](../ui/kit/fx-pictures.js) draws it and holds the handle. [fx-measure.js](../ui/kit/fx-measure.js) measures it: a test sound is played through the effect in an engine of its own, in a Worker, never the one that plays. So a picture is the engine's answer, for the built-in effects and for yours. AUTO-TALENT alone is drawn from its settings. What each effect looks like at the settings it starts with is kept in `ui/kit/fx-start.json`. Make it again with `node tools/make_fx_pictures.mjs` when an effect, its starting settings or the measuring changes.
+
+- One handle turns two knobs, one across and one up. The knobs turn with it, and it goes where a knob takes it.
+- The change goes through `insert.param`, `fx.param` or `fx.div`, the commands that the knobs and scripts use. One drag is one Undo.
+- Across a filter or a compressor the handle stands at its own frequency or level. On other pictures the whole width is the knob's whole range.
+- Shift moves a tenth as fast. The arrow keys move it, and Home or a double click goes back to the start.
+- While the song plays, a picture that goes round with it shows where it is.
+- In the plug-in there is no engine to spare. There `S88Effect.probe` measures the effects that have an SPL twin, which `M.FX_PICTURE` in [model.js](../ui/model.js) lists, and yours.
