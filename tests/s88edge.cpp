@@ -78,6 +78,18 @@ int main() {
     folded(play(waves[0].op, { 48 }, 1), hz(48), &top);
     std::printf("     a saw's harmonic at 15 kHz against a true one's: %.1f dB\n", top);
     check(std::fabs(top) < 0.3, "the top is all there");
+    // hard sync: an operator restarted by a silent one, seven semitones and nineteen over it, from either side of it
+    const std::string master = "{\"type\":\"OSC\",\"level\":0,\"wave\":0,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}";
+    struct Y { const char* name; int wave; double most; }; // (a triangle's own corners are what is left of it)
+    for (const Y& y : { Y { "sine", 0, -70 }, Y { "triangle", 1, -50 }, Y { "saw", 2, -80 }, Y { "pulse", 3, -80 } }) for (const bool after : { true, false }) {
+        double worst = -300;
+        for (const char* over : { "\"coarse\":7,\"fine\":30", "\"coarse\":19,\"fine\":40" }) for (const int n : { 36, 48, 60, 72, 84 }) {
+            const std::string slave = osc("\"wave\":" + std::to_string(y.wave) + ",\"sync\":" + (after ? "1," : "2,") + over);
+            worst = std::max(worst, folded(play(after ? master + "," + slave : slave + "," + master, { n }, 1), hz(n)));
+        }
+        std::printf("     synced %-8s %s its master: worst %.1f dB, C2 to C6\n", y.name, after ? "after " : "before", worst);
+        check(worst < y.most, std::string("hard sync, ") + y.name + ": clean");
+    }
     // the lanes and the reference: unison, PWM from an LFO, PM from a second operator, a chord out of step
     const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
     bool same = true;

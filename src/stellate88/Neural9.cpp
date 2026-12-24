@@ -89,6 +89,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             if (kernel == K::Silent || (opLv[k] == 0 && s.done)) { outv[k] = 0; curRaw[k] = 0; continue; }
             const int wv = blk.wave[k];
             float rsign = 1;
+            eng::Sync sync;
             if (tricks) { // (section 24) the test bit holds it at zero; hard sync restarts it; STELLATE 84 ring flips its sign
                 if (blk.test[k]) {
                     for (int u = 0; u < 8; ++u) s.ph[u] = s.prev[u] = 0;
@@ -100,7 +101,20 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     curRaw[k] = 0;
                     continue;
                 }
-                if (blk.syncSrc[k] >= 0 && wrapped[blk.syncSrc[k]]) for (int u = 0; u < 8; ++u) s.ph[u] = 0;
+                sync.on = false;
+                if (const int m = blk.syncSrc[k]; m >= 0 && m != k) {
+                    // where the master is at this sample (one that comes after this operator has not moved yet)
+                    const double step = blk.inc[m][0];
+                    if (n9::turns(blk.program[m], blk.wave[m]) && !blk.test[m] && !(opLv[m] == 0 && v.ops[m].done) && step > 1e-9 && step < 0.5) {
+                        double at = v.ops[m].ph[0];
+                        bool round = wrapped[m];
+                        if (m > k) { at += step; round = at >= 1; at -= std::floor(at); }
+                        sync.on = eng::syncClean(o, wv, k, blk);
+                        sync.since = at / step;
+                        sync.every = 1 / step;
+                        if (round) for (int u = 0; u < 8; ++u) s.ph[u] = (sync.since - 1) * blk.inc[k][u]; // (it moves on by one below)
+                    }
+                }
                 if (blk.ringSrc[k] >= 0) rsign = v.ops[blk.ringSrc[k]].ph[0] < 0.5 ? 1.f : -1.f;
             }
             float pm = 0, n9Pm = 0, n9Exc = 0;
@@ -273,6 +287,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                         plate.couple(i + j, clampf(incident, -2.f, 2.f) * share, notch[k], opW[k] * share);
                     }
                 } else if (kernel == K::Model || kernel == K::Graph) w = s.kind.tick != nullptr ? kind::tickCopy(s.kind, s.pl.buf, u, ring ? 0.f : pm + fbk) : 0.f; // (57.2: a kind's unison, a copy of its model a voice)
+                else if (sync.on) w = syncedWave(s, o, wv, k, u, blk, pm, fbk, j, wrapped[k], sync);
                 else w = opWave(s, o, wv, k, u, blk, pm, fbk, j, wrapped[k]); // (VoiceDsp.h: the lanes' too)
                 if (ring) w *= ringIn;
                 if (tricks) w *= rsign;

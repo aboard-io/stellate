@@ -378,5 +378,86 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     return w;
 }
 
+// ---- hard sync, band-limited. A synced operator starts again each time its master's phase comes round: `since` samples ago,
+// at a time between samples, and every `every` samples. So its steps and corners are all known, those of the restarts and
+// its own between them, and each is given its band-limited edge (FineStep) where it falls. The waves with no memory
+// can say what they are at any phase; the others (feedback, noise, SUPERSAW, a generated set) only start at the right time.
+struct Sync { bool on = false; double since = 0, every = 0; };
+inline bool syncClean(const Op& o, int wv, int k, const VoiceBlock& b) {
+    switch (b.program[k]) {
+    case n9::Kernel::Analog: return wv == W_SINE || wv == W_TRIANGLE || wv == W_SAW || wv == W_PULSE || (wv >= W_LIB0 && wv <= W_LIB1 && wv != W_ORGAN);
+    case n9::Kernel::FM: return o.fb == 0;
+    case n9::Kernel::PhaseDistortion: return true;
+    case n9::Kernel::Table: return b.gen[k] == GEN_NONE;
+    default: return false;
+    }
+}
+inline float syncedWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBlock& b, float pm, float fbk, int j, bool& wrapped, const Sync& y) {
+    const double inc = b.inc[k][u];
+    double ph = s.ph[u] += inc;
+    if (ph >= 1) { ph -= std::floor(ph); s.ph[u] = ph; if (u == 0) wrapped = true; s.sflip[u] ^= 1; }
+    const double p = wrap(ph + pm + fbk);
+    s.prev[u] = p;
+    const bool analog = b.program[k] == n9::Kernel::Analog, saw = analog && wv == W_SAW, pulse = analog && wv == W_PULSE, tri = analog && wv == W_TRIANGLE;
+    const bool sine = (analog && wv == W_SINE) || b.program[k] == n9::Kernel::FM, bent = b.wp[k] > 0 && b.program[k] != n9::Kernel::FM;
+    const double bb = (128 - b.wp[k]) / 256, pw = b.pwv[k];
+    const auto shape = [&](double q) -> float { // the wave at phase q, its edges as drawn
+        if (bent) q = q < bb ? q * 0.5 / bb : 0.5 + (q - bb) * 0.5 / (1 - bb);
+        if (saw) return float(2 * q - 1);
+        if (pulse) return q < pw ? 1.f : -1.f;
+        if (tri) return float(q < 0.5 ? 4 * q - 1 : 3 - 4 * q);
+        if (sine) return fsin(q);
+        if (b.program[k] == n9::Kernel::PhaseDistortion) return pdWave(wv, q, b.pdAmt[k]);
+        if (analog) return oscLib().wave(wv, b.mip[k], q, b.shp[k]);
+        const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
+        const VoiceBlock::TableMix& tm = b.tmx[k];
+        float w = 0;
+        if (tm.still) for (int c = 0; c < b.tc[k].n; ++c) w += ws->at(b.tc[k].frame[c], b.mip[k], q) * b.tc[k].w[c];
+        else for (int c = 0; c < tm.n; ++c) w += ws->at(tm.frame[c], tm.lvl[c], q) * tm.w[c][j];
+        return w;
+    };
+    float w = shape(p);
+    if (b.sub[k] > 0 && analog) w += b.sub[k] * subWave(s, u, inc);
+    constexpr double H = isd::FineStep::HALF;
+    const double d = std::clamp(inc, 1e-9, 4.0), len = y.every * d, start = p - y.since * d; // (every run between restarts begins at the same phase)
+    // the wave's own edge at phase `at`, wherever a run passes it within reach: a step of h, or a corner of c a sample
+    const auto unbend = [&](double q) { return !bent ? q : q < 0.5 ? q * 2 * bb : bb + (q - 0.5) * 2 * (1 - bb); };
+    const auto own = [&](double at, float h, double c, double t0) {
+        // (one where the run begins is the restart's, one where it ends its own: as `restart` reads the two ends)
+        const double lo = std::max(start, start + (t0 - H) * d), hi = std::min(start + len, start + (t0 + H) * d);
+        for (double q = std::floor(lo - at) + 1 + at; q <= hi; q += 1) {
+            const double x = t0 - (q - start) / d;
+            if (h != 0) w += h * isd::fineStep.at(x);
+            if (c != 0) w += float(c * d) * isd::fineStep.corner(x);
+        }
+    };
+    // the restart itself: from where a run ends to where the next begins, and from the one slope to the other
+    bool known = false;
+    float jump = 0, turn = 0;
+    const auto restart = [&](double x) {
+        if (!known) {
+            known = true;
+            const double e = wrap(start + len), f = wrap(start);
+            jump = shape(f) - shape(e);
+            if (sine) turn = float(6.28318530717958647692 * d) * (fsin(f + 0.25) - fsin(e + 0.25));
+            else if (!saw && !pulse) { // (its slopes, over a small step that stays on its own side of the restart)
+                constexpr double S = 1.0 / 1024;
+                turn = float(d / S) * ((shape(wrap(f + S)) - shape(f)) - (shape(e) - shape(wrap(e - S))));
+            }
+        }
+        w += jump * isd::fineStep.at(x) + turn * isd::fineStep.corner(x);
+    };
+    const auto run = [&](double t0) { // (a run begun t0 samples ago)
+        if (saw) own(0, -2, 0, t0);
+        else if (pulse) { own(0, 2, 0, t0); own(unbend(pw), -2, 0, t0); }
+        else if (tri) { const double a = bent ? 2 / bb : 4, z = bent ? 2 / (1 - bb) : 4; own(0, 0, a + z, t0); own(unbend(0.5), 0, -(a + z), t0); }
+        if (std::fabs(t0 - y.every) < H) restart(t0 - y.every);
+    };
+    run(y.since);
+    for (double t = y.since + y.every; t - y.every < H; t += y.every) run(t);   // those before
+    for (double t = y.since - y.every; t > -H; t -= y.every) run(t);            // and those to come
+    return w;
+}
+
 } // namespace eng
 } // namespace s88
