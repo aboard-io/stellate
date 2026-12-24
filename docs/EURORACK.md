@@ -70,7 +70,7 @@ the sound playing.
 | Repeat a step quickly | RATCHET |
 | Hold random pitches to a chord | CHORD FINDER |
 | Pick the loudest or the lowest of four voltages | MOST AND LEAST |
-| Step through four inputs, send one to four outputs, or pass a voltage down a line | MANY TO ONE, ONE TO MANY, HAND DOWN |
+| Step through eight inputs, send one sound to eight outputs, or pass a voltage down a line | MANY TO ONE, ONE TO MANY, HAND DOWN |
 
 A rack is mono, so nothing in it pans. Each key held is a whole case, so a chord needs no module with four of a thing.
 

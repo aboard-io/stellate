@@ -1,6 +1,6 @@
 # What each icon is a picture of
 
-Each icon is an SVG in `tools/icons/svg`, named after the icon with `:` written `.` and a space written `+`. The rules for drawing one are in [HIG.md, section 15](../HIG.md#15-icons). `ui/components.html?c=icon` shows them all.
+Each icon is an SVG in `tools/icons/svg`, named after the icon with `:` written `.` and a space written `+`. The rules for drawing one are in [HIG.md, section 15](../HIG.md#15-icons).
 
 The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "what is the thing?" with an object a musician knows. Two or three big shapes are enough at a button's size. When you add an icon, add its row here.
 

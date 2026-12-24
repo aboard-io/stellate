@@ -149,7 +149,7 @@ the pointer goes. While a handle is dragged the page may show a draft, and the w
 
 ## 15. Icons
 
-Every icon is an SVG in the icon library, `tools/icons/svg` (pointers in `tools/icons/svg/pointers`).
+Every icon is an SVG in the icon library, `tools/icons/svg`.
 [METAPHORS.md](icons/METAPHORS.md) lists them, with what each one shows.
 
 **The style.** A 24 x 24 grid, a round 2-unit stroke in `currentColor` (the ink the caller passes), plain shapes
@@ -158,11 +158,11 @@ Every icon is an SVG in the icon library, `tools/icons/svg` (pointers in `tools/
 units and an echo may fade (`opacity`). Readable at 12 px.
 
 **Adding one.** Draw `tools/icons/svg/<name>.svg`, its name with `:` written `.` and a space `+` (`fx:TAPE ECHO` is
-`fx.TAPE+ECHO.svg`); a pointer adds `data-hot="x y"`. Then `node tools/make_icon_svgs.mjs` writes
+`fx.TAPE+ECHO.svg`). Then `node tools/make_icon_svgs.mjs` writes
 `ui/kit/iconsvg.js`, and [icons.js](../ui/kit/icons.js) draws it.
 
-**The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
-pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale.
+**The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon
+has no SVG, when a file breaks the style, or when `iconsvg.js` is stale.
 
 ## 16. The Studio's knobs and sliders
 
