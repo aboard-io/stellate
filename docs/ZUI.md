@@ -183,6 +183,7 @@ A map of nameless boxes says nothing. **No box is drawn unless its name can be r
 
 - What is too small for its name goes with its neighbours into one larger box that has one: "12 more: aco – ins". It is a thing like any other: choosing it goes in, and there they have names.
 - What cannot even be gathered is not drawn. The heading over it counts it: "3 too small to show".
+- One thing is let off: a **mark**, whose place says what it is, as a note on a staff or a point on a graph (`more` has the bit 4). A Source says so of what it draws to scale, and of nothing else. It is drawn where it is, has its name as soon as that fits, and is never gathered.
 - A folder opens only when more than half of what is in it would be named or gathered. Until then it is one box with its own name. That is what the zoom is for.
 - The layout helps: sizes are brought nearer to each other (`fair`: the power 0.6, none under a quarter of an even share). The true size is in the note.
 - A name stays in the part of its box that is in sight. It is reckoned from sizes alone, so a pan never changes what is gathered.
