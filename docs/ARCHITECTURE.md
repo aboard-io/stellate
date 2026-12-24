@@ -4,49 +4,57 @@ For people who change the code. It says where things are, what happens between a
 
 ## One interface, and the commands behind it
 
-The Studio is the only interface. It is `ui/index.html`, and it runs in the browser, in the plugin and in the iPhone app.
+There is one page, `ui/index.html`. It runs in the browser, in the plug-in and in the iPhone app. It has two views: **Song** is an ordinary DAW, and **Map** is everything there is on one plane to zoom into ([SURFACE.md](SURFACE.md)).
 
-| | The Studio's page | The hidden page |
+| | The page | The hidden page |
 | --- | --- | --- |
 | Page | `ui/index.html` | `ui/script.html`, opened by [kernel.js](../ui/kernel.js) |
-| What it is | The song on one page, the Library, and every editor | The song's commands, with a song and an engine of its own and no screen |
-| Code | `ui/spl-ui.js`, the SPL screens `ui/spl/libraries/ui-*.spl`, and the scripts `ui/index.html` lists | The packages in `ui/os`, in the order of `ui/os/packages.json` ([guide](../ui/os/README.md)) |
+| What it is | The song, the library, and every room | The song's commands, with a song and an engine of its own and no screen |
+| Code | The scripts `ui/index.html` lists | The packages in `ui/os`, in the order of `ui/os/packages.json` ([guide](../ui/os/README.md)) |
 
 They share the engine (`ui/model.js`, `ui/bridge.js`, `ui/web-backend.js`, `ui/worklet.js`), the song and its undo (`ui/os/doc`), the composer (`ui/stellate.js`) and SPL (`ui/os/core/spl.js`).
 
-These parts of the Studio use the hidden page. What happens there does not change the open song.
+What happens on the hidden page does not change the open song. These use it:
 
 | Part | Code | What runs there |
 | --- | --- | --- |
-| Songs that use commands | [song-runner.js](../ui/song-runner.js) | The script, from an empty song. The song it makes comes back. A script that only puts a song runs in the Studio's page |
+| Songs that use commands | [song-runner.js](../ui/song-runner.js) | The script, from an empty song. The song it makes comes back. A script that only puts a song runs on the page itself |
+| The manual's cells | [doc-run.js](../ui/doc-run.js) | One cell at a time |
 | Lessons | [lesson-room.js](../ui/lesson-room.js), `ui/lesson-views*.js` | The lesson's rules, `ui/os/app/rooms.js` and `room-surfaces.js` |
 | Acid, Pulse and Loss | [loop-studio.js](../ui/loop-studio.js) | The loop's song. **Keep as my song** puts it in place of the open one, and Undo brings yours back |
 | Pictures and video effects | [picture-page.js](../ui/picture-page.js) | The picture's script |
 
 A guided tutorial ([tutorial.js](../ui/tutorial.js)) works on the open song. In Node, `tests/headless.js` loads the same packages.
 
-## Inside the Studio
+## Inside the page
 
-- `index.html` lists the scripts. They download together and run in order. `spl-ui.js` is the page's host: it runs `render_home()` in `ui-home.spl`, at most once a frame, and makes the tree it returns into HTML.
-- The shared pieces are `ui-prim`, `ui-hw` and `ui-dialogs`. The timeline is `ui-tl-*`, the desk `ui-desk-*`, and the rest one file to a page or panel.
-- A control in SPL carries an action, `{do: "mix_track_level", track: 2}`. `dispatchAction` in `spl-ui.js` answers it.
-- Every edit to the song goes through `Doc.dispatch`, or `dispatchQuiet` while a drag moves. So it can be undone.
-- Knobs and sliders are [hw-controls.js](../ui/hw-controls.js). [Section 16 of the interface rules](HIG.md#16-the-studios-knobs-and-sliders) says how they behave.
-- `ui/raw.css` has the look. `hw-controls.css`, `rack-studio.css`, `rack-case.css`, `components.css` and `kit/*.css` have the widgets.
+| Part | Code |
+| --- | --- |
+| The plane, both views, the finder, addresses | [surface.js](../ui/surface.js), with what is where in `surface-map.js`, `surface-land.js` and `surface-folders.js` |
+| The rows of the song, the bar and the drawer | `ui/daw.js` and `ui/daw-*.js` ([DAW.md](DAW.md)) |
+| What the library lists, and hearing and using each thing | [browse.js](../ui/browse.js), [audition.js](../ui/audition.js) |
+| Rooms drawn on the page: chords, score, scripts, recording, export, decks | [rooms.js](../ui/rooms.js) and `ui/room-*.js` |
+| Rooms that open in a frame: the studios, labs, racks and lessons | [room.html](../ui/room.html), [room-host.js](../ui/room-host.js) |
+| The manual's chapters | [chapter.js](../ui/chapter.js), [doc-cells-plane.js](../ui/doc-cells-plane.js) |
+| What shared parts and commands ask of the page | [home.js](../ui/home.js) |
+| Controls, colours, icons | [kit/plain.js](../ui/kit/plain.js), `ui/kit/plain.css`, `ui/kit/icons.js` |
+
+- The scripts download together and run in order. A room's own files are fetched when it opens.
+- Every edit to the song is a command (`S88C.exec`), or a `Doc.dispatch` of one step. A drag is one step. So all of it can be undone and scripted.
+- A room in a frame borrows the page's song, commands and engine. It has none of its own.
+- Knobs and sliders in the older rooms are [hw-controls.js](../ui/hw-controls.js). [Section 16 of the interface rules](HIG.md#16-the-studios-knobs-and-sliders) says how they behave.
 
 ### Addresses
 
-Everything has one, written after the `#`. [routes.js](../ui/routes.js) reads and writes them.
+Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads and writes them.
 
 | Address | Shows |
 | --- | --- |
-| `#/` | The timeline |
-| `#/track/2` or `#/track/2/pad/3` | One track, or one drum of it |
-| `#/score` | The score |
-| `#/library/songs` | The Library, at a category |
-| `#/open/room/acid-line` | A room, running. Also `tutorial`, `course`, `picture`, `lab` |
-| `#/source/effects/echo` | The source of an effect. Also `songs`, `genres`, `ui` and the rest of `ui/spl` |
-| `#/docs/first-song` | A document that runs |
+| nothing, or `#song` | The song |
+| `#map` and `#map/sounds/keys` | The map, at a folder |
+| `#room:recording/in`, `#studio:acid/in`, `#rack:eurorack-plucks/in` | A room, open |
+| `#manual.first-song/in` | A chapter of the manual |
+| `#s=…` and `#p=…` | A song or a sound carried in the link itself |
 
 ### Songs, scripts and documents
 
@@ -54,16 +62,18 @@ Everything has one, written after the `#`. [routes.js](../ui/routes.js) reads an
 - The Library lists scripts by folder from `ui/spl/scripts.json`. [spl_scripts.mjs](../tools/spl_scripts.mjs) writes that file.
 - Documents are Markdown in `ui/docs`, with boxes that play. [How these documents work](../ui/docs/documents.md) is one of them.
 
-### Add a page
+### Add a room, or a tab
 
-Put its SPL in `ui/spl/libraries/ui-<page>.spl`, its data and actions in `ui/spl-ui.js`, its styles in `ui/raw.css` and its address in `ui/routes.js`.
+- A tab of the drawer: `S88Daw.plug(tab, …)` in a file of its own, `ui/daw-NAME.js` ([DAW.md](DAW.md)).
+- A room on the page: `S88Rooms.made.NAME` in `ui/room-NAME.js`, and its line in `ui/rooms.js`. Its address is `#room:NAME/in`.
+- A studio, lab or rack: its file in the list in `ui/room.html`, and its entry in the catalogue (`ui/sys-modules.js`).
 
 ## The repository
 
 | Folder | What is in it |
 | --- | --- |
 | `ui/` | The web app, served as it is with no build step. `s88engine.wasm` is the engine, built by `wasm/build.sh` and checked in |
-| `ui/spl/` | Everything written in SPL: genres, songs, studios, effects, presets, lessons, the Studio's screens |
+| `ui/spl/` | Everything written in SPL: genres, songs, studios, effects, presets, lessons |
 | `src/stellate88`, `src/vse88` | The sound engine and the video engine, in C++ |
 | `src/*.cpp`, `ops/` | The C64 plugin the repository began as |
 | `tests/` | Unit tests (`*.test.mjs`), the engine's (`s88*.cpp`), the song's commands (`tests/commands`), real browsers (`tests/browser`, `tests/daw`) |
@@ -80,8 +90,9 @@ Put its SPL in `ui/spl/libraries/ui-<page>.spl`, its data and actions in `ui/spl
 | DSP compiler and verifier | `ui/os/core/micro.js`, `ui/os/core/spl-effect.js` | `node tests/micro.test.mjs`, `node tests/spl.test.mjs` |
 | Musical values and reusable programs | `ui/spl/libraries/music.spl`, `ui/spl/` | Run the script whole and in a session |
 | Editing, undo and command descriptions | `ui/os/doc`, `ui/os/core`, `ui/os/app` | `node tools/test.mjs "/^spl:/"`, with the command's own page |
-| The Studio's views and actions | `ui/spl/libraries/ui-*.spl`, `ui/spl-ui.js` | `node tests/browser/run.mjs studio` |
-| Lessons, loops, tutorials and pictures | `ui/lesson-room.js`, `ui/loop-studio.js`, `ui/tutorial.js`, `ui/picture-page.js` | `node tests/browser/run.mjs lessons`, `loop-page`, `tutorials`, `pictures` |
+| The page: the plane, the song's rows, the drawer | `ui/surface*.js`, `ui/daw*.js` | `node tests/browser/run.mjs surface`, `plane`, `daw` |
+| The rooms | `ui/rooms.js`, `ui/room*.js` | `node tests/browser/run.mjs room` |
+| Lessons, loops, tutorials and pictures | `ui/lesson-room.js`, `ui/loop-studio.js`, `ui/tutorial.js`, `ui/picture-page.js` | `node tests/browser/run.mjs lessons`, `loop-page`, `room-learn`, `pictures` |
 | Historical audio renders | `tests/reference/audio` | Preserved for comparison. Fresh renders belong under `build/` |
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
@@ -92,12 +103,12 @@ Follow the [package boundaries](../ui/os/README.md). The application runs withou
 | --- | --- |
 | Any `.spl` file | `npm run spl:check`. If it says something is out of date, `npm run spl:index` |
 | The song's commands | `node tools/test.mjs '/^console:/'`, with the part's own name |
-| The Studio | `node tests/browser/run.mjs docs`, with part of a file name from `tests/browser` |
+| The page | `node tests/browser/run.mjs surface`, with part of a file name from `tests/browser` |
 | One module | Its file: `node tests/spl.test.mjs` |
 | A document | `node tests/doc-links.test.mjs` and `node tests/doc-spl.test.mjs` |
 | The engine | The build below, then the unit test for what you changed |
 
-`npm ci` installs what the browser tests and `npm run typecheck` need (neither command was run for this guide). [CLAUDE.md](../CLAUDE.md) has the house rules for testing. `tests/browser/studio-walk.mjs` presses whatever is on the Studio's screen for some minutes and checks after each move that the song is still valid. Run it when that is what you want to know.
+`npm ci` installs what the browser tests and `npm run typecheck` need (neither command was run for this guide). [CLAUDE.md](../CLAUDE.md) has the house rules for testing.
 
 ## Build
 
@@ -147,24 +158,24 @@ Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembl
 
 ## Web startup
 
-`ui/index.html` lists the Studio's scripts. The browser downloads them together and runs them in order. The hidden page loads its packages from `ui/os/packages.json`.
+`ui/index.html` lists the page's scripts, and `ui/room.html` those of a room in a frame. The browser downloads them together and runs them in order. The hidden page loads its packages from `ui/os/packages.json`.
 
 For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, and packs the data it starts with, so a page makes about 20 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
 
 The engine and the screen share one download of the wavetables. The worklet gets a copy, so the original stays readable.
 
-`?studio=acid`, `?studio=pulse` and `?studio=loss` open those studios in the Studio. The copy also has small pages at two old addresses, `acid.html` and `machine.html`, that lead to the same places.
+`?studio=acid`, `?studio=pulse` and `?studio=loss` open those studios. The copy also has small pages at two old addresses, `acid.html` and `machine.html`, that lead to the same places.
 
 These tests serve `dist/web`, so make it first:
 
 | Run | It checks |
 | --- | --- |
 | `node tests/browser/run.mjs pwa-startup` | Acid, Pulse and Loss open online and offline, with their sound and drafts, at every address |
-| `node tests/browser/run.mjs pwa-studio` | The Studio can be installed, works offline and keeps its draft and lessons |
+| `node tests/browser/run.mjs pwa-studio` | The page can be installed, works offline and keeps its draft and lessons |
 | `node tests/browser/run.mjs pwa-update` | A new release arrives while Acid plays. The song goes on, the page's title says **Update ready**, and a reload has the new release and the same draft |
 | `node tests/browser/run.mjs pwa-recovery` | A phone that still has the first Acid release gets the current one, and its draft |
 
-The first Acid releases registered a bare `sw.js` that served one saved page for every address, so they cannot say that they are out of date. A visit to `acid.html` or `?refresh=acid` on such a phone reopens that window in the current Studio. Its other tabs are left alone. The current worker registers as `sw.js?editor=1`.
+The first Acid releases registered a bare `sw.js` that served one saved page for every address, so they cannot say that they are out of date. A visit to `acid.html` or `?refresh=acid` on such a phone reopens that window in the current page. Its other tabs are left alone. The current worker registers as `sw.js?editor=1`.
 
 ## Kinds of sound
 

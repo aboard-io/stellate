@@ -29,7 +29,7 @@ const state = {
   notes: null,     // the notes a rack brought, to be taken off when another is put in its place
   status: '', bad: false, busy: false,
   el: null, host: null, room: false,
-  only: false,     // in an instrument's window (ui/host-window.js): this track's rack, with no tabs and no choice of track
+  only: false,     // as an instrument's own face (ui/room-face.js): this track's rack, with no tabs and no choice of track
   seen: null,      // the song's design as last drawn
   turn: null,      // a knob being turned: { at, graph, was, timer }
 };

@@ -7,7 +7,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stellate</title>
 <link rel="stylesheet" href="raw.css">
-<link rel="stylesheet" href="doc-reader.css">
 <link rel="stylesheet" href="hw-controls.css">
 <link rel="stylesheet" href="kit/parts.css">
 <link rel="stylesheet" href="kit/classic-panel.css">
@@ -15,8 +14,6 @@
 <link rel="stylesheet" href="rack-matrix.css">
 <link rel="stylesheet" href="rack-case.css">
 <link rel="stylesheet" href="rack-cube.css">
-<link rel="stylesheet" href="genre-page.css">
-<link rel="stylesheet" href="clips.css">
 <link rel="stylesheet" href="stellate-85.css">
 <link rel="stylesheet" href="west-distributor.css">
 <link rel="stylesheet" href="model-d.css">
@@ -33,9 +30,7 @@
 <link rel="stylesheet" href="kit/course.css">
 <link rel="stylesheet" href="kit/shelf.css">
 <link rel="stylesheet" href="kit/source.css">
-<link rel="stylesheet" href="kit/compose.css">
 <link rel="stylesheet" href="kit/labs.css">
-<link rel="stylesheet" href="kit/overview.css">
 <link rel="stylesheet" href="kit/sdk-panels.css">
 <link rel="stylesheet" href="kit/window.css">
 <link rel="stylesheet" href="kit/patch.css">
@@ -76,8 +71,8 @@
   await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too)
   // (what studios, labs, racks, courses and genres are drawn with. A new one's files go here)
   const DRAWN = [
-    'kernel.js', 'song-runner.js', 'spl-bridge.js', 'n9-pack.js', 'genre-book.js', 'kit/icons.js',
-    'kit/video-icons.js', 'kit/kit.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js', 'kit/shelf.js', 'kit/shelf-pictures.js',
+    'kernel.js', 'song-runner.js', 'spl-bridge.js', 'n9-pack.js', 'kit/icons.js',
+    'kit/video-icons.js', 'kit/kit.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js', 'kit/shelf.js',
     'kit/sdk-panels.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/sub-lines.js', 'kit/life.js',
     'studio-components.js', 'studio-control.js', 'drag-lock.js', 'model-tuning.js', 'model-kit.js', 'spl-next.js', 'repl-engine.js', 'wb-ide.js',
     'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', 'kit/plain.js',
@@ -90,7 +85,6 @@
     'kit/classics/boom.js', 'kit/classics/club.js', 'kit/classics/walnut.js', 'kit/classics/quintet.js', 'kit/classics/fieldcase.js',
     'kit/classics/orrery.js', 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/course.js', 'kit/rack-panel.js', 'rack-matrix.js', 'rack-case.js',
     'rack-cube.js', 'rack-studio.js', 'track-studio.js', 'scope-engine.js', 
-    'clip-page.js', 'doc-cells.js', 'doc-views.js', 'doc-search.js', 'doc-nav.js', 'doc-run.js', 'doc-page.js', 'genre-page.js', 
   ];
   await Promise.all(DRAWN.concat('room-host.js').map(load));
   await window.S88RoomHost.open(id, document.getElementById('room'), up);

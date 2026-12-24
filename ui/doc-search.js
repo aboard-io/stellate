@@ -23,9 +23,9 @@ function near(a, b) {
   let i = 0; while (i < a.length && a[i] === b[i]) ++i; let x = a.length, y = b.length; while (x > i && y > i && a[x - 1] === b[y - 1]) { --x; --y; }
   return Math.max(x, y) - i <= 1 || (x - i === 2 && y - i === 2 && a[i] === b[i + 1] && a[i + 1] === b[i]);
 }
-/** a task is looked for more often than a word of SPL */
-const FOR = { start: 1.9, guide: 1.9, reference: 1.5, tutorials: 0.8, machine: 0.8 };
-const stem = w => (w.length > 4 ? w.replace(/(ies|es|s|ing|ed)$/, '') : w);
+/** a task is looked for more often than a word of SPL or a line of the reference */
+const FOR = { intro: 1.9, studio: 1.9, composer: 1.6, play: 1.6, modeler: 1.4, shared: 1.4 };
+const stem = w => (w.length > 4 ? w.replace(/(ies|es|s|ing|ed|e)$/, '') : w);
 
 /** index: ui/docs/index.json; sections: [chapter's place, heading's id, heading, text] */
 function make(index, sections) {

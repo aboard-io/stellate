@@ -42,10 +42,10 @@ const SAMPLE_SOURCES = {
   localSampleCds: [{ name: '90sBreaksVol1' }],
 };
 
-test('buildCatalog populates all 8 MODULES categories with real items', () => {
+test('buildCatalog populates every category with real items', () => {
   const { M } = loadSysModules();
   const cat = M.buildCatalog(SAMPLE_SOURCES);
-  assert.equal(cat.byCat.studios.length, 7); // components + eurorack + Loss + 2 labs (skip gallery) + 2 studios
+  assert.equal(cat.byCat.studios.length, 6); // eurorack + Loss + 2 labs (skip gallery) + 2 studios
   assert.equal(cat.byCat.songs.length, 2);   // 1 song + 1 repertoire
   assert.ok(cat.byCat.genres.length >= 13);  // 1 custom + 12 builtins
   assert.ok(cat.byCat.learn.length >= 7);    // fux + course + 2 tuts + chords + form + ear + cof
@@ -54,34 +54,6 @@ test('buildCatalog populates all 8 MODULES categories with real items', () => {
   assert.equal(cat.byCat.pictures.length, 1);
   assert.equal(cat.byCat.manual.length, 1);
   assert.ok(cat.all.length >= 40);
-});
-
-test('filterItems matches title, badge, and about case-insensitively', () => {
-  const { M } = loadSysModules();
-  const cat = M.buildCatalog(SAMPLE_SOURCES);
-  assert.equal(M.filterItems(cat.all, '303').length, 2); // the Acid studio and the Acid House genre
-  assert.equal(M.filterItems(cat.all, 'MY DUB').length, 1);
-  assert.equal(M.filterItems(cat.byCat.studios, 'DSP').length, 1);
-  assert.equal(M.filterItems(cat.all, '').length, cat.all.length);
-});
-
-test('classifyAction maps every item kind to its real double-click action', () => {
-  const { M } = loadSysModules();
-  const cat = M.buildCatalog(SAMPLE_SOURCES);
-  assert.equal(M.classifyAction(cat.byCat.studios.find(x => x.id === 'drone')), 'workspace_lab');
-  assert.equal(M.classifyAction(cat.byCat.studios.find(x => x.id === 'acid')), 'workspace_room');
-  assert.equal(M.classifyAction(cat.byCat.songs.find(x => x.kind === 'song')), 'load_song');
-  assert.equal(M.classifyAction(cat.byCat.songs.find(x => x.kind === 'repertoire')), 'run_spl_music');
-  assert.equal(M.classifyAction(cat.byCat.genres.find(x => x.kind === 'custom_genre')), 'use_genre');
-  assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'course')), 'workspace_course');
-  assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'tutorial')), 'workspace_tutorial');
-  assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'ear')), 'workspace_ear');
-  assert.equal(M.classifyAction(cat.byCat.racks.find(x => x.kind === 'rack')), 'workspace_room');
-  assert.equal(M.classifyAction(cat.byCat.racks.find(x => x.kind === 'micro')), 'install_micro');
-  assert.equal(M.classifyAction(cat.byCat.samples.find(x => x.kind === 'aging')), 'apply_aging');
-  assert.equal(M.classifyAction(cat.byCat.samples.find(x => x.kind === 'sample_cd')), 'filter_samples');
-  assert.equal(M.classifyAction(cat.byCat.pictures[0]), 'workspace_picture');
-  assert.equal(M.classifyAction(cat.byCat.manual[0]), 'workspace_manual');
 });
 
 test('buildCatalog supports full 516-genre genresCatalog when supplied', () => {

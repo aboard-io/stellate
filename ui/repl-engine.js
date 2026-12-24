@@ -82,7 +82,7 @@ const CMD_SPECS = [
   { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', desc: 'Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)', example: 'tuning just', takesArgs: true },
   { cmd: 'play', cat: 'SESSION', syntax: 'play', desc: 'Start song playback', example: 'play', takesArgs: false },
   { cmd: 'stop', cat: 'SESSION', syntax: 'stop', desc: 'Stop song playback', example: 'stop', takesArgs: false },
-  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', desc: 'Open the audio clip page, or list the track\'s clips', example: 'clips list', takesArgs: true },
+  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', desc: 'Open the recordings, or list the track\'s clips', example: 'clips list', takesArgs: true },
   { cmd: 'clip', cat: 'SESSION', syntax: 'clip <n> gain <dB> | pitch <semitones> | rev | mute | mode <beats|tones|texture|full|repitch> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete', desc: 'Edit an audio clip on the active track', example: 'clip 1 pitch -5', takesArgs: true },
   { cmd: 'export', cat: 'SESSION', syntax: 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop', desc: 'Save the song as sound files, stems, a MIDI file, or all of them in a zip', example: 'export stems midi 24 48', takesArgs: true },
   { cmd: 'undo', cat: 'SESSION', syntax: 'undo', desc: 'Undo the last edit', example: 'undo', takesArgs: false },
@@ -1706,6 +1706,25 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     return out;
   }
 
+  /** `clip 2 pitch -5` and the like, on the track in front, as the graph's clip commands: what to say; it throws the reason */
+  async function clipWords(w) {
+    const C = root.S88C, K = root.S88Clips, TK = root.S88Takes, a = String(w[0] || 'open').toLowerCase(), r2 = v => Math.round(v * 100) / 100;
+    if (a === 'open') { if (w[1]) host.setActiveTrack(Number(w[1]) - 1); if (host.go) host.go('room:recording'); return 'The recordings.'; }
+    const t = host.activeTrack(), clips = () => (song().tracks[t] || {}).clips || [], l = clips(); if (!l.length) throw new Error('This track has no recordings.');
+    if (a === 'list') return l.map((c, i) => (i + 1) + ' ' + (c.name || ((TK && TK.info(c.media)) || {}).name || 'clip') + ', bar ' + r2(c.at / 16 + 1)).join(' · ');
+    const usage = CMD_SPECS.find(q => q.cmd === 'clip').syntax, k = Number(a) - 1, c = l[k], v = String(w[1] || '').toLowerCase(), to = String(w[2] || ''), x = Number(w[2]); if (!c) throw new Error('Usage: ' + usage); if (c.comp) throw new Error('Clip ' + a + ' is made of takes.');
+    const need = (lo, hi) => { if (!to || !Number.isFinite(x) || x < lo || x > hi) throw new Error(v + ' wants a number from ' + lo + ' to ' + hi + '.'); return x; };
+    const run = (id, args) => { const n = root.S88Doc.errors.length; if (C.exec(id, { k, ...args }, { at: { track: t } }) === false) throw new Error(root.S88Doc.errors.length > n ? root.S88Doc.errors[root.S88Doc.errors.length - 1] : C.whyNot(id, { k, ...args }) || 'That can’t be done here.'); };
+    /** what the recording says of itself: its attacks inside this clip, and its tempo */
+    const heard = async () => { const q = await TK.heard(c.media), at = clips().indexOf(c); if (at !== k) throw new Error('The clip changed. Try again.'); const G = K.geo(c, { rate: id => TK.info(id).rate, len: id => TK.info(id).frames }, K.clock(song(), root.S88.tempoMap ? root.S88.tempoMap(song()) : null)); return { ...q, hits: TK.inside(G, q.hits) }; };
+    if (v === 'gain') run('clip.set', { set: { gain: need(-60, 24) } }); else if (v === 'pitch') run('clip.set', { set: { pitch: need(-48, 48) } }); else if (v === 'loops') run('clip.set', { set: { loops: Math.round(need(1, 64)) } });
+    else if (v === 'rev') run('clip.reverse'); else if (v === 'mute') run('clip.mute'); else if (v === 'delete') run('clip.remove');
+    else if (v === 'mode') { const m = to.toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are beats, tones, texture, full and repitch.'); run('clip.set', { set: { mode: m } }); }
+    else if (v === 'move') run('clip.move', { at: (need(1, 9999) - 1) * 16 }); else if (v === 'split') run('clip.split', { at: (need(1, 9999) - 1) * 16 });
+    else if (v === 'tempo' && to === 'find') { const q = await heard(); if (!q.tempo) throw new Error('It has no steady tempo.'); run('clip.fit', { bpm: q.tempo.bpm, down: q.tempo.down, hits: q.hits }); return 'Clip ' + a + ': ' + q.tempo.bpm.toFixed(1) + ' BPM' + (q.tempo.sure < 0.4 ? ', not sure' : '') + '.'; }
+    else if (v === 'tempo') run('clip.fit', { bpm: need(20, 300) }); else if (v === 'straighten') run('clip.straighten', { hits: (await heard()).hits }); else throw new Error('Usage: ' + usage);
+    return 'Clip ' + a + ': ' + v + (to ? ' ' + to : '') + '.';
+  }
   async function runSingle(line, push, allAliases) {
     if (!line) return { prefill: null, adjust: null };
 
@@ -1739,7 +1758,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (cmd === 'clear') { host.clearLog(); return { prefill: null, adjust: null }; }
       if (cmd === 'help' || cmd === '?') { help(args.join(' ').toLowerCase().trim(), push); return { prefill: null, adjust: null }; }
       if (cmd === 'genre') { // (genre-book.js)
-        if (!host.genres) push('err', 'Genres are in the Studio'); else await host.genres(restStr, push, setLinks);
+        if (!host.genres) push('err', 'Genres are not loaded.'); else await host.genres(restStr, push, setLinks);
         return { prefill: null, adjust: null };
       }
       if (cmd === 'history') {
@@ -1901,7 +1920,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       if (cmd === 'stats') {
         const st = (root.S88SplBridge && root.S88SplBridge.stats) ? root.S88SplBridge.stats() : {};
-        push('out', 'SPL runs=' + (st.runs ?? 0) + ' · lastSteps=' + (st.lastRenderSteps ?? '?') + ' · libs=' + ((st.loadedLibs || []).length));
+        push('out', 'SPL runs=' + (st.runs ?? 0) + ' · lastSteps=' + (st.lastSteps ?? '?') + ' · libs=' + ((st.loadedLibs || []).length));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'bpm') {
@@ -1926,7 +1945,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'clip' || cmd === 'clips') {
-        try { push('out', root.S88ClipPage.command(args)); } catch (e) { push('err', e.message); }
+        try { push('out', await clipWords(args)); } catch (e) { push('err', e.message); }
         return { prefill: null };
       }
       if (cmd === 'export') {

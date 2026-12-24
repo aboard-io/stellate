@@ -1,7 +1,7 @@
 // What LifeLab (ui/life-lab.js) and a LIFE SUB in the note editor (docs/machine/song.md 19.2) share: the picture of a rule,
 // the rules to choose from by looking, the first pictures, the settings, and the board of cells a hand draws on.
 // Both work on the `life` of a SUB (ui/os/doc/sub-life.js), told what to change through one function.
-// SPL places two of them in the note editor (ui-editor-docks.spl): kit {name: "sub-life"}, the strip, and "sub-life-grid",
+// S88Kit mounts two of them: "sub-life", the strip, and "sub-life-grid",
 // the board over the SUB's box. The rules themselves are ui/os/music/automata.js.
 // Defines window.S88LifeKit: rules, first, grows, notes (panels: elements with .set()), board, paint, and act(action, host).
 (function (root) {

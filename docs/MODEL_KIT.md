@@ -57,14 +57,7 @@ The comparison uses about half a second of the strongest channel after onset. It
 
 **Reference**, **Corner A** and **Fitted** play short, loudness-matched excerpts. Each check reports root mean squared feature error for A and the fit. Lower is closer on this measure. It can disagree with your ear. **Use A** starts at the single source with depth off. **Apply fit** uses the optimized position and depth. Both replace the four voices and reset their interaction routes. The existing track filter, modulation and mix can change what you hear after applying.
 
-To regenerate the standalone HTML after building WASM, run these commands from the repository root.
-
-```sh
-node tests/material.test.mjs
-node tools/model_lab/material_preview.mjs /tmp/Material.html
-```
-
-The HTML embeds the engine, model definitions and shared controls. Open it locally in a browser with AudioWorklet support. Save and reopen Material presets using the N9P1 codec. The preview plays one key at a time.
+The setup described here had a page of its own (`ui/material.js`), which nothing opened any more. It went on 24 December 2026 and is in git. The presets, the profiles and the engine's part stay.
 
 ### Material · Strings
 

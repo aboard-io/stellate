@@ -3,12 +3,12 @@
 // steps are done with the pointer, seen, and seen to be undone; every tutorial reads; an example of the manual runs beside the song.
 //   node tests/browser/run.mjs room-learn
 import assert from 'node:assert';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto(new URL('surface.html', studio()).href); await page.waitForFunction(() => window.S88Surface && window.S88Surface.whole, null, { timeout: 60000 });
+  await page.goto(home('')); await page.waitForFunction(() => window.S88Surface && window.S88Surface.whole, null, { timeout: 60000 });
   await page.evaluate(() => { const l = window.S88Rooms.LIST.learn.for; for (const x of ['learn:', 'tut:']) if (!l.includes(x)) l.push(x); });
   const enter = id => page.evaluate(i => window.S88Surface.page.g.enter(i), id), K = k => page.locator('.r-learn [data-k="' + k + '"]'), undo = () => page.evaluate(() => window.S88C.exec('edit.undo', {}));
 

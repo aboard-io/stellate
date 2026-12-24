@@ -36,11 +36,10 @@ try {
   assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316,'the big voice model is there offline');
   for (const [id,sign] of [['studio:harmony-lab','.sr-sdk-panel'],['rack:cabinet-15','.rk-mod'],['lab:life','.lf-board']]) { await page.evaluate(i=>S88Surface.page.enter(i),id); await page.frameLocator('.room iframe').locator(sign).first().waitFor({timeout:40000}).catch(e=>{ throw new Error(id+' offline: '+e.message); }); await page.evaluate(()=>S88Surface.page.leave()); await page.waitForTimeout(500); }
   // the other pages have names of their own: the worker must not answer them with this one
-  for (const [name,title] of [['components.html',/Component/],['script.html?sound',/Song scripts/]]) {
+  for (const [name,title] of [['script.html?sound',/Song scripts/]]) {
     const other=await context.newPage();
     await other.goto(site+name);
     assert.match(await other.title(),title);
-    assert.equal(await other.locator('script',{hasText:'spl-ui.js'}).count(),0,name+' is its own page');
     await other.close();
   }
 

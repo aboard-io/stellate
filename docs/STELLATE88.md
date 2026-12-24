@@ -23,10 +23,10 @@ In the code and in some comments, these parts have short names: `isd` for the so
 
 ## How the parts fit
 
-There is one sound engine, one kind of song, and one interface, the Studio.
+There is one sound engine, one kind of song, and one interface.
 
 ```
-  The Studio: ui/index.html, drawn by SPL scripts
+  The page: ui/index.html
      |                         |
      |                         a hidden page for scripts, lessons and loops:
      |                         ui/script.html, with the song's commands (ui/os)
@@ -48,16 +48,14 @@ There is one sound engine, one kind of song, and one interface, the Studio.
 | Browser build | `wasm/build.sh`, `wasm/build_vse88.sh` | make `ui/s88engine.wasm` and `ui/vse88.wasm`, which are kept in the repository |
 | Bridge | `ui/bridge.js` | `window.S88`: the song, the transport, and one function that sends commands to the engine. The same in every host |
 | Browser host | `ui/web-backend.js`, `ui/worklet.js` | run the engine on the browser's audio thread, and keep songs in its database |
-| Model | `ui/model.js` | the tables the Studio and the commands share, and the defaults of a new song |
+| Model | `ui/model.js` | the tables the page and the commands share, and the defaults of a new song |
 | Song | `ui/os/doc` | the schema, the edits and undo |
 
-### The Studio
+### The page
 
-The Studio is the page that opens at `ui/index.html`. It is an arranger with its tools around it: a timeline in the middle, a score and a library at the sides, and a note editor, a desk and sound editors that open over it.
+`ui/index.html` has two views. **Song** is an arranger: the sounds down the side, the parts across, and a drawer under them for the chosen sound and the mix ([DAW.md](DAW.md)). **Map** is the song and everything in the library on one plane to zoom into ([SURFACE.md](SURFACE.md)). A studio, a lab, a rack, the score, scripts, recording and export are rooms, which take the window.
 
-SPL scripts draw it. `ui/spl/libraries/ui-home.spl` has the function `render_home()`, which returns the page as a tree of plain data. `ui/spl-ui.js` runs it, at most once a frame, and turns the tree into page elements. The other files named `ui-` in that folder draw the rest.
-
-A button carries an action, such as `{do: "mix_track_level", track: 2}`. `dispatchAction` in `ui/spl-ui.js` answers it. Any change to the song goes through `Doc.dispatch`, so it can be undone.
+It is plain JavaScript, with no build step. Any change to the song is a command, or goes through `Doc.dispatch`, so it can be undone.
 
 ### The song's commands
 
@@ -68,13 +66,13 @@ They run in a hidden page of the same site, `ui/script.html`, with a song and an
 | File | What it does |
 | --- | --- |
 | `ui/kernel.js` | opens the hidden page and closes it |
-| `ui/song-runner.js` | runs a song's script. A script that only puts a finished song runs in the Studio's page. One that uses commands runs in the hidden page, and the song it makes comes back |
+| `ui/song-runner.js` | runs a song's script. A script that only puts a finished song runs on the page itself. One that uses commands runs in the hidden page, and the song it makes comes back |
 | `ui/lesson-room.js`, `ui/lesson-views*.js` | a lesson: its steps, and the instrument, deck, staff or mixer it is about |
 | `ui/loop-studio.js` | Acid, Pulse and Loss |
 | `ui/picture-page.js` | a picture or a video effect written in SPL |
-| `ui/tutorial.js` | a guided tutorial. It is a card along the foot of the Studio, and works on the open song |
+| `ui/tutorial.js` | a guided tutorial. It is a card along the foot of the page, and works on the open song |
 
-A lesson and a loop studio each open a hidden page and close it when you leave. **Keep as my song** brings a loop studio's song into the Studio.
+A lesson and a loop studio each open a hidden page and close it when you leave. **Keep as my song** makes a loop studio's song the open one.
 
 ### Songs are scripts
 

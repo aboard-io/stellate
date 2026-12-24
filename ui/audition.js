@@ -1,5 +1,5 @@
 // HEARING A THING WITHOUT TOUCHING THE SONG: an engine of its own, beside the song's. The library's sounds, a genre, a song and
-// a document's cell are all heard through it (ui/browse.js, ui/doc-page.js, ui/genre-page.js). Defines S88Audition:
+// a document's cell are all heard through it (ui/browse.js, ui/doc-cells-plane.js). Defines S88Audition:
 //   player()                    an engine that plays any song object: play(id, song, its own recordings), stop(), end(), data(), peak()
 //   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
 (function (root) {

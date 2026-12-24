@@ -93,7 +93,10 @@ function consoleHost(g) {
     undo: () => { if (!D.canUndo()) return null; const l = D.history[D.history.length - 1].label; C.exec('edit.undo', {}); return plain(l) || 'the last change'; }, redo: () => { if (!D.canRedo()) return null; const l = D.future[D.future.length - 1].label; C.exec('edit.redo', {}); return plain(l) || 'the change'; },
     setTab: v => { const tab = { sound: 'sound', mix: 'mix', ops: 'sound', lanes: 'notes', arrange: 'chords' }[v]; if (v === 'score') g.enter('room:score'); else if (tab) { g.U.tab = tab; g.U.shut = false; g.leave(); } }, dispatch: (ops, label) => g.edit(ops, label || 'CONSOLE'), historyLen: () => D.history.length, collapseHistory: (from, label) => D.collapse(from, label), lastDocError: () => D.errors[D.errors.length - 1] || '',
     clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
-    applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.set(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.set(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND') };
+    applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.set(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.set(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
+    // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
+    genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); root.S88GenreBook.load(await (await fetch('genres.json')).json()); }
+      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { g.openSong(clone(s), n); if (hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
 let repl = null; const lines = [];
 function consoleBox(g) {

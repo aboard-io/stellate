@@ -1,7 +1,9 @@
 # The Studio, reviewed
 
+This is about the first Studio page, which is gone. It is kept for what was learned.
+
 Every page and every part: what it is for, where it lives, and what was wrong with it before and after this work. The
-pages were opened and measured at 390, 768, 1280 and 1920 px by `tools/ui_review.mjs`, which counts what it can count.
+pages were opened and measured at 390, 768, 1280 and 1920 px by a tool, which counts what it can count.
 Pictures of each were looked at too, and most of what was changed was found by looking. The groups of buttons have their
 own list, with pictures before and after: [BUTTON-CLUSTERS.md](BUTTON-CLUSTERS.md). The rules that came out of it are
 [HIG.md](../HIG.md), section 18.

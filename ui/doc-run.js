@@ -1,5 +1,5 @@
 // What a document's cells need to run, apart from any page: the REPL's lines on a song of their own, and the order the cells
-// run in, each keeping its result until something it hangs on changes. The reader (doc-page.js) and the manual's test
+// run in, each keeping its result until something it hangs on changes. The reader (doc-cells-plane.js) and the manual's test
 // (tests/manual.test.mjs) use the same. Defines S88DocRun.
 (function (root) {
 'use strict';

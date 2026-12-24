@@ -22,6 +22,20 @@ async function read(id, fn) {
   }
 }
 async function whole(id) { const t = info(id), out = new Float32Array((t ? t.frames : 0) * 2); await read(id, (x, at) => { out.set(x, at * 2); }); return out; }
+// ---- what a take says of itself, its attacks and its tempo: found by a worker, once each
+const listened = new Map();
+/** @returns {Promise<{hits: number[], tempo?: {bpm: number, down: number, sure: number}}>} */
+function heard(id) {
+  if (listened.has(id)) return listened.get(id);
+  const p = (async () => {
+    const t = info(id), n = Math.min(t.frames, t.rate * 1200), x = new Float32Array(n);
+    await read(id, (d, at) => { for (let i = 0; i * 2 < d.length && at + i < n; ++i) { const m = (d[i * 2] + d[i * 2 + 1]) / 2; x[at + i] = Math.abs(m) > 5e-8 ? m : d[i * 2]; } }); // (left and right turned over against each other would be silence)
+    const w = new Worker('clip-analysis.js'); try { return await new Promise((ok, no) => { w.onmessage = e => (e.data.error ? no(new Error(e.data.error)) : ok(e.data)); w.onerror = e => no(new Error(e.message || 'it stopped')); w.postMessage({ x, rate: t.rate }, [x.buffer]); }); } finally { w.terminate(); }
+  })();
+  listened.set(id, p); p.catch(() => listened.delete(id)); return p;
+}
+/** the attacks within a clip (G: where it lies, S88Clips.geo), 4000 of them at most */
+const inside = (G, hits) => { const l = hits.filter(q => q >= G.from - 1 && q <= G.from + G.len); return l.length > 4000 ? l.filter((_, i) => i % Math.ceil(l.length / 4000) === 0) : l; };
 /** a take put in: meta { name, bpm, rate }, its sound a part at a time (part(k) -> Float32Array). id 0: a new one. Its id */
 async function put(id, meta, frames, part) {
   const n = Math.max(1, Math.ceil(frames / PART));
@@ -134,5 +148,5 @@ if (M) {
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, read, whole, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, read, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 })(window);

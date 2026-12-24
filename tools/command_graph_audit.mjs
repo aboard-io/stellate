@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Exhaustive Command Graph Completeness Audit for Stellate 88
-// Checks all 3 command surfaces:
+// Checks both command surfaces:
 //   1. DMAOS Command Registry (window.S88C.all()) — scope, handler, args, gen, walk reachability
-//   2. SPL UI Actions (ui/spl/libraries/ui-home.spl + ui/*.js `do:`) vs ui/spl-ui.js dispatchAction
-//   3. REPL CMD_SPECS (ui/repl-engine.js) vs runSingle handlers + SPL keywords + S88C
+//   2. REPL CMD_SPECS (ui/repl-engine.js) vs runSingle handlers + SPL keywords + S88C
 //
 // Usage:
 //   node tools/command_graph_audit.mjs
@@ -63,36 +62,7 @@ for (const c of allCmds) {
   }
 }
 
-// 2. SPL UI Actions Audit (all ui-*.spl modules + JS dispatchAction)
-const splLibDir = path.join(ROOT, 'ui/spl/libraries');
-const splUiFiles = fs.readdirSync(splLibDir).filter(f => f.startsWith('ui-') && f.endsWith('.spl')).sort();
-const splSrc = splUiFiles.map(f => fs.readFileSync(path.join(splLibDir, f), 'utf8')).join('\n');
-const uiJsSrc = fs.readFileSync(path.join(ROOT, 'ui/spl-ui.js'), 'utf8');
-const dispatchStart = uiJsSrc.indexOf('function dispatchAction');
-const dispatchBody = dispatchStart >= 0 ? uiJsSrc.slice(dispatchStart) : '';
-
-const splActions = new Set();
-for (const m of splSrc.matchAll(/\bdo\s*:\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) {
-  if (m[1] !== 'noop') splActions.add(m[1]);
-}
-const jsCases = new Set();
-for (const m of dispatchBody.matchAll(/case\s+'([a-zA-Z0-9_.-]+)'\s*:/g)) jsCases.add(m[1]);
-const missingSplActions = [...splActions].filter(a => !jsCases.has(a)).sort();
-
-// Also scan JS helper modules for dispatch/onAction strings targeting dispatchAction
-const jsModules = ['sys-modules.js', 'studio-runner.js', 'studio-labs.js', 'motif-builder.js', 'genre-qualities.js', 'chord-editor.js'];
-const jsModActions = new Set();
-for (const f of jsModules) {
-  const p = path.join(ROOT, 'ui', f);
-  if (!fs.existsSync(p)) continue;
-  const txt = fs.readFileSync(p, 'utf8');
-  for (const m of txt.matchAll(/(?:dispatchAction|onAction|doAction)\s*\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) {
-    jsModActions.add(m[1]);
-  }
-}
-const missingModActions = [...jsModActions].filter(a => !jsCases.has(a)).sort();
-
-// 3. REPL CMD_SPECS Audit
+// 2. REPL CMD_SPECS Audit
 const replSrc = fs.readFileSync(path.join(ROOT, 'ui/repl-engine.js'), 'utf8');
 const specStart = replSrc.indexOf('const CMD_SPECS = [');
 const specEnd = replSrc.indexOf('];', specStart);
@@ -159,13 +129,7 @@ if (dmaosStats.noGen.length) console.log('   NO GEN (first 20):', dmaosStats.noG
 if (dmaosStats.argSchemaErrors.length) console.log('   ARG ERRORS (first 20):', dmaosStats.argSchemaErrors.slice(0, 20));
 console.log(`   Top scopes:         ${scopeList.slice(0, 12).map(([k, v]) => `${k}:${v}`).join(', ')}`);
 
-console.log(`\n2. SPL UI Actions (ui-home.spl -> ui/spl-ui.js dispatchAction)`);
-console.log(`   SPL do: actions:    ${splActions.size}`);
-console.log(`   JS dispatch cases:  ${jsCases.size}`);
-console.log(`   Missing in JS:      ${missingSplActions.length} ${missingSplActions.length ? JSON.stringify(missingSplActions) : ''}`);
-console.log(`   Missing mod calls:  ${missingModActions.length} ${missingModActions.length ? JSON.stringify(missingModActions) : ''}`);
-
-console.log(`\n3. REPL CMD_SPECS (ui/repl-engine.js)`);
+console.log(`\n2. REPL CMD_SPECS (ui/repl-engine.js)`);
 console.log(`   Total specs:        ${replSpecs.length}`);
 console.log(`   Native handlers:    ${replBreakdown.native}`);
 console.log(`   SPL keywords:       ${replBreakdown.splKeyword}`);
@@ -179,8 +143,6 @@ const hardErrors =
   dmaosStats.missingHandler.length +
   dmaosStats.unknownScope.length +
   dmaosStats.argSchemaErrors.length +
-  missingSplActions.length +
-  missingModActions.length +
   replBreakdown.missing.length +
   missingReplHandlers.length;
 

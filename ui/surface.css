@@ -91,3 +91,12 @@ body.finding .ehead { left: 386px } .pl.finding .erow { left: 384px }
 .pl .bar .seek { width: 150px } @media (max-width: 700px) { .pl .bar .seek { width: 88px } .mapped .bar .crumb { display: none } }
 .k-tile .near .picbox { min-height: 210px } .k-tile .near header { padding: 14px 18px 8px }
 @media (max-width: 700px) { .mapped.living .bar .crumb { display: flex } .mapped.living .bar .seek, .mapped.living .bar .crumb > i, .mapped.living .bar .crumb > b { display: none } }
+.words figure { margin: 4px 0 12px; break-inside: avoid } .words figure img { display: block; max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px #dde1e1 } .words figcaption { font-size: 12.5px; line-height: 1.4; color: var(--pl-soft); margin-top: 5px } .words .wnote { background: #fff3cc; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; break-inside: avoid } .words .wnote p { margin: 0 0 4px } .words .wnote p:last-child { margin: 0 }
+
+/* a chapter in a room of its own: what is in it at the left, its words in one column wide enough to read its figures */
+.pl .read { display: grid; grid-template-columns: 210px minmax(0, 780px); gap: 0 56px; justify-content: center; padding: 26px 32px 120px }
+.pl .read nav { position: sticky; top: 26px; align-self: start; max-height: calc(100vh - 120px); overflow: auto; display: grid; justify-items: start; padding: 10px 2px 2px }
+.pl .read nav button { font: inherit; font-size: 14px; line-height: 1.3; text-align: left; color: var(--pl-soft); background: none; border: 0; border-radius: 6px; padding: 5px 8px; min-height: 28px; cursor: pointer } .pl .read nav button:hover { color: var(--pl-ink); background: #0000000d }
+.words.page { column-width: auto; column-rule: 0; margin: 0; font-size: 16px } .words.page h1 { margin: 0 0 14px } .words.page h2 { font-size: 23px; margin: 34px 0 8px } .words.page h3 { font-size: 18px; margin: 22px 0 6px } .words.page td { font-size: 15px; padding: 6px 14px 6px 0 } .words.page [data-at] { scroll-margin-top: 14px }
+.words tr:first-child td { font-weight: 650; border-top: 0 }
+@media (max-width: 1000px) { .pl .read { grid-template-columns: minmax(0, 780px); padding: 18px 18px 100px } .pl .read nav { display: none } }

@@ -1,46 +1,14 @@
-/* The timeline's row heads: nothing under 24 px, nothing over anything else, quiet until it is used. */
-.lane-head-card.raw-row-head .p-btn, .lane-head-card.raw-row-head .p-menu, .raw-gq-actions .p-btn, .raw-gq-actions .p-menu { min-height: 24px; min-width: 24px; padding: 1px 6px; font-size: 10px; }
-.raw-head-vol { min-height: 24px; height: 24px; } .raw-head-vol .isl-txt, .raw-head-vol .isl-val { font-size: 10px; }
-.raw-strip-togs .p-btn, .raw-strip-togs .p-menu { min-height: 24px; min-width: 24px; }
-.scene-len-grp .p-btn { min-height: 24px; min-width: 24px; }
-.raw-gq-chip { min-height: 24px; font-size: 9.5px; overflow: hidden; }
-.raw-gq-chips { gap: 3px; }
+
+.raw-head-vol { min-height: 24px; height: 24px; }
+
 .raw-lfo-tile:focus-visible { outline-offset: -2px; }
-.track-cell:focus-visible, .scene-block:focus-visible, .ruler-bars:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; box-shadow: none; }
-/* the console's answers take room once there are some */
-.raw-repl-sys-row:not(.is-zoomed) .wb-repl-log.inline:is(:empty, :has(> .wb-repl-line:only-child:not(.err))) { display: none; }
-.lane-row.raw-repl-sys-row:not(.is-zoomed):has(.wb-repl-log.inline:empty, .wb-repl-log.inline > .wb-repl-line:only-child:not(.err)) .raw-repl-inline-body { height: 76px; min-height: 76px; max-height: 76px; }
-.raw-env-tag.flt { color: #111; }
-@media (max-width: 900px) {
-  .raw-row-head .raw-sys-head-top { flex-wrap: wrap; row-gap: 3px; }
-  .lane-head-card.raw-row-head .p-btn, .raw-gq-actions .p-btn { padding: 1px 4px; }
-  .raw-gq-chip { font-size: 8.5px; letter-spacing: -.05em; padding: 0 1px; border-left-width: 3px; }
-  .raw-repl-sys-row > .lane-head .lane-head-card { flex-direction: row; align-items: center; justify-content: space-between; min-height: 0; width: 100% !important; min-width: 100% !important; max-width: none !important; }
-  .lane-row.raw-repl-sys-row:not(.is-zoomed) .raw-repl-inline-body.raw-repl-inline-body { height: auto !important; min-height: 0 !important; max-height: none !important; }
-  .raw-repl-sys-row:not(.is-zoomed) .raw-repl-input-wrap:not(:focus-within) .wb-repl-assist { display: none; }
-  .raw-repl-sys-row > .lane-head .raw-sys-head-top { flex-wrap: nowrap; }
-}
+.track-cell:focus-visible, .scene-block:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; box-shadow: none; }
 
 /* THE SQUARE: every option and every LFO of a row head is one 24 px square; squares that belong together share their edges */
 :root { --head-w: 212px; --head-vis-w: 212px; --sq: 24px; }
-.lane-head-card .p-btn.ico-only, .track-ms .p-btn, .track-ms .p-menu, .raw-gq-actions .p-menu, .raw-lfo-tile { box-sizing: border-box; width: var(--sq); min-width: var(--sq); max-width: var(--sq); height: var(--sq); min-height: var(--sq); flex: 0 0 var(--sq);
+.track-ms .p-btn, .track-ms .p-menu, .raw-lfo-tile { box-sizing: border-box; width: var(--sq); min-width: var(--sq); max-width: var(--sq); height: var(--sq); min-height: var(--sq); flex: 0 0 var(--sq);
   padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; gap: 0; }
-.lane-head-card .p-btn.ico-only :is(.p-ico, .k-ico, svg) { width: 14px; height: 14px; }
-.lane-head-card .p-menu .p-menu-lbl:empty { display: none; }
-.lane-head-card :is(.raw-mode-seg, .raw-all-seg, .track-ms, .raw-gq-actions, .raw-head-lfos) { display: inline-flex; flex-wrap: nowrap; gap: 0; width: auto; border: 0; background: none; align-self: auto; }
-.lane-head-card :is(.raw-mode-seg, .raw-all-seg, .track-ms, .raw-gq-actions) > * { border: var(--b2); }
-.lane-head-card :is(.raw-mode-seg, .raw-all-seg, .track-ms, .raw-gq-actions, .raw-head-lfos) > * + * { margin-left: -1px; }
-.lane-head-card .raw-head-tools { display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%; }
-.lane-head-card.raw-row-head, .lane-head-card.raw-vid-head { padding: 3px 6px; } .track-head-inner, .lane-head-card.raw-row-head { gap: 3px; }
-.raw-sys-head-top { gap: 3px; } .raw-sys-title-wrap { flex: 1 1 0; min-width: 0; } .raw-gq-head .raw-sys-title { flex: 1 1 0; }
-.lane-head-card .raw-vid-mini-wrap { width: 64px; flex-basis: 64px; } .raw-vid-mini-cvs { width: 100%; height: 100%; } .lane-head-card .raw-vid-meta { flex: 1 1 0; }
-.track-cell { min-height: 78px; } .raw-gq-chip { min-height: 24px; }
-/* an LFO is a faint line on the paper until it moves something or is pointed at */
-.raw-head-lfos .raw-lfo-tile { background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); overflow: hidden; opacity: .5; }
-.raw-head-lfos .raw-lfo-tile.has-mod { opacity: .85; } .raw-head-lfos .raw-lfo-tile:is(:hover, :focus-visible) { opacity: 1; border-color: var(--ink); z-index: 1; }
-.raw-head-lfos .raw-lfo-cvs, .raw-head-lfos.compact .raw-lfo-cvs { width: 22px; height: 22px; min-height: 0; }
-.raw-head-lfos .raw-lfo-pip { display: none; }
-@media (max-width: 900px) { .lane-head-card :is(.raw-head-tools, .raw-sys-head-top) { flex-wrap: wrap; } .raw-sys-head-top:has(> .raw-head-lfos) .raw-sys-title-wrap .p-ico { display: none; }
-  .lane-head-card .raw-gq-chips { grid-template-columns: 1fr 1fr; } .lane-head-card .raw-gq-chip { font-size: 9.5px; letter-spacing: 0; } }
-/* a tall row's head starts at its top */
-.lane-head-card.raw-sys-head, .lane-row.is-zoomed .track-head-inner, .row-drum-pad .track-head-inner, .row-track:is(.mode-sound, .mode-mix) .track-head-inner { justify-content: flex-start; }
+ .track-head-inner { gap: 3px; }
+
+.track-cell { min-height: 78px; }
+

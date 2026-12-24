@@ -11,7 +11,7 @@ const job=(id,q)=>{const P=q.params,tr={name:'CHECK',mode:0,level:95,pan:0,sends
 const SP={rate:100,diction:88,cons:95,breath:0,glide:30,vib:0,attack:8,release:80},base=[45,52,60,64];
 const say=(id,t,v)=>job(id,{voiceType:v,style:9,mode:'say',lyric:t+'.',patWords:t.split(' '),params:SP});
 const sing=(id,t,v)=>job(id,{voiceType:v,style:1,mode:'word',lyric:t,params:{...SP,vib:40,release:140},notes:t.split(' ').map(()=>({d:.25+rnd()*.7,k:base[v]+[0,2,4,5,7,9,12][Math.floor(rnd()*7)]}))});
-if(what==='check'){const src=readFileSync(new URL('../../../ui/spl-ui.js',import.meta.url),'utf8'),i=src.indexOf('const VCHECK_QUEUE = ')+21;for(const q of eval(src.slice(i,src.indexOf('\n];',i)+2)))job(q.id,q);}
+if(what==='check')for(const q of (await import('./check.js')).default)job(q.id,q);
 else if(what==='made'){const W=readFileSync(new URL('../../cmudict/cmudict.dict',import.meta.url),'latin1').split('\n').map(l=>l.split(' ')[0]).filter(w=>/^[a-z]{2,8}$/.test(w)),known=new Set(W);
  const C=[...new Set(readFileSync(new URL('../../../docs/archive/STELLATE88-LOG.md',import.meta.url),'utf8').toLowerCase().match(/\b[a-z]{2,9}\b/g))].filter(w=>known.has(w));
  for(let i=0;i<+(process.env.MADE||240);i++){const t=Array.from({length:5+Math.floor(rnd()*4)},()=>rnd()<.7?C[Math.floor(rnd()*C.length)]:W[Math.floor(rnd()*W.length)]).join(' ');say(String(i).padStart(4,'0')+'_'+t.replace(/ /g,'+'),t,i%4);}}

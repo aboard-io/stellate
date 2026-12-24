@@ -2,9 +2,6 @@ build*/
 __pycache__/
 node_modules/
 
-# the Studio's walk writes this report each run (tests/browser/studio-walk.mjs); read it locally, never committed
-/tests/browser/studio-covered.json
-
 # Local engine renders and object files
 /s88_*.wav
 /*.o

@@ -2,7 +2,7 @@
 // ui/tutorials/NAME.spl, one `let tutorial = {...}` read as data (ui/tutorials/README.md). Each step says what to do and
 // what to look for in the song itself, so any way of doing it counts, and Undo undoes it. The card has its own strip at the
 // bottom and the Studio ends where it begins (as with ui/kit/window.js), so it never covers what it talks about.
-// Defines window.S88Tutorial: open({id, source}), close(), host({...}: ui/spl-ui.js), read(source), problems(tutorial).
+// Defines window.S88Tutorial: open({id, source}), close(), host({...}: ui/lesson-room.js), read(source), problems(tutorial).
 (function (root) {
 'use strict';
 const doc = root.document, K = () => root.S88Kit, h = (what, attrs, ...kids) => K().h(what, attrs, ...kids);

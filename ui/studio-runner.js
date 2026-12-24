@@ -1062,7 +1062,7 @@ async function defaultLibLoader(name) {
 
 const sentence = s => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; };
 /** One studio is open at a time. The place that had one says so when another place opens one, and can have it back. A window over
- * the page (ui/host-window.js: host.window) is a place of its own, and is told by host.taken. */
+ * the page (ui/track-studio.js: host.window) is a place of its own, and is told by host.taken. */
 function moved(to) {
   const was = runtime.holder;
   if (!was || was.container === to || !was.container.isConnected) return;

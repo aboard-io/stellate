@@ -102,8 +102,8 @@ def random165(r, name)
 end
 
 # @module HUNDRED 158 OSCILLATORS
-# The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a
-# sawtooth, and what comes in at FM bends it, through nothing and backwards.
+# The 158 dual sine and sawtooth oscillator. Each is at its FREQ times the plate that is touched. WAVE turns
+# it from a sine to a sawtooth. What comes in at FM bends it, through nothing and backwards.
 # Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B.
 def oscillators158(r, name)
   role(r, "osc")
@@ -256,7 +256,7 @@ end
 
 # @module HUNDRED 123 SEQUENCER
 # The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a
-# PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes
+# PITCH; B and C from 0 to 1. STAGES is how many it goes round, and RESET goes back to the first. The pulse that moves it goes
 # on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C,
 # STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8.
 def sequencer123(r, name)
@@ -353,8 +353,8 @@ def hundred(r)
   return c
 end
 
-# the cords most of its patches share: the clock moves the stages, each stage's pulse fires the envelope, row A is both
-# oscillators' pitch, row B how loud each stage is, and the second oscillator bends the first by row C, as far as the envelope is up
+# the cords most of its patches share: the clock moves the stages, and each stage's pulse fires the envelope. Row A is both
+# oscillators' pitch, and row B how loud each stage is. The second oscillator bends the first by row C, as far as the envelope is up
 def played(r, c)
   patch(c.clock.pulses, c.seq.pulsein)
   patch(c.clock.pulses, c.dice.pulsein)

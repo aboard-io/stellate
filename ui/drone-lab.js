@@ -612,7 +612,7 @@ function draw() {
   lab.lay = true;
   if (key) { const back = key.startsWith('in ') ? box.querySelector(`[role=radiogroup][aria-label="${key.slice(3)}"] [aria-checked=true]`) : [...box.querySelectorAll('[data-key]')].find(x => x.dataset.key === key); if (back) back.focus({ preventScroll: true, focusVisible: false }); }
 }
-/** (host.hosted: it is a track's instrument, ui/host-window.js, and its state is the song's: { state(), changed(state), status() }) */
+/** (host.hosted: it is a track's instrument, ui/track-studio.js, and its state is the song's: { state(), changed(state), status() }) */
 function mount(container, host) {
   if (lab.page) lab.page.stop(); deaf(); const hosted = lab.hosted = (host && host.hosted) || null, kept = !hosted || hosted.t != null; // (a plug-in's page has no song: it is given the state)
   if (!kept) lab.state = D.state(hosted.state()); P.source = hosted ? st : null; P.other = () => lab.tap; P.changed = () => { if (P.say) { lab.say = P.say; P.say = ''; } head(); };

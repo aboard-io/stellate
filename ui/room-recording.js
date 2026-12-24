@@ -19,17 +19,6 @@ let clockOf = null, clockNow = null; const clock = () => { if (clockOf !== song(
 const here = c => !!TK.info(c.media), geo = c => (here(c) ? K.geo(c, T, clock()) : null);
 
 const Pic = window.S88DawClips.picture, wave = (...a) => Pic.wave(...a); // (the picture of a sound: ui/daw-clips.js)
-// ---- what a recording says of itself, its attacks and its tempo: found by a worker, once each
-const listened = new Map();
-function listen(id) {
-  if (listened.has(id)) return listened.get(id);
-  const p = (async () => {
-    const t = TK.info(id), n = Math.min(t.frames, t.rate * 1200), x = new Float32Array(n);
-    await TK.read(id, (d, at) => { for (let i = 0; i * 2 < d.length && at + i < n; ++i) { const m = (d[i * 2] + d[i * 2 + 1]) / 2; x[at + i] = Math.abs(m) > 5e-8 ? m : d[i * 2]; } }); // (left and right turned over against each other would be silence)
-    const w = new Worker('clip-analysis.js'); try { return await new Promise((ok, no) => { w.onmessage = e => (e.data.error ? no(new Error(e.data.error)) : ok(e.data)); w.onerror = e => no(new Error(e.message || 'it stopped')); w.postMessage({ x, rate: t.rate }, [x.buffer]); }); } finally { w.terminate(); }
-  })();
-  listened.set(id, p); p.catch(() => listened.delete(id)); return p;
-}
 /** the browser's input, by its own name for it */
 async function openInput(id) { await M.audioInput(false); if (M.start) M.start(); return !!await M.audioInput(true, id && id !== 'any' ? id : undefined); }
 
@@ -56,10 +45,10 @@ async function room(el, g) {
   };
   const where = s => { const b = Math.floor(s / 16 + 1e-6), q = Math.floor((s - b * 16) / 4 + 1e-6); return b + 1 + (q > 0 ? '.' + (q + 1) : ''); };
   /** something found by listening, done to the clip that was chosen when it began, wherever it is by then */
-  async function hear(fn) { const c = ready(), t = P.t; if (!c) return; say('Listening'); try { const a = await listen(c.media), k = clips().indexOf(c); if (gone || P.t !== t) return; if (k < 0) return say('The clip changed. Try again'); pickClip(k); fn(c, a); panel(); } catch (e) { say('That could not be heard: ' + (e && e.message || e)); } }
-  const inside = (c, hits) => { const G = geo(c), l = hits.filter(q => q >= G.from - 1 && q <= G.from + G.len); return l.length > 4000 ? l.filter((_, i) => i % Math.ceil(l.length / 4000) === 0) : l; };
+  async function hear(fn) { const c = ready(), t = P.t; if (!c) return; say('Listening'); try { const a = await TK.heard(c.media), k = clips().indexOf(c); if (gone || P.t !== t) return; if (k < 0) return say('The clip changed. Try again'); pickClip(k); fn(c, a); panel(); } catch (e) { say('That could not be heard: ' + (e && e.message || e)); } }
+  const inside = (c, hits) => TK.inside(geo(c), hits);
   /** a mode that keeps attacks wants to know where they are: found by itself, not a step of undo */
-  async function attacks() { const c = chosen(), t = P.t; if (!c || c.comp || !here(c) || c.lock === 0 || (c.hits || []).length || !['BEATS', 'FULL'].includes(c.mode || 'FULL')) return; const a = await listen(c.media).catch(() => null), k = clips().indexOf(c); if (!a || k < 0 || P.t !== t) return; const hits = inside(c, a.hits); if (hits.length) run('clip.set', { k, set: { hits } }, { history: false }); }
+  async function attacks() { const c = chosen(), t = P.t; if (!c || c.comp || !here(c) || c.lock === 0 || (c.hits || []).length || !['BEATS', 'FULL'].includes(c.mode || 'FULL')) return; const a = await TK.heard(c.media).catch(() => null), k = clips().indexOf(c); if (!a || k < 0 || P.t !== t) return; const hits = inside(c, a.hits); if (hits.length) run('clip.set', { k, set: { hits } }, { history: false }); }
   const sure = a => (a.tempo.sure < 0.4 ? ', but check it by ear' : '');
   const tempo = {
     find: () => hear((c, a) => { if (!a.tempo) return say('It has no steady tempo. Set it by hand'); run('clip.fit', { bpm: a.tempo.bpm, down: a.tempo.down, hits: inside(c, a.hits) }); say('It is at ' + a.tempo.bpm.toFixed(1) + sure(a) + '. Now it keeps to the song'); }),

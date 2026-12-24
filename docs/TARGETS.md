@@ -9,13 +9,13 @@ STELLATE is one set of parts built into several things. This is the plan for bui
 | **Engine** | The sound. C++, with no framework in it | Builds for the browser, macOS and Linux |
 | **Graph** | Every function by name, the song, undo and SPL (`ui/os`). JavaScript | Runs in a browser, and in node with no screen |
 | **Host** | What a device gives: audio, MIDI, files, a clock, somewhere to keep things | A different one in each place, never written down as one contract |
-| **Face** | What a person sees and holds | The Studio and DAW page. No face yet for a small device |
+| **Face** | What a person sees and holds | The page (Song and Map). No face yet for a small device |
 
 A target is a choice of one from each. It adds no function of its own: if a target can do something, it is a command, and every other target can do it too.
 
 There are four faces to choose from:
 
-1. **Full page:** the DAW page and the Studio.
+1. **Full page:** the song's page and the map.
 2. **One instrument:** a rack or a model filling a window.
 3. **Controls:** a menu tree, any number of knobs and pads, and a small screen or none.
 4. **Text:** the command line and SPL.

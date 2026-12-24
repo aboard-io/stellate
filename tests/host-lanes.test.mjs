@@ -8,7 +8,7 @@ import { root, M, Doc, Hosts, O, clone, init, mountRack, engine } from './hosts-
 const require = createRequire(import.meta.url), ui = f => new URL('ui/' + f, root), text = f => readFileSync(ui(f), 'utf8'), buf = f => { const b = readFileSync(ui(f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 for (const f of ['export-core.js', 'export-page.js']) new Function('window', 'globalThis', text(f))(window, window);
 const X = window.S88Export, factory = require(ui('s88engine.js').pathname), roms = { wasm: buf('s88engine.wasm'), tables: { json: text('tables.json'), buf: buf('tables.wav') } };
-// (the page's own: ui/spl-ui.js evalAutoLane, for straight lines)
+// (the page's own: ui/daw-rows.js, for straight lines)
 const height = (l, bar) => { const p = l.points; for (let i = 0; i + 1 < p.length; ++i) if (bar <= p[i + 1].bar) return Math.max(0, Math.min(1, p[i].val + (p[i + 1].val - p[i].val) * Math.max(0, bar - p[i].bar) / (p[i + 1].bar - p[i].bar))); return p[p.length - 1].val; };
 const tools = { eval: height, params: [{ id: 'master', lo: 0, hi: 100 }], engineParam: () => -1 };
 const lane = (t, key, ...points) => ({ id: 'a' + key, on: 1, target: { track: t, param: 'host:' + key }, points: points.map(([bar, val]) => ({ bar, val })) });

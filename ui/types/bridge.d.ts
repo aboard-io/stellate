@@ -109,6 +109,7 @@ interface S88Model {
   onStatus?: (st: EngineStatus) => void;
   onSamplesChanged?: () => void;
   onTakes?: () => void;
+  onTakesDrawn?: () => void;
   onEngineOps?: (ops: EngineOp[]) => void;
   applyOp?: (op: EngineOp) => void;
 
@@ -142,7 +143,7 @@ interface S88Model {
   audioEdit(id: number, op: string, from: number, to: number, opts?: object): Promise<any>;
   audioRecord(t: number, inBar: number, outBar?: number | null, count?: number | null): Promise<any>;
   audioRecStop(): Promise<any>;
-  audioInput(on: boolean): Promise<any>;
+  audioInput(on: boolean, device?: string): Promise<any>;
   audioGc(ids?: number[]): Promise<any>;
   // THE LOOPER (section 60)
   looper: LooperState;

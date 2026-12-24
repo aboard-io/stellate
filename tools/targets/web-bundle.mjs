@@ -19,11 +19,11 @@ const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || '
  * @type {Record<string, RegExp>} */
 const PACKS = {
   start: /^(genres|cast|samples|tables)\.json$|^os\/packages\.json$|^presets\/[\w-]+\.json$|^songs\/(index|river)\.json$|^manual\/[\w-]+\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$|^spl\/faces\/voice\.spl$|^spl\/libraries\/faces\.spl$/,
-  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$|^kit\/fx-start\.json$|^clipart\/icons\.json$/,
+  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$|^clipart\/icons\.json$/,
   surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/[\w-]+\.spl$/,
 };
 /** @type {Record<string, { js?: string, packs: string[] }>} */
-const PAGES = { 'studio.html': { js: 'studio', packs: ['start', 'studio'] }, 'daw.html': { js: 'daw', packs: ['start'] }, 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
+const PAGES = { 'daw.html': { js: 'daw', packs: ['start'] }, 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped

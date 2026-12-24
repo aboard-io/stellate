@@ -2240,422 +2240,6 @@
         "transform_pattern_notes"
       ]
     },
-    "ui-browser": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_wb_file_rows",
-        "_wb_outline",
-        "_wb_row",
-        "_wb_toolbar",
-        "_wb_tree",
-        "render_raw_browser",
-        "render_raw_repl",
-        "wb_btn",
-        "wb_ico"
-      ]
-    },
-    "ui-compose": {
-      "uses": [
-        "ui-prim",
-        "ui-kit"
-      ],
-      "exports": [
-        "cw_cands",
-        "cw_chords",
-        "cw_key_octave",
-        "cw_window",
-        "render_raw_guide",
-        "render_raw_pro"
-      ]
-    },
-    "ui-desk": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "render_raw_buses_row",
-        "render_raw_repl_row",
-        "render_raw_sends_row"
-      ]
-    },
-    "ui-desk-final": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_render_final_auto_deck",
-        "render_raw_final_mix_row"
-      ]
-    },
-    "ui-desk-strips": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_render_final_desk_strips"
-      ]
-    },
-    "ui-dialogs": {
-      "uses": [
-        "ui-prim",
-        "ui-kit"
-      ],
-      "exports": [
-        "dg_gap",
-        "dg_hook",
-        "dg_modal",
-        "dg_named",
-        "dg_tile",
-        "dg_tiles",
-        "render_raw_cpu",
-        "render_raw_meter_modal",
-        "render_raw_scope_modal",
-        "render_raw_style_modal",
-        "render_raw_tuning"
-      ]
-    },
-    "ui-dialogs-b": {
-      "uses": [
-        "ui-prim",
-        "ui-kit",
-        "ui-dialogs"
-      ],
-      "exports": [
-        "render_raw_floppy",
-        "render_raw_patchbay",
-        "render_raw_perform"
-      ]
-    },
-    "ui-editor": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "render_raw_editor"
-      ]
-    },
-    "ui-editor-docks": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_ed_act",
-        "_ed_adj_of",
-        "_ed_lines",
-        "_ed_pic",
-        "_ed_pop",
-        "_render_editor_adj_dock",
-        "_render_editor_lines_dock",
-        "_render_editor_sub_dock",
-        "p_tool"
-      ]
-    },
-    "ui-editor-grid": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_ed_val_of",
-        "_ed_val_txt",
-        "_render_editor_grid"
-      ]
-    },
-    "ui-helpers-a": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_raw_clip_roll_svg",
-        "_raw_drum_name",
-        "_raw_eq_db",
-        "_raw_find_lane_def",
-        "_raw_is_vox_track",
-        "_raw_lane_col",
-        "_raw_lbl_overlay",
-        "_raw_list_has",
-        "_raw_mode_icon",
-        "_raw_note_name",
-        "_raw_pad_count",
-        "_raw_pad_row_name",
-        "_raw_pan_str",
-        "_raw_preset_lbl",
-        "_raw_prog_of",
-        "_raw_row_view",
-        "_raw_scene_of",
-        "_raw_zoom_bar",
-        "_raw_zoom_btn",
-        "render_lane_svg_rich"
-      ]
-    },
-    "ui-helpers-b": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_raw_adsr_svg",
-        "_raw_cube_idx",
-        "_raw_cube_name",
-        "_raw_eq_svg",
-        "_raw_fmt_ms",
-        "_raw_fx_param_val_lbl",
-        "_raw_has_auto",
-        "_raw_head_wrap",
-        "_raw_is_mix_auto_lane",
-        "_raw_lfo_is_cube",
-        "_raw_lfo_mod_cnt",
-        "_raw_mod_has",
-        "_raw_mseg_svg",
-        "_raw_row_lfos",
-        "_raw_send_lbl",
-        "_raw_view_icon"
-      ]
-    },
-    "ui-home": {
-      "uses": [
-        "ui-prim",
-        "ui-kit",
-        "transform-lanes",
-        "ui-helpers-a",
-        "ui-helpers-b",
-        "ui-sound-drums",
-        "ui-sound-src",
-        "ui-track-sound",
-        "ui-track-mix",
-        "ui-tl-head",
-        "ui-tl-video",
-        "ui-tl-top",
-        "ui-timeline",
-        "ui-desk-strips",
-        "ui-desk-final",
-        "ui-desk",
-        "ui-editor-grid",
-        "ui-editor-docks",
-        "ui-editor",
-        "ui-browser",
-        "ui-dialogs",
-        "ui-dialogs-b",
-        "ui-modals-b",
-        "ui-modals-c",
-        "ui-modals-hub",
-        "ui-modals-d",
-        "ui-modals-e",
-        "ui-compose"
-      ],
-      "exports": [
-        "render_home"
-      ]
-    },
-    "ui-icons": {
-      "uses": [],
-      "exports": [
-        "_p_dc",
-        "_p_fc",
-        "_p_icon_svg_el",
-        "_p_rc",
-        "_p_sc",
-        "_p_sw",
-        "p_icon"
-      ]
-    },
-    "ui-kit": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "p_art",
-        "p_effect",
-        "p_empty",
-        "p_error",
-        "p_group",
-        "p_kit",
-        "p_more",
-        "p_seg",
-        "p_sq",
-        "p_steps"
-      ]
-    },
-    "ui-library": {
-      "uses": [
-        "ui-prim",
-        "ui-kit"
-      ],
-      "exports": [
-        "_lib",
-        "lib_example"
-      ]
-    },
-    "ui-modals-b": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_cof_moves",
-        "render_raw_cof",
-        "render_raw_score"
-      ]
-    },
-    "ui-modals-c": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": []
-    },
-    "ui-modals-d": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "render_raw_tf"
-      ]
-    },
-    "ui-modals-e": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "render_raw_keyboard",
-        "render_raw_vcheck"
-      ]
-    },
-    "ui-modals-hub": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "genre_amount",
-        "genre_families",
-        "genre_pick",
-        "genre_row",
-        "render_raw_genre"
-      ]
-    },
-    "ui-prim": {
-      "uses": [
-        "ui-icons"
-      ],
-      "exports": [
-        "_p_in_list",
-        "p_btn",
-        "p_cube",
-        "p_el",
-        "p_el_a",
-        "p_el_s",
-        "p_f1",
-        "p_fader",
-        "p_fader_bank",
-        "p_field",
-        "p_fx_meta",
-        "p_fx_unit",
-        "p_fx_vis",
-        "p_grid",
-        "p_knob",
-        "p_lfo_wave",
-        "p_menu",
-        "p_mod",
-        "p_modal",
-        "p_named",
-        "p_panel_control",
-        "p_slider",
-        "p_spinner",
-        "p_svg_el",
-        "p_toggle",
-        "p_txt",
-        "p_vu_master",
-        "p_vu_track",
-        "p_wave",
-        "raw_ink_on",
-        "raw_track_color"
-      ]
-    },
-    "ui-sound-drums": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_raw_hit_bays",
-        "_render_drum_sound_bay"
-      ]
-    },
-    "ui-sound-src": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_render_sound_cube_bay",
-        "_render_sound_model_bay",
-        "_render_sound_n9_bay",
-        "_render_sound_picture_bay",
-        "_render_sound_sample_bay",
-        "_render_sound_vox_bay",
-        "_sound_kind_btns"
-      ]
-    },
-    "ui-timeline": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_render_tl_track_rows",
-        "render_raw_timeline"
-      ]
-    },
-    "ui-tl-head": {
-      "uses": [
-        "ui-prim",
-        "transform-lanes"
-      ],
-      "exports": [
-        "_render_auto_sublanes",
-        "_render_genre_qual_svg",
-        "_render_ops_sublanes",
-        "render_raw_topbar"
-      ]
-    },
-    "ui-tl-top": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_render_tl_tempo_row",
-        "_render_tl_top_rows"
-      ]
-    },
-    "ui-tl-video": {
-      "uses": [
-        "ui-prim",
-        "ui-kit",
-        "ui-dialogs"
-      ],
-      "exports": [
-        "render_video_dialog",
-        "render_video_page",
-        "render_video_row"
-      ]
-    },
-    "ui-track-mix": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_render_drum_pad_rows",
-        "_render_row_mix",
-        "_render_row_sound_mix"
-      ]
-    },
-    "ui-track-sound": {
-      "uses": [
-        "ui-prim"
-      ],
-      "exports": [
-        "_raw_into",
-        "_raw_into_btn",
-        "_render_into_bay",
-        "_render_row_sound",
-        "_render_sound_env_bays"
-      ]
-    },
     "universal-gm": {
       "uses": [
         "instrument"
@@ -4219,6 +3803,11 @@
       "deck",
       "value"
     ],
+    "dj.kept": [
+      "deck",
+      "name",
+      "value"
+    ],
     "dj.load": [
       "deck",
       "genre",
@@ -5716,6 +5305,16 @@
       "value"
     ],
     "midi.clockIn": [
+      "value"
+    ],
+    "midi.learn": [
+      "at",
+      "cc",
+      "value"
+    ],
+    "midi.move": [
+      "cc",
+      "v",
       "value"
     ],
     "midi.mpe": [
@@ -7828,22 +7427,15 @@
       "label",
       "value"
     ],
-    "song.export": [
-      "mix",
-      "stems",
-      "midi",
-      "disk",
-      "project",
-      "score",
-      "format",
-      "rate",
-      "range",
-      "from",
-      "to",
-      "tail",
+    "song.export": [],
+    "song.exportStop": [
       "value"
     ],
-    "song.exportStop": [
+    "song.import": [
+      "data",
+      "text",
+      "name",
+      "add",
       "value"
     ],
     "song.init": [

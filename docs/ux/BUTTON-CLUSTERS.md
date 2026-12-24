@@ -1,7 +1,9 @@
-# Where buttons are packed together
+# Where buttons were packed together
+
+This is about the first Studio page, which is gone. It is kept for the pictures and for what was learned.
 
 A cluster is eight or more differently labelled controls with edges within 10 px, at 1280 by 900, found by
-[ui_clusters.mjs](../../tools/ui_clusters.mjs). Below: each one that was rebuilt, with pictures; what the tool finds now;
+a tool that measured the page. Below: each one that was rebuilt, with pictures; what the tool finds now;
 and what it found before any of this. The rules that came out of it are in [HIG.md](../HIG.md), section 18.
 
 ## Rebuilt

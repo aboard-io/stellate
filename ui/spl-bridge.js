@@ -1,6 +1,5 @@
-// STELLATE 88 — Real SPL Runtime Bridge (Logic + Full Home Page UI)
-// Loads and executes all musical & UI SPL libraries directly through Stellate's real SPL interpreter
-// (ui/os/core/spl.js -> window.S88Spl), with live in-memory SPL hot-reload support.
+// THE SPL THE PAGE ITSELF RUNS ON: the transforms, the composer's steps, the NEURON's instruments and programs are SPL
+// libraries (ui/spl/libraries), loaded here once into the interpreter (ui/os/core/spl.js) and called as functions.
 // Defines window.S88SplBridge.
 (function (root) {
 'use strict';
@@ -22,35 +21,6 @@ const LIB_NAMES = [
   'pro-compose',
   'instrument',
   'universal-gm',
-  'ui-icons',
-  'ui-prim',
-  'ui-kit',
-  'ui-helpers-a',
-  'ui-helpers-b',
-  'ui-sound-drums',
-  'ui-sound-src',
-  'ui-track-sound',
-  'ui-track-mix',
-  'ui-tl-head',
-  'ui-tl-video',
-  'ui-tl-top',
-  'ui-timeline',
-  'ui-desk-strips',
-  'ui-desk-final',
-  'ui-desk',
-  'ui-editor-grid',
-  'ui-editor-docks',
-  'ui-editor',
-  'ui-browser',
-  'ui-dialogs',
-  'ui-dialogs-b',
-  'ui-modals-b',
-  'ui-modals-c',
-  'ui-modals-hub',
-  'ui-modals-d',
-  'ui-modals-e',
-  'ui-compose',
-  'ui-home',
 ];
 
 const libCache = new Map();
@@ -58,7 +28,7 @@ let session = null;
 let ready = false;
 let loadingPromise = null;
 let callQueue = Promise.resolve();
-let stats = { runs: 0, lastSteps: 0, lastRenderSteps: 0, lastError: null };
+let stats = { runs: 0, lastSteps: 0, lastError: null };
 
 const meta = {
   lanes: [],
@@ -117,7 +87,6 @@ async function bootSession() {
   }
   const nextSess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const bootSrc = [
-    'use "ui-home"',
     'use "transform-lanes"',
     'use "step-compose"',
     'use "pro-compose"',
@@ -213,42 +182,12 @@ async function call(fnName, ...args) {
     stats.runs += 1;
     stats.lastSteps = r.steps;
     stats.lastMs = Math.round(dt * 100) / 100;
-    if (fnName === 'render_home') {
-      stats.lastRenderSteps = r.steps;
-      stats.lastRenderMs = stats.lastMs;
-    }
     if (!r.ok) {
       stats.lastError = fnName + ' line ' + r.line + ': ' + r.error;
       throw new Error('SPL ' + stats.lastError);
     }
     stats.lastError = null;
     return session.vars.get('__out');
-  });
-}
-
-// Hot-reload an SPL library in memory, reverting automatically if parsing or boot fails
-async function reloadLibrary(name, newSource) {
-  await ensureReady();
-  return runQueued(async () => {
-    const prev = libCache.get(name);
-    libCache.set(name, newSource);
-    const res = await bootSession();
-    if (!res.ok) {
-      if (prev !== undefined) libCache.set(name, prev);
-      else libCache.delete(name);
-      return res;
-    }
-    return { ok: true, steps: res.steps };
-  });
-}
-
-async function restoreLibrary(name) {
-  await ensureReady();
-  return runQueued(async () => {
-    const text = await fetchLib(name, true);
-    if (text == null) return { ok: false, error: 'Could not load ' + name + '.spl' };
-    const res = await bootSession();
-    return res.ok ? { ok: true, text, steps: res.steps } : res;
   });
 }
 
@@ -401,23 +340,13 @@ function getLibrarySource(name) {
   return libCache.get(name) || '';
 }
 
-// one more library in the running session (the component library page's examples)
-async function useLibrary(name) {
-  await ensureReady(); await fetchLib(name);
-  return runQueued(async () => { const r = await root.S88Spl.run('use "' + name + '"', makeHost({}), session); if (!r.ok) throw new Error(name + ' line ' + r.line + ': ' + r.error); });
-}
-
 const API = {
   LIB_NAMES,
-  useLibrary,
   meta,
   stats: () => ({ ...stats, ready, loadedLibs: session ? [...session.loaded] : [] }),
   ensureReady,
   call,
-  reloadLibrary,
-  restoreLibrary,
   runScript,
-  renderHome: (songSnap, uiState, hostCtx) => call('render_home', songSnap, uiState, hostCtx),
   cofCellFromPoint: (keyPc, scaleSteps, keyNames, sx, sy) =>
     call('cof_cell_from_point', keyPc, scaleSteps, keyNames, sx, sy),
   renderLaneSvg: (lane, nBars, cyc, locked, vals, div = 1, noteTs = []) =>

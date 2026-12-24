@@ -67,7 +67,8 @@ the mix do the same.
 On the song's own page, **Library** or `/` opens the finder: the shelves as a list, and a search over all of it. A sound or an
 effect plays on an engine of its own (`ui/audition.js`), so the song is not touched, and **Use on Pad** puts it on the chosen
 sound. A click on a genre or a song makes it the song; on a studio, a rack or a lesson, walks into it, and Escape comes out. The
-arrows only move and play. A chapter of the manual opens as a room.
+arrows only move and play. A chapter of the manual opens as a room, with its headings at the left. The search looks inside
+every chapter (`ui/chapter.js`), and so does **Find** on the map.
 
 `ui/browse.js` joins the lists the app already has, and has none of its own. `ui/finder.js` is the list, `ui/room.html` one room
 and `ui/room-host.js` what a room may ask of the page. The song, its commands and the engine are the page's, so what is made in a
@@ -120,8 +121,8 @@ keeps the place. On the song's own page the names of the rows and stages stay at
 
 ## Not here
 
-What is drawn by hand rather than set (points of a drawn envelope, a cube's path, the cables of a rack),
-waves on a drum pad, and recording. The Studio has these. The idea of living things on one canvas, with F to walk up to one, is from
+What is drawn by hand rather than set (points of a drawn envelope, a cube's path) and waves on a drum pad. [MOVE.md](MOVE.md) has
+the rest. The idea of living things on one canvas, with F to walk up to one, is from
 [Tapestries](https://blog.archive.org/2026/10/29/weaving-tapestries/) at the Internet Archive.
 
 ## To add a part

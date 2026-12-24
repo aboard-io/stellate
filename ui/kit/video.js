@@ -5,7 +5,7 @@
 //                settings of what is chosen
 // What can be done to a scene is here too (act), each a command (film.* in ui/os/app/film.js, section.* where the film follows the
 // music) and one step of the song's own undo. The engine draws (video-engine.js),
-// the small pictures are ui/kit/video-pictures.js, and spl-ui.js lends the song, the settings and the clock (host).
+// the small pictures are ui/kit/video-pictures.js, and ui/daw-rows.js lends the song, the settings and the clock (host).
 (function (root) {
 'use strict';
 const K = root.S88Kit, P = root.S88VideoPictures, doc = root.document, h = K.h, VE = () => root.S88VideoEngine;

@@ -1,5 +1,5 @@
 // The genres you write in the Studio: one SPL script each (genre-spl.js), kept in this browser, new ones and factory ones
-// you have changed. The genre page, the source browser and the REPL all read and write the script here, and the band
+// you have changed. The console reads and writes the script here, and the band
 // (stellate.js) plays what it makes. Defines window.S88GenreBook. No screen.
 (function (root) {
 'use strict';
@@ -69,7 +69,7 @@ function words() {
 async function save(id, src) {
   const r = await run(src); if (!r.genre) return { error: r.errors[0].say, line: r.errors[0].line };
   const k = keep(id, src, r); if (k.error) return { error: k.error, line: (G.places(src).get('name') || { line: 1 }).line };
-  book.at = k.id; const page = root.S88GenrePage; if (page && page.changed) page.changed(k.id, src);
+  book.at = k.id;
   return { id: k.id, name: r.genre.name, kept: k.kept, from: r.map.from, differs: differences(parentOf(r.map) || G.PLAIN, r.whole).map(d => d[0]) };
 }
 const spoken = p => p.replace(/[._]/g, ' '), listed = l => l.length ? l.slice(0, 12).map(spoken).join(', ') + (l.length > 12 ? ' and ' + (l.length - 12) + ' more' : '') : 'nothing';
@@ -88,10 +88,10 @@ async function repl(text, push, links, host) {
   const show = k => { book.at = k; const m = of(record(k).name); push('out', m.name + (m.from ? ' from ' + m.from : '') + ' · ' + [].concat(m.tempo).join(' to ') + ' BPM · ' + G.say(m.scale).slice(1, -1) + ' · ' + [m.drums.kit, m.bass.sound, m.chords.sound, m.lead.sound].map(x => typeof x === 'string' ? x : Object.keys(x).join(' or ')).join(', ')); links([['HEAR', 'genre hear'], ['EDIT', 'genre edit'], ['DIFFERS', 'genre differs']], push); };
   if (!said) return show(id);
   if (first === 'hear') { host.openComposed(await host.composeGenre(name, 1 + Math.floor(Math.random() * 99999)), name, true); push('out', 'A song of ' + name + '. UNDO brings yours back'); return; }
-  if (first === 'edit') { root.location.hash = '#/open/genre/' + id; return; }
+  if (first === 'edit') { host.openGenre(id); return; }
   if (first === 'differs') { const r = await run(await source(id)), P = r.map && parentOf(r.map); if (!P) { push('out', name + ' has no parent'); return; } for (const [p, a, b] of differences(P, r.whole)) push('out', spoken(p) + ': ' + (b === undefined ? 'none' : G.say(b)) + (a === undefined ? '' : '   (' + r.map.from + ': ' + G.say(a) + ')')); return; }
   if (first === 'new') { const n = (rest || fresh('MY ' + name)).replace(/"/g, '').toUpperCase(); const k = await save('', start(n, name)); if (k.error) push('err', k.error); else show(k.id); return; }
-  if (first === 'back') { if (!written(id)) { push('out', name + ' is as it came'); return; } drop(id); if (!record(id)) { book.at = ''; push('out', name + ' is gone'); } else { const page = root.S88GenrePage; if (page && page.changed) page.changed(id, await source(id)); show(id); } return; }
+  if (first === 'back') { if (!written(id)) { push('out', name + ' is as it came'); return; } drop(id); if (!record(id)) { book.at = ''; push('out', name + ' is gone'); } else show(id); return; }
   const field = G.FIELD(first), group = G.GROUPS.includes(first);
   if (!field && !group) { const k = idOf(said.replace(/"/g, '')); if (k) return show(k); push('err', 'No genre or field called ' + said + G.near(first, [...Object.keys(VERBS), ...G.FIELDS.map(f => f.path)])); return; }
   if (!rest) { const v = G.get(of(name), first); push('out', spoken(first) + ': ' + (v === undefined ? 'none' : G.say(v)) + (field ? '   ' + field.about : '')); return; }

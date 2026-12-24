@@ -3,12 +3,12 @@
 //   node tests/browser/run.mjs note-files
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), k = id => page.locator(`[data-k=${id}]`);
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 try {
-  await page.goto(new URL('surface.html', studio()).href); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await page.goto(home('')); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await page.evaluate(() => window.S88Rooms.need('note-files.js'));
   const now = () => page.evaluate(() => ({ name: window.S88.song.name, tracks: window.S88.song.tracks.length, song: JSON.stringify(window.S88.song.tracks) })), old = await now();
   const open = (kind, name) => page.evaluate(async ([kind, name]) => { const sc = window.S88Score.fromSong(window.S88Schema.migrate(await (await fetch('songs/fugue.json')).json())), f = new File([kind === 'mid' ? window.S88MidiFile.write(sc) : window.S88MusicXml.write(sc).text], name); if (!window.S88NoteFiles.is(f)) throw new Error('not known'); await window.S88NoteFiles.open(window.S88Surface.page.g, f); }, [kind, name]);

@@ -19,7 +19,7 @@ const KW_DOCS = {
   as:       { sig: 'repeat n as i', desc: 'Bind the 0-based loop counter in repeat.', ex: 'repeat 8 as i' },
   break:    { sig: 'break', desc: 'Exit the innermost loop immediately.', ex: 'if x == 0\n  break\nend' },
   continue: { sig: 'continue', desc: 'Skip to the next iteration of the innermost loop.', ex: 'if x < 0\n  continue\nend' },
-  use:      { sig: 'use "library"', desc: 'Import a library from spl/libraries/ into this module.', ex: 'use "ui-prim"' },
+  use:      { sig: 'use "library"', desc: 'Import a library from spl/libraries/ into this module.', ex: 'use "theory"' },
   and:      { sig: 'a and b', desc: 'Short-circuit logical AND.', ex: 'if a > 0 and b > 0' },
   or:       { sig: 'a or b', desc: 'Short-circuit logical OR.', ex: 'let v = x or 0' },
   not:      { sig: 'not expr', desc: 'Logical negation.', ex: 'if not playing' },
@@ -184,7 +184,7 @@ function buildSymbolIndex(fullCode, curId, curCat) {
     if (name === curId) continue;
     const src = br.getLibSource ? br.getLibSource(name) : null;
     if (typeof src === 'string' && src.length) {
-      const c = (name === 'ui-prim' || name === 'ui-home') ? 'ui' : 'music';
+      const c = 'music';
       indexDefsInText(map, src, name, c);
     }
   }

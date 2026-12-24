@@ -2,16 +2,22 @@
 // its notes, and into a video whose pictures are given the sound and have the clock to themselves; the master changed from here and undone; two songs on the decks, matched, faded across, and quiet once left.
 //   node tests/browser/run.mjs room-export
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { readFileSync } from 'node:fs';
+import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); const k = id => page.locator(`[data-k=${id}]`);
 try {
-  await page.goto(new URL('surface.html', studio()).href); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await page.evaluate(() => window.S88Surface.visit('room:export/in', 0)); await k('exgo').waitFor();
+  await page.goto(home('')); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await page.evaluate(() => window.S88Surface.visit('room:export/in', 0)); await k('exgo').waitFor();
   assert.match(await page.locator('.ex-sum').innerText(), /^3:42 .*The song\. About \d+ MB/);
   const s = await page.locator('.ex-strip').boundingBox(), bar = b => s.x + (b + .5) / 96 * s.width; await page.mouse.move(bar(28), s.y + 50); await page.mouse.down(); await page.mouse.move(bar(29), s.y + 50, { steps: 4 }); await page.mouse.up(); assert.equal(await page.locator('.ex-said').innerText(), 'Bars 29 to 30');
   await k('ex-midi').click(); const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), k('exgo').click()]); assert.equal(file.suggestedFilename(), 'RIVER bars 29-30.zip'); await page.locator('.ex-ok').waitFor(); assert.match(await page.locator('.ex-ok').innerText(), /Saved RIVER bars 29-30\.zip/);
+  const zip = readFileSync(await file.path()).toString('latin1'); assert(/PK\x01\x02[^]*\.mid/.test(zip) && /PK\x01\x02[^]*\.wav/.test(zip), 'the notes and the mix are in it');
   await k('ex-midi').click(); await k('ex-mix').click(); assert.equal(await k('exgo').isDisabled(), true); await k('ex-mix').click();
+  // the mix alone: two bars of music in a WAV
+  const [one] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), k('exgo').click()]), w = readFileSync(await one.path()); assert.match(one.suggestedFilename(), /\.wav$/); await page.locator('.ex-ok').waitFor();
+  const secs = await page.evaluate(() => { const m = window.S88.tempoMap(window.S88.song); return m ? m.at(480) - m.at(448) : 32 * 15 / window.S88.song.bpm; }), rate = w.readUInt32LE(24), frame = w.readUInt16LE(32), data = w.indexOf('data') + 8, wide = frame / w.readUInt16LE(22);
+  assert.equal(w.toString('latin1', 0, 4) + w.toString('latin1', 8, 12), 'RIFFWAVE'); assert((w.length - data) / frame >= Math.floor(secs * rate) - 1, 'all of the two bars'); let loud = 0; for (let i = data; i + wide <= w.length; i += wide) loud = Math.max(loud, Math.abs(w.readInt16LE(i + wide - 2))); assert(loud > 1000, 'there is music in it: ' + loud);
   const era = () => page.evaluate(() => window.S88App.eraNow()?.name || ''); await k('exera').selectOption({ index: 1 }); await page.waitForFunction(() => window.S88App.eraNow(), null, { timeout: 30000 }); await page.evaluate(() => window.S88C.exec('edit.undo')); assert.equal(await era(), '');
 
   // the video, with the drawer's stage asking to be drawn all the while

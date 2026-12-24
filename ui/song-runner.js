@@ -53,7 +53,7 @@ async function play(/** @type {string} */ src) {
   return r.ok ? { ok: true, song: JSON.parse(JSON.stringify(w.S88.song)), out: r.out || [] } : { ok: false, error: r.error, line: r.line || 0 };
 }
 
-// ---- a document's cells (ui/doc-page.js): one script at a time in the same hidden machine, from a song and the names the
+// ---- a document's cells (ui/doc-cells-plane.js): one script at a time in the same hidden machine, from a song and the names the
 // cells before it made. What comes back is a copy: { ok, song, at, vars: Map, defs, out, cmds, error, line }
 /** @param {string} src @param {{ song?: any, at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
 const cell = (src, from = {}) => queue(async () => {

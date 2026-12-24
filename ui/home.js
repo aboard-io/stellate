@@ -29,7 +29,7 @@ let frame = 0;
 window.S88Host.use({
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
   download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
-  go: key => { const tab = { mix: 'effects', fx: 'mix', mod: 'moves', sound: 'sound', notes: 'notes', chords: 'chords', song: 'mix', video: 'video' }[String(key).toLowerCase()]; if (tab) { g().U.tab = tab; g().U.shut = false; g().paint(); } },
+  go: key => { if (/^#/.test(key)) { location.hash = key; return; } const tab = { mix: 'effects', fx: 'mix', mod: 'moves', sound: 'sound', notes: 'notes', chords: 'chords', song: 'mix', video: 'video' }[String(key).toLowerCase()]; if (tab) { g().U.tab = tab; g().U.shut = false; g().paint(); } },
 });
 
 /** Ask for the offline copy once the page is up: it fetches everything, so the sounds go first. Not in the apps or a plug-in, which have their own files */

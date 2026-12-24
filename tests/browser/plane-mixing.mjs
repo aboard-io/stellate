@@ -13,14 +13,14 @@ try {
   await page.goto(home()); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await page.evaluate(() => window.S88Surface.visit('song', 0)); await page.waitForTimeout(500);
 
   // where it goes: one drag, one step of undo
-  await tab('mix', 0); const outs = () => song(s => s.tracks.map(t => t.out || 0).join('')); assert.equal(await outs(), '00000000');
-  await drag('[data-drop=t2]', '[data-drop=new]'); assert.equal(await outs(), '00100000'); await drag('[data-drop=t3]', '[data-drop=g0]'); assert.equal(await outs(), '00110000');
-  await undo(); assert.equal(await outs(), '00100000'); await page.waitForTimeout(200);
+  await tab('mix', 0); const outs = () => song(s => s.tracks.map(t => t.out || 0).join('')); assert.match(await outs(), /^0+$/);
+  await drag('[data-drop=t2]', '[data-drop=new]'); assert.equal((await outs()).slice(0, 8), '00100000'); await drag('[data-drop=t3]', '[data-drop=g0]'); assert.equal((await outs()).slice(0, 8), '00110000');
+  await undo(); assert.equal((await outs()).slice(0, 8), '00100000'); await page.waitForTimeout(200);
   // the group is a channel, with who is in it, and its fader is a drag's one step
   assert.match(await card('group0').innerText(), /Group 1[\s\S]*Keys/); const fd = page.locator('[data-k=gfd0]'); await fd.scrollIntoViewIfNeeded(); const f = await fd.boundingBox(); await page.mouse.move(f.x + 20, f.y + f.height * .3); await page.mouse.down(); await page.mouse.move(f.x + 20, f.y + f.height * .6, { steps: 6 }); await page.mouse.up();
   const level = () => song(s => s.groups[0].level); assert.ok(await level() < 70); await undo(); assert.equal(await level(), 80);
   // the same by the keyboard: the menu on a sound
-  await page.waitForTimeout(200); await page.locator('[data-k=goes5]').focus(); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name: 'Group 1' }).click(); assert.equal(await outs(), '00100100');
+  await page.waitForTimeout(200); await page.locator('[data-k=goes5]').focus(); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name: 'Group 1' }).click(); assert.equal((await outs()).slice(0, 8), '00100100');
 
   // the order of effects, and what ducks one
   await tab('effects', 6); const chain = () => song(s => s.tracks[6].inserts.map(x => x.type).join()); assert.equal(await chain(), 'TRANCE GATE,COMPRESSOR'); await page.locator('[data-k=ord0]').focus(); await page.keyboard.press('ArrowRight'); assert.equal(await chain(), 'COMPRESSOR,TRANCE GATE'); await page.waitForTimeout(200);

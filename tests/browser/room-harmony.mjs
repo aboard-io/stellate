@@ -21,7 +21,7 @@ assert.ok(await page.locator('.h-circle .h-mark.on').count() === 1 && await page
 // a chord of the circle is added after the one in hand, and lit everywhere
 await page.locator('.h-circle [aria-label^="G,"]').click();
 assert.equal((await chords()).length, 5);
-assert.equal(await page.locator('.h-circle .h-mark.on').getAttribute('aria-label').then(x => x.slice(0, 1)), 'G');
+await page.locator('.h-circle .h-mark.on[aria-label^="G"]').waitFor(); // (drawn on the next frame)
 await undo(); assert.equal(JSON.stringify(await chords()), first, 'one Undo takes it out');
 
 // the same press changes the chord instead, from the lattice

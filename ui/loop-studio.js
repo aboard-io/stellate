@@ -3,7 +3,7 @@
 // four loops and copies each copy. The song is a hidden kernel's own (ui/kernel.js), so nothing here touches the open song
 // until Keep as my song. The work is kept on this device: a draft for each studio, and Loss's recordings beside it.
 //   S88LoopStudio.mount(element, { id: 'acid', title, source? }, { keep(song, name), quiet() })     .close()
-// host { draft: false } is for a song kept somewhere else, as on a track (ui/host-window.js): no draft is read or written, it
+// host { draft: false } is for a song kept somewhere else, as on a track (ui/track-studio.js): no draft is read or written, it
 // opens on the studio's first song, and the buttons that wear out or start over are not there. The host loads its own song
 // into .kernel and listens to it.
 // Every control is made once and told its value: nothing is rebuilt under a hand or the focus. Defines window.S88LoopStudio.

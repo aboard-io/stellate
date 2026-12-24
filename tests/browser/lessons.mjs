@@ -1,16 +1,16 @@
-// The lessons in the Studio (ui/lesson-room.js): each opened by its address, drawn, heard, its first step's demonstration
-// watched, and gone when left. MIX, CHORDS and FORM also have their first step done by hand.
+// The studios that teach (ui/lesson-room.js): each opened at its place, drawn, heard, and its first step's demonstration
+// watched. MIX and the racks also have their first step done by hand. (Chords, form, counterpoint and the ear have rooms of their own: room-learn.mjs)
 //   node tests/browser/lessons.mjs [name ...]      SHOTS=folder keeps a picture of each
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium } from './site.mjs';
+import { room as opened } from './room.mjs';
 
 // every lesson; a surface not drawn yet fails here
-const ALL = ['mix', 'chords', 'form', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'fux', 'ear', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
-const at = studio(), browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 860 } }), thrown = [];
+const ALL = ['mix', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const context = await browser.newContext({ viewport: { width: 1280, height: 860 } }), thrown = []; let page = null;
 // (the decks and the tape play beside the engine, straight to the speakers: everything sent there is heard, the hidden page's too)
-await page.addInitScript(() => { const join = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...rest) { if (to instanceof AudioDestinationNode) { const c = to.context; if (!c.ear) { c.ear = new AnalyserNode(c, { fftSize: 2048 }); (window.top.EARS = window.top.EARS || []).push(c.ear); } join.call(this, c.ear); } return join.call(this, to, ...rest); }; });
-page.on('pageerror', e => thrown.push(e.stack || String(e)));
+await context.addInitScript(() => { const join = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...rest) { if (to instanceof AudioDestinationNode) { const c = to.context; if (!c.ear) { c.ear = new AnalyserNode(c, { fftSize: 2048 }); (window.top.EARS = window.top.EARS || []).push(c.ear); } join.call(this, c.ear); } return join.call(this, to, ...rest); }; });
 const room = f => page.evaluate(f), passed = () => page.waitForFunction(() => { const R = window.S88LessonRoom.kernel.S88State.U.room; return R.step > 0 || R.done[0]; }, null, { timeout: 15000 });
 /** the cables this step asks for, patched, and the next step waited for */
 const cables = async () => {
@@ -30,30 +30,25 @@ const HANDS = {
     const f = page.locator('.lv-fader.is-on [role=slider], .lv-fader.is-on[role=slider]').first(); await f.focus();
     for (let i = 0; i < 100; ++i) { const v = await room(() => window.S88LessonRoom.kernel.S88App.roomMixControl().get()); if (Math.abs(v - to) <= 1) break; await page.keyboard.press(v < to ? 'ArrowUp' : 'ArrowDown'); }
   },
-  async chords() { const want = await room(() => window.S88LessonRoom.kernel.S88App.roomStep().check.chords); for (const n of want) await page.locator(`.lv-chord[data-chord="${n || 'I'}"]`).click(); },
-  async form() { const r = await room(() => window.S88LessonRoom.kernel.S88App.roomStep().check.form); for (const k of r[0].prefix || [r[0].first]) await page.locator('.lv-blocks .lv-block', { hasText: new RegExp('^' + k + '$', 'i') }).click(); },
 };
 let bad = 0;
 try {
-  await page.goto(at); await page.waitForFunction(() => window.S88LessonRoom && window.S88 && document.querySelector('.app > *:not(.loading)'), null, { timeout: 60000 });
-  await page.mouse.click(5, 5);
   for (const name of names) {
     try {
-      await page.evaluate(n => { location.hash = '#/open/room/' + n; }, name);
+      if (page) await page.page.close(); page = await opened(context, 'studio:' + name, { errors: thrown }); await page.mouse.click(5, 895 - 40);
       await page.waitForFunction(n => window.S88LessonRoom.open === n && document.querySelector('.lr-body') || document.querySelector('.lr-say.is-bad'), name, { timeout: 60000 });
       assert.equal(await page.locator('.lr-say.is-bad').count(), 0, await page.locator('.lr-say').innerText());
       await page.waitForFunction(() => window.S88LessonRoom.kernel.S88.libraryLoaded, null, { timeout: 60000 });
-      await page.evaluate(() => { window.LOUD = 0; clearInterval(window.EAR); window.EAR = setInterval(() => { const x = new Float32Array(2048); for (const a of window.EARS || []) { a.getFloatTimeDomainData(x); for (const v of x) window.LOUD = Math.max(window.LOUD, Math.abs(v)); } }, 50); }); // (from here on: how loud it has been)
+      await page.evaluate(() => { window.LOUD = 0; clearInterval(window.EAR); window.EAR = setInterval(() => { const x = new Float32Array(2048); for (const a of window.top.EARS || []) { a.getFloatTimeDomainData(x); for (const v of x) window.LOUD = Math.max(window.LOUD, Math.abs(v)); } }, 50); }); // (from here on: how loud it has been)
       if (name === 'dj') await page.waitForFunction(() => window.S88LessonRoom.kernel.S88App.dj.ready(), null, { timeout: 90000 }); // (its two records are made first, some twenty seconds)
       if (HANDS[name]) { await HANDS[name](); await passed(); }
-      if (name === 'chords') await page.locator('.lv-chord').nth(3).click(); // (a new step starts with its places empty)
       const play = page.locator('.lr button:visible', { hasText: /^Play( it)?$/ }); await page.waitForTimeout(600); if (await play.count()) await play.click(); // (most start by themselves)
       const peak = await page.waitForFunction(() => window.LOUD > 0.02 && window.LOUD, null, { timeout: 10000 }).then(v => v.jsonValue(), () => 0);
       assert.ok(peak, 'it makes no sound');
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' });
       const show = page.locator('.lr-foot button', { hasText: 'Show me' });
       if (await show.isVisible()) { await show.click(); await page.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.phase === 'show' || window.S88LessonRoom.kernel.S88App.fuxShowing(), null, { timeout: 5000 }); }
-      await page.evaluate(() => { window.S88LessonRoom.close(); window.EARS = []; }); assert.equal(await page.locator('iframe[title="Song scripts"]').count(), 0, 'its page is still there');
+      await page.out();
       console.log('ok   ' + name);
     } catch (e) { bad++; console.log('FAIL ' + name + ': ' + String(e.message || e).split('\n').slice(0, 4).join(' | ')); if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' }); }
   }

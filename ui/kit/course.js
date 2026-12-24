@@ -2,7 +2,7 @@
 // action at a time: hear the example, hear your own, the next lesson. Counterpoint, harmony, bass, drums, chords and form
 // are all this page; each says what its lessons, its board and its rules are (COURSES). The rules themselves and the
 // lessons' texts are ui/learn-engine.js's (S88Learn). Defines window.S88Course.
-//   S88Course.mount(element, 'drums', host, lesson?)     host: getLearnHost() of ui/spl-ui.js
+//   S88Course.mount(element, 'drums', host, lesson?)     host: ui/lesson-room.js
 (function (root) {
 'use strict';
 const doc = root.document, L = () => root.S88Learn, K = () => root.S88Kit, LK = () => root.S88LabKit;

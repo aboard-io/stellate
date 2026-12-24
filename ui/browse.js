@@ -71,7 +71,7 @@ const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n
 /** the ops of a part of a sound or of a pattern, on sound T and its pattern P, as a function of the song */
 async function partOps(t, i, p, whole) {
   if (i.kind === 'effects') return circuitOps(await circuit(i), t);
-  if (i.kind === 'wear') { const c = root.S88SysModules.AGING_CHAINS.find(x => x.id === i.ref); if (!c) throw new Error(i.name + ' is not here'); return s => adds(s, t, c.units.map(u => M.insert({ ...u, on: 1 }))); }
+  if (i.kind === 'wear') { const c = A.AGING.find(x => x.id === i.ref); if (!c) throw new Error(i.name + ' is not here'); return s => adds(s, t, c.units.map(u => M.insert({ ...u, on: 1 }))); }
   if (i.kind === 'chains') { const c = await chainOf(i), ins = await presets('inserts'), fx = await presets('fx'), sound = c.sound && Lib.items().find(x => x.name === (c.sound.patch || c.sound.kit) && x.kind === (c.sound.kit ? 'kits' : 'patches')), put = whole && sound ? await SK.itemOps(t, sound) : () => [];
     return s => put(s).concat(O.set(['tracks', t, 'inserts'], c.inserts.map(n => Lib.named(ins, n)).filter(Boolean).map(x => M.insert(x.insert))), O.set(['tracks', t, 'width'], c.width ?? 100), ...c.fx.flatMap((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? [O.set(['fx', k], { ...s.fx[k], ...f, ret: f.ret || 70, feed: (c.feeds || [])[k] || 0 })] : []; }), O.set(['tracks', t, 'sends'], (s.tracks[t].sends || [0, 0, 0]).map((v, k) => (c.fx[k] ? c.sends[k] : v)))); }
   if (i.kind === 'mangles') { const x = Lib.named(await presets('mangles'), i.name); return () => [O.set(['tracks', t, 'patterns', p, 'mangles'], O.clone(x.mangles || []))]; }
@@ -90,8 +90,10 @@ async function partHeard(i) {
   if (i.kind === 'chains') { const c = await chainOf(i), f = await partOps(0, i, 0, true), s = Au.sample(f, { notes: c.notes }, { drums: !!c.sound.kit, bpm: c.bpm }); const q = s.tracks[0].patterns[0]; q.len = c.len; q.notes = c.notes.map(([a, n, l, v]) => ({ s: a, n, l, v, p: 100, c: 0, r: 1, o: 0 })); return s; }
   const put = await SK.itemOps(0, Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth')), s = Au.sample(put, Lib.phrase(i) || { notes: [[0, 48, 4, 100], [4, 55, 4, 100], [8, 60, 4, 100], [12, 63, 4, 100], [16, 48, 4, 100], [20, 55, 4, 100], [24, 60, 8, 100]] }, { drums }); return O.applyAll(s, (await partOps(0, i, 0, true))(s));
 }
+/** what a tile is, for hearing and using it: an aging machine is named by its id alone */
+const itemOf = e => e.item || (/^aging:/.test(e.id) ? { kind: 'wear', ref: e.id.slice(6), name: e.name } : null);
 async function heardAs(e) {
-  const i = e.item; if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
+  const i = itemOf(e); if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
   if (e.shelf === 'songs') return songOf(e); if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
@@ -114,7 +116,7 @@ function stop() { ++turn; const was = on; on = ''; Au.page.stop(); if (was) g.he
 const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
 /** put on sound T, or opened as the song. One step of undo */
 async function use(e, t) {
-  stop(); const tr = M.song.tracks[t], i = e.item;
+  stop(); const tr = M.song.tracks[t], i = itemOf(e);
   try {
     if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? 'Writing a song\u2026' : 'Opening ' + e.name + '\u2026'); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name); g.say(e.name + (e.shelf === 'genres' ? ': a new song, yours to change' : ' is open') + '. Undo brings the last one back'); return true; }
     if (e.shelf === 'commands') { if (!C.can(e.src.id, {})) { g.say(C.whyNot(e.src.id, {}) || 'Not here'); return false; } C.exec(e.src.id, {}); return true; }
@@ -135,7 +137,7 @@ async function make() {
   const [idx, scripts, scores, genres] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), getJson('genres.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
   const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.micro = []; idx.loss = [];
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
-  const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (!byId.has(e.id)) { byId.set(e.id, e); all.push(e); } return e; };
+  const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!byId.has(e.id)) { byId.set(e.id, e); all.push(e); } return e; };
   await mine(add);
   // the sounds' library. Racks stand on their own shelf, where all of them are; recipes are the parts of a NEURON voice
   const racks = new Map();
