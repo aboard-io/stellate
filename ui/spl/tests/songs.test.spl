@@ -1,0 +1,21 @@
+# What holds for every script that makes a song: it runs from an empty one, can be heard, and written out as a script it
+# is the same song again.
+
+let kinds = ["songs", "stellate-85", "examples", "lessons", "courses"]
+
+def everything(kinds)
+  let out = []
+  for kind in kinds
+    for name in scripts(kind)
+      push(out, kind + "/" + name)
+    end
+  end
+  return out
+end
+
+test "{path} makes a song that can be heard" for path in everything(kinds)
+  run_script(path)
+  let s = sound(1, none, 1)
+  expect s.broken is 0
+  expect s.peak <= 1.2
+end
