@@ -13,20 +13,29 @@ Table: Commands on this page
 | [`film.add`](#film-add) | Adds a scene after scene `i`. |
 | [`film.change`](#film-change) | Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction. |
 | [`film.dup`](#film-dup) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
+| [`film.fx`](#film-fx) | Put an effect on a thing: type is JPEG, TABLES, DRIFT, ORDER, MELT, TAPE, SYNC, FIELDS, SPLIT, STUCK, SMEAR, TUNNEL, MIRROR, DITHER, KEY, or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: HELD, BEAT, BAR, SOUND, RISE, FALL. |
+| [`film.grade`](#film-grade) | A thing’s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was. |
+| [`film.key`](#film-key) | Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away. |
 | [`film.layer`](#film-layer) | Shows or hides everything on one of the four layers of a scene. |
 | [`film.link`](#film-link) | Makes the film follow the music: it gets one scene for each section of the song, and a repeated section shares the picture of its scene. |
 | [`film.load`](#film-load) | Puts a whole film in the place of the song's film. |
 | [`film.move`](#film-move) | Moves scene `i` to another place in the film. |
 | [`film.own`](#film-own) | Gives a section a picture of its own, begun from the one its scene has, so that a change shows in this section only. |
+| [`film.place`](#film-place) | Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats. |
 | [`film.put`](#film-put) | Puts a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid. |
+| [`film.rate`](#film-rate) | How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop. |
 | [`film.remove`](#film-remove) | Takes scene `i` out of the film. |
+| [`film.ripple`](#film-ripple) | Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it. |
 | [`film.set`](#film-set) | Sets what a scene is: its name, its background colour, its colour and how many bars it lasts. |
+| [`film.source`](#film-source) | Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}. |
+| [`film.split`](#film-split) | Cut a thing in two at a beat of its scene. The two together show what the one did. |
 | [`film.thingDup`](#film-thingdup) | Copies a thing and puts the copy over it, a little to one side, with Copy at the end of its name. |
 | [`film.thingOrder`](#film-thingorder) | Brings a thing over the others, or puts it behind them. |
 | [`film.thingRemove`](#film-thingremove) | Takes a thing out of a scene. |
 | [`film.thingSet`](#film-thingset) | Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind. |
 | [`film.thingShow`](#film-thingshow) | Shows a thing, or hides it. |
 | [`film.thingSwap`](#film-thingswap) | Puts another thing in the place of one. |
+| [`film.trim`](#film-trim) | Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end. |
 | [`vid.a`](#vid-a) | Sets the attack of the layer's envelope: the time from the start of a note to full strength. |
 | [`vid.aa`](#vid-aa) | Sets how much the slanted edges in the picture are smoothed. |
 | [`vid.backdrop`](#vid-backdrop) | Saves a scene drawn by a generator among the scenes of the song. |
@@ -260,6 +269,68 @@ say song.film.scenes.length
 
 See also: [`film.add`](cmd-video.md#film-add), [`film.move`](cmd-video.md#film-move).
 
+## film.fx
+
+```text
+film.fx i=WHOLE id=ANY [from=MAP] slot=WHOLE [type=TEXT] [set=MAP]
+```
+
+Put an effect on a thing: type is JPEG, TABLES, DRIFT, ORDER, MELT, TAPE, SYNC, FIELDS, SPLIT, STUCK, SMEAR, TUNNEL, MIRROR, DITHER, KEY, or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: HELD, BEAT, BAR, SOUND, RISE, FALL.
+
+Table: Arguments of film.fx
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `type` | string | No |  |  |  |
+| `set` | map | No |  |  | The settings to change, by name. The others stay as they were. |
+
+See also: [`film.change`](cmd-video.md#film-change), [`film.dup`](cmd-video.md#film-dup), [`film.grade`](cmd-video.md#film-grade), [`film.key`](cmd-video.md#film-key).
+
+## film.grade
+
+```text
+film.grade i=WHOLE id=ANY [from=MAP] [set=MAP]
+```
+
+A thing’s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was.
+
+Table: Arguments of film.grade
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `set` | map | No |  |  | The settings to change, by name. The others stay as they were. |
+
+See also: [`film.dup`](cmd-video.md#film-dup), [`film.fx`](cmd-video.md#film-fx), [`film.key`](cmd-video.md#film-key), [`film.layer`](cmd-video.md#film-layer).
+
+## film.key
+
+```text
+film.key i=WHOLE id=ANY [from=MAP] at=NUMBER [pose=MAP] [ease=TEXT] [off=TRUE]
+```
+
+Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away.
+
+Table: Arguments of film.key
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `at` | number | Yes |  |  |  |
+| `pose` | map | No |  |  |  |
+| `ease` | string | No |  |  |  |
+| `off` | true or false | No |  |  |  |
+
+See also: [`film.fx`](cmd-video.md#film-fx), [`film.grade`](cmd-video.md#film-grade), [`film.layer`](cmd-video.md#film-layer), [`film.link`](cmd-video.md#film-link).
+
 ## film.layer
 
 ```text
@@ -409,6 +480,28 @@ INTRO
 
 See also: [`film.link`](cmd-video.md#film-link).
 
+## film.place
+
+```text
+film.place i=WHOLE id=ANY [from=MAP] [at=NUMBER] [layer=WHOLE] [len=NUMBER] [snap=NUMBER]
+```
+
+Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats.
+
+Table: Arguments of film.place
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `at` | number | No |  |  |  |
+| `layer` | whole number | No |  |  |  |
+| `len` | number | No |  |  |  |
+| `snap` | number | No |  |  |  |
+
+See also: [`film.move`](cmd-video.md#film-move), [`film.own`](cmd-video.md#film-own), [`film.put`](cmd-video.md#film-put), [`film.rate`](cmd-video.md#film-rate).
+
 ## film.put
 
 ```text
@@ -441,6 +534,28 @@ o1
 
 See also: [`film.thingSet`](cmd-video.md#film-thingset), [`film.thingRemove`](cmd-video.md#film-thingremove).
 
+## film.rate
+
+```text
+film.rate i=WHOLE id=ANY [from=MAP] [rate=NUMBER] [rev=TRUE] [loop=TEXT] [fit=NUMBER]
+```
+
+How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop.
+
+Table: Arguments of film.rate
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `rate` | number | No |  |  |  |
+| `rev` | true or false | No |  |  |  |
+| `loop` | string | No |  |  |  |
+| `fit` | number | No |  |  |  |
+
+See also: [`film.place`](cmd-video.md#film-place), [`film.put`](cmd-video.md#film-put), [`film.remove`](cmd-video.md#film-remove), [`film.ripple`](cmd-video.md#film-ripple).
+
 ## film.remove
 
 ```text
@@ -471,6 +586,25 @@ say song.film.scenes.length
 ```
 
 See also: [`film.add`](cmd-video.md#film-add).
+
+## film.ripple
+
+```text
+film.ripple i=WHOLE id=ANY [from=MAP] [gap=TRUE]
+```
+
+Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it.
+
+Table: Arguments of film.ripple
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `gap` | true or false | No |  |  |  |
+
+See also: [`film.rate`](cmd-video.md#film-rate), [`film.remove`](cmd-video.md#film-remove), [`film.set`](cmd-video.md#film-set), [`film.source`](cmd-video.md#film-source).
 
 ## film.set
 
@@ -503,6 +637,47 @@ say song.film.scenes[1].bars
 ```
 
 See also: [`film.change`](cmd-video.md#film-change).
+
+## film.source
+
+```text
+film.source i=WHOLE id=ANY [from=NUMBER] [to=NUMBER] [slip=NUMBER] [film=MAP]
+```
+
+Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}.
+
+Table: Arguments of film.source
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | number | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `to` | number | No |  |  |  |
+| `slip` | number | No |  |  |  |
+| `film` | map | No |  |  |  |
+
+See also: [`film.ripple`](cmd-video.md#film-ripple), [`film.set`](cmd-video.md#film-set), [`film.split`](cmd-video.md#film-split), [`film.thingDup`](cmd-video.md#film-thingdup).
+
+## film.split
+
+```text
+film.split i=WHOLE id=ANY [from=MAP] at=NUMBER [snap=NUMBER]
+```
+
+Cut a thing in two at a beat of its scene. The two together show what the one did.
+
+Table: Arguments of film.split
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `at` | number | Yes |  |  |  |
+| `snap` | number | No |  |  |  |
+
+See also: [`film.set`](cmd-video.md#film-set), [`film.source`](cmd-video.md#film-source), [`film.thingDup`](cmd-video.md#film-thingdup), [`film.thingOrder`](cmd-video.md#film-thingorder).
 
 ## film.thingDup
 
@@ -698,6 +873,28 @@ RING
 ```
 
 See also: [`film.thingSet`](cmd-video.md#film-thingset).
+
+## film.trim
+
+```text
+film.trim i=WHOLE id=ANY [from=MAP] edge=TEXT to=NUMBER [snap=NUMBER] [ripple=TRUE]
+```
+
+Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end.
+
+Table: Arguments of film.trim
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene of the film, counted from 0. |
+| `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
+| `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
+| `edge` | string | Yes |  |  |  |
+| `to` | number | Yes |  |  |  |
+| `snap` | number | No |  |  |  |
+| `ripple` | true or false | No |  |  |  |
+
+See also: [`film.thingShow`](cmd-video.md#film-thingshow), [`film.thingSwap`](cmd-video.md#film-thingswap).
 
 ## vid.a
 

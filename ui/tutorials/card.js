@@ -254,7 +254,7 @@ function draw() {
   }
   else if (phase === 'ask') { C.body.replaceChildren(H('p', null, t.about), H('p', null, p ? 'Its song is not open now.' : 'It starts a new song. Undo brings this one back.')); C.foot.replaceChildren(H('span', { class: 'sp' }), button('Start in a new song', 'tstart', begin, { go: true })); }
   else if (phase === 'end') { const r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, 'That is the end'), H('p', null, t.finish)].filter(Boolean)); if (T.id === 'drop') C.body.append(button('Part 2 · Make the drop much bigger', 'tbigger', () => open('bigger', g), { go: true }));
-    C.foot.replaceChildren(button('Save as a disk', 'tsave', () => root.S88DawFiles.save(g)), button('Again', 'tagain', () => { T.p = null; offerBasics(); }), H('span', { class: 'sp' }), button('Close', 'tdone', close, { go: true })); }
+    C.foot.replaceChildren(button('Save as a disk', 'tsave', () => g.saveDisk()), button('Again', 'tagain', () => { T.p = null; offerBasics(); }), H('span', { class: 'sp' }), button('Close', 'tdone', close, { go: true })); }
   else { const st = step(), r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, st.goal), H('p', null, st.ask), st.do && H('p', null, button(st.do.say, 'tdo', () => { const [w, a, b] = st.at.split(' ');
     if (w === 'notes') {
       if (!song().sections[a - 1] || !song().tracks[b - 1]) return;

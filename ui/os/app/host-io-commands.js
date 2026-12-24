@@ -42,6 +42,14 @@ const ioOf = (/** @type {any} */ s) => {
 const trackOk = (/** @type {any} */ s, /** @type {any} */ t) => Number.isInteger(t) && !!s && Array.isArray(s.tracks) && t >= 0 && t < s.tracks.length;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 
+// (for the walk that tries every command with made-up arguments: tests/commands/kernel.js)
+const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
+const pickDir = (/** @type {any} */ c, /** @type {() => number} */ r) => { const dir = rnd(r, 2) ? 'in' : 'out'; return { dir, list: ioOf(c.s)[dir === 'in' ? 'inputBuses' : 'outputBuses'] }; };
+const pickPlugin = (/** @type {any} */ c, /** @type {() => number} */ r) => {
+  const l = c.s.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => (tr.extPlugins || []).map((/** @type {any} */ p) => ({ t, slot: p.slot })));
+  return l.length ? l[rnd(r, l.length)] : null;
+};
+
 C.defs('global', [
   {
     id: 'io.track.arm',
@@ -52,6 +60,7 @@ C.defs('global', [
     tip: 'Arm or disarm a track for multi-track recording',
     when: (c, a) => trackOk(c.s, a.t),
     on: (c, a) => !!c.s.tracks[a.t]?.arm,
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
     run: (c, a) => {
       const next = a.value == null ? (c.s.tracks[a.t].arm ? 0 : 1) : (a.value ? 1 : 0);
       return [O.set(['tracks', a.t, 'arm'], next)];
@@ -66,6 +75,7 @@ C.defs('global', [
     tip: 'Direct input monitoring mode: OFF, AUTO, or IN',
     when: (c, a) => trackOk(c.s, a.t) && MONITORS.includes(String(a.value || '').toUpperCase()),
     get: (c, a) => c.s.tracks[a.t]?.monitor || 'AUTO',
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: MONITORS[rnd(r, 3)] }),
     run: (c, a) => [O.set(['tracks', a.t, 'monitor'], String(a.value).toUpperCase())],
   },
   {
@@ -76,6 +86,7 @@ C.defs('global', [
     noIcon: 'a choice',
     tip: 'Route a physical input bus to this track (-1 none)',
     when: (c, a) => trackOk(c.s, a.t) && a.value >= -1 && a.value < MAX_BUSES,
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).inputBuses.length + 1) - 1 }),
     run: (c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
   },
   {
@@ -86,6 +97,7 @@ C.defs('global', [
     noIcon: 'a choice',
     tip: 'Route this track to Main or an external output bus',
     when: (c, a) => trackOk(c.s, a.t) && a.value >= 0 && a.value < MAX_BUSES,
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).outputBuses.length) }),
     run: (c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
   },
   {
@@ -96,6 +108,7 @@ C.defs('global', [
     noIcon: 'a level',
     tip: 'Headphone Cue A or Cue B send level (0..1)',
     when: (c, a) => trackOk(c.s, a.t) && (a.cue === 0 || a.cue === 1) && Number.isFinite(a.value),
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), cue: rnd(r, 2), value: rnd(r, 11) / 10 }),
     run: (c, a) => {
       const cur = Array.isArray(c.s.tracks[a.t].cueSend) ? c.s.tracks[a.t].cueSend.slice(0, 2) : [0, 0];
       while (cur.length < 2) cur.push(0);
@@ -111,6 +124,7 @@ C.defs('global', [
     noIcon: 'a button',
     tip: 'Create a named mono or stereo physical input or output bus',
     when: (c, a) => (a.dir === 'in' || a.dir === 'out') && !!String(a.name || '').trim(),
+    gen: (c, r) => { const d = pickDir(c, r); return d.list.length < MAX_BUSES ? { dir: d.dir, name: 'Bus ' + (d.list.length + 1), width: 1 + rnd(r, 2) } : null; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
       const list = io[key];
@@ -133,6 +147,7 @@ C.defs('global', [
     noIcon: 'a field',
     tip: 'Rename a physical input or output bus',
     when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && !!String(a.name || '').trim(),
+    gen: (c, r) => { const d = pickDir(c, r); return { dir: d.dir, index: rnd(r, d.list.length), name: 'Bus ' + rnd(r, 9) }; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
       if (a.index < 0 || a.index >= io[key].length) return [];
@@ -148,11 +163,18 @@ C.defs('global', [
     noIcon: 'a button',
     tip: 'Remove a physical input or output bus (keeps the primary bus)',
     when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && a.index > 0,
+    gen: (c, r) => { const d = pickDir(c, r); return d.list.length > 1 ? { dir: d.dir, index: 1 + rnd(r, d.list.length - 1) } : null; },
     run: (c, a) => {
       const io = ioOf(c.s), key = a.dir === 'in' ? 'inputBuses' : 'outputBuses';
       if (a.index <= 0 || a.index >= io[key].length) return [];
       io[key].splice(a.index, 1);
-      return [O.set(['io'], io)];
+      // (what is routed by number follows its bus; what went through the one that is gone goes to the first, or to none)
+      const field = a.dir === 'in' ? 'inputBus' : 'outputBus', none = a.dir === 'in' ? -1 : 0;
+      const at = (/** @type {number} */ n) => (n === a.index ? none : n > a.index ? n - 1 : n);
+      if (a.dir === 'out') for (const cue of io.cues) cue.outBus = at(cue.outBus);
+      const ops = [O.set(['io'], io)];
+      c.s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ i) => { if (tr[field] != null && at(tr[field]) !== tr[field]) ops.push(O.set(['tracks', i, field], at(tr[field]))); });
+      return ops;
     },
   },
   {
@@ -163,6 +185,7 @@ C.defs('global', [
     noIcon: 'a toggle',
     tip: 'Bypass high-latency inserts/plugins on armed tracks during live tracking',
     when: (c, a) => Number.isFinite(a.limitMs) && a.limitMs >= 0 && a.limitMs <= 500,
+    gen: (c, r) => ({ limitMs: rnd(r, 21) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       io.lowLatencyLimitMs = Math.round(Number(a.limitMs) * 10) / 10;
@@ -178,6 +201,7 @@ C.defs('global', [
     noIcon: 'a button',
     tip: 'Store external hardware insert send/return buses and ping-calibrated PDC latency',
     when: (c, a) => Number.isInteger(a.sendBus) && Number.isInteger(a.returnBus),
+    gen: (c, r) => ({ sendBus: rnd(r, 4) - 1, returnBus: rnd(r, 4) - 1, latencySamples: rnd(r, 4096), calibrated: rnd(r, 2) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       io.hwInsert = {
@@ -197,6 +221,7 @@ C.defs('global', [
     noIcon: 'a toggle',
     tip: 'Configure MIDI port enable, Clock, Sync, MPE, channel, and timing offset',
     when: (c, a) => !!String(a.portId || '').trim(),
+    gen: (c, r) => ({ portId: 'port-' + rnd(r, 3), clock: rnd(r, 2), mpe: rnd(r, 2), channel: rnd(r, 17) }),
     run: (c, a) => {
       const io = ioOf(c.s);
       const id = String(a.portId);
@@ -223,6 +248,7 @@ C.defs('global', [
     noIcon: 'a button',
     tip: 'Mount a CLAP, AU, or VST3 plugin descriptor on a track slot',
     when: (c, a) => trackOk(c.s, a.t) && !!a.plugin && typeof a.plugin === 'object',
+    gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), slot: rnd(r, 4), plugin: { id: 'walk.' + rnd(r, 9), name: 'WALK' } }),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       const list = Array.isArray(tr.extPlugins) ? clone(tr.extPlugins) : [];
@@ -258,6 +284,7 @@ C.defs('global', [
     noIcon: 'a knob',
     tip: 'Set one of the 8 learnable macro knobs on a hosted plugin',
     when: (c, a) => trackOk(c.s, a.t) && a.index >= 0 && a.index < 8 && Number.isFinite(a.value),
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), value: rnd(r, 11) / 10 }; },
     run: (c, a) => {
       const list = Array.isArray(c.s.tracks[a.t].extPlugins) ? clone(c.s.tracks[a.t].extPlugins) : [];
       const idx = list.findIndex(x => x.slot === a.slot);
@@ -277,6 +304,7 @@ C.defs('global', [
     noIcon: 'a toggle',
     tip: 'Freeze or unfreeze a hosted plugin stem for portable Web/WASM playback',
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, frozen: rnd(r, 2) }; },
     run: (c, a) => {
       const list = Array.isArray(c.s.tracks[a.t].extPlugins) ? clone(c.s.tracks[a.t].extPlugins) : [];
       const idx = list.findIndex(x => x.slot === a.slot);
@@ -296,6 +324,7 @@ C.defs('global', [
     noIcon: 'a toggle',
     tip: 'Bypass or enable a hosted plugin slot',
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
       const list = Array.isArray(c.s.tracks[a.t].extPlugins) ? clone(c.s.tracks[a.t].extPlugins) : [];
       const idx = list.findIndex(x => x.slot === a.slot);
@@ -312,6 +341,7 @@ C.defs('global', [
     noIcon: 'status',
     tip: 'Update hosted plugin health state (Live, Frozen, Crashed, Missing)',
     when: (c, a) => trackOk(c.s, a.t) && ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state)),
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] }; },
     run: (c, a) => {
       const list = Array.isArray(c.s.tracks[a.t].extPlugins) ? clone(c.s.tracks[a.t].extPlugins) : [];
       const idx = list.findIndex(x => x.slot === a.slot);
@@ -328,6 +358,7 @@ C.defs('global', [
     noIcon: 'a button',
     tip: 'Remove a hosted plugin slot from the track',
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
       const list = Array.isArray(c.s.tracks[a.t].extPlugins) ? clone(c.s.tracks[a.t].extPlugins) : [];
       const next = list.filter(x => x.slot !== a.slot);

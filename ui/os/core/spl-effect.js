@@ -967,12 +967,13 @@
     if (allDefs.beatPhase) throw bad(lineOf(allDefs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     for (const name of chipOps) if (allDefs[name])
       throw bad(lineOf(allDefs[name].line),name+' is a chip operation. Choose another function name.');
-    // Resolve `use "lib"` / `use "lib" as alias` (from inside the effect or file-level header imports)
-    const allImports = (opts?.imports || []).concat(r.imports || []);
+    // Resolve `use "lib"` / `use "lib" as alias`: the effect's own, which it must have, and the script's above it, which
+    // are mostly the script's business. The effect may call what is in those, if their source is at hand (spl.js run fetches
+    // it), but neither its own names nor the machine's give way to them
+    const above = opts?.imports || [], allImports = above.concat(r.imports || []);
     /** @type {Map<string, Record<string, any>>} */ const namespaces = new Map();
     if (allImports.length) {
-      const loader = opts?.lib || libResolver;
-      if (!loader) throw bad(at, 'AN EFFECT USES NO LIBRARY');
+      const loader = opts?.lib || libResolver || window.S88Spl.source;
       const loadDspLib = (/** @type {string} */ lp, /** @type {number} */ impLine, /** @type {Set<string>} */ seen) => {
         if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp))
           throw bad(impLine || at, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
@@ -1005,9 +1006,10 @@
         return { defs: libDefs, ns: libNs };
       };
       for (const imp of allImports) {
+        const script = above.includes(imp); if (script && typeof loader(imp.path) !== 'string') continue;
         const loaded = loadDspLib(imp.path, imp.line || at, new Set());
         if (imp.alias) namespaces.set(imp.alias, loaded.defs);
-        else Object.assign(allDefs, loaded.defs);
+        else for (const [k, d] of Object.entries(loaded.defs)) if (!script || !(Object.hasOwn(allDefs, k) || Object.hasOwn(FNS, k) || chipOps.includes(k))) allDefs[k] = d;
       }
     }
     const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast);

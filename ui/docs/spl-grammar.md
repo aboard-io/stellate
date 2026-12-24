@@ -42,11 +42,12 @@ A `name` that is made by `let`, `def`, `for`, `repeat` or as a parameter cannot 
 ```text
 script     = { top newline }
 top        = use | def | statement
-body       = { statement newline }
+body       = { ( def | statement ) newline }
 
 use        = "use" string
-def        = "def" name "(" [ name { "," name } [ "," ] ] ")" newline
+def        = "def" name "(" [ param { "," param } [ "," ] ] ")" newline
              body "end"
+param      = name [ "=" expr ]
 
 statement  = let | assign | if | repeat | for | while
            | "break" | "continue"
@@ -103,7 +104,7 @@ part       = first { "[" expr "]" | "." name
 first      = "true" | "false" | "none" | "song" | "here"
            | name | call | list | map | "(" expr ")"
 
-call       = name "(" [ expr { "," expr } ] ")"
+call       = name "(" [ expr { "," expr } [ "," ] ] ")"
 list       = "[" [ expr { "," expr } [ "," ] ] "]"
 map        = "{" [ entry { "," entry } [ "," ] ] "}"
 entry      = ( name | string ) ":" expr

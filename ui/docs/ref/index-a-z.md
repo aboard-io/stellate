@@ -36,7 +36,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A first song](../spl.md#a-first-song), SPL, a tour
 - [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
 - [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
-- [A FUNCTION IS MADE AT THE TOP](../spl-errors.md#a-function-is-made-at-the-top), Error messages
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
 - [A FUNCTION'S INPUTS ARE NAMES](../spl-errors.md#a-function-s-inputs-are-names), Error messages
 - [A knob or a slider](ref-keys.md#a-knob-or-a-slider), Keyboard shortcuts

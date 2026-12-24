@@ -94,6 +94,7 @@ interface ParamDef { id: string; label: string; min: number; max: number; def: n
 interface PackProgram { help: string; params: ParamDef[]; mix?: number; key?: boolean }
 /** an insert's kind (M.INSERT_TYPES) */
 interface InsertType {
+  /** true: the engine passes the sound as it is, so no menu offers it */ idle?: boolean;
   name: string; params: ParamDef[]; help?: string; steps?: boolean; modes?: string[]; keyed?: boolean; key?: boolean; send?: boolean; mix?: number;
 }
 /** an insert as a track keeps it (M.insert) */
@@ -262,7 +263,7 @@ interface S88Model {
   FIR_MODES: string[];
   firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
-  INSERT_TYPES: InsertType[]; DOOMED: Record<string, PackProgram>;
+  INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
   MAX_INSERTS: number; MAX_GROUPS: number;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; insert: null; eq: null };
   padStripPass(s: PadStrip | null | undefined): boolean;

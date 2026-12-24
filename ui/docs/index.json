@@ -3574,7 +3574,7 @@
   "part": "spl",
   "group": "The Language",
   "number": "6.21",
-  "cells": 15,
+  "cells": 17,
   "heads": [
    {
     "id": "making-a-function",
@@ -4605,11 +4605,6 @@
    {
     "id": "continue-outside-a-loop",
     "text": "CONTINUE OUTSIDE A LOOP",
-    "sub": 1
-   },
-   {
-    "id": "a-function-is-made-at-the-top",
-    "text": "A FUNCTION IS MADE AT THE TOP",
     "sub": 1
    },
    {
@@ -17609,6 +17604,18 @@
     "text": "film.dup"
    },
    {
+    "id": "film-fx",
+    "text": "film.fx"
+   },
+   {
+    "id": "film-grade",
+    "text": "film.grade"
+   },
+   {
+    "id": "film-key",
+    "text": "film.key"
+   },
+   {
     "id": "film-layer",
     "text": "film.layer"
    },
@@ -17629,16 +17636,36 @@
     "text": "film.own"
    },
    {
+    "id": "film-place",
+    "text": "film.place"
+   },
+   {
     "id": "film-put",
     "text": "film.put"
+   },
+   {
+    "id": "film-rate",
+    "text": "film.rate"
    },
    {
     "id": "film-remove",
     "text": "film.remove"
    },
    {
+    "id": "film-ripple",
+    "text": "film.ripple"
+   },
+   {
     "id": "film-set",
     "text": "film.set"
+   },
+   {
+    "id": "film-source",
+    "text": "film.source"
+   },
+   {
+    "id": "film-split",
+    "text": "film.split"
    },
    {
     "id": "film-thingdup",
@@ -17663,6 +17690,10 @@
    {
     "id": "film-thingswap",
     "text": "film.thingSwap"
+   },
+   {
+    "id": "film-trim",
+    "text": "film.trim"
    },
    {
     "id": "vid-a",

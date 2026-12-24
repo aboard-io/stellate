@@ -27,11 +27,15 @@ function loadStudioLabs() {
     requestAnimationFrame: () => 0,
     cancelAnimationFrame: () => {},
   };
+  // (what the page loads before it, ui/room.html: the labs drawn on one bench)
+  ctx.stopped = [];
+  ctx.S88Workshop = { stop: () => ctx.stopped.push('workshop'), mount: () => false };
+  for (const s of ['DroneLab', 'TapeTable', 'LifeLab', 'Synthbook', 'ModelD']) ctx['S88' + s] = { stop: () => ctx.stopped.push(s) };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(rootDir, 'ui/studio-labs.js'), 'utf8'), ctx, { filename: 'ui/studio-labs.js' });
-  return ctx.S88StudioLabs;
+  return Object.assign(ctx.S88StudioLabs, { stopped: ctx.stopped });
 }
 
 const SL = loadStudioLabs();
@@ -54,8 +58,9 @@ test('euclidSteps produces exact Bjorklund Euclidean step counts', () => {
   assert.deepEqual(Array.from(SL.euclidSteps(4, 16, 0)), [3, 7, 11, 15]);
 });
 
-test('stopAll cleanly resets playing flags without throwing', () => {
+test('stopAll stops every lab that is loaded, and the ones drawn here', () => {
   SL.runtime.solar.playing = true;
   assert.doesNotThrow(() => SL.stopAll());
   assert.equal(SL.runtime.solar.playing, false);
+  assert.deepEqual([...SL.stopped].sort(), ['DroneLab', 'LifeLab', 'ModelD', 'Synthbook', 'TapeTable', 'workshop']);
 });

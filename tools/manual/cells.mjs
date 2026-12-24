@@ -33,7 +33,7 @@ export async function runChapter(name, text = readFileSync(pathOf(name), 'utf8')
 async function tutorial(src) { globalThis.S88Tutorial || require(join(root, 'ui/tutorial.js')); try { await globalThis.S88Tutorial.read(src); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; } }
 export async function runWrong(text) {
   const { run } = await machine(), out = [];
-  for (const m of text.matchAll(/^```text wrong\n([\s\S]*?)\n```\s*\n+```result\n([\s\S]*?)\n```/gm)) { const r = /^let tutorial\b/m.test(m[1]) ? await tutorial(m[1]) : await run(m[1]); out.push({ line: text.slice(0, m.index).split('\n').length, src: m[1], want: m[2].trim(), got: r.ok ? 'it runs' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error }); }
+  for (const m of text.matchAll(/^```text wrong\n([\s\S]*?)\n```\s*\n+```result\n([\s\S]*?)\n```/gm)) { const r = /^let tutorial\b/m.test(m[1]) ? await tutorial(m[1]) : await run(m[1], { script: true }); out.push({ line: text.slice(0, m.index).split('\n').length, src: m[1], want: m[2].trim(), got: r.ok ? 'it runs' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error }); }
   return out;
 }
 if (process.argv[1] && process.argv[1].endsWith('cells.mjs')) {
