@@ -1,7 +1,21 @@
 ### Composer
+###
+### In these messages:
+### note  a musical note, never a remark
+### bar  a bar of music, a measure
+### key  the key of the music, or a key of a piano keyboard: the message or its comment says which
+### scale  a musical scale
+### part  a part of the song, such as a verse
+### track  one instrument of the song and its notes
+### voice  one of the sounds a sound is made of, or a singer: the message or its comment says which
+### pad  one key of a drum machine
+### take  one recording of the same thing
+### rest  a silence, where it is about notes
+### A comment above a message says where it stands on the page, where the words alone do not.
 
 ## Compose
 
+# A bar of music, a measure.
 compose-32-bars = 32 bars
 compose-a-bar-of-its-drums = A bar of its drums
 compose-a-kick-on-every-beat = a kick on every beat
@@ -11,7 +25,9 @@ compose-a-new-song = A new song
 compose-a-snare-on-two-and-four = a snare on two and four
 compose-add-a-copy = Add a copy
 compose-another-one = Another one
+# Written again, another way. Nothing is recorded.
 compose-another-take = Another take
+# The name of a part of the song and its length in bars.
 compose-bars = { $count ->
         [one] { $name }, one bar
        *[other] { $name }, { $count } bars
@@ -70,6 +86,7 @@ compose-form-in-parts = { $bars ->
 compose-forms-a-tune-solos-then-the-tune = a tune, solos, then the tune
 compose-forms-builds-and-drops = builds and drops
 compose-forms-one-long-rise = one long rise
+# Rounds of twelve bars, the form of a blues.
 compose-forms-twelve-bar-rounds = twelve-bar rounds
 compose-forms-verses-and-choruses = verses and choruses
 compose-forms-verses-that-fall-away-to-echoes = verses that fall away to echoes
@@ -110,8 +127,11 @@ compose-is-removed = { $name } is removed
 compose-it-has-nothing-to-put-there = It has nothing to put there
 compose-its-name = Its name
 compose-its-own-form = its own form
+# A musical scale, such as major.
 compose-its-own-scale = its own scale
+# A part of the song, such as a verse.
 compose-its-parts = Its parts
+# A part of the song, such as a verse. $parts is a list of them.
 compose-its-parts-list = Its parts: { $parts }
 compose-keep-it = Keep it
 compose-length = Length
@@ -136,11 +156,14 @@ compose-more-of-the-genre = More of the genre
 compose-no-drums = No drums.
 compose-no-kick = no kick
 compose-nothing-by-that-name = Nothing by that name.
+# A bar of music, a measure.
 compose-one-bar = One bar
+# A part of the song, such as a verse.
 compose-one-part = One part
 compose-one-part-of-this-song = One part of this song
 compose-one-sound-of-this-song = One sound of this song
 compose-open-as-the-song = Open as the song
+# A part of the song, such as a verse.
 compose-part = Part
 compose-plain-chords = plain chords
 compose-playing = Playing
@@ -158,6 +181,7 @@ compose-rich-four-note-seventh-chords = Four-note seventh chords
 compose-rich-jazz-chords-full-of-extra-notes = Jazz chords, full of extra notes
 compose-rich-lush-ninth-chords = Lush ninth chords
 compose-rich-plain-three-note-chords = Plain three-note chords
+# A musical scale, such as major.
 compose-scale = Scale
 # How a song is built from its parts.
 compose-shape = Shape
@@ -190,6 +214,7 @@ compose-this-genre-sets-none-turn-on = This genre sets none. Turn on every dial 
 compose-this-one-is-yours = This one is yours.
 compose-this-sound-plays-no-tune-here = This sound plays no tune here
 compose-tune = Tune
+# A bar of music, a measure.
 compose-two-bars = Two bars
 compose-what-to-do-with-it = What to do with it
 compose-who-plays = Who plays
@@ -279,6 +304,7 @@ first-my-song-in = My { $style } song
 first-next = Next →
 first-no-preview = Preview unavailable. Your choices are saved.
 first-now-we-need-chords = Now we need chords
+# One musical note.
 first-one-note = One note
 first-one-pitch-different-timing = One pitch, different timing
 first-open-in-notes = Open in Notes

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import L from '../ui/lib/l10n/index.js';
 import { build } from '../tools/l10n-build.mjs';
 import { scan } from '../tools/l10n-scan.mjs';
-import { compare, messages, validate } from '../tools/l10n.mjs';
+import { compare, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
 
 build(true);
 const codes = ['en', 'zh-Hans', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'ur'];
@@ -168,4 +168,15 @@ assert.deepEqual(validate(good, alias.uses), []);
 assert.match(validate(messages(['other = Other']), sample.uses).join(), /Missing greeting.*Unused other/);
 assert.match(validate(messages(['greeting = { $wrong }']), sample.uses).join(), /expects/);
 assert.throws(() => messages(['broken = {']), /Invalid Fluent/);
+// a translation keeps the arguments and attributes, and has every plural of its language
+const beats = messages(['beats = { $n ->\n    [one] { $n } beat\n   *[other] { $n } beats\n    }\nfind = Find\n    .title = Find a sound']);
+const polish = one => messages(['beats = { $n ->\n    [one] { $n } a\n' + one + '   *[other] { $n } d\n    }']);
+assert.deepEqual(translation('pl', beats, polish('    [few] { $n } b\n    [many] { $n } c\n')), []);
+assert.match(translation('pl', beats, polish('')).join(), /pl plural many, few missing in beats/);
+assert.match(translation('ja', beats, messages(['find = 検索'])).join(), /attributes/);
+// a word or two that can be read two ways needs a comment
+assert.deepEqual(uncommented(messages(['a = Key', '# The key of the music.\nb = Key', 'c = Take it away', 'd = Choose a key to begin with'])), ['a']);
+// in the page's own files, text is found wherever it stands
+const loose = src => scan('room-test.js', src).found.map(x => x.text);
+assert.deepEqual(loose("const f = v => v < 1 ? 'Off' : v + ' beats'; const T = [['a', 'Louder notes']]; if (k === 'Yours') act('song.put', { k: 'x y' });"), ['Louder notes', 'Off', ' beats']);
 console.log('l10n: English patterns, web view, language changes, Intl and source checks passed');

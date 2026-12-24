@@ -1,4 +1,17 @@
 ### Play
+###
+### In these messages:
+### note  a musical note, never a remark
+### bar  a bar of music, a measure
+### key  the key of the music, or a key of a piano keyboard: the message or its comment says which
+### scale  a musical scale
+### part  a part of the song, such as a verse
+### track  one instrument of the song and its notes
+### voice  one of the sounds a sound is made of, or a singer: the message or its comment says which
+### pad  one key of a drum machine
+### take  one recording of the same thing
+### rest  a silence, where it is about notes
+### A comment above a message says where it stands on the page, where the words alone do not.
 
 ## Decks
 
@@ -81,6 +94,7 @@ playing-keyboard-hint = { $mode ->
         [drums] The computer’s letters play { $name }
        *[other] The computer’s letters play { $name }. Z and X change the octave
     }
+# A keyboard to play on the screen, like a piano’s.
 playing-keys = Keys
 playing-length-of-a-new-loop = Length of a new loop
 playing-letters-loudness = Letters’ loudness

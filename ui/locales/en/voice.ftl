@@ -1,4 +1,17 @@
 ### Voice
+###
+### In these messages:
+### note  a musical note, never a remark
+### bar  a bar of music, a measure
+### key  the key of the music, or a key of a piano keyboard: the message or its comment says which
+### scale  a musical scale
+### part  a part of the song, such as a verse
+### track  one instrument of the song and its notes
+### voice  one of the sounds a sound is made of, or a singer: the message or its comment says which
+### pad  one key of a drum machine
+### take  one recording of the same thing
+### rest  a silence, where it is about notes
+### A comment above a message says where it stands on the page, where the words alone do not.
 
 ## Voice
 
@@ -22,6 +35,7 @@ voice-hardest = Hardest
 voice-heard-and-drawn = Heard and drawn
 voice-held-to = Held to
 voice-hold-the-song-to-what-a = Hold the song to what a smaller machine can do
+# How many notes a sound can play at once.
 voice-its-voices = Its voices
 voice-its-voices-and-what-moves-them = Its voices, and what moves them
 voice-keep-it = Keep it

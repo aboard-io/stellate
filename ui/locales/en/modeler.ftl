@@ -1,4 +1,17 @@
 ### Modeler
+###
+### In these messages:
+### note  a musical note, never a remark
+### bar  a bar of music, a measure
+### key  the key of the music, or a key of a piano keyboard: the message or its comment says which
+### scale  a musical scale
+### part  a part of the song, such as a verse
+### track  one instrument of the song and its notes
+### voice  one of the sounds a sound is made of, or a singer: the message or its comment says which
+### pad  one key of a drum machine
+### take  one recording of the same thing
+### rest  a silence, where it is about notes
+### A comment above a message says where it stands on the page, where the words alone do not.
 
 ## Face
 
@@ -16,6 +29,7 @@ face-its-panel-did-not-load-its = Its panel did not load. Its controls are below
 face-its-row-s-notes = Its row’s notes
 face-keep-as-my-own = Keep as my own
 face-keep-it-as = Keep it as
+# The keys of a keyboard.
 face-keys-play = Keys play
 face-nothing-it-is-held = Nothing: it is held
 face-played-by = Played by
@@ -38,14 +52,17 @@ neuron-add-a-point = Add a point
 neuron-add-a-voice-and-blend-the = Add a voice, and blend the two here
 neuron-add-path = Path
 neuron-add-this-place = Add this place
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-add-voice = Add voice { $index }
 neuron-add-wave = Wave
 neuron-all-four-waves-are-in-use = All four waves are in use
 neuron-all-of-it = All of it
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-all-voices = All voices
 neuron-always = Always
 neuron-amount = Amount
 neuron-another-sound = Another sound
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-another-voice = Another voice
 neuron-another-walk = Another walk
 neuron-as-points-each-with-its-own = As points, each with its own time and level
@@ -62,6 +79,7 @@ neuron-by-playing = By playing
 neuron-change = Change
 neuron-change-its-sound = Change its { $part } sound, { $sound }
 neuron-change-its-sound-hint = Change its { $part } sound
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-change-voice = Change voice { $index }
 neuron-choose-one-from-each-side = Choose one from each side
 # Said while a source is chosen and its target is not.
@@ -115,6 +133,7 @@ neuron-in-time = In time
 neuron-is-moved-by = { $target } is moved by…
 neuron-keep-as-my-own = Keep as my own
 neuron-keep-it-as = Keep it as
+# The key of the keyboard is let go: the note ends.
 neuron-key-let-go = Key let go
 neuron-layers = Layers
 neuron-level = Level
@@ -141,6 +160,7 @@ neuron-on = On
 neuron-open-it = Open it
 neuron-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 neuron-opens-the-filter = Opens the filter
+# A pad is one key of a drum machine.
 neuron-pad = Pad
 neuron-path = Path { $index }
 # A path is a line drawn through space. $axis is X, Y or Z.
@@ -188,6 +208,7 @@ neuron-take-the-last = Take the last
 neuron-take-the-path-away = Take the path away
 neuron-take-voice-out = Take voice { $index } out
 neuron-that-did-not-load = That did not load: { $error }
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-the-voices = The voices
 neuron-the-voices-did-not-load = The voices did not load: { $error }
 neuron-the-waves = The waves
@@ -215,13 +236,20 @@ neuron-to-strike = strike
 neuron-touch = Touch
 neuron-tune = Tune
 neuron-two-waves-carry-the-point-round = Two waves carry the point round
+# A voice is one of up to four sounds that make up a sound. Nobody sings. $value is its name.
 neuron-voice = Voice { $index }, { $value }
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-voice-cube = Voice { $index }’s cube
+# Everything of one voice that can be moved.
 neuron-voice-everything = Voice { $index }, everything
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-voice-level = Voice { $index } { $level } percent
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-voice-number = Voice { $index }
 neuron-voice-part = Voice { $index }, its { $part } sound
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-voice-setting = Voice { $index }, { $setting }
+# A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-voices = Voices
 neuron-vowel = Vowel
 neuron-wave = Wave { $index }

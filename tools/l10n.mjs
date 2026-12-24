@@ -43,6 +43,37 @@ function checkGrowth(current) {
   }
 }
 
+const categories = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+/** the text of a message, without what is put into it */
+const words = entry => (entry.value?.elements || []).map(x => x.type === 'TextElement' ? x.value : '').join(' ').trim();
+// A word or two with one of these in it can be read two ways ("Key", "Its parts"), so it has a comment for the translator.
+// A count ("4 bars") and "take" as a verb are clear.
+const twoWays = /\b(?:notes?|keys?|bars?|voices?|tracks?|scales?|parts?|rests?|takes?|heads?|pads?)\b/i;
+const clear = /\d|\btakes? (?:it|one|away|back|out|off|from|the)\b/i;
+/** @param {Map} entries */
+export function uncommented(entries) {
+  return [...entries].filter(([, e]) => !e.comment && twoWays.test(e.words) && !clear.test(e.words) && e.words.split(/\s+/).length <= 2).map(([id]) => id);
+}
+
+/** What is wrong with a translation: ids, arguments and attributes as in English, and every plural the language has.
+ * @param {string} code @param {Map} en @param {Map} entries */
+export function translation(code, en, entries) {
+  const errors = [];
+  // (those that whole numbers under 200 ask for: French has one more, for millions)
+  const rules = new Intl.PluralRules(code), needed = [...new Set(Array.from({ length: 200 }, (_, n) => rules.select(n)))];
+  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  for (const [id, entry] of entries) {
+    const src = en.get(id);
+    if (!src || !same(src.keys, entry.keys)) errors.push(code + ' unknown id or wrong arguments for ' + id);
+    else if (!same(src.attrs, entry.attrs) || src.value !== entry.value) errors.push(code + ' other attributes than English in ' + id);
+    for (const names of entry.plurals) {
+      const missing = needed.filter(k => !names.includes(k));
+      if (missing.length) errors.push(code + ' plural ' + missing.join(', ') + ' missing in ' + id);
+    }
+  }
+  return errors;
+}
+
 /** @param {string[]} files */
 export function messages(files) {
   const entries = new Map();
@@ -56,13 +87,19 @@ export function messages(files) {
       if (new Set(attrs).size !== attrs.length) throw Error('Duplicate attribute in ' + id);
       const keys = new Set();
       const refs = [];
+      const plurals = [];
       class Collect extends Visitor {
         visitVariableReference(n) { keys.add(n.id.name); }
         visitMessageReference(n) { refs.push(n.id.name); }
         visitTermReference(n) { refs.push('-' + n.id.name); }
+        visitSelectExpression(n) {
+          const names = n.variants.map(v => v.key.name).filter(Boolean);
+          if (names.some(k => categories.has(k) && k !== 'other')) plurals.push(names);
+          this.genericVisit(n);
+        }
       }
       new Collect().visit(entry);
-      entries.set(id, { keys, refs, attrs, value: !!entry.value });
+      entries.set(id, { keys, refs, attrs, plurals, value: !!entry.value, comment: !!entry.comment, words: words(entry) });
     }
   }
   return entries;
@@ -142,14 +179,9 @@ async function run(command) {
   const catalogs = resources();
   const en = messages(catalogs.en.files);
   for (const error of validate(en, uses)) problem(error);
+  for (const id of uncommented(en)) problem('Needs a comment for the translator: ' + id);
   for (const [code, lang] of Object.entries(catalogs)) {
-    if (code === 'en') continue;
-    for (const [id, entry] of messages(lang.files)) {
-      const src = en.get(id);
-      if (!src || [...src.keys].sort().join() !== [...entry.keys].sort().join()) {
-        problem(code + ' unknown id or wrong arguments for ' + id);
-      }
-    }
+    if (code !== 'en') translation(code, en, messages(lang.files)).forEach(problem);
   }
   const old = lines(fs.readFileSync(baseline, 'utf8'));
   checkGrowth(old);

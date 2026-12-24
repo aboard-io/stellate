@@ -1288,7 +1288,21 @@ script-removed = { $count ->
     }
 script-run-it-or-listen-and-move = Run it, or listen, and move them.
 script-run-on-the-song = Run on the song
+script-running = Running…
+script-save-to-a-file = Save to a file
+script-script = Script
+script-scripts = Scripts
+script-settings = The song’s settings: { $settings }
+script-shared-effects = the shared effects
+script-show-it = Show it
 script-sound-number = Sound { $index }
+script-stop = Stop
+script-stop-before-the-ending-imagine-a = Stop before the ending. Imagine a final bass note, then
+    compare yours with the one you hear.
+script-tap-a-steady-pulse-while-watching = Tap a steady pulse while watching. Does the ball land on a
+    beat or between beats? Compare with your eyes shut.
+script-tap-the-rhythm-without-singing-a = Tap the rhythm without singing a pitch. Which gap tells you
+    the phrase is over?
 script-test = Test
 script-test-help = Run the tests in this script. The song is not changed
 script-testing = Testing…
@@ -1300,20 +1314,6 @@ script-tests-passed = { $count ->
     [one] The test passed
    *[other] All { $count } tests passed
     }
-script-running = Running…
-script-save-to-a-file = Save to a file
-script-script = Script
-script-scripts = Scripts
-script-settings = The song’s settings: { $settings }
-script-shared-effects = the shared effects
-script-show-it = Show it
-script-stop = Stop
-script-stop-before-the-ending-imagine-a = Stop before the ending. Imagine a final bass note, then
-    compare yours with the one you hear.
-script-tap-a-steady-pulse-while-watching = Tap a steady pulse while watching. Does the ball land on a
-    beat or between beats? Compare with your eyes shut.
-script-tap-the-rhythm-without-singing-a = Tap the rhythm without singing a pitch. Which gap tells you
-    the phrase is over?
 script-the-change = the change
 script-the-last-change = the last change
 script-the-notes-are-kept-in-this = The notes are kept in this part
@@ -1903,6 +1903,11 @@ export-daw = DAW & projects
 export-dawproject-about = Open format, both ways
 export-each-sound = Each sound
 export-each-sound-about = A file for every sound
+export-file-mastered = mastered stems
+export-file-notes = the notes
+export-file-song = the song
+export-file-stems = a file for each sound
+export-file-video = a video
 export-from-bar = From bar
 export-getting-ready = Getting ready
 export-go = Export
@@ -1922,6 +1927,10 @@ export-one = One
 export-one-each = One for each sound too
 export-progress = { $doing }, { $done }
 export-quality = Quality
+export-range = { $count ->
+        [one] Bar { $from }
+       *[other] Bars { $from } to { $to }
+    }
 export-rate = Rate
 export-rings10 = Rings 10 s
 export-rings30 = Rings 30 s
@@ -1940,6 +1949,14 @@ export-standard = Standard
 export-stems = Stems
 export-stop = Stop
 export-stopped-nothing-was-saved = Stopped. Nothing was saved.
+export-summary = { $tail ->
+        [yes] { $duration } and the end ringing out.
+       *[other] { $duration }.
+    } { $files }.{ $estimate ->
+        [none] { "" }
+        [stems] { " " }About { $size }, less where a sound is silent.
+       *[other] { " " }About { $size }.
+    }
 export-the-end = The end
 export-the-export-stopped = The export stopped: { $error }
 export-the-export-was-stopped = The export was stopped
@@ -1951,23 +1968,6 @@ export-the-video-did-not-load = the video did not load
 export-the-whole-song = The whole song
 export-through-master = Through master
 export-title = Export
-export-file-song = the song
-export-file-mastered = mastered stems
-export-file-stems = a file for each sound
-export-file-notes = the notes
-export-file-video = a video
-export-range = { $count ->
-        [one] Bar { $from }
-       *[other] Bars { $from } to { $to }
-    }
-export-summary = { $tail ->
-        [yes] { $duration } and the end ringing out.
-       *[other] { $duration }.
-    } { $files }.{ $estimate ->
-        [none] { "" }
-        [stems] { " " }About { $size }, less where a sound is silent.
-       *[other] { " " }About { $size }.
-    }
 export-to-bar = To bar
 export-video = Video
 export-video-about = The pictures with the song
@@ -2217,36 +2217,6 @@ harmony-1st = 1st
 harmony-2nd = 2nd
 harmony-3rd = 3rd
 harmony-adds-it-after = Adds it after
-harmony-changes = Changes { $chord }
-harmony-changes-this-one = Changes this one
-harmony-how-many-beats = { $count ->
-        [one] One beat
-       *[other] { $count } beats
-    }
-harmony-in-the-key = { $chord }, in the key
-harmony-none = None
-harmony-numeral-inverted = { $inversion ->
-    [1] { $numeral }, 1st inversion
-    [2] { $numeral }, 2nd inversion
-   *[3] { $numeral }, 3rd inversion
-    }
-harmony-root = Root
-harmony-voice-leading = { $count ->
-        [0] All in the key.
-        [one] { $notes } is outside the key.
-       *[other] { $notes } are outside the key.
-    }{ $motion ->
-        [none] { "" }
-        [held] { " " }To { $next }, every note stays in place.
-       *[some] { " " }{ $stay ->
-            [0] To { $next }, every note moves.
-            [one] To { $next }, one note stays in place.
-           *[other] To { $next }, { $stay } notes stay in place.
-        } { $most ->
-            [one] The largest move is one semitone.
-           *[other] The largest move is { $most } semitones.
-        }
-    }
 harmony-as-it-is = As it is
 harmony-bass = Bass
 harmony-bass-note = Bass note
@@ -2255,6 +2225,8 @@ harmony-beats = { $count ->
    *[other] { $chord }, { $numeral }, { $count } beats
     }
 harmony-borrowed-from = Borrowed from { $name }
+harmony-changes = Changes { $chord }
+harmony-changes-this-one = Changes this one
 harmony-chords = Chords
 harmony-chords-along-the-part = Chords along the part
 harmony-chords-that-fit = Chords that fit
@@ -2273,7 +2245,12 @@ harmony-held-bass = Held bass
 harmony-held-under-the-rest = Held under the rest
 harmony-how-each-sound-follows = How each sound follows
 harmony-how-follows-the-chords = How { $name } follows the chords
+harmony-how-many-beats = { $count ->
+        [one] One beat
+       *[other] { $count } beats
+    }
 harmony-in = In { $value } { $name }
+harmony-in-the-key = { $chord }, in the key
 harmony-inversion = Inversion
 harmony-key = Key
 harmony-kind = Kind
@@ -2297,6 +2274,12 @@ harmony-length-of = Length of { $name }
 harmony-lowest-note = Lowest note
 harmony-make-every-sound-follow = Make every sound follow
 harmony-no-chords-yet = No chords yet
+harmony-none = None
+harmony-numeral-inverted = { $inversion ->
+    [1] { $numeral }, 1st inversion
+    [2] { $numeral }, 2nd inversion
+   *[3] { $numeral }, 3rd inversion
+    }
 harmony-often-after = Often after { $name }
 harmony-only-changes-now = Only { $part } changes now
 harmony-part = Part
@@ -2304,6 +2287,7 @@ harmony-press-one-in-the-pictures-to = Press one in the pictures to start.
 harmony-pressing-a-chord = Pressing a chord
 harmony-pressing-a-chord-below = Pressing a chord below
 harmony-repeat-it = Repeat it
+harmony-root = Root
 harmony-root-below = Root below
 harmony-scale = Scale
 harmony-smooth-voices = Smooth voices
@@ -2314,6 +2298,22 @@ harmony-these-chords-play-in-places-this = These chords play in { $count } place
 harmony-this-chord = This chord
 harmony-this-song-has-no-chords-yet = This song has no chords yet.
 harmony-to-start = To start
+harmony-voice-leading = { $count ->
+        [0] All in the key.
+        [one] { $notes } is outside the key.
+       *[other] { $notes } are outside the key.
+    }{ $motion ->
+        [none] { "" }
+        [held] { " " }To { $next }, every note stays in place.
+       *[some] { " " }{ $stay ->
+            [0] To { $next }, every note moves.
+            [one] To { $next }, one note stays in place.
+           *[other] To { $next }, { $stay } notes stay in place.
+        } { $most ->
+            [one] The largest move is one semitone.
+           *[other] The largest move is { $most } semitones.
+        }
+    }
 harmony-voice-of = Voice { $index } of { $name }
 host-error-at-line = Line { $line }: { $error }
 io-active = Active
@@ -2905,6 +2905,10 @@ recording-cut = Cut
 recording-cut-it-in-two-at-the = Cut it in two at the line
 recording-delete = Delete
 recording-delete-the-takes = Delete the takes
+recording-detected-tempo = { $check ->
+        [yes] It is at { $bpm }, but check it by ear. Now it keeps to the song
+       *[other] It is at { $bpm }. Now it keeps to the song
+    }
 recording-double = Double
 recording-double-click-to-pin-a-place = Double-click to pin a place, then drag it
 recording-drag-to-move-the-sound-inside = Drag to move the sound inside its clip
@@ -2936,10 +2940,6 @@ recording-is-backwards = backwards
 recording-is-silent = silent
 recording-it-can-t-record-here = It can’t record here
 recording-it-has-no-steady-tempo-set = It has no steady tempo. Set it by hand
-recording-detected-tempo = { $check ->
-        [yes] It is at { $bpm }, but check it by ear. Now it keeps to the song
-       *[other] It is at { $bpm }. Now it keeps to the song
-    }
 recording-its-name = Its name
 recording-its-notes-are-on-the-grid = Its notes are on the grid
 recording-its-tempo = Its tempo

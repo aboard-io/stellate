@@ -1,4 +1,17 @@
 ### Spl
+###
+### In these messages:
+### note  a musical note, never a remark
+### bar  a bar of music, a measure
+### key  the key of the music, or a key of a piano keyboard: the message or its comment says which
+### scale  a musical scale
+### part  a part of the song, such as a verse
+### track  one instrument of the song and its notes
+### voice  one of the sounds a sound is made of, or a singer: the message or its comment says which
+### pad  one key of a drum machine
+### take  one recording of the same thing
+### rest  a silence, where it is about notes
+### A comment above a message says where it stands on the page, where the words alone do not.
 
 ## Command
 
@@ -45,6 +58,7 @@ learn-add-a-major-third-a-perfect = Add a major third, a perfect fifth and the n
     the octave.
 learn-aim-at-the-next-root-the = Aim at the next root. The approach note matters because of where it
     lands.
+# The musical notes this exercise lets you use.
 learn-allowed-notes = Allowed notes
 learn-always = Always
 learn-an-accent-changes-emphasis-a-slide = An accent changes emphasis. A slide changes the journey
@@ -59,6 +73,7 @@ learn-an-octave-keeps-the-name-while = An octave keeps the name while changing t
 learn-b-and-f-form-a-tritone = B and F form a tritone. Try singing B up to C and F down to E to feel the
     pull.
 learn-back = Back
+# A bar of music, a measure.
 learn-bar = Bar
 learn-bass = Bass
 learn-bring-back-a-familiar-section-keep = Bring back a familiar section. Keep one landmark and change a
@@ -167,6 +182,7 @@ learn-in-a-row-passes = { $value } in a row passes
 learn-instrument-unavailable = Instrument unavailable
 learn-it-is-in-undo-takes-it = It is in { $part }. Undo takes it out
 learn-its-lessons-are-not-here = its lessons are not here
+# The musical notes of a chord or a scale.
 learn-its-notes = Its notes: { $value }
 learn-keep-the-fifth-bring-the-third = Keep the fifth. Bring the third one half step closer to the root.
     Flat names mean one half step lower.
@@ -217,6 +233,7 @@ learn-never = Never
 learn-next-lesson = Next lesson
 learn-no-drums-to-hear = This song has no drums to hear.
 learn-no-drums-to-play = This song has no drums to play it
+# A musical note.
 learn-note = Note
 learn-nothing-written-yet = Nothing written yet.
 learn-nothing-yet = Nothing yet.
@@ -432,6 +449,7 @@ notation-name-this-bass-note = Name this bass note.
 notation-name-this-treble-note = Name this treble note.
 notation-next-lesson = Next lesson
 notation-nine-questions = Nine questions
+# Where a musical note stands on the staff.
 notation-note-position = Note position · { $place }
 notation-notes-stacked-together = Notes stacked together
 notation-notes-stacked-vertically-sound-together-read = Notes stacked vertically sound together. Read
@@ -606,7 +624,21 @@ script-removed = { $count ->
     }
 script-run-it-or-listen-and-move = Run it, or listen, and move them.
 script-run-on-the-song = Run on the song
+script-running = Running…
+script-save-to-a-file = Save to a file
+script-script = Script
+script-scripts = Scripts
+script-settings = The song’s settings: { $settings }
+script-shared-effects = the shared effects
+script-show-it = Show it
 script-sound-number = Sound { $index }
+script-stop = Stop
+script-stop-before-the-ending-imagine-a = Stop before the ending. Imagine a final bass note, then
+    compare yours with the one you hear.
+script-tap-a-steady-pulse-while-watching = Tap a steady pulse while watching. Does the ball land on a
+    beat or between beats? Compare with your eyes shut.
+script-tap-the-rhythm-without-singing-a = Tap the rhythm without singing a pitch. Which gap tells you
+    the phrase is over?
 # A button. It runs the tests written in the script.
 script-test = Test
 script-test-help = Run the tests in this script. The song is not changed
@@ -619,20 +651,6 @@ script-tests-passed = { $count ->
     [one] The test passed
    *[other] All { $count } tests passed
     }
-script-running = Running…
-script-save-to-a-file = Save to a file
-script-script = Script
-script-scripts = Scripts
-script-settings = The song’s settings: { $settings }
-script-shared-effects = the shared effects
-script-show-it = Show it
-script-stop = Stop
-script-stop-before-the-ending-imagine-a = Stop before the ending. Imagine a final bass note, then
-    compare yours with the one you hear.
-script-tap-a-steady-pulse-while-watching = Tap a steady pulse while watching. Does the ball land on a
-    beat or between beats? Compare with your eyes shut.
-script-tap-the-rhythm-without-singing-a = Tap the rhythm without singing a pitch. Which gap tells you
-    the phrase is over?
 # Stand in: Undone: the change.
 script-the-change = the change
 script-the-last-change = the last change
@@ -660,6 +678,7 @@ script-tremolo-varies-loudness-vibrato-varies-pitch = Tremolo varies loudness. V
     Keep a steady count underneath the pulsing sound.
 # What a word typed at the prompt does.
 script-try-help = every word it knows
+# What a word typed at the prompt does. Musical notes.
 script-try-notes = write notes
 script-try-show = the notes of this part
 script-try-tempo = the tempo
@@ -673,9 +692,11 @@ script-yours = yours
 
 ## Sight
 
+# A bar of music, a measure.
 sight-all-bars = All bars
 sight-at-tempo = At tempo
 sight-at-tempo-bpm = At tempo · { $bpm }
+# A bar of music, a measure.
 sight-bars = Bars
 sight-bpm = BPM
 sight-cancel = Cancel
@@ -723,8 +744,10 @@ sight-piece = Piece
 sight-play-now = Play now
 sight-play-to-start = Play { $name } to start
 sight-play-when-the-note-meets-the = Play when the note meets the line
+# Where the music is: the bar, and the beat in it.
 sight-position = Bar { $bar } · beat { $beat }
 sight-practice-passage = Practice passage
+# A button. Plays one bar again and again.
 sight-practise-bar = Practise bar { $bar }
 sight-read-music = Read music
 sight-repeat = Repeat
