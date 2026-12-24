@@ -370,7 +370,7 @@ function build(M) {
       firstMedia:int(1,0x7FFFFFFF,1), latestMedia:int(1,0x7FFFFFFF,1), passCount:int(1,0x7FFFFFFF,1), passPhase:num(0,1,0) }, { req: ['k', 'media'] }), 0, 4),
     // THE TAPE TABLE (docs/TAPE-TABLE.md): a loop of tape, four heads on it (at: how far round), what stands on the table
     // (posts and logs by x, y in the room; their at is found from them), and the tape itself: the recording, and as worn
-    tapeTable: obj({ name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
+    tapeTable: obj({ name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
       level: num(0, 100, 85), keep: num(0, 100, 100), feed: num(0, 100, 0), hiss: num(0, 100, 20), from: int(-2, 15, -1), arm: int(-1, 9999, -1), seed: int(0, 65535, 88), sends: arr(num(0, 100, 0), 3, 3),
       heads: arr(obj({ kind: oneOf(['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], 'OFF'), at: num(0, 1, 0), level: num(0, 100, 80), pan: num(-100, 100, 0),
         set: obj({ worn: num(0, 1, 0), dirt: num(0, 1, 0), cakes: num(0, 1, 0), tilt: num(-2, 2, 0), magnet: num(0, 1, 0), loose: num(0, 1, 0), crack: num(0, 1, 0), left: num(0, 1, 1), right: num(0, 1, 1), hum: num(0, 1, 0), mains: num(50, 60, 60), cross: num(0, 1, 0), bias: num(0, 2, 1), dc: num(0, 1, 0), unsteady: num(0, 1, 0), drive: num(0, 24, 0) }) }), 4, 4),

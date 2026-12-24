@@ -87,6 +87,10 @@ struct TapeMotion {
     void step(const Step& s, const TapeThing* t, const TapePath& p, const TapeFloor& f);
     double shift(double at, const TapeThing* t, const TapePath& p, float* slack = nullptr) const; // cm
     bool fresh = true;  // not begun yet: the first step puts everything where it starts
+    // Which way the tape runs, 1 or -1. d and v are the tape's as it runs: held back is less than nothing whichever way it goes,
+    // and slack lies on the side it comes from. Turned about, what was held back is ahead
+    float way = 1;
+    void turn(float to) { if (to == way) return; way = to; for (auto& q : of) { q.d = -q.d; q.v = -q.v; } for (auto& q : knock) { q.d = -q.d; q.v = -q.v; } for (auto& q : chafe) { q.d = -q.d; q.v = -q.v; } }
     bool still = true; // nothing moves the tape, and nothing has lately
 private:
     struct Rt { float homeX = 1e9f, homeY = 1e9f, clear = 0; uint64_t side[2] = {}; int knock = -1; float held = 0; } rt[tapeThings];

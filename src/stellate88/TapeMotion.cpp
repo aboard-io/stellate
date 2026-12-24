@@ -195,9 +195,9 @@ void TapeMotion::roll(int k, const Step& s, const TapeThing* t, const TapePath& 
         if (q.knock >= 0) {
             Knock& c = knock[q.knock];
             c.at = at; c.a += (std::min(4.f, deepest * deepest / 2 * taut * (1 + 3 * g.press)) - c.a) * std::min(1.f, dt * 300);
-            const float slide = m.vx * ux + m.vy * uy, dv = slide - float(s.cm) - c.v, grip = std::min(push * heavy * 0.35f, 5000.f), give = std::clamp(dv * 60, -grip, grip);
+            const float slide = way * (m.vx * ux + m.vy * uy), dv = slide - float(s.cm) - c.v, grip = std::min(push * heavy * 0.35f, 5000.f), give = std::clamp(dv * 60, -grip, grip);
             c.v += give * dt;
-            const float back = std::clamp(-dv * 3, -push * 0.2f, push * 0.2f); m.vx += back * ux * dt; m.vy += back * uy * dt;
+            const float back = way * std::clamp(-dv * 3, -push * 0.2f, push * 0.2f); m.vx += back * ux * dt; m.vy += back * uy * dt;
         }
         room = 0;
         if (deepest > 1.8f * R) { m.x += nx * (deepest - 1.8f * R); m.y += ny * (deepest - 1.8f * R); }
@@ -241,7 +241,7 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
         switch (g.kind) {
         case TT_STONE: { // no stone is round: it takes up tape and gives it back as it turns
             // (the tape drags it round, slipping, so it wobbles with no motor on it)
-            q.phase = float(q.phase + (s.rests ? 0 : (g.spin / 60 + 0.3 * cm / (TAU * std::max(1.f, g.r))) * s.dt)); q.phase -= std::floor(q.phase);
+            q.phase = float(q.phase + (s.rests ? 0 : (g.spin / 60 + 0.3 * way * cm / (TAU * std::max(1.f, g.r))) * s.dt)); q.phase -= std::floor(q.phase);
             const double a = TAU * (g.turn + q.phase);
             want = s.rests ? 0.f : 0.8f * g.rough * float(std::sin(a) + 0.35 * std::sin(2 * a + 1)); break; }
         case TT_CAM: { // a round wheel with a lump on it: up quickly, and down slowly
@@ -329,7 +329,7 @@ double TapeMotion::shift(double at, const TapeThing* t, const TapePath& p, float
     const double reach = std::min(reachMost, 0.45 * double(p.length));
     double sum = 0;
     const auto add = [&](double from, float d, float a) {
-        const double off = round1(at - from) * p.length, w = 1 - std::fabs(off) / reach;
+        const double off = way * round1(at - from) * p.length, w = 1 - std::fabs(off) / reach;
         if (w <= 0) return;
         const double x = w * (double(d) + (off < 0 ? 0.5 : -0.5) * a * std::min(1., std::fabs(off) / 2)); // (no step where a head stands right on it)
         sum += x;
@@ -338,8 +338,8 @@ double TapeMotion::shift(double at, const TapeThing* t, const TapePath& p, float
     for (int k = 0; k < tapeThings; ++k) if (tapeMoves(t[k].kind) && t[k].kind != TT_MARBLE) add(t[k].at, of[k].d, of[k].a);
     for (const auto& q : knock) if (q.on) add(q.at, q.d, q.a);
     for (int i = 0; i < p.rubs; ++i) { add(p.rub[i].at, chafe[i].d, 0); add(p.rub[i].on, chafe[i].d, 0); }
-    for (int i = 0; i < p.hungs; ++i) { const float d = sway[i].d; add(p.hung[i].at, (2.47f * d * d + 5.33f * p.hung[i].sag * d) / p.hung[i].len, 0); } // (what the bow of it takes of the tape)
-    return std::clamp(sum, -24., 24.);
+    for (int i = 0; i < p.hungs; ++i) { const float d = sway[i].d; add(p.hung[i].at, way * (2.47f * d * d + 5.33f * p.hung[i].sag * d) / p.hung[i].len, 0); } // (what the bow of it takes of the tape)
+    return way * std::clamp(sum, -24., 24.);
 }
 
 } // namespace s88

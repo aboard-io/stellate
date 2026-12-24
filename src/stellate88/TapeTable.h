@@ -25,10 +25,10 @@ constexpr double tapeSecsMost = 3600; // the longest loop: 686 m at 19 cm/s. A r
 constexpr int tapeCell = 64;         // the frames that share one patch of oxide (a quarter of a millimetre at 19 cm/s)
 
 enum TapeState { TS_EMPTY, TS_ARMED, TS_REC, TS_PLAY };
-enum TapeAct { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LOAD, TA_ARM, TA_LENGTH, TA_LATER, TA_CLEAN, TA_COUNT };
+enum TapeAct { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LOAD, TA_ARM, TA_LENGTH, TA_LATER, TA_CLEAN, TA_ROCK, TA_LETGO, TA_COUNT };
 
 struct TableSettings {
-    bool on = false, run = true, always = true, hold = false; // always: it turns with the song stopped too
+    bool on = false, run = true, always = true, hold = false, back = false; // back: it runs the other way. always: it turns with the song stopped too
     bool bars = true;       // its length keeps to the song's bars; else it runs by its own speed
     float speed = 19.05f;   // cm a second
     float level = 1, keep = 1, feed = 0, hiss = 0.2f; // keep: what a record head leaves of what was there; feed: the table's own sound back in
@@ -152,7 +152,7 @@ public:
     };
     void prepare(double sr, int maxBlock); // (off the audio thread)
     // RECORD, LOAD and ARM hand a reel over; the one before is done with once current() is the new one
-    void act(int a, TapeReel* r = nullptr, double x = 0); // x: LATER's laps
+    void act(int a, TapeReel* r = nullptr, double x = 0); // x: LATER's laps; how far a hand pulls the tape (ROCK), cm along the path
     void play(const Ctx& c, const TableSettings& s, float* outL, float* outR); // added in
     void record(const Ctx& c, const TableSettings& s, const float* inL, const float* inR);
     void status(TapeStatus& out) const;
@@ -183,7 +183,13 @@ private:
     int recFrom = -1;                             // the sample of this block it begins at
     double edgeLeft = 0;                          // while the recording's first edge has not been round
     int dip = 0, after = -1;     // the heads down, an act, and up again
-    double rate = 0, motor = 0;
+    double rate = 0, motor = 0;  // motor: how fast it turns, 1 its own speed, -1 that backwards
+    int sense = 1;               // which way it is asked to run
+    bool about = false, crossed = false, settle = false; // it is turning about; it has come through nothing; it is to find the song's beat
+    double gather = 0, gone = 0, rose = 0; // (how quickly it comes up to speed after, how far it has, and from where)
+    bool hand = false, letgo = false; double handLeft = 0; // a hand on the tape, and how far it has still to pull it (frames)
+    std::vector<int8_t> ways;    // (which way it ran at each sample of the block)
+    int listens = -1;            // the head a loss head listens back to
     double laterLaps = 0, lateFrom = 0;
     bool passed = false, rephase = false;
     double ahead = 0;            // the frames of tape still to go by unheard (LATER)
@@ -227,8 +233,13 @@ private:
     int glassy = -1, tinny = -1;
 
     struct Bed;
+    struct Mirror;
     TapeCell& touch(int c);
     int16_t* write(int c, long i); // a place of the tape made ready to be written: its frame i (null: no memory for it)
+    void turned(const TableSettings& s, int to); // the tape goes the other way from here
+    void listen(const TableSettings& s);
+    int way() const { return reel && reel->motion.way < 0 ? -1 : 1; }
+    double drive(const Ctx& c, const TableSettings& s, int i, double r0, double steps, bool turning, bool capturing); // the motor and the hand: how far it runs in this sample
     void loose(HeadRt& h, double u) { h.old = h.now; h.now = Reader {}; h.oldU = u; h.fade = h.old.base >= 0 ? fadeN : 0; h.run = 0; }
     void later(const TableSettings& s, long frames, double r); // the tape runs on, seen only by what wears it
     void motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads);

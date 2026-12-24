@@ -61,6 +61,10 @@ module.exports = (H, assert) => {
     await run('tapeTable.headAt', { k: 0, value: P.solve(t()).at[k] + 0.06 }); assert.deepStrictEqual(P.clashes(t()), [], 'a head stands up there'); await run('tapeTable.take', { k }); await run('tapeTable.take', { k: k }); assert(t().cm < up);
     await run('tapeTable.height', { k: 0, value: 60 }); assert.strictEqual(t().things[0].z, 60, 'a taller post'); assert(P.point(P.solve(t()), P.solve(t()).at[0]).z > 59);
   };
+  T['tape table: it runs backwards and forwards, and a hand pulls it'] = async () => {
+    await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().back, 0); await run('tapeTable.back'); assert.strictEqual(t().back, 1); await run('tapeTable.back', { value: 0 }); assert.strictEqual(t().back, 0); assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
+    if (A.tapeNow()?.state !== 'PLAY') assert(!C.when('tapeTable.pull', { cm: 4 }), 'no tape, nothing to pull');
+  };
   T['tape table: the path is the length of the loop, by the bar or free, up to an hour of tape'] = async () => {
     M.song.bpm = 60; await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().bars, 4); assert(Math.abs(t().cm - 16 * 19.05) < 0.1);
     await run('tapeTable.bars', { value: 8 }); assert.strictEqual(t().bars, 8); assert(Math.abs(t().cm - 32 * 19.05) < 0.1); assert(Math.abs(P.solve(t()).length - t().cm) < 0.01);
