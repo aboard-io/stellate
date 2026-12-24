@@ -103,30 +103,31 @@ function rowsOf(/** @type {string} */ text, /** @type {string} */ end) {
   return rest.map((/** @type {string[]} */ r) => Object.fromEntries(head.map((/** @type {string} */ k, /** @type {number} */ i) => [k || 'Column ' + (i + 1), /^-?\d+(\.\d+)?$/.test(r[i] || '') ? Number(r[i]) : r[i] ?? ''])));
 }
 
-/** a file, as text to read: only the lines in sight are elements, so a file of any length opens at once. Its place is kept for next time */
+/** where each file was left @type {Map<string, any>} */
 const places = new Map();
+/** a file, as text to read (lib/atlas/text-view.js). A part of a file opens the whole of it, there */
 function lines(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map) {
-  const ROW = Math.ceil(21 * map.model.set.type); /* (a part of a file opens the whole of it, there) */ let of = n.id, at = -1, to = -1; const as = plain ? '~written' : '';
-  const el = h('div', { class: 'cv', style: `--row:${ROW}px`, tabindex: 0, role: 'region', 'aria-label': n.name }), lines = h('div', { class: 'lines' }), kept = places.get(n.id); el.append(lines); box.append(el); let gone = false, asked = false, set = false;
-  /** @type {Map<number, HTMLElement>} */ const here = new Map();
-  const paint = () => {
-    asked = false; if (gone) return; const a = Math.max(0, Math.floor(el.scrollTop / ROW) - 10), b = Math.ceil((el.scrollTop + el.clientHeight) / ROW) + 10, t = map.space.text(of + as, a, b); if (t.whole && of === n.id) { of = t.whole; at = t.at; to = t.to; later(); return; }
-    if (t.total < 0 && !t.failed) { setTimeout(later, 30); return; }
-    if (t.type === 'image' || t.type === 'audio') { el.classList.add('media'); el.replaceChildren(h('img', { src: t.url, alt: n.name, class: t.file ? 'made' : null }), ...[t.type === 'audio' && t.file ? h('audio', { controls: true, preload: 'metadata', src: t.file, 'aria-label': 'Play ' + n.name }) : null, t.note ? h('p', {}, t.note) : null].filter(q => q != null)); return; }
-    if (t.failed && !t.lines.length) { el.replaceChildren(h('div', { class: 'pad' }, 'Could not load ' + n.name + '.', h('p', {}, h('button', { type: 'button', class: 'again', onclick: () => { map.space.retry(of + as); el.replaceChildren(lines); later(); } }, 'Try again')))); return; }
-    if (t.type !== 'text') { el.replaceChildren(h('div', { class: 'pad' }, n.name + (n.note ? ', ' + n.note : '') + ' has nothing to read.', t.url ? h('p', {}, h('a', { href: t.url, download: n.name }, 'Open the file')) : null)); return; }
-    lines.style.height = t.total * ROW + 'px'; if (!set) { set = true; el.scrollTop = at >= 0 ? Math.max(0, at - 2) * ROW : kept || 0; if (el.scrollTop) { later(); return; } }
-    for (const [i, e] of here) if (i < a || i > b) { e.remove(); here.delete(i); }
-    for (let i = a; i <= Math.min(b, t.total - 1); ++i) { const s = t.lines[i]; if (s == null) { if (t.failed) lostLine(i); else setTimeout(later, 30); continue; } if (here.has(i)) continue; const e = h('div', { class: i >= at && i < to ? 'ln hot' : 'ln', 'data-n': t.nums[i] == null ? i + 1 : t.nums[i] === t.nums[i - 1] ? '' : t.nums[i] + 1, style: `top:${i * ROW}px` }); let p = 0; for (const q of t.spans.get(i) || []) { if (q[1] > p) e.append(s.slice(p, q[1])); e.append(h('span', { class: t.classes[q[3]] }, s.slice(q[1], q[2]))); p = q[2]; } e.append(s.slice(p) || (p ? '' : ' ')); lines.append(e); here.set(i, e); }
+  const as = plain ? '~written' : '';
+  let of = n.id;
+  const view = W.S88AtlasText.mount(box, {
+    name: n.name,
+    note: n.note,
+    row: Math.ceil(21 * map.model.set.type),
+    top: places.get(n.id),
+    make: h,
+    retry: () => map.space.retry(of + as),
+    text(/** @type {number} */ a, /** @type {number} */ b) {
+      const t = map.space.text(of + as, a, b);
+      if (t.whole) of = t.whole;
+      return t;
+    },
+  });
+  return {
+    close() {
+      if (!view.part) places.set(n.id, view.top);
+      view.close();
+    },
   };
-  /** some of a long text did not come: it is said where it is missing, once */
-  const lostLine = (/** @type {number} */ i) => {
-    if (lines.querySelector('.again')) return;
-    const e = h('div', { class: 'ln', style: `top:${i * ROW}px` }, h('button', { type: 'button', class: 'again', onclick: () => { e.remove(); map.space.retry(of + as); later(); } }, 'These lines did not load. Try again'));
-    lines.append(e);
-  };
-  const later = () => { if (!asked) { asked = true; requestAnimationFrame(paint); } }; el.addEventListener('scroll', later, { passive: true }); const sized = new ResizeObserver(later); sized.observe(el); paint(); el.focus({ preventScroll: true });
-  return { close() { gone = true; if (at < 0) places.set(n.id, el.scrollTop); sized.disconnect(); } };
 }
 
 let reads = /** @type {any} */ (null), keyNow = '';

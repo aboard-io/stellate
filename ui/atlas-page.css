@@ -27,6 +27,14 @@ button, input { font: inherit; color: inherit }
 .cv .lines { position: relative; min-width: 100%; width: max-content }
 .cv .ln { position: absolute; left: 0; white-space: pre; height: var(--row, 21px); padding-right: 24px }
 .cv .ln::before { content: attr(data-n) "\200b"; display: inline-block; width: 5ch; margin-right: 2ch; text-align: right; color: var(--cq); position: sticky; left: 0; background: var(--cg); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums }
+/* wrapped (text-view.js): the number stands by itself, what goes on hangs under its line, and a sign says that it goes on */
+.cv.wrap { overflow-x: hidden }
+.cv.wrap .lines { width: 100% }
+.cv.wrap .ln { left: 0; right: 0; height: auto; min-height: var(--row, 21px); box-sizing: border-box; white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 0 10px 0 calc(4.5ch + 6px + var(--hang, 2ch)); text-indent: calc(-1 * var(--hang, 2ch)) }
+.cv.wrap .ln::before { position: absolute; left: 0; width: 4.5ch; margin: 0; text-indent: 0 }
+.cv.wrap .ln::after { content: ""; position: absolute; top: var(--row, 21px); bottom: 0; left: calc(4.5ch + 6px + var(--hang, 2ch) - 2ch); width: 2ch; background: var(--cq);
+  -webkit-mask: var(--wrap-sign) 0 0 / 1.7ch var(--row, 21px) repeat-y; mask: var(--wrap-sign) 0 0 / 1.7ch var(--row, 21px) repeat-y }
 .cv .ln.hot { background: var(--ch); min-width: 100% } .cv .ln.hot::before { background: var(--ch); color: var(--ci) }
 [data-ground=black] .cv { --cg: #000; --ci: #fff; --cq: #b9b8b0; --ch: #33290a; --k: #d9a8ff; --s: #7fe0a8; --n: #ffb27a; --v: #9dbcff }
 .cv .keyword { color: var(--k) } .cv .string { color: var(--s) } .cv .comment { color: var(--cq) } .cv .number { color: var(--n) } .cv .name { color: var(--v) }

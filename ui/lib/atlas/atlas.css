@@ -12,3 +12,6 @@
 .atlas-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .atlas:focus-visible::after { content: ""; position: absolute; inset: 0; border: 2px solid #1c1e21; pointer-events: none }
 @media (pointer: coarse) { .atlas-x { height: 44px; border-radius: 22px; line-height: 44px } }
+
+/* What stands before the rest of a line that was too long for the window: a hooked arrow */
+:root { --wrap-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v4.5a2.5 2.5 0 0 0 2.5 2.5H13M10 6.8 13.2 10 10 13.2'/%3E%3C/svg%3E") }

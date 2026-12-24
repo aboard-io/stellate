@@ -80,6 +80,42 @@ function headingAt(lines, at) {
   return n;
 }
 
+/** The lines of a piece of code, each one an element, so that a long one can be wrapped and hang under itself. Colours
+ * that go over the end of a line are closed there and opened again @param {string} html */
+function linesOf(html) {
+  /** @type {string[]} */ const open = [];
+  const out = [''];
+  for (const q of html.split(/(<[^>]*>|\n)/)) {
+    if (q === '\n') {
+      out[out.length - 1] += '</span>'.repeat(open.length);
+      out.push(open.join(''));
+      continue;
+    }
+    if (q.startsWith('</')) open.pop();
+    else if (q.startsWith('<')) open.push(q);
+    out[out.length - 1] += q;
+  }
+  if (out.length > 1 && !out[out.length - 1].replace(/<[^>]*>/g, '')) out.pop();
+  return out.map(l => {
+    const s = l.replace(/<[^>]*>/g, ''), n = Math.min(12, s.length - s.trimStart().length) + 2;
+    return `<span class="dp-line" style="--hang:${n}ch">${s ? l : '<br>'}</span>`;
+  }).join('');
+}
+
+/** A table that a narrow window shows as records: every cell knows its column's name @param {HTMLTableElement} t */
+function nameCells(t) {
+  const heads = [...t.querySelectorAll('tr:first-child > th')].map(q => (q.textContent || '').trim());
+  t.setAttribute('role', 'table');
+  for (const r of t.rows) {
+    r.setAttribute('role', 'row');
+    [...r.cells].forEach((c, i) => {
+      c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell');
+      if (c.tagName === 'TD' && heads[i]) c.dataset.head = heads[i];
+    });
+  }
+  return heads.length;
+}
+
 /** The page, in a box. at: the line to begin at
  * @param {HTMLElement} box @param {{ reader: any, text: string, name: string, at?: number, top?: number, ways?: Ways, go?: (id: string) => void }} o */
 function mount(box, o) {
@@ -90,10 +126,11 @@ function mount(box, o) {
   el.setAttribute('aria-label', o.name);
   page.className = 'dp-page';
   page.innerHTML = toHtml(o.reader, o.text, o.ways);
-  // (a wide table scrolls by itself, and the page does not)
+  for (const c of page.querySelectorAll('pre > code')) c.innerHTML = linesOf(c.innerHTML);
+  // (a wide table scrolls by itself, and the page does not; in a narrow window it is records, one under another)
   for (const t of page.querySelectorAll('table')) {
     const wide = document.createElement('div');
-    wide.className = 'dp-wide';
+    wide.className = nameCells(t) > 2 ? 'dp-wide many' : 'dp-wide';
     wide.tabIndex = 0;
     t.replaceWith(wide);
     wide.append(t);
