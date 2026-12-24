@@ -219,7 +219,7 @@ void Studio::sendReel(int act, std::unique_ptr<TapeReel> r, double x) {
     tapeReels.erase(std::remove_if(tapeReels.begin(), tapeReels.end(), [&](const auto& q) { return int(seen - q.first) >= 0 && q.second.get() != a && q.second.get() != b; }), tapeReels.end());
     Command c { Command::Table, act };
     c.u = ++tapeSeq ? tapeSeq : ++tapeSeq;
-    c.x = x;
+    c.x = float(x);
     if (r) { c.reel = r.get(); tapeReels.emplace_back(c.u, std::move(r)); }
     eng->command(c);
 }
@@ -407,22 +407,22 @@ Json Studio::tableTape() const {
         if (tapeKept == r->travel) {
             o.set("at", r->pos / n);
             Json a = Json::array(), b = Json::array();
-            int last = 0;
-            for (int k = 0; k < tapeThings; ++k) if (r->spun[k] != 0 || r->swung[k] != 0) last = k + 1;
-            for (int k = 0; k < last; ++k) { a.push(r->spun[k]); b.push(r->swung[k]); }
+            int last_ = 0;
+            for (int k = 0; k < tapeThings; ++k) if (r->spun[k] != 0 || r->swung[k] != 0) last_ = k + 1;
+            for (int k = 0; k < last_; ++k) { a.push(r->spun[k]); b.push(r->swung[k]); }
             o.set("spun", std::move(a)); o.set("swung", std::move(b));
             const TapeMotion& m = r->motion; // (what rolls and pulls, as it is)
             const auto of = [&](int k) { const auto& q = m.of[k]; return std::array<float, 13> { q.x, q.y, q.vx, q.vy, q.d * m.way, q.v * m.way, q.a, q.b, q.phase, q.mode, q.t, q.count, m.melt[k] }; };
-            Json c = Json::array(); last = 0;
-            for (int k = 0; k < tapeThings; ++k) for (float v : of(k)) if (v != 0) last = k + 1;
-            for (int k = 0; k < last; ++k) for (float v : of(k)) c.push(double(v));
-            Json d = Json::array(); last = 0; // (where it lies on itself, and where it hangs free: five numbers each, and two)
+            Json c = Json::array(); last_ = 0;
+            for (int k = 0; k < tapeThings; ++k) for (float v : of(k)) if (v != 0) last_ = k + 1;
+            for (int k = 0; k < last_; ++k) for (float v : of(k)) c.push(double(v));
+            Json d = Json::array(); last_ = 0; // (where it lies on itself, and where it hangs free: five numbers each, and two)
             float held[tapeRubs * 5 + tapeHung * 2]; for (int k = 0; k < tapeRubs; ++k) { const auto& q = m.chafe[k]; const float v[5] = { q.d * m.way, q.v * m.way, q.t, q.count, q.held ? 1.f : 0.f }; std::copy(v, v + 5, held + k * 5); }
             for (int k = 0; k < tapeHung; ++k) { held[tapeRubs * 5 + k * 2] = m.sway[k].d; held[tapeRubs * 5 + k * 2 + 1] = m.sway[k].v; }
-            for (int k = 0; k < int(std::size(held)); ++k) if (held[k] != 0) last = k + 1;
-            for (int k = 0; k < last; ++k) d.push(double(held[k]));
-            if (last) o.set("held", std::move(d));
-            if (last || c.size() || m.time > 0) { o.set("moved", std::move(c)); o.set("flicked", m.flicked); o.set("rocked", m.time); }
+            for (int k = 0; k < int(std::size(held)); ++k) if (held[k] != 0) last_ = k + 1;
+            for (int k = 0; k < last_; ++k) d.push(double(held[k]));
+            if (last_) o.set("held", std::move(d));
+            if (last_ || c.size() || m.time > 0) { o.set("moved", std::move(c)); o.set("flicked", m.flicked); o.set("rocked", m.time); }
         } else for (const char* key : { "at", "spun", "swung", "moved", "held", "flicked", "rocked" }) if (doc["tapeTable"]["tape"].has(key)) o.set(key, doc["tapeTable"]["tape"][key]);
     }
     return o;
@@ -524,18 +524,18 @@ void Studio::tableFromSong(const Json& old) {
         r->pos = placeOf(e["at"]) * double(n);
         for (int h = 0; h < tapeHeads * 2; ++h) r->caked[h / 2][h % 2] = float(std::clamp(e["caked"][size_t(h)].num(0), 0., 40.));
         for (int h = 0; h < tapeThings; ++h) { r->spun[h] = std::clamp(e["spun"][size_t(h)].num(0), 0., 1.); r->swung[h] = std::clamp(e["swung"][size_t(h)].num(0), 0., 1.); }
-        TapeMotion& m = r->motion;
+        TapeMotion& m_ = r->motion;
         const Json& c = e["moved"];
         if (c.isArray()) {
-            m.fresh = m.still = false;
-            for (int h = 0; h < tapeThings; ++h) { float* const to[13] = { &m.of[h].x, &m.of[h].y, &m.of[h].vx, &m.of[h].vy, &m.of[h].d, &m.of[h].v, &m.of[h].a, &m.of[h].b, &m.of[h].phase, &m.of[h].mode, &m.of[h].t, &m.of[h].count, &m.melt[h] }; for (int i = 0; i < 13; ++i) *to[i] = float(std::clamp(c[size_t(h * 13 + i)].num(0), -1e6, 1e6)); }
+            m_.fresh = m_.still = false;
+            for (int h = 0; h < tapeThings; ++h) { float* const to[13] = { &m_.of[h].x, &m_.of[h].y, &m_.of[h].vx, &m_.of[h].vy, &m_.of[h].d, &m_.of[h].v, &m_.of[h].a, &m_.of[h].b, &m_.of[h].phase, &m_.of[h].mode, &m_.of[h].t, &m_.of[h].count, &m_.melt[h] }; for (int i = 0; i < 13; ++i) *to[i] = float(std::clamp(c[size_t(h * 13 + i)].num(0), -1e6, 1e6)); }
             const Json& d = e["held"];
             if (d.isArray()) {
                 const auto of = [&](int i) { return float(std::clamp(d[size_t(i)].num(0), -1e6, 1e6)); };
-                for (int h = 0; h < tapeRubs; ++h) m.chafe[h] = { of(h * 5), of(h * 5 + 1), of(h * 5 + 2), of(h * 5 + 3), of(h * 5 + 4) > 0.5f };
-                for (int h = 0; h < tapeHung; ++h) m.sway[h] = { of(tapeRubs * 5 + h * 2), of(tapeRubs * 5 + h * 2 + 1) };
+                for (int h = 0; h < tapeRubs; ++h) m_.chafe[h] = { of(h * 5), of(h * 5 + 1), of(h * 5 + 2), of(h * 5 + 3), of(h * 5 + 4) > 0.5f };
+                for (int h = 0; h < tapeHung; ++h) m_.sway[h] = { of(tapeRubs * 5 + h * 2), of(tapeRubs * 5 + h * 2 + 1) };
             }
-            m.flicked = std::max(0., e["flicked"].num(0)); m.time = std::max(0., e["rocked"].num(0));
+            m_.flicked = std::max(0., e["flicked"].num(0)); m_.time = std::max(0., e["rocked"].num(0));
         }
     } else worn = 0;
     tapeMedia = id; tapeWorn = worn; tapeKept = worn > 0 ? r->travel : -1; tapeSave.reset();

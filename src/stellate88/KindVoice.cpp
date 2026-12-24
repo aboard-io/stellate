@@ -70,12 +70,12 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     if (patch.player<=0 || g.slot<0 || c.drum) return;
     const float amount=patch.player*.01f;
     c.handling=amount*patch.handling*.02f;
-    const float time=c.now>g.start ? float((c.now-g.start)/c.sr) : 0;
+    const float time=c.now>g.start ? float((double(c.now-g.start))/c.sr) : 0;
     c.player=amount;
     c.previous=g.previous;
     c.connection=amount*g.connection;
     const float dt=p.seconds(c.now,c.sr);
-    const float movement=g.previous<0 ? 0.f : kind::clip(std::abs(c.note-g.previous)/9.f,0,1);
+    const float movement=g.previous<0 ? 0.f : kind::clip(float(std::abs(c.note-g.previous))/9.f,0,1);
     c.shift=movement*c.connection;
     const float touch=amount*(g.touch+.65f*g.phrase);
     const float attack=amount*(1-.8f*g.connection)*(1-.25f*g.phrase);
@@ -83,10 +83,10 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         return attack*(onsetProfile(model,c.vel,time)-1);
     };
     if (o.type==OP_PIANO) {
-        const float high=kind::clip((c.note-60)/24.f,0,1);
+        const float high=kind::clip((float(c.note-60))/24.f,0,1);
         c.pos=kind::clip(c.pos+.035f*touch-.105f*amount*high+.066f*c.handling*high*(.4f+.6f*c.vel),0,1);
         c.posY=kind::clip(c.posY+.018f*touch,0,1);
-        const float leverage=(g.finger<0?0.f:.016f*(2-g.finger))-.038f*g.reach;
+        const float leverage=(g.finger<0?0.f:.016f*(float(2-g.finger)))-.038f*g.reach;
         c.vel=kind::clip(c.vel*(1+amount*leverage+.042f*touch-.054f*c.connection*(1-movement)),0,1);
     } else if (o.type==OP_GUITAR) {
         if (g.neck>=0) c.posZ=g.neck;
@@ -104,7 +104,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         // the remaining bow instead of re-starting from the frog.
         const float path=g.bowPath(time);
         const int pass=int(path);
-        const float edge=std::min(path-pass,1-(path-pass));
+        const float edge=std::min(path-float(pass),1-(path-float(pass)));
         const float steady=o.wave>=9 && o.wave<=12 ? c.bowMotion : 1.f;
         c.bowMotion=steady*g.stroke*(pass%2 ? -1.f:1.f)*
             (1-amount*(1-kind::clip(edge*45,0,1)));

@@ -185,7 +185,7 @@ struct SungVoice {
             if (a > 0) {
                 float sm[NE];
                 const int W = SHARP_W;
-                for (int g = 0; g < NE; ++g) { float sw = 0, sv = 0; for (int d = -W; d <= W; ++d) { const float wt = float(W + 1 - std::abs(d)); sw += wt; sv += wt * env[std::clamp(g + d, 0, NE - 1)]; } sm[g] = sv / sw; }
+                for (int g = 0; g < NE; ++g) { float sw_ = 0, sv = 0; for (int d = -W; d <= W; ++d) { const float wt = float(W + 1 - std::abs(d)); sw_ += wt; sv += wt * env[std::clamp(g + d, 0, NE - 1)]; } sm[g] = sv / sw_; }
                 for (int g = 0; g < NE; ++g) env[g] += a * (env[g] - sm[g]);
             }
         }
@@ -311,13 +311,13 @@ struct SungVoice {
         // breath against their harmonics rises so: the bass's 20 dB under at 600 Hz, 5 under at 7.6 kHz), its power
         // in all against the harmonics' one
         {
-            float tot = 0;
+            float tot_ = 0;
             for (int b = 0; b < NBS; ++b) {
-                const float fc = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]);
-                aP[b] = s88m::pow(10.f, envAt(fc) / 10) * (sung::BAND_HI[b] - sung::BAND_LO[b]) * s88m::pow(fc / 1000, 4.f / 3.0103f);
-                tot += aP[b];
+                const float fc_ = std::sqrt(sung::BAND_LO[b] * sung::BAND_HI[b]);
+                aP[b] = s88m::pow(10.f, envAt(fc_) / 10) * (sung::BAND_HI[b] - sung::BAND_LO[b]) * s88m::pow(fc_ / 1000, 4.f / 3.0103f);
+                tot_ += aP[b];
             }
-            for (int b = 0; b < NBS; ++b) aP[b] = tot > 0 ? aP[b] / tot : 0;
+            for (int b = 0; b < NBS; ++b) aP[b] = tot_ > 0 ? aP[b] / tot_ : 0;
         }
     }
     float fricA = 0, fricOut = 0, nBoost = 1; // (nBoost: the breath raised, as at an onset)

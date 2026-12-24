@@ -118,7 +118,7 @@ struct Command {
     class TakeSink* sink = nullptr; // (AudioRec: or where a take in floating point goes, Take.h)
     int8_t pats[numTracks] = {};
     const LossRecall* recall = nullptr; // LOOP_LOAD, owned until loopLoads advances
-    TxProgram preview; // Locate only, consumed on arrival at the bar
+    TxProgram preview{}; // Locate only, consumed on arrival at the bar
 };
 
 enum MixField : int {

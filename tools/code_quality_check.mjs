@@ -69,7 +69,7 @@ runStep('Instruction & SPL Data Parity', () => {
 // 4. C++ Header Hygiene (include guard / #pragma once + LF endings)
 runStep('C++ Header Hygiene (src/stellate88/*.h, tests/s88_test_kit.h)', () => {
   // Generated table fragments included inside a single .cpp namespace (never standalone headers)
-  const TABLE_INCLUDES = new Set(['GuitarTables.h', 'PianoProfiles.h']);
+  const TABLE_INCLUDES = new Set(['GuitarTables.h', 'PianoProfiles.h', 'RadiationTables.h', 'StruckTables.h']);
   const headers = [];
   const engineDir = path.join(ROOT, 'src/stellate88');
   for (const f of fs.readdirSync(engineDir)) {

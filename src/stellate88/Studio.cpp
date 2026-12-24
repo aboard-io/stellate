@@ -369,8 +369,8 @@ bool Studio::editSong(const Json& edits) {
         if (p0 == "loops" || p0 == "tapeTable" || p0 == "v") return false; // (recordings go with these: setSong looks for them)
         if (p0 == "tracks" && path.size() == 1) return false; // (nor every track at once)
         const Json* in = parent(path);
-        const Json& last = path[path.size() - 1];
-        if (in == nullptr || !(last.isString() ? in->isObject() : item(*in, last) && e.size() > 1)) return false;
+        const Json& last_ = path[path.size() - 1];
+        if (in == nullptr || !(last_.isString() ? in->isObject() : item(*in, last_) && e.size() > 1)) return false;
         if (!heard(path)) continue;
         any = true;
         const int t = p0 == "tracks" ? path[size_t(1)].integer(-1) : -1;
@@ -383,13 +383,13 @@ bool Studio::editSong(const Json& edits) {
     if (any && onParamFromSong) for (int i = 0; i < numParams; ++i) was.push_back(paramFromJson(doc, i));
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
-        const Json& last = path[path.size() - 1];
+        const Json& last_ = path[path.size() - 1];
         Json* in = parent(path);
         if (in == nullptr) continue;
-        if (last.isString() && in->isObject()) {
-            if (e.size() > 1) in->set(last.str(), e[size_t(1)]);
-            else { auto& m = in->members(); m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& kv) { return kv.first == last.str(); }), m.end()); }
-        } else if (item(*in, last) && e.size() > 1) in->at(size_t(last.num(0))) = e[size_t(1)];
+        if (last_.isString() && in->isObject()) {
+            if (e.size() > 1) in->set(last_.str(), e[size_t(1)]);
+            else { auto& m = in->members(); m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& kv) { return kv.first == last_.str(); }), m.end()); }
+        } else if (item(*in, last_) && e.size() > 1) in->at(size_t(last_.num(0))) = e[size_t(1)];
     }
     if (!any) return true;
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
@@ -751,8 +751,8 @@ bool Studio::gmProgram(int t, int p, bool publishNow) {
     Json* tracks = doc.find("tracks");
     if (!cardIn("GM") || tracks == nullptr || t < 0 || size_t(t) >= tracks->size() || p < 0 || p > 128) return false;
     Json& tr = tracks->at(size_t(t));
-    const int mode = tr["mode"].integer(0);
-    if (mode == 3 || mode == 4) return false; // (a DRUMS track's pads and an AUDIO track's clips are not a program's)
+    const int mode_ = tr["mode_"].integer(0);
+    if (mode_ == 3 || mode_ == 4) return false; // (a DRUMS track's pads and an AUDIO track's clips are not a program's)
     Json pa = gmPatch(p, tr["patch"]);
     if (!pa.isObject()) return false;
     tr.set("patch", std::move(pa));
@@ -1592,7 +1592,7 @@ std::string Studio::statusJson(bool withTape) const {
         o += "\",\"dub\":"; o += t.dub ? "true" : "false";
         const auto put = [&](const char* k, double v) { o += ",\""; o += k; o += "\":"; char b[40]; std::snprintf(b, sizeof b, "%.6g", v); o += b; };
         put("frames", 0); o.pop_back(); o += std::to_string(t.frames);
-        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b[40]; std::snprintf(b, sizeof b, ",\"pos\":%.10g", t.pos); o += b; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
+        put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b_[40]; std::snprintf(b_, sizeof b_, ",\"pos\":%.10g", t.pos); o += b_; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
         o += ",\"dry\":"; o += t.dry ? "true" : "false";
         const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char b[32]; std::snprintf(b, sizeof b, "%.5g", double(v[i])); o += b; } o += ']'; };
         row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); if (t.walkers) row("walk", &t.walk[0][0], t.walkers * 5); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);

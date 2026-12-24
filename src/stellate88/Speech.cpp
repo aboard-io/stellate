@@ -115,7 +115,7 @@ constexpr float RING_SRC[SE_COUNT] = { 3.5f, 3.2f, 2.5f, 1.1f, 1.2f, 0.f }, RING
 // the ring's fall above RING_HI Hz (the sopranos' high notes ring little; it was 350, the women short at forte), its
 // fall with EFFORT (octaves over 50), TWANG's share of the ring's bands
 constexpr float RING_HI = 450, RING_EFF = 0.3f, TWANG_RING = 0.35f;
-constexpr float PREP_ST = 0.3f, PREP_MS = 45, DIP = 0.3f, DIP_MS = 110;
+constexpr float PREP_ST = 0.3f, DIP = 0.3f, DIP_MS = 110;
 // the second pass (docs/VOICE-MEASURED.md, section 7):
 //  - a straight tone is not dead straight: the singers' "straight" long tones hold a small irregular wobble at the
 //    vibrato's rate, 6 cents (half peak to peak, median over 19 singers): STRAIGHT_ST semitones, the classic types';
@@ -1920,7 +1920,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const pnet::Vox4Model& v4 = pnet::registry().vox4;
     if (v4.loaded && vox4Count > 0) {
         int pIdx = 0;
-        float pProg = prog, lenMs = 0;
+        float pProg = prog, lenMs_ = 0;
         if (spoken && hold < 0) {
             pIdx = std::clamp(s.vox4Idx, 0, vox4Count - 1);
             pProg = clampf(float(s.vox4T / std::max(18.0, double(vox4Ph[pIdx].durMs))), 0.f, 1.f);
@@ -1933,7 +1933,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
                 tot += segs[k].dur;
             }
             pProg = clampf((bef + float(s.t)) / std::max(1.f, tot), 0.f, 1.f);
-            lenMs = tot;
+            lenMs_ = tot;
         }
         const Vox4Phone& vp = vox4Ph[pIdx];
         const int PD = v4.projDim;
@@ -1952,7 +1952,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         if (v4.version == 5) {
             x[PD + 7] = 0.f; // (no card of this version has heard singing)
             if (vp.isStop) { // the closure, then the burst: how far off it is, and its dying away
-                const float ms = (pProg - vp.burst) * (lenMs > 0 ? lenMs : std::max(18.f, vp.durMs));
+                const float ms = (pProg - vp.burst) * (lenMs_ > 0 ? lenMs_ : std::max(18.f, vp.durMs));
                 x[PD + 8] = clampf(ms / 40.f, -1.f, 1.f);
                 x[PD + 9] = ms >= 0 ? float(s88m::exp(-double(ms) / 12.0)) : 0.f;
             }
@@ -2405,7 +2405,7 @@ void Choir::sungAim(Singer& s, const ChoirFrame& F) {
     s.sung.noiseGains();
 }
 
-float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k) {
+float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float, float k) {
     const float vw = s.cubeV;
     // SUNG sings all of it (docs/VOICE.md 5.5): the vowel and its breath, the consonants' voice and frication, the H,
     // a stop's burst and aspiration, a whisper, the breath let out after a note. KLATT sounds only for another

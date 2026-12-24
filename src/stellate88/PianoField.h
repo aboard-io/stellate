@@ -97,13 +97,13 @@ public:
         D = std::clamp(int(sr / 16000 + 0.5), 1, MAXD);
         { // (THE MERGE, 9.14: the interpolator's taps. Output phase p, p / D of a bank sample after its newest, takes the
           // bank's samples j = 0.. back, j + p / D bank samples away, less the filter's centre. Kaiser, beta 5)
-            const double beta = 5, half = FIR_N / 2.0, PI = field::TAU / 2;
+            const double beta = 5, half = FIR_N / 2.0, PI_ = field::TAU / 2;
             auto i0 = [](double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
             for (int p = 0; p < D; ++p) {
                 double sum = 0;
                 for (int j = 0; j < FIR_N; ++j) {
                     const double t = j + double(p) / D - (half - 0.5), u = t / half; // (bank samples from the centre)
-                    const double sinc = std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI * t) / (PI * t), w = std::fabs(u) < 1 ? i0(beta * std::sqrt(1 - u * u)) / i0(beta) : 0;
+                    const double sinc = std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI_ * t) / (PI_ * t), w = std::fabs(u) < 1 ? i0(beta * std::sqrt(1 - u * u)) / i0(beta) : 0;
                     fir[p * FIR_N + j] = float(sinc * w);
                     sum += sinc * w;
                 }

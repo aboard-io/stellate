@@ -340,7 +340,7 @@ struct Profile {
     Table HAMMER_G, FELT_P, FELT_F1, FELT_MU, STRIKE_AT, SIGMA, B3, EPS, HORIZ, UNEVEN, EPS_TILT, RADIATE_HZ, EPS_X, EPS_XQ, HLOSS, HDETUNE, DETUNE, KNOCK, BLOOM, BLOOM_MS, GAIN, BOARD, SPEED_PP, SPEED_MF, SPEED_FF, ES_T, PHANTOM, TUNE_EXTRA, LOUD_TOP, POL_HZ, POL_Q, POL_SHARE, POL_PHASE, HORIZ_Q, BOARD_MODE_T60, BOARD_MODE_DB, BOARD_DB, BOARD_POW, DETUNE_FRESH, POL_DEPTH;
 };
 #define PIANO_PROFILE { { BC[0], BC[1], BC[2], BC[3] }, T(HAMMER_G), T(FELT_P), T(FELT_F1), T(FELT_MU), T(STRIKE_AT), T(SIGMA), T(B3), T(EPS), T(HORIZ), T(UNEVEN), T(EPS_TILT), T(RADIATE_HZ), T(EPS_X), T(EPS_XQ), T(HLOSS), T(HDETUNE), T(DETUNE), T(KNOCK), T(BLOOM), T(BLOOM_MS), T(GAIN), T(BOARD), T(SPEED_PP), T(SPEED_MF), T(SPEED_FF), T(ES_T), T(PHANTOM), T(TUNE_EXTRA), T(LOUD_TOP), T(POL_HZ), T(POL_Q), T(POL_SHARE), T(POL_PHASE), T(HORIZ_Q), T(BOARD_MODE_T60), T(BOARD_MODE_DB), T(BOARD_DB), T(BOARD_POW), T(DETUNE_FRESH), T(POL_DEPTH) }
-const Profile REF_GRAND = PIANO_PROFILE;
+[[maybe_unused]] const Profile REF_GRAND = PIANO_PROFILE;
 #include "PianoProfiles.h"
 // Historical targets remain available only to the offline fitting tool.
 #ifdef PIANO_FIT
@@ -674,9 +674,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
         n.nBoard = 0;
         const double scale = 2 * s.body * d.x0 * (1+.44*grain);
         for (int j = 0; j < std::min(NBOARD, std::min(t60.n, mdb.n)); ++j) {
-            const double hz = t60.t[j].k, T = std::max(t60.t[j].v, 0.01);
-            if (!(hz > 0 && hz < 0.45 * c.sr) || !(mdb.t[j].v + level > -150) || !(scale > 0)) continue;
-            const double w = 2 * PI * hz / c.sr, r = s88m::pow(10.0, -3.0 / (T * c.sr));
+            const double hz_ = t60.t[j].k, T = std::max(t60.t[j].v, 0.01);
+            if (!(hz_ > 0 && hz_ < 0.45 * c.sr) || !(mdb.t[j].v + level > -150) || !(scale > 0)) continue;
+            const double w = 2 * PI * hz_ / c.sr, r = s88m::pow(10.0, -3.0 / (T * c.sr));
             const int b = n.nBoard++;
             n.gC1[b] = float(2 * r * s88m::cos(w)); n.gC2[b] = float(-r * r);
             n.gB[b] = float(s88m::pow(10.0, (mdb.t[j].v + level) / 20) * s88m::sin(w) * scale / c.sr);
@@ -1226,7 +1226,7 @@ void bridgeOwn(Note& n) {
 }
 void bridgeReturn(Note& n, float reaction) {
     if (!n.damped) { kind::bridgeReturn(n, reaction); return; }
-    for (int j = 0; j < n.nM && j < 6; ++j) if (n.gq[j] < .1f) n.zr[j] += reaction * n.gq[j] / (j + 1);
+    for (int j = 0; j < n.nM && j < 6; ++j) if (n.gq[j] < .1f) n.zr[j] += reaction * n.gq[j] / (float(j + 1));
 }
 float tick(kind::Mem m, float) {
     Note& n = noteOf(m);

@@ -227,18 +227,18 @@ private:
             if (medium == 2) { room.prepare(choice.room, len, sr); return; }
             if (medium == 1) { tape.prepare(choice.tape, len, sr, pass); return; }
             cells = choice.hz > 0 && choice.hz < sr
-                ? std::clamp(std::lround(len * double(choice.hz) / sr), 1L, len) : len;
+                ? std::clamp(std::lround(double(len) * double(choice.hz) / sr), 1L, len) : len;
             bits = std::clamp(choice.bits, 2, 16);
             linear = choice.linear;
         }
         int16_t render(const int16_t* data, long len, long frame, int ch, const LossMotion::Frame& m) const {
             double v = sample(data, len, frame, ch, m.colour);
             if (m.shift != 0) {
-                const double pos = frame + m.shift;
+                const double pos = double(frame) + m.shift;
                 const long i = long(std::floor(pos));
                 const long a = (i + len) % len;
                 v = sample(data, len, a, ch, 0);
-                v += (pos - i) * (sample(data, len, (a+1)%len, ch, 0) - v);
+                v += (pos - double(i)) * (sample(data, len, (a+1)%len, ch, 0) - v);
             } else if (m.filter > 0) {
                 const double neighbors = sample(data,len,(frame+len-1)%len,ch,0) + sample(data,len,(frame+1)%len,ch,0);
                 v += .25 * m.filter * (neighbors - 2*v);
@@ -263,13 +263,13 @@ private:
                 const long hi = long((k + 1) * int64_t(len) / cells);
                 long sum = 0;
                 for (long j = lo; j < hi; ++j) sum += data[2 * j + ch];
-                const double mean = double(sum) / (hi - lo);
+                const double mean = double(sum) / (double(hi - lo));
                 if (bits == 16) return mean;
                 const int quantum = 1 << (16 - bits);
                 return std::min(std::round(mean / quantum) * quantum, 32768. - quantum);
             };
             const double a = value(cell);
-            const double v = linear && cells < len ? a + (value(cell + 1) - a) * (pos - cell) : a;
+            const double v = linear && cells < len ? a + (value(cell + 1) - a) * (pos - double(cell)) : a;
             return int16_t(std::clamp(std::lround(v), -32768L, 32767L));
         }
     } converter;

@@ -394,7 +394,7 @@ static_assert(sizeof(St) <= stateBytes, "BUILT's note state fits a kind's state"
 // the card's seven knobs: each at its middle (64 of 127, 50 of 100) is the control at the value its description gives
 // (the instrument as it was built and tuned), down to the control's low end at 0 and up to its high end at the top
 float around(double x, double mid, double value) {
-    x = clip(x, 0, 1);
+    x = clip(float(x), 0, 1);
     return float(x <= mid ? value * x / mid : value + (1 - value) * (x - mid) / (1 - mid));
 }
 void fields(const Ctl& c, const inst::Instrument& I, float* v) {
@@ -409,16 +409,16 @@ void applyEnv(inst::Voice* v, const Ctl& c) {
         // MSEG active on Neural9 OP_BUILT: keep internal exciter wide open so Synth.cpp's msegStep shapes the voice
         v->setEnvelope(0.002, 0.01, 1.0, 30.0);
     } else {
-        const double sus = c.drum ? 0.0 : clip(double(e.s) / 100.0, 0.0, 1.0);
-        const double att = c.drum ? clip(double(e.a) / 1000.0, 0.001, 5.0) : clip(double(e.a) / 1000.0, 0.001, 20.0);
-        const double dec = c.drum ? clip(double(e.d) / 1000.0, 0.005, 1.2) : clip(double(e.d) / 1000.0, 0.005, 30.0);
-        const double rel = c.drum ? clip(double(e.r) / 1000.0, 0.005, 0.5) : clip(double(e.r) / 1000.0, 0.005, 30.0);
+        const double sus = c.drum ? 0.0 : clip(float(e.s / 100.0), 0.0, 1.0);
+        const double att = c.drum ? clip(float(e.a / 1000.0), 0.001f, 5.0) : clip(float(e.a / 1000.0), 0.001f, 20.0);
+        const double dec = c.drum ? clip(float(e.d / 1000.0), 0.005f, 1.2f) : clip(float(e.d / 1000.0), 0.005f, 30.0);
+        const double rel = c.drum ? clip(float(e.r / 1000.0), 0.005f, 0.5) : clip(float(e.r / 1000.0), 0.005f, 30.0);
         v->setEnvelope(att, dec, sus, rel);
     }
     // Independent Core B Sculpt parameters carried on Op::pw (MATTER B) and Op::fb (DRIVE B)
     v->setCoreB(
-        clip(double(c.op->pw) / 100.0, 0.0, 1.0),
-        clip(double(c.op->fb) / 100.0, 0.0, 1.0));
+        clip(float(c.op->pw / 100.0), 0.0, 1.0),
+        clip(float(c.op->fb / 100.0), 0.0, 1.0));
 }
 inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen == S.gen ? S.slot->v : nullptr; }
 

@@ -33,7 +33,7 @@ struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; floa
 template<class T> inline void bridgeReturn(T& n, float reaction) {
     for (int j=0; j<n.nM && j<6; ++j) {
         const float loss = 1.f - (n.pr[j]*n.pr[j]+n.pi[j]*n.pi[j]);
-        if (loss>0 && loss<.1f) n.zr[j] += reaction*loss/(j+1);
+        if (loss>0 && loss<.1f) n.zr[j] += reaction*loss/(float(j+1));
     }
 }
 template <class T> inline T& state(Mem m) { return *static_cast<T*>(m.st); }

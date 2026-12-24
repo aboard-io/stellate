@@ -295,9 +295,9 @@ bool Runtime::build(const Program& prog, double rate, bool whose, std::string* w
         q.ported = !d.d->port.empty();
         for (int i = 0; i < int(d.d->in.size()) + 2; ++i) if (prog.input(int(s), i).rate == Rate::Audio) q.audio.push_back(i);
         for (size_t c = 0; c < prog.cables.size(); ++c) {
-            const auto& w = prog.cables[c]; if (w.to == int(s)) q.cables.push_back(int(c));
-            if (w.to == int(s) && w.audio && w.in < maxIn) q.u->plugged[w.in >> 6] |= uint64_t(1) << (w.in & 63);
-            if (w.from == int(s)) q.u->heard |= uint64_t(1) << w.out;
+            const auto& w_ = prog.cables[c]; if (w_.to == int(s)) q.cables.push_back(int(c));
+            if (w_.to == int(s) && w_.audio && w_.in < maxIn) q.u->plugged[w_.in >> 6] |= uint64_t(1) << (w_.in & 63);
+            if (w_.from == int(s)) q.u->heard |= uint64_t(1) << w_.out;
         }
     }
     for (int s : prog.order) { // what is fed by a unit with ports runs after the joints

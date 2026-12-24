@@ -134,8 +134,8 @@ struct WString2 : Part {
         else { refl = brF.run(vin); bl.push(refl); lastF = (vin - refl) * Z * 0.25; }
         if (listen > 0) { // the waves both ways at the pickup: the one arriving at the bridge in d samples, the one that left it d ago
             const int d = std::max(1, std::min(br.len - 1, int(listen * br.len)));
-            const double v = br.buf[size_t((br.pos + d) % br.len)] + bl.buf[size_t(((bl.pos - d) % bl.len + bl.len) % bl.len)];
-            xP = xP * (1 - 20.0 / sr) + v / sr;
+            const double v_ = br.buf[size_t((br.pos + d) % br.len)] + bl.buf[size_t(((bl.pos - d) % bl.len + bl.len) % bl.len)];
+            xP = xP * (1 - 20.0 / sr) + v_ / sr;
         }
     }
     double out() const override { return listen > 0 ? xP : lastF; }

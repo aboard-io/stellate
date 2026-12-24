@@ -1432,12 +1432,12 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             break;
         }
         case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model: {
-            const Algo A = algoOf(P); // (SPECTRA's CROSS: another operator that sounds goes into this one)
+            const Algo A_ = algoOf(P); // (SPECTRA's CROSS: another operator that sounds goes into this one)
             bool fed = false;
-            if (o.type == OP_SPECTRA && !A.ring[k]) for (int m = 0; m < A.numMods[k]; ++m) fed |= P.ops[size_t(A.mods[k][m])].type != OP_OFF;
+            if (o.type == OP_SPECTRA && !A_.ring[k]) for (int m = 0; m < A_.numMods[k]; ++m) fed |= P.ops[size_t(A_.mods[k][m])].type != OP_OFF;
             if (o.type == OP_WILD) { // (ANSWER and BODY sound only what reaches them: by the algorithm, or by the patch matrix)
-                if (!A.ring[k]) for (int m = 0; m < A.numMods[k]; ++m) fed |= P.ops[size_t(A.mods[k][m])].type != OP_OFF;
-                if (P.n9MatAny) for (int src = 0; src < numOps; ++src) if (src != k && P.ops[size_t(src)].type != OP_OFF) { const int q = P.n9Mat[size_t(src)][size_t(k)].mode; fed |= q == N9P_FM || q == N9P_EXCITE; }
+                if (!A_.ring[k]) for (int m = 0; m < A_.numMods[k]; ++m) fed |= P.ops[size_t(A_.mods[k][m])].type != OP_OFF;
+                if (P.n9MatAny) for (int src_ = 0; src_ < numOps; ++src_) if (src_ != k && P.ops[size_t(src_)].type != OP_OFF) { const int q = P.n9Mat[size_t(src_)][size_t(k)].mode; fed |= q == N9P_FM || q == N9P_EXCITE; }
                 fed |= P.n9Input[size_t(k)].track >= 0;
             }
             kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det, sampleClock + uint64_t(i),

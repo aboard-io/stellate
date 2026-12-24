@@ -91,7 +91,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             const int wv = blk.wave[k];
             float rsign = 1;
             eng::Sync sync;
-            double master = 0; // (a unison's sync: its master's step; each copy has a master of its own, as far off its pitch)
+            double master_ = 0; // (a unison's sync: its master's step; each copy has a master of its own, as far off its pitch)
             if (tricks) { // (section 24) the test bit holds it at zero; hard sync restarts it; STELLATE 84 ring flips its sign
                 if (blk.test[k]) {
                     for (int u = 0; u < 8; ++u) s.ph[u] = s.prev[u] = 0;
@@ -112,7 +112,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                         bool round = wrapped[m];
                         if (m > k) { at += step; round = at >= 1; at -= std::floor(at); }
                         sync.on = eng::syncClean(o, wv, k, blk);
-                        if (nus[k] > 1) { master = blk.base[m]; round = false; }
+                        if (nus[k] > 1) { master_ = blk.base[m]; round = false; }
                         sync.since = at / step;
                         sync.every = 1 / step;
                         if (round) for (int u = 0; u < 8; ++u) s.ph[u] = (sync.since - 1) * blk.inc[k][u]; // (it moves on by one below)
@@ -148,9 +148,9 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             // Native single-core programs and A/B graphs share the same patch
             // matrix. Graphs take excitation at the exciter, strings at the
             // delay line, other native sources at their pre-envelope output.
-            const bool graph = kernel == K::Graph || kernel == K::VocalGraph;
+            const bool graph_ = kernel == K::Graph || kernel == K::VocalGraph;
             const float reaction = P.body.on ? v.body.reaction[k] : 0.f;
-            if (graph || kernel == K::String)
+            if (graph_ || kernel == K::String)
                 n9Exc = clampf(n9Exc + reaction, -4.f, 4.f);
             // Wind and bowed models already interpret their modulation
             // input as pressure or force. Keep it separate from ring gain.
@@ -164,17 +164,17 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             const bool ring = A.ring[k];
             const float ringIn = pm / 2.2f;
             if (ring) pm = 0;
-            if (!graph) pm += n9Pm;
+            if (!graph_) pm += n9Pm;
             const float fbk = o.fb != 0 && kernel != K::FM ? (s.o1 + s.o2) * 0.5f * fbScale[k] : 0;
             const int nu = nus[k];
             float sumL = 0, sumR = 0, mono = 0;
             float wide = 0; // (57.11: a model stereo by itself, half its right less its left)
             if (kernel == K::Choir || kernel == K::VocalGraph) {
                 float choirL = 0, choirR = 0;
-                if (v.choirs[k]) v.choirs[k]->run((graph ? pm + n9Pm * 0.25f : pm) + reaction, choirL, choirR);
+                if (v.choirs[k]) v.choirs[k]->run((graph_ ? pm + n9Pm * 0.25f : pm) + reaction, choirL, choirR);
                 sumL = choirL;
                 sumR = choirR;
-                if (graph && o.builtVoxMask != 3) {
+                if (graph_ && o.builtVoxMask != 3) {
                     const float mix = clampf(o.pos / 127.f, 0.f, 1.f);
                     const float weight = o.builtVoxMask == 1 ? 1.f - mix : mix;
                     const float other = weight < 0.995f && s.kind.tick
@@ -275,8 +275,8 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 }
             } else for (int u = 0; u < nu; ++u) {
                 float w = 0;
-                if (master > 0) {
-                    const double step = std::min(master * blk.umul[k][u], 0.5);
+                if (master_ > 0) {
+                    const double step = std::min(master_ * blk.umul[k][u], 0.5);
                     double& at = s.sm[u];
                     at += step;
                     if (at >= 1) { at -= std::floor(at); s.ph[u] = (at / step - 1) * blk.inc[k][u]; }
@@ -311,7 +311,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             }
             if (ring && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= ringIn;
             if (tricks && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= rsign;
-            if (!graph && kernel != K::String && n9Exc != 0) {
+            if (!graph_ && kernel != K::String && n9Exc != 0) {
                 mono += n9Exc * float(nu);
                 if (nu > 1 || kernel == K::Choir) { const float x = nu > 1 ? n9Exc / blk.uni[k] : n9Exc; sumL += x; sumR += x; }
             }

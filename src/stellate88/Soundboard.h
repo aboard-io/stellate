@@ -12,14 +12,14 @@ namespace s88 {
 class Soundboard {
     struct Mode {
         float x = 0, y = 0, c = 0, s = 0, decay = 0, drive = 0;
-        void tune(double rate, double hz, double t60, float gain) {
-            const double w = 6.283185307179586 * hz / rate;
+        void tune(double rate_, double hz, double t60, float gain) {
+            const double w = 6.283185307179586 * hz / rate_;
             c = float(s88m::cos(w)); s = float(s88m::sin(w));
-            decay = float(s88m::exp(-6.907755 / (rate * t60)));
+            decay = float(s88m::exp(-6.907755 / (rate_ * t60)));
             drive = 2 * (1 - decay) * gain;
         }
         float tick(float in, float damp) {
-            const float r = damp ? damp : decay;
+            const float r = (damp) != 0 ? damp : decay;
             const float u = r * (c * x - s * y);
             y = r * (s * x + c * y);
             return x = u + drive * in;
@@ -31,22 +31,22 @@ class Soundboard {
         float pitch = -1000;
         int wires = 1;
         bool struck = false;
-        void tune(double rate, int note, float key) {
+        void tune(double rate_, int note, float key) {
             pitch = key;
-            const double f = std::min(0.45 * rate, 440 * s88m::exp2((key - 69.) / 12));
+            const double f = std::min(0.45 * rate_, 440 * s88m::exp2((key - 69.) / 12));
             // Approximate scale breaks. The larger the wire, the fewer
             // wound strings on its key. A prompt mode and slower unisons
             // give a changing decay slope as their relative phases drift.
             wires = note < 31 ? 1 : note < 44 ? 2 : 3;
             const double time = 3.8 / (1 + f / 490);
             const double split = std::min(0.00155 * f, 0.85);
-            center.tune(rate, f, time * 0.65, 1);
-            low.tune(rate, f - split, time * 1.35, 0.78f);
-            high.tune(rate, f + 0.81 * split, time * 1.12, 0.72f);
+            center.tune(rate_, f, time * 0.65, 1);
+            low.tune(rate_, f - split, time * 1.35, 0.78f);
+            high.tune(rate_, f + 0.81 * split, time * 1.12, 0.72f);
             // Wound bass strings need partials even on single-wire keys.
             const double stiff = 0.00022 + 0.00016 * (f / 440) * (f / 440);
-            second.tune(rate, 2 * f * (1 + 1.5 * stiff), time * 0.76, f * 2.1 < rate * 0.45 ? 0.68f : 0);
-            third.tune(rate, 3 * f * (1 + 4 * stiff), time * 0.56, f * 3.3 < rate * 0.45 ? 0.46f : 0);
+            second.tune(rate_, 2 * f * (1 + 1.5 * stiff), time * 0.76, f * 2.1 < rate_ * 0.45 ? 0.68f : 0);
+            third.tune(rate_, 3 * f * (1 + 4 * stiff), time * 0.56, f * 3.3 < rate_ * 0.45 ? 0.46f : 0);
         }
         bool quiet() const {
             return center.quiet() && second.quiet() && third.quiet() && (!struck || (low.quiet() && high.quiet()));
@@ -55,7 +55,7 @@ class Soundboard {
     struct Path {
         float line[1536] = {}, low = 0, gain = 0;
         int length = 1, head = 0;
-        float read(float lp) { low += lp * (line[head] - low); return low; }
+        float read(float lp_) { low += lp_ * (line[head] - low); return low; }
         void put(float x) { line[head] = x; if (++head == length) head = 0; }
     } path[4];
     float lp = 0, stop = 0;
@@ -68,7 +68,7 @@ class Soundboard {
 
     float residual(float x) {
         if (impact < 1e-5f) {
-            if (impact) impact = energy = fast = slow = 0;
+            if ((impact) != 0) impact = energy = fast = slow = 0;
             return 0;
         }
         seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
@@ -113,12 +113,12 @@ public:
         tail = int(sr * 5);
         reset();
     }
-    void silence() { if (remaining || impact) reset(); }
+    void silence() { if (remaining || (impact) != 0) reset(); }
 
     void strike(int note, float velocity, float noise) {
         if (note < 21 || note > 108) return;
         courses[note - 21].struck = true;
-        impact = std::max(impact, noise * 0.01f * velocity * std::clamp((108 - note) / 48.f, 0.15f, 1.3f));
+        impact = std::max(impact, noise * 0.01f * velocity * std::clamp((float(108 - note)) / 48.f, 0.15f, 1.3f));
     }
 
     template<class Pitch>

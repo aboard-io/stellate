@@ -719,13 +719,8 @@ struct DdspExciter : Exciter {
             if (cB == cid) return float(bVal);
             return float(aVal);
         };
-        const float mCtrlEff = mixF(float(mCtrlA), float(mCtrlB));
         const float dCtrlEff = mixF(float(dCtrlA), float(dCtrlB));
-        const float dnaStrike = std::clamp(mixF(dA.strike, dB.strike) * float(0.2 + 1.6 * strikeCtrl), 0.f, 1.f);
         const float dnaStrikeBr = std::clamp(mixF(dA.strikeBright, dB.strikeBright) * float(0.65 + 0.7 * bright), 0.05f, 0.98f);
-        const float dnaInharm = std::clamp(mixF(dA.inharm, dB.inharm) + mCtrlEff * 0.75f, 0.f, 1.f);
-        const float dnaModalProf = std::clamp(mixF(dA.modalProfile, dB.modalProfile) + mCtrlEff * 0.45f, 0.f, 1.f);
-        const float dnaModalMix = std::clamp(mixF(dA.modalMix, dB.modalMix) + mCtrlEff * 0.65f, 0.f, 0.95f);
         const float dnaUnison = std::clamp(mixF(dA.unison, dB.unison) * float(0.2 + 1.6 * unisonCtrl), 0.f, 1.f);
         const float dnaUniCents = mixF(dA.unisonCents, dB.unisonCents) * float(0.5 + 1.0 * unisonCtrl);
         const float dnaBrass = std::clamp(mixF(dA.brassiness, dB.brassiness) * (0.2f + 1.6f * dCtrlEff), 0.f, 1.f);

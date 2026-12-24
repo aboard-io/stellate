@@ -36,7 +36,7 @@ public:
         width = std::clamp(f.slit * sr * .000001, 1., 31.);
         radius = int(std::ceil((width-1)*.5));
         edge = (width - (2*radius-1))*.5;
-        frames = std::max(1L, std::lround(f.filmRate * len / sr));
+        frames = std::max(1L, std::lround(double(f.filmRate * len) / sr));
         contrast = f.contrast * .01;
         weave = f.weave * .003;
         dust = f.dust * .01;
@@ -44,7 +44,7 @@ public:
         seed = (pass+1u) * 0x9e3779b9u;
     }
     int16_t sample(const int16_t* data, long len, long frame, int ch, double colour = 0) const {
-        const double at = double(frame)*frames/len;
+        const double at = double(frame)*double(frames)/double(len);
         const auto cell = uint32_t(at);
         const double phase = at - cell;
         // A wandering strip lets a little of the other soundtrack into the gate.
@@ -78,7 +78,7 @@ public:
     void prepare(const DiscSettings& d, long len, double sr, unsigned pass) {
         turn = sr * 60 / (d.rpm == 333 ? 100./3 : std::max(1,d.rpm)*.1);
         wear = d.groove * .01;
-        drift = std::min(len*.04,turn*.001) * d.eccentric*.01;
+        drift = std::min(double(len)*.04,turn*.001) * d.eccentric*.01;
         echo = d.bleed * .002;
         scratch = d.scratch * 32.;
         tick = std::max(1.,sr*.0005);
@@ -86,16 +86,16 @@ public:
         seed = (pass+1u)*0x9e3779b9u;
     }
     int16_t sample(const int16_t* data, long len, long frame, int ch, double colour = 0) const {
-        const double cycle = frame/turn;
+        const double cycle = double(frame)/turn;
         const double phase = cycle - std::floor(cycle);
         // The spindle can be off centre. Bring the stylus home at the splice
         // when the recording cuts across a partial revolution.
-        const double ramp = std::min(1., std::min(frame,len-1-frame)/std::max(1.,tick*32));
-        const double pos = frame + ramp * drift * std::sin(phase*6.283185307179586);
+        const double ramp = std::min(1., double(std::min(frame,len-1-frame))/std::max(1.,tick*32));
+        const double pos = double(frame) + ramp * drift * std::sin(phase*6.283185307179586);
         auto read = [&](double p) {
             const long i = long(std::floor(p)), a = surface::wrap(i,len);
             const double x = data[2*a+ch], y = data[2*(a+1==len ? 0 : a+1)+ch];
-            return x + (p-i)*(y-x);
+            return x + (p-double(i))*(y-x);
         };
         double v = read(pos);
         const double dull = std::min(1.,wear+colour);

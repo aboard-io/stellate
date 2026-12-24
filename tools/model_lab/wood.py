@@ -31,7 +31,14 @@ BODY = {
     'doublebass': ([(61, 18, 2), (98, 24, 3), (114, 26, 2), (140, 28, 0), (170, 28, 0)], 200, 14, (28, 33, 38, 43), 'sol'),
 }
 TOP, OPEN_DB = 9000, -25
+MODE = r'\{ ([-\d.e+]+)f,([-\d.e+]+)f,([-\d.e+]+)f,([-\d.e+]+)f \}'  # (a row of the table, as mode_text writes it)
 OPEN_RING = {'violin': .22, 'viola': .22, 'cello': .28, 'doublebass': .28}  # (the open strings' ring: 1.1 was five seconds, by guess; the recordings say one)
+
+
+def mode_text(m):
+    """One mode as C++ writes a float: 275.f, 0.9342f"""
+    n = [f % x for f, x in zip(('%.5g', '%.4g', '%.4g', '%.3g'), m)]
+    return '{ ' + ','.join(x + ('f' if '.' in x or 'e' in x else '.f') for x in n) + ' },'
 
 
 def bare(patch, body=0, strings=0):
@@ -113,7 +120,7 @@ def fit(bin_, P, gaps):
         gain = np.exp(np.mean([np.log(np.sum(np.abs(np.fft.rfft(x, 1 << 16)) ** 2) / l) / 2 for x, l in zip(X.values(), lev[0])]))  # (as loud as without it, note by note)
         n = inst.upper(); names.append((n, len(M), len(S), gain))
         txt.append(f'constexpr Mode {n}[] = {{ // {len(M)} of the wood, then 4 x 25 of the strings')
-        A = np.vstack([M, S]); txt += ['    ' + ' '.join('{ %.5g,%.4g,%.4g,%.3g },' % tuple(m) for m in A[i:i + 6]) for i in range(0, len(A), 6)]; txt.append('};')
+        A = np.vstack([M, S]); txt += ['    ' + ' '.join(mode_text(m) for m in A[i:i + 6]) for i in range(0, len(A), 6)]; txt.append('};')
         print(inst, len(M), 'modes')
     txt.append('struct Table { const Mode* m; int wood, strings; float gain; }; // (gain: as loud as the bare bridge)'); txt.append('constexpr Table TABLES[4] = { ' + ', '.join('{ %s, %d, %d, %.3ff }' % n for n in names) + ' };'); txt.append('} }')
     OUT.write_text('\n'.join(txt) + '\n')
@@ -126,7 +133,7 @@ def tame(name='VIOLIN', low=0, lowUp=2, up=5., down=9., top=3000):
     one mode carries most of a note, and a note that lands on it booms. Written into the table; the rest stays."""
     from scipy.optimize import least_squares
     t = OUT.read_text(); a = t.index(f'constexpr Mode {name}[]'); b = t.index('};', a); head = t[a:t.index('\n', a)]
-    M = np.array([[float(q) for q in m] for m in re.findall(r'\{ ([-\d.e]+),([-\d.e]+),([-\d.e]+),([-\d.e]+) \}', t[a:b])]); n = int(re.search(rf'\{{ {name}, (\d+)', t)[1])
+    M = np.array([[float(q) for q in m] for m in re.findall(MODE, t[a:b])]); n = int(re.search(rf'\{{ {name}, (\d+)', t)[1])
     f = np.geomspace(M[:n, 0][M[:n, 1] > 8].min() * .7, top, 1400); lb = np.log2(f); w0 = 2 * np.pi * M[:n, 0]; d = w0 / (2 * M[:n, 1]); A = 2 * d * w0 / ((2j * np.pi * f[:, None] + d) ** 2 + w0 ** 2)
     db = lambda h: 20 * np.log10(np.abs(A @ h + through(f)) + 1e-4); was = M[:n, 2].copy(); on = M[:n, 0] < top * 1.17
     y = db(was); K = np.exp(-.5 * ((lb[:, None] - lb) / .45) ** 2); trend = 10 * np.log10(K @ 10 ** (y / 10) / K.sum(1))
@@ -135,16 +142,16 @@ def tame(name='VIOLIN', low=0, lowUp=2, up=5., down=9., top=3000):
     def cost(v): e = db(full(v)) - trend; return np.r_[np.maximum(e - up, 0) + np.minimum(e + down, 0), .12 * np.clip(e - (y - trend), -6, 6), 2 * (v - was[on])]
     M[:n, 2] = full(least_squares(cost, was[on], max_nfev=60).x); z = db(M[:n, 2])
     print(f'{name}: about its trend {(y - trend).min():.0f} to {(y - trend).max():.0f} dB before, {(z - trend).min():.0f} to {(z - trend).max():.0f} after; half of it moved under {np.median(np.abs(z - y)):.1f} dB')
-    rows = ['    ' + ' '.join('{ %.5g,%.4g,%.4g,%.3g },' % tuple(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
+    rows = ['    ' + ' '.join(mode_text(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
     OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b:])
 
 
 def opens(name, ring, db=0):
     """The open strings of one body: how long they ring, times `ring`, and their level moved by `db`. Written into the table."""
     t = OUT.read_text(); a = t.index(f'constexpr Mode {name}[]'); b = t.index('};', a); head = t[a:t.index('\n', a)]
-    M = np.array([[float(q) for q in m] for m in re.findall(r'\{ ([-\d.e]+),([-\d.e]+),([-\d.e]+),([-\d.e]+) \}', t[a:b])]); n = int(re.search(rf'\{{ {name}, (\d+)', t)[1])
+    M = np.array([[float(q) for q in m] for m in re.findall(MODE, t[a:b])]); n = int(re.search(rf'\{{ {name}, (\d+)', t)[1])
     M[n:, 1] *= float(ring); M[n:, 2] *= 10 ** (float(db) / 20)
-    rows = ['    ' + ' '.join('{ %.5g,%.4g,%.4g,%.3g },' % tuple(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
+    rows = ['    ' + ' '.join(mode_text(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
     OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b:])
 
 
