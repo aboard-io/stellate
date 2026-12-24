@@ -19,111 +19,142 @@ Only three cases justify adding ICE, DTLS, and peer connection state:
 3. **Two people with no server both can reach, or working offline together.** Up to 6 peers
    exchange signed ops directly and upload them to the server once each when a server returns.
 
-Above 6 people (`members.length > limits.maxMesh`), `peers.js` emits `{ type: 'mode.change',
+Above 6 tabs (`members.length > limits.maxMesh`), `peers.js` emits `{ type: 'mode.change',
 mode: 'server' }`, closes peer channels, and routes all traffic through `/atlas/ws`.
 
-## How `/atlas/ws` carries offers and answers
+## Messages on `/atlas/ws` (`tools/atlas/signals.mjs`)
 
-Signalling uses the existing authenticated `/atlas/ws` socket:
+A peer is one tab, named `person~first 22 characters of base64url(sha256(its public key))`. The person is
+known by the connection, so nobody can take another's name or give out another key for one in use.
 
-| Message | Fields | Max size | Stored? |
-| --- | --- | ---: | --- |
-| `sig.offer` | `{ type, from, to, bootEpoch, epoch, connId, sdp }` | 16 KB | Never |
-| `sig.answer` | `{ type, from, to, bootEpoch, epoch, connId, sdp }` | 16 KB | Never |
-| `sig.ice` | `{ type, from, to, candidate }` | 2 KB | Never |
-| `rtc.bye` | `{ type, from, to, reason? }` | 256 B | Never |
+| Page to server | Fields | Limit |
+| --- | --- | --- |
+| `rtc.join` | `room_id, peer, key` | 50 peers in a room, else `503` |
+| `rtc.leave` | | |
+| `rtc.offer`, `rtc.answer` | `to, epoch, boot, sdp` | `sdp` 16 KB |
+| `rtc.ice` | `to, epoch, offerer, candidate` | `candidate` 1 KB |
+| `rtc.bye` | `to` | (relayed; the page itself uses `rtc.leave`) |
+| `op.push` | `op` | one frame, 64 KB |
+| `op.sync` | `ids, req_id` | 512 ids (the page asks of 200 at a time) |
 
-- Server rules: stamp `from: actor.id` from the verified socket identity, check `can(actor,
-  'ws')` (and `'rtc'` when media is added) in the single `PERMISSIONS` table, enforce the 64 KB
-  frame cap, and forward only to live `/atlas/ws` peers.
-- Glare resolution uses Perfect Negotiation: `me < peer` is polite (rolls back its local offer
-  and answers); the impolite side ignores colliding offers. `bootEpoch` separates a real crash
-  reboot from a stale pre-rollback glare offer.
+| Server to page | Fields |
+| --- | --- |
+| `rtc.peers` | `room_id, peers: [{ peer, who, role, key }], keys: { peer: { key, role } }` |
+| `rtc.joined` | `peer, who, role, key` |
+| `rtc.left` | `peer, reason`: `cut` (its connection ended), `left`, `revoked` |
+| `rtc.offer`, `rtc.answer`, `rtc.ice`, `rtc.bye` | as sent, with `from` in place of `to` |
+| `op.ack` | `id, message_id` (`p:` and the id of the change that made the note) |
+| `op.nack` | `id, reason, retryable` |
+| `op.have` | `ids, req_id` |
+| `op.from` | `from, op`: a change that was kept, for those with no direct line |
+| `error` | `about` (the type it answers), `status, error, req_id?` |
 
-## Data-channel messages and size limits
+- `from` is written by the server; only the fields above are passed on, and only between two in one room.
+  Offers, answers and candidates are never stored. The verb is `rtc` in the `PERMISSIONS` table: owner,
+  editor and guest, not anonymous.
+- Rates: 200 messages at once and 60 a second for a connection; 240 and 40 a second of the above for a person.
+- `op.push` is taken only from the author's own tab, and goes through the same functions, permissions and rates
+  as any note. `peer_ops` holds each change's id and a hash of what it said: given twice it is kept once, and
+  another change of the same id is refused (`Another change has this name`).
+- A room remembers the keys of 512 tabs that left, in memory only.
 
-Each peer pair opens two `RTCDataChannel`s on one `RTCPeerConnection`:
+## On the direct lines
 
-1. **`presence`** (`ordered: false`, `maxRetransmits: 0`, unreliable)
-2. **`ops`** (`ordered: true`, reliable)
+Two data channels on one `RTCPeerConnection`, made by both sides (`negotiated`), so neither waits for the
+other's: `ops` (id 0, ordered, reliable) and `here` (id 1, unordered, `maxRetransmits: 0`).
 
-| Payload `kind` | Channel | Shape | Max size | Stored? |
-| --- | --- | --- | ---: | --- |
-| `presence` | unreliable | `{ kind, data: { who, clock, view?, locked?, point? } }` | 512 B | Never |
-| `sync.vc` | reliable | `{ kind, vc: Record<author, seq>, have?: string[] }` | 4 KB | Never |
-| `sync.more` | reliable | `{ kind: 'sync.more' }` | 32 B | Never |
-| `op` | reliable | `{ kind, op: { id, author, seq, hlc, deps, kind, target, text?, sig } }` | 36 KB | Yes |
+| `kind` | Channel | Shape | Limit |
+| --- | --- | --- | --- |
+| `presence` | `here` | `{ data: { who, clock, view?, locked?, point? } }` | 2 KB |
+| `sync.vc` | `ops` | `{ vc: { author: seq }, have: [id] }` | `have` 60 000 characters |
+| `sync.more` | `ops` | asks for `sync.vc`; also how one asks whether the other is still there | |
+| `op` | `ops` | `{ op: { id, author, seq, hlc, deps, kind, target, room?, place?, text?, sig } }` | below |
 
-- `op.text` must be a UTF-8 string capped at `limits.maxTextBytes` (default 32 KB, clamped to
-  `limits.maxMsgBytes`, 64 KB); objects or oversized strings are rejected.
-- Incoming ops are whitelisted to the exact signed fields (`id`, `author`, `seq`, `hlc`, `deps`,
-  `kind`, `target`, `room`, `place`, `text`, `sig`); unsigned extra fields are stripped before
-  verification, storage, or forwarding.
-- Per-peer outbound queue is capped at `limits.maxQueue` (default 32). When full, unreliable
-  presence frames drop silently; reliable queues clear and mark `needsSync = true` so the slow
-  peer catches up via `sync.vc` / `sync.more` once `rtc.dc.drain` fires.
-- When `ops` reaches `limits.maxOps` and cannot be compacted, remote ops are refused with
-  `{ type: 'ops.full', id, limit, needServerSync: true }` and the next `server.up` emits
-  `{ type: 'server.catchup', reason: 'ops-full' }`. Local writes past `limits.maxPendingServer`
-  are refused with `{ type: 'op.rejected', reason: 'pending-server-full' }` (never acked).
+- A frame is at most 200 KB and a line takes 3000 in 10 s; past either the line is dropped, and called again
+  later each time. A text is at most 32 KB, a place 512 characters, an author 100, an id 128, 16 deps.
+- The signature is ECDSA P-256 over `'atlas-op\n' + room + '\n' + canonicalOpBody(op)`. Fields that are not
+  signed are taken out before a change is kept or passed on.
+- 32 frames wait for a peer at most. Past that a change is not queued, and the two compare what they have once
+  there is room. What is missing goes in batches of 16, each from where the last ended: a change that the
+  other will not take is sent once in a round and not for ever.
+- More than 6 tabs in a room (`limits.maxMesh`) and there are no lines: all goes through the server.
+- A page holds 2000 changes of others (`limits.maxOps`) and 2000 of its own that the server does not have.
 
 ## What is trusted and what is NOT
 
 - **Trusted**:
-  - Server-vouched public keys (`server.vouch` / `room.roster` over authenticated `/atlas/ws`).
+  - Server-vouched public keys (`rtc.peers` / `rtc.joined` over authenticated `/atlas/ws`).
   - Ops whose `verify(op, vouched[op.author])` returns `true` and whose `op.id === author:seq`.
   - Server permissions (`server.ack` / `server.nack` with `retryable: false`).
   - Durable `.atlas/atlas.sqlite` history and server-assigned catch-up sequence numbers.
 - **NOT trusted**:
   - Any peer's claim of another peer's identity, role, or public key.
   - Any direct-DC `presence` frame whose `data.who !== from` (`presence.forged`).
-  - Any `sig.offer` from a peer not in the server-supplied room roster (`sig.rejected`).
+  - Any offer from a peer not in the server-supplied room roster (`sig.rejected`).
   - Any `create` op whose `target !== id` (prevents hijacking another author's note).
-  - Any future clock skew beyond `max(now, hlc.ts) + limits.maxClockSkewMs` (default 5 min).
+  - Any clock more than `limits.maxClockSkewMs` (5 min) ahead of the latest this machine's OWN clock said.
+    What others say never widens that, and moves this page's clock by half of it at most, so that what is
+    written next is still taken by one whose clock is a little behind.
   - Any unsigned or invalidly signed op (`op.forged`, zero state change, never forwarded).
   - Two differently-signed ops sharing one `id` (equivocation): emits `op.conflict`, picks a
     deterministic winner by `hashOp(op)`, and propagates the winner so all pages converge.
   - Peer-only state for anything meant to be kept permanently: offline ops are held in page
-    storage (`persist.save` with `snapshot` + incremental `delta`, compacted by author watermarks
-    so deleted/acked history stays bounded) and uploaded once each (`server.sync` gates newer
+    storage (compacted by author watermarks so deleted/acked history stays bounded) and uploaded once each (`server.sync` gates newer
     pushes until `server.have` confirms earlier in-flight ops).
   - Late edits trying to revive a deleted message (`delete` is a permanent tombstone).
 
-## Binding `ui/lib/atlas/peers.js` to `RTCPeerConnection` (for the lead)
+## The binding: `ui/lib/atlas/peer-link.js`
 
-`peers.js` has no WebRTC or timer calls inside it. A thin browser adapter (~120 lines) wires
-events in and runs the returned `effects[]`:
+```js
+const link = S88AtlasPeerLink.create({ room: 'all', send: m => live.send(m), change, here, state, refused, missed });
+const live = source.connectLive({ '*': link.hear, ...handlers });
+```
 
-1. **Create machine**: load any saved snapshot from `localStorage` / `IndexedDB`, provide
-   WebCrypto `sign` (ECDSA P-256 / Ed25519 private key in memory) and `verify` (against the
-   server-vouched JWK in `vouched`), plus `now: () => Date.now()`.
-2. **Drive effects**:
-   - `rtc.createOffer`: create `new RTCPeerConnection(iceConfig)`, create both channels
-     (`pc.createDataChannel('ops', { ordered: true })` and
-     `pc.createDataChannel('presence', { ordered: false, maxRetransmits: 0 })`), attach
-     `onopen`/`onclose`/`onmessage`/`onbufferedamountlow`, call `setLocalDescription(offer)`,
-     and send the real SDP over `/atlas/ws`.
-   - `rtc.setRemoteOffer`: ensure `RTCPeerConnection` exists, attach `pc.ondatachannel`, call
-     `setRemoteDescription(offer)` then `setLocalDescription(answer)`, send real SDP answer.
-   - `rtc.setRemoteAnswer`: call `pc.setRemoteDescription(answer)`.
-   - `rtc.rollback`: call `pc.setLocalDescription({ type: 'rollback' })`.
-   - `rtc.addIce`: call `pc.addIceCandidate(candidate)`.
-   - `rtc.close`: close channels and `pc.close()`.
-   - `dc.send`: send `JSON.stringify(effect.payload)` on the `ops` (reliable) or `presence`
-     (unreliable) channel; set `bufferedAmountLowThreshold = 16384` and feed `onbufferedamountlow`
-     back as `{ type: 'rtc.dc.drain', peer }`.
-   - `sig.send`: send `{ type: effect.msg.type, to: effect.to, ... }` on `/atlas/ws`.
-   - `timer.set` / `timer.clear`: map `effect.key` to `setTimeout` / `clearTimeout`, feeding
-     expiry back as `{ type: 'timer.fire', key }`.
-   - `persist.save`: write `effect.snapshot` (or apply `effect.delta` incrementally) to
-     `localStorage` / `IndexedDB`. Saved automatically on `room.join` after a reload so a double
-     crash still advances `bootEpoch`.
-   - `server.push` / `server.sync` / `server.catchup` / `server.presence`: send via
-     `source-http.js` `connectLive()`.
-3. **Feed incoming browser callbacks back to `peers.send(event)`**:
-   - `/atlas/ws` open/close -> `server.up` / `server.down`; roster -> `room.join` / `peer.joined`
-     / `peer.left`; vouch -> `server.vouch`; signals -> `sig.offer` / `sig.answer` / `sig.ice`;
-     acks -> `server.ack` / `server.nack` / `server.have`.
-   - `RTCDataChannel` -> `rtc.dc.open`, `rtc.dc.close`, `rtc.dc.drain`, `dc.msg`.
-   - Page visibility / sleep on phone: leave durable snapshot saved; on wake, `/atlas/ws?after=`
-     restores server history and `server.up` flushes any offline ops once.
+Load `peers.js`, then `peer-link.js`. `iceServers` is empty unless given: peers find each other on this machine
+and this network, and nobody outside is asked. The key pair (not extractable) and the machine's snapshot are in
+IndexedDB, `stellate-atlas-peers`; Web Locks keep two tabs from being the same peer.
+
+**Nothing written is lost without a word.** What the page must listen to:
+
+| | When | What to do |
+| --- | --- | --- |
+| `write()` returns `''` | it was not made; `refused` was told | |
+| `refused({ id?, reason, kind, target, place, text })` | a change of this page's will not be kept: `text-too-large`, `pending-server-full`, `forbidden`, `bad-place`, `nothing-there`, `empty`, `not-ready`, `conflict`, or the server's own words | show the reason and give the text back |
+| `missed({ reasons, server })` | others wrote something that is not here: `full`, `unvouched`, `clock-skew`, `forbidden`, ... | when `server` is true, read the notes from the server again; it is told a second time when the server is back |
+| `state({ what: 'unsaved' })`, then `'saved'` | the browser will not write it down | warn before the page is closed |
+| `state({ what: 'full' })` | the room has 50 tabs; it is tried again every 5 s | `owed` is how many changes wait |
+| `status().saved`, `.owed` | closing now loses something unless `saved`; `owed` are not with the server yet | |
+| `items()[i].kept`, `.refused` | whether the server has all of it; it would not take a change to it | the server's own note is what holds |
+
+What it does with the machine's effects: `ops.full` and `server.catchup` call `missed`; `op.conflict` tells the
+author of the one that lost; `op.rejected` calls `refused`; `op.forged` with a good signature calls `missed`;
+`sig.rejected` forgets what was heard of the call; `persist.save` writes the whole record, once a turn (it runs the
+machine with `snapshots: false` and does not use `delta`); `presence.forged` and `rtc.slow` need nothing.
+
+What it looks at itself, before the machine: the signature (Web Crypto answers later, and the machine asks at
+once), the room, the size and number of frames, the size of a presence.
+
+## What was checked, and what was not
+
+| Command | What |
+| --- | --- |
+| `node tests/atlas-peers.test.mjs` | the machine: every order of events for 2 and 3 peers to a bound, 15 faults put in and found, long random runs of 6 |
+| `node tests/atlas-peers-review.mjs` | the machine: what a reader found that the checker does not model |
+| `node tests/atlas-peer-link.test.mjs` | the binding: a hostile peer with real keys, and that nothing is lost in silence (the browser's part is played by the test) |
+| `node tests/atlas-net.test.mjs` | the server on real TCP, signals and `op.push` included |
+| `node tests/browser/run.mjs atlas-peers` | two, three and four tabs in Chromium over real lines, the server cut off, a tab closed and come back; with no line possible, Chromium and WebKit |
+
+Not checked: a real line in WebKit (with no window it gives no address of its own) or in Firefox (not installed
+here); two machines, other networks, STUN or TURN; more than 6 tabs in a browser; a phone that sleeps.
+
+Known to be weak:
+
+- After the server starts again it does not know the keys of tabs that have left. What they wrote cannot be checked
+  by a page that did not have it (`missed`, `unvouched`); once with the server it is there as a note.
+- Only its author's tab gives a change to the server. If that tab never comes back, those who have it on a direct
+  line see it with `kept: false`, and nobody else does.
+- `can` is asked when a change comes, with the roles known then: two pages may differ over one until the server has
+  decided.
+- One person who edits a note on two devices at once: the server keeps what came last to it, the pages what was
+  written last.
+- One whose clock is more than 5 minutes ahead is not heard on direct lines; what they write goes by the server.

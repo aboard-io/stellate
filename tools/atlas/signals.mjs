@@ -77,7 +77,7 @@ function wholeOp(op) {
   return { id, author, seq, hlc: { ts, c }, deps: [...op.deps], kind, target, room, place, text, sig };
 }
 
-/** What a change says, for telling it from another of its name. The signature differs each time it is made. */
+/** What a change says, to tell it from another of its name. (The signature differs each time it is made.) */
 function shaOf(op) {
   const said = [op.id, op.hlc.ts, op.hlc.c, op.deps, op.kind, op.target, op.room, op.place, op.text];
   return crypto.createHash('sha256').update(JSON.stringify(said), 'utf8').digest('base64url');
@@ -251,7 +251,7 @@ export function createSignals(live) {
     const sha = shaOf(op);
     const had = live.store.peerOp(op.id);
     if (had) {
-      // (a page that lost count, and gave a second change the name of a first: it must not think this is kept)
+      // (a page that lost count, and gave a second change the name of a first: it must not think it is kept)
       if (had.sha && had.sha !== sha) {
         return no('Another change has this name');
       }

@@ -419,7 +419,7 @@ function create(opts) {
   /** Emit a persist.save effect with both full snapshot and incremental delta hint. */
   function emitSave(fx, delta) {
     persistedBoot = bootEpoch;
-    // (whole at each change is much work when much is kept: a host that reads it itself says `snapshots: false`)
+    // (whole each time is much work when much is kept: a host that reads it itself says `snapshots: false`)
     fx.push({
       type: 'persist.save',
       ...(opts.snapshots === false ? {} : { snapshot: snapshot() }),
@@ -794,8 +794,8 @@ function create(opts) {
   /**
    * Flush ops missing from a peer's vector clock, bounded by syncBatch and remaining queue room.
    *
-   * A batch goes on from where the last one ended (`sentTo`), whatever was taken of it: a peer may refuse an op
-   * (no key for its author, no room left), and one that began anew would send the same for ever.
+   * A batch goes on from where the last one ended (`sentTo`), whatever was taken of it: a peer may refuse an
+   * op (no key for its author, no room left), and one that began anew would send the same for ever.
    */
   function sendMissingOps(c, remoteVc, remoteHave, fx) {
     const haveSet = new Set(Array.isArray(remoteHave) ? remoteHave : []);
@@ -1728,6 +1728,14 @@ function create(opts) {
         }
         const cleanOp = check.op;
         const res = applyOp(cleanOp, false, fx);
+        if (cleanOp.author === me && (res.status === 'added' || res.status === 'deferred')) {
+          // One's own, from before this page's record was put back to an older one: never number another the
+          // same, and give it to the server, which nobody else may do.
+          mySeq = Math.max(mySeq, cleanOp.seq);
+          if (e.type === 'dc.msg' && !isServerAcked(cleanOp.id) && !serverRejected.has(cleanOp.id)) {
+            pendingServer.set(cleanOp.id, clone(cleanOp));
+          }
+        }
         if (res.status === 'added' || res.status === 'replaced') {
           // If received directly from server, never push it back to server.
           if (e.type === 'server.msg') {
@@ -1743,6 +1751,9 @@ function create(opts) {
                 sendToPeer(c, { kind: 'op', op: cleanOp }, true, fx);
               }
             }
+          }
+          if (cleanOp.author === me) {
+            flushServer(fx);
           }
         } else if (res.status === 'kept' && res.winner && e.type === 'dc.msg'
           && !deletedTargets.has(res.winner.target)) {

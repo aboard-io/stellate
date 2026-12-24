@@ -402,7 +402,8 @@ const tests = {
     b.send({ type: 'server.vouch', peer: 'x', pubKey: 'key:x' });
     b.send({ type: 'room.join', room: 'r', members: ['b'], vouched: { b: 'key:b' } });
     for (let i = 1; i <= 40; ++i) {
-      b.send({ type: 'server.msg', payload: { kind: 'op', op: w.op('x', i, { hlc: { ts: now - 1000 + i, c: 0 } }) } });
+      const op = w.op('x', i, { hlc: { ts: now - 1000 + i, c: 0 } });
+      b.send({ type: 'server.msg', payload: { kind: 'op', op } });
     }
     for (let i = 0; i < 40; ++i) {
       w.note('b', 'mine ' + i);
@@ -469,7 +470,8 @@ const tests = {
     w.join();
     w.settle();
     const place = 'f:' + 'd/'.repeat(250) + 'a.js';
-    w.send(who, { type: 'op.local', kind: 'create', room: 'room:' + place, place, text: 'far down', at: w.now });
+    const room = 'room:' + place;
+    w.send(who, { type: 'op.local', kind: 'create', room, place, text: 'far down', at: w.now });
     w.settle();
     assert.deepEqual(w.texts('b'), ['far down']);
   },

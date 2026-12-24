@@ -12,6 +12,11 @@
 // reached; each change still goes to the server from the page that made it, once. An item says
 // which: `kept`.
 //
+// Nothing that was written is lost without a word. `refused` is told of each change of this page's that will
+// not be kept, with its text; `missed`, that others wrote something which is not here, and that the notes are
+// to be read from the server; `state` ('unsaved'), that this browser will not write down what the server does
+// not have yet. `status().saved` is false while a page that closes would lose something.
+//
 // Nothing outside is asked for anything: `iceServers` is empty unless the page sets it, so peers find each
 // other on this machine and this network only.
 // MIT
@@ -25,7 +30,7 @@
  *   text?: string
  * }} Change */
 /** @typedef {{ id: string, messageId: string, author: string, who: string, place: string | null,
- *   text: string, resolved: boolean, deleted: boolean, kept: boolean }} Item */
+ *   text: string, resolved: boolean, deleted: boolean, kept: boolean, refused: boolean }} Item */
 /** @typedef {{
  *   load: (at: string) => Promise<any[]>,
  *   save: (at: string, record: any) => Promise<void>
@@ -36,7 +41,9 @@
  *   change?: () => void,
  *   here?: () => void,
  *   state?: (s: any) => void,
- *   refused?: (why: { id?: string, reason: string }) => void,
+ *   refused?: (why: { id?: string, reason: string, kind?: string, target?: string, place?: string,
+ *     text?: string }) => void,
+ *   missed?: (what: { reasons: string[], server: boolean }) => void,
  *   iceServers?: any[],
  *   store?: LinkStore,
  *   limits?: any,
@@ -52,8 +59,8 @@ const MAX_FRAME = 200 * 1024;
 const MAX_PUSH_BYTES = 60 * 1024;
 const MAX_TEXT_BYTES = 32 * 1024;
 const MAX_HERE_BYTES = 2048;
-/** How far ahead of this machine's clock a change may say it was made. */
-const MAX_AHEAD_MS = 24 * 3600 * 1000;
+/** How many changes the server is asked about in one message. */
+const ASK_AT_ONCE = 200;
 /** How long one whom the server does not see may say nothing before they are taken to be gone. */
 const SILENCE_MS = 4000;
 const LOW_WATER = 64 * 1024;
@@ -156,39 +163,6 @@ function hold(name) {
   });
 }
 
-/** Only what a change is made of, of the right kinds; null when it is not one. @param {any} op */
-function wholeOp(op) {
-  const str = (/** @type {any} */ v, /** @type {number} */ most) => typeof v === 'string' && v.length <= most;
-  if (!op || typeof op !== 'object' || !str(op.id, 300) || !str(op.author, 280) || !str(op.target, 300)
-    || !str(op.kind, 20) || !str(op.sig, 200) || !Number.isSafeInteger(op.seq)
-    || !op.hlc || !Number.isSafeInteger(op.hlc.ts) || !Number.isSafeInteger(op.hlc.c)
-    || op.hlc.ts < 0 || op.hlc.c < 0
-    // (what a change makes is named after the change, so nobody makes a thing that is another's)
-    || (op.kind === 'create' && op.target !== op.id)
-    || !Array.isArray(op.deps) || op.deps.length > 8 || !op.deps.every((/** @type {any} */ d) => str(d, 300))
-    || (op.text !== undefined && (!str(op.text, MAX_TEXT_BYTES) || bytesOf(op.text) > MAX_TEXT_BYTES))
-    || (op.place !== undefined && !str(op.place, 512)) || (op.room !== undefined && !str(op.room, 512))) {
-    return null;
-  }
-  /** @type {any} */
-  const out = {
-    id: op.id,
-    author: op.author,
-    seq: op.seq,
-    hlc: { ts: op.hlc.ts, c: op.hlc.c },
-    deps: op.deps.slice(),
-    kind: op.kind,
-    target: op.target,
-    sig: op.sig,
-  };
-  for (const k of ['room', 'place', 'text']) {
-    if (op[k] !== undefined) {
-      out[k] = op[k];
-    }
-  }
-  return out;
-}
-
 /** @param {LinkOpts} opts */
 function create(opts) {
   const P = opts.peers || root.S88AtlasPeers;
@@ -227,11 +201,17 @@ function create(opts) {
   /** @type {Map<string, number>} */ const fails = new Map();
   /** @type {Set<string>} peers the server lost sight of and this page did not: their lines stay */
   const outOfSight = new Set();
-  /** @type {Map<string, boolean>} change to whether the server has it */ const kept = new Map();
+  /** @type {Set<string>} changes the server is not known to have */ const unkept = new Set();
+  /** @type {Map<string, string>} change to the hash of what it said: heard again, it is not checked again */
+  const seen = new Map();
   /** @type {Map<string, any>} changes on their way to the server, first made first */
   const outbox = new Map();
   let pushing = '';
-  let asking = false;
+  /** @type {{ left: string[], have: string[] } | null} asking the server which of this tab's own it has */
+  let asking = null;
+  /** @type {any} what the page asked for, or what the server just answered about */ let about = null;
+  /** @type {Set<string>} why something others wrote is not here */ const lacking = new Set();
+  let unsaved = false;
   /** What the signature of the change now given to the machine was found good for. */
   let passing = '';
   /** @type {Map<string, any>} */ const imported = new Map();
@@ -274,7 +254,10 @@ function create(opts) {
         break;
       }
     }
-    if (found && !owes(found) && found.snapshot && found.snapshot.ops.length > FRESH_AFTER_OPS) {
+    // (so is one that comes from a clock that was far ahead: nobody would take what it writes for as long)
+    const skew = P.DEFAULTS.maxClockSkewMs;
+    if (found && !owes(found) && found.snapshot && (found.snapshot.ops.length > FRESH_AFTER_OPS
+      || found.snapshot.hlc.ts > Date.now() + skew)) {
       await store.save(at, { me: found.me, gone: true }).catch(() => {});
       if (letGo) {
         letGo();
@@ -302,10 +285,17 @@ function create(opts) {
       // (the machine asks of its own copy, cut to what is signed: so what was checked is compared, not which)
       verify: (/** @type {any} */ op) => passing !== '' && P.canonicalOpBody(op) === passing,
       can,
+      // (it is written whole here, once for all that happens in a turn: `delta` is for one who keeps a log)
+      snapshots: false,
       snapshot: found && found.snapshot,
     });
-    for (const op of (found && found.snapshot && found.snapshot.ops) || []) {
-      kept.set(op.id, false);
+    if (found && found.snapshot) {
+      const { ops, scrubbed } = machine.snapshot();
+      const was = new Map(scrubbed);
+      for (const op of ops) {
+        unkept.add(op.id);
+        seen.set(op.id, was.get(op.id) || P.hashOp(op));
+      }
     }
     // (that it has begun again is written down before anyone hears of it: its count of beginnings orders its
     // offers)
@@ -335,9 +325,21 @@ function create(opts) {
       // (always a turn later, so that what happens in one turn is one write)
       await saving;
       saveNext = null;
-      saving = store.save(at, { me, key: myKey, keys: myKeys, snapshot: machine.snapshot() })
-        .catch(err => console.warn('peer-link: not kept', err))
-        .then(() => { saving = null; });
+      saving = store.save(at, { me, key: myKey, keys: myKeys, snapshot: machine.snapshot() }).then(() => {
+        if (unsaved) {
+          unsaved = false;
+          say('saved');
+        }
+      }, err => {
+        // (a full disk, a private window. The page goes on, and says so: closed now, it takes with it what
+        // the server does not have)
+        console.warn('peer-link: not kept', err);
+        if (!unsaved) {
+          unsaved = true;
+          say('unsaved');
+        }
+        later('save', 5000, save);
+      }).then(() => { saving = null; });
       return saving;
     };
     saveNext = write();
@@ -355,10 +357,11 @@ function create(opts) {
     return { ...op, sig: toText64(await subtle().sign(SIGN, myKeys.privateKey, signed(op))) };
   }
 
+  /** Whether its author signed it; null when the server has not said what their key is. */
   async function isTheirs(/** @type {any} */ op) {
     const key = op.author === me ? myKey : keys.get(op.author);
     if (!key) {
-      return false;
+      return null;
     }
     try {
       let k = imported.get(key);
@@ -376,6 +379,29 @@ function create(opts) {
   }
 
   // ---------------------------------------------------------------- the machine
+
+  /** This page's own change will not be kept: whoever wrote it is told, and has the words back. */
+  function refuse(/** @type {string | undefined} */ id, /** @type {string} */ reason, /** @type {any} */ op) {
+    if (opts.refused) {
+      const { kind, target, place, text } = op || {};
+      opts.refused({ id, reason, kind, target, place, text });
+    }
+  }
+
+  /** Something others wrote is not here. It is told now, and again when there is a server to read it from. */
+  function lack(/** @type {string} */ reason) {
+    lacking.add(reason);
+    later('lack', 200, tellLack);
+  }
+
+  function tellLack() {
+    if (lacking.size && opts.missed) {
+      opts.missed({ reasons: [...lacking], server: joined });
+    }
+    if (joined) {
+      lacking.clear();
+    }
+  }
 
   let changed = false;
   let moved = false;
@@ -400,13 +426,12 @@ function create(opts) {
       act(f);
     }
     if (e.type === 'dc.msg' || e.type === 'server.msg' || e.type === 'op.local' || e.type === 'peer.left') {
-      if (!e.payload || e.payload.kind !== 'presence') {
-        changed = true;
+      const { kind } = e.payload || {};
+      changed = changed || !kind || kind === 'op';
+      moved = moved || !kind || kind === 'presence';
+      if (changed || moved) {
+        later('tell', 0, tell);
       }
-      if (!e.payload || e.payload.kind === 'presence') {
-        moved = true;
-      }
-      later('tell', 0, tell);
     }
     return fx;
   }
@@ -426,28 +451,26 @@ function create(opts) {
         break;
       }
       case 'rtc.addIce': candidate(f.peer, f.candidate); break;
-      case 'rtc.slow': {
-        // (what was dropped is asked for again by the one who did not get it, when there is room)
-        const line = lines.get(f.peer);
-        if (line) {
-          line.owed = true;
-        }
-        break;
-      }
       case 'sig.send': signal(f.to, f.msg); break;
       case 'timer.set': later(f.key, f.ms, () => run({ type: 'timer.fire', key: f.key })); break;
       case 'timer.clear': never(f.key); break;
       case 'dc.send': give(lines.get(f.peer), f); break;
       case 'server.push': outbox.set(f.op.id, f.op); push(); break;
-      case 'server.sync': asking = true; opts.send({ type: 'op.sync', req_id: 'mine', ids: f.ids }); break;
+      case 'server.sync': asking = { left: f.ids, have: [] }; askMine(); break;
       case 'server.presence': {
         const { view, locked, point } = f.data;
         opts.send({ type: 'presence', view, locked, point });
         break;
       }
       case 'persist.save': save(); break;
-      case 'op.rejected': if (opts.refused) opts.refused({ id: f.id, reason: f.reason }); break;
+      case 'op.rejected': refuse(f.id, f.reason, about); break;
       case 'mode.change': say('mode'); break;
+      case 'ops.full': seen.delete(f.id); lack('full'); break;
+      case 'server.catchup': lack('full'); break;
+      case 'op.forged': if (f.reason !== 'bad-sig') lack(f.reason); break;
+      case 'sig.rejected': forget(f.from); break;
+      // (`op.conflict` is told where what lost is known, in `take`. Of `presence.forged` and `rtc.slow` there
+      // is nothing to do: the one is not shown, and the machine sends again after the other)
       default: break;
     }
   }
@@ -517,8 +540,6 @@ function create(opts) {
       down: false,
       out: Promise.resolve(),
       going: 0,
-      owed: false,
-      news: false,
       frames: 0,
       since: Date.now(),
     };
@@ -670,17 +691,6 @@ function create(opts) {
       return;
     }
     run({ type: 'rtc.dc.drain', peer: line.peer });
-    if (line.owed && line.sure.readyState === 'open') {
-      line.owed = false;
-      line.sure.send('{"kind":"link.ask"}');
-    }
-  }
-
-  /** Say what this side has, so that the other sends what is missing. @param {any} line */
-  function tellHave(line) {
-    if (!line.down && line.sure.readyState === 'open') {
-      line.sure.send(JSON.stringify({ kind: 'sync.vc', vc: machine.state().vc }));
-    }
   }
 
   /**
@@ -696,7 +706,8 @@ function create(opts) {
       return;
     }
     line.quiet = true;
-    line.sure.send('{"kind":"link.ask"}');
+    // (any answer will do, and to this there is one: what they have)
+    line.sure.send('{"kind":"sync.more"}');
     later('there:' + peer, SILENCE_MS, () => {
       if (!outOfSight.has(peer) || line.down) {
         return;
@@ -734,61 +745,96 @@ function create(opts) {
     if (!msg || typeof msg !== 'object') {
       return;
     }
-    if (msg.kind === 'presence') {
-      const d = msg.data;
-      // (a line is one person's: where someone else is comes on theirs)
-      if (d && d.who === line.peer && data.length <= MAX_HERE_BYTES && d.clock
-        && Number.isSafeInteger(d.clock.ts) && Number.isSafeInteger(d.clock.c)
-        && d.clock.ts < now + MAX_AHEAD_MS) {
-        run({ type: 'dc.msg', from: line.peer, payload: { kind: 'presence', data: d } });
-      }
-    } else if (msg.kind === 'sync.vc' && msg.vc && typeof msg.vc === 'object') {
-      run({ type: 'dc.msg', from: line.peer, payload: { kind: 'sync.vc', vc: msg.vc } });
-    } else if (msg.kind === 'link.ask') {
-      tellHave(line);
-    } else if (msg.kind === 'op') {
-      take(msg.op, line.peer, 'dc.msg', line);
+    if (msg.kind === 'op') {
+      take(msg.op, line.peer, 'dc.msg');
+    } else if (msg.kind !== 'presence' || data.length <= MAX_HERE_BYTES) {
+      // (whose it is, its clock and its shape the machine looks at itself; not how long it is)
+      run({ type: 'dc.msg', from: line.peer, payload: msg });
     }
   }
 
   /**
-   * Check a change, in the order they came, and give it to the machine.
+   * Check whose a change is, in the order they came, and give it to the machine, which checks all the rest.
    * @param {any} raw
    * @param {string} from
    * @param {string} type
-   * @param {any} line
    */
-  function take(raw, from, type, line) {
-    const op = wholeOp(raw);
-    if (!op || (op.room !== undefined && op.room !== room) || op.hlc.ts > Date.now() + MAX_AHEAD_MS) {
+  function take(raw, from, type) {
+    let body = '';
+    let hash = '';
+    try {
+      body = P.canonicalOpBody(raw);
+      hash = P.hashOp(raw);
+    } catch {
+      return;
+    }
+    // (the machine does not know that a line and a signature are for one room)
+    if (typeof raw.id !== 'string' || typeof raw.sig !== 'string' || (raw.room || room) !== room) {
       return;
     }
     ++waiting;
     inbox = inbox.then(async () => {
-      const had = kept.has(op.id);
-      if (closed || (had && type === 'dc.msg') || !await isTheirs(op)) {
+      if (closed) {
         return;
       }
-      kept.set(op.id, kept.get(op.id) || type === 'server.msg');
-      passing = P.canonicalOpBody(op);
-      run({ type, from, payload: { kind: 'op', op } });
+      const again = seen.get(raw.id) === hash;
+      if (!again) {
+        const theirs = await isTheirs(raw);
+        if (theirs === null) {
+          lack('unvouched');
+        }
+        if (!theirs || closed) {
+          return;
+        }
+      }
+      if (type === 'server.msg') {
+        unkept.delete(raw.id);
+      }
+      if (again) {
+        changed = true;
+        later('tell', 0, tell);
+        return;
+      }
+      const before = seen.has(raw.id) || raw.author === me
+        ? machine.snapshot().ops.find((/** @type {any} */ op) => op.id === raw.id) : null;
+      passing = body;
+      const fx = run({ type, from, payload: { kind: 'op', op: raw } });
       passing = '';
-      if (line && !had) {
+      const clash = fx.find((/** @type {any} */ f) => f.type === 'op.conflict');
+      if (clash) {
+        // (two changes of one name. Every page shows the same one of them; whoever wrote the other is told)
+        if (raw.author === me) {
+          refuse(raw.id, 'conflict', clash.winner === 'incoming' ? before : raw);
+        }
+        say('conflict');
+      }
+      const out = fx.some((/** @type {any} */ f) => f.type === 'op.forged'
+        || (f.type === 'ops.full' && f.id === raw.id));
+      if (out || (clash && clash.winner !== 'incoming')) {
+        return;
+      }
+      if (seen.size > 4 * P.DEFAULTS.maxOps) {
+        seen.clear();
+      }
+      seen.set(raw.id, hash);
+      if (type === 'dc.msg') {
+        unkept.add(raw.id);
         later('kept', 500, askKept);
-        // (the machine sends so many at a time: having got these, say so, and the rest come)
-        later('have:' + line.peer, 150, () => tellHave(line));
       }
     }).catch(err => console.warn('peer-link:', err)).then(() => { --waiting; });
   }
 
   // ---------------------------------------------------------------- the server
 
-  /** Give it one at a time, in the order they were made: an edit before what it edits would be refused. */
+  /**
+   * Give them one at a time, in the order the machine did: when the server asks for one again a little later
+   * (it takes so many a second), what builds on it must not go before it.
+   */
   function push() {
-    if (!joined || asking || pushing || !outbox.size) {
+    if (!joined || pushing || !outbox.size) {
       return;
     }
-    const op = [...outbox.values()].reduce((a, b) => (b.seq < a.seq ? b : a));
+    const [op] = outbox.values();
     pushing = op.id;
     // (signed for the others, whom the server passes it on to)
     save().then(() => sign(op)).then(whole => {
@@ -800,18 +846,60 @@ function create(opts) {
 
   /** @param {string} id @param {any} event */
   function pushed(id, event) {
+    about = outbox.get(id);
     outbox.delete(id);
     if (pushing === id) {
       pushing = '';
     }
     run(event);
+    about = null;
     push();
+  }
+
+  /** Not now: again in a moment. */
+  function pushAgain() {
+    pushing = '';
+    later('push', 1000, push);
+  }
+
+  /** Ask of so many at a time: all at once would be a longer message than the server takes. */
+  function askMine() {
+    if (asking) {
+      opts.send({ type: 'op.sync', req_id: 'mine', ids: asking.left.slice(0, ASK_AT_ONCE) });
+    }
+  }
+
+  function join() {
+    opts.send({ type: 'rtc.join', room_id: room, peer: me, key: myKey });
+  }
+
+  /** The server would not do something. @param {any} msg */
+  function denied(msg) {
+    const soon = msg.status === 429 || msg.status === 503;
+    if (msg.about === 'op.push') {
+      pushAgain();
+    } else if (msg.about === 'op.sync') {
+      later('sync ' + msg.req_id, 1000, msg.req_id === 'mine' ? askMine : askKept);
+    } else if (msg.about === 'rtc.join') {
+      // (until it is let in nothing goes to the server from here, and `owed` says how much waits)
+      say(soon ? 'full' : 'unable');
+      if (soon) {
+        later('join', 5000, join);
+      }
+    }
+  }
+
+  /** What was heard of a call that there will be no use for. @param {string} peer */
+  function forget(peer) {
+    heard.delete('offer ' + peer);
+    heard.delete('answer ' + peer);
   }
 
   function serverGone() {
     joined = false;
     pushing = '';
-    asking = false;
+    asking = null;
+    never('join');
     outbox.clear();
     run({ type: 'server.down' });
     say('down');
@@ -844,7 +932,8 @@ function create(opts) {
           stillThere(peer);
         }
       } else {
-        // (one that was being called when the server went may have given up: begin again)
+        // (a call that failed waits longer each time, in `lost`: now there is reason to try at once)
+        fails.delete(peer);
         run({ type: 'peer.left', peer });
       }
     }
@@ -856,6 +945,7 @@ function create(opts) {
     });
     run({ type: 'server.up' });
     askKept();
+    tellLack();
     say('joined');
   }
 
@@ -864,9 +954,9 @@ function create(opts) {
     if (!joined) {
       return;
     }
-    const ask = [...kept].filter(([, k]) => !k).map(([id]) => id);
-    for (let i = 0; i < ask.length; i += 200) {
-      opts.send({ type: 'op.sync', req_id: 'theirs', ids: ask.slice(i, i + 200) });
+    const ask = [...unkept];
+    for (let i = 0; i < ask.length; i += ASK_AT_ONCE) {
+      opts.send({ type: 'op.sync', req_id: 'theirs', ids: ask.slice(i, i + ASK_AT_ONCE) });
     }
   }
 
@@ -878,6 +968,7 @@ function create(opts) {
       return;
     }
     outOfSight.delete(peer);
+    forget(peer);
     run({ type: 'peer.left', peer });
     say('left');
   }
@@ -902,7 +993,7 @@ function create(opts) {
             left(peer, 'revoked');
           }
         }
-        opts.send({ type: 'rtc.join', room_id: room, peer: me, key: myKey });
+        join();
       }).catch(err => { console.warn('peer-link:', err); say('unable'); });
       return;
     }
@@ -925,9 +1016,6 @@ function create(opts) {
     } else if (type === 'rtc.left') {
       left(msg.peer, msg.reason);
     } else if (type === 'rtc.offer' || type === 'rtc.answer') {
-      if (!keys.has(msg.from)) {
-        return;
-      }
       const kind = type.slice(4) + ' ' + msg.from;
       const m = heard.get(kind) || new Map();
       heard.set(kind, m);
@@ -944,30 +1032,37 @@ function create(opts) {
         candidate: { epoch: msg.epoch, offerer: msg.offerer, candidate: msg.candidate },
       });
     } else if (type === 'op.ack') {
-      kept.set(msg.id, true);
+      unkept.delete(msg.id);
       pushed(msg.id, { type: 'server.ack', id: msg.id });
       changed = true;
       later('tell', 0, tell);
     } else if (type === 'op.nack') {
       if (msg.retryable) {
-        pushing = '';
-        later('push', 1000, push);
+        pushAgain();
       } else {
         pushed(msg.id, { type: 'server.nack', id: msg.id, reason: msg.reason });
       }
     } else if (type === 'op.have') {
       for (const id of msg.ids) {
-        kept.set(id, true);
+        unkept.delete(id);
       }
-      if (msg.req_id === 'mine') {
-        run({ type: 'server.have', ids: msg.ids });
-        asking = false;
-        push();
+      if (msg.req_id === 'mine' && asking) {
+        const { left: rest, have } = asking;
+        asking = { left: rest.slice(ASK_AT_ONCE), have: have.concat(msg.ids) };
+        if (asking.left.length) {
+          askMine();
+        } else {
+          const { have: ids } = asking;
+          asking = null;
+          run({ type: 'server.have', ids });
+        }
       }
       changed = true;
       later('tell', 0, tell);
     } else if (type === 'op.from') {
-      take(msg.op, msg.from, 'server.msg', null);
+      take(msg.op, msg.from, 'server.msg');
+    } else if (type === 'error') {
+      denied(msg);
     } else if (type === 'people' && msg.data && msg.data.action === 'leave') {
       // (someone who may no longer be here is cut off by each of the others too)
       for (const peer of [...lines.keys()]) {
@@ -991,31 +1086,38 @@ function create(opts) {
       members: s ? s.members : [],
       open,
       owed: s ? s.pendingServer.length : 0,
+      // (closing now loses nothing: what the server does not have is written down here)
+      saved: !unsaved && !saveNext && !saving,
     };
   }
 
-  /** Make a change here: it is on this page at once. Returns its id, or '' when it may not be made. */
+  /**
+   * Make a change here: it is on this page at once. Returns its id; or '' when it was not made, and then
+   * `refused` was told why and has the text.
+   */
   function write(/** @type {Change} */ c) {
+    const no = (/** @type {string} */ reason) => { refuse(undefined, reason, c); return ''; };
     if (!machine || closed) {
-      return '';
+      return no('not-ready');
     }
     const text = c.text === undefined ? undefined : String(c.text);
     if ((c.kind === 'create' || c.kind === 'edit') && !(text || '').trim()) {
-      return '';
+      return no('empty');
     }
     if (text !== undefined
       && (bytesOf(text) > MAX_TEXT_BYTES || bytesOf(JSON.stringify(text)) > MAX_PUSH_BYTES - 4096)) {
-      throw new Error('too long for one note');
+      return no('text-too-large');
     }
     const { kind, target, place } = c;
+    about = c;
     const fx = run({ type: 'op.local', room, at: Date.now(), kind, target, place, text });
+    about = null;
     const ack = fx.find((/** @type {any} */ f) => f.type === 'op.ack');
     if (!ack) {
-      return '';
+      return fx.some((/** @type {any} */ f) => f.type === 'op.rejected') ? '' : no('nothing-there');
     }
-    if (!kept.has(ack.id)) {
-      kept.set(ack.id, false);
-    }
+    unkept.add(ack.id);
+    seen.set(ack.id, P.hashOp(ack.op));
     return ack.id;
   }
 
@@ -1025,8 +1127,13 @@ function create(opts) {
       return [];
     }
     const wait = new Set();
-    for (const op of machine.snapshot().ops) {
-      if (!kept.get(op.id)) {
+    const not = new Set();
+    const { ops, serverRejected } = machine.snapshot();
+    const no = new Set(serverRejected);
+    for (const op of ops) {
+      if (no.has(op.id)) {
+        not.add(op.target);
+      } else if (unkept.has(op.id)) {
         wait.add(op.target);
       }
     }
@@ -1040,7 +1147,9 @@ function create(opts) {
       text: v.text || '',
       resolved: !!v.resolved,
       deleted: !!v.deleted,
-      kept: !wait.has(v.id),
+      kept: !wait.has(v.id) && !not.has(v.id),
+      // (the server did not take some change of this page's to it: what the server says of it is what holds)
+      refused: not.has(v.id),
     }));
   }
 
@@ -1096,7 +1205,7 @@ function create(opts) {
   return handle;
 }
 
-const api = { create, peerName, whoOf, authorOf, browserStore, wholeOp };
+const api = { create, peerName, whoOf, authorOf, browserStore };
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;
 }
