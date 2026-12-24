@@ -115,4 +115,4 @@ function menu(at, items, o = {}) {
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
 root.S88Plain = { h, icon, ICONS, valued, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
-})(window);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

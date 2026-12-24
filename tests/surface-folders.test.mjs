@@ -2,6 +2,7 @@
 // a sound stands with the others made the same way, and nothing laid out touches another or leaves its folder.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import '../ui/lib/surface/layout.js';
 import '../ui/surface-folders.js';
 const F = globalThis.S88SurfaceFolders, json = f => JSON.parse(readFileSync(new URL('../ui/' + f, import.meta.url)));
 const patches = json('presets/patches.json'), byName = new Map(patches.map(p => [p.name, p.patch])), genres = json('genres.json').genres;

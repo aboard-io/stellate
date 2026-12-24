@@ -59,25 +59,10 @@ function tree(shelves, { patchOf = () => null } = {}) {
   return made.filter(m => m.items.length).map(m => finish(m, null, m.id));
 }
 
-// ---- where they go
-/** LIST ({weight}) in a box, in order, along rows: of all the ways to break it, the one that leaves its things squarest. aim: how wide a good one is for its height */
-function strips(list, x, y, w, h, aim = 1.5) {
-  const all = list.reduce((a, q) => a + q.weight, 0), k = w * h / all, n = list.length, best = [[0, 0]];
-  for (let to = 1; to <= n; ++to) { best[to] = [Infinity, 0]; let sum = 0; for (let from = to - 1; from >= 0; --from) { sum += list[from].weight * k; const rh = sum / w; let bad = best[from][0]; for (let i = from; i < to; ++i) { const r = list[i].weight * k / rh / rh / aim; bad += Math.max(r, 1 / r) ** 2; } if (bad < best[to][0]) best[to] = [bad, from]; } }
-  const rows = [], out = []; for (let to = n; to > 0; to = best[to][1]) rows.unshift(list.slice(best[to][1], to)); let top = y;
-  for (const row of rows) { const rh = row.reduce((a, q) => a + q.weight * k, 0) / w; let at = x; for (const q of row) { const qw = q.weight * k / rh; out.push([q, at, top, qw, rh]); at += qw; } top += rh; }
-  return out;
-}
-/** N things in a box, as large as they can be: [columns, rows]. aim: their shape */
-function grid(n, w, h, aim) { let best = [1, n], most = 0; for (let c = 1; c <= n; ++c) { const r = Math.ceil(n / c), size = Math.min(w / c, h / r * aim); if (size > most * 1.0001) { most = size; best = [c, r]; } } return best; }
-function lay(node, x, y, w, h, { shape = () => 2.3, folders = [], tiles = [] } = {}) {
-  const put = (n, up, x, y, w, h) => {
-    const head = Math.min(h * 0.17, w * 0.16, 330), pad = Math.min(w, h) * 0.03, me = { node: n, up, x, y, w, h, head }; folders.push(me); const ix = x + pad, iy = y + head, iw = w - 2 * pad, ih = h - head - pad;
-    if (n.kids) { const gap = Math.min(iw, ih) * 0.02; for (const [k, a, b, c, d] of strips(n.kids, ix - gap / 2, iy - gap / 2, iw + gap, ih + gap)) put(k, me, a + gap / 2, b + gap / 2, c - gap, d - gap); return; }
-    const aim = shape(n.shelf), [cols, rows] = grid(n.items.length, iw, ih, aim), cw = iw / cols, ch = ih / rows, gap = Math.min(cw, ch) * 0.07, tw = Math.min(cw - gap, (ch - gap) * aim * 1.25), th = Math.min(ch - gap, tw / aim * 1.25);
-    n.items.forEach((e, j) => tiles.push({ e, up: me, x: ix + (j % cols) * cw + gap / 2, y: iy + Math.floor(j / cols) * ch + gap / 2, w: tw, h: th }));
-  };
-  put(node, null, x, y, w, h); return { folders, tiles };
-}
+// ---- where they go (delegates to the standalone ui/lib/surface/layout.js packer)
+const Layout = root.S88SurfaceLayout;
+const strips = (list, x, y, w, h, aim = 1.5) => Layout.packStrips(list, x, y, w, h, aim);
+const grid = (n, w, h, aim) => Layout.grid(n, w, h, aim);
+const lay = (node, x, y, w, h, opts = {}) => Layout.packFolder(node, x, y, w, h, opts);
 root.S88SurfaceFolders = { musicOf, tree, lay, strips, grid, divide, howMade, HUE, MOST };
 })(typeof window === 'undefined' ? globalThis : window);

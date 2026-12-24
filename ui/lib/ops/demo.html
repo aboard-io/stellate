@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ops Store — Undo &amp; dragId Coalescing</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e7e7; color: #1c1e21; font: 500 14px/1.4 "Avenir Next", system-ui, sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 18px 40px; display: grid; gap: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-bottom: 1px solid rgba(28,30,33,0.14); padding-bottom: 10px; }
+  header a { color: #3566bf; text-decoration: none; font-weight: 600; font-size: 13px; }
+  header h1 { margin: 0; font-size: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: #fbfbfa; border: 1px solid rgba(28,30,33,0.14); border-radius: 14px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #555a60; }
+  button { padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(28,30,33,0.2); background: #fff; font: 600 13px/1 inherit; cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input[type=range] { width: 100%; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  pre { margin: 0; padding: 12px; border-radius: 10px; background: #eef1f1; font: 12px/1.45 ui-monospace, Menlo, monospace; overflow: auto; }
+  ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 13px; }
+  .err { color: #b8292f; font-size: 12px; min-height: 18px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../index.html">&larr; Libraries</a>
+    <h1>Ops Document Store</h1>
+    <div style="margin-left:auto;display:flex;gap:8px">
+      <button id="undo" type="button" disabled>Undo</button>
+      <button id="redo" type="button" disabled>Redo</button>
+    </div>
+  </header>
+  <div class="grid">
+    <section class="card">
+      <h2>Drag-Coalesced Edit (dragId)</h2>
+      <label style="display:grid;gap:6px;font-weight:600">
+        Tempo: <span id="bpm-val">120 BPM</span>
+        <input id="bpm" type="range" min="60" max="200" value="120">
+      </label>
+      <div class="row">
+        <button id="add-track" type="button">+ Add Track</button>
+        <button id="move-track" type="button">Rotate Tracks</button>
+        <button id="bad-edit" type="button">Test Validation</button>
+      </div>
+      <div class="err" id="err"></div>
+      <h2 style="margin-top:14px">Undo Stack</h2>
+      <ol id="past"></ol>
+    </section>
+    <section class="card">
+      <h2>Live Document Snapshot</h2>
+      <pre id="doc"></pre>
+    </section>
+  </div>
+</div>
+<script type="module">
+import { createDocumentStore, set, insert, move } from './index.mjs';
+
+const store = createDocumentStore(
+  { title: 'Sketch 01', bpm: 120, tracks: ['Kick', 'Bass', 'Chords'] },
+  {
+    validate: doc => {
+      if (doc.bpm < 60 || doc.bpm > 200) return 'BPM must stay between 60 and 200.';
+    },
+  },
+);
+
+const bpmInput = document.getElementById('bpm');
+const bpmVal = document.getElementById('bpm-val');
+const undoBtn = document.getElementById('undo');
+const redoBtn = document.getElementById('redo');
+const docEl = document.getElementById('doc');
+const pastEl = document.getElementById('past');
+const errEl = document.getElementById('err');
+
+let dragSeq = 0;
+let activeDrag = null;
+const startDrag = () => { activeDrag = 'bpm-' + (++dragSeq); };
+const endDrag = () => { activeDrag = null; };
+bpmInput.addEventListener('pointerdown', startDrag);
+bpmInput.addEventListener('pointerup', endDrag);
+bpmInput.addEventListener('change', endDrag);
+bpmInput.addEventListener('input', () => {
+  errEl.textContent = '';
+  store.dispatch(set(['bpm'], Number(bpmInput.value)), {
+    label: `Tempo → ${bpmInput.value} BPM`,
+    dragId: activeDrag || 'bpm-kb',
+  });
+});
+
+const names = ['Lead', 'Pad', 'Perc', 'Vocal', 'Texture', 'Arp'];
+document.getElementById('add-track').addEventListener('click', () => {
+  errEl.textContent = '';
+  const cur = store.get().tracks;
+  const name = names[cur.length % names.length];
+  store.dispatch(insert(['tracks'], cur.length, name), { label: `Add ${name}` });
+});
+document.getElementById('move-track').addEventListener('click', () => {
+  errEl.textContent = '';
+  const len = store.get().tracks.length;
+  if (len > 1) store.dispatch(move(['tracks'], 0, 1, len - 1), { label: 'Rotate tracks' });
+});
+document.getElementById('bad-edit').addEventListener('click', () => {
+  try {
+    store.dispatch(set(['bpm'], 999), { label: 'Invalid tempo' });
+  } catch (e) {
+    errEl.textContent = 'Rejected: ' + e.message;
+  }
+});
+undoBtn.addEventListener('click', () => store.undo());
+redoBtn.addEventListener('click', () => store.redo());
+
+function render() {
+  const doc = store.get();
+  bpmInput.value = String(doc.bpm);
+  bpmVal.textContent = `${doc.bpm} BPM`;
+  docEl.textContent = JSON.stringify(doc, null, 2);
+  undoBtn.disabled = !store.canUndo();
+  redoBtn.disabled = !store.canRedo();
+  const { past } = store.history();
+  pastEl.innerHTML = past.length
+    ? past.slice().reverse().map(e => `<li>${e.label} <small style="color:#555a60">(${e.opCount} op${e.opCount === 1 ? '' : 's'})</small></li>`).join('')
+    : '<li style="color:#555a60">No edits yet</li>';
+}
+store.subscribe(render);
+render();
+window.__opsStore = store;
+</script>
+</body>
+</html>

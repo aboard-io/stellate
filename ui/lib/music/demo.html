@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Theory — Interactive Lab</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e7e7; color: #1c1e21; font: 500 14px/1.4 "Avenir Next", system-ui, sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 18px 40px; display: grid; gap: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-bottom: 1px solid rgba(28,30,33,0.14); padding-bottom: 10px; }
+  header a { color: #3566bf; text-decoration: none; font-weight: 600; font-size: 13px; }
+  header h1 { margin: 0; font-size: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: #fbfbfa; border: 1px solid rgba(28,30,33,0.14); border-radius: 14px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #555a60; }
+  select, input[type=number] { padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(28,30,33,0.2); background: #fff; font: inherit; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .steps { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; margin: 10px 0; }
+  .steps i { aspect-ratio: 1; border-radius: 4px; background: #d6dada; display: block; }
+  .steps i.on { background: #3566bf; }
+  .steps i.beat { box-shadow: inset 0 -2px 0 rgba(28,30,33,0.28); }
+  pre { margin: 0; padding: 10px 12px; border-radius: 10px; background: #eef1f1; font: 12px/1.45 ui-monospace, Menlo, monospace; overflow: auto; }
+  .auto-grid { display: grid; gap: 2px; margin-top: 8px; }
+  .auto-row { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+  .auto-row i { height: 11px; border-radius: 2px; background: #e6e9e9; }
+  .auto-row i.on { background: #7a3fa0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../index.html">&larr; Libraries</a>
+    <h1>Music Theory &amp; Pattern Lab</h1>
+  </header>
+  <div class="grid">
+    <section class="card">
+      <h2>Chord Spelling &amp; Diatonic Degrees</h2>
+      <div class="row">
+        <select id="root" aria-label="Root note"></select>
+        <select id="qual" aria-label="Chord quality"></select>
+      </div>
+      <pre id="chord-out"></pre>
+    </section>
+    <section class="card">
+      <h2>Euclidean Rhythm Generator</h2>
+      <div class="row">
+        <label>Steps <input id="steps" type="number" min="4" max="32" value="16" style="width:62px"></label>
+        <label>Pulses <input id="pulses" type="number" min="1" max="16" value="5" style="width:62px"></label>
+      </div>
+      <div class="steps" id="rhythm-grid"></div>
+      <pre id="rhythm-out"></pre>
+    </section>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>Counterpoint Check (Species 1)</h2>
+      <pre id="cp-out"></pre>
+    </section>
+    <section class="card">
+      <h2>Cellular Automata</h2>
+      <div class="row">
+        <select id="rule" aria-label="Automata rule"></select>
+      </div>
+      <div class="auto-grid" id="auto-grid"></div>
+    </section>
+  </div>
+</div>
+<script type="module">
+import { Chords, Rhythm, Counterpoint, Automata, Phrase } from './index.mjs';
+
+const rootSel = document.getElementById('root');
+const qualSel = document.getElementById('qual');
+Chords.ROOTS.forEach((n, i) => rootSel.add(new Option(n, String(i))));
+Chords.QUALS.forEach(q => qualSel.add(new Option(`${q} (${Chords.qualityName(q)})`, q)));
+qualSel.value = 'MAJ7';
+
+function renderChord() {
+  const r = Number(rootSel.value);
+  const q = qualSel.value;
+  const iv = Chords.intervals(q);
+  const pcs = iv.map(x => Chords.ROOTS[(r + x) % 12]);
+  const dia = Chords.DEGREES.map(deg => `${deg}:${Chords.diatonic(deg, { key: r, scale: 'MAJOR' })}`).join('  ');
+  document.getElementById('chord-out').textContent =
+    `Chord:     ${Chords.ROOTS[r]} ${Chords.qualityName(q)}\n` +
+    `Intervals: [${iv.join(', ')}]\n` +
+    `Notes:     ${pcs.join('  ')}\n` +
+    `Diatonic:  ${dia}`;
+}
+rootSel.addEventListener('change', renderChord);
+qualSel.addEventListener('change', renderChord);
+renderChord();
+
+const stepsIn = document.getElementById('steps');
+const pulsesIn = document.getElementById('pulses');
+function renderRhythm() {
+  const n = Math.max(4, Math.min(32, Number(stepsIn.value) || 16));
+  const k = Math.max(1, Math.min(n, Number(pulsesIn.value) || 5));
+  const hits = Rhythm.euclid(n, k);
+  const on = new Set(hits);
+  const grid = document.getElementById('rhythm-grid');
+  grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+  grid.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${on.has(i) ? 'on ' : ''}${i % 4 === 0 ? 'beat' : ''}"></i>`).join('');
+  document.getElementById('rhythm-out').textContent =
+    `euclid(${n}, ${k}) hits = [${hits.join(', ')}]\n` +
+    `metric(${n}) rank[0..7] = [${Rhythm.metric(n).slice(0, 8).join(', ')}]`;
+}
+stepsIn.addEventListener('input', renderRhythm);
+pulsesIn.addEventListener('input', renderRhythm);
+renderRhythm();
+
+const cantus = [60, 62, 64, 65, 67, 65, 64, 62, 60].map((n, i) => ({ s: i * 16, n, l: 16 }));
+const line = [67, 69, 71, 72, 74, 72, 71, 67, 72].map((n, i) => ({ s: i * 16, n, l: 16 }));
+const cp = Counterpoint.check(cantus, line, { species: 1, key: 0, scale: 'MAJOR' });
+document.getElementById('cp-out').textContent =
+  `Cantus: ${cantus.map(x => Phrase.name(x.n, 0, 'MAJOR')).join(' ')}\n` +
+  `Line:   ${line.map(x => Phrase.name(x.n, 0, 'MAJOR')).join(' ')}\n` +
+  `Marks:  ${cp.marks ? cp.marks.length : 0} rule findings\n` +
+  (cp.marks || []).slice(0, 4).map(m => `- ${m.text || m.rule}`).join('\n');
+
+const ruleSel = document.getElementById('rule');
+['W30', 'W90', 'W110', 'W184'].forEach(r => ruleSel.add(new Option(`${r} — ${Automata.nameOf(r)}`, r)));
+function renderAuto() {
+  const g = Automata.begin({ rule: ruleSel.value, rows: 8, cols: 16, seed: 42 });
+  const frame = g.frame(0);
+  const el = document.getElementById('auto-grid');
+  const rows = [];
+  for (let y = 0; y < 8; y++) {
+    const cells = [];
+    for (let x = 0; x < 16; x++) cells.push(`<i class="${frame.cells && frame.cells[y * 16 + x] ? 'on' : ''}"></i>`);
+    rows.push(`<div class="auto-row">${cells.join('')}</div>`);
+  }
+  el.innerHTML = rows.join('');
+}
+ruleSel.addEventListener('change', renderAuto);
+renderAuto();
+</script>
+</body>
+</html>

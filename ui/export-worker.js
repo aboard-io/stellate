@@ -3,7 +3,7 @@
 // SMART MIX listens here too: {roms, smart: {song, media, samples, opts}} -> {done: {ops, report}}
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
-importScripts('s88engine.js?v=87', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js');
+importScripts('s88engine.js?v=88', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js');
 let stop = false;
 self.onmessage = async e => {
   const d = e.data || {};

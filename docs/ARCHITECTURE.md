@@ -97,6 +97,10 @@ Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads 
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
 
+## Standalone libraries & catalogs
+
+Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Candidate third-party replacements for custom infrastructure are tracked in [THIRD-PARTY-AUDIT.md](THIRD-PARTY-AUDIT.md).
+
 ## What to run after a change
 
 | You changed | Run |
@@ -197,8 +201,18 @@ The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `np
 
 ## Libraries from elsewhere
 
-- [Tonal](https://github.com/tonaljs/tonal) gives the names of intervals, through [a generator](../tools/spl_intervals.mjs). The SPL it writes is checked in and runs without npm.
+- [Tonal](https://github.com/tonaljs/tonal) gives the names of intervals through [a generator](../tools/spl_intervals.mjs) (the SPL it writes is checked in and runs without npm).
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) ([mp4-muxer.js](../ui/vendor/mp4-muxer.js)) writes MP4 films for [encoder.js](../ui/os/host/encoder.js), which fetches it when the first is made.
+- [marked](https://github.com/markedjs/marked) ([marked.js](../ui/vendor/marked.js)) reads the manual's Markdown for [chapter.js](../ui/chapter.js), which fetches it with the first chapter.
+- [abc2svg](../ui/vendor/abc2svg-1.js) and its paired font [abc2svg.ttf](../ui/vendor/abc2svg.ttf) engrave notation on demand in `ui/room-score.js` / `ui/os/music/abc.js`.
 - The [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) reads Scala scales and keyboard maps. [Scala.cpp](../src/stellate88/Scala.cpp) is the adapter, used by the native build and the browser.
+- [PocketFFT](https://github.com/mreineck/pocketfft) (`third_party/pocketfft/`, BSD-3-Clause, pinned C99 branch `81d171a6d5562e3aaa2c73489b70f564c633ff81`) does the engine's Fourier transforms by way of [S88Fft.h](../src/stellate88/S88Fft.h). The frame instructions of a rack keep their own, in [MicroFrame.cpp](../src/stellate88/MicroFrame.cpp), because the page computes the same bits.
+- [dr_libs](https://github.com/mackron/dr_libs) (`third_party/dr_libs/`, MIT-0 / Public Domain, pinned `dfbebc36e7a17a0f9511798c1bd77d96f0e74413`) decodes WAV, FLAC and MP3 in memory inside [Audio.cpp](../src/stellate88/Audio.cpp) with `DR_*_NO_STDIO`.
+- [yyjson](https://github.com/ibireme/yyjson) (`third_party/yyjson/`, MIT, pinned `a20d571a4f209db1be4d6028774cf29ab57d9e34`) reads and writes JSON in [Json.cpp](../src/stellate88/Json.cpp), which makes good a broken character in a name first, so a song always opens again.
+- [CLAP headers](https://github.com/free-audio/clap) v1.2.11 (`third_party/clap/`, MIT, pinned `e0657772aac32bb40ab383d9bc2e342ee77aab6a`) are exposed via the `s88_clap_headers` CMake interface target.
+- Optional native `S88_USE_ESPEAK_NG` (`OFF` by default) links a system `espeak-ng` via `pkg-config` inside [Words.cpp](../src/stellate88/Words.cpp) with automatic fallback to the built-in CMU dictionary and NRL rules when off or under WebAssembly.
+
+All vendored web bundles live under [ui/vendor](../ui/vendor/README.md) with pinned versions, licenses in `ui/vendor/licenses/`, and update steps. They load offline with no CDN and no build step.
 
 Before adding one, write down its version, its license and how it will be updated. It has to work offline.
 

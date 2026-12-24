@@ -17,16 +17,24 @@ set(S88_LTO_FLAGS $<$<BOOL:${S88_LTO}>:juce::juce_recommended_lto_flags>)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# Composable JUCE-free static libraries (downstream projects can link s88_dsp_core, s88_micro, s88_vse, or all of s88_engine)
+set(S88_DSP_CORE_SOURCES
+  src/stellate88/Json.cpp src/stellate88/Eq.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp
+  src/stellate88/Bbd.cpp src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
+  src/stellate88/Glottis.cpp src/stellate88/FmVoice.cpp)
+set(S88_MICRO_SOURCES
+  src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp)
+
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
-  src/stellate88/Json.cpp src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
+  src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Studio.cpp
-  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
+  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
-  src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
-  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
+  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
+  src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
+  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
@@ -68,6 +76,29 @@ if(NOT MSVC)
   target_compile_options(s88_musl_math PRIVATE -std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF
     -include ${CMAKE_SOURCE_DIR}/third_party/musl-math/s88m_prefix.h -w)
 endif()
+
+# Vendored third-party C/C++ libraries (all offline in third_party/)
+add_library(s88_pocketfft STATIC ${CMAKE_SOURCE_DIR}/third_party/pocketfft/pocketfft.c)
+target_include_directories(s88_pocketfft PUBLIC ${CMAKE_SOURCE_DIR}/third_party/pocketfft)
+if(MSVC)
+  target_compile_options(s88_pocketfft PRIVATE /w)
+else()
+  target_compile_options(s88_pocketfft PRIVATE -std=c99 -O2 -ffp-contract=off -w)
+endif()
+
+add_library(s88_yyjson STATIC ${CMAKE_SOURCE_DIR}/third_party/yyjson/yyjson.c)
+target_include_directories(s88_yyjson PUBLIC ${CMAKE_SOURCE_DIR}/third_party/yyjson)
+target_compile_definitions(s88_yyjson PRIVATE YYJSON_DISABLE_FILE=1 YYJSON_DISABLE_INCR_READER=1 YYJSON_DISABLE_UTILS=1 YYJSON_DISABLE_NON_STANDARD=1) # (only the reader and the writer)
+if(MSVC)
+  target_compile_options(s88_yyjson PRIVATE /w)
+else()
+  target_compile_options(s88_yyjson PRIVATE -std=c99 -O2 -w)
+endif()
+
+add_library(s88_clap_headers INTERFACE)
+target_include_directories(s88_clap_headers INTERFACE ${CMAKE_SOURCE_DIR}/third_party/clap/include)
+
+option(S88_USE_ESPEAK_NG "Enable optional system eSpeak NG phonemizer for native builds" OFF)
 # S88_FUZZ: only the engine, sanitized, with its libFuzzer targets and tests (tests/fuzz/fuzz.cmake); nothing else
 option(S88_FUZZ "Build the STELLATE 88 engine with ASan+UBSan and libFuzzer targets (a clang with libFuzzer)" OFF)
 if(S88_FUZZ)
@@ -164,12 +195,29 @@ enable_testing()
 # =============================================================================
 # The engine is plain C++17 with no JUCE, so it can run headless (and in WebAssembly).
 find_package(Threads REQUIRED)
+# Composable sub-libraries (s88_dsp_core, s88_micro) expose standalone DSP primitives and the DSP-88 VM without Engine.h/Model.h.
+add_library(s88_dsp_core STATIC ${S88_DSP_CORE_SOURCES})
+target_include_directories(s88_dsp_core PUBLIC ${CMAKE_SOURCE_DIR}/src/stellate88)
+target_link_libraries(s88_dsp_core PUBLIC s88_musl_math s88_pocketfft s88_yyjson)
+target_compile_features(s88_dsp_core PUBLIC cxx_std_17)
+
+add_library(s88_micro STATIC ${S88_MICRO_SOURCES})
+target_include_directories(s88_micro PUBLIC ${CMAKE_SOURCE_DIR}/src/stellate88)
+target_link_libraries(s88_micro PUBLIC s88_dsp_core s88_musl_math)
+target_compile_features(s88_micro PUBLIC cxx_std_17)
+
 add_library(s88_engine STATIC ${S88_ENGINE_SOURCES})
-target_link_libraries(s88_engine PUBLIC s88_musl_math Threads::Threads)
+target_link_libraries(s88_engine PUBLIC s88_micro s88_dsp_core s88_musl_math Threads::Threads s88_pocketfft s88_yyjson)
 target_compile_features(s88_engine PUBLIC cxx_std_17)
 if(MSVC)
+  target_compile_options(s88_dsp_core PRIVATE /W4)
+  target_compile_options(s88_micro PRIVATE /W4)
   target_compile_options(s88_engine PRIVATE /W4)
 else()
+  target_compile_options(s88_dsp_core PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  target_compile_options(s88_micro PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  target_compile_options(s88_dsp_core PUBLIC -ffp-contract=off)
+  target_compile_options(s88_micro PUBLIC -ffp-contract=off)
   target_compile_options(s88_engine PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
   # (x86-64 without AVX: the four-voice lanes' double and mask vectors are 256 bits wide and pass in memory, between the
   # engine's own functions only; the compiler's note on that ABI is not a fault)
@@ -762,6 +810,8 @@ add_test(NAME s88dac COMMAND s88dac WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # The VSE-88, the video chip (spec section 43): its own library, never linked by the audio engine. The test: blends, the
 # envelope, KEY-OVER, the budget dropping the frame rate (not the frame), determinism and a frame checksum as a golden
 add_library(vse88 STATIC src/vse88/Vse88.cpp src/vse88/Wipes.cpp src/vse88/Type.cpp src/vse88/Pix.cpp src/vse88/Motion.cpp)
+add_library(s88_vse ALIAS vse88)
+target_include_directories(vse88 PUBLIC ${CMAKE_SOURCE_DIR}/src/vse88)
 target_compile_features(vse88 PUBLIC cxx_std_17)
 if(MSVC)
   target_compile_options(vse88 PRIVATE /W4)
@@ -793,16 +843,16 @@ add_test(NAME port COMMAND porttest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # resonators, the jet, more parts (PortNet.h, PortFast.h); the instrument graph (Instrument.h) and its renderer
 add_executable(portnettest tests/portnet.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(portnettest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
-target_link_libraries(portnettest PRIVATE s88_musl_math)
+target_link_libraries(portnettest PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 add_test(NAME portnet COMMAND portnettest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(instrumenttest tests/instrument.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(instrumenttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
-target_link_libraries(instrumenttest PRIVATE s88_musl_math)
+target_link_libraries(instrumenttest PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 add_test(NAME instrument COMMAND instrumenttest ui/spl/instruments WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 # instruments written with the "parts" words (docs/INSTRUMENT.md 12): tune, velocity, every corner of their knobs
 add_executable(s88parts tests/parts.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(s88parts PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
-target_link_libraries(s88parts PRIVATE s88_musl_math)
+target_link_libraries(s88parts PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 add_test(NAME s88parts COMMAND s88parts WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 # THE TUNING PASS (docs/INSTRUMENT.md 11.3): a description's keys measured and its table kept (node tools/instrument_build.mjs runs it)
 add_executable(s88instrumenttune tools/instrument_tune.cpp)
@@ -811,11 +861,11 @@ target_link_libraries(s88instrumenttune PRIVATE s88_engine)
 # what a description does, note by note: pitch, level, brightness against loudness, decay, the attack's noise (docs/INSTRUMENT.md 12)
 add_executable(s88instrumentmeasure tools/instrument_measure.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(s88instrumentmeasure PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
-target_link_libraries(s88instrumentmeasure PRIVATE s88_musl_math)
+target_link_libraries(s88instrumentmeasure PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 # renders any description or exciter-resonator pairing to a WAV (build/s88portrender: its usage)
 add_executable(s88portrender tools/port_render.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
-target_link_libraries(s88portrender PRIVATE s88_musl_math)
+target_link_libraries(s88portrender PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 # THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched
 # (node tools/fit/fit.mjs drives it). The BRASS and WIND models compiled again with S88_FIT, so FITP reads the job's values
 add_executable(s88fit tools/fit/fit.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
@@ -869,10 +919,12 @@ target_link_libraries(circuit_ladder PRIVATE s88_engine)
 # Native West Distributor DSP unit test
 add_executable(s88_west_distributor tests/s88_west_distributor.cpp src/stellate88/Json.cpp)
 target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/stellate88)
+target_link_libraries(s88_west_distributor PRIVATE s88_yyjson)
 add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
 
 # Out-of-process plugin sandbox worker (built even with -DS88_PLUGINS=OFF) & native host test
 add_executable(s88-plugin-worker src/host/SandboxWorker.cpp src/host/ClapHost.cpp src/stellate88/Json.cpp)
+target_link_libraries(s88-plugin-worker PRIVATE s88_yyjson)
 target_compile_features(s88-plugin-worker PRIVATE cxx_std_17)
 target_link_libraries(s88-plugin-worker PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
 target_include_directories(s88-plugin-worker PRIVATE ${CMAKE_SOURCE_DIR}/src)
@@ -887,6 +939,11 @@ target_link_libraries(s88host PRIVATE s88_host s88_engine Threads::Threads)
 target_compile_definitions(s88host PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>")
 add_dependencies(s88host s88-plugin-worker)
 add_test(NAME s88host COMMAND s88host WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# Vendored third-party libraries verification suite
+add_executable(s88_third_party tests/s88_third_party.cpp)
+target_link_libraries(s88_third_party PRIVATE s88_engine s88_clap_headers)
+target_compile_definitions(s88_third_party PRIVATE S88_TEST_RT_ALLOC_GUARD)
+add_test(NAME s88_third_party COMMAND s88_third_party WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Self-contained individual Mac VST3/AU instrument plugins (plugins/)
 option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)

@@ -46,8 +46,8 @@ std::set<int> mediaOfSong(const Json& song);
 // a hash of its sound (tests, and the screen's check that undo returned it)
 uint32_t mediaHash(const Media& m);
 
-// ---- reading files: a WAV (PCM 8, 16, 24, 32 bit, float 32 or 64; WAVE_FORMAT_EXTENSIBLE) or an AIFF / AIFC (PCM, sowt,
-// fl32). Interleaved floats, its channels and rate; false if it is neither
+// ---- reading files: WAV (via dr_wav), FLAC (via dr_flac), MP3 (via dr_mp3), or AIFF / AIFC (PCM, sowt, fl32).
+// Interleaved floats, its channels and rate; false if none of them match.
 bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate);
 
 // ---- the editor: a region [from, to) of a take's frames, each op making a new take

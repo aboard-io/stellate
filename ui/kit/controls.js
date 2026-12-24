@@ -121,4 +121,4 @@ function modules(title, kids, map = {}) {
   return h('section', { class: 'pc-mods', role: 'group', 'aria-label': title || null }, title && h('h3', null, title), h('div', null, [...by].map(([n, l]) => set(n, l))));
 }
 root.S88Controls = { modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
-})(window);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

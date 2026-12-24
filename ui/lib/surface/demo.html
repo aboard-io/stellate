@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface: zooming and laying out</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #e4e7e7; font-family: "Avenir Next", system-ui, sans-serif; color: #1c1e21; }
+  header { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #fbfbfa; border-bottom: 1px solid rgba(28,30,33,0.14); box-sizing: border-box; font-size: 13px; }
+  header strong { font-size: 14px; }
+  header a { color: #3566bf; text-decoration: none; font-weight: 600; }
+  #view { position: fixed; inset: 48px 0 0 0; overflow: hidden; touch-action: none; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #world > * { position: absolute; box-sizing: border-box; }
+  .folder { border-radius: 14px; background: color-mix(in srgb, var(--c) 14%, #fff); }
+  .folder b { position: absolute; left: 18px; top: 10px; color: var(--c); }
+  .card { font: inherit; text-align: left; border: 1px solid rgba(28,30,33,0.16); border-radius: 10px; background: #fbfbfa; padding: 14px; color: inherit; cursor: pointer; overflow: hidden; font-size: 17px; }
+  .card:focus-visible { outline: 3px solid #3566bf; }
+</style>
+</head>
+<body>
+<header><a href="../index.html">&larr; Libraries</a><strong>Surface</strong><span>Press a card to fly to it, Escape to come back. Scroll or pinch to zoom.</span></header>
+<div id="view"><div id="world"></div></div>
+<script type="module">
+import { buildTree, packStrips, packFolder, holdRect, zoomAtPoint, flyTrajectory } from './index.mjs';
+
+const all = { x: 0, y: 0, w: 1900, h: 1180 };
+const groups = buildTree([
+  { id: 'camera', name: 'Camera', color: '#3566bf', items: ['holdRect', 'zoomAtPoint', 'flyTrajectory', 'isVisible', 'createWheelClassifier', 'fitScaledBox'].map(name => ({ id: name, name })) },
+  { id: 'layout', name: 'Layout', color: '#1d7a5f', items: ['packStrips', 'packFolder', 'buildTree', 'divide', 'grid'].map(name => ({ id: name, name })) },
+]);
+const el = document.getElementById('view'), world = document.getElementById('world');
+const size = () => ({ width: el.clientWidth, height: el.clientHeight });
+const put = (node, r) => { Object.assign(node.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); world.append(node); return node; };
+
+let view = null, flight = 0;
+const look = v => { view = v; world.style.transform = `translate(${-v.x * v.z}px, ${-v.y * v.z}px) scale(${v.z})`; };
+function fly(to) {
+  const id = ++flight, way = flyTrajectory(view, to, size(), { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches }), t0 = performance.now();
+  const step = now => { if (id !== flight) return; const t = way.durationMs ? Math.min(1, (now - t0) / way.durationMs) : 1; look(t < 1 ? way.sample(Math.max(0, t)) : to); if (t < 1) requestAnimationFrame(step); };
+  step(t0);
+}
+const home = () => holdRect(all, size(), { pad: 0.94 });
+
+for (const [node, x, y, w, h] of packStrips(groups, all.x, all.y, all.w, all.h, 1.45)) {
+  const { folders, tiles } = packFolder(node, x + 10, y + 10, w - 20, h - 20, { shape: () => 1.55, maxHeader: 60 });
+  for (const f of folders) { const d = put(document.createElement('div'), f); d.className = 'folder'; d.style.setProperty('--c', f.node.c); d.append(Object.assign(document.createElement('b'), { textContent: f.node.name })); }
+  for (const t of tiles) { const b = put(document.createElement('button'), t); b.className = 'card'; b.dataset.id = t.e.id; b.textContent = t.e.name; b.onclick = () => fly(holdRect(t, size(), { pad: 0.6 })); }
+}
+look(home());
+addEventListener('keydown', e => { if (e.key === 'Escape') fly(home()); });
+addEventListener('resize', () => { ++flight; look(home()); });
+el.addEventListener('wheel', e => { e.preventDefault(); ++flight; const r = el.getBoundingClientRect(); look(zoomAtPoint(view, Math.exp(-e.deltaY * 0.004), e.clientX - r.left, e.clientY - r.top, { minZoom: 0.1, maxZoom: 12 })); }, { passive: false });
+</script>
+</body>
+</html>

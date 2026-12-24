@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plain Controls — Live Playground</title>
+<link rel="stylesheet" href="./theme.css">
+<style>
+  body { margin: 0; min-height: 100vh; background: var(--pl-bg, #dcdfdf); color: var(--pl-ink, #1c1e21); }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 18px 40px; display: grid; gap: 18px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--pl-line); }
+  header a { color: #3566bf; text-decoration: none; font-weight: 600; font-size: 13px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .spacer { flex: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: var(--pl-surface); border: 1px solid var(--pl-line); border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(24,30,34,0.06); }
+  .card h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--pl-soft); }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+  .faders { display: flex; align-items: stretch; gap: 18px; height: 150px; }
+  .fader-col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .ic-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 9px; background: rgba(128,136,142,0.08); font-size: 10.5px; text-align: center; }
+  .log { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--pl-well); font: 12px/1.45 ui-monospace, Menlo, monospace; max-height: 150px; overflow: auto; }
+  .hues { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .hue { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--pl-line); }
+  .hue i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body class="pl">
+<div class="wrap" id="app"></div>
+<script type="module">
+import { h, defs, knob, slider, fader, choice, menu, control, HUES, Icons } from './index.mjs';
+
+const state = { cutoff: 1420, res: 38, drive: 24, gain: 78, pan: 0, mode: 'LP', dark: false, logs: [] };
+const logEl = h('pre', { class: 'log', id: 'drag-log' }, 'Move any knob, slider, or fader (or use Arrow keys / double-click to reset)…');
+function record(label, value, dragId) {
+  state[label.toLowerCase()] = value;
+  const line = `${label}: ${typeof value === 'number' ? Math.round(value * 100) / 100 : value}  [dragId=${dragId || 'step'}]`;
+  state.logs.unshift(line);
+  state.logs = state.logs.slice(0, 12);
+  logEl.textContent = state.logs.join('\n');
+}
+
+const themeBtn = h('button', {
+  type: 'button',
+  class: 'pl-b',
+  id: 'theme-toggle',
+  onclick: () => {
+    state.dark = !state.dark;
+    document.documentElement.dataset.theme = state.dark ? 'dark' : '';
+    themeBtn.textContent = state.dark ? 'Light Theme' : 'Dark Theme';
+  },
+}, 'Dark Theme');
+
+const menuBtn = h('button', {
+  type: 'button',
+  class: 'pl-b',
+  onclick: ev => menu(ev.currentTarget, [
+    { head: 'Filter Presets' },
+    { label: 'Warm Analog', note: '820 Hz', on: state.cutoff < 1000, go: () => record('Cutoff', 820, 'preset') },
+    { label: 'Open Studio', note: '4800 Hz', on: state.cutoff >= 1000, go: () => record('Cutoff', 4800, 'preset') },
+    '-',
+    { label: 'Reset Log', bad: true, go: () => { state.logs = []; logEl.textContent = 'Log cleared.'; } },
+  ], { label: 'Filter presets' }),
+}, 'Menu…');
+
+const modeGroup = h('div');
+function drawMode() {
+  modeGroup.replaceChildren(choice('Filter Mode', [['LP', 'Low'], ['BP', 'Band'], ['HP', 'High']], state.mode, v => {
+    state.mode = v;
+    record('Mode', v, 'choice');
+    drawMode();
+  }));
+}
+drawMode();
+
+const faderLevel = fader({ label: 'Main', value: 78, min: 0, max: 100, def: 78, color: HUES.level, set: (v, d) => record('Gain', v, d) });
+faderLevel.style.setProperty('--m', '0.62');
+const faderVerb = fader({ label: 'Space', value: 36, min: 0, max: 100, def: 36, color: HUES.space, set: (v, d) => record('Space', v, d) });
+faderVerb.style.setProperty('--m', '0.35');
+
+const semanticRow = h('div', { class: 'row' },
+  control({ key: 'cutoff', label: 'Cutoff', value: 64, min: 0, max: 100, def: 64, set: (v, d) => record('Cutoff', v, d) }),
+  control({ key: 'drive', label: 'Drive', value: 24, min: 0, max: 100, def: 0, set: (v, d) => record('Drive', v, d) }),
+  control({ key: 'rate', label: 'Rate', value: 52, min: 0, max: 100, def: 50, set: (v, d) => record('Rate', v, d) }),
+  control({ key: 'pitch', label: 'Pitch', value: 0, min: -12, max: 12, def: 0, mid: true, set: (v, d) => record('Pitch', v, d) }),
+);
+
+const sampleIcons = ['fx:ECHO', 'fx:HALL', 'fx:FILTER', 'fx:DRIVE', 'fx:COMPRESSOR', 'synth:PIANO', 'synth:OSC', 'synth:DRUM', 'pSong', 'pMix'];
+const iconGrid = h('div', { class: 'icons' }, sampleIcons.map(name => {
+  const box = h('div', { class: 'ic-tile' });
+  const pic = h('span', { html: Icons.svg(name, 22) });
+  box.append(pic, h('span', null, name.split(':').pop()));
+  return box;
+}));
+
+document.getElementById('app').append(
+  defs(),
+  h('header', null,
+    h('a', { href: '../index.html' }, '\u2190 Libraries'),
+    h('h1', null, 'Plain & Semantic Controls'),
+    h('span', { class: 'spacer' }),
+    menuBtn,
+    themeBtn,
+  ),
+  h('div', { class: 'grid' },
+    h('section', { class: 'card' },
+      h('h2', null, 'Knobs & Choices'),
+      h('div', { class: 'row' },
+        knob({ id: 'cutoff-knob', label: 'Cutoff', value: state.cutoff, min: 40, max: 12000, def: 1420, size: 'big', color: HUES.tone, format: v => `${Math.round(v)} Hz`, set: (v, d) => record('Cutoff', v, d) }),
+        knob({ label: 'Resonance', value: state.res, min: 0, max: 100, def: 38, color: HUES.grit, format: v => `${Math.round(v)}%`, set: (v, d) => record('Res', v, d) }),
+        knob({ label: 'Pan', value: state.pan, min: -100, max: 100, def: 0, mid: true, size: 'small', color: HUES.space, format: v => v === 0 ? 'C' : (v < 0 ? `L${Math.round(-v)}` : `R${Math.round(v)}`), set: (v, d) => record('Pan', v, d) }),
+      ),
+      h('div', { style: { marginTop: '14px' } }, modeGroup),
+    ),
+    h('section', { class: 'card' },
+      h('h2', null, 'Faders & Sliders'),
+      h('div', { class: 'faders' },
+        h('div', { class: 'fader-col' }, faderLevel, h('span', null, 'Main')),
+        h('div', { class: 'fader-col' }, faderVerb, h('span', null, 'Space')),
+        h('div', { style: { flex: '1', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '12px' } },
+          h('label', { style: { display: 'grid', gap: '4px', fontSize: '12px', fontWeight: '600' } }, 'Drive', slider({ label: 'Drive', value: 24, min: 0, max: 100, def: 0, color: HUES.grit, set: (v, d) => record('Drive', v, d) })),
+          h('label', { style: { display: 'grid', gap: '4px', fontSize: '12px', fontWeight: '600' } }, 'Stereo Width', slider({ label: 'Width', value: 70, min: 0, max: 100, def: 50, color: HUES.space, set: (v, d) => record('Width', v, d) })),
+        ),
+      ),
+    ),
+  ),
+  h('section', { class: 'card' },
+    h('h2', null, 'Semantic Parameter Hues (controls.js)'),
+    h('div', { class: 'hues' }, Object.entries(HUES).map(([k, c]) => h('span', { class: 'hue' }, h('i', { style: { background: c } }), k))),
+    semanticRow,
+  ),
+  h('div', { class: 'grid' },
+    h('section', { class: 'card' },
+      h('h2', null, `SVG Icon Library (${Icons.names().length} icons)`),
+      iconGrid,
+    ),
+    h('section', { class: 'card' },
+      h('h2', null, 'Gesture dragId Transaction Log'),
+      logEl,
+    ),
+  ),
+);
+</script>
+</body>
+</html>
