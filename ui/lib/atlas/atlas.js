@@ -6,13 +6,13 @@
 'use strict';
 const R = /** @type {any} */ (root), A = R.S88AtlasMath, REST = 180;
 /** @typedef {import('./index').View} View */
-/** @param {HTMLElement} el @param {{ source: import('./index').Source, traits?: (n: any) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, code?: Record<string, string>, top?: number, address?: boolean, plain?: boolean, layer?: string, moved?: (m: any) => void }} o */
+/** @param {HTMLElement} el @param {{ source: import('./index').Source, traits?: (n: any) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, code?: Record<string, string>, top?: number, address?: boolean, plain?: boolean, layer?: string, moved?: (m: any) => void, ground?: string }} o */
 function create(el, o) {
   const words = Object.assign({ close: 'Close', letGo: 'Let go to leave', map: 'Map' }, o.words), top = o.top || 0, still = matchMedia('(prefers-reduced-motion: reduce)');
   const cv = document.createElement('canvas'), box = document.createElement('div'), say = document.createElement('div'), hint = document.createElement('div');
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
   /** what is happening now, going cold @type {Map<string, number>} */ const heat = new Map();
-  const draw = R.S88AtlasGL.create(cv, { woke: () => wake(), plain: o.plain }), space = R.S88AtlasSpace.create(o.source, { changed: () => wake(), live: (/** @type {any} */ e) => { heat.set(e.id, Math.max(heat.get(e.id) || 0, A.clamp(e.heat, 0, 1))); wake(); } }), scene = R.S88AtlasScene.create({ space, measure: draw.measure, top, code: o.code, heat });
+  const draw = R.S88AtlasGL.create(cv, { woke: () => wake(), plain: o.plain }), space = R.S88AtlasSpace.create(o.source, { changed: () => wake(), live: (/** @type {any} */ e) => { heat.set(e.id, Math.max(heat.get(e.id) || 0, A.clamp(e.heat, 0, 1))); wake(); } }), scene = R.S88AtlasScene.create({ space, measure: draw.measure, top, code: o.code, heat, ground: o.ground });
   /** @type {View} */ let v = { x: 0, y: 0, z: 1 }; let size = { w: 1, h: 1 }, chosen = /** @type {string | null} */ (null), found = /** @type {Set<string> | null} */ (null), layer = o.layer || '', ready = false, asked = false, last = 0, frames = 0, shut = false, floor = 0.001;
   /** @type {{ f: any, t0: number, to: View, then?: () => void } | null} */ let way = null; /** @type {{ vx: number, vy: number, t0: number, x: number, y: number, z: number } | null} */ let slide = null;
   const stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
@@ -53,7 +53,7 @@ function create(el, o) {
     if (slide) { const c = A.coast(slide.vx, now - slide.t0), d = A.coast(slide.vy, now - slide.t0); v = { z: slide.z, x: slide.x - c.d / slide.z, y: slide.y - d.d / slide.z }; if (c.done && d.done) { slide = null; address(); } else more = true; }
     going(now); keep();
     for (const [id, x] of heat) { const n = x * Math.exp(-dt / 900); if (n < 0.02) heat.delete(id); else { heat.set(id, n); more = true; } }
-    if (!(L && !L.going && lock.state === 'locked')) { const s = scene.build(v, size, dt, { layer, chosen, found, still: still.matches, end: way ? way.to : null }); draw.draw(s.list, size.w, size.h); more = more || s.busy; stats.holes += ready && s.holes ? 1 : 0; stats.ops = s.list.length; }
+    if (!(L && !L.going && lock.state === 'locked')) { const s = scene.build(v, size, dt, { layer, chosen, found, still: still.matches, end: way ? way.to : null }); draw.draw(s.list, size.w, size.h, o.ground); more = more || s.busy; stats.holes += ready && s.holes ? 1 : 0; stats.ops = s.list.length; }
     if (!ready && space.peek(o.source.root)) { ready = true; floor = home().z * 0.6; if (!start) v = home(); else go(start.id, { ms: 0, lock: start.lock }); el.dispatchEvent(new CustomEvent('atlas-ready')); more = true; }
     ++frames; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift(); if (more) wake();
   }
