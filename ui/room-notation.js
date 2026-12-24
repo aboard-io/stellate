@@ -24,10 +24,10 @@ function pitch(step,bass=false) {
 }
 const notes = (steps,bass)=>steps.map(n=>pitch(n,bass));
 const durations = window.S88L10n.table(() => ([
-  ['8','4 beats',msg('notation-an-open-oval-without-a-stem'),msg('notation-a-whole-rest-hangs-below-the')],
-  ['4','2 beats',msg('notation-an-open-oval-with-a-stem'),msg('notation-a-half-rest-sits-on-the')],
-  ['2','1 beat',msg('notation-a-filled-oval-with-a-stem'),msg('notation-the-crooked-stroke-is-a-quarter')],
-  ['','½ beat',msg('notation-one-flag-makes-this-an-eighth'),msg('notation-one-hook-marks-an-eighth-rest')]
+  ['8',msg('count-beats', { count: 4 }),msg('notation-an-open-oval-without-a-stem'),msg('notation-a-whole-rest-hangs-below-the')],
+  ['4',msg('count-beats', { count: 2 }),msg('notation-an-open-oval-with-a-stem'),msg('notation-a-half-rest-sits-on-the')],
+  ['2',msg('count-beats', { count: 1 }),msg('notation-a-filled-oval-with-a-stem'),msg('notation-the-crooked-stroke-is-a-quarter')],
+  ['',msg('notation-half-a-beat'),msg('notation-one-flag-makes-this-an-eighth'),msg('notation-one-hook-marks-an-eighth-rest')]
 ]));
 const rhythm = rest=>durations.map(([len,answer,n,r],i)=>({
   abc:(rest?'z':'B')+len,answer,why:rest?r:n,desc:(rest?
@@ -57,7 +57,7 @@ const lessons = window.S88L10n.table(() => [
   {get title() { return msg('notation-beats-in-a-bar'); },link:12,
     get text() { return msg('notation-these-stacked-numbers-are-a-time'); },
     get ask() { return msg('notation-how-many-quarter-notes-fill-a'); },cards:[2,3,4,5].map(n=>({
-      meter:n+'/4',abc:'x2',answer:String(n),desc:msg('notation-above-4', { value: n }),why:msg('notation-time-signature', { beats: n })}))},
+      meter:n+'/4',abc:'x2',answer:String(n),desc:msg('notation-number-above-4', { beats: n }),why:msg('notation-time-signature', { beats: n })}))},
   {get title() { return msg('notation-sharps-flats-and-naturals'); },link:20,
     get text() { return msg('notation-read-the-letter-first-a-sharp'); },
     get ask() { return msg('notation-which-pitch-is-written'); },cards:[['F',65],['B',71]].flatMap(([letter,midi])=>
@@ -138,7 +138,7 @@ root.S88Notation=function(el,g,{steps,progress,keep,reading,voice}){
         button(msg('notation-start-quiz', { count: (lesson?.cards.length||mixed) }),'start',begin,true)));
     }else if(!pair){
       side.append(h('p',null,msg('notation-perfect', { first: r.score === r.total ? 'yes' : 'no' })));
-      work.append(h('h3',null,msg('notation-of-right-on-the-first-try', { value: r.score, value2: r.total })),
+      work.append(h('h3',null,msg('notation-quiz-result', { right: r.score, count: r.total })),
         h('p',null,r.score===r.total?msg('notation-try-the-next-challenge-or-practise'):msg('notation-you-worked-through-missed-cards-try', { value: (r.total-r.score) })),
         h('div',{class:'lacts'},button(msg('notation-review-lesson'),'study',study),button(msg('notation-try-again'),'again',begin),
           i<mixed?button(i===mixed-1?msg('notation-mixed-quiz'):msg('notation-next-lesson'),'next',()=>open(i+1),true):

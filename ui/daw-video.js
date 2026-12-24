@@ -171,7 +171,7 @@ async function loop(g, item, over) {
   if (drawing) return false; if (!await there(g)) { g.say(msg('video-the-video-did-not-load')); return false; } drawing = true;
   try {
     g.say(msg('video-drawing', { name: item.name })); const song = await script(item), sheet = h('canvas', { width: 1536, height: 864 }), c = sheet.getContext('2d'); c.imageSmoothingQuality = 'high';
-    for (let k = 0; k < 64; k++) { const f = await frame(song, k), cut = Math.min(f.height, f.width * 9 / 16); c.drawImage(f, 0, (f.height - cut) / 2, f.width, cut, (k % 8) * 192, (k >> 3) * 108, 192, 108); if (k % 8 === 7) g.say(msg('video-drawing-2', { name: item.name, done: Units.percent((k + 1) / 0.64) })); }
+    for (let k = 0; k < 64; k++) { const f = await frame(song, k), cut = Math.min(f.height, f.width * 9 / 16); c.drawImage(f, 0, (f.height - cut) / 2, f.width, cut, (k % 8) * 192, (k >> 3) * 108, 192, 108); if (k % 8 === 7) g.say(msg('video-drawing-progress', { name: item.name, done: Units.percent((k + 1) / 0.64) })); }
     const clip = VE().makeObject('CLIP', 3, { name: String(item.name).slice(0, 28), tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', fit: 16 }), n = now(), ok = over ? run('film.thingSwap', { i: n.i, id: ref(n.i, over.id), thing: clip }) : run('film.put', { i: n.i, thing: clip });
     if (ok && !over) { const l = now().sc.objects; VA({ do: 'video_pick', scene: n.i, id: l[l.length - 1].id }); } g.say(ok ? msg('video-is-in-scene', { name: item.name, index: (n.i + 1) }) : msg('video-the-scene-is-full-take-something')); g.paint(); return ok;
   } catch (e) { g.say(msg('video-that-could-not-be-drawn', { error: String((e && e.message || e)) })); return false; } finally { drawing = false; next(); }

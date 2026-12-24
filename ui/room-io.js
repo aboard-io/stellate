@@ -272,10 +272,10 @@ window.S88Rooms.made.io = async (el, g) => {
                 paint();
               },
             }, io.lowLatencyActive && io.lowLatencyLimitMs > 0 ? msg('io-low-latency-on') : msg('io-low-latency-off')),
-            h('label', { style: { flex: '1', minWidth: '170px' } }, msg('io-limit'), llRange, h('span', null, msg('io-ms', { value: io.lowLatencyLimitMs.toFixed(1) })))),
+            h('label', { style: { flex: '1', minWidth: '170px' } }, msg('io-limit'), llRange, h('span', null, msg('io-ms', { value: Units.number(io.lowLatencyLimitMs, { places: 1 }) })))),
           h('div', { class: 'io-kv' },
-            h('div', { class: 'io-stat' }, h('small', null, msg('io-round-trip')), h('b', null, msg('io-ms-2', { rtMs }))),
-            h('div', { class: 'io-stat' }, h('small', null, msg('io-pdc-active')), h('b', null, msg('io-spl-2', { pdcSamples }))),
+            h('div', { class: 'io-stat' }, h('small', null, msg('io-round-trip')), h('b', null, msg('io-ms', { value: rtMs }))),
+            h('div', { class: 'io-stat' }, h('small', null, msg('io-pdc-active')), h('b', null, msg('io-spl', { value: pdcSamples }))),
             h('div', { class: 'io-stat' }, h('small', null, msg('io-armed-tracks')), h('b', null, String(armedCount))))),
 
         // ---- Hardware Insert & Latency Ping

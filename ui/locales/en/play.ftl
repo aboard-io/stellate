@@ -100,6 +100,8 @@ playing-play-from-a-midi-keyboard-on = Play from a MIDI keyboard on this compute
 playing-play-from-the-keys = Play from the keys
 playing-play-it-live = Play it live
 playing-record = Record
+# Stands before a menu of what is recorded: the microphone, a track.
+playing-record-from = Record
 playing-redo = Redo
 playing-start-the-song-s-parts-by = Start the song’s parts by hand, and mix them
 playing-stop = Stop

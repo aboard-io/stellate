@@ -26,7 +26,7 @@ const screen = /^(?:room|surface|daw|finder)/;
 // In these files every text that looks like words is reported, wherever it stands. Text that is not for reading, or is
 // kept in the song, is listed in tools/l10n-data.txt.
 const strict = /^(?:(?:room-|surface|daw|finder|browse|home|rooms|audition).*|kit\/(?:plain|controls))\.js$/;
-const wordy = /(?:^|[^A-Za-z-])[A-Z][a-z]|[a-z] [a-z]|^ [a-z]|^[a-z]+, |%$/;
+const wordy = /^\d+ [a-z]{2}|(?:^|[^A-Za-z-])[A-Z][a-z]|[a-z] [a-z]|^ [a-z]|^[a-z]+, |%$/;
 const markup = /^\s*[<.#]|^color-mix|gradient\(|^\d+ \d+px|Avenir|^use strict$/;
 // calls whose arguments are names, and properties and assignments that hold styles or keys
 const plumbing = new RegExp('^(?:querySelector(?:All)?|closest|matches|test|exec|getElementById|getItem|setItem|removeItem|setProperty|' +

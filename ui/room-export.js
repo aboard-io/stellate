@@ -36,7 +36,7 @@ window.S88Rooms.made.export = async (el, g) => {
     if (whole()) return msg('export-the-whole-song');
     const section = secOf();
     if (section >= 0) {
-      return msg('export-bars-to', { part: g.secName(section), value: o.from, value2: o.to });
+      return msg('export-bars-to', { part: g.secName(section), from: o.from, to: o.to });
     }
     return msg('export-range', { from: o.from, to: o.to, count: o.to - o.from + 1 });
   };
@@ -44,7 +44,7 @@ window.S88Rooms.made.export = async (el, g) => {
   const secs = bar => { const m = M.tempoMap(S()); return m ? bar >= all() ? m.secs : m.at(bar * 16) : bar * 240 / (S().bpm || 120); };
   function strip() {
     const n = all(), box = h('div', { class: 'ex-strip', style: { '--a': (o.from - 1) / n, '--b': o.to / n } }), shade = h('i', { class: 'ex-in', 'aria-hidden': 'true' }), names = [];
-    S().sections.forEach((x, k) => { const len = g.secBars(x), a = g.secStart(k); box.append(h('button', { type: 'button', class: k + 1 < S().sections.length && g.secName(k + 1) === g.secName(k) ? 'run' : '', style: { left: a / n * 100 + '%', width: len / n * 100 + '%' }, 'data-k': 'exs' + k, 'aria-pressed': String(o.from <= a + 1 && o.to >= a + len), 'aria-label': msg('export-bars-to', { part: g.secName(k), value: (a + 1), value2: (a + len) }), title: g.secName(k), onclick: e => { if (e.detail === 0) put({ from: a + 1, to: a + len }); } }));
+    S().sections.forEach((x, k) => { const len = g.secBars(x), a = g.secStart(k); box.append(h('button', { type: 'button', class: k + 1 < S().sections.length && g.secName(k + 1) === g.secName(k) ? 'run' : '', style: { left: a / n * 100 + '%', width: len / n * 100 + '%' }, 'data-k': 'exs' + k, 'aria-pressed': String(o.from <= a + 1 && o.to >= a + len), 'aria-label': msg('export-bars-to', { part: g.secName(k), from: (a + 1), to: (a + len) }), title: g.secName(k), onclick: e => { if (e.detail === 0) put({ from: a + 1, to: a + len }); } }));
       // (a run of parts with one name says it once, over all of them)
       const nm = q => q < S().sections.length ? g.secName(q) : null; if (nm(k - 1 < 0 ? 1e9 : k - 1) === nm(k)) return; let run = len; for (let j = k + 1; nm(j) === nm(k); ++j) run += g.secBars(S().sections[j]); if (run / n * Math.min(1040, innerWidth - 52) >= nm(k).length * 7.2 + 9) names.push(h('span', { 'aria-hidden': 'true', style: { left: a / n * 100 + '%', width: run / n * 100 + '%' } }, nm(k))); });
     box.append(shade, ...names); const at = e => { const r = box.getBoundingClientRect(); return clamp(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1); };

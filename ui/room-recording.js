@@ -60,7 +60,7 @@ async function room(el, g) {
   /** a mode that keeps attacks wants to know where they are: found by itself, not a step of undo */
   async function attacks() { const c = chosen(), t = P.t; if (!c || c.comp || !here(c) || c.lock === 0 || (c.hits || []).length || !['BEATS', 'FULL'].includes(c.mode || 'FULL')) return; const a = await TK.heard(c.media).catch(() => null), k = clips().indexOf(c); if (!a || k < 0 || P.t !== t) return; const hits = inside(c, a.hits); if (hits.length) run('clip.set', { k, set: { hits } }, { history: false }); }
   const tempo = {
-    find: () => hear((c, a) => { if (!a.tempo) return say(msg('recording-it-has-no-steady-tempo-set')); run('clip.fit', { bpm: a.tempo.bpm, down: a.tempo.down, hits: inside(c, a.hits) }); say(msg('recording-detected-tempo', { bpm: a.tempo.bpm.toFixed(1), check: a.tempo.sure < 0.4 ? 'yes' : 'no' })); }),
+    find: () => hear((c, a) => { if (!a.tempo) return say(msg('recording-it-has-no-steady-tempo-set')); run('clip.fit', { bpm: a.tempo.bpm, down: a.tempo.down, hits: inside(c, a.hits) }); say(msg('recording-detected-tempo', { bpm: Units.number(a.tempo.bpm, { places: 1 }), check: a.tempo.sure < 0.4 ? 'yes' : 'no' })); }),
     by: m => { const c = ready(), bpm = c && (c.bpm || 120) * m; if (!c) return; if (bpm < 20 || bpm > 300) return say(msg('recording-a-tempo-is-20-to-300')); run('clip.fit', { bpm }, { label: 'CLIP TEMPO' }); },
     straight: () => hear((c, a) => { if (c.rev) return say(msg('recording-turn-it-forwards-first')); if (run('clip.straighten', { grid: P.grid, amount: P.amount, hits: inside(c, a.hits) })) say(msg('recording-its-notes-are-on-the-grid')); }),
   };

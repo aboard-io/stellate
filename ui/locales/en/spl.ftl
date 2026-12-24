@@ -215,6 +215,8 @@ learn-name-the-lowest-note-first-compare = Name the lowest note first. Compare i
     names the chord.
 learn-never = Never
 learn-next-lesson = Next lesson
+learn-no-drums-to-hear = This song has no drums to hear.
+learn-no-drums-to-play = This song has no drums to play it
 learn-note = Note
 learn-nothing-written-yet = Nothing written yet.
 learn-nothing-yet = Nothing yet.
@@ -236,8 +238,14 @@ learn-place = { $state ->
         [empty] Place { $index }, empty
        *[other] Place { $index }, { $numeral }, { $name }, take out
     }
-learn-places-by-notes-the-arrows-move = { $value }, { $count } places by { $count2 } notes. The arrows
-    move, Enter writes or takes out a note
+# The label of the grid of notes. $count is how many places there are in time, $count2 how many pitches.
+learn-places-by-notes-the-arrows-move = { $value }, { $count ->
+    [one] { $count } place
+   *[other] { $count } places
+    } by { $count2 ->
+    [one] { $count2 } note
+   *[other] { $count2 } notes
+    }. The arrows move, Enter writes or takes out a note
 learn-played-by = Played by
 learn-prepare-a-stable-note-let-it = Prepare a stable note, let it ring as the bass changes, then step
     down to release the tension. That delayed resolution is called a suspension.
@@ -314,8 +322,6 @@ learn-the-root-names-the-chord-the = The root names the chord. The third tells u
 learn-the-song-is-in = The song is in { $value }
 learn-there-is-no-course-called = there is no course called { $id }
 learn-they-are-made-of-the-same = They are made of the same seven notes. Only the home is different.
-learn-this-song-has-no-drums-to = This song has no drums to play it
-learn-this-song-has-no-drums-to-2 = This song has no drums to hear.
 learn-three-chords-of-a-key = Three chords of a key
 learn-trace-a-path-between-roots-short = Trace a path between roots. Short steps make a moving bass feel
     connected.
@@ -367,7 +373,6 @@ notation-a-short-extra-line-is-called = A short extra line is called a ledger li
     oval even when the stem points down.
 notation-a-stroke-with-one-hook = A stroke with one hook
 notation-a-whole-rest-hangs-below-the = A whole rest hangs below the fourth line.
-notation-above-4 = { $value } above 4
 notation-accidental = { $note ->
     [F] F is in the first space.
    *[other] B is on the middle line.
@@ -404,6 +409,7 @@ notation-filled-oval-with-one-flag = Filled oval with one flag
 notation-filled-oval-with-stem = Filled oval with stem
 notation-final-quiz = Final quiz
 notation-find-middle-c = Find middle C
+notation-half-a-beat = ½ beat
 notation-hear = Hear
 notation-here-a-quarter-note-gets-one = Here a quarter note gets one beat. Look at the oval, the
     vertical stem and any curved flag. Adding a flag halves the length. Press Hear and count at a steady
@@ -431,7 +437,7 @@ notation-notes-stacked-together = Notes stacked together
 notation-notes-stacked-vertically-sound-together-read = Notes stacked vertically sound together. Read
     from bottom to top. These three-note chords are triads. Each skips a letter twice. Find the bottom
     letter, then check the other two.
-notation-of-right-on-the-first-try = { $value } of { $value2 } right on the first try
+notation-number-above-4 = { $beats } above 4
 notation-one-flag-makes-this-an-eighth = One flag makes this an eighth note.
 notation-one-hook-marks-an-eighth-rest = One hook marks an eighth rest.
 notation-one-line-one-space = One line, one space
@@ -451,6 +457,7 @@ notation-place = { $where ->
    *[line] line { $index } from the bottom
     }
 notation-question-of = Question { $count } of { $value }
+notation-quiz-result = { $right } of { $count } right on the first try
 notation-read-chord = Read upward from { $root } in skips. You get { $answer }.
 notation-read-music = Read music
 notation-read-the-bass-clef = Read the bass clef
@@ -668,7 +675,7 @@ script-yours = yours
 
 sight-all-bars = All bars
 sight-at-tempo = At tempo
-sight-at-tempo-2 = At tempo · { $bpm }
+sight-at-tempo-bpm = At tempo · { $bpm }
 sight-bars = Bars
 sight-bpm = BPM
 sight-cancel = Cancel
@@ -683,6 +690,7 @@ sight-connect-midi = Connect MIDI
 sight-countdown = In { $seconds } { -seconds }
 # How far from the beat a key was pressed. $time is in milliseconds.
 sight-early = { $time } early
+sight-early-and-late = Up to { $early } { -ms } early · { $late } { -ms } late
 sight-get-ready = Get ready
 sight-how-to-practise-and-adjust-midi = How to practise and adjust MIDI timing
 sight-input-delay-ms = Input delay ({ -ms })
@@ -753,6 +761,5 @@ sight-this-score-is-unavailable = This score is unavailable.
 sight-timing = Timing
 sight-to = to
 sight-try-to-start = { $name } · Try { $name2 } to start
-sight-up-to-ms-early-ms-late = Up to { $value } { -ms } early · { $value2 } { -ms } late
 sight-web-midi-unavailable-use-chrome-or = Web MIDI unavailable. Use Chrome or Edge over HTTPS, or play
     the piano below.

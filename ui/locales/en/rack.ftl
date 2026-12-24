@@ -3,7 +3,7 @@
 ## Host
 
 host-in-your-song-undo-takes-it = In your song. Undo takes it out
-host-is-on = { $name } is on { $name2 }
+host-is-on = { $name } is on { $track }
 host-is-your-song-now-undo-brings = { $value } is your song now. Undo brings the last one back
 host-its-script-is-ui = Its script is ui/{ $path }
 host-the-video-did-not-load = The video did not load

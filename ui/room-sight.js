@@ -130,7 +130,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   }
   function showWindow(){
     const {early,late}=windows(rate,mode());
-    guide.textContent=msg('sight-up-to-ms-early-ms-late', { value: Math.round(early), value2: Math.round(late) });
+    guide.textContent=msg('sight-early-and-late', { early: Math.round(early), late: Math.round(late) });
     const px=beatWidth*rate/60000;
     gate.style.setProperty('--left',late*px+'px');gate.style.setProperty('--right',early*px+'px');
   }
@@ -157,7 +157,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     const midi=library!==originals;
     source.textContent=msg('sight-source', { source: library[+piece.value][2], meter: (score.meter||score.beats+'/4'), count: score.bars, midi: midi ? 'yes' : 'no', page: +passage.value + 1, total: passages.length });
     if(library===books.hanon&&+piece.value>=20)source.append(' · ',h('a',{href:'notebook/SOURCES.md',target:'_blank',rel:'noopener'},msg('sight-schirmer-1900-ranote-opuslin-cc-by')));
-    speed.textContent=msg('sight-at-tempo-2', { bpm: score.bpm });
+    speed.textContent=msg('sight-at-tempo-bpm', { bpm: score.bpm });
     from.max=to.max=score.bars;from.value=1;to.value=Math.min(4,score.bars);
     prepare();
   }
@@ -269,7 +269,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     ribbon.style.transform='translate3d('+(-x)+'px,0,0)';
     const {early,late}=windows(rate,mode()),bms=60000/rate;
     const label = beat < 0
-      ? msg('sight-countdown', { seconds: (-beat * bms / 1000).toFixed(1) })
+      ? msg('sight-countdown', { seconds: Units.number(-beat * bms / 1000, { places: 1 }) })
       : msg('sight-position', { bar: Math.min(+to.value, +from.value + bar), beat: 1 + Math.floor(within) });
     if(position.textContent!==label)position.textContent=label;
 

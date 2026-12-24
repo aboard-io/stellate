@@ -49,7 +49,7 @@ voice-lyrics = Lyrics
 voice-midi-channel = MIDI channel
 voice-my-own = My own
 voice-nothing = Nothing
-voice-nothing-2 = nothing
+voice-nothing-in-a-sentence = nothing
 voice-open-face = { $kind ->
         [rack] Open the rack
         [drums] Open the machine

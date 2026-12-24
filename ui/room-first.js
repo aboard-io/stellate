@@ -194,7 +194,7 @@ root.S88First = function (el,g,reading) {
         }
       }
     }
-    const top = h('div',{class:'first-top'},button(msg('first-styles'),'styles',()=>choose(null)),h('b',null,msg('first-bpm-4', { name: style.name, bpm: style.bpm, value: count/2 })),h('span',null,msg('first-step-of', { index: (i+1), count: lessons.length })));
+    const top = h('div',{class:'first-top'},button(msg('first-styles'),'styles',()=>choose(null)),h('b',null,msg('first-style-line', { name: style.name, bpm: style.bpm, beats: count/2 })),h('span',null,msg('first-step-of', { index: (i+1), count: lessons.length })));
     const intro = h('section',{class:'rcard ask'},h('h2',null,title),h('p',null,body),
       h('p',{class:'soft'},[style.lead,style.keys,style.bass,style.kit?.split(',')[0]].filter(Boolean).join(' · ')),
       reading(msg('first-explore-this-idea-on-ableton'),'https://learningmusic.ableton.com/'+url));

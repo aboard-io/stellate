@@ -111,8 +111,8 @@ compose-it-has-nothing-to-put-there = It has nothing to put there
 compose-its-name = Its name
 compose-its-own-form = its own form
 compose-its-own-scale = its own scale
-compose-its-parts = Its parts: { $name }
-compose-its-parts-2 = Its parts
+compose-its-parts = Its parts
+compose-its-parts-list = Its parts: { $parts }
 compose-keep-it = Keep it
 compose-length = Length
 # A line about a style of music, made into a sentence.
@@ -144,7 +144,7 @@ compose-open-as-the-song = Open as the song
 compose-part = Part
 compose-plain-chords = plain chords
 compose-playing = Playing
-compose-plays-it-in = { $value } plays it in { $value2 }
+compose-plays-it-in = { $track } plays it in { $part }
 compose-press-again-to-remove-it-for = Press again to remove it for good
 compose-press-to-put-a-note-down = Press to put a note down, and drag to the right to hold it. Press a
     note to take it away.
@@ -238,7 +238,6 @@ first-beat = { $half ->
     }
 # Stands before the numbers of the beats: 1 & 2 &.
 first-beat-row = Beat
-first-bpm-4 = { $name } · { $bpm } { -bpm } · { $value }/4
 first-bring-a-back = Bring A back
 first-change-at-least-one-note-in = Change at least one note in B and keep a melody.
 first-change-the-harmony = Change the harmony
@@ -304,6 +303,7 @@ first-start-with-a-single-note-you = Start with a single note. You write every n
     instruments and speed in beats per minute ({ -bpm }). Each style keeps a separate draft in this browser.
 first-step-of = Step { $index } of { $count }
 first-stop = Stop
+first-style-line = { $name } · { $bpm } { -bpm } · { $beats }/4
 first-styles = ‹ Styles
 first-take-back = Take back
 first-tap-a-note-to-make-it = Tap a note to make it stronger.
