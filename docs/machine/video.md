@@ -303,7 +303,7 @@ TONE is the test card's 1 kHz tone. It sounds only while the song is stopped.
 
 ### 43.16 The film library, the rest of the settings, WIDE
 
-**Films.** LIBRARY's FILMS are loops of 64 frames at 12 a second, 160 x 100, each a PNG in `ui/clips/` listed in `ui/clips/index.json`. Some are cut from public films on archive.org (`tools/make_clips.mjs`, `tools/clips.json`). The rest are the machine's own (`tools/make_factory_clips.mjs`).
+**Films.** LIBRARY's FILMS are videos: H.264 with a whole picture twice a second and the film's own sound, four to eight seconds long, in `ui/clips/` and listed in `ui/clips/index.json`, each with a JPEG for its poster. `ui/os/video/footage.js` reads their pictures by time (WebCodecs, or a `<video>` where there is none). A clip slot takes 64 of its pictures at most, 12 a second. Some are cut from public films on archive.org (`tools/make_clips.mjs`, `tools/clips.json`). The rest are the machine's own (`tools/make_factory_clips.mjs`).
 
 `vid.libPick` picks one, `vid.libLen` chooses how many frames to bring (MOST that fits, 8, 16, 32 or 64, taken evenly), and `vid.libPut` puts it in a slot with its card. A card's NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE can all be edited. In the library the edits are kept in the browser (`s88.vse.clipnotes`). In a slot they are the song's. The page a film came from is kept in the clip as `url` and is not shown.
 

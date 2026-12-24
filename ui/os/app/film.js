@@ -51,9 +51,9 @@ const order = (shot, id, dir) => {
 const merged = (/** @type {any} */ o, /** @type {any} */ set) => { const n = { ...o }; for (const k of Object.keys(set)) n[k] = (k === 'start' || k === 'end') && o[k] && set[k] ? { ...o[k], ...set[k] } : copy(set[k]); return n; };
 /** another thing in the place of one: where it stands, its colour and how it comes and goes stay @param {any} o @param {any} thing */
 const swapped = (o, thing) => {
-  const n = copy(thing), fills = (/** @type {string} */ k) => k === 'VSE' || k === 'CLIP' || k === 'PHOTO', keep = ['id', 'visible', 'color', 'react', 'fadeIn', 'fadeOut', 'wipeIn', 'ease', 'layer'];
+  const n = copy(thing), fills = (/** @type {string} */ k) => k === 'VSE' || k === 'CLIP' || k === 'PHOTO', keep = ['id', 'visible', 'color', 'react', 'fadeIn', 'fadeOut', 'wipeIn', 'ease', 'layer', 'at', 'len', 'keys', 'fx', 'grade'];
   if (n.kind === o.kind || fills(n.kind) === fills(o.kind)) keep.push('start', 'end', 'blend');
-  if (n.kind === o.kind) keep.push('speed', 'spin', 'style', 'text', 'font', 'clipLook', 'clipFps');
+  if (n.kind === o.kind) keep.push('speed', 'spin', 'style', 'text', 'font', 'clipLook', 'rate', 'rev', 'loop', 'fit');
   for (const k of keep) if (o[k] !== undefined) n[k] = copy(o[k]);
   n.patch = copy(o.patch || []); return n;
 };
@@ -64,10 +64,15 @@ const WHY = 'The film has no such scene', MUSIC = 'This film follows the music: 
 const base = { args: { i: 'int', from: 'obj?' }, writes: ['film', 'scenes.*.picture', 'sections.*.picture'], when: has, whyNot: WHY, gen: () => ({ i: 0 }) };
 const thing = { ...base, args: { i: 'int', id: 'any', from: 'obj?' }, when: hasThing, whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (has(c, a) ? 'Choose a thing in the scene first' : WHY), needs: () => /** @type {[string, CommandArgs]} */ (['film.put', { i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }]),
   gen: (/** @type {CommandCtx} */ c) => (things(shotAt(c.s, {}, 0)).length ? { i: 0, id: 0 } : null) };
-const CHANGE = ['mode', 'beats', 'soft', 'border', 'bcol', 'angle', 'rev', 'amount'], SCENE = ['name', 'bg', 'color', 'bars'];
+const CHANGE = ['mode', 'beats', 'soft', 'border', 'bcol', 'angle', 'rev', 'amount', 'seed'], SCENE = ['name', 'bg', 'color', 'bars'];
 const only = (/** @type {any} */ set, /** @type {string[]} */ list) => !!set && Object.keys(set).length > 0 && Object.keys(set).every(k => list.includes(k));
 
-A.film = { linked, order, shotAt: (s, i) => shotAt(s, {}, i) };
+/** how many beats a scene has @param {Song} s @param {CommandArgs} a */
+const beatsOf = (s, a) => {
+  const sec = linked(s) && s.sections[a.i];
+  return Math.max(1, sec ? sec.bars * (sec.repeat || 1) : (shotAt(s, a) || {}).bars || 4) * 4;
+};
+A.film = { linked, order, shotAt: (s, i) => (typeof i === 'number' ? shotAt(s, {}, i) : shotAt(s, i)), placeOf, inScene, hasThing, beatsOf, fresh, shots, thing };
 
 C.defs('vid', [
   // the film whole

@@ -256,8 +256,6 @@ interface VidApi {
   clipInfo(c: { title?: string; year?: number | string; item?: string; cat?: string; licence?: string }): string;
   libFit(s: Song, slot: number): number;
   libCount(s: Song, slot: number): number;
-  libFrames(grid: ArrayLike<number>, n: number, fw?: number, fh?: number): Uint8ClampedArray[];
-  libImage: Record<string, HTMLImageElement>;
   /** a clip's card's fields: key, label, longest */
   CLIP_FIELDS: [string, string, number][];
   clipMetaOps(s: Song, slot: number, key: string, value: unknown): Op[];
@@ -319,8 +317,9 @@ interface VidApi {
   picker?: (exts: string[]) => Promise<VidFile | null>;
   importFile(slot: number): Promise<unknown>;
   putClip(slot: number, name: string, frames: ArrayLike<number>[]): unknown;
-  libLoad(c: LibClip): HTMLImageElement | null;
-  libPut(slot: number, c: LibClip, grid?: ArrayLike<number> | null): Promise<unknown>;
+  /** pictures of a library film, for a slot */
+  libPictures(c: LibClip, n: number): Promise<Uint8ClampedArray[] | null>;
+  libPut(slot: number, c: LibClip, pictures?: ArrayLike<number>[] | null): Promise<unknown>;
   decode(f: VidFile): Promise<Uint8ClampedArray[] | null>;
   state: string; why: string; wasmBinary: ArrayBuffer | null; SCRIPT_MS: number;
   useFactory(f: unknown): unknown;

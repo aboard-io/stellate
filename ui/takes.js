@@ -109,8 +109,9 @@ const have = async ids => { for (const id of ids) if (shipped(id) && !info(id)) 
 const lost = song => [...idsOf(song || M.song)].filter(id => !info(id));
 
 // ======================================================================= in a song's file
-/** the song with its takes in it: { ...song, media: [...] } */
+/** the song with its takes and its own films in it: { ...song, media: [...], footage: {...} } */
 async function file(song) {
+  if (root.S88Footage && song.film) song = await root.S88Footage.pack(song);
   if (song.tapeTable && M.tableSnapshot) { song = { ...song }; await M.tableSnapshot(song); }
   const ids = [...idsOf(song)]; if (!ids.length) return song;
   await sync();
@@ -120,6 +121,7 @@ async function file(song) {
 }
 /** a song from a file: its takes put in, under new ids */
 async function open(song) {
+  if (song && song.footage && root.S88Footage) song = await root.S88Footage.unpack(song);
   if (!song || !Array.isArray(song.media)) return song;
   await first;
   const map = await M.audioIn(song.media), { media, ...s } = song; void media;

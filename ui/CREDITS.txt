@@ -560,3 +560,93 @@ calls from 1920, and swept breaths.
   https://archive.org/details/to_the_river_1901.poem_librivox   https://librivox.org/to-the-river-by-edgar-allan-poe/
   Marked: Public Domain Mark 1.0.
   Used for: the voice that opens RIVER (ui/recordings/to-the-river.mp3).
+
+12. THE FILM CLIPS (ui/clips, tools/clips.json)
+
+Seconds cut from public films on archive.org and written again as H.264 (tools/make_clips.mjs). The nine
+others (clock, rain, fire, countdown, flag, ident, weather, pool, road) are drawn by
+tools/make_factory_clips.mjs and are the machine's own.
+
+- A Trip Down Market Street Before the Fire (1906). Public domain. Clips: market street 1906
+  Prelinger Archives, archive.org
+
+- Design for Dreaming (1956). Public domain. Clips: dancer, city at night
+  Prelinger Archives, archive.org
+
+- How a Watch Works (1949). Public domain. Clips: balance wheel, gears
+  Prelinger Archives, archive.org
+
+- Century 21 Calling (1964). Public domain. Clips: push-button phone
+  Prelinger Archives, archive.org
+
+- Duck and Cover (1951). Public domain. Clips: the turtle
+  Prelinger Archives, archive.org
+
+- Television Commercials (1950s-1960s) (1960). Public domain. Clips: tv commercial
+  Prelinger Archives, archive.org
+
+- 1955 Chevrolet Screen Ads (1955). Public domain. Clips: sedan 1955
+  Prelinger Archives, archive.org
+
+- The Corvair in Action (1960). Public domain. Clips: open road, splash
+  Prelinger Archives, archive.org
+
+- Private Life of a Cat (1947). Public domain. Clips: cat
+  Prelinger Archives, archive.org
+
+- In My Merry Oldsmobile (1932). Public domain. Clips: sing-along
+  Prelinger Archives, archive.org
+
+- Out of This World (1954). Public domain. Clips: eat at the devil's
+  Prelinger Archives, archive.org
+
+- To New Horizons (1940). Public domain. Clips: tomorrow city
+  Prelinger Archives, archive.org
+
+- San Francisco (1955 Cinemascope film) (1955). CC BY-SA 3.0. Clips: golden gate, city drive
+  Prelinger Archives, archive.org
+
+13. THE FILM CLIPS (ui/clips, tools/clips.json)
+
+Seconds cut from public films on archive.org and written again as H.264 (tools/make_clips.mjs). The nine
+others (clock, rain, fire, countdown, flag, ident, weather, pool, road) are drawn by
+tools/make_factory_clips.mjs and are our own.
+
+- A Trip Down Market Street Before the Fire (1906). Public domain. Clips: market street 1906
+  https://archive.org/details/TripDown1905
+
+- Design for Dreaming (1956). Public domain. Clips: dancer, city at night
+  https://archive.org/details/Designfo1956
+
+- How a Watch Works (1949). Public domain. Clips: balance wheel, gears
+  https://archive.org/details/HowaWatc1949
+
+- Century 21 Calling (1964). Public domain. Clips: push-button phone
+  https://archive.org/details/Century21964
+
+- Duck and Cover (1951). Public domain. Clips: the turtle
+  https://archive.org/details/DuckandC1951
+
+- Television Commercials (1950s-1960s). Public domain. Clips: tv commercial
+  https://archive.org/details/Televisi1960
+
+- 1955 Chevrolet Screen Ads. Public domain. Clips: sedan 1955
+  https://archive.org/details/1955Chev1955
+
+- The Corvair in Action (1960). Public domain. Clips: open road, splash
+  https://archive.org/details/Corvairi1960
+
+- Private Life of a Cat (1947). Public domain. Clips: cat
+  https://archive.org/details/PrivateL1947
+
+- In My Merry Oldsmobile (1932). Public domain. Clips: sing-along
+  https://archive.org/details/InMyMerr1932
+
+- Out of This World (1954). Public domain. Clips: eat at the devil's
+  https://archive.org/details/OutofThi1954
+
+- To New Horizons (1940). Public domain. Clips: tomorrow city
+  https://archive.org/details/ToNewHor1940
+
+- San Francisco (1955 Cinemascope film). CC BY-SA 3.0. Clips: golden gate, city drive
+  https://archive.org/details/SanFrancisco1955CinemascopeFilm

@@ -1,5 +1,5 @@
 // STELLATE 88 — GPU Video Compositor & Post-FX Engine (window.S88VideoGPU)
-// Primary backend: WebGPU (WGSL compute/fragment pipeline at 768x432 HD)
+// Primary backend: WebGPU (WGSL compute/fragment pipeline at 1280x720)
 // Fallback 1:      WebGL2 (identical GLSL ES 3.00 fragment pipeline)
 // Fallback 2:      Caller falls back to 2D Canvas CPU compositor seamlessly
 //
@@ -9,8 +9,8 @@
 (function (root) {
 'use strict';
 
-const GW = 768; // 2x HD compositor resolution (384x216 logical stage coordinates)
-const GH = 432;
+const GW = 1280; // what comes out, and what a film is exported at (the stage's own coordinates are 384 x 216)
+const GH = 720;
 const VSE_W = 512; // Supersampled 16:9 native GPU VSE-88 generator resolution
 const VSE_H = 288;
 
@@ -1092,8 +1092,6 @@ async function initWebGPU() {
       format: 'rgba8unorm',
       usage,
     });
-    const texA = makeTex(384, 216, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT);
-    const texB = makeTex(384, 216, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT);
     const pp = [
       makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT),
       makeTex(GW, GH, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT),
@@ -1116,20 +1114,24 @@ async function initWebGPU() {
       primitive: { topology: 'triangle-list' },
     });
 
-    const viewA = texA.createView();
-    const viewB = texB.createView();
     const ppViews = [pp[0].createView(), pp[1].createView()];
 
-    const compBGs = [0, 1].map(readIdx => device.createBindGroup({
-      layout: compPipe.getBindGroupLayout(0),
-      entries: [
-        { binding: 0, resource: { buffer: uniformBuf } },
-        { binding: 1, resource: sampler },
-        { binding: 2, resource: viewA },
-        { binding: 3, resource: viewB },
-        { binding: 4, resource: ppViews[readIdx] },
-      ],
-    }));
+    // the two pictures it is given, at the size the stage is drawn at now (which the engine changes to keep up)
+    const inputs = (w, h) => {
+      const use = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT;
+      const texA = makeTex(w, h, use), texB = makeTex(w, h, use);
+      const compBGs = [0, 1].map(readIdx => device.createBindGroup({
+        layout: compPipe.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: uniformBuf } },
+          { binding: 1, resource: sampler },
+          { binding: 2, resource: texA.createView() },
+          { binding: 3, resource: texB.createView() },
+          { binding: 4, resource: ppViews[readIdx] },
+        ],
+      }));
+      return { texA, texB, compBGs, w, h };
+    };
     const postBGs = [0, 1].map(srcIdx => device.createBindGroup({
       layout: postPipe.getBindGroupLayout(0),
       entries: [
@@ -1192,7 +1194,7 @@ async function initWebGPU() {
 
     S.canvas = canvas;
     S.gpu = {
-      device, format, ctx, vertMod, uniformBuf, texA, texB, pp, ppViews, compPipe, postPipe, compBGs, postBGs,
+      device, format, ctx, vertMod, uniformBuf, inputs, now: inputs(384, 216), pp, ppViews, compPipe, postPipe, postBGs,
       vseCanvas, vseCtx, vseUniformBuf, vsePipe, vseBG,
       pixCache: new Map(), pixBGL, pixPipeLayout, pixUniformBuf,
       pixPalTex, pixPalView: pixPalTex.createView(),
@@ -1389,17 +1391,22 @@ function composeFrame(canvasA, canvasB, params) {
   if (S.backend === 'WEBGPU' && S.gpu) {
     const g = S.gpu;
     const dev = g.device;
+    if (g.now.w !== canvasA.width || g.now.h !== canvasA.height) {
+      g.now.texA.destroy();
+      g.now.texB.destroy();
+      g.now = g.inputs(canvasA.width, canvasA.height);
+    }
     dev.queue.writeBuffer(g.uniformBuf, 0, S.uniformData);
-    dev.queue.copyExternalImageToTexture({ source: canvasA }, { texture: g.texA }, [canvasA.width, canvasA.height]);
+    dev.queue.copyExternalImageToTexture({ source: canvasA }, { texture: g.now.texA }, [canvasA.width, canvasA.height]);
     if (inTrans && canvasB) {
-      dev.queue.copyExternalImageToTexture({ source: canvasB }, { texture: g.texB }, [canvasB.width, canvasB.height]);
+      dev.queue.copyExternalImageToTexture({ source: canvasB }, { texture: g.now.texB }, [canvasB.width, canvasB.height]);
     }
     const enc = dev.createCommandEncoder();
     const p1 = enc.beginRenderPass({
       colorAttachments: [{ view: g.ppViews[writeIdx], loadOp: 'clear', clearValue: { r: 0, g: 0, b: 0, a: 1 }, storeOp: 'store' }],
     });
     p1.setPipeline(g.compPipe);
-    p1.setBindGroup(0, g.compBGs[readIdx]);
+    p1.setBindGroup(0, g.now.compBGs[readIdx]);
     p1.draw(3);
     p1.end();
 
@@ -1424,12 +1431,12 @@ function composeFrame(canvasA, canvasB, params) {
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, x.texA);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, canvasA);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasA);
 
     if (inTrans && canvasB) {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, x.texB);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, canvasB);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasB);
     }
 
     gl.activeTexture(gl.TEXTURE2);

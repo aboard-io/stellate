@@ -71,24 +71,32 @@ vid.putClip = (slot, name, frames) => {
 };
  // (no localStorage: kept for the session)
  // (the tests: a library without a fetch)
- // id -> its grid, an Image, once loaded (drawn as the library's thumbnails)
-vid.libLoad = (/** @type {LibClip} */ c) => vid.libImage[c.id] || (typeof Image === 'undefined' ? null : (vid.libImage[c.id] = Object.assign(new Image(), { src: 'clips/' + c.file })));
-// a library clip into a slot: its frames that fit, its note, URL and info with it
-/** @param {number} slot @param {LibClip} c @param {ArrayLike<number> | null} [grid] */
-vid.libPut = async (slot, c, grid) => {
+// a library clip into a slot: as many of its pictures as fit, its note, URL and info with it
+/** @param {number} slot @param {LibClip} c @param {ArrayLike<number>[] | null} [pictures] */
+vid.libPut = async (slot, c, pictures) => {
   const s = M.song, n = vid.libCount(s, slot);
   if (!n) return Host.say('No room in the clip memory for that. Fewer frames, or empty a slot');
-  if (!grid) {
-    const img = vid.libLoad(c);
-    if (!img) return Host.say('The library is in the browser');
-    if (!img.complete || !img.naturalWidth) await new Promise((res, rej) => { img.onload = res; img.onerror = rej; }).catch(() => null);
-    grid = img.naturalWidth ? rgbaOf(img, img.naturalWidth, img.naturalHeight) : null;
-    if (!grid) return Host.say("Couldn't read " + c.name);
-  }
-  const clip = Object.assign(vid.clipFromRGBA(c.name, vid.libFrames(grid, n)), { note: c.note || '', url: c.url || '', title: String(c.title || '').slice(0, 60), year: String(c.year || '').slice(0, 12), cat: String(c.item || '').toUpperCase().slice(0, 24), licence: String(c.licence || '').slice(0, 40) });
+  const all = pictures || await vid.libPictures(c, n);
+  if (!all) return Host.say(typeof document === 'undefined' ? 'The library is in the browser' : "Couldn't read " + c.name);
+  const clip = Object.assign(vid.clipFromRGBA(c.name, all), { note: c.note || '', url: c.url || '', title: String(c.title || '').slice(0, 60), year: String(c.year || '').slice(0, 12), cat: String(c.item || '').toUpperCase().slice(0, 24), licence: String(c.licence || '').slice(0, 40) });
   window.S88Doc.dispatch(vid.clipOps(M.song, slot, clip), { label: 'CLIP FROM THE LIBRARY' });
   Host.say('Clip ' + (slot + 1) + ': ' + clip.name + ', ' + n + ' frames');
   return clip;
+};
+// n pictures of a library film, evenly over as long as a slot's 64 last (12 a second), or null
+/** @param {LibClip} c @param {number} n */
+vid.libPictures = async (c, n) => {
+  const F = window.S88Footage;
+  if (!F || typeof document === 'undefined') return null;
+  const film = F.film(c.id), out = [];
+  await film.opened;
+  const secs = Math.min(film.secs, vid.CLIP_FRAMES / 12);
+  for (let k = 0; k < n; ++k) {
+    const shot = await film.exact(k * secs / n, 1, 'slot'), px = shot && rgbaOf(shot.image, vid.CW, vid.CH);
+    if (!px) return null;
+    out.push(new Uint8ClampedArray(px));
+  }
+  return out;
 };
 // a file's frames as RGBA: a picture once, a film every 1/12 s (at most 64 frames)
 /** @param {VidFile} f @returns {Promise<Uint8ClampedArray[] | null>} */

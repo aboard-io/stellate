@@ -11,6 +11,7 @@
 const LIST = {
   remix: { name: 'Remix', files: ['room-remix.js'] },
   decks: { name: 'Decks', files: ['room-decks.js'] },
+  video: { name: 'Video', files: ['room-video.js'] },
   export: { name: 'Export', files: ['room-export.js'] },
   score: { name: 'Score', files: ['room-score.js'] },
   neuron: { name: 'NEURON', files: ['room-neuron.js'] },

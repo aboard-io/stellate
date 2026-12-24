@@ -309,7 +309,7 @@ function settings() {
   for (const [name, f, lo, hi, def] of [['ACROSS', 'x', 0, 100, 50], ['DOWN', 'y', 0, 100, 50], ['SIZE', 'scale', 10, 300, 100], ['TURN', 'rot', -180, 180, 0], ['STRENGTH', 'opacity', 0, 100, 100]]) slide(place, name, at[f], lo, hi, def, n => { thing()[pose()][f] = n; });
   if (k === 'VSE') slide(tune, 'SPEED', o.speed, 0, 255, 64, n => { thing().speed = n; });
   if (k === 'SOLID3D') slide(tune, 'SPIN', o.spin, -240, 240, 45, n => { thing().spin = n; });
-  if (k === 'CLIP' && !o.clipBeat && !o.tapePrint) slide(tune, 'SPEED', o.clipFps, 2, 30, 12, n => { thing().clipFps = n; }, 'SPEED', v => v + ' a second');
+  if (k === 'CLIP' && !o.fit && !o.tapePrint) slide(tune, 'SPEED', Math.round((o.rate || 1) * 100), 13, 800, 100, n => { thing().rate = n / 100; }, 'SPEED', v => v + '%');
   slide(tune, 'FADE IN', o.fadeIn, 0, 16, 0, n => { thing().fadeIn = n; }, 'FADE IN', v => v + ' beats');
   slide(tune, 'FADE OUT', o.fadeOut, 0, 16, 0, n => { thing().fadeOut = n; }, 'FADE OUT', v => v + ' beats');
   const E = VE(), solid = /3D$/.test(k) || ['BOX', 'CIRCLE', 'STAR', 'POLY'].includes(k);
@@ -325,7 +325,7 @@ function settings() {
     modular(o),
     h('a.p-btn', { href: '#/open/lab/videotape' }, 'Open Videotape Lab'),
     k === 'TEXT' || k === 'LYRICS' ? h('div.vd-picks', null, words(k === 'TEXT' ? 'Words' : 'If nothing is sung', o.text, set('text', 'WORDS'), v => { thing().text = v; }), choose('Face', E.FONT_MODES, o.font, set('font', 'FACE')), choose('Look', E.LOOK_MODES, o.look, set('look', 'LOOK'), P.LOOKS), k === 'LYRICS' ? choose('Set as', E.LYRIC_STYLES, o.lyricStyle, set('lyricStyle', 'LYRICS')) : null) : null,
-    k === 'CLIP' ? h('div.vd-picks', null, choose('Look', E.CLIP_LOOKS, o.clipLook, set('clipLook', 'LOOK'), { RAW: 'As filmed', TINT: 'Tinted', VHS: 'Tape', KALEID: 'Kaleidoscope', DUOTONE: 'Two colours' }), choose('Plays', ['fwd', 'rev', 'ping'], o.clipPing ? 'ping' : o.clipRev ? 'rev' : 'fwd', v => edit('PLAYS', () => { const t = thing(); t.clipPing = v === 'ping'; t.clipRev = v === 'rev'; }), { fwd: 'Forward', rev: 'Backward', ping: 'There and back' })) : null,
+    k === 'CLIP' ? h('div.vd-picks', null, choose('Look', E.CLIP_LOOKS, o.clipLook, set('clipLook', 'LOOK'), { RAW: 'As filmed', TINT: 'Tinted', VHS: 'Tape', KALEID: 'Kaleidoscope', DUOTONE: 'Two colours' }), choose('Plays', ['fwd', 'rev', 'ping'], o.loop === 'PING' ? 'ping' : o.rev ? 'rev' : 'fwd', v => edit('PLAYS', () => { const t = thing(); t.loop = v === 'ping' ? 'PING' : 'LOOP'; t.rev = v === 'rev'; }), { fwd: 'Forward', rev: 'Backward', ping: 'There and back' })) : null,
     fills && k !== 'VSE' ? null : swatches('Colour', E.SWATCH_COLORS, o.color, set('color', 'COLOUR')),
     group('Where it is', seg('Where it is', [['start', 'AT THE START'], ['end', 'AT THE END']], pose(), v => { H.ui.vid_pose_mode = v; H.ui.vid_scrub = v === 'end' ? 1 : 0; rev++; H.render(); H.paint(); }), place),
     h('details.k-more', { open: H.more || null, ontoggle: ev => { H.more = ev.target.open; } }, h('summary.k-more-sum', { 'data-key': 'more' }, 'MOVES AND BLENDS'), more),

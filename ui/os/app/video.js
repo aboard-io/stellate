@@ -520,10 +520,10 @@ vid.testCard = () => card || (card = vid.clipFromRGBA('TEST CARD', [0, 1, 2, 3, 
 })));
 vid.clipBytes = s => vid.clips(s).slice(0,vid.CLIP_SLOTS).reduce((n, c) => n + (c ? c.n * vid.CW * vid.CH : 0), 0);
 // ======================================================================= the clip library (43.16): films from archive.org
-// ui/clips/index.json: loops cut from the Prelinger Archives (tools/make_clips.mjs), each a PNG of 64 frames of 160 x 100 in
-// an 8 x 8 grid, with where it came from (its page, the second it starts at), its title, year and licence, and a note.
+// ui/clips/index.json: loops cut from the Prelinger Archives (tools/make_clips.mjs), each a video (os/video/footage.js
+// reads its pictures), with where it came from (its page, the second it starts at), its title, year and licence, and a note.
 // Paul's own note on one is kept here (localStorage); a clip taken into a slot carries its note and where it came from
-// (its catalogue line; its page kept, never shown) into the song, where the note can be changed again. A slot's clip is doubled to 320 x 200, and as
+// (its catalogue line; its page kept, never shown) into the song, where the note can be changed again. A slot's clip is 320 x 200, and as
 // many frames as fit the clip memory (8, 16, 32 or 64, taken evenly so the loop keeps its length).
 vid.LIB_FRAMES = [8, 16, 32, 64];
 /** @type {LibClip[] | null} */
@@ -556,17 +556,6 @@ vid.libFit = (s, slot) => {
 };
 // the frames a film brings into a slot: as picked (FRAMES), cut to what fits
 vid.libCount = (s, slot) => { const fit = vid.libFit(s, slot), want = vid.LIB_FRAMES[((vid.ui().libN || 0) | 0) - 1]; return want ? (want <= fit ? want : 0) : fit; };
-// a library clip's grid (RGBA, 8 x 8 frames of fw x fh) to n frames of 320 x 200, each pixel doubled
-vid.libFrames = (grid, n, fw = 160, fh = 100) => {
-  const out = [], W = vid.CW, H = vid.CH, gw = fw * 8;
-  for (let k = 0; k < n; ++k) {
-    const f = Math.floor(k * 64 / n), ox = (f % 8) * fw, oy = Math.floor(f / 8) * fh, px = new Uint8ClampedArray(W * H * 4);
-    for (let y = 0; y < H; ++y) { const sy = oy + Math.floor(y * fh / H); for (let x = 0; x < W; ++x) { const si = (sy * gw + ox + Math.floor(x * fw / W)) * 4, di = (y * W + x) * 4; px[di] = grid[si]; px[di + 1] = grid[si + 1]; px[di + 2] = grid[si + 2]; px[di + 3] = 255; } }
-    out.push(px);
-  }
-  return out;
-};
-vid.libImage = {};
 // a slot's clip's note, URL or name changed (in the song)
 // a clip's card (43.16), every field Paul's to change: in the song (a slot's clip) and on the machine (a library film)
 vid.CLIP_FIELDS = [['name', 'NAME', 24], ['note', 'NOTE', 200], ['title', 'TITLE', 60], ['year', 'YEAR', 12], ['cat', 'CAT. NO.', 24], ['licence', 'LICENCE', 40]];
