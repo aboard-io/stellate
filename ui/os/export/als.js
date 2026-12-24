@@ -399,7 +399,7 @@ const DONOR_BY_INSTR = [
 function donorFor(chair, instr) {
   if (chair === "drums") return DONOR_TRACK.drums;
   if (chair === "bass") return DONOR_TRACK.bass;   // glide outranks the family
-  for (const [re, track] of DONOR_BY_INSTR) if (re.test(instr || "")) return track;
+  for (const [re, track] of /** @type {[RegExp, string][]} */ (DONOR_BY_INSTR)) if (re.test(instr || "")) return track;
   return DONOR_TRACK[chair] || DONOR_TRACK[""];
 }
 

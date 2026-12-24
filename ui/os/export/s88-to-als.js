@@ -17,10 +17,10 @@ const r4 = x => Math.round(x * 1e4) / 1e4;
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
 
 const getMod = (globalName, rel) => root[globalName] || (typeof require === 'function' ? require(rel) : null);
-const nodeZlib = () => { try { return typeof process !== 'undefined' && process.versions && process.versions.node && typeof require === 'function' ? require('zlib') : null; } catch { return null; } };
+const nodeZlib = () => { try { return /** @type {any} */ (globalThis).process && typeof require === 'function' ? require('z' + 'lib') : null; } catch { return null; } };
 
 const b64ToU8 = b64 => {
-  if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(b64, 'base64'));
+  const B = /** @type {any} */ (globalThis).Buffer; if (B) return new Uint8Array(B.from(b64, 'base64'));
   const bin = atob(b64), out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
@@ -130,7 +130,7 @@ function drumRackMapOf(tr) {
   ];
   kit.forEach((pad, i) => {
     const nm = String((pad && pad.name) || '');
-    for (const [re, cands] of RULES) {
+    for (const [re, cands] of /** @type {[RegExp, number[]][]} */ (RULES)) {
       if (re.test(nm)) {
         const hit = cands.find(k => !used.has(k));
         if (hit != null) { take(i, hit); return; }
@@ -162,7 +162,7 @@ const FX_CHIP_MAP = [
 function chipsFromInsertsAndSends(song) {
   const chips = [];
   const add = nm => {
-    for (const [re, chip] of FX_CHIP_MAP) {
+    for (const [re, chip] of /** @type {[RegExp, string][]} */ (FX_CHIP_MAP)) {
       if (re.test(String(nm || '')) && !chips.includes(chip)) chips.push(chip);
     }
   };

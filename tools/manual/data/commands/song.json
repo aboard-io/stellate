@@ -57,6 +57,11 @@
    "args": {
     "mix": "Make the mix as one file. It is made when nothing else is asked for.",
     "stems": "Make a file of each track.",
+    "stemsThroughMaster": "With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix.",
+    "bext": "Write Broadcast WAV files, with the name and the date in them.",
+    "als": "Make an Ableton Live 12 set. Tracks of recordings are left out.",
+    "abl": "Make a set for Ableton Move.",
+    "dawproject": "Make a DAWproject, an open format that other programs read. The page opens one as well.",
     "midi": "`\"played\"` writes the MIDI as it is heard. `\"written\"` writes it as the patterns hold it.",
     "musicxml": "Write the notes as MusicXML, which notation programs open. `\"played\"` or `\"written\"`, as for `midi`.",
     "split": "With `midi`, make a MIDI file for each track as well.",

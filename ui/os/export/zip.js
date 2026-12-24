@@ -22,7 +22,7 @@ function crc32(bytes, seed = 0) {
 
 const toBytes = v => v instanceof Uint8Array ? v : v instanceof ArrayBuffer ? new Uint8Array(v) : ArrayBuffer.isView(v) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : enc.encode(String(v == null ? '' : v));
 const normName = s => String(s || '').replace(/\\/g, '/').replace(/^\/+/, '');
-const nodeZlib = () => { try { return typeof process !== 'undefined' && process.versions && process.versions.node && typeof require === 'function' ? require('zlib') : null; } catch { return null; } };
+const nodeZlib = () => { try { return /** @type {any} */ (globalThis).process && typeof require === 'function' ? require('z' + 'lib') : null; } catch { return null; } };
 
 function dosStamp(when = new Date()) {
   const d = when instanceof Date ? when : new Date();

@@ -31,5 +31,8 @@ try {
   const deck = n => page.evaluate(n => { const d = window.S88App.dj.deck(n); return { name: d.name, playing: d.playing, pos: d.pos, tempo: d.tempo, loud: Math.max(...d.peaks) }; }, n); assert.ok((await deck(0)).loud > .05 && (await deck(1)).loud > .05);
   await k('deck1match').click(); assert.ok(Math.abs((await deck(1)).tempo - (await deck(0)).tempo) < .1); await k('deck0play').click(); await page.keyboard.press('b'); await page.waitForTimeout(300); const a = await deck(0); assert.ok(a.playing && a.pos > 0 && (await deck(1)).playing);
   await k('xf').focus(); await page.keyboard.press('End'); assert.equal(await page.evaluate(() => window.S88App.dj.xf()), 100); await page.keyboard.press('Escape'); await page.waitForTimeout(300); assert.equal((await deck(0)).playing || (await deck(1)).playing, false);
+  // the sets for other programs, by the command alone, and a track through the master
+  const other = await page.evaluate(async () => { const r = await window.S88C.exec('song.export', { als: true, abl: true, dawproject: true }); return r.error || r.made.map(x => [x.name.replace(/^.*\./, ''), x.blob.size > 1000]); }); assert.deepEqual(other, [['als', true], ['dawproject', true], ['abl', true]]);
+  const thru = await page.evaluate(async () => { const r = await window.S88C.exec('song.export', { stems: true, stemsThroughMaster: true, bext: true, range: 'bars', from: 1, to: 1, tail: 0 }); return r.error || r.files; }); assert(Array.isArray(thru) && thru.some(n => /^Stems\//.test(n)), JSON.stringify(thru));
   assert.equal(await page.evaluate(() => JSON.stringify(window.S88.song)), before); assert.deepEqual(errors, []); console.log('room-export: ok');
 } finally { await browser.close(); }

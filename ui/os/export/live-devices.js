@@ -1361,6 +1361,7 @@ function putEnvelopes(track, envelopes) {
  * cutoff lane (both are Hz), the track's own static volume for a level lane
  * (see the volume law in als.js).
  */
+/** @param {any} lane @param {number} beat0 @param {number} beats @param {(v: any, t?: number) => any} [scale] */
 function laneEvents(lane, beat0, beats, scale = (v) => v) {
   const pts = (lane && lane.points) || [];
   if (!pts.length) return [];

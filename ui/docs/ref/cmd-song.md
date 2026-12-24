@@ -409,7 +409,7 @@ See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm)
 ## song.export
 
 ```text
-song.export [mix=TRUE] [stems=TRUE] [midi=TEXT] [musicxml=TEXT] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
+song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [bext=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [midi=TEXT] [musicxml=TEXT] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
 ```
 
 Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file.
@@ -420,6 +420,11 @@ Table: Arguments of song.export
 | --- | --- | --- | --- | --- | --- |
 | `mix` | true or false | No |  |  | Make the mix as one file. It is made when nothing else is asked for. |
 | `stems` | true or false | No |  |  | Make a file of each track. |
+| `stemsThroughMaster` | true or false | No |  |  | With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix. |
+| `bext` | true or false | No |  |  | Write Broadcast WAV files, with the name and the date in them. |
+| `als` | true or false | No |  |  | Make an Ableton Live 12 set. Tracks of recordings are left out. |
+| `abl` | true or false | No |  |  | Make a set for Ableton Move. |
+| `dawproject` | true or false | No |  |  | Make a DAWproject, an open format that other programs read. The page opens one as well. |
 | `midi` | string | No | played, written |  | `"played"` writes the MIDI as it is heard. `"written"` writes it as the patterns hold it. |
 | `musicxml` | string | No | played, written |  | Write the notes as MusicXML, which notation programs open. `"played"` or `"written"`, as for `midi`. |
 | `split` | true or false | No |  |  | With `midi`, make a MIDI file for each track as well. |

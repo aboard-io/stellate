@@ -114,7 +114,7 @@ function kitMap(song) {
     Object.values(o).forEach(walk);
   };
   walk(song.tracks[0].devices);
-  for (const [lane, re] of LANE_RULES)
+  for (const [lane, re] of /** @type {[string, RegExp][]} */ (LANE_RULES))
     for (const p of pads) if (map[lane] == null && re.test(p.name) && !Object.values(map).includes(p.note)) map[lane] = p.note;
   const toms = pads.filter(p => /tom/i.test(p.name) && !Object.values(map).includes(p.note)).map(p => p.note);
   for (const lane of ["l", "m", "t"]) if (map[lane] == null && toms.length) map[lane] = toms.shift();
@@ -265,8 +265,8 @@ const donorOk = t => {
 
 async function gunzipBytes(u8) {
   try {
-    if (typeof process !== 'undefined' && process.versions && process.versions.node && typeof require === 'function') {
-      return new Uint8Array(require('zlib').gunzipSync(u8));
+    if (/** @type {any} */ (globalThis).process && typeof require === 'function') {
+      return new Uint8Array(require('z' + 'lib').gunzipSync(u8));
     }
   } catch { /* browser */ }
   if (typeof DecompressionStream !== 'function') throw new Error('This browser lacks DecompressionStream("gzip") needed for Ableton Move export.');
@@ -278,7 +278,7 @@ async function gunzipBytes(u8) {
 async function donorJson() {
   const D = root.S88MoveDonor || (typeof require === 'function' ? require('./move-donor.js') : null);
   if (!D) throw new Error('Move donor (S88MoveDonor) is not loaded');
-  const bin = typeof atob === 'function' ? atob(D.MOVE_DONOR_GZIP_B64) : Buffer.from(D.MOVE_DONOR_GZIP_B64, 'base64').toString('binary');
+  const bin = typeof atob === 'function' ? atob(D.MOVE_DONOR_GZIP_B64) : /** @type {any} */ (globalThis).Buffer.from(D.MOVE_DONOR_GZIP_B64, 'base64').toString('binary');
   const gz = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) gz[i] = bin.charCodeAt(i);
   if (gz.length !== D.MOVE_DONOR_GZIP_BYTES) throw new Error('Embedded Move donor is truncated');

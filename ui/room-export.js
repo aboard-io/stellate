@@ -55,13 +55,13 @@ window.S88Rooms.made.export = async (el, g) => {
   // ======================================================================= making it
   async function start() {
     if (job && job.busy) return stop(); const f = files(); if (!f.length) return; const mine = job = { busy: true, p: 0, words: 'Getting ready', out: [], stop: false, tell: null }; paint();
-    const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, hasAudio = o.mix || o.stems || o.midi, both = hasAudio && o.video ? 0.4 : 1;
+    const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, hasAudio = o.mix || o.stems || o.midi, other = async what => { const r = await X.ask({ ...r0, ...what }); if (r.error) throw new Error(r.error); mine.out.push(r); }, both = hasAudio && o.video ? 0.4 : 1;
     try {
       if (hasAudio) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, 'Making the sound') }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
       if (o.video && !mine.stop) { const r = await film(mine, r0, (p, w) => tell(both === 1 ? p : 0.4 + p * 0.6, w)); if (r) mine.out.push(r); else mine.stop = true; }
-      if (o.als && !mine.stop) { tell(0.85, 'Building Ableton Live set'); mine.out.push(await X.exportAls(r0)); }
-      if (o.dawproject && !mine.stop) { tell(0.92, 'Building DAWproject'); mine.out.push(await X.exportDawProject(r0)); }
-      if (o.move && !mine.stop) { tell(0.96, 'Building Ableton Move set'); mine.out.push(await X.exportMove(r0)); }
+      if (o.als && !mine.stop) { tell(0.85, 'Building Ableton Live set'); await other({ als: true }); }
+      if (o.dawproject && !mine.stop) { tell(0.92, 'Building DAWproject'); await other({ dawproject: true }); }
+      if (o.move && !mine.stop) { tell(0.96, 'Building Ableton Move set'); await other({ abl: true }); }
     } catch (e) { mine.error = String(e && e.message || e); }
     mine.busy = false; if (mine.tell) mine.tell(true); else g.say(mine.error ? 'The export stopped: ' + mine.error : mine.out.length ? 'Saved ' + mine.out.map(x => x.name).join(' and ') : 'The export was stopped');
   }
