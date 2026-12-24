@@ -131,20 +131,9 @@ function build(shown, win, o) {
           y: b + 15 * u, size, weight: 600, text, most: width, role: 'note', color: ink, a: 1 });
         if (edit && edit.from != null && s.size > 0) {
           const t = s.y + s.h * edit.from / s.size, end = s.y + s.h * ((edit.to ?? edit.from) + 1) / s.size;
-          const band = { x: left, y: Math.max(y0, t), w: x1 - left, h: Math.min(y1, Math.max(end, t + 4 * u)) - Math.max(y0, t) };
-          // Leave holes in a changed line for pinned headings, labels and flags.
-          if (band.h > 0) {
-            let spans = [[left, x1]];
-            for (const q of [box, ...blocked]) if (hits(q, band)) {
-              spans = spans.flatMap(([l, r]) => [[l, Math.min(r, q.x)], [Math.max(l, right(q)), r]])
-                .filter(([l, r]) => r - l >= 4 * u);
-            }
-            for (const [l, r] of spans) {
-              boxes.push({ ...band, x: l, w: r - l });
-              parts.push(rect(id, l, band.y, r - l, band.h, bg),
-                rect(id, l, band.y + band.h / 4, r - l, band.h / 2, hue));
-            }
-          }
+          // (a slim bar down the edge, as an editor shows changed lines: it covers nothing)
+          const y = Math.max(y0, t), to = Math.min(y1, Math.max(end, t + 4 * u));
+          if (to > y) parts.push(rect(id, left, y, 3 * u, to - y, hue));
         }
         commit(kind, id, parts, boxes); return;
       }

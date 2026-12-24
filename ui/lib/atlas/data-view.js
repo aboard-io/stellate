@@ -145,11 +145,23 @@
     return n + ' ' + unit + (n === 1 ? '' : 's') + ': ' + names.join(', ') + (n > 3 ? '…' : '');
   }
 
-  /** @param {any} v */
-  function token(v) {
+  // Words in a table need no quote marks, unless they could be taken for something else ("12", "true", nothing)
+  /** @param {string} s */
+  function plain(s) {
+    if (!s.trim() || s !== s.trim()) return JSON.stringify(s);
+    try {
+      JSON.parse(s);
+      return JSON.stringify(s);
+    } catch {
+      return s;
+    }
+  }
+
+  /** @param {any} v @param {boolean} [cell] */
+  function token(v, cell) {
     const text = el('span', 'dv-token');
     text.dataset.type = v === null ? 'null' : type(v);
-    text.textContent = preview(v);
+    text.textContent = cell && typeof v === 'string' ? plain(v) : preview(v);
     if (text.dataset.type === 'color') {
       const chip = el('i');
       chip.style.backgroundColor = v;
@@ -675,7 +687,7 @@
           b.append(on ? '▾ ' : '▸ ');
         }
         if (typeof v === 'number') b.className = 'dv-number';
-        b.append(token(v));
+        b.append(token(v, true));
         b.onkeydown = e => arrows(e, i, j);
         td.append(b);
       }

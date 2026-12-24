@@ -65,7 +65,7 @@ try {
   assert.equal(await p.evaluate(() => map.chosen), 'r.0');
   await key('['); await rest();
   assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Everything');
-  await p.getByRole('button', { name:'Tree', exact:true }).click();
+  await p.getByRole('button', { name:'Outline', exact:true }).click();
   await level(1);
   const stats = await p.evaluate(async () => {
     let seed = 47, lost = 0, max = 0, moved = 0;
