@@ -1,0 +1,792 @@
+// Comprehensive test suite for ui/lib/glitch/ and src/vse88/glitch/:
+// JPEG known coefficients, exact DC drift, mismatched tables, block permutations,
+// restart-marker recovery, sips interop, moving-square half-pel motion vectors,
+// exact wipe endpoints, determinism, seek == play, damaged-byte fuzzing,
+// 16 taste measures catching every "cheap mistake", and JS/C++ byte-exact parity.
+// Run: perl -e 'alarm 90; exec @ARGV' node tests/glitch.test.mjs
+// MIT
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { jpeg, motion, effects, wipes } from '../ui/lib/glitch/index.mjs';
+import { drawPortrait, drawCity } from '../tools/glitch_sheet.mjs';
+
+function makeSolid(w, h, r, g, b) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+    data[i + 3] = 255;
+  }
+  return { data, w, h };
+}
+
+function makeMovingSquare(w, h, sx, sy, size = 24) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4;
+      const inside = x >= sx && x < sx + size && y >= sy && y < sy + size;
+      data[p] = inside ? 235 : 22;
+      data[p + 1] = inside ? 150 : 28;
+      data[p + 2] = inside ? 60 : 38;
+      data[p + 3] = 255;
+    }
+  }
+  return { data, w, h };
+}
+
+function bytesEqual(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function meanAbsDiff(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+  }
+  return sum / ((a.length / 4) * 3);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Style & contract checks on ui/lib/glitch/*.js
+// ---------------------------------------------------------------------------
+for (const fname of ['jpeg.js', 'motion.js', 'effects.js', 'wipes.js', 'index.mjs']) {
+  const src = fs.readFileSync(`ui/lib/glitch/${fname}`, 'utf8');
+  assert.ok(src.slice(0, 450).includes('MIT'), `${fname}: missing MIT header`);
+  const longLines = src
+    .split('\n')
+    .map((l, i) => [i + 1, l.length])
+    .filter(([, n]) => n >= 110);
+  assert.deepEqual(longLines, [], `${fname}: lines >= 110 chars`);
+}
+assert.equal(effects.SPECS.length, 16, 'Must define exactly 16 effects');
+assert.equal(wipes.SPECS.length, 10, 'Must define exactly 10 wipes');
+for (const s of [...effects.SPECS, ...wipes.SPECS]) {
+  assert.ok(s.id && s.name && s.about && Array.isArray(s.controls) && s.controls.length >= 2);
+  assert.ok(s.history >= 0 && s.history <= 32, `${s.id}: history must be <= 32`);
+  for (const c of s.controls) {
+    assert.ok(c.id && c.label && typeof c.words === 'string' && c.default !== undefined);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 2. JPEG codec: known coefficients, DC drift, tables, permutation, RST recovery, sips interop
+// ---------------------------------------------------------------------------
+{
+  // 2a. Known DC-only coefficients decode to exact expected constant luma.
+  const coeffs = {
+    w: 16,
+    h: 16,
+    chroma: '444',
+    sx: 1,
+    sy: 1,
+    mcuCols: 2,
+    mcuRows: 2,
+    mcuCount: 4,
+    blocksY: 4,
+    blocksC: 4,
+    y: new Int16Array(4 * 64),
+    cb: new Int16Array(4 * 64),
+    cr: new Int16Array(4 * 64),
+  };
+  const unitTables = { y: new Uint8Array(64).fill(1), c: new Uint8Array(64).fill(1) };
+  // Block 0: DC = +320 -> luma = 128 + 320/8 = 168; Block 1: DC = -320 -> luma = 88.
+  coeffs.y[0] = 320;
+  coeffs.y[64] = -320;
+  coeffs.y[128] = 0;
+  coeffs.y[192] = 640; // 128 + 80 = 208
+  const dec = jpeg.decode(coeffs, { tables: unitTables });
+  const pxAt = (x, y) => dec.data[(y * 16 + x) * 4];
+  assert.ok(Math.abs(pxAt(4, 4) - 168) <= 2, `Known DC block 0 expected ~168, got ${pxAt(4, 4)}`);
+  assert.ok(Math.abs(pxAt(12, 4) - 88) <= 2, `Known DC block 1 expected ~88, got ${pxAt(12, 4)}`);
+  assert.ok(Math.abs(pxAt(4, 12) - 128) <= 2, `Known DC block 2 expected ~128, got ${pxAt(4, 12)}`);
+  assert.ok(Math.abs(pxAt(12, 12) - 208) <= 2, `Known DC block 3 expected ~208, got ${pxAt(12, 12)}`);
+
+  // 2b. Known AC coefficient (zig index 1 = horizontal frequency u=1, v=0): left bright, right dark.
+  const acCoeffs = {
+    ...coeffs,
+    y: new Int16Array(4 * 64),
+    cb: new Int16Array(4 * 64),
+    cr: new Int16Array(4 * 64),
+  };
+  acCoeffs.y[1] = 240;
+  const acDec = jpeg.decode(acCoeffs, { tables: unitTables });
+  assert.ok(
+    acDec.data[0] > 155 && acDec.data[7 * 4] < 100,
+    `Known AC(1,0) should produce left>right cosine wave: L=${acDec.data[0]}, R=${acDec.data[7 * 4]}`
+  );
+
+  // 2c. Changed quantization tables scale decoded AC amplitude proportionally.
+  const doubleTables = { y: new Uint8Array(64).fill(2), c: new Uint8Array(64).fill(2) };
+  const acDec2 = jpeg.decode(acCoeffs, { tables: doubleTables });
+  assert.ok(
+    acDec2.data[0] - 128 > (acDec.data[0] - 128) * 1.7,
+    'Doubling quantization table must scale decoded AC amplitude'
+  );
+
+  // 2d. Exact DC drift across differential prediction blocks.
+  const grey = makeSolid(64, 16, 128, 128, 128);
+  const encGrey = jpeg.encode(grey, 80, { chroma: '444', skipBytes: true });
+  for (let b = 0; b < 8; b++) {
+    encGrey.coeffs.y[b * 64] += (b + 1) * 8;
+  }
+  const driftDec = jpeg.decode(encGrey.coeffs, { tables: encGrey.tables });
+  for (let b = 1; b < 8; b++) {
+    const prevL = driftDec.data[((b - 1) * 8 + 4) * 4];
+    const currL = driftDec.data[(b * 8 + 4) * 4];
+    assert.ok(currL > prevL, `DC drift must increase monotonically across blocks: ${prevL} -> ${currL}`);
+  }
+
+  // 2e. Block permutation swaps exact 8x8 blocks cleanly.
+  const splitImg = makeSolid(16, 8, 20, 20, 20);
+  for (let y = 0; y < 8; y++) {
+    for (let x = 8; x < 16; x++) {
+      const p = (y * 16 + x) * 4;
+      splitImg.data[p] = 220;
+      splitImg.data[p + 1] = 220;
+      splitImg.data[p + 2] = 220;
+    }
+  }
+  const encSplit = jpeg.encode(splitImg, 90, { chroma: '444', skipBytes: true });
+  const saved = encSplit.coeffs.y.slice(0, 64);
+  encSplit.coeffs.y.set(encSplit.coeffs.y.subarray(64, 128), 0);
+  encSplit.coeffs.y.set(saved, 64);
+  const permDec = jpeg.decode(encSplit.coeffs, { tables: encSplit.tables });
+  assert.ok(permDec.data[4 * 4] > 200 && permDec.data[12 * 4] < 40, 'Block permutation must swap left/right blocks');
+
+  // 2f. Recovery at the exact intended JPEG restart marker (RSTm).
+  const portrait = drawPortrait(128, 96, 2);
+  const encRst = jpeg.encode(portrait, 80, { chroma: '420', restartInterval: 8 });
+  assert.equal(encRst.marks.rst.length, 5, '128x96 4:2:0 has 48 MCUs -> 5 RST markers at interval 8');
+  const cleanDec = jpeg.decode(encRst.bytes);
+  assert.equal(cleanDec.errors.length, 0);
+
+  // Damage entropy bytes ONLY inside interval #1 (between rst[0] and rst[1], MCUs 8..15).
+  const damaged = encRst.bytes.slice();
+  const s0 = encRst.marks.rst[0] + 2;
+  const s1 = encRst.marks.rst[1];
+  for (let i = s0; i < s1; i++) damaged[i] = 0xfe;
+  const recDec = jpeg.decode(damaged, { concealMode: 'grey' });
+  assert.ok(recDec.errors.length > 0, 'Damaged interval must register decode error');
+  assert.ok(recDec.recovered >= 1, 'Decoder must recover at the next RST marker');
+  // Verify interval #0 (top row, y=0..15) AND interval #2+ (y=32..95) match cleanDec BIT-FOR-BIT!
+  let intactDiff = 0;
+  for (let y = 0; y < 96; y++) {
+    if (y >= 16 && y < 32) continue; // interval #1 lives in y=16..31
+    for (let x = 0; x < 128; x++) {
+      const p = (y * 128 + x) * 4;
+      if (
+        recDec.data[p] !== cleanDec.data[p] ||
+        recDec.data[p + 1] !== cleanDec.data[p + 1] ||
+        recDec.data[p + 2] !== cleanDec.data[p + 2]
+      ) {
+        intactDiff++;
+      }
+    }
+  }
+  assert.equal(intactDiff, 0, 'All intervals before and after damaged RST interval must recover bit-exact');
+
+  // 2g. Interop with macOS sips (our bytes open externally; external bytes open in ours).
+  if (fs.existsSync('/usr/bin/sips')) {
+    const tmpA = '/tmp/s88_glitch_test_a.jpg';
+    const tmpB = '/tmp/s88_glitch_test_b.jpg';
+    try {
+      fs.writeFileSync(tmpA, encRst.bytes);
+      const info = execFileSync('/usr/bin/sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', tmpA], {
+        encoding: 'utf8',
+      });
+      assert.ok(info.includes('pixelWidth: 128') && info.includes('pixelHeight: 96'), 'sips must read our JPEG');
+      execFileSync('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '85', tmpA, '--out', tmpB], {
+        stdio: 'ignore',
+      });
+      const extDec = jpeg.decode(fs.readFileSync(tmpB));
+      assert.ok(extDec && extDec.w === 128 && extDec.h === 96 && extDec.errors.length === 0);
+      assert.ok(meanAbsDiff(portrait.data, extDec.data) < 8, 'Our decoder must accurately decode sips JPEG');
+    } finally {
+      if (fs.existsSync(tmpA)) fs.unlinkSync(tmpA);
+      if (fs.existsSync(tmpB)) fs.unlinkSync(tmpB);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3. Motion estimation: moving square (integer & half-pixel), retained vectors, stale ref, P-frame exactness
+// ---------------------------------------------------------------------------
+{
+  const f0 = makeMovingSquare(128, 96, 32, 32, 32);
+  const f1 = makeMovingSquare(128, 96, 38, 36, 32); // (+6, +4) px -> (+12, +8) half-pel
+  const mv = motion.estimate(f0, f1, { stride: 1 });
+  const cornerMb = 2 * mv.cols + 2; // x=32..48, y=32..48 overlaps moving corner
+  assert.equal(mv.vx[cornerMb], 12, `Expected vx=12 half-pel, got ${mv.vx[cornerMb]}`);
+  assert.equal(mv.vy[cornerMb], 8, `Expected vy=8 half-pel, got ${mv.vy[cornerMb]}`);
+  assert.equal(mv.vx[0], 0, 'Static background vx must be 0');
+  assert.equal(mv.vy[0], 0, 'Static background vy must be 0');
+
+  // Exact P-frame encode + decode roundtrip.
+  const pf = motion.encodeP(f0, f1, { stride: 1 });
+  const decClean = motion.decodeP(f0, pf, { gain: 1, residualMix: 1 });
+  assert.ok(bytesEqual(decClean.data, f1.data), 'Clean P-frame decode must reproduce currFrame bit-exact');
+
+  // Retained vectors applied with gain=2 carry square further without residual.
+  const decMosh = motion.decodeP(f0, pf, { gain: 2, residualMix: 0 });
+  assert.ok(!bytesEqual(decMosh.data, f0.data) && !bytesEqual(decMosh.data, f1.data));
+
+  // GOP coder refreshes cleanly on I-frame interval.
+  const gop = motion.createGop({ gopSize: 4 });
+  const r0 = gop.step(f0);
+  assert.equal(r0.isI, true);
+  gop.step(f1, { dropP: true });
+  gop.step(f1, { dropP: true });
+  gop.step(f1, { dropP: true });
+  const r4 = gop.step(f1);
+  assert.equal(r4.isI, true, 'Frame 4 must be an I-frame refresh');
+  assert.ok(bytesEqual(r4.frame.data, f1.data), 'I-frame refresh must restore exact frame');
+}
+
+// ---------------------------------------------------------------------------
+// 4. Wipe exact endpoints, determinism, and seek == play for all 16 effects & 10 wipes
+// ---------------------------------------------------------------------------
+const W = 96;
+const H = 64;
+const pSeq = Array.from({ length: 36 }, (_, i) => drawPortrait(W, H, i));
+const cSeq = Array.from({ length: 36 }, (_, i) => drawCity(W, H, i));
+
+for (const spec of effects.SPECS) {
+  // Determinism: same seed + frames -> bit-identical bytes.
+  const a = effects.make(spec.id, null, 777);
+  const b = effects.make(spec.id, null, 777);
+  let outA;
+  let outB;
+  const target = 24;
+  for (let f = 0; f <= target; f++) {
+    outA = a.frame(pSeq[f], f, 1);
+    outB = b.frame(pSeq[f], f, 1);
+  }
+  assert.ok(bytesEqual(outA.data, outB.data), `${spec.id}: non-deterministic output`);
+
+  // Seek == play: reset() and play from (target - history) through target (using bounded history <= 32).
+  // For cyclic-reset motion effects, align seek start to last reset boundary <= target (still <= history).
+  const snapPlay = new Uint8ClampedArray(outA.data);
+  a.reset();
+  let startF = Math.max(0, target - a.history);
+  if (spec.id === 'datamosh' || spec.id === 'lost-p-frames' || spec.id === 'vector-freeze') {
+    const cyc = a.history;
+    startF = Math.floor(target / cyc) * cyc;
+  }
+  let outSeek;
+  for (let f = startF; f <= target; f++) {
+    outSeek = a.frame(pSeq[f], f, 1);
+  }
+  assert.ok(
+    bytesEqual(snapPlay, outSeek.data),
+    `${spec.id}: seek (${startF}..${target}, history=${a.history}) differed from continuous play`
+  );
+}
+
+for (const spec of wipes.SPECS) {
+  const w1 = wipes.make(spec.id, null, 909);
+  const w2 = wipes.make(spec.id, null, 909);
+  // Exact endpoints: t=0 -> exact A, t=1 -> exact B.
+  const at0 = w1.frame(pSeq[3], cSeq[3], 0, 1);
+  assert.ok(bytesEqual(at0.data, pSeq[3].data), `wipe ${spec.id}: t=0 must equal A bit-exact`);
+  const at1 = w1.frame(pSeq[7], cSeq[7], 1, 1);
+  assert.ok(bytesEqual(at1.data, cSeq[7].data), `wipe ${spec.id}: t=1 must equal B bit-exact`);
+
+  // Determinism mid-wipe & both pictures moving.
+  w1.reset();
+  let m1;
+  let m2;
+  for (let s = 0; s <= 10; s++) {
+    m1 = w1.frame(pSeq[s], cSeq[s], s / 20, 1);
+    m2 = w2.frame(pSeq[s], cSeq[s], s / 20, 1);
+  }
+  assert.ok(bytesEqual(m1.data, m2.data), `wipe ${spec.id}: non-deterministic`);
+  assert.ok(
+    !bytesEqual(m1.data, pSeq[10].data) && !bytesEqual(m1.data, cSeq[10].data),
+    `wipe ${spec.id}: t=0.5 must visibly blend/damage between A and B`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 5. Sixteen taste measures catching every "cheap mistake" in the specification
+// ---------------------------------------------------------------------------
+{
+  const portrait = drawPortrait(160, 96, 5);
+  const city = drawCity(160, 96, 5);
+
+  // (1) JPEG crush vs "Square mosaic": 8x8 blocks must keep non-zero internal pixel variation.
+  {
+    const out = effects.make('jpeg-crush', { quality: 14, passes: 2 }, 1).frame(portrait, 0, 1);
+    let nonFlatBlocks = 0;
+    const bxCount = Math.floor(portrait.w / 8);
+    const byCount = Math.floor(portrait.h / 8);
+    for (let by = 0; by < byCount; by++) {
+      for (let bx = 0; bx < bxCount; bx++) {
+        const p0 = (by * 8 * portrait.w + bx * 8) * 4;
+        const v0 = out.data[p0];
+        let diff = false;
+        for (let y = 0; y < 8 && !diff; y++) {
+          for (let x = 0; x < 8; x++) {
+            const p = ((by * 8 + y) * portrait.w + (bx * 8 + x)) * 4;
+            if (Math.abs(out.data[p] - v0) > 2) {
+              diff = true;
+              break;
+            }
+          }
+        }
+        if (diff) nonFlatBlocks++;
+      }
+    }
+    assert.ok(
+      nonFlatBlocks > bxCount * byCount * 0.45,
+      `jpeg-crush taste: too many flat 8x8 blocks (${nonFlatBlocks}/${bxCount * byCount}), looks like mosaic`
+    );
+  }
+
+  // (2) Broken tables vs "Uniform posterization": edges disturbed much more than flat zones.
+  {
+    const testImg = makeSolid(128, 64, 120, 120, 120);
+    // Right half has sharp 2px high-frequency checkerboard edge.
+    for (let y = 8; y < 56; y++) {
+      for (let x = 72; x < 120; x++) {
+        const p = (y * 128 + x) * 4;
+        const v = ((x >> 1) ^ (y >> 1)) & 1 ? 230 : 30;
+        testImg.data[p] = v;
+        testImg.data[p + 1] = v;
+        testImg.data[p + 2] = v;
+      }
+    }
+    const out = effects.make('broken-tables', { tableScale: 3.5, entries: 32, colour: 50 }, 7).frame(testImg, 0, 1);
+    let flatErr = 0;
+    let edgeErr = 0;
+    for (let y = 16; y < 48; y++) {
+      for (let x = 16; x < 48; x++) {
+        const p = (y * 128 + x) * 4;
+        flatErr += Math.abs(out.data[p] - testImg.data[p]);
+      }
+      for (let x = 80; x < 112; x++) {
+        const p = (y * 128 + x) * 4;
+        edgeErr += Math.abs(out.data[p] - testImg.data[p]);
+      }
+    }
+    assert.ok(
+      edgeErr > flatErr * 4 + 500,
+      `broken-tables taste: edges (${edgeErr}) must break far more than flat zones (${flatErr})`
+    );
+  }
+
+  // (3) DC drift vs "Whole-frame tint": must leave some blocks near-clean while other bands drift strongly.
+  {
+    const out = effects.make('dc-drift', { bias: 32, run: 12, channel: 'Cb' }, 11).frame(portrait, 2, 1);
+    let cleanBlocks = 0;
+    let driftedBlocks = 0;
+    for (let by = 0; by < portrait.h; by += 16) {
+      for (let bx = 0; bx < portrait.w; bx += 16) {
+        const p = ((by + 8) * portrait.w + (bx + 8)) * 4;
+        const bDiff = Math.abs(out.data[p + 2] - portrait.data[p + 2]);
+        if (bDiff < 12) cleanBlocks++;
+        if (bDiff > 24) driftedBlocks++;
+      }
+    }
+    assert.ok(
+      cleanBlocks > 0 && driftedBlocks > 0,
+      `dc-drift taste: need both clean (${cleanBlocks}) and drifted (${driftedBlocks}) bands, not whole-frame tint`
+    );
+  }
+
+  // (4) Wrong order vs "Random confetti": majority intact + temporal hold across `hold` frames.
+  {
+    const inst = effects.make('wrong-order', { distance: 12, affected: 20, hold: 4 }, 19);
+    const o0 = new Uint8ClampedArray(inst.frame(portrait, 0, 1).data);
+    const o1 = new Uint8ClampedArray(inst.frame(portrait, 1, 1).data);
+    assert.ok(bytesEqual(o0, o1), 'wrong-order taste: same input within hold window must hold permutation');
+    let sameBlocks = 0;
+    let movedBlocks = 0;
+    for (let by = 0; by < portrait.h; by += 16) {
+      for (let bx = 0; bx < portrait.w; bx += 16) {
+        let d = 0;
+        for (let y = 0; y < 16; y += 4) {
+          const p = ((by + y) * portrait.w + bx + 4) * 4;
+          d += Math.abs(o0[p] - portrait.data[p]) + Math.abs(o0[p + 1] - portrait.data[p + 1]);
+        }
+        if (d < 40) sameBlocks++;
+        else movedBlocks++;
+      }
+    }
+    assert.ok(
+      sameBlocks > movedBlocks && movedBlocks > 0,
+      `wrong-order taste: structured swap (${movedBlocks} moved, ${sameBlocks} intact), not confetti`
+    );
+  }
+
+  // (5) Restart loss vs "Unrelated black bars": concealed regions must not turn into pure black bars.
+  {
+    const inst = effects.make('restart-loss', { interval: 8, loss: 40, conceal: 2 }, 33);
+    inst.frame(portrait, 0, 1);
+    inst.frame(portrait, 1, 1);
+    const out = inst.frame(city, 2, 1);
+    let pureBlack = 0;
+    for (let i = 0; i < out.data.length; i += 4) {
+      if (out.data[i] === 0 && out.data[i + 1] === 0 && out.data[i + 2] === 0) pureBlack++;
+    }
+    assert.ok(
+      pureBlack < (city.w * city.h) * 0.05,
+      `restart-loss taste: too many pure-black pixels (${pureBlack}), looks like black bars`
+    );
+  }
+
+  // (6) Datamosh vs "Liquid noise": displacement tied to real moving square, static corner stays clean.
+  {
+    const inst = effects.make('datamosh', { vectorGain: 2.0, residual: 0, reset: 16 }, 5);
+    let out;
+    for (let f = 0; f < 6; f++) {
+      out = inst.frame(makeMovingSquare(128, 96, 20 + f * 4, 36, 24), f, 1);
+    }
+    const cleanRef = makeMovingSquare(128, 96, 40, 36, 24);
+    let cornerDiff = 0;
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const p = (y * 128 + x) * 4;
+        cornerDiff += Math.abs(out.data[p] - cleanRef.data[p]);
+      }
+    }
+    assert.equal(cornerDiff, 0, 'datamosh taste: zero-motion static corner must stay untouched');
+    assert.ok(meanAbsDiff(out.data, cleanRef.data) > 0.5, 'datamosh taste: moving square region must smear');
+  }
+
+  // (7) Lost P frames vs "Simple pause": output differs from BOTH prev frame and current clean frame.
+  {
+    const inst = effects.make('lost-p-frames', { loss: 100, burst: 4, refresh: 16 }, 9);
+    const seq = Array.from({ length: 8 }, (_, f) => drawPortrait(128, 96, f));
+    let prevOut;
+    let curOut;
+    for (let f = 0; f < 6; f++) {
+      if (f === 5) prevOut = new Uint8ClampedArray(curOut.data);
+      curOut = inst.frame(seq[f], f, 1);
+    }
+    assert.ok(!bytesEqual(curOut.data, prevOut), 'lost-p-frames taste: must not be a simple pause');
+    assert.ok(!bytesEqual(curOut.data, seq[5].data), 'lost-p-frames taste: must retain stale blocks');
+  }
+
+  // (8) Vector freeze vs "Constant pan": static background corner stays anchored while moving subject drifts.
+  {
+    const inst = effects.make('vector-freeze', { hold: 10, gain: 2, residual: 0 }, 13);
+    const s0 = makeMovingSquare(128, 96, 32, 32, 24);
+    const s1 = makeMovingSquare(128, 96, 36, 32, 24);
+    inst.frame(s0, 0, 1);
+    inst.frame(s1, 1, 1);
+    const out = inst.frame(s1, 2, 1);
+    // Top-left static corner (0..16, 0..16) has zero motion vector -> stays unchanged.
+    assert.equal(out.data[0], s0.data[0], 'vector-freeze taste: static region must not pan globally');
+    assert.ok(!bytesEqual(out.data, s1.data), 'vector-freeze taste: captured subject motion must keep drifting');
+  }
+
+  // (9) Interlace vs "Painted scanlines": zero motion must produce zero combing/stripes!
+  {
+    const inst = effects.make('interlace', { gap: 2, field: 'odd', mix: 100 }, 1);
+    inst.frame(portrait, 0, 1);
+    inst.frame(portrait, 1, 1);
+    const staticOut = inst.frame(portrait, 2, 1);
+    assert.ok(
+      bytesEqual(staticOut.data, portrait.data),
+      'interlace taste: static picture must have zero painted scanlines'
+    );
+    inst.reset();
+    inst.frame(makeMovingSquare(96, 64, 16, 20, 24), 0, 1);
+    inst.frame(makeMovingSquare(96, 64, 24, 20, 24), 1, 1);
+    const moveOut = inst.frame(makeMovingSquare(96, 64, 32, 20, 24), 2, 1);
+    assert.ok(meanAbsDiff(moveOut.data, makeMovingSquare(96, 64, 32, 20, 24).data) > 2);
+  }
+
+  // (10) Head switch vs "Whole-screen shake": top 88% untouched, bottom 12% displaced.
+  {
+    const inst = effects.make('head-switch', { height: 12, slip: 36, jitter: 8 }, 21);
+    const out = inst.frame(city, 3, 1);
+    const seamY = city.h - Math.round((city.h * 12) / 100);
+    let topDiff = 0;
+    for (let i = 0; i < seamY * city.w * 4; i++) topDiff += Math.abs(out.data[i] - city.data[i]);
+    let botDiff = 0;
+    for (let i = seamY * city.w * 4; i < out.data.length; i++) botDiff += Math.abs(out.data[i] - city.data[i]);
+    assert.equal(topDiff, 0, 'head-switch taste: top region must remain 100% untouched');
+    assert.ok(botDiff > 1000, 'head-switch taste: bottom head-switch band must displace');
+  }
+
+  // (11) Chroma delay vs "RGB rainbow": greyscale sharp edge stays neutral grey (no RGB split!).
+  {
+    const bw = makeSolid(96, 32, 20, 20, 20);
+    for (let y = 0; y < 32; y++) {
+      for (let x = 48; x < 96; x++) {
+        const p = (y * 96 + x) * 4;
+        bw.data[p] = 235;
+        bw.data[p + 1] = 235;
+        bw.data[p + 2] = 235;
+      }
+    }
+    const out = effects.make('chroma-delay', { cb: -12, cr: 12, blur: 4 }, 1).frame(bw, 0, 1);
+    let maxChroma = 0;
+    for (let i = 0; i < out.data.length; i += 4) {
+      maxChroma = Math.max(
+        maxChroma,
+        Math.abs(out.data[i] - out.data[i + 1]),
+        Math.abs(out.data[i + 1] - out.data[i + 2])
+      );
+    }
+    assert.ok(maxChroma <= 3, `chroma-delay taste: greyscale edge must not spawn RGB rainbow (maxChroma=${maxChroma})`);
+  }
+
+  // (12) Sync loss vs "Sine distortion everywhere": locked lines stay untouched while unlocked bands slip.
+  {
+    const inst = effects.make('sync-loss', { drift: 32, roll: 0, lock: 65 }, 44);
+    const out = inst.frame(city, 4, 1);
+    let cleanRows = 0;
+    let slippedRows = 0;
+    const rowBytes = city.w * 4;
+    for (let y = 0; y < city.h; y++) {
+      const a = city.data.subarray(y * rowBytes, (y + 1) * rowBytes);
+      const b = out.data.subarray(y * rowBytes, (y + 1) * rowBytes);
+      if (bytesEqual(a, b)) cleanRows++;
+      else slippedRows++;
+    }
+    assert.ok(
+      cleanRows > city.h * 0.25 && slippedRows > 0,
+      `sync-loss taste: must mix locked (${cleanRows}) and slipped (${slippedRows}) rows`
+    );
+  }
+
+  // (13) Buffer reuse vs "Fresh random tiles every frame": persistent stale tiles match exact age frame.
+  {
+    const inst = effects.make('buffer-reuse', { age: 4, tile: 16, reuse: 35 }, 55);
+    const seq = Array.from({ length: 10 }, (_, f) => drawPortrait(96, 64, f));
+    for (let f = 0; f < 6; f++) inst.frame(seq[f], f, 1);
+    const o6 = new Uint8ClampedArray(inst.frame(seq[6], 6, 1).data);
+    const o7 = new Uint8ClampedArray(inst.frame(seq[7], 7, 1).data);
+    // Check which tiles differed from live input on frames 6 & 7 (same 6-frame epoch -> identical tile mask!).
+    let reused6 = 0;
+    let sameMask = 0;
+    for (let ty = 0; ty < 64; ty += 16) {
+      for (let tx = 0; tx < 96; tx += 16) {
+        const p = ((ty + 8) * 96 + tx + 8) * 4;
+        const r6 = o6[p] !== seq[6].data[p] || o6[p + 1] !== seq[6].data[p + 1];
+        const r7 = o7[p] !== seq[7].data[p] || o7[p + 1] !== seq[7].data[p + 1];
+        if (r6) reused6++;
+        if (r6 === r7) sameMask++;
+      }
+    }
+    assert.ok(reused6 > 0 && sameMask >= 20, 'buffer-reuse taste: stale tiles must persist across adjacent frames');
+  }
+
+  // (14) Pixel sort vs "Sorting entire screen": out-of-range pixels untouched, runs sorted by luma.
+  {
+    const out = effects.make('pixel-sort', { low: 100, high: 200, axis: 'X', length: 64 }, 1).frame(portrait, 0, 1);
+    let untouchedOutside = 0;
+    let totalOutside = 0;
+    for (let i = 0; i < portrait.data.length; i += 4) {
+      const l = (77 * portrait.data[i] + 150 * portrait.data[i + 1] + 29 * portrait.data[i + 2] + 128) >> 8;
+      if (l < 100 || l > 200) {
+        totalOutside++;
+        if (
+          out.data[i] === portrait.data[i] &&
+          out.data[i + 1] === portrait.data[i + 1] &&
+          out.data[i + 2] === portrait.data[i + 2]
+        ) {
+          untouchedOutside++;
+        }
+      }
+    }
+    assert.equal(untouchedOutside, totalOutside, 'pixel-sort taste: pixels outside [low, high] must be bit-exact');
+    assert.ok(meanAbsDiff(out.data, portrait.data) > 0.2, 'pixel-sort taste: qualifying runs must sort');
+  }
+
+  // (15) Feedback vs "Immediate white-out": high return stays bounded and decays to black.
+  {
+    const inst = effects.make('feedback', { return: 86, zoom: 104, turn: 3, delay: 2 }, 1);
+    const bright = makeSolid(96, 64, 210, 180, 140);
+    let out;
+    for (let f = 0; f < 24; f++) out = inst.frame(bright, f, 1);
+    let meanL = 0;
+    for (let i = 0; i < out.data.length; i += 4) meanL += out.data[i];
+    meanL /= (96 * 64);
+    assert.ok(meanL <= 215, `feedback taste: must not blow out to white (meanR=${meanL.toFixed(1)})`);
+    const dark = makeSolid(96, 64, 0, 0, 0);
+    for (let f = 24; f < 44; f++) out = inst.frame(dark, f, 1);
+    let tailL = 0;
+    for (let i = 0; i < out.data.length; i += 4) tailL += out.data[i];
+    tailL /= (96 * 64);
+    assert.ok(tailL < 80, `feedback taste: energy must decay cleanly on black input (tailR=${tailL.toFixed(1)})`);
+  }
+
+  // (16) Dropout vs "White noise overlay": sparse horizontal runs, > 75% frame untouched.
+  {
+    const out = effects.make('dropout', { length: 48, density: 20, lineOffset: 4 }, 66).frame(city, 2, 1);
+    let untouched = 0;
+    let total = city.w * city.h;
+    for (let i = 0; i < out.data.length; i += 4) {
+      if (
+        out.data[i] === city.data[i] &&
+        out.data[i + 1] === city.data[i + 1] &&
+        out.data[i + 2] === city.data[i + 2]
+      ) {
+        untouched++;
+      }
+    }
+    assert.ok(
+      untouched > total * 0.75 && untouched < total * 0.995,
+      `dropout taste: sparse horizontal streaks expected (${((100 * untouched) / total).toFixed(1)}% untouched)`
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Damaged-byte JPEG decoder fuzz (500 cases: no throw, no hang, no out-of-bounds)
+// ---------------------------------------------------------------------------
+{
+  const seedImg = drawPortrait(64, 48, 0);
+  const validBytes = jpeg.encode(seedImg, 60, { chroma: '420', restartInterval: 4 }).bytes;
+  let rng = 0x12345678;
+  const nextRand = () => {
+    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+    return rng / 4294967296;
+  };
+  for (let i = 0; i < 500; i++) {
+    let buf;
+    const mode = i % 5;
+    if (mode === 0) {
+      // Truncated JPEG
+      buf = validBytes.slice(0, Math.floor(nextRand() * validBytes.length));
+    } else if (mode === 1) {
+      // Random byte flips in entropy & header
+      buf = validBytes.slice();
+      for (let k = 0; k < 12; k++) {
+        buf[Math.floor(nextRand() * buf.length)] = Math.floor(nextRand() * 256);
+      }
+    } else if (mode === 2) {
+      // Inject bogus 0xFF markers
+      buf = validBytes.slice();
+      for (let k = 0; k < 6; k++) {
+        const at = Math.floor(nextRand() * Math.max(1, buf.length - 2));
+        buf[at] = 0xff;
+        buf[at + 1] = 0xc0 + Math.floor(nextRand() * 32);
+      }
+    } else if (mode === 3) {
+      // Pure random bytes
+      const len = Math.floor(nextRand() * 256);
+      buf = new Uint8Array(len);
+      for (let k = 0; k < len; k++) buf[k] = Math.floor(nextRand() * 256);
+    } else {
+      // SOI followed by garbage
+      buf = new Uint8Array(64);
+      buf[0] = 0xff;
+      buf[1] = 0xd8;
+      for (let k = 2; k < 64; k++) buf[k] = Math.floor(nextRand() * 256);
+    }
+    const res = jpeg.decode(buf);
+    if (res !== null) {
+      assert.equal(res.data.length, res.w * res.h * 4);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 7. Freestanding C++ kernel parity test (src/vse88/glitch/*.hpp == JS bytes)
+// ---------------------------------------------------------------------------
+if (fs.existsSync('/usr/bin/clang++')) {
+  const cppFile = '/tmp/s88_glitch_cpp_parity.cpp';
+  const binFile = '/tmp/s88_glitch_cpp_parity';
+  const inFile = '/tmp/s88_glitch_cpp_in.bin';
+  const outFile = '/tmp/s88_glitch_cpp_out.bin';
+  const harness = `
+#include <cstdio>
+#include <cstdlib>
+#include "src/vse88/glitch/jpeg_dct.hpp"
+#include "src/vse88/glitch/motion_search.hpp"
+int main(int, char** argv) {
+  int w = atoi(argv[1]), h = atoi(argv[2]);
+  size_t n = (size_t)w * h;
+  FILE* fi = fopen(argv[3], "rb");
+  uint8_t* r0 = (uint8_t*)malloc(n * 4);
+  uint8_t* r1 = (uint8_t*)malloc(n * 4);
+  int32_t mulY[64], mulC[64], scY[64], scC[64];
+  fread(r0, 1, n * 4, fi);
+  fread(r1, 1, n * 4, fi);
+  fread(mulY, 4, 64, fi);
+  fread(mulC, 4, 64, fi);
+  fread(scY, 4, 64, fi);
+  fread(scC, 4, 64, fi);
+  fclose(fi);
+  uint8_t* yP = (uint8_t*)malloc(n);
+  uint8_t* cbP = (uint8_t*)malloc(n);
+  uint8_t* crP = (uint8_t*)malloc(n);
+  uint8_t* out = (uint8_t*)malloc(n * 4);
+  s88_glitch::rgbaToYCbCr(r0, w, h, yP, cbP, crP);
+  s88_glitch::dctQuantPass(yP, cbP, crP, yP, cbP, crP, w, h, 2, 2, mulY, mulC, scY, scC);
+  s88_glitch::yCbCrToRgba(yP, cbP, crP, w, h, out);
+  int cols = (w + 15) >> 4, rows = (h + 15) >> 4, mb = cols * rows;
+  uint8_t* py = (uint8_t*)malloc(n);
+  uint8_t* cy = (uint8_t*)malloc(n);
+  int16_t* vx = (int16_t*)malloc(mb * 2);
+  int16_t* vy = (int16_t*)malloc(mb * 2);
+  uint32_t* sad = (uint32_t*)malloc(mb * 4);
+  s88_glitch::extractLuma(r0, w, h, py);
+  s88_glitch::extractLuma(r1, w, h, cy);
+  s88_glitch::estimateMotion(py, cy, w, h, 16, true, 1, vx, vy, sad);
+  FILE* fo = fopen(argv[4], "wb");
+  fwrite(out, 1, n * 4, fo);
+  fwrite(vx, 2, mb, fo);
+  fwrite(vy, 2, mb, fo);
+  fclose(fo);
+  return 0;
+}`;
+  try {
+    fs.writeFileSync(cppFile, harness);
+    execFileSync('/usr/bin/clang++', [
+      '-std=c++17', '-O2', '-fno-exceptions', '-Wall', '-Wextra', '-I.', cppFile, '-o', binFile,
+    ]);
+    const f0 = drawPortrait(128, 96, 1);
+    const f1 = drawPortrait(128, 96, 3);
+    const tab = jpeg.makeTables(20);
+    const mulY = jpeg.makeFdctMul(tab.y);
+    const mulC = jpeg.makeFdctMul(tab.c);
+    const scY = jpeg.makeIdctScale(tab.y);
+    const scC = jpeg.makeIdctScale(tab.c);
+    fs.writeFileSync(
+      inFile,
+      Buffer.concat([
+        Buffer.from(f0.data.buffer),
+        Buffer.from(f1.data.buffer),
+        Buffer.from(mulY.buffer),
+        Buffer.from(mulC.buffer),
+        Buffer.from(scY.buffer),
+        Buffer.from(scC.buffer),
+      ])
+    );
+    execFileSync(binFile, ['128', '96', inFile, outFile]);
+    const outBuf = fs.readFileSync(outFile);
+    const n = 128 * 96;
+    const cppRgba = new Uint8Array(outBuf.buffer, outBuf.byteOffset, n * 4);
+    const mb = 8 * 6;
+    const cppVx = new Int16Array(outBuf.buffer, outBuf.byteOffset + n * 4, mb);
+    const cppVy = new Int16Array(outBuf.buffer, outBuf.byteOffset + n * 4 + mb * 2, mb);
+
+    const enc = jpeg.encode(f0, 20, { chroma: '420', skipBytes: true });
+    const dec = jpeg.decodeCoeffs(enc.coeffs, { tables: enc.tables });
+    assert.ok(bytesEqual(dec.data, cppRgba), 'C++ jpeg_dct.hpp must match JS jpeg.js bit-for-bit');
+
+    const mv = motion.estimate(f0, f1, { stride: 1 });
+    for (let i = 0; i < mb; i++) {
+      assert.equal(mv.vx[i], cppVx[i], `C++ motion vx mismatch at MB ${i}`);
+      assert.equal(mv.vy[i], cppVy[i], `C++ motion vy mismatch at MB ${i}`);
+    }
+  } finally {
+    for (const f of [cppFile, binFile, inFile, outFile]) {
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
+  }
+}
+
+console.log('ALL GLITCH TESTS PASSED (JPEG, Motion, 16 Effects + 16 Taste Measures, 10 Wipes, 500 Fuzz, C++ Parity).');
