@@ -55,6 +55,9 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
     wanted from a few numbers (hulls of point sets, their duals and stellations, turned profiles, tubes along curves,
     extruded outlines, surfaces over grids, things built of those); a model brought in (OBJ, STL) read, thinned and
     packed; thumbnails. `tests/solidlib.test.mjs` builds every item within the chip's limits
+- `modular.js`: the racks. MODULAR on an operator (`op.modular`), what the rack page does to the rack a track plays
+  (`rack.*`: a knob, a cord, a module, the case, the matrix lines, the corners of its cube; `A.rackError` says why one was
+  refused), and an instrument with a page of its own (`instrument.*`). A whole sound goes on a track by `sound.put` (`sound.js`).
 - `mix.js`: MIX (sections 3 and 35): the inserts (`insert.*`), the sends, levels, pans, roles, the effects and their
   chain (`fx.*`), the master (`mix.*`, `song.master`), SMART MIX. Shared: `A.mixCols` (the strips in order),
   `A.smartReport`, `A.smartItems`, `A.cutText`; `A.mixLo` for a page.
@@ -93,7 +96,7 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `rooms.js`, `room-surfaces.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `faces.js`, `course.js` | Studios, rooms and courses |
 | `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL: running it, checking a draft, the catalog |
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
-| `vid.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
+| `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
 | `gm.js`, `archive.js` | Cards of samples |
 | `icon-editor.js` | A person's own button pictures |
 

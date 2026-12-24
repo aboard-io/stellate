@@ -135,19 +135,18 @@ async function buildLoop(n, what, host, w) {
     else {
       await ex('song.init', {}, { confirmed: true }); ex('file.rename', { value: title }); A.selectTrack(0);
       await ex('preset.load', { for: 'kit', name: spec.kit });
-      Doc.dispatch([O.set(['progs', 0, 'chords'], []), O.set(['prog'], { text: '', bars: 2 })]);
+      ex('prog.chords', { p: 0, chords: [] });
       for (const t of basses) { A.selectTrack(t); ex('track.mode', { v: 1 }); await ex('preset.load', { for: 'patch', name: spec.voice }); ex('track.follow', { t, value: 0 }); }
-      const ops = tracks.map((/** @type {number} */ t) => {
+      for (const t of tracks) {
         const at = M.song.scenes[0].pats[t], p = blank(M.song.tracks[t].patterns[at].name, t), first = (spec.start || []).find((/** @type {any} */ s) => s.track === t);
         p.notes = (first ? first.notes : []).map((/** @type {any[]} */ [s, note, how]) => M.note({ s, n: note, a: how === 'accent' ? 1 : 0, g: how === 'slide' ? 1 : 0 }));
-        return O.set(['tracks', t, 'patterns', at], p);
-      });
-      ops.push(O.set(['sections', 0, 'bars'], Math.max(bars0(), 2)));
-      Doc.dispatch(ops);
+        ex('pattern.put', { pattern: p }, { at: { track: t, pattern: at } });
+      }
+      ex('section.bars', { k: 0, bars: Math.max(bars0(), 2) });
     }
     Doc.clearHistory();
   }
-  await M.ready; Doc.load(A.INIT.song());
+  await M.ready; ex('song.load', { song: A.INIT.song(), fresh: true });
   const place = drafted && read(where) || {}, saved = drafted ? read(key) : null;
   let draft = saved && (!what.source || place.made === made) ? saved : null;
   try { if (draft && w.S88Schema.validate(w.S88Schema.migrate(draft)).length) draft = null; } catch (e) { draft = null; }
@@ -161,7 +160,7 @@ async function buildLoop(n, what, host, w) {
   const rests = new Map(); // (the pitch a silenced step had, so a second tap brings it back)
   const index = () => M.song.sections[slot]?.scene === sel ? slot : Math.max(0, M.song.sections.findIndex((/** @type {any} */ x) => x.scene === sel));
   const scene = () => E.sceneOf(M.song, index()), patAt = (/** @type {number} */ i, /** @type {number} */ q) => M.song.tracks[q].patterns[E.sceneOf(M.song, i).pats[q]];
-  const pattern = () => M.song.tracks[t].patterns[scene().pats[t]], path = () => ['tracks', t, 'patterns', scene().pats[t]];
+  const pattern = () => M.song.tracks[t].patterns[scene().pats[t]], here = () => ({ track: t, pattern: scene().pats[t] });
   const partName = (q = t) => parts.find((/** @type {any} */ p) => p.track === q).label, padName = (/** @type {number} */ p) => spec.pads.find((/** @type {any} */ x) => x.pad === p)?.label || 'Pad ' + (p + 1);
   const len = () => t ? pattern().len : E.padLength(pattern(), pad), noteAt = (/** @type {number} */ i, p = pad) => pattern().notes.find((/** @type {any} */ x) => x.s === i && (t || x.n === p));
   const looping = () => A.chart().state === 'LOOPING SCENE';
@@ -177,7 +176,7 @@ async function buildLoop(n, what, host, w) {
   const elapsed = (/** @type {number} */ q, /** @type {any} */ pat, /** @type {number | null} */ step) => step == null ? null : (M.trackState?.[q]?.pass || 0) * pat.len + step;
   /** the commands work on the selected track's pattern: this section's */
   const pin = () => { A.selectTrack(t); U.page = 'notes'; U.roll.editCell = { k: index(), t, p: scene().pats[t], existing: true }; };
-  const focus = () => { slot = index(); sel = M.song.sections[slot].scene; U.arrange.at = slot; if (!A.playing()) Doc.dispatch(E.sceneNow(M.song, E.sceneIndex(M.song, sel)), { history: false, label: 'FOCUS' }); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); pin(); d.rev++; };
+  const focus = () => { slot = index(); sel = M.song.sections[slot].scene; U.arrange.at = slot; if (!A.playing()) ex('scene.now', { i: E.sceneIndex(M.song, sel) }, { history: false }); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); pin(); d.rev++; };
 
   let timer = 0;
   const persist = () => { clearTimeout(timer); timer = 0; if (busy || !drafted) return; keeps = write(key, JSON.stringify(M.song)) && write(where, { slot: index(), t, pad, made }); };
@@ -193,8 +192,8 @@ async function buildLoop(n, what, host, w) {
 
   // ---- sections: undo goes back to the one that was edited
   const edits = new WeakMap();
-  function editSections(/** @type {any[]} */ ops, /** @type {string} */ label, /** @type {number} */ after) {
-    const before = index(); if (!Doc.dispatch(ops, { label })) { say('That could not be done'); return false; }
+  function editSections(/** @type {string} */ id, /** @type {any} */ a, /** @type {number} */ after, /** @type {string | undefined} */ label = undefined) {
+    const before = index(); const was = Doc.history.at(-1); ex(id, a, label ? { label } : {}); if (Doc.history.at(-1) === was) { say('That could not be done'); return false; }
     edits.set(Doc.history.at(-1), { before, after }); slot = after; sel = M.song.sections[after].scene; endTake(); focus(); return true;
   }
   d.back = (/** @type {boolean} */ redo) => {
@@ -206,20 +205,14 @@ async function buildLoop(n, what, host, w) {
   /** a section of its own after this one: empty, or a copy; or this one's patterns made its own (unlink) */
   function addSection(/** @type {boolean} */ copy, unlink = false) {
     if (!room()) return say('There is no room for another section');
-    const song = M.song, i = index(), at = unlink ? i : i + 1, sc = O.clone(E.sceneOf(song, i)), ops = [];
-    sc.id = E.newSceneId(song); let no = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.name === spec.title + ' ' + no)) no++; sc.name = spec.title + ' ' + no;
-    for (const q of tracks) { const p = copy || unlink ? O.clone(patAt(i, q)) : blank(sc.name, q); p.name = sc.name; sc.pats[q] = song.tracks[q].patterns.length; ops.push(O.insert(['tracks', q, 'patterns'], sc.pats[q], p)); }
-    ops.push(O.insert(['scenes'], song.scenes.length, sc));
-    if (unlink) ops.push(O.set(['sections', i, 'scene'], sc.id)); else ops.push(...E.addSection(song, at, sc.id, copy ? song.sections[i].bars : Math.max(bars0(), song.sections[i].bars)));
-    editSections(ops, unlink ? 'UNLINK SECTION' : copy ? 'COPY SECTION' : 'ADD SECTION', at);
+    const song = M.song, i = index(); let no = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.name === spec.title + ' ' + no)) no++; const name = spec.title + ' ' + no;
+    editSections('section.own', { k: i, tracks, name, ...(unlink ? { here: true } : copy ? {} : { patterns: tracks.map((/** @type {number} */ q) => blank(name, q)), bars: Math.max(bars0(), song.sections[i].bars) }) }, unlink ? i : i + 1, unlink ? 'UNLINK SECTION' : copy ? 'COPY SECTION' : 'ADD SECTION');
   }
-  const repeatSection = () => { const i = index(), x = M.song.sections[i]; editSections(E.addSection(M.song, i + 1, x.scene, x.bars), 'REPEAT SECTION', i + 1); };
+  const repeatSection = () => { const i = index(); editSections('section.ghost', { k: i }, i + 1, 'REPEAT SECTION'); };
   function removeSection() {
-    const song = M.song, i = index(), next = Math.max(0, Math.min(i, song.sections.length - 2)), sc = E.sceneOf(song, i);
+    const song = M.song, i = index(), next = Math.max(0, Math.min(i, song.sections.length - 2));
     if (song.sections.length < 2) return;
-    if (E.sceneSections(song, i).length > 1) return void editSections(E.removeSection(song, i), 'REMOVE REPEAT', next);
-    const ops = []; for (const q of tracks) if (!song.scenes.some((/** @type {any} */ x) => x !== sc && x.pats[q] === sc.pats[q])) ops.push(...E.deletePattern(song, q, sc.pats[q])); // (its own patterns go with it; undo brings all back)
-    ops.push(...E.deleteScene(song, E.sceneIndex(song, sc.id))); editSections(ops, 'REMOVE SECTION', next);
+    editSections('section.remove', { k: i, own: true }, next, E.sceneSections(song, i).length > 1 ? 'REMOVE REPEAT' : 'REMOVE SECTION'); // (its own patterns go with it; undo brings all back)
   }
   const go = (/** @type {number} */ i) => { const same = i === index(); endTake(); slot = i; sel = M.song.sections[i].scene; focus(); if (A.playing() && !same) { ex('section.launch', { k: i }); pin(); } soon(); };
 
@@ -228,7 +221,7 @@ async function buildLoop(n, what, host, w) {
   const bars = select('Bars in this section', v => ex('section.bars', { k: index(), bars: +v }));
   const repeat = k.button('Repeat section', repeatSection, { icon: 'link', title: 'The same section again: a change to one is a change to both' });
   const unlink = k.button('Unlink', () => addSection(true, true), { icon: 'dup', title: 'Give this section patterns of its own' });
-  const earlier = k.button('Earlier', () => { const i = index(); editSections(E.moveSection(M.song, i, i - 1), 'MOVE SECTION', i - 1); }, { icon: 'left' }), later = k.button('Later', () => { const i = index(); editSections(E.moveSection(M.song, i, i + 1), 'MOVE SECTION', i + 1); }, { icon: 'right' });
+  const earlier = k.button('Earlier', () => { const i = index(); editSections('section.move', { k: i, to: i - 1 }, i - 1); }, { icon: 'left' }), later = k.button('Later', () => { const i = index(); editSections('section.move', { k: i, to: i + 1 }, i + 1); }, { icon: 'right' });
   const remove = k.button('Remove', removeSection, { icon: 'trash', title: 'Take this section out. Undo brings it back' });
   const change = select('Transition at the end', v => ex('section.transition', { k: index(), mode: v }));
   const tx = (/** @type {number} */ i, /** @type {string} */ name) => d.slider(name, () => { const c = A.transitionControls(index())[i]; return c && c.max > c.min ? c : null; });
@@ -358,11 +351,12 @@ async function buildLoop(n, what, host, w) {
   const lengthOf = select('Steps', v => resize(+v)), lengthField = field('Steps', lengthOf), meet = k.button('', () => { const c = A.sectionCycle(M.song, index(), tracks); if (c) ex('section.bars', { k: index(), bars: c.bars }); });
   /** a longer loop makes this section long enough to hear it all: one undo step */
   function resize(/** @type {number} */ v) {
-    const q = scene().pats[t], i = index(), need = barsFor(t, v || pattern().len), ops = t ? E.setPatternLength(M.song, t, q, v) : E.setPadLength(M.song, t, q, pad, v);
-    if (need > M.song.sections[i].bars && (v || 0) > len()) { ops.push(O.set(['sections', i, 'bars'], need)); say('Section ' + (i + 1) + ' now lasts ' + need + ' bars'); }
-    Doc.dispatch(ops, { label: 'STEPS' }); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); d.rev++;
+    const q = scene().pats[t], i = index(), need = barsFor(t, v || pattern().len), more = need > M.song.sections[i].bars && (v || 0) > len(), drop = d.hold();
+    if (t) ex('pattern.len', { value: v }, { at: { track: t, pattern: q } }); else ex('drum.length', { pad, value: v }, { at: { track: 0, pattern: q } });
+    if (more) { ex('section.bars', { k: i, bars: need }); say('Section ' + (i + 1) + ' now lasts ' + need + ' bars'); }
+    drop(); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); d.rev++;
   }
-  const kitLength = select('Steps of the whole kit', v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), ops = E.setPatternLength(M.song, 0, q, +v); if (need > M.song.sections[i].bars) ops.push(O.set(['sections', i, 'bars'], need)); Doc.dispatch(ops, { label: 'STEPS' }); page = 0; s = 0; d.rev++; }), kitField = field('Kit steps', kitLength);
+  const kitLength = select('Steps of the whole kit', v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), drop = d.hold(); ex('pattern.len', { value: +v }, { at: { track: 0, pattern: q } }); if (need > M.song.sections[i].bars) ex('section.bars', { k: i, bars: need }); drop(); page = 0; s = 0; d.rev++; }), kitField = field('Kit steps', kitLength);
   const lengthRow = h('div.lp-row.lp-len', null, ...(parts.length > 1 ? [mute, solo] : []), pages, h('span.lab-gap'), kitField, lengthField, meet);
   const lengths = (/** @type {number} */ v) => [...new Set([...Array.from({ length: 16 }, (_, i) => i + 1), ...spec.stepLengths, v])].sort((a, b) => a - b);
   const paintLength = () => {
@@ -442,7 +436,7 @@ async function buildLoop(n, what, host, w) {
     const step = cursor(), g = dests.get(x); if (step == null || step >= pattern().len) return;
     const j = laneNo(x), l = pattern().lanes[j], at = l ? M.laneIndex(l, step, M.trackState?.[t]?.pass || 0, pattern().len) : step; if (at < 0) return;
     const vals = l ? l.vals.slice() : Array(pattern().len).fill(-1), to = seven(g, v); if (vals[at] === to) return; vals[at] = to;
-    Doc.dispatch([l ? O.set([...path(), 'lanes', j, 'vals'], vals) : O.insert([...path(), 'lanes'], pattern().lanes.length, { dst: g.id, shape: 'GLIDE', intensity: 100, on: 1, play: 'LOOP', vals })], { merge: 'studio.take', label: 'RECORD MOVES' });
+    ex('lane.draw', { dst: g.id, vals }, { at: here(), merge: 'studio.take', label: 'RECORD MOVES' });
   }
   /** a control moved: into the take while recording; a curve moves as a whole; else the sound itself */
   function move(/** @type {string} */ x, /** @type {number} */ v) {
@@ -450,12 +444,12 @@ async function buildLoop(n, what, host, w) {
     if (record && g) { moves.set(x, { v }); if (cursor() != null) writeStep(x, v); else if (!l) ex('patch.value', { key: x, value: v }); return; }
     if (!l) { ex('patch.value', { key: x, value: v }); return; }
     let m = moves.get(x); if (!m) moves.set(x, m = { vals: l.vals.slice(), from: valueOf(x) });
-    const by = (v - m.from) * 127 / (g.max - g.min); Doc.dispatch([O.set([...path(), 'lanes', laneNo(x), 'vals'], m.vals.map((/** @type {number} */ y) => y < 0 ? y : clamp(Math.round(y + by), 0, 127)))], { merge: 'lp.move.' + x, label: 'MOVE THE CURVE' });
+    const by = (v - m.from) * 127 / (g.max - g.min); ex('lane.draw', { dst: g.id, vals: m.vals.map((/** @type {number} */ y) => y < 0 ? y : clamp(Math.round(y + by), 0, 127)) }, { at: here(), merge: 'lp.move.' + x, label: 'MOVE THE CURVE' });
   }
   const letGo = () => moves.clear();
   function endTake() { if (!record) return; record = false; moves.clear(); Doc.seal(); d.rev++; }
   const rec = k.button(spec.recordLabel || 'Record moves', () => { if (record) return endTake(); Doc.seal(); record = true; d.rev++; if (!looping() || sounding() !== index()) { if (looping()) go(index()); else loop(); } }, { icon: 'rec', title: 'Loop this section and keep every move of these controls' });
-  const clear = k.button('Clear moves', () => { endTake(); const ids = new Set([...dests.values()].map(g => g.id)); Doc.dispatch(pattern().lanes.flatMap((/** @type {any} */ l, /** @type {number} */ j) => ids.has(l.dst) ? [O.remove([...path(), 'lanes'], j)] : []).reverse(), { label: 'CLEAR MOVES' }); }, { icon: 'eraser', title: 'Take the curves off this part in this section' });
+  const clear = k.button('Clear moves', () => { endTake(); const ids = new Set([...dests.values()].map(g => g.id)); const drop = d.hold(); for (let j = pattern().lanes.length - 1; j >= 0; j--) if (ids.has(pattern().lanes[j].dst)) ex('lane.remove', { j }, { at: here(), label: 'CLEAR MOVES' }); drop(); }, { icon: 'eraser', title: 'Take the curves off this part in this section' });
   const [ax, ay] = (spec.sliders || []).slice(0, 2); /** @type {any} */ let padDrop = null; const trail = /** @type {number[][]} */ ([]);
   const norm = (/** @type {string} */ x) => { const b = bound(x); return (valueOf(x) - b.min) / (b.max - b.min); }, denorm = (/** @type {string} */ x, /** @type {number} */ v) => { const b = bound(x); return Math.round(b.min + v * (b.max - b.min)); };
   const sweep = (/** @type {number} */ x, /** @type {number} */ y) => { if (!padDrop) { padDrop = d.hold(); M.start(); } move(ax.key, denorm(ax.key, x)); move(ay.key, denorm(ay.key, 1 - y)); };
@@ -485,8 +479,7 @@ async function buildLoop(n, what, host, w) {
     const j = laneNo(curveKey), l = pattern().lanes[j], total = l ? l.vals.length : pattern().len, at = Math.min(total - 1, Math.floor(x * total)), v = Math.round((1 - y) * 127), p = points(l, total);
     if (!curveDrop) { curveDrop = d.hold(); lastCol = at; lastVal = v; }
     for (let i = Math.min(at, lastCol); i <= Math.max(at, lastCol); i++) p[i] = at === lastCol ? v : Math.round(lastVal + (v - lastVal) * (i - lastCol) / (at - lastCol));
-    lastCol = at; lastVal = v; const next = E.sketchLane(l || { dst: dests.get(curveKey).id, vals: [] }, p);
-    Doc.dispatch([l ? O.set([...path(), 'lanes', j], next) : O.insert([...path(), 'lanes'], pattern().lanes.length, next)], { merge: 'lp.draw', label: 'DRAW A CURVE' });
+    lastCol = at; lastVal = v; ex('lane.draw', { dst: dests.get(curveKey).id, points: p }, { at: here(), merge: 'lp.draw', label: 'DRAW A CURVE' });
   }
   const curveEnd = () => { if (curveDrop) curveDrop(); curveDrop = null; };
   const curve = k.stage({ name: 'Curve over the steps. Arrows move, Enter sets a point', cls: 'lp-curve', grid: [16, 16], press: draw, drag: draw, up: curveEnd, key: (/** @type {number} */ x, /** @type {number} */ y) => { draw(x, y); curveEnd(); } });
@@ -551,7 +544,7 @@ async function buildLoop(n, what, host, w) {
   const keyOf = select('Key', v => ex('song.key', { value: +v })), scaleOf = select('Scale', v => ex('song.scale', { value: v })), chordRow = h('div.lp-chords', { role: 'group', 'aria-label': 'Chords' }), chordAdd = select('Add a chord', v => { if (v === '') return; M.start(); const p = progNo(), i = prog().chords.length - 1; chord = i + 1; ex('chord.add', { p, i, chord: A.chordPalette(M.song)[+v].chord }); d.rev++; });
   const follows = basses.map((/** @type {number} */ q) => { const el = select(partName(q) + ' follows the chords', v => ex('track.follow', { t: q, value: A.FOLLOWS.indexOf(v) })); return { q, el }; });
   const chordKeys = k.piano('Root', 0, (/** @type {number} */ pc) => { M.start(); A.pressChordKey(progNo(), chord, pc); }), quality = select('Quality', v => { M.start(); ex('chord.q', { p: progNo(), i: chord, value: +v }); }), beats = k.stepper('Beats', 4, 1, 64, (/** @type {number} */ v) => ex('chord.beats', { p: progNo(), i: chord, value: v })), chordOff = k.button('Remove chord', () => ex('chord.remove', { p: progNo(), i: chord }), { icon: 'trash' });
-  const own = k.button('Give this section its own chords', () => { const c = A.copyProg(M.song, progNo()); Doc.dispatch([O.insert(['progs'], M.song.progs.length, c), O.set(['scenes', E.sceneIndex(M.song, sel), 'prog'], c.id)], { label: 'SEPARATE CHORDS' }); }, { icon: 'dup' }), chordEdit = h('div.lp-wide', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group('Beats', beats), chordOff));
+  const own = k.button('Give this section its own chords', () => { ex('scene.newProg', { k: E.sceneIndex(M.song, sel), open: false }, { label: 'SEPARATE CHORDS' }); }, { icon: 'dup' }), chordEdit = h('div.lp-wide', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group('Beats', beats), chordOff));
   const chordMore = basses.length ? k.more('Key and chords', [h('div.lp-row', null, field('Key', keyOf), field('Scale', scaleOf)), chordRow, h('div.lp-row', null, chordAdd, own), chordEdit, k.group('Parts that follow the chords', ...follows.map((/** @type {any} */ f) => field(partName(f.q), f.el)))]) : null;
   const paintChords = () => {
     if (!chordMore || !chordMore.open) return; const p = progNo(), list = prog().chords, at = A.playingChord(p); chord = clamp(chord, 0, Math.max(0, list.length - 1));
@@ -570,7 +563,7 @@ async function buildLoop(n, what, host, w) {
   const copyBox = h('div.lab-bar'), copyMore = k.more('Copy a pattern here', [copyBox]);
   const paintCopies = () => {
     const from = M.song.sections.flatMap((/** @type {any} */ x, /** @type {number} */ i) => M.song.sections.findIndex((/** @type {any} */ y) => y.scene === x.scene) < i ? [] : (t ? basses : [0]).filter((/** @type {number} */ q) => patAt(i, q) !== pattern() && patAt(i, q).notes.length).map((/** @type {number} */ q) => [i, q])); copyMore.hidden = !from.length;
-    if (!copyMore.hidden) live(copyBox, [d.rev, t].join(), () => { const label = (/** @type {number[]} */ [i, q]) => 'Section ' + (i + 1) + ', ' + partName(q); pool(copyBox, from.length, () => { const b = k.button('', () => { const [i, q] = b._from, p = O.clone(patAt(i, q)); p.name = pattern().name; Doc.dispatch([O.set(path(), p)], { label: 'COPY PATTERN' }); say(label([i, q]) + ' is copied here. Undo brings the old pattern back'); s = page = 0; d.rev++; }, { icon: 'dup' }); return b; }, (b, j) => { b._from = from[j]; b.set(label(from[j]), 'dup'); }); });
+    if (!copyMore.hidden) live(copyBox, [d.rev, t].join(), () => { const label = (/** @type {number[]} */ [i, q]) => 'Section ' + (i + 1) + ', ' + partName(q); pool(copyBox, from.length, () => { const b = k.button('', () => { const [i, q] = b._from, p = patAt(i, q); ex('pattern.put', { pattern: p }, { at: here(), label: 'COPY PATTERN' }); say(label([i, q]) + ' is copied here. Undo brings the old pattern back'); s = page = 0; d.rev++; }, { icon: 'dup' }); return b; }, (b, j) => { b._from = from[j]; b.set(label(from[j]), 'dup'); }); });
   };
 
   // ---- the guide: one song, four small goals, the player's own work (SPL: variation())
@@ -632,7 +625,7 @@ const shelf = act => new Promise((resolve, reject) => {
 /** @param {any} n @param {any} what @param {any} host @param {any} w */
 async function buildLoss(n, what, host, w) {
   const k = K(), d = /** @type {any} */ (desk(n, w)), { A, C, Doc, M, ex, say } = d, L = w.S88L, D = w.S88D, decks = [0, 1, 2, 3];
-  await M.ready; Doc.load(A.INIT.song());
+  await M.ready; ex('song.load', { song: A.INIT.song(), fresh: true });
   let dk = 0, from = '', busy = false, sources = false; const waves = /** @type {any[]} */ ([]);
   const loops = () => decks.map(i => A.loopOf(i)), one = () => A.loopOf(dk), set = () => M.song.loss?.[dk] || {};
   const recording = () => loops().some(l => ['REC', 'DUB', 'ARMED'].includes(l.state)), running = () => A.playing() || recording() || loops().some(l => l.state === 'PLAY');

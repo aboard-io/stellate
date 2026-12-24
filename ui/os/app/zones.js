@@ -83,7 +83,7 @@ C.defs('zones', [
   { id: 'zone.vhi', needs: needZone, args: { z: 'int' }, label: 'VEL HIGH', short: 'TO', noIcon: 'a number', when: (c, a) => !!Z(c, a), tip: 'The hardest note it takes',
     value: { path: (c, a) => ['zones', a.z, 'vhi'], also: (c, a, v) => ((Z(c, a).vlo || 1) > v ? [O.set(['zones', a.z, 'vlo'], v)] : []) },
     gen: (c, r) => { const g = gz(c, r); return g && Object.assign(g, { value: 1 + rnd(r, 127) }); } },
-  { id: 'zone.pedal', needs: needZone, args: { z: 'int' }, label: 'PEDAL', noIcon: 'a toggle: its word', when: (c, a) => !!Z(c, a), on: (c, a) => !!Z(c, a) && Z(c, a).pedal !== 0,
+  { id: 'zone.pedal', place: 'zones.$z.pedal', toggles: true, needs: needZone, args: { z: 'int' }, label: 'PEDAL', noIcon: 'a toggle: its word', when: (c, a) => !!Z(c, a), on: (c, a) => !!Z(c, a) && Z(c, a).pedal !== 0,
     tip: (c, a) => (Z(c, a) && Z(c, a).pedal === 0 ? 'The sustain pedal passes it by' : 'The sustain pedal holds its notes'),
     gen: gz, run: (c, a) => [O.set(['zones', a.z, 'pedal'], Z(c, a).pedal === 0 ? 1 : 0)] },
   // THRU (60.5): the zone's keys as played, out on a port (its track's OUT channel), the pedal and the pressure with them
@@ -158,7 +158,7 @@ C.defs('zones', [
     value: { path: (c, a) => ['tracks', a.t, 'midiPort'], choices: () => A.TRACK_PORT }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, 5) }) },
   { id: 'track.midiOutCh', args: { t: 'int' }, label: 'OUT CHANNEL', short: 'CH', noIcon: 'a number', requires: ['track.at'], tip: 'The channel its notes go out on',
     value: { path: (c, a) => ['tracks', a.t, 'midiOutCh'], def: (c, a) => Math.min(16, a.t + 1) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: 1 + rnd(r, 16) }) },
-  { id: 'track.midiLocal', args: { t: 'int' }, label: 'LOCAL', noIcon: 'a toggle: its word', requires: ['track.at'], on: (c, a) => !!c.s.tracks[a.t] && c.s.tracks[a.t].midiLocal !== 0,
+  { id: 'track.midiLocal', place: 'tracks.$t.midiLocal', toggles: true, args: { t: 'int' }, label: 'LOCAL', noIcon: 'a toggle: its word', requires: ['track.at'], on: (c, a) => !!c.s.tracks[a.t] && c.s.tracks[a.t].midiLocal !== 0,
     tip: (c, a) => (c.s.tracks[a.t] && c.s.tracks[a.t].midiLocal === 0 ? 'Only the gear plays it' : 'The machine plays it as well'), writes: ['tracks.*.midiLocal'],
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'midiLocal'], c.s.tracks[a.t].midiLocal === 0 ? 1 : 0)] },
 ]);

@@ -97,7 +97,7 @@ const CMD_SPECS = [
   { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', desc: 'Set track mixer level (0..100)', example: 'vol 80', takesArgs: true },
   { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', desc: 'Set track stereo pan (-50 L .. 50 R)', example: 'pan -15', takesArgs: true },
   { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', desc: 'Switch workstation room', example: 'view sound', takesArgs: true },
-  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl]', desc: 'Show console help or a focused topic', example: 'help compose', takesArgs: true },
+  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl|menu]', desc: 'Show console help or a focused topic', example: 'help compose', takesArgs: true },
   { cmd: 'alias', cat: 'SESSION', syntax: 'alias [name=cmd]', desc: 'List or define custom command shortcuts', example: 'alias g=view score', takesArgs: true },
   { cmd: 'history', cat: 'SESSION', syntax: 'history', desc: 'Show recent commands (rerun with !N)', example: 'history', takesArgs: false },
   { cmd: 'stats', cat: 'SESSION', syntax: 'stats', desc: 'Show SPL runtime stats and loaded libraries', example: 'stats', takesArgs: false },
@@ -107,21 +107,18 @@ const CMD_SPECS = [
   { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', desc: 'Iterate over a list in SPL', example: 'for n in [60,64,67] say n end', takesArgs: true },
   { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', desc: 'Define a reusable SPL function', example: 'def dbl(x) return x * 2 end', takesArgs: true },
   { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', desc: 'Print an SPL expression to the REPL log', example: 'say map([1,2,3], str)', takesArgs: true },
-  { cmd: 'song.bpm', cat: 'SPL', syntax: 'song.bpm value=<20..300>', desc: 'SPL command: set song BPM', example: 'song.bpm value=128', takesArgs: true },
-  { cmd: 'song.key', cat: 'SPL', syntax: 'song.key value="<C..B>"', desc: 'SPL command: set song root key', example: 'song.key value="D"', takesArgs: true },
-  { cmd: 'song.scale', cat: 'SPL', syntax: 'song.scale value="<SCALE>"', desc: 'SPL command: set song scale', example: 'song.scale value="DORIAN"', takesArgs: true },
-  { cmd: 'transport.play', cat: 'SPL', syntax: 'transport.play', desc: 'SPL command: start playback', example: 'transport.play', takesArgs: false },
-  { cmd: 'transport.stop', cat: 'SPL', syntax: 'transport.stop', desc: 'SPL command: stop playback', example: 'transport.stop', takesArgs: false },
-  { cmd: 'song.export', cat: 'SPL', syntax: 'song.export what="<as the export command>"', desc: 'SPL command: save the song as sound, stems or MIDI', example: 'song.export what="stems midi 24"', takesArgs: true },
-  { cmd: 'track.clip', cat: 'SPL', syntax: 'track.clip what="<as the clip command>" [t=<idx>]', desc: 'SPL command: edit an audio clip', example: 'track.clip what="1 pitch -5"', takesArgs: true },
-  { cmd: 'track.select', cat: 'SPL', syntax: 'track.select t=<idx> | name="<name>"', desc: 'SPL command: switch active track', example: 'track.select t=0', takesArgs: true },
-  { cmd: 'track.mute', cat: 'SPL', syntax: 'track.mute t=<idx> value=<true|false>', desc: 'SPL command: mute or unmute track', example: 'track.mute t=0 value=true', takesArgs: true },
-  { cmd: 'track.solo', cat: 'SPL', syntax: 'track.solo t=<idx> value=<true|false>', desc: 'SPL command: solo or unsolo track', example: 'track.solo t=0 value=true', takesArgs: true },
-  { cmd: 'track.vol', cat: 'SPL', syntax: 'track.vol t=<idx> value=<0..100>', desc: 'SPL command: set track volume', example: 'track.vol t=0 value=75', takesArgs: true },
-  { cmd: 'note.add', cat: 'SPL', syntax: 'note.add step=<s> pitch=<n> len=<l> vel=<v>', desc: 'SPL command: add a note to active pattern', example: 'note.add step=0 pitch=60 len=4 vel=100', takesArgs: true },
-  { cmd: 'phrase.put', cat: 'SPL', syntax: 'phrase.put text="<phrase>" [step=0]', desc: 'SPL command: write a phrase into active pattern', example: 'phrase.put text="c4 e g b"', takesArgs: true },
-  { cmd: 'view.set', cat: 'SPL', syntax: 'view.set name="<room>"', desc: 'SPL command: switch workstation room', example: 'view.set name="score"', takesArgs: true },
 ];
+/** the graph's commands as rows beside the REPL's own words: id, arguments, what it does (S88C.graph; the host says which a script may run) */
+let graphRows = null;
+function graphSpecs() {
+  const C = root.S88C, h = root.S88App && root.S88App.splHost; if (!C || !C.graph || !h) return [];
+  if (graphRows && graphRows.of === C.all().length) return graphRows;
+  graphRows = C.graph({ now: false }).filter(x => h.has(x.id)).map(x => ({ cmd: x.id, cat: x.family.toUpperCase(), syntax: [x.id, ...x.args.map(a => a.optional ? '[' + a.name + ']' : a.name + '=')].join(' '), desc: x.tip || x.label, label: x.label, example: '', takesArgs: x.args.length > 0 }));
+  graphRows.of = C.all().length; return graphRows;
+}
+const specsAll = () => CMD_SPECS.concat(graphSpecs());
+/** what an argument may be, in words */
+const argWords = a => (a.choices ? a.choices.slice(0, 12).map(c => c && typeof c === 'object' ? c.label : c).join(', ') + (a.choices.length > 12 ? ' and ' + (a.choices.length - 12) + ' more' : '') : a.min != null && a.max != null ? a.min + ' to ' + a.max : a.min != null ? 'from ' + a.min : { int: 'a whole number', num: 'a number', bool: 'true or false', str: 'text', list: 'a list', obj: 'an object' }[a.type] || '') + (a.unit ? ' ' + a.unit : '');
 const VIEWS = new Set(['score', 'arrange', 'lanes', 'ops', 'sound', 'mix', 'learn', 'repl']);
 const ALIAS_KEY = 's88.repl.aliases';
 
@@ -805,106 +802,27 @@ function create(host) {
   }
 
   // (an export takes a while: it says how it ended when it has)
-  const startExport = (o, tell) => { root.S88ExportPage.run(o).then(r => tell(root.S88ExportPage.says(r)), e => tell('Not exported. ' + (e && e.message || e))); };
+  const startExport = (o, tell) => { root.S88ExportPage.ask(o).then(r => tell(r.line)); };
 
   function ensureSpl() {
     if (splSess) return splSess;
     const P = root.S88Spl;
     if (!P || typeof P.session !== 'function') return null;
-    const CMDS = {
-      'song.bpm': args => {
-        const b = clamp(Math.round(Number(args.value != null ? args.value : args.bpm)), 20, 300);
-        host.dispatch([O().set(['bpm'], b)], 'SPL BPM ' + b);
-        return true;
-      },
-      'song.key': args => {
-        const idx = typeof args.value === 'number' ? ((args.value | 0) % 12 + 12) % 12 : keyIdx(args.value);
-        if (idx < 0) return false;
-        host.dispatch([O().set(['key'], idx)], 'SPL KEY ' + KEY_NAMES[idx]);
-        return true;
-      },
-      'song.scale': args => {
-        const sc = String(args.value || 'MAJOR').toUpperCase();
-        host.dispatch([O().set(['scale'], sc)], 'SPL SCALE ' + sc);
-        return true;
-      },
-      'song.export': args => { const c = root.S88ExportPage && root.S88ExportPage.command(String(args.what || args.value || '').split(/\s+/).filter(Boolean)); if (!c || c.error) return false; startExport(c.o, line => root.S88SplHome && root.S88SplHome.toast(line)); return true; },
-      'track.clip': args => { try { root.S88ClipPage.command(String(args.what || args.value || '').split(/\s+/).filter(Boolean), typeof args.t === 'number' ? args.t : undefined); return true; } catch (e) { return false; } },
-      'transport.play': () => { if (!host.isPlaying()) host.togglePlay(); return true; },
-      'transport.stop': () => { if (host.isPlaying()) host.togglePlay(); return true; },
-      'track.select': args => {
-        const ti = typeof args.t === 'number' ? args.t : findTrack(String(args.name || ''));
-        if (ti < 0) return false;
-        host.setActiveTrack(ti);
-        ctxPath = ctxPath.filter(p => p.kind !== 'track' && p.kind !== 'pattern').concat({ kind: 'track', i: ti });
-        return true;
-      },
-      'track.mute': args => {
-        const ti = args.t != null ? Number(args.t) : trackIdx();
-        const s = song();
-        if (!s || !s.tracks[ti]) return false;
-        const val = args.value != null ? (args.value ? 1 : 0) : (s.tracks[ti].mute ? 0 : 1);
-        host.dispatch([O().set(['tracks', ti, 'mute'], val)], 'SPL MUTE T' + (ti + 1));
-        return true;
-      },
-      'track.solo': args => {
-        const ti = args.t != null ? Number(args.t) : trackIdx();
-        const s = song();
-        if (!s || !s.tracks[ti]) return false;
-        const val = args.value != null ? (args.value ? 1 : 0) : (s.tracks[ti].solo ? 0 : 1);
-        host.dispatch([O().set(['tracks', ti, 'solo'], val)], 'SPL SOLO T' + (ti + 1));
-        return true;
-      },
-      'track.vol': args => {
-        const ti = args.t != null ? Number(args.t) : trackIdx();
-        const v = clamp(Math.round(Number(args.value)), 0, 100);
-        const s = song();
-        if (!s || !s.tracks[ti]) return false;
-        host.dispatch([O().set(['tracks', ti, 'level'], v)], 'SPL VOL T' + (ti + 1));
-        return true;
-      },
-      'note.add': args => {
-        const w = where();
-        if (!w) return false;
-        const step = Math.max(0, Math.round(Number(args.step != null ? args.step : args.s || 0)));
-        const pitch = clamp(Math.round(Number(args.pitch != null ? args.pitch : args.n || 60)), 0, 127);
-        const len = Math.max(1, Math.round(Number(args.len != null ? args.len : args.l || 2)));
-        const vel = clamp(Math.round(Number(args.vel != null ? args.vel : args.v || 100)), 1, 127);
-        const res = applyScopedEdit(w, ctx => {
-          const next = ctx.inside.slice();
-          next.push({ s: ctx.isMeasureScoped ? (ctx.stepLo + step) : step, n: pitch, l: len, v: vel });
-          return { notes: next, len: ctx.workLen };
-        }, 'SPL NOTE.ADD');
-        return res.ok;
-      },
-      'phrase.put': args => {
-        const w = where();
-        if (!w || !PH()) return false;
-        const res = PH().read(String(args.text || ''), { key: w.s.key || 0, scale: scaleOf(w.s), mode: style === 'intervals' ? 'interval' : undefined });
-        const offset = Math.max(0, Number(args.step || 0));
-        return writeNotes(w, res.notes.map(x => ({ s: x.s + offset, n: x.n, l: x.l, v: 100 })), 'SPL PHRASE.PUT');
-      },
-      'view.set': args => {
-        const v = String(args.name || args.value || 'score').toLowerCase();
-        if (!VIEWS.has(v)) return false;
-        host.setTab(v);
-        return true;
-      },
-    };
+    // the graph's commands, as a script runs them, on the part the REPL is in; a command that puts another track or pattern in front moves the REPL there
+    const base = root.S88App && root.S88App.splHost, C = root.S88C, none = id => 'Unknown command: ' + id;
+    const front = () => { const w = where(); return w ? { track: w.ti, pattern: w.pi, ...(secIdx() == null ? {} : { section: secIdx() }) } : {}; };
     const splHost = {
-      song: () => song() || {},
-      here: () => {
-        const w = where();
-        return w ? { track: w.ti, pat: w.pi, section: secIdx(), key: w.s.key || 0, scale: w.s.scale || 'MAJOR', bpm: w.s.bpm || 120 } : {};
-      },
-      has: id => Object.prototype.hasOwnProperty.call(CMDS, id),
-      check: id => Object.prototype.hasOwnProperty.call(CMDS, id) ? [] : ['Unknown command: ' + id],
+      ...(base || {}), song: () => song() || {},
+      here: () => { const w = where(); if (base) C.front(front()); const b = base ? base.here() : {}; return w ? Object.assign(b, { track: w.ti, pat: w.pi, key: w.s.key || 0, scale: w.s.scale || 'MAJOR', bpm: w.s.bpm || 120 }) : b; },
+      has: id => !!base && base.has(id), check: (id, args) => base ? base.check(id, args) : [none(id)], whyNot: (id, args) => base ? base.whyNot(id, args) : none(id),
       exec: (id, args) => {
-        if (!CMDS[id]) return false;
-        return CMDS[id](args || {});
+        if (!base) return false;
+        C.front(front()); const was = C.front(), ok = base.exec(id, args), now = C.front();
+        if (now.track !== was.track) { host.setActiveTrack(now.track); ctxPath = ctxPath.filter(p => p.kind !== 'track' && p.kind !== 'pattern').concat({ kind: 'track', i: now.track }); }
+        if (now.pattern !== was.pattern && host.setActivePat) host.setActivePat(now.pattern);
+        return ok;
       },
-      whyNot: id => 'Unknown command: ' + id,
-      lib: name => (root.S88SplBridge && root.S88SplBridge.getLibrarySource) ? root.S88SplBridge.getLibrarySource(name) : null,
+      lib: name => { const own = root.S88SplBridge && root.S88SplBridge.getLibrarySource ? root.S88SplBridge.getLibrarySource(name) : null; return own || (base ? base.lib(name) : null); },
     };
     splSess = P.session(splHost);
     return splSess;
@@ -1685,8 +1603,28 @@ function create(host) {
     }
     if (topic === 'spl') {
       push('out', 'SPL: let x = 60 · repeat 4 as i ... end · for x in xs ... end · def f(a) ... end · map · filter · say');
-      push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · song.scale value="DORIAN" · note.add pitch=60 step=0 len=4 · phrase.put text="c4 e g" · view.set name="score"');
+push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put text="c4 e g" bar=1 · go.mix  (help <command> tells its arguments; help <family>, as in help track, lists them; help menu, or help Track > Sound, shows them by place: ' + [...new Set(graphSpecs().map(r => r.cat.toLowerCase()))].join(' ') + ')');
       return;
+    }
+    const N = root.S88Menu, here = N && (topic === 'menu' ? '' : /[>]/.test(topic) || !graphSpecs().some(r => r.cat.toLowerCase() === topic || r.cmd.toLowerCase() === topic) ? N.find(topic) : null);
+    if (topic && here != null) { // (a place in the menu tree: what is under it, and what is there, as it stands)
+      const c = N.at(topic); if (c) { push('out', c.path + (c.text ? ' · ' + c.text : '')); push('out', '  ' + [c.about, argWords({ ...c, choices: c.choices, type: '' }), c.command, c.enabled ? '' : 'Not now: ' + c.why].filter(Boolean).join(' · ')); return; }
+      const rows = N.list(topic === 'menu' ? '' : topic), places = rows.filter(x => x.kind === 'menu'), own = rows.filter(x => x.kind !== 'menu');
+      push('out', (here || 'MENU') + (places.length ? ': ' + places.map(x => x.name).join(' · ') : ''));
+      own.slice(0, 40).forEach(x => { const v = N.at(x.path); push('out', '  ' + x.name + (v && v.text ? ' · ' + v.text : '') + (v && v.command ? ' · ' + v.command : '')); }); if (own.length > 40) push('out', 'And ' + (own.length - 40) + ' more.');
+      return;
+    }
+    if (topic && root.S88C && graphSpecs().length) { // (a command, a family of them, or a word to look for: from the graph)
+      const C = root.S88C, rows = graphSpecs(), one = rows.find(r => r.cmd.toLowerCase() === topic);
+      if (one) {
+        const x = C.info(one.cmd); push('out', one.cmd + ' · ' + x.label + ' · ' + x.tip); if (x.menu) push('out', '  In the menu: ' + x.menu);
+        for (const a of x.args) push('out', '  ' + a.name + (a.optional ? ' (may be left out)' : '') + ': ' + [argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · '));
+        if (x.enabled === false && !x.example && x.why) push('out', '  Not now: ' + x.why);
+        return;
+      }
+      const hits = rows.filter(r => r.cat.toLowerCase() === topic), list = hits.length ? hits : rows.filter(r => (r.cmd + ' ' + r.label + ' ' + r.desc).toLowerCase().includes(topic));
+      if (list.length) { list.slice(0, 24).forEach(r => push('out', r.syntax + ' · ' + r.desc)); if (list.length > 24) push('out', 'And ' + (list.length - 24) + ' more: help with a longer word.'); return; }
+      push('err', 'Nothing about "' + topic + '". Try help, or help <command>.'); return;
     }
     push('out', 'STELLATE 88 CONSOLE · ' + prompt());
     push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
@@ -1799,7 +1737,7 @@ function create(host) {
 
     try {
       if (cmd === 'clear') { host.clearLog(); return { prefill: null, adjust: null }; }
-      if (cmd === 'help' || cmd === '?') { help((args[0] || '').toLowerCase(), push); return { prefill: null, adjust: null }; }
+      if (cmd === 'help' || cmd === '?') { help(args.join(' ').toLowerCase().trim(), push); return { prefill: null, adjust: null }; }
       if (cmd === 'genre') { // (genre-book.js)
         if (!host.genres) push('err', 'Genres are in the Studio'); else await host.genres(restStr, push, setLinks);
         return { prefill: null, adjust: null };
@@ -1994,11 +1932,11 @@ function create(host) {
       if (cmd === 'export') {
         const X = root.S88ExportPage;
         if (!X) { push('err', 'Export is not loaded.'); return { prefill: null }; }
-        if (args[0] === 'stop') { X.stop(); push('out', 'Stopping.'); return { prefill: null }; }
+        if (args[0] === 'stop') { root.S88C.exec('song.exportStop'); push('out', 'Stopping.'); return { prefill: null }; }
         const c = X.command(args);
         if (c.error) { push('err', c.error); return { prefill: null }; }
         push('out', 'Exporting. export stop gives up.');
-        startExport(c.o, line => { push('out', line); if (root.S88SplHome) root.S88SplHome.toast(line); });
+        startExport(c.o, line => push('out', line));
         return { prefill: null };
       }
       if (cmd === 'swing') {
@@ -2459,6 +2397,7 @@ function create(host) {
     const scaleLive = si.keyName + ' ' + si.scaleName + ': ' + si.notes.join(' ');
     const allAliases = Object.assign({}, defaultAliases, ownAliases);
     const specMap = Object.create(null);
+    for (const sp of graphSpecs()) specMap[sp.cmd] = specMap[sp.cmd.toLowerCase()] = sp;
     for (const sp of CMD_SPECS) specMap[sp.cmd] = sp;
 
     const cleanTrim = raw.trim();
@@ -2523,7 +2462,7 @@ function create(host) {
     const isFirstTok = tokens.length === 1 && !hasTrailingSpace;
     if (isFirstTok) {
       const q = tokens[0].toLowerCase();
-      const cmdEntries = CMD_SPECS.map(sp => ({
+      const cmdEntries = specsAll().map(sp => ({
         label: sp.cmd,
         insert: sp.cmd + (sp.takesArgs ? ' ' : ''),
         cat: sp.cat,
@@ -2591,6 +2530,15 @@ function create(host) {
       live: '',
     } : { syntax: rawCmd + ' ...', cat: 'SPL', desc: 'Evaluated in persistent SPL session.', example: 'help spl', live: '' };
 
+    if (spec && spec.cmd.includes('.') && root.S88C && root.S88C.get(spec.cmd)) { // (a command of the graph: its arguments, and what each may be)
+      const eq = curArg.indexOf('='), given = new Set(argParts.slice(0, -1).map(a => a.split('=')[0])), head = raw.slice(0, raw.length - curArg.length), args = root.S88C.argsOf(spec.cmd);
+      const a = args.find(x => x.name === (eq < 0 ? curArg : curArg.slice(0, eq))) || (args.length === 1 ? args[0] : null);
+      baseHelp.live = a ? [a.name + ': ' + argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · ') : args.map(x => x.name).join(' · ');
+      const word = v => typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(String(v));
+      if (eq < 0) return { help: baseHelp, items: rankItems(args.filter(x => !given.has(x.name)).map(x => ({ label: x.name + '=', insert: head + x.name + '=', cat: x.optional ? 'MAY' : 'ARG', desc: [argWords(x), x.tip].filter(Boolean).join(' · '), match: x.name })), curArg, 12) };
+      const list = a && (a.type === 'bool' ? [true, false] : a.choices) || [];
+      return { help: baseHelp, items: rankItems(list.map(c => { const o = c && typeof c === 'object' ? c : { value: c, label: String(c) }; return { label: o.label, insert: head + a.name + '=' + word(typeof o.value === 'number' && a.name === 'value' ? o.label : o.value), cat: 'VALUE', desc: spec.desc, match: o.label }; }), curArg.slice(eq + 1).replace(/^"|"$/g, ''), 12) };
+    }
     if (rawCmd === 'preset') {
       const list = getPresetList();
       const q = argRest.trim();
@@ -2730,8 +2678,12 @@ function create(host) {
       baseHelp.live = trackList.length + ' tracks · ' + ((s && s.scenes) ? s.scenes.length : 0) + ' scenes';
       return { help: baseHelp, items: rankItems(opts, curArg, 8) };
     }
+    if (rawCmd === 'help' && root.S88Menu) { // (down the menu tree: help Track > Sound > ...)
+      const typed = raw.replace(/^\s*\S+\s*/, ''), cut = typed.lastIndexOf('>'), over = cut < 0 ? '' : typed.slice(0, cut), rows = cut < 0 ? null : root.S88Menu.list(over);
+      if (rows) return { help: baseHelp, items: rankItems(rows.map(x => ({ label: x.name, insert: 'help ' + over.trim() + ' > ' + x.name, cat: x.kind === 'menu' ? 'MENU' : x.kind.toUpperCase(), desc: x.path, match: x.name })), typed.slice(cut + 1).trim(), 12) };
+    }
     if (rawCmd === 'help') {
-      const opts = [['compose', 'Phrase notation, ABC & transforms'], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
+      const opts = [['menu', 'Everything there is, by its place'], ['compose', 'Phrase notation, ABC & transforms'], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
         .map(([k, d]) => ({ label: k, insert: 'help ' + k, cat: 'HELP', desc: d, match: k }));
       return { help: baseHelp, items: rankItems(opts, curArg, 8) };
     }
@@ -2851,5 +2803,5 @@ function create(host) {
   };
 }
 
-root.S88Repl = { create, CMD_SPECS };
+root.S88Repl = { create, CMD_SPECS, specs: specsAll }; // (CMD_SPECS: the REPL's own words; specs(): those and the graph's commands)
 })(window);

@@ -140,7 +140,7 @@ def _render_ops_sublanes(song_d, tr, ti, st, col, bar_w, display_bars, ctx)
   for qo in quick_ops
     push(add_btns, p_btn("plus", qo[1], false, "", "Add " + qo[1] + " lane", {do: "iops_add_lane_sel", track: ti, op: qo[0]}))
   end
-  for fl in ["DEGREE", "CHORD", "ROOT", "SCALE", "OFF"]
+  for fl in ["DEGREE", "SEMITONE", "CHORD TONES", "OFF"]
     push(add_btns, p_btn("", fl, cur_flw == fl, "blue", "Chord follow: " + fl, {do: "raw_track_op", track: ti, follow: fl}))
   end
   let add_head = p_el("div", "lane-head", [

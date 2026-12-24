@@ -1,9 +1,9 @@
 // The Studio's audio clips (docs/machine/recording.md 44.9 to 44.11): the clip page (address over=clips/<track>) and the
-// clips drawn on the timeline. Every edit is a function of clip-ops.js sent through the document as one undo step.
+// clips drawn on the timeline. Every edit is a command (clip.*, comp.*: ui/os/app/clips.js), one undo step.
 // Defines window.S88ClipPage: open(track) close() isOpen() track() at(track) addTrack() timeline(wrap, barWidth) command(words)
 (function (root) {
 'use strict';
-const M = root.S88, Doc = root.S88Doc, O = root.S88Ops, K = root.S88Clips, TK = root.S88Takes, H = () => root.S88SplHome;
+const M = root.S88, Doc = root.S88Doc, graph = root.S88C, app = root.S88App, K = root.S88Clips, TK = root.S88Takes, H = () => root.S88SplHome;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), song = () => M.song, say = t => { if (P.out) P.out.textContent = t; else if (H()) H().toast(t); };
 const T = { rate: id => { const t = TK.info(id); return t ? t.rate : 48000; }, len: id => { const t = TK.info(id); return t ? t.frames : 0; } };
 let clockOf = null, clockNow = null; const C = () => { if (clockOf !== song()) { clockOf = song(); clockNow = K.clock(clockOf, M.tempoMap(clockOf)); } return clockNow; };
@@ -40,37 +40,29 @@ function wave(g, c, G, x0, x1, y, h, step, left, right, ink) {
 
 // ======================================================================= edits
 const track = () => song().tracks[P.t], isAudio = () => track() && track().mode === 4, clips = () => (isAudio() ? track().clips || [] : []), comps = () => (track() && track().comps) || [];
-const send = (ops, label, merge) => { const ok = Doc.dispatch(ops, { label, ...(merge ? { merge } : {}) }); if (!ok) say('That could not be done.' + (Doc.errors.length ? ' ' + Doc.errors[Doc.errors.length - 1] : '')); draw(); inspect(); return ok; };
-/** the track's clips replaced; pick: the clip selected after (the object itself) */
-function put(list, label, pick, merge) {
-  if (list.length > 256) { say('A track has 256 clips at most.'); return false; }
-  const l = list.slice().sort((a, b) => a.at - b.at || 0); if (pick !== undefined) P.sel = pick ? l.indexOf(pick) : -1;
-  return send([O.set(['tracks', P.t, 'clips'], l)], label, merge);
+/** one of the commands of this track, and its clip in hand after it; how: { merge, history, label } */
+function run(id, args, how) {
+  const was = app.U.audio; app.U.audio = { ...(was || { sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }), clip: P.sel };
+  const n = Doc.errors.length, ok = graph.exec(id, args || {}, { at: { track: P.t }, ...(how || {}) }) !== false; P.sel = app.U.audio.clip;
+  if (!ok && Doc.errors.length > n) say('That could not be done. ' + Doc.errors[Doc.errors.length - 1]); draw(); inspect(); return ok;
 }
-const change = (k, c, label, merge) => { const l = clips().slice(); l[k] = c; return put(l, label, c, merge); };
 const chosen = () => clips()[P.sel] || null;
 const own = c => { if (c && c.comp) { say('This part belongs to a comp. Choose its parts in the lanes, or flatten the comp.'); return false; } return true; };
 const grid = () => P.snap, snapped = s => (grid() ? Math.round(s / grid()) * grid() : s);
 const act = {
-  split() { const c = chosen(); if (!c || !own(c)) return c ? 0 : say('Select a clip first.'); const at = snapped(P.cur), l = K.split(c, at, T, C()); if (l.length < 2) return say('Put the cursor inside the clip first.'); const all = clips().filter(x => x !== c).concat(l); put(all, 'SPLIT CLIP', l.find(x => x.at >= at - 1e-6) || l[l.length - 1]); },
-  duplicate() { const c = chosen(); if (!c || !own(c)) return; const g = lenOf(c), n = { ...c, at: g ? (grid() ? Math.ceil((g.end - 1e-6) / grid()) * grid() : g.end) : c.at + 16 }; put([...clips(), n], 'DUPLICATE CLIP', n); },
-  remove() { const c = chosen(); if (P.mark >= 0 && c && c.marks && c.marks[P.mark]) { const k = P.mark; P.mark = -1; return change(P.sel, K.dropMark(c, k, T, C()), 'REMOVE MARKER'); } if (!c || !own(c)) return; put(clips().filter(x => x !== c), 'DELETE CLIP', null); },
-  reverse() { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, rev: c.rev ? 0 : 1 }, 'REVERSE CLIP'); },
-  mute() { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, mute: c.mute ? 0 : 1 }, 'MUTE CLIP'); },
-  crossfade() {
-    const c = chosen(), l = clips(); if (!c || !own(c)) return; if (!here(c)) return;
-    const by = l.filter(x => x !== c && here(x) && !x.comp), end = lenOf(c).end; let b = by.filter(x => x.at > c.at && x.at <= end + 0.05).sort((p, q) => p.at - q.at)[0], a = c;
-    if (!b) { a = by.filter(x => x.at < c.at && lenOf(x).end >= c.at - 0.05).sort((p, q) => q.at - p.at)[0]; b = c; }
-    const r = a && b && K.crossfade(a, b, 20, T, C()); if (!r) return say('A crossfade needs two clips that meet or overlap, with more sound past the join.');
-    put(l.map(x => (x === a ? r[0] : x === b ? r[1] : x)), 'CROSSFADE', c === a ? r[0] : r[1]);
-  },
-  nudge(d) { const c = chosen(); if (c && own(c)) change(P.sel, K.move(c, c.at + d), 'MOVE CLIP', 'clip-nudge:' + P.t); },
-  gain(d) { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, gain: clamp((c.gain || 0) + d, -60, 24) }, 'CLIP GAIN', 'clip-gain:' + P.t); },
-  pitch(d) { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, pitch: clamp((c.pitch || 0) + d, -48, 48) }, 'TRANSPOSE CLIP', 'clip-pitch:' + P.t); },
+  split() { const c = chosen(); if (!c) return say('Select a clip first.'); if (own(c)) run('clip.split', { at: snapped(P.cur) }); },
+  duplicate() { const c = chosen(); if (c && own(c)) run('clip.dup', grid() ? { grid: grid() } : {}); },
+  remove() { const c = chosen(); if (P.mark >= 0 && c && c.marks && c.marks[P.mark]) { const i = P.mark; P.mark = -1; return run('clip.unmark', { i }, { label: 'REMOVE MARKER' }); } if (c && own(c)) run('clip.remove'); },
+  reverse() { const c = chosen(); if (c && own(c)) run('clip.reverse'); },
+  mute() { const c = chosen(); if (c && own(c)) run('clip.mute'); },
+  crossfade() { const c = chosen(); if (c && own(c) && here(c)) run('clip.crossfade'); },
+  nudge(d) { const c = chosen(); if (c && own(c)) run('clip.move', { at: c.at + d }, { merge: 'clip-nudge:' + P.t }); },
+  gain(d) { const c = chosen(); if (c && own(c)) run('clip.set', { set: { gain: (c.gain || 0) + d } }, { label: 'CLIP GAIN', merge: 'clip-gain:' + P.t }); },
+  pitch(d) { const c = chosen(); if (c && own(c)) run('clip.set', { set: { pitch: (c.pitch || 0) + d } }, { label: 'TRANSPOSE CLIP', merge: 'clip-pitch:' + P.t }); },
   pick(d) { const n = clips().length; if (n) { P.sel = clamp(P.sel + d, 0, n - 1); P.mark = -1; const c = chosen(); show(c.at); draw(); inspect(); } },
-  mark() { const c = chosen(); if (!c || !own(c) || !here(c)) return; const g = lenOf(c); if (P.cur <= c.at || P.cur >= g.end) return say('Put the cursor inside the clip first.'); if (c.rev) return say('Markers are set with the clip forwards. Reverse it after.'); const v = g.at(P.cur) % g.len, f = g.from + v, n = K.addMark(c, f, T, C()); P.mark = (n.marks || []).findIndex(m => Math.abs(m[0] - f) < 2); change(P.sel, n, 'ADD MARKER'); },
+  mark() { const c = chosen(); if (!c || !own(c) || !here(c)) return; const g = lenOf(c), f = g.from + g.at(P.cur) % g.len; if (run('clip.mark', { at: P.cur })) P.mark = ((chosen() || {}).marks || []).findIndex(m => Math.abs(m[0] - f) < 2); draw(); },
 };
-const undo = d => { const l = d > 0 ? Doc.redo() : Doc.undo(); P.sel = Math.min(P.sel, clips().length - 1); if (l) say((d > 0 ? 'Redone: ' : 'Undone: ') + l.toLowerCase()); draw(); inspect(); };
+const undo = d => { const id = d > 0 ? 'edit.redo' : 'edit.undo'; if (graph.when(id)) graph.exec(id); P.sel = Math.min(P.sel, clips().length - 1); draw(); inspect(); };
 
 // ---- what the recording says: attacks and tempo, by the worker
 const heard = new Map();
@@ -95,63 +87,55 @@ const warp = {
     const c = chosen(), t = P.t; if (!c || !own(c) || !here(c) || c.lock === 0 || (c.hits || []).length || !['BEATS', 'FULL'].includes(c.mode || 'FULL')) return;
     const a = await listen(c.media).catch(() => null), l = (song().tracks[t] || {}).clips || [], k = l.indexOf(c); if (!a || k < 0) return;
     const g = K.geo(c, T, C()), h = a.hits.filter(x => x >= g.from - 1 && x <= g.from + g.len).slice(0, 20000); if (!h.length) return;
-    Doc.dispatch([O.set(['tracks', t, 'clips', k, 'hits'], h)], { label: 'FIND ATTACKS', history: false }); if (P.t === t) { draw(); inspect(); }
+    graph.exec('clip.set', { k, set: { hits: h } }, { at: { track: t }, label: 'FIND ATTACKS', history: false }); if (P.t === t) { draw(); inspect(); }
   },
-  hits: () => hear((c, a) => { const h = thin(c, a.hits); if (!h.length) return say('No attacks found.'); change(P.sel, { ...c, hits: h }, 'FIND ATTACKS'); say(h.length + ' attacks.' + (a.tempo ? ' Tempo about ' + a.tempo.bpm.toFixed(2) + ' BPM' + (a.tempo.sure < 0.4 ? ', not sure' : '') + '.' : '')); }),
-  tempo: () => hear((c, a) => { if (!a.tempo) return say('No steady tempo found. Set it by hand, or add markers.'); change(P.sel, { ...K.fit(c, a.tempo.bpm, a.tempo.down, T, C()), hits: thin(c, a.hits) }, 'FIT TEMPO'); say(a.tempo.bpm.toFixed(2) + ' BPM' + (a.tempo.sure < 0.4 ? ', not sure: check it by ear' : '') + '. Its first downbeat is on a bar. Half and Double correct a tempo that is out by two.'); }),
-  scale: m => { const c = chosen(); if (!c || !own(c) || !here(c)) return; const bpm = (c.bpm || 120) * m; if (bpm < 20 || bpm > 300) return say('A clip is 20 to 300 BPM.'); change(P.sel, { ...c, lock: 1, bpm, marks: [] }, 'CLIP TEMPO'); },
-  straight: () => hear((c, a) => { if (c.rev) return say('Straighten the clip forwards. Reverse it after.'); const n = K.straighten({ ...c, hits: c.hits && c.hits.length ? c.hits : thin(c, a.hits) }, P.grid || 2, (P.amount == null ? 100 : P.amount) / 100, T, C()); if (!n) return say('There is nothing to straighten.'); if (!n.mode) n.mode = 'BEATS'; change(P.sel, n, 'STRAIGHTEN'); say(n.marks.length + ' markers, on the grid.'); }),
-  clear: () => { const c = chosen(); if (c && own(c)) { P.mark = -1; change(P.sel, K.tidy({ ...c, marks: [] }), 'CLEAR MARKERS'); } },
+  hits: () => hear((c, a) => { const h = thin(c, a.hits); if (!h.length) return say('No attacks found.'); run('clip.set', { set: { hits: h } }, { label: 'FIND ATTACKS' }); say(h.length + ' attacks.' + (a.tempo ? ' Tempo about ' + a.tempo.bpm.toFixed(2) + ' BPM' + (a.tempo.sure < 0.4 ? ', not sure' : '') + '.' : '')); }),
+  tempo: () => hear((c, a) => { if (!a.tempo) return say('No steady tempo found. Set it by hand, or add markers.'); run('clip.fit', { bpm: a.tempo.bpm, down: a.tempo.down, hits: thin(c, a.hits) }); say(a.tempo.bpm.toFixed(2) + ' BPM' + (a.tempo.sure < 0.4 ? ', not sure: check it by ear' : '') + '. Its first downbeat is on a bar. Half and Double correct a tempo that is out by two.'); }),
+  scale: m => { const c = chosen(); if (!c || !own(c) || !here(c)) return; const bpm = (c.bpm || 120) * m; if (bpm < 20 || bpm > 300) return say('A clip is 20 to 300 BPM.'); run('clip.fit', { bpm }, { label: 'CLIP TEMPO' }); },
+  straight: () => hear((c, a) => { if (c.rev) return say('Straighten the clip forwards. Reverse it after.'); run('clip.straighten', { grid: P.grid || 2, amount: P.amount == null ? 100 : P.amount, hits: thin(c, a.hits) }); const n = chosen(); if (n !== c && n && n.marks) say(n.marks.length + ' markers, on the grid.'); }),
+  clear: () => { const c = chosen(); if (c && own(c)) { P.mark = -1; if ((c.marks || []).length) run('clip.unmark'); } },
 };
 
 // ======================================================================= comps
 const comp = () => comps().find(c => c.id === P.comp) || null;
-/** a comp changed, and the clips it plays made again, in one step */
-function putComp(c, label, merge) {
-  const l = comps().slice(), k = l.findIndex(x => x.id === c.id); if (k < 0) l.push(c); else l[k] = c; P.comp = c.id;
-  if (P.sel >= 0 && chosen() && chosen().comp) P.sel = -1;
-  const list = clips().filter(x => x.comp !== c.id).concat(K.compClips(c, T, C(), P.audition)).sort((a, b) => a.at - b.at); if (list.length > 256) return say('A track has 256 clips at most.');
-  return send([O.set(['tracks', P.t, 'comps'], l), O.set(['tracks', P.t, 'clips'], list)], label, merge);
-}
+/** the takes chosen in the comp in hand */
+const choose = (lane, from, to) => { P.audition = -1; run('comp.choose', { id: P.comp, lane, ...(from == null ? {} : { from, to }) }); };
 const comping = {
-  make() { const c = chosen(); if (!c || !(c.passes || []).length) return say('Select a recording made round a loop.'); const g = lenOf({ ...c, passes: null }), len = c.looped || 16 * Math.max(1, Math.round((g.at ? K.geo({ ...c, len: c.passes[0] - (c.from || 0) }, T, C()).steps : 16) / 16)), n = K.compOf(c, len, T, C(), 'Comp ' + (comps().length + 1)); P.sel = -1; P.audition = -1; P.comp = n.id; return send([O.set(['tracks', P.t, 'comps'], [...comps(), n]), O.set(['tracks', P.t, 'clips'], clips().filter(x => x !== c).concat(K.compClips(n, T, C())).sort((a, b) => a.at - b.at))], 'MAKE COMP'); },
-  audition(k) { const c = comp(); if (!c) return; P.audition = P.audition === k ? -1 : k; Doc.dispatch([O.set(['tracks', P.t, 'clips'], clips().filter(x => x.comp !== c.id).concat(K.compClips(c, T, C(), P.audition)).sort((a, b) => a.at - b.at))], { label: 'AUDITION', history: false }); draw(); inspect(); say(P.audition < 0 ? 'The comp plays.' : c.lanes[k].name + ' alone plays.'); },
+  make(len, label) { const c = chosen(); if (!c || !(c.passes || []).length) return say('Select a recording made round a loop.'); P.audition = -1; if (run('comp.make', len ? { len } : {}, label ? { label } : {})) { const l = comps(); P.comp = l[l.length - 1].id; P.sel = -1; draw(); inspect(); } },
+  audition(k) { const c = comp(); if (!c) return; P.audition = P.audition === k ? -1 : k; run('comp.audition', { id: c.id, ...(P.audition < 0 ? {} : { lane: P.audition }) }, { history: false }); say(P.audition < 0 ? 'The comp plays.' : c.lanes[k].name + ' alone plays.'); },
   async flatten() {
     const c = comp(), t = P.t; if (!c) return; comping.quiet(); say('Flattening');
     try { const all = new Map(); for (const l of c.lanes) if (!all.has(l.media)) all.set(l.media, await TK.whole(l.media)); const f = K.flatten(c, T, C(), m => all.get(m)); if (!f) return say('The lanes have different sample rates, so they cannot be made one sound.'); const id = await TK.add({ name: c.name, rate: f.rate, bpm: c.bpm }, f.data);
-      if (!(id > 0)) return say('There is no room for the new sound.'); if (P.t !== t || !comp()) return; const n = { media: id, at: c.at, lock: c.lock, bpm: c.bpm, name: c.name }; P.comp = ''; const l = clips().filter(x => x.comp !== c.id).concat(n).sort((a, b) => a.at - b.at); P.sel = l.indexOf(n);
-      send([O.set(['tracks', t, 'comps'], comps().filter(x => x.id !== c.id)), O.set(['tracks', t, 'clips'], l)], 'FLATTEN COMP'); say('One clip now. Undo brings the lanes back.'); } catch (e) { say('Not flattened. ' + (e && e.message || e)); }
+      if (!(id > 0)) return say('There is no room for the new sound.'); if (P.t !== t || !comp()) return; run('comp.flatten', { id: c.id, media: id }); P.comp = ''; draw(); inspect(); say('One clip now. Undo brings the lanes back.'); } catch (e) { say('Not flattened. ' + (e && e.message || e)); }
   },
   quiet() { if (P.audition >= 0) comping.audition(P.audition); },
-  remove() { const c = comp(); if (!c) return; P.audition = -1; P.comp = ''; send([O.set(['tracks', P.t, 'comps'], comps().filter(x => x.id !== c.id)), O.set(['tracks', P.t, 'clips'], clips().filter(x => x.comp !== c.id))], 'DELETE COMP'); },
+  remove() { const c = comp(); if (!c) return; P.audition = -1; P.comp = ''; run('comp.remove', { id: c.id }); },
 };
 
 // ======================================================================= files in, tracks, recording
 function addTrack() {
-  const s = song(); if (s.tracks.length >= (M.MAX_TRACKS || 8)) { say('A song has ' + (M.MAX_TRACKS || 8) + ' tracks at most.'); return -1; }
-  const t = M.newTrack(s.tracks.length, { name: 'AUDIO ' + (s.tracks.length + 1), mode: 4, patch: M.patch({}), clips: [] });
-  if (!Doc.dispatch([O.set(['tracks'], s.tracks.concat([t])), O.set(['scenes'], (s.scenes || []).map(x => ({ ...x, pats: (x.pats || []).concat([-1]) })))], { label: 'ADD AUDIO TRACK' })) { say('The track could not be added.'); return -1; }
+  const s = song(); if (!graph.when('track.add', { mode: 4 })) { say(graph.whyNot('track.add', { mode: 4 }) || 'The track could not be added.'); return -1; }
+  graph.exec('track.add', { mode: 4 }, { label: 'ADD AUDIO TRACK' }); if (song().tracks.length === s.tracks.length) { say('The track could not be added.'); return -1; }
   P.t = s.tracks.length; P.sel = -1; P.comp = ''; if (H()) { H().ui.active_track = P.t; H().render(); } return P.t;
 }
 const audioTrack = () => isAudio() || addTrack() >= 0;
 async function files(list, at) {
   const good = [...list].filter(f => /^audio\//.test(f.type) || /\.(wav|aif|aiff|mp3|m4a|aac|ogg|oga|flac|opus|webm)$/i.test(f.name)); if (!good.length) return say('Drop sound files here.');
   if (!audioTrack()) return; const t = P.t; let s = at, got = 0, bad = '';
-  for (const f of good) { say('Loading ' + f.name); try { const id = await TK.fromFile(f), c = { media: id, at: Math.max(0, s), lock: 0, bpm: song().bpm, name: String(f.name).replace(/\.[^.]*$/, '').slice(0, 40) }; if (!song().tracks[t]) return; const l = [...(song().tracks[t].clips || []), c].sort((a, b) => a.at - b.at); P.t = t; if (!put(l, 'ADD AUDIO', c)) return; ++got; s = snapped(lenOf(c).end + (P.snap ? P.snap / 2 - 1e-6 : 0)); } catch (e) { bad = String(e && e.message || e); } }
+  for (const f of good) { say('Loading ' + f.name); try { const id = await TK.fromFile(f), c = { media: id, at: Math.max(0, s), lock: 0, bpm: song().bpm, name: String(f.name).replace(/\.[^.]*$/, '').slice(0, 40) }; if (!song().tracks[t]) return; P.t = t; if (!run('clip.add', { clip: c })) return; ++got; s = snapped(lenOf(chosen()).end + (P.snap ? P.snap / 2 - 1e-6 : 0)); } catch (e) { bad = String(e && e.message || e); } }
   say(bad || (got > 1 ? got + ' files added.' : 'Added.')); root.setTimeout(TK.sync, 0); draw(); inspect(); if (H()) H().render();
 }
 const isPlaying = () => !!(M.transport && M.transport.playing);
 async function record(loop) {
-  if (P.rec) { M.audioRecStop(); if (isPlaying()) M.stop(); return; }
+  if (P.rec) { graph.exec('audio.recStop'); if (isPlaying()) graph.exec('transport.stop'); return; }
   if (!audioTrack()) return; comping.quiet();
   const u = H().ui, bar = Math.floor(P.cur / 16); let from = bar, to = -1;
   if (loop) { if (u.loop) { from = Math.floor(u.loop.start_bar); to = Math.max(from + 1, Math.ceil(u.loop.end_bar)); } else { to = from + (P.loopBars || 4); } }
   const all = (song().sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0); if (from >= all || to > all) return say('The song ends at bar ' + all + '. Add a section, or put the cursor earlier.');
-  if (!(await M.audioInput(true))) return say('There is no microphone to record from, or this page may not use it.');
-  await TK.ready(); if (M.start) M.start(); if (isPlaying()) M.stop();
+  await TK.ready(); if (M.start) M.start(); if (isPlaying()) graph.exec('transport.stop');
   P.rec = { t: P.t, from, to, clips: clips().length, was: u.loop }; if (loop) u.loop = { kind: 'bar', start_bar: from, end_bar: to, label: 'Bars ' + (from + 1) + ' to ' + to, sec: -1, bar: from, chord: -1 };
-  M.transport.mode = 'SONG'; const ok = await M.audioRecord(P.t, from, -1, 1);
-  if (!ok) { P.rec = null; return say('Not recording: there is no room, or the track is not an audio track.'); } say(loop ? 'Recording bars ' + (from + 1) + ' to ' + to + ', over and over. Record again to stop.' : 'Recording from bar ' + (from + 1) + ', after a bar of count-in. Record again to stop.'); inspect();
+  M.transport.mode = 'SONG'; const ok = await graph.exec('audio.record', { from, count: 1 }, { at: { track: P.t } });
+  if (!ok) { P.rec = null; return say('Not recording. There is no microphone, or no room, or the track is not an audio track.'); } say(loop ? 'Recording bars ' + (from + 1) + ' to ' + to + ', over and over. Record again to stop.' : 'Recording from bar ' + (from + 1) + ', after a bar of count-in. Record again to stop.'); inspect();
 }
 /** the recording is over once the engine says so and its clip is in the song */
 function recWatch() {
@@ -160,8 +144,8 @@ function recWatch() {
   if (a.state !== 0 || a.armed || !(r.on || r.waited++ > 200)) { r.waited = r.waited || 0; return; }
   const l = song().tracks[r.t] ? song().tracks[r.t].clips || [] : []; if (l.length <= r.clips && (r.late = (r.late || 0) + 1) < 120) return;
   if (l.some(c => !here(c)) && (r.wait = (r.wait || 0) + 1) < 600) return; // (the clip is in the song before the take's length is known here)
-  P.rec = null; M.audioInput(false); if (P.t !== r.t) return; let k = -1; l.forEach((c, i) => { if (Math.abs(c.at - r.from * 16) < 1e-6 && (k < 0 || c.media > l[k].media)) k = i; }); P.sel = k;
-  if (k >= 0 && r.to > 0 && (l[k].passes || []).length) { const c = l[k], n = K.compOf(c, (r.to - r.from) * 16, T, C(), 'Comp ' + (comps().length + 1)); P.comp = n.id; P.audition = -1; P.sel = -1; send([O.set(['tracks', P.t, 'comps'], [...comps(), n]), O.set(['tracks', P.t, 'clips'], l.filter(x => x !== c).concat(K.compClips(n, T, C())).sort((x, y) => x.at - y.at))], 'RECORD TAKES'); say(n.lanes.length + ' takes. Drag across a lane to use that part of it.'); }
+  P.rec = null; graph.exec('audio.input', { on: false }); if (P.t !== r.t) return; let k = -1; l.forEach((c, i) => { if (Math.abs(c.at - r.from * 16) < 1e-6 && (k < 0 || c.media > l[k].media)) k = i; }); P.sel = k;
+  if (k >= 0 && r.to > 0 && (l[k].passes || []).length) { comping.make((r.to - r.from) * 16, 'RECORD TAKES'); const n = comp(); if (n) say(n.lanes.length + ' takes. Drag across a lane to use that part of it.'); }
   else say(k >= 0 ? 'Recorded.' : 'Nothing was recorded.'); draw(); inspect(); if (H()) H().render();
 }
 
@@ -242,34 +226,33 @@ function moved(e) {
   if (D.kind === 'pan') { P.x = Math.max(0, D.px0 - (x - D.x) / P.px); P.laneY = clamp(D.y0 - (y - D.y), 0, laneRoom()); draw(); return; }
   if (D.kind === 'cursor') { P.cur = Math.max(0, sn(s)); draw(); return; }
   if (D.kind === 'swipe') { const k = comp(); D.b = clamp(sn(s) - k.at, 0, k.len); D.a = sn(D.a0 + k.at) - k.at; D.a = clamp(D.a, 0, k.len); draw(); return; }
-  if (!c || c.comp || !here(c)) return; let n = c, label = 'MOVE CLIP';
-  if (D.kind === 'clip') n = K.move(c, free ? c.at + s - D.s : P.snap && Math.abs(c.at / P.snap - Math.round(c.at / P.snap)) > 1e-6 ? c.at + Math.round((s - D.s) / P.snap) * P.snap : snapped(c.at + s - D.s));
-  else if (D.kind === 'start') { n = K.trimStart(c, sn(s), T, C()); label = 'TRIM CLIP'; } else if (D.kind === 'end') { n = K.trimEnd(c, sn(s), T, C()); label = 'TRIM CLIP'; }
-  else if (D.kind === 'slip') { const G = lenOf(c); n = K.slip(c, (c.rev ? 1 : -1) * (s - D.s) * (G.len * G.loops / G.steps), T, C()); label = 'SLIP CLIP'; }
-  else if (D.kind === 'fadeIn' || D.kind === 'fadeOut') { const G = lenOf(c), all = G.len * G.loops, v = clamp(G.at(clamp(s, c.at, G.end - 1e-9)), 0, all); n = K.tidy(D.kind === 'fadeIn' ? { ...c, fadeIn: Math.min(v, all - (c.fadeOut || 0)) } : { ...c, fadeOut: Math.min(all - v, all - (c.fadeIn || 0)) }); label = 'CLIP FADE'; }
-  else if (D.kind === 'mark') { n = K.moveMark(c, D.m, sn(s), T, C()); label = 'MOVE MARKER'; } else return;
-  const l = base.slice(); l[P.sel] = n; put(l, label, n, D.key);
+  if (!c || c.comp || !here(c)) return; const drag = (id, args, label) => run(id, { k: P.sel, was: c, ...args }, { merge: D.key, ...(label ? { label } : {}) }), G = lenOf(c);
+  if (D.kind === 'clip') drag('clip.move', { at: Math.max(0, free ? c.at + s - D.s : P.snap && Math.abs(c.at / P.snap - Math.round(c.at / P.snap)) > 1e-6 ? c.at + Math.round((s - D.s) / P.snap) * P.snap : snapped(c.at + s - D.s)) });
+  else if (D.kind === 'start') drag('clip.trim', { start: sn(s) }); else if (D.kind === 'end') drag('clip.trim', { end: sn(s) });
+  else if (D.kind === 'slip') drag('clip.slip', { by: (c.rev ? 1 : -1) * (s - D.s) * (G.len * G.loops / G.steps) });
+  else if (D.kind === 'fadeIn' || D.kind === 'fadeOut') { const all = G.len * G.loops, v = clamp(G.at(clamp(s, c.at, G.end - 1e-9)), 0, all); run('clip.set', { k: P.sel, set: D.kind === 'fadeIn' ? { fadeIn: v } : { fadeOut: all - v } }, { merge: D.key, label: 'CLIP FADE' }); }
+  else if (D.kind === 'mark') drag('clip.markMove', { i: D.m, at: sn(s) });
 }
 function up(e) {
   fingers.delete(e.pointerId); const D = P.drag; if (!D) return; if (D.kind === 'pinch') { if (!fingers.size) P.drag = null; return; } P.drag = null;
-  if (D.kind === 'swipe') { const k = comp(); if (k && D.moved && Math.abs(D.b - D.a) > 0.02) { const n = K.choose(k, D.lane, D.a, D.b); P.audition = -1; putComp(n, 'CHOOSE TAKE'); } else if (k) { const p = k.parts.filter(q => q.q <= D.a + 1e-9).pop(), i = k.parts.indexOf(p), end = k.parts[i + 1] ? k.parts[i + 1].q : k.len; if (p && p.lane !== D.lane) { P.audition = -1; putComp(K.choose(k, D.lane, p.q, end), 'CHOOSE TAKE'); } } }
+  if (D.kind === 'swipe') { const k = comp(); if (k && D.moved && Math.abs(D.b - D.a) > 0.02) { choose(D.lane, D.a, D.b); } else if (k) { const p = k.parts.filter(q => q.q <= D.a + 1e-9).pop(), i = k.parts.indexOf(p), end = k.parts[i + 1] ? k.parts[i + 1].q : k.len; if (p && p.lane !== D.lane) choose(D.lane, p.q, end); } }
   else if (!D.moved && D.kind !== 'cursor' && D.kind !== 'mark') { P.cur = Math.max(0, snapped(D.s)); if (D.kind === 'pan') { P.sel = -1; P.mark = -1; inspect(); } }
   if (D.moved && H()) H().render(); draw();
 }
 const laneRoom = () => { const k = comp(); return k ? Math.max(0, k.lanes.length * LANE - (HT - RULE - 13 - clipH())) : 0; };
-function twice(e) { const [x, y] = spot(e), u = under(x, y); if (u.kind !== 'spot' || !P.dlg) return; const c = clips()[u.i], G = lenOf(c); let f = G.from + G.at(S(x)); const near = (c.hits || []).reduce((b, h) => (Math.abs(h - f) < Math.abs(b - f) ? h : b), Infinity); if (Math.abs(near - f) * G.steps / G.len * P.px < 10) f = near; const n = K.addMark(c, f, T, C()); P.mark = (n.marks || []).findIndex(m => Math.abs(m[0] - Math.round(f)) < 2); change(u.i, n, 'ADD MARKER'); }
+function twice(e) { const [x, y] = spot(e), u = under(x, y); if (u.kind !== 'spot' || !P.dlg) return; const c = clips()[u.i], G = lenOf(c); let f = G.from + G.at(S(x)); const near = (c.hits || []).reduce((b, h) => (Math.abs(h - f) < Math.abs(b - f) ? h : b), Infinity); if (Math.abs(near - f) * G.steps / G.len * P.px < 10) f = near; P.sel = u.i; run('clip.mark', { frame: f }); P.mark = ((chosen() || {}).marks || []).findIndex(m => Math.abs(m[0] - Math.round(f)) < 2); draw(); }
 function keys(e) {
   if (e.target.closest('input, select')) return; const k = e.key, mod = e.metaKey || e.ctrlKey; let ok = true; const g = P.snap || 0.25;
   if (mod && k.toLowerCase() === 'z') undo(e.shiftKey ? 1 : -1); else if (mod && k.toLowerCase() === 'd') act.duplicate(); else if (mod || e.altKey) ok = false;
   else if (k === 'Delete' || k === 'Backspace') act.remove(); else if (k === ' ' && !e.target.closest('button')) play();
   else if (e.target !== cv) ok = false;
-  else if (k === 'ArrowLeft' || k === 'ArrowRight') { const d = (k === 'ArrowLeft' ? -1 : 1) * g * (e.shiftKey ? 16 / g : 1); if (P.mark >= 0 && chosen() && chosen().marks) { const c = chosen(), G = lenOf(c), n = K.moveMark(c, P.mark, c.at + G.beat(c.marks[P.mark][0]) - G.beat(G.from) + d, T, C()); change(P.sel, n, 'MOVE MARKER', 'mark-nudge'); } else if (chosen()) act.nudge(d); else { P.cur = Math.max(0, P.cur + d); show(P.cur); draw(); } }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') { const d = (k === 'ArrowLeft' ? -1 : 1) * g * (e.shiftKey ? 16 / g : 1); if (P.mark >= 0 && chosen() && chosen().marks) { const c = chosen(), G = lenOf(c), at = c.at + G.beat(c.marks[P.mark][0]) - G.beat(G.from) + d; run('clip.markMove', { i: P.mark, at }, { merge: 'mark-nudge' }); } else if (chosen()) act.nudge(d); else { P.cur = Math.max(0, P.cur + d); show(P.cur); draw(); } }
   else if (k === 'ArrowUp' || k === 'ArrowDown') { const d = k === 'ArrowUp' ? 1 : -1; if (comp() && P.lane >= 0 && !chosen()) { P.lane = clamp(P.lane - d, 0, comp().lanes.length - 1); inspect(); draw(); } else act.gain(d); }
   else if (k === 's') act.split(); else if (k === 'd') act.duplicate(); else if (k === 'r') act.reverse(); else if (k === 'x') act.crossfade(); else if (k === 'm') act.mark(); else if (k === '0') act.mute(); else if (k === ',') act.pitch(-1); else if (k === '.') act.pitch(1); else if (k === '[') act.pick(-1); else if (k === ']') act.pick(1); else if (k === '+' || k === '=') zoom(1.4, X(P.cur)); else if (k === '-') zoom(1 / 1.4, X(P.cur)); else if (k === 'Home') { P.cur = 0; P.x = 0; draw(); }
-  else if (k === 'Enter' && comp() && P.lane >= 0) { const c = comp(), q = clamp(P.cur - c.at, 0, c.len), p = c.parts.filter(z => z.q <= q + 1e-9).pop(), i = c.parts.indexOf(p), end = c.parts[i + 1] ? c.parts[i + 1].q : c.len; P.audition = -1; putComp(K.choose(c, P.lane, q, end), 'CHOOSE TAKE'); } else ok = false;
+  else if (k === 'Enter' && comp() && P.lane >= 0) { const c = comp(), q = clamp(P.cur - c.at, 0, c.len), p = c.parts.filter(z => z.q <= q + 1e-9).pop(), i = c.parts.indexOf(p), end = c.parts[i + 1] ? c.parts[i + 1].q : c.len; choose(P.lane, q, end); } else ok = false;
   if (ok) { e.preventDefault(); e.stopPropagation(); }
 }
-const play = () => { if (isPlaying()) { M.stop(); } else { if (M.start) M.start(); if (M.flush) M.flush(); M.transport.mode = 'SONG'; M.locate({ bar: Math.floor(P.cur / 16) }); M.play(); } };
+const play = () => { if (isPlaying()) graph.exec('transport.stop'); else graph.exec('transport.from', { bar: Math.floor(P.cur / 16) }); };
 
 // ======================================================================= the dialog
 const num = (n, l, min, max, step, v, unit = '') => `<label>${l}<input type="number" name="${n}" min="${min}" max="${max}" step="${step}" value="${v}">${unit}</label>`, sel = (n, l, list, v) => `<label>${l}<select name="${n}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`, btn = (a, l, x = '') => `<button type="button" class="btn" data-a="${a}" ${x}>${l}</button>`;
@@ -297,14 +280,14 @@ function inspect() {
 function field(e) {
   const n = e.target.name, v = e.target.value, x = Number(v), c = chosen(); if (n === 'track') return at(x); if (n === 'snap') { P.snap = x; return; } if (n === 'grid') { P.grid = x; return; } if (n === 'amount') { P.amount = clamp(x || 100, 1, 100); return; }
   if (n === 'files') { files(e.target.files, P.cur); e.target.value = ''; return; }
-  if (n.startsWith('comp-') || n.startsWith('lane-')) { const k = comp(); if (!k) return; const lane = d => ({ ...k, lanes: k.lanes.map((l, i) => (i === P.lane ? { ...l, ...d } : l)) }); return putComp(n === 'comp-name' ? { ...k, name: v || 'Comp' } : n === 'comp-fade' ? { ...k, fade: clamp(x || 0, 0, 500) } : lane(n === 'lane-name' ? { name: v || 'Take' } : { col: x }), 'EDIT COMP'); }
-  if (!c || !own(c)) return; if (e.target.type === 'number' && (v === '' || !Number.isFinite(x))) return inspect(); const lim = (lo, hi) => clamp(x, lo, hi), fr = () => Math.max(0, Math.round(x * T.rate(c.media) / 1000)), all = here(c) ? lenOf(c).len * lenOf(c).loops : 0, set = d => change(P.sel, K.tidy({ ...c, ...d }), 'EDIT CLIP');
+  if (n.startsWith('comp-') || n.startsWith('lane-')) { const k = comp(); if (!k) return; return run('comp.set', { id: k.id, ...(n === 'comp-name' ? { name: v } : n === 'comp-fade' ? { fade: x || 0 } : { lane: P.lane, ...(n === 'lane-name' ? { laneName: v } : { laneCol: x }) }) }); }
+  if (!c || !own(c)) return; if (e.target.type === 'number' && (v === '' || !Number.isFinite(x))) return inspect(); const lim = (lo, hi) => clamp(x, lo, hi), fr = () => Math.max(0, Math.round(x * T.rate(c.media) / 1000)), set = (d, label) => run('clip.set', { set: d }, label ? { label } : {});
   if (n === 'name') set({ name: v }); else if (n === 'gain') set({ gain: lim(-60, 24) }); else if (n === 'pitch') set({ pitch: lim(-48, 48) }); else if (n === 'loops') set({ loops: Math.round(lim(1, 64)) });
-  else if (n === 'fadeIn') set({ fadeIn: Math.min(fr(), all) }); else if (n === 'fadeOut') set({ fadeOut: Math.min(fr(), all) }); else if (n === 'curve') set({ curve: x }); else if (n === 'mode') { change(P.sel, { ...c, mode: v }, 'WARP MODE'); warp.auto(); }
+  else if (n === 'fadeIn') set({ fadeIn: fr() }); else if (n === 'fadeOut') set({ fadeOut: fr() }); else if (n === 'curve') set({ curve: x }); else if (n === 'mode') { set({ mode: v }, 'WARP MODE'); warp.auto(); }
   else if (n === 'grain') set({ grain: lim(10, 500) }); else if (n === 'flux') set({ flux: lim(0, 100) }); else if (n === 'lock') { set({ lock: e.target.checked ? 1 : 0 }); warp.auto(); } else if (n === 'bpm') { set({ lock: 1, bpm: lim(20, 300) }); warp.auto(); }
 }
 const BUTTON = { close, record: () => record(false), takes: () => record(true), play, split: act.split, duplicate: act.duplicate, delete: act.remove, crossfade: act.crossfade, reverse: act.reverse, mute: act.mute, undo: () => undo(-1), redo: () => undo(1), in: () => zoom(1.6), out: () => zoom(1 / 1.6), all: () => { P.x = 0; P.px = clamp(W / most(), 0.4, 3000); draw(); }, tempo: warp.tempo, hits: warp.hits, straight: warp.straight, clear: warp.clear, mark: act.mark, half: () => warp.scale(0.5), double: () => warp.scale(2),
-  'comp-make': comping.make, 'comp-remove': comping.remove, flatten: comping.flatten, audition: () => comping.audition(P.lane), 'lane-all': () => { const k = comp(); if (k) { P.audition = -1; putComp({ ...k, parts: [{ lane: P.lane, q: 0 }] }, 'CHOOSE TAKE'); } }, add: () => P.dlg.querySelector('[name=files]').click() };
+  'comp-make': comping.make, 'comp-remove': comping.remove, flatten: comping.flatten, audition: () => comping.audition(P.lane), 'lane-all': () => { if (comp()) choose(P.lane); }, add: () => P.dlg.querySelector('[name=files]').click() };
 function open(t) {
   if (P.dlg) return at(t); P.t = clamp(t == null ? (H() ? H().ui.active_track | 0 : 0) : t, 0, song().tracks.length - 1); P.sel = -1; P.mark = -1; P.lane = -1; P.laneY = 0; P.audition = -1; P.comp = (comps()[0] || { id: '' }).id;
   const d = P.dlg = document.createElement('dialog'); d.className = 'studio-dialog sheet clip-sheet'; d.setAttribute('aria-label', 'Audio clips');
@@ -338,7 +321,7 @@ function timeline(wrap, barW) {
       if (G) { const v = document.createElement('canvas'), n = Math.min(4000, Math.round(w)); v.width = n; v.height = 60; wave(v.getContext('2d'), c, G, 0, n, 0, 60, x => c.at + x / n * G.steps, 0, n, color('--ink')); b.append(v); }
       let from = null; b.onpointerdown = e => { if (e.button) return; e.stopPropagation(); from = { x: e.clientX, moved: false, at: c.at }; b.setPointerCapture(e.pointerId); };
       b.onpointermove = e => { if (!from || c.comp) return; const d = e.clientX - from.x; if (!from.moved && Math.abs(d) < 5) return; from.moved = true; from.at = Math.max(0, Math.round((c.at + d / barW * 16) / (e.altKey ? 0.25 : 1)) * (e.altKey ? 0.25 : 1)); b.style.left = from.at / 16 * barW + 'px'; };
-      b.onpointerup = () => { const f = from; from = null; if (f && f.moved) { P.t = t; const n = { ...c, at: f.at }, l = (song().tracks[t].clips || []).map(x => (x === c ? n : x)); Doc.dispatch([O.set(['tracks', t, 'clips'], l.sort((p, q) => p.at - q.at))], { label: 'MOVE CLIP' }); H().render(); b.dataset.moved = '1'; } };
+      b.onpointerup = () => { const f = from; from = null; if (f && f.moved) { P.t = t; graph.exec('clip.move', { k: i, at: f.at }, { at: { track: t } }); H().render(); b.dataset.moved = '1'; } };
       b.onpointercancel = () => { from = null; b.style.left = c.at / 16 * barW + 'px'; };
       b.onclick = e => { e.stopPropagation(); if (b.dataset.moved) return; open(t); const k = clips().indexOf(c); P.sel = k; if (c.comp) P.comp = c.comp; show(c.at); inspect(); draw(); }; box.append(b);
     });
@@ -351,9 +334,9 @@ const USAGE = 'clips [open <track>] | clips list | clip <n> gain <dB> | pitch <s
 function command(w, t = H().ui.active_track | 0) {
   const a = String(w[0] || 'open').toLowerCase(); if (a === 'open') { open(w[1] ? Number(w[1]) - 1 : t); return 'The clip page.'; }
   if (P.dlg) t = P.t; P.t = t; const l = clips(); if (!l.length) throw new Error('This track has no audio clips.'); if (a === 'list') return l.map((c, i) => i + 1 + ' ' + (c.name || (TK.info(c.media) || {}).name || 'clip') + ', bar ' + r2(c.at / 16 + 1)).join(' · ');
-  const k = Number(a) - 1, c = l[k], v = String(w[1] || '').toLowerCase(), x = Number(w[2]); if (!c) throw new Error('Usage: ' + USAGE); if (c.comp) throw new Error('Clip ' + a + ' belongs to a comp.'); P.sel = k; const need = (lo, hi) => { if (!Number.isFinite(x) || x < lo || x > hi || w[2] == null) throw new Error(v + ' wants a number from ' + lo + ' to ' + hi + '.'); return x; }, set = d => change(k, K.tidy({ ...c, ...d }), 'CLIP ' + v.toUpperCase());
+  const k = Number(a) - 1, c = l[k], v = String(w[1] || '').toLowerCase(), x = Number(w[2]); if (!c) throw new Error('Usage: ' + USAGE); if (c.comp) throw new Error('Clip ' + a + ' belongs to a comp.'); P.sel = k; const need = (lo, hi) => { if (!Number.isFinite(x) || x < lo || x > hi || w[2] == null) throw new Error(v + ' wants a number from ' + lo + ' to ' + hi + '.'); return x; }, set = d => run('clip.set', { k, set: d }, { label: 'CLIP ' + v.toUpperCase() });
   if (v === 'gain') set({ gain: need(-60, 24) }); else if (v === 'pitch') set({ pitch: need(-48, 48) }); else if (v === 'loops') set({ loops: Math.round(need(1, 64)) }); else if (v === 'rev') act.reverse(); else if (v === 'mute') act.mute(); else if (v === 'delete') act.remove();
-  else if (v === 'mode') { const m = String(w[2] || '').toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are beats, tones, texture, full and repitch.'); set({ mode: m }); warp.auto(); } else if (v === 'move') set({ at: (need(1, 9999) - 1) * 16 });
+  else if (v === 'mode') { const m = String(w[2] || '').toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are beats, tones, texture, full and repitch.'); set({ mode: m }); warp.auto(); } else if (v === 'move') run('clip.move', { k, at: (need(1, 9999) - 1) * 16 });
   else if (v === 'split') { P.cur = (need(1, 9999) - 1) * 16; const sn = P.snap; P.snap = 0; act.split(); P.snap = sn; } else if (v === 'tempo') { if (w[2] === 'find') warp.tempo(); else { set({ lock: 1, bpm: need(20, 300) }); warp.auto(); } } else if (v === 'straighten') warp.straight(); else throw new Error('Usage: ' + USAGE);
   return 'Clip ' + a + ': ' + v + (w[2] ? ' ' + w[2] : '') + '.';
 }

@@ -15,10 +15,13 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`group.add`](#group-add) | Adds a group: a mixer strip that several tracks go through on their way to the master. |
+| [`group.drums`](#group-drums) | Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it. |
 | [`group.eq`](#group-eq) | Sets one control of the EQ of a group. |
 | [`group.eqOn`](#group-eqon) | Turns the EQ of a group on or off. |
+| [`group.fbLoop`](#group-fbloop) | Sets how much of the group goes round again in its feedback loop. |
 | [`group.level`](#group-level) | Sets the fader of a group. |
 | [`group.mute`](#group-mute) | Silences a group, or plays it again if it was silent. |
+| [`group.out`](#group-out) | Sets where a group plays into: the master, or a group after it. |
 | [`group.pan`](#group-pan) | Places a group between left and right. |
 | [`group.remove`](#group-remove) | Removes a group and sends its tracks to the master. |
 | [`group.rename`](#group-rename) | Renames a group. |
@@ -26,6 +29,7 @@ Table: Commands on this page
 | [`group.send`](#group-send) | Sets how much of a group goes to a send effect. |
 | [`group.sendPre`](#group-sendpre) | Changes a send of a group between before and after its fader. |
 | [`group.solo`](#group-solo) | Solos a group, or stops soloing it. |
+| [`group.studio`](#group-studio) | Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
 | [`midi.mpe`](#midi-mpe) | Sets the zones for an MPE keyboard, where each finger bends, presses and slides its own note. |
@@ -41,7 +45,7 @@ Table: Commands on this page
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
 | [`track.dup`](#track-dup) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
-| [`track.dynamics`](#track-dynamics) | How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far. |
+| [`track.dynamics`](#track-dynamics) | Sets how far apart the loud and soft notes of the track are. |
 | [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
 | [`track.eqCut`](#track-eqcut) | Sets the low cut of a track, which removes the sound below a frequency. |
 | [`track.eqOn`](#track-eqon) | Turns the EQ of a track on or off. |
@@ -49,9 +53,11 @@ Table: Commands on this page
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
+| [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
 | [`track.level`](#track-level) | Sets the fader of a track. |
-| [`track.mic`](#track-mic) | The microphone this part is heard through. OFF leaves it to the console. |
+| [`track.lyric`](#track-lyric) | Sets the words that a singing track takes, one for each note, where its notes have none of their own. |
+| [`track.mic`](#track-mic) | Chooses the microphone that a track is heard through. |
 | [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
 | [`track.midiLocal`](#track-midilocal) | Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. |
 | [`track.midiOutCh`](#track-midioutch) | Sets the MIDI channel on which a track sends its notes. |
@@ -77,7 +83,9 @@ Table: Commands on this page
 | [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
+| [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
+| [`tuning.export`](#tuning-export) | Saves the tuning as a Scala file, which other synthesizers read. |
 | [`tuning.import`](#tuning-import) | Opens a window to choose a Scala file, and uses it as a tuning. |
 | [`tuning.set`](#tuning-set) | Sets a tuning from a list of cents, for the song or for the selected track. |
 | [`zone.add`](#zone-add) | Adds a zone that plays the selected track. |
@@ -116,6 +124,37 @@ SUB 1
 ```
 
 See also: [`track.out`](cmd-track.md#track-out), [`group.rename`](cmd-track.md#group-rename), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+
+## group.drums
+
+```text
+group.drums [t=WHOLE]
+```
+
+Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it.
+
+Table: Arguments of group.drums
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | One drum track to send to the bus. Without it, every drum track that has no bus. |
+
+Needs: a drum track that goes to the master, and room for a group when the song has no drum bus. Changes: the groups, and the output of the drum tracks.
+
+Errors: `group.drums REFUSED` when every drum track has a bus, or the song has 4 groups already.
+
+> **Note:** When a drum bus is there, the drums go to it and no group is added.
+
+```spl alone
+group.drums
+say song.groups[0].name
+```
+
+```result
+DRUMS
+```
+
+See also: [`group.studio`](cmd-track.md#group-studio), [`track.out`](cmd-track.md#track-out).
 
 ## group.eq
 
@@ -170,6 +209,35 @@ song.groups[0].eq.on: was 1, now 0
 
 See also: [`group.eq`](cmd-track.md#group-eq), [`track.eqOn`](cmd-track.md#track-eqon).
 
+## group.fbLoop
+
+```text
+group.fbLoop g=WHOLE value=NUMBER
+```
+
+Sets how much of the group goes round again in its feedback loop. A limiter holds the loop.
+
+Table: Arguments of group.fbLoop
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | number | Yes | 0 to 100 |  | How much, in percent. 0 is none. |
+
+Needs: a group. Changes: the field `fbLoop` of the group.
+
+```spl alone
+group.add
+group.fbLoop g=0 value=30
+say song.groups[0].fbLoop
+```
+
+```result
+30
+```
+
+See also: [`group.level`](cmd-track.md#group-level), [`group.add`](cmd-track.md#group-add).
+
 ## group.level
 
 ```text
@@ -220,6 +288,38 @@ song.groups[0].mute: was 0, now 1
 ```
 
 See also: [`group.solo`](cmd-track.md#group-solo), [`track.mute`](cmd-track.md#track-mute).
+
+## group.out
+
+```text
+group.out g=WHOLE value=WHOLE
+```
+
+Sets where a group plays into: the master, or a group after it.
+
+Table: Arguments of group.out
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | whole number | Yes | 0, or a group after this one |  | 0 is the master. 1 is the first group, 2 the second, and so on. It is a group after this one. |
+
+Needs: a group. Changes: the field `out` of the group.
+
+Errors: `group.out REFUSED` when the value is this group or one before it.
+
+```spl alone
+group.add
+group.add
+group.out g=0 value=2
+say song.groups[0].out
+```
+
+```result
+2
+```
+
+See also: [`track.out`](cmd-track.md#track-out), [`group.add`](cmd-track.md#group-add).
 
 ## group.pan
 
@@ -400,6 +500,29 @@ song.groups[0].solo: was 0, now 1
 ```
 
 See also: [`group.mute`](cmd-track.md#group-mute), [`track.solo`](cmd-track.md#track-solo).
+
+## group.studio
+
+```text
+group.studio
+```
+
+Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. Each track is sent to its own.
+
+Changes: the groups, and the output of every track.
+
+> **Note:** The groups that were there are lost. `edit.undo` brings them back.
+
+```spl alone
+group.studio
+say song.groups[2].name
+```
+
+```result
+MUSIC
+```
+
+See also: [`group.drums`](cmd-track.md#group-drums), [`group.add`](cmd-track.md#group-add).
 
 ## midi.clock
 
@@ -588,7 +711,7 @@ See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#t
 ## track.add
 
 ```text
-track.add mode=WHOLE
+track.add [mode=WHOLE] [kind=TEXT] [apart=TRUE]
 ```
 
 Adds a track at the end of the song and selects it. Its name is its kind and its number, such as `POLY 8`.
@@ -597,9 +720,13 @@ Table: Arguments of track.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | whole number | Yes | 0, 1, 3 |  | The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, and 3 is a drum track with eight pads. |
+| `mode` | whole number | No | 0, 1, 3, 4 |  | The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, 3 is a drum track with eight pads, and 4 is an AUDIO track for recordings. |
+| `kind` | string | No | KEYS, DRUMS, VOICE |  | A track with a sound of its own ready: `"KEYS"` is a grand piano, `"DRUMS"` the drum kit the song has or eight pads, and `"VOICE"` a singer with words. It is used in place of `mode`. |
+| `apart` | true or false | No |  |  | `true` leaves the new track out of every scene, so no section plays it yet. |
 
 Needs: fewer than 16 tracks in the song.
+
+Errors: `track.add REFUSED` when the song has 16 tracks, or when `kind` is not one of the three.
 
 ```spl alone
 track.select t=7
@@ -617,7 +744,7 @@ See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`track.dup`](cmd-t
 ## track.addPreset
 
 ```text
-track.addPreset kind=TEXT name=TEXT
+track.addPreset kind=TEXT name=TEXT [as=TEXT]
 ```
 
 Adds a track that plays a sound or a drum kit from the library. The track has the name of the preset, and a bass or a lead makes a MONO track.
@@ -628,6 +755,7 @@ Table: Arguments of track.addPreset
 | --- | --- | --- | --- | --- | --- |
 | `kind` | string | Yes | kit, patch |  | `"kit"` for a drum kit, or `"patch"` for a sound. |
 | `name` | string | Yes |  |  | The name of the preset, in capitals as the library shows it. |
+| `as` | string | No |  |  | The name of the track, up to 10 letters. Without it, the name of the preset. |
 
 Needs: fewer than 16 tracks in the song.
 
@@ -787,15 +915,27 @@ See also: [`track.add`](cmd-track.md#track-add), [`track.move`](cmd-track.md#tra
 track.dynamics value=NUMBER
 ```
 
-How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far.
+Sets how far apart the loud and soft notes of the track are.
 
 Table: Arguments of track.dynamics
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 200 | 100 |  |
+| `value` | number | Yes | 0 to 200 | 100 | 100 plays the notes as they are written, 0 makes them all alike, and 200 puts them twice as far apart. |
 
-See also: [`track.div`](cmd-track.md#track-div), [`track.dup`](cmd-track.md#track-dup), [`track.eq`](cmd-track.md#track-eq), [`track.eqCut`](cmd-track.md#track-eqcut).
+Changes: the field `dynamics` of the selected track.
+
+```spl alone
+track.select t=2
+track.dynamics value=60
+say song.tracks[2].dynamics
+```
+
+```result
+60
+```
+
+See also: [`sel.velocity`](cmd-select.md#sel-velocity), [`track.level`](cmd-track.md#track-level).
 
 ## track.eq
 
@@ -985,6 +1125,37 @@ song.tracks[0].host.state.travel: was null, now a map
 
 See also: [`track.studio`](cmd-track.md#track-studio).
 
+## track.knobs
+
+```text
+track.knobs t=WHOLE set=MAP
+```
+
+Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack.
+
+Table: Arguments of track.knobs
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `set` | map | Yes |  |  | The knobs, a map from the name of each to its value, as `track.knob` takes them. |
+
+Needs: a track whose instrument is a studio, with those knobs. Changes: the settings of the instrument.
+
+Errors: `track.knobs REFUSED` when the track has no studio, or a knob has no such name.
+
+```spl alone
+track.studio t=0 id="drone"
+track.knobs t=0 set={"v1.level": 20, "weight": 500}
+```
+
+```result
+song.tracks[0].host.state.voices[0].level: was 90, now 20
+song.tracks[0].host.state.weight: was 0, now 500
+```
+
+See also: [`track.knob`](cmd-track.md#track-knob), [`track.studio`](cmd-track.md#track-studio).
+
 ## track.lang
 
 ```text
@@ -1037,23 +1208,64 @@ song.tracks[2].level: was 80, now 65
 
 See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
 
+## track.lyric
+
+```text
+track.lyric value=NUMBER
+```
+
+Sets the words that a singing track takes, one for each note, where its notes have none of their own.
+
+Table: Arguments of track.lyric
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | The words, in small letters, apart by spaces. |
+
+Needs: a track that is not DRUMS. Changes: the field `lyric` of the selected track.
+
+```spl alone
+track.select t=6
+track.lyric value="oh river"
+say song.tracks[6].lyric
+```
+
+```result
+oh river
+```
+
+See also: [`track.word`](cmd-track.md#track-word), [`words.flow`](cmd-words.md#words-flow).
+
 ## track.mic
 
 ```text
 track.mic value=TEXT [near=NUMBER] [t=WHOLE]
 ```
 
-The microphone this part is heard through. OFF leaves it to the console.
+Chooses the microphone that a track is heard through. The song is mixed again so that it sits as the microphone hears it.
 
 Table: Arguments of track.mic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
-| `near` | number | No |  |  |  |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `value` | string | Yes |  |  | The name of the microphone: `"Ribbon"`, `"Large condenser"`, `"Small omni"`, `"Stage dynamic"`, `"Carbon"` or `"Direct"`. `"OFF"` leaves the track to the console. |
+| `near` | number | No |  |  | How near the microphone is, 0 to 30. Without it, the distance the microphone is made for. |
+| `t` | whole number | No |  |  | The track. Without it, the selected track. |
 
-See also: [`track.lang`](cmd-track.md#track-lang), [`track.level`](cmd-track.md#track-level), [`track.midiCh`](cmd-track.md#track-midich), [`track.midiLocal`](cmd-track.md#track-midilocal).
+Changes: the field `mic` of the track, and the mix that follows from it.
+
+Errors: `track.mic REFUSED` when no microphone has that name.
+
+```spl alone
+track.mic t=2 value="Ribbon" near=2
+say song.tracks[2].mic
+```
+
+```result
+{name: "Ribbon", near: 2}
+```
+
+See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.era`](cmd-mix.md#mix-era).
 
 ## track.midiCh
 
@@ -1621,7 +1833,7 @@ See also: [`track.mute`](cmd-track.md#track-mute), [`group.solo`](cmd-track.md#g
 ## track.studio
 
 ```text
-track.studio t=WHOLE id=TEXT [preset=TEXT]
+track.studio t=WHOLE id=TEXT [preset=TEXT] [state=MAP] [name=TEXT]
 ```
 
 Gives a track a studio as its instrument, such as the Drone Lab. The notes of the track then play it.
@@ -1633,6 +1845,8 @@ Table: Arguments of track.studio
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
 | `id` | string | Yes |  |  | The studio: `"drone"` for the Drone Lab, or `"s85"` for Stellate 85. |
 | `preset` | string | No |  |  | One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound. |
+| `state` | map | No |  |  | Everything the studio is set to, as it keeps it. It is used in place of `preset`. |
+| `name` | string | No |  |  | The name of the track. Without it, the track keeps its own. |
 
 ```spl alone
 track.studio t=0 id="drone" preset="BRONZE SHADOW"
@@ -1697,6 +1911,35 @@ song.tracks[3].width: added 150
 
 See also: [`track.pan`](cmd-track.md#track-pan), [`track.phase`](cmd-track.md#track-phase).
 
+## track.word
+
+```text
+track.word value=NUMBER
+```
+
+Sets which word of the lyric the track sings next. 0 is the first.
+
+Table: Arguments of track.word
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 99999 | 0 | The word, counted from 0. |
+
+Needs: a track that is not DRUMS. Changes: the field `word` of the selected track.
+
+```spl alone
+track.select t=6
+track.lyric value="oh river"
+track.word value=1
+say song.tracks[6].word
+```
+
+```result
+1
+```
+
+See also: [`track.lyric`](cmd-track.md#track-lyric).
+
 ## track.wordsFrom
 
 ```text
@@ -1725,6 +1968,24 @@ LEAD sings the words of VOICE
 
 See also: [`track.lang`](cmd-track.md#track-lang), [`words.set`](cmd-words.md#words-set), [`note.word`](cmd-pattern.md#note-word).
 
+## tuning.export
+
+```text
+tuning.export where=TEXT
+```
+
+Saves the tuning as a Scala file, which other synthesizers read.
+
+Table: Arguments of tuning.export
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | Yes | song, track |  | `"song"` for the tuning of the song, or `"track"` for the track's own tuning when it has one. |
+
+This command has no example here. The file is handed to the browser to save, and a script has no page to save it.
+
+See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import).
+
 ## tuning.import
 
 ```text
@@ -1748,7 +2009,7 @@ See also: [`tuning.set`](cmd-track.md#tuning-set), [`track.tuning`](cmd-track.md
 ## tuning.set
 
 ```text
-tuning.set t=MAP where=TEXT
+tuning.set [t=MAP] where=TEXT
 ```
 
 Sets a tuning from a list of cents, for the song or for the selected track.
@@ -1757,7 +2018,7 @@ Table: Arguments of tuning.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | map | Yes |  |  | The tuning: a map with `name`, a string, `scale`, the steps above the root in cents with the octave as the last one, and `root`, the key that the scale starts on. |
+| `t` | map | No |  |  | The tuning: a map with `name`, a string, `scale`, the steps above the root in cents with the octave as the last one, and `root`, the key that the scale starts on. |
 | `where` | string | Yes | song, track |  | `"track"` for the selected track, or `"song"` for the whole song. |
 
 > **Note:** The map is not checked. Give `scale` its full list, or the tuning has no effect.

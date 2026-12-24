@@ -15,7 +15,7 @@ const LIGHT = { mute: '#ff6a55', solo: '#ffd023', in: '#4fe08a' };
 const muteSolo = t => { const tr = S().tracks[t], n = nice(tr.name); return h('span', { class: 'ms' }, lamp('M', tr.mute, LIGHT.mute, { 'aria-label': 'Mute ' + n, onclick: () => act('track.mute', { t }) }), lamp('S', tr.solo, LIGHT.solo, { 'aria-label': 'Solo ' + n, onclick: () => act('track.solo', { t }) })); };
 
 // ======================================================================= a modelled instrument
-MP.host({ song: S, O, dispatch: (ops, o, quiet) => { if (quiet) P.dragging = true; const ok = edit(ops, o.label, o.merge); if (!playing()) hearSoon(U.t); return ok; }, render: () => { P.dragging = false; paint(); } });
+MP.host({ song: S, command: (id, args, o) => { if (o.quiet) P.dragging = true; const ok = window.S88C.exec(id, args, { at: o.at, label: o.label, merge: o.merge }); if (!playing()) hearSoon(U.t); return ok; }, render: () => { P.dragging = false; paint(); } });
 const svg = (t, side) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mp ' + (side ? 'mp-far' : 'mp-near')); e.setAttribute('data-mp', String(t)); e.setAttribute('role', 'group'); if (side) e.setAttribute('data-mp-side', ''); return e; };
 const shapeOf = tr => tr.mode !== 3 && tr.mode !== 4 && tr.patch && tr.patch.ops ? SH.of(tr.patch.ops[0]) : null;
 /** the layers of a sound that are models with settings of their own */
@@ -50,7 +50,7 @@ const DYN = [['Gate', 'NOISE GATE'], ['Comp', 'COMPRESSOR']], find = (t, type) =
 /** a gate or a compressor put in, or taken out and kept. A gate goes first, and a compressor after it */
 const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S().tracks[t].inserts[i]; return lamp(text, x && x.on !== 0, LIGHT.in, { 'aria-label': nice(type) + ', ' + nice(S().tracks[t].name), onclick: () => {
   if (x) return act('insert.bypass', { t, slot: i }); const have = (S().tracks[t].inserts || []).filter(q => q && q.type !== 'OFF'); if (have.length >= M.MAX_INSERTS) return say('This channel has all the effects it can hold');
-  const n = (S().tracks[t].inserts || []).length, to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
+  const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
   if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
 const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K('Amount', at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: 'Under 100, some of the sound goes round it' })] }; };
 /** how much is being held down now, in five lights: 1, 3, 6, 10 and 15 dB (ui/daw.js lights them). at: a channel, or bus */

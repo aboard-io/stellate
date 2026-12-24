@@ -268,7 +268,7 @@ C.defs('table', [
       const ops = [made.op];
       if (isTableOp(op)) ops.push(O.set(opPath().concat('table'), name));
       setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); Host.say('Made ' + name + ' from ' + set.name); return ops; } },
-  { id: 'menu.frame', args: { open: 'fn?' }, label: 'THIS FRAME', icon: 'caret', tip: 'Frame actions', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.frame', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'THIS FRAME', icon: 'caret', tip: 'Frame actions', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'table.drawFrame', args: { f: 'int' }, label: 'DRAW IT', icon: 'pencil', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select this frame and draw it', gen: fArgs, run: (c, a) => { T.frame = a.f; T.view = 0; } },
   { id: 'table.morphTo', args: { f: 'int' }, label: 'MORPH TO HERE', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph the operator to this frame', gen: fArgs, run: (c, a) => { T.fresh = !T.aim; aimAt(a.f); } },
   { id: 'table.playFrom', args: { f: 'int' }, label: 'PLAY FROM HERE', icon: 'play', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: "Set the operator's position to this frame", gen: fArgs,

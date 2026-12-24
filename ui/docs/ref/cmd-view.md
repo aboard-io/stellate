@@ -17,6 +17,7 @@ Table: Commands on this page
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
 | [`machine.gm`](#machine-gm) | Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. |
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
+| [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
 | [`text.type`](#text-type) | The act of typing in a field, where Enter keeps the text and Escape leaves it as it was. |
 | [`view.scroll`](#view-scroll) | The act of moving a page or a list that is longer than the screen. |
@@ -165,6 +166,38 @@ say song.machine.led
 ```
 
 See also: [`machine.dac`](cmd-view.md#machine-dac), [Ageing and loss](../aging.md), [Filters](../filters.md).
+
+## patch.set
+
+```text
+patch.set fields=LIST
+```
+
+Sets several places of the sound of the track in one step.
+
+Table: Arguments of patch.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `fields` | list | Yes |  |  | The places to set: a list of pairs, each the name of a place, such as `"cut"`, and its value. A pair may give a path in place of a name. |
+
+Needs: a track with a sound of its own. Changes: the sound of the track.
+
+Errors: `patch.set REFUSED` when the track has no sound of its own, or a field is not a pair.
+
+> **Note:** A place that already has the value is left as it is.
+
+```spl alone
+track.select t=2
+patch.set fields=[["cut", 40], ["res", 30]]
+say song.tracks[2].patch.cut
+```
+
+```result
+40
+```
+
+See also: [`sound.put`](cmd-sound.md#sound-put).
 
 ## patch.value
 

@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 
-const HP = () => root.S88HundredPanel, CL = () => root.S88Classics, F = () => root.S88RackFaces, D = () => root.S88RackDress, LP = () => root.S88RackLamps, RK = () => root.S88RackKit, HW = () => root.S88HwControls, CP = () => root.S88CasePage, CU = () => root.S88RackCubePage, MX = () => root.S88MatrixPage, RP = () => root.S88RackPanel, PT = () => root.S88Parts, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
+const HP = () => root.S88HundredPanel, CL = () => root.S88Classics, F = () => root.S88RackFaces, D = () => root.S88RackDress, LP = () => root.S88RackLamps, RK = () => root.S88RackKit, HW = () => root.S88HwControls, CP = () => root.S88CasePage, CU = () => root.S88RackCubePage, MX = () => root.S88MatrixPage, RP = () => root.S88RackPanel, PT = () => root.S88Parts, R = () => root.S88Racks, Doc = () => root.S88Doc, M = () => root.S88;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -250,14 +250,14 @@ function dragAdapter(ev, b) {
 
 // ======================================================================= edits, each one undo step
 const say = (text, bad = false) => { state.status = text; state.bad = bad; const n = state.el && state.el.querySelector('.rk-note span'); if (n) { n.textContent = text; n.className = bad ? 'is-bad' : ''; } };
-/** the patch changed by CHANGE and written back; what will not compile is refused, and says why */
-function edit(label, change, done = '', all = false) {
-  const now = rackNow(); if (!now) return false;
-  finishTurn();
-  const g = clone(all ? now.whole : now.graph); if (change(g) === false) return false; // (ALL: the cube itself, not the corner shown)
-  const r = R().editOps(song(), now.at, all ? g : CU().fold(now.whole, g));
-  if (r.error) { say(sentence(r.error), true); return false; }
-  const was = plan(now.entry); Doc().dispatch(r.ops, { label }); if (plan(r.entry) !== was) strike(); say(done); draw(); return true;
+/** a command of the machine's on this rack's track; one of the rack's own is told the corner shown (os/app/modular.js) */
+const run = (id, args, o) => { const own = (root.S88C.get(id).args || {}).corner; return root.S88C.exec(id, own ? { corner: CU().state.corner, ...args } : args, { at: { track: state.track }, ...o }); };
+/** the patch changed by the command ID; what will not compile is refused, and says why */
+function edit(label, id, args, done = '') {
+  finishTurn(); const now = rackNow(); if (!now) return false;
+  const was = plan(now.entry); root.S88App.rackError = '';
+  if (run(id, args, { label }) === false) { const why = root.S88App.rackError; if (why) say(sentence(why), true); return false; }
+  if (plan(rackNow().entry) !== was) strike(); say(done); draw(); return true;
 }
 /** what a held key plays: the program, the modules and the cables. A module moved to another place is none of these, and is not to be heard */
 const program = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
@@ -267,24 +267,23 @@ const sentence = t => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : 
 /** a knob that is one of the instrument's twelve: only its number moves, with nothing compiled */
 function moved(el, value) {
   const key = el.dataset.rkNode + '.' + el.dataset.rkParam, now = rackNow(); if (!now || !(now.graph.moves || []).some(m => m.node + '.' + m.param === key)) return false;
-  finishTurn(); const r = root.S88Hosts.setOps(song(), state.track, key, value); if (r.ops.length) Doc().dispatch(r.ops, { label: el.getAttribute('aria-label') || 'Knob', merge: 'rack ' + state.track + ' ' + key }); return true;
+  finishTurn(); run('track.knob', { t: state.track, key, value }, { label: el.getAttribute('aria-label') || 'Knob', merge: 'rack ' + state.track + ' ' + key }); return true;
 }
 /** a knob turned: heard as it moves (the held voice takes the new number), written once when it comes to rest */
 function turn(el, value, done) {
   if (root.S88Hosts && moved(el, value)) return;
   const node = el.dataset.rkNode, name = el.dataset.rkParam, num = value / (Number(el.dataset.rkScale) || 1);
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();
-  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, at: now.at, was: now.entry, whole: now.whole, graph: clone(now.graph), next: 0, end: 0, label: el.getAttribute('aria-label') || 'Knob' }; }
-  const t = state.turn; if (name === '@juice') t.graph.juice = value; else R().param(t.graph, root.S88Micro.NODES, { id: node, name, value: num });
-  if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn !== t) return; const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph), { gain: true, quick: true }); if (!r.error) Doc().dispatch(r.ops, { label: t.label, history: false }); }, 50);
+  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, was: now.entry, next: 0, end: 0, label: el.getAttribute('aria-label') || 'Knob' }; }
+  const t = state.turn; t.to = name === '@juice' ? ['rack.juice', { value }] : ['rack.param', { node, name, value: num, even: true }]; // (as loud as it was: a knob that is a level is heard as one)
+  if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn === t) run(t.to[0], { ...t.to[1], quick: true }, { label: t.label, history: false }); }, 50);
   clearTimeout(t.end); if (done) finishTurn(); else t.end = setTimeout(finishTurn, 500);
 }
 function finishTurn() {
   const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
-  Doc().dispatch([O().set(['micro', t.at.design], t.was)], { label: t.label, history: false });
-  const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph), { gain: true }); if (r.error) { say(sentence(r.error), true); draw(); return; } // (as loud as it was: a knob that is a level is heard as one)
-  Doc().dispatch(r.ops, { label: t.label });
-  if (state.key && program(r.entry) !== program(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
+  run('rack.patch', { entry: t.was }, { label: t.label, history: false }); root.S88App.rackError = ''; // (the tries put back: the turn is one step)
+  if (run(t.to[0], t.to[1], { label: t.label }) === false) { say(sentence(root.S88App.rackError || 'It cannot be turned there'), true); draw(); return; }
+  const now = rackNow(); if (state.key && now && program(now.entry) !== program(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
   state.seen = (rackNow() || {}).entry;
 }
 
@@ -327,14 +326,10 @@ async function mountRack(id, { track = null, fresh = false } = {}) {
     Doc().sync(); const from = Doc().history.length, taken = [], over = [];
     for (const x of b.built) {
       const cur = song(), t = track != null && !taken.length ? track : fresh && !taken.length && state.track >= 0 ? state.track : trackFor(cur, taken);
-      if (t === cur.tracks.length) {
-        const tr = M().newTrack(t, { name: it.title.toUpperCase().slice(0, 16), mode: 0, level: 80 });
-        Doc().dispatch([O().set(['tracks'], cur.tracks.concat([tr])), O().set(['scenes'], (cur.scenes || []).map(sc => Object.assign({}, sc, { pats: (sc.pats || []).concat([0]) })))], { label: 'ADD TRACK' });
-      }
+      const more = t === cur.tracks.length; if (more) root.S88C.exec('track.add', { mode: 0 });
       else if (!R().rackAt(cur, t) && !empty(cur.tracks[t])) over.push((t + 1) + ' ' + cur.tracks[t].name);
       const p = (song().tracks[t].patterns || [])[0], own = p && p.notes && p.notes.length && !same(p.notes, state.notes);
-      const ops = R().mountOps(song(), t, x, { notes: !own }); if (!ops.length) throw new Error('The song holds 64 designs, and has them all');
-      Doc().dispatch(ops, { label: it.title.toUpperCase() });
+      if (root.S88C.exec('sound.put', { sound: { built: x, notes: !own }, ...(more ? { name: it.title.toUpperCase().slice(0, 16) } : {}) }, { at: { track: t }, label: it.title.toUpperCase() }) === false) throw new Error('The song holds 64 designs, and has them all');
       if (!taken.length) { state.track = t; state.notes = clone(x.notes); } taken.push(t);
     }
     Doc().collapse(from, it.title.toUpperCase());
@@ -388,13 +383,10 @@ function running() { const b = state.el && state.el.querySelector('[data-rk-act=
 /** a stage's plunger: while it is in, the sequencer goes to that stage at the next pulse and stays; with nothing playing, that stage is played */
 function startStage(b, ev) {
   if (state.stage) return; const k = Number(b.dataset.rkStage), now = rackNow(), node = now && now.graph.nodes.find(n => n.type === 'STEPS' && state.rack3.modules.find(m => m.name === b.closest('[data-rk-module]').dataset.rkModule).nodes.includes(n.id)); if (!node) return;
-  finishTurn(); const g = clone(now.graph), was = now.entry, mine = !state.key; for (let i = 1; i <= 8; ++i) R().param(g, root.S88Micro.NODES, { id: node.id, name: 'play' + i, value: i === k ? 1 : 0 });
-  if (k > (node.p && node.p.count != null ? node.p.count : 8)) R().param(g, root.S88Micro.NODES, { id: node.id, name: 'count', value: 8 }); // (one past the last it goes round can still be heard)
-  const r = R().editOps(song(), now.at, CU().fold(now.whole, g), { gain: true, quick: true }); if (r.error) return;
-  state.stage = true; b.classList.add('is-in'); Doc().dispatch(r.ops, { label: 'STAGE ' + k, history: false });
-  LP().watch(state.el, { graph: g, track: state.track, lamps: state.lamps, tell: lightKeys }); if (mine) { state.hold = false; press(baseNote()); }
+  finishTurn(); const was = rackNow().entry, mine = !state.key, how = { label: 'STAGE ' + k, history: false }; state.stage = true; if (run('rack.stage', { node: node.id, k, quick: true }, how) === false) { state.stage = false; return; }
+  b.classList.add('is-in'); LP().watch(state.el, { graph: rackNow().graph, track: state.track, lamps: state.lamps, tell: lightKeys }); if (mine) { state.hold = false; press(baseNote()); }
   const up = e => { if (ev.pointerId != null ? e.pointerId !== ev.pointerId : e.type === 'keyup' && e.code !== ev.code) return; for (const t of ENDS) document.removeEventListener(t, up, true); b.classList.remove('is-in'); if (mine) letGo();
-    Doc().dispatch([O().set(['micro', now.at.design], was)], { label: 'STAGE ' + k, history: false }); state.stage = false; state.seen = (rackNow() || {}).entry; if (state.el && state.el.isConnected) LP().watch(state.el, { graph: state.graph, track: state.track, lamps: state.lamps, tell: lightKeys }); }, ENDS = ev.pointerId != null ? ['pointerup', 'pointercancel'] : ['keyup', 'focusout'];
+    run('rack.patch', { entry: was }, how); state.stage = false; state.seen = (rackNow() || {}).entry; if (state.el && state.el.isConnected) LP().watch(state.el, { graph: state.graph, track: state.track, lamps: state.lamps, tell: lightKeys }); }, ENDS = ev.pointerId != null ? ['pointerup', 'pointercancel'] : ['keyup', 'focusout'];
   for (const t of ENDS) document.addEventListener(t, up, true);
 }
 /** Enter holds the key the keyboard is on for as long as it is down (Space, which kit/kit.js makes a click, is a short note) */
@@ -427,14 +419,11 @@ function patch(a, b, lifted) {
   if (['s', 'v'].some(k => (from.jack.kind === k) !== (to.jack.kind === k))) { say('That output carries many bands at once. It goes only into an input made for them.', true); return false; }
   // (beside the cables that are in it; what a module does behind its panel gives way to the first)
   const beside = state.rack3.cables.some(c => c.to === to.jack && !(lifted && lifted.to === c.to.node && lifted.in === c.to.port && lifted.from === c.from.node && lifted.out === c.from.port));
-  return edit('PATCH ' + from.module + ' ' + from.jack.name, g => {
-    const N = root.S88Micro.NODES; if (lifted) R().unwire(g, N, lifted);
-    R().wire(g, N, { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port, ...(beside ? { add: 1 } : {}), ...(from.module === to.module ? { cord: 1 } : {}) }); return true;
-  }, from.module + ' ' + from.jack.name + ' into ' + to.module + ' ' + to.jack.name);
+  return edit('PATCH ' + from.module + ' ' + from.jack.name, 'rack.wire', { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port, add: beside, cord: from.module === to.module, ...(lifted ? { lifted } : {}) }, from.module + ' ' + from.jack.name + ' into ' + to.module + ' ' + to.jack.name);
 }
 function drop(pick) {
   state.pick = null;
-  if (pick && pick.lifted) edit('UNPLUG ' + pick.module + ' ' + pick.jack.name, g => { R().unwire(g, root.S88Micro.NODES, pick.lifted); return true; }, pick.module + ' ' + pick.jack.name + ' unplugged'); else draw();
+  if (pick && pick.lifted) edit('UNPLUG ' + pick.module + ' ' + pick.jack.name, 'rack.unwire', { cords: [pick.lifted] }, pick.module + ' ' + pick.jack.name + ' unplugged'); else draw();
 }
 /** B: the jack; TAIL: the cable in its adapter that is taken hold of */
 function startCable(ev, b, tail) {
@@ -469,7 +458,7 @@ function shift(way) {
   if (way === 'right') { if (i === rows[row].length - 1) return; before = rows[row][i + 2]; }
   if (way === 'up') { if (!row) return; to = row - 1; before = rows[to][i]; }
   if (way === 'down') { if (row === rows.length - 1 && rows[row].length === 1) return; to = row + 1; before = (rows[to] || [])[i]; }
-  edit('MOVE ' + n, g => R().moveModule(g, n, to, before));
+  edit('MOVE ' + n, 'rack.move', { name: n, row: to, ...(before ? { before } : {}) });
 }
 function dragModule(ev, b) {
   if (rackNow().graph.case) return CP().dragModule(ev, b);
@@ -483,21 +472,16 @@ function dragModule(ev, b) {
     spot = { row: Number(rail.dataset.rkRow), before: next && next.dataset.rkModule !== 'OUT' ? next.dataset.rkModule : undefined }; (next || rail).classList.add(next ? 'is-before' : 'is-into');
   };
   const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); mark();
-    if (!moved) { state.sel = state.sel === name ? '' : name; draw(); } else if (!spot || !edit('MOVE ' + name, g => R().moveModule(g, name, spot.row, spot.before))) draw(); };
+    if (!moved) { state.sel = state.sel === name ? '' : name; draw(); } else if (!spot || !edit('MOVE ' + name, 'rack.move', { name, row: spot.row, ...(spot.before ? { before: spot.before } : {}) })) draw(); };
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
 }
 async function addModule(def, spot = null) {
   const now = rackNow(); if (!now || state.busy) return; finishTurn(); state.busy = true;
   try {
-    const row = state.sel && !now.graph.case ? Math.max(0, neighbours(state.sel).row) : 0, r = await R().addModule(now.graph, def, row, lib);
-    if (!r.ok) { say(sentence(r.error), true); return; }
-    if (now.graph.case) { if (!CP().settle(r.graph, r.name, spot)) { say('No room for ' + r.name + ' there. Take a module out, or choose a larger case.', true); return; } }
-    else if (state.sel) { const rows = neighbours(state.sel); R().moveModule(r.graph, r.name, row, rows.rows[row][rows.i + 1]); }
-    const e = R().editOps(song(), now.at, CU().fold(now.whole, r.graph)); if (e.error) { say(sentence(e.error), true); return; }
-    // (springs or repeats the module brings: the machine's insert on the track, when it has none)
-    const tr = song().tracks[state.track], list = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), more = r.inserts.filter(t => !list.some(q => q.type === t)).map(type => M().insert({ type }));
-    if (more.length && list.length + more.length <= 3) e.ops.push(O().set(['tracks', state.track, 'inserts'], more.concat(list)));
-    Doc().dispatch(e.ops, { label: 'ADD ' + r.name }); state.sel = r.name; say(r.name + ' added. Patch it to be heard.');
+    // (after the one picked, or at the end; in a case, where it was let go)
+    const by = state.sel && !now.graph.case ? neighbours(state.sel) : null, next = by && by.row >= 0 ? by.rows[by.row][by.i + 1] : '', had = new Set(now.whole.nodes.map(n => n.mod)); root.S88App.rackError = '';
+    if (await run('rack.module', { def, ...(spot ? { spot: { row: spot.row, x: spot.x } } : {}), ...(by && by.row >= 0 ? { row: by.row, ...(next ? { before: next } : {}) } : {}) }) === false) { say(sentence(root.S88App.rackError || 'It cannot be added'), true); return; }
+    const more = rackNow().whole.nodes.find(n => n.mod && !had.has(n.mod)); if (more) { state.sel = more.mod; say(more.mod + ' added. Patch it to be heard.'); }
   } finally { state.busy = false; draw(); const m = state.el.querySelector('[data-rk-module].is-sel'); if (m) m.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 /** a patch or a module, picked by its picture */
@@ -533,14 +517,14 @@ function byKey(b) {
 function pull(b) {
   const x = jackOf(b), out = x.jack.dir === 'out', list = state.rack3.cables.filter(c => (out ? c.from : c.to).node === x.jack.node && (out ? c.from : c.to).port === x.jack.port);
   if (!list.length) { say('No cable in ' + x.module + ' ' + x.jack.name); return; }
-  edit('UNPLUG ' + x.module + ' ' + x.jack.name, g => { for (const c of list) R().unwire(g, root.S88Micro.NODES, { to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port }); return true; }, x.module + ' ' + x.jack.name + ' unplugged');
+  edit('UNPLUG ' + x.module + ' ' + x.jack.name, 'rack.unwire', { cords: list.map(c => ({ to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port })) }, x.module + ' ' + x.jack.name + ' unplugged');
 }
 const ACTS = {
   again: () => mountRack(state.rack, { fresh: true }),
   cables: () => { state.cables = !state.cables; draw(); }, fit: () => { state.fit = state.fit === 'all' ? 'wide' : 'all'; draw(); }, in: () => nearer(state.scale * 1.25), out: () => nearer(state.scale / 1.25), full: () => nearer(1),
-  undo: () => { finishTurn(); if (Doc().canUndo && Doc().canUndo()) { Doc().undo(); say(''); draw(); } },
+  undo: () => { finishTurn(); if (Doc().canUndo && Doc().canUndo()) { root.S88C.exec('edit.undo'); say(''); draw(); } },
   left: () => shift('left'), right: () => shift('right'), up: () => shift('up'), down: () => shift('down'),
-  remove: () => { const n = state.sel; state.sel = ''; if (!edit('REMOVE ' + n, g => R().removeModule(g, n), n + ' taken out')) draw(); },
+  remove: () => { const n = state.sel; state.sel = ''; if (!edit('REMOVE ' + n, 'rack.remove', { name: n }, n + ' taken out')) draw(); },
   run: () => { if (state.hold && state.key) { state.hold = false; letGo(); } else { state.hold = true; lean(0); press(baseNote(), 100); } running(); },
   hold: () => { state.hold = !state.hold; if (!state.hold) letGo(); draw(); }, 'oct-': () => { state.oct = clamp(state.oct - 1, 0, 6); letGo(); draw(); }, 'oct+': () => { state.oct = clamp(state.oct + 1, 0, 6); letGo(); draw(); },
 };
@@ -570,14 +554,14 @@ function bindPage(el, only) {
     const tab = ev.target.closest('[data-rk-tab]'), act = ev.target.closest('[data-rk-act]'), sw = ev.target.closest('.rk-sw, .pt-sw');
     if (tab) { const id = tab.dataset.rkTab; if (id === 'eurorack') { finishTurn(); letGo(); state.tab = id; state.status = ''; state.sel = ''; const t = casedTrack(); if (t >= 0) state.track = t; draw(); } else { const c = cabinetsOf().find(x => x.id === id), mine = c.patches.find(p => p.id === state.rack) || c.patches[0]; mountRack(mine.id); } }
     else if (act) ACTS[act.dataset.rkAct]();
-    else if (sw) { const on = sw.getAttribute('aria-pressed') !== 'true', from = Doc().history.length, t = state.track, mono = sw.dataset.clMono, name = sw.getAttribute('aria-label'); edit(sw.getAttribute('aria-label'), g => { R().param(g, root.S88Micro.NODES, { id: sw.dataset.rkNode, name: sw.dataset.rkParam, value: on ? 1 : 0 }); return true; }, name + (on ? ' on' : ' off')); if (mono) { Doc().dispatch([O().set(['tracks', t, 'mode'], on ? 1 : 0)], { label: name }); Doc().collapse(from, name); } } // (UNISON: every voice on one key, so the track is MONO)
+    else if (sw) { const on = sw.getAttribute('aria-pressed') !== 'true', from = Doc().history.length, t = state.track, mono = sw.dataset.clMono, name = sw.getAttribute('aria-label'); edit(sw.getAttribute('aria-label'), 'rack.param', { node: sw.dataset.rkNode, name: sw.dataset.rkParam, value: on ? 1 : 0 }, name + (on ? ' on' : ' off')); if (mono) { root.S88C.exec('track.mode', { v: on ? 1 : 0 }, { at: { track: t }, label: name }); Doc().collapse(from, name); } } // (UNISON: every voice on one key, so the track is MONO)
   });
   const juice = done => ev => { const q = ev.target.closest && ev.target.closest('[data-rk-juice]'); if (!q) return; const v = Number(q.value); q.nextElementSibling.textContent = String(v); turn({ dataset: { rkNode: '', rkParam: '@juice' }, getAttribute: () => 'JUICE' }, v, done); };
   el.addEventListener('input', juice(false)); el.addEventListener('change', juice(true));
   el.addEventListener('change', ev => {
     const q = ev.target.closest('[data-rk-sel]'); if (!q) return;
-    if (/^aux\d$/.test(q.dataset.rkSel)) { const k = q.dataset.rkSel.slice(3) - 1; Doc().dispatch(R().auxOps(song(), state.track, k, Number(q.value)), { label: 'AUX OUTPUT ' + (k + 1) }); draw(); return; }
-    if (q.dataset.rkSel === 'colour') { const name = q.value; edit('COLOUR ' + name, g => { g.look = name; return true; }, name.toLowerCase()); return; }
+    if (/^aux\d$/.test(q.dataset.rkSel)) { const k = q.dataset.rkSel.slice(3) - 1; run('rack.aux', { k, to: Number(q.value) }); draw(); return; }
+    if (q.dataset.rkSel === 'colour') { const name = q.value; edit('COLOUR ' + name, 'rack.look', { name }, name.toLowerCase()); return; }
     if (q.dataset.rkSel === 'track') {
       const s = song(), t = q.value === NEW_TRACK ? s.tracks.length : Number(q.value), at = R().rackAt(s, t); letGo(); finishTurn();
       if (at) { state.track = t; const it = state.data.racks.find(r => r.design === s.micro[at.design].name); if (it) { state.rack = it.id; state.tab = it.cabinet || 'small'; } draw(); } else mountRack(state.rack, { track: t });
@@ -590,7 +574,7 @@ function bindPage(el, only) {
     const k = ev.target.closest(KEY); if (k && ev.key === 'Enter' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { typeKey(ev, k); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('button')) { ev.stopPropagation(); return; } // (the button's own press, which the library behind would take for its list)
     if (ev.key === 'Escape' && state.pick) { const p = state.pick; p.lifted = null; drop(p); ev.stopPropagation(); }
-    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && ev.target.closest('[data-rk-tail]')) { const c = state.rack3.cables[ev.target.closest('[data-rk-tail]').dataset.rkTail]; edit('UNPLUG ' + c.a + ' ' + c.from.name, g => { R().unwire(g, root.S88Micro.NODES, { to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port }); return true; }, c.a + ' ' + c.from.name + ' unplugged from ' + c.b); ev.preventDefault(); ev.stopPropagation(); }
+    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && ev.target.closest('[data-rk-tail]')) { const c = state.rack3.cables[ev.target.closest('[data-rk-tail]').dataset.rkTail]; edit('UNPLUG ' + c.a + ' ' + c.from.name, 'rack.unwire', { cords: [{ to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port }] }, c.a + ' ' + c.from.name + ' unplugged from ' + c.b); ev.preventDefault(); ev.stopPropagation(); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && ev.target.closest('[data-rk-jack]')) { pull(ev.target.closest('[data-rk-jack]')); ev.preventDefault(); ev.stopPropagation(); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel && !ev.target.closest('.hw-ctl, .hw-knob')) { ACTS.remove(); ev.preventDefault(); ev.stopPropagation(); }
   });

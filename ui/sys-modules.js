@@ -42,21 +42,14 @@ const BUILTIN_GENRES = [
 ];
 
 // what each puts on the track (hub_apply_loss in spl-ui.js puts it there; the Library draws it)
-const AGING_CHAINS = [
-  { id: 'tape', title: 'TAPE', about: 'Warm saturation, wow/flutter, gentle high roll-off & hiss.',
-    units: [{ type: 'DRIVE', on: true, mix: 65, p: [38, 46, 30, 72] }, { type: 'FILTER', on: true, mix: 55, p: [62, 18, 20, 40] }] },
-  { id: 'film', title: 'FILM', about: 'Optical soundtrack compression, flutter & nostalgic grain.',
-    units: [{ type: 'CRUSHER', on: true, mix: 45, p: [72, 48, 28, 52] }, { type: 'FILTER', on: true, mix: 60, p: [54, 24, 10, 28] }] },
-  { id: 'disc', title: 'DISC', about: 'Vinyl crackle, warm bass contour & subtle surface noise.',
-    units: [{ type: 'CRUSHER', on: true, mix: 52, p: [64, 58, 32, 48] }, { type: 'DRIVE', on: true, mix: 40, p: [28, 50, 18, 70] }] },
-  { id: 'digital', title: 'DIGITAL', about: 'Early 12-bit sampler grit, aliasing & punchy crunch.',
-    units: [{ type: 'CRUSHER', on: true, mix: 70, p: [38, 32, 22, 65] }] },
-  { id: 'machines', title: 'MACHINES', about: 'Analog desk coloration & soft transformer drive.',
-    units: [{ type: 'CHOPPER', on: true, mix: 35, p: [45, 35, 18, 20] }, { type: 'DRIVE', on: true, mix: 55, p: [52, 40, 45, 68] }] },
-  { id: 'motion', title: 'MOTION', about: 'Drifting chorus modulation & tape wobble.',
-    units: [{ type: 'AUTOPAN', on: true, mix: 65, p: [32, 58, 25, 40] }, { type: 'FILTER', on: true, mix: 45, p: [66, 34, 48, 52] }] },
-  { id: 'room', title: 'ROOM', about: 'Natural studio ambience & acoustic air.',
-    units: [{ type: 'COMPRESSOR', on: true, mix: 70, p: [56, 48, 32, 64] }, { type: 'FILTER', on: true, mix: 40, p: [68, 12, 10, 20] }] },
+const AGING_CHAINS = [ // (the inserts each is: S88App.AGING, ui/os/app/mix.js)
+  { id: 'tape', title: 'TAPE', about: 'Warm saturation, wow/flutter, gentle high roll-off & hiss.' },
+  { id: 'film', title: 'FILM', about: 'Optical soundtrack compression, flutter & nostalgic grain.' },
+  { id: 'disc', title: 'DISC', about: 'Vinyl crackle, warm bass contour & subtle surface noise.' },
+  { id: 'digital', title: 'DIGITAL', about: 'Early 12-bit sampler grit, aliasing & punchy crunch.' },
+  { id: 'machines', title: 'MACHINES', about: 'Analog desk coloration & soft transformer drive.' },
+  { id: 'motion', title: 'MOTION', about: 'Drifting chorus modulation & tape wobble.' },
+  { id: 'room', title: 'ROOM', about: 'Natural studio ambience & acoustic air.' },
 ];
 
 function esc(s) {
@@ -405,7 +398,7 @@ function buildCatalog(sources) {
       uid: 'aging:' + ls.id,
       cat: 'samples',
       kind: 'aging',
-      units: (AGING_CHAINS.find(x => x.id === ls.id) || {}).units,
+      units: (((window.S88App || {}).AGING || []).find(x => x.id === ls.id) || {}).units,
       id: ls.id,
       name: (AGING_CHAINS.find(x => x.id === ls.id) || ls).title, title: String(ls.title || ls.id).toUpperCase() + ' AGING',
       badge: 'AGING',

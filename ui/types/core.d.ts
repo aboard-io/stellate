@@ -15,7 +15,7 @@ interface Tuning {
   map?: number[]; size?: number; octave?: number; ref?: number; hz?: number;
 }
 /** a built-in tuning: t null for equal temperament */
-interface TuningPreset { name: string; tip: string; t: Tuning | null }
+interface TuningPreset { name: string; tip: string; group: string; t: Tuning | null }
 /** a mangle's parameter: [key, label, kind, a, b, default]: 'n' a number a..b, 'o' one of the list a ('DIVS' and
  *  'CHORDS' name the model's lists), 't' text */
 type MangleParam =
@@ -245,6 +245,8 @@ interface UiState {
     editCell?: { t: number; k: number; p: number; existing?: boolean;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
     scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; snap: number; sel: number[]; selKey: string;
+    /** the pattern a surface has in front, whatever the track plays (C.front); null: the one it plays */
+    pat: { t: number; p: number } | null;
     rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;

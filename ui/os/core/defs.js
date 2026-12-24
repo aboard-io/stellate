@@ -64,17 +64,20 @@ D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', 
 // sit on the song's key (keyed); the equal divisions run a step a key up from middle C; the gamelan scales on the keys
 // nearest (slendro's five) or the white keys (pelog's seven).
 D.TUNINGS = (() => {
+  const OLD = 'HISTORICAL / JUST', XEN = 'EDO / XEN', MAQAM = 'MAQAM / DASTGAH', GAMELAN = 'GAMELAN';
   /** @param {string} name @param {number[]} c @param {string} tip @returns {TuningPreset} */
-  const twelve = (name, c, tip) => ({ name, tip, t: { name, scale: c.slice(1).concat(1200), keyed: 1 } });
+  const twelve = (name, c, tip) => ({ name, tip, group: /^(JUST|PYTH|MEAN)/.test(name) ? OLD : MAQAM, t: { name, scale: c.slice(1).concat(1200), keyed: 1 } });
   /** @param {number} n @param {string} tip @returns {TuningPreset} */
-  const edo = (n, tip) => ({ name: n + ' EQUAL', tip, t: { name: n + ' EQUAL', scale: Array.from({ length: n }, (_, i) => Math.round(1200 * (i + 1) / n * 1000) / 1000), root: 60 } });
+  const edo = (n, tip) => ({ name: n + ' EQUAL', tip, group: XEN, t: { name: n + ' EQUAL', scale: Array.from({ length: n }, (_, i) => Math.round(1200 * (i + 1) / n * 1000) / 1000), root: 60 } });
   return [
-    { name: 'EQUAL', tip: 'Twelve equal steps, as every keyboard', t: null },
+    { name: 'EQUAL', group: OLD, tip: 'Twelve equal steps, as every keyboard', t: null },
     twelve('JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], 'Five-limit just intonation on the key: pure thirds and fifths'),
     twelve('PYTHAGOREAN', [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 792.18, 905.865, 996.09, 1109.775], 'Pure fifths from the key: bright thirds, the medieval sound'),
     twelve('MEANTONE', [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone: pure thirds, sweet near the key'),
     edo(19, '19 equal steps an octave, a step a key from middle C'),
     edo(24, 'Quarter tones: 24 equal steps an octave, a step a key'),
+    edo(31, '31 equal steps an octave, near meantone, a step a key'),
+    { name: 'BOHLEN-PIERCE', group: XEN, tip: 'Thirteen equal steps in an octave and a fifth, a step a key', t: { name: 'BOHLEN-PIERCE', scale: Array.from({ length: 13 }, (_, i) => Math.round(1200 * Math.log2(3) * (i + 1) / 13 * 1000) / 1000), root: 60 } },
     twelve('RAST', [0, 100, 200, 300, 350, 500, 600, 700, 800, 900, 1000, 1050], 'Maqam Rast on the key: its third and seventh three quarters of a tone'),
     twelve('BAYATI', [0, 100, 150, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Maqam Bayati on the key: its second three quarters of a tone above it'),
     // the Persian dastgahs, on the key: the koron (three quarters of a tone) where the mode has it (SHUR, HOMAYUN and
@@ -82,8 +85,8 @@ D.TUNINGS = (() => {
     twelve('SHUR', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Dastgah Shur on the key: its second a koron, a three-quarter tone'),
     twelve('HOMAYUN', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Dastgah Homayun on the key: a koron second, then a major third'),
     twelve('CHAHARGAH', [0, 150, 200, 300, 400, 500, 600, 700, 850, 900, 1000, 1100], 'Dastgah Chahargah on the key: koron second and sixth'),
-    { name: 'SLENDRO', tip: 'Gamelan slendro: five near-equal steps, each key the nearest', t: { name: 'SLENDRO', scale: [240, 480, 720, 960, 1200], map: [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5], size: 12, octave: 5, keyed: 1 } },
-    { name: 'PELOG', tip: 'Gamelan pelog: seven uneven steps on the white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
+    { name: 'SLENDRO', group: GAMELAN, tip: 'Gamelan slendro: five near-equal steps, each key the nearest', t: { name: 'SLENDRO', scale: [240, 480, 720, 960, 1200], map: [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5], size: 12, octave: 5, keyed: 1 } },
+    { name: 'PELOG', group: GAMELAN, tip: 'Gamelan pelog: seven uneven steps on the white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
   ];
 })();
 // which built-in a tuning is (by name), -1: an imported one, 0: none (equal)

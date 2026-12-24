@@ -1,7 +1,11 @@
 {
  "about": "These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with `sub` divide part of a pattern into versions that take turns.",
  "intro": "The commands act on the current pattern of the selected track. Choose notes with `sel.set` or `sel.all`, and then change them. The selection is part of the editor and not of the song, and choosing another pattern leaves it behind. Notes are counted from 0, in the order of the pattern's list.\n\nA command that needs a selection answers `SELECT SOME NOTES FIRST` when there is none.\n\nA SUB is a box in a pattern, some steps wide and some rows high. It has versions of the notes inside it, A, B, C and so on, and each time the pattern plays, the next version sounds. Version A is the notes that were there. The version that is shown is the one you edit. Boxes and versions are counted from 0. A pattern holds up to 8 boxes, and a box up to 16 versions.",
- "guide": ["notes#changing-several-notes-at-once", "notes#giving-part-of-a-pattern-several-versions", "generative"],
+ "guide": [
+  "notes#changing-several-notes-at-once",
+  "notes#giving-part-of-a-pattern-several-versions",
+  "generative"
+ ],
  "args": {
   "k": "The SUB, counted from 0 in the pattern.",
   "v": "The version, counted from 0: 0 is A and 1 is B.",
@@ -16,27 +20,47 @@
   "sel.all": {
    "about": "Selects every note of the pattern.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.all\nsel.velocity v=70",
-   "see": ["sel.none", "sel.set", "sel.toggle"]
+   "see": [
+    "sel.none",
+    "sel.set",
+    "sel.toggle"
+   ]
   },
   "sel.copy": {
    "about": "Copies the selected notes, so that `sel.paste` can add them in another place. The pattern does not change.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[0, 1]\nsel.copy",
-   "see": ["sel.paste", "sel.cut", "sel.dup"]
+   "see": [
+    "sel.paste",
+    "sel.cut",
+    "sel.dup"
+   ]
   },
   "sel.cut": {
    "about": "Copies the selected notes and removes them from the pattern.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[2, 3]\nsel.cut",
-   "see": ["sel.copy", "sel.paste", "sel.delete"]
+   "see": [
+    "sel.copy",
+    "sel.paste",
+    "sel.delete"
+   ]
   },
   "sel.delete": {
    "about": "Removes the selected notes.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[3]\nsel.delete",
-   "see": ["sel.cut", "note.remove", "pattern.clear"]
+   "see": [
+    "sel.cut",
+    "note.remove",
+    "pattern.clear"
+   ]
   },
   "sel.dup": {
    "about": "Repeats the selected notes after themselves and selects the copies. Copies that start past the end of the pattern are left out.",
    "example": "track.select t=1\nnote.add notes=[{s: 0, n: 36, l: 2}, {s: 2, n: 48, l: 2}]\nsel.all\nsel.dup",
-   "see": ["sel.copy", "sel.paste", "pattern.len"]
+   "see": [
+    "sel.copy",
+    "sel.paste",
+    "pattern.len"
+   ]
   },
   "sel.field": {
    "about": "Sets one field of each selected note to the same value.",
@@ -44,195 +68,472 @@
     "k": "The field: `\"v\"` velocity, `\"p\"` chance, `\"c\"` condition, `\"r\"` number of strikes, `\"g\"` slide, `\"a\"` accent, `\"rv\"` release velocity, or `\"f\"` a flam.",
     "value": "The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127, `f` 0 to 60 milliseconds between the two strokes. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill."
    },
-   "ranges": { "k": "v, p, c, r, g, a, rv, f" },
+   "ranges": {
+    "k": "v, p, c, r, g, a, rv, f"
+   },
    "notes": "A value out of range changes nothing, except for `rv` and `f`, which stop at the end of their range.",
    "example": "track.select t=1\nphrase.put text=\"c2 eb g c3\"\nsel.set idxs=[1, 3]\nsel.field k=\"p\" value=50",
-   "see": ["sel.velocity", "note.add", "notes#setting-how-a-note-is-played"]
+   "see": [
+    "sel.velocity",
+    "note.add",
+    "notes#setting-how-a-note-is-played"
+   ]
   },
   "sel.flip": {
    "about": "Turns the selected notes upside down: the highest becomes the lowest and the lowest the highest. With `track.snap` on, the notes stay in the scale.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g c5\"\nsel.all\nsel.flip",
-   "see": ["sel.reverse", "phrase.move"]
+   "see": [
+    "sel.reverse",
+    "phrase.move"
+   ]
   },
   "sel.join": {
    "about": "Joins selected notes on the same key that touch or overlap into one long note, and clears the selection.",
    "needs": "two or more selected notes on a melodic track",
    "example": "track.select t=2\nphrase.put text=\"c4 c4 g bb\"\nsel.all\nsel.join",
-   "see": ["sel.split", "sel.length"]
+   "see": [
+    "sel.split",
+    "sel.length"
+   ]
   },
   "sel.length": {
    "about": "Makes the selected notes longer or shorter, and leaves their starts where they are.",
-   "args": { "dl": "The number of steps to add. A negative number makes the notes shorter, down to 1 step." },
+   "args": {
+    "dl": "The number of steps to add. A negative number makes the notes shorter, down to 1 step."
+   },
    "errors": "`DRUM HITS HAVE NO LENGTH` on a drum track",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.all\nsel.length dl=-2",
-   "see": ["sel.join", "sel.split", "note.edit"]
+   "see": [
+    "sel.join",
+    "sel.split",
+    "note.edit"
+   ]
   },
   "sel.move": {
    "about": "Moves the selected notes in time, in pitch, or both. They keep their distances from each other in time.",
+   "args": {
+    "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale.",
+    "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends."
+   },
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 63, l: 2}]\nsel.all\nsel.move ds=2 dn=12",
-   "see": ["sel.nudge", "note.edit", "notes.transpose"]
+   "see": [
+    "sel.nudge",
+    "note.edit",
+    "notes.transpose"
+   ]
   },
   "sel.none": {
    "about": "Clears the selection. The notes stay in the pattern.",
    "errors": "`NO NOTES ARE SELECTED` when there is no selection",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.all\nsel.none",
-   "see": ["sel.all", "sel.set"]
+   "see": [
+    "sel.all",
+    "sel.set"
+   ]
   },
   "sel.nudge": {
    "about": "Moves the selected notes as the arrow keys do. It does the work of `sel.move`, and either distance can be left out.",
+   "args": {
+    "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale.",
+    "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends."
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[0]\nsel.nudge ds=1",
-   "see": ["sel.move", "track.snap"]
+   "see": [
+    "sel.move",
+    "track.snap"
+   ]
   },
   "sel.paste": {
    "about": "Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. With no selection and the song stopped, they start at step 0.",
    "errors": "`COPY SOME NOTES FIRST` when nothing was copied. `NO ROOM AFTER THE SELECTION` when they do not fit: clear the selection with `sel.none`. Drum hits paste only into a drum track, and notes only into a melodic one",
    "example": "track.select t=2\nphrase.put text=\"[c4 eb g c5]\"\nsel.all\nsel.copy\npattern.new\nsel.paste",
-   "see": ["sel.copy", "sel.cut", "sel.dup"]
+   "see": [
+    "sel.copy",
+    "sel.cut",
+    "sel.dup"
+   ]
   },
   "sel.quantize": {
    "about": "Puts each selected note exactly on its step, and makes its length a whole number of steps.",
    "changes": "the fields `o` and `l` of the notes",
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 3.6, o: 20}, {s: 8, n: 63, l: 4.2, o: -12}]\nsel.all\nsel.quantize",
-   "see": ["rhythm.feel", "track.human"]
+   "see": [
+    "rhythm.feel",
+    "track.human"
+   ]
   },
   "sel.reverse": {
    "about": "Reverses the order of the selected notes in time. Each one keeps its key and its length.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.all\nsel.reverse",
-   "see": ["sel.flip", "phrase.move"]
+   "see": [
+    "sel.flip",
+    "phrase.move"
+   ]
   },
   "sel.set": {
    "about": "Selects notes by their place in the pattern's list, in place of the notes that were selected.",
-   "args": { "idxs": "The notes: a list of numbers, counted from 0. An empty list clears the selection, and a number with no note is left out.", "add": "`true` keeps the notes that were selected and adds these. Without it, only these are selected." },
+   "args": {
+    "idxs": "The notes: a list of numbers, counted from 0. An empty list clears the selection, and a number with no note is left out.",
+    "add": "`true` keeps the notes that were selected and adds these. Without it, only these are selected."
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[0, 2]\nsel.velocity v=120",
-   "see": ["sel.all", "sel.toggle", "sel.none"]
+   "see": [
+    "sel.all",
+    "sel.toggle",
+    "sel.none"
+   ]
   },
   "sel.split": {
    "about": "Divides each selected note into two notes of half the length, and clears the selection. A note shorter than 2 steps stays as it is.",
    "needs": "a melodic track",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[3]\nsel.split",
-   "see": ["sel.join", "sel.length"]
+   "see": [
+    "sel.join",
+    "sel.length"
+   ]
   },
   "sel.toggle": {
    "about": "Adds one note to the selection, or takes it out if it was selected.",
-   "args": { "i": "The note, counted from 0 in the pattern's list of notes." },
+   "args": {
+    "i": "The note, counted from 0 in the pattern's list of notes."
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.all\nsel.toggle i=0\nsel.delete",
-   "see": ["sel.set", "sel.all"]
+   "see": [
+    "sel.set",
+    "sel.all"
+   ]
   },
   "sel.velocity": {
    "about": "Sets the velocity of the selected notes: how hard they are played.",
-   "args": { "v": "The velocity. A number out of range becomes the nearest end of the range." },
-   "ranges": { "v": "1 to 127" },
+   "args": {
+    "v": "The velocity. A number out of range becomes the nearest end of the range."
+   },
+   "ranges": {
+    "v": "1 to 127"
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[1, 3]\nsel.velocity v=60",
-   "see": ["sel.field", "step.velocity"]
+   "see": [
+    "sel.field",
+    "step.velocity"
+   ]
   },
   "sub.type": {
    "about": "Changes what makes the notes of a SUB. NOTES plays variants in turn, LINKS lets some notes decide which others play, and LIFE grows them by a rule.",
-   "args": { "k": "The SUB, counted from 0", "type": "NOTES, LINKS or LIFE" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "type": "NOTES, LINKS or LIFE"
+   },
    "notes": "A SUB that goes back to an earlier type has its variants and its rule again. Going to NOTES takes the lines and groups away.",
    "errors": "`sub.type REFUSED` when there is no such type or no such SUB",
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.type k=0 type=\"LIFE\"",
-   "see": ["sub.life", "sub.line", "sub.add"]
+   "see": [
+    "sub.life",
+    "sub.line",
+    "sub.add"
+   ]
   },
   "sub.life": {
    "about": "Sets how a LIFE SUB grows and how its cells become notes. A SUB of another type becomes a LIFE SUB. The cells make a new picture each time the pattern comes round.",
-   "args": { "k": "The SUB, counted from 0", "rule": "A rule by its name, as `CONWAY`, or as text, as `B3/S23` or `W30`", "shape": "A first picture by its name, as `glider`", "cells": "The first picture: each cell is its column + 256 times its row, from the lowest", "seed": "A number that gives a random first picture, 0 to 999999", "fill": "How full a random picture is, in percent", "wrap": "1 joins the edges, 0 makes them walls", "end": "What happens when the picture dies or settles: AGAIN, NEW or HOLD", "every": "How many times round a picture lasts, 1 to 16", "step": "The steps a cell takes, 1 to 16", "keys": "SCALE, FIVE for five notes of it, or ALL", "most": "The most notes at once, 1 to 16", "join": "1 makes one long note of cells side by side", "v": "The velocity, 1 to 127", "flat": "1 makes older cells as loud as new ones", "fresh": "1 plays only the cells that are new in this picture" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "rule": "A rule by its name, as `CONWAY`, or as text, as `B3/S23` or `W30`",
+    "shape": "A first picture by its name, as `glider`",
+    "cells": "The first picture: each cell is its column + 256 times its row, from the lowest",
+    "seed": "A number that gives a random first picture, 0 to 999999",
+    "fill": "How full a random picture is, in percent",
+    "wrap": "1 joins the edges, 0 makes them walls",
+    "end": "What happens when the picture dies or settles: AGAIN, NEW or HOLD",
+    "every": "How many times round a picture lasts, 1 to 16",
+    "step": "The steps a cell takes, 1 to 16",
+    "keys": "SCALE, FIVE for five notes of it, or ALL",
+    "most": "The most notes at once, 1 to 16",
+    "join": "1 makes one long note of cells side by side",
+    "v": "The velocity, 1 to 127",
+    "flat": "1 makes older cells as loud as new ones",
+    "fresh": "1 plays only the cells that are new in this picture"
+   },
    "notes": "The pictures count from the start of the song, so every play and every export has the same notes.",
    "errors": "`sub.life REFUSED` when the rule or the shape is not known",
    "example": "track.select t=2\nsub.add s=0 len=16 lo=48 hi=72\nsub.life k=0 rule=\"CONWAY\" shape=\"glider\" keys=\"FIVE\"",
-   "see": ["sub.type", "sub.dissolve", "sub.add"]
+   "see": [
+    "sub.type",
+    "sub.dissolve",
+    "sub.add"
+   ]
   },
   "sub.line": {
    "about": "Draws a line from one note of a SUB to another. The first note then decides whether the second plays.",
-   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "from": "The note that decides, as `[step, key]`", "to": "The note it decides, as `[step, key]`", "when": "PLAYS acts when the first note plays, RESTS when it does not", "then": "PLAY makes the second note play, STOP keeps it silent" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "v": "The variant, counted from 0. Without it, the one in the grid",
+    "from": "The note that decides, as `[step, key]`",
+    "to": "The note it decides, as `[step, key]`",
+    "when": "PLAYS acts when the first note plays, RESTS when it does not",
+    "then": "PLAY makes the second note play, STOP keeps it silent"
+   },
    "changes": "the second note's `lines`. A note that always played gets a chance of 0 with its first PLAY line, and waits for the line",
    "errors": "`sub.line REFUSED` when a note is not in the variant, or both are the same note",
    "notes": "A STOP line wins over every PLAY line. A line from a later note acts on the next time round.",
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.line k=0 from=[0, 60] to=[4, 64]",
-   "see": ["sub.unline", "sub.group", "sub.add"]
+   "see": [
+    "sub.unline",
+    "sub.group",
+    "sub.add"
+   ]
   },
   "sub.unline": {
    "about": "Takes away the line between two notes of a SUB, or every line to a note.",
-   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "from": "The note the line starts on, as `[step, key]`. Without it, every line to the second note goes", "to": "The note the line ends on, as `[step, key]`" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "v": "The variant, counted from 0. Without it, the one in the grid",
+    "from": "The note the line starts on, as `[step, key]`. Without it, every line to the second note goes",
+    "to": "The note the line ends on, as `[step, key]`"
+   },
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.line k=0 from=[0, 60] to=[4, 64]\nsub.unline k=0 to=[4, 64]",
-   "see": ["sub.line"]
+   "see": [
+    "sub.line"
+   ]
   },
   "sub.group": {
    "about": "Puts notes of a SUB in a group, or changes how a group picks. Some of a group's notes play each time round.",
-   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "g": "The group, from 1. Without it, a free one", "notes": "The notes in their order, each as `[step, key]`. Without it, the group keeps its notes", "how": "RANDOM picks any of them, IN TURN one after another, SHUFFLE each once in a new order", "n": "How many notes play each time" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "v": "The variant, counted from 0. Without it, the one in the grid",
+    "g": "The group, from 1. Without it, a free one",
+    "notes": "The notes in their order, each as `[step, key]`. Without it, the group keeps its notes",
+    "how": "RANDOM picks any of them, IN TURN one after another, SHUFFLE each once in a new order",
+    "n": "How many notes play each time"
+   },
    "notes": "A note is in one group at most. With RANDOM, the chance of a note is its weight.",
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}, {s: 8, n: 67}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.group k=0 notes=[[0, 60], [4, 64], [8, 67]] how=\"IN TURN\"",
-   "see": ["sub.ungroup", "sub.line", "sub.add"]
+   "see": [
+    "sub.ungroup",
+    "sub.line",
+    "sub.add"
+   ]
   },
   "sub.ungroup": {
    "about": "Takes a group of a SUB apart. Its notes play by their own chance again.",
-   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "g": "The group, from 1" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "v": "The variant, counted from 0. Without it, the one in the grid",
+    "g": "The group, from 1"
+   },
    "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.group k=0 g=1 notes=[[0, 60], [4, 64]]\nsub.ungroup k=0 g=1",
-   "see": ["sub.group"]
+   "see": [
+    "sub.group"
+   ]
   },
   "sub.add": {
    "about": "Makes a SUB from a box of steps and rows. The notes inside the box become version A.",
    "errors": "`sub.add REFUSED` when the box goes past the pattern, covers part of another SUB, or the pattern has 8 of them",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127",
-   "see": ["sub.addVar", "sub.dupVar", "sub.dissolve", "roll.sub"]
+   "see": [
+    "sub.addVar",
+    "sub.dupVar",
+    "sub.dissolve",
+    "roll.sub"
+   ]
   },
   "sub.addVar": {
    "about": "Adds an empty version after the one that is shown, and shows it. The notes that you add inside the box then belong to it.",
    "needs": "fewer than 16 versions in the SUB",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.addVar k=0\nnote.add notes=[{s: 12, n: 72, l: 2}, {s: 14, n: 74, l: 2}]\nsay song.tracks[2].patterns[0].notes[4].n",
-   "see": ["sub.dupVar", "sub.show", "sub.rep", "sub.delVar"]
+   "see": [
+    "sub.dupVar",
+    "sub.show",
+    "sub.rep",
+    "sub.delVar"
+   ]
   },
   "sub.delVar": {
    "about": "Deletes a version of a SUB. If it is the one that is shown, the version before it shows.",
    "needs": "two or more versions, because a SUB keeps at least one",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.addVar k=0\nsub.delVar k=0 v=1",
-   "see": ["sub.addVar", "sub.dissolve"]
+   "see": [
+    "sub.addVar",
+    "sub.dissolve"
+   ]
   },
   "sub.dissolve": {
    "about": "Removes a SUB and keeps the version that is shown as ordinary notes. The other versions are lost. A LIFE SUB leaves one of its pictures.",
-   "args": { "k": "The SUB, counted from 0", "g": "The picture of a LIFE SUB to keep, counted from 0" },
+   "args": {
+    "k": "The SUB, counted from 0",
+    "g": "The picture of a LIFE SUB to keep, counted from 0"
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.dissolve k=0",
-   "see": ["sub.add", "sub.show"]
+   "see": [
+    "sub.add",
+    "sub.show"
+   ]
   },
   "sub.dupVar": {
    "about": "Copies the version that is shown, puts the copy after it and shows the copy. Change the copy to make a small variation.",
    "needs": "fewer than 16 versions in the SUB",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.dupVar k=0",
-   "see": ["sub.addVar", "sub.show"]
+   "see": [
+    "sub.addVar",
+    "sub.show"
+   ]
   },
   "sub.move": {
    "about": "Moves the box of a SUB. The notes in the pattern stay where they are: the version that is shown becomes the notes in the new place, and the other versions move with the box.",
-   "args": { "s": "The new first step, counted from 0.", "lo": "The new lowest row. The box keeps its height." },
+   "args": {
+    "s": "The new first step, counted from 0.",
+    "lo": "The new lowest row. The box keeps its height."
+   },
    "errors": "`sub.move REFUSED` when the box goes past the pattern or covers part of another SUB",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=8 len=4 lo=48 hi=84\nsub.move k=0 s=12 lo=48",
-   "see": ["sub.resize", "sub.add"]
+   "see": [
+    "sub.resize",
+    "sub.add"
+   ]
   },
   "sub.moveVar": {
    "about": "Moves a version to another place in the order in which the versions play.",
-   "args": { "v": "The version to move, counted from 0.", "to": "Its new place, counted from 0." },
+   "args": {
+    "v": "The version to move, counted from 0.",
+    "to": "Its new place, counted from 0."
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.addVar k=0\nsub.moveVar k=0 v=1 to=0",
-   "see": ["sub.rep", "sub.show"]
+   "see": [
+    "sub.rep",
+    "sub.show"
+   ]
   },
   "sub.pick": {
    "about": "Chooses the SUB whose versions the note editor shows.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.pick k=0",
-   "see": ["sub.show", "sub.add"]
+   "see": [
+    "sub.show",
+    "sub.add"
+   ]
   },
   "sub.rep": {
    "about": "Sets how many times a version plays before the next one takes its turn.",
-   "args": { "value": "The number of times. With 3 on version A and 1 on B, B plays every fourth time." },
+   "args": {
+    "value": "The number of times. With 3 on version A and 1 on B, B plays every fourth time."
+   },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.addVar k=0\nsub.rep k=0 v=0 value=3",
-   "see": ["sub.addVar", "sub.moveVar"]
+   "see": [
+    "sub.addVar",
+    "sub.moveVar"
+   ]
   },
   "sub.resize": {
    "about": "Changes the steps and rows that a SUB covers. A note of a hidden version that falls outside the new box is removed.",
+   "args": {
+    "how": "What becomes of the notes: `\"crop\"` leaves them as they are, `\"tile\"` repeats them to fill the new box, and `\"stretch\"` spreads them over it. The default is `\"crop\"`."
+   },
+   "ranges": {
+    "how": "crop, tile, stretch"
+   },
    "errors": "`sub.resize REFUSED` when the box goes past the pattern or covers part of another SUB",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.resize k=0 s=8 len=8 lo=0 hi=127",
-   "see": ["sub.move", "sub.add"]
+   "see": [
+    "sub.move",
+    "sub.add"
+   ]
   },
   "sub.show": {
    "about": "Shows a version of a SUB in the pattern, so that you can hear and edit it. The notes of the version that was shown are kept in the SUB.",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.addVar k=0\nsub.show k=0 v=0",
-   "see": ["sub.pick", "sub.addVar", "sub.dissolve"]
+   "see": [
+    "sub.pick",
+    "sub.addVar",
+    "sub.dissolve"
+   ]
+  },
+  "sel.copyTo": {
+   "about": "Copies the selected notes to a place some steps and rows away, and selects the copies. The notes that were selected stay where they are.",
+   "args": {
+    "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale."
+   },
+   "needs": "selected notes",
+   "changes": "the notes of the pattern; the copies are selected",
+   "errors": "`sel.copyTo REFUSED` when no note is selected.",
+   "notes": "A copy that would start past the end of the pattern is not made.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.copyTo ds=16 dn=0\nsay len(song.tracks[2].patterns[0].notes)",
+   "see": [
+    "sel.move",
+    "sel.dup"
+   ]
+  },
+  "sel.humanize": {
+   "about": "Moves each selected note a little off its step and changes its velocity a little, as a player would.",
+   "args": {
+    "amount": "How far a note may drift, 0 to 50. It is the largest shift in hundredths of a step, and the velocity changes by half as much. The default is 28.",
+    "seed": "A number that decides the outcome: the same number gives the same result. The default is 1."
+   },
+   "ranges": {
+    "amount": "0 to 50"
+   },
+   "needs": "selected notes",
+   "changes": "the offset and velocity of the selected notes",
+   "errors": "`sel.humanize REFUSED` when no note is selected.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.humanize amount=20 seed=7\nsay song.tracks[2].patterns[0].notes[1].o",
+   "see": [
+    "sel.quantize",
+    "sel.velocity"
+   ]
+  },
+  "sel.legato": {
+   "about": "Holds each selected note until the next selected note starts. The last one is held to the end of the pattern.",
+   "needs": "selected notes, on a track that is not DRUMS",
+   "changes": "the lengths of the selected notes",
+   "errors": "`sel.legato REFUSED` on a drum track, or when no note is selected.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.legato\nsay song.tracks[2].patterns[0].notes[0].l",
+   "see": [
+    "sel.length",
+    "sel.stretch"
+   ]
+  },
+  "sel.stretch": {
+   "about": "Makes the selected notes longer or shorter by part of a step, off the grid.",
+   "args": {
+    "dl": "How much longer, in steps. A negative number makes them shorter. A note stays 0.1 step long at least."
+   },
+   "needs": "selected notes, on a track that is not DRUMS",
+   "changes": "the lengths of the selected notes",
+   "errors": "`sel.stretch REFUSED` on a drum track, or when no note is selected.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.stretch dl=0.5\nsay song.tracks[2].patterns[0].notes[0].l",
+   "see": [
+    "sel.length",
+    "sel.legato"
+   ]
+  },
+  "sel.time": {
+   "about": "Brings the selected notes closer together or further apart in time. Their lengths change in the same way.",
+   "args": {
+    "by": "How many times as long: 0.5 brings the notes twice as close, and 2 puts them twice as far apart.",
+    "from": "The step that stays where it is. Without it, the first selected note."
+   },
+   "ranges": {
+    "by": "above 0 to 8"
+   },
+   "needs": "selected notes",
+   "changes": "the steps and lengths of the selected notes",
+   "errors": "`sel.time REFUSED` when no note is selected, or `by` is 0 or more than 8.",
+   "notes": "Steps are rounded to whole ones, and a note stays inside the pattern.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.time by=2\nsay song.tracks[2].patterns[0].notes[2].s",
+   "see": [
+    "sel.move",
+    "sel.stretch"
+   ]
+  },
+  "sub.mutate": {
+   "about": "Changes a few of the notes of the version of a SUB that is shown: some move to a near note of the scale, and some play softer or louder.",
+   "args": {
+    "seed": "A number that decides the outcome: the same number gives the same result. The default is 1."
+   },
+   "needs": "a SUB whose notes are written",
+   "changes": "the notes of the SUB",
+   "errors": "`sub.mutate REFUSED` when the SUB does not exist or has no notes to change.",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=0 len=16 lo=0 hi=127\nsub.mutate k=0 seed=5",
+   "see": [
+    "sub.add",
+    "sub.resize"
+   ]
   }
  }
 }

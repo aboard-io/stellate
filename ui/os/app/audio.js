@@ -106,17 +106,12 @@ const audNeeds = c => { if (!isAudio(c)) return ['track.mode', { v: 3 }]; if (cl
   const tk = (M.takes || []).find(t => t.kind === 'AUDIO'); return tk ? ['audio.place', { id: tk.id }] : ['audio.import', {}]; };
 C.need('audio.track', isAudio, 'an AUDIO track in front');
 C.defs('audio', [
-  { id: 'audio.import', writes: ['tracks.*.clips'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: {}, label: 'IMPORT AUDIO', short: 'IMPORT', icon: 'import', requires: ['audio.track'], whyNot: 'Make this an AUDIO track first', tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar', gen: () => ({}), run: c => importTake(c) },
+  { id: 'audio.import', screen: 'It asks for a file', writes: ['tracks.*.clips'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: {}, label: 'IMPORT AUDIO', short: 'IMPORT', icon: 'import', requires: ['audio.track'], whyNot: 'Make this an AUDIO track first', tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar', gen: () => ({}), run: c => importTake(c) },
   { id: 'audio.place', writes: ['tracks.*.clips'], needs: audNeeds, args: { id: 'int', at: 'num?' }, label: 'PUT THE TAKE ON THE TRACK', icon: 'plus', when: (c, a) => { const t = takeOf(a.id); return isAudio(c) && !!t && t.kind === 'AUDIO' && clips(c).length < 256; },
     tip: (c, a) => { const t = takeOf(a.id); return t ? 'Put ' + t.name + ' (' + fmtSecs(t.frames, t.rate) + ') on the track, after its last clip' : ''; },
     gen: (c, r) => { const ts = (M.takes || []).filter(t => t.kind === 'AUDIO'); return ts.length ? { id: ts[rnd(r, ts.length)].id } : null; }, run: (c, a) => place(c, a.id, a.at) },
   { id: 'audio.clip', writes: [], needs: audNeeds, args: { k: 'int' }, label: 'A CLIP', icon: 'mAUDIO', when: (c, a) => !!clips(c)[a.k], tip: (c, a) => { const cl = clips(c)[a.k], t = cl && takeOf(cl.media); return cl ? 'Choose the clip on ' + fmtStep(cl.at || 0) + (t ? ', ' + t.name : '') : ''; },
     gen: (c, r) => clips(c).length ? { k: rnd(r, clips(c).length) } : null, run: (c, a) => { if (st().clip !== a.k) st().sel = null; st().clip = a.k; } },
-  { id: 'audio.move', writes: ['tracks.*.clips'], needs: audNeeds, args: { k: 'int', at: 'num' }, label: 'MOVE THE CLIP', icon: 'hand', when: (c, a) => !!clips(c)[a.k] && a.at >= 0, tip: 'Drag a clip along the bars (by the beat)',
-    gen: (c, r) => clips(c).length ? { k: rnd(r, clips(c).length), at: 4 * rnd(r, 64) } : null,
-    run: (c, a) => { const at = Math.max(0, Math.round(a.at)); st().clip = a.k; return clips(c)[a.k].at === at ? [] : [O.set(['tracks', c.t, 'clips', a.k, 'at'], at)]; } },
-  { id: 'audio.remove', writes: ['tracks.*.clips'], needs: audNeeds, args: {}, label: 'REMOVE THE CLIP', short: 'REMOVE', icon: 'trash', when: c => !!clipOf(c), tip: 'Take the chosen clip off the track (its take stays, for UNDO)', gen: () => ({}),
-    run: c => { const k = st().clip, l = clips(c).filter((_, i) => i !== k); st().clip = Math.max(0, k - 1); st().sel = null; return [O.set(['tracks', c.t, 'clips'], l)]; } },
   { id: 'audio.value', needs: audNeeds, args: { key: 'str' }, label: 'A CLIP SETTING', noIcon: 'a field', when: (c, a) => !!clipOf(c) && !!CLIPF[a.key], tip: (c, a) => (CLIPF[a.key] || [])[5] || '',
     value: { path: (c, a) => ['tracks', c.t, 'clips', st().clip, a.key], step: 1 },
     gen: (c, r) => { const keys = Object.keys(CLIPF), key = keys[rnd(r, keys.length)], f = CLIPF[key]; return clipOf(c) ? { key, value: key === 'gain' ? -6 + rnd(r, 12) : f[1] + rnd(r, Math.min(64, f[2] - f[1] + 1)) * f[4] } : null; } },
@@ -143,11 +138,11 @@ C.defs('audio', [
   { id: 'audio.recIn', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'PUNCH IN', noIcon: 'a field', tip: 'The bar the recording starts on', get: () => st().in, gen: (c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { st().in = clamp(a.value | 0, 1, 999); if (st().out && st().out <= st().in) st().out = st().in + 1; } },
   { id: 'audio.recOut', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'PUNCH OUT', noIcon: 'a field', tip: 'The bar it stops on (OFF: when you press STOP)', get: () => st().out, gen: (c, r) => ({ value: rnd(r, 16) }), run: (c, a) => { st().out = a.value > 0 ? clamp(a.value | 0, st().in + 1, 999) : 0; } },
   { id: 'audio.recCount', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'COUNT IN', noIcon: 'a field', tip: 'Bars of click before the punch in', get: () => st().count, gen: (c, r) => ({ value: rnd(r, 5) }), run: (c, a) => { st().count = clamp(a.value | 0, 0, 4); } },
-  { id: 'audio.record', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: {}, label: 'RECORD', short: 'RECORD', icon: 'rec', when: c => isAudio(c) && !(M.audioRec && M.audioRec.state > 0), whyNot: 'Make this an AUDIO track first',
+  { id: 'audio.record', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { from: 'num?', to: 'num?', count: 'int?' }, label: 'RECORD', short: 'RECORD', icon: 'rec', when: c => isAudio(c) && !(M.audioRec && M.audioRec.state > 0), whyNot: 'Make this an AUDIO track first',
     tip: () => 'Count in ' + st().count + ' bar' + (st().count === 1 ? '' : 's') + ', then record from bar ' + st().in + (st().out ? ' to bar ' + st().out : ' until STOP'), gen: () => ({}),
-    run: c => Promise.resolve(M.audioInput ? M.audioInput(true) : true).then(ok => {
-      if (!ok) { Host.say('No audio input here'); return null; }
-      return Promise.resolve(M.audioRecord(c.t, st().in - 1, st().out ? st().out - 1 : -1, st().count)).then(r => { Host.say(r ? (st().count ? 'Counting in' : 'Recording') : 'No room to record'); return null; });
+    run: (c, a) => Promise.resolve(M.audioInput ? M.audioInput(true) : true).then(ok => {
+      if (!ok) { Host.say('No audio input here. Allow the microphone, then record again'); return false; }
+      return Promise.resolve(M.audioRecord(c.t, a.from ?? st().in - 1, a.from != null ? a.to ?? -1 : st().out ? st().out - 1 : -1, a.count ?? st().count)).then(r => { if (a.from == null || !r) Host.say(r ? (st().count ? 'Counting in' : 'Recording') : 'No room to record'); return !!r; });
     }) },
   { id: 'audio.recStop', needs: () => ['audio.record', {}], args: {}, label: 'STOP RECORDING', short: 'STOP', icon: 'stop', when: () => !!(M.audioRec && M.audioRec.state > 0), tip: 'Stop: the take goes on the track from the punch in', gen: () => ({}), run: () => { M.audioRecStop(); M.stop(); } },
 ]);

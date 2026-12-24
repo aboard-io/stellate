@@ -13,6 +13,7 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`words.edit`](#words-edit) | Opens a field above one note for its word. |
+| [`words.flow`](#words-flow) | Writes a lyric over every pattern of the track, in the order the song plays them, one syllable for each note. |
 | [`words.open`](#words-open) | Opens a field for the words of the whole pattern, or of the selected notes. |
 | [`words.pick`](#words-pick) | Shows how the word of a note is sung, sound by sound. |
 | [`words.pron`](#words-pron) | Sets how a word is pronounced everywhere in the song. |
@@ -44,6 +45,38 @@ words.edit i=0
 The song does not change.
 
 See also: [`words.open`](cmd-words.md#words-open), [`words.set`](cmd-words.md#words-set).
+
+## words.flow
+
+```text
+words.flow [syl=LIST] text=TEXT
+```
+
+Writes a lyric over every pattern of the track, in the order the song plays them, one syllable for each note. The lyric starts again when it ends.
+
+Table: Arguments of words.flow
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `syl` | list | No |  |  | The syllables, a list of maps with the word `w`, in place of the ones made from the text. |
+| `text` | string | Yes |  |  | The words. A hyphen at the end of a syllable joins it to the next. No text takes the words away. |
+
+Needs: a track that is not DRUMS. Changes: the lyric of the track, and the syllables of its notes.
+
+Errors: `words.flow REFUSED` on a drum track.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 8, n: 64, l: 2}]
+words.flow text="oh ri- ver"
+say song.tracks[6].lyric
+```
+
+```result
+oh ri- ver
+```
+
+See also: [`track.lyric`](cmd-track.md#track-lyric), [`words.set`](cmd-words.md#words-set).
 
 ## words.open
 

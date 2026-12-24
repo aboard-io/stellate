@@ -22,7 +22,9 @@ Table: Commands on this page
 | [`env.mseg`](#env-mseg) | Turns an envelope into points that you can move, with a curve between them and a loop. |
 | [`env.pick`](#env-pick) | Chooses the point that the other point commands act on. |
 | [`env.point`](#env-point) | Changes one point of an envelope. |
+| [`env.put`](#env-put) | Sets an envelope whole: its times, or its points. |
 | [`env.remove`](#env-remove) | Removes the chosen point. |
+| [`env.shape`](#env-shape) | Draws an envelope as one of the ready shapes. |
 | [`env.sus`](#env-sus) | Makes the chosen point the one where the envelope waits while the key is down. |
 | [`env.value`](#env-value) | Sets one of the four values of an envelope: attack, decay, sustain or release. |
 | [`filter.lay`](#filter-lay) | Makes the filter follow a path of the song's library: X moves the cutoff, Y the resonance and Z the envelope amount. |
@@ -33,6 +35,7 @@ Table: Commands on this page
 | [`lfo.glide`](#lfo-glide) | Sets how much of each step an LFO spends on the way from the last one. |
 | [`lfo.pos`](#lfo-pos) | Moves an LFO through its set of shapes. |
 | [`lfo.posY`](#lfo-posy) | Moves an LFO along the second side of its set. |
+| [`lfo.put`](#lfo-put) | Sets several settings of an LFO at once. |
 | [`lfo.rate`](#lfo-rate) | Sets the speed of a free LFO. |
 | [`lfo.record`](#lfo-record) | Keeps a movement of an LFO's place in its set as a path that loops. |
 | [`lfo.retrig`](#lfo-retrig) | Chooses whether an LFO starts its cycle again with each note. |
@@ -51,6 +54,7 @@ Table: Commands on this page
 | [`mod.modulate`](#mod-modulate) | Adds a route from an LFO to a destination. |
 | [`mod.remove`](#mod-remove) | Removes a route. |
 | [`mod.src`](#mod-src) | Sets the source of a route. |
+| [`mod.sweep`](#mod-sweep) | Makes an operator move through its cube by itself, each side at a slow rate of its own. |
 | [`mod.via`](#mod-via) | Sets a second source that scales a route. |
 | [`mod.wire`](#mod-wire) | Makes a route from a source to a destination. |
 
@@ -291,6 +295,38 @@ song.tracks[2].patch.ops[0].env.pts[1][1]: was 80, now 40
 
 See also: [`env.pick`](cmd-modulation.md#env-pick), [`env.add`](cmd-modulation.md#env-add), [`env.mseg`](cmd-modulation.md#env-mseg).
 
+## env.put
+
+```text
+env.put where=TEXT k=WHOLE env=MAP
+```
+
+Sets an envelope whole: its times, or its points.
+
+Table: Arguments of env.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
+| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `env` | map | Yes |  |  | The envelope: a map with `a`, `d`, `s` and `r`, the times in milliseconds, or its points. What it does not give stays. |
+
+Needs: a sound with that envelope. Changes: the envelope.
+
+Errors: `env.put REFUSED` when `where` is not one of the three, or there is no such operator.
+
+```spl alone
+track.select t=2
+env.put where="menv" k=0 env={a: 20, d: 400}
+say song.tracks[2].patch.menv
+```
+
+```result
+{a: 20, d: 400, s: 0, r: 300}
+```
+
+See also: [`env.shape`](cmd-modulation.md#env-shape).
+
 ## env.remove
 
 ```text
@@ -321,6 +357,41 @@ song.tracks[2].patch.ops[0].env.sus: was 1, now 0
 ```
 
 See also: [`env.add`](cmd-modulation.md#env-add), [`env.pick`](cmd-modulation.md#env-pick).
+
+## env.shape
+
+```text
+env.shape where=TEXT k=WHOLE [shape=TEXT]
+```
+
+Draws an envelope as one of the ready shapes. Without a shape, it goes back to the times a, d, s and r.
+
+Table: Arguments of env.shape
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
+| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `shape` | string | No | pluck, swell, tail30, pulse, bounce, stair |  | A ready shape: `"pluck"`, `"swell"`, `"tail30"`, `"pulse"`, `"bounce"` or `"stair"`. |
+
+Needs: a sound with that envelope. Changes: the envelope.
+
+Errors: `env.shape REFUSED` when the shape has no such name, or there is no such operator.
+
+```spl alone
+track.select t=2
+env.shape where="op" k=0 shape="pluck"
+```
+
+```result
+song.tracks[2].patch.ops[0].env.pts: added [[8,100,-40],[260,12,-55],[480,0,-35]]
+song.tracks[2].patch.ops[0].env.sus: added -1
+song.tracks[2].patch.ops[0].env.ls: added -1
+song.tracks[2].patch.ops[0].env.le: added -1
+and 1 more changes
+```
+
+See also: [`env.put`](cmd-modulation.md#env-put).
 
 ## env.sus
 
@@ -615,6 +686,39 @@ song.tracks[2].patch.lfo[0].posY: was 0, now 64
 ```
 
 See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.table`](cmd-modulation.md#lfo-table).
+
+## lfo.put
+
+```text
+lfo.put k=WHOLE lfo=MAP
+```
+
+Sets several settings of an LFO at once. What it does not give stays.
+
+Table: Arguments of lfo.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes | 0 to 3 |  | The LFO, counted from 0: 0 is LFO 1. |
+| `lfo` | map | Yes |  |  | The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others. |
+
+Needs: a track that is not AUDIO. Changes: the LFO of the sound.
+
+Errors: `lfo.put REFUSED` when `k` is not 0 to 3, or the track is AUDIO.
+
+> **Note:** An LFO is heard only when a route uses it.
+
+```spl alone
+track.select t=2
+lfo.put k=0 lfo={shape: 1, rate: 40}
+say song.tracks[2].patch.lfo[0].rate
+```
+
+```result
+40
+```
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire).
 
 ## lfo.rate
 
@@ -1123,6 +1227,36 @@ song.tracks[2].patch.mod[0].src: was 2, now 1
 
 See also: [`mod.dst`](cmd-modulation.md#mod-dst), [`mod.via`](cmd-modulation.md#mod-via), [`mod.wire`](cmd-modulation.md#mod-wire).
 
+## mod.sweep
+
+```text
+mod.sweep k=WHOLE
+```
+
+Makes an operator move through its cube by itself, each side at a slow rate of its own. Used again, it takes the routes away.
+
+Table: Arguments of mod.sweep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. |
+
+Needs: an operator. Changes: the LFOs and the routes of the sound.
+
+Errors: `mod.sweep REFUSED` when there is no such operator.
+
+```spl alone
+track.select t=2
+mod.sweep k=0
+```
+
+```result
+song.tracks[2].patch.lfo[0].rate: was 50, now 22
+song.tracks[2].patch.mod length: was 6, now 8
+```
+
+See also: [`op.point`](cmd-op.md#op-point), [`mod.wire`](cmd-modulation.md#mod-wire).
+
 ## mod.via
 
 ```text
@@ -1153,7 +1287,7 @@ See also: [`mod.src`](cmd-modulation.md#mod-src), [`mod.amt`](cmd-modulation.md#
 ## mod.wire
 
 ```text
-mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER
+mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER [one=TRUE] [lfo=MAP]
 ```
 
 Makes a route from a source to a destination. When a route joins the two already, it takes the new amount.
@@ -1165,6 +1299,8 @@ Table: Arguments of mod.wire
 | `src` | whole number or string | Yes |  |  | The source, by its name, such as `"LFO 1"`, `"VELOCITY"` or `"MOD WHEEL"`, or by its number. |
 | `dst` | string | Yes |  |  | The destination, by its name, such as `"CUTOFF"`, `"PITCH"` or `"PAN"`. |
 | `amt` | number | Yes | -100 to 100 |  | The amount. Less than 0 turns the movement upside down. |
+| `one` | true or false | No |  |  | `true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes. |
+| `lfo` | map | No |  |  | Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO. |
 
 Needs: a free route: a sound has 32.
 

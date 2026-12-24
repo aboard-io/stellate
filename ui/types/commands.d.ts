@@ -53,10 +53,24 @@ interface CommandSpec {
   whenOwn?(ctx: CommandCtx, args: CommandArgs): any;
   /** its effects: the places in the song its ops may change ('tracks.*.patterns'; [] none) */
   writes?: string[];
+  /** the one place in the song its run sets, or a list where its arguments choose (C.placeOf): 'tracks.$t.kit.$pad.pan', $name an argument, @track what is in front */
+  place?: string | string[];
+  /** it needs a page (a list it opens, a picture it draws on): why, in words. Without it a command runs with no screen */
+  screen?: string;
+  /** the argument that is the value put there, where it is not `value` */
+  placeArg?: string;
+  /** it takes no value: it turns its place over (its `on` tells which way it is) */
+  toggles?: boolean;
   /** what it may be given: name -> 'int' | 'num' | 'bool' | 'str' | 'fn' | 'obj' | 'list' | 'null' | 'any', joined by '|', '?' when optional */
   args?: Record<string, string>;
   [k: string]: any;
 }
+/** what is in front, for the commands that act on it (C.front) */
+interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[] }
+/** how a command is run (C.exec) */
+interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
+  /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
+  played?: boolean; expect?: (ops: Op[]) => boolean }
 /** a need (C.need): a condition a command can name in its requires */
 interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): any; says: string }
 /** a command's range for a control (C.range) */
@@ -67,9 +81,9 @@ interface S88CApi {
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
-  ran: { id: string; args: CommandArgs }[];
+  ran: { id: string; args: CommandArgs; at?: FrontPlace }[];
   /** told of each command as it runs (a tutorial's steps), with how it was run (o.merge: one gesture's) */
-  watchers: ((id: string, args: CommandArgs, o?: { confirmed?: boolean; merge?: string | null }) => void)[];
+  watchers: ((id: string, args: CommandArgs, o?: ExecOpts) => void)[];
   all(): CommandSpec[];
   get(id: string): CommandSpec | undefined;
   def(spec: CommandSpec): CommandSpec;
@@ -85,15 +99,29 @@ interface S88CApi {
   ghostTip(id: string, args?: CommandArgs, tip?: string): string;
   keyName(k: string): string;
   whyNot(id: string, args?: CommandArgs): string;
-  exec(id: string, args?: CommandArgs, o?: { confirmed?: boolean; merge?: string | null }): any;
+  exec(id: string, args?: CommandArgs, o?: ExecOpts): any;
+  /** what is in front; with a place, that put in front first */
+  front(to?: FrontPlace): Required<FrontPlace>;
+  /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */
+  placeOf(id: string): string[];
+  /** the commands that put a value at a place, best first: [id, args, what must be in front] */
+  settersOf(path: Path, value: any): [string, CommandArgs, FrontPlace][];
   range(id: string, args?: CommandArgs): CommandRange;
   getValue(id: string, args?: CommandArgs): any;
   setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[];
   bind<X extends object = {}>(id: string, args?: CommandArgs, extra?: X): CommandBinding & X;
   buttonOpts(id: string, args?: CommandArgs): Record<string, any>;
   itemOpts(id: string, args?: CommandArgs): Record<string, any>;
-  describe(id: string, args?: CommandArgs): ControlDesc;
-  act(id: string, args?: CommandArgs, value?: any): any;
+  describe(id: string, args?: CommandArgs, at?: any): ControlDesc;
+  act(id: string, args?: CommandArgs, value?: any, o?: ExecOpts): any;
+  /** say what arguments are, by name: 'scene.prog.k' one command's, 'scene.k' a family's, 'k' any one's */
+  about(table: Record<string, CommandArgAbout>): void;
+  /** what a command takes, each argument whole */
+  argsOf(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandArg[];
+  /** a command whole; now: false leaves out its value and whether it can run */
+  info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
+  /** every command whole, or those that match; screen: false leaves out those that need a page */
+  graph(o?: { match?: string; family?: string; page?: string; now?: boolean; screen?: boolean }): CommandInfo[];
   keyOf(e: KeyboardEvent | { key?: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }): string;
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
@@ -109,6 +137,12 @@ interface S88CApi {
   lint(): string[];
 }
 
+/** what an argument is (C.about): of names what an index counts */
+interface CommandArgAbout { tip?: Lazy<string>; min?: Lazy<number>; max?: Lazy<number>; step?: number; unit?: string; choices?: Lazy<any[]>; of?: string }
+/** an argument, whole: a choice is { value, label } or a word; now is its value, for `value` */
+interface CommandArg { name: string; type: string; optional?: boolean; tip?: string; min?: number; max?: number; step?: number; unit?: string; choices?: any[]; of?: string; now?: any; def?: any }
+/** a command, whole (C.info, C.graph; docs/GRAPH.md) */
+interface CommandInfo { id: string; family: string; page: string; kind: ControlDesc['kind']; label: string; tip: string; icon?: string; keys?: string[]; /** its place in the menu tree */ menu?: string; args: CommandArg[]; /** the arguments its value and `enabled` are told for, where it must be given some */ example?: CommandArgs; writes?: string[]; needs?: string[]; asks?: 'confirm' | 'prompt'; screen?: string; value?: any; text?: string; on?: boolean; enabled?: boolean; why?: string }
 /** one control as data, for any surface (C.describe) */
 interface ControlDesc {
   id: string; args: CommandArgs; kind: 'action' | 'toggle' | 'number' | 'choice' | 'text' | 'ask';
@@ -117,6 +151,40 @@ interface ControlDesc {
   enabled: boolean; why?: string;
 }
 declare var S88C: S88CApi;
+/** the settings in words (ui/os/doc/settings.js): what each is called, its group, its choices, how it is turned and how it reads */
+interface S88SettingsApi {
+  nice(s: any): string; word(k: any): string; WORDS: Record<string, string>; LISTS: Record<string, (o?: any) => any>; OPS: Record<string, string>; OPL: Record<string, () => any>;
+  MODS: Record<string, Record<string, string>>; BY: Record<string, Record<string, string>>; kindOf(path: (string | number)[]): Record<string, string>;
+  layer(op: any): { top: string[]; own: string[]; says: Record<string, any> };
+  how(node: any, key: string, o?: { list?: any[]; owner?: any }): any; valueAt(how: any, place: number): number; placeAt(how: any, value: number): number;
+  EQSAY: Record<string, (v: number) => string>; hz(v: number): string; ms(v: number): string; db(v: number): string;
+}
+declare var S88Settings: S88SettingsApi;
+/** one thing to turn, choose, switch or press, as it stands (S88Menu.controls) */
+interface MenuControl {
+  path: string; name: string; short: string; about?: string; control: 'turned' | 'chosen' | 'switched' | 'typed' | 'pressed' | 'played' | 'steps' | 'pad' | 'drawn';
+  value?: any; text: string; min?: number; max?: number; step?: number; def?: any; unit?: string; curve?: 'cube'; mid?: boolean; choices?: string[]; values?: any[]; count?: number;
+  /** its place in the song, when it is a setting */ song?: (string | number)[]; songY?: (string | number)[]; x?: { min: number; max: number }; y?: { min: number; max: number };
+  command?: string; args?: CommandArgs; /** what must be in front for it */ front?: any; /** the argument its value goes in */ sets?: string | string[]; /** what it must still be told */ wants?: string[]; enabled: boolean; why?: string;
+}
+interface MenuRow { path: string; name: string; short: string; kind: string; list?: string; command?: string }
+interface S88MenuApi {
+  /** what is on the knobs and pads at a place: a page of it */
+  controls(path: string, o?: { knobs?: number; pads?: number; page?: number; at?: Record<string, number> }): { path: string; name: string; at: Record<string, number>; page: number; pages: number; knobs: MenuControl[]; pads: MenuControl[]; rest: string[]; menu: string[] } | null;
+  /** what is at a place, as rows: the places under it, then its own */
+  list(path?: string, at?: Record<string, number>): MenuRow[] | null;
+  /** one control by its path */
+  at(path: string, at?: Record<string, number>): MenuControl | null;
+  /** set it, by the command that does */
+  set(control: MenuControl, value?: any, o?: ExecOpts): any;
+  /** a path as the tree writes it, however it was typed */ find(path: string): string | null;
+  /** where a command is */ of(id: string): string | undefined;
+  /** where a setting is */ ofSetting(path: (string | number)[]): string | undefined;
+  /** a package's own families: { lab: 'Labs' } */ home(table: Record<string, string>): void;
+  brief(s: string, n?: number): string;
+  whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string; leaves: any[] }[]; left: string[]; reasons: Record<string, string> };
+}
+declare var S88Menu: S88MenuApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
   openStudio?(name:string,src?:string):void;

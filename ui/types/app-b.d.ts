@@ -71,6 +71,8 @@ interface S88AppApi {
     slotName(s: Song, k: number): string; selects(ds: CommandSpec[]): CommandSpec[];
     bind<X extends object = {}>(id: string, args: CommandArgs, extra?: X): CommandBinding & X; CHCOL: string[];
   }; // (vid.js)
+  /** the film of the song (film.js): whether it follows the music, a thing one place forward or back, and a scene as the song has it */
+  film: { linked(s: Song): boolean; order(shot: any, id: any, dir: number): boolean; shotAt(s: Song, i: number): any };
   /** track.eq's defaults, 0..127 each */
   EQ_DEF: ReturnType<S88Model['EQ_DEFAULTS']>; // (perform.js)
   PERF: PerfDef[]; // (perform.js)
@@ -584,6 +586,7 @@ interface S88AppApi {
   /** design.instrument's checks of a description's shape: why it cannot go on an operator, or '' */
   builtIssue(d:any):string;
   designListing(s: Song): string[];
+  /** why the last change to a rack was refused ('' it was made) */ rackError?: string;
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackLookParse(spec: unknown): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
   designBuffer(p: MicroProg | null): { text:string|null; terr:string; tline:number };
@@ -698,6 +701,8 @@ interface S88AppApi {
   msegPts(e: Env | undefined): number[][];
   /** the point picked on an envelope ({where, k}) of n points */
   msegPick(a: CommandArgs, n: number): number;
+  MSEG_SHAPES: Record<string, Partial<Env>>; // (vintage.js)
+  cubeDest(op: Partial<Operator> | null | undefined, k: number, axis: string): string; // (mod.js)
   MSEG_LOOPS: string[]; PARA_MODES: string[]; PARA_TRIGS: string[]; PLACE_RENDERS: string[];
   /** PLACE's fields: [label, min, max, default, step, tip] */
   PLACE_FIELDS: Record<string, [string, number, number, number, number, string]>;

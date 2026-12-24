@@ -40,9 +40,12 @@ Table: Commands on this page
 | [`op.keep`](#op-keep) | Saves an operator in the library as an operator sound of your own. |
 | [`op.kind`](#op-kind) | Chooses what an operator is. |
 | [`op.live`](#op-live) | Switches an operator between its voice design and the waves printed from it. |
+| [`op.model`](#op-model) | Sets what a modelled operator plays: the cores it is made of, its program and its recording. |
 | [`op.modular`](#op-modular) | Turns an operator into a modular synth: it builds one of the ready racks, prints its waves and plays the rack itself on each note. |
 | [`op.morph`](#op-morph) | Turns the AUTOMORPH of a TABLE operator on or off. |
 | [`op.partial`](#op-partial) | Sets how loud one partial of a drawn additive sound is. |
+| [`op.point`](#op-point) | Moves an operator to a point in its cube. |
+| [`op.put`](#op-put) | Puts a whole sound on one operator: a model, a cube or a recording. |
 | [`op.rackKnob`](#op-rackknob) | Turns one of the knobs that a rack gives to its operator. |
 | [`op.resynth`](#op-resynth) | Analyses the recording of an ADD operator, and keeps its partials in the song so that you can change them. |
 | [`op.rsPartial`](#op-rspartial) | Sets how loud one partial of an analysed recording is. |
@@ -793,6 +796,40 @@ song.tracks[2].patch.ops[0].live: was 1, now 0
 
 See also: [`op.modular`](cmd-op.md#op-modular).
 
+## op.model
+
+```text
+op.model k=WHOLE [set=MAP] [inst=MAP]
+```
+
+Sets what a modelled operator plays: the cores it is made of, its program and its recording.
+
+Table: Arguments of op.model
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `set` | map | No |  |  | The settings of its model to change, by name, such as `program`. The others stay. |
+| `inst` | map | No |  |  | The whole model, as the patch holds it. It is used in place of the one there is. |
+
+Needs: an operator of the kind BUILT with a model, or a whole model given in `inst`. Changes: the model of the operator.
+
+Errors: `op.model REFUSED` when the operator has no model and `inst` is not given.
+
+```spl alone
+track.select t=2
+op.put k=0 op={type: "BUILT", level: 90}
+op.model k=0 inst={parts: [{id: "dd", kind: "ddsp", set: {program: 12}}]}
+op.model k=0 set={program: 40}
+say song.tracks[2].patch.ops[0].inst.parts[0].set
+```
+
+```result
+{program: 40}
+```
+
+See also: [`op.put`](cmd-op.md#op-put), [`op.point`](cmd-op.md#op-point).
+
 ## op.modular
 
 ```text
@@ -882,6 +919,74 @@ song.tracks[2].patch.ops[0].partials[2]: was 0, now 70
 ```
 
 See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`table.harmonics`](cmd-table.md#table-harmonics), [The sound of a track](../sound.md).
+
+## op.point
+
+```text
+op.point k=WHOLE [x=NUMBER] [y=NUMBER] [z=NUMBER] [free=TRUE]
+```
+
+Moves an operator to a point in its cube. Along each axis, 0 is one end and 1 the other.
+
+Table: Arguments of op.point
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `x` | number | No | 0 to 1 |  | Where along X, 0 to 1. |
+| `y` | number | No | 0 to 1 |  | Where along Y, 0 to 1. |
+| `z` | number | No | 0 to 1 |  | Where along Z, 0 to 1. |
+| `free` | true or false | No |  |  | `true` keeps the places to a tenth. Without it, they are whole numbers. |
+
+Needs: an operator. Changes: the place of the operator in its cube.
+
+> **Note:** An axis left out stays. The three axes are 0 to 127 on a cube of waves. On a modelled operator they are its first two settings, and its damping from 0 to 100.
+
+```spl alone
+track.select t=2
+op.point k=0 x=0.5 y=0.25
+say song.tracks[2].patch.ops[0].pos
+```
+
+```result
+64
+```
+
+See also: [`op.put`](cmd-op.md#op-put), [`mod.sweep`](cmd-modulation.md#mod-sweep).
+
+## op.put
+
+```text
+op.put k=WHOLE op=MAP [fresh=TRUE] [off=LIST] [set=MAP]
+```
+
+Puts a whole sound on one operator: a model, a cube or a recording.
+
+Table: Arguments of op.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `op` | map | Yes |  |  | The operator's settings, by name, such as `type` and `level`. |
+| `fresh` | true or false | No |  |  | `true` starts from an empty operator, so nothing of the one before stays. Without it, what `op` does not say stays. |
+| `off` | list | No |  |  | The operators to turn off, by their numbers from 0. The one being put stays on. |
+| `set` | map | No |  |  | Settings of the voice around it that the operator needs, by name, such as its `name`, `algo` and `filter`. |
+
+Needs: a track that is not AUDIO. Changes: the operator of the sound, and the settings given in `set`.
+
+Errors: `op.put REFUSED` on an audio track, or when `k` is not 0 to 3.
+
+```spl alone
+track.select t=2
+op.put k=1 op={type: "TABLE", level: 80} off=[2, 3]
+say song.tracks[2].patch.ops[1].level
+```
+
+```result
+80
+```
+
+See also: [`op.model`](cmd-op.md#op-model), [`sound.put`](cmd-sound.md#sound-put).
 
 ## op.rackKnob
 

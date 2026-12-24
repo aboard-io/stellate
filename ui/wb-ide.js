@@ -327,13 +327,8 @@ function extractCallsFromText(text, selfName) {
   return calls;
 }
 
-// the commands and their arguments (ui/spl/commands.json, made by tools/spl_commands.mjs): until they are here, or in a
-// script with a host of its own, a command's name is not checked
-let commands = null, asked = false;
-const commandCheck = () => {
-  if (!asked && root.fetch) { asked = true; root.fetch('spl/commands.json').then(r => r.json()).then(j => { commands = j; }).catch(() => {}); }
-  return commands && root.S88Spl.commandCheck ? root.S88Spl.commandCheck(id => Object.hasOwn(commands, id) ? commands[id] : null, () => Object.keys(commands)) : undefined;
-};
+// the commands and their arguments, from the graph: in a script with a host of its own, a command's name is not checked
+const commandCheck = () => { const A = root.S88App; return A && A.splHost && root.S88Spl.commandCheck ? A.splHost.inspect : undefined; };
 
 function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
   const t0 = (root.performance && performance.now) ? performance.now() : Date.now();
@@ -620,7 +615,7 @@ function lookupDoc(name, symMap, lang) {
     const k = KW_DOCS[name];
     return { kind: 'KEYWORD', name, sig: k.sig, params: [], doc: k.desc, ex: k.ex, callable: false };
   }
-  const specs = (root.S88Repl && Array.isArray(root.S88Repl.CMD_SPECS)) ? root.S88Repl.CMD_SPECS : [];
+  const specs = root.S88Repl ? root.S88Repl.specs() : [];
   const cs = specs.find(s => s.cmd === name || s.cmd === bare);
   if (cs) {
     return { kind: 'CMD', name: cs.cmd, sig: cs.syntax || cs.cmd, params: [], doc: cs.desc || '', ex: cs.example || '', callable: false };

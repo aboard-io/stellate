@@ -70,6 +70,8 @@ interface Track {
   lossSends?: number[];
   auxOut?: number[];
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
+  /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
+  vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
   level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
@@ -77,8 +79,8 @@ interface Track {
   playsInto?: number;
   lang?: string; wordsFrom?: number; eq?: any; out?: number; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
 }
-interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string }
-interface Section { transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[] }
+interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
+interface Section { transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
 /** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root
  * placed at C4 (H.voicingRoot: 60 + the root's pitch class), the whole chord as it sounds; addBass (1), the root
  * doubled an octave below; pedal, a bass note held under this chord and the span - 1 chords after it */
@@ -104,8 +106,10 @@ interface SongMix {
 }
 /** a song as it comes (a file, a factory record, a song being built): what migrate fills in may be missing */
 interface SongData {
+  /** the film: its own strip of scenes, or following the music (os/app/film.js) */
+  film?: any;
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
-  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number }[]; scenes: Scene[]; sections: Section[]; curScene?: number;
+  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; meter?: { num: number; den: number } | null; scenes: Scene[]; sections: Section[]; curScene?: number;
   fx?: SongFx[]; fxOrder?: number[]; fxPin?: number; prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
   tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
@@ -302,6 +306,7 @@ interface S88EditsApi {
   freeGroup(q: Pattern, k: number): number;
   subDrops(q: Pattern, k: number, r: SubRect): number;
   resizeSub(s: Song, t: number, p: number, k: number, r: SubRect, top?: number): Op[];
+  refitSub(s: Song, t: number, p: number, k: number, r: SubRect, top?: number, how?: string): Op[];
   moveSub(s: Song, t: number, p: number, k: number, to: { s: number; lo: number }, top?: number): Op[];
   subReach(q: Pattern, k: number, want: SubRect, top?: number, move?: boolean): SubRect | null;
 }
@@ -340,6 +345,8 @@ declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
+/** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
+declare var S88Clips: Record<string, (...a: any[]) => any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;
 declare var S88SubLife: S88SubLifeApi;

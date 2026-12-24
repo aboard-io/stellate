@@ -14,7 +14,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`fx.boost`](#fx-boost) | More of this effect than its return gives, up to 24 dB: for a room louder than the part in it. |
+| [`fx.boost`](#fx-boost) | Adds more of a send effect to the mix than its return gives, up to 24 dB. |
 | [`fx.div`](#fx-div) | Sets the note length for the time or the rate of a synced effect. |
 | [`fx.feed`](#fx-feed) | Sends some of a shared effect on into the next one, so an echo can go into a reverb. |
 | [`fx.init`](#fx-init) | Takes a shared effect out of its place, which leaves it OFF. |
@@ -26,6 +26,7 @@ Table: Commands on this page
 | [`fx.type`](#fx-type) | Chooses a shared effect. |
 | [`mix.ab`](#mix-ab) | Changes between two mixes of the same song, A and B, so that you can compare them. |
 | [`mix.abForget`](#mix-abforget) | Keeps the mix that you hear and forgets the other one. |
+| [`mix.aging`](#mix-aging) | Plays a track through old gear, with inserts put in its empty places. |
 | [`mix.bits`](#mix-bits) | Sets the number of bits in the output. |
 | [`mix.bus`](#mix-bus) | Turns the bus compressor on or off. |
 | [`mix.busAtk`](#mix-busatk) | Sets how soon the bus compressor presses. |
@@ -37,31 +38,34 @@ Table: Commands on this page
 | [`mix.busThr`](#mix-busthr) | Sets the level the bus compressor starts to press at. |
 | [`mix.ceiling`](#mix-ceiling) | Sets the highest level that the limiter lets through. |
 | [`mix.comp`](#mix-comp) | Turns gain match for the glue compressor on or off. |
-| [`mix.console`](#mix-console) | Mix the song the way a kind of record is mixed. |
-| [`mix.consoleAmount`](#mix-consoleamount) | How far the song goes to its console: 0 as it was, 100 all the way. |
-| [`mix.consoleOff`](#mix-consoleoff) | Take the console off. What you changed since stays, and so do the microphones and the master you chose. |
+| [`mix.console`](#mix-console) | Mixes the song the way a kind of record is mixed: the level, place, tone and effects of each track, and the microphones. |
+| [`mix.consoleAmount`](#mix-consoleamount) | Sets how far the song goes to its console: 0 as it was, 100 all the way. |
+| [`mix.consoleOff`](#mix-consoleoff) | Takes the console off. |
 | [`mix.dither`](#mix-dither) | Turns dither on or off. |
 | [`mix.eq`](#mix-eq) | Sets one band of the EQ on the master strip. |
 | [`mix.eqOn`](#mix-eqon) | Turns the EQ on the master strip on or off. |
-| [`mix.era`](#mix-era) | Finish the song the way records of a time were finished. OFF leaves it to the console. |
+| [`mix.era`](#mix-era) | Finishes the song the way records of a time were finished: its width, glue, tape, EQ and loudness. |
 | [`mix.flat`](#mix-flat) | Puts every track back to a level of 80, in the centre, with no sends. |
-| [`mix.forget`](#mix-forget) | Forget everything learnt from your mixes. |
+| [`mix.forget`](#mix-forget) | Forgets everything learnt from your mixes. |
 | [`mix.gain`](#mix-gain) | Sets the gain of the whole mix on the master strip. |
 | [`mix.glue`](#mix-glue) | Sets how hard the compressor on the master strip works. |
-| [`mix.learn`](#mix-learn) | Remember what you changed after the console, for the next song. It stays on this machine. |
+| [`mix.learn`](#mix-learn) | Remembers what you changed after the console, for the next song. |
 | [`mix.limiter`](#mix-limiter) | Turns the limiter on the master strip on or off. |
-| [`mix.listen`](#mix-listen) | Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed. |
+| [`mix.listen`](#mix-listen) | Lets you hear the song as it would sound somewhere else, such as on a phone or in a car. |
 | [`mix.mono`](#mix-mono) | Plays the mix in mono, to check how it sounds on one speaker, or goes back to stereo. |
 | [`mix.monoBass`](#mix-monobass) | Turns mono bass on or off. |
 | [`mix.monoHz`](#mix-monohz) | Sets the frequency below which the mix is mono. |
 | [`mix.path`](#mix-path) | Moves the selected track across the stage in each pass of its pattern. |
 | [`mix.pdc`](#mix-pdc) | Turns delay compensation on or off. |
+| [`mix.reset`](#mix-reset) | Puts every setting of the master back as it came: the EQ flat and the level 85. |
 | [`mix.smart`](#mix-smart) | Sets the level, EQ and dynamics of every track from its notes and its job in the song. |
 | [`mix.smartClose`](#mix-smartclose) | Closes the window that `mix.smart` opens, and keeps the new mix. |
 | [`mix.smartUndo`](#mix-smartundo) | Puts back the mix from before `mix.smart`. |
+| [`mix.summing`](#mix-summing) | Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little colour. |
+| [`mix.summingDrive`](#mix-summingdrive) | Sets how hard the tracks drive the desk they are added together in. |
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the master strip adds. |
 | [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
-| [`mix.width`](#mix-width) | How wide the whole mix is: 0 is mono, 100 as it came. |
+| [`mix.width`](#mix-width) | Sets how wide the whole mix is. |
 
 ## fx.boost
 
@@ -69,16 +73,27 @@ Table: Commands on this page
 fx.boost k=WHOLE value=NUMBER
 ```
 
-More of this effect than its return gives, up to 24 dB: for a room louder than the part in it.
+Adds more of a send effect to the mix than its return gives, up to 24 dB. Use it for a room that has to be louder than the part in it.
 
 Table: Arguments of fx.boost
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | number | Yes | 0 to 24 |  |  |
+| `value` | number | Yes | 0 to 24 |  | The boost in dB. 0 is none. |
 
-See also: [`fx.div`](cmd-mix.md#fx-div), [`fx.feed`](cmd-mix.md#fx-feed).
+Changes: the field `boost` of the effect.
+
+```spl alone
+fx.boost k=2 value=6
+say song.fx[2].boost
+```
+
+```result
+6
+```
+
+See also: [`fx.ret`](cmd-mix.md#fx-ret), [`fx.type`](cmd-mix.md#fx-type).
 
 ## fx.div
 
@@ -298,7 +313,7 @@ See also: [`fx.div`](cmd-mix.md#fx-div), [`song.bpm`](cmd-song.md#song-bpm).
 ## fx.type
 
 ```text
-fx.type k=WHOLE value=WHOLE
+fx.type k=WHOLE value=WHOLE|TEXT
 ```
 
 Chooses a shared effect. The return level, FEED and most settings keep their numbers, which can mean something else in the new effect. Set them again with `fx.param`.
@@ -308,7 +323,7 @@ Table: Arguments of fx.type
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
-| `value` | whole number | Yes |  |  | The effect, by name or by its place in the list, counted from 0. |
+| `value` | whole number or string | Yes |  |  | The effect, by name or by its place in the list, counted from 0. |
 
 ```spl alone
 track.send t=2 k=2 value=40
@@ -369,6 +384,36 @@ mix.abForget
 The song does not change.
 
 See also: [`mix.ab`](cmd-mix.md#mix-ab).
+
+## mix.aging
+
+```text
+mix.aging id=TEXT [t=WHOLE]
+```
+
+Plays a track through old gear, with inserts put in its empty places. Without a track, the first send effect becomes a room or a tape echo.
+
+Table: Arguments of mix.aging
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes | tape, film, disc, digital, machines, motion, room |  | The kind of gear: `"tape"`, `"film"`, `"disc"`, `"digital"`, `"machines"`, `"motion"` or `"room"`. With no track, `"room"` makes a room, and any other makes a tape echo. |
+| `t` | whole number | No |  |  | The track. Without it, the first send effect is changed. |
+
+Needs: a track with a free insert, when `t` is given. Changes: the inserts of the track, or the first send effect.
+
+Errors: `mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.
+
+```spl alone
+mix.aging id="tape" t=2
+say song.tracks[2].inserts[0].type
+```
+
+```result
+DRIVE
+```
+
+See also: [`insert.add`](cmd-insert.md#insert-add), [`fx.type`](cmd-mix.md#fx-type).
 
 ## mix.bits
 
@@ -637,15 +682,28 @@ See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).
 mix.console value=TEXT
 ```
 
-Mix the song the way a kind of record is mixed.
+Mixes the song the way a kind of record is mixed: the level, place, tone and effects of each track, and the microphones. The mix comes from what is under the console, so it can be taken off again.
 
 Table: Arguments of mix.console
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name of the console, such as `"Dry layers"`, `"Close jazz"`, `"Dub desk"` or `"Concert hall"`. |
 
-See also: [`mix.ceiling`](cmd-mix.md#mix-ceiling), [`mix.comp`](cmd-mix.md#mix-comp), [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.consoleOff`](cmd-mix.md#mix-consoleoff).
+Changes: the levels, places, effects and microphones of the tracks, and the field `console` of the song.
+
+Errors: `mix.console REFUSED` when no console has that name.
+
+```spl alone
+mix.console value="Dry layers"
+say song.console
+```
+
+```result
+{name: "Dry layers", amount: 100}
+```
+
+See also: [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.consoleOff`](cmd-mix.md#mix-consoleoff), [`mix.era`](cmd-mix.md#mix-era).
 
 ## mix.consoleAmount
 
@@ -653,15 +711,29 @@ See also: [`mix.ceiling`](cmd-mix.md#mix-ceiling), [`mix.comp`](cmd-mix.md#mix-c
 mix.consoleAmount value=NUMBER
 ```
 
-How far the song goes to its console: 0 as it was, 100 all the way.
+Sets how far the song goes to its console: 0 as it was, 100 all the way.
 
 Table: Arguments of mix.consoleAmount
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 1 to 100 |  | How far, in percent. A value under 1 is 1. |
 
-See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.console`](cmd-mix.md#mix-console), [`mix.consoleOff`](cmd-mix.md#mix-consoleoff), [`mix.dither`](cmd-mix.md#mix-dither).
+Needs: a console that is chosen. Changes: the song, as the console mixes it, and the field `console` of the song.
+
+Errors: `mix.consoleAmount REFUSED` when no console is chosen.
+
+```spl alone
+mix.console value="Dry layers"
+mix.consoleAmount value=50
+say song.console
+```
+
+```result
+{name: "Dry layers", amount: 50}
+```
+
+See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.consoleOff`](cmd-mix.md#mix-consoleoff).
 
 ## mix.consoleOff
 
@@ -669,9 +741,23 @@ See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.console`](cmd-mix.md#mix-cons
 mix.consoleOff
 ```
 
-Take the console off. What you changed since stays, and so do the microphones and the master you chose.
+Takes the console off. What you changed since stays, and so do the microphones and the master you chose.
 
-See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.dither`](cmd-mix.md#mix-dither), [`mix.eq`](cmd-mix.md#mix-eq).
+Needs: a console that is chosen. Changes: the song, as it was under the console.
+
+Errors: `mix.consoleOff REFUSED` when the song has no console.
+
+```spl alone
+mix.console value="Dry layers"
+mix.consoleOff
+say song.console
+```
+
+```result
+none
+```
+
+See also: [`mix.console`](cmd-mix.md#mix-console).
 
 ## mix.dither
 
@@ -743,15 +829,31 @@ See also: [`mix.eq`](cmd-mix.md#mix-eq), [`track.eqOn`](cmd-track.md#track-eqon)
 mix.era value=TEXT
 ```
 
-Finish the song the way records of a time were finished. OFF leaves it to the console.
+Finishes the song the way records of a time were finished: its width, glue, tape, EQ and loudness.
 
 Table: Arguments of mix.era
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name of the master: `"Shellac, 1930s"`, `"Single, 1965"`, `"LP, 1975"`, `"CD, 1985"`, `"CD, 2007"`, `"Streaming"` or `"Cassette"`. `"OFF"` leaves it to the console. |
 
-See also: [`mix.eq`](cmd-mix.md#mix-eq), [`mix.eqOn`](cmd-mix.md#mix-eqon), [`mix.flat`](cmd-mix.md#mix-flat), [`mix.forget`](cmd-mix.md#mix-forget).
+Changes: the master strip.
+
+Errors: `mix.era REFUSED` when no master has that name.
+
+```spl alone
+mix.era value="CD, 1985"
+```
+
+```result
+song.mix.monoHz: was 120, now 80
+song.mix.width: was 100, now 110
+song.mix.glue: was 0, now 10
+song.mix.eq: added a map
+and 2 more changes
+```
+
+See also: [`mix.console`](cmd-mix.md#mix-console), [`mix.reset`](cmd-mix.md#mix-reset).
 
 ## mix.flat
 
@@ -780,9 +882,15 @@ See also: [`mix.smart`](cmd-mix.md#mix-smart), [`track.level`](cmd-track.md#trac
 mix.forget
 ```
 
-Forget everything learnt from your mixes.
+Forgets everything learnt from your mixes.
 
-See also: [`mix.era`](cmd-mix.md#mix-era), [`mix.flat`](cmd-mix.md#mix-flat), [`mix.gain`](cmd-mix.md#mix-gain), [`mix.glue`](cmd-mix.md#mix-glue).
+Needs: something learnt by `mix.learn`. Changes: what the machine keeps of your mixes, not the song.
+
+Errors: `mix.forget REFUSED` when nothing has been learnt.
+
+This command has no example here. What is learnt is kept in the storage of the machine, and a script on its own has none to forget.
+
+See also: [`mix.learn`](cmd-mix.md#mix-learn).
 
 ## mix.gain
 
@@ -838,9 +946,15 @@ See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limi
 mix.learn
 ```
 
-Remember what you changed after the console, for the next song. It stays on this machine.
+Remembers what you changed after the console, for the next song. It stays on this machine.
 
-See also: [`mix.gain`](cmd-mix.md#mix-gain), [`mix.glue`](cmd-mix.md#mix-glue), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mix.listen`](cmd-mix.md#mix-listen).
+Needs: a console that is chosen, and levels changed after it. Changes: what the machine keeps of your mixes, not the song.
+
+Errors: `mix.learn REFUSED` until a console is chosen and some levels are changed.
+
+This command has no example here. What is learnt is kept in the storage of the machine, and a script on its own has none.
+
+See also: [`mix.forget`](cmd-mix.md#mix-forget), [`mix.console`](cmd-mix.md#mix-console).
 
 ## mix.limiter
 
@@ -866,15 +980,25 @@ See also: [`mix.ceiling`](cmd-mix.md#mix-ceiling), [`mix.glue`](cmd-mix.md#mix-g
 mix.listen value=TEXT
 ```
 
-Hear the song as it would sound somewhere else. OFF is your own speakers. What you export is not changed.
+Lets you hear the song as it would sound somewhere else, such as on a phone or in a car. What you export is not changed.
 
 Table: Arguments of mix.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name of the place: `"Phone"`, `"AM radio"`, `"Small speaker"`, `"Car"` or `"Club"`. `"OFF"` is your own speakers. |
 
-See also: [`mix.learn`](cmd-mix.md#mix-learn), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mix.mono`](cmd-mix.md#mix-mono), [`mix.monoBass`](cmd-mix.md#mix-monobass).
+Changes: what is heard, not the song.
+
+Errors: `mix.listen REFUSED` when nothing to listen on has that name.
+
+```spl alone
+mix.listen value="Phone"
+```
+
+The song does not change.
+
+See also: [`mix.mono`](cmd-mix.md#mix-mono), [`mix.era`](cmd-mix.md#mix-era).
 
 ## mix.mono
 
@@ -981,13 +1105,42 @@ The song does not change.
 
 See also: [`insert.add`](cmd-insert.md#insert-add).
 
+## mix.reset
+
+```text
+mix.reset
+```
+
+Puts every setting of the master back as it came: the EQ flat and the level 85.
+
+Changes: the master strip.
+
+```spl alone
+mix.width value=150
+mix.reset
+say song.mix.width
+```
+
+```result
+100
+```
+
+See also: [`mix.flat`](cmd-mix.md#mix-flat).
+
 ## mix.smart
 
 ```text
-mix.smart
+mix.smart [eq=TRUE] [inserts=TRUE]
 ```
 
 Sets the level, EQ and dynamics of every track from its notes and its job in the song.
+
+Table: Arguments of mix.smart
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `eq` | true or false | No |  |  | `true` sets only the EQ of each track from what it plays, and leaves the levels and the inserts. |
+| `inserts` | true or false | No |  |  | `false` leaves the inserts as they are. Without it, SMART MIX may choose them. |
 
 > **Note:** A window shows what changed. `mix.smartUndo` puts the old mix back, and `mix.smartClose` keeps the new one.
 
@@ -1044,6 +1197,54 @@ song.mix.gain: was 3.5, now 0
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`mix.smartClose`](cmd-mix.md#mix-smartclose).
+
+## mix.summing
+
+```text
+mix.summing
+```
+
+Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little colour.
+
+Changes: the field `mix.consoleOn`; used again, it turns it back.
+
+```spl alone
+mix.summing
+say song.mix.consoleOn
+```
+
+```result
+0
+```
+
+See also: [`mix.summingDrive`](cmd-mix.md#mix-summingdrive).
+
+## mix.summingDrive
+
+```text
+mix.summingDrive value=NUMBER
+```
+
+Sets how hard the tracks drive the desk they are added together in.
+
+Table: Arguments of mix.summingDrive
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 0 | The drive, in percent. |
+
+Changes: the field `mix.consoleDrive`.
+
+```spl alone
+mix.summingDrive value=60
+say song.mix.consoleDrive
+```
+
+```result
+60
+```
+
+See also: [`mix.summing`](cmd-mix.md#mix-summing).
 
 ## mix.tape
 
@@ -1102,15 +1303,26 @@ See also: [`mix.path`](cmd-mix.md#mix-path), [`place.orbit`](cmd-arrange.md#plac
 mix.width value=NUMBER
 ```
 
-How wide the whole mix is: 0 is mono, 100 as it came.
+Sets how wide the whole mix is.
 
 Table: Arguments of mix.width
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 200 | 100 |  |
+| `value` | number | Yes | 0 to 200 | 100 | The width, in percent. 0 is mono, 100 is as the mix came, and 200 is twice as wide. |
 
-See also: [`mix.tape`](cmd-mix.md#mix-tape), [`mix.wander`](cmd-mix.md#mix-wander).
+Changes: the field `mix.width`.
+
+```spl alone
+mix.width value=120
+say song.mix.width
+```
+
+```result
+120
+```
+
+See also: [`mix.mono`](cmd-mix.md#mix-mono), [`mix.monoBass`](cmd-mix.md#mix-monobass).
 
 ## Related topics
 

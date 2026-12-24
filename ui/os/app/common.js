@@ -123,6 +123,7 @@ A.sectionOfScene = i => { const s = M.song, id = (s.scenes[i] || {}).id, at = U.
 A.transport = ev => {
   if (typeof ev === 'object' && (ev.type === 'LAUNCH_PATTERN' || ev.type === 'LAUNCH_SCENE')) delete U.roll.editCell;
   if (ev && typeof ev === 'object' && ev.type === 'LAUNCH_SCENE' && ev.k == null) ev = Object.assign({}, ev, { k: A.sectionOfScene(ev.i) });
+  A.followEngine(); // (what plays may have been started or stopped by something else: a host, a page of its own)
   const r = X.next(A.chart(), ev); U.transport = r.state;
   const locate = (/** @type {number | { bar: number, preview?: SplTransition['steps'] }} */ x) => { if (M.flush) M.flush(); if (M.call) M.call('locate', x); };
   const curScene = (/** @type {number} */ i) => { if (M.song.curScene !== i && M.song.scenes[i]) Doc.dispatch([O.set(['curScene'], i)], { label: 'SCENE' }); };
@@ -192,9 +193,11 @@ A.chordNotes = sym => {
 };
 // ======================================================================= tracks: 1 to 16, as composed edits
 A.maxTracks = () => M.MAX_TRACKS || 16;
-A.addTrack = (o) => {
+// (apart: it plays in no scene yet)
+A.addTrack = (o, how) => {
   const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say(A.maxTracks() + ' tracks is the most');
-  if (Doc.dispatch(E.addTrack(s, o), { label: 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); Host.say('Added ' + A.tr().name); }
+  const ops = E.addTrack(s, o).map(x => (how?.apart && x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x));
+  if (Doc.dispatch(ops, { label: how?.label || 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); Host.say('Added ' + A.tr().name); }
 };
 A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say(A.maxTracks() + ' tracks is the most'); };
 A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };

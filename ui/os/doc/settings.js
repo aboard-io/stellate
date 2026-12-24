@@ -1,0 +1,72 @@
+// STELLATE 88 song kernel: THE SETTINGS IN WORDS. The schema (schema.js) says every setting's range; this says what each is called,
+// which group it is in and in what order it matters there, what its choices are called, how it is turned and how its value reads.
+// The DAW page (ui/daw-settings.js), the menu tree (ui/os/core/menu.js) and through it the REPL read this one list. Pure, no drawing.
+// Defines window.S88Settings.
+(function () {
+'use strict';
+/** @typedef {any} Any */
+const M = /** @type {Any} */ (window.S88);
+/** a name in capitals as it is read: only the first letter, and what is a sign (EQ, LFO, 16) as it was */
+const KEEP = /^(FM|EQ|LFO|VHS|BBD|FIR|II|III|IV|VI|AM|PM|DJ|TV|[A-Z]?\d.*|[^a-z]{0,3}\d[^a-z]{0,3})$/;
+const nice = (/** @type {Any} */ s) => { s = String(s || ''); if (s !== s.toUpperCase()) return s; return s.split(' ').map((/** @type {string} */ w, /** @type {number} */ i) => KEEP.test(w) ? w : i ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase()).join(' '); };
+/** what a setting is called, where its name in the schema is not the word for it @type {Record<string, string>} */
+const WORDS = { bpm: 'Tempo', swingDiv: 'Swing on', len: 'Length', cur: 'Chosen', curScene: 'Chosen', inst: 'Instrument', rs: 'Resynthesis', pron: 'Said as', mid2: 'Upper', mid2F: 'Upper at', mid2Q: 'Its focus', top: 'High cut', bus: 'On', busThr: 'Threshold', busRatio: 'Ratio', busAtk: 'Attack', busRel: 'Release', busMake: 'Make up', busMix: 'Amount', busHp: 'Bass ignored', materialMode: 'Material', glideMode: 'Glides', sus: 'Held point', ls: 'Loop from', le: 'Loop to', loop: 'Goes round', inv: 'Flipped', algo: 'Joined as', keep: 'Charge kept', priority: 'Which key wins', again: 'Starts again', voices: 'Voices', panMode: 'Spread', choke: 'Cuts off', player: 'Player', handling: 'Contact', board: 'Body', sympathy: 'Open strings', hammerNoise: 'Hammer', micPair: 'Microphones', micLX: 'Left, across', micLY: 'Left, along', micRX: 'Right, across', micRY: 'Right, along', micHeight: 'Height', micPattern: 'Pickup shape', bits: 'Bits', rate: 'Rate', law: 'Word', rackCube: 'Rack cube', vib: 'Vibrato', midiCh: 'MIDI in', midiPort: 'MIDI port', midiOutCh: 'MIDI out', midiLocal: 'Plays here', follow: 'Follows chords', human: 'Loose', clock: 'Clock', monoBass: 'Bass in the middle', monoHz: 'Middle below', comp: 'Compressor', consoleOn: 'Desk on', consoleDrive: 'Desk drive', dither: 'Dither', cut: 'Bright', res: 'Edge', fenv: 'Sweep', keytrack: 'Follow keys', menv: 'Sweep shape', fshape: 'Filter shape', gain: 'Trim', a: 'Attack', d: 'Decay', s: 'Hold', r: 'Release', pos: 'X', posY: 'Y', posZ: 'Z', pw: 'Pulse width', fb: 'Feedback', vel: 'Touch', env: 'Shape', pan: 'Place', dens: 'Density', hz: 'Pitch in Hz', slop: 'Drift', width: 'Width', div: 'In time', retrig: 'Starts with the note', uni: 'One way', cons: 'Consonants', fine: 'Fine tune', ratio: 'Pitch ratio', ret: 'Level', feed: 'Into the next', eq: 'Tone', lowF: 'Low, where', midF: 'Middle, where', midQ: 'Middle, how wide', highF: 'High, where', low: 'Low', mid: 'Middle', high: 'High', keyHp: 'Key without lows', dst: 'Moves', src: 'From', via: 'Scaled by', amt: 'Amount' };
+const word = (/** @type {Any} */ k) => WORDS[k] || nice(String(k).replace(/([a-z])([A-Z0-9])/g, '$1 $2').toUpperCase());
+/** what the choices of a numbered one are called, by its name, or by its thing's and its name @type {Record<string, (o?: Any) => Any>} */
+const LISTS = { filter: () => M.FILTERS, src: () => M.MOD_SRCS, via: () => M.MOD_SRCS, wave: (/** @type {Any} */ op) => op && op.type === 'OSC' ? M.WAVES : op && M.KINDS[op.type] ? M.KINDS[op.type].models : null, 'lfo.shape': () => M.LFO_SHAPES, 'lfo.div': () => M.LFO_DIVS, voiceType: () => M.VOICE_TYPES, glideMode: () => ['Always', 'When joined', 'Slides only'], algo: () => M.ALGOS.map((/** @type {Any} */ a) => a.name), priority: () => ['Last key', 'Lowest key', 'Highest key'], panMode: () => M.PANMODES, law: () => M.DAC_LAWS };
+/** the groups of a thing's settings, and in each the settings, what matters most first @type {Record<string, Record<string, string>>} */
+const MODS = {
+  patch: { Sound: 'name algo note', Notes: 'voices priority again choke', Glide: 'glide glideMode keep', Filter: 'cut res fenv filter fshape keytrack rack rackCube', Drive: 'drive grit', 'Old converters': 'crush bits rate law', Wear: 'age slop', Level: 'level gain accent', Width: 'width panMode', Microphones: 'micPair micHeight micPattern', 'Where they stand': 'micLX micLY micRX micRY', 'Player and body': 'player handling board sympathy hammerNoise materialMode' },
+  track: { Name: 'name lyric', Level: 'level pan width decay mute solo sends', Timing: 'div groove human shuffle clock follow', MIDI: 'midiCh midiPort midiOutCh midiLocal' },
+  op: { Kind: 'type wave', Level: 'level vel pan', Pitch: 'ratio fine fixed hz keytrack bend pmod', Copies: 'unison detune chorus', 'Joined to': 'sync ring out', Singers: 'voiceType choir harmony singCoarse singFine', 'How together': 'scatter spread blend stage', Mouth: 'vowel open tongue nasal len shape', Model: 'engine glottis vsq', Throat: 'rd effort singRing growl fry', Vibrato: 'vibRate vibDelay vibReg', Breath: 'breath inhale whistle wharm', Words: 'cons diction', Phrasing: 'style scoop overshoot legato just', 'Which recording': 'sample rrMode slice start rev', 'Its pitch': 'root coarse', Playback: 'interp codec xfade', Waves: 'table live rule drive', 'Goes round': 'wrapX wrapY wrapZ' },
+  lfo: { Wave: 'shape table pos posY posZ x y z', Speed: 'rate div phase', Starts: 'delay retrig', Amount: 'depth uni glide' },
+  env: { Shape: 'a d s r', Loop: 'sus ls le loop inv' }, eq: { Low: 'low lowF cut', Middle: 'mid midF midQ', Upper: 'mid2 mid2F mid2Q', High: 'high highF top' } };
+const BY = Object.fromEntries(Object.entries(MODS).map(([k, m]) => [k, Object.fromEntries(Object.entries(m).flatMap(([n, l]) => l.split(' ').map(q => [q, n])))]));
+/** which of these a setting's path is in */
+const kindOf = (/** @type {(string | number)[]} */ p) => { const k = String([...p].reverse().find(q => typeof q === 'string')); return BY[k === 'menv' ? 'env' : k === 'ops' ? 'op' : k === 'kit' ? 'patch' : k === 'tracks' ? 'track' : k] || {}; };
+// ======================================================================= a layer: only what its kind uses, by the names it has there
+const VOICES = 'voiceType choir harmony vowel cons breath engine glottis len rd effort singRing open tongue nasal growl fry vibRate vibDelay style vibReg scoop overshoot diction legato just scatter spread blend stage inhale whistle wharm shape vsq singCoarse singFine'.split(' '), SAMPLES = 'sample rrMode slice start rev root coarse interp codec xfade'.split(' '), CUBES = 'table pos posY posZ morph live drive rule wrapX wrapY wrapZ originX originY originZ'.split(' '), WAVES = 'pw sub dens fb pos posY posZ damp snap'.split(' '), ALL = 'type wave level ratio fine fixed hz pan vel unison detune chorus keytrack bend pmod sync ring out'.split(' ');
+/** @type {Record<string, string>} */
+const OPS = { voiceType: 'Singer', choir: 'Singers', harmony: 'They sing', vowel: 'Vowel', breath: 'Breath', engine: 'Voice model', glottis: 'Throat pulse', len: 'Throat length', rd: 'Press', effort: 'Effort', singRing: 'Ring', open: 'Mouth open', tongue: 'Tongue', nasal: 'Nose', fry: 'Creak', vibRate: 'Vibrato speed', vibDelay: 'Vibrato waits', vibReg: 'Vibrato evenness', just: 'Pure tuning', scatter: 'Timing apart', spread: 'Tuning apart', stage: 'Room', inhale: 'Breaths in', wharm: 'Whisper harmonics', vsq: 'Voice squeeze', singCoarse: 'Move the singers', singFine: 'Tune the singers', rrMode: 'Which take', slice: 'Slice', start: 'Start at', rev: 'Backwards', root: 'Home key', coarse: 'Steps', interp: 'Smoothing', codec: 'Stored as', xfade: 'Loop blend', table: 'Wave set', live: 'Live voice', drive: 'Moved by path', rule: 'Between waves', wrapX: 'X wraps', wrapY: 'Y wraps', wrapZ: 'Z wraps', originX: 'X moved by', originY: 'Y moved by', originZ: 'Z moved by', dens: 'Density', damp: 'Damping', snap: 'Snap', sub: 'Sub octave', type: 'Kind', wave: 'Model', fixed: 'One pitch', unison: 'Copies', detune: 'Copies apart', chorus: 'Chorus', bend: 'Bend', pmod: 'Pitch bends', sync: 'Sync to', ring: 'Ring with', out: 'Goes to', keytrack: 'Follow keys', partials: 'Partials' };
+/** @type {[string[], Record<string, () => Any>]} */
+const [LAYERS, OPL] = (() => { const LAYERS = ['None', 'Layer 1', 'Layer 2', 'Layer 3', 'Layer 4'], OPL = { rrMode: () => M.RRMODES, interp: () => ['None', 'Linear', 'Cubic', 'Gauss'], codec: () => ['None', 'Block 4', 'ADPCM 4', 'Mu-law 8', 'Linear 8'], rule: () => ['Blended', 'Stepped'], drive: () => ['None', 'Path 1', 'Path 2', 'Path 3', 'Path 4'], sync: () => LAYERS, ring: () => LAYERS, harmony: () => M.HARMONY, glottis: () => ['Pulse', 'Wave'], engine: () => ['Resonator', 'Tube', 'Formant', 'Cube', 'Learned', 'Sung'], style: () => ['Classical', 'Pop', 'Intimate', 'Belt', 'Soul', 'Rock', 'Tuned', 'Country', 'Flat', 'Spoken'], ratio: () => M.RATIOS.map(r => 'x ' + r), voiceType: () => M.VOICE_TYPES, out: () => ['The track', 'Sub 1', 'Sub 2', 'Sub 3', 'Sub 4'] }; return [LAYERS, OPL]; })();
+/** a layer's settings: top (what every kind has), own (its kind's), and says: what each is called there, what it does, its choices */
+function layer(/** @type {Any} */ op) {
+  const F = (M.KINDS[op.type] || {}).fields, says = /** @type {Record<string, Any>} */ ({}); if (F) for (const f of F) if (!says[f[0]] && (!f[3] || Math.floor(f[3] / 2 ** (op.wave || 0)) % 2)) says[f[0]] = { label: nice(f[1]), about: f[2] };
+  const own = F ? Object.keys(says) : op.type === 'VOICE' ? VOICES : op.type === 'SAMPLE' ? SAMPLES : op.type === 'TABLE' ? CUBES : WAVES;
+  const top = ALL.filter(k => !own.includes(k) && !(k === 'wave' && ['TABLE', 'SAMPLE', 'VOICE'].includes(op.type)) && !(k === 'hz' && !op.fixed));
+  return { top, own, says: Object.fromEntries([...top, ...own].map(k => [k, { label: OPS[k], owner: op, list: OPL[k] && OPL[k](), ...(own.includes(k) ? says[k] : {}) }])) };
+}
+// ======================================================================= how one is turned, and how it reads
+/** what a number counts, where its range does not say @type {Record<string, string>} */
+const UNITS = { gain: 'dB', ceiling: 'dB', busThr: 'dB', busMake: 'dB', boost: 'dB', busAtk: 'ms', busRel: 'ms', xfade: 'ms', monoHz: 'Hz', busHp: 'Hz', bpm: 'bpm', fine: 'cents', singFine: 'cents', coarse: 'st', singCoarse: 'st', phase: '\u00b0', az: '\u00b0', el: '\u00b0', dist: 'm', rot: '\u00b0' };
+const hz = (/** @type {number} */ v) => v < 1000 ? Math.round(v) + ' Hz' : (v / 1000).toFixed(1) + ' kHz', ms = (/** @type {number} */ v) => v < 1000 ? Math.round(v) + ' ms' : (v / 1000).toFixed(1) + ' s';
+/** a tone's setting, 0 to 127, as it sounds @type {Record<string, (v: number) => string>} */
+const EQSAY = { lowF: v => hz(M.eqLowHz(v)), midF: v => hz(M.eqMidHz(v)), mid2F: v => hz(M.eqMidHz(v)), highF: v => hz(M.eqHighHz(v)), midQ: v => M.eqQ(v).toFixed(1), mid2Q: v => M.eqQ(v).toFixed(1), cut: v => v < 1 ? 'Off' : hz(M.eqLowHz(v)), top: v => v < 1 ? 'Off' : hz(M.eqTopHz(v)) };
+const db = (/** @type {number} */ v) => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+/** a row of steps, and what a hand draws: no knob's @type {Set<string>} */
+const ROWS = new Set(['steps', 'vals', 'padSteps', 'padMute', 'padSolo', 'v', 'partials', 'inputSteps']);
+/** how a setting is turned: control 'turned' (min to max by step, on a curve, in a unit), 'chosen' (choices), 'switched', 'typed',
+ *  'steps' (a row of them) or 'drawn' (a table, a picture: no knob's), and text(v), how a value reads. s: its node in the schema, k: its
+ *  name; o.list its choices, o.owner the thing it is of */
+function how(/** @type {Any} */ s, /** @type {string} */ k, /** @type {Any} */ o = {}) {
+  const t = s.t, num = t === 'int' || t === 'num', read = o.list || (LISTS[k] && LISTS[k](o.owner)), named = (/** @type {Any} */ x) => nice(x) || 'None';
+  if (read && num) { const choices = read.slice(0, s.max + 1).map(named); return { control: 'chosen', def: s.def, choices, text: (/** @type {Any} */ v) => choices[v] ?? String(v) }; }
+  if (t === 'enum') { const words = typeof s.list[0] === 'string'; return { control: 'chosen', def: s.def, values: s.list, choices: s.list.map((/** @type {Any} */ x) => words ? named(x) : String(x)), text: (/** @type {Any} */ v) => words ? named(v) : String(v) }; }
+  if (s.bool || (t === 'int' && s.min === 0 && s.max === 1)) return { control: 'switched', def: s.def ?? 0, text: (/** @type {Any} */ v) => v ? 'On' : 'Off' };
+  if (num && ROWS.has(k) && s.max === 65535) return { control: 'steps', def: s.def, bits: true, count: 16, text: () => '' }; // (sixteen steps, a bit each)
+  if (num) {
+    const lo = s.min, hi = s.max, big = hi > 2000 && lo >= 0 && t === 'num', wide = hi - lo, step = big || t === 'int' ? 1 : wide <= 2 ? 0.01 : wide <= 20 ? 0.1 : 1, unit = big ? k === 'hz' ? 'Hz' : 'ms' : UNITS[k];
+    const text = (/** @type {number} */ v) => big ? k === 'hz' ? Math.round(v) + ' Hz' : ms(v) : (lo < 0 && v > 0 && unit ? '+' : '') + (step < 1 ? v.toFixed(step < 0.1 ? 2 : 1) : Math.round(v)) + (unit ? (unit === '%' ? '' : ' ') + unit : '');
+    return { control: 'turned', min: lo, max: hi, def: s.def, step, curve: big ? 'cube' : undefined, mid: (lo < 0 && hi > 0) || undefined, unit, text }; // (cube: a time or a pitch, finer at the bottom)
+  }
+  if (t === 'str') return { control: 'typed', def: s.def, max: s.max, text: (/** @type {Any} */ v) => String(v ?? '') };
+  if (t === 'arr' && s.item && (s.item.t === 'num' || s.item.t === 'int') && ROWS.has(k)) return { control: 'steps', min: s.item.min, max: s.item.max, count: s.max, text: () => '' };
+  return { control: 'drawn', text: () => '' };
+}
+/** along its curve: a place from 0 to 1 to a value, and back @type {(d: Any, u: number) => number} */
+const valueAt = (d, u) => { const v = d.curve === 'cube' ? u ** 3 * d.max : d.min + u * (d.max - d.min); return Math.max(d.min, Math.min(d.max, +(Math.round(v / d.step) * d.step).toFixed(4))); };
+/** @type {(d: Any, v: number) => number} */
+const placeAt = (d, v) => d.curve === 'cube' ? Math.cbrt(v / d.max) : (v - d.min) / ((d.max - d.min) || 1);
+window.S88Settings = { how, valueAt, placeAt, nice, word, WORDS, LISTS, OPS, OPL, MODS, BY, kindOf, layer, EQSAY, hz, ms, db };
+})();

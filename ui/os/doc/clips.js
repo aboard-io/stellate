@@ -58,7 +58,7 @@ function trimEnd(c, s, T, C) {
   return tidy({ ...c, len: v, from: c.rev ? g.from - d : g.from, fadeIn: Math.min(c.fadeIn || 0, v), fadeOut: Math.min(c.fadeOut || 0, v) });
 }
 /** what it plays moved under it by so many frames */
-function slip(c, frames, T, C) { const g = geo(c, T, C), from = clamp(Math.round(g.from + frames), 0, g.all - g.len); return keep(c, tidy({ ...c, from, len: g.len }), T, C); }
+function slip(c, frames, T, C) { const g = geo(c, T, C), from = clamp(Math.round(g.from + frames), 0, g.all - g.len); return keep(c, tidy({ ...c, from, len: g.len })); }
 // (warped, a slip changes how long the same frames last: the clip keeps its place)
 const keep = (was, c) => ({ ...c, at: was.at });
 const move = (c, s) => ({ ...c, at: Math.max(0, s) });
@@ -192,4 +192,4 @@ function readWav(buf) {
 }
 const api = { clock, geo, split, trimStart, trimEnd, slip, move, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, flatten, readWav, tidy };
 root.S88Clips = api; if (typeof module !== 'undefined') module.exports = api;
-})(typeof self !== 'undefined' ? self : globalThis);
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -88,7 +88,7 @@ Table: Session commands
 | `out` | `out [all]` | Goes back one level, from bars to the track and so on. `out all` goes back to the whole song. | `out` |
 | `where` | `where` | Prints the current place, the tempo, the key and the number of notes. | `where` |
 | `ls` | `ls [tracks/scenes/presets]` | Prints the tracks with their levels. `ls scenes` and `ls presets` print those instead. | `ls tracks` |
-| `help` | `help [compose/mix/spl]` | Prints a summary of the commands, or more about one subject. | `help compose` |
+| `help` | `help [compose/mix/spl/menu]` | Prints a summary of the commands, or more about one subject. | `help compose` |
 | `alias` | `alias [name=cmd]` | Prints your short names for commands, or makes a new one. The console keeps them between visits. | `alias g=view score` |
 | `history` | `history` | Prints the last 15 lines you typed, with their numbers. `!` and a number runs one again. | `history` |
 | `stats` | `stats` | Prints how many scripts have run and how many libraries are loaded. | `stats` |
@@ -126,20 +126,6 @@ Table: Spl commands
 | `for` | `for <x> in <list> ... end` | Runs the lines up to `end` once for each item of a list. | `for n in [60,64,67] say n end` |
 | `def` | `def <name>(args) ... end` | Makes a function of your own for later lines. | `def dbl(x) return x * 2 end` |
 | `say` | `say <expr>` | Prints the value of an expression. | `say map([1,2,3], str)` |
-| `song.bpm` | `song.bpm value=<20..300>` | Sets the tempo, written as an SPL command. | `song.bpm value=128` |
-| `song.key` | `song.key value="<C..B>"` | Sets the key of the song, written as an SPL command. | `song.key value="D"` |
-| `song.scale` | `song.scale value="<SCALE>"` | Sets the scale of the song, written as an SPL command. | `song.scale value="DORIAN"` |
-| `transport.play` | `transport.play` | Starts the song, written as an SPL command. | `transport.play` |
-| `transport.stop` | `transport.stop` | Stops the song, written as an SPL command. | `transport.stop` |
-| `song.export` | `song.export what="<as the export command>"` | Exports the song from a script, with the words of `export` as text in `what`. | `song.export what="stems midi 24"` |
-| `track.clip` | `track.clip what="<as the clip command>" [t=<idx>]` | Changes an audio clip of the active track from a script, with the words of `clip` as text in `what`. | `track.clip what="1 pitch -5"` |
-| `track.select` | `track.select t=<idx> / name="<name>"` | Selects a track by its number, counted from 0, or by its name. | `track.select t=0` |
-| `track.mute` | `track.mute t=<idx> value=<true/false>` | Silences a track or lets it sound. Without a value it switches between the two. | `track.mute t=0 value=true` |
-| `track.solo` | `track.solo t=<idx> value=<true/false>` | Plays a track alone or ends that. Without a value it switches between the two. | `track.solo t=0 value=true` |
-| `track.vol` | `track.vol t=<idx> value=<0..100>` | Sets the level of a track. This name works in the console only, and a script uses `track.level`. | `track.vol t=0 value=75` |
-| `note.add` | `note.add step=<s> pitch=<n> len=<l> vel=<v>` | Adds one note at a step, counted from 0, with its pitch, its length in steps and its velocity. | `note.add step=0 pitch=60 len=4 vel=100` |
-| `phrase.put` | `phrase.put text="<phrase>" [step=0]` | Writes a phrase into the current place, from the step you give. | `phrase.put text="c4 e g b"` |
-| `view.set` | `view.set name="<room>"` | Opens another window by its name. This name works in the console only. | `view.set name="score"` |
 
 ## Related topics
 

@@ -15,6 +15,7 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`arrange.locate`](#arrange-locate) | Plays the song from a bar. |
+| [`arrange.take`](#arrange-take) | Makes the arrangement from what each track played, bar by bar. |
 | [`form.go`](#form-go) | Plays a scene. |
 | [`form.take`](#form-take) | Starts to record the order in which you play scenes. |
 | [`form.wander`](#form-wander) | Replaces the sections of the song with 8 sections made from its scenes, in a random order. |
@@ -38,6 +39,7 @@ Table: Commands on this page
 | [`scene.delete`](#scene-delete) | Deletes a scene and every section that plays it. |
 | [`scene.launch`](#scene-launch) | Plays a scene. |
 | [`scene.newProg`](#scene-newprog) | Gives a scene a chord sequence of its own. |
+| [`scene.now`](#scene-now) | Puts the patterns of a scene on the tracks without playing it. |
 | [`scene.prog`](#scene-prog) | Chooses the chord sequence that a scene plays. |
 | [`scene.rename`](#scene-rename) | Names a scene. |
 | [`section.add`](#section-add) | Makes a scene from the patterns that the tracks play now, and adds a section of 4 bars for it after the selected section. |
@@ -45,15 +47,19 @@ Table: Commands on this page
 | [`section.autoTx`](#section-autotx) | Adds a transition to each section that needs one, chosen from the names of the scenes. |
 | [`section.bars`](#section-bars) | Sets the length of a section. |
 | [`section.copy`](#section-copy) | Adds a copy of a section after it, with a new scene. |
+| [`section.fitMeter`](#section-fitmeter) | Makes every pattern of a section as long as one bar of the time signature. |
 | [`section.ghost`](#section-ghost) | Repeats a section after itself with the same scene. |
 | [`section.launch`](#section-launch) | Plays the song from the start of a section. |
 | [`section.move`](#section-move) | Moves a section to another place in the song. |
+| [`section.own`](#section-own) | Makes a section after this one whose patterns are its own: copies of the section's patterns, or the patterns given. |
 | [`section.pc`](#section-pc) | Changes the sound of a track when a section starts. |
 | [`section.remove`](#section-remove) | Takes a section out of the song. |
 | [`section.scene`](#section-scene) | Changes the scene that a section plays, or adds a section for the scene. |
 | [`section.select`](#section-select) | Selects a section. |
 | [`section.transition`](#section-transition) | Puts a transition at the end of a section: an effect on the whole mix that leads into the next one. |
+| [`section.txAmount`](#section-txamount) | Sets how strong the transition of a section is. |
 | [`section.txLen`](#section-txlen) | Sets the length of a transition, and where in the section it starts. |
+| [`section.txMix`](#section-txmix) | Sets how much of the transition of a section is heard over the song. |
 | [`section.unlink`](#section-unlink) | Gives a section a scene of its own when several sections share one. |
 
 ## arrange.locate
@@ -79,6 +85,37 @@ arrange.locate bar=4
 The song does not change.
 
 See also: [`section.launch`](cmd-arrange.md#section-launch), [`transport.play`](cmd-transport.md#transport-play).
+
+## arrange.take
+
+```text
+arrange.take bars=LIST
+```
+
+Makes the arrangement from what each track played, bar by bar. A scene that plays the same patterns is used again, and a new scene is made for the rest.
+
+Table: Arguments of arrange.take
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `bars` | list | Yes |  |  | The bars, one after the other: each a list with the pattern that every track plays, counted from 0, and -1 for a track at rest. Up to 4096 bars. |
+
+Changes: the scenes and the sections of the song.
+
+Errors: `arrange.take REFUSED` when there are no bars, or an item of the list is not a list.
+
+> **Note:** Bars that follow each other with the same patterns become one section. A new scene is called REMIX and a number.
+
+```spl alone
+arrange.take bars=[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,1,-1,-1,-1,-1,-1]]
+say len(song.sections)
+```
+
+```result
+2
+```
+
+See also: [`section.add`](cmd-arrange.md#section-add), [`scene.now`](cmd-arrange.md#scene-now).
 
 ## form.go
 
@@ -567,7 +604,7 @@ See also: [`section.remove`](cmd-arrange.md#section-remove).
 ## scene.launch
 
 ```text
-scene.launch i=WHOLE
+scene.launch i=WHOLE [light=TRUE]
 ```
 
 Plays a scene. During playback the change comes at the start of a bar.
@@ -577,6 +614,7 @@ Table: Arguments of scene.launch
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `light` | true or false | No |  |  | `true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is. |
 
 ```spl alone
 scene.launch i=0
@@ -589,7 +627,7 @@ See also: [`section.launch`](cmd-arrange.md#section-launch), [`form.go`](cmd-arr
 ## scene.newProg
 
 ```text
-scene.newProg k=WHOLE
+scene.newProg k=WHOLE [open=TRUE]
 ```
 
 Gives a scene a chord sequence of its own. The new sequence is a copy of the one it plays now.
@@ -599,6 +637,7 @@ Table: Arguments of scene.newProg
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The scene, counted from 0. |
+| `open` | true or false | No |  |  | `true`, or leaving it out, opens the new sequence on the CHORDS page. `false` makes it and leaves the page as it is. |
 
 ```spl alone
 scene.newProg k=0
@@ -610,6 +649,35 @@ say len(song.progs)
 ```
 
 See also: [`scene.prog`](cmd-arrange.md#scene-prog), [`prog.dup`](cmd-chord.md#prog-dup).
+
+## scene.now
+
+```text
+scene.now i=WHOLE
+```
+
+Puts the patterns of a scene on the tracks without playing it.
+
+Table: Arguments of scene.now
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+
+Needs: a scene. Changes: the pattern each track has in front.
+
+Errors: `scene.now REFUSED` when there is no such scene.
+
+```spl alone
+section.add blank=true bars=2
+scene.now i=1
+```
+
+```result
+song.curScene: was 0, now 1
+```
+
+See also: [`scene.launch`](cmd-arrange.md#scene-launch), [`section.launch`](cmd-arrange.md#section-launch).
 
 ## scene.prog
 
@@ -663,10 +731,19 @@ song.scenes[0].name: was "LOOP", now "VERSE"
 ## section.add
 
 ```text
-section.add
+section.add [at=WHOLE] [bars=WHOLE] [blank=TRUE] [name=TEXT]
 ```
 
 Makes a scene from the patterns that the tracks play now, and adds a section of 4 bars for it after the selected section. A muted track is silent in the scene.
+
+Table: Arguments of section.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | whole number | No |  |  | The place in the song, counted from 0, where the new section goes. Without it, after the section last used. |
+| `bars` | whole number | No | 1 to 256 |  | How many bars. The default is 4. |
+| `blank` | true or false | No |  |  | `true` makes the section with every track at rest, and the chords of the section before it. |
+| `name` | string | No |  |  | The name of its scene, up to 16 letters. |
 
 ```spl alone
 section.add
@@ -781,6 +858,36 @@ LOOP 2
 
 See also: [`section.ghost`](cmd-arrange.md#section-ghost), [`section.unlink`](cmd-arrange.md#section-unlink), [`pattern.dup`](cmd-pattern.md#pattern-dup).
 
+## section.fitMeter
+
+```text
+section.fitMeter k=WHOLE
+```
+
+Makes every pattern of a section as long as one bar of the time signature.
+
+Table: Arguments of section.fitMeter
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The section, counted from 0. |
+
+Needs: a section. Changes: the lengths of the patterns of the scene.
+
+Errors: `section.fitMeter REFUSED` when there is no such section.
+
+```spl alone
+song.meter num=3 den=4
+section.fitMeter k=0
+say song.tracks[2].patterns[0].len
+```
+
+```result
+12
+```
+
+See also: [`song.meter`](cmd-song.md#song-meter), [`pattern.double`](cmd-pattern.md#pattern-double).
+
 ## section.ghost
 
 ```text
@@ -857,6 +964,40 @@ song.sections[1].bars: was 4, now 8
 
 See also: [`section.scene`](cmd-arrange.md#section-scene), [`section.remove`](cmd-arrange.md#section-remove).
 
+## section.own
+
+```text
+section.own k=WHOLE [tracks=LIST] [patterns=LIST] [here=TRUE] [name=TEXT] [bars=WHOLE]
+```
+
+Makes a section after this one whose patterns are its own: copies of the section's patterns, or the patterns given. A change then stays in that section.
+
+Table: Arguments of section.own
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `tracks` | list | No |  |  | The tracks that get patterns of their own, counted from 0. Without it, the tracks that play a pattern in the section. |
+| `patterns` | list | No |  |  | The pattern for each of those tracks, as a map with its `notes`. Without it, copies of the section's patterns. |
+| `here` | true or false | No |  |  | `true` makes this section itself the one with patterns of its own, in place of a new section after it. |
+| `name` | string | No |  |  | The name of the new scene, up to 16 letters. Without it, a copy name. |
+| `bars` | whole number | No | 1 to 256 |  | How many bars the new section has. Without it, the bars of this one. |
+
+Needs: a section, with room for a scene and for a pattern on each track. Changes: the sections, the scenes and the patterns of the tracks.
+
+Errors: `section.own REFUSED` when the song holds 64 scenes or 512 sections, or a track holds 64 patterns.
+
+```spl alone
+section.own k=0 name="COPY" bars=4
+say len(song.sections)
+```
+
+```result
+2
+```
+
+See also: [`section.copy`](cmd-arrange.md#section-copy), [`cell.copyNotes`](cmd-pattern.md#cell-copynotes).
+
 ## section.pc
 
 ```text
@@ -891,7 +1032,7 @@ See also: [`sound.add`](cmd-sound.md#sound-add), [`section.select`](cmd-arrange.
 ## section.remove
 
 ```text
-section.remove k=WHOLE
+section.remove k=WHOLE [own=TRUE]
 ```
 
 Takes a section out of the song. Its scene stays, so you can use it again.
@@ -901,6 +1042,7 @@ Table: Arguments of section.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `own` | true or false | No |  |  | `true` takes the scene and the patterns that nothing else plays away too. |
 
 ```spl alone
 section.ghost k=0
@@ -1002,6 +1144,37 @@ song.sections[0].transition: added a map
 
 See also: [`section.txLen`](cmd-arrange.md#section-txlen), [`section.autoTx`](cmd-arrange.md#section-autotx).
 
+## section.txAmount
+
+```text
+section.txAmount k=WHOLE value=NUMBER
+```
+
+Sets how strong the transition of a section is.
+
+Table: Arguments of section.txAmount
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `value` | number | Yes | 0 to 100 |  | The strength, in percent. |
+
+Needs: a section with a transition. Changes: the transition of the section.
+
+Errors: `section.txAmount REFUSED` when the section has no transition. `section.transition` gives it one.
+
+```spl alone
+section.transition k=0 mode="BUILD"
+section.txAmount k=0 value=60
+say song.sections[0].transition.amount
+```
+
+```result
+60
+```
+
+See also: [`section.txMix`](cmd-arrange.md#section-txmix), [`section.transition`](cmd-arrange.md#section-transition).
+
 ## section.txLen
 
 ```text
@@ -1033,6 +1206,37 @@ song.sections[0].transition.beats: added 6
 ```
 
 See also: [`section.transition`](cmd-arrange.md#section-transition).
+
+## section.txMix
+
+```text
+section.txMix k=WHOLE value=NUMBER
+```
+
+Sets how much of the transition of a section is heard over the song.
+
+Table: Arguments of section.txMix
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `value` | number | Yes | 0 to 100 |  | The share, in percent. |
+
+Needs: a section with a transition. Changes: the transition of the section.
+
+Errors: `section.txMix REFUSED` when the section has no transition. `section.transition` gives it one.
+
+```spl alone
+section.transition k=0 mode="BUILD"
+section.txMix k=0 value=40
+say song.sections[0].transition.mix
+```
+
+```result
+40
+```
+
+See also: [`section.txAmount`](cmd-arrange.md#section-txamount), [`section.transition`](cmd-arrange.md#section-transition).
 
 ## section.unlink
 

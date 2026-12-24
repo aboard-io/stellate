@@ -39,6 +39,7 @@ Table: Commands on this page
 | [`chord.root`](#chord-root) | Sets the root of a chord to a fixed note. |
 | [`chord.semitone`](#chord-semitone) | Moves one chord up or down a semitone. |
 | [`chord.suggest`](#chord-suggest) | Adds a chord after another one, as a click on a suggested chord does. |
+| [`chord.triad`](#chord-triad) | Makes a chord of a sequence a triad on a root: major, or minor with `minor`. |
 | [`chord.voicing`](#chord-voicing) | Sets the exact notes of a chord. |
 | [`chord.walk`](#chord-walk) | Adds a chord that shares notes with the one it follows, so the change is smooth. |
 | [`prog.chords`](#prog-chords) | Replaces all the chords of a sequence. |
@@ -471,6 +472,40 @@ song.progs[0].chords length: was 4, now 5
 ```
 
 See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.walk`](cmd-chord.md#chord-walk).
+
+## chord.triad
+
+```text
+chord.triad i=WHOLE [minor=TRUE] p=WHOLE pc=WHOLE
+```
+
+Makes a chord of a sequence a triad on a root: major, or minor with `minor`. The length of the chord stays.
+
+Table: Arguments of chord.triad
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `minor` | true or false | No |  |  | `true` makes a minor triad. Without it, a major one. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `pc` | whole number | Yes | 0 to 11 |  | The root, in semitones above C: 0 is C and 11 is B. |
+
+Needs: a chord of a sequence. Changes: the chord in the sequence.
+
+Errors: `chord.triad REFUSED` when `pc` is not 0 to 11.
+
+> **Note:** The chord is set against the key of the song, so it follows when the key changes. A pedal and an added bass that the chord had stay.
+
+```spl alone
+chord.triad p=0 i=0 pc=3 minor=true
+say song.progs[0].chords[0]
+```
+
+```result
+{deg: "III", q: "MIN", inv: 0, beats: 8}
+```
+
+See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.deg`](cmd-chord.md#chord-deg).
 
 ## chord.voicing
 

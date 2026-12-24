@@ -583,6 +583,9 @@
   },
   "transport.play": {
    "about": "Plays the song from the chosen section, or stops it if it is playing. If a scene loops, the song takes over at the next bar.",
+   "args": {
+    "on": "`true` keeps a song that plays playing. Without it, or with `false`, a song that plays is stopped. A song that is stopped is played in every case."
+   },
    "example": "transport.play\ntransport.stop",
    "see": [
     "transport.toggle",
@@ -613,6 +616,74 @@
     "transport.play",
     "transport.loop",
     "transport.stop"
+   ]
+  },
+  "keys.hear": {
+   "about": "Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago.",
+   "args": {
+    "notes": "The notes, as MIDI numbers: 60 is middle C.",
+    "ms": "How long they sound, in milliseconds. The default is 260.",
+    "vel": "How hard, 1 to 127. The default is 100.",
+    "t": "The track. Without it, the selected track."
+   },
+   "ranges": {
+    "ms": "1 or more",
+    "vel": "1 to 127"
+   },
+   "errors": "`keys.hear REFUSED` when there are no notes or the track does not exist.",
+   "notes": "The song does not change.",
+   "example": "keys.hear notes=[60, 64, 67] ms=300",
+   "see": [
+    "note.add",
+    "transport.play"
+   ]
+  },
+  "transport.from": {
+   "about": "Plays the song from a bar. Without a bar it plays from where the playhead stands.",
+   "args": {
+    "bar": "The bar, counted from 0."
+   },
+   "example": "transport.from bar=2",
+   "see": [
+    "transport.locate",
+    "transport.play"
+   ]
+  },
+  "transport.locate": {
+   "about": "Puts the playhead at a bar. A song that is playing goes on from there.",
+   "args": {
+    "bar": "The bar, counted from 0. Parts of a bar work."
+   },
+   "example": "transport.locate bar=4",
+   "see": [
+    "transport.from"
+   ]
+  },
+  "transport.loopBars": {
+   "about": "Plays from one bar to another over and over.",
+   "args": {
+    "from": "The first bar, counted from 0.",
+    "to": "The bar it turns back at. It is after `from`.",
+    "label": "What to call the loop.",
+    "kind": "What is looped, such as a section or a chord.",
+    "sec": "The section it stands for, counted from 0.",
+    "bar": "The bar it stands for, counted from 0.",
+    "chord": "The chord it stands for, counted from 0."
+   },
+   "errors": "`transport.loopBars REFUSED` when `to` is not after `from`, or when the page has no loop of bars.",
+   "why": "The loop belongs to a page with a playhead, and a script has none.",
+   "see": [
+    "transport.loopOff",
+    "transport.from"
+   ]
+  },
+  "transport.loopOff": {
+   "about": "Lets the song go on past the loop of bars.",
+   "needs": "a loop of bars",
+   "errors": "`transport.loopOff REFUSED` when no bars are looping.",
+   "why": "The loop belongs to a page with a playhead, and a script has none.",
+   "see": [
+    "transport.loopBars"
    ]
   }
  }

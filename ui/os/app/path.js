@@ -124,7 +124,7 @@ C.defs('path', [
       return Promise.resolve(window.S88L.fetchText('spl/' + g.script + '.spl')).then(src => src ? A.splRun(src) : /** @type {any} */ ({ ok: false, error: 'No script ' + g.script })).then((/** @type {any} */ r) => {
         if (!r.ok) { Host.say(r.error || 'The script stopped'); return null; }
         if (C.can('cube.try', { name: g.name })) C.exec('cube.try', { name: g.name }); return null; }); } },
-  { id: 'menu.cubeMake', args: { open: 'fn?' }, label: 'GENERATE', icon: 'plus', tip: 'A new set: made by a script of the cube library, or resampled from the sound', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.cubeMake', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'GENERATE', icon: 'plus', tip: 'A new set: made by a script of the cube library, or resampled from the sound', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
 ]);
 const A = window.S88App;
 const D = window.S88D;
@@ -409,8 +409,8 @@ C.defs('paths', [
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < pl.length ? x : -1, i = libIdx(c.s, name), all = libOf(c.s);
       const np = M.libPath(Object.assign({}, i >= 0 ? all[i] : { col: all.length % 8 }, { name, places: pl, loop: pt(a.loop), rel: pt(a.rel) }));
       return i >= 0 ? libPut(c.s, i, np) : [O.set(['paths'], all.concat([np]))]; } },
-  { id: 'menu.pathMake', args: { open: 'fn?' }, label: 'MAKE', short: 'MAKE', icon: 'dup', tip: 'A new path from this one: mirrored, backwards, slid, stretched, late or snapped', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'menu.pathTools', args: { open: 'fn?' }, label: 'CHANGE THE PATH', short: 'PATH', icon: 'pencil', tip: 'How long one round takes. Click to slow, speed, smooth or simplify the path', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.pathMake', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'MAKE', short: 'MAKE', icon: 'dup', tip: 'A new path from this one: mirrored, backwards, slid, stretched, late or snapped', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.pathTools', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'CHANGE THE PATH', short: 'PATH', icon: 'pencil', tip: 'How long one round takes. Click to slow, speed, smooth or simplify the path', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'paths.pick', args: { i: 'int' }, label: 'CHOOSE THE PATH', noIcon: 'a row', when: okLib, needs: needLib, on: (c, a) => libSel() === a.i, tip: 'Choose the path: its clock and what can be made from it',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null, run: (c, a) => { window.S88State.U.pathSel = a.i | 0; } },
   { id: 'cube.rec', args: { id: 'str' }, label: 'REC', short: 'REC', icon: 'rec', on: (c, a) => !!window.S88State.U.cubeRec[String(a.id)], when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube',

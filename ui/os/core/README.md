@@ -13,6 +13,8 @@ headless (`tests/core.test.mjs`).
   - `forKey(key)`, `lint()`, and `bind(id, args)` (a control's options).
   - `fmt`: how a value reads everywhere (`pct`, `ms`, `db`, `signed`, `pan`).
   - A command's shape is in `ui/types/commands.d.ts` (`CommandSpec`).
+- **`S88Menu`**: the menu tree. Every command and setting at one place, and what is on any number of knobs and pads there
+  (docs/GRAPH.md).
 - **`S88App`**: the commands' shared logic (package app). The core puts in what is in front: `tr()`, `patch()`, `selectTrack(t)`, `selectPad(pad, openStrip)`, `drumFace(track, k)`, `inserts(track)`, `padName(track, k)`, `padShort(track, k)`.
 - **`S88State`**: what is selected and shown, in one store, declared with its shape (`SHAPE`, `U`, `check()`, `reset()`). Not the song.
 - **`S88D`**: the tables: operator types, algorithms, filters, inserts, mangles, effects ... It prefers the engine's own.

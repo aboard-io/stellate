@@ -43,6 +43,35 @@ const mountOps = (song, t, id, o = {}) => {
 const takeOffOps = (/** @type {any} */ song, /** @type {number} */ t) => (song.tracks[t] && song.tracks[t].host ? [O().set(['tracks', t, 'host'], null)] : []);
 const stateOps = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ state) => [O().set(['tracks', t, 'host', 'state'], clone(state))];
 
+// ======================================================================= a whole sound on a track
+// (the springs and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
+const brought = (/** @type {any} */ q) => !!q && (q.type === 'SPRING' || q.type === 'BBD');
+/** the ops that give track T a sound W: { mode?, patch | kit | clips | host | built (a rack from S88Racks.run), comps?, host?, rack? (a
+ * rack's design, for a patch whose own has gone from the song), vec? [on, x, y, orbit], brought? }. What it had of the others goes. None when
+ * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */
+const soundOps = (song, t, w) => {
+  const tr = song.tracks[t], ops = /** @type {any[]} */ ([]), set = (/** @type {string} */ k, /** @type {any} */ v) => { if (!same(tr[k], v)) ops.push(O().set(['tracks', t, k], v)); };
+  if (w.built) { const put = R().mountOps(song, t, w.built, { notes: !!w.notes }); return put.length ? soundOps(song, t, {}).filter(o => !put.some((/** @type {any} */ p) => same(p.path, o.path))).concat(put) : []; }
+  const on = at(song, t), was = tr.inserts || [];
+  if (!w.rack && (w.patch || w.kit || w.clips) && on && on.kind === 'rack' && was.some(brought)) set('inserts', was.filter((/** @type {any} */ q) => !brought(q)));
+  if (w.brought) set('inserts', w.brought.concat(was.filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !brought(q))).slice(0, 3));
+  if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
+  if ((tr.clips || []).length) set('clips', []); if ((tr.comps || []).length) set('comps', []);
+  if (w.kit) { set('mode', 3); set('kit', w.kit); if (tr.host) set('host', null); return ops; }
+  let patch = w.patch;
+  if (w.rack && patch) {
+    const { op, ...design } = w.rack, set1 = (song.tables || []).find((/** @type {any} */ x) => x.name === patch.ops[op].table), e = set1 && set1.design >= 0 && (song.micro || [])[set1.design];
+    if (!e || !same(e.graph, w.rack.graph)) { // (its design has gone from the song: built again, under the name it is given now)
+      const r = presetOps(song, t, { id: 'rack', ...design }), put = r.ops.find((/** @type {any} */ o) => o.path && o.path[2] === 'patch'); if (!put) return [];
+      ops.push(...r.ops.filter((/** @type {any} */ o) => o !== put && !(o.path[0] === 'tracks' && o.path[2] !== 'patch'))); patch = clone(patch); patch.ops[op].table = put.value.ops[0].table;
+    }
+  }
+  set('mode', w.mode ?? (tr.mode === 1 || tr.mode === 2 ? tr.mode : 0)); if (patch || !tr.patch) set('patch', patch || M().patch({}));
+  if (w.host || tr.host) set('host', w.host || null);
+  const v = w.vec || [0, tr.vecX, tr.vecY, tr.vecOrbit]; if (w.vec || tr.vecOn) ['vecOn', 'vecX', 'vecY', 'vecOrbit'].forEach((k, i) => { if (v[i] != null) set(k, v[i]); });
+  return ops;
+};
+
 // ======================================================================= its knobs
 /** every knob of track T's instrument: { key, name, unit, min, max, def, rate, value, slot (-1 none), why (it cannot be moved) }
  * (names and fields as docs/MODELLER.md declares an input's) @param {any} song @param {number} t */
@@ -326,6 +355,6 @@ function store(/** @type {any[]} */ list) {
   try { root.localStorage.setItem(KEPT, JSON.stringify(list)); return ''; } catch (e) { return 'This browser has no room for it. Copy its script instead.'; }
 }
 
-root.S88Hosts = { saved, save, saveState, forget, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, fromNorm, LANE_STEP, automation, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
+root.S88Hosts = { saved, save, saveState, forget, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, soundOps, brought, params, assignOps, releaseOps, setOps, fromNorm, LANE_STEP, automation, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
 if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)
 })();
