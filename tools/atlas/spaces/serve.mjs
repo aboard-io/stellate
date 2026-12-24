@@ -1,7 +1,7 @@
 // ANY SPACE ON A PAGE (docs/ZUI-SPACES.md): the map of ui/atlas.html over a space that is not this repository, on this machine alone.
 //   node tools/atlas/spaces/serve.mjs repo --root <a clone>
-//   node tools/atlas/spaces/serve.mjs religions --zim <file.zim>
-//   node tools/atlas/spaces/serve.mjs time --zim <file.zim>
+//   node tools/atlas/spaces/serve.mjs religions --zim <file.zim> --from <the folder of gather.mjs>
+//   node tools/atlas/spaces/serve.mjs time --zim <file.zim> --from <the folder of gather.mjs>
 // It serves the page and the space from one address, as tools/serve.mjs does for this repository. What it shows is untrusted and is only read:
 // nothing in it is run, and notes made on it are kept in memory unless --data says where. MIT
 import fs from 'node:fs';
@@ -10,6 +10,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildIndex } from '../index.mjs';
 import { createAtlas } from '../server.mjs';
+import { gather } from './gather.mjs';
+import { religions } from './religions.mjs';
+import { openZim } from './zim.mjs';
 
 const UI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../ui');
 const TYPES = /** @type {Record<string, string>} */ ({
@@ -20,7 +23,18 @@ const TYPES = /** @type {Record<string, string>} */ ({
 /** @type {Record<string, { says: string, make: (o: Record<string, string>) => Promise<any> }>} */
 export const SPACES = {
   repo: { says: '--root <a clone>', make: async o => buildIndex(need(o, 'root')) },
+  religions: { says: '--zim <file.zim> --from <the folder of gather.mjs>', make: async o => religions({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
 };
+
+/** the folder that a ZIM file was gathered to: it is read through the first time, which takes some minutes @param {Record<string, string>} o */
+async function gathered(o) {
+  const dir = o.from || need(o, 'zim') + '.gathered';
+  if (!fs.existsSync(path.join(dir, 'about.json'))) {
+    console.log('reading every article once, into ' + dir);
+    console.log(await gather(need(o, 'zim'), dir));
+  }
+  return dir;
+}
 
 /** @param {Record<string, string>} o @param {string} k */
 function need(o, k) {

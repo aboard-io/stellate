@@ -22,6 +22,13 @@ const unzstd = /** @type {(b: Buffer, o: { maxOutputLength: number }) => Buffer}
 /** @param {Buffer} b an xz stream, which node cannot unpack: the system's own xz does */
 const unxz = b => execFileSync('xz', ['-dc', '--single-stream'], { input: b, maxBuffer: MAX_CLUSTER, stdio: ['pipe', 'pipe', 'ignore'] });
 
+/** A page that only sends its reader on to another. Kiwix writes one where a name leads into the middle of an article
+ * @param {string} html @returns {string} the path it leads to, or '' */
+export function sentTo(html) {
+  const m = html.length < 4000 ? /http-equiv="refresh"[^>]*URL='(?:\.\/)?([^'#]+)/i.exec(html) : null;
+  try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; }
+}
+
 /** paths are sorted by their bytes, and not by letters @param {string} a @param {string} b */
 const byBytes = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 
@@ -145,9 +152,14 @@ export function openZim(file) {
 
   /** an article by its title or its path, through its redirects; null when it is not in the file @param {string} name */
   function article(name) {
-    const e = follow(find(name.replace(/ /g, '_')) || find(name));
-    if (!e || !/^text\/html/.test(mimes[e.mime] || '')) return null;
-    return { title: e.title.replace(/_/g, ' '), path: e.path, html: blob(e).toString('utf8') };
+    for (let n = 0; n < 4; ++n) {
+      const e = follow(find(name.replace(/ /g, '_')) || find(name));
+      if (!e || !/^text\/html/.test(mimes[e.mime] || '')) return null;
+      const html = blob(e).toString('utf8'), on = sentTo(html);
+      if (!on) return { title: e.title.replace(/_/g, ' '), path: e.path, html };
+      name = on;
+    }
+    return null;
   }
 
   /** where a name leads, without reading what is there: the path of the article, or '' @param {string} name */
@@ -156,12 +168,35 @@ export function openZim(file) {
     return e && /^text\/html/.test(mimes[e.mime] || '') ? e.path : '';
   }
 
-  /** every article that is not a redirect, in the order of their clusters, which is the quick way to read all of them */
-  function* articles() {
+  /** Every name and where it leads, read once from one end to the other: a question of it then costs nothing, where `where` reads the file.
+   * @returns {Map<string, string>} */
+  function names() {
+    /** @type {string[]} */ const at = new Array(entries);
+    /** @type {Array<[number, number]>} */ const later = [];
+    const out = new Map();
+    for (let i = 0; i < entries; ++i) {
+      const e = entry(i);
+      if (e.ns !== 'C') continue;
+      at[i] = e.path;
+      if (e.to >= 0) later.push([i, e.to]);
+      else if (/^text\/html/.test(mimes[e.mime] || '')) out.set(e.path, e.path);
+    }
+    const leads = new Map(later);
+    for (const [i, to] of later) {
+      let j = to;
+      for (let n = 0; n < 8 && leads.has(j); ++n) j = /** @type {number} */ (leads.get(j));
+      if (at[j] && out.get(at[j]) === at[j]) out.set(at[i], at[j]);
+    }
+    return out;
+  }
+
+  /** Every article that is not a redirect, in the order of their clusters, which is the quick way to read all of them. Of `parts` readers, each
+   * has the clusters that are its own @param {number} [part] @param {number} [parts] */
+  function* articles(part = 0, parts = 1) {
     const all = [];
     for (let i = 0; i < entries; ++i) {
       const e = entry(i);
-      if (e.ns === 'C' && e.to < 0 && /^text\/html/.test(mimes[e.mime] || '')) all.push([e.cluster, e.blob, i]);
+      if (e.ns === 'C' && e.to < 0 && e.cluster % parts === part && /^text\/html/.test(mimes[e.mime] || '')) all.push([e.cluster, e.blob, i]);
     }
     all.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     for (const [, , i] of all) {
@@ -178,7 +213,7 @@ export function openZim(file) {
   }
 
   return {
-    file, size, entries, clusters, mimes, entry, find, follow, blob, about, article, where, articles, check,
+    file, size, entries, clusters, mimes, entry, find, follow, blob, about, article, where, names, articles, check,
     main: () => mainPage < entries ? follow(entry(mainPage)) : null,
     close: () => fs.closeSync(fd),
   };

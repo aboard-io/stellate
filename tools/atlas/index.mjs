@@ -843,7 +843,11 @@ export function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
   let estBytes = 420 + estNodes * 128;
 
   // Level 0 (system) has the products and their parts, so one request draws the first picture; each part is its own level-1 chunk.
-  if (chunkLevel === 0) for (const p of rootNode.children) if (p.planned) { expanded.add(p.id); estNodes += p.children.length; }
+  // (a space whose first things are not planned alike has them open too, as long as they are few enough to be sent at once)
+  if (chunkLevel === 0) {
+    const second = rootNode.children.reduce((n, p) => n + p.children.length, 0);
+    for (const p of rootNode.children) if (p.planned || p.children.length && second <= 400) { expanded.add(p.id); estNodes += p.children.length; }
+  }
   if (chunkLevel >= 1) {
     // BFS expansion of smaller subtrees while staying comfortably under node & byte caps.
     const queue = [...rootNode.children];
@@ -959,18 +963,38 @@ function purgeSubtreeChunks(rootNode, state, keepSelf = false) {
 }
 
 /** The first level laid in another way, over the same parts. A part's own chunk is in fractions of it, so it goes into any box */
+/** A space is turned to show its kinds first only when every first thing has its kinds right in it, one of each. Where they are deeper there is
+ * nothing to turn, and the view is the same one @param {any} sysNode */
+export const canTurn = sysNode => sysNode.children.length > 0 && sysNode.children.every((/** @type {any} */ p) => p.planned && new Set(p.children.map((/** @type {any} */ k) => k.role)).size === p.children.length);
+
 export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
-  const changed = [];
+  const changed = [], turns = canTurn(sysNode);
   for (const id of VIEWS) {
-    const turned = id.includes('~kind'), rootV = makeNode({ id, name: sysNode.name, kind: 'system', color: sysNode.color, note: sysNode.note, depth: 0 }), list = [rootV], cut = new Set();
+    const turned = turns && id.includes('~kind'), rootV = makeNode({ id, name: sysNode.name, kind: 'system', color: sysNode.color, note: sysNode.note, depth: 0 }), list = [rootV], cut = new Set();
     rootV.rect = { x: 0, y: 0, w: 1, h: 1 / (id.endsWith('~tall') ? TALL_ASPECT : ROOT_ASPECT) };
     const groups = turned ? roles.map(q => ({ n: makeNode({ id: 'r:' + q.id, name: q.name, kind: 'role', color: q.color, role: q.id, parent: rootV, depth: 1 }), kids: sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id).map(k => ({ k, name: p.name }))) })) : sysNode.children.map(p => ({ n: { ...p, parent: rootV, children: [] }, kids: p.children.map(k => ({ k, name: k.name })) }));
-    for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = { ...q.k, name: q.name, parent: g.n, children: [] }; g.n.children.push(c); cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' places' : g.n.note; rootV.children.push(g.n); }
+    for (const g of groups) {
+      // (what has nothing in it is itself on the first level; what was too much to send with it stays closed, and is a chunk of its own)
+      const closed = !turned && g.kids.some(q => q.k.children.length && !chunkBufs.has(q.k.id));
+      if (closed) cut.add(g.n.id);
+      if (closed || !turned && !g.kids.length) {
+        rootV.children.push(g.n);
+        g.kids = [];
+      }
+    }
+    for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = { ...q.k, name: q.name, parent: g.n, children: [] }; g.n.children.push(c); if (q.k.children.length) cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' places' : g.n.note; rootV.children.push(g.n); }
     rootV.size = sysNode.size;
-    if (id === 'system~tall') { // a phone: products in two even columns, the largest first, each with room for its heading, so that all of them are open at once
-      const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), rows = Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = b.w / 2 - m;
-      l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H }; const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = 0.15 * r.h; plan(g.children, { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap }, 0.44).forEach((q, k) => { g.children[k].rect = q; }); });
-    } else { // turned: a table. The products are in one order in every kind, so that each is found again; wide, a kind is a column and a product keeps its row
+    if (!turned && id.endsWith('~tall')) { // a phone: products in two even columns, or a few of them one under another, the largest first, each with room for its heading, so that all of them are open at once
+      const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), few = l.length <= 6, rows = few ? l.length : Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = few ? b.w - 2 * m : b.w / 2 - m;
+      const share = A.fair(l.map(g => Math.max(1, g.weight))), whole = share.reduce((x, y) => x + y, 0);
+      let down = b.y + m;
+      l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = few ? { x: b.x + m, y: down, w: W, h: (b.h - 2 * m) * share[i] / whole } : { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H };
+        down += g.rect.h;
+        const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = few ? Math.min(0.15 * r.h, 0.09 * r.w) : 0.15 * r.h, inner = { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap };
+        const at = g.planned || !few ? plan(g.children, inner, 0.44) : A.strips(A.fair(g.children.map(k => Math.max(1, k.weight))), inner);
+        at.forEach((q, k) => { g.children[k].rect = q; });
+      });
+    } else if (turned) { // a table. The products are in one order in every kind, so that each is found again; wide, a kind is a column and a product keeps its row
       const order = sysNode.children.slice().sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)).map(q => q.name), tall = id.endsWith('~tall'), b = rootV.rect, m = 0.012 * b.w, l = rootV.children, cols = tall ? 3 : 1;
       for (const g of l) g.children.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name));
       const rowsOf = g => tall ? Math.ceil(g.children.length / cols) : order.length, ROOF = tall ? 0.95 : 0.75, all = l.reduce((x, g) => x + rowsOf(g) + ROOF, 0); let y = b.y + m;

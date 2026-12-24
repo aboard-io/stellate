@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import {
-  ChunkMap, ROOT_ASPECT, ROOT_ID, bucketOverflow, compareByName, cutSubtree, layViews, layoutSubtree, makeNode, rollup, searchIn,
+  ChunkMap, ROOT_ASPECT, ROOT_ID, bucketOverflow, canTurn, compareByName, cutSubtree, layViews, layoutSubtree, makeNode, rollup, searchIn,
 } from '../index.mjs';
 import { tokenizeLines } from '../tokens.mjs';
 
@@ -84,14 +84,13 @@ export function indexTree(spec) {
     root, realRoot: root, rootId: ROOT_ID, fromGit: false, nodes, chunks, chunkBufs, chunkParent, chunkNodes,
     fileNodes: new Map(), commandToId: new Map(), buildMs: performance.now() - t0,
     get rev() { return chunkBufs.get(ROOT_ID)?.rev || ''; },
-    /** the kinds there are, for a page's key: how many of the first level have each */
+    /** the kinds there are, for a page's key: how many things there are of each */
     likes: () => spec.likes.map(q => {
-      const l = top.children.filter((/** @type {any} */ t) => t.role === q.id || t.children.some((/** @type {any} */ k) => k.role === q.id));
-      const size = l.reduce((/** @type {number} */ a, /** @type {any} */ t) => a + (t.role === q.id ? t.size : 0), 0);
-      return { id: q.id, name: q.name, color: q.color, n: l.length, size };
+      const l = list.filter(n => n.role === q.id && !n.children.length);
+      return { id: q.id, name: q.name, color: q.color, n: l.length, size: l.reduce((a, n) => a + n.size, 0) };
     }).filter(q => q.n),
     /** what the page may say of the space: its unit, where it is from, and what it may be asked for */
-    about: { title: spec.title, unit: spec.unit || '', credit: spec.credit || '', layers: [] },
+    about: { title: spec.title, unit: spec.unit || '', credit: spec.credit || '', layers: [], turns: canTurn(top) },
     chunk: (/** @type {string} */ id) => chunks.get(id) || null,
     chunkBuf: (/** @type {string} */ id) => chunkBufs.get(id) || null,
     path: pathOf,
