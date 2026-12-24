@@ -2,7 +2,7 @@
   "name": "stellate88",
   "private": true,
   "description": "Development tools for Stellate 88. TypeScript checks the screen and Tonal supplies SPL interval data.",
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "exports": {
     "./surface": {
       "types": "./ui/lib/surface/index.d.ts",

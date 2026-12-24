@@ -1,6 +1,6 @@
 // @ts-check
 // WHAT IS LOADED OF A SPACE, AND WHAT TO LOAD NEXT (docs/ZUI.md, 1). It asks a Source for chunks, six at a time, the nearest the middle first,
-// drops what was seen longest ago, and never holds up a frame: what is not here yet is simply not here yet. No page in it. GPL-3.0-or-later
+// drops what was seen longest ago, and never holds up a frame: what is not here yet is simply not here yet. No page in it. MIT
 (function (root) {
 'use strict';
 /** @typedef {import('./index').Chunk} Chunk */
@@ -33,7 +33,7 @@ function create(source, o = {}) {
   /** @param {string} id @param {number} cost */
   async function load(id, cost) {
     const stop = new AbortController(), job = { stop, cost }; going.set(id, job);
-    try { const c = await source.chunk(id, stop.signal); if (stop.signal.aborted || shut) return; if (c.id !== id) throw new Error(`asked for ${id}, got ${c.id}`); hold(c, inside.get(id) || null); stale.delete(id); failed.delete(id); trim(); told(); }
+    try { const c = await source.chunk(id, stop.signal); if (stop.signal.aborted || shut) return; if (c.id !== id) throw new Error(`asked for ${id}, got ${c.id}`); hold(c, inside.get(id) || null); want.delete(id); stale.delete(id); failed.delete(id); trim(); told(); }
     catch (e) { if (!stop.signal.aborted && !shut) { const n = (failed.get(id) || { n: 0 }).n + 1; failed.set(id, { n, until: tick + (n >= tries ? Infinity : 0) }); if (n < tries) wait(200 * 2 ** n).then(() => { if (!shut) told(); }); else told(); } }
     finally { if (going.get(id) === job) going.delete(id); if (!shut) next(); }
   }

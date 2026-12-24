@@ -1,6 +1,6 @@
 # `@stellate88/ops` (`ui/lib/ops/`)
 
-Zero-dependency immutable JSON-path operations (`set`, `splice`, `move`), structural-sharing `apply`/`invert`/`diff`, and a `createDocumentStore` wrapper with `dragId` gesture coalescing and undo/redo history. **License:** GPL-3.0-or-later.
+Zero-dependency immutable JSON-path operations (`set`, `splice`, `move`), structural-sharing `apply`/`invert`/`diff`, and a `createDocumentStore` wrapper with `dragId` gesture coalescing and undo/redo history. **License:** MIT.
 
 ## Quick start (Node 24 or Browser)
 

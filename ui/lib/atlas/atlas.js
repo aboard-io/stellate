@@ -1,6 +1,6 @@
 // @ts-check
 // THE MAP ON A PAGE: hands, clock, the renderer, and the lock. All that is decided is in math.js, space.js, scene.js and lock.js; this turns
-// a page's events into numbers and puts a locked thing's elements over the canvas, at a scale of 1 and on whole pixels. GPL-3.0-or-later
+// a page's events into numbers and puts a locked thing's elements over the canvas, at a scale of 1 and on whole pixels. MIT
 //   const map = S88Atlas.create(el, { source, traits: s => ({ width, height, scroll, zoom }), mount: (node, box) => ({ close() }) })
 (function (root) {
 'use strict';

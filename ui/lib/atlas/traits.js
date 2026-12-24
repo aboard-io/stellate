@@ -1,5 +1,5 @@
 // @ts-check
-// What the map can show before it hands a place to its editor. See docs/ZUI-COMPONENTS.md. GPL-3.0-or-later
+// What the map can show before it hands a place to its editor. See docs/ZUI-COMPONENTS.md. MIT
 (function (root) {
 'use strict';
 /** @typedef {import('./index').LockTraits} LockTraits */

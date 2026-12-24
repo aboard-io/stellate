@@ -1,7 +1,7 @@
 // @ts-check
 // A DISPLAY LIST ON WEBGL 2 (docs/ZUI-MATH.md, 12). Rectangles are one instanced call and letters another, taken from a distance field, so
 // words are sharp at every size and nothing on the map is ever a stretched picture. The order of the list is kept: a run of one kind is a call.
-// Where there is no WebGL 2 the same list is drawn on a canvas, which is slower and as sharp. GPL-3.0-or-later
+// Where there is no WebGL 2 the same list is drawn on a canvas, which is slower and as sharp. MIT
 (function (root) {
 'use strict';
 /** @typedef {import('./index').Op} Op */

@@ -1,6 +1,6 @@
 // @ts-check
 // THE MATH OF THE ZOOMABLE INTERFACE (docs/ZUI-MATH.md; the numbers of the sections are its). No page, no pixels, no clock: numbers in,
-// numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. GPL-3.0-or-later
+// numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. MIT
 (function (root) {
 'use strict';
 /** @typedef {{ x: number, y: number, z: number }} View */
@@ -49,7 +49,7 @@ function flight(a, b, win) {
   if (u < 1e-6 * Math.min(w0, w1)) { const l = Math.log(w1 / w0); S = Math.abs(l) / RHO; at = s => [S ? s / S : 1, w0 * Math.exp(Math.sign(l) * RHO * s)]; }
   else {
     const r2 = RHO * RHO, r4 = r2 * r2, b0 = (w1 * w1 - w0 * w0 + r4 * u * u) / (2 * w0 * r2 * u), b1 = (w1 * w1 - w0 * w0 - r4 * u * u) / (2 * w1 * r2 * u), r0 = -Math.asinh(b0), r1 = -Math.asinh(b1);
-    S = (r1 - r0) / RHO; at = s => [w0 / r2 * (Math.cosh(r0) * Math.tanh(RHO * s + r0) - Math.sinh(r0)) / u, w0 * Math.cosh(r0) / Math.cosh(RHO * s + r0)];
+    S = (r1 - r0) / RHO; at = s => [w0 / r2 * Math.sinh(RHO * s) / Math.cosh(RHO * s + r0) / u, w0 * Math.cosh(r0) / Math.cosh(RHO * s + r0)];
   }
   const same = S < 0.002;
   return { S, ms: same ? 0 : clamp(420 * Math.pow(S, 0.6), 120, 1100),
@@ -69,7 +69,7 @@ const past = (e, line, was) => e >= (was ? line * BACK : line);
 /** how large a thing looks: the side of the square with as much ground. Width alone would leave a tall thin thing far for ever @param {Rect} s */
 const extent = s => Math.sqrt(s.w * s.h);
 /** near enough for what is in it to be drawn: large enough, or most of the window whatever its shape @param {Rect} s @param {Size} win @param {boolean} was @param {number} [far] */
-const isNear = (s, win, was, far = FAR) => past(extent(s), far, was) || past(cover(s, win), 0.6, was) && Math.min(s.w, s.h) > far / 8;
+const isNear = (s, win, was, far = FAR) => past(extent(s), far, was) || past(cover(s, win), 0.6, was) && past(Math.min(s.w, s.h), far / 8, was);
 /** how open a thing is a moment later @param {number} q @param {boolean} near @param {number} dt */
 const opening = (q, near, dt) => near ? Math.min(1, q + dt / OPEN_MS) : Math.max(0, q - dt / OPEN_MS);
 const faceOf = (/** @type {number} */ q) => 1 - smooth(2 * q), underOf = (/** @type {number} */ q) => smooth(2 * q - 1);
@@ -110,7 +110,7 @@ function movedBy(a, b, box) { let s = 0, n = 0; for (const id in a) if (b[id]) {
 // ---- 10: lock
 /** from where it is on the screen to the window, p from 0 to 1, with no swim @param {Rect} R @param {Rect} L @param {number} p @returns {Rect} */
 function between(R, L, p) {
-  const axis = (/** @type {number} */ x0, /** @type {number} */ w0, /** @type {number} */ x1, /** @type {number} */ w1) => { const c0 = x0 + w0 / 2, c1 = x1 + w1 / 2, w = w0 * Math.pow(w1 / w0, p); if (Math.abs(w0 - w1) < 1e-3 * w1) return [c0 + (c1 - c0) * p - w / 2, w]; const f = (c1 * w0 - c0 * w1) / (w0 - w1); return [f + (c0 - f) * w / w0 - w / 2, w]; };
+  const axis = (/** @type {number} */ x0, /** @type {number} */ w0, /** @type {number} */ x1, /** @type {number} */ w1) => { if (!(w0 > 0 && w1 > 0)) return [x0 + (x1 - x0) * p, w0 + (w1 - w0) * p]; const c0 = x0 + w0 / 2, c1 = x1 + w1 / 2, w = w0 * Math.pow(w1 / w0, p); if (Math.abs(w0 - w1) < 1e-3 * w1) return [c0 + (c1 - c0) * p - w / 2, w]; const f = (c1 * w0 - c0 * w1) / (w0 - w1); return [f + (c0 - f) * w / w0 - w / 2, w]; };
   const [x, w] = axis(R.x, R.w, L.x, L.w), [y, h] = axis(R.y, R.h, L.y, L.h); return { x, y, w, h };
 }
 /** how much of the window a thing takes, of what is in sight @param {Rect} s @param {Size} win */

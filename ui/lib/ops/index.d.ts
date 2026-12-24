@@ -1,4 +1,4 @@
-// Stellate 88 — Ops & Document Store TypeScript Contract (GPL-3.0-or-later)
+// Stellate 88 — Ops & Document Store TypeScript Contract (MIT)
 export type JsonPath = Array<string | number>;
 
 export type DocOp =

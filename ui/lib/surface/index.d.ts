@@ -1,4 +1,4 @@
-// Stellate 88 — Zoomable UI Library TypeScript Contract (GPL-3.0-or-later)
+// Stellate 88 — Zoomable UI Library TypeScript Contract (MIT)
 export interface Point2D {
   x: number;
   y: number;

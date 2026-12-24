@@ -1,0 +1,391 @@
+// @ts-check
+// HTTP AND STATIC SOURCE FOR THE ATLAS (ui/lib/atlas/index.d.ts: Source). Talks to either the live server
+// (tools/atlas/server.mjs) or static exported files (tools/atlas/export.mjs), with retries, escaped ids,
+// and no DOM dependency: only fetch, and EventSource when available. MIT
+(function (root) {
+'use strict';
+/** @typedef {import('./index').Chunk} Chunk */
+/** @typedef {import('./index').Content} Content */
+/** @typedef {import('./index').Hit} Hit */
+/** @typedef {import('./index').LiveEvent} LiveEvent */
+/** @typedef {import('./index').Source} Source */
+
+const PAGE_LINES = 2000;
+const KIND_RANK = { system: 5, product: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
+
+/** Deterministic static filename key, identical to tools/atlas/index.mjs safeId. @param {string} id */
+function safeId(id) {
+  let out = '';
+  for (let i = 0; i < id.length; ++i) {
+    const c = id.charCodeAt(i);
+    if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 45 || c === 46) out += id[i];
+    else if (c < 256) out += '~' + c.toString(16).padStart(2, '0');
+    else out += '~u' + c.toString(16).padStart(4, '0');
+  }
+  if (out.length <= 140) return out;
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < id.length; ++i) {
+    const c = id.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return out.slice(0, 120) + '~h' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+/** @param {string} id */
+function derivedName(id) {
+  if (id.startsWith('f:') || id.startsWith('d:')) {
+    const p = id.slice(2), i = p.lastIndexOf('/');
+    return i < 0 ? p : p.slice(i + 1);
+  }
+  if (id.startsWith('s:')) {
+    const h = id.indexOf('#');
+    if (h >= 0) {
+      const sym = id.slice(h + 1), t = sym.lastIndexOf('~');
+      return t > 0 && /^\d+$/.test(sym.slice(t + 1)) ? sym.slice(0, t) : sym;
+    }
+  }
+  return id;
+}
+
+/** @param {number} ms @param {AbortSignal | undefined} signal */
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal && signal.aborted) return reject(abortErr());
+    const onAbort = () => { clearTimeout(timer); reject(abortErr()); };
+    const timer = setTimeout(() => { if (signal) signal.removeEventListener('abort', onAbort); resolve(); }, ms);
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function abortErr() {
+  const e = new Error('The operation was aborted');
+  e.name = 'AbortError';
+  return e;
+}
+
+/**
+ * Create a Source over a live atlas server or static export directory.
+ * @param {string | { base?: string, mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, fetch?: typeof fetch, EventSource?: any }} urlOrOpts
+ * @param {{ mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, fetch?: typeof fetch, EventSource?: any }} [more]
+ * @returns {Source}
+ */
+function create(urlOrOpts, more) {
+  const opts = typeof urlOrOpts === 'string' ? Object.assign({ base: urlOrOpts }, more || {}) : (urlOrOpts || {});
+  const base = String(opts.base || '/atlas').replace(/\/+$/, '');
+  const rootId = opts.root || 'system';
+  const tries = Math.max(1, opts.tries == null ? 3 : opts.tries);
+  const retryDelay = opts.retryDelay == null ? 150 : opts.retryDelay;
+  const doFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch : null);
+  const ES = opts.EventSource !== undefined ? opts.EventSource : (typeof EventSource !== 'undefined' ? EventSource : null);
+  if (!doFetch) throw new Error('source-http requires fetch');
+
+  /** @type {'server' | 'static' | null} */
+  let mode = opts.mode === 'server' || opts.mode === 'static' ? opts.mode : null;
+  /** @type {Promise<'server' | 'static'> | null} */
+  let modePromise = null;
+  /** @type {Promise<any> | null} */
+  let staticIdxPromise = null;
+
+  /** Fetch JSON with bounded retries on network / 5xx / 429 errors, failing fast on 4xx or abort.
+   * @param {string} url @param {AbortSignal | undefined} signal */
+  async function getJson(url, signal) {
+    let lastErr;
+    for (let attempt = 0; attempt < tries; ++attempt) {
+      if (signal && signal.aborted) throw abortErr();
+      try {
+        const res = await doFetch(url, signal ? { signal } : undefined);
+        if (res.ok) return await res.json();
+        const status = res.status;
+        const err = /** @type {any} */ (new Error(`HTTP ${status} for ${url}`));
+        err.status = status;
+        // Never retry client errors except 429 Too Many Requests.
+        if (status >= 400 && status < 500 && status !== 429) throw err;
+        lastErr = err;
+      } catch (err) {
+        if (signal && signal.aborted) throw abortErr();
+        if (err && (/** @type {any} */ (err).name === 'AbortError' || (/** @type {any} */ (err).status >= 400 && /** @type {any} */ (err).status < 500 && /** @type {any} */ (err).status !== 429))) {
+          throw err;
+        }
+        lastErr = err;
+      }
+      if (attempt + 1 < tries) await sleep(retryDelay * Math.pow(2, attempt), signal);
+    }
+    throw lastErr;
+  }
+
+  /** Detect server vs static mode once via manifest.json when mode is 'auto'. @param {AbortSignal | undefined} signal */
+  function resolveMode(signal) {
+    if (mode) return Promise.resolve(mode);
+    if (!modePromise) {
+      modePromise = doFetch(base + '/manifest.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(m => { mode = m && m.mode === 'static' ? 'static' : 'server'; return mode; })
+        .catch(() => { mode = 'server'; return mode; });
+    }
+    const p = modePromise;
+    if (!signal) return p;
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) return reject(abortErr());
+      const onAbort = () => reject(abortErr());
+      signal.addEventListener('abort', onAbort, { once: true });
+      p.then(m => { signal.removeEventListener('abort', onAbort); resolve(m); }, e => { signal.removeEventListener('abort', onAbort); reject(e); });
+    });
+  }
+
+  /** Load and index static search.json once on demand. @param {AbortSignal | undefined} signal */
+  function loadStaticIndex(signal) {
+    if (!staticIdxPromise) {
+      staticIdxPromise = getJson(base + '/search.json', undefined).then(raw => {
+        const idToChunk = new Map();
+        const chunkIdxById = new Map();
+        /** @type {string[]} */ const chunks = raw.chunks || [];
+        /** @type {number[]} */ const up = raw.up || [];
+        /** @type {string[]} */ const kinds = raw.kinds || [];
+        const ids = /** @type {string[]} */ (raw.ids || []);
+        const names = /** @type {string[]} */ (raw.names || []);
+        const kind = /** @type {number[]} */ (raw.kind || []);
+        const chunk = /** @type {number[]} */ (raw.chunk || []);
+        const flatRanges = /** @type {number[]} */ (raw.ranges || []);
+        chunks.forEach((cid, i) => chunkIdxById.set(cid, i));
+        /** @type {any[]} */ const items = new Array(ids.length);
+        for (let i = 0; i < ids.length; ++i) {
+          const id = ids[i];
+          const nm = names[i] || derivedName(id);
+          const k = kinds[kind[i]] || '';
+          const ci = chunk[i];
+          idToChunk.set(id, ci);
+          items[i] = { id, name: nm, lower: nm.toLowerCase(), relLower: id.startsWith('f:') || id.startsWith('s:') ? id.slice(2).toLowerCase() : '', kind: k, ci };
+        }
+        const ranges = new Map();
+        for (let i = 0; i < flatRanges.length; i += 3) {
+          const id = ids[flatRanges[i]];
+          if (id) ranges.set(id, [flatRanges[i + 1], flatRanges[i + 2]]);
+        }
+        return { chunks, up, items, idToChunk, chunkIdxById, ranges };
+      }).catch(err => { staticIdxPromise = null; throw err; });
+    }
+    const p = staticIdxPromise;
+    if (!signal) return p;
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) return reject(abortErr());
+      const onAbort = () => reject(abortErr());
+      signal.addEventListener('abort', onAbort, { once: true });
+      p.then(d => { signal.removeEventListener('abort', onAbort); resolve(d); }, e => { signal.removeEventListener('abort', onAbort); reject(e); });
+    });
+  }
+
+  /** @param {any} idx @param {number} ci */
+  function chainFrom(idx, ci) {
+    const out = [];
+    let cur = ci, guard = 0;
+    while (cur >= 0 && cur < idx.chunks.length && ++guard <= 256) {
+      out.push(idx.chunks[cur]);
+      cur = idx.up[cur];
+    }
+    out.reverse();
+    return out;
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] @returns {Promise<Chunk>} */
+  async function chunk(id, signal) {
+    const m = await resolveMode(signal);
+    const url = m === 'static'
+      ? `${base}/chunks/${safeId(id)}.json`
+      : `${base}/chunk/${encodeURIComponent(id)}`;
+    return getJson(url, signal);
+  }
+
+  /** @param {string} id @param {number} [from] @param {AbortSignal} [signal] @returns {Promise<Content>} */
+  async function content(id, from = 0, signal) {
+    const m = await resolveMode(signal);
+    const f = Math.max(0, from | 0);
+    if (m === 'server') {
+      const url = `${base}/content/${encodeURIComponent(id)}${f ? '?from=' + f : ''}`;
+      const c = await getJson(url, signal);
+      if (c && c.type === 'image' && c.url && c.url.startsWith('/atlas/')) {
+        const originBase = base.endsWith('/atlas') ? base.slice(0, -6) : '';
+        if (originBase) c.url = originBase + c.url;
+      }
+      return c;
+    }
+
+    // Static mode: symbols slice their parent file's tokenized content page(s) using ranges from search.json.
+    if (id.startsWith('s:')) {
+      const idx = await loadStaticIndex(signal);
+      const rng = idx.ranges.get(id);
+      const hash = id.indexOf('#');
+      if (rng && hash > 2) {
+        const fileId = 'f:' + id.slice(2, hash);
+        const startLine = rng[0], endLine = rng[1], total = Math.max(1, endLine - startLine);
+        const sliceStart = Math.min(total, f);
+        const sliceEnd = Math.min(total, sliceStart + PAGE_LINES);
+        const absStart = startLine + sliceStart, absEnd = startLine + sliceEnd;
+        const p0 = Math.floor(absStart / PAGE_LINES), p1 = Math.floor(Math.max(absStart, absEnd - 1) / PAGE_LINES);
+        const pages = [];
+        for (let p = p0; p <= p1; ++p) pages.push(await getJson(`${base}/content/${safeId(fileId)}.${p}.json`, signal));
+        /** @type {string[]} */ const lines = [];
+        /** @type {Array<[number, number, number, number]>} */ const spans = [];
+        let classes = pages[0] && pages[0].classes || [];
+        for (const pg of pages) {
+          const pf = pg.from || 0;
+          const pl = pg.lines || [];
+          for (let i = 0; i < pl.length; ++i) {
+            const absL = pf + i;
+            if (absL >= absStart && absL < absEnd) lines[absL - absStart] = pl[i];
+          }
+          for (const sp of pg.spans || []) {
+            if (sp[0] >= absStart && sp[0] < absEnd) spans.push([sp[0] - startLine, sp[1], sp[2], sp[3]]);
+          }
+        }
+        return { id, rev: (pages[0] && pages[0].rev) || '', type: 'text', lines, from: sliceStart, total, spans, classes };
+      }
+    }
+
+    const page = Math.floor(f / PAGE_LINES);
+    const c = await getJson(`${base}/content/${safeId(id)}.${page}.json`, signal);
+    if (c && c.type === 'image' && c.url && !/^https?:\/\/|^\//.test(c.url)) {
+      c.url = base + '/' + c.url;
+    }
+    return c;
+  }
+
+  /** @param {string} q @param {number} [limit] @param {AbortSignal} [signal] @returns {Promise<Hit[]>} */
+  async function search(q, limit = 30, signal) {
+    const m = await resolveMode(signal);
+    const cap = Math.max(1, Math.min(200, limit | 0 || 30));
+    if (m === 'server') {
+      const url = `${base}/search?q=${encodeURIComponent(q)}&limit=${cap}`;
+      return getJson(url, signal);
+    }
+    const clean = String(q || '').trim().toLowerCase();
+    if (!clean) return [];
+    const idx = await loadStaticIndex(signal);
+    const terms = clean.split(/\s+/).filter(Boolean);
+    /** @type {Array<{ id: string, name: string, kind: string, ci: number, score: number }>} */ const hits = [];
+    for (let i = 0; i < idx.items.length; ++i) {
+      const e = idx.items[i];
+      let score = 0;
+      if (e.lower === clean) score = 100;
+      else if (e.lower.startsWith(clean)) score = 82 - Math.min(15, (e.lower.length - clean.length) * 0.3);
+      else if (e.lower.includes(clean)) {
+        const at = e.lower.indexOf(clean);
+        const boundary = at === 0 || /[^a-z0-9]/.test(e.lower[at - 1]);
+        score = (boundary ? 68 : 56) - Math.min(12, at * 0.2);
+      } else if (e.relLower && e.relLower.includes(clean)) {
+        score = 44;
+      } else if (terms.length > 1) {
+        const hay = e.lower + ' ' + e.relLower;
+        let ok = true;
+        for (const t of terms) if (!hay.includes(t)) { ok = false; break; }
+        if (ok) score = 48;
+      }
+      if (score <= 0) continue;
+      score += (/** @type {any} */ (KIND_RANK)[e.kind] || 0) * 1.5;
+      hits.push({ id: e.id, name: e.name, kind: e.kind, ci: e.ci, score });
+    }
+    hits.sort((a, b) => b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    return hits.slice(0, cap).map(h => ({
+      id: h.id, name: h.name, kind: h.kind, path: chainFrom(idx, h.ci), score: Math.round(h.score * 100) / 100,
+    }));
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] @returns {Promise<string[]>} */
+  async function pathOf(id, signal) {
+    const m = await resolveMode(signal);
+    if (m === 'server') {
+      return getJson(`${base}/path/${encodeURIComponent(id)}`, signal);
+    }
+    const idx = await loadStaticIndex(signal);
+    const ci = idx.chunkIdxById.has(id) ? idx.chunkIdxById.get(id) : idx.idToChunk.get(id);
+    if (ci === undefined) {
+      const err = /** @type {any} */ (new Error(`Node not found: ${id}`));
+      err.status = 404;
+      throw err;
+    }
+    return chainFrom(idx, ci);
+  }
+
+  /**
+   * Subscribe to server-sent change and live events when connected to a live server.
+   * Uses EventSource when present, falling back to a streaming fetch reader in environments without EventSource.
+   * @param {(ids: string[]) => void} changed
+   * @param {(event: LiveEvent) => void} [live]
+   */
+  function watch(changed, live) {
+    if (mode === 'static') return () => {};
+    let stopped = false;
+    /** @type {any} */ let es = null;
+    /** @type {AbortController | null} */ let ac = null;
+    /** @type {any} */ let retryTimer = null;
+
+    const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData) => {
+      if (stopped || !rawData) return;
+      try {
+        const data = JSON.parse(rawData);
+        if (evType === 'changed' && Array.isArray(data.ids)) changed(data.ids);
+        else if (evType === 'live' && live && typeof data.id === 'string') live(data);
+      } catch { /* ignore malformed event */ }
+    };
+
+    const startFetchStream = () => {
+      if (stopped) return;
+      ac = new AbortController();
+      doFetch(base + '/events', { signal: ac.signal, headers: { Accept: 'text/event-stream' } }).then(async res => {
+        if (stopped || !res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        while (!stopped) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let sep;
+          while ((sep = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, sep);
+            buf = buf.slice(sep + 2);
+            let evType = 'message', dataLines = [];
+            for (const line of block.split('\n')) {
+              if (line.startsWith('event:')) evType = line.slice(6).trim();
+              else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+            }
+            if (dataLines.length) dispatch(evType, dataLines.join('\n'));
+          }
+        }
+      }).catch(() => {}).finally(() => {
+        if (!stopped) retryTimer = setTimeout(startFetchStream, 500);
+      });
+    };
+
+    const connect = () => {
+      if (stopped) return;
+      if (ES) {
+        es = new ES(base + '/events');
+        es.addEventListener('changed', (/** @type {any} */ e) => dispatch('changed', e.data));
+        es.addEventListener('live', (/** @type {any} */ e) => dispatch('live', e.data));
+      } else {
+        startFetchStream();
+      }
+    };
+
+    if (mode === 'server') {
+      connect();
+    } else {
+      resolveMode(undefined).then(m => { if (!stopped && m === 'server') connect(); }).catch(() => {});
+    }
+
+    return () => {
+      stopped = true;
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      if (es) { try { es.close(); } catch { /* ignore */ } es = null; }
+      if (ac) { try { ac.abort(); } catch { /* ignore */ } ac = null; }
+    };
+  }
+
+  return { root: rootId, chunk, content, search, path: pathOf, watch };
+}
+
+const api = { create, safeId };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+/** @type {any} */ (root).S88AtlasSourceHttp = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

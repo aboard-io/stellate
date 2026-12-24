@@ -1,4 +1,4 @@
-// The contract of the atlas: a zoomable space of things. docs/ZUI.md says why. (GPL-3.0-or-later)
+// The contract of the atlas: a zoomable space of things. docs/ZUI.md says why. (MIT)
 // Pure parts (space, camera, lock) run in node. Only gl.js and atlas.js touch the page.
 
 /** A rectangle in its chunk's unit space: 0..1 across the chunk's own width AND 0..1 down its own height. */

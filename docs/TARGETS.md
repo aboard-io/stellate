@@ -76,12 +76,16 @@ Steps 3, 4 and 5 can run at the same time once 2 is done. Step 7 waits for the c
 
 ## Decided
 
-- **Licence: GPL, version 3 or later**, for every target (2026-12-23). JUCE comes to the Mac apps and plug-ins under AGPL version 3, which may be combined with it. Whoever is given a build must be able to get its source.
+- **Licence: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own licence, and three of those ask for more than MIT does:
+  - **JUCE**, in the Mac and iPhone apps and the plug-ins: AGPL version 3, or a paid JUCE licence. Without the paid one, a build with JUCE in it goes out under the AGPL, with its source. Our own files in it are still MIT.
+  - **reSID**, in the C64 plug-in only: GPL. That plug-in goes out under the GPL.
+  - **abc2svg**, a file by itself in the page: LGPL. It may stay beside MIT code as long as it can be replaced and its licence goes with it.
+  The engine, the page, the command line, the libraries in `ui/lib/` and the map have none of the first two in them.
 - **Windows comes later**, after the Mac apps and plug-ins are finished.
 
 ## To settle before iOS
 
-Apple's App Store terms conflict with the GPL. Whoever owns all the code can still put it there, on terms of their own. Code owned by others can go only if its licence allows:
+Apple's App Store terms conflict with the GPL and the AGPL. Our own code is MIT and can go there. Code owned by others can go only if its licence allows:
 
 - JUCE under its own licence, not AGPL, for that build alone; or no JUCE.
 - `ui/vendor/abc2svg-1.js`, the notation library, is LGPL. Check it, or leave it out.

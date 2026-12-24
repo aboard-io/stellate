@@ -1,0 +1,520 @@
+// HTTP server for the STELLATE 88 system atlas: serves chunks, syntax-highlighted content,
+// search, paths, SSE change/live streams, and localhost-only POST /atlas/live.
+// Run directly: node tools/atlas/server.mjs [--port 8097] [--root <dir>]
+// Or mount in tools/serve.mjs via `import { atlas } from './atlas/server.mjs'`.
+// GPL-3.0-or-later
+import http from 'node:http';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { buildIndex } from './index.mjs';
+
+const DEFAULT_PORT = 8097;
+const HOST = '127.0.0.1';
+const MAX_LIVE_BYTES = 32 * 1024;
+const MAX_LIVE_EVENTS = 200;
+const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const LOCALHOST_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const LOOPBACK_ADDR = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+const MIME = {
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  ico: 'image/x-icon',
+};
+
+function chooseEncoding(req) {
+  const ae = String(req.headers['accept-encoding'] || '').toLowerCase();
+  if (ae.includes('br')) return 'br';
+  if (ae.includes('gzip')) return 'gzip';
+  return 'identity';
+}
+
+function etagMatches(req, etag) {
+  const inm = req.headers['if-none-match'];
+  if (!inm) return false;
+  return String(inm).split(',').some(t => t.trim() === etag || t.trim() === 'W/' + etag);
+}
+
+function compress(buf, enc) {
+  if (enc === 'br') return zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } });
+  if (enc === 'gzip') return zlib.gzipSync(buf, { level: 6 });
+  return buf;
+}
+
+function corsHeaders(req) {
+  const origin = req.headers.origin;
+  if (origin && LOCALHOST_ORIGIN.test(origin)) {
+    return {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Vary': 'Origin, Accept-Encoding',
+    };
+  }
+  return { 'Vary': 'Accept-Encoding' };
+}
+
+function isLocalOriginOk(req) {
+  const addr = req.socket && req.socket.remoteAddress;
+  if (addr && !LOOPBACK_ADDR.has(addr)) return false;
+  const host = req.headers.host;
+  if (host && !LOCALHOST_HOST.test(host)) return false;
+  const origin = req.headers.origin;
+  if (origin !== undefined && !LOCALHOST_ORIGIN.test(origin)) return false;
+  return true;
+}
+
+/**
+ * Create an atlas HTTP handler, watcher, and SSE hub for a repository.
+ * @param {{ root?: string, index?: ReturnType<typeof buildIndex>, watch?: boolean, debounceMs?: number }} [opts]
+ */
+export function createAtlas(opts = {}) {
+  const index = opts.index || buildIndex(opts.root);
+  const debounceMs = opts.debounceMs ?? 15;
+  /** @type {Set<http.ServerResponse>} */
+  const sseClients = new Set();
+  /** @type {Map<string, ReturnType<typeof setTimeout>>} */
+  const pending = new Map();
+  /** @type {fs.FSWatcher[]} */
+  const watchers = [];
+  let closed = false;
+
+  // Periodic SSE keepalive; unref so it never blocks graceful shutdown.
+  const keepalive = setInterval(() => {
+    for (const res of sseClients) {
+      if (res.destroyed || res.writableEnded) { sseClients.delete(res); continue; }
+      try { res.write(': ping\n\n'); } catch { sseClients.delete(res); }
+    }
+  }, 25000);
+  keepalive.unref();
+
+  function broadcast(eventName, payload) {
+    if (!sseClients.size) return;
+    const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+    for (const res of sseClients) {
+      if (res.destroyed || res.writableEnded) { sseClients.delete(res); continue; }
+      try { res.write(msg); } catch { sseClients.delete(res); }
+    }
+  }
+
+  function broadcastChanged(ids) {
+    if (ids && ids.length) broadcast('changed', { ids });
+  }
+
+  function broadcastLive(ev) {
+    broadcast('live', ev);
+  }
+
+  function scheduleFileUpdate(rel) {
+    if (closed) return;
+    const norm = String(rel || '').split(path.sep).join('/');
+    if (!index.fileNodes.has(norm)) return;
+    const prev = pending.get(norm);
+    if (prev) clearTimeout(prev);
+    const timer = setTimeout(() => {
+      pending.delete(norm);
+      if (closed) return;
+      const res = index.updateFile(norm);
+      if (res && res.changedIds.length) broadcastChanged(res.changedIds);
+    }, debounceMs);
+    pending.set(norm, timer);
+  }
+
+  if (opts.watch !== false) {
+    try {
+      const w = fs.watch(index.root, { recursive: true }, (_eventType, filename) => {
+        if (filename) scheduleFileUpdate(String(filename));
+      });
+      w.on('error', () => { /* ignore transient fs.watch errors */ });
+      watchers.push(w);
+    } catch {
+      // Fallback for platforms where recursive fs.watch is unavailable: watch tracked directories.
+      const dirs = new Set(['']);
+      for (const rel of index.fileNodes.keys()) {
+        const d = path.posix.dirname(rel);
+        if (d && d !== '.') dirs.add(d);
+      }
+      for (const d of dirs) {
+        try {
+          const absDir = d ? path.join(index.root, d) : index.root;
+          const w = fs.watch(absDir, (_ev, filename) => {
+            if (!filename) return;
+            const rel = d ? d + '/' + String(filename) : String(filename);
+            scheduleFileUpdate(rel);
+          });
+          w.on('error', () => {});
+          watchers.push(w);
+        } catch { /* ignore */ }
+      }
+    }
+  }
+
+  function sendJson(req, res, buf, etag, cancelledRef) {
+    if (cancelledRef.aborted || req.destroyed || res.destroyed) return;
+    const baseHead = {
+      ...corsHeaders(req),
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      ...(etag ? { ETag: etag } : {}),
+    };
+    if (etag && etagMatches(req, etag)) {
+      res.writeHead(304, baseHead);
+      res.end();
+      return;
+    }
+    const enc = chooseEncoding(req);
+    const out = enc === 'identity' ? buf : compress(buf, enc);
+    if (cancelledRef.aborted || req.destroyed || res.destroyed) return;
+    if (enc !== 'identity') baseHead['Content-Encoding'] = enc;
+    baseHead['Content-Length'] = out.length;
+    res.writeHead(200, baseHead);
+    if (req.method === 'HEAD') return res.end();
+    res.end(out);
+  }
+
+  function sendError(req, res, status, msg) {
+    if (req.destroyed || res.destroyed || res.writableEnded) return;
+    const body = Buffer.from(JSON.stringify({ error: msg }), 'utf8');
+    res.writeHead(status, {
+      ...corsHeaders(req),
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': body.length,
+    });
+    res.end(body);
+  }
+
+  /**
+   * HTTP request handler compatible with `http.createServer` and `tools/serve.mjs`.
+   * @param {http.IncomingMessage} req
+   * @param {http.ServerResponse} res
+   */
+  async function atlas(req, res) {
+    const cancelled = { aborted: req.destroyed || res.destroyed };
+    const ac = new AbortController();
+    const onAbort = () => {
+      if (!res.writableEnded) {
+        cancelled.aborted = true;
+        ac.abort();
+      }
+    };
+    // Note: in Node 16+, req 'close' fires as soon as the request body finishes reading (req.complete === true);
+    // res 'close' with !res.writableEnded is the actual signal that the client disconnected early.
+    res.on('close', onAbort);
+    req.on('aborted', onAbort);
+    if (cancelled.aborted) return;
+
+    let url;
+    try {
+      url = new URL(req.url || '/', 'http://127.0.0.1');
+    } catch {
+      return sendError(req, res, 400, 'Bad URL');
+    }
+    const pathname = url.pathname;
+
+    if (req.method === 'OPTIONS' && pathname.startsWith('/atlas/')) {
+      if (!isLocalOriginOk(req)) return sendError(req, res, 403, 'Forbidden origin');
+      res.writeHead(204, corsHeaders(req));
+      return res.end();
+    }
+
+    if (req.method === 'POST' && pathname === '/atlas/live') {
+      if (!isLocalOriginOk(req)) return sendError(req, res, 403, 'Localhost origin required');
+      const cl = parseInt(req.headers['content-length'] || '0', 10);
+      if (cl > MAX_LIVE_BYTES) {
+        const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
+        res.writeHead(413, {
+          ...corsHeaders(req),
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Length': body.length,
+          Connection: 'close',
+        });
+        res.end(body);
+        req.resume();
+        return;
+      }
+      const chunks = [];
+      let total = 0;
+      let tooBig = false;
+      try {
+        for await (const part of req) {
+          if (cancelled.aborted) return;
+          total += part.length;
+          if (total > MAX_LIVE_BYTES) {
+            tooBig = true;
+            const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
+            res.writeHead(413, {
+              ...corsHeaders(req),
+              'Content-Type': 'application/json; charset=utf-8',
+              'Content-Length': body.length,
+              Connection: 'close',
+            });
+            res.end(body, () => { req.destroy(); });
+            return;
+          }
+          chunks.push(part);
+        }
+      } catch {
+        return;
+      }
+      if (tooBig || cancelled.aborted) return;
+      let body;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      } catch {
+        return sendError(req, res, 400, 'Invalid JSON');
+      }
+      const rawEvents = Array.isArray(body && body.events) ? body.events : null;
+      if (!rawEvents) return sendError(req, res, 400, 'Missing events array');
+      let count = 0;
+      for (const ev of rawEvents.slice(0, MAX_LIVE_EVENTS)) {
+        if (!ev || typeof ev !== 'object') continue;
+        const id = index.resolveLiveId(ev);
+        if (!id) continue;
+        const rawHeat = Number(ev.heat);
+        const heat = Number.isFinite(rawHeat) ? Math.max(0, Math.min(1, rawHeat)) : 1;
+        const what = typeof ev.what === 'string' ? ev.what.slice(0, 120) : '';
+        broadcastLive({ id, heat, what });
+        ++count;
+      }
+      const reply = Buffer.from(JSON.stringify({ ok: true, count }), 'utf8');
+      res.writeHead(200, {
+        ...corsHeaders(req),
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': reply.length,
+      });
+      return res.end(reply);
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return sendError(req, res, 405, 'Method not allowed');
+    }
+
+    if (pathname === '/atlas/manifest.json') {
+      const etag = `"m:${index.rev}"`;
+      const buf = Buffer.from(JSON.stringify({ v: 1, mode: 'server', root: index.rootId, rev: index.rev }), 'utf8');
+      return sendJson(req, res, buf, etag, cancelled);
+    }
+
+    if (pathname === '/atlas/events') {
+      res.writeHead(200, {
+        ...corsHeaders(req),
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.write(': ok\n\n');
+      sseClients.add(res);
+      const drop = () => { sseClients.delete(res); };
+      res.on('close', drop);
+      return;
+    }
+
+    if (pathname.startsWith('/atlas/chunk/')) {
+      let id;
+      try { id = decodeURIComponent(pathname.slice('/atlas/chunk/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
+      const entry = index.chunkBuf(id);
+      if (!entry) return sendError(req, res, 404, 'Chunk not found');
+      const etag = `"${entry.rev}"`;
+      const head = {
+        ...corsHeaders(req),
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        ETag: etag,
+      };
+      if (etagMatches(req, etag)) {
+        res.writeHead(304, head);
+        return res.end();
+      }
+      const enc = chooseEncoding(req);
+      let out;
+      if (enc === 'br') {
+        if (!entry.br) entry.br = compress(entry.raw, 'br');
+        out = entry.br;
+        head['Content-Encoding'] = 'br';
+      } else if (enc === 'gzip') {
+        if (!entry.gz) entry.gz = compress(entry.raw, 'gzip');
+        out = entry.gz;
+        head['Content-Encoding'] = 'gzip';
+      } else {
+        out = entry.raw;
+      }
+      if (cancelled.aborted || req.destroyed || res.destroyed) return;
+      head['Content-Length'] = out.length;
+      res.writeHead(200, head);
+      if (req.method === 'HEAD') return res.end();
+      return res.end(out);
+    }
+
+    if (pathname.startsWith('/atlas/content/')) {
+      let id;
+      try { id = decodeURIComponent(pathname.slice('/atlas/content/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
+      // Strict index lookup: request strings never touch the filesystem.
+      const node = index.nodes.get(id);
+      if (!node || !node.hasContent) return sendError(req, res, 404, 'Content not found');
+      const from = Math.max(0, parseInt(url.searchParams.get('from') || '0', 10) || 0);
+      const etag = `"c:${node.fileRev}:${from}"`;
+      if (etagMatches(req, etag)) {
+        res.writeHead(304, {
+          ...corsHeaders(req),
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache',
+          ETag: etag,
+        });
+        return res.end();
+      }
+      try {
+        const content = await index.readContent(id, from, ac.signal);
+        if (cancelled.aborted || req.destroyed || res.destroyed) return;
+        if (!content) return sendError(req, res, 404, 'Content not found');
+        const buf = Buffer.from(JSON.stringify(content), 'utf8');
+        return sendJson(req, res, buf, etag, cancelled);
+      } catch (err) {
+        if (cancelled.aborted || (err && err.name === 'AbortError')) return;
+        return sendError(req, res, 500, 'Read failed');
+      }
+    }
+
+    if (pathname.startsWith('/atlas/asset/')) {
+      let id;
+      try { id = decodeURIComponent(pathname.slice('/atlas/asset/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
+      const asset = index.assetPath(id);
+      if (!asset) return sendError(req, res, 404, 'Asset not found');
+      const etag = `"a:${asset.rev}"`;
+      const head = {
+        ...corsHeaders(req),
+        'Content-Type': MIME[asset.ext] || 'application/octet-stream',
+        'Cache-Control': 'no-cache',
+        ETag: etag,
+      };
+      if (etagMatches(req, etag)) {
+        res.writeHead(304, head);
+        return res.end();
+      }
+      try {
+        const data = await fsp.readFile(asset.abs, { signal: ac.signal });
+        if (cancelled.aborted || req.destroyed || res.destroyed) return;
+        head['Content-Length'] = data.length;
+        res.writeHead(200, head);
+        if (req.method === 'HEAD') return res.end();
+        return res.end(data);
+      } catch (err) {
+        if (cancelled.aborted || (err && err.name === 'AbortError')) return;
+        return sendError(req, res, 404, 'Asset not found');
+      }
+    }
+
+    if (pathname === '/atlas/search') {
+      const q = url.searchParams.get('q') || '';
+      const limit = parseInt(url.searchParams.get('limit') || '30', 10) || 30;
+      const hits = index.search(q, limit);
+      const buf = Buffer.from(JSON.stringify(hits), 'utf8');
+      return sendJson(req, res, buf, '', cancelled);
+    }
+
+    if (pathname.startsWith('/atlas/path/')) {
+      let id;
+      try { id = decodeURIComponent(pathname.slice('/atlas/path/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
+      const chain = index.path(id);
+      if (!chain) return sendError(req, res, 404, 'Node not found');
+      const etag = `"p:${index.rev}"`;
+      const buf = Buffer.from(JSON.stringify(chain), 'utf8');
+      return sendJson(req, res, buf, etag, cancelled);
+    }
+
+    return sendError(req, res, 404, 'Not found');
+  }
+
+  function close() {
+    if (closed) return;
+    closed = true;
+    clearInterval(keepalive);
+    for (const t of pending.values()) clearTimeout(t);
+    pending.clear();
+    for (const w of watchers) { try { w.close(); } catch { /* ignore */ } }
+    watchers.length = 0;
+    for (const res of sseClients) { try { res.end(); } catch { /* ignore */ } }
+    sseClients.clear();
+  }
+
+  return { atlas, index, close, broadcastChanged, broadcastLive };
+}
+
+// Lazy singleton handler so tools/serve.mjs can mount `atlas(req, res)` directly without setup.
+let defaultInstance = null;
+/**
+ * Default mounted request handler for the current repository.
+ * @param {http.IncomingMessage} req
+ * @param {http.ServerResponse} res
+ */
+export function atlas(req, res) {
+  if (!defaultInstance) defaultInstance = createAtlas();
+  return defaultInstance.atlas(req, res);
+}
+
+/**
+ * Start a standalone localhost-only HTTP server on 127.0.0.1.
+ * @param {{ port?: number, root?: string, index?: ReturnType<typeof buildIndex>, watch?: boolean, debounceMs?: number }} [opts]
+ */
+export function startServer(opts = {}) {
+  const wantPort = opts.port !== undefined ? opts.port : DEFAULT_PORT;
+  const inst = createAtlas(opts);
+  const server = http.createServer((req, res) => { inst.atlas(req, res); });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(wantPort, HOST, () => {
+      server.off('error', reject);
+      const addr = server.address();
+      const port = typeof addr === 'object' && addr ? addr.port : wantPort;
+      resolve({
+        server,
+        host: HOST,
+        port,
+        url: `http://${HOST}:${port}/atlas`,
+        atlas: inst.atlas,
+        index: inst.index,
+        broadcastChanged: inst.broadcastChanged,
+        broadcastLive: inst.broadcastLive,
+        close() {
+          inst.close();
+          return new Promise(r => {
+            server.close(() => r());
+            if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+          });
+        },
+      });
+    });
+  });
+}
+
+// CLI entry point: `node tools/atlas/server.mjs [--port 8097] [--root <dir>]`
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  let port = DEFAULT_PORT;
+  let root;
+  for (let i = 0; i < args.length; ++i) {
+    if (args[i] === '--port' && args[i + 1] !== undefined) {
+      const n = Number(args[++i]);
+      if (Number.isInteger(n) && n >= 0 && n <= 65535) port = n;
+    } else if (args[i].startsWith('--port=')) {
+      const n = Number(args[i].slice(7));
+      if (Number.isInteger(n) && n >= 0 && n <= 65535) port = n;
+    } else if (args[i] === '--root' && args[i + 1]) {
+      root = args[++i];
+    } else if (args[i].startsWith('--root=')) {
+      root = args[i].slice(7);
+    }
+  }
+  const srv = await startServer({ port, root });
+  console.log(`atlas server: http://${srv.host}:${srv.port}/atlas (${srv.index.nodes.size} nodes, ${srv.index.chunks.size} chunks, ${srv.index.buildMs.toFixed(0)} ms)`);
+  const stop = async () => { await srv.close(); process.exit(0); };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+}

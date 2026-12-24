@@ -1,0 +1,1332 @@
+// System atlas index: builds the zoomable tree of tracked repository files
+// (system > products > folders > files > symbols), lays it out with ui/lib/atlas/math.js,
+// cuts it into Chunk objects (<= 600 nodes, <= 64 KB JSON), and updates incrementally on edit.
+// GPL-3.0-or-later
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { tokenizeLines } from './tokens.mjs';
+
+const require = createRequire(import.meta.url);
+const A = require('../../ui/lib/atlas/math.js');
+
+export const ROOT_ID = 'system';
+export const MAX_CHUNK_NODES = 600;
+export const MAX_CHUNK_BYTES = 65536;
+export const ROOT_ASPECT = 1.6;
+const GROUP_FANOUT = 180;
+const GROUP_TARGET = 135;
+const LEVEL1_NODE_CAP = 64;
+const LEVEL1_BYTE_CAP = 9500;
+const DEEP_NODE_CAP = 360;
+const DEEP_BYTE_CAP = 48000;
+
+export const IMAGE_EXTS = new Set(['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif', 'ico']);
+export const DATA_EXTS = new Set(['json', 'mid', 'midi', 'wasm', 'bin', 'ttf', 'woff2', 'wav', 'mp3', 'ogg', 'npz', 'als', 'webmanifest']);
+const TEXT_DATA_EXTS = new Set(['json', 'webmanifest']);
+const SCAN_EXTS = new Set(['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'spl', 'md']);
+const TEXT_EXTS = new Set([
+  'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'inc',
+  'spl', 'md', 'txt', 'css', 'html', 'svg', 'xml', 'py', 'sh', 'cmake', 'tsv', 'csv',
+  'json', 'webmanifest', 'yml', 'yaml', 'conf', 'service', 'license', 'gitignore', 'editorconfig',
+]);
+
+const PRODUCT_COLORS = {
+  composer: '#3b6ea5', voice: '#a35d8a', rack: '#c47a2c', modeler: '#4a8c6f',
+  play: '#c95b42', spl: '#6d5da8', commands: '#4b8594', studio: '#2f6f8f',
+  design: '#b86e56', presets: '#7a8a46', song: '#5a78a8', engine: '#8c4a4a',
+  repo: '#6e767a',
+};
+const KIND_COLORS = {
+  system: '#d8ddd9',
+  code: '#4f738a',
+  doc: '#6e8c74',
+  image: '#b36b8c',
+  data: '#9e8447',
+  function: '#467499',
+  class: '#755c9e',
+  command: '#b8683c',
+  def: '#548c6e',
+  heading: '#6b8572',
+};
+
+const round6 = v => Math.round(v * 1e6) / 1e6;
+const round2 = v => Math.round(v * 100) / 100;
+const clamp01 = v => (v <= 0 ? 0 : v >= 1 ? 1 : v);
+
+/**
+ * Deterministic filesystem- and URL-safe key for static export, mirrored in source-http.js.
+ * Keeps [A-Za-z0-9.-], escapes everything else as ~XX, and hashes keys over 140 chars.
+ * @param {string} id
+ */
+export function safeId(id) {
+  let out = '';
+  for (let i = 0; i < id.length; ++i) {
+    const c = id.charCodeAt(i);
+    if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 45 || c === 46) out += id[i];
+    else if (c < 256) out += '~' + c.toString(16).padStart(2, '0');
+    else out += '~u' + c.toString(16).padStart(4, '0');
+  }
+  if (out.length <= 140) return out;
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < id.length; ++i) {
+    const c = id.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return out.slice(0, 120) + '~h' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+function extOf(relPath) {
+  const base = path.basename(relPath);
+  const dot = base.lastIndexOf('.');
+  if (dot <= 0) return '';
+  return base.slice(dot + 1).toLowerCase();
+}
+
+function fileKind(relPath) {
+  const ext = extOf(relPath);
+  if (IMAGE_EXTS.has(ext)) return 'image';
+  if (DATA_EXTS.has(ext)) return 'data';
+  if (ext === 'md' || ext === 'txt' || ext === 'license' || path.basename(relPath) === 'LICENSE') return 'doc';
+  return 'code';
+}
+
+function hasTextContent(relPath) {
+  const ext = extOf(relPath);
+  if (IMAGE_EXTS.has(ext)) return false;
+  if (DATA_EXTS.has(ext)) return TEXT_DATA_EXTS.has(ext);
+  if (TEXT_EXTS.has(ext)) return true;
+  const base = path.basename(relPath);
+  return base === 'CMakeLists.txt' || base === 'LICENSE' || base === '_headers' || base === '.gitignore' || base === '.editorconfig';
+}
+
+/** Verify a path resolves inside realRoot, blocking symlinks escaping the repository. */
+function isInsideRoot(absPath, realRoot) {
+  try {
+    const real = fs.realpathSync(absPath);
+    return real === realRoot || real.startsWith(realRoot + path.sep);
+  } catch {
+    return false;
+  }
+}
+
+/** Convert glob patterns from products/products.json (same semantics as tools/products.mjs). */
+function globToRegex(g) {
+  return new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
+}
+
+/**
+ * List tracked files with `git ls-files -z` (never untracked or ignored).
+ * Falls back to a .gitignore-respecting walker only when git is unavailable for `root`.
+ */
+function discoverFiles(root, realRoot) {
+  try {
+    const raw = execFileSync('git', ['ls-files', '-z'], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 1 << 26,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const out = [];
+    for (const rel of raw.split('\0')) {
+      if (!rel) continue;
+      const abs = path.join(root, rel);
+      try {
+        const st = fs.lstatSync(abs);
+        if (st.isSymbolicLink()) {
+          if (!isInsideRoot(abs, realRoot)) continue;
+          if (!fs.statSync(abs).isFile()) continue;
+        } else if (!st.isFile()) {
+          continue;
+        }
+        out.push(rel.split(path.sep).join('/'));
+      } catch {
+        // Tracked file deleted from working tree: skip.
+      }
+    }
+    return { files: out, fromGit: true };
+  } catch {
+    return { files: walkFallback(root, realRoot), fromGit: false };
+  }
+}
+
+/** Fallback directory walker used only when `git ls-files` cannot run on `root`. */
+function walkFallback(root, realRoot) {
+  const ignoreRules = [];
+  try {
+    const gi = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
+    for (const raw of gi.split('\n')) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#') || line.startsWith('!')) continue;
+      const anchored = line.startsWith('/');
+      const dirOnly = line.endsWith('/');
+      const pat = line.replace(/^\/+/, '').replace(/\/+$/, '');
+      const rx = new RegExp((anchored ? '^' : '(?:^|/)') + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + (dirOnly ? '(?:/|$)' : '(?:/|$)'));
+      ignoreRules.push(rx);
+    }
+  } catch { /* no .gitignore */ }
+
+  const out = [];
+  const skipDir = new Set(['.git', 'node_modules', '__pycache__', 'dist', 'build-vsts']);
+  function walk(dir, prefix) {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const name = e.name;
+      if (name === '.git' || name === '.DS_Store') continue;
+      const rel = prefix ? prefix + '/' + name : name;
+      if (e.isDirectory()) {
+        if (skipDir.has(name) || name.startsWith('build')) continue;
+        if (ignoreRules.some(rx => rx.test(rel + '/'))) continue;
+        walk(path.join(dir, name), rel);
+      } else if (e.isFile() || e.isSymbolicLink()) {
+        if (ignoreRules.some(rx => rx.test(rel))) continue;
+        const abs = path.join(dir, name);
+        if (e.isSymbolicLink()) {
+          if (!isInsideRoot(abs, realRoot)) continue;
+          try { if (!fs.statSync(abs).isFile()) continue; } catch { continue; }
+        }
+        out.push(rel);
+      }
+    }
+  }
+  walk(root, '');
+  return out;
+}
+
+/**
+ * Compute per-file last commit timestamp and commit count in a single `git log` pass.
+ * Returns { lastTs: Map<string, number>, commits: Map<string, number>, ok: boolean }.
+ */
+function readGitHistory(root) {
+  const lastTs = new Map();
+  const commits = new Map();
+  try {
+    const raw = execFileSync('git', ['log', '--no-renames', '--format=@%ct', '--name-only'], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 1 << 27,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    let ts = 0;
+    let start = 0;
+    const len = raw.length;
+    while (start < len) {
+      let end = raw.indexOf('\n', start);
+      if (end < 0) end = len;
+      if (end > start) {
+        if (raw.charCodeAt(start) === 64) { // '@'
+          ts = parseInt(raw.slice(start + 1, end), 10) || 0;
+        } else {
+          const f = raw.slice(start, end);
+          if (!lastTs.has(f)) lastTs.set(f, ts);
+          commits.set(f, (commits.get(f) || 0) + 1);
+        }
+      }
+      start = end + 1;
+    }
+    return { lastTs, commits, ok: true };
+  } catch {
+    return { lastTs, commits, ok: false };
+  }
+}
+
+/**
+ * Cheap single-pass symbol scanner for js/mjs/ts/cpp/h/spl/md.
+ * Returns [{ name, kind, line, endLine }] with 0-based line numbers.
+ */
+export function scanSymbols(text, relPath) {
+  const ext = extOf(relPath);
+  if (!SCAN_EXTS.has(ext)) return [];
+  if (relPath.startsWith('ui/vendor/')) return [];
+  const lines = text.split('\n');
+  // Skip minified/bundled files so they don't flood the tree with garbage symbols.
+  if (text.length > 10000 && text.length / Math.max(1, lines.length) > 300) return [];
+
+  /** @type {Array<{ name: string, kind: string, line: number, endLine: number }>} */
+  const raw = [];
+  const add = (name, kind, line) => {
+    if (!name || name.length > 80) return;
+    raw.push({ name, kind, line, endLine: lines.length });
+  };
+
+  if (ext === 'js' || ext === 'mjs' || ext === 'cjs' || ext === 'ts' || ext === 'tsx' || ext === 'jsx') {
+    const isCommandFile = relPath.startsWith('ui/os/app/') || text.includes('C.def') || text.includes('C.defs');
+    for (let i = 0; i < lines.length; ++i) {
+      const l = lines[i];
+      if (!l || l.length > 500) continue;
+      const trim = l.trimStart();
+      if (trim.startsWith('//') || trim.startsWith('*') || trim.startsWith('/*')) continue;
+
+      let m;
+      if ((m = /^(?: {0,4})(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s+([A-Za-z_$][\w$]*)\s*\(/.exec(l))) {
+        add(m[1], 'function', i);
+      } else if ((m = /^(?: {0,4})(?:export\s+(?:default\s+)?)?class\s+([A-Za-z_$][\w$]*)\b/.exec(l))) {
+        add(m[1], 'class', i);
+      } else if ((m = /^(?: {0,2})(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|function\b)/.exec(l))) {
+        add(m[1], 'function', i);
+      } else if ((m = /^(?: {0,2})(?:window|globalThis|root)\.(S88[A-Za-z0-9_]*)\s*=(?!=)/.exec(l))) {
+        add(m[1], 'class', i);
+      } else if ((m = /^(?: {0,2})[A-Z]\.([a-zA-Z_][\w$]*)\s*=\s*(?:async\s+)?(?:\(|[a-zA-Z_$][\w$]*\s*=>|function\b)/.exec(l))) {
+        add(m[1], 'function', i);
+      }
+
+      if (isCommandFile) {
+        let cm;
+        if ((cm = /\bC\.def\(\s*['"]([a-zA-Z][\w.-]*)['"]/.exec(l))) {
+          add(cm[1], 'command', i);
+        } else if ((cm = /^\s*\{\s*id:\s*['"]([a-zA-Z][\w]*\.[a-zA-Z][\w.-]*)['"]/.exec(l))) {
+          add(cm[1], 'command', i);
+        } else if ((cm = /\bA\.labCommands\(\s*['"]([a-zA-Z][\w.-]*)['"]/.exec(l))) {
+          add(cm[1] + '.*', 'command', i);
+        }
+      }
+    }
+  } else if (ext === 'cpp' || ext === 'cc' || ext === 'cxx' || ext === 'c' || ext === 'h' || ext === 'hpp' || ext === 'mm') {
+    const ctrl = new Set(['if', 'for', 'while', 'switch', 'catch', 'else', 'return', 'sizeof', 'static_assert', 'defined', 'decltype']);
+    for (let i = 0; i < lines.length; ++i) {
+      const l = lines[i];
+      if (!l || l.length > 400) continue;
+      const trim = l.trimStart();
+      if (trim.startsWith('//') || trim.startsWith('*') || trim.startsWith('/*') || trim.startsWith('#')) continue;
+      let m;
+      if ((m = /^(?: {0,4})(?:template\s*<[^>]*>\s*)?(?:class|struct|enum(?:\s+class)?|namespace)\s+([A-Za-z_]\w*)\b/.exec(l))) {
+        if (!l.trimEnd().endsWith(';')) add(m[1], 'class', i);
+      } else if ((m = /^(?: {0,2})(?:(?:static|inline|constexpr|virtual|extern|friend)\s+)*(?:[\w:*&<>]+\s+)+([A-Za-z_~][\w:~]*)\s*\([^;]*$/.exec(l))) {
+        const nm = m[1];
+        if (!ctrl.has(nm) && (l.includes('{') || (i + 1 < lines.length && lines[i + 1].trimStart().startsWith('{')))) {
+          add(nm, 'function', i);
+        }
+      }
+    }
+  } else if (ext === 'spl') {
+    for (let i = 0; i < lines.length; ++i) {
+      const l = lines[i];
+      if (!l || l[0] === '#') continue;
+      let m;
+      if ((m = /^(?:def|fn)\s+([A-Za-z_][\w-]*)\s*\(/.exec(l))) {
+        add(m[1], 'def', i);
+      } else if ((m = /^let\s+([A-Za-z_][\w-]*)\s*=/.exec(l))) {
+        add(m[1], 'def', i);
+      }
+    }
+  } else if (ext === 'md') {
+    let fenced = false;
+    for (let i = 0; i < lines.length; ++i) {
+      const l = lines[i];
+      if (/^\s*```/.test(l)) { fenced = !fenced; continue; }
+      if (fenced) continue;
+      const m = /^(#{1,3})\s+(.+?)\s*#*$/.exec(l);
+      if (m) add(m[2].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').slice(0, 72), 'heading', i);
+    }
+  }
+
+  if (!raw.length) return [];
+  // Compute each symbol's line span up to the next symbol (minimum 1 line).
+  for (let i = 0; i < raw.length; ++i) {
+    const nextLine = i + 1 < raw.length ? raw[i + 1].line : lines.length;
+    raw[i].endLine = Math.max(raw[i].line + 1, nextLine);
+  }
+  return raw;
+}
+
+/** Extract image dimensions cheaply from PNG, WebP, or SVG headers. */
+function readImageDimensions(absPath, ext) {
+  try {
+    if (ext === 'png') {
+      const fd = fs.openSync(absPath, 'r');
+      const buf = Buffer.alloc(24);
+      const n = fs.readSync(fd, buf, 0, 24, 0);
+      fs.closeSync(fd);
+      if (n >= 24 && buf[0] === 0x89 && buf[1] === 0x50) {
+        return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+      }
+    } else if (ext === 'webp') {
+      const fd = fs.openSync(absPath, 'r');
+      const buf = Buffer.alloc(32);
+      const n = fs.readSync(fd, buf, 0, 32, 0);
+      fs.closeSync(fd);
+      if (n >= 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+        const tag = buf.toString('ascii', 12, 16);
+        if (tag === 'VP8X' && n >= 30) {
+          return {
+            width: 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16)),
+            height: 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16)),
+          };
+        }
+        if (tag === 'VP8 ' && n >= 30) {
+          return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+        }
+      }
+    } else if (ext === 'svg') {
+      const fd = fs.openSync(absPath, 'r');
+      const buf = Buffer.alloc(1024);
+      const n = fs.readSync(fd, buf, 0, 1024, 0);
+      fs.closeSync(fd);
+      const head = buf.toString('utf8', 0, n);
+      const vb = /viewBox=["'][\d.\s-]+?\s+([\d.]+)\s+([\d.]+)["']/i.exec(head);
+      if (vb) return { width: Math.round(+vb[1]), height: Math.round(+vb[2]) };
+      const wm = /\bwidth=["']([\d.]+)/i.exec(head), hm = /\bheight=["']([\d.]+)/i.exec(head);
+      if (wm && hm) return { width: Math.round(+wm[1]), height: Math.round(+hm[1]) };
+    }
+  } catch { /* ignore */ }
+  return {};
+}
+
+/** Scan test files for referenced repo paths and basenames. */
+function collectTestRefs(files, root, textCache) {
+  const testedPaths = new Set();
+  const testedByName = new Map(); // basename -> Set<testRel>
+  for (const rel of files) {
+    if (!rel.startsWith('tests/') && !/\.test\.[a-z]+$/.test(rel)) continue;
+    const ext = extOf(rel);
+    if (!TEXT_EXTS.has(ext) && ext !== '') continue;
+    let text = textCache.get(rel);
+    if (text === undefined) {
+      try { text = fs.readFileSync(path.join(root, rel), 'utf8'); } catch { continue; }
+    }
+    const dir = path.posix.dirname(rel);
+    // Relative imports / requires / includes
+    const impRx = /(?:from\s+['"]|require\(\s*['"]|need\(\s*['"]|#include\s*["'])([^'"]+)['"]/g;
+    let m;
+    while ((m = impRx.exec(text))) {
+      const ref = m[1];
+      if (ref.startsWith('.')) {
+        const joined = path.posix.normalize(path.posix.join(dir, ref));
+        testedPaths.add(joined);
+      } else {
+        testedPaths.add(ref);
+      }
+      const b = path.posix.basename(ref);
+      let s = testedByName.get(b);
+      if (!s) { s = new Set(); testedByName.set(b, s); }
+      s.add(rel);
+    }
+    // Explicit repo paths or filenames in strings
+    const fileRx = /\b([A-Za-z0-9_./-]+\.(?:js|mjs|ts|cpp|h|c|spl|json|css|html))\b/g;
+    while ((m = fileRx.exec(text))) {
+      const token = m[1];
+      if (token.includes('/')) testedPaths.add(token.replace(/^\.\//, ''));
+      const b = path.posix.basename(token);
+      let s = testedByName.get(b);
+      if (!s) { s = new Set(); testedByName.set(b, s); }
+      s.add(rel);
+    }
+  }
+  return { testedPaths, testedByName };
+}
+
+function compareByName(a, b) {
+  return a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+}
+
+/** Label an alphabetical bucket from its first and last child names. */
+function bucketLabel(first, last) {
+  const head = s => {
+    const clean = s.replace(/^[^a-zA-Z0-9]+/, '');
+    return (clean.slice(0, 3) || s.slice(0, 3)).toLowerCase();
+  };
+  const a = head(first), b = head(last);
+  return a === b ? a + '..' : a + '..' + b;
+}
+
+/**
+ * Partition any container with > GROUP_FANOUT direct children into alphabetical groups
+ * so no single container level ever exceeds chunk node or byte limits.
+ */
+function bucketOverflow(node, nodesMap) {
+  if (node.children.length > GROUP_FANOUT) {
+    const sorted = node.children;
+    const count = Math.ceil(sorted.length / GROUP_TARGET);
+    const per = Math.ceil(sorted.length / count);
+    const groups = [];
+    for (let k = 0; k < count; ++k) {
+      const slice = sorted.slice(k * per, (k + 1) * per);
+      if (!slice.length) continue;
+      const label = bucketLabel(slice[0].name, slice[slice.length - 1].name);
+      const gid = 'g:' + node.id + '/' + k;
+      const g = makeNode({
+        id: gid,
+        name: label,
+        kind: 'folder',
+        color: node.color,
+        note: slice.length + ' items',
+        parent: node,
+        product: node.product,
+        depth: node.depth + 1,
+      });
+      g.isGroup = true;
+      for (const c of slice) {
+        c.parent = g;
+        g.children.push(c);
+      }
+      nodesMap.set(gid, g);
+      groups.push(g);
+    }
+    node.children = groups;
+  }
+  for (const c of node.children) {
+    c.depth = node.depth + 1;
+    bucketOverflow(c, nodesMap);
+  }
+}
+
+function makeNode(o) {
+  return {
+    id: o.id,
+    name: o.name,
+    sortKey: o.name.toLowerCase(),
+    kind: o.kind,
+    color: o.color,
+    note: o.note || '',
+    parent: o.parent || null,
+    product: o.product || '',
+    depth: o.depth || 0,
+    relPath: o.relPath || '',
+    hasContent: !!o.hasContent,
+    startLine: o.startLine || 0,
+    endLine: o.endLine || 0,
+    size: o.size || 0,
+    weight: o.weight || 1,
+    age: o.age || 0,
+    churn: o.churn || 0,
+    tests: o.tests || 0,
+    fileRev: o.fileRev || '',
+    rect: { x: 0, y: 0, w: 1, h: 1 },
+    children: [],
+    chunkId: '',       // chunk that owns this node (where it appears as a child or root)
+    ownChunkId: '',    // non-empty when this node is node 0 of its own chunk
+    isGroup: false,
+  };
+}
+
+/** Recompute aggregated size, weight, and layer values bottom-up. */
+function rollup(node) {
+  if (!node.children.length) {
+    node.weight = Math.max(1, node.size);
+    return;
+  }
+  let sumSize = 0, sumW = 0, wAge = 0, wChurn = 0, wTests = 0;
+  for (const c of node.children) {
+    rollup(c);
+    sumSize += c.size;
+    sumW += c.weight;
+    wAge += c.age * c.weight;
+    wChurn += c.churn * c.weight;
+    wTests += c.tests * c.weight;
+  }
+  // A file's own line count includes lines outside symbols; preserve it when present.
+  if (node.kind === 'code' || node.kind === 'doc' || node.kind === 'data' || node.kind === 'image') {
+    node.weight = Math.max(1, node.size);
+  } else {
+    node.size = sumSize;
+    node.weight = Math.max(1, sumW);
+    if (sumW > 0) {
+      node.age = round2(wAge / sumW);
+      node.churn = round2(wChurn / sumW);
+      node.tests = round2(wTests / sumW);
+    }
+  }
+}
+
+/** Layout node's children in true world proportions using ui/lib/atlas/math.js. */
+function layoutSubtree(node) {
+  const kids = node.children;
+  if (!kids.length) return;
+  const inner = A.ground(node.rect);
+  const weights = kids.map(c => Math.max(1, c.weight));
+  const rects = A.strips(weights, inner);
+  const gap = 0.003 * Math.min(inner.w, inner.h);
+  for (let i = 0; i < kids.length; ++i) {
+    kids[i].rect = A.inset(rects[i], gap);
+    layoutSubtree(kids[i]);
+  }
+}
+
+/** Serialize a list of pre-order nodes into a Chunk object and UTF-8 JSON buffer. */
+function encodeChunk(rootNode, list, cutSet) {
+  const R0 = rootNode.rect;
+  const w0 = R0.w || 1, h0 = R0.h || 1;
+  const aspect = round6(w0 / h0);
+
+  const ids = new Array(list.length);
+  const up = new Array(list.length);
+  const rects = new Array(list.length * 4);
+  const names = new Array(list.length);
+  const kindIdx = new Array(list.length);
+  const kinds = [];
+  const kindMap = new Map();
+  const colorIdx = new Array(list.length);
+  const colors = [];
+  const colorMap = new Map();
+  const more = new Array(list.length);
+  const size = new Array(list.length);
+  const notes = new Array(list.length);
+  const age = new Array(list.length);
+  const churn = new Array(list.length);
+  const tests = new Array(list.length);
+
+  const posMap = new Map();
+  for (let i = 0; i < list.length; ++i) {
+    const n = list[i];
+    posMap.set(n.id, i);
+    ids[i] = n.id;
+    up[i] = i === 0 ? -1 : posMap.get(n.parent.id);
+    if (i === 0) {
+      rects[0] = 0; rects[1] = 0; rects[2] = 1; rects[3] = 1;
+    } else {
+      const rx = clamp01(round6((n.rect.x - R0.x) / w0));
+      const ry = clamp01(round6((n.rect.y - R0.y) / h0));
+      const rw = Math.max(1e-6, Math.min(1 - rx, round6(n.rect.w / w0)));
+      const rh = Math.max(1e-6, Math.min(1 - ry, round6(n.rect.h / h0)));
+      rects[4 * i] = rx; rects[4 * i + 1] = ry; rects[4 * i + 2] = rw; rects[4 * i + 3] = rh;
+    }
+    names[i] = n.name;
+    let ki = kindMap.get(n.kind);
+    if (ki === undefined) { ki = kinds.length; kinds.push(n.kind); kindMap.set(n.kind, ki); }
+    kindIdx[i] = ki;
+    let ci = colorMap.get(n.color);
+    if (ci === undefined) { ci = colors.length; colors.push(n.color); colorMap.set(n.color, ci); }
+    colorIdx[i] = ci;
+
+    // Bit 1 is NEVER set on node 0 because node 0's children live in THIS chunk (space.js relies on this).
+    const isCut = i > 0 && cutSet.has(n.id);
+    more[i] = (isCut ? 1 : 0) | (n.hasContent ? 2 : 0);
+    size[i] = n.size;
+    notes[i] = n.note;
+    age[i] = round2(n.age);
+    churn[i] = round2(n.churn);
+    tests[i] = round2(n.tests);
+  }
+
+  /** @type {any} */
+  const chunk = {
+    v: 1,
+    id: rootNode.id,
+    rev: '',
+    aspect,
+    ids,
+    up,
+    rects,
+    names,
+    kind: kindIdx,
+    kinds,
+    color: colorIdx,
+    colors,
+    more,
+    size,
+    notes,
+    layers: { age, churn, tests },
+  };
+  const bodyNoRev = JSON.stringify(chunk);
+  const rev = crypto.createHash('sha1').update(bodyNoRev).digest('base64url').slice(0, 12);
+  chunk.rev = rev;
+  const json = JSON.stringify(chunk);
+  const buf = Buffer.from(json, 'utf8');
+  return { chunk, buf, bytes: buf.length };
+}
+
+/**
+ * Cut a subtree rooted at `rootNode` into Chunk objects, guaranteeing:
+ * - Every node in the subtree is reachable from rootNode once
+ * - Parent always precedes children in every chunk
+ * - Every chunk has <= MAX_CHUNK_NODES nodes and <= MAX_CHUNK_BYTES JSON bytes
+ */
+function cutSubtree(rootNode, parentChunkId, chunkLevel, state) {
+  const { chunks, chunkBufs, chunkParent, chunkNodes } = state;
+
+  // Choose packing budget by level: keep level 0 and level 1 compact so first two levels stay < 60 KB gzipped.
+  const nodeCap = chunkLevel === 0 ? MAX_CHUNK_NODES : chunkLevel === 1 ? LEVEL1_NODE_CAP : DEEP_NODE_CAP;
+  const byteCap = chunkLevel === 0 ? MAX_CHUNK_BYTES : chunkLevel === 1 ? LEVEL1_BYTE_CAP : DEEP_BYTE_CAP;
+
+  /** Nodes whose direct children are included inside this chunk. */
+  const expanded = new Set([rootNode.id]);
+  let estNodes = 1 + rootNode.children.length;
+  let estBytes = 420 + estNodes * 128;
+
+  // Level 0 (system) stops at products so each product is its own level-1 chunk.
+  if (chunkLevel >= 1) {
+    // BFS expansion of smaller subtrees while staying comfortably under node & byte caps.
+    const queue = [...rootNode.children];
+    while (queue.length) {
+      const candidate = queue.shift();
+      const k = candidate.children.length;
+      if (!k) continue;
+      // Cut files with many symbols into their own chunk so edits only touch one small chunk.
+      if (chunkLevel === 1 && candidate.kind === 'folder' && k > 24) continue;
+      if (estNodes + k > nodeCap) continue;
+      const addBytes = k * 135;
+      if (estBytes + addBytes > byteCap) continue;
+      expanded.add(candidate.id);
+      estNodes += k;
+      estBytes += addBytes;
+      for (const grand of candidate.children) {
+        if (grand.children.length) queue.push(grand);
+      }
+    }
+  }
+
+  // Build pre-order list and cut set; shrink expanded set if actual encoded bytes exceed MAX_CHUNK_BYTES.
+  const expandOrder = [...expanded];
+  let built, list, cutSet;
+  while (true) {
+    list = [];
+    cutSet = new Set();
+    const visit = n => {
+      list.push(n);
+      if (n.children.length) {
+        if (expanded.has(n.id)) {
+          for (const c of n.children) visit(c);
+        } else {
+          cutSet.add(n.id);
+        }
+      }
+    };
+    visit(rootNode);
+    built = encodeChunk(rootNode, list, cutSet);
+    if (list.length <= MAX_CHUNK_NODES && built.bytes <= MAX_CHUNK_BYTES) break;
+    if (expandOrder.length > 1) {
+      const drop = expandOrder.pop();
+      expanded.delete(drop);
+      continue;
+    }
+    // Even rootNode + direct children exceeded 64 KB (e.g. very long paths): split direct children into 2 halves.
+    const kids = rootNode.children;
+    const mid = Math.ceil(kids.length / 2);
+    const halves = [kids.slice(0, mid), kids.slice(mid)].filter(h => h.length);
+    const groups = halves.map((slice, idx) => {
+      const gid = 'g:' + rootNode.id + '/s' + idx;
+      const g = makeNode({
+        id: gid,
+        name: bucketLabel(slice[0].name, slice[slice.length - 1].name),
+        kind: 'folder',
+        color: rootNode.color,
+        note: slice.length + ' items',
+        parent: rootNode,
+        product: rootNode.product,
+        depth: rootNode.depth + 1,
+      });
+      g.isGroup = true;
+      for (const c of slice) { c.parent = g; g.children.push(c); }
+      state.nodes.set(gid, g);
+      return g;
+    });
+    rootNode.children = groups;
+    rollup(rootNode);
+    layoutSubtree(rootNode);
+    expandOrder.length = 1;
+    expanded.clear();
+    expanded.add(rootNode.id);
+  }
+
+  chunks.set(rootNode.id, built.chunk);
+  chunkBufs.set(rootNode.id, { raw: built.buf, rev: built.chunk.rev, gz: null, br: null });
+  chunkParent.set(rootNode.id, parentChunkId);
+  chunkNodes.set(rootNode.id, list);
+  rootNode.ownChunkId = rootNode.id;
+  for (let i = 0; i < list.length; ++i) {
+    const n = list[i];
+    if (i === 0) {
+      if (!n.chunkId) n.chunkId = rootNode.id;
+    } else {
+      n.chunkId = rootNode.id;
+    }
+  }
+
+  // Recurse into every cut child to create its sub-chunk.
+  for (const n of list) {
+    if (cutSet.has(n.id)) {
+      cutSubtree(n, rootNode.id, chunkLevel + 1, state);
+    }
+  }
+}
+
+/** Remove all chunks belonging strictly inside a node's subtree before recutting it. */
+function purgeSubtreeChunks(rootNode, state, keepSelf = false) {
+  const stack = [...(keepSelf ? rootNode.children : [rootNode])];
+  while (stack.length) {
+    const n = stack.pop();
+    if (n.ownChunkId && state.chunks.has(n.ownChunkId)) {
+      state.chunks.delete(n.ownChunkId);
+      state.chunkBufs.delete(n.ownChunkId);
+      state.chunkParent.delete(n.ownChunkId);
+      state.chunkNodes.delete(n.ownChunkId);
+      n.ownChunkId = '';
+    }
+    for (const c of n.children) stack.push(c);
+  }
+}
+
+/**
+ * Build the complete repository index in memory.
+ * @param {string} [rootDir]
+ */
+export function buildIndex(rootDir) {
+  const t0 = performance.now();
+  const root = path.resolve(rootDir || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
+  const realRoot = fs.realpathSync(root);
+
+  // 1. Discover tracked files and git history in one git ls-files + one git log pass.
+  const { files, fromGit } = discoverFiles(root, realRoot);
+  const history = fromGit ? readGitHistory(root) : { lastTs: new Map(), commits: new Map(), ok: false };
+
+  // 2. Load products/products.json if present.
+  let prodSpec = null;
+  try {
+    prodSpec = JSON.parse(fs.readFileSync(path.join(root, 'products/products.json'), 'utf8'));
+  } catch { /* repo without products.json */ }
+
+  const prodRules = [];
+  if (prodSpec && Array.isArray(prodSpec.order)) {
+    for (const key of prodSpec.order) {
+      const p = prodSpec.products[key];
+      if (!p || !Array.isArray(p.files)) continue;
+      for (const g of p.files) prodRules.push({ key, rx: globToRegex(g) });
+    }
+  }
+  const productOf = rel => {
+    for (const r of prodRules) if (r.rx.test(rel)) return r.key;
+    if (prodSpec && prodSpec.products && prodSpec.products.repo) return 'repo';
+    return 'main';
+  };
+
+  // 3. Scan files once: stats, line counts, symbols, test references.
+  const textCache = new Map();
+  const fileMeta = new Map();
+  const commandToId = new Map();
+  let minTs = Infinity, maxTs = 0, maxCommits = 0;
+
+  for (const rel of files) {
+    const abs = path.join(root, rel);
+    let st;
+    try { st = fs.statSync(abs); } catch { continue; }
+    const kind = fileKind(rel);
+    const ext = extOf(rel);
+    const readableText = hasTextContent(rel);
+    let linesCount = 1;
+    let symbols = [];
+
+    if (readableText && st.size <= 4 * 1024 * 1024) {
+      try {
+        const text = fs.readFileSync(abs, 'utf8');
+        let nl = 1;
+        for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
+        linesCount = nl;
+        if (SCAN_EXTS.has(ext)) symbols = scanSymbols(text, rel);
+        if (rel.startsWith('tests/') || /\.test\.[a-z]+$/.test(rel)) textCache.set(rel, text);
+      } catch { /* unreadable */ }
+    } else if (!readableText) {
+      linesCount = Math.max(1, Math.ceil(st.size / 1024));
+    }
+
+    const ts = history.ok ? (history.lastTs.get(rel) || 0) : Math.floor(st.mtimeMs / 1000);
+    const commits = history.ok ? (history.commits.get(rel) || 0) : 0;
+    if (ts > 0) {
+      if (ts < minTs) minTs = ts;
+      if (ts > maxTs) maxTs = ts;
+    }
+    if (commits > maxCommits) maxCommits = commits;
+
+    fileMeta.set(rel, {
+      rel, kind, ext, size: linesCount, bytes: st.size,
+      hasContent: readableText || kind === 'image',
+      symbols, ts, commits, mtimeMs: st.mtimeMs,
+    });
+  }
+
+  const { testedPaths, testedByName } = collectTestRefs(files, root, textCache);
+  textCache.clear(); // Discard cached test text immediately so memory stays low.
+
+  const tsSpan = maxTs > minTs ? maxTs - minTs : 0;
+  const logMaxCommits = maxCommits > 0 ? Math.log1p(maxCommits) : 1;
+
+  // 4. Build tree: system > products > folders > files > symbols.
+  const nodes = new Map();
+  const fileNodes = new Map(); // relPath -> node
+  const sysNode = makeNode({
+    id: ROOT_ID,
+    name: path.basename(root) || 'STELLATE 88',
+    kind: 'system',
+    color: KIND_COLORS.system,
+    note: files.length + ' files',
+    depth: 0,
+  });
+  sysNode.rect = { x: 0, y: 0, w: 1, h: 1 / ROOT_ASPECT };
+  nodes.set(ROOT_ID, sysNode);
+
+  const productNodes = new Map();
+  const folderNodes = new Map(); // `${prodKey}/${dir}` -> node
+
+  const getProduct = key => {
+    let p = productNodes.get(key);
+    if (p) return p;
+    const spec = prodSpec && prodSpec.products && prodSpec.products[key];
+    p = makeNode({
+      id: 'p:' + key,
+      name: spec ? spec.name : key,
+      kind: 'product',
+      color: PRODUCT_COLORS[key] || '#5b7688',
+      note: spec ? (spec.does || '') : '',
+      parent: sysNode,
+      product: key,
+      depth: 1,
+    });
+    sysNode.children.push(p);
+    productNodes.set(key, p);
+    nodes.set(p.id, p);
+    return p;
+  };
+
+  const getFolder = (prodKey, dir) => {
+    const fkey = prodKey + '/' + dir;
+    let f = folderNodes.get(fkey);
+    if (f) return f;
+    const slash = dir.lastIndexOf('/');
+    const parent = slash < 0 ? getProduct(prodKey) : getFolder(prodKey, dir.slice(0, slash));
+    const name = slash < 0 ? dir : dir.slice(slash + 1);
+    f = makeNode({
+      id: 'd:' + fkey,
+      name,
+      kind: 'folder',
+      color: parent.color,
+      note: '',
+      parent,
+      product: prodKey,
+      depth: parent.depth + 1,
+    });
+    parent.children.push(f);
+    folderNodes.set(fkey, f);
+    nodes.set(f.id, f);
+    return f;
+  };
+
+  const attachSymbols = (fileNode, meta) => {
+    const seen = new Map();
+    for (const sym of meta.symbols) {
+      const count = (seen.get(sym.name) || 0) + 1;
+      seen.set(sym.name, count);
+      const suffix = count === 1 ? sym.name : sym.name + '~' + count;
+      const sid = 's:' + meta.rel + '#' + suffix;
+      const sn = makeNode({
+        id: sid,
+        name: sym.name,
+        kind: sym.kind,
+        color: KIND_COLORS[sym.kind] || fileNode.color,
+        note: 'L' + (sym.line + 1),
+        parent: fileNode,
+        product: fileNode.product,
+        depth: fileNode.depth + 1,
+        relPath: meta.rel,
+        hasContent: true,
+        startLine: sym.line,
+        endLine: sym.endLine,
+        size: Math.max(1, sym.endLine - sym.line),
+        age: fileNode.age,
+        churn: fileNode.churn,
+        tests: fileNode.tests,
+        fileRev: fileNode.fileRev,
+      });
+      fileNode.children.push(sn);
+      nodes.set(sid, sn);
+      if (sym.kind === 'command') commandToId.set(sym.name, sid);
+    }
+    fileNode.children.sort(compareByName);
+  };
+
+  for (const [rel, meta] of fileMeta) {
+    const prodKey = productOf(rel);
+    const dir = path.posix.dirname(rel);
+    const parent = dir === '.' ? getProduct(prodKey) : getFolder(prodKey, dir);
+    const base = path.posix.basename(rel);
+    const ageVal = tsSpan > 0 && meta.ts > 0 ? round2((meta.ts - minTs) / tsSpan) : (meta.ts > 0 ? 0.5 : 0);
+    const churnVal = maxCommits > 0 ? round2(Math.log1p(meta.commits) / logMaxCommits) : 0;
+    const refs = testedByName.get(base);
+    const isTested = testedPaths.has(rel) || (!!refs && (refs.size > 1 || !refs.has(rel))) ? 1 : 0;
+    const fileRev = crypto.createHash('sha1').update(`${meta.bytes}:${meta.mtimeMs}:${meta.size}`).digest('base64url').slice(0, 10);
+
+    const fn = makeNode({
+      id: 'f:' + rel,
+      name: base,
+      kind: meta.kind,
+      color: KIND_COLORS[meta.kind] || parent.color,
+      note: meta.kind === 'image' || (meta.kind === 'data' && !TEXT_DATA_EXTS.has(meta.ext)) ? 'KB' : '',
+      parent,
+      product: prodKey,
+      depth: parent.depth + 1,
+      relPath: rel,
+      hasContent: meta.hasContent,
+      size: meta.size,
+      age: ageVal,
+      churn: churnVal,
+      tests: isTested,
+      fileRev,
+    });
+    parent.children.push(fn);
+    nodes.set(fn.id, fn);
+    fileNodes.set(rel, fn);
+    if (meta.symbols.length) attachSymbols(fn, meta);
+  }
+
+  fileMeta.clear();
+
+  // Sort every container's children alphabetically by name (math.js strips puts largest size classes first,
+  // preserving name order within each class).
+  const sortTree = n => {
+    if (n.children.length > 1) n.children.sort(compareByName);
+    for (const c of n.children) sortTree(c);
+  };
+  sortTree(sysNode);
+
+  // Bucket high-fanout containers (> GROUP_FANOUT) so no level can ever exceed 600 nodes or 64 KB.
+  bucketOverflow(sysNode, nodes);
+
+  // Roll up totals & layer averages, then lay out in true world proportions.
+  rollup(sysNode);
+  layoutSubtree(sysNode);
+
+  // 5. Cut tree into chunks.
+  const chunks = new Map();
+  const chunkBufs = new Map();
+  const chunkParent = new Map();
+  const chunkNodes = new Map();
+  const state = { nodes, chunks, chunkBufs, chunkParent, chunkNodes };
+  cutSubtree(sysNode, null, 0, state);
+
+  // Build search table (lightweight entries for fast substring/prefix/term search).
+  let searchList = [];
+  const rebuildSearchList = () => {
+    searchList = [];
+    for (const n of nodes.values()) {
+      if (n.isGroup) continue;
+      searchList.push({
+        id: n.id,
+        name: n.name,
+        lower: n.sortKey,
+        relLower: n.relPath ? n.relPath.toLowerCase() : '',
+        kind: n.kind,
+      });
+    }
+  };
+  rebuildSearchList();
+
+  const kindRank = { system: 5, product: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
+
+  /** Return the chunk-id chain from root to the chunk holding `id`, or null if unknown. */
+  function pathOf(id) {
+    const n = nodes.get(id);
+    if (!n) return null;
+    let cur = n.ownChunkId || n.chunkId;
+    if (!cur || !chunks.has(cur)) return null;
+    const chain = [];
+    const guard = new Set();
+    while (cur && !guard.has(cur)) {
+      guard.add(cur);
+      chain.push(cur);
+      cur = chunkParent.get(cur) || null;
+    }
+    chain.reverse();
+    return chain;
+  }
+
+  /** Search indexed nodes by name or path; returns Hit[]. */
+  function search(query, limit = 30) {
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) return [];
+    const cap = Math.max(1, Math.min(200, limit | 0 || 30));
+    const terms = q.split(/\s+/).filter(Boolean);
+    const hits = [];
+
+    for (let i = 0; i < searchList.length; ++i) {
+      const e = searchList[i];
+      let score = 0;
+      if (e.lower === q) score = 100;
+      else if (e.lower.startsWith(q)) score = 82 - Math.min(15, (e.lower.length - q.length) * 0.3);
+      else if (e.lower.includes(q)) {
+        const idx = e.lower.indexOf(q);
+        const boundary = idx === 0 || /[^a-z0-9]/.test(e.lower[idx - 1]);
+        score = (boundary ? 68 : 56) - Math.min(12, idx * 0.2);
+      } else if (e.relLower && e.relLower.includes(q)) {
+        score = 44;
+      } else if (terms.length > 1) {
+        const hay = e.lower + ' ' + e.relLower;
+        let ok = true;
+        for (const t of terms) if (!hay.includes(t)) { ok = false; break; }
+        if (ok) score = 48;
+      }
+      if (score <= 0) continue;
+      score += (kindRank[e.kind] || 0) * 1.5;
+      hits.push({ id: e.id, name: e.name, kind: e.kind, score });
+    }
+
+    hits.sort((a, b) => b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    return hits.slice(0, cap).map(h => ({
+      id: h.id,
+      name: h.name,
+      kind: h.kind,
+      path: pathOf(h.id) || [ROOT_ID],
+      score: round2(h.score),
+    }));
+  }
+
+  /**
+   * Incrementally update a single tracked file after an edit.
+   * Rebuilds only its chunk (and any ancestor whose stepped weight changed) plus ancestor totals.
+   * Returns { changedIds, fileId, moved } or null if `relPath` is not tracked.
+   */
+  function updateFile(relPath) {
+    const norm = relPath.split(path.sep).join('/');
+    const fileNode = fileNodes.get(norm);
+    if (!fileNode) return null;
+    const abs = path.join(root, norm);
+    if (!isInsideRoot(abs, realRoot)) return null;
+    let st;
+    try { st = fs.statSync(abs); } catch { return null; }
+    if (!st.isFile()) return null;
+
+    const ext = extOf(norm);
+    const readableText = hasTextContent(norm);
+    let newSize = Math.max(1, Math.ceil(st.size / 1024));
+    let newSymbols = [];
+    if (readableText && st.size <= 4 * 1024 * 1024) {
+      const text = fs.readFileSync(abs, 'utf8');
+      let nl = 1;
+      for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
+      newSize = nl;
+      if (SCAN_EXTS.has(ext)) newSymbols = scanSymbols(text, norm);
+    }
+
+    const oldWeight = fileNode.weight;
+    const oldStep = A.step(oldWeight);
+    const newWeight = Math.max(1, newSize);
+    const newStep = A.step(newWeight);
+    const fileRev = crypto.createHash('sha1').update(`${st.size}:${st.mtimeMs}:${newSize}`).digest('base64url').slice(0, 10);
+
+    // Snapshot sibling rects in the file's parent to measure layout stability with math.js movedBy.
+    const parent = fileNode.parent;
+    const beforeSibs = {};
+    if (parent) for (const c of parent.children) beforeSibs[c.id] = { ...c.rect };
+
+    // Remove old symbol children of this file from nodes & commandToId maps.
+    const removedIds = [];
+    const removeDescendants = n => {
+      for (const c of n.children) {
+        removedIds.push(c.id);
+        if (c.kind === 'command' && commandToId.get(c.name) === c.id) commandToId.delete(c.name);
+        nodes.delete(c.id);
+        removeDescendants(c);
+      }
+      n.children = [];
+    };
+    const hadOwnChunk = !!fileNode.ownChunkId;
+    purgeSubtreeChunks(fileNode, state, true);
+    removeDescendants(fileNode);
+
+    fileNode.size = newSize;
+    fileNode.weight = newWeight;
+    fileNode.fileRev = fileRev;
+    if (newSymbols.length) {
+      attachSymbols(fileNode, { rel: norm, symbols: newSymbols });
+      bucketOverflow(fileNode, nodes);
+    }
+
+    // Walk up ancestors, updating size/weight totals and finding the highest node whose stepped layout changed.
+    let relayoutRoot = null;
+    let cur = fileNode;
+    let childStepChanged = newStep !== oldStep;
+    while (cur.parent) {
+      const p = cur.parent;
+      const prevParentStep = A.step(p.weight);
+      let sumS = 0, sumW = 0;
+      for (const c of p.children) { sumS += c.size; sumW += c.weight; }
+      p.size = sumS;
+      p.weight = Math.max(1, sumW);
+      if (childStepChanged) relayoutRoot = p;
+      childStepChanged = A.step(p.weight) !== prevParentStep;
+      cur = p;
+    }
+
+    if (relayoutRoot) {
+      layoutSubtree(relayoutRoot);
+    } else {
+      layoutSubtree(fileNode);
+    }
+
+    const afterSibs = {};
+    if (parent) for (const c of parent.children) afterSibs[c.id] = { ...c.rect };
+    const moved = parent ? A.movedBy(beforeSibs, afterSibs, parent.rect) : 0;
+
+    // Rebuild affected chunks:
+    // 1. If relayoutRoot moved siblings, recut from the chunk owning relayoutRoot (or relayoutRoot itself if it's a chunk).
+    // 2. Otherwise recut only the chunk containing fileNode (and fileNode's own chunk if it has symbols).
+    const changedChunks = new Set();
+
+    const chunkLevelOf = cid => {
+      let lvl = 0, p = chunkParent.get(cid);
+      while (p) { ++lvl; p = chunkParent.get(p); }
+      return lvl;
+    };
+
+    const targetNode = relayoutRoot || fileNode;
+    let rebuiltChunkId = targetNode.ownChunkId || targetNode.chunkId;
+    if (hadOwnChunk && !fileNode.children.length && targetNode === fileNode) {
+      // File lost its last symbol: recut its enclosing parent chunk so its `more` bit clears.
+      rebuiltChunkId = fileNode.chunkId;
+    }
+    const ownerNode = nodes.get(rebuiltChunkId);
+    const ownerLevel = chunkLevelOf(rebuiltChunkId);
+    const ownerParent = chunkParent.get(rebuiltChunkId) ?? null;
+
+    // Track previous revs under ownerNode so every chunk whose rev actually changes is reported.
+    const prevRevs = new Map();
+    const recordPrev = n => {
+      if (n.ownChunkId && chunks.has(n.ownChunkId)) prevRevs.set(n.ownChunkId, chunks.get(n.ownChunkId).rev);
+      for (const c of n.children) recordPrev(c);
+    };
+    recordPrev(ownerNode);
+
+    purgeSubtreeChunks(ownerNode, state, true);
+    cutSubtree(ownerNode, ownerParent, ownerLevel, state);
+
+    const collectChanged = n => {
+      if (n.ownChunkId && chunks.has(n.ownChunkId)) {
+        if (prevRevs.get(n.ownChunkId) !== chunks.get(n.ownChunkId).rev) changedChunks.add(n.ownChunkId);
+      }
+      for (const c of n.children) collectChanged(c);
+    };
+    collectChanged(ownerNode);
+    changedChunks.add(rebuiltChunkId);
+
+    // Update totals (size[] and rev) on every ancestor chunk above rebuiltChunkId without recutting them.
+    let ancChunkId = chunkParent.get(rebuiltChunkId) || null;
+    while (ancChunkId) {
+      const ancList = chunkNodes.get(ancChunkId);
+      const ancRoot = nodes.get(ancChunkId);
+      if (ancList && ancRoot) {
+        const cutSet = new Set();
+        const prevChunk = chunks.get(ancChunkId);
+        for (let i = 1; i < ancList.length; ++i) {
+          if (prevChunk && (prevChunk.more[i] & 1)) cutSet.add(ancList[i].id);
+        }
+        const rebuilt = encodeChunk(ancRoot, ancList, cutSet);
+        chunks.set(ancChunkId, rebuilt.chunk);
+        chunkBufs.set(ancChunkId, { raw: rebuilt.buf, rev: rebuilt.chunk.rev, gz: null, br: null });
+        changedChunks.add(ancChunkId);
+      }
+      ancChunkId = chunkParent.get(ancChunkId) || null;
+    }
+
+    if (removedIds.length || newSymbols.length) rebuildSearchList();
+
+    // Include fileNode.id so space.js drops any cached text lines for the edited file.
+    changedChunks.add(fileNode.id);
+    return { changedIds: [...changedChunks], fileId: fileNode.id, moved };
+  }
+
+  /**
+   * Read Content for an indexed node id only (never resolves request strings against disk).
+   * Supports AbortSignal so cancelled requests avoid reading and tokenizing.
+   */
+  async function readContent(id, from = 0, signal = undefined) {
+    const node = nodes.get(id);
+    if (!node || !node.hasContent || !node.relPath) return null;
+    if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+
+    const abs = path.join(root, node.relPath);
+    if (!isInsideRoot(abs, realRoot)) return null;
+
+    if (node.kind === 'image') {
+      const ext = extOf(node.relPath);
+      const dims = readImageDimensions(abs, ext);
+      return {
+        id: node.id,
+        rev: node.fileRev,
+        type: 'image',
+        url: '/atlas/asset/' + encodeURIComponent(node.id),
+        ...(dims.width ? { width: dims.width, height: dims.height } : {}),
+      };
+    }
+
+    const text = await fsp.readFile(abs, { encoding: 'utf8', signal });
+    if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+
+    const allLines = text.split('\n');
+    const sliceSource = node.endLine > node.startLine
+      ? allLines.slice(node.startLine, node.endLine)
+      : allLines;
+    const tok = tokenizeLines(sliceSource, extOf(node.relPath), from, 2000);
+    return {
+      id: node.id,
+      rev: node.fileRev,
+      type: 'text',
+      lines: tok.lines,
+      from: tok.from,
+      total: tok.total,
+      spans: tok.spans,
+      classes: tok.classes,
+    };
+  }
+
+  /** Return absolute path of an indexed image asset (validated inside realRoot), or null. */
+  function assetPath(id) {
+    const node = nodes.get(id);
+    if (!node || node.kind !== 'image' || !node.relPath) return null;
+    const abs = path.join(root, node.relPath);
+    return isInsideRoot(abs, realRoot) ? { abs, ext: extOf(node.relPath), rev: node.fileRev } : null;
+  }
+
+  /** Resolve a live event target ({ id | file | command }) to an indexed node id when possible. */
+  function resolveLiveId(ev) {
+    if (ev && typeof ev.id === 'string' && ev.id) return ev.id;
+    if (ev && typeof ev.file === 'string' && ev.file) {
+      const clean = ev.file.replace(/^\/+/, '').split(path.sep).join('/');
+      const fid = 'f:' + clean;
+      if (nodes.has(fid)) return fid;
+      return fid;
+    }
+    if (ev && typeof ev.command === 'string' && ev.command) {
+      return commandToId.get(ev.command) || ev.command;
+    }
+    return '';
+  }
+
+  const buildMs = performance.now() - t0;
+  return {
+    root,
+    realRoot,
+    rootId: ROOT_ID,
+    fromGit,
+    buildMs,
+    nodes,
+    fileNodes,
+    chunks,
+    chunkBufs,
+    chunkParent,
+    chunkNodes,
+    commandToId,
+    get rev() { return chunks.get(ROOT_ID)?.rev || ''; },
+    chunk: id => chunks.get(id) || null,
+    chunkBuf: id => chunkBufs.get(id) || null,
+    path: pathOf,
+    search,
+    updateFile,
+    readContent,
+    assetPath,
+    resolveLiveId,
+  };
+}
+
+// Allow running directly as a quick diagnostic: `node tools/atlas/index.mjs [dir]`
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const idx = buildIndex(process.argv[2]);
+  let maxN = 0, maxB = 0;
+  for (const [id, c] of idx.chunks) {
+    maxN = Math.max(maxN, c.ids.length);
+    maxB = Math.max(maxB, idx.chunkBuf(id).raw.length);
+  }
+  console.log(`atlas index: ${idx.nodes.size} nodes, ${idx.chunks.size} chunks, max ${maxN} nodes / ${maxB} B, built in ${idx.buildMs.toFixed(1)} ms (git=${idx.fromGit})`);
+}

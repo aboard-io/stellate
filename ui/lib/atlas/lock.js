@@ -1,6 +1,6 @@
 // @ts-check
 // LOCK AND UNLOCK, as a machine with no page in it (docs/ZUI.md, 4). Events in, a state out; the host does the moving and says when it has
-// arrived. One gesture changes the lock at most once: after it has, nothing more happens until the gesture ends. GPL-3.0-or-later
+// arrived. One gesture changes the lock at most once: after it has, nothing more happens until the gesture ends. MIT
 (function (root) {
 'use strict';
 /** @typedef {import('./index').LockState} LockState */

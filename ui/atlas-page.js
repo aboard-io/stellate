@@ -1,6 +1,6 @@
 // @ts-check
 // THE PAGE OF THE SYSTEM'S MAP (atlas.html): the bar (where, find, what the colors say, zoom) and what a file is when it is locked.
-// The map itself is ui/lib/atlas/. Every number of the look is docs/ZUI-DESIGN.md's. GPL-3.0-or-later
+// The map itself is ui/lib/atlas/. Every number of the look is docs/ZUI-DESIGN.md's. MIT
 (function () {
 'use strict';
 const W = /** @type {any} */ (window), $ = (/** @type {string} */ q) => /** @type {HTMLElement} */ (document.querySelector(q)), bar = $('#bar'), phone = matchMedia('(max-width: 820px)');

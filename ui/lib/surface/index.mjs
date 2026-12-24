@@ -1,4 +1,4 @@
-// Stellate 88 — Standalone Zoomable UI Library Entry (GPL-3.0-or-later)
+// Stellate 88 — Standalone Zoomable UI Library Entry (MIT)
 import './camera.js';
 import './layout.js';
 

@@ -1,4 +1,4 @@
-// Stellate 88 — Drag-Coalesced JSON Document Store (GPL-3.0-or-later)
+// Stellate 88 — Drag-Coalesced JSON Document Store (MIT)
 // Pure wrapper around ui/os/doc/ops.js providing immutable updates, structural sharing,
 // undo/redo history, dragId gesture coalescing, optional validation, and subscriptions.
 import '../../os/doc/ops.js';

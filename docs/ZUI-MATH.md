@@ -32,7 +32,7 @@ It is always reckoned from where the gesture **began**, never from the last fram
 
 - A pinch on a trackpad: $z' = z\,e^{-0.01\,d}$, $d$ held to $\pm 50$ an event.
 - A notch of a wheel, a click of an encoder: $z' = z \cdot 1.25^{\pm1}$, eased over 150 ms. An encoder zooms about the chosen thing, or the middle.
-- Letting go while moving at $v$: the eye goes on by $v\,\tau(1-e^{-t/\tau})$, $\tau = 325$ ms, and stops when $|v|e^{-t/\tau} < 10$ units a second.
+- Letting go while moving at $v$: the eye goes on by $v\,\tau(1-e^{-t/\tau})$, $\tau = 0.325$ s, and stops when $|v|e^{-t/\tau} < 10$ units a second.
 
 ## 5. Hold a rectangle
 
@@ -44,14 +44,16 @@ From middle $c_0$ and width $w_0 = W/z_0$ to $c_1, w_1$, with $u = |c_1 - c_0|$ 
 
 $$ b_i = \frac{w_1^2 - w_0^2 + (-1)^i \rho^4 u^2}{2 w_i \rho^2 u} \qquad r_i = \ln\left(\sqrt{b_i^2+1} - b_i\right) \qquad S = \frac{r_1 - r_0}{\rho} $$
 
-$$ u(s) = \frac{w_0}{\rho^2}\left(\cosh r_0 \tanh(\rho s + r_0) - \sinh r_0\right) \qquad w(s) = \frac{w_0 \cosh r_0}{\cosh(\rho s + r_0)} $$
+$$ u(s) = \frac{w_0}{\rho^2}\,\frac{\sinh \rho s}{\cosh(\rho s + r_0)} \qquad w(s) = \frac{w_0 \cosh r_0}{\cosh(\rho s + r_0)} $$
 
-When $u < 10^{-6}\,w_0$ it is a plain zoom: $S = |\ln(w_1/w_0)|/\rho$, $w(s) = w_0 e^{\pm\rho s}$.
+(The paper has $\cosh r_0\tanh(\rho s+r_0)-\sinh r_0$ for that fraction. It is the same, but in doubles it is 0 all the way when $|r_0| > 18$, and the view jumps at the end.)
+
+When $u < 10^{-6}\min(w_0, w_1)$ it is a plain zoom: $S = |\ln(w_1/w_0)|/\rho$, $w(s) = w_0 e^{\pm\rho s}$, with $+$ when $w_1 > w_0$. When $S < 0.002$ there is no flight.
 
 $S$ is how far apart two views **feel**. It sets the time, $T = \operatorname{clamp}(420\,S^{0.6},\ 120,\ 1100)$ ms, and $s = S\,e(t/T)$ with $e(t) = t^2(3-2t)$.
 Two views with $S < 0.002$ are the same view.
 
-$b_1$ is a small number made from two large ones when $w_1 \gg w_0$, so $r_i$ is reckoned as $-\operatorname{asinh}(b_i)$, which is the same and is exact.
+$r_i = \ln(\sqrt{b_i^2+1} - b_i)$ loses everything when $b_i$ is large, so it is reckoned as $-\operatorname{asinh}(b_i)$, which is the same and is exact.
 
 ## 7. As deep as you like
 
@@ -133,5 +135,5 @@ The renderer measures its own text: the core asks for one function, the width of
 - **A terminal**: units are half cells, because a cell is about twice as tall as wide. A rectangle is a block of color, and text is where it fits a row.
 - **Pads**: a rectangle is the pad under its middle.
 
-**A globe**, if it is wanted far out, is done by the renderer. It takes the window's point $s$, made to run from $-1$ to $1$, to longitude $\lambda = \pi x$ and $\sin\varphi = y$ (equal areas stay equal),
-and to the screen by $(\cos\varphi\sin\lambda, \sin\varphi)$, mixed with the flat place by $\sigma$ of the zoom. A press goes back the same way. The core knows nothing of it.
+**A globe**, if it is wanted far out, is done by the renderer. It takes the window's point $s$, made to run from $-1$ to $1$, to longitude $\lambda = \frac{\pi}{2} x$ (the half that faces) and $\sin\varphi = y$ (equal areas stay equal),
+and to the screen by $(\cos\varphi\sin\lambda, \sin\varphi)$, mixed with the flat place by $\sigma$ of the zoom. A press goes back the same way: $y = \sin\varphi$, $\lambda = \arcsin(X/\cos\varphi)$, and outside $X^2+Y^2 \le 1$ it hits nothing. The core knows nothing of it.

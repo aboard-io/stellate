@@ -1,6 +1,6 @@
 // @ts-check
 // THE SAME MAP IN A TERMINAL: a renderer for a display list with half blocks and true color, and a "pad" one for hardware with a few lit pads.
-// It is also the proof that the core knows nothing of a page. A unit is half a cell: 1 across, 2 down to a cell... so a cell is 1 x 2 units. GPL-3.0-or-later
+// It is also the proof that the core knows nothing of a page. A unit is half a cell: 1 across, 2 down to a cell... so a cell is 1 x 2 units. MIT
 (function (root) {
 'use strict';
 /** @typedef {import('./index').Op} Op */

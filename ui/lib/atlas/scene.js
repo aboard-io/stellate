@@ -1,7 +1,7 @@
 // @ts-check
 // A VIEW OF A SPACE AS A LIST OF THINGS TO DRAW (docs/ZUI-MATH.md, 8 and 12). It walks down from the root as far as can be seen, says what
 // it wants loaded, and gives rectangles, words and pictures in the window's units, back to front. It never asks what draws them.
-// Words are measured with one function the host gives. No page in it. GPL-3.0-or-later
+// Words are measured with one function the host gives. No page in it. MIT
 (function (root) {
 'use strict';
 const A = /** @type {any} */ (root).S88AtlasMath || (typeof require !== 'undefined' ? require('./math.js') : null);
