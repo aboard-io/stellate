@@ -1,0 +1,14 @@
+{
+  "about": "Plain-text structured files: diffs, logs, subtitles, calendars, contacts, and env.",
+  "kinds": [
+    { "id": "diff", "name": "Diff", "ends": ["diff", "patch"], "whole": true },
+    { "id": "log", "name": "Log", "ends": ["log"], "whole": true },
+    { "id": "subtitles", "name": "Subtitles", "ends": ["srt", "vtt"], "whole": true },
+    { "id": "bibtex", "name": "BibTeX", "ends": ["bib"], "whole": true },
+    { "id": "ical", "name": "Calendar", "ends": ["ics", "ical"], "whole": true },
+    { "id": "vcard", "name": "Contact", "ends": ["vcf", "vcard"], "whole": true },
+    { "id": "m3u", "name": "Playlist", "ends": ["m3u", "m3u8"], "whole": true },
+    { "id": "changelog", "name": "Changelog", "names": ["CHANGELOG.md", "CHANGELOG", "CHANGELOG.txt", "CHANGES.md", "CHANGES", "HISTORY.md"], "whole": true },
+    { "id": "env", "name": "Environment", "path": "(^|/)\\.env(\\.[^/]+)?$", "whole": true }
+  ]
+}

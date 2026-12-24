@@ -1,0 +1,7 @@
+# Base web stack
+-r requirements-base.txt
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic>=2.8,<3.0
+httpx==0.27.2
+tomli==2.0.1; python_version < "3.11"

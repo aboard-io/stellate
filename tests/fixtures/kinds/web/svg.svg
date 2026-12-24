@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">
+  <title>Compass Badge</title>
+  <desc>Simple compass emblem with cardinal needle.</desc>
+  <g id="frame">
+    <rect x="2" y="2" width="116" height="76" rx="8" fill="#f4f3ee" stroke="#222222" />
+    <circle cx="60" cy="40" r="24" fill="#ffffff" stroke="#1d5bff" />
+  </g>
+  <g id="needle">
+    <polygon points="60,18 66,40 54,40" fill="#e52521" />
+    <polygon points="60,62 66,40 54,40" fill="#4a4a44" />
+    <circle cx="60" cy="40" r="3" fill="#111111" />
+  </g>
+  <text x="60" y="14" text-anchor="middle" fill="#111111">N</text>
+</svg>

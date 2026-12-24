@@ -1,0 +1,28 @@
+scalar DateTime
+
+enum OrderStatus {
+  DRAFT
+  PAID
+  SHIPPED
+}
+
+type Book {
+  id: ID!
+  title: String!
+  author: String!
+  publishedAt: DateTime
+}
+
+input NewBook {
+  title: String!
+  author: String!
+}
+
+type Query {
+  book(id: ID!): Book
+  books(limit: Int = 20): [Book!]!
+}
+
+type Mutation {
+  addBook(input: NewBook!): Book!
+}

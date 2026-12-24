@@ -1,0 +1,11 @@
+1
+00:00:01,200 --> 00:00:04,000
+Welcome to the harbor tide tour.
+
+2
+00:00:04,500 --> 00:00:08,100
+Notice how the water marks the old stone wall.
+
+3
+00:00:09,000 --> 00:00:13,400
+At spring tide, the channel rises nearly two meters.

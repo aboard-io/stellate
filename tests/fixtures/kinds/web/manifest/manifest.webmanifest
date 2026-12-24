@@ -1,0 +1,19 @@
+{
+  "name": "Trail Map",
+  "short_name": "Trails",
+  "description": "Offline topographic maps and trail markers for day hikers.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#2f6f4e",
+  "background_color": "#f6f4ee",
+  "categories": ["navigation", "outdoors"],
+  "icons": [
+    { "src": "/icons/trail-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/trail-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Saved hikes", "url": "/saved", "description": "Open bookmarked routes" }
+  ]
+}

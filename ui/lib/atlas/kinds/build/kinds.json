@@ -1,0 +1,19 @@
+{
+  "about": "Build, CI, container, package, and project setup files.",
+  "kinds": [
+    { "id": "dockerfile", "name": "Dockerfile", "path": "(^|/)([Dd]ockerfile(\\.[^/]+)?|[^/]+\\.[Dd]ockerfile)$", "whole": true },
+    { "id": "makefile", "name": "Makefile", "path": "(^|/)([Mm]akefile|GNUmakefile|[^/]+\\.mk)$" },
+    { "id": "cmake", "name": "CMake", "path": "(^|/)(CMakeLists\\.txt|[^/]+\\.cmake)$" },
+    { "id": "github-workflow", "name": "GitHub workflow", "ends": ["yml", "yaml"], "path": "(^|/)\\.github/workflows/", "whole": true },
+    { "id": "docker-compose", "name": "Docker Compose", "ends": ["yml", "yaml"], "path": "(^|/)(docker-)?compose([^/]*)\\.ya?ml$", "whole": true },
+    { "id": "kubernetes", "name": "Kubernetes", "ends": ["yml", "yaml"], "has": "apiVersion:", "whole": true },
+    { "id": "go-mod", "name": "Go module", "names": ["go.mod"], "whole": true },
+    { "id": "cargo-toml", "name": "Cargo crate", "names": ["Cargo.toml"], "whole": true },
+    { "id": "pyproject", "name": "Python project", "names": ["pyproject.toml"], "whole": true },
+    { "id": "requirements", "name": "Python requirements", "path": "(^|/)requirements([^/]*)\\.txt$", "whole": true },
+    { "id": "gitignore", "name": "Ignore rules", "names": [".gitignore", ".dockerignore", ".npmignore", ".eslintignore", ".prettierignore"], "whole": true },
+    { "id": "editorconfig", "name": "EditorConfig", "names": [".editorconfig"], "whole": true },
+    { "id": "shell", "name": "Shell script", "ends": ["sh", "bash", "zsh"] },
+    { "id": "license", "name": "License", "names": ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE", "LICENCE.md", "LICENCE.txt", "COPYING", "COPYING.txt", "UNLICENSE"], "whole": true }
+  ]
+}
