@@ -193,6 +193,7 @@
     "S88TapePath",
     "S88TapeHeads",
     "S88TapeGround",
+    "S88TapeTime",
     "S88TapeWalk"
    ],
    "uses": [
@@ -207,6 +208,7 @@
     "state.js",
     "tape-path.js",
     "tape-heads.js",
+    "tape-time.js",
     "tape-ground.js",
     "tape-walk.js",
     "defs.js",
@@ -315,6 +317,7 @@
     "zones.js",
     "looper.js",
     "tape-table.js",
+    "tape-sections.js",
     "tape-mountain.js",
     "tape-walk.js",
     "vintage.js",

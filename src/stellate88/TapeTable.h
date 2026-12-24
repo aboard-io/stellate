@@ -142,7 +142,7 @@ struct TapeStatus {
     float knocks[tapeKnocks][3] = {}; // places where the tape swings: at, on, taken up
     float melt[tapeThings] = {};
     float works[tapeHeads][4] = {}; // a head's caked oxide on each side (microns), how far off the tape it is thrown, its oscillator
-    double flicked = 0, floor = 0; // the flicks done; how long the floor has rocked
+    double flicked = 0, floor = 0, leans = 0; // the flicks done; how long the floor has rocked
     float speakers[airSpeakers] = {}, mics[airMics] = {}; // the peaks in the air
     int walkers = 0;
     float walk[walkSlots][5] = {}; // who is not at home: which, where it is, the way it faces, 2 if it walks
@@ -212,6 +212,8 @@ private:
     double stoodWas[tapeHeads] = {};
     bool stoodOk[tapeHeads] = {};
     float dc[2][2] = {}, inWas[2] = {};
+    double sps = 6000; // samples a sixteenth, as the song has it now
+    double turnsOf(const TapeThing& g, double sps) const;
     TapeAir air;
     TapeWalk walk;
     float away[tapeHeads] = {}; // how far each head stands from its place

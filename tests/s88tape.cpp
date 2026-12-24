@@ -187,6 +187,26 @@ int main() {
             Rig g; g.s.heads[0].at = 0.3; const long m = 4 * 96000; square(g.s, m, { thing(TT_PINCH, 0.2, 0.6f), thing(TT_ROLLER, 0.7, 0.8f) }); g.t.act(TA_LOAD, tone(g, m, 600, 64)); g.run(20 * m);
             TapeStatus st; g.t.status(st); const double off = st.pos * double(m) - std::fmod(g.at * g.sps, double(m)); std::printf("       after 20 laps by the bar: %.2f samples from the song\n", off); check(std::fabs(off) < 2 || std::fabs(std::fabs(off) - double(m)) < 2, "it keeps to the song");
         }
+        for (const bool back : { false, true }) { // sections in time: a loop of thirteen beats, and heads three beats and then four after the first
+            Rig g; const long m = 13 * 24000; const double steps = 52; g.s.back = back; g.s.heads[0] = { TH_PLAY, 0.1, 1, -1 }; g.s.heads[1] = { TH_PLAY, 0.1 + 12 / steps, 1, 1 }; g.s.heads[2] = { TH_LOSS, 0.1 + 28 / steps, 0, 0 };
+            TapeThing log = thing(TT_PINE, 0.62, 0.02f), swing = thing(TT_MAGNET, 0.8, 0); swing.strength = 0; swing.every = 12; log.every = 20; square(g.s, m, { log, swing });
+            TapeReel* e = g.reel(m, steps); for (long i = 0; i < 24; ++i) e->at(e->take, i)[0] = e->at(e->take, i)[1] = 20000; e->fresh(); e->full = true; g.t.act(TA_LOAD, e);
+            const auto clicks = [&](const std::vector<float>& x, long from) { std::vector<long> l; for (long i = from; i < long(x.size()); ++i) if (std::fabs(x[size_t(i)]) > 0.1) { l.push_back(i); i += 12000; } return l; };
+            double worst = 0, lap = 0; int seen = 0;
+            const auto hear = [&](long from) { const auto l = clicks(g.L, from), r = clicks(g.R, from); const double beat = 4 * g.sps;
+                for (size_t i = 1; i < l.size(); ++i) lap = std::max(lap, std::fabs(double(l[i] - l[i - 1]) - 13 * beat));
+                for (const long q : r) for (const long p : l) if (const double d = std::fabs(double(back ? p - q : q - p) - 3 * beat); d < beat / 2) { worst = std::max(worst, d); ++seen; } };
+            g.run(30 * m); hear(g.made - 4 * m); const double a = worst, b = lap; g.sps = 60. / 97 / 4 * SR; g.run(2 * m); const long z = g.made; g.run(6 * m); hear(z);
+            g.at += 7; g.run(m); const long y = g.made; g.run(5 * m); hear(y); // (the song is put somewhere else)
+            TapeStatus st; g.t.status(st); const TapeReel& T = *g.t.current(); const auto off = [&](double v, double every, double sign) { double d = v - sign * g.at / every; return std::fabs(d - std::round(d)); };
+            std::printf("       in time%s: %d echoes, the worst %.0f samples off, %.0f after a tempo change and a jump; a lap %.0f, %.0f\n", back ? ", backwards" : "", seen, a, worst, b, lap); check(seen > 9 && worst < 24 && lap < 24, "an echo of three beats is three beats, after many laps and at another tempo");
+            check(off(T.swung[5], 12, 1) < 0.01 && off(T.spun[4], 20, 1) < 0.01, "a swing and a turn keep to the song too");
+        }
+        { // a lump that comes round every three beats
+            Rig g; TapeThing w = thing(TT_CAM, 0.3, 0.6f); w.every = 12; const long m = 96000; square(g.s, m, { w }); TapeReel* e = g.reel(m, 16); e->fresh(); e->full = true; g.t.act(TA_LOAD, e); g.run(480); int hits = 0; float was = g.t.current()->motion.of[4].count; double worst = 0;
+            for (int i = 0; i < 8000; ++i) { if (i == 4000) g.sps = 7421; g.run(128); const float c = g.t.current()->motion.of[4].count; if (c != was) { was = c; ++hits; const double d = std::fmod(g.at, 12) * g.sps; worst = std::max(worst, d); } }
+            std::printf("       a lump every three beats: %d, the latest %.0f samples after\n", hits, worst); check(hits >= 12 && worst < 200, "a lumpy wheel strikes in time");
+        }
         for (const int kind : { TT_GLASS, TT_TIN, TT_POST }) { // what is heard of them on a blank tape: a squeal by fits, a hum
             Rig g; g.s.bars = false; g.s.hiss = 0; g.s.heads[0].at = 0.3; const long m = 16 * 48000; TapeThing w = thing(kind, 0.12, 0.75f); w.rough = 0.7f; square(g.s, m, { w });
             TapeReel* r = g.reel(m, 0); r->fresh(); r->full = true; g.t.act(TA_LOAD, r); g.playing = false; g.run(m); double most = 0; int loud = 0; const int part = 2400;

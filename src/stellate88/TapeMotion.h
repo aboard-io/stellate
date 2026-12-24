@@ -43,7 +43,7 @@ struct TapeThing {
     float strength = 0.5f, dist = 1, period = 4, swing = 3; // a magnet: its pull, cm from the tape, seconds a swing, cm each way
     float z = 5.3f;                   // how high it holds the tape, cm over the floor
     bool off = false;                 // it stands by itself: the tape does not come to it
-    float every = 0;                  // a hammer or a pinch: every so many sixteenths of the song (0: by `period`)
+    float every = 0;                  // a tap, a turn or a swing: every so many sixteenths of the song (0: by `period` or `spin`)
     float x = 0, y = 0, r = 2, side = 1, vx = 0, vy = 0; // where it stands, how thick; a marble's first push, cm a second
 };
 // The path in straights and rounds, for what rolls among them. As ui/os/core/tape-path.js finds it
@@ -62,7 +62,7 @@ struct TapePath {
     void make(const TapeThing* things, const TapeHead* heads, const int* way = nullptr, int ways = 0, double start = 0);
 };
 struct TapeFlick { int k = 0; double lap = 0; float vx = 0, vy = 0; };
-struct TapeFloor { float tilt = 0, lean = 0, rock = 0, dish = 0; }; // degrees; which way, in turns; seconds for the lean to go round (0: still); 0..1
+struct TapeFloor { float tilt = 0, lean = 0, rock = 0, dish = 0, rocks = 0; }; // degrees; which way, in turns; seconds for the lean to go round (0: still); 0..1; or how many sixteenths of the song it takes (0: by its seconds)
 
 struct TapeMotion {
     static constexpr int numbers = 12; // of each thing, to be saved
@@ -78,6 +78,7 @@ struct TapeMotion {
     float melt[tapeThings] = {}; // how much of a log of ice is gone, 0..1
     double flicked = 0; // how many of the flicks have been
     double time = 0;    // seconds it has run
+    double leans = 0;   // which way the table leans now, in turns
     // what the step before heard: thumps for the heads
     float thump = 0, tick = 0;
     struct Crumple { int k = -1; float cm = 0, press = 0; uint32_t seed = 0; } crumple; // (one made in this step, for the tape to keep)

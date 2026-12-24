@@ -417,6 +417,7 @@ const places = (/** @type {any} */ t) => !wraps(t) && !free(t);
 function body(path, t, s) {
   const p = point(path, s), nx = p.uy, ny = -p.ux;
   if (t.kind === 'MAGNET') { const w = (t.swing ?? 3) * 1.25; return { x0: p.x - nx * w, y0: p.y - ny * w, x1: p.x + nx * w, y1: p.y + ny * w, r: 2.2, off: 0, z: p.z, lo: p.z - 3, hi: p.z + 60 }; }
+  if (t.kind === 'MARK') { const x = p.x + nx * 1.3, y = p.y + ny * 1.3; return { x0: x, y0: y, x1: x, y1: y, r: 0.7, off: 1.3, z: p.z, lo: 0, hi: p.z + 6 }; } // (a pin with a flag on it)
   const o = t.kind === 'OFF' ? PARKED : OUT, x = p.x + nx * o, y = p.y + ny * o; return { x0: x, y0: y, x1: x, y1: y, r: HEAD, off: o, z: p.z, lo: 0, hi: p.z + 6 }; // (it stands on the floor, on a stand as tall as it needs)
 }
 const toLine = (/** @type {any} */ b, /** @type {number} */ x, /** @type {number} */ y) => { const dx = b.x1 - b.x0, dy = b.y1 - b.y0, l = dx * dx + dy * dy, f = l > 0 ? Math.max(0, Math.min(1, ((x - b.x0) * dx + (y - b.y0) * dy) / l)) : 0; return Math.hypot(x - b.x0 - dx * f, y - b.y0 - dy * f); };
@@ -478,6 +479,6 @@ function berth(t, down, gap) {
   }
   return best && { x: Math.round(best.x * 100) / 100, y: Math.round(best.y * 100) / 100 };
 }
-root.S88TapePath = { FREE, LOGS, free, body, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, carry, stretch, zigzag, thread, change, sound, crossings: (/** @type {any} */ t) => { const T = read(t); lay(T); return tangles(T, OVER - 0.01); }, HANGS, hangs, height, pull, PULL, DENSE, THICK, MID, TALL };
+root.S88TapePath = { FREE, LOGS, free, body, round, between, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, carry, stretch, zigzag, thread, change, sound, crossings: (/** @type {any} */ t) => { const T = read(t); lay(T); return tangles(T, OVER - 0.01); }, HANGS, hangs, height, pull, PULL, DENSE, THICK, MID, TALL };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88TapePath;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -5,13 +5,13 @@
 (function () {
 'use strict';
 const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;
-const Path = /** @type {any} */ (window).S88TapePath, Ground = /** @type {any} */ (window).S88TapeGround, Schema = window.S88Schema;
+const Path = /** @type {any} */ (window).S88TapePath, Ground = /** @type {any} */ (window).S88TapeGround, Schema = window.S88Schema, Time = /** @type {any} */ (window).S88TapeTime;
 const HEADS = 4, THINGS = 48, FAR = 40000, HOUR = 3600, KINDS = ['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], LOGS = /** @type {string[]} */ (Path.LOGS);
 // what stands on the table, by what it does to the tape: holds it up, wears it, moves it
-const DOES = [['HOLDS', ['POST', 'HOOK', 'PULLEY', 'WEIGHT']], ['WEARS', [...LOGS, 'MAGNET']], ['MOVES', ['MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH']]], STANDS = /** @type {string[]} */ (DOES.flatMap(d => d[1])), PLACED = ['MAGNET', 'HAMMER', 'PINCH'], TAPS = ['HAMMER', 'PINCH'];
+const DOES = [['HOLDS', ['POST', 'HOOK', 'PULLEY', 'WEIGHT']], ['WEARS', [...LOGS, 'MAGNET']], ['MOVES', ['MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH']], ['MARKS', ['MARK']]], STANDS = /** @type {string[]} */ (DOES.flatMap(d => d[1])), PLACED = ['MAGNET', 'HAMMER', 'PINCH', 'MARK'], TAPS = ['HAMMER', 'PINCH'], TIMED = [...TAPS, 'CAM', 'MAGNET', ...LOGS];
 /** what each starts as, beside where it is */
 const FRESH = /** @type {Record<string, any>} */ ({
-  POST: {}, HOOK: { z: 90 }, PULLEY: { z: 110 }, WEIGHT: { press: 45, z: 60 }, MAGNET: { strength: 70, dist: 1.2, period: 5, swing: 5 }, STONE: { press: 50, rough: 60, turn: 0, spin: 2.5 }, GLASS: { press: 60, rough: 50, turn: 0, spin: 0.5 }, HONEY: { press: 45, rough: 50, turn: 0, spin: 1 }, TIN: { press: 55, rough: 60, turn: 0, spin: 0.7 },
+  POST: {}, MARK: {}, HOOK: { z: 90 }, PULLEY: { z: 110 }, WEIGHT: { press: 45, z: 60 }, MAGNET: { strength: 70, dist: 1.2, period: 5, swing: 5 }, STONE: { press: 50, rough: 60, turn: 0, spin: 2.5 }, GLASS: { press: 60, rough: 50, turn: 0, spin: 0.5 }, HONEY: { press: 45, rough: 50, turn: 0, spin: 1 }, TIN: { press: 55, rough: 60, turn: 0, spin: 0.7 },
   MARBLE: { press: 45, vx: 55, vy: 30 }, CAM: { press: 45, spin: 22 }, HAMMER: { press: 55, every: 8, period: 1 }, ARM: { press: 45 }, ROLLER: { press: 45 }, PINCH: { press: 40, every: 64, period: 8 } });
 /** how high each may hold the tape: a post from the floor, the rest from the ceiling */
 const HIGH = /** @type {Record<string, number[]>} */ ({ POST: [5.3, 120], HOOK: [20, 225], PULLEY: [20, 225], WEIGHT: [26, 215] });
@@ -76,8 +76,12 @@ const pace = (t, bpm = M.song?.bpm || 120) => (t.tape && t.tape.steps > 0 && t.t
 const lengthOf = (/** @type {any} */ t) => t.cm || (t.things ? way(t).solve(t).length : 1);
 /** the longest path there is tape for @param {any} t */
 const most = t => (t.lock === 'FREE' ? t.speed * HOUR : pace(t) * Math.max(1, Math.floor(HOUR * (M.song?.bpm || 120) / 240)));
+/** what a loop's length is rounded to by the song's clock, in sixteenths: what lengths snap to, when that is so many sixteenths @param {any} t */
+const roundTo = t => { const g = t.grid ?? 4; return t.hill ? 16 : g <= 0 ? 1 : Number.isInteger(g) ? g : 4; };
 /** the path sets the loop: its length, and the time or the bars that is @param {any} t @param {number} cm */
-const lasting = (t, cm) => ({ cm: Math.round(cm * 100) / 100, ...(t.lock === 'FREE' ? { secs: Math.round(cm / t.speed * 1000) / 1000 } : { bars: Math.max(1, Math.round(cm / pace(t))) }) });
+const lasting = (t, cm) => { const g = roundTo(t); return { cm: Math.round(cm * 100) / 100, ...(t.lock === 'FREE' ? { secs: Math.round(cm / t.speed * 1000) / 1000 } : { bars: Math.max(4, g, Math.round(cm / pace(t) * 16 / g) * g) / 16 }) }; };
+/** how long a table's loop is by the song's clock, in sixteenths @param {any} t @param {number} [bpm] */
+const stepsOf = (t, bpm = M.song?.bpm || 120) => { let n = (t.bars || 4) * 16; while (n * 15 / bpm > HOUR && n > 16) n = Math.max(16, Math.floor(n / 32) * 16); return n; };
 /** a table's things set out over a length of path: near ones drawn apart, and far more tape than that run out over the floor. The
  *  tape is strung round them in the order they are given @param {any} t @param {number} cm */
 const layout = (t, cm) => {
@@ -89,9 +93,11 @@ const build = (t, was) => {
   // (some 16 seconds of tape or more, whatever the tempo: the bars are for a slow song, and doubled for a faster one)
   const slow = Math.pow(2, clamp(Math.round(Math.log2((M.song?.bpm || 60) / 60)), 0, 3)), keeps = was && was.tape, { secs, ...set } = t.set;
   const out = { on: 1, run: 1, always: 1, hold: 0, back: 0, lock: 'BARS', secs: secs || 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...set, bars: (set.bars || 4) * slow, sends: toHall(set.sends || [0, 0, 0]),
-    ...(was ? { from: was.from, arm: was.arm, ...(keeps ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id };
+    ...(was ? { from: was.from, arm: was.arm, ...(keeps ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id, grid: was ? was.grid ?? 4 : 4 };
   const want = keeps ? lengthOf(was) : out.lock === 'FREE' ? out.secs * out.speed : out.bars * out.speed * 240 / (M.song?.bpm || 120), strung = layout(t, want), { things, way, start } = strung, cm = Path.solve(strung).length;
-  return { ...out, cm: Math.round(cm * 100) / 100, ...(out.lock === 'FREE' ? { secs: Math.round(cm / out.speed * 1000) / 1000 } : {}), things, way, start, heads: t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan, set: { ...HeadsAre.GOOD, ...(h.is && HeadsAre.PRESETS[h.kind][h.is]) } })) };
+  const heads = t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan, set: { ...HeadsAre.GOOD, ...(h.is && HeadsAre.PRESETS[h.kind][h.is]) } }));
+  if (out.lock !== 'FREE') { const n = stepsOf(out); let last = -1; heads.forEach((/** @type {any} */ h, /** @type {number} */ k) => { if (h.kind === 'OFF') return; if (last >= 0) { h.after = 'h' + last; h.gap = Math.max(2, Time.near(Time.gap(heads[last].at, h.at, n), 2)); } last = k; }); } // (what they play comes in time: so many eighths after the head before)
+  return { ...out, cm: Math.round(cm * 100) / 100, ...(out.lock === 'FREE' ? { secs: Math.round(cm / out.speed * 1000) / 1000 } : {}), things, way, start, heads };
 };
 // ======================================================================= nothing stands in anything else
 // The one place it is seen to, whatever changed the table: a hand, a value typed, a script, a song or a table brought in
@@ -105,11 +111,28 @@ const solid = (t, was) => {
   return to;
 };
 /** @type {any} */ (window).S88Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
+/** what stands at a place along the tape, by name: [its place, what keeps it] @param {any} t */
+const stands = t => Time.ids(t).filter((/** @type {string} */ id) => Time.placed(Time.item(t, id)));
+const timed = (/** @type {any} */ t) => JSON.stringify([t.lock, t.bars, stands(t).map((/** @type {string} */ id) => { const x = Time.item(t, id); return x.after ? [id, x.after, x.gap] : 0; })]);
+/** what is kept a length from something, and was itself moved along the tape: that is its length now @param {any} t @param {any} old */
+const regap = (t, old) => {
+  if (!old || old.cm !== t.cm || old.bars !== t.bars || old.things.length !== t.things.length) return t; const went = stands(t).filter((/** @type {string} */ id) => Time.item(old, id) && Time.item(old, id).at !== Time.item(t, id).at); if (went.length !== 1) return t;
+  const x = Time.item(t, went[0]), o = Time.item(old, went[0]), by = x.after && Time.item(t, x.after); if (!by || o.after !== x.after || o.gap !== x.gap) return t; const n = stepsOf(t), g = Time.gap(by.at, x.at, n), list = went[0][0] === 'h' ? 'heads' : 'things';
+  return { ...t, [list]: t[list].map((/** @type {any} */ q) => (q === x ? { ...x, gap: Math.round((x.gap < 0 ? g - n : g) * 1e6) / 1e6 } : q)) };
+};
 /** @type {any} */ (window).S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is) => {
-  const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads) || t === old || t.hill || (old && lies(t) === lies(old))) return null; // (on a hill, tapeTable.move keeps things apart along the ground)
-  const other = !old || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1, to = solid(t, other ? undefined : old); if (!to) return other ? null : { no: 'There is no room for it there' };
-  if (lies(to) === lies(t)) return null; const cm = Path.solve(to).length; if (!other && cm > most(t) - 2 && cm > lengthOf(old) + 0.01) tooLong();
-  return [...['things', 'heads', 'way', 'start'].map(k => O.set(['tapeTable', k], to[k] ?? 0)), ...(Math.abs(cm - lengthOf(t)) > 0.01 ? Object.entries(lasting(t, cm)).map(([k, v]) => O.set(['tapeTable', k], v)) : [])];
+  const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads)) return null; const bars = t.lock !== 'FREE', /** @type {any[]} */ out = [];
+  // (another tempo: the loop keeps its bars and its path, and the motor gives way. A tape already recorded has its own speed, and goes by the song's)
+  if (old && bars && !t.tape && was.bpm !== is.bpm && t.cm && old.speed === t.speed) out.push(O.set(['tapeTable', 'speed'], Math.round(clamp(t.speed * is.bpm / was.bpm, 2, 80) * 1e4) / 1e4));
+  const laid = !old || (t !== old && lies(t) !== lies(old)); if (!laid && (t === old || timed(t) === timed(old))) return out.length ? out : null;
+  let to = regap(t, old), lasts = {}; const mine = to;
+  if (laid && !t.hill) { // (on a hill, tapeTable.move keeps things apart along the ground)
+    const other = !old || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: 'There is no room for it there' }; to = mine; }
+    else if (lies(to) !== lies(t)) { const cm = Path.solve(to).length; if (!other && cm > most(t) - 2 && cm > lengthOf(old) + 0.01) tooLong(); if (Math.abs(cm - lengthOf(t)) > 0.01) lasts = lasting(t, cm); }
+  }
+  if (bars && !(t.walk?.orders || []).length) to = Time.keep(to, stepsOf({ ...to, ...lasts }, is.bpm), undefined, !!t.hill).table; // (in time: every length that is kept)
+  for (const k of ['things', 'heads', 'way', 'start']) if (to[k] !== t[k] && JSON.stringify(to[k] ?? 0) !== JSON.stringify(t[k] ?? 0)) out.push(O.set(['tapeTable', k], to[k] ?? 0));
+  out.push(...Object.entries(lasts).map(([k, v]) => O.set(['tapeTable', k], v))); return out.length ? out : null;
 });
 
 A.tapeTables = TABLES; A.tapeBuild = build;
@@ -117,7 +140,11 @@ A.tapeKinds = { heads: KINDS, things: STANDS, logs: LOGS, does: DOES };
 /** the table as the engine says it is now @returns {any} */
 A.tapeNow = () => /** @type {any} */ (M).tapeTable;
 /** how long the loop is, in seconds */
-A.tapeSecs = (s = M.song) => { const t = table(s); if (!t) return 0; let secs = t.lock === 'FREE' ? lengthOf(t) / t.speed : (t.bars || 4) * 240 / (s.bpm || 120); if (t.lock !== 'FREE') while (secs > HOUR && secs > 240 / (s.bpm || 120)) secs /= 2; return clamp(secs, 0.1, HOUR); };
+A.tapeSecs = (s = M.song) => { const t = table(s); if (!t) return 0; let secs = t.lock === 'FREE' ? lengthOf(t) / t.speed : (t.bars || 4) * 240 / (s.bpm || 120); if (t.lock !== 'FREE') secs = stepsOf(t, s.bpm || 120) * 15 / (s.bpm || 120); return clamp(secs, 0.1, HOUR); };
+/** how long it is by the song's clock, in sixteenths (0: it goes by its own) */
+A.tapeSteps = (s = M.song) => { const t = table(s); return t && t.lock !== 'FREE' ? stepsOf(t, s.bpm || 120) : 0; };
+/** how fast the tape runs, in centimetres a second */
+A.tapeSpeed = (s = M.song) => { const t = table(s); return !t ? 0 : t.lock === 'FREE' ? t.speed : lengthOf(t) / A.tapeSecs(s); };
 /** how much tape, in centimetres */
 A.tapeLength = (s = M.song) => (table(s) ? lengthOf(table(s)) : 0);
 A.tapeMegabytes = (s = M.song) => Math.round(A.tapeSecs(s) * (M.sampleRate() || 48000) * 4.7 / 1e6);
@@ -152,9 +179,25 @@ const put = (t, things, hill = t.hill, still = false) => {
   return [O.set(['tapeTable', 'things'], set.map((/** @type {any} */ x) => (PLACED.includes(x.kind) && t.things.includes(x) ? { ...x, at: move(x.at) } : x))), O.set(['tapeTable', 'heads'], t.heads.map((/** @type {any} */ h) => ({ ...h, at: move(h.at) }))),
     ...Object.entries(lasting(t, is.length)).map(([k, v]) => O.set(['tapeTable', k], v)), ...(t.walk && !still ? A.tapeWalkAgain(t, { ...t, things: set }) : [])];
 };
+/** one thing fewer: what is kept a length from another goes by its new name, or is let go @param {any[]} list @param {number} k */
+const renamed = (list, k) => list.map((/** @type {any} */ x) => { const id = x.after; if (!id || id[0] !== 't' || +id.slice(1) < k) return x; const { after: _a, gap: _g, ...rest } = x; return +id.slice(1) === k ? rest : { ...x, after: 't' + (+id.slice(1) - 1) }; });
+/** the thing k of a table where the loop comes out at a length that is on the grid, near where it is; null: moving it so changes nothing @param {any} T @param {number} k @param {string[]} ways */
+const evened = (T, k, ways) => {
+  const g = roundTo(T), cm = pace(T) / 16, long = (/** @type {any} */ x) => Path.solve({ ...T, things: swap(T, k, x) }).length; let x = T.things[k], l = long(x); const want = Math.max(4, g, Math.round(l / cm / g) * g) * cm;
+  for (let i = 0; i < 9 && Math.abs(l - want) > 0.004; ++i) {
+    const by = ways.map(w => (long({ ...x, [w]: x[w] + 0.05 }) - l) / 0.05), all = by.reduce((n, v) => n + v * v, 0); if (all < 0.03) return null; const f = clamp((want - l) / all, -30, 30);
+    x = { ...x }; ways.forEach((w, n) => { x[w] = Math.round((x[w] + by[n] * f) * 1000) / 1000; }); l = long(x);
+  }
+  return Math.abs(l - want) < 0.05 ? x : null;
+};
+/** a thing put somewhere, and by the song's clock, if it is asked, to where the loop is an even length @param {any} T @param {number} k @param {any} x @param {string[]} ways @param {boolean} snap */
+const brought = (T, k, x, ways, snap) => {
+  if (snap && T.lock !== 'FREE' && (T.grid ?? 4) > 0 && !T.hill) { const to = solid({ ...T, things: swap(T, k, x) }, T), at_ = to && evened(to, k, ways); if (at_) x = { ...x, ...Object.fromEntries(ways.map(w => [w, at_[w]])) }; }
+  return [O.set(['tapeTable', 'things', k], x)];
+};
 /** a hill's things as they are to stand; a table's are seen to by the rule @param {any} t @param {any[]} things */
 const stood = (t, things) => (t.hill ? put(t, things) : [O.set(['tapeTable', 'things'], things)]), swap = (/** @type {any} */ t, /** @type {number} */ k, /** @type {any} */ x) => t.things.map((/** @type {any} */ o, /** @type {number} */ i) => (i === k ? x : o));
-A.tapeKit = { table, open, NONE, pace, most, lasting, lengthOf, toHall, put };
+A.tapeKit = { stepsOf, roundTo, solid: (/** @type {any} */ t, /** @type {any} */ was) => solid(t, was), swap, PLACED, table, open, NONE, pace, most, lasting, lengthOf, toHall, put };
 /** over a hill things are kept apart along the ground, and the tape is as long as it comes to, as far as there is tape @param {any} T @param {number} k @param {number} x @param {number} y */
 const overHill = (T, k, x, y) => {
   const W = way(T), things = clone(T.things), t = things[k], x0 = t.x, y0 = t.y; if (Path.free(t)) return [O.set(['tapeTable', 'things', k], { ...t, x, y, vx: 0, vy: 0 })]; // (put down, it lies still: flick it)
@@ -175,6 +218,8 @@ const states = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => He
 /** the condition a head is in, by name, or '' when it has been set by hand @param {any} h */
 A.tapeHeadState = h => { const is = { ...HeadsAre.GOOD, ...(h && h.set) }; return Object.entries(HeadsAre.PRESETS[h?.kind] || {}).find(([, p]) => Object.keys(HeadsAre.GOOD).every(q => Math.abs(is[q] - (/** @type {any} */ (p)[q] ?? HeadsAre.GOOD[q])) < 1e-6))?.[0] || ''; };
 
+/** how often: the lengths there are names for, and their own seconds @param {string} own */
+const rates = own => [{ label: own, value: 0 }, ...Time.LENGTHS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value }))];
 const pct = C.fmt.pct;
 /** [name, key, label, tip, more] */
 const value = (/** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {any} */ v = {}, /** @type {any} */ o = {}) => ({
@@ -208,10 +253,10 @@ C.defs('tapeTable', [
   ...[['on', 'ON', 'studioTape', 'The table sounds, or is silent and at rest'], ['run', 'TURN', 'play', 'The tape turns, or stops as a tape does'], ['back', 'BACKWARDS', 'undo', 'Run the tape the other way. It slows, stops and comes up to speed again, and in bars it comes up on a beat. The heads come in the other order, a record head lays its sound the other way, and bark scrapes against the grain. A new take is always recorded forwards'], ['hold', 'HOLD', 'lock', 'The tape plays on, and nothing wears it: the logs and magnets rest'], ['always', 'ALWAYS TURN', 'loop', 'Turn when the song is stopped too, or only with the song']].map(([key, label, icon, tip]) => ({
     id: 'tapeTable.' + key, args: { value: 'int?' }, label, icon, tip, writes: ['tapeTable'], when: open, whyNot: NONE, on: (/** @type {CommandCtx} */ c) => !!table(c.s)?.[key], gen: () => ({}),
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [O.set(['tapeTable', key], a.value == null ? (table(c.s)[key] ? 0 : 1) : a.value ? 1 : 0)] })),
-  { id: 'tapeTable.lock', args: { value: 'str' }, label: 'LENGTH BY', noIcon: 'a choice', tip: 'The path is the length of the loop. BARS rounds it to whole bars and the tape keeps to the song. FREE is just as long as the tape', writes: ['tapeTable'], when: open, whyNot: NONE,
+  { id: 'tapeTable.lock', args: { value: 'str' }, label: 'CLOCK', noIcon: 'a choice', tip: 'BARS: the song\u2019s. The motor follows its tempo, the loop is so many beats, and it stays in its place in the song however long it runs. FREE: its own. The loop is just as long as its tape', writes: ['tapeTable'], when: open, whyNot: NONE,
     opts: () => named(['BARS', 'FREE']), get: c => table(c.s)?.lock || 'BARS', gen: (_c, r) => ({ value: ['BARS', 'FREE'][rnd(r, 2)] }), run: (c, a) => { const t = { ...table(c.s), lock: a.value === 'FREE' ? 'FREE' : 'BARS' }; return [O.set(['tapeTable', 'lock'], t.lock), ...Object.entries(lasting(t, lengthOf(t))).map(([k, v]) => O.set(['tapeTable', k], v))]; } },
-  { id: 'tapeTable.bars', args: { value: 'num' }, label: 'BARS', noIcon: 'a value', tip: 'How many bars the loop is. The table is drawn out or in until its path takes that much tape', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 1, max: 1024, step: 1, def: 4 },
-    get: c => table(c.s)?.bars ?? 4, gen: (_c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { const t = table(c.s), n = Math.max(1, Math.min(Math.round(a.value), Math.floor(most(t) / pace(t)))); return [...fit(t, n * pace(t)), O.set(['tapeTable', 'bars'], n)]; } },
+  { id: 'tapeTable.bars', args: { value: 'num' }, label: 'BARS', noIcon: 'a value', tip: 'How many bars the loop is. A quarter is a beat, so 3.25 is thirteen beats. The table is drawn out or in until its path takes that much tape', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 0.25, max: 1024, step: 0.25, def: 4 },
+    get: c => table(c.s)?.bars ?? 4, gen: (_c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { const t = table(c.s), n = Math.max(0.25, Math.min(Math.round(a.value * 16) / 16, Math.floor(most(t) / pace(t)))); return [...fit(t, n * pace(t)), O.set(['tapeTable', 'bars'], n)]; } },
   { id: 'tapeTable.secs', args: { value: 'num' }, label: 'SECONDS', noIcon: 'a value', tip: 'How long a lap is. The table is drawn out or in until its path takes that much tape', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 1, max: HOUR, step: 0.1, def: 16 },
     get: c => A.tapeSecs(c.s), gen: (_c, r) => ({ value: 5 + rnd(r, 600) }), run: (c, a) => { const t = table(c.s); return fit(t, a.value * (t.lock === 'FREE' ? t.speed : pace(t) * (c.s.bpm || 120) / 240)); } },
   { id: 'tapeTable.more', args: { value: 'num', folds: 'int?' }, label: 'MORE TAPE', icon: 'plus', tip: 'Use up so many more metres of tape: posts it runs out to and back between. One fold is a single long run', writes: ['tapeTable'], when: c => open(c) && table(c.s).things.length + 3 <= THINGS, whyNot: 'A table has room for forty-eight things',
@@ -236,6 +281,8 @@ C.defs('tapeTable', [
   value('lean', 'LEANS TO', 'Which way it leans', { step: 1, fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
   value('rock', 'ROCKS', 'How long the lean takes to go once round the table. It keeps a marble rolling. 0: it stands still', { step: 0.1, fmt: (/** @type {number} */ v) => (v > 0 ? r1(v) + ' s' : 'Still') }),
   value('light', 'ROOM LIGHT', 'How bright the studio is', { fmt: pct }),
+  { id: 'tapeTable.rocks', args: { value: 'num' }, label: 'ROCKS IN TIME', noIcon: 'a choice', tip: 'The lean goes once round the table in so much of the song, and a marble with it. Or by its own seconds', writes: ['tapeTable'], when: open, whyNot: NONE,
+    opts: () => rates('BY SECONDS'), get: c => table(c.s)?.rocks || 0, gen: (_c, r) => ({ value: [0, 4, 8, 16][rnd(r, 4)] }), run: (_c, a) => [O.set(['tapeTable', 'rocks'], clamp(+a.value || 0, 0, 1024))] },
   value('dish', 'DISH', 'How deep the table is hollowed. A marble circles in it', { fmt: pct }),
   { id: 'tapeTable.arm', args: { value: 'num' }, label: 'TAKES BAR', noIcon: 'a value', tip: 'The song records the loop itself, each time it passes this bar. OFF: by hand', writes: ['tapeTable'], when: open, whyNot: NONE, get: c => table(c.s)?.arm ?? -1, range: { min: -1, max: 9999, step: 1, def: -1 },
     gen: (_c, r) => ({ value: rnd(r, 9) - 1 }), run: (_c, a) => [O.set(['tapeTable', 'arm'], clamp(Math.round(a.value), -1, 9999)), ...(a.value >= 0 && table(M.song)?.tape ? [O.set(['tapeTable', 'tape'], undefined)] : [])] },
@@ -280,18 +327,18 @@ C.defs('tapeTable', [
     } },
   { id: 'tapeTable.take', args: { k: 'int' }, label: 'TAKE AWAY', icon: 'trash', tip: 'Take this off the table', writes: ['tapeTable'],
     when: (c, a) => { const t = at(c, a); return !!t && (!Path.wraps(t) || table(c.s).things.filter(Path.wraps).length > 2); }, whyNot: 'Two things at least hold the tape', gen: (c, r) => (open(c) && table(c.s).things.length > 3 ? { k: rnd(r, table(c.s).things.length) } : null),
-    run: (c, a) => { const t = table(c.s), things = t.things.filter((/** @type {any} */ _x, /** @type {number} */ i) => i !== a.k); return stood(t, things); } },
-  { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move what holds the tape, and the tape with it. The loop is as long as its path. It goes round what stands in its way, and tape it meets is pushed along', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)), whyNot: 'Choose something that holds the tape',
+    run: (c, a) => { const t = table(c.s), things = t.things.filter((/** @type {any} */ _x, /** @type {number} */ i) => i !== a.k); return [...stood(t, renamed(things, a.k)), ...(t.heads.some((/** @type {any} */ h) => h.after?.[0] === 't') ? [O.set(['tapeTable', 'heads'], renamed(t.heads, a.k))] : [])]; } },
+  { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num', snap: 'bool?' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move what holds the tape, and the tape with it. The loop is as long as its path. It goes round what stands in its way, and tape it meets is pushed along. With snap, by the song\u2019s clock, it stops where the loop is an even length', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)), whyNot: 'Choose something that holds the tape',
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, x: r() * 80 - 40, y: r() * 40 - 20 } : null; },
     run: (c, a) => {
       const T = table(c.s), t = T.things[a.k], x = r1(clamp(a.x, -FAR, FAR)), y = r1(clamp(a.y, -FAR, FAR));
       if (T.hill) return overHill(T, a.k, x, y);
       if (Path.free(t)) { const p = Path.clear({ ...T, things: T.things.map((/** @type {any} */ o) => (o === t ? { ...t, x, y, vx: 0, vy: 0 } : o)) }, T); return p ? [O.set(['tapeTable', 'things', a.k], p.things[a.k])] : null; } // (put down, it lies still: flick it)
-      return [O.set(['tapeTable', 'things', a.k], { ...t, x, y })];
+      return brought(T, a.k, { ...t, x, y }, ['x', 'y'], !!a.snap);
     } },
-  { id: 'tapeTable.height', args: { k: 'int', value: 'num' }, label: 'HEIGHT', noIcon: 'a value', tip: 'How high it holds the tape, over the floor. A weight hangs no higher than the tape would run without it. The loop is as long as its path, up and down too', writes: ['tapeTable'], when: (c, a) => !table(c.s)?.hill && !!HIGH[at(c, a)?.kind || ''], whyNot: (c, a) => (HIGH[at(c, a)?.kind || ''] ? OUTDOORS : 'Choose a post, a hook, a pulley or a weight'), range: { min: 5.3, max: 225, step: 0.1, def: 60 },
+  { id: 'tapeTable.height', args: { k: 'int', value: 'num', snap: 'bool?' }, label: 'HEIGHT', noIcon: 'a value', tip: 'How high it holds the tape, over the floor. A weight hangs no higher than the tape would run without it. The loop is as long as its path, up and down too', writes: ['tapeTable'], when: (c, a) => !table(c.s)?.hill && !!HIGH[at(c, a)?.kind || ''], whyNot: (c, a) => (HIGH[at(c, a)?.kind || ''] ? OUTDOORS : 'Choose a post, a hook, a pulley or a weight'), range: { min: 5.3, max: 225, step: 0.1, def: 60 },
     get: (c, a) => Path.height(at(c, a) || {}), gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => HIGH[t.kind]); return k >= 0 ? { k, value: 6 + rnd(r, 120) } : null; },
-    run: (c, a) => { const t = at(c, a), [lo, hi] = HIGH[t.kind]; return [O.set(['tapeTable', 'things', a.k], { ...t, z: r1(clamp(a.value, lo, hi)) })]; } },
+    run: (c, a) => { const t = at(c, a), [lo, hi] = HIGH[t.kind]; return brought(table(c.s), a.k, { ...t, z: r1(clamp(a.value, lo, hi)) }, ['z'], !!a.snap); } },
   { id: 'tapeTable.pull', args: { cm: 'num', hold: 'bool?' }, label: 'PULL', noIcon: 'a hand', tip: 'Pull the tape by hand, so many centimetres on along its path, or back if less than nothing. It is let go then, unless the hand stays on it: hold. It is heard and worn as it goes, and in bars comes up to speed on a beat', when: () => taped(), whyNot: 'Record a loop first', gen: (_c, r) => ({ cm: rnd(r, 40) - 20 }),
     run: (_c, a) => { if (a.cm) act('ROCK', clamp(a.cm, -300, 300)); else if (a.hold) act('ROCK', 0); if (!a.hold) act('LETGO'); } },
   { id: 'tapeTable.flick', args: { k: 'int', vx: 'num', vy: 'num' }, label: 'FLICK', noIcon: 'a hand', tip: 'Send a marble off, so many centimetres a second across and up. The song keeps when it was, and plays it again', writes: ['tapeTable'], when: (c, a) => at(c, a)?.kind === 'MARBLE', whyNot: 'Choose a marble',
@@ -315,9 +362,9 @@ C.defs('tapeTable', [
   thingValue('period', 'SWING TIME', 'How long one swing of a magnet takes, or from tap to tap. Near a part of the loop\u2019s length, its marks fall in nearly the same places', PLACED, { step: 0.05, fmt: (/** @type {number} */ v) => Math.round(v * 100) / 100 + ' s' }),
   thingValue('swing', 'SWING', 'How far it swings to each side', ['MAGNET'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' cm' }),
   { ...thingValue('place', 'PLACE', 'Where along the tape a magnet hangs, or a hammer or a pinch stands', PLACED), value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'things', a.k, 'at'], step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e8) / 1e8 } },
-  { id: 'tapeTable.every', args: { k: 'int', value: 'num' }, label: 'IN TIME', noIcon: 'a choice', tip: 'How often it taps: in sixteenths of the song, or by its own seconds', writes: ['tapeTable'], when: (c, a) => TAPS.includes(at(c, a)?.kind), whyNot: 'Choose a hammer or a pinch',
-    opts: () => [['BY SECONDS', 0], ['1/8', 2], ['1/4', 4], ['1/2', 8], ['1 BAR', 16], ['2 BARS', 32], ['4 BARS', 64]].map(([label, value]) => ({ label: String(label), value })), get: (c, a) => at(c, a)?.every || 0,
-    gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => TAPS.includes(t.kind)); return k >= 0 ? { k, value: [0, 2, 4, 8, 16][rnd(r, 5)] } : null; }, run: (_c, a) => [O.set(['tapeTable', 'things', a.k, 'every'], clamp(+a.value || 0, 0, 256))] },
+  { id: 'tapeTable.every', args: { k: 'int', value: 'num' }, label: 'IN TIME', noIcon: 'a choice', tip: 'How often it taps, turns or swings: once in so many sixteenths of the song, and always in its place in it, or by its own seconds', writes: ['tapeTable'], when: (c, a) => TIMED.includes(at(c, a)?.kind), whyNot: 'Choose what taps, turns or swings',
+    opts: () => rates('BY SECONDS'), get: (c, a) => at(c, a)?.every || 0,
+    gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => TAPS.includes(t.kind)); return k >= 0 ? { k, value: [0, 2, 4, 8, 16][rnd(r, 5)] } : null; }, run: (_c, a) => [O.set(['tapeTable', 'things', a.k, 'every'], clamp(+a.value || 0, 0, 1024))] },
 
   // ---- something to put on it
   { id: 'tapeTable.chord', args: { value: 'str?' }, label: 'RECORD A CHORD', icon: 'chords', tip: 'Hold a chord in the song\u2019s key and record it on the loop', writes: ['tapeTable'], when: c => open(c) && canMake(), whyNot: 'Here, record what you play', opts: () => CHORDS.map(x => ({ label: x.name, value: x.id })), get: () => '', noGen: 1,

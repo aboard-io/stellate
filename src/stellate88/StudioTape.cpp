@@ -110,7 +110,7 @@ void tapeFromJson(Song& s, const Json& j) {
         q.dist = part(e, "dist", 1.5, 0.2, 8);
         q.period = part(e, "period", 4, 0.2, 120);
         q.swing = part(e, "swing", 3, 0, 8);
-        q.every = part(e, "every", 0, 0, 256);
+        q.every = part(e, "every", 0, 0, 1024);
         q.x = part(e, "x", 0, -40000, 40000); q.y = part(e, "y", 0, -40000, 40000);
         q.r = part(e, "r", 0, 0, 13); if (q.r <= 0) q.r = SIZES[q.kind];
         q.side = e["side"].num(1) < 0 ? -1.f : 1.f;
@@ -118,7 +118,7 @@ void tapeFromJson(Song& s, const Json& j) {
         q.off = e["off"].num(0) > 0;
         q.vx = part(e, "vx", 0, -160, 160); q.vy = part(e, "vy", 0, -160, 160);
     }
-    t.floor.tilt = part(j, "tilt", 0, 0, 10); t.floor.lean = part(j, "lean", 0, 0, 360) / 360; t.floor.rock = part(j, "rock", 0, 0, 120); t.floor.dish = part(j, "dish", 0, 0, 100) / 100;
+    t.floor.tilt = part(j, "tilt", 0, 0, 10); t.floor.lean = part(j, "lean", 0, 0, 360) / 360; t.floor.rock = part(j, "rock", 0, 0, 120); t.floor.dish = part(j, "dish", 0, 0, 100) / 100; t.floor.rocks = part(j, "rocks", 0, 0, 1024);
     const Json& fl = j["flicks"];
     t.flicks = fl.isArray() ? int(std::min(fl.size(), size_t(tapeFlicks))) : 0;
     for (int k = 0; k < t.flicks; ++k) { const Json& e = fl[size_t(k)]; t.flick[k] = { e["k"].integer(0), std::max(0., e["lap"].num(0)), part(e, "vx", 0, -160, 160), part(e, "vy", 0, -160, 160) }; }

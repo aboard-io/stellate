@@ -136,7 +136,7 @@ void TapeMotion::roll(int k, const Step& s, const TapeThing* t, const TapePath& 
     }
     // the floor under it
     float ax = 0, ay = 0;
-    if (f.tilt > 0) { const double a = TAU * (f.lean + (f.rock > 0 ? time / f.rock : 0)); const float w = float(981 * 5 / 7. * std::sin(f.tilt * TAU / 360)); ax += w * float(std::cos(a)); ay += w * float(std::sin(a)); }
+    if (f.tilt > 0) { const double a = TAU * leans; const float w = float(981 * 5 / 7. * std::sin(f.tilt * TAU / 360)); ax += w * float(std::cos(a)); ay += w * float(std::sin(a)); }
     if (f.dish > 0) { const float w = 9.f * f.dish; float dx = p.cx - m.x, dy = p.cy - m.y; const float d = std::hypot(dx, dy), most = d > 60 ? 60 / d : 1.f; ax += w * dx * most; ay += w * dy * most; }
     const float v0 = std::hypot(m.vx, m.vy), drag = 1.6f + 0.02f * v0;
     m.vx += ax * dt; m.vy += ay * dt;
@@ -212,6 +212,8 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
     bool any = false;
     if (!s.rests) {
         time += s.dt;
+        const double round = f.rocks > 0 ? (s.playing ? s.song / f.rocks : time / std::max(0.05, f.rocks * s.sixteenth)) : f.rock > 0 ? time / f.rock : 0.;
+        leans = f.lean + round - std::floor(round);
         for (int i = int(std::min(flicked, double(s.flicks))); i < s.flicks && s.flick[i].lap <= s.laps; ++i) {
             const TapeFlick& q = s.flick[i];
             if (q.k >= 0 && q.k < tapeThings && t[q.k].kind == TT_MARBLE) { of[q.k].vx = q.vx; of[q.k].vy = q.vy; }
@@ -233,7 +235,7 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
         float hz = 7, ring = 5, force = 0, want = 0;
         const auto tap = [&] { // how long since its last stroke, in seconds; a new one counts
             if (s.rests) return 1e3f;
-            if (g.every > 0 && s.playing) { const double n = std::floor(s.song / g.every + 1e-6); if (n != double(q.mode)) { q.mode = float(n); q.t = 0; q.count += 1; } }
+            if (g.every > 0 && s.playing) { const double n = std::fmod(std::floor(s.song / g.every + 1e-6), 4096); if (n != double(q.mode)) { q.mode = float(n); q.t = 0; q.count += 1; } }
             else { const double secs = std::max(0.08, g.every > 0 ? g.every * s.sixteenth : double(g.period)); q.phase += float(s.dt / secs); if (q.phase >= 1) { q.phase -= 1; q.t = 0; q.count += 1; } }
             q.t += dt;
             return q.count > 0 ? q.t : 1e3f;
@@ -245,9 +247,13 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
             const double a = TAU * (g.turn + q.phase);
             want = s.rests ? 0.f : 0.8f * g.rough * float(std::sin(a) + 0.35 * std::sin(2 * a + 1)); break; }
         case TT_CAM: { // a round wheel with a lump on it: up quickly, and down slowly
-            if (!s.rests) q.phase += std::fabs(g.spin) / 60 * dt;
+            const float turns = g.every > 0 ? 1 / std::max(0.05f, float(g.every * s.sixteenth)) : std::fabs(g.spin) / 60; // (a second)
+            if (!s.rests) q.phase += turns * dt;
+            if (g.every > 0 && s.playing && !s.rests) { // (in time: it strikes as the song gets there, and never drifts)
+                const double n = std::floor(s.song / g.every + 1e-6); const float at = float(std::fmod(n, 4096)); q.phase = q.mode != at ? 1.f : std::clamp(float(s.song / g.every - n), 0.f, 0.9999f); q.mode = at;
+            }
             if (q.phase >= 1) { q.phase -= 1; q.count += 1; hit = std::max(hit, 0.25f + 0.75f * g.press); }
-            const float rise = std::min(0.4f, 0.07f * std::fabs(g.spin) / 60), x = q.phase;
+            const float rise = std::min(0.4f, 0.07f * turns), x = q.phase;
             want = q.count < 1 || s.rests ? 0.f : 2.6f * g.press * (x < rise ? ease(x / rise) : 1 - ease((x - rise) / 0.5f)); break; }
         case TT_HAMMER: { // a tap holds the tape for a moment
             const float x = tap(); hz = 9;

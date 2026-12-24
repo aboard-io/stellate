@@ -740,6 +740,12 @@ void TapeTable::past(const TableSettings& s, int k, bool wears, bool stands) {
     q.cell = at;
 }
 
+// how far a log turns or a magnet swings in a sample, in turns: by its own seconds, or so many sixteenths of the song each
+double TapeTable::turnsOf(const TapeThing& g, double sps) const {
+    if (g.every > 0) return (g.kind != TT_MAGNET && g.spin < 0 ? -1 : 1) / (g.every * std::max(1., sps));
+    return g.kind == TT_MAGNET ? 1 / (std::max(0.05f, g.period) * sr) : g.spin / 60 / sr;
+}
+
 // LATER, when no head writes: only bark and magnets change the tape, so they alone are run, place by place, with their own
 // motors and swings as they would have been
 void TapeTable::later(const TableSettings& s, long frames, double r) {
@@ -748,7 +754,7 @@ void TapeTable::later(const TableSettings& s, long frames, double r) {
     while (frames > 0 && ahead > 0) {
         const double step = std::min({ double(tapeCell), double(frames), ahead });
         frames -= long(std::ceil(step)); ahead -= step;
-        Ctx q; q.sr = sr;
+        Ctx q; q.sr = sr; q.sps = sps;
         motion(q, s, step / (r * sr), r * T.speed, 0, false);
         T.pos = wrapped(T.pos + way() * step, double(T.n)); T.travel += step;
         for (int k = 0; k < tapeThings; ++k) {
@@ -757,8 +763,7 @@ void TapeTable::later(const TableSettings& s, long frames, double r) {
             Th[k].at = g.at; Th[k].press = g.press;
             if (!s.hold) {
                 const double secs = step / (r * sr);
-                if (g.kind == TT_MAGNET) T.swung[k] = wrapped(T.swung[k] + secs / std::max(0.05f, g.period), 1);
-                else T.spun[k] = wrapped(T.spun[k] + g.spin / 60 * secs, 1);
+                double& v = g.kind == TT_MAGNET ? T.swung[k] : T.spun[k]; v = wrapped(v + turnsOf(g, sps) * secs * sr, 1);
             }
             if (!tapeLog(g.kind) || (!s.path.over[k] && !g.off)) past(s, k, !s.hold, true);
         }
@@ -769,6 +774,7 @@ void TapeTable::later(const TableSettings& s, long frames, double r) {
 }
 
 void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* outR) {
+    sps = c.sps;
     walk.begin(s.walk.get(), c.playing, c.p0, c.sps, c.n, s.run && s.on && s.always);
     struct After { TapeWalk& w; ~After() { w.end(); } } after_ { walk };
     if (ahead > 0 && reel && state == TS_PLAY) { // the laps go by: silent, and as fast as there is time for
@@ -992,8 +998,10 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             q.at = wrapped(q.at + nearer(g.at - q.at, 1) * glide, 1);
             q.press += (g.press - q.press) * glide;
             if (!capturing && s.on && !s.hold) { // (held, the logs and the magnets rest too)
-                if (g.kind == TT_MAGNET) T.swung[k] = wrapped(T.swung[k] + 1 / (std::max(0.05f, g.period) * sr), 1);
-                else T.spun[k] = wrapped(T.spun[k] + g.spin / 60 / sr, 1);
+                double& v = g.kind == TT_MAGNET ? T.swung[k] : T.spun[k]; const double by = turnsOf(g, c.sps);
+                v += by;
+                if (g.every > 0 && c.playing) v += nearer((by < 0 ? -1 : 1) * (c.p0 + double(i) / c.sps) / g.every - v, 1) * 2e-4; // (in time: it comes to where the song has it, and never drifts)
+                v = wrapped(v, 1);
             }
             if (tapeLog(g.kind) && (s.path.over[k] || g.off)) { q.cell = -1; q.took = 0; continue; } // (the tape does not come to it, or lies on other tape there)
             past(s, k, wears, false);
@@ -1210,7 +1218,7 @@ void TapeTable::status(TapeStatus& o) const {
     for (int k = 0; k < tapeKnocks; ++k) if (m.knock[k].on) { o.knocks[k][0] = float(m.knock[k].at); o.knocks[k][1] = m.knock[k].d; o.knocks[k][2] = m.knock[k].a; }
     for (o.rubN = 0; o.rubN < tapeRubs && Rb[o.rubN].a >= 0; ++o.rubN) { o.rubbing[o.rubN] = Rb[o.rubN].took; o.rubs[o.rubN] = m.chafe[o.rubN].d; }
     for (o.hungN = 0; o.hungN < airs; ++o.hungN) o.sways[o.hungN] = m.sway[o.hungN].d;
-    o.flicked = m.flicked; o.floor = m.time;
+    o.flicked = m.flicked; o.floor = m.time; o.leans = m.leans;
 }
 
 void TapeTable::map(int bins, uint8_t* out, double from, double to, bool video) const {
