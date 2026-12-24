@@ -5120,6 +5120,37 @@
     "library.open": [
       "value"
     ],
+    "life.cell": [
+      "step",
+      "row",
+      "on",
+      "value"
+    ],
+    "life.cells": [
+      "cells",
+      "value"
+    ],
+    "life.grow": [
+      "value"
+    ],
+    "life.keep": [
+      "t",
+      "as",
+      "value"
+    ],
+    "life.play": [
+      "t",
+      "value"
+    ],
+    "life.rule": [
+      "value"
+    ],
+    "life.shape": [
+      "value"
+    ],
+    "life.stop": [
+      "value"
+    ],
     "limits.converter": [
       "value"
     ],

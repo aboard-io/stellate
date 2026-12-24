@@ -1169,6 +1169,12 @@
    "about": "The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track."
   },
   {
+   "id": "life",
+   "name": "LIFE",
+   "path": "spl/examples/life.spl",
+   "about": "Life Lab: cells that live by a rule, kept on a track as a LIFE Sub that goes on growing as the song plays."
+  },
+  {
    "id": "new-school",
    "name": "NEW SCHOOL",
    "path": "spl/examples/new-school.spl",

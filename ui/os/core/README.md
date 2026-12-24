@@ -30,6 +30,7 @@ headless (`tests/core.test.mjs`).
 - **`S88WestLab`**, **`S88SynthbookLab`**, **`S88RackPlayer`**: the racks of the West Distributor and the Synthbook, each on a track, and the notes they are held by.
 - **`S88LabTakes`**: the sounds the labs share, in this window only. **`S88OpticalLab`**: the Film and Glitch Labs' damages, ways to print through and tools.
 - **`S88LabBenches`**: the Radiophonic Bench, the Chord Harp and the Graphical Sound bench: what they are set to and how they sound.
+- **`S88LifePlay`**: Life Lab's grid as a LIFE Sub's box, its notes, and the grid played round and round.
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.

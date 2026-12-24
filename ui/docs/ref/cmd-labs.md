@@ -18,6 +18,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.
 - `chordHarp`: the Chord Harp, a chord on sixteen strings.
 - `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.
+- `life`: Life Lab, cells that live by a rule and play as notes.
 
 The undo of the song takes back each command.
 
@@ -94,6 +95,18 @@ Table: Commands on this page
 | [`graphical.rhythmicon`](#graphical-rhythmicon) | Draws eight harmonics. |
 | [`graphical.stop`](#graphical-stop) | Stops the picture. |
 | [`graphical.wipe`](#graphical-wipe) | Takes every mark off the picture. |
+| [`life.cell`](#life-cell) | Makes one cell of the first picture, or takes it away. |
+| [`life.cells`](#life-cells) | Sets each cell of the first picture. |
+| [`life.choose`](#life-choose) | Gives one control of the Life Lab one of its kinds. |
+| [`life.clear`](#life-clear) | Takes the Life Lab out of the song. |
+| [`life.grow`](#life-grow) | Goes on to the next picture. |
+| [`life.keep`](#life-keep) | Puts the picture on a track, in a new pattern. |
+| [`life.play`](#life-play) | Plays the picture round and round on a track. |
+| [`life.put`](#life-put) | Sets everything about the Life Lab at once. |
+| [`life.rule`](#life-rule) | Sets the rule that the cells live by, and a first picture that suits it. |
+| [`life.set`](#life-set) | Puts one control of the Life Lab at a value. |
+| [`life.shape`](#life-shape) | Sets the first picture to a shape. |
+| [`life.stop`](#life-stop) | Stops the picture. |
 | [`newSchool.move`](#newschool-move) | Changes one cable: its track, its signal, its socket or its amount. |
 | [`newSchool.plug`](#newschool-plug) | Joins a signal of a track to a socket of a thing in the film. |
 | [`newSchool.unplug`](#newschool-unplug) | Takes one cable off a thing, or all of them. |
@@ -1790,6 +1803,309 @@ song.labs: added a map
 ```
 
 See also: [`graphical.cell`](cmd-labs.md#graphical-cell).
+
+## life.cell
+
+```text
+life.cell step=WHOLE row=WHOLE [on=TRUE]
+```
+
+Makes one cell of the first picture, or takes it away.
+
+Table: Arguments of life.cell
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | Yes |  |  | The step, counted from 1. |
+| `row` | whole number | Yes |  |  | The row, counted from 1. The lowest key is 1. |
+| `on` | true or false | No |  |  | `true` for a cell, `false` for none. Without it, a live cell goes and an empty one lives. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.shape value="EMPTY"
+life.cell step=3 row=2 on=true
+```
+
+```result
+song.labs.life.life.cells length: was 0, now 1
+```
+
+See also: [`life.cells`](cmd-labs.md#life-cells), [`life.shape`](cmd-labs.md#life-shape).
+
+## life.cells
+
+```text
+life.cells [cells=LIST]
+```
+
+Sets each cell of the first picture.
+
+Table: Arguments of life.cells
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cells` | list | No |  |  | A number for each live cell: the step plus 256 for each row up, both counted from 0. Without it, the random number makes the picture. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.cells cells=[258, 259, 260]
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.cell`](cmd-labs.md#life-cell), [`life.shape`](cmd-labs.md#life-shape).
+
+## life.choose
+
+```text
+life.choose control=TEXT [value=TEXT]
+```
+
+Gives one control of the Life Lab one of its kinds.
+
+Table: Arguments of life.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | `"rows"`, `"len"`, `"end"`, `"wrap"`, `"keys"`, `"join"`, `"fresh"` or `"flat"`. |
+| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.choose control="keys" value="SCALE"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.put`](cmd-labs.md#life-put).
+
+## life.clear
+
+```text
+life.clear
+```
+
+Takes the Life Lab out of the song. It starts new next time.
+
+Needs: the Life Lab in the song. Changes: the song's Life Lab.
+
+```spl alone
+life.grow
+life.clear
+```
+
+```result
+song.labs.life: removed
+```
+
+See also: [`life.put`](cmd-labs.md#life-put).
+
+## life.grow
+
+```text
+life.grow
+```
+
+Goes on to the next picture.
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.grow
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.set`](cmd-labs.md#life-set), [`life.play`](cmd-labs.md#life-play).
+
+## life.keep
+
+```text
+life.keep [t=WHOLE] [as=TEXT]
+```
+
+Puts the picture on a track, in a new pattern.
+
+Table: Arguments of life.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+| `as` | string | No |  |  | `"SUB"` for a LIFE Sub that goes on growing as the song plays, or `"NOTES"` for this picture as notes. `"SUB"` if left out. |
+
+Needs: a track that can have an instrument. Changes: the patterns of the track.
+
+```spl alone
+life.shape value="GLIDER"
+life.keep t=2
+```
+
+```result
+song.tracks[2].patterns length: was 1, now 2
+song.tracks[2].cur: was 0, now 1
+```
+
+See also: [`sub.life`](cmd-select.md#sub-life), [`graphical.keep`](cmd-labs.md#graphical-keep).
+
+## life.play
+
+```text
+life.play [t=WHOLE]
+```
+
+Plays the picture round and round on a track.
+
+Table: Arguments of life.play
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+
+Needs: a track that can have an instrument.
+
+> **Note:** If `auto` is on, a new picture comes each time round.
+
+```spl alone
+life.play t=2
+life.stop
+```
+
+The song does not change.
+
+See also: [`life.stop`](cmd-labs.md#life-stop).
+
+## life.put
+
+```text
+life.put value=MAP
+```
+
+Sets everything about the Life Lab at once.
+
+Table: Arguments of life.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.put value={"rows": 12, "len": 32}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.clear`](cmd-labs.md#life-clear).
+
+## life.rule
+
+```text
+life.rule [value=TEXT]
+```
+
+Sets the rule that the cells live by, and a first picture that suits it.
+
+Table: Arguments of life.rule
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The name of a rule, such as `"CONWAY"`, or the rule as text, such as `"B3/S23"` or `"W30"`. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.rule value="HIGHLIFE"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.shape`](cmd-labs.md#life-shape), [`sub.life`](cmd-select.md#sub-life).
+
+## life.set
+
+```text
+life.set control=TEXT value=NUMBER
+```
+
+Puts one control of the Life Lab at a value.
+
+Table: Arguments of life.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | `"picture"`, `"auto"`, `"seed"`, `"fill"`, `"every"`, `"step"`, `"most"` or `"v"`. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.set control="most" value=3
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.put`](cmd-labs.md#life-put), [`life.choose`](cmd-labs.md#life-choose).
+
+## life.shape
+
+```text
+life.shape [value=TEXT]
+```
+
+Sets the first picture to a shape.
+
+Table: Arguments of life.shape
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The name of the shape, such as `"GLIDER"`, `"RANDOM"` or `"EMPTY"`. |
+
+Changes: the song's Life Lab.
+
+```spl alone
+life.shape value="ACORN"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`life.cell`](cmd-labs.md#life-cell), [`life.rule`](cmd-labs.md#life-rule).
+
+## life.stop
+
+```text
+life.stop
+```
+
+Stops the picture.
+
+Needs: the picture playing. Changes: the picture of Life Lab: it stays at the one it came to.
+
+```spl alone
+life.play t=2
+life.stop
+```
+
+The song does not change.
+
+See also: [`life.play`](cmd-labs.md#life-play).
 
 ## newSchool.move
 

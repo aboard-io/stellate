@@ -421,6 +421,7 @@ window.S88App.splFiles = {
     "fugue",
     "glitch-lab",
     "graphical",
+    "life",
     "new-school",
     "radiophonic",
     "synthbook",

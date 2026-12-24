@@ -78,14 +78,17 @@ const run = (/** @type {string} */ id, /** @type {string} */ act, args = {}, /**
   if (C && C.get(name)) return C.exec(name, a, o.merge ? { merge: o.merge } : {}); const r = ops(id, act, args, o.t); if (r.no) { root.S88Host && root.S88Host.say(r.no); return false; } if (r.ops.length) root.S88Doc.dispatch(r.ops, { label: lab(id).title, merge: o.merge || null }); return true;
 };
 let steps = 0;
+/** the press that is held, or 0: whatever it changes until it is let go is one step, however long it stays still */
+let held = 0; if (typeof root.addEventListener === 'function') { root.addEventListener('pointerdown', () => { held = ++steps; }, true); for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { held = 0; }, true); }
 /** a page's hold on a lab. o: { t() the track it is the instrument of, or null; own(): { state, changed(state) } where there is no song
  * to keep it (a plug-in); moved(state): the song's state changed under it, a copy to have and to change }
  * run(act, args), then moved; push(state): what the page did to its copy, done by the commands; stop() */
 const page = (/** @type {string} */ id, /** @type {any} */ o) => {
   let was = /** @type {any} */ (null), key = '', when = 0, mine = false; const track = () => { const t = o.t && o.t(); return t == null ? undefined : t; }, own = () => (o.own && o.own()) || null, now = () => { const w = own(); return w ? lab(id).read(clone(w.state)) : state(id, track()); };
   const heard = () => { if (mine || own()) return; const r = raw(id, track()); if (r !== was) { was = r; o.moved(clone(state(id, track()))); } };
-  // (one gesture is one step of undo; steps of the wheel or the keys, until they pause)
-  const merge = () => { const H = root.S88Host, g = H && H.gesture && H.gesture(), t = Date.now(); if (g) key = 'lab ' + id + ' ' + g; else if (!/ #/.test(key) || t - when > 400) key = 'lab ' + id + ' #' + ++steps; when = t; return key; };
+  // (one gesture is one step of undo; so are steps of the wheel or the keys on the same settings, until they pause. Two choices are two)
+  let turned = '';
+  const merge = (/** @type {[string, any][]} */ list) => { const g = held, t = Date.now(), what = list.every(([act]) => act === 'set') ? list.map(([, a]) => a.control).join() : ''; if (g) key = 'lab ' + id + ' held ' + g; else if (!/ #/.test(key) || t - when > 400 || !what || what !== turned) key = 'lab ' + id + ' #' + ++steps; when = t; turned = what; return key; };
   const doc = root.S88Doc; if (doc) doc.listeners.push(heard); was = raw(id, track());
   return {
     now: () => clone(now()),
@@ -95,7 +98,7 @@ const page = (/** @type {string} */ id, /** @type {any} */ o) => {
     },
     push(/** @type {any} */ is) {
       const w = own(); if (w) { w.changed(is); return []; }
-      const list = acts(id, state(id, track()), JSON.parse(JSON.stringify(is))); if (!list.length) return list; const last = key, m = merge(), D = root.S88Doc; D.begin(m === last); mine = true; try { for (const [act, args] of list) run(id, act, args, { t: track(), merge: m }); } finally { mine = false; D.end(true); } was = raw(id, track()); return list;
+      const list = acts(id, state(id, track()), JSON.parse(JSON.stringify(is))); if (!list.length) return list; const last = key, m = merge(list), D = root.S88Doc; D.begin(m === last); mine = true; try { for (const [act, args] of list) run(id, act, args, { t: track(), merge: m }); } finally { mine = false; D.end(true); } was = raw(id, track()); return list;
     },
     stop() { if (doc) { const i = doc.listeners.indexOf(heard); if (i >= 0) doc.listeners.splice(i, 1); } },
   };

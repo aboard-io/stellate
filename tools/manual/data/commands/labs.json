@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -1225,6 +1225,145 @@
    "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
    "see": [
     "newSchool.plug"
+   ]
+  },
+  "life.set": {
+   "about": "Puts one control of the Life Lab at a value.",
+   "args": {
+    "control": "`\"picture\"`, `\"auto\"`, `\"seed\"`, `\"fill\"`, `\"every\"`, `\"step\"`, `\"most\"` or `\"v\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.set control=\"most\" value=3",
+   "see": [
+    "life.put",
+    "life.choose"
+   ]
+  },
+  "life.choose": {
+   "about": "Gives one control of the Life Lab one of its kinds.",
+   "args": {
+    "control": "`\"rows\"`, `\"len\"`, `\"end\"`, `\"wrap\"`, `\"keys\"`, `\"join\"`, `\"fresh\"` or `\"flat\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.choose control=\"keys\" value=\"SCALE\"",
+   "see": [
+    "life.put"
+   ]
+  },
+  "life.put": {
+   "about": "Sets everything about the Life Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.put value={\"rows\": 12, \"len\": 32}",
+   "see": [
+    "life.clear"
+   ]
+  },
+  "life.clear": {
+   "about": "Takes the Life Lab out of the song. It starts new next time.",
+   "needs": "the Life Lab in the song",
+   "changes": "the song's Life Lab",
+   "example": "life.grow\nlife.clear",
+   "see": [
+    "life.put"
+   ]
+  },
+  "life.rule": {
+   "about": "Sets the rule that the cells live by, and a first picture that suits it.",
+   "args": {
+    "value": "The name of a rule, such as `\"CONWAY\"`, or the rule as text, such as `\"B3/S23\"` or `\"W30\"`."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.rule value=\"HIGHLIFE\"",
+   "see": [
+    "life.shape",
+    "sub.life"
+   ]
+  },
+  "life.shape": {
+   "about": "Sets the first picture to a shape.",
+   "args": {
+    "value": "The name of the shape, such as `\"GLIDER\"`, `\"RANDOM\"` or `\"EMPTY\"`."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.shape value=\"ACORN\"",
+   "see": [
+    "life.cell",
+    "life.rule"
+   ]
+  },
+  "life.cells": {
+   "about": "Sets each cell of the first picture.",
+   "args": {
+    "cells": "A number for each live cell: the step plus 256 for each row up, both counted from 0. Without it, the random number makes the picture."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.cells cells=[258, 259, 260]",
+   "see": [
+    "life.cell",
+    "life.shape"
+   ]
+  },
+  "life.cell": {
+   "about": "Makes one cell of the first picture, or takes it away.",
+   "args": {
+    "step": "The step, counted from 1.",
+    "row": "The row, counted from 1. The lowest key is 1.",
+    "on": "`true` for a cell, `false` for none. Without it, a live cell goes and an empty one lives."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.shape value=\"EMPTY\"\nlife.cell step=3 row=2 on=true",
+   "see": [
+    "life.cells",
+    "life.shape"
+   ]
+  },
+  "life.grow": {
+   "about": "Goes on to the next picture.",
+   "changes": "the song's Life Lab",
+   "example": "life.grow",
+   "see": [
+    "life.set",
+    "life.play"
+   ]
+  },
+  "life.play": {
+   "about": "Plays the picture round and round on a track.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand."
+   },
+   "needs": "a track that can have an instrument",
+   "notes": "If `auto` is on, a new picture comes each time round.",
+   "example": "life.play t=2\nlife.stop",
+   "see": [
+    "life.stop"
+   ]
+  },
+  "life.stop": {
+   "about": "Stops the picture.",
+   "needs": "the picture playing",
+   "changes": "the picture of Life Lab: it stays at the one it came to",
+   "example": "life.play t=2\nlife.stop",
+   "see": [
+    "life.play"
+   ]
+  },
+  "life.keep": {
+   "about": "Puts the picture on a track, in a new pattern.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand.",
+    "as": "`\"SUB\"` for a LIFE Sub that goes on growing as the song plays, or `\"NOTES\"` for this picture as notes. `\"SUB\"` if left out."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the patterns of the track",
+   "example": "life.shape value=\"GLIDER\"\nlife.keep t=2",
+   "see": [
+    "sub.life",
+    "graphical.keep"
    ]
   }
  }
