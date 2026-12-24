@@ -4,6 +4,13 @@
 use "racks"
 use "sideband"
 
+# a signal made a control voltage leaving the module: SRC's output PORT read as a control, its jack NAME
+def cvout(m, part, src, port, name)
+  let c = node(m, part, "CONTROL", {}, {v: name}, {})
+  design.wire from=src out=port to=c in=0
+  return c
+end
+
 # ---- the low pass gates
 
 # N low pass gates in module M, each a lamp and its cell: CV plus OFFSET opens it at once and it lets go slowly, the

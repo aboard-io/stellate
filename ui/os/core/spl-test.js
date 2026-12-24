@@ -133,7 +133,14 @@
       if (!isNum(got)) return { want: 'a number', got: brief(got) };
       return got >= want && got <= v[2] ? null : { want: 'from ' + brief(want) + ' to ' + brief(v[2]), got: brief(got) };
     }
-    if (m.how === 'has') return has(got, want) ? null : { want: 'it has ' + brief(want), got: brief(got) };
+    if (m.how === 'has') {
+      if (has(got, want)) return null;
+      if (!isMap(got) || !isMap(want)) return { want: 'it has ' + brief(want), got: brief(got) };
+      // (of a big map, only the fields asked about that are not so)
+      const off = Object.keys(want).filter(k => !within(want[k], got[k]));
+      const only = (/** @type {any} */ x) => Object.fromEntries(off.map(k => [k, x[k] ?? null]));
+      return { want: 'it has ' + brief(only(want)), got: brief(only(got)) };
+    }
     if (m.how === 'plays') return plays(got, want);
     if (m.how === 'repeats') return repeats(got, want);
     return null;
@@ -343,6 +350,16 @@
       ...native('f values', () => null),
       run: (/** @type {any} */ R, /** @type {number} */ l, /** @type {any} */ f, /** @type {any} */ values) =>
         isList(values) ? P.callValue(R, l, f, values) : stop(l, 'call_with wants a function and a list'),
+    },
+    // the same for a function that runs commands, which call() refuses: by its name, "library::function"
+    run_with: {
+      ...native('name values', () => null, true),
+      run: async (/** @type {any} */ R, /** @type {number} */ l, /** @type {any} */ f, /** @type {any} */ values) => {
+        if (!isList(values)) return stop(l, 'run_with wants a name and a list');
+        if (R.N[f] === undefined) return stop(l, 'No function ' + f);
+        if (values.length !== R.N[f]) return stop(l, f + ' takes ' + R.N[f]);
+        return R.F[f](R, l, ...values);
+      },
     },
   };
 
