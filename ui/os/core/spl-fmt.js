@@ -1,0 +1,270 @@
+// STELLATE 88: S88SplFmt, the canonical formatter for SPL v1 and v2.
+// Deterministic, comment-preserving, string-safe, and idempotent: format(format(s)) === format(s).
+// Formats indentation, pipe (`|`) spacing, operators, blocks, and continuation lines without touching
+// string literals, f-strings, comments, or raw non-SPL block bodies (mangle, panel, rack, voice, clipmangle).
+// Defines window.S88SplFmt.
+(function () {
+  'use strict';
+
+  const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice']);
+  const SPL_BLOCKS = new Set(['effect', 'dsp']);
+  const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample']);
+  const MID_KW = new Set(['else', 'elif']);
+  const BIN_OPS = new Set(['+', '*', '/', '%', '==', '!=', '<', '<=', '>', '>=', '??', '|', '=>', '->']);
+  const UNARY_PREV = new Set([',', ':', '=', '(', '[', '{', '?', '|', '..', '..=', '=>', '==', '!=', '<', '<=', '>', '>=', '+', '-', '*', '/', '%', '??', '...']);
+  const UNARY_PREV_KW = new Set(['return', 'say', 'fail', 'if', 'elif', 'while', 'in', 'and', 'or', 'not', 'let', 'for']);
+  const RE_TOK = /f"(?:\\.|[^"\\])*"|"(?:\\.|[^"\\])*"|==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.=|\.\.|=>|->|(\d+(?:\.(?!\.)\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*|\.[A-Za-z_][A-Za-z0-9_]*|[-+*/%<>()=,\[\]{}:?|]/iy;
+
+  /** Split a line into code and trailing `#` comment, respecting quoted strings. @param {string} line */
+  function splitComment(line) {
+    let inStr = false;
+    for (let i = 0; i < line.length; ++i) {
+      const c = line[i];
+      if (inStr) {
+        if (c === '\\' && i + 1 < line.length) { ++i; continue; }
+        if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') { inStr = true; continue; }
+      if (c === '#') return { code: line.slice(0, i), comment: line.slice(i).trimEnd() };
+    }
+    return { code: line, comment: '' };
+  }
+
+  /** Tokenize raw source text preserving exact spelling (for formatter round-trip fidelity). @param {string} code */
+  function scan(code) {
+    /** @type {{ kind: string, text: string }[]} */ const out = [];
+    let i = 0;
+    while (i < code.length) {
+      const c = code[i];
+      if (c === ' ' || c === '\t' || c === '\r') { ++i; continue; }
+      RE_TOK.lastIndex = i;
+      const m = RE_TOK.exec(code);
+      if (!m) {
+        // Unknown character (e.g. partial edit): preserve verbatim chunk up to whitespace
+        let j = i + 1;
+        while (j < code.length && code[j] !== ' ' && code[j] !== '\t') ++j;
+        out.push({ kind: 'raw', text: code.slice(i, j) });
+        i = j;
+        continue;
+      }
+      const text = m[0];
+      const kind = text.startsWith('f"') || text.startsWith('"') ? 'str'
+        : /^[0-9.]/.test(text) && text !== '.' && !text.startsWith('..') && !/^\.[A-Za-z_]/.test(text) ? 'num'
+        : /^[A-Za-z_]/.test(text) ? 'id'
+        : /^\.[A-Za-z_]/.test(text) ? 'dot'
+        : 'op';
+      out.push({ kind, text });
+      i += text.length;
+    }
+    return out;
+  }
+
+  /** Count net bracket delta and detect leading closing brackets on a token list. @param {{ kind: string, text: string }[]} toks */
+  function bracketStats(toks) {
+    let leadClose = 0, delta = 0, countingLead = true;
+    for (const t of toks) {
+      if (t.kind === 'op' && ')]}'.includes(t.text)) {
+        if (countingLead) leadClose++;
+        delta--;
+      } else {
+        countingLead = false;
+        if (t.kind === 'op' && '([{'.includes(t.text)) delta++;
+      }
+    }
+    return { leadClose, delta };
+  }
+
+  /** Format one line of tokens according to canonical SPL v2 spacing rules.
+   * @param {{ kind: string, text: string }[]} toks
+   * @param {boolean} isCmdLine
+   * @param {number} startParenDepth */
+  function joinTokens(toks, isCmdLine, startParenDepth) {
+    if (!toks.length) return '';
+    let out = '', parenDepth = startParenDepth, ternDepth = 0;
+    const isUnary = (/** @type {number} */ idx) => {
+      const prev = idx > 0 ? toks[idx - 1] : null;
+      if (!prev) return true;
+      if (prev.kind === 'op' && UNARY_PREV.has(prev.text)) return true;
+      if (prev.kind === 'id' && UNARY_PREV_KW.has(prev.text)) return true;
+      return false;
+    };
+    const isTightEq = (/** @type {number} */ idx) => {
+      // `arg=val` on command lines (depth 0) or keyword call args (inside parentheses)
+      if (parenDepth > 0) return true;
+      if (isCmdLine && idx > 0 && toks[idx - 1].kind === 'id' && !toks[idx - 1].text.includes('.')) return true;
+      return false;
+    };
+    for (let i = 0; i < toks.length; ++i) {
+      const t = toks[i], prev = i > 0 ? toks[i - 1] : null, next = i + 1 < toks.length ? toks[i + 1] : null;
+      if (t.kind === 'op' && t.text === '(') {
+        if (prev && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]'.includes(prev.text)) || (prev.kind === 'op' && prev.text === '('))) {
+          out += ' ';
+        } else if (prev && prev.kind === 'id' && new Set(['if', 'elif', 'while', 'for', 'repeat', 'return', 'say', 'fail', 'and', 'or', 'not', 'in']).has(prev.text)) {
+          out += ' ';
+        }
+        out += t.text;
+        parenDepth++;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === ')') {
+        parenDepth = Math.max(0, parenDepth - 1);
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '[') {
+        if (prev && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]('.includes(prev.text)) || (prev.kind === 'op' && prev.text === '['))) {
+          out += ' ';
+        } else if (prev && prev.kind === 'id' && new Set(['if', 'elif', 'while', 'for', 'repeat', 'return', 'say', 'fail', 'and', 'or', 'not', 'in', 'let']).has(prev.text)) {
+          out += ' ';
+        }
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === ']') {
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '{') {
+        if (prev && !(prev.kind === 'op' && '([{'.includes(prev.text))) out += ' ';
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '}') {
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'dot') { out += t.text; continue; }
+      if (t.kind === 'op' && (t.text === '?.' || t.text === '..' || t.text === '..=' || t.text === ',')) {
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '...') {
+        if (prev && !(prev.kind === 'op' && '([{'.includes(prev.text))) out += ' ';
+        out += t.text;
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '?') {
+        ternDepth++;
+        out += (prev ? ' ' : '') + '?';
+        continue;
+      }
+      if (t.kind === 'op' && t.text === ':') {
+        if (ternDepth > 0) { ternDepth--; out += (prev ? ' ' : '') + ':'; }
+        else out += ':';
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '=') {
+        out += isTightEq(i) ? '=' : (prev ? ' ' : '') + '=';
+        continue;
+      }
+      if (t.kind === 'op' && t.text === '-') {
+        if (isUnary(i)) {
+          if (prev && !(prev.kind === 'op' && '([{'.includes(prev.text)) && prev.text !== '..' && prev.text !== '..=' && prev.text !== '...') {
+            out += (prev.text === '=' && isTightEq(i - 1)) ? '' : ' ';
+          }
+          out += '-';
+        } else {
+          out += (prev ? ' ' : '') + '-';
+        }
+        continue;
+      }
+      if (t.kind === 'op' && BIN_OPS.has(t.text)) {
+        out += (prev ? ' ' : '') + t.text;
+        continue;
+      }
+      // Decide space before this token based on `prev`
+      if (prev) {
+        const noSpaceAfter = prev.kind === 'op' && (
+          '([{.'.includes(prev.text) || prev.text === '?.' || prev.text === '..' || prev.text === '..=' || prev.text === '...'
+          || (prev.text === '-' && isUnary(i - 1))
+          || (prev.text === '=' && isTightEq(i - 1))
+        );
+        if (!noSpaceAfter) out += ' ';
+      }
+      out += t.text;
+      void next;
+    }
+    return out;
+  }
+
+  /**
+   * Format SPL source text deterministically.
+   * @param {string} src
+   * @param {{ indent?: number }} [opts]
+   * @returns {string}
+   */
+  function format(src, opts = {}) {
+    const unit = ' '.repeat(Math.max(1, opts.indent ?? 2));
+    const input = String(src ?? '').replace(/\r\n?/g, '\n');
+    const lines = input.split('\n');
+    /** @type {string[]} */ const out = [];
+    /** @type {{ kind: string, raw: boolean }[]} */ const blocks = [];
+    let bracketDepth = 0, lastBlank = false;
+
+    for (let idx = 0; idx < lines.length; ++idx) {
+      const rawLine = lines[idx];
+      const { code, comment } = splitComment(rawLine);
+      const trimmed = code.trim();
+      if (!trimmed && !comment) {
+        if (out.length && !lastBlank) { out.push(''); lastBlank = true; }
+        continue;
+      }
+      lastBlank = false;
+      const inRaw = blocks.length > 0 && blocks[blocks.length - 1].raw;
+      const toks = trimmed ? scan(trimmed) : [];
+      const first = toks[0]?.kind === 'id' ? toks[0].text : '';
+      const second = toks[1]?.kind === 'id' ? toks[1].text : '';
+      const isEnd = first === 'end' && toks.length === 1;
+      const isMid = !inRaw && MID_KW.has(first);
+
+      // Compute dedent for `end`, `else`, `elif`, or leading closing brackets
+      let blockLevel = blocks.length;
+      if (isEnd || isMid) blockLevel = Math.max(0, blockLevel - 1);
+      const { leadClose, delta } = bracketStats(toks);
+      const contLevel = Math.max(0, bracketDepth - leadClose);
+      const pad = unit.repeat(blockLevel + contLevel);
+
+      let formattedCode = '';
+      if (inRaw && !isEnd) {
+        formattedCode = trimmed;
+      } else if (trimmed) {
+        const hasTopPipe = (() => {
+          let d = 0;
+          for (const t of toks) if (t.kind === 'op') { if ('([{'.includes(t.text)) d++; else if (')]}'.includes(t.text)) d--; else if (t.text === '|' && d === 0) return true; }
+          return false;
+        })();
+        const isCmdLine = bracketDepth === 0 && !inRaw && toks[0]?.kind === 'id' && toks[0].text.includes('.') && !hasTopPipe
+          && toks[1]?.kind === 'id' && toks[2]?.kind === 'op' && toks[2].text === '=';
+        formattedCode = joinTokens(toks, isCmdLine, bracketDepth);
+      }
+
+      if (formattedCode && comment) out.push(pad + formattedCode + '  ' + comment);
+      else if (formattedCode) out.push(pad + formattedCode);
+      else out.push(pad + comment);
+
+      if (!inRaw) bracketDepth = Math.max(0, bracketDepth + delta);
+
+      // Update block stack after formatting this line
+      if (isEnd) {
+        if (blocks.length) blocks.pop();
+      } else if (inRaw) {
+        // stay inside raw block until matching `end`
+      } else if (RAW_BLOCKS.has(first) && toks.length >= 2 && (toks[1].kind === 'id' || toks[1].kind === 'str')) {
+        blocks.push({ kind: first, raw: true });
+      } else if (first === 'export' && (second === 'def' || second === 'dsp')) {
+        blocks.push({ kind: second, raw: false });
+      } else if (SPL_BLOCKS.has(first) && toks.length >= 2 && (toks[1].kind === 'id' || toks[1].kind === 'str')) {
+        blocks.push({ kind: first, raw: false });
+      } else if (OPEN_KW.has(first) && !['effect', 'dsp'].includes(first) && !(first === 'oversample' && toks[1]?.kind !== 'num')) {
+        blocks.push({ kind: first, raw: false });
+      } else if (first === 'dsp' && toks[1]?.kind === 'id' && toks[2]?.text === '(') {
+        blocks.push({ kind: 'dsp', raw: false });
+      }
+    }
+    while (out.length && out[out.length - 1] === '') out.pop();
+    return out.length ? out.join('\n') + '\n' : '';
+  }
+
+  window.S88SplFmt = { format };
+})();

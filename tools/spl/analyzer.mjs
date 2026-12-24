@@ -65,10 +65,13 @@ export function loadProjectContext(rootDir) {
         const name = (prefix ? `${prefix}/` : '') + ent.name.slice(0, -4);
         const src = fs.readFileSync(full, 'utf8');
         const exports = new Set();
+        const explicit = new Set();
         const uses = [];
-        for (const m of src.matchAll(/^def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm)) exports.add(m[1]);
+        for (const m of src.matchAll(/^export\s+(?:def|dsp)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm)) explicit.add(m[1]);
+        for (const m of src.matchAll(/^(?:export\s+)?(?:def|dsp)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm)) exports.add(m[1]);
+        const finalExports = explicit.size ? explicit : exports;
         for (const m of src.matchAll(/^use\s+"([^"]+)"/gm)) uses.push(m[1]);
-        libs.set(name, { path: full, exports, uses });
+        libs.set(name, { path: full, exports: finalExports, uses });
       }
     }
   };

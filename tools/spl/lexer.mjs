@@ -5,7 +5,7 @@
 export const KEYWORDS = new Set([
   'let', 'repeat', 'as', 'end', 'if', 'else', 'say', 'fail', 'and', 'or', 'not',
   'true', 'false', 'song', 'for', 'in', 'while', 'break', 'continue',
-  'def', 'return', 'use', 'none', 'here',
+  'def', 'return', 'use', 'none', 'here', 'export',
 ]);
 
 export const BLOCK_KEYWORDS = new Set([
@@ -21,8 +21,9 @@ export const BUILTIN_FUNCS = new Set([
   'format', 'call',
 ]);
 
-const TWO_CHAR_OPS = new Set(['==', '!=', '<=', '>=']);
-const ONE_CHAR_OPS = new Set(['-', '+', '*', '/', '%', '<', '>', '(', ')', '=', ',', '[', ']', '{', '}', ':']);
+const THREE_CHAR_OPS = new Set(['...', '..=']);
+const TWO_CHAR_OPS = new Set(['==', '!=', '<=', '>=', '..', '=>', '->', '??', '?.']);
+const ONE_CHAR_OPS = new Set(['-', '+', '*', '/', '%', '<', '>', '(', ')', '=', ',', '[', ']', '{', '}', ':', '|', '?']);
 
 /**
  * Lex SPL source into span-annotated tokens, metadata pragmas, and lexical diagnostics.
@@ -124,6 +125,12 @@ export function lex(source) {
       }
 
       // Operators and punctuation
+      const three = s.slice(i, i + 3);
+      if (THREE_CHAR_OPS.has(three)) {
+        tokens.push({ type: 'op', value: three, raw: three, line: lineNum, col: startCol, endCol: startCol + 3, offset: tokOffset });
+        i += 3;
+        continue;
+      }
       const two = s.slice(i, i + 2);
       if (TWO_CHAR_OPS.has(two)) {
         tokens.push({ type: 'op', value: two, raw: two, line: lineNum, col: startCol, endCol: startCol + 2, offset: tokOffset });

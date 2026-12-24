@@ -57,7 +57,9 @@
   // What runs at the song's rate only: the lines, the clocks, the block's own ramps (74.1)
   const songRate = new Set(['tap','tapSamples','cubicTap','blockTap','write','delaySamples','feedbackDelay','beatPhase','songPhase',
     'beatCycle','blockPhase','tickHz','syncPhase','blockPhaseHz','noiseBlock','noiseHz','glide','slideKnob']);
-  const OPENS = /^\s*(?:(?:if|repeat|for|while|def)\b|oversample\s+\S*\d)/, ENDS = /^\s*end\s*(?:#.*)?$/;
+  const OPENS = /^\s*(?:(?:if|repeat|for|while|def|dsp)\b|export\s+(?:def|dsp)\b|oversample\s+\S*\d)/, ENDS = /^\s*end\s*(?:#.*)?$/;
+  /** @type {((name: string) => string | null) | null} */
+  let libResolver = null;
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   // (an effect's values from the top of the first 192, as before a program had 256: its code stays as it was)
   const writable=Array.from({length:192},(_,i)=>i).filter(i=>!MC.isInput(i));
@@ -396,6 +398,183 @@
     return true;
   }
 
+  // SSA-lite optimization pass over virtual-register chunk (`pre`) and sample (`body`) microcode before register allocation:
+  //   1. Constant folding & algebraic identities (`x + 0`, `x * 1`, `x * 0`, constant binops/floor)
+  //   2. Copy propagation for single-def non-rounding `KMOV`
+  //   3. Loop-invariant code motion (auto-lift pure non-feedback ops out of `SAMPLE ... END` into `pre`)
+  //   4. Dead-code elimination to fixed point (preserving side effects, state stores, and `post` reads)
+  const PURE_OPS = new Set(['KSET', 'KMOV', 'KADD', 'KSUB', 'KMUL', 'KDIV', 'KADDI', 'KMULI', 'KMIN', 'KMAX', 'KFLOOR', 'KCMP', 'KSEL', 'KFN']);
+  /** @param {(string|number)[][]} pre @param {number[]} preLines @param {(string|number)[][]} body @param {number[]} bodyLines
+   * @param {(string|number)[][]} post @param {Set<number>} olds @param {{r:number,value:any}[]} moved */
+  function ssaOptimize(pre, preLines, body, bodyLines, post, olds, moved) {
+    const before = pre.length + body.length;
+    let folded = 0, propagated = 0, lifted = 0, eliminated = 0;
+    const stateRegs = new Set(olds);
+    for (const m of moved) stateRegs.add(m.r);
+    const isPure = (/** @type {(string|number)[]} */ ins) => {
+      const op = String(ins[0]);
+      if (!PURE_OPS.has(op)) return false;
+      if (op === 'KFN' && +ins[4] >= 8) return false; // RNG seed ops stay put
+      return true;
+    };
+    const countDefs = () => {
+      /** @type {Map<number, number>} */ const dc = new Map();
+      const seen = new Set();
+      for (const list of [pre, body]) for (const ins of list) {
+        const op = operands.get(ins[0]), d = op?.[1] === 'W' ? +ins[1] : -1;
+        if (d >= MC.NK) dc.set(d, (dc.get(d) || 0) + 1);
+      }
+      // Any virtual reg read in `body` before being written in `body` (or not written in `pre`) is loop-carried state
+      for (const ins of pre) { const op = operands.get(ins[0]); if (op?.[1] === 'W') seen.add(+ins[1]); }
+      const bodyWritten = new Set();
+      for (const ins of body) {
+        const op = operands.get(ins[0]);
+        for (let j = 2; j <= 3; j++) if (op?.[j] === 'K' && +ins[j] >= MC.NK && !seen.has(+ins[j]) && !bodyWritten.has(+ins[j])) stateRegs.add(+ins[j]);
+        if (op?.[1] === 'W') bodyWritten.add(+ins[1]);
+      }
+      return dc;
+    };
+
+    // 1. Constant folding & algebraic identities
+    {
+      const defCount = countDefs();
+      /** @type {Map<number, number>} */ const consts = new Map();
+      const foldList = (/** @type {(string|number)[][]} */ list) => {
+        for (const ins of list) {
+          const op = String(ins[0]), d = +ins[1];
+          const singleDef = d >= MC.NK && !stateRegs.has(d) && defCount.get(d) === 1;
+          if (op === 'KSET') { if (singleDef && Number.isFinite(+ins[4])) consts.set(d, +ins[4]); continue; }
+          if (!isPure(ins) || !singleDef) continue;
+          const a = +ins[2], b = +ins[3], imm = +ins[4];
+          const ca = consts.get(a), cb = consts.get(b);
+          if ((op === 'KADDI' || op === 'KMULI') && ca !== undefined) {
+            const v = op === 'KADDI' ? ca + imm : ca * imm;
+            if (Number.isFinite(v)) { ins.splice(0, ins.length, 'KSET', d, 0, 0, v); consts.set(d, v); folded++; continue; }
+          }
+          if (op === 'KADDI' && imm === 0) { ins.splice(0, ins.length, 'KMOV', d, a, 0); folded++; continue; }
+          if (op === 'KMULI' && imm === 1) { ins.splice(0, ins.length, 'KMOV', d, a, 0); folded++; continue; }
+          if (op === 'KMULI' && imm === 0) { ins.splice(0, ins.length, 'KSET', d, 0, 0, 0); consts.set(d, 0); folded++; continue; }
+          if (op === 'KFLOOR' && ca !== undefined) {
+            const v = Math.floor(ca);
+            ins.splice(0, ins.length, 'KSET', d, 0, 0, v); consts.set(d, v); folded++; continue;
+          }
+          if (op === 'KMOV' && !ins[5] && ca !== undefined) {
+            ins.splice(0, ins.length, 'KSET', d, 0, 0, ca); consts.set(d, ca); folded++; continue;
+          }
+          if (ca !== undefined && cb !== undefined && ['KADD', 'KSUB', 'KMUL', 'KDIV', 'KMIN', 'KMAX'].includes(op)) {
+            if (op === 'KDIV' && cb === 0) continue;
+            const v = op === 'KADD' ? ca + cb : op === 'KSUB' ? ca - cb : op === 'KMUL' ? ca * cb : op === 'KDIV' ? ca / cb : op === 'KMIN' ? Math.min(ca, cb) : Math.max(ca, cb);
+            if (Number.isFinite(v)) { ins.splice(0, ins.length, 'KSET', d, 0, 0, v); consts.set(d, v); folded++; continue; }
+          }
+          if ((op === 'KADD' || op === 'KMUL') && (ca !== undefined || cb !== undefined)) {
+            const val = cb !== undefined ? cb : /** @type {number} */ (ca);
+            const other = cb !== undefined ? a : b;
+            if (op === 'KADD' && val === 0) { ins.splice(0, ins.length, 'KMOV', d, other, 0); folded++; }
+            else if (op === 'KMUL' && val === 1) { ins.splice(0, ins.length, 'KMOV', d, other, 0); folded++; }
+            else if (op === 'KMUL' && val === 0) { ins.splice(0, ins.length, 'KSET', d, 0, 0, 0); consts.set(d, 0); folded++; }
+            else { ins.splice(0, ins.length, op + 'I', d, other, 0, val); folded++; }
+          } else if (op === 'KSUB' && cb !== undefined) {
+            if (cb === 0) { ins.splice(0, ins.length, 'KMOV', d, a, 0); folded++; }
+            else { ins.splice(0, ins.length, 'KADDI', d, a, 0, -cb); folded++; }
+          }
+        }
+      };
+      foldList(pre); foldList(body);
+    }
+
+    // 2. Copy propagation (single-def non-rounding KMOV)
+    {
+      const defCount = countDefs();
+      /** @type {Map<number, number>} */ const copies = new Map();
+      const resolve = (/** @type {number} */ r) => {
+        let cur = r;
+        for (let guard = 0; guard < 32 && copies.has(cur); guard++) cur = /** @type {number} */ (copies.get(cur));
+        return cur;
+      };
+      const collect = (/** @type {(string|number)[][]} */ list, /** @type {boolean} */ inPre) => {
+        for (const ins of list) {
+          if (ins[0] !== 'KMOV' || ins[5]) continue;
+          const d = +ins[1], s = +ins[2];
+          if (d < MC.NK || stateRegs.has(d) || defCount.get(d) !== 1) continue;
+          if (stateRegs.has(s)) continue;
+          if (!inPre && !MC.isInput(s) && defCount.get(s) !== 1) continue;
+          if (s >= MC.NK && !MC.isInput(s) && defCount.get(s) !== 1) continue;
+          if (s !== d) copies.set(d, s);
+        }
+      };
+      collect(pre, true); collect(body, false);
+      if (copies.size) {
+        for (const list of [pre, body, post]) for (const ins of list) {
+          const op = operands.get(ins[0]);
+          for (let j = 2; j <= 3; j++) if (op?.[j] === 'K') {
+            const orig = +ins[j], rep = resolve(orig);
+            if (rep !== orig) { ins[j] = rep; propagated++; }
+          }
+        }
+      }
+    }
+
+    // 3. Loop-invariant code motion: lift pure non-feedback instructions out of SAMPLE ... END into `pre`
+    {
+      const defCount = countDefs();
+      const inv = new Set();
+      for (const ins of pre) { const op = operands.get(ins[0]); if (op?.[1] === 'W' && !stateRegs.has(+ins[1])) inv.add(+ins[1]); }
+      for (let i = 0; i < body.length; ) {
+        const ins = body[i], op = operands.get(ins[0]);
+        const d = op?.[1] === 'W' ? +ins[1] : -1;
+        if (isPure(ins) && d >= MC.NK && !stateRegs.has(d) && defCount.get(d) === 1) {
+          let allInv = true;
+          for (let j = 2; j <= 3; j++) if (op?.[j] === 'K') {
+            const r = +ins[j];
+            if (!MC.isInput(r) && !inv.has(r)) { allInv = false; break; }
+          }
+          if (allInv) {
+            pre.push(ins); preLines.push(bodyLines[i]);
+            body.splice(i, 1); bodyLines.splice(i, 1);
+            inv.add(d); lifted++;
+            continue;
+          }
+        }
+        i++;
+      }
+    }
+
+    // 4. Dead-code elimination to fixed point
+    for (let changed = true; changed; ) {
+      changed = false;
+      const defCount = countDefs();
+      const used = new Set();
+      const markReads = (/** @type {(string|number)[]} */ ins) => {
+        const op = operands.get(ins[0]);
+        for (let j = 2; j <= 3; j++) if (op?.[j] === 'K') used.add(+ins[j]);
+      };
+      for (const ins of post) markReads(ins);
+      for (const list of [pre, body]) for (const ins of list) {
+        const op = operands.get(ins[0]), d = op?.[1] === 'W' ? +ins[1] : -1;
+        if (!isPure(ins) || d < MC.NK || stateRegs.has(d) || (defCount.get(d) || 0) > 1) markReads(ins);
+      }
+      for (let prevSize = -1; prevSize !== used.size; ) {
+        prevSize = used.size;
+        for (const list of [pre, body]) for (const ins of list) {
+          const op = operands.get(ins[0]);
+          if (op?.[1] === 'W' && used.has(+ins[1])) markReads(ins);
+        }
+      }
+      const sweep = (/** @type {(string|number)[][]} */ list, /** @type {number[]} */ lns) => {
+        for (let i = list.length - 1; i >= 0; i--) {
+          const ins = list[i], op = operands.get(ins[0]), d = op?.[1] === 'W' ? +ins[1] : -1;
+          if (isPure(ins) && d >= MC.NK && !stateRegs.has(d) && defCount.get(d) === 1 && !used.has(d)) {
+            list.splice(i, 1); lns.splice(i, 1); eliminated++; changed = true;
+          }
+        }
+      };
+      sweep(body, bodyLines);
+      sweep(pre, preLines);
+    }
+
+    return { before, after: pre.length + body.length, folded, propagated, lifted, eliminated };
+  }
+
   // The effect compiler emits a straight-line chunk calculation followed
   // by at most one SAMPLE loop. A chunk result read inside the loop must be kept
   // for the next sample, even after its last textual use.
@@ -532,12 +711,42 @@
     return declarations.concat(body);
   }
 
+  /** lower leading `state`/`line` declarations inside a `dsp` module body into `state_`/`line_` calls
+   * @param {{ line: number, text: string }[]} rawLines @param {any} SP @param {string[]} chipNames */
+  function lowerDspBody(rawLines, SP, chipNames) {
+    const out = [], open = [];
+    for (const l of rawLines) {
+      const t = l.text.replace(/#.*$/, '').trim();
+      const own = /^(state|line)\s+(\w+)\s*=\s*(.+)$/i.exec(t);
+      if (own && !open.length) {
+        const kind = t.split(/\s/)[0].toLowerCase(), nm = own[2];
+        if (SP.KEYWORDS.includes(nm) || SP.FUNCS.includes(nm) || READS[nm] != null || IO.includes(nm) || LOOK.includes(nm) || SIDE.includes(nm) || TRACK.includes(nm) || chipNames.includes(nm))
+          throw bad(l.line, nm.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+        out.push('let ' + nm + ' = ' + kind + '_(' + own[3] + ')');
+        continue;
+      }
+      if (OPENS.test(t)) open.push(t.split(/\W/)[0]);
+      else if (ENDS.test(t)) open.pop();
+      out.push(l.text);
+    }
+    return out;
+  }
+  /** parse a `dsp` module AST record into a callable effect def object */
+  function compileDspRec(rec, SP, libName) {
+    const bodyLines = lowerDspBody(rec.lines, SP, chipOps);
+    const wrapped = 'def ' + rec.f + '(' + rec.ps.join(', ') + ')\n' + bodyLines.join('\n') + '\nend';
+    const parsed = SP.parse(wrapped);
+    if (!parsed.ok) throw bad(rec.line + (parsed.line || 1) - 1, (libName ? 'LIBRARY ' + libName.toUpperCase() + ': ' : '') + (parsed.error || 'ERROR'));
+    const d = parsed.defs[rec.f];
+    return { ...d, params: rec.params || d.params, retType: rec.retType || d.retType, exported: !!rec.exported, lib: libName || null, line: rec.line, isDsp: true };
+  }
   /**
    * A block read and compiled: { name, about, prog, knobs (as the code names them), lines ([name, secs]), states
    * ([name, start]), main (the body's lines, its DEFs apart), defs (theirs) }, or an Error thrown at its line.
    * @param {string} name @param {{ line: number, text: string }[]} lines @param {number} at the block's line @param {string} [text] the block as written
+   * @param {{ lib?: ((n: string) => string | null), imports?: { path: string, alias: string | null, line: number }[] }} [opts]
    */
-  function read(name, lines, at, text) {
+  function read(name, lines, at, text, opts) {
     lines=stereoLoops(lines);
     const SP = window.S88Spl;
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
@@ -581,7 +790,7 @@
           continue;
         }
         if (!ENDS.test(t)) inside.code=true;
-        if (open.some(o=>o.what==='def' || o.what==='repeat') && [...t.matchAll(/\b(\w+)\s*\(/g)].some(m=>owning.has(m[1]))) copied=true;
+        if (open.some(o=>o.what==='def' || o.what==='dsp' || o.what==='repeat') && [...t.matchAll(/\b(\w+)\s*\(/g)].some(m=>owning.has(m[1]))) copied=true;
       }
       if (/^oversample\b(?!\s*=)/.test(t)) {
         const rate=/^oversample\s+([248])$/.exec(t);
@@ -751,11 +960,57 @@
     const r = SP.parse(body.map((row,i)=>lowered.get(i)??row).join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
-    if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
-    for (const name of chipOps) if (r.defs?.[name])
-      throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
-    if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const {prog,sourceLines,registers,knobUses,parts} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls, automation, fast);
+    /** @type {Record<string, any>} */ const allDefs = Object.assign(Object.create(null), r.defs || {});
+    for (const [dn, rec] of Object.entries(r.dsps || {})) {
+      allDefs[dn] = compileDspRec(rec, SP, null);
+    }
+    if (allDefs.beatPhase) throw bad(lineOf(allDefs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
+    for (const name of chipOps) if (allDefs[name])
+      throw bad(lineOf(allDefs[name].line),name+' is a chip operation. Choose another function name.');
+    // Resolve `use "lib"` / `use "lib" as alias` (from inside the effect or file-level header imports)
+    const allImports = (opts?.imports || []).concat(r.imports || []);
+    /** @type {Map<string, Record<string, any>>} */ const namespaces = new Map();
+    if (allImports.length) {
+      const loader = opts?.lib || libResolver;
+      if (!loader) throw bad(at, 'AN EFFECT USES NO LIBRARY');
+      const loadDspLib = (/** @type {string} */ lp, /** @type {number} */ impLine, /** @type {Set<string>} */ seen) => {
+        if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp))
+          throw bad(impLine || at, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
+        if (seen.has(lp)) return { defs: Object.create(null), ns: new Map() };
+        seen.add(lp);
+        const src = loader(lp);
+        if (typeof src !== 'string') throw bad(impLine || at, 'NO LIBRARY ' + lp.toUpperCase());
+        const lpr = SP.parse(src);
+        if (!lpr.ok) throw bad(impLine || at, 'LIBRARY ' + lp.toUpperCase() + ', LINE ' + lpr.line + ': ' + lpr.error);
+        if ((lpr.prog || []).length) throw bad(impLine || at, 'LIBRARY ' + lp.toUpperCase() + ' DOES MORE THAN DEF, DSP AND USE');
+        /** @type {Record<string, any>} */ const libDefs = Object.create(null);
+        /** @type {Record<string, any>} */ const internal = Object.create(null);
+        /** @type {Map<string, Record<string, any>>} */ const libNs = new Map();
+        for (const sub of lpr.imports || []) {
+          const loaded = loadDspLib(sub.path, sub.line || impLine, seen);
+          if (sub.alias) libNs.set(sub.alias, loaded.defs);
+          else Object.assign(internal, loaded.defs);
+        }
+        for (const [fn, d] of Object.entries(lpr.defs || {})) internal[fn] = Object.assign({}, d, { lib: lp, env: internal, ns: libNs });
+        for (const [dn, rec] of Object.entries(lpr.dsps || {})) {
+          const cd = compileDspRec(rec, SP, lp);
+          cd.env = internal; cd.ns = libNs;
+          internal[dn] = cd;
+        }
+        const keys = Object.keys(internal).filter(k => (lpr.defs?.[k] || lpr.dsps?.[k]));
+        for (const k of keys) {
+          const d = internal[k];
+          if (lpr.hasExport ? !!d.exported : !k.startsWith('_')) libDefs[k] = d;
+        }
+        return { defs: libDefs, ns: libNs };
+      };
+      for (const imp of allImports) {
+        const loaded = loadDspLib(imp.path, imp.line || at, new Set());
+        if (imp.alias) namespaces.set(imp.alias, loaded.defs);
+        else Object.assign(allDefs, loaded.defs);
+      }
+    }
+    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast);
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
@@ -763,27 +1018,28 @@
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
     for (const s of body) {
       const opens = OPENS.test(s), ends = ENDS.test(s);
-      if (!inDef && depth === 0 && /^\s*def\b/.test(s)) inDef = true;
-      (inDef ? defs : main).push(s);
+      if (!inDef && depth === 0 && /^\s*(?:export\s+)?(?:def|dsp)\b/.test(s)) inDef = true;
+      (inDef ? defs : main).push(inDef ? s.replace(/^(\s*)(?:export\s+)?dsp\b/, '$1def') : s);
       if (opens) ++depth; else if (ends && --depth === 0 && inDef) inDef = false;
     }
     // (the lines as parsed, for the drawing of the path: spl-path.js)
-    const tree = { body: r.prog || [], defs: r.defs || {}, at: lines.map(l=>l.line), fast: Object.fromEntries(fast) };
-    return { tree, parts, owns: lowered.size>0 || copied, face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    const tree = { body: r.prog || [], defs: allDefs, at: lines.map(l=>l.line), fast: Object.fromEntries(fast) };
+    return { tree, parts, owns: lowered.size>0 || copied, ssaStats, face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
   }
 
   /**
    * The body compiled: the program. Each value is a constant ({ c }) or a scalar register ({ r, ch }: ch, known once a
    * chunk); b marks a comparison's (SPL keeps those apart from numbers).
    * @param {string} name @param {string} about @param {string[]} knobs @param {number[]} defaults @param {[string, number][]} lns
-   * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {(k: number) => number} lineOf @param {number} at
+   * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {Map<string, Record<string, any>>} namespaces @param {(k: number) => number} lineOf @param {number} at
    * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
    * @param {FaceControl[]} controls
    * @param {number|'step'} automation
    * @param {Map<number,number>} fast each oversample's row and its rate (74.1)
-   * @returns {{prog:MicroProg, parts:FastPart[], sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}}}
+   * @returns {{prog:MicroProg, parts:FastPart[], sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}, ssaStats:any}}
    */
-  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls, automation, fast) {
+  function compile(name, about, knobs, defaults, lns, states, prog, defs, namespaces, lineOf, at, look, controls, automation, fast) {
+    /** @type {Val[]} */ const pipeVals = [];
     // A rate change runs shorter chunks, so its samples fit a block register
     const shift=fastest(prog,fast);
     const interval=Math.min(automation===16 || automation===32 ? automation : MC.CHUNK, MC.CHUNK>>shift);
@@ -941,6 +1197,22 @@
           if (typeof e.v === 'number') return { c: e.v };
           if (typeof e.v === 'boolean') return { c: e.v ? 1 : 0, b: true };
           throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
+        case 'pipe_ref':
+          if (!pipeVals.length) throw bad(line, 'NO PIPE VALUE');
+          return pipeVals[pipeVals.length - 1];
+        case 'pipe_bind': {
+          const v = ex(e.a, env);
+          pipeVals.push(v);
+          try { return ex(e.body, env); } finally { pipeVals.pop(); }
+        }
+        case 'dcall': {
+          if (e.f?.k === 'get' && e.f.a?.k === 'var' && e.f.path?.length === 1 && typeof e.f.path[0] === 'string') {
+            const ns = namespaces.get(e.f.a.n);
+            const target = ns?.[e.f.path[0]];
+            if (target) return inline(e, env, target);
+          }
+          throw bad(line, 'AN EFFECT CALLS DSP/DEF BY NAME OR IMPORTED ALIAS');
+        }
         case 'var': {
           const n = env.get(e.n);
           if (!n && calls.length && Object.hasOwn(READS,e.n)) return e.n==='sr' ? srNow() : { r: READS[e.n], ch: true };
@@ -1185,23 +1457,46 @@
       }
       throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
     }
-    /** a DEF written in where it is called: its inputs its only names, its value its last line's RETURN @param {any} e @param {Map<string, Ent>} env @returns {Val} */
-    function inline(e, env) {
-      const d = defs[e.f]; if (!d) throw bad(line, 'NO FUNCTION ' + e.f.toUpperCase());
-      if (d.ps.length !== e.args.length) throw bad(line, e.f.toUpperCase() + ' TAKES ' + d.ps.length);
+    /** a DEF or DSP module written in where it is called: its inputs its only names, its value its last line's RETURN
+     * @param {any} e @param {Map<string, Ent>} env @param {any} [targetDef] @returns {Val} */
+    function inline(e, env, targetDef) {
+      const d = targetDef || (calls.length && currentDefEnv?.length ? currentDefEnv[currentDefEnv.length - 1][e.f] : null) || defs[e.f];
+      if (!d) throw bad(line, 'NO FUNCTION ' + String(e.f || '').toUpperCase());
+      const ps = d.ps || [], params = d.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
+      const pos = e.args || [], kw = e.kw || [];
+      if (pos.length > ps.length) throw bad(line, String(d.f || e.f).toUpperCase() + ' TAKES ' + ps.length);
       if (calls.length >= MAX_INLINE) throw bad(line, 'CALLS ' + MAX_INLINE + ' DEEP AT MOST IN AN EFFECT');
       const own = /** @type {Map<string, Ent>} */ (new Map()), keep = line;
-      d.ps.forEach((/** @type {string} */ p, /** @type {number} */ i) => {
-        const arg=e.args[i], entry=arg.k==='var' ? env.get(arg.n) : null;
+      /** @type {(any | null)[]} */ const slots = new Array(ps.length).fill(null);
+      for (let i = 0; i < pos.length; ++i) slots[i] = pos[i];
+      for (const [kn, kv] of kw) {
+        const idx = ps.indexOf(kn);
+        if (idx < 0) throw bad(line, String(d.f || e.f).toUpperCase() + ' HAS NO ARGUMENT ' + kn.toUpperCase());
+        if (slots[idx] !== null) throw bad(line, String(d.f || e.f).toUpperCase() + ' GOT ' + kn.toUpperCase() + ' TWICE');
+        slots[idx] = kv;
+      }
+      ps.forEach((/** @type {string} */ p, /** @type {number} */ i) => {
+        const arg = slots[i];
+        if (arg === null) {
+          const pd = params[i]?.default;
+          if (!pd) throw bad(line, String(d.f || e.f).toUpperCase() + ' TAKES ' + ps.length);
+          own.set(p, { kind: 'let', v: ex(pd, own) });
+          return;
+        }
+        const entry = arg.k === 'var' ? env.get(arg.n) : null;
         // A line argument names the original hardware slot, even through
         // nested calls. All callers share the same write check.
-        own.set(p,entry?.kind==='line' ? entry : {kind:'let',v:ex(arg,env)});
+        own.set(p, entry?.kind === 'line' ? entry : { kind: 'let', v: ex(arg, env) });
       });
       const last = d.body[d.body.length - 1];
-      if (!last || last.k !== 'return' || !last.e) throw bad(lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
+      if (!last || last.k !== 'return' || !last.e) throw bad(d.lib ? d.line : lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
       calls.push(keep);
-      try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); const v = ex(last.e, own); settle(own); return v; } finally { calls.pop(); line = keep; }
+      if (d.env) currentDefEnv.push(d.env);
+      const savedLineOf = d.lib ? lineOf : null;
+      void savedLineOf;
+      try { sts(d.body.slice(0, -1), own); line = d.lib ? d.line : lineOf(last.line); const v = ex(last.e, own); settle(own); return v; } finally { if (d.env) currentDefEnv.pop(); calls.pop(); line = keep; }
     }
+    /** @type {Record<string, any>[]} */ const currentDefEnv = [];
     const first=prog[0];
     const mono=first?.k==='expr' && first.e.k==='call' && first.e.f==='mono';
     let filterCount=0, inputStages=Number(mono);
@@ -1781,6 +2076,7 @@
       const {v,assigned} = /** @type {Ent} */ (env.get(n));
       return !isC(v) && v.r===r ? [] : [{r,value:v,assigned}];
     }).concat(owned);
+    /** @type {any} */ let ssaStats = null;
     if (parts.length) return finishParts();
     shiftHistory(moved);
     const kept=new Set(moved.flatMap(({value})=>isC(value)?[]:[value.r]));
@@ -1808,6 +2104,7 @@
       body.splice(i,1); bodyLines.splice(i,1);
     }
     store(moved);
+    ssaStats = ssaOptimize(pre, preLines, body, bodyLines, post, olds, moved);
     // A stereo input chain followed by independent gain controls needs
     // no sample loop. The block arithmetic already has the original input.
     const direct=(inputStages>0 || vectors.mixed) && !mono && !states.length && !owned.length && body.length===4 &&
@@ -1881,7 +2178,7 @@
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
     p.cost = v.cost;
-    return {prog:p, parts, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b))};
+    return {prog:p, parts, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b)), ssaStats};
     }
     // ---- an effect with faster parts (74.1): the lines outside them in regions, one before each part and one after the
     // last. Every step goes in the first region its inputs reach, so nothing need stand where the script has it. A value
@@ -2750,11 +3047,17 @@ end`);
     return most;
   }
 
-  /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src @param {boolean} [alone] */
-  function from(src,alone=false) {
+  /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src @param {boolean} [alone] @param {{ lib?: (n: string) => string | null }} [opts] */
+  function from(src,alone=false,opts) {
     const ls = String(src).split('\n'), i = ls.findIndex(l => /^\s*effect\s+\S/.test(l));
     if (i < 0) throw bad(0, 'NO EFFECT');
     const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, 'EFFECT NAME');
+    // Collect any top-level `use "lib" [as alias]` lines before the effect block
+    /** @type {{ path: string, alias: string | null, line: number }[]} */ const headerImports = [];
+    for (let k = 0; k < i; ++k) {
+      const um = /^\s*use\s+"([^"]+)"(?:\s+as\s+([A-Za-z_][A-Za-z0-9_]*))?\s*(?:#.*)?$/.exec(ls[k]);
+      if (um) headerImports.push({ path: um[1], alias: um[2] || null, line: k + 1 });
+    }
     /** @type {{ line: number, text: string }[]} */ const lines = []; let depth = 0, n = i + 1;
     for (; n < ls.length; ++n) {
       const ends = ENDS.test(ls[n]);
@@ -2763,20 +3066,20 @@ end`);
       lines.push({ line: n + 1, text: ls[n] });
     }
     if (n >= ls.length) throw bad(i + 1, 'EFFECT WITHOUT END');
-    if (alone && ls.some((s,k)=>(k<i || k>n) && !/^\s*(?:#|$)/.test(s))) throw bad(i+1,'Preview one effect on its own.');
+    if (alone && ls.some((s,k)=>(k<i || k>n) && !/^\s*(?:#|$|use\s+")/.test(s))) throw bad(i+1,'Preview one effect on its own.');
     let a = i; while (a > 0 && /^\s*#/.test(ls[a - 1])) --a; // (the comments just above it, as SPL keeps them)
-    return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'));
+    return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'), { lib: opts?.lib, imports: headerImports });
   }
 
-  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference, probe, PICTURES, ROLES };
+  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference, probe, PICTURES, ROLES, ssaOptimize, setLibResolver: (/** @type {((n: string) => string | null) | null} */ fn) => { libResolver = fn; } };
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
       words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'handle', ...PICTURES, ...ROLES, 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
-    read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
+    read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text, /** @type {any[]} */ imports) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
-      return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };
+      return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text, imports ? { imports } : undefined).prog]] };
     },
   });
 })();

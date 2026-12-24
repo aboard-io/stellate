@@ -8,7 +8,7 @@ node tools/spl_verify.mjs path/to/file.spl --json
 node tools/spl_verify.mjs path/to/file.spl --audition /tmp/out.wav
 ```
 
-The full machine-readable contract (all 1645 commands, 84 libraries, 65 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
+The full machine-readable contract (all 1645 commands, 85 libraries, 65 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
 
 ---
 
@@ -133,8 +133,29 @@ play("once")
 
 ---
 
+## SPL v2 Quick Reference
+
+Full specification and post-merge migration checklist: [SPL-V2.md](../SPL-V2.md).
+
+- **Pipe operator `|`:** `xs | map(n => n + 12) | filter(n => n < 72)` and `x | mod.f(a)` or explicit placeholder `x | map(_, n => n + 1)`. Also works inside `effect ... end`.
+- **Namespaced modules & explicit exports:** `use "euclid" as eu`, nested paths `use "modular/moog" as moog`, and `export def` / `export dsp` (when any `export` exists, only exported items are visible outside).
+- **Closures, lambdas & direct calls:** nested `def`, inline lambdas `x => x * 2`, `(a, b) => a + b`, `() => 42`, and direct calls `fn(x)`, `eu.hits(16, 5)`, `fns[0](v)`.
+- **Defaults, named args & spread:** `def chord(root: num, quality: str = "MAJ7", inv: num = 0) -> list`, `chord(60, inv=1)`, `[...a, 12, ...b]`, `{...base, cutoff: 900}`.
+- **Ranges, destructuring, comprehensions & f-strings:** `0..16`, `0..=16`, `let [a, b, ...rest] = xs`, `let {cutoff, res} = opts`, `[n + 12 for n in notes if n < 72]`, `f"Track {i}: {name}"`.
+- **Composable DSP modules:** `use "dsp" as dsp` with `export dsp` blocks (`onepole`, `softsat`, `dcblock`, `stereoWidth`). Each call site allocates independent stateful registers: `left = left | dsp.onepole(0.1) | dsp.onepole(0.4)`.
+- **CLI & Migration:** `npm run spl -- run|check|fmt|asm|migrate|test|lsp`, and `node tools/spl-migrate.mjs <path> --diff` (preview before `--write`).
+
+```spl
+use "euclid" as eu
+let hits = 0..16 | filter(i => i % 4 == 0)
+let msg = f"Hits: {len(hits)}"
+say msg
+```
+
+---
+
 ## Verification Loop for LLMs
 
 1. Write or edit the `.spl` file.
-2. Run `node tools/spl_verify.mjs <file.spl> --json`.
+2. Run `node tools/spl_verify.mjs <file.spl> --json` (or `npm run spl -- check <file.spl>`).
 3. If `ok` is `false`, inspect `diagnostics` (`line`, `col`, `code`, `message`, `hint`) and `compile.error` / `audio.issues`, fix them, and re-run until `ok: true`.

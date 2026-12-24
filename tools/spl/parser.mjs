@@ -90,6 +90,16 @@ function parseExpr(toks, start, diagnostics) {
     endCol: b ? b.endCol : (a ? a.endCol : 1),
   });
 
+  function parsePipe() {
+    let left = parseOr();
+    while (peek()?.type === 'op' && peek().value === '|') {
+      const op = next();
+      const right = parseOr();
+      left = { kind: 'BinaryExpr', op: op.value, left, right, span: spanOf(left.span, right.span) };
+    }
+    return left;
+  }
+
   function parseOr() {
     let left = parseAnd();
     while (peek()?.type === 'kw' && peek().value === 'or') {
@@ -274,7 +284,7 @@ function parseExpr(toks, start, diagnostics) {
     return { kind: 'ErrorExpr', span: spanOf(t, t) };
   }
 
-  const expr = parseOr();
+  const expr = parsePipe();
   return { expr, nextIndex: i };
 }
 
@@ -414,20 +424,22 @@ export function parse(source) {
       }
     }
 
-    // use "lib"
+    // use "lib" [as alias]
     if (t0.type === 'kw' && t0.value === 'use') {
-      if (toks.length !== 2 || toks[1].type !== 'str') {
+      const validSimple = toks.length === 2 && toks[1].type === 'str';
+      const validAlias = toks.length === 4 && toks[1].type === 'str' && toks[2].type === 'kw' && toks[2].value === 'as' && toks[3].type === 'id';
+      if (!validSimple && !validAlias) {
         diagnostics.push({
           severity: 'error',
           code: 'E_SYN_USE',
-          message: `Expected 'use "library-name"'.`,
+          message: `Expected 'use "library-name"' or 'use "library-name" as alias'.`,
           line: t0.line,
           col: t0.col,
           endCol: last.endCol,
         });
         return { kind: 'UseStmt', lib: toks[1]?.value || '', span };
       }
-      return { kind: 'UseStmt', lib: toks[1].value, span };
+      return { kind: 'UseStmt', lib: toks[1].value, alias: validAlias ? toks[3].value : null, span };
     }
 
     // let name = expr
