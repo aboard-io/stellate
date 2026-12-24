@@ -37,6 +37,7 @@ public:
     // setSong (the browser's engine runs in the audio thread: a whole song every 50 ms of a drag was heard). False if a
     // path is not there (nothing changed then: send the song)
     bool setValues(const Json& edits);
+    bool editSong(const Json& edits); // (any change: [[path, value]] put there, [[path]] taken out)
     const Json& song() const { return doc; }
     std::string songJson(bool withRuntime) const; // withRuntime: the patterns and mutes playing now
     int songVersion() const { return songVer; }   // bumped when the song changes here (recording, chop to kit)

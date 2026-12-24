@@ -14,6 +14,7 @@
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
 //   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
+//   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
 //   getSong() -> json text            the song with the patterns playing now
 //   status() -> json text             the status (below), on demand
@@ -414,6 +415,26 @@ const patchEdits = (a, b) => {
   return walk(a, b, [], false) && out.length <= 64 ? out : null;
 };
 /** @type {any} */ (M).editsBetween = patchEdits; // (for the tests)
+// any other change: the places it is at ([path, value], or [path] for what is gone), for the engine's editSong. Null when
+// most of the song is new, or when a recording may come with it
+/** @type {(a: any, b: any) => any[][] | null} */
+const songEdits = (a, b) => {
+  if (!a || !b || (a.v || 0) < 4 || a.v !== b.v) return null;
+  /** @type {any[][]} */ const out = [];
+  /** @type {(x: any, y: any, path: (string | number)[]) => void} */
+  const walk = (x, y, path) => {
+    if (x === y) return;
+    const deep = x && y && typeof x === 'object' && typeof y === 'object' && Array.isArray(x) === Array.isArray(y);
+    if (!deep || (Array.isArray(y) && x.length !== y.length)) { out.push([path, y]); return; }
+    if (Array.isArray(y)) { for (let i = 0; i < y.length; ++i) walk(withGrooves('', x[i]), withGrooves('', y[i]), path.concat(i)); return; }
+    for (const k of new Set(Object.keys(x).concat(Object.keys(y)))) {
+      const p = withGrooves(k, x[k]), q = withGrooves(k, y[k]); if (q !== undefined) walk(p, q, path.concat(k)); else if (p !== undefined) out.push([path.concat(k)]);
+    }
+  };
+  walk(a, b, []); if (out.length > 400 || out.some(e => e[0][0] === 'loops' || e[0][0] === 'tapeTable' || (e[0].length === 1 && e[0][0] === 'tracks'))) return null;
+  return JSON.parse(JSON.stringify(out, withGrooves));
+};
+/** @type {any} */ (M).placesBetween = songEdits; // (for the tests)
 // A status queued before this edit still has the previous parameter values.
 let sentRevision = 0, receivedRevision = 0;
 /** @param {string} cmd @param {unknown} data */
@@ -429,6 +450,12 @@ const sendSong = () => {
   const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
+  const places = atBar ? null : songEdits(sent, song);
+  if (places) {
+    if (places.length) void sendEdit('editSong', places).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } });
+    for (const k of new Set(places.map(e => e[0][0]))) { if (song[k] === undefined) delete sent[k]; else sent[k] = JSON.parse(JSON.stringify(song[k])); }
+    return;
+  }
   const text = M.songForEngine();
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
