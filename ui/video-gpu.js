@@ -1362,21 +1362,56 @@ function initWebGL2() {
     } catch (e) {}
     S.adapterName = renderer;
     S.ready = true;
+    canvas.addEventListener('webglcontextlost', ev => {
+      ev.preventDefault();
+      S.ready = false;
+      S.gl = null;
+      S.backend = 'CPU';
+    });
     return true;
   } catch (e) {
     return false;
   }
 }
 
+let readyPromise = null;
 function ensureInit() {
-  if (S.initStarted) return;
+  if (S.initStarted) return readyPromise || Promise.resolve(S.ready);
   S.initStarted = true;
   // Boot WebGL2 immediately for frame-1 GPU acceleration, then seamlessly upgrade to WebGPU if supported
   const glOk = initWebGL2();
   if (typeof navigator !== 'undefined' && navigator.gpu) {
-    initWebGPU().then(ok => {
+    readyPromise = initWebGPU().then(ok => {
       if (!ok && !glOk) { S.backend = 'CPU'; S.ready = false; }
+      return S.ready;
     });
+  } else {
+    readyPromise = Promise.resolve(glOk);
+  }
+  return readyPromise;
+}
+
+/** Clear ping-pong trail buffers so a restarted playback or second export never blends old frames. */
+function resetTrails() {
+  S.ping = 0;
+  if (S.backend === 'WEBGPU' && S.gpu) {
+    const g = S.gpu;
+    const enc = g.device.createCommandEncoder();
+    for (let i = 0; i < 2; i++) {
+      const pass = enc.beginRenderPass({
+        colorAttachments: [{ view: g.ppViews[i], loadOp: 'clear', clearValue: { r: 0, g: 0, b: 0, a: 1 }, storeOp: 'store' }],
+      });
+      pass.end();
+    }
+    g.device.queue.submit([enc.finish()]);
+  } else if (S.backend === 'WEBGL2' && S.gl) {
+    const gl = S.gl.gl;
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, S.gl.ppFbo[i]);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 }
 
@@ -1957,6 +1992,8 @@ root.S88VideoGPU = {
   GW, GH, VSE_W, VSE_H,
   VSE_GEN_MAP,
   ensureInit,
+  get ready() { return ensureInit(); },
+  resetTrails,
   composeFrame,
   renderVseGen,
   compilePix,

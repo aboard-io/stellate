@@ -2,11 +2,11 @@
 // own tables, so that a decoder can be handed exactly the frames a cut needs. Only the tables are read: a film of an hour
 // stays on the disk. What it gives: the codec's name and its set-up bytes, the size as shown, the turn a phone wrote into
 // it, and each frame's place, length, time and whether it stands alone. Defines window.S88Mp4.
-(function () {
+(function (root) {
   'use strict';
-  /** @typedef {{ at: number, size: number, dts: number, time: number, key: boolean }} Sample times in seconds */
+  /** @typedef {{ at: number, size: number, dts: number, time: number, dur: number, key: boolean }} Sample times in seconds */
   /** @typedef {{ codec: string, description?: Uint8Array, w: number, h: number, turn: number, secs: number, sound: boolean,
-   *   samples: Sample[] }} Mp4 */
+   *   truncated?: boolean, samples: Sample[] }} Mp4 */
   /** a table no larger than this: more is not a table */
   const MOST = 64 << 20;
   const HOLDS = ['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts'];
@@ -27,7 +27,7 @@
         head = 16;
       }
       if (size === 0) size = b - a;
-      if (size < head) return;
+      if (!Number.isFinite(size) || size < head) return;
       yield { name, from: a + head, to: Math.min(b, a + size), next: a + size };
       a += size;
     }
@@ -44,17 +44,19 @@
   async function tables(file) {
     let at = 0;
     while (at + 8 <= file.size) {
-      const head = new DataView(await file.slice(at, at + 16).arrayBuffer());
-      const [x] = boxes(head, 0, 16);
+      const head = new DataView(await file.slice(at, Math.min(file.size, at + 16)).arrayBuffer());
+      if (head.byteLength < 8) break;
+      const [x] = boxes(head, 0, head.byteLength);
       if (!x) break;
       let size = head.getUint32(0);
       if (size === 1 && head.byteLength >= 16) size = head.getUint32(8) * 4294967296 + head.getUint32(12);
       if (size === 0) size = file.size - at;
       if (x.name === 'moov') {
         if (size > MOST) throw new Error('Its tables are too large');
-        return new DataView(await file.slice(at, at + size).arrayBuffer());
+        const end = Math.min(file.size, at + size);
+        return new DataView(await file.slice(at, end).arrayBuffer());
       }
-      if (size < 8) break;
+      if (!Number.isFinite(size) || size < 8 || at + size <= at) break;
       at += size;
     }
     throw new Error('It is not an MP4 or a QuickTime film');
@@ -63,22 +65,26 @@
 
   /** the codec as WebCodecs names it, with its set-up bytes @param {DataView} v @param {number} a @param {number} b */
   function codecOf(v, a, b) {
+    if (a + 8 > b) throw new Error('It names no codec');
     const [entry] = boxes(v, a + 8, b);
-    if (!entry) throw new Error('It names no codec');
+    if (!entry || entry.from + 78 > entry.to) throw new Error('It names no codec');
     const w = v.getUint16(entry.from + 24),
       h = v.getUint16(entry.from + 26);
+    if (!w || !h) throw new Error('Its picture size is missing');
     /** @type {Record<string, { from: number, to: number }>} */
     const extra = {};
     for (const x of boxes(v, entry.from + 78, entry.to)) extra[x.name] = x;
     const bytes = (/** @type {{ from: number, to: number }} */ x) =>
-      new Uint8Array(v.buffer.slice(x.from, x.to));
+      new Uint8Array(v.buffer.slice(v.byteOffset + x.from, v.byteOffset + x.to));
     if (extra.avcC) {
       const d = bytes(extra.avcC);
+      if (d.length < 4) throw new Error('Its H.264 header is incomplete');
       return { codec: 'avc1.' + hex(d[1]) + hex(d[2]) + hex(d[3]), description: d, w, h };
     }
     if (extra.hvcC) {
-      const d = bytes(extra.hvcC),
-        dv = new DataView(d.buffer),
+      const d = bytes(extra.hvcC);
+      if (d.length < 13) throw new Error('Its HEVC header is incomplete');
+      const dv = new DataView(d.buffer, d.byteOffset, d.byteLength),
         space = ['', 'A', 'B', 'C'][d[1] >> 6];
       let flags = dv.getUint32(2),
         back = 0;
@@ -102,8 +108,9 @@
       return { codec, description: d, w, h };
     }
     if (extra.av1C) {
-      const d = bytes(extra.av1C),
-        deep = d[2] & 64 ? '10' : '08',
+      const d = bytes(extra.av1C);
+      if (d.length < 3) throw new Error('Its AV1 header is incomplete');
+      const deep = d[2] & 64 ? '10' : '08',
         tier = d[2] & 128 ? 'H' : 'M';
       return {
         codec: 'av01.' + (d[1] >> 5) + '.' + String(d[1] & 31).padStart(2, '0') + tier + '.' + deep,
@@ -112,63 +119,110 @@
       };
     }
     if (extra.vpcC) {
-      const d = bytes(extra.vpcC),
-        two = (/** @type {number} */ n) => String(n).padStart(2, '0');
+      const d = bytes(extra.vpcC);
+      if (d.length < 7) throw new Error('Its VP9 header is incomplete');
+      const two = (/** @type {number} */ n) => String(n).padStart(2, '0');
       return { codec: 'vp09.' + two(d[4]) + '.' + two(d[5]) + '.' + two(d[6] >> 4), w, h };
     }
     throw new Error('Its codec, ' + entry.name + ', is not one read here');
   }
   /** each frame's place in the file, its times and whether it stands alone, in the order they are coded
-   * @param {DataView} v @param {Record<string, { from: number, to: number }>} t @param {number} scale */
-  function samplesOf(v, t, scale) {
-    const whole = (/** @type {string} */ name) => (t[name] ? v.getUint32(t[name].from + 4) : 0);
+   * @param {DataView} v @param {Record<string, { from: number, to: number }>} t @param {number} scale @param {number} fileSize */
+  function samplesOf(v, t, scale, fileSize) {
+    if (!t.stts || !t.stsz || !t.stsc || (!t.co64 && !t.stco)) {
+      throw new Error('Its frame tables are incomplete');
+    }
+    const whole = (/** @type {string} */ name) =>
+      t[name] && t[name].from + 8 <= t[name].to ? v.getUint32(t[name].from + 4) : 0;
     const fixed = whole('stsz'),
-      n = t.stsz ? v.getUint32(t.stsz.from + 8) : 0;
+      n = t.stsz.from + 12 <= t.stsz.to ? v.getUint32(t.stsz.from + 8) : 0;
     /** @type {Sample[]} */
     const out = [];
     let time = 0;
-    for (let i = 0, a = t.stts.from + 8; i < whole('stts'); i++, a += 8) {
+    const sttsCount = whole('stts');
+    for (let i = 0, a = t.stts.from + 8; i < sttsCount && a + 8 <= t.stts.to; i++, a += 8) {
       const many = v.getUint32(a),
         step = v.getUint32(a + 4);
+      const dur = step / scale;
       for (let k = 0; k < many && out.length < n; k++) {
-        const size = fixed || v.getUint32(t.stsz.from + 12 + out.length * 4);
-        out.push({ at: 0, size, dts: time / scale, time: time / scale, key: !t.stss });
+        let size = fixed;
+        if (!size) {
+          const szAt = t.stsz.from + 12 + out.length * 4;
+          if (szAt + 4 > t.stsz.to) break;
+          size = v.getUint32(szAt);
+        }
+        out.push({ at: 0, size, dts: time / scale, time: time / scale, dur, key: !t.stss });
         time += step;
       }
     }
-    for (let i = 0, k = 0, a = t.ctts ? t.ctts.from + 8 : 0; i < whole('ctts'); i++, a += 8) {
-      const many = v.getUint32(a),
-        late = v.getInt32(a + 4);
-      for (let q = 0; q < many && k < out.length; q++) out[k++].time += late / scale;
+    if (t.ctts && t.ctts.from + 8 <= t.ctts.to) {
+      const cttsVer = v.getUint8(t.ctts.from);
+      const cttsCount = whole('ctts');
+      for (let i = 0, k = 0, a = t.ctts.from + 8; i < cttsCount && a + 8 <= t.ctts.to; i++, a += 8) {
+        const many = v.getUint32(a),
+          late = cttsVer === 0 ? v.getUint32(a + 4) : v.getInt32(a + 4);
+        for (let q = 0; q < many && k < out.length; q++) out[k++].time += late / scale;
+      }
     }
-    for (let i = 0; i < whole('stss'); i++) {
-      const s = out[v.getUint32(t.stss.from + 8 + i * 4) - 1];
-      if (s) s.key = true;
+    if (t.stss && t.stss.from + 8 <= t.stss.to) {
+      const stssCount = whole('stss');
+      for (let i = 0; i < stssCount; i++) {
+        const p = t.stss.from + 8 + i * 4;
+        if (p + 4 > t.stss.to) break;
+        const s = out[v.getUint32(p) - 1];
+        if (s) s.key = true;
+      }
     }
     const long = !!t.co64,
       place = long ? t.co64 : t.stco,
       runs = whole('stsc');
-    const chunks = v.getUint32(place.from + 4);
+    const chunks = place.from + 8 <= place.to ? v.getUint32(place.from + 4) : 0;
+    const entrySize = long ? 8 : 4;
     let k = 0,
       run = 0;
-    for (let c = 1; c <= chunks; c++) {
-      while (run + 1 < runs && v.getUint32(t.stsc.from + 8 + (run + 1) * 12) <= c) run++;
-      const each = v.getUint32(t.stsc.from + 8 + run * 12 + 4),
-        at = place.from + 8 + (c - 1) * (long ? 8 : 4);
+    for (let c = 1; c <= chunks && k < out.length; c++) {
+      while (
+        run + 1 < runs &&
+        t.stsc.from + 8 + (run + 1) * 12 + 4 <= t.stsc.to &&
+        v.getUint32(t.stsc.from + 8 + (run + 1) * 12) <= c
+      ) {
+        run++;
+      }
+      const stscOff = t.stsc.from + 8 + run * 12;
+      if (stscOff + 8 > t.stsc.to) break;
+      const each = v.getUint32(stscOff + 4),
+        at = place.from + 8 + (c - 1) * entrySize;
+      if (at + entrySize > place.to) break;
       let from = long ? v.getUint32(at) * 4294967296 + v.getUint32(at + 4) : v.getUint32(at);
       for (let q = 0; q < each && k < out.length; q++) {
         out[k].at = from;
         from += out[k++].size;
       }
     }
-    return out;
+    // Truncated / broken end: stop at the first frame whose bytes are missing past fileSize.
+    let valid = k;
+    let truncated = valid < out.length;
+    for (let i = 0; i < valid; i++) {
+      const s = out[i];
+      if (s.size <= 0 || s.at < 0 || s.at + s.size > fileSize) {
+        valid = i;
+        truncated = true;
+        break;
+      }
+    }
+    if (valid < out.length) out.length = valid;
+    if (out.length && !out.some(s => s.key)) out[0].key = true;
+    return { samples: out, truncated };
   }
   /** how far round a phone held it, in quarter turns, from the track's matrix
-   * @param {DataView} v @param {{ from: number }} tkhd */
+   * @param {DataView} v @param {{ from: number, to: number } | undefined} tkhd */
   function turnOf(v, tkhd) {
-    const at = tkhd.from + (v.getUint8(tkhd.from) === 1 ? 52 : 40),
-      a = v.getInt32(at),
+    if (!tkhd || tkhd.from >= tkhd.to) return 0;
+    const at = tkhd.from + (v.getUint8(tkhd.from) === 1 ? 52 : 40);
+    if (at + 8 > tkhd.to) return 0;
+    const a = v.getInt32(at),
       b = v.getInt32(at + 4);
+    if (a === 0 && b === 0) return 0;
     return ((Math.round(Math.atan2(b, a) / (Math.PI / 2)) % 4) + 4) % 4;
   }
 
@@ -179,31 +233,39 @@
     let film = null;
     let sound = false;
     const [moov] = boxes(v, 0, v.byteLength);
+    if (!moov) throw new Error('It is not an MP4 or a QuickTime film');
     for (const x of boxes(v, moov.from, moov.to)) {
       if (x.name === 'mvex') throw new Error('It is written in pieces, which are read by the browser');
       if (x.name !== 'trak') continue;
       const t = under(v, x.from, x.to);
       if (!t.hdlr || !t.mdhd || !t.stsd) continue;
-      const kind = String.fromCharCode(...new Uint8Array(v.buffer, t.hdlr.from + 8, 4));
+      if (t.hdlr.from + 12 > t.hdlr.to) continue;
+      const kind = String.fromCharCode(...new Uint8Array(v.buffer, v.byteOffset + t.hdlr.from + 8, 4));
       if (kind === 'soun') sound = true;
       if (kind !== 'vide' || film) continue;
-      const scale = v.getUint32(t.mdhd.from + (v.getUint8(t.mdhd.from) === 1 ? 20 : 12)) || 1;
-      const samples = samplesOf(v, t, scale);
+      const scaleOff = t.mdhd.from + (v.getUint8(t.mdhd.from) === 1 ? 20 : 12);
+      const scale = scaleOff + 4 <= t.mdhd.to ? v.getUint32(scaleOff) || 1 : 1;
+      const { samples, truncated } = samplesOf(v, t, scale, file.size);
       if (!samples.length) continue;
       // (the first frame shown is at nought, whatever the reordering of B frames or an edit list put before it)
       let first = Infinity,
-        last = 0;
-      for (const s of samples) first = Math.min(first, s.time);
+        last = 0,
+        lastEnd = 0;
+      for (const s of samples) if (s.time < first) first = s.time;
       for (const s of samples) {
         s.time -= first;
-        last = Math.max(last, s.time);
+        if (s.time > last) last = s.time;
+        const end = s.time + (s.dur > 0 ? s.dur : 0);
+        if (end > lastEnd) lastEnd = end;
       }
-      const step = samples.length > 1 ? last / (samples.length - 1) : 1 / 30;
+      const fallbackStep = samples.length > 1 ? last / (samples.length - 1) : 1 / 30;
+      const secs = Math.max(1 / 120, lastEnd > last ? lastEnd : last + fallbackStep);
       film = {
         ...codecOf(v, t.stsd.from, t.stsd.to),
         turn: turnOf(v, t.tkhd),
-        secs: last + step,
+        secs,
         sound,
+        truncated,
         samples,
       };
     }
@@ -211,5 +273,5 @@
     film.sound = sound;
     return film;
   }
-  window.S88Mp4 = { read };
-})();
+  root.S88Mp4 = { read };
+})(/** @type {any} */ (typeof window !== 'undefined' ? window : globalThis));

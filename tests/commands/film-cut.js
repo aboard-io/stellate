@@ -69,9 +69,15 @@ module.exports = (H, assert) => {
       near(a.len, 6, 'the first is as long as the cut');
       near(b.at, 6, 'the second begins there');
       near(b.skip, (6 * 60) / song().bpm, 'its film goes on from there');
-      // the movement went from 20 to 80 in 16 beats, and still does
-      near(b.keys[0].at, -6, 'its movement began before it did');
-      near(b.keys[1].at, 10, 'and ends where it ended');
+      // the movement went from 20 to 80 in 16 beats, and still does, with every key inside its own clip
+      near(a.keys[0].at, 0, 'first half begins at 0');
+      near(a.keys[0].x, 20, 'first half starts at 20');
+      near(a.keys[1].at, 6, 'first half ends at its own length');
+      near(a.keys[1].x, 42.5, 'exact pose at the cut');
+      near(b.keys[0].at, 0, 'second half begins at 0');
+      near(b.keys[0].x, 42.5, 'second half continues from the cut');
+      near(b.keys[1].at, 10, 'second half ends at its own length');
+      near(b.keys[1].x, 80, 'and reaches 80');
     });
     assert.strictEqual(C.when('film.split', { i: 0, id, at: 9 }), false, 'the line has to be inside it');
   });
@@ -163,6 +169,192 @@ module.exports = (H, assert) => {
     );
     one('film.fx', { i: 0, id, slot: 0, type: 'OFF' }, ([o]) => assert.strictEqual(o.fx.length, 0));
     assert.strictEqual(C.when('film.fx', { i: 0, id, slot: 0, type: 'NO SUCH' }), false);
+  });
+
+  test('fuzz: random orders, wild numbers, undo/redo byte-exact, invariants & save/open', async () => {
+    await fresh(
+      { ...clip, at: 0, len: 4, layer: 1 },
+      { ...clip, at: 5, len: 5, layer: 1 },
+      { ...clip, at: 0, len: 8, layer: 2 }
+    );
+    const A = window.S88App.film;
+    const LEAST = A.LEAST || 1 / 16;
+    let seed = 0x5eed1234;
+    const rand = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const pick = arr => arr[Math.floor(rand() * arr.length)];
+    const wildFinite = () => {
+      const r = rand();
+      if (r < 0.1) return -0;
+      if (r < 0.22) return (rand() - 0.5) * 1e6;
+      if (r < 0.38) return -rand() * 20;
+      if (r < 0.5) return rand() * 1e-4;
+      return Math.round(rand() * 20 * 16) / 16;
+    };
+    const wildNested = () => {
+      const r = rand();
+      if (r < 0.12) return NaN;
+      if (r < 0.22) return Infinity;
+      if (r < 0.32) return -Infinity;
+      return wildFinite();
+    };
+    // Direct refusal of non-finite top-level numbers via C.when (without tripping C.checkArgs error log).
+    const firstId = things()[0].id;
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      assert.strictEqual(C.when('film.trim', { i: 0, id: firstId, edge: 'IN', to: bad }), false);
+      assert.strictEqual(C.when('film.split', { i: 0, id: firstId, at: bad }), false);
+      assert.strictEqual(C.when('film.place', { i: 0, id: firstId, at: bad }), false);
+      assert.strictEqual(C.when('film.place', { i: 0, id: firstId, len: bad }), false);
+      assert.strictEqual(C.when('film.rate', { i: 0, id: firstId, rate: bad }), false);
+      assert.strictEqual(C.when('film.rate', { i: 0, id: firstId, fit: bad }), false);
+      assert.strictEqual(C.when('film.source', { i: 0, id: firstId, from: bad }), false);
+      assert.strictEqual(C.when('film.source', { i: 0, id: firstId, to: bad }), false);
+      assert.strictEqual(C.when('film.source', { i: 0, id: firstId, slip: bad }), false);
+      assert.strictEqual(C.when('film.key', { i: 0, id: firstId, at: bad }), false);
+    }
+    const checkFinite = (val, path) => {
+      if (typeof val === 'number') {
+        assert(Number.isFinite(val), 'non-finite number at ' + path + ': ' + val);
+      } else if (Array.isArray(val)) {
+        for (let i = 0; i < val.length; i++) checkFinite(val[i], path + '[' + i + ']');
+      } else if (val && typeof val === 'object') {
+        for (const [k, v] of Object.entries(val)) checkFinite(v, path + '.' + k);
+      }
+    };
+    const assertInvariants = stepLabel => {
+      const s = song();
+      const sc = s.film.scenes[0];
+      const all = Math.max(1, sc.bars || 4) * 4;
+      const list = sc.objects || [];
+      checkFinite(sc, stepLabel);
+      // Group by track (layer 0..3) and verify bounds, non-overlap, and keys inside clip.
+      const byLayer = [[], [], [], []];
+      for (const o of list) {
+        assert(Number.isInteger(o.layer) && o.layer >= 0 && o.layer < 4, stepLabel + ': bad layer ' + o.layer);
+        const w = A.span(o, all);
+        assert(w.at >= -1e-6, stepLabel + ': clip before 0: ' + w.at);
+        assert(w.end <= all + 1e-6, stepLabel + ': clip past scene end: ' + w.end + ' > ' + all);
+        assert(w.len >= LEAST - 1e-6, stepLabel + ': clip shorter than LEAST: ' + w.len);
+        if (o.len > 0) assert(o.at + o.len <= all + 1e-6, stepLabel + ': raw len outside scene');
+        if (o.keys) {
+          assert(o.keys.length <= 128, stepLabel + ': too many keys');
+          for (let i = 0; i < o.keys.length; i++) {
+            const k = o.keys[i];
+            assert(k.at >= -1e-6 && k.at <= w.len + 1e-6, stepLabel + ': key outside clip: ' + k.at + ' not in [0,' + w.len + ']');
+            if (i > 0) assert(k.at >= o.keys[i - 1].at - 1e-6, stepLabel + ': keys unsorted');
+          }
+        }
+        byLayer[o.layer].push(w);
+      }
+      for (let l = 0; l < 4; l++) {
+        byLayer[l].sort((a, b) => a.at - b.at);
+        for (let i = 1; i < byLayer[l].length; i++) {
+          assert(
+            byLayer[l][i - 1].end <= byLayer[l][i].at + 1e-6,
+            stepLabel + ': overlap on layer ' + l + ': ' + byLayer[l][i - 1].end + ' > ' + byLayer[l][i].at
+          );
+        }
+      }
+    };
+
+    const cmds = ['film.trim', 'film.split', 'film.place', 'film.ripple', 'film.rate', 'film.source', 'film.key', 'film.grade', 'film.fx', 'film.set'];
+    let succeeded = 0;
+    for (let step = 0; step < 400; step++) {
+      const list = things();
+      if (list.length === 0) {
+        // Re-seed one clip if ripple removed them all
+        C.exec('film.put', { i: 0, thing: { ...clip, at: 0, len: 8, layer: 1 } });
+      }
+      const cur = things();
+      const target = pick(cur);
+      const id = target.id;
+      const cmd = pick(cmds);
+      let args = { i: 0, id };
+      if (cmd === 'film.trim') {
+        args = { i: 0, id, edge: pick(['IN', 'OUT', 'BAD']), to: wildFinite(), snap: rand() < 0.4 ? wildFinite() : undefined, ripple: rand() < 0.4 };
+      } else if (cmd === 'film.split') {
+        const all = Math.max(1, song().film.scenes[0].bars || 4) * 4;
+        const w = A.span(target, all);
+        const at = rand() < 0.65 ? w.at + (0.2 + rand() * 0.6) * w.len : wildFinite();
+        args = { i: 0, id, at, snap: rand() < 0.3 ? pick([0, 0.25, 1, -1]) : undefined };
+      } else if (cmd === 'film.place') {
+        args = {
+          i: 0,
+          id,
+          at: rand() < 0.7 ? wildFinite() : undefined,
+          layer: rand() < 0.5 ? pick([-1, 0, 1, 2, 3, 4]) : undefined,
+          len: rand() < 0.5 ? wildFinite() : undefined,
+          snap: rand() < 0.3 ? pick([0, 0.5, 1, -2]) : undefined,
+        };
+      } else if (cmd === 'film.ripple') {
+        args = { i: 0, id, gap: rand() < 0.65 };
+      } else if (cmd === 'film.rate') {
+        args = {
+          i: 0,
+          id,
+          rate: rand() < 0.6 ? wildFinite() : undefined,
+          rev: rand() < 0.5 ? rand() < 0.5 : undefined,
+          loop: rand() < 0.5 ? pick(['LOOP', 'PING', 'HOLD', 'ONCE', 'BOGUS']) : undefined,
+          fit: rand() < 0.5 ? wildFinite() : undefined,
+        };
+      } else if (cmd === 'film.source') {
+        args = {
+          i: 0,
+          id,
+          from: rand() < 0.6 ? wildFinite() : undefined,
+          to: rand() < 0.6 ? wildFinite() : undefined,
+          slip: rand() < 0.5 ? wildFinite() : undefined,
+        };
+      } else if (cmd === 'film.key') {
+        const all = Math.max(1, song().film.scenes[0].bars || 4) * 4;
+        const w = A.span(target, all);
+        args = {
+          i: 0,
+          id,
+          at: rand() < 0.65 ? rand() * w.len : wildFinite(),
+          pose: rand() < 0.7 ? { x: wildNested(), opacity: wildNested() } : undefined,
+          ease: rand() < 0.4 ? pick(['LINEAR', 'SMOOTH', 'BOUNCE', 'NOPE']) : undefined,
+          off: rand() < 0.25,
+        };
+      } else if (cmd === 'film.grade') {
+        args = { i: 0, id, set: rand() < 0.8 ? { warm: wildNested(), fade: wildNested() } : undefined };
+      } else if (cmd === 'film.fx') {
+        args = {
+          i: 0,
+          id,
+          slot: pick([-1, 0, 1, 2, 3, 4]),
+          type: rand() < 0.6 ? pick(['JPEG', 'TABLES', 'TAPE', 'OFF', 'UNKNOWN']) : undefined,
+          set: rand() < 0.6 ? { amount: wildNested(), seed: wildNested(), drive: pick(['HELD', 'BEAT', 'BAD']) } : undefined,
+        };
+      } else if (cmd === 'film.set') {
+        args = { i: 0, set: { bars: pick([1, 2, 4, 8, 99, 0]) } };
+      }
+
+      const before = JSON.stringify(M.song);
+      const res = C.exec(cmd, args);
+      const after = JSON.stringify(M.song);
+      if (res !== false && after !== before) {
+        succeeded++;
+        assertInvariants('step ' + step + ' ' + cmd);
+        Doc.undo();
+        assert.strictEqual(JSON.stringify(M.song), before, 'undo mismatch after ' + cmd + ' at step ' + step);
+        Doc.redo();
+        assert.strictEqual(JSON.stringify(M.song), after, 'redo mismatch after ' + cmd + ' at step ' + step);
+      } else {
+        assert.strictEqual(after, before, 'refused/noop command must not mutate song: ' + cmd);
+      }
+    }
+    assert(succeeded >= 80, 'fuzzer should execute many valid mutations, got ' + succeeded);
+
+    // Saved song opens identically (JSON + migrate + Doc.load, and SPL write/plain).
+    const saved = JSON.stringify(M.song);
+    const parsed = JSON.parse(saved);
+    const migrated = window.S88Song && window.S88Song.migrate ? window.S88Song.migrate(parsed) : parsed;
+    Doc.load(migrated);
+    assert.strictEqual(JSON.stringify(M.song), saved, 'saved song must open to the exact same bytes');
+    assertInvariants('after reload');
   });
   return T;
 };

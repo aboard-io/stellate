@@ -964,9 +964,212 @@ int main(int, char** argv) {
   assert.equal(wtReplies[3].dropped, false);
   const exp13 = wipes.make('table-swap', null, 11).frame(fA, fB, 0.8);
   assert.ok(bytesEqual(new Uint8ClampedArray(wtReplies[3].data), exp13.data));
+
+  // Multi-key isolation: frames for distinct keys must not supersede each other.
+  replies.length = 0;
+  handler.enqueue({
+    id: 20, key: 'clipA', name: 'head-switch', seed: 3, t: 1,
+    a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+  });
+  handler.enqueue({
+    id: 21, key: 'clipB', name: 'head-switch', seed: 3, t: 1,
+    a: { data: fB.data.slice().buffer, w: fB.w, h: fB.h },
+  });
+  handler.flush();
+  assert.deepEqual(replies.map(r => [r.id, r.dropped]), [[20, false], [21, false]]);
+}
+
+// ---------------------------------------------------------------------------
+// 11. WASM (ui/video-glitch.wasm) vs JS bit-for-bit parity for ALL 16 effects & 10 wipes
+// ---------------------------------------------------------------------------
+{
+  const wasmBytes = fs.readFileSync(new URL('../ui/video-glitch.wasm', import.meta.url));
+  const { instance } = await WebAssembly.instantiate(wasmBytes, {
+    env: { emscripten_notify_memory_growth() {} },
+  });
+  const wasmExp = /** @type {any} */ (instance.exports);
+  if (typeof wasmExp._initialize === 'function') wasmExp._initialize();
+
+  const wP = 96;
+  const hP = 64;
+  const seqA = Array.from({ length: 6 }, (_, i) => drawPortrait(wP, hP, i));
+  const seqB = Array.from({ length: 6 }, (_, i) => drawCity(wP, hP, i));
+
+  for (const spec of effects.SPECS) {
+    jpeg.useWasm(null);
+    motion.useWasm(null);
+    assert.equal(jpeg.hasWasm(), false);
+    assert.equal(motion.hasWasm(), false);
+    const jsInst = effects.make(spec.id, null, 321);
+    let jsOut;
+    for (let f = 0; f < 6; f++) jsOut = jsInst.frame(seqA[f], f, 1);
+    const jsSnap = new Uint8ClampedArray(jsOut.data);
+
+    jpeg.useWasm(wasmExp);
+    motion.useWasm(wasmExp);
+    assert.equal(jpeg.hasWasm(), true);
+    assert.equal(motion.hasWasm(), true);
+    const wasmInst = effects.make(spec.id, null, 321);
+    let wasmOut;
+    for (let f = 0; f < 6; f++) wasmOut = wasmInst.frame(seqA[f], f, 1);
+    assert.ok(
+      bytesEqual(jsSnap, wasmOut.data),
+      `WASM != JS byte mismatch for effect ${spec.id}`
+    );
+  }
+
+  for (const spec of wipes.SPECS) {
+    jpeg.useWasm(null);
+    motion.useWasm(null);
+    const jsInst = wipes.make(spec.id, null, 654);
+    let jsOut;
+    for (let s = 0; s < 5; s++) jsOut = jsInst.frame(seqA[s], seqB[s], (s + 1) / 6, 1);
+    const jsSnap = new Uint8ClampedArray(jsOut.data);
+
+    jpeg.useWasm(wasmExp);
+    motion.useWasm(wasmExp);
+    const wasmInst = wipes.make(spec.id, null, 654);
+    let wasmOut;
+    for (let s = 0; s < 5; s++) wasmOut = wasmInst.frame(seqA[s], seqB[s], (s + 1) / 6, 1);
+    assert.ok(
+      bytesEqual(jsSnap, wasmOut.data),
+      `WASM != JS byte mismatch for wipe ${spec.id}`
+    );
+  }
+  jpeg.useWasm(null);
+  motion.useWasm(null);
+}
+
+// ---------------------------------------------------------------------------
+// 12. S88VideoGlitch worker wiring: non-blocking playback, last-good-frame,
+//     exact export == direct JS, double export identical, single backend decision
+// ---------------------------------------------------------------------------
+{
+  const vm = await import('node:vm');
+  const wasmBytes = fs.readFileSync(new URL('../ui/video-glitch.wasm', import.meta.url));
+  const glSrc = fs.readFileSync(new URL('../ui/video-glitch.js', import.meta.url), 'utf8');
+
+  const makeMockCanvas = (w, h) => {
+    const data = new Uint8ClampedArray(w * h * 4);
+    const ctx = {
+      createImageData: (cw, ch) => ({ data: new Uint8ClampedArray(cw * ch * 4), width: cw, height: ch }),
+      putImageData: img => { data.set(img.data); },
+      getImageData: () => ({ data: data.slice(), width: w, height: h }),
+    };
+    return { width: w, height: h, _data: data, getContext: () => ctx };
+  };
+
+  const sandbox = {
+    window: null,
+    document: { createElement: () => makeMockCanvas(640, 360), currentScript: null },
+    S88GlitchJpeg: jpeg,
+    S88GlitchMotion: motion,
+    S88GlitchEffects: effects,
+    S88GlitchWipes: wipes,
+    S88GlitchWorker: worker,
+    WebAssembly,
+    Uint8Array,
+    Uint8ClampedArray,
+    Int16Array,
+    ArrayBuffer,
+    Map,
+    Set,
+    Promise,
+    Math,
+    JSON,
+    URL,
+    performance,
+    setTimeout,
+    clearTimeout,
+    dispatchEvent: () => {},
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(glSrc, sandbox);
+  const GL = sandbox.S88VideoGlitch;
+
+  // Backend is decided once on load().
+  assert.equal(GL.backend(), 'pending');
+  assert.equal(await GL.load(wasmBytes), true);
+  assert.equal(GL.backend(), 'wasm');
+  assert.equal(await GL.load(wasmBytes), true);
+  assert.equal(GL.backend(), 'wasm');
+
+  const workerPath = fileURLToPath(new URL('../ui/lib/glitch/worker.js', import.meta.url));
+  const wt = new Worker(workerPath);
+  GL.useWorker(wt);
+
+  const fSeq = Array.from({ length: 6 }, (_, i) => drawPortrait(640, 360, i));
+  const bSeq = Array.from({ length: 6 }, (_, i) => drawCity(640, 360, i));
+
+  // Playback mode: slow glitches return immediately (< 15 ms on main thread) without stalling.
+  for (const slowId of ['datamosh', 'lost-p-frames', 'vector-freeze']) {
+    const t0 = performance.now();
+    const c0 = GL.plug({
+      kind: 'effect', id: slowId, settings: null, seed: 7, key: 'play-' + slowId, step: 0,
+      exact: false, inputs: n => ({ a: fSeq[n % fSeq.length], t: n, drive: 1 }),
+    });
+    const dt = performance.now() - t0;
+    assert.ok(dt < 25, `${slowId} playback blocked main thread for ${dt.toFixed(1)} ms`);
+    assert.equal(c0, null, 'first playback frame returns null until worker replies');
+  }
+  // Wait briefly for worker to complete frame 0, then verify late frame 1 returns frame 0 (last good!).
+  await new Promise(ok => setTimeout(ok, 180));
+  const lastGood = GL.plug({
+    kind: 'effect', id: 'datamosh', settings: null, seed: 7, key: 'play-datamosh', step: 1,
+    exact: false, inputs: n => ({ a: fSeq[n % fSeq.length], t: n, drive: 1 }),
+  });
+  assert.ok(lastGood && lastGood._data, 'late playback frame must return last good frame');
+  assert.ok(bytesEqual(lastGood._data, fSeq[0].data), 'last good frame is frame 0 (I-frame)');
+
+  // Exact / Export mode: awaits every frame in worker, matches direct JS bit-exact,
+  // and exporting twice gives identical bytes.
+  const runExactExport = async (kind, id, seed) => {
+    const outFrames = [];
+    for (let step = 0; step < 4; step++) {
+      let canvasOut = null;
+      for (let tries = 0; tries < 20; tries++) {
+        const waits = [];
+        canvasOut = GL.plug({
+          kind, id, settings: null, seed, key: 'exp-' + id, step,
+          exact: true, wait: p => waits.push(p),
+          inputs: n =>
+            kind === 'wipe'
+              ? { a: fSeq[n], b: bSeq[n], t: (n + 1) / 5, drive: 1 }
+              : { a: fSeq[n], t: n, drive: 1 },
+        });
+        if (canvasOut) break;
+        assert.ok(waits.length > 0, 'exact mode must register a wait promise');
+        await Promise.all(waits);
+      }
+      assert.ok(canvasOut && canvasOut._data, `exact export failed for ${id} step ${step}`);
+      outFrames.push(canvasOut._data.slice());
+    }
+    return outFrames;
+  };
+
+  for (const [kind, id] of [['effect', 'datamosh'], ['effect', 'vector-freeze'], ['effect', 'lost-p-frames'], ['wipe', 'motion-theft']]) {
+    const exp1 = await runExactExport(kind, id, 19);
+    const exp2 = await runExactExport(kind, id, 19);
+    for (let s = 0; s < exp1.length; s++) {
+      assert.ok(bytesEqual(exp1[s], exp2[s]), `double export differed for ${id} step ${s}`);
+    }
+    // Verify against direct synchronous JS engine (bit-exact!).
+    jpeg.useWasm(null);
+    motion.useWasm(null);
+    const ref = kind === 'wipe' ? wipes.make(id, null, 19) : effects.make(id, null, 19);
+    for (let s = 0; s < exp1.length; s++) {
+      const direct = kind === 'wipe'
+        ? ref.frame(fSeq[s], bSeq[s], (s + 1) / 5, 1)
+        : ref.frame(fSeq[s], s, 1);
+      assert.ok(bytesEqual(exp1[s], direct.data), `worker exact export != direct JS for ${id} step ${s}`);
+    }
+  }
+
+  GL.terminate();
+  await wt.terminate();
 }
 
 console.log(
   'ALL GLITCH TESTS PASSED (JPEG, Motion, 16 Effects + Presets + 16 Taste Measures, ' +
-  '10 Wipes + Fast/Slow Parity, Worker, 500 Fuzz, C++ Parity).'
+  '10 Wipes + Fast/Slow Parity, Worker, 500 Fuzz, C++ Parity, WASM==JS Parity, S88VideoGlitch Worker).'
 );

@@ -83,7 +83,8 @@ try {
         if ((await frame(project, first + i + 0.42)) !== was[i]) bad.push(names[i]);
       for (let i = 0; i < names.length; i++) if (was.indexOf(was[i]) !== i) (window.S88VideoFx.has(names[i]) && !webgl ? untried : same).push(names[i]);
     }
-    // while it plays: the pictures are here already, thirty a second
+    // while it plays: the pictures are here already, thirty a second — worker never stalls main thread
+    const workerBefore = GL.workerStats ? GL.workerStats.sent : 0;
     for (const [names, project, first] of [
       [codecs, film1, 1],
       [effects, film2, 0],
@@ -100,12 +101,80 @@ try {
         ms[names[i]] = Math.round(l.sort((a, b) => a - b)[7] * 10) / 10;
       }
     }
-    return { untried, bad, same, ms, n: codecs.length + effects.length };
+    const workerSent = GL.workerStats ? GL.workerStats.sent - workerBefore : 0;
+
+    // Double-export determinism (with trails enabled + slow stateful glitches + wipes)
+    const trailProj = VE.normalizeProject({
+      master: { trails: 30, bloom: 20, vignette: 20, scan: false },
+      scenes: [
+        {
+          name: 'A',
+          bars: 2,
+          objects: [
+            clip('citydrive', {
+              fx: [{ type: 'datamosh', amount: 80, drive: 'HELD', seed: 5 }],
+            }),
+          ],
+        },
+        {
+          name: 'B',
+          bars: 2,
+          trans: { mode: 'motion-theft', beats: 2, seed: 9 },
+          objects: [
+            clip('splash', {
+              fx: [{ type: 'lost-p-frames', amount: 75, drive: 'HELD', seed: 7 }],
+            }),
+          ],
+        },
+      ],
+    });
+    const exportPass = async () => {
+      const hashes = [];
+      for (let k = 0; k < 10; k++) {
+        await VE.exactFrame(trailProj, { ...opts(1.7 + k / 30), reset: k === 0 }, canvas);
+        hashes.push(sum());
+      }
+      return hashes;
+    };
+    const exp1 = await exportPass();
+    const exp2 = await exportPass();
+    const doubleExportMatch = exp1.length === exp2.length && exp1.every((v, i) => v === exp2[i]);
+
+    // Cancelled midway via AbortSignal resolves cleanly and leaves engine healthy
+    const ac = new AbortController();
+    const cancelP = VE.exactFrame(trailProj, { ...opts(2.1), signal: ac.signal }, canvas);
+    ac.abort();
+    const cancelRes = await cancelP;
+    await VE.exactFrame(trailProj, { ...opts(1.7), reset: true }, canvas);
+    const afterCancelOk = sum() === exp1[0];
+
+    return {
+      untried,
+      bad,
+      same,
+      ms,
+      workerSent,
+      backend: GL.backend ? GL.backend() : 'unknown',
+      doubleExportMatch,
+      cancelRes,
+      afterCancelOk,
+      n: codecs.length + effects.length,
+    };
   });
   if (process.env.MS) console.log(r.ms);
   if (r.untried.length) console.log('No WebGL2 here, so these were not tried: ' + r.untried.join(', '));
   assert.deepEqual(r.bad, [], 'these are not the same twice');
   assert.deepEqual(r.same, [], 'no two are alike');
+  assert.ok(r.workerSent > 0, 'library glitches must run via worker during playback');
+  assert.equal(r.backend, 'wasm', 'single backend decided once');
+  assert.equal(r.doubleExportMatch, true, 'exporting the same film twice must give the same bytes');
+  assert.equal(r.cancelRes, null, 'cancelled exactFrame returns null cleanly');
+  assert.equal(r.afterCancelOk, true, 'engine recovers identically after cancellation');
+  for (const slow of ['motion-theft', 'vector-freeze', 'datamosh', 'lost-p-frames']) {
+    if (r.ms[slow] != null) {
+      assert.ok(r.ms[slow] < 24, `${slow} main-thread playback frame too slow: ${r.ms[slow]} ms`);
+    }
+  }
   assert.ok(r.n >= 40, r.n + ' glitches');
   assert.deepEqual(errors, []);
   console.log('PASS film-frames, ' + r.n + ' glitches');
