@@ -2682,7 +2682,7 @@ function packAdd(out, t, ins, first, light) {
 /** @param {BandGenre} g */
 const packStyle = g => B.styleOf(g) || '';
 /** @param {BandSong} out @param {number} m */
-const packMember = (out, m) => { const t = ((out.band && out.band.members) || [])[m]; return t != null && t >= 0 && out.tracks[t] ? t : -1; };
+const packMember = (out, m) => { const t = ((out.band && out.band.members) || [])[m], tr = t != null && t >= 0 ? out.tracks[t] : null; return !tr ? -1 : (tr.playsInto ?? -1) >= 0 ? /** @type {number} */ (tr.playsInto) : t; }; // (parts that share an instrument sound through it: its strip, not theirs)
 /** @param {BandSong} out @param {number} t */
 const packSound = (out, t) => (out.tracks[t] && out.tracks[t].sound) || '';
 /** @param {BandSong} out */
@@ -2793,7 +2793,7 @@ function mixMotion(out, g) {
   const pct = (/** @type {number} */ v) => Math.round(v * 1.27);
   out.tracks.forEach((tr, t) => {
     const original = tr.band?.layer?.of ?? t, m = out.band.members.indexOf(original);
-    const spec = g.motion?.find(x => x.m === m);
+    const spec = g.motion?.find(x => x.m === m || packMember(out, x.m) === original);
     if (spec) {
       const i = tr.inserts.findIndex(x => x.band === 'motion' && x.type === spec.type);
       if (i >= 0) {
@@ -2855,7 +2855,7 @@ B.smartMixOpts = name => {
 };
 // a sound's own trim in its role (tools/band_trims.js measures them; B.useTrims replaces them, {} for none)
 // BEGIN TRIMS (tools/band_trims.js: dB per sound, KIT <name> a kit; measured over 200 genres)
-B.SOUND_TRIMS = {"Acid bass":-1.3, "Crushed arp pluck":-5.6, "Boom sub bass":1.1, "Accordion, sampled":-4.7, "Bowed metal, sampled":-8, "Brass section, sampled":-6.2, "Soprano quartet, sung":2.1, "Clarinet, sampled":-6.5, "Clav, sampled":-6.3, "Clean guitar, sampled":-2.8, "Low cello, sampled":-3.9, "Crunch guitar, sampled":-7.5, "Driven guitar, sampled":-6.6, "Fat saw bass":2.3, "FM bass":0.9, "FM piano, sampled":-4.8, "Drawbar and pipe organ":-1.5, "Fuzz guitar, sampled":-5.6, "Gospel organ, sampled":-5.7, "Harmonium, sampled":-6, "Chorus pad":2, "KIT Boom kit":2, "KIT Club kit":1.3, "KIT Brush kit, sampled":2.9, "KIT Electro kit":1, "KIT Jazz kit, sampled":2.7, "KIT Twelve-bit kit, sampled":1.3, "KIT Lo-fi kit, sampled":2.9, "KIT Orchestral kit, sampled":2.9, "KIT Hand drum kit, sampled":3.2, "KIT Power kit, sampled":1.1, "KIT Room kit, sampled":1.8, "KIT Standard kit, sampled":1.2, "Gliding lead guitar":-3, "Ladder bass":-1.3, "Nylon guitar, sampled":-4.8, "Picked bass, sampled":2.5, "Poly brass":-3.1, "Poly synth":-4.9, "Rock organ, sampled":-1.8, "Saw lead":-3.4, "Slap bass, sampled":-3.3, "Soft saw pad":-1, "Square bass":1.9, "Steel guitar, sampled":-6.9, "String machine":-1.7, "String section, sampled":-5.7, "Sync lead":1.9, "Synth bass, sampled":-0.9, "Tenor sax, sampled":-5.1, "Tine piano, FM":-2.6, "Trumpet, sampled":-5.3, "Tuba, sampled":2.8, "Tubular bells, sampled":-2.3, "Upright bass, sampled":1.9, "Vibraphone, FM":-3.5, "Lead singer, sung":-1};
+B.SOUND_TRIMS = {"Accordion, model":-2, "Acid bass":3, "Alto sax, model":-1.3, "Bass choir, sung":3.7, "Boom sub bass":3.5, "Bowed metal, sampled":-8, "Brass section, model":-2.3, "Cello, model":-2.2, "Chorus pad":4.1, "Clav, model":-2, "Combo organ, synth":1.9, "Crunch guitar, sampled":-7.2, "Double bass, model":-1, "Driven guitar, sampled":-4.1, "Electric guitar, model":-4.7, "FM piano, sampled":-2.2, "Fat saw bass":6.1, "Finger bass, model":-4.4, "Flute, model":1.2, "French horn, model":1.4, "Fuzz guitar, sampled":-3.4, "Glass pad":4.1, "Gliding lead guitar":-4.5, "Grand piano, model":-1.4, "Guitar wall":-3, "Hand drum kit, sampled":4.8, "Harmonium, model":2.4, "Harp, model":-1.8, "KIT Acoustic kit, sampled":1.7, "KIT Boom kit, sampled":2.2, "KIT Brush kit, sampled":6.3, "KIT Club kit":-1.4, "KIT Electro kit":2.8, "KIT Hand drum kit, sampled":4.8, "KIT Jazz kit, sampled":2.6, "KIT Orchestral kit, sampled":2.7, "KIT Power kit, sampled":2.6, "KIT Rhythm box kit":2.1, "KIT Room kit, sampled":1.7, "KIT Standard kit, sampled":1.1, "Ladder bass":2.3, "Lute, synth":-3.5, "Muted trumpet, model":2.3, "Nylon guitar, model":-5.2, "Orchestral kit, sampled":5.8, "Picked bass, model":-1.6, "Pipe organ, model":1.6, "Poly brass":-3.2, "Poly synth":-1.3, "Rave chord stab":-8, "Saw lead":-3.8, "Sitar, model":7.6, "Slap bass, sampled":-1.7, "Soft saw pad":1.6, "Soprano quartet, sung":-1.2, "Square bass":6.2, "String machine":6.8, "String section, sampled":-4, "Sub bass":5.6, "Swelling string drone":-1.6, "Sync lead":-3.3, "Synth bass, sampled":4.1, "Synth pluck":-6.5, "Tanpura, synth":-2.2, "Tenor sax, model":-5.5, "Trombone, model":1, "Trumpet, model":2, "Tuba, model":-2, "Tubular bells, model":-2.4, "Twelve-string, model":-2.8, "Upright bass, model":-2.4, "Violin, model":-1.1};
 // END TRIMS
 let trimsNow = /** @type {Record<string, number> | null} */ (null);
 B.useTrims = t => { trimsNow = t; };
