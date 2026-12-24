@@ -9,6 +9,7 @@ const h = (tag, at, ...kids) => { const e = document.createElement(tag); for (co
 const pic = (/** @type {string} */ d) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return /** @type {Node} */ (s.firstChild); };
 const UP = 'M12 19V5M5 12l7-7 7 7', CLOSE = 'M6 6l12 12M18 6L6 18', FIND = 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4', PLUS = 'M12 5v14M5 12h14', LESS = 'M5 12h14';
 const LAYERS = /** @type {const} */ ([['', 'Color by kind'], ['age', 'Age: new to old'], ['churn', 'Churn: few to many changes'], ['tests', 'Named by a test']]);
+const READ = 'M3 18L8 6l5 12M5 14h6M15 18l3-7 3 7M16 16h4';
 const TURN = 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4';
 /** the sign of each kind of thing, the same wherever it is: a window, a wave, a wrench, a tick, a page */
 const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' }), signs = new Map();
@@ -35,8 +36,10 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type 
   return { close() { gone = true; places.set(n.id, el.scrollTop); sized.disconnect(); } };
 }
 
+let reads = /** @type {any} */ (null);
 const map = W.map = W.S88Atlas.create($('#map'), { source, icon, foot: () => phone.matches ? 0 : 64, address: true, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' }, code: { keyword: '#7b2cbf', string: '#0b6b3a', comment: '#6e6d66', number: '#a33d00', name: '#1846c7' },
-  traits: (/** @type {any} */ n) => n.more & 2 ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, moved: () => { paintBar(); paintKey(); } });
+  traits: (/** @type {any} */ n) => n.more & 2 ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
+/** the same map as words: a tree, or one thing at a time, at any size of type (docs/ZUI.md, 12) */ reads = W.S88AtlasAccess.mount(map.el, map);
 /** the kinds, as the key to the colors: pressing one lights it everywhere */
 function paintKey() { const k = $('#key'); if (!k || !map) return; const l = map.model.likes; k.replaceChildren(...l.map((/** @type {any} */ q) => h('button', { type: 'button', 'aria-pressed': String(map.model.set.like === q.id), title: `${q.name}, in ${q.n} products`, style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name))); }
 
@@ -54,6 +57,7 @@ function paintBar() {
     n.size ? h('span', { class: 'fact' }, W.S88AtlasScene.count(n.size) + ' lines' + (n.note ? ', ' + n.note : '')): null,
     inn ? null : h('select', { class: 'wide', 'aria-label': 'What the colors say', onchange: (/** @type {any} */ e) => { map.color(e.target.value); } }, LAYERS.map(([v, t]) => { const o = h('option', { value: v }, t); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })),
     inn ? null : h('button', { class: 'sq', 'data-k': 'turn', type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
+    inn ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
     h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': 'Find', title: 'Find (/)', onclick: () => find(true) }, pic(FIND)), inn ? null : zoomer(LESS, 'out', 1 / 1.6), inn ? null : zoomer(PLUS, 'in', 1.6)].filter(Boolean));
   if (had) { const e = bar.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
 }

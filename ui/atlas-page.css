@@ -39,7 +39,7 @@ button, input { font: inherit; color: inherit }
 .key svg { width: 18px; height: 18px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: var(--ink); stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round }
 .key [aria-pressed=true] { background: var(--ink); color: #fff }
 .ab [aria-pressed=true] { background: var(--rec) }
-body:has(.locked) .key { display: none }
+body:has(.locked) .key, body:has(#map[data-view=tree]) .key, body:has(#map[data-view=card]) .key, body:has(#map[data-view=tree]) .zoom, body:has(#map[data-view=card]) .zoom { display: none }
 /* a phone: the bar and the key are under the thumb, and the map has the rest */
 @media (max-width: 820px) { :root { --bar: 52px; --foot: env(safe-area-inset-bottom) }
   .ab { inset: auto 0 0; min-height: calc(var(--bar) + var(--foot)); padding: 0 4px var(--foot); gap: 0; border: 0; border-top: 1px solid var(--line) } .ab.finding { flex-wrap: wrap-reverse; padding-top: 8px } #map { inset: 0 0 calc(var(--bar) + 48px + var(--foot)) } body:has(.locked) #map { bottom: calc(var(--bar) + var(--foot)) }
