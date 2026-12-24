@@ -88,9 +88,9 @@ export interface LockTraits {
   zoom: 'none' | 'x' | 'both';
 }
 export type LockEvent =
-  | { type: 'press'; id: string } | { type: 'key'; key: 'Enter' | 'Escape' }
+  | { type: 'press'; id: string } | { type: 'key'; key: 'Enter'; id?: string } | { type: 'key'; key: 'Escape' }
   | { type: 'close' } | { type: 'arrived' }
-  /** factor: this gesture's scale so far, 1 at its start. cover: how much of the window the facing thing takes, 0..1 */
+  /** factor: this gesture's scale so far, 1 at its start. cover: how much of the window the facing thing takes, 0..1 (math.js, faced). edge: its own zoom was all the way out when the gesture began, and that is not asked again until the next */
   | { type: 'zoom'; factor: number; facing: string | null; cover: number; ended: boolean; edge?: boolean };
 
 // ------------------------------------------------------------------ what the core gives a renderer (docs/ZUI-MATH.md, 12)

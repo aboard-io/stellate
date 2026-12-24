@@ -6,7 +6,7 @@
 /** @typedef {import('./index').LockState} LockState */
 /** @typedef {import('./index').LockEvent} LockEvent */
 /** @typedef {import('./index').LockTraits} LockTraits */
-const LINE = { near: 0.45, away: 0.4, rest: 0.7, during: 0.92, out: 0.5, outOwn: 0.35 };
+const LINE = { near: 0.45, away: 0.4, rest: 0.8, during: 0.92, out: 0.6, outOwn: 0.45 };
 /** @param {{ traits: (id: string) => LockTraits | null }} o traits: what can lock; null for what cannot */
 function create(o) {
   /** @type {LockState} */ let state = 'free';
@@ -20,7 +20,7 @@ function create(o) {
     const was = state, whom = id;
     if (e.type === 'arrived') { if (state === 'locking') to('locked'); else if (state === 'leaving') { const n = next; next = null; if (n) { by = 'press'; to('locking', n); } else to('free'); } }
     else if (e.type === 'press' || e.type === 'key' && e.key === 'Enter') {
-      const want = e.type === 'press' ? e.id : id;
+      const want = e.type === 'press' ? e.id : e.id || id;
       if (want && o.traits(want)) { if (state === 'free' || state === 'approach') { by = 'press'; to('locking', want); } else if (want !== id) { if (state === 'leaving') next = want; else { next = want; to('leaving'); } } }
     }
     else if (e.type === 'close' || e.type === 'key') { next = null; if (state === 'locked' || state === 'pulling' || state === 'locking') to('leaving'); }

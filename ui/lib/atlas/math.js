@@ -66,6 +66,10 @@ const deep = (/** @type {View} */ v) => v.z > DEEP ? 1 : v.z < 1 / DEEP ? -1 : 0
 // ---- 8: what to draw, what to ask for
 /** past a line, which is nearer going back than coming @param {number} e @param {number} line @param {boolean} was */
 const past = (e, line, was) => e >= (was ? line * BACK : line);
+/** how large a thing looks: the side of the square with as much ground. Width alone would leave a tall thin thing far for ever @param {Rect} s */
+const extent = s => Math.sqrt(s.w * s.h);
+/** near enough for what is in it to be drawn: large enough, or most of the window whatever its shape @param {Rect} s @param {Size} win @param {boolean} was @param {number} [far] */
+const isNear = (s, win, was, far = FAR) => past(extent(s), far, was) || past(cover(s, win), 0.6, was) && Math.min(s.w, s.h) > far / 8;
 /** how open a thing is a moment later @param {number} q @param {boolean} near @param {number} dt */
 const opening = (q, near, dt) => near ? Math.min(1, q + dt / OPEN_MS) : Math.max(0, q - dt / OPEN_MS);
 const faceOf = (/** @type {number} */ q) => 1 - smooth(2 * q), underOf = (/** @type {number} */ q) => smooth(2 * q - 1);
@@ -75,18 +79,29 @@ const inSight = (s, win) => s.x < win.w && s.y < win.h && s.x + s.w > 0 && s.y +
 function cost(s, win) { const cx = win.w / 2, cy = win.h / 2, dx = Math.max(s.x - cx, 0, cx - s.x - s.w), dy = Math.max(s.y - cy, 0, cy - s.y - s.h); return Math.hypot(dx, dy) / Math.sqrt(Math.max(1, s.w * s.h)); }
 
 // ---- 9: where things go
-const step = (/** @type {number} */ w) => Math.pow(2, Math.round(2 * Math.log2(Math.max(w, 1))) / 2);
-/** an ordered treemap in strips. The order is the caller's, and stays @param {number[]} weights @param {Rect} box @returns {Rect[]} */
+/** a size as ground: damped, so that small things can be read beside large ones, and in steps of a half power of 2, so that an edit seldom moves anything @param {number} w */
+const step = w => Math.pow(2, Math.round(1.4 * Math.log2(Math.max(w, 1))) / 2);
+/** which of a few classes a step is in: the large come first, and in a class the caller's order stays @param {number} s */
+const classOf = s => Math.round(Math.log2(s) / 2);
+/** an ordered treemap in strips. The rectangles come in the caller's order @param {number[]} weights @param {Rect} box @returns {Rect[]} */
 function strips(weights, box) {
-  const n = weights.length, w = weights.map(step), sum = w.reduce((a, b) => a + b, 0), k = sum ? box.w * box.h / sum : 0, down = box.h > box.w, len = down ? box.h : box.w; /** @type {Rect[]} */ const out = [];
-  // (a strip is as long as the box's longer side)
-  const bad = (/** @type {number} */ i, /** @type {number} */ j) => { let a = 0; for (let q = i; q < j; ++q) a += w[q] * k; const t = a / len; let s = 0; for (let q = i; q < j; ++q) { const l = w[q] * k / t; s += Math.max(l / t, t / l); } return s / (j - i); };
-  let at = 0;
-  for (let i = 0; i < n;) { let j = i + 1; while (j < n && bad(i, j + 1) <= bad(i, j)) ++j; let a = 0; for (let q = i; q < j; ++q) a += w[q] * k; const t = a / len; let p = 0; for (; i < j; ++i) { const l = w[i] * k / t; out.push(down ? { x: box.x + at, y: box.y + p, w: t, h: l } : { x: box.x + p, y: box.y + at, w: l, h: t }); p += l; } at += t; }
+  const n = weights.length, g = weights.map(step), order = g.map((_, i) => i).sort((a, b) => classOf(g[b]) - classOf(g[a]) || a - b), w = order.map(i => g[i]), sum = w.reduce((a, b) => a + b, 0);
+  /** @type {Rect[]} */ const out = new Array(n); let done = 0, left = { x: box.x, y: box.y, w: box.w, h: box.h }, rest = sum;
+  // (a strip is laid along the shorter side of the ground that is left, as many things in it as keep them squarest)
+  while (done < n) {
+    const down = left.w >= left.h, len = down ? left.h : left.w, k = left.w * left.h / rest;
+    const bad = (/** @type {number} */ j) => { let a = 0; for (let q = done; q < j; ++q) a += w[q] * k; const t = a / len; let s = 0; for (let q = done; q < j; ++q) { const l = w[q] * k / t; s += Math.max(l / t, t / l); } return s / (j - done); };
+    let j = done + 1, was = bad(j); while (j < n) { const next = bad(j + 1); if (next > was) break; was = next; ++j; }
+    let a = 0; for (let q = done; q < j; ++q) a += w[q]; const t = j === n ? (down ? left.w : left.h) : a * k / len; let p = 0;
+    for (let q = done; q < j; ++q) { const l = w[q] / a * len; out[order[q]] = down ? { x: left.x, y: left.y + p, w: t, h: l } : { x: left.x + p, y: left.y, w: l, h: t }; p += l; }
+    left = down ? { x: left.x + t, y: left.y, w: left.w - t, h: left.h } : { x: left.x, y: left.y + t, w: left.w, h: left.h - t }; rest -= a; done = j;
+  }
   return out;
 }
+/** how much of the top of a thing is its heading's. The layout keeps it free and the drawing keeps to it @param {{ w: number, h: number }} r */
+const head = r => Math.min(0.12 * r.h, 0.06 * r.w);
 /** the ground inside a thing, under its heading @param {Rect} r @returns {Rect} */
-const ground = r => { const g = 0.006 * Math.min(r.w, r.h), head = Math.min(0.12 * r.h, 0.06 * r.w); return { x: r.x + g, y: r.y + head, w: r.w - 2 * g, h: r.h - head - g }; };
+const ground = r => { const g = 0.006 * Math.min(r.w, r.h), t = head(r); return { x: r.x + g, y: r.y + t, w: r.w - 2 * g, h: r.h - t - g }; };
 /** a thing with the gap round it @param {Rect} r @param {number} g @returns {Rect} */
 const inset = (r, g) => { const q = Math.min(g, r.w * 0.1, r.h * 0.1); return { x: r.x + q, y: r.y + q, w: r.w - 2 * q, h: r.h - 2 * q }; };
 /** how much a new layout moved what stayed: 0 not at all @param {Record<string, Rect>} a @param {Record<string, Rect>} b @param {Rect} box */
@@ -100,6 +115,8 @@ function between(R, L, p) {
 }
 /** how much of the window a thing takes, of what is in sight @param {Rect} s @param {Size} win */
 const cover = (s, win) => inSight(s, win) ? Math.max((Math.min(win.w, s.x + s.w) - Math.max(0, s.x)) / win.w, (Math.min(win.h, s.y + s.h) - Math.max(0, s.y)) / win.h) : 0;
+/** the cover that counts for locking by coming near: none for a thing that is thin in the window, such as a row right across it, which is read and not entered @param {Rect} s @param {Size} win */
+const faced = (s, win) => { if (!inSight(s, win)) return 0; const w = (Math.min(win.w, s.x + s.w) - Math.max(0, s.x)) / win.w, h = (Math.min(win.h, s.y + s.h) - Math.max(0, s.y)) / win.h; return Math.min(w, h) < 0.3 ? 0 : Math.max(w, h); };
 /** how much smaller a locked thing is while it is pulled @param {number} f the gesture's scale so far @param {number} line */
 const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - line));
 
@@ -107,7 +124,7 @@ const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - lin
 /** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
 function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
 
-const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, opening, faceOf, underOf, inSight, cost, step, strips, ground, inset, movedBy, between, cover, give, nextTo };
+const api = { FAR, BACK, clamp, smooth, toScreen, toWorld, place, zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent, isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, head, ground, inset, movedBy, between, cover, faced, give, nextTo };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 /** @type {any} */ (root).S88AtlasMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -65,12 +65,13 @@ and out again $o = o'\,r_w + r_{xy}$, $z = z'/r_w$. It is done when $z > 2^{30}$
 
 ## 8. What to draw and what to ask for
 
-A node $r$ is $e = r_w z$ wide on the screen. A thing that changes at a threshold $E$ changes in at $E$ and back at $0.86E$, so it cannot flicker at the line.
+A node is $w \times h$ on the screen, and looks as large as $e = \sqrt{wh}$. (Not its width: a tall thin thing would be far for ever.) A thing that changes at a threshold $E$ changes in at $E$ and back at $0.86E$, so it cannot flicker at the line.
 
-- Not in the window, or $e < 1$: nothing, and nothing under it.
-- $e < 160$: far. $e \ge 160$: near, and its children are drawn.
+- Not in the window, or $w < 1$: nothing, and nothing under it.
+- **Near** when $e \ge 160$, or when its cover ([10](#10-lock)) is 0.6 and its shorter side is over 20. Then its children are drawn. Else **far**.
 - **Opening** $q$ goes to 1 (near) or 0 (far) at $\pm dt/260$ ms. The face is $1 - \sigma(2q)$, what is under it $\sigma(2q-1)$, $\sigma(t)=t^2(3-2t)$ held to 0..1. One is gone before the other comes, so two names are never on each other.
 - A node that is near and whose chunk is not here is drawn far. It asks for the chunk.
+- The heading's band, $\min(0.12\,h, 0.06\,w)$ and 30 at most, is the ground the layout left for it, so a heading never lies on what is under it.
 
 **The order of asking**: $\text{cost} = d / \sqrt{\text{area on the screen}}$, $d$ from the middle of the window to the node, 0 inside it. The least first, six at a time.
 
@@ -78,10 +79,13 @@ A node $r$ is $e = r_w z$ wide on the screen. A thing that changes at a threshol
 
 ## 9. Where things go
 
-An ordered treemap (Shneiderman and Wattenberg's strips), in an order that has nothing to do with size, such as the name.
+A treemap whose places stay. In plain order of name a tiny thing beside a huge one is a sliver, and in plain order of size every edit
+moves things. So: a few classes of size, the largest first, and in a class the order of the names.
 
-- Weight: $\hat w = 2^{\operatorname{round}(2\log_2 \max(w,1))/2}$. A file has to grow by about a fifth before anything moves.
-- Fill a strip with items until the mean of $\max(w/h, h/w)$ over it would get worse with one more. Strips run across, and down when the ground is taller than wide.
+- **Ground**: $g = 2^{\operatorname{round}(1.4 \log_2 \max(w,1))/2}$. It is $w^{0.7}$, in steps. A file has to grow by about a quarter to a half before anything moves.
+- **Class**: $\operatorname{round}(\frac12\log_2 g)$, highest first.
+- **Strips** (squarified, Bruls and others): along the shorter side of the ground that is left goes a strip of things, one more for as long as the mean of $\max(w/h, h/w)$ over the strip
+  does not get worse. Then the same with the ground that is left. The last strip takes all of it.
 - The heading takes $\min(0.12\,r_h, 0.06\,r_w)$ of the top, and the gap between things is $0.006$ of the shorter side.
 
 **Moved** is measured: the mean of how far the middles of the things that stayed went, over the diagonal. An edit to one file must give under 0.01.
@@ -97,8 +101,8 @@ $$ f = \frac{c_L w_R - c_R w_L}{w_R - w_L} \qquad w(p) = w_R^{1-p}\,w_L^{\,p} \q
 
 Heights the same way, each axis alone. Where $|w_R - w_L| < 10^{-3} w_L$, $c$ goes straight. The camera goes to the view where $R$ has $L$'s middle and fits in it, by the same $p$.
 
-- **Cover** $= \max(\text{seen}_w / W, \text{seen}_h / H)$, of the part in sight.
-- **The give** of a pinch out by the factor $g < 1$: scale $1 - 0.12\,(1-g)/(1-g_u)$, held at 0.88, with $g_u$ the line (0.5, or 0.35).
+- **Cover** $= \max(\text{seen}_w / W, \text{seen}_h / H)$, of the part in sight. To lock by coming near it counts as 0 when the smaller of the two shares is under 0.3.
+- **The give** of a pinch out by the factor $g < 1$: scale $1 - 0.12\,(1-g)/(1-g_u)$, held at 0.88, with $g_u$ the line (0.6, or 0.45).
 - Locked, the scale is exactly 1 and the corner is on a whole unit.
 
 The states and what moves between them are in [Lock and unlock](ZUI.md#4-lock-and-unlock).

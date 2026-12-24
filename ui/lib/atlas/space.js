@@ -1,0 +1,75 @@
+// @ts-check
+// WHAT IS LOADED OF A SPACE, AND WHAT TO LOAD NEXT (docs/ZUI.md, 1). It asks a Source for chunks, six at a time, the nearest the middle first,
+// drops what was seen longest ago, and never holds up a frame: what is not here yet is simply not here yet. No page in it. GPL-3.0-or-later
+(function (root) {
+'use strict';
+/** @typedef {import('./index').Chunk} Chunk */
+/** @typedef {import('./index').Source} Source */
+/** a chunk with what drawing it needs: its nodes' children, and each node's place in the chunk
+ * @typedef {{ c: Chunk, kids: number[][], at: Map<string, number>, seen: number, up: string | null, n: number }} Held */
+const LINES = 2000;
+/** @param {Source} source @param {{ most?: number, once?: number, changed?: () => void, live?: (e: import('./index').LiveEvent) => void, tries?: number, wait?: (ms: number) => Promise<void> }} [o] */
+function create(source, o = {}) {
+  const most = o.most || 400, once = o.once || 6, tries = o.tries || 3, told = o.changed || (() => {}), wait = o.wait || (ms => new Promise(r => setTimeout(r, ms)));
+  /** @type {Map<string, Held>} */ const held = new Map();
+  /** which chunk a node that has a chunk of its own is drawn in @type {Map<string, string>} */ const inside = new Map();
+  /** @type {Map<string, { stop: AbortController, cost: number }>} */ const going = new Map();
+  /** what has failed, and until when it is left alone @type {Map<string, { n: number, until: number }>} */ const failed = new Map();
+  /** @type {Map<string, any>} */ const texts = new Map(); /** @type {Map<string, AbortController>} */ const reading = new Map();
+  /** @type {Map<string, number>} */ let want = new Map();
+  /** what changed at the source while it was held: drawn as it was until the new one is here @type {Set<string>} */ const stale = new Set();
+  let tick = 0, nodes = 0, shut = false;
+
+  /** @param {Chunk} c @param {string | null} up */
+  function hold(c, up) {
+    const kids = /** @type {number[][]} */ (c.ids.map(() => [])), at = new Map(); c.ids.forEach((id, i) => { at.set(id, i); if (c.up[i] >= 0) kids[c.up[i]].push(i); });
+    const old = held.get(c.id); if (old) nodes -= old.n; held.set(c.id, { c, kids, at, seen: tick, up: old ? old.up : up, n: c.ids.length }); nodes += c.ids.length;
+    c.ids.forEach((id, i) => { if (i && c.more[i] & 1) inside.set(id, c.id); });
+  }
+  /** @param {string} id */
+  function drop(id) { const h = held.get(id); if (!h) return; held.delete(id); nodes -= h.n; h.c.ids.forEach((q, i) => { if (i && h.c.more[i] & 1 && inside.get(q) === id) inside.delete(q); }); }
+  /** the least recently seen go first. What the eye is in, and the way up from it, was seen this frame and stays */
+  function trim() { if (held.size <= most) return; const l = [...held].filter(([id, h]) => h.seen < tick && id !== source.root).sort((a, b) => a[1].seen - b[1].seen); for (const [id] of l.slice(0, held.size - most)) drop(id); }
+  /** @param {string} id @param {number} cost */
+  async function load(id, cost) {
+    const stop = new AbortController(), job = { stop, cost }; going.set(id, job);
+    try { const c = await source.chunk(id, stop.signal); if (stop.signal.aborted || shut) return; if (c.id !== id) throw new Error(`asked for ${id}, got ${c.id}`); hold(c, inside.get(id) || null); stale.delete(id); failed.delete(id); trim(); told(); }
+    catch (e) { if (!stop.signal.aborted && !shut) { const n = (failed.get(id) || { n: 0 }).n + 1; failed.set(id, { n, until: tick + (n >= tries ? Infinity : 0) }); if (n < tries) wait(200 * 2 ** n).then(() => { if (!shut) told(); }); else told(); } }
+    finally { if (going.get(id) === job) going.delete(id); if (!shut) next(); }
+  }
+  /** start what is wanted most. What is no longer wanted is given up */
+  function next() {
+    for (const [id, j] of going) if (!want.has(id)) { j.stop.abort(); going.delete(id); }
+    if (going.size >= once) return;
+    const l = [...want].filter(([id]) => !going.has(id) && (failed.get(id)?.until !== Infinity)).sort((a, b) => a[1] - b[1]);
+    for (const [id, cost] of l) { if (going.size >= once) break; load(id, cost); }
+  }
+  const stop = source.watch ? source.watch(ids => { let any = false; for (const id of ids) { failed.delete(id); if (held.has(id)) { stale.add(id); any = true; } texts.delete(id); } if (any || ids.length) told(); }, e => { if (o.live) o.live(e); }) : () => {};
+  return {
+    /** a frame begins */ begin() { ++tick; want = new Map(); },
+    /** a chunk, if it is here; seen now, and asked for if it is not or has changed @param {string} id @param {number} cost @returns {Held | null} */
+    get(id, cost) { const h = held.get(id); if (h) { h.seen = tick; if (stale.has(id)) want.set(id, cost); return h; } want.set(id, Math.min(cost, want.get(id) ?? Infinity)); return null; },
+    /** it will be wanted soon: the end of a flight @param {string} id @param {number} cost */
+    soon(id, cost) { if (!held.has(id)) want.set(id, Math.min(cost, want.get(id) ?? Infinity)); },
+    /** the frame is over: ask */ end() { next(); },
+    /** without marking it seen @param {string} id */ peek: id => held.get(id) || null,
+    /** the chunk a node's own chunk is drawn in @param {string} id */ outer: id => inside.get(id) || null,
+    /** it was asked for and will not come @param {string} id */ gone: id => failed.get(id)?.until === Infinity,
+    /** ask again for what failed */ retry() { failed.clear(); told(); },
+    /** the lines of a text near line `at`, as far as they are here; asks for the rest @param {string} id @param {number} at @param {number} [to] */
+    text(id, at, to = at) {
+      let t = texts.get(id); if (!t) { t = { lines: [], total: -1, spans: new Map(), classes: [], pages: new Set(), seen: 0, url: '', type: '' }; texts.set(id, t); if (texts.size > 60) { const q = [...texts].filter(e => e[0] !== id).sort((a, b) => a[1].seen - b[1].seen)[0]; texts.delete(q[0]); } }
+      t.seen = tick;
+      for (let p = Math.max(0, Math.floor(at / LINES)); p <= Math.max(0, Math.floor(to / LINES)); ++p) { const k = id + '|' + p; if (t.pages.has(p) || reading.has(k) || t.total >= 0 && p * LINES >= t.total && p) continue; const stop1 = new AbortController(); reading.set(k, stop1);
+        source.content(id, p * LINES, stop1.signal).then(c => { t.type = c.type; t.url = c.url || ''; t.total = c.total ?? (c.lines ? c.lines.length : 0); t.classes = c.classes || t.classes; (c.lines || []).forEach((l, i) => { t.lines[(c.from || 0) + i] = l; }); for (const s of c.spans || []) { const l = t.spans.get(s[0]); if (l) l.push(s); else t.spans.set(s[0], [s]); } t.pages.add(p); }).catch(() => { t.pages.add(p); t.failed = true; }).finally(() => { reading.delete(k); if (!shut) told(); }); }
+      return t;
+    },
+    get size() { return { chunks: held.size, nodes, going: going.size, texts: texts.size, wanted: want.size }; },
+    close() { shut = true; stop(); for (const j of going.values()) j.stop.abort(); for (const s of reading.values()) s.abort(); held.clear(); texts.clear(); },
+    source,
+  };
+}
+const api = { create, LINES };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+/** @type {any} */ (root).S88AtlasSpace = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

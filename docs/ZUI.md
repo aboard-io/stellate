@@ -11,19 +11,19 @@ The same engine (`ui/lib/atlas/`) shows three spaces:
 | The library | Sounds, effects, genres, studios, the manual | The page's lists |
 | The system | Products, folders, files, symbols, code, assets, components, and what is running | `tools/atlas/` |
 
-The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md). [The surface](SURFACE.md) is the page as it is today. This is what it is moving to, and the rules for anything new.
+The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md). [The surface](SURFACE.md) is the page as it is today. This is what it is moving to, and the rules for anything new.
 
 ## 1. Chunks, not everything
 
 A space can be larger than memory. It is cut into chunks, as a map is cut into tiles, but along the tree and not on a grid: a
 chunk is a thing and what is under it, up to 600 nodes, and where it is cut a node says there is more.
 
-- A chunk is asked for when its node is **wider than 160 px** on the screen, and drawn when it is there. Until then its parent is drawn.
+- A chunk is asked for when its node is **near** ([3](#3-three-distances)), and drawn when it is there. Until then its parent is drawn.
   Nothing is ever blank, and nothing waits.
 - At most 6 requests at a time, nearest the middle of the window first. One that has left the window is cancelled.
 - The least recently seen chunks are dropped over 400 chunks. The way back up from the view is always kept.
 - Rectangles are relative to their chunk, so the numbers stay exact at any depth. The camera is in doubles.
-- A place is for good. The order of a folder does not depend on the sizes in it, sizes are in steps, and an edit moves as little as it can.
+- A place is for good. In a folder the large things come first, in a few classes, and in a class they go by name. Sizes are in steps, so an edit moves as little as it can.
 
 ## 2. Text is never a stretched picture
 
@@ -40,8 +40,8 @@ Words under 7 px are not drawn. A bar stands for each line until then, and the w
 
 | | On the screen | It shows |
 | --- | --- | --- |
-| Far | under 160 px | Its color, its mark, its name if the name fits at 11 px or more |
-| Near | 160 px and over | What is in it. Its name is a heading that stays at the top while any of it is in the window |
+| Far | under 160 × 160 px, by its area | Its color, its mark, its name if the name fits at 11 px or more |
+| Near | that and over, or 60% of the window | What is in it. Its name is a heading that stays at the top while any of it is in the window, two of them at most. What is further out is named in the bar |
 | Locked | the window | All of it, to be worked |
 
 A name is shown once: as a face when far, as a heading when near, never both. Names never lie over each other.
@@ -59,11 +59,12 @@ A thing worked by hand has a normal size: notes, a mixer, a form, a file being e
 | `pulling` | A pinch out in progress. The thing gives, up to 12% smaller, and says "Let go to leave" past the line | Letting go: before the line it springs back in 160 ms, past it, it leaves |
 | `leaving` | It goes back to its place, 260 ms | Arriving. A new gesture takes over at once |
 
-**What locks it.** A press on it, or Enter when it is chosen. Or zooming in: when it covers 70% of the window as the gesture ends, or 92% during it.
-Cover is the larger of its share of the window's width and its share of the height, counting only what is in sight.
+**What locks it.** A press on it, or Enter when it is chosen. Or zooming in: when it covers 80% of the window as the gesture ends, or 92% during it.
+Cover is the larger of its share of the window's width and its share of the height, counting only what is in sight. A thing with under 30% of
+either does not lock by coming near: a row right across the window is being read. It locks by a press.
 
-**What unlocks it.** Escape, once (it closes a menu in it first). Close, always at the top left. A pinch out to **half**: one gesture whose scale goes
-under 0.5, or 0.35 in something with a zoom of its own, where the pinch must also begin when that zoom is all the way out. A wheel with Ctrl counts as one gesture until it rests for 180 ms.
+**What unlocks it.** Escape, once (it closes a menu in it first). Close, always at the top left. A pinch out: one gesture whose scale goes
+under 0.6, or 0.45 in something with a zoom of its own, where the pinch must also begin when that zoom is all the way out. Only the letting go leaves, so turning back stays. A wheel with Ctrl counts as one gesture until it rests for 180 ms.
 
 **After unlocking** the eye is where the thing covers 62% of the window, or where you came from if you came by a press. It cannot lock again until the gesture that unlocked it has ended.
 
