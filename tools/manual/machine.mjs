@@ -10,6 +10,7 @@ let booted = null;
 export function machine() {
   return booted || (booted = (async () => {
     const say = console.error, H = require('../../tests/headless.js').boot(); await H.ready; console.error = say;
+    H.M.offline = require('../spl-engine.js'); // (a test in a cell may listen: docs/SPL-TESTS.md)
     const w = globalThis.window, A = w.S88App, C = w.S88C, Doc = w.S88Doc, Spl = w.S88Spl;
     const quiet = async f => { const e = console.error; console.error = () => {}; try { return await f(); } finally { console.error = e; } };
     /** a script from an empty song: { ok, out, error, line, before, after }; `last` lines are run apart, and what they change is told */

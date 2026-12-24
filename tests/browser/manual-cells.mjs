@@ -19,6 +19,16 @@ try {
   const says = t => p.waitForFunction(t => [...document.querySelectorAll('.pcell .pcout')].some(x => x.textContent.includes(t)), t, { timeout: 30000 }); // (the cell below prints what the controls stand at)
   await says('switch true, choice 1'); await p.locator('.pcell .doc-toggle').click(); await says('switch false, choice 1'); await p.locator('.pcell .doc-choice button').nth(2).click(); await says('switch false, choice 2');
   await p.locator('.pcell .pcturn [role=slider]').first().focus(); await p.keyboard.press('ArrowRight'); await says('slider 41, '); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/chapter.png' });
+  // tests in cells: each says what it came to, the one that listens to the engine too
+  await p.evaluate(() => window.S88Surface.visit('manual.spl-tests/in'));
+  await p.waitForFunction(() => /seven semitones/.test(document.querySelector('.pcell')?.textContent + document.querySelector('.pcell textarea')?.value));
+  const tests = await p.locator('.pcell').count();
+  for (let i = 0; i < tests; ++i) {
+    await p.locator('.pcell').nth(i).locator('.pcrow button').first().click();
+    await p.waitForFunction(i => /^ok {2}|FAIL/m.test(document.querySelectorAll('.pcell')[i].querySelector('.pcout')?.textContent || ''), i, { timeout: 60000 });
+    assert.doesNotMatch(await p.locator('.pcell').nth(i).innerText(), /FAIL/);
+  }
+  assert.equal(tests, 8);
   assert.deepEqual(errors, []); console.log('ok: ' + drawn + ' drawings and ' + turned + ' controls in the chapter on cells');
 } finally { await b.close(); }
 process.exit(0);

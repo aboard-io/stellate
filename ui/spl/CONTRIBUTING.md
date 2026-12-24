@@ -61,6 +61,16 @@ npm run spl:check
 
 The first writes the lists the machine reads: the catalogue, the compiled effects, the words. The second reads every script, compiles what compiles, and fails if a list is out of date. It takes a few seconds. Commit what the first one wrote along with your script. If two people's lists collide, put the scripts together and run it again.
 
+Give it a test. An effect, a rack, a genre or a studio is covered by the tests that hold for all of its kind, so run those with its name: `node tools/spl-test.mjs tests/effects`. A new function in a library needs one of its own, in `NAME.test.spl` beside the library. A run of every test fails if something new has none. [Tests written in SPL](../../docs/SPL-TESTS.md) says where each goes, and [Tests](../docs/spl-tests.md) how to write one.
+
+```spl
+use "theory"
+
+test "a triad on the first step of a key is its own chord"
+  expect triad(60, "MAJOR", 0) plays "C4 E4 G4"
+end
+```
+
 Then listen. Start the page and find your file in the Library.
 
 ```sh

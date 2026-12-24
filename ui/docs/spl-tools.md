@@ -15,6 +15,7 @@ Table: Tools by task
 | Write a script, or read those of the program | [The Script room](#the-script-room) |
 | Write an effect, a mangle or a picture and see it at work | [A cell of a document](documents.md), or the Script room |
 | Run a script without the screen | [`tools/spl.js`](#running-a-script-from-a-terminal) |
+| Say what a script must do, and check it | [Tests](spl-tests.md) |
 | Find several mistakes at once | [`tools/spl_verify.mjs`](#the-verifier) |
 
 ## Cells in this manual
@@ -34,6 +35,7 @@ Table: The buttons of the Script room
 | **On** | Chooses the track that a command without a track works on. |
 | **Listen** | Runs the script on a copy of the song and plays it. The open song does not change. |
 | **Run on the song** | Runs the script on the open song. |
+| **Test** | Runs the [tests](spl-tests.md) in the script. It is there when the script has one. |
 | **Keep as yours** | Keeps the script in this browser under a name, on the shelf **Scripts**. |
 | **More** | Opens a menu of scripts and files. |
 

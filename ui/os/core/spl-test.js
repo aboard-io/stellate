@@ -834,12 +834,13 @@
    * @param {SplTestResult} r @param {string} [file]
    */
   function say(r, file = '') {
-    const at = (/** @type {number} */ line) => (file ? file + ':' : 'line ') + line;
-    if (r.ok) return ['ok    ' + at(r.line) + '  ' + r.name + (r.of > 1 ? ' (' + r.of + ' cases)' : '')];
+    const at = (/** @type {number} */ line) =>
+      file == null ? '' : (file ? file + ':' : 'line ') + line + '  ';
+    if (r.ok) return ['ok    ' + at(r.line) + r.name + (r.of > 1 ? ' (' + r.of + ' cases)' : '')];
     const out = [];
     for (const f of r.failures.slice(0, 5)) {
       const table = f.inputs && f.seed == null;
-      out.push('FAIL  ' + at(f.line || r.line) + '  ' + (table ? caseName(r.name, f.inputs || {}) : r.name));
+      out.push('FAIL  ' + at(f.line || r.line) + (table ? caseName(r.name, f.inputs || {}) : r.name));
       if (f.source) out.push('        ' + f.source);
       if (f.expect) out.push('        wanted  ' + f.expect.want, '        got     ' + f.expect.got);
       if (f.expect?.note) out.push('        ' + f.expect.note);
@@ -898,7 +899,7 @@
       for (const t of file.tests) {
         sess.tests.set(t.name, src);
         const one = await run(file, t, env, { sess });
-        said.push(...say(one));
+        said.push(...say(one, null));
         if (!one.ok) failed = failed || one.failures[0];
       }
     } finally {
@@ -925,7 +926,7 @@
         if (!t) continue;
         file.parsed = { ...file.parsed, prog: [], defs: {}, uses: [], imports: [] };
         const one = await run(file, t, env, { sess });
-        out.push(...say(one));
+        out.push(...say(one, null));
         if (!one.ok) ++bad;
       }
     } finally {

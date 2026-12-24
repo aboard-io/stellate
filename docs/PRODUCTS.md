@@ -36,7 +36,7 @@ A product can also be built to run elsewhere: as an app, a plug-in or a command.
 
 ## Testing
 
-    node tools/test.mjs rack        one product's own tests: unit, engine, screen, browser
+    node tools/test.mjs rack        one product's own tests: unit, SPL, engine, screen, browser
     node tools/test.mjs together    the products with each other
     node tools/products.mjs --check every file has a home, and no new reaches
 
