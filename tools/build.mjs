@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// The one build command (docs/TARGETS.md). targets/targets.json lists what can be built.
+//   node tools/build.mjs --list
+//   node tools/build.mjs web                 into dist/web, with what it is in dist/web.json beside it
+//   node tools/build.mjs web --out DIR       into DIR instead
+//   node tools/build.mjs web --check         built, then opened in a browser and played, online and off
+// A target's own file (its "build") exports build({ root, out, target, version }) and returns { version?, files }.
+// It publishes nothing: that is tools/deploy.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const list = JSON.parse(fs.readFileSync(path.join(root, 'targets/targets.json'), 'utf8'));
+const stop = (/** @type {string} */ why) => { console.error('build: ' + why); process.exit(2); };
+
+let id = '', dir = '', check = false;
+for (let a = process.argv.slice(2), i = 0; i < a.length; ++i) {
+  if (a[i] === '--list') { for (const [k, t] of Object.entries(list.targets)) console.log(k.padEnd(12) + t.does); process.exit(0); }
+  else if (a[i] === '--check') check = true;
+  else if (a[i] === '--out') dir = a[++i] || stop('--out needs a folder');
+  else if (a[i].startsWith('-') || id) stop('not understood: ' + a[i]);
+  else id = a[i];
+}
+const names = Object.keys(list.targets).join(', ');
+if (!id) stop('name a target: ' + names);
+const target = Object.hasOwn(list.targets, id) ? list.targets[id] : stop('no target ' + id + '. There is: ' + names);
+const out = path.resolve(root, dir || target.out), away = path.relative(out, root);
+// (the folder is emptied first: never the repository, nor a folder of its source, nor one that holds it)
+if (!away || !away.startsWith('..') || path.relative(root, out).split(path.sep)[0].match(/^(ui|src|tools|tests|docs|targets|\.git)$/)) stop('will not build into ' + out);
+if (check && path.resolve(root, target.out) !== out) stop('--check opens the build in ' + target.out + ', so leave out --out');
+const missing = (target.needs || []).filter((/** @type {string} */ f) => !fs.existsSync(path.join(root, f)));
+if (missing.length) stop('missing ' + missing.join(', ') + (missing.some((/** @type {string} */ f) => /s88engine/.test(f)) ? ' (wasm/build.sh makes the engine)' : ''));
+
+const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+const { build } = await import(pathToFileURL(path.join(root, target.build)).href);
+const made = await build({ root, out, target, version: list.version });
+
+// what was built, beside it: every file's size and checksum
+const files = /** @type {Record<string, { bytes: number, sha256: string }>} */ ({});
+const walk = (/** @type {string} */ d) => { for (const e of fs.readdirSync(path.join(out, d), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+  const rel = d ? d + '/' + e.name : e.name; if (e.isDirectory()) { walk(rel); continue; }
+  const data = fs.readFileSync(path.join(out, rel)); files[rel] = { bytes: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex') }; } };
+walk('');
+const own = fs.existsSync(path.join(root, '.git')), bytes = Object.values(files).reduce((n, f) => n + f.bytes, 0); // (a copy of a commit with no .git: the deploy says which)
+const what = { target: id, version: list.version, build: made.version || '', commit: process.env.S88_COMMIT || (own ? git('rev-parse', 'HEAD') : ''), changed: own ? !!git('status', '--porcelain', '--untracked-files=no') : false, bytes, files };
+fs.writeFileSync(out + '.json', JSON.stringify(what, null, 1) + '\n');
+console.log(`build: ${id} ${list.version}, ${Object.keys(files).length} files, ${(bytes / 1048576).toFixed(1)} MB, build ${what.build} -> ${path.relative(root, out).startsWith('..') ? out : path.relative(root, out)}`);
+
+if (check) for (const c of target.checks || []) {
+  const r = spawnSync(process.execPath, [path.join(root, 'tests/browser', c)], { cwd: root, stdio: 'inherit' });
+  if (r.status !== 0) { console.error('build: ' + c + ' failed'); process.exit(1); }
+}

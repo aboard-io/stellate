@@ -1,12 +1,12 @@
-// The deployed Studio (tools/build_pwa.mjs): installable, whole offline, its draft kept, its lessons too; and an open
+// The deployed Studio (tools/build.mjs web): installable, whole offline, its draft kept, its lessons too; and an open
 // page says so when a newer release has taken over.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium, root, serve} from './site.mjs';
 
-const sw=readFileSync(root+'build/pages/sw.js','utf8'), version=/VERSION = '(\w+)'/.exec(sw)[1];
+const sw=readFileSync(root+'dist/web/sw.js','utf8'), version=/VERSION = '(\w+)'/.exec(sw)[1];
 let newer=false; // (then the server has the next release's worker)
-const site=await serve(root+'build/pages',(path,data)=>newer&&/sw\.js$/.test(path)?Buffer.from(sw.replaceAll(version,'2222222222222222')):data);
+const site=await serve(root+'dist/web',(path,data)=>newer&&/sw\.js$/.test(path)?Buffer.from(sw.replaceAll(version,'2222222222222222')):data);
 
 const browser=await chromium.launch();
 try {

@@ -196,11 +196,12 @@ case "$N" in
   faustwasm "$OUT"
   ;;
 3)
-  # emuvst's own static build: ui/ copied whole (the engine is committed as
+  # the web target (docs/TARGETS.md): ui/ copied whole, and joined into few files (the engine is committed as
   # ui/s88engine.{js,wasm}), the service worker given its file list and a
   # version that is a hash of every byte. It needs no isolation (the worklet
   # talks over postMessage, no SharedArrayBuffer); the vhost sends it anyway.
-  node "$W/tools/build_pwa.mjs" "$OUT" | sed 's/^/   /'
+  S88_COMMIT="$SHA" node "$W/tools/build.mjs" web --out "$OUT" | sed 's/^/   /'
+  rm -f "$OUT.json"
   rm -f "$OUT/.nojekyll"
   ;;
 esac

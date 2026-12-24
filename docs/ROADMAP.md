@@ -141,7 +141,7 @@ sequencer; [Fux](../ui/spl/studios/fux.spl) teaches species counterpoint on a st
 ## Build tools in SPL
 
 - [ ] Ask a translator for a first language from [the words](../ui/spl/strings.json) and deploy it with
-  `S88_LANG=xx S88_STRINGS=... node tools/build_pwa.mjs`. Then do the same for the words in ui/os.
+  `S88_LANG=xx S88_STRINGS=... node tools/build.mjs web`. Then do the same for the words in ui/os.
 
 SPL scripts are [filed one folder down](../ui/spl/README.md#where-the-files-go) by family (effects/filter,
 effects/delay ...) with names unchanged. [The words](../ui/spl/README.md#words-and-their-translations) a script shows

@@ -1,0 +1,109 @@
+// The web build in few files (tools/targets/web.mjs). ui/ is hundreds of small files, and stays so to work on: a page
+// there asks for each. In the build:
+//   - a page's scripts are joined in the order it loads them, its styles too (bundle-*.js, bundle-*.css, beside the
+//     pages, so an address inside them means what it meant);
+//   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from;
+//   - everything is in a few larger packs (offline-*.bin) that the service worker unpacks into its cache.
+// The separate files are in the build as well: what is fetched later, a Worker's scripts, and a browser that cannot
+// unpack (no DecompressionStream) still find them.
+import fs from 'node:fs';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json',
+  wasm: 'application/wasm', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', gif: 'image/gif', wav: 'audio/wav', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm',
+  woff2: 'font/woff2', ttf: 'font/ttf', md: 'text/markdown; charset=utf-8', spl: 'text/plain; charset=utf-8', txt: 'text/plain; charset=utf-8' });
+const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || 'application/octet-stream';
+
+/** the data each page asks for as it starts. A page's packs come whole, so what is only sometimes wanted is not here.
+ * @type {Record<string, RegExp>} */
+const PACKS = {
+  start: /^(genres|cast|samples|tables)\.json$|^os\/packages\.json$|^presets\/[\w-]+\.json$|^songs\/(index|river)\.json$|^manual\/[\w-]+\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$|^spl\/faces\/voice\.spl$|^spl\/libraries\/faces\.spl$/,
+  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$|^kit\/fx-start\.json$|^clipart\/icons\.json$/,
+  surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/[\w-]+\.spl$/,
+};
+/** @type {Record<string, { js?: string, packs: string[] }>} */
+const PAGES = { 'index.html': { js: 'studio', packs: ['start', 'studio'] }, 'daw.html': { js: 'daw', packs: ['start'] }, 'surface.html': { js: 'surface', packs: ['start', 'surface'] }, 'script.html': { packs: ['start'] } };
+const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
+
+/** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped
+ * @param {[string, Buffer][]} files */
+export function pack(files) {
+  const list = Buffer.from(JSON.stringify(files.map(([f, d]) => [f, typeOf(f), d.length]))), n = Buffer.alloc(4); n.writeUInt32LE(list.length);
+  return gzipSync(Buffer.concat([n, list, ...files.map(f => f[1])]));
+}
+
+/** scripts joined in order. A file that is strict as a whole stays so, and makes no other strict: a new part starts where that changes.
+ * @param {string} name @param {string[]} files @param {(f: string) => Buffer} read */
+function joinScripts(name, files, read) {
+  const parts = /** @type {{ strict: boolean, files: string[], text: string[] }[]} */ ([]);
+  for (const f of files) {
+    const text = read(f).toString('utf8'), strict = /^(\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use strict\2/.test(text);
+    if (!parts.length || parts[parts.length - 1].strict !== strict) parts.push({ strict, files: [], text: [] });
+    const p = parts[parts.length - 1]; p.files.push(f); p.text.push('/* ' + f + ' */\n' + text);
+  }
+  return parts.map((p, i) => ({ file: 'bundle-' + name + '-' + i + '.js', files: p.files, data: Buffer.from((p.strict ? "'use strict';\n" : '') + p.text.join('\n;\n') + '\n') }));
+}
+
+/** the page's own fetch and script loader, in its head. @BUILD@ becomes the build's version.
+ * @param {Record<string, string>} scripts script -> bundle @param {Record<string, string>} data file -> pack */
+const head = (scripts, data) => `<script>
+{ const scripts = ${JSON.stringify(scripts)}, data = ${JSON.stringify(data)}, v = '?v=@BUILD@', asked = {}, opened = {}, real = window.fetch.bind(window), base = new URL('./', location.href).href;
+  window.S88Bundle = (src, load) => { const b = scripts[src.replace(/\\?.*/, '')]; return b ? asked[b] || (asked[b] = load(b + v)) : load(src.replace(/\\?.*/, '') + v); };
+  const open = f => opened[f] || (opened[f] = real(f + v).then(async r => {
+    if (!r.ok) return null;
+    const all = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(all).getUint32(0, true), files = new Map(); let at = 4 + n;
+    for (const [name, type, size] of JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, n)))) { files.set(name, [type, new Uint8Array(all, at, size)]); at += size; }
+    return files; }).catch(() => null));
+  if (typeof DecompressionStream === 'function') {
+    for (const f of new Set(Object.values(data))) open(f);
+    window.fetch = async (what, how) => {
+      const url = typeof what === 'string' || what instanceof URL ? new URL(what, document.baseURI).href.replace(/[?#].*/, '') : '', name = url.startsWith(base) ? url.slice(base.length) : '';
+      if (Object.hasOwn(data, name) && !(how && how.method && how.method !== 'GET')) { const files = await open(data[name]), hit = files && files.get(name); if (hit) return new Response(hit[1], { headers: { 'Content-Type': hit[0] } }); }
+      return real(what, how); };
+  } }
+</script>
+`;
+
+/** the pages rewritten, and what they now load
+ * @param {{ files: string[], read: (f: string) => Buffer, core: string[] }} at @returns {Map<string, Buffer>} */
+export function bundle({ files, read, core }) {
+  const out = new Map(), have = new Set(files), scripts = /** @type {Record<string, Record<string, string>>} */ ({});
+  const join = (/** @type {string} */ name, /** @type {string[]} */ list) => { scripts[name] = {}; for (const b of joinScripts(name, list, read)) { out.set(b.file, b.data); for (const f of b.files) scripts[name][f] = b.file; } };
+  join('core', core);
+  for (const [name, wants] of Object.entries(PACKS)) out.set('pack-' + name + '.bin', pack(files.filter(f => wants.test(f)).map(f => [f, read(f)])));
+  for (const [page, p] of Object.entries(PAGES)) {
+    let html = read(page).toString('utf8');
+    if (!LOAD.test(html)) throw new Error(page + ' has no script loader of the known shape');
+    let mine = scripts.core;
+    if (p.js) {
+      // (the Studio lists every script it loads; the other pages load the core's, then those they name)
+      const all = p.js === 'studio', list = (all ? /const CORE = \[([\s\S]*?)\];/ : /\.concat\(('[^)]*)\)/).exec(html);
+      const named = list ? [...list[1].matchAll(/'([\w./-]+\.js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [], lost = named.filter(f => !have.has(f));
+      if (!named.length || lost.length) throw new Error(page + (lost.length ? ' loads ' + lost.join(', ') + ', not in ui/' : ' has no list of scripts'));
+      join(p.js, all ? named : named.filter(f => !core.includes(f))); mine = all ? scripts[p.js] : { ...scripts.core, ...scripts[p.js] };
+    }
+    const css = /** @type {string[]} */ ([]);
+    html = html.replace(/<link rel="stylesheet" href="([\w./-]+\.css)(?:\?v=\w+)?">\n?/g, (_, f) => { css.push(f); return css.length === 1 ? '<!-- styles -->' : ''; });
+    if (css.length) {
+      const file = 'bundle-' + p.js + '.css';
+      out.set(file, Buffer.from(css.map(f => '/* ' + f + ' */\n' + read(f).toString('utf8').replace(/url\((['"]?)(?!data:|https?:|#|\/|['"])([^'")]+)\1\)/g, (_, q, u) => 'url(' + q + path.posix.join(path.posix.dirname(f), u) + q + ')')).join('\n')));
+      html = html.replace('<!-- styles -->', '<link rel="stylesheet" href="' + file + '?v=@BUILD@">\n');
+    }
+    const data = /** @type {Record<string, string>} */ ({}); for (const k of p.packs) for (const f of files) if (PACKS[k].test(f)) data[f] ||= 'pack-' + k + '.bin';
+    html = html.replace(LOAD, 'const load = src => window.S88Bundle(src, src => new Promise(');
+    // (the loader's own end: the first "});" that closes it)
+    const at = html.indexOf('window.S88Bundle(src'), end = html.indexOf('});', at); html = html.slice(0, end) + '}));' + html.slice(end + 3);
+    out.set(page, Buffer.from(html.replace('</head>', () => head(mine, data) + '</head>')));
+  }
+  return out;
+}
+
+/** everything the app keeps offline, in packs of about 8 MB. Pages are left out: they are fetched as the site serves them.
+ * @param {string} dir @param {string[]} files @returns {string[]} */
+export function offline(dir, files) {
+  const packs = /** @type {string[]} */ ([]); let some = /** @type {[string, Buffer][]} */ ([]), size = 0;
+  const close = () => { if (!some.length) return; const name = 'offline-' + packs.length + '.bin'; fs.writeFileSync(path.join(dir, name), pack(some)); packs.push(name); some = []; size = 0; };
+  for (const f of files) { if (f.endsWith('.html')) continue; const data = fs.readFileSync(path.join(dir, f)); if (size && size + data.length > OFFLINE) close(); some.push([f, data]); size += data.length; }
+  close(); return packs;
+}

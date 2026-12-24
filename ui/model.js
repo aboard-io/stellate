@@ -1183,7 +1183,7 @@ async function readRom(base,file) {
       if (!response.body) throw Error('Missing bank data');
       const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
       const buf=await new Response(stream).arrayBuffer(), view=new DataView(buf);
-      // Reverse the three differences in build_pwa, modulo 2^16.
+      // Reverse the three differences in tools/targets/web.mjs, modulo 2^16.
       for (let pass=0;pass<3;pass++) for (let i=2;i<buf.byteLength;i+=2)
         view.setUint16(i,view.getUint16(i,true)+view.getUint16(i-2,true),true);
       if (view.getUint32(0)!==0x52494646 || view.getUint32(4,true)+8!==buf.byteLength) throw Error('Bad bank header');

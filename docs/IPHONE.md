@@ -268,13 +268,13 @@ If it still is not there, restart the phone.
 
 ## For the developer: what is where
 
-For a web build, run `node tools/build_pwa.mjs build/pages` and serve the
-contents of `build/pages` over HTTPS or localhost. The [startup check](ARCHITECTURE.md#web-startup)
+For a web build, run `node tools/build.mjs web` and serve the
+contents of `dist/web` over HTTPS or localhost. The [startup check](ARCHITECTURE.md#web-startup)
 covers installation and offline use. The
 [Pages workflow](../.github/workflows/pages.yml) also uses this build.
 
 - `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/index.html`: the web app.
-  `tools/build_pwa.mjs` makes the deployable folder (the service worker's file list and version);
+  `tools/build.mjs web` makes the deployable folder (the service worker's file list and version);
   `.github/workflows/pages.yml` publishes it (by hand only).
 - `tools/make_app_icons.mjs` draws every icon (web, iOS) from `tools/icons/app.mjs`. `--check` tells if they are stale.
 - `cmake/ios.cmake`: the iOS project (bundle id, team, orientations, background audio, Files, the AUv3).

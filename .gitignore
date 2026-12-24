@@ -12,3 +12,6 @@ node_modules/
 # the Mac instruments, built and packed (tools/package_mac_vsts.mjs)
 /downloader/dist/
 /build-vsts/
+
+# what tools/build.mjs makes
+/dist/

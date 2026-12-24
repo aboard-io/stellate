@@ -1,6 +1,6 @@
 // What the browser scripts share: Playwright, and the pages they open. A script run alone serves ui/ for itself; given
 // an address (node tests/browser/acid-phone.mjs http://localhost:8088/) it uses the site there. The service worker's
-// scripts (pwa-*.mjs) take a deployed copy, build/pages, which tools/build_pwa.mjs writes.
+// scripts (pwa-*.mjs) take a deployed copy, dist/web, which tools/build.mjs web writes.
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
@@ -33,6 +33,6 @@ export async function serve(dir, change = (/** @type {string} */ path, /** @type
 
 const given = /^https?:/.test(process.argv[2]||'') ? process.argv[2] : null;
 /** the site the script tests: ui/ as it stands, or the deployed copy for a pwa-* script */
-export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'build/pages' : 'ui'));
+export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'dist/web' : 'ui'));
 /** the Studio's page */
 export const studio = (query='') => new URL(query||'./',site).href;

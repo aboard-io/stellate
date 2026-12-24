@@ -149,7 +149,7 @@ Every word a script shows people is kept in [strings.json](strings.json), with a
 node tools/spl_strings.mjs --pseudo /tmp/pseudo
 ```
 
-makes a pretend one, longer and accented, to see what would break. The real thing is `node tools/spl_strings.mjs --build LANG TABLE OUT`, or `S88_LANG=fr S88_STRINGS=strings.fr.json node tools/build_pwa.mjs` for the whole web app. We have no table to run those two with yet.
+makes a pretend one, longer and accented, to see what would break. The real thing is `node tools/spl_strings.mjs --build LANG TABLE OUT`, or `S88_LANG=fr S88_STRINGS=strings.fr.json node tools/build.mjs web` for the whole web app. We have no table to run those two with yet.
 
 What counts as words is where they stand:
 

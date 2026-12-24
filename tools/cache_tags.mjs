@@ -5,7 +5,7 @@
 //   node tools/cache_tags.mjs           the check
 //   node tools/cache_tags.mjs --bump    count up the tag of every file that changed, wherever ui/ names it, and record it
 //   node tools/cache_tags.mjs --write   record the tags and hashes as they are now (after bumping a tag by hand)
-// The files the Studio's page names (ui/index.html) need none of this: tools/build_pwa.mjs tags them by build.
+// The files the Studio's page names (ui/index.html) need none of this: tools/build.mjs web tags them by build.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';

@@ -1,5 +1,5 @@
 // STELLATE 88's service worker: the screen offline, once it has been opened at its own site (docs/IPHONE.md).
-// tools/build_pwa.mjs writes the deployable copy of ui/ and fills in VERSION (a hash of every file) and ASSETS (every
+// tools/build.mjs web writes the deployable copy of ui/ and fills in VERSION (a hash of every file) and ASSETS (every
 // file in the tree) below; this file as it is in ui/ (VERSION 'dev', no list) keeps what it fetches as it goes and
 // asks the network first, so a page served straight from ui/ while working on it is never stale.
 // A new deployment changes VERSION, so this file changes, so the browser installs it: it fetches the whole list into
@@ -7,6 +7,7 @@
 'use strict';
 const VERSION = 'dev'; /* @VERSION */
 const ASSETS = []; /* @ASSETS */
+const PACKS = []; /* @PACKS */
 const ROM = ''; /* @ROM */
 const CACHE = 's88-' + VERSION;
 const DEV = VERSION === 'dev';
@@ -31,7 +32,23 @@ self.addEventListener('install', e => {
       if (!response.ok) throw Error('Missing '+file);
       await c.put(file,response);
     }));
-    const files=ASSETS.filter(file=>!banks.some(bank=>file===bank || file===bank+'.bin'));
+    // The rest comes in a few packs (tools/targets/web-bundle.mjs), each file kept under its own address with the
+    // site's own isolation headers. What no pack brought, the pages always, is fetched by itself below.
+    const kept=new Set();
+    if (PACKS.length && typeof DecompressionStream==='function') {
+      const own=(await fetch('./',{cache:'no-cache'})).headers, site=['Cross-Origin-Opener-Policy','Cross-Origin-Embedder-Policy','Cross-Origin-Resource-Policy'].filter(h=>own.get(h)).map(h=>[h,own.get(h)]);
+      for (const name of PACKS) {
+        const r=await fetch(name,{cache:'no-store'});
+        if (!r.ok) throw Error('Missing '+name);
+        const all=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n=new DataView(all).getUint32(0,true);
+        let at=4+n;
+        for (const [file,type,size] of JSON.parse(new TextDecoder().decode(new Uint8Array(all,4,n)))) {
+          await c.put(file,new Response(new Uint8Array(all,at,size),{headers:[['Content-Type',type],['Content-Length',String(size)],...site]}));
+          at+=size; kept.add(file);
+        }
+      }
+    }
+    const files=ASSETS.filter(file=>!kept.has(file) && !banks.some(bank=>file===bank || file===bank+'.bin'));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
     for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
     await self.skipWaiting();

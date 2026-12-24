@@ -1,4 +1,4 @@
-// The deployed copy (tools/build_pwa.mjs) on a phone: Acid at its short address, then everything offline: the loops, their
+// The deployed copy (tools/build.mjs web) on a phone: Acid at its short address, then everything offline: the loops, their
 // sound, their drafts and the addresses older links use.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';

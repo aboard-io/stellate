@@ -49,6 +49,8 @@ One list, `targets/targets.json`, says for each target its face, host, formats, 
     node tools/build.mjs plugin west-distributor
     node tools/build.mjs --list
 
+The web target is done: the command builds it, the deploy script and the GitHub workflow use it, and it joins the hundreds of small files into a few. The others join the list as they are built.
+
 Every build:
 
 - goes to `dist/<target>/`, which git ignores, with its version, commit, sizes and checksums beside it;

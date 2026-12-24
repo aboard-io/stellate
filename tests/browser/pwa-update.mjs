@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {root,serve} from './site.mjs';
 import {phone,opened,ask,sounds,done} from './loop-page.mjs';
 
-const current=/VERSION = '(\w+)'/.exec(readFileSync(root+'build/pages/sw.js','utf8'))[1], old='1111111111111111'; let version=old;
-const site=await serve(root+'build/pages',(path,data)=>/(index|script)\.html$|\/$|sw\.js$/.test(path)?Buffer.from(data.toString().replaceAll(current,version)):data);
+const current=/VERSION = '(\w+)'/.exec(readFileSync(root+'dist/web/sw.js','utf8'))[1], old='1111111111111111'; let version=old;
+const site=await serve(root+'dist/web',(path,data)=>/(index|script)\.html$|\/$|sw\.js$/.test(path)?Buffer.from(data.toString().replaceAll(current,version)):data);
 const context=await phone(), page=await context.newPage(), build=()=>page.evaluate(()=>document.documentElement.dataset.build), button=name=>page.locator('.lp').getByRole('button',{name,exact:true});
 await page.goto(site+'?studio=acid'); await opened(page,'acid'); await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:90000}); assert.equal(await build(),old);
 await button('Section').tap(); await button('Copy section').tap(); await button('Play').tap(); assert.ok(await sounds(page)>.01);

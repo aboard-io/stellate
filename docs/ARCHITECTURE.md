@@ -149,13 +149,13 @@ Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembl
 
 `ui/index.html` lists the Studio's scripts. The browser downloads them together and runs them in order. The hidden page loads its packages from `ui/os/packages.json`.
 
-For the installed web app, `node tools/build_pwa.mjs build/pages` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection.
+For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, and packs the data it starts with, so a page makes about 20 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
 
 The engine and the screen share one download of the wavetables. The worklet gets a copy, so the original stays readable.
 
 `?studio=acid`, `?studio=pulse` and `?studio=loss` open those studios in the Studio. The copy also has small pages at two old addresses, `acid.html` and `machine.html`, that lead to the same places.
 
-These tests serve `build/pages`, so make it first:
+These tests serve `dist/web`, so make it first:
 
 | Run | It checks |
 | --- | --- |

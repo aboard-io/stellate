@@ -12,7 +12,7 @@
 (function (root) {
 'use strict';
 const doc = root.document, X = root.S88FxMeasure, NS = 'http://www.w3.org/2000/svg';
-const HERE = doc && doc.currentScript ? doc.currentScript.src.replace(/[^/]*$/, '') : 'kit/';
+const HERE = doc && doc.currentScript && /\/kit\/[^/]*$/.test(doc.currentScript.src) ? doc.currentScript.src.replace(/[^/]*$/, '') : 'kit/'; // (joined with others in a build, it is not in kit/)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const M = () => root.S88 || {};
 let soon = true, woken = 0;

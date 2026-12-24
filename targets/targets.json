@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "targets": {
+    "web": {
+      "name": "Web",
+      "does": "The whole of STELLATE as a site that installs and works offline",
+      "face": "full page",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/web.mjs",
+      "out": "dist/web",
+      "checks": ["pwa-startup.mjs", "pwa-studio.mjs"]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# STELLATE 88 as a web app on GitHub Pages: builds the deployable copy of ui/ (tools/build_pwa.mjs: the files, the
+# STELLATE 88 as a web app on GitHub Pages: builds the deployable copy of ui/ (tools/build.mjs web: the files, the
 # service worker's list and version) and publishes it. It runs only when started by hand (Actions > "Web app to
 # GitHub Pages" > Run workflow), after Pages is set to "GitHub Actions" in the repository's settings; docs/IPHONE.md
 # says how, and how to make it run on every push instead.
@@ -26,10 +26,10 @@ jobs:
           node-version: 22
       # the icons must be what their source makes (tools/icons/app.mjs); the engine (ui/s88engine.*) is committed
       - run: node tools/make_app_icons.mjs --check
-      - run: node tools/build_pwa.mjs build/pages
+      - run: node tools/build.mjs web
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/pages
+          path: dist/web
 
   deploy:
     needs: build

@@ -11,7 +11,7 @@ self.addEventListener('install',e=>e.waitUntil(caches.open('s88-legacy').then(c=
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{ if(e.request.mode==='navigate') e.respondWith(caches.match(new URL('./',self.registration.scope))); });`;
 let old=true;
-const site=await serve(root+'build/pages',(path,data)=>!old?data:/sw\.js$/.test(path)?Buffer.from(worker):/index\.html$|\/$/.test(path)?Buffer.from(shell):data);
+const site=await serve(root+'dist/web',(path,data)=>!old?data:/sw\.js$/.test(path)?Buffer.from(worker):/index\.html$|\/$/.test(path)?Buffer.from(shell):data);
 // a draft as it was kept
 const made=await phone(), first=await open(made,'acid'); await first.locator('.is-bass .lp-step').nth(1).tap(); await first.waitForTimeout(400); const draft=await first.evaluate(()=>localStorage.getItem('stellate.acid.draft')); await made.close();
 
