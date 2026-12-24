@@ -85,12 +85,14 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type 
     } });
     return { close() { if (at < 0) places.set(of + ' page', v.top); v.close(); } };
   };
-  const data = (/** @type {string} */ text) => W.S88AtlasData.mount(inner, { value: rowsOf(text, endOf(of)), name: n.name, at: [], u: map.model.set.type, ground: map.model.set.ground });
+  const data = (/** @type {string} */ text) => W.S88AtlasData.mount(inner, { value: rowsOf(text, endOf(of)), name: n.name, at: keysOf(n.id), u: map.model.set.type, ground: map.model.set.ground });
   box.append(el);
   again = open;
   open();
   return { close() { gone = true; again = null; if (now) now.close(); } };
 }
+/** the keys that lead to a part of a JSON file, from its place on the map: `j:a.json#/x/[0]/3` (the brackets are a range the map made) */
+const keysOf = (/** @type {string} */ id) => id.startsWith('j:') && id.includes('#/') ? id.slice(id.indexOf('#/') + 2).split('/').filter(k => !/^\[\d+\]$/.test(k)).map(k => k.replace(/~1/g, '/').replace(/~0/g, '~')) : [];
 /** what a data file holds: rows with names, from the text of one */
 function rowsOf(/** @type {string} */ text, /** @type {string} */ end) {
   if (end === 'json') return JSON.parse(text);
