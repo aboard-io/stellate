@@ -1,0 +1,602 @@
+// Bidirectional DAWproject (v1.0) open interchange (.dawproject ZIP: metadata.xml + project.xml + optional audio/*.wav).
+// Uses S88Zip (zero-dependency pure-JS ZIP). No DOMParser required — includes a tiny pure-JS XML parser so it works
+// identically in browsers and Node. Defines S88DawProject.
+(function (root) {
+'use strict';
+
+const getZip = () => root.S88Zip || (typeof require === 'function' ? require('./zip.js') : null);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const r4 = x => Math.round(x * 1e4) / 1e4;
+const r6 = x => Math.round(x * 1e6) / 1e6;
+const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
+const COLORS = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
+const HEX_COLOR = ['#e07a32', '#3d8fd6', '#d4a62a', '#2c9c58', '#d45a8a', '#2f9999', '#7f5cc9', '#cf4436'];
+
+const xmlEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const xmlUnesc = s => String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+
+// ======================================================================= tiny pure-JS XML reader
+function parseXml(src) {
+  const s = String(src || '').replace(/^\uFEFF/, '');
+  let i = 0;
+  const skipWs = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  const readName = () => {
+    const a = i;
+    while (i < s.length && !/[\s\/>=]/.test(s[i])) i++;
+    return s.slice(a, i);
+  };
+  const parseNode = () => {
+    skipWs();
+    while (s[i] === '<' && (s[i + 1] === '?' || s.startsWith('<!--', i) || s.startsWith('<!', i))) {
+      if (s[i + 1] === '?') { const e = s.indexOf('?>', i); i = e < 0 ? s.length : e + 2; }
+      else if (s.startsWith('<!--', i)) { const e = s.indexOf('-->', i); i = e < 0 ? s.length : e + 3; }
+      else { const e = s.indexOf('>', i); i = e < 0 ? s.length : e + 1; }
+      skipWs();
+    }
+    if (s[i] !== '<' || s[i + 1] === '/') return null;
+    i++; // '<'
+    const tag = readName();
+    const attrs = {};
+    while (i < s.length) {
+      skipWs();
+      if (s[i] === '>' || s.startsWith('/>', i)) break;
+      const k = readName();
+      if (!k) { i++; continue; }
+      skipWs();
+      let v = '';
+      if (s[i] === '=') {
+        i++; skipWs();
+        const q = s[i];
+        if (q === '"' || q === "'") { i++; const e = s.indexOf(q, i); v = xmlUnesc(s.slice(i, e < 0 ? s.length : e)); i = e < 0 ? s.length : e + 1; }
+        else { const a = i; while (i < s.length && !/[\s\/>]/.test(s[i])) i++; v = xmlUnesc(s.slice(a, i)); }
+      }
+      attrs[k] = v;
+    }
+    if (s.startsWith('/>', i)) { i += 2; return { tag, attrs, children: [], text: '' }; }
+    if (s[i] === '>') i++;
+    const children = [];
+    let text = '';
+    while (i < s.length) {
+      if (s.startsWith('</', i)) {
+        const e = s.indexOf('>', i);
+        i = e < 0 ? s.length : e + 1;
+        break;
+      }
+      if (s.startsWith('<![CDATA[', i)) {
+        const e = s.indexOf(']]>', i);
+        text += s.slice(i + 9, e < 0 ? s.length : e);
+        i = e < 0 ? s.length : e + 3;
+        continue;
+      }
+      if (s[i] === '<') {
+        if (s.startsWith('<!--', i)) { const e = s.indexOf('-->', i); i = e < 0 ? s.length : e + 3; continue; }
+        if (s[i + 1] === '?') { const e = s.indexOf('?>', i); i = e < 0 ? s.length : e + 2; continue; }
+        const child = parseNode();
+        if (child) children.push(child);
+        else break;
+      } else {
+        const next = s.indexOf('<', i);
+        text += xmlUnesc(s.slice(i, next < 0 ? s.length : next));
+        i = next < 0 ? s.length : next;
+      }
+    }
+    return { tag, attrs, children, text: text.trim() };
+  };
+  return parseNode();
+}
+
+const child = (n, tag) => n && n.children ? n.children.find(c => c.tag === tag) || null : null;
+const kids = (n, tag) => n && n.children ? n.children.filter(c => c.tag === tag) : [];
+const attrNum = (n, k, d = 0) => n && n.attrs && n.attrs[k] != null && n.attrs[k] !== '' && Number.isFinite(+n.attrs[k]) ? +n.attrs[k] : d;
+
+// ======================================================================= level/pan helpers
+// Linear gain <-> Stellate 0..100 fader (0 dB ~ 0.8 linear at level 80)
+const levelToLinear = lv => r4(clamp((lv == null ? 80 : lv) / 100, 0, 1.5));
+const linearToLevel = g => clamp(Math.round(g * 100 * 10) / 10, 0, 100);
+// Pan: Stellate -100..100 <-> DAWproject 0..1 (0.5 center)
+const panToUnit = p => r4(clamp((p || 0) / 200 + 0.5, 0, 1));
+const unitToPan = u => clamp(Math.round((u - 0.5) * 200), -100, 100);
+
+// ======================================================================= exporter
+/** Convert a Stellate 88 song to DAWproject XML documents + optional audio entries.
+ * @param {any} song @param {{from?:number, to?:number, audio?:{name:string, bytes:Uint8Array, rate?:number, frames?:number, track?:number, time?:number, duration?:number}[]}} [opts] */
+function toXml(song, opts = {}) {
+  const M = root.S88 || null;
+  const Sub = root.S88SubTypes || null;
+  const meter = song.meter && typeof song.meter === 'object' ? song.meter : { num: 4, den: 4 };
+  const num = clamp(Math.round(meter.num) || 4, 1, 32);
+  const den = [1, 2, 4, 8, 16].includes(Math.round(meter.den)) ? Math.round(meter.den) : 4;
+  const bpm = clamp(+(song.bpm || 120), 20, 300);
+  const beatsPerBar = 4 * num / den;
+  const allSecs = song.sections || [];
+  const totalBars = allSecs.reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0);
+  const fromBar = opts.from != null ? Math.max(0, Math.floor(opts.from)) : 0;
+  const toBar = opts.to != null ? Math.max(fromBar + 1, Math.floor(opts.to)) : Math.max(1, totalBars);
+  const title = String(song.name || 'Untitled');
+  const tracks = song.tracks || [];
+  const audioList = opts.audio || [];
+  const audioEntries = [];
+  let nextId = 1;
+  const id = p => p + (nextId++);
+
+  // Build metadata.xml
+  const metadataXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<MetaData>
+  <Title>${xmlEsc(title)}</Title>
+  <Application>STELLATE 88</Application>
+  <Comment>Exported from STELLATE 88</Comment>
+</MetaData>
+`;
+
+  // Sends / returns
+  const sendFx = (song.fx || []).slice(0, 3);
+  const sendIds = sendFx.map(() => id('send_'));
+  const masterChId = id('ch_master_');
+
+  const structure = [];
+  const lanesXml = [];
+  const markersXml = [];
+
+  // Master track
+  structure.push(`    <Track id="${id('tr_master_')}" name="Master" contentType="audio" role="master">
+      <Channel id="${masterChId}" role="master" audioChannels="2" solo="false">
+        <Volume value="${r4(clamp((song.master == null ? 85 : song.master) / 100, 0, 1.5))}" unit="linear" />
+        <Pan value="0.5" unit="normalized" />
+        <Mute value="false" />
+      </Channel>
+    </Track>`);
+
+  // Send return effect tracks
+  sendFx.forEach((fx, s) => {
+    const chId = id('ch_fx_');
+    const nm = fx && fx.type && fx.type !== 'OFF' ? fx.type : 'Send ' + 'ABC'[s];
+    structure.push(`    <Track id="${id('tr_fx_')}" name="${xmlEsc(nm)}" contentType="audio" role="effect">
+      <Channel id="${chId}" idref="${sendIds[s]}" role="effect" audioChannels="2" destination="${masterChId}">
+        <Volume value="${r4(clamp((fx && fx.ret != null ? fx.ret : 60) / 100, 0, 1.5))}" unit="linear" />
+        <Pan value="0.5" unit="normalized" />
+        <Mute value="false" />
+      </Channel>
+    </Track>`);
+    sendIds[s] = chId;
+  });
+
+  // Song tracks
+  tracks.forEach((tr, t) => {
+    const trId = id('tr_');
+    const chId = id('ch_');
+    const isDrums = tr.mode === 3;
+    const isAudio = tr.mode === 4;
+    const colIdx = Math.max(0, COLORS.indexOf(tr.color || COLORS[t % 8]));
+    const color = HEX_COLOR[colIdx >= 0 ? colIdx : (t % 8)];
+    const sends = (tr.sends || []).slice(0, sendIds.length).map((sv, s) =>
+      sv > 0 ? `\n          <Send id="${id('s_')}" destination="${sendIds[s]}" type="post" volume="${r4(clamp(sv / 100, 0, 1.5))}" />` : ''
+    ).join('');
+    const contentType = isAudio ? 'audio' : 'notes';
+    const role = isAudio ? 'regular' : isDrums ? 'regular' : 'instrument';
+
+    structure.push(`    <Track id="${trId}" name="${xmlEsc(tr.name || ('Track ' + (t + 1)))}" contentType="${contentType}" color="${color}" loaded="true">
+      <Channel id="${chId}" role="${role}" audioChannels="2" destination="${masterChId}" solo="${tr.solo ? 'true' : 'false'}">
+        <Volume value="${levelToLinear(tr.level)}" unit="linear" />
+        <Pan value="${panToUnit(tr.pan)}" unit="normalized" />
+        <Mute value="${tr.mute ? 'true' : 'false'}" />${sends ? '\n        <Sends>' + sends + '\n        </Sends>' : ''}
+      </Channel>
+    </Track>`);
+
+    // Clips inside arrangement range
+    const clipsXml = [];
+    const D = DIVS[tr.div ?? 1] || 1;
+    let curBar = 0;
+    allSecs.forEach((sec, k) => {
+      const bars = (sec.bars || 4) * (sec.repeat || 1);
+      const s0 = curBar, s1 = curBar + bars;
+      curBar = s1;
+      if (s1 <= fromBar || s0 >= toBar) return;
+      const aBar = Math.max(s0, fromBar), bBar = Math.min(s1, toBar);
+      const sc = (song.scenes || []).find(x => x.id === sec.scene);
+      if (t === 0 && sc && sc.name) {
+        markersXml.push(`        <Marker time="${r6((aBar - fromBar) * beatsPerBar)}" name="${xmlEsc(sc.name)}" color="${HEX_COLOR[k % 8]}" />`);
+      }
+      const pi = sc && sc.pats ? sc.pats[t] : -1;
+      const p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null;
+      if (!p) return;
+      const len = Math.max(1, p.len || 16);
+      const secSteps = (s1 - s0) * 16;
+      const winStart = aBar * 16, winEnd = bBar * 16;
+      const grown = Sub && typeof Sub.grown === 'function' ? Sub.grown(song, t, p, k) : null;
+      const noteXml = [];
+      const loops = Math.ceil((secSteps / D) / len);
+      const pushNote = (x, sOff) => {
+        if (x.c === 4) return;
+        const reps = Math.max(1, x.r || 1);
+        for (let q = 0; q < reps; q++) {
+          const absStep = s0 * 16 + (sOff + (x.o || 0) / 100 + q / reps) * D;
+          if (absStep < winStart - 1e-6 || absStep >= winEnd - 1e-6) continue;
+          const durSteps = Math.max(0.04, (reps > 1 && q + 1 < reps ? 0.9 / reps : (x.l || 1) - q / reps) * D);
+          const nt = r6((absStep - winStart) / 4);
+          const nd = r6(Math.max(0.01, Math.min(durSteps, winEnd - absStep) / 4));
+          const key = isDrums ? (36 + (Math.round(x.n) % 16)) : clamp(Math.round(x.n), 0, 127);
+          const vel = r4(clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127) / 127);
+          noteXml.push(`              <Note time="${nt}" duration="${nd}" channel="0" key="${key}" vel="${vel}" rel="0.5" />`);
+        }
+      };
+      for (let b = 0; b < loops * len; b += len) {
+        const batch = (grown && grown[(b / len) % grown.length]) || p.notes || [];
+        for (const x of batch) if (x.s < len && b + x.s < secSteps / D) pushNote(x, b + x.s);
+      }
+      if (noteXml.length) {
+        const cTime = r6((aBar - fromBar) * beatsPerBar);
+        const cDur = r6((bBar - aBar) * beatsPerBar);
+        clipsXml.push(`          <Clip time="${cTime}" duration="${cDur}" name="${xmlEsc((sc && sc.name) || p.name || ('Clip ' + (k + 1)))}" playStart="0" loopStart="0" loopEnd="${cDur}">
+            <Notes>\n${noteXml.join('\n')}\n            </Notes>
+          </Clip>`);
+      }
+    });
+
+    // Free-form clips (tr.free / tr.freeClips)
+    const freeList = Array.isArray(tr.freeClips) ? tr.freeClips : Array.isArray(tr.free) ? tr.free : (tr.free && Array.isArray(tr.free.clips) ? tr.free.clips : []);
+    for (const fc of freeList) {
+      if (!fc || !Array.isArray(fc.notes) || !fc.notes.length) continue;
+      const startStep = fc.at != null ? fc.at : (fc.bar || 0) * 16;
+      const cTime = r6(Math.max(0, startStep / 4 - fromBar * beatsPerBar));
+      const noteXml = fc.notes.map(x => {
+        const nt = r6(Math.max(0, (x.s != null ? x.s : (x.t || 0) * 4) / 4));
+        const nd = r6(Math.max(0.01, (x.l != null ? x.l : (x.d || 0.25) * 4) / 4));
+        const key = isDrums ? (36 + (Math.round(x.n) % 16)) : clamp(Math.round(x.n), 0, 127);
+        const vel = r4(clamp(Math.round(x.v == null ? 100 : x.v), 1, 127) / 127);
+        return `              <Note time="${nt}" duration="${nd}" channel="0" key="${key}" vel="${vel}" rel="0.5" />`;
+      });
+      const cDur = r6(fc.len ? fc.len / 4 : Math.max(beatsPerBar, ...fc.notes.map(x => ((x.s != null ? x.s : (x.t || 0) * 4) + (x.l != null ? x.l : (x.d || 0.25) * 4)) / 4)));
+      clipsXml.push(`          <Clip time="${cTime}" duration="${cDur}" name="${xmlEsc(fc.name || 'Free Clip')}" playStart="0" loopStart="0" loopEnd="${cDur}">
+            <Notes>\n${noteXml.join('\n')}\n            </Notes>
+          </Clip>`);
+    }
+
+    // Embedded audio references / WAV takes for this track
+    for (const a of audioList.filter(x => x.track === t || (isAudio && x.track == null))) {
+      const fname = 'audio/' + String(a.name || ('take-' + (t + 1) + '.wav')).replace(/^audio\//, '').replace(/[^A-Za-z0-9._ -]/g, '_');
+      const durBeats = r6(a.duration != null ? a.duration : ((a.frames || 48000) / (a.rate || 48000)) * (bpm / 60));
+      audioEntries.push({ name: fname, data: a.bytes, store: true });
+      clipsXml.push(`          <Clip time="${r6(a.time || 0)}" duration="${durBeats}" name="${xmlEsc(a.name || fname)}" playStart="0">
+            <Audio algorithm="raw" channels="2" duration="${durBeats}" sampleRate="${a.rate || 48000}">
+              <File path="${xmlEsc(fname)}" external="false" />
+            </Audio>
+          </Clip>`);
+    }
+
+    if (clipsXml.length) {
+      lanesXml.push(`      <Lanes track="${trId}" id="${id('ln_')}">
+        <Clips>\n${clipsXml.join('\n')}\n        </Clips>
+      </Lanes>`);
+    }
+  });
+
+  // Tempo automation points
+  const tempoPts = [];
+  const tMap = M && typeof M.tempoMap === 'function' ? M.tempoMap(song) : null;
+  if (Array.isArray(song.tempo) && song.tempo.length > 0) {
+    const sorted = song.tempo.slice().sort((a, b) => a.bar - b.bar);
+    for (const pt of sorted) {
+      if (pt.bar < fromBar || pt.bar >= toBar) continue;
+      tempoPts.push(`          <RealPoint time="${r6((pt.bar - fromBar) * beatsPerBar)}" value="${r4(clamp(pt.bpm, 20, 300))}" interpolation="${pt.to === 'LINEAR' ? 'linear' : 'hold'}" />`);
+    }
+  } else if (tMap && song.swell) {
+    for (let bar = fromBar; bar < toBar; bar++) {
+      const dt = tMap.at(bar * 16 + 1) - tMap.at(bar * 16);
+      const bVal = dt > 1e-6 ? clamp(15 / dt, 20, 300) : bpm;
+      tempoPts.push(`          <RealPoint time="${r6((bar - fromBar) * beatsPerBar)}" value="${r4(bVal)}" interpolation="linear" />`);
+    }
+  }
+  if (!tempoPts.length) tempoPts.push(`          <RealPoint time="0" value="${r4(bpm)}" interpolation="hold" />`);
+
+  const projectXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Project version="1.0">
+  <Application name="STELLATE 88" version="1.0" />
+  <Transport>
+    <Tempo id="${id('tp_')}" unit="bpm" value="${r4(bpm)}" min="20" max="300" />
+    <TimeSignature id="${id('ts_')}" numerator="${num}" denominator="${den}" />
+  </Transport>
+  <Structure>
+${structure.join('\n')}
+  </Structure>
+  <Arrangement id="${id('arr_')}">
+    <Lanes id="${id('lanes_')}" timeUnit="beats">
+      <TempoAutomation id="${id('ta_')}" unit="bpm" value="${r4(bpm)}" min="20" max="300">
+${tempoPts.join('\n')}
+      </TempoAutomation>
+      <TimeSignatureAutomation id="${id('tsa_')}" numerator="${num}" denominator="${den}">
+        <TimeSignaturePoint time="0" numerator="${num}" denominator="${den}" />
+      </TimeSignatureAutomation>
+${markersXml.length ? '      <Markers>\n' + markersXml.join('\n') + '\n      </Markers>\n' : ''}${lanesXml.join('\n')}
+    </Lanes>
+  </Arrangement>
+  <Scenes />
+</Project>
+`;
+  return { metadataXml, projectXml, audioEntries, name: title.replace(/[\/\\:*?"<>|]/g, ' ').trim() + '.dawproject' };
+}
+
+/** Export a Stellate 88 song as a `.dawproject` ZIP archive (Uint8Array).
+ * @param {any} song @param {any} [opts] */
+async function exportProject(song, opts = {}) {
+  const Z = getZip();
+  if (!Z) throw new Error('S88Zip is not loaded');
+  const { metadataXml, projectXml, audioEntries, name } = toXml(song, opts);
+  const entries = [
+    { name: 'metadata.xml', data: metadataXml },
+    { name: 'project.xml', data: projectXml },
+    ...audioEntries,
+  ];
+  const bytes = await Z.writeAsync(entries);
+  return { name, bytes, metadataXml, projectXml, entries: entries.map(e => e.name) };
+}
+
+/** Synchronous export using stored ZIP (great for deterministic unit tests). */
+function exportProjectSync(song, opts = {}) {
+  const Z = getZip();
+  if (!Z) throw new Error('S88Zip is not loaded');
+  const { metadataXml, projectXml, audioEntries, name } = toXml(song, opts);
+  const entries = [
+    { name: 'metadata.xml', data: metadataXml },
+    { name: 'project.xml', data: projectXml },
+    ...audioEntries,
+  ];
+  return { name, bytes: Z.write(entries), metadataXml, projectXml, entries: entries.map(e => e.name) };
+}
+
+// ======================================================================= importer
+function parseProjectXml(projectXml, metadataXml = '') {
+  const proj = parseXml(projectXml);
+  if (!proj || proj.tag !== 'Project') throw new Error('Invalid DAWproject: missing <Project> root');
+  const meta = metadataXml ? parseXml(metadataXml) : null;
+  const titleNode = meta ? child(meta, 'Title') : null;
+  const name = (titleNode && titleNode.text) || 'Imported';
+
+  const trans = child(proj, 'Transport');
+  const tp = trans ? child(trans, 'Tempo') : null;
+  const ts = trans ? child(trans, 'TimeSignature') : null;
+  const bpm = clamp(attrNum(tp, 'value', 120), 20, 300);
+  const num = clamp(Math.round(attrNum(ts, 'numerator', 4)), 1, 32);
+  const denRaw = Math.round(attrNum(ts, 'denominator', 4));
+  const den = [1, 2, 4, 8, 16].includes(denRaw) ? denRaw : 4;
+  const beatsPerBar = 4 * num / den;
+
+  const arr = child(proj, 'Arrangement');
+  const rootLanes = arr ? child(arr, 'Lanes') : null;
+  const ta = rootLanes ? child(rootLanes, 'TempoAutomation') : null;
+  const tempos = kids(ta, 'RealPoint').map(p => ({
+    bar: r4(attrNum(p, 'time', 0) / beatsPerBar),
+    bpm: clamp(attrNum(p, 'value', bpm), 20, 300),
+    to: p.attrs.interpolation === 'linear' ? 'LINEAR' : 'HOLD',
+  })).sort((a, b) => a.bar - b.bar);
+
+  const markersNode = rootLanes ? child(rootLanes, 'Markers') : null;
+  const markers = kids(markersNode, 'Marker').map(m => ({
+    time: attrNum(m, 'time', 0),
+    name: String(m.attrs.name || 'Section').slice(0, 16),
+  })).sort((a, b) => a.time - b.time);
+
+  // Structure: map channel IDs & track IDs
+  const struct = child(proj, 'Structure');
+  const rawTracks = kids(struct, 'Track');
+  const sendChannels = [];
+  const regularTracks = [];
+  for (const t of rawTracks) {
+    const ch = child(t, 'Channel');
+    const role = (ch && ch.attrs.role) || t.attrs.role || 'regular';
+    if (role === 'master') continue;
+    if (role === 'effect') { sendChannels.push({ track: t, ch }); continue; }
+    regularTracks.push({ track: t, ch });
+  }
+  const sendIndexById = new Map();
+  sendChannels.forEach((sc, i) => { if (sc.ch && sc.ch.attrs.id) sendIndexById.set(sc.ch.attrs.id, i); });
+
+  // Collect clips per track ID
+  const clipsByTrackId = new Map();
+  const walkLanes = node => {
+    if (!node) return;
+    for (const ln of kids(node, 'Lanes')) {
+      const tid = ln.attrs.track;
+      if (tid) {
+        const list = clipsByTrackId.get(tid) || [];
+        const clipsEl = child(ln, 'Clips');
+        for (const c of kids(clipsEl, 'Clip')) list.push(c);
+        clipsByTrackId.set(tid, list);
+      }
+      walkLanes(ln);
+    }
+  };
+  walkLanes(rootLanes);
+
+  // Collect all note & audio events, determine song length in bars
+  let maxBeat = beatsPerBar * 4;
+  const parsedTracks = regularTracks.slice(0, 16).map(({ track, ch }, i) => {
+    const tid = track.attrs.id || '';
+    const volEl = ch ? child(ch, 'Volume') : null;
+    const panEl = ch ? child(ch, 'Pan') : null;
+    const muteEl = ch ? child(ch, 'Mute') : null;
+    const sendsEl = ch ? child(ch, 'Sends') : null;
+    const sends = [0, 0, 0];
+    for (const s of kids(sendsEl, 'Send')) {
+      const idx = sendIndexById.get(s.attrs.destination);
+      if (idx != null && idx < 3) sends[idx] = clamp(Math.round(attrNum(s, 'volume', 0) * 100), 0, 100);
+    }
+    const rawClips = clipsByTrackId.get(tid) || [];
+    const notes = [];
+    const audioRefs = [];
+    for (const c of rawClips) {
+      const cTime = attrNum(c, 'time', 0);
+      const cDur = attrNum(c, 'duration', beatsPerBar);
+      maxBeat = Math.max(maxBeat, cTime + cDur);
+      const notesEl = child(c, 'Notes');
+      if (notesEl) {
+        for (const n of kids(notesEl, 'Note')) {
+          const nt = cTime + attrNum(n, 'time', 0);
+          const nd = Math.max(0.05, attrNum(n, 'duration', 0.25));
+          const key = clamp(Math.round(attrNum(n, 'key', 60)), 0, 127);
+          const vel = clamp(Math.round(attrNum(n, 'vel', 0.8) * 127), 1, 127);
+          notes.push({ t: nt, d: nd, n: key, v: vel });
+          maxBeat = Math.max(maxBeat, nt + nd);
+        }
+      }
+      const audioEl = child(c, 'Audio');
+      if (audioEl) {
+        const fileEl = child(audioEl, 'File');
+        audioRefs.push({ time: cTime, duration: cDur, path: (fileEl && fileEl.attrs.path) || '', name: c.attrs.name || 'Audio' });
+      }
+    }
+    notes.sort((a, b) => a.t - b.t || a.n - b.n);
+    const tName = String(track.attrs.name || ('Track ' + (i + 1))).slice(0, 21);
+    const isDrums = /drum|kit|perc/i.test(tName) || (notes.length > 0 && notes.every(x => x.n >= 35 && x.n <= 52) && /bd|sd|kick|snare|hat|drum|perc/i.test(tName));
+    return {
+      name: tName,
+      color: COLORS[i % 8],
+      level: linearToLevel(attrNum(volEl, 'value', 0.8)),
+      pan: unitToPan(attrNum(panEl, 'value', 0.5)),
+      mute: muteEl ? (muteEl.attrs.value === 'true' ? 1 : 0) : 0,
+      solo: ch ? (ch.attrs.solo === 'true' ? 1 : 0) : 0,
+      sends,
+      contentType: track.attrs.contentType || (audioRefs.length && !notes.length ? 'audio' : 'notes'),
+      isDrums,
+      notes,
+      audioRefs,
+    };
+  });
+
+  // Partition into scenes/sections using markers (or 4-bar blocks)
+  const totalBars = Math.max(1, Math.ceil(maxBeat / beatsPerBar - 1e-6));
+  const cuts = [0];
+  for (const m of markers) {
+    const b = Math.round(m.time / beatsPerBar);
+    if (b > cuts[cuts.length - 1] && b < totalBars) cuts.push(b);
+  }
+  cuts.push(totalBars);
+  // Ensure no single section exceeds 16 bars (256 steps)
+  const win = [];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    let a = cuts[i];
+    const end = cuts[i + 1];
+    const mk = markers.find(m => Math.round(m.time / beatsPerBar) === a);
+    let idx = 0;
+    while (a < end) {
+      const b = Math.min(end, a + 16);
+      win.push({ a, b, name: mk ? (idx ? mk.name.slice(0, 12) + ' ' + (idx + 1) : mk.name) : ('Bars ' + (a + 1) + '-' + b) });
+      a = b; idx++;
+    }
+  }
+
+  const tracksOut = parsedTracks.map((pt, i) => {
+    const pats = [];
+    const grid = [];
+    for (const w of win) {
+      const aBeat = w.a * beatsPerBar, bBeat = w.b * beatsPerBar;
+      const len = Math.max(16, Math.round((w.b - w.a) * 16));
+      const pNotes = pt.notes
+        .filter(n => n.t >= aBeat - 1e-5 && n.t < bBeat - 1e-5)
+        .map(n => {
+          const st = (n.t - aBeat) * 4;
+          const s = clamp(Math.round(st), 0, len - 1);
+          const o = Math.round((st - s) * 10000) / 100;
+          const pitch = pt.isDrums ? clamp(n.n - 36, 0, 15) : n.n;
+          return { s, n: pitch, l: r4(clamp(n.d * 4, 0.05, 256)), v: n.v, ...(o ? { o } : {}) };
+        });
+      if (!pNotes.length) { grid.push(-1); continue; }
+      const idx = pats.length;
+      if (idx < 64) { pats.push({ name: w.name.slice(0, 12), len, notes: pNotes }); grid.push(idx); }
+      else grid.push(-1);
+    }
+    return {
+      name: pt.name,
+      color: pt.color,
+      mode: pt.audioRefs.length && !pt.notes.length ? 4 : pt.isDrums ? 3 : 0,
+      level: pt.level,
+      pan: pt.pan,
+      mute: pt.mute,
+      solo: pt.solo,
+      sends: pt.sends,
+      follow: 'OFF',
+      div: 1,
+      patterns: pats.length ? pats : [{ name: 'A', len: 16, notes: [] }],
+      _grid: grid,
+      _notesCount: pt.notes.length,
+      _audioRefs: pt.audioRefs,
+    };
+  });
+
+  const scenes = win.map((w, k) => ({
+    id: 's' + (k + 1),
+    name: w.name.slice(0, 16),
+    color: COLORS[k % 8],
+    pats: tracksOut.map(t => t._grid[k] == null ? -1 : t._grid[k]),
+  }));
+  const sections = win.map((w, k) => ({ scene: 's' + (k + 1), bars: Math.max(1, w.b - w.a), repeat: 1 }));
+  const audioRefs = tracksOut.flatMap((t, i) => t._audioRefs.map(a => ({ ...a, track: i })));
+  const cleanTracks = tracksOut.map(({ _grid, _notesCount, _audioRefs, ...rest }) => rest);
+
+  const fxOut = sendChannels.slice(0, 3).map(sc => {
+    const type = String(sc.track.attrs.name || 'HALL').toUpperCase();
+    const vol = sc.ch ? child(sc.ch, 'Volume') : null;
+    const known = ['HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO'];
+    return { type: known.includes(type) ? type : 'HALL', p: [50, 50, 50, 50], ret: clamp(Math.round(attrNum(vol, 'value', 0.6) * 100), 0, 100), sync: 0 };
+  });
+  while (fxOut.length < 3) fxOut.push({ type: 'OFF', p: [50, 50, 50, 50], ret: 50, sync: 0 });
+
+  const song = {
+    name: name.slice(0, 24),
+    bpm: tempos.length && tempos[0].bar === 0 ? tempos[0].bpm : bpm,
+    key: 0,
+    scale: 'MAJOR',
+    meter: { num, den },
+    ...(tempos.length > 1 ? { tempo: tempos.slice(0, 256) } : {}),
+    fx: fxOut,
+    tracks: cleanTracks.length ? cleanTracks : [{ name: 'Track 1', color: 'ORANGE', mode: 0, level: 80, pan: 0, sends: [0, 0, 0], patterns: [{ name: 'A', len: 16, notes: [] }] }],
+    scenes: scenes.length ? scenes : [{ id: 's1', name: 'A', color: 'ORANGE', pats: [0] }],
+    sections: sections.length ? sections : [{ scene: 's1', bars: 4, repeat: 1 }],
+  };
+
+  const report = {
+    name: song.name,
+    bars: totalBars,
+    sections: sections.length,
+    notes: tracksOut.reduce((a, t) => a + t._notesCount, 0),
+    parts: tracksOut.map(t => ({ name: t.name, sound: t.mode === 4 ? 'Audio' : t.mode === 3 ? 'Drum kit' : 'Synth', notes: t._notesCount })),
+    left: audioRefs.length ? [audioRefs.length + ' audio clip reference(s) found inside DAWproject'] : [],
+  };
+  return { song, report, audioRefs };
+}
+
+/** Import a `.dawproject` archive (async, supports deflate-raw & stored ZIPs).
+ * @param {Uint8Array|ArrayBuffer} bytes */
+async function importProject(bytes) {
+  const Z = getZip();
+  if (!Z) throw new Error('S88Zip is not loaded');
+  const files = await Z.readAsync(bytes);
+  const pBytes = files.get('project.xml');
+  if (!pBytes) throw new Error('Not a valid DAWproject archive (missing project.xml)');
+  const dec = new TextDecoder();
+  const projectXml = dec.decode(pBytes);
+  const mBytes = files.get('metadata.xml');
+  const metadataXml = mBytes ? dec.decode(mBytes) : '';
+  const { song, report, audioRefs } = parseProjectXml(projectXml, metadataXml);
+  const audioFiles = [];
+  for (const ref of audioRefs) {
+    const b = files.get(ref.path) || files.get(ref.path.replace(/^\/+/, ''));
+    if (b) audioFiles.push({ ...ref, bytes: b });
+  }
+  const migrated = root.S88Schema && typeof root.S88Schema.migrate === 'function' ? root.S88Schema.migrate(song) : song;
+  return { song: migrated, report, audioFiles, files };
+}
+
+const isDawProject = file => /\.dawproject$/i.test((file && file.name) || '') || /dawproject/i.test((file && file.type) || '');
+
+const api = {
+  parseXml,
+  toXml,
+  exportProject,
+  exportProjectSync,
+  parseProjectXml,
+  importProject,
+  isDawProject,
+};
+root.S88DawProject = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

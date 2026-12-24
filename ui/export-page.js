@@ -8,7 +8,7 @@
 (function (root) {
 'use strict';
 const M = root.S88, KEEP = 's88.export.v1';
-const DEFAULTS = { mix: true, stems: false, midi: '', musicxml: '', split: false, format: '24', rate: 48000, range: 'song', tail: 10 };
+const DEFAULTS = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', musicxml: '', split: false, format: '24', rate: 48000, range: 'song', tail: 10 };
 const NONE = 'Choose at least one of mix, stems, MIDI and MusicXML.', WAYS = ['played', 'written'];
 const num = (v, or) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : or);
 const barsOf = sec => (sec.bars || 4) * (sec.repeat || 1);
@@ -73,8 +73,8 @@ function plan(source, o, tools = root.S88Automation) {
   const song = JSON.parse(M.songForEngine ? M.songForEngine(hosted.song) : JSON.stringify(hosted.song)), map = M.tempoMap(song), steps = songBars(song) * 16;
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
-  return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
+  return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
+    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
 }
 
 /** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change
@@ -240,9 +240,42 @@ function open() {
   if (root.S88SplHome) root.S88SplHome.render();
 }
 
+// ======================================================================= DAW project interchange (lazy-loaded)
+async function loadExportFiles(...files) {
+  if (root.S88Rooms && typeof root.S88Rooms.need === 'function') return root.S88Rooms.need(...files);
+  for (const f of files) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => no(new Error(f + ' did not load')); document.head.append(s); });
+}
+const rangeBars = o => { const r = rangeOf(M.song, Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };
+async function exportAls(o = {}, io = {}) {
+  const rb = rangeBars(o);
+  await loadExportFiles('os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/als.js', 'os/export/s88-to-als.js');
+  const res = await root.S88ToAls.exportAls(M.song, { from: rb.from, to: rb.to, all: true });
+  const blob = new Blob([res.bytes], { type: 'application/octet-stream' });
+  if (!io.keep) save(blob, res.name);
+  return { name: res.name, blob, left: res.left || [], tracks: res.tracks, clips: res.clips, sound: res.sound };
+}
+async function exportDawProject(o = {}, io = {}) {
+  const rb = rangeBars(o);
+  await loadExportFiles('os/export/zip.js', 'os/export/dawproject.js');
+  const res = await root.S88DawProject.exportProject(M.song, { from: rb.from, to: rb.to });
+  const blob = new Blob([res.bytes], { type: 'application/vnd.bitwig.dawproject' });
+  if (!io.keep) save(blob, res.name);
+  const left = (M.song.tracks || []).filter(t => t.mode === 4).map(t => (t.name || 'Audio') + ' audio track metadata exported');
+  return { name: res.name, blob, left, entries: res.entries };
+}
+async function exportMove(o = {}, io = {}) {
+  const rb = rangeBars(o);
+  await loadExportFiles('os/export/move-donor.js', 'os/export/move.js');
+  const res = await root.S88Move.exportAbl(M.song, { from: rb.from, to: rb.to });
+  const name = res.name + '.abl';
+  const blob = new Blob([res.bytes], { type: 'application/json' });
+  if (!io.keep) save(blob, name);
+  return { name, blob, left: res.left || [] };
+}
+
 /** @type {any} */ (M).smartListen = listen; // (SMART MIX's ears, for the engine's calls: web-backend.js)
 // song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
 if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
   run: o => run(fill(o), io).then(r => ({ ...r, line: says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
-root.S88ExportPage = { listen, open, close, isOpen, plan, automation, ask, run, stop, says, command, USAGE };
+root.S88ExportPage = { listen, open, close, isOpen, plan, automation, ask, run, stop, says, command, USAGE, exportAls, exportDawProject, exportMove };
 })(window);
