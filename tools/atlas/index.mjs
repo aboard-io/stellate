@@ -962,11 +962,11 @@ function purgeSubtreeChunks(rootNode, state, keepSelf = false) {
   }
 }
 
-/** The first level laid in another way, over the same parts. A part's own chunk is in fractions of it, so it goes into any box */
 /** A space is turned to show its kinds first only when every first thing has its kinds right in it, one of each. Where they are deeper there is
  * nothing to turn, and the view is the same one @param {any} sysNode */
 export const canTurn = sysNode => sysNode.children.length > 0 && sysNode.children.every((/** @type {any} */ p) => p.planned && new Set(p.children.map((/** @type {any} */ k) => k.role)).size === p.children.length);
 
+/** The first level laid in another way, over the same parts. A part's own chunk is in fractions of it, so it goes into any box */
 export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
   const changed = [], turns = canTurn(sysNode);
   for (const id of VIEWS) {
@@ -988,6 +988,8 @@ export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
       const l = rootV.children.sort((x, y) => y.weight - x.weight || (x.name < y.name ? -1 : 1)), few = l.length <= 6, rows = few ? l.length : Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = few ? b.w - 2 * m : b.w / 2 - m;
       const share = A.fair(l.map(g => Math.max(1, g.weight))), whole = share.reduce((x, y) => x + y, 0);
       let down = b.y + m;
+      // (more than a dozen are too small to be open here: then each has the colour of the most that is in it)
+      if (l.length > 12) for (const g of l) if (g.children.length) g.color = g.children.reduce((x, y) => y.weight > x.weight ? y : x).color;
       l.forEach((g, i) => { const lone = i === l.length - 1 && i % 2 === 0; g.rect = few ? { x: b.x + m, y: down, w: W, h: (b.h - 2 * m) * share[i] / whole } : { x: b.x + m + (i % 2) * W, y: b.y + m + (i >> 1) * H, w: lone ? 2 * W : W, h: H };
         down += g.rect.h;
         const r = g.rect, gap = 0.012 * Math.min(r.w, r.h), roof = few ? Math.min(0.15 * r.h, 0.09 * r.w) : 0.15 * r.h, inner = { x: r.x + gap, y: r.y + roof, w: r.w - 2 * gap, h: r.h - roof - gap };

@@ -1,6 +1,9 @@
-// A READER OF ZIM FILES, the offline Wikipedia of Kiwix, for the religions and the timeline (docs/ZUI-SPACES.md). Written from the format's own
-// description (wiki.openzim.org/wiki/ZIM_file_format): a header, a list of MIME types, entries sorted by path, and clusters that hold the
-// articles, each packed with zstd or xz. It reads a file at the places it is asked for and holds only a few clusters, so a file of gigabytes
+// A READER OF ZIM FILES, the offline Wikipedia of Kiwix, for the religions and the timeline
+// (docs/ZUI-SPACES.md). Written from the format's own
+// description (wiki.openzim.org/wiki/ZIM_file_format): a header, a list of MIME types, entries sorted by
+// path, and clusters that hold the
+// articles, each packed with zstd or xz. It reads a file at the places it is asked for and holds only a few
+// clusters, so a file of gigabytes
 // takes little memory. What it reads is untrusted: every number is checked against the size of the file. MIT
 //   const zim = openZim('wikipedia.zim'); zim.article('Religion') -> { title, path, html }
 import { execFileSync } from 'node:child_process';
@@ -14,15 +17,19 @@ const DIRENT = 2048;
 const MAX_CLUSTER = 512 * 1024 * 1024;
 const HELD_CLUSTERS = 24;
 
-/** @typedef {{ index: number, ns: string, path: string, title: string, mime: number, to: number, cluster: number, blob: number }} Entry */
+/** @typedef {{ index: number, ns: string, path: string, title: string, mime: number, to: number, cluster:
+ * number, blob: number }} Entry */
 
 /** Node has zstd of its own since 22.15; its type is not known everywhere yet */
-const unzstd = /** @type {(b: Buffer, o: { maxOutputLength: number }) => Buffer} */ (/** @type {any} */ (zlib).zstdDecompressSync);
+const unzstd = /** @type {(b: Buffer, o: { maxOutputLength: number }) => Buffer} */ (
+  /** @type {any} */ (zlib).zstdDecompressSync);
 
 /** @param {Buffer} b an xz stream, which node cannot unpack: the system's own xz does */
-const unxz = b => execFileSync('xz', ['-dc', '--single-stream'], { input: b, maxBuffer: MAX_CLUSTER, stdio: ['pipe', 'pipe', 'ignore'] });
+const unxz = b => execFileSync('xz', ['-dc', '--single-stream'],
+  { input: b, maxBuffer: MAX_CLUSTER, stdio: ['pipe', 'pipe', 'ignore'] });
 
-/** A page that only sends its reader on to another. Kiwix writes one where a name leads into the middle of an article
+/** A page that only sends its reader on to another. Kiwix writes one where a name leads into the middle of
+ * an article
  * @param {string} html @returns {string} the path it leads to, or '' */
 export function sentTo(html) {
   const m = html.length < 4000 ? /http-equiv="refresh"[^>]*URL='(?:\.\/)?([^'#]+)/i.exec(html) : null;
@@ -61,7 +68,8 @@ export function openZim(file) {
   const mimesAt = u64(head, 56);
   const mainPage = head.readUInt32LE(64);
   const checksumAt = u64(head, 72);
-  if (pathsAt + entries * 8 > size || clustersAt + clusters * 8 > size) throw Error('a ZIM file that is cut short');
+  if (pathsAt + entries * 8 > size || clustersAt + clusters * 8 > size) throw Error(
+    'a ZIM file that is cut short');
 
   const mimes = read(mimesAt, 4096).toString('utf8').split('\0');
   mimes.length = Math.max(0, mimes.indexOf(''));
@@ -85,7 +93,8 @@ export function openZim(file) {
       const name = b.toString('utf8', start, e1);
       const to = mime === REDIRECT ? b.readUInt32LE(8) : -1;
       return {
-        index: i, ns: String.fromCharCode(b[3]), path: name, title: b.toString('utf8', e1 + 1, e2) || name, mime, to,
+        index: i, ns: String.fromCharCode(b[3]), path: name, title: b.toString('utf8', e1 + 1, e2) || name,
+          mime, to,
         cluster: to < 0 ? b.readUInt32LE(8) : -1, blob: to < 0 ? b.readUInt32LE(12) : -1,
       };
     }
@@ -127,7 +136,8 @@ export function openZim(file) {
     const end = i + 1 < clusters ? u64(clusterPtrs, i * 8 + 8) : checksumAt || size;
     if (!(end > at && end - at < MAX_CLUSTER)) throw Error('a cluster of no size');
     const raw = read(at, end - at), info = raw[0], body = raw.subarray(1), pack = info & 15;
-    const data = pack <= 1 ? body : pack === 5 ? unzstd(body, { maxOutputLength: MAX_CLUSTER }) : pack === 4 ? unxz(body) : null;
+    const data = pack <= 1 ? body : pack === 5 ? unzstd(body, { maxOutputLength: MAX_CLUSTER }) : pack === 4
+      ? unxz(body) : null;
     if (!data) throw Error('a cluster packed in a way that is not known: ' + pack);
     const c = { data, wide: !!(info & 16) };
     held.set(i, c);
@@ -150,7 +160,8 @@ export function openZim(file) {
     return e ? blob(e).toString('utf8') : '';
   }
 
-  /** an article by its title or its path, through its redirects; null when it is not in the file @param {string} name */
+  /** an article by its title or its path, through its redirects; null when it is not in the file @param
+   * {string} name */
   function article(name) {
     for (let n = 0; n < 4; ++n) {
       const e = follow(find(name.replace(/ /g, '_')) || find(name));
@@ -162,13 +173,15 @@ export function openZim(file) {
     return null;
   }
 
-  /** where a name leads, without reading what is there: the path of the article, or '' @param {string} name */
+  /** where a name leads, without reading what is there: the path of the article, or '' @param {string} name
+   * */
   function where(name) {
     const e = follow(find(name.replace(/ /g, '_')));
     return e && /^text\/html/.test(mimes[e.mime] || '') ? e.path : '';
   }
 
-  /** Every name and where it leads, read once from one end to the other: a question of it then costs nothing, where `where` reads the file.
+  /** Every name and where it leads, read once from one end to the other: a question of it then costs
+   * nothing, where `where` reads the file.
    * @returns {Map<string, string>} */
   function names() {
     /** @type {string[]} */ const at = new Array(entries);
@@ -190,13 +203,15 @@ export function openZim(file) {
     return out;
   }
 
-  /** Every article that is not a redirect, in the order of their clusters, which is the quick way to read all of them. Of `parts` readers, each
+  /** Every article that is not a redirect, in the order of their clusters, which is the quick way to read
+   * all of them. Of `parts` readers, each
    * has the clusters that are its own @param {number} [part] @param {number} [parts] */
   function* articles(part = 0, parts = 1) {
     const all = [];
     for (let i = 0; i < entries; ++i) {
       const e = entry(i);
-      if (e.ns === 'C' && e.to < 0 && e.cluster % parts === part && /^text\/html/.test(mimes[e.mime] || '')) all.push([e.cluster, e.blob, i]);
+      if (e.ns === 'C' && e.to < 0 && e.cluster % parts === part &&
+        /^text\/html/.test(mimes[e.mime] || '')) all.push([e.cluster, e.blob, i]);
     }
     all.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     for (const [, , i] of all) {
@@ -213,7 +228,8 @@ export function openZim(file) {
   }
 
   return {
-    file, size, entries, clusters, mimes, entry, find, follow, blob, about, article, where, names, articles, check,
+    file, size, entries, clusters, mimes, entry, find, follow, blob, about, article, where, names, articles,
+      check,
     main: () => mainPage < entries ? follow(entry(mainPage)) : null,
     close: () => fs.closeSync(fd),
   };

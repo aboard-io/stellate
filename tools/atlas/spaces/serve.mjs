@@ -1,32 +1,41 @@
-// ANY SPACE ON A PAGE (docs/ZUI-SPACES.md): the map of ui/atlas.html over a space that is not this repository, on this machine alone.
+// ANY SPACE ON A PAGE (docs/ZUI-SPACES.md): the map of ui/atlas.html over a space that is not this
+// repository, on this machine alone.
 //   node tools/atlas/spaces/serve.mjs repo --root <a clone>
 //   node tools/atlas/spaces/serve.mjs religions --zim <file.zim> --from <the folder of gather.mjs>
 //   node tools/atlas/spaces/serve.mjs time --zim <file.zim> --from <the folder of gather.mjs>
-// It serves the page and the space from one address, as tools/serve.mjs does for this repository. What it shows is untrusted and is only read:
+// It serves the page and the space from one address, as tools/serve.mjs does for this repository. What it
+// shows is untrusted and is only read:
 // nothing in it is run, and notes made on it are kept in memory unless --data says where. MIT
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { buildIndex } from '../index.mjs';
 import { createAtlas } from '../server.mjs';
 import { gather } from './gather.mjs';
 import { religions } from './religions.mjs';
+import { time } from './time.mjs';
 import { openZim } from './zim.mjs';
 
 const UI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../ui');
 const TYPES = /** @type {Record<string, string>} */ ({
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.json': 'application/json',
 });
 
 /** @type {Record<string, { says: string, make: (o: Record<string, string>) => Promise<any> }>} */
 export const SPACES = {
   repo: { says: '--root <a clone>', make: async o => buildIndex(need(o, 'root')) },
-  religions: { says: '--zim <file.zim> --from <the folder of gather.mjs>', make: async o => religions({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
+  religions: { says: '--zim <file.zim> --from <the folder of gather.mjs>',
+    make: async o => religions({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
+  time: { says: '--zim <file.zim> --from <the folder of gather.mjs>',
+    make: async o => time({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
 };
 
-/** the folder that a ZIM file was gathered to: it is read through the first time, which takes some minutes @param {Record<string, string>} o */
+/** the folder that a ZIM file was gathered to: it is read through the first time, which takes some minutes
+ * @param {Record<string, string>} o */
 async function gathered(o) {
   const dir = o.from || need(o, 'zim') + '.gathered';
   if (!fs.existsSync(path.join(dir, 'about.json'))) {
@@ -45,11 +54,23 @@ function need(o, k) {
 /** A server of a page and a space. page: the page a visitor to / is sent to
  * @param {any} index @param {{ port?: number, data?: string, page?: string }} [o] */
 export async function serveSpace(index, o = {}) {
-  const own = createAtlas({ index, links: index.links, watch: false, watchWorktrees: false, memory: !o.data, persist: !!o.data, dataDir: o.data });
+  const own = createAtlas({ index, links: index.links, watch: false, watchWorktrees: false, memory: !o.data,
+    persist: !!o.data, dataDir: o.data });
   const server = http.createServer((q, r) => {
-    const { pathname } = new URL(q.url || '/', 'http://x');
+    const { pathname, searchParams } = new URL(q.url || '/', 'http://x');
     if (pathname.startsWith('/atlas/')) {
       own.atlas(q, r);
+      return;
+    }
+    // (what a space can be asked besides what every space can)
+    for (const [at, answer] of Object.entries(index.routes || {})) if (pathname.startsWith(at)) {
+      const got = answer(pathname.slice(at.length), searchParams);
+      const small = /\bgzip\b/.test(String(q.headers['accept-encoding'] || ''));
+      r.writeHead(got ? 200 : 404,
+        { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache',
+        ...(small ? { 'Content-Encoding': 'gzip' } : {}) });
+      const body = got ? JSON.stringify(got) : '';
+      r.end(small ? gzipSync(body) : body);
       return;
     }
     if (pathname === '/') {
@@ -57,12 +78,14 @@ export async function serveSpace(index, o = {}) {
       return;
     }
     let f = '';
-    try { f = path.join(UI, path.normalize(decodeURIComponent(pathname))); } catch { /* it is not an address */ }
+    try { f = path.join(UI, path.normalize(decodeURIComponent(pathname)));
+      } catch { /* it is not an address */ }
     if (!f.startsWith(UI + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) {
       r.writeHead(404).end();
       return;
     }
-    r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream',
+      'Cache-Control': 'no-cache' });
     fs.createReadStream(f).pipe(r);
   });
   server.on('upgrade', (q, socket, head) => own.live.handleUpgrade(q, socket, head));
@@ -71,7 +94,8 @@ export async function serveSpace(index, o = {}) {
     server.listen(o.port ?? 8098, '127.0.0.1', () => done(null));
   });
   const at = server.address(), url = `http://127.0.0.1:${at && typeof at === 'object' ? at.port : 0}/`;
-  return { url, index, close: async () => { own.close(); server.closeAllConnections(); await new Promise(done => server.close(() => done(null))); } };
+  return { url, index, close: async () => { own.close(); server.closeAllConnections();
+    await new Promise(done => server.close(() => done(null))); } };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -82,7 +106,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log('which space? ' + Object.entries(SPACES).map(([k, s]) => `${k} ${s.says}`).join(', or '));
     process.exit(2);
   }
-  const index = await space.make(o), s = await serveSpace(index, { port: o.port ? Number(o.port) : undefined, data: o.data, page: index.page });
+  const index = await space.make(o),
+    s = await serveSpace(index,
+    { port: o.port ? Number(o.port) : undefined, data: o.data, page: index.page });
   console.log(`${name}: ${s.url} (${index.nodes.size.toLocaleString('en')} things, ${index.chunks.size.toLocaleString('en')} chunks, ${Math.round(index.buildMs)} ms)`);
   process.on('SIGINT', () => s.close().then(() => process.exit(0)));
 }

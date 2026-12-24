@@ -86,7 +86,7 @@ function isLocalOriginOk(req) {
 
 /**
  * Create an atlas HTTP handler, watcher, and SSE hub for a repository.
- * @param {{ root?: string, index?: ReturnType<typeof buildIndex>, links?: ReturnType<typeof buildLinks>, scopeContext?: any, watch?: boolean, debounceMs?: number }} [opts]
+ * @param {{ root?: string, index?: any, links?: ReturnType<typeof buildLinks>, scopeContext?: any, watch?: boolean, watchWorktrees?: boolean, memory?: boolean, persist?: boolean, dataDir?: string, debounceMs?: number }} [opts]
  */
 export function createAtlas(opts = {}) {
   const index = opts.index || buildIndex(opts.root);
@@ -647,11 +647,12 @@ export function startServer(opts = {}) {
   });
 }
 
-// CLI entry point: `node tools/atlas/server.mjs [--port 8097] [--root <dir>]`
+// CLI entry point: `node tools/atlas/server.mjs [--port 8097] [--root <dir>] [--data <dir>]`
+// What is not this repository is only read: its notes are kept in memory, unless --data says where they go.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   let port = DEFAULT_PORT;
-  let root;
+  let root, dataDir;
   for (let i = 0; i < args.length; ++i) {
     if (args[i] === '--port' && args[i + 1] !== undefined) {
       const n = Number(args[++i]);
@@ -663,9 +664,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       root = args[++i];
     } else if (args[i].startsWith('--root=')) {
       root = args[i].slice(7);
+    } else if (args[i] === '--data' && args[i + 1]) {
+      dataDir = args[++i];
     }
   }
-  const srv = await startServer({ port, root });
+  const other = root && fs.realpathSync(root) !== fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
+  const srv = await startServer({ port, root, dataDir, ...(other && !dataDir ? { memory: true, persist: false } : {}) });
   console.log(`atlas server: http://${srv.host}:${srv.port}/atlas (${srv.index.nodes.size} nodes, ${srv.index.chunks.size} chunks, ${srv.index.buildMs.toFixed(0)} ms)`);
   const stop = async () => { await srv.close(); process.exit(0); };
   process.on('SIGINT', stop);
