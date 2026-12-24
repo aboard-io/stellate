@@ -20,7 +20,7 @@ const LIST = {
   compose: { name: 'Compose', files: ['room-compose.js'] },
   tuning: { name: 'Tuning', files: ['room-tuning.js'] },
   script: { name: 'Script', files: ['room-script.js'], for: ['spl:'] },
-  learn: { name: 'Learn', files: ['room-learn.js'], for: ['course:', 'tutorial:'] },
+  learn: { name: 'Learn', files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
 const loaded = new Map(), made = {};
 const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(f + ' did not load')); }; (css ? document.head : document.body).append(e); })), loaded.get(f));

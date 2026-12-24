@@ -1,0 +1,162 @@
+// SCRIPTS, as a room: read, change and run SPL, STELLATE's language. The script is above and the console below. A script runs on the
+// open song (one step of undo; one that stops half way changes nothing) or on a copy of it, to listen to. What it changed is said
+// in plain words, and the sliders it declares stand beside it: moving one runs it again in place of the run before.
+//   spl:KIND/NAME   a script of the library's (ui/spl). spl:mine/NAME: one kept in this browser. room:script: an empty one
+// An edit to a script of the library's is kept as a draft until it is put back. Fills S88Rooms.made.script; defines S88Scripts
+// (the scripts kept as your own: all(), get(name), keep(name, src), drop(name)).
+(function (root) {
+'use strict';
+const { h, slider, menu, choice } = root.S88Plain, P = () => root.S88Spl, C = root.S88C, D = root.S88Doc, A = root.S88App, M = root.S88, clone = v => JSON.parse(JSON.stringify(v));
+const MINE = 's88.scripts', DRAFT = 's88.script-drafts', CSS = 'room-script.css';
+const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const own = root.S88Scripts = { all: () => Object.keys(read(MINE)).sort(), get: n => read(MINE)[n], keep: (n, src) => { const ok = write(MINE, { ...read(MINE), [n]: src }), p = root.S88Surface && root.S88Surface.page; if (ok && p) p.g.browse.again(); return ok; }, drop: n => { const d = read(MINE); delete d[n]; return write(MINE, d); } };
+const EMPTY = '# A script is read from the top down. This one says hello,\n# and sets the tempo of the song.\nsay "Hello"\nsong.bpm value=112\n';
+/** the machine's words are in capitals: said as a sentence */
+const plain = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const m = s.match(/[a-z]/g), up = s.match(/[A-Z]/g); if ((up || []).length > (m || []).length * 2) s = s.toLowerCase(); if (/select a picture entrance/i.test(s)) return 'There is no picture in the song\u2019s video to change. Put one in first.'; s = s.replace(/^([a-z]+\.[a-zA-Z]+) refused: /i, (_, c) => c + ' could not be done: '); return s.length > 220 ? s.slice(0, 200) + '\u2026' : s[0] ? (/^[a-z]+\.[a-zA-Z]/.test(s) ? s : s[0].toUpperCase() + s.slice(1)) : ''; };
+/** some of the library's instruments hand their design over as text */
+const args = (id, a) => id === 'design.instrument' && a && typeof a.inst === 'string' ? { ...a, inst: JSON.parse(a.inst) } : a;
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+const notesOf = t => (t.patterns || []).reduce((a, p) => a + p.notes.length, 0), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** what is different between two songs, in words: [{ text, t, tab }] */
+function changes(a, b, g, cmds) {
+  const out = [], say = (text, t, tab) => out.push({ text, t, tab }), nice = g.nice;
+  if (cmds.some(c => /^(song\.(init|put|load|new)|band\.newSong)$/.test(c)) && !same(a.tracks, b.tracks)) { say('A new song, ' + nice(b.name || 'Untitled') + ': ' + count(b.tracks.length, 'sound') + ', ' + count(b.sections.length, 'part') + ', ' + b.bpm + ' beats a minute'); return out; }
+  if (a.name !== b.name) say('The song is called ' + nice(b.name)); if (a.bpm !== b.bpm) say('The tempo is ' + b.bpm + ', it was ' + a.bpm); if (a.swing !== b.swing) say('The swing changed');
+  if (a.key !== b.key || a.scale !== b.scale) say('The key is ' + C.fmt.key(b.key) + ' ' + String(nice(typeof b.scale === 'number' ? (root.S88D.SCALES || [])[b.scale]?.name || '' : b.scale || '')).toLowerCase());
+  if (a.sections.length !== b.sections.length) say(count(b.sections.length, 'part') + ', it had ' + a.sections.length); else if (!same(a.sections, b.sections) || !same(a.scenes, b.scenes)) say('The order of the parts, or what plays in them');
+  b.tracks.forEach((t, i) => { const o = a.tracks[i], n = nice(t.name || 'Sound ' + (i + 1)); if (!o) { say('A new sound, ' + n, i, 'sound'); return; } if (o === t || same(o, t)) return; const from = out.length;
+    const d = notesOf(t) - notesOf(o); if (!same(o.patterns, t.patterns)) { const mg = p => (p.patterns || []).reduce((s, x) => s + (x.mangles || []).length, 0); if (mg(t) !== mg(o)) say(n + ': ' + (mg(t) > mg(o) ? 'its notes are changed as they play' : 'its notes play as written'), i, 'notes'); else say(n + ': ' + (d > 0 ? count(d, 'more note') : d < 0 ? count(-d, 'note') + ' fewer' : 'its notes changed'), i, 'notes'); }
+    if (!same(o.patch, t.patch) || !same(o.kit, t.kit) || o.mode !== t.mode) say(n + ': its sound', i, 'sound');
+    if (!same(o.inserts, t.inserts)) { const e = (t.inserts || []).length - (o.inserts || []).length; say(n + ': ' + (e > 0 ? 'an effect put on it' : e < 0 ? 'an effect taken off' : 'its effects'), i, 'effects'); }
+    if (out.length === from) say(n + ': its settings', i, 'mix'); });
+  if (b.tracks.length < a.tracks.length) say(count(a.tracks.length - b.tracks.length, 'sound') + ' taken out');
+  if (!same(a.vid, b.vid) || !same(a.video, b.video)) say('The video', null, 'video'); const know = new Set(['name', 'bpm', 'swing', 'key', 'scale', 'sections', 'scenes', 'tracks', 'vid', 'video', 'micro', 'tables']);
+  const more = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !know.has(k) && !same(a[k], b[k])); if (more.length) say('The song\u2019s settings: ' + more.map(k => ({ fx: 'the shared effects', master: 'the level', eq: 'the final EQ', chords: 'the chords' }[k] || k)).join(', '));
+  if (!out.length && (b.tables || []).length > (a.tables || []).length) say('A wave kept in the song, ' + nice(b.tables[b.tables.length - 1].name || 'New'));
+  if (!out.length && (b.micro || []).length > (a.micro || []).length) say('A design kept in the song, ' + nice(b.micro[b.micro.length - 1].name)); return out;
+}
+
+/** a script run on the open song: one step of undo, or nothing at all when it stops */
+async function runHere(g, src, values) {
+  const base = A.splHost, sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, cmds = [], parsed = P().parse(src), move = A.transitionScript(parsed); A.U.track = Math.min(g.U.t, M.song.tracks.length - 1); A.U.arrange.at = g.U.k;
+  // (a change to a recording works on one picture's entrance: the first of the open part, when none is chosen)
+  if (/^\s*vid\.mangle\b/m.test(src) && A.vid) { const q = A.vid.cues(M.song), ok = i => q[i] && /IN$/.test(q[i].do), v = A.vid.ui(); if (!ok(v.cue)) { const bar = g.secStart(g.U.k), i = q.findIndex((x, j) => ok(j) && x.bar >= bar); v.cue = i < 0 ? q.findIndex((x, j) => ok(j)) : i; } }
+  D.begin(); D.seal(); const from = D.history.length, redo = [...D.future], was = clone(M.song); let r, note = '';
+  const host = { ...base, song: () => { A.designFlush(); return M.song; }, here: () => Object.defineProperty(base.here(), 'values', { value: values || {}, enumerable: true }), check: (id, a) => base.check(id, args(id, a)), exec: (id, a) => { cmds.push(id); a = args(id, a); if (move && id === 'section.transition') a = { ...a, source: src }; A.designFlush(id); return base.exec(id, a); } };
+  A.designHold(true);
+  try { r = await P().run(src, host, sess); if (r.ok && designs(cmds)) { if (C.can('design.use', {})) { await base.exec('design.use', {}); cmds.push('design.use'); } else note = plain(C.whyNot('design.use', {})); } }
+  catch (e) { r = { ok: false, error: e.message, line: 0, out: [] }; } finally { try { A.designHold(false); } finally { D.end(); } }
+  if (D.history.length > from) { if (r.ok) D.collapse(from, 'RUN'); else D.cancelRun(from, redo); }
+  if (g.U.t >= M.song.tracks.length) g.U.t = 0; if (g.U.k >= M.song.sections.length) g.U.k = 0;
+  return { ...r, cmds, note, vars: sess.vars, said: r.ok ? changes(was, M.song, g, cmds) : [] };
+}
+/** a script that draws a design (an effect, a change to notes, a voice) and does not say where it goes: it is put on the chosen sound */
+const designs = cmds => cmds.some(c => c === 'design.program' || c === 'design.new') && !cmds.includes('design.use');
+let eased = null;
+/** the same on a copy, in the hidden page that runs scripts: the song it makes comes back */
+async function runApart(g, src, values) {
+  const w = await root.S88Songs.machine(); if (eased !== w) { eased = w; const H = w.S88App.splHost, ex = H.exec, ck = H.check; H.exec = (id, a) => ex(id, args(id, a)); H.check = (id, a) => ck(id, args(id, a)); }
+  const from = { song: M.song, at: { track: g.U.t, section: g.U.k }, values }; let r = await root.S88Songs.cell(src, from); if (r.ok && designs(r.cmds)) { const x = await root.S88Songs.cell(src + '\ndesign.use\n', from); if (x.ok) r = x; } if (!r.ok) return r;
+  // (a change to this song is heard in the part that is open; a song of its own from its start)
+  if (!r.cmds.some(c => /^song\.(init|put|load)|newSong/.test(c)) && r.song.sections[g.U.k]) r.song.sections = [r.song.sections[g.U.k]]; return r;
+}
+const controls = vars => [...vars.values()].flatMap(v => root.S88DocCells.controls(v)).filter((c, i, a) => a.findIndex(x => x.key === c.key) === i);
+
+// ---- the editor: a text box that shows nothing but its caret, over the same words in colour
+function editor({ src, changed, run }) {
+  const Ide = root.S88Ide, ta = h('textarea', { spellcheck: false, autocapitalize: 'off', autocomplete: 'off', wrap: 'off', 'aria-label': 'Script', 'data-k': 'script-text' }), code = h('pre', { 'aria-hidden': 'true' }), gut = h('div', { class: 'gut', 'aria-hidden': 'true' }), pop = h('div', { class: 'comp', role: 'listbox', id: 'spl-words', hidden: true, 'aria-label': 'What can come here' });
+  const says = h('button', { type: 'button', class: 'errs', 'aria-live': 'polite', hidden: true, onclick: () => goLine(bad.line) }), page = h('div', { class: 'page' }, code, ta, pop), el = h('div', { class: 'ed', 'data-scroll': 'script' }, gut, page); let bad = null, timer = 0, items = [], at = 0, rep = 0;
+  const draw = () => { const r = Ide.renderHighlightedHtml(ta.value, 'spl', 1, bad ? bad.line : 0, 0); code.innerHTML = r.codeHtml; gut.innerHTML = r.gutterHtml; };
+  const show = b => { bad = b && b.line >= 0 ? b : null; says.hidden = !bad; if (bad) says.textContent = (bad.line ? 'Line ' + bad.line + '. ' : '') + plain(bad.error); draw(); };
+  const check = () => { const r = Ide.analyze(ta.value, ta.value, 'full', null, 'SCRIPT', {}); show(r.ok ? null : { line: r.editorLine || r.line || 0, error: r.error }); };
+  const goLine = n => { const lines = ta.value.split('\n'), i = lines.slice(0, Math.max(0, n - 1)).reduce((a, l) => a + l.length + 1, 0); ta.focus(); ta.setSelectionRange(i, i + (lines[n - 1] || '').length); el.scrollTop = Math.max(0, (n - 4) * lineH()); };
+  const lineH = () => parseFloat(getComputedStyle(code).lineHeight), hide = () => { pop.hidden = true; items = []; ta.removeAttribute('aria-activedescendant'); };
+  const put = (text, back = 0) => { if (back) ta.setSelectionRange(ta.selectionStart - back, ta.selectionEnd); if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } };
+  const take = i => { const x = items[i]; hide(); if (x) { ta.focus(); put(x.insert, x.replace || 0); hide(); } };
+  function suggest(force) { const pos = ta.selectionStart; if (pos !== ta.selectionEnd) return hide(); const r = Ide.getCompletions(ta.value, pos, ta.value, '', 'SCRIPT', 'spl'); if (!force && !r.word) return hide(); items = r.items.filter(x => x.insert).slice(0, 8); if (!items.length) return hide(); at = 0; rep = r.word.length;
+    const line = ta.value.slice(0, pos).split('\n'), px = parseFloat(getComputedStyle(code).fontSize) * 0.602; pop.replaceChildren(...items.map((x, i) => h('div', { role: 'option', id: 'spl-w' + i, 'aria-selected': String(!i), onpointerdown: e => { e.preventDefault(); take(i); } }, h('b', null, x.label), h('small', null, plain(x.doc || (x.sig !== x.label ? x.sig : '') || '')))));
+    pop.hidden = false; const y = line.length * lineH() + 12, left = Math.max(0, (line[line.length - 1].length - rep) * px); pop.style.top = (y + pop.offsetHeight > Math.max(page.clientHeight, el.scrollTop + el.clientHeight) && y > pop.offsetHeight + lineH() ? y - pop.offsetHeight - lineH() - 4 : y) + 'px'; pop.style.left = Math.min(left, Math.max(0, el.clientWidth + el.scrollLeft - pop.offsetWidth - 60)) + 'px'; ta.setAttribute('aria-activedescendant', 'spl-w0'); }
+  ta.addEventListener('input', e => { bad = null; draw(); changed(ta.value); clearTimeout(timer); timer = setTimeout(check, 350); if (e.inputType && /^insertText|^delete/.test(e.inputType)) suggest(); else hide(); });
+  ta.addEventListener('blur', () => setTimeout(hide, 120)); ta.addEventListener('click', hide);
+  ta.addEventListener('keydown', e => { const cmd = e.metaKey || e.ctrlKey; e.stopPropagation(); // (the page's own keys play notes and leave the room: not while a script is being typed)
+    if (!pop.hidden) { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); at = (at + d + items.length) % items.length; [...pop.children].forEach((c, i) => { c.setAttribute('aria-selected', String(i === at)); if (i === at) c.scrollIntoView({ block: 'nearest' }); }); ta.setAttribute('aria-activedescendant', 'spl-w' + at); return; } if ((e.key === 'Enter' || e.key === 'Tab') && !cmd) { e.preventDefault(); take(at); return; } if (e.key === 'Escape') { hide(); return; } if (/^Arrow|Home|End/.test(e.key)) hide(); }
+    if (cmd && e.key === 'Enter') { e.preventDefault(); run(); } else if (e.ctrlKey && e.key === ' ') { e.preventDefault(); suggest(true); } else if (e.key === 'Escape') { const b = el.closest('.nroom').querySelector('[data-k=script-run]'); if (b) b.focus(); }
+    else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put('  '); } else if (e.key === 'Enter' && !cmd) { const line = ta.value.slice(0, ta.selectionStart).split('\n').pop(), ind = /^ */.exec(line)[0], deep = /^\s*(for|if|else|while|repeat|def|effect|mangle|voice|chain|fused|per_block)\b/.test(line) && !/\bend\s*$/.test(line) ? '  ' : ''; if (ind || deep) { e.preventDefault(); put('\n' + ind + deep); } } });
+  const set = text => { ta.value = text; check(); hide(); }; set(src); return { el, says, ta, set, show, check, get value() { return ta.value; } };
+}
+
+// ---- the console: one line at a time, on the open song
+function consoleHost(g) {
+  const L = root.S88L, drum = t => (M.song.tracks[t] || {}).mode === 3, list = () => { const k = drum(g.U.t) ? 'kits' : 'patches'; return L.presets[k] || (L.loadPresets(k), []); };
+  return { song: () => M.song, activeTrack: () => g.U.t, kinds: () => root.S88SoundKinds, setActiveTrack: t => { g.U.t = Math.max(0, Math.min(M.song.tracks.length - 1, t)); A.U.track = g.U.t; }, selectedSec: () => g.U.k, setSelectedSec: k => g.goBar(g.secStart(k)), activePat: t => g.patAt(g.U.k, t), setActivePat: () => {}, isPlaying: () => g.playing(), togglePlay: () => g.play(),
+    undo: () => { if (!D.canUndo()) return null; const l = D.history[D.history.length - 1].label; C.exec('edit.undo', {}); return plain(l) || 'the last change'; }, redo: () => { if (!D.canRedo()) return null; const l = D.future[D.future.length - 1].label; C.exec('edit.redo', {}); return plain(l) || 'the change'; },
+    setTab: v => { const tab = { sound: 'sound', mix: 'mix', ops: 'sound', lanes: 'notes', arrange: 'chords' }[v]; if (v === 'score') g.enter('room:score'); else if (tab) { g.U.tab = tab; g.U.shut = false; g.leave(); } }, dispatch: (ops, label) => g.edit(ops, label || 'CONSOLE'), historyLen: () => D.history.length, collapseHistory: (from, label) => D.collapse(from, label), lastDocError: () => D.errors[D.errors.length - 1] || '',
+    clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
+    applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.set(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.set(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND') };
+}
+let repl = null; const lines = [];
+function consoleBox(g) {
+  if (!repl) repl = root.S88Repl.create(consoleHost(g));
+  const log = h('div', { class: 'log', role: 'log', 'aria-label': 'Console', 'data-scroll': 'console' }), sug = h('div', { class: 'sug' }), at = h('label', { for: 'spl-line' }), inp = h('input', { class: 'pl-in', id: 'spl-line', 'data-k': 'console', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'One line. Try: bpm 120' });
+  const line = x => h('div', { class: 'l-' + x.kind }, x.text), push = (kind, text) => { const x = { kind, text: typeof text === 'string' ? text : String(text && text.text || text || '') }; lines.push(x); if (lines.length > 400) lines.shift(); log.append(line(x)); log.scrollTop = 1e6; };
+  const look = () => { const v = inp.value, r = v.trim() ? repl.suggest(v) : null, items = r ? r.items.slice(0, 6) : [['help', 'every word it knows'], ['show', 'the notes of this part'], ['= c4 e g', 'write notes'], ['bpm 120', 'the tempo']].map(([l, d]) => ({ label: l, insert: l, desc: d })); sug.replaceChildren(...items.map(i => h('button', { type: 'button', class: 'pl-b pl-q', title: i.desc || null, onclick: () => { inp.value = i.insert; inp.focus(); look(); } }, i.label)), h('small', null, r && r.help ? plain(typeof r.help === 'string' ? r.help : [r.help.syntax, r.help.desc].filter(Boolean).join('. ')) : '')); };
+  let busy = false; const go = async () => { const v = inp.value.trim(); if (!v || busy) return; busy = true; inp.value = ''; if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); } else try { A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await repl.run(v, push); if (r && r.prefill) inp.value = r.prefill; } catch (e) { push('err', e.message); } busy = false; look(); where(); inp.focus(); };
+  inp.addEventListener('input', look); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); inp.value = e.key === 'ArrowUp' ? repl.histUp() : repl.histDown(); inp.setSelectionRange(1e4, 1e4); look(); } else if (e.key === 'Tab' && !e.shiftKey && inp.value.trim()) { const i = repl.suggest(inp.value).items[0]; if (i && i.insert !== inp.value) { e.preventDefault(); inp.value = i.insert; look(); } } else if (e.key === 'Escape') { if (inp.value) { inp.value = ''; look(); } else inp.blur(); } });
+  const where = () => { at.textContent = (M.song.tracks[g.U.t] ? g.nice(M.song.tracks[g.U.t].name) : '') + ', ' + g.secName(g.U.k); };
+  for (const x of lines) log.append(line(x)); look(); where(); setTimeout(() => { log.scrollTop = 1e6; });
+  return { el: h('section', { class: 'con rcard', 'aria-label': 'Console' }, log, sug, h('div', { class: 'ask' }, at, inp, h('button', { type: 'button', class: 'pl-b', onclick: go }, 'Do it'))), where };
+}
+
+// ---- a script's own panel (use "panels"): what it would do to the notes of this part, before it is kept
+function notesPicture(view) {
+  const a = view.pat.notes, b = view.preview, all = a.concat(b), len = view.pat.len, lo = Math.min(...all.map(n => n.n)) - 1, hi = Math.max(...all.map(n => n.n)) + 1, W = 280, H = 96, y = n => H - (n - lo + 0.5) / (hi - lo + 1) * H, key = n => n.s + ':' + n.n, old = new Set(a.map(key)), now = new Set(b.map(key));
+  const bar = (n, c) => `<rect x="${n.s / len * W + 0.5}" y="${y(n.n) - 3}" width="${Math.max(3, n.l / len * W - 1)}" height="6" rx="2" class="${c}"></rect>`;
+  return h('div', { class: 'np', role: 'img', 'aria-label': count(b.filter(n => !old.has(key(n))).length, 'new note') + ', ' + a.filter(n => !now.has(key(n))).length + ' taken out', html: `<svg viewBox="0 0 ${W} ${H}">${a.filter(n => !now.has(key(n))).map(n => bar(n, 'gone')).join('')}${b.map(n => bar(n, old.has(key(n)) ? 'kept' : 'new')).join('')}</svg>` });
+}
+
+root.S88Rooms.made.script = async (el, g, id) => {
+  await root.S88Rooms.need(CSS, 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
+  const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : 'New script'), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
+  if (path) { const r = await fetch(path); if (!r.ok) throw new Error('its file is not here'); first = (await r.text()).replace(/\r/g, ''); }
+  const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g); let keepIt = 0;
+  const ed = editor({ src: draft != null ? draft : first, run: () => run(), changed: src => { clearTimeout(keepIt); keepIt = setTimeout(save, 400); values = {}; if (result && !hearing) { result = null; draw(); } } }), panels = () => (P().parse(ed.value).uses || []).includes('panels');
+  const save = () => { clearTimeout(keepIt); const d = read(DRAFT); if (ed.value === first) delete d[id]; else d[id] = ed.value; write(DRAFT, d); };
+  const settle = (what, r) => { busy = ''; if (gone) return; ed.show(r.ok ? null : { line: r.line || 0, error: r.error }); result = { what, ...r }; if (r.ok && r.vars) made = controls(r.vars); draw(); };
+  async function run(again) {
+    if (busy) return; busy = 'run'; draw(); if (panels()) { C.exec('spl.text', { value: ed.value }); A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await A.splRun(ed.value); settle('panel', r); return; }
+    // (a slider moved: this run takes the place of the last one, if nothing has been done since)
+    if (again && last && last === M.song) C.exec('edit.undo', {}); const r = await runHere(g, ed.value, values); last = r.ok ? M.song : null; settle('run', r); g.paint();
+  }
+  async function listen() {
+    if (hearing) { hearing = false; result = null; player.stop(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
+    let r; try { r = await runApart(g, ed.value, values); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await player.play('script', r.song); } settle('hear', r);
+  }
+  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values); if (hearing && r.ok) await player.play('script', r.song); settle('hear', r); } else if (last) run(true); }, 140); };
+  const panel = async (cmd, a) => { const was = A.scriptPanel(); C.exec(cmd, a); for (let i = 0; i < 60 && A.scriptPanel() === was && cmd !== 'spl.action'; ++i) await new Promise(r => setTimeout(r, 25)); if (cmd === 'spl.action' && ['apply', 'loop'].includes(a.action)) { result = { what: 'kept', ok: true, out: [], said: [{ text: 'The notes are kept in this part', t: g.U.t, tab: 'notes' }] }; } draw(); };
+  /** one control a script declares */
+  const control = (c, set) => { const v = values[c.key] ?? c.value ?? c.low ?? 0, lab = c.label || c.key;
+    if (c.kind === 'choice' && c.options) return h('label', { class: 'row' }, h('span', null, lab), h('select', { class: 'pl-pick', onchange: x => set(c.key, +x.target.value) }, c.options.map((o, i) => h('option', { value: i, selected: i === v }, plain(typeof o === 'string' ? o : o.label || o.name || o)))));
+    if (c.kind === 'toggle') return h('div', { class: 'row' }, h('span', null, lab), choice(lab, [[0, 'Off'], [1, 'On']], +!!v, x => { set(c.key, x); draw(); }));
+    if (c.kind === 'field') return h('label', { class: 'row' }, h('span', null, lab), h('input', { class: 'pl-in', value: v, maxlength: c.limit || 60, onchange: x => set(c.key, x.target.value) }));
+    if (c.kind === 'steps' && Array.isArray(v)) return h('div', { class: 'row' }, h('span', null, lab), h('div', { class: 'st', role: 'group', 'aria-label': lab }, v.map((b, i) => h('button', { type: 'button', 'aria-pressed': String(!!b), 'aria-label': lab + ' ' + (i + 1), onclick: () => (set.step ? set.step(c.key, i) : (set(c.key, v.map((x, j) => j === i ? 1 - x : x)), draw())) }))));
+    if (typeof v !== 'number' || !(c.high > c.low)) return null; const out = h('output', null, String(v)), whole = [c.low, c.high, v].every(Number.isInteger); return h('div', { class: 'row' }, h('span', null, lab), slider({ id: 'spl.' + c.key, label: lab, value: v, min: c.low, max: c.high, set: x => { x = whole ? Math.round(x) : +x.toFixed(3); out.textContent = x; set(c.key, x); } }), out); };
+  function panelCard() { const v = A.scriptPanel(); if (!v || A.U.spl.src !== ed.value) return null; const set = (key, value) => (typeof value === 'number' ? panel('spl.control', { key, value }) : panel('spl.field', { key, value })); set.step = (key, i) => panel('spl.control', { key, value: i }); const names = { before: 'Hear it as it was', after: 'Hear it changed', stop: 'Stop', apply: 'Keep it', loop: 'Keep it every other time', sequence: 'Hear the turns' };
+    return h('section', { class: 'rcard' }, h('h3', null, plain(v.title)), notesPicture(v), v.problem && !C.can('spl.action', { action: 'apply' }) ? h('p', { class: 'soft' }, plain(v.problem)) : null, v.widgets.filter(w => ['slider', 'choice', 'steps', 'field', 'toggle'].includes(w.kind)).map(w => control({ ...w }, set)), h('div', { class: 'acts' }, v.widgets.map((w, i) => names[w.kind] && h('button', { type: 'button', class: 'pl-b', disabled: C.can('spl.action', { action: w.kind, row: i }) ? null : true, onclick: () => panel('spl.action', { action: w.kind, row: i }) }, names[w.kind])))); }
+  function resultCard() { if (!result || result.ok && result.what === 'panel') return null; const r = result, S = r.said || [];
+    if (!r.ok) return h('section', { class: 'rcard', role: 'status' }, h('h3', null, r.line ? 'It stopped at line ' + r.line : 'It did not run'), h('p', null, plain(r.error)), r.what === 'run' ? h('p', { class: 'soft' }, 'The song is as it was.') : null);
+    const go = x => { if (x.t != null) { g.U.t = x.t; A.U.track = x.t; } g.U.tab = x.tab; g.U.shut = false; g.leave(); g.paint(); };
+    return h('section', { class: 'rcard', role: 'status' }, h('h3', null, r.what === 'hear' ? (hearing ? 'Playing a copy' : 'There is nothing to hear') : 'What changed'), r.what === 'hear' ? h('p', { class: 'soft' }, hearing ? 'The song is not changed.' : 'The script leaves no notes.') : null, r.note ? h('p', null, r.note) : null,
+      r.what === 'run' && !S.length ? h('p', { class: 'soft' }, 'Nothing in the song.') : S.length ? h('ul', null, S.slice(0, 12).map(x => h('li', null, x.tab ? h('button', { type: 'button', class: 'link', onclick: () => go(x) }, x.text) : x.text))) : null, r.out && r.out.length ? h('pre', { class: 'out' }, r.out.slice(-40).join('\n')) : null, r.what === 'run' && last === M.song && S.length ? h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('edit.undo', {}); last = null; result = null; draw(); } }, 'Undo') : null); }
+  const about = () => (result || (made && made.length) || !e ? null : h('section', { class: 'rcard' }, h('h3', null, name), h('p', null, e.about || 'A script of the library\u2019s. Change it as you like: yours is kept here, and it can be put back.')));
+  const start = text => { ed.set(text); save(); values = {}; made = null; result = null; draw(); };
+  const file = () => { const i = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = i.files[0]; if (f) { start(await f.text()); name = f.name.replace(/\.\w+$/, ''); draw(); } } }); i.click(); };
+  const saveAs = at => g.ask(at, 'Name', mine || name.slice(0, 16), n => { if (!own.keep(n, ed.value)) return g.say('This browser would not keep it. Save it to a file'); const text = ed.value; if (mine !== n) ed.set(first); else first = text; save(); g.say(n + ' is kept as yours'); if (mine !== n) g.enter('spl:mine/' + n); });
+  const more = at => menu(at, [{ label: 'New script', go: () => g.enter('room:script') }, ...own.all().map(n => ({ label: n, note: 'yours', on: n === mine, go: () => g.enter('spl:mine/' + n) })), { label: 'From the library\u2026', go: () => { g.leave(); g.find('scripts'); } }, { label: 'This song, as a script', go: () => { start(root.S88SongSpl.write(M.song)); } }, '-', { label: 'Open a file\u2026', go: file }, { label: 'Save to a file', go: () => root.S88L.download(name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') }, '-', !mine && ed.value !== first && { label: 'Put it back as it came', go: () => start(first) }, mine && { label: 'Throw it away', bad: true, go: () => { own.drop(mine); g.say(mine + ' is thrown away'); g.leave(); } }], { label: 'Scripts' });
+  function draw() { if (gone) return; const S = M.song; bar.replaceChildren(h('h2', null, name), h('label', { class: 'on' }, h('span', null, 'On'), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': 'The sound it works on', onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || 'Sound ' + (i + 1)))))), h('span', { class: 'sp' }),
+    h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-hear', 'aria-pressed': String(hearing), disabled: busy === 'run' || panels() || null, title: 'On a copy. The song is not changed', onclick: listen }, busy === 'hear' && !hearing ? 'Wait\u2026' : hearing ? 'Stop' : 'Listen'), h('button', { type: 'button', class: 'pl-b go', 'data-k': 'script-run', disabled: busy === 'run' || null, onclick: () => run() }, busy === 'run' ? 'Running\u2026' : panels() ? 'Show it' : 'Run on the song'), h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-keep', onclick: x => saveAs(x.currentTarget) }, 'Keep as yours'), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'script-more', 'aria-haspopup': 'menu', onclick: x => more(x.currentTarget) }, 'More'));
+    side.replaceChildren(...[about(), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, 'Its controls'), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, 'Run it, or listen, and move them.') : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
+  el.append(bar, h('div', { class: 'fill desk' }, h('section', { class: 'rcard sheet', 'aria-label': 'The script' }, ed.el, ed.says), side, con.el)); draw();
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); gone = true; clearTimeout(timer); player.end(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+};
+})(window);

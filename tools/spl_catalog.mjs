@@ -443,12 +443,12 @@ for (const line of read(join(root, 'first.txt')).split(/\r?\n/)) {
 if (picks.length !== 12) errors.push('ui/spl/first.txt: choose twelve starting points');
 // These slots have no native fallback. Moving them would change saved cues.
 for (let i=0;i<372;i++) if (!wipeCode[i]) errors.push('Missing wipe '+i);
-// The guided tutorials, each read as the Studio reads it
-{ const filename=join(ui,'tutorial.js'); runInContext(read(filename),ctx,{filename}); }
+// The guided tutorials, each read as the page reads it
+{ const filename=join(ui,'tutorials/card.js'); runInContext(read(filename),ctx,{filename}); }
 for (const file of readdirSync(tutorialsDir).filter(f=>f.endsWith('.spl')).sort()) {
   const id=file.slice(0,-4), fail=message=>errors.push('ui/tutorials/'+file+': '+message);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) { fail('Use lowercase letters, digits and hyphens'); continue; }
-  try { const t=await ctx.window.S88Tutorial.read(read(join(tutorialsDir,file)));
+  try { const t=await ctx.window.S88TutorialCard.read(read(join(tutorialsDir,file)));
     tutorials.push({id,path:'tutorials/'+file,title:t.title,about:t.about,steps:t.steps.length,order:t.order??999});
   } catch (e) { fail(e.message); }
 }

@@ -8,9 +8,10 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 /** whether a song plays recordings, which the engine is sent the first time one does */
 const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
 function player() {
-  const p = { engine: null, status: null, on: null, level: null, an: null, song: null, full: false, turn: 0 };
+  const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, full: false, turn: 0 };
   let coming = null;
   const make = async () => {
+    if (!root.S88Web) throw new Error('This app has one engine, the song\u2019s, so nothing can be heard beside it. Use it, and Undo takes it off again'); // (the browser can start a second)
     const e = await root.S88Web.engine({ status: s => { p.status = s; }, failed: () => { p.on = null; } }), ac = e.context, split = ac.createChannelSplitter(2);
     p.level = ac.createGain(); p.level.gain.value = 0; p.an = [0, 1, 2].map(() => { const a = ac.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = 0.7; return a; });
     e.node.connect(p.level); p.level.connect(ac.destination); p.level.connect(p.an[0]); p.level.connect(split); split.connect(p.an[1], 0); split.connect(p.an[2], 1); p.engine = e; return e;
@@ -23,12 +24,15 @@ function player() {
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
     if (!go) { await pause(60); await e.call('stop'); }
+    // (the recordings it plays: this engine has none of the song's own)
+    const M = root.S88, ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q)) : [];
+    if (ids.length) { for (const m of await M.audioOut(ids)) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); p.sent.add(m.id); } if (mine !== p.turn) return false; }
     const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
     if (!go) { await e.call('transport', { mode: 'SONG', rec: false, metro: false }); await e.call('locate', 0); await e.call('play'); if (e.context.state === 'suspended') await e.context.resume(); fade(0.9); } return true;
   };
   p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
-  p.end = () => { ++p.turn; p.on = null; const e = p.engine; p.engine = null; p.full = false; p.status = null; if (!e) return; p.level.gain.setTargetAtTime(0, e.context.currentTime, 0.02); setTimeout(() => e.dispose(), 300); };
+  p.end = () => { ++p.turn; p.on = null; const e = p.engine; p.engine = null; p.sent.clear(); p.full = false; p.status = null; if (!e) return; p.level.gain.setTargetAtTime(0, e.context.currentTime, 0.02); setTimeout(() => e.dispose(), 300); };
   p.data = () => { if (!p.an) return null; const n = 2048, get = a => { const b = new Float32Array(n); a.getFloatTimeDomainData(b); return b; }, bins = new Uint8Array(1024); p.an[0].getByteFrequencyData(bins); return { mono: get(p.an[0]), l: get(p.an[1]), r: get(p.an[2]), bins, sampleRate: p.engine ? p.engine.context.sampleRate : 48000 }; };
   p.peak = () => (p.an ? Math.max(...p.data().mono.map(Math.abs)) : 0);
   return p;
