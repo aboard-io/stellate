@@ -34,7 +34,8 @@ B.setGenres(J('ui/genres.json')); B.setCast(J('ui/cast.json')); B.usePresets(lis
 for (const g of B.genres()) for (const m of [0, 1, 2, 3]) want(m ? 'patches' : 'kits', B.soundFor(B.genre(g.name), m), 'the genre ' + g.name);
 for (const [t, of] of Object.entries({ SOUNDS: B.SOUNDS, WHO: B.WHO, AMPS: B.AMPS })) for (const n of Object.values(of)) if (n) want('patches', n, 'B.' + t);
 for (const n of Object.keys(B.RANGES)) want('patches', n, 'B.RANGES');
-for (const n of Object.keys(B.SOUND_TRIMS)) want(n.startsWith('KIT ') ? 'kits' : 'patches', n.replace(/^KIT /, ''), 'B.SOUND_TRIMS');
+// (KIT: the drummer's. A kit that another player has goes by its name alone)
+for (const n of Object.keys(B.SOUND_TRIMS)) want(n.startsWith('KIT ') || named(lists.kits, n) ? 'kits' : 'patches', n.replace(/^KIT /, ''), 'B.SOUND_TRIMS');
 for (const n of [...B.MACHINE_KITS, ...Object.values(B.KITS)]) want('kits', n, 'B.KITS');
 for (const g of J('ui/genres.json').genres) {                              // (what the seed may choose, and the players some songs add)
   for (const [m, some] of Object.entries(g.choose?.sounds || {})) for (const [n] of some || []) want(+m ? 'patches' : 'kits', n, 'the genre ' + g.name);
