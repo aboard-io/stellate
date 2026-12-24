@@ -1,4 +1,4 @@
-// What a document's cell made, drawn (ui/doc-page.js): a song as an arrangement strip with a playhead, notes on a staff or
+// What a document's cell made, drawn (ui/doc-cells-plane.js): a song as an arrangement strip with a playhead, notes on a staff or
 // a drum grid, steps, a wave, an effect as its signal graph; and the controls a cell puts under itself (SPL's widgets and
 // controls libraries), each a picture to drag, with arrow keys. Every one is a plain element. Defines S88DocViews.
 (function (root) {

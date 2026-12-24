@@ -22,9 +22,9 @@ Table: Functions of classics
 | [`walnut`](#walnut) | Makes WALNUT, a synthesizer of three oscillators for one note at a time. |
 | [`quintet`](#quintet) | Makes QUINTET, a synthesizer of five voices. |
 | [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
-| [`orrery_movers`](#orrery-movers) | What can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp). |
-| [`orrery_moved`](#orrery-moved) |  |
-| [`orrery`](#orrery) | Twelve voices taken in turn; ROUTES says what moves what, up to twenty: [["lfo1", "cutoff", 0.3], ["wheel", "lfo1_depth", 1]]. |
+| [`orrery_movers`](#orrery-movers) | Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel. |
+| [`orrery_moved`](#orrery-moved) | Gives the names of the settings that can be moved in ORRERY, such as the cutoff. |
+| [`orrery`](#orrery) | Makes ORRERY, a synthesizer of twelve voices whose settings can move one another. |
 | [`chords`](#chords) | Writes chords in a short form. |
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 
@@ -414,7 +414,20 @@ See also: [`walnut`](lib-classics.md#walnut), [`patch`](lib-racks.md#patch).
 orrery_movers()
 ```
 
-What can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp).
+Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel.
+
+Returns: (list of strings) The names, in the order of the engine.
+
+```spl alone
+use "classics"
+say orrery_movers()
+```
+
+```result
+["", "env1", "env2", "env3", "env4", "env5", "lfo1", "lfo2", "lfo3", "lfo4", "lfo5", "vib", "ramp1", "ramp2", "ramp3", "ramp4", "track1", "track2", "track3", "lag", "key", "velocity", "press", "wheel"
+```
+
+See also: [`orrery_moved`](lib-classics.md#orrery-moved), [`orrery`](lib-classics.md#orrery).
 
 ## orrery_moved
 
@@ -422,21 +435,54 @@ What can move something in ORRERY, and what can be moved, in the engine's own or
 orrery_moved()
 ```
 
+Gives the names of the settings that can be moved in ORRERY, such as the cutoff.
+
+Returns: (list of strings) The names, in the order of the engine.
+
+```spl alone
+use "classics"
+say orrery_moved()
+```
+
+```result
+["", "pitch", "freq1", "freq2", "width1", "width2", "vol1", "vol2", "noise", "fm", "cutoff", "resonance", "drive", "loudness", "pan", "detune", "glide", "vib", "lfo1_rate", "lfo2_rate", "lfo3_rate", "
+```
+
+See also: [`orrery_movers`](lib-classics.md#orrery-movers), [`orrery`](lib-classics.md#orrery).
+
 ## orrery
 
 ```text
 orrery(r, at, routes)
 ```
 
-Twelve voices taken in turn; ROUTES says what moves what, up to twenty: [["lfo1", "cutoff", 0.3], ["wheel", "lfo1_depth", 1]]. With a STACK of circuits on each key there are fewer keys, so that no more than eighteen circuits run.
+Makes ORRERY, a synthesizer of twelve voices whose settings can move one another.
 
 Table: Parameters of orrery
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `at` |  |  |
-| `routes` |  |  |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. |
+| `routes` | list | What moves what, up to 20 of them. Each is a mover, a setting and an amount, such as `["lfo1", "cutoff", 0.3]`. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+track.select t=2
+orrery(rack("ORRERY"), {cutoff: 900}, [["lfo1", "cutoff", 0.3]])
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.keep: was 0, now 1
+song.tracks[2].patch.priority: was 0, now 1
+song.tracks[2].patch.voices: was 0, now 12
+and 8 more changes
+```
+
+See also: [`orrery_movers`](lib-classics.md#orrery-movers), [`orrery_moved`](lib-classics.md#orrery-moved).
 
 ## chords
 

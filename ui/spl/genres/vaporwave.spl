@@ -32,7 +32,7 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "Tine piano, FM", sings: "SMOKY", level: 1, dark: 2, pan: 19, echo: 53, reverb: 60,
+    sound: "Tine piano, model", sings: "SMOKY", level: 1, dark: 2, pan: 19, echo: 53, reverb: 60,
     effect: none, grows: {type: "VHS", low: 14, high: 32},
   },
   bassline: {style: "pop bass"},

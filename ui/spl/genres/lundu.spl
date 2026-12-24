@@ -15,9 +15,9 @@ let genre = {
     kit: "Hand drum kit, sampled", level: 1, dark: 1, reverb: 22,
   },
   beat: {style: "latin"},
-  bass: {sound: "Nylon guitar, sampled", level: 1, reverb: 3},
+  bass: {sound: "Nylon guitar, model", level: 1, reverb: 3},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 2, dark: 1,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 2, dark: 1,
     pan: -14, reverb: 11,
   },
   lead: {

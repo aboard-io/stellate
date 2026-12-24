@@ -45,7 +45,7 @@ end
 design.use
 ```
 
-Listen for the second, fourth, sixth and eighth notes. In the note editor the eight notes stand where they were written.
+Listen for the second, fourth, sixth and eighth notes. In the tab **Notes** the eight notes stand where they were written.
 
 ## Knobs
 
@@ -254,7 +254,7 @@ Listen for the same line each time the same bar of the song plays.
 - [Mangle commands](ref/cmd-mangle.md) lists the commands that turn a mangle on, print it into notes and take it off.
 - [Mangle nodes](ref/words-mangle.md) lists the nodes that the formulas become.
 
-The mangles that STELLATE has are written in the same language. Read [Thin](#/source/mangles/thin), [Echo](#/source/mangles/echo), [Humanize](#/source/mangles/humanize) and [Euclid](#/source/mangles/euclid).
+The mangles that STELLATE has are written in the same language. Read [Octave](#spl:mangles/octave/in), [Echo](#spl:mangles/echo/in), [Humanize](#spl:mangles/humanize/in) and [Euclid](#spl:mangles/euclid/in).
 
 ## Changing a clip of video
 

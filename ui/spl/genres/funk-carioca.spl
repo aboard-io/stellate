@@ -19,7 +19,7 @@ let genre = {
   },
   bass: {reverb: 0},
   chords: {
-    sound: {"Rave chord stab": 2, "Accordion, sampled": 1, "Brass section, sampled": 2},
+    sound: {"Rave chord stab": 2, "Accordion, model": 1, "Brass section, model": 2},
     pan: -25, reverb: 16,
   },
   lead: {pan: 12, reverb: 27},

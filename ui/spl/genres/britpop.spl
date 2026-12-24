@@ -19,7 +19,7 @@ let genre = {
   },
   bass: {reverb: 0, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Jazz organ, synth", player: "PAD", plays: "chords", amp: none, level: -1, dark: 0,
+    sound: "Tonewheel organ, model", player: "PAD", plays: "chords", amp: none, level: -1, dark: 0,
     pan: -4, chorus: 15, reverb: 31, effect: none, moves: none,
     grows: {type: "TAPE", low: 5, high: 16},
   },
@@ -35,7 +35,7 @@ let genre = {
     phrases: {abab: 2, abac: 2},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 4},
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -2},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -2},
   counter: {sound: "String section, sampled", plays: "held", level: -17},
   style: {mix: "ROCK", glue: 4},
 }

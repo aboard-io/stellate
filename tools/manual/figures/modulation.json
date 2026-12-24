@@ -1,65 +1,91 @@
 {
  "modulation-lfo": {
-  "address": "#/track/2?rows=2.sound",
+  "address": "#t1.move",
   "do": [
-   "click:css=canvas[data-lfo-cvs='1:0']",
+   "wait:700",
+   "click:123,117",
    "wait:300",
-   "click:+CUTOFF",
-   "wait:300",
-   "click:1 BAR",
-   "wait:500"
+   "click:Place",
+   "wait:700",
+   "eval:(()=>{const s=document.querySelector('.mv select[aria-label=\"In time\"]');s.selectedIndex=[...s.options].findIndex(o=>/^1 bar$/i.test(o.text));s.dispatchEvent(new Event('change',{bubbles:true}));return s.selectedIndex+' '+[...s.options].map(o=>o.text).join()})()",
+   "wait:3500"
   ],
   "part": [
-   6,
-   90,
-   1000,
-   806
+   0,
+   66,
+   1440,
+   312
   ],
   "pad": 0,
   "marks": [
    [
-    130,
-    176
+    118,
+    136
    ],
    [
-    290,
-    158
+    64,
+    166
    ],
    [
-    488,
-    210
+    92,
+    222
    ],
    [
-    488,
+    202,
+    222
+   ],
+   [
+    84,
     282
    ],
    [
-    380,
-    368
+    500,
+    170
+   ]
+  ]
+ },
+ "modulation-routes": {
+  "address": "#song",
+  "do": [
+   "track:2",
+   "click:Sound",
+   "wait:300",
+   "eval:document.querySelector('.dock .body').scrollLeft=99999",
+   "wait:300",
+   "click:drawer=Add",
+   "wait:300",
+   "click:Filter",
+   "wait:300",
+   "click:Cutoff",
+   "wait:500"
+  ],
+  "part": [
+   104,
+   560,
+   490,
+   200
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    562,
+    576
    ],
    [
-    488,
-    425
+    180,
+    650
    ],
    [
-    488,
-    506
+    340,
+    650
    ],
    [
-    488,
-    540
+    452,
+    612
    ],
    [
-    488,
-    598
-   ],
-   [
-    488,
-    682
-   ],
-   [
-    862,
-    162
+    564,
+    630
    ]
   ]
  }

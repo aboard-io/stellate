@@ -38,28 +38,23 @@ Table: The five species
 
 ## The counterpoint course
 
-![The course: 1 the nine lessons, 2 the task, 3 what the check says, 4 the board, 5 a mark over each bar, 6 the interval under each note, 7 the controls under MORE](img/counterpoint-course.png)
+![The course: 1 the nine lessons, 2 the track that plays, 3 the task, 4 what the check says, 5 when the green boxes show, 6 the given tune, 7 the interval under each note, 8 your line](img/counterpoint-course.png)
 
-The course has nine lessons in C major, and most of them offer four cantus melodies. The cantus is dark with a white outline, and your line is amber. Green boxes mark the notes that the rules allow next. A bar with a broken rule has an exclamation mark, and its note is red.
+The course has nine lessons in C major, and most of them offer four given tunes. The given tune is grey, and your line is blue. Green boxes mark the notes that the rules allow next, with the interval in each one. A bar that is right has a tick.
 
 Table: The controls of the counterpoint course
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **HEAR EXAMPLE** | Button | none | Shows and plays an example. Your line stays as it was. |
-| **HEAR MINE** | Button | none | Plays the cantus with your line. |
-| **NEXT LESSON** | Button | none | Goes on. It appears when every bar is good. |
-| **HEAR A BETTER NOTE** | Button | none | Plays the note in question, and then one that fits. |
-| **GO BACK TO BAR** and a number | Button | none | Removes the notes after the last bar from which the line can still be finished. |
-| **UNDO** | Button | none | Takes back your last change. |
-| **Allowed notes** | **ALWAYS**, **WHEN STUCK**, **NEVER** | **ALWAYS** | Sets when the board shows the green boxes. |
-| **Cantus** | 1 to 4 | 1 | Chooses the given tune. |
-| **SHOW ANSWER** | Button | none | Writes a correct line in place of yours. |
-| **CLEAR** | Button | none | Removes your line. |
-| **LOAD IN TIMELINE** | Button | none | Puts both lines into the song, as the patterns CANTUS and LINE. |
-| **SCORE** | Fold | closed | Shows the two lines on staves. |
+| Control | Function |
+| --- | --- |
+| **Hear the example** | Plays an example. Your line stays as it was. |
+| **Hear mine** | Plays the given tune with your line. |
+| **Take back** | Takes back your last change. |
+| **Next lesson** | Goes on. It appears when every bar is right. |
+| **Allowed notes** | Shows the green boxes always, when you are stuck, or never. |
+| **Given tune** | Chooses one of four. |
+| **Played by** | Chooses the track whose sound plays the lines. |
 
-The controls from **Allowed notes** to **LOAD IN TIMELINE** are in the fold named **MORE**. [Lessons and listening](lessons.md) describes the other courses, which work in the same way.
+**More** has four other commands: **Show the answer**, **Clear it**, **Show the score** and **Put it in the song**. [Lessons and listening](lessons.md) describes the other courses, which work in the same way.
 
 The check looks at five things:
 
@@ -71,29 +66,25 @@ The check looks at five things:
 
 ## Doing a lesson
 
-To open the course:
+To write a line against a tune:
 
-1. Click **LIBRARY** in the top bar.
-2. Click **Learn** in the list at the left.
-3. Double-click **Counterpoint**.
-   The course opens at the lesson where you left it.
-
-To write a line:
-
-1. Click **Write note against note**, the second lesson.
-2. Click the board above the first cantus note, on the row of the pitch that you want.
-   A note appears, and the interval stands below it.
-3. Click a note to remove it.
+1. Open the [counterpoint course](#course:counterpoint/in).
+   It is also in the Library, under **Learn**, in **Lessons**.
+2. Click 2 at the top, for the lesson **Write note against note**.
+3. Click the grid above the first note, on the row of the pitch that you want.
+   A blue note appears, and the interval stands below it.
 4. Add a note for each bar.
-   The line beside **HEAR MINE** names the first broken rule, or the next bar to fill.
-5. Click **HEAR MINE**.
-   Both lines play, with the sounds of two melodic tracks of the song.
+   The line over the grid names the first broken rule, or the next bar to fill.
+5. Press **Hear mine**.
+   Both lines play.
+
+A click on a note removes it.
 
 To use the result in a song:
 
-1. Open **MORE** and click **LOAD IN TIMELINE**.
-   The timeline opens, with the cantus on one track and your line on another. Each is a new pattern, and the old patterns stay in the song.
-2. Click the undo button if the section must play its old patterns again.
+1. Press **More**.
+2. Choose **Put it in the song**.
+   The two lines are in the part of the song that the menu names. **Undo** takes them out.
 
 ## In SPL
 
@@ -274,5 +265,4 @@ say len(song.sections) + " sections from two bars"
 - [Taking scores apart](scores.md): canon and inversion with a subject by Bach.
 - [Chords and voices](chords.md): how to lead the voices of a row of chords.
 - [The theory library](ref/lib-theory.md): the functions for scales and intervals.
-- [The counterpoint course](#/open/course/counterpoint): the nine lessons.
-- [Fux](#/open/room/fux): the same steps in a room with a coach.
+- [The counterpoint course](#course:counterpoint/in): the nine lessons.

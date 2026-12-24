@@ -1,55 +1,7 @@
 {
- "spl-tools-source": {
-  "address": "#/source/spllib/euclid",
-  "do": [
-   "wait:2000",
-   "eval:(()=>{const f=[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+50&&e.getBoundingClientRect().width<240&&e.getBoundingClientRect().x<5&&getComputedStyle(e).overflowY!=='visible')[0];const k=[...f.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent==='Studios')[0];f.scrollTop+=k.getBoundingClientRect().top-160})()",
-   "wait:300"
-  ],
-  "part": [
-   0,
-   86,
-   1280,
-   814
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    214,
-    109
-   ],
-   [
-    170,
-    175
-   ],
-   [
-    180,
-    403
-   ],
-   [
-    362,
-    109
-   ],
-   [
-    408,
-    95
-   ],
-   [
-    900,
-    420
-   ],
-   [
-    400,
-    887
-   ],
-   [
-    1180,
-    131
-   ],
-   [
-    1180,
-    287
-   ]
-  ]
+ "spl-tools-script": {
+  "address": "#spl:mangles/humanize/in",
+  "do": ["wait:1200", "eval:(()=>{const s=document.querySelector('.room select');s.value=1;s.dispatchEvent(new Event('change',{bubbles:true}))})()", "wait:300", "click:Run on the song", "wait:6000"],
+  "marks": [[44, 78], [152, 78], [1050, 78], [1158, 78], [1290, 78], [1000, 400], [1240, 154], [700, 850]]
  }
 }

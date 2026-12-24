@@ -400,10 +400,10 @@ sdk.builder.generate idea="bass with a filter pad"
 ```
 
 ```result
-song.tracks[1].patch.cut: was 110, now 38
-song.tracks[1].patch.res: was 10, now 82
-song.tracks[1].patch.drive: was 0, now 64
-song.tracks[1].sends[0]: was 0, now 22
+song.tracks[1].patch.cut: changed
+song.tracks[1].patch.res: changed
+song.tracks[1].patch.drive: changed
+song.tracks[1].sends[0]: changed
 and 2 more changes
 ```
 

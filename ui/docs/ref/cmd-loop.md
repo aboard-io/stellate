@@ -26,11 +26,13 @@ Table: Commands on this page
 | [`dj.cue`](#dj-cue) | Stops a playing deck and sends it back to its cue point. |
 | [`dj.eq`](#dj-eq) | Sets one band of the EQ on a deck. |
 | [`dj.fader`](#dj-fader) | Sets the level of a deck. |
+| [`dj.kept`](#dj-kept) | Puts a song that you kept in this browser on a deck. |
 | [`dj.load`](#dj-load) | Makes a song from a genre and puts it on a deck. |
 | [`dj.nudge`](#dj-nudge) | Pushes a deck a little ahead or holds it back a little, to bring its beat in line with the other one. |
 | [`dj.pitch`](#dj-pitch) | Makes a deck play faster or slower. |
 | [`dj.play`](#dj-play) | Plays a deck, or stops it. |
 | [`dj.seek`](#dj-seek) | Moves a deck to another place in its song. |
+| [`dj.song`](#dj-song) | Puts one of the library's songs on a deck. |
 | [`dj.sync`](#dj-sync) | Sets the speed of a deck so that its tempo is the same as the other one. |
 | [`dj.xfade`](#dj-xfade) | Moves the crossfader between the two decks. |
 | [`loop.bar`](#loop-bar) | Sets the bar where `loop.keep` puts a loop. |
@@ -284,6 +286,29 @@ The song does not change.
 
 See also: [`dj.xfade`](cmd-loop.md#dj-xfade), [`dj.eq`](cmd-loop.md#dj-eq).
 
+## dj.kept
+
+```text
+dj.kept deck=WHOLE name=TEXT
+```
+
+Puts a song that you kept in this browser on a deck.
+
+Table: Arguments of dj.kept
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `name` | string | Yes |  |  | The name that you kept the song under. |
+
+Changes: the deck, not the song.
+
+> **Note:** The deck prepares the song in the background.
+
+This command has no example here. The song is one that you kept, and a script has none.
+
+See also: [`dj.load`](cmd-loop.md#dj-load).
+
 ## dj.load
 
 ```text
@@ -394,6 +419,30 @@ Needs: a song on the deck that has finished loading. Changes: the deck, not the 
 This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
 
 See also: [`dj.cue`](cmd-loop.md#dj-cue), [`dj.nudge`](cmd-loop.md#dj-nudge).
+
+## dj.song
+
+```text
+dj.song deck=WHOLE file=TEXT [name=TEXT]
+```
+
+Puts one of the library's songs on a deck.
+
+Table: Arguments of dj.song
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deck` | whole number | Yes |  |  | 0 for deck A, 1 for deck B. |
+| `file` | string | Yes |  |  | The song's file, such as "river.json". |
+| `name` | string | No |  |  | The name to show for it. |
+
+```spl alone
+dj.song deck=0 file="river.json"
+```
+
+The song does not change.
+
+See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.cue`](cmd-loop.md#dj-cue).
 
 ## dj.sync
 
@@ -2513,7 +2562,7 @@ See also: [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](
 tapeTable.material k=WHOLE value=TEXT
 ```
 
-Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, glass makes it squeal, felt drags and leaves fluff, iron prints a little noise, tin hums, ice melts and wets the tape, and honey sticks and lets go.
+Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.
 
 Table: Arguments of tapeTable.material
 
@@ -3238,4 +3287,4 @@ See also: [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.chord`
 - [Playing live](../live.md)
 - [Samples](../samples.md)
 - [Ageing and loss](../aging.md)
-- [The timeline](../timeline.md)
+- [The page of the song](../timeline.md)

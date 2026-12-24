@@ -14,9 +14,9 @@ let genre = {
     kit: "Power kit, sampled", reverb: 16,
   },
   beat: {style: "rock"},
-  bass: {sound: "Picked bass, sampled", player: "BASS", level: 1},
+  bass: {sound: "Picked bass, model", player: "BASS", level: 1},
   chords: {
-    sound: "Rock organ, sampled", player: "ORGAN", amp: none, level: -1, pan: -22, reverb: 26,
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: -1, pan: -22, reverb: 26,
     grows: none,
   },
   lead: {

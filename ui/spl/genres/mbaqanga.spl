@@ -18,11 +18,11 @@ let genre = {
     kit: "Standard kit, sampled", level: -1, dark: 0, reverb: 20,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "FINGER BASS", level: 2, reverb: 0,
+    sound: "Finger bass, model", player: "FINGER BASS", level: 2, reverb: 0,
     effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "CLEAN GUITAR", plays: "line", level: 1, pan: -4,
+    sound: "Electric guitar, model", player: "CLEAN GUITAR", plays: "line", level: 1, pan: -4,
     reverb: 20, effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
@@ -33,7 +33,7 @@ let genre = {
   bassline: {style: "mbaqanga"},
   comping: {style: "highlife"},
   melody: {style: "mbaqanga"},
-  counter: {sound: "Clean guitar, sampled", plays: "thirds", level: 1},
+  counter: {sound: "Electric guitar, model", plays: "thirds", level: 1},
   voice: {sound: "Alto trio, sung", plays: "answers", level: 0},
   style: {glue: 4},
 }

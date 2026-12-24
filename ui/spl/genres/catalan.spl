@@ -22,7 +22,7 @@ let genre = {
   beat: {style: "dance"},
   bass: {effect: none},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 2, pan: -5,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 2, pan: -5,
     reverb: 9, effect: none, moves: none,
   },
   lead: {

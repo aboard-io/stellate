@@ -21,12 +21,12 @@ let genre = {
     player: "STRING SECTION", pan: -8, reverb: 38, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "French horn, sampled", player: "FRENCH HORN", pan: 20, reverb: 41, grows: none,
+    sound: "French horn, model", player: "FRENCH HORN", pan: 20, reverb: 41, grows: none,
   },
   melody: {
     style: "film theme", notes: [3, 6],
     rhythms: [[0, 6, 8], [0, 3, 4, 8, 12], [0, 4, 6, 8, 12], [0, 10, 12]], offbeat: 26,
     leaps: 60,
   },
-  counter: {sound: "French horn, sampled", plays: "counter", level: 3},
+  counter: {sound: "French horn, model", plays: "counter", level: 3},
 }

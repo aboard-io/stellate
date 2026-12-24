@@ -17,7 +17,7 @@ let genre = {
     kit: "Power kit, sampled", reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", level: 2, reverb: 2,
+    sound: "Finger bass, model", level: 2, reverb: 2,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {

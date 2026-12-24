@@ -1,7 +1,7 @@
 // The lines and groups of a SUB, drawn over the note editor's grid and made by hand there (docs/machine/song.md 19.1).
 // A line goes from one note to another: drag it, or choose one note and then the other, by pointer or by keyboard.
 // Drawing the same line again takes it away. A group's notes are chosen the same way, in the order they play.
-// SPL places the drawing with kit: {name: "sub-lines", k, on, kind, group, notes, lines, groups, ...} (ui-editor-grid.spl).
+// S88Kit mounts the drawing: {name: "sub-lines", k, on, kind, group, notes, lines, groups, ...}.
 // Defines window.S88SubLines: view(pattern), what the grid is told, and act(action, host), the actions of the strip.
 (function (root) {
 'use strict';

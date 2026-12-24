@@ -2,237 +2,173 @@
 
 <!-- reference -->
 
-Lists the keyboard shortcuts of the Studio, by the window they work in.
+Lists the keyboard shortcuts, by the part of the window that they work in.
 
-A shortcut works when the pointer is not in a text field. "Command or Control" means Command on a Mac and Control on other computers.
+A shortcut works when you are not typing in a field. "Command or Control" means Command on a Mac and Control on other computers. Where two parts of the window use the same key, the part that you pressed last has it.
 
-## Anywhere in the Studio
+## Anywhere
 
-These keys work on the timeline and in most windows.
+These keys work wherever you are.
 
-Table: Anywhere in the Studio
+Table: Anywhere
 
 | Key | What it does |
 | --- | --- |
-| Space | Starts the song, or stops it. |
+| Space | Plays the song, or stops it. |
 | Command or Control-Z | Takes back the last change. |
 | Command or Control-Shift-Z | Makes the change again after you take it back. |
-| Escape | Closes the window or the list that is on top. With nothing open, it ends the loop. |
-| F1 | Shows what the control under the pointer does. Away from a control it opens the manual. |
-| Backquote | Goes to the console of the timeline. In a window without one, it opens or closes a small console. |
-| Command or Control-/ | Does the same as Backquote. |
-| 1 | Shows the score. |
-| 2 | Shows the timeline. |
-| 3 | Shows the sounds. |
-| 4 | Shows the mixer. |
-| 5 | Shows the documents. |
-| 6 | Shows the console. |
+| / | Opens the finder. |
+| Escape | Closes what is on top: a menu, the finder or a room. With none of them open, it goes one step out. |
 
-## The timeline
+## The plane
 
-These keys work when no window is open over the timeline. Press Tab to reach the ruler, then the sections, then the patterns.
+These keys move you over the plane.
 
-Table: The timeline
+Table: The plane
 
 | Key | What it does |
 | --- | --- |
-| Delete or Backspace | Removes the selected section, with no question first. Take it back with Command or Control-Z. |
-| Left or Right on the ruler | Moves the playhead by one bar, or by four with Shift. |
-| Page Up or Page Down on the ruler | Moves the playhead by eight bars. |
-| Home or End on the ruler | Moves the playhead to the first bar, or to the last. |
-| Return on the ruler | Repeats the bar. |
-| Left or Right on a section | Goes to the section before or after. |
-| + or - on a section | Makes the section one bar longer or shorter. |
-| Return on a section | Repeats the section. |
-| An arrow on a pattern | Goes to the pattern beside it, above it or below it. |
-| Return on a pattern | Opens its notes. |
+| 0 | Shows everything. |
+| + or = | Goes nearer. |
+| - | Goes further. |
+| Arrows | Go from one card to the next. |
+| F or Enter | Goes up to the card in hand until it fills the window, and back. |
 
-## The note editor
+## The finder
 
-The keys act on the selected notes. With nothing selected, the arrows move every note.
+These keys work while the finder is open.
 
-Table: The note editor
+Table: The finder
 
 | Key | What it does |
 | --- | --- |
-| D | Chooses the drawing tool. |
-| S | Chooses the selecting tool. |
-| B | Chooses the tool that marks steps to change as the pattern repeats. |
-| Up or Down | Moves the notes by one semitone. |
-| Shift-Up or Shift-Down | Moves the notes by one octave. |
-| Left or Right | Moves the notes by one step. |
-| Command or Control-A | Selects every note of the pattern. |
-| Command or Control-C | Copies the notes. |
-| Command or Control-V | Pastes the copied notes one step later than they were. |
-| Command or Control-D | Copies the notes to the place after them, or one step later when there is no room. |
-| Delete or Backspace | Removes the notes. |
-| Escape | Clears the selection. With nothing selected, it closes the editor. |
-| Return in the length field | Sets the length of the pattern to the number you typed. |
+| Down, Up | Go through the list. The thing that you reach is the one in hand. |
+| Enter | Chooses the first thing, or does the first thing that you can do with the one in hand. |
+| Escape | Clears the words, then goes back to the shelves, then closes the finder. |
 
-## The grid of the note editor
+## A knob or a slider
 
-Press Tab until the grid has the focus. A cursor then stands on one step, and these keys act there.
+Press the Tab key until the knob has the ring, or press the knob once.
 
-Table: The grid of the note editor
+Table: A knob or a slider
 
 | Key | What it does |
 | --- | --- |
-| An arrow | Moves the cursor by one step or one note. |
-| Home or End | Moves the cursor to the first step, or to the last. |
-| Page Up or Page Down | Moves the cursor by 12 rows, an octave. |
-| Return | Adds a note, or removes the one that is there. |
-| Shift-Left or Shift-Right | Makes the note shorter or longer. |
-| + or - | Raises or lowers the velocity of the note, or the value that the lane shows. |
-| Option or Alt with an arrow | Moves the note. |
-| V | Chooses the tool that sets a value on each note, or goes back to drawing. |
+| Up or Right | Turns it up. |
+| Down or Left | Turns it down. |
+| Page Up, Page Down | Turns it by ten steps. |
+| Home, End | Goes to the lowest value or to the highest. |
 
-## Knobs
+## Notes
 
-Click a knob or reach it with Tab first.
+These keys work while the Notes tab is open.
 
-Table: Knobs
+Table: Notes
 
 | Key | What it does |
 | --- | --- |
-| Up or Right | Turns it up a little. |
-| Down or Left | Turns it down a little. |
-| Shift with an arrow | Turns it by its smallest step. |
-| Page Up or Page Down | Turns it by a tenth of its range. |
-| Home or End | Sets it to its lowest or its highest value. |
-| Delete or Backspace | Sets it back to its first value. |
-| Return | Opens a field to type a value. |
-| A digit, a minus or a dot | Opens the field with that character in it. |
-| Escape in the field | Leaves the value as it was. |
+| 1 to 7 | Choose a tool: Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness. Drums have no Scissors and no Glue. |
+| Left, Right | Move the chosen notes by one step. |
+| Shift-Left, Shift-Right | Move them by one bar. |
+| Up, Down | Move them by one semitone, or by one row of drums. |
+| Shift-Up, Shift-Down | Move them by one octave. |
+| Delete or Backspace | Takes them out. |
+| Command or Control-A | Chooses every note. |
+| Command or Control-C, X, V | Copies, cuts and pastes them. |
+| Command or Control-D | Puts in a copy after them. |
+| Escape | Chooses no notes. |
+| Command or Control while you drag | Changes the Pointer into the Pencil, and the Pencil into the Pointer. |
+| Alt while you drag | Drags a copy. |
 
-## Sliders
+## Playing from the keys
 
-Click a slider or reach it with Tab first.
+These keys play the chosen track while **Play from the keys** is on in the Perform tab.
 
-Table: Sliders
-
-| Key | What it does |
-| --- | --- |
-| Up or Right | Raises it by one step. |
-| Down or Left | Lowers it by one step. |
-| Shift with an arrow | Moves it by ten steps. |
-| Home or End | Sets it to its lowest or its highest value. |
-
-## The cube of a sound
-
-Click the cube of a table operator first.
-
-Table: The cube of a sound
+Table: Playing from the keys
 
 | Key | What it does |
 | --- | --- |
-| Up or Right | Goes to the next wave set. |
-| Down or Left | Goes to the wave set before. |
+| A S D F G H J K L | Play the white keys of a piano. |
+| W E T Y U O P | Play the black keys. |
+| Z, X | Move the keys one octave down or up. |
+| `Q` to `I`, `A` to `K` | Play the pads, on a drum track. |
 
-## Lists and menus
+## The Chords room
 
-Table: Lists and menus
+These keys work on a chord.
 
-| Key | What it does |
-| --- | --- |
-| Up or Down | Goes to the next or the previous line of a menu. |
-| Home or End | Goes to the first or the last line. |
-| Right | Opens the menu inside the line. |
-| Left | Goes back to the menu before. |
-| Return or Space | Chooses the line or the card. |
-| Return in the search field of a list | Chooses the first match. |
-| Escape | Closes the list. |
-
-## The lyrics of a voice
-
-Table: The lyrics of a voice
+Table: The Chords room
 
 | Key | What it does |
 | --- | --- |
-| Return | Sings the words you typed. |
-| Shift-Return | Starts a new line. |
+| Left, Right | Choose the chord before or after. |
+| Alt-Left, Alt-Right | Move the chord. |
+| Delete | Takes the chord out. |
+| Up, Down on a voice | Move that note of the chord by one semitone, and with Shift by one octave. |
+| Arrows on an edge | Make the chord shorter or longer by one beat. |
 
-## The console
+## The Score room
 
-The keys work in the input line.
+These keys work on the chosen note.
 
-Table: The console
-
-| Key | What it does |
-| --- | --- |
-| Return | Runs the line. |
-| Up or Down | Brings back the lines you typed before. |
-| Tab | Completes the word, and goes on to the next suggestion. |
-| Shift-Tab | Goes to the suggestion before. |
-| Escape | Closes the suggestions and brings back what you typed. |
-
-## The source browser
-
-The four columns are reached with the arrows when the text is not active.
-
-Table: The source browser
+Table: The Score room
 
 | Key | What it does |
 | --- | --- |
-| Left or Right | Goes to the column on that side. From the last column, Right goes into the text. |
-| Up or Down | Selects the line above or below. |
-| Page Up or Page Down | Moves the selection by six lines. |
-| Home or End | Selects the first or the last line. |
-| Return | Goes into the text. |
-| / or Command or Control-F | Goes to the search field. |
-| Command or Control-S | Accepts the text you changed. |
-| Command or Control-Return | Runs the selected text. |
-| Escape | Closes the list of places that use a name. In the search field, it empties the field. |
+| Up, Down | Move the note by one step of the scale, and with Shift by one octave. |
+| Left, Right | Move the note in time. |
+| Tab, Shift-Tab | Go to the next note or to the one before. |
+| Delete | Takes the note out. |
 
-## The text of the source browser
+## The Recording room
 
-Table: The text of the source browser
+These keys work on the chosen clip.
+
+Table: The Recording room
 
 | Key | What it does |
 | --- | --- |
-| Command or Control-S | Accepts the text you changed. |
-| Command or Control-Return | Runs the selected text. |
-| Command or Control-Shift-N | Lists the places that use the selected name. |
-| Command or Control-Shift-M | Lists the places that define the selected name. |
-| Control-Space | Suggests names that fit. |
-| Up or Down | Moves through the suggestions. |
-| Return or Tab | Takes the suggestion. |
-| Tab | Indents the line when there are no suggestions. |
-| Shift-Tab | Removes one indent. |
+| [ and ] | Choose the clip before or after. |
+| Left, Right | Move the clip. |
+| Up, Down | Make the clip louder or softer. |
+| S | Cuts the clip in two at the line. |
+| D | Puts a copy after the clip. |
+| R | Turns the clip backwards. |
+| X | Fades the clip into the one that it meets. |
+| 0 | Silences the clip. |
+| , and . | Move the clip down or up by one semitone. |
+| + and - | Show fewer bars or more. |
+| Home, End | Go to the first bar or to the end. |
 
-## The boxes of the documents
+## The Decks room
 
-The keys work inside the text of a box.
+These keys play the two decks.
 
-Table: The boxes of the documents
-
-| Key | What it does |
-| --- | --- |
-| Command or Control-Return | Runs the box. |
-| Tab | Adds two spaces. At the very start of the text it goes to the next control. |
-| Escape | Leaves the text. |
-
-## The manual
-
-Table: The manual
+Table: The Decks room
 
 | Key | What it does |
 | --- | --- |
-| / | Goes to the search field. |
-| Up or Down in the search field | Moves through the results. |
-| Return in the search field | Opens the result, or the list of all results. |
-| Escape in the search field | Closes the results. |
+| A, B | Play or stop that deck. |
+| Space | Plays or stops the deck that you hear more of. |
+| Left, Right on the waves | Go back or on by four beats. |
 
-## The rack
+## The Script room
 
-Table: The rack
+These keys work in the script and in the console.
+
+Table: The Script room
 
 | Key | What it does |
 | --- | --- |
-| Tab | Turns the rack around, to show its front or its cables. |
-| Escape | Closes the menu of a socket, the list of patches or the menu of the sequencer. |
+| Command or Control-Enter | Runs the script. |
+| Control-Space | Shows the words that can come next. |
+| Enter or Tab on a word | Puts the word in. |
+| Tab | Moves the line in by two spaces. |
+| Up, Down in the console | Bring back the commands that you gave before. |
+| Tab in the console | Completes the word. |
 
 ## Related topics
 
+- [The window](../studio-window.md)
 - [Commands and the console](../commands.md)
 - [The command line](../repl.md)
-- [The timeline](../timeline.md)

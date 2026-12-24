@@ -23,7 +23,7 @@ let genre = {
     player: "UPRIGHT", level: 2, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: 11,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: 11,
     reverb: 13, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
@@ -38,7 +38,7 @@ let genre = {
     range: [-1, 8],
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "clave", level: 4},
-  counter: {sound: "Clean guitar, sampled", plays: "thirds", level: -7},
-  voice: {sound: "Alto sax, sampled", plays: "answers", level: -16},
+  counter: {sound: "Electric guitar, model", plays: "thirds", level: -7},
+  voice: {sound: "Alto sax, model", plays: "answers", level: -16},
   style: {sound: "world", mix: "AFRO"},
 }

@@ -19,10 +19,10 @@ let genre = {
   },
   bass: {level: 2, reverb: 4},
   chords: {
-    sound: "Vibraphone, FM", player: "VIBES", level: -3, pan: -6, reverb: 28, effect: none,
+    sound: "Vibraphone, model", player: "VIBES", level: -3, pan: -6, reverb: 28, effect: none,
   },
   lead: {
-    sound: "Muted trumpet, sampled", player: "MUTED TRUMPET", in_thirds: true, level: 1, pan: 0,
+    sound: "Muted trumpet, model", player: "MUTED TRUMPET", in_thirds: true, level: 1, pan: 0,
     echo: 10, reverb: 32, effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "vibrato", depth: 1},
   },

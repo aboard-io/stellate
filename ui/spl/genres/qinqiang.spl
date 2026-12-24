@@ -19,7 +19,7 @@ let genre = {
   beat: {style: "hand drums"},
   bass: {sound: "Shamisen, sampled", player: "GONG", reverb: 23},
   chords: {
-    sound: "Fiddle, sampled", player: "FIDDLE", plays: "line", dark: 1, pan: -9, chorus: 20,
+    sound: "Violin, model", player: "FIDDLE", plays: "line", dark: 1, pan: -9, chorus: 20,
     echo: 10, reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
@@ -31,6 +31,6 @@ let genre = {
   melody: {
     style: "opera china", held: 92, range: [1, 12], shape: {falls: 5, late: 1}, leaps: 38,
   },
-  counter: {sound: "Violin, sampled", plays: "unison", level: 2},
+  counter: {sound: "Violin, model", plays: "unison", level: 2},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

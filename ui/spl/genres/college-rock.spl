@@ -20,7 +20,7 @@ let genre = {
   },
   bass: {effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Clean guitar, sampled", plays: "chords", pan: -17, chorus: 15, reverb: 29,
+    sound: "Electric guitar, model", plays: "chords", pan: -17, chorus: 15, reverb: 29,
     effect: none, moves: none,
   },
   lead: {

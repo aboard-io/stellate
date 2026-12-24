@@ -19,15 +19,15 @@ let genre = {
   },
   bass: {reverb: 4},
   chords: {
-    sound: "Violin, sampled", player: "SOLO VIOLIN", amp: none, level: -1, pan: -14, reverb: 8,
+    sound: "Violin, model", player: "SOLO VIOLIN", amp: none, level: -1, pan: -14, reverb: 8,
   },
   lead: {
-    sound: "Clarinet, sampled", player: "CLARINET", level: -1, pan: -6, reverb: 26,
+    sound: "Clarinet, model", player: "CLARINET", level: -1, pan: -6, reverb: 26,
   },
   bassline: {style: "two beat"},
   melody: {
     style: "danza", notes: [5, 10], held: 84, pickups: 45, leaps: 38, chromatic: 16,
   },
   percussion: {sound: "World kit, sampled", plays: "clave", level: 8},
-  voice: {sound: "Violin, sampled", plays: "thirds", level: -2},
+  voice: {sound: "Violin, model", plays: "thirds", level: -2},
 }

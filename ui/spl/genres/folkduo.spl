@@ -12,7 +12,7 @@ let genre = {
   drums: {plays: false, level: -1, dark: 1, reverb: 22},
   bass: {player: "FINGER BASS", level: 1, reverb: 3},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: 6, reverb: 8,
+    sound: "Steel guitar, model", player: "GUITAR", level: 2, dark: 1, pan: 6, reverb: 8,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "FOLK", level: -2,

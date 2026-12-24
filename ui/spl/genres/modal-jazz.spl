@@ -16,9 +16,9 @@ let genre = {
     kit: "Brush kit, sampled", dark: 1, reverb: 22,
   },
   bass: {level: 2, reverb: 3},
-  chords: {sound: "Layered grand, sampled", level: 0, reverb: 27},
+  chords: {sound: "Grand piano, model", level: 0, reverb: 27},
   lead: {
-    sound: {"Scooped tenor, sampled": 3, "Muted trumpet, sampled": 3}, phrases: "long",
+    sound: {"Tenor sax, model": 3, "Muted trumpet, model": 3}, phrases: "long",
     level: 1, pan: 7, reverb: 38, grows: none,
   },
   bassline: {style: "walk"},

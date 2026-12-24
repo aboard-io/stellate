@@ -11,12 +11,12 @@ let genre = {
     swells: 25, echoes: none, contrast: 30, touch: none,
   },
   drums: {reverb: 15},
-  bass: {sound: "Cello, sampled", reverb: 20},
+  bass: {sound: "Cello, model", reverb: 20},
   chords: {
-    sound: "Violin, sampled", player: "VIOLIN", level: -1, pan: -9, reverb: 34, grows: none,
+    sound: "Violin, model", player: "VIOLIN", level: -1, pan: -9, reverb: 34, grows: none,
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLA", phrases: "long", pan: 12, echo: 10, reverb: 38,
+    sound: "Violin, model", player: "VIOLA", phrases: "long", pan: 12, echo: 10, reverb: 38,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
   comping: {style: "counterpoint"},

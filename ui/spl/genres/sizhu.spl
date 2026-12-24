@@ -18,12 +18,12 @@ let genre = {
   beat: {style: "hand drums"},
   bass: {sound: "Shamisen, sampled", player: "GONG", reverb: 17},
   chords: {
-    sound: {"Lute, synth": 3, "Dulcimer, sampled": 3}, player: "HARP", plays: "line", level: -4,
+    sound: {"Lute, synth": 3, "Dulcimer, model": 3}, player: "HARP", plays: "line", level: -4,
     dark: 1, pan: -4, chorus: 20, echo: 10, reverb: 33,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: {"Erhu, synth": 3, "Flute, sampled": 3}, player: "FLUTE", phrases: "long",
+    sound: {"Erhu, synth": 3, "Flute, model": 3}, player: "FLUTE", phrases: "long",
     sings: "ENKA", level: -2, dark: 2, pan: 18, echo: 15, reverb: 37,
   },
   bassline: {style: "drone and pulse"},
@@ -33,7 +33,7 @@ let genre = {
     figures: [[1, -1, -1], [-1, 1, 1], [2, -1, -1]],
   },
   percussion: {sound: "World kit, sampled", plays: "clave", level: 8},
-  counter: {sound: "Dulcimer, sampled", plays: "running", level: 2},
-  voice: {sound: "Flute, sampled", plays: "unison", level: -8},
+  counter: {sound: "Dulcimer, model", plays: "running", level: 2},
+  voice: {sound: "Flute, model", plays: "unison", level: -8},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

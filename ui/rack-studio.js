@@ -29,7 +29,7 @@ const state = {
   notes: null,     // the notes a rack brought, to be taken off when another is put in its place
   status: '', bad: false, busy: false,
   el: null, host: null, room: false,
-  only: false,     // in an instrument's window (ui/host-window.js): this track's rack, with no tabs and no choice of track
+  only: false,     // as an instrument's own face (ui/room-face.js): this track's rack, with no tabs and no choice of track
   seen: null,      // the song's design as last drawn
   turn: null,      // a knob being turned: { at, graph, was, timer }
 };
@@ -160,7 +160,7 @@ function redraw(el) {
   const classic = CL() && !g.matrix && !g.case ? CL().of(g, rack) : null; // (one whole instrument: ui/kit/classic-panel.js draws it)
   state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules.filter(m => m.jacks.length), g);
   const mods = g.matrix ? rows.map((list, r) => (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i))) : [], sides = g.matrix ? rows.map((_, r) => MX().ends(now.graph, r, r < rows.length - 1, metal.plate)) : [];
-  if (g.matrix && !state.side && matrixKept(el, now, rack, rows, mods, sides, metal)) return;
+  if (g.matrix && !state.side && matrixKept(el, now, rack, rows, mods, sides, metal)) { if (el._rkFit !== state.fit) place(); return; } // (FIT was pressed: its scale alone is new)
   el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${state.narrow && held.list !== rack.modules && held.mix ? ' is-narrow' : ''}${classic ? ' is-classic' : box ? ' ' + box.cls : ''}"${g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`}>${
     classic ? CL().html(classic, { dial: k => R().dial(k, state.types.get(k.node) || '', classic.name), reading, track: state.track, rack: state.rack, jack: (m, j) => jackHtml(m, j, ''), title: id => (state.data.racks.find(r => r.id === id) || { title: id }).title }) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${classic && (classic.spec.keys || (classic.spec.line || {}).pegs) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
   if (g.matrix) { bindMatrix(el); keepMatrix(el, rows, mods, sides, metal); }
@@ -197,7 +197,7 @@ function tall() {
 /** the cabinet at its scale, and its cables hung from jack to jack */
 function place() {
   tall();
-  const el = state.el, box = el && el.querySelector('.rk-case'), view = el && el.querySelector('.rk-view'); if (!box) return;
+  const el = state.el, box = el && el.querySelector('.rk-case'), view = el && el.querySelector('.rk-view'); if (!box) return; el._rkFit = state.fit;
   const w = box.offsetWidth, h = box.offsetHeight;
   size(state.fit === 'wide' && state.classic ? view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.7, 1.8) : state.fit === 'wide' || state.narrow && box.classList.contains('is-narrow') && !state.byHand ? clamp((view.clientWidth - 4) / w, 0.8, state.mixer ? 1.3 : 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
   hang();

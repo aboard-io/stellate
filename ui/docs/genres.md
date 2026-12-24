@@ -8,303 +8,119 @@ A genre is a short script that describes a style of music. It gives the tempo, t
 
 Use the composer to get a song to start from. The result is an ordinary song, with notes on tracks that you can change.
 
-There are four ways to begin.
-
-Table: The commands of SONG > Compose
-
-| Command | Function |
-| --- | --- |
-| **Step by step, from a genre** | Writes a song in six steps, and offers several results at each one. |
-| **From a motif** | Builds a song from one bar of bass, melody and drums that you write. |
-| **From an energy curve** | Plays a genre by a line that you draw, or gives a printed score the sound of a genre. |
-| **Genre editor** | Opens [the page of a genre](#the-genre-page), where you change the style itself. |
+There are two ways to begin. A click on a genre in the Library writes its song at once. The Compose room shows the genre first, and lets you change how it is played.
 
 To write each part by hand, use [the note editor](notes.md) and [chords](chords.md). To make music from rules of your own, use [Generative music](generative.md).
 
-> **Warning:** A composed song takes the place of the song that is open. Undo brings the old one back. Save the old one first if you want to keep both: see [Files](files.md).
+> **Warning:** A composed song takes the place of the song that is open. **Undo** brings the old one back. Save the old one first if you want to keep both: see [Files](files.md).
 
-## Finding a genre
+## Choosing a genre in the Library
 
-The Library lists 516 genres on 17 shelves, from **House and techno** to **Screen**. Each has its own address, such as [House](#/library/all/genre:house).
+The Library has 516 genres in 17 groups, from **House and techno** to **Screen**.
 
-To find a genre in the Library:
+To write a song in a genre:
 
-1. Click **LIBRARY** in the bar at the top.
-2. Click **Genres** in the list at the left.
-   The shelves appear under it.
-3. Click a shelf, or type a word in the field **Search the library**.
-   The list shows the genres that fit, with their tempos and years.
-4. Click a genre.
-   The panel at the right shows a bar of its drums, its first chords and its players.
-5. Click **HEAR** to hear a sketch.
-6. Click a name under **Near it** to go to a genre that is like this one.
+1. Click **Library** in the bar.
+2. Click **Genres**, or type a word such as `ragtime` in the field.
+   The genres that fit appear, each with its group.
+3. Click a genre.
+   Its song takes the place of the open one.
+4. Press the play button.
 
-Table: The buttons of a genre in the Library
+One **Undo** goes back to the song that you had before.
 
-| Button | Function |
-| --- | --- |
-| **MAKE A SONG** | Writes a song in the genre and opens the compose window. |
-| **HEAR** | Plays a sketch. The open song does not change. |
-| **MAKE MY OWN** | Opens the page of the genre. |
-| **EDIT SPL** | Opens the script of the genre in the source browser. |
+The year and the place of a genre say where it stands on [the map](library.md) of genres. They do not say when a tradition began.
 
-The year and the place say where the genre stands on the map of genres. They do not say when a tradition began.
+## The Compose room
 
-## Composing step by step
+![The Compose room: 1 a genre or an idea of your own, 2 finds a genre, 3 the groups, 4 what the genre is, 5 its beat, 6 how fast, how busy and how full, 7 the players, 8 the parts of the song, 9 the dials, 10 writes the song](img/genres-compose.png)
 
-![The compose window: 1 the six steps, 2 the search field, 3 the shelves, 4 the genres, 5 the genre in hand, 6 the starting points, 7 the way to the next step](img/genres-compose.png)
+To compose a song:
 
-The compose window has six steps: Genre, Drums, Bass, Chords, Melody and Arrange. Each step after the first shows cards. A card is one version of the part, with a picture of its notes. The song on the timeline takes the version that you click.
+1. Open the [Compose room](#room:compose/in), or choose **Write a new song** in the menu of the song.
+2. Choose a genre in the list at the left.
+   The card says how fast it is, what its beat and its chords are and who plays.
+3. Press **Hear** under **A new song**.
+   The song in the room plays. The open song does not change.
+4. Press **Another take** for a different song in the same genre.
+5. Press **Open as the song**.
+   The song is on the page, and **Undo** brings the old one back.
 
-Table: Controls of the compose window
-
-| Control | Function |
-| --- | --- |
-| Steps | Goes to a step. |
-| Search field | Shows the genres that have the word in their name, group or place. |
-| **ANY GENRE** | Chooses a genre at random. |
-| **HEAR A BAR** | Plays one bar of the genre in hand. |
-| Sliders under **How it is played** | Turn [the dials](#the-dials) of the genre for this song only. **AS IT COMES** puts them back. |
-| **MORE IDEAS** | Writes another set of cards for this step. |
-| **EDIT CHORDS** | Opens [the chord editor](chords.md). Close it to come back. |
-| **EDIT NOTES** | Opens [the note editor](notes.md) on the part. Close it to come back. |
-| **PLAY** | Plays the song. The button says **STOP** while it plays. |
-| **BACK**, **NEXT** | Goes to the step before or after. **NEXT** has the name of the step in it. |
-| **KEEP THIS SONG** | Closes the window with the song on the timeline. |
-
-To compose a song from a genre:
-
-1. Click **SONG** in the bar at the top.
-2. Click **Compose**.
-3. Click **Step by step, from a genre**.
-   The compose window opens with a song in a genre.
-4. Click a genre.
-   Four starting points appear under **Start from**, each with its key, tempo and chords.
-5. Click a starting point.
-6. Click **NEXT**.
-   The cards show the beat as it is and other versions of it.
-7. Click **PLAY**.
-8. Click other cards.
-   The song changes while it plays.
-
-To finish the song:
-
-1. Choose a card at each step, and click **NEXT** after it.
-2. At the step Arrange, click a shape for the song, such as **Shorter**.
-   Under each name is the number of scenes and bars.
-3. Click **KEEP THIS SONG**.
-   The window closes, and the song is on the timeline.
-
-The cards differ with the genre. Another take writes the part again in the same genre, and a card such as Like DEEP HOUSE writes it as a genre near this one does. The others change what is there: they make a beat busier, halve its speed, turn a melody upside down or play a chord as an arpeggio.
-
-The cross at the top closes the window at any step and keeps what you chose. Undo then brings back the song that was open before.
-
-## Building a song from motifs
-
-A motif is a short musical idea. In this window you write one bar for the bass, one for the melody and one for the drums. The program repeats and changes them to make a song of four to six sections.
-
-![The melody step of the motif window: 1 the length of a new note, 2 the rows of the key, 3 ready motifs, 4 the chords that the motif follows, 5 the grid](img/genres-motif.png)
-
-Table: Controls of the motif window
-
-| Control | Step | Function |
-| --- | --- | --- |
-| Piano keys and scale menu | Genre | Sets the key and the scale. |
-| Sliders under **How it is played** | Genre | Turn [the dials](#the-dials) of the genre for this song only. |
-| Chord cards | Genre | Chooses the chords that every section follows. |
-| **1/16**, **1/8**, **1/4**, **1/2** | Bass, Melody | Sets the length of a new note. |
-| **SCALE ONLY** | Bass, Melody | Leaves out the rows that are not in the key. |
-| **THE GENRE** | Bass, Melody, Drums | Loads the first bar that the genre itself plays. |
-| **ARP**, **STEPS**, **HOOK**, **RIFF**, **CHORD** | Bass, Melody | Loads a ready motif. |
-| **FOUR**, **BACKBEAT**, **OFFBEAT**, **BREAK**, **SPARSE** | Drums | Loads a ready beat. |
-| **CLEAR** | Bass, Melody, Drums | Removes every note. It appears when there are notes. |
-| **HEAR IT** | Sections | Plays the selected section. |
-| **PLAYS** | Sections | Turns a part on or off in the selected section. |
-| Menu beside **PLAYS** | Sections | Chooses how the part changes there. |
-| **LANES** | Finish | Keeps the song, and opens its melody in the window of [transforms](mangles.md). |
-
-To write the motifs:
-
-1. Open **SONG** > **Compose** > **From a motif**.
-   The motif window opens.
-2. Choose a genre, a key and a card of chords.
-3. Click **NEXT**.
-4. Click a square of the grid to add a note, or drag to the right for a longer one.
-   The note plays. A yellow row is the root of the chord, and a blue row is another of its notes.
-5. Click a note to remove it.
-6. Do the same at the steps Melody and Drums.
-   A part that you leave empty is written for you.
-
-To develop the motifs into a song:
-
-1. Click **NEXT** until the step Sections opens.
-2. Click a card under **Shape of the song**.
-   The row under it shows the sections, 4 bars each.
-3. Click a section.
-4. Choose how each part changes from the menu beside its name.
-   A sentence under the menu says what the choice does.
-5. Click **PLAYS** beside a part to leave it out of this section.
-6. Click **HEAR IT** to hear the section.
-7. Click **NEXT**.
-8. Click **KEEP THIS SONG**.
-   The song is on the timeline.
-
-Table: The shapes of a motif song
-
-| Shape | Sections |
-| --- | --- |
-| Classic Arc | Intro, verse, chorus, bridge, second chorus and outro. The chorus lifts the melody by an octave, and the bridge turns it upside down. |
-| Call & Response | Call, response, climb, peak and resolve. The response turns the melody upside down. |
-| Minimalist Evolution | Pulse, enter, bloom, apex and dissolve. The parts come in one after another. |
-| Theme & Variations | Theme, two variations and finale. The second variation plays the melody backwards. |
-
-## Composing from an energy curve
-
-Energy is how full and how loud a part of a song is, from 0 to 100. The Energy window has three modes, which the first menu chooses.
-
-Table: The modes of the Energy window
-
-| Mode | Function |
-| --- | --- |
-| **Genre composer** | Plays a song in a genre whose sections follow the curve. It is a preview, and the open song does not change. |
-| **Adapt a score** | Gives a printed score the instruments of a genre. The curve says where the chords and the drums join. The result takes the place of the open song. |
-| **Automate mix** | Writes the curve into the open song as [automation](automation.md) of levels, filters or the first send. |
-
-To hear a genre with another curve:
-
-1. Open **SONG** > **Compose** > **From an energy curve**.
-   The window opens in the mode **Genre composer**. The picture shows the sections and their energy.
-2. Choose a genre from the menu under the mode.
-3. Click **Rise**, **Fall**, **Arc**, **Wave** or **Flat** for a ready curve.
-4. Drag across the picture to draw a curve of your own.
-   A gold line in each section shows its average, which the composer uses.
-5. Click **Play**.
-   A line moves across the picture as the song plays.
-
-**Auto** gives back the curve of the genre itself. To keep a curve in a genre, draw it in [the panel FORM](#the-genre-page) of its page.
-
-To arrange a printed score:
-
-1. Choose **Adapt a score** from the menu at the top.
-2. Choose a score, such as Maple Leaf Rag.
-   The picture shows its parts.
-3. Choose a genre under **Genre style**.
-   The line under the picture names the instruments.
-4. Draw the energy.
-   The coloured bands show how high the curve must be for the chords and for the drums to join.
-5. Click **Arrange score**.
-   The adapted score is on the timeline. Undo brings back the song that was there.
-
-**Seed** changes the sounds and the tempo within what the genre allows, and **New seed** chooses another.
-
-To write energy into the open song:
-
-1. Choose **Automate mix** from the menu at the top.
-2. Choose a track, or **All tracks**.
-3. Tick **Level**, **Filter** or **Send A**.
-4. Draw the curve.
-   The line at the bottom counts the lanes that change.
-5. Click **Apply**.
-   The lanes are in the view **Automation Lanes** of each track. A lane that you drew by hand is not changed.
-
-**Flatten** sets this curve to the middle. **Genre coach** opens a lesson on building a section in the genre.
-
-The row **CURVES** on the timeline is another tool: its six curves change the notes and the sounds of the song that is open.
-
-## The genre page
-
-The genre page shows one genre as a script and as pictures of that script. A change to a picture is written into the script, and a change to the script redraws the pictures. The song that plays takes the change within its section. [House](#/open/genre/house) is one to look at.
-
-![The top of the genre page: 1 the genre and its buttons, 2 the dials, 3 the groove, 4 the tempo and swing, 5 the chords, 6 the script](img/genres-page.png)
-
-Table: The buttons of the genre page
+Table: What you can change before the song is written
 
 | Control | Function |
 | --- | --- |
-| Name field | Opens another genre. Type its name and press Return. |
-| **PLAY** | Plays one section of a song in the genre, round and round. |
-| **ANOTHER SONG** | Makes another song in the genre, with a new seed. |
-| **UNDO**, **REDO** | Takes back a change to the script, and makes it again. |
-| **NEW FROM THIS** | Makes a genre of your own that starts from this one. |
-| **OPEN AS A SONG** | Puts the song on the timeline in place of the open one. |
-| **AS IT CAME** | Takes back every change to a genre that comes with STELLATE. |
-| **DELETE** | Removes a genre of your own. It asks once more. |
+| **Speed** | Sets the tempo. |
+| **Drum hits** | Sets how many hits the drums play in a bar. |
+| **Energy** | Chooses where the song is full and where it is empty. The pictures are the line from the start to the end. |
+| **Length** | Writes one part, 32 bars or a whole song. |
+| **Who plays** | Takes a player out, and puts it back. |
+| **More** | Shows the scale, the chords, the order of the parts and [the dials](#the-dials) of the genre. |
 
-Table: Panels of the genre page
+## Writing one part again
 
-| Panel | What it shows |
-| --- | --- |
-| **DIALS** | How the genre is played. Each dial changes one thing. |
-| **GROOVE** | The steps of each drum, for up to four bars. |
-| **FEEL** | The tempo and the swing, with how far each can vary. |
-| **HARMONY** | The chords of the verse, the chorus and the bridge, on the circle of fifths. |
-| **FORM** | The sections of the song and how full each is. |
-| **PARTS** | Eight tunes that the genre can make, and how it makes them. The same for its bass, chords, drummer and rapper. |
-| **BAND** | The sounds, the line and the level of each player. |
-| **MAP** | All the genres by likeness. Near is alike. |
+The Compose room can also work on the song that is open.
 
-A panel whose content differs from the parent of the genre has a button with AS and the name of the parent, such as AS DISCO. It takes back what is changed in that panel. The button that starts with UNLIKE, over the script, lists every field that differs, with a button for each.
+To write one part of a song again:
 
-Table: Controls of the panels
+1. Choose a genre in the Compose room.
+2. Choose the part under **One part of this song**.
+3. Press **Hear** beside **Write the part again**.
+4. Press **Write the part again**.
+   The other parts stay as they were.
 
-| Panel | Control | Function |
-| --- | --- | --- |
-| **DIALS** | Slider | Sets a dial, 0 to 100. |
-| **DIALS** | **ADD** | Adds one of the other dials. |
-| **GROOVE** | **HIT** | Makes a click change a step from off to on to hard. |
-| **GROOVE** | **CHANCE** | Makes a click change how often the step is played: 100, 75, 50 or 25%. |
-| **GROOVE** | **ALWAYS**, **NEVER** | Makes a click mark a step that plays in every bar, or in none. |
-| **GROOVE** | **+ BAR** | Adds a bar before the first comes round again, up to four. |
-| **GROOVE** | **FILLS** | Adds a small fill every fourth bar. |
-| **GROOVE** | **DRUMMER** | Takes the drummer out, or puts it back. |
-| **FEEL** | **TEMPO**, **SPREAD** | Sets the tempo, 40 to 220 beats a minute, and how far a song may be from it. |
-| **FEEL** | **SWING** | Sets the swing, 50 to 75%. 50 is even, and 67 is a triplet. |
-| **FEEL** | **EIGHTHS**, **SIXTEENTHS** | Chooses the notes that swing. |
-| **FEEL** | **LOOSE** | Plays each player a little early or late. |
-| **HARMONY** | Circle | Sets the chord of the selected bar. |
-| **HARMONY** | **BAR**, **THEN** | Chooses the kind of chord, and a second chord for the middle of the bar. |
-| **FORM** | **PLAN**, **BARS**, **ENERGY** | Chooses the order of the sections, the length of a full one, and the curve. |
-| **FORM** | **FIX SECTIONS** | Keeps the sections that you see in every song, so that you can change them one by one. |
-| **PARTS** | Menu | Chooses the kind of tune, bass or chords. |
-| **PARTS** | Picture of a line | Plays the song with that line. |
-| **PARTS** | **MORE** | Shows eight others. |
-| **BAND** | **WRITE A LINE** | Keeps one line, which you can draw, for every song. |
-| **BAND** | **ADD** | Calls in another player: percussion, drone, rhythm, texture, counter or voice. |
-| **BAND** | **HEAR ALONE** | Plays this player alone. |
-| **BAND** | Name of a sound | Opens the list of sounds to replace it. |
-| **MAP** | **OPEN**, **MIX WITH** | Opens the genre that you clicked, or mixes it with this one. |
+In a song that a genre wrote, **One sound of this song** does the same for one track.
 
-Where a panel has the buttons 1, 2, 3 and a plus sign, the genre has several versions, and the seed chooses one for each song.
+## Growing an idea into a line
+
+You can also begin with one or two bars of your own.
+
+![The Compose room with an idea: 1 the length of the idea, 2 how high it lies, 3 takes the idea from a track, 4 the notes, 5 the copies that make the line, 6 adds a copy, 7 how the chosen copy differs, 8 the track and the part](img/genres-motif.png)
+
+To grow an idea into a line:
+
+1. Press **From an idea** at the top of the Compose room.
+2. Press in the grid to put a note down, and drag to the right to hold it.
+   A click on a note removes it.
+3. Click a card under **Grown into a line**.
+4. Choose how this copy differs, such as **Answer** or **Upside down**.
+   The card shows the new notes.
+5. Choose a track and a part beside **Put it in**.
+6. Press **Hear**.
+7. Press **Write it**.
+   The track plays the line in that part.
+
+## The players of a genre
+
+Every genre has up to four players: drums, a low part, a middle part and a tune. It can call in more.
+
+A genre plays a [modelled instrument](models.md) where there is one that fits: a piano, a clarinet, a bowed string. Where there is none, it plays a synthesised sound or a recording. The sounds are a start, and each track takes [another sound](sound.md) as usual.
+
+### A piano is three tracks
+
+A genre for the piano, such as Ragtime, writes three tracks. **Left hand** and **Right hand** hold the notes. Both play into the third track, **Piano**, which has the instrument, its level and its effects, and no notes of its own.
+
+So you change the notes on the hands, and the sound on the piano. The printed pieces for keyboard in the Library have two tracks, one for each hand, and each has a piano of its own.
 
 ## Making a genre of your own
 
-To make a genre from one that is there:
+To keep a genre with your own settings:
 
-1. Open the page of a genre that is close to the one you want.
-2. Click **NEW FROM THIS**.
-   A new genre opens. Its name is MY and the name of the first.
-3. Change the name in the first line of the script.
-   The name at the top changes with it.
-4. Click **PLAY**.
-   A section of a song in your genre plays.
-5. Change the dials, the groove or the script.
-   The sound changes while it plays.
-6. Click **ANOTHER SONG** to hear a different song in the same genre.
-7. Click **OPEN AS A SONG** to put the song on the timeline.
+1. Choose a genre that is close to the one you want, in the Compose room.
+2. Press **More**, and turn its dials.
+3. Type a name under **Your own genre**.
+4. Press **Keep it**.
+   The genre is in the group **Yours**, at the top of the groups.
 
-To mix two genres:
+**Remove this genre** takes it away. Your genres stay in the browser in which you made them.
 
-1. Scroll to the panel **MAP**.
-2. Type a name in **FIND A GENRE** and press Return.
-   The genre is marked on the map.
-3. Click the button that starts with **MIX WITH**.
-   A new genre opens, which is half of each. A slider under the map sets how much of the second it has.
-
-Your genres stay in the browser in which you made them. In the compose window they are on the shelf **Yours**. To move one, copy its script.
+The room changes how a genre is played. To change its beat, its chords or its sounds, use [the command genre](#changing-a-genre-by-command).
 
 ## The dials
 
-A dial says how the music is played, and leaves what is written alone. A genre comes with the few that suit it, and **ADD** offers the rest. Most dials rest at 0, where they do nothing. Six rest at 50 and go both ways: `comping`, `busy`, `pocket`, `touch`, `space` and `bright`.
+A dial says how the music is played, and leaves what is written alone. The Compose room shows the few that suit a genre, and **Every dial** shows the rest. Most dials rest at 0, where they do nothing. Six rest at 50 and go both ways: `comping`, `busy`, `pocket`, `touch`, `space` and `bright`.
+
+The room writes the names with capitals and spaces, and a script writes them as here.
 
 A higher value keeps what a lower value added, and adds more. The other parts of the song stay as they were, for the same seed.
 
@@ -405,15 +221,9 @@ let genre = {
 }
 ```
 
-To write a genre as a script:
+The fields below are the words of this script. [The command genre](#changing-a-genre-by-command) reads and sets each of them, and [the genres library](ref/lib-genres.md) has functions for a cell.
 
-1. Open the page of a genre and click **NEW FROM THIS**.
-2. Click after the first line in the pane **SCRIPT**.
-3. Type a field, such as `tempo: [112, 118],`.
-   A list offers the words that can come next. Press Return to take one.
-4. Press Command-Return (Control-Return on Windows and Linux) to play it.
-
-A line in red under the script says what is wrong and in which field, for example that `feel.swing` needs a number from 50 to 75. While there is a mistake, the pictures and the sound stay as they were.
+A mistake changes nothing. The answer says what is wrong and in which field, for example that `feel.swing` needs a number from 50 to 75.
 
 Table: Fields for the whole genre
 
@@ -467,11 +277,18 @@ Table: Fields for the players
 | `percussion`, `drone`, `rhythm`, `texture`, `counter`, `voice` | `{sound: "Cello, sampled", plays: "counter"}` | Players beside the four. `plays` says what each one does, and a `line` can take its place. |
 | `melody`, `bassline`, `comping`, `beat`, `flow` | `{style: "tarab", notes: [4, 9]}` | How the tune, the bass, the chords, the drums and a rapper's words are made up. `style` names a kind, and the other fields say what differs from it. |
 
-Genres have more fields than these. In the pane **SCRIPT**, Control-Space offers all that fit where you are.
+### Changing a genre by command
 
-### Changing a genre from the console
+To change the beat of House and hear it:
 
-The word `genre` in [the REPL](repl.md) works on the same scripts.
+1. Open the [Script room](#room:script/in).
+2. Type `genre house` in the line at the foot, and press Return.
+   The answer says what the genre is.
+3. Type `genre drums.kick [0, 10]`, and press Return.
+4. Type `genre hear`, and press Return.
+   A song with the new beat is open and plays. **Undo** brings yours back.
+
+The change stays until you type `genre back`. To leave House as it is, type `genre new` and a name first.
 
 Table: The words after genre
 
@@ -482,9 +299,9 @@ Table: The words after genre
 | `genre tempo [112, 118]` | Sets one field. |
 | `genre dials.claps 60` | Sets a dial. |
 | `genre differs` | Lists what the genre does not take from its parent. |
-| `genre hear` | Puts a song in the genre on the timeline and plays it. |
+| `genre hear` | Opens a song in the genre and plays it. |
 | `genre new PORCH HOUSE` | Makes a genre of your own from the chosen one. |
-| `genre edit` | Opens the page of the genre. |
+| `genre edit` | Opens the genre in the Compose room. |
 | `genre back` | Takes back every change, or removes a genre of your own. |
 
 ## In SPL
@@ -542,5 +359,5 @@ Listen for the five notes of the bass line under chords that fall between the be
 - [Band and composer commands](ref/cmd-band.md): the commands that write songs.
 - [The genres library](ref/lib-genres.md): functions that describe a genre.
 - [Sections and the timeline](timeline.md): how to change the order and the length of a composed song.
-- [Mangles](mangles.md): the changes that the motif window makes, and many more.
+- [Mangles](mangles.md): changes to a line that it makes as it plays.
 - [Generative music](generative.md): music from rules and chance.

@@ -34,5 +34,5 @@ export async function serve(dir, change = (/** @type {string} */ path, /** @type
 const given = /^https?:/.test(process.argv[2]||'') ? process.argv[2] : null;
 /** the site the script tests: ui/ as it stands, or the deployed copy for a pwa-* script */
 export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'dist/web' : 'ui'));
-/** the Studio's page */
-export const studio = (query='') => new URL(query||'./',site).href;
+/** the page that opens: the song, the library and everything else on one plane */
+export const home = (at='') => new URL('./'+at,site).href;

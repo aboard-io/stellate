@@ -1,88 +1,56 @@
 {
  "library-window": {
-  "address": "#/library/songs/song:river",
+  "address": "#song",
   "do": [
-   "wait:2500"
+   "track:2",
+   "key:/",
+   "type:acid",
+   "wait:800",
+   "click:Squelch acid bass",
+   "wait:900"
   ],
   "part": [
    0,
-   43,
-   1280,
-   600
+   0,
+   900,
+   900
   ],
   "pad": 0,
   "marks": [
+   "css=.finder input",
    [
-    288,
-    63
+    12,
+    170
    ],
-   [
-    160,
-    113
-   ],
-   [
-    640,
-    103
-   ],
-   [
-    430,
-    300
-   ],
-   [
-    1240,
-    120
-   ],
-   [
-    975,
-    495
-   ],
-   [
-    1240,
-    560
-   ]
+   "css=.hand",
+   "Stop",
+   "Use on Bass",
+   "Show"
   ]
  },
  "library-source": {
-  "address": "#/source/songs/river",
+  "address": "#room:script/in",
   "do": [
-   "wait:2500"
+   "wait:600",
+   "click:css=.room input",
+   "type:ls",
+   "key:Enter",
+   "wait:700"
   ],
-  "part": [
-   0,
-   43,
-   1280,
-   857
-  ],
-  "pad": 0,
   "marks": [
+   "css=.room select",
+   "Listen",
+   "Run on the song",
+   "Keep as yours",
    [
-    214,
-    109
+    60,
+    230
    ],
    [
-    180,
-    178
+    40,
+    740
    ],
-   [
-    330,
-    103
-   ],
-   [
-    925,
-    135
-   ],
-   [
-    900,
-    420
-   ],
-   [
-    400,
-    887
-   ],
-   [
-    1180,
-    406
-   ]
+   "css=.room input"
   ]
  }
 }

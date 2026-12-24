@@ -2,57 +2,46 @@
 
 <!-- guide -->
 
-An audio track plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Audio clips page records takes, brings in sound files and edits clips.
+A track of recordings plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Recording room records takes and edits clips.
 
 ## Purpose
 
-Use an audio track for sound that comes from outside the program: a voice, a guitar, or a file. An edit changes the clip and not the take, so you can always return to the whole recording.
+Use a track of recordings for sound that comes from outside the program: a voice, a guitar, or a file. An edit changes the clip and not the take, so you can always return to the whole recording.
 
-To play a short recording from the keys, use [a sample](samples.md). To repeat what you play while you play it, use [the looper](live.md#the-looper).
+To play a short recording from the keys, use [a sample](samples.md). To repeat what you play while you play it, use [the looper](live.md#the-looper). To write down the notes that you play, use [the keys](midi.md#recording-notes-from-the-keys).
 
-## The Audio clips page
+## The Recording room
 
-To open the page:
+To open the room on a new track:
 
-1. Click **TRACK** in the top bar.
-2. Choose **Audio: recordings and sound files**.
-   A new audio track appears, and the page opens on it.
+1. Click **Everything** in the bar.
+   The whole song is on the screen, with its sounds beside it.
+2. Click the empty box under the last sound.
+   It comes near.
+3. Click its plus sign, and choose **Recordings**.
+   [The Recording room](#room:recording/in) opens on the new track.
 
-A song has 16 tracks at most. To return to the page, click a clip on the timeline, or choose **SONG > Audio clips: record, edit, warp**.
+To open the room on a track that has recordings, choose the track and press **Record and edit** in the drawer. You can also drop a sound file on the song: it makes a track by itself.
 
-![The Audio clips page: 1 brings in files, 2 records, 3 the three tools, 4 the grid that clips move by, 5 the ruler of bars, 6 a clip, 7 the end of its fade in, 8 the settings of the clip, 9 the settings of its tempo](img/recording-clip.png)
+**Close** in the bar, or the Escape key, returns to the song.
 
-Table: The buttons of the page
+![The Recording room: 1 brings in a file, 2 what a drag does, 3 the grid that clips move by, 4 the clips on the bars, 5 the chosen clip, 6 records, 7 the settings of the clip, 8 the buttons that cut it, 9 the settings of its tempo](img/recording-clip.png)
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **Track** | The tracks | The new track | Chooses the track to edit. |
-| **Add files** | Button | None | Puts sound files at the cursor, one after another. |
-| **Record** | ON, OFF | OFF | Records one take from the microphone. |
-| **Record takes** | ON, OFF | OFF | Records a take each time a loop comes round. |
-| **Play** | ON, OFF | OFF | Plays the song. |
-| **Move**, **Slip**, **Warp** | One of three | **Move** | Chooses what a drag on a clip does. |
-| **Split** | Button | None | Cuts the clip in two at the cursor. |
-| **Duplicate** | Button | None | Puts a copy after the clip. |
-| **Crossfade** | Button | None | Blends the clip into the next one. |
-| **Delete** | Button | None | Removes the clip. The take stays in the browser. |
-| **Undo**, **Redo** | Button | None | Removes the last edit, and brings it back. |
-| **Snap** | Bar, Beat, 1/16, 1/32, Off | 1/16 | Sets the grid that clips and edges move by. |
-| **−**, **+**, **All** | Button | None | Shows more bars, fewer bars or the whole song. |
-
-Drag an empty place to move the view. A click sets the cursor, the line where files and recordings go.
+[Controls](ref/ref-controls.md) lists every control of the room. A click on the bars sets the line where the next recording or file goes. The wheel moves along the bars, and **−**, **+** and **All** show more or fewer of them.
 
 ## Bringing in a sound file
 
-To put a file on the track:
+Drop a sound file on the song. [Dropping a file on the window](files.md#dropping-a-file-on-the-window) says where it goes.
 
-1. Click the bar where the sound must start.
-2. Click **Add files**.
+To put a file at a chosen bar of the track:
+
+1. Click the bar in the Recording room.
+2. Click **Add a file**.
    The browser asks for one or more files.
 3. Choose the files.
    Each file becomes a clip.
 
-You can also drop files on the page. They go to the bar under the pointer. The page reads WAV, AIFF, MP3, M4A, AAC, OGG, FLAC, Opus and WebM files. A clip from a file keeps its own speed until you tell it to [follow the tempo](#following-the-tempo-of-the-song).
+The program reads the kinds of sound file that the browser can play, such as WAV, MP3, M4A and FLAC. A clip from a file keeps its own speed until you tell it to [follow the tempo](#following-the-tempo-of-the-song).
 
 ## Recording from the microphone
 
@@ -61,142 +50,118 @@ You can also drop files on the page. They go to the bar under the pointer. The p
 To record a take:
 
 1. Click the bar where the take must start.
-2. Click **Record**.
-   The first time, the browser asks to use the microphone. One bar plays as a count-in, and then the line under the page shows the time that is recorded.
-3. Click **Record** again to stop.
+2. Choose the microphone in the menu **Input**.
+   The first time, the browser asks to use it. The bar beside the red button shows how loud it is.
+3. Choose **One** in the menu **Takes**.
+4. Press the red button.
+   The song counts one bar, and then the time beside the button runs.
+5. Press the button again to stop.
    The take appears as a clip at that bar.
 
-The song must be long enough to hold the take. When the cursor is past its last bar, the page asks you to add a section or to move the cursor.
+**Count in** sets how many bars the song counts. **Hear yourself** plays the microphone back to you.
 
 ## Recording several takes and choosing from them
 
-A comp is one part made from the best pieces of several takes. Each take is a lane under the track, and the coloured part of a lane is what you hear.
+You can record the same bars again and again, and then use the best pieces of each take. Each take is a lane under the clip, and the coloured part of a lane is what you hear.
 
 To record takes:
 
-1. Set a loop on the timeline: double-click a bar or a section.
-2. Click **Record takes** on the Audio clips page.
-   The loop plays, and each time round is another take. With no loop, the page loops 4 bars from the cursor.
-3. Click **Record takes** again to stop.
-   A comp appears with one lane for each take. The last complete take plays.
+1. Click the bar where the takes must start.
+2. Choose **Round 2 bars** in the menu **Takes**, or another length.
+   Those bars become red.
+3. Press the red button.
+   The bars go round, and each time round is another take.
+4. Press the button again to stop.
+   Each take has a lane, and the last complete one plays.
 
-![A comp of three takes: 1 the clips that it plays, 2 the lane of a take, 3 the part of the lane that plays, 4 the name of the comp, 5 the length of the blend between parts, 6 makes ordinary clips of it](img/recording-comp.png)
+![Three takes of the same two bars: 1 the clips that play, 2 the lane of a take, 3 the part of the lane that plays, 4 makes one clip of the parts, 5 the length of the blend between parts, 6 plays the chosen lane alone](img/recording-comp.png)
 
 To choose the parts:
 
-1. Drag across a lane, over the beats that you want from that take.
-   That part of the lane becomes coloured, and the clips above change.
-2. Click another lane to use it for the whole part under the pointer.
-3. Click **Hear it alone** to hear the chosen lane from start to end. Click it again to return.
-4. Click **Flatten** when the comp is finished.
-   The comp becomes ordinary clips and the lanes disappear. **Undo** brings them back.
+1. Drag along a lane, over the beats that you want from that take.
+   That part of the lane gets its colour, and the clip above changes.
+2. Click another lane, and press **Hear it alone** to hear it from start to end.
+3. Press **Hear it alone** again to return to the parts.
+4. Press **Make one clip** when the parts are right.
+   The lanes disappear. **Undo** brings them back.
 
-Table: The settings of a comp and of a lane
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **Name** | 24 characters | Comp, Take 1, Take 2 | Names the comp or the lane. |
-| **Crossfade, ms** | 0 to 500 ms | 10 ms | Sets how long one part blends into the next. |
-| **Flatten** | Button | None | Makes ordinary clips of the parts. |
-| **Delete comp** | Button | None | Removes the comp and its clips. |
-| **Colour** | 8 colours | One for each lane | Sets the colour of the lane. |
-| **Hear it alone** | ON, OFF | OFF | Plays the whole lane in place of the comp. |
-| **Use all of it** | Button | None | Makes the comp from this lane only. |
-
-A pass that ends before a quarter of the loop is not kept.
+**Use all of it** plays the chosen lane from start to end. **Blend** sets how long one part takes to become the next.
 
 ## Editing a clip
 
 To place and to trim a clip:
 
-1. Drag the clip to another bar with the **Move** tool.
-   The clip moves by the value of **Snap**. Hold Alt to move it freely.
-2. Drag the left or the right edge of the clip.
+1. Drag the clip to another bar.
+   It moves by the grid that the menu of beats shows. Hold Alt to move it freely.
+2. Drag the left or the right end of the clip.
    The clip becomes shorter or longer. The take is not cut.
 3. Drag a dot at a top corner towards the middle of the clip.
    A line shows the fade.
-4. Click **Slip** and drag the clip.
+4. Choose **Slide**, and drag the clip.
    The clip stays in its place and plays another part of the take.
+5. Choose **Move** again.
 
-On [the timeline](timeline.md), a drag moves a clip too.
+The box **Clip** sets the level, the pitch and the fades, and plays the clip more than once or backwards. The box **Cut** splits, copies and deletes it. These boxes appear when you choose a clip.
 
-Table: The settings of the selected clip
+Two clips that overlap both play. To blend two clips that meet or overlap, choose the first and press **Blend**.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **Name** | 40 characters | The name of the file | Names the clip. |
-| **Gain, dB** | −60 to 24 dB | 0 dB | Sets the level of the clip. |
-| **Transpose, semitones** | −48 to 48 | 0 | Moves the pitch and keeps the speed. |
-| **Times** | 1 to 64 | 1 | Plays the clip that many times in a row. |
-| **Fade in, ms**, **Fade out, ms** | 0 to 600,000 ms | 0 ms | Sets the length of the fades. |
-| **Fade shape** | Smooth, Equal power, Straight | Smooth | Sets the curve of both fades. |
-| **Reverse** | ON, OFF | OFF | Plays the clip backwards. |
-| **Mute** | ON, OFF | OFF | Silences the clip. |
-
-Two clips that overlap both play. To blend two clips that meet or overlap, select the first and click **Crossfade**.
+The level, the pitch and the fades of every clip are in the drawer too, on the tab **Sound** of the track.
 
 ## Following the tempo of the song
 
-Warping stretches a clip in time and keeps its pitch, so that a recording fits the tempo of the song. A recording made on this page follows the tempo from the start.
+Warping stretches a clip in time and keeps its pitch, so that a recording fits the tempo of the song. A recording made in this room follows the tempo from the start.
 
 To fit a file with a beat to the song:
 
 1. Click the clip.
-2. Click **Find tempo**.
-   The page listens, writes the tempo and puts the first downbeat on a bar. It says when it is not sure.
-3. If the tempo is half or twice the real one, click **Double** or **Half**.
-4. Choose a **Mode** for the kind of sound.
-5. Choose the grid beside **To** and click **Straighten**, if single notes are early or late.
-   Markers appear at the attacks and move them to the grid.
+2. Press **Find its tempo**.
+   The page listens, sets the tempo and puts the first beat on a bar.
+3. Press **More** in the box **Tempo**.
+4. Press **Double** or **Half** if the tempo is half or twice the real one.
+5. Choose what the clip holds in the menu **Kind of sound**.
+6. Press **Straighten** if single notes are early or late.
+   Pins appear at the starts of the notes and move them to the grid.
 
-To move one moment by hand, click **Warp**, double-click the clip there and drag the marker. The marker goes to an attack that is close. The Delete key removes a marker that you select.
+**To every** sets the grid of **Straighten**, and **How far** sets how near to it the notes go. **Clear the pins** takes the pins out again.
 
-Table: The settings of the tempo
+To move one moment by hand:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **Follow the song's tempo** | ON, OFF | ON for a recording, OFF for a file | Stretches the clip to the song. |
-| **Its tempo** | 20 to 300 beats per minute | The tempo of the song | Tells the page how fast the take is. |
-| **Half**, **Double** | Button | None | Halves or doubles that tempo, and removes the markers. |
-| **Mode** | Full mix, Beats, Tones, Texture, As tape | Full mix | Chooses the way of stretching. |
-| **Grain, ms** | 10 to 500 ms | 100 ms | Sets the length of the grains of Texture. |
-| **Scatter, %** | 0 to 100% | 25% | Sets how unevenly the grains of Texture lie. |
-| **Find tempo** | Button | None | Finds the tempo and the first downbeat. |
-| **Find attacks** | Button | None | Marks where notes start. |
-| **To** | Quarters, Eighths, Sixteenths | Eighths | Sets the grid of **Straighten**. |
-| **Strength, %** | 1 to 100% | 100% | Sets how near to the grid the attacks go. |
-| **Straighten** | Button | None | Moves the attacks to the grid. |
-| **Marker at the cursor** | Button | None | Adds a marker at the cursor. |
-| **Clear markers** | Button | None | Removes every marker. |
+1. Choose **Pin**.
+2. Double-click the clip at that moment.
+   A red line with a point appears. It goes to the start of a note that is close.
+3. Drag the pin to another beat.
+   The sound on both sides stretches.
 
-Table: The modes of warping
+The Delete key removes the pin that you chose last.
 
-| Mode | Use it for |
+Table: The kinds of sound
+
+| Kind | Use it for |
 | --- | --- |
-| Full mix | A whole song, or several instruments together. |
-| Beats | Drums. The sound is cut at its attacks. |
-| Tones | One voice or one instrument that plays single notes. |
-| Texture | Noise and long sounds. The sound is made of short grains. |
-| As tape | Any sound. The pitch moves with the speed. |
+| **Any sound** | A whole song, or several instruments together. |
+| **Drums** | Drums. The sound is cut at its attacks. |
+| **One voice** | One voice or one instrument that plays single notes. |
+| **Soft** | Noise and long sounds. The sound is made of short grains. |
+| **Like tape** | Any sound. The pitch moves with the speed. |
 
 ## Keys
 
-Click a clip first. In a comp, choose a lane first.
+Click a clip first. With takes, click a lane first.
 
-Table: Keys of the Audio clips page
+Table: Keys of the Recording room
 
 | Key | Function |
 | --- | --- |
-| Left, Right | Moves the clip by the value of **Snap**, and by a bar with Shift. With a marker selected, they move the marker. |
-| Up, Down | Raises or lowers the level by 1 dB. In a comp, they choose a lane. |
-| S, D, X, R, 0 | Splits, duplicates, crossfades, reverses or silences the clip. |
-| M | Adds a marker at the cursor. |
-| Comma, full stop | Moves the pitch down or up a semitone. |
-| [ and ] | Chooses the clip before or after. |
-| + and − | Changes how many bars are in view. |
-| Return | Uses the chosen lane for the part at the cursor. |
-| Space, Home | Plays the song, and moves the cursor to its start. |
-| Escape | Closes the page. |
+| Left, Right | Move the clip by one step of the grid, and by a bar with Shift. With a pin chosen, they move the pin. |
+| Up, Down | Raise or lower the level by 1 dB. With takes, they choose a lane. |
+| S, D, X, R, 0 | Split, copy, blend, reverse or silence the clip. |
+| M | Adds a pin at the line. |
+| Comma, full stop | Move the pitch down or up a semitone. |
+| [ and ] | Choose the clip before or after. |
+| + and − | Show fewer or more bars. |
+| Return | Uses the chosen lane for the part at the line. |
+| Home, End | Move the line to the start of the song, or to its end. |
+| Escape | Closes the room. |
 
 ## In SPL
 
@@ -209,7 +174,7 @@ track.mode v=3
 say "Track 1 is " + (song.tracks[0].mode == "AUDIO" or song.tracks[0].mode == 4 ? "an audio track" : "not an audio track")
 ```
 
-The commands [`clips`](ref/ref-repl.md) and `clip` of the console edit the clips of the active track. These lines list the clips, make the first one softer, put it at bar 5, and find its tempo:
+In [the command line](repl.md), [`clips`](ref/ref-repl.md) and `clip` edit the clips of the active track. These lines list the clips, make the first one softer, put it at bar 5, and find its tempo:
 
 ```text
 clips list
@@ -220,14 +185,14 @@ clip 1 tempo find
 
 ## Notes
 
-- The takes are kept in this browser. A song file has the recordings of the song in it, up to 300 MB: see [Songs and files](files.md).
+- The takes are kept in this browser. [A disk](files.md) has the recordings of the song in it, up to 300 MB. A link does not.
 - A take lasts an hour at most, and the browser keeps up to 1 GB of takes.
 - A track has up to 256 clips.
-- Markers work on a clip that plays forwards, once.
+- Pins work on a clip that plays forwards, once.
 
 ## Related topics
 
 - [Samples](samples.md) plays a recording from the keys.
 - [Playing live](live.md) records loops while the song plays.
 - [Exporting](exporting.md) saves the song and its tracks as sound files.
-- [Mixing](mixing.md) sets the level and the effects of an audio track.
+- [Mixing](mixing.md) sets the level and the effects of a track.

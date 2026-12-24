@@ -1,0 +1,53 @@
+// STELLATE 88 core: A KNOB THAT FOLLOWS A MIDI CONTROLLER. Any number of the song, by its place in it (tracks.2.patch.cut), or a knob
+// of an instrument on a track (tracks.2.host:level), taught to follow one controller. A sound's are kept with that sound, so they go
+// where it goes; the rest are the song's. A controller moves one thing, and a thing follows one controller. No drawing here.
+//   A.knobAt(at)          what stands there: { name, value 0..1, ops(0..1) }, or null
+//   A.knobsLearned()      all there are: [{ cc, at }]
+//   A.midiKnob(cc, v)     controller CC is at V, 0 to 127: true if something followed it
+(function () {
+'use strict';
+const M = window.S88, C = window.S88C, A = window.S88App, O = window.S88Ops, Sch = window.S88Schema, T = /** @type {any} */ (window).S88Settings, HS = () => /** @type {any} */ (window).S88Hosts;
+/** @typedef {any} Any */
+const S = () => /** @type {Any} */ (M.song), clamp = (/** @type {number} */ v) => Math.max(0, Math.min(1, v));
+const parts = (/** @type {string} */ at) => String(at).split('.').map(k => /^\d+$/.test(k) ? +k : k);
+/** the track a place is on and the place on it; on none, the song's own */
+const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.exec(at); return m ? { t: +m[1], own: m[2] } : { t: -1, own: at }; };
+/** @param {string} at @returns {Any} */
+A.knobAt = at => {
+  const { t, own } = split(String(at)), s = S(); if (t >= 0 && !s.tracks[t]) return null;
+  if (own.startsWith('host:')) {
+    const p = t >= 0 && HS() && HS().at(s, t) && HS().params(s, t).find((/** @type {Any} */ x) => x.key === own.slice(5)); if (!p || p.why) return null; const log = p.curve === 'log' && p.min > 0;
+    return { name: T.nice(p.label || p.name), value: clamp(log ? Math.log(p.value / p.min) / Math.log(p.max / p.min) : (p.value - p.min) / ((p.max - p.min) || 1)), ops: (/** @type {number} */ u) => HS().setOps(s, t, p.key, HS().fromNorm(p, clamp(u))).ops || [] };
+  }
+  const path = parts(at), n = /** @type {Any} */ (Sch.at(path)), k = String(path[path.length - 1]); if (!n || (n.t !== 'num' && n.t !== 'int')) return null;
+  const parent = O.get(s, path.slice(0, -1)); if (!parent || typeof parent !== 'object' || (Array.isArray(parent) && !(+k in parent))) return null;
+  const d = T.how(n, k, { owner: parent }), v = O.get(s, path) ?? n.def ?? n.min, step = d.step || (n.t === 'int' ? 1 : (n.max - n.min) / 1000);
+  return { name: T.word(k), value: clamp(d.curve ? T.placeAt(d, v) : (v - n.min) / ((n.max - n.min) || 1)),
+    ops: (/** @type {number} */ u) => { const to = d.curve ? T.valueAt(d, clamp(u)) : +Math.max(n.min, Math.min(n.max, Math.round((n.min + clamp(u) * (n.max - n.min)) / step) * step)).toFixed(4); return to === v ? [] : [O.set(path, to)]; } };
+};
+const listOf = (/** @type {Any} */ o, /** @type {string} */ pre) => Object.entries(o || {}).map(([cc, at]) => ({ cc: +cc, at: pre + at }));
+A.knobsLearned = () => { const s = S(); return [...listOf(s.midiKnobs, ''), ...s.tracks.flatMap((/** @type {Any} */ tr, /** @type {number} */ t) => [...listOf(tr.midiKnobs, 'tracks.' + t + '.'), ...listOf(tr.host && tr.host.cc, 'tracks.' + t + '.host:')])]; };
+/** a list of them with this controller and this place gone, and CC there when it is given: undefined when nothing changes */
+const put = (/** @type {Any} */ was, /** @type {number} */ cc, /** @type {string | null} */ own, /** @type {boolean} */ here) => { const now = Object.fromEntries(Object.entries(was || {}).filter(([k, v]) => +k !== cc && !(own != null && v === own))); if (here && cc >= 0) now[cc] = own; return O.equal(now, was || {}) ? undefined : now; };
+/** place AT follows controller CC and nothing else does; under 0 it follows none */
+function learnOps(/** @type {string} */ at, /** @type {number} */ cc) {
+  const s = S(), { t, own } = split(at), ops = /** @type {Any[]} */ ([]), host = own.startsWith('host:'), key = host ? own.slice(5) : own;
+  const all = put(s.midiKnobs, cc, t < 0 ? own : null, t < 0); if (all) ops.push(O.set(['midiKnobs'], all));
+  s.tracks.forEach((/** @type {Any} */ tr, /** @type {number} */ i) => {
+    const mine = put(tr.midiKnobs, cc, i === t && !host ? own : null, i === t && !host); if (mine) ops.push(O.set(['tracks', i, 'midiKnobs'], mine));
+    if (!tr.host && !(i === t && host)) return; const h = put(tr.host && tr.host.cc, cc, i === t && host ? key : null, i === t && host);
+    if (h) ops.push(O.set(['tracks', i, 'host'], tr.host ? { ...O.clone(tr.host), cc: h } : { id: 'rack', v: 1, name: '', notes: 'KEYS', cc: h })); });
+  // (a rack moves twelve of its knobs while it plays: one that is learned is made one of them)
+  if (host && cc >= 0 && HS().at(s, t).kind === 'rack' && HS().params(s, t).find((/** @type {Any} */ p) => p.key === key).slot < 0) { const r = HS().assignOps(s, t, key); if (!r.error) ops.unshift(...r.ops); }
+  return ops;
+}
+const nowAt = (/** @type {number} */ cc) => A.knobsLearned().filter((/** @type {Any} */ x) => x.cc === cc && A.knobAt(x.at));
+A.midiKnob = (cc, v) => { const l = nowAt(cc); if (l.length) C.exec('midi.move', { cc, v }, { merge: 'midi ' + cc }); return l.length > 0; };
+const some = (/** @type {() => number} */ r) => 'tracks.' + Math.floor(r() * S().tracks.length) + '.' + (r() < 0.5 ? 'level' : 'pan');
+C.defs('zones', [
+  { id: 'midi.learn', writes: ['tracks', 'midiKnobs', 'micro', 'tables'], args: { at: 'str', cc: 'int' }, label: 'FOLLOW A CONTROLLER', noIcon: 'a word', tip: 'A knob of a MIDI controller moves this setting', when: (c, a) => !!A.knobAt(a.at) && a.cc < 128, whyNot: 'There is no knob there',
+    gen: (c, r) => ({ at: some(r), cc: Math.floor(r() * 120) }), run: (c, a) => learnOps(String(a.at), a.cc) },
+  { id: 'midi.move', args: { cc: 'int', v: 'num' }, label: 'A CONTROLLER MOVES', noIcon: 'a knob', tip: 'What a MIDI controller does when it is turned', when: (c, a) => nowAt(a.cc).length > 0, whyNot: 'Nothing follows that controller',
+    gen: (c, r) => { const l = A.knobsLearned(); return l.length ? { cc: l[0].cc, v: Math.floor(r() * 128) } : null; }, run: (c, a) => nowAt(a.cc).flatMap((/** @type {Any} */ x) => A.knobAt(x.at).ops(a.v / 127)) },
+]);
+})();

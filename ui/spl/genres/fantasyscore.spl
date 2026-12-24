@@ -19,7 +19,7 @@ let genre = {
   bass: {reverb: 10},
   chords: {player: "STRINGS", level: -1, pan: -9, reverb: 38, grows: none},
   lead: {
-    sound: "Fiddle, sampled", player: "FIDDLE", level: -1, pan: 12, reverb: 47,
+    sound: "Violin, model", player: "FIDDLE", level: -1, pan: 12, reverb: 47,
     grows: {type: "TAPE", low: 6, high: 18},
   },
   comping: {style: "film strings"},

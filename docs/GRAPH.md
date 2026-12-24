@@ -111,7 +111,7 @@ A new setting is in the tree by itself. A new family of commands must be given a
 
 A host, `S88Host.use({ ... })`: how to say a short message, ask a question, ask for text, pick a file, hand over a file, open the microphone and go to a page. `ui/os/host/host.js` lists them. What you leave out does nothing: a question is answered no.
 
-`go.to address="#/library/songs"` reaches every page of the Studio. Its addresses are listed at the head of `ui/routes.js`. `go.mix`, `go.notes` and the like say what is wanted, and each interface chooses the page.
+`go.to address="#map/songs"` reaches every place on the page ([addresses](ARCHITECTURE.md#addresses)). `go.mix`, `go.notes` and the like say what is wanted, and each interface chooses the page.
 
 An interface that has these can offer more commands:
 

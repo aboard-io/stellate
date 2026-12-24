@@ -1,5 +1,5 @@
 // Read what a studio, a picture, a course or a genre says of itself, and hear a genre's groove without the engine.
-// ui/kit/shelf-pictures.js draws the Library's pictures from it; ui/kit/genre-picks.js plays from it.
+// ui/kit/genre-picks.js plays from it.
 (function (root) {
 'use strict';
 

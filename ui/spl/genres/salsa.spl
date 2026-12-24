@@ -21,21 +21,21 @@ let genre = {
     level: -1, dark: 0, reverb: 20,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", level: 3,
+    sound: "Finger bass, model", player: "BASS", level: 3,
     effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO", level: -1, dark: 0, pan: -12, reverb: 30,
+    sound: "Grand piano, model", player: "PIANO", level: -1, dark: 0, pan: -12, reverb: 30,
   },
   lead: {
-    sound: {"Brass section, sampled": 3, "Trombone, sampled": 3, "Lead singer, sung": 4},
+    sound: {"Brass section, model": 3, "Trombone, model": 3, "Lead singer, sung": 4},
     player: "HORNS", level: 1, dark: 0, pan: 12, echo: 10, reverb: 35, moves: none,
   },
   melody: {
     by: {song: 2, answer: 3}, notes: [6, 10], leaps: 28, chorus: {new: 2, higher: 2},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -3},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -1},
-  voice: {sound: "Trombone, sampled", plays: "answers", level: -5},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -1},
+  voice: {sound: "Trombone, model", plays: "answers", level: -5},
   style: {glue: 3},
 }

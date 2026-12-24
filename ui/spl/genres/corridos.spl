@@ -15,9 +15,9 @@ let genre = {
     rim: [],
     plays: false, level: 0, reverb: 11,
   },
-  bass: {sound: "Tuba, sampled", player: "TUBA", level: 0, reverb: 0},
+  bass: {sound: "Tuba, model", player: "TUBA", level: 0, reverb: 0},
   chords: {
-    sound: "Nylon guitar, sampled", player: "GUITAR", amp: "nylon", pan: 1, reverb: 19,
+    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", pan: 1, reverb: 19,
   },
   lead: {pan: 6, reverb: 28},
   bassline: {style: "two beat"},

@@ -25,6 +25,7 @@ Table: Commands on this page
 | [`design.genre.curve`](#design-genre-curve) | Sets how the energy goes from the start of a song to its end. |
 | [`design.genre.cycle`](#design-genre-cycle) | Sets the chord of one bar in the chords of a section. |
 | [`design.genre.density`](#design-genre-density) | Sets how many hits the drums have in a bar. |
+| [`design.genre.dial`](#design-genre-dial) | Sets one habit of a genre's players, such as how often the bass walks or how often a trill comes in, from 0 to 100. |
 | [`design.genre.drum`](#design-genre-drum) | Changes one step of the drums in turn: a rest becomes a hit, a hit an accent, and an accent a rest. |
 | [`design.genre.drums`](#design-genre-drums) | Sets the whole bar of drums as text. |
 | [`design.genre.each`](#design-genre-each) | Sets how often the band makes a new choice between a theme and its variations. |
@@ -489,6 +490,29 @@ The song does not change.
 
 See also: [`design.genre.drums`](cmd-design-genre.md#design-genre-drums), [`design.genre.drum`](cmd-design-genre.md#design-genre-drum).
 
+## design.genre.dial
+
+```text
+design.genre.dial name=TEXT value=WHOLE
+```
+
+Sets one habit of a genre's players, such as how often the bass walks or how often a trill comes in, from 0 to 100. At its usual value the dial is left out of the genre.
+
+Table: Arguments of design.genre.dial
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the dial, such as "trills", "walking", "fills" or "ghosts". |
+| `value` | whole number | Yes |  |  | 0 for never, 100 for as much as it can. |
+
+```spl alone
+design.genre.dial name="trills" value=40
+```
+
+The song does not change.
+
+See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open), [`design.genre.save`](cmd-design-genre.md#design-genre-save).
+
 ## design.genre.drum
 
 ```text
@@ -654,11 +678,11 @@ design.genre.hear
 ```
 
 ```result
-song.name: was "HOUSE MINE 1", now "UNTITLED"
-song.bpm: was 121, now 120
-song.swing: was 55, now 50
-song.key: was 9, now 0
-and 28 more changes
+song.name: changed
+song.bpm: changed
+song.swing: changed
+song.key: changed
+and 39 more changes
 ```
 
 See also: [`design.genre.hearStop`](cmd-design-genre.md#design-genre-hearstop), [`design.genre.make`](cmd-design-genre.md#design-genre-make), [`design.genre.reseed`](cmd-design-genre.md#design-genre-reseed).
@@ -680,11 +704,11 @@ design.genre.hearStop
 ```
 
 ```result
-song.name: was "HOUSE MINE 1", now "UNTITLED"
-song.bpm: was 121, now 120
-song.swing: was 55, now 50
-song.key: was 9, now 0
-and 28 more changes
+song.name: changed
+song.bpm: changed
+song.swing: changed
+song.key: changed
+and 39 more changes
 ```
 
 See also: [`design.genre.hear`](cmd-design-genre.md#design-genre-hear).
@@ -878,7 +902,7 @@ song.name: was "UNTITLED", now "HOUSE MINE 3"
 song.bpm: was 120, now 126
 song.swing: was 50, now 55
 song.scale: was "MINOR", now "DORIAN"
-and 27 more changes
+and 38 more changes
 ```
 
 See also: [`design.genre.hear`](cmd-design-genre.md#design-genre-hear), [`design.genre.seed`](cmd-design-genre.md#design-genre-seed), [`band.newSong`](cmd-band.md#band-newsong).
@@ -1533,7 +1557,7 @@ song.name: changed
 song.bpm: changed
 song.swing: changed
 song.key: changed
-and 28 more changes
+and 39 more changes
 ```
 
 See also: [`design.genre.seed`](cmd-design-genre.md#design-genre-seed), [`design.genre.hear`](cmd-design-genre.md#design-genre-hear).

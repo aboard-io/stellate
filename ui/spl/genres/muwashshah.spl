@@ -18,7 +18,7 @@ let genre = {
   },
   bass: {level: 2, reverb: 20},
   chords: {
-    sound: "Oud, sampled", pan: -23, chorus: 20, echo: 10, reverb: 34,
+    sound: "Oud, model", pan: -23, chorus: 20, echo: 10, reverb: 34,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
@@ -30,6 +30,6 @@ let genre = {
     chorus: {higher: 2, new: 2},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "Violin, sampled", plays: "unison", level: -4},
+  counter: {sound: "Violin, model", plays: "unison", level: -4},
   style: {glue: 2},
 }

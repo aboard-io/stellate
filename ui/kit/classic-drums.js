@@ -114,7 +114,7 @@ function bind(el, o) {
 /** which voice is in hand, on its button */
 const voices = el => el.querySelectorAll('[data-cl-voice]').forEach(b => { const on = +b.dataset.clVoice === state.voice; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
 function tick(el, o) {
-  const t = o.track, tr = M().song.tracks[t]; if (!tr || !DM().of(tr)) return; const { pat } = pattern(t), at = playing() && M().playSteps ? Math.floor(M().playSteps[t]) : -1, step = at >= 0 ? at % pat.len : -1;
+  const t = o.track, tr = M().song.tracks[t], m = tr && DM().of(tr); if (!m || m.id !== o.machine.id) return; /* (another machine's kit is on the track, and its face is on its way) */ const { pat } = pattern(t), at = playing() && M().playSteps ? Math.floor(M().playSteps[t]) : -1, step = at >= 0 ? at % pat.len : -1;
   if (pat !== state.seen && !document.querySelector('.cl-drums:active')) { state.seen = pat; o.redraw(); }
   if (step >= 0 && Math.floor(step / PER) !== state.page && !el.querySelector('.cl-lane').contains(document.activeElement) && !el.querySelector('.cl-drums:active')) { state.page = Math.floor(step / PER); o.redraw(); }
   const box = el.querySelector('.cl-lane'); if (o.lit === step && o.box === box) return; o.lit = step; o.box = box; const head = box.querySelector('[data-cl-head]'), c = step - state.page * PER;

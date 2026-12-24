@@ -8,7 +8,7 @@ Each lab has its own commands, and each keeps its work in the song. A script can
 
 Every lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.
 
-- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
+- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
 - `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
 - `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
 - `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.
@@ -2423,11 +2423,11 @@ synthbook.keep t=1 riff=true
 ```
 
 ```result
+song.bpm: was 120, now 92
+song.tracks[1].mode: was 1, now 0
 song.tracks[1].patch.name: was "INIT", now "STRING ENSEMBLE"
 song.tracks[1].patch.filter: was 1, now 0
-song.tracks[1].patch.gain: was 0, now -1.5
-song.tracks[1].patch.ops[0].wave: was 0, now 2
-and 14 more changes
+and 16 more changes
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
@@ -2749,7 +2749,7 @@ west.keep t=2
 ```result
 song.tracks[2].patch.name: was "INIT", now "WEST DISTRIBUTOR"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.gain: was 0, now -4
+song.tracks[2].patch.gain: was 0, now 7
 song.tracks[2].patch.ops[0].wave: was 0, now 2
 and 12 more changes
 ```

@@ -1,7 +1,7 @@
 # Studios as instruments
 
-A track's instrument can be a rack or a whole studio. Choose it in the sound picker. OPEN shows its own page in a window
-over the timeline, and the song plays on. What you change there is an edit of the song: saved with it, undone with it.
+A track's instrument can be a rack or a whole studio. Choose it with **Change the sound** on the track. **Open it** shows its
+own face in a room, and the song plays on. What you change there is an edit of the song: saved with it, undone with it.
 Two tracks can hold the same studio, set differently.
 
 | | where |
@@ -9,12 +9,10 @@ Two tracks can hold the same studio, set differently.
 | What an instrument is, and the song as the engine plays it | `ui/os/core/hosts.js` (`S88Hosts`) |
 | What each studio says of itself | `ui/os/core/host-studios.js` |
 | A rack's moved knobs, matrix and corners, before it is compiled | `ui/os/core/rack-passes.js` |
-| Presets, controllers, lanes, the page in the window | `ui/host-window.js`, `ui/host-window.css` |
-| The window itself: docked, floating or full, its tab, Escape and F6 | `ui/kit/window.js` |
+| A rack's own face, its controllers and lines of movement | `ui/room-face.js` |
+| A studio's own page, on a track | `ui/track-studio.js`, `ui/room.html` |
 | In the engine | `patch.rack[12]`, `rackCube`, destinations RACK 1 to 12 (`Dests.cpp`), `Machine::setLive` |
 | Tests | `tests/hosts.test.mjs`, `tests/browser/instruments.mjs` |
-
-Addresses: `#/?over=instrument/2` opens track 2's instrument.
 
 ## Two kinds
 
@@ -38,7 +36,7 @@ track's patterns (the Drone Lab: held).
 | field | |
 |---|---|
 | `id`, `title`, `about`, `v` | `v` is the version of its state |
-| `face`, `frame` | which page the window shows |
+| `face`, `frame` | which page the room shows |
 | `in` | `{ notes, audio }` |
 | `parts` | how many of the engine's tracks it takes (0: the track's own voice) |
 | `latency` | in samples. 0 for all of these |
@@ -61,7 +59,7 @@ A macro is several knobs on one of the twelve.
 
 ## Which studios
 
-Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, on a page of their own inside the window,
+Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, on a page of their own,
 Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Life Sequencer, Gravity Arp, Pendulum Clock, Pocket
 Canvas, Tonnetz, Harmony Lab, Cubes, Chords, Melody Room.
 
@@ -82,7 +80,7 @@ Not instruments, and why:
 ## Limits
 
 - The engine plays 16 tracks. A studio of four parts takes four of them. Parts that do not fit are not heard, and the
-  window says how many. The limit belongs to the engine; raising it raises this.
+  room says how many. The limit belongs to the engine; raising it raises this.
 - A song has 4 buses. A studio that brings a bus and finds none free plays without its bus effects, and says so.
 - A studio of several parts keeps its own mixer: the track's level, pan, mute, solo and sends apply; its EQ and inserts
   apply only where the studio brings no bus.

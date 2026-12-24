@@ -53,15 +53,17 @@ async function play(/** @type {string} */ src) {
   return r.ok ? { ok: true, song: JSON.parse(JSON.stringify(w.S88.song)), out: r.out || [] } : { ok: false, error: r.error, line: r.line || 0 };
 }
 
-// ---- a document's cells (ui/doc-page.js): one script at a time in the same hidden machine, from a song and the names the
+// ---- a document's cells (ui/doc-cells-plane.js): one script at a time in the same hidden machine, from a song and the names the
 // cells before it made. What comes back is a copy: { ok, song, at, vars: Map, defs, out, cmds, error, line }
 /** @param {string} src @param {{ song?: any, at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
 const cell = (src, from = {}) => queue(async () => {
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0, out: [] }; }
   const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : JSON.parse(JSON.stringify(v)), cmds = /** @type {string[]} */ ([]);
   drawing = null;
+  // (the recordings are 20 MB, so that page has none: a script that uses them borrows this page's, each time a list of its own)
+  if (/sample|studio|gm-bank/i.test(src + (from.uses || []).join())) { await (root.S88Web && root.S88Web.banks ? root.S88Web.banks() : null); w.S88.samples = root.S88.samples.slice(); }
   await w.S88C.exec('song.init', {}, { confirmed: true });
-  if (!from.song) { U.track = 0; U.arrange.at = 0; } // (nothing of the last cell's: an empty song is entered at its first track)
+  if (!from.song) { U.track = 0; U.arrange.at = 0; if (U.motion) Object.assign(U.motion, { scene: 0, sel: 0, at: 0 }); } // (nothing of the last cell's: an empty song is entered at its first track)
   if (from.song) { w.S88C.exec('song.load', { song: copy(from.song), fresh: true }); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),
@@ -73,7 +75,9 @@ const cell = (src, from = {}) => queue(async () => {
     r = await w.S88Spl.run(src, host, sess);
   } finally { w.S88Doc.end(); }
   if (!r.ok) return { ok: false, error: r.error, line: r.line || 0, out: r.out || [] };
-  return { ok: true, song: copy(w.S88.song), at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
+  // (a recording the script made is in that page alone: it comes back with the song)
+  const clips = new Set(w.S88.song.tracks.flatMap((/** @type {any} */ tr) => (tr.clips || []).map((/** @type {any} */ c) => c.media)).filter((/** @type {number} */ id) => id > 0)), media = clips.size && w.S88.audioOut ? await w.S88.audioOut([...clips]) : [];
+  return { ok: true, song: copy(w.S88.song), media, at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
 });
 /** the song whose picture the machine's video chip is drawing @type {any} */
 let drawing = null;

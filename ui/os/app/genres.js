@@ -74,7 +74,7 @@ const famCol = (/** @type {string} */ f) => FAM_COL[(GS.famIdx[f] || 0) % FAM_CO
 async function makeSong(name, seed, options, staff) {
   const band = bandApi();
   const study = band.studies?.find(s => s.name === name);
-  if (study && band.playStudy && genreRec(name)?.study) return band.playStudy(study, seed, staff);
+  if (study && band.openStudy && genreRec(name)?.study) return band.openStudy(study, seed, staff);
   // a blank song of just the band (drums, bass, keys, lead) for the composer to fill: nothing of the old one stays
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
   blank.scenes[0].pats = [0, 0, 0, 0];

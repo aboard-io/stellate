@@ -3,11 +3,11 @@
   "file": "river.json",
   "name": "RIVER",
   "kind": "demo",
-  "about": "The demo on eight tracks. D dorian: intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.",
+  "about": "The demo on nine tracks. D dorian: a voice over the intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.",
   "bpm": 104,
   "bars": 96,
   "length": "3:42",
-  "tracks": 8
+  "tracks": 9
  },
  {
   "file": "new-river.json",

@@ -17,10 +17,10 @@ let genre = {
     level: 1, reverb: 26,
   },
   bass: {
-    sound: "Upright bass, sampled", reverb: 10, effect: {type: "warm", amount: 35, mix: 60},
+    sound: "Upright bass, model", reverb: 10, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Tubular bells, sampled", player: "BELLS", pan: -17, chorus: 40, echo: 15,
+    sound: "Tubular bells, model", player: "BELLS", pan: -17, chorus: 40, echo: 15,
     reverb: 40, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {

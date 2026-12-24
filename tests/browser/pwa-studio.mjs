@@ -1,5 +1,5 @@
-// The deployed Studio (tools/build.mjs web): installable, whole offline, its draft kept, its lessons too; and an open
-// page says so when a newer release has taken over.
+// The deployed page (tools/build.mjs web), what pwa-home.mjs does not ask: its manifest and icons, and offline the sound banks, the
+// big voice model, a studio, a rack and a lab, and the other pages under their own names; and an update is said.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium, root, serve} from './site.mjs';
@@ -13,7 +13,7 @@ try {
   const context=await browser.newContext({viewport:{width:1320,height:850}});
   const page=await context.newPage(), errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const up=()=>page.waitForFunction(()=>window.S88SplHome?.ui.ready&&document.querySelector('.row-track'),null,{timeout:60000});
+  const up=()=>page.waitForFunction(()=>window.S88Surface?.whole,null,{timeout:60000});
   await page.goto(site);
   await up();
   const manifest=await page.evaluate(async()=>{
@@ -23,28 +23,23 @@ try {
   assert.equal(manifest.start,site);
   assert(manifest.icons.length && manifest.icons.every(Boolean));
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js?editor=1'),null,{timeout:90000});
-  await page.locator('button[title^="Add section"]').first().click();
+  await page.evaluate(()=>window.S88C.exec('section.copy',{k:0}));
   await page.waitForTimeout(1500); // (the draft is written a moment after an edit)
   const scenes=await page.evaluate(()=>S88.song.sections.length);
 
-  // no network: the page, its sound banks, the draft, a lesson
+  // no network: the page, its sound banks, the draft, three rooms
   await context.setOffline(true);
   await page.reload();
   await up();
   assert.equal(await page.evaluate(()=>S88.song.sections.length),scenes);
   assert.equal(await page.evaluate(async()=>{await S88Web.banks();return (await S88.tableBytes()).byteLength>0;}),true);
   assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316,'the big voice model is there offline');
-  await page.locator('button[title^="Songs, sounds, rooms"]').click();
-  await page.locator('[data-sys-cat="learn"]').click();
-  await page.locator('[data-sys-uid="course:counterpoint"]').click();
-  await page.locator('[data-sys-act="run"]').click();
-  await page.waitForFunction(()=>{const el=document.querySelector('#sys-modules-app-host');return el?.querySelector('button')&&!/^\s*Loading/.test(el.textContent);},null,{timeout:20000});
-  // the other pages have names of their own: the worker must not answer them with the Studio
-  for (const [name,title] of [['components.html',/Component/],['script.html?sound',/Song scripts/]]) {
+  for (const [id,sign] of [['studio:harmony-lab','.sr-sdk-panel'],['rack:cabinet-15','.rk-mod'],['lab:life','.lf-board']]) { await page.evaluate(i=>S88Surface.page.enter(i),id); await page.frameLocator('.room iframe').locator(sign).first().waitFor({timeout:40000}).catch(e=>{ throw new Error(id+' offline: '+e.message); }); await page.evaluate(()=>S88Surface.page.leave()); await page.waitForTimeout(500); }
+  // the other pages have names of their own: the worker must not answer them with this one
+  for (const [name,title] of [['script.html?sound',/Song scripts/]]) {
     const other=await context.newPage();
     await other.goto(site+name);
     assert.match(await other.title(),title);
-    assert.equal(await other.locator('script',{hasText:'spl-ui.js'}).count(),0,name+' is its own page');
     await other.close();
   }
 
@@ -55,5 +50,5 @@ try {
   await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
   await page.waitForFunction(()=>/Update ready/.test(document.title),null,{timeout:60000});
   assert.deepEqual(errors,[]);
-  console.log('The Studio installs, opens offline with its draft and lessons, and says when an update is ready', site);
+  console.log('The page has its manifest, its sounds, rooms and the other pages offline, and says when an update is ready');
 } finally { await browser.close(); }

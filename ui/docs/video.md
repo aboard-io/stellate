@@ -2,216 +2,174 @@
 
 <!-- guide -->
 
-Video is the picture that goes with a song. The Studio has a video of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.
+Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.
 
 ## Purpose
 
-The video row edits scenes of words, shapes, solids, photographs, clips and moving patterns. Edits travel with your song. Scripted VSE-88 pictures still use their own layers, cues and film export.
+Use the tab **Video** to give each part of a song a picture: words, shapes, solids, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song starts with a video that fits its parts, so you can change that one or make another.
 
-## Follow music scenes
+## The tab Video
 
-Open a video scene and select **Follow music scenes**. This fits the pictures to the song in order. The first appearance of a musical scene supplies its picture. Extra sections cycle through the available pictures. Undo restores the free strip.
+The tab **Video** of the drawer has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
 
-While linked, changing the name, length, order or number of sections changes the music too. **Repeat section** reuses the musical scene and its picture. **This time only** lets you change one occurrence's picture. **Use shared picture** goes back to the common version. The incoming transition always belongs to that occurrence.
+![The left half of the tab Video: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing](img/video-tab.png)
 
-## New School
+![The right half of the tab Video: 1 all scenes in order, 2 the place of the chosen thing, 3 the start or the end of the scene, 4 the layers, 5 pictures to choose from](img/video-place.png)
 
-Choose **+ New School** in a scene for a ring patched to the first track and the beat. Or choose an existing object. In its New School panel, select an output on the left and then an input on the right. Choose the track under the cable. The depth slider reverses direction left of center. The × button unplugs a cable.
+Table: The boxes of the tab Video
 
-Try Decay into Scan height on a moving pattern. Each drum hit bends the scan lines, then they settle. Patch Pitch into Frame on a built-in clip to play its frames with notes. Gate hides a picture between notes at full depth. Up to six cables can control one picture. Each track reads its written pattern, taking the latest sounding note and the strongest velocity on ties. The beat sine runs independently of notes.
-
-## Film and Glitch
-
-In [Film Lab](#/open/lab/film), set Strip A to 16 frames and Strip B to 15. Scratch a line on A. Advance one frame and punch a hole on B. Run the projector and watch the two marks drift apart. Try **Difference** on two copies of the same scene and slip one by a frame to see the motion between them.
-
-In [Glitch Lab](#/open/lab/glitch), choose consecutive scenes as A and B. Set **Wipe A into B**, choose Row Tear, Block Hold or Signal Smear and press **Set incoming wipe**. The wipe belongs to B. For a damaged loop of a single scene, choose **Damage A** and use **Keep clip**.
-
-In either lab, **Keep clip** prints 64 frames into the chosen scene. The projector speed controls the preview. Playback fits the print to the scene. **Reopen print** restores the settings and marks using the current source scenes by position. Changing those scenes can change a new print. The original frames stay intact.
-
-For a retro solid, choose **Hidden** for a wire drawing with the back edges covered, **Poster** for four shades or **Chrome** for bands of reflected light.
-
-## Play a picture from a score
-
-Open [Graphical Sound](#/open/lab/graphical) and press **Rhythmicon**. Listen to the eight parts, then draw or erase a few notes. Press **Keep discs in video** and then **Keep notes**. The two-bar disc loop goes into video scene one. New School patches the melodic track to Glow. The notes go into the first music scene on that track. The harmonic preview uses exact ratios and the song rounds pitches to semitones.
-
-[Chord Harp](#/open/lab/chord-harp) records sweeps on a grid. [Buchla 100](#/open/lab/buchla-100) is a rack on a track of its own. Drag cords between its jacks, slide a finger over its plates and hold a stage's red button to stay on that stage. The song keeps every change. **Keep notes** writes one turn of the sequencer to the rack's track. **Print WAV** saves the same turn as sound.
-
-[Radiophonic Workshop](#/open/lab/radiophonic) opens with a three-deck cue. Try reversing the metal strike and moving the noise pulses earlier. Each deck can take the first 30 seconds of a local recording. Print a WAV before leaving the lab to keep your mix.
-
-## Print a scored loop
-
-1. Open [Buchla 100](#/open/lab/buchla-100). Click the patch name in the bar and choose Points or Uplink. Press **START** on the clock to listen. Turn a knob in row B to zero to make a rest.
-2. Choose **Keep loop**. The last decay wraps around so each copy lands on the beat. Choose another patch and keep a second loop.
-3. **Open Workshop** and choose those takes under Deck 1 source and Deck 2 source. Try four copies at normal speed against two at half speed. **Play mix**, name the mix and choose **Keep mix**.
-4. Open **Film Lab** or **Glitch Lab** and choose your mix under **Soundtrack**. The 64 frames now follow the sound. **Print movie** downloads one pass with audio in browsers with WebCodecs. **Print PNG sheet** saves a lossless grid of all 64 frames. **Keep clip** adds just the picture to the song.
-
-Kept audio lives in this tab until reload. The shelf holds four minutes and drops the oldest takes first. Print WAV to keep sound on disk.
-
-## Videotape Lab
-
-Open [Videotape Lab](#/open/lab/videotape). Choose Pendulum and record a chord. Choose a video scene and two heads. Drag a head on the table to move its picture in time, then mix A and B. **Keep clip** adds a 64-frame print of one lap to the source scene. It follows the same sharing rules as other picture edits. Use **This time only** before entering the lab for a private version.
-
-## The video row
-
-The video row is on the timeline, under the curves. Each scene is a block as long as its bars. When the song plays, the scenes play from left to right. After the last one, the first plays again.
-
-Table: Controls of the video row
-
-| Control | Function |
+| Box | Function |
 | --- | --- |
-| Small picture | Shows the picture at the playhead. |
-| + | Adds a scene of four bars after the chosen one. |
-| Square with corners | Opens the page of the video. |
-| Four corners | Shows the picture on the whole screen. |
-| A scene | Opens the scene on the page of the video. |
-| Right edge of a scene | Changes the length of the scene, 1 to 32 bars, by a drag. |
-| Small picture between two scenes | Opens the change from one to the other. |
+| The picture | Shows the video at the playhead, or the chosen scene while the song is stopped. |
+| The name of the scene | Sets its length and how it comes in. Adds, copies and removes scenes. |
+| **In this scene** | Lists the things in the scene. **On** hides one, and the cross takes it out. |
+| The name of a thing | Sets how the chosen thing moves with the sound, and its own settings. |
+| **Order** | Shows all the scenes. Click one to choose it. |
+| **Where it is** | Sets the place, the size and the look of the chosen thing. |
+| **Front to back** | Shows the four layers, and which thing covers which. |
+| **Pictures** | Shows everything that you can add. |
 
-With a scene focused, + and − change its length by a bar. Alt with the left or right arrow moves the scene, and Delete takes it out.
+The scenes can also stand under the tracks. [The row **Video**](timeline.md) has a block for each scene, as long as its bars. Drag its right edge to change its length.
 
-## The page of the video
-
-[The page of the video](#/video) shows the scenes in order, the picture of the chosen scene, what is in the scene, and the settings of what you choose.
-
-![The page of the video: 1 the scenes, 2 a change between two scenes, 3 the picture, 4 the place in the scene, 5 what is in the scene, 6 the settings of the chosen thing, 7 its place at the start and at the end, 8 its movement and its blend](img/video-stage.png)
-
-Table: Controls of the page
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **TIMELINE** | Button | None | Goes back to the timeline. |
-| **FOLLOW THE SONG** | ON, OFF | ON | Shows the picture at the playhead while the song plays. When it is off, the page keeps the chosen scene. |
-| **FULL SCREEN** | Button | None | Shows the picture on the whole screen. |
-| **+ SCENE** | Button | None | Adds a scene after the chosen one. |
-| **PLACE IN THE SCENE** | 0 to 100% | 0% | Chooses the moment that the picture shows while the song is stopped. |
-| **ADD** | Button | None | Opens the list of things for the scene. |
-| Eye | Shown, hidden | Shown | Hides a layer, or one thing. |
-
-A scene has four layers. Layer 1 covers the others, and Layer 4 is behind them. The list has the front things first.
-
-When nothing in the scene is chosen, the settings are those of the scene.
-
-Table: Settings of a scene
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Four buttons at the top | Buttons | None | Move the scene earlier or later, copy it, or take it out. The last scene stays. |
-| Name | 28 characters | None | Names the scene. |
-| Length | 1 to 32 bars | 4 bars | Sets how long the scene is. |
-| Background | Eight colours | **Night** | Sets the colour behind everything. |
+After the last scene, the first plays again. **Write another video** makes new scenes for the whole song, and Undo brings the old ones back.
 
 ## Adding a scene
 
 To add a scene:
 
-1. Open [the page of the video](#/video).
-2. Click the scene that the new one comes after.
-3. Click **+ SCENE**.
-   A scene of four bars appears, with a moving pattern in it.
-4. Click + beside the length until the scene has the bars that you want.
-5. Write a name for the scene.
+1. Click the tab **Video**.
+2. Click the scene in **Order** that the new one comes after.
+3. Click **Add**.
+   A scene of four bars appears, and it is the chosen one.
+4. Click its number of bars beside **Bars**.
+5. Click **More** in the box **Order**.
+6. Write a name for the scene under **This scene**.
 
-## Adding a thing and moving it
+The arrows of the box **Order** move the scene earlier or later. **Behind it** sets the colour behind everything in it.
 
-To make a star that moves across the scene:
+## Adding a picture and words
 
-1. Click **ADD**.
-   A list opens, with a small picture of each thing.
-2. Click **Star**.
-   The star appears in the middle of the picture, with a dashed line around it.
-3. Drag the star to the left.
-   **ACROSS** follows.
-4. Drag the small square at the corner of the dashed line.
-   The star changes its size.
-5. Drag **PLACE IN THE SCENE** from left to right.
-   The star moves from the left to the middle, which is its place at the end.
-6. Click **AT THE END**, and set where the star goes.
+To make a star that moves across a scene:
+
+1. Click **Add something**.
+   A menu shows the kinds of things.
+2. Choose **Shapes**.
+3. Choose **Star**.
+   The star is in the scene, and a box with its name appears.
+4. Drag the star in the box **Where it is** to the left side.
+5. Click **At the end**.
+   The box now sets where the star is at the end of the scene.
+6. Drag the star to the right side.
+   An arrow shows its way.
+7. Click **Play** in the bar.
+
+A line is around the chosen thing. The dot at its corner sets the size, and the dot over it turns it. With the picture in focus, the arrow keys move the thing, + and − size it, and `[` and `]` turn it. **Hold still** gives it the same place at the end as at the start.
+
+For words, choose **Words** and then a kind. Write the words in the box with its name. **Lyrics** shows what the singer of the song sings.
+
+A photograph of your own comes in with **Your own** in the box **Pictures**. **In its place** puts the next thing that you choose in place of the chosen one.
 
 Table: Things for a scene
 
 | Group | Things |
 | --- | --- |
-| Moving patterns | Twelve patterns that fill the screen, such as a road or stars. |
-| Clips, Photos | Moving pictures and photographs. |
-| Words | Your words with one of five looks, or the lyrics of the song. |
-| Shapes | Flat shapes such as a box, a ring, a star and a beam, and simple solids. |
-| The sound | The sound of the song, as a line or as bars. |
-| Solids | Models of objects that turn. |
+| **Loops** | The [pictures of the Library](pictures.md#the-pictures-in-the-library). |
+| **Moving patterns** | Patterns that fill the screen, such as a road or stars. |
+| **Clips**, **Photos** | Moving pictures and photographs. |
+| **Words** | Your words, or the words of the song. |
+| **Shapes** | Flat shapes such as a box, a ring, a star and a beam, and simple solids. |
+| **The sound** | The sound of the song, as a line or as bars. |
+| **Solids** | Models of objects that turn. |
 
-Table: Settings of a thing
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Four buttons at the top | Buttons | None | Move the thing forward or back, copy it, or take it out. |
-| **CHANGE** | Button | None | Puts another thing in its place. |
-| Colour | Ten colours | From the thing | Sets the colour. |
-| **AT THE START**, **AT THE END** | One of two | **AT THE START** | Chooses which end of the scene the next five controls set. |
-| **ACROSS** | 0 to 100 | 50 | Sets the place from left to right. |
-| **DOWN** | 0 to 100 | 50 | Sets the place from top to bottom. |
-| **SIZE** | 10 to 300 | 100 | Sets the size in per cent. |
-| **TURN** | −180 to 180 | 0 | Turns the thing, in degrees. |
-| **STRENGTH** | 0 to 100 | 100 | Sets how solid the thing is. 0 hides it. |
-
-Words also have the text and a typeface. A clip has a look, and plays forwards, backwards, or there and back.
-
-**MOVES AND BLENDS** opens the rest of the settings. A control appears only for the things that use it.
-
-Table: Moves and blends
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **SPEED** | 0 to 255, or 2 to 30 pictures a second for a clip | 64, or 12 | Sets how fast a pattern or a clip moves. |
-| **SPIN** | −240 to 240 | 45 | Sets how fast a solid turns. |
-| **FADE IN**, **FADE OUT** | 0 to 16 beats | 0 | Lets the thing appear and disappear slowly. |
-| Drawn | Filled, Wire, Neon, Outline | Filled | Chooses how a shape or a solid is drawn. |
-| With the sound | Nothing, Grows, Glows, Turns, Brightens | Nothing | Lets the thing follow the loudness of the song. |
-| Over what is behind | Covers it, Adds light, Adds light softly, Darkens, Turns it over | Covers it | Chooses how the colours join those behind. |
-| Comes in | At once, from a side, as an iris, as blinds | At once | Chooses how the thing appears. |
-| Moves | Steadily, Slow then fast, Fast then slow, Smoothly, Bounces, Jumps halfway | Smoothly | Sets the speed on the way from the start to the end. |
+**More** in the box **Where it is** has the rest: how the thing comes in and goes, its letters, its colour and how it is drawn. **Hidden lines** draws a solid as wires with the back edges covered, **Four tones** shades it in four steps, and **Chrome** gives it bands of reflected light. [Controls](ref/ref-controls.md) lists them all.
 
 ## Changing how a scene comes in
 
-To choose a change:
+To choose a change between two scenes:
 
-1. Click the small picture between two scenes.
-   The settings say which scene the change leads into.
-2. Click **CHANGE**.
-   A list of the 21 changes opens.
-3. Click **Clock hand**.
-   The small picture between the scenes shows the new change.
-4. Choose the number of beats that it takes: 1, 2, 3, 4 or 8.
-5. Click **SHOW IT** to see it.
+1. Click the second of the two scenes in **Order**.
+2. Click the button beside **Comes in by**.
+   A menu shows the changes in groups, such as **Wipes** and **Shapes**.
+3. Choose **Clock hand**.
+4. Click **More** in the box **Order**.
+   The settings of the change are under **How it comes in**.
+5. Turn **Beats** to set how long the change takes.
+6. Click **Show it**.
+   The change plays in the picture.
 
-Table: Kinds of change
+**Soft edge** and **Line** set the edge between the two pictures, and **Other way** turns the direction round. **Cut** changes at once and has no settings.
 
-| Group | Changes |
-| --- | --- |
-| At once | Cut |
-| Fades | Crossfade, Through black, Through white |
-| Wipes | Wipe left, Wipe right, Wipe up, Wipe down, Wipe on a slant, Barn doors |
-| Shapes | Iris opens, Iris closes, Diamond, Clock hand, Star, Spiral |
-| Patterns | Blinds across, Blinds down, Checkers |
-| Movement | Slide, Zoom |
+## Making a picture follow a track
 
-Table: Settings of a wipe or a shape
+To let a thing move with the notes of a track:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **SOFT EDGE** | 0 to 100 | 24 | Softens the edge between the two pictures. |
-| **LINE** | 0 to 24 | 2 | Draws a line on the edge, in a colour that you choose. 0 draws none. |
-| **SLANT** | 0 to 360 | 35 | Sets the direction of a wipe on a slant. |
-| **FORWARD**, **BACKWARD** | One of two | **FORWARD** | Sets which way the edge moves. |
+1. Click a thing under **In this scene**.
+2. Choose a track beside **New School** in the box with its name.
+   Each note of the track makes the thing larger, and it falls back until the next note.
+3. Click **Play** in the bar.
+
+**Moves with the sound** follows the loudness of the whole song instead: the size, the glow, the turning or the strength of the thing. A [script](#in-spl) can set the other ways in which a note moves a picture.
+
+## Following the parts of the song
+
+**Follow music scenes** joins the scenes of the video to the parts of the song. Each part has a picture, and a part that comes again shows the same one. A part that is moved, copied or made longer takes its picture with it.
+
+To give one appearance of a part a picture of its own:
+
+1. Click **Follow music scenes**.
+   The names and the lengths of the scenes are those of the parts.
+2. Click a scene in **Order**.
+3. Click **This time only**.
+   A change to this scene now stays in this scene.
+
+**Use shared picture** goes back to the picture that all of them have, and **Repeat section** plays the part once more after itself. While the two are joined, a change of the length of a scene changes the song too.
 
 ## Watching the film
 
-To watch the film with the song:
+To watch the video with the song:
 
-1. Click the button at the start of the top bar to return to the start.
-2. Click **PLAY**.
-   The song plays, and the scenes follow it.
-3. Click **FULL SCREEN** on the page of the video.
-   The picture fills the screen, and the song goes on.
+1. Click the start button in the bar.
+2. Click **Play**.
+   The scenes follow the song.
+3. Double-click the picture in the tab **Video**.
+   It fills the screen, and the song goes on.
 4. Press Escape to go back.
+
+## Film and tape
+
+Four studios make pictures and sound for a video. They are on the shelf **Studios** of the finder. Each one prints a loop into a scene with **Keep clip**. A print is 64 frames, and it is as long as the scene.
+
+Table: The studios for pictures
+
+| Studio | What it does |
+| --- | --- |
+| [Film Lab](#lab:film/in) | Runs two strips of film together. You scratch, ink and punch the frames, and slip one strip against the other. |
+| [Glitch Lab](#lab:glitch/in) | Damages a scene, or makes a damaged change from one scene to the next. |
+| [Videotape Lab](#lab:videotape/in) | Records a loop on tape and plays it with two heads. It needs a browser with WebGL 2. |
+| [Graphical Sound](#lab:graphical/in) | Plays drawn discs. It keeps the discs as a picture and the notes on a track. |
+
+To see the motion between two copies of a scene:
+
+1. Open **Film Lab**.
+2. Choose the same scene under Strip A and Strip B.
+3. Click **Difference**.
+   What is the same in both is black.
+4. Turn **Slip** of Strip B to 1.
+   Only what moves from one frame to the next is left.
+5. Click **Keep clip**.
+
+To make a damaged change between two scenes:
+
+1. Open **Glitch Lab**.
+2. Choose two scenes that follow each other as Source A and Source B.
+3. Set the mode to **Wipe A into B**.
+4. Choose a processor, such as **ROW TEAR**.
+5. Click **Set incoming wipe**.
+   The change belongs to the second scene.
+
+**Reopen print** brings back the settings and the marks of a print.
+
+[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds, and [Buchla 100](#lab:buchla-100/in) is a rack whose loops it can use. **Keep mix** keeps a sound that Film Lab and Glitch Lab can use with a picture. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
 
 ## In SPL
 
@@ -411,10 +369,9 @@ Watch the changes at bars 2, 5 and 8.
 
 ## Notes
 
-- Earlier browser-only projects can be saved into a song by editing the video or linking it to the music.
 - Composing a song from a genre or a motif makes scenes for that song, in place of the ones that are there.
-- The undo arrow in the top bar takes back each change to a scene.
-- The words of the song appear at the bottom of the picture when the song has words.
+- Undo takes back each change to a scene.
+- The picture of a script stands on layers, not in scenes. It plays through the whole song.
 
 ## Related topics
 

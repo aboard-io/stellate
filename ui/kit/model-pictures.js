@@ -1,12 +1,12 @@
 // A modelled instrument as it stands in the room: what it looks like, where it is played, and where the microphones are.
 // The instruments and their sizes are S88ModelShapes (model-shapes.js); the engine puts its microphones by the same table.
-//   S88ModelPictures.host({song, command, render})   the Studio, once: its song and how to change it (ui/spl-ui.js)
+//   S88ModelPictures.host({song, command, render})   the page, once: its song and how to change it
 //   S88ModelPictures.tick(now)                           each frame: draws the pictures whose settings changed
 //   S88ModelPictures.open(track)                         the instrument large, in a window, with its settings beside it
 //   S88ModelPictures.mics(track)                         the pair on or off
 //   S88ModelPictures.draw(op, patch, w, h, more)         one picture as SVG text, anywhere
 //   S88ModelPictures.facts(track)                        where it is played and its sizes, in words
-// svg[data-mp="TRACK"] is a picture on the page (ui-sound-src.spl). L and R are dragged, and so is what plays it; the arrow
+// svg[data-mp="TRACK"] is a picture on the page. L and R are dragged, and so is what plays it; the arrow
 // keys move what has the focus. Moving a microphone turns the pair on.
 (function (root) {
 'use strict';
@@ -100,7 +100,7 @@ function bind() {
 const mics = t => { const p = patchOf(t); if (p) { put(t, { micPair: mic(p, 'micPair') ? 0 : 1 }, 'MICROPHONES'); host.render(); } };
 
 // ================================================================== large, with its settings
-/** the settings an LFO can move from here, and the engine's names for them (spl-ui.js, snd_n9_cube_axis_mod) */ const SWAY = { posY: ['X', 'OP A TABLE Y'], posZ: ['Y', 'OP A TABLE Z'], damp: ['Z', 'OP A DAMP'] };
+/** the settings an LFO can move from here, and the engine's names for them (ui/room-neuron.js) */ const SWAY = { posY: ['X', 'OP A TABLE Y'], posZ: ['Y', 'OP A TABLE Z'], damp: ['Z', 'OP A DAMP'] };
 const sways = (p, k) => (p.mod || []).some(r => r && r.dst === SWAY[k][1] && r.amt);
 const TOP = { pos: 127, posY: 127, posZ: 127, dens: 127 }, nice = s => s.charAt(0) + s.slice(1).toLowerCase();
 /** where it is played and its sizes, in words */

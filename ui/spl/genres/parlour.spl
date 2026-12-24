@@ -12,10 +12,10 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 8},
   bass: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", level: -1, reverb: 11,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: -1, reverb: 11,
   },
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -12, reverb: 28,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -12, reverb: 28,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "ART SONG",

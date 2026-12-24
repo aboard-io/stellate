@@ -18,7 +18,7 @@ let genre = {
   bass: {level: 3, reverb: 39},
   chords: {sound: "String section, sampled", player: "STRING SECTION", pan: -6},
   lead: {
-    sound: "Cello, sampled", player: "CELLO", pan: 29, moves: {shape: "vibrato", depth: 1},
+    sound: "Cello, model", player: "CELLO", pan: 29, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "drone"},
   comping: {style: "film strings"},

@@ -25,6 +25,6 @@ let genre = {
   melody: {
     notes: [2, 7], rests: 28, range: [-7, 8], figures: [[1, -1], [1, 1, -1]],
   },
-  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -8},
+  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -8},
   style: {glue: 2},
 }

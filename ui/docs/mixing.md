@@ -2,205 +2,169 @@
 
 <!-- guide -->
 
-Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The Studio mixes in three rows of the timeline: the buses, the shared effects and the final mix.
+Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mix** in the drawer holds the whole mix, from left to right in the order of the sound.
 
 ## Purpose
 
 Mix when the parts of a song are written, or as you add them. A mix gives each part a place of its own in level, in pitch and in space.
 
-To choose effects for one track, see [the effects rack](effects-rack.md). To change the sound of an instrument itself, see [sound](sound.md). To make a control move during the song, see [automation](automation.md).
+To choose effects for one track, see [the effects of a track](effects-rack.md). To change the sound of an instrument itself, see [sound](sound.md). To make a control move during the song, see [automation](automation.md).
 
 ## The path of the sound
 
 The sound of a track goes through these stages in this order:
 
-- Its inserts, up to three effects one after another.
+- Its effects, up to three, one after another.
 - Its equaliser.
-- Its volume, pan and width.
+- Its level, its place and its width.
 - Its three sends, which copy the sound to the shared effects.
-- Its output: a bus, or the master.
+- Its output: a group, or the whole song.
 
-The master adds the buses and the shared effects. Then it goes through its own equaliser, tape, compressor and limiter to the output.
+The whole song adds the groups and the shared effects. Then it goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
 
-## The final mix row
+To see that path, press **Everything** in the bar. The tracks run from left to right through **Sound** and **Effects** to **Shared** and **Master**. Each stage is a card that you can zoom into.
 
-![The final mix: 1 the output menu, 2 the switches and buttons of a strip, 3 the volume, 4 the pan and width, 5 the sends, 6 the automation buttons, 7 the strip of a shared effect, 8 the scope, 9 the master equaliser, 10 the console, 11 the compressor and limiter, 12 the output, 13 the lanes of the master, 14 the button for the full strips](img/mixing-final.png)
+## The tab Mix
 
-[Open the final mix](#/row/final) to fill the page with it. Click **ALL** to see every control of the strips. The button then says **TRIM**.
+![The tab Mix, opened at the groups: 1 the level of a track, 2 its place, 3 its equaliser, gate and compressor, 4 mute and solo, 5 a track in the box Where it goes, 6 a group, 7 the button for a new group, 8 the strip of the group](img/mixing-final.png)
 
-Table: Controls of a track strip
+The tab has these boxes, and it scrolls to the side:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **MST** | Menu | Master | Adds an insert, chooses the output, sets the equaliser, or bypasses and removes an insert. |
-| **M** | ON, OFF | OFF | Silences the track. |
-| **S** | ON, OFF | OFF | Silences every track that has no **S**. |
-| **ST**, **MN** | ST, MN | ST | Plays the track in stereo, or the same in both speakers. |
-| Phase | ON, OFF | OFF | Turns the wave of the track upside down. |
-| **EQ** | ON, OFF | ON | Turns the equaliser of the track on or off. |
-| **SND** | Button | None | Shows the sound and the mix of the track in its own row. |
-| **VOL** | 0 to 100 | 80 | Sets the volume. |
-| **PAN** | −100 to 100 | 0 | Places the track from left to right. |
-| **WID** | 0 to 200% | 100% | Narrows or widens the stereo image. |
-| Three sends | 0 to 100 | 0 | Sends a copy to each shared effect. Each one has the name of its effect. |
-| **A:V**, **A:P**, **A:W**, **A:S** | Button | None | Adds [an automation lane](automation.md) for the volume, the pan, the width or the first send. |
+- **Console** holds the sound of a mixing desk for every channel.
+- A strip for each track holds its level, its place, **EQ**, **Gate**, **Comp**, **M** and **S**. A click on the name of the track opens its effects.
+- **Where it goes** shows which tracks play into a group.
+- A strip for each group has the same controls.
+- A box for each of the three shared effects holds its knobs.
+- **Whole song** holds the last stage.
 
-After the tracks come the buses, and then the shared effects with **RET** and **FEED**. The buttons **A:RET** and **A:FD** add their lanes.
-
-Table: Controls at the head of the row
-
-| Control | Function |
-| --- | --- |
-| **MIX** | Opens a menu that balances the levels, sets the equalisers, adds a bus or opens the [routing window](#the-routing-window). |
-| **A-EQ** | Sets the equaliser of every track from its sound. |
-| **ALL**, **TRIM** | Shows every control of the strips, or only the volume. |
-| **OUT** | Sets the output level, 0 to 100%. |
+[Controls](ref/ref-controls.md) lists every control with its range.
 
 ## Setting levels
 
 To balance a song:
 
-1. Open [the final mix](#/row/final).
-2. Choose **MIX > Balance the mix**.
-   STELLATE plays the song to itself, without a sound, for 10 to 20 seconds. You can go on working.
-   The levels and equalisers of the tracks change, and so does **GAIN** on the master. The loudness becomes that of most music services.
-3. Click **PLAY**.
-4. Raise **VOL** on the track that matters most, and lower the ones that cover it.
-   The meter of each strip shows its level.
+1. Open the tab **Mix**.
+2. Click **Balance it for me** in the box **Whole song**.
+   The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalisers of the tracks change, and so does the level of the song.
+3. Press Space to play the song.
+4. Raise the level of the track that matters most, and lower the ones that cover it.
 5. Click **S** on one track to hear it alone.
    The others are silent until you click **S** again.
 
-The balance comes from how loud each track really is. A singer is put in front, and a lead when nobody sings.
+The balance comes from how loud each track really is. A singer is put in front, and a lead when nobody sings. One **Undo** brings the old levels back.
+
+The level is on the head of the track as well, so you can balance a song without the drawer.
 
 > **Tip:** Keep the kick drum and the bass in the middle. Low notes give little sense of direction, and small speakers play them better when both sides agree.
 
+## Choosing a console
+
+A console is a way of mixing that belongs to a kind of record: a concert hall, a dub desk, a four-track cassette. It gives every channel the colour of that desk.
+
+To choose a console:
+
+1. Open the tab **Mix**.
+2. Click **No console** in the box **Console**.
+   A list opens, with the place and the years of each.
+3. Choose one while the song plays.
+   The button has its name, and the song sounds through it.
+
+Choose **No console** in the same list to take it away.
+
 ## Using the equaliser
 
-The equaliser of a track is in its [Sound & Mix](#/track/2?rows=2.sound) view. A line shows how much each frequency is raised or lowered. It has six points.
+The equaliser of a track is the first box of the tab **Effects**. Its curve shows how much each frequency is raised or lowered. The knobs beside it move the curve.
 
-Table: Points of the equaliser
+Table: Bands of the equaliser
 
-| Point | Range | Default | Function |
+| Band | Range | Default | Function |
 | --- | --- | --- | --- |
-| Red, low cut | 20 to 500 Hz | OFF | Removes everything below the frequency. |
-| Yellow, low | 20 to 500 Hz, −15 to 15 dB | 100 Hz, 0 dB | Raises or lowers the low notes. |
-| Green, middle | 200 to 8000 Hz, −15 to 15 dB, Q 0.3 to 6 | 1000 Hz, 0 dB, Q 1 | Raises or lowers a band around the frequency. |
-| Orange, upper | 200 to 8000 Hz, −15 to 15 dB, Q 0.3 to 6 | 3000 Hz, 0 dB, Q 1 | Raises or lowers a second band. |
-| Blue, high | 1500 to 16000 Hz, −15 to 15 dB | 8000 Hz, 0 dB | Raises or lowers the high notes. |
-| Violet, high cut | 2000 to 20000 Hz | OFF | Removes everything above the frequency. |
+| **Low cut** | Off to 500 Hz | Off | Removes everything below the frequency. |
+| **Low**, **Low at** | −15 to 15 dB, 20 to 500 Hz | 0 dB, 100 Hz | Raises or lowers the low notes. |
+| **Middle**, **Middle at**, **Its focus** | −15 to 15 dB, 200 Hz to 8 kHz, 0.3 to 6 | 0 dB, 1 kHz, 1 | Raises or lowers a band around the frequency. |
+| **Upper**, **Upper at**, **Its focus** | −15 to 15 dB, 200 Hz to 8 kHz, 0.3 to 6 | 0 dB, 3 kHz, 1 | Raises or lowers a second band. |
+| **High**, **High at** | −15 to 15 dB, 1.5 to 16 kHz | 0 dB, 8 kHz | Raises or lowers the high notes. |
+| **High cut** | Off to 2 kHz | Off | Removes everything above the frequency. |
 
 To make room for the bass in another track:
 
-1. Open the Sound & Mix view of the track.
-2. Drag the red point to the right, to about 100 Hz.
-   The line falls at its left end.
-3. Drag the green point down.
-   A dip appears in the line.
-4. Turn the mouse wheel over the graph to make the dip wider or narrower.
-5. Click **EQ ON** to compare.
-   The button changes to **EQ OFF** and the track plays without the equaliser.
+1. Click the head of the other track.
+2. Open the tab **Effects**.
+3. Turn **Low cut** up, to about 100 Hz.
+   The curve falls at its left end.
+4. Turn **Middle** down.
+   A dip appears in the curve.
+5. Turn **Its focus** to make the dip wider or narrower.
+6. Click **On** in the box **EQ** to compare.
+   The track plays without the equaliser until you click the button again.
 
-Double-click a point to reset it. **FLAT** resets all four.
+Double-click a knob to set it back.
 
 ## Sharing an effect between tracks
 
-The **FX** row holds three effects that every track can use. A send is a copy of a track that goes to one of them. Use a send for a room or an echo, so that several tracks share one space.
+The song has three shared effects that every track can use. A send is a copy of a track that goes to one of them. Use a send for a room or an echo, so that several tracks share one space.
 
 To put two tracks in one room:
 
-1. Open [the effects row](#/row/fx).
-2. Click the name of the third effect and choose **HALL**.
-   The controls of the hall appear under its picture.
-3. Click **EXIT ZOOM**.
-4. Raise **HALL** on the strips of both tracks in the final mix.
+1. Open the tab **Mix**.
+2. Click the arrow at the head of the third shared effect.
+   A list of the effects opens.
+3. Choose **Hall**.
+4. Click the head of the first track.
+5. Open the tab **Sound**.
+6. Turn up **Hall** in the box **Level**.
+7. Do the same for the second track.
    Both tracks sound in the same room.
-5. Lower **RET** on the effect if there is too much of it.
 
-Table: Controls of a shared effect
+**Level** in the box of the shared effect sets how much of it is in the mix. [The shared effects](ref/ref-effects.md) lists the other knobs of each type.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Name | [The effects](ref/ref-effects.md) | None | Chooses the effect. |
-| **SYNC** | ON, OFF | From the effect | Follows the tempo of the song, or keeps its own time. Only some effects have it. |
-| **RET** | 0 to 100% | 70% | Sets the level of the effect in the mix. |
-| **FEED** | 0 to 100% | 0% | Sends the effect on into the next one. |
-| **DIV** | A note value | 1/8 DOT | Sets the time of an effect that follows the tempo. |
-| Others | 0 to 100 | From the effect | Sets the effect. [The list](ref/ref-effects.md) describes them. |
-
-The card shows [a picture of what the effect does](pictures.md#the-picture-on-an-effect). Drag the square in it to move two controls at once.
+One shared effect can go on into the next. Open **More** in the box **Where it goes** to see their order. Drag one to another place to change it. The knobs beside the order set how much of an effect goes on into the next.
 
 ## Grouping tracks on a bus
 
-A bus adds several tracks and gives them one level, one pan, three sends and up to three effects.
+A group, which other programs call a bus, adds several tracks together. It gives them one level, one place, one equaliser, three sends and up to three effects.
 
-![The buses: 1 the name of a bus and its number of tracks, 2 its output, 3 the level, 4 the sends, 5 the feedback, 6 an insert, 7 the menu for another insert](img/mixing-buses.png)
+To group two tracks:
 
-To group the drums, the bass and the rest:
+1. Open the tab **Mix**.
+2. Drag the name of the first track, in the box **Where it goes**, onto **New group**.
+   A strip for the group appears after the box, and a line joins the track to it.
+3. Drag the name of the second track onto the name of the group.
+4. Move the level of the group.
+   Both tracks become softer or louder together.
 
-1. Open [the buses](#/row/buses).
-2. Click **STUDIO**.
-   Three buses appear, **DRUMS**, **BASS** and **MUSIC**, each with an effect. Every track now plays through one of them.
-3. Drag **LVL** on **MUSIC**.
-   All its tracks become softer or louder together.
+A click on the name of a track opens a menu with the same choices. A click on the name of the group opens a menu to rename it or to remove it. When it is removed, its tracks go to the song again.
 
-**STUDIO** is there only when the song has no bus. To make one bus yourself, click **BUS**. Then choose the bus as the output in the **MST** menu of each track. A song has up to four buses.
-
-Table: Controls of a bus
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Output | Master, or a later bus | Master | Chooses where the bus plays to. |
-| **M**, **S** | ON, OFF | OFF | Silences the bus, or the other ones. |
-| **LVL** | 0 to 100 | 80 | Sets the level. |
-| **PAN** | −100 to 100 | 0 | Places the bus from left to right. |
-| Three sends | 0 to 100 | 0 | Sends a copy to each shared effect. |
-| **FB** | 0 to 100 | 0 | Returns the output of the bus to its own input. |
-| **ADD EFFECT** | Menu | None | Adds an insert, up to three. |
-| **FX MIX** | 0 to 100% | 100% | Sets how much of an insert is heard. |
-| Cross | Button | None | Removes the bus, or the insert that it stands on. |
-
-> **Warning:** Raise **FB** slowly. A high value keeps the sound of the bus going round and distorts it. A limiter inside the loop holds the level.
+**More** on the strip of a group opens its equaliser, its sends and the button **Effect**, which adds an effect to it. A song has up to four groups.
 
 ### Giving a part of a rack its own bus
 
-A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a bus each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equaliser, effects and sends of its bus.
+A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a group each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equaliser, effects and sends of its group.
 
 ## Playing one instrument from several tracks
 
-A piano has one set of strings, one soundboard and one pedal, whichever hand plays. The hands can be on separate tracks and still share one piano.
+A piano has one set of strings, one soundboard and one pedal, whichever hand plays. The hands can be on separate tracks and still share one piano. A genre with a piano writes its song in this way: **LEFT HAND** and **RIGHT HAND** hold the notes, and both play into **PIANO**.
 
 To play the left hand on the piano of the right hand:
 
-1. On the track of the left hand, click **Sound & Mix**.
-2. Click **PLAYS INTO**.
-3. Click the track with the piano.
-   The head of the left hand's track shows the name of that track in place of its volume.
+1. Open the tab **Mix**.
+2. Click the name of the left hand's track in the box **Where it goes**.
+3. Choose the instrument of the other track, under **It plays**.
+   An arrow joins the two names.
 
-To give the track its own sound again, click **ITS OWN**.
+To give the track its own sound again, choose **Its own instrument** in the same menu.
 
 What each track keeps, and what they share:
 
 - Each track keeps its own notes, swing, velocities, mangles, **M** and **S**.
-- The sound, volume, pan, equaliser, effects and output are those of the instrument's track. An automation lane that changes them works on that track only.
+- The sound, level, place, equaliser, effects and output are those of the instrument's track. A line or a wave that changes them works on that track only.
 - The voices are those of the instrument. The other track uses none.
 - When two hands hold one key, it stays down until both let go.
 - The sustain, sostenuto and soft pedals are shared. A pedal lane on either track holds the notes of both.
 - **M** on the instrument's track silences its own notes only. The other hand plays on.
 - An exported stem of the instrument has all the hands in it.
 
-Only a track that plays its own instrument can be played into, so tracks cannot form a chain or a loop. Notes play into notes, and drums into drums. An audio track has no instrument to share. If the instrument's track is removed, the others play their own sounds.
-
-## The routing window
-
-The routing window shows where every sound goes. Choose **SONG > Routing**, or **MIX > Routing** in the final mix.
-
-Table: Parts of the routing window
-
-| Part | Function |
-| --- | --- |
-| Where each track goes | Has a row for each track, with a button for the mix and one for each bus. If the song has no bus, **BUS** adds one. |
-| Send effects, in the order they run | Shows the three shared effects. The arrows move an effect earlier or later. |
-| Effects that can listen to another track | Lists each **COMPRESSOR**, **NOISE GATE** and **VOCODER** of the song, and each effect written in SPL. The menu chooses the track that the effect listens to. |
+Only a track that plays its own instrument can be played into, so tracks cannot form a chain or a loop. Notes play into notes, and drums into drums. A track of recordings has no instrument to share. If the instrument's track is removed, the others play their own sounds.
 
 ## Lowering one track when another plays
 
@@ -208,48 +172,37 @@ A side chain is a second input of a compressor. The compressor then turns its ow
 
 To make the drums push a pad down:
 
-1. Open the Sound & Mix view of the pad.
-2. Click **INSERT 1** and choose **Dynamics > COMPRESSOR**.
-   A card with the compressor appears.
-3. Choose **SONG > Routing**.
-4. Click **ITS OWN SOUND** beside the compressor of the pad, and choose the track of the drums.
-   The button shows the name of that track.
-5. Close the window with the cross.
-6. Raise **RATIO** and lower **THRESHOLD** on the card.
+1. Click the head of the pad.
+2. Open the tab **Effects**.
+3. Click **Add an effect**.
+4. Choose **Compressor** in the list, under **Level**.
+   Its box appears, and a box before it shows the chain with the menu **Ducked by**.
+5. Choose the drums in the menu **Ducked by**.
+   You can choose the whole kit or one drum.
+6. Raise **Ratio** and lower **Threshold** in the box of the compressor.
    The pad drops each time the drums play.
+
+The box **Where it goes** of the tab **Mix** shows the link as a dotted line from the drums to the pad.
 
 ## Finishing on the master
 
-Table: Controls of the master
+The box **Whole song** holds the last stage. **Master** in it sets the desk, the tape, the compressor and the level in one choice, for a kind of record: a single of 1965, a cassette, a streaming service. **Listen on** plays the song as a phone, a car or a club would. It changes what you hear, and not the song.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **MASTER EQ** | The points of the track equaliser | Flat | Changes the tone of the whole song. |
-| **CONSOLE** | ON, OFF | ON | Adds the colour of a mixing desk. |
-| **DRIVE** | 0 to 100% | 0% | Sets how hard the desk is driven. |
-| **TAPE** | 0 to 100% | 0% | Adds the rounding of tape. |
-| **MONO** | ON, OFF | ON | Plays everything below **XOVER** the same in both speakers. |
-| **XOVER** | 40 to 300 Hz | 120 Hz | Sets the frequency for **MONO**. |
-| **COMP** | ON, OFF | ON | Turns the master compressor on or off. |
-| **GLUE** | 0 to 100% | 0% | Sets how much it compresses. |
-| **GAIN** | −24 to 24 dB | 0 dB | Sets the level into the limiter. |
-| **LIMIT** | ON, OFF | ON | Keeps the peaks below **CEIL**. |
-| **CEIL** | −12 to 0 dB | −1 dB | Sets the highest level that comes out. |
-| **DITH** | ON, OFF | ON | Adds a very soft noise that hides the steps of a low bit depth. |
-| **BITS** | 4 to 16 | 16 | Sets the bit depth. |
-| **OUTPUT** | 0 to 100% | 85% | Sets the level after everything. |
-| **A:OUT**, **A:GLUE**, **A:TAPE**, **A:DRV** | Button | None | Adds an automation lane for the control. |
-| **RST** | Button | None | Resets the master. |
+**More** opens the equaliser, the compressor, **Glue**, **Desk drive** and **Tape**. The folder **Master** on the page has a card for each stage, with the rest of the controls:
 
-The scope shows the output. **DUAL** draws two traces, **WAVE** the wave, **SPEC** the spectrum and **X-Y** the stereo image. **HOLD** stops the picture, and **MAX** makes it larger. The strip **AUTOMATE** under the mix adds lanes for the output, **GLUE** and **TAPE**.
+- **Desk** holds **Trim**, the level into the compressor and the limiter.
+- **Limiter** keeps the peaks below **Ceiling**, −1 dB unless you change it.
+- **Out** holds the level after everything, the bit depth, and **Dither**. Dither is a very soft noise that hides the steps of a low bit depth.
 
 To make a song louder:
 
-1. Click **PLAY** at the loudest section.
-2. Raise **GAIN** by 1 dB at a time.
+1. Press **Everything** in the bar.
+2. Zoom into the card **Desk**, the first one under **Master**.
+3. Play the loudest part of the song.
+4. Turn **Trim** up by 1 dB at a time.
    The song becomes louder, and its peaks become flatter.
-3. Lower **GAIN** again when the kick drum loses its attack.
-4. Raise **GLUE** a little if the parts seem apart from each other.
+5. Turn **Trim** down again when the kick drum loses its attack.
+6. Turn **Glue** up a little, on the card **Glue**, if the parts seem apart from each other.
 
 ## In SPL
 
@@ -357,7 +310,7 @@ track.eq t=2 band="mid" value=mud.value
 track.eq t=0 band="high" value=air.value
 ```
 
-This cell groups the keys and the pad on a bus, and puts a tape effect on it.
+This cell groups the keys and the pad, and puts a tape effect on it.
 
 ```spl
 let glue_ = slider("glue", "Level of the bus", 0, 100, 80)
@@ -398,16 +351,15 @@ end
 
 ## Notes
 
-- A track that plays to a bus keeps its own sends to the shared effects.
-- **FEED** passes a shared effect on to the next one. The [routing window](#the-routing-window) shows the order.
-- A song has up to sixteen tracks and four buses. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
-- A track whose output is a bus that does not exist plays to the master. Add the bus before you choose it.
+- A track that plays to a group keeps its own sends to the shared effects.
+- A song has up to sixteen tracks and four groups. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
+- In a script, a track whose output is a group that does not exist plays to the whole song. Add the group before you choose it.
 - [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts only.
 
 ## Related topics
 
-- [The effects rack](effects-rack.md) plays the effects that a track can have as inserts.
+- [The effects of a track](effects-rack.md) describes the effects that a track or a group can have.
 - [Automation](automation.md) moves the controls of the mix while the song plays.
 - [Export](exporting.md) writes the finished mix to a file.
 - [The effect types](ref/ref-inserts.md) and [the shared effects](ref/ref-effects.md) list every setting.
-- [Commands for the mix](ref/cmd-mix.md) has the commands of the master and the shared effects.
+- [Commands for the mix](ref/cmd-mix.md) has the commands of the whole song and the shared effects.

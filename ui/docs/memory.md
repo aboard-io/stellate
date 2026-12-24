@@ -1,4 +1,5 @@
 # Memory and the budget
+
 <!-- guide -->
 
 The budget is the amount of sound that a song can make at one time. It has three parts: places for notes, processing for effects, and memory for recordings. A song can set a limit on each part, and then it plays the same on every computer.
@@ -30,62 +31,38 @@ Recordings that you bring in, samples that you make and wavetables that you draw
 
 The size of a recording is its length multiplied by its rate, and twice that for stereo. Half the rate takes half the memory, and removes the highest sounds.
 
-## The processor window
+## Setting limits on a song
 
-The processor window shows how much of the computer's time the sound takes, and how many places the notes take.
+A new song has no limits of its own. The box **Limits on the song** holds the song to what a smaller machine can do, and the engine then plays it that way.
 
-![The processor window: 1 the time in use, 2 the last minute, 3 the highest value, 4 the breaks, 5 the button that starts the counts again, 6 the time of each track, 7 the places in use, 8 the most places at once, 9 the details](img/memory-processor.png)
+![The limits on a song: 1 a whole set of limits, 2 one limit for each thing, 3 the sound of the converter](img/memory-limits.png)
 
-Table: The parts of the processor window
+To give a song a set of limits:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| The large number | Percent | None | Shows how much of the time that there is to make the sound is used. |
-| The graph | One minute | None | Shows the same number over the last minute. Over the red line the sound breaks up. |
-| **Highest** | Percent | None | Shows the highest value so far. |
-| **Breaks in the sound** | Number | 0 | Counts the times that the sound was late, which you hear as clicks. |
-| **COUNT AGAIN** | Button | None | Starts the highest value and the breaks from nothing. |
-| **Which track asks the most** | Percent | None | Shows the time that each track takes, the largest first. |
-| **Voices** | Places | None | Shows the places in use, and how many there are. |
-| **The most at once** | **256**, **512**, **2048** | **256** | Chooses the number of places, in a song without limits. |
-| **DETAILS** | Button | Closed | Opens the time of each part of the sound, the memory, and facts about the computer. |
+1. Click the tab **Sound** in the drawer.
+2. Move to the right end of the tab, to the box **Limits on the song**.
+3. Choose a machine in the list, for example **32 operators**.
+   The song now plays inside its limits.
+4. Click **More** in the box to see each limit and to change one alone.
 
-Under **DETAILS**, **Samples and recordings** shows how much of the memory for recordings is in use.
-
-## Finding what takes the most
-
-To find the track that takes the most time:
-
-1. Open [the processor window](#/?over=cpu).
-2. Click **COUNT AGAIN**.
-3. Close the window, and start the song.
-4. Open the window again at the loudest section.
-   The track at the top of the list on the left takes the most time.
-5. Look at **Voices**.
-   When the two numbers are close, new notes end old ones.
+Choose **No limits** to take them all off. [Limits](limits.md#named-sets-of-limits) lists what each set holds.
 
 ## Making a song smaller
 
 To make room, change one thing at a time in this order, and listen after each:
 
-1. Shorten the release of the pads.
-2. Take one copy off the unison of a sound with several.
-3. Move a reverb from the inserts of the tracks to a send: see [Mixing](mixing.md).
-4. Remove an operator that you cannot hear in the mix.
+1. Shorten **Release** in the box **Shape** of the pads.
+2. Take one copy off a voice that has several, with **Copies** under **More**.
+3. Move a reverb from the effects of the tracks to a shared effect: see [Mixing](mixing.md).
+4. Remove a voice of a sound that you cannot hear in the mix.
 5. Take a note out of a full chord, when the bass has the same note.
-   The window shows fewer places after each change.
+   Fewer notes stop early after each change.
 
 ## Choosing how many notes sound at once
 
-A song without limits of its own has 256, 512 or 2,048 places. To choose:
+A song without limits of its own has 256 places for notes. **Voices** in the box **Limits on the song** sets a smaller number, from 8 to 256.
 
-1. Open [the processor window](#/?over=cpu).
-2. Click **256**, **512** or **2048** under **The most at once**.
-   The second number of **Voices** changes.
-
-The choice is saved in the song. More places ask more of the computer, so look at the large number after the change.
-
-> **Warning:** In a song with limits of its own, these three buttons do something else. Each press replaces all the limits of the song with the next [named set](limits.md#named-sets-of-limits). Undo brings them back. Use [`limits.set`](ref/cmd-song.md#limits-set) in such a song.
+A single track can have a limit too. **Voices** under **More** in the box **Playing** of the tab **Sound** sets how many notes that track plays at once. At 0 the engine decides. At 1 the track plays one note at a time.
 
 ## When the sound clicks
 
@@ -94,8 +71,11 @@ A click means that the computer did not finish in time. The places can be free a
 To make less work for the computer:
 
 1. Close other pages and programs that use the processor.
-2. Make the song smaller, as in the procedure before.
-   The number under **Breaks in the sound** stops rising.
+   The clicks stop if another program took the time.
+2. Click **S** on one track after another while the song plays.
+   A track that clicks alone is the one that asks the most.
+3. Choose another sound for that track, or play fewer notes in it.
+4. Turn off the effects that you do not hear.
 
 ## In SPL
 

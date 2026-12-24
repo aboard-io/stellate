@@ -16,12 +16,12 @@ let genre = {
     kit: "Hand drum kit, sampled", reverb: 30,
   },
   beat: {style: "march"},
-  bass: {sound: "Cello, sampled", player: "CELLO", level: 1},
+  bass: {sound: "Cello, model", player: "CELLO", level: 1},
   chords: {
-    sound: "Harpsichord, sampled", player: "HARPSICH", level: 1, pan: -10, reverb: 40,
+    sound: "Harpsichord, model", player: "HARPSICH", level: 1, pan: -10, reverb: 40,
   },
   lead: {
-    sound: "Flute, sampled", player: "FLUTE", phrases: "pairs", sings: "OPERA TENOR", level: -2,
+    sound: "Flute, model", player: "FLUTE", phrases: "pairs", sings: "OPERA TENOR", level: -2,
     pan: 10, reverb: 45, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TANK", low: 6, high: 16},
   },

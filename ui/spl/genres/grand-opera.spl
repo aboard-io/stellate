@@ -28,6 +28,6 @@ let genre = {
   comping: {style: "tremolo strings"},
   melody: {notes: [3, 8], leaps: 44, chorus: {simpler: 1, higher: 3}},
   percussion: {sound: "Orchestral kit, sampled", plays: "second drum", level: -1},
-  counter: {sound: "Violin, sampled", plays: "unison", level: -19},
-  voice: {sound: "French horn, sampled", plays: "counter", level: -23},
+  counter: {sound: "Violin, model", plays: "unison", level: -19},
+  voice: {sound: "French horn, model", plays: "counter", level: -23},
 }

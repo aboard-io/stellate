@@ -1,0 +1,51 @@
+{
+ "title": "The Score room",
+ "about": "Shows the notes as sheet music, for one part or for the whole song.",
+ "address": "#room:score/in",
+ "in": ".nroom",
+ "controls": [
+  {
+   "name": "Sounds",
+   "range": "ON, OFF",
+   "about": "Chooses the tracks that have a staff.",
+   "on": "/^(drums|bass|keys|pad|texture|lead|singer|choir)$/"
+  },
+  {
+   "name": "Shows",
+   "range": "One part, Whole song",
+   "about": "Chooses how much the score shows."
+  },
+  {
+   "name": "Part",
+   "range": "Each part of the song",
+   "about": "Chooses the part.",
+   "sometimes": true
+  },
+  {
+   "name": "Beats in a bar",
+   "range": "32 choices",
+   "about": "Sets the top number of the time signature."
+  },
+  {
+   "name": "What note a beat is",
+   "range": "1, 2, 4, 8, 16",
+   "about": "Sets the bottom number of the time signature."
+  },
+  {
+   "name": "Text",
+   "range": "ON, OFF",
+   "about": "Shows the score as words that you can edit."
+  },
+  {
+   "name": "Save",
+   "range": "Button",
+   "about": "Saves what you see as a picture, in an SVG file."
+  },
+  {
+   "name": "The score",
+   "range": "Staves",
+   "about": "Shows the notes. Press one to choose it. The up and down arrows move it by a step of the scale.",
+   "on": "/^Score\\. /"
+  }
+ ]
+}

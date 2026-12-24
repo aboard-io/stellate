@@ -27,6 +27,10 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const listNow = () => { const groups = D.sampleGroups(), q = (U.sample.q || '').toUpperCase().trim(); return q ? groups.filter(g => g.group.toUpperCase().includes(q) || g.cat.includes(q)) : groups.filter(g => g.cat === U.sample.cat); };
 const groupNamed = (/** @type {string | number | null | undefined} */ name) => D.sampleGroups().find(g => g.group === name);
 const target = () => A.drum() ? 'PAD ' + (U.pad + 1) : 'OPERATOR ' + 'ABCD'[U.op];
+/** where a command puts a sample: the track, the pad and the layer in hand, or the ones it names @param {CommandArgs} a */
+const place = a => { const t = a.t ?? U.track, tr = M.song.tracks[t]; return { t, tr, drum: !!tr && tr.mode === 3, pad: a.pad ?? U.pad, op: a.op ?? U.op }; };
+/** the same in words: another track is named @param {CommandArgs} a */
+const placeName = a => { const p = place(a); return a.t == null && a.pad == null && a.op == null || !p.tr ? target() : p.drum ? p.tr.name + ' PAD ' + (p.pad + 1) : p.tr.name; };
 // the zone of an instrument that plays a note (a velocity of 2 where there are layers)
 const zoneFor = (/** @type {SampleGroup} */ g, /** @type {number} */ note) => { const S = M.samples; const inR = g.idx.filter(i => S[i] && (S[i].lo == null || (S[i].lo <= note && S[i].hi >= note)) && (S[i].rr || 1) === 1); return inR.length ? inR[Math.floor(inR.length / 2)] : g.best; };
 // the preview: the zone, as it is, from the library's own bytes (no track's sound changes); a new one stops the last
@@ -90,18 +94,18 @@ L.playBuffer = (chs, rate) => {
   } catch (e) { return false; }
 };
 const audition = (/** @type {SampleGroup} */ g) => { const note = U.sample.last || 60, z = zoneFor(g, note); U.sample.audition = g.group; L.preview(z, note); };
-/** @param {SampleGroup | null | undefined} g @returns {Op[]} */
-function use(g) {
+/** @param {SampleGroup | null | undefined} g @param {CommandArgs} [a] t, pad and op, where not the ones in hand @returns {Op[]} */
+function use(g, a = {}) {
   if (!g) return [];
-  const t = U.track, tr = A.tr(), drum = tr.mode === 3, pad = Math.min(U.pad, (tr.kit || []).length - 1);
-  const base = drum ? ['tracks', t, 'kit', pad] : ['tracks', t, 'patch'], k = drum ? 0 : U.op, pt = O.get(M.song, base);
+  const at = place(a), { t, tr, drum } = at, pad = Math.min(at.pad, (tr.kit || []).length - 1);
+  const base = drum ? ['tracks', t, 'kit', pad] : ['tracks', t, 'patch'], k = drum ? a.op || 0 : at.op, pt = O.get(M.song, base);
   if (!pt || !pt.ops[k]) return [];
   const ops = [O.set(base.concat('ops', k, 'type'), 'SAMPLE'), O.set(base.concat('ops', k, 'sample'), D.sampleValue(g))];
   if (drum) ops.push(O.set(base.concat('ops', k, 'keytrack'), 0), O.set(base.concat('name'), g.group.slice(0, 10)));
   // (62.5) an imported sample takes the song's IMPORT ERA as it goes on
   const ie = clamp((M.song.importEra || 0) | 0, 0, ERAS.length), sm = M.samples[g.best];
   if (ie > 0 && sm && sm.user) ops.push(...eraOps(base, k, ERAS[ie - 1]));
-  Host.say(g.group + ' is on ' + target());
+  Host.say(g.group + ' is on ' + placeName(a));
   return ops;
 }
 A.useSample = (/** @type {SampleGroup | null | undefined} */ g) => window.S88Doc.dispatch(use(g), { label: 'USE SAMPLE' });
@@ -130,7 +134,7 @@ C.defs('sample', [
   { id: 'sample.cat', args: { cat: 'str' }, label: 'A CATEGORY', icon: 'folder', tip: (c, a) => D.sampleGroups().filter(g => g.cat === a.cat).length + ' instruments', gen: (c, r) => { const cs = D.sampleCats(); return { cat: cs[rnd(r, cs.length)] }; }, run: (c, a) => { U.sample.cat = a.cat; U.sample.q = ''; } },
   { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
-  { id: 'sample.use', args: { group: 'str?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel), tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + target(), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel)) },
+  { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
   { id: 'sample.play', args: {}, label: 'PLAY ON THE TRACK', short: 'PLAY', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => 'Put it on ' + target() + ' and play it', gen: () => ({}),
     run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
   { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),

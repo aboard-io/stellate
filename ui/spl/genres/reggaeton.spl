@@ -16,7 +16,7 @@ let genre = {
   beat: {style: "latin"},
   bass: {sound: "Boom sub bass", player: "BOOM"},
   chords: {
-    sound: {"Synth pluck": 3, "Nylon guitar, sampled": 2, "Soft saw pad": 2}, echo: 25,
+    sound: {"Synth pluck": 3, "Nylon guitar, model": 2, "Soft saw pad": 2}, echo: 25,
     reverb: 25, effect: {type: "chorus", amount: 50, mix: 80},
   },
   lead: {level: -2, dark: 1, chorus: 20, echo: 20},

@@ -1,6 +1,6 @@
 # Stellate 88
 
-A synthesizer and a place to write songs, in a web page. Everything in it is made with small scripts you can open and change: the songs, the genres, the effects, the pictures and the screens.
+A synthesizer and a place to write songs, in a web page. Everything in it is made with small scripts you can open and change: the songs, the genres, the effects and the pictures.
 
 ## Play it
 
@@ -10,15 +10,15 @@ You need Python 3 and a recent browser. From this folder:
 python3 -m http.server 8088 --bind 127.0.0.1 --directory ui
 ```
 
-Open <http://127.0.0.1:8088/>. A song called RIVER is loaded. Press PLAY.
+Open <http://127.0.0.1:8088/>. A song called RIVER is loaded. Press Play.
 
-Then make your own. [A first song in five minutes](http://127.0.0.1:8088/#/docs/first-song) is a page in the app with boxes to press RUN on. The same text is [here](ui/docs/first-song.md).
+Then make your own. [A first song in five minutes](http://127.0.0.1:8088/#manual.first-song/in) is a page in the app with boxes to press RUN on. The same text is [here](ui/docs/first-song.md).
 
 | To | Go to |
 | --- | --- |
-| Look around | LIBRARY, at the top right: songs, sounds, genres, studios, lessons and documents |
-| Play without a plan | [Dub Cartridge](http://127.0.0.1:8088/#/open/room/dub-cartridge) or [an acid line](http://127.0.0.1:8088/#/open/room/acid-line) |
-| See how a sound is made | [The echo's source](http://127.0.0.1:8088/#/source/effects/echo) |
+| Look around | **Map**, at the top right: everything there is, to zoom into. **Library** is the same as a list |
+| Play without a plan | [Dub Cartridge](http://127.0.0.1:8088/#studio:dub-cartridge/in) or [an acid line](http://127.0.0.1:8088/#studio:acid/in) |
+| Write or read a script | [Scripts](http://127.0.0.1:8088/#room:script/in) |
 | Use a phone | [On a phone](docs/IPHONE.md) |
 
 ## Write a song as a script

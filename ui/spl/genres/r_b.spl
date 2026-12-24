@@ -18,11 +18,11 @@ let genre = {
     kit: "Twelve-bit kit, sampled", level: 2, dark: 1, reverb: 24,
   },
   bass: {
-    sound: {"Sub bass": 3, "Finger bass, sampled": 3}, player: "ACID", slides: true, level: 0,
+    sound: {"Sub bass": 3, "Finger bass, model": 3}, player: "ACID", slides: true, level: 0,
     reverb: 2,
   },
   chords: {
-    sound: {"FM piano, sampled": 4, "Tine piano, FM": 2, "Chorus pad": 2}, player: "E.PIANO",
+    sound: {"FM piano, sampled": 4, "Tine piano, model": 2, "Chorus pad": 2}, player: "E.PIANO",
     level: 0, pan: -8, reverb: 33, grows: none,
   },
   lead: {

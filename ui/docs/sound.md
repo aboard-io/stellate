@@ -6,44 +6,39 @@ The sound of a track is four operators, a filter, and envelopes that shape each 
 
 ## Purpose
 
-This chapter covers the parts that every sound has. It describes the row **Sound & Mix** of a track, then the four operators and how they are joined.
+This chapter covers the parts that every sound has. It describes the tab **Sound** of a track, then the four operators and how they are joined. On the screen an operator is called a layer.
 
 To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). The filter, the models, the voices, the recordings and the cubes have [chapters of their own](#related-topics).
 
-## The sound in the Studio
+## The tab Sound
 
-![The row Sound & Mix of a track: 1 the sound, 2 the wave set and the cube, 3 the filter, 4 the envelope of operator A, 5 the envelope of the filter, 6 the effects and the mix](img/sound-row.png)
+To see the sound of a track, click the head of the track, and then the tab **Sound** in the drawer. The boxes stand in the order in which the sound goes through them.
 
-The part over the line **MIX** shapes the sound. The part under it has the effects, the EQ, the pan and the sends, which [Mixing](mixing.md) describes. The row opens alone in the window, and **EXIT ZOOM** goes back to the timeline.
+![The first boxes of the tab Sound: 1 the sound and its kind, 2 opens its voices, 3 keeps it as yours, 4 the place in a wave cube, 5 a layer, 6 the rest of its controls, 7 how it plays, 8 the filter](img/sound-tab.png)
 
-Table: The controls of the sound row
+Table: The boxes of the tab Sound
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Name of the sound | | | Opens the menu of presets. |
-| **PLAY** | | | Plays one note. |
-| **MONO**, **POLY** | | | Changes between one note at a time and chords. |
-| **NEURON**, **CUBE**, **SAMPLE**, **AUDIO**, **STUDIO**, **VOICE** | | | Changes the [kind of sound](tracks.md#choosing-a-sound). The notes stay. |
-| Wave set | | | Chooses the wave set of operator A, which becomes a wavetable. |
-| **X**, **Y**, **Z**, **3D** | On, reversed, off | Off | Connects LFO 1, 2 or 3, or all three, to a direction of the cube. |
-| Cube | 0 to 127 | | Sets the place in the wave set. See [Cubes](cubes.md). |
-| Filter | | | Chooses the model of the [filter](filters.md), or turns it off. |
-| **CUT** | 0 to 127 | 100 | Sets the cutoff of the filter. |
-| **RES** | 0 to 127 | 20 | Sets the resonance of the filter. |
-| **DRIVE** | 0 to 100% | 0% | Drives the signal into the filter. |
-| **GRIT** | 0 to 100% | 0% | Adds rough distortion. |
-| **AMP** | | | Shapes the level of operator A over the note. |
-| **FLT** | | | Shapes the cutoff over the note. |
-| **AMT** | −127 to 127 | 0 | Sets how far the filter envelope moves the cutoff. A negative value closes it. |
-| **KEY** | 0 to 100% | 30% | Makes high notes brighter than low ones. |
+| Box | Function |
+| --- | --- |
+| The coloured card | Shows the wave of the sound and its name. A click opens the [other sounds](models.md#choosing-a-model-as-a-preset). |
+| **The whole sound** | Opens the voices in [NEURON](models.md#neuron), keeps the sound as your own, and sets its [tuning](tunings.md). |
+| **Place in the waves** | Moves the point in a [cube](cubes.md). A modelled instrument has [its picture](models.md#seeing-the-instrument-and-placing-the-microphones) here instead. |
+| One box for each layer | Sets its level, pitch, place and copies. **More** has the kind of layer and the controls of its own. |
+| **Playing** | Sets glide, length and accent. **More** says how the layers are joined. |
+| **Filter** | Sets how bright the sound is. See [Filters](filters.md). |
+| **Shape** | Sets how a note starts and ends. |
+| **Colour** | Adds drive, grit, age and width. |
+| **Level** | Sets the level, and how much goes to the shared effects. |
+| **Envelope** | Draws the shape of a note as a line. |
+| **What moves what** | Lists [the movements](modulation.md) of the sound. |
+| **Which keys play it** | Keeps the sound to [a part of the keyboard](tracks.md#splitting-the-keyboard-with-zones). |
+| **Limits on the song** | Holds the whole song to the memory and the speed that you choose. |
 
-Drag a knob up or down to turn it, or click it and type a number. Hold Shift for fine steps, and double-click to go back to the default.
-
-> **Note:** The defaults are those of a control that you double-click. A preset sets values of its own.
+Drag a knob up or down to turn it, or click it and type a number. Hold Shift for small steps, and double-click to go back to its first value. [Controls](ref/ref-controls.md) lists every control with its range.
 
 ## The operators and the algorithms
 
-The four operators have the letters A, B, C and D. The row **Sound & Mix** shows operator A. The others are heard, and they are in [the script of the song](#choosing-an-algorithm-and-operators). A [NEURON](models.md#neuron) sound is the exception: its row shows all four as voices.
+The four operators have the letters A, B, C and D. On the screen they are layers 1 to 4, and an operator that is off has no box. [NEURON](models.md#neuron) shows the same four as voices.
 
 An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12, with their numbers.
 
@@ -70,7 +65,7 @@ Table: The values of the whole sound
 | `filter`, `cut`, `res`, `drive` | | The [filter](filters.md). |
 | `fshape` | 0 to 127 | The character of a filter that has a shape. |
 | `filter2`, `cut2`, `res2`, `fenv2`, `fshape2`, `push` | | The [second filter](filters.md#the-second-filter), after the drive, and the gain into the drive. |
-| `glide` | 0 to 1000 ms | The slide between notes. See [Mono, poly and glide](tracks.md#mono-poly-and-glide). |
+| `glide` | 0 to 1000 ms | The slide between notes. See [One note at a time, and glide](tracks.md#one-note-at-a-time-and-glide). |
 | `accent` | 0 to 100% | How much more an accented note does. |
 | `width` | 0 to 100% | How far the voices spread from left to right. |
 | `level` | 0 to 100 | The level of the whole sound. |
@@ -79,28 +74,33 @@ Table: The values of the whole sound
 
 An envelope has four stages. The attack is the rise to full level, the decay is the fall to the sustain level, and the release is the fall after the key goes up.
 
-To shape the envelope in the Studio:
+To shape the envelope of the first layer:
 
-1. Click **Sound & Mix** on the track.
-2. Drag the amber handle, in the picture with **AMP**, to the right for a slower attack.
-   The line under the picture shows the time.
-3. Drag the blue handle to set the decay and the sustain level.
-4. Drag the red handle to set the release.
-5. Click **PLAY** to hear one note.
+1. Click the head of the track.
+2. Click the tab **Sound**.
+3. Drag **Attack** up in the box **Shape** for a slower start.
+   The time stands over the slider.
+4. Drag **Decay** and **Hold** to set the fall and the level after it.
+5. Drag **Release** to set how long the sound lasts after the key goes up.
+6. Click **Shape it**.
+   The sound opens in NEURON.
+7. Click **Hear it** to hear one note.
 
-The AMP envelope is that of operator A. In an algorithm where A is a modulator, it changes the tone and not the level. Each of the other operators has its own, `env` in the script.
+The box **Shape** is the envelope of the first layer. In an algorithm where this layer is a modulator, it changes the tone and not the level. The box **Envelope** has the envelopes of the other layers: choose one beside **Which envelope**.
 
-**MSEG** changes the four stages into a line of 2 to 16 points.
+An envelope can also be a line of 2 to 16 points.
 
 To draw an envelope of points:
 
-1. Click **MSEG** over the envelope.
-2. Double-click an empty place in the picture to add a point.
-   The line goes through the new point.
-3. Drag a point to move it.
-4. Right-click a point to remove it.
+1. Click **More** in the box **Envelope**.
+2. Click **Draw it in points**.
+   The points appear on the line, and their controls stand beside it.
+3. Drag a point up or down to change its level.
+4. Hold Shift and drag a point to the side to change its time.
+5. Click **Add one after** to add a point after the chosen one.
+6. Click **Remove** to take the chosen point out.
 
-**PLK** and **SWL** set the points to a pluck and to a swell, and **+PT** adds one point.
+**Pluck**, **Swell**, **Pulse** and the other shapes in **More** set the whole line at once. **Hold here** makes the line wait at a point while the key is down.
 
 The next two cells compare five envelopes on one wave. The menu chooses the envelope.
 
@@ -148,17 +148,20 @@ Listen to the start and the end of each note. A PLUCK stops while the key is sti
 
 ## Choosing an algorithm and operators
 
-The Studio has no page for operators B, C and D or for the algorithm. You choose them in the script of the song, which shows each value that differs from an empty sound.
+The algorithm is the menu **Joined as**, and the kind of an operator is the menu **Kind** of its layer.
 
 To build a sound from operators:
 
-1. Open [the script of the open song](#/source/songs/this-song).
-2. Find the line that has the name of the track after a `#`.
-   Its sound is under it, as `patch`.
-3. Write `algo: 2`, or another number, before `ops` in the patch.
-4. Write an operator for each letter in the list `ops`, in the order A to D.
-5. Click **APPLY**.
-   The track has the new sound. A line in red says what is wrong with a value that cannot be used.
+1. Click the tab **Sound** of the track.
+2. Click **More** in the box **Playing**.
+3. Choose **Two pairs** beside **Joined as**.
+4. Click **More** in the box of the first layer.
+5. Choose **FM** beside **Kind**.
+6. Choose a number beside **Pitch ratio**.
+   The tone changes at the next note.
+7. Do the same for the other layers.
+
+The [Script room](#room:script/in) has every value of the sound as text. **This song, as a script** in its menu **More** writes the open song as a script, and the sound of a track is under its name, as `patch`. Change it and click **Run on the song**.
 
 This is a patch of four operators in TWO PAIRS:
 
@@ -174,7 +177,7 @@ bass.patch = {
 }
 ```
 
-A command changes one value of your own sound: see [Running a command on the open song](tracks.md#running-a-command-on-the-open-song). The cells below use commands, so that you can try each value. **OPEN IN THE TIMELINE** over a cell makes its song yours.
+A command changes one value of your own sound: see [Running a command on the open song](tracks.md#running-a-command-on-the-open-song). The cells below use commands, so that you can try each value. **Use as the song** under a cell makes its song yours.
 
 ## One wave
 

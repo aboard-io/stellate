@@ -1163,101 +1163,108 @@
    "cabinet": "quintet"
   },
   {
-   "id": "sb-808",
-   "title": "TR-808 Sketch",
-   "design": "TR-808 SKETCH",
-   "about": "Hand-drawn 1980 16-step analog drum machine on native SPL.",
-   "cabinet": ""
-  },
-  {
    "id": "sb-additive",
-   "title": "K5 Additive",
+   "title": "K5",
    "design": "K5 ADDITIVE",
-   "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer.",
+   "about": "Sixteen harmonics, each with a level of its own.",
    "cabinet": ""
   },
   {
    "id": "sb-cz101",
-   "title": "CZ-101 PD",
-   "design": "CZ-101",
-   "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.",
+   "title": "CZ-101",
+   "design": "CZ-101 PD",
+   "about": "A cosine read by a bent clock, two lines of it.",
    "cabinet": ""
   },
   {
    "id": "sb-dx7",
-   "title": "DX7 FM",
-   "design": "DX7 FM",
-   "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios.",
+   "title": "DX7",
+   "design": "DX7 6-OP",
+   "about": "Six sines in three pairs, one of each pair bending the other.",
    "cabinet": ""
   },
   {
    "id": "sb-ensemble",
    "title": "String Ensemble",
    "design": "STRING ENSEMBLE",
-   "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus.",
+   "about": "Five stops over one divided clock, into three moving delay lines.",
    "cabinet": ""
   },
   {
    "id": "sb-juno60",
    "title": "Juno-60",
    "design": "JUNO-60",
-   "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.",
+   "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "cabinet": ""
   },
   {
    "id": "sb-mellotron",
    "title": "Mellotron M400",
-   "design": "MELLOTRON",
-   "about": "Hand-drawn 1963 8-second tape-strip replay keyboard.",
+   "design": "MELLOTRON M400",
+   "about": "Eight seconds of tape a key: flute, strings and choir.",
    "cabinet": ""
   },
   {
    "id": "sb-ondes",
    "title": "Ondes Martenot",
    "design": "ONDES MARTENOT",
-   "about": "Hand-drawn 1928 ribbon & resonant speaker synth.",
+   "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them.",
    "cabinet": ""
   },
   {
    "id": "sb-ppg",
    "title": "PPG Wave",
    "design": "PPG WAVE",
-   "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter.",
+   "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
    "cabinet": ""
   },
   {
    "id": "sb-radiophonic",
    "title": "Radiophonic Bench",
-   "design": "RADIOPHONIC",
-   "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.",
+   "design": "RADIOPHONIC BENCH",
+   "about": "Two sine generators, a ring modulator, a frequency shifter, a tape loop and a spring.",
    "cabinet": ""
   },
   {
    "id": "sb-sampler",
-   "title": "Digital Sampler",
-   "design": "SAMPLER",
-   "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.",
+   "title": "Light-Pen Sampler",
+   "design": "LIGHT-PEN SAMPLER",
+   "about": "A drawn wave, a slow sample clock and a filter.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-system55",
+   "title": "System 55",
+   "design": "SYSTEM 55",
+   "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "cabinet": ""
   },
   {
    "id": "sb-theremin",
    "title": "Theremin",
    "design": "THEREMIN",
-   "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth.",
+   "about": "One tone played with two hands in the air.",
    "cabinet": ""
   },
   {
    "id": "sb-tonewheel",
    "title": "Tonewheel Organ",
-   "design": "TONEWHEEL B3",
-   "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ.",
+   "design": "TONEWHEEL B-3",
+   "about": "Nine drawbars, percussion, key click, and a speaker that turns.",
+   "cabinet": ""
+  },
+  {
+   "id": "sb-vcs3",
+   "title": "VCS3",
+   "design": "VCS3 PINS",
+   "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "cabinet": ""
   },
   {
    "id": "sb-vector",
    "title": "Prophet VS",
    "design": "PROPHET VS",
-   "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.",
+   "about": "Four waves at the corners of a diamond, mixed by a stick.",
    "cabinet": ""
   },
   {
@@ -1663,7 +1670,7 @@
    "id": "west-distributor",
    "title": "West Distributor",
    "design": "WEST DISTRIBUTOR",
-   "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.",
+   "about": "Four voices of three sources each, turned round five outputs by four dials.",
    "cabinet": ""
   },
   {
@@ -2815,7 +2822,7 @@
    "fn": "oscillators158",
    "title": "HUNDRED 158 OSCILLATORS",
    "args": [],
-   "about": "The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a sawtooth, and what comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B."
+   "about": "The 158 dual sine and sawtooth oscillator. Each is at its FREQ times the plate that is touched. WAVE turns it from a sine to a sawtooth. What comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B."
   },
   {
    "lib": "hundred",
@@ -2850,7 +2857,7 @@
    "fn": "sequencer123",
    "title": "HUNDRED 123 SEQUENCER",
    "args": [],
-   "about": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8."
+   "about": "The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, and RESET goes back to the first. The pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8."
   },
   {
    "lib": "hundred",
@@ -3336,36 +3343,6 @@
   "theory-tables": "theory-tables.spl",
   "theory": "theory.spl",
   "transform-lanes": "transform-lanes.spl",
-  "ui-browser": "ui-browser.spl",
-  "ui-compose": "ui-compose.spl",
-  "ui-desk-final": "ui-desk-final.spl",
-  "ui-desk-strips": "ui-desk-strips.spl",
-  "ui-desk": "ui-desk.spl",
-  "ui-dialogs-b": "ui-dialogs-b.spl",
-  "ui-dialogs": "ui-dialogs.spl",
-  "ui-editor-docks": "ui-editor-docks.spl",
-  "ui-editor-grid": "ui-editor-grid.spl",
-  "ui-editor": "ui-editor.spl",
-  "ui-helpers-a": "ui-helpers-a.spl",
-  "ui-helpers-b": "ui-helpers-b.spl",
-  "ui-home": "ui-home.spl",
-  "ui-icons": "ui-icons.spl",
-  "ui-kit": "ui-kit.spl",
-  "ui-library": "ui-library.spl",
-  "ui-modals-b": "ui-modals-b.spl",
-  "ui-modals-c": "ui-modals-c.spl",
-  "ui-modals-d": "ui-modals-d.spl",
-  "ui-modals-e": "ui-modals-e.spl",
-  "ui-modals-hub": "ui-modals-hub.spl",
-  "ui-prim": "ui-prim.spl",
-  "ui-sound-drums": "ui-sound-drums.spl",
-  "ui-sound-src": "ui-sound-src.spl",
-  "ui-timeline": "ui-timeline.spl",
-  "ui-tl-head": "ui-tl-head.spl",
-  "ui-tl-top": "ui-tl-top.spl",
-  "ui-tl-video": "ui-tl-video.spl",
-  "ui-track-mix": "ui-track-mix.spl",
-  "ui-track-sound": "ui-track-sound.spl",
   "universal-gm": "universal-gm.spl",
   "widgets": "widgets.spl",
   "writing": "writing.spl"

@@ -705,6 +705,7 @@ design.module lib="east" fn="oscillator"
 song.micro[0].graph.nodes length: was 3, now 12
 song.micro[0].graph.wires length: was 2, now 10
 song.micro[0].wave.name: was "X", now "SINE"
+song.micro[0].juice: added 50
 ```
 
 See also: [`design.wire`](cmd-design.md#design-wire).
@@ -1514,8 +1515,8 @@ Table: Arguments of design.unwire
 | --- | --- | --- | --- | --- | --- |
 | `to` | string | Yes |  |  | The node, by its name. |
 | `in` | whole number | Yes |  |  | The input, counted from 0. |
-| `from` | string | No |  |  |  |
-| `out` | whole number | No |  |  |  |
+| `from` | string | No |  |  | The node at the other end, by its name. It says which cable, when an input has several. |
+| `out` | whole number | No |  |  | The output at the other end, counted from 0. |
 
 Needs: a cable in that input.
 
@@ -1571,8 +1572,8 @@ Table: Arguments of design.wire
 | `out` | whole number | Yes |  |  | The output, counted from 0. |
 | `to` | string | Yes |  |  | The node that the cable reaches, by its name. |
 | `in` | whole number | Yes |  |  | The input, counted from 0. |
-| `add` | whole number | No |  |  |  |
-| `cord` | whole number | No |  |  |  |
+| `add` | whole number | No |  |  | 1 leaves the cable that is in the input there, and the two are added. |
+| `cord` | whole number | No |  |  | 1 allows a cable from a module to itself. |
 
 Errors: Refused when a node has no such output or input, or when both ends are the same node.
 

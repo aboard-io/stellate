@@ -953,8 +953,8 @@ Test: tests/cube-music.test.mjs.
 ## What is built: the cube in the Studio
 
 A track's sound page has a cube for each cube oscillator. Drag it to blend, hold Shift for the second axis, drag or
-scroll the shapes to scan them, and double-click for the center. One control draws it, `p_cube` in
-`ui/spl/libraries/ui-prim.spl`. A rack's page has a cube of eight patches ([A rack as a cube](RACK-CUBE.md)). The
+scroll the shapes to scan them, and double-click for the center. One control draws it,
+`S88Controls.cube` in `ui/kit/controls.js`. A rack's page has a cube of eight patches ([A rack as a cube](RACK-CUBE.md)). The
 harmony cube, the rhythm cube and the paths below have no page of their own: they are commands, and SPL's `cube` library.
 [Cubes](../ui/docs/cubes.md) in the manual is for players.
 

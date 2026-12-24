@@ -4,7 +4,6 @@
 //   1. Every REPL command in S88Repl (CMD_SPECS) with valid & edge-case inputs
 //   2. S88Ops / S88Doc song edits (tracks, patterns, notes, chords, sections, undo/redo)
 //   3. pro-compose.spl (S88Spl runtime) across all 4 roles x 4 arcs x all recipes
-//   4. S88MotifBuilder pure helpers (buildPitchRows, computeContourSegments, renderMiniPreviewSvg w/ layers)
 //   5. B.build across 100 random genres and seeds with finite-note & schema validation
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +13,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-// Boot minimal Node host with real engine/music/doc/SPL/REPL/motif-builder modules
+// Boot minimal Node host with real engine/music/doc/SPL/REPL modules
 global.window = global.window || {};
 global.localStorage = {
   _m: new Map(),
@@ -47,7 +46,6 @@ B.usePresets({
   kits: JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/kits.json'), 'utf8')),
 });
 require(path.join(ROOT, 'ui/repl-engine.js'));
-require(path.join(ROOT, 'ui/motif-builder.js'));
 
 const M = global.window.S88;
 const O = global.window.S88Ops;
@@ -55,7 +53,6 @@ const S = global.window.S88Schema;
 const Doc = global.window.S88Doc;
 const Spl = global.window.S88Spl;
 const Repl = global.window.S88Repl;
-const MB = global.window.S88MotifBuilder;
 
 const clone = x => JSON.parse(JSON.stringify(x));
 const makeRng = seed => {
@@ -299,7 +296,7 @@ for (const seed of SEEDS) {
 }
 console.log(`ok   S88Ops/Doc fuzz: ${opsSteps} steps with undo/redo identity & schema checks`);
 
-// 3. Fuzz pro-compose.spl (4 roles x 4 arcs x all recipes) + S88MotifBuilder (~250+ calls)
+// 3. Fuzz pro-compose.spl (4 roles x 4 arcs x all recipes)
 const proHost = {
   song: () => M.song,
   here: () => ({ track: 0, pat: 0, section: 0, key: 0, scale: 'MINOR', bpm: 120 }),
@@ -342,21 +339,6 @@ for (const role of roles) {
     motifSteps++;
     totalSteps++;
   }
-  // Test S88MotifBuilder pure helpers across all roles
-  const rows = MB.buildPitchRows(role === 'drums' ? 'lead' : role, 0, [0, 2, 3, 5, 7, 8, 10], 0, [0, 3, 7], false);
-  assert.ok(rows.length >= 20);
-  const rowMap = new Map(rows.map((row, idx) => [row.midi, idx]));
-  const sampleNotes = [{ s: 0, n: role === 'bass' ? 48 : 60, l: 2, v: 100 }, { s: 4, n: role === 'bass' ? 51 : 67, l: 2, v: 100 }, { s: 8, n: role === 'bass' ? 43 : 72, l: 4, v: 110 }];
-  const segs = MB.computeContourSegments(sampleNotes, rowMap, 20, 14, [0, 3, 7], 0);
-  assert.ok(segs && typeof segs === 'object');
-  const svg = MB.renderMiniPreviewSvg({
-    nBars: 4,
-    chordNames: ['Cm', 'Ab', 'Eb', 'Bb'],
-    layers: [{ role, notes: sampleNotes }],
-  }, 180, 48);
-  assert.ok(typeof svg === 'string' && svg.includes('<svg'), `renderMiniPreviewSvg failed for ${role}`);
-  motifSteps += 3;
-  totalSteps += 3;
 }
 // Also test 4 arcs x 4 sections via pro_build_section_notes
 const arcLoop = await proSess.run(
@@ -375,7 +357,7 @@ const arcLoop = await proSess.run(
 assert.ok(arcLoop.ok, `Arc matrix fuzz failed: ${arcLoop.error}`);
 motifSteps += Number(arcLoop.out[0] || 0);
 totalSteps += Number(arcLoop.out[0] || 0);
-console.log(`ok   Motif Builder & pro-compose.spl fuzz: ${motifSteps} checks (all 4 roles x 4 arcs x all recipes + SVG layers)`);
+console.log(`ok   pro-compose.spl fuzz: ${motifSteps} checks (all 4 roles x 4 arcs x all recipes)`);
 
 // 4. Fuzz B.build across 100 random genres and seeds
 const allGenres = B.genres().map(g => g.name);

@@ -16,7 +16,7 @@ let genre = {
     kit: "Standard kit, sampled", reverb: 2,
   },
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", level: 2, dark: 1, pan: -3, reverb: 16,
+    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -3, reverb: 16,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {reverb: 14, grows: none},

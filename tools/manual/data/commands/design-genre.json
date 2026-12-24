@@ -1328,6 +1328,18 @@
    "see": [
     "design.genre.open"
    ]
+  },
+  "design.genre.dial": {
+   "about": "Sets one habit of a genre's players, such as how often the bass walks or how often a trill comes in, from 0 to 100. At its usual value the dial is left out of the genre.",
+   "args": {
+    "name": "The name of the dial, such as \"trills\", \"walking\", \"fills\" or \"ghosts\".",
+    "value": "0 for never, 100 for as much as it can."
+   },
+   "example": "design.genre.dial name=\"trills\" value=40",
+   "see": [
+    "design.genre.open",
+    "design.genre.save"
+   ]
   }
  },
  "about": "The `design.genre` commands write a genre: a sketch from which the band composes whole songs. It holds a tempo, a beat, three themes, chords, players, a form and rules.",

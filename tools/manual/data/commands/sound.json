@@ -557,6 +557,85 @@
     "track.addPreset",
     "patch.set"
    ]
+  },
+  "sound.blend": {
+   "about": "Sets where the sound is between its four voices, as a point on a square. The corners are the voices.",
+   "args": {
+    "x": "How far across. Voices 1 and 3 are at 0, and voices 2 and 4 at 100.",
+    "y": "How far up. Voices 1 and 2 are at 0, and voices 3 and 4 at 100."
+   },
+   "needs": "a melodic track",
+   "example": "track.select t=2\nsound.blend x=30 y=60",
+   "see": [
+    "sound.blended"
+   ]
+  },
+  "sound.blended": {
+   "about": "Blends the four voices by one point, or leaves each at its own level. The command switches between the two.",
+   "needs": "a melodic track",
+   "example": "track.select t=2\nsound.blended",
+   "see": [
+    "sound.blend"
+   ]
+  },
+  "sound.join": {
+   "about": "Makes one voice of the sound work on another. It takes the place of what the first did to the second before.",
+   "args": {
+    "from": "The voice that does the work, from 0.",
+    "to": "The voice that is changed, from 0.",
+    "mode": "How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows.",
+    "amt": "How strongly. Below 0 it works the other way round."
+   },
+   "ranges": {
+    "from": "0 to 3",
+    "to": "0 to 3",
+    "mode": "0 to 6",
+    "amt": "−100 to 100"
+   },
+   "needs": "two voices in the sound",
+   "example": "track.select t=2\nsound.join from=0 to=1 mode=1 amt=40",
+   "see": [
+    "sound.feed"
+   ]
+  },
+  "sound.feed": {
+   "about": "Lets another track work on a voice of the sound. A voice hears one track, so a second one takes the place of the first.",
+   "args": {
+    "from": "The track that does the work, from 0.",
+    "to": "The voice that is changed, from 0.",
+    "mode": "How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows.",
+    "amt": "How strongly. Below 0 it works the other way round."
+   },
+   "ranges": {
+    "to": "0 to 3",
+    "mode": "0 to 6",
+    "amt": "−100 to 100"
+   },
+   "needs": "two tracks",
+   "example": "track.select t=2\nsound.feed from=1 to=0 mode=2 amt=40",
+   "see": [
+    "sound.join"
+   ]
+  },
+  "sound.round": {
+   "about": "Makes two waves carry the blend of the four voices round and round, or lets the blend stand still again.",
+   "needs": "a melodic track",
+   "example": "track.select t=2\nsound.blended\nsound.round",
+   "see": [
+    "sound.blend",
+    "sound.blended"
+   ]
+  },
+  "sound.voice": {
+   "about": "Puts one whole voice in the sound, or takes it out.",
+   "args": {
+    "op": "The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others."
+   },
+   "needs": "a melodic track",
+   "example": "track.select t=2\nsound.voice k=3",
+   "see": [
+    "sound.join"
+   ]
   }
  }
 }

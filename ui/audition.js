@@ -1,0 +1,55 @@
+// HEARING A THING WITHOUT TOUCHING THE SONG: an engine of its own, beside the song's. The library's sounds, a genre, a song and
+// a document's cell are all heard through it (ui/browse.js, ui/doc-cells-plane.js). Defines S88Audition:
+//   player()                    an engine that plays any song object: play(id, song, its own recordings), stop(), end(), data(), peak()
+//   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
+(function (root) {
+'use strict';
+const pause = ms => new Promise(r => setTimeout(r, ms));
+/** whether a song plays recordings, which the engine is sent the first time one does */
+const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
+function player() {
+  const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, full: false, turn: 0 };
+  let coming = null;
+  const make = async () => {
+    if (!root.S88Web) throw new Error('This app has one engine, the song\u2019s, so nothing can be heard beside it. Use it, and Undo takes it off again'); // (the browser can start a second)
+    const e = await root.S88Web.engine({ status: s => { p.status = s; }, failed: () => { p.on = null; } }), ac = e.context, split = ac.createChannelSplitter(2);
+    p.level = ac.createGain(); p.level.gain.value = 0; p.an = [0, 1, 2].map(() => { const a = ac.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = 0.7; return a; });
+    e.node.connect(p.level); p.level.connect(ac.destination); p.level.connect(p.an[0]); p.level.connect(split); split.connect(p.an[1], 0); split.connect(p.an[2], 1); p.engine = e; return e;
+  };
+  const start = () => (p.engine ? Promise.resolve(p.engine) : coming || (coming = make().finally(() => { coming = null; })));
+  const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
+  /** play a song from its start, or (the same thing playing) go on with it changed */
+  p.play = async (id, song, media = []) => {
+    const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
+    const go = p.on === id; if (!go) { fade(0); p.on = id; }
+    if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
+    if (!go) { await pause(60); await e.call('stop'); }
+    // (the recordings it plays: this engine has none of the song's own)
+    // (media: recordings that came with the song, and are no one else's: their numbers may be another recording's here)
+    const M = root.S88, own = new Set(media.map(m => m.id)), ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q) && !own.has(q)) : [];
+    if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
+    const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
+    if (ok !== true) { p.on = null; return false; } p.song = song;
+    if (!go) { await e.call('transport', { mode: 'SONG', rec: false, metro: false }); await e.call('locate', 0); await e.call('play'); if (e.context.state === 'suspended') await e.context.resume(); fade(0.9); } return true;
+  };
+  p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
+  p.end = () => { ++p.turn; p.on = null; const e = p.engine; p.engine = null; p.sent.clear(); p.full = false; p.status = null; if (!e) return; p.level.gain.setTargetAtTime(0, e.context.currentTime, 0.02); setTimeout(() => e.dispose(), 300); };
+  p.data = () => { if (!p.an) return null; const n = 2048, get = a => { const b = new Float32Array(n); a.getFloatTimeDomainData(b); return b; }, bins = new Uint8Array(1024); p.an[0].getByteFrequencyData(bins); return { mono: get(p.an[0]), l: get(p.an[1]), r: get(p.an[2]), bins, sampleRate: p.engine ? p.engine.context.sampleRate : 48000 }; };
+  p.peak = () => (p.an ? Math.max(...p.data().mono.map(Math.abs)) : 0);
+  return p;
+}
+
+/** a song of one track that plays PHRASE (S88Library.phrase): two bars, and room for what rings after them */
+function sample(ops, phrase, { drums = false, bpm = 110 } = {}) {
+  const M = root.S88, O = root.S88Ops; let s = root.S88Schema.migrate(M.initSong(1)); s.bpm = bpm; s.master = 85;
+  if (drums) s = O.apply(s, O.set(['tracks', 0, 'mode'], 3));
+  s = O.applyAll(s, ops(s)); const tr = s.tracks[0], pads = (tr.kit || []).map(p => String(p.name || '').toUpperCase());
+  // (a phrase of drums names its pads by letter: the first pad whose name fits)
+  const PAD = { K: /KICK|BASS DR|^BD|BOOM/, S: /SNARE|CLAP|^SD|RIM/, H: /HAT|HH|SHAK/, O: /OPEN|CRASH|RIDE|CYM/ }, at = k => { const i = pads.findIndex(n => PAD[k] && PAD[k].test(n) && !(k === 'H' && /OPEN/.test(n))); return i < 0 ? Math.min({ K: 0, S: 1, H: 2, O: 3 }[k] || 0, Math.max(0, pads.length - 1)) : i; };
+  const notes = tr.mode === 4 ? [] : phrase.notes && tr.mode !== 3 ? phrase.notes : Object.entries(phrase.drums || { K: 'x.....x.x.......', S: '....x.......x...', H: 'x.x.x.x.x.x.x.x.' }).flatMap(([k, line]) => [0, 16].flatMap(o => [...line].flatMap((c, i) => (c === 'x' ? [[i + o, at(k), 1, 104]] : []))));
+  const p = tr.patterns[0]; p.len = 32; p.notes = notes.map(([t, n, d, v]) => ({ s: t, n, l: d, v, p: 100, c: 0, r: 1, o: 0 }));
+  return s;
+}
+let one = null;
+root.S88Audition = { player, sample, /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
+})(window);

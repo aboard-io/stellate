@@ -436,7 +436,7 @@ function bindControls(rootEl, onChange, read) {
   if (rootEl) rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange, read));
 }
 
-/** A knob or slider an SPL panel made (p_knob, p_fader in ui-prim.spl): draws it into el and gives it hands.
+/** A knob or slider written as data ({ control, lbl, lo, hi, step, val, ... }): draws it into el and gives it hands.
  * host.update(value, quiet): quiet while it moves, not when it is let go. host.format(value, fmt, unit): its readout. */
 function attachControl(el, first, host) {
   let spec = first;

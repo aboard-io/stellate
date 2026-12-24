@@ -3,7 +3,7 @@
 //   1. 10 Genre Songs (B.build)
 //   2.  4 Original Programmatic Songs (S88Doc / S88Ops / S88Chords / S88Phrase)
 //   3.  5 REPL Songs (multi-line S88Repl scripts against live Doc.dispatch)
-//   4.  5 Motif Builder Songs (pro-compose.spl via S88Spl + S88MotifBuilder SVG)
+//   4.  5 Motif Builder Songs (pro-compose.spl)
 //
 // Validates every song with S88Schema.validate, genre-effects.js inspect(),
 // finite note bounds, non-empty sections/tracks, and writes build/songs-benchmark.md.
@@ -50,7 +50,6 @@ export function createCompositionEnv() {
   B.usePresets({ patches, kits });
   const { inspect } = require(path.join(ROOT, 'tools/genre-effects.js'));
   require(path.join(ROOT, 'ui/repl-engine.js'));
-  require(path.join(ROOT, 'ui/motif-builder.js'));
 
   const libCache = new Map();
   const loadLib = name => {
@@ -73,7 +72,6 @@ export function createCompositionEnv() {
     Ph: global.window.S88Phrase,
     Spl: global.window.S88Spl,
     Repl: global.window.S88Repl,
-    MB: global.window.S88MotifBuilder,
     B,
     inspect,
     loadLib,
@@ -142,7 +140,7 @@ function parseChords(Ch, text, keyPc) {
 }
 
 function scoreSong(entry) {
-  const { song, schemaErrors, fxResult, svgOk } = entry;
+  const { song, schemaErrors, fxResult } = entry;
   const totalBars = (song.sections || []).reduce((sum, s) => sum + (s.bars || 0), 0);
   const activeTracks = (song.tracks || []).filter(tr => !tr.mute && tr.patterns.some(p => p.notes && p.notes.length > 0)).length;
   const allNotes = (song.tracks || []).flatMap(tr => tr.patterns.flatMap(p => p.notes || []));
@@ -168,7 +166,6 @@ function scoreSong(entry) {
   score += Math.min(14, pcs.size >= 5 ? 14 : pcs.size * 2.6);
   score += Math.min(8, pitchRange >= 24 ? 8 : pitchRange / 3);
   score += Math.min(6, fxIssues.length === 0 && dspLoad < 1000 ? 6 : 2);
-  if (svgOk === false) score -= 5;
   score = Math.round(Math.max(0, Math.min(100, score)) * 10) / 10;
 
   return {
@@ -190,7 +187,6 @@ function scoreSong(entry) {
     schemaErrors,
     fxIssues,
     score,
-    svgOk,
     notes: entry.notes || '',
   };
 }
@@ -235,14 +231,14 @@ function makeReplHost(env, initSong) {
 }
 
 export async function composeAllSongs(env = createCompositionEnv()) {
-  const { M, O, S, Doc, Ch, Ph, Spl, Repl, MB, B, inspect, loadLib } = env;
+  const { M, O, S, Doc, Ch, Ph, Spl, Repl, B, inspect, loadLib } = env;
   const entries = [];
 
-  const pushEntry = (title, workflow, song, notes = '', svgOk = true) => {
+  const pushEntry = (title, workflow, song, notes = '') => {
     const schemaErrors = S.validate(song);
     let fxResult = null;
     try { fxResult = inspect(song); } catch (e) { fxResult = { load: 0, issues: new Set([e.message]) }; }
-    entries.push({ title, workflow, song, schemaErrors, fxResult, notes, svgOk });
+    entries.push({ title, workflow, song, schemaErrors, fxResult, notes });
   };
 
   // ========================================================================
@@ -440,7 +436,7 @@ export async function composeAllSongs(env = createCompositionEnv()) {
   }
 
   // ========================================================================
-  // 4. 5 MOTIF BUILDER SONGS (pro-compose.spl + S88MotifBuilder SVG)
+  // 4. 5 MOTIF BUILDER SONGS (pro-compose.spl)
   // ========================================================================
   const proHost = {
     song: () => M.song,
@@ -520,13 +516,7 @@ export async function composeAllSongs(env = createCompositionEnv()) {
       s.scenes.push({ id: scId, name: sec.name, prog: 'p1', pats });
       s.sections.push({ id: `msec${si + 1}`, name: sec.name, scene: scId, bars: sec.bars });
     }
-    const svg = MB.renderMiniPreviewSvg({
-      nBars: sections[0].bars,
-      chordNames: spec.chordNames,
-      layers: lastPreviewLayers,
-    }, 200, 48);
-    const svgOk = typeof svg === 'string' && svg.includes('<svg') && svg.includes('<rect');
-    pushEntry(spec.title, 'Motif Builder (SPL)', s, `${sections.length} sections, SVG ${svgOk ? 'OK' : 'FAIL'}`, svgOk);
+    pushEntry(spec.title, 'pro-compose.spl', s, `${sections.length} sections`);
   }
 
   return entries.map(scoreSong);
@@ -568,8 +558,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     '1. **REPL `mute` / `solo` bug (FIXED in `ui/repl-engine.js`):** `track.mute`, `track.solo`, `mute`, and `solo` previously dispatched booleans (`true`/`false`), which `S88Schema` rejected because `tracks[i].mute`/`solo` must be integers `0`/`1`.',
     '2. **REPL `chord` bug (FIXED in `ui/repl-engine.js`):** `chord C Am F G` previously wrote `{ bar, deg: 0, q: sym }`, which `S88Schema` rejected. Now wired directly to `S88Chords.fromText(restStr, s.key || 0)` with `beats: c.beats || 4`.',
     '3. **Composer `c.pad` driven-amp bug (FIXED in `ui/stellate.js`):** Metal/punk `RINGS` bars previously voiced triads instead of power chords (root + fifth) when `DRIVEN(gx.amp)`. Fixed across all seeds.',
-    '4. **Motif Builder (`pro-compose.spl` + `S88MotifBuilder`):** All 4 curated Song Arcs (`classic`, `call_resp`, `minimal`, `variations`) plus a custom canon arc composed clean multi-section arrangements with valid `renderMiniPreviewSvg` layer previews.',
-    '5. **Ergonomics note:** `S88Repl` shines for rapid single-pattern sketching (`=`, `euclid`, `chord`, `abc`, `harm`, `rev`). Multi-section arrangement editing is easiest in the Motif Builder (`pro-compose.spl`) or `Doc`/`Ops` workflows.',
+    '4. **`pro-compose.spl`:** All 4 curated Song Arcs (`classic`, `call_resp`, `minimal`, `variations`) plus a custom canon arc composed clean multi-section arrangements.',
+    '5. **Ergonomics note:** `S88Repl` shines for rapid single-pattern sketching (`=`, `euclid`, `chord`, `abc`, `harm`, `rev`). Multi-section arrangement editing is easiest in `pro-compose.spl` or `Doc`/`Ops` workflows.',
     '',
   ];
 

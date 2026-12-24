@@ -1,0 +1,52 @@
+{
+ "title": "The track menu",
+ "about": "Press the button with three dots in the drawer, or press the head of a track with the right button of the mouse.",
+ "address": "#song",
+ "do": [
+  "track:2",
+  "click:Menu for Bass"
+ ],
+ "in": ".pl-pop",
+ "controls": [
+  {
+   "name": "Change the sound…",
+   "range": "Button",
+   "about": "Opens the finder at Sounds, to put another sound on the track."
+  },
+  {
+   "name": "Rename…",
+   "range": "Button",
+   "about": "Changes the name of the track."
+  },
+  {
+   "name": "Change over the song…",
+   "range": "Button",
+   "about": "Chooses a control that moves over the song, and draws its line in a lane."
+  },
+  {
+   "name": "Microphone…",
+   "range": "Button",
+   "about": "Places a microphone in front of the sound."
+  },
+  {
+   "name": "Duplicate",
+   "range": "Button",
+   "about": "Puts in a copy of the track under it."
+  },
+  {
+   "name": "Move up",
+   "range": "Button",
+   "about": "Moves the track one place up."
+  },
+  {
+   "name": "Move down",
+   "range": "Button",
+   "about": "Moves the track one place down."
+  },
+  {
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the track out of the song."
+  }
+ ]
+}

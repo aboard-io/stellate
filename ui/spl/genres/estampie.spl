@@ -16,17 +16,17 @@ let genre = {
     plays: true, reverb: 32,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 30},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 30},
   chords: {
     sound: "Lute, synth", level: -3, dark: 1, pan: -13, chorus: 20, echo: 10, reverb: 47,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Dulcimer, sampled", player: "DULCIMER", phrases: "long", in_thirds: false,
+    sound: "Dulcimer, model", player: "DULCIMER", phrases: "long", in_thirds: false,
     sings: "CHORAL", level: 1, dark: 2, pan: -1, chorus: 0, echo: 15, reverb: 41, moves: none,
   },
   bassline: {style: "drone"},
   melody: {style: "estampie"},
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  drone: {sound: "Harmonium, sampled", plays: "drone", level: -13},
+  drone: {sound: "Harmonium, model", plays: "drone", level: -13},
 }

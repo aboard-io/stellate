@@ -17,7 +17,7 @@ let genre = {
     effect: {type: "crush", amount: 70, mix: 50},
   },
   bass: {
-    sound: "Upright bass, sampled", level: 2, reverb: 0,
+    sound: "Upright bass, model", level: 2, reverb: 0,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

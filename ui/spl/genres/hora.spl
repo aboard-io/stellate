@@ -15,7 +15,7 @@ let genre = {
   },
   bass: {level: 1, reverb: 20},
   chords: {
-    sound: "Accordion, sampled", player: "ACCORDION", level: 1, pan: -17, reverb: 37,
+    sound: "Accordion, model", player: "ACCORDION", level: 1, pan: -17, reverb: 37,
   },
   lead: {pan: 17, reverb: 40},
   comping: {style: "oompah"},
@@ -23,5 +23,5 @@ let genre = {
     style: "klezmer", notes: [6, 12], rests: 8, figures: [[1, -1, -1], [1, 1, -1]],
     phrases: {aabb: 3, abab: 2},
   },
-  counter: {sound: "Violin, sampled", plays: "thirds", level: 4},
+  counter: {sound: "Violin, model", plays: "thirds", level: 4},
 }

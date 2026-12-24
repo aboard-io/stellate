@@ -19,11 +19,11 @@ let genre = {
   },
   beat: {style: "soul"},
   bass: {
-    sound: "Finger bass, sampled", player: "ACID", slides: true, level: 0, reverb: 4,
+    sound: "Finger bass, model", player: "ACID", slides: true, level: 0, reverb: 4,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Gospel organ, sampled", player: "PAD", chorus: 40, echo: 0, reverb: 30,
+    sound: "Tonewheel organ, model", player: "PAD", chorus: 40, echo: 0, reverb: 30,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },

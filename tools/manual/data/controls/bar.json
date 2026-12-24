@@ -1,0 +1,78 @@
+{
+ "title": "The bar",
+ "about": "The bar stays at the top of the window at every zoom, and in every room.",
+ "address": "#song",
+ "in": ".bar",
+ "controls": [
+  {
+   "name": "The song's name",
+   "range": "Menu",
+   "about": "Opens the menu of the song: a new one, open, export and the rest.",
+   "on": "/^(River|Untitled.*)$/"
+  },
+  {
+   "name": "Everything",
+   "range": "Button",
+   "about": "Shows all of the song, or all of the map."
+  },
+  {
+   "name": "The names after it",
+   "range": "Button",
+   "about": "Name the places that you are inside. Each one goes there.",
+   "on": "Song"
+  },
+  {
+   "name": "Close",
+   "range": "Button",
+   "about": "Leaves the room that fills the window.",
+   "sometimes": true
+  },
+  {
+   "name": "Back to the start",
+   "range": "Button",
+   "about": "Moves the play line to the first bar."
+  },
+  {
+   "name": "Play",
+   "range": "ON, OFF",
+   "about": "Plays the song, and stops it. The key is Space."
+  },
+  {
+   "name": "Repeat this part",
+   "range": "ON, OFF",
+   "about": "Plays the chosen part again and again."
+  },
+  {
+   "name": "Tempo",
+   "range": "Menu",
+   "about": "Opens the tempo and the swing of the song. The button shows the tempo now.",
+   "on": "/ bpm$/"
+  },
+  {
+   "name": "Key and scale",
+   "range": "Menu",
+   "about": "Opens the key and the scale of the song. The button shows them now.",
+   "on": "/^[A-G][b#]? [a-z ]+$/"
+  },
+  {
+   "name": "Undo",
+   "range": "Button",
+   "about": "Takes back the last change."
+  },
+  {
+   "name": "Redo",
+   "range": "Button",
+   "about": "Makes the change again that you took back."
+  },
+  {
+   "name": "Library",
+   "range": "ON, OFF",
+   "about": "Opens the finder, which holds every sound, song, studio, lesson and page. The key is `/`."
+  },
+  {
+   "name": "View",
+   "range": "Song, Map",
+   "about": "Changes between the page of the song and the map."
+  }
+ ]
+}

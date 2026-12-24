@@ -25,11 +25,11 @@ let genre = {
   },
   beat: {style: "drummer"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", level: 2,
+    sound: "Finger bass, model", player: "UPRIGHT", level: 2,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES", level: 0, pan: -15, echo: 13, reverb: 27,
+    sound: "Tine piano, model", player: "TINES", level: 0, pan: -15, echo: 13, reverb: 27,
     effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: none,
   },

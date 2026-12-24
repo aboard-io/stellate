@@ -2,13 +2,13 @@
 
 <!-- guide -->
 
-A score in the Library is a piece of music written as a script. A script can also read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.
+A score in the Library is a song made from a printed piece. A script can read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.
 
 ## Purpose
 
 Use these methods to study a piece, or to make new music from an old one. The pieces in the Library are in the public domain, so you can change them and publish the result.
 
-To read a piece on staves, use [the score window](score.md). For the rules of writing a second voice, use [Counterpoint](counterpoint.md).
+To read a piece on staves, use [the Score room](score.md). For the rules of writing a second voice, use [Counterpoint](counterpoint.md).
 
 Table: The methods on this page
 
@@ -24,22 +24,18 @@ Table: The methods on this page
 
 To open a score from the Library:
 
-1. Click **LIBRARY** in the top bar.
-2. Click **Songs**.
-   Its groups appear under it.
-3. Click **Scores**.
-4. Type a word, such as `invention`, in the field **Search the library**.
-   The list shows the pieces with that word in the name.
-5. Click a piece.
-   The right side shows its notes, its tempo and its length.
-6. Click **HEAR** to listen to it.
-7. Click **EDIT SPL** to read the script.
+1. Click **Library** in the bar.
+2. Type a word, such as `invention`, in the field.
+   The pieces with that word appear under **Songs**.
+3. Click a piece.
+   It takes the place of the open song. **Undo** brings yours back.
+4. Press the play button.
 
-**OPEN SONG** loads the piece in place of the open song.
+Without a word in the field, **Songs** has groups such as **For voices**, **For keyboard** and **For strings**.
 
 ## In SPL
 
-The page starts with the subject of Bach's [Invention 8](#/source/repertoire/bach-invention-8). The first cell also defines `read`, which turns words into notes. In `c4@2`, the pitch is C4 and the length is 2 steps. The meter is 3/4, so a bar has 12 steps.
+The page starts with the subject of Bach's Invention 8 in F major. The first cell also defines `read`, which turns words into notes. In `c4@2`, the pitch is C4 and the length is 2 steps. The meter is 3/4, so a bar has 12 steps.
 
 ```spl staff
 use "songs"
@@ -186,7 +182,7 @@ The tune plays upright first. In the fifth bar, it starts upside down on the oth
 
 ### Giving the parts to other instruments
 
-[Old Hundredth](#/source/repertoire/old-hundredth) is a psalm tune from 1551. Here is its first line in four parts, with plain chords in the three lower ones. Only the instruments change.
+Old Hundredth is a psalm tune from 1551. Here is its first line in four parts, with plain chords in the three lower ones. Only the instruments change.
 
 ```spl
 let who = choice("who", "Played by", ["Organ", "Strings", "Bells and bass", "Square waves"], 1)
@@ -225,7 +221,7 @@ Listen to the inner parts. A sound that fades, such as a bell, leaves them empty
 
 ### Slowing the harmony
 
-The [Prelude in C](#/source/repertoire/bach-prelude-c) by Bach repeats one figure, and only the chord changes. It is a list of chords and one rule. Each chord has five notes, numbered from the lowest, and the figure plays them in the order 1 2 3 4 5 3 4 5.
+The Prelude in C by Bach repeats one figure, and only the chord changes. It is a list of chords and one rule. Each chord has five notes, numbered from the lowest, and the figure plays them in the order 1 2 3 4 5 3 4 5.
 
 ```spl
 let chords_ = ["c4,e4,g4,c5,e5", "c4,d4,a4,d5,f5", "b3,d4,g4,d5,f5", "c4,e4,g4,c5,e5", "c4,e4,a4,e5,a5", "c4,d4,f#4,a4,d5", "b3,d4,g4,d5,g5", "b3,c4,e4,g4,c5"]
@@ -284,7 +280,7 @@ Set 4 bars to a chord with held chords. The figure is gone, and the movement of 
 
 ### Finding what moves
 
-In the [Prelude in E minor](#/source/repertoire/chopin-prelude-4) by Chopin, the left hand sinks slowly under the tune. This cell finds which note of the chord moves at each change.
+In the Prelude in E minor by Chopin, the left hand sinks slowly under the tune. This cell finds which note of the chord moves at each change.
 
 ```spl
 let hand = ["g3,b3,e4", "f#3,a3,e4", "f#3,a3,d#4", "f3,a3,d#4", "f3,a3,d4", "f3,g#3,d4", "e3,g#3,d4", "e3,g3,d4", "e3,g3,c#4", "e3,g3,c4", "e3,f#3,c4"]
@@ -332,7 +328,7 @@ section.bars k=0 bars=bars_
 
 ### Repeating a phrase with growth
 
-[In the Hall of the Mountain King](#/source/repertoire/grieg-mountain-king) by Grieg has one phrase that returns many times. Each time it is faster and louder, and more instruments play. This cell does the same with four tracks.
+In the Hall of the Mountain King by Grieg has one phrase that returns many times. Each time it is faster and louder, and more instruments play. This cell does the same with four tracks.
 
 ```spl
 let times = slider("times", "Times through", 2, 8, 6)

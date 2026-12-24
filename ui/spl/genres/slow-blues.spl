@@ -27,7 +27,7 @@ let genre = {
     reverb: 0, grows: none,
   },
   lead: {
-    sound: "Tenor sax, sampled", player: "SAX", phrases: "vary", level: 1, pan: 10, echo: 20,
+    sound: "Tenor sax, model", player: "SAX", phrases: "vary", level: 1, pan: 10, echo: 20,
     reverb: 50, effect: {type: "warm", amount: 40, mix: 60},
   },
   bassline: {style: "twelve eight"},

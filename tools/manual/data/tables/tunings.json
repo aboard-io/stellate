@@ -38,6 +38,12 @@
   },
   "PELOG": {
    "about": "Puts the seven uneven steps of a Javanese gamelan on the white keys."
+  },
+  "31 EQUAL": {
+   "about": "Divides the octave into 31 equal steps, one step a key. Its thirds are close to pure, and an octave takes 31 keys."
+  },
+  "BOHLEN-PIERCE": {
+   "about": "Divides an octave and a fifth into 13 steps, one step a key. It has no octaves."
   }
  },
  "about": "Lists the tunings a song or a track can use: how high each key sounds.",

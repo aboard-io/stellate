@@ -935,7 +935,7 @@ mix.glue value=45
 ```
 
 ```result
-song.mix.glue: was 30, now 45
+song.mix.glue: was 0, now 45
 ```
 
 See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limiter), [Mixing](../mixing.md).
@@ -1265,7 +1265,7 @@ mix.tape value=35
 ```
 
 ```result
-song.mix.tape: was 20, now 35
+song.mix.tape: was 0, now 35
 ```
 
 See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).

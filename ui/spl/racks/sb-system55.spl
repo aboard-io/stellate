@@ -1,0 +1,40 @@
+# SYNTHBOOK II.5 — SYSTEM 55 (1964)
+# The patch everybody starts with: three oscillators into a mixer, the mixer pushing the ladder, one contour for the ladder and
+# the VCA. The 960's row is the page's own steps. The whole cabinet is racks/cabinet-55.spl.
+# @icon studioEast
+# @title System 55
+# @about Three oscillators, the ladder filter and a contour, stepped by the 960.
+use "east"
+
+track.select t=1
+let r = rack("SYSTEM 55")
+style(r, "cabinet")
+let o1 = oscillator(r, "921B OSC 1", 1)
+let o2 = oscillator(r, "921B OSC 2", 1)
+let o3 = oscillator(r, "921B OSC 3", 1)
+let mix = mixer4(r, "CP3 MIXER")
+let bus = attenuator(r, "CP3 OUTPUT")
+let vcf = ladder(r, "904A LOW PASS")
+let env = adsr(r, "911 ENVELOPE", 4, 380, 0.25)
+let vca = amp(r, "902 VCA")
+patch(o1.saw, mix.in1)
+patch(o2.pulse, mix.in2)
+patch(o3.saw, mix.in3)
+set("921bosc2.fine", "v", 0.008)
+set("921bosc3.fine", "v", -1)
+set("cp3mixer.g3", "amt", 0.55)
+set("cp3mixer.g4", "amt", 0)
+patch(mix.out, bus.input)
+set("cp3output.g", "amt", 1)
+patch(bus.out, vcf.input)
+patch(env.out, vcf.cv1)
+set("904alowpass.cut", "b", 4)
+set("904alowpass.a1", "b", 26)
+set("911envelope.r", "v", 160)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+play(r, 1500)
+patch.value key="gain" value=0.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 36, l: 2, v: 100}, {s: 4, n: 39, l: 2, v: 100}, {s: 8, n: 36, l: 2, v: 100}, {s: 10, n: 43, l: 2, v: 100}, {s: 14, n: 34, l: 2, v: 100}]

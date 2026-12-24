@@ -186,10 +186,10 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   }
   if (files[kind].includes(name) || (kind === 'libraries' && hostLibraries.includes(name))) fail('Another '+kind+' script is called '+name+'. Names are unique across subfolders.');
   if (!/^[a-z0-9][a-z0-9-]*\.spl$/.test(file)) fail('Use lowercase letters, digits and hyphens');
-  // The host's own libraries: the Studio's screens (ui-NAME) and the instrument banks. Scripts may use them, but they are
+  // The host's own libraries: the instrument banks. Scripts may use them, but they are
   // not offered in the editor (it holds 30000 characters), so they may be longer than it.
-  const hosted = kind === 'libraries' && (name.startsWith('ui-') || name.startsWith('gm-bank') || name === 'universal-gm');
-  // (a song is as long as its music: it is edited in the Studio's SYS, which holds any length)
+  const hosted = kind === 'libraries' && (name.startsWith('gm-bank') || name === 'universal-gm');
+  // (a song is as long as its music: the Script room holds any length)
   if (!hosted && kind !== 'songs' && source.length > 30000) fail('Script exceeds the editor limit of 30000 characters');
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
   // A library's modules for a rack's ADD MODULE menu: "# @module TITLE NUMBERS" over the def that makes one, its
@@ -443,12 +443,12 @@ for (const line of read(join(root, 'first.txt')).split(/\r?\n/)) {
 if (picks.length !== 12) errors.push('ui/spl/first.txt: choose twelve starting points');
 // These slots have no native fallback. Moving them would change saved cues.
 for (let i=0;i<372;i++) if (!wipeCode[i]) errors.push('Missing wipe '+i);
-// The guided tutorials, each read as the Studio reads it
-{ const filename=join(ui,'tutorial.js'); runInContext(read(filename),ctx,{filename}); }
+// The guided tutorials, each read as the page reads it
+{ const filename=join(ui,'tutorials/card.js'); runInContext(read(filename),ctx,{filename}); }
 for (const file of readdirSync(tutorialsDir).filter(f=>f.endsWith('.spl')).sort()) {
   const id=file.slice(0,-4), fail=message=>errors.push('ui/tutorials/'+file+': '+message);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) { fail('Use lowercase letters, digits and hyphens'); continue; }
-  try { const t=await ctx.window.S88Tutorial.read(read(join(tutorialsDir,file)));
+  try { const t=await ctx.window.S88TutorialCard.read(read(join(tutorialsDir,file)));
     tutorials.push({id,path:'tutorials/'+file,title:t.title,about:t.about,steps:t.steps.length,order:t.order??999});
   } catch (e) { fail(e.message); }
 }

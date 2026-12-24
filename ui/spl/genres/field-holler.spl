@@ -12,9 +12,9 @@ let genre = {
     slows: none, swells: none,
   },
   drums: {reverb: 10},
-  bass: {sound: "Low cello, sampled", player: "BASSES", line: [], reverb: 21},
+  bass: {sound: "Double bass, model", player: "BASSES", line: [], reverb: 21},
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN",
+    sound: "Tonewheel organ, model", player: "ORGAN",
     line: [],
     plays: "line", level: -1, pan: -3, reverb: 42,
   },

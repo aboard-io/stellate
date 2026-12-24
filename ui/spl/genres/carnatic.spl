@@ -18,6 +18,6 @@ let genre = {
     by: {unfold: 3, line: 1}, notes: [4, 13], rests: 30, phrases: {abcd: 2, "ab-c": 1},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 4},
-  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -10},
-  counter: {sound: "Violin, sampled", plays: "answers", level: -8},
+  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -10},
+  counter: {sound: "Violin, model", plays: "answers", level: -8},
 }

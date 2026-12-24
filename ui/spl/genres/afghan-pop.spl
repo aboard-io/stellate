@@ -16,9 +16,9 @@ let genre = {
     kit: "Hand drum kit, sampled", dark: 1, reverb: 16,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Harmonium, sampled", player: "HARMONIUM", level: -1, dark: 1, reverb: 10,
+    sound: "Harmonium, model", player: "HARMONIUM", level: -1, dark: 1, reverb: 10,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "MAQAM", level: -2,
@@ -31,6 +31,6 @@ let genre = {
     style: "film song", offbeat: 34, triplets: 14, range: [-2, 7], leaps: 14,
     figures: [[1, -1, -1], [-1, -1, 1]],
   },
-  counter: {sound: "Oud, sampled", plays: "answers", level: 4},
+  counter: {sound: "Oud, model", plays: "answers", level: 4},
   style: {sound: "world", mix: "PERSIAN"},
 }

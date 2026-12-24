@@ -36,6 +36,6 @@ let genre = {
     chorus: {higher: 2, new: 2},
   },
   texture: {sound: "String section, sampled", plays: "held", level: -14},
-  counter: {sound: "Oboe, sampled", plays: "counter", level: 8},
+  counter: {sound: "Oboe, model", plays: "counter", level: 8},
   style: {sound: "pop", mix: "INDIE POP"},
 }

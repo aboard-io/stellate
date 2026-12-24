@@ -22,7 +22,7 @@ let genre = {
     player: "UPRIGHT", level: 2, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "CLEAN GUITAR", amp: "clean", level: 2, dark: 1,
+    sound: "Electric guitar, model", player: "CLEAN GUITAR", amp: "clean", level: 2, dark: 1,
     pan: -13, reverb: 10, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
@@ -33,7 +33,7 @@ let genre = {
   bassline: {style: "highlife"},
   comping: {style: "soukous"},
   melody: {style: "mande"},
-  drone: {sound: "Upright bass, sampled", plays: "pulse", level: -14},
-  counter: {sound: "Kalimba, sampled", plays: "running", level: -19},
+  drone: {sound: "Upright bass, model", plays: "pulse", level: -14},
+  counter: {sound: "Kalimba, model", plays: "running", level: -19},
   style: {sound: "world", mix: "AFRO"},
 }

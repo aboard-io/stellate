@@ -14,13 +14,13 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled"},
   bass: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", level: -1, reverb: 25,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: -1, reverb: 25,
   },
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -8, reverb: 25,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -8, reverb: 25,
   },
   lead: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", phrases: "pairs",
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", phrases: "pairs",
     sings: "CROONER", level: -1, pan: 8, reverb: 25, grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "oompah"},

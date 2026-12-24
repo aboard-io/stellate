@@ -1,8 +1,14 @@
 # The surface
 
-`ui/surface.html` is everything on one plane: the song, the path its sound takes, the library of sounds, the studios and the
-manual. Nothing opens and nothing is hidden. There is only near and far, and what is near says more. It plays and changes the
-same song as the DAW page (`docs/DAW.md`), with the same engine and the same undo.
+`ui/index.html` is one plane to zoom, and there are two views of it. **Song | Map** in the bar goes between them (the commands
+`go.song` and `go.map`), and neither shows any of the other.
+
+- **The song's own page** (`#t3.filter`) has the song and the path its sound takes. An editor is under it, the library beside it,
+  and a room or a studio takes the window. It is what opens.
+- **The map** (`#map`, `#map/t3.filter`) has everything there is, and nothing over it: no panel, no dialog, no room. A thing's
+  controls are in it or under it. You learn where things are, and zoom.
+
+Both play and change the same song as the DAW page (`docs/DAW.md`), with the same engine and the same undo.
 
 ## The plane
 
@@ -12,7 +18,7 @@ The signal runs from left to right, one row for each sound:
 
 A row is laid out from what its sound has: a layer for each source it uses, a card for each effect, pads for a kit. The stages
 stand in columns, so the same thing is above and below itself. Over the notes are the parts, the chords, the transitions, the
-feel, the tempo and the video. Below are the sounds, the studios and the manual.
+feel, the tempo and the video.
 
 ## Near and far
 
@@ -25,7 +31,48 @@ feel, the tempo and the video. Below are the sounds, the studios and the manual.
 
 "Every setting" is read from the song's schema (`ui/os/doc/schema.js`), so a setting added there is here too. A setting that
 does nothing for the kind of source is left out. A region of notes near enough is the DAW page's note editor, with its tools (docs/DAW.md). A chapter is its title, then
-its headings, then all of its words in columns. A studio is a card with a button that runs it where it stands.
+its headings, then all of its words in columns. 
+
+## The map
+
+The song is laid out for the map: a sound's name is beside its notes, and its controls are under them, from how it plays to its
+level, then the instrument, its voices, and the rest of its settings. The shared effects and the master are to the right. Over the
+song stand the song itself (name, tempo, key, files) and what works on all of it: writing, chords, tuning, score, remix, decks,
+export, Perform.
+
+The library is to the left of the song, and the manual under it. (On a phone both are over the song.) They are at fixed places
+that depend on what there is and not on the song, so nothing moves when a song is opened.
+
+**Folders.** The library is folders in folders, each as large as what it holds asks for, and none a list of more than 14
+(`ui/surface-folders.js`). Sounds are by how they are made: modelled instruments first, then voices, analogue, FM, wavetable and on to
+recordings. Genres are by family, then tradition, then year. A folder far away is its icon and its name, as large as its
+ground takes. When what is in it is large enough to read, the name becomes a heading and the contents take the room. The song and
+the mix do the same.
+
+**One press opens a thing.** Nothing asks first.
+
+| Pressed | What happens |
+| --- | --- |
+| A folder | It fills the window |
+| A genre, a song | It is the song, and you are at it. Undo brings the last one back |
+| A sound, a kit, an effect | You are at it and hear it. All its controls are in it, on a copy of its own (`ui/surface-near.js`), until **Put it on Pad** |
+| A studio, a rack, a lesson, a script | It runs where it stands. One is alive at a time: the one looked at |
+| A command | It is done. One that wants a word has a place to write it |
+| A picture | It is in the video |
+
+**Find** lights what matches and fades the rest, and Return goes from one to the next.
+
+## The library beside the song
+
+On the song's own page, **Library** or `/` opens the finder: the shelves as a list, and a search over all of it. A sound or an
+effect plays on an engine of its own (`ui/audition.js`), so the song is not touched, and **Use on Pad** puts it on the chosen
+sound. A click on a genre or a song makes it the song; on a studio, a rack or a lesson, walks into it, and Escape comes out. The
+arrows only move and play. A chapter of the manual opens as a room, with its headings at the left. The search looks inside
+every chapter (`ui/chapter.js`), and so does **Find** on the map.
+
+`ui/browse.js` joins the lists the app already has, and has none of its own. `ui/finder.js` is the list, `ui/room.html` one room
+and `ui/room-host.js` what a room may ask of the page. The song, its commands and the engine are the page's, so what is made in a
+room is in the song.
 
 ## Like with like
 
@@ -54,23 +101,42 @@ The DAW page has the lines under each sound, and the waves too with **Rows, Wave
 | Move | Drag, two fingers, or the arrows from card to card |
 | Zoom | Pinch, the mouse wheel, + and − |
 | Walk up to something | Click it, or choose it and press F |
-| Go back out | Escape: the card, its district, the song, everything |
+| Go back out | Escape: the card, its district or folder, the song, everything |
 | See everything | 0 |
-| Find anything by name | / |
+| Find | / |
 
-So that nobody is lost: the names of the rows and stages stay at the edges, the small map shows where you are, the words at the
-bottom left say what you are looking at, and the address keeps the place (`surface.html#t3.filter`).
+So that nobody is lost: the small map shows where you are, the path in the bar says what you are looking at, and the address
+keeps the place. On the song's own page the names of the rows and stages stay at the edges.
 
 ## The files
 
 - `ui/surface-map.js`: what there is and where. `build()` returns `items` ({id, kind, x, y, w, h, main, all, sig}) and `dist`.
+- `ui/surface-land.js`: what the map has besides the song: the sounds' heads, the places over the song, the library and the manual.
+- `ui/surface-folders.js`: the library as folders, and their places. It draws nothing.
+- `ui/surface-near.js`: the panel of a sound or an effect in the library.
 - `ui/surface.js`: the eye, the levels, drawing and hands. Far things are drawn on a canvas; near ones are elements.
 - `ui/daw.js` lends its helpers by `S88Daw.lend(repaint)`; `ui/daw-rows.js` draws the rows over the song on both pages.
 - `ui/kit/controls.js`: the controls (`docs/DAW.md`, "Controls").
-- `tests/browser/surface.mjs`: the test.
+- `tests/browser/surface.mjs` (the song's own page), `tests/browser/surface-map.mjs` (the map) and `tests/surface-folders.test.mjs`: the tests.
 
 ## Not here
 
-What is drawn by hand rather than set (points of a drawn envelope, a cube's path, the cables of a rack),
-waves on a drum pad, and recording. The Studio has these. The idea of living things on one canvas, with F to walk up to one, is from
+What is drawn by hand rather than set (points of a drawn envelope, a cube's path) and waves on a drum pad. [MOVE.md](MOVE.md) has
+the rest. The idea of living things on one canvas, with F to walk up to one, is from
 [Tapestries](https://blog.archive.org/2026/10/29/weaving-tapestries/) at the Internet Archive.
+
+## To add a part
+
+Three places, from small to large. Use the smallest that holds it.
+
+1. **A module in the drawer.** `S88Daw.plug('mix', g => [module, …])` from a file in the list in `ui/index.html`. The tabs are
+   `sound`, `effects`, `chords`, `mix`, `moves` (Perform) and `video`; the fields of a module are above `lay` in `ui/daw-grid.js`. Settings a
+   person needs less go in its `more`, which opens it sideways.
+2. **A room**, for an editor that wants the window: a line in `LIST` in `ui/rooms.js`, and a file that fills in
+   `S88Rooms.made[KEY]`. `g.enter('room:KEY')` opens it, Escape closes it, and its address is `#room:KEY/in`. `ui/room-remix.js` is
+   the smallest. A room for the whole song has its place on the map by a line in `TOOLS` in `ui/surface-land.js`. A room works on the chosen sound (`g.U.t`) and part (`g.U.k`), and is painted again after each change.
+3. **A district or a card** on the plane: `ui/surface-map.js`, or `ui/surface-land.js` for the map alone.
+
+`g` is the page's helpers (`helpers()` in `ui/daw.js`): `act(command, args, merge)` for a change by its command, `edit(ops, label,
+merge)` where there is none, `K(label, path, options)` for a knob on any setting, `D.lay(body, modules)` for the module grid
+anywhere, `say`, `ask`, `nice`, `color`, `enter`, `browse`. Controls are `S88Plain` and `S88Controls` and nothing else.

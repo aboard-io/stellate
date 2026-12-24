@@ -79,5 +79,19 @@ function findEngineParamIdx(track, paramId) {
   return -1;
 }
 
-root.S88Automation = { params: AUTO_PARAMS, clean: cleanAutoPoints, eval: evalAutoLane, engineParam: findEngineParamIdx };
+/** where a lane goes in the song S: { path } in it, or { index } in S88.PARAMS, with its range and how finely it steps; null when what it moved is gone. A knob
+ * of an instrument (host:) is the instrument's own, ui/os/core/hosts.js @param {any} s @param {any} lane */
+function goes(s, lane) {
+  const g = lane && lane.target; if (!g || String(g.param).startsWith('host:')) return null;
+  const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 3), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
+  if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : ['mix', pid] };
+  if (mod === 'bus') return s.groups && s.groups[k] ? { ...out, path: ['groups', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;
+  if (mod === 'send') return s.fx && s.fx[k] ? { ...out, path: ['fx', k, pid === 'send_feed' ? 'feed' : 'ret'] } : null;
+  if (!tr) return null;
+  if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };
+  if (tr.mode !== 3 && def.opPath) return { ...out, path: ['tracks', t, 'patch', ...def.opPath] };
+  const index = findEngineParamIdx(t, pid); return index < 0 ? null : { ...out, index };
+}
+
+root.S88Automation = { goes, params: AUTO_PARAMS, clean: cleanAutoPoints, eval: evalAutoLane, engineParam: findEngineParamIdx };
 })(window);

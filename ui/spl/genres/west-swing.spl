@@ -23,13 +23,13 @@ let genre = {
   beat: {style: "brushes"},
   bass: {level: 2, reverb: 2},
   chords: {
-    sound: "Steel guitar, sampled", player: "STEEL GUITAR", level: 0, reverb: 25, grows: none,
+    sound: "Steel guitar, model", player: "STEEL GUITAR", level: 0, reverb: 25, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 14, reverb: 27,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
   melody: {by: {song: 3, riff: 2}, triplets: 12, rests: 18, leaps: 38},
-  counter: {sound: "Fiddle, sampled", plays: "thirds", level: -17},
-  voice: {sound: "Trumpet, sampled", plays: "answers", level: -23},
+  counter: {sound: "Violin, model", plays: "thirds", level: -17},
+  voice: {sound: "Trumpet, model", plays: "answers", level: -23},
 }

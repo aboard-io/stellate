@@ -18,7 +18,7 @@ let genre = {
   },
   bass: {player: "UPRIGHT BASS", level: 0, reverb: 4},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", dark: 1, pan: 12,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", dark: 1, pan: 12,
     reverb: 9, effect: none, moves: none,
   },
   lead: {
@@ -32,6 +32,6 @@ let genre = {
     shape: {falls: 3, arch: 2}, leaps: 30, chorus: {higher: 3, new: 1},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 1},
-  counter: {sound: "Pan flute, sampled", plays: "thirds", level: -6},
+  counter: {sound: "Pan pipes, model", plays: "thirds", level: -6},
   style: {glue: 4},
 }

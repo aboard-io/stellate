@@ -1,7 +1,0 @@
-{
-  "pictures-effect": {
-    "address": "#/track/2?rows=2.sound", "do": ["wait:1200"],
-    "part": [218, 503, 252, 268], "pad": 0,
-    "marks": [[246, 592], [322, 622], [344, 748]]
-  }
-}

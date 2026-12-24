@@ -1,1356 +1,1485 @@
-# Controls of the Studio
+# Controls
 
 <!-- reference -->
 
-Lists the controls of the Studio, window by window, with what each one does.
+Every control of the window, screen by screen, with its range and what it does.
 
-A control that repeats for each bar, track, pad or genre stands here once. An icon without a word is listed by the text that shows when the pointer rests on it.
+The lists follow the window from the top: the bar, the tracks, the drawer with its tabs, the finder, and then the rooms. A name such as *The track's name* stands for a button that has a name of your own on it. In the program, stay on a control with the pointer to read what it does.
 
-Drag a slider to change it. Shift makes the drag finer and a double click brings back the first value. Press F1 over a control to read about it.
+## The bar
 
-## The top bar
+The bar stays at the top of the window at every zoom, and in every room.
 
-The bar stays on the screen in every window of the timeline.
+Open it at `#song`.
 
-Open it at [`#/`](#/).
-
-Table: Controls: the top bar
+Table: The bar
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Return to start** | Button | Moves the song to its first bar. |
-| **PLAY** | Button | Starts the song. While it plays the button says "STOP". |
-| **Undo** | Button | Takes back the last change to the song. |
-| **Redo** | Button | Makes the change again after you take it back. |
-| **LOOP** | Button | Ends the loop. The button is there only while a bar or a section repeats, and it shows which one. |
-| **BPM** | 20 to 300 beats per minute | Sets the tempo of the song. |
-| **4/4** | Button | Opens a menu of meters. Its last lines open the meter window and make the patterns of the section one bar long. |
-| **OUT** | 0 to 100 % | Sets the level of the whole song. It is the same value as OUTPUT in the final mix. |
-| **Master L and Master R** | Meters | Show how loud the left and the right side of the song are. |
-| **D DORIAN** | Button | Opens a menu with the key, the scale and the tuning of the song. It also moves the song up or down a fifth. |
-| **SONG** | Button | Opens a menu to open, save and export songs, to compose from a genre or a motif, and to perform. |
-| **TRACK** | Button | Adds a melodic track, a voice, a drum track or a track for recordings. A song has room for 16. |
-| **OVERVIEW** | Button | Shows the whole song on one screen, or goes back to the timeline. |
-| **STAFF** | Button | Draws the notes of the tracks on staves in place of the bars of the grid. |
-| **SCORE** | Button | Opens or closes the score. |
-| **LIBRARY** | Button | Opens or closes the library. |
-| **Show the keyboard** | Button | Opens a piano at the foot of the screen, which plays the selected track. |
-| **Change the look** | Button | Opens the window with the colours, the line weight and the size of the controls. |
-| **Processor load** | Button | Opens a window that shows how much of the processor each part of the sound takes. |
-| **?** | Button | Waits for a press on a control and then shows what the control does. |
-| **MORE** | Button | Holds the buttons of the right side on a narrow screen. |
+| **The song's name** | Menu | Opens the menu of the song: a new one, open, export and the rest. |
+| **Everything** | Button | Shows all of the song, or all of the map. |
+| **The names after it** | Button | Name the places that you are inside. Each one goes there. |
+| **Close** | Button | Leaves the room that fills the window. |
+| **Back to the start** | Button | Moves the play line to the first bar. |
+| **Play** | ON, OFF | Plays the song, and stops it. The key is Space. |
+| **Repeat this part** | ON, OFF | Plays the chosen part again and again. |
+| **Tempo** | Menu | Opens the tempo and the swing of the song. The button shows the tempo now. |
+| **Key and scale** | Menu | Opens the key and the scale of the song. The button shows them now. |
+| **Undo** | Button | Takes back the last change. |
+| **Redo** | Button | Makes the change again that you took back. |
+| **Library** | ON, OFF | Opens the finder, which holds every sound, song, studio, lesson and page. The key is `/`. |
+| **View** | Song, Map | Changes between the page of the song and the map. |
 
-## The rows of the timeline
+## The song menu
 
-Each row has a heading at the left and its content, bar by bar, at the right.
+Press the name of the song in the bar to open this menu.
 
-Open it at [`#/`](#/).
+Open it at `#song`.
 
-Table: Controls: the rows of the timeline
+Table: The song menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Zoom row to fill screen** | Button | Shows one row alone on the whole screen. |
-| **Previous row** | Button | Goes to the row above, while one row fills the screen. |
-| **NEXT** | Button | Goes to the row below, while one row fills the screen. |
-| **EXIT ZOOM** | Button | Shows all the rows again. |
-| **TEMPO** | Button | Shows or hides the row with the tempo curve. |
-| **CLEAR** | Button | Removes every point of the tempo curve and the swell. |
-| **SWELL** | -50 to 50 % | Bends the tempo inside each bar. Above 0 the bar hurries first, and below 0 it holds first. |
-| **All tracks: Arrange** | Button | Shows every track as its patterns. |
-| **All tracks: Ops / Transforms** | Button | Shows every track with its transform lanes. |
-| **All tracks: Automation Lanes** | Button | Shows every track with its automation lanes. |
-| **All tracks: Sound & Mix** | Button | Shows every track with its sound and its part of the mix. |
-| **Waveform tile** | Button | Is one LFO. Drag it onto a slider, a knob or the cube to make that value move, or click it to change its shape and speed. |
-| **Bar number** | Button | Moves the song to that bar. A double click repeats the bar, and another ends the loop. |
-| **Add section** | Button | Adds a section after the selected one. The button after the last section does the same. |
-| **Section** | Button | Repeats the section after a double click. Drag its right edge to change its length. |
-| **-** | Button | Makes the section one bar shorter, or 4 with Shift. |
-| **+** | Button | Makes the section one bar longer, or 4 with Shift. |
-| **DUP** | Button | Puts a copy of the section after it. |
-| **Remove scene** | Button | Removes the section from the song, with no question first. |
-| **Chord** | Button | Opens the chord editor at that chord. The block shows the chord and its length in beats. |
-| **+ Trans** | Button | Chooses what happens at the end of the section and for how long. |
-| **Apply** | Button | Changes the song to follow the six curves. |
-| **Shape of the curves** | Button | Opens a menu with ready shapes, with applying as you draw, and with starting again. |
-| **ENERGY** | Button | Chooses which of the six curves you draw. The others are COMPLEXITY, TENSION, GROOVE, SPACE and WARMTH. |
+| **New song** | Button | Opens an empty song in place of this one. |
+| **Write a new song…** | Button | Opens the Compose room, where you start from a genre or from an idea of your own. |
+| **Open…** | Button | Opens the finder at Songs, with yours first. |
+| **Open a file…** | Button | Opens a file from your computer. [Files](../files.md) lists the kinds. |
+| **Keep a copy** | Button | Keeps the song in this browser, under its name. |
+| **Rename…** | Button | Changes the name of the song. |
+| **Export…** | Button | Opens the Export room, for sound, notes and video. |
+| **Save as a disk** | Button | Saves a picture of a disk with the whole song inside it. |
+| **Copy a link** | Button | Copies a link that holds the whole song. |
 
-## The genre qualities
+## The tempo menu
 
-Six curves over the bars of the song change its notes, its sounds and its swing.
+Press the tempo in the bar to open this menu. The change goes to the whole song.
 
-Open it at [`#/`](#/).
+Open it at `#song`.
 
-Table: Controls: the genre qualities
+Table: The tempo menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **ENERGY** | Button | Selects the curve that raises the velocities and opens the filters. |
-| **COMPLEXITY** | Button | Selects the curve that adds notes, ornaments and soft hits. |
-| **TENSION** | Button | Selects the curve that adds sevenths and ninths and more resonance. |
-| **GROOVE** | Button | Selects the curve that changes the swing and the small shifts in time. |
-| **SPACE** | Button | Selects the curve that shortens or lengthens the notes and changes how much goes to the effects. |
-| **WARMTH** | Button | Selects the curve that moves the sound between drive and a clear top. |
-| **Apply** | Button | Changes the song by all six curves. One undo takes it back. |
-| **Curves menu** | Button | Holds another shape for the curves, a switch to apply them while you draw, and a new start. The tip has the name of the shape in use. |
+| **Tempo** | 50 to 200 bpm | Sets the speed of the song. |
+| **Swing** | 50 to 75 percent | Moves every second sixteenth later. At 50 the notes are straight. |
 
-## A track heading
+## The key and scale menu
 
-Every track has the same heading. The four small buttons choose what the row of this track shows.
+Press the key in the bar to open this menu. Notes that you write snap to this scale, and the chords follow it.
 
-Open it at [`#/`](#/).
+Open it at `#song`.
 
-Table: Controls: a track heading
+Table: The key and scale menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Name** | Button | Shows the name of the track. Type a new one in it. |
-| **M** | Button | Silences the track. |
-| **S** | Button | Plays only this track and the others that have it on. |
-| **Track actions** | Button | Opens a menu to play a note, open the sound or the editor, set a tuning, rename, copy or remove the track. |
-| **VOL** | 0 to 100 | Sets the level of the track. |
-| **Arrange** | Button | Shows the patterns of the track. |
-| **Ops / Transforms** | Button | Shows the transform lanes of the track under it. |
-| **Automation Lanes** | Button | Shows the automation lanes of the track under it. |
-| **Sound & Mix** | Button | Shows the sound of the track and its part of the mix under it. |
-| **Pattern** | Button | Opens the pattern in the note editor. An empty place gives you a new pattern. |
+| **Key** | C to B | Sets the key note of the song. |
+| **Scale** | 16 choices | Sets the scale of the song. [Scales](ref-scales.md) lists them. |
 
-## The sound of a melodic track
+## The part menu
 
-The controls follow the sound from its source to the filter and the envelopes. The parts of the mix come after them.
+Press the name of a part over the tracks to choose the part, and press it again to open this menu.
 
-Open it at [`#/track/2?rows=2.sound`](#/track/2?rows=2.sound).
+Open it at `#song`.
 
-Table: Controls: the sound of a melodic track
+Table: The part menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **NEURON** | Button | Makes the track NEURON, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **CUBE** | Button | Makes the track CUBE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **SAMPLE** | Button | Makes the track SAMPLE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **AUDIO** | Button | Makes the track AUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **STUDIO** | Button | Makes the track STUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **VOICE** | Button | Makes the track VOICE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **Sound** | Button | Opens the list of sounds of the lit kind. The button shows the sound in use. |
-| **PLAY** | Button | Plays middle C with the sound. |
-| **MONO** | Button | Switches between one note at a time and chords. The button says "MONO" or "POLY". |
-| **Wave set** | Button | Chooses the set of waves that the operator reads. |
-| **X** | Button | Lets the first LFO move the place in the direction X. It goes on, then on in reverse, then off. |
-| **Y** | Button | Lets the second LFO move the place in the direction Y. It goes on, then on in reverse, then off. |
-| **Z** | Button | Lets the third LFO move the place in the direction Z. It goes on, then on in reverse, then off. |
-| **3D** | Button | Lets the three LFOs move the place together, or stops them all. |
-| **Cube** | Button | Shows the waves as a solid. Drag in it to go from one wave to another, with Shift for Y. A double click goes to the middle. |
-| **Filter** | Button | Chooses the filter, or turns it off. |
-| **CUT** | 0 to 127 | Sets the frequency at which the filter works. |
-| **RES** | 0 to 127 | Sets how strongly the filter raises the sound around the cutoff. |
-| **DRIVE** | 0 to 100 % | Distorts the sound in the filter. |
-| **GRIT** | 0 to 100 % | Adds roughness to the sound. |
-| **ADSR** | Button | Uses an envelope of four values: attack, decay, sustain and release. Drag the points of the drawing. |
-| **MSEG** | Button | Uses an envelope with as many points as you place. |
-| **PLK** | Button | Loads the curve of a plucked string: fast up, then down. |
-| **SWL** | Button | Loads a curve that rises slowly. |
-| **+PT** | Button | Adds a point to the curve. |
-| **AMT** | -127 to 127 | Sets how far the filter envelope moves the cutoff. Below 0 it moves it down. |
-| **KEY** | 0 to 100 % | Sets how far the cutoff follows the pitch of the note. |
-| **REVERSE** | Button | Plays the sample from its end. It is there only for a sound made from a sample. |
-| **START** | 0 to 99 % | Sets the place in the sample where the sound begins. |
-| **BROWSE 90S / ARCHIVE** | Button | Opens the list of samples. |
+| **Length** | 1, 2, 4, 8 or 16 bars | Sets how long the part is. |
+| **Rename…** | Button | Changes the name of the part. |
+| **Repeat it** | Button | Puts the same part in again after this one. A change to one changes both. |
+| **Copy to vary** | Button | Puts in a copy after this one that you can change alone. |
+| **Move earlier** | Button | Moves the part one place towards the start. |
+| **Move later** | Button | Moves the part one place towards the end. |
+| **Chords…** | Button | Opens the chords of the part in the drawer. |
+| **Remove** | Button | Takes the part out of the song. |
 
-## The four models of a NEURON sound
+## The head of a track
 
-These controls take the place of the cube when the track has a NEURON sound of mixed voices.
+The head stands at the left of each track. The song's own names stand on the buttons.
 
-Table: Controls: the four models of a neuron sound
+Open it at `#song`.
+
+Table: The head of a track
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **A, B, C and D** | Button | Selects one of the four voices of the sound, and turns it on if it is off. |
-| **Turn off voice** | Button | Turns off the selected voice. |
-| **A:** | Button | Chooses the first model of the voice. |
-| **B:** | Button | Chooses the second model, which MORPH moves to. |
-| **Model** | Button | Chooses a ready setting of the first model. |
-| **MORPH** | 0 to 127 | Moves the sound from the first model to the second. |
-| **MATTER** | 0 to 127 | Changes the material that the model behaves like. |
-| **DRIVE** | 0 to 127 | Sets how hard the model is driven. |
-| **UNI** | 0 to 100 | Sets how much the doubled copies of the voice spread. |
-| **STRIKE** | 0 to 100 | Sets the strength of the attack. |
-| **BRIGHT** | 0 to 100 | Sets how much of the high part of the sound is heard. |
-| **SPACE** | 0 to 100 | Sets how much room there is around the voice. |
-| **TUNE** | -24 to 24 semitones | Moves the pitch of the voice. |
-| **XY** | Button | Mixes the four voices by the place of a point in a square. |
-| **Orbit** | Button | Moves the point by itself along one of three paths, or keeps it still. |
-| **Square** | Button | Is the square with a voice at each corner. The nearer the point, the louder the voice. |
-| **CLR** | Button | Removes every link by which one voice changes another. |
+| **The track's name** | ON, OFF | Chooses the track, and shows it in the drawer. |
+| **Solo** | ON, OFF | Plays this track and no other. The button is there on the chosen track, and under the pointer. |
+| **Mute** | ON, OFF | Silences the track. |
+| **Level** | 0 to 100 | Sets how loud the track is in the mix. |
 
-## The sound of a drum track
+## The track menu
 
-The first part holds the controls of the selected pad. Under it is a strip for each pad with its own insert, EQ and sends.
+Press the button with three dots in the drawer, or press the head of a track with the right button of the mouse.
 
-Open it at [`#/track/1?rows=1.sound`](#/track/1?rows=1.sound).
+Open it at `#song`.
 
-Table: Controls: the sound of a drum track
+Table: The track menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **NEURON** | Button | Makes the drum track NEURON, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **SAMPLE** | Button | Makes the drum track SAMPLE, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **AUDIO** | Button | Makes the drum track AUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay. |
-| **Kit** | Button | Chooses the sounds of all the pads. |
-| **HIT PAD** | Button | Plays the selected pad. |
-| **MAKE IT WITH** | Button | Replaces the pad with a recorded drum or a NEURON model. |
-| **Pad name** | Button | Selects the pad and plays it. |
-| **TUNE** | -24 to 24 semitones | Moves the pitch of the pad. |
-| **DECAY** | 10 to 4000 ms | Sets how long the pad rings. |
-| **CUT** | 0 to 127 | Sets the cutoff of the filter of the pad. |
-| **RES** | 0 to 127 | Sets the resonance of the filter of the pad. |
-| **DRV** | 0 to 100 % | Distorts the pad. |
-| **LVL** | 0 to 100 % | Sets the level of the sound before its filter and its insert. |
-| **GAIN** | 0 to 100 % | Is the same value as LVL, on the strip of the pad. |
-| **AMT** | -127 to 127 | Sets how far the filter envelope of the pad moves its cutoff. |
-| **KEY** | 0 to 100 % | Sets how far the cutoff of the pad follows its pitch. |
-| **ADSR** | Button | Uses an envelope of four values for the filter of the pad. |
-| **MSEG** | Button | Uses an envelope with as many points as you place for the filter of the pad. |
-| **Play the pad** | Button | Plays the pad of this strip. |
-| **M** | Button | Silences the pad. |
-| **S** | Button | Plays only this pad and the others that have it on. |
-| **Filter** | Button | Chooses the filter of the pad. |
-| **INSERT** | Button | Puts an effect on this pad only. |
-| **LEVEL** | 0 to 127 | Sets how loud the pad is in the kit. VOL on the strip is the same value. |
-| **PAN** | Left 100 to right 100 | Places the pad between the left and the right side. |
-| **EQ ON** | Button | Turns the EQ of the pad on or off. |
-| **FLAT** | Button | Sets the EQ of the pad back to no change. |
+| **Change the sound…** | Button | Opens the finder at Sounds, to put another sound on the track. |
+| **Rename…** | Button | Changes the name of the track. |
+| **Change over the song…** | Button | Chooses a control that moves over the song, and draws its line in a lane. |
+| **Microphone…** | Button | Places a microphone in front of the sound. |
+| **Duplicate** | Button | Puts in a copy of the track under it. |
+| **Move up** | Button | Moves the track one place up. |
+| **Move down** | Button | Moves the track one place down. |
+| **Remove** | Button | Takes the track out of the song. |
 
-## The sound of a voice track
+## The drawer
 
-A voice track sings its words on its notes.
+The drawer stands at the foot of the window. It shows one tab at a time, for the chosen track or for the whole song.
 
-Open it at [`#/track/7?rows=7.sound`](#/track/7?rows=7.sound).
+Open it at [`#t1.sound`](#t1.sound).
 
-Table: Controls: the sound of a voice track
+Table: The drawer
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SING** | Button | Sings the words of the track once. HEAR does the same. |
-| **VOX-ML** | Button | Sings with the neural voice. |
-| **SUNG** | Button | Sings with the voice made from measurements of singers. |
-| **KLATT** | Button | Sings with a voice made of formants, the peaks that make one vowel differ from another. |
-| **TUBE** | Button | Sings with a model of the mouth and the throat as a tube. |
-| **FOF** | Button | Sings with a voice made of short grains, one row for each formant. |
-| **CUBE** | Button | Sings vowels from a cube of waves. |
-| **Singer** | Button | Chooses the voice, such as "TENOR" or "SOPRANO". |
-| **1V** | Button | Sets the number of singers, from 1 to 4. |
-| **SNG** | Button | Switches between singing and speaking. The button says "SNG" or "SPK". |
-| **SYNC** | Button | Shares the words out over the notes of the track, one syllable for each. |
-| **LAB** | Button | Opens a listening test of the voices with a few phrases. |
-| **Lyrics** | Text | Holds the words. Return sings them, and Shift-Return starts a new line. |
+| **This sound** | Sound, Notes, Effects | Chooses what of the chosen track the drawer shows. |
+| **Menu** | Menu | Opens the menu of the track. |
+| **Whole song** | Chords, Mix, Perform, Video | Chooses what of the whole song the drawer shows. |
+| **Close the editor** | Button | Folds the drawer away. Press the button again to open it. |
 
-## The mix part of a track
+## Sound
 
-The controls stand in the order of the sound: inserts, EQ, pan and width, sends, output.
+This tab shapes the sound of the chosen track. Each box holds the few controls that matter most, and More opens the rest beside them.
 
-Open it at [`#/track/2?rows=2.sound`](#/track/2?rows=2.sound).
+Open it at `#song`.
 
-Table: Controls: the mix part of a track
+Table: Sound. The whole sound
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **INSERT 1** | Button | Puts an effect in the empty place. The menu shows the kinds of effect. |
-| **Effect name** | Button | Puts another effect in the same place. |
-| **Bypass** | Button | Lets the sound pass the effect unchanged. The light is on while the effect works. |
-| **Mode** | Button | Shows the mode of the effect, and goes to the next one. Only some effects have modes. |
-| **Picture** | Button | Shows what the effect does. Drag the square to change the two settings that its name gives. |
-| **Remove** | Button | Takes the effect out. |
-| **MIX** | 0 to 100 % | Sets how much of the changed sound you hear. At 0 you hear only the sound before the effect. |
-| **Effect controls** | By effect | Are listed with each effect in [Inserts](ref-inserts.md). |
-| **EQ ON** | Button | Turns the EQ of the track on or off. |
-| **FLAT** | Button | Sets the EQ of the track back to no change. |
-| **EQ curve** | -15 to 15 dB | Shows what the EQ does over the frequencies. Drag its points. |
-| **Track meter** | Meter | Shows how loud the track is. |
-| **PAN** | Left 100 to right 100 | Places the track between the left and the right side. |
-| **WIDTH** | 0 to 200 % | Sets how wide the track is. 0 is mono and 100 leaves it as it is. |
-| **ST** | Button | Makes the track mono, or brings back its width. The button says "MONO" while the track is mono. |
-| **Phase** | Button | Turns the wave of the track upside down. |
-| **OUT MST** | Button | Sends the track to the master or to a bus. |
-| **Sends** | 0 to 100 | Set how much of the track goes to each of the three send effects. Each slider has the name of its effect. |
+| **The instrument's name** | Button | Opens the face of the instrument. |
+| **Shape it** | Button | Opens the NEURON room with this sound, where you see its voices and what moves them. |
+| **Keep it** | Button | Keeps the sound in the library as your own. |
+| **Tuning** | 15 choices | Sets the tuning of this track. [Tuning tables](ref-tunings.md) lists the choices. |
+| **All tunings** | Button | Opens the Tuning room. |
 
-## The automation lanes
-
-A lane changes one value over the bars of the song. Drag its points to shape it.
-
-Open it at [`#/?view=lanes`](#/?view=lanes).
-
-Table: Controls: the automation lanes
+Table: Sound. A voice
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **LANE** | Button | Adds a lane for a value you choose from a list. |
-| **CUTOFF** | Button | Adds a lane for the cutoff of the filter. |
-| **LEVEL** | Button | Adds a lane for the level of the track. |
-| **PAN** | Button | Adds a lane for the place between left and right. |
-| **ON** | Button | Turns the lane off and on, and keeps its points. |
-| **RISE** | Button | Draws a line that goes up over the first 8 bars. |
-| **FALL** | Button | Draws a line that goes down over the first 8 bars. |
-| **WAVE** | Button | Draws a line that goes up and down over the first 8 bars. |
-| **Remove lane** | Button | Removes the lane and its points. |
+| **More** | Button | Opens the rest of the controls of a box, and Less closes them. |
+| **Place** | X and Y | Chooses the place in the set of waves. Drag the point. |
+| **Level** | 0 to 100 | Sets the level of this voice, before the filter. |
+| **Fine tune** | -100 to 100 cents | Tunes this voice a little higher or lower. |
+| **Touch** | 0 to 100 | Sets how much louder a hard note is. |
 
-## The transform lanes
-
-A transform lane changes the notes of a pattern, bar by bar. Drag in it to paint a value, and double-click to reset one.
-
-Open it at [`#/?view=ops`](#/?view=ops).
-
-Table: Controls: the transform lanes
+Table: Sound. A voice, More: its layer
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **LANE** | Button | Adds a lane from the list of all transforms. |
-| **STEP** | Button | Adds a lane that moves the notes by steps of the scale. |
-| **OCTAVE** | Button | Adds a lane that moves the notes by octaves. |
-| **DENSITY** | Button | Adds a lane that adds notes or takes some away. |
-| **TIME SPEED** | Button | Adds a lane that plays the notes faster or slower. |
-| **SLICE** | Button | Adds a lane that cuts each hit into as many as 8 shorter ones. It is there on a drum track. |
-| **VELOCITY** | Button | Adds a lane that makes the hits louder or softer. It is there on a drum track. |
-| **SWING** | Button | Adds a lane that delays every other step. It is there on a drum track. |
-| **Lane type** | Button | Changes the lane to another transform. |
-| **Lane grid** | Button | Sets the size of one value in the lane: a bar, a half or a quarter of one. |
-| **Lane repeat** | Button | Repeats the first 1, 2 or 4 bars of the lane, or uses the whole of it. |
-| **Remove transform lane** | Button | Removes the lane, so its change ends. |
-| **FIT** | Button | Moves the notes on strong beats to the notes of the chord. |
-| **RND** | Button | Applies one of the ready sets of transforms, chosen by chance. |
-| **Reset** | Button | Sets every lane back to no change. |
-| **DEGREE** | Button | Moves the notes by steps of the scale, with the chords of the section. |
-| **CHORD, ROOT and SCALE** | Button | Leave the way the track follows the chords as it is. |
-| **OFF** | Button | Leaves the notes as written when the chord changes. |
+| **Kind** | 27 choices | Changes what makes the sound: a recording, a set of waves, FM, a string, a singer and the rest. [Operators](ref-operators.md) lists them. |
+| **Place** | -100 to 100 | Puts this voice to the left or to the right. |
+| **Pitch ratio** | 20 choices | Multiplies the pitch of the voice, from a quarter to 16 times. |
+| **One pitch** | ON, OFF | Plays at one pitch, whatever the key. |
+| **Pitch in Hz** | 0 to 30000 Hz | Sets that pitch. The knob is there with One pitch on. |
+| **Follow keys** | 0 to 100 | Sets how much the pitch of a recording follows the key. |
+| **Bend** | -100 to 100 | Bends the shape of the wave. |
+| **Pitch bends** | 0 to 200 percent | Sets how far the vibrato and the other movements of the pitch move this voice. |
+| **Copies** | 1 to 8 | Sets how many copies of the voice sound for each note. |
+| **Copies apart** | 0 to 100 cents | Tunes the copies apart. |
+| **Chorus** | 0 to 8 | Tunes the copies apart by a ratio and not by cents. At 0 it is off. |
+| **Sync to** | None, Layer 1 to 4 | Starts the wave again each time that another layer starts. |
+| **Ring with** | None, Layer 1 to 4 | Multiplies the voice by another layer. |
+| **Goes to** | The track, Sub 1 to 4 | Sends the voice to the track, or to a group of its own. |
 
-## The buses
-
-A bus carries several tracks together. A song has up to 4.
-
-Open it at [`#/row/buses`](#/row/buses).
-
-Table: Controls: the buses
+Table: Sound. A voice, More: a set of waves
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **STUDIO** | Button | Makes three buses with an effect on each and sends the tracks to them. The button is there while the song has no bus. |
-| **BUS** | Button | Adds an empty bus. |
-| **Output** | Button | Chooses where the bus plays to: the master or a later bus. |
-| **M** | Button | Silences the bus. |
-| **S** | Button | Plays only this bus and the others that have it on. |
-| **Remove bus** | Button | Removes the bus. |
-| **LVL** | 0 to 100 | Sets the level of the bus. |
-| **PAN** | Left 100 to right 100 | Places the bus between the left and the right side. |
-| **Sends** | 0 to 100 | Set how much of the bus goes to each of the three send effects. |
-| **FB** | 0 to 100 | Turns on a soft limiter in the bus and drives it harder as it rises. It keeps feedback between buses in bounds. |
-| **FX MIX** | 0 to 100 % | Sets how much of the changed sound you hear from an effect of the bus. |
-| **ADD EFFECT** | Button | Puts another effect on the bus, up to three. |
-| **Effect name** | Button | Puts another effect in the same place. |
-| **Bypass** | Button | Lets the sound pass the effect unchanged. |
-| **Remove effect** | Button | Takes the effect out of the bus. |
+| **The whole cube moved by** | X, Y and Z | Moves the place on all three sides at once. |
+| **Wave set** | Text | Names the set of waves. [Wavetables](ref-wavetables.md) lists them. |
+| **Live voice** | ON, OFF | Works the waves out as they play, from the design that made them. |
+| **Moved by path** | None, Path 1 to 4 | Lets a drawn path move the place in the waves. |
+| **Between waves** | Blended, Stepped | Mixes one wave into the next, or steps from one to the next. |
+| **X wraps** | ON, OFF | Joins the two ends of the first side. |
+| **Y wraps** | ON, OFF | Joins the two ends of the second side. |
+| **Z wraps** | ON, OFF | Joins the two ends of the third side. |
+| **On** | ON, OFF | Moves the place through the waves while a note sounds. |
+| **Goes round** | 0 to 3 | Sets how that movement repeats. At 0 it runs once. |
+| **Mode** | Auto, Env | Lets the movement follow its stages, or an envelope on one side. |
+| **Depth** | -100 to 100 | Sets how far the envelope moves the place. |
+| **Axis** | X, Y, Z | Chooses the side that the envelope moves. |
 
-## The send effects
-
-Three effects that all tracks share. Each track sets how much of it goes to them.
-
-Open it at [`#/row/fx`](#/row/fx).
-
-Table: Controls: the send effects
+Table: Sound. Playing
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Effect** | Button | Chooses the effect. |
-| **SYNC** | Button | Ties the time or the speed of the effect to the tempo. Only some effects have it. |
-| **Picture** | Button | Shows what the effect does. Drag the square to change the two settings that its name gives. |
-| **RET** | 0 to 100 % | Sets the level of the effect in the mix. |
-| **FEED** | 0 to 100 % | Sends the sound of the effect on into the next one. |
-| **DIV** | Note lengths | Sets the time or the speed as a length in the meter. It shows while SYNC is on. |
-| **Effect controls** | By effect | Are listed with each effect in [Send effects](ref-effects.md). |
+| **Glide** | 0 to 1000 ms | Slides from one note to the next, over this time. |
+| **Loose** | 0 to 100 | Strays from the grid by this much. |
+| **In time** | 1/8, 1/16, 1/32, 1/8 t, 1/16 t | Sets the length of a step of the track. |
+| **Groove** | -100 to 100 | Plays the track late, or early under 0. |
+| **Shuffle** | 0 to 100 | Plays every second sixteenth of this track late, on top of the swing of the song. |
+| **Clock** | Reset, Free | Starts the pattern again with each part, or lets it run on. |
+| **Follows chords** | Off, Degree, Semitone, Chord tones | Sets how the notes follow the chords of the song. |
+| **Glides** | Always, When joined, Slides only | Chooses the notes that glide. |
+| **Charge kept** | 0 or 1 | Keeps what still sounds in the voice when a new note starts. |
+| **Which key wins** | Last key, Lowest key, Highest key | Chooses the note that a track with one voice plays when you hold several. |
+| **Starts again** | 0 or 1 | Starts the envelopes again when you play a key and still hold another. |
+| **Voices** | 0 to 32 | Sets how many notes sound at once. At 0 the engine decides. |
+| **Cuts off** | 0 to 16 | Puts the sound in a group. Sounds with the same number cut each other off. |
+| **Player** | 0 to 100 | Shapes a phrase as a person who plays the instrument does. |
+| **Contact** | 0 to 100 | Sets the noise of the hands on the instrument. |
+| **Body** | 0 to 100 | Sets how much the body of a modelled instrument sounds. |
+| **Open strings** | 0 to 100 | Sets how much the open strings ring with the notes. |
+| **Hammer** | 0 to 100 | Sets the noise of the hammers. |
+| **Joined as** | 12 choices | Chooses how the voices feed each other. [Algorithms](ref-algorithms.md) shows them. |
+| **Accent** | 0 to 100 | Sets what an accented note adds. |
+| **Rate** | 10 to 400 percent | Sets the speed of a speaking voice. |
+| **Size** | 10 to 400 percent | Sets the size of the speaker, from a child to a giant. |
+| **Vibrato** | 0 to 100 | Sets the vibrato of a speaking voice. |
+| **MIDI in** | 0 to 16 | Sets the MIDI channel that plays the track. 0 is every channel. |
+| **MIDI port** | 0 to 4 | Chooses the port that the notes go out on. 0 is off. |
+| **MIDI out** | 1 to 16 | Sets the channel that the notes go out on. |
+| **Plays here** | ON, OFF | Plays the track here too, as well as on the MIDI instrument. |
 
-## The final mix
-
-The strips of the tracks, the buses and the effects stand first. The master follows, in the order of the sound.
-
-Open it at [`#/row/final`](#/row/final).
-
-Table: Controls: the final mix
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **MIX** | Button | Opens a menu to balance the mix, set the EQ of every track, add a bus or see the routing. |
-| **A-EQ** | Button | Measures the tracks and sets the EQ of each. |
-| **ALL** | Button | Shows more controls on each strip: width, sends, phase, EQ and more automation. The button then says "TRIM". |
-| **MST** | Button | Opens a menu of the track to add an insert, choose the output or change the EQ. |
-| **M** | Button | Silences the track. |
-| **S** | Button | Plays only this track and the others that have it on. |
-| **ST** | Button | Makes the track mono, or brings back its width. The button says "MN" while the track is mono. |
-| **Phase** | Button | Turns the wave of the track upside down. |
-| **EQ** | Button | Turns the EQ of the track on or off. |
-| **SND** | Button | Shows the sound of the track in its row. |
-| **VOL** | 0 to 100 | Sets the level of the track. |
-| **PAN** | Left 100 to right 100 | Places the track between the left and the right side. |
-| **WID** | 0 to 200 % | Sets how wide the track is. 0 is mono and 100 leaves it as it is. |
-| **Sends** | 0 to 100 | Set how much of the track goes to each of the three send effects. Each slider has the name of its effect. |
-| **A:V** | Button | Adds a lane for the level of the track, or turns it off. |
-| **A:P** | Button | Adds a lane for the pan of the track, or turns it off. |
-| **A:W** | Button | Adds a lane for the width of the track, or turns it off. |
-| **A:S** | Button | Adds a lane for the first send of the track, or turns it off. |
-| **Send effect** | Button | Chooses the effect. |
-| **RET** | 0 to 100 % | Sets the level of the send effect in the mix. |
-| **FEED** | 0 to 100 % | Sends the sound of the effect on into the next one. |
-| **A:RET** | Button | Adds a lane for the level of the send effect, or turns it off. |
-| **A:FD** | Button | Adds a lane for FEED of the send effect, or turns it off. The button shows after ALL. |
-| **DUAL** | Button | Draws the wave over the frequencies. |
-| **WAVE** | Button | Draws the wave, and holds it still by its pitch. |
-| **SPEC** | Button | Draws the level of each frequency and the highest level it reached. |
-| **X-Y** | Button | Draws the left side against the right. A thin upright line is mono. |
-| **HOLD** | Button | Stops the drawing where it is. The sound goes on. |
-| **MAX** | Button | Opens the large drawing with more choices. |
-| **Drawing** | Button | Goes to the next of the four drawings after a click, and opens the large one after a double click. |
-| **ON** | Button | Turns the EQ of the whole song on or off. |
-| **FLAT** | Button | Sets the EQ of the whole song back to no change. |
-| **CONSOLE** | Button | Lets DRIVE work, or takes it out. |
-| **DRIVE** | 0 to 100 % | Adds the distortion of a mixing desk to the whole song. 0 leaves it clean. |
-| **TAPE** | 0 to 100 % | Adds the soft distortion of tape. |
-| **MONO** | Button | Makes the lowest part of the song mono, up to the frequency of XOVER. |
-| **XOVER** | 40 to 300 Hz | Sets the frequency under which MONO works. |
-| **COMP** | Button | Turns the compressor of the whole song on or off. |
-| **GLUE** | 0 to 100 % | Sets how strongly the compressor works. |
-| **GAIN** | -24 to 24 dB | Raises or lowers the song before the limiter. |
-| **LIMIT** | Button | Keeps the song under the level of CEIL. |
-| **CEIL** | -12 to 0 dB | Sets the highest level that the limiter lets through. |
-| **DITH** | Button | Adds a very soft noise that hides the rounding to the number of bits. |
-| **BITS** | 4 to 16 bits | Sets the number of bits of the output. Fewer bits add noise and roughness. |
-| **OUTPUT** | 0 to 100 % | Sets the level of the whole song. |
-| **A:OUT** | Button | Adds a lane for OUTPUT, or turns it off. |
-| **RST** | Button | Sets everything in the master back, and OUTPUT to 85. |
-| **MASTER OUT** | Button | Adds a lane for OUTPUT under the mix. |
-| **GLUE lane** | Button | Adds a lane for GLUE under the mix. |
-| **TAPE lane** | Button | Adds a lane for TAPE under the mix. |
-
-## The video
-
-The film of a song is made of scenes, each with things on four layers. The settings at the right belong to the thing, the scene or the change that is chosen.
-
-Open it at [`#/video`](#/video).
-
-Table: Controls: the video
+Table: Sound. Filter
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **TIMELINE** | Button | Goes back to the timeline. |
-| **FOLLOW THE SONG** | Button | Shows the picture at the playhead while the song plays. When it is off, the page keeps the chosen scene. |
-| **FULL SCREEN** | Button | Shows the picture on the whole screen. Escape goes back. |
-| **Scene** | Button | Selects the scene for the picture and the settings. |
-| **Change between scenes** | Button | Opens the settings of how the picture changes into the next scene. |
-| **+ SCENE** | Button | Adds a scene after the chosen one. |
-| **Picture** | Button | Shows the scene. Drag a thing to move it, and its corner to change its size. |
-| **PLACE IN THE SCENE** | 0 to 100 % | Chooses the moment of the scene that the picture shows while the song is stopped. |
-| **ADD** | Button | Opens the list of things for the scene. |
-| **Layer** | Button | Shows or hides everything on a layer. |
-| **Thing** | Button | Selects the thing for the settings. The eye beside it hides the thing. |
-| **Earlier** | Button | Moves the scene one place to the left. |
-| **Later** | Button | Moves the scene one place to the right. |
-| **Another like it** | Button | Adds a copy of the scene or the thing. |
-| **Take it out** | Button | Removes the scene or the thing. The last scene stays. |
-| **Name** | Text | Names the scene. |
-| **-** | 1 to 32 bars | Makes the scene one bar shorter. |
-| **+** | 1 to 32 bars | Makes the scene one bar longer. |
-| **Background** | Button | Chooses the colour behind everything in the scene. |
-| **Forward** | Button | Puts the thing in front of the next one. |
-| **Back** | Button | Puts the thing behind the next one. |
-| **CHANGE** | Button | Puts another thing in the same place, or chooses another change between scenes. |
-| **Colour** | Button | Chooses the colour of the thing. |
-| **AT THE START** | Button | Lets the place controls set where the thing is when the scene begins. |
-| **AT THE END** | Button | Lets the place controls set where the thing is when the scene ends. |
-| **ACROSS** | 0 to 100 | Sets the place of the thing from left to right. |
-| **DOWN** | 0 to 100 | Sets the place of the thing from top to bottom. |
-| **SIZE** | 10 to 300 | Sets the size of the thing. 100 is its own size. |
-| **TURN** | -180 to 180 | Turns the thing, in degrees. |
-| **STRENGTH** | 0 to 100 | Sets how solid the thing is. 0 hides it. |
-| **MOVES AND BLENDS** | Button | Opens the settings for movement, fades and blends. |
-| **SPEED** | 0 to 255, or 2 to 30 pictures a second | Sets how fast a pattern or a clip moves. |
-| **SPIN** | -240 to 240 | Sets how fast a solid turns. |
-| **FADE IN** | 0 to 16 beats | Sets how long the thing takes to appear. |
-| **FADE OUT** | 0 to 16 beats | Sets how long the thing takes to disappear. |
-| **SHOW IT** | Button | Plays the change between two scenes. |
-| **Beats it takes** | 1, 2, 3, 4 or 8 beats | Sets the length of the change. |
-| **SOFT EDGE** | 0 to 100 | Softens the edge between the two pictures. |
-| **LINE** | 0 to 24 | Sets the width of a line on the edge. 0 draws none. |
-| **SLANT** | 0 to 360 | Sets the direction of a wipe on a slant. |
-| **FORWARD** | Button | Lets the edge of the change move its usual way. |
-| **BACKWARD** | Button | Lets the edge of the change move the other way. |
+| **Bright** | 0 to 127 | Opens and closes the filter. At 127 you hear all of the top. |
+| **Edge** | 0 to 127 | Adds a peak where the filter cuts. |
+| **Sweep** | -127 to 127 | Sets how far the sweep shape moves Bright as each note starts. |
+| **Follow** | 0 to 100 | Opens the filter more for high notes. |
+| **Filter** | 41 choices | Chooses the type of the filter. [Filters](ref-filters.md) lists them. |
+| **Filter shape** | 0 to 127 | Turns the extra control of the type. What it does depends on the type. |
+| **Attack** | 0 ms to 60 s | Sets the time to the top of the sweep shape. |
+| **Decay** | 0 ms to 60 s | Sets the time from the top to the held level. |
+| **Hold** | 0 to 100 | Sets the level while you hold the note. |
+| **Release** | 0 ms to 60 s | Sets the time from the end of the note to silence. |
+| **Held point** | -1 to 15 | Chooses the point where a held note waits, in a shape drawn in points. At -1 there is none. |
+| **Loop from** | -1 to 15 | Chooses the first point of the loop. |
+| **Loop to** | -1 to 15 | Chooses the last point of the loop. |
+| **Goes round** | None, Repeat, Alternate, Hold | Sets how the loop runs. |
+| **Flipped** | ON, OFF | Turns the shape upside down. |
 
-## The console
-
-The console takes commands and SPL. [REPL commands](ref-repl.md) lists its words.
-
-Open it at [`#/row/repl`](#/row/repl).
-
-Table: Controls: the console
+Table: Sound. Shape
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Input line** | Text | Holds the line you type. Return runs it. |
-| **RUN** | Button | Runs the line. |
-| **Undo last command** | Button | Takes back the last change to the song. |
-| **Clear REPL log** | Button | Empties the console. |
-| **Open SYS Console** | Button | Opens the larger console of the source browser. |
+| **Attack** | 0 ms to 5 s | Sets the time to full loudness. |
+| **Decay** | 0 ms to 8 s | Sets the time from full loudness to the held level. |
+| **Hold** | 0 to 100 percent | Sets the loudness while you hold the note. |
+| **Release** | 0 ms to 8 s | Sets the time that the note takes to end after the key. |
+| **Length** | 0 to 100 | Makes the whole shape shorter or longer. At 50 it is as it was made. |
 
-## The note editor
-
-The tools act where you press. The buttons for selected notes stand above the grid while a note is selected.
-
-Open it at [`#/?over=notes/3/2/1`](#/?over=notes/3/2/1).
-
-Table: Controls: the note editor
+Table: Sound. Colour
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **PLAY** | Button | Starts or stops the song. |
-| **−** | Button | Makes the pattern one step shorter. |
-| **STEPS** | 1 to 256 steps | Sets the length of the pattern. Type a number and press Return. |
-| **+** | Button | Makes the pattern one step longer. |
-| **Lengths** | Button | Opens a menu that sets the length in bars, or halves or doubles it. |
-| **SNAP** | Button | Ties the notes to the steps. While it is off, you can place a note between two steps. |
-| **STAFF** | Button | Shows the notes on a staff, or on the grid. |
-| **VIEW** | Button | Opens the controls for the size of the grid. |
-| **ACROSS** | 14 to 240 pixels | Sets the width of a step on the screen. |
-| **DOWN** | 14 to 52 pixels | Sets the height of a row on the screen. |
-| **FIT** | Button | Shows the whole pattern in the window. |
-| **SCALE ROWS ONLY** | Button | Hides the rows of the notes that are not in the scale. |
-| **PATTERN** | Button | Opens the commands for the whole pattern, such as a copy for this section, reverse and clear. |
-| **Close editor** | Button | Closes the editor. The notes stay in the song. |
-| **DRAW** | Button | Adds a note where you press. |
-| **SELECT** | Button | Selects the notes inside the box you drag. |
-| **CUT** | Button | Cuts a note in two where you press. |
-| **ERASE** | Button | Removes the notes you press. |
-| **CHORD** | Button | Adds three notes of the scale where you press. |
-| **VELOCITY tool** | Button | Changes how hard a note is played when you drag it up or down. |
-| **SUB** | Button | Marks some steps to play something else as the pattern repeats. |
-| **Grid** | Button | Shows the notes of the pattern, with one column for each step. |
-| **Key** | Button | Plays the note of the row. |
-| **Note** | Button | Moves when you drag it and changes its length when you drag its end. A double click removes it. |
-| **VELOCITY** | 1 to 127 | Shows a bar for each note that sets how hard it is played. |
-| **PROBABILITY** | 0 to 100 % | Shows a bar for each note that sets how often it plays. |
-| **TIMING** | -50 to 50 % of a step | Shows a bar for each note that moves it earlier or later. |
-| **RATCHET** | 1 to 8 | Shows a bar for each note that sets how many times it sounds. |
+| **Drive** | 0 to 127 | Pushes the sound harder into the filter. |
+| **Grit** | 0 to 127 | Adds a rough edge. |
+| **Age** | 0 to 127 | Adds the drift and the wear of an old machine. |
+| **Width** | 0 to 100 | Sets how far apart the notes stand, from left to right. |
+| **Bits** | 8 to 16 | Sets the word length of the voice, as an old converter has it. |
+| **Rate** | Full, 32K, 22K, 11K | Sets the sample rate of the voice. |
+| **Word** | Linear, Compand | Chooses how the word is coded. |
+| **Crush** | 0 to 100 | Lowers the sample rate further. |
+| **Drift** | 0 to 100 | Lets the voices drift apart in pitch. |
 
-## The SUB of a pattern
-
-A SUB is a box of steps with several variants. The pattern plays one variant after the other as it repeats.
-
-Open it at [`#/?over=notes/3/2/1`](#/?over=notes/3/2/1).
-
-Table: Controls: the sub of a pattern
+Table: Sound. Level
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SUB 1 on the grid** | Button | Moves the box when you drag it, and shows which variant is on the grid. |
-| **V1 ×3** | Button | Shows one variant. The number after × is how often it plays in a row. |
-| **−** | Button | Plays the variant one time less. |
-| **+** | Button | Plays the variant one time more. |
-| **VARIANT** | Button | Adds an empty variant. |
-| **CROP** | Button | Leaves the notes where they are when you change the length. |
-| **TILE** | Button | Repeats the notes to fill the new length. |
-| **STRETCH** | Button | Spreads the notes over the new length. |
-| **MORE** | Button | Opens the controls for the place, the length and the variants. |
-| **STARTS AT** | 1 to the length of the pattern | Sets the first step of the box. |
-| **LENGTH** | 1 to the length of the pattern | Sets the number of steps in the box. |
-| **HALF** | Button | Makes the box half as long. |
-| **DOUBLE** | Button | Makes the box twice as long. |
-| **MUTATE** | Button | Changes some of the notes in the box by chance. |
-| **DUPLICATE VARIANT** | Button | Adds a copy of the variant you see. |
-| **DELETE VARIANT** | Button | Removes the variant you see. |
-| **REMOVE SUB** | Button | Removes the box and keeps the notes that show. |
+| **Level** | 0 to 100 | Sets how loud the track is in the mix. It is the same slider as on the head of the track. |
+| **Echo** | 0 to 100 | Sends some of the track to the first shared effect. |
+| **Ensemble** | 0 to 100 | Sends some of the track to the second shared effect. |
+| **Hall** | 0 to 100 | Sends some of the track to the third shared effect. |
+| **Place** | 100 left to 100 right | Puts the track to the left or to the right. |
+| **Width** | 0 to 200 percent | Makes the track narrow or wide. At 100 it is as it was made. |
+| **Spread** | Centre, Alternate, Random, By key | Chooses where each note stands. |
+| **Trim** | -24 to 24 dB | Levels the sound with others, before its effects. |
 
-## The note editor for drums
-
-Each row is a pad. The tools of the note editor work here too, without those for pitch.
-
-Open it at [`#/?over=notes/3/1/1`](#/?over=notes/3/1/1).
-
-Table: Controls: the note editor for drums
+Table: Sound. Envelope
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Grid** | Button | Shows the hits of every pad, with one column for each step. |
-| **DOWN** | 24 to 88 pixels | Sets the height of a row on the screen. |
-| **Pad name** | Button | Plays the pad. |
-| **M** | Button | Silences the pad. |
-| **S** | Button | Plays only this pad and the others that have it on. |
-| **Row menu** | Button | Opens a menu that sets the loop length of the pad, spreads hits evenly, fills the row or clears it. |
-| **Hit** | Button | Moves when you drag it. A double click removes it. |
+| **Which envelope** | One for each voice | Chooses the envelope that you draw. |
+| **The drawing** | Points | Shows the envelope. Drag a point. The left and right arrows choose one, and with Shift they change its time. |
+| **Attack, decay, hold** | ON, OFF | Keeps the shape to four stages. |
+| **Pluck** | Button | Puts in a ready shape. Swell, Long tail, Pulse, Bounce and Stairs are others. |
+| **Draw it in points** | Button | Changes the four stages into points that you can add to. |
 
-## The chord editor
-
-The chords of a section stand in a list next to a drawing of the keys.
-
-Open it at [`#/?over=chords/1/1`](#/?over=chords/1/1).
-
-Table: Controls: the chord editor
+Table: Sound. What moves what
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **LOOP** | Button | Plays the chords round and round, until you press it again. |
-| **CIRCLE** | Button | Shows the circle of fifths. A press on a segment adds its chord. |
-| **TONNETZ** | Button | Shows the lattice of chords. Chords that share two notes are neighbours there. |
-| **BOTH** | Button | Shows the circle and the lattice. |
-| **VOICES** | Button | Shows the notes of the chords, so you can move a single one. |
-| **SETS** | Button | Loads a ready set of chords. |
-| **PROGRESSION** | Button | Opens a menu to use another chord list of the song here, or this one in every section. |
-| **Close** | Button | Closes the window. The chords stay in the song. |
-| **Segment** | Button | Adds the chord to the end of the list. The colour shows whether it belongs to the key. |
-| **Mode name** | Button | Opens the list of scales, with the notes of each. A press on one changes the scale of the song. |
-| **Scale** | Button | Changes the scale of the song to this one. |
-| **Key to the left** | Button | Moves the key of the song down a fifth. |
-| **Key to the right** | Button | Moves the key of the song up a fifth. |
-| **OWN COPY** | Button | Makes a copy of the chords for this section only. |
-| **Handle** | Button | Moves the chord to another place in the list. |
-| **Chord name** | Button | Selects the chord and plays it. |
-| **Kind** | Button | Changes the kind of the chord, such as major, minor or seventh. |
-| **−** | Button | Makes the chord one beat shorter, or 2 with Shift. |
-| **+** | Button | Makes the chord one beat longer, or 2 with Shift. |
-| **Remove chord** | Button | Removes the chord. |
-| **CHORD** | Button | Adds the chord that follows the selected one best. |
-| **CHANGE ALL CHORDS** | Button | Opens the controls that change every chord at once. |
-| **SEMITONE down** | Button | Moves every chord down a semitone. |
-| **SEMITONE up** | Button | Moves every chord up a semitone. |
-| **FIFTH down** | Button | Moves every chord down a fifth. |
-| **FIFTH up** | Button | Moves every chord up a fifth. |
-| **C ↔ Am** | Button | Changes every chord to its relative. |
-| **C ↔ Cm** | Button | Changes every major chord to minor and every minor chord to major. |
-| **REVERSE** | Button | Puts the chords in the opposite order. |
-| **ROTATE** | Button | Moves the first chord to the end. |
-| **HALF** | Button | Makes every chord half as long. |
-| **DOUBLE** | Button | Makes every chord twice as long. |
-| **CLEAR** | Button | Removes all the chords. |
-| **DUPLICATE** | Button | Adds the same chord after the selected one. |
-| **ROOT** | Button | Puts the root at the bottom of the chord. |
-| **1ST** | Button | Puts the third at the bottom of the chord. |
-| **2ND** | Button | Puts the fifth at the bottom of the chord. |
-| **3RD** | Button | Puts the fourth note at the bottom of the chord. |
-| **Next chord** | Button | Adds the chord on the button after the selected one. Its tip says how the two are related. |
-| **BASS** | Button | Opens the controls for the bass note. |
-| **BASS NOTE** | Button | Puts another note under the chord, as in C/G. |
-| **LOW ROOT** | Button | Adds the root one octave lower. |
-| **HOLD A NOTE** | Button | Holds one bass note under this chord and the ones after it. |
+| **Add** | Button | Lets one thing move another: a wave, an envelope or the touch of a key can move most knobs. |
+| **What moves it** | 29 choices | Chooses what makes the movement. |
+| **How far** | -100 to 100 | Sets how far it moves the knob. |
+| **Only as much as** | 30 choices | Lets a second thing turn that movement up and down. |
+| **Remove** | Button | Takes the link out. |
+| **The knob that moves** | Button | Goes to that knob. |
+| **Tick by tick** | Button | Puts in a table that changes the sound many times a second: a chord, a pulse, a falling drum. |
 
-## The genre page
-
-The panels show one genre: how it is played, its drums, its chords, its form and its band. Each change is written into the script at the side.
-
-Open it at [`#/open/genre/house`](#/open/genre/house).
-
-Table: Controls: the genre page
+Table: Sound. Which keys play it
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Genre** | Button | Opens another genre. Type its name and press Return. |
-| **PLAY** | Button | Plays one section of a song in the genre, or stops it. |
-| **ANOTHER SONG** | Button | Makes another song in the genre. |
-| **UNDO** | Button | Takes back the last change to the genre. |
-| **REDO** | Button | Makes the change again. |
-| **NEW FROM THIS** | Button | Makes a genre of your own that starts from this one. |
-| **OPEN AS A SONG** | Button | Puts the song on the timeline in place of the open one. |
-| **AS IT CAME** | Button | Takes back every change to a genre of the program. It is there only after a change. |
-| **DELETE** | Button | Removes a genre of your own. It asks once more. |
-| **AS and a name** | Button | Takes back what is changed in the panel, so that it is as the parent of the genre. |
-| **ADD** | Button | Adds one of the dials that the genre does not have. |
-| **Dial** | 0 to 100 | Sets how strongly the genre is played in one way. The tip of each dial says which way. |
-| **−** | Button | Removes a dial. |
-| **HIT** | Button | Makes a click change a step from off to on to hard. |
-| **CHANCE** | Button | Makes a click change how often a step is played: 100, 75, 50 or 25 %. |
-| **ALWAYS** | Button | Makes a click mark a step that is played in every bar. |
-| **NEVER** | Button | Makes a click mark a step that no bar plays. |
-| **Bar** | Button | Shows the first bar of the groove, or a later one. |
-| **+ BAR** | Button | Adds a bar before the first comes round again, up to four. |
-| **FILLS** | Button | Adds a small fill every fourth bar. |
-| **DRUMMER** | Button | Takes the drummer out, or puts it back. |
-| **Meter** | Button | Sets the time signature of the genre. |
-| **Step of a drum** | Button | Changes the step as HIT, CHANCE, ALWAYS or NEVER says. |
-| **Part of the song** | Button | Chooses the chords to edit: VERSE, CHORUS or BRIDGE. |
-| **Which of them** | Button | Chooses one of several versions. The plus sign adds one, and the minus sign removes it. |
-| **Bar of the chords** | Button | Selects a bar, so that the circle and the menus change its chord. |
-| **HELD** | Button | Holds a chord for two bars where it changes in each bar. |
-| **SETTLE** | Button | Moves long notes onto the chord. |
-| **LEAN** | Button | Leads the bar before a change into the next chord. |
-| **SPLIT** | Button | Lets a dominant chord share its bar with the chord before it. |
-| **BLUES** | Button | Uses dominant chords under a lead on the blues scale. |
-| **WHOLE SONG** | Button | Plays all of the song. |
-| **FIX SECTIONS** | Button | Keeps these sections in every song, so that you can change them one by one. |
-| **Section** | Button | Plays that section of the song. |
-| **Energy point** | Button | Sets how full the song is at that place. Drag it up or down. |
-| **HEAR ALONE** | Button | Plays one player alone. |
-| **Sound of a player** | Button | Opens the list of sounds to replace it. |
-| **+** | Button | Adds a second sound, which some of the songs use. |
-| **How often** | Button | Sets how many of the songs use the sound. |
-| **Length of the line** | 1 to 4 bars | Sets how long the line is before it comes round again. |
-| **Find on the map** | Text | Finds a genre on the map. |
-| **View** | Button | Shows the script of the genre, or a list of what differs from its parent. |
-| **Script** | Text | Holds the genre as a script. A change here changes the panels. |
+| **Add** | Button | Plays the sound from a range of keys. Drag its ends to set the range. |
 
-## The Energy window
+## Limits on the song
 
-A curve says how full a song is from its start to its end. SONG > Compose > From an energy curve opens the window.
+This box stands at the end of the Sound tab. Each limit keeps the song inside what one kind of machine can play, and the engine then plays it that way.
 
-Table: Controls: the energy window
+Open it at `#song`.
+
+Table: Limits on the song
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Mode** | Button | Chooses the job: a preview in a genre, a printed score in the sound of a genre, or automation in the open song. |
-| **Genre** | Button | Chooses the genre of the preview. |
-| **Shape** | Auto, Rise, Fall, Arc, Wave, Flat | Loads a ready curve. Auto is the curve of the genre itself. |
-| **Sections** | Button | Shows the sections and their energy. Drag across it to draw a curve. |
-| **Play** | Button | Plays the preview, or stops it. |
-| **Score** | Button | Chooses the printed score, in the mode Adapt a score. |
-| **Genre style** | Button | Chooses the genre that gives the score its instruments. |
-| **Seed** | Whole number | Changes the sounds and the tempo within what the genre allows. |
-| **New seed** | Button | Chooses another seed. |
-| **Genre Lab** | Button | Opens the page of a genre. |
-| **Arrange score** | Button | Puts the adapted score on the timeline in place of the open song. |
-| **Bars** | Button | Shows the energy of each bar. Drag across it to draw. |
-| **Tracks** | Button | Chooses one track or all of them, in the mode Automate mix. |
-| **Level** | Button | Writes the curve into the level of the tracks. |
-| **Filter** | Button | Writes the curve into the cutoff of the tracks. |
-| **Send A** | Button | Writes the curve into the first send of the tracks. |
-| **Apply** | Button | Writes the lanes of automation. A lane that you drew by hand stays as it is. |
-| **Flatten** | Button | Sets the curve to the middle. |
-| **Genre coach** | Button | Opens a lesson on building a section in the genre. |
-| **Cancel** | Button | Closes the window without a change. In the mode Genre composer it is Close. |
+| **Held to** | 7 choices | Sets every limit at once, for a kind of machine. No limits takes them all off. |
 
-## Compose from a genre
-
-Six steps build a song. Each step offers several results as cards, and you choose one.
-
-Open it at [`#/?over=compose/house`](#/?over=compose/house).
-
-Table: Controls: compose from a genre
+Table: Limits on the song. Each one
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Step name** | Button | Goes to that step. |
-| **Search field** | Text | Shows the genres whose names contain the text. |
-| **ANY GENRE** | Button | Chooses a genre by chance. |
-| **Family name** | Button | Shows the genres of one family. The number after the name says how many it has. |
-| **Genre name** | Button | Chooses the genre. |
-| **HEAR A BAR** | Button | Plays a sketch of the genre that is one bar long. |
-| **Card** | Button | Puts that result in the song and plays it. The first card leaves the song as it is. |
-| **MORE IDEAS** | Button | Makes another set of cards for this step. |
-| **PLAY** | Button | Plays the song as it is now, or stops it. |
-| **EDIT CHORDS** | Button | Opens the chord editor and comes back here after it. |
-| **EDIT NOTES** | Button | Opens the note editor and comes back here after it. |
-| **BACK** | Button | Goes back one step. |
-| **NEXT** | Button | Keeps the result and goes on. The button has the name of the next step. |
-| **KEEP THIS SONG** | Button | Ends the last step and keeps the song. |
-| **Close** | Button | Closes the window. The song stays as you chose it. |
+| **Tracks** | Free, 4, 8, 16 | Limits how many tracks play. |
+| **Voices** | Free, 8 to 256 | Limits how many notes sound at once in the whole song. |
+| **Operators** | Free, 32 to 1024 | Limits how many operators sound at once. |
+| **Slots** | Free, 1 to 4 | Limits how many shared effects the song has. |
+| **Effects** | Free, 256 to 3072 | Limits the power that the effects can use. |
+| **Sample rate** | 8 choices | Sets the sample rate that the song plays at. |
+| **Bits** | Free, 8 to 24 | Sets the word length of the mix. |
+| **Memory** | Free, 512 KB to 64 MB | Limits the memory for recordings. |
+| **Converter** | Song, Clean, Ladder, 8-bit | Chooses the sound of the converter at the end. |
 
-## The motif builder
+## Sound, for drums
 
-Six steps build a song from one bar of bass, melody and drums that you write.
+A drum track has a pad for each drum. The tab shapes the pad that you choose, and the rest of its controls are those of Sound.
 
-Open it at [`#/?over=motif/house`](#/?over=motif/house).
+Open it at `#song`.
 
-Table: Controls: the motif builder
+Table: Sound, for drums. Pads
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Step name** | Button | Goes to that step. |
-| **Search field** | Text | Shows the genres whose names contain the text. |
-| **ANY GENRE** | Button | Chooses a genre by chance. |
-| **Family name** | Button | Shows the genres of one family. The number after the name says how many it has. |
-| **Genre name** | Button | Chooses the genre. |
-| **HEAR A BAR** | Button | Plays a sketch of the genre that is one bar long. |
-| **Key name** | Button | Sets the key of the song. |
-| **Chord list** | Button | Chooses the chords of the song. |
-| **PLAY** | Button | Plays what the step has made, or stops it. |
-| **Note length** | 1/16, 1/8, 1/4, 1/2 | Sets the length of a new note. |
-| **SCALE ONLY** | Button | Leaves out the rows that are not in the key. |
-| **THE GENRE** | Button | Loads the first bar that the genre itself plays. |
-| **ARP** | Button | Loads the notes of the chord, one at a time. |
-| **STEPS** | Button | Loads a line that goes up the scale. |
-| **HOOK** | Button | Loads a short phrase that repeats. |
-| **RIFF** | Button | Loads a rhythm on a few notes. |
-| **CHORD** | Button | Loads the notes of the chord as long notes. |
-| **FOUR** | Button | Loads a bass drum on every beat. |
-| **BACKBEAT** | Button | Loads a snare on beats 2 and 4. |
-| **OFFBEAT** | Button | Loads hits between the beats. |
-| **BREAK** | Button | Loads a broken beat. |
-| **SPARSE** | Button | Loads a beat of few hits. |
-| **Key of the grid** | Button | Plays that note or that drum. |
-| **CLEAR** | Button | Removes every note of the bar. It is there only when the bar has notes. |
-| **Arc** | Button | Chooses the order of the sections, in the step Sections. |
-| **Section card** | Button | Selects a section, so that you can set its parts. |
-| **HEAR IT** | Button | Plays the song from the selected section. |
-| **PLAYS** | Button | Lets a part play in the selected section, or keeps it out. |
-| **Recipe** | Button | Chooses how a part is changed in the selected section. |
-| **LANES** | Button | Keeps the song and opens its melody in the window of transforms. |
-| **BACK** | Button | Goes back one step. |
-| **NEXT** | Button | Goes on. The button has the name of the next step. |
-| **KEEP THIS SONG** | Button | Ends the last step and keeps the song. |
-| **Close** | Button | Closes the window. The song stays as you chose it. |
+| **A pad** | ON, OFF | Plays the drum, and chooses it. |
+| **Change the kit** | Button | Opens the finder at the kits. |
 
-## The courses
-
-One page shows every course. The board and some of the controls change with the course.
-
-Open it at [`#/open/course/counterpoint/2`](#/open/course/counterpoint/2).
-
-Table: Controls: the courses
+Table: Sound, for drums. The whole sound
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **← LIBRARY** | Button | Goes back to the Library. |
-| **EDIT SPL** | Button | Opens the script of the course. |
-| **Lesson** | Button | Opens a lesson. A tick stands in place of the number when the lesson is passed. |
-| **HEAR EXAMPLE** | Button | Plays an example of the subject. The button then says "STOP". |
-| **HEAR MINE** | Button | Plays what you wrote. The button then says "STOP". |
-| **NEXT LESSON** | Button | Goes to the next lesson. It shows when your work is right. |
-| **HEAR A BETTER NOTE** | Button | Plays the wrong note and then one that fits. It is there in the counterpoint course. |
-| **GO BACK TO BAR 3** | Button | Removes the notes after the last bar from which the line can still be finished. It is there in the counterpoint course. |
-| **UNDO** | Button | Takes back your last change. |
-| **Bar** | 1 to 4 | Chooses the bar on the board. It is there in the drum course. |
-| **Length** | Button | Sets the length of a new note. It is there in the bass course. |
-| **Write** | Button | Chooses what a press writes: HIT, ACCENT, GHOST or ROLL for drums, and NOTE, ACCENT or SLIDE for the acid line. |
-| **Board** | Button | Writes a note where you press, or removes the one that is there. |
-| **MORE** | Button | Opens the controls below it. |
-| **Allowed notes** | ALWAYS, WHEN STUCK, NEVER | Sets when the board marks the notes that the rules allow. It is there in the counterpoint course. |
-| **Cantus 1** | 1 to 4 | Chooses the given tune. It is there in the counterpoint course. |
-| **Swing** | 50 to 75 % | Delays every second sixteenth. It is there in the drum course. |
-| **COPY BAR 1 TO ALL** | Button | Writes the beat of the bar you see in the other bars. It is there in the drum course. |
-| **SHOW ANSWER** | Button | Writes a right answer in place of your work. |
-| **CLEAR** | Button | Removes everything you wrote. |
-| **LOAD IN TIMELINE** | Button | Puts your work into the song as new patterns. |
-| **SCORE** | Button | Shows your work on staves. It is there in the counterpoint and harmony courses. |
+| **Shape this drum** | Button | Opens the NEURON room with this drum. |
+
+Table: Sound, for drums. The drum
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Tune** | C0 to C6 | Sets the note that the pad plays. |
+| **Bright** | 0 to 127 | Opens and closes the filter of the pad. |
+| **Length** | 0 ms to 8 s | Makes the drum shorter or longer. |
+| **Drive** | 0 to 127 | Pushes the drum harder into its filter. |
+
+Table: Sound, for drums. The drum, More: the pad
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Name** | Text | Names the pad. |
+| **Rack cube** | ON, OFF | Lets the place in the waves move two knobs of a rack. |
+| **Follow keys** | 0 to 100 | Opens the filter more for high notes. |
+| **Microphones** | 0 or 1 | Uses a pair of microphones in place of one. |
+| **Height** | 0 to 100 | Sets how high the microphones stand. |
+| **Pickup shape** | 0 to 2 | Chooses the pattern of the microphones. |
+| **Left, across** | 0 to 100 | Moves the left microphone from side to side. |
+| **Left, along** | 0 to 100 | Moves the left microphone from back to front. |
+| **Right, across** | 0 to 100 | Moves the right microphone from side to side. |
+| **Right, along** | 0 to 100 | Moves the right microphone from back to front. |
+| **Material** | 0 to 5 | Chooses the body that the layers sound through. |
+
+Table: Sound, for drums. The drum, More: a recording
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Which take** | One sample, Round robin, Random, Vary | Chooses which of its recordings a hit plays. |
+| **Slice** | -2 to 999 | Chooses the slice of the recording. At -1 the pad plays the whole. |
+| **Start at** | 0 to 100 percent | Sets where in the recording a hit starts. |
+| **Backwards** | ON, OFF | Plays the recording backwards. |
+| **Steps** | -48 to 48 | Moves the recording up or down, in semitones. |
+| **Home key** | -1 to 127 | Sets the key where the recording plays at its own pitch. At -1 the recording decides. |
+| **Smoothing** | None, Linear, Cubic, Gauss, Sinc | Chooses how the engine reads the recording between its samples. |
+| **Stored as** | None, Block 4, Adpcm 4, Mu-law 8, Linear 8 | Codes the recording as an old sampler does. |
+| **Loop blend** | 0 to 1000 ms | Fades the end of a loop into its start. |
+
+## Sound, for a singer
+
+A singer has a mouth, a throat and a way to sing. The rest of the controls are those of Sound.
+
+Open it at `#song`.
+
+Table: Sound, for a singer. Mouth
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Vowel** | -100 to 100 | Moves every vowel along the line from EE to OO. |
+| **Throat length** | 0, 13 to 19 cm | Sets the length of the throat. At 0 it is the singer's own. |
+| **Mouth open** | -100 to 100 | Opens and closes the jaw. |
+| **Tongue** | -100 to 100 | Moves the tongue back and forward. |
+| **Nose** | 0 to 100 | Sets how much of the sound goes through the nose. |
+| **Shape** | 0 to 100 | Turns the effort and the vibrato together. |
+
+Table: Sound, for a singer. Words
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Consonants** | 0 to 100 | Sets how loud the consonants are. |
+| **Diction** | 0 to 100 | Sets how clearly the singer says them. |
+
+Table: Sound, for a singer. Breath
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Breath** | 0 to 100 | Adds breath to the tone. |
+| **Breaths in** | 0 to 100 | Adds a breath in before a phrase. |
+| **Whistle** | 0 to 100 | Lifts one harmonic, as a throat singer does. |
+| **Whisper harmonics** | 2 to 16 | Chooses that harmonic. |
+
+Table: Sound, for a singer. Singers
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Singers** | 1 to 4 | Sets how many people sing. |
+| **They sing** | Unison, Octaves, Fifths, Triad, Spread | Chooses the notes that the other singers take. |
+| **Singer** | 39 choices | Chooses the type of voice. [Voices](ref-voices.md) lists them. |
+| **Move the singers** | -48 to 48 | Moves the singers up or down, in semitones. |
+| **Tune the singers** | -50 to 50 | Tunes the singers, in cents. |
+
+Table: Sound, for a singer. Model
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Voice model** | Resonator, Tube, Formant, Cube, Learned, Sung | Chooses how the voice is made. |
+| **Throat pulse** | Pulse, Wave | Chooses the sound at the bottom of the throat. |
+| **Voice squeeze** | 0 to 100 | Holds the vowels nearer to one place. |
+
+Table: Sound, for a singer. Throat
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Press** | 0.3 to 2.7 | Goes from a pressed voice to a loose one. |
+| **Effort** | 0 to 100 | Sets how hard the singer sings. |
+| **Ring** | 0 to 100 | Adds the ring of a trained voice, near 3 kHz. |
+| **Growl** | 0 to 100 | Makes every second pulse longer and weaker. |
+| **Creak** | 0 to 100 | Adds the creak at the bottom of a voice. |
+
+Table: Sound, for a singer. Vibrato
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Vibrato speed** | 3 to 9 Hz | Sets the speed of the vibrato. |
+| **Vibrato waits** | 0 to 2000 ms | Sets the time before the vibrato starts. |
+| **Vibrato evenness** | 0 to 100 | Sets how regular the vibrato is. |
+
+Table: Sound, for a singer. Phrasing
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Style** | 10 choices | Chooses a way to sing. |
+| **Scoop** | 0 to 100 | Starts a new note from under its pitch. |
+| **Overshoot** | 0 to 100 | Lets a slide run past its note. |
+| **Legato** | 0 to 100 | Moves more slowly from one pitch to the next. |
+| **Pure tuning** | 0 to 100 | Tunes the singers to the chord and not to the keyboard. |
+
+Table: Sound, for a singer. How together
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Timing apart** | 0 to 100 | Starts the singers at different moments. |
+| **Tuning apart** | 0 to 100 | Starts the singers at slightly different pitches. |
+| **Blend** | 0 to 100 | Makes the singers more alike. |
+| **Room** | 0 to 100 | Sets how wide the singers stand. |
+
+## Sound, for recordings
+
+A track of recordings has no instrument. Each of its clips has a card here, with a picture of the sound.
+
+Open it at `#song`.
+
+Table: Sound, for recordings
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Record and edit** | Button | Opens the Recording room with this track. |
+
+Table: Sound, for recordings. Each clip
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Level** | -60 to 24 dB | Sets how loud the clip is. |
+| **Pitch** | -24 to 24 | Moves the clip up or down, in semitones. |
+| **Fade in** | From 0 ms | Sets the time that the clip takes to come in. |
+| **Fade out** | From 0 ms | Sets the time that the clip takes to go. |
+| **Backwards** | ON, OFF | Plays the clip backwards. |
+| **Silent** | ON, OFF | Silences the clip and leaves it in its place. |
+
+## Notes
+
+This tab holds the notes of one track in one part. Low notes are at the bottom, and time runs to the right.
+
+Open it at `#song`.
+
+Table: Notes
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Tools** | Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness | Chooses what a drag does. Keys 1 to 7 choose them. |
+| **Snap** | Bar, Beat, Half beat, Step, Off | Sets the grid that a note moves on. |
+| **Rows** | All, In the key, In use | Shows every note, the notes of the scale, or the notes that the pattern uses. |
+| **Pattern length** | 1, 2 or 4 bars | Sets how long the pattern is before it repeats. |
+| **Double** | Button | Makes the pattern twice as long, with the notes again in the second half. |
+| **More** | Button | Opens the changes that you can make to these notes, and Less closes them. |
+| **The notes** | Grid | Shows the notes. The arrows move the chosen ones, and Delete takes them out. |
+| **How loud each one is** | Lane | Shows a line for each note. Drag it up or down. |
+
+Table: Notes. More for these notes
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **More for these notes** | Change, Transforms, As it plays, Subs | Chooses what stands in the panel at the right. |
+| **Score** | Button | Opens the Score room with these notes. |
+
+Table: Notes. Change: in time
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Quantise** | Button | Moves each note to the nearest step. |
+| **Humanise** | Button | Moves each note a little, in time and in loudness. |
+| **Legato** | Button | Holds each note until the next one starts. |
+| **Backwards** | Button | Turns the pattern round in time. |
+| **Twice as fast** | Button | Halves the length of the pattern. |
+| **Twice as slow** | Button | Doubles the length of the pattern. |
+
+Table: Notes. Change: in pitch
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Semitone down** | Button | Moves the notes down one semitone. |
+| **Semitone up** | Button | Moves the notes up one semitone. |
+| **Octave down** | Button | Moves the notes down one octave. |
+| **Octave up** | Button | Moves the notes up one octave. |
+| **Upside down** | Button | Turns high notes low and low notes high. |
+
+Table: Notes. Change: in loudness
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Swell** | Button | Makes the notes go from quiet to loud. |
+| **Fade** | Button | Makes the notes go from loud to quiet. |
+| **Up and back** | Button | Makes the notes louder to the middle, and quiet again. |
+| **All the same** | Button | Gives every note the same loudness. |
+
+Table: Notes. Change: one bar, going round
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Bar** | Button | Repeats this bar over the whole pattern. |
+
+## Notes, for drums
+
+A drum pattern has a row for each pad and a cell for each step. The other controls are those of Notes.
+
+Open it at `#song`.
+
+Table: Notes, for drums
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A pad** | ON, OFF | Plays the drum, and chooses its row. |
+| **Fill, shift or clear** | Menu | Fills the row of this drum, moves it by a step, or clears it. |
+| **The grid** | Cells | Holds a hit where a cell is lit. Press a cell to put one in or to take it out. |
+
+Table: Notes, for drums. More for these notes, for the chosen drum
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Hits, spread evenly** | 0 to 32 | Puts this many hits in the row, as evenly as they go. |
+| **Steps before it repeats** | 1 to 32 | Sets the length that the hits are spread over. |
+
+## Notes: Transforms
+
+Transforms change what plays and leave the written notes alone. Each one is a lane under the notes, with a value for each cell.
+
+Open it at `#song`.
+
+Table: Notes: Transforms. Bar by bar
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Lanes** | ON, OFF | Turns on a lane: Scale steps, Semitones, Octave, Width, Harmony, Length, Swing, Echo, Chance and the rest. |
+| **The lane** | Cells | Holds a value for each cell. Drag across it to draw. |
+| **Cells a bar** | 1, 2, 4, 8, 16 | Sets how many cells a bar has. |
+| **Repeats every** | The part, 1 bar and longer | Sets how soon the lane repeats. |
+| **Clear this lane** | Button | Takes the lane off. |
+
+Table: Notes: Transforms. The whole of it
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Bars** | 1, 2, 4, 8 | Sets how many bars the transforms cover. |
+| **Strong beats** | On the chord, Free | Keeps the notes on strong beats inside the chord. |
+| **Leave a bar as written** | ON, OFF | Keeps the transforms off one bar. |
+| **Surprise me** | Button | Puts in a set of lanes by chance. |
+| **Keep** | Button | Writes the notes as they sound, and takes the lanes off. |
+| **Take off** | Button | Goes back to the notes as you wrote them. |
+
+Table: Notes: Transforms. Put on whole
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Put on whole** | Time, Pitch, Order, Shape | Chooses a group of ready changes. |
+| **A change** | Button | Puts one ready change on the whole pattern, such as Legato, Half speed or Dotted. |
+
+## Notes: As it plays
+
+A lane here moves a control of the sound while the pattern plays, step by step.
+
+Open it at `#song`.
+
+Table: Notes: As it plays. Rules
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Add a rule** | Button | Adds a rule that changes the notes as they play. |
+
+Table: Notes: As it plays. A setting, step by step
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Add a setting to move** | 526 choices | Adds a lane for one more control. |
+| **A lane** | ON, OFF | Chooses the lane, by the name of the control that it moves. |
+| **Between steps** | Jumps, Glides, Curves, Rises in each, Falls in each | Sets how one value goes to the next. |
+| **Goes round** | Again and again, Once, There and back | Sets what happens at the end of the lane. |
+| **Steps** | 1 to 32 | Sets how many steps the lane has. |
+| **Smoother** | Button | Brings each value nearer to the ones beside it. |
+| **Flip** | Button | Turns the lane upside down. |
+| **A ramp** | Button | Draws a line from low to high. |
+| **Random** | Button | Fills the lane by chance. |
+| **Looser** | Button | Moves each value a little, by chance. |
+| **Clear** | Button | Empties the lane. |
+| **This lane on** | ON, OFF | Turns the lane off and keeps what it holds. |
+| **Remove** | Button | Takes the lane out. |
+
+## Notes: Subs
+
+A sub is a box round some of the notes. It plays inside the pattern, and it can play in another way each time round.
+
+Open it at `#song`.
+
+Table: Notes: Subs. Subs
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A sub** | ON, OFF | Chooses the box. |
+| **Draw a box** | Button | Lets you drag a box round some notes. |
+
+Table: Notes: Subs. The chosen sub
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Its notes** | Written, Linked, Cells | Holds its own notes, follows the notes of the pattern, or makes notes from cells. |
+| **Change a few** | Button | Moves some notes and changes the loudness of some. |
+| **Make it plain notes** | Button | Keeps what plays, and takes the box away. |
+
+Table: Notes: Subs. Each time round
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A version** | ON, OFF | Chooses one version of the box. |
+| **Plays** | 1 to 16 times | Sets how many times this version plays before the next one. |
+| **Duplicate** | Button | Adds a copy of this version. |
+| **Add an empty version** | Button | Adds a version with no notes. |
+| **Earlier** | Button | Moves this version earlier. |
+| **Later** | Button | Moves this version later. |
+| **Remove** | Button | Takes this version out. |
+
+## Effects
+
+This tab holds the equalizer and the effects of the chosen track, in the order that the sound goes through them.
+
+Open it at `#song`.
+
+Table: Effects. The order
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **An effect** | Button | Shows one effect in the chain. Drag it, or use the arrows, to change the order. |
+| **Ducked by** | 17 choices | Lets another track turn this effect up, as a kick does with a bass. |
+| **Add an effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
+
+Table: Effects. EQ
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **EQ** | ON, OFF | Turns the equalizer on and off. |
+| **Low** | -15 to 15 dB | Turns the bottom of the sound up or down. |
+| **Low at** | 20 to 500 Hz | Sets where the bottom ends. |
+| **Middle** | -15 to 15 dB | Turns the middle up or down. |
+| **Middle at** | 200 Hz to 8 kHz | Sets where the middle is. |
+| **Its focus** | 0.3 to 6 | Makes the middle band narrow. |
+| **High** | -15 to 15 dB | Turns the top up or down. |
+| **High at** | 1.5 to 16 kHz | Sets where the top starts. |
+| **Low cut** | Off to 500 Hz | Takes away everything under it. |
+| **Upper** | -15 to 15 dB | Turns a second middle band up or down. |
+| **Upper at** | 200 Hz to 8 kHz | Sets where the second band is. |
+| **High cut** | Off to 2 kHz | Takes away everything over it. |
+
+Table: Effects. Each effect
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **More** | Button | Opens the rest of the controls of the effect, and Less closes them. |
+| **On** | ON, OFF | Turns the effect on and off. |
+| **Remove** | Button | Takes the effect out of the chain. |
+| **Its own knobs** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-effects.md) lists them. |
+| **Amount** | 0 to 100 | Sets how much of the effect you hear. |
+
+## Chords
+
+This tab holds the chords of the chosen part. The notes of the song follow them.
+
+Open it at `#song`.
+
+Table: Chords. The chords
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A chord** | Menu | Plays the chord, and opens its menu. |
+| **Its length** | 1 to 16 beats | Sets how long the chord lasts. |
+| **Remove** | Button | Takes the chord out. |
+
+Table: Chords. Next
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Next** | Button | Adds a chord that often follows. Edim is one in D dorian. |
+
+Table: Chords. Where they play
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Make every sound follow** | Button | Makes every track follow the chords. |
+| **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
+
+Table: Chords. Closer
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **All the chords** | Button | Opens the Chords room with this part. |
+| **Tuning** | Button | Opens the Tuning room. |
+
+## Mix
+
+This tab holds a strip for each track, then the groups, the shared effects and the whole song.
+
+Open it at `#song`.
+
+Table: Mix. Console
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Console** | Menu | Chooses the sound of a mixing desk for every channel. |
+
+Table: Mix. Each track
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The track's name** | Button | Opens its effects. |
+| **Level** | 0 to 100 | Sets how loud the track is. |
+| **Place** | 100 left to 100 right | Puts the track to the left or to the right. |
+| **EQ** | ON, OFF | Turns the equalizer of the track on and off. |
+| **Noise gate** | ON, OFF | Silences the track when it is quiet. |
+| **Compressor** | ON, OFF | Turns the compressor of the track on and off. |
+| **Mute** | ON, OFF | Silences the track. |
+| **Solo** | ON, OFF | Plays this track and no other. |
+
+Table: Mix. Where it goes
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Goes to** | Menu | Sends the track to the whole song or to a group. You can drag it there too. |
+| **New group** | Button | Makes a group. Drag tracks to it to turn them up and down together. |
+
+Table: Mix. Shared effects
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Order** | Drag | Changes the order of the shared effects. |
+| **Into the next** | 0 to 100 | Sets how much of one shared effect goes on into the next. |
+| **Change** | Button | Puts another effect in this place. |
+| **Its own knobs** | 0 to 100 | Shape the effect. [Effects](ref-effects.md) lists them for each type. |
+
+Table: Mix. Whole song
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Song level** | 0 to 100 | Sets how loud the song is. |
+| **Balance it for me** | Button | Sets every level and tone from what each sound plays. |
+| **EQ** | ON, OFF | Turns the equalizer of the whole song on and off. |
+| **Compressor** | ON, OFF | Turns the compressor of the whole song on and off. |
+| **Master** | Menu | Chooses how the song is finished. |
+| **Listen on** | Menu | Lets you hear the song as other speakers play it. The song is not changed. |
+
+Table: Mix. Whole song, More
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Threshold** | -40 to 0 dB | Sets the level where the compressor starts. |
+| **Ratio** | 1.5 to 10 | Sets how hard the compressor presses. |
+| **Attack** | 0.1 to 30 ms | Sets how fast it starts. A slow one lets the hits through. |
+| **Release** | Auto to 1200 ms | Sets how fast it lets go. At Auto it follows the music. |
+| **Make up** | 0 to 15 dB | Adds level after the compressor. |
+| **Bass ignored** | Off to 300 Hz | Keeps the compressor from the bass under this. |
+| **Glue** | 0 to 100 | Presses the whole song together by 4 dB at most. |
+| **Desk drive** | 0 to 100 | Pushes every channel into the desk. |
+| **Tape** | 0 to 100 | Puts the whole song onto tape. |
 
 ## Perform
 
-Three pages for playing in front of people.
+This tab plays the song live: moves that you hold, an instrument to play, a recorder for what you play, and loops.
 
-Open it at [`#/?over=perform/looper`](#/?over=perform/looper).
+Open it at `#song`.
 
-Table: Controls: perform
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **LOOPER** | Button | Shows the looper. |
-| **DECKS** | Button | Shows the way to the DJ studio. |
-| **KEY ZONES** | Button | Shows which keys belong to which track. |
-| **Close** | Button | Closes the window. |
-| **1 to 4** | Button | Chooses the loop, and shows what it does and how long it is. |
-| **RECORD** | Button | Records the microphone into the loop, from the next bar. |
-| **CANCEL** | Button | Gives up the recording before its bar comes. |
-| **FINISH AND PLAY** | Button | Ends the recording at the bar and plays the loop. |
-| **ADD A LAYER** | Button | Records more on top of the loop while it plays. |
-| **KEEP AND PLAY** | Button | Ends the layer and goes on playing. |
-| **PLAY** | Button | Plays the loop that is stopped. |
-| **STOP** | Button | Stops the loop at the bar. |
-| **UNDO** | Button | Removes the last layer. |
-| **REDO** | Button | Brings the last layer back. |
-| **MORE** | Button | Opens a menu that halves, doubles, reverses or clears the loop. |
-| **LOOP 1 LEVEL** | 0 to 200 % | Sets the level of the chosen loop. |
-| **KEEP OLD LAYERS** | 0 to 100 % | Sets how much of the older layers stays each time you add one. |
-| **PLAYS THROUGH THE MIX** | Button | Sends the loop through the effects of a track, or straight to the mix. |
-| **MICROPHONE OFF** | Button | Plays the microphone, so that you hear yourself. The browser asks for permission first. |
-| **MICROPHONE ON** | Button | Turns the microphone off. |
-| **OPEN THE DJ STUDIO** | Button | Opens the studio with two records and a mixer. |
-| **ADD A ZONE** | Button | Adds the first zone, which gives every key to the selected track. |
-| **Track of a zone** | Button | Chooses the track that the keys play. |
-| **FROM** | C-1 to G9 | Sets the lowest key of the zone. |
-| **TO** | C-1 to G9 | Sets the highest key of the zone. |
-| **ANY CHANNEL** | ANY CHANNEL, 1 to 16 | Chooses the MIDI channel that the zone listens to, or all of them. |
-| **Remove zone 1** | Button | Removes the zone. |
-| **ZONE** | Button | Adds another zone for the selected track. |
-
-## Audio clips
-
-Records takes, brings in sound files and edits the clips of an audio track. Open it from the menu TRACK, or by a click on a clip.
-
-Open it at [`#/?over=clips/1`](#/?over=clips/1).
-
-Table: Controls: audio clips
+Table: Perform. The moves
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Track** | Button | Chooses the track to edit. |
-| **Close** | Button | Closes the page. |
-| **Add files** | Button | Puts sound files on the track at the cursor. |
-| **Record** | Button | Records one take from the microphone, from the bar of the cursor. Press it again to stop. |
-| **Record takes** | Button | Records a take each time the loop comes round, and makes a comp of them. |
-| **Play** | Button | Plays or stops the song. |
-| **Move** | Button | Makes a drag move a clip, trim its edges or change its fades. |
-| **Slip** | Button | Makes a drag move the sound inside a clip that stays in its place. |
-| **Warp** | Button | Makes a drag move the warp markers of a clip. A double click adds one. |
-| **Split** | Button | Cuts the clip in two at the cursor. |
-| **Duplicate** | Button | Puts a copy after the clip. |
-| **Crossfade** | Button | Blends the clip into the next one. |
-| **Delete** | Button | Removes the clip. |
-| **Undo** | Button | Removes the last edit. |
-| **Redo** | Button | Brings back the edit that you removed. |
-| **Snap** | Bar, Beat, 1/16, 1/32, Off | Sets the grid that clips and edges move by. |
-| **−** | Button | Shows more bars. |
-| **+** | Button | Shows fewer bars. |
-| **All** | Button | Shows the whole song. |
-| **The clips** | Button | Shows the clips on the bars, and the lanes of a comp under them. Drag to edit them. |
-| **Name** | 40 characters for a clip, 24 for a comp or a lane | Names the clip, the comp or the lane that is selected. |
-| **Gain, dB** | -60 to 24 dB | Sets the level of the clip. |
-| **Transpose, semitones** | -48 to 48 | Moves the pitch of the clip and keeps its speed. |
-| **Times** | 1 to 64 | Plays the clip that many times in a row. |
-| **Fade in, ms** | 0 to 600000 ms | Sets how long the clip takes to reach its level. |
-| **Fade out, ms** | 0 to 600000 ms | Sets how long the clip takes to fall silent at its end. |
-| **Fade shape** | Smooth, Equal power, Straight | Sets the curve of both fades. |
-| **Reverse** | Button | Plays the clip backwards. |
-| **Mute** | Button | Silences the clip. |
-| **Follow the song's tempo** | Button | Stretches the clip so that it keeps time with the song. |
-| **Its tempo** | 20 to 300 BPM | Sets the tempo that the recording was made at. |
-| **Half** | Button | Halves the tempo of the recording. |
-| **Double** | Button | Doubles the tempo of the recording. |
-| **Mode** | Full mix, Beats, Tones, Texture, As tape | Chooses the way of stretching, for the kind of sound. |
-| **Grain, ms** | 10 to 500 ms | Sets the length of the grains of the mode Texture. |
-| **Scatter, %** | 0 to 100 % | Sets how unevenly the grains of the mode Texture lie. |
-| **Find tempo** | Button | Finds the tempo of the recording and puts its first downbeat on a bar. |
-| **Find attacks** | Button | Marks where the notes of the recording start. |
-| **To** | Quarters, Eighths, Sixteenths | Sets the grid that Straighten uses. |
-| **Strength, %** | 1 to 100 % | Sets how near to the grid Straighten moves the attacks. |
-| **Straighten** | Button | Moves the attacks of the recording to the grid. |
-| **Marker at the cursor** | Button | Adds a warp marker at the cursor. |
-| **Clear markers** | Button | Removes the warp markers of the clip. |
-| **Make a comp** | Button | Makes a comp of a recording that went round a loop. |
-| **Crossfade, ms** | 0 to 500 ms | Sets how long one part of a comp blends into the next. |
-| **Flatten** | Button | Makes ordinary clips of the parts of the comp. |
-| **Delete comp** | Button | Removes the comp and its clips. |
-| **Colour** | 8 colours | Sets the colour of the lane. |
-| **Hear it alone** | Button | Plays the whole lane in place of the comp. |
-| **Use all of it** | Button | Makes the comp from this lane only. |
+| **Stutter** | Hold | Repeats a slice while you hold it. |
+| **Chop** | Hold | Cuts the sound up. |
+| **Reverse** | Hold | Plays the last bar backwards. |
+| **Shuffle** | Hold | Mixes the beats up. |
+| **Half time** | Hold | Plays at half the speed. |
+| **Scratch** | Hold | Moves the sound as a hand moves a record. |
+| **Filter drop** | Hold | Shuts the filter, and opens it when you let go. |
+| **Build** | Hold | Rises to a peak. |
+| **Echo out** | Hold | Lets the song trail away in echoes. |
+| **Brake** | Hold | Slows the song to a stop. |
+| **Spin back** | Hold | Winds the song back. |
+| **Breath** | Hold | Puts in a moment of silence. |
+| **Moves on** | Everything, or one track | Chooses what the moves act on. |
 
-## Export
-
-Makes sound files and a MIDI file of the song, or of some of its bars.
-
-Open it at [`#/?over=export`](#/?over=export).
-
-Table: Controls: export
+Table: Perform. Play it live
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Mix** | Button | Makes one file of the whole song, as you hear it. |
-| **Stems** | Button | Makes a file for each track, group and send effect. |
-| **MIDI** | None, As played, As written | Makes a MIDI file of the notes, as they sound or as the patterns have them. |
-| **Bars** | Whole song, the loop, a section, From and to | Chooses the part of the song to export. |
-| **From** | The bars of the song | Sets the first bar to export. |
-| **To** | The bars of the song | Sets the last bar to export. |
-| **Tail** | None, 10 or 30 seconds at most | Sets how long the file waits for echoes to end after the last bar. |
-| **Bits** | 16, 24, 32 | Sets how exactly each sample is stored. |
-| **Rate** | 44.1, 48, 96 kHz | Sets the number of samples in a second. |
-| **Export** | Button | Makes the files and saves them. While it works, the button says Stop. |
-| **Close** | Button | Closes the window. |
+| **Remix** | Button | Opens the Remix room. |
+| **Decks** | Button | Opens the Decks room. |
+| **Tape** | Button | Opens the tape machine. |
 
-## The transforms window
-
-The window shows the transforms of one track in one section. The other sections keep their notes.
-
-Open it at [`#/?over=transforms/3/2`](#/?over=transforms/3/2).
-
-Table: Controls: the transforms window
+Table: Perform. Each box
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **PLAY** | Button | Starts or stops the song. |
-| **Track name** | Button | Shows the transforms of another track. |
-| **FIT CHORDS** | Button | Keeps the notes on strong beats on the notes of the chord. |
-| **SURPRISE** | Button | Puts one of the ready sets of transforms in place of yours, by chance. |
-| **NOTES** | Button | Opens the pattern in the note editor. |
-| **RESET** | Button | Removes the transforms, sets the lanes to no change and brings the notes back. |
-| **BAKE** | Button | Keeps the result as the notes of the pattern and sets the lanes to no change. |
-| **Close** | Button | Closes the window and keeps the transforms. |
-| **LANE** | Button | Adds a lane from the list. |
-| **STEP** | Button | Adds a lane that moves the notes by steps of the scale. |
-| **OCTAVE** | Button | Adds a lane that moves the notes by octaves. |
-| **DENSITY** | Button | Adds a lane that adds notes or takes some away. |
-| **TIME SPEED** | Button | Adds a lane that plays the notes faster or slower. |
-| **BAR 1** | Button | Keeps the bar as it was before the transforms. It shows when there is a lane. |
-| **ALL** | Button | Repeats the first bars of the lane: 2, 4 or 8 of them. |
-| **Remove lane** | Button | Removes the lane. |
-| **Lane** | Button | Sets one value for each bar. A double click resets a bar. |
-| **TIME** | Button | Shows the transforms that change the time. |
-| **PITCH** | Button | Shows the transforms that change the pitch. |
-| **ORDER** | Button | Shows the transforms that change the order of the notes. |
-| **SHAPE** | Button | Shows the transforms that change how the notes are played. |
-| **Transform** | Button | Adds the transform to the whole section. Each group has its own. |
-| **Transform in use** | Button | Removes the transform. |
+| **More** | Button | Opens the rest of the controls of the box, and Less closes them. |
 
-## The overview
-
-The overview shows the whole song on one screen: the tracks from top to bottom, the sections from left to right.
-
-Open it at [`#/overview`](#/overview).
-
-Table: Controls: the overview
+Table: Perform. The instrument
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Section** | Button | Moves the song to the first bar of the section. |
-| **Track name** | Button | Shows the row of the track on the whole screen. |
-| **M** | Button | Silences the track. |
-| **S** | Button | Plays only this track and the others that have it on. |
-| **Place** | Button | Goes to that section and track on the timeline. A double click opens the notes. |
-| **VIDEO** | Button | Opens the scenes of the picture. |
+| **Play from the keys** | ON, OFF | Plays the chosen track from the letters of the keyboard. |
+| **Letters’ loudness** | 1 to 127 | Sets how loud the letters play. |
+| **MIDI keyboard** | ON, OFF | Plays the chosen track from a MIDI keyboard. |
 
-## The score
-
-The score shows the notes of the song on staves.
-
-Open it at [`#/score`](#/score).
-
-Table: Controls: the score
+Table: Perform. Record
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **TIMELINE** | Button | Goes back to the timeline. |
-| **Part name** | Button | Shows that track. |
-| **SINGLE PART** | Button | Switches between one track and all of them. The button says "SINGLE PART" or "FULL SCORE". |
-| **AUTO** | Button | Chooses the clef by the height of the notes. |
-| **TREBLE** | Button | Uses the treble clef. |
-| **BASS** | Button | Uses the bass clef. |
-| **ABC** | Button | Shows the notes as ABC text that you can change. |
-| **APPLY ABC** | Button | Writes the ABC text into the pattern as notes. |
-| **COPY ABC** | Button | Copies the ABC text to the clipboard. |
-| **SVG** | Button | Saves the score as a picture. |
+| **Record** | ON, OFF | Records what you play into the pattern. |
+| **Click** | ON, OFF | Plays a click on every beat. |
+| **Straighten** | 0 to 100 | Sets how far a recorded note moves to the nearest step. |
 
-## The library
-
-The library holds the songs, the studios, the effects, the pictures, the lessons and the genres.
-
-Open it at [`#/library/songs/song:river`](#/library/songs/song:river).
-
-Table: Controls: the library
+Table: Perform. Loops
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **TIMELINE** | Button | Goes back to the timeline. |
-| **LIBRARY** | Button | Shows the items of the program, with a picture of each. |
-| **SOURCE** | Button | Shows the scripts of the program. |
-| **Kind** | Button | Shows only the items of one kind or one group. The number tells how many there are. |
-| **Search the library** | Text | Leaves only the items that have the word in their name or description. |
-| **Item** | Button | Shows what the item is. A double click opens it. |
-| **OPEN SONG** | Button | Opens the song in the timeline in place of yours. |
-| **MAKE A SONG** | Button | Makes a new song in the genre and opens the composer. |
-| **ADD TO TRACK** | Button | Puts the effect in the first free insert of the selected track. |
-| **WATCH** | Button | Opens the picture and plays it. |
-| **READ** | Button | Opens the page of the manual. |
-| **OPEN** | Button | Opens the studio, the lesson or the rack. |
-| **HEAR** | Button | Plays the song or the genre without opening it. The button changes to "STOP". |
-| **MAKE MY OWN** | Button | Opens a copy of the genre in the genre editor. |
-| **EDIT SPL** | Button | Opens the script of the item. |
+| **A loop** | Record, Play, Stop | Records a loop, then plays it and stops it. |
+| **What is recorded** | The track, Microphone | Chooses what goes into a loop. |
+| **Length of a new loop** | 1, 2 or 4 bars | Sets how long the next loop is. |
+| **Level** | 0 to 200 | Sets how loud the loop is. |
+| **Keeps** | 0 to 100 | Sets how much of the loop stays when you play over it. |
+| **Half as long** | Button | Halves the loop. |
+| **Twice as long** | Button | Doubles the loop. |
+| **Backwards** | ON, OFF | Plays the loop backwards. |
 
-## The source browser
+## Video
 
-The columns go from the kinds and the files to the text, and to the parts of the file.
+This tab holds the pictures of the song. A scene is a stretch of the video, and each scene has up to four layers.
 
-Open it at [`#/source/songs/river`](#/source/songs/river).
+Open it at `#song`.
 
-Table: Controls: the source browser
+Table: Video. The video
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Search every file** | Text | Leaves only the files with the word in their name. |
-| **Kind** | Button | Shows the files of one kind. The number tells how many there are. |
-| **File** | Button | Opens the text of the file. |
-| **OPEN SONG** | Button | Does what fits the file: opens a song or a studio, plays a genre, or adds an effect. |
-| **APPLY** | Button | Checks the text and puts it to use in the running program. |
-| **REVERT** | Button | Brings back the original text. |
-| **EVAL** | Button | Runs the selected text, or the line. |
-| **USES** | Button | Lists the places that use the name at the cursor. |
-| **DEFINITION** | Button | Lists the places that define the name at the cursor. |
-| **COPY** | Button | Copies the text. |
-| **CONSOLE** | Button | Shows or hides the console under the text. |
-| **State of the script** | Button | Says whether the script has an error. A click goes to the line of the error. |
-| **Part** | Button | Shows only that part of the file. "Whole file" shows everything. |
-| **HEAR** | Button | Plays the song without opening it. |
+| **The video** | Picture | Shows the video. Press it twice for the full screen. |
 
-## The look
-
-Opens from "Change the look" in the top bar.
-
-Open it at [`#/?over=style`](#/?over=style).
-
-Table: Controls: the look
+Table: Video. The scene
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Colours** | Button | Chooses the colours: "PAPER", "CHALK", "SLATE" or "OBSIDIAN", which is dark. |
-| **Lines** | Button | Chooses how thick the lines are: "THIN", "BOLD" or "HEAVY". |
-| **Size of the controls** | Button | Chooses the size of the controls: "COMPACT", "STANDARD" or "ROOMY", which is easier to hit. |
-| **Effects** | Button | Chooses how the effects are coloured: "TINTED", "PLAIN" or "DARK SCREEN". |
-| **MORE** | Button | Shows or hides the two sliders under it. |
-| **SLIDER COLOUR** | 20 to 75 % | Sets how strong the colour inside the sliders is. |
-| **EFFECT PICTURES** | 38 to 84 pixels | Sets the height of the picture on each effect. |
+| **Scene length** | 2, 4, 8, 16 bars | Sets how long the scene is. |
+| **Cut** | Button | Cuts the scene in two. |
+| **Add** | Button | Adds an empty scene. |
+| **Copy** | Button | Adds a copy of the scene. |
+| **Remove** | Button | Takes the scene out. |
+| **Write another video** | Button | Makes a new video for the whole song. |
+| **Follow music scenes** | Button | Gives the video a scene for each part of the song. |
 
-## The meter window
-
-Opens from "Another meter, and swing" in the meter menu of the top bar.
-
-Open it at [`#/?over=meter`](#/?over=meter).
-
-Table: Controls: the meter window
+Table: Video. In this scene
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SWING** | 50 to 75 % | Delays every second sixteenth. 50 is even. |
-| **Meter** | Button | Sets the meter you press, such as 3/4 or 7/8. |
-| **Beats in a bar** | 1 to 32 | Sets the number of beats in a bar. |
-| **-** | Button | Takes one beat from the bar. |
-| **+** | Button | Adds one beat to the bar. |
-| **Length of a beat** | Button | Sets the note that is one beat: 1, 2, 4, 8 or 16. |
-| **DONE** | Button | Closes the window. |
+| **A picture** | ON, OFF | Chooses one thing in the scene, and shows its controls. |
+| **Show** | ON, OFF | Shows the thing or hides it. |
+| **Remove** | Button | Takes the thing out of the scene. |
+| **Add something** | Button | Shows the pictures, to add one. |
 
-## The keyboard
-
-Opens from "Show the keyboard" in the top bar.
-
-Table: Controls: the keyboard
+Table: Video. Front to back
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Key** | Button | Plays the selected track at that pitch. |
-| **61** | Button | Shows five octaves. |
-| **88** | Button | Shows the whole range of a piano. |
-| **-** | Button | Moves the five octaves down. |
-| **+** | Button | Moves the five octaves up. |
-| **Hide keyboard** | Button | Closes the keyboard. |
+| **Bring it forward** | Button | Moves the thing one layer to the front. |
+| **Send it back** | Button | Moves the thing one layer to the back. |
+| **Copy** | Button | Adds another like it. |
+| **Layers** | ON, OFF | Shows a layer or hides it. |
 
-## Drone Lab
-
-Drone Lab is an instrument that sounds without end: four voices, twelve LFOs, a circle of feedback, effects for each voice, and effects for all.
-
-Open it at [`#/open/lab/drone`](#/open/lab/drone).
-
-Table: Controls: drone lab
+Table: Video. Order
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **PLAY DRONE** | Button | Starts the drone. While it plays the button says "STOP DRONE". |
-| **KEEP IN SONG** | Button | Adds the drone to the open song as a track. |
-| **Program** | Button | Opens the 39 ready drones, each with a picture of its sound. |
-| **SAVE THIS SOUND** | Button | In the list of programs: keeps the sound under the name you type, in this browser. A track can use it too. |
-| **Note** | C to B | Sets the note that all the voices are tuned from. |
-| **Octave** | 1 to 4 | Sets the octave of the note. |
-| **GLIDE** | 0 to 4 minutes | Sets how long the drone takes to reach a new note. |
-| **WEIGHT** | at once to 1 hour | Sets how long any other change takes. |
-| **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
-| **PANEL, MACHINE** | Button | Shows the same sound as knobs, or as a machine you move by hand. |
-| **PULSE TEMPO** | 5 to 300 a minute | Sets how fast the pulse ticks. Each tick moves every voice on by one hole. |
-| **SWING** | 0 to 100 % | Makes every second tick late. |
-| **SOFT** | 0 to 100 % | Sets how slowly a voice opens at a peg. |
-| **HOLES** | 1 to 16 | Sets how many ticks a voice takes to come round. |
-| **DAMPER** | 0 to 100 % | Sets how far a voice closes between pegs. At 0 % it sounds on. |
-| **FALL** | 20 ms to 6 s | Sets how long a voice takes to close after a peg. |
-| **STORE** | Button | Under A, B, C and D in Travel: keeps the sound as it is now. |
-| **A, B, C, D** | Button | Starts a slow move to the sound stored there. |
-| **TRAVEL TIME** | 1 second to 4 hours | Sets how long the next move takes. |
-| **HOLD** | Button | Stops the move where it is. GO ON starts it again. |
-| **GO BACK** | Button | Returns to where the move began, in the time it took to come. |
-| **STAY HERE** | Button | Ends the move and keeps the sound as it is now. |
-| **DELAY TIME** | 20 ms to 6 s | Sets how long after the sound its echo comes. A change slides, and bends the pitch of the echo. |
-| **DELAY IN TIME** | Button | Sets the time of the delay in beats of the song. |
-| **DELAY FEEDBACK** | 0 to 100 % | Sets how much of the echo is repeated. |
-| **DELAY TONE** | 0 to 100 % | Sets how bright the echo is. |
-| **DELAY MIX** | 0 to 100 % | Sets how loud the echo is. |
-| **SPACE** | 0 to 100 % | Adds reverberation to the whole drone. |
-| **LEVEL of the drone** | 0 to 100 % | Sets how loud the whole drone is. |
-| **LFO 1 to 12** | Button | Selects an LFO. Drag it onto a control to join them, or hold it to choose its shape. |
-| **Number of an LFO** | Button | Takes the LFO in hand: click a control next to join them. |
-| **RATE** | 19 minutes to 82 Hz | Sets the speed of the selected LFO. |
-| **IN TIME** | Button | Sets the speed in beats of the song. |
-| **DEPTH** | 0 to 100 % | Sets how far the LFO moves everything it is joined to. |
-| **PHASE** | 0 to 360 degrees | Sets where in the wave the LFO starts. |
-| **VOICE TO VOICE** | 0 to 180 degrees | Sets how far each voice hears the LFOs behind the voice before it. |
-| **TUNING** | Button | Opens the 23 tunings. A tuning is the list of pitches that RATIO can choose. |
-| **HEAR IT AS** | Button | Sets the four voices to an example of the tuning. |
-| **MUTE** | Button | Silences the voice. |
-| **SOLO** | Button | Plays this voice alone. |
-| **X, Y, Z** | 0 to 100 % | Choose the wave by the place of a point in the cube. |
-| **RATIO** | Button | Sets the pitch of the voice as a step of the tuning. |
-| **FINE** | -50 to 50 cents | Tunes the voice a little, which sets how fast it beats against the others. |
-| **LEVEL** | 0 to 100 % | Sets how loud the voice is. |
-| **PAN** | L100 to R100 | Places the voice from left to right. |
-| **NOISE** | 0 to 100 % | Adds noise to the voice. |
-| **NOISE COLOUR** | brown to violet | Sets how dark or bright the noise is. |
-| **IN ORBIT** | Button | Sends the voice round your head. While it is off the button says "STILL". |
-| **ALL IN ORBIT** | Button | Sends all four voices round your head, or stops them. |
-| **Direction of an orbit** | Button | Sets which way round your head the voice goes. |
-| **Orbits from above** | Button | Shows your head and the ellipse of each voice. Drag a voice along its ellipse, or drag a square to change the shape. |
-| **ONE TURN** | 0.5 s to 5 minutes | Sets how long the voice takes to go round. |
-| **SIZE** | 0.5 to 6 m | Sets how large the ellipse is. |
-| **STRETCH** | 0 to 95 % | Sets how long and narrow the ellipse is. |
-| **FAR END** | 0 to 360 degrees | Sets where the far end of the ellipse is: 0 is in front of you, 90 is to the right. |
-| **TILT** | -90 to 90 degrees | Leans the ellipse, so that the voice goes above and below you. |
-| **HEADPHONES, SPEAKERS** | Button | Sets what you listen to the orbits with. |
-| **SPEED** | x0.06 to x16 | Sets the speed of all the orbits together. |
-| **DOPPLER** | 0 to 300 % | Sets how much the pitch bends as a voice comes near and goes away. |
-| **Circle of feedback** | Button | Joins the voices and the modules. Drag from one to another, or click one and then the other. |
-| **FEEDBACK** | 0 to 100 % | Turns all the lines of the circle up or down together. |
-| **TUNE** | -36 to 36 semitones | Sets the pitch of a feedback module. |
-| **TONE** | 0 to 100 % | Sets how bright a feedback module is. |
-| **+ INSERT** | Button | Puts in an effect: one voice's own, before it is placed, or one for all, after the filter bank. |
-| **OUT** | Button | Takes the sound of an insert in hand: drop it on another insert to join them. |
-| **FILTER BANK** | 0 to 100 % | Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz. |
-| **FINAL MIX** | 0 to 100 % | Sets how much of each part goes straight out. |
+| **More** | Button | Opens the rest of the box, and Less closes it. |
+| **Export** | Button | Opens the Export room at Video. |
+| **Move this scene earlier** | Button | Moves the scene one place towards the start. |
+| **Move this scene later** | Button | Moves the scene one place towards the end. |
+| **A scene** | ON, OFF | Chooses the scene, and moves the play line to it. |
+| **Colour** | 8 colours, or your own | Sets the colour behind everything. |
+| **Name** | Text | Names the scene. |
 
-## Tape Table
-
-The Tape Table is a loop of tape that runs over bark, stone and rust and is knocked by marbles, in a studio. It can hang from the ceiling and run backwards. The path of the tape is the length of the loop.
-
-Open it at [`#/open/lab/tape-table`](#/open/lab/tape-table).
-
-Table: Controls: tape table
+Table: Video. Pictures
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Table** | Button | Opens the starting tables. The button shows the name of the table. The tape stays. |
-| **Record** | Button | Records a new loop from the next bar, or at once when the song is stopped. |
-| **Sounds** | Button | Records a chord in the key of the song, or a drone from the Drone Lab. |
-| **Turning** | Button | Stops the tape and starts it again. |
-| **Backwards** | Button | Runs the tape the other way, and forwards again. It slows, stops and comes up to speed. By the clock of the song, it comes up on a beat. |
-| **Overdub** | Button | Records on top of the loop until you press it again. |
-| **Hold** | Button | Plays the loop and wears nothing. The logs and the magnets rest. |
-| **Run on** | Button | Lets laps go by unheard in a few seconds, with all their wear. Press it again to stop there. |
-| **Start again** | Button | Puts back the recording as it was before it wore. |
-| **Add** | Button | Puts something on the table: what holds the tape, what wears it, or what moves it. |
-| **Closer, Farther** | Button | Zooms the view. The wheel or two fingers do the same where they point. |
-| **Show the whole loop** | Button | Fits all of the tape in the view. |
-| **Go to what is chosen** | Button | Brings the view to the head, the log or the post you chose. |
-| **Records** | Button | Chooses what the tape records: the song, a track or nothing. |
-| **Clock** | Button | Chooses the clock of the loop. By the song's it is whole beats at any tempo, and the motor follows. By its own it is as long as its tape. |
-| **The strip of beats** | Button | Shows the loop as a length of time, with its heads. Press a length between two heads to set it: 3 beats, a triplet, 2 bars. The head moves there and is kept there. |
-| **Loop** | Button | Sets how long the whole loop is, in beats or bars. |
-| **Snap** | Button | Sets what lengths stop at when you drag. Hold Shift to drag anywhere. |
-| **After, By** | Button | Sets what the chosen head is counted from, and how long after it. |
-| **Bars, Time** | up to an hour | Draws the table out or in until the path takes that much tape. |
-| **More tape** | Button | Adds 10 to 340 metres of tape, folded back and forth or in one long run. |
-| **Splice** | 5 ms to 2 s | Sets how long the ends of the loop fade into each other. |
-| **Level** | 0 to 100 % | Sets how loud the tape or the head is. |
-| **Hiss** | 0 to 100 % | Sets the noise of the tape. |
-| **Speed** | 4.75 to 38.1 | Sets the speed of the tape in centimetres a second. By the clock of the song, a recorded loop keeps its speed. |
-| **Head** | Button | Sets what the head does: Off, Play, Record, Erase or Loss. |
-| **Place** | 0 to the length of the loop | Moves the head, the magnet, the hammer or the pinch along the tape. |
-| **Pan** | left to right | Sets where the head is heard. |
-| **Condition** | Button | Sets what is wrong with the head, or how its bias is set, as a starting point. |
-| **Fault** | Button | Adds one thing wrong with the head. Each one has a knob, and can be seen on the head. |
-| **Bias** | 0 to 200 % | Sets the bias of a record or an erase head. 100 % is lined up. Less distorts, and more dulls. |
-| **Clean** | Button | Takes the oxide off the head. |
-| **Press** | 0 to 100 % | Sets how hard the log leans on the tape. |
-| **Rough** | 0 to 100 % | Sets how sharp the surface is. On a stone the knob says Wobble. |
-| **Made of** | Button | Chooses one of eleven materials for the log. |
-| **Weight** | 0 to 100 % | Sets how heavy the marble or the hanging weight is. A heavy marble pushes the tape farther. A heavy weight pulls the loop tighter. |
-| **Flick** | Button | Sends the marble off, each time another way. You can throw it by hand too. |
-| **Lump, Slack spring, Stick, Force, Bunch** | 0 to 100 % | Sets how much the wheel, the arm, the roller, the hammer or the pinch moves the tape. |
-| **Every, Strikes every, Turns every, Swings every** | Button | Sets how often it goes, in time with the song or by its own time. |
-| **Rocks every** | Button | Turns the tilt of the table round in time with the song. |
-| **Tilt** | 0 to 6 degrees | Tilts the table under the marbles. |
-| **Rocks** | 0 to 30 s | Sets how long the tilt takes to go round the table. 0 keeps it still. |
-| **Leans to** | 0 to 360 degrees | Sets which way the table tilts. |
-| **Dish** | 0 to 100 % | Hollows the table, so marbles roll to the middle. |
-| **Light** | 0 to 100 % | Sets how bright the studio is. |
-| **Turning speed** | -10 to 10 turns a minute | Sets how fast the log turns. The knob says Turning. |
-| **Face** | 0 to 360 degrees | Turns the log by hand. |
-| **Strength** | 0 to 100 % | Sets how strong the magnet is. |
-| **Height** | 0.5 to 8 cm, 5.3 to 225 cm | Sets how far over the tape the magnet hangs, or how high a post, a hook, a pulley or a weight holds the tape. |
-| **Swing time** | 0.5 to 30 s | Sets how long one swing takes. |
-| **Swing** | 0 to 8 cm | Sets how far the magnet swings to each side. |
+| **Your own** | Button | Adds a picture or a movie from your computer. |
+| **Kind of picture** | 8 choices | Shows one kind of picture. |
+| **Find a picture** | Text | Shows the pictures whose name has these words. |
 
-## Stellate 85
+## Movement of a sound
 
-Stellate 85 is an 8-bit studio of four tracks and four screens. The keys 1 to 4 choose the screen.
+On the song, a strip under each track shows what moves its sound. Go near it, or press it twice.
 
-Open it at [`#/open/lab/stellate-85`](#/open/lab/stellate-85).
+Open it at [`#t3.move`](#t3.move).
 
-Table: Controls: stellate 85
+Table: Movement of a sound. Each movement
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **BPM** | 40 to 240 | Sets the tempo of the piece. |
-| **PLAY** | Button | Plays the whole piece, or one pattern on the screens for notes and sound. |
-| **SONG** | Button | Shows the four tracks and the places of the piece. |
-| **NOTES** | Button | Shows the notes of one track in one pattern. |
-| **SOUND** | Button | Shows the eight digits of the sound of a track. |
-| **FILE** | Button | Shows the name, a new piece, the ways out and the demos. |
-| **UNDO** | Button | Takes back the last change. |
-| **REDO** | Button | Makes the change again. |
-| **Track** | Button | Shows the notes of the track. |
-| **MUTE** | Button | Silences the track. |
-| **Volume** | 0 to 15 | Sets how loud the track is. |
-| **Place** | Button | Selects one place of the piece. The letter is its pattern. |
-| **Pattern at this place** | Button | Chooses the pattern that the selected place plays, an empty one, or a copy. |
-| **ADD PLACE** | Button | Adds a place after the selected one, with the same pattern. |
-| **REMOVE** | Button | Takes the selected place out of the piece. |
-| **◀** | Button | Moves the place earlier. |
-| **▶** | Button | Moves the place later. |
-| **Pattern** | A to P | Chooses the pattern that you see. |
-| **Pattern length** | 1 to 4 bars | Sets the length of the pattern. |
-| **Note length** | 1 to 32 steps | Sets the length of the next note. |
-| **Chord** | 12 shapes | Sets what one click adds, from one note to a chord of four. |
-| **LOUD** | Button | Makes the selected notes loud, or plain again. |
-| **DELETE** | Button | Removes the selected notes. |
-| **LOWER** | Button | Shows lower notes. |
-| **HIGHER** | Button | Shows higher notes. |
-| **STEP ENTRY** | Button | Puts each note that you play at the cursor. |
-| **WORDS** | Button | Gives the notes of SPEECH a syllable each. |
-| **OCTAVE - and OCTAVE +** | Button | Moves the piano down or up an octave. |
-| **Sound before** | Button | Loads the sound before this one. |
-| **Sounds** | Button | Loads a sound that comes with the track. |
-| **Next sound** | Button | Loads the sound after this one. |
-| **The sound as eight digits** | 0 to F, eight times | Holds the whole sound as text, such as 14031873. |
-| **WAVE and the other digits** | 0 to F | Changes one part of the sound. |
-| **NAME** | Button | Holds the name of the piece. |
-| **NEW PIECE** | Button | Starts a piece with four empty tracks. |
-| **KEEP IN SONG** | Button | Adds the four tracks to the open song, with the pattern shown. |
-| **OPEN AS A NEW SONG** | Button | Makes a new song of the whole piece. |
+| **Line** | Menu | Draws a line over the song for one control of the sound. |
+| **Wave** | Menu | Adds a slow wave that moves one control. |
+| **Options** | Button | Opens the rest of the controls of a wave. |
+| **Shape** | 14 choices | Chooses the shape of the wave. |
+| **In time** | 21 choices | Sets the length of the wave in the time of the song. |
+| **Speed** | 0 to 127 | Sets the speed, when the wave is not in time. |
+| **Amount** | 0 to 100 | Sets how far the wave moves the control. |
 
-## The rack
+## The finder
 
-The rack holds modules with sockets. A cable from an output to an input lets one module move another.
+The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose stands at the foot with what you can do with it.
 
-Open it at [`#/rack`](#/rack).
+Open it at `#song`.
 
-Table: Controls: the rack
+Table: The finder
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Rack tabs** | Button | Show another rack or a cabinet of modules. |
-| **PLAY** | Button | Starts or stops the rack. |
-| **BPM** | 40 to 220 beats per minute | Sets the tempo of the rack. |
-| **SWING** | 50 to 75 % | Delays every other step of the rack. |
-| **Preset rig** | List | Loads a ready rack with its cables. |
-| **PATCHES** | Button | Lists the cables, so you can remove one. |
-| **CABLES OFF** | Button | Shows or hides the cables. |
-| **FLIP RACK** | Button | Turns the modules around to show the sockets. |
-| **ADD MODULE** | List | Adds a module to the rack. |
-| **CLEAR** | Button | Removes all the cables. |
-| **COMMIT TO SONG** | Button | Writes the patterns and the tempo of the rack into the song. |
-| **FOLD** | Button | Shows only the title of the module. |
-| **▲ and ▼** | Button | Move the module up or down in the rack. |
-| **M** | Button | Silences the module. |
-| **×** | Button | Takes the module out of the rack. |
-| **Socket** | Button | Opens a list of the sockets that fit, to put a cable in or to take one out. |
-| **VCO** | Depends on the module | Sets the pitch of the oscillator, in Hz. |
-| **CUTOFF** | Depends on the module | Sets the frequency at which the filter works, in Hz. |
-| **RES** | 0 to 100 % | Sets how strongly the filter raises the sound around the cutoff. |
-| **VCF EG** | -100 to 100 % on the drum, 0 to 100 % on POLY-SUB 88 | Sets how far the envelope moves the filter. |
-| **Decay knobs** | In ms | Set how long the sound or its filter takes to fall. |
-| **SUB ÷** | 1 to 16 | Divides the pitch of the oscillator by a whole number, which gives a lower voice. |
-| **R1 ÷ to R4 ÷** | 1 to 16 | Divide the clock, so that the sequence steps in another rhythm. |
-| **QUANT** | Button | Chooses the notes that the pitches are rounded to. |
-| **LEVEL** | 0 to 100 % | Sets the level of the module. |
-| **CH 1 to CH 4** | 0 to 100 % | Set the levels of the four inputs of the mixer. |
-| **OUT** | 0 to 100 % | Sets the level of the rack. |
-| **DLY TIME** | 80 to 750 ms | Sets the time between the echoes. |
-| **DLY FB** | 0 to 85 % | Sets how many echoes follow. |
-| **DLY WET** | 0 to 100 % | Sets the level of the echo. |
-| **REV WET** | 0 to 100 % | Sets the level of the reverb. |
-| **LFO HZ** | 0.05 to 12 Hz | Sets the speed of the LFO of the master. |
+| **Find** | Text | Shows what has these words in its name, its kind or its description. On the plane, everything else fades. |
+| **Close the library** | Button | Puts the finder away. The key is Escape. |
+| **A shelf** | Sounds, Effects, Parts, Songs, Genres, Racks, Studios, Pictures, Learn, Scripts, Commands, Manual | Shows one kind of thing. The number is how many there are. |
+
+Table: The finder. The thing in hand
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Hear** | ON, OFF | Plays the thing. You can press it while the song plays. |
+| **Use** | Button | Puts the thing on the chosen track. The button names the track. |
+| **Open** | Button | Opens the song, the studio or the page. |
+| **Change it first** | Button | Opens the Compose room with this genre. |
+| **Show** | Button | Goes to the place on the plane where the thing stands. |
+| **Put it away** | Button | Lets go of the thing. |
+
+## The Export room
+
+Makes files from the song: its sound, its notes or its video.
+
+Open it at [`#room:export/in`](#room:export/in).
+
+Table: The Export room. What
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **What** | The song, Each sound, The notes, Video | Chooses what the file holds. |
+| **Written as** | MIDI, MusicXML, Both | Chooses the kind of file for the notes. It is there with The notes on. |
+| **MIDI files** | One, One for each sound too | Adds a MIDI file for each track. |
+| **The notes** | As they are played, As they are written | Puts in the notes with every change that the song makes to them, or as the Notes tab shows them. |
+
+Table: The Export room. Which bars
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A part** | Press or drag | Chooses the bars of this part. Drag over several parts to take them all. |
+| **The whole song** | ON, OFF | Chooses every bar. |
+| **From bar** | 1 to the last bar | Sets the first bar of the file. |
+| **To bar** | 1 to the last bar | Sets the last bar of the file. |
+
+Table: The Export room. Sound
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Quality** | 16-bit, 24-bit, 32-bit | Sets the word length of the sound file. |
+| **Rate** | 44.1 kHz, 48 kHz, 96 kHz | Sets the sample rate of the sound file. |
+| **The end** | Cut, Rings 10 s, Rings 30 s | Sets how long the last notes and echoes go on after the last bar. |
+| **Master** | 8 choices | Chooses how the song is finished. It is part of the song, so you hear it here too. |
+
+Table: The Export room. Make it
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Export** | Button | Makes the file and saves it. |
+
+## The Score room
+
+Shows the notes as sheet music, for one part or for the whole song.
+
+Open it at [`#room:score/in`](#room:score/in).
+
+Table: The Score room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Sounds** | ON, OFF | Chooses the tracks that have a staff. |
+| **Shows** | One part, Whole song | Chooses how much the score shows. |
+| **Part** | Each part of the song | Chooses the part. |
+| **Beats in a bar** | 32 choices | Sets the top number of the time signature. |
+| **What note a beat is** | 1, 2, 4, 8, 16 | Sets the bottom number of the time signature. |
+| **Text** | ON, OFF | Shows the score as words that you can edit. |
+| **Save** | Button | Saves what you see as a picture, in an SVG file. |
+| **The score** | Staves | Shows the notes. Press one to choose it. The up and down arrows move it by a step of the scale. |
+
+## The NEURON room
+
+Builds a sound from up to four voices, blends them, and lets one thing move another.
+
+Open it at [`#room:neuron/in`](#room:neuron/in).
+
+Table: The NEURON room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The sound** | One for each pad, or none | Chooses the drum that you shape. A sound with no pads does not have it. |
+| **Start from a recipe** | Button | Shows ready sounds to begin from. |
+| **Hear it** | Button | Plays the sound. |
+| **Keep as my own** | Button | Keeps the sound in the library, under Sounds. |
+
+Table: The NEURON room. Blend
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **On** | ON, OFF | Mixes the voices by the place of the point. With it off, each voice is at its own level. |
+| **Goes round** | ON, OFF | Lets two waves carry the point round. |
+| **Blend of the voices** | X and Y | Holds the point. The nearer it is to a corner, the louder that voice. |
+| **A voice** | ON, OFF | Chooses the voice. |
+| **Add voice** | Button | Adds a voice, up to four. |
+
+Table: The NEURON room. Each voice
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **More** | Button | Opens the rest of the controls of the box, and Less closes them. |
+| **Change** | Button | Chooses another thing to make the sound with. |
+| **Take it out** | Button | Takes the voice out of the sound. |
+| **Place** | X, Y and Z | Chooses the place in a set of waves. |
+| **Level** | 0 to 100 | Sets the level of the voice. |
+| **Fine tune** | -100 to 100 cents | Tunes the voice a little. |
+| **Touch** | 0 to 100 | Sets how much louder a hard note is. |
+
+Table: The NEURON room. All voices
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Bright** | 0 to 127 | Opens and closes the filter that all the voices go through. |
+| **Edge** | 0 to 127 | Adds a peak where the filter cuts. |
+| **Sweep** | -127 to 127 | Opens or shuts the filter as each note starts. |
+| **Drive** | 0 to 127 | Pushes the voices into the filter. |
+| **Width** | 0 to 100 | Sets how far apart the notes stand. |
+| **Follow** | 0 to 100 | Opens the filter more for high notes. |
+
+Table: The NEURON room. Movement
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Wave** | Button | Adds a slow wave. Drag it to what it should move. |
+| **Path** | Button | Adds a walk through a cube of waves, or about the sound. |
+| **Loudness** | ON, OFF | Shows the envelope of the loudness. |
+| **Sweep** | ON, OFF | Shows a free envelope, when the sound has one. |
+
+Table: The NEURON room. Loudness
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Points** | ON, OFF | Draws the envelope as points, each with its own time and level. |
+| **Attack** | 0 ms to 60 s | Sets the time to full loudness. |
+| **Decay** | 0 ms to 60 s | Sets the time to the held level. |
+| **Hold** | 0 to 100 | Sets the loudness while you hold the note. |
+| **Release** | 0 ms to 60 s | Sets the time to silence after the key. |
+
+Table: The NEURON room. What moves what
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Add** | Button | Adds a link from a thing that moves to a knob. |
+| **A link** | -100 to 100 | Sets how far the first thing moves the second. |
+| **Take it away** | Button | Takes the link out. |
+
+## The Instrument room
+
+Shows the instrument itself: its keys, strings or horn and where the microphone stands, or the panel of a rack or a studio. What is on it depends on the sound.
+
+Open it at [`#room:face/in`](#room:face/in).
+
+Table: The Instrument room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Shape it** | Button | Opens the NEURON room with the same sound. |
+| **The instrument** | Play | Plays the sound. A modelled instrument shows where it is struck, plucked or blown. |
+
+## The Recording room
+
+Records from a microphone or an input, and edits the clips of a track of recordings. Each clip lies on the bars of the song.
+
+Open it at [`#room:recording/in`](#room:recording/in).
+
+Table: The Recording room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Add a file** | Button | Puts a sound file from your computer on the track. |
+| **What a drag does** | Move, Slide, Pin | Moves the clip, slides the sound inside the clip, or pins a moment of the sound to a bar. |
+| **Snap to** | Bars, Beats, Quarter beats, No grid | Sets the grid that a clip moves on. |
+| **Further** | Button | Shows more bars. |
+| **Closer** | Button | Shows fewer bars. |
+| **All** | Button | Shows every clip. |
+| **The clips** | Picture | Shows the clips on the bars. The square brackets choose a clip and the arrows move it. |
+
+Table: The Recording room. Record
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Record** | ON, OFF | Records from the play line. The button names the bar. |
+| **Input** | None, and each input | Chooses the microphone or the input. |
+| **Takes** | One, Round 1 to 8 bars | Records once, or goes round these bars and keeps a take each time. |
+| **Count in** | None, 1, 2 or 4 bars | Counts this many bars before it records. |
+| **Hear yourself** | ON, OFF | Plays the input back to you. Wear headphones. |
+
+Table: The Recording room. Clip
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **More** | Button | Opens the rest of the controls of the box, and Less closes them. |
+| **Backwards** | ON, OFF | Plays the clip backwards. |
+| **Level** | -60 to 24 dB | Sets how loud the clip is. |
+| **Pitch** | -24 to 24 | Moves the clip up or down in semitones, and keeps its length. |
+| **Times** | 1 to 16 | Repeats the clip. |
+| **Fade in** | From 0 ms | Sets the time that the clip takes to come in. |
+| **Fade out** | From 0 ms | Sets the time that the clip takes to go. |
+| **Fine tune** | -50 to 50 cents | Tunes the clip. |
+| **Name** | Text | Names the clip. |
+| **Fade shape** | Smooth, Even loudness, Straight | Chooses the line of the fades. |
+| **Silent** | ON, OFF | Silences the clip and leaves it in its place. |
+
+Table: The Recording room. Cut
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Split here** | Button | Cuts the clip in two at the line. |
+| **Copy** | Button | Puts a copy after the clip. |
+| **Blend** | Button | Fades the clip into the one that it meets. |
+| **Delete** | Button | Takes the clip out. The recording stays in the song. |
+
+Table: The Recording room. Tempo
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Speed** | Keeps to the song, Its own | Lets the clip follow the tempo of the song, or keep its own. |
+| **Find its tempo** | Button | Listens to the clip, and puts its first beat on a bar. |
+| **Its tempo** | 20 to 300 bpm | Sets the tempo that the clip was played at. |
+
+Table: The Recording room. Tempo, What it is
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Kind of sound** | Any sound, Drums, One voice, Soft, Like tape | Says what the clip holds, so that a change of its speed sounds right. |
+| **Half** | Button | Halves the tempo that the clip is said to have. |
+| **Double** | Button | Doubles the tempo that the clip is said to have. |
+
+Table: The Recording room. Tempo, Straighten
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **To every** | Beat, Half beat, Quarter beat | Sets the grid that the hits of the clip move to. |
+| **How far** | 1 to 100 | Sets how far they move. |
+| **Straighten** | Button | Moves the hits of the clip on to the grid. |
+
+## The Chords room
+
+Holds the chords of one part: their order, their length, their notes and what fits them.
+
+Open it at [`#room:harmony/in`](#room:harmony/in).
+
+Table: The Chords room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Part** | Each part of the song | Chooses the part. |
+| **Key** | 12 choices | Sets the key of the song. |
+| **Scale** | 16 choices | Sets the scale of the song. |
+| **Hear them round** | ON, OFF | Plays the chords again and again. |
+| **Known progressions** | Menu | Puts in a progression that many songs use. |
+| **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
+
+Table: The Chords room. Chords along the part
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A chord** | Drag | Chooses the chord. Drag it to move it, and drag its right edge for its length. |
+| **Length** | 1 to 16 beats | Sets how long the chord lasts. |
+
+Table: The Chords room. The notes of each chord
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A voice** | C1 to C7 | Moves one note of the chord. Drag it up or down. |
+
+Table: The Chords room. Chords that fit
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Pressing a chord** | Hears it, Changes the chord, Adds it after | Sets what a press does in this box. |
+| **A chord that fits** | Button | Hears the chord or puts it in. Those that fit best come first. |
+
+Table: The Chords room. This chord
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Kind** | 18 choices | Chooses the kind of the chord. |
+| **Inversion** | Root, 1st, 2nd, 3rd | Chooses the note of the chord that is lowest. |
+| **Bass note** | 13 choices | Puts another note under the chord. |
+| **Held bass** | 13 choices | Holds one bass note under the chords that follow. |
+| **Root below** | ON, OFF | Adds the root one octave lower. |
+| **Repeat it** | Button | Puts the same chord in again after it. |
+| **Remove** | Button | Takes the chord out. |
+
+Table: The Chords room. How each sound follows
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Follows** | As written, In the scale, By semitones, Chord notes | Sets how one track follows the chords. |
+| **Make every sound follow** | Button | Makes every track follow the chords in the scale. |
+
+## The Compose room: from a genre
+
+Writes a song, a part or one sound in the way of a genre.
+
+Open it at [`#room:compose/in`](#room:compose/in).
+
+Table: The Compose room: from a genre
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Begin from** | From a genre, From an idea | Chooses what the music grows from. |
+
+Table: The Compose room: from a genre. Genres
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Find a genre** | Text | Shows the genres with these words in their name. |
+| **Family** | 17 choices | Shows one family of genres. |
+| **A genre** | ON, OFF | Chooses the genre. [Genres](../genres.md) says what each one is. |
+
+Table: The Compose room: from a genre. The genre
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Speed** | 40 to 220 bpm | Sets the tempo. |
+| **Drum hits** | 0 to 64 a bar | Sets how busy the drums are. |
+| **Energy** | As it goes, Rises, Falls, Up and down, Waves, Level | Chooses how the energy moves over the song. |
+| **Length** | One part, 32 bars, Whole song | Sets how much music there is. |
+| **Who plays** | Drums, Bass, Chords, Tune | Turns one kind of track on or off. |
+| **Another take** | Button | Writes it again, in another way. |
+| **More** | Button | Opens the rest of the choices of the genre. |
+
+Table: The Compose room: from a genre. What to do with it
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Hear** | ON, OFF | Plays what it wrote, and leaves your song alone. |
+| **Open as the song** | Button | Opens the new song in place of yours. |
+| **Part** | Each part of the song | Chooses the part to write again. |
+| **Write the part again** | Button | Writes the notes of that part in the genre. |
+| **Sound** | Each track | Chooses the track to write again. |
+| **Write the sound again** | Button | Writes the notes of that track in the genre. |
+| **Its name** | Text | Names the genre as you have set it. |
+| **Keep it** | Button | Keeps the genre in the library as your own. |
+
+## The Compose room: from an idea
+
+Grows a tune from one or two bars that you draw.
+
+Open it at [`#room:compose/in`](#room:compose/in).
+
+Table: The Compose room: from an idea. The idea
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **How long** | One bar, Two bars | Sets the length of the idea. |
+| **How high** | Low, Middle, High | Sets the octave. |
+| **Take it from** | Button | Takes the first bars of the chosen track as the idea. |
+| **Clear** | Button | Empties the grid. |
+| **The grid** | Cells | Holds the idea: steps across, and notes of the scale up. |
+
+Table: The Compose room: from an idea. Grown
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The copies** | ON, OFF | Chooses one copy of the idea. |
+| **Add a copy** | Button | Adds one more copy. |
+| **How this copy goes** | Again, Varied, Answer, Higher, Lower, Upside down, Backwards | Sets what happens to the idea in this copy. |
+| **Remove it** | Button | Takes the copy out. |
+| **Begin from** | From a genre, From an idea | Chooses what the music grows from. |
+| **Sound** | Each track | Chooses the track to write on. |
+| **Part** | Each part | Chooses the part to write in. |
+| **Hear the line** | ON, OFF | Plays the tune, and leaves your song alone. |
+| **Write it** | Button | Puts the tune on the track, in the part. |
+
+## The Tuning room
+
+Sets how far apart the notes are, for the whole song or for one sound.
+
+Open it at [`#room:tuning/in`](#room:tuning/in).
+
+Table: The Tuning room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **What is tuned** | Whole song, One sound | Chooses what the tuning is for. |
+| **Open a Scala file** | Button | Opens a tuning in a `.scl` file. |
+| **Save as Scala** | Button | Saves this tuning in a `.scl` file. |
+
+Table: The Tuning room. Tunings
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A tuning** | 15 choices | Puts the tuning in. [Tuning tables](ref-tunings.md) says what each one is. |
+
+Table: The Tuning room. Its steps
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Play the steps** | Button | Plays the steps one after another. |
+
+Table: The Tuning room. Each step
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Heard over** | 12 choices | Chooses the note that sounds under each step. |
+| **Hear** | Button | Plays one step. |
+| **A step** | Cents or a ratio | Sets one step, as `386.3` or as `5/4`. |
+| **Steps, as ratios or cents** | Text | Holds every step on one line. |
+| **Use these steps** | Button | Tunes the song to that line. |
+
+## The Decks room
+
+Plays two songs at once, and fades from one to the other.
+
+Open it at [`#room:decks/in`](#room:decks/in).
+
+Table: The Decks room. Each deck
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The song** | Menu | Chooses the song of the deck. |
+| **The waves** | Drag | Moves the song under the line. |
+| **Place in the song** | 0 to 100 percent | Shows the whole song. Press to go to a place. |
+| **Play** | ON, OFF | Plays the deck. |
+| **Set cue** | Button | Marks this place. The deck starts from it and comes back to it. |
+| **Match tempo** | Button | Plays this song at the tempo of the other. |
+| **Hold it back a little** | Button | Slows the deck for a moment, to bring the beats together. |
+| **Push it on a little** | Button | Hurries the deck for a moment. |
+| **Low** | -26 to 6 dB | Turns the bottom up or down. |
+| **Middle** | -26 to 6 dB | Turns the middle up or down. |
+| **High** | -26 to 6 dB | Turns the top up or down. |
+| **Speed** | -8 to 8 percent | Changes the speed. Faster is higher too, as on a turntable. |
+| **Level** | 0 to 100 | Sets how loud the deck is. |
+
+Table: The Decks room. Between the decks
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **From deck A to deck B** | 0 to 100 | Fades from one deck to the other. |
+
+## The Remix room
+
+Starts the patterns of the song in any order, live. Each row is a track, and each column is a part of the song.
+
+Open it at [`#room:remix/in`](#room:remix/in).
+
+Table: The Remix room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Record a remix** | ON, OFF | Records what you start, and writes it as a new order of parts. |
+| **A part** | Button | Starts every pattern of the part at the next bar. |
+| **A pattern** | Button | Starts one pattern on its own track. |
+| **A track** | ON, OFF | Chooses the track, for the sound that the moves act on. |
+| **Solo** | ON, OFF | Plays this track and no other. |
+| **Mute** | ON, OFF | Silences the track. |
+| **Moves on** | Everything, or one track | Chooses what the moves at the foot act on. They are the moves of [Perform](../live.md). |
+
+## The Script room
+
+Holds a script in SPL, which can make a sound, a part or a whole song.
+
+Open it at [`#room:script/in`](#room:script/in).
+
+Table: The Script room
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The sound it works on** | Each track | Chooses the track that `track` means in the script. |
+| **Listen** | ON, OFF | Runs the script on a copy and plays it. The song is not changed. |
+| **Run on the song** | Button | Runs the script on the song. One Undo takes it all back. |
+| **Keep as yours** | Button | Keeps the script in the library. |
+| **More** | Menu | Holds New script, From the library, This song as a script, Open a file and Save to a file. |
+
+Table: The Script room. The script
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Script** | Text | Holds the script. [SPL](../spl.md) teaches the language. |
+
+Table: The Script room. Console
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Console** | Text | Takes one command at a time. The words before it name the track and the part. |
+| **Do it** | Button | Runs the command. |
+| **An example** | Button | Puts an example in the console. |
 
 ## Related topics
 
-- [The grand tour](../grand-tour.md)
-- [The timeline](../timeline.md)
-- [Mixing](../mixing.md)
+- [The window](../studio-window.md)

@@ -1,0 +1,107 @@
+{
+ "title": "The Compose room: from an idea",
+ "about": "Grows a tune from one or two bars that you draw.",
+ "address": "#room:compose/in",
+ "do": [
+  "click:From an idea"
+ ],
+ "in": ".nroom",
+ "skip": [
+  "/, step \\d+/"
+ ],
+ "controls": [
+  {
+   "part": "The idea",
+   "name": "How long",
+   "range": "One bar, Two bars",
+   "about": "Sets the length of the idea."
+  },
+  {
+   "part": "The idea",
+   "name": "How high",
+   "range": "Low, Middle, High",
+   "about": "Sets the octave."
+  },
+  {
+   "part": "The idea",
+   "name": "Take it from",
+   "range": "Button",
+   "about": "Takes the first bars of the chosen track as the idea.",
+   "on": "/^Take it from /"
+  },
+  {
+   "part": "The idea",
+   "name": "Clear",
+   "range": "Button",
+   "about": "Empties the grid."
+  },
+  {
+   "part": "The idea",
+   "name": "The grid",
+   "range": "Cells",
+   "about": "Holds the idea: steps across, and notes of the scale up.",
+   "on": "/, step \\d+/",
+   "sometimes": true
+  },
+  {
+   "part": "Grown",
+   "name": "The copies",
+   "range": "ON, OFF",
+   "about": "Chooses one copy of the idea.",
+   "on": "/^(the idea|varied|again|answer)$/"
+  },
+  {
+   "part": "Grown",
+   "name": "Add a copy",
+   "range": "Button",
+   "about": "Adds one more copy.",
+   "sometimes": true
+  },
+  {
+   "part": "Grown",
+   "name": "How this copy goes",
+   "range": "Again, Varied, Answer, Higher, Lower, Upside down, Backwards",
+   "about": "Sets what happens to the idea in this copy.",
+   "on": "/^(higher|lower|upside down|backwards)$/",
+   "sometimes": true
+  },
+  {
+   "part": "Grown",
+   "name": "Remove it",
+   "range": "Button",
+   "about": "Takes the copy out.",
+   "sometimes": true
+  },
+  {
+   "part": "Grown",
+   "name": "Begin from",
+   "range": "From a genre, From an idea",
+   "about": "Chooses what the music grows from."
+  },
+  {
+   "part": "Grown",
+   "name": "Sound",
+   "range": "Each track",
+   "about": "Chooses the track to write on."
+  },
+  {
+   "part": "Grown",
+   "name": "Part",
+   "range": "Each part",
+   "about": "Chooses the part to write in.",
+   "sometimes": true
+  },
+  {
+   "part": "Grown",
+   "name": "Hear the line",
+   "range": "ON, OFF",
+   "about": "Plays the tune, and leaves your song alone."
+  },
+  {
+   "part": "Grown",
+   "name": "Write it",
+   "range": "Button",
+   "about": "Puts the tune on the track, in the part."
+  }
+ ]
+}

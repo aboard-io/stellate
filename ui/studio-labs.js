@@ -90,7 +90,7 @@ const RACKS_CATALOG = [
   { id: 'west-vocoder', title: 'WEST VOCODER', room: 'west-cabinet-vocoder', path: 'spl/racks/west-cabinet-vocoder.spl', about: 'Two banks of filters: a drone that talks.', cut: 68, res: 62 },
 ];
 
-// each adds its effects to the track (hub_apply_loss, ui/spl-ui.js); wear(y, x) is its picture: what it does to a sine
+// each adds its effects to the track (ui/browse.js); wear(y, x) is its picture: what it does to a sine
 const LOSS_PRESETS = [
   { id: 'tape', label: 'TAPE', fx: ['DRIVE', 'FILTER'], about: 'Rounded and duller.', wear: y => Math.tanh(y * 2.4) * 0.8 },
   { id: 'film', label: 'FILM', fx: ['CRUSHER', 'FILTER'], about: 'Grain, then the top taken off.', wear: (y, x) => y * 0.8 + 0.09 * Math.sin(x * 61) * Math.sin(x * 23) },
@@ -802,7 +802,7 @@ function mountSubway(container, host) {
 // ============================================================================
 // 9. THE BANDSTAND: left and right is a track's pan, front and back its level
 // ============================================================================
-const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb']; // (the tracks' own: spl-ui.js TRACK_COLS)
+const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb']; // (the tracks' own)
 const panName = p => (p ? (p < 0 ? 'L' : 'R') + Math.abs(p) : 'C');
 function mountBandstand(container, host) {
   const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks : []; };

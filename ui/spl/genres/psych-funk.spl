@@ -21,7 +21,7 @@ let genre = {
   },
   bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Clav, sampled", player: "PAD", amp: none, level: 0, pan: -16, reverb: 17,
+    sound: "Clav, model", player: "PAD", amp: none, level: 0, pan: -16, reverb: 17,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
@@ -33,5 +33,5 @@ let genre = {
     phrases: {aaab: 2, aaaa: 1},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -7},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -8},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -8},
 }

@@ -2,9 +2,9 @@
 
 These rules are strict. A rule that cannot be kept is changed here first. The numbers stay: code and tests name them.
 
-They are for the Studio (`ui/index.html`), its lessons, its loops and its tutorials. Its screens are SPL
-(`ui/spl/libraries/ui-*.spl`), with `ui/hw-controls.js` for knobs and sliders and `ui/raw.css` for the look. To see its
-parts, open LIBRARY, COMPONENTS.
+They are for the page (`ui/index.html`) and its rooms. The page and the rooms drawn on it use `ui/kit/plain.js` and
+`ui/kit/controls.js`, and nothing else ([Controls](DAW.md#controls)). The studios, labs, racks and lessons that open in a frame
+(`ui/room.html`) are older: they use `ui/hw-controls.js`, `ui/kit/kit.js` and `ui/raw.css`, and move to the first set as they are redone.
 
 The aim is the fewest kinds of thing on screen. Many things on a screen is fine when they are clearly grouped; many
 *kinds* of thing is not.
@@ -13,17 +13,16 @@ The aim is the fewest kinds of thing on screen. Many things on a screen is fine 
 
 Everything on screen is one of a few parts. A page never draws its own version of one.
 
-| Element | For | In SPL |
+| Element | For | On the page |
 |---|---|---|
-| Button | an action, or a switch | `p_btn`, `p_sq`, `p_toggle` |
-| Choice | one of a few | `p_seg` |
-| Menu | one of many, or actions about one thing | `p_menu` |
-| Knob, slider, bar | a value you set by ear or compare by eye ([16](#16-the-studios-knobs-and-sliders)) | `p_knob`, `p_fader`, `p_slider` |
-| Field | a name, a search, a script | `p_field` |
-| Cube | a place in a wave set | `p_cube` |
-| Picture | an effect, a wave, an envelope | `p_fx_vis`, `p_wave` |
+| Button | an action, or a switch | `g.b`, `S88Plain.h('button')` |
+| Choice | one of a few | `S88Plain.choice` |
+| Menu | one of many, or actions about one thing | `S88Plain.menu` |
+| Knob, slider, bar | a value you set by ear or compare by eye ([16](#16-the-studios-knobs-and-sliders)) | `S88Plain.knob`, `fader`, `slider`; `S88Controls.control` chooses |
+| Field | a name, a search, a script | an input, class `pl-in` |
+| Cube | a place in a wave set | `S88Controls.cube` |
+| Picture | an effect, a wave, an envelope | `ui/daw-parts.js` |
 
-`p_cube` is the one control for a cube, and [fx-pictures.js](../ui/kit/fx-pictures.js) the one that draws an effect.
 [Section 18](#18-the-studios-parts) has the rules the parts share.
 
 ## 2. Sizes
@@ -160,8 +159,7 @@ units and an echo may fade (`opacity`). Readable at 12 px.
 
 **Adding one.** Draw `tools/icons/svg/<name>.svg`, its name with `:` written `.` and a space `+` (`fx:TAPE ECHO` is
 `fx.TAPE+ECHO.svg`); a pointer adds `data-hot="x y"`. Then `node tools/make_icon_svgs.mjs` writes
-`ui/kit/iconsvg.js`, and [icons.js](../ui/kit/icons.js) draws it. The library's Icon part
-(`ui/components.html?c=icon`) shows them all.
+`ui/kit/iconsvg.js`, and [icons.js](../ui/kit/icons.js) draws it.
 
 **The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
 pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale.
@@ -229,15 +227,13 @@ For labels, help, lessons and these documents.
 
 ## 18. The Studio's parts
 
-LIBRARY, COMPONENTS (`ui/components.html`) shows every part: its pieces, sizes, states, keys and address. The examples
-are the Studio itself, running on a song that is not kept, so an example cannot differ from the app. A new part gets an
-entry in `ui/kit/library-parts.js`. This section is the rules the parts share.
+The rules the parts share, in the rooms that open in a frame.
 
 **Sizes.** A control is 30 px (`--btn-h`), one in a row's head 24 (`--sq`), one under a finger 44
 (`@media (pointer: coarse)`), or 24 where a dense grid has no room. Nothing pressed is smaller than 24. Nothing runs off
 a screen 390 px wide.
 
-**The square.** Every option in a row's head is one 24 px square: a picture, or one letter (`p_sq`; `p_btn` with no
+**The square.** Every option in a row's head is one 24 px square: a picture, or one letter (a button with no
 label). Its name is spoken, and shown on hover. Squares that belong together share their edges. A row's name comes
 first, its options next, and its three LFOs last, at the right edge. An LFO is a faint line until it moves something.
 
@@ -246,27 +242,25 @@ first, its options next, and its three LFOs last, at the right edge. An LFO is a
 
 | They are | Make them |
 | --- | --- |
-| one of a few | `p_seg`, a row of choices, with a picture each when it has a shape |
+| one of a few | a row of choices, with a picture each when it has a shape |
 | one of many | a picker: search, groups and a picture of each (`ui/kit/picker.js`) |
-| done now and then | `p_more`, or a menu named by what it is about |
-| done in order | `p_steps`, one main action a step |
+| done now and then | **More**, or a menu named by what it is about |
+| done in order | steps, one main action a step |
 | for what is selected | beside the selection, and only while there is one |
 
 A grid that is played or drawn on (pads, steps, keys, a lattice) is an instrument, not a cluster.
 
 **A picture tells the truth.** An effect's picture is what it did to a test sound, measured in the engine
-(`ui/kit/fx-measure.js`). A picture that is only modelled, or a lamp nothing drives, is not drawn as if it were.
+([PICTURES.md](PICTURES.md)). A picture that is only modelled, or a lamp nothing drives, is not drawn as if it were.
 
 **An icon and a home.** Each effect, sound, picture, lab, course and page has an icon (`ui/kit/icons.js`), a preview,
-one place in the LIBRARY and an address.
+one place in the library and an address.
 
 **Values on the thing itself.** What is set per note, clip or point is shown on it and changed there: a note carries its
 own velocity as a line along its foot, and a drag on the note changes that note alone. A lane below shows them all.
 Things chosen together keep their differences.
 
-**An instrument opens in the window** (`ui/kit/window.js`), over the timeline and never instead of it: the song goes on,
-and the page above a docked window ends where the window begins. A tab for each open instrument. What is inside fits any
-width from 390 px.
+**An instrument opens in a room**, and the song goes on. What is inside fits any width from 390 px.
 
 **What joins what** (`ui/kit/patch.js`). A signal goes one way: a thin line with an arrow, as thick as it is strong. A
 joint goes both ways: a double line between two diamonds. The two are told apart by their form, not only their colour. A
@@ -281,9 +275,9 @@ between them is a dot on a square.
 top thing and gives the focus back. Focus is a 3 px blue line. A thing that can be dragged can be moved by keys too.
 
 **Contrast.** Words are 4.5 to 1, edges and marks 3 to 1. White on green, orange, cyan or amber is not: use `#111`
-(`raw_ink_on`). Color is never the only sign.
+as the ink. Color is never the only sign.
 
 **Motion** stops for a person who asks for less (`S88Kit.reduced()`), and a picture still shows its last state.
 
-**Nothing there, or something wrong.** `p_empty` is an icon, what is missing and the button that adds it. `p_error` is
-what went wrong and what to try.
+**Nothing there, or something wrong.** An empty place has an icon, what is missing and the button that adds it. An
+error says what went wrong and what to try.

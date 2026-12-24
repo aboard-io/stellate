@@ -129,6 +129,37 @@
     "note.add"
    ],
    "notes": "A plain note lasts 58% of its step. A note that is slid from lasts until the next one"
+  },
+  "orrery_movers": {
+   "about": "Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel.",
+   "example": "use \"classics\"\nsay orrery_movers()",
+   "returns": "(list of strings) The names, in the order of the engine",
+   "see": [
+    "classics:orrery_moved",
+    "classics:orrery"
+   ]
+  },
+  "orrery_moved": {
+   "about": "Gives the names of the settings that can be moved in ORRERY, such as the cutoff.",
+   "example": "use \"classics\"\nsay orrery_moved()",
+   "returns": "(list of strings) The names, in the order of the engine",
+   "see": [
+    "classics:orrery_movers",
+    "classics:orrery"
+   ]
+  },
+  "orrery": {
+   "about": "Makes ORRERY, a synthesizer of twelve voices whose settings can move one another.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`",
+    "routes": "(list) What moves what, up to 20 of them. Each is a mover, a setting and an amount, such as `[\"lfo1\", \"cutoff\", 0.3]`"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\norrery(rack(\"ORRERY\"), {cutoff: 900}, [[\"lfo1\", \"cutoff\", 0.3]])",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:orrery_movers",
+    "classics:orrery_moved"
+   ]
   }
  }
 }

@@ -15,9 +15,9 @@ let genre = {
     kit: "Room kit, sampled", level: 1, dark: 1, reverb: 15,
   },
   beat: {style: "latin"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 3, dark: 1,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 3, dark: 1,
     pan: 11, reverb: 13, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
@@ -28,7 +28,7 @@ let genre = {
   comping: {style: "guitar bolero"},
   melody: {style: "bolero"},
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  rhythm: {sound: "Nylon guitar, sampled", plays: "arpeggio", level: 2},
+  rhythm: {sound: "Nylon guitar, model", plays: "arpeggio", level: 2},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: -3},
   style: {sound: "latin", mix: "LATIN"},
 }

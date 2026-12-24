@@ -3,15 +3,16 @@
 // same sound after a reload. PICTURES=folder keeps pictures at both sizes.
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
 
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
-  const ctx=await browser.newContext({viewport:{width:1280,height:900}}), p=await ctx.newPage(), errors=[]; p.on('pageerror',e=>errors.push(e.message)); p.setDefaultTimeout(20000);
+  const errors=[], p=await room(await browser.newContext({viewport:{width:1280,height:900}}),'sys:eurorack',{errors}); p.setDefaultTimeout(20000);
   const snap=async(q,n)=>{ if (process.env.PICTURES) await q.screenshot({path:join(process.env.PICTURES,n+'.png')}); }, busy=q=>q.waitForFunction(()=>!S88RackStudio.state.busy);
   const g=(q=p)=>q.evaluate(()=>{ const at=S88Racks.rackAt(S88.song,S88RackStudio.state.track); return at&&S88.song.micro[at.design].graph; }), place=async n=>(await g()).case.mods[n], steps=()=>p.evaluate(()=>S88Doc.history.length), note=()=>p.locator('.rk-note span').first().textContent();
   const render=()=>p.evaluate(async()=>{ const t=S88RackStudio.state.track,e=await S88Web.offline(48000); await e.call('setSong',S88.songForEngine()); await e.call('noteOn',t,57,100); const out=[]; let sum=0; for (let b=0;b<400;++b) { const [l]=e.process(128); for (let i=0;i<128;++i) sum+=l[i]*l[i]; out.push(l[7]); } if (e.free) e.free(); return {out,rms:Math.sqrt(sum/51200)}; });
-  await p.goto(studio('index.html')+'#/rack'); await p.waitForSelector('.rc-start'); const songs=await p.evaluate(()=>JSON.stringify(S88.song)); await snap(p,'eurorack-start-1280');
+  await p.waitForSelector('.rc-start'); const songs=await p.evaluate(()=>JSON.stringify(S88.song)); await snap(p,'eurorack-start-1280');
   assert.equal(await p.locator('[data-rc-patch]').count(),22); assert.equal(await p.evaluate(()=>JSON.stringify(S88.song)),songs,'looking changes nothing');
 
   // an empty case, its size, and what is in it to begin with
@@ -47,14 +48,14 @@ try {
 
   // saved by name, passed on as SPL, and there after a reload with the same sound
   await p.click('[data-rc-act="spl"]'); await p.fill('[data-rc-name]','FIRST CASE'); await p.click('[data-rc-act="save"]'); await p.waitForSelector('[data-rc-load]'); const spl=await p.inputValue('[data-rc-spl]'); assert.match(spl,/let instrument =/);
-  const kept=JSON.stringify((await g()).case), a=await render(); await p.waitForTimeout(1200); await p.reload(); await p.waitForSelector('.rc-rail [data-rk-module="MY TONE"]'); await busy(p); assert.equal(JSON.stringify((await g()).case),kept); const b=await render(); assert(a.out.every((v,i)=>Math.abs(v-b.out[i])<1e-3),'the same sound');
+  const kept=JSON.stringify((await g()).case), a=await render(); await p.waitForTimeout(1200); await p.again(); await p.waitForSelector('.rc-rail [data-rk-module="MY TONE"]'); await busy(p); assert.equal(JSON.stringify((await g()).case),kept); const b=await render(); assert(a.out.every((v,i)=>Math.abs(v-b.out[i])<1e-3),'the same sound');
   await p.click('[data-rk-sel="patch"]'); await p.fill('.rkk-modal .k-pick-search','acid'); await p.locator('.rkk-modal [role=option]').first().click(); await p.waitForSelector('[data-rk-module="ACID BOX"]'); await busy(p); await p.click('[data-rc-act="spl"]'); await p.fill('[data-rc-spl]',spl); await p.click('[data-rc-act="use"]'); await p.waitForSelector('.rc-rail [data-rk-module="MY TONE"]'); assert.equal(JSON.stringify((await g()).case),kept,'the same case from its SPL');
-  // as an instrument in its window, over the timeline
-  await p.evaluate(()=>S88SplHome.act({do:'open_instrument',track:S88RackStudio.state.track})); await p.waitForSelector('.hw-win .rc-rail .rk-mod'); await snap(p,'eurorack-window-1280');
-  await p.goto('about:blank'); await p.goto(studio('index.html')+'#/open/room/eurorack-plucks'); await p.waitForSelector('[data-rk-module="LOW PASS GATE"]'); await busy(p); await p.waitForTimeout(400); await snap(p,'eurorack-1280');
+  // as an instrument on its own face
+  await p.evaluate(()=>S88SplHome.act({do:'open_instrument',track:S88RackStudio.state.track})); await p.page.waitForSelector('.r-face .rc-rail .rk-mod'); await snap(p,'eurorack-window-1280');
+  await p.enter('rack:eurorack-plucks'); await p.waitForSelector('[data-rk-module="LOW PASS GATE"]'); await busy(p); await p.waitForTimeout(400); await snap(p,'eurorack-1280');
 
   // a finger on a phone
-  const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await phone.newPage(); q.on('pageerror',e=>errors.push(e.message)); q.setDefaultTimeout(20000); await q.goto(studio('index.html')+'#/rack'); await q.waitForSelector('.rc-start'); await snap(q,'eurorack-start-390'); await q.locator('[data-rc-empty="0"]').tap(); await q.waitForSelector('.rc-drawer .rc-mini'); await busy(q);
+  const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await room(phone,'sys:eurorack',{errors}); q.setDefaultTimeout(20000); await q.waitForSelector('.rc-start'); await snap(q,'eurorack-start-390'); await q.locator('[data-rc-empty="0"]').tap(); await q.waitForSelector('.rc-drawer .rc-mini'); await busy(q);
   await q.locator('.rc-card',{has:q.locator('b',{hasText:/^ACID BOX$/})}).tap(); await q.waitForSelector('.rc-rail [data-rk-module="ACID BOX"]'); await busy(q); await q.waitForTimeout(300); await snap(q,'eurorack-390'); assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no wider than the phone');
   assert.deepEqual(errors,[]); console.log('the Eurorack builder in the browser: OK');
 } finally { await browser.close(); }

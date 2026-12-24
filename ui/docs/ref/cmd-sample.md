@@ -333,7 +333,7 @@ See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.chop`](cmd-sa
 ## sample.use
 
 ```text
-sample.use [group=TEXT]
+sample.use [group=TEXT] [t=WHOLE] [pad=WHOLE] [op=WHOLE]
 ```
 
 Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad.
@@ -343,6 +343,9 @@ Table: Arguments of sample.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `group` | string | No |  |  | The name of the instrument, such as `"CELLO"`. Without it, the chosen one. |
+| `t` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
+| `pad` | whole number | No |  |  | The pad of a drum track, from 0. Without it, the selected one. |
+| `op` | whole number | No |  |  | The operator, from 0. Without it, the selected one. |
 
 ```spl alone
 track.select t=2

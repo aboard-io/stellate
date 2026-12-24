@@ -19,12 +19,12 @@ let genre = {
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", level: 0, pan: 19, reverb: 45, grows: none,
+    sound: "Trumpet, model", player: "TRUMPET", level: 0, pan: 19, reverb: 45, grows: none,
   },
   bassline: {style: "film low"},
   comping: {style: "romantic chords"},
   melody: {style: "film theme"},
   percussion: {sound: "Orchestral kit, sampled", plays: "second drum", level: -3},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: 8},
-  voice: {sound: "French horn, sampled", plays: "counter", level: -2},
+  counter: {sound: "Brass section, model", plays: "stabs", level: 8},
+  voice: {sound: "French horn, model", plays: "counter", level: -2},
 }

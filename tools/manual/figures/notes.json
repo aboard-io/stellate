@@ -1,53 +1,104 @@
 {
  "notes-editor": {
-  "address": "#/?section=3&track=2&over=notes/3/2/1",
+  "address": "#song",
+  "do": [
+   "track:2",
+   "click:Verse, part 3",
+   "click:Notes",
+   "wait:300",
+   "click:drawer=Pencil",
+   "click:1000,769",
+   "wait:400"
+  ],
   "part": [
-   22,
-   22,
-   1236,
-   856
+   0,
+   500,
+   1440,
+   400
   ],
   "pad": 0,
   "marks": [
    [
-    198,
-    62
+    300,
+    586
    ],
    [
-    392,
-    41
+    880,
+    560
    ],
    [
-    1200,
-    64
+    1020,
+    560
    ],
    [
-    552,
-    85
+    1166,
+    560
    ],
    [
-    80,
-    262
+    1392,
+    560
    ],
    [
-    420,
-    480
+    60,
+    700
    ],
    [
-    1100,
-    262
+    960,
+    748
    ],
    [
-    470,
-    732
+    62,
+    842
    ],
    [
-    402,
-    776
+    1240,
+    626
+   ]
+  ]
+ },
+ "notes-sub": {
+  "address": "#song",
+  "do": [
+   "track:6",
+   "click:Verse 2",
+   "click:Notes",
+   "wait:200",
+   "click:More",
+   "click:Subs",
+   "click:Draw a box",
+   "wait:200",
+   "drag:200,660:250,150",
+   "wait:400",
+   "click:Add an empty version",
+   "wait:3500"
+  ],
+  "part": [
+   0,
+   500,
+   1440,
+   400
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    330,
+    660
    ],
    [
-    420,
-    812
+    440,
+    810
+   ],
+   [
+    890,
+    790
+   ],
+   [
+    1176,
+    688
+   ],
+   [
+    1344,
+    738
    ]
   ]
  }

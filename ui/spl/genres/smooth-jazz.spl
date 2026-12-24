@@ -19,7 +19,7 @@ let genre = {
   },
   beat: {style: "drummer"},
   chords: {pan: -2, reverb: 26},
-  lead: {sound: "Scooped tenor, sampled", player: "TENOR SAX", pan: 4},
+  lead: {sound: "Tenor sax, model", player: "TENOR SAX", pan: 4},
   bassline: {style: "smooth soul"},
   comping: {style: "smooth keys"},
   melody: {style: "smooth jazz"},

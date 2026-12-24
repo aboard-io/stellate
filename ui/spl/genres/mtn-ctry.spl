@@ -19,9 +19,9 @@ let genre = {
     hat: [0, 4, 8, 12],
     plays: true, kit: "Room kit, sampled", dark: 1, reverb: 18,
   },
-  bass: {sound: "Finger bass, sampled", player: "BASS", level: 0, reverb: 1},
+  bass: {sound: "Finger bass, model", player: "BASS", level: 0, reverb: 1},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", plays: "chords", level: 2, dark: 1,
+    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 2, dark: 1,
     pan: 2, reverb: 14,
   },
   lead: {
@@ -32,7 +32,7 @@ let genre = {
     style: "country", by: "song", range: [1, 9], leaps: 38,
     figures: [[2, -1, -1], [-1, -1, -2]], phrases: "abac",
   },
-  counter: {sound: "Fiddle, sampled", plays: "answers", level: -2},
+  counter: {sound: "Violin, model", plays: "answers", level: -2},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: -3},
   style: {mix: "COUNTRY", glue: 4},
 }

@@ -1,0 +1,51 @@
+{
+ "title": "The Remix room",
+ "about": "Starts the patterns of the song in any order, live. Each row is a track, and each column is a part of the song.",
+ "address": "#room:remix/in",
+ "in": ".nroom",
+ "skip": [
+  "/^(?!record a remix|solo|mute|.* from |moves on|drums$|bass$|keys$|pad$|texture$|lead$|singer$|choir$|voice$|intro|verse|build$|chorus|breakdown|peak|outro).*$/"
+ ],
+ "controls": [
+  {
+   "name": "Record a remix",
+   "range": "ON, OFF",
+   "about": "Records what you start, and writes it as a new order of parts."
+  },
+  {
+   "name": "A part",
+   "range": "Button",
+   "about": "Starts every pattern of the part at the next bar.",
+   "on": "/^(intro|verse|build|chorus|breakdown|peak|outro)( \\w+)*$/"
+  },
+  {
+   "name": "A pattern",
+   "range": "Button",
+   "about": "Starts one pattern on its own track.",
+   "on": "/, .* from /"
+  },
+  {
+   "name": "A track",
+   "range": "ON, OFF",
+   "about": "Chooses the track, for the sound that the moves act on.",
+   "on": "/^(drums|bass|keys|pad|texture|lead|singer|choir|voice)$/"
+  },
+  {
+   "name": "Solo",
+   "range": "ON, OFF",
+   "about": "Plays this track and no other.",
+   "on": "/^Solo /"
+  },
+  {
+   "name": "Mute",
+   "range": "ON, OFF",
+   "about": "Silences the track.",
+   "on": "/^Mute /"
+  },
+  {
+   "name": "Moves on",
+   "range": "Everything, or one track",
+   "about": "Chooses what the moves at the foot act on. They are the moves of [Perform](live.md)."
+  }
+ ]
+}

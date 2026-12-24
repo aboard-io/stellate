@@ -23,7 +23,7 @@ let genre = {
   },
   bass: {effect: none},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE", pan: -13, reverb: 21, effect: none,
+    sound: "Accordion, model", player: "SQUEEZE", pan: -13, reverb: 21, effect: none,
     moves: none, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {

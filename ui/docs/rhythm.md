@@ -2,67 +2,73 @@
 
 <!-- guide -->
 
-A meter says how many beats a bar has. A Euclidean rhythm spreads a number of hits over a number of steps as evenly as it can. This page sets the meter and swing of a song, and makes rhythms from numbers.
+A meter says how many beats a bar has. A Euclidean rhythm spreads a number of hits over a number of steps as evenly as it can. This page draws a beat, sets the meter and the swing of a song, and makes rhythms from numbers.
 
 ## Purpose
 
 Use these methods to find a drum part or a repeating figure without drawing each step. A few numbers give a rhythm, and a change to one number gives a relative of it.
 
-To draw a beat step by step, use [the note editor](notes.md). To make a rhythm while the song plays and keep the pattern as it is, use [the EUCLID mangle](ref/ref-mangles.md#euclid). To run tracks at different speeds, use [clocks](clocks.md).
+To make a rhythm while the song plays and keep the pattern as it is, use [the EUCLID mangle](ref/ref-mangles.md#euclid). To run tracks at different speeds, use [clocks](clocks.md).
 
-## The meter window
+## Drawing a beat
 
-![The meter window: 1 the picture of a bar, 2 the swing, 3 the common meters, 4 any other meter](img/rhythm-meter.png)
+On a drum track, the tab **Notes** has a row for each drum and a cell for each step.
 
-The program counts in steps, and a step is a sixteenth note. A bar of 4/4 has 16 steps, a bar of 3/4 has 12 and a bar of 7/8 has 14.
+![The notes of a drum track: 1 the tools, 2 a drum, 3 its menu, 4 a hit, 5 the loudness of the chosen drum, 6 how many hits to spread, 7 the steps to spread them over](img/rhythm-meter.png)
 
-The picture at the top shows one bar. Each block is a beat, and the first beat is the tallest. The blue marks under the blocks are the sixteenths that swing moves.
+To draw a beat:
 
-Table: The controls of the meter window
+1. Click the head of the drum track.
+2. Click the name of a part of the song.
+3. Click the tab **Notes**.
+4. Click a cell to put a hit in.
+   A second click takes it out.
+5. Drag along a row for more hits.
+6. Drag across the lane at the bottom to set how loud the hits of the chosen drum are.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **SWING** | 50 to 75% | 50% | Delays the second sixteenth of each pair. 50% is straight, and 66% is close to a triplet. |
-| The common meters | 14 buttons | **4/4** | Sets the number of beats and the length of a beat at once. |
-| **−**, **+** | 1 to 32 beats | 4 | Sets how many beats the bar has. You can also type the number. |
-| **over** | **1**, **2**, **4**, **8**, **16** | 4 | Sets the length of a beat: 4 is a quarter note. |
-| **DONE** | Button | none | Closes the window. |
-
-The common meters are in three groups: **In twos, threes and fours**, **Beats of three** and **Uneven**.
-
-## Setting the meter and swing
-
-To change the meter:
-
-1. Click the meter button in the top bar, which shows **4/4** in a new song.
-   A menu of common meters opens.
-2. Choose a meter.
-   The bars on the timeline change width.
-3. Open the menu again.
-4. If the patterns must start again at each bar, choose the last item, for patterns one bar long.
-   The patterns of the selected section get the length of one bar of the meter.
-
-To set the swing:
-
-1. Click the meter button in the top bar.
-2. Choose **Another meter, and swing**.
-   The meter window opens.
-3. Drag **SWING** to the right.
-   Every second sixteenth comes later.
-4. Click **DONE**.
+The menu of a row, the button with three dots, fills the row on every step, on every beat or on beats 2 and 4. It also moves the row by a step and clears it.
 
 ## Making a Euclidean rhythm
 
-The quickest way is [the command line](repl.md). `euclid 5 16` writes 5 hits over 16 steps into the pattern of the selected track, and replaces its notes.
+To spread hits over a row:
 
-To write a Euclidean rhythm by command:
+1. Click the name of a drum on the tab **Notes**.
+2. Press **More**.
+3. Move along the panel to the box with the name of the drum.
+4. Drag **Hits, spread evenly** to 5.
+   Five hits appear in the row, as evenly as they go.
+5. Drag **Steps before it repeats** to 8.
+   The figure is shorter, and repeats.
 
-1. Click the line beside **RUN** in the REPL row of the timeline.
-2. Type `in b s 3` to work on the bass track in section 3.
+To write one by command:
+
+1. Open the [Script room](#room:script/in).
+2. Type `in b s 3` in the line at the foot, to work on the bass track in part 3.
 3. Press Return.
-4. Type `euclid 5 16`.
-5. Press Return.
-   The log shows the rhythm as a row of X and full stops.
+4. Type `euclid 5 16`, and press Return.
+   The answer shows the rhythm as a row of X and full stops. It replaces the notes of the pattern.
+
+## Setting the meter and swing
+
+The program counts in steps, and a step is a sixteenth note. A bar of 4/4 has 16 steps, a bar of 3/4 has 12 and a bar of 7/8 has 14.
+
+To change the meter:
+
+1. Open the [Score room](#room:score/in).
+2. Choose the number of beats in the first menu beside **Metre**.
+3. Choose the length of a beat in the second menu: 4 is a quarter note, and 8 an eighth.
+   The bars of the song change their length.
+4. Press **Fit notes** if the patterns of the part must start again at each bar.
+   The patterns of the part get the length of one bar.
+
+To set the swing:
+
+1. Click the tempo in the bar, such as 104 bpm.
+   A menu opens.
+2. Drag **Swing** to the right.
+   Every second sixteenth comes later.
+
+Swing goes from 50 to 75%. 50% is straight, and 66% is close to a triplet.
 
 ## In SPL
 

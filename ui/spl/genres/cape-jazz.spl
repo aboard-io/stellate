@@ -23,7 +23,7 @@ let genre = {
   bass: {level: 1},
   chords: {level: -1, pan: -16, grows: {type: "TAPE", low: 4, high: 12}},
   lead: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX", phrases: "vary", pan: 24,
+    sound: "Alto sax, model", player: "ALTO SAX", phrases: "vary", pan: 24,
   },
   bassline: {style: "mbaqanga"},
   comping: {style: "gospel"},
@@ -33,5 +33,5 @@ let genre = {
     repeats: 26,
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  voice: {sound: "Tenor sax, sampled", plays: "thirds", level: -4},
+  voice: {sound: "Tenor sax, model", plays: "thirds", level: -4},
 }

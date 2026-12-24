@@ -11,7 +11,7 @@ let genre = {
     tremolo: 10, imitation: 15, pauses: 15, slows: 25, swells: 35, contrast: 45, touch: 65,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 24},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 1, reverb: 44},
+  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 1, reverb: 44},
   chords: {
     sound: "String section, sampled", player: "STRINGS", level: -2, pan: -6, reverb: 51,
   },

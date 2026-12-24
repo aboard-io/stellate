@@ -25,16 +25,16 @@ let genre = {
   },
   beat: {style: "funk"},
   bass: {
-    sound: "Finger bass, sampled", level: -1, effect: {type: "warm", amount: 65, mix: 100},
+    sound: "Finger bass, model", level: -1, effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: {"Wah guitar, sampled": 4, "Clean guitar, sampled": 4, "Clav, sampled": 3},
+    sound: {"Wah guitar, sampled": 4, "Electric guitar, model": 4, "Clav, model": 3},
     player: "GUITAR", amp: "wah", level: 2, dark: 1, pan: -12, chorus: 0, reverb: 20,
     effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: {"Brass section, sampled": 5, "Tenor sax, sampled": 3, "Lead singer, sung": 3},
+    sound: {"Brass section, model": 5, "Tenor sax, model": 3, "Lead singer, sung": 3},
     player: "BRASS", in_thirds: false, level: -1, dark: 0, pan: 12, echo: 25, reverb: 25,
     effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 5, high: 14},
@@ -43,6 +43,6 @@ let genre = {
   comping: {style: "funk"},
   melody: {style: "horn riff", by: {riff: 3, recite: 1}},
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 5},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -6},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -6},
   style: {sound: "funk", mix: "FUNK"},
 }

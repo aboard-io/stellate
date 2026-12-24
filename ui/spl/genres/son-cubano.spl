@@ -20,9 +20,9 @@ let genre = {
     kit: "Hand drum kit, sampled", dark: 1, reverb: 14,
   },
   beat: {style: "latin"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT BASS", level: 1},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1},
   chords: {
-    sound: {"Twelve-string, model": 3, "Steel guitar, sampled": 2}, player: "GUITAR",
+    sound: {"Twelve-string, model": 3, "Steel guitar, model": 2}, player: "GUITAR",
     plays: "line", level: 2, dark: 1, pan: -4, reverb: 15,
   },
   lead: {
@@ -34,6 +34,6 @@ let genre = {
   comping: {style: "montuno"},
   melody: {style: "clave song", by: {answer: 2, song: 2}},
   percussion: {sound: "Hand drum kit, sampled", plays: "clave", level: 8},
-  voice: {sound: "Muted trumpet, sampled", plays: "answers", level: -7},
+  voice: {sound: "Muted trumpet, model", plays: "answers", level: -7},
   style: {sound: "latin", mix: "LATIN"},
 }

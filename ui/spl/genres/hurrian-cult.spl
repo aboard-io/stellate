@@ -7,7 +7,7 @@ let genre = {
     graces: none, tremolo: none, thirds: 25, drone: 10, broken: 30, rubato: 25, slows: 15,
   },
   drums: {reverb: 17},
-  bass: {sound: "Harp, sampled", reverb: 23},
+  bass: {sound: "Harp, model", reverb: 23},
   chords: {level: -1, pan: -5, reverb: 30},
   lead: {phrases: "long", pan: 10, reverb: 34},
   melody: {

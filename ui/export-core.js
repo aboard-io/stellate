@@ -1,14 +1,14 @@
 // EXPORT, the parts with no screen (docs/machine/export.md): the song played by an engine of its own, faster than it
-// sounds, and written as WAV files, a MIDI file, or a folder of both in one zip. Runs in a Worker (export-worker.js), on
-// the page, and in node (tests/export.test.mjs). Defines S88Export.
+// sounds, and written as WAV files, its notes as MIDI or MusicXML, or a folder of them in one zip. Runs in a Worker (export-worker.js), on
+// the page, and in node (tests/export.test.mjs). The notes are written by ui/os/doc: note-score.js, midi-file.js, musicxml.js, loaded beside it. Defines S88Export.
 //   openEngine(factory, roms, rate)        an engine with the machine's sounds, for one export
 //   render(eng, job, io)                   plays the job's bars; the files, as Blobs, and what was measured
 //   wavHeader, encoder, crc32, zip         the formats, written from their published descriptions
-//   midiFile, midiFromSong, midiFromEvents the MIDI file: the notes as written, or as the engine played them
+//   noteFiles(job, evs, rate)              the notes as files: as written, or as the engine played them
 (function (root) {
 'use strict';
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
-const BLOCK = 128, PPQ = 960, STEP = PPQ / 4;
+const BLOCK = 128, PPQ = 960, STEP = PPQ / 4, need = (/** @type {string} */ k) => root[k];
 const text = (/** @type {string} */ s) => new TextEncoder().encode(s);
 /** a file's name with nothing a disk refuses in it @param {unknown} s @param {string} [or] */
 const safe = (s, or = 'Untitled') => String(s == null ? '' : s).replace(/[\u0000-\u001f\/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 60) || or;
@@ -73,32 +73,9 @@ function zip(files, when = new Date()) {
   return [...parts, ...dir, e];
 }
 
-// ======================================================================= MIDI (a Standard MIDI File, format 1)
-const vlq = (/** @type {number} */ n) => { const b = [n & 127]; while ((n = Math.floor(n / 128)) > 0) b.unshift(n & 127 | 128); return b; };
-/** tracks of events { at (ticks), b: bytes, o: an order among events at one tick }, as a file
- * @param {{name:string, events:{at:number, b:number[], o?:number}[]}[]} tracks */
-function midiFile(tracks) {
-  const u32 = (/** @type {number} */ n) => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], out = [...text('MThd'), ...u32(6), 0, 1, tracks.length >> 8, tracks.length & 255, PPQ >> 8, PPQ & 255];
-  const chunks = [Uint8Array.from(out)];
-  for (const t of tracks) {
-    const nm = text(t.name), b = [0, 0xFF, 3, ...vlq(nm.length), ...nm]; let was = 0;
-    const evs = t.events.map((e, i) => ({ ...e, at: Math.max(0, Math.round(e.at)), i })).sort((x, y) => x.at - y.at || (x.o || 0) - (y.o || 0) || x.i - y.i);
-    for (const e of evs) { for (const x of vlq(e.at - was)) b.push(x); for (const x of e.b) b.push(x); was = e.at; }
-    b.push(0, 0xFF, 0x2F, 0);
-    chunks.push(Uint8Array.from([...text('MTrk'), ...u32(b.length)]), Uint8Array.from(b));
-  }
-  const all = new Uint8Array(chunks.reduce((a, c) => a + c.length, 0)); let at = 0;
-  for (const c of chunks) { all.set(c, at); at += c.length; }
-  return all;
-}
-/** the first track: the tempo of every sixteenth where it changes, and the time signature. times: the seconds at each
- * sixteenth of the song, from its first @param {ArrayLike<number>} times @param {number} from @param {number} to @param {{num:number, den:number}} meter */
-function conductor(times, from, to, meter) {
-  const ev = [{ at: 0, o: -2, b: [0xFF, 0x58, 4, clamp(meter.num | 0, 1, 255), Math.round(Math.log2(meter.den || 4)), 24, 8] }];
-  let was = 0;
-  for (let s = from; s < to; ++s) { const us = Math.round((times[s + 1] - times[s]) * 4e6); if (us !== was) ev.push({ at: (s - from) * STEP, o: -1, b: [0xFF, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }); was = us; }
-  return ev;
-}
+// ======================================================================= the notes
+/** the tempo of every sixteenth where it changes, from the seconds at each sixteenth of the song @param {ArrayLike<number>} times @param {number} from @param {number} to */
+function temposOf(times, from, to) { const out = []; let was = 0; for (let s = from; s < to; ++s) { const us = Math.round((times[s + 1] - times[s]) * 4e6); if (us !== was) out.push({ t: (s - from) / 4, bpm: 6e7 / us }); was = us; } return out; }
 /** seconds from the song's start -> sixteenths, by the table of times (and on at its last tempo) @param {ArrayLike<number>} times @param {number} t */
 function stepAt(times, t) {
   const n = times.length - 1; let lo = 0, hi = n;
@@ -106,37 +83,30 @@ function stepAt(times, t) {
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (times[m] <= t) lo = m; else hi = m; }
   return lo + (t - times[lo]) / Math.max(1e-12, times[lo + 1] - times[lo]);
 }
-/** The song as it is written: each section's patterns repeated over its bars, on the grid, with no mangles, chords,
- * swing or chance. [from, to): sixteenths @param {any} song @param {number} from @param {number} to @param {(t:number)=>boolean} [wants] */
-function midiFromSong(song, from, to, wants = () => true, grown = null) {
-  const out = /** @type {{name:string, events:any[], t:number}[]} */ ([]);
-  (song.tracks || []).forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
-    if (tr.mode === 4 || !wants(t)) return;
-    const ev = /** @type {any[]} */ ([]), ch = t % 16;
-    let at = 0;
-    for (const [k, sec] of (song.sections || []).entries()) {
-      const len = (sec.bars || 4) * (sec.repeat || 1) * 16, sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), p = sc && sc.pats ? sc.pats[t] : -1, pat = p != null && p >= 0 ? (tr.patterns || [])[p] : null;
-      const plen = pat ? Math.max(1, pat.len || 16) : 0;
-      const made = grown && grown[t] && grown[t][k]; // (a LIFE SUB's: another list each time round)
-      if (pat && !tr.mute) for (let b = 0; b < len; b += plen) for (const n of (made && made[b / plen % made.length]) || pat.notes || []) {
-        if (!(n.s < plen) || b + n.s >= len) continue;
-        const s = at + b + n.s, e = Math.min(at + len, s + Math.max(0.05, n.l || 1));
-        if (s < from || s >= to) continue;
-        const key = clamp(Math.round(tr.mode === 3 ? 36 + n.n : n.n), 0, 127);
-        ev.push({ at: (s - from) * STEP, o: 2, b: [0x90 | ch, key, clamp(Math.round(n.v == null ? 100 : n.v), 1, 127)] }, { at: (Math.min(e, to) - from) * STEP, o: 1, b: [0x80 | ch, key, 64] });
-      }
-      at += len;
-    }
-    out.push({ name: tr.name || 'Track ' + (t + 1), events: ev, t });
+/** The song as it was played: the engine's own MIDI out, each event at its sample, on each part's channel. A pad plays the drum it is, and
+ * a word goes to the note that sings it. evs: { t, frame, b } @param {any} sc the song as written, its parts by track @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
+function played(sc, evs, rate, times, from) {
+  const by = new Map(); for (const e of evs) { if (!by.has(e.t)) by.set(e.t, []); by.get(e.t).push(e); }
+  return need('S88MidiFile').heads(sc).map((/** @type {any} */ h) => {
+    const ons = /** @type {number[]} */ ([]), ev = h.events.slice();
+    for (const e of by.get(h.t) || []) { const hi = e.b[0] & 0xF0, on = hi === 0x90 && e.b[2] > 0, at = Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), b = [hi | h.ch, ...e.b.slice(1)]; if (h.keys && hi >= 0x80 && hi <= 0xA0) b[1] = h.keys[b[1] - 36] ?? b[1]; if (on) ons.push(at); ev.push({ at, o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : on ? 2 : 0, b }); }
+    for (const n of h.p.notes) if (n.w && n.w !== '-' && n.w !== '_' && ons.length) { const at = n.t * PPQ, to = ons.reduce((a, x) => Math.abs(x - at) < Math.abs(a - at) ? x : a), w = text(n.w); if (Math.abs(to - at) < STEP) ev.push({ at: to, o: 1.8, b: [0xFF, 5, w.length, ...w] }); }
+    return { name: h.name, events: ev };
   });
-  return out;
 }
-/** The song as it was played: the engine's own MIDI out, each event at its sample. evs: { t, frame, b }
- * @param {any} song @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
-function midiFromEvents(song, evs, rate, times, from) {
-  const by = new Map();
-  for (const e of evs) { if (!by.has(e.t)) by.set(e.t, []); const hi = e.b[0] & 0xF0; by.get(e.t).push({ at: Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : hi === 0x90 ? 2 : 0, b: [hi | e.t % 16, ...e.b.slice(1)] }); }
-  return (song.tracks || []).map((/** @type {any} */ tr, /** @type {number} */ t) => ({ name: tr.name || 'Track ' + (t + 1), t, events: by.get(t) || [], audio: tr.mode === 4 })).filter((/** @type {any} */ x) => !x.audio);
+/** a played part brought to the steps it is written on, for the page: swing and a player's touch are not notation */
+const square = (/** @type {any} */ p, /** @type {number} */ q) => p.notes.forEach((/** @type {any} */ x) => { const a = Math.round(x.t / q), e = Math.max(a + 1, Math.round((x.t + x.d) / q)); if (Math.abs(x.t / q - a) < 0.3) { x.t = a * q; x.d = (e - a) * q; } });
+/** The notes as files, [{name, bytes, type}], and what they leave out. evs: what the engine played, for "played"
+ * @param {ExportJob} job @param {{t:number, frame:number, b:number[]}[]} [evs] @param {number} [rate] */
+function noteFiles(job, evs = [], rate = 48000) {
+  const S = need('S88Score'), MF = need('S88MidiFile'), MX = need('S88MusicXml'), name = safe(job.name || job.song.name), sc = S.fromSong(job.song, { from: job.from, to: job.to, grown: job.grown }), files = /** @type {{name:string, bytes:Uint8Array, type:string}[]} */ ([]), left = sc.left.slice(), end = sc.end * PPQ; sc.name = name; sc.tempos = temposOf(job.times, job.from, job.to);
+  const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
+  if (job.midi) { const list = job.midi === 'played' ? tracks : MF.tracks(sc); put(name + '.mid', MF.file([first, ...list], end)); if (job.split) list.forEach((/** @type {any} */ t, /** @type {number} */ i) => put('MIDI/' + String(sc.parts[i].t + 1).padStart(2, '0') + ' ' + safe(t.name, 'Track') + '.mid', MF.file([first, t], end))); }
+  if (job.musicxml) {
+    let page = sc; if (job.musicxml === 'played') { const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3]; page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: p.notes }; }) }; }
+    const r = MX.write(page); files.push({ name: name + '.musicxml', bytes: text(r.text), type: 'application/vnd.recordare.musicxml+xml' }); for (const x of r.left) if (!left.includes(x)) left.push(x);
+  }
+  return { files, left };
 }
 
 // ======================================================================= the engine
@@ -166,7 +136,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, times:ArrayLike<number>, from:number, to:number,
- *   tail?:number, mix?:boolean, stems?:boolean, midi?:''|'played'|'written', grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   tail?:number, mix?:boolean, stems?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -194,7 +164,7 @@ function carryIn(eng, job) {
 function load(eng, job) {
   carryIn(eng, job);
   const song = JSON.parse(JSON.stringify(job.song));
-  if (job.midi === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
+  if (job.midi === 'played' || job.musicxml === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
   if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
   if (job.pdc === false) eng.call('settings', { pdc: 0 });
   for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
@@ -245,7 +215,7 @@ async function render(eng, job, io = {}) {
         stemN += m; a += m; if (stemN === SIZE) flushStems();
       }
     }
-    if (job.midi === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: done + e.frame, b: e.b });
+    if (job.midi === 'played' || job.musicxml === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: done + e.frame, b: e.b });
     return pk;
   };
   // setText: values changed inside a text of the song that is JSON itself (the Drone Lab's state), [[path in it, value]]
@@ -287,9 +257,9 @@ async function render(eng, job, io = {}) {
     if (residue) kept.push({ sum: true, f: await rest.end(sum, end) });
     stems = { files: kept.map(x => x.f), adds: kept.filter(x => x.sum).map(x => x.f.name), pre: await pre.end(sum, end), rest: restPeak };
   }
-  const T = job.midi ? [{ name: name, events: conductor(times, job.from, job.to, job.meter || { num: 4, den: 4 }) }, ...(job.midi === 'played' ? midiFromEvents(song, evs, rate, times, job.from) : midiFromSong(song, job.from, job.to, undefined, job.grown))] : null;
+  const notes = job.midi || job.musicxml ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
-  return { name, files, stems, midi: T ? midiFile(T) : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
+  return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }
 
 /** the folder of an export in one zip: the mix, the stems, the MIDI file, the tempo and what is what
@@ -298,7 +268,7 @@ function folder(r, job) {
   const top = r.name + '/', files = /** @type {any[]} */ ([]), put = (/** @type {any} */ f) => files.push({ ...f, name: top + f.name }), add = (/** @type {string} */ name, /** @type {Uint8Array} */ b) => put({ name, parts: [b], size: b.length, crc: crc32(b) });
   r.files.forEach(put);
   if (r.stems) { r.stems.files.forEach(put); put(r.stems.pre); }
-  if (r.midi) add(r.name + '.mid', r.midi);
+  for (const f of r.notes || []) add(f.name, f.bytes);
   const lines = []; let was = 0;
   for (let s = job.from; s < job.to; ++s) { const bpm = 15 / (job.times[s + 1] - job.times[s]); if (Math.abs(bpm - was) > 0.0005) lines.push((job.times[s] - job.times[job.from]).toFixed(6) + '\t' + ((s - job.from) / 4 + 1).toFixed(2) + '\t' + bpm.toFixed(3)); was = bpm; }
   const m = job.meter || { num: 4, den: 4 };
@@ -310,11 +280,11 @@ function folder(r, job) {
 
 /** what a render hands over: the one file it made, or the folder as a zip; and what to say of it @param {any} r @param {ExportJob} job */
 function packed(r, job) {
-  const names = [...r.files.map((/** @type {any} */ f) => f.name), ...(r.stems ? [...r.stems.files.map((/** @type {any} */ f) => f.name), r.stems.pre.name] : []), ...(r.midi ? [r.name + '.mid'] : [])];
+  const names = [...r.files.map((/** @type {any} */ f) => f.name), ...(r.stems ? [...r.stems.files.map((/** @type {any} */ f) => f.name), r.stems.pre.name] : []), ...(r.notes || []).map((/** @type {any} */ f) => f.name)];
   const one = names.length === 1, f = r.files[0];
-  const blob = one ? r.midi ? new Blob([r.midi], { type: 'audio/midi' }) : new Blob(f.parts, { type: 'audio/wav' }) : new Blob(folder(r, job), { type: 'application/zip' });
-  return { name: one ? names[0] : r.name + '.zip', blob, files: names, seconds: r.seconds, took: r.took, peak: f ? f.peak : 0, over: f ? f.over : 0 };
+  const blob = one ? !f ? new Blob([r.notes[0].bytes], { type: r.notes[0].type }) : new Blob(f.parts, { type: 'audio/wav' }) : new Blob(folder(r, job), { type: 'application/zip' });
+  return { name: one ? names[0] : r.name + '.zip', blob, files: names, seconds: r.seconds, took: r.took, peak: f ? f.peak : 0, over: f ? f.over : 0, left: r.left || [] };
 }
 
-root.S88Export = { carryIn, packed, FORMATS, BLOCK, PPQ, safe, wavHeader, encoder, crc32, zip, midiFile, midiFromSong, midiFromEvents, conductor, stepAt, openEngine, load, render, folder };
+root.S88Export = { carryIn, packed, FORMATS, BLOCK, PPQ, safe, wavHeader, encoder, crc32, zip, noteFiles, temposOf, stepAt, openEngine, load, render, folder };
 })(typeof globalThis !== 'undefined' ? globalThis : /** @type {any} */ (self));

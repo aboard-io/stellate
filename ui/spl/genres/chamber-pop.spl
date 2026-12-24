@@ -26,6 +26,6 @@ let genre = {
     style: "ballad", notes: [4, 7], pickups: 40, leaps: 38, chromatic: 6,
     phrases: {aaba: 2, abac: 2},
   },
-  counter: {sound: "Cello, sampled", plays: "counter", level: 5},
-  voice: {sound: "French horn, sampled", plays: "answers", level: -3},
+  counter: {sound: "Cello, model", plays: "counter", level: 5},
+  voice: {sound: "French horn, model", plays: "answers", level: -3},
 }

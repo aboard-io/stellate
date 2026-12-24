@@ -13,13 +13,13 @@ let genre = {
     touch: 42,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
-  bass: {sound: "Low cello, sampled", level: 1, reverb: 25},
+  bass: {sound: "Double bass, model", level: 1, reverb: 25},
   chords: {
     sound: "String section, sampled", player: "STRINGS", plays: "line", pan: -3, reverb: 30,
     grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "pairs",
+    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "pairs",
     sings: "ART SONG", level: -1, pan: -2, reverb: 37,
   },
   bassline: {style: "classical"},

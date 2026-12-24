@@ -35,40 +35,33 @@ The name of a preset says after a comma how it is made. *Model* is a model that 
 
 To put a model on a track:
 
-1. Click **Sound & Mix** on the track.
-2. Click the name of the sound.
-   A menu shows the families of sounds, such as Keys and Mallets, with the number in each.
-3. Point at a family.
-4. Point at a group.
-   A list of presets opens beside it.
-5. Click a preset.
-   The track plays one note of the model.
+1. Click the head of the track.
+2. Click the tab **Sound**.
+3. Click **Change the sound** on the coloured card.
+   A list opens with the families of sounds, such as **Guitar** and **Mallets**.
+4. Click a family, or type a word in **Find a sound**.
+5. Click a sound, for example **Nylon guitar, model**.
+   The track plays one note of it.
+6. Click **Done**.
+
+The [map](studio-window.md) has the same sounds in folders named after the way they are made. **Modelled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
 
 Table: Where the shouts, machines and patches are
 
-| Family | Group | Presets |
-| --- | --- | --- |
-| Voice | Solo voice, Choir, Chant | Short yeah, High woo, Held yell, Old growler, Gang hey, Loose crowd, Chanting crowd |
-| Texture | Nature | Small bird, Night bird, Crane call, Whale, Insect swarm, Agreeing crickets, Lake ice, Radio whistlers |
-| Texture | Machines | Rising motor, Stamping press, Steam engine, Steam whistle, Brake squeal, Scraped rail |
-| Several | | Patches: Shout into a piano, Two birds on one string, Gears in a growing bell, Drum under ice, Person into bird |
+| Family | Sounds |
+| --- | --- |
+| **Voice** | Short yeah, High woo, Held yell, Old growler, Gang hey, Loose crowd, Chanting crowd |
+| **Texture**, for nature | Small bird, Night bird, Crane call, Whale, Insect swarm, Agreeing crickets, Lake ice, Radio whistlers |
+| **Texture**, for machines | Rising motor, Stamping press, Steam engine, Steam whistle, Brake squeal, Scraped rail |
+| Several | Patches: Shout into a piano, Two birds on one string, Gears in a growing bell, Drum under ice, Person into bird |
 
 ## Changing the controls of a model
 
-Each model has controls of its own, such as the hammer, the breath or the length of the ring. [Operators](ref/ref-operators.md) says what each one does. Click **OPEN** over the picture of the instrument to see them as sliders. **LFO** beside a slider lets an LFO move it.
+Each model has controls of its own, such as the hammer, the breath or the length of the ring. They stand in the box of its layer in the tab **Sound**, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
 
-To set them in the script of the song:
+To let a slow wave move a control, use [**What moves what**](modulation.md).
 
-1. Put a model on the track.
-2. Open [the script of the open song](#/source/songs/this-song).
-   The song appears as text, with one part for each track.
-3. Find the line that has the name of the track after a `#`.
-   Its sound is under it, as `patch`.
-4. Find the list `ops` in the patch.
-   The first operator has a `type`, such as `"GUITAR"`, and the values that differ from an empty one.
-5. Change a value, or add one by its key, such as `damp: 80`.
-6. Click **APPLY**.
-   The song plays with the new value.
+In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **This song, as a script** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
 
 Table: The keys of the controls
 
@@ -87,13 +80,24 @@ In a cell or another script, [`op.value`](ref/cmd-op.md#op-value) sets the same 
 
 ## Seeing the instrument and placing the microphones
 
-A track that plays a model shows the instrument under **Sound & Mix**, drawn to scale. The yellow or blue mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
+A track that plays a modelled instrument shows it in the tab **Sound**, drawn to scale from above and from the side. The coloured mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
 
-- Drag the mark to change where the instrument is played. The line under the picture gives the distance, such as *Bowed 3.4 cm from the bridge*.
-- Drag **L** or **R** to place a microphone. The pair turns on when you move one. **MICS** turns it on and off.
-- Click **OPEN** to see the instrument large. The view from the side sets how far off the microphones stand, from 12 cm to 1.02 m. **Omni**, **Cardioid** and **Figure 8** are how they pick up.
+![A modelled guitar in the tab Sound: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the controls of the model](img/models-instrument.png)
 
-An electric instrument is heard through a speaker, so its microphones start in front of the speaker. Every handle also moves with the arrow keys. WILD, NET and instruments built from parts have no picture.
+To place the microphones:
+
+1. Drag **L** in the picture to a place on the instrument or beside it.
+   The light in the box **Microphones** turns on, and you hear the instrument from there.
+2. Drag **R** to its place.
+3. Choose **Omni**, **Cardioid** or **Figure 8**.
+4. Drag **Distance** to set how far off the pair stands, from 12 cm to 1.02 m.
+   The picture from the side shows it.
+
+To change where the instrument is played, drag the mark. The line under the picture gives the distance, such as *Plucked 6.4 cm from the bridge*. Near the bridge the tone is thin and bright.
+
+**Open the instrument** shows the same picture in [a room of its own](#room:face/in), as large as the window, with all the controls of the model.
+
+An electric instrument is heard through a speaker, so its microphones start in front of the speaker. Shouts, birds, machines, patches and instruments built from parts have no picture.
 
 ## Struck and plucked instruments
 
@@ -202,87 +206,41 @@ phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a
 
 ## NEURON
 
-NEURON is a sound of up to four models, A to D, that share a filter and an envelope each. It is in the Studio, on every melodic track.
+NEURON is a room that shows a sound as up to four voices. A voice can be a model, a wave cube, a recording or any other source. The four share a filter, and each has its own loudness.
 
-![The controls of a NEURON sound: 1 the four voices, 2 the two cores, 3 the ready voices, 4 the controls of the voice, 5 the square that mixes the voices, 6 the links between voices](img/models-neural9.png)
+To open the sound of a track in it, click **Shape it** in the tab **Sound**. The address is [`#room:neuron/in`](#room:neuron/in).
 
-A core is a kind of source. Each voice has two, **A:** and **B:**, and MORPH moves from the first to the second.
+![NEURON with a sound of two voices: 1 the ready sounds, 2 the voices, 3 the balance, 4 the chosen voice, 5 changes its source, 6 the filter of all voices, 7 the movements, 8 the loudness of the voice, 9 what moves what](img/models-neuron.png)
 
-Table: The cores of NEURON
+Table: The cards of NEURON
 
-| Letters | Source |
+| Card | Function |
 | --- | --- |
-| DDSP | Models of instruments |
-| VA, FM, PD | An analogue oscillator, frequency modulation and phase distortion |
-| GRN, PCM | A cloud of grains, and recordings |
-| PLK, MOD | A plucked string, and a resonator |
-| VOX | A voice |
-| WC | A wave folder |
-| ADD | Organ pipes made of partials |
-| CUBE | A wavetable in three directions |
+| **Blend** | Shows the voices. Click one to choose it, or a dashed box to add one. |
+| **Voice**, with its number | Shows the source of the chosen voice, with its controls. The bin takes the voice out. |
+| **All voices** | Sets the filter, the drive and the width. |
+| **Movement** | Shows the loudness, the slow waves and the paths over time. |
+| **Loudness** | Sets how the note of the chosen voice starts and ends. **Points** draws it as a line. |
+| **What moves what** | Joins a movement to a control, and says how far it goes. |
 
-Table: The controls of a NEURON voice
+To build a sound of two voices:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **A**, **B**, **C**, **D** | | | Shows a voice, and turns it on if it is off. |
-| Red cross | | | Turns off the voice that shows. It is there for B, C and D. |
-| **A:**, **B:** | 12 cores | DDSP | Chooses the two cores of the voice. |
-| Ready voices | | Grand Piano 3 | Loads a voice from a list by family. |
-| **MORPH** | 0 to 127 | 0 | Moves from core A to core B. |
-| **MATTER** | 0 to 127 | 64 | Changes the material, from dull to bright. |
-| **DRIVE** | 0 to 127 | 64 | Adds distortion. |
-| **UNI** | 0 to 100 | 50 | Spreads copies of the voice. |
-| **STRIKE** | 0 to 100 | 50 | Adds a hit at the start of the note. |
-| **BRIGHT** | 0 to 100 | 50 | Sets the brightness. |
-| **SPACE** | 0 to 100 | 100 | Adds room around the voice. |
-| **TUNE** | −24 to 24 semitones | 0 | Moves the pitch. |
+1. Click **Shape it** in the tab **Sound**.
+2. Click **Voice 2** under **Blend**, if the sound has one voice.
+   The new voice is the chosen one.
+3. Click **Change**.
+   A page opens with ready voices, wave cubes, engines and layers.
+4. Click **Recipes**, or another tab.
+5. Click a voice in the list.
+6. Click **Done**.
+7. Click the square under **Blend**.
+   The square now sets the balance, and **On** is lit.
+8. Drag the point toward a voice to hear more of it.
+9. Click **Hear it**.
 
-The defaults are those of voice A. The other voices start with values of their own.
+**Goes round** moves the point by itself. **Start from a recipe** replaces the whole sound, and **Keep as my own** puts it in the Library.
 
-Table: The controls for the four voices together
-
-| Control | Function |
-| --- | --- |
-| Square | Balances the voices. Each corner is one voice. |
-| **XY** | Turns the balance by the square on or off. |
-| **OFF** | Moves the point by itself: CIR in a circle, F8 in a figure of eight, RND at random. |
-| X, Y | Lets an LFO move the point across, or up and down. |
-| **X-MOD** | Links one voice to another. A row is the voice that acts, and a column the one that is changed. |
-| **CLR** | Removes every link. |
-
-To build a NEURON sound:
-
-1. Click **Sound & Mix** on the track.
-2. Click **NEURON**.
-   The track has a sound of four voices, and plays a note.
-3. Click **B** to add a second voice.
-   The controls are now those of voice B.
-4. Click the menu that starts with **A:** to choose a core.
-5. Drag **MORPH**, **MATTER** and **BRIGHT** to change the tone.
-6. Drag the point in the square toward a corner to hear more of that voice.
-
-To go back to the sound that was there, press Undo.
-
-To let one voice change another:
-
-1. Turn on both voices.
-2. Click a square under **X-MOD**, in the row of the first voice and the column of the second.
-   A small panel opens.
-3. Click a kind of link.
-4. Drag DEPTH, from −100 to 100%.
-
-Table: The kinds of link
-
-| Link | What it does |
-| --- | --- |
-| OFF | Removes the link. |
-| FM | Changes the pitch of the second voice at the speed of the first. |
-| RNG | Multiplies the two, which adds sums and differences of their partials. |
-| SUB | Takes the first from the second. |
-| EXC | Excites the second voice, as a hammer or a breath does. |
-| FLD | Folds the wave of the second voice. |
-| MSK | Lets the second voice through where the first is loud. |
+One voice can change another. The controls for it are in **More** of the card of a voice. **Ring with** multiplies two voices, which adds sums and differences of their partials. **Sync to** starts the wave again with that of another. [Operators and algorithms](sound.md#the-operators-and-the-algorithms) describes how one voice bends the wave of another.
 
 ## Shouts, birds and machines
 
@@ -334,7 +292,7 @@ A WILD operator can take a push from another one. In [the links between operator
 
 ## Building a patch of units
 
-A patch joins units, such as a bow, a string and a body. It is played by the operator NET. The Studio has no page that draws patches, so you write them in a script.
+A patch joins units, such as a bow, a string and a body. It is played by the operator NET. You write a patch in a script, and a [modular rack](racks.md) is the way to build one by hand.
 
 - A **unit** is one model or one block for a signal. It stands in a slot of the patch, and there are up to 16 slots.
 - A **cable** carries a value one way, from an output to an input.
@@ -377,17 +335,18 @@ Listen for the string that goes on after each word. Set `level` of the shout to 
 
 [`design.net`](ref/cmd-design.md#design-net) puts a patch on an operator too. It asks the engine first, and says why a patch cannot be played.
 
-To put a patch in a song of your own:
+To change a patch in the open song:
 
-1. Put a preset that is a patch on the track, such as Shout into a piano.
-2. Open [the script of the open song](#/source/songs/this-song).
-3. Find `net:` in the part of that track.
+1. Put a sound that is a patch on a track, such as Shout into a piano.
+2. Open the [Script room](#room:script/in).
+3. Choose **This song, as a script** in its menu **More**.
+4. Find `net:` in the part of that track.
    The patch is the map after it.
-4. Change the units, the cables or the joints.
-5. Click **APPLY**.
+5. Change the units, the cables or the joints.
+6. Click **Run on the song**.
    The track plays the new patch. Undo brings back the old one.
 
-To keep the song of a cell instead, press **OPEN IN THE TIMELINE** over it.
+To keep the song of a cell instead, click **Use as the song** under it.
 
 ### The units
 
@@ -659,7 +618,7 @@ track.send t=2 k=2 value=25
 phrase.put t=2 bar=1 bars=2 text="c4@4 d4@2 e4@2 g4@6 e4@2 | f4@4 e4@2 d4@2 c4@8"
 ```
 
-Flute and strings, built is a stream of air on a pipe, with three strings at its mouth. Lip-blown pipe, built is an organ pipe with the lips of a trombone player. The Library has the scripts of such instruments: [flutepiano](#/source/instruments/inst:flutepiano) and [tromborgan](#/source/instruments/inst:tromborgan).
+Flute and strings, built is a stream of air on a pipe, with three strings at its mouth. Lip-blown pipe, built is an organ pipe with the lips of a trombone player. The Library has the scripts of such instruments: [flutepiano](#spl:instruments/flutepiano/in) and [tromborgan](#spl:instruments/tromborgan/in).
 
 ## Notes
 

@@ -1,0 +1,230 @@
+{
+ "title": "The Recording room",
+ "about": "Records from a microphone or an input, and edits the clips of a track of recordings. Each clip lies on the bars of the song.",
+ "address": "#room:recording/in",
+ "do": [
+  "eval:document.querySelectorAll(\".nroom button\").forEach(b=>/^More/.test(b.getAttribute(\"aria-label\")||\"\")&&b.click())",
+  "wait:400"
+ ],
+ "in": ".nroom",
+ "controls": [
+  {
+   "name": "Add a file",
+   "range": "Button",
+   "about": "Puts a sound file from your computer on the track."
+  },
+  {
+   "name": "What a drag does",
+   "range": "Move, Slide, Pin",
+   "about": "Moves the clip, slides the sound inside the clip, or pins a moment of the sound to a bar."
+  },
+  {
+   "name": "Snap to",
+   "range": "Bars, Beats, Quarter beats, No grid",
+   "about": "Sets the grid that a clip moves on."
+  },
+  {
+   "name": "Further",
+   "range": "Button",
+   "about": "Shows more bars."
+  },
+  {
+   "name": "Closer",
+   "range": "Button",
+   "about": "Shows fewer bars."
+  },
+  {
+   "name": "All",
+   "range": "Button",
+   "about": "Shows every clip."
+  },
+  {
+   "name": "The clips",
+   "range": "Picture",
+   "about": "Shows the clips on the bars. The square brackets choose a clip and the arrows move it.",
+   "on": "/^Recordings on the song/"
+  },
+  {
+   "part": "Record",
+   "name": "Record",
+   "range": "ON, OFF",
+   "about": "Records from the play line. The button names the bar.",
+   "on": "/^Record from bar/"
+  },
+  {
+   "part": "Record",
+   "name": "Input",
+   "range": "None, and each input",
+   "about": "Chooses the microphone or the input."
+  },
+  {
+   "part": "Record",
+   "name": "Takes",
+   "range": "One, Round 1 to 8 bars",
+   "about": "Records once, or goes round these bars and keeps a take each time."
+  },
+  {
+   "part": "Record",
+   "name": "Count in",
+   "range": "None, 1, 2 or 4 bars",
+   "about": "Counts this many bars before it records."
+  },
+  {
+   "part": "Record",
+   "name": "Hear yourself",
+   "range": "ON, OFF",
+   "about": "Plays the input back to you. Wear headphones."
+  },
+  {
+   "part": "Clip",
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the rest of the controls of the box, and Less closes them.",
+   "on": "/^(More|Less) of /"
+  },
+  {
+   "part": "Clip",
+   "name": "Backwards",
+   "range": "ON, OFF",
+   "about": "Plays the clip backwards."
+  },
+  {
+   "part": "Clip",
+   "name": "Level",
+   "range": "-60 to 24 dB",
+   "about": "Sets how loud the clip is."
+  },
+  {
+   "part": "Clip",
+   "name": "Pitch",
+   "range": "-24 to 24",
+   "about": "Moves the clip up or down in semitones, and keeps its length."
+  },
+  {
+   "part": "Clip",
+   "name": "Times",
+   "range": "1 to 16",
+   "about": "Repeats the clip."
+  },
+  {
+   "part": "Clip",
+   "name": "Fade in",
+   "range": "From 0 ms",
+   "about": "Sets the time that the clip takes to come in."
+  },
+  {
+   "part": "Clip",
+   "name": "Fade out",
+   "range": "From 0 ms",
+   "about": "Sets the time that the clip takes to go."
+  },
+  {
+   "part": "Clip",
+   "name": "Fine tune",
+   "range": "-50 to 50 cents",
+   "about": "Tunes the clip."
+  },
+  {
+   "part": "Clip",
+   "name": "Name",
+   "range": "Text",
+   "about": "Names the clip."
+  },
+  {
+   "part": "Clip",
+   "name": "Fade shape",
+   "range": "Smooth, Even loudness, Straight",
+   "about": "Chooses the line of the fades."
+  },
+  {
+   "part": "Clip",
+   "name": "Silent",
+   "range": "ON, OFF",
+   "about": "Silences the clip and leaves it in its place."
+  },
+  {
+   "part": "Cut",
+   "name": "Split here",
+   "range": "Button",
+   "about": "Cuts the clip in two at the line."
+  },
+  {
+   "part": "Cut",
+   "name": "Copy",
+   "range": "Button",
+   "about": "Puts a copy after the clip."
+  },
+  {
+   "part": "Cut",
+   "name": "Blend",
+   "range": "Button",
+   "about": "Fades the clip into the one that it meets."
+  },
+  {
+   "part": "Cut",
+   "name": "Delete",
+   "range": "Button",
+   "about": "Takes the clip out. The recording stays in the song."
+  },
+  {
+   "part": "Tempo",
+   "name": "Speed",
+   "range": "Keeps to the song, Its own",
+   "about": "Lets the clip follow the tempo of the song, or keep its own."
+  },
+  {
+   "part": "Tempo",
+   "name": "Find its tempo",
+   "range": "Button",
+   "about": "Listens to the clip, and puts its first beat on a bar."
+  },
+  {
+   "part": "Tempo",
+   "name": "Its tempo",
+   "range": "20 to 300 bpm",
+   "about": "Sets the tempo that the clip was played at."
+  },
+  {
+   "part": "Tempo, What it is",
+   "name": "Kind of sound",
+   "range": "Any sound, Drums, One voice, Soft, Like tape",
+   "about": "Says what the clip holds, so that a change of its speed sounds right.",
+   "sometimes": true
+  },
+  {
+   "part": "Tempo, What it is",
+   "name": "Half",
+   "range": "Button",
+   "about": "Halves the tempo that the clip is said to have.",
+   "sometimes": true
+  },
+  {
+   "part": "Tempo, What it is",
+   "name": "Double",
+   "range": "Button",
+   "about": "Doubles the tempo that the clip is said to have.",
+   "sometimes": true
+  },
+  {
+   "part": "Tempo, Straighten",
+   "name": "To every",
+   "range": "Beat, Half beat, Quarter beat",
+   "about": "Sets the grid that the hits of the clip move to.",
+   "sometimes": true
+  },
+  {
+   "part": "Tempo, Straighten",
+   "name": "How far",
+   "range": "1 to 100",
+   "about": "Sets how far they move.",
+   "sometimes": true
+  },
+  {
+   "part": "Tempo, Straighten",
+   "name": "Straighten",
+   "range": "Button",
+   "about": "Moves the hits of the clip on to the grid.",
+   "sometimes": true
+  }
+ ]
+}

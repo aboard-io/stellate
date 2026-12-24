@@ -25,7 +25,7 @@ necklaces.json	1d7269128589e201
 new-river.json	30109576cbdfa178
 night-shift.json	3cf736e25013d8c2
 quarterly-results.json	8899a35bfc9a3d25
-river.json	d4e3cafc8f03fef3
+river.json	ee1d303417f9a834
 six-in-a-room.json	630d8eb2a4181d42
 trance-gate.json	22abeb491c07baa2
 turnstile.json	5934ed2ada479aca

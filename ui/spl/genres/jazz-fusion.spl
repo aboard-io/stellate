@@ -23,11 +23,11 @@ let genre = {
     player: "UPRIGHT", level: 2, reverb: 1, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES", level: -1, chorus: 40, echo: 15, reverb: 29,
+    sound: "Tine piano, model", player: "TINES", level: -1, chorus: 40, echo: 15, reverb: 29,
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX", phrases: "hold", sings: "JAZZ",
+    sound: "Alto sax, model", player: "ALTO SAX", phrases: "hold", sings: "JAZZ",
     level: -2, pan: 22, chorus: 20, echo: 15, reverb: 27, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 4, high: 14},
   },

@@ -8,7 +8,7 @@ A sample is a recording that an operator plays. The key sets how fast it plays, 
 
 Use samples for the sound of a real instrument, for noises, and for loops that you cut into pieces. This chapter shows how to put a sampled instrument on a track and how to set where it starts. It then shows, in scripts, how to cut a recording into slices.
 
-The Studio has a library of sampled instruments. It cannot make an instrument from a file of yours. To use a recording of your own, put it on an audio track: see [Recording audio](recording.md).
+STELLATE has a library of sampled instruments. It cannot make an instrument from a file of yours. To use a recording of your own, [drop it on the song](files.md#dropping-a-file-on-the-window).
 
 ## Putting a sample on a track
 
@@ -16,14 +16,14 @@ The presets whose names end in "sampled" play recordings. Each family of instrum
 
 To play a sampled instrument:
 
-1. Click **Sound & Mix** on a melodic track.
-   The row shows the sound of the track.
-2. Click the name of the sound, at the left of the row.
-   The families appear, with the number of presets in each.
-3. Point to **Strings**.
-4. Point to **Cello**.
-5. Click **Cello, sampled**.
-   The track plays one note with the new sound, and the panel of the sample appears in the row.
+1. Click the head of a melodic track.
+2. Click **Change the sound** on the tab **Sound**.
+   The Library opens on the sounds.
+3. Type `cello, sampled`.
+4. Click **Cello, sampled**.
+   It plays. A card shows what you can do with it.
+5. Click the button on the card that puts it on the track.
+   The track plays with the new sound, and the box **Recording** is on the tab **Sound**.
 
 In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
 
@@ -31,26 +31,27 @@ A drum track has sampled kits, such as **Acoustic kit, sampled**. See [Drum kits
 
 ## Changing where a sample starts
 
-The panel of the sample is between the envelopes and the effects of the row.
+The box **Recording** on the tab **Sound** has the settings of the sample. **More** shows the whole of it.
 
-![The panel of a sample: 1 the name of the recording, 2 plays it backwards, 3 how much of the start is left out](img/samples-panel.png)
+![The recording of a sound: 1 which take a note plays, 2 the slice, 3 how much of the start is left out, 4 plays it backwards, 5 its pitch](img/samples-panel.png)
 
-Table: The controls of the panel
+Table: Some controls of the box
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **REVERSE** | ON, OFF | OFF | Plays the recording backwards. |
-| **START** | 0 to 99% | 0% | Leaves out the start of the recording. |
+| **Which take** | | | Chooses among several recordings of one note: always one, each in turn, or by chance. |
+| **Slice** | −2 and up | −1 | −2 plays a slice for each key, and −1 the whole recording. |
+| **Start at** | 0 to 100% | 0% | Leaves out the start of the recording. |
+| **Backwards** | On, off | Off | Plays the recording backwards. |
 
 To take the attack off a sampled sound:
 
-1. Click **Sound & Mix** on the track.
-2. Scroll to the right until you see **SAMPLE**, with the name of the recording.
-3. Drag **START** to 10%.
-4. Click **PLAY** at the left of the row.
-   The note starts inside the sound, without its attack.
+1. Click the head of the track.
+2. Press **More** on the box **Recording**.
+3. Drag **Start at** to 10%.
+   The track sounds. The note starts inside the recording, without its attack.
 
-The filter, the envelopes and the effects of the row work on a sample as on any other sound. [Sound](sound.md) describes them.
+The filter, the envelopes and the effects work on a sample as on any other sound. [Sound](sound.md) describes them.
 
 ## A sample in a script
 
@@ -195,7 +196,7 @@ Table: The values of a SAMPLE operator
 | `slice` | −2, −1, 0 and up | Plays a slice for each key, the whole sample, or one slice. |
 | `slices` | A list | Gives the places of the cuts. |
 
-A cell puts them in the song as `set_sample` does. **OPEN IN THE TIMELINE** under the cell takes the song to the Studio, where the track plays its slices.
+A cell puts them in the song as `set_sample` does. **Use as the song** under the cell makes it your song, where the track plays its slices.
 
 ## Notes
 

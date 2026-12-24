@@ -1,11 +1,12 @@
-// Everything the Library lists is there and is SPL: every script of every folder opens in the editor's own terms and
+// Everything the library lists is there and is SPL: every script of every folder is on the page's own shelves and
 // parses, every effect's script builds an effect, every example and a spread of the scores make a song.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, home } from './site.mjs';
+import { whole } from './room.mjs';
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 860 } }), errors = [];
 p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
 try {
-  await p.goto(studio()); await p.waitForFunction(() => window.S88SplHome && window.S88?.song?.tracks);
+  await p.goto(home()); await whole(p); await p.evaluate(() => window.S88Rooms.need('kernel.js', 'song-runner.js'));
   const bad = await p.evaluate(async () => {
     const S = await (await fetch('spl/scripts.json')).json(), scores = await (await fetch('spl/scores/index.json')).json(), out = [];
     const text = async path => { const r = await fetch(path); if (!r.ok) throw Error('missing'); return r.text(); };
@@ -19,14 +20,13 @@ try {
     return out;
   });
   assert.deepEqual(bad, []);
-  // every script on disk is in the browser's own lists
-  const short = await p.evaluate(async () => { const S = await (await fetch('spl/scripts.json')).json(), rows = [...document.querySelectorAll('.wb-st-row')]; return { n: S.instruments.length, rows: rows.length }; });
-  assert(short.n >= 29);
-  await p.goto(studio('#/source/instruments')); await p.reload(); await p.waitForFunction(n => document.querySelectorAll('.wb-st-pane[data-pane="1"] .wb-st-row').length === n, short.n, { timeout: 20000 });
-  // from the list to the timeline: a score opened by hand
-  await p.goto(studio('#/source/repertoire/satie-gymnopedie-1')); await p.reload(); await p.waitForFunction(() => /Satie/.test(document.querySelector('#wb-code-area')?.value || ''), null, { timeout: 20000 });
-  await p.locator('.p-btn', { hasText: 'OPEN SONG' }).first().click(); await p.waitForFunction(() => /GYMNOP/i.test(window.S88.song.name), null, { timeout: 40000 });
-  await p.goto(studio('#/source/effects/float-delay')); await p.reload(); await p.waitForFunction(() => /^effect /m.test(document.querySelector('#wb-code-area')?.value || ''), null, { timeout: 20000 });
-  await p.locator('.p-btn', { hasText: 'ADD TO TRACK' }).first().click(); await p.waitForFunction(() => (window.S88.song.micro || []).some(Boolean) && window.S88.song.tracks.some(t => (t.inserts || []).some(x => x.type === 'USER')), null, { timeout: 40000 });
+  // the page's own library has every one of them, by the name it goes by there
+  const short = await p.evaluate(async () => { const S = await (await fetch('spl/scripts.json')).json(), B = window.S88Surface.page.g.browse, all = B.shelves.flatMap(s => s.families.flatMap(f => f.items)), out = {};
+    for (const [kind, list] of Object.entries(S)) { const no = list.filter(x => !all.some(e => e.src && e.src.path === x.path)); if (no.length) out[kind] = no.map(x => x.id); } return out; });
+  assert.deepEqual(short, { studios: ['fux'] }); // (the course has it: ui/kit/shelf.js, TWIN)
+  // chosen in it: a score is the song, an effect is on the sound in hand
+  const use = async id => { assert(await p.evaluate(async id => { const g = window.S88Surface.page.g, e = g.browse.get(id); if (!e) throw new Error('no ' + id); return g.browse.use(e, g.U.t); }, id), id + ' is used'); };
+  await use('rep:satie-gymnopedie-1'); await p.waitForFunction(() => /GYMNOP/i.test(window.S88.song.name), null, { timeout: 40000 });
+  await p.evaluate(() => { window.S88Surface.page.g.U.t = 0; }); await use('effects:float-delay'); await p.waitForFunction(() => (window.S88.song.micro || []).some(Boolean) && window.S88.song.tracks[0].inserts.some(x => x.type === 'USER'), null, { timeout: 40000 });
   assert.deepEqual(errors, []); console.log('the library: ok');
 } finally { await b.close(); }

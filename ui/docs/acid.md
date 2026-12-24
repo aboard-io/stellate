@@ -10,8 +10,8 @@ You make a song with a bass line, a filter that moves over four bars, a drum pat
 
 ## Before you start
 
-- Open this chapter in the Studio, so that the cells can run.
-- Run the cells in order. Click **RUN** on a cell to run it and to hear the song.
+- Press the button under each cell in order. A cell that makes a sound has **Hear**, and the others have **Run**.
+- Know that a cell does not change your song. Press **Use as the song** under a cell to open what it made as the song.
 - Read [Notes](notes.md) first if steps and velocity are new to you.
 
 ## Write sixteen plain steps
@@ -96,7 +96,7 @@ patch.value key="fenv" value=bite.value
 patch.value key="drive" value=dirt.value
 ```
 
-Drag across the pad from left to right. The sound gets brighter. Drag up, and a whistle appears at the cutoff. Turn **Envelope** up to make each note open the filter further.
+Drag across the pad from left to right while the line plays. The sound gets brighter. Drag up, and a whistle appears at the cutoff. Turn **Envelope** up to make each note open the filter further.
 
 ## Write the filter as a lane
 
@@ -144,11 +144,11 @@ mangle.param i=0 k="density" value=55
 mangle.param i=0 k="lock" value=1
 ```
 
-Listen for the second line, at the right and with an echo. Change `value=88` after `"seed"` to another number and run the cell again to get another line.
+Listen for the second line, at the right and with an echo. Change `value=88` after `"seed"` to another number, and press the button under the cell to get another line.
 
 ## Where to go next
 
-- [Follow along: Acid house](play-acid.md): the same style with a grid of switches.
+- [Follow along: Acid house](play-acid.md): the same style in one bar.
 - [Filters](filters.md): every kind of filter and its controls.
 - [Automation](automation.md): lanes drawn by hand.
-- [Acid line](#/source/songs/acid-line): a whole song of this kind, as a script.
+- [The Library](library.md): Acid Line, a whole song of this kind, stands on the shelf **Songs**, in **Demo songs**.

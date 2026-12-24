@@ -1,8 +1,12 @@
 # Stellate 88 roadmap
 
+## December 24 · One page
+
+The Studio page and its SPL screens are gone. The page that opens has the song and the map of everything ([SURFACE.md](SURFACE.md)). What it cannot do yet that the Studio could is in [MOVE.md](MOVE.md).
+
 ## December 21 · One map, one list
 
-The Studio has its high-contrast design, in SPL drawn by `ui/spl-ui.js`. It is now the only interface. The older one, drawn on a canvas, is gone, with its phone screens and the native app. Lessons, loop studios, tutorials and pictures are pages of the Studio. The song's commands run in a hidden page. The [map](ARCHITECTURE.md#one-interface-and-the-commands-behind-it) says where things are. No sound was changed.
+The Studio has its high-contrast design, in SPL. It is now the only interface. The older one, drawn on a canvas, is gone, with its phone screens and the native app. Lessons, loop studios, tutorials and pictures are pages of the Studio. The song's commands run in a hidden page. The [map](ARCHITECTURE.md#one-interface-and-the-commands-behind-it) says where things are. No sound was changed.
 
 Done since: the Studio installs offline, the 28 modal and drone genres are back on one chord, product names are gone, the presets are all within 0.3 LU of -20 LUFS, and every demo song is made again from its source. RIVER ROAD and KARAOKE MALL were rebalanced in their scripts. `s88level`, `s88songs`, `s88words`, `s88playernet` and `s88micro` pass.
 
@@ -88,7 +92,7 @@ The sections below retain detailed domain checklists and evidence for shipped mi
 
 [Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone check](../tests/browser/pulse-phone.mjs) goes through its four steps. A first-time player still needs to try it.
 
-The five [guided tutorials](../ui/tutorials/README.md) are a card beside the Studio, on the open song. Each step is checked against the song itself, so any way of doing it counts and Undo takes it back. The [browser check](../tests/browser/tutorials.mjs) does every step by the Studio's own controls, and looks at each step's place on a phone. The notes page has no lane for slides and accents, so Acid house sets them with the REPL.
+The five [guided tutorials](../ui/tutorials/README.md) are a card beside the Studio, on the open song. Each step is checked against the song itself, so any way of doing it counts and Undo takes it back. The [browser check](../tests/browser/room-learn.mjs) does every step by the Studio's own controls, and looks at each step's place on a phone. The notes page has no lane for slides and accents, so Acid house sets them with the REPL.
 
 ## Read the instrument at playing size
 

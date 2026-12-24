@@ -7,7 +7,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), deep = (o, p) => p.r
 const T = window.S88Settings, { word, LISTS, kindOf, EQSAY } = T;
 
 window.S88DawSettings = g => {
-const { nice, edit, K } = g, pad = (at, a, b, label) => { const F = OPF.fields, v = deep(S(), at); return CT.pad({ id: at.concat(a).join('.'), label, x: { label: 'X', value: v[a] ?? 0, min: F[a].min, max: F[a].max }, y: { label: 'Y', value: v[b] ?? 0, min: F[b].min, max: F[b].max }, set: (q, id) => edit([O.set(at.concat(a), q[0]), O.set(at.concat(b), q[1])], 'PLACE IN THE CUBE', id), done: g.paint }); }, S = () => M.song;
+const { nice, edit, K } = g, pad = (at, a, b, label) => { const F = OPF.fields, v = deep(S(), at); return CT.pad({ id: at.concat(a).join('.'), label, x: { label: 'X', value: v[a] ?? 0, min: F[a].min, max: F[a].max }, y: { label: 'Y', value: v[b] ?? 0, min: F[b].min, max: F[b].max }, set: (q, id) => edit([O.set(at.concat(a), q[0]), O.set(at.concat(b), q[1])], 'PLACE IN THE CUBE', id), done: g.paint }); }, S = g.S || (() => M.song);
 // ======================================================================= any setting there is, from the schema
 const pick = (label, list, now, put) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x) || 'None'))), h('b', null, label));
 /** one setting: a knob, a list, a switch or words. Nothing for what is not a setting (a drawing, a table of numbers) */
@@ -32,7 +32,9 @@ function every(path, s, c, title, o = {}) {
     else own.push(one(path.concat(k), f, c, { owner: v, list: o.lists && o.lists[k], ...(o.says && o.says[k]) })); }
   const mine = group(title, own, kindOf(path)); return mine ? [mine, ...out] : out;
 }
-const PF = Sch.patch, OPF = Sch.op, MIXF = Sch.song.fields.mix, FXF = Sch.song.fields.fx.item, TF = Sch.track, FILT = ['filter', 'cut', 'res', 'fenv', 'keytrack', 'fshape', 'filter2', 'cut2', 'res2', 'fenv2', 'fshape2', 'push', 'menv'], COL = ['drive', 'grit', 'crush', 'bits', 'rate', 'law', 'age', 'slop', 'width'];
+const PF = Sch.patch, OPF = Sch.op, MIXF = Sch.song.fields.mix, FXF = Sch.song.fields.fx.item, TF = Sch.track, FILT = ['filter', 'cut', 'res', 'fenv', 'keytrack', 'fshape', 'menv'], FILT2 = ['filter2', 'cut2', 'res2', 'fenv2', 'fshape2', 'push'], COL = ['drive', 'grit', 'crush', 'bits', 'rate', 'law', 'age', 'slop', 'width'];
+/** the filter of the sound at D, then the second one, after the drive: only which it is until there is one */
+const filters = (D, c) => { const [own, ...rest] = every(D, PF, c, 'Filter', { only: FILT }), on = (deep(S(), D) || {}).filter2; return [own, ...every(D, PF, c, 'Second filter', { only: on ? FILT2 : ['filter2'] }), ...rest]; };
 /** a layer: what every kind has, then its kind's own settings by the names they have there. What another kind has does nothing here, and is not shown */
 function layer(D, c, j) { const op = deep(S(), D), { top, own, says } = T.layer(op), named = Object.fromEntries(own.filter(k => OPF.fields[k]).map(k => [k, says[k]]));
   const cube = op.type === 'TABLE', org = ['originX', 'originY', 'originZ'], mine = cube ? own.filter(k => !['pos', 'posY', 'posZ', ...org].includes(k)) : op.type === 'VECTOR' ? own.filter(k => k !== 'pos' && k !== 'posY') : own;
@@ -40,6 +42,6 @@ function layer(D, c, j) { const op = deep(S(), D), { top, own, says } = T.layer(
 const EQ0 = () => Object.assign({}, A.EQ_DEF, M.EQ_MORE());
 const tones = (at, c, keys) => keys.map(k => { const E = at.concat('eq'), gain = !EQSAY[k], e = deep(S(), E); return knob({ id: E.concat(k).join('.'), k, label: k === 'cut' ? 'Low cut' : word(k), min: 0, max: 127, def: EQ0()[k], mid: gain, value: Object.assign(EQ0(), e)[k], color: c, format: EQSAY[k] || (v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1) + ' dB'; }),
   set: (v, id) => { const e = deep(S(), E); edit([e && e.on !== 0 ? O.set(E.concat(k), v) : O.set(E, Object.assign({}, A.EQ_DEF, e, { on: 1, [k]: v }))], 'TONE', id + k + E.join('.')); }, done: g.paint }); });
-return { pad, word, LISTS, pick, one, BY: T.BY, kindOf, group, every, PF, OPF, MIXF, FXF, TF, FILT, COL, layer, tones };
+return { pad, word, LISTS, pick, one, BY: T.BY, kindOf, group, every, PF, OPF, MIXF, FXF, TF, FILT, FILT2, filters, COL, layer, tones };
 };
 })();

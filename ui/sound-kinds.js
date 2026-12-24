@@ -121,6 +121,11 @@ async function itemPut(t, i) {
     return { sound, ...(gm ? { card: true } : {}), ...(i.kind === 'voices' ? { lyric: 'la ah oh ee' } : {}) };
   };
 }
+/** library item I for track T as the edits that put it there, for a song that is not the open one (the library's hearing song, ui/browse.js) */
+async function itemOps(t, i) {
+  const put = await itemPut(t, i);
+  return s => { const w = put(s), tr = s.tracks[t]; return root.S88Hosts.soundOps(s, t, w.sound).concat(w.card && !(s.machine && s.machine.gm) ? [O().set(['machine'], { ...(s.machine || {}), gm: 1 })] : [], w.lyric && !String(tr.lyric || '').trim() ? [O().set(['tracks', t, 'lyric'], w.lyric)] : []); };
+}
 let turn = 0;
 /** one job at a time: a later press wins, and one whose track has gone does nothing */
 async function run(t, label, get) {
@@ -153,10 +158,10 @@ async function load(t, i) {
 function nameOf(s, t) {
   const tr = s.tracks[t]; if (tr.mode === 4) { const n = (tr.clips || []).length; return n === 1 ? tr.clips[0].name || '1 clip' : n ? n + ' clips' : 'No clips'; }
   if (tr.mode === 3) { const k = studio && studio.kits() && lib().named(studio.kits(), tr.name); return k ? k.name : 'Drum kit'; }
-  return (root.S88HostWindow && root.S88HostWindow.nameOn(t)) || (tr.patch && tr.patch.name) || '';
+  return (root.S88Hosts && root.S88Hosts.at(root.S88.song, t) || {}).name || (tr.patch && tr.patch.name) || '';
 }
 
-const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, items, can, pick, load, nameOf, connect: o => { studio = o; } };
+const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
 /** the library's kits of one drum machine (os/core/drum-machines.js) */
 S.machineKits = m => ((studio && studio.kits()) || []).filter(p => p.kit && (root.S88DrumMachines.of({ mode: 3, kit: p.kit }) || {}).id === m.id);
 root.S88SoundKinds = S;

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import {chromium,studio} from './site.mjs';
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:930}}),errors=[];
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
+const b=await chromium.launch(),errors=[],p=await room(b,'lab:film',{errors,viewport:{width:1280,height:930}});
 p.setDefaultTimeout(15000);
-p.on('pageerror',e=>errors.push(e.message));
 try {
-  await p.goto(studio('#/open/lab/film'));
   const c=p.locator('.ws-view');
   await c.waitFor();
   await p.getByText('Pause',{exact:true}).click();
@@ -23,7 +22,7 @@ try {
   assert.equal((await lab()).layers[0].marks.length,2); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[0].marks.length,1,'one stroke, one step');
   await p.getByLabel('Exposure',{exact:true}).nth(1).fill('20'); assert.equal((await lab()).layers[1].exposure,20); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[1].exposure,55); assert.equal(await p.getByLabel('Exposure',{exact:true}).nth(1).inputValue(),'55','the page follows');
   await p.getByLabel('Print through').selectOption('multiply'); assert.equal((await lab()).blend,'multiply');
-  await p.evaluate(()=>location.hash='#/open/lab/glitch');
+  await p.enter('lab:glitch');
   await p.getByText('Set incoming wipe').click();
   assert.equal(await p.evaluate(()=>window.S88Video.project().scenes[1].trans.mode),'ROW TEAR');
   const edges=await p.evaluate(()=>{
@@ -31,15 +30,15 @@ try {
     const a=make('red'),b=make('blue'),out=make('white');
     return V.faults.every(mode=>[0,.5,1].every(t=>{V.change(out,a,b,{mode},t);const f=out.toDataURL();return t===0?f===a.toDataURL():t===1?f===b.toDataURL():f!==b.toDataURL()&&f!==a.toDataURL();}));
   });
-  // by commands, with no lab open: a print, and the same again from what it kept
+  // by commands: a print, and the same again from what it kept; and once the lab is closed they say why not
   if(await p.evaluate(()=>!!(window.S88C&&window.S88C.get('filmLab.keep')))) {
-    await p.evaluate(()=>location.hash='#/'); await p.waitForFunction(()=>!document.querySelector('.ws-view'));
     const twice=await p.evaluate(async()=>{const C=window.S88C,at=i=>window.S88Video.project().scenes[i].objects.at(-1); C.exec('filmLab.clear',{});
       C.exec('filmLab.source',{strip:'b',value:'black'}); C.exec('filmLab.mark',{strip:'a',frame:3,tool:'CARMINE',points:[[20,20],[300,190]]}); C.exec('filmLab.set',{control:'to',value:3}); await C.exec('filmLab.keep',{}); const one=at(2);
       C.exec('filmLab.clear',{}); C.exec('filmLab.open',{value:one.id}); C.exec('filmLab.set',{control:'to',value:2}); await C.exec('filmLab.keep',{}); const two=at(1); return [one.printLab,one.recipe.layers[0].marks.length,one.tapePrint.length>50000,one.tapePrint===two.tapePrint];});
     assert.deepEqual(twice,['filmLab',1,true,true]);
+    await p.out(); await p.page.waitForFunction(()=>!window.S88LabStore.screen('filmLab')); assert.ok(!await p.page.evaluate(()=>window.S88C.exec('filmLab.keep',{})));
   }
-  const styles=await p.evaluate(()=>{
+  const styles=await p.page.evaluate(()=>{
     const V=window.S88VideoEngine,c=document.createElement('canvas');
     c.width=384;c.height=216;
     return ['HIDDEN','CHROME','POSTER'].map(style=>{
@@ -49,4 +48,4 @@ try {
   });
   assert.equal(new Set(styles).size,3);
   assert.ok(edges);assert.deepEqual(errors,[]);console.log('Film print, emulsion, glitch seam and wipe endpoints OK');
-} catch(e){console.log(errors,await p.evaluate(()=>document.body.innerText.slice(-360)));throw e;}finally{await b.close();}
+} catch(e){console.log(errors,await p.page.evaluate(()=>document.body.innerText.slice(-360)));throw e;}finally{await b.close();}

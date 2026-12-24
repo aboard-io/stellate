@@ -3,9 +3,10 @@
 // printed, kept as notes and kept as a loop; another patch picked.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, studio } from './site.mjs';
+import { chromium } from './site.mjs';
+import { room } from './room.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
-const page = async (width, height) => { const p = await b.newPage({ viewport: { width, height } }); p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message)); await p.goto(studio('#/open/lab/buchla-100')); await p.locator('.hp-plate').first().waitFor(); await p.waitForFunction(() => !S88RackStudio.state.busy && S88RackStudio.state.rack3); return p; };
+const page = async (width, height) => { const p = await room(b, 'lab:buchla-100', { errors, viewport: { width, height } }); p.setDefaultTimeout(15000); await p.locator('.hp-plate').first().waitFor(); await p.waitForFunction(() => !S88RackStudio.state.busy && S88RackStudio.state.rack3); return p; };
 /** what stands over its panel's edge or on another control, and the page's own width */
 const faults = p => p.evaluate(() => { const out = [], hit = (a, c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1;
   const panels = [...document.querySelectorAll('.rk-mod')].map(m => [m.dataset.rkModule, m, m.getBoundingClientRect()]);
@@ -43,7 +44,7 @@ try {
   await p.getByLabel('Loop name').fill('Tin'); await press('Keep loop'); await p.waitForFunction(() => S88LabTakes.list.length === 1); assert.equal(await p.evaluate(() => S88LabTakes.list[0].data.length), Math.round(48000 * 240 / 112));
   await press('Keep notes'); await p.waitForFunction(() => S88.song.tracks.some(t => t.patterns.some(q => q.name === 'HUNDRED' && q.notes.length === 8)));
   // another patch
-  await p.evaluate(async () => { location.hash = '#/open/lab/buchla-100'; }); await p.locator('.hp-plate').first().waitFor();
+  await p.locator('.hp-plate').first().waitFor();
   await p.evaluate(async () => { await S88RackStudio.mountRack('hundred-uplink'); S88RackStudio.refresh(); }); await p.waitForFunction(() => S88RackStudio.state.rack === 'hundred-uplink'); assert.equal(await p.locator('.hp-plate').first().getAttribute('data-rk-key'), '33'); assert.deepEqual(await faults(p), []);
   assert.deepEqual(errors, []); console.log('the Hundred: panels, plates, clock, stages, cords, prints OK');
 } catch (e) { console.log(errors); throw e; } finally { await b.close(); }

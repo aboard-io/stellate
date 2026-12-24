@@ -1,0 +1,105 @@
+// SONGS IN AND OUT, for the plane's song menu (ui/daw.js songMenu): new, open, keep, and give away. A song goes as a picture of a
+// floppy disk, which has the whole song in it with its recordings (ui/os/core/png.js), or as a link, which has the song in its
+// address (ui/n9-pack.js). A file dropped on the page opens too. A sound file goes where it is dropped: a recording on the bar
+// under the pointer, a pad's sample, a sound's own; while it is held over the page a mark says which. Defines window.S88DawFiles:
+//   items(g, el)       the menu's rows
+//   open(g, file)      a file as the song: a disk picture, a song file or a song in SPL. A sound file is a recording at the start
+//   land(g, files, at) sound files put at a place of the page (placeAt), as one step of undo
+//   link(g, hash)      an address with a song (#s=) or a sound (#p=) in it. True when it was one
+(function () {
+'use strict';
+const M = window.S88, L = window.S88L, O = window.S88Ops;
+const need = (...f) => window.S88Rooms.need(...f);
+const put = (g, song, name) => { g.openSong(song, name); g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
+const isSound = f => /\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || '');
+async function open(g, file) {
+  try {
+    if (isSound(file)) return await land(g, [file], null);
+    await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
+    if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
+    if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error('That picture has no song in it'); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
+    if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error('That file has no song in it'); return put(g, window.S88Schema.migrate(s)); }
+    if (/\.(spl|txt)$/i.test(file.name)) { await need('kernel.js', 'song-runner.js'); const r = await window.S88Songs.run(await file.text()); if (!r.ok) throw new Error(r.error); return put(g, r.song); }
+    throw new Error('Stellate can\u2019t open ' + file.name);
+  } catch (e) { g.say(String(e.message || e)); }
+}
+/** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song */
+const take = (g, files, at) => { const l = [...files], s = l.filter(isSound); return s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
+const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
+
+// ======================================================================= a sound file, and where it goes
+const S = () => M.song, isRow = t => !!S().tracks[t] && S().tracks[t].mode === 4, PAD = /^t(\d+)\.pad(\d+)$/, SOUND = /^t(\d+)\.(sound|op(\d+)|filter|shape|colour)$/;
+/** the place on the page under a point: { kind: 'row', t, bar } (t -1: a new row), { kind: 'pad', t, pad } or { kind: 'sound', t, op }, and box, the part of the page it is */
+function placeAt(g, px, py) {
+  const V = window.S88Surface, W = V.map, v = V.view, start = { kind: 'row', t: -1, bar: 0, box: null }, el = document.elementFromPoint(px, py), up = q => el && el.closest(q); if (!W || document.body.classList.contains('roomed')) return start;
+  // the drawer has the cards of the sound in hand
+  if (up('.dock')) { const t = g.U.t, tr = S().tracks[t], b = up('.padb'), card = up('[data-card]'), sound = g.U.tab === 'sound'; if (sound && tr.mode === 3 && (b || card)) return { kind: 'pad', t, pad: b ? +b.dataset.k.slice(3) : g.U.pad, box: (b || card).getBoundingClientRect() }; if (sound && tr.mode < 3 && card) { const m = /^model\d+\.(\d+)$/.exec(card.dataset.card); return { kind: 'sound', t, op: m ? +m[1] : -1, box: card.getBoundingClientRect() }; } return isRow(t) ? { ...start, t } : start; }
+  if (up('.bar, .finder, .hand, .foot')) return start;
+  const x = v.x + px / v.z, y = v.y + py / v.z, on = q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h, boxOf = q => ({ left: (q.x - v.x) * v.z, top: (q.y - v.y) * v.z, width: q.w * v.z, height: q.h * v.z });
+  for (const it of W.items) { const p = PAD.exec(it.id), s = !p && SOUND.exec(it.id); if ((p || s) && on(it)) return p ? { kind: 'pad', t: +p[1], pad: +p[2], box: boxOf(it) } : { kind: 'sound', t: +s[1], op: s[3] == null ? -1 : +s[3], box: boxOf(it) }; }
+  if (y < W.top || y > W.H + W.CH) return start;
+  const t = W.rowY.findIndex(q => y >= q && y < q + W.CH + 12 + W.MOVE), row = t >= 0 && isRow(t) ? t : -1; if (x < 0 || x > W.songW) return { ...start, t: row };
+  const bar = Math.min(g.bars() - 1, Math.floor(x / W.BAR)), top = t >= 0 ? W.rowY[t] : Math.max(W.H, 0); return { kind: 'row', t: row, bar, box: boxOf({ x: bar * W.BAR, y: top, w: W.BAR, h: W.CH }) };
+}
+const cardName = (g, at) => at.kind === 'pad' ? g.padsOf(S().tracks[at.t])[at.pad] : g.nice(S().tracks[at.t].name);
+const says = (g, at) => at.kind === 'pad' ? cardName(g, at) + ', as its sample' : at.kind === 'sound' ? cardName(g, at) + ' plays it' : 'Bar ' + (at.bar + 1) + ', ' + (at.t >= 0 ? g.nice(S().tracks[at.t].name) : 'a new row');
+const list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+/** SOUNDS put at a place, and what was done said. True when one went on a row */
+async function land(g, files, at) {
+  at = at || { kind: 'row', t: -1, bar: 0 }; const TK = window.S88Takes, C = window.S88C, Doc = window.S88Doc, bad = [], got = [], song = S().id; g.say('Reading ' + list(files.map(f => f.name)));
+  const plain = f => String(f.name || 'Recording').replace(/\.[^.]*$/, '').slice(0, 40) || 'Recording', card = at.kind !== 'row';
+  // (all of it read first, so that what follows is one step)
+  for (const f of at.kind === 'sound' ? files.slice(0, 1) : files) try {
+    if (!card) got.push([f, await TK.fromFile(f)]);
+    else { const i = await M.importSample(await f.arrayBuffer(), plain(f).slice(0, 24)); if (!(i >= 0) || !M.samples[i]) throw new Error(); got.push([f, M.samples[i].name]); }
+  } catch (e) { bad.push(f.name); }
+  const no = bad.length ? 'Stellate can\u2019t read ' + list(bad) : ''; if (!got.length) { g.say(no); return false; } if (S().id !== song) return false;
+  const from = Doc.history.length; let done = 0, t = at.t, said = ''; Doc.seal(); Doc.begin();
+  try {
+    if (card) got.forEach(([, group], i) => {
+      const pads = (S().tracks[t].kit || []).length, pad = at.pad + i, base = ['tracks', t].concat(at.kind === 'pad' ? ['kit', pad] : 'patch', 'ops'), ops = () => O.get(S(), base), k = at.op >= 0 ? at.op : Math.max(0, at.kind === 'pad' ? 0 : (ops() || []).findIndex(o => o.type !== 'OFF')); if (at.kind === 'pad' && pad >= pads) return;
+      if (C.exec('sample.use', { group, t, op: k, ...(at.kind === 'pad' ? { pad } : {}) }) === false) return; done++;
+      if (!(at.op >= 0)) g.edit(ops().map((o, j) => j !== k && o.type !== 'OFF' ? O.set(base.concat(j, 'type'), 'OFF') : null).filter(Boolean), 'USE SAMPLE'); // (it is the whole of the sound, not one more layer of it)
+    });
+    else {
+      if (t < 0) { const n = S().tracks.length; if (C.exec('track.add', { mode: 4 }) === false || S().tracks.length === n) { g.say('The song has all the rows it can have'); return false; } t = n; C.exec('track.rename', { t, value: plain(got[0][0]).slice(0, 24) }); }
+      let s = at.bar * 16; const K = window.S88Clips, T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
+      for (const [f, id] of got) { const clip = { media: id, at: s, lock: 0, bpm: S().bpm, name: plain(f) }; if (C.exec('clip.add', { clip }, { at: { track: t } }) === false) break; done++; s = Math.ceil(K.geo(clip, T, K.clock(S(), M.tempoMap(S()))).end / 16 - 1e-6) * 16; } // (several follow one another, each from a bar)
+      g.U.t = t;
+    }
+  } finally { Doc.end(); Doc.collapse(from, card ? 'USE SAMPLE' : 'ADD AUDIO'); }
+  const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? names + ' starts at bar ' + (at.bar + 1) : at.kind === 'pad' ? names + ' is on ' + list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) : cardName(g, at) + ' plays ' + names;
+  g.paint(); g.say([said, no].filter(Boolean).join('. ')); if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined); return !!done && !card;
+}
+// ---- the mark, while a file is held over the page
+let mark = null;
+const unmark = () => { if (mark) mark.remove(); mark = null; };
+function show(g, e) {
+  const at = placeAt(g, e.clientX, e.clientY), h = window.S88Plain.h; if (!mark) document.body.append(mark = h('div', { class: 'dropmark', role: 'status' }, h('i'), h('b')));
+  const [box, words] = mark.children, r = at.box, text = says(g, at); box.hidden = !r; if (r) Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: Math.max(4, r.width) + 'px', height: r.height + 'px' });
+  if (words.textContent !== text) words.textContent = text; words.style.left = Math.max(12, Math.min(innerWidth - words.offsetWidth - 12, e.clientX + 16)) + 'px'; words.style.top = Math.max(12, Math.min(innerHeight - words.offsetHeight - 12, e.clientY + 20)) + 'px';
+}
+/** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
+const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
+const save = async g => { const cap = L.downloadsCapability(); try { g.say('Making the disk\u2026'); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? 'Saved ' + (r.where || name) + '. The picture has the song in it' : r.cancelled ? 'Not saved' : 'It couldn\u2019t be saved: ' + (r.error || '')); } catch (e) { g.say('It couldn\u2019t be saved: ' + e.message); } };
+const keepIt = async g => { try { const n = await L.saveSongCopy(); g.say(g.nice(n) + ' is kept, under Songs, Yours'); } catch (e) { g.say('It couldn\u2019t be kept: ' + e.message); } };
+const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
+const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(M.song); if (r.url.length > 60000) return g.say('This song is too long for a link. Save it as a disk'); g.say(await copyText(r.url) ? 'The link is copied. It has the whole song in it' + ((M.song.tracks || []).some(t => t.mode === 4 && (t.clips || []).length) ? ', but not its recordings' : '') : 'The link could not be copied'); } catch (e) { g.say('This song won\u2019t go in a link: ' + e.message); } };
+async function link(g, hash) {
+  if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
+  try {
+    if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, window.S88Schema.migrate(s)); return true; }
+    const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
+    g.edit([O.set(['tracks', t, 'patch'], p.patch), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))], 'OPEN A SOUND'); g.say(g.nice(p.name) + ' is on ' + g.nice(M.song.tracks[t].name)); return true;
+  } catch (e) { g.say('That link has no song in it'); return true; }
+}
+const items = (g, el) => [
+  { label: 'New song', go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } }, { label: 'Write a new song\u2026', note: 'a genre, or your idea', go: () => g.enter('room:compose') }, { label: 'Open\u2026', note: 'yours, and others', go: () => g.find('songs') }, { label: 'Open a file\u2026', go: () => choose(g) }, '-',
+  { label: 'Keep a copy', note: 'in this browser', go: () => keepIt(g) }, { label: 'Rename\u2026', go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) }, '-',
+  { label: 'Export\u2026', note: 'sound, notes, video', go: () => g.enter('room:export') }, { label: 'Save as a disk', note: 'a picture with the song in it', go: () => save(g) }, { label: 'Copy a link', note: 'the song is in it', go: () => share(g) }];
+const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };
+addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
+addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
+window.S88DawFiles = { items, open, land, placeAt, link };
+})();

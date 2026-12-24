@@ -24,7 +24,7 @@ let genre = {
     effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES", amp: none, level: -1, dark: 0, pan: -12,
+    sound: "Tine piano, model", player: "TINES", amp: none, level: -1, dark: 0, pan: -12,
     chorus: 30, echo: 15, reverb: 30, effect: none,
     moves: {shape: "tremolo", depth: 15, every: "1/8"},
   },

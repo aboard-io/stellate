@@ -343,6 +343,7 @@ declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
+declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;

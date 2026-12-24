@@ -44,16 +44,22 @@ Table: Commands on this page
 | [`sound.add`](#sound-add) | Adds a copy of the track's sound to the track's list of sounds. |
 | [`sound.algo`](#sound-algo) | Chooses how the four operators connect: which ones are heard, and which ones bend another. |
 | [`sound.audition`](#sound-audition) | Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others. |
+| [`sound.blend`](#sound-blend) | Sets where the sound is between its four voices, as a point on a square. |
+| [`sound.blended`](#sound-blended) | Blends the four voices by one point, or leaves each at its own level. |
 | [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program as a modelled instrument, with no recordings, on operator A of the selected track. |
 | [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
 | [`sound.edit`](#sound-edit) | Brings another sound of the track to the front, so that the sound commands and pages change it. |
+| [`sound.feed`](#sound-feed) | Lets another track work on a voice of the sound. |
 | [`sound.gm`](#sound-gm) | Loads one of the sounds of THE GM CARD, a set of recorded instruments, into the selected track. |
 | [`sound.init`](#sound-init) | Resets the selected sound to a plain saw wave: operator A plays the saw, and operators B, C and D are off. |
+| [`sound.join`](#sound-join) | Makes one voice of the sound work on another. |
 | [`sound.keep`](#sound-keep) | Saves the selected sound in the library as a preset of your own. |
 | [`sound.name`](#sound-name) | Names the selected sound. |
 | [`sound.pad`](#sound-pad) | Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it. |
 | [`sound.put`](#sound-put) | Puts a whole sound on the selected track, or on the selected pad of a drum track: a patch, a drum kit, clips, a studio or a rack. |
 | [`sound.remove`](#sound-remove) | Removes an added sound from the track. |
+| [`sound.round`](#sound-round) | Makes two waves carry the blend of the four voices round and round, or lets the blend stand still again. |
+| [`sound.voice`](#sound-voice) | Puts one whole voice in the sound, or takes it out. |
 
 ## morph.aimPoint
 
@@ -875,6 +881,57 @@ The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad).
 
+## sound.blend
+
+```text
+sound.blend x=NUMBER y=NUMBER
+```
+
+Sets where the sound is between its four voices, as a point on a square. The corners are the voices.
+
+Table: Arguments of sound.blend
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `x` | number | Yes |  |  | How far across. Voices 1 and 3 are at 0, and voices 2 and 4 at 100. |
+| `y` | number | Yes |  |  | How far up. Voices 1 and 2 are at 0, and voices 3 and 4 at 100. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+sound.blend x=30 y=60
+```
+
+```result
+song.tracks[2].vecOn: added 1
+song.tracks[2].vecX: added 30
+song.tracks[2].vecY: added 60
+```
+
+See also: [`sound.blended`](cmd-sound.md#sound-blended).
+
+## sound.blended
+
+```text
+sound.blended
+```
+
+Blends the four voices by one point, or leaves each at its own level. The command switches between the two.
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+sound.blended
+```
+
+```result
+song.tracks[2].vecOn: added 1
+```
+
+See also: [`sound.blend`](cmd-sound.md#sound-blend).
+
 ## sound.builtGm
 
 ```text
@@ -958,6 +1015,36 @@ song.tracks[2].sounds[0].patch.name: was "INIT", now "KEYS SOFT"
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.remove`](cmd-sound.md#sound-remove).
 
+## sound.feed
+
+```text
+sound.feed from=WHOLE to=WHOLE mode=WHOLE amt=NUMBER
+```
+
+Lets another track work on a voice of the sound. A voice hears one track, so a second one takes the place of the first.
+
+Table: Arguments of sound.feed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes |  |  | The track that does the work, from 0. |
+| `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
+| `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
+| `amt` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
+
+Needs: two tracks.
+
+```spl alone
+track.select t=2
+sound.feed from=1 to=0 mode=2 amt=40
+```
+
+```result
+song.tracks[2].patch.n9Input: added [[1,0,2,40]]
+```
+
+See also: [`sound.join`](cmd-sound.md#sound-join).
+
 ## sound.gm
 
 ```text
@@ -1003,6 +1090,36 @@ and 46 more changes
 ```
 
 See also: [`op.init`](cmd-op.md#op-init), [`preset.load`](cmd-sound.md#preset-load), [`sound.name`](cmd-sound.md#sound-name).
+
+## sound.join
+
+```text
+sound.join from=WHOLE to=WHOLE mode=WHOLE amt=NUMBER
+```
+
+Makes one voice of the sound work on another. It takes the place of what the first did to the second before.
+
+Table: Arguments of sound.join
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes | 0 to 3 |  | The voice that does the work, from 0. |
+| `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
+| `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
+| `amt` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
+
+Needs: two voices in the sound.
+
+```spl alone
+track.select t=2
+sound.join from=0 to=1 mode=1 amt=40
+```
+
+```result
+song.tracks[2].patch.n9Mat: added [[0,1,1,40]]
+```
+
+See also: [`sound.feed`](cmd-sound.md#sound-feed).
 
 ## sound.keep
 
@@ -1143,6 +1260,60 @@ song.tracks[2].sounds: removed
 ```
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.edit`](cmd-sound.md#sound-edit).
+
+## sound.round
+
+```text
+sound.round
+```
+
+Makes two waves carry the blend of the four voices round and round, or lets the blend stand still again.
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+sound.blended
+sound.round
+```
+
+```result
+song.tracks[2].patch.lfo[0].rate: was 50, now 38
+song.tracks[2].patch.lfo[0].retrig: was 1, now 0
+song.tracks[2].patch.lfo[0].phase: added 0
+song.tracks[2].patch.lfo[1].shape: was 7, now 0
+and 9 more changes
+```
+
+See also: [`sound.blend`](cmd-sound.md#sound-blend), [`sound.blended`](cmd-sound.md#sound-blended).
+
+## sound.voice
+
+```text
+sound.voice k=WHOLE [op=MAP]
+```
+
+Puts one whole voice in the sound, or takes it out.
+
+Table: Arguments of sound.voice
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `op` | map | No |  |  | The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+sound.voice k=3
+```
+
+```result
+song.tracks[2].patch.ops[3].level: was 100, now 0
+```
+
+See also: [`sound.join`](cmd-sound.md#sound-join).
 
 ## Related topics
 

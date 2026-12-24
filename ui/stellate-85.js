@@ -387,7 +387,7 @@ function draw() {
   if (key) { const b = wrap.querySelector(`[data-k="${key}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 async function mount(container, host) {
-  if (S.box) unmount(); S.hosted = (host && host.hosted) || null; if (S.hosted) S.p = null; // (a track's instrument, ui/host-window.js: the piece is the song's at that track)
+  if (S.box) unmount(); S.hosted = (host && host.hosted) || null; if (S.hosted) S.p = null; // (a track's instrument, ui/track-studio.js: the piece is the song's at that track)
   S.box = container; S.host = host || null; S.gone = 0; S.width = container.clientWidth; S.say = ''; S.seen = '';
   if (!S.p) S.p = D.blank(); if (!S.listening && doc()) { doc().listeners.push(heard); S.listening = true; }
   root.addEventListener('keydown', keydown, true); root.addEventListener('keyup', keyup, true); root.addEventListener('blur', release);

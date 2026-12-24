@@ -19,7 +19,7 @@ let genre = {
   },
   beat: {style: "latin"},
   bass: {
-    sound: "Picked bass, sampled", reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, model", reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
     pan: -17, chorus: 15, reverb: 32, effect: none, moves: none, grows: none,
@@ -35,6 +35,6 @@ let genre = {
     phrases: {aaab: 2, aaba: 2},
   },
   percussion: {sound: "World kit, sampled", plays: "shaker", level: 8},
-  voice: {sound: "Tenor sax, sampled", plays: "answers", level: -15},
+  voice: {sound: "Tenor sax, model", plays: "answers", level: -15},
   style: {glue: 4},
 }

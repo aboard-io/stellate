@@ -17,7 +17,7 @@ let genre = {
   },
   bass: {player: "UPRIGHT", chorus: 10},
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", level: 2, dark: 1, pan: -22, chorus: 15,
+    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -22, chorus: 15,
     echo: 10, reverb: 31, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {sings: "GOTH", pan: 6, chorus: 5, echo: 20, reverb: 35, grows: none},

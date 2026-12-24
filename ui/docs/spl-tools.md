@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-The tools for SPL are the editor and the console in the Studio, and two programs that are run from a terminal. The editor writes and runs a script, the console runs one line at a time, and the terminal programs run or check a file. There is no formatter: the layout of a script is [a matter of style](spl-style.md#layout).
+The tools for SPL are the Script room, and two programs that are run from a terminal. The Script room has an editor that writes and runs a script, and a line that runs one command at a time. There is no formatter: the layout of a script is [a matter of style](spl-style.md#layout).
 
 ## Choosing a tool
 
@@ -10,129 +10,92 @@ Table: Tools by task
 
 | Task | Tool |
 | --- | --- |
-| Try one line on the open song | [The console](commands.md) |
+| Try one line on the open song | [The command line](repl.md) |
 | Change an example and hear it | A cell in this manual |
-| Write a script, or read those of the program | [The SOURCE page](#the-source-page) |
-| Write an effect, a mangle or a picture and see it at work | [A cell of a document](documents.md), or the SOURCE page |
+| Write a script, or read those of the program | [The Script room](#the-script-room) |
+| Write an effect, a mangle or a picture and see it at work | [A cell of a document](documents.md), or the Script room |
 | Run a script without the screen | [`tools/spl.js`](#running-a-script-from-a-terminal) |
 | Find several mistakes at once | [`tools/spl_verify.mjs`](#the-verifier) |
 
 ## Cells in this manual
 
-A cell is an example that can be changed and run in the page. **RUN** runs it and shows its notes, controls and text. A cell runs on a song of its own, not on the open song. [About this manual](about-manual.md) describes the buttons.
+A cell is an example that can be changed and run in the page. **Hear** plays it, and a cell with nothing to play has **Run** instead. A cell runs on a song of its own, not on the open song. [About this manual](about-manual.md) describes the buttons.
 
-## The SOURCE page
+## The Script room
 
-The **SOURCE** page of the **LIBRARY** shows every script and library of the program, and an editor to change them.
+The [Script room](#room:script/in) shows one script, with an editor to change it and buttons to run it. The [command line](repl.md) is at its foot.
 
-![The SOURCE page: 1 the search field, 2 the kinds of script, 3 the scripts of the open kind, 4 the name, 5 the buttons, 6 the editor, 7 the state of the script, 8 the parts, 9 the details](img/spl-tools-source.png)
+![The Script room: 1 the name of the script, 2 the track that it works on, 3 runs it on a copy, 4 runs it on the song, 5 keeps it, 6 the editor, 7 what the script changed, 8 the command line](img/spl-tools-script.png)
 
-The first part of the page lists the kinds of script in five groups: Music, Sound, Pictures, Learning and The Studio. The scripts of the open kind stand under its name. The search field looks in every kind.
-
-The part at the right has a picture of what the script makes and the list **Parts**. The parts are the functions and the `use` lines, each with its length. A click on one shows only that part in the editor, and **Whole file** shows everything. Under the parts are the details of the word at the cursor, and the functions that the script calls.
-
-On a narrow window you see one part at a time. The buttons **FILES**, **PARTS** and **CODE** change it.
-
-### Opening and running a script
-
-To open and run a script:
-
-1. Click **LIBRARY** in the top bar.
-2. Click **SOURCE** in the row below.
-3. Click **Songs** under Music.
-4. Click **RIVER** in the list that appears under it.
-   The script appears in the editor. The line under it says how long it is, and that it reads well.
-5. Click **OPEN SONG**.
-   The song that the script makes is opened, and the timeline is shown.
-
-A script for a song runs from an empty song on an engine of its own. The open song is replaced only when the run has succeeded. **Undo** brings the former song back.
-
-The first button has the name of what it does with the kind.
-
-Table: The first button
-
-| Kind | Button |
-| --- | --- |
-| Songs, Scores | **OPEN SONG** |
-| Genres | **HEAR** |
-| Effects | **ADD TO TRACK** |
-| Racks, Courses, Follow along, Icon list, Studios | **OPEN** |
-| Scenes | **WATCH** |
-| Commands | **TRY IT** |
-| The other kinds | None |
-
-### Changing a script
-
-To change a script and hear it:
-
-1. Open the script, and change the text in the editor.
-   The mark **UNSAVED** appears beside its name.
-2. Read the line under the editor.
-   When the script has an error, the line gives its number and the reason. Click the line to go to the place.
-3. Press Cmd+S or Ctrl+S, or click **APPLY**.
-   A song or an example runs, and its song replaces the open one. The text `The song is what is written here` appears.
-
-**APPLY** changes nothing while the script has an error. What it does depends on the kind.
-
-Table: What APPLY does
-
-| Kind | Effect |
-| --- | --- |
-| Songs, Scores, Examples | Runs the script and opens its song. The browser keeps your copy. |
-| Genres | Keeps the genre when it runs. |
-| Theory, Screens | Puts the changed functions into use until the page is loaded again. |
-| The other kinds | Checks the script, and does not keep the change. |
-
-**REVERT** brings back the original. The changed text is not written to a file, so copy it with **COPY** to keep it elsewhere.
-
-### Running a part of a script
-
-**EVAL**, or Cmd+Enter or Ctrl+Enter, runs the selected text, or the line of the cursor when nothing is selected. The line and its answer appear under the editor, as in `say 1 + 2 | 3`. The text runs in the [Studio console](commands.md), on the open song, and has the limits of that console.
-
-### Finding a function
-
-To find where a function is used:
-
-1. Click its name in the editor.
-2. Click **USES**.
-   A list appears under the editor, with the file and the line of each place.
-3. Click a place in the list.
-   The editor shows it.
-
-**DEFINITION** lists the places where a function of that name is made. Escape closes the list. The search looks in the libraries and in the scripts that have been opened.
-
-### Buttons of the SOURCE page
-
-Table: Buttons of the SOURCE page
+Table: The buttons of the Script room
 
 | Button | Effect |
 | --- | --- |
-| **APPLY** | Puts the changed text into use |
-| **REVERT** | Brings back the original text |
-| **EVAL** | Runs the selection or the line |
-| **USES** | Lists the lines that use the name at the cursor |
-| **DEFINITION** | Lists the places where the name at the cursor is made |
-| **COPY** | Copies the text |
-| **CONSOLE** | Shows or hides the console |
+| **On** | Chooses the track that a command without a track works on. |
+| **Listen** | Runs the script on a copy of the song and plays it. The open song does not change. |
+| **Run on the song** | Runs the script on the open song. |
+| **Keep as yours** | Keeps the script in this browser under a name, on the shelf **Scripts**. |
+| **More** | Opens a menu of scripts and files. |
 
-The console at the foot of the page has buttons that type a command for you, such as **help** and **show**.
+Table: The menu More of the Script room
 
-### Keys of the SOURCE page
+| Item | Effect |
+| --- | --- |
+| **New script** | Opens an empty script. |
+| The names of your scripts | Open them. |
+| **From the library** | Opens the finder at the shelf **Scripts**. |
+| **This song, as a script** | Writes the open song as a script. Running it makes the song again. |
+| **Open a file**, **Save to a file** | Read and write a file with the text. |
+| **Put it back as it came** | Takes out your changes to a script of the Library. |
+| **Throw it away** | Removes a script that you kept. |
 
-Table: Keys of the SOURCE page
+### Opening and running a script
+
+To open a script and run it:
+
+1. Click **Library** in the bar.
+2. Click **Scripts**.
+3. Click a group, such as **Mangles**.
+4. Click a script in the list.
+   The Script room opens with the text. What the script does stands beside it.
+5. Choose a track beside **On**.
+6. Click **Listen**.
+   The script runs on a copy, and you hear the part that is open.
+7. Click **Run on the song**.
+   The box **What changed** lists the changes. A click on a line goes to the place that changed.
+
+A script changes the whole song or nothing. When it stops at a mistake, the song is as it was. One Undo takes back the whole run.
+
+Sliders and menus that a script declares stand beside it after a run. Move one, and the script runs again in place of the last run. A script that uses [the panels library](panels.md) has **Show it** instead, and a panel of its own.
+
+### Changing a script
+
+The editor keeps what you type, also when you leave the room or close the browser. It checks the text as you go, and a mistake has a line under the script with its number and the reason. Click that line to go to the place.
+
+While you type a word, a list shows the words that fit, each with what it does.
+
+Table: Keys of the editor
 
 | Key | Effect |
 | --- | --- |
-| Left, Right | From the kinds to the files, the parts and the editor, and back |
-| Up, Down, Page Up, Page Down, Home, End | Through a list |
-| Enter | To the editor |
-| Escape | From the editor to the list, or closes the list of places |
-| Tab | Completes a word in the editor |
-| `/`, Cmd+F, Ctrl+F | To the search field |
-| Cmd+Enter, Ctrl+Enter | **EVAL** |
-| Cmd+S, Ctrl+S | **APPLY** |
-| Cmd+Shift+N, Ctrl+Shift+N | **USES** |
-| Cmd+Shift+M, Ctrl+Shift+M | **DEFINITION** |
+| Up, Down | Goes through the list of words, when it is open. |
+| Return, Tab | Takes the word that is lit in the list. |
+| Control-Space | Opens the list at the cursor. |
+| Tab | Moves the text in by two spaces, when no list is open. |
+| Command-Return, Control-Return | Runs the script on the song. |
+| Escape | Closes the list, or goes from the editor to **Run on the song**. |
+
+### Changing the song as text
+
+To change the open song as a script:
+
+1. Choose **This song, as a script** in the menu **More**.
+   The song appears as text, with one part for each track.
+2. Change a value.
+3. Click **Run on the song**.
+   The song is made again from the text. Undo brings the last one back.
+
+A sound in this text says only what differs from an empty one.
 
 ## Colours of a script
 

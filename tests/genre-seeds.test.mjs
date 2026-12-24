@@ -26,6 +26,7 @@ assert.deepEqual(make(7), song);
 assert.equal(song.band.bars, 24);
 assert.equal(song.sections.reduce((n, s) => n + s.bars, 0) * 16, 24 * 6);
 for (const [hand, t] of song.tracks.entries()) {
+  if (hand === 2) { assert.equal(t.name, 'PIANO'); assert.deepEqual(song.tracks.map(x => x.playsInto ?? -1), [2, 2, -1]); continue; }
   assert.equal(t.patch.name, 'Grand piano, model'); // (the score's own sound, by its name in the library)
   const [first, repeat, last] = t.patterns;
   for (const p of t.patterns) assert.equal(p.len, 48);

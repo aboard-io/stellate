@@ -18,5 +18,5 @@ let genre = {
   melody: {
     style: "opera china", by: {song: 2, answer: 2}, notes: [4, 9], repeats: 24,
   },
-  counter: {sound: "Violin, sampled", plays: "unison", level: -2},
+  counter: {sound: "Violin, model", plays: "unison", level: -2},
 }

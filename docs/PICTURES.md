@@ -61,7 +61,7 @@ The answer depends only on the program, the knobs and the tempo, and the last 64
 
 ## Where it is drawn
 
-[fx-pictures.js](../ui/kit/fx-pictures.js) draws it. A test sound is played through the effect in a second engine, in a Worker ([fx-measure.js](../ui/kit/fx-measure.js)), so every insert and send has one at any settings. The ones at the settings an effect starts with are kept in `ui/kit/fx-start.json`; after a change to an effect's sound, write them again with `node tools/make_fx_pictures.mjs`. AUTO-TALENT follows notes, so its map is worked out from its settings.
+Nowhere now. The first Studio page drew it, in `ui/kit/fx-pictures.js` and `ui/kit/fx-measure.js`, and the page that replaced it does not yet ([MOVE.md](MOVE.md)). Both files are in git, before 24 December 2026. The `picture` and `handle` lines are still read and checked. This is how it behaved:
 
 - A drag across the whole picture is the knob's whole range. Shift moves a tenth as fast, and a double click goes back to the start.
 - One drag is one Undo.

@@ -1,0 +1,131 @@
+{
+ "title": "The Chords room",
+ "about": "Holds the chords of one part: their order, their length, their notes and what fits them.",
+ "address": "#room:harmony/in",
+ "in": ".nroom",
+ "controls": [
+  {
+   "name": "Part",
+   "range": "Each part of the song",
+   "about": "Chooses the part.",
+   "sometimes": true
+  },
+  {
+   "name": "Key",
+   "range": "12 choices",
+   "about": "Sets the key of the song."
+  },
+  {
+   "name": "Scale",
+   "range": "16 choices",
+   "about": "Sets the scale of the song."
+  },
+  {
+   "name": "Hear them round",
+   "range": "ON, OFF",
+   "about": "Plays the chords again and again."
+  },
+  {
+   "name": "Known progressions",
+   "range": "Menu",
+   "about": "Puts in a progression that many songs use."
+  },
+  {
+   "name": "Different chords",
+   "range": "Button",
+   "about": "Gives this part chords of its own, when other parts share them.",
+   "on": "/^Different chords for /",
+   "sometimes": true
+  },
+  {
+   "part": "Chords along the part",
+   "name": "A chord",
+   "range": "Drag",
+   "about": "Chooses the chord. Drag it to move it, and drag its right edge for its length.",
+   "on": "/, \\d+ beats?$/"
+  },
+  {
+   "part": "Chords along the part",
+   "name": "Length",
+   "range": "1 to 16 beats",
+   "about": "Sets how long the chord lasts.",
+   "on": "/^Length of /"
+  },
+  {
+   "part": "The notes of each chord",
+   "name": "A voice",
+   "range": "C1 to C7",
+   "about": "Moves one note of the chord. Drag it up or down.",
+   "on": "/^Voice \\d of /"
+  },
+  {
+   "part": "Chords that fit",
+   "name": "Pressing a chord",
+   "range": "Hears it, Changes the chord, Adds it after",
+   "about": "Sets what a press does in this box."
+  },
+  {
+   "part": "Chords that fit",
+   "name": "A chord that fits",
+   "range": "Button",
+   "about": "Hears the chord or puts it in. Those that fit best come first.",
+   "on": "/^[A-G][b#]?(m|7|dim|aug)?$/"
+  },
+  {
+   "part": "This chord",
+   "name": "Kind",
+   "range": "18 choices",
+   "about": "Chooses the kind of the chord.",
+   "on": "/^(major|minor|major \\d|minor \\d+|\\d+|dim|half dim|aug|sus \\d|add \\d|fifth)$/"
+  },
+  {
+   "part": "This chord",
+   "name": "Inversion",
+   "range": "Root, 1st, 2nd, 3rd",
+   "about": "Chooses the note of the chord that is lowest."
+  },
+  {
+   "part": "This chord",
+   "name": "Bass note",
+   "range": "13 choices",
+   "about": "Puts another note under the chord."
+  },
+  {
+   "part": "This chord",
+   "name": "Held bass",
+   "range": "13 choices",
+   "about": "Holds one bass note under the chords that follow."
+  },
+  {
+   "part": "This chord",
+   "name": "Root below",
+   "range": "ON, OFF",
+   "about": "Adds the root one octave lower."
+  },
+  {
+   "part": "This chord",
+   "name": "Repeat it",
+   "range": "Button",
+   "about": "Puts the same chord in again after it."
+  },
+  {
+   "part": "This chord",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the chord out."
+  },
+  {
+   "part": "How each sound follows",
+   "name": "Follows",
+   "range": "As written, In the scale, By semitones, Chord notes",
+   "about": "Sets how one track follows the chords.",
+   "on": "/^How .* follows the chords$/"
+  },
+  {
+   "part": "How each sound follows",
+   "name": "Make every sound follow",
+   "range": "Button",
+   "about": "Makes every track follow the chords in the scale."
+  }
+ ]
+}

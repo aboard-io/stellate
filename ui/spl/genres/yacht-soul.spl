@@ -21,7 +21,7 @@ let genre = {
   beat: {style: "soul"},
   bass: {effect: {type: "warm", amount: 35, mix: 70}},
   chords: {
-    sound: "Tine piano, FM", player: "TINES", pan: -18, chorus: 40, echo: 0, reverb: 32,
+    sound: "Tine piano, model", player: "TINES", pan: -18, chorus: 40, echo: 0, reverb: 32,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },

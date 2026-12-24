@@ -21,10 +21,10 @@ let genre = {
   beat: {style: "dance"},
   bass: {sound: "Swelling string drone", level: -2},
   chords: {
-    sound: {"Harp, sampled": 3, "Banjo, sampled": 2}, player: "STEEL GUITAR", level: 2, dark: 1,
+    sound: {"Harp, model": 3, "Banjo, model": 2}, player: "STEEL GUITAR", level: 2, dark: 1,
   },
   lead: {
-    sound: {"Tin whistle, sampled": 3, "Fiddle, sampled": 3, "Flute, sampled": 2},
+    sound: {"Tin whistle, sampled": 3, "Violin, model": 3, "Flute, model": 2},
     player: "WHISTLE", phrases: "pairs", sings: "FOLK", level: -2, pan: 10, echo: 10,
     reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },

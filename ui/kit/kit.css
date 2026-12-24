@@ -1,4 +1,4 @@
-/* The shared components (ui/kit/kit.js, ui/spl/libraries/ui-kit.spl). The look is raw.css's: flat, 1 px lines, no
+/* The shared components (ui/kit/kit.js). The look is raw.css's: flat, 1 px lines, no
    radius. Sizes: a control is --btn-h; under a finger (coarse) it is 44, or 36 inside a dense row. */
 .k-svg { display: block; flex: none; }
 .k-ico { display: inline-flex; flex: none; color: inherit; }
@@ -55,7 +55,6 @@
 .k-empty { display: grid; justify-items: center; align-content: center; gap: 10px; padding: 28px 16px; min-height: 140px; text-align: center; }
 .k-empty-txt { margin: 0; font: 400 13px/1.45 var(--sans); color: var(--mut); max-width: 44ch; }
 .k-error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 12px; border: var(--b2); border-left: 6px solid var(--red); background: var(--surf); }
-.k-error-txt { font: 700 13px var(--sans); } .k-error-try { font: 400 13px var(--sans); color: var(--mut); }
 
 @media (pointer: coarse) {
   .k-seg-btn, .k-more-sum, .k-step-btn { min-height: 44px; }
@@ -69,8 +68,5 @@
 }
 
 /* words on the bright fills: ink, where white fails 4.5:1 (green, amber, orange, cyan) */
-.p-btn.active.t-green, .p-btn.t-green.playing, .p-btn.primary.t-green, .wb-parse-pill.status { color: #111; }
+.p-btn.active.t-green, .p-btn.t-green.playing, .p-btn.primary.t-green { color: #111; }
 .p-btn.active.t-red { background: #C71C18; color: #fff; }
-
-/* what a studio is for: two lines on a phone, where one would be cut */
-@media (max-width: 700px) { .mf-about { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; } }

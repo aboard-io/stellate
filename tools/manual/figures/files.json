@@ -1,29 +1,39 @@
 {
  "files-picture": {
-  "address": "#/?over=floppy",
+  "address": "#song",
   "do": [
-   "wait:2500"
+   "click:css=.bar .song",
+   "wait:400"
   ],
   "part": [
-   320,
-   20,
-   641,
-   370
+   0,
+   0,
+   620,
+   560
   ],
   "pad": 0,
   "marks": [
-   [
-    480,
-    140
-   ],
-   [
-    930,
-    132
-   ],
-   [
-    930,
-    170
-   ]
+   "css=.bar .song",
+   "Open a file\u2026",
+   "Keep a copy",
+   "Export\u2026",
+   "Save as a disk",
+   "Copy a link"
+  ]
+ },
+ "files-notes-card": {
+  "address": "#song",
+  "do": [
+   "drop:tools/manual/figures/evening-tune.mid:700,300",
+   "wait:1800"
+  ],
+  "part": "css=.nf-card",
+  "pad": 24,
+  "marks": [
+   "css=.nf-card p",
+   "css=.nf-parts li",
+   "css=.nf-go button",
+   "Done"
   ]
  }
 }

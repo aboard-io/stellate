@@ -23,11 +23,11 @@ let genre = {
     reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: {"Finger bass, sampled": 5, "Upright bass, sampled": 1}, player: "FINGER BASS",
+    sound: {"Finger bass, model": 5, "Upright bass, model": 1}, player: "FINGER BASS",
     effect: {type: "warm", amount: 40, mix: 80},
   },
   chords: {
-    sound: {"Gospel organ, sampled": 4, "Clean guitar, sampled": 3, "Brass section, sampled": 2, "Upright piano, sampled": 2},
+    sound: {"Tonewheel organ, model": 4, "Electric guitar, model": 3, "Brass section, model": 2, "Upright piano, model": 2},
     reverb: 30, effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
@@ -39,7 +39,7 @@ let genre = {
   comping: {style: "soul"},
   melody: {style: "soul"},
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: 8},
+  counter: {sound: "Brass section, model", plays: "stabs", level: 8},
   voice: {sound: "Alto trio, sung", plays: "answers", level: 8},
   style: {sound: "soul", mix: "SOUL"},
 }

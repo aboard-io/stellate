@@ -18,7 +18,7 @@ let genre = {
   },
   bass: {sound: "Fat saw bass", player: "BASS", level: 1, reverb: 4},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -17, reverb: 28,
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -17, reverb: 28,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {pan: 0, reverb: 32, grows: none},

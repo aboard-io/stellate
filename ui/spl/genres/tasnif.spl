@@ -31,6 +31,6 @@ let genre = {
     by: {song: 3, unfold: 1}, rests: 24, repeats: 22, phrases: {abab: 2, abac: 2},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 1},
-  counter: {sound: "Violin, sampled", plays: "unison", level: -3},
+  counter: {sound: "Violin, model", plays: "unison", level: -3},
   style: {glue: 3},
 }

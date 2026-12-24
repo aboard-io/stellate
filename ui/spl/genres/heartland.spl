@@ -21,7 +21,7 @@ let genre = {
   },
   bass: {level: 1, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Scooped tenor, sampled", player: "TENOR SAX", amp: none, level: 0, pan: -1,
+    sound: "Tenor sax, model", player: "TENOR SAX", amp: none, level: 0, pan: -1,
     chorus: 15, reverb: 34, effect: none, moves: none,
   },
   lead: {

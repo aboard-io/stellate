@@ -22,9 +22,9 @@ let genre = {
     kit: "Standard kit, sampled", level: -1, dark: 0, reverb: 24,
   },
   bass: {reverb: 0},
-  chords: {sound: "Jazz organ, synth", player: "ORGAN", pan: -18, reverb: 25},
+  chords: {sound: "Tonewheel organ, model", player: "ORGAN", pan: -18, reverb: 25},
   lead: {
-    sound: "Vibraphone, FM", player: "VIBES", phrases: "vary", level: -3, pan: 2, reverb: 35,
+    sound: "Vibraphone, model", player: "VIBES", phrases: "vary", level: -3, pan: 2, reverb: 35,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "afrobeat"},
@@ -33,5 +33,5 @@ let genre = {
     figures: [[-1, -1, 1], [1, -1, -1]],
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -1},
-  voice: {sound: "Tenor sax, sampled", plays: "unison", level: -12},
+  voice: {sound: "Tenor sax, model", plays: "unison", level: -12},
 }

@@ -4,7 +4,7 @@ The composer, the energy curves and the song format are plain JavaScript with no
 
 ## A host in 20 lines
 
-A song is a JSON object. [studio-control.js](../ui/studio-control.js) edits one through functions you give it: how to read the song, how to replace it, and how to set one part of it. The Studio does the same at [spl-ui.js](../ui/spl-ui.js) (search for `createHost`).
+A song is a JSON object. [studio-control.js](../ui/studio-control.js) edits one through functions you give it: how to read the song, how to replace it, and how to set one part of it.
 
 Make a song to work on:
 
@@ -59,6 +59,4 @@ It prints the track names and three points of a level curve on the drums.
 
 ## Screens
 
-The Studio's screens are SPL, in `ui/spl/libraries/ui-*.spl`. They say what is on the screen and [spl-ui.js](../ui/spl-ui.js) makes it. The knobs and sliders are in [hw-controls.js](../ui/hw-controls.js). [Section 16 of the interface rules](HIG.md#16-the-studios-knobs-and-sliders) says how they behave.
-
-To put a page of the Studio in another site, use its address in a frame. Every page has one: `#/source/effects/echo` or `#/docs/first-song`. [routes.js](../ui/routes.js) lists the kinds.
+To put a part of Stellate in another site, use its address in a frame. Everything has one: `#room:recording/in` or `#manual.first-song/in`. [Architecture](ARCHITECTURE.md#addresses) lists the kinds.

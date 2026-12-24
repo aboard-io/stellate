@@ -20,10 +20,10 @@ let genre = {
   },
   beat: {style: "soul"},
   bass: {
-    sound: "Finger bass, sampled", level: 2, effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, model", level: 2, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", dark: 0, pan: -6, chorus: 40,
+    sound: "Grand piano, model", player: "CONCERT GRAND", dark: 0, pan: -6, chorus: 40,
     reverb: 26, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
     grows: {type: "FIR ECHO", low: 8, high: 26},

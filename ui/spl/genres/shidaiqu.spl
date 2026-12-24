@@ -20,11 +20,11 @@ let genre = {
   },
   beat: {style: "brushes"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 3,
+    sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 3,
     effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX", pan: -5, reverb: 26,
+    sound: "Alto sax, model", player: "ALTO SAX", pan: -5, reverb: 26,
     grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {

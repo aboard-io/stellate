@@ -1,7 +1,8 @@
-// The instrument window and the patch view: the window leaves the timeline in reach and gives the focus back; a patch is
+// The instrument window and the patch view, in a room: the window is sized, moved to and left by keys; a patch is
 // joined by hand, by keys and from the list, a signal only from an output to an input and a joint only between two ports.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
 const b=await chromium.launch();
 const set=()=>{ window.told=[]; const s=window.spec={name:'patch',parts:[
   {id:'a',name:'BOW',outs:[{id:'o',name:'Out'}],ports:[{id:'p',name:'Hair'}]},
@@ -10,15 +11,14 @@ const set=()=>{ window.told=[]; const s=window.spec={name:'patch',parts:[
   s.on=c=>{ told.push(c); if (c.what==='cable') s.cables.push({id:'c'+told.length,from:c.from,to:c.to,amount:50}); if (c.what==='joint') s.joints.push({id:'j'+told.length,a:c.a,b:c.b,amount:50}); if (c.what==='remove') { s.cables=s.cables.filter(x=>x.id!==c.id); s.joints=s.joints.filter(x=>x.id!==c.id); } if (/cable|joint|remove/.test(c.what)) S88Kit.update(document.querySelector('.kw .kp'),{...s}); };
   S88Window.open({id:'x',title:'BOWED',track:1,mount:body=>{ const el=document.createElement('div'); body.append(el); S88Kit.mount(el,s); return {close(){ window.shut=true; }}; }}); };
 try {
-  const p=await b.newPage({viewport:{width:1280,height:800}}), errors=[]; p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(studio('index.html')+'#/'); await p.waitForFunction(()=>window.S88SplHome&&S88SplHome.ui.ready&&window.S88Patch,null,{timeout:60000}); await p.waitForSelector('.track-cell');
+  const errors=[], p=await room(b,'lab:racks',{errors,viewport:{width:1280,height:800}});
   const wait=async f=>{ await p.waitForFunction(f,null,{timeout:5000}); };
-  await p.evaluate(()=>{ const x=document.querySelector('.app button'); x.id='opener'; x.focus(); }); await p.evaluate(set);
-  // the window: under it the page is shorter, not hidden
-  const box=()=>p.evaluate(()=>({app:document.querySelector('.app').getBoundingClientRect().bottom,win:document.querySelector('.kw').getBoundingClientRect().top,h:document.querySelector('.kw').offsetHeight}));
-  let r=await box(); assert(Math.abs(r.app-r.win)<2,JSON.stringify(r));
+  await p.evaluate(()=>{ const x=document.querySelector('#room button'); x.id='opener'; x.focus(); }); await p.evaluate(set);
+  // the window: as high as its edge is moved by keys, and F6 goes to it from what is behind
+  const box=()=>p.evaluate(()=>({h:document.querySelector('.kw').offsetHeight}));
+  let r=await box();
   await p.locator('.kw-edge').focus(); await p.keyboard.press('ArrowUp'); assert.equal((await box()).h,r.h+24);
-  await p.keyboard.press('F6'); assert(await p.evaluate(()=>!document.querySelector('.kw').contains(document.activeElement))); await p.keyboard.press('F6'); assert(await p.evaluate(()=>document.querySelector('.kw')===document.activeElement));
+  await p.locator('#opener').focus(); await p.keyboard.press('F6'); assert(await p.evaluate(()=>document.querySelector('.kw')===document.activeElement));
   // by keys: an output, then the input
   await p.locator('[data-k="outa.o"]').focus(); await p.keyboard.press('Enter');
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.kp-so.is-open')].map(x=>x.dataset.k)),['inb.i','inc.i']);
@@ -34,10 +34,10 @@ try {
   await p.locator('[data-k=vlist]').click(); const amt=p.locator('.kp-amt').first(); await amt.focus(); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(()=>told.at(-1).value),51);
   await p.locator('.kp-row .p-btn').last().click(); assert.equal(await p.evaluate(()=>told.at(-1).what),'remove');
   await p.locator('[data-k=from]').selectOption('port a.p'); await p.locator('[data-k=to]').selectOption('port b.p'); await p.locator('[data-k=add]').click(); await wait(()=>told.at(-1).what==='joint');
-  // closed: the content is told, the page is whole, the focus is where it was
-  await p.locator('.kw [data-k=close]').focus(); await p.keyboard.press('Escape'); assert.equal(await p.locator('.kw').count(),0); assert(await p.evaluate(()=>window.shut&&document.activeElement.id==='opener'&&document.querySelector('.app').offsetHeight===innerHeight));
-  // on a phone: the whole page, and the list first
-  await p.setViewportSize({width:390,height:844}); await p.evaluate(set); r=await p.evaluate(()=>{ const k=document.querySelector('.kw').getBoundingClientRect(); return [k.width,k.height,!!document.querySelector('.kp-list'),document.querySelector('.kw-pane').scrollWidth]; }); assert.deepEqual(r,[390,844,true,390]);
+  // closed: the content is told, the focus is where it was
+  await p.locator('.kw [data-k=close]').focus(); await p.keyboard.press('Escape'); assert.equal(await p.locator('.kw').count(),0); assert(await p.evaluate(()=>window.shut&&document.activeElement.id==='opener'));
+  // on a phone: the whole room, and the list first
+  await p.setViewportSize({width:390,height:844}); await p.evaluate(set); r=await p.evaluate(()=>{ const k=document.querySelector('.kw').getBoundingClientRect(); return [k.width,k.height,!!document.querySelector('.kp-list'),document.querySelector('.kw-pane').scrollWidth]; }); assert.deepEqual(r,[390,await p.evaluate(()=>innerHeight),true,390]);
   // an instrument's own controls have a row; one that stands alone takes the others' place, and each is told it closed
   const win=await p.evaluate(()=>{ for (const w of S88Window.list()) S88Window.close(w.id); window.gone=[]; const one=(id,alone)=>S88Window.open({id,title:'W'+id,track:id,alone,bar:e=>{ e.innerHTML='<button class="p-btn">P'+id+'</button>'; },mount:()=>({close(){ gone.push(id); }})}); const bars=()=>[...document.querySelectorAll('.kw-bar')].filter(x=>!x.hidden).map(x=>x.textContent).join();
     one(1); one(2); const two=[S88Window.list().length,bars()]; one(3,true); const r=[two,S88Window.list().map(x=>x.id),bars(),gone.slice(),document.querySelectorAll('.kw').length]; one(4,true); r.push(gone.slice(),S88Window.current().id); S88Window.close('4'); r.push(document.querySelectorAll('.kw').length,gone.length); return r; });

@@ -309,7 +309,9 @@
     "from": "The node that the cable leaves, by its name.",
     "out": "The output, counted from 0.",
     "to": "The node that the cable reaches, by its name.",
-    "in": "The input, counted from 0."
+    "in": "The input, counted from 0.",
+    "add": "1 leaves the cable that is in the input there, and the two are added.",
+    "cord": "1 allows a cable from a module to itself."
    },
    "notes": "A cable that is in the input already is replaced.",
    "errors": "Refused when a node has no such output or input, or when both ends are the same node.",
@@ -324,7 +326,9 @@
    "about": "Pulls the cable out of an input.",
    "args": {
     "to": "The node, by its name.",
-    "in": "The input, counted from 0."
+    "in": "The input, counted from 0.",
+    "from": "The node at the other end, by its name. It says which cable, when an input has several.",
+    "out": "The output at the other end, counted from 0."
    },
    "needs": "a cable in that input.",
    "example": "design.tool value=2\ndesign.new\ndesign.unwire to=\"out\" in=1",

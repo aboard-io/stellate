@@ -6,13 +6,13 @@ const B = require('../ui/stellate.js');
 B.setGenres(require('../ui/genres.json'));
 B.usePresets({ patches: require('../ui/presets/patches.json') });
 const expected = {
-  'MAPLE LEAF RAG': ['24', 144, 2566, 'Upright piano, sampled'],
-  'WILD RIDER': ['68', 32, 312, 'Layered grand, sampled'],
-  SARABANDE: ['34', 56, 365, 'Harpsichord, sampled'],
-  MAZURKA: ['34', 52, 441, 'Layered grand, sampled'],
-  POLONAISE: ['34', 32, 148, 'Double harpsichord'],
-  MUSETTE: ['24', 36, 171, 'Double harpsichord'],
-  'SLIP JIG': ['98', 32, 136, 'Fiddle, sampled']
+  'MAPLE LEAF RAG': ['24', 144, 2566, 'Upright piano, model'],
+  'WILD RIDER': ['68', 32, 312, 'Grand piano, model'],
+  SARABANDE: ['34', 56, 365, 'Harpsichord, model'],
+  MAZURKA: ['34', 52, 441, 'Grand piano, model'],
+  POLONAISE: ['34', 32, 148, 'Harpsichord, model'],
+  MUSETTE: ['24', 36, 171, 'Harpsichord, model'],
+  'SLIP JIG': ['98', 32, 136, 'Violin, model']
 };
 const events = song => song.tracks[0].patterns.flatMap(p => p.notes);
 const score = song => events(song).map(({s, n, l, o}) => [s, n, l, o]);
@@ -31,7 +31,9 @@ for (const study of B.studies) {
     assert.equal(scene.name, study.order[i]);
     assert.equal(song.tracks[0].patterns[scene.pats[0]].len, 16 * section.bars);
   }
-  const hands = [0, 1].map(h => B.playStudy(study, 1, h));
+  const hands = [0, 1].map(h => B.playStudy(study, 1, h)), open = B.openStudy(study, 1); // (it opens as two hands on one piano)
+  assert.deepEqual(open.tracks.map(t => t.name), /piano/.test(study.instrument) ? ['LEFT HAND', 'RIGHT HAND', 'PIANO'] : [study.instrument]);
+  if (open.tracks.length === 3) { assert.deepEqual(open.tracks.map(t => t.playsInto ?? -1), [2, 2, -1]); assert.deepEqual(open.tracks[1].patterns, hands[0].tracks[0].patterns); }
   const order = (a, b) => a.s - b.s || a.n - b.n || a.v - b.v;
   assert.deepEqual(hands.flatMap(events).sort(order), events(song).sort(order));
   // Count simultaneous notes in one hand as one attack. Count a
@@ -73,7 +75,7 @@ for (const study of B.studies) {
 // may still need vibrato for a sung part or a horn.
 for (const name of ['CHARACTER','PIANO SONATA','ETUDE','NOCTURNE','CLASSICAL','CONCERTO','FURNITURE','J JAZZ','DRAMASCORE']) {
   const g = B.genre(name);
-  assert.equal(g.sounds[3], 'PATCH:Layered grand, sampled');
+  assert.equal(g.sounds[3], 'PATCH:Grand piano, model');
   assert.deepEqual(g.colour[3].slice(6, 8), ['NONE', 0], name);
 }
 assert.equal(B.genre('FADO').colour[3][6], 'VIB');

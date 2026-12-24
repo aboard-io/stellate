@@ -1,20 +1,21 @@
 // STELLATE 85, the 8-bit studio (ui/stellate-85.js), at its own address: its four screens, notes and chords drawn and
 // refused, drums, step entry, words, playing, undo, the piece kept in the song, its four tracks moved out, every demo sounding, and a phone.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
-  const p=await browser.newPage({viewport:{width:1280,height:1300}}), errors=[];
-  p.on('pageerror',e=>errors.push(e.message)); p.on('console',m=>{ if (m.type()==='error') errors.push(m.text().split('\n')[0]); });
+  const errors=[], p=await room(browser,'lab:stellate-85',{errors,viewport:{width:1280,height:1300}}); p.on('console',m=>{ // (a lab whose tile has no photograph yet is no fault of this one)
+  if (m.type()==='error'&&!/kit\/shelf/.test(m.location().url)) errors.push(m.text().split('\n')[0]); });
   p.setDefaultTimeout(20000);
-  await p.goto(studio()+'#/open/lab/stellate-85'); await p.waitForSelector('.s5-song');
+  await p.waitForSelector('.s5-song');
   const k=key=>p.locator(`.s5 [data-k="${key}"]`), notes=t=>p.evaluate(t=>{const S=S88Stellate85.runtime;return S.p.pats[S.pat].notes[t];},t), kept=()=>p.evaluate(()=>S88.song.s85||null);
   assert.equal(await kept(),null,'opening it changes nothing in the song');
   const name=()=>p.evaluate(()=>S88Stellate85.runtime.p.name); assert.equal(await name(),'LAUNCH WINDOW'); await p.keyboard.press('4');
   await k('new').click(); assert.equal((await kept()).name,await name()); assert.equal((await kept()).tracks.length,4);
 
   // where a step and a key are on the screen
-  const spot=(s,n)=>p.evaluate(([s,n])=>{const S=S88Stellate85.runtime,c=document.querySelector('.s5-roll'),b=c.getBoundingClientRect(),R=24,cols=Math.min(64,S.p.pats[S.pat].len);return [b.left+38+(s+0.4)*(b.width-38)/cols,b.top+18+(S.low[S.t]+R-1-n)*15+8];},[s,n]);
+  const spot=(s,n)=>p.place(([s,n])=>{const S=S88Stellate85.runtime,c=document.querySelector('.s5-roll'),b=c.getBoundingClientRect(),R=24,cols=Math.min(64,S.p.pats[S.pat].len);return [b.left+38+(s+0.4)*(b.width-38)/cols,b.top+18+(S.low[S.t]+R-1-n)*15+8];},[s,n]);
   const tap=async(s,n)=>p.mouse.click(...await spot(s,n));
 
   // a chord on FM, a fifth voice refused, a note dragged longer and moved, and undone
@@ -28,7 +29,7 @@ try {
   await k('undo').click(); await k('undo').click(); assert.equal((await notes(1)).length,4); await k('redo').click(); assert.equal((await notes(1)).length,5);
 
   // DRUMS: a tap is a hit, then a loud one, then none; a drag puts one every so many steps; a key plays a pad
-  await k('track-3').click(); const pad=(s,n)=>p.evaluate(([s,n])=>{const b=document.querySelector('.s5-roll').getBoundingClientRect();return [b.left+66+(s+0.5)*(b.width-66)/16,b.top+18+(7-n)*32+16];},[s,n]);
+  await k('track-3').click(); const pad=(s,n)=>p.place(([s,n])=>{const b=document.querySelector('.s5-roll').getBoundingClientRect();return [b.left+66+(s+0.5)*(b.width-66)/16,b.top+18+(7-n)*32+16];},[s,n]);
   await p.mouse.click(...await pad(2,1)); assert.deepEqual(await notes(3),[{s:2,n:1,l:1}]); await p.mouse.click(...await pad(2,1)); assert.deepEqual(await notes(3),[{s:2,n:1,l:1,a:1}]); await p.mouse.click(...await pad(2,1)); assert.deepEqual(await notes(3),[]);
   await p.mouse.move(...await pad(0,0)); await p.mouse.down(); await p.mouse.move(...await pad(15,0),{steps:5}); await p.mouse.up(); assert.deepEqual((await notes(3)).map(q=>[q.s,q.n]),[[0,0],[4,0],[8,0],[12,0]]);
   assert.deepEqual(await p.evaluate(()=>S88S85.clean({pats:[{len:16,notes:[[{s:0,n:36,l:1,h:1},{s:4,n:67,l:1,h:1},{s:8,n:60,l:2}],[],[]]}]}).pats[0].notes.map(n=>n.map(q=>[q.s,q.n]))),[[[8,60]],[],[],[[0,0],[4,1]]],'a piece of three tracks: its hits are drums');
@@ -74,13 +75,17 @@ try {
 
   // the piece is in the song when the page opens again, and in the song written as SPL
   const mine=JSON.stringify(await kept()); assert.equal(await p.evaluate(()=>{const v=JSON.parse(JSON.stringify(S88.song));return JSON.stringify(S88S85.clean(v.s85));}),mine);
-  await p.waitForTimeout(1500); await p.reload(); await p.waitForSelector('.s5-song'); assert.equal(JSON.stringify(await kept()),mine);
-  await p.evaluate(()=>{location.hash='#/';}); await p.waitForFunction(()=>!S88Stellate85.runtime.box&&!S88Stellate85.runtime.run);
+  await p.waitForTimeout(1500); await p.again(); await p.waitForSelector('.s5-song'); assert.equal(JSON.stringify(await kept()),mine);
+  // closed while it plays, it stops
+  await k('play').click(); await p.waitForFunction(()=>S88Stellate85.runtime.run?.scope); await p.evaluate(()=>{ window.parent.wasHeard=S88Stellate85.runtime.run.scope; });
+  const peak=()=>p.page.evaluate(()=>{ const w=new Float32Array(1024); window.wasHeard.getFloatTimeDomainData(w); return Math.max(...w.map(Math.abs)); });
+  { let top=0; for (let i=0;i<60&&top<0.02;++i) { top=await peak(); await p.waitForTimeout(50); } assert(top>=0.02,'it plays before it is closed'); }
+  await p.out(); await p.waitForTimeout(1000); assert(await peak()<0.001,'and not after');
   await p.close();
 
   // a phone: a bar at a time, nothing off the side, every button big enough
-  const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await c.newPage(); q.on('pageerror',e=>errors.push(e.message));
-  await q.goto(studio()+'#/open/lab/stellate-85'); await q.waitForSelector('.s5-song');
+  const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await room(c,'lab:stellate-85',{errors});
+  await q.waitForSelector('.s5-song');
   for (const v of ['song','file','sound','notes']) { await q.locator(`[data-k="view-${v}"]`).tap();
   const size=await q.evaluate(()=>({wide:document.documentElement.scrollWidth,out:[...document.querySelectorAll('.s5 *')].filter(e=>e.getBoundingClientRect().right>391&&!e.closest('.s5-lanes')).length,small:[...document.querySelectorAll('.s5 button:not(.s5-keys button):not(.s5-head button), .s5 select')].filter(e=>e.getBoundingClientRect().height<30).map(e=>e.textContent)}));
   assert(size.wide<=390); assert.equal(size.out,0); assert.deepEqual(size.small,[]); }

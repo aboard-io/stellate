@@ -23,7 +23,7 @@ let genre = {
   },
   beat: {style: "funk"},
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", level: 0, reverb: 0,
+    sound: "Finger bass, model", player: "BASS", level: 0, reverb: 0,
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {

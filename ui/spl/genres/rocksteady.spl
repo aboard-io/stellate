@@ -15,9 +15,9 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     echo: 5, reverb: 18,
   },
-  bass: {sound: "Finger bass, sampled", level: 2, reverb: 1},
+  bass: {sound: "Finger bass, model", level: 2, reverb: 1},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -4, echo: 25,
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -4, echo: 25,
     reverb: 31,
   },
   lead: {

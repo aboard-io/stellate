@@ -8,42 +8,26 @@ A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with
 
 This chapter covers the choice of a kit, the sound and the mix of one pad, and pads with a length of their own. For what the pads play, see [Rhythm](rhythm.md). To draw hits by hand, see [Notes and the note editor](notes.md).
 
-## The row of a drum kit
+## The tab Sound of a drum track
 
-![The sound row of a drum track: 1 the kit, 2 hearing the pad, 3 a new source for the pad, 4 the eight pads, 5 the values of the chosen pad, 6 the envelope of its filter, 7 the effects and the mix of the whole kit](img/drum-kits-row.png)
+![The tab Sound of a drum track: 1 the eight pads, 2 opens the list of kits, 3 opens the chosen drum in NEURON, 4 the settings of the chosen drum, 5 its other settings, 6 the settings of the whole kit, 7 the shape of the drum](img/drum-kits-row.png)
 
-The part over the line **MIX** belongs to the pad that you choose, and the part under it to the whole kit. Under them, each pad has a row of its own.
+A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum, and the box **Whole kit** to all of them.
 
-Table: The values of a pad
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **TUNE** | −24 to 24 semitones | 0 | Moves the pitch of the pad. |
-| **DECAY** | 10 to 4000 ms | 220 ms | Sets how long the pad rings. |
-| **CUT** | 0 to 127 | 110 | Sets the cutoff of the filter of the pad. |
-| **RES** | 0 to 127 | 15 | Sets the resonance of the filter. |
-| **DRV** | 0 to 100% | 0% | Adds drive. |
-| **LVL** | 0 to 100% | 100% | Sets the level of the sound. |
-| **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
-| **KEY** | 0 to 100% | 30% | Makes the cutoff follow the pitch. |
-
-The row of a pad has the values of the first table again, where **LVL** has the name **GAIN**. It also has these controls:
-
-Table: The row of one pad
+Table: The settings of a drum
 
 | Control | Range | Function |
 | --- | --- | --- |
-| The arrow at the left | | Plays the pad. |
-| **M**, **S** | On, off | Mutes or solos the pad. |
-| Zoom button | | Makes the row fill the window. |
-| **VOL**, **LEVEL** | 0 to 127 | Sets the level of the pad in the kit. Both are the same value. |
-| **PAN** | Left to right | Sets the place of the pad. |
-| Filter menu | | Chooses the [filter](filters.md) of the pad. |
-| **INSERT** | | Adds one effect to this pad alone. |
-| **EQ ON**, **FLAT** | | Turns the EQ of the pad on, and sets it flat. |
-| Three sends | 0 to 100 | Sends the pad to the three shared effects of the song. |
+| **Level** | 0 to 100 | Sets the level of the drum in the kit. |
+| **Tune** | C0 to C6 | Sets the note that the drum plays. |
+| **Bright** | 0 to 127 | Opens and closes the filter of the drum. |
+| **Length** | 0 ms to 8 s | Sets how long the drum rings. |
+| **Drive** | 0 to 127 | Pushes the drum harder into its filter. |
+| **Grit** | 0 to 127 | Adds a rough edge. |
 
-The pads of a kit usually have this order. Scripts give each pad a letter.
+**More** has everything else that a sound has: the filter, the layers, the microphones of a modelled drum and the slice of a recording.
+
+The pads of a kit usually have the order of the next table. Scripts give each pad a letter. A kit can name its pads in its own way.
 
 Table: The pads
 
@@ -62,12 +46,13 @@ Table: The pads
 
 To give a drum track another kit:
 
-1. Click **Sound & Mix** on the drum track.
-2. Click the name of the kit, at the left of the row.
-   The families of kits appear.
-3. Point at a family, for example **Electronic kit**.
+1. Open the tab **Sound** of the drum track.
+2. Press **Change the kit**.
+   The kits appear, in groups.
+3. Click a group, for example **Electronic kit**.
 4. Click a name, for example Electro kit.
-   The pads show the names of the new drums. The pattern stays as it was.
+   The pads get the names of the new drums. The pattern stays as it was.
+5. Press **Done**.
 
 The next cells play one bar on the kit that you choose. Click a square of the grid to add or remove a hit.
 
@@ -95,32 +80,13 @@ The list under the cell gives the names of the pads. Some kits are recordings, s
 
 To change the sound of one pad:
 
-1. Click the pad in the row of the kit.
-   The pad plays, and its values appear at the right.
-2. Drag **TUNE** to the pitch that you want.
-3. Drag **DECAY** to the left for a shorter sound.
-4. Click **HIT PAD** to hear the pad again.
+1. Click the pad on the tab **Sound**.
+   The drum plays, and its settings appear beside the pads.
+2. Turn **Tune** to the pitch that you want.
+3. Turn **Length** down for a shorter sound.
+4. Click the pad to hear it again.
 
-## Making a pad from a recording or a model
-
-**MAKE IT WITH** gives the chosen pad a new source. The pad keeps its name, its filter, its level and its place in the mix, and the other pads stay as they are.
-
-Table: The sources of MAKE IT WITH
-
-| Choice | What it does |
-| --- | --- |
-| **A recorded drum** | Puts a recording in the pad. The name of the pad chooses it: a pad named SNARE takes a recorded snare. A name that the program does not know takes a kick. |
-| **A NEURON model** | Puts a voice of [NEURON](models.md#neuron) in the pad, set as a drum that fits the name of the pad. |
-
-To change the source of a pad:
-
-1. Click the pad in the row of the kit.
-2. Click **MAKE IT WITH**.
-3. Click **A recorded drum** or **A NEURON model**.
-   The pad plays its new sound.
-4. Drag **DECAY** to set its length. It starts at 350 ms for a recording, and at 280 ms for a model.
-
-Undo brings the old sound back. The recorded drums are among [the samples](samples.md) of the program. To put a recording of your own on a pad, see the same chapter.
+A drum is a whole sound, so you can also build it from nothing. **Shape this drum** opens it in [the NEURON room](models.md#neuron), with its voices and what moves them. To put a recording on a pad, see [Samples](samples.md).
 
 ## The sound of one pad in a script
 
@@ -151,16 +117,9 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-To mix one pad in the Studio:
+Each pad has a level, a place from left to right, sends to the shared effects of the song and an effect of its own. **Level** of the chosen drum is on the tab **Sound**, and scripts set the others. The knobs in the box **Whole kit** and the tab **Effects** work on all the pads together.
 
-1. Click **Sound & Mix** on the drum track.
-2. Scroll down to the row of the pad.
-3. Drag **LEVEL** and **PAN** to place it.
-4. Drag a send to add a shared effect to this pad alone.
-5. Click **INSERT** to choose an effect for the pad.
-   The effect appears in the row, with its controls.
-
-The next cells do the same in a script. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
+The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 
 ```spl
 let snare_room = slider("snare_room", "Snare to the hall", 0, 100, 60)

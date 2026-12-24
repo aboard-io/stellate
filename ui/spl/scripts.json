@@ -1199,6 +1199,12 @@
    "about": "One chord, played once. The tape takes it down and goes round over the bark, a little more worn each lap."
   },
   {
+   "id": "tr-808",
+   "name": "TR 808",
+   "path": "spl/examples/tr-808.spl",
+   "about": "The TR-808 (1980) by commands: the Synthbook's page is a drum track whose kit is the machine's own circuits, modelled one by one"
+  },
+  {
    "id": "videotape",
    "name": "VIDEOTAPE",
    "path": "spl/examples/videotape.spl",
@@ -2778,101 +2784,108 @@
    "icon": "T_OSC"
   },
   {
-   "id": "sb-808",
-   "name": "TR-808 SKETCH",
-   "path": "spl/racks/sb-808.spl",
-   "about": "Hand-drawn 1980 16-step analog drum machine on native SPL.",
-   "icon": "T_OSC"
-  },
-  {
    "id": "sb-additive",
-   "name": "K5 ADDITIVE",
+   "name": "K5",
    "path": "spl/racks/sb-additive.spl",
-   "about": "Hand-drawn 1987 harmonic spectrum additive synthesizer.",
+   "about": "Sixteen harmonics, each with a level of its own.",
    "icon": "studioEast"
   },
   {
    "id": "sb-cz101",
-   "name": "CZ-101 PD",
+   "name": "CZ-101",
    "path": "spl/racks/sb-cz101.spl",
-   "about": "Hand-drawn 1984 phase-distortion synth with 8-stage DCW contour.",
-   "icon": "studioWest"
+   "about": "A cosine read by a bent clock, two lines of it.",
+   "icon": "studioEast"
   },
   {
    "id": "sb-dx7",
-   "name": "DX7 FM",
+   "name": "DX7",
    "path": "spl/racks/sb-dx7.spl",
-   "about": "Hand-drawn 1983 6-operator FM algorithm sketch & ratios.",
-   "icon": "studioWest"
+   "about": "Six sines in three pairs, one of each pair bending the other.",
+   "icon": "studioEast"
   },
   {
    "id": "sb-ensemble",
    "name": "STRING ENSEMBLE",
    "path": "spl/racks/sb-ensemble.spl",
-   "about": "Hand-drawn 1974 divide-down string ensemble with lush chorus.",
+   "about": "Five stops over one divided clock, into three moving delay lines.",
    "icon": "studioEast"
   },
   {
    "id": "sb-juno60",
    "name": "JUNO-60",
    "path": "spl/racks/sb-juno60.spl",
-   "about": "Hand-drawn 1982 DCO polysynth with HPF, sub osc & Chorus I/II.",
+   "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "icon": "studioEast"
   },
   {
    "id": "sb-mellotron",
    "name": "MELLOTRON M400",
    "path": "spl/racks/sb-mellotron.spl",
-   "about": "Hand-drawn 1963 8-second tape-strip replay keyboard.",
+   "about": "Eight seconds of tape a key: flute, strings and choir.",
    "icon": "studioEast"
   },
   {
    "id": "sb-ondes",
    "name": "ONDES MARTENOT",
    "path": "spl/racks/sb-ondes.spl",
-   "about": "Hand-drawn 1928 ribbon & resonant speaker synth.",
+   "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them.",
    "icon": "studioEast"
   },
   {
    "id": "sb-ppg",
    "name": "PPG WAVE",
    "path": "spl/racks/sb-ppg.spl",
-   "about": "Hand-drawn 1981 wavetable hybrid into analog ladder filter.",
-   "icon": "studioWest"
+   "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
+   "icon": "studioEast"
   },
   {
    "id": "sb-radiophonic",
    "name": "RADIOPHONIC BENCH",
    "path": "spl/racks/sb-radiophonic.spl",
-   "about": "Hand-drawn 1958 twin sine generators, ring mod & tape loop bench.",
-   "icon": "studioWest"
+   "about": "Two sine generators, a ring modulator, a frequency shifter, a tape loop and a spring.",
+   "icon": "studioEast"
   },
   {
    "id": "sb-sampler",
-   "name": "DIGITAL SAMPLER",
+   "name": "LIGHT-PEN SAMPLER",
    "path": "spl/racks/sb-sampler.spl",
-   "about": "Hand-drawn 1979-1988 light-pen waveform sampler & Page-R steps.",
+   "about": "A drawn wave, a slow sample clock and a filter.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-system55",
+   "name": "SYSTEM 55",
+   "path": "spl/racks/sb-system55.spl",
+   "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "icon": "studioEast"
   },
   {
    "id": "sb-theremin",
    "name": "THEREMIN",
    "path": "spl/racks/sb-theremin.spl",
-   "about": "Hand-drawn 1920 heterodyne pitch/volume loop synth.",
+   "about": "One tone played with two hands in the air.",
    "icon": "studioEast"
   },
   {
    "id": "sb-tonewheel",
    "name": "TONEWHEEL ORGAN",
    "path": "spl/racks/sb-tonewheel.spl",
-   "about": "Hand-drawn 1935 harmonic drawbar tonewheel organ.",
+   "about": "Nine drawbars, percussion, key click, and a speaker that turns.",
+   "icon": "studioEast"
+  },
+  {
+   "id": "sb-vcs3",
+   "name": "VCS3",
+   "path": "spl/racks/sb-vcs3.spl",
+   "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "icon": "studioEast"
   },
   {
    "id": "sb-vector",
    "name": "PROPHET VS",
    "path": "spl/racks/sb-vector.spl",
-   "about": "Hand-drawn 1986 4-corner A/B/C/D diamond vector synthesizer.",
+   "about": "Four waves at the corners of a diamond, mixed by a stick.",
    "icon": "studioEast"
   },
   {
@@ -3271,7 +3284,7 @@
    "id": "west-distributor",
    "name": "WEST DISTRIBUTOR",
    "path": "spl/racks/west-distributor.spl",
-   "about": "Hand-drawn West Coast quadraphonic modular synth: 259, 258, 266, 281, 292 LPGs & 227 distributor.",
+   "about": "Four voices of three sources each, turned round five outputs by four dials.",
    "icon": "studioWest"
   },
   {

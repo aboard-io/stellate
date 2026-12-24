@@ -25,12 +25,12 @@ let genre = {
     chorus: 20, reverb: 45,
   },
   lead: {
-    sound: "Sitar, sampled", player: "SITAR", phrases: "long", sings: "RAGA", level: 2, dark: 2,
+    sound: "Sitar, model", player: "SITAR", phrases: "long", sings: "RAGA", level: 2, dark: 2,
     pan: 12, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "drone"},
   comping: {style: "plucked drone"},
   melody: {style: "raga"},
-  drone: {sound: "Harmonium, sampled", plays: "drone and fifth", level: -21},
+  drone: {sound: "Harmonium, model", plays: "drone and fifth", level: -21},
   style: {sound: "world", mix: "INDIAN", glue: 3},
 }

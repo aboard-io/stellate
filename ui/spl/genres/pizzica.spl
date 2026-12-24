@@ -19,11 +19,11 @@ let genre = {
   },
   beat: {style: "hand drums"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 2,
+    sound: "Upright bass, model", player: "UPRIGHT", level: 2,
     effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: {"Accordion, sampled": 4, "Steel guitar, sampled": 2}, player: "VIOLIN", pan: -19,
+    sound: {"Accordion, model": 4, "Steel guitar, model": 2}, player: "VIOLIN", pan: -19,
     reverb: 23, effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },

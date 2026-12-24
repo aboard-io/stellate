@@ -24,7 +24,7 @@ let genre = {
     grows: {type: "TAPE", low: 24, high: 47},
   },
   lead: {
-    sound: "Tubular bells, sampled", player: "BELLS", phrases: "long", sings: "AIRY", dark: 2,
+    sound: "Tubular bells, model", player: "BELLS", phrases: "long", sings: "AIRY", dark: 2,
     pan: 6, echo: 58, reverb: 60, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "fragments"},

@@ -19,10 +19,10 @@ let genre = {
     with_bass: true, dark: 1, reverb: 24, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, model", effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Gospel organ, sampled", player: "PAD", pan: -1, chorus: 40, echo: 8, reverb: 34,
+    sound: "Tonewheel organ, model", player: "PAD", pan: -1, chorus: 40, echo: 8, reverb: 34,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },

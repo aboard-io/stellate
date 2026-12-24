@@ -16,9 +16,9 @@ let genre = {
     kit: "Room kit, sampled", level: 1, dark: 1, reverb: 21,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: -10, reverb: 8,
+    sound: "Steel guitar, model", player: "GUITAR", level: 2, dark: 1, pan: -10, reverb: 8,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "COUNTRY", level: -1,

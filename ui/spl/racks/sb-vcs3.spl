@@ -1,0 +1,90 @@
+# SYNTHBOOK II.7 — VCS3 (1969)
+# Nothing is joined to anything until a pin joins it. Eight things that make a signal, in rows: oscillators 1 to 3 (the third
+# reaches down to an LFO), noise, the ring modulator, the trapezoid, the joystick across and up. Eight places a signal can
+# go, in columns: the filter, the ring modulator's two sides, straight to the output, the three oscillators' pitch, the
+# filter's cutoff. Each of the 64 crossings is a level: 0 with no pin in it. The whole machine is racks/matrix-cabinet.spl.
+# @icon studioEast
+# @title VCS3
+# @about Three oscillators, a ring modulator, a filter and a joystick, joined by pins.
+use "east"
+
+track.select t=1
+let r = rack("VCS3 PINS")
+style(r, "east")
+let o1 = oscillator(r, "OSC 1", 1)
+let o2 = oscillator(r, "OSC 2", 1)
+let o3 = oscillator(r, "OSC 3", 1)
+set("osc3.fine", "v", -5)
+let nz = noisesource(r, "NOISE")
+let rm = module(r, "RING MOD")
+let rx = node(rm, "x", "MULT", {a: "A", b: "B"}, {}, {})
+let rl = node(rm, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+wire(rx, rl, 0)
+let trap = adsr(r, "TRAPEZOID", 6, 500, 0.4)
+set("trapezoid.r", "v", 300)
+let joy = module(r, "JOYSTICK")
+def way(m, part, name)
+  let n = node(m, part, "NUMBER", {}, {}, {v: name})
+  let s = node(m, part + "s", "SMOOTH", {}, {out: name}, {})
+  set(n, "v", 0)
+  set(s, "ms", 20)
+  wire(n, s, 0)
+  return jack(s, 0)
+end
+let jx = way(joy, "x", "ACROSS")
+let jy = way(joy, "y", "UP")
+row(r)
+let vcf = ladder(r, "FILTER")
+let vca = amp(r, "TRAPEZOID VCA")
+row(r)
+# (a pin may take an oscillator back to its own pitch: it is heard there a sample late)
+let board = module(r, "MATRIX")
+let src = []
+for s in [o1.saw, o2.pulse, o3.tri, nz.white, jack(rl, 0), trap.out, jx, jy] as j
+  let c = node(board, "in" + str(j + 1), "CONTROL", {}, {}, {})
+  patch(s, jack(c, 0))
+  push(src, jack(c, 0))
+end
+let rows = ["O1", "O2", "O3", "NZ", "RM", "TR", "JX", "JY"]
+let cols = ["FL", "RA", "RB", "OUT", "P1", "P2", "P3", "CUT"]
+let into = []
+for c in cols as k
+  let sum = ""
+  for s in src as j
+    let g = node(board, "r" + str(j + 1) + "c" + str(k + 1), "Cx", {}, {}, {b: rows[j] + " " + c})
+    set(g, "b", 0)
+    patch(s, jack(g, 0))
+    if j == 0
+      sum = g
+    else
+      let a = node(board, "a" + str(j) + "c" + str(k + 1), "C+", {}, {}, {})
+      wire(sum, a, 0)
+      wire(g, a, 1)
+      sum = a
+    end
+  end
+  push(into, jack(sum, 0))
+end
+patch(into[0], vcf.input)
+patch(into[1], jack(rx, 0))
+patch(into[2], jack(rx, 1))
+patch(into[4], o1.pitch)
+patch(into[5], o2.pitch)
+patch(into[6], o3.pitch)
+patch(into[7], vcf.cv1)
+set("filter.a1", "b", 24)
+set("filter.cut", "b", 7)
+let out = module(r, "OUTPUT")
+let both = node(out, "both", "ADD", {}, {}, {})
+patch(vcf.out, jack(both, 0))
+patch(into[3], jack(both, 1))
+patch(jack(both, 0), vca.input)
+patch(trap.out, vca.cv)
+patch(vca.out, r.out)
+for p in ["r1c1", "r2c1", "r6c8"]
+  set("matrix." + p, "b", 0.6)
+end
+play(r, 2000)
+patch.value key="gain" value=0.00
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 4, n: 55, l: 4, v: 100}, {s: 8, n: 62, l: 4, v: 100}, {s: 12, n: 51, l: 4, v: 100}]

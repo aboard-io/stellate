@@ -96,7 +96,7 @@
  {
   "name": "first-song",
   "title": "A first song",
-  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of sections that says which patterns play and for how long. This chapter makes one short song twice: first by hand in the Studio, then as a script in this page. Each way takes about ten minutes.",
+  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of parts that says which patterns play and for how long. This chapter makes one short song twice: first by hand, then as a script in this page. Each way takes about ten minutes.",
   "part": "intro",
   "group": "Introduction",
   "number": "",
@@ -107,16 +107,16 @@
     "text": "Starting with an empty song"
    },
    {
-    "id": "drawing-the-drums",
-    "text": "Drawing the drums"
+    "id": "writing-the-drums",
+    "text": "Writing the drums"
    },
    {
-    "id": "drawing-the-bass",
-    "text": "Drawing the bass"
+    "id": "writing-the-bass",
+    "text": "Writing the bass"
    },
    {
-    "id": "adding-chords",
-    "text": "Adding chords"
+    "id": "writing-chords",
+    "text": "Writing chords"
    },
    {
     "id": "making-the-form-of-the-song",
@@ -213,24 +213,29 @@
     "text": "Purpose"
    },
    {
-    "id": "finding-a-genre",
-    "text": "Finding a genre"
+    "id": "choosing-a-genre-in-the-library",
+    "text": "Choosing a genre in the Library"
    },
    {
-    "id": "composing-step-by-step",
-    "text": "Composing step by step"
+    "id": "the-compose-room",
+    "text": "The Compose room"
    },
    {
-    "id": "building-a-song-from-motifs",
-    "text": "Building a song from motifs"
+    "id": "writing-one-part-again",
+    "text": "Writing one part again"
    },
    {
-    "id": "composing-from-an-energy-curve",
-    "text": "Composing from an energy curve"
+    "id": "growing-an-idea-into-a-line",
+    "text": "Growing an idea into a line"
    },
    {
-    "id": "the-genre-page",
-    "text": "The genre page"
+    "id": "the-players-of-a-genre",
+    "text": "The players of a genre"
+   },
+   {
+    "id": "a-piano-is-three-tracks",
+    "text": "A piano is three tracks",
+    "sub": 1
    },
    {
     "id": "making-a-genre-of-your-own",
@@ -245,8 +250,8 @@
     "text": "Writing a genre in SPL"
    },
    {
-    "id": "changing-a-genre-from-the-console",
-    "text": "Changing a genre from the console",
+    "id": "changing-a-genre-by-command",
+    "text": "Changing a genre by command",
     "sub": 1
    },
    {
@@ -266,7 +271,7 @@
  {
   "name": "chords",
   "title": "Chords and voices",
-  "about": "A chord is several notes that sound together. A progression is the row of chords under a section, and each chord in it has a length in beats. The chord window is where you write a progression, and tracks can follow the chords as they change.",
+  "about": "A chord is several notes that sound together. A progression is the row of chords under a part of the song, and each chord in it has a length in beats. Tracks can follow the chords as they change.",
   "part": "composer",
   "group": "Composer",
   "number": "1.2",
@@ -277,8 +282,12 @@
     "text": "Purpose"
    },
    {
-    "id": "the-chord-window",
-    "text": "The chord window"
+    "id": "the-tab-chords",
+    "text": "The tab Chords"
+   },
+   {
+    "id": "the-chords-room",
+    "text": "The Chords room"
    },
    {
     "id": "writing-a-progression",
@@ -446,48 +455,44 @@
  },
  {
   "name": "studio-window",
-  "title": "The Studio window",
-  "about": "The Studio is the first page of STELLATE and the place where you make songs. Its window has a top bar that stays in view, and under it the timeline, the overview or one of the other pages. This chapter names each part and says how to move between them.",
+  "title": "The window",
+  "about": "The window shows the song, with a drawer of controls under it and a finder beside it. A second view, the map, holds everything there is on one surface that you zoom. The buttons Song and Map in the bar change from one to the other.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
   "cells": 0,
   "heads": [
    {
-    "id": "the-top-bar",
-    "text": "The top bar"
+    "id": "moving-over-the-song",
+    "text": "Moving over the song"
    },
    {
-    "id": "the-rows-of-the-timeline",
-    "text": "The rows of the timeline"
+    "id": "the-map",
+    "text": "The map"
    },
    {
-    "id": "the-console",
-    "text": "The console"
+    "id": "the-bar",
+    "text": "The bar"
    },
    {
-    "id": "the-head-of-a-track",
-    "text": "The head of a track"
+    "id": "the-page-of-the-song",
+    "text": "The page of the song"
    },
    {
-    "id": "the-overview",
-    "text": "The overview"
+    "id": "the-drawer",
+    "text": "The drawer"
    },
    {
-    "id": "the-pages-that-cover-the-timeline",
-    "text": "The pages that cover the timeline"
+    "id": "rooms",
+    "text": "Rooms"
    },
    {
-    "id": "windows-zoom-and-going-back",
-    "text": "Windows, zoom and going back"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
     "id": "addresses",
     "text": "Addresses"
-   },
-   {
-    "id": "changing-the-look",
-    "text": "Changing the look"
    },
    {
     "id": "related-topics",
@@ -498,31 +503,35 @@
  {
   "name": "making-changes",
   "title": "Making changes",
-  "about": "A change is anything that alters the open song: a control that you move, a note that you draw, a command that you type. This chapter describes the controls that all the pages share, and how to undo, reset and copy.",
+  "about": "A change is anything that alters the open song: a knob that you turn, a note that you draw, a command that you type. This chapter describes the controls that all the screens share, and how to choose, copy and undo.",
   "part": "studio",
   "group": "The Window",
   "number": "2.2",
   "cells": 1,
   "heads": [
    {
-    "id": "sliders-and-knobs",
-    "text": "Sliders and knobs"
+    "id": "knobs-and-sliders",
+    "text": "Knobs and sliders"
+   },
+   {
+    "id": "more-and-less",
+    "text": "More and Less"
    },
    {
     "id": "menus",
     "text": "Menus"
    },
    {
-    "id": "switches-and-fields",
-    "text": "Switches and fields"
+    "id": "fields",
+    "text": "Fields"
    },
    {
-    "id": "selecting",
-    "text": "Selecting"
+    "id": "choosing-what-to-change",
+    "text": "Choosing what to change"
    },
    {
-    "id": "dragging-things",
-    "text": "Dragging things"
+    "id": "dragging",
+    "text": "Dragging"
    },
    {
     "id": "undoing-and-redoing",
@@ -544,8 +553,8 @@
  },
  {
   "name": "timeline",
-  "title": "The timeline",
-  "about": "The timeline is the first page of the Studio. Time runs from left to right in bars, and each row holds one kind of event: sections, chords, transitions, tempo, pictures or the patterns of a track.",
+  "title": "The page of the song",
+  "about": "The page of the song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.",
   "part": "studio",
   "group": "The Window",
   "number": "2.3",
@@ -564,12 +573,12 @@
     "text": "The rows"
    },
    {
-    "id": "the-top-bar",
-    "text": "The top bar"
-   },
-   {
     "id": "moving-and-repeating",
     "text": "Moving and repeating"
+   },
+   {
+    "id": "the-menu-of-a-part",
+    "text": "The menu of a part"
    },
    {
     "id": "building-the-form-of-a-song",
@@ -584,16 +593,12 @@
     "text": "Changing the tempo during a song"
    },
    {
-    "id": "changing-the-meter-and-the-swing",
-    "text": "Changing the meter and the swing"
+    "id": "changing-the-tempo-and-the-swing-of-the-whole-song",
+    "text": "Changing the tempo and the swing of the whole song"
    },
    {
-    "id": "shaping-the-song-with-the-energy-curves",
-    "text": "Shaping the song with the energy curves"
-   },
-   {
-    "id": "choosing-what-a-track-shows",
-    "text": "Choosing what a track shows"
+    "id": "changing-the-feel-along-the-song",
+    "text": "Changing the feel along the song"
    },
    {
     "id": "in-spl",
@@ -612,7 +617,7 @@
  {
   "name": "tracks",
   "title": "Tracks",
-  "about": "A track is one part of a song: a sound, the patterns that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one stands as a row on the timeline.",
+  "about": "A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one has a colour, and stands as a row in the song.",
   "part": "studio",
   "group": "The Window",
   "number": "2.4",
@@ -631,20 +636,20 @@
     "text": "The head of a track"
    },
    {
+    "id": "the-menu-of-a-track",
+    "text": "The menu of a track"
+   },
+   {
     "id": "adding-and-removing-a-track",
     "text": "Adding and removing a track"
    },
    {
-    "id": "naming-a-track",
-    "text": "Naming a track"
+    "id": "naming-and-ordering-the-tracks",
+    "text": "Naming and ordering the tracks"
    },
    {
     "id": "running-a-command-on-the-open-song",
     "text": "Running a command on the open song"
-   },
-   {
-    "id": "changing-the-order-of-the-tracks",
-    "text": "Changing the order of the tracks"
    },
    {
     "id": "muting-and-soloing",
@@ -655,8 +660,8 @@
     "text": "Sending tracks through a group"
    },
    {
-    "id": "mono-poly-and-glide",
-    "text": "Mono, poly and glide"
+    "id": "one-note-at-a-time-and-glide",
+    "text": "One note at a time, and glide"
    },
    {
     "id": "choosing-a-sound",
@@ -687,7 +692,7 @@
  {
   "name": "notes",
   "title": "Notes and the note editor",
-  "about": "A pattern is a list of notes that a track plays. The note editor is the window in which you draw a pattern, move its notes and set how each one is played.",
+  "about": "A pattern is a list of notes that a track plays. The tab Notes in the drawer is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
   "number": "2.5",
@@ -702,15 +707,6 @@
     "text": "The note editor window"
    },
    {
-    "id": "the-controls-of-a-selection",
-    "text": "The controls of a selection",
-    "sub": 1
-   },
-   {
-    "id": "opening-the-note-editor",
-    "text": "Opening the note editor"
-   },
-   {
     "id": "drawing-notes",
     "text": "Drawing notes"
    },
@@ -723,16 +719,20 @@
     "text": "Setting how a note is played"
    },
    {
-    "id": "drawing-notes-with-the-keyboard",
-    "text": "Drawing notes with the keyboard"
-   },
-   {
     "id": "changing-the-length-of-a-pattern",
     "text": "Changing the length of a pattern"
    },
    {
-    "id": "giving-part-of-a-pattern-several-variants",
-    "text": "Giving part of a pattern several variants"
+    "id": "one-pattern-in-several-parts",
+    "text": "One pattern in several parts"
+   },
+   {
+    "id": "making-a-sub",
+    "text": "Making a SUB"
+   },
+   {
+    "id": "letting-notes-decide",
+    "text": "Letting notes decide"
    },
    {
     "id": "growing-notes-in-a-sub",
@@ -758,18 +758,18 @@
     "sub": 1
    },
    {
-    "id": "making-a-sub",
-    "text": "Making a SUB",
+    "id": "a-sub-in-a-script",
+    "text": "A SUB in a script",
     "sub": 1
    },
    {
-    "id": "letting-notes-decide",
-    "text": "Letting notes decide",
+    "id": "links-and-groups-in-a-script",
+    "text": "Links and groups in a script",
     "sub": 1
    },
    {
-    "id": "growing-notes",
-    "text": "Growing notes",
+    "id": "growing-notes-in-a-script",
+    "text": "Growing notes in a script",
     "sub": 1
    },
    {
@@ -785,7 +785,7 @@
  {
   "name": "rhythm",
   "title": "Rhythm from numbers",
-  "about": "A meter says how many beats a bar has. A Euclidean rhythm spreads a number of hits over a number of steps as evenly as it can. This page sets the meter and swing of a song, and makes rhythms from numbers.",
+  "about": "A meter says how many beats a bar has. A Euclidean rhythm spreads a number of hits over a number of steps as evenly as it can. This page draws a beat, sets the meter and the swing of a song, and makes rhythms from numbers.",
   "part": "studio",
   "group": "Notes",
   "number": "2.6",
@@ -796,16 +796,16 @@
     "text": "Purpose"
    },
    {
-    "id": "the-meter-window",
-    "text": "The meter window"
-   },
-   {
-    "id": "setting-the-meter-and-swing",
-    "text": "Setting the meter and swing"
+    "id": "drawing-a-beat",
+    "text": "Drawing a beat"
    },
    {
     "id": "making-a-euclidean-rhythm",
     "text": "Making a Euclidean rhythm"
+   },
+   {
+    "id": "setting-the-meter-and-swing",
+    "text": "Setting the meter and swing"
    },
    {
     "id": "in-spl",
@@ -844,7 +844,7 @@
  {
   "name": "score",
   "title": "The score",
-  "about": "The score is the music written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that play. You can also write a part as text in ABC notation, which is a format that many music programs read.",
+  "about": "The score is the song written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that you wrote. You can also write a part as text in ABC notation, which is a format that many music programs read.",
   "part": "studio",
   "group": "Notes",
   "number": "2.7",
@@ -855,16 +855,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-score-window",
-    "text": "The score window"
-   },
-   {
-    "id": "reading-a-song-on-staves",
-    "text": "Reading a song on staves"
-   },
-   {
-    "id": "showing-staves-on-the-timeline",
-    "text": "Showing staves on the timeline"
+    "id": "the-score-room",
+    "text": "The Score room"
    },
    {
     "id": "writing-a-part-as-text",
@@ -891,7 +883,7 @@
  {
   "name": "scores",
   "title": "Taking scores apart",
-  "about": "A score in the Library is a piece of music written as a script. A script can also read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.",
+  "about": "A score in the Library is a song made from a printed piece. A script can read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.",
   "part": "studio",
   "group": "Notes",
   "number": "2.8",
@@ -957,7 +949,7 @@
  {
   "name": "mangles",
   "title": "Mangles and transform lanes",
-  "about": "A mangle changes the notes of a pattern while it plays. The pattern itself stays as you wrote it. A transform lane makes a similar change bar by bar, but it writes the result into a new pattern.",
+  "about": "A mangle changes the notes of a pattern while it plays. A transform lane does the same from drawn values, a cell at a time. Both leave the notes that you wrote as they are.",
   "part": "studio",
   "group": "Notes",
   "number": "2.9",
@@ -972,12 +964,16 @@
     "text": "How mangles work"
    },
    {
+    "id": "adding-a-mangle-in-the-tab-notes",
+    "text": "Adding a mangle in the tab Notes"
+   },
+   {
     "id": "adding-a-mangle-on-the-command-line",
     "text": "Adding a mangle on the command line"
    },
    {
-    "id": "the-transform-window",
-    "text": "The transform window"
+    "id": "the-transform-lanes",
+    "text": "The transform lanes"
    },
    {
     "id": "drawing-a-change-over-the-bars",
@@ -1041,16 +1037,20 @@
     "text": "Purpose"
    },
    {
-    "id": "the-tuning-window",
-    "text": "The tuning window"
+    "id": "the-tuning-room",
+    "text": "The Tuning room"
    },
    {
     "id": "choosing-a-tuning",
     "text": "Choosing a tuning"
    },
    {
-    "id": "making-a-tuning-from-text",
-    "text": "Making a tuning from text"
+    "id": "making-a-tuning-of-your-own",
+    "text": "Making a tuning of your own"
+   },
+   {
+    "id": "opening-a-scala-file",
+    "text": "Opening a Scala file"
    },
    {
     "id": "in-spl",
@@ -1084,7 +1084,7 @@
  {
   "name": "recording",
   "title": "Recording audio",
-  "about": "An audio track plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Audio clips page records takes, brings in sound files and edits clips.",
+  "about": "A track of recordings plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Recording room records takes and edits clips.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.11",
@@ -1095,8 +1095,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-audio-clips-page",
-    "text": "The Audio clips page"
+    "id": "the-recording-room",
+    "text": "The Recording room"
    },
    {
     "id": "bringing-in-a-sound-file",
@@ -1139,7 +1139,7 @@
  {
   "name": "midi",
   "title": "MIDI",
-  "about": "MIDI is a standard way to write down notes, controls and tempo, so that musical programs and instruments can exchange them. The Studio saves the notes of a song as a MIDI file. It does not read a MIDI keyboard, and it does not send notes to another instrument.",
+  "about": "MIDI is a standard way to send and to write down notes, controls and tempo, so that musical programs and instruments can exchange them. STELLATE plays from a MIDI keyboard, follows the knobs of a controller, and reads and writes MIDI files.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.12",
@@ -1150,8 +1150,24 @@
     "text": "Purpose"
    },
    {
+    "id": "playing-from-the-keys",
+    "text": "Playing from the keys"
+   },
+   {
+    "id": "recording-notes-from-the-keys",
+    "text": "Recording notes from the keys"
+   },
+   {
+    "id": "turning-a-knob-from-a-controller",
+    "text": "Turning a knob from a controller"
+   },
+   {
     "id": "saving-the-notes-as-a-midi-file",
     "text": "Saving the notes as a MIDI file"
+   },
+   {
+    "id": "opening-a-midi-file",
+    "text": "Opening a MIDI file"
    },
    {
     "id": "splitting-the-keyboard",
@@ -1178,7 +1194,7 @@
  {
   "name": "live",
   "title": "Playing live",
-  "about": "Playing live means changing the music by hand while it plays: repeating a section, recording loops and mixing two songs. The timeline plays on its own, and the tools in this chapter play over it.",
+  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The tab Perform in the drawer holds the tools for it.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.13",
@@ -1189,12 +1205,20 @@
     "text": "Purpose"
    },
    {
-    "id": "holding-a-section",
-    "text": "Holding a section"
+    "id": "holding-a-part",
+    "text": "Holding a part"
+   },
+   {
+    "id": "bending-the-sound-while-it-plays",
+    "text": "Bending the sound while it plays"
    },
    {
     "id": "the-looper",
     "text": "The looper"
+   },
+   {
+    "id": "making-a-remix",
+    "text": "Making a remix"
    },
    {
     "id": "mixing-two-songs-on-the-decks",
@@ -1210,8 +1234,8 @@
     "sub": 1
    },
    {
-    "id": "two-decks-on-two-buses",
-    "text": "Two decks on two buses",
+    "id": "two-decks-in-two-groups",
+    "text": "Two decks in two groups",
     "sub": 1
    },
    {
@@ -1227,7 +1251,7 @@
  {
   "name": "automation",
   "title": "Automation",
-  "about": "Automation is a control that moves by itself while the song plays. A song lane moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.",
+  "about": "Automation is a control that moves by itself while the song plays. A line moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.14",
@@ -1238,16 +1262,12 @@
     "text": "Purpose"
    },
    {
-    "id": "song-lanes-on-the-timeline",
-    "text": "Song lanes on the timeline"
+    "id": "lines-along-the-song",
+    "text": "Lines along the song"
    },
    {
-    "id": "adding-a-lane-to-a-track",
-    "text": "Adding a lane to a track"
-   },
-   {
-    "id": "moving-the-mix",
-    "text": "Moving the mix"
+    "id": "adding-a-wave",
+    "text": "Adding a wave"
    },
    {
     "id": "pattern-lanes",
@@ -1270,7 +1290,7 @@
  {
   "name": "mixing",
   "title": "Mixing",
-  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The Studio mixes in three rows of the timeline: the buses, the shared effects and the final mix.",
+  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mix in the drawer holds the whole mix, from left to right in the order of the sound.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.15",
@@ -1285,12 +1305,16 @@
     "text": "The path of the sound"
    },
    {
-    "id": "the-final-mix-row",
-    "text": "The final mix row"
+    "id": "the-tab-mix",
+    "text": "The tab Mix"
    },
    {
     "id": "setting-levels",
     "text": "Setting levels"
+   },
+   {
+    "id": "choosing-a-console",
+    "text": "Choosing a console"
    },
    {
     "id": "using-the-equaliser",
@@ -1312,10 +1336,6 @@
    {
     "id": "playing-one-instrument-from-several-tracks",
     "text": "Playing one instrument from several tracks"
-   },
-   {
-    "id": "the-routing-window",
-    "text": "The routing window"
    },
    {
     "id": "lowering-one-track-when-another-plays",
@@ -1342,7 +1362,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert is an effect that the whole sound of one track goes through. A track, a bus and a drum pad each have places for inserts, which work one after another.",
+  "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects in the drawer holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.16",
@@ -1441,7 +1461,7 @@
  {
   "name": "aging",
   "title": "Ageing and loss",
-  "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An insert adds one fault, and a loop can copy its recording again and again.",
+  "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.17",
@@ -1511,7 +1531,7 @@
  {
   "name": "pictures",
   "title": "Pictures",
-  "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the pictures on effects.",
+  "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.18",
@@ -1548,11 +1568,6 @@
     "sub": 1
    },
    {
-    "id": "how-a-picture-is-measured",
-    "text": "How a picture is measured",
-    "sub": 1
-   },
-   {
     "id": "notes",
     "text": "Notes"
    },
@@ -1565,7 +1580,7 @@
  {
   "name": "video",
   "title": "Video",
-  "about": "Video is the picture that goes with a song. The Studio has a video of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
+  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.19",
@@ -1576,52 +1591,36 @@
     "text": "Purpose"
    },
    {
-    "id": "follow-music-scenes",
-    "text": "Follow music scenes"
-   },
-   {
-    "id": "new-school",
-    "text": "New School"
-   },
-   {
-    "id": "film-and-glitch",
-    "text": "Film and Glitch"
-   },
-   {
-    "id": "play-a-picture-from-a-score",
-    "text": "Play a picture from a score"
-   },
-   {
-    "id": "print-a-scored-loop",
-    "text": "Print a scored loop"
-   },
-   {
-    "id": "videotape-lab",
-    "text": "Videotape Lab"
-   },
-   {
-    "id": "the-video-row",
-    "text": "The video row"
-   },
-   {
-    "id": "the-page-of-the-video",
-    "text": "The page of the video"
+    "id": "the-tab-video",
+    "text": "The tab Video"
    },
    {
     "id": "adding-a-scene",
     "text": "Adding a scene"
    },
    {
-    "id": "adding-a-thing-and-moving-it",
-    "text": "Adding a thing and moving it"
+    "id": "adding-a-picture-and-words",
+    "text": "Adding a picture and words"
    },
    {
     "id": "changing-how-a-scene-comes-in",
     "text": "Changing how a scene comes in"
    },
    {
+    "id": "making-a-picture-follow-a-track",
+    "text": "Making a picture follow a track"
+   },
+   {
+    "id": "following-the-parts-of-the-song",
+    "text": "Following the parts of the song"
+   },
+   {
     "id": "watching-the-film",
     "text": "Watching the film"
+   },
+   {
+    "id": "film-and-tape",
+    "text": "Film and tape"
    },
    {
     "id": "in-spl",
@@ -1670,7 +1669,7 @@
  {
   "name": "exporting",
   "title": "Exporting",
-  "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export window makes a WAV file of the mix, a WAV file of each track, and a MIDI file of the notes.",
+  "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
   "number": "2.20",
@@ -1685,24 +1684,24 @@
     "text": "The ways out"
    },
    {
-    "id": "exporting-the-mix",
-    "text": "Exporting the mix"
+    "id": "exporting-the-song-as-sound",
+    "text": "Exporting the song as sound"
    },
    {
-    "id": "exporting-the-stems",
-    "text": "Exporting the stems"
+    "id": "exporting-each-sound",
+    "text": "Exporting each sound"
    },
    {
     "id": "exporting-the-notes",
     "text": "Exporting the notes"
    },
    {
-    "id": "saving-a-score",
-    "text": "Saving a score"
+    "id": "exporting-a-video",
+    "text": "Exporting a video"
    },
    {
-    "id": "exporting-from-the-console",
-    "text": "Exporting from the console"
+    "id": "exporting-from-the-command-line",
+    "text": "Exporting from the command line"
    },
    {
     "id": "in-spl",
@@ -1732,8 +1731,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-sound-in-the-studio",
-    "text": "The sound in the Studio"
+    "id": "the-tab-sound",
+    "text": "The tab Sound"
    },
    {
     "id": "the-operators-and-the-algorithms",
@@ -1800,13 +1799,7 @@
    },
    {
     "id": "the-second-filter",
-    "text": "The second filter",
-    "sub": 1
-   },
-   {
-    "id": "shape",
-    "text": "SHAPE",
-    "sub": 1
+    "text": "The second filter"
    },
    {
     "id": "choosing-and-setting-a-filter",
@@ -1888,8 +1881,8 @@
     "text": "The oscillator window"
    },
    {
-    "id": "modulating-a-control",
-    "text": "Modulating a control"
+    "id": "joining-a-source-to-a-control",
+    "text": "Joining a source to a control"
    },
    {
     "id": "shaping-each-note-with-an-envelope",
@@ -2049,8 +2042,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-cube-in-the-sound-row",
-    "text": "The cube in the sound row"
+    "id": "the-box-place-in-the-waves",
+    "text": "The box Place in the waves"
    },
    {
     "id": "choosing-a-cube-and-moving-the-point",
@@ -2163,8 +2156,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-row-of-a-drum-kit",
-    "text": "The row of a drum kit"
+    "id": "the-tab-sound-of-a-drum-track",
+    "text": "The tab Sound of a drum track"
    },
    {
     "id": "choosing-a-kit",
@@ -2173,10 +2166,6 @@
    {
     "id": "changing-one-pad",
     "text": "Changing one pad"
-   },
-   {
-    "id": "making-a-pad-from-a-recording-or-a-model",
-    "text": "Making a pad from a recording or a model"
    },
    {
     "id": "the-sound-of-one-pad-in-a-script",
@@ -2281,8 +2270,20 @@
     "text": "Purpose"
    },
    {
-    "id": "opening-the-racks",
-    "text": "Opening the racks"
+    "id": "opening-a-rack",
+    "text": "Opening a rack"
+   },
+   {
+    "id": "turning-a-knob",
+    "text": "Turning a knob"
+   },
+   {
+    "id": "connecting-modules-with-cables",
+    "text": "Connecting modules with cables"
+   },
+   {
+    "id": "adding-and-removing-modules",
+    "text": "Adding and removing modules"
    },
    {
     "id": "sending-parts-of-a-rack-to-the-mixer",
@@ -2312,8 +2313,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-row-of-a-voice",
-    "text": "The row of a voice"
+    "id": "the-box-voice",
+    "text": "The box Voice"
    },
    {
     "id": "adding-a-voice-and-its-words",
@@ -2454,7 +2455,7 @@
  {
   "name": "repl",
   "title": "The command line",
-  "about": "The command line is a place in the Studio where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.",
+  "about": "The command line is a field at the foot of the Script room, where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.2",
@@ -2465,8 +2466,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-repl-row",
-    "text": "The REPL row"
+    "id": "the-line-and-its-answers",
+    "text": "The line and its answers"
    },
    {
     "id": "running-a-command",
@@ -2567,7 +2568,7 @@
  {
   "name": "documents",
   "title": "How these documents work",
-  "about": "A document is a page of this manual whose examples can be run. An example is called a cell: a box of SPL, or of commands for the console, with a RUN button. This chapter describes cells for a person who reads them and for a person who writes them.",
+  "about": "A document is a page of this manual whose examples can be run. An example is called a cell: a box of SPL, or of commands for the console, with a button that runs it. This chapter describes cells for a person who reads them and for a person who writes them.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.4",
@@ -3024,7 +3025,7 @@
  {
   "name": "river",
   "title": "River",
-  "about": "RIVER is the song that opens when the Studio starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.",
+  "about": "RIVER is the song that opens when STELLATE starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.10",
@@ -3254,7 +3255,7 @@
  {
   "name": "lessons",
   "title": "Lessons and listening",
-  "about": "A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. The Studio has six courses, and one page that trains the ear. This page shows how to work through them, and gives a recording to hear beside each subject.",
+  "about": "A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths. This page shows how to work through them, and gives a recording to hear beside each subject.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.16",
@@ -4395,8 +4396,8 @@
     "text": "Comments that people read"
    },
    {
-    "id": "trying-a-change-to-a-library",
-    "text": "Trying a change to a library"
+    "id": "trying-a-function-before-it-has-a-file",
+    "text": "Trying a function before it has a file"
    },
    {
     "id": "adding-a-file-to-stellate",
@@ -5097,7 +5098,7 @@
  {
   "name": "spl-tools",
   "title": "Tools",
-  "about": "The tools for SPL are the editor and the console in the Studio, and two programs that are run from a terminal. The editor writes and runs a script, the console runs one line at a time, and the terminal programs run or check a file. There is no formatter: the layout of a script is a matter of style.",
+  "about": "The tools for SPL are the Script room, and two programs that are run from a terminal. The Script room has an editor that writes and runs a script, and a line that runs one command at a time. There is no formatter: the layout of a script is a matter of style.",
   "part": "spl",
   "group": "Rules and Tools",
   "number": "6.37",
@@ -5112,8 +5113,8 @@
     "text": "Cells in this manual"
    },
    {
-    "id": "the-source-page",
-    "text": "The SOURCE page"
+    "id": "the-script-room",
+    "text": "The Script room"
    },
    {
     "id": "opening-and-running-a-script",
@@ -5126,23 +5127,8 @@
     "sub": 1
    },
    {
-    "id": "running-a-part-of-a-script",
-    "text": "Running a part of a script",
-    "sub": 1
-   },
-   {
-    "id": "finding-a-function",
-    "text": "Finding a function",
-    "sub": 1
-   },
-   {
-    "id": "buttons-of-the-source-page",
-    "text": "Buttons of the SOURCE page",
-    "sub": 1
-   },
-   {
-    "id": "keys-of-the-source-page",
-    "text": "Keys of the SOURCE page",
+    "id": "changing-the-song-as-text",
+    "text": "Changing the song as text",
     "sub": 1
    },
    {
@@ -5783,7 +5769,7 @@
   "group": "Libraries",
   "number": "7.9",
   "path": "ref/lib-classics",
-  "cells": 8,
+  "cells": 11,
   "heads": [
    {
     "id": "classic",
@@ -7710,12 +7696,12 @@
  {
   "name": "lib-hundred",
   "title": "The hundred library",
-  "about": "THE HUNDRED modules: the first of the West Coast modulars, from the middle of the 1960s, its panels numbered from 100 up. A.",
+  "about": "A West Coast modular system of the middle of the 1960s, as nine modules, with a plate to touch, a sequencer and a module that makes chance.",
   "part": "library",
   "group": "Libraries",
   "number": "7.39",
   "path": "ref/lib-hundred",
-  "cells": 0,
+  "cells": 14,
   "heads": [
    {
     "id": "leave",
@@ -7772,6 +7758,10 @@
    {
     "id": "study",
     "text": "study"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
    }
   ]
  },
@@ -12523,7 +12513,7 @@
   "group": "Commands",
   "number": "7.92",
   "path": "ref/cmd-design-genre",
-  "cells": 107,
+  "cells": 108,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -12584,6 +12574,10 @@
    {
     "id": "design-genre-density",
     "text": "design.genre.density"
+   },
+   {
+    "id": "design-genre-dial",
+    "text": "design.genre.dial"
    },
    {
     "id": "design-genre-drum",
@@ -13767,7 +13761,7 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-loop",
-  "cells": 99,
+  "cells": 100,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13794,6 +13788,10 @@
     "text": "dj.fader"
    },
    {
+    "id": "dj-kept",
+    "text": "dj.kept"
+   },
+   {
     "id": "dj-load",
     "text": "dj.load"
    },
@@ -13812,6 +13810,10 @@
    {
     "id": "dj-seek",
     "text": "dj.seek"
+   },
+   {
+    "id": "dj-song",
+    "text": "dj.song"
    },
    {
     "id": "dj-sync",
@@ -16323,7 +16325,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-song",
-  "cells": 32,
+  "cells": 33,
   "heads": [
    {
     "id": "disk-delete",
@@ -16384,6 +16386,10 @@
    {
     "id": "song-exportstop",
     "text": "song.exportStop"
+   },
+   {
+    "id": "song-import",
+    "text": "song.import"
    },
    {
     "id": "song-init",
@@ -16471,7 +16477,7 @@
   "group": "Commands",
   "number": "7.110",
   "path": "ref/cmd-sound",
-  "cells": 37,
+  "cells": 43,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -16594,6 +16600,14 @@
     "text": "sound.audition"
    },
    {
+    "id": "sound-blend",
+    "text": "sound.blend"
+   },
+   {
+    "id": "sound-blended",
+    "text": "sound.blended"
+   },
+   {
     "id": "sound-builtgm",
     "text": "sound.builtGm"
    },
@@ -16606,12 +16620,20 @@
     "text": "sound.edit"
    },
    {
+    "id": "sound-feed",
+    "text": "sound.feed"
+   },
+   {
     "id": "sound-gm",
     "text": "sound.gm"
    },
    {
     "id": "sound-init",
     "text": "sound.init"
+   },
+   {
+    "id": "sound-join",
+    "text": "sound.join"
    },
    {
     "id": "sound-keep",
@@ -16632,6 +16654,14 @@
    {
     "id": "sound-remove",
     "text": "sound.remove"
+   },
+   {
+    "id": "sound-round",
+    "text": "sound.round"
+   },
+   {
+    "id": "sound-voice",
+    "text": "sound.voice"
    },
    {
     "id": "related-topics",
@@ -16771,7 +16801,7 @@
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-track",
-  "cells": 82,
+  "cells": 84,
   "heads": [
    {
     "id": "group-add",
@@ -16844,6 +16874,14 @@
    {
     "id": "midi-clockin",
     "text": "midi.clockIn"
+   },
+   {
+    "id": "midi-learn",
+    "text": "midi.learn"
+   },
+   {
+    "id": "midi-move",
+    "text": "midi.move"
    },
    {
     "id": "midi-mpe",
@@ -19298,7 +19336,7 @@
  {
   "name": "studios",
   "title": "Studios and rooms",
-  "about": "A studio is a small instrument or lesson with a screen of its own, which opens from the Library. A studio with a lesson in steps is called a room. Most studios work on a song of their own, which you can keep.",
+  "about": "A studio is a small instrument or desk with a screen of its own. It opens from the finder or from the map. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.",
   "part": "play",
   "group": "Play",
   "number": "8.1",
@@ -19313,12 +19351,8 @@
     "text": "The kinds of studio"
    },
    {
-    "id": "the-window-of-a-room",
-    "text": "The window of a room"
-   },
-   {
-    "id": "opening-a-room",
-    "text": "Opening a room"
+    "id": "opening-a-studio",
+    "text": "Opening a studio"
    },
    {
     "id": "doing-a-lesson",
@@ -19327,6 +19361,14 @@
    {
     "id": "keeping-what-you-made",
     "text": "Keeping what you made"
+   },
+   {
+    "id": "playing-a-studio-from-a-track",
+    "text": "Playing a studio from a track"
+   },
+   {
+    "id": "lessons",
+    "text": "Lessons"
    },
    {
     "id": "drone-lab",
@@ -19421,7 +19463,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is the window that holds everything that comes with STELLATE: songs, genres, studios, racks, effects, pictures, lessons and this manual. You can look at an item, hear it, open it, or read the script that makes it.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. The finder lists it, and the map shows it. You can look at a thing, hear it, use it, or go to the place where it stands.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -19432,12 +19474,16 @@
     "text": "Purpose"
    },
    {
-    "id": "the-library-window",
-    "text": "The Library window"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
-    "id": "finding-and-opening-an-item",
-    "text": "Finding and opening an item"
+    "id": "finding-a-thing",
+    "text": "Finding a thing"
+   },
+   {
+    "id": "finding-a-thing-on-the-map",
+    "text": "Finding a thing on the map"
    },
    {
     "id": "hearing-a-song-before-you-open-it",
@@ -19468,7 +19514,7 @@
  {
   "name": "files",
   "title": "Songs and files",
-  "about": "A song is one piece of work: its tracks, notes, sounds, mix, chords and pictures. The Studio has one song open at a time, and you can save it as a file, as a picture or as a link.",
+  "about": "A song is one piece of work: its tracks, notes, sounds, mix, chords and pictures. One song is open at a time. You can keep copies of it in the browser, save it as a picture of a disk, or send it as a link.",
   "part": "shared",
   "group": "The System",
   "number": "9.2",
@@ -19483,20 +19529,24 @@
     "text": "Where the song is kept"
    },
    {
-    "id": "the-song-menu",
-    "text": "The song menu"
+    "id": "the-menu-of-the-song",
+    "text": "The menu of the song"
    },
    {
-    "id": "saving-a-song-as-a-file",
-    "text": "Saving a song as a file"
+    "id": "keeping-a-copy",
+    "text": "Keeping a copy"
    },
    {
-    "id": "opening-a-song-from-a-file",
-    "text": "Opening a song from a file"
+    "id": "saving-a-disk-and-opening-it",
+    "text": "Saving a disk and opening it"
    },
    {
-    "id": "saving-and-opening-a-picture",
-    "text": "Saving and opening a picture"
+    "id": "dropping-a-file-on-the-window",
+    "text": "Dropping a file on the window"
+   },
+   {
+    "id": "opening-midi-and-musicxml",
+    "text": "Opening MIDI and MusicXML"
    },
    {
     "id": "sending-a-song-as-a-link",
@@ -19505,10 +19555,6 @@
    {
     "id": "going-back",
     "text": "Going back"
-   },
-   {
-    "id": "renaming-a-song",
-    "text": "Renaming a song"
    },
    {
     "id": "in-spl",
@@ -19550,12 +19596,8 @@
     "text": "Memory for recordings"
    },
    {
-    "id": "the-processor-window",
-    "text": "The processor window"
-   },
-   {
-    "id": "finding-what-takes-the-most",
-    "text": "Finding what takes the most"
+    "id": "setting-limits-on-a-song",
+    "text": "Setting limits on a song"
    },
    {
     "id": "making-a-song-smaller",
@@ -19659,7 +19701,7 @@
  {
   "name": "phone",
   "title": "STELLATE on a phone",
-  "about": "STELLATE runs in the browser of a phone, with the same Studio, the same songs and the same sound engine as on a computer. The window is narrower, so some controls move into a menu and you scroll more.",
+  "about": "STELLATE runs in the browser of a phone, with the same songs and the same sound engine as on a computer. The window shows the song in the same way, with a bar at the top and a drawer at the foot.",
   "part": "shared",
   "group": "The System",
   "number": "9.5",
@@ -19680,10 +19722,6 @@
    {
     "id": "turning-the-sound-on-with-a-phone",
     "text": "Turning the sound on with a phone"
-   },
-   {
-    "id": "writing-a-pattern-on-a-phone",
-    "text": "Writing a pattern on a phone"
    },
    {
     "id": "installing-stellate-on-the-home-screen",
@@ -19725,16 +19763,12 @@
     "text": "What works"
    },
    {
-    "id": "moving-through-the-studio",
-    "text": "Moving through the Studio"
+    "id": "moving-with-the-keys",
+    "text": "Moving with the keys"
    },
    {
-    "id": "moving-on-the-timeline",
-    "text": "Moving on the timeline"
-   },
-   {
-    "id": "writing-notes-with-the-arrow-keys",
-    "text": "Writing notes with the arrow keys"
+    "id": "moving-over-the-song",
+    "text": "Moving over the song"
    },
    {
     "id": "starting-a-song-without-a-pointer",
@@ -19743,10 +19777,6 @@
    {
     "id": "writing-a-song-by-typing",
     "text": "Writing a song by typing"
-   },
-   {
-    "id": "leaving-the-console",
-    "text": "Leaving the console"
    },
    {
     "id": "reading-the-manual-by-keyboard",
@@ -19876,8 +19906,8 @@
  },
  {
   "name": "ref-controls",
-  "title": "Controls of the Studio",
-  "about": "Lists the controls of the Studio, window by window, with what each one does.",
+  "title": "Controls",
+  "about": "Every control of the window, screen by screen, with its range and what it does.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.10",
@@ -19885,164 +19915,152 @@
   "cells": 0,
   "heads": [
    {
-    "id": "the-top-bar",
-    "text": "The top bar"
+    "id": "the-bar",
+    "text": "The bar"
    },
    {
-    "id": "the-rows-of-the-timeline",
-    "text": "The rows of the timeline"
+    "id": "the-song-menu",
+    "text": "The song menu"
    },
    {
-    "id": "the-genre-qualities",
-    "text": "The genre qualities"
+    "id": "the-tempo-menu",
+    "text": "The tempo menu"
    },
    {
-    "id": "a-track-heading",
-    "text": "A track heading"
+    "id": "the-key-and-scale-menu",
+    "text": "The key and scale menu"
    },
    {
-    "id": "the-sound-of-a-melodic-track",
-    "text": "The sound of a melodic track"
+    "id": "the-part-menu",
+    "text": "The part menu"
    },
    {
-    "id": "the-four-models-of-a-neuron-sound",
-    "text": "The four models of a NEURON sound"
+    "id": "the-head-of-a-track",
+    "text": "The head of a track"
    },
    {
-    "id": "the-sound-of-a-drum-track",
-    "text": "The sound of a drum track"
+    "id": "the-track-menu",
+    "text": "The track menu"
    },
    {
-    "id": "the-sound-of-a-voice-track",
-    "text": "The sound of a voice track"
+    "id": "the-drawer",
+    "text": "The drawer"
    },
    {
-    "id": "the-mix-part-of-a-track",
-    "text": "The mix part of a track"
+    "id": "sound",
+    "text": "Sound"
    },
    {
-    "id": "the-automation-lanes",
-    "text": "The automation lanes"
+    "id": "limits-on-the-song",
+    "text": "Limits on the song"
    },
    {
-    "id": "the-transform-lanes",
-    "text": "The transform lanes"
+    "id": "sound-for-drums",
+    "text": "Sound, for drums"
    },
    {
-    "id": "the-buses",
-    "text": "The buses"
+    "id": "sound-for-a-singer",
+    "text": "Sound, for a singer"
    },
    {
-    "id": "the-send-effects",
-    "text": "The send effects"
+    "id": "sound-for-recordings",
+    "text": "Sound, for recordings"
    },
    {
-    "id": "the-final-mix",
-    "text": "The final mix"
+    "id": "notes",
+    "text": "Notes"
    },
    {
-    "id": "the-video",
-    "text": "The video"
+    "id": "notes-for-drums",
+    "text": "Notes, for drums"
    },
    {
-    "id": "the-console",
-    "text": "The console"
+    "id": "notes-transforms",
+    "text": "Notes: Transforms"
    },
    {
-    "id": "the-note-editor",
-    "text": "The note editor"
+    "id": "notes-as-it-plays",
+    "text": "Notes: As it plays"
    },
    {
-    "id": "the-sub-of-a-pattern",
-    "text": "The SUB of a pattern"
+    "id": "notes-subs",
+    "text": "Notes: Subs"
    },
    {
-    "id": "the-note-editor-for-drums",
-    "text": "The note editor for drums"
+    "id": "effects",
+    "text": "Effects"
    },
    {
-    "id": "the-chord-editor",
-    "text": "The chord editor"
+    "id": "chords",
+    "text": "Chords"
    },
    {
-    "id": "the-genre-page",
-    "text": "The genre page"
-   },
-   {
-    "id": "the-energy-window",
-    "text": "The Energy window"
-   },
-   {
-    "id": "compose-from-a-genre",
-    "text": "Compose from a genre"
-   },
-   {
-    "id": "the-motif-builder",
-    "text": "The motif builder"
-   },
-   {
-    "id": "the-courses",
-    "text": "The courses"
+    "id": "mix",
+    "text": "Mix"
    },
    {
     "id": "perform",
     "text": "Perform"
    },
    {
-    "id": "audio-clips",
-    "text": "Audio clips"
+    "id": "video",
+    "text": "Video"
    },
    {
-    "id": "export",
-    "text": "Export"
+    "id": "movement-of-a-sound",
+    "text": "Movement of a sound"
    },
    {
-    "id": "the-transforms-window",
-    "text": "The transforms window"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
-    "id": "the-overview",
-    "text": "The overview"
+    "id": "the-export-room",
+    "text": "The Export room"
    },
    {
-    "id": "the-score",
-    "text": "The score"
+    "id": "the-score-room",
+    "text": "The Score room"
    },
    {
-    "id": "the-library",
-    "text": "The library"
+    "id": "the-neuron-room",
+    "text": "The NEURON room"
    },
    {
-    "id": "the-source-browser",
-    "text": "The source browser"
+    "id": "the-instrument-room",
+    "text": "The Instrument room"
    },
    {
-    "id": "the-look",
-    "text": "The look"
+    "id": "the-recording-room",
+    "text": "The Recording room"
    },
    {
-    "id": "the-meter-window",
-    "text": "The meter window"
+    "id": "the-chords-room",
+    "text": "The Chords room"
    },
    {
-    "id": "the-keyboard",
-    "text": "The keyboard"
+    "id": "the-compose-room-from-a-genre",
+    "text": "The Compose room: from a genre"
    },
    {
-    "id": "drone-lab",
-    "text": "Drone Lab"
+    "id": "the-compose-room-from-an-idea",
+    "text": "The Compose room: from an idea"
    },
    {
-    "id": "tape-table",
-    "text": "Tape Table"
+    "id": "the-tuning-room",
+    "text": "The Tuning room"
    },
    {
-    "id": "stellate-85",
-    "text": "Stellate 85"
+    "id": "the-decks-room",
+    "text": "The Decks room"
    },
    {
-    "id": "the-rack",
-    "text": "The rack"
+    "id": "the-remix-room",
+    "text": "The Remix room"
+   },
+   {
+    "id": "the-script-room",
+    "text": "The Script room"
    },
    {
     "id": "related-topics",
@@ -20569,7 +20587,7 @@
  {
   "name": "ref-keys",
   "title": "Keyboard shortcuts",
-  "about": "Lists the keyboard shortcuts of the Studio, by the window they work in.",
+  "about": "Lists the keyboard shortcuts, by the part of the window that they work in.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.16",
@@ -20577,64 +20595,48 @@
   "cells": 0,
   "heads": [
    {
-    "id": "anywhere-in-the-studio",
-    "text": "Anywhere in the Studio"
+    "id": "anywhere",
+    "text": "Anywhere"
    },
    {
-    "id": "the-timeline",
-    "text": "The timeline"
+    "id": "the-plane",
+    "text": "The plane"
    },
    {
-    "id": "the-note-editor",
-    "text": "The note editor"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
-    "id": "the-grid-of-the-note-editor",
-    "text": "The grid of the note editor"
+    "id": "a-knob-or-a-slider",
+    "text": "A knob or a slider"
    },
    {
-    "id": "knobs",
-    "text": "Knobs"
+    "id": "notes",
+    "text": "Notes"
    },
    {
-    "id": "sliders",
-    "text": "Sliders"
+    "id": "playing-from-the-keys",
+    "text": "Playing from the keys"
    },
    {
-    "id": "the-cube-of-a-sound",
-    "text": "The cube of a sound"
+    "id": "the-chords-room",
+    "text": "The Chords room"
    },
    {
-    "id": "lists-and-menus",
-    "text": "Lists and menus"
+    "id": "the-score-room",
+    "text": "The Score room"
    },
    {
-    "id": "the-lyrics-of-a-voice",
-    "text": "The lyrics of a voice"
+    "id": "the-recording-room",
+    "text": "The Recording room"
    },
    {
-    "id": "the-console",
-    "text": "The console"
+    "id": "the-decks-room",
+    "text": "The Decks room"
    },
    {
-    "id": "the-source-browser",
-    "text": "The source browser"
-   },
-   {
-    "id": "the-text-of-the-source-browser",
-    "text": "The text of the source browser"
-   },
-   {
-    "id": "the-boxes-of-the-documents",
-    "text": "The boxes of the documents"
-   },
-   {
-    "id": "the-manual",
-    "text": "The manual"
-   },
-   {
-    "id": "the-rack",
-    "text": "The rack"
+    "id": "the-script-room",
+    "text": "The Script room"
    },
    {
     "id": "related-topics",
@@ -21590,16 +21592,12 @@
     "text": "Finding a subject"
    },
    {
-    "id": "asking-about-a-control",
-    "text": "Asking about a control"
+    "id": "playing-the-examples",
+    "text": "Playing the examples"
    },
    {
     "id": "sending-someone-to-a-page",
     "text": "Sending someone to a page"
-   },
-   {
-    "id": "printing-a-chapter",
-    "text": "Printing a chapter"
    },
    {
     "id": "related-topics",

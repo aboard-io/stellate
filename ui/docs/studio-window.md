@@ -1,229 +1,176 @@
-# The Studio window
+# The window
 
 <!-- start -->
 
-The Studio is the first page of STELLATE and the place where you make songs. Its window has a top bar that stays in view, and under it the timeline, the overview or one of the other pages. This chapter names each part and says how to move between them.
+The window shows the song, with a drawer of controls under it and a finder beside it. A second view, the map, holds everything there is on one surface that you zoom. The buttons **Song** and **Map** in the bar change from one to the other.
 
-![The Studio window: 1 the top bar, 2 the console, 3 the rows of the song, 4 the heads of the rows, 5 the head of a track, 6 the patterns of a track, 7 the playhead](img/studio-window-parts.png)
+![The window: 1 the bar, 2 the parts of the song, 3 the chords, 4 the heads of the tracks, 5 the notes of a track, 6 the drawer, 7 the tabs of the chosen track, 8 the tabs of the whole song, 9 further and nearer](img/studio-window-parts.png)
 
-## The top bar
+## Moving over the song
 
-The top bar holds what you need at any time. An arrow at the right end of a button means that it opens a menu.
+The page of the song is a surface that you zoom. Far away you see names and shapes. Near a thing, it shows its controls, and they work there.
 
-Table: The top bar, from left to right
+To go to a thing and back:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Return to start | Button | None | Puts the playhead at bar 1. |
-| **PLAY**, **STOP** | Button | Stopped | Starts and stops the song. Space does the same. |
-| Undo | Button | None | Takes back the last change. |
-| Redo | Button | None | Makes the change again. |
-| Loop | Button | Hidden | Ends the loop. It appears while a bar or a section repeats, and names it. |
-| **BPM** | 20 to 300 | 120 | Sets the tempo in beats per minute. |
-| Meter | Menu | 4/4 | Sets the beats of a bar, and the swing. |
-| **OUT** | 0 to 100% | 85% | Sets the output level. |
-| Meters | None | None | Show the level of the left and right channels. |
-| Key | Menu | C major | Sets the key, the scale and the tuning. |
-| **SONG** | Menu | None | Opens, saves, composes and performs. |
-| **TRACK** | Menu | None | Adds a track with notes, a voice, drums or recordings. |
-| **OVERVIEW** | ON, OFF | OFF | Shows [the whole song on one screen](#the-overview). The key O does the same. |
-| **STAFF** | ON, OFF | OFF | Shows the patterns of the timeline on staves. |
-| **SCORE** | Button | None | Opens [the score](score.md). |
-| **LIBRARY** | Button | None | Opens [the library](library.md), which also holds this manual. |
-| Keyboard | ON, OFF | OFF | Shows a piano keyboard at the foot of the window. |
-| Look | Button | None | Opens the colours, lines and sizes of the page. |
-| Processor load | Button | None | Opens a panel of what the sound engine uses. |
-| **?** | Button | None | Shows help for the control that you click next. F1 shows it for the control under the pointer. |
+1. Turn the wheel of the mouse forward over a thing, or spread two fingers on a trackpad.
+   The thing comes nearer.
+2. Drag an empty place to move sideways.
+3. Double-click the thing.
+   It fills the window.
+4. Click **Song** in the bar.
+   The song fits the window again.
 
-Hold the pointer over a button that has only a picture to read its name.
-
-Table: The menu SONG
-
-| Item | Holds |
-| --- | --- |
-| **Open** | A song from the library, a file, a saved picture, and the demo song. |
-| **Save** | The song as a file, as a picture that holds the song, or as a link. |
-| **Export: sound, stems, MIDI** | [The export window](exporting.md). |
-| **Audio clips: record, edit, warp** | [The window for recordings](recording.md). |
-| **Compose** | A song by steps from a genre, from a motif or from an energy curve, and the genre editor. |
-| **Perform: looper, decks and zones** | [The stage](live.md). |
-| **Samples** | [The sample importer](samples.md). |
-| **Voice test** | A page for trying the sung voices. |
-| **Routing** | [The connections of the mix](mixing.md). |
-
-A window that is too narrow for the bar puts the controls after **TRACK** in one menu, **MORE**.
-
-## The rows of the timeline
-
-Under the top bar, time runs from left to right. A line, the playhead, moves across all the rows while the song plays. Scroll down to see the lower rows and to the right to see later bars. The heads of the rows stay at the left.
-
-Table: The rows, from top to bottom
-
-| Row | Function |
-| --- | --- |
-| **REPL** | Holds the console, a line for typed commands, with its answers under it. |
-| **BARS** | Holds the bar numbers. |
-| **TEMPO** | Holds the changes of tempo. The button with a metronome in the row above shows and hides it. |
-| **SECTIONS** | Holds the sections of the song. |
-| **CHORDS** | Holds the chord of each stretch of bars. |
-| **TRANSITIONS** | Holds the change of sound at the end of a section. |
-| **CURVES** | Holds six curves that shape the song: **ENERGY**, **COMPLEXITY**, **TENSION**, **GROOVE**, **SPACE** and **WARMTH**. |
-| **VIDEO** | Holds the scenes of the picture, with a small view of it. |
-| Tracks | Holds one row for each track. |
-| **BUSES** | Holds the groups that tracks can play through. |
-| **FX** | Holds the three effects that all the tracks share. |
-| **FINAL MIX** | Holds the meters of the mix, its equalizer and its last effects. |
-
-[The timeline](timeline.md) describes the rows above the tracks, and [Mixing](mixing.md) the rows below them. The three small waves in the head of each row are oscillators that can move a control. [Modulation](modulation.md) describes them.
-
-## The console
-
-The console is the line at the top of the timeline. The dark label before the field shows the song, the track and the pattern that a command works on.
-
-Table: The controls of the console
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Field | Text | Empty | Takes a command or a line of SPL. |
-| **RUN** | Button | None | Runs the line. Return does the same. |
-| Undo | Button | None | Takes back the last command. |
-| Clear | Button | None | Empties the list of answers. |
-| Open SYS Console | Button | None | Opens [the scripts of the program](spl-tools.md#the-source-page), with the console under them. |
-| Zoom | Button | None | Fills the window with the console. |
-
-[The console](repl.md) describes its commands.
-
-## The head of a track
-
-![The head of a track: 1 the name, 2 mute, 3 solo, 4 zoom, 5 the track menu, 6 the volume, 7 the four views, 8 the three oscillators](img/studio-window-track.png)
-
-Table: The controls in the head of a track
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **M** | ON, OFF | OFF | Silences the track. |
-| **S** | ON, OFF | OFF | Silences every track that is not solo. |
-| Zoom | Button | None | Fills the window with the row. |
-| Track actions | Menu | None | Plays a note, opens the sound or the editor, renames, copies or removes the track. |
-| **VOL** | 0 to 100 | 80 | Sets the level of the track. The meter beside it shows the sound. |
-| Views | 4 buttons | Arrange | Choose what the row shows. |
-| Oscillators | 3 | None | Open the settings of an oscillator, or connect it to a control by a drag. |
-
-Table: The four views of a track, from left to right
-
-| View | The row shows |
-| --- | --- |
-| Arrange | The patterns, under their sections. A click on one opens [the note editor](notes.md). |
-| Ops / Transforms | [The mangles](mangles.md), which change the notes as they play. |
-| Automation Lanes | [The curves](automation.md) that move the controls of the track. |
-| Sound & Mix | The sound, the filter, the envelopes, the insert effects, the equalizer and the sends. |
-
-The same four buttons in the row **BARS** set the view of every track at once.
-
-To see the sound of one track:
-
-1. Click the last view button in the head of the track.
-   The row grows, and shows the sound from left to right.
-2. Scroll to the right to reach the effects and the sends.
-3. Click the first view button to see the patterns again.
-
-## The overview
-
-The overview shows the whole song on one screen. Each column is a section, as wide as its number of bars, and each line is a track. Use it to see the form of a long song and to go to a place in it.
-
-![The overview: 1 the length of the song, 2 the sections, 3 how much plays in each bar, 4 a track with its level, 5 the notes of a track in a section, 6 the scenes of the picture, 7 the playhead](img/studio-window-overview.png)
-
-The dark graph under the sections shows how many tracks play in each bar. A grey place has no notes. A dashed line in a place is a change of level over time.
-
-To go to a place in the song:
-
-1. Click **OVERVIEW** in the top bar, or press O.
-   The overview replaces the timeline. The song goes on if it plays.
-2. Click a section at the top.
-   The playhead goes to the start of the section.
-3. Click the place where a track and a section meet.
-   The timeline returns, with that section and that track selected.
-
-Table: What the overview does
+Table: Ways to move, on the song and on the map
 
 | Action | Effect |
 | --- | --- |
-| Double-click a place | Opens its notes in [the note editor](notes.md), over the overview. An empty place gets a new pattern. |
-| Click the name of a track | Opens the row of the track in the whole window. |
-| Click a scene in the line **VIDEO** | Opens the scenes of [the picture](video.md). |
-| **M**, **S** | Silences the track, or every other track. |
-| Arrow keys | Move from place to place. Home and End go to the first and the last. |
-| Return | Opens the notes of the place. |
-| O, Escape | Goes back to the timeline. |
+| Wheel of a mouse | Goes nearer or further, at the pointer. |
+| Two fingers on a trackpad | Move the surface. A pinch goes nearer or further. |
+| Drag an empty place | Moves the surface. |
+| Double-click a thing in the song | Goes to it until it fills the window. |
+| Click a thing on the map | Goes into it. |
+| **+**, **−** | Go nearer and further. The keys + and - do the same. |
+| 0 | Shows all of it. |
+| Escape | Goes one step out. |
+| The small picture at the lower right | Shows where you are. A click in it goes there. |
 
-## The pages that cover the timeline
+The bar says where you are, for example **Everything** and then **Song**. Each name is a button that goes there.
 
-**SCORE** and **LIBRARY** open a page in place of the timeline. The top bar stays, so the song can play while you look. Each page has a **TIMELINE** button that goes back.
+## The map
 
-Table: The pages of the library
+The map has the song and everything that you can put in it. An area is a folder with a name and an icon, and the more it holds, the larger it is. Go near, and its name moves to the top, with the number of things beside it, and the folders in it appear. The map has no drawer and no rooms: the controls of a thing are in it or under it.
 
-| Page | Function |
+![The map: 1 the sounds, 2 the genres, 3 the studios, 4 this manual, 5 the song, 6 the mix, 7 finds a thing, 8 goes to the song or the map](img/studio-window-overview.png)
+
+To go to a sound on the map:
+
+1. Click **Map** in the bar.
+   The areas appear with their names.
+2. Click **Sounds**.
+   The folders of the sounds appear. They are named after the way a sound is made, such as **Modelled instruments**, **FM** and **Drum kits**.
+3. Click a folder, and go on until you see the sounds.
+4. Click a sound.
+   It plays, and all of its controls stand in it.
+5. Press Escape to go one step out.
+
+Type a word in the field **Find** in the bar to see where it is. The areas that have it turn dark, and the others fade. Return goes to the first thing that has the word, and Return again to the next.
+
+> **Warning:** A click on a genre or on a song makes it the open song. Undo brings the last one back. To hear one first, use [the finder](library.md#hearing-a-song-before-you-open-it).
+
+The song has its place on the map too. Under the notes of each track are its parts in the order of the sound: how it plays, its layers, the filter, the effects and the level. A click on one opens its controls where it stands.
+
+Table: The areas of the map
+
+| Area | Holds |
 | --- | --- |
-| **LIBRARY** | Shows the songs, studios, racks, effects, pictures, lessons and genres, and this manual. |
-| **SOURCE** | Shows the SPL scripts of all these, with an editor and a console. |
+| Song, Mix | The open song: its parts, its tracks, the sound of each with its effects, and how they are mixed. |
+| Sounds, Effects, Parts | What you can put on a track. |
+| Songs, Genres | Songs to open, and styles to write a song in. |
+| Racks, Studios | Modular synthesizers, and [small instruments](studios.md) with a screen of their own. |
+| Pictures, Learn, Scripts, Commands | Moving pictures, lessons, and what you can do by [typing](repl.md). |
+| Manual | This manual. |
 
-In **LIBRARY**, the first column holds the kinds, the second the list, and the third the item with its picture. The field over the list leaves out the items that do not match what you type.
+## The bar
 
-To open something from the library:
+The bar stays at every zoom, and in every room.
 
-1. Click **LIBRARY**.
-2. Click a kind, such as **Songs**.
-3. Click a name in the list.
-   The third column describes it and shows its buttons.
-4. Click the first button of the third column.
-   A song loads, and a studio opens. A double-click on the name does the same.
+Table: The bar, from left to right
 
-## Windows, zoom and going back
+| Control | Function |
+| --- | --- |
+| The name of the song | Opens the menu of the song: [open, keep, rename, export](files.md). |
+| **Everything** and the names after it | Go to the places that you are inside. |
+| **Close** | Leaves the room that fills the window. |
+| **Back to the start** | Puts the play line at the first bar. |
+| **Play** | Starts and stops the song. Space does the same. |
+| **Repeat this part** | Plays the chosen part again and again. |
+| The position | Shows the bar and the beat. |
+| The tempo, such as 104 bpm | Opens the tempo and the swing. |
+| The key, such as D dorian | Opens the key and the scale. |
+| **Undo**, **Redo** | Take back the last change, and make it again. |
+| **Library** | Opens the finder. The key / does the same. On the map, the field **Find** stands in its place. |
+| **Song**, **Map** | Go to the song, or to the map. |
 
-Some controls open a window over the page: the note editor, the chord window, the step composer and others. A row can also fill the page.
+Hold the pointer over a button that has only a picture to read its name.
 
-To work on one row in the whole window:
+## The page of the song
 
-1. Click the zoom button in the head of the row.
-   The row fills the window under a black bar with its name.
-2. If you want the next row, click **NEXT**. The arrow beside it goes to the row before.
-3. Click **EXIT ZOOM**.
+Time runs from left to right. The names of the parts stand at the top, with the chords under them. Then comes a row for each track, with its head at the left. The parts and the heads stay in view when you move over the song.
 
-Escape closes the topmost window. If no window is open, it ends the zoom, then it goes back from a page, and then it ends a loop. When notes are selected in the note editor, the first press only removes the selection.
+A click on the head or on the notes of a track chooses the track. The drawer then shows it. To the right of its notes, a track goes on as a line of cards: how it plays, its sound, its effects and its level. The lines end in the shared effects and the master, where all the tracks meet.
+
+[The page of the song](timeline.md) describes the parts and the rows. [Tracks](tracks.md) describes the heads.
+
+## The drawer
+
+The drawer at the foot of the window holds the controls that you use most. It has one tab open at a time. The tabs at the left belong to the chosen track, and those at the right to the whole song.
+
+Table: The tabs of the drawer
+
+| Tab | Belongs to | What it has |
+| --- | --- | --- |
+| **Sound** | The track | [The instrument](sound.md): its voices, filter and shape. On a track of recordings, its clips. |
+| **Notes** | The track | [The notes](notes.md) that it plays in the chosen part. |
+| **Effects** | The track | [The effects](effects-rack.md) of the track, in order. |
+| **Chords** | The song | [The chords](chords.md) of the chosen part. |
+| **Mix** | The song | [Every level](mixing.md), the shared effects and the master. |
+| **Perform** | The song | [Parts and loops](live.md) to start by hand. |
+| **Video** | The song | [The moving picture](video.md). |
+
+To work in the drawer:
+
+1. Click the head of a track.
+   The drawer shows the name of the track at its left.
+2. Click a tab, such as **Notes**.
+3. Click the arrow at its right end.
+   The drawer folds away. Another click brings it back.
+
+The button with three dots beside the tabs opens [the menu of the track](tracks.md#the-menu-of-a-track).
+
+## Rooms
+
+A room is a screen that fills the window for one kind of work. The bar stays, so the song can play. **Close** in the bar, or Escape, leads back to where you were.
+
+Table: The rooms
+
+| Room | What it is for | How to open it |
+| --- | --- | --- |
+| Export | [Sound, notes and video](exporting.md) as files. | **Export** in the menu of the song |
+| Compose | [A new song](genres.md) from a genre or an idea. | **Write a new song** in the menu of the song |
+| Score | [The notes on staves](score.md). | **More**, then **Score**, in the **Notes** tab |
+| Recording | [A recording](recording.md), at full size. | **Record and edit** on a clip |
+| NEURON | [The voices of a sound](models.md) and what moves them. | **Shape it** in the **Sound** tab |
+| Harmony | [Chords](chords.md) for a whole part. | **All the chords** in the **Chords** tab |
+| Tuning | [Scales and tunings](tunings.md). | **All tunings** in the **Sound** tab |
+| Decks | [Two songs](live.md), one into the other. | **Decks** in the **Perform** tab |
+| Script | [A script](spl.md), and the command line. | A script in the finder |
+
+A lesson, a rack and a studio open in the same way.
+
+## The finder
+
+The finder is a list of everything on the map. Open it with **Library** or the key /, and type a word. [The Library](library.md) describes it.
 
 ## Addresses
 
-The address of the browser follows what you look at. `#/score` is the score, `#/track/2` is track 2 in the whole window, and `#/docs/notes` is a chapter of this manual. You can keep an address as a bookmark, and the browser's back button returns to the page before.
+The address of the browser follows you. You can keep one as a bookmark, or send it to another person. The browser's back button returns to the place before.
 
-An address leads to a place in the Studio, and it does not hold the song. To send a song, use **SONG > Save > As a link (copied)**.
+Table: Some addresses
 
-## Changing the look
+| Address | Place |
+| --- | --- |
+| `#song` | The song. |
+| `#t3.sound` | The sound of track 4. Tracks count from 0 here. |
+| `#room:export/in` | The Export room. |
+| `#sounds.keys` | The keyboard sounds. |
+| `#studio:acid/in` | A studio. |
+| `#manual.notes` | A chapter of this manual. |
 
-The look of the page changes nothing in the song.
-
-Table: The panel of the look
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Colours | **PAPER**, **CHALK**, **SLATE**, **OBSIDIAN** | **PAPER** | Sets the colours. The first three are light, and **OBSIDIAN** is dark. |
-| Lines | **THIN**, **BOLD**, **HEAVY** | **THIN** | Sets the thickness of the lines. |
-| Size of the controls | **COMPACT**, **STANDARD**, **ROOMY** | **STANDARD** | Sets the height of the controls and the space around them. |
-| Effects | **TINTED**, **PLAIN**, **DARK SCREEN** | **TINTED** | Sets how an effect looks: in the colour of its family, with colour in its title only, or with its picture on black. |
-| **MORE** | Button | Closed | Shows the two sliders below. |
-| **SLIDER COLOUR** | 20 to 75% | 36% | Sets how strong the colour of a slider is. |
-| **EFFECT PICTURES** | 38 to 84 pixels | 56 pixels | Sets the height of the pictures in the effects. |
-
-To use a dark page:
-
-1. Click the look button, the third from the right in the top bar.
-   The panel opens.
-2. Click **OBSIDIAN**.
-   The page changes at once.
-3. Click the cross to close the panel.
+An address leads to a place and does not hold the song. To send a song, use [a link that holds it](files.md#sending-a-song-as-a-link).
 
 ## Related topics
 
-- [Making changes](making-changes.md) describes how to move, type, select and undo.
-- [The timeline](timeline.md) describes sections, tempo, meter and the energy curves.
-- [Every control](ref/ref-controls.md) lists the controls of the Studio with their ranges.
-- [Keys](ref/ref-keys.md) lists the keyboard shortcuts.
+- [A first song](first-song.md) uses the bar, the drawer and the finder.
+- [Making changes](making-changes.md) describes knobs, menus and Undo.
+- [Keys](ref/ref-keys.md) lists every shortcut.
+- [Every control](ref/ref-controls.md) lists what is on each screen.

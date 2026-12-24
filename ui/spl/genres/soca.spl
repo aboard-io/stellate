@@ -26,11 +26,11 @@ let genre = {
     sound: "Square bass", player: "BASS", level: 0, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", plays: "chords", level: 0, pan: -12,
+    sound: "Brass section, model", player: "HORNS", plays: "chords", level: 0, pan: -12,
     echo: 15, reverb: 25, grows: none,
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", in_thirds: true, level: 1,
+    sound: "Trumpet, model", player: "TRUMPET", phrases: "vary", in_thirds: true, level: 1,
     pan: 12, chorus: 0, echo: 15, reverb: 30, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },
@@ -41,6 +41,6 @@ let genre = {
     chorus: {simpler: 3, new: 2},
   },
   percussion: {sound: "World kit, sampled", plays: "bells", level: -10},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: 4},
+  counter: {sound: "Brass section, model", plays: "stabs", level: 4},
   style: {glue: 5},
 }

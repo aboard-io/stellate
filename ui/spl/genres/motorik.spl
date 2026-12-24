@@ -16,7 +16,7 @@ let genre = {
     reverb: 21,
   },
   chords: {
-    sound: "Rock organ, sampled", player: "PAD", amp: none, level: 0, pan: 10, reverb: 11,
+    sound: "Tonewheel organ, model", player: "PAD", amp: none, level: 0, pan: 10, reverb: 11,
   },
   lead: {
     sound: "Gliding lead guitar", player: "LEAD GTR", level: 3, pan: 4, reverb: 38,

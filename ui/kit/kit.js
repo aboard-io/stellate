@@ -1,8 +1,7 @@
-// The Studio's shared components, and the keyboard and screen-reader rules they all keep (docs/HIG.md 18).
-// SPL places one with a `kit` field on a node, {t: "div", kit: {name: "picker", ...}}: see p_kit in ui-kit.spl. A script
-// makes one with S88Kit.mount(element, spec). A component is
+// The rooms' shared components, and the keyboard and screen-reader rules they all keep (docs/HIG.md 18).
+// S88Kit.mount(element, spec) makes one: spec is { name: "picker", ... }. A component is
 //   S88Kit.define('name', {mount(el, spec, api), update(el, spec, api)?, drop(el)?})
-// and api.act({do: ...}) runs a Studio action. A component keeps its own state; `update` is told what changed outside.
+// and api.act({do: ...}) runs an action of the page. A component keeps its own state; `update` is told what changed outside.
 (function (root) {
 'use strict';
 const doc = root.document;

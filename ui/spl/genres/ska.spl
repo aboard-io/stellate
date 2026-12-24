@@ -18,18 +18,18 @@ let genre = {
   },
   beat: {style: "reggae"},
   chords: {
-    sound: {"Clean guitar, sampled": 3, "Upright piano, sampled": 2}, player: "GUITAR",
+    sound: {"Electric guitar, model": 3, "Upright piano, model": 2}, player: "GUITAR",
     amp: "clean", pan: -12, echo: 20, reverb: 25, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: {"Brass section, sampled": 3, "Trombone, sampled": 2, "Tenor sax, sampled": 2},
+    sound: {"Brass section, model": 3, "Trombone, model": 2, "Tenor sax, model": 2},
     player: "HORNS", sings: "REGGAE", level: 0, dark: 0, pan: 12, echo: 20, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
   bassline: {style: "walk"},
   comping: {style: "skank"},
   melody: {style: "ska horns"},
-  counter: {sound: "Trombone, sampled", plays: "stabs", level: 2},
-  voice: {sound: "Tenor sax, sampled", plays: "thirds", level: -16},
+  counter: {sound: "Trombone, model", plays: "stabs", level: 2},
+  voice: {sound: "Tenor sax, model", plays: "thirds", level: -16},
   style: {mix: "SKA", glue: 5},
 }

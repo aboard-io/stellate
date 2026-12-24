@@ -29,7 +29,7 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Tubular bells, sampled", player: "BELLS", plays: "line", level: 0, pan: -14,
+    sound: "Tubular bells, model", player: "BELLS", plays: "line", level: 0, pan: -14,
     chorus: 20, echo: 40, reverb: 40, effect: none, grows: {type: "FIR ECHO", low: 4, high: 17},
   },
   lead: {

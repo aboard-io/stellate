@@ -10,7 +10,7 @@ let genre = {
   drums: {plays: false, kit: "World kit, sampled", reverb: 18},
   bass: {sound: "Lute, synth", player: "DRONE STRING", level: -1, reverb: 22},
   chords: {
-    sound: "Harp, sampled", player: "HARP", plays: "line", level: 2, pan: -1, reverb: 37,
+    sound: "Harp, model", player: "HARP", plays: "line", level: 2, pan: -1, reverb: 37,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "ANCIENT", level: -1, pan: 22,

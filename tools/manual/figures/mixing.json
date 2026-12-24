@@ -1,14 +1,56 @@
 {
-  "mixing-final": {
-    "address": "#/row/final", "size": [1280, 1090],
-    "do": ["click:ALL", "wait:500"],
-    "part": [0, 90, 1280, 920], "pad": 0,
-    "marks": ["Output routing & insert FX", "Mute", "css=.m-trlvl-0", "css=.m-trpan-0", "css=.m-trsnd-0-0", "Toggle volume automation lane", "Choose send effect 1", "Waveform + log spectrum", "Toggle Master EQ", "Console summing color", "Glue Compressor", "css=.raw-final-out", "Automate master output volume", "TRIM"]
-  },
-  "mixing-buses": {
-    "address": "#/row/buses",
-    "do": ["click:STUDIO", "wait:900"],
-    "part": [212, 90, 1068, 456], "pad": 0,
-    "marks": [[224, 120], "Route bus output", "css=.m-sub-0-level", "css=.m-subsnd-0-0", "css=.m-subfb-0", "Change effect 1", "Add an effect to this bus"]
-  }
+ "mixing-final": {
+  "address": "#song",
+  "do": [
+   "track:2",
+   "click:Mix",
+   "eval:document.querySelector('.dock .body').scrollLeft=1700",
+   "click:drawer=Bass goes to the whole song",
+   "click:A new group",
+   "wait:400",
+   "eval:document.querySelector('.dock .body').scrollLeft=1700",
+   "wait:400"
+  ],
+  "part": [
+   0,
+   504,
+   1440,
+   396
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    42,
+    770
+   ],
+   [
+    118,
+    618
+   ],
+   [
+    96,
+    742
+   ],
+   [
+    96,
+    838
+   ],
+   [
+    211,
+    620
+   ],
+   [
+    368,
+    662
+   ],
+   [
+    368,
+    803
+   ],
+   [
+    672,
+    570
+   ]
+  ]
+ }
 }

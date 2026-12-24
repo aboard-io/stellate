@@ -27,7 +27,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 16, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "Flute, sampled", player: "FLUTE", phrases: "pairs", in_thirds: false, level: -2,
+    sound: "Flute, model", player: "FLUTE", phrases: "pairs", in_thirds: false, level: -2,
     pan: 8, reverb: 38, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
@@ -36,7 +36,7 @@ let genre = {
     style: "romantic", by: {song: 3, sequence: 2, arpeggio: 1}, notes: [4, 10], held: 84,
     leaps: 38, phrases: {abac: 3, aaba: 1},
   },
-  counter: {sound: "Cello, sampled", plays: "counter", level: -2},
-  voice: {sound: "Flute, sampled", plays: "answers", level: -10},
+  counter: {sound: "Cello, model", plays: "counter", level: -2},
+  voice: {sound: "Flute, model", plays: "answers", level: -10},
   style: {glue: 3},
 }

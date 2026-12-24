@@ -12,7 +12,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = Op[] | Promise<any> | boolean | string | null | undefined | void;
+type CommandResult = Op[] | Promise<any> | { files: string[] } | boolean | string | null | undefined | void;
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {

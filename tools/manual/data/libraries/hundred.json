@@ -1,0 +1,88 @@
+{
+ "about": "A West Coast modular system of the middle of the 1960s, as nine modules, with a plate to touch, a sequencer and a module that makes chance.",
+ "intro": "Each function adds one module to a rack and returns its jacks. `hundred` adds all of them, and `played` joins them in the usual way.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "clock140": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = clock140(r, \"CLOCK\")\nsay keys(m)"
+  },
+  "random165": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = random165(r, \"RANDOM\")\nsay keys(m)"
+  },
+  "oscillators158": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = oscillators158(r, \"OSCILLATORS\")\nsay keys(m)"
+  },
+  "modulation111": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = modulation111(r, \"MODULATION\")\nsay keys(m)"
+  },
+  "envelope180": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = envelope180(r, \"ENVELOPE\")\nsay keys(m)"
+  },
+  "gate110": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = gate110(r, \"GATE\")\nsay keys(m)"
+  },
+  "mixer106": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = mixer106(r, \"MIXER\")\nsay keys(m)"
+  },
+  "sequencer123": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = sequencer123(r, \"SEQUENCER\")\nsay keys(m)"
+  },
+  "touch112": {
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = touch112(r, \"TOUCH\")\nsay keys(m)"
+  },
+  "leave": {
+   "about": "Gives a signal a jack on the panel, as a control voltage.",
+   "params": {
+    "src": "(jack) The output that the signal comes from"
+   },
+   "returns": "(jack) The new jack",
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = module(r, \"WAVE\")\nlet w = node(m, \"wave\", \"LFO\", {}, {}, {})\nleave(m, \"out\", w, \"WAVE\")",
+   "see": [
+    "hundred:turns"
+   ]
+  },
+  "turns": {
+   "about": "Makes a setting of a node a knob of the panel.",
+   "params": {
+    "start": "(number) Where the knob stands at first",
+    "unit": "(string) The unit that the panel shows, such as `\"HZ\"`"
+   },
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet m = module(r, \"WAVE\")\nlet w = node(m, \"wave\", \"LFO\", {}, {}, {})\nsay w",
+   "see": [
+    "hundred:leave"
+   ]
+  },
+  "hundred": {
+   "about": "Adds the nine modules of the system to a rack.",
+   "returns": "(map) The jacks of each module: `clock`, `dice`, `env`, `osc`, `mod`, `gate`, `mix`, `seq` and `touch`",
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet c = hundred(r)\nplayed(r, c)\nplay(r, 300)",
+   "see": [
+    "hundred:played"
+   ]
+  },
+  "played": {
+   "about": "Joins the modules with the cables that most of its patches share. The clock moves the sequencer, and each stage starts the envelope.",
+   "params": {
+    "c": "(map) The modules, as `hundred` returned them"
+   },
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet c = hundred(r)\nplayed(r, c)\nplay(r, 300)",
+   "see": [
+    "hundred:hundred"
+   ]
+  },
+  "study": {
+   "about": "Sets the modules to a study of the old school, in one call.",
+   "params": {
+    "c": "(map) The modules, as `hundred` returned them",
+    "s": "(map) The settings: `tempo`, `base`, `ratio`, `wave`, `mod`, `attack`, `decay`, `random` and `rows`. `rows` has three lists of eight: row A in semitones, and B and C from 0 to 100"
+   },
+   "example": "use \"hundred\"\ntrack.select t=2\nlet r = rack(\"HUNDRED\")\nlet c = hundred(r)\nplayed(r, c)\nstudy(r, c, {tempo: 110, base: 110, ratio: 1.5, wave: 30, mod: 40, attack: 5, decay: 300, random: 10, rows: [[0, 7, 3, 12, 0, 5, 10, 7], [90, 40, 70, 50, 90, 40, 70, 50], [20, 60, 30, 80, 20, 60, 30, 80]]})\nplay(r, 300)",
+   "see": [
+    "hundred:hundred",
+    "hundred:played"
+   ]
+  }
+ }
+}

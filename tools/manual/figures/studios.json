@@ -1,16 +1,76 @@
 {
- "studios-drone": {
-  "address": "#/open/lab/drone",
+ "studios-acid-line": {
+  "address": "#studio:acid-line/in",
   "do": [
-   "wait:2500"
+   "wait:2500",
+   "frame:on",
+   "click:Kick, step 1",
+   "wait:500"
   ],
-  "part": [
-   0,
-   88,
-   1280,
-   812
+  "marks": [
+   [
+    110,
+    72
+   ],
+   [
+    14,
+    158
+   ],
+   [
+    14,
+    215
+   ],
+   [
+    14,
+    262
+   ],
+   [
+    64,
+    312
+   ],
+   [
+    1125,
+    235
+   ],
+   [
+    500,
+    570
+   ],
+   "Keep as my song"
+  ]
+ },
+ "studios-lesson": {
+  "address": "#course:bass/in",
+  "do": [
+   "wait:1500"
   ],
-  "pad": 0,
+  "marks": [
+   [
+    124,
+    82
+   ],
+   [
+    14,
+    142
+   ],
+   "Hear the example",
+   "Hear mine",
+   [
+    345,
+    250
+   ],
+   [
+    388,
+    425
+   ]
+  ]
+ },
+ "studios-drone": {
+  "address": "#lab:drone/in",
+  "do": [
+   "wait:2500",
+   "frame:on"
+  ],
   "marks": [
    "PLAY DRONE",
    "KEEP IN SONG",
@@ -23,41 +83,20 @@
   ]
  },
  "studios-85": {
-  "address": "#/open/lab/stellate-85",
+  "address": "#lab:stellate-85/in",
   "do": [
-   "wait:2000"
+   "wait:2500",
+   "frame:on"
   ],
-  "part": [
-   100,
-   152,
-   1080,
-   532
-  ],
-  "pad": 0,
   "marks": [
+   "PLAY",
+   "SONG",
+   "Place 2, pattern B",
+   "CHIP volume",
+   "Edit FM in place 2, pattern B",
    [
-    205,
-    242
-   ],
-   [
-    540,
-    242
-   ],
-   [
-    1070,
-    325
-   ],
-   [
-    255,
-    378
-   ],
-   [
-    1090,
-    445
-   ],
-   [
-    424,
-    640
+    212,
+    560
    ]
   ]
  }

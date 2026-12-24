@@ -24,14 +24,14 @@ let genre = {
     kit: "Brush kit, sampled", reverb: 25, effect: {type: "warm", amount: 25, mix: 50},
   },
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, effect: none,
+    sound: "Upright bass, model", player: "UPRIGHT", level: 1, effect: none,
   },
   chords: {
-    sound: "Ringing nylon guitar", pan: -15, echo: 15, reverb: 35,
+    sound: "Nylon guitar, model", pan: -15, echo: 15, reverb: 35,
     effect: {type: "chorus", amount: 55, mix: 90}, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: {"Flute, sampled": 2, "Lead singer, sung": 4, "Tenor sax, sampled": 2},
+    sound: {"Flute, model": 2, "Lead singer, sung": 4, "Tenor sax, model": 2},
     phrases: "hold", level: -3, echo: 30, reverb: 45, grows: none,
   },
   bassline: {style: "bossa"},

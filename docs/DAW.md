@@ -1,7 +1,7 @@
 # The DAW page
 
-`ui/daw.html` is the song on one page, for a composer and a remixer. It has the Studio's engine, songs, sounds and
-commands, and none of its screens. The Studio (`ui/index.html`) still has everything; this page has what most songs need.
+This is the song as an ordinary DAW: its rows, the bar over them and the drawer under them. It is the **Song** view of the page
+that opens (`ui/index.html`, [SURFACE.md](SURFACE.md)). `ui/daw.html` is the same rows and drawer alone, without the map, the library or the rooms.
 
 ## What is where
 
@@ -58,24 +58,18 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
   gives all its edits one merge id, which makes it one step.
 - What is launched in Remix goes straight to the engine. It is not an edit and makes no step of undo.
 - The controls are `ui/kit/plain.js` and `ui/kit/plain.css`, in the design system. They know nothing about the song.
-- `ui/kit/synth-icons.js` has an icon for each kind of synth, and one for each family of physical model. The Studio's are made
+- `ui/kit/synth-icons.js` has an icon for each kind of synth, and one for each family of physical model. The library's are made
   from it: `node tools/icons/synths.mjs && node tools/make_icon_svgs.mjs`.
 - **The editor's grid** is `ui/daw-grid.js`. A tab's function returns a list of modules, and `lay` puts them in the panel. It
   gives a module whole columns and a control whole cells: a knob one, a fader one the full height, a slider or a list two. A tab
   sets no widths of its own. To add a module, return one more; its fields are listed above `lay`. The surface's drawers use it too.
 - `ui/daw-settings.js` makes a control for any setting in the song's schema. More uses it, and so does the surface.
-- `ui/daw-parts.js` has the instrument and the channel. The pictures are the Studio's (`ui/kit/model-pictures.js`).
-- `ui/daw-rows.js` has the rows. A row is `{id, h, head, row}`. `ui/song-automation.js` reads a lane, for this page, the Studio
+- `ui/daw-parts.js` has the instrument and the channel. The pictures are `ui/kit/model-pictures.js`.
+- `ui/daw-rows.js` has the rows. A row is `{id, h, head, row}`. `ui/song-automation.js` reads a lane, for the page
   and export. A lane moves the engine's setting as it plays, with no step of undo, and stopping puts back what was set by hand.
-- The video's files load when its row or tab is first opened. Its scenes and actions are the Studio's (`ui/kit/video.js`).
+- The video's files load when its row or tab is first opened. Its scenes and actions are `ui/kit/video.js`.
   It is kept in this browser, one song's at a time, beside the song.
-- The song is kept in this browser under its own key, apart from the Studio's.
 - The test is `node tests/browser/run.mjs daw`.
-
-## Not here yet
-
-Recording audio, the racks and the script editor are only in the Studio. A row of recordings can be
-heard, levelled and mixed here, and not edited.
 
 ## Controls
 

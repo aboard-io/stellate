@@ -18,9 +18,9 @@ let genre = {
     then: [{kick: [{at: 0, hard: true}, 8, 14], rim: [4, 6, 10, 12, 16]}],
     plays: false, kit: "Hand drum kit, sampled", reverb: 13,
   },
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 13},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 13},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", plays: "line", level: 2, dark: 1,
+    sound: "Steel guitar, model", player: "GUITAR", plays: "line", level: 2, dark: 1,
     pan: -21, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
@@ -34,6 +34,6 @@ let genre = {
     rhythms: [[0, 4, 8, 12, 14, 16], [0, 2, 4, 8, 12, 16], [0, 4, 6, 8, 12, 14]],
     range: [-2, 7], leaps: 14, phrases: {abab: 2, abac: 2},
   },
-  counter: {sound: "Mandolin, sampled", plays: "answers"},
+  counter: {sound: "Mandolin, model", plays: "answers"},
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

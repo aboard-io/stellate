@@ -19,13 +19,13 @@ let genre = {
   beat: {style: "latin"},
   bass: {level: 2, effect: {type: "warm", amount: 30, mix: 50}},
   chords: {
-    sound: {"Accordion, sampled": 2, "Grand piano, sampled": 3}, player: "SQUEEZE",
+    sound: {"Accordion, model": 2, "Grand piano, model": 3}, player: "SQUEEZE",
     plays: "line", level: -1, pan: -10, reverb: 20,
     effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: {"Accordion, sampled": 3, "Alto sax, sampled": 3, "Lead singer, sung": 3},
+    sound: {"Accordion, model": 3, "Alto sax, model": 3, "Lead singer, sung": 3},
     player: "TENOR SAX", in_thirds: true, sings: "LATIN", pan: 10, echo: 10, reverb: 30,
     grows: {type: "BBD", low: 8, high: 24},
   },
@@ -33,6 +33,6 @@ let genre = {
   comping: {style: "montuno"},
   melody: {style: "merengue"},
   percussion: {sound: "World kit, sampled", plays: "shaker", level: 8},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: 3},
+  counter: {sound: "Brass section, model", plays: "stabs", level: 3},
   style: {sound: "latin", mix: "LATIN"},
 }

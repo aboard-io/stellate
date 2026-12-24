@@ -17,7 +17,7 @@ let genre = {
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, sampled", player: "UPRIGHT", level: 3, reverb: 28,
+    sound: "Picked bass, model", player: "UPRIGHT", level: 3, reverb: 28,
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {

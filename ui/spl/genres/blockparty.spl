@@ -23,7 +23,7 @@ let genre = {
   beat: {style: "electro"},
   bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 1, reverb: 1},
   chords: {
-    sound: "Clav, sampled", player: "PAD", amp: none, level: 1, pan: -11, reverb: 18,
+    sound: "Clav, model", player: "PAD", amp: none, level: 1, pan: -11, reverb: 18,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {

@@ -20,7 +20,7 @@ let genre = {
     kit: "Hand drum kit, sampled", level: -1, dark: 0, reverb: 20,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Finger bass, model", player: "BASS", effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
     plays: "line", level: 2, dark: 0, pan: -12, echo: 20, reverb: 30, grows: none,
@@ -34,5 +34,5 @@ let genre = {
     chorus: {higher: 2, new: 2},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  rhythm: {sound: "Nylon guitar, sampled", plays: "arpeggio", level: 0},
+  rhythm: {sound: "Nylon guitar, model", plays: "arpeggio", level: 0},
 }

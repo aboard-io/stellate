@@ -19,7 +19,7 @@ let genre = {
   },
   bass: {reverb: 3},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 2, dark: 1,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 2, dark: 1,
     pan: 12, reverb: 14,
   },
   lead: {

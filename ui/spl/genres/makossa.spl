@@ -36,5 +36,5 @@ let genre = {
   bassline: {style: "slap funk"},
   melody: {by: {riff: 3, song: 2}, notes: [6, 10], leaps: 28, repeats: 26},
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -13},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -13},
 }

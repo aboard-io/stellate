@@ -20,8 +20,8 @@ for (const line of report.slice(1)) {
   assert.deepEqual([s.band.style, ...result.buses, result.chains.join(' / '), [...result.lanes].sort().join(', '), String(result.load)],
     [style, a, b, c, chains, destinations, cost], 'Refresh tools/genre-effects.js report for ' + name);
   for (const x of B.genre(name).motion || []) {
-    const t = s.band.members[x.m];
-    for (const tr of s.tracks.filter((tr, i) => i === t || tr.band?.layer?.of === t)) {
+    const own = s.band.members[x.m], t = own >= 0 ? own : s.tracks.findIndex(tr => tr.name === 'PIANO'); assert(t >= 0, name + ' has no track for ' + x.type); // (a part shared between the hands is the piano's)
+    for (const tr of s.tracks.filter((tr, i) => i === (s.tracks[t].playsInto ?? -1) || (i === t && !(tr.playsInto >= 0)) || tr.band?.layer?.of === t)) {
       const idx = tr.inserts.findIndex(ins => ins.type === x.type);
       assert(idx >= 0, name + ' missing ' + x.type);
       const l = moving(tr, 'INSERT ' + (idx + 1) + ' MIX');
@@ -43,7 +43,7 @@ const feedback = moving(dub.tracks[dub.band.members[3]], 'FX A P2');
 assert(feedback && Math.max(...feedback.vals) <= Math.round(1.27 * 80));
 const acid = make('ACID HOUSE');
 assert(moving(acid.tracks[1], 'RESONANCE'));
-assert(moving(acid.tracks[3], 'SEND A'));
+assert(moving(acid.tracks[acid.band.members[3]], 'SEND A'));
 const body = make('ELECTRO BODY'), track = body.tracks[2];
 assert.deepEqual(track.inserts.map(x => x.type), ['VOCODER', 'CRUSHER', 'FILTER']);
 assert(moving(track, 'INSERT 3 P1') && !moving(track, 'INSERT 2 P1'));

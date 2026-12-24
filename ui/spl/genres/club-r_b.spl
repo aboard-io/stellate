@@ -20,10 +20,10 @@ let genre = {
   },
   beat: {style: "electro"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 2, reverb: 3,
+    sound: "Finger bass, model", player: "UPRIGHT", slides: false, level: 2, reverb: 3,
   },
   chords: {
-    sound: "Gospel organ, sampled", player: "PAD", level: -1, pan: 1, reverb: 29,
+    sound: "Tonewheel organ, model", player: "PAD", level: -1, pan: 1, reverb: 29,
   },
   lead: {sings: "SMOOTH", level: -1, pan: 18, reverb: 53},
   bassline: {style: "synth funk"},

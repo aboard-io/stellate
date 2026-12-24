@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-THE HUNDRED modules: the first of the West Coast modulars, from the middle of the 1960s, its panels numbered from 100 up. A.
+A West Coast modular system of the middle of the 1960s, as nine modules, with a plate to touch, a sequencer and a module that makes chance.
 
 ```text
 use "hundred"
@@ -10,12 +10,14 @@ use "hundred"
 
 It brings in [`racks`](lib-racks.md), and their functions work too.
 
+Each function adds one module to a rack and returns its jacks. `hundred` adds all of them, and `played` joins them in the usual way.
+
 Table: Functions of hundred
 
 | Function | What it does |
 | --- | --- |
-| [`leave`](#leave) | A signal leaving the module as a control voltage, its jack NAME. |
-| [`turns`](#turns) | A node's setting as a knob: START in its own numbers; UNIT, LOW and HIGH as the panel shows them. |
+| [`leave`](#leave) | Gives a signal a jack on the panel, as a control voltage. |
+| [`turns`](#turns) | Makes a setting of a node a knob of the panel. |
 | [`clock140`](#clock140) | The 140 timing pulse generator: two pulses a beat at TEMPO, each high for LENGTH of the time to the next. |
 | [`random165`](#random165) | The 165 random voltage source: at each pulse two new voltages, and white noise beside them. |
 | [`oscillators158`](#oscillators158) | The 158 dual sine and sawtooth oscillator. |
@@ -25,9 +27,9 @@ Table: Functions of hundred
 | [`mixer106`](#mixer106) | The 106 mixer: four sounds, each with its LEVEL and its place from left to right, and a MASTER over them all. |
 | [`sequencer123`](#sequencer123) | The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. |
 | [`touch112`](#touch112) | The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. |
-| [`hundred`](#hundred) | THE HUNDRED CABINET, two rows: what makes and shapes a sound over what plays it. |
-| [`played`](#played) | The cords most of its patches share: the clock moves the stages, each stage's pulse fires the envelope, row A is both oscillators' pitch, row B how loud each stage is, and the second oscillator bends the first by row C, as far as the envelope is up. |
-| [`study`](#study) | A study of the old school, all in one word: S has tempo, base, ratio, wave, mod, attack, decay, random (as the panel shows them) and rows, three of eight: A in semitones, B and C from 0 to 100. |
+| [`hundred`](#hundred) | Adds the nine modules of the system to a rack. |
+| [`played`](#played) | Joins the modules with the cables that most of its patches share. |
+| [`study`](#study) | Sets the modules to a study of the old school, in one call. |
 
 ## leave
 
@@ -35,7 +37,7 @@ Table: Functions of hundred
 leave(m, part, src, name)
 ```
 
-A signal leaving the module as a control voltage, its jack NAME.
+Gives a signal a jack on the panel, as a control voltage.
 
 Table: Parameters of leave
 
@@ -43,8 +45,25 @@ Table: Parameters of leave
 | --- | --- | --- |
 | `m` | map | The module that `module` or `unit` returned. |
 | `part` | string | The name of the new node inside the module. |
-| `src` |  |  |
+| `src` | jack | The output that the signal comes from. |
 | `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (jack) The new jack.
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = module(r, "WAVE")
+let w = node(m, "wave", "LFO", {}, {}, {})
+leave(m, "out", w, "WAVE")
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`turns`](lib-hundred.md#turns).
 
 ## turns
 
@@ -52,7 +71,7 @@ Table: Parameters of leave
 turns(id, param, start, unit, low, high)
 ```
 
-A node's setting as a knob: START in its own numbers; UNIT, LOW and HIGH as the panel shows them.
+Makes a setting of a node a knob of the panel.
 
 Table: Parameters of turns
 
@@ -60,10 +79,25 @@ Table: Parameters of turns
 | --- | --- | --- |
 | `id` | string | The id of the node. |
 | `param` | string | The setting of the node, such as "v", "amt" or "hz". |
-| `start` |  |  |
-| `unit` |  |  |
+| `start` | number | Where the knob stands at first. |
+| `unit` | string | The unit that the panel shows, such as `"HZ"`. |
 | `low` | number | The lowest number that the knob shows. |
 | `high` | number | The highest number that the knob shows. |
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = module(r, "WAVE")
+let w = node(m, "wave", "LFO", {}, {}, {})
+say w
+```
+
+```result
+wave.wave
+```
+
+See also: [`leave`](lib-hundred.md#leave).
 
 ## clock140
 
@@ -100,6 +134,18 @@ Table: Knobs of clock140
 | RUN | `run` `b` | 0 to 1 | 1 | OFF, ON |
 | LENGTH | `length` `v` | 0.05 to 0.95 | 0.5 | 5 to 95 % |
 
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = clock140(r, "CLOCK")
+say keys(m)
+```
+
+```result
+["cv", "reset", "pulses", "odd", "even"]
+```
+
 ## random165
 
 ```text
@@ -133,13 +179,25 @@ Table: Knobs of random165
 | DRIFT | `driftby` `amt` | 0 to 0.1 | 0.01 | 0 to 10 % |
 | RANGE | `rangeby` `amt` | 0 to 1 | 0.5 | 0 to 100 % |
 
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = random165(r, "RANDOM")
+say keys(m)
+```
+
+```result
+["pulsein", "noise", "drift", "random"]
+```
+
 ## oscillators158
 
 ```text
 oscillators158(r, name)
 ```
 
-Adds the module HUNDRED 158 OSCI. The 158 dual sine and sawtooth oscillator. Each at its FREQ times the plate that is touched; WAVE turns it from a sine to a sawtooth, and what comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B.
+Adds the module HUNDRED 158 OSCI. The 158 dual sine and sawtooth oscillator. Each is at its FREQ times the plate that is touched. WAVE turns it from a sine to a sawtooth. What comes in at FM bends it, through nothing and backwards. Jacks in: PITCH, WAVE and FM of A and B. Out: OUT A, OUT B. Knobs: FREQ A, WAVE A, FREQ B, WAVE B.
 
 Table: Parameters of oscillators158
 
@@ -171,6 +229,18 @@ Table: Knobs of oscillators158
 | WAVE A | `wavea` `b` | 0 to 1 | 0.23 | 0 to 100 % |
 | FREQ B | `oscb` `hz` | 0.25 to 5.01 | 1.5 | 0.25 to 5.01 x |
 | WAVE B | `waveb` `b` | 0 to 1 | 0 | 0 to 100 % |
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = oscillators158(r, "OSCILLATORS")
+say keys(m)
+```
+
+```result
+["pitcha", "fma", "wavea", "outa", "pitchb", "fmb", "waveb", "outb"]
+```
 
 ## modulation111
 
@@ -207,6 +277,18 @@ Table: Knobs of modulation111
 | DEPTH 1 | `out1` `amt` | 0 to 1 | 1 | 0 to 100 % |
 | DEPTH 2 | `out2` `amt` | 0 to 1 | 1 | 0 to 100 % |
 
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = modulation111(r, "MODULATION")
+say keys(m)
+```
+
+```result
+["in1", "by1", "out1", "in2", "by2", "out2"]
+```
+
 ## envelope180
 
 ```text
@@ -240,6 +322,18 @@ Table: Knobs of envelope180
 | ATTACK | `f` `rise` | 0.001 to 0.24 | 0.008 | 0.001 to 0.24 s |
 | DECAY | `f` `fall` | 0.04 to 0.95 | 0.38 | 0.04 to 0.95 s |
 
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = envelope180(r, "ENVELOPE")
+say keys(m)
+```
+
+```result
+["trig", "out", "inv", "f"]
+```
+
 ## gate110
 
 ```text
@@ -269,6 +363,18 @@ Table: Jacks of gate110
 | `cv2` | CV 2 | In |
 | `level2` | LEVEL 2 | In |
 | `out2` | OUT 2 | Out |
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = gate110(r, "GATE")
+say keys(m)
+```
+
+```result
+["in1", "cv1", "level1", "out1", "in2", "cv2", "level2", "out2"]
+```
 
 ## mixer106
 
@@ -309,13 +415,25 @@ Table: Knobs of mixer106
 | LEVEL 4 | `g4` `amt` | 0 to 1 | 0.8 | 0 to 100 % |
 | PAN 4 | `p4` `pan` | -1 to 1 | 0 | -100 to 100 % |
 
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = mixer106(r, "MIXER")
+say keys(m)
+```
+
+```result
+["in1", "in2", "in3", "in4", "left", "right"]
+```
+
 ## sequencer123
 
 ```text
 sequencer123(r, name)
 ```
 
-Adds the module HUNDRED 123 SEQU. The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, RESET goes back to the first, and the pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8.
+Adds the module HUNDRED 123 SEQU. The 123 sequential voltage source: eight stages, each with a knob in three rows, moved on by a pulse. A in semitones, for a PITCH; B and C from 0 to 1. STAGES is how many it goes round, and RESET goes back to the first. The pulse that moves it goes on out at PULSE OUT, so what it fires starts with the stage. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 8 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C8.
 
 Table: Parameters of sequencer123
 
@@ -346,6 +464,18 @@ Table: Knobs of sequencer123
 | A1 to A8 | `a` `v1` to `a` `v8` | 0 to 2 | 0 | 0 to 24 st |
 | B1 to B8 | `b` `v1` to `b` `v8` | 0 to 1 | 0.5 | 0 to 100 % |
 | C1 to C8 | `c` `v1` to `c` `v8` | 0 to 1 | 0.5 | 0 to 100 % |
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = sequencer123(r, "SEQUENCER")
+say keys(m)
+```
+
+```result
+["pulsein", "reset", "pulse", "seq", "stages", "rowa", "rowb", "rowc"]
+```
 
 ## touch112
 
@@ -378,13 +508,25 @@ Table: Knobs of touch112
 | --- | --- | --- | --- | --- |
 | BASE | `base` `v` | 28 to 72 | 48 | 28 to 72 |
 
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let m = touch112(r, "TOUCH")
+say keys(m)
+```
+
+```result
+["base", "pressure", "pulse", "gate"]
+```
+
 ## hundred
 
 ```text
 hundred(r)
 ```
 
-THE HUNDRED CABINET, two rows: what makes and shapes a sound over what plays it. Unpatched. Returns its modules' jacks.
+Adds the nine modules of the system to a rack.
 
 Table: Parameters of hundred
 
@@ -392,20 +534,60 @@ Table: Parameters of hundred
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
 
+Returns: (map) The jacks of each module: `clock`, `dice`, `env`, `osc`, `mod`, `gate`, `mix`, `seq` and `touch`.
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let c = hundred(r)
+played(r, c)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 6 more changes
+```
+
+See also: [`played`](lib-hundred.md#played).
+
 ## played
 
 ```text
 played(r, c)
 ```
 
-The cords most of its patches share: the clock moves the stages, each stage's pulse fires the envelope, row A is both oscillators' pitch, row B how loud each stage is, and the second oscillator bends the first by row C, as far as the envelope is up.
+Joins the modules with the cables that most of its patches share. The clock moves the sequencer, and each stage starts the envelope.
 
 Table: Parameters of played
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `c` |  |  |
+| `c` | map | The modules, as `hundred` returned them. |
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let c = hundred(r)
+played(r, c)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 6 more changes
+```
+
+See also: [`hundred`](lib-hundred.md#hundred).
 
 ## study
 
@@ -413,12 +595,36 @@ Table: Parameters of played
 study(r, c, s)
 ```
 
-A study of the old school, all in one word: S has tempo, base, ratio, wave, mod, attack, decay, random (as the panel shows them) and rows, three of eight: A in semitones, B and C from 0 to 100.
+Sets the modules to a study of the old school, in one call.
 
 Table: Parameters of study
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `c` |  |  |
-| `s` |  |  |
+| `c` | map | The modules, as `hundred` returned them. |
+| `s` | map | The settings: `tempo`, `base`, `ratio`, `wave`, `mod`, `attack`, `decay`, `random` and `rows`. `rows` has three lists of eight: row A in semitones, and B and C from 0 to 100. |
+
+```spl alone
+use "hundred"
+track.select t=2
+let r = rack("HUNDRED")
+let c = hundred(r)
+played(r, c)
+study(r, c, {tempo: 110, base: 110, ratio: 1.5, wave: 30, mod: 40, attack: 5, decay: 300, random: 10, rows: [[0, 7, 3, 12, 0, 5, 10, 7], [90, 40, 70, 50, 90, 40, 70, 50], [20, 60, 30, 80, 20, 60, 30, 80]]})
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 6 more changes
+```
+
+See also: [`hundred`](lib-hundred.md#hundred), [`played`](lib-hundred.md#played).
+
+## Related topics
+
+- [Modular racks](../racks.md)

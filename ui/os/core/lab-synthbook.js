@@ -1,8 +1,17 @@
 // The Synthbook, as the labs' store has it (lab-store.js): the page it is open at, and the controls of each page by the names its
 // drawing gives them (ui/synthbook-pages.js): cutoff (0 to 1), a switch (0 or 1), field.x and field.y a pad's place, pins.3.4 the pin
 // in row 3, column 4, harm.5 the fifth bar, bd.1 the first step of a row. riff: the page plays its own tune while it is on.
-// Each page's sound is a rack (rack().path), which goes on a track as it was written: the controls belong to the drawing, all but the
-// steps of a drum page, whose first row the page plays. The Model D and the West Distributor are pages with labs of their own.
+//
+// A page's sound is a rack (rackPath) or, for the TR-808, a drum track's kit (kit), and every control of the drawing sets
+// something in it. What, is written beside the page: page.wire says for each control where it goes, 'place lo hi curve', more
+// than one with a ; between. The places:
+//   vcf.cut/b        a module's setting in the rack: its node, and which of the node's numbers
+//   fx0/p1, fx0/mix  the first of the page's own effects (page.fx) on the track: a knob, its mix, its mode, on
+//   kit/KICK.DECAY   a knob of the drum machine (drum-machines.js)
+//   patch/glide, track/level, song/bpm
+// The curves: none is even, log by ratio, sq by the square, int whole numbers. page.fixed: places set the same always; page.more(v): places
+// worked out from several controls at once (a drawn wave, a vector's four corners). page.notes(v): a stepped page's pattern.
+// The track the page is on follows each control as it moves (follow). The Model D and the West Distributor are labs of their own.
 // The player is rack-player.js, the commands ui/os/app/lab-synthbook.js, the page ui/synthbook.js.
 (function (/** @type {any} */ root) {
 'use strict';
@@ -13,11 +22,12 @@ const pageOf = (/** @type {any} */ id) => PAGES.find(p => p.id === id), list = (
 const seen = new Map();
 const controls = (/** @type {string} */ id) => {
   const have = seen.get(id); if (have) return have; const out = new Map(), s = (pageOf(id) || {}).spec || {}, put = (/** @type {string} */ k, /** @type {string} */ name, /** @type {any} */ def, flag = false) => out.set(k, { name: String(name || k).toUpperCase(), def: num(def, 0.5), flag });
-  for (const k of [...list(s.knobs), ...list(s.sliders)]) put(k.id, k.label, k.val);
-  for (const k of list(s.rockers)) put(k.id, k.label, !!k.on, true);
+  for (const k of [...list(s.knobs), ...list(s.sliders)]) put(k.id, k.name || k.label, k.val);
+  for (const k of list(s.rockers)) put(k.id, k.name || k.label, !!k.on, true);
   for (const k of list(s.xys)) { put(k.id + '.x', k.id + ' ACROSS', k.x0); put(k.id + '.y', k.id + ' UP', k.y0); }
-  for (const k of list(s.matrices)) for (let r = 0; r < k.rows; ++r) for (let c = 0; c < k.cols; ++c) put([k.id, r + 1, c + 1].join('.'), k.id + ' ' + (r + 1) + ' TO ' + (c + 1), r < 3 && c === r * 2, true); // (the drawing begins with three pins in)
-  for (const k of list(s.bars)) for (let i = 0; i < (k.count || 16); ++i) put(k.id + '.' + (i + 1), (k.label || k.id) + ' ' + (i + 1), Math.max(0.08, Math.pow(0.84, i) * 0.92));
+  if (s.ribbon) put(s.ribbon.id, 'RIBBON', 0);
+  for (const k of list(s.matrices)) for (let r = 0; r < k.rows; ++r) for (let c = 0; c < k.cols; ++c) put([k.id, r + 1, c + 1].join('.'), (k.rowLabels || [])[r] + ' TO ' + (k.colLabels || [])[c], list(k.def).some((/** @type {number[]} */ q) => q[0] === r + 1 && q[1] === c + 1), true);
+  for (const k of list(s.bars)) for (let i = 0; i < (k.count || 16); ++i) put(k.id + '.' + (i + 1), (k.name || k.label || k.id) + ' ' + (i + 1), k.def[i]);
   for (const k of list(s.steps)) for (let i = 0; i < (k.count || 16); ++i) put(k.id + '.' + (i + 1), (k.label || k.id) + ' ' + (i + 1), !!list(k.def)[i], true);
   seen.set(id, out); return out;
 };
@@ -39,16 +49,91 @@ const acts = {
   /** the open page as it was drawn */
   reset: s => { delete s.sheets[s.page]; Object.assign(s, read(s)); },
 };
-Store.define({ id: 'synthbook', title: 'SYNTHBOOK', fresh: () => read(null), read, setting, keys: (/** @type {any} */ s) => ['riff', ...controls(s.page).keys()], acts, rest: (/** @type {any} */ was, /** @type {any} */ is) => (was.page === is.page ? [] : [['open', { value: is.page }]]) });
+// ---------------------------------------------------------------- what its controls set
+/** where a control at V (0 to 1) puts a place that goes from LO to HI */
+const bend = (/** @type {number} */ v, /** @type {any} */ w) => { const x = w.curve === 'log' ? w.lo * Math.pow(w.hi / w.lo, v) : w.lo + (w.hi - w.lo) * (w.curve === 'sq' ? v * v : v); return w.curve === 'int' ? Math.round(x) : +x.toPrecision(5); };
+/** @type {Map<string, any[]>} */ const wires = new Map();
+/** page P's wires: [{ control, place, lo, hi, curve }] */
+const wiresOf = (/** @type {any} */ p) => { let l = wires.get(p.id); if (!l) wires.set(p.id, l = Object.entries(p.wire || {}).flatMap(([control, text]) => String(text).split(';').map(q => { const m = /^(.+?) (-?[\d.]+) (-?[\d.]+)(?: (\w+))?$/.exec(q.trim()); if (!m) throw new Error(p.id + ': ' + control + ' is wired to ' + q); return { control, place: m[1], lo: +m[2], hi: +m[3], curve: m[4] || '' }; }))); return l; };
+/** all that a page's controls, at V, set: place -> value */
+const places = (/** @type {any} */ p, /** @type {any} */ v) => { const out = new Map(Object.entries(p.fixed || {})); for (const w of wiresOf(p)) out.set(w.place, bend(v[w.control], w)); if (p.more) for (const [k, x] of Object.entries(p.more(v))) out.set(k, +(/** @type {number} */ (x)).toPrecision(5)); return out; };
+const OUTSIDE = /^(fx\d|kit|strip|patch|track|song)\//;
+/** places set in a rack's graph; how many. (What a macro of the rack moves is the drawing's now: the macro lets it go) */
+const dial = (/** @type {any} */ g, /** @type {Map<string, any>} */ at) => {
+  let n = 0;
+  for (const [k, value] of at) if (!OUTSIDE.test(k)) {
+    const i = k.lastIndexOf('/'), id = k.slice(0, i), name = k.slice(i + 1), node = g.nodes.find((/** @type {any} */ x) => x.id === id); if (!node || !root.S88Micro.NODES[node.type].params.some((/** @type {any[]} */ q) => q[0] === name)) throw new Error('The rack has no ' + k);
+    if (g.moves) g.moves = g.moves.filter((/** @type {any} */ m) => m.node !== id || m.param !== name); root.S88Racks.param(g, root.S88Micro.NODES, { id, name, value }); ++n;
+  }
+  return n;
+};
+/** the places outside the rack, as ops on track T of SONG, which has the page's sound */
+const outside = (/** @type {any} */ p, /** @type {Map<string, any>} */ at, /** @type {any} */ song, /** @type {number} */ t) => {
+  const O = root.S88Ops, tr = song.tracks[t], out = /** @type {any[]} */ ([]);
+  for (const [k, v] of at) {
+    if (!OUTSIDE.test(k)) continue; const i = k.indexOf('/'), where = k.slice(0, i), key = k.slice(i + 1);
+    if (where === 'song') out.push(O.set([key], Math.round(v)));
+    else if (where === 'kit') out.push(...root.S88DrumMachines.ops(song, t, key, v).ops);
+    else if (where === 'strip') { // (a pad's own high shelf, 64 flat: over its LEVEL's op, when that is moved too, since both are its strip)
+      const pad = root.S88DrumMachines.of(tr).voices.findIndex((/** @type {any[]} */ x) => x[0] === key.split('.')[0]), path = ['tracks', t, 'kit', pad, 'strip'], was = out.find(o => o.path.join() === path.join());
+      const strip = (was && was.value) || tr.kit[pad].strip || { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: null }, op = O.set(path, { ...strip, eq: { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, highF: 90, ...strip.eq, high: v } });
+      if (was) out[out.indexOf(was)] = op; else out.push(op);
+    }
+    else if (where === 'track' || where === 'patch') out.push(O.set(['tracks', t, ...(where === 'patch' ? ['patch'] : []), key], v));
+    else { const type = p.fx[+where.slice(2)], slot = list(tr.inserts).findIndex((/** @type {any} */ x) => x && x.type === type); if (slot >= 0) out.push(O.set(['tracks', t, 'inserts', slot, ...(/^p\d$/.test(key) ? ['p', +key[1]] : [key])], v)); }
+  }
+  return out;
+};
 // ---------------------------------------------------------------- its sound
-const st = () => Store.state('synthbook'), page = () => pageOf(st().page), nameOf = (/** @type {any} */ p) => p.title.slice(0, 24);
+const st = () => Store.state('synthbook'), page = () => pageOf(st().page), nameOf = (/** @type {any} */ p) => p.title.slice(0, 24), sheet = (/** @type {any} */ s, /** @type {any} */ p) => s.sheets[p.id] || read({ page: p.id }).sheets[p.id];
 const rack = () => { const p = page(); return { path: p.rackPath, name: nameOf(p) }; };
-/** the track a page's rack is on: the open page's (any: whichever page's), or -1 */
-const track = (any = false, song = root.S88 && root.S88.song) => { const R = root.S88Racks, names = any ? PAGES.map(nameOf) : [nameOf(page())]; return song && R ? song.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ t) => { const at = R.rackAt(song, t); return !!at && names.some(n => song.micro[at.design].name === n || new RegExp('^' + n.replace(/[^\w ]/g, '.') + ' \\d+$').test(song.micro[at.design].name)); }) : -1; };
-/** the key a drum page strikes at step k: the 303 goes over its own notes */
-const drum = (/** @type {any} */ p, /** @type {number} */ k) => { const row = list(p.spec.steps)[0]; return row && st().sheets[p.id][row.id + '.' + (k % 16 + 1)] ? (p.id === 'tb303' ? 36 + [0, 0, 12, 3, 0, 7, 10, 0][k % 8] : 48) : null; };
-const round = () => { const p = page(); return !st().riff ? null : p.isDrum ? { ms: 135, note: (/** @type {number} */ k) => drum(p, k) } : list(p.riff).length ? { ms: 420, note: (/** @type {number} */ k) => p.riff[k % p.riff.length] } : null; };
-/** the open page's tune as notes: { notes, len }, a note to a beat, or a drum page's steps */
-const tune = () => { const p = page(), notes = /** @type {any[]} */ ([]); if (p.isDrum) { for (let k = 0; k < 16; ++k) { const n = drum(p, k); if (n != null) notes.push({ s: k, n, l: 1, v: 104 }); } return { notes, len: 16 }; } list(p.riff).forEach((/** @type {number} */ n, /** @type {number} */ i) => notes.push({ s: i * 4, n, l: 4, v: 104 })); return { notes, len: Math.max(16, notes.length * 4) }; };
-root.S88SynthbookLab = { PAGES, rack, track, round, tune, controls };
+/** the page whose sound track T of SONG plays, or null: a kit is known by the name its patch has, a rack by its design's */
+const pageAt = (/** @type {any} */ song, /** @type {number} */ t) => {
+  const tr = song && song.tracks[t], R = root.S88Racks; if (!tr || !R) return null; if (tr.mode === 3) return PAGES.find(p => p.kit && tr.patch && tr.patch.name === nameOf(p) && root.S88DrumMachines.of(tr)) || null;
+  const at = R.rackAt(song, t), name = at ? song.micro[at.design].name : ''; return (name && PAGES.find(p => !p.kit && (name === nameOf(p) || (name.startsWith(nameOf(p).slice(0, 20)) && / \d+$/.test(name) && nameOf(p).startsWith(name.replace(/ \d+$/, '')))))) || null;
+};
+/** the track a page's sound is on: the open page's (any: whichever page's), or -1 */
+const track = (any = false, song = root.S88 && root.S88.song) => (song ? song.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ t) => { const p = pageAt(song, t); return !!p && (any || p.id === st().page); }) : -1);
+/** page P's tune at V as notes: { notes, len }: its steps, or its riff, each of its notes or chords BEAT steps long */
+const tuneOf = (/** @type {any} */ p, /** @type {any} */ v) => {
+  if (p.notes) return { notes: p.notes(v), len: p.len || 16 }; const beat = p.beat || 4, notes = list(p.riff).flatMap((/** @type {any} */ c, /** @type {number} */ i) => [].concat(c).map(n => ({ s: i * beat, n, l: beat * (p.held || 0.9), v: 100 })));
+  return { notes, len: Math.max(16, list(p.riff).length * beat) };
+};
+const tune = () => { const p = page(); return tuneOf(p, sheet(st(), p)); };
+const bpm = () => { const p = page(), w = places(p, sheet(st(), p)).get('song/bpm'); return Math.round(w || p.bpm || 120); };
+/** what the page goes round while it is on: { notes, len, bpm }, or null; drone: the note it holds with its riff off */
+const round = () => { const p = page(); return st().riff && (p.notes || list(p.riff).length) ? { ...tune(), bpm: bpm() } : null; };
+const drone = () => page().drone || null;
+/** ops that put the page's sound, BUILT (rack-player.js), on track T of SONG set as the drawing is */
+const mount = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ built) => {
+  const O = root.S88Ops, M = root.S88, p = page(), at = places(p, sheet(st(), p)), was = pageAt(song, t), tr = song.tracks[t], kept = list(tr.inserts).filter((/** @type {any} */ x) => x && x.type !== 'OFF' && !(was && list(was.fx).includes(x.type)));
+  /** @type {any[]} */ let ops;
+  if (p.kit) { const kit = root.S88L.loadPresets('kits').find((/** @type {any} */ k) => k.name === p.kit); if (!kit) throw new Error('The drum machine could not be read'); ops = [O.set(['tracks', t, 'mode'], 3), O.set(['tracks', t, 'kit'], Store.clone(kit.kit)), O.set(['tracks', t, 'patch'], M.patch({ name: nameOf(p) })), ...(tr.host ? [O.set(['tracks', t, 'host'], null)] : [])]; }
+  else { ops = root.S88Racks.mountOps(song, t, built, { notes: false }); if (!ops.length) return []; ops.push(O.set(['tracks', t, 'mode'], p.mono ? 1 : 0)); } // (one voice where the instrument has one, whatever the track was)
+  ops.push(O.set(['tracks', t, 'inserts'], list(p.fx).map((/** @type {string} */ type) => M.insert({ type })).concat(kept).slice(0, 3)));
+  const next = O.applyAll(song, ops), more = outside(p, new Map([...at].filter(([k]) => k !== 'song/bpm')), next, t), empty = !song.tracks.some((/** @type {any} */ q) => list(q.patterns).some((/** @type {any} */ x) => list(x.notes).length));
+  return ops.concat(more, empty ? [O.set(['bpm'], bpm())] : []); // (a song with nothing in it takes the page's own tempo)
+};
+/** a note as a pattern keeps it */
+const full = (/** @type {any} */ n) => ({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0, ...n });
+const plain = (/** @type {any[]} */ l) => JSON.stringify(l.map(n => [n.s, n.n, n.l, n.v, n.a || 0, n.g || 0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+/** the track that has the page's sound moved with the drawing: ops. Its pattern too, while it is still the page's own
+ * @param {any} was @param {any} is @param {any} [song] */
+const follow = (was, is, song = root.S88 && root.S88.song) => {
+  if (!song || was.page !== is.page) return []; const p = pageOf(is.page), t = song.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ i) => { const q = pageAt(song, i); return !!q && q.id === p.id; }); if (t < 0 || !(p.wire || p.more)) return [];
+  const a = sheet(was, p), b = sheet(is, p), old = places(p, a), at = new Map([...places(p, b)].filter(([k, v]) => old.get(k) !== v)), O = root.S88Ops, ops = outside(p, at, song, t), rk = p.kit ? null : root.S88Racks.rackAt(song, t);
+  if (rk) { const g = Store.clone(song.micro[rk.design].graph); if (dial(g, at)) ops.push(...root.S88Racks.editOps(song, rk, g, { gain: true, quick: true }).ops); }
+  if (p.notes) { const from = plain(p.notes(a)), to = p.notes(b), tr = song.tracks[t]; if (from !== plain(to)) tr.patterns.forEach((/** @type {any} */ q, /** @type {number} */ i) => { if (plain(q.notes) === from) ops.push(O.set(['tracks', t, 'patterns', i, 'notes'], to.map(full))); }); }
+  return ops;
+};
+/** the song that solo() fills, one and the same every time: a new one would have ids of its own, and be a change to the engine */
+/** @type {any} */ let bare = null;
+/** a song of the page alone, for a player with an engine of its own: its track as it stands, its tune the only pattern */
+const solo = (song = root.S88 && root.S88.song) => {
+  const t = track(false, song), r = round(); if (t < 0 || !r) return null; if (!bare) { bare = root.S88Schema.migrate(root.S88.initSong(1)); bare.tracks[0].patterns = [root.S88Edits.newPattern('PAGE', 16)]; }
+  const s = Store.clone(bare), tr = Store.clone(song.tracks[t]);
+  Object.assign(s, { bpm: r.bpm, micro: song.micro, tables: song.tables, fx: song.fx, master: song.master }); s.tracks[0] = Object.assign(tr, { mute: 0, solo: 0, cur: 0, group: s.tracks[0].group, patterns: [{ ...s.tracks[0].patterns[0], len: r.len, notes: r.notes.map(full) }] }); return s;
+};
+Store.define({ id: 'synthbook', title: 'SYNTHBOOK', fresh: () => read(null), read, setting, keys: (/** @type {any} */ s) => ['riff', ...controls(s.page).keys()], acts, follow, rest: (/** @type {any} */ was, /** @type {any} */ is) => (was.page === is.page ? [] : [['open', { value: is.page }]]) });
+root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, solo, mount, follow, controls, wiresOf, places };
 })(typeof window !== 'undefined' ? window : globalThis);

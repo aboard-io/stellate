@@ -1,119 +1,147 @@
 # Songs and files
+
 <!-- guide -->
 
-A song is one piece of work: its tracks, notes, sounds, mix, chords and pictures. The Studio has one song open at a time, and you can save it as a file, as a picture or as a link.
+A song is one piece of work: its tracks, notes, sounds, mix, chords and pictures. One song is open at a time. You can keep copies of it in the browser, save it as a picture of a disk, or send it as a link.
 
 ## Purpose
 
-This chapter describes how to keep a song, how to open it again and how to go back to an earlier state. It also describes how to read a song as text.
+This chapter describes how to keep a song, how to open it again and how to bring in files from other programs. It also describes how to read a song as text.
 
-To make a video or an audio recording of a song, see [Exporting](exporting.md). To open a song that comes with the program, see [The Library](library.md).
+To make a sound file, a MIDI file or a video of a song, see [Exporting](exporting.md). To open a song that comes with the program, see [The Library](library.md).
 
 ## Where the song is kept
 
-The browser keeps the open song as you work. Each change is stored less than a second after you make it, and the song is there when you open the Studio again. The browser keeps this one song and no list of songs.
-
-It is a working copy and not a safe one:
+The browser keeps the open song as you work, and it is there when you open STELLATE again. It is a working copy and not a safe one:
 
 - Opening another song replaces it.
-- Clearing the browser's data for the site removes it.
+- Clearing the browser's data for the site removes it, and removes your copies too.
 - Another browser or another computer does not have it.
 
-Save the song as a file when you want to keep it. To keep several versions, save several files and give each a name.
-
-Table: The ways to save a song
+Table: The ways to keep a song
 
 | Way | What you get | When to use it |
 | --- | --- | --- |
-| **As a file (.json)** | A text file with the whole song. | For every song that you want to keep. |
-| **As a picture** | A PNG picture of a floppy disk with the song in its dots. | To send a song as an image. |
-| **As a link (copied)** | An address that holds the song. | To send a small song in a message. |
+| **Keep a copy** | A copy in this browser, under Songs in the finder. | For versions of a song as you work. |
+| **Save as a disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
+| **Copy a link** | An address that holds the song. | To send a small song in a message. |
 
-> **Warning:** A recording on an audio track is in the file, and not in the picture or the link. One file holds up to 300 MB of recordings. A sample that you imported for an instrument is in none of the three. Keep its sound file, and see [Samples](samples.md).
+> **Warning:** A link does not have the recordings of the song. A disk has them.
 
-## The song menu
+## The menu of the song
 
-The **SONG** menu in the top bar has these commands for files.
+Click the name of the song at the left of the bar to open its menu.
 
-Table: The commands for files
+Table: The menu of the song
 
-| Command | Function |
+| Item | Function |
 | --- | --- |
-| **Open > A song or score from the library** | Opens the songs of [the Library](library.md). |
-| **Open > A file (.json)** | Opens a song file from your computer. |
-| **Open > A saved picture** | Opens a song from a picture. |
-| **Open > The demo song** | Opens RIVER. |
-| **Save > As a file (.json)** | Saves the song in your downloads. |
-| **Save > As a picture** | Opens the picture window. |
-| **Save > As a link (copied)** | Copies an address that holds the song. |
-| **Export: sound, stems, MIDI** | Opens the window for [sound files and MIDI](exporting.md). |
-| **Audio clips: record, edit, warp** | Opens the window for [recordings](recording.md). |
+| **New song** | Opens an empty song with four tracks. |
+| **Write a new song** | Opens the Compose room: see [Genres](genres.md). |
+| **Open** | Opens the finder at the songs, with yours first. |
+| **Open a file** | Opens a file from your computer. |
+| **Keep a copy** | Keeps the song in this browser, under its name. |
+| **Rename** | Changes the name of the song. |
+| **Export** | Opens [the Export room](exporting.md). |
+| **Save as a disk** | Saves the picture that holds the song. |
+| **Copy a link** | Copies the address that holds the song. |
 
-![The picture window: 1 the picture of the song, 2 saves it, 3 opens another one](img/files-picture.png)
+![The menu of the song: 1 the name that opens it, 2 opens a file, 3 keeps a copy, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
 
-## Saving a song as a file
+## Keeping a copy
 
-To save the open song:
+To keep a copy of the open song:
 
-1. Click **SONG** in the top bar.
-   The menu opens.
-2. Choose **Save > As a file (.json)**.
-   The browser saves a file. Its name is the name of the song and ends in `.s88.json`.
+1. Click the name of the song in the bar.
+2. Choose **Rename**, if the name is not the one that you want.
+3. Click the name again, and choose **Keep a copy**.
+   A line at the foot says that the song is kept, under Songs, Yours.
 
-## Opening a song from a file
+To open a copy:
 
-To open a song that you saved:
+1. Choose **Open** in the menu of the song.
+   The finder opens at the songs.
+2. Click **Yours**.
+3. Click the song.
+   The song replaces the open one. Undo brings the other one back.
 
-1. Save the open song if you want to keep it.
-2. Choose **SONG > Open > A file (.json)**.
+## Saving a disk and opening it
+
+To save a song as a disk, choose **Save as a disk** in the menu of the song. The browser saves a picture with the name of the song. The dots on its label are the song.
+
+To open a disk:
+
+1. Choose **Open a file** in the menu of the song.
    The browser asks for a file.
-3. Choose the file.
+2. Choose the picture.
    The song replaces the open one.
 
-Undo in the top bar brings back the song that was open before.
+The dots have spare information, so a picture that a message service has changed a little can still open. A picture that has been made much smaller cannot.
 
-## Saving and opening a picture
+## Dropping a file on the window
 
-To save a song as a picture:
+You can drag a file from the desktop onto the window, in place of **Open a file**.
 
-1. Choose **SONG > Save > As a picture**.
-   A window shows a floppy disk. The dots on its label are the song.
-2. Click **SAVE THE PICTURE**.
-   The browser saves the picture.
+Table: The files that STELLATE opens
 
-To open a song from a picture:
+| File | What happens |
+| --- | --- |
+| A disk, `.png` | Opens the song in it. |
+| A song as text, `.json`, `.s88` or `.spl` | Opens the song. |
+| MIDI, `.mid`, `.midi` | Opens the notes as a new song. |
+| MusicXML, `.musicxml`, `.mxl`, `.xml` | Opens the score as a new song. |
+| Sound, such as `.wav`, `.aif`, `.flac`, `.mp3`, `.m4a`, `.ogg` | Goes into the open song. |
+| A tuning, `.scl` or `.kbm` | Opens [the Tuning room](tunings.md) with it. |
 
-1. Choose **SONG > Open > A saved picture**.
-2. Click **OPEN A PICTURE**.
-   The browser asks for a picture.
-3. Choose the picture.
-   The song replaces the open one.
+To put a sound file in the song:
 
-You can also drop the picture on the Studio. The dots have spare information, so a picture that a message service has changed a little can still open. A picture that has been made much smaller cannot.
+1. Drag the file from the desktop over the song, and do not let go.
+   A mark follows the pointer and says where the sound goes, such as "Bar 46, a new row".
+2. Move to the bar where the sound is to start.
+3. Let go.
+   A track of recordings appears with the sound, and its card is in the drawer.
+
+Table: Where a sound file can go
+
+| You let go over | What the sound becomes |
+| --- | --- |
+| The bars of the song | A recording on a new track, at that bar. |
+| A track of recordings | A recording on that track. |
+| A pad of a drum track, in the drawer | The sample of that pad. |
+| The sound of a track | A sound that the notes of the track play. |
+
+Several files that you drop together follow one another. One Undo takes them all out. [Recording](recording.md) describes what you can do with a recording.
+
+## Opening MIDI and MusicXML
+
+Most programs for music can save MIDI, and most programs for notation can save MusicXML. STELLATE opens both.
+
+To open such a file:
+
+1. Choose **Open a file** in the menu of the song, or drop the file on the window.
+   The notes become a new song, and a card opens.
+2. Read the card.
+   It lists each part with the sound that plays it. Under **Not quite the same** it says what could not be taken over.
+3. Click **Done** to keep the new song.
+   To have the parts in the song that was open before, click the button that starts with **Add to**.
+
+![The card after a MIDI file: 1 what came in, 2 each part with its sound, 3 adds the parts to the song that was open, 4 keeps the new song](img/files-notes-card.png)
+
+Undo brings back the song that was open. A song has 16 tracks at most, so a song that is full takes no parts.
 
 ## Sending a song as a link
 
 To send a song as a link:
 
-1. Choose **SONG > Save > As a link (copied)**.
-   A message says that the link is copied.
+1. Choose **Copy a link** in the menu of the song.
+   A line at the foot says that the link is copied.
 2. Paste the link in a message.
 
-A person who opens the link sees the song in the Studio. The song is in the address itself, and no server keeps it. A long song makes an address of several thousand characters, which some message services cut. Send a file in that case.
+A person who opens the link sees the song in STELLATE. The song is in the address itself, and no server keeps it. Some message services cut a long address, and a very long song gives no link at all. Send a disk in that case.
 
 ## Going back
 
-Undo and Redo are the two arrows in the top bar. The keys are Command-Z and Command-Shift-Z, or Control in place of Command on Windows and Linux. Undo also takes back the opening of a song. The list of steps is empty when the page is loaded again.
-
-## Renaming a song
-
-The name of a song is in its script. To change it:
-
-1. Open [the script of the open song](#/source/songs/this-song).
-   The script starts with the name, the tempo and the key.
-2. Change the text after `name:`. Keep the quotation marks.
-3. Click **APPLY**.
-   The song has the new name. The next file that you save has it too.
+**Undo** and **Redo** are the two arrows in the bar. The keys are Command-Z and Command-Shift-Z, or Control in place of Command on Windows and Linux. Undo also takes back the opening of a song. The list of steps is empty when the page is loaded again.
 
 ## In SPL
 
@@ -162,13 +190,13 @@ say song.tracks[5].patch.name
 
 ## Notes
 
-- A cell of this manual makes its own song. **OPEN IN THE TIMELINE** on a cell puts it in the Studio, where you can save it.
-- There is no project with several songs in it. Use a folder on your computer.
-- The browser also keeps what you typed in a cell of the manual, and your copies of the scripts in [the Library](library.md#reading-and-changing-a-script).
+- A cell of this manual makes a song of its own. **Use as the song** on a cell puts it in place of the open one, and then you can keep it.
+- There is no project with several songs in it.
+- The browser also keeps what you typed in a cell of the manual, your sounds and [your scripts](library.md#reading-and-changing-a-script).
 
 ## Related topics
 
-- [Exporting](exporting.md) for video, scores and other ways out
+- [Exporting](exporting.md) for sound files, video and notes for other programs
 - [The Library](library.md) for songs that come with the program
 - [The song format](song-format.md) for what a file holds
-- [Samples](samples.md) for recordings
+- [Recording](recording.md) for work on a recording

@@ -15,14 +15,14 @@ let genre = {
     rim: [2, 4, 7, 10, 12, 15],
     level: 0,
   },
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT"},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT"},
   chords: {amp: none, level: -3, pan: -4, reverb: 13},
-  lead: {sound: "Flute, sampled", player: "FLUTE", level: -3, pan: 9, reverb: 31},
+  lead: {sound: "Flute, model", player: "FLUTE", level: -3, pan: 9, reverb: 31},
   comping: {style: "tango"},
   melody: {
     style: "danza", notes: [6, 11],
     rhythms: [[0, 1, 3, 4, 6, 8, 10, 12], [0, 2, 3, 5, 6, 8, 9, 11, 12], [2, 3, 4, 6, 8, 10, 12, 14]],
     offbeat: 56, leaps: 42, chromatic: 18,
   },
-  counter: {sound: "Clarinet, sampled", plays: "thirds", level: -3},
+  counter: {sound: "Clarinet, model", plays: "thirds", level: -3},
 }

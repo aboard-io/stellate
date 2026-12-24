@@ -11,7 +11,7 @@ let genre = {
     wear: none,
   },
   drums: {level: 0, echo: 0, reverb: 21},
-  bass: {sound: "Grand piano, sampled", player: "LEFT", reverb: 28, effect: none},
+  bass: {sound: "Grand piano, model", player: "LEFT", reverb: 28, effect: none},
   chords: {
     sound: "Glass harmonica", player: "GLASS", level: 3, dark: 1, pan: 3, chorus: 0, echo: 15,
     reverb: 44, effect: none, moves: none, grows: none,

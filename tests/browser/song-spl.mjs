@@ -1,16 +1,16 @@
-// The Studio's songs are SPL (ui/song-runner.js): every one runs in the page and makes the song it is listed as, the open
-// song is written as SPL, and one edited in SYS plays, is kept over a reload, and can be put back.
+// The songs are SPL (ui/song-runner.js): every one runs in the page and makes the song it is listed as, and the open song is
+// written as SPL that makes it again. (A script written and run in the page: room-script.mjs.)
 import assert from 'node:assert';
 import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {chromium, root, studio} from './site.mjs';
+import {chromium, home, root} from './site.mjs';
+import {whole} from './room.mjs';
 
 const browser = await chromium.launch(), page = await browser.newPage({viewport:{width:1440,height:900}});
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
-const started = () => page.waitForFunction(() => window.S88Songs && window.S88SplHome && window.S88Doc && window.S88.song?.tracks, null, {timeout:60000});
-await page.goto(studio()); await started();
+await page.goto(home()); await whole(page); await page.evaluate(() => S88Rooms.need('kernel.js', 'song-runner.js'));
 
-if (!process.env.ONLY_EDIT) for (const f of readdirSync(join(root,'ui/spl/songs')).filter(f => f.endsWith('.spl'))) {
+for (const f of readdirSync(join(root,'ui/spl/songs')).filter(f => f.endsWith('.spl'))) {
   const id = f.replace('.spl',''), made = JSON.parse(readFileSync(join(root,'ui/songs',id+'.json'),'utf8'));
   const r = await page.evaluate(async id => { const t = performance.now(), r = await S88Songs.run(await S88Songs.original(id)); return {...r, ms:Math.round(performance.now()-t)}; }, id);
   assert(r.ok, f + ', line ' + r.line + ': ' + r.error);
@@ -20,31 +20,10 @@ if (!process.env.ONLY_EDIT) for (const f of readdirSync(join(root,'ui/spl/songs'
   console.log(f.padEnd(24), r.ms + ' ms');
 }
 
-// ---- opened from its address (the old one, too), changed, and heard as changed
-const area = '#wb-code-area', message = '.wb-msg-bar', button = name => page.locator('button', {has:page.locator('.p-lbl', {hasText:new RegExp('^'+name+'$')})});
-await page.goto(studio('#/source/songs/river')); await page.reload(); await started();
-await page.waitForFunction(a => /song\.put value=data/.test(document.querySelector(a)?.value||''), area);
-const text = await page.inputValue(area);
-assert(text.startsWith('# RIVER: 104 BPM'));
-await page.fill(area, text.replace('bpm: 104','bpm: 97'));
-await button('APPLY').click();
-await page.waitForFunction(() => S88.song.bpm === 97 && S88.song.name === 'RIVER');
-await page.fill(area, text.replace('[0, "D2", 3]','[0, "H2", 3]')); await button('APPLY').click();
-await page.waitForFunction(m => /"H2" is not a pitch/.test([...document.querySelectorAll(m)].map(x => x.textContent).join()), message);
-assert.equal(await page.evaluate(() => S88.song.bpm), 97, 'a script that fails changes nothing');
-await page.reload(); await started();
-await page.waitForFunction(a => /bpm: 97/.test(document.querySelector(a)?.value||''), area);
-await button('REVERT').click();
-await page.waitForFunction(a => /bpm: 104/.test(document.querySelector(a)?.value||''), area);
-assert.equal(await page.evaluate(() => S88Songs.edited('river')), false);
-
-// ---- the open song, written now
-await page.goto(studio('#/source/songs/this-song')); await page.reload(); await started();
-await page.waitForFunction(a => /^# RIVER: 97 BPM/.test(document.querySelector(a)?.value||''), area);
-await page.fill(area, (await page.inputValue(area)).replace('name: "RIVER", bpm: 97','name: "MINE", bpm: 140'));
-await button('OPEN SONG').click();
-await page.waitForFunction(() => S88.song.name === 'MINE' && S88.song.bpm === 140);
-assert(!/\/source\//.test(page.url()), 'OPEN SONG goes to the song');
+// ---- the open song, written now, and changed there: one that fails changes nothing (the page's own room for a script is room-script.mjs)
+const kept = await page.evaluate(async () => { const { run } = S88Songs, count = s => s.tracks.flatMap(t => t.patterns).reduce((n, p) => n + p.notes.length, 0), text = S88SongSpl.write(S88.song); return { text, name: S88.song.name, bpm: S88.song.bpm, notes: count(S88.song), again: count((await run(text)).song), same: (await run(text)).song.name, bad: await run(text.replace(/\[0, "[A-G](#?b?\d)/, '[0, "H$1')), fast: (await run(text.replace(/bpm: [\d.]+/, 'bpm: 141'))).song.bpm, after: S88.song.bpm }; });
+assert(kept.text.startsWith('# ' + kept.name)); assert.equal(kept.same, kept.name); assert.equal(kept.again, kept.notes); assert.equal(kept.fast, 141);
+assert(!kept.bad.ok && /is not a pitch/.test(kept.bad.error) && kept.bad.line, JSON.stringify(kept.bad).slice(0, 200)); assert.equal(kept.after, kept.bpm, 'the open song is as it was');
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('songs in SPL: ok');

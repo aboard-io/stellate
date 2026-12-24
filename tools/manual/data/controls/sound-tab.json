@@ -1,0 +1,718 @@
+{
+ "title": "Sound",
+ "about": "This tab shapes the sound of the chosen track. Each box holds the few controls that matter most, and More opens the rest beside them.",
+ "address": "#song",
+ "do": [
+  "track:2",
+  "click:Sound",
+  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "limits"
+ ],
+ "controls": [
+  {
+   "part": "The whole sound",
+   "name": "The instrument's name",
+   "range": "Button",
+   "about": "Opens the face of the instrument.",
+   "on": "/^(Wave cube|Recording|Voice|Two operator|Piano|Model.*)$/",
+   "sometimes": true
+  },
+  {
+   "part": "The whole sound",
+   "name": "Shape it",
+   "range": "Button",
+   "about": "Opens the NEURON room with this sound, where you see its voices and what moves them."
+  },
+  {
+   "part": "The whole sound",
+   "name": "Keep it",
+   "range": "Button",
+   "about": "Keeps the sound in the library as your own."
+  },
+  {
+   "part": "The whole sound",
+   "name": "Tuning",
+   "range": "15 choices",
+   "about": "Sets the tuning of this track. [Tuning tables](ref/ref-tunings.md) lists the choices."
+  },
+  {
+   "part": "The whole sound",
+   "name": "All tunings",
+   "range": "Button",
+   "about": "Opens the Tuning room."
+  },
+  {
+   "part": "A voice",
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the rest of the controls of a box, and Less closes them.",
+   "on": "/^(More|Less) of /"
+  },
+  {
+   "part": "A voice",
+   "name": "Place",
+   "range": "X and Y",
+   "about": "Chooses the place in the set of waves. Drag the point.",
+   "on": "/^Place in /"
+  },
+  {
+   "part": "A voice",
+   "name": "Level",
+   "range": "0 to 100",
+   "about": "Sets the level of this voice, before the filter."
+  },
+  {
+   "part": "A voice",
+   "name": "Fine tune",
+   "range": "-100 to 100 cents",
+   "about": "Tunes this voice a little higher or lower."
+  },
+  {
+   "part": "A voice",
+   "name": "Touch",
+   "range": "0 to 100",
+   "about": "Sets how much louder a hard note is."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Kind",
+   "range": "27 choices",
+   "about": "Changes what makes the sound: a recording, a set of waves, FM, a string, a singer and the rest. [Operators](ref/ref-operators.md) lists them."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Place",
+   "range": "-100 to 100",
+   "about": "Puts this voice to the left or to the right."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Pitch ratio",
+   "range": "20 choices",
+   "about": "Multiplies the pitch of the voice, from a quarter to 16 times."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "One pitch",
+   "range": "ON, OFF",
+   "about": "Plays at one pitch, whatever the key."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Pitch in Hz",
+   "range": "0 to 30000 Hz",
+   "about": "Sets that pitch. The knob is there with One pitch on.",
+   "sometimes": true
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Follow keys",
+   "range": "0 to 100",
+   "about": "Sets how much the pitch of a recording follows the key."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Bend",
+   "range": "-100 to 100",
+   "about": "Bends the shape of the wave."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Pitch bends",
+   "range": "0 to 200 percent",
+   "about": "Sets how far the vibrato and the other movements of the pitch move this voice."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Copies",
+   "range": "1 to 8",
+   "about": "Sets how many copies of the voice sound for each note."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Copies apart",
+   "range": "0 to 100 cents",
+   "about": "Tunes the copies apart."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Chorus",
+   "range": "0 to 8",
+   "about": "Tunes the copies apart by a ratio and not by cents. At 0 it is off."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Sync to",
+   "range": "None, Layer 1 to 4",
+   "about": "Starts the wave again each time that another layer starts."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Ring with",
+   "range": "None, Layer 1 to 4",
+   "about": "Multiplies the voice by another layer."
+  },
+  {
+   "part": "A voice, More: its layer",
+   "name": "Goes to",
+   "range": "The track, Sub 1 to 4",
+   "about": "Sends the voice to the track, or to a group of its own."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "The whole cube moved by",
+   "range": "X, Y and Z",
+   "about": "Moves the place on all three sides at once."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Wave set",
+   "range": "Text",
+   "about": "Names the set of waves. [Wavetables](ref/ref-wavetables.md) lists them."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Live voice",
+   "range": "ON, OFF",
+   "about": "Works the waves out as they play, from the design that made them."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Moved by path",
+   "range": "None, Path 1 to 4",
+   "about": "Lets a drawn path move the place in the waves."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Between waves",
+   "range": "Blended, Stepped",
+   "about": "Mixes one wave into the next, or steps from one to the next."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "X wraps",
+   "range": "ON, OFF",
+   "about": "Joins the two ends of the first side."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Y wraps",
+   "range": "ON, OFF",
+   "about": "Joins the two ends of the second side."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Z wraps",
+   "range": "ON, OFF",
+   "about": "Joins the two ends of the third side."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "On",
+   "range": "ON, OFF",
+   "about": "Moves the place through the waves while a note sounds."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Goes round",
+   "range": "0 to 3",
+   "about": "Sets how that movement repeats. At 0 it runs once."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Mode",
+   "range": "Auto, Env",
+   "about": "Lets the movement follow its stages, or an envelope on one side."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Depth",
+   "range": "-100 to 100",
+   "about": "Sets how far the envelope moves the place."
+  },
+  {
+   "part": "A voice, More: a set of waves",
+   "name": "Axis",
+   "range": "X, Y, Z",
+   "about": "Chooses the side that the envelope moves."
+  },
+  {
+   "part": "Playing",
+   "name": "Glide",
+   "range": "0 to 1000 ms",
+   "about": "Slides from one note to the next, over this time."
+  },
+  {
+   "part": "Playing",
+   "name": "Loose",
+   "range": "0 to 100",
+   "about": "Strays from the grid by this much."
+  },
+  {
+   "part": "Playing",
+   "name": "In time",
+   "range": "1/8, 1/16, 1/32, 1/8 t, 1/16 t",
+   "about": "Sets the length of a step of the track."
+  },
+  {
+   "part": "Playing",
+   "name": "Groove",
+   "range": "-100 to 100",
+   "about": "Plays the track late, or early under 0."
+  },
+  {
+   "part": "Playing",
+   "name": "Shuffle",
+   "range": "0 to 100",
+   "about": "Plays every second sixteenth of this track late, on top of the swing of the song."
+  },
+  {
+   "part": "Playing",
+   "name": "Clock",
+   "range": "Reset, Free",
+   "about": "Starts the pattern again with each part, or lets it run on."
+  },
+  {
+   "part": "Playing",
+   "name": "Follows chords",
+   "range": "Off, Degree, Semitone, Chord tones",
+   "about": "Sets how the notes follow the chords of the song."
+  },
+  {
+   "part": "Playing",
+   "name": "Glides",
+   "range": "Always, When joined, Slides only",
+   "about": "Chooses the notes that glide."
+  },
+  {
+   "part": "Playing",
+   "name": "Charge kept",
+   "range": "0 or 1",
+   "about": "Keeps what still sounds in the voice when a new note starts."
+  },
+  {
+   "part": "Playing",
+   "name": "Which key wins",
+   "range": "Last key, Lowest key, Highest key",
+   "about": "Chooses the note that a track with one voice plays when you hold several."
+  },
+  {
+   "part": "Playing",
+   "name": "Starts again",
+   "range": "0 or 1",
+   "about": "Starts the envelopes again when you play a key and still hold another."
+  },
+  {
+   "part": "Playing",
+   "name": "Voices",
+   "range": "0 to 32",
+   "about": "Sets how many notes sound at once. At 0 the engine decides."
+  },
+  {
+   "part": "Playing",
+   "name": "Cuts off",
+   "range": "0 to 16",
+   "about": "Puts the sound in a group. Sounds with the same number cut each other off."
+  },
+  {
+   "part": "Playing",
+   "name": "Player",
+   "range": "0 to 100",
+   "about": "Shapes a phrase as a person who plays the instrument does."
+  },
+  {
+   "part": "Playing",
+   "name": "Contact",
+   "range": "0 to 100",
+   "about": "Sets the noise of the hands on the instrument."
+  },
+  {
+   "part": "Playing",
+   "name": "Body",
+   "range": "0 to 100",
+   "about": "Sets how much the body of a modelled instrument sounds."
+  },
+  {
+   "part": "Playing",
+   "name": "Open strings",
+   "range": "0 to 100",
+   "about": "Sets how much the open strings ring with the notes."
+  },
+  {
+   "part": "Playing",
+   "name": "Hammer",
+   "range": "0 to 100",
+   "about": "Sets the noise of the hammers."
+  },
+  {
+   "part": "Playing",
+   "name": "Joined as",
+   "range": "12 choices",
+   "about": "Chooses how the voices feed each other. [Algorithms](ref/ref-algorithms.md) shows them."
+  },
+  {
+   "part": "Playing",
+   "name": "Accent",
+   "range": "0 to 100",
+   "about": "Sets what an accented note adds."
+  },
+  {
+   "part": "Playing",
+   "name": "Rate",
+   "range": "10 to 400 percent",
+   "about": "Sets the speed of a speaking voice."
+  },
+  {
+   "part": "Playing",
+   "name": "Size",
+   "range": "10 to 400 percent",
+   "about": "Sets the size of the speaker, from a child to a giant."
+  },
+  {
+   "part": "Playing",
+   "name": "Vibrato",
+   "range": "0 to 100",
+   "about": "Sets the vibrato of a speaking voice."
+  },
+  {
+   "part": "Playing",
+   "name": "MIDI in",
+   "range": "0 to 16",
+   "about": "Sets the MIDI channel that plays the track. 0 is every channel."
+  },
+  {
+   "part": "Playing",
+   "name": "MIDI port",
+   "range": "0 to 4",
+   "about": "Chooses the port that the notes go out on. 0 is off."
+  },
+  {
+   "part": "Playing",
+   "name": "MIDI out",
+   "range": "1 to 16",
+   "about": "Sets the channel that the notes go out on."
+  },
+  {
+   "part": "Playing",
+   "name": "Plays here",
+   "range": "ON, OFF",
+   "about": "Plays the track here too, as well as on the MIDI instrument."
+  },
+  {
+   "part": "Filter",
+   "name": "Bright",
+   "range": "0 to 127",
+   "about": "Opens and closes the filter. At 127 you hear all of the top."
+  },
+  {
+   "part": "Filter",
+   "name": "Edge",
+   "range": "0 to 127",
+   "about": "Adds a peak where the filter cuts."
+  },
+  {
+   "part": "Filter",
+   "name": "Sweep",
+   "range": "-127 to 127",
+   "about": "Sets how far the sweep shape moves Bright as each note starts."
+  },
+  {
+   "part": "Filter",
+   "name": "Follow",
+   "range": "0 to 100",
+   "about": "Opens the filter more for high notes."
+  },
+  {
+   "part": "Filter",
+   "name": "Filter",
+   "range": "41 choices",
+   "about": "Chooses the type of the filter. [Filters](ref/ref-filters.md) lists them."
+  },
+  {
+   "part": "Filter",
+   "name": "Filter shape",
+   "range": "0 to 127",
+   "about": "Turns the extra control of the type. What it does depends on the type."
+  },
+  {
+   "part": "Filter",
+   "name": "Attack",
+   "range": "0 ms to 60 s",
+   "about": "Sets the time to the top of the sweep shape."
+  },
+  {
+   "part": "Filter",
+   "name": "Decay",
+   "range": "0 ms to 60 s",
+   "about": "Sets the time from the top to the held level."
+  },
+  {
+   "part": "Filter",
+   "name": "Hold",
+   "range": "0 to 100",
+   "about": "Sets the level while you hold the note."
+  },
+  {
+   "part": "Filter",
+   "name": "Release",
+   "range": "0 ms to 60 s",
+   "about": "Sets the time from the end of the note to silence."
+  },
+  {
+   "part": "Filter",
+   "name": "Held point",
+   "range": "-1 to 15",
+   "about": "Chooses the point where a held note waits, in a shape drawn in points. At -1 there is none."
+  },
+  {
+   "part": "Filter",
+   "name": "Loop from",
+   "range": "-1 to 15",
+   "about": "Chooses the first point of the loop."
+  },
+  {
+   "part": "Filter",
+   "name": "Loop to",
+   "range": "-1 to 15",
+   "about": "Chooses the last point of the loop."
+  },
+  {
+   "part": "Filter",
+   "name": "Goes round",
+   "range": "None, Repeat, Alternate, Hold",
+   "about": "Sets how the loop runs."
+  },
+  {
+   "part": "Filter",
+   "name": "Flipped",
+   "range": "ON, OFF",
+   "about": "Turns the shape upside down."
+  },
+  {
+   "part": "Shape",
+   "name": "Attack",
+   "range": "0 ms to 5 s",
+   "about": "Sets the time to full loudness."
+  },
+  {
+   "part": "Shape",
+   "name": "Decay",
+   "range": "0 ms to 8 s",
+   "about": "Sets the time from full loudness to the held level."
+  },
+  {
+   "part": "Shape",
+   "name": "Hold",
+   "range": "0 to 100 percent",
+   "about": "Sets the loudness while you hold the note."
+  },
+  {
+   "part": "Shape",
+   "name": "Release",
+   "range": "0 ms to 8 s",
+   "about": "Sets the time that the note takes to end after the key."
+  },
+  {
+   "part": "Shape",
+   "name": "Length",
+   "range": "0 to 100",
+   "about": "Makes the whole shape shorter or longer. At 50 it is as it was made."
+  },
+  {
+   "part": "Colour",
+   "name": "Drive",
+   "range": "0 to 127",
+   "about": "Pushes the sound harder into the filter."
+  },
+  {
+   "part": "Colour",
+   "name": "Grit",
+   "range": "0 to 127",
+   "about": "Adds a rough edge."
+  },
+  {
+   "part": "Colour",
+   "name": "Age",
+   "range": "0 to 127",
+   "about": "Adds the drift and the wear of an old machine."
+  },
+  {
+   "part": "Colour",
+   "name": "Width",
+   "range": "0 to 100",
+   "about": "Sets how far apart the notes stand, from left to right."
+  },
+  {
+   "part": "Colour",
+   "name": "Bits",
+   "range": "8 to 16",
+   "about": "Sets the word length of the voice, as an old converter has it."
+  },
+  {
+   "part": "Colour",
+   "name": "Rate",
+   "range": "Full, 32K, 22K, 11K",
+   "about": "Sets the sample rate of the voice."
+  },
+  {
+   "part": "Colour",
+   "name": "Word",
+   "range": "Linear, Compand",
+   "about": "Chooses how the word is coded."
+  },
+  {
+   "part": "Colour",
+   "name": "Crush",
+   "range": "0 to 100",
+   "about": "Lowers the sample rate further."
+  },
+  {
+   "part": "Colour",
+   "name": "Drift",
+   "range": "0 to 100",
+   "about": "Lets the voices drift apart in pitch."
+  },
+  {
+   "part": "Level",
+   "name": "Level",
+   "range": "0 to 100",
+   "about": "Sets how loud the track is in the mix. It is the same slider as on the head of the track."
+  },
+  {
+   "part": "Level",
+   "name": "Echo",
+   "range": "0 to 100",
+   "about": "Sends some of the track to the first shared effect."
+  },
+  {
+   "part": "Level",
+   "name": "Ensemble",
+   "range": "0 to 100",
+   "about": "Sends some of the track to the second shared effect."
+  },
+  {
+   "part": "Level",
+   "name": "Hall",
+   "range": "0 to 100",
+   "about": "Sends some of the track to the third shared effect."
+  },
+  {
+   "part": "Level",
+   "name": "Place",
+   "range": "100 left to 100 right",
+   "about": "Puts the track to the left or to the right."
+  },
+  {
+   "part": "Level",
+   "name": "Width",
+   "range": "0 to 200 percent",
+   "about": "Makes the track narrow or wide. At 100 it is as it was made."
+  },
+  {
+   "part": "Level",
+   "name": "Spread",
+   "range": "Centre, Alternate, Random, By key",
+   "about": "Chooses where each note stands."
+  },
+  {
+   "part": "Level",
+   "name": "Trim",
+   "range": "-24 to 24 dB",
+   "about": "Levels the sound with others, before its effects."
+  },
+  {
+   "part": "Envelope",
+   "name": "Which envelope",
+   "range": "One for each voice",
+   "about": "Chooses the envelope that you draw.",
+   "sometimes": true
+  },
+  {
+   "part": "Envelope",
+   "name": "The drawing",
+   "range": "Points",
+   "about": "Shows the envelope. Drag a point. The left and right arrows choose one, and with Shift they change its time.",
+   "on": "/^Envelope\\. /"
+  },
+  {
+   "part": "Envelope",
+   "name": "Attack, decay, hold",
+   "range": "ON, OFF",
+   "about": "Keeps the shape to four stages."
+  },
+  {
+   "part": "Envelope",
+   "name": "Pluck",
+   "range": "Button",
+   "about": "Puts in a ready shape. Swell, Long tail, Pulse, Bounce and Stairs are others.",
+   "on": "/^(pluck|swell|long tail|pulse|bounce|stairs)$/"
+  },
+  {
+   "part": "Envelope",
+   "name": "Draw it in points",
+   "range": "Button",
+   "about": "Changes the four stages into points that you can add to."
+  },
+  {
+   "part": "What moves what",
+   "name": "Add",
+   "range": "Button",
+   "about": "Lets one thing move another: a wave, an envelope or the touch of a key can move most knobs."
+  },
+  {
+   "part": "What moves what",
+   "name": "What moves it",
+   "range": "29 choices",
+   "about": "Chooses what makes the movement.",
+   "sometimes": true
+  },
+  {
+   "part": "What moves what",
+   "name": "How far",
+   "range": "-100 to 100",
+   "about": "Sets how far it moves the knob.",
+   "on": "/^How far, /",
+   "sometimes": true
+  },
+  {
+   "part": "What moves what",
+   "name": "Only as much as",
+   "range": "30 choices",
+   "about": "Lets a second thing turn that movement up and down.",
+   "on": "/^Only as much as/",
+   "sometimes": true
+  },
+  {
+   "part": "What moves what",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the link out.",
+   "on": "/^Remove .* to /",
+   "sometimes": true
+  },
+  {
+   "part": "What moves what",
+   "name": "The knob that moves",
+   "range": "Button",
+   "about": "Goes to that knob.",
+   "on": "Pitch",
+   "sometimes": true
+  },
+  {
+   "part": "What moves what",
+   "name": "Tick by tick",
+   "range": "Button",
+   "about": "Puts in a table that changes the sound many times a second: a chord, a pulse, a falling drum.",
+   "on": "/^(major chord|minor chord|pulse sweep|noise snare|falling tom|buzz bass|wave bass|late vibrato)$/"
+  },
+  {
+   "part": "Which keys play it",
+   "name": "Add",
+   "range": "Button",
+   "about": "Plays the sound from a range of keys. Drag its ends to set the range."
+  }
+ ]
+}

@@ -21,49 +21,40 @@ Table: Problems, and where to read about them
 
 ## No sound
 
-Look first at the two meters beside **OUT** while the song plays. When they move, STELLATE makes sound and the fault is after it. When they do not move, the fault is in the song or in the browser.
+Look first at the song while it plays. A red line moves over it, and the bar counts. When the line does not move, click **Play**.
 
-Table: No sound, with the meters moving
+Table: No sound, while the song plays
 
 | Cause | Remedy |
 | --- | --- |
 | The computer is turned down, or plays through another device. | Set the volume and the output in the system's sound settings. |
 | The browser has silenced the tab. | Open the menu of the tab and let it sound again. |
 | An iPhone is on silent. | Turn the silent switch to ring. |
-
-Table: No sound, with the meters still
-
-| Cause | Remedy |
-| --- | --- |
-| The browser waits for a click. | Click in the page, then click **PLAY**. |
-| **OUT** is at 0. | Double-click it to set its default. |
+| The browser waits for a click. | Click in the page, then click **Play**. |
+| The song is turned down. | Raise **Song level** in the tab **Mix**. |
 | A track is on solo. | Click each **S** that is in colour. |
 | The track is silenced. | Click its **M**. |
-| The section has no pattern for the track. | Click its empty place to write one. |
-| The playhead is after the last section. | Click the first button of the top bar. |
+| The track has no notes in this part. | Click **Add notes here** in the tab **Notes**. |
+| The song has ended. | Click **Back to the start** in the bar. |
 
 To find the cause when the table does not help:
 
-1. Save the open song as a file.
-2. Reload the page.
-3. Click **PLAY**.
-4. If there is still no sound, choose **SONG > Open > The demo song**.
-5. Click **PLAY**.
-   If the demo song sounds, the fault is in your song. If it does not, try another browser.
+1. Choose **Keep a copy** in the menu of the song.
+2. Load the page again.
+3. Click **Play**.
+4. If there is still no sound, open River from **Demo songs** in the finder.
+5. Click **Play**.
+   If River sounds, the fault is in your song. If it does not, try another browser.
 
 ## Sound that breaks up
 
-The sound breaks up when the processor cannot finish its work in time. The processor panel shows how near the limit it is.
+The sound breaks up when the processor cannot finish its work in time.
 
 To find what takes the time:
 
-1. Click the processor button in the top bar.
-   The panel opens. **Breaks in the sound** counts the times that the sound was late.
-2. Click **COUNT AGAIN** in the panel.
-   The count starts at 0.
-3. Play the part of the song that breaks up.
-4. Look at the list **Which track asks the most**.
-   The track at the top uses the most.
+1. Play the part of the song that breaks up, with **Repeat this part** on.
+2. Click **M** on one track after another.
+   When the sound is whole again, the last track that you silenced asks the most.
 
 Table: Sound that breaks up
 
@@ -71,47 +62,48 @@ Table: Sound that breaks up
 | --- | --- |
 | Other programs or pages use the processor. | Close them. |
 | One track needs much of it, such as a sung voice or a model of an instrument. | Choose another sound for the track, or play fewer notes at once. |
-| Many insert effects are on. | Turn off the ones that you do not hear. |
+| Many effects are on. | Turn off the ones that you do not hear. |
 | A laptop saves its battery. | Connect it to power. |
 | Wireless headphones play with gaps. | Use a cable, or the speakers. |
 | The picture takes the time. | Leave the full-screen picture with Escape. |
 
-If notes are cut short in a full passage and the count stays at 0, the song has more notes at once than the engine is set to play. The panel shows the number beside **Voices**. Click a higher number under **The most at once**. [Limits](limits.md) gives the other numbers.
+If notes are cut short in a full passage and nothing clicks, the song has more notes at once than the engine is set to play. [Memory and the budget](memory.md#choosing-how-many-notes-sound-at-once) says what to do.
 
 ## A song that is missing
 
-The Studio keeps one open song, in one browser, at one address.
+One song is open, in one browser, at one address.
 
 Table: A song that is missing
 
 | Cause | Remedy |
 | --- | --- |
-| Another song was opened over it. | Press Command-Z (Control-Z on Windows and Linux) before you reload the page. |
+| Another song was opened over it. | Press Command-Z (Control-Z on Windows and Linux) before you load the page again. |
+| You kept a copy. | Look in the finder, under **Songs** and **Yours**. |
 | The page is open in another browser, another profile or a private window. | Open the browser that you used before. |
 | The address is different, or the installed app is open and not the browser. | Open the same address, or the browser page. |
-| The site data of the browser was cleared. | Open a file or a picture that you saved. |
+| The site data of the browser was cleared. | Open a disk that you saved. |
 | The page was open in two tabs. | Keep one tab. The tab that changed the song last is the one that is kept. |
 
 To move a song out of a browser where you found it:
 
-1. Choose **SONG > Save > As a file (.json)**.
+1. Choose **Save as a disk** in the menu of the song.
 2. Go to the browser where you want the song.
-3. Choose **SONG > Open > A file (.json)**.
+3. Choose **Open a file** in the menu of the song.
    The browser asks for the file.
-4. Choose the file.
+4. Choose the picture of the disk.
 
 ## A file that does not open
 
-Table: Messages about files, pictures and links
+Table: Problems with files, disks and links
 
-| Message | Cause | Remedy |
+| What you see | Cause | Remedy |
 | --- | --- | --- |
-| "Not saved" and a reason | A recording of the song is missing, or the recordings are larger than 300 MB. | [Export the sound](exporting.md), or remove a recording and save again. |
-| None. The open song stays. | The file is not a song of STELLATE, or it is damaged. | Choose a file whose name ends in `.s88.json`. |
-| "Floppy decode failed", "Floppy import error" | The picture holds no song, or it was made smaller or compressed. | Use the original picture. |
-| "Floppy export failed" | The song could not be put in a picture. | Save the song as a file. |
-| "Share URL failed" | The link could not be made. | Save the song as a file and send the file. |
-| "Invalid shared song URL", "Could not decode shared URL" | The link is not complete. | Copy the whole link again. |
+| "Stellate" and "read" with the name of the file | The file is damaged, or it is of another kind. | Open it in the program that made it, and save it again as MIDI or MusicXML. |
+| "is too big to be notes" and a name | The file has more than 30 MB. | Check that it is a score and not a sound. |
+| **Not quite the same** on the card | The file has something that STELLATE does not have. | Read the list. The notes are there. |
+| A disk that does not open | The picture was made smaller or compressed. | Use the original picture. |
+| "This song is too long for a link. Save it as a disk" | An address cannot hold the song. | Send a disk. |
+| A link that opens another song | The link is not complete. | Copy the whole link again. |
 
 ## Samples that do not load
 
@@ -148,12 +140,12 @@ song.speed value=120
 Line 1: NO COMMAND song.speed
 ```
 
-Table: Messages of scripts and of the console
+Table: Messages of scripts and of the command line
 
 | Message | Cause | Remedy |
 | --- | --- | --- |
-| "Line N: NO COMMAND" and a name | The command does not exist, or this place does not have it. | Look for it in [the index of SPL](ref/index-spl.md). The console has [a smaller set](ref/ref-repl.md). |
-| "Unknown command", with "Did you mean" | A word of the console is spelt wrong. | Type the word that the message gives. |
+| "Line N: NO COMMAND" and a name | The command does not exist, or this place does not have it. | Look for it in [the index of SPL](ref/index-spl.md). The command line has [a smaller set](ref/ref-repl.md). |
+| "Unknown command", with "Did you mean" | A word of the command line is spelt wrong. | Type the word that the message gives. |
 | "No notes parsed from" and your text | The text after `=` has a word that is no note. | Write notes as `c4 e g`, with `~` for a rest. |
 | "The machine that runs this script did not start" | The browser was too busy or a file was missing. | Reload the page, then run the script again. |
 | "The engine would not take this song" | The script made a song that is not valid. | Take out the last change and run the script again. |
@@ -170,32 +162,42 @@ To find the error in a long script:
 
 ## MIDI that is not seen
 
-The Studio does not play from a MIDI keyboard. The piano keyboard at the foot of the window plays notes without MIDI. The keyboard button of the top bar shows it.
+A MIDI keyboard plays the chosen track when it is turned on in the tab **Perform**.
 
-[MIDI](midi.md) describes what STELLATE does with MIDI.
+To play from a MIDI keyboard:
+
+1. Connect the keyboard to the computer.
+2. Click the head of the track that it is to play.
+3. Click the tab **Perform**.
+4. Turn on **MIDI keyboard**.
+   The browser asks whether the page can use MIDI.
+5. Allow it.
+
+Some browsers have no MIDI. **Play from the keys** in the same tab plays the track from the letters of the computer's keyboard. [MIDI](midi.md) describes the rest.
 
 ## Storage that is full
 
-The browser gives each address a limited amount of storage. When it is full, a change can fail to be kept, and most changes give no message.
+The browser gives each address a limited amount of storage. When it is full, a change can fail to be kept.
 
 Table: Storage that is full
 
 | Sign | Remedy |
 | --- | --- |
+| A line that ends in "be kept:" and a reason | Free some storage, then keep the song again. |
 | "Could not save the genre. Check browser storage." | Free some storage, then save the genre again. |
-| A change is gone after the page is reloaded. | Save the song as a file after each session, and free some storage. |
+| A change is gone after the page is loaded again. | Save the song as a disk after each session, and free some storage. |
 
 To free storage and keep your work:
 
-1. Save the open song as a file.
-2. Save your other work as files, such as genres and scripts that you changed.
+1. Save the open song as a disk.
+2. Open each of your copies, and save it as a disk too.
 3. Free some space on the disk of the computer.
-4. Reload the page.
+4. Load the page again.
 5. If changes still do not stay, clear the site data of STELLATE in the settings of the browser.
-   The Studio opens with the demo song.
-6. Open your song from its file.
+   STELLATE opens with River.
+6. Open your songs from their disks.
 
-> **Warning:** Clearing the site data removes the open song, your own genres and your changes to the examples of this manual. Do steps 1 and 2 first.
+> **Warning:** Clearing the site data removes the open song, your copies, your own sounds and genres, and your changes to the examples of this manual. Do steps 1 and 2 first.
 
 ## A page that does not start
 
@@ -203,22 +205,20 @@ Table: Messages at the start
 
 | Message | Cause | Remedy |
 | --- | --- | --- |
-| "Starting Stellate 88…" stays | The network is slow, or a file did not arrive. | Wait a minute, then reload the page. |
-| "Could not load" and a file | The network broke off. | Reload the page. |
-| "Could not start Stellate 88" and a reason | The browser is too old, or it has blocked a part of the page. | Update the browser, or turn off its extensions for this address. |
-| "Update ready. Reload to use it." | A new version has arrived. | Reload the page. The song is kept. |
+| "Loading the instruments…" stays | The network is slow, or a file did not arrive. | Wait a minute, then load the page again. |
+| "The page did not load" and a reason | The network broke off, the browser is too old, or it has blocked a part of the page. | Load the page again. If that does not help, update the browser, or turn off its extensions for this address. |
+| "A newer Stellate is ready. Reload to use it" | A new version has arrived. | Load the page again. The song is kept. |
 
 ## A control that does nothing
 
 Table: Limits that stop a control
 
-| Message | Cause | Remedy |
+| Sign | Cause | Remedy |
 | --- | --- | --- |
-| "A song has 16 tracks at most" | The song has as many tracks as it can hold. | Remove one that you do not need. |
-| "Max 3 insert FX per track" | The track has as many effects as it can hold. | Remove an effect, or use [a bus](mixing.md). |
-| "Every insert is taken. Remove one first" | The track has no free place for an effect. | Remove an effect, or use [a bus](mixing.md). |
-| "Engine not ready" | The sound engine still starts. | Wait some seconds and try again. |
-| None. A key types a letter. | A field has the keyboard. | Click outside the field. |
+| **Add a sound** adds nothing. | The song has as many tracks as it can hold. | Remove one that you do not need. |
+| "Every insert is taken. Remove one first" | The track has no free place for an effect. | Remove an effect, or use [a group](mixing.md). |
+| A button is pale. | The thing cannot be done now. | Hold the pointer over it to read why. |
+| A key types a letter. | A field has the keyboard. | Click outside the field. |
 
 ## Related topics
 

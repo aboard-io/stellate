@@ -14,7 +14,7 @@ let genre = {
     rubato: 20, pauses: 15, slows: none, echoes: 15,
   },
   drums: {reverb: 12},
-  bass: {sound: "Cello, sampled", player: "CELLO", reverb: 24},
+  bass: {sound: "Cello, model", player: "CELLO", reverb: 24},
   chords: {
     sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 0, pan: -11,
     reverb: 28, grows: none,
@@ -28,7 +28,7 @@ let genre = {
   melody: {
     style: "aria", by: {song: 3, sequence: 3}, notes: [5, 12], phrases: {abac: 2, aaab: 1},
   },
-  counter: {sound: "Violin, sampled", plays: "answers"},
-  voice: {sound: "Oboe, sampled", plays: "answers"},
+  counter: {sound: "Violin, model", plays: "answers"},
+  voice: {sound: "Oboe, model", plays: "answers"},
   style: {sound: "opera", mix: "OPERA", glue: 2},
 }

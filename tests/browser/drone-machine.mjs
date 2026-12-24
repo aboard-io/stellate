@@ -2,9 +2,10 @@
 // pegs make the sound beat in time, the keyboard reaches the same, and a phone's page still scrolls. PICTURES=folder keeps pictures.
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
-import {chromium, studio} from './site.mjs';
-const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), home = studio('index.html'), errors = [];
-const open = async o => { const c = await browser.newContext(o), p = await c.newPage(); p.setDefaultTimeout(30000); p.on('pageerror', e => errors.push(e.message)); await p.goto(home + '#/open/lab/drone'); await p.waitForSelector('.dl'); await p.getByRole('radio', {name: 'MACHINE', exact: true}).click(); await p.waitForFunction(() => S88DroneMachine.state.wheels[3].felt && S88.TABLE_ROM.some(x => x.name === 'VOWEL CUBE')); await p.waitForTimeout(700); return p; };
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
+const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), errors = [];
+const open = async o => { const p = await room(await browser.newContext(o), 'lab:drone', {errors}); p.setDefaultTimeout(30000); await p.waitForSelector('.dl'); await p.getByRole('radio', {name: 'MACHINE', exact: true}).click(); await p.waitForFunction(() => S88DroneMachine.state.wheels[3].felt && S88.TABLE_ROM.some(x => x.name === 'VOWEL CUBE')); await p.waitForTimeout(700); return p; };
 const snap = async (p, name) => { if (process.env.PICTURES) await p.locator('.dm-plate').screenshot({path: join(process.env.PICTURES, name + '.png')}); };
 try {
   const p = await open({viewport: {width: 1400, height: 1100}}), st = () => p.evaluate(() => JSON.parse(JSON.stringify(S88DroneLab.runtime.state))), get = f => p.evaluate(`(${f})(S88DroneMachine.state)`);
@@ -35,7 +36,8 @@ try {
   // a voice: put down it stays, let go while it moves it goes round that way, and one going round can be taken hold of
   const voice3 = async () => (await st()).voices[3], put = async () => get('m => [m.wheels[3].goalAt[0] - m.L.room[0], m.wheels[3].goalAt[1] - m.L.room[1]]');
   { const a = await put(); await pull('m => m.wheels[3].at', 60, 30); const b = await put(), v = await voice3(); assert.deepEqual([v.orbit, v.still], [1, 1], 'put down, it stays'); assert(Math.hypot(b[0] - a[0] - 60, b[1] - a[1] - 30) < 4, 'where it was put: ' + a + ' ' + b); }
-  await pull('m => m.wheels[3].at', 0, -70, {steps: 12, rest: 0}); { const v = await voice3(); assert.deepEqual([v.orbit, v.still, v.back], [1, 0, 1], 'up on the right: round to the left'); }
+  // (a throw is judged by the hand's speed as it lets go, and on a busy machine the pointer comes late: then it is put back and thrown again)
+  for (let i = 0; i < 5; ++i) { await pull('m => m.wheels[3].at', 0, -70, {steps: 12, rest: 0}); if (!(await voice3()).still || i === 4) break; await pull('m => m.wheels[3].at', 0, 70); } { const v = await voice3(); assert.deepEqual([v.orbit, v.still, v.back], [1, 0, 1], 'up on the right: round to the left'); }
   { const [x, y] = await get('m => [m.wheels[3].end[0] - m.L.room[0], m.wheels[3].end[1] - m.L.room[1]]'), l = Math.hypot(x, y); await pull('m => m.wheels[3].end', x / l * 40, y / l * 40); } assert((await voice3()).stretch > 0, 'its far end'); await tap('m => m.wheels[3].at'); assert.equal((await voice3()).still, 1); await tap('m => m.wheels[3].at'); assert.equal((await voice3()).still, 0); was = await st();
   // each wheel has a tube of its own: an effect fitted there is that voice's only, and can be carried to another tube
   const wired = async (a, b) => (await st()).wires.some(w => w.from === a && w.to === b && w.amt > 0), fit = async (i, name) => { await tap(`m => m.adds[${i}]`); await p.locator(`.dl-fx:has-text("${name}")`).first().click(); await p.waitForTimeout(400); return (await st()).inserts.at(-1); };

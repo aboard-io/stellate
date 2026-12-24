@@ -255,7 +255,7 @@ turn("REPEATS", again_.value)
 
 `lag(signal, amount)` does the same for a signal that changes at every sample. It starts from 0. `slideKnob(KNOB)` moves a knob evenly across each block, for use with `automation step`.
 
-Read [Echo](#/source/effects/echo), [Tape](#/source/effects/tape), [Flanger](#/source/effects/flanger) and [Plucked string](#/source/effects/plucked-string) for larger effects made of lines.
+Read [Echo](#spl:effects/echo/in), [Tape](#spl:effects/tape/in), [Flanger](#spl:effects/flanger/in) and [Plucked string](#spl:effects/plucked-string/in) for larger effects made of lines.
 
 ## Filters
 
@@ -306,7 +306,7 @@ end
 design.use
 ```
 
-The forms with `When`, such as `lowpassWhen(gate, signal, hz, q)`, hold the filter still while the gate is 0. Read [Wah](#/source/effects/wah), [Formant](#/source/effects/formant) and [ZDF ladder](#/source/effects/zdf-ladder).
+The forms with `When`, such as `lowpassWhen(gate, signal, hz, q)`, hold the filter still while the gate is 0. Read [Wah](#spl:effects/wah/in), [Formant](#spl:effects/formant/in) and [ZDF ladder](#spl:effects/zdf-ladder/in).
 
 ## Phases and the beat
 
@@ -345,7 +345,7 @@ end
 design.use
 ```
 
-Read [Tremolo](#/source/effects/tremolo), [Trance gate](#/source/effects/trance-gate) and [Autopan](#/source/effects/autopan).
+Read [Tremolo](#spl:effects/tremolo/in), [Trance gate](#spl:effects/trance-gate/in) and [Autopan](#spl:effects/autopan/in).
 
 ## Levels
 
@@ -394,7 +394,7 @@ end
 design.use
 ```
 
-Read [Compressor](#/source/effects/compressor), [Noise gate](#/source/effects/noise-gate), [De-esser](#/source/effects/de-esser) and [Look comp](#/source/effects/look-comp).
+Read [Compressor](#spl:effects/compressor/in), [Noise gate](#spl:effects/noise-gate/in), [De-esser](#spl:effects/de-esser/in) and [Look comp](#spl:effects/look-comp/in).
 
 ## Functions and copies
 
@@ -456,7 +456,7 @@ end
 design.use
 ```
 
-Listen for the three pitches that ring after each drum. Read [Eight strings](#/source/effects/eight-strings).
+Listen for the three pitches that ring after each drum. Read [Eight strings](#spl:effects/eight-strings/in).
 
 - A copy counts towards the limits. Three calls of a function with one line use three of the 8 lines, and their lengths add up.
 - A `state` starts at a fixed number, and a `line` has a fixed length.
@@ -558,7 +558,7 @@ end
 design.use
 ```
 
-Take out the line `oversample 4` and its `end`, and run the cell again. Listen for added tones that are not in tune with the bass.
+Take out the line `oversample 4` and its `end`, and press the button under the cell again. Listen for added tones that are not in tune with the bass.
 
 ### The rules of a faster block
 
@@ -725,7 +725,7 @@ end
 Line 4: What leaves this block comes back into it, a sample or more later. Put that loop inside the block, or read the delay with blockTap.
 ```
 
-`softClip(gain, bias, rate)` and `waveFold(gain, bias, rate)` have their own oversampling. Each stands on a line of its own before the first `let`, works on both sides, and takes a rate of 1, 2, 4 or 8. Read [Fuzz 2X](#/source/effects/fuzz-2x) and [Folder 2X](#/source/effects/folder-2x).
+`softClip(gain, bias, rate)` and `waveFold(gain, bias, rate)` have their own oversampling. Each stands on a line of its own before the first `let`, works on both sides, and takes a rate of 1, 2, 4 or 8. Read [Fuzz 2X](#spl:effects/fuzz-2x/in) and [Folder 2X](#spl:effects/folder-2x/in).
 
 ## Grains
 
@@ -787,7 +787,7 @@ Listen for the chords an octave higher, in pieces that do not keep to the beat. 
 - The delay is never shorter than 1 ms, because `start` includes the time that a raised grain catches up.
 - A grain is a use of the ordinary functions, so it has no errors and no limits of its own. Two more grains cost about as much again.
 
-The insert [GRANULAR](ref/ref-inserts.md#granular) makes grains without a script. Read [Chopper](#/source/effects/chopper) for slices that keep to the beat.
+The insert [GRANULAR](ref/ref-inserts.md#granular) makes grains without a block. Read [Chopper](#spl:effects/chopper/in) for slices that keep to the beat.
 
 ## Bands
 
@@ -813,7 +813,7 @@ design.use
 
 Listen for the odd bands on one side and the even bands on the other.
 
-Each function returns a new set of bands. A vocoder uses `keyBands` to divide Input B, `bandLevels` to measure the bands of the track, and `multiplyBands` to put one on the other. Four sets can be in use at once. Read `left` and `right` in other statements only after `mixBands`. Read [Chaos vocoder](#/source/effects/chaos-vocoder) and [Band shuffle](#/source/effects/band-shuffle).
+Each function returns a new set of bands. A vocoder uses `keyBands` to divide Input B, `bandLevels` to measure the bands of the track, and `multiplyBands` to put one on the other. Four sets can be in use at once. Read `left` and `right` in other statements only after `mixBands`. Read [Chaos vocoder](#spl:effects/chaos-vocoder/in) and [Band shuffle](#spl:effects/band-shuffle/in).
 
 ## Notes and a second input
 
@@ -853,11 +853,11 @@ end
 design.use
 ```
 
-Read [Second string](#/source/effects/string), [Key swell](#/source/effects/key-swell) and [Duck](#/source/effects/duck).
+Read [Second string](#spl:effects/string/in), [Key swell](#spl:effects/key-swell/in) and [Duck](#spl:effects/duck/in).
 
 ## The front of the effect
 
-These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The card of the effect in the [Sound & Mix](effects-rack.md#the-inserts-of-a-track) view shows the picture, and the knobs by their names from 0 to 100.
+These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The song keeps them with the effect. The box of the effect in the tab [**Effects**](effects-rack.md#the-inserts-of-a-track) has a knob for each `knob` line, in the same order, from 0 to 100.
 
 Table: The lines that describe the front
 
@@ -926,7 +926,7 @@ track.select t=2
 design.use
 ```
 
-Read [the tremolo patch](#/source/effects/patch-tremolo).
+Read [the tremolo patch](#spl:effects/patch-tremolo/in).
 
 ## Functions of an effect
 
@@ -1131,7 +1131,7 @@ Line 3: REPEAT IN AN EFFECT: A NUMBER, 0 TO 64 (IT IS WRITTEN OUT)
 ## Related topics
 
 - [Insert effects](ref/ref-inserts.md): the effects that STELLATE has, with their controls.
-- [Mixing](mixing.md): inserts, sends and the order of the signal.
+- [Mixing](mixing.md): sends, groups and the order of the signal.
 - [Words in an effect block](ref/words-effect.md): every word and its arguments.
 - [Panels and controls](panels.md): the other places where a script makes controls.
 - [Writing a library](libraries.md): how to share an effect.

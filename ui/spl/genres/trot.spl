@@ -17,7 +17,7 @@ let genre = {
   },
   bass: {level: 1, reverb: 2},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE", level: 0, dark: 1, pan: -1, reverb: 16,
+    sound: "Accordion, model", player: "SQUEEZE", level: 0, dark: 1, pan: -1, reverb: 16,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {

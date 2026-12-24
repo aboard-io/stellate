@@ -19,12 +19,12 @@ let genre = {
   },
   beat: {style: "dub"},
   chords: {
-    sound: {"Drawbar and pipe organ": 3, "Clean guitar, sampled": 3}, player: "ORGAN",
+    sound: {"Tonewheel organ, model": 3, "Electric guitar, model": 3}, player: "ORGAN",
     amp: none, level: 0, dark: 0, pan: -14, echo: 60, reverb: 40,
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
   },
   lead: {
-    sound: "Melodica, sampled", phrases: "long", level: -1, pan: 14, echo: 100, reverb: 70,
+    sound: "Melodica, model", phrases: "long", level: -1, pan: 14, echo: 100, reverb: 70,
   },
   bassline: {style: "dub"},
   comping: {style: "dub chords"},

@@ -19,7 +19,7 @@ let genre = {
     kit: "Room kit, sampled", dark: 1, reverb: 12,
   },
   beat: {style: "drummer"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 14},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 14},
   chords: {
     sound: "String section, sampled", player: "STRINGS", level: -2, pan: -4, reverb: 25,
   },
@@ -31,6 +31,6 @@ let genre = {
   comping: {style: "film strings"},
   melody: {style: "enka"},
   texture: {sound: "String section, sampled", plays: "held", level: -21},
-  counter: {sound: "Shakuhachi, sampled", plays: "answers", level: -5},
+  counter: {sound: "Shakuhachi, model", plays: "answers", level: -5},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

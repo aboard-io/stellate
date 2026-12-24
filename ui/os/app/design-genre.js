@@ -166,6 +166,8 @@ const edit = (f, key) => { const g = draft(); if (!g) return; const u = D().gund
   if (g.progs || g.tunes || g.beats || (g.sections || []).some(q => q.prog != null || q.tunes != null || q.beat != null)) settle(g, was);
   D().gdirty = 1; };
 const has = () => !!draft();
+/** a dial of the players (ui/genre-dials.js), by its name @returns {any} */
+const dialOf = (/** @type {unknown} */ name) => (/** @type {any} */ (window).S88GenreDials?.DIALS || {})[String(name)] || null;
 
 // the genres to open: yours, then the factory's in the band's order, those the search finds
 A.designGenreList = () => {
@@ -799,6 +801,11 @@ C.defs('design', [
   { id: 'design.genre.curve', args: { value: 'int' }, label: 'ENERGY', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first', tip: 'Energy across the song',
     get: () => { const g = draft(); return g ? Math.max(0, CURVES.indexOf(String(g.curve || 'AUTO'))) : 0; }, opts: () => CURVES.map(l => ({ label: l })),
     gen: (c, r) => has() ? { value: rnd(r, CURVES.length) } : null, run: (c, a) => edit(g => { const v = CURVES[clamp(a.value | 0, 0, CURVES.length - 1)]; if (v === 'AUTO') delete g.curve; else g.curve = v; }) },
+  { id: 'design.genre.dial', args: { name: 'str', value: 'int' }, label: 'HOW IT IS PLAYED', noIcon: 'a number', when: (c, a) => has() && !!dialOf(a.name), whyNot: () => has() ? 'No such dial' : 'Open a genre first',
+    tip: (c, a) => (dialOf(a.name) || { about: 'A habit of the players, from 0 to 100: trills, stops, a walking bass' }).about,
+    get: (c, a) => { const g = /** @type {any} */ (draft()), d = dialOf(a.name); return g && d ? (g.dials || {})[d.name] ?? d.rest : 0; },
+    gen: (c, r) => { const l = Object.keys(/** @type {any} */ (window).S88GenreDials?.DIALS || {}); return has() && l.length ? { name: l[rnd(r, l.length)], value: rnd(r, 101) } : null; },
+    run: (c, a) => edit(g => { const G = /** @type {any} */ (g), d = dialOf(a.name), v = clamp(a.value | 0, 0, 100); G.dials = Object.assign({}, G.dials); if (v === d.rest) delete G.dials[d.name]; else G.dials[d.name] = v; }, 'dial ' + a.name) },
   { id: 'design.genre.lift', args: { value: 'int' }, label: 'KEY CHANGE', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first', tip: 'Key change at the peak',
     get: () => { const g = draft(), l = g ? g.lift | 0 : 0; return l < 0 ? 1 : l > 0 ? l + 1 : 0; }, opts: () => LIFTS.map(l => ({ label: l })),
     gen: (c, r) => has() ? { value: rnd(r, LIFTS.length) } : null, run: (c, a) => edit(g => { const v = clamp(a.value | 0, 0, LIFTS.length - 1); if (!v) delete g.lift; else g.lift = v === 1 ? -1 : v - 1; }) },

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {chromium,studio} from './site.mjs';
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:930}}),errors=[];
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
+const b=await chromium.launch(),errors=[],p=await room(b,'lab:radiophonic',{errors,viewport:{width:1280,height:930}});
 p.setDefaultTimeout(10000);
-p.on('pageerror',e=>errors.push(e.message));
 const press=name=>p.locator('.ws').getByText(name,{exact:true}).click();
 async function print(){
   const [file]=await Promise.all([p.waitForEvent('download'),press('Print WAV')]);
@@ -16,9 +16,8 @@ async function keep(name){
   await press('Keep notes');
   await p.waitForFunction(name=>window.S88.song.tracks.some(t=>t.patterns.some(p=>p.name===name&&p.notes.length)),name);
 }
-const open=id=>p.evaluate(id=>location.hash='#/open/lab/'+id,id);
+const open=id=>p.enter('lab:'+id);
 try {
-  await p.goto(studio('#/open/lab/radiophonic'));
   await press('Play mix');await press('Stop');await p.locator('.ws').getByText('Reverse').first().click();await print();
   await open('chord-harp');const box=await p.locator('.ws-strings').boundingBox();
   await p.mouse.move(box.x+3,box.y+15);await p.mouse.down();await p.mouse.move(box.x+box.width-3,box.y+15,{steps:8});await p.mouse.up();

@@ -15,11 +15,11 @@ let genre = {
   drums: {level: -1, dark: 1, reverb: 0},
   bass: {player: "UPRIGHT BASS", level: 0, reverb: 20},
   chords: {
-    sound: {"Mandolin, sampled": 4, "Steel guitar, sampled": 3}, player: "STEEL GUITAR",
+    sound: {"Mandolin, model": 4, "Steel guitar, model": 3}, player: "STEEL GUITAR",
     plays: "chords", level: 2, dark: 1, pan: -14, reverb: 25, grows: none,
   },
   lead: {
-    sound: {"Banjo, sampled": 4, "Fiddle, sampled": 4, "Mandolin, sampled": 2}, player: "BANJO",
+    sound: {"Banjo, model": 4, "Violin, model": 4, "Mandolin, model": 2}, player: "BANJO",
     level: 1, dark: 2, pan: 14, echo: 0, reverb: 25, moves: none,
     grows: {type: "TAPE", low: 4, high: 12},
   },
@@ -29,8 +29,8 @@ let genre = {
     style: "reel", by: {song: 2, line: 2, arpeggio: 1}, solo: {line: 2, arpeggio: 2}, rests: 10,
     leaps: 40, chromatic: 10,
   },
-  rhythm: {sound: "Mandolin, sampled", plays: "skank", level: -21},
-  counter: {sound: "Banjo, sampled", plays: "running", level: -7},
+  rhythm: {sound: "Mandolin, model", plays: "skank", level: -21},
+  counter: {sound: "Banjo, model", plays: "running", level: -7},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: 1},
   style: {glue: 2},
 }

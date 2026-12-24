@@ -22,11 +22,11 @@ let genre = {
   },
   bass: {reverb: 0},
   chords: {
-    sound: {"Baritone sax, sampled": 2, "Brass section, sampled": 3}, player: "HORNS", pan: 2,
+    sound: {"Baritone sax, model": 2, "Brass section, model": 3}, player: "HORNS", pan: 2,
     reverb: 10,
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", level: 0, pan: 17, reverb: 28,
+    sound: "Trumpet, model", player: "TRUMPET", level: 0, pan: 17, reverb: 28,
   },
   bassline: {style: "tumbao"},
   comping: {style: "montuno"},
@@ -35,6 +35,6 @@ let genre = {
     shape: {level: 2, wave: 2},
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -10},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: -5},
-  voice: {sound: "Alto sax, sampled", plays: "answers", level: -11},
+  counter: {sound: "Brass section, model", plays: "stabs", level: -5},
+  voice: {sound: "Alto sax, model", plays: "answers", level: -11},
 }

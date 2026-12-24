@@ -10,7 +10,7 @@ You make a loop of one bar with a kick, a clap, a hat and an acid bass, and two 
 
 ## Before you start
 
-- Run the cells in order. **RUN** plays the song as well.
+- Press the button under each cell in order. A cell that makes a sound has **Hear**, and the others have **Run**.
 - Know that a bar has 16 steps, and that a beat is four of them.
 
 ## Make the beat
@@ -54,7 +54,8 @@ for on in gates.value as s
 end
 ```
 
-Listen for the slide on step 5, where the pitch glides from the note before. The two accents, on steps 1 and 11, are louder and brighter. Switch a gate on beside another one and give the second note a slide. A slide needs a note on the step before it.
+Listen for the slide on step 5, where the pitch glides from the note before. The two accents, on steps 1 and 11, are louder and brighter.
+To write another line, switch a gate on beside another one, and give the second note a slide. A slide needs a note on the step before it.
 
 ## Move the filter
 
@@ -73,10 +74,10 @@ patch.value key="cut" value=cutoff.value
 patch.value key="res" value=ring.value
 ```
 
-Turn "Cutoff" slowly from low to high over four bars. The bass gets brighter and comes forward in the mix. Turn "Resonance" down to hear the filter without its whistle.
+Turn **Cutoff** slowly from low to high over four bars. The bass gets brighter and comes forward in the mix. Turn **Resonance** down to hear the filter without its whistle.
 
 ## Where to go next
 
-- [The lesson on the acid line](#/open/course/bass/9): write a bass with accents and slides, and have it checked.
+- [The lessons on bass lines](#course:bass/in): lesson 9 is the acid line. Write a bass with accents and slides, and have it checked.
 - [An acid line](acid.md): a longer line, with a lane for the filter and a second voice.
 - [Filters](filters.md): what cutoff and resonance do.

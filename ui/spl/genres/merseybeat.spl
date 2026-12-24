@@ -23,11 +23,11 @@ let genre = {
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Finger bass, sampled", level: 2, reverb: 3,
+    sound: "Finger bass, model", level: 2, reverb: 3,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", level: 3, pan: -16, chorus: 30, echo: 10,
+    sound: "Electric guitar, model", amp: "clean", level: 3, pan: -16, chorus: 30, echo: 10,
     reverb: 32, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
@@ -41,7 +41,7 @@ let genre = {
     phrases: "aaba",
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: -2},
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -12},
+  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -12},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: -10},
   style: {sound: "rock", mix: "ROCK"},
 }

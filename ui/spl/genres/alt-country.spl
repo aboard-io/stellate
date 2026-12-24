@@ -17,9 +17,9 @@ let genre = {
     then: none,
     dark: 1, reverb: 20, effect: none,
   },
-  bass: {sound: "Upright bass, sampled", level: 1, reverb: 1, effect: none},
+  bass: {sound: "Upright bass, model", level: 1, reverb: 1, effect: none},
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: 9,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: 9,
     chorus: 0, reverb: 7, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {

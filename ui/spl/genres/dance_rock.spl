@@ -20,7 +20,7 @@ let genre = {
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "ACID", slides: true,
+    sound: "Finger bass, model", player: "ACID", slides: true,
     effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {

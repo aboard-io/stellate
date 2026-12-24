@@ -14,7 +14,7 @@ let genre = {
   bass: {player: "UPRIGHT", reverb: 20},
   chords: {level: -1, pan: -10, reverb: 29, grows: none},
   lead: {
-    sound: "Flute, sampled", player: "FLUTE", phrases: "long", level: -3, pan: 16, echo: 10,
+    sound: "Flute, model", player: "FLUTE", phrases: "long", level: -3, pan: 16, echo: 10,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
   comping: {style: "arpeggiator"},

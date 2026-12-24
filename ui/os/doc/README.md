@@ -26,6 +26,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,
     `moveSection`, `addSub` ...
   - `keyRemap`: a hook the desk's logic fills, for a key's remap when tracks move.
+- **`S88Recordings`**: the sound files the program comes with (`ui/recordings`), each with its id, who made it and its licence.
 - **`S88SubTypes`**: the types of SUB (NOTES, LINKS, LIFE), one entry each. Its header says how to add one.
   - `ids`, `get(id)`, `of(sub)`, `fields(builders)` (for the schema). `S88Edits.setSubType` changes a SUB's type.
 - **`S88SubLife`**: a LIFE SUB: its rows and columns, its pictures as notes (`notesOf`), its settings kept to their ranges.
@@ -36,6 +37,9 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `write(song, {about})`: the script that makes it, a line a bar.
   - `build(value)`: the song from what a script gives `song.put`, or an error in plain words.
   - `alone(src)`: true for a script that only puts a song. `plain(song)`: a song to compare.
+- **`S88Score`**: notes from or for another program, as one plain score: `toSong(score, {patches, kits, into})`, `fromSong(song, {from, to})`, the General MIDI sounds and drums.
+- **`S88MidiFile`**: that score as a Standard MIDI File: `read(bytes, name)`, `write(score)`, `split(score)`.
+- **`S88MusicXml`**: that score as MusicXML: `open(bytes, name)` (an .mxl too), `read(text)`, `write(score)`.
 
 ## Files
 
@@ -46,8 +50,12 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `sub-types.js`
 - `schema.js`
 - `edits.js`
+- `recordings.js`
 - `store.js`
 - `song-spl.js`
+- `note-score.js`
+- `midi-file.js`
+- `musicxml.js`
 
 Uses: engine (its tables) and music. The kernel calls up to no page: where a page's logic is needed, it offers a hook.
 It is strictly type-checked (`tsconfig.json`). Its shapes are in `ui/types/kernel.d.ts`.

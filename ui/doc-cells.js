@@ -1,4 +1,4 @@
-// A DOCUMENT: Markdown with cells of SPL in it, run in place (ui/doc-page.js). Pure text here: a document read into its
+// A DOCUMENT: Markdown with cells of SPL in it, run in place (ui/doc-cells-plane.js). Pure text here: a document read into its
 // parts, what each cell makes and uses, and so which cells it runs after. No page, no sound (tests/doc-cells.test.mjs).
 //
 //   ```spl            a cell: SPL. What it makes says how it is shown: a song, an effect, a picture, notes, a number

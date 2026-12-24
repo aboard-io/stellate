@@ -18,6 +18,6 @@ let genre = {
     style: "romantic", by: {song: 2, sequence: 2, unfold: 1},
     shape: {leap: 2, rises: 2, wave: 1}, chromatic: 30, phrases: "abcd",
   },
-  counter: {sound: "French horn, sampled", plays: "counter", level: -14},
-  voice: {sound: "Flute, sampled", plays: "answers", level: -13},
+  counter: {sound: "French horn, model", plays: "counter", level: -14},
+  voice: {sound: "Flute, model", plays: "answers", level: -13},
 }

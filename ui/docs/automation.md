@@ -2,89 +2,90 @@
 
 <!-- guide -->
 
-Automation is a control that moves by itself while the song plays. A song lane moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.
+Automation is a control that moves by itself while the song plays. A line moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.
 
 ## Purpose
 
-Use a song lane for a change that belongs to the form: a filter that opens over 16 bars, a fade, a louder chorus. Use a pattern lane for a change that belongs to a phrase, such as a filter that opens on every fourth note.
+Use a line for a change that belongs to the form: a filter that opens over 16 bars, a fade, a louder chorus. Use a pattern lane for a change that belongs to a phrase, such as a filter that opens on every fourth note.
 
-For a movement that is part of the sound and repeats whatever the notes are, use [modulation](modulation.md). To change the loudness or the chance of single notes, use the lanes of [the note editor](notes.md).
+For a movement that is part of the sound and repeats whatever the notes are, use [modulation](modulation.md). To change the loudness or the chance of single notes, use [the tab Notes](notes.md).
 
-## Song lanes on the timeline
+## Lines along the song
 
-![The lanes of a track: 1 the button that shows them, 2 on and off, 3 the ready shapes, 4 the curve, 5 a new lane, 6 the common settings](img/automation-lanes.png)
+Each track has a strip under its notes. The strip shows what moves the sound: its lines and its waves. When nothing moves, the strip is empty.
 
-A song lane has points at bars, and each point has a value from 0 to 100% of the range of the control. The control moves in a straight line from one point to the next. After the last point it keeps its value.
+![The strip of a bass, seen near: 1 adds a line, 2 adds a wave, 3 the control that the line moves, 4 a ready shape, 5 the menu of the line, 6 a point, 7 the parts of the song](img/automation-lanes.png)
 
-Table: Controls of a song lane
+A line has points at bars. The control moves in a straight line from one point to the next, and keeps its value after the last one. The left side of the picture is the start of the song.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **ON**, **OFF** | ON, OFF | ON | Turns the lane on or off, and keeps its points. |
-| **RISE** | Button | None | Replaces the points with a rise over the first 8 bars. |
-| **FALL** | Button | None | Replaces the points with a fall over the first 8 bars. |
-| **WAVE** | Button | None | Replaces the points with a wave over the first 8 bars. |
-| Cross | Button | None | Removes the lane. |
-| Point | 0 to 100%, on quarter bars | 40% at bar 1, 80% at bar 5 | Sets the value of the control at a place in the song. |
+To open the filter of a bass until the middle of the song:
 
-Table: Settings that a track lane can move
+1. Click the head of the track.
+2. Click the button with three dots in the drawer, and choose **Change over the song**.
+   A menu shows what a line can move.
+3. Choose **Bright**.
+   A flat line appears in the strip under the notes of the track.
+4. Double-click the strip.
+   It fills the window.
+5. Drag the first point down.
+6. Click the line high up, in the middle of the song.
+   A third point appears there.
+7. Press the play button.
+   The sound gets brighter until the middle of the song.
 
-| Setting | Range of the lane |
+A click adds a point, and a double-click on a point removes it. A line keeps at least two points. Escape returns to the song.
+
+**Shape** draws the whole line for you: **Rises**, **Falls**, **Up and back**, **Builds, then drops** or **Two waves**. The menu of the line, the button with three dots, can turn the line off, make it flat and remove it.
+
+Table: What a line can move
+
+| Setting | Range of the line |
 | --- | --- |
-| Cutoff | 0 to 127 |
-| Resonance | 0 to 127 |
-| Level | 0 to 100 |
-| Pan | −100 to 100 |
-| Drive | 0 to 100 |
-| Send A, Send B, Send C | 0 to 100 |
+| **Level** | 0 to 100 |
+| **Place** | Left to right |
+| **Bright**, **Edge** | 0 to 127 |
+| **Drive** | 0 to 127 |
+| **Length** | Shorter to longer |
+| The shared effects | How much of the track goes to each |
+| **Low**, **Middle**, **High** | The equaliser of the track |
 
-> **Note:** A lane sets the control itself. When the song stops, the control stays at the last value that the lane gave it.
+> **Note:** A line sets the control itself. When the song stops, the control stays at the last value that the line gave it.
 
-## Adding a lane to a track
+A line can move more than a track. The commands `auto.add track=-1 param="master"` and its like move the level and the effects of the whole song. The [Script room](#room:script/in) runs them on the open song.
 
-To open the filter of a bass over 8 bars:
+## Adding a wave
 
-1. Click the third of the four small buttons under the volume of the track, **Automation Lanes**.
-   A row with **LANE** opens under the track.
-2. Click **CUTOFF**.
-   A lane appears, with a point at bar 1 and a point at bar 5.
-3. Drag the first point down.
-   The value follows in steps of 1%.
-4. Click the lane at bar 9, near the top.
-   A third point appears.
-5. Click **PLAY**.
-   The cutoff rises until bar 9 and then stays.
+The strip also has the waves of the sound. A wave repeats, and does not follow the form of the song.
 
-For a setting without a button, choose it from the **PARAM** menu or the **LANE** menu. Double-click a point to remove it. A lane keeps at least two points.
+To make a sound go from side to side:
 
-## Moving the mix
+1. Double-click the strip under the notes of the track.
+2. Press **Wave**.
+3. Choose **Place**.
+   A wave appears in the strip, on the same bars as the notes.
+4. Choose a length in the menu **In time**, such as 1 bar.
+   The wave now takes one bar.
 
-The **FINAL MIX** row has buttons that make lanes for the mix. **ALL** at its left shows every button in the table below.
-
-To fade the song out at the end:
-
-1. Open [the final mix](#/row/final).
-2. Click **MASTER OUT** in the box at the bottom.
-   A lane for the output level appears.
-3. Drag its last point to the bar where the fade starts, at the height of the first point.
-   The level stays the same until that bar.
-4. Click the lane at the bar where the fade ends, at the bottom.
-   A new point appears. The level falls to 0% between the two points.
-
-Table: Buttons that make a lane for the mix
-
-| Button | Function |
-| --- | --- |
-| **A:V**, **A:P**, **A:W**, **A:S** | Makes a lane for the volume, pan, width or sends of a track. |
-| **A:LVL**, **A:PAN** | Makes a lane for the level or pan of a bus. |
-| **A:RET**, **A:FD** | Makes a lane for the return or feedback of a shared effect. |
-| **A:OUT**, **A:GLUE**, **A:TAPE**, **A:DRV** | Makes a lane for the output, glue, tape or drive of the master. |
+[Modulation](modulation.md) describes the waves and everything else that moves a sound.
 
 ## Pattern lanes
 
 A pattern lane has a value from 0 to 127 for each step, or no value. It names the setting that it moves. The names are those of [the modulation destinations](ref/ref-destinations.md). [The list of lanes](ref/ref-lanes.md) has the other options.
 
-The Studio has no window for pattern lanes, so a script makes them. The first cell makes a loop with drums and a bass riff.
+To draw a lane by hand:
+
+1. Click the head of the track.
+2. Click a part of the song in which the track has notes.
+3. Click the tab **Notes**, and press **More**.
+4. Press **As it plays**.
+5. Choose a setting in the menu under **A setting, step by step**.
+   The lane appears under the notes, in place of the loudness.
+6. Drag across the lane.
+   Each step takes the height of the pointer.
+
+**Between steps** sets how one value goes to the next, and **Goes round** what happens at the end. **Steps** sets the length of the lane, which can differ from the length of the pattern.
+
+A script makes the same lanes. The first cell makes a loop with drums and a bass riff.
 
 ```spl
 use "songs"
@@ -186,7 +187,7 @@ fade("CUTOFF", ramp(64, 20, 100))
 
 ## In SPL
 
-`auto.add` makes a song lane, and `auto.point` adds points to it. The values run from 0 to 1. The timeline plays song lanes, and this page does not. Run the cell, click **OPEN IN THE TIMELINE** and show the lanes of track 2.
+`auto.add` makes a song lane, and `auto.point` adds points to it. The values run from 0 to 1. A cell plays the pattern and not the lane. To hear the lane, press **Use as the song** and then **Close**.
 
 ```spl
 part(0, "START", 8, [0, 0, -1, -1, -1, -1, -1, -1])
@@ -215,13 +216,14 @@ Table: Commands for song lanes
 
 ## Notes
 
-- A song lane that you turn off leaves the control where it is.
-- Two lanes for the same control on one track both write to it. Turn one of them off.
-- [Modulation](modulation.md) adds its movement to the value that a lane sets.
+- A line that you turn off leaves the control where it is.
+- A song has one line for each setting of a track. A setting that has a line is no longer in the menu.
+- [Modulation](modulation.md) adds its movement to the value that a line sets.
+- [The feel of the song](timeline.md#changing-the-feel-along-the-song) also has lines. They change the notes, and not the sound.
 
 ## Related topics
 
-- [Modulation](modulation.md) moves a control with oscillators and envelopes.
-- [Mixing](mixing.md) describes the controls of the strips and the master.
-- [The timeline](timeline.md) describes the energy curves, which change the notes.
+- [Modulation](modulation.md) moves a control with waves and envelopes.
+- [Mixing](mixing.md) describes the controls of the mix.
+- [The page of the song](timeline.md) describes the parts and the tempo.
 - [Commands for automation](ref/cmd-automation.md) lists every command for both kinds of lane.

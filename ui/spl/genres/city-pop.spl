@@ -32,7 +32,7 @@ let genre = {
   },
   melody: {style: "city lights"},
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -12},
-  counter: {sound: "Brass section, sampled", plays: "stabs", level: 3},
+  counter: {sound: "Brass section, model", plays: "stabs", level: 3},
   voice: {sound: "Alto trio, sung", plays: "thirds", level: -1},
   style: {sound: "dance-pop", mix: "CITY POP"},
 }

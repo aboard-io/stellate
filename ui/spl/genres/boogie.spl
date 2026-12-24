@@ -20,7 +20,7 @@ let genre = {
   },
   bass: {sound: "Square bass", player: "BASS"},
   chords: {
-    sound: "Tine piano, FM", player: "TINES", level: 0, pan: -18, echo: 8, reverb: 37,
+    sound: "Tine piano, model", player: "TINES", level: 0, pan: -18, echo: 8, reverb: 37,
     grows: none,
   },
   lead: {

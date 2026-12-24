@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- ONE ROOM: a studio, a lab, a rack or a course by its address (#studio:acid), inside the page that opened it (ui/surface.js enter).
+     It has no song and no engine of its own: they are the page's, borrowed, so what is played here is the song's sounds and what is
+     made here is a step in the song's undo. ui/room-host.js is what a room may ask of the page. -->
+<html lang="en" data-build="dev">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stellate</title>
+<link rel="stylesheet" href="raw.css">
+<link rel="stylesheet" href="hw-controls.css">
+<link rel="stylesheet" href="kit/parts.css">
+<link rel="stylesheet" href="kit/classic-panel.css">
+<link rel="stylesheet" href="rack-studio.css">
+<link rel="stylesheet" href="rack-matrix.css">
+<link rel="stylesheet" href="rack-case.css">
+<link rel="stylesheet" href="rack-cube.css">
+<link rel="stylesheet" href="stellate-85.css">
+<link rel="stylesheet" href="west-distributor.css">
+<link rel="stylesheet" href="model-d.css">
+<link rel="stylesheet" href="synthbook.css">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/fx-pictures.css">
+<link rel="stylesheet" href="kit/model-pictures.css">
+<link rel="stylesheet" href="kit/editors.css">
+<link rel="stylesheet" href="kit/sub-lines.css">
+<link rel="stylesheet" href="kit/life.css">
+<link rel="stylesheet" href="kit/dialogs.css">
+<link rel="stylesheet" href="kit/picker.css">
+<link rel="stylesheet" href="kit/rack.css">
+<link rel="stylesheet" href="kit/course.css">
+<link rel="stylesheet" href="kit/shelf.css">
+<link rel="stylesheet" href="kit/source.css">
+<link rel="stylesheet" href="kit/labs.css">
+<link rel="stylesheet" href="kit/sdk-panels.css">
+<link rel="stylesheet" href="kit/window.css">
+<link rel="stylesheet" href="kit/patch.css">
+<link rel="stylesheet" href="kit/net.css">
+<link rel="stylesheet" href="kit/timeline.css">
+<link rel="stylesheet" href="kit/video.css">
+<link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="buchla-100.css">
+<link rel="stylesheet" href="kit/hundred-panel.css">
+<link rel="stylesheet" href="kit/lesson.css">
+<link rel="stylesheet" href="kit/tutorial.css">
+<link rel="stylesheet" href="kit/lesson-rack.css">
+<link rel="stylesheet" href="kit/lesson-decks.css">
+<link rel="stylesheet" href="kit/lesson-notes.css">
+<link rel="stylesheet" href="kit/lesson-loop.css">
+<style>html, body { height: 100%; margin: 0 } .wait { padding: 40px; font: 600 16px "Avenir Next", system-ui, sans-serif } #room { min-height: 100%; } #room .tt { min-height: 100vh; box-sizing: border-box }</style>
+</head>
+<body>
+<div id="room"><p class="wait" role="status">Opening…</p></div>
+<script>
+(async () => {
+  const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
+  if (!up || !up.S88Surface) { location.replace('./#' + encodeURIComponent(id) + '/in'); return; }
+  // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
+  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) window[k] = up[k];
+  // (what a room hangs on the page's own objects is taken off again when it closes: the page has its handlers back, and the room is let go)
+  const mine = v => v instanceof Object, seen = new Map(), look = (o, deep) => { if (!o || typeof o !== 'object' && typeof o !== 'function' || seen.has(o) || o === up || o.nodeType) return; const ks = Object.getOwnPropertyNames(o); if (ks.length > 800) return; const was = new Map(); seen.set(o, was);
+    for (const k of ks) { const d = Object.getOwnPropertyDescriptor(o, k); if (d && 'value' in d) { was.set(k, d.value); if (deep && k !== 'song') look(d.value, deep - 1); } } };
+  for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|ensure|renderVse)/.test(k)) look(up[k], 2);
+  // (what a lab's page draws for its commands goes with it: after that they say why not, where they would wait for a page that is gone)
+  const store = up.S88LabStore, drawn = []; if (store) window.S88LabStore = { ...store, screen: (name, fn) => { if (fn !== undefined) drawn.push([name, fn]); return store.screen(name, fn); } };
+  window.addEventListener('pagehide', () => { for (const [name, fn] of drawn) if (store.screen(name) === fn) store.screen(name, null); });
+  const tops = new Set(Object.getOwnPropertyNames(up));
+  window.addEventListener('pagehide', () => { for (const k of Object.getOwnPropertyNames(up)) if (!tops.has(k)) { const d = Object.getOwnPropertyDescriptor(up, k); if (d && d.configurable && mine(d.value)) delete up[k]; }
+    for (const [o, was] of seen) { try { if (Array.isArray(o)) { for (let i = o.length; i--;) if (mine(o[i])) o.splice(i, 1); continue; } if (o instanceof up.Set || o instanceof up.Map) for (const x of [...o.keys()]) if (mine(x) || o instanceof up.Map && mine(o.get(x))) o.delete(x);
+      for (const k of Object.getOwnPropertyNames(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (!d || !d.writable || !mine(d.value)) continue; if (was.has(k)) o[k] = was.get(k); else delete o[k]; } } catch (e) { /* (a frozen one) */ } } });
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
+  await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too)
+  // (what studios, labs, racks, courses and genres are drawn with. A new one's files go here)
+  const DRAWN = [
+    'kernel.js', 'song-runner.js', 'spl-bridge.js', 'n9-pack.js', 'kit/icons.js',
+    'kit/video-icons.js', 'kit/kit.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js', 'kit/shelf.js',
+    'kit/sdk-panels.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/sub-lines.js', 'kit/life.js',
+    'studio-components.js', 'studio-control.js', 'drag-lock.js', 'model-tuning.js', 'model-kit.js', 'spl-next.js', 'repl-engine.js', 'wb-ide.js',
+    'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', 'kit/plain.js',
+    'kit/controls.js', 'videotape.js', 'tape-studio.js', 'tape-room.js', 'tape-table.js', 'tape-ink.js', 'tape-rabbits.js', 'tape-hill.js',
+    'tape-mountain.js', 'life-lab.js', 'stellate-85.js', 'kit/sketch-paper.js', 'west-distributor.js', 'model-d-dsp.js', 'model-d.js', 'synthbook.js',
+    'workshop.js', 'optical-labs.js', 'sound-workshops.js', 'buchla-100.js', 'studio-labs.js', 'lesson-room.js', 'tutorial.js', 'lesson-views.js',
+    'lesson-views-rack.js', 'lesson-views-decks.js', 'lesson-views-notes.js', 'loop-studio.js', 'picture-page.js', 'sys-previews.js', 'sys-modules.js',
+    'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/rack-signals.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js',
+    'kit/rack-adapters.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js', 'kit/classic-drums.js', 'kit/classics/silverfish.js',
+    'kit/classics/boom.js', 'kit/classics/club.js', 'kit/classics/walnut.js', 'kit/classics/quintet.js', 'kit/classics/fieldcase.js',
+    'kit/classics/orrery.js', 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/course.js', 'kit/rack-panel.js', 'rack-matrix.js', 'rack-case.js',
+    'rack-cube.js', 'rack-studio.js', 'track-studio.js', 'scope-engine.js', 
+  ];
+  await Promise.all(DRAWN.concat('room-host.js').map(load));
+  await window.S88RoomHost.open(id, document.getElementById('room'), up);
+})().catch(e => { console.error(e); document.getElementById('room').textContent = 'This room did not open: ' + (e && e.message || e); });
+</script>
+</body>
+</html>

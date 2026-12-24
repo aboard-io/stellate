@@ -21,13 +21,13 @@ let genre = {
     kit: "World kit, model", level: -1, reverb: 13,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Cello, sampled", player: "DRONE STRING", level: -1, reverb: 23},
+  bass: {sound: "Cello, model", player: "DRONE STRING", level: -1, reverb: 23},
   chords: {
-    sound: {"Oud, sampled": 3, "Violin, sampled": 3}, player: "SOLO VIOLIN", plays: "line",
+    sound: {"Oud, model": 3, "Violin, model": 3}, player: "SOLO VIOLIN", plays: "line",
     level: -2, pan: -9, reverb: 43,
   },
   lead: {
-    sound: "Pan flute, sampled", player: "OUD", phrases: "pairs", sings: "MAQAM", level: 2,
+    sound: "Pan pipes, model", player: "OUD", phrases: "pairs", sings: "MAQAM", level: 2,
     dark: 2, chorus: 10, reverb: 46, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "drone and pulse"},
@@ -36,7 +36,7 @@ let genre = {
     style: "maqam", by: {song: 3, unfold: 2}, notes: [4, 9], rests: 16,
     phrases: {abac: 2, abcd: 2},
   },
-  drone: {sound: "Low cello, sampled", plays: "drone", level: -12},
-  counter: {sound: "Violin, sampled", plays: "unison", level: 2},
+  drone: {sound: "Double bass, model", plays: "drone", level: -12},
+  counter: {sound: "Violin, model", plays: "unison", level: 2},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

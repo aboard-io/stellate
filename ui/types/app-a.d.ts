@@ -622,6 +622,7 @@ interface S88AppApi {
   /** the song as a file, where a page makes its own: a floppy, the score that is open, or the project with its recordings */
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;
   /** the page that can render a song, for song.export (ui/export-page.js) */
+  noteFile: { names: RegExp; read(b: Uint8Array, name?: string): Promise<any>; can(a: any): boolean; save(a: any): { files: string[] } };
   exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean };
   commandAt(path: (string | number)[], value: any): [string, Record<string, any>, FrontPlace] | null; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)

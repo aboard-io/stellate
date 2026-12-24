@@ -19,7 +19,7 @@ let genre = {
   bass: {player: "UPRIGHT", level: 1, reverb: 28},
   chords: {plays: "line", level: -1, pan: -5, chorus: 0, reverb: 36},
   lead: {
-    sound: "Violin, sampled", player: "VIOLIN", in_thirds: false, level: -1, pan: 13,
+    sound: "Violin, model", player: "VIOLIN", in_thirds: false, level: -1, pan: 13,
     reverb: 46, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "classical"},
@@ -28,8 +28,8 @@ let genre = {
     style: "classical", by: {riff: 2, sequence: 2, song: 2}, notes: [3, 9], offbeat: 20,
     leaps: 42,
   },
-  drone: {sound: "French horn, sampled", plays: "held", level: -22},
+  drone: {sound: "French horn, model", plays: "held", level: -22},
   counter: {sound: "Viola, model", plays: "counter", level: -3},
-  voice: {sound: "Oboe, sampled", plays: "answers", level: -5},
+  voice: {sound: "Oboe, model", plays: "answers", level: -5},
   style: {glue: 3},
 }

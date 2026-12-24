@@ -106,7 +106,7 @@ module.exports = (H, assert) => {
       const m = S.migrate(input); assert.strictEqual(m.tracks.length, input.tracks.length, f + ': migrate folds none of them, sixteen fit'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
       assert(Array.isArray(out.fold) && out.fold.length === input.tracks.length - 8, f + ': song.fold says what went where');
     }
-    for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); assert(raw.tracks.length <= 8, f + ': eight tracks at most'); assert.strictEqual(Fold.fold(raw, 8), raw, f + ': not folded'); }
+    for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); const n = raw.tracks.filter(t => t.mode === 4).length + 8; assert(raw.tracks.length <= n, f + ': eight tracks at most, and its recordings'); assert.strictEqual(Fold.fold(raw, n), raw, f + ': not folded'); }
   };
   T['scene names: a new scene is named for what it does (tests/fixtures/names.json, the cases the engine passes too)'] = async () => {
     const N = window.S88Names, F = path.join(__dirname, '../fixtures/');

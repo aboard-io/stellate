@@ -1,13 +1,15 @@
 // The DAW page (ui/daw.html): a song played, a note written, moved and taken out, a knob turned as one step of undo, a
 // sound chosen, parts repeated and varied, a remix recorded, a song written from nothing, kept over a reload, and exported.
 import assert from 'node:assert/strict';
-import { chromium, studio } from './site.mjs';
+import { chromium, site } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
 p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
-const url = new URL('daw.html', studio()).href, k = s => p.locator(`[data-k="${s}"]`), ev = f => p.evaluate(f), ready = () => p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }), settle = () => p.waitForTimeout(250);
+const url = new URL('daw.html', site).href, k = s => p.locator(`[data-k="${s}"]`), ev = f => p.evaluate(f), ready = () => p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }), settle = () => p.waitForTimeout(250);
 const undo = async () => { await p.getByRole('button', { name: 'Undo' }).click(); await settle(); };
 try {
   await p.goto(url); await ready(); await settle();
+  // (the drums of its second part cut to two bars, which is what the notes below are counted in; then opened again, so that nothing is to undo)
+  await ev(() => { const M = window.S88, s = JSON.parse(JSON.stringify(M.song)), sc = s.scenes.find(x => x.id === s.sections[1].scene), q = s.tracks[0].patterns[sc.pats[0]]; q.len = 32; q.notes = q.notes.filter(n => n.s < 32); window.S88C.exec('song.load', { song: s, fresh: true }); }); await p.waitForTimeout(2500); await p.reload(); await ready(); await settle();
   // (the scene and patterns playing last are a place in the song, not the song)
   const song = () => ev(() => JSON.stringify({ ...window.S88.song, curScene: 0, tracks: window.S88.song.tracks.map(t => ({ ...t, cur: 0 })) })), start = await song();
   const same = async why => { const now = await song(); if (now === start) return; const A = JSON.parse(start), B = JSON.parse(now), d = Object.keys({ ...A, ...B }).filter(q => JSON.stringify(A[q]) !== JSON.stringify(B[q])); assert.fail(why + ': ' + d.join() + ' differ'); };

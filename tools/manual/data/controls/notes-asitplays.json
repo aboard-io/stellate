@@ -1,0 +1,106 @@
+{
+ "title": "Notes: As it plays",
+ "about": "A lane here moves a control of the sound while the pattern plays, step by step.",
+ "address": "#song",
+ "do": [
+  "track:2",
+  "click:Verse, part 3",
+  "click:Notes",
+  "click:More",
+  "click:As it plays"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "notes"
+ ],
+ "skip": [
+  "/^[A-G][b#]?\\d$/"
+ ],
+ "controls": [
+  {
+   "part": "Rules",
+   "name": "Add a rule",
+   "range": "Button",
+   "about": "Adds a rule that changes the notes as they play."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Add a setting to move",
+   "range": "526 choices",
+   "about": "Adds a lane for one more control."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "A lane",
+   "range": "ON, OFF",
+   "about": "Chooses the lane, by the name of the control that it moves.",
+   "on": "Cutoff"
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Between steps",
+   "range": "Jumps, Glides, Curves, Rises in each, Falls in each",
+   "about": "Sets how one value goes to the next."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Goes round",
+   "range": "Again and again, Once, There and back",
+   "about": "Sets what happens at the end of the lane."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Steps",
+   "range": "1 to 32",
+   "about": "Sets how many steps the lane has."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Smoother",
+   "range": "Button",
+   "about": "Brings each value nearer to the ones beside it."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Flip",
+   "range": "Button",
+   "about": "Turns the lane upside down."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "A ramp",
+   "range": "Button",
+   "about": "Draws a line from low to high."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Random",
+   "range": "Button",
+   "about": "Fills the lane by chance."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Looser",
+   "range": "Button",
+   "about": "Moves each value a little, by chance."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Clear",
+   "range": "Button",
+   "about": "Empties the lane."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "This lane on",
+   "range": "ON, OFF",
+   "about": "Turns the lane off and keeps what it holds."
+  },
+  {
+   "part": "A setting, step by step",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the lane out."
+  }
+ ]
+}

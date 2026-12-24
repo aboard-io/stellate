@@ -25,16 +25,16 @@ let genre = {
   },
   beat: {style: "machine"},
   bass: {
-    sound: {"Finger bass, sampled": 5, "Slap bass, sampled": 2}, player: "FINGER BASS",
+    sound: {"Finger bass, model": 5, "Slap bass, sampled": 2}, player: "FINGER BASS",
     level: 0, reverb: 0, effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    sound: {"String section, sampled": 4, "Clean guitar, sampled": 3, "Tine piano, FM": 2},
+    sound: {"String section, sampled": 4, "Electric guitar, model": 3, "Tine piano, model": 2},
     pan: -10, chorus: 30, reverb: 40, effect: {type: "chorus", amount: 60, mix: 100},
     moves: none, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
-    sound: {"Brass section, sampled": 3, "Lead singer, sung": 4, "String section, sampled": 2},
+    sound: {"Brass section, model": 3, "Lead singer, sung": 4, "String section, sampled": 2},
     player: "BRASS", sings: "DIVA", level: 1, dark: 0, pan: 8, chorus: 0, echo: 20, reverb: 30,
     effect: {type: "warm", amount: 50, mix: 80}, moves: {shape: "vibrato", depth: 1},
   },

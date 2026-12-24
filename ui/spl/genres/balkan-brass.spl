@@ -20,22 +20,22 @@ let genre = {
   },
   beat: {style: "hand drums"},
   bass: {
-    sound: "Tuba, sampled", player: "TUBA", level: 1,
+    sound: "Tuba, model", player: "TUBA", level: 1,
     effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {
-    sound: "Trumpet, sampled", player: "TRUMPET", pan: -11, reverb: 31,
+    sound: "Trumpet, model", player: "TRUMPET", pan: -11, reverb: 31,
     effect: {type: "chorus", amount: 35, mix: 50},
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", sings: "THROAT", level: -2, pan: -1, echo: 15,
+    sound: "Trumpet, model", player: "TRUMPET", sings: "THROAT", level: -2, pan: -1, echo: 15,
     reverb: 40, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "oompah"},
   comping: {style: "polka"},
   melody: {style: "brass dance"},
   percussion: {sound: "Hand drum kit, sampled", plays: "second drum", level: -1},
-  counter: {sound: "Trumpet, sampled", plays: "thirds", level: -9},
-  voice: {sound: "Clarinet, sampled", plays: "answers", level: -2},
+  counter: {sound: "Trumpet, model", plays: "thirds", level: -9},
+  voice: {sound: "Clarinet, model", plays: "answers", level: -2},
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

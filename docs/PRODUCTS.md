@@ -16,7 +16,7 @@ The list of who owns what is [products/products.json](../products/products.json)
 
 | Shared part | What it is |
 | --- | --- |
-| Design system | Controls, colours, type, icons, windows, and the page that shows them all (`ui/components.html`) |
+| Design system | Controls, colours, type, icons, windows |
 | Song | The song file: its schema, its edits, its SPL form, notes and scores |
 | Presets and sounds | One library, by name |
 | Engine | The sound, native and in the browser |
@@ -45,8 +45,8 @@ A product can also be built to run elsewhere: as an app, a plug-in or a command.
 ## The order of the work
 
 1. **Homes and tests.** Done with this page.
-2. **The design system stands alone.** Most of `ui/kit` was parts of other products, and now has its home with them. What is left still reaches out: the knobs and sliders into the song, and the component library, which runs the whole Studio to draw its examples.
-3. **The Studio's one large file.** `ui/spl-ui.js` is 21,000 lines, and holds the parts of every product's page. Each product takes its own.
+2. **The design system stands alone.** Most of `ui/kit` was parts of other products, and now has its home with them. What is left still reaches out: the knobs and sliders into the song.
+3. **The one large file.** Done: the old page's script, 21,000 lines, is gone. Each room is a file of its own.
 4. **A page each.** Every product opens at its own address and loads only its own files and the shared parts.
 5. **Folders.** `products/NAME/` holds a product's page code, SPL, docs and tests. The files move once their reaches are gone, so that a move changes no code.
 6. **Hardening.** For each product: its own fuzzer or random walk, its failures shown in words, a phone width check, and a time and memory budget.
@@ -58,6 +58,6 @@ A product can also be built to run elsewhere: as an app, a plug-in or a command.
 
 ## The song's commands
 
-The first interface, drawn on a canvas, is gone, with its phone screens and the native app. The Studio is the only interface.
+The first interface, drawn on a canvas, is gone, with its phone screens and the native app. So is the second. The one page is `ui/index.html` ([SURFACE.md](SURFACE.md)).
 
 What stays is `ui/os`: the song's commands and the logic under them. Songs whose scripts do more than put a song run there, in a hidden page (`ui/song-runner.js`, `ui/kernel.js`). So do lessons, the loop studios and pictures. [The guide](../ui/os/README.md) lists its packages. They belong with Song, and have not moved yet.

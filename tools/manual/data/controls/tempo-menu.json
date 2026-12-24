@@ -1,0 +1,21 @@
+{
+ "title": "The tempo menu",
+ "about": "Press the tempo in the bar to open this menu. The change goes to the whole song.",
+ "address": "#song",
+ "do": [
+  "click:css=.lcd button"
+ ],
+ "in": ".pl-pop",
+ "controls": [
+  {
+   "name": "Tempo",
+   "range": "50 to 200 bpm",
+   "about": "Sets the speed of the song."
+  },
+  {
+   "name": "Swing",
+   "range": "50 to 75 percent",
+   "about": "Moves every second sixteenth later. At 50 the notes are straight."
+  }
+ ]
+}

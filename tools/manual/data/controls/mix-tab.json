@@ -1,0 +1,219 @@
+{
+ "title": "Mix",
+ "about": "This tab holds a strip for each track, then the groups, the shared effects and the whole song.",
+ "address": "#song",
+ "do": [
+  "click:Mix",
+  "click:More of Drums",
+  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More of (Where it goes)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
+  "wait:300",
+  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More of (Whole song)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
+  "wait:300"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "effects-tab"
+ ],
+ "skip": [
+  "/^More of /"
+ ],
+ "controls": [
+  {
+   "part": "Console",
+   "name": "Console",
+   "range": "Menu",
+   "about": "Chooses the sound of a mixing desk for every channel.",
+   "on": "/console$/"
+  },
+  {
+   "part": "Each track",
+   "name": "The track's name",
+   "range": "Button",
+   "about": "Opens its effects.",
+   "on": "/^(Drums|Bass|Keys|Pad|Texture|Lead|Singer|Choir|Voice)$/"
+  },
+  {
+   "part": "Each track",
+   "name": "Level",
+   "range": "0 to 100",
+   "about": "Sets how loud the track is.",
+   "on": "/ level$/"
+  },
+  {
+   "part": "Each track",
+   "name": "Place",
+   "range": "100 left to 100 right",
+   "about": "Puts the track to the left or to the right."
+  },
+  {
+   "part": "Each track",
+   "name": "EQ",
+   "range": "ON, OFF",
+   "about": "Turns the equalizer of the track on and off.",
+   "on": "/^EQ, /"
+  },
+  {
+   "part": "Each track",
+   "name": "Noise gate",
+   "range": "ON, OFF",
+   "about": "Silences the track when it is quiet.",
+   "on": "/^Noise gate, /"
+  },
+  {
+   "part": "Each track",
+   "name": "Compressor",
+   "range": "ON, OFF",
+   "about": "Turns the compressor of the track on and off.",
+   "on": "/^Compressor, /"
+  },
+  {
+   "part": "Each track",
+   "name": "Mute",
+   "range": "ON, OFF",
+   "about": "Silences the track.",
+   "on": "/^Mute /"
+  },
+  {
+   "part": "Each track",
+   "name": "Solo",
+   "range": "ON, OFF",
+   "about": "Plays this track and no other.",
+   "on": "/^Solo /"
+  },
+  {
+   "part": "Where it goes",
+   "name": "Goes to",
+   "range": "Menu",
+   "about": "Sends the track to the whole song or to a group. You can drag it there too.",
+   "on": "/ goes to /"
+  },
+  {
+   "part": "Where it goes",
+   "name": "New group",
+   "range": "Button",
+   "about": "Makes a group. Drag tracks to it to turn them up and down together."
+  },
+  {
+   "part": "Shared effects",
+   "name": "Order",
+   "range": "Drag",
+   "about": "Changes the order of the shared effects.",
+   "on": "/, \\d of \\d/"
+  },
+  {
+   "part": "Shared effects",
+   "name": "Into the next",
+   "range": "0 to 100",
+   "about": "Sets how much of one shared effect goes on into the next.",
+   "on": "/ into /"
+  },
+  {
+   "part": "Shared effects",
+   "name": "Change",
+   "range": "Button",
+   "about": "Puts another effect in this place.",
+   "on": "/^Change /"
+  },
+  {
+   "part": "Shared effects",
+   "name": "Its own knobs",
+   "range": "0 to 100",
+   "about": "Shape the effect. [Effects](ref/ref-effects.md) lists them for each type.",
+   "on": "/^(time|feedback|tone|spread|rate|depth|size|pre-delay|damping|width|level)$/"
+  },
+  {
+   "part": "Whole song",
+   "name": "Song level",
+   "range": "0 to 100",
+   "about": "Sets how loud the song is."
+  },
+  {
+   "part": "Whole song",
+   "name": "Balance it for me",
+   "range": "Button",
+   "about": "Sets every level and tone from what each sound plays."
+  },
+  {
+   "part": "Whole song",
+   "name": "EQ",
+   "range": "ON, OFF",
+   "about": "Turns the equalizer of the whole song on and off.",
+   "on": "EQ, The whole song"
+  },
+  {
+   "part": "Whole song",
+   "name": "Compressor",
+   "range": "ON, OFF",
+   "about": "Turns the compressor of the whole song on and off.",
+   "on": "Compressor, the whole song"
+  },
+  {
+   "part": "Whole song",
+   "name": "Master",
+   "range": "Menu",
+   "about": "Chooses how the song is finished.",
+   "on": "/^Master:/"
+  },
+  {
+   "part": "Whole song",
+   "name": "Listen on",
+   "range": "Menu",
+   "about": "Lets you hear the song as other speakers play it. The song is not changed.",
+   "on": "/^Listen on:/"
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Threshold",
+   "range": "-40 to 0 dB",
+   "about": "Sets the level where the compressor starts."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Ratio",
+   "range": "1.5 to 10",
+   "about": "Sets how hard the compressor presses."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Attack",
+   "range": "0.1 to 30 ms",
+   "about": "Sets how fast it starts. A slow one lets the hits through."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Release",
+   "range": "Auto to 1200 ms",
+   "about": "Sets how fast it lets go. At Auto it follows the music."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Make up",
+   "range": "0 to 15 dB",
+   "about": "Adds level after the compressor."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Bass ignored",
+   "range": "Off to 300 Hz",
+   "about": "Keeps the compressor from the bass under this."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Glue",
+   "range": "0 to 100",
+   "about": "Presses the whole song together by 4 dB at most."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Desk drive",
+   "range": "0 to 100",
+   "about": "Pushes every channel into the desk."
+  },
+  {
+   "part": "Whole song, More",
+   "name": "Tape",
+   "range": "0 to 100",
+   "about": "Puts the whole song onto tape."
+  }
+ ]
+}

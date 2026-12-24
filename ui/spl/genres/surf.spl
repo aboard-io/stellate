@@ -19,11 +19,11 @@ let genre = {
     dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", level: 0,
+    sound: "Finger bass, model", player: "BASS", level: 0,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 0, pan: 0, chorus: 0,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 0, pan: 0, chorus: 0,
     reverb: 0, grows: none,
   },
   lead: {

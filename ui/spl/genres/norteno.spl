@@ -19,7 +19,7 @@ let genre = {
     level: -1, reverb: 19,
   },
   beat: {style: "latin"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 1},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 1},
   chords: {player: "ACCORDION", level: 2, pan: -9, reverb: 25},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: -2, pan: 12,
@@ -27,6 +27,6 @@ let genre = {
   },
   melody: {notes: [5, 9], triplets: 16, pickups: 50, range: [-1, 9], leaps: 32},
   rhythm: {sound: "Twelve-string, model", plays: "strum", level: -15},
-  counter: {sound: "Accordion, sampled", plays: "answers", level: -2},
+  counter: {sound: "Accordion, model", plays: "answers", level: -2},
   style: {sound: "latin", mix: "MEXICAN"},
 }

@@ -1,8 +1,9 @@
 # Export
 
-The song as files: the mix, its stems, a MIDI file, or all of them in one zip.
+The song as files: the mix, its stems, its notes as MIDI or MusicXML, or all of them in one zip. And the notes of another
+program's file as a song: see "Notes in", below.
 
-In the Studio: SONG, **Export: sound, stems, MIDI** (its address is `over=export`). In the REPL: `export`. In SPL:
+On the page: the song's menu, **Export** (its address is `#room:export/in`). In the REPL: `export`. In SPL:
 `song.export stems=true midi="played" format="24"`. The code is `ui/export-core.js` (rendering and the file formats), `ui/export-worker.js`
 (its thread) and `ui/export-page.js` (the dialog, the words, the song made ready). The engine's part is
 `Engine::setStems` and `s88_stems`.
@@ -11,7 +12,7 @@ In the Studio: SONG, **Export: sound, stems, MIDI** (its address is `over=export
 
 | | |
 | --- | --- |
-| Files | the mix, the stems, the MIDI as played or as written |
+| Files | the mix, the stems, the notes as MIDI, MusicXML or both, as played or as written. MIDI in one file, or one for each sound too (`split=true`) |
 | Range | the whole song, a section, the loop, or bars from and to |
 | Tail | none, or until it has been under -90 dB for half a second (10 or 30 s at most) |
 | Bits | 16 with triangular dither, 24, 32 floating point |
@@ -22,6 +23,14 @@ In the Studio: SONG, **Export: sound, stems, MIDI** (its address is `over=export
     export stop
 
 One file comes as it is; more than one come as a zip. The page goes on while it renders, and Stop gives up.
+
+## Notes in
+
+Open or drop a `.mid`, `.midi`, `.kar`, `.rmi`, `.musicxml`, `.xml` or `.mxl` file and it is a new song, one step of undo. A card says
+what each part became and what was rounded or left out; from there it can go into the song that was open instead. The command is
+`song.import {data | text, name, add}`. The two formats meet in one form, `ui/os/doc/note-score.js`; `midi-file.js` and `musicxml.js`
+beside it read and write each. What a song cannot hold is said on the card: one metre and one key, sixteen tracks, sections of whole
+bars of sixteenths. `tests/note-files.test.mjs` sends eight songs out and back in both.
 
 ## The render
 

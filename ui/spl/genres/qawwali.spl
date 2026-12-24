@@ -23,7 +23,7 @@ let genre = {
   beat: {style: "hand drums"},
   bass: {sound: "Tanpura, synth", player: "TANPURA", level: 1, reverb: 2},
   chords: {
-    sound: "Harmonium, sampled", player: "HARMONIUM", level: -1, dark: 1, reverb: 9,
+    sound: "Harmonium, model", player: "HARMONIUM", level: -1, dark: 1, reverb: 9,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "QAWWALI", level: -1,
@@ -33,7 +33,7 @@ let genre = {
   comping: {style: "cumbia"},
   melody: {style: "qawwali"},
   percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 6},
-  drone: {sound: "Harmonium, sampled", plays: "drone", level: -12},
+  drone: {sound: "Harmonium, model", plays: "drone", level: -12},
   voice: {sound: "Bass choir, sung", plays: "answers", level: 2},
   style: {sound: "world", mix: "INDIAN"},
 }

@@ -1961,6 +1961,7 @@ voice.singers value=3
 ```
 
 ```result
+song.tracks[6].patch.width: was 30, now 70
 song.tracks[6].patch.ops[0].choir: was 1, now 3
 ```
 

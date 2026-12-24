@@ -26,7 +26,7 @@ let genre = {
   },
   bass: {effect: {type: "warm", amount: 50, mix: 80}},
   chords: {
-    sound: {"Synth pluck": 3, "Digital pad": 1, "Jazz organ, synth": 2}, player: "SYNTH",
+    sound: {"Synth pluck": 3, "Digital pad": 1, "Tonewheel organ, model": 2}, player: "SYNTH",
     amp: none, level: 0, dark: 0, echo: 30, reverb: 30, effect: none, moves: none, grows: none,
   },
   lead: {

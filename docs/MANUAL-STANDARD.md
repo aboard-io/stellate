@@ -17,8 +17,8 @@ A program checks what a program can check. Each rule it enforces has a code in b
 
 | File | Holds |
 | --- | --- |
-| `ui/docs/NAME.md` | A chapter, written by hand. Its address is `#/docs/NAME` |
-| `ui/docs/ref/NAME.md` | A reference chapter, written by `tools/manual/ref.mjs`. Do not edit it. Its address is `#/docs/NAME` too |
+| `ui/docs/NAME.md` | A chapter, written by hand. Its address is `#manual.NAME` |
+| `ui/docs/ref/NAME.md` | A reference chapter, written by `tools/manual/ref.mjs`. Do not edit it. Its address is `#manual.NAME` too |
 | `ui/docs/book.json` | The parts and the order of the chapters |
 | `ui/docs/img/NAME.png` | A figure, taken by `tools/manual/figures.mjs` |
 | `ui/docs/index.json`, `search.json`, `controls.json`, `libraries.json` | The contents, the search text, the entry for each control and what each library does. Made by `tools/docs_index.mjs` |
@@ -202,7 +202,7 @@ A warning is for lost work or a loud sound. It stands before the step it is abou
 - A cell goes on from the cells above it that it needs. The first cell that touches the song starts with `song.init`.
 - A cell in a guide shows the feature of its section and little else. Set names, not numbers without meaning: `let steps = 16`.
 - Say before a cell what it does. Say after it what to hear or see.
-- A fence marked `spl alone` depends on nothing. Reference entries use it. It runs only when the reader presses **RUN**.
+- A fence marked `spl alone` depends on nothing. Reference entries use it. It runs only when the reader presses **Hear**.
 - A fence marked `result` holds what the cell above it prints or changes. The generator writes it, and a test compares it.
 - A fence marked `text` holds syntax, grammar, or a line that is wrong on purpose.
 - When a mistake is the subject, show the script as `text` and its message as `result`. The test runs `text wrong` fences and
@@ -211,10 +211,10 @@ A warning is for lost work or a loud sound. It stands before the step it is abou
 
 ## 9. Links and addresses
 
-- A chapter is `#/docs/NAME`. A section is `#/docs/NAME/its-heading`. A cell is `#/docs/NAME/cell-3`.
+- A chapter is `#manual.NAME`. A section and a cell have no address of their own on the plane.
 - Link to a chapter with its file: `[Mixing](mixing.md)`, `[note.add](ref/cmd-note.md#note-add)`. From a generated page, a
   chapter is `../mixing.md`.
-- Link to a place in the program with its address: `[the note editor](#/?over=notes/3/2/1)`.
+- Link to a place in the program with its address: `[the Export room](#room:export/in)` or `[the sound of track 3](#t3.sound)`.
 - Do not write "click here" or "see above". Name the place. [here]
 - A heading is unique on its page, at most 60 characters long, and without a full stop. [heading]
 

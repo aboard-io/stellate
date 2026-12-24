@@ -1,0 +1,107 @@
+{
+ "title": "Notes: Subs",
+ "about": "A sub is a box round some of the notes. It plays inside the pattern, and it can play in another way each time round.",
+ "address": "#song",
+ "do": [
+  "track:2",
+  "click:Verse, part 3",
+  "click:Notes",
+  "click:More",
+  "click:Subs"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "notes"
+ ],
+ "skip": [
+  "/^[A-G][b#]?\\d$/"
+ ],
+ "controls": [
+  {
+   "part": "Subs",
+   "name": "A sub",
+   "range": "ON, OFF",
+   "about": "Chooses the box.",
+   "on": "/^Sub \\d+$/",
+   "sometimes": true
+  },
+  {
+   "part": "Subs",
+   "name": "Draw a box",
+   "range": "Button",
+   "about": "Lets you drag a box round some notes."
+  },
+  {
+   "part": "The chosen sub",
+   "name": "Its notes",
+   "range": "Written, Linked, Cells",
+   "about": "Holds its own notes, follows the notes of the pattern, or makes notes from cells.",
+   "sometimes": true
+  },
+  {
+   "part": "The chosen sub",
+   "name": "Change a few",
+   "range": "Button",
+   "about": "Moves some notes and changes the loudness of some.",
+   "sometimes": true
+  },
+  {
+   "part": "The chosen sub",
+   "name": "Make it plain notes",
+   "range": "Button",
+   "about": "Keeps what plays, and takes the box away.",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "A version",
+   "range": "ON, OFF",
+   "about": "Chooses one version of the box.",
+   "on": "/^Version [A-Z]$/",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "Plays",
+   "range": "1 to 16 times",
+   "about": "Sets how many times this version plays before the next one.",
+   "on": "/^Plays [A-Z]$/",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "Duplicate",
+   "range": "Button",
+   "about": "Adds a copy of this version.",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "Add an empty version",
+   "range": "Button",
+   "about": "Adds a version with no notes.",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "Earlier",
+   "range": "Button",
+   "about": "Moves this version earlier.",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "Later",
+   "range": "Button",
+   "about": "Moves this version later.",
+   "sometimes": true
+  },
+  {
+   "part": "Each time round",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes this version out.",
+   "sometimes": true
+  }
+ ]
+}

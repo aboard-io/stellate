@@ -2,243 +2,185 @@
 
 <!-- guide -->
 
-A pattern is a list of notes that a track plays. The note editor is the window in which you draw a pattern, move its notes and set how each one is played.
+A pattern is a list of notes that a track plays. The tab **Notes** in the drawer is the note editor. There you draw a pattern, move its notes and set how each one is played.
 
 ## Purpose
 
-Use the note editor to write a part by hand, or to correct a part that you recorded or that a script made. It opens on one pattern of one track. A change is heard the next time the pattern comes round.
+Use the note editor to write a part by hand, or to correct a part that you recorded or that a script made. It shows the pattern of one track in one part of the song. A change is heard the next time the pattern comes round.
 
-To write a part by typing, use [REPL commands](repl.md). To change notes while they play and keep the pattern as it is, use [mangles](mangles.md). To see several tracks on staves, use [the score](score.md).
+To write a part by typing, use [the command line](repl.md). To change notes while they play and keep the pattern as it is, use [mangles](mangles.md). To see several tracks on staves, use [the score](score.md).
 
 ## The note editor window
 
-![The note editor: 1 the name of the track and the pattern, 2 the length, 3 the view and the pattern menu, 4 the tools, 5 the keys, 6 the grid, 7 a SUB, 8 the controls of the SUB, 9 the lane buttons, 10 the lane](img/notes-editor.png)
+![The note editor: 1 the tools, 2 the grid that notes move by, 3 the rows that show, 4 the length of the pattern, 5 the changes for these notes, 6 the keys, 7 a note, 8 the loudness of each note, 9 the settings of the chosen note](img/notes-editor.png)
 
-Time runs from left to right in steps. A step is a sixteenth note, so a bar of 4/4 has 16 steps. Pitch runs from low to high. A yellow row is the root of the key, and a blue row with a dot is a tone of the chord that plays there. A grey row is outside the scale. The dark bar along the bottom of a note shows its velocity.
+Time runs from left to right in steps. A step is a sixteenth note, so a bar of 4/4 has 16 steps. Pitch runs from low to high. The rows of the root of the key have a light colour.
 
-On a drum track, each row is a pad of the kit. [Drum kits and pads](drum-kits.md) covers the menu of a row.
+To open a pattern:
 
-Table: The controls at the top
+1. Click the head of the track.
+2. Click the name of a part of the song.
+3. Click the tab **Notes**.
+   The notes of the track in that part appear. When it has none, press **Add notes here**.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **PLAY** | ON, OFF | OFF | Plays or stops the song. |
-| **STEPS** | 1 to 256 steps | one bar | Sets the length of the pattern. The menu beside it has lengths in bars, half as long and twice as long. |
-| **SNAP** | ON, OFF | ON | Holds notes to the steps while you move them. |
-| **STAFF** | ON, OFF | OFF | Shows the pattern on a staff. |
-| **VIEW** | Menu | none | Opens the four controls for the size of the grid. |
-| **ACROSS** | 14 to 240 pixels | fitted | Sets the width of a step. |
-| **DOWN** | 14 to 52 pixels, or 24 to 88 on a drum track | 24, or 52 on a drum track | Sets the height of a row. |
-| **FIT** | Button | none | Fits the whole pattern in the window. |
-| **SCALE ROWS ONLY** | ON, OFF | OFF | Hides the rows that are outside the scale and have no notes. |
-| **PATTERN** | Menu | none | Holds the commands for the whole pattern. |
+You can also click the notes on the page of the song, or go near them: they become an editor in their place.
+
+On a drum track, each row is a pad of the kit, and a cell is lit where there is a hit. [Drawing a beat](rhythm.md#drawing-a-beat) has the steps.
 
 Table: The tools
 
 | Tool | Key | Function |
 | --- | --- | --- |
-| **DRAW** | D | Adds a note where you click, moves a note that you drag, and changes the length at a note's right edge. |
-| **SELECT** | S | Selects the notes inside a box that you drag. |
-| **CUT** | none | Divides a note in two at the step you click. |
-| **ERASE** | none | Removes the note you click. |
-| **CHORD** | none | Adds three notes of the scale, a third apart, on the key you click. They are 4 steps long. |
-| **VELOCITY** | V | Changes the velocity of a note that you drag up or down. The tool has the name of the lane in view, and sets that value. |
-| **SUB** | B | Draws a SUB, a part of the pattern that has variants. |
+| **Pointer** | 1 | Chooses the notes inside a box that you drag. Drags the chosen notes, and with Alt a copy of them. |
+| **Pencil** | 2 | Adds a note where you click. Drag for its length. |
+| **Brush** | 3 | Adds a note on each step that you drag over. |
+| **Eraser** | 4 | Removes the notes that you drag over. |
+| **Scissors** | 5 | Cuts a note in two where you click. |
+| **Glue** | 6 | Joins a note to the next one. |
+| **Loudness** | 7 | Changes the loudness of a note that you drag up or down. |
 
-A drum track has no **CHORD** tool.
-
-### The controls of a selection
-
-When notes are selected, their controls appear to the right of the tools. They name the note, or the number of notes. Four arrows move the selection a step earlier or later, and down or up a semitone. Two sliders set the value of the lane in view and the length, from 1 step to the length of the pattern. The selected notes keep their differences. Two icons duplicate and delete the selection.
-
-**MORE** holds the other commands for the selection, and **PATTERN** holds the commands for every note.
-
-Table: The commands in the two menus
-
-| Command | Menu | Function |
-| --- | --- | --- |
-| **Up an octave**, **Down an octave** | Both | Moves the notes by an octave. |
-| **Quantize: onto the steps** | Both | Puts each note exactly on its step, and makes its length a whole number of steps. |
-| **Humanize: a little uneven** | Both | Moves each note off its step by up to 28 hundredths of a step, and its velocity by up to 14. |
-| **Reverse** | Both | Reverses the order of the notes in time. |
-| **Legato: each note to the next** | Both | Makes each note last until the next one starts. |
-| **Split each in half** | **MORE** | Divides each note into two notes of half the length. |
-| **Join into one** | **MORE** | Joins the selected notes into one. |
-| **Make a Sub round them** | **MORE** | Puts a SUB around the selected notes. |
-| **Select nothing** | **MORE** | Clears the selection. |
-| **Duplicate the pattern** | **PATTERN** | Makes a copy of the pattern for this section, so that the other sections keep the original. |
-| **Select every note** | **PATTERN** | Selects all the notes. |
-| **Make a Sub** | **PATTERN** | Puts a SUB around one bar. |
-| **Clear the pattern** | **PATTERN** | Removes every note. |
-
-On a drum track, the menus leave out the octaves and legato.
-
-## Opening the note editor
-
-To open a pattern in the note editor:
-
-1. Find the track on the timeline, and the section that has the pattern.
-2. Click the pattern.
-   The note editor opens. Its title is the name of the track and the name of the pattern.
-
-Press Escape to close the window. If notes are selected, the first press clears the selection.
+A drum track has no scissors and no glue. [Controls](ref/ref-controls.md) lists the other controls of the tab, and [Keyboard shortcuts](ref/ref-keys.md) its keys.
 
 ## Drawing notes
 
 To draw a note:
 
-1. Click **DRAW**.
-2. Click an empty place in the grid.
-   A note 2 steps long appears, with a velocity of 100. On a drum track it is 1 step long.
-3. Drag from an empty place to the right to draw a longer note.
-   The note grows as you drag.
+1. Press 2 for the **Pencil**.
+2. Press an empty place in the grid, and drag to the right.
+   A note appears and grows as you drag.
 
 To change a note:
 
 1. Drag the middle of the note to another step or another key.
-   The note moves by whole steps while **SNAP** is on.
-2. Drag the right edge of the note to change its length.
-3. Double-click the note to remove it.
-   The note disappears. Command-Z (Control-Z on Windows and Linux) brings it back.
+   The note moves by the grid that **Snap** shows.
+2. Drag the right end of the note to change its length.
+3. Press Delete to remove it.
+   **Undo** in the bar brings it back.
 
 ## Changing several notes at once
 
-To transpose part of a pattern:
+To move part of a pattern up by an octave:
 
-1. Click **SELECT**.
+1. Press 1 for the **Pointer**.
 2. Drag a box around the notes.
-   The selected notes have a yellow outline, and their controls appear beside the tools.
-3. Choose **MORE > Up an octave**.
-   The notes move up by an octave and stay selected.
+   The chosen notes have a dark outline.
+3. Press Shift and the Up arrow.
+   The notes move up by an octave and stay chosen.
 
-The arrow keys do the same work. Up and Down move the selection by a semitone, and with Shift by an octave. Left and Right move it by a step. With no selection, they move every note.
+The other arrow keys move the notes by a semitone or by a step. A click with the right button of the mouse opens a menu that cuts, copies, pastes, splits and joins them.
 
-Command-A selects every note. Command-C and Command-V copy and paste, and Command-D duplicates. Use Control on Windows and Linux.
+**More** opens a panel with the larger changes. The tab **Change** makes notes straight, uneven, joined up or backwards, moves them in pitch, and shapes their loudness. It works on the chosen notes, or on all of them when none is chosen.
+
+Table: The panel under More
+
+| Tab | What it does |
+| --- | --- |
+| **Change** | Changes the notes that you wrote. |
+| **Transforms** | Changes what plays, bar by bar, and leaves the notes as they are. See [Mangles](mangles.md#the-transform-lanes). |
+| **As it plays** | Adds [rules](mangles.md) that change the notes, and [lanes](automation.md#pattern-lanes) that move a setting. |
+| **Subs** | Makes a part of the pattern different each time round. |
+
+**Score** opens the pattern in [the Score room](#room:score/in).
 
 ## Setting how a note is played
 
-The lane at the bottom shows one value for each note. The buttons above it choose the value. Notes that start together stand side by side in the lane.
-
-Table: The lanes of the note editor
-
-| Lane | Range | Default | Function |
-| --- | --- | --- | --- |
-| **VELOCITY** | 1 to 127 | 100 | Sets how hard the note is played. |
-| **PROBABILITY** | 0 to 100% | 100% | Sets the chance that the note plays each time round. |
-| **TIMING** | −50 to +50 hundredths of a step | 0 | Moves the note earlier or later than its step. |
-| **RATCHET** | 1 to 8 | 1 | Sets how many times the note is struck inside its length. |
+The lane at the bottom shows the loudness of each note. Drag across it to draw the loudness of many notes.
 
 To make a note play about half of the time:
 
-1. Click **PROBABILITY**.
-   The lane shows the chance of each note.
-2. Drag the bar under the note to the middle of the lane.
-   The text beside the buttons gives the step and the chance.
+1. Click the note.
+   Its settings appear at the right.
+2. Drag **Chance** to the middle.
+   The note now plays in about half of the passes.
 
-To set the velocity of one note of a chord:
+Table: The settings of a chosen note
 
-1. Click **VELOCITY** above the lane.
-2. Click the **VELOCITY** tool, or press V.
-3. Drag the note up or down in the grid.
-   The dark bar on the note changes, and the note plays when you let go. Other selected notes change with it and keep their differences.
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Loudness** | 1 to 127 | 100 | Sets how hard the note is played. This is its velocity. |
+| **Chance** | 0 to 100% | 100% | Sets the chance that the note plays each time round. |
+| **Repeats** | 1 to 8 | 1 | Sets how many times the note is struck inside its length. |
 
-With any other tool, hold Command (Control on Windows and Linux) and drag the note.
-
-## Drawing notes with the keyboard
-
-To write a note without a pointer:
-
-1. Press Tab until the grid has the focus.
-   A cursor stands on one step of one row.
-2. Press the arrow keys to move the cursor.
-   Page Up and Page Down move it by an octave. Home and End move it to the first and the last step.
-3. Press Return.
-   A note appears. Return on a note removes it.
-4. Press Shift-Right or Shift-Left to change the length.
-5. Press + or − to change the value of the lane in view.
-
-Option (Alt on Windows and Linux) with an arrow key moves the note under the cursor.
+With several notes chosen, the settings work on all of them.
 
 ## Changing the length of a pattern
 
 A pattern has between 1 and 256 steps. Patterns of different lengths can play together, and each one repeats at its own length.
 
-To set the length:
+The buttons **1 bar**, **2 bars** and **4 bars** set the length. **Double** makes the pattern twice as long, with the notes again in the second half. The command [`pattern.len`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
 
-1. Click the number beside **STEPS**.
-2. Type the number of steps.
-3. Press Return.
-   The grid changes to the new length.
+## One pattern in several parts
 
-The **−** and **+** buttons change the length by a step. The menu beside them sets a length of 1, 2, 4 or 8 bars, and halves or doubles the length.
+A pattern often plays in several parts of the song, and a change in one part changes the others. The panel at the right says in how many places the notes play.
 
-## Giving part of a pattern several variants
+To change one part alone:
 
-A SUB is a box around part of a pattern. It has variants, and the variants take turns, one each time the pattern comes round. Variant **V1** is the notes that were there. Use a SUB for an ending that changes every fourth time.
+1. Click the name of the part.
+2. Press **Make this one different** on the tab **Notes**.
+   The part gets a copy of the pattern.
+3. Change the notes.
+   The other parts stay as they were.
+
+## Making a SUB
+
+A SUB is a box around part of a pattern. It has versions, and they take turns, one each time the pattern comes round. Version **A** is the notes that were there. Use a SUB for an ending that changes every fourth time.
+
+![A SUB: 1 the box on the notes, 2 the corner that sizes it, 3 draws a new box, 4 what makes its notes, 5 the versions](img/notes-sub.png)
 
 To make a SUB:
 
-1. Select the notes with **SELECT**.
-2. Choose **MORE > Make a Sub round them**.
-   A box appears around the notes, and the controls of the SUB appear under the grid.
-3. Click **VARIANT**.
-   The box is empty, and **V2** is selected.
-4. Draw the notes of the second variant inside the box.
-5. Click **V1**.
-   The first notes come back.
-6. Click **+** beside **V1** until it says how many times the variant plays.
-   The text beside the variants gives the length of the whole cycle.
+1. Open the tab **Subs** under **More**.
+2. Press **Draw a box**, and drag over the notes.
+   A box appears around them, with a name at its corner.
+3. Press the plus sign beside **A**.
+   The box is empty, and version **B** is chosen.
+4. Draw the notes of the second version inside the box.
+5. Press **A**, and drag its slider to 3 times.
+   The first version plays three times, and then the second once.
 
-You can also draw the box with the **SUB** tool.
+Drag the name of the box to move it, and its lower right corner to size it. **Change a few** moves some of its notes by chance. **Make it plain notes** removes the box and keeps the notes that show.
 
-A SUB has a type. **NOTES** is the one above. **LINKS** lets some notes decide which others play: see [Letting notes decide](#letting-notes-decide). **LIFE** grows its notes by a rule. You can change the type at any time, and the variants stay.
+**Its notes** has three choices. **Written** is the one above. **Linked** lets some notes decide which others play. **Cells** grows the notes by a rule.
 
-Table: The controls of a SUB
+## Letting notes decide
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **NOTES**, **LINKS**, **LIFE** | One of three | **NOTES** | Sets what makes the notes in the box. |
-| **V1**, **V2** and so on | Buttons | **V1** | Shows a variant. The number after × is how many times it plays. |
-| **VARIANT** | Button | none | Adds an empty variant. |
-| **CROP** | ON, OFF | ON | Keeps the notes in place when you resize the box. |
-| **TILE** | ON, OFF | OFF | Repeats the notes to fill the box when you resize it. |
-| **STRETCH** | ON, OFF | OFF | Spreads the notes or closes them up with the box. |
-| **STARTS AT** | 1 to the length of the pattern | where you drew it | Sets the first step of the box. |
-| **LENGTH** | 1 step to the length of the pattern | as you drew it | Sets the length of the box. |
-| **HALF**, **DOUBLE** | Buttons | none | Halves or doubles the box. |
-| **MUTATE** | Button | none | Changes some of the notes in the box by chance. |
-| **DUPLICATE VARIANT** | Button | none | Copies the variant to a new one. |
-| **DELETE VARIANT** | Button | none | Removes the variant. |
-| **REMOVE SUB** | Button | none | Removes the box and keeps the notes that show. |
+In a SUB, one note can decide whether another plays.
 
-The controls from **STARTS AT** to **REMOVE SUB** are in the **MORE** menu of the SUB.
+To join two notes:
+
+1. Press **Linked** beside **Its notes**.
+2. Choose two notes in the box with the **Pointer**.
+3. Choose what the first one must do, and what the second does then.
+4. Press **Join these two**.
+   A line joins the notes.
+
+A line is of use when the first note does not always play, so give that note a chance or put it in a group. A note that always played waits for its line once you join it.
+
+A group plays only some of its notes. Choose several notes in the box, set **How many play**, and press **Group these**.
+
+Table: How a group picks
+
+| Choice | Plays |
+| --- | --- |
+| **At random** | Any of its notes. The chance of a note is its weight. |
+| **In turn** | One after another. |
+| **Shuffled** | Each one once, in a new order every time. |
 
 ## Growing notes in a SUB
 
-A LIFE SUB has cells in its box. A live cell is a note: its row is the key, and its column is the time. Each time the pattern comes round, a rule makes the next picture from the one before, so the part changes on every pass. It starts from the first picture each time the song starts, and an export has the same notes.
+A SUB of cells has a picture in its box. A live cell is a note: its row is the key, and its column is the time. Each time the pattern comes round, a rule makes the next picture from the one before, so the part changes on every pass. It starts from the first picture each time the song starts, and an export has the same notes.
 
 To grow notes:
 
-1. Make a SUB, and click **LIFE** under the grid.
-   Notes that were in the box are the first picture. An empty box gets two gliders.
-2. Click a cell, or drag over several, to make cells or to take them away.
-3. Open the menu with the name of the rule, and click a moving picture.
-4. Click **PLAY**.
-   The cells in the grid change each time round, and the number beside **PICTURE** goes up.
+1. Make a SUB, and press **Cells** beside **Its notes**.
+   Cells appear in the box.
+2. Choose a rule in the menu **Rule**.
+   A sentence says what the rule does.
+3. Choose a first picture in the menu **Begins as**.
+4. Press the play button.
+   The cells change each time round.
 
-With the keyboard, move with the arrow keys and press Space for a cell. To see the pictures to come while nothing plays, click the arrows beside **PICTURE**. If you press the grid while a later picture shows, the first picture comes back for you to draw on.
-
-Table: The controls of a LIFE SUB
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| The rule | 56 rules, and your own | **CONWAY** | Sets how the cells grow. **YOURS** sets the neighbours that make a cell and keep one, or takes a rule as text. |
-| **START** | Pictures | **TWO GLIDERS** | Sets the first picture. **RANDOM** gives another one at each click. |
-| **GROWS** | Settings | **START AGAIN** | Sets what happens when the picture dies or settles, what is at the edges, and how many times round a picture lasts. |
-| **NOTES** | Settings | **FIVE NOTES** | Sets the keys, the length of a cell, the most notes at once and the velocity. |
-| **KEEP NOTES** | Button | none | Writes the picture that shows as ordinary notes and removes the box. |
-
-After you open [LifeLab](generative.md#lifelab), **FROM LIFELAB** in the **MORE** menu puts its cells and its rule into the box.
+**Another** gives a first picture by chance. The box **As notes** sets the keys, the length of a cell, how many notes sound at once and how loud they are. **Make it plain notes** writes the picture that shows as ordinary notes.
 
 ## In SPL
 
@@ -355,7 +297,7 @@ end
 say str(k) + " notes in the bar"
 ```
 
-### Making a SUB
+### A SUB in a script
 
 `sub`, from [the `songs` library](ref/lib-songs.md), takes a first step, a length, a lowest and a highest key, how many times version A plays, and the other versions.
 
@@ -368,28 +310,7 @@ sub(24, 8, 48, 96, 3, [[n(0, 67, 2, 90), n(2, 69, 2, 92), n(4, 71, 2, 96), n(6, 
 say "The last half bar plays as written three times. The fourth time, it goes up to D."
 ```
 
-### Letting notes decide
-
-In a SUB, one note can decide whether another plays. Open the note editor, choose the SUB and press **LINKS** under the grid. Later, **LINES** opens the lines again.
-
-To draw a line:
-
-1. Choose what the line does.
-   **PLAY** makes the second note play when the first does. **STOP** keeps it silent. **PLAY IF NOT** and **STOP IF NOT** act when the first note does not play.
-2. Drag from the first note to the second.
-   The same line drawn again takes it away.
-
-A line is of use when the first note does not always play, so give that note a chance or put it in a group. A note that always played waits for its line once you draw a **PLAY** line to it.
-
-With **GROUP**, click some notes in order. Each time round, the group plays one of them, or as many as you set.
-
-Table: How a group picks
-
-| Choice | Plays |
-| --- | --- |
-| **RANDOM** | Any of its notes. The chance of a note is its weight |
-| **IN TURN** | One after another, in the order you clicked them |
-| **SHUFFLE** | Each one once, in a new order every time |
+### Links and groups in a script
 
 The next cell writes a bar where four notes take turns, and the last of them brings a high note with it.
 
@@ -403,7 +324,7 @@ sub.line k=0 from=[12, 67] to=[14, 76] when="PLAYS" then="PLAY"
 say "Two notes each time round, and the high one with the last"
 ```
 
-### Growing notes
+### Growing notes in a script
 
 `sub.life` sets a rule, a first picture and how cells become notes. The rule is a name from the menu or text such as `B36/S23`.
 
@@ -417,9 +338,9 @@ say "Two gliders cross the bar, a new picture each time round"
 
 ## Notes
 
-- A pattern that is used in several sections is one pattern. A change in one section changes the others. Choose **PATTERN > Duplicate the pattern** first to change one section alone.
 - A condition and a chance are decided each time the pattern comes round, so two passes can differ.
 - A note that starts after the end of the pattern stays in the pattern and does not play. It plays again when you make the pattern longer.
+- The two hands of a piano part are on two tracks. See [A piano is three tracks](genres.md#a-piano-is-three-tracks).
 
 ## Related topics
 

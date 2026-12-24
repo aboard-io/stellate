@@ -1,0 +1,15 @@
+/* An instrument on its own face (ui/room-face.js): the instrument large, its settings in modules under it */
+.r-face { overflow: hidden } .r-face .fc-strip { flex: none; height: 262px; min-height: 0 } .r-face .fc-top { flex: 1 1 0; min-height: 0 }
+.r-face .fc-strip[hidden] { display: none } .r-face .rbar h2 { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fc-pics { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 10px } .fc-pics.one { grid-template-columns: minmax(0, 1fr) } .r-face .fc-pics .mp { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 12px; --screen-bg: #f2f4f4 }
+.r-face .micset { display: flex; flex-direction: column; gap: 10px; justify-content: center }
+/* the real panel, as large as the room; what stands round it in the page's own look */
+.fc-panel { flex: 1 1 0; min-height: 0; border-radius: 14px; overflow: hidden; position: relative; box-shadow: 0 1px 3px rgba(24, 30, 34, .3); background: #24262b }
+.fc-panel > .fc-in { position: absolute; inset: 0; overflow: auto }
+.fc-panel { --bg: #f6f7f7; --surf: #f6f7f7; --ink: var(--pl-ink); --b1: 0; --sans: "Avenir Next", system-ui, sans-serif; --mono: var(--sans); --amber: #ffd023; --green: #7fd18f; --screen-bg: #fff; --inv-bg: #1c1e21; --inv-ink: #fff }
+.pl .fc-panel :is(.p-btn, .k-seg-btn, .p-field) { min-height: 34px; padding: 3px 11px; border: 0; border-radius: 9px; background: linear-gradient(#fff, #eef0f0); color: var(--pl-ink); box-shadow: 0 1px 2px rgba(24, 30, 34, .28); font: 600 13px var(--sans); cursor: pointer; letter-spacing: 0 }
+.fc-panel :is(.p-btn, .k-seg-btn):not(.rkb-zoom) { text-transform: lowercase } .fc-panel :is(.p-btn, .k-seg-btn)::first-letter { text-transform: uppercase } .pl .fc-panel :is(.p-btn, .k-seg-btn) { display: inline-block }
+.pl .fc-panel :is(.p-btn, .k-seg-btn):is(.is-on, .active, [aria-pressed=true]) { background: #ffd023 } .pl .fc-panel .p-btn:disabled { opacity: .4 } .fc-panel .k-seg { display: inline-flex; gap: 4px } .fc-panel .rkb-lbl { font-size: 13px; text-transform: none }
+.pl .fc-panel :is(.rk-title, .rk-jack span, .rkf-col u) { color: transparent } .pl .fc-panel .rk-kbd button { border-radius: 0 0 5px 5px } .pl .fc-panel .rk-keys > button { min-width: 40px; border-radius: 8px }
+@media (max-width: 820px) { .r-face { overflow: auto } .r-face .fc-top, .r-face .fc-strip { flex: none; height: auto; overflow: visible } .fc-panel { flex: none; height: 68vh } }
+.fc-studio { width: 100%; height: 100%; border: 0; background: #fff } .fc-pick { display: inline-flex; align-items: center; gap: 7px } .fc-pick b { font-size: 13px; font-weight: 600 }

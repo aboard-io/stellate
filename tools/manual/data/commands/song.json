@@ -53,11 +53,13 @@
    ]
   },
   "song.export": {
-   "about": "Makes files of the song: the mix, a file for each track, the MIDI, a floppy picture, a drawn score or a project file.",
+   "about": "Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file.",
    "args": {
     "mix": "Make the mix as one file. It is made when nothing else is asked for.",
     "stems": "Make a file of each track.",
     "midi": "`\"played\"` writes the MIDI as it is heard. `\"written\"` writes it as the patterns hold it.",
+    "musicxml": "Write the notes as MusicXML, which notation programs open. `\"played\"` or `\"written\"`, as for `midi`.",
+    "split": "With `midi`, make a MIDI file for each track as well.",
     "disk": "Make a floppy: a picture in PNG format with the song inside it.",
     "project": "Make a file of the song and its sounds.",
     "score": "Make the open score, a drawing of the song.",
@@ -73,13 +75,14 @@
     "rate": "44100, 48000, 96000",
     "range": "song, loop, bars",
     "midi": "played, written",
-    "tail": "0 or more seconds"
+    "tail": "0 or more seconds",
+    "musicxml": "played, written"
    },
    "units": {
     "tail": "s"
    },
    "errors": "`song.export REFUSED` when the song has no sections, when `range=\"loop\"` is asked for and there is no loop, or when an export is running already.",
-   "notes": "The sound is made by the page, so a script that runs without one has nothing to render. `disk`, `project` and `score` are saved by the page as well.",
+   "notes": "The page makes the sound. A script that runs without a page can write only the notes, as they are written. `disk`, `project` and `score` are saved by the page as well.\n\nMIDI has the tempo, the time signature, the key, the section names and the words. Each track has its nearest General MIDI program, and drums are on channel 10. The levels, bends and the lanes that MIDI has a controller for are in it too. MusicXML puts each note on the nearest thirty-second or triplet, and has no bends or moving levels.",
    "example": "song.name value=\"NIGHT TRAIN\"\nsong.export disk=true",
    "see": [
     "song.exportStop",
@@ -494,6 +497,23 @@
    "see": [
     "tempo.points",
     "song.swell"
+   ]
+  },
+  "song.import": {
+   "about": "Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open.",
+   "args": {
+    "data": "The bytes of the file in base 64.",
+    "text": "The text of a MusicXML file, in place of `data`.",
+    "name": "The name of the file. It names the song when the file has no title.",
+    "add": "Add the parts to this song. Its tempo, key and time signature stay."
+   },
+   "changes": "the whole song, as one step of undo",
+   "errors": "`song.import REFUSED` when there is no file, or when `add` is asked for and the song has 16 tracks. A file that is not MIDI or MusicXML stops the script.",
+   "notes": "Each part gets the library sound nearest its program. A song has one time signature and one key, so the first of each is kept. When a file has more parts than there is room for, parts with the same program are joined, and then the shortest are left out. The command gives back a report: the parts, their sounds, and what was left out.",
+   "example": "song.import name=\"two-notes.mid\" data=\"TVRoZAAAAAYAAAABAGBNVHJrAAAAFACQPGRggDwAAJBAZGCAQAAA/y8A\"",
+   "see": [
+    "song.export",
+    "files"
    ]
   }
  }

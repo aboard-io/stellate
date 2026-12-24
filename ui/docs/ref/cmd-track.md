@@ -32,6 +32,8 @@ Table: Commands on this page
 | [`group.studio`](#group-studio) | Puts three buses in place of the groups there are: DRUMS, BASS and MUSIC. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
+| [`midi.learn`](#midi-learn) | Makes a knob or a fader of the song follow a knob on a MIDI controller. |
+| [`midi.move`](#midi-move) | Does what turning a MIDI controller does. |
 | [`midi.mpe`](#midi-mpe) | Sets the zones for an MPE keyboard, where each finger bends, presses and slides its own note. |
 | [`midi.mpeBend`](#midi-mpebend) | Sets how far a finger on an MPE keyboard bends its note at most. |
 | [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
@@ -569,6 +571,62 @@ Errors: `THE HOST SENDS THE CLOCK` in the plugin, where the host leads.
 This command has no example here. It needs a browser with MIDI turned on. In the plugin, and on the machine that runs the examples, the host sends the clock.
 
 See also: [`midi.source`](cmd-track.md#midi-source), [`midi.web`](cmd-track.md#midi-web).
+
+## midi.learn
+
+```text
+midi.learn at=TEXT cc=WHOLE
+```
+
+Makes a knob or a fader of the song follow a knob on a MIDI controller. One controller moves one thing.
+
+Table: Arguments of midi.learn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | string | Yes |  |  | The place of the setting in the song, such as `"tracks.2.level"`. A knob of a studio or a rack on a track is written `"tracks.2.host:NAME"`. |
+| `cc` | whole number | Yes | −1 to 127 |  | The number of the controller. Below 0, the setting follows none. |
+
+```spl alone
+midi.learn at="tracks.2.level" cc=20
+midi.move cc=20 v=64
+say song.tracks[2].level
+```
+
+```result
+50
+```
+
+See also: [`midi.move`](cmd-track.md#midi-move), [`zone.add`](cmd-track.md#zone-add).
+
+## midi.move
+
+```text
+midi.move cc=WHOLE v=NUMBER
+```
+
+Does what turning a MIDI controller does. The setting that follows the controller moves.
+
+Table: Arguments of midi.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cc` | whole number | Yes | 0 to 127 |  | The number of the controller. |
+| `v` | number | Yes | 0 to 127 |  | Where the controller is. |
+
+Needs: a setting that follows the controller.
+
+```spl alone
+midi.learn at="tracks.1.pan" cc=21
+midi.move cc=21 v=100
+say song.tracks[1].pan
+```
+
+```result
+57
+```
+
+See also: [`midi.learn`](cmd-track.md#midi-learn).
 
 ## midi.mpe
 
@@ -2297,7 +2355,7 @@ Table: Arguments of zone.track
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `z` | whole number | Yes |  |  | The zone, counted from 0. |
-| `value` | number | Yes | 0 to 7 |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 8 |  | The track, counted from 0. |
 
 ```spl alone
 zone.add

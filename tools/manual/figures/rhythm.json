@@ -1,29 +1,52 @@
 {
  "rhythm-meter": {
-  "address": "#/?over=meter",
+  "address": "#song",
+  "do": [
+   "track:1",
+   "click:Verse",
+   "click:Notes",
+   "wait:300",
+   "click:drawer=Open hat",
+   "click:More",
+   "wait:300",
+   "eval:(()=>{let e=[...document.querySelectorAll('.dock [role=slider]')].find(e=>/Hits/.test(e.getAttribute('aria-label')));while((e=e.parentElement)&&!(e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)));e.scrollLeft=9999;e.scrollLeft-=262;return e.className})()",
+   "wait:400"
+  ],
   "part": [
-   320,
-   20,
-   640,
-   434
+   0,
+   500,
+   1440,
+   400
   ],
   "pad": 0,
   "marks": [
    [
-    640,
-    92
+    208,
+    560
    ],
    [
-    700,
-    210
+    12,
+    734
    ],
    [
-    500,
-    244
+    106,
+    734
    ],
    [
-    628,
-    425
+    420,
+    718
+   ],
+   [
+    104,
+    836
+   ],
+   [
+    1150,
+    680
+   ],
+   [
+    1150,
+    752
    ]
   ]
  }

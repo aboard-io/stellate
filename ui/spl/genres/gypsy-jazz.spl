@@ -22,18 +22,18 @@ let genre = {
   },
   bass: {reverb: 10, effect: none},
   chords: {
-    sound: "Jazz guitar, sampled", player: "GUITAR", amp: "jazz", level: 3, dark: 1, pan: -13,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "jazz", level: 3, dark: 1, pan: -13,
     reverb: 23, grows: none,
   },
   lead: {
-    sound: "Jazz guitar, sampled", player: "JAZZ GUITAR", phrases: "pairs", in_thirds: false,
+    sound: "Electric guitar, model", player: "JAZZ GUITAR", phrases: "pairs", in_thirds: false,
     dark: 2, pan: 27, echo: 0, reverb: 23, effect: none, moves: none,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "two beat walks"},
   comping: {style: "gypsy pump"},
   melody: {style: "gypsy jazz"},
-  rhythm: {sound: "Steel guitar, sampled", plays: "gypsy pump", level: -14},
-  voice: {sound: "Violin, sampled", plays: "thirds", level: -4},
+  rhythm: {sound: "Steel guitar, model", plays: "gypsy pump", level: -14},
+  voice: {sound: "Violin, model", plays: "thirds", level: -4},
   style: {sound: "jazz", mix: "JAZZ", glue: 2},
 }

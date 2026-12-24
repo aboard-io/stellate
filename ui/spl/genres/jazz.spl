@@ -20,18 +20,18 @@ let genre = {
     level: 0,
   },
   chords: {
-    sound: {"Layered grand, sampled": 5, "Jazz guitar, sampled": 2, "Vibraphone, FM": 1},
+    sound: {"Grand piano, model": 5, "Electric guitar, model": 2, "Vibraphone, model": 1},
     player: "CONCERT GRAND", reverb: 35, effect: {type: "chorus", amount: 35, mix: 50},
     grows: none,
   },
   lead: {
-    sound: {"Scooped tenor, sampled": 3, "Scooped alto, sampled": 3, "Trumpet, sampled": 3},
+    sound: {"Tenor sax, model": 3, "Alto sax, model": 3, "Trumpet, model": 3},
     player: "TENOR SAX", in_thirds: false, level: 0, echo: 15, reverb: 45, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "two then walk"},
   comping: {style: "jazz comping"},
   melody: {style: "bebop"},
-  voice: {sound: "Tenor sax, sampled", plays: "thirds", level: -8},
+  voice: {sound: "Tenor sax, model", plays: "thirds", level: -8},
   style: {sound: "jazz", mix: "JAZZ"},
 }

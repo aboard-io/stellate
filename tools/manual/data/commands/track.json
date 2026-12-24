@@ -1110,6 +1110,37 @@
     "tuning.set",
     "tuning.import"
    ]
+  },
+  "midi.learn": {
+   "about": "Makes a knob or a fader of the song follow a knob on a MIDI controller. One controller moves one thing.",
+   "args": {
+    "at": "The place of the setting in the song, such as `\"tracks.2.level\"`. A knob of a studio or a rack on a track is written `\"tracks.2.host:NAME\"`.",
+    "cc": "The number of the controller. Below 0, the setting follows none."
+   },
+   "ranges": {
+    "cc": "−1 to 127"
+   },
+   "example": "midi.learn at=\"tracks.2.level\" cc=20\nmidi.move cc=20 v=64\nsay song.tracks[2].level",
+   "see": [
+    "midi.move",
+    "zone.add"
+   ]
+  },
+  "midi.move": {
+   "about": "Does what turning a MIDI controller does. The setting that follows the controller moves.",
+   "args": {
+    "cc": "The number of the controller.",
+    "v": "Where the controller is."
+   },
+   "ranges": {
+    "cc": "0 to 127",
+    "v": "0 to 127"
+   },
+   "needs": "a setting that follows the controller",
+   "example": "midi.learn at=\"tracks.1.pan\" cc=21\nmidi.move cc=21 v=100\nsay song.tracks[1].pan",
+   "see": [
+    "midi.learn"
+   ]
   }
  }
 }

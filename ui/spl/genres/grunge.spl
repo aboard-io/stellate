@@ -18,7 +18,7 @@ let genre = {
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, sampled", effect: {type: "fuzz", amount: 55, mix: 60},
+    sound: "Picked bass, model", effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1},
   lead: {

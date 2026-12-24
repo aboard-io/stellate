@@ -804,7 +804,7 @@ int main(int argc, char** argv) {
     {
         bool ok = false;
         const Json j = Json::parse(studio.songJson(true), &ok);
-        check(ok && j["tracks"].size() == 8 && j["name"].str() == "RIVER", "song JSON round-trips");
+        check(ok && j["tracks"].size() == 9 && j["name"].str() == "RIVER", "song JSON round-trips");
     }
 
     std::printf("%s\n", failures ? "STELLATE 88 TEST FAILED" : "STELLATE 88 TEST PASSED");

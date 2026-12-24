@@ -37,7 +37,7 @@ const ctx = vm.createContext({ window, fetch: fakeFetch, performance: { now: () 
 for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
 const M = window.S88;
 await M.ready;
-check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.tracks.length === 8 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
+check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.tracks.length === 9 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
 M.play();
 pump(400);
 console.log('     ', M.transport.playing, M.meters[M.MAX_TRACKS], M.masterMeter, JSON.stringify(M.status.meters));
