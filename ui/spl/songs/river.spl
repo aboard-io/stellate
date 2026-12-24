@@ -580,34 +580,72 @@ choir.patterns = [
 
 # ---- 9 VOICE
 let voice = {
-  name: "VOICE", mode: "AUDIO", color: "TEAL", level: 45, sends: [0, 0, 30],
+  name: "VOICE", mode: "AUDIO", color: "TEAL", level: 34, sends: [0, 0, 18],
+  inserts: [
+    {on: 1, type: "TAPE", p: [46, 24, 0, 0], steps: 65535, mix: 100},
+    {on: 1, type: "TAPE ECHO", p: [3, 38, 24, 46], steps: 65535, mix: 24},
+    {on: 1, type: "SHIMMER", p: [72, 34, 62, 90], steps: 65535, mix: 26},
+  ],
+  eq: {on: 1, low: 70, lowF: 70, mid: 60, midF: 72, midQ: 40, high: 50, highF: 84},
   clips: [
+    {
+      recording: "to-the-river", at: 1, from: 3528, len: 16758, fadeIn: 2646, fadeOut: 8820, gain: -13, lock: 0,
+      name: "Fair, once",
+    },
     {
       recording: "to-the-river", at: 4, from: 3528, len: 59094, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
       name: "Fair river",
     },
     {
-      recording: "to-the-river", at: 16, from: 84672, len: 177723, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      recording: "to-the-river", at: 16, from: 84672, len: 63504, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
       name: "In thy bright",
     },
     {
-      recording: "to-the-river", at: 48, from: 275184, len: 59976, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      recording: "to-the-river", at: 28, from: 153027, len: 72324, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      name: "Clear flow",
+    },
+    {
+      recording: "to-the-river", at: 42, from: 226674, len: 35721, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
+      name: "Of crystal",
+    },
+    {
+      recording: "to-the-river", at: 50, from: 238140, len: 7056, fadeIn: 441, fadeOut: 2646, gain: -10,
+      lock: 0, name: "Crystal, a chip",
+    },
+    {
+      recording: "to-the-river", at: 52, from: 238140, len: 7056, fadeIn: 441, fadeOut: 2646, gain: -13,
+      lock: 0, name: "Crystal, a chip",
+    },
+    {
+      recording: "to-the-river", at: 55, from: 238140, len: 7056, fadeIn: 441, fadeOut: 2646, gain: -16,
+      lock: 0, name: "Crystal, a chip",
+    },
+    {
+      recording: "to-the-river", at: 58, from: 275184, len: 59976, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
       name: "Wandering water",
     },
     {
-      recording: "to-the-river", at: 64, from: 359415, len: 153027, fadeIn: 882, fadeOut: 5292, gain: 0,
-      lock: 0, name: "An emblem",
+      recording: "to-the-river", at: 69.6, from: 358092, len: 37044, fadeIn: 26460, fadeOut: 882, gain: -9,
+      lock: 0, name: "Backwards, into the line", rev: 1,
     },
     {
-      recording: "to-the-river", at: 92, from: 533610, len: 70560, fadeIn: 882, fadeOut: 5292, gain: 0, lock: 0,
-      name: "Unhidden heart",
+      recording: "to-the-river", at: 76, from: 358092, len: 77175, fadeIn: 882, fadeOut: 5292, gain: 3, lock: 0,
+      name: "An emblem",
     },
     {
-      recording: "to-the-river", at: 106, from: 533610, len: 70560, fadeIn: 13230, fadeOut: 26460, gain: -8,
-      lock: 0, name: "Unhidden heart, again",
+      recording: "to-the-river", at: 90, from: 436590, len: 75852, fadeIn: 882, fadeOut: 5292, gain: 4, lock: 0,
+      name: "Of beauty",
     },
     {
-      recording: "to-the-river", at: 119.3, from: 5292, len: 55125, fadeIn: 35280, fadeOut: 882, gain: -4,
+      recording: "to-the-river", at: 104, from: 533610, len: 66150, fadeIn: 882, fadeOut: 5292, gain: 5,
+      lock: 0, name: "Unhidden heart",
+    },
+    {
+      recording: "to-the-river", at: 115, from: 572418, len: 27342, fadeIn: 2646, fadeOut: 8820, gain: -6,
+      lock: 0, name: "Heart, an octave down", pitch: -12, mode: "TONES",
+    },
+    {
+      recording: "to-the-river", at: 119.3, from: 5292, len: 55125, fadeIn: 35280, fadeOut: 882, gain: -7,
       lock: 0, name: "Fair river, turned round", rev: 1,
     },
   ],

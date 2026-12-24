@@ -5,11 +5,20 @@
 // tools/make_songs.js uses it too, when it writes the song.
 'use strict';
 const ID = 900001, RATE = 44100, f = s => Math.round(s * RATE), copy = x => JSON.parse(JSON.stringify(x));
-const PHRASES = [ // [name, sixteenth, from, to, what else]
-  ['Fair river', 4, 0.08, 1.42], ['In thy bright', 16, 1.92, 5.95], ['Wandering water', 48, 6.24, 7.6], ['An emblem', 64, 8.15, 11.62], ['Unhidden heart', 92, 12.1, 13.7],
-  ['Unhidden heart, again', 106, 12.1, 13.7, { gain: -8, fadeIn: f(0.3), fadeOut: f(0.6) }], // (said again, further off)
-  ['Fair river, turned round', 119.3, 0.12, 1.37, { rev: 1, gain: -4, fadeIn: f(0.8), fadeOut: f(0.02) }], // (backwards, up to the bar the verse starts on)
+const far = (gain, more) => ({ gain, fadeIn: f(0.06), fadeOut: f(0.2), ...more }), low = more => far(-11, { pitch: -12, mode: 'TONES', ...more });
+const PHRASES = [ // [name, sixteenth, from, to, what else]. Cut at the breaths and between words, with room left for the echo
+  ['Fair, once', 1, 0.08, 0.46, far(-13)], ['Fair river', 4, 0.08, 1.42],
+  ['In thy bright', 16, 1.92, 3.36], ['Clear flow', 28, 3.47, 5.11], ['Of crystal', 42, 5.14, 5.95],
+  ['Crystal, a chip', 50, 5.4, 5.56, far(-10, { fadeIn: f(0.01), fadeOut: f(0.06) })], ['Crystal, a chip', 52, 5.4, 5.56, far(-13, { fadeIn: f(0.01), fadeOut: f(0.06) })], ['Crystal, a chip', 55, 5.4, 5.56, far(-16, { fadeIn: f(0.01), fadeOut: f(0.06) })],
+  ['Wandering water', 58, 6.24, 7.6], ['Backwards, into the line', 69.6, 8.12, 8.96, { rev: 1, gain: -9, fadeIn: f(0.6), fadeOut: f(0.02) }],
+  ['An emblem', 76, 8.12, 9.87, { gain: 3 }], ['Of beauty', 90, 9.9, 11.62, { gain: 4 }], ['Unhidden heart', 104, 12.1, 13.6, { gain: 5 }],
+  ['Heart, an octave down', 115, 12.98, 13.6, low({ gain: -6 })], // (under it, as if from another room)
+  ['Fair river, turned round', 119.3, 0.12, 1.37, { rev: 1, gain: -7, fadeIn: f(0.8), fadeOut: f(0.02) }], // (backwards, up to the bar the verse starts on)
 ];
+/** what it goes through: tape to warm it, a dark echo a dotted eighth behind, and a hall that rises an octave as it dies away */
+const CHAIN = [['TAPE', [46, 24, 0, 0], 100], ['TAPE ECHO', [3, 38, 24, 46], 24], ['SHIMMER', [72, 34, 62, 90], 26]];
+const LEVEL = 34;
+const EQ = { on: 1, low: 70, lowF: 70, mid: 60, midF: 72, midQ: 40, high: 50, highF: 84 }; // (fuller underneath, the edge taken off)
 const clip = ([name, at, from, to, more]) => ({ media: ID, at, from: f(from), len: f(to - from), fadeIn: f(0.02), fadeOut: f(0.12), gain: 0, lock: 0, name, ...more });
 const own = ['UNDER', 'COMING IN'];
 
@@ -28,7 +37,7 @@ const voice = (song, M) => {
     lanes: [{ dst: 'SEND C', vals: [...Array(4).fill(90), ...Array(60).fill(15)], play: 'LOOP', on: 1 }, { dst: 'LEVEL', vals: Array.from({ length: 64 }, (_, i) => Math.round(5 + 18 * (i / 63) ** 1.6)), play: 'LOOP', on: 1 }] });
   next[at('DRUMS')] = drums.patterns.push(d) - 1;
   const v = song.tracks.length; for (const x of song.scenes) { x.pats.length = v; x.pats.push(-1); }
-  song.tracks.push({ ...M.newTrack(v, { mode: 4 }), name: 'VOICE', color: 'TEAL', level: 45, sends: [0, 0, 30], clips: PHRASES.map(clip) });
+  song.tracks.push({ ...M.newTrack(v, { mode: 4 }), name: 'VOICE', color: 'TEAL', level: LEVEL, sends: [0, 0, 18], eq: EQ, inserts: CHAIN.map(([type, p, mix]) => ({ on: 1, type, p, steps: 65535, mix })), clips: PHRASES.map(clip) });
   return song;
 };
 const ABOUT = 'The demo on nine tracks. D dorian: a voice over the intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.';

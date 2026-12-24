@@ -29,7 +29,7 @@ Table: The tracks of RIVER
 | LEAD | The melody, its answer, and the melody an octave higher | 3 |
 | SINGER | A sung line, a last line, and chords cut by a gate | 3 |
 | CHOIR | Two halves of the chorus, and a long vowel | 3 |
-| VOICE | A recording: four lines of “To the River”, by Edgar Allan Poe, cut into phrases | None |
+| VOICE | A recording: four lines of “To the River”, by Edgar Allan Poe, cut at the breaths. Tape, a dark tape echo and a shimmer hall | None |
 
 To hear the wait in the song itself:
 

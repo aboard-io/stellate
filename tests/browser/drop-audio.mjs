@@ -24,7 +24,7 @@ try {
   let r = await ev(() => { const s = window.S88.song, t = s.tracks.at(-1); return [s.tracks.length, t.mode, t.name, t.clips.map(c => [c.at, c.name])]; }); assert.deepEqual(r, [10, 4, 'My tone', [[320, 'My tone'], [352, 'My tone']]]); assert.equal(await steps(), was + 1); await undo();
   // ---- on a row of recordings: that row
   await ev(() => { const V = window.S88Surface; V.visit('t8.c0', 0); }); await p.waitForTimeout(600); [x, y] = await spot(8, 1); assert.equal(await drag([TONE], x, y, false), 'Bar 1, Voice');
-  await drag([TONE], x, y); await said('My tone starts at bar 1'); r = await ev(() => { const s = window.S88.song; return [s.tracks.length, s.tracks[8].clips.length, s.tracks[8].clips.some(c => c.at === 0 && c.name === 'My tone')]; }); assert.deepEqual(r, [9, 8, true]); await undo();
+  await drag([TONE], x, y); await said('My tone starts at bar 1'); r = await ev(() => { const s = window.S88.song; return [s.tracks.length, s.tracks[8].clips.length, s.tracks[8].clips.some(c => c.at === 0 && c.name === 'My tone')]; }); assert.deepEqual(r, [9, 16, true]); await undo();
   // ---- on a pad's card: its sample, and only that
   [x, y] = await card('t0.pad1'); assert.equal(await drag([TONE], x, y, false), 'Snare, as its sample'); await drag([TONE], x, y); await said('My tone is on'); r = await ev(() => window.S88.song.tracks[0].kit[1].ops.filter(o => o.type !== 'OFF').map(o => [o.type, window.S88.samples[o.sample].name])); assert.deepEqual(r, [['SAMPLE', 'MY TONE']]); await undo();
   // ---- on a pitched sound's card
