@@ -19,7 +19,8 @@ const count = (/** @type {number} */ n) => n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 
 
 /** what is under everything: paper, white or black (docs/ZUI.md, 12) @type {Record<string, string>} */ const GROUND = { paper: '#e9ebea', white: '#ffffff', black: '#000000' };
 /** what one frame gathers for the next @typedef {{ sizes: Map<string, { step: number, at: number }>, packed: Set<string>, fresh: Map<string, number>, dt: number, still: boolean, busy: boolean }} Frame */
-/** @param {{ space: any, measure: (text: string, weight: number) => number, unit?: number, top?: number, code?: Record<string, string>, ground?: string, lineSize?: number, heat?: Map<string, number> }} o
+/** @param {{ space: any, measure: (text: string, weight: number) => number, unit?: number, top?: number, code?: Record<string, string>, ground?: string, lineSize?: number, heat?: Map<string, number>, icon?: (like: string, ink: string) => string }} o
+ * icon: the picture of a kind of thing in an ink, '' for none
  * unit: how large a "pixel" of the rules is in this window's units (a terminal's half cell is about 8 px, so 1/8); top: what the bar over the map takes */
 function create(o) {
   let U = o.unit || 1, FAR = A.FAR * U, ground = o.ground || '#e9ebea'; const space = o.space, code = o.code || {};
@@ -35,6 +36,8 @@ function create(o) {
   /** @type {Map<string, { step: number, at: number }>} */ let sizes = new Map();
   /** the size a group has now, on its way to its step. It leaves a step only when it is 6% past the line @param {string} key @param {number} want in units @param {number} most @param {Frame} f */
   function sized(key, want, most, f) { const was = f.sizes.get(key) || sizes.get(key); let step = Math.min(under(want), most); if (was && step !== was.step && was.step <= most && Math.min(under(want * 1.06), most) >= was.step && Math.min(under(want / 1.06), most) <= was.step) step = was.step; const at = !was || f.still || f.sizes.has(key) ? was && f.sizes.has(key) ? was.at : step : step + (was.at - step) * Math.exp(-f.dt / 60), now = Math.abs(at - step) < 0.05 ? step : at; if (now !== step) f.busy = true; f.sizes.set(key, { step, at: now }); return { step, at: now * U }; }
+  /** the sign of a kind of thing is by its name where the kind begins, and is not said again inside it */
+  const signOf = (/** @type {any} */ c, /** @type {number} */ k) => { const l = c.like && c.like[k] ? c.likes[c.like[k]] : ''; return l && o.icon && (c.up[k] < 0 || c.like[c.up[k]] !== c.like[k]) ? l : ''; };
   const padOf = (/** @type {number} */ w) => (w < 72 * U ? 5 : 8) * U;
   const fits = new Map();
   /** a name in a box from its top left: whole, on up to `rows` lines broken at its own joints, or cut when six letters or more are left. null: it cannot be named
@@ -62,6 +65,9 @@ function create(o) {
     q = peel(kids, { n: 400 });
     if (peeled.size > 2000) peeled.clear(); peeled.set(key, q); return q;
   }
+  const roofs = new WeakMap();
+  /** how much of a thing's top the layout left for its heading, 0..1 of its height */
+  function roofOf(/** @type {any} */ own, /** @type {number} */ at, /** @type {number[]} */ kids) { let m = roofs.get(own.c); if (!m) roofs.set(own.c, m = new Map()); let v = m.get(at); if (v == null) { const r = own.c.rects; let y = Infinity; for (const k of kids) y = Math.min(y, r[4 * k + 1]); v = Math.max(0, (y - r[4 * at + 1]) / r[4 * at + 3]); m.set(at, v); } return v; }
   const round = (/** @type {any} */ own, /** @type {number[]} */ ks) => { const r = own.c.rects; let x = Infinity, y = Infinity, x1 = 0, y1 = 0; for (const k of ks) { x = Math.min(x, r[4 * k]); y = Math.min(y, r[4 * k + 1]); x1 = Math.max(x1, r[4 * k] + r[4 * k + 2]); y1 = Math.max(y1, r[4 * k + 1] + r[4 * k + 3]); } return { x, y, w: x1 - x, h: y1 - y, ks }; };
   /** neighbours in a row that are too small, of things that are not in strips: each run of them is a box, as long as it meets no other */
   function runs(/** @type {any} */ own, /** @type {number[]} */ kids, /** @type {Set<number>} */ out) { const r = own.c.rects, l = kids.slice().sort((a, b) => r[4 * a + 1] - r[4 * b + 1] || r[4 * a] - r[4 * b]), q = []; let run = /** @type {number[]} */ ([]); const end = () => { if (run.length > 1) q.push(run); run = []; }; for (const k of l) { if (!out.has(k) || run.length && Math.abs(r[4 * k + 1] - r[4 * run[0] + 1]) > 1e-6) end(); if (out.has(k)) run.push(k); } end(); return q; }
@@ -71,14 +77,17 @@ function create(o) {
     const c = own.c, r = c.rects, area = r[4 * at + 2] * W * r[4 * at + 3] * H, gap = A.clamp(0.009 * Math.sqrt(area), 2 * U, 10 * U), box = kids.map(k => ({ k, w: r[4 * k + 2] * W - gap, h: r[4 * k + 3] * H - gap })), sum = box.reduce((a, b) => a + Math.max(0, b.w) * Math.max(0, b.h), 0);
     // one size for all: from the box that has the middle of the ground, small ones apart
     let half = sum / 2, mid = 0; for (const b of box.slice().sort((a, b1) => b1.w * b1.h - a.w * a.h)) { mid = Math.sqrt(Math.max(0, b.w) * Math.max(0, b.h)); half -= b.w * b.h; if (half <= 0) break; }
-    const heads = sized(pid + ' heads', 0.8 * A.head({ w: mid, h: mid * 1.3 }), 21, f), type = sized(pid + ' in', mid / 8, Math.min(most, STEPS[STEPS.indexOf(heads.step) + 1]), f), names = new Map(), out = new Set();
-    for (const b of box) { const id = c.ids[b.k], more = !!(c.more[b.k] & 1) || own.kids[b.k].length > 0, was = packed.has(id) ? 1.08 : 1, wt = more ? 600 : 500; let step = type.step, l = label(c.names[b.k], step, b.w / was, b.h / was, more ? 1 : 3, wt); if (!l && step > 11) l = label(c.names[b.k], step = 11, b.w / was, b.h / was, more ? 1 : 3, wt); if (l) names.set(b.k, { lines: l, size: step === type.step ? Math.min(type.at, Math.max(step * U, (b.w - 2 * padOf(b.w)) / Math.max(...l.map(t => wide(t, wt))))) : step * U, weight: wt }); else out.add(b.k); }
+    const heads = sized(pid + ' heads', 0.8 * A.head({ w: mid, h: mid * 1.3 }), Math.min(21, most), f), type = sized(pid + ' in', mid / 8, Math.min(most, STEPS[STEPS.indexOf(heads.step) + 1]), f), names = new Map(), out = new Set();
+    for (const b of box) { const id = c.ids[b.k], more = !!(c.more[b.k] & 1) || own.kids[b.k].length > 0, was = packed.has(id) ? 1.08 : 1, wt = more ? 600 : 500, sign = signOf(c, b.k), sw = sign ? 1.5 * type.step * U : 0; let step = type.step, l = label(c.names[b.k], step, b.w / was - sw, b.h / was, more ? 1 : 3, wt); if (!l && step > 11) l = label(c.names[b.k], step = 11, b.w / was - sw, b.h / was, more ? 1 : 3, wt); if (l) names.set(b.k, { lines: l, size: step === type.step ? Math.min(type.at, Math.max(step * U, (b.w - sw - 2 * padOf(b.w)) / Math.max(...l.map(t => wide(t, wt))))) : step * U, weight: wt, sign }); else out.add(b.k); }
     /** @type {any[]} */ const bundles = []; let lost = 0;
     const bundle = (/** @type {number[]} */ ks) => { const b = round(own, ks), w = b.w * W - gap, h = b.h * H - gap, step = Math.min(type.step, 14), n = ks.length, l = n > 1 && label(n + ' more', step, w, h, 1, 500); if (!l || l[0] !== n + ' more') return false; const by = ks.map(k => c.names[k]).sort((x, y) => x < y ? -1 : 1), span = `${by[0]} \u2013 ${by[n - 1]}`, two = label(span, 11, w, h - step * 1.35 * U - 8 * U, 1, 400); bundles.push({ ...b, name: `${n} more: ${span}`, label: { lines: l, size: step * U, weight: 500, sub: two && two[0] } }); for (const k of ks) { names.delete(k); f.packed.add(c.ids[k]); } return true; };
     if (out.size) { const st = strips(own, at, kids); if (st) {
       // (what is large enough to be looked at on its own is never gathered: the box at the end begins after the last of those, and what is small before it is gathered in its own strip)
-      const own2 = (/** @type {number} */ k) => names.has(k) && r[4 * k + 2] * W * r[4 * k + 3] * H > (120 * U) ** 2, first = st.findIndex(l => l.some(k => out.has(k))); let last = -1; st.forEach((l, n) => { if (l.some(own2)) last = n; }); let j = Math.max(first, last + 1);
-      for (const l of st.slice(first, j)) { let run = /** @type {number[]} */ ([]); for (const k of [...l, -1]) { if (out.has(k)) run.push(k); else { if (run.length > 1) bundle(run); run = []; } } }
+      const own2 = (/** @type {number} */ k) => names.has(k) && r[4 * k + 2] * W * r[4 * k + 3] * H > (120 * U) ** 2 && Math.min(r[4 * k + 2] * W, r[4 * k + 3] * H) > 72 * U, first = st.findIndex(l => l.some(k => out.has(k))); let last = -1; st.forEach((l, n) => { if (l.some(own2)) last = n; }); let j = Math.max(first, last + 1);
+      /** strips of one thing each, one after another on the same side, are a row @type {number[][]} */ const rows = [], side = (/** @type {number} */ k, /** @type {number} */ n) => [0, 1].some(d => Math.abs(r[4 * k + d] - r[4 * n + d]) < 1e-6 && Math.abs(r[4 * k + 2 + d] - r[4 * n + 2 + d]) < 1e-6); for (const l of st.slice(first, j)) { const w = rows[rows.length - 1]; if (l.length === 1 && w && w.length && /** @type {any} */ (w).one && side(w[w.length - 1], l[0]) && (w.length < 2 || side(w[0], l[0]))) w.push(l[0]); else { const n = /** @type {any} */ (l.slice()); n.one = l.length === 1; rows.push(n); } }
+      for (const l of rows) for (let i = 0; i < l.length; ++i) if (out.has(l[i]) && !f.packed.has(c.ids[l[i]])) { let a = i, b = i; while (b + 1 < l.length && out.has(l[b + 1])) ++b;
+        // (one alone, or a few with no room for their name, take in the smaller of their neighbours until the box can say how many it holds)
+        const free = (/** @type {number} */ n) => n >= 0 && n < l.length && !own2(l[n]) && !f.packed.has(c.ids[l[n]]), big = (/** @type {number} */ n) => r[4 * l[n] + 2] * r[4 * l[n] + 3]; while (!bundle(l.slice(a, b + 1))) { const p = free(a - 1), n = free(b + 1); if (!p && !n) break; if (p && (!n || big(a - 1) <= big(b + 1))) --a; else ++b; } i = b; }
       const tail = st.slice(j).flat(); if (tail.some(k => out.has(k))) { for (; j > last; --j) if (bundle(st.slice(j).flat())) break; if (j < 0) return { names, bundles, lost: out.size, share: 0, gap, heads, type }; }
     } else for (const l of runs(own, kids, out)) bundle(l); }
     for (const k of out) if (!f.packed.has(c.ids[k])) { ++lost; f.packed.add(c.ids[k]); }
@@ -88,7 +97,8 @@ function create(o) {
   /** how many letters across a text needs: 19 lines in 20 fit, and what is longer runs on to its column's edge. Reckoned once a page of it has come, and kept, so that nothing jumps */
   function wideOf(/** @type {any} */ t) { if (t.wide && t.of === t.pages.size) return t.wide; const l = []; for (let i = 0; i < t.lines.length; i += Math.ceil(t.lines.length / 4000)) if (t.lines[i]) l.push(t.lines[i].length); l.sort((a, b) => a - b); t.of = t.pages.size; t.wide = A.clamp(Math.ceil((l[Math.floor(l.length * 0.95)] || 60) / 8) * 8, 24, 120); return t.wide; }
 
-  /** @param {View} v @param {{ w: number, h: number }} win @param {number} dt ms since the last one @param {{ layer?: string, chosen?: string | null, found?: Set<string> | null, still?: boolean, end?: View | null, hide?: string | null, under?: Record<string, number> | null, calm?: string, unit?: number, ground?: string, soon?: Set<string> }} [q]
+  /** @param {View} v @param {{ w: number, h: number }} win @param {number} dt ms since the last one @param {{ layer?: string, chosen?: string | null, found?: Set<string> | null, still?: boolean, end?: View | null, hide?: string | null, under?: Record<string, number> | null, calm?: string, unit?: number, ground?: string, soon?: Set<string>, like?: string, from?: Map<string, { x: number, y: number, w: number, h: number }> | null, turn?: number }} [q]
+   * like: a kind of thing to light everywhere. from, turn: where things were on the screen before the map was turned about, and how far they have come, 0..1
    * under: how many of what is found each container holds. calm: 'lit' pales the rest, 'sparse' leaves it an outline. unit: type times larger. soon: chunks a flight will need
    * end: where a flight ends, whose chunks are asked for first. hide: a thing the host draws itself (locked) */
   function build(v, win, dt, q = {}) {
@@ -104,27 +114,27 @@ function create(o) {
     /** one thing. s: its ground on the screen, that things lie in; it is drawn half a gap smaller all round. a: how much of it is seen. head: how far down headings already reach.
      * inn: it is in something found. set: how its group is set: its name when closed, the gap, the size of headings @returns {void} */
     function node(h, i, s, depth, a, up, head, ask, rows = 0, inn = false, set = null) {
-      if (!A.inSight(s, win) || s.w < 1) return;
-      const c = h.c, id = c.ids[i], kind = c.kinds[c.kind[i]], name = c.names[i], was = open.get(id), wide1 = (was || 0) > 0.5, isNear = A.isNear(s, win, wide1, FAR) && (!depth || A.past(A.head(s), 14 * U, wide1)), split = !!(c.more[i] & 1) && i > 0;
-      const mine = inn || !q.found || q.found.has(id), holds = !mine && !!q.under && q.under[id] > 0; if (q.calm === 'sparse' && q.under && !mine && !holds && depth > 0) return; // (sparse: what is not in it is not there, and what holds it says how many)
+      const c = h.c, id = c.ids[i], old = q.from && q.turn != null && q.turn < 1 && q.from.get(id); if (old) s = A.between(old, s, A.smooth(q.turn || 0)); if (!A.inSight(s, win) || s.w < 1) return;
+      const kids0 = h.kids[i], roof0 = kids0.length ? Math.max(A.head(s), roofOf(h, i, kids0) * s.h) : A.head(s), kind = c.kinds[c.kind[i]], name = c.names[i], was = open.get(id), wide1 = (was || 0) > 0.5, isNear = A.isNear(s, win, wide1, kids0.length ? FAR * 0.75 : FAR) && (!depth || A.past(roof0, 12.5 * U, wide1)) && (depth < 2 || !signOf(c, i) || A.past(A.extent(s), 2.6 * FAR, wide1) || A.cover(s, win) > (wide1 ? 0.5 : 0.6)), split = !!(c.more[i] & 1) && i > 0;
+      const like = c.like && c.likes ? c.likes[c.like[i]] : '', alike = !q.like || like === q.like, mine = (inn || !q.found || q.found.has(id)) && (alike || !like), holds = !mine && !!q.under && q.under[id] > 0 && (alike || !like); if (q.calm === 'sparse' && q.under && !mine && !holds && depth > 0) return; // (sparse: what is not in it is not there, and what holds it says how many)
       let own = h, at = i, kids = h.kids[i];
       if (split && isNear) { const got = space.get(id, (ask ? 0 : 10) + A.cost(s, win)); if (got) { own = got; at = 0; kids = got.kids[0]; } }
       const inOne = own === h ? null : s;
       if (ask) { if (isNear) for (const k of kids) node(own, k, inChunk(own, k, inOne, h, i, s), depth + 1, 1, id, 0, true, 0, mine && !!q.found); return; }
-      const g = set ? set.gap : 0, d = { x: s.x + g / 2, y: s.y + g / 2, w: s.w - g, h: s.h - g }, has = kids.length > 0, text = !!(c.more[i] & 2), tiny = depth > 0 && A.head(s) < 11 * U;
+      const g = set ? set.gap : 0, d = { x: s.x + g / 2, y: s.y + g / 2, w: s.w - g, h: s.h - g }, has = kids.length > 0, text = !!(c.more[i] & 2), roof = has ? roofOf(own, at, kids) * s.h : A.head(s), tiny = depth > 0 && roof < 11 * U;
       // its heading: a band the layout leaves free, and a size that all in its group share when they can
-      const f = own === h ? frame(h, i, s) : s, inGap = has ? A.clamp(0.009 * Math.sqrt(s.w * s.h), 2 * U, 10 * U) : 0, bar = Math.min(34 * U, has ? A.head(s) - g / 2 + inGap / 2 : Math.max(A.head(s), Math.min(26 * U, 0.12 * s.h))), own1 = Math.min(under(Math.max(11 * U, bar * 0.8)), 21), hz = set && set.heads.step <= own1 ? set.heads.at : own1 * U, hstep = set ? Math.min(own1, set.heads.step) : 26;
+      const f = own === h ? frame(h, i, s) : s, inGap = has ? A.clamp(0.009 * Math.sqrt(s.w * s.h), 2 * U, 10 * U) : 0, bar = Math.min(34 * U, has ? roof - g / 2 + inGap / 2 : Math.max(A.head(s), Math.min(26 * U, 0.12 * s.h))), own1 = Math.min(under(Math.max(11 * U, bar * 0.8)), 21), hz = set && set.heads.step <= own1 ? set.heads.at : own1 * U, hstep = set ? Math.min(own1, set.heads.step) : 26;
       const br = has && isNear && !tiny ? brood(own, id, at, kids, f.w, f.h, depth ? below(hstep) : 26, fr) : null;
       const can = isNear && !tiny && (has ? !!br && (depth === 0 || br.share > (wide1 ? 0.35 : 0.5) || A.cover(s, win) > (wide1 ? 0.5 : 0.6)) : text), first = was == null && (!up || byId.has(up) && open.get(up) === undefined), op = tiny ? 0 : q.still || first ? (can ? 1 : 0) : A.opening(was || 0, can, dt); next.set(id, op); if (op !== (can ? 1 : 0)) busy = true;
-      const base = c.colors[c.color[i]] || '#c9cfd0', heat = o.heat && o.heat.get(id) || 0, layer = q.layer && c.layers && c.layers[q.layer], lay = layer ? layer[i] : -1, faded = mine || holds || !q.under && has ? 1 : 0.25;
+      const base = c.colors[c.color[i]] || '#c9cfd0', heat = o.heat && o.heat.get(id) || 0, layer = q.layer && c.layers && c.layers[q.layer], lay = layer ? layer[i] : -1, faded = mine || holds || !q.under && has && !q.like ? 1 : 0.25;
       const col = lay >= 0 ? mix('#eef0ef', '#c2410c', lay) : base, paper = has || op > 0 ? mix(ground, col, depth === 0 ? 0 : 0.16) : col, fill = op > 0 ? mix(has || split ? mix(ground, col, 0.42) : col, paper, A.smooth(op)) : has || split ? mix(ground, col, 0.42) : col, al = a * faded, un = A.underOf(op) * al;
-      const me = { id, name, kind, chunk: c.id, i, x: s.x, y: s.y, w: s.w, h: s.h, depth, near: op > 0.5, more: c.more[i], up, size: c.size[i], note: c.notes[i] }; shown.push(me); byId.set(id, me); if (id === q.hide) return;
+      const me = { id, name, kind, chunk: c.id, i, x: s.x, y: s.y, w: s.w, h: s.h, depth, near: op > 0.5, head: roof, like, more: c.more[i], up, size: c.size[i], note: c.notes[i] }; shown.push(me); byId.set(id, me); if (id === q.hide) return;
       const r = Math.min((op > 0 ? 6 : 4) * U, 0.1 * Math.min(d.w, d.h)); out.push({ op: 'rect', ...d, r, color: heat > 0.01 ? mix(fill, '#ff7a1a', heat) : fill, a: al, id });
       if (id === q.chosen) chosenAt(d, id);
       const lab = set && set.label || depth > 0 && op <= 0 && (l => l && { lines: l, size: 11 * U, weight: 500 })(label(name, 11, d.w, d.h, 3, 500)) || null;
       if (op <= 0) { if (depth > 0 && lab) named(lab, d, head, inkOn(fill), al, id); return; }
       // the heading keeps to the top of the window while any of it is in sight, under those of what it is in, and leaves with it. What the eye is wholly inside is named by the bar over the map
-      const inside = s.x <= 0 && s.x + s.w >= win.w && s.y < head, hy = rows < 4 && !inside ? Math.min(Math.max(d.y, head), d.y + d.h - bar) : d.y, stuck = hy > d.y + 0.5, P = padOf(d.w), hx = Math.max(d.x, 0) + P, end = Math.min(win.w, d.x + d.w) - P, room = end - hx, show = depth > 0 && room > 18 * U, pin = show && stuck;
+      const inside = s.x <= 0 && s.x + s.w >= win.w && s.y < head, hy = rows < 4 && !inside ? Math.min(Math.max(d.y, head), d.y + d.h - bar) : d.y, stuck = hy > d.y + 0.5, P = padOf(d.w), sign = signOf(c, i), hx0 = Math.max(d.x, 0) + P, hx = hx0 + (sign ? 1.45 * hz : 0), end = Math.min(win.w, d.x + d.w) - P, room = end - hx, show = depth > 0 && room > 18 * U, pin = show && stuck;
       if (un > 0.01 && br) {
         const low = pin ? Math.max(head, hy + bar) : head, r1 = rows + (pin ? 1 : 0);
         for (const b of br.bundles) bundleAt(b, inChunk(own, -1, inOne, h, i, s, b), own, id, depth + 1, un, low, paper, base, br.gap, mine && !!q.found);
@@ -134,6 +144,7 @@ function create(o) {
       // (one name all the way: from its place when closed to its place in the heading, which is the same left edge)
       const way = A.smooth(2 * op), z0 = lab ? lab.size : hz, z = z0 + (hz - z0) * way, y1 = hy + bar / 2 + z * 0.35, y0 = top1(lab, d, head), t = cut(name, z, room, 700), ink = inkOn(paper); if (!t) return;
       if (stuck) out.push({ op: 'rect', x: d.x, y: hy, w: d.w, h: bar, r: 0, color: paper, a: al, id: id + ' head' });
+      if (sign) signAt(sign, hx0, y0 + (y1 - y0) * way, z, ink, al, id);
       out.push({ op: 'text', x: hx, y: y0 + (y1 - y0) * way, size: z, weight: op < 0.5 && lab ? lab.weight : 700, color: ink, a: al, text: t, most: room, id, role: 'heading' });
       if (un <= 0.01 || t !== name) return; const nz = Math.max(11 * U, below(hstep) * U), many = c.size[i] ? count(c.size[i]) : '', mw = many ? wide(many, 500) * nz : 0, x1 = hx + wide(t, 700) * z + 10 * U; let to = end;
       if (many && end - mw > x1 && d.x + d.w <= win.w) { out.push({ op: 'text', x: end - mw, y: y1, size: nz, weight: 500, color: ink, a: un * 0.7, text: many, most: mw, id, role: 'note' }); to = end - mw - 12 * U; }
@@ -143,10 +154,13 @@ function create(o) {
     /** the first line of a name in its box: at the top left, or in the middle of a low one; it keeps to what is in sight of the box */
     function top1(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head) { if (!l) return d.y; const hh = l.lines.length * l.size * 1.2 + (l.sub ? 11 * 1.35 * U : 0), p = Math.min(padOf(d.w), Math.max(1 * U, (d.h - hh) / 2)); return Math.min(Math.max(d.y, head) + p, d.y + d.h - p - hh) + l.size * 0.92; }
     function named(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head, /** @type {string} */ color, /** @type {number} */ a, /** @type {string} */ id) {
-      const P = padOf(d.w), wd = Math.max(...l.lines.map((/** @type {string} */ t) => wide(t, l.weight) * l.size)), x = Math.min(Math.max(d.x, 0) + P, Math.max(d.x + P, d.x + d.w - P - wd)), y = top1(l, d, head);
+      const P = padOf(d.w), sw = l.sign ? 1.45 * l.size : 0, wd = sw + Math.max(...l.lines.map((/** @type {string} */ t) => wide(t, l.weight) * l.size)), x = sw + Math.min(Math.max(d.x, 0) + P, Math.max(d.x + P, d.x + d.w - P - wd)), y = top1(l, d, head);
+      if (sw) signAt(l.sign, x - sw, y, l.size, color, a, id);
       l.lines.forEach((/** @type {string} */ t, /** @type {number} */ k) => out.push({ op: 'text', x, y: y + k * l.size * 1.2, size: l.size, weight: l.weight, color, a, text: t, most: d.w, id, role: 'face' }));
       if (l.sub) out.push({ op: 'text', x, y: y + l.lines.length * l.size * 1.2 + 1 * U, size: 11 * U, weight: 400, color, a: a * 0.75, text: l.sub, most: d.w, id, role: 'note' });
     }
+    /** a kind's sign, on the same line as its name: 1.1 of the letters' size */
+    function signAt(/** @type {string} */ l, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {string} */ ink, /** @type {number} */ a, /** @type {string} */ id) { const src = o.icon && o.icon(l, ink); if (src) out.push({ op: 'image', x, y: y - z * 0.91, w: z * 1.1, h: z * 1.1, a, src, id: id + ' sign' }); }
     function bundleAt(/** @type {any} */ b, /** @type {any} */ s, /** @type {any} */ own, /** @type {string} */ up, /** @type {number} */ depth, /** @type {number} */ a, /** @type {number} */ head, /** @type {string} */ paper, /** @type {string} */ base, /** @type {number} */ g, /** @type {boolean} */ inn) {
       if (!A.inSight(s, win)) return; const ids = b.ks.map((/** @type {number} */ k) => own.c.ids[k]), hits = q.found ? ids.filter((/** @type {string} */ z) => q.found && q.found.has(z) || q.under && q.under[z] > 0).length : 0; if (q.calm === 'sparse' && q.under && !hits && !inn) return;
       let hot = 0; if (o.heat && o.heat.size) for (const z of ids) hot = Math.max(hot, o.heat.get(z) || 0); const id = up + ' more ' + b.ks[0], d = { x: s.x + g / 2, y: s.y + g / 2, w: s.w - g, h: s.h - g }, f0 = mix(paper, base, 0.12), fill = hot > 0.01 ? mix(f0, '#ff7a1a', hot) : f0, me = { id, name: hits ? `${hits} found in ${b.name}` : b.name, kind: 'bundle', chunk: own.c.id, i: -1, x: s.x, y: s.y, w: s.w, h: s.h, depth, near: false, more: 0, up, size: 0, note: '', holds: ids }; shown.push(me); byId.set(id, me);

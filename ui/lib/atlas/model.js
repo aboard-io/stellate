@@ -6,30 +6,32 @@
 'use strict';
 const need = (/** @type {string} */ f, /** @type {string} */ g) => typeof module !== 'undefined' && module.exports ? require(f) : /** @type {any} */ (root)[g];
 const A = need('./math.js', 'S88AtlasMath'), Lock = need('./lock.js', 'S88AtlasLock'), Space = need('./space.js', 'S88AtlasSpace'), Scene = need('./scene.js', 'S88AtlasScene'), Commands = need('./commands.js', 'S88AtlasCommands');
-const IN_MS = 220, OUT_MS = 260, BACK = 0.62, FILL = 0.86, HEAT_MS = 900;
+const IN_MS = 220, OUT_MS = 260, TURN_MS = 520, BACK = 0.62, FILL = 0.86, HEAT_MS = 900;
 /** @typedef {import('./index').View} View @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 /** what a person has set, and undo gives back. All of it can be written down
- * @typedef {{ layer: string, scope: import('./index').Scope | null, calm: import('./index').Calm, links: boolean, type: number, ground: string, one: boolean, quiet: boolean, follow: string | null }} Set */
+ * @typedef {{ layer: string, scope: import('./index').Scope | null, calm: import('./index').Calm, links: boolean, type: number, ground: string, one: boolean, quiet: boolean, like: string, turn: string, follow: string | null }} Set */
 const GROUNDS = /** @type {const} */ (['paper', 'white', 'black']);
-/** @param {{ source: import('./index').Source & import('./index').MoreSource, measure: (t: string, w: number) => number, traits?: (n: any) => import('./index').LockTraits | null, unit?: number, top?: number, code?: Record<string, string>, ground?: string,
- *   woke?: () => void, say?: (words: string) => void, moved?: () => void, only?: (source: any, found: any) => import('./index').Source, commands?: any[], still?: () => boolean, live?: (e: import('./index').LiveEvent) => void, wait?: (ms: number) => Promise<void>,
+/** @param {{ source: import('./index').Source & import('./index').MoreSource, measure: (t: string, w: number) => number, traits?: (n: any) => import('./index').LockTraits | null, unit?: number, top?: number, foot?: () => number, code?: Record<string, string>, ground?: string,
+ *   woke?: () => void, say?: (words: string) => void, moved?: () => void, only?: (source: any, found: any) => import('./index').Source, commands?: any[], icon?: (like: string, ink: string) => string, likes?: any[], still?: () => boolean, live?: (e: import('./index').LiveEvent) => void, wait?: (ms: number) => Promise<void>,
  *   lock?: { begin?: (L: any) => void, move?: (r: Rect) => void, arrive?: (L: any) => void, leave?: (L: any) => void, land?: () => void, pull?: (scale: number, goes: boolean) => void, edge?: () => boolean } }} o */
 function create(o) {
   const hook = o.lock || {}, woke = o.woke || (() => {}), top = o.top || 0, still = o.still || (() => false), registry = Commands.all(o.commands);
   /** what is happening now, going cold @type {Map<string, number>} */ const heat = new Map();
   const spaceOf = (/** @type {any} */ source) => Space.create(source, { changed: woke, wait: o.wait, live: (/** @type {any} */ e) => { heat.set(e.id, Math.max(heat.get(e.id) || 0, A.clamp(+e.heat || 0, 0, 1))); if (o.live) o.live(e); woke(); } });
-  const sceneOf = (/** @type {any} */ sp) => Scene.create({ space: sp, measure: o.measure, top, unit: o.unit, code: o.code, heat, ground: o.ground });
+  const sceneOf = (/** @type {any} */ sp) => Scene.create({ space: sp, icon: o.icon, measure: o.measure, top, unit: o.unit, code: o.code, heat, ground: o.ground });
+  /** the first level laid for this window and this way about, over the same parts */ const laid = () => { const s = /** @type {any} */ (o.source); return s.turned ? s.turned({ turn: set.turn, tall: upright }) : s; }; let upright = false;
+  /** where things were when it was turned, and since when @type {{ from: Map<string, Rect>, t0: number } | null} */ let turning = null;
   let space = spaceOf(o.source), scene = sceneOf(space); /** the whole space, while only what was found is shown @type {{ space: any, scene: any, v: View, chosen: string | null } | null} */ let whole = null;
   /** @type {View} */ let v = { x: 0, y: 0, z: 1 }; let size = { w: 1, h: 1 }, now = 0, last = 0, ready = false, floor = 1e-6, holes = 0, shut = false, why = '';
   /** @type {string | null} */ let chosen = null; /** @type {any} */ let found = null; /** @type {{ ids: Set<string>, under: Record<string, number>, total: number } | null} */ let lit = null;
-  /** @type {Set} */ let set = { layer: '', scope: null, calm: 'lit', links: false, type: 1, ground: 'paper', one: false, quiet: false, follow: null }; /** @type {Set[]} */ const past = [];
+  /** @type {Set} */ let set = { layer: '', scope: null, calm: 'lit', links: false, type: 1, ground: 'paper', one: false, quiet: false, like: '', turn: '', follow: null }; /** @type {Set[]} */ const past = [];
   /** a flight @type {{ at: (t: number) => View, ms: number, to: View, t0: number } | null} */ let way = null; /** @type {{ vx: number, vy: number, t0: number, x: number, y: number, z: number } | null} */ let slide = null;
   /** a thing it is going to whose place is not known yet @type {{ id: string, path: string[] | null, share: number, lock: boolean, now: boolean, n: number } | null} */ let goal = null; let goals = 0;
   /** what is locked, or on its way @type {any} */ let L = null;
   const lock = Lock.create({ traits: (/** @type {string} */ id) => { const n = L && L.id === id ? L.n : scene.of(id); return n && o.traits ? o.traits(n) : null; } });
 
   const say = (/** @type {string} */ t) => { if (o.say && t) o.say(t); }, rootId = () => space.source.root, tall = () => { const h = space.peek(rootId()); return h ? 1 / h.c.aspect : 0.6; };
-  const home = () => A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top } }), box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
+  const home = () => A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top, bottom: o.foot ? o.foot() : 0 } }), box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
   const worldOf = (/** @type {Rect} */ s) => ({ x: v.x + s.x / v.z, y: v.y + s.y / v.z, w: s.w / v.z, h: s.h / v.z });
   const isLocked = () => lock.state === 'locked' || lock.state === 'pulling', going = () => !!(L && L.going);
   const stop = () => { way = null; slide = null; goal = null; after = null; };
@@ -79,20 +81,22 @@ function create(o) {
     lockTick(); seek(); keep(); for (const [id, x] of heat) { const n = x * Math.exp(-dt / HEAT_MS); if (n < 0.02) heat.delete(id); else { heat.set(id, n); more = true; } }
     let list = null; const covered = L && !L.going;
     if (!covered) {
-      if (goal && goal.path) for (const k of goal.path) wants.add(k); const s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: lit && !found ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, soon: wants }); wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
+      if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: lit && !found ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
       if (after && !way && !goal) { if (scene.of(after.id)) { const id = after.id; after = null; send({ type: 'press', id }); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
     }
     if (!ready && space.peek(rootId())) { ready = true; floor = home().z * 0.6; v = home(); more = true; moved(); }
     return { list, more: more || !!way || !!slide };
   }
   /** @type {Set<string>} */ const wants = new /** @type {any} */ (globalThis).Set();
-  function resize(/** @type {{ w: number, h: number }} */ n) { const was = size, w = Math.max(1, n.w), h = Math.max(1, n.h); if (w === was.w && h === was.h) return; size = { w, h }; if (!ready) return; floor = home().z * 0.6; if (L || was.w <= 1) return; const c = A.toWorld(v, was.w / 2, was.h / 2), z = v.z * w / was.w; way = null; v = { z, x: c.x - w / 2 / z, y: c.y - h / 2 / z }; }
+  function resize(/** @type {{ w: number, h: number }} */ n) { const was = size, w = Math.max(1, n.w), h = Math.max(1, n.h); if (w === was.w && h === was.h) return; size = { w, h }; const t1 = w < h * 0.8; if (t1 !== upright && !L && !whole) { upright = t1; if (/** @type {any} */ (o.source).turned) { relay(false); return; } } if (!ready) return; floor = home().z * 0.6; if (L || was.w <= 1) return; const c = A.toWorld(v, was.w / 2, was.h / 2), z = v.z * w / was.w; way = null; v = { z, x: c.x - w / 2 / z, y: c.y - h / 2 / z }; }
 
   // ---- settings: every change can be taken back
   function change(/** @type {Partial<Set>} */ n) { if (Object.keys(n).every(k => JSON.stringify(/** @type {any} */ (set)[k]) === JSON.stringify(/** @type {any} */ (n)[k]))) return false; past.push({ ...set }); if (past.length > 100) past.shift(); apply({ ...set, ...n }); return true; }
   let asks = 0;
+  /** the map laid another way. What is in both goes from its old place on the screen to its new one */
+  function relay(/** @type {boolean} */ fly1) { const from = new Map(); if (fly1 && !still()) for (const s of scene.shown) if (s.kind !== 'bundle') from.set(s.id, { x: s.x, y: s.y, w: s.w, h: s.h }); stop(); drop(); if (whole) { space.close(); space = whole.space; whole = null; } space.close(); space = spaceOf(laid()); scene = sceneOf(space); ready = false; chosen = null; turning = from.size ? { from, t0: -1 } : null; woke(); }
   function apply(/** @type {Set} */ n) {
-    const was = set; set = n; woke(); const same = JSON.stringify(was.scope) === JSON.stringify(n.scope); if (same && (was.calm === 'only') === (n.calm === 'only')) return;
+    const was = set; set = n; woke(); if (was.turn !== n.turn) { relay(true); if (n.scope) { lit = null; } } const same = JSON.stringify(was.scope) === JSON.stringify(n.scope); if (same && was.turn === n.turn && (was.calm === 'only') === (n.calm === 'only')) return;
     if (!n.scope) { lit = null; ++asks; unonly(); return; } const mine = ++asks; if (same && lit) { swap(); return; }
     Promise.resolve().then(() => { if (!space.source.scope && !(whole && whole.space.source.scope)) throw Error('no scopes here'); return (whole ? whole.space : space).source.scope(n.scope); }).then((/** @type {any} */ f) => { if (mine !== asks || shut) return; lit = { ids: new (/** @type {any} */ (globalThis).Set)(f.ids), under: f.under || {}, total: f.total }; swap(); say(f.total === 1 ? '1 match' : f.total + ' matches'); woke(); }, () => { if (mine === asks) { set = { ...set, scope: null, calm: 'lit' }; lit = null; unonly(); say('That could not be looked for'); woke(); } });
   }
@@ -107,8 +111,8 @@ function create(o) {
     slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, undo() { const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, find(/** @type {string[] | null} */ ids) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); woke(); }, away() { if (L) L.home = true; },
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },
     facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },
-    get view() { return { ...v }; }, get size() { return size; }, get top() { return top; }, get floor() { return floor; }, /** what a pixel of the rules is now, with the person's size of type */ get unit() { return (o.unit || 1) * set.type; }, get now() { return now; }, get chosen() { return chosen; }, get set() { return set; }, get ready() { return ready; }, get lit() { return lit; }, get only() { return !!whole; }, get way() { return way; }, get goal() { return goal && goal.id; }, get L() { return L; }, get canUndo() { return past.length > 0; },
-    lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: (/** @type {any} */ n) => n && o.traits ? o.traits(n) : null, get moving() { return !!way || !!slide || going() || !!goal || !!after; }, get why() { return why; }, commands: registry,
+    get view() { return { ...v }; }, get size() { return size; }, get top() { return top; }, get floor() { return floor; }, /** what a pixel of the rules is now, with the person's size of type */ get unit() { return (o.unit || 1) * set.type; }, get now() { return now; }, get chosen() { return chosen; }, get set() { return set; }, get ready() { return ready; }, get lit() { return lit; }, get only() { return !!whole; }, get canTurn() { return !!(/** @type {any} */ (o.source).turned); }, get likes() { return o.likes || /** @type {any} */ (o.source).likes || []; }, get upright() { return upright; }, get way() { return way; }, get goal() { return goal && goal.id; }, get L() { return L; }, get canUndo() { return past.length > 0; },
+    lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: (/** @type {any} */ n) => n && o.traits ? o.traits(n) : null, get moving() { return !!way || !!slide || going() || !!goal || !!after || !!turning; }, get why() { return why; }, commands: registry,
     /** do a command. Gives what it said, or false when it cannot be done now (and then nothing has changed; `why` says why) @param {string} id @param {any} [args] @param {number} [t] */
     run(id, args, t) { if (t != null) now = Math.max(now, t); const c = registry.get(id); if (!c) { why = 'there is no command ' + id; return false; } const bad = Commands.wrong(c.input, args || {}); if (bad) { why = bad; return false; } const can = c.when ? c.when(m) : true; if (can !== true) { why = typeof can === 'string' ? can : 'not now'; return false; } why = ''; const said = c.does(m, args || {}); if (!c.reads) woke(); if (typeof said === 'string') { if (!c.reads) say(said); return said; } return true; },
     /** all of it, to be written down and given back @returns {any} */ save: () => JSON.parse(JSON.stringify({ view: way ? way.to : v, chosen, locked: isLocked() ? lock.id : null, set })),

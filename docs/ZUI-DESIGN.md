@@ -143,3 +143,24 @@ They come from traces in `node tests/atlas-traits.test.mjs`. That shows where th
 | Keys only | Enter takes the id that is chosen. |
 
 Not settled: an **Inspect** switch in Where, so that coming near never locks, and a second Close at the bottom right on a phone.
+
+## Kinds
+
+Five kinds, each with one color and one sign, the same in every product: Interface (blue, a window), Engine (orange, a wave), Tools (yellow, a wrench), Tests (green, a tick), Docs (violet, a page). `ROLES` in `tools/atlas/index.mjs` has the colors, `SIGNS` in `ui/atlas-page.js` the signs. The sign is there for whoever does not see the color. Products are neutral gray: their heading is what says them.
+
+| View | Plan |
+|---|---|
+| By product, wide | Products by size. In each, Interface and Engine on top, then Tools, Tests and Docs in thirds along the bottom |
+| By product, a phone | Two even columns, the largest first, the same plan in each |
+| By kind, wide | A table: a column for each kind, a row for each product. A gap says the product has none |
+| By kind, a phone | A band for each kind, three products across, always in the same order |
+
+Turning takes 520 ms, and none at all where motion is reduced.
+
+## Type and spacing
+
+- Sizes are steps, 11, 12, 14, 17, 21 and 26, and nothing is between them at rest.
+- All names in one group have one size, taken from its middling box. A name that does not fit is set at 11, and if that does not fit it is gathered with its neighbors in a box that says how many.
+- Weight says level: 700 for the heading of what is open, 600 for what can be opened, 500 for what cannot, 400 for what is said about it.
+- A name begins at the left edge of its box, closed or open, with the sign before it.
+- The gap in a group is 0.009 of the side of its ground, from 2 to 10 px. The layout knows nothing of it.

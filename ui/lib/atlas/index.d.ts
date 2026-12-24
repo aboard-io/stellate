@@ -140,4 +140,8 @@ export interface MoreSource {
 }
 
 // ------------------------------------------------------------------ commands (8)
+/** What a Source may say of its things beyond their colors: the same word is the same kind of thing anywhere (docs/ZUI.md, 15) */
+export interface Likes { like?: number[]; likes?: string[] }
+/** A Source that can lay its first level in other ways over the same parts: tall for a phone, or turned about */
+export interface Turning { turned?(how: { turn: string; tall: boolean }): Source }
 export interface Command<M = any> { id: string; doc: string; keys?: string; /** how a thumb gets to it: 'bar', 'more', 'tap', 'pinch', 'drag', 'find', 'view' (in the locked view), or 'gesture' for what only reports one */ touch?: string; input?: Record<string, unknown>; when?: (m: M) => boolean | string; does: (m: M, args: any) => string | void; reads?: true }

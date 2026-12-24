@@ -169,7 +169,7 @@ Not a mode beside the map. The map has these always, and a test holds each.
 Most people's only computer is a phone. The map is designed at 390 by 844, held in one hand, on a slow network, and then given more room; never the other way about.
 
 - **Everything by thumb.** Every command that is not only a report of a gesture has a way to it by touch (`touch` in its entry), and a test holds that. Nothing needs hover, a right click, two hands or a key. A pinch always has a one-finger twin:
-  tap to go in, the bar's Up to go out, a double tap held and dragged to zoom.
+  tap to go in, the bar's Up to go out, + and − by the thumb to zoom.
 - **The bar is at the bottom**, within the thumb's reach and clear of the system's own edge: Up, where you are, Find, and More. What More holds comes up as a sheet of at most half the window, over the map, which stays live above it.
 - **One finger on the map pans, two zoom.** In a locked view one finger is the view's own (it scrolls, it draws), and two fingers pinched well in leave it. A pinch never makes, moves or presses anything.
 - **The strips are laid for the window.** A tall window gets tall chunks: a Source may be asked for a shape (`aspect`), so a phone is not shown a desktop's map made small.
@@ -186,3 +186,14 @@ A map of nameless boxes says nothing. **No box is drawn unless its name can be r
 - A folder opens only when more than half of what is in it would be named or gathered. Until then it is one box with its own name. That is what the zoom is for.
 - The layout helps: sizes are brought nearer to each other (`fair`: the power 0.6, none under a quarter of an even share). The true size is in the note.
 - A name stays in the part of its box that is in sight. It is reckoned from sizes alone, so a pan never changes what is gathered.
+
+## 15. The same kind of thing looks the same
+
+What comes again and again in a space (docs in every product, drums in every section) is said once, by color, sign and place, and not by reading its name each time.
+
+- **Color is the kind**, and there are at most six. What a thing belongs to is said by where it is and by the heading over it. A layer (age, churn) takes the color's place while it is on; the sign stays.
+- **The same place**: every product has one plan. What it is made of is large and on top, Interface then Engine; Tools, Tests and Docs are a row along the bottom, always in the same thirds.
+- **Kinds stay shut from far out.** A kind opens only when it is large (an extent of 416, or most of the window), so the first picture is the products and their few kinds, and no more.
+- **The key is the filter.** The kinds are listed in the bar with their colors and signs. Pressing one lights it everywhere and says how many; again, and all is as it was (`see.like`).
+- **Turned about** (`see.turn`): the same parts grouped by kind and then by product. Each part flies from its old place to its new one, so the eye keeps hold of it.
+- A Source gives `like` and `likes` in its chunks, and `turned({ turn, tall })` if it can. It is the first level alone that is laid again: a part's chunk is in fractions of the part, so it goes into any box.
