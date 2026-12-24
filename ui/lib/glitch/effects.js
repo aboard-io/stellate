@@ -193,9 +193,9 @@ const SPECS = [
     controls: [
       { id: 'height', label: 'Height', min: 1, max: 25, step: 1, unit: '%', default: 12,
         words: 'Share of the bottom of the frame below the head-switching seam.' },
-      { id: 'slip', label: 'Slip', min: -96, max: 96, step: 1, unit: 'px', default: 40,
+      { id: 'slip', label: 'Slip', min: -96, max: 96, step: 1, unit: 'px', default: 58,
         words: 'Horizontal pixel shift of the switched lower band.' },
-      { id: 'jitter', label: 'Jitter', min: 0, max: 24, step: 1, unit: 'px', default: 10,
+      { id: 'jitter', label: 'Jitter', min: 0, max: 24, step: 1, unit: 'px', default: 18,
         words: 'Per-line timing jitter inside the head-switching band.' },
     ],
   },
@@ -251,13 +251,13 @@ const SPECS = [
     history: 0,
     about: 'Sort only contiguous pixel runs whose brightness falls inside [low, high].',
     controls: [
-      { id: 'low', label: 'Low', min: 0, max: 255, step: 1, unit: '', default: 90,
+      { id: 'low', label: 'Low', min: 0, max: 255, step: 1, unit: '', default: 42,
         words: 'Minimum luma threshold that begins a sortable run.' },
-      { id: 'high', label: 'High', min: 0, max: 255, step: 1, unit: '', default: 215,
+      { id: 'high', label: 'High', min: 0, max: 255, step: 1, unit: '', default: 255,
         words: 'Maximum luma threshold that stays inside a sortable run.' },
       { id: 'axis', label: 'Axis', unit: '', default: 'X', choices: ['X', 'Y'],
         words: 'Direction of pixel runs: X horizontal, Y vertical.' },
-      { id: 'length', label: 'Length', min: 2, max: 512, step: 1, unit: 'px', default: 128,
+      { id: 'length', label: 'Length', min: 2, max: 512, step: 1, unit: 'px', default: 320,
         words: 'Maximum pixel length of any single sorted run.' },
     ],
   },
@@ -285,20 +285,107 @@ const SPECS = [
     history: 0,
     about: 'Compensate damaged magnetic tape runs by repeating earlier scanlines.',
     controls: [
-      { id: 'length', label: 'Length', min: 2, max: 256, step: 1, unit: 'px', default: 68,
+      { id: 'length', label: 'Length', min: 2, max: 256, step: 1, unit: 'px', default: 128,
         words: 'Maximum horizontal pixel length of each tape dropout streak.' },
-      { id: 'density', label: 'Density', min: 0, max: 100, step: 1, unit: '%', default: 22,
+      { id: 'density', label: 'Density', min: 0, max: 100, step: 1, unit: '%', default: 36,
         words: 'How frequently dropouts strike across the frame.' },
-      { id: 'lineOffset', label: 'Line offset', min: 1, max: 12, step: 1, unit: 'px', default: 4,
+      { id: 'lineOffset', label: 'Line offset', min: 1, max: 12, step: 1, unit: 'px', default: 5,
         words: 'How many scanlines above to copy compensation pixels from.' },
     ],
   },
 ];
 
-/** @type {Record<string, EffectSpec>} */
+/** @typedef {{ name: string, level: 'mild'|'strong'|'ruined', settings: Record<string, any> }} Preset */
+/** Three plain-word menu presets beyond default (mild, strong, ruined) for every effect.
+ * @type {Record<string, Preset[]>} */
+const PRESETS = {
+  'jpeg-crush': [
+    { name: 'Soft web', level: 'mild', settings: { quality: 32, passes: 2, chroma: '420' } },
+    { name: 'Heavy re-save', level: 'strong', settings: { quality: 7, passes: 4, chroma: '420' } },
+    { name: 'Deep fried', level: 'ruined', settings: { quality: 2, passes: 7, chroma: '420' } },
+  ],
+  'broken-tables': [
+    { name: 'Ringing edges', level: 'mild', settings: { tableScale: 1.8, entries: 18, colour: 35 } },
+    { name: 'Wrong matrix', level: 'strong', settings: { tableScale: 4.5, entries: 40, colour: 80 } },
+    { name: 'Shattered grid', level: 'ruined', settings: { tableScale: 7.5, entries: 60, colour: 100 } },
+  ],
+  'dc-drift': [
+    { name: 'Slight hue slip', level: 'mild', settings: { bias: 14, run: 10, channel: 'Cb' } },
+    { name: 'Neon bands', level: 'strong', settings: { bias: 38, run: 28, channel: 'Cr' } },
+    { name: 'Runaway luma', level: 'ruined', settings: { bias: 58, run: 64, channel: 'Y' } },
+  ],
+  'wrong-order': [
+    { name: 'Loose tiles', level: 'mild', settings: { distance: 6, affected: 10, hold: 6 } },
+    { name: 'Torn blocks', level: 'strong', settings: { distance: 26, affected: 36, hold: 3 } },
+    { name: 'Scrambled deck', level: 'ruined', settings: { distance: 56, affected: 72, hold: 2 } },
+  ],
+  'restart-loss': [
+    { name: 'Single drop', level: 'mild', settings: { interval: 24, loss: 8, conceal: 4 } },
+    { name: 'Broken stream', level: 'strong', settings: { interval: 12, loss: 32, conceal: 2 } },
+    { name: 'Lost signal', level: 'ruined', settings: { interval: 6, loss: 65, conceal: 0 } },
+  ],
+  'datamosh': [
+    { name: 'Soft melt', level: 'mild', settings: { vectorGain: 1.1, residual: 35, reset: 16 } },
+    { name: 'Heavy bloom', level: 'strong', settings: { vectorGain: 2.4, residual: 5, reset: 28 } },
+    { name: 'Total smear', level: 'ruined', settings: { vectorGain: 3.8, residual: 0, reset: 32 } },
+  ],
+  'lost-p-frames': [
+    { name: 'Brief stutter', level: 'mild', settings: { loss: 25, burst: 3, refresh: 16 } },
+    { name: 'Dropped beats', level: 'strong', settings: { loss: 65, burst: 7, refresh: 24 } },
+    { name: 'Starved feed', level: 'ruined', settings: { loss: 95, burst: 11, refresh: 32 } },
+  ],
+  'vector-freeze': [
+    { name: 'Short glide', level: 'mild', settings: { hold: 6, gain: 0.9, residual: 35 } },
+    { name: 'Locked drift', level: 'strong', settings: { hold: 18, gain: 2.1, residual: 8 } },
+    { name: 'Reverse pull', level: 'ruined', settings: { hold: 28, gain: -2.6, residual: 2 } },
+  ],
+  'interlace': [
+    { name: 'Fine comb', level: 'mild', settings: { gap: 1, field: 'odd', mix: 55 } },
+    { name: 'Broadcast weave', level: 'strong', settings: { gap: 3, field: 'odd', mix: 95 } },
+    { name: 'Wide double', level: 'ruined', settings: { gap: 6, field: 'even', mix: 100 } },
+  ],
+  'head-switch': [
+    { name: 'Worn VCR', level: 'mild', settings: { height: 8, slip: 26, jitter: 8 } },
+    { name: 'Bent bottom', level: 'strong', settings: { height: 14, slip: 72, jitter: 20 } },
+    { name: 'Chewed ribbon', level: 'ruined', settings: { height: 22, slip: 94, jitter: 24 } },
+  ],
+  'chroma-delay': [
+    { name: 'Old cable', level: 'mild', settings: { cb: -4, cr: 5, blur: 2 } },
+    { name: 'Third copy VHS', level: 'strong', settings: { cb: -16, cr: 18, blur: 6 } },
+    { name: 'Colour spill', level: 'ruined', settings: { cb: -28, cr: 30, blur: 11 } },
+  ],
+  'sync-loss': [
+    { name: 'Shaky lock', level: 'mild', settings: { drift: 14, roll: 0.1, lock: 78 } },
+    { name: 'Rolling hold', level: 'strong', settings: { drift: 42, roll: 0.65, lock: 42 } },
+    { name: 'No sync', level: 'ruined', settings: { drift: 62, roll: 1.5, lock: 12 } },
+  ],
+  'buffer-reuse': [
+    { name: 'Memory echo', level: 'mild', settings: { age: 5, tile: 32, reuse: 12 } },
+    { name: 'Stale patches', level: 'strong', settings: { age: 14, tile: 24, reuse: 42 } },
+    { name: 'Ghost frame', level: 'ruined', settings: { age: 26, tile: 16, reuse: 72 } },
+  ],
+  'pixel-sort': [
+    { name: 'Bright fringes', level: 'mild', settings: { low: 135, high: 235, axis: 'X', length: 96 } },
+    { name: 'Long streaks', level: 'strong', settings: { low: 55, high: 242, axis: 'X', length: 320 } },
+    { name: 'Melting rain', level: 'ruined', settings: { low: 35, high: 248, axis: 'Y', length: 480 } },
+  ],
+  'feedback': [
+    { name: 'Soft trail', level: 'mild', settings: { return: 48, zoom: 101.5, turn: 1.0, delay: 1 } },
+    { name: 'Spinning echo', level: 'strong', settings: { return: 78, zoom: 105, turn: 4.5, delay: 3 } },
+    { name: 'Deep vortex', level: 'ruined', settings: { return: 92, zoom: 108, turn: 10, delay: 5 } },
+  ],
+  'dropout': [
+    { name: 'Dusty tape', level: 'mild', settings: { length: 56, density: 16, lineOffset: 3 } },
+    { name: 'Comet storm', level: 'strong', settings: { length: 168, density: 52, lineOffset: 6 } },
+    { name: 'Shedding oxide', level: 'ruined', settings: { length: 248, density: 84, lineOffset: 10 } },
+  ],
+};
+
+/** @type {Record<string, EffectSpec & { presets: Preset[] }>} */
 const SPEC_BY_ID = Object.create(null);
 for (const s of SPECS) {
-  SPEC_BY_ID[s.id] = s;
+  /** @type {any} */ (s).presets = PRESETS[s.id] || [];
+  SPEC_BY_ID[s.id] = /** @type {any} */ (s);
 }
 
 /** Resolve merged numeric/choice control values with optional scalar or map `drive`. */
@@ -890,18 +977,21 @@ function make(name, settings, seed) {
     // ---- 10. HEAD SWITCH ----
     if (id === 'head-switch') {
       const cur = input.data;
-      const bandH = Math.max(1, Math.round((h * clamp(p.height, 1, 25)) / 100));
+      const bandH = Math.max(2, Math.round((h * clamp(p.height, 1, 25)) / 100));
       const seamY = h - bandH;
       const rowBytes = w * 4;
       // Top region stays 100% untouched (never whole-screen shake!).
       out.set(cur.subarray(0, seamY * rowBytes), 0);
       const slipBase = p.slip * d;
       const jitter = p.jitter * d;
+      const seamNoiseRows = Math.max(3, Math.round(bandH * 0.45));
       for (let y = seamY; y < h; y++) {
         const rel = y - seamY;
-        const edgeBoost = rel < 3 ? 1.5 - rel * 0.18 : 1.0;
+        const norm = rel / Math.max(1, bandH - 1);
+        // Strong curved bend right at the switching seam tapering through the lower band.
+        const bend = 1.9 * (1 - norm) * (1 - norm) + 0.55;
         const jit = (rand01(baseSeed, fIdx, y * 7 + 3) - 0.5) * 2 * jitter;
-        const dx = Math.round(slipBase * edgeBoost + jit);
+        const dx = Math.round(slipBase * bend + jit);
         const shift = ((dx % w) + w) % w;
         const dstRow = y * rowBytes;
         const srcRow = y * rowBytes;
@@ -912,12 +1002,30 @@ function make(name, settings, seed) {
           out.set(cur.subarray(srcRow + shift * 4, srcRow + rowBytes), dstRow);
           out.set(cur.subarray(srcRow, srcRow + shift * 4), dstRow + splitBytes);
         }
-        if (rel === 0) {
-          // Thin bright VHS head-switch transient pulse right on the seam line.
-          for (let x = 0; x < rowBytes; x += 4) {
-            out[dstRow + x] = Math.min(255, out[dstRow + x] + 22);
-            out[dstRow + x + 1] = Math.min(255, out[dstRow + x + 1] + 22);
-            out[dstRow + x + 2] = Math.min(255, out[dstRow + x + 2] + 22);
+        // Authentic noisy VHS RF head-switch tear along the seam and lower band.
+        const noiseEnv = rel < seamNoiseRows ? 1 - rel / seamNoiseRows : 0.25;
+        if (noiseEnv > 0.1 && (jitter > 0 || Math.abs(slipBase) > 2)) {
+          const rowSeed = hash32(baseSeed, fIdx * 31 + y, 97);
+          let st = rowSeed;
+          let runLeft = 0;
+          let runVal = 0;
+          for (let x = 0; x < w; x++) {
+            if (runLeft <= 0) {
+              st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+              if ((st >>> 24) < Math.round(noiseEnv * 44)) {
+                runLeft = 2 + ((st >>> 16) & 7);
+                runVal = (st & 1) ? 185 + ((st >>> 8) & 63) : 14 + ((st >>> 8) & 31);
+              }
+            }
+            if (runLeft > 0) {
+              const p4 = dstRow + (x << 2);
+              const mix = rel <= 1 ? 210 : 145;
+              const inv = 256 - mix;
+              out[p4] = (out[p4] * inv + runVal * mix) >> 8;
+              out[p4 + 1] = (out[p4 + 1] * inv + runVal * mix) >> 8;
+              out[p4 + 2] = (out[p4 + 2] * inv + runVal * mix) >> 8;
+              runLeft--;
+            }
           }
         }
       }
@@ -1222,30 +1330,60 @@ function make(name, settings, seed) {
       const maxLen = Math.max(2, Math.min(256, Math.round(p.length)));
       const density = clamp((p.density / 100) * d, 0, 1);
       const lineOff = Math.max(1, Math.min(12, Math.round(p.lineOffset)));
-      const hitsPerLine = density * 0.45;
-      for (let y = 0; y < h; y++) {
-        const r = rand01(baseSeed, fIdx, y * 37 + 11);
-        if (r >= hitsPerLine) continue;
+      const clusterRate = density * 0.24;
+
+      const drawComet = (y, x0, runLen, bright) => {
+        if (y < 0 || y >= h || runLen < 2) return;
+        const len = Math.min(w - x0, runLen);
+        if (len < 2) return;
         const srcY = y >= lineOff ? y - lineOff : 0;
-        const x0 = Math.floor(rand01(baseSeed, fIdx, y * 53 + 17) * Math.max(1, w - 4));
-        const runLen = Math.min(
-          w - x0,
-          Math.max(4, Math.floor((0.2 + 0.8 * rand01(baseSeed, fIdx, y * 71 + 3)) * maxLen))
-        );
         const dstRow = (y * w + x0) << 2;
-        const dx = rand01(baseSeed, fIdx, y * 19) < 0.5 ? -2 : 2;
-        const shiftX = Math.min(w - runLen, Math.max(0, x0 + dx));
+        const shiftX = Math.min(w - len, Math.max(0, x0 - 2));
         const srcRow = (srcY * w + shiftX) << 2;
-        // Real DOC (Dropout Compensator): copy scanline from y - lineOffset with RF streak.
-        out.set(cur.subarray(srcRow, srcRow + (runLen << 2)), dstRow);
-        // Desaturate slightly & add brief analog leading dropout glint (never white noise!).
-        for (let s = 0; s < runLen; s++) {
+        // Real DOC compensation from earlier scanline + bright RF comet head & tapering tail.
+        out.set(cur.subarray(srcRow, srcRow + (len << 2)), dstRow);
+        const headLen = Math.min(len, Math.max(3, Math.round(len * 0.14)));
+        for (let s = 0; s < len; s++) {
           const p4 = dstRow + (s << 2);
           const l = (77 * out[p4] + 150 * out[p4 + 1] + 29 * out[p4 + 2] + 128) >> 8;
-          const edge = s < 5 ? 64 - s * 12 : 0;
-          out[p4] = Math.min(255, ((out[p4] + l) >> 1) + edge);
-          out[p4 + 1] = Math.min(255, ((out[p4 + 1] + l) >> 1) + edge);
-          out[p4 + 2] = Math.min(255, ((out[p4 + 2] + l) >> 1) + edge);
+          if (s < headLen) {
+            const k = 1 - s / headLen;
+            const v = bright
+              ? Math.min(255, Math.round(l * (1 - k * 0.7) + 250 * k))
+              : Math.round(l * (1 - k * 0.6));
+            out[p4] = v;
+            out[p4 + 1] = v;
+            out[p4 + 2] = v;
+          } else {
+            // Long tapering desaturated comet tail.
+            const tail = 1 - (s - headLen) / Math.max(1, len - headLen);
+            const desat = Math.round(tail * 170);
+            const keep = 256 - desat;
+            const target = bright
+              ? Math.min(255, l + Math.round(tail * 48))
+              : Math.max(0, l - Math.round(tail * 54));
+            out[p4] = (out[p4] * keep + target * desat) >> 8;
+            out[p4 + 1] = (out[p4 + 1] * keep + target * desat) >> 8;
+            out[p4 + 2] = (out[p4 + 2] * keep + target * desat) >> 8;
+          }
+        }
+      };
+
+      for (let y = 0; y < h; y++) {
+        const r = rand01(baseSeed, fIdx, y * 37 + 11);
+        if (r >= clusterRate) continue;
+        const x0 = Math.floor(rand01(baseSeed, fIdx, y * 53 + 17) * Math.max(1, w - 8));
+        const baseLen = Math.max(
+          10,
+          Math.floor((0.35 + 0.65 * rand01(baseSeed, fIdx, y * 71 + 3)) * maxLen)
+        );
+        const bright = rand01(baseSeed, fIdx, y * 19 + 5) < 0.78;
+        // Oxide dropout cluster: 1..3 adjacent scanlines with staggered comet tails.
+        const clusterH = 1 + (hash32(baseSeed, fIdx, y * 29) % 3);
+        for (let dy = 0; dy < clusterH; dy++) {
+          const sx = clamp(x0 + (dy === 0 ? 0 : (dy * 7 - 4)), 0, w - 4);
+          const sl = Math.max(6, Math.round(baseLen * (1 - dy * 0.28)));
+          drawComet(y + dy, sx, sl, bright);
         }
       }
       return { data: out, w, h };
@@ -1268,6 +1406,7 @@ function make(name, settings, seed) {
 const api = {
   SPECS,
   SPEC_BY_ID,
+  PRESETS,
   MAX_HISTORY,
   make,
   normId,

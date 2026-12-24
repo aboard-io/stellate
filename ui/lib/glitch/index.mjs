@@ -9,3 +9,4 @@ export const jpeg = require('./jpeg.js');
 export const motion = require('./motion.js');
 export const effects = require('./effects.js');
 export const wipes = require('./wipes.js');
+export const worker = require('./worker.js');
