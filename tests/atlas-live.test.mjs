@@ -1488,8 +1488,8 @@ await runPart('5-sse-50p12a-phone-catchup', async () => {
         }, `walk-${i}`);
       }
       srv.live.flushPresence();
-      // (ten minutes pass here in a moment. A real minute has room for the sockets to be written; without this turn
-      // everything would wait in the server at once, and it lets go of whoever is that far behind)
+      // (ten minutes pass here in a moment. A real minute has turns in which the sockets are written; without one now
+      // and then the whole ten minutes would wait in the server at once, and it lets go of whoever is so far behind)
       if (tick % 10 === 0) {
         await new Promise(done => setImmediate(done));
       }

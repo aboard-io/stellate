@@ -170,6 +170,17 @@ const MIGRATIONS = [
       // FTS5 unavailable in this SQLite build; searchMessages falls back to LIKE.
     }
   },
+
+  // Version 3: which changes made between peers have reached this store, so that one given twice is kept once.
+  (db) => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS peer_ops (
+        op_id TEXT PRIMARY KEY,
+        message_id TEXT NOT NULL,
+        at INTEGER NOT NULL
+      ) WITHOUT ROWID;
+    `);
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS.length;
@@ -369,6 +380,10 @@ export function createSqliteStore(opts = {}) {
       WHERE seq = ?
     `),
     maxSeq: db.prepare('SELECT COALESCE(MAX(seq), 0) AS s FROM events'),
+    getPeerOp: version >= 3 ? db.prepare('SELECT message_id FROM peer_ops WHERE op_id = ?') : null,
+    addPeerOp: version >= 3
+      ? db.prepare('INSERT OR IGNORE INTO peer_ops (op_id, message_id, at) VALUES (?, ?, ?)')
+      : null,
     missedAll: db.prepare(
       'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?'
     ),
@@ -864,6 +879,18 @@ export function createSqliteStore(opts = {}) {
     },
 
     // --- events & doing ---
+    /** The message a change between peers was kept as, or '' when it has not come. */
+    peerOp(opId) {
+      const row = st.getPeerOp ? st.getPeerOp.get(opId) : null;
+      return row ? String(row.message_id) : '';
+    },
+
+    addPeerOp(opId, messageId) {
+      if (st.addPeerOp) {
+        st.addPeerOp.run(opId, messageId, now());
+      }
+    },
+
     appendEvent(ev) {
       const payload = JSON.stringify(ev.data);
       const info = st.insertEvent.run(
@@ -1164,6 +1191,7 @@ export function createMemoryStore(opts = {}) {
   const threads = new Map();
   const messages = new Map();
   const proposals = new Map();
+  const peerOps = new Map();
   const events = [];
   let seq = 0;
   let importedFlag = false;
@@ -1465,6 +1493,14 @@ export function createMemoryStore(opts = {}) {
       }
       hits.reverse();
       return hits.slice(0, limit);
+    },
+
+    peerOp(opId) {
+      return peerOps.get(opId) || '';
+    },
+
+    addPeerOp(opId, messageId) {
+      peerOps.set(opId, messageId);
     },
 
     appendEvent(ev) {

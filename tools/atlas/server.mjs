@@ -10,7 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { buildIndex } from './index.mjs';
-import { refuseBody } from './linger.mjs';
+import { refuseBody, slowWatch } from './linger.mjs';
 import { createLive, hasForwardingHeader, checkOriginAndHost } from './live.mjs';
 import { buildLinks } from './links.mjs';
 import { match as matchScope, parseScopeQuery, updateFileTimestamp } from './scope.mjs';
@@ -100,8 +100,8 @@ export function createAtlas(opts = {}) {
   };
   const getScopeCtx = () => (typeof opts.scopeContext === 'function' ? opts.scopeContext() : (opts.scopeContext || {}));
   const debounceMs = opts.debounceMs ?? 15;
-  /** @type {Set<http.ServerResponse>} */
-  const sseClients = new Set();
+  /** @type {Map<http.ServerResponse, ReturnType<typeof slowWatch>>} */
+  const sseClients = new Map();
   /** @type {Map<string, ReturnType<typeof setTimeout>>} */
   const pending = new Map();
   /** @type {fs.FSWatcher[]} */
@@ -110,8 +110,9 @@ export function createAtlas(opts = {}) {
 
   // Periodic SSE keepalive; unref so it never blocks graceful shutdown.
   const keepalive = setInterval(() => {
-    for (const res of sseClients) {
+    for (const [res, slow] of sseClients) {
       if (res.destroyed || res.writableEnded) { sseClients.delete(res); continue; }
+      if (!slow.ok()) continue;
       try { res.write(': ping\n\n'); } catch { sseClients.delete(res); }
     }
   }, 25000);
@@ -120,10 +121,10 @@ export function createAtlas(opts = {}) {
   function broadcast(eventName, payload) {
     if (!sseClients.size) return;
     const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
-    for (const res of sseClients) {
+    for (const [res, slow] of sseClients) {
       if (res.destroyed || res.writableEnded) { sseClients.delete(res); continue; }
       // (a reader who stopped would have everything since kept for it here: it is let go, and asks again)
-      if (res.writableLength > MAX_EVENTS_QUEUE) { sseClients.delete(res); res.destroy(); continue; }
+      if (!slow.ok()) continue;
       try { res.write(msg); } catch { sseClients.delete(res); }
     }
   }
@@ -384,8 +385,9 @@ export function createAtlas(opts = {}) {
         'X-Accel-Buffering': 'no',
       });
       res.write(': ok\n\n');
-      sseClients.add(res);
-      const drop = () => { sseClients.delete(res); };
+      const slow = slowWatch({ waiting: () => res.writableLength, drop: () => res.destroy(), most: MAX_EVENTS_QUEUE });
+      sseClients.set(res, slow);
+      const drop = () => { slow.stop(); sseClients.delete(res); };
       res.on('close', drop);
       return;
     }
@@ -569,7 +571,7 @@ export function createAtlas(opts = {}) {
     pending.clear();
     for (const w of watchers) { try { w.close(); } catch { /* ignore */ } }
     watchers.length = 0;
-    for (const res of sseClients) { try { res.end(); } catch { /* ignore */ } }
+    for (const res of sseClients.keys()) { try { res.end(); } catch { /* ignore */ } }
     sseClients.clear();
   }
 
@@ -595,6 +597,17 @@ let defaultInstance = null;
 export function atlas(req, res) {
   if (!defaultInstance) defaultInstance = createAtlas();
   return defaultInstance.atlas(req, res);
+}
+
+/**
+ * The same instance's WebSocket, for a server that mounts `atlas`: `server.on('upgrade', upgrade)`.
+ * @param {http.IncomingMessage} req
+ * @param {import('node:stream').Duplex} socket
+ * @param {Buffer} head
+ */
+export function upgrade(req, socket, head) {
+  if (!defaultInstance) defaultInstance = createAtlas();
+  defaultInstance.upgrade(req, socket, head);
 }
 
 /**

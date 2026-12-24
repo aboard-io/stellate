@@ -1,7 +1,7 @@
-// What only a real network shows about the atlas's server: resets, half closed and dead connections, frames cut
-// anywhere, an answer that must reach a client that is still sending, a slow reader, two tabs of one person, a
-// laptop that slept, and the server going away. Everything here is over real TCP on 127.0.0.1, by hand, so that
-// no library tidies up what a client does.
+// What only a real network shows about the atlas's server: resets, half closed and dead connections, frames
+// cut anywhere, an answer that must reach a client that is still sending, a slow reader, two tabs of one
+// person, a laptop that slept, and the server going away. Everything here is over real TCP on 127.0.0.1, by
+// hand, so that no library tidies up what a client does.
 // Run: perl -e 'alarm 100; exec @ARGV' node tests/atlas-net.test.mjs [part of a name]
 // MIT
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { buildIndex } from '../tools/atlas/index.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
+import { peerName } from '../tools/atlas/signals.mjs';
 import {
   encodeFrame,
   closePayload,
@@ -110,7 +111,7 @@ function dial(srv, opts = {}) {
   return c;
 }
 
-/** A WebSocket client by hand: `messages`, `pings`, `code` as they come. It answers pings unless told not to. */
+/** A WebSocket client by hand: `messages`, `pings`, `code`. It answers pings unless it is `deaf`. */
 async function openWs(srv, opts = {}) {
   const socket = net.connect({ port: srv.port, host: '127.0.0.1', allowHalfOpen: !!opts.halfOpen });
   socket.setNoDelay(true);
@@ -122,7 +123,7 @@ async function openWs(srv, opts = {}) {
     ended: false,
     closed: false,
     error: '',
-    send: (obj, frame = {}) => socket.write(encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true, ...frame })),
+    send: obj => socket.write(encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true })),
     frame: obj => encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true }),
     of: type => w.messages.filter(m => m.type === type),
   };
@@ -176,7 +177,7 @@ async function openWs(srv, opts = {}) {
   socket.on('end', () => { w.ended = true; });
   socket.on('close', () => { w.closed = true; });
   socket.on('error', e => { w.error = e.code; });
-  socket.write(opts.first ? Buffer.concat([Buffer.from(upgradeText(srv, opts)), opts.first]) : upgradeText(srv, opts));
+  socket.write(Buffer.concat([Buffer.from(upgradeText(srv, opts)), opts.first || Buffer.alloc(0)]));
   if (!opts.quiet) {
     await until('the hello', () => w.messages.some(m => m.type === 'hello'));
   }
@@ -291,7 +292,8 @@ const tests = {
   async 'a first message in the same segment as the upgrade is answered'() {
     const srv = await start();
     try {
-      const first = encodeFrame(OP_TEXT, JSON.stringify({ type: 'nonsense', req_id: 'early' }), { masked: true });
+      const early = JSON.stringify({ type: 'nonsense', req_id: 'early' });
+      const first = encodeFrame(OP_TEXT, early, { masked: true });
       const w = await openWs(srv, { first });
       await until('its answer', () => w.messages.some(m => m.req_id === 'early'));
       // (hello is still the first thing anyone hears)
@@ -351,7 +353,7 @@ const tests = {
     }
   },
 
-  // ------------------------------------------------------------ connections that go, and those that only seem to be there
+  // -------------------- connections that go, and those that only seem to be there
   async 'a reset in the middle of a frame lets go of everything'() {
     const srv = await start();
     try {
@@ -485,6 +487,32 @@ const tests = {
     }
   },
 
+  async 'much said in one turn is not held against those who read it'() {
+    // (a branch with a thousand changed files is a thousand pieces of news at once: no socket is written
+    // before the turn is over, so all of it waits, however quick the reader)
+    const srv = await start({ wsMaxQueueBytes: 4096 });
+    try {
+      const w = await openWs(srv);
+      const streams = [];
+      for (const where of ['/atlas/live', '/atlas/events']) {
+        const c = dial(srv);
+        c.socket.write(`GET ${where} HTTP/1.1\r\nHost: 127.0.0.1:${srv.port}\r\n\r\n`);
+        await until('the stream', () => c.got.length);
+        streams.push(c);
+      }
+      for (let i = 0; i < 3000; ++i) {
+        srv.broadcastLive({ id: index.rootId, heat: 1, what: 'item ' + i });
+      }
+      await until('the last of it', () => w.of('live').length === 3000
+        && streams.every(c => c.got.includes('item 2999')));
+      assert.equal(srv.live.stats().wsSlowDropped, 0);
+      w.socket.destroy();
+      streams.forEach(c => c.socket.destroy());
+    } finally {
+      await srv.close();
+    }
+  },
+
   async 'a reader who stopped is dropped with little waiting for it: WebSocket and both event streams'() {
     let t = 1_750_000_000_000;
     const srv = await start({ wsMaxQueueBytes: 65536, now: () => (t += 1000) });
@@ -530,6 +558,123 @@ const tests = {
     await until('the word', () => good.code);
     assert.equal(good.code, 1001);
     stuck.socket.destroy();
+  },
+
+  // -------------------- how pages find each other (tools/atlas/signals.mjs)
+  async 'signals: only between two in one room, stamped, cut to what is known, and none too large'() {
+    const srv = await start();
+    try {
+      assert.ok(srv.live.ensureRoom('owner', { place_id: 'f:src/a.js' }).ok);
+      const come = async (who, room = 'all') => {
+        const w = await openWs(srv, { token: invite(srv, who, 'guest') });
+        const key = crypto.randomBytes(65).toString('base64url');
+        const peer = peerName(who, key);
+        w.send({ type: 'rtc.join', room_id: room, peer, key });
+        await until('the room', () => w.of('rtc.peers').length);
+        return Object.assign(w, { peer, key });
+      };
+      const a = await come('ann');
+      const b = await come('bob');
+      const far = await come('far', 'room:f:src/a.js');
+      assert.deepEqual(b.of('rtc.peers')[0].peers.map(p => p.who).sort(), ['ann', 'bob']);
+      assert.equal(far.of('rtc.peers')[0].peers.length, 1);
+      await until('ann hears of bob',
+        () => a.of('rtc.joined').some(m => m.peer === b.peer && m.key === b.key));
+
+      const offer = { type: 'rtc.offer', to: b.peer, epoch: 1, boot: 1, sdp: 'v=0' };
+      a.send({ ...offer, from: far.peer, who: 'owner', extra: 'x' });
+      await until('the offer', () => b.of('rtc.offer').length);
+      assert.deepEqual(b.of('rtc.offer')[0],
+        { type: 'rtc.offer', from: a.peer, epoch: 1, boot: 1, sdp: 'v=0' });
+
+      const refused = async (w, msg, status) => {
+        const req = 'r' + Math.random();
+        w.send({ ...msg, req_id: req });
+        const m = await until(`an answer to ${msg.type}`, () => w.messages.find(x => x.req_id === req));
+        assert.equal(m.status, status, JSON.stringify(m));
+      };
+      await refused(far, offer, 404);
+      await refused(a, { ...offer, to: a.peer }, 404);
+      await refused(a, { ...offer, sdp: 'x'.repeat(17000) }, 400);
+      await refused(a, { ...offer, sdp: { evil: 1 } }, 400);
+      const candidate = { candidate: 'c'.repeat(2000) };
+      await refused(a, { type: 'rtc.ice', to: b.peer, epoch: 1, candidate }, 400);
+      // (another's name, or one's own with another key)
+      await refused(b, { type: 'rtc.join', room_id: 'all', peer: a.peer, key: a.key }, 400);
+      await refused(b, { type: 'rtc.join', room_id: 'all', peer: b.peer, key: a.key }, 400);
+      await refused(b, { type: 'rtc.join', room_id: 'nowhere', peer: b.peer, key: b.key }, 400);
+      assert.equal(b.of('rtc.offer').length, 1);
+      assert.equal(far.of('rtc.offer').length, 0);
+
+      for (let i = 0; i < 400; ++i) {
+        a.send(offer);
+      }
+      await until('too many', () => a.messages.some(m => m.status === 429));
+      assert.ok(b.of('rtc.offer').length < 300);
+
+      b.socket.resetAndDestroy();
+      await until('bob is gone', () => a.of('rtc.left').some(m => m.peer === b.peer && m.reason === 'cut'));
+      a.socket.destroy();
+      far.socket.destroy();
+      await until('all are', () => srv.live.stats().rtcRooms === 0);
+    } finally {
+      await srv.close();
+    }
+  },
+
+  async 'a change from a page is kept once, under its own name and its own rights, over a restart too'() {
+    const data = { dataDir: path.join(dir, '.atlas-ops'), persist: true };
+    let srv = await start(data);
+    try {
+      const token = invite(srv, 'ann', 'guest');
+      const other = invite(srv, 'bob', 'guest');
+      const key = crypto.randomBytes(65).toString('base64url');
+      const peer = peerName('ann', key);
+      const come = async (t = token, who = peer, k = key) => {
+        const w = await openWs(srv, { token: t });
+        w.send({ type: 'rtc.join', room_id: 'all', peer: who, key: k });
+        await until('the room', () => w.of('rtc.peers').length);
+        return w;
+      };
+      const op = (seq, more) => ({
+        id: `${peer}:${seq}`,
+        author: peer,
+        seq,
+        kind: 'create',
+        target: `${peer}:${seq}`,
+        place: 'f:src/a.js',
+        ...more,
+      });
+      let w = await come();
+      const push = async o => {
+        const n = w.messages.length;
+        w.send({ type: 'op.push', op: o });
+        return until('ack or nack', () => w.messages.slice(n).find(m => /^op\.n?ack$/.test(m.type)));
+      };
+      assert.equal((await push(op(1, { text: 'one' }))).type, 'op.ack');
+      assert.equal((await push(op(1, { text: 'one' }))).type, 'op.ack');
+      assert.equal((await push(op(2, { kind: 'edit', target: peer + ':1', text: 'two' }))).type, 'op.ack');
+      w.socket.destroy();
+      await srv.close();
+      srv = await start(data);
+      w = await come();
+      w.send({ type: 'op.sync', ids: [1, 2, 3].map(i => `${peer}:${i}`) });
+      await until('what it has', () => w.of('op.have').length);
+      assert.deepEqual(w.of('op.have')[0].ids, [peer + ':1', peer + ':2']);
+      assert.equal((await push(op(1, { text: 'one' }))).type, 'op.ack');
+      assert.deepEqual(srv.live.notes('f:src/a.js').map(n => [n.by, n.text]), [['ann', 'two']]);
+
+      const k2 = crypto.randomBytes(65).toString('base64url');
+      const bob = peerName('bob', k2);
+      const b = await come(other, bob, k2);
+      w = b;
+      assert.match((await push(op(3, { text: 'as ann' }))).reason, /Not yours/);
+      const steal = { ...op(1), id: bob + ':1', author: bob, kind: 'delete' };
+      assert.equal((await push(steal)).type, 'op.nack');
+      assert.equal(srv.live.notes('f:src/a.js').length, 1);
+    } finally {
+      await srv.close();
+    }
   },
 
   async 'the page\'s side: it comes back by itself after a cut, and misses nothing'() {

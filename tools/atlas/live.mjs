@@ -17,7 +17,8 @@ import {
   MAX_WS_BYTES,
   DEFAULT_MAX_QUEUE_BYTES,
 } from './ws.mjs';
-import { refuseBody } from './linger.mjs';
+import { refuseBody, slowWatch } from './linger.mjs';
+import { createSignals } from './signals.mjs';
 
 export const VERBS = Object.freeze(['read', 'edit', 'test', 'run', 'wait', 'done', 'failed']);
 export const VERB_SET = new Set(VERBS);
@@ -77,6 +78,7 @@ export const PERMISSIONS = Object.freeze({
     ws: true,
     presence: true,
     typing: true,
+    rtc: true,
     chat: true,
     room: true,
     note: true,
@@ -95,6 +97,7 @@ export const PERMISSIONS = Object.freeze({
     ws: true,
     presence: true,
     typing: true,
+    rtc: true,
     chat: true,
     room: true,
     note: true,
@@ -113,6 +116,7 @@ export const PERMISSIONS = Object.freeze({
     ws: true,
     presence: true,
     typing: true,
+    rtc: true,
     chat: true,
     room: false,
     note: true,
@@ -131,6 +135,7 @@ export const PERMISSIONS = Object.freeze({
     ws: false,
     presence: false,
     typing: false,
+    rtc: false,
     chat: false,
     room: false,
     note: false,
@@ -848,6 +853,7 @@ export function createLive(opts) {
 
   function detachWs(client) {
     if (wsClients.delete(client)) {
+      signals.gone(client);
       detachWho(client.actor.id);
     }
   }
@@ -859,17 +865,14 @@ export function createLive(opts) {
       detachSse(client);
       return;
     }
-    if (res.writableLength - client.catchUpBytes > wsMaxQueueBytes) {
-      ++sseSlowDropped;
-      detachSse(client);
-      res.destroy();
+    if (!client.slow.ok()) {
       return;
     }
     const bytes = Buffer.byteLength(msg, 'utf8');
     res.write(msg);
     sseBytesSent += bytes;
-    if (catchUp && res.writableLength > 0) {
-      client.catchUpBytes += bytes;
+    if (catchUp) {
+      client.slow.allow(bytes, true);
     }
   }
 
@@ -923,10 +926,25 @@ export function createLive(opts) {
     if (sseClients.size >= MAX_SSE_CLIENTS) {
       return null;
     }
-    const client = { res, who: actor.id || '', catchUpBytes: 0 };
+    const client = {
+      res,
+      who: actor.id || '',
+      slow: slowWatch({
+        waiting: () => res.writableLength,
+        drop: () => {
+          ++sseSlowDropped;
+          detachSse(client);
+          res.destroy();
+        },
+        most: wsMaxQueueBytes,
+      }),
+    };
     sseClients.add(client);
-    res.on('drain', () => { client.catchUpBytes = 0; });
-    const onClose = () => detachSse(client);
+    res.on('drain', () => client.slow.drained());
+    const onClose = () => {
+      client.slow.stop();
+      detachSse(client);
+    };
     res.once('close', onClose);
     res.once('error', onClose);
     return client;
@@ -999,6 +1017,7 @@ export function createLive(opts) {
     // (a connection was let in by a token that is now worth nothing, so it goes with it)
     for (const client of [...wsClients]) {
       if (client.actor.id === targetId) {
+        signals.gone(client, 'revoked');
         client.ws.close(1008, 'invitation taken back');
       }
     }
@@ -1474,7 +1493,7 @@ export function createLive(opts) {
   }
 
   /** Send a chat message in a room (`room_id`, default `'all'`) or inside an existing thread. */
-  function sendMessage(by, input = {}) {
+  function sendMessage(by, input = {}, id = nextId('m')) {
     const actor = resolveActor(by);
     if (!can(actor, 'chat')) {
       return { ok: false, status: actor.role === 'anonymous' ? 401 : 403, error: 'Forbidden' };
@@ -1538,7 +1557,7 @@ export function createLive(opts) {
     const refs = extractPlaceRefs(text, index);
     const mentions = resolveMentions(text);
     const msg = store.addMessage({
-      id: nextId('m'),
+      id,
       room_id: roomId,
       thread_id: threadId,
       parent_id: parentId,
@@ -1634,7 +1653,7 @@ export function createLive(opts) {
   }
 
   /** Create a Note (thread root or reply on a map place), backed by threads + messages tables. */
-  function addNote(by, input = {}) {
+  function addNote(by, input = {}, id = nextId('n')) {
     const actor = resolveActor(by);
     if (!can(actor, 'note')) {
       return { ok: false, status: actor.role === 'anonymous' ? 401 : 403, error: 'Forbidden' };
@@ -1680,7 +1699,6 @@ export function createLive(opts) {
     }
 
     syncPlace(on);
-    const id = nextId('n');
     const createdAt = new Date(now()).toISOString();
     let thread;
     if (parentThread) {
@@ -2377,6 +2395,20 @@ export function createLive(opts) {
     worktreeTimer.unref();
   }
 
+  // Pages that talk to each other directly find each other here, and give what they wrote to this store.
+  const signals = createSignals({
+    can,
+    allowRate,
+    store,
+    sendMessage,
+    addNote,
+    editMessage,
+    deleteMessage,
+    deleteNote,
+    resolveNote,
+    reopenNote,
+  });
+
   // ------------------------------------------------------------------ WebSocket /atlas/ws upgrade
 
   function handleWsMessage(client, text) {
@@ -2444,6 +2476,8 @@ export function createLive(opts) {
     } else if (t === 'missed') {
       const m = missed(msg.after, msg.limit);
       client.ws.sendCatchUp({ type: 'missed', ...m });
+    } else if (signals.takes(t)) {
+      signals.take(client, t, msg);
     } else if (t === 'ping') {
       client.ws.sendJson({ type: 'pong', at: now() });
     } else {
@@ -3006,6 +3040,7 @@ export function createLive(opts) {
       eventSeq: store.latestSeq(),
       sseBytesSent,
       wsBytesSent,
+      ...signals.stats(),
       wsSlowDropped,
       sseSlowDropped,
       presenceFlushes,

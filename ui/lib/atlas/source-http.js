@@ -821,7 +821,9 @@ function create(urlOrOpts, more) {
     /** @type {(() => void) | null} */ let stopSse = null;
 
     const say = (/** @type {string} */ state) => {
-      if (!stopped && typeof h.state === 'function') h.state({ state });
+      if (stopped) return;
+      if (typeof h['*'] === 'function') h['*']({ type: 'state', state });
+      if (typeof h.state === 'function') h.state({ state });
     };
 
     const fallback = () => {
@@ -876,7 +878,8 @@ function create(urlOrOpts, more) {
       try {
         s = new WS(wsUrl());
       } catch {
-        fallback();
+        // (an address it will not take: no later try is any different)
+        if (!everOpened) fallback(); else say('refused');
         return;
       }
       sock = s;
@@ -901,6 +904,10 @@ function create(urlOrOpts, more) {
         // (hello says where the server is, not what has come: what was missed is on its way behind it)
         const waits = msg.type === 'hello' && lastSeq > 0 && msg.seq > lastSeq;
         if (Number.isFinite(msg.seq) && msg.seq > lastSeq && !waits) lastSeq = msg.seq;
+        // (one who wants all of it, whatever it is called: the direct lines between pages, peer-link.js)
+        if (typeof h['*'] === 'function') {
+          try { h['*'](msg); } catch (err) { console.error(err); }
+        }
         const fn = h[msg.type];
         if (typeof fn !== 'function') return;
         try { fn(msg.data !== undefined ? msg.data : msg); } catch (err) { console.error(err); }

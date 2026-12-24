@@ -3,7 +3,7 @@
 // caps, and slow-reader back-pressure eviction (client reconnects and catches up by sequence).
 // MIT
 import crypto from 'node:crypto';
-import { lingerClose } from './linger.mjs';
+import { lingerClose, slowWatch } from './linger.mjs';
 
 export const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 export const MAX_WS_BYTES = 64 * 1024;
@@ -140,11 +140,7 @@ function isValidCloseCode(code) {
 /**
  * Wrap an upgraded socket as an RFC 6455 server-side WebSocket connection.
  * Enforces client masking, fragmentation, ping/pong, close codes and 64 KB limits.
- *
- * A slow reader is one for whom more than `maxQueueBytes` was still waiting in this process when the next frame
- * came. What the kernel holds beyond that cannot be known, and costs this process nothing. What was sent as
- * a catch-up (`sendCatchUp`) is not counted until it has gone: it is as large as what was missed, and dropping
- * someone for being sent it would have them come back and be sent it again, for good.
+ * A reader who stopped is dropped (`slowWatch`), and comes back by sequence.
  */
 export function attachWebSocket(socket, head, opts = {}) {
   const maxBytes = opts.maxBytes || MAX_WS_BYTES;
@@ -160,14 +156,20 @@ export function attachWebSocket(socket, head, opts = {}) {
   let fragBytes = 0;
   let closed = false;
   let closeCode = 1006;
-  let catchUpBytes = 0;
   let heard = true;
   let greeting = true;
+
+  const slow = slowWatch({
+    waiting: () => socket.writableLength,
+    drop: () => close(1008, 'slow reader', true),
+    most: maxQueueBytes,
+  });
 
   function finish(code, reason = '') {
     if (closed) {
       return;
     }
+    slow.stop();
     closed = true;
     closeCode = code;
     buf = Buffer.alloc(0);
@@ -187,8 +189,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     if (closed || socket.destroyed) {
       return false;
     }
-    if (socket.writableLength - catchUpBytes > maxQueueBytes) {
-      close(1008, 'slow reader', true);
+    if (!slow.ok()) {
       return false;
     }
     try {
@@ -215,15 +216,14 @@ export function attachWebSocket(socket, head, opts = {}) {
   function sendCatchUp(obj) {
     const frame = encodeFrame(OP_TEXT, Buffer.from(JSON.stringify(obj), 'utf8'));
     const ok = sendRaw(frame);
-    // (one at a time after the greeting, so that asking again and again is not a way to fill the memory)
-    if (ok && socket.writableLength > 0 && (greeting || !catchUpBytes)) {
-      catchUpBytes += frame.length;
+    if (ok) {
+      slow.allow(frame.length, greeting);
     }
     return ok;
   }
 
   function onDrain() {
-    catchUpBytes = 0;
+    slow.drained();
   }
 
   /**
