@@ -393,6 +393,88 @@ const tests = {
     round(400);
     assert.ok(size() < first * 2, `${first} B after 100 notes, ${size()} after 500, all written each time`);
   },
+
+  // ---------------------------------------------------------------- the second reading
+  'what one will not take does not go round for ever, nor keep the rest from them'() {
+    // (b has much from someone who left, whose key the server has forgotten: c can take none of it)
+    const w = world(['a', 'b', 'c']);
+    const [now, b] = [w.now, w.m.b];
+    b.send({ type: 'server.vouch', peer: 'x', pubKey: 'key:x' });
+    b.send({ type: 'room.join', room: 'r', members: ['b'], vouched: { b: 'key:b' } });
+    for (let i = 1; i <= 40; ++i) {
+      const op = w.op('x', i, { hlc: { ts: now - 1000 + i, c: 0 } });
+      b.send({ type: 'server.msg', payload: { kind: 'op', op } });
+    }
+    for (let i = 0; i < 40; ++i) {
+      w.note('b', 'mine ' + i);
+    }
+    w.log.length = 0;
+    w.join(['b', 'c']);
+    w.pass(5000);
+    const frames = w.log.filter(([, f]) => f.type === 'dc.send').length;
+    assert.equal(w.texts('c').length, 40, `c has ${w.texts('c').length} of the 40 it could take`);
+    assert.ok(frames < 300, `${frames} frames for 80 changes`);
+  },
+
+  'a clock is not carried off in many small steps either'() {
+    const w = world(['a', 'b']);
+    w.join();
+    w.settle();
+    for (let i = 1; i <= 500; ++i) {
+      const ts = Math.max(w.m.b.state().hlc.ts, w.now) + 290000;
+      const op = w.op('a', i, { hlc: { ts, c: 0 } });
+      w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
+    }
+    const ahead = (w.m.b.state().hlc.ts - w.now) / 60000;
+    assert.ok(ahead <= 5, `b is ${ahead} minutes ahead after 500 changes`);
+  },
+
+  'after a change from a clock that is a little ahead, others still take what one writes'() {
+    const w = world(['a', 'b']);
+    w.join();
+    w.settle();
+    const op = w.op('a', 1, { hlc: { ts: w.now + 299999, c: Number.MAX_SAFE_INTEGER } });
+    w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
+    const near = w.op('a', 1, { hlc: { ts: w.now + 299999, c: 5 } });
+    w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op: near } });
+    w.air.length = 0;
+    const fx = w.send('b', { type: 'op.local', kind: 'create', room: 'r', text: 'mine', at: w.now });
+    w.air.length = 0;
+    // (a's own clock is ten seconds behind b's)
+    w.now -= 10000;
+    w.make('a');
+    w.m.a.send({ type: 'room.join', room: 'r', members: ['a', 'b'], vouched: { a: 'key:a', b: 'key:b' } });
+    const { op: mine } = fx.find(f => f.type === 'op.ack');
+    const got = w.m.a.send({ type: 'dc.msg', from: 'b', payload: { kind: 'op', op: mine } });
+    assert.ok(!got.some(f => f.type === 'op.forged'), JSON.stringify(got.find(f => f.type === 'op.forged')));
+  },
+
+  'a page that comes back does not take a note deleted meanwhile for two notes of one name'() {
+    const w = world(['a', 'b']);
+    w.join();
+    w.settle();
+    const first = w.op('a', 1);
+    const give = (n, op) => w.send(n, { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
+    give('b', first);
+    give('b', w.op('a', 2, { kind: 'delete', target: 'a:1', text: undefined }));
+    w.make('b', { snapshot: w.m.b.snapshot() });
+    w.join();
+    w.log.length = 0;
+    give('b', first);
+    assert.ok(!w.log.some(([, f]) => f.type === 'op.conflict'), 'it says that a wrote two different things');
+  },
+
+  'the longest name and the longest place that the server gives are taken'() {
+    const who = 'n'.repeat(60) + '~' + 'k'.repeat(22);
+    const w = world([who, 'b']);
+    w.join();
+    w.settle();
+    const place = 'f:' + 'd/'.repeat(250) + 'a.js';
+    const room = 'room:' + place;
+    w.send(who, { type: 'op.local', kind: 'create', room, place, text: 'far down', at: w.now });
+    w.settle();
+    assert.deepEqual(w.texts('b'), ['far down']);
+  },
 };
 
 let bad = 0;

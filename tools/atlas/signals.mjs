@@ -62,6 +62,27 @@ function relayed(type, msg) {
   return { epoch: msg.epoch, boot: msg.boot, sdp: msg.sdp };
 }
 
+/** What is signed of a change, and nothing else that came with it; null when it is not one. */
+function wholeOp(op) {
+  const parts = op && typeof op === 'object' && isText(op.id, 220) ? OP_ID.exec(op.id) : null;
+  if (!parts || op.author !== parts[1] || op.seq !== Number(parts[2]) || !isText(op.kind, 20)
+    || (op.kind === 'create' ? op.target !== op.id : !isText(op.target, 220) || !OP_ID.test(op.target))
+    || !op.hlc || !isCount(op.hlc.ts) || !isCount(op.hlc.c) || !isText(op.sig, 200)
+    || !Array.isArray(op.deps) || op.deps.length > 16 || !op.deps.every(d => isText(d, 220))
+    || ['text', 'place', 'room'].some(k => op[k] !== undefined && typeof op[k] !== 'string')) {
+    return null;
+  }
+  const { id, author, seq, kind, target, sig, text, place, room } = op;
+  const { ts, c } = op.hlc;
+  return { id, author, seq, hlc: { ts, c }, deps: [...op.deps], kind, target, room, place, text, sig };
+}
+
+/** What a change says, to tell it from another of its name. (The signature differs each time it is made.) */
+function shaOf(op) {
+  const said = [op.id, op.hlc.ts, op.hlc.c, op.deps, op.kind, op.target, op.room, op.place, op.text];
+  return crypto.createHash('sha256').update(JSON.stringify(said), 'utf8').digest('base64url');
+}
+
 /**
  * @param {Record<string, any>} live the parts of tools/atlas/live.mjs this needs
  */
@@ -211,35 +232,37 @@ export function createSignals(live) {
   }
 
   function push(client, msg) {
-    const op = msg.op;
     const at = client.peer;
-    const parts = op && typeof op === 'object' && typeof op.id === 'string' ? OP_ID.exec(op.id) : null;
     const no = (reason, retryable = false) => {
-      const id = String((op && op.id) || '').slice(0, 220);
+      const id = String((msg.op && msg.op.id) || '').slice(0, 220);
       client.ws.sendJson({ type: 'op.nack', id, reason, retryable });
     };
     if (!at) {
       return no('Join a room first', true);
     }
-    // (only its own: what someone else wrote is theirs to give, under their own name)
-    if (!parts || parts[1] !== at.id || op.author !== at.id) {
-      return no('Not yours to give');
-    }
-    if (typeof op.kind !== 'string' || (op.kind !== 'create' && !OP_ID.test(String(op.target)))
-      || (op.text !== undefined && typeof op.text !== 'string')
-      || (op.place !== undefined && typeof op.place !== 'string')) {
+    const op = wholeOp(msg.op);
+    if (!op) {
       return no('Not a whole change');
     }
+    // (only its own: what someone else wrote is theirs to give, under their own name)
+    if (op.author !== at.id) {
+      return no('Not yours to give');
+    }
+    const sha = shaOf(op);
     const had = live.store.peerOp(op.id);
     if (had) {
-      client.ws.sendJson({ type: 'op.ack', id: op.id, message_id: had });
+      // (a page that lost count, and gave a second change the name of a first: it must not think it is kept)
+      if (had.sha && had.sha !== sha) {
+        return no('Another change has this name');
+      }
+      client.ws.sendJson({ type: 'op.ack', id: op.id, message_id: had.message_id });
       return;
     }
     const r = apply(client.actor, op, at.room);
     if (!r.ok) {
       return no(r.error || 'Refused', r.status === 429);
     }
-    live.store.addPeerOp(op.id, r.id);
+    live.store.addPeerOp(op.id, r.id, sha);
     client.ws.sendJson({ type: 'op.ack', id: op.id, message_id: r.id });
     // (those it has no direct line to hear of it too; for the others it is the same change again)
     const room = rooms.get(at.room);

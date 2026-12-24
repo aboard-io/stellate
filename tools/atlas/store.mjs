@@ -181,6 +181,10 @@ const MIGRATIONS = [
       ) WITHOUT ROWID;
     `);
   },
+  // Version 4: what a change said, so that another of the same name is not taken for it.
+  db => {
+    db.exec('ALTER TABLE peer_ops ADD COLUMN sha TEXT');
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS.length;
@@ -403,10 +407,11 @@ export function createSqliteStore(opts = {}) {
     `),
     prune: db.prepare(`DELETE FROM events WHERE type IN ('live', 'doing', 'changed')
       AND (at < ? OR seq <= (SELECT MAX(seq) FROM events) - 20000)`),
-    maxSeq: db.prepare('SELECT COALESCE(MAX(seq), 0) AS s FROM events'),
-    getPeerOp: version >= 3 ? db.prepare('SELECT message_id FROM peer_ops WHERE op_id = ?') : null,
-    addPeerOp: version >= 3
-      ? db.prepare('INSERT OR IGNORE INTO peer_ops (op_id, message_id, at) VALUES (?, ?, ?)')
+    // (not the largest there is: old news is taken out, and the count must not go back when the last of it was)
+    maxSeq: db.prepare("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'events'), 0) AS s"),
+    getPeerOp: version >= 4 ? db.prepare('SELECT message_id, sha FROM peer_ops WHERE op_id = ?') : null,
+    addPeerOp: version >= 4
+      ? db.prepare('INSERT OR IGNORE INTO peer_ops (op_id, message_id, at, sha) VALUES (?, ?, ?, ?)')
       : null,
     missedAll: db.prepare(
       'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?'
@@ -907,15 +912,14 @@ export function createSqliteStore(opts = {}) {
     },
 
     // --- events & doing ---
-    /** The message a change between peers was kept as, or '' when it has not come. */
+    /** What a change between peers was kept as (`message_id`, `sha` of what it said); null: it has not come. */
     peerOp(opId) {
-      const row = st.getPeerOp ? st.getPeerOp.get(opId) : null;
-      return row ? String(row.message_id) : '';
+      return (st.getPeerOp && st.getPeerOp.get(opId)) || null;
     },
 
-    addPeerOp(opId, messageId) {
+    addPeerOp(opId, messageId, sha = null) {
       if (st.addPeerOp) {
-        st.addPeerOp.run(opId, messageId, now());
+        st.addPeerOp.run(opId, messageId, now(), sha);
       }
     },
 
@@ -1542,11 +1546,11 @@ export function createMemoryStore(opts = {}) {
     },
 
     peerOp(opId) {
-      return peerOps.get(opId) || '';
+      return peerOps.get(opId) || null;
     },
 
-    addPeerOp(opId, messageId) {
-      peerOps.set(opId, messageId);
+    addPeerOp(opId, messageId, sha = null) {
+      peerOps.set(opId, { message_id: messageId, sha });
     },
 
     appendEvent(ev) {

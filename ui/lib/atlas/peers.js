@@ -44,6 +44,7 @@
  *   sign?: (payload: any, me: string) => string,
  *   verify?: (op: PeerOp, pubKey: string) => boolean,
  *   can?: (author: string, verb: string, target: string) => boolean,
+ *   snapshots?: boolean,
  *   snapshot?: any,
  *   restoreFull?: any,
  *   fault?: string | null
@@ -62,6 +63,16 @@ const DEFAULTS = Object.freeze({
   maxRetries: 5,
   syncBatch: 16,
 });
+
+/** Longest names: a tab is `person~key hash` (60 + 1 + 22), a place in the atlas has up to 512 characters. */
+const MAX_AUTHOR = 100;
+const MAX_ID = 128;
+const MAX_PLACE = 512;
+const MAX_ROOM = 600;
+/** The most one clock value is counted up before its time is moved on, and the most taken from another. */
+const MAX_COUNT = 1000000;
+/** What a list of ids sent with a vector clock may take: more than this would not fit in one frame. */
+const MAX_HAVE_CHARS = 60000;
 
 const OP_KINDS = new Set(['create', 'edit', 'delete', 'resolve', 'reopen']);
 
@@ -214,6 +225,8 @@ function create(opts) {
   let hlc = { ts: 0, c: 0 };
   /** @type {number} */
   let mySeq = 0;
+  /** @type {number} The latest this machine's OWN clock ever said: what others may be ahead of. */
+  let ownWall = 0;
 
   /** @type {Set<string>} */
   const members = new Set([me]);
@@ -260,11 +273,21 @@ function create(opts) {
     return me < peer;
   }
 
+  /** Own clock, never going back, and never moved by what anyone else says. @param {number} [wall] */
+  function readWall(wall) {
+    ownWall = Math.max(ownWall, Number.isFinite(wall) ? Math.floor(/** @type {number} */ (wall)) : 0,
+      Math.floor(nowFn()));
+    return ownWall;
+  }
+
   /** @param {number} [wall] */
   function tickHlc(wall) {
+    readWall(wall);
     const w = Number.isFinite(wall) ? Math.floor(/** @type {number} */ (wall)) : Math.floor(nowFn());
     if (w > hlc.ts) {
       hlc = { ts: w, c: 0 };
+    } else if (hlc.c >= MAX_COUNT) {
+      hlc = { ts: hlc.ts + 1, c: 0 };
     } else {
       hlc = { ts: hlc.ts, c: hlc.c + 1 };
     }
@@ -276,7 +299,9 @@ function create(opts) {
     const w = Number.isFinite(wall) ? Math.floor(/** @type {number} */ (wall)) : Math.floor(nowFn());
     const cap = fault === 'unbounded_clock_skew'
       ? remote.ts
-      : Math.min(remote.ts, Math.max(w, hlc.ts) + lim.maxClockSkewMs);
+      // (half of what is accepted: or what is written here next would be too far ahead for one whose clock
+      // is a little behind this one)
+      : Math.min(remote.ts, readWall(wall) + Math.floor(lim.maxClockSkewMs / 2));
     const maxTs = Math.max(w, hlc.ts, cap);
     let c = 0;
     if (maxTs === hlc.ts && maxTs === cap) {
@@ -286,7 +311,7 @@ function create(opts) {
     } else if (maxTs === cap) {
       c = remote.c + 1;
     }
-    hlc = { ts: maxTs, c };
+    hlc = c > MAX_COUNT ? { ts: maxTs + 1, c: 0 } : { ts: maxTs, c };
   }
 
   /** Check whether an op id has already been acknowledged by the server. @param {string} id */
@@ -394,7 +419,12 @@ function create(opts) {
   /** Emit a persist.save effect with both full snapshot and incremental delta hint. */
   function emitSave(fx, delta) {
     persistedBoot = bootEpoch;
-    fx.push({ type: 'persist.save', snapshot: snapshot(), delta: delta || null });
+    // (whole each time is much work when much is kept: a host that reads it itself says `snapshots: false`)
+    fx.push({
+      type: 'persist.save',
+      ...(opts.snapshots === false ? {} : { snapshot: snapshot() }),
+      delta: delta || null,
+    });
   }
 
   /** Produce a JSON-safe durable snapshot for page storage (never includes presence or sockets). */
@@ -417,6 +447,8 @@ function create(opts) {
       mySeq,
       ops: opsArr,
       deletedTargets: [...deletedTargets],
+      // (a deleted note's text is gone, so what it was can no longer be told from what is kept of it)
+      scrubbed: opsArr.filter(op => deletedTargets.has(op.target)).map(op => [op.id, opHashes.get(op.id)]),
       vc: [...vc.entries()],
       pendingServer: pendArr,
       serverInFlight: [...serverInFlight],
@@ -451,11 +483,12 @@ function create(opts) {
     for (const t of snap.deletedTargets || []) {
       deletedTargets.add(t);
     }
+    const scrubbed = new Map(snap.scrubbed || []);
     for (const op of snap.ops || []) {
       const clean = sanitizeOp(op);
       if (clean) {
         ops.set(clean.id, clean);
-        opHashes.set(clean.id, hashOp(clean));
+        opHashes.set(clean.id, scrubbed.get(clean.id) || hashOp(clean));
         opOrder.push(clean.id);
         updateVc(clean.author);
       }
@@ -500,6 +533,7 @@ function create(opts) {
       nextNegSeq,
       hlc: { ts: hlc.ts, c: hlc.c },
       mySeq,
+      ownWall,
       members: [...members],
       vouched: [...vouched.entries()],
       conns: connArr,
@@ -535,6 +569,7 @@ function create(opts) {
     nextNegSeq = full.nextNegSeq || 1;
     hlc = { ts: full.hlc.ts, c: full.hlc.c };
     mySeq = full.mySeq || 0;
+    ownWall = full.ownWall || 0;
     members.clear();
     for (const m of full.members || [me]) {
       members.add(m);
@@ -628,6 +663,7 @@ function create(opts) {
       queued: [],
       needsSync: false,
       sendMore: false,
+      sentTo: null,
     };
     conns.set(peer, c);
     return c;
@@ -656,6 +692,7 @@ function create(opts) {
     c.queued = [];
     c.needsSync = false;
     c.sendMore = false;
+    c.sentTo = null;
   }
 
   /** Initiate an offer to `peer` if idle and in mesh mode. @param {string} peer @param {any[]} fx */
@@ -726,6 +763,7 @@ function create(opts) {
       // Drop queued reliable frames and mark needsSync so the peer catches up via vector clock.
       c.queued = [];
       c.needsSync = true;
+      c.sentTo = null;
       fx.push({ type: 'rtc.slow', peer: c.peer, dropped: slowDrops });
       return;
     }
@@ -747,10 +785,18 @@ function create(opts) {
       have.push(id);
     }
     have.sort();
-    sendToPeer(c, { kind: 'sync.vc', vc: vcObj, have }, true, fx);
+    // (one left out is sent once more than it need be, which is all)
+    let chars = 0;
+    const fits = have.filter(id => (chars += id.length + 3) <= MAX_HAVE_CHARS);
+    sendToPeer(c, { kind: 'sync.vc', vc: vcObj, have: fits }, true, fx);
   }
 
-  /** Flush ops missing from a peer's vector clock, bounded by syncBatch and remaining queue room. */
+  /**
+   * Flush ops missing from a peer's vector clock, bounded by syncBatch and remaining queue room.
+   *
+   * A batch goes on from where the last one ended (`sentTo`), whatever was taken of it: a peer may refuse an
+   * op (no key for its author, no room left), and one that began anew would send the same for ever.
+   */
   function sendMissingOps(c, remoteVc, remoteHave, fx) {
     const haveSet = new Set(Array.isArray(remoteHave) ? remoteHave : []);
     const missing = [];
@@ -768,16 +814,23 @@ function create(opts) {
     const roomLeft = fault === 'unbounded_queue'
       ? missing.length
       : Math.max(0, lim.maxQueue - c.queued.length);
-    const batch = missing.slice(0, Math.min(lim.syncBatch, roomLeft));
+    const rest = c.sentTo ? missing.filter(op => cmpOp(op, c.sentTo) > 0) : missing;
+    const batch = rest.slice(0, Math.min(lim.syncBatch, roomLeft));
     for (const op of batch) {
       sendToPeer(c, { kind: 'op', op }, true, fx);
     }
-    if (missing.length > batch.length) {
+    // (a queue that filled up meanwhile has set this back to the start)
+    if (rest.length > batch.length) {
       c.sendMore = true;
+      if (batch.length && !c.needsSync) {
+        const { id, hlc: at, author, seq } = batch[batch.length - 1];
+        c.sentTo = { id, hlc: at, author, seq };
+      }
+    } else {
+      c.sentTo = null;
     }
   }
 
-  /** Flush offline/un-sent ops to the server, strictly once per op id. @param {any[]} fx */
   /** Flush offline/un-sent ops to the server, strictly once per op id, in causal order. */
   function flushServer(fx) {
     if (!serverOnline || !pendingServer.size || serverSyncPending) {
@@ -814,7 +867,7 @@ function create(opts) {
     const deps = [];
     if (Array.isArray(op.deps)) {
       for (const d of op.deps) {
-        if (typeof d === 'string' && d.length <= 128) {
+        if (typeof d === 'string' && d.length <= MAX_ID) {
           deps.push(d);
         }
       }
@@ -848,14 +901,14 @@ function create(opts) {
       return { ok: false, reason: 'bad-shape' };
     }
     if (typeof op.id !== 'string' || typeof op.author !== 'string'
-      || !op.id || !op.author || op.id.length > 128 || op.author.length > 64) {
+      || !op.id || !op.author || op.id.length > MAX_ID || op.author.length > MAX_AUTHOR) {
       return { ok: false, reason: 'bad-id' };
     }
     if (!Number.isInteger(op.seq) || op.seq < 1 || op.id !== `${op.author}:${op.seq}`) {
       return { ok: false, reason: 'bad-seq' };
     }
     if (!OP_KINDS.has(op.kind) || typeof op.target !== 'string'
-      || !op.target || op.target.length > 128) {
+      || !op.target || op.target.length > MAX_ID) {
       return { ok: false, reason: 'bad-target' };
     }
     // A `create` op MUST create its own id so an attacker cannot overwrite someone else's note.
@@ -864,24 +917,23 @@ function create(opts) {
     }
     if (!op.hlc || typeof op.hlc !== 'object'
       || !Number.isFinite(op.hlc.ts) || !Number.isFinite(op.hlc.c)
-      || op.hlc.ts < 0 || !Number.isInteger(op.hlc.c) || op.hlc.c < 0) {
+      || op.hlc.ts < 0 || !Number.isInteger(op.hlc.c) || op.hlc.c < 0 || op.hlc.c > MAX_COUNT) {
       return { ok: false, reason: 'bad-hlc' };
     }
     // Bound future clock skew so one rogue peer cannot drag everyone's HLC into the future.
-    const wall = Math.floor(nowFn());
-    const maxTs = Math.max(wall, hlc.ts) + lim.maxClockSkewMs;
+    const maxTs = readWall() + lim.maxClockSkewMs;
     if (fault !== 'unbounded_clock_skew' && op.hlc.ts > maxTs) {
       return { ok: false, reason: 'clock-skew' };
     }
-    if (op.room !== undefined && (typeof op.room !== 'string' || op.room.length > 128)) {
+    if (op.room !== undefined && (typeof op.room !== 'string' || op.room.length > MAX_ROOM)) {
       return { ok: false, reason: 'bad-room' };
     }
-    if (op.place !== undefined && (typeof op.place !== 'string' || op.place.length > 256)) {
+    if (op.place !== undefined && (typeof op.place !== 'string' || op.place.length > MAX_PLACE)) {
       return { ok: false, reason: 'bad-place' };
     }
     if (op.deps !== undefined) {
       if (!Array.isArray(op.deps) || op.deps.length > 16
-        || op.deps.some(d => typeof d !== 'string' || !d || d.length > 128)) {
+        || op.deps.some(d => typeof d !== 'string' || !d || d.length > MAX_ID)) {
         return { ok: false, reason: 'bad-deps' };
       }
     }
@@ -1546,6 +1598,11 @@ function create(opts) {
           return fx;
         }
       }
+      // (what nobody would take is not taken here either)
+      if (String(e.place || '').length > MAX_PLACE || String(e.room || '').length > MAX_ROOM) {
+        fx.push({ type: 'op.rejected', reason: 'bad-place' });
+        return fx;
+      }
       const seq = ++mySeq;
       const id = `${me}:${seq}`;
       const target = kind === 'create' ? id : String(e.target || '');
@@ -1613,11 +1670,10 @@ function create(opts) {
           return fx;
         }
         if (!d.clock || !Number.isFinite(d.clock.ts) || !Number.isFinite(d.clock.c)
-          || d.clock.ts < 0 || !Number.isInteger(d.clock.c) || d.clock.c < 0) {
+          || d.clock.ts < 0 || !Number.isInteger(d.clock.c) || d.clock.c < 0 || d.clock.c > MAX_COUNT) {
           return fx;
         }
-        const wall = Math.floor(nowFn());
-        const maxTs = Math.max(wall, hlc.ts) + lim.maxClockSkewMs;
+        const maxTs = readWall() + lim.maxClockSkewMs;
         if (fault !== 'unbounded_clock_skew' && d.clock.ts > maxTs) {
           return fx;
         }
@@ -1672,6 +1728,14 @@ function create(opts) {
         }
         const cleanOp = check.op;
         const res = applyOp(cleanOp, false, fx);
+        if (cleanOp.author === me && (res.status === 'added' || res.status === 'deferred')) {
+          // One's own, from before this page's record was put back to an older one: never number another the
+          // same, and give it to the server, which nobody else may do.
+          mySeq = Math.max(mySeq, cleanOp.seq);
+          if (e.type === 'dc.msg' && !isServerAcked(cleanOp.id) && !serverRejected.has(cleanOp.id)) {
+            pendingServer.set(cleanOp.id, clone(cleanOp));
+          }
+        }
         if (res.status === 'added' || res.status === 'replaced') {
           // If received directly from server, never push it back to server.
           if (e.type === 'server.msg') {
@@ -1687,6 +1751,9 @@ function create(opts) {
                 sendToPeer(c, { kind: 'op', op: cleanOp }, true, fx);
               }
             }
+          }
+          if (cleanOp.author === me) {
+            flushServer(fx);
           }
         } else if (res.status === 'kept' && res.winner && e.type === 'dc.msg'
           && !deletedTargets.has(res.winner.target)) {

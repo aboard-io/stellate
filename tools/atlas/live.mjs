@@ -631,8 +631,8 @@ export function createLive(opts) {
   /** where each worktree left the main branch: `head main` -> commit */
   const forks = new Map();
   /** Only a worktree's own changes count: what main did since it left is not its work */
-  async function forkOf(wt, mainBranch) {
-    const main = (await execGit(['rev-parse', mainBranch], index.root)).trim(), key = (wt.head || '') + ' ' + main;
+  async function forkOf(wt, main) {
+    const key = (wt.head || '') + ' ' + main;
     if (!forks.has(key)) {
       if (forks.size > 200) forks.clear();
       forks.set(key, (await execGit(['merge-base', 'HEAD', main], wt.path)).trim());
@@ -2264,6 +2264,8 @@ export function createLive(opts) {
         return [];
       }
       const mainBranch = await detectMainBranch(wts);
+      // (asked once for all of them, and only when one is looked at: each question is a program started)
+      let mainHead = '';
       const seenPaths = new Set();
       const tNow = now();
 
@@ -2281,7 +2283,14 @@ export function createLive(opts) {
         const branch = wt.branch || path.basename(wt.path) || 'detached';
         const isMain = branch === mainBranch;
         let baseRef = 'HEAD';
-        if (!isMain) try { baseRef = await forkOf(wt, mainBranch) || 'HEAD'; } catch { /* no commit in common: what is not committed, then */ }
+        if (!isMain) {
+          try {
+            mainHead = mainHead || (await execGit(['rev-parse', mainBranch], index.root)).trim();
+            baseRef = await forkOf(wt, mainHead) || 'HEAD';
+          } catch {
+            // No commit in common: what is not committed, then.
+          }
+        }
         const workerId = 'wt:' + cleanName(branch, MAX_NAME_LEN - 3);
 
         let numOut = '';
@@ -2519,6 +2528,7 @@ export function createLive(opts) {
       client.ws.sendJson({
         type: 'error',
         ...(reqId ? { req_id: reqId } : {}),
+        about: t.slice(0, 40),
         status: 429,
         error: 'Rate limit exceeded',
       });

@@ -644,6 +644,9 @@ const tests = {
         kind: 'create',
         target: `${peer}:${seq}`,
         place: 'f:src/a.js',
+        hlc: { ts: 1000 + seq, c: 0 },
+        deps: [],
+        sig: 'AA',
         ...more,
       });
       let w = await come();
@@ -671,8 +674,25 @@ const tests = {
       w = b;
       assert.match((await push(op(3, { text: 'as ann' }))).reason, /Not yours/);
       const steal = { ...op(1), id: bob + ':1', author: bob, kind: 'delete' };
-      assert.equal((await push(steal)).type, 'op.nack');
-      assert.equal(srv.live.notes('f:src/a.js').length, 1);
+      assert.match((await push(steal)).reason, /Forbidden/);
+      assert.match((await push({ ...steal, kind: 'create' })).reason, /Not a whole change/);
+      assert.match((await push({ ...steal, deps: 'x' })).reason, /Not a whole change/);
+
+      // (the others hear of it, and of nothing that came with it unsigned)
+      w = await come();
+      assert.match((await push(op(1, { text: 'another one' }))).reason, /Another change has this name/);
+      assert.equal((await push(op(4, { text: 'four', html: '<b>', junk: 'j' }))).type, 'op.ack');
+      const told = await until('bob hears', () => b.of('op.from').find(m => m.op.seq === 4));
+      assert.deepEqual(Object.keys(told.op).sort(),
+        ['author', 'deps', 'hlc', 'id', 'kind', 'place', 'seq', 'sig', 'target', 'text']);
+
+      // (one who says too much hears of what: a page that gave a change must give it again)
+      for (let i = 0; i < 300; ++i) {
+        b.send({ type: 'op.push', op: { ...steal, id: bob + ':9', seq: 9 } });
+      }
+      await until('too much', () => b.messages.some(m => m.type === 'error' && m.about === 'op.push'
+        && m.status === 429));
+      assert.equal(srv.live.notes('f:src/a.js').length, 2);
     } finally {
       await srv.close();
     }
