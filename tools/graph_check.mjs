@@ -3,6 +3,8 @@
 // A.editBy, which finds the command that makes a given change. This reads the pages' code and lists what does neither.
 //   node tools/graph_check.mjs             the list, and the count of each file
 //   node tools/graph_check.mjs --count     the counts only
+//   node tools/graph_check.mjs --loose     what is given to A.editBy or song.edit as a list of changes, not to a command by its name: right for a
+//                                          control drawn from the song's shape (a value at a place); an act of its own wants a command
 //   node tools/graph_check.mjs --json      [{ file, line, kind, text }]
 // The commands themselves (ui/os/app, ui/os/core, ui/os/video) are the registry's side and are not read; nor is ui/os/doc, the song's store.
 // tests/graph.test.mjs fails on what this finds outside the exceptions (tools/graph_exceptions.json).
@@ -43,28 +45,30 @@ export const WRITES = [
   ['undo', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:undo|redo)\b/g], // edit.undo, edit.redo
   ['in place', /\b(?:M|S88|root\.S88|window\.S88)\.song(?:\.\w+|\[[^\]\n]*\])*\s*(?:=(?![=>])|\+=|-=|\+\+|--|\.(?:push|splice|unshift|pop|shift|sort|reverse)\()/g], // the song changed where it stands
 ];
+/** changes handed over as changes, for the graph to find the command (the Studio's are editSong and editQuiet) @type {[string, RegExp][]} */
+export const LOOSE = [['loose', /(?<!function )\b(?:editSong|editQuiet|editBy)\s*\(|(?<=\.\s*exec\s*\(\s*')song\.edit/g]];
 /** the pages' files @returns {string[]} */
 export function files(dir = UI) {
   return readdirSync(dir).sort().flatMap(name => { if (dir === UI && SKIP.has(name)) return []; const p = join(dir, name); return statSync(p).isDirectory() ? files(p) : /\.js$/.test(name) ? [p] : []; });
 }
 /** @typedef {{ file: string, line: number, kind: string, text: string }} Write */
-/** the writes of one file's code @param {string} file @param {string} src @returns {Write[]} */
-export function read(file, src) {
+/** the writes of one file's code @param {string} file @param {string} src @param {[string, RegExp][]} [kinds] @returns {Write[]} */
+export function read(file, src, kinds = WRITES) {
   const code = bare(src), lines = src.split('\n'), at = [0]; for (let i = 0; i < code.length; ++i) if (code[i] === '\n') at.push(i + 1);
   const lineOf = (/** @type {number} */ i) => { let a = 0, b = at.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (at[m] <= i) a = m; else b = m - 1; } return a + 1; };
   /** @type {Write[]} */ const out = [];
-  for (const [kind, re] of WRITES) for (const m of code.matchAll(re)) { const line = lineOf(m.index), col = m.index - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
+  for (const [kind, re] of kinds) for (const m of code.matchAll(re)) { const line = lineOf(m.index), col = m.index - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
   return out.sort((a, b) => a.line - b.line);
 }
 /** every write round the commands, in every page @returns {Write[]} */
-export const writes = () => files().flatMap(p => read(relative(ROOT, p), readFileSync(p, 'utf8')));
+export const writes = (/** @type {[string, RegExp][]} */ kinds = WRITES) => files().flatMap(p => read(relative(ROOT, p), readFileSync(p, 'utf8'), kinds));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const all = writes(), flag = process.argv[2];
+  const flag = process.argv[2], loose = process.argv.includes('--loose'), all = writes(loose ? LOOSE : WRITES);
   if (flag === '--json') console.log(JSON.stringify(all, null, 1));
   else {
     if (flag !== '--count') for (const w of all) console.log(w.file + ':' + w.line + '  ' + w.kind + '  ' + w.text);
     const by = new Map(); for (const w of all) by.set(w.file, (by.get(w.file) || 0) + 1);
-    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + '  writes to the song that go round the commands');
+    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + (loose ? '  lists of changes, not commands by name' : '  writes to the song that go round the commands'));
   }
 }
