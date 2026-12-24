@@ -222,7 +222,7 @@ bool Studio::setValues(const Json& edits) {
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
     std::vector<Json*> at;
-    std::vector<int> tracks, designs, sets;
+    std::vector<int> tracks, designs, sets, drawn; // (drawn: the tracks with a pattern written whole)
     std::vector<Command> mixCmds;
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
     bool patchOnly = true, tapeOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
@@ -239,7 +239,8 @@ bool Studio::setValues(const Json& edits) {
         // (a design's or a set's part may be written whole: a cable changes how many numbers there are)
         const std::string p0 = path[size_t(0)].str("");
         const bool part = path.size() >= 2 && path[size_t(1)].isNumber() && (p0 == "micro" || p0 == "tables");
-        if (!part && (j->isObject() || j->isArray())) return false;
+        const bool pattern = path.size() == 4 && p0 == "tracks" && path[size_t(1)].isNumber() && path[size_t(2)].str("") == "patterns" && e[size_t(1)].isObject();
+        if (!part && !pattern && (j->isObject() || j->isArray())) return false;
         at.push_back(j);
         if (part) { auto& to = p0 == "micro" ? designs : sets; const int i = path[size_t(1)].integer(-1); if (std::find(to.begin(), to.end(), i) == to.end()) to.push_back(i); }
         const bool inPatch = path.size() >= 4 && path[size_t(0)].str("") == "tracks" && path[size_t(1)].isNumber() &&
@@ -252,6 +253,7 @@ bool Studio::setValues(const Json& edits) {
             else mixOnly = false;
         }
         if (part) continue;
+        if (pattern) { const int t = path[size_t(1)].integer(-1); if (std::find(drawn.begin(), drawn.end(), t) == drawn.end()) drawn.push_back(t); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
@@ -308,7 +310,7 @@ bool Studio::setValues(const Json& edits) {
         if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].drone = drone::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["drone"].str());
     }
-    if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets)) { publish(); return true; }
+    if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
             for (int k = 0; k < TP_COUNT; ++k) {
@@ -329,6 +331,83 @@ bool Studio::setValues(const Json& edits) {
     noteCardsUsed(snap->song);
     eng->setSnapshot(std::move(snap));
     eng->collectGarbage();
+    return true;
+}
+
+// What the engine never reads: the pictures, the screen's own notes and colours. Kept in the document and no more
+static bool heard(const Json& path) {
+    const std::string p0 = path[size_t(0)].str("");
+    for (const char* k : { "video", "mixWas", "band", "paths", "console", "prog", "id" }) if (p0 == k) return false;
+    if (p0 == "tracks" && path.size() == 3) { const std::string p2 = path[size_t(2)].str(""); return p2 != "color" && p2 != "kindWas"; }
+    return true;
+}
+
+// Any change to the song as the places it is at: a value put there ([path, value]), or taken out ([path]). The document is
+// changed where it is and read from there, so the song is neither written as text nor read back from it, which was half
+// the time a whole song took. False, and nothing changed: a place that is not there (the page sends the song whole)
+bool Studio::editSong(const Json& edits) {
+    if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < 4) return false;
+    // the last step's parent, or null: walked again for each change, as one may have moved or replaced what the next is in
+    auto parent = [this](const Json& path) -> Json* {
+        Json* j = &doc;
+        for (size_t k = 0; j != nullptr && k + 1 < path.size(); ++k) {
+            const Json& q = path[k];
+            if (q.isString() && j->isObject()) j = j->find(q.str());
+            else if (q.isNumber() && j->isArray() && q.num(-1) >= 0 && size_t(q.num(-1)) < j->size()) j = &j->at(size_t(q.num(0)));
+            else j = nullptr;
+        }
+        return j;
+    };
+    auto item = [](const Json& in, const Json& key) { return key.isNumber() && in.isArray() && key.num(-1) >= 0 && size_t(key.num(-1)) < in.size(); };
+    std::vector<int> tracks;
+    bool any = false, fx = false, progs = false, whole = false; // (what is read again)
+    for (const Json& e : edits.items()) {
+        const Json& path = e[size_t(0)];
+        if (!path.isArray() || path.size() == 0) return false;
+        const std::string p0 = path[size_t(0)].str("");
+        if (p0 == "loops" || p0 == "tapeTable" || p0 == "v") return false; // (recordings go with these: setSong looks for them)
+        if (p0 == "tracks" && path.size() == 1) return false; // (nor every track at once)
+        const Json* in = parent(path);
+        const Json& last = path[path.size() - 1];
+        if (in == nullptr || !(last.isString() ? in->isObject() : item(*in, last) && e.size() > 1)) return false;
+        if (!heard(path)) continue;
+        any = true;
+        const int t = p0 == "tracks" ? path[size_t(1)].integer(-1) : -1;
+        if (t >= 0) { if (std::find(tracks.begin(), tracks.end(), t) == tracks.end()) tracks.push_back(t); }
+        else if (p0 == "fx" || p0 == "fxOrder" || p0 == "fxPin") fx = true;
+        else if (p0 == "progs") progs = true;
+        else whole = true;
+    }
+    std::vector<float> was;
+    if (any && onParamFromSong) for (int i = 0; i < numParams; ++i) was.push_back(paramFromJson(doc, i));
+    for (const Json& e : edits.items()) {
+        const Json& path = e[size_t(0)];
+        const Json& last = path[path.size() - 1];
+        Json* in = parent(path);
+        if (in == nullptr) continue;
+        if (last.isString() && in->isObject()) {
+            if (e.size() > 1) in->set(last.str(), e[size_t(1)]);
+            else { auto& m = in->members(); m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& kv) { return kv.first == last.str(); }), m.end()); }
+        } else if (item(*in, last) && e.size() > 1) in->at(size_t(last.num(0))) = e[size_t(1)];
+    }
+    if (!any) return true;
+    for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
+    // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
+    if (Song s; !whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (s = *last, partsFromJson(s, doc, tracks, fx, progs))) {
+        *last = s;
+        auto snap = std::make_unique<Snapshot>();
+        snap->song = std::move(s);
+        snap->bank = bnk;
+        resolveTables(snap->song, snap->bank.tables.get());
+        applySampleLoops(snap->song, snap->bank);
+        resolveSamples(snap->song, snap->bank);
+        resolveAudio(snap->song, med, &warpPools);
+        noteCardsUsed(snap->song);
+        eng->setSnapshot(std::move(snap));
+        eng->collectGarbage();
+        return true;
+    }
+    publish();
     return true;
 }
 

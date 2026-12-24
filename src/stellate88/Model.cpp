@@ -1777,6 +1777,43 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     return true;
 }
 
+// how often each pattern has played through before each section (FREE counts from the song's start as it is)
+static void sectionPlays(Song& s) {
+    s.secPlays.clear();
+    std::map<std::pair<int, int>, int> plays;
+    for (const Section& x : s.sections) {
+        std::array<int, numTracks> now {};
+        for (int t = 0; t < s.nTracks; ++t) {
+            const Track& tr = s.tracks[size_t(t)];
+            const int p = s.scenes[size_t(x.scene)].pats[t];
+            if (p < 0 || tr.freeClock) continue;
+            int& n = plays[{ t, p }];
+            now[size_t(t)] = n;
+            n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
+        }
+        s.secPlays.push_back(now);
+    }
+}
+
+// a pattern drawn in: its track's patterns, all of them (they share the track's list of curves, and a lyric flows from one
+// into the next), and what is worked out from them: the words, the role, the lanes' slots, the passes before each section
+bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
+    if (doc["v"].integer(0) < 4) return false;
+    for (int t : tracks) {
+        if (t < 0 || t >= s.nTracks) return false;
+        Track& tr = s.tracks[size_t(t)];
+        const Json& pj = doc["tracks"][size_t(t)]["patterns"];
+        if (pj.size() != tr.patterns.size()) return false;
+        tr.patterns.clear(); tr.exprs.clear();
+        for (const auto& p : pj.items()) tr.patterns.push_back(patternFrom(p, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs));
+        flowLyric(tr, s, t); prepareWords(tr, s);
+        tr.roleNow = inferRole(tr);
+        resolveDests(tr);
+    }
+    if (!tracks.empty()) sectionPlays(s);
+    return true;
+}
+
 // Both the saved score and one-shot comparisons cross this boundary. Reject
 // incomplete moves before any part reaches the audio thread.
 TxProgram transitionFromJson(const Json& steps) {
@@ -1798,117 +1835,106 @@ TxProgram transitionFromJson(const Json& steps) {
     return program;
 }
 
-Song songFromJson(const Json& j0) {
-    Song s;
-    // version 2 as 3; more tracks than the engine has folded (section 22). A current song needs neither, and is read where it is:
-    // each step copied the whole song (in the browser on the audio thread)
-    const bool current = j0.isObject() && j0["v"].integer(2) >= 4 && !(j0["tracks"].isArray() && int(j0["tracks"].size()) > numTracks);
-    Json migrated;
-    if (!current) migrated = foldTracks(migrateSong(j0));
-    const Json& j = current ? j0 : migrated;
-    s.name = j["name"].str("SONG");
-    if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
-    s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
-    s.swing = std::clamp(j["swing"].num(50), 0.0, 100.0);
-    s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
-    s.key = ((j["key"].integer(0) % 12) + 12) % 12;
-    s.scale = j["scale"].str("MAJOR");
-    s.nTracks = std::clamp(int(j["tracks"].size()), 1, numTracks);
-    for (int t = 0; t < numTracks; ++t) {
-        Track& tr = s.tracks[size_t(t)];
-        const Json& tj = j["tracks"][size_t(t)];
-        char nm[16];
-        std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
-        tr.name = tj["name"].str(nm);
-        tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
-        readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
-        if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
-        tr.lyric = tj["lyric"].str("");
-        tr.word = std::max(0, inum(tj, "word", 0));
-        tr.lang = tj["lang"].isString() ? langFromName(tj["lang"].str()) : lyricIsLatin(tr.lyric) ? LANG_LA : LANG_EN;
-        tr.wordsFrom = std::clamp(inum(tj, "wordsFrom", -1), -1, numTracks - 1);
-        if (tr.wordsFrom == t) tr.wordsFrom = -1;
-        tr.into = std::clamp(inum(tj, "playsInto", -1), -1, numTracks - 1); // (checked below, when every track is read)
-        tr.level = num(tj, "level", 80);
-        tr.pan = num(tj, "pan", 0);
-        tr.width = clampf(num(tj, "width", 100), 0, 200);
-        for (int k = 0; k < 3; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
-        tr.mute = inum(tj, "mute", 0);
-        tr.solo = inum(tj, "solo", 0);
-        tr.padMute = inum(tj, "padMute", 0) & 0xFFFF;
-        tr.padSolo = inum(tj, "padSolo", 0) & 0xFFFF;
-        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
-        if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
-        tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
-        tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
-        tr.groove = num(tj, "groove", 0);
-        tr.human = num(tj, "human", 0);
-        tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);
-        tr.dynamics = std::clamp(num(tj, "dynamics", 100), 0.f, 200.f);
-        tr.freeClock = tj["clock"].str("RESET") == "FREE";
-        tr.midiCh = t < s.nTracks ? std::clamp(inum(tj, "midiCh", t + 1), 0, 16) : 0; // an empty slot claims no channel
-        tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
-        tr.midiOutCh = std::clamp(inum(tj, "midiOutCh", t + 1), 1, 16);
-        tr.midiLocal = inum(tj, "midiLocal", 1) != 0;
-        tr.console = inum(tj, "console", 0) != 0; // (63.1: the CONSOLE bus)
-        tr.dac = dacFrom(tj["dac"], -1); // (missing, or SONG: the song's)
-        { // PARAPHONIC (section 65): "para" OFF | PARA | DIVIDE (or 0..2), "paraTrig" ANY | FIRST; a POLY track's alone
-            const Json& pj = tj["para"];
-            tr.para = pj.isString() ? (pj.str() == "PARA" ? PARA_ON : pj.str() == "DIVIDE" ? PARA_DIVIDE : PARA_OFF) : std::clamp(int(pj.integer(0)), 0, PARA_COUNT - 1);
-            if (tr.mode != MODE_POLY) tr.para = PARA_OFF;
-            const Json& tg = tj["paraTrig"];
-            tr.paraTrig = tg.isString() ? (tg.str() == "FIRST" ? PT_FIRST : PT_ANY) : std::clamp(int(tg.integer(0)), 0, 1);
-        }
-        { // PLACE (section 67): "place" {render: OFF | PHONES | SPEAKERS, az, el, dist, doppler, air}
-            const Json& sj = tj["place"];
-            PlaceSettings& sp = tr.place;
-            sp = PlaceSettings {};
-            if (sj.isObject()) {
-                const Json& rj = sj["render"];
-                sp.render = rj.isString() ? (rj.str() == "PHONES" ? PLACE_PHONES : rj.str() == "SPEAKERS" ? PLACE_SPEAKERS : PLACE_OFF) : std::clamp(int(rj.integer(0)), 0, PLACE_COUNT - 1);
-                sp.az = clampf(num(sj, "az", 0), -180, 180);
-                sp.el = clampf(num(sj, "el", 0), -90, 90);
-                sp.dist = clampf(num(sj, "dist", 2), 0.5f, 50);
-                sp.doppler = inum(sj, "doppler", 0) ? 1 : 0;
-                sp.air = inum(sj, "air", 1) ? 1 : 0;
-            }
-        }
-        // inserts: up to three in series; an older song's single insert is the first (none if it is OFF)
-        auto insertFrom = [&](const Json& ins) {
-            if (!ins.isObject() || tr.nInserts >= maxInserts) return;
-            insertSlotFrom(ins, tr.inserts[size_t(tr.nInserts)]);
-            ++tr.nInserts;
-        };
-        if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
-        else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
-        tr.decay = num(tj, "decay", 50);
-        eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
-        tr.baseEq = tr.eq;
-        // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
-        tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
-        for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numGroups);
-        tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
-        tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
-        tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);
-        tr.vecOrbit = std::clamp(inum(tj, "vecOrbit", 0), 0, 3);
-        for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
-        tr.sendPre = 0;
-        for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
-        tr.phase = inum(tj, "phase", 0) ? 1 : 0;
-        {
-            const Json& f = tj["follow"];
-            tr.follow = FOLLOW_DEGREE;
-            if (f.isString()) { for (int k = 0; k < 4; ++k) if (f.str() == FOLLOW_NAMES[k]) tr.follow = k; }
-            else if (f.isNumber()) tr.follow = std::clamp(f.integer(1), 0, 3);
-            if (tr.mode == MODE_DRUMS) tr.follow = FOLLOW_OFF; // drums never follow
-        }
-        trackBases(tr);
-        // (its words: when the sections are read, below)
-        // ---- MXA-88 hook: the track's role and arbiter (Mix.cpp)
-        tr.role = roleIndex(tj["role"].str("AUTO"));
-        tr.roleNow = inferRole(tr);
-        resolveDests(tr);
+// a track of the song, all but what other parts of the song add to it (its words, its tuning, the song's limits, what it
+// plays into: below, and in partsFromJson)
+static void readTrack(Song& s, const Json& j, int t) {
+    Track& tr = s.tracks[size_t(t)];
+    const Json& tj = j["tracks"][size_t(t)];
+    char nm[16];
+    std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
+    tr.name = tj["name"].str(nm);
+    tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
+    readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
+    if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
+    tr.lyric = tj["lyric"].str("");
+    tr.word = std::max(0, inum(tj, "word", 0));
+    tr.lang = tj["lang"].isString() ? langFromName(tj["lang"].str()) : lyricIsLatin(tr.lyric) ? LANG_LA : LANG_EN;
+    tr.wordsFrom = std::clamp(inum(tj, "wordsFrom", -1), -1, numTracks - 1);
+    if (tr.wordsFrom == t) tr.wordsFrom = -1;
+    tr.into = std::clamp(inum(tj, "playsInto", -1), -1, numTracks - 1); // (checked below, when every track is read)
+    tr.level = num(tj, "level", 80);
+    tr.pan = num(tj, "pan", 0);
+    tr.width = clampf(num(tj, "width", 100), 0, 200);
+    for (int k = 0; k < 3; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
+    tr.mute = inum(tj, "mute", 0);
+    tr.solo = inum(tj, "solo", 0);
+    tr.padMute = inum(tj, "padMute", 0) & 0xFFFF;
+    tr.padSolo = inum(tj, "padSolo", 0) & 0xFFFF;
+    for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
+    if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
+    tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
+    tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
+    tr.groove = num(tj, "groove", 0);
+    tr.human = num(tj, "human", 0);
+    tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);
+    tr.dynamics = std::clamp(num(tj, "dynamics", 100), 0.f, 200.f);
+    tr.freeClock = tj["clock"].str("RESET") == "FREE";
+    tr.midiCh = t < s.nTracks ? std::clamp(inum(tj, "midiCh", t + 1), 0, 16) : 0; // an empty slot claims no channel
+    tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
+    tr.midiOutCh = std::clamp(inum(tj, "midiOutCh", t + 1), 1, 16);
+    tr.midiLocal = inum(tj, "midiLocal", 1) != 0;
+    tr.console = inum(tj, "console", 0) != 0; // (63.1: the CONSOLE bus)
+    tr.dac = dacFrom(tj["dac"], -1); // (missing, or SONG: the song's)
+    { // PARAPHONIC (section 65): "para" OFF | PARA | DIVIDE (or 0..2), "paraTrig" ANY | FIRST; a POLY track's alone
+        const Json& pj = tj["para"];
+        tr.para = pj.isString() ? (pj.str() == "PARA" ? PARA_ON : pj.str() == "DIVIDE" ? PARA_DIVIDE : PARA_OFF) : std::clamp(int(pj.integer(0)), 0, PARA_COUNT - 1);
+        if (tr.mode != MODE_POLY) tr.para = PARA_OFF;
+        const Json& tg = tj["paraTrig"];
+        tr.paraTrig = tg.isString() ? (tg.str() == "FIRST" ? PT_FIRST : PT_ANY) : std::clamp(int(tg.integer(0)), 0, 1);
     }
+    { // PLACE (section 67): "place" {render: OFF | PHONES | SPEAKERS, az, el, dist, doppler, air}
+        const Json& sj = tj["place"];
+        PlaceSettings& sp = tr.place;
+        sp = PlaceSettings {};
+        if (sj.isObject()) {
+            const Json& rj = sj["render"];
+            sp.render = rj.isString() ? (rj.str() == "PHONES" ? PLACE_PHONES : rj.str() == "SPEAKERS" ? PLACE_SPEAKERS : PLACE_OFF) : std::clamp(int(rj.integer(0)), 0, PLACE_COUNT - 1);
+            sp.az = clampf(num(sj, "az", 0), -180, 180);
+            sp.el = clampf(num(sj, "el", 0), -90, 90);
+            sp.dist = clampf(num(sj, "dist", 2), 0.5f, 50);
+            sp.doppler = inum(sj, "doppler", 0) ? 1 : 0;
+            sp.air = inum(sj, "air", 1) ? 1 : 0;
+        }
+    }
+    // inserts: up to three in series; an older song's single insert is the first (none if it is OFF)
+    auto insertFrom = [&](const Json& ins) {
+        if (!ins.isObject() || tr.nInserts >= maxInserts) return;
+        insertSlotFrom(ins, tr.inserts[size_t(tr.nInserts)]);
+        ++tr.nInserts;
+    };
+    if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
+    else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
+    tr.decay = num(tj, "decay", 50);
+    eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
+    tr.baseEq = tr.eq;
+    // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
+    tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+    for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numGroups);
+    tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
+    tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
+    tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);
+    tr.vecOrbit = std::clamp(inum(tj, "vecOrbit", 0), 0, 3);
+    for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
+    tr.sendPre = 0;
+    for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
+    tr.phase = inum(tj, "phase", 0) ? 1 : 0;
+    {
+        const Json& f = tj["follow"];
+        tr.follow = FOLLOW_DEGREE;
+        if (f.isString()) { for (int k = 0; k < 4; ++k) if (f.str() == FOLLOW_NAMES[k]) tr.follow = k; }
+        else if (f.isNumber()) tr.follow = std::clamp(f.integer(1), 0, 3);
+        if (tr.mode == MODE_DRUMS) tr.follow = FOLLOW_OFF; // drums never follow
+    }
+    trackBases(tr);
+    // (its words: when the sections are read, below)
+    // ---- MXA-88 hook: the track's role and arbiter (Mix.cpp)
+    tr.role = roleIndex(tj["role"].str("AUTO"));
+    tr.roleNow = inferRole(tr);
+    resolveDests(tr);
+}
+
+// the three shared effects, and their order
+static void readFx(Song& s, const Json& j) {
     for (int k = 0; k < numFx; ++k) {
         const Json& f = j["fx"][size_t(k)];
         FxSlot& fx = s.fx[size_t(k)];
@@ -1934,6 +1960,90 @@ Song songFromJson(const Json& j0) {
         for (int k = 0; k < numFx; ++k) s.fxOrder[k] = ok ? o[k] : k;
         s.fxPin = j["fxPin"].integer(0) ? 1 : 0;
     }
+}
+
+static void readProgs(Song& s, const Json& j) {
+    s.progs.clear();
+    // chord sequences
+    for (const auto& q : j["progs"].items()) {
+        if (!q.isObject() || s.progs.size() >= 256) continue;
+        ChordSeq cs;
+        std::vector<int> pedalSpan; // (each chord's own pedal's span, 0 none)
+        cs.id = q["id"].str("");
+        cs.name = q["name"].str("");
+        for (const auto& cj : q["chords"].items()) {
+            if (cs.chords.size() >= 256) break;
+            Chord c;
+            double beats = 4;
+            if (!chordFromJson(cj, s.key, s.scale, c, beats)) continue;
+            cs.chords.push_back(c);
+            cs.beats.push_back(beats);
+            cs.total += beats;
+            pedalSpan.push_back(cj.isObject() && cj["pedal"].isObject() ? std::clamp(cj["pedal"]["span"].integer(1), 1, 512) : 0);
+        }
+        // a pedal held under the chords its span reaches (a later one takes over), not past the sequence's end
+        for (size_t i = 0; i < cs.chords.size(); ++i) {
+            if (!pedalSpan[i] || cs.chords[i].pedal < 0) { if (pedalSpan[i]) cs.chords[i].pedal = -1; continue; }
+            for (size_t k = i + 1; k < cs.chords.size() && k < i + size_t(pedalSpan[i]); ++k) if (!pedalSpan[k]) cs.chords[k].pedal = cs.chords[i].pedal;
+        }
+        double hb = 0;
+        if (q["home"].isObject() && chordFromJson(q["home"], s.key, s.scale, cs.home, hb)) cs.hasHome = true;
+        s.progs.push_back(std::move(cs));
+    }
+}
+
+// parts of the song read again: tracks, the shared effects, the chords. False when other parts hang on what changed (how
+// many patterns or sounds a track has, a track that plays into another, a chord sequence's name): read it all then
+bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool fx, bool progs) {
+    if (j["v"].integer(0) < 4 || int(j["tracks"].size()) != s.nTracks) return false;
+    for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0 || inum(j["tracks"][size_t(t)], "playsInto", -1) >= 0) return false;
+    if (progs) {
+        std::vector<std::string> ids;
+        for (const ChordSeq& q : s.progs) ids.push_back(q.id);
+        readProgs(s, j);
+        if (ids.size() != s.progs.size()) return false;
+        for (size_t k = 0; k < ids.size(); ++k) if (ids[k] != s.progs[k].id) return false;
+    }
+    if (fx) { for (FxSlot& f : s.fx) f = FxSlot {}; readFx(s, j); }
+    std::array<float, 128> songTune {};
+    const bool songOn = tuningTable(j["tuning"], s.key, songTune);
+    for (int t : tracks) {
+        if (t < 0 || t >= s.nTracks) return false;
+        Track& tr = s.tracks[size_t(t)];
+        const size_t pats = tr.patterns.size(), sounds = tr.sounds.size();
+        const int mode = tr.mode;
+        tr = Track {};
+        readTrack(s, j, t);
+        if (tr.patterns.size() != pats || tr.sounds.size() != sounds || tr.mode != mode) return false;
+        flowLyric(tr, s, t); prepareWords(tr, s);
+        if (!trackOpen(s.limits, t)) { tr.mute = 1; tr.solo = 0; }
+        const Json& tt = j["tracks"][size_t(t)]["tuning"];
+        if (tr.mode == MODE_DRUMS) continue;
+        if (tt.isObject()) tr.retuned = tuningTable(tt, s.key, tr.tune);
+        else if (songOn) { tr.tune = songTune; tr.retuned = true; }
+    }
+    if (!tracks.empty()) sectionPlays(s);
+    return true;
+}
+
+Song songFromJson(const Json& j0) {
+    Song s;
+    // version 2 as 3; more tracks than the engine has folded (section 22). A current song needs neither, and is read where it is:
+    // each step copied the whole song (in the browser on the audio thread)
+    const bool current = j0.isObject() && j0["v"].integer(2) >= 4 && !(j0["tracks"].isArray() && int(j0["tracks"].size()) > numTracks);
+    Json migrated;
+    if (!current) migrated = foldTracks(migrateSong(j0));
+    const Json& j = current ? j0 : migrated;
+    s.name = j["name"].str("SONG");
+    if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
+    s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
+    s.swing = std::clamp(j["swing"].num(50), 0.0, 100.0);
+    s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
+    s.key = ((j["key"].integer(0) % 12) + 12) % 12;
+    s.scale = j["scale"].str("MAJOR");
+    s.nTracks = std::clamp(int(j["tracks"].size()), 1, numTracks);
+    for (int t = 0; t < numTracks; ++t) readTrack(s, j, t);
+    readFx(s, j);
     s.lossActive = false;
     s.lossDry = std::clamp(float(j["lossDry"].num(100)), 0.f, 100.f) * .01f;
     for (int k = 0; k < 4; ++k) {
@@ -1994,32 +2104,7 @@ Song songFromJson(const Json& j0) {
     }
     tapeFromJson(s, j["tapeTable"]);
     s.master = float(j["master"].num(85));
-    // chord sequences
-    for (const auto& q : j["progs"].items()) {
-        if (!q.isObject() || s.progs.size() >= 256) continue;
-        ChordSeq cs;
-        std::vector<int> pedalSpan; // (each chord's own pedal's span, 0 none)
-        cs.id = q["id"].str("");
-        cs.name = q["name"].str("");
-        for (const auto& cj : q["chords"].items()) {
-            if (cs.chords.size() >= 256) break;
-            Chord c;
-            double beats = 4;
-            if (!chordFromJson(cj, s.key, s.scale, c, beats)) continue;
-            cs.chords.push_back(c);
-            cs.beats.push_back(beats);
-            cs.total += beats;
-            pedalSpan.push_back(cj.isObject() && cj["pedal"].isObject() ? std::clamp(cj["pedal"]["span"].integer(1), 1, 512) : 0);
-        }
-        // a pedal held under the chords its span reaches (a later one takes over), not past the sequence's end
-        for (size_t i = 0; i < cs.chords.size(); ++i) {
-            if (!pedalSpan[i] || cs.chords[i].pedal < 0) { if (pedalSpan[i]) cs.chords[i].pedal = -1; continue; }
-            for (size_t k = i + 1; k < cs.chords.size() && k < i + size_t(pedalSpan[i]); ++k) if (!pedalSpan[k]) cs.chords[k].pedal = cs.chords[i].pedal;
-        }
-        double hb = 0;
-        if (q["home"].isObject() && chordFromJson(q["home"], s.key, s.scale, cs.home, hb)) cs.hasHome = true;
-        s.progs.push_back(std::move(cs));
-    }
+    readProgs(s, j);
     // scenes, and the sections that place them
     for (const auto& sc : j["scenes"].items()) {
         if (!sc.isObject() || s.scenes.size() >= 256) continue;
@@ -2067,21 +2152,7 @@ Song songFromJson(const Json& j0) {
     }
     s.loop[0] = 0;
     s.loop[1] = std::max(1, s.sectionStart.back());
-    { // how often each pattern has played through before each section (FREE counts from the song's start as it is)
-        std::map<std::pair<int, int>, int> plays;
-        for (const Section& x : s.sections) {
-            std::array<int, numTracks> now {};
-            for (int t = 0; t < s.nTracks; ++t) {
-                const Track& tr = s.tracks[size_t(t)];
-                const int p = s.scenes[size_t(x.scene)].pats[t];
-                if (p < 0 || tr.freeClock) continue;
-                int& n = plays[{ t, p }];
-                now[size_t(t)] = n;
-                n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
-            }
-            s.secPlays.push_back(now);
-        }
-    }
+    sectionPlays(s);
     // the sounds each section plays, chased from the start; a scene looped plays them as its first section does
     {
         std::array<int8_t, numTracks> now {};

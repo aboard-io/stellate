@@ -105,6 +105,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "getSong") return songJson(true);
     if (cmd == "setValues") return setValues(a[0]);
+    if (cmd == "editSong") return editSong(a[0]);
     if (cmd == "net.units") return unit::describe(); // (Unit.h: every unit a NET patch may use, its inputs, outputs and ports)
     if (cmd == "net.check") { // {net: a patch or a cube, or its text}: whether it plays, why not, a voice's slots
         const Json& n = a[0].isObject() && a[0].has("net") ? a[0]["net"] : a[0];
