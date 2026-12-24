@@ -536,9 +536,9 @@ function rollup(node) {
 
 const byRole = (a, b) => ROLES.findIndex(q => q.id === a.role) - ROLES.findIndex(q => q.id === b.role);
 /** A product's plan, the same for all: what it is made of large and on top (Interface, then Engine), what holds it up in a row along the bottom, always in the same thirds. */
-function plan(kids, box, least = 0.36) {
+function plan(kids, box, least = 0.36, foot = 0) {
   const main = kids.filter(k => ROLES.find(q => q.id === k.role)?.main), rest = kids.filter(k => !main.includes(k)), out = new Map();
-  const low = !rest.length ? 0 : !main.length ? 1 : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
+  const low = !rest.length ? 0 : !main.length ? 1 : foot ? Math.min(0.4, foot / box.h) : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
   if (main.length) { const f = A.fair(main.map(k => k.weight)), sum = f.reduce((x, y) => x + y, 0); row(main, { x: box.x, y: box.y, w: box.w, h: box.h - h }, f.length === 2 ? [A.clamp(f[0] / sum, least, 1 - least), A.clamp(f[1] / sum, least, 1 - least)] : f); }
   row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(() => 1));
   return kids.map(k => out.get(k));
@@ -548,9 +548,10 @@ function plan(kids, box, least = 0.36) {
 function layoutSubtree(node) {
   const kids = node.children;
   if (!kids.length) return;
-  const inner = A.ground(node.rect);
-  const weights = A.fair(kids.map(c => Math.max(1, c.weight)));
-  const rects = node.kind === 'product' ? plan(kids, inner) : A.strips(weights, inner);
+  // (every product has a heading of one height and a bottom row of one height, whatever its size, so that all of them open at once and their type is one size)
+  const inner = A.ground(node.rect), whole = node.parent ? node.parent.rect.w : 1; if (node.kind === 'product') { const y = node.rect.y + 0.02 * whole; inner.h += inner.y - y; inner.y = y; }
+  let weights = A.fair(kids.map(c => Math.max(1, c.weight))); if (node.kind === 'system') weights = A.fair(weights);
+  const rects = node.kind === 'product' ? plan(kids, inner, 0.4, 0.036 * whole) : A.strips(weights, inner);
   for (let i = 0; i < kids.length; ++i) {
     kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
     layoutSubtree(kids[i]);
