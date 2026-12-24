@@ -409,6 +409,27 @@ function idct8x8(ws, out) {
 
   // Pass 2: rows + descale >> 7 + 128 + clamp 0..255.
   for (let r = 0; r < 64; r += 8) {
+    if (
+      ws[r + 1] === 0 &&
+      ws[r + 2] === 0 &&
+      ws[r + 3] === 0 &&
+      ws[r + 4] === 0 &&
+      ws[r + 5] === 0 &&
+      ws[r + 6] === 0 &&
+      ws[r + 7] === 0
+    ) {
+      let v = ((ws[r] + 64) >> 7) + 128;
+      v = v < 0 ? 0 : (v > 255 ? 255 : v);
+      out[r] = v;
+      out[r + 1] = v;
+      out[r + 2] = v;
+      out[r + 3] = v;
+      out[r + 4] = v;
+      out[r + 5] = v;
+      out[r + 6] = v;
+      out[r + 7] = v;
+      continue;
+    }
     const tmp10 = ws[r] + ws[r + 4];
     const tmp11 = ws[r] - ws[r + 4];
     const tmp13 = ws[r + 2] + ws[r + 6];
@@ -467,8 +488,19 @@ function createScratch(w, h) {
     yTmp: new Uint8Array(n),
     cbTmp: new Uint8Array(n),
     crTmp: new Uint8Array(n),
+    mcuY: new Uint8Array(256),
+    mcuCb: new Uint8Array(256),
+    mcuCr: new Uint8Array(256),
+    mcuRgba: new Uint8ClampedArray(1024),
+    mcuOutY: new Int16Array(256),
+    mcuOutCb: new Int16Array(64),
+    mcuOutCr: new Int16Array(64),
     blk: new Int32Array(64),
+    blkCb: new Int32Array(64),
+    blkCr: new Int32Array(64),
     pix: new Uint8Array(64),
+    pixCb: new Uint8Array(64),
+    pixCr: new Uint8Array(64),
     fdctMulY: new Int32Array(64),
     fdctMulC: new Int32Array(64),
     idctScaleY: new Int32Array(64),
@@ -521,6 +553,34 @@ function yCbCrToRgba(yP, cbP, crP, w, h, rgba) {
 
 /** Extract an 8x8 block (subsampling sx x sy) centered at -128 into Int32Array[64]. */
 function readBlock(plane, w, h, bx, by, sx, sy, dst) {
+  if (sx === 1 && sy === 1 && bx + 8 <= w && by + 8 <= h) {
+    for (let y = 0; y < 8; y++) {
+      const row = (by + y) * w + bx;
+      const d = y << 3;
+      dst[d] = plane[row] - 128;
+      dst[d + 1] = plane[row + 1] - 128;
+      dst[d + 2] = plane[row + 2] - 128;
+      dst[d + 3] = plane[row + 3] - 128;
+      dst[d + 4] = plane[row + 4] - 128;
+      dst[d + 5] = plane[row + 5] - 128;
+      dst[d + 6] = plane[row + 6] - 128;
+      dst[d + 7] = plane[row + 7] - 128;
+    }
+    return;
+  }
+  if (sx === 2 && sy === 2 && bx + 16 <= w && by + 16 <= h) {
+    for (let y = 0; y < 8; y++) {
+      const r0 = (by + (y << 1)) * w + bx;
+      const r1 = r0 + w;
+      const d = y << 3;
+      for (let x = 0; x < 8; x++) {
+        const c = x << 1;
+        dst[d + x] =
+          ((plane[r0 + c] + plane[r0 + c + 1] + plane[r1 + c] + plane[r1 + c + 1] + 2) >> 2) - 128;
+      }
+    }
+    return;
+  }
   const maxX = w - 1;
   const maxY = h - 1;
   if (sx === 1 && sy === 1) {
@@ -569,6 +629,37 @@ function readBlock(plane, w, h, bx, by, sx, sy, dst) {
 
 /** Write an 8x8 decoded sample block into plane with upsampling sx x sy. */
 function writeBlock(src, plane, w, h, bx, by, sx, sy) {
+  if (sx === 1 && sy === 1 && bx + 8 <= w && by + 8 <= h) {
+    for (let y = 0; y < 8; y++) {
+      const row = (by + y) * w + bx;
+      const s = y << 3;
+      plane[row] = src[s];
+      plane[row + 1] = src[s + 1];
+      plane[row + 2] = src[s + 2];
+      plane[row + 3] = src[s + 3];
+      plane[row + 4] = src[s + 4];
+      plane[row + 5] = src[s + 5];
+      plane[row + 6] = src[s + 6];
+      plane[row + 7] = src[s + 7];
+    }
+    return;
+  }
+  if (sx === 2 && sy === 2 && bx + 16 <= w && by + 16 <= h) {
+    for (let y = 0; y < 8; y++) {
+      const r0 = (by + (y << 1)) * w + bx;
+      const r1 = r0 + w;
+      const s = y << 3;
+      for (let x = 0; x < 8; x++) {
+        const v = src[s + x];
+        const c = x << 1;
+        plane[r0 + c] = v;
+        plane[r0 + c + 1] = v;
+        plane[r1 + c] = v;
+        plane[r1 + c + 1] = v;
+      }
+    }
+    return;
+  }
   if (sx === 1 && sy === 1) {
     const limY = Math.min(8, h - by);
     const limX = Math.min(8, w - bx);
@@ -631,10 +722,30 @@ function quantizeBlock(blk, fdctMul, dst, dstOff) {
 
 /** Dequantize zigzag-ordered Int16 coefficients into natural-order Int32 workspace. */
 function dequantizeBlock(src, srcOff, idctScale, ws) {
-  for (let zi = 0; zi < 64; zi++) {
+  ws[0] = src[srcOff] * idctScale[0];
+  let ac = 0;
+  for (let zi = 1; zi < 64; zi++) {
+    const v = src[srcOff + zi];
     const ni = ZIGZAG[zi];
-    ws[ni] = src[srcOff + zi] * idctScale[ni];
+    if (v !== 0) {
+      ws[ni] = v * idctScale[ni];
+      ac = 1;
+    } else {
+      ws[ni] = 0;
+    }
   }
+  return ac;
+}
+
+/** Dequantize + IDCT one block, with zero-AC fast path (bit-identical to dequantize + idct8x8). */
+function idctBlock(src, srcOff, idctScale, ws, out) {
+  if (!dequantizeBlock(src, srcOff, idctScale, ws)) {
+    let v = ((ws[0] + 64) >> 7) + 128;
+    v = v < 0 ? 0 : (v > 255 ? 255 : v);
+    out.fill(v);
+    return;
+  }
+  idct8x8(ws, out);
 }
 
 /** Bitstream writer with 0xFF byte stuffing. */
@@ -1570,29 +1681,463 @@ function crushPasses(frame, q, passes, chroma, scratch, out) {
             readBlock(srcY, w, h, px + (vx << 3), py + (vy << 3), 1, 1, sc.blk);
             fdct8x8(sc.blk);
             quantizeBlock(sc.blk, sc.fdctMulY, qBlk, 0);
-            dequantizeBlock(qBlk, 0, sc.idctScaleY, sc.blk);
-            idct8x8(sc.blk, sc.pix);
+            idctBlock(qBlk, 0, sc.idctScaleY, sc.blk, sc.pix);
             writeBlock(sc.pix, sc.yPlane, w, h, px + (vx << 3), py + (vy << 3), 1, 1);
           }
         }
         readBlock(srcCb, w, h, px, py, sx, sy, sc.blk);
         fdct8x8(sc.blk);
         quantizeBlock(sc.blk, sc.fdctMulC, qBlk, 0);
-        dequantizeBlock(qBlk, 0, sc.idctScaleC, sc.blk);
-        idct8x8(sc.blk, sc.pix);
+        idctBlock(qBlk, 0, sc.idctScaleC, sc.blk, sc.pix);
         writeBlock(sc.pix, sc.cbPlane, w, h, px, py, sx, sy);
 
         readBlock(srcCr, w, h, px, py, sx, sy, sc.blk);
         fdct8x8(sc.blk);
         quantizeBlock(sc.blk, sc.fdctMulC, qBlk, 0);
-        dequantizeBlock(qBlk, 0, sc.idctScaleC, sc.blk);
-        idct8x8(sc.blk, sc.pix);
+        idctBlock(qBlk, 0, sc.idctScaleC, sc.blk, sc.pix);
         writeBlock(sc.pix, sc.crPlane, w, h, px, py, sx, sy);
       }
     }
   }
   yCbCrToRgba(sc.yPlane, sc.cbPlane, sc.crPlane, w, h, out);
   return { data: out, w, h };
+}
+
+/**
+ * Encode one 16x16 4:2:0 MCU directly from RGBA into quantized Y/Cb/Cr coeffs.
+ * Bit-identical to encode(frame, q, { chroma: '420' }) for MCU (mx, my).
+ */
+function encodeMcu420(rgba, w, h, mx, my, fdctMulY, fdctMulC, yDst, yOff, cbDst, crDst, cOff, sc) {
+  const px = mx << 4;
+  const py = my << 4;
+  const mY = sc.mcuY;
+  const blkCb = sc.blkCb;
+  const blkCr = sc.blkCr;
+
+  if (px + 16 <= w && py + 16 <= h) {
+    for (let cy = 0; cy < 8; cy++) {
+      const y0 = py + (cy << 1);
+      const r0 = (y0 * w + px) << 2;
+      const r1 = ((y0 + 1) * w + px) << 2;
+      const d0 = cy << 5;
+      const d1 = d0 + 16;
+      const cRow = cy << 3;
+      for (let cx = 0; cx < 8; cx++) {
+        const p00 = r0 + (cx << 3);
+        const p01 = p00 + 4;
+        const p10 = r1 + (cx << 3);
+        const p11 = p10 + 4;
+
+        let r = rgba[p00];
+        let g = rgba[p00 + 1];
+        let b = rgba[p00 + 2];
+        let yv = (77 * r + 150 * g + 29 * b + 128) >> 8;
+        let cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128;
+        let cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128;
+        const x2 = cx << 1;
+        mY[d0 + x2] = yv < 0 ? 0 : (yv > 255 ? 255 : yv);
+        let cbS = cb < 0 ? 0 : (cb > 255 ? 255 : cb);
+        let crS = cr < 0 ? 0 : (cr > 255 ? 255 : cr);
+
+        r = rgba[p01];
+        g = rgba[p01 + 1];
+        b = rgba[p01 + 2];
+        yv = (77 * r + 150 * g + 29 * b + 128) >> 8;
+        cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128;
+        cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128;
+        mY[d0 + x2 + 1] = yv < 0 ? 0 : (yv > 255 ? 255 : yv);
+        cbS += cb < 0 ? 0 : (cb > 255 ? 255 : cb);
+        crS += cr < 0 ? 0 : (cr > 255 ? 255 : cr);
+
+        r = rgba[p10];
+        g = rgba[p10 + 1];
+        b = rgba[p10 + 2];
+        yv = (77 * r + 150 * g + 29 * b + 128) >> 8;
+        cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128;
+        cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128;
+        mY[d1 + x2] = yv < 0 ? 0 : (yv > 255 ? 255 : yv);
+        cbS += cb < 0 ? 0 : (cb > 255 ? 255 : cb);
+        crS += cr < 0 ? 0 : (cr > 255 ? 255 : cr);
+
+        r = rgba[p11];
+        g = rgba[p11 + 1];
+        b = rgba[p11 + 2];
+        yv = (77 * r + 150 * g + 29 * b + 128) >> 8;
+        cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128;
+        cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128;
+        mY[d1 + x2 + 1] = yv < 0 ? 0 : (yv > 255 ? 255 : yv);
+        cbS += cb < 0 ? 0 : (cb > 255 ? 255 : cb);
+        crS += cr < 0 ? 0 : (cr > 255 ? 255 : cr);
+
+        blkCb[cRow + cx] = ((cbS + 2) >> 2) - 128;
+        blkCr[cRow + cx] = ((crS + 2) >> 2) - 128;
+      }
+    }
+    let yo = yOff;
+    for (let vy = 0; vy < 2; vy++) {
+      for (let vx = 0; vx < 2; vx++) {
+        readBlock(mY, 16, 16, vx << 3, vy << 3, 1, 1, sc.blk);
+        fdct8x8(sc.blk);
+        quantizeBlock(sc.blk, fdctMulY, yDst, yo);
+        yo += 64;
+      }
+    }
+    fdct8x8(blkCb);
+    quantizeBlock(blkCb, fdctMulC, cbDst, cOff);
+    fdct8x8(blkCr);
+    quantizeBlock(blkCr, fdctMulC, crDst, cOff);
+    return;
+  }
+
+  const maxX = w - 1;
+  const maxY = h - 1;
+  const mCb = sc.mcuCb;
+  const mCr = sc.mcuCr;
+  for (let y = 0; y < 16; y++) {
+    const sy = py + y > maxY ? maxY : py + y;
+    const sRow = sy * w;
+    const dRow = y << 4;
+    for (let x = 0; x < 16; x++) {
+      const sx = px + x > maxX ? maxX : px + x;
+      const p = (sRow + sx) << 2;
+      const r = rgba[p];
+      const g = rgba[p + 1];
+      const b = rgba[p + 2];
+      const yv = (77 * r + 150 * g + 29 * b + 128) >> 8;
+      const cb = ((-43 * r - 85 * g + 128 * b + 128) >> 8) + 128;
+      const cr = ((128 * r - 107 * g - 21 * b + 128) >> 8) + 128;
+      mY[dRow + x] = yv < 0 ? 0 : (yv > 255 ? 255 : yv);
+      mCb[dRow + x] = cb < 0 ? 0 : (cb > 255 ? 255 : cb);
+      mCr[dRow + x] = cr < 0 ? 0 : (cr > 255 ? 255 : cr);
+    }
+  }
+  let yo = yOff;
+  for (let vy = 0; vy < 2; vy++) {
+    for (let vx = 0; vx < 2; vx++) {
+      readBlock(mY, 16, 16, vx << 3, vy << 3, 1, 1, sc.blk);
+      fdct8x8(sc.blk);
+      quantizeBlock(sc.blk, fdctMulY, yDst, yo);
+      yo += 64;
+    }
+  }
+  readBlock(mCb, 16, 16, 0, 0, 2, 2, sc.blk);
+  fdct8x8(sc.blk);
+  quantizeBlock(sc.blk, fdctMulC, cbDst, cOff);
+  readBlock(mCr, 16, 16, 0, 0, 2, 2, sc.blk);
+  fdct8x8(sc.blk);
+  quantizeBlock(sc.blk, fdctMulC, crDst, cOff);
+}
+
+/**
+ * Decode one 16x16 4:2:0 MCU directly into RGBA output buffer.
+ * Bit-identical to decodeCoeffs() for MCU (mx, my).
+ */
+function decodeMcu420(ySrc, yOff, cbSrc, crSrc, cOff, w, h, mx, my, idctScaleY, idctScaleC, outRgba, sc) {
+  const mY = sc.mcuY;
+  const pixCb = sc.pixCb;
+  const pixCr = sc.pixCr;
+  let yo = yOff;
+  for (let vy = 0; vy < 2; vy++) {
+    for (let vx = 0; vx < 2; vx++) {
+      idctBlock(ySrc, yo, idctScaleY, sc.blk, sc.pix);
+      writeBlock(sc.pix, mY, 16, 16, vx << 3, vy << 3, 1, 1);
+      yo += 64;
+    }
+  }
+  idctBlock(cbSrc, cOff, idctScaleC, sc.blk, pixCb);
+  idctBlock(crSrc, cOff, idctScaleC, sc.blk, pixCr);
+
+  const px = mx << 4;
+  const py = my << 4;
+  if (px + 16 <= w && py + 16 <= h) {
+    for (let cy = 0; cy < 8; cy++) {
+      const y0 = py + (cy << 1);
+      const d0 = (y0 * w + px) << 2;
+      const d1 = ((y0 + 1) * w + px) << 2;
+      const s0 = cy << 5;
+      const s1 = s0 + 16;
+      const cRow = cy << 3;
+      for (let cx = 0; cx < 8; cx++) {
+        const cb = pixCb[cRow + cx] - 128;
+        const cr = pixCr[cRow + cx] - 128;
+        const dr = (359 * cr + 128) >> 8;
+        const dg = (88 * cb + 183 * cr + 128) >> 8;
+        const db = (454 * cb + 128) >> 8;
+        const x2 = cx << 1;
+
+        let yv = mY[s0 + x2];
+        let p = d0 + (cx << 3);
+        let r = yv + dr;
+        let g = yv - dg;
+        let b = yv + db;
+        outRgba[p] = r < 0 ? 0 : (r > 255 ? 255 : r);
+        outRgba[p + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        outRgba[p + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+        outRgba[p + 3] = 255;
+
+        yv = mY[s0 + x2 + 1];
+        p += 4;
+        r = yv + dr;
+        g = yv - dg;
+        b = yv + db;
+        outRgba[p] = r < 0 ? 0 : (r > 255 ? 255 : r);
+        outRgba[p + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        outRgba[p + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+        outRgba[p + 3] = 255;
+
+        yv = mY[s1 + x2];
+        p = d1 + (cx << 3);
+        r = yv + dr;
+        g = yv - dg;
+        b = yv + db;
+        outRgba[p] = r < 0 ? 0 : (r > 255 ? 255 : r);
+        outRgba[p + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        outRgba[p + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+        outRgba[p + 3] = 255;
+
+        yv = mY[s1 + x2 + 1];
+        p += 4;
+        r = yv + dr;
+        g = yv - dg;
+        b = yv + db;
+        outRgba[p] = r < 0 ? 0 : (r > 255 ? 255 : r);
+        outRgba[p + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        outRgba[p + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+        outRgba[p + 3] = 255;
+      }
+    }
+    return;
+  }
+
+  const limY = Math.min(16, h - py);
+  const limX = Math.min(16, w - px);
+  for (let y = 0; y < limY; y++) {
+    const sRow = y << 4;
+    const cRow = (y >> 1) << 3;
+    const dRow = ((py + y) * w + px) << 2;
+    for (let x = 0; x < limX; x++) {
+      const yv = mY[sRow + x];
+      const ci = cRow + (x >> 1);
+      const cb = pixCb[ci] - 128;
+      const cr = pixCr[ci] - 128;
+      const r = yv + ((359 * cr + 128) >> 8);
+      const g = yv - ((88 * cb + 183 * cr + 128) >> 8);
+      const b = yv + ((454 * cb + 128) >> 8);
+      const p = dRow + (x << 2);
+      outRgba[p] = r < 0 ? 0 : (r > 255 ? 255 : r);
+      outRgba[p + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+      outRgba[p + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+      outRgba[p + 3] = 255;
+    }
+  }
+}
+
+/**
+ * Huffman-encode ONE restart interval of 4:2:0 MCUs, apply `corruptBytes(bytes)`,
+ * and run the damage-tolerant Huffman decoder on ONLY that interval.
+ * Bit-identical to encoding the whole image, damaging that interval, and decoding.
+ */
+function corruptInterval420(
+  yCoeffs, cbCoeffs, crCoeffs, mStart, mCount, tables, w, h, mcuCols,
+  prevGoodMcu, corruptBytes, outRgba, sc
+) {
+  const bw = createBitWriter(sc.byteBuf);
+  let dcY = 0;
+  let dcCb = 0;
+  let dcCr = 0;
+  for (let i = 0; i < mCount; i++) {
+    const m = mStart + i;
+    const yBase = m * 256;
+    for (let b = 0; b < 4; b++) {
+      dcY = bw.encodeBlock(yCoeffs, yBase + b * 64, dcY, ENC_DC_Y, ENC_AC_Y);
+    }
+    dcCb = bw.encodeBlock(cbCoeffs, m * 64, dcCb, ENC_DC_C, ENC_AC_C);
+    dcCr = bw.encodeBlock(crCoeffs, m * 64, dcCr, ENC_DC_C, ENC_AC_C);
+  }
+  bw.flushBits();
+  const raw = bw.slice();
+  if (corruptBytes) corruptBytes(raw);
+
+  // Decode just this interval with the exact same bit-reader & Huffman tables.
+  makeIdctScale(tables.y, sc.idctScaleY);
+  makeIdctScale(tables.c, sc.idctScaleC);
+  const len = raw.length;
+  let bPos = 0;
+  let bitBuf = 0;
+  let bitCount = 0;
+  let hitMarker = 0;
+  let eof = false;
+
+  const fillBits = () => {
+    while (bitCount <= 24 && !hitMarker && !eof) {
+      if (bPos >= len) {
+        eof = true;
+        break;
+      }
+      const b = raw[bPos++];
+      if (b === 0xff) {
+        while (bPos < len && raw[bPos] === 0xff) bPos++;
+        if (bPos >= len) {
+          eof = true;
+          break;
+        }
+        const nxt = raw[bPos++];
+        if (nxt === 0x00) {
+          bitBuf = (bitBuf << 8) | 0xff;
+          bitCount += 8;
+        } else {
+          hitMarker = nxt;
+          break;
+        }
+      } else {
+        bitBuf = (bitBuf << 8) | b;
+        bitCount += 8;
+      }
+    }
+  };
+  const getBits = n => {
+    if (n === 0) return 0;
+    if (bitCount < n) fillBits();
+    if (bitCount < n) return -1;
+    bitCount -= n;
+    return (bitBuf >> bitCount) & ((1 << n) - 1);
+  };
+  const decHuff = tab => {
+    if (bitCount < 16) fillBits();
+    if (bitCount >= 8) {
+      const peek = (bitBuf >> (bitCount - 8)) & 0xff;
+      const fl = tab.fastLen[peek];
+      if (fl > 0) {
+        bitCount -= fl;
+        return tab.fastSym[peek];
+      }
+    }
+    let code = 0;
+    for (let l = 1; l <= 16; l++) {
+      if (bitCount < 1) fillBits();
+      if (bitCount < 1) return -1;
+      bitCount--;
+      code = (code << 1) | ((bitBuf >> bitCount) & 1);
+      if (code <= tab.maxCode[l]) {
+        const idx = tab.valPtr[l] + (code - tab.minCode[l]);
+        return idx >= 0 && idx < tab.vals.length ? tab.vals[idx] : -1;
+      }
+    }
+    return -1;
+  };
+  const extend = (v, n) => (v < (1 << (n - 1)) ? v - ((1 << n) - 1) : v);
+
+  const prevDc = new Int32Array(3);
+  const decBlk = (dcTab, acTab, ci, dst, dstOff) => {
+    dst.fill(0, dstOff, dstOff + 64);
+    const s = decHuff(dcTab);
+    if (s < 0 || s > 15) return false;
+    let diff = 0;
+    if (s > 0) {
+      const bits = getBits(s);
+      if (bits < 0) return false;
+      diff = extend(bits, s);
+    }
+    const dc = prevDc[ci] + diff;
+    prevDc[ci] = dc;
+    dst[dstOff] = dc < -2047 ? -2047 : (dc > 2047 ? 2047 : dc);
+    let k = 1;
+    while (k < 64) {
+      const rs = decHuff(acTab);
+      if (rs < 0) return false;
+      if (rs === 0x00) break;
+      const run = rs >> 4;
+      const size = rs & 0x0f;
+      if (size === 0) {
+        if (run === 15) {
+          k += 16;
+          continue;
+        }
+        break;
+      }
+      k += run;
+      if (k >= 64) return false;
+      const bits = getBits(size);
+      if (bits < 0) return false;
+      const val = extend(bits, size);
+      dst[dstOff + k] = val < -2047 ? -2047 : (val > 2047 ? 2047 : val);
+      k++;
+    }
+    return true;
+  };
+
+  let inError = false;
+  let lastGood = prevGoodMcu;
+  const dY = sc.mcuOutY;
+  const dCb = sc.mcuOutCb;
+  const dCr = sc.mcuOutCr;
+
+  const shiftConceal = (m, goodM) => {
+    const mx = m % mcuCols;
+    const my = Math.floor(m / mcuCols);
+    const px = mx << 4;
+    const py = my << 4;
+    const limY = Math.min(16, h - py);
+    const limX = Math.min(16, w - px);
+    if (goodM < 0) {
+      for (let y = 0; y < limY; y++) {
+        const row = ((py + y) * w + px) << 2;
+        for (let x = 0; x < limX; x++) {
+          const p = row + (x << 2);
+          outRgba[p] = 128;
+          outRgba[p + 1] = 128;
+          outRgba[p + 2] = 128;
+          outRgba[p + 3] = 255;
+        }
+      }
+      return;
+    }
+    const gmx = goodM % mcuCols;
+    const gmy = Math.floor(goodM / mcuCols);
+    const gx = gmx << 4;
+    const gy = gmy << 4;
+    for (let y = 0; y < limY; y++) {
+      const dstRow = ((py + y) * w + px) << 2;
+      const srcY = Math.min(h - 1, gy + y);
+      const srcRow = srcY * w;
+      for (let x = 0; x < limX; x++) {
+        const sxp = Math.min(w - 1, gx + x);
+        const s = (srcRow + sxp) << 2;
+        const d = dstRow + (x << 2);
+        outRgba[d] = outRgba[s];
+        outRgba[d + 1] = outRgba[s + 1];
+        outRgba[d + 2] = outRgba[s + 2];
+        outRgba[d + 3] = 255;
+      }
+    }
+  };
+
+  for (let i = 0; i < mCount; i++) {
+    const m = mStart + i;
+    if (inError) {
+      shiftConceal(m, lastGood);
+      continue;
+    }
+    const mx = m % mcuCols;
+    const my = Math.floor(m / mcuCols);
+    let ok = true;
+    for (let b = 0; b < 4; b++) {
+      if (!decBlk(STD_DEC_DC_Y, STD_DEC_AC_Y, 0, dY, b * 64)) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok && !decBlk(STD_DEC_DC_C, STD_DEC_AC_C, 1, dCb, 0)) ok = false;
+    if (ok && !decBlk(STD_DEC_DC_C, STD_DEC_AC_C, 2, dCr, 0)) ok = false;
+    if (!ok) {
+      inError = true;
+      shiftConceal(m, lastGood);
+    } else {
+      decodeMcu420(dY, 0, dCb, dCr, 0, w, h, mx, my, sc.idctScaleY, sc.idctScaleC, outRgba, sc);
+      lastGood = m;
+    }
+  }
+  return lastGood;
 }
 
 const api = {
@@ -1612,6 +2157,9 @@ const api = {
   decode,
   decodeCoeffs,
   crushPasses,
+  encodeMcu420,
+  decodeMcu420,
+  corruptInterval420,
 };
 
 root.S88GlitchJpeg = api;

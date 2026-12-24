@@ -250,14 +250,26 @@ function blurPlaneX(plane, w, h, radius, rowBuf) {
   }
 }
 
+/** Fast exact 32-bit comparison of two RGBA frame buffers. */
+function sameRgba(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  const ua = new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2);
+  const ub = new Uint32Array(b.buffer, b.byteOffset, b.byteLength >> 2);
+  for (let i = 0; i < ua.length; i++) {
+    if (ua[i] !== ub[i]) return false;
+  }
+  return true;
+}
+
 /**
  * Create a deterministic glitch wipe instance.
  * `frame(a, b, t, drive)` (or `frame([a, b], t, drive)`): exact A at t<=0, exact B at t>=1.
  * @param {string} name
  * @param {Record<string, any>} [settings]
  * @param {number} [seed]
+ * @param {{ slow?: boolean }} [opts]
  */
-function make(name, settings, seed) {
+function make(name, settings, seed, opts) {
   const id = normId(name);
   const spec = SPEC_BY_ID[id];
   if (!spec) {
@@ -265,12 +277,20 @@ function make(name, settings, seed) {
   }
   const baseSeed = ((seed == null ? 4242 : seed) | 0) >>> 0;
   const baseSettings = settings ? Object.assign({}, settings) : {};
+  const slowMode = !!(opts && opts.slow);
 
   let w = 0;
   let h = 0;
   let out = new Uint8ClampedArray(0);
   let jpegScA = null;
   let jpegScB = null;
+  let cacheAData = null;
+  let cacheAY = null;
+  let cacheACb = null;
+  let cacheACr = null;
+  let cacheAValid = null;
+  let cacheAKey = '';
+  let cacheTablesA = null;
   let motSc = null;
   let prevB = null;
   let carryA = null;
@@ -296,6 +316,14 @@ function make(name, settings, seed) {
     if (id === 'jpeg-collapse' || id === 'table-swap' || id === 'dc-flood' || id === 'restart-tear') {
       jpegScA = Jpeg.createScratch(w, h);
       jpegScB = Jpeg.createScratch(w, h);
+      const mcuCount = Math.ceil(w / 16) * Math.ceil(h / 16);
+      cacheAData = new Uint8ClampedArray(n * 4);
+      cacheAY = new Int16Array(mcuCount * 256);
+      cacheACb = new Int16Array(mcuCount * 64);
+      cacheACr = new Int16Array(mcuCount * 64);
+      cacheAValid = new Uint8Array(mcuCount);
+      cacheAKey = '';
+      cacheTablesA = null;
     }
     if (id === 'motion-theft' || id === 'decoder-catch-up') {
       motSc = Motion.createScratch(w, h);
@@ -325,6 +353,8 @@ function make(name, settings, seed) {
     hasCarry = false;
     hasFb = false;
     stepCount = 0;
+    cacheAKey = '';
+    if (cacheAValid) cacheAValid.fill(0);
   };
 
   const initP = resolveParams(spec, baseSettings, 1);
@@ -421,34 +451,114 @@ function make(name, settings, seed) {
       const passes = Math.max(1, Math.min(6, Math.round(1 + (p.passes - 1) * env * d)));
       const scatter = clamp(p.scatter / 100, 0, 1);
 
-      let encA = Jpeg.encode(a, q, { chroma: '420', skipBytes: true, scratch: jpegScA });
-      for (let k = 1; k < passes; k++) {
+      if (slowMode) {
+        let encA = Jpeg.encode(a, q, { chroma: '420', skipBytes: true, scratch: jpegScA });
+        for (let k = 1; k < passes; k++) {
+          Jpeg.decodeCoeffs(encA.coeffs, { tables: encA.tables, scratch: jpegScA, out });
+          encA = Jpeg.encode({ data: out, w, h }, Math.max(1, q - k), {
+            chroma: '420',
+            skipBytes: true,
+            scratch: jpegScA,
+          });
+        }
+        const encB = Jpeg.encode(b, q, { chroma: '420', skipBytes: true, scratch: jpegScB });
+        const cols = encA.coeffs.mcuCols;
+        const rows = encA.coeffs.mcuRows;
+        const yStride = encA.coeffs.sx * encA.coeffs.sy * 64;
+        for (let my = 0; my < rows; my++) {
+          for (let mx = 0; mx < cols; mx++) {
+            const m = my * cols + mx;
+            const sweep = (mx + 0.5) / cols;
+            const thr = sweep * (1 - scatter) + rand01(baseSeed, m, 17) * scatter;
+            if (thr <= t) {
+              encA.coeffs.y.set(encB.coeffs.y.subarray(m * yStride, m * yStride + yStride), m * yStride);
+              encA.coeffs.cb.set(encB.coeffs.cb.subarray(m * 64, m * 64 + 64), m * 64);
+              encA.coeffs.cr.set(encB.coeffs.cr.subarray(m * 64, m * 64 + 64), m * 64);
+            }
+          }
+        }
         Jpeg.decodeCoeffs(encA.coeffs, { tables: encA.tables, scratch: jpegScA, out });
-        encA = Jpeg.encode({ data: out, w, h }, Math.max(1, q - k), {
-          chroma: '420',
-          skipBytes: true,
-          scratch: jpegScA,
-        });
+        return { data: out, w, h };
       }
-      const encB = Jpeg.encode(b, q, { chroma: '420', skipBytes: true, scratch: jpegScB });
 
-      const cols = encA.coeffs.mcuCols;
-      const rows = encA.coeffs.mcuRows;
-      const yPerMcu = encA.coeffs.sx * encA.coeffs.sy;
-      const yStride = yPerMcu * 64;
+      // Fast path: encode only chosen source per MCU and reuse A coeffs while A is still.
+      const cols = Math.ceil(w / 16);
+      const rows = Math.ceil(h / 16);
+      const key = q + ':' + passes;
+      const aStill = cacheAKey === key && sameRgba(cacheAData, a.data);
+      if (!aStill) {
+        cacheAData.set(a.data);
+        cacheAValid.fill(0);
+        cacheAKey = key;
+      }
+
+      const passTabs = [];
+      const passFmulY = [];
+      const passFmulC = [];
+      const passIscY = [];
+      const passIscC = [];
+      for (let k = 0; k < passes; k++) {
+        const tab = Jpeg.makeTables(Math.max(1, q - k));
+        passTabs.push(tab);
+        passFmulY.push(Jpeg.makeFdctMul(tab.y));
+        passFmulC.push(Jpeg.makeFdctMul(tab.c));
+        passIscY.push(Jpeg.makeIdctScale(tab.y));
+        passIscC.push(Jpeg.makeIdctScale(tab.c));
+      }
+      const finIscY = passIscY[passes - 1];
+      const finIscC = passIscC[passes - 1];
+      const fmulYB = passFmulY[0];
+      const fmulCB = passFmulC[0];
+      const mY = jpegScA.mcuOutY;
+      const mCb = jpegScA.mcuOutCb;
+      const mCr = jpegScA.mcuOutCr;
+
       for (let my = 0; my < rows; my++) {
         for (let mx = 0; mx < cols; mx++) {
           const m = my * cols + mx;
           const sweep = (mx + 0.5) / cols;
           const thr = sweep * (1 - scatter) + rand01(baseSeed, m, 17) * scatter;
           if (thr <= t) {
-            encA.coeffs.y.set(encB.coeffs.y.subarray(m * yStride, m * yStride + yStride), m * yStride);
-            encA.coeffs.cb.set(encB.coeffs.cb.subarray(m * 64, m * 64 + 64), m * 64);
-            encA.coeffs.cr.set(encB.coeffs.cr.subarray(m * 64, m * 64 + 64), m * 64);
+            Jpeg.encodeMcu420(b.data, w, h, mx, my, fmulYB, fmulCB, mY, 0, mCb, mCr, 0, jpegScB);
+            Jpeg.decodeMcu420(mY, 0, mCb, mCr, 0, w, h, mx, my, finIscY, finIscC, out, jpegScB);
+          } else if (cacheAValid[m]) {
+            Jpeg.decodeMcu420(
+              cacheAY, m * 256, cacheACb, cacheACr, m * 64, w, h, mx, my, finIscY, finIscC, out, jpegScA
+            );
+          } else {
+            Jpeg.encodeMcu420(
+              a.data, w, h, mx, my, passFmulY[0], passFmulC[0],
+              cacheAY, m * 256, cacheACb, cacheACr, m * 64, jpegScA
+            );
+            const interior = ((mx << 4) + 16 <= w) && ((my << 4) + 16 <= h);
+            for (let k = 1; k < passes; k++) {
+              if (interior) {
+                Jpeg.decodeMcu420(
+                  cacheAY, m * 256, cacheACb, cacheACr, m * 64,
+                  16, 16, 0, 0, passIscY[k - 1], passIscC[k - 1], jpegScA.mcuRgba, jpegScA
+                );
+                Jpeg.encodeMcu420(
+                  jpegScA.mcuRgba, 16, 16, 0, 0, passFmulY[k], passFmulC[k],
+                  cacheAY, m * 256, cacheACb, cacheACr, m * 64, jpegScA
+                );
+              } else {
+                Jpeg.decodeMcu420(
+                  cacheAY, m * 256, cacheACb, cacheACr, m * 64,
+                  w, h, mx, my, passIscY[k - 1], passIscC[k - 1], out, jpegScA
+                );
+                Jpeg.encodeMcu420(
+                  out, w, h, mx, my, passFmulY[k], passFmulC[k],
+                  cacheAY, m * 256, cacheACb, cacheACr, m * 64, jpegScA
+                );
+              }
+            }
+            cacheAValid[m] = 1;
+            Jpeg.decodeMcu420(
+              cacheAY, m * 256, cacheACb, cacheACr, m * 64, w, h, mx, my, finIscY, finIscC, out, jpegScA
+            );
           }
         }
       }
-      Jpeg.decodeCoeffs(encA.coeffs, { tables: encA.tables, scratch: jpegScA, out });
       return { data: out, w, h };
     }
 
@@ -458,35 +568,90 @@ function make(name, settings, seed) {
       const band = Math.max(1, Math.min(64, Math.round(p.band)));
       const spread = clamp(p.spread / 100, 0, 1);
 
-      const encA = Jpeg.encode(a, 60, { chroma: '420', skipBytes: true, scratch: jpegScA });
-      const encB = Jpeg.encode(b, 60, { chroma: '420', skipBytes: true, scratch: jpegScB });
+      if (slowMode) {
+        const encA = Jpeg.encode(a, 60, { chroma: '420', skipBytes: true, scratch: jpegScA });
+        const encB = Jpeg.encode(b, 60, { chroma: '420', skipBytes: true, scratch: jpegScB });
+        const swapY = new Uint8Array(encA.tables.y);
+        const swapC = new Uint8Array(encA.tables.c);
+        for (let zi = 1; zi < band; zi++) {
+          const ni = Jpeg.ZIGZAG[zi];
+          const mod = 0.7 + 0.6 * rand01(baseSeed, zi, 31);
+          swapY[ni] = clamp(Math.round(encB.tables.y[ni] * mismatch * mod), 1, 255);
+          swapC[ni] = clamp(Math.round(encB.tables.c[ni] * mismatch * mod), 1, 255);
+        }
+        const cols = encA.coeffs.mcuCols;
+        const rows = encA.coeffs.mcuRows;
+        const yStride = encA.coeffs.sx * encA.coeffs.sy * 64;
+        for (let my = 0; my < rows; my++) {
+          for (let mx = 0; mx < cols; mx++) {
+            const m = my * cols + mx;
+            const base = (my + 0.5) / rows;
+            const thr = base * (1 - spread) + rand01(baseSeed, m, 59) * spread;
+            if (thr <= t) {
+              encA.coeffs.y.set(encB.coeffs.y.subarray(m * yStride, m * yStride + yStride), m * yStride);
+              encA.coeffs.cb.set(encB.coeffs.cb.subarray(m * 64, m * 64 + 64), m * 64);
+              encA.coeffs.cr.set(encB.coeffs.cr.subarray(m * 64, m * 64 + 64), m * 64);
+            }
+          }
+        }
+        Jpeg.decodeCoeffs(encA.coeffs, { tables: { y: swapY, c: swapC }, scratch: jpegScA, out });
+        return { data: out, w, h };
+      }
 
-      // Derive mismatched table from B energy & mismatch scale on AC band 1..band.
-      const swapY = new Uint8Array(encA.tables.y);
-      const swapC = new Uint8Array(encA.tables.c);
+      // Fast path: selective per-MCU encode + cached A coeffs while A is still.
+      const tab = Jpeg.makeTables(60);
+      const swapY = new Uint8Array(tab.y);
+      const swapC = new Uint8Array(tab.c);
       for (let zi = 1; zi < band; zi++) {
         const ni = Jpeg.ZIGZAG[zi];
         const mod = 0.7 + 0.6 * rand01(baseSeed, zi, 31);
-        swapY[ni] = clamp(Math.round(encB.tables.y[ni] * mismatch * mod), 1, 255);
-        swapC[ni] = clamp(Math.round(encB.tables.c[ni] * mismatch * mod), 1, 255);
+        swapY[ni] = clamp(Math.round(tab.y[ni] * mismatch * mod), 1, 255);
+        swapC[ni] = clamp(Math.round(tab.c[ni] * mismatch * mod), 1, 255);
       }
+      Jpeg.makeFdctMul(tab.y, jpegScA.fdctMulY);
+      Jpeg.makeFdctMul(tab.c, jpegScA.fdctMulC);
+      Jpeg.makeIdctScale(swapY, jpegScA.idctScaleY);
+      Jpeg.makeIdctScale(swapC, jpegScA.idctScaleC);
 
-      const cols = encA.coeffs.mcuCols;
-      const rows = encA.coeffs.mcuRows;
-      const yStride = encA.coeffs.sx * encA.coeffs.sy * 64;
+      const cols = Math.ceil(w / 16);
+      const rows = Math.ceil(h / 16);
+      const aStill = cacheAKey === 'ts60' && sameRgba(cacheAData, a.data);
+      if (!aStill) {
+        cacheAData.set(a.data);
+        cacheAValid.fill(0);
+        cacheAKey = 'ts60';
+      }
+      const mY = jpegScB.mcuOutY;
+      const mCb = jpegScB.mcuOutCb;
+      const mCr = jpegScB.mcuOutCr;
+
       for (let my = 0; my < rows; my++) {
         for (let mx = 0; mx < cols; mx++) {
           const m = my * cols + mx;
           const base = (my + 0.5) / rows;
           const thr = base * (1 - spread) + rand01(baseSeed, m, 59) * spread;
           if (thr <= t) {
-            encA.coeffs.y.set(encB.coeffs.y.subarray(m * yStride, m * yStride + yStride), m * yStride);
-            encA.coeffs.cb.set(encB.coeffs.cb.subarray(m * 64, m * 64 + 64), m * 64);
-            encA.coeffs.cr.set(encB.coeffs.cr.subarray(m * 64, m * 64 + 64), m * 64);
+            Jpeg.encodeMcu420(
+              b.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC, mY, 0, mCb, mCr, 0, jpegScB
+            );
+            Jpeg.decodeMcu420(
+              mY, 0, mCb, mCr, 0, w, h, mx, my, jpegScA.idctScaleY, jpegScA.idctScaleC, out, jpegScB
+            );
+          } else {
+            if (!cacheAValid[m]) {
+              Jpeg.encodeMcu420(
+                a.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC,
+                cacheAY, m * 256, cacheACb, cacheACr, m * 64, jpegScA
+              );
+              cacheAValid[m] = 1;
+            }
+            Jpeg.decodeMcu420(
+              cacheAY, m * 256, cacheACb, cacheACr, m * 64,
+              w, h, mx, my, jpegScA.idctScaleY, jpegScA.idctScaleC, out, jpegScA
+            );
           }
         }
       }
-      Jpeg.decodeCoeffs(encA.coeffs, { tables: { y: swapY, c: swapC }, scratch: jpegScA, out });
       return { data: out, w, h };
     }
 
@@ -495,52 +660,163 @@ function make(name, settings, seed) {
       const bias = p.bias * env * d;
       const runLen = Math.max(1, Math.min(64, Math.round(p.run)));
       const lag = clamp(p.detailLag / 100, 0, 0.85);
-      // DC switches over [0 .. 1 - lag], AC detail arrives over [lag .. 1].
       const tDc = clamp(t / Math.max(0.15, 1 - lag * 0.7), 0, 1);
       const tAc = clamp((t - lag * 0.55) / Math.max(0.15, 1 - lag * 0.55), 0, 1);
 
-      const encA = Jpeg.encode(a, 70, { chroma: '420', skipBytes: true, scratch: jpegScA });
-      const encB = Jpeg.encode(b, 70, { chroma: '420', skipBytes: true, scratch: jpegScB });
+      if (slowMode) {
+        const encA = Jpeg.encode(a, 70, { chroma: '420', skipBytes: true, scratch: jpegScA });
+        const encB = Jpeg.encode(b, 70, { chroma: '420', skipBytes: true, scratch: jpegScB });
+        const blocksY = encA.coeffs.blocksY;
+        const blocksC = encA.coeffs.blocksC;
+        const acMix = Math.round(tAc * 256);
+        const acInv = 256 - acMix;
+        for (let i = 0; i < blocksY; i++) {
+          const off = i * 64;
+          const pos = i / Math.max(1, blocksY - 1);
+          const jitter = (rand01(baseSeed, i, 7) - 0.5) * 0.28;
+          if (pos + jitter <= tDc) {
+            const drift = Math.round((bias * ((i % runLen) + 1)) / Math.max(4, runLen));
+            encA.coeffs.y[off] = clamp(encB.coeffs.y[off] + (tAc < 0.9 ? drift : 0), -2047, 2047);
+          }
+          if (acMix > 0) {
+            for (let k = 1; k < 64; k++) {
+              const av = encA.coeffs.y[off + k];
+              const bv = encB.coeffs.y[off + k];
+              encA.coeffs.y[off + k] = (av * acInv + bv * acMix) >> 8;
+            }
+          }
+        }
+        for (let i = 0; i < blocksC; i++) {
+          const off = i * 64;
+          const pos = i / Math.max(1, blocksC - 1);
+          const jitter = (rand01(baseSeed, i, 13) - 0.5) * 0.28;
+          if (pos + jitter <= tDc) {
+            encA.coeffs.cb[off] = encB.coeffs.cb[off];
+            encA.coeffs.cr[off] = encB.coeffs.cr[off];
+          }
+          if (acMix > 0) {
+            for (let k = 1; k < 64; k++) {
+              encA.coeffs.cb[off + k] =
+                (encA.coeffs.cb[off + k] * acInv + encB.coeffs.cb[off + k] * acMix) >> 8;
+              encA.coeffs.cr[off + k] =
+                (encA.coeffs.cr[off + k] * acInv + encB.coeffs.cr[off + k] * acMix) >> 8;
+            }
+          }
+        }
+        Jpeg.decodeCoeffs(encA.coeffs, { tables: encA.tables, scratch: jpegScA, out });
+        return { data: out, w, h };
+      }
 
-      const blocksY = encA.coeffs.blocksY;
-      const blocksC = encA.coeffs.blocksC;
+      // Fast path: reuse cached A coefficients while A is still; encode B once per MCU and blend inline.
+      const cols = Math.ceil(w / 16);
+      const rows = Math.ceil(h / 16);
+      const mcuCount = cols * rows;
+      const blocksY = mcuCount * 4;
+      const blocksC = mcuCount;
+      const tab = Jpeg.makeTables(70);
+      Jpeg.makeFdctMul(tab.y, jpegScA.fdctMulY);
+      Jpeg.makeFdctMul(tab.c, jpegScA.fdctMulC);
+      Jpeg.makeIdctScale(tab.y, jpegScA.idctScaleY);
+      Jpeg.makeIdctScale(tab.c, jpegScA.idctScaleC);
+
+      const aStill = cacheAKey === 'dc70' && sameRgba(cacheAData, a.data);
+      if (!aStill) {
+        cacheAData.set(a.data);
+        cacheAValid.fill(0);
+        cacheAKey = 'dc70';
+      }
+
       const acMix = Math.round(tAc * 256);
       const acInv = 256 - acMix;
+      const byDenom = Math.max(1, blocksY - 1);
+      const bcDenom = Math.max(1, blocksC - 1);
+      const runDiv = Math.max(4, runLen);
+      const addDrift = tAc < 0.9;
+      const mY = jpegScB.mcuOutY;
+      const mCb = jpegScB.mcuOutCb;
+      const mCr = jpegScB.mcuOutCr;
+      const mixY = jpegScA.mcuOutY;
+      const mixCb = jpegScA.mcuOutCb;
+      const mixCr = jpegScA.mcuOutCr;
 
-      for (let i = 0; i < blocksY; i++) {
-        const off = i * 64;
-        const pos = i / Math.max(1, blocksY - 1);
-        const jitter = (rand01(baseSeed, i, 7) - 0.5) * 0.28;
-        const dcIn = pos + jitter <= tDc;
-        if (dcIn) {
-          const drift = Math.round((bias * ((i % runLen) + 1)) / Math.max(4, runLen));
-          const bDc = encB.coeffs.y[off];
-          encA.coeffs.y[off] = clamp(bDc + (tAc < 0.9 ? drift : 0), -2047, 2047);
-        }
-        if (acMix > 0) {
-          for (let k = 1; k < 64; k++) {
-            encA.coeffs.y[off + k] = (encA.coeffs.y[off + k] * acInv + encB.coeffs.y[off + k] * acMix) >> 8;
+      for (let my = 0; my < rows; my++) {
+        for (let mx = 0; mx < cols; mx++) {
+          const m = my * cols + mx;
+          const cOff = m * 64;
+          const yBase = m * 256;
+          if (!cacheAValid[m]) {
+            Jpeg.encodeMcu420(
+              a.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC,
+              cacheAY, yBase, cacheACb, cacheACr, cOff, jpegScA
+            );
+            cacheAValid[m] = 1;
           }
+          // Check if any block in this MCU needs B at all (either DC switch or AC blend).
+          let needB = acMix > 0;
+          const cPos = m / bcDenom + (rand01(baseSeed, m, 13) - 0.5) * 0.28;
+          const cDcIn = cPos <= tDc;
+          if (cDcIn) needB = true;
+          let yMask = 0;
+          for (let bIdx = 0; bIdx < 4; bIdx++) {
+            const yi = m * 4 + bIdx;
+            const yPos = yi / byDenom + (rand01(baseSeed, yi, 7) - 0.5) * 0.28;
+            if (yPos <= tDc) {
+              yMask |= 1 << bIdx;
+              needB = true;
+            }
+          }
+          if (!needB) {
+            Jpeg.decodeMcu420(
+              cacheAY, yBase, cacheACb, cacheACr, cOff,
+              w, h, mx, my, jpegScA.idctScaleY, jpegScA.idctScaleC, out, jpegScA
+            );
+            continue;
+          }
+          Jpeg.encodeMcu420(
+            b.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC, mY, 0, mCb, mCr, 0, jpegScB
+          );
+          for (let bIdx = 0; bIdx < 4; bIdx++) {
+            const yi = m * 4 + bIdx;
+            const aOff = yBase + bIdx * 64;
+            const bOff = bIdx * 64;
+            if ((yMask >> bIdx) & 1) {
+              const drift = addDrift ? Math.round((bias * ((yi % runLen) + 1)) / runDiv) : 0;
+              mixY[bOff] = clamp(mY[bOff] + drift, -2047, 2047);
+            } else {
+              mixY[bOff] = cacheAY[aOff];
+            }
+            if (acMix > 0) {
+              for (let k = 1; k < 64; k++) {
+                const av = cacheAY[aOff + k];
+                const bv = mY[bOff + k];
+                mixY[bOff + k] = (av === 0 && bv === 0) ? 0 : ((av * acInv + bv * acMix) >> 8);
+              }
+            } else {
+              for (let k = 1; k < 64; k++) mixY[bOff + k] = cacheAY[aOff + k];
+            }
+          }
+          mixCb[0] = cDcIn ? mCb[0] : cacheACb[cOff];
+          mixCr[0] = cDcIn ? mCr[0] : cacheACr[cOff];
+          if (acMix > 0) {
+            for (let k = 1; k < 64; k++) {
+              const avb = cacheACb[cOff + k];
+              const bvb = mCb[k];
+              mixCb[k] = (avb === 0 && bvb === 0) ? 0 : ((avb * acInv + bvb * acMix) >> 8);
+              const avr = cacheACr[cOff + k];
+              const bvr = mCr[k];
+              mixCr[k] = (avr === 0 && bvr === 0) ? 0 : ((avr * acInv + bvr * acMix) >> 8);
+            }
+          } else {
+            for (let k = 1; k < 64; k++) {
+              mixCb[k] = cacheACb[cOff + k];
+              mixCr[k] = cacheACr[cOff + k];
+            }
+          }
+          Jpeg.decodeMcu420(
+            mixY, 0, mixCb, mixCr, 0, w, h, mx, my, jpegScA.idctScaleY, jpegScA.idctScaleC, out, jpegScA
+          );
         }
       }
-      for (let i = 0; i < blocksC; i++) {
-        const off = i * 64;
-        const pos = i / Math.max(1, blocksC - 1);
-        const jitter = (rand01(baseSeed, i, 13) - 0.5) * 0.28;
-        if (pos + jitter <= tDc) {
-          encA.coeffs.cb[off] = encB.coeffs.cb[off];
-          encA.coeffs.cr[off] = encB.coeffs.cr[off];
-        }
-        if (acMix > 0) {
-          for (let k = 1; k < 64; k++) {
-            encA.coeffs.cb[off + k] =
-              (encA.coeffs.cb[off + k] * acInv + encB.coeffs.cb[off + k] * acMix) >> 8;
-            encA.coeffs.cr[off + k] =
-              (encA.coeffs.cr[off + k] * acInv + encB.coeffs.cr[off + k] * acMix) >> 8;
-          }
-        }
-      }
-      Jpeg.decodeCoeffs(encA.coeffs, { tables: encA.tables, scratch: jpegScA, out });
       return { data: out, w, h };
     }
 
@@ -550,72 +826,175 @@ function make(name, settings, seed) {
       const skips = Math.max(0, Math.min(8, Math.round(p.skips * env * d)));
       const scatter = clamp(p.scatter / 100, 0, 1);
 
-      // Encode both A and B to real baseline JPEG streams with matching restart intervals!
-      const encA = Jpeg.encode(a, 62, { chroma: '420', restartInterval: interval, scratch: jpegScA });
-      const encB = Jpeg.encode(b, 62, { chroma: '420', restartInterval: interval, scratch: jpegScB });
-      const rstA = encA.marks.rst;
-      const rstB = encB.marks.rst;
-      const segCount = rstA.length + 1;
-      const sosDataA = encA.marks.sos + 14;
-      const sosDataB = encB.marks.sos + 14;
+      if (slowMode) {
+        const encA = Jpeg.encode(a, 62, { chroma: '420', restartInterval: interval, scratch: jpegScA });
+        const encB = Jpeg.encode(b, 62, { chroma: '420', restartInterval: interval, scratch: jpegScB });
+        const rstA = encA.marks.rst;
+        const rstB = encB.marks.rst;
+        const segCount = rstA.length + 1;
+        const sosDataA = encA.marks.sos + 14;
+        const sosDataB = encB.marks.sos + 14;
+        const chunks = [encA.bytes.subarray(0, sosDataA)];
+        let totalLen = sosDataA;
+        let skipped = 0;
 
-      // Splice real restart-interval entropy slices from A and B into one valid JPEG bitstream!
-      const chunks = [encA.bytes.subarray(0, sosDataA)];
-      let totalLen = sosDataA;
+        for (let seg = 0; seg < segCount; seg++) {
+          const basePos = (seg + 0.5) / segCount;
+          const thr = basePos * (1 - scatter) + rand01(baseSeed, seg, 83) * scatter;
+          const useB = thr <= t;
+          const nearSeam = Math.abs(thr - t) < Math.max(0.08, 1.5 / segCount);
+          const srcBytes = useB ? encB.bytes : encA.bytes;
+          const rst = useB ? rstB : rstA;
+          const sosD = useB ? sosDataB : sosDataA;
+          const eoi = useB ? encB.marks.eoi : encA.marks.eoi;
+          const s0 = seg === 0 ? sosD : rst[seg - 1] + 2;
+          const s1 = seg < rst.length ? rst[seg] : eoi;
+
+          if (nearSeam && skipped < skips && s1 - s0 > 6) {
+            const damaged = srcBytes.slice(s0, s1);
+            const half = Math.max(2, Math.floor(damaged.length * 0.4));
+            for (let k = 0; k < half; k++) {
+              const v = (damaged[k] ^ (0xa5 + ((k * 29) & 0x7f))) & 0xff;
+              damaged[k] = v === 0xff ? 0xfe : v;
+            }
+            chunks.push(damaged);
+            totalLen += damaged.length;
+            skipped++;
+          } else {
+            const slice = srcBytes.subarray(s0, s1);
+            chunks.push(slice);
+            totalLen += slice.length;
+          }
+          if (seg < segCount - 1) {
+            const marker = new Uint8Array([0xff, 0xd0 + (seg & 7)]);
+            chunks.push(marker);
+            totalLen += 2;
+          }
+        }
+        chunks.push(new Uint8Array([0xff, 0xd9]));
+        totalLen += 2;
+        const spliced = new Uint8Array(totalLen);
+        let off = 0;
+        for (const c of chunks) {
+          spliced.set(c, off);
+          off += c.length;
+        }
+        const dec = Jpeg.decode(spliced, {
+          conceal: a.data,
+          concealMode: 'shift',
+          scratch: jpegScA,
+          out,
+        });
+        return { data: dec ? dec.data : out, w, h };
+      }
+
+      // Fast path: skip entropy coder on undamaged intervals; run real Huffman corrupt+decode
+      // ONLY on the `skips` damaged seam intervals! Byte-for-byte identical to slowMode!
+      const cols = Math.ceil(w / 16);
+      const rows = Math.ceil(h / 16);
+      const mcuCount = cols * rows;
+      const segCount = Math.ceil(mcuCount / interval);
+      const tab = Jpeg.makeTables(62);
+      Jpeg.makeFdctMul(tab.y, jpegScA.fdctMulY);
+      Jpeg.makeFdctMul(tab.c, jpegScA.fdctMulC);
+      Jpeg.makeIdctScale(tab.y, jpegScA.idctScaleY);
+      Jpeg.makeIdctScale(tab.c, jpegScA.idctScaleC);
+
+      const aStill = cacheAKey === 'rt62' && sameRgba(cacheAData, a.data);
+      if (!aStill) {
+        cacheAData.set(a.data);
+        cacheAValid.fill(0);
+        cacheAKey = 'rt62';
+      }
+      const mY = jpegScB.mcuOutY;
+      const mCb = jpegScB.mcuOutCb;
+      const mCr = jpegScB.mcuOutCr;
       let skipped = 0;
+      let lastGoodMcu = -1;
 
       for (let seg = 0; seg < segCount; seg++) {
+        const mStart = seg * interval;
+        const mCount = Math.min(interval, mcuCount - mStart);
         const basePos = (seg + 0.5) / segCount;
         const thr = basePos * (1 - scatter) + rand01(baseSeed, seg, 83) * scatter;
         const useB = thr <= t;
         const nearSeam = Math.abs(thr - t) < Math.max(0.08, 1.5 / segCount);
 
-        const srcBytes = useB ? encB.bytes : encA.bytes;
-        const rst = useB ? rstB : rstA;
-        const sosD = useB ? sosDataB : sosDataA;
-        const eoi = useB ? encB.marks.eoi : encA.marks.eoi;
-        const s0 = seg === 0 ? sosD : rst[seg - 1] + 2;
-        const s1 = seg < rst.length ? rst[seg] : eoi;
-
-        if (nearSeam && skipped < skips && s1 - s0 > 6) {
-          // Damage entropy data inside this seam interval so decoder loses sync and recovers at RSTm!
-          const damaged = srcBytes.slice(s0, s1);
-          const half = Math.max(2, Math.floor(damaged.length * 0.4));
-          for (let k = 0; k < half; k++) {
-            const v = (damaged[k] ^ (0xa5 + ((k * 29) & 0x7f))) & 0xff;
-            damaged[k] = v === 0xff ? 0xfe : v;
+        if (nearSeam && skipped < skips) {
+          // Encode MCUs of this interval into jpegScB coeff buffers, then run real Huffman corrupt+decode.
+          const yBuf = jpegScB.yCoeffs;
+          const cbBuf = jpegScB.cbCoeffs;
+          const crBuf = jpegScB.crCoeffs;
+          for (let i = 0; i < mCount; i++) {
+            const m = mStart + i;
+            const mx = m % cols;
+            const my = Math.floor(m / cols);
+            if (useB) {
+              Jpeg.encodeMcu420(
+                b.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC,
+                yBuf, m * 256, cbBuf, crBuf, m * 64, jpegScB
+              );
+            } else {
+              if (!cacheAValid[m]) {
+                Jpeg.encodeMcu420(
+                  a.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC,
+                  cacheAY, m * 256, cacheACb, cacheACr, m * 64, jpegScA
+                );
+                cacheAValid[m] = 1;
+              }
+              yBuf.set(cacheAY.subarray(m * 256, m * 256 + 256), m * 256);
+              cbBuf.set(cacheACb.subarray(m * 64, m * 64 + 64), m * 64);
+              crBuf.set(cacheACr.subarray(m * 64, m * 64 + 64), m * 64);
+            }
           }
-          chunks.push(damaged);
-          totalLen += damaged.length;
-          skipped++;
-        } else {
-          const slice = srcBytes.subarray(s0, s1);
-          chunks.push(slice);
-          totalLen += slice.length;
+          let didCorrupt = false;
+          lastGoodMcu = Jpeg.corruptInterval420(
+            yBuf, cbBuf, crBuf, mStart, mCount, tab, w, h, cols, lastGoodMcu,
+            raw => {
+              if (raw.length > 6) {
+                const half = Math.max(2, Math.floor(raw.length * 0.4));
+                for (let k = 0; k < half; k++) {
+                  const v = (raw[k] ^ (0xa5 + ((k * 29) & 0x7f))) & 0xff;
+                  raw[k] = v === 0xff ? 0xfe : v;
+                }
+                didCorrupt = true;
+              }
+            },
+            out, jpegScA
+          );
+          if (didCorrupt) skipped++;
+          continue;
         }
-        if (seg < segCount - 1) {
-          const marker = new Uint8Array([0xff, 0xd0 + (seg & 7)]);
-          chunks.push(marker);
-          totalLen += 2;
+
+        // Undamaged interval: skip entropy coder completely, encode only the chosen source per MCU!
+        for (let i = 0; i < mCount; i++) {
+          const m = mStart + i;
+          const mx = m % cols;
+          const my = Math.floor(m / cols);
+          if (useB) {
+            Jpeg.encodeMcu420(
+              b.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC, mY, 0, mCb, mCr, 0, jpegScB
+            );
+            Jpeg.decodeMcu420(
+              mY, 0, mCb, mCr, 0, w, h, mx, my, jpegScA.idctScaleY, jpegScA.idctScaleC, out, jpegScB
+            );
+          } else {
+            if (!cacheAValid[m]) {
+              Jpeg.encodeMcu420(
+                a.data, w, h, mx, my, jpegScA.fdctMulY, jpegScA.fdctMulC,
+                cacheAY, m * 256, cacheACb, cacheACr, m * 64, jpegScA
+              );
+              cacheAValid[m] = 1;
+            }
+            Jpeg.decodeMcu420(
+              cacheAY, m * 256, cacheACb, cacheACr, m * 64,
+              w, h, mx, my, jpegScA.idctScaleY, jpegScA.idctScaleC, out, jpegScA
+            );
+          }
+          lastGoodMcu = m;
         }
       }
-      chunks.push(new Uint8Array([0xff, 0xd9]));
-      totalLen += 2;
-
-      const spliced = new Uint8Array(totalLen);
-      let off = 0;
-      for (const c of chunks) {
-        spliced.set(c, off);
-        off += c.length;
-      }
-
-      const dec = Jpeg.decode(spliced, {
-        conceal: a.data,
-        concealMode: 'shift',
-        scratch: jpegScA,
-        out,
-      });
-      return { data: dec ? dec.data : out, w, h };
+      return { data: out, w, h };
     }
 
     // ---- 5. MOTION THEFT ----

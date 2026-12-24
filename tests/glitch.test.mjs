@@ -8,7 +8,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { jpeg, motion, effects, wipes } from '../ui/lib/glitch/index.mjs';
+import { Worker } from 'node:worker_threads';
+import { fileURLToPath } from 'node:url';
+import { jpeg, motion, effects, wipes, worker } from '../ui/lib/glitch/index.mjs';
 import { drawPortrait, drawCity } from '../tools/glitch_sheet.mjs';
 
 function makeSolid(w, h, r, g, b) {
@@ -56,7 +58,7 @@ function meanAbsDiff(a, b) {
 // ---------------------------------------------------------------------------
 // 1. Style & contract checks on ui/lib/glitch/*.js
 // ---------------------------------------------------------------------------
-for (const fname of ['jpeg.js', 'motion.js', 'effects.js', 'wipes.js', 'index.mjs']) {
+for (const fname of ['jpeg.js', 'motion.js', 'effects.js', 'wipes.js', 'worker.js', 'index.mjs']) {
   const src = fs.readFileSync(`ui/lib/glitch/${fname}`, 'utf8');
   assert.ok(src.slice(0, 450).includes('MIT'), `${fname}: missing MIT header`);
   const longLines = src
@@ -789,4 +791,182 @@ int main(int, char** argv) {
   }
 }
 
-console.log('ALL GLITCH TESTS PASSED (JPEG, Motion, 16 Effects + 16 Taste Measures, 10 Wipes, 500 Fuzz, C++ Parity).');
+// ---------------------------------------------------------------------------
+// 8. Effect PRESETS (3 plain-word presets beyond default: mild / strong / ruined)
+// ---------------------------------------------------------------------------
+{
+  const fA = drawPortrait(64, 48, 2);
+  for (const spec of effects.SPECS) {
+    const list = effects.PRESETS[spec.id];
+    assert.ok(Array.isArray(list) && list.length === 3, `${spec.id}: must have 3 PRESETS`);
+    assert.deepEqual(list, spec.presets, `${spec.id}: spec.presets must match PRESETS[id]`);
+    assert.deepEqual(
+      list.map(p => p.level),
+      ['mild', 'strong', 'ruined'],
+      `${spec.id}: preset levels must be mild, strong, ruined`
+    );
+    for (const preset of list) {
+      assert.ok(typeof preset.name === 'string' && preset.name.trim().length >= 3, `${spec.id}: preset name`);
+      for (const ctrl of spec.controls) {
+        const val = preset.settings[ctrl.id];
+        assert.notEqual(val, undefined, `${spec.id}/${preset.name}: missing ${ctrl.id}`);
+        if (ctrl.choices) {
+          assert.ok(ctrl.choices.includes(val), `${spec.id}/${preset.name}: invalid choice ${ctrl.id}=${val}`);
+        } else {
+          assert.ok(
+            val >= ctrl.min && val <= ctrl.max,
+            `${spec.id}/${preset.name}: ${ctrl.id}=${val} outside [${ctrl.min}, ${ctrl.max}]`
+          );
+        }
+      }
+      const inst = effects.make(spec.id, preset.settings, 77);
+      const out = inst.frame(fA, 3, 1);
+      assert.equal(out.data.length, fA.w * fA.h * 4);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 9. Fast vs slow byte-for-byte parity for all 4 JPEG wipes (moving A + still A)
+// ---------------------------------------------------------------------------
+{
+  const jpegWipeIds = ['jpeg-collapse', 'table-swap', 'dc-flood', 'restart-tear'];
+  for (const [w, h] of [[128, 96], [160, 104]]) {
+    const stillA = drawPortrait(w, h, 1);
+    for (const id of jpegWipeIds) {
+      const fast = wipes.make(id, null, 42);
+      const slow = wipes.make(id, null, 42, { slow: true });
+      const steps = [
+        { a: drawPortrait(w, h, 0), b: drawCity(w, h, 0), t: 0.25 },
+        { a: drawPortrait(w, h, 1), b: drawCity(w, h, 1), t: 0.5 },
+        { a: drawPortrait(w, h, 2), b: drawCity(w, h, 2), t: 0.78 },
+        { a: stillA, b: drawCity(w, h, 3), t: 0.42 },
+        { a: stillA, b: drawCity(w, h, 4), t: 0.68 },
+      ];
+      for (let s = 0; s < steps.length; s++) {
+        const st = steps[s];
+        const oFast = fast.frame(st.a, st.b, st.t, 1);
+        const oSlow = slow.frame(st.a, st.b, st.t, 1);
+        assert.ok(
+          bytesEqual(oFast.data, oSlow.data),
+          `JPEG wipe fast!=slow mismatch for ${id} ${w}x${h} step=${s} t=${st.t}`
+        );
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 10. Worker entry: in-order replies, transferred buffers, late-frame dropping
+// ---------------------------------------------------------------------------
+{
+  const fA = drawPortrait(64, 48, 2);
+  const fB = drawCity(64, 48, 2);
+  let clock = 100;
+  const replies = [];
+  const xfers = [];
+  const handler = worker.createHandler(
+    (msg, tr) => {
+      replies.push(msg);
+      xfers.push(tr || []);
+    },
+    { now: () => clock, schedule: () => {} }
+  );
+
+  // Burst of 3 frames without keep: first 2 are superseded (late), 3rd renders — all in order!
+  handler.enqueue({
+    id: 1, name: 'head-switch', seed: 9, t: 1, a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+  });
+  handler.enqueue({
+    id: 2, name: 'head-switch', seed: 9, t: 2, a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+  });
+  handler.enqueue({
+    id: 3, name: 'head-switch', seed: 9, t: 3, a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+  });
+  handler.flush();
+
+  assert.deepEqual(replies.map(r => r.id), [1, 2, 3], 'worker handler must answer in arrival order');
+  assert.equal(replies[0].dropped, true);
+  assert.equal(replies[0].reason, 'late');
+  assert.equal(replies[1].dropped, true);
+  assert.equal(replies[1].reason, 'late');
+  assert.equal(replies[2].ok, true);
+  assert.equal(replies[2].dropped, false);
+  assert.ok(replies[2].data instanceof ArrayBuffer, 'worker output must be transferable ArrayBuffer');
+  assert.equal(xfers[2].length, 1);
+  assert.equal(xfers[2][0], replies[2].data);
+  const direct = effects.make('head-switch', null, 9).frame(fA, 3, 1);
+  assert.ok(bytesEqual(new Uint8ClampedArray(replies[2].data), direct.data), 'worker pixels must match direct');
+
+  // Explicit expired deadline drops even when it is the only frame in the queue.
+  replies.length = 0;
+  clock = 250;
+  handler.enqueue({
+    id: 4, name: 'dropout', seed: 5, t: 4, deadline: 200,
+    a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+  });
+  // keep: true renders every queued wipe in strict order.
+  handler.enqueue({
+    id: 5, name: 'jpeg-collapse', seed: 7, t: 0.5, keep: true,
+    a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+    b: { data: fB.data.slice().buffer, w: fB.w, h: fB.h },
+  });
+  handler.enqueue({
+    id: 6, name: 'jpeg-collapse', seed: 7, t: 0.75, keep: true,
+    a: { data: fA.data.slice().buffer, w: fA.w, h: fA.h },
+    b: { data: fB.data.slice().buffer, w: fB.w, h: fB.h },
+  });
+  handler.flush();
+  assert.deepEqual(replies.map(r => r.id), [4, 5, 6]);
+  assert.equal(replies[0].dropped, true);
+  assert.equal(replies[0].reason, 'late');
+  assert.equal(replies[1].dropped, false);
+  assert.equal(replies[2].dropped, false);
+  const directWipe = wipes.make('jpeg-collapse', null, 7).frame(fA, fB, 0.5);
+  assert.ok(bytesEqual(new Uint8ClampedArray(replies[1].data), directWipe.data));
+
+  // Real Node worker_threads transfer test (exits cleanly after terminate).
+  const workerPath = fileURLToPath(new URL('../ui/lib/glitch/worker.js', import.meta.url));
+  const wt = new Worker(workerPath);
+  const wtReplies = await new Promise((resolve, reject) => {
+    const got = [];
+    wt.on('error', reject);
+    wt.on('message', msg => {
+      got.push(msg);
+      if (got.length === 4) resolve(got);
+    });
+    const send = (id, t, extra) => {
+      const ab = fA.data.slice().buffer;
+      const bb = fB.data.slice().buffer;
+      wt.postMessage(
+        Object.assign({ id, name: 'table-swap', seed: 11, t, a: { data: ab, w: fA.w, h: fA.h },
+          b: { data: bb, w: fB.w, h: fB.h } }, extra),
+        [ab, bb]
+      );
+      // Confirm caller buffers were actually transferred (detached).
+      assert.equal(ab.byteLength, 0, 'input buffer a must be transferred');
+      assert.equal(bb.byteLength, 0, 'input buffer b must be transferred');
+    };
+    send(10, 0.2, { keep: true });
+    send(11, 0.4, {});
+    send(12, 0.6, {});
+    send(13, 0.8, {});
+  });
+  await wt.terminate();
+  assert.deepEqual(wtReplies.map(r => r.id), [10, 11, 12, 13], 'worker_threads replies must stay in order');
+  assert.equal(wtReplies[0].ok, true);
+  assert.equal(wtReplies[0].dropped, false);
+  assert.ok(wtReplies[0].data instanceof ArrayBuffer);
+  const exp10 = wipes.make('table-swap', null, 11).frame(fA, fB, 0.2);
+  assert.ok(bytesEqual(new Uint8ClampedArray(wtReplies[0].data), exp10.data));
+  // At least one of the burst frames (11/12) or final frame 13 verifies ordering & transfer cleanly.
+  assert.equal(wtReplies[3].ok, true);
+  assert.equal(wtReplies[3].dropped, false);
+  const exp13 = wipes.make('table-swap', null, 11).frame(fA, fB, 0.8);
+  assert.ok(bytesEqual(new Uint8ClampedArray(wtReplies[3].data), exp13.data));
+}
+
+console.log(
+  'ALL GLITCH TESTS PASSED (JPEG, Motion, 16 Effects + Presets + 16 Taste Measures, ' +
+  '10 Wipes + Fast/Slow Parity, Worker, 500 Fuzz, C++ Parity).'
+);
