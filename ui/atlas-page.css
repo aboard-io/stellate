@@ -26,7 +26,7 @@ button, input { font: inherit; color: inherit }
 .cv { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--cg); color: var(--ci); font: 400 calc(14px * var(--atlas-u, 1))/var(--row, 21px) var(--mono); tab-size: 2; --cg: #fff; --ci: #111; --cq: #6e6d66; --ch: #fff1c2; --k: #7b2cbf; --s: #0b6b3a; --n: #a33d00; --v: #1846c7 }
 .cv .lines { position: relative; min-width: 100%; width: max-content }
 .cv .ln { position: absolute; left: 0; white-space: pre; height: var(--row, 21px); padding-right: 24px }
-.cv .ln::before { content: attr(data-n); display: inline-block; width: 5ch; margin-right: 2ch; text-align: right; color: var(--cq); position: sticky; left: 0; background: var(--cg); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums }
+.cv .ln::before { content: attr(data-n) "\200b"; display: inline-block; width: 5ch; margin-right: 2ch; text-align: right; color: var(--cq); position: sticky; left: 0; background: var(--cg); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums }
 .cv .ln.hot { background: var(--ch); min-width: 100% } .cv .ln.hot::before { background: var(--ch); color: var(--ci) }
 [data-ground=black] .cv { --cg: #000; --ci: #fff; --cq: #b9b8b0; --ch: #33290a; --k: #d9a8ff; --s: #7fe0a8; --n: #ffb27a; --v: #9dbcff }
 .cv .keyword { color: var(--k) } .cv .string { color: var(--s) } .cv .comment { color: var(--cq) } .cv .number { color: var(--n) } .cv .name { color: var(--v) }

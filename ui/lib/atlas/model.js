@@ -116,7 +116,21 @@ function create(o) {
     return { list, more: more || !!way || !!slide };
   }
   /** @type {Set<string>} */ const wants = new /** @type {any} */ (globalThis).Set();
-  function resize(/** @type {{ w: number, h: number }} */ n) { const was = size, w = Math.max(1, n.w), h = Math.max(1, n.h); if (w === was.w && h === was.h) return; size = { w, h }; upend(); if (!ready) return; floor = home().z * 0.6; if (L || was.w <= 1) return; const c = A.toWorld(v, was.w / 2, was.h / 2), z = v.z * w / was.w; way = null; v = { z, x: c.x - w / 2 / z, y: c.y - h / 2 / z }; }
+  function resize(/** @type {{ w: number, h: number }} */ n) {
+    const was = size, w = Math.max(1, n.w), h = Math.max(1, n.h);
+    if (w === was.w && h === was.h) return;
+    // (a flight is not lost by it: it is over at once, where it was going)
+    const to = way ? way.to : v, homeward = ready && !L && Math.abs(to.z / home().z - 1) < 1e-3;
+    size = { w, h };
+    upend();
+    if (!ready) return;
+    floor = home().z * 0.6;
+    if (L || was.w <= 1) return;
+    way = null;
+    if (homeward) { v = home(); return; }
+    const c = A.toWorld(to, was.w / 2, was.h / 2), z = to.z * w / was.w;
+    v = { z, x: c.x - w / 2 / z, y: c.y - h / 2 / z };
+  }
 
   // ---- settings: every change can be taken back
   function change(/** @type {Partial<Set>} */ n) { if (Object.keys(n).every(k => JSON.stringify(/** @type {any} */ (set)[k]) === JSON.stringify(/** @type {any} */ (n)[k]))) return false; past.push({ ...set }); if (past.length > 100) past.shift(); apply({ ...set, ...n }); return true; }
@@ -145,7 +159,7 @@ function create(o) {
   }
   /** The other map is here. What was gone to, or filled the window, is gone to again, and what is in both goes from its old place on the screen to its new one */
   function take(/** @type {NonNullable<typeof next>} */ q) {
-    const from = new Map(), was = chosen && scene.of(chosen), front = q.fly ? null : scene.facing(size), top1 = front && front.id !== rootId() ? front.id : null;
+    const from = new Map(), was = chosen && scene.of(chosen), front = q.fly || way ? null : scene.facing(size), top1 = front && front.id !== rootId() ? front.id : null;
     const aim = q.aim || (goal ? goal.id : was && was.kind !== 'bundle' && (way || A.cover(was, size) > 0.2) ? was.id : top1), opens = goal ? goal.lock : after ? after.id === aim : false;
     if (q.fly && !still()) for (const s of scene.shown) if (s.kind !== 'bundle') from.set(s.id, { x: s.x, y: s.y, w: s.w, h: s.h });
     next = null; stop(); drop();
