@@ -1,0 +1,8 @@
+{
+ "tests/commands.test": [
+  "a tempo is the tempo, and nothing else",
+  "a tempo out of reach goes to the nearest there is",
+  "a command that cannot run says so",
+  "any tempo from 20 to 300 is kept"
+ ]
+}
