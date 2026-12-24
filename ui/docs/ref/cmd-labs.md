@@ -10,6 +10,7 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 
 - `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
 - `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
+- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
 
 The undo of the song takes back each command.
 
@@ -47,6 +48,10 @@ Table: Commands on this page
 | [`drone.unwire`](#drone-unwire) | Takes a cord away. |
 | [`drone.use`](#drone-use) | Starts from one of the drones in the list. |
 | [`drone.wire`](#drone-wire) | Draws a cord from a voice, an effect or the filter bank to another place. |
+| [`videotape.clear`](#videotape-clear) | Takes the Videotape Lab out of the song. |
+| [`videotape.keep`](#videotape-keep) | Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film. |
+| [`videotape.put`](#videotape-put) | Sets everything about the Videotape Lab at once. |
+| [`videotape.set`](#videotape-set) | Puts one control of the Videotape Lab at a value. |
 | [`west.choose`](#west-choose) | Gives one control of the West Distributor one of its kinds. |
 | [`west.clear`](#west-clear) | Takes the West Distributor out of the song. |
 | [`west.keep`](#west-keep) | Puts the rack of the lab on a track, set as the lab is. |
@@ -850,6 +855,100 @@ song.labs: added a map
 ```
 
 See also: [`drone.unwire`](cmd-labs.md#drone-unwire), [`drone.out`](cmd-labs.md#drone-out), [`drone.insert`](cmd-labs.md#drone-insert).
+
+## videotape.clear
+
+```text
+videotape.clear
+```
+
+Takes the Videotape Lab out of the song. It starts new next time.
+
+Needs: the Videotape Lab in the song. Changes: the song's Videotape Lab.
+
+```spl alone
+videotape.set control="mix" value=60
+videotape.clear
+```
+
+```result
+song.labs.videotape: removed
+```
+
+See also: [`videotape.put`](cmd-labs.md#videotape-put).
+
+## videotape.keep
+
+```text
+videotape.keep [to=WHOLE]
+```
+
+Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film.
+
+Table: Arguments of videotape.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | whole number | No |  |  | The scene that gets the clip, counted from 1. Without it, the scene that the tape reads. |
+
+Needs: a tape that plays on the Tape Table, and a browser. Changes: the film.
+
+This command has no example here. The pictures are made in a browser, and the machine that makes this page is not one.
+
+See also: [`videotape.set`](cmd-labs.md#videotape-set), [`tapeTable.use`](cmd-loop.md#tapetable-use).
+
+## videotape.put
+
+```text
+videotape.put value=MAP
+```
+
+Sets everything about the Videotape Lab at once.
+
+Table: Arguments of videotape.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+
+Changes: the song's Videotape Lab.
+
+```spl alone
+videotape.put value={"scene": 1, "a": 2, "b": 3, "mix": 50}
+```
+
+```result
+song.labs: added {"videotape":{"scene":1,"a":2,"b":3,"mix":50}}
+```
+
+See also: [`videotape.clear`](cmd-labs.md#videotape-clear).
+
+## videotape.set
+
+```text
+videotape.set control=TEXT value=NUMBER
+```
+
+Puts one control of the Videotape Lab at a value.
+
+Table: Arguments of videotape.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control: `"scene"`, `"a"`, `"b"` or `"mix"`. `a` and `b` are the heads of the two monitors, 1 to 4. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's Videotape Lab.
+
+```spl alone
+videotape.set control="b" value=4
+```
+
+```result
+song.labs: added {"videotape":{"scene":1,"a":1,"b":4,"mix":35}}
+```
+
+See also: [`videotape.keep`](cmd-labs.md#videotape-keep), [`tapeTable.use`](cmd-loop.md#tapetable-use).
 
 ## west.choose
 

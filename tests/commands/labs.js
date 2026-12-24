@@ -55,6 +55,13 @@ module.exports = (H, assert) => {
     await run('west.set', { control: 'level1', value: 0.6 }); assert.strictEqual(param('distributor.level1', 'amt'), 0.6); H.undo(); assert.strictEqual(param('distributor.level1', 'amt'), 0.25); assert.strictEqual(st().distLevel[0], 0.25);
     await run('west.use', { value: 'tides' }); assert.strictEqual(param('distributor.master', 'v'), 0.68); assert(!C.can('west.stop')); await run('west.play'); assert(W.S88WestPlayer.on); await run('west.note', { value: 52 }); assert.strictEqual(W.S88WestPlayer.held.n, 52); await run('west.strike'); await run('west.stop'); assert(!W.S88WestPlayer.on && !W.S88WestPlayer.held);
   };
+  T['labs: a print is put in the film where the song keeps it: alone, following the music, and a section of its own; without a screen it says why not'] = async () => {
+    const F = W.S88App.labFilm, D = W.S88Doc, valid = () => assert.deepStrictEqual(W.S88Schema.validate(M.song), []), ops = o => { D.dispatch(o, { label: 'x' }); valid(); };
+    assert(!C.can('videotape.keep')); assert(/browser/.test(C.whyNot('videotape.keep')));
+    ops(F.add(0, { kind: 'CLIP', id: 'a' })); ops(F.add(0, { kind: 'CLIP', id: 'a' })); assert.strictEqual(M.song.film.scenes[0].objects.length, 2); assert.notStrictEqual(M.song.film.scenes[0].objects[1].id, 'a', 'a name of its own'); assert.strictEqual(F.count(), 1);
+    ops([O.set(['film'], { linked: true, master: {} })]); assert.strictEqual(F.count(), M.song.sections.length); O.get(M.song, ['scenes']); ops([O.set(['scenes', M.song.scenes.findIndex(x => x.id === M.song.sections[0].scene), 'picture'], { id: 'p', objects: [] })]);
+    ops(F.add(0, { kind: 'CLIP', id: 'b' })); assert.strictEqual(M.song.scenes.find(x => x.id === M.song.sections[0].scene).picture.objects[0].id, 'b'); ops([O.set(['sections', 0, 'picture'], { id: 'q', objects: [] })]); ops(F.add(0, { kind: 'CLIP', id: 'c' })); assert.strictEqual(M.song.sections[0].picture.objects[0].id, 'c');
+  };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' };
     for (const id of S.all()) {

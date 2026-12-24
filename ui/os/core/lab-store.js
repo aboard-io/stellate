@@ -9,6 +9,7 @@
 // Every lab has the acts set, choose, put too. ui/os/app/labs.js makes the commands of these. A page changes its copy and hands it
 // over (page().push): the change is found and run as the commands that make it, so the page can do nothing a script cannot.
 // Without the commands (a native plug-in's page, ui/drone-lab.js) the same functions run on the state the page holds.
+// Where a lab needs a picture drawn, its page's file gives the drawing (screen), and the command asks for it.
 // Defines window.S88LabStore.
 (function (/** @type {any} */ root) {
 'use strict';
@@ -99,7 +100,9 @@ const page = (/** @type {string} */ id, /** @type {any} */ o) => {
     stop() { if (doc) { const i = doc.listeners.indexOf(heard); if (i >= 0) doc.listeners.splice(i, 1); } },
   };
 };
+/** what only a screen can do for a lab, by name: a page gives it (screen(name, fn)), a command asks for it (screen(name)) and says why not where there is none */
+const screens = new Map(), screen = (/** @type {string} */ name, /** @type {any} */ fn) => { if (fn) screens.set(name, fn); return screens.get(name) || null; };
 const define = (/** @type {any} */ l) => { labs.set(l.id, Object.assign({ keys: () => [], setting: () => null, acts: {} }, l)); return l; };
-root.S88LabStore = { define, get: (/** @type {string} */ id) => labs.get(id), all: () => [...labs.keys()], state, raw, base, change, ops, opsTo, follow, acts, run, page, kept, nameOf, at, same, clone };
+root.S88LabStore = { define, get: (/** @type {string} */ id) => labs.get(id), all: () => [...labs.keys()], state, raw, base, change, ops, opsTo, follow, acts, run, page, screen, kept, nameOf, at, same, clone };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88LabStore;
 })(typeof window !== 'undefined' ? window : globalThis);

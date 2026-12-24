@@ -418,6 +418,7 @@ window.S88App.splFiles = {
     "first",
     "fugue",
     "tape-table",
+    "videotape",
     "west"
   ],
   "panels": [

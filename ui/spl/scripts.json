@@ -1151,6 +1151,12 @@
    "about": "One chord, played once. The tape takes it down and goes round over the bark, a little more worn each lap."
   },
   {
+   "id": "videotape",
+   "name": "VIDEOTAPE",
+   "path": "spl/examples/videotape.spl",
+   "about": "The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed."
+  },
+  {
    "id": "west",
    "name": "WEST",
    "path": "spl/examples/west.spl",

@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -516,6 +516,52 @@
    "why": "It needs the sound of the rack, and the machine that makes this page has none.",
    "see": [
     "west.note"
+   ]
+  },
+  "videotape.set": {
+   "about": "Puts one control of the Videotape Lab at a value.",
+   "args": {
+    "control": "The control: `\"scene\"`, `\"a\"`, `\"b\"` or `\"mix\"`. `a` and `b` are the heads of the two monitors, 1 to 4.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Videotape Lab",
+   "example": "videotape.set control=\"b\" value=4",
+   "see": [
+    "videotape.keep",
+    "tapeTable.use"
+   ]
+  },
+  "videotape.put": {
+   "about": "Sets everything about the Videotape Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Videotape Lab",
+   "example": "videotape.put value={\"scene\": 1, \"a\": 2, \"b\": 3, \"mix\": 50}",
+   "see": [
+    "videotape.clear"
+   ]
+  },
+  "videotape.clear": {
+   "about": "Takes the Videotape Lab out of the song. It starts new next time.",
+   "needs": "the Videotape Lab in the song",
+   "changes": "the song's Videotape Lab",
+   "example": "videotape.set control=\"mix\" value=60\nvideotape.clear",
+   "see": [
+    "videotape.put"
+   ]
+  },
+  "videotape.keep": {
+   "about": "Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film.",
+   "args": {
+    "to": "The scene that gets the clip, counted from 1. Without it, the scene that the tape reads."
+   },
+   "needs": "a tape that plays on the Tape Table, and a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "videotape.set",
+    "tapeTable.use"
    ]
   }
  }
