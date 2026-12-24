@@ -42,3 +42,11 @@ test "what each part is asked to write" for p in range(4)
   expect len(recap_for(house(), "VERSE", p, true)) > 0
   expect recap_for(house(), "VERSE", p, false) has part_name(p)
 end
+
+test "a study is heard, counted, followed, changed and compared"
+  let g = fill({title: "A Rag", author: "Anon", instrument: "piano", listen: "Listen.", question: "Which hand?", answer: "The left.",
+    cue: 9, returnCue: "It comes back."}, house())
+  let lesson = study_room(g).lesson ?? study_room(g)
+  expect len(lesson) > 5
+  expect lesson[0].goal is "Hear A Rag"
+end

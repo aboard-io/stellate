@@ -53,3 +53,9 @@ test "a small stage"
   expect len(song.tracks) is 2
   expect song.sections[0].bars is 8
 end
+
+test "a studio's keyboard plays a recording"
+  keyboard(2, "VARISPEED", "CHOIR AAH")
+  expect song.tracks[2].patch.ops[0].type is "SAMPLE"
+  expect keyboard(2, "NO SUCH", "CHOIR AAH") fails "No such keyboard"
+end

@@ -101,3 +101,71 @@ test "variations, and how often one is played"
   vary(40)
   expect genre_draft().vary is 40
 end
+
+test "who sits in each chair"
+  mine()
+  drummer("DRUM:DRUM KIT", "TIGHT", 3, 0)
+  bass("ANALOG:SUB BASS", "BASS", 1, 2, 2)
+  chair3("FM6:ORGAN", "KEYS", "KEYS", "LINE", -2, 1)
+  lead("ANALOG:PLUCK", "SYNTH", "SYNTH", "LONG", "JAZZ", 4, 3)
+  expect genre_draft() has {kit: "TIGHT", walk: 1, keys: "LINE", sent: "LONG", amp: "JAZZ", trim: [3, 2, -2, 4], tone: [0, 2, 1, 3]}
+  keyplayer("FM6:ORGAN", "KEYS", "KEYS", "STAB", 0, 0)
+  expect genre_draft().keys is "STAB"
+end
+
+test "a chair's colour, and what moves it"
+  mine()
+  let before = genre_draft()
+  colour(2, "CHOR", 40, 60, 10, 20, 30, "WOB", 50, "4", 15)
+  let row = genre_draft().colour[2]
+  expect row is ["CHOR", 40, 60, 10, 20, 30, "WOB", 50, "4", 15]
+  motion_insert(2, "FILTER", 20, 90)
+  expect str(genre_draft()) has "FILTER"
+  expect genre_draft() is not before
+end
+
+test "where it stands among the others"
+  mine()
+  idiom("HOUSE")
+  tradition("Electronic")
+  placed(0.25, 0.75, "hand", ["HOUSE", "TECHNO"])
+  expect genre_draft() has {as: "HOUSE", tradition: "ELECTRONIC", x: 0.25, y: 0.75, kin: ["HOUSE", "TECHNO"]}
+end
+
+test "an even or an uneven sixteenth" for on in [8, 16]
+  mine()
+  feel(60, on)
+  expect genre_draft() has {feel: {swing: 60, div: on}}
+end
+
+test "a progression taken away, and what a section plays"
+  mine()
+  prog(0, "HOME", "I IV")
+  prog(1, "AWAY", "V I")
+  dropprog(0)
+  expect map(genre_draft().progs, p => p.name) is ["AWAY", "BRIDGE"]
+  section("VERSE", 8, 2, 100, 0, 0, 0)
+  let before = genre_draft().sections
+  sectionplays("AWAY", "A", "A", "A", "A")
+  expect genre_draft().sections is not before
+end
+
+test "rules of its own, and a genre made from the song that is open"
+  mine()
+  rulescode("# nothing yet")
+  expect genre_draft().code is "# nothing yet"
+  fromsong()
+  expect genre_draft().bpm is song.bpm
+end
+
+test "a tuning, an ensemble and a printed score, by name"
+  mine()
+  temperament("MEANTONE")
+  expect genre_draft().tuning.name is "MEANTONE"
+  practice("DRONE")
+  expect genre_draft().practice is "DRONE"
+  practice("AUTO")
+  expect str(keys(genre_draft())) is str(filter(keys(genre_draft()), k => k != "practice"))
+  dice_score("waltz-1793")
+  expect genre_draft().score is "waltz-1793"
+end

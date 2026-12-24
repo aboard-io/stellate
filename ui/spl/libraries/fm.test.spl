@@ -36,3 +36,12 @@ test "an FM patch is the voice in operator A, alone, with the filter open"
   expect made.patch has {algo: 11, filter: 0}
   expect made.patch.ops[0] has {type: "FM6", fm: fm6({})}
 end
+
+test "a four-operator voice: its operators in the chip's order, then the voice, then the extras"
+  let plain = fm4({name: "TEST", alg: 5})
+  expect len(plain) is 116
+  let one = fm4({name: "TEST", alg: 5, ops: [{level: 11}, {}, {}, {}]})
+  let moved = filter(range(len(plain)), i => plain[i] != one[i])
+  expect moved is [3 * 13 + 10]
+  expect one[52] is 4
+end

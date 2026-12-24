@@ -61,3 +61,7 @@ end
 test "no step, no choices"
   expect step_variation_plan("nonsense", "HOUSE", [], 1, 0, false, "", "") is []
 end
+
+test "every quick genre is in the catalogue" for name in quick_genres()
+  expect genre_record(name).name is name
+end

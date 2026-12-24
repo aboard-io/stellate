@@ -42,6 +42,22 @@ test "the shared effect {name}" for name in offered("fx", 2)
   fair(sound(1, [[0, "C3", 12]], 0.5))
 end
 
+test "the drums' chain of note effects {name}" for name in offered("mangles", 0)
+  track.select t=0
+  note.add notes=[{s: 0, n: 0, l: 2, v: 100}, {s: 4, n: 1, l: 2, v: 100}, {s: 8, n: 0, l: 2, v: 100}]
+  preset.load for="mangles" name=name
+  expect len(song.tracks[0].patterns[0].mangles) > 0
+  expect sound(1).broken is 0
+end
+
+test "the bass line's chain of note effects {name}" for name in offered("mangles", 1)
+  track.select t=1
+  note.add notes=[{s: 0, n: 36, l: 4, v: 100}, {s: 4, n: 43, l: 4, v: 100}]
+  preset.load for="mangles" name=name
+  expect len(song.tracks[1].patterns[0].mangles) > 0
+  expect sound(1).broken is 0
+end
+
 test "the chain of note effects {name}" for name in offered("mangles", 2)
   track.select t=2
   note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 8, v: 100}]

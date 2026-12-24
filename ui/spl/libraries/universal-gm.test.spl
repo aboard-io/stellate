@@ -1,0 +1,52 @@
+# The tables Neural 9 is played from: every program in them is one there is, every setting on its knob.
+use "universal-gm"
+
+test "eight programs to a family" 
+  expect len(universal_gm_families()) is 16
+end
+
+test "a kit of eight pads, each on a drum circuit" for pad in neural9_drum_kit_defaults()
+  expect pad.pa is pad.pb
+  expect pad.pa between 147 and 158
+  for knob in ["matter", "drive", "uni", "strike", "bright", "space"]
+    expect pad[knob] between 0 and 127
+  end
+end
+
+test "voices of core {core}: settings on their knobs, no name twice" for core in [1, 2, 3, 4, 5, 6, 7, 8, 10]
+  let voices = neural9_core_voices(core)
+  expect len(voices) > 0
+  let names = map(voices, v => v.name)
+  for v in voices as i
+    expect v.matter between 0 and 127
+    expect v.drive between 0 and 127
+    expect index(names, v.name) is i
+  end
+end
+
+test "a recipe is a model with some of its knobs moved" for recipe in neural9_recipes()
+  let model = physical_program(physical_model_presets(), recipe.pa)
+  if model.name == recipe.name
+    expect recipe.drive is model.posY
+  end
+  for knob in ["matter", "drive", "uni", "strike", "bright", "space"]
+    expect recipe[knob] between 0 and 127
+  end
+end
+
+test "a program that is no model plays the first"
+  let models = physical_model_presets()
+  expect physical_program(models, 999) is models[0]
+end
+
+test "a whole sound: {preset.name}" for preset in neural9_sound_presets()
+  expect len(preset.voices) between 1 and 4
+  for v in preset.voices
+    expect v.core between 0 and 11
+    expect v.level between 0 and 127
+  end
+end
+
+test "two programs on one chip" for mode in [-3, 0, 11, 40]
+  expect universal_gm_chip(0, 40, mode) is universal_gm_chip(0, 40, clamp(mode, 0, 11))
+end

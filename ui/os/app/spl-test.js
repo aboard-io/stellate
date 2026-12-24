@@ -163,6 +163,10 @@
   const effectOf = async src => {
     const libs = await libraries(src), made = window.S88Effect.from(src, false, { lib: n => libs.get(n) ?? null });
     if (made) touchDefs(src, made.tree.defs);
+    // (a library's DSP blocks are copied in where they are named, and leave no function behind)
+    if (made) for (const [lib, body] of libs) {
+      for (const f of Object.keys(P.parse(body).dsps || {})) if (new RegExp('\\b' + f + '\\s*\\(').test(src)) env.touch?.(lib + '::' + f);
+    }
     return made?.prog;
   };
   /** the program of an effect patched from blocks: its script puts it together in DESIGN @param {number} line @param {string} name */
@@ -191,9 +195,9 @@
       return { commands: r.cmds, said: r.out, made: Object.fromEntries(sess.vars) };
     }, true),
     presets: native('kind', (_line, kind) => names(kind)),
-    // the effect a script holds, heard on four plucked notes (the test sound of DESIGN), all its knobs where they start
+    // the effect a script holds (its name, or its text), heard on four plucked notes (the test sound of DESIGN), all its knobs where they start
     effect_sound: native('name knobs=', async (line, name, knobs) => {
-      const src = await text(line, name);
+      const src = /\n/.test(String(name)) ? String(name) : await text(line, name);
       const prog = /^\s*effect\s/m.test(src) ? await effectOf(src) : await patchedOf(line, String(name));
       if (!prog) return stop(line, 'No effect in ' + name);
       const x = window.S88Micro.testSound(RATE);
