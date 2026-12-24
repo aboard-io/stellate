@@ -1445,7 +1445,8 @@ void arpTick(const MangleDef& m, const int* held, const int* heldVel, int nheld,
 
 Json adoptFollow(const Json& in) {
     Json j = in;
-    const Song s = songFromJson(in);
+    const std::unique_ptr<Song> kept(new Song(songFromJson(in))); // (a big thing for a small stack)
+    const Song& s = *kept;
     Json* tracks = j.find("tracks");
     if (tracks == nullptr) return j;
     for (int t = 0; t < s.nTracks && t < int(tracks->size()); ++t) {

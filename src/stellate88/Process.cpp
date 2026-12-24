@@ -493,10 +493,17 @@ void Engine::lagMeters(int n) {
 
 void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
     pdc = PdcPlan();
+    const bool llOn = lowLatencyOn.load(std::memory_order_relaxed) || S.io.lowLatencyActive;
+    const double llMs = lowLatencyLimitMs.load(std::memory_order_relaxed) > 0.0 ? lowLatencyLimitMs.load(std::memory_order_relaxed) : S.io.lowLatencyLimitMs;
+    const int llLimit = (llOn && llMs > 0.0) ? std::clamp(int(std::lround(llMs * 0.001 * sr)), 0, PDC_CAP - 1) : PDC_CAP;
+    st.lowLatencyOn = llOn && llMs > 0.0;
+    st.lowLatencyLimitMs = llMs;
+    for (int t = 0; t < numTracks; ++t) for (int k = 0; k < maxInserts; ++k) st.lowLatencyBypassed[t][k] = 0;
     pdc.on = pdcLoop.get() != nullptr; // (made last of the lines a song with latency needs)
     pdc.comp = pdc.on && pdcOn.load(std::memory_order_relaxed);
     for (int t = 0; t < S.nTracks; ++t) {
         const Track& tr = S.tracks[size_t(t)];
+        const bool armed = tr.arm || S.io.tracks[size_t(t)].arm;
         if (tr.mode == MODE_DRUMS) {
             const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
             for (int p = 0; padSplit[t] >> p && p < int(kit.size()); ++p) {
@@ -507,7 +514,13 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         int L = pdc.padLat[t];
         for (int k = 0; k < tr.nInserts; ++k) {
             const InsertSlot& is = tr.inserts[size_t(k)];
-            if (is.on && fits[t][k] && !(insHush[t] && is.type == INS_USER)) L += insertLatency(is, S, sr);
+            int insLat = (is.on && fits[t][k] && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
+            if (auto es = externalInsertSlot(t, k); es && is.on) insLat += es->effectiveLatencySamples();
+            if (shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit)) {
+                st.lowLatencyBypassed[t][k] = 1;
+                insLat = 0;
+            }
+            L += insLat;
         }
         pdc.trackLat[t] = L;
     }
@@ -685,15 +698,23 @@ void Engine::renderSpan(int i0, int i1) {
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
-    for (int t = 0; t < cur->song.nTracks && !bus; ++t) {
-        const Track& tr = cur->song.tracks[size_t(t)];
-        bus = tr.console && tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO);
-    }
+    bool anyHands = false;
     for (int t = 0; t < cur->song.nTracks; ++t) {
+        const Track& tr = cur->song.tracks[size_t(t)];
+        if (tr.console && tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO)) bus = true;
+        if (hands[t] != 0) anyHands = true;
+    }
+    const bool useParallel = parallelOn.load(std::memory_order_relaxed) && graph.workerCount() > 0 && !bus && !anyHands && cur->song.nTracks > 1;
+    auto runOneTrack = [&](int t, bool doTail) {
         const double tq = profNowMs(); // (MEMORY's CPU: each track's voices)
         trackAny[t] = false;
         const Track& tr = cur->song.tracks[size_t(t)];
-        if (tr.free && tr.freeKind == FREE_AUDIO) {
+        const int nSpan = i1 - i0;
+        if (auto extInst = externalInstrumentSlot(t)) {
+            float* tL = &trackBuf[size_t(t * 2 * maxBlock)] + i0;
+            float* tR = tL + maxBlock;
+            extInst->processBlock(tL, tR, nSpan, extPlayFrame + i0);
+        } else if (tr.free && tr.freeKind == FREE_AUDIO) {
             if (playing) {
                 float* L = &trackBuf[size_t(t * 2 * maxBlock)];
                 float* R = L + maxBlock;
@@ -703,17 +724,73 @@ void Engine::renderSpan(int i0, int i1) {
                 const double b1 = warpOn ? warp.pos(warpX + i1) / 4.0 : (spanP0 + double(i1) / spanSps) / 4.0;
                 freeForm.renderAudioTrack(cur->song, tr, L + i0, R + i0, i1 - i0, sr, s0, s1, b0, b1);
             }
-        } else if (tr.mode == MODE_AUDIO) renderClips(t, i0, i1);
-        else if (!playing || trk[size_t(t)].nShp == 0) renderTrackVoices(t, i0, i1, !bus);
-        // a shaped lane moves through its step: its value worked out each control block, from the step's place in time
-        else {
+        } else if (tr.mode == MODE_AUDIO) {
+            renderClips(t, i0, i1);
+        } else if (!playing || trk[size_t(t)].nShp == 0) {
+            renderTrackVoices(t, i0, i1, doTail);
+        } else { // a shaped lane moves through its step: its value worked out each control block, from the step's place in time
             for (int i = i0; i < i1; i += eng::CTL) {
                 shapeLanes(t, spanP0 + i / spanSps);
-                renderTrackVoices(t, i, std::min(i1, i + eng::CTL), !bus);
+                renderTrackVoices(t, i, std::min(i1, i + eng::CTL), doTail);
             }
         }
         prof.acc.voices[t] += profNowMs() - tq;
+    };
+    if (useParallel) {
+        struct SpanCtx {
+            Engine* eng;
+            const Bank* bank;
+            const float* subTap;
+            int subTapStride;
+            int blockSample;
+            int i0;
+            int i1;
+            bool playing;
+            double spanP0;
+            double spanSps;
+        } ctx { this, g_pcmBank, g_subTap, g_subTapStride, g_blockSample, i0, i1, playing, spanP0, spanSps };
+        std::array<DagTask, numTracks> tasks {};
+        int nTasks = 0;
+        std::array<int, numTracks> serialTracks {};
+        int nSerial = 0;
+        for (int t = 0; t < cur->song.nTracks; ++t) {
+            const Track& tr = cur->song.tracks[size_t(t)];
+            const bool hasMat = tr.patch.n9MatAny;
+            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || externalInstrumentSlot(t)) {
+                serialTracks[size_t(nSerial++)] = t;
+            } else {
+                tasks[size_t(nTasks++)] = { [](void* p, int tIdx, int wIdx) {
+                    auto* c = static_cast<SpanCtx*>(p);
+                    g_pcmBank = c->bank;
+                    g_subTap = c->subTap;
+                    g_subTapStride = c->subTapStride;
+                    g_blockSample = c->blockSample;
+                    auto* prevVb = tlsVblocks;
+                    auto* prevVo = tlsVoiceOut;
+                    tlsVblocks = &c->eng->workerVblocks[size_t(std::clamp(wIdx, 0, kMaxDagWorkers))];
+                    tlsVoiceOut = nullptr;
+                    const double tq = profNowMs();
+                    c->eng->trackAny[tIdx] = false;
+                    if (!c->playing || c->eng->trk[size_t(tIdx)].nShp == 0) {
+                        c->eng->renderTrackVoices(tIdx, c->i0, c->i1, true);
+                    } else {
+                        for (int i = c->i0; i < c->i1; i += eng::CTL) {
+                            c->eng->shapeLanes(tIdx, c->spanP0 + i / c->spanSps);
+                            c->eng->renderTrackVoices(tIdx, i, std::min(c->i1, i + eng::CTL), true);
+                        }
+                    }
+                    c->eng->prof.acc.voices[tIdx] += profNowMs() - tq;
+                    tlsVblocks = prevVb;
+                    tlsVoiceOut = prevVo;
+                }, &ctx, t };
+            }
+        }
+        if (nTasks > 0) graph.dispatch(tasks.data(), nTasks);
+        for (int s = 0; s < nSerial; ++s) runOneTrack(serialTracks[size_t(s)], true);
+    } else {
+        for (int t = 0; t < cur->song.nTracks; ++t) runOneTrack(t, !bus);
     }
+    extPlayFrame += (i1 - i0);
     if (!bus) return;
     consoleBus(i0, i1);
     for (int t = 0; t < cur->song.nTracks; ++t) {
@@ -1000,12 +1077,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         unsigned metered = 0;
         int late = pdc.padLat[t]; // (PDC: how late the insert's input is, for its KEY)
         for (int k = 0; k < tr.nInserts; ++k) // up to three inserts in series; each its own dice (the first's as when there was one)
-            if (tr.inserts[size_t(k)].on && dspFits[t][k] && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
+            if (tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k] && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 const InsertSlot& own = tr.inserts[size_t(k)];
                 PdcSlot* kl = &pdcKey[t][k];
                 const int kd = pdc.comp ? late : 0;
                 late += insertLatency(own, S, sr);
+                if (auto es = externalInsertSlot(t, k)) {
+                    es->processBlock(aL[t], aR[t], n, extPlayFrame - n);
+                    late += es->effectiveLatencySamples();
+                    continue;
+                }
                 { int kt, kp; tctx.side = (own.type == INS_VOCODER || own.type == INS_USER) && keyTap(own, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, kd, 1) : nullptr; } // (a VOCODER's modulator, a USER program's second input: its tap)
                 const auto peak = [&]() {
                     float level = 0;

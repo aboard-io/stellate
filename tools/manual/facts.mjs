@@ -13,13 +13,13 @@ const lower = s => String(s).toLowerCase();
 
 /** the command pages: a page's name, its title and the starts of the ids on it (the longest start that fits wins) */
 export const COMMAND_PAGES = [
-  ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit', 'tempo']],
+  ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit', 'tempo', 'io']],
   ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch']],
   ['transport', 'Transport and performance commands', ['transport', 'perform', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
-  ['track', 'Track, group and zone commands', ['track', 'group', 'zone', 'midi', 'tuning']],
+  ['track', 'Track, group and zone commands', ['track', 'group', 'zone', 'midi', 'tuning', 'plugin']],
   ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'solid', 'morph']],
   ['op', 'Operator commands', ['op', 'fm', 'cube']],
   ['table', 'Wavetable commands', ['table']],

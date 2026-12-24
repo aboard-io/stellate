@@ -19,6 +19,7 @@ const LIST = {
   harmony: { name: 'Chords', files: ['room-harmony.js'] },
   compose: { name: 'Compose', files: ['room-compose.js'] },
   tuning: { name: 'Tuning', files: ['room-tuning.js'] },
+  io: { name: 'I/O Patchbay', files: ['room-io.js'] },
   script: { name: 'Script', files: ['room-script.js'], for: ['spl:'] },
   learn: { name: 'Learn', files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
@@ -30,7 +31,7 @@ const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise
 const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Object.keys(LIST).find(k => (LIST[k].for || []).some(p => String(id).startsWith(p))); return key && LIST[key] ? { key, ...LIST[key] } : null; };
 async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!made[r.key]) throw new Error(r.name + ' is not here yet'); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to
-const doors = { chords: [['harmony', 'All the chords'], ['tuning', 'Tuning']] };
+const doors = { chords: [['harmony', 'All the chords'], ['tuning', 'Tuning']], ...(root.S88.hosting ? { mix: [['io', 'I/O Patchbay']] } : {}) };
 for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: 'Closer', sections: [{ body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words))) }] }] : []));
 root.S88Rooms = { LIST, made, of, need, mount };
 })(window);

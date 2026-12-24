@@ -80,6 +80,7 @@ mixWas = What the console set on the whole song, and what was there before it. T
 master = The main level
 tracks = The tracks: see [Track](#track)
 markers = The markers on the song, each with a name and a time
+io = The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode
 tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
 swell = Leans the time inside every bar, in percent. The bar keeps its length
 labs = What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it
@@ -346,6 +347,12 @@ timeBase = What the times of a free track are counted in
 fps = The frames in a second, for SMPTE
 autoMode = A word kept for how the fader would write automation. Nothing records from it yet
 freeClips = The clips of a free track
+arm = An armed track, which low latency mode looks at
+monitor = When the track lets you hear its input. The song keeps it and nothing uses it yet
+inputBus = The input that the track records, in the list of `io`. Kept, and not used yet
+outputBus = The output that the track plays to, in the list of `io`. Kept, and not used yet
+cueSend = How much goes to each headphone mix. Kept, and not used yet
+extPlugins = The plug-ins on the track. Kept, and not heard yet
 @@end
 
 ### Track sound
@@ -1049,6 +1056,9 @@ keyPad = The pad of that track. -1 is the whole track
 keyHp = The high-pass filter on what it listens to. 0 is off
 prog = The design of a USER insert, as a place in `micro`. -1 is none
 fir = The eight taps of a FIR ECHO of your own
+extHwSend = The output of an effect outside the computer. -1 is none
+extHwRet = The input that the effect comes back at. -1 is none
+extHwLat = How late it comes back, in samples
 @@end
 
 ### Send effect

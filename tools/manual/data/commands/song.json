@@ -523,6 +523,141 @@
     "song.export",
     "files"
    ]
+  },
+  "io.track.arm": {
+   "about": "Arms a track, or takes the arm off. Low latency mode looks at the tracks that are armed.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "value": "1 arms it and 0 does not. Left out, it changes over."
+   },
+   "example": "io.track.arm t=1 value=1\nsay song.tracks[1].arm",
+   "see": [
+    "io.lowLatency"
+   ]
+  },
+  "io.track.monitor": {
+   "about": "Sets when a track lets you hear its input. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "value": "`\"OFF\"`, `\"AUTO\"` or `\"IN\"`."
+   },
+   "example": "io.track.monitor t=1 value=\"IN\"",
+   "see": [
+    "io.track.arm"
+   ]
+  },
+  "io.track.inputBus": {
+   "about": "Chooses the input that a track records. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "value": "The input in the list, counted from 0. -1 is none."
+   },
+   "example": "io.track.inputBus t=1 value=0",
+   "see": [
+    "io.bus.add"
+   ]
+  },
+  "io.track.outputBus": {
+   "about": "Chooses the output that a track plays to. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "value": "The output in the list, counted from 0."
+   },
+   "example": "io.track.outputBus t=1 value=0",
+   "see": [
+    "io.bus.add"
+   ]
+  },
+  "io.track.cueSend": {
+   "about": "Sets how much of a track goes to a headphone mix. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "cue": "0 is Cue A and 1 is Cue B.",
+    "value": "The amount, from 0 to 1."
+   },
+   "example": "io.track.cueSend t=1 cue=0 value=0.5",
+   "see": [
+    "io.track.outputBus"
+   ]
+  },
+  "io.bus.add": {
+   "about": "Names a mono or stereo input or output of the sound card. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "dir": "`\"in\"` for an input, `\"out\"` for an output.",
+    "name": "Its name.",
+    "width": "1 for mono, 2 for stereo.",
+    "firstCh": "Its first channel, counted from 0. Left out, it is after the last one in use."
+   },
+   "example": "io.bus.add dir=\"in\" name=\"VOICE\" width=1\nsay song.io.inputBuses[1].name",
+   "see": [
+    "io.bus.rename",
+    "io.bus.remove"
+   ]
+  },
+  "io.bus.rename": {
+   "about": "Gives an input or output another name.",
+   "args": {
+    "dir": "`\"in\"` for an input, `\"out\"` for an output.",
+    "index": "Its place in the list, counted from 0.",
+    "name": "The new name."
+   },
+   "example": "io.bus.rename dir=\"in\" index=0 name=\"DESK\"",
+   "see": [
+    "io.bus.add"
+   ]
+  },
+  "io.bus.remove": {
+   "about": "Takes an input or output off the list. The first one stays.",
+   "args": {
+    "dir": "`\"in\"` for an input, `\"out\"` for an output.",
+    "index": "Its place in the list, counted from 0."
+   },
+   "example": "io.bus.add dir=\"in\" name=\"VOICE\"\nio.bus.remove dir=\"in\" index=1",
+   "see": [
+    "io.bus.add"
+   ]
+  },
+  "io.lowLatency": {
+   "about": "Leaves out the effects that make an armed track late, while you play.",
+   "args": {
+    "limitMs": "The longest delay an effect may have, in milliseconds.",
+    "active": "1 turns it on and 0 off. Left out, any limit above 0 turns it on."
+   },
+   "example": "io.track.arm t=1 value=1\nio.lowLatency limitMs=5",
+   "see": [
+    "io.track.arm"
+   ]
+  },
+  "io.hwInsert.set": {
+   "about": "Keeps the output, the input and the delay of an effect outside the computer. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "sendBus": "The output, counted from 0. -1 is none.",
+    "returnBus": "The input, counted from 0. -1 is none.",
+    "latencySamples": "How late the sound comes back, in samples.",
+    "calibrated": "1 when the delay was measured."
+   },
+   "example": "io.hwInsert.set sendBus=1 returnBus=0 latencySamples=512",
+   "see": [
+    "io.bus.add"
+   ]
+  },
+  "io.midi.set": {
+   "about": "Keeps how a MIDI port is used in this song. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "portId": "The port, by its id.",
+    "name": "Its name.",
+    "isInput": "1 for an input, 0 for an output.",
+    "enabled": "1 when it is in use.",
+    "clock": "1 for MIDI clock on it.",
+    "sync": "1 for start, stop and place on it.",
+    "mpe": "1 for MPE on it.",
+    "channel": "The channel. 0 is every one.",
+    "offsetMs": "How early or late it is, in milliseconds."
+   },
+   "example": "io.midi.set portId=\"in:1\" name=\"KEYS\" mpe=1",
+   "see": [
+    "io.track.inputBus"
+   ]
   }
  }
 }

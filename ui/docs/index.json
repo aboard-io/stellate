@@ -16381,7 +16381,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-song",
-  "cells": 33,
+  "cells": 44,
   "heads": [
    {
     "id": "disk-delete",
@@ -16406,6 +16406,50 @@
    {
     "id": "init-part",
     "text": "init.part"
+   },
+   {
+    "id": "io-bus-add",
+    "text": "io.bus.add"
+   },
+   {
+    "id": "io-bus-remove",
+    "text": "io.bus.remove"
+   },
+   {
+    "id": "io-bus-rename",
+    "text": "io.bus.rename"
+   },
+   {
+    "id": "io-hwinsert-set",
+    "text": "io.hwInsert.set"
+   },
+   {
+    "id": "io-lowlatency",
+    "text": "io.lowLatency"
+   },
+   {
+    "id": "io-midi-set",
+    "text": "io.midi.set"
+   },
+   {
+    "id": "io-track-arm",
+    "text": "io.track.arm"
+   },
+   {
+    "id": "io-track-cuesend",
+    "text": "io.track.cueSend"
+   },
+   {
+    "id": "io-track-inputbus",
+    "text": "io.track.inputBus"
+   },
+   {
+    "id": "io-track-monitor",
+    "text": "io.track.monitor"
+   },
+   {
+    "id": "io-track-outputbus",
+    "text": "io.track.outputBus"
    },
    {
     "id": "limits-converter",
@@ -16857,7 +16901,7 @@
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-track",
-  "cells": 89,
+  "cells": 95,
   "heads": [
    {
     "id": "group-add",
@@ -16966,6 +17010,30 @@
    {
     "id": "midi-web",
     "text": "midi.web"
+   },
+   {
+    "id": "plugin-bypass",
+    "text": "plugin.bypass"
+   },
+   {
+    "id": "plugin-freeze",
+    "text": "plugin.freeze"
+   },
+   {
+    "id": "plugin-load",
+    "text": "plugin.load"
+   },
+   {
+    "id": "plugin-macro",
+    "text": "plugin.macro"
+   },
+   {
+    "id": "plugin-remove",
+    "text": "plugin.remove"
+   },
+   {
+    "id": "plugin-state",
+    "text": "plugin.state"
    },
    {
     "id": "track-add",
@@ -20464,7 +20532,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 60,
+  "cells": 61,
   "heads": [
    {
     "id": "trance-gate",
@@ -20705,6 +20773,10 @@
    {
     "id": "amp",
     "text": "AMP"
+   },
+   {
+    "id": "ext-hw",
+    "text": "EXT HW"
    },
    {
     "id": "related-topics",

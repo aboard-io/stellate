@@ -4726,6 +4726,69 @@
       "state",
       "value"
     ],
+    "io.bus.add": [
+      "dir",
+      "name",
+      "width",
+      "firstCh",
+      "value"
+    ],
+    "io.bus.remove": [
+      "dir",
+      "index",
+      "value"
+    ],
+    "io.bus.rename": [
+      "dir",
+      "index",
+      "name",
+      "value"
+    ],
+    "io.hwInsert.set": [
+      "sendBus",
+      "returnBus",
+      "latencySamples",
+      "calibrated",
+      "value"
+    ],
+    "io.lowLatency": [
+      "limitMs",
+      "active",
+      "value"
+    ],
+    "io.midi.set": [
+      "portId",
+      "name",
+      "isInput",
+      "enabled",
+      "clock",
+      "sync",
+      "mpe",
+      "channel",
+      "offsetMs",
+      "value"
+    ],
+    "io.track.arm": [
+      "t",
+      "value"
+    ],
+    "io.track.cueSend": [
+      "t",
+      "cue",
+      "value"
+    ],
+    "io.track.inputBus": [
+      "t",
+      "value"
+    ],
+    "io.track.monitor": [
+      "t",
+      "value"
+    ],
+    "io.track.outputBus": [
+      "t",
+      "value"
+    ],
     "jam.accept": [
       "code",
       "value"
@@ -6602,6 +6665,41 @@
     ],
     "play.subwayStop": [
       "i",
+      "value"
+    ],
+    "plugin.bypass": [
+      "t",
+      "slot",
+      "value"
+    ],
+    "plugin.freeze": [
+      "t",
+      "slot",
+      "frozen",
+      "frozenMediaId",
+      "value"
+    ],
+    "plugin.load": [
+      "t",
+      "slot",
+      "plugin",
+      "value"
+    ],
+    "plugin.macro": [
+      "t",
+      "slot",
+      "index",
+      "value"
+    ],
+    "plugin.remove": [
+      "t",
+      "slot",
+      "value"
+    ],
+    "plugin.state": [
+      "t",
+      "slot",
+      "state",
       "value"
     ],
     "pop.close": [

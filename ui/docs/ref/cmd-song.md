@@ -20,6 +20,17 @@ Table: Commands on this page
 | [`edit.undo`](#edit-undo) | Takes back the last change to the song. |
 | [`file.rename`](#file-rename) | Changes the name of the song. |
 | [`init.part`](#init-part) | Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement. |
+| [`io.bus.add`](#io-bus-add) | Names a mono or stereo input or output of the sound card. |
+| [`io.bus.remove`](#io-bus-remove) | Takes an input or output off the list. |
+| [`io.bus.rename`](#io-bus-rename) | Gives an input or output another name. |
+| [`io.hwInsert.set`](#io-hwinsert-set) | Keeps the output, the input and the delay of an effect outside the computer. |
+| [`io.lowLatency`](#io-lowlatency) | Leaves out the effects that make an armed track late, while you play. |
+| [`io.midi.set`](#io-midi-set) | Keeps how a MIDI port is used in this song. |
+| [`io.track.arm`](#io-track-arm) | Arms a track, or takes the arm off. |
+| [`io.track.cueSend`](#io-track-cuesend) | Sets how much of a track goes to a headphone mix. |
+| [`io.track.inputBus`](#io-track-inputbus) | Chooses the input that a track records. |
+| [`io.track.monitor`](#io-track-monitor) | Sets when a track lets you hear its input. |
+| [`io.track.outputBus`](#io-track-outputbus) | Chooses the output that a track plays to. |
 | [`limits.converter`](#limits-converter) | Sets the converter for every track that has none of its own. |
 | [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
 | [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
@@ -203,6 +214,298 @@ song.tracks[1].patterns[0].notes length: was 4, now 0
 ```
 
 See also: [`song.init`](cmd-song.md#song-init), [`pattern.clear`](cmd-pattern.md#pattern-clear).
+
+## io.bus.add
+
+```text
+io.bus.add dir=TEXT name=TEXT [width=WHOLE] [firstCh=WHOLE]
+```
+
+Names a mono or stereo input or output of the sound card. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.bus.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dir` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
+| `name` | string | Yes |  |  | Its name. |
+| `width` | whole number | No |  |  | 1 for mono, 2 for stereo. |
+| `firstCh` | whole number | No |  |  | Its first channel, counted from 0. Left out, it is after the last one in use. |
+
+```spl alone
+io.bus.add dir="in" name="VOICE" width=1
+say song.io.inputBuses[1].name
+```
+
+```result
+VOICE
+```
+
+See also: [`io.bus.rename`](cmd-song.md#io-bus-rename), [`io.bus.remove`](cmd-song.md#io-bus-remove).
+
+## io.bus.remove
+
+```text
+io.bus.remove dir=TEXT index=WHOLE
+```
+
+Takes an input or output off the list. The first one stays.
+
+Table: Arguments of io.bus.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dir` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
+| `index` | whole number | Yes |  |  | Its place in the list, counted from 0. |
+
+```spl alone
+io.bus.add dir="in" name="VOICE"
+io.bus.remove dir="in" index=1
+```
+
+```result
+song.io.inputBuses length: was 2, now 1
+```
+
+See also: [`io.bus.add`](cmd-song.md#io-bus-add).
+
+## io.bus.rename
+
+```text
+io.bus.rename dir=TEXT index=WHOLE name=TEXT
+```
+
+Gives an input or output another name.
+
+Table: Arguments of io.bus.rename
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dir` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
+| `index` | whole number | Yes |  |  | Its place in the list, counted from 0. |
+| `name` | string | Yes |  |  | The new name. |
+
+```spl alone
+io.bus.rename dir="in" index=0 name="DESK"
+```
+
+```result
+song.io: added a map
+```
+
+See also: [`io.bus.add`](cmd-song.md#io-bus-add).
+
+## io.hwInsert.set
+
+```text
+io.hwInsert.set sendBus=WHOLE returnBus=WHOLE [latencySamples=WHOLE] [calibrated=TRUE|WHOLE]
+```
+
+Keeps the output, the input and the delay of an effect outside the computer. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.hwInsert.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sendBus` | whole number | Yes |  |  | The output, counted from 0. -1 is none. |
+| `returnBus` | whole number | Yes |  |  | The input, counted from 0. -1 is none. |
+| `latencySamples` | whole number | No |  |  | How late the sound comes back, in samples. |
+| `calibrated` | true or false or whole number | No |  |  | 1 when the delay was measured. |
+
+```spl alone
+io.hwInsert.set sendBus=1 returnBus=0 latencySamples=512
+```
+
+```result
+song.io: added a map
+```
+
+See also: [`io.bus.add`](cmd-song.md#io-bus-add).
+
+## io.lowLatency
+
+```text
+io.lowLatency limitMs=NUMBER [active=TRUE|WHOLE]
+```
+
+Leaves out the effects that make an armed track late, while you play.
+
+Table: Arguments of io.lowLatency
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `limitMs` | number | Yes |  |  | The longest delay an effect may have, in milliseconds. |
+| `active` | true or false or whole number | No |  |  | 1 turns it on and 0 off. Left out, any limit above 0 turns it on. |
+
+```spl alone
+io.track.arm t=1 value=1
+io.lowLatency limitMs=5
+```
+
+```result
+song.io: added a map
+```
+
+See also: [`io.track.arm`](cmd-song.md#io-track-arm).
+
+## io.midi.set
+
+```text
+io.midi.set portId=TEXT [name=TEXT] [isInput=TRUE|WHOLE] [enabled=TRUE|WHOLE] [clock=TRUE|WHOLE] [sync=TRUE|WHOLE] [mpe=TRUE|WHOLE] [channel=WHOLE] [offsetMs=WHOLE]
+```
+
+Keeps how a MIDI port is used in this song. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.midi.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `portId` | string | Yes |  |  | The port, by its id. |
+| `name` | string | No |  |  | Its name. |
+| `isInput` | true or false or whole number | No |  |  | 1 for an input, 0 for an output. |
+| `enabled` | true or false or whole number | No |  |  | 1 when it is in use. |
+| `clock` | true or false or whole number | No |  |  | 1 for MIDI clock on it. |
+| `sync` | true or false or whole number | No |  |  | 1 for start, stop and place on it. |
+| `mpe` | true or false or whole number | No |  |  | 1 for MPE on it. |
+| `channel` | whole number | No |  |  | The channel. 0 is every one. |
+| `offsetMs` | whole number | No |  |  | How early or late it is, in milliseconds. |
+
+```spl alone
+io.midi.set portId="in:1" name="KEYS" mpe=1
+```
+
+```result
+song.io: added a map
+```
+
+See also: [`io.track.inputBus`](cmd-song.md#io-track-inputbus).
+
+## io.track.arm
+
+```text
+io.track.arm t=WHOLE [value=TRUE|WHOLE]
+```
+
+Arms a track, or takes the arm off. Low latency mode looks at the tracks that are armed.
+
+Table: Arguments of io.track.arm
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | true or false or whole number | No |  |  | 1 arms it and 0 does not. Left out, it changes over. |
+
+```spl alone
+io.track.arm t=1 value=1
+say song.tracks[1].arm
+```
+
+```result
+1
+```
+
+See also: [`io.lowLatency`](cmd-song.md#io-lowlatency).
+
+## io.track.cueSend
+
+```text
+io.track.cueSend t=WHOLE cue=WHOLE value=NUMBER
+```
+
+Sets how much of a track goes to a headphone mix. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.track.cueSend
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `cue` | whole number | Yes |  |  | 0 is Cue A and 1 is Cue B. |
+| `value` | number | Yes |  |  | The amount, from 0 to 1. |
+
+```spl alone
+io.track.cueSend t=1 cue=0 value=0.5
+```
+
+```result
+song.tracks[1].cueSend: added [0.5,0]
+```
+
+See also: [`io.track.outputBus`](cmd-song.md#io-track-outputbus).
+
+## io.track.inputBus
+
+```text
+io.track.inputBus t=WHOLE value=WHOLE
+```
+
+Chooses the input that a track records. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.track.inputBus
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes |  |  | The input in the list, counted from 0. -1 is none. |
+
+```spl alone
+io.track.inputBus t=1 value=0
+```
+
+```result
+song.tracks[1].inputBus: added 0
+```
+
+See also: [`io.bus.add`](cmd-song.md#io-bus-add).
+
+## io.track.monitor
+
+```text
+io.track.monitor t=WHOLE value=TEXT
+```
+
+Sets when a track lets you hear its input. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.track.monitor
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | string | Yes |  |  | `"OFF"`, `"AUTO"` or `"IN"`. |
+
+```spl alone
+io.track.monitor t=1 value="IN"
+```
+
+```result
+song.tracks[1].monitor: added "IN"
+```
+
+See also: [`io.track.arm`](cmd-song.md#io-track-arm).
+
+## io.track.outputBus
+
+```text
+io.track.outputBus t=WHOLE value=WHOLE
+```
+
+Chooses the output that a track plays to. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of io.track.outputBus
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes |  |  | The output in the list, counted from 0. |
+
+```spl alone
+io.track.outputBus t=1 value=0
+```
+
+```result
+song.tracks[1].outputBus: added 0
+```
+
+See also: [`io.bus.add`](cmd-song.md#io-bus-add).
 
 ## limits.converter
 

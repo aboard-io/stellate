@@ -520,7 +520,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         int bar = -1;
         if (a[0].isObject()) bar = a[0]["bar"].integer(-1);
         else if (a[0].isNumber()) {
-            const Song s = songFromJson(doc);
+            const std::unique_ptr<Song> kept(new Song(songFromJson(doc))); // (a big thing for a small stack)
+            const Song& s = *kept;
             const int k = I(0, -1);
             if (k >= 0 && k + 1 < int(s.sectionStart.size())) bar = s.sectionStart[size_t(k)];
         }
@@ -574,7 +575,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (opts["song"].isObject() || opts["song"].isString()) other = migrateSong(opts["song"].isString() ? Json::parse(opts["song"].str()) : opts["song"]);
         const Json& d = other.isObject() ? other : doc;
         if (!d.isObject()) return Json();
-        Song s = songFromJson(d);
+        const std::unique_ptr<Song> kept(new Song(songFromJson(d))); // (a big thing for a small stack)
+        Song& s = *kept;
         resolveAudio(s, med); // (section 44: where the AUDIO tracks' clips are)
         return smart::smartMix(s, d, opts);
     }

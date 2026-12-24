@@ -78,6 +78,8 @@ interface Track {
   /** the track whose instrument its notes play (-1 or none: its own) */
   playsInto?: number;
   lang?: string; wordsFrom?: number; eq?: any; out?: number; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
+  /** the inputs and outputs, and the plug-ins the track keeps (os/app/host-io-commands.js) */
+  arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: any[];
 }
 interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
 interface Section { transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
@@ -117,7 +119,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; fx: SongFx[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; fx: SongFx[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {

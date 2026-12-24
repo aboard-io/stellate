@@ -41,6 +41,12 @@ Table: Commands on this page
 | [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
+| [`plugin.bypass`](#plugin-bypass) | Turns a plug-in off, or on again. |
+| [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
+| [`plugin.load`](#plugin-load) | Puts the name of a CLAP, AU or VST3 plug-in on a track. |
+| [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
+| [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
+| [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addFree`](#track-addfree) | Adds a free track. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
@@ -799,6 +805,179 @@ Errors: `THE HOST SENDS THE MIDI` in the plugin, which needs no permission.
 This command has no example here. It needs a browser that has MIDI, and a person to give permission.
 
 See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#track-midich), [`zone.add`](cmd-track.md#zone-add).
+
+## plugin.bypass
+
+```text
+plugin.bypass t=WHOLE slot=WHOLE
+```
+
+Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of plugin.bypass
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.bypass t=1 slot=0
+```
+
+```result
+song.tracks[1].extPlugins[0].bypass: was 0, now 1
+```
+
+See also: [`plugin.remove`](cmd-track.md#plugin-remove).
+
+## plugin.freeze
+
+```text
+plugin.freeze t=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE]
+```
+
+Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.
+
+Table: Arguments of plugin.freeze
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
+| `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.freeze t=1 slot=0 frozen=true
+```
+
+```result
+song.tracks[1].extPlugins[0].preferFreeze: was 0, now 1
+song.tracks[1].extPlugins[0].state: was "Live", now "Frozen"
+```
+
+See also: [`plugin.load`](cmd-track.md#plugin-load).
+
+## plugin.load
+
+```text
+plugin.load t=WHOLE [slot=WHOLE] plugin=MAP
+```
+
+Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of plugin.load
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | No |  |  | The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place. |
+| `plugin` | map | Yes |  |  | The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`. |
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+say song.tracks[1].extPlugins[0].name
+```
+
+```result
+ONE
+```
+
+See also: [`plugin.remove`](cmd-track.md#plugin-remove).
+
+## plugin.macro
+
+```text
+plugin.macro t=WHOLE slot=WHOLE index=WHOLE value=NUMBER
+```
+
+Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.
+
+Table: Arguments of plugin.macro
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `index` | whole number | Yes |  |  | The macro, from 0 to 7. |
+| `value` | number | Yes |  |  | The position of the knob, from 0 to 1. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.macro t=1 slot=0 index=0 value=0.8
+```
+
+```result
+song.tracks[1].extPlugins[0].macros[0]: was 0.5, now 0.8
+```
+
+See also: [`plugin.load`](cmd-track.md#plugin-load).
+
+## plugin.remove
+
+```text
+plugin.remove t=WHOLE slot=WHOLE
+```
+
+Takes a plug-in off a track.
+
+Table: Arguments of plugin.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.remove t=1 slot=0
+```
+
+```result
+song.tracks[1].extPlugins length: was 1, now 0
+```
+
+See also: [`plugin.load`](cmd-track.md#plugin-load).
+
+## plugin.state
+
+```text
+plugin.state t=WHOLE slot=WHOLE state=TEXT
+```
+
+Notes how a plug-in is, such as live, missing or crashed.
+
+Table: Arguments of plugin.state
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `state` | string | Yes |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.state t=1 slot=0 state="Missing"
+```
+
+```result
+song.tracks[1].extPlugins[0].state: was "Live", now "Missing"
+```
+
+See also: [`plugin.load`](cmd-track.md#plugin-load).
 
 ## track.add
 

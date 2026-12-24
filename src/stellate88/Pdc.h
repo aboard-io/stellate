@@ -15,7 +15,7 @@
 
 namespace s88 {
 
-constexpr int PDC_CAP = 16384;  // the longest delay a path may need (341 ms at 48 kHz), a power of two
+constexpr int PDC_CAP = 65536;  // the longest delay a path may need (1.36 s at 48 kHz), a power of two
 constexpr int PDC_FADE = 256;   // a change of delay: the crossfade, in samples
 
 class PdcLine {
@@ -72,7 +72,7 @@ struct PdcSlot {
 template <int K>
 class MeterLag {
 public:
-    static constexpr int ROWS = 1024; // (PDC_CAP samples back at blocks of 16 or more)
+    static constexpr int ROWS = 4096; // (PDC_CAP samples back at blocks of 16 or more)
     // this block's values (n samples from the engine's clock `at`) kept
     void push(uint64_t at, int n, const float* v) {
         head = (head + 1) % ROWS;

@@ -41,12 +41,12 @@ const HOMES = {
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
   'Track > Sound > Rack': 'rack instrument', 'Track > Effect': 'insert', 'Track > Tone': 'eq', 'Track > Place in the room': 'place',
   'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Track > Pattern > Tools': 'roll',
-  'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio', 'Track > Free clip': 'free', 'Track > Clip > Takes': 'comp',
+  'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
   Mix: 'mix', 'Mix > Effect': 'fx', 'Mix > Bus': 'group', 'Mix > Console': 'console',
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Perform': 'perform', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape', 'Tape > Table': 'tapeTable', 'Tape > Air': 'tapeAir', 'Tape > Hill': 'tapeHill', 'Tape > Walk': 'tapeWalk',
-  'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', Band: 'band', 'Library > Cube': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
+  'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Cube': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
   Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
   'Studios > Studio': 'studio', 'Studios > Room': 'room', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
   'Labs > Drones': 'drone', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Drawn sound': 'graphical', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Videotape': 'videotape', 'Labs > Film': 'filmLab', 'Labs > Glitch': 'glitchLab', 'Program > Script': 'spl', 'Program > Kit': 'sdk',
@@ -55,7 +55,7 @@ const HOMES = {
 /** a command that is elsewhere than its family @type {Record<string, string>} */
 const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Chords', 'scene.prog': 'Chords', 'audio.input': 'Keyboards', 'machine.dac': 'Song > Machine' };
 /** a big family by the start of what its commands are called @type {[RegExp, string][]} */
-const PARTS = [[/^vid\.cue/, 'Picture > Cue'], [/^vid\.box/, 'Picture > Boxes'], [/^vid\.clip/, 'Picture > Clip'], [/^vid\.lib/, 'Picture > Library'], [/^vid\.kara/, 'Picture > Sing along'], [/^vid\.photo/, 'Picture > Photos'], [/^vid\.art/, 'Picture > Art'], [/^vid\.wipe/, 'Picture > Wipes'], [/^vid\.title/, 'Picture > Titles']];
+const PARTS = [[/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect'], [/^vid\.cue/, 'Picture > Cue'], [/^vid\.box/, 'Picture > Boxes'], [/^vid\.clip/, 'Picture > Clip'], [/^vid\.lib/, 'Picture > Library'], [/^vid\.kara/, 'Picture > Sing along'], [/^vid\.photo/, 'Picture > Photos'], [/^vid\.art/, 'Picture > Art'], [/^vid\.wipe/, 'Picture > Wipes'], [/^vid\.title/, 'Picture > Titles']];
 const partOf = (/** @type {string} */ id, /** @type {Any} */ args) => /^vid\./.test(id) && args && args.ch ? 'Picture > Channel' : null; // (of one channel of the picture)
 /** a package's own families: { lab: 'Labs' } @param {Record<string, string>} table */
 const home = table => { for (const f in table) OWN[f] = table[f]; tree = null; };

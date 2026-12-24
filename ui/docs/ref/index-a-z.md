@@ -422,6 +422,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Exporting the song as sound](../exporting.md#exporting-the-song-as-sound), Exporting
 - [Expressions](../spl-expressions.md)
 - [Expressions in the grammar](../spl-grammar.md#expressions-in-the-grammar), Grammar
+- [EXT HW](ref-inserts.md#ext-hw), Insert effects
 
 ## F
 

@@ -183,7 +183,7 @@ interface S88Model {
   /** (docs/CUBE.md, the LFO cube) the closed-form shapes, in their order as the places of LFO SHAPES; a shape's place (-1: a generator); a place's X */
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
-  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_FX: number; LEGACY_FX: number; NUM_LEGACY_PARAMS: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
+  FILTERS: string[]; TMODES: string[]; hosting: boolean; host: Record<string, (...a: any[]) => Promise<any>>; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_FX: number; LEGACY_FX: number; NUM_LEGACY_PARAMS: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
 

@@ -816,6 +816,18 @@
     "inserts:FUZZ",
     "inserts:CONVOLVER"
    ]
+  },
+  "EXT HW": {
+   "about": "Holds the place of an effect outside the computer. Nothing is sent out to it yet, so the sound passes unchanged.",
+   "params": {
+    "SEND": "The level that goes out. Not used yet.",
+    "RETURN": "The level that comes back. Not used yet.",
+    "PHASE": "Turns the returned sound upside down. Not used yet.",
+    "TRIM": "Evens the level out. Not used yet."
+   },
+   "see": [
+    "io.hwInsert.set"
+   ]
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad or one group. The whole sound passes through it before the fader and the sends. A track holds up to three inserts in a chain, and each one works on what the one before it gives out.",

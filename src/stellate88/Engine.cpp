@@ -54,10 +54,61 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
 }
 
 Engine::~Engine() {
+    graph.stop();
     delete pending.exchange(nullptr);
     delete waiting;
     delete cur;
     collectGarbage();
+}
+
+void Engine::setParallelTracks(bool on, int extraWorkers) {
+#ifdef __EMSCRIPTEN__
+    (void)extraWorkers;
+    parallelOn.store(false, std::memory_order_release);
+    graph.stop();
+#else
+    if (!on) {
+        parallelOn.store(false, std::memory_order_release);
+        graph.stop();
+        return;
+    }
+    const int hw = int(std::thread::hardware_concurrency());
+    const int w = extraWorkers > 0 ? extraWorkers : std::clamp(hw > 1 ? hw - 1 : 0, 0, 4);
+    parallelOn.store(false, std::memory_order_release);
+    if (maxBlock > 0 && workerVblocks[0].empty()) workerBlocks();
+    graph.start(w);
+    parallelOn.store(graph.workerCount() > 0, std::memory_order_release);
+#endif
+}
+
+// each worker's own control blocks, made only for an engine that has workers
+void Engine::workerBlocks() {
+    for (auto& wv : workerVblocks) {
+        wv.clear();
+        for (int k = 0; k < 4 * (maxBlock / CTL + 2) + 1; ++k) wv.push_back(std::make_unique<VoiceBlock>());
+    }
+}
+
+void Engine::setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot) {
+    if (t < 0 || t >= numTracks || k < 0 || k >= maxInserts) return;
+    std::atomic_store_explicit(&extInsertSlots[size_t(t)][size_t(k)], std::move(slot), std::memory_order_release);
+    extAny.store(true, std::memory_order_release);
+}
+
+void Engine::setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> slot) {
+    if (t < 0 || t >= numTracks) return;
+    std::atomic_store_explicit(&extInstSlots[size_t(t)], std::move(slot), std::memory_order_release);
+    extAny.store(true, std::memory_order_release);
+}
+
+std::shared_ptr<ExternalHostSlot> Engine::externalInsertSlot(int t, int k) const {
+    if (!extAny.load(std::memory_order_acquire) || t < 0 || t >= numTracks || k < 0 || k >= maxInserts) return {};
+    return std::atomic_load_explicit(&extInsertSlots[size_t(t)][size_t(k)], std::memory_order_acquire);
+}
+
+std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
+    if (!extAny.load(std::memory_order_acquire) || t < 0 || t >= numTracks) return {};
+    return std::atomic_load_explicit(&extInstSlots[size_t(t)], std::memory_order_acquire);
 }
 
 void Engine::prepare(double rate, int block) {
@@ -71,7 +122,9 @@ void Engine::prepare(double rate, int block) {
     for (auto& rt : trk) for (auto& s : rt.wood) { s.rest(); s.model = -1; }
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
-    for (int k = 0; k < 4 * (maxBlock / CTL + 2) + 1; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
+    const int vbCount = 4 * (maxBlock / CTL + 2) + 1;
+    for (int k = 0; k < vbCount; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
+    if (graph.workerCount() > 0) workerBlocks();
     sendBuf.assign(size_t(numFx * 2 * maxBlock), 0.f);
     fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
     recMono.assign(size_t(maxBlock), 0.f);
@@ -98,7 +151,7 @@ void Engine::prepare(double rate, int block) {
     padBuf.assign(size_t(numTracks * 8 * 2 * maxBlock), 0.f);
     keyBuf.assign(size_t(numTracks * maxBlock), 0.f);
     keyPadBuf.assign(size_t(numTracks * 8 * maxBlock), 0.f);
-    keyScratch.assign(size_t(2 * maxBlock), 0.f);
+    keyScratch.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     ownKey.assign(size_t(maxBlock), 0.f);
     busP.assign(size_t(numTracks * maxBlock), 0.f); // ---- CHIP (63.1): the CONSOLE bus
     busT.assign(size_t(numTracks * maxBlock), 0.f);
@@ -262,7 +315,10 @@ void Engine::testLatency(int t, int k, int samples) {
 bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
-        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) if (insertCanLate(tr.inserts[size_t(k)], S, sr)) return true;
+        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) {
+            if (insertCanLate(tr.inserts[size_t(k)], S, sr)) return true;
+            if (auto es = externalInsertSlot(t, k); es && es->effectiveLatencySamples() > 0) return true;
+        }
         auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) if (insertCanLate(p.strip.insert, S, sr)) return true; return false; };
         if (kitLate(tr.kit)) return true;
         for (const auto& pr : tr.sounds) if (kitLate(pr.kit)) return true;
@@ -275,9 +331,9 @@ bool Engine::pdcSong(const Song& S) const {
 // (the message thread) every track's and GROUP's line, the GROUPs' sends', each keyed slot's, a DRUMS track's kit's
 // when a pad of it has latency; the loops' last (the audio thread runs the plan once that one is there)
 void Engine::pdcProvision(const Song& S) {
-    for (auto& q : pdcTrack) q.make(2);
-    for (auto& q : pdcGroup) q.make(2);
-    for (auto& r : pdcGroupSend) for (auto& q : r) q.make(2);
+    // (half a megabyte each: only the song's own tracks, GROUPs and effects)
+    for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) pdcTrack[t].make(2);
+    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g) { pdcGroup[g].make(2); for (int k = 0; k < numFx; ++k) if (k < legacyFx || S.fx[size_t(k)].type != FX_OFF) pdcGroupSend[g][k].make(2); }
     auto keyed = [](const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_VOCODER || s.type == INS_USER) && s.key >= 0; }; // (a USER program's KEY, its second input, 49.4)
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
@@ -964,18 +1020,20 @@ void Engine::say(int t) {
 float Engine::renderPadVoice(Voice& v, int t, int i0, int i1) {
     const int p = v.pad;
     if ((padSplit[t] >> p) & 1) {
-        voiceOut = padOut(t, p);
+        float* const prevOut = tlsVoiceOut;
+        tlsVoiceOut = padOut(t, p);
         const float pk = renderVoice(v, i0, i1);
-        voiceOut = nullptr;
+        tlsVoiceOut = prevOut;
         return pk;
     }
-    float* sL = keyScratch.data();
+    float* sL = &keyScratch[size_t(t * 2 * maxBlock)];
     float* sR = sL + maxBlock;
     std::fill(sL + i0, sL + i1, 0.f);
     std::fill(sR + i0, sR + i1, 0.f);
-    voiceOut = sL;
+    float* const prevOut = tlsVoiceOut;
+    tlsVoiceOut = sL;
     const float pk = renderVoice(v, i0, i1);
-    voiceOut = nullptr;
+    tlsVoiceOut = prevOut;
     float* bL = &trackBuf[size_t(t * 2 * maxBlock)];
     float* bR = bL + maxBlock;
     float* k = padKey(t, p);

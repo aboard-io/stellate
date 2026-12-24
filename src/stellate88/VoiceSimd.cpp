@@ -261,7 +261,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         if (v.graceAt > 0 && engine.sampleClock + uint64_t(i0) >= v.graceAt) engine.release(v, false);
         int bi = 0;
         for (int i = i0; i < i1; i += CTL, ++bi) {
-            VoiceBlock& b = *engine.vblocks[size_t(l * stride + bi)];
+            VoiceBlock& b = *engine.currentVblocks()[size_t(l * stride + bi)];
             b.n = std::min(CTL, i1 - i);
             if (!engine.voiceControl(v, i, b)) break;
         }
@@ -280,14 +280,14 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         if (na == 0) break;
         // the lanes take a block of plain voices; the DAC's grit and a lone voice go the reference's way
         bool lanes = na >= 2;
-        const VoiceBlock& b0 = *engine.vblocks[size_t(first * stride + bi)];
+        const VoiceBlock& b0 = *engine.currentVblocks()[size_t(first * stride + bi)];
         for (int l = 0; l < nv && lanes; ++l) {
             if (!act[l]) continue;
-            const VoiceBlock& b = *engine.vblocks[size_t(l * stride + bi)];
+            const VoiceBlock& b = *engine.currentVblocks()[size_t(l * stride + bi)];
             if (b.bits > 0 || b.crush || b.dacInc > 0 || b.filt != b0.filt || b.filt >= isd::FILTER_ACID || b.filt2 != b0.filt2) lanes = false;
         }
         if (!lanes) {
-            for (int l = 0; l < nv; ++l) if (act[l]) peak = std::max(peak, render(*vs[l], *engine.vblocks[size_t(l * stride + bi)], i));
+            for (int l = 0; l < nv; ++l) if (act[l]) peak = std::max(peak, render(*vs[l], *engine.currentVblocks()[size_t(l * stride + bi)], i));
             continue;
         }
         Voice* V[4];
@@ -295,7 +295,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         for (int l = 0; l < 4; ++l) {
             const int src = l < nv && act[l] ? l : first;
             V[l] = vs[src];
-            B[l] = engine.vblocks[size_t(src * stride + bi)].get();
+            B[l] = engine.currentVblocks()[size_t(src * stride + bi)].get();
         }
         const int n = b0.n, filt = b0.filt, filt2 = b0.filt2;
         i4 live = { act[0] ? -1 : 0, act[1] && nv > 1 ? -1 : 0, act[2] && nv > 2 ? -1 : 0, act[3] && nv > 3 ? -1 : 0 };

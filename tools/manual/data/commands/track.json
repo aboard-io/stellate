@@ -1204,6 +1204,83 @@
    "see": [
     "track.vca"
    ]
+  },
+  "plugin.load": {
+   "about": "Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place.",
+    "plugin": "The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`."
+   },
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].extPlugins[0].name",
+   "see": [
+    "plugin.remove"
+   ]
+  },
+  "plugin.macro": {
+   "about": "Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3.",
+    "index": "The macro, from 0 to 7.",
+    "value": "The position of the knob, from 0 to 1."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.macro t=1 slot=0 index=0 value=0.8",
+   "see": [
+    "plugin.load"
+   ]
+  },
+  "plugin.freeze": {
+   "about": "Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3.",
+    "frozen": "`true` for the recording, `false` for the plug-in.",
+    "frozenMediaId": "The recording, by its number."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.freeze t=1 slot=0 frozen=true",
+   "see": [
+    "plugin.load"
+   ]
+  },
+  "plugin.bypass": {
+   "about": "Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.bypass t=1 slot=0",
+   "see": [
+    "plugin.remove"
+   ]
+  },
+  "plugin.state": {
+   "about": "Notes how a plug-in is, such as live, missing or crashed.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3.",
+    "state": "`\"Empty\"`, `\"Live\"`, `\"Frozen\"`, `\"Crashed\"`, `\"Loading\"` or `\"Missing\"`."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.state t=1 slot=0 state=\"Missing\"",
+   "see": [
+    "plugin.load"
+   ]
+  },
+  "plugin.remove": {
+   "about": "Takes a plug-in off a track.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.remove t=1 slot=0",
+   "see": [
+    "plugin.load"
+   ]
   }
  }
 }

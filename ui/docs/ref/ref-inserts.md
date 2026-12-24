@@ -1491,6 +1491,30 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`DIODE CLIP`](ref-inserts.md#diode-clip), [`FUZZ`](ref-inserts.md#fuzz), [`CONVOLVER`](ref-inserts.md#convolver).
 
+## EXT HW
+
+Holds the place of an effect outside the computer. Nothing is sent out to it yet, so the sound passes unchanged.
+
+Table: Controls of EXT HW
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **SEND** | 0 to 100 | 50 | The level that goes out. Not used yet. |
+| **RETURN** | 0 to 100 | 50 | The level that comes back. Not used yet. |
+| **PHASE** | NORM, INV | NORM | Turns the returned sound upside down. Not used yet. |
+| **TRIM** | 0 to 100 | 50 | Evens the level out. Not used yet. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="EXT HW"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`io.hwInsert.set`](cmd-song.md#io-hwinsert-set).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

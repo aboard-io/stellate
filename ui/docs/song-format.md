@@ -115,6 +115,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `groups` | list, 0 to 4 objects | empty | The group buses: see [Group](#group) |
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |
+| `io` | object, open | none | The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode |
 
 ### Meter
 
@@ -346,6 +347,12 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vid` | whole number, 0 to 4 | 0 | The video layer that the notes play: 0 none |
 | `clips` | list, 0 to 256 objects | empty | The recordings of an AUDIO track: see [Audio clip](#audio-clip) |
 | `comps` | list, 0 to 64 objects | empty | The comps of an AUDIO track: see [Comp](#comp) |
+| `arm` | 0 or 1 | 0 | An armed track, which low latency mode looks at |
+| `monitor` | OFF, AUTO, IN | `AUTO` | When the track lets you hear its input. The song keeps it and nothing uses it yet |
+| `inputBus` | whole number, -1 to 15 | 0 | The input that the track records, in the list of `io`. Kept, and not used yet |
+| `outputBus` | whole number, 0 to 15 | 0 | The output that the track plays to, in the list of `io`. Kept, and not used yet |
+| `cueSend` | list, 0 to 2 of 0 to 1 | empty | How much goes to each headphone mix. Kept, and not used yet |
+| `extPlugins` | list, 0 to 4 objects | empty | The plug-ins on the track. Kept, and not heard yet |
 
 ### Track sound
 
@@ -1049,6 +1056,9 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
 | `fir` | list, 0 to 8 of -128 to 127 | empty | The eight taps of a FIR ECHO of your own |
+| `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
+| `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |
+| `extHwLat` | whole number, 0 to 65535 | 0 | How late it comes back, in samples |
 
 ### Send effect
 

@@ -40,7 +40,7 @@ void Studio::publish(bool atBar) {
     if (!doc.isObject()) return;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
-    s->song = songFromJson(doc);
+    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
     last = std::make_unique<Song>(s->song);
     s->bank = bnk;
     const std::set<int> out = unloaded();
@@ -305,7 +305,8 @@ bool Studio::setValues(const Json& edits) {
         return setSong(std::move(edited));
     }
     for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
-    Song s = *last;
+    const std::unique_ptr<Song> kept(new Song(*last)); // (a big thing for a small stack)
+    Song& s = *kept;
     for (const auto& [t, k] : drones) { // (a knob of the lab moved, by hand or by a lane: only its own text is read)
         if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].drone = drone::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["drone"].str());
@@ -393,7 +394,9 @@ bool Studio::editSong(const Json& edits) {
     if (!any) return true;
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
     // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
-    if (Song s; !whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (s = *last, partsFromJson(s, doc, tracks, fx, progs))) {
+    std::unique_ptr<Song> part; // (a big thing for a small stack)
+    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, fx, progs))) {
+        Song& s = *part;
         *last = s;
         auto snap = std::make_unique<Snapshot>();
         snap->song = std::move(s);
@@ -493,7 +496,8 @@ bool Studio::launchScene(int i) {
 Json Studio::render(int t, int p, int bars) {
     Json out = Json::object();
     if (!doc.isObject()) return out;
-    const Song s = songFromJson(doc);
+    const std::unique_ptr<Song> kept(new Song(songFromJson(doc))); // (a big thing for a small stack)
+    const Song& s = *kept;
     int len = 16;
     out.set("notes", renderPattern(s, t, p, bars, -1, len));
     out.set("len", len);
@@ -506,7 +510,8 @@ Json Studio::render(int t, int p, int bars) {
 Json Studio::wordsOf(int t, int p, const Json& opts) {
     Json out = Json::array();
     if (!doc.isObject()) return out;
-    const Song s = songFromJson(doc);
+    const std::unique_ptr<Song> kept(new Song(songFromJson(doc))); // (a big thing for a small stack)
+    const Song& s = *kept;
     if (t < 0 || t >= s.nTracks) return out;
     const Track& tr = s.tracks[size_t(t)];
     if (p < 0 || p >= int(tr.patterns.size())) return out;
@@ -1263,7 +1268,7 @@ bool Studio::startCube(int t, const std::string& name) {
     job->e = std::make_unique<Engine>();
     job->e->prepare(cubeRate, 256);
     auto snap = std::make_unique<Snapshot>();
-    snap->song = songFromJson(s);
+    snap->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(s)))); // (a big thing for a small stack)
     snap->bank = bnk;
     addCubes(snap->song, unloaded());
     resolveTables(snap->song, snap->bank.tables.get());

@@ -1097,6 +1097,17 @@ This index lists every function, library function, command and block word of SPL
 - [interval](lib-pitch.md#interval), The pitch library
 - [into](lib-matrix.md#into), The matrix library
 - [invert](lib-theory.md#invert), The theory library
+- [io.bus.add](cmd-song.md#io-bus-add), Song and file commands
+- [io.bus.remove](cmd-song.md#io-bus-remove), Song and file commands
+- [io.bus.rename](cmd-song.md#io-bus-rename), Song and file commands
+- [io.hwInsert.set](cmd-song.md#io-hwinsert-set), Song and file commands
+- [io.lowLatency](cmd-song.md#io-lowlatency), Song and file commands
+- [io.midi.set](cmd-song.md#io-midi-set), Song and file commands
+- [io.track.arm](cmd-song.md#io-track-arm), Song and file commands
+- [io.track.cueSend](cmd-song.md#io-track-cuesend), Song and file commands
+- [io.track.inputBus](cmd-song.md#io-track-inputbus), Song and file commands
+- [io.track.monitor](cmd-song.md#io-track-monitor), Song and file commands
+- [io.track.outputBus](cmd-song.md#io-track-outputbus), Song and file commands
 
 ## J
 
@@ -1973,6 +1984,12 @@ This index lists every function, library function, command and block word of SPL
 - [players](lib-river-form.md#players), The river-form library
 - [players_of](lib-parts.md#players-of), The parts library
 - [pluck](lib-parts.md#pluck), The parts library
+- [plugin.bypass](cmd-track.md#plugin-bypass), Track, group and zone commands
+- [plugin.freeze](cmd-track.md#plugin-freeze), Track, group and zone commands
+- [plugin.load](cmd-track.md#plugin-load), Track, group and zone commands
+- [plugin.macro](cmd-track.md#plugin-macro), Track, group and zone commands
+- [plugin.remove](cmd-track.md#plugin-remove), Track, group and zone commands
+- [plugin.state](cmd-track.md#plugin-state), Track, group and zone commands
 - [plusbeats](lib-music.md#plusbeats), The music library
 - [pocket_play](lib-sdk.md#pocket-play), The sdk library
 - [point](lib-cube.md#point), The cube library
