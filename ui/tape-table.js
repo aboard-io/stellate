@@ -190,7 +190,7 @@ function build(el, host, w) {
     if (isLog(s) && f0 && (!got || got.id === sel)) { const d = Math.hypot(f0[0] - s.x, f0[1] - s.y), r = Path.radius(s); if (d > r + 0.1 && d < r + (touch ? 5 : 3.4) && !(got && got.d < 0)) { hand = { what: 'turn', k: +sel.slice(1), a: Math.atan2(f0[1] - s.y, f0[0] - s.x), turn: s.turn || 0, id: 'tape' + (++drags) }; ev.preventDefault(); return; } }
     if (!got) return; ev.preventDefault(); if (got.all.length > 1) { hand.group = got.all; return; } if (got.id !== sel) choose(got.id);
     const k = +got.id.slice(1), id = 'tape' + (++drags), x = got.id[0] === 'h' ? t.heads[k] : t.things[k];
-    if (got.id[0] === 'h' || PLACED.includes(x.kind)) { const mid = room.floor(xy[0], xy[1], 5.3), path = Path.solve(t.things), p = Path.point(path, x.at); hand = { what: got.id[0] === 'h' ? 'head' : 'place', k, id, dx: mid ? p.x - mid[0] : 0, dy: mid ? p.y - mid[1] : 0, moved: false, from: xy }; }
+    if (got.id[0] === 'h' || PLACED.includes(x.kind)) { const mid = room.floor(xy[0], xy[1], 5.3), path = Path.solve(t), p = Path.point(path, x.at); hand = { what: got.id[0] === 'h' ? 'head' : 'place', k, id, dx: mid ? p.x - mid[0] : 0, dy: mid ? p.y - mid[1] : 0, moved: false, from: xy }; }
     else { const ball = Path.free(x), up = ball ? 1.7 : 5, mid = room.floor(xy[0], xy[1], up), is = ball ? room.where(k) : x; hand = { what: 'move', ball, up, k, id, dx: mid ? is.x - mid[0] : 0, dy: mid ? is.y - mid[1] : 0, moved: false, from: xy }; }
   };
   const move = ev => {
@@ -206,7 +206,7 @@ function build(el, host, w) {
     const f = room.floor(xy[0], xy[1], hand.what === 'move' ? hand.up : 5.3); if (!f) return; const to = [f[0] + hand.dx, f[1] + hand.dy];
     if (hand.ball) { (hand.trail = hand.trail || []).push([performance.now(), ...to]); run('tapeTable.move', { k: hand.k, x: to[0], y: to[1] }, hand.id); return; }
     if (hand.what === 'move') { run('tapeTable.move', { k: hand.k, x: to[0], y: to[1] }, hand.id); long.hidden = false; long.textContent = lasts(); const w = long.offsetWidth; long.style.transform = `translate(${clamp(xy[0] - w / 2, 8, Math.max(8, canvas.clientWidth - w - 8))}px, ${xy[1] > 110 ? xy[1] - 84 : xy[1] + 40}px)`; return; }
-    const path = Path.solve(t.things), head = hand.what === 'head', x = head ? t.heads[hand.k] : t.things[hand.k]; run(head ? 'tapeTable.headAt' : 'tapeTable.place', { k: hand.k, value: along(path, to, x.at) }, hand.id);
+    const path = Path.solve(t), head = hand.what === 'head', x = head ? t.heads[hand.k] : t.things[hand.k]; run(head ? 'tapeTable.headAt' : 'tapeTable.place', { k: hand.k, value: along(path, to, x.at) }, hand.id);
   };
   const let_go = () => { P().dragging = false; long.hidden = true; if (room) room.held(false); paintSoon(); };
   /** let go of on the move, a marble goes on as it was going */

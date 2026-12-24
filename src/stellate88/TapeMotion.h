@@ -17,15 +17,16 @@
 
 namespace s88 {
 
-constexpr int tapeHeads = 4, tapeThings = 48, tapeLines = 128, tapeMore = 32, tapeFlicks = 64, tapeKnocks = 10;
+constexpr int tapeHeads = 4, tapeThings = 48, tapeLines = 128, tapeMore = 32, tapeRubs = 32, tapeFlicks = 64, tapeKnocks = 10;
 
 enum TapeHeadKind { TH_OFF, TH_PLAY, TH_REC, TH_ERASE, TH_LOSS };
 // what stands there: a post; what wears it (TT_PINE..TT_HONEY are round and turn), a magnet; what moves it
 enum TapeThingKind { TT_NONE, TT_POST, TT_PINE, TT_BIRCH, TT_OAK, TT_SAND, TT_STONE, TT_GLASS, TT_FELT, TT_IRON, TT_TIN, TT_ICE, TT_HONEY,
-    TT_MAGNET, TT_MARBLE, TT_CAM, TT_HAMMER, TT_ARM, TT_ROLLER, TT_PINCH };
+    TT_MAGNET, TT_MARBLE, TT_CAM, TT_HAMMER, TT_ARM, TT_ROLLER, TT_PINCH, TT_HOOK, TT_PULLEY, TT_WEIGHT };
 inline bool tapeLog(int kind) { return kind >= TT_PINE && kind <= TT_HONEY; }
-inline bool tapeWraps(int kind) { return kind == TT_POST || tapeLog(kind) || kind == TT_CAM || kind == TT_ARM || kind == TT_ROLLER; } // (the tape goes round it)
-inline bool tapeMoves(int kind) { return kind >= TT_MARBLE || kind == TT_HONEY || kind == TT_STONE; }
+inline bool tapeHangs(int kind) { return kind >= TT_HOOK; } // (from the ceiling: the tape goes over it)
+inline bool tapeWraps(int kind) { return tapeHangs(kind) || kind == TT_POST || tapeLog(kind) || kind == TT_CAM || kind == TT_ARM || kind == TT_ROLLER; } // (the tape goes round it)
+inline bool tapeMoves(int kind) { return (kind >= TT_MARBLE && kind <= TT_PINCH) || kind == TT_HONEY || kind == TT_STONE; }
 
 struct TapeHead {
     int kind = TH_OFF;
@@ -39,17 +40,23 @@ struct TapeThing {
     float press = 0.5f, rough = 0.5f; // bark: how hard it leans on the tape, how sharp it is. A mover: how strong
     float turn = 0, spin = 0;         // which side of the log faces the tape (turns), and its motor (turns a minute)
     float strength = 0.5f, dist = 1, period = 4, swing = 3; // a magnet: its pull, cm from the tape, seconds a swing, cm each way
+    float z = 5.3f;                   // how high it holds the tape, cm over the floor
+    bool off = false;                 // it stands by itself: the tape does not come to it
     float every = 0;                  // a hammer or a pinch: every so many sixteenths of the song (0: by `period`)
     float x = 0, y = 0, r = 2, side = 1, vx = 0, vy = 0; // where it stands, how thick; a marble's first push, cm a second
 };
 // The path in straights and rounds, for what rolls among them. As ui/os/core/tape-path.js finds it
 struct TapePath {
-    struct Line { float x0, y0, x1, y1, len; double at0, at1; } line[tapeLines];
+    struct Line { float x0, y0, x1, y1, len; double at0, at1; float z0, z1; } line[tapeLines];
     struct Disc { float x, y, r; int thing; } disc[tapeThings + tapeHeads];
     struct More { int k; double at; } more[tapeMore]; // a log the tape meets a second time
-    int lines = 0, discs = 0, mores = 0;
+    struct Rub { int k; double at, on; float len, press; int dir, face; } rub[tapeRubs]; // the tape lying on itself: S88TapePath.rubs says what each is
+    int lines = 0, discs = 0, mores = 0, rubs = 0;
+    bool over[tapeThings] = {}; // the tape there lies on other tape, not against the thing itself
     float length = 0, cx = 0, cy = 0;
-    void make(const TapeThing* things, const TapeHead* heads); // (their at and side as the page settled them. Off the audio thread)
+    // way: how the tape is threaded, every bend in its order (song.tapeTable.way), and where on the first of them the loop
+    // begins. Without one: round each thing once, in the order of their places. (Off the audio thread)
+    void make(const TapeThing* things, const TapeHead* heads, const int* way = nullptr, int ways = 0, double start = 0);
 };
 struct TapeFlick { int k = 0; double lap = 0; float vx = 0, vy = 0; };
 struct TapeFloor { float tilt = 0, lean = 0, rock = 0, dish = 0; }; // degrees; which way, in turns; seconds for the lean to go round (0: still); 0..1
@@ -63,6 +70,7 @@ struct TapeMotion {
         float phase = 0, mode = 0, t = 0, count = 0;
     } of[tapeThings];
     struct Knock { double at = 0; float d = 0, v = 0, a = 0, hz = 8; bool on = false; } knock[tapeKnocks];
+    struct Chafe { float d = 0, v = 0, t = 0, count = 0; bool held = false; } chafe[tapeRubs]; // where the tape lies on itself: each stretch is held back by the other, and let go
     float melt[tapeThings] = {}; // how much of a log of ice is gone, 0..1
     double flicked = 0; // how many of the flicks have been
     double time = 0;    // seconds it has run

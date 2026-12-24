@@ -52,7 +52,7 @@ struct TapeCell {
     float pull[2] = { 1, 1 };    // what magnets have left of its level
     float dirt = 0, slip = 0;    // dirt, and how far this place has crept along the tape (frames)
     uint16_t weak[2] = { 0, 0 }; // how readily its oxide lets go, in 2000ths (the coating's own; 0: not asked yet)
-    uint16_t crease = 0, wet = 0, print = 0, ripple = 0; int16_t tilt = 0; // tilt: of the head that recorded it, in hundredths of a degree; in 65535ths: folded once; damp; the noise rusty iron printed; the waves of tin pressed into it
+    uint16_t crease = 0, wet = 0, print = 0, ripple = 0; int16_t tilt = 0; uint16_t rubbed = 0; // rubbed: how much of what it has lain against is printed on it. tilt: of the head that recorded it, in hundredths of a degree; in 65535ths: folded once; damp; the noise rusty iron printed; the waves of tin pressed into it
     uint32_t epoch : 30, from : 2;
     TapeCell() : epoch(0), from(TF_TAKE) {}
 };
@@ -134,6 +134,7 @@ struct TapeStatus {
     float done = 0, input = 0, peak = 0, left = 1, later = 0; // left: the oxide left of all there was
     float heads[tapeHeads] = {}, turns[tapeThings] = {}, swings[tapeThings] = {}, taking[tapeThings] = {};
     float moves[tapeThings][4] = {}; // a marble: x, y, how far it has rolled, how fast; another mover: the tape on, taken up, its phase, its stroke
+    float rubbing[tapeRubs] = {}, rubs[tapeRubs] = {}; int rubN = 0; // tape against tape: what comes off, and how far they are held
     float knocks[tapeKnocks][3] = {}; // places where the tape swings: at, on, taken up
     float melt[tapeThings] = {};
     float works[tapeHeads][4] = {}; // a head's caked oxide on each side (microns), how far off the tape it is thrown, its oscillator
@@ -217,10 +218,11 @@ private:
         float sh[4] = {}, slack = 0, lp[2] = {}, thin = 0; // how far on the tape is here, at the last four steps of the motion (frames)
     } H[tapeHeads];
     struct ThingRt { double at = 0; bool placed = false; long cell = -1; float press = 0, took = 0, pull = 0, shift = 0; } Th[tapeThings + tapeMore]; // (and a log's second meeting)
+    struct RubRt { long a = -1, b = -1; float shiftA = 0, shiftB = 0, took = 0; } Rb[tapeRubs];
     static constexpr int every = 16; // samples a step of the motion
     int stepAt = 0;
-    float whine[2] = {}, whineTo[2] = {}, hum[2] = {}; // (glass, tin)
-    double whineAt = 0;
+    float whine[3] = {}, whineTo[3] = {}; // (glass, tin, tape on tape)
+    double whineAt = 0, chafeAt = 0; int chafing = -1; float chafeHz = 1600;
     float whineHz = 1200;
     int glassy = -1, tinny = -1;
 
@@ -232,6 +234,8 @@ private:
     void motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads);
     void meet(const TableSettings& s); // the second meetings
     void past(const TableSettings& s, int k, bool wears, bool stands); // thing k: the places that went by it
+    void rubbed(const TableSettings& s, bool wears); // the places where the tape lies on itself
+    void rubOne(const TableSettings& s, int i, int a, int b);
     void turn(const Ctx& c, const TableSettings& s, float* outL, float* outR, bool heard);
     void put(const Ctx& c, const TableSettings& s, const float* inL, const float* inR);
     float seam(long i) const;

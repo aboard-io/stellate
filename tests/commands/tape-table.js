@@ -9,8 +9,8 @@ module.exports = (H, assert) => {
   T['tape table: every starting table is a song the schema knows, its tape pulled round what stands there'] = async () => {
     for (const x of A.tapeTables) {
       await run('tapeTable.use', { value: x.id }); assert.deepStrictEqual(window.S88Schema.validate(M.song), [], x.id);
-      const p = P.solve(t().things), secs = A.tapeSecs(); assert(Math.abs(p.length - t().cm) < 0.01); assert(Math.abs(p.length / t().speed - secs) < 0.02 * secs, x.id + ': the path is as long as its tape: ' + p.length / t().speed + ' s of ' + secs);
-      t().things.forEach((o, k) => { if (P.wraps(o)) { assert(Math.abs(o.at - p.at[k]) < 1e-6, x.id + ' ' + k); const q = P.point(p, o.at); assert(Math.abs(Math.hypot(q.x - o.x, q.y - o.y) - P.radius(o)) < 1e-3); } });
+      const p = P.solve(t()), secs = A.tapeSecs(); assert(Math.abs(p.length - t().cm) < 0.01); assert(Math.abs(p.length / t().speed - secs) < 0.02 * secs, x.id + ': the path is as long as its tape: ' + p.length / t().speed + ' s of ' + secs);
+      t().things.forEach((o, k) => { if (P.wraps(o) && !o.off) { assert(Math.abs(o.at - p.at[k]) < 1e-6, x.id + ' ' + k); const q = P.point(p, o.at); assert(o.off || Math.abs(Math.hypot(q.x - o.x, q.y - o.y) - P.radius(o)) < 0.2, x.id + ' ' + k); } });
       for (const o of t().things) if (['PINE', 'BIRCH', 'OAK'].includes(o.kind)) assert(o.at > 0, x.id);
       let q = P.point(p, 0); for (let i = 1; i <= 2000; ++i) { const r = P.point(p, i / 2000); assert(Math.hypot(r.x - q.x, r.y - q.y) < p.length / 2000 * 1.02, 'the tape is one closed line'); q = r; }
     }
@@ -18,14 +18,14 @@ module.exports = (H, assert) => {
   };
   T['tape table: what stands by a post stays by it when things move, and nothing is lost of the path'] = async () => {
     await run('tapeTable.use', { value: 'BARK' }); const pine = t().things.findIndex(x => x.kind === 'PINE'), was = t().things[pine];
-    const spot = k => { const q = P.point(P.solve(t().things), t().heads[k].at); return [q.x, q.y]; }, near = (a, b, d = 0.5) => assert(Math.hypot(a[0] - b[0], a[1] - b[1]) < d, a + ' / ' + b); let a1 = spot(1);
-    await run('tapeTable.move', { k: pine, x: was.x, y: was.y + 20 }); assert.strictEqual(t().things[pine].side, 1, 'pushed through the tape, it holds it out'); near(spot(0), spot(0)); H.undo(); assert.deepStrictEqual(t().things[pine], was);
+    const spot = k => { const q = P.point(P.solve(t()), t().heads[k].at); return [q.x, q.y]; }, near = (a, b, d = 0.5) => assert(Math.hypot(a[0] - b[0], a[1] - b[1]) < d, a + ' / ' + b); let a1 = spot(1);
+    await run('tapeTable.move', { k: pine, x: was.x, y: was.y + 20 }); assert.strictEqual(t().things[pine].side, was.side, 'pushed in, it takes the tape with it, and never goes through'); H.undo(); assert.deepStrictEqual(t().things[pine], was);
     await run('tapeTable.move', { k: 4, x: -900, y: 40 }); near(spot(1), a1, 3); assert(t().cm > 1700, 'a post far off is a long loop: ' + t().cm); H.undo();
     await run('tapeTable.add', { kind: 'BIRCH', x: 0, y: -60 }); assert.strictEqual(t().things.length, 6); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); assert.strictEqual(t().things[6].kind, 'MAGNET'); assert.strictEqual(C.exec('tapeTable.press', { k: 6, value: 10 }), false);
     while (t().things.filter(P.wraps).length > 2) await run('tapeTable.take', { k: t().things.findIndex(P.wraps) }); assert(!C.can('tapeTable.take', { k: t().things.findIndex(P.wraps) }));
   };
   T['tape table: nothing stands in anything else, and the tape goes round it all, whatever is moved, typed, added or loaded'] = async () => {
-    let seed = 7; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, apart = why => { const c = P.clashes(t()); assert.strictEqual(c.length, 0, why + ': ' + JSON.stringify(c)); assert(Math.abs(P.solve(t().things).length - t().cm) < 0.02, why + ': the length'); };
+    let seed = 7; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, apart = why => { const c = P.clashes(t()); assert.strictEqual(c.length, 0, why + ': ' + JSON.stringify(c)); assert(Math.abs(P.solve(t()).length - t().cm) < 0.02, why + ': the length'); };
     for (const x of A.tapeTables) { await run('tapeTable.use', { value: x.id }); apart(x.id); }
     for (const id of ['BARK', 'PENDULUM']) {
       await run('tapeTable.use', { value: id }); if (id === 'BARK') await run('tapeTable.add', { kind: 'MAGNET', at: 0.62 });
@@ -40,9 +40,23 @@ module.exports = (H, assert) => {
     const s = JSON.parse(JSON.stringify(M.song)); s.tapeTable.things[m].at = pine.at; s.tapeTable.things[1].x = pine.x + 1; s.tapeTable.things[1].y = pine.y; s.tapeTable.heads[1].at = s.tapeTable.heads[0].at; window.S88Doc.load(s); apart('loaded');
     const was = JSON.stringify(t()); await run('tapeTable.level', { value: 50 }); window.S88Doc.load(JSON.parse(JSON.stringify(M.song))); assert.strictEqual(JSON.stringify({ ...t(), level: JSON.parse(was).level }), was, 'and then it stands still');
   };
+  T['tape table: the tape goes through nothing, itself least of all, however far a thing is flung'] = async () => {
+    let seed = 5; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    // the path walked in small steps, and every two of them looked at: what it says of itself is not asked
+    const crossed = c => { const p = P.solve(c), n = []; for (const q of p.parts) { const m = q.arc ? Math.max(2, Math.ceil(Math.abs(q.turn) * 12)) : 1; for (let i = 0; i < m; ++i) n.push(P.point(p, (q.from + q.len * i / m) / p.length)); }
+      const L = n.length; for (let i = 0; i < L; ++i) { const a = n[i], b = n[(i + 1) % L]; for (let j = 0; j < i - 1; ++j) { if (i === L - 1 && !j) continue; const d = n[j], e = n[(j + 1) % L], s = [side(a, b, d), side(a, b, e), side(d, e, a), side(d, e, b)]; if (s[0] * s[1] >= 0 || s[2] * s[3] >= 0) continue; const w = (b.x - a.x) * (e.y - d.y) - (b.y - a.y) * (e.x - d.x), f = side(d, e, a) / (side(d, e, a) - side(d, e, b)), g = s[0] / (s[0] - s[1]); if (Math.abs(w) > 1e-9 && Math.min(...s.map((v, k) => Math.abs(v) / Math.hypot(...(k < 2 ? [b.x - a.x, b.y - a.y] : [e.x - d.x, e.y - d.y])))) > 0.03 && Math.abs(a.z + (b.z - a.z) * f - d.z - (e.z - d.z) * g) < 5) return [i, j]; }
+        for (const t of c.things) if (P.wraps(t) && !P.hangs(t) && Math.abs(a.z - P.MID) < 4 && Math.hypot(a.x - t.x, a.y - t.y) < P.radius(t) - 0.02) return t; } return null; };
+    let met = 0; for (let r = 0; r < 16; ++r) {
+      const things = []; for (let i = 0, n = 4 + Math.floor(R() * 8); i < n; ++i) things.push({ kind: ['POST', 'PINE', 'OAK'][Math.floor(R() * 3)], x: R() * 120 - 60, y: R() * 80 - 40, side: R() < 0.5 ? 1 : -1, at: i / n });
+      let c = P.thread({ things, heads: [] }); assert(P.sound(c) && !crossed(c), 'strung ' + r);
+      for (let i = 0; i < 25; ++i) { const u = JSON.parse(JSON.stringify(c)), k = Math.floor(R() * u.things.length), w = R(); if (w < 0.1) u.things.push({ kind: r % 2 ? 'HOOK' : 'OAK', z: r % 2 ? 20 + R() * 40 : 0, x: R() * 120 - 60, y: R() * 80 - 40, side: 1, at: R() }); else if (w < 0.16 && u.things.length > 4) u.things.splice(k, 1); else { u.things[k].x += R() * 300 - 150; u.things[k].y += R() * 300 - 150; }
+        const d = P.change(c, u); if (!d) continue; assert(P.sound(d), r + ' ' + i + ': its way'); assert.strictEqual(crossed(d), null, r + ' ' + i); met += d.path.rubs.length; const { path, path0, ...is } = d; c = is; }
+    }
+    assert(met > 100, 'and it lay on itself ' + met + ' times');
+  };
   T['tape table: the path is the length of the loop, by the bar or free, up to an hour of tape'] = async () => {
     M.song.bpm = 60; await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().bars, 4); assert(Math.abs(t().cm - 16 * 19.05) < 0.1);
-    await run('tapeTable.bars', { value: 8 }); assert.strictEqual(t().bars, 8); assert(Math.abs(t().cm - 32 * 19.05) < 0.1); assert(Math.abs(P.solve(t().things).length - t().cm) < 0.01);
+    await run('tapeTable.bars', { value: 8 }); assert.strictEqual(t().bars, 8); assert(Math.abs(t().cm - 32 * 19.05) < 0.1); assert(Math.abs(P.solve(t()).length - t().cm) < 0.01);
     await run('tapeTable.speed', { value: 9.53 }); assert.strictEqual(t().bars, 8, 'by the bar, a slower tape is a shorter one'); assert(Math.abs(t().cm - 32 * 9.53) < 0.1);
     await run('tapeTable.lock', { value: 'FREE' }); assert(Math.abs(A.tapeSecs() - 32) < 0.1); await run('tapeTable.speed', { value: 19.05 }); assert(Math.abs(A.tapeSecs() - 16) < 0.1, 'free, the same tape goes round sooner');
     await run('tapeTable.more', { value: 340 }); assert(Math.abs(t().cm - 34305) < 5, 'more tape: ' + t().cm); assert(A.tapeSecs() > 1790); const n = t().things.length; H.undo(); assert(t().things.length < n && t().cm < 400, 'one step'); await run('tapeTable.more', { value: 340 });

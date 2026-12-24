@@ -211,10 +211,10 @@ function make(canvas) {
 
   /** the tape's own shape, made again when what it goes round has moved */
   const string = () => {
-    const key = S.table.things.filter(t => MOVES[t.kind]).map(t => t.kind + (Path.wraps(t) || t.kind === 'MARBLE' ? '' : t.at)).join() + JSON.stringify(S.table.things.filter(Path.wraps).map(t => [t.at, t.x, t.y, t.r, t.side, t.kind])); if (key === S.tapeKey) return; S.tapeKey = key; S.sides = {}; S.path = Path.solve(S.table.things);
+    const key = S.table.things.filter(t => MOVES[t.kind]).map(t => t.kind + (Path.wraps(t) || t.kind === 'MARBLE' ? '' : t.at)).join() + JSON.stringify(S.table.things.filter(Path.wraps).map(t => [t.at, t.x, t.y, t.z, t.r, t.side, t.kind])) + S.table.way + S.table.start; if (key === S.tapeKey) return; S.tapeKey = key; S.sides = {}; S.path = Path.solve(S.table);
     const v = [], line = [], len = S.path.length; let e0 = 0; const at = S.table.things.filter(t => MOVES[t.kind] && t.kind !== 'MARBLE').map(t => t.at * len), ball = S.table.things.some(t => t.kind === 'MARBLE');
     const loose = q => (ball && q.len < 600) || at.some(a => [a, a + len, a - len].some(x => x > q.from - 160 && x < q.from + q.len + 160)); // (where it can bend, it is cut finely)
-    const cut = (d, f, part) => { const p = Path.point({ parts: [part], length: part.len || 1e-9 }, Math.min(f, 1 - 1e-12)); if (d - e0 > LONG) { for (const y of [0, 1]) v.push(p.x, LOW + y * TALL, p.y, p.uy, 0, -p.ux, d / len, y, d - e0); e0 = Math.floor(d / LONG) * LONG; } for (const y of [0, 1]) v.push(p.x, LOW + y * TALL, p.y, p.uy, 0, -p.ux, d / len, y, d - e0); return p; };
+    const cut = (d, f, part) => { const p = Path.point({ parts: [part], length: part.len || 1e-9 }, Math.min(f, 1 - 1e-12)); if (d - e0 > LONG) { for (const y of [0, 1]) v.push(p.x, p.z - Path.MID + LOW + y * TALL, p.y, p.uy, 0, -p.ux, d / len, y, d - e0); e0 = Math.floor(d / LONG) * LONG; } for (const y of [0, 1]) v.push(p.x, p.z - Path.MID + LOW + y * TALL, p.y, p.uy, 0, -p.ux, d / len, y, d - e0); return p; };
     for (const q of S.path.parts) { if (!(q.len > 0)) continue; const part = { ...q, from: 0 }, n = q.arc ? Math.max(2, Math.ceil(Math.abs(q.turn) / 0.06)) : Math.max(1, Math.ceil(q.len / (loose(q) ? 1.1 : 1500))); let was = null; for (let i = 0; i <= n; ++i) { const p = cut(q.from + q.len * i / n, i / n, part); if (!q.arc ? i === n : i && (i % 4 === 0 || i === n)) line.push(was.x, was.y, was.s, p.x, p.y, (q.from + q.len * i / n) / len); if (q.arc ? i % 4 === 0 : i === 0) was = { x: p.x, y: p.y, s: (q.from + q.len * i / n) / len }; } }
     gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); tapeN = v.length / 9;
     gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(line), gl.DYNAMIC_DRAW); lineN = line.length / 6;
@@ -245,6 +245,7 @@ function make(canvas) {
       if (d < -0.12 && b) bows.push(b.a, b.b, -d - 0.1, 0);
     });
     if (on && S.now.knocks) for (let i = 0; i + 2 < S.now.knocks.length; i += 3) if (S.now.knocks[i]) srcs.push(S.now.knocks[i], S.now.knocks[i + 1], S.now.knocks[i + 2]);
+    if (on && S.now.rubs) S.path.rubs.forEach((r, i) => { const d = S.now.rubs[i]; if (d) srcs.push(r.at, d * 2, 0, r.on, d * 2, 0); });
     S.bows.set(bows.slice(0, 32)); S.pokes.set(pokes.slice(0, 32)); S.srcs.set(srcs.slice(0, 36));
   };
 
@@ -367,6 +368,8 @@ function make(canvas) {
   /** what comes off the tape at a log: flakes, falling, and gone */
   function dust(dt) {
     const T = S.table, n = S.now; if (!S.still && n && S.view.d < 900) T.things.forEach((t, k) => { if (!Path.LOGS.includes(t.kind)) return; const much = Math.min(1, (n.taking[k] || 0) * 9) * (S.run > 0 ? 1 : 0); if (Math.random() < much * dt * 70 && S.dust.length < 260) { const p = Path.point(S.path, t.at + (Math.random() - 0.5) * 0.012), v = 3 + Math.random() * 5; S.dust.push({ x: p.x, y: LOW + Math.random() * TALL, z: p.y, vx: p.ux * v + (Math.random() - 0.5) * 3, vy: 1 + Math.random() * 3, vz: p.uy * v + (Math.random() - 0.5) * 3, a: 1, r: 0.1 + Math.random() * 0.22 }); } });
+    // where the tape lies on itself, flakes from between the two, thrown the way each runs
+    if (!S.still && n && n.rubbing && S.view.d < 900 && S.run > 0) S.path.rubs.forEach((r, i) => { const much = Math.min(1, (n.rubbing[i] || 0) * 14); if (much <= 0) return; for (let go = much * dt * 90; go > 0 && S.dust.length < 320; --go) { if (Math.random() > go) break; const e = Math.random() < 0.5, p = Path.point(S.path, (e ? r.at : r.on) + (Math.random() - 0.5) * (r.len + 0.8) / S.path.length), v = 5 + Math.random() * 9; S.dust.push({ x: p.x, y: p.z - Path.MID + LOW + (0.55 + Math.random() * 0.45) * TALL, z: p.y, vx: p.ux * v + (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 5, vz: p.uy * v + (Math.random() - 0.5) * 5, a: 1, r: 0.09 + Math.random() * 0.2 }); } });
     S.dust = S.dust.filter(q => { q.vy -= 9 * dt; q.vx *= 1 - dt; q.vz *= 1 - dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.08) { q.y = 0.08; q.vx = q.vz = q.vy = 0; q.a -= dt * 0.35; } S.spots.push(q.x - S.view.x, q.y, q.z - S.view.y, q.r * 2.4, 1, 0.52, 0.2, q.a * 0.9); return q.a > 0; });
   }
   /** the ring on the table under a thing */

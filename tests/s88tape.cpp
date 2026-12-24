@@ -101,6 +101,33 @@ int main() {
             float end[2]; for (int k = 0; k < 2; ++k) { Rig q; q.block = k ? 517 : 128; q.s = g.s; q.t.act(TA_LOAD, tone(q, n, 600)); q.playing = false; q.run(8 * 48000); const auto& w = q.t.current()->motion; end[k] = w.of[4].x + w.of[4].y + w.of[4].d + w.of[4].a + w.of[4].phase; }
             check(end[0] == end[1], "the same each time, in blocks of any size");
         }
+        { // tape against tape: the far side of a square pushed over the near side, so both go round one post, in two layers
+            const float X[] = { 0, 74, 74, 0, 37 }, Y[] = { 0, 0, 74, 74, -10 };
+            const int back[] = { 128, 260, 129, 130, 196, 131 }, face[] = { 195, 132, 194, 193, 324, 192 }; // (the one way round their backs meet, the other way the oxide)
+            const auto rig = [&](Rig& g, const int* way, float y) {
+                for (int k = 0; k < 5; ++k) { g.s.things[k] = {}; g.s.things[k].kind = TT_POST; g.s.things[k].x = X[k]; g.s.things[k].y = k == 4 ? y : Y[k]; }
+                g.s.path.make(g.s.things, g.s.heads, way, 6); g.s.bars = false; g.playing = false; g.s.heads[0].at = 0.3;
+                const long m = std::lround(g.s.path.length / 19.05 * SR); g.t.act(TA_LOAD, tone(g, m, 600)); return m;
+            };
+            for (const float y : { -3.f, -10.f, -30.f }) {
+                Rig g; const long m = rig(g, face, y); const auto& r = g.s.path.rub[0]; check(g.s.path.rubs == 1 && r.dir == -1 && r.face == 2, "two stretches meet, oxide to oxide, running opposite ways");
+                const long some = m / 5; g.run(some);
+                const TapeReel& T = *g.t.current(); int worn = 0, not_ = 0, stray = 0; float least = 1;
+                for (int c = 0; c < T.cells; ++c) { bool by = false, near_ = false; for (double at : { r.at, r.on }) { double d = c / double(T.cells) + at; d -= std::floor(d); const double far = double(some) / double(m); by |= d > 0.01 && d < far - 0.01; near_ |= d < far + 0.02 || d > 0.98; } const float ox = T.cellNow(c).ox[0]; least = std::min(least, ox); if (by) { if (ox < 1) ++worn; else ++not_; } else if (!near_ && ox < 1) ++stray; }
+                const auto v = speeds(g.L, 4800, some, 600); double lo = 9, hi = 0; for (double q : v) { lo = std::min(lo, q); hi = std::max(hi, q); }
+                std::printf("       pressed %.2f: %d places worn, the most to %.3f; speed %.2f to %.2f; corner %.4f; peak %.2f\n", double(r.press), worn, double(least), lo, hi, g.corner(4800, some), g.peak(0, some));
+                check(worn > 100 && not_ == 0 && stray == 0, "both wear where they have rubbed, and nowhere else");
+                check(g.peak(0, some) < 0.8 && g.corner(4800, some) < 0.08, "the sound of it is bounded");
+                Rig q; q.block = 517; rig(q, face, y); q.run(some); bool same = true; for (long i = 0; i < some; ++i) same &= g.L[size_t(i)] == q.L[size_t(i)]; check(same, "and the same in blocks of any size");
+            }
+            double left[2], ghost[2]; for (int e = 0; e < 2; ++e) { // half of the tape blank: what does it hear of the other half?
+                Rig g; const long m = rig(g, e ? back : face, -30); TapeReel* T = g.reels.back().get(); for (long i = m / 2; i < m; ++i) T->at(T->take, i)[0] = T->at(T->take, i)[1] = 0;
+                g.run(8 * m); double sum = 0; long many = 0; for (long i = m * 6 / 10; i < m * 9 / 10; ++i, ++many) sum += double(T->now(i, 0)) * T->now(i, 0); ghost[e] = db(std::sqrt(sum / double(many)) / (9000. / 32767 / std::sqrt(2.))); left[e] = 1 - T->gone / (2. * T->cells);
+            }
+            std::printf("       after 8 laps: oxide to oxide %.3f left, a ghost at %.1f dB; back to back %.3f, %.1f dB\n", left[0], ghost[0], left[1], ghost[1]);
+            check(left[0] < left[1] - 0.05 && left[1] < 1, "oxide against oxide wears the most, back against back a little");
+            check(ghost[0] < -20 && ghost[0] > -36 && ghost[1] < ghost[0] - 10 && ghost[1] > -60, "and each leaves its ghost on the other");
+        }
         { // all of them at once, a play head and a loss head after it: with nothing between the two that wears, it is silent, however the tape runs
             Rig g; g.s.bars = false; g.s.floor.tilt = 2; g.s.floor.rock = 5; g.s.heads[0] = { TH_PLAY, 0.05, 0, 0 }; g.s.heads[1] = { TH_LOSS, 0.4, 1, 0 };
             square(g.s, n, { thing(TT_MARBLE, 0, 0.8f, 30, 30, 90, 40), thing(TT_MARBLE, 0, 0.5f, 50, 40, -60, 40), thing(TT_CAM, 0.12, 0.7f), thing(TT_HAMMER, 0.2, 0.7f), thing(TT_ROLLER, 0.3, 0.6f), thing(TT_ARM, 0.45, 0.5f), thing(TT_PINCH, 0.8, 0.5f) });

@@ -11,8 +11,8 @@ namespace s88 {
 
 namespace {
 const char* const HEADS[] = { "OFF", "PLAY", "RECORD", "ERASE", "LOSS" };
-const char* const THINGS[] = { "NONE", "POST", "PINE", "BIRCH", "OAK", "SANDPAPER", "STONE", "GLASS", "FELT", "IRON", "TIN", "ICE", "HONEY", "MAGNET", "MARBLE", "CAM", "HAMMER", "ARM", "ROLLER", "PINCH" };
-const float SIZES[] = { 2, 2.2f, 6, 4.5f, 7, 5, 6, 4, 6, 5, 5, 6, 5, 2, 1.7f, 4.5f, 2, 2.6f, 2.6f, 2 }; // (S88TapePath.SIZE)
+const char* const THINGS[] = { "NONE", "POST", "PINE", "BIRCH", "OAK", "SANDPAPER", "STONE", "GLASS", "FELT", "IRON", "TIN", "ICE", "HONEY", "MAGNET", "MARBLE", "CAM", "HAMMER", "ARM", "ROLLER", "PINCH", "HOOK", "PULLEY", "WEIGHT" };
+const float SIZES[] = { 2, 2.2f, 6, 4.5f, 7, 5, 6, 4, 6, 5, 5, 6, 5, 2, 1.7f, 4.5f, 2, 2.6f, 2.6f, 2, 1, 2.6f, 2.6f }; // (S88TapePath.SIZE)
 template <int N> int indexOf(const char* const (&list)[N], const std::string& s, int def) { for (int i = 0; i < N; ++i) if (s == list[i]) return i; return def; }
 float part(const Json& j, const char* key, double def, double lo, double hi) { return float(std::clamp(j[key].num(def), lo, hi)); }
 constexpr int cellFrames = 7; // a place in the worn take: fourteen numbers of 16 bits
@@ -75,13 +75,18 @@ void tapeFromJson(Song& s, const Json& j) {
         q.x = part(e, "x", 0, -40000, 40000); q.y = part(e, "y", 0, -40000, 40000);
         q.r = part(e, "r", 0, 0, 13); if (q.r <= 0) q.r = SIZES[q.kind];
         q.side = e["side"].num(1) < 0 ? -1.f : 1.f;
+        q.z = part(e, "z", 0, 0, 230); if (q.z <= 0) q.z = 5.3f;
+        q.off = e["off"].num(0) > 0;
         q.vx = part(e, "vx", 0, -160, 160); q.vy = part(e, "vy", 0, -160, 160);
     }
     t.floor.tilt = part(j, "tilt", 0, 0, 10); t.floor.lean = part(j, "lean", 0, 0, 360) / 360; t.floor.rock = part(j, "rock", 0, 0, 120); t.floor.dish = part(j, "dish", 0, 0, 100) / 100;
     const Json& fl = j["flicks"];
     t.flicks = fl.isArray() ? int(std::min(fl.size(), size_t(tapeFlicks))) : 0;
     for (int k = 0; k < t.flicks; ++k) { const Json& e = fl[size_t(k)]; t.flick[k] = { e["k"].integer(0), std::max(0., e["lap"].num(0)), part(e, "vx", 0, -160, 160), part(e, "vy", 0, -160, 160) }; }
-    t.path.make(t.things, t.heads);
+    const Json& w = j["way"];
+    int way[tapeLines]; const int ways = w.isArray() ? int(std::min(w.size(), size_t(tapeLines))) : 0;
+    for (int i = 0; i < ways; ++i) way[i] = std::clamp(w[size_t(i)].integer(0), 0, 65535);
+    t.path.make(t.things, t.heads, ways ? way : nullptr, ways, j["start"].num(0));
 }
 
 // how long the path is, in centimetres of tape: song.tapeTable.cm, as the page measures it (a song without: by `secs`)
@@ -285,7 +290,7 @@ int Studio::saveWorn(int cells) {
                 ox(0, p.ox[0], p.from == TF_BLANK); ox(1, p.ox[1], p.from == TF_OWN);
                 put(2, p.rough[0] / 28); put(3, p.rough[1] / 28); put(4, p.pull[0]); put(5, p.pull[1]); put(6, p.dirt); put(7, p.slip / 900);
                 put(8, float(p.crease) / 65535); put(9, float(p.wet) / 65535); put(10, float(p.print) / 65535); put(11, float(p.ripple) / 65535);
-                put(12, float(p.tilt) / 32767);
+                put(12, float(p.tilt) / 32767); put(13, float(p.rubbed) / 65535);
             }
             if (!w.out.add(x, long(m) * cellFrames)) return full();
         }
@@ -429,7 +434,7 @@ void Studio::tableFromSong(const Json& old) {
             p.dirt = std::clamp(get(3, 0), 0.f, 1.f); p.slip = std::clamp(get(3, 1) * 900 * float(k), -900.f, 900.f);
             const auto un = [&](long at, int ch) { return uint16_t(std::lround(std::clamp(get(at, ch), 0.f, 1.f) * 65535)); };
             p.crease = un(4, 0); p.wet = un(4, 1); p.print = un(5, 0); p.ripple = un(5, 1);
-            p.tilt = int16_t(whole(f + 6, 0)); r->tilted |= p.tilt != 0;
+            p.tilt = int16_t(whole(f + 6, 0)); r->tilted |= p.tilt != 0; p.rubbed = un(6, 1);
             r->cell[size_t(c / TapeReel::partCells)][c % TapeReel::partCells] = p;
             const float lost = 2.f - p.ox[0] - p.ox[1];
             r->goneIn[size_t(c / TapeReel::partCells)] += lost;
