@@ -140,11 +140,57 @@ function mosh(q) {
   m.vy.set(vector(1));
   return shown();
 }
+// ---- the place where a library of effects and wipes is plugged in (ui/lib/glitch: S88GlitchEffects and S88GlitchWipes). Each has
+// SPECS, and make(id, settings, seed) gives { history, reset(), frame(picture, step, drive) }, or for a wipe frame(a, b, t,
+// drive). A picture is { data, w, h }. One that remembers is run again from as far back as its history when it is come to
+// by a jump, so that a frame is the same however it was reached
+/** @typedef {{ data: Uint8ClampedArray, w: number, h: number }} Picture */
+const LIBRARY = { effect: 'S88GlitchEffects', wipe: 'S88GlitchWipes' };
+/** @type {Map<string, { made: any, step: number, last: Uint8ClampedArray | null }>} */
+const plugged = new Map();
+/** what the library has of a kind @param {'effect' | 'wipe'} kind @returns {any[]} */
+const specs = kind => (root[LIBRARY[kind]] && root[LIBRARY[kind]].SPECS) || [];
+/** @param {{ kind: 'effect' | 'wipe', id: string, settings: any, seed: number, key: string, step: number, most: number,
+ *   frame: (made: any, step: number) => Picture | null }} q frame: one step of it, or null when a picture is not here yet
+ * @returns {any} the picture on a canvas, or null */
+function plug(q) {
+  const key = [q.kind, q.id, q.key, q.seed, JSON.stringify(q.settings || {})].join(':');
+  let m = plugged.get(key);
+  if (!m) {
+    m = { made: root[LIBRARY[q.kind]].make(q.id, q.settings, q.seed), step: -1, last: null };
+    plugged.set(key, m);
+    if (plugged.size > 12) plugged.delete(/** @type {string} */ (plugged.keys().next().value));
+  }
+  const back = Math.max(0, m.made.history | 0);
+  if (q.step < m.step || q.step - m.step > back + 1) {
+    m.made.reset();
+    m.step = Math.max(0, q.step - back) - 1;
+  }
+  for (let left = q.most; m.step < q.step && left > 0; left--) {
+    const one = q.frame(m.made, m.step + 1);
+    if (!one) break;
+    m.last = one.data;
+    m.step++;
+  }
+  if (!m.last) return null;
+  out = out || { ...canvas(W, H), image: null };
+  out.image = out.image || out.ctx.createImageData(W, H);
+  out.image.data.set(m.last);
+  out.ctx.putImageData(out.image, 0, 0);
+  return out.c;
+}
+/** a canvas of the breaker's size as a picture @param {{ ctx: any }} from @returns {Picture} */
+const read = from => ({ data: from.ctx.getImageData(0, 0, W, H).data, w: W, h: H });
+
 /** the damaged file itself, as a decoder is given it (the tests, and a picture kept) */
 const file = () => {
   const at = g.gl_file();
   return new Uint8Array(g.memory.buffer, at, g.gl_fileSize()).slice();
 };
-root.S88VideoGlitch = { W, H, load, ready: () => !!g, canvas, take, broken, breaks, mosh, file, forget: () => moshes.clear(),
+root.S88VideoGlitch = { W, H, load, ready: () => !!g, canvas, take, broken, breaks, mosh, file, specs, plug, read,
+  forget: () => {
+    moshes.clear();
+    plugged.clear();
+  },
   /** the module, for what tests it */ raw: () => g };
 })(/** @type {any} */ (typeof window !== 'undefined' ? window : globalThis));

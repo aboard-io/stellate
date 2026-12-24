@@ -212,6 +212,9 @@ interface S88LibApi {
   saveSongCopy(): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
   songPNG(name?: string): Promise<Uint8Array>;
+  /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
+  filmsIn?(song: any): Promise<any>;
+  filmsOut?(song: any): Promise<any>;
   /** the song in PNG bytes, its own samples imported first; null when it carries none */
   songFromPNG(bytes: Uint8Array): Promise<RawSong | null>;
   /** a pattern's mangles baked here, when the engine cannot; null for no such pattern */

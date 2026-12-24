@@ -155,8 +155,19 @@ class Reader {
       f.trouble = String(e && /** @type {any} */ (e).message || e);
     }
     this.busy = false;
-    if (f.trouble && !f.el) f.plain();
-    else if (this.gap() >= 0 && !f.trouble) this.run();
+    if (f.trouble && !f.el) {
+      f.plain();
+      return;
+    }
+    if (f.trouble) return;
+    // (one place in a film may be asked for two pictures, now and a moment ago: the one it was called away from is still owed)
+    if (this.gap() < 0) {
+      const owed = f.owed();
+      if (owed < 0) return;
+      this.lo = owed;
+      this.hi = owed;
+    }
+    this.run();
   }
   close() {
     if (this.dec && this.dec.state !== 'closed') this.dec.close();
@@ -269,6 +280,11 @@ class Film {
     keep(this.ref + '#' + i, shot);
     this.settle();
     if (this.stills.delete(i)) told();
+  }
+  /** a picture that is waited for and is not here, or -1 */
+  owed() {
+    for (const [i] of this.waiting) if (!kept.has(this.ref + '#' + i)) return i;
+    return -1;
   }
   /** those who wait for a picture that is here now are given it */
   settle() {

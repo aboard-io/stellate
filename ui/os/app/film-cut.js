@@ -18,7 +18,7 @@ const EASES = ['LINEAR', 'SMOOTH', 'EASE IN', 'EASE OUT', 'BOUNCE', 'STEP'];
 const LOOPS = ['LOOP', 'PING', 'HOLD', 'ONCE'];
 const DRIVES = ['HELD', 'BEAT', 'BAR', 'SOUND', 'RISE', 'FALL'];
 /** what can be done to a thing's picture. amount is how much, and a and b are its own two knobs, all 0 to 100
- * @type {{ id: string, name: string, group: string, a?: string, b?: string, set: Record<string, any>, says: string }[]} */
+ * @type {{ id: string, name: string, group: string, a?: string, b?: string, knobs?: any[], set: Record<string, any>, says: string }[]} */
 const FX = [
   { id: 'JPEG', name: 'JPEG crush', group: 'File damage', a: 'Crush', b: 'Spread', set: { amount: 55, a: 55, b: 40 },
     says: 'The picture is written as a JPEG, bits of the file are turned over, and it is read back' },
@@ -53,6 +53,11 @@ const FX = [
   { id: 'KEY', name: 'Colour key', group: 'Print', a: 'Reach', b: 'Softness', set: { amount: 100, a: 45, b: 25, colour: '#00b140' },
     says: 'One colour made clear, so that what is behind is seen' },
 ];
+/** a library's effects, put among these: each its own knobs (ui/video-glitch.js says where it is plugged in)
+ * @param {any[]} specs */
+const plug = specs => {
+  for (const x of specs) if (!fxOf(x.id)) FX.push({ id: x.id, name: x.name, group: x.category, knobs: x.controls, set: { amount: 100 }, says: x.about });
+};
 const fxOf = (/** @type {any} */ id) => FX.find(f => f.id === id);
 /** a thing's colour. light: in stops, 50 to one. The rest -100 to 100 @type {[string, string, number, number][]} */
 const GRADE = [['light', 'Light', -100, 100], ['contrast', 'Contrast', -100, 100], ['colour', 'Colour', -100, 100],
@@ -103,7 +108,7 @@ const firstClip = (c, more) => {
   return at < 0 ? null : { i: 0, id: at, ...more };
 };
 
-Object.assign(A.film, { FX, fxOf, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS });
+Object.assign(A.film, { FX, fxOf, plug, GRADE, DRIVES, LOOPS, EASES, POSE, span, SLOTS });
 
 C.defs('vid', [
   { ...base, id: 'film.trim', args: { ...base.args, edge: 'str', to: 'num', snap: 'num?', ripple: 'bool?' }, label: 'TRIM', icon: 'ruler',
@@ -248,10 +253,11 @@ C.defs('vid', [
         list.splice(a.slot, 1);
         return;
       }
-      const f = fxOf(a.type), n = f && (!list[at] || list[at].type !== a.type) ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 } : list[at];
+      const f = fxOf(a.type || (list[at] || {}).type), n = f && (!list[at] || list[at].type !== a.type) ? { type: f.id, ...copy(f.set), drive: 'HELD', seed: 1 } : list[at];
       for (const [key, v] of Object.entries(a.set || {})) {
         if (['amount', 'a', 'b'].includes(key)) n[key] = clamp(Number(v) || 0, 0, 100);
         else if (key === 'seed') n.seed = clamp(Math.round(Number(v) || 1), 1, 9999);
+        else if (f && (f.knobs || []).some(x => x.id === key)) n.set = { ...n.set, [key]: v };
         else if (key === 'off') n.off = !!v;
         else if (key === 'drive' || key === 'colour') n[key] = String(v);
       }

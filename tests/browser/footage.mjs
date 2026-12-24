@@ -38,6 +38,14 @@ try {
   assert.deepEqual(read.jump, read.there[12], 'so does a jump');
   assert.ok(new Set(read.there.map(x => x.sum)).size > 30, 'they differ from one another');
 
+  // two pictures asked for at once by the same one: neither is forgotten
+  const both = await p.evaluate(() => {
+    const film = window.S88Footage.film('f-clock');
+    const all = Promise.all([4.6, 2.2, 4.9, 2.6].map(t => film.exact(t, 1, 'one').then(x => x.i)));
+    return Promise.race([all, new Promise(ok => setTimeout(() => ok('forgotten'), 5000))]);
+  });
+  assert.deepEqual(both, [110, 52, 117, 62]);
+
   // every clip opens, and shows a picture
   const all = await p.evaluate(async () => {
     const F = window.S88Footage, bad = [];

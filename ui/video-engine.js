@@ -437,6 +437,7 @@ function normalizeProject(raw) {
         rev: !!t.rev,
         amount: clamp(Number(t.amount ?? 1), 0, 1),
         seed: Math.max(1, Math.round(Number(t.seed) || 1)),
+        ...(t.set && typeof t.set === 'object' ? { set: { ...t.set } } : {}),
       },
       layers,
       objects,
@@ -1736,8 +1737,9 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
       cards.push({ type: f.type, k, a: (f.a ?? 50) / 100, b: (f.b ?? 50) / 100, seed: f.seed || 1, c0 });
       continue;
     }
+    const outside = !!GL && GL.specs('effect').some(x => x.id === f.type);
     if (!GL) continue;
-    if (!GL.ready()) {
+    if (!outside && !GL.ready()) {
       const l = GL.load();
       if (rt.missing) rt.missing.push(l);
       continue;
@@ -1748,7 +1750,15 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
     if (at === 0 && pic === rt.fx.c) draw(low.ctx, 0);
     else low.ctx.drawImage(pic, 0, 0, W, H);
     let got = null;
-    if (f.type === 'MELT') {
+    if (outside) {
+      const per = sec > 0 && own.here > 0 ? own.sec / own.here : 0.5, step = Math.floor(own.here * per * 30 + 1e-6);
+      got = GL.plug({ kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step, most: rt.missing ? 999 : 4,
+        frame: (made, n) => {
+          const c = n === step ? low : ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
+          if (n !== step) draw(c.ctx, own.here - n / 30 / per);
+          return rt.missing && rt.missing.length > held ? null : made.frame(GL.read(c), n, k);
+        } });
+    } else if (f.type === 'MELT') {
       // from each window's beginning the picture is moved on by the film's vectors and never sent again
       const every = [1, 2, 4, 8][clamp(Math.floor((f.b ?? 50) / 25), 0, 3)], into = ((own.here % every) + every) % every;
       const per = sec > 0 && own.here > 0 ? own.sec / own.here : 0.5, step = Math.floor(into * per * 30);
@@ -1873,10 +1883,31 @@ function fault(g, a, b, mode, t, amount = 1, phase = t) {
     }
   }
 }
+/** the effects and wipes of the library, once it is loaded, among those there are */
+function plugIn() {
+  const GL = root.S88VideoGlitch, film = root.S88App && root.S88App.film;
+  if (!GL) return;
+  for (const w of GL.specs('wipe')) {
+    if (w.id in CODEC) continue;
+    CODEC[w.id] = 'LIBRARY';
+    TRANS_MODES.push(TRANS_BY_ID[w.id] = { id: w.id, label: w.name, cat: 'Codec', spec: w });
+  }
+  if (film && film.plug) film.plug(GL.specs('effect'));
+}
 /** the change a codec makes. low: {a, b} the two pictures as the breaker is given them, and for a mosh key, step, of (how many),
  * first() and at(step). Without it (a still of the change) they are made from the pictures there are */
 function codecChange(g, a, b, trans, t, low) {
   const GL = root.S88VideoGlitch, kind = CODEC[trans.mode], amount = trans.amount ?? 1, seed = trans.seed || 1;
+  if (kind === 'LIBRARY' && GL && t > 0 && t < 1) {
+    const of = low ? low.of : 12, step = low ? low.step : Math.round(t * of), whole = src => { const c = ground(lowCanvas('still')); c.ctx.drawImage(src, 0, 0, W, H); return c; };
+    const got = GL.plug({ kind: 'wipe', id: trans.mode, settings: trans.set, seed, key: low ? low.key : 'still', step, most: rt.missing || !low ? 999 : 4,
+      frame: (made, n) => {
+        const x = low ? low.from(n) : whole(a), first = x && GL.read(x), y = low ? low.at(n) : whole(b);
+        return first && y ? made.frame(first, GL.read(y), n / of, amount) : null;
+      } });
+    g.drawImage(got || a, 0, 0, W, H);
+    return;
+  }
   if (t <= 0 || t >= 1 || !GL || !GL.ready()) {
     if (GL && !GL.ready()) {
       const l = GL.load();
@@ -2114,9 +2145,11 @@ function drawScenes(proj, opts, state, audio, nowMs) {
     const len = Math.max(1, sc.bars || 4), all = clock.secs(clock.start + state.transBars) - clock.secs(clock.start);
     const into = clock.secs(clock.start + state.transProg * state.transBars) - clock.secs(clock.start);
     const onto = (name, draw) => { const c = ground(lowCanvas(name)), n = rt.missing ? rt.missing.length : 0; draw(c.ctx); return rt.missing && rt.missing.length > n ? null : c; };
+    const wasSecs = Math.max(0.01, clock.secs(clock.start) - clock.secs(wasClock.start));
     // (a mosh goes by thirtieths of a second, whatever the page's own rate)
     const step = Math.floor(into * 30 + 1e-6), of = Math.max(1, Math.floor(all * 30));
     low = { a: () => onto('a', sceneA) || lowCanvas('a'), b: () => onto('b', sceneB) || lowCanvas('b'), step, of, key: 'change:' + sc.id + ':' + clock.start + ':' + JSON.stringify(state.trans),
+      from: k => onto('a', g => sceneA(g, Math.max(0, Math.min(0.99999, state.prevFrac + (k - step) / 30 / wasSecs)))),
       first: () => onto('a', g => sceneA(g, 1)), at: k => onto('past', g => sceneB(g, Math.min(1, k / of) * state.transBars / len)) };
   }
   compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg, low);
@@ -2515,7 +2548,7 @@ root.S88VideoEngine = {
   renderFrame,
   still,
   change,
-  sceneReady, exactFrame, clipTime, timeOf, evalObject, LOOPS, CODEC,
+  sceneReady, exactFrame, plugIn, clipTime, timeOf, evalObject, LOOPS, CODEC,
   /** (how large the stage is drawn now, in pixels across; the tests) */
   size: () => Math.round(W * SIZES[pace.at]),
   hitTestObject,
