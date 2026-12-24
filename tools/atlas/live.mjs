@@ -73,6 +73,8 @@ const FORWARDING_HEADERS = [
  * Single authorization table asked by can(who, verb, id) at every write and socket upgrade.
  * 'own' permits the action only when the target message/note belongs to `who`.
  */
+/** the most lines of a change that are sent for its summary */
+const CHANGED_LINES = 12;
 export const PERMISSIONS = Object.freeze({
   owner: Object.freeze({
     read: true,
@@ -2339,7 +2341,17 @@ export function createLive(opts) {
           ensureWorker(workerId, 'agent', branch, '');
         }
 
+        // (A copy of the repository that has just been made has files of this minute that nobody has written. When it is first seen, and another branch
+        // has all that is committed in it too, only what is not committed is its own)
+        let written = null;
+        if (!prev && !isMain) {
+          try {
+            const also = (await execGit(['for-each-ref', '--count=2', '--contains', 'HEAD', '--format=%(refname)', 'refs/heads'], wt.path)).trim().split('\n');
+            if (also.length > 1) written = new Set((await execGit(['diff', '--name-only', 'HEAD'], wt.path)).split('\n'));
+          } catch { /* then all of it is news */ }
+        }
         for (const [rel, entry] of fileEntries) {
+          if (written && !written.has(rel)) continue;
           const prevEntry = prev && prev.files.get(rel);
           const changedNow = !prevEntry
             || prevEntry.mtimeMs !== entry.mtimeMs
@@ -2379,7 +2391,7 @@ export function createLive(opts) {
           }, { fromWorktree: true, skipRate: true });
         }
 
-        worktreeCache.set(wt.path, { branch, workerId, isMain, numstatKey: numOut, files: fileEntries });
+        worktreeCache.set(wt.path, { baseRef, branch, workerId, isMain, numstatKey: numOut, files: fileEntries });
       }
 
       for (const oldPath of [...worktreeCache.keys()]) {
@@ -2400,6 +2412,30 @@ export function createLive(opts) {
     } finally {
       worktreePolling = false;
     }
+  }
+
+  /** What a worker has changed in one file: the first lines of it, and what they are in, as git says it. The news never has the words of a file.
+   * This is asked for by the owner, for one file that is known to have changed
+   * @param {string} who @param {string} id */
+  async function changed(who, id) {
+    const rel = id.startsWith('f:') ? id.slice(2) : '';
+    const at = [...worktreeCache].find(([, q]) => q.workerId === who && q.files.has(rel));
+    if (!at) return null;
+    const [dir, info] = at, file = info.files.get(rel);
+    let diff;
+    try { diff = await execGit(['diff', '-U0', '--no-color', '--no-ext-diff', info.baseRef, '--', ':(literal)' + rel], dir); } catch { return null; }
+    /** @type {Array<[string, number, string]>} */ const lines = [];
+    const where = new Set();
+    let was = 0, is = 0, all = 0, begun = false;
+    for (const l of diff.split('\n')) {
+      const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/.exec(l);
+      if (h) { begun = true; was = +h[1]; is = +h[2]; if (h[3].trim()) where.add(h[3].trim().slice(0, 80)); continue; }
+      if (!begun || l[0] !== '+' && l[0] !== '-') continue;
+      const n = l[0] === '+' ? is++ : was++;
+      if (!l.slice(1).trim()) continue;
+      if (++all <= CHANGED_LINES) lines.push([l[0], n, l.slice(1, 201)]);
+    }
+    return { id, who, branch: info.branch, added: file.added, deleted: file.deleted, lines, more: Math.max(0, all - lines.length), where: [...where].slice(0, 6) };
   }
 
   function worktrees() {
@@ -2720,6 +2756,7 @@ export function createLive(opts) {
       || pathname.startsWith('/atlas/people/')
       || pathname === '/atlas/news'
       || pathname === '/atlas/missed'
+      || pathname === '/atlas/changed'
       || pathname === '/atlas/proposals'
       || pathname === '/atlas/reviews'
       || pathname === '/atlas/worktrees') {
@@ -2815,6 +2852,11 @@ export function createLive(opts) {
         const on = url.searchParams.get('on') || url.searchParams.get('id') || undefined;
         const inc = url.searchParams.get('deleted') === '1';
         return replyJson(req, res, 200, notes(on, { includeDeleted: inc }), corsHeaders);
+      }
+      if (pathname === '/atlas/changed') {
+        if (actor.role !== 'owner') return replyJson(req, res, 403, { error: 'Only the owner sees what is not committed' }, corsHeaders);
+        const got = await changed(url.searchParams.get('who') || '', url.searchParams.get('id') || '');
+        return got ? replyJson(req, res, 200, got, corsHeaders) : replyJson(req, res, 404, { error: 'No such change now' }, corsHeaders);
       }
       if (pathname === '/atlas/missed') {
         const rawAfter = url.searchParams.get('after') ?? req.headers['last-event-id'] ?? '0';
@@ -3194,6 +3236,7 @@ export function createLive(opts) {
     onNodeRemoved,
     pollWorktrees,
     worktrees,
+    changed,
     broadcast,
     attachSse,
     handleUpgrade,

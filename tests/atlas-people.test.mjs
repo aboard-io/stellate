@@ -39,6 +39,24 @@ const rolled = People.bundle({ ...state, notes }, {
 assert.equal(rolled.find(m => m.kind === 'note').n, 99);
 assert(rolled.every(m => m.id === 'project' && m.words));
 
+// What a sign says when it is pointed at: who, the newest first, each place with how much is new in it.
+const told = People.summary({ kind: 'changed', n: 3, items: [
+  { id: 'f:a.js', who: 'ada', at: at - 120000, what: '+4 -1 (topic)', from: 2, to: 5 },
+  { id: 'f:b.js', who: 'eve', at: at - 60000, what: 'Fix inputs' },
+  { id: 'f:c.js', who: 'ada', at: at - 180000, what: '+10 -20 (topic)', from: 7, to: 7 }
+] }, id => id === 'ada' ? 'Ada' : 'Eve', id => id.slice(2), at);
+assert.equal(told.title, '3 changes');
+assert.equal(told.total, '+14 \u221221 lines');
+assert.deepEqual(told.groups.map(g => [g.who, g.when, g.places.map(p => p.name)]),
+  [['Eve', '1 minute ago', ['b.js']], ['Ada', '2 minutes ago', ['a.js', 'c.js']]]);
+assert.equal(told.groups[0].places[0].words, 'Fix inputs');
+assert.equal(told.groups[1].places[0].lines, 'lines 3 to 6');
+const said = People.summary({ kind: 'note', n: 1, items: [{ on, by: 'ada', text: 'Why?' }] },
+  () => 'Ada', () => 'sample.js', at);
+assert.deepEqual([said.title, said.total, said.groups[0].places[0].words], ['1 note', '', 'Why?']);
+// Every item that is behind a sign is in it, however the signs were put together
+assert.equal(rolled.find(m => m.kind === 'note').items.length, 99);
+
 // The face is inset from the layout cell. Its name wraps below a pinned header.
 const measure = t => t.length * .6;
 const win = { w: 390, h: 844 };
@@ -115,6 +133,7 @@ class Element extends EventTarget {
     return this.children.flatMap(c => [c, ...c.querySelectorAll(tag)].filter(n => n.tag === tag));
   }
   focus() { document.activeElement = this; }
+  addEventListener() {}
   click() { this.focus(); return this.onclick(); }
 }
 async function panelTest() {
@@ -123,6 +142,17 @@ async function panelTest() {
   document.createElement = tag => new Element(tag);
   globalThis.window = new EventTarget();
   window.setTimeout = window.setInterval = () => 0;
+  // (the box one writes in is the rich one of TLO: here it is as plain as can be)
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.S88AtlasRich = {
+    reader: async () => {},
+    create({ oninput, onsend }) {
+      const el = new Element('textarea');
+      el.oninput = oninput;
+      return { el, onsend, focus: () => el.focus(), ready() {}, name: t => el.setAttribute('aria-label', t), insert: t => { el.value += t; },
+        get value() { return el.value || ''; }, set value(t) { el.value = t; } };
+    }
+  };
   const widths = [];
   document.addEventListener('atlas-panel', e => widths.push(e.detail.width));
   const news = Array.from({ length: 13 }, (_, i) => ({
@@ -141,7 +171,7 @@ async function panelTest() {
   };
   const map = {
     model: { isLocked: () => false, set: { type: 1, ground: 'paper' }, say() {} },
-    scene: { of: () => null }, wake() {},
+    scene: { of: () => null }, wake() {}, el: new Element('div'),
     space: {
       source: { root: 'system~tall' },
       peek: id => id === 'system~tall' ? { c: { names: ['Test map'] } } : null

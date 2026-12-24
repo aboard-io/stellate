@@ -1753,6 +1753,13 @@ await runPart('7-git-worktrees-3-and-12', async () => {
     const dump = JSON.stringify({ ppl: live.people(), newsItems, wts }) + fs.readFileSync(live.dbPath).toString('latin1');
     ok(!dump.includes(canary), 'worktree watcher NEVER reads or sends file contents');
 
+    // What a sign on the map tells: the lines of one change, asked for by name, and of nothing that has not changed
+    const told = await live.changed('wt:feat/beta', 'f:src/filter.js');
+    ok(told && told.added === 5 && told.lines.length >= 1 && told.lines.every(l => l[0] === '+'), 'the lines of a change');
+    ok(await live.changed('wt:feat/beta', 'f:src/engine.js') === null, 'a file that has not changed has none');
+    ok(await live.changed('wt:nobody', 'f:src/filter.js') === null
+      && await live.changed('wt:feat/beta', 'f:../../etc/passwd') === null, 'nor has a worker or a path that is not known');
+
     live.recordDoing('owner', { who: 'Audio Engineer', id: 'f:src/engine.js', verb: 'edit', what: 'tuning', branch: 'feat/alpha' });
     await live.pollWorktrees();
     ok(live.people().find(p => p.id === 'wt:feat/alpha')?.name === 'Audio Engineer', 'better name preserved');

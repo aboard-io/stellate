@@ -678,6 +678,15 @@ function create(urlOrOpts, more) {
     return getLiveJson(url, signal);
   }
 
+  /** what someone has changed in a file and not yet given in: its first lines, and what they are in. null: it cannot be known, or not by this person
+   * @param {string} who @param {string} id @returns {Promise<any>} */
+  async function changed(who, id) {
+    try {
+      if ((await resolveMode()) === 'static') return null;
+      return await getLiveJson(`${base}/changed?who=${encodeURIComponent(who)}&id=${encodeURIComponent(id)}`);
+    } catch { return null; }
+  }
+
   /**
    * Phone-first catch-up after sleeping/disconnecting: returns at most 50 missed items after `afterSeq`
    * plus the count of remaining skipped items (`more`) and the latest `seq`.
@@ -1077,7 +1086,7 @@ function create(urlOrOpts, more) {
 
   const source = {
     root: rootId, chunk, content, search, path: pathOf, watch, picture, links, scope,
-    people, notes, news, missed, rooms, ensureRoom, messages, sendMessage,
+    people, notes, news, changed, missed, rooms, ensureRoom, messages, sendMessage,
     editMessage, deleteMessage, unread, markSeen, sendDoing, sendPresence,
     sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson,
     watchLive, connectLive, liveMode: () => resolveMode(),

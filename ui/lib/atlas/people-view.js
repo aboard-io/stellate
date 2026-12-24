@@ -11,7 +11,7 @@
 /** @typedef {{id:string, quote?:string, block?:number, offset?:number, locked?:string}} Place */
 /** @typedef {{id:string, by:string, text:string, refs?:string[], created_at:string}} Message */
 /** @typedef {'note'|'person'|'doing'|'changed'} Kind */
-/** @typedef {{id:string, kind:Kind, n:number, color:string, words:string}} Mark */
+/** @typedef {{id:string, kind:Kind, n:number, color:string, words:string, items:any[]}} Mark */
 /** @typedef {{shown?:{id:string}[], ancestor?:(id:string)=>string|undefined,
  *   quiet?:boolean, ground?:string, now?:number, type?:number}} View */
 /** @typedef {{notes:Note[], people:Person[], presence:Presence[],
@@ -173,8 +173,8 @@ function bundle(state, view = {}, nameOf = id => id) {
   const groups = new Map();
   const colors = new Map();
   const present = new Set();
-  /** @param {Kind} kind @param {string} target @param {string} who @param {string} words */
-  function add(kind, target, who, words) {
+  /** @param {Kind} kind @param {string} target @param {string} who @param {string} words @param {any} [item] */
+  function add(kind, target, who, words, item) {
     if (!target) return;
     const id = !visible || visible.has(target) ? target : view.ancestor?.(target);
     if (!id || visible && !visible.has(id)) return;
@@ -188,6 +188,7 @@ function bundle(state, view = {}, nameOf = id => id) {
     const old = groups.get(key);
     if (old) {
       old.n++;
+      if (item) old.items.push(item);
       old.words = old.words.replace(/ and \d+ more$/, '') + ' and ' + (old.n - 1) + ' more';
       return;
     }
@@ -195,7 +196,7 @@ function bundle(state, view = {}, nameOf = id => id) {
     if (!colors.has(i)) {
       colors.set(i, palette?.color(i, ground) || (ground === 'black' ? '#fff' : '#111'));
     }
-    const mark = { id, kind, n: 1, color: colors.get(i), words };
+    const mark = { id, kind, n: 1, color: colors.get(i), words, items: item ? [item] : [] };
     groups.set(key, mark);
   }
   // (a map has room for the newest: the list has the rest)
@@ -203,7 +204,7 @@ function bundle(state, view = {}, nameOf = id => id) {
   for (const d of latest) {
     if (!active(d, now)) continue;
     const kind = d.verb === 'edit' ? 'doing' : 'person';
-    add(kind, d.id, d.who, report(d, name(d.who), nameOf(d.id), now));
+    add(kind, d.id, d.who, report(d, name(d.who), nameOf(d.id), now), d);
   }
   if (!quiet) for (const p of state.presence) {
     if (p.who === state.me) continue;
@@ -212,11 +213,11 @@ function bundle(state, view = {}, nameOf = id => id) {
   }
   for (const [n] of threads(state.notes)) {
     if (n.resolved_at) continue;
-    add('note', n.on, n.by, 'Open note by ' + name(n.by) + ' on ' + nameOf(n.on));
+    add('note', n.on, n.by, 'Open note by ' + name(n.by) + ' on ' + nameOf(n.on), n);
   }
   for (const d of latest) {
     if (!active(d, now) && ['edit', 'done'].includes(d.verb) && now - d.at < 86400000) {
-      add('changed', d.id, d.who, report(d, name(d.who), nameOf(d.id), now));
+      add('changed', d.id, d.who, report(d, name(d.who), nameOf(d.id), now), d);
     }
   }
   const all = Array.from(groups.values());
@@ -231,10 +232,28 @@ function bundle(state, view = {}, nameOf = id => id) {
     const n = rest.reduce((sum, m) => sum + m.n, 0);
     const noun = { doing: 'edits', person: 'people',
       note: 'open notes', changed: 'changes' }[kind];
-    out.push({ ...rest[0], id: root || 'system', n,
+    out.push({ ...rest[0], id: root || 'system', n, items: rest.flatMap(m => m.items),
       words: n + ' more ' + noun + ' across the map' });
   }
   return out;
+}
+
+/** What a sign on the map says, in short: by who did it, the newest first, and each place once with how much of it is new
+ * @param {any} mark @param {(id: string) => string} who @param {(id: string) => string} nameOf @param {number} now */
+function summary(mark, who, nameOf, now) {
+  const items = mark.items || [], notes = mark.kind === 'note', by = new Map();
+  let added = 0, gone = 0;
+  for (const d of items.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => (b.at || 0) - (a.at || 0))) {
+    const whom = notes ? d.by : d.who, n = /^\+(\d+)\s+[-\u2212](\d+)/.exec(d.what || ''), id = notes ? d.on : d.id;
+    if (!by.has(whom)) by.set(whom, []);
+    if (n) { added += +n[1]; gone += +n[2]; }
+    by.get(whom).push({ id, who: whom, name: nameOf(id), count: n ? `+${n[1]} \u2212${n[2]}` : '', words: notes ? d.text : n ? '' : d.what || '',
+      when: d.at ? ago(now - d.at) : '', lines: d.from == null ? '' : d.to > d.from ? `lines ${d.from + 1} to ${d.to + 1}` : `line ${d.from + 1}` });
+  }
+  const one = { note: 'note', doing: 'edit now', changed: 'change', person: 'person here' }[/** @type {string} */ (mark.kind)] || 'thing';
+  const many = { note: 'notes', doing: 'edits now', changed: 'changes', person: 'people here' }[/** @type {string} */ (mark.kind)] || 'things';
+  return { title: `${mark.n} ${mark.n === 1 ? one : many}`, total: added + gone ? `+${added} \u2212${gone} lines` : '',
+    groups: [...by].map(([id, l]) => ({ who: who(id), when: l[0].when, places: l })) };
 }
 
 /** @template {keyof HTMLElementTagNameMap} T
@@ -954,7 +973,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     return bundle(state, view, nameOf);
   }
   panel.addEventListener('atlas-place', publish);
-  return { button, panel, marks, open, close };
+  return { button, panel, marks, open, close, summary: (/** @type {any} */ m) => summary(m, who, nameOf, Date.now()) };
 }
 
 // Adapter for atlas-page. Keep coordinates in the map. The sheet receives stable ids only.
@@ -997,6 +1016,8 @@ function mount(map, source, where) {
   const { button, panel } = view;
   document.body.append(panel);
   let layout = '';
+  /** the signs as they were drawn, and where @type {any[]} */
+  let flags = [];
   /** @type {Mark[]} */
   let company = [];
   function invalidate() {
@@ -1053,11 +1074,110 @@ function mount(map, source, where) {
         button.setAttribute('aria-description', words);
       }
     }
+    flags = [];
     if (!company.length) return [];
-    return palette.build(shown, size, {
+    const drawn = palette.build(shown, size, {
       list, measure: map.draw.measure, ground: settings.ground, u: settings.type, company
-    }).ops;
+    });
+    flags = drawn.marks;
+    return drawn.ops;
   }
+  // ---- a sign says what it stands for when a pointer is over it, or when it is tapped. The card can be gone into with the pointer, and Escape puts it away
+  const card = el('div', '', 'people-panel pp-card');
+  card.setAttribute('role', 'tooltip');
+  card.id = 'atlas-said';
+  card.hidden = true;
+  document.body.append(card);
+  let told = '', soon = 0, later = 0;
+  /** @param {number} x @param {number} y the place in the map */
+  function flagAt(x, y) {
+    const f = flags.find(q => q.boxes.some((/** @type {any} */ b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4));
+    const kind = f && (f.kind === 'worker' ? 'doing' : f.kind), mark = f && company.find(m => m.id === f.id && m.kind === kind);
+    return mark ? { mark, box: f.boxes[0] } : null;
+  }
+  function hideCard() { clearTimeout(soon); clearTimeout(later); told = ''; card.hidden = true; }
+  /** @param {any} mark @param {any} box */
+  function showCard(mark, box) {
+    clearTimeout(later);
+    const name = mark.kind + ' ' + mark.id;
+    if (told === name && !card.hidden) return;
+    told = name;
+    const q = view.summary(mark), MOST = 6;
+    let left = MOST, rest = 0;
+    const head = el('strong', q.title);
+    card.replaceChildren(head);
+    if (q.total) head.append(' ', fact(q.total));
+    for (const g of q.groups) {
+      if (left <= 0) { rest += g.places.length; continue; }
+      card.append(el('p', [g.who, g.when].filter(Boolean).join(', '), 'pp-by'));
+      const l = el('ul');
+      for (const p of g.places.slice(0, left)) {
+        const row = el('li'), go = action(p.name, () => { hideCard(); map.go(p.id); });
+        go.append(fact(p.count || p.lines));
+        row.append(go);
+        if (p.words) row.append(el('div', p.words, 'pp-words'));
+        l.append(row);
+      }
+      rest += Math.max(0, g.places.length - left);
+      left -= g.places.length;
+      card.append(l);
+    }
+    if (rest) card.append(fact(`${rest} more. They are all under People.`));
+    const first = q.groups[0] && q.groups[0].places[0];
+    // (one change is shown itself: the first lines of it)
+    if (mark.items.length === 1 && first && mark.kind !== 'note' && source.changed) {
+      source.changed(first.who, first.id).then((/** @type {any} */ c) => {
+        if (!c || told !== name) return;
+        if (c.where.length) card.append(el('p', 'In ' + c.where.join(' \u00b7 '), 'pp-by'));
+        const pre = el('div', '', 'pp-diff');
+        for (const [sign, n, text] of c.lines) {
+          const line = el('div', '', sign === '+' ? 'pp-new' : 'pp-old');
+          line.append(el('b', sign === '+' ? '+' : '\u2212'), el('span', text.trim()));
+          line.title = `Line ${n}, ${sign === '+' ? 'new' : 'taken out'}`;
+          pre.append(line);
+        }
+        card.append(pre);
+        if (c.more) card.append(fact(`${c.more} more lines`));
+        place(box);
+      });
+    }
+    card.hidden = false;
+    place(box);
+  }
+  /** beside its sign, and always in the window @param {any} box */
+  function place(box) {
+    const r = map.el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, x = r.left + box.x + box.w - w, under = r.top + box.y + box.h + 6;
+    card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
+    card.style.top = (under + h <= innerHeight - 8 ? under : Math.max(8, r.top + box.y - h - 6)) + 'px';
+  }
+  const put = () => { clearTimeout(soon); clearTimeout(later); later = +setTimeout(hideCard, 250); };
+  map.el.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType === 'touch' || e.buttons || map.model.isLocked()) return;
+    const r = map.el.getBoundingClientRect(), hit = flagAt(e.clientX - r.left, e.clientY - r.top);
+    map.el.style.cursor = hit ? 'help' : '';
+    if (!hit) { if (told) put(); else clearTimeout(soon); return; }
+    clearTimeout(soon);
+    soon = +setTimeout(() => showCard(hit.mark, hit.box), told ? 0 : 120);
+  });
+  map.el.addEventListener('pointerleave', () => { if (told) put(); else clearTimeout(soon); });
+  card.addEventListener('pointerenter', () => clearTimeout(later));
+  card.addEventListener('pointerleave', put);
+  // (a tap on a sign is for the sign, and not for the box it is on)
+  let press = /** @type {any} */ (null);
+  map.el.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
+    const r = map.el.getBoundingClientRect();
+    press = map.model.isLocked() ? null : flagAt(e.clientX - r.left, e.clientY - r.top);
+    if (!press) hideCard();
+    else press.at = [e.clientX, e.clientY];
+  }, true);
+  map.el.addEventListener('pointerup', (/** @type {PointerEvent} */ e) => {
+    const q = press;
+    press = null;
+    if (q && Math.hypot(e.clientX - q.at[0], e.clientY - q.at[1]) < 6) { map.stay?.(); showCard(q.mark, q.box); }
+  }, true);
+  map.el.addEventListener('wheel', hideCard, { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && told) { hideCard(); e.stopPropagation(); e.preventDefault(); } }, true);
+
   let key = '';
   function update() {
     const { type, ground } = map.model.set;
@@ -1065,7 +1185,7 @@ function mount(map, source, where) {
     const next = JSON.stringify([type, ground, id, locked]);
     if (key === next) return;
     key = next;
-    for (const node of [panel, button]) {
+    for (const node of [panel, button, card]) {
       node.style.setProperty('--atlas-u', type);
       node.dataset.ground = ground;
     }
@@ -1077,7 +1197,7 @@ function mount(map, source, where) {
   return { ...view, update, over };
 }
 
-const api = { create, mount, bundle, exportNotes };
+const api = { create, mount, bundle, summary, exportNotes };
 if (typeof module !== 'undefined' && module.exports) Object.assign(module, { exports: api });
 host.S88AtlasPeople = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
