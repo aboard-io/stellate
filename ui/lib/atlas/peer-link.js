@@ -232,7 +232,8 @@ function create(opts) {
   const outbox = new Map();
   let pushing = '';
   let asking = false;
-  /** @type {any} */ let passing = null;
+  /** What the signature of the change now given to the machine was found good for. */
+  let passing = '';
   /** @type {Map<string, any>} */ const imported = new Map();
   /** @type {Promise<any>} */ let inbox = Promise.resolve();
   let waiting = 0;
@@ -298,7 +299,8 @@ function create(opts) {
       // (Web Crypto answers later and the machine asks now: a change of ours is signed as it goes out, and
       // one of theirs is checked before the machine sees it)
       sign: () => '',
-      verify: (/** @type {any} */ op) => op === passing,
+      // (the machine asks of its own copy, cut to what is signed: so what was checked is compared, not which)
+      verify: (/** @type {any} */ op) => passing !== '' && P.canonicalOpBody(op) === passing,
       can,
       snapshot: found && found.snapshot,
     });
@@ -768,9 +770,9 @@ function create(opts) {
         return;
       }
       kept.set(op.id, kept.get(op.id) || type === 'server.msg');
-      passing = op;
+      passing = P.canonicalOpBody(op);
       run({ type, from, payload: { kind: 'op', op } });
-      passing = null;
+      passing = '';
       if (line && !had) {
         later('kept', 500, askKept);
         // (the machine sends so many at a time: having got these, say so, and the rest come)
