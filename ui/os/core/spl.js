@@ -1259,6 +1259,21 @@
     }
     return out;
   }
+  /** the names a body's loops give their values: FOR f IN [parallel, relative] can call f @param {any[]} body @param {Set<string>} out */
+  function loopNames(body, out = new Set()) {
+    for (const s of body) {
+      if (!s) continue;
+      if (s.k === 'if') {
+        loopNames(s.yes, out);
+        loopNames(s.no, out);
+      }
+      if (s.k !== 'repeat' && s.k !== 'for' && s.k !== 'while') continue;
+      if (s.v) out.add(s.v);
+      if (s.as) out.add(s.as);
+      loopNames(s.body, out);
+    }
+    return out;
+  }
   /** build final argument array for a callable given positional + optional keyword args */
   function resolveCallArgs(/** @type {number} */ L, /** @type {string} */ label, /** @type {string[]} */ ps, /** @type {number} */ minArity, /** @type {any[]} */ pos, /** @type {[string, any][] | null | undefined} */ kw) {
     if (pos.length > ps.length) throw spErr(L, label.toUpperCase() + ' TAKES ' + ps.length + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
@@ -1534,6 +1549,7 @@
     const names = new Set(o.ps), temps = /** @type {string[]} */ ([]), K = /** @type {any[]} */ ([]); let uid = 0;
     const localNames = collectLocals(body);
     for (const p of o.ps) localNames.add(p);
+    const loops = loopNames(body);
     const fnName = o.fnName || (o.top ? '<top>' : '<fn>');
     const fileLabel = o.file || o.lib || null;
     const envK = o.env ? K.push(o.env) - 1 : -1;
@@ -1631,6 +1647,13 @@
           if (localNames.has(e.f)) {
             const lv = V(e.f);
             return '(' + lv + ' !== U ? dc(R, ' + L + ', ' + lv + ', [' + a.join(', ') + '], ' + kwStr + ') : ' + awaitStr + 'callDef(R, ' + L + ', ' + fq + ', [' + a.join(', ') + '], ' + kwStr + '))';
+          }
+          // (a loop's name is called when it holds a function: for note in notes, with a function note beside it, is common)
+          if (loops.has(e.f)) {
+            const lv = V(e.f), args = '[' + a.join(', ') + '], ' + kwStr;
+            const isF = '(typeof ' + lv + ' === "function" || (typeof ' + lv + ' === "string" && R.N[' + lv + '] !== U))';
+            const other = awaitStr + 'callDef(R, ' + L + ', ' + fq + ', ' + args + ')';
+            return '(' + isF + ' ? dc(R, ' + L + ', ' + lv + ', ' + args + ') : ' + other + ')';
           }
           if (o.ns && hasOwn.call(o.ns, e.f)) {
             return 'dc(R, ' + L + ', ' + lit(o.ns[e.f]) + ', [' + a.join(', ') + '], ' + kwStr + ')';
@@ -2580,6 +2603,8 @@
     const hint = nearby(key, allowed);
     return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key + (allowed.length ? '. Use ' + allowed.join(', ') : '');
   };
-  window.S88Spl = { commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  /** a function's value called, by a function the host adds @param {any} R @param {number} line @param {any} f @param {any[]} args */
+  const callValue = (R, line, f, args) => H.dc(R, line, f, args, null);
+  window.S88Spl = { callValue, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
   if (window.S88SongSpl) window.S88SongSpl.reserved = [...(window.S88Spl.KEYWORDS || []), ...(window.S88Spl.FUNCS || [])]; // (a script it writes names nothing after them)
 })();

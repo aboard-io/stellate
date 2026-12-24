@@ -922,6 +922,7 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  callValue(R: any, line: number, f: any, args: any[]): any;
   literalText(v:any,ind?:number):string;
   lossScript(d:{title:string;about:string;panel:any[]}):string;
   transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;

@@ -1,0 +1,41 @@
+# The language's own corners, said in the language. Its reader and its two ways of running are tested in JavaScript
+# (tests/spl*.test.mjs).
+
+def twice(x)
+  return x * 2
+end
+
+def half(x)
+  return x / 2
+end
+
+test "a function kept in a loop's variable can be called"
+  let out = []
+  for turn in [twice, half]
+    push(out, turn(8))
+  end
+  expect out is [16, 4]
+end
+
+test "a loop's variable that holds no function hides no function of that name"
+  let out = []
+  for half in [1, 2]
+    push(out, twice(half))
+  end
+  expect out is [2, 4]
+end
+
+test "changing one list leaves its copy alone" for items in any_list(any_int(-9, 9))
+  let copy = copy(items)
+  push(copy, 1)
+  expect len(items) is len(copy) - 1
+end
+
+test "sorting is settled, and keeps every item" for items in any_list(any_int(-9, 9))
+  let once = sort(items)
+  expect sort(once) is once
+  expect len(once) is len(items)
+  for i in range(1, len(once))
+    expect once[i - 1] <= once[i]
+  end
+end
