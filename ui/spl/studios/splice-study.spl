@@ -24,15 +24,19 @@ for at in [16000, 32000, 48000] as i
 end
 
 # ---- the order changed (3 1 4 2), laid out with air between, and the third piece turned round
-for k in [2, 0, 3, 1] as place
-  clip.move k=k at=place * 8
+# (clips are numbered in the order they play, so each move numbers them again: all four go past the end first)
+for k in [2, 0, 1, 0] as place
+  clip.move k=k at=32 + place * 8
 end
-audio.clip k=3
+for k in [0, 1, 2, 3]
+  clip.move k=k at=k * 8
+end
+audio.clip k=2
 audio.edit op="REVERSE"
 
 # ---- the splices, in the new order, each 60 ms across
 audio.angle value=60
-for k in [2, 0, 3]
+for k in [0, 1, 2]
   audio.clip k=k
   audio.join
 end
