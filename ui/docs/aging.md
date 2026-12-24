@@ -163,7 +163,7 @@ clean()
 for t in [2, 5]
   track.select t=t
   lane("AGE", ramp(64, 0, oldest.value))
-  lane.shape j=0 value=1
+  lane.shape j=0 value="GLIDE"
 end
 insert.add t=2 type="TAPE"
 insert.param t=2 slot=0 k=1 value=35
