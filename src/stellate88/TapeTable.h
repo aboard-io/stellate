@@ -134,7 +134,7 @@ struct TapeStatus {
     float done = 0, input = 0, peak = 0, left = 1, later = 0; // left: the oxide left of all there was
     float heads[tapeHeads] = {}, turns[tapeThings] = {}, swings[tapeThings] = {}, taking[tapeThings] = {};
     float moves[tapeThings][4] = {}; // a marble: x, y, how far it has rolled, how fast; another mover: the tape on, taken up, its phase, its stroke
-    float rubbing[tapeRubs] = {}, rubs[tapeRubs] = {}; int rubN = 0; // tape against tape: what comes off, and how far they are held
+    float rubbing[tapeRubs] = {}, rubs[tapeRubs] = {}; int rubN = 0; float sways[tapeHung] = {}; int hungN = 0; // tape against tape: what comes off, and how far they are held
     float knocks[tapeKnocks][3] = {}; // places where the tape swings: at, on, taken up
     float melt[tapeThings] = {};
     float works[tapeHeads][4] = {}; // a head's caked oxide on each side (microns), how far off the tape it is thrown, its oscillator
@@ -222,7 +222,7 @@ private:
     static constexpr int every = 16; // samples a step of the motion
     int stepAt = 0;
     float whine[3] = {}, whineTo[3] = {}; // (glass, tin, tape on tape)
-    double whineAt = 0, chafeAt = 0; int chafing = -1; float chafeHz = 1600;
+    double whineAt = 0, chafeAt = 0; int chafing = -1, airs = 0; float chafeHz = 1600;
     float whineHz = 1200;
     int glassy = -1, tinny = -1;
 

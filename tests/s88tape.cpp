@@ -128,6 +128,18 @@ int main() {
             check(left[0] < left[1] - 0.05 && left[1] < 1, "oxide against oxide wears the most, back against back a little");
             check(ghost[0] < -20 && ghost[0] > -36 && ghost[1] < ghost[0] - 10 && ghost[1] > -60, "and each leaves its ghost on the other");
         }
+        { // a loop hung from the ceiling, with and without a weight in it
+            double wow[2]; for (int e = 0; e < 2; ++e) {
+                Rig g; const float X[] = { -100, 100, 0, 60 }, Z[] = { 150, 160, 5.3f, 80 }; const int way[] = { 128, 129, 131, 130 }, n = 3 + e;
+                for (int k = 0; k < n; ++k) { g.s.things[k] = {}; g.s.things[k].kind = k == 2 ? TT_POST : k == 3 ? TT_WEIGHT : TT_PULLEY; g.s.things[k].x = X[k]; g.s.things[k].y = k == 2 ? 40.f : 0.f; g.s.things[k].z = Z[k]; g.s.things[k].press = 0.8f; }
+                const int bare[] = { 128, 129, 130 }; g.s.path.make(g.s.things, g.s.heads, e ? way : bare, n); g.s.bars = false; g.playing = false; const long m = std::lround(g.s.path.length / 19.05 * SR); g.t.act(TA_LOAD, tone(g, m, 600)); g.run(6 * long(SR));
+                check(g.s.path.hungs == n, "the free lengths are known"); const auto v = speeds(g.L, 48000, 6 * long(SR), 600); double lo = 9, hi = 0; for (double q : v) { lo = std::min(lo, q); hi = std::max(hi, q); } wow[e] = hi - lo;
+                std::printf("       hung, %s: %.0f cm, sags %.2f cm, speed %.4f to %.4f, corner %.4f\n", e ? "a weight in it" : "no weight", double(g.s.path.length), double(g.s.path.hung[0].sag), lo, hi, g.corner(4800, 6 * long(SR)));
+                check(lo > 0.9 && hi < 1.1 && hi - lo > 0.0005 && g.peak(0, 6 * long(SR)) < 0.8, "it sways, and the pitch with it, a little");
+                Rig q; q.block = 517; for (int k = 0; k < n; ++k) q.s.things[k] = g.s.things[k]; q.s.path = g.s.path; q.s.bars = false; q.playing = false; q.t.act(TA_LOAD, tone(q, m, 600)); q.run(6 * long(SR)); bool same = true; for (size_t i = 0; i < 6 * size_t(SR); ++i) same &= g.L[i] == q.L[i]; check(same, "the same in blocks of any size");
+            }
+            check(wow[1] < wow[0], "a weight steadies it");
+        }
         { // all of them at once, a play head and a loss head after it: with nothing between the two that wears, it is silent, however the tape runs
             Rig g; g.s.bars = false; g.s.floor.tilt = 2; g.s.floor.rock = 5; g.s.heads[0] = { TH_PLAY, 0.05, 0, 0 }; g.s.heads[1] = { TH_LOSS, 0.4, 1, 0 };
             square(g.s, n, { thing(TT_MARBLE, 0, 0.8f, 30, 30, 90, 40), thing(TT_MARBLE, 0, 0.5f, 50, 40, -60, 40), thing(TT_CAM, 0.12, 0.7f), thing(TT_HAMMER, 0.2, 0.7f), thing(TT_ROLLER, 0.3, 0.6f), thing(TT_ARM, 0.45, 0.5f), thing(TT_PINCH, 0.8, 0.5f) });

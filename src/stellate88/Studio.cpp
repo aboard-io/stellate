@@ -1513,7 +1513,7 @@ std::string Studio::statusJson(bool withTape) const {
         const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char b[32]; std::snprintf(b, sizeof b, "%.5g", double(v[i])); o += b; } o += ']'; };
         row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
             m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
-            m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); }
+            m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); } if (t.hungN) row("sways", t.sways, t.hungN);
             m = tapeThings; while (m > 0 && t.melt[m - 1] == 0) --m; row("melt", t.melt, m); put("flicked", t.flicked); put("rocked", t.floor); }
         o += ",\"tape\":"; const Json tp = tableTape(); o += tp.isObject() ? tp.dump() : "null";
     }

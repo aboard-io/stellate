@@ -8,11 +8,13 @@ const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O
 const Path = /** @type {any} */ (window).S88TapePath, Schema = window.S88Schema;
 const HEADS = 4, THINGS = 48, FAR = 40000, HOUR = 3600, KINDS = ['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], LOGS = /** @type {string[]} */ (Path.LOGS);
 // what stands on the table, by what it does to the tape: holds it up, wears it, moves it
-const DOES = [['HOLDS', ['POST']], ['WEARS', [...LOGS, 'MAGNET']], ['MOVES', ['MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH']]], STANDS = /** @type {string[]} */ (DOES.flatMap(d => d[1])), PLACED = ['MAGNET', 'HAMMER', 'PINCH'], TAPS = ['HAMMER', 'PINCH'];
+const DOES = [['HOLDS', ['POST', 'HOOK', 'PULLEY', 'WEIGHT']], ['WEARS', [...LOGS, 'MAGNET']], ['MOVES', ['MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH']]], STANDS = /** @type {string[]} */ (DOES.flatMap(d => d[1])), PLACED = ['MAGNET', 'HAMMER', 'PINCH'], TAPS = ['HAMMER', 'PINCH'];
 /** what each starts as, beside where it is */
 const FRESH = /** @type {Record<string, any>} */ ({
-  POST: {}, MAGNET: { strength: 70, dist: 1.2, period: 5, swing: 5 }, STONE: { press: 50, rough: 60, turn: 0, spin: 2.5 }, GLASS: { press: 60, rough: 50, turn: 0, spin: 0.5 }, HONEY: { press: 45, rough: 50, turn: 0, spin: 1 }, TIN: { press: 55, rough: 60, turn: 0, spin: 0.7 },
+  POST: {}, HOOK: { z: 90 }, PULLEY: { z: 110 }, WEIGHT: { press: 45, z: 60 }, MAGNET: { strength: 70, dist: 1.2, period: 5, swing: 5 }, STONE: { press: 50, rough: 60, turn: 0, spin: 2.5 }, GLASS: { press: 60, rough: 50, turn: 0, spin: 0.5 }, HONEY: { press: 45, rough: 50, turn: 0, spin: 1 }, TIN: { press: 55, rough: 60, turn: 0, spin: 0.7 },
   MARBLE: { press: 45, vx: 55, vy: 30 }, CAM: { press: 45, spin: 22 }, HAMMER: { press: 55, every: 8, period: 1 }, ARM: { press: 45 }, ROLLER: { press: 45 }, PINCH: { press: 40, every: 64, period: 8 } });
+/** how high each may hold the tape: a post from the floor, the rest from the ceiling */
+const HIGH = /** @type {Record<string, number[]>} */ ({ POST: [5.3, 120], HOOK: [20, 225], PULLEY: [20, 225], WEIGHT: [26, 215] });
 const fresh = (/** @type {string} */ kind) => FRESH[kind] || { press: 50, rough: 55, turn: 0, spin: 1.5 };
 /** choices a script gives by name @param {string[]} l */
 const named = l => l.map(x => ({ label: x, value: x }));
@@ -51,6 +53,10 @@ const TABLES = [
     set: { bars: 4, cut: 1.5, sends: [40, 0, 0], hiss: 12, tilt: 2, rock: 9, dish: 12 },
     heads: [{ kind: 'PLAY', at: 0.06, level: 70, pan: -40 }, { kind: 'PLAY', at: 0.42, level: 62, pan: 40 }, { kind: 'OFF', at: 0.55, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-38, -20), post(38, -20), post(38, 20), post(-38, 20), { kind: 'MARBLE', x: -14, y: -4, press: 60, vx: 74, vy: 41 }, { kind: 'MARBLE', x: 16, y: 6, press: 35, vx: -52, vy: 38 }] },
+  { id: 'CEILING', name: 'From the ceiling', about: 'The tape goes up over pulleys, hangs in a weight, sways, and comes down to a birch.',
+    set: { bars: 6, cut: 1.5, sends: [48, 0, 0], hiss: 12 },
+    heads: [{ kind: 'PLAY', at: 0.05, level: 72, pan: -30 }, { kind: 'PLAY', at: 0.3, level: 58, pan: 55 }, { kind: 'PLAY', at: 0.62, level: 46, pan: -65 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
+    things: [post(-52, 22), post(52, 22), { kind: 'PULLEY', x: 66, y: -24, z: 118, side: 1 }, { kind: 'WEIGHT', x: 14, y: -34, z: 52, side: 1, press: 45 }, { kind: 'PULLEY', x: -36, y: -38, z: 132, side: 1 }, { kind: 'BIRCH', x: -70, y: -8, side: 1, press: 45, rough: 60, spin: 1.6 }] },
   { id: 'STUMBLE', name: 'Stumble', about: 'A lumpy wheel, a sticky roller and a marble pull at one loop, and a sprung arm takes up what they let go.',
     set: { bars: 4, cut: 1.5, sends: [34, 0, 0], hiss: 12, dish: 30 },
     heads: [{ kind: 'PLAY', at: 0.07, level: 70, pan: -35 }, { kind: 'PLAY', at: 0.47, level: 60, pan: 45 }, { kind: 'OFF', at: 0.6, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
@@ -236,28 +242,35 @@ C.defs('tapeTable', [
     run: (c, a) => { act('CLEAN', a.k ?? -1); return table(c.s).heads.map((/** @type {any} */ h, /** @type {number} */ k) => ((a.k == null || a.k === k) && h.set?.dirt > 0 ? O.set(['tapeTable', 'heads', k, 'set', 'dirt'], 0) : null)).filter(Boolean); } },
 
   // ---- what stands on the table
-  { id: 'tapeTable.add', args: { kind: 'str', x: 'num?', y: 'num?', at: 'num?' }, label: (_c, a) => 'ADD ' + (a.kind || 'POST'), icon: 'plus', tip: 'Put something on the table. A post holds the tape. Logs of bark, sandpaper, stone, glass, felt, iron, tin, ice or honey, and a magnet, wear it. A marble, a lumpy wheel, a hammer, a sprung arm, a sticky roller and a pinch move it', writes: ['tapeTable'],
-    when: (c, a) => open(c) && STANDS.includes(a.kind) && table(c.s).things.length < THINGS, whyNot: 'A table has room for forty-eight things', gen: (_c, r) => ({ kind: STANDS[rnd(r, STANDS.length)], x: r() * 80 - 40, y: r() * 40 - 20 }),
+  { id: 'tapeTable.add', args: { kind: 'str', x: 'num?', y: 'num?', at: 'num?', z: 'num?' }, label: (_c, a) => 'ADD ' + (a.kind || 'POST'), icon: 'plus', tip: 'Put something on the table. A post holds the tape. A hook or a pulley holds it up from the ceiling, and a weight hangs in it. Logs of bark, sandpaper, stone, glass, felt, iron, tin, ice or honey, and a magnet, wear it. A marble, a lumpy wheel, a hammer, a sprung arm, a sticky roller and a pinch move it', writes: ['tapeTable'],
+    when: (c, a) => open(c) && STANDS.includes(a.kind) && table(c.s).things.length < THINGS && (a.kind !== 'WEIGHT' || table(c.s).things.some(Path.hangs)), whyNot: (c, a) => (a.kind === 'WEIGHT' && open(c) ? 'Hang the tape from a hook or a pulley first' : 'A table has room for forty-eight things'), gen: (_c, r) => ({ kind: STANDS[rnd(r, STANDS.length)], x: r() * 80 - 40, y: r() * 40 - 20 }),
     run: (c, a) => {
       const t = table(c.s), path = Path.solve(t), given = a.x != null && a.y != null;
       const s = a.at != null ? a.at : given ? Path.nearest(path, a.x, a.y).s : 0.5, p = Path.point(path, s);
       if (PLACED.includes(a.kind)) return [O.set(['tapeTable', 'things'], [...t.things, { kind: a.kind, at: Math.round(s * 1e8) / 1e8, ...fresh(a.kind) }])];
       if (a.kind === 'MARBLE') { const on = t.things.filter(Path.wraps), n = t.things.filter((/** @type {any} */ x) => x.kind === 'MARBLE').length, q = fresh('MARBLE'), w = 2.4 * n, mid = (/** @type {'x' | 'y'} */ k) => on.reduce((/** @type {number} */ m, /** @type {any} */ x) => m + x[k], 0) / on.length; // (each sent its own way)
         return [O.set(['tapeTable', 'things'], [...t.things, { kind: 'MARBLE', at: 0, ...q, x: r1(given ? a.x : mid('x') + 5 * n), y: r1(given ? a.y : mid('y')), vx: r1(q.vx * Math.cos(w) - q.vy * Math.sin(w)), vy: r1(q.vx * Math.sin(w) + q.vy * Math.cos(w)) }])]; }
+      if (Path.hangs({ kind: a.kind })) { // (over the tape's longest free length, or where it is asked for)
+        const runs = path.parts.filter((/** @type {any} */ q) => !q.arc && (a.kind !== 'WEIGHT' || q.hung)), long = runs.reduce((/** @type {any} */ m, /** @type {any} */ q) => (!m || q.len > m.len ? q : m), null), s1 = a.at != null || given ? s : long ? (long.from + long.len / 2) / path.length : 0.5, p1 = Path.point(path, s1), [lo, hi] = HIGH[a.kind], z = a.z ?? (a.kind === 'WEIGHT' ? p1.z - 25 : fresh(a.kind).z);
+        return [O.set(['tapeTable', 'things'], [...t.things, { kind: a.kind, side: 1, at: s1 || 1e-5, ...fresh(a.kind), x: r1(clamp(given ? a.x : p1.x, -FAR, FAR)), y: r1(clamp(given ? a.y : p1.y, -FAR, FAR)), z: r1(clamp(z, lo, hi)) }])];
+      }
       const side = LOGS.includes(a.kind) ? -1 : 1, r = Path.SIZE[a.kind]; // (a log leans in on the tape from outside, a post holds it out)
       const x = given ? a.x : p.x + p.uy * r * 0.4, y = given ? a.y : p.y - p.ux * r * 0.4;
-      return [O.set(['tapeTable', 'things'], [...t.things, { kind: a.kind, x: r1(clamp(x, -FAR, FAR)), y: r1(clamp(y, -FAR, FAR)), side, at: s || 1e-5, ...fresh(a.kind) }])];
+      return [O.set(['tapeTable', 'things'], [...t.things, { kind: a.kind, x: r1(clamp(x, -FAR, FAR)), y: r1(clamp(y, -FAR, FAR)), side, at: s || 1e-5, ...fresh(a.kind), ...(a.z != null && HIGH[a.kind] ? { z: r1(clamp(a.z, HIGH[a.kind][0], HIGH[a.kind][1])) } : {}) }])];
     } },
   { id: 'tapeTable.take', args: { k: 'int' }, label: 'TAKE AWAY', icon: 'trash', tip: 'Take this off the table', writes: ['tapeTable'],
     when: (c, a) => { const t = at(c, a); return !!t && (!Path.wraps(t) || table(c.s).things.filter(Path.wraps).length > 2); }, whyNot: 'Two things at least hold the tape', gen: (c, r) => (open(c) && table(c.s).things.length > 3 ? { k: rnd(r, table(c.s).things.length) } : null),
     run: (c, a) => { const t = table(c.s), things = t.things.filter((/** @type {any} */ _x, /** @type {number} */ i) => i !== a.k); return [O.set(['tapeTable', 'things'], things)]; } },
-  { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move a post or a log, and the tape with it. The loop is as long as its path. It goes round what stands in its way, and tape it meets is pushed along', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)), whyNot: 'Choose something that stands on the floor',
+  { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move what holds the tape, and the tape with it. The loop is as long as its path. It goes round what stands in its way, and tape it meets is pushed along', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)), whyNot: 'Choose something that holds the tape',
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, x: r() * 80 - 40, y: r() * 40 - 20 } : null; },
     run: (c, a) => {
       const T = table(c.s), t = T.things[a.k], x = r1(clamp(a.x, -FAR, FAR)), y = r1(clamp(a.y, -FAR, FAR));
       if (Path.free(t)) { const p = Path.clear({ ...T, things: T.things.map((/** @type {any} */ o) => (o === t ? { ...t, x, y, vx: 0, vy: 0 } : o)) }, T); return p ? [O.set(['tapeTable', 'things', a.k], p.things[a.k])] : null; } // (put down, it lies still: flick it)
       return [O.set(['tapeTable', 'things', a.k], { ...t, x, y })];
     } },
+  { id: 'tapeTable.height', args: { k: 'int', value: 'num' }, label: 'HEIGHT', noIcon: 'a value', tip: 'How high it holds the tape, over the floor. A weight hangs no higher than the tape would run without it. The loop is as long as its path, up and down too', writes: ['tapeTable'], when: (c, a) => !!HIGH[at(c, a)?.kind || ''], whyNot: 'Choose a post, a hook, a pulley or a weight', range: { min: 5.3, max: 225, step: 0.1, def: 60 },
+    get: (c, a) => Path.height(at(c, a) || {}), gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => HIGH[t.kind]); return k >= 0 ? { k, value: 6 + rnd(r, 120) } : null; },
+    run: (c, a) => { const t = at(c, a), [lo, hi] = HIGH[t.kind]; return [O.set(['tapeTable', 'things', a.k], { ...t, z: r1(clamp(a.value, lo, hi)) })]; } },
   { id: 'tapeTable.flick', args: { k: 'int', vx: 'num', vy: 'num' }, label: 'FLICK', noIcon: 'a hand', tip: 'Send a marble off, so many centimetres a second across and up. The song keeps when it was, and plays it again', writes: ['tapeTable'], when: (c, a) => at(c, a)?.kind === 'MARBLE', whyNot: 'Choose a marble',
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.free); return k >= 0 ? { k, vx: r() * 160 - 80, vy: r() * 160 - 80 } : null; },
     run: (c, a) => {
@@ -270,7 +283,7 @@ C.defs('tapeTable', [
   { id: 'tapeTable.material', args: { k: 'int', value: 'str' }, label: 'MADE OF', noIcon: 'a choice', tip: 'Pine is broad plates and deep cracks, birch a few sharp lines, oak close ridges. Sandpaper cuts evenly and fast. A river stone wobbles. Glass squeals. Felt leaves dust. Rusty iron scrapes and prints noise. Tin hums. Ice melts and wets the tape. Honey holds it and lets go', writes: ['tapeTable'], when: (c, a) => LOGS.includes(at(c, a)?.kind), whyNot: 'Choose a log', opts: () => named(LOGS),
     get: (c, a) => at(c, a)?.kind || '', gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => LOGS.includes(t.kind)); return k >= 0 ? { k, value: LOGS[rnd(r, LOGS.length)] } : null; },
     run: (c, a) => { if (!LOGS.includes(a.value)) return null; return [O.set(['tapeTable', 'things', a.k], { ...at(c, a), kind: a.value })]; } },
-  thingValue('press', 'PRESS', 'How hard it leans on the tape, or how strongly it moves it', [...LOGS, 'MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH'], { fmt: pct }),
+  thingValue('press', 'PRESS', 'How hard it leans on the tape, or how strongly it moves it. A weight: how heavy. It pulls the whole loop tighter', [...LOGS, 'WEIGHT', 'MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH'], { fmt: pct }),
   thingValue('rough', 'ROUGH', 'How sharp it is. A river stone: how far from round', LOGS, { fmt: pct }),
   thingValue('turn', 'FACE', 'Which side of the log the tape runs over. Turn it and the wear falls in another rhythm', LOGS, { fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
   thingValue('spin', 'TURNING', 'How fast it turns, in turns a minute', [...LOGS, 'CAM'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' rpm' }),

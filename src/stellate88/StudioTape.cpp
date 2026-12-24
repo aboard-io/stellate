@@ -342,8 +342,14 @@ Json Studio::tableTape() const {
             Json c = Json::array(); last = 0;
             for (int k = 0; k < tapeThings; ++k) for (float v : of(k)) if (v != 0) last = k + 1;
             for (int k = 0; k < last; ++k) for (float v : of(k)) c.push(double(v));
-            if (last || m.time > 0) { o.set("moved", std::move(c)); o.set("flicked", m.flicked); o.set("rocked", m.time); }
-        } else for (const char* key : { "at", "spun", "swung", "moved", "flicked", "rocked" }) if (doc["tapeTable"]["tape"].has(key)) o.set(key, doc["tapeTable"]["tape"][key]);
+            Json d = Json::array(); last = 0; // (where it lies on itself, and where it hangs free: five numbers each, and two)
+            float held[tapeRubs * 5 + tapeHung * 2]; for (int k = 0; k < tapeRubs; ++k) { const auto& q = m.chafe[k]; const float v[5] = { q.d, q.v, q.t, q.count, q.held ? 1.f : 0.f }; std::copy(v, v + 5, held + k * 5); }
+            for (int k = 0; k < tapeHung; ++k) { held[tapeRubs * 5 + k * 2] = m.sway[k].d; held[tapeRubs * 5 + k * 2 + 1] = m.sway[k].v; }
+            for (int k = 0; k < int(std::size(held)); ++k) if (held[k] != 0) last = k + 1;
+            for (int k = 0; k < last; ++k) d.push(double(held[k]));
+            if (last) o.set("held", std::move(d));
+            if (last || c.size() || m.time > 0) { o.set("moved", std::move(c)); o.set("flicked", m.flicked); o.set("rocked", m.time); }
+        } else for (const char* key : { "at", "spun", "swung", "moved", "held", "flicked", "rocked" }) if (doc["tapeTable"]["tape"].has(key)) o.set(key, doc["tapeTable"]["tape"][key]);
     }
     return o;
 }
@@ -449,6 +455,12 @@ void Studio::tableFromSong(const Json& old) {
         if (c.isArray()) {
             m.fresh = m.still = false;
             for (int h = 0; h < tapeThings; ++h) { float* const to[13] = { &m.of[h].x, &m.of[h].y, &m.of[h].vx, &m.of[h].vy, &m.of[h].d, &m.of[h].v, &m.of[h].a, &m.of[h].b, &m.of[h].phase, &m.of[h].mode, &m.of[h].t, &m.of[h].count, &m.melt[h] }; for (int i = 0; i < 13; ++i) *to[i] = float(std::clamp(c[size_t(h * 13 + i)].num(0), -1e6, 1e6)); }
+            const Json& d = e["held"];
+            if (d.isArray()) {
+                const auto of = [&](int i) { return float(std::clamp(d[size_t(i)].num(0), -1e6, 1e6)); };
+                for (int h = 0; h < tapeRubs; ++h) m.chafe[h] = { of(h * 5), of(h * 5 + 1), of(h * 5 + 2), of(h * 5 + 3), of(h * 5 + 4) > 0.5f };
+                for (int h = 0; h < tapeHung; ++h) m.sway[h] = { of(tapeRubs * 5 + h * 2), of(tapeRubs * 5 + h * 2 + 1) };
+            }
             m.flicked = std::max(0., e["flicked"].num(0)); m.time = std::max(0., e["rocked"].num(0));
         }
     } else worn = 0;

@@ -588,6 +588,7 @@ void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double c
         if (g.kind == TT_TIN) tinny = k;
         Th[k].shift = m.still ? 0.f : float(m.shift(g.at, s.things, s.path) * cmFrames);
     }
+    airs = s.path.hungs;
     for (int i = 0; i < s.path.rubs; ++i) { Rb[i].shiftA = m.still ? 0.f : float(m.shift(s.path.rub[i].at, s.things, s.path) * cmFrames); Rb[i].shiftB = m.still ? 0.f : float(m.shift(s.path.rub[i].on, s.things, s.path) * cmFrames); }
     for (int k = 0; k < s.path.mores; ++k) Th[tapeThings + k].shift = m.still ? 0.f : float(m.shift(s.path.more[k].at, s.things, s.path) * cmFrames);
     if (!heads) return;
@@ -1104,6 +1105,7 @@ void TapeTable::status(TapeStatus& o) const {
     for (int k = 0; k < tapeThings; ++k) { const auto& q = m.of[k]; const bool ball = std::fabs(q.x) + std::fabs(q.y) > 0; const float v[4] = { ball ? q.x : q.d, ball ? q.y : q.a, q.phase, ball ? std::hypot(q.vx, q.vy) : q.t }; std::copy(v, v + 4, o.moves[k]); o.melt[k] = m.melt[k]; }
     for (int k = 0; k < tapeKnocks; ++k) if (m.knock[k].on) { o.knocks[k][0] = float(m.knock[k].at); o.knocks[k][1] = m.knock[k].d; o.knocks[k][2] = m.knock[k].a; }
     for (o.rubN = 0; o.rubN < tapeRubs && Rb[o.rubN].a >= 0; ++o.rubN) { o.rubbing[o.rubN] = Rb[o.rubN].took; o.rubs[o.rubN] = m.chafe[o.rubN].d; }
+    for (o.hungN = 0; o.hungN < airs; ++o.hungN) o.sways[o.hungN] = m.sway[o.hungN].d;
     o.flicked = m.flicked; o.floor = m.time;
 }
 

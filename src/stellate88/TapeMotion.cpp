@@ -8,6 +8,8 @@ namespace {
 constexpr double TAU = 6.283185307179586;
 double round1(double d) { return d - std::floor(d + 0.5); }
 uint32_t mix(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ (x >> 16); }
+float some(uint32_t seed, uint32_t n);
+float breeze(uint32_t seed, float t) { const float n = std::floor(t), f = t - n, u = f * f * (3 - 2 * f), a = some(seed, uint32_t(n)), b = some(seed, uint32_t(n) + 1); return (a + (b - a) * u) * 2 - 1; } // -1..1, going smoothly from one to the next
 float some(uint32_t seed, uint32_t n) { return float(mix(seed * 2654435761u ^ mix(n + 0x9E3779B9u)) >> 8) * (1.f / 16777216.f); }
 float ease(float x) { x = std::clamp(x, 0.f, 1.f); return x * x * (3 - 2 * x); }
 double turned(double a) { a = std::fmod(a, TAU); return a < 0 ? a + TAU : a; }
@@ -20,7 +22,8 @@ float spring(int kind) {
 // As ui/os/core/tape-path.js lays it (solve, heights, rubs): the same way gives the same path
 void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, int ways, double start) {
     constexpr double THICK = 0.05;
-    lines = discs = mores = rubs = 0; length = 0; cx = cy = 0;
+    lines = discs = mores = rubs = hungs = 0; length = 0; pull = 1;
+    for (int k = 0; k < tapeThings; ++k) if (t[k].kind == TT_WEIGHT) pull = std::max(pull, 1 + t[k].press * 110 / 30); cx = cy = 0;
     std::fill(over, over + tapeThings, false);
     struct Bend { int k, s, l; bool own; double dir, arc, from, len, begins, z0, z1; } v[tapeLines];
     int n = 0, all = 0;
@@ -60,10 +63,12 @@ void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, i
     for (int i = 0; i < n; ++i) {
         const int j = (i + 1) % n; const double len = std::hypot(run[i], v[j].z0 - v[i].z1);
         line[lines++] = { float(x[i][0]), float(x[i][1]), float(x[i][2]), float(x[i][3]), float(run[i]), from, from + len, float(v[i].z1), float(v[j].z0) };
+        if ((tapeHangs(t[v[i].k].kind) || tapeHangs(t[v[j].k].kind)) && len > 4 && hungs < tapeHung) hung[hungs++] = { from + len / 2, float(len), std::clamp(0.0044f * float(len * len) / (8 * 30 * pull), 0.f, 0.7f * std::max(0.f, float(v[i].z1 + v[j].z0) / 2 - 5.3f)) };
         from += len; if (j) { v[j].from = from; from += v[j].len; } else from += v[0].len / 2;
     }
     length = float(from);
     const auto place = [&](double d) { d = (d - start) / from; return d - std::floor(d); };
+    for (int i = 0; i < hungs; ++i) hung[i].at = place(hung[i].at);
     int cut = -1; const int lines0 = lines; // (the line the loop begins on is two)
     for (int i = 0; i < lines0; ++i) {
         line[i].at0 = place(line[i].at0); line[i].at1 = place(line[i].at1); if (line[i].at1 < line[i].at0) { if (line[i].at1 < 1e-9) line[i].at1 = 1; else cut = i; }
@@ -97,7 +102,7 @@ void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, i
 
 void TapeMotion::start(const TapeThing* t) {
     for (int k = 0; k < tapeThings; ++k) {
-        of[k] = Of {}; rt[k] = Rt {}; if (k < tapeRubs) chafe[k] = Chafe {};
+        of[k] = Of {}; rt[k] = Rt {}; if (k < tapeRubs) chafe[k] = Chafe {}; if (k < tapeHung) sway[k] = Sway {};
         if (t[k].kind == TT_MARBLE) { of[k].x = rt[k].homeX = t[k].x; of[k].y = rt[k].homeY = t[k].y; of[k].vx = t[k].vx; of[k].vy = t[k].vy; }
         if (t[k].kind == TT_ARM) of[k].a = 2.5f;
     }
@@ -218,7 +223,7 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
     for (int k = 0; k < tapeThings; ++k) if (t[k].kind == TT_FELT) felt = std::max(felt, t[k].press);
     float all = 0; // how fast the others carry the tape, for the arm
     for (const auto& q : knock) if (q.on) all += q.v;
-    for (int k = 0; k < tapeThings; ++k) if (tapeMoves(t[k].kind) && t[k].kind != TT_ARM) all += of[k].v - of[k].b / 2;
+    for (int k = 0; k < tapeThings; ++k) if (tapeMoves(t[k].kind) && !tapeTakes(t[k].kind)) all += of[k].v - of[k].b / 2;
     for (int k = 0; k < tapeThings; ++k) {
         const TapeThing& g = t[k];
         if (!tapeMoves(g.kind)) { if (of[k].d != 0 || of[k].a != 0 || of[k].v != 0) of[k] = Of {}; rt[k].homeX = 1e9f; continue; }
@@ -257,15 +262,16 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
             const bool thick = g.kind == TT_HONEY;
             hz = thick ? 1.7f : 6; ring = thick ? 3 : 6; if (s.rests) break;
             q.t += dt;
-            const float far = (thick ? 1.2f + 6 * g.press : 0.25f + 1.6f * g.press) * (0.6f + 0.8f * some(s.seed + uint32_t(k), uint32_t(q.count)));
+            const float far = (thick ? 1.2f + 6 * g.press : 0.25f + 1.6f * g.press) / std::sqrt(p.pull) * // (a tight tape is soon pulled off it)
+                 (0.6f + 0.8f * some(s.seed + uint32_t(k), uint32_t(q.count)));
             if (q.mode < 0.5f) { if (q.t > (thick ? 0.7f : 0.22f) + 0.3f * some(s.seed + uint32_t(k) + 50, uint32_t(q.count)) && q.d > -0.12f && std::fabs(q.v) < 0.35f * cm) { q.mode = 1; q.t = 0; } }
             else {
                 force = ((thick ? -(0.25f + 0.55f * g.press) : -0.9f) * cm - q.v) * (thick ? 9.f : 70.f);
                 if (-q.d > far) { q.mode = 0; q.t = 0; q.count += 1; hit = std::max(hit, thick ? 0.08f : 0.2f + 0.3f * g.press); }
             }
             break; }
-        case TT_ARM: { // a roller on a spring: what the others do to the tape it takes up, and goes on nodding
-            const float w = float(TAU) * (0.7f + 2.6f * (1 - g.press)), x = float(p.length) > 0 ? float(s.laps - std::floor(s.laps)) : 0;
+        case TT_WEIGHT: case TT_ARM: { // a roller on a spring, or a weight in the tape: what the others do to the tape it takes up, and goes on nodding
+            const float w = float(TAU) * (g.kind == TT_WEIGHT ? 1.5f - 0.9f * g.press : 0.7f + 2.6f * (1 - g.press)), x = float(p.length) > 0 ? float(s.laps - std::floor(s.laps)) : 0;
             if (s.rests) { want = 0; break; }
             if (x < q.t) q.b += 0.5f * w; // (the splice goes over it, once a lap)
             q.t = x;
@@ -274,7 +280,7 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
             continue; }
         default: break;
         }
-        if (g.kind == TT_STONE || g.kind == TT_CAM || g.kind == TT_ARM) { const float was = q.a; q.a += (want - q.a) * std::min(1.f, dt * 90); q.b = (q.a - was) / dt; continue; }
+        if (g.kind == TT_STONE || g.kind == TT_CAM || tapeTakes(g.kind)) { const float was = q.a; q.a += (want - q.a) * std::min(1.f, dt * 90); q.b = (q.a - was) / dt; continue; }
         const float w = float(TAU) * hz, slack = q.d < -0.35f ? 0.6f : 1.f; // (slack does not push: only the tape ahead still pulls)
         if (force == 0) force = -w * w * slack * q.d - (ring + 14 * felt) * q.v;
         q.v = std::clamp(q.v + force * dt, -1.02f * cm, 1.4f * cm); q.d = std::clamp(q.d + q.v * dt, -20.f, 20.f);
@@ -293,12 +299,21 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
         if (i >= p.rubs || dt > 0.0005f) { q = Chafe {}; continue; }
         const TapePath::Rub& r = p.rub[i];
         any = true; q.t += dt;
-        const float hard = s.rests || r.dir > 0 ? 0.f : std::clamp((r.press - 0.12f) * 1.4f, 0.f, 1.f), w = float(TAU) * 13;
+        const float hard = s.rests || r.dir > 0 ? 0.f : std::clamp((r.press * std::sqrt(p.pull) - 0.12f) * 1.4f, 0.f, 1.f), w = float(TAU) * 13;
         const float far = (0.02f + 0.15f * hard) * (0.6f + 0.8f * some(s.seed + 901 + uint32_t(i), uint32_t(q.count)));
         float force = -w * w * (q.d + 0.02f * r.press * float(!s.rests)) - 26 * q.v;
         if (!q.held) { if (hard > 0 && q.t > 0.018f + 0.05f * (1 - hard) && std::fabs(q.v) < 0.3f * cm) { q.held = true; q.t = 0; } }
         else { force = (-0.8f * hard * cm - q.v) * 110; if (-q.d > far || hard <= 0) { q.held = false; q.t = 0; q.count += 1; chip = std::max(chip, 0.10f * hard); } }
         q.v = std::clamp(q.v + force * dt, -0.95f * cm, 1.2f * cm); q.d = std::clamp(q.d + q.v * dt, -3.f, 3.f);
+    }
+    // a free length sways in the air of the room, and when the tape is knocked: a string so long and so tight
+    for (int i = 0; i < tapeHung; ++i) {
+        Sway& q = sway[i];
+        if (i >= p.hungs || dt > 0.0005f) { q = Sway {}; continue; }
+        any = true;
+        const float l = p.hung[i].len, hz = std::min(9.f, 2590 * std::sqrt(p.pull) / (2 * std::max(20.f, l))), w = float(TAU) * hz; // sqrt(T / density): 2590 cm a second at thirty grams
+        const float air = s.rests ? 0.f : 1.1f * std::sqrt(std::min(4.f, l / 200) / p.pull) * breeze(s.seed + 401 + uint32_t(i), float(time * 0.9 - std::floor(time * 0.9 / 4096) * 4096));
+        q.v += (-w * w * (q.d - air) - 0.10f * w * q.v) * dt + (hit * 9 + chip * 3) / p.pull * (i & 1 ? -1 : 1); q.v = std::clamp(q.v, -120.f, 120.f); q.d = std::clamp(q.d + q.v * dt, -5.f, 5.f);
     }
     // what is heard of a blow itself: the tape and the table, struck
     if (dt > 0.0005f) { ty = tv = cy = cv = thump = tick = 0; still = !any; return; } // (laps gone by unheard)
@@ -323,6 +338,7 @@ double TapeMotion::shift(double at, const TapeThing* t, const TapePath& p, float
     for (int k = 0; k < tapeThings; ++k) if (tapeMoves(t[k].kind) && t[k].kind != TT_MARBLE) add(t[k].at, of[k].d, of[k].a);
     for (const auto& q : knock) if (q.on) add(q.at, q.d, q.a);
     for (int i = 0; i < p.rubs; ++i) { add(p.rub[i].at, chafe[i].d, 0); add(p.rub[i].on, chafe[i].d, 0); }
+    for (int i = 0; i < p.hungs; ++i) { const float d = sway[i].d; add(p.hung[i].at, (2.47f * d * d + 5.33f * p.hung[i].sag * d) / p.hung[i].len, 0); } // (what the bow of it takes of the tape)
     return std::clamp(sum, -24., 24.);
 }
 

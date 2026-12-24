@@ -17,7 +17,7 @@
 
 namespace s88 {
 
-constexpr int tapeHeads = 4, tapeThings = 48, tapeLines = 128, tapeMore = 32, tapeRubs = 32, tapeFlicks = 64, tapeKnocks = 10;
+constexpr int tapeHeads = 4, tapeThings = 48, tapeLines = 128, tapeMore = 32, tapeRubs = 32, tapeHung = 24, tapeFlicks = 64, tapeKnocks = 10;
 
 enum TapeHeadKind { TH_OFF, TH_PLAY, TH_REC, TH_ERASE, TH_LOSS };
 // what stands there: a post; what wears it (TT_PINE..TT_HONEY are round and turn), a magnet; what moves it
@@ -25,8 +25,9 @@ enum TapeThingKind { TT_NONE, TT_POST, TT_PINE, TT_BIRCH, TT_OAK, TT_SAND, TT_ST
     TT_MAGNET, TT_MARBLE, TT_CAM, TT_HAMMER, TT_ARM, TT_ROLLER, TT_PINCH, TT_HOOK, TT_PULLEY, TT_WEIGHT };
 inline bool tapeLog(int kind) { return kind >= TT_PINE && kind <= TT_HONEY; }
 inline bool tapeHangs(int kind) { return kind >= TT_HOOK; } // (from the ceiling: the tape goes over it)
+inline bool tapeTakes(int kind) { return kind == TT_ARM || kind == TT_WEIGHT; } // (it gives with the tape, and takes up what is slack)
 inline bool tapeWraps(int kind) { return tapeHangs(kind) || kind == TT_POST || tapeLog(kind) || kind == TT_CAM || kind == TT_ARM || kind == TT_ROLLER; } // (the tape goes round it)
-inline bool tapeMoves(int kind) { return (kind >= TT_MARBLE && kind <= TT_PINCH) || kind == TT_HONEY || kind == TT_STONE; }
+inline bool tapeMoves(int kind) { return (kind >= TT_MARBLE && kind <= TT_PINCH) || kind == TT_WEIGHT || kind == TT_HONEY || kind == TT_STONE; }
 
 struct TapeHead {
     int kind = TH_OFF;
@@ -51,7 +52,9 @@ struct TapePath {
     struct Disc { float x, y, r; int thing; } disc[tapeThings + tapeHeads];
     struct More { int k; double at; } more[tapeMore]; // a log the tape meets a second time
     struct Rub { int k; double at, on; float len, press; int dir, face; } rub[tapeRubs]; // the tape lying on itself: S88TapePath.rubs says what each is
-    int lines = 0, discs = 0, mores = 0, rubs = 0;
+    struct Hung { double at; float len, sag; } hung[tapeHung]; // a free length in the air: its middle, how long it is, how far it sags
+    int lines = 0, discs = 0, mores = 0, rubs = 0, hungs = 0;
+    float pull = 1; // how tight the tape is, against a table's with no weight in it
     bool over[tapeThings] = {}; // the tape there lies on other tape, not against the thing itself
     float length = 0, cx = 0, cy = 0;
     // way: how the tape is threaded, every bend in its order (song.tapeTable.way), and where on the first of them the loop
@@ -71,6 +74,7 @@ struct TapeMotion {
     } of[tapeThings];
     struct Knock { double at = 0; float d = 0, v = 0, a = 0, hz = 8; bool on = false; } knock[tapeKnocks];
     struct Chafe { float d = 0, v = 0, t = 0, count = 0; bool held = false; } chafe[tapeRubs]; // where the tape lies on itself: each stretch is held back by the other, and let go
+    struct Sway { float d = 0, v = 0; } sway[tapeHung]; // how far a free length is off where it hangs, cm
     float melt[tapeThings] = {}; // how much of a log of ice is gone, 0..1
     double flicked = 0; // how many of the flicks have been
     double time = 0;    // seconds it has run

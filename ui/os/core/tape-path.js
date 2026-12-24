@@ -7,7 +7,9 @@
 //   longer held springs straight. What two layers press on each other, on a post, is where they rub (rubs).
 //   Heights: a thing holds the tape at its own height (z), and between two it climbs evenly along its way, round whatever it
 //   passes: on upright rounds that is the shortest line. Tape may pass over other tape and over a low post, with room between.
-//   Two stretches that would meet in the air have nothing to slide round, so what is moved stops there.
+//   Two stretches that would meet in the air have nothing to slide round, so what is moved stops there. What hangs from the
+//   ceiling has a rod over it, and nothing passes over that. A weight hangs in the tape, so never higher than the tape would run
+//   without it. A free length that hangs sags by its own weight: w L^2 / 8T, a shallow parabola.
 //
 //   solve(table) -> { length, parts, at, side, touch, more, visits, rubs }   at[k]: how far round the loop thing k holds the tape, 0..1
 //   point(path, s) -> { x, y, z, ux, uy, k }               the place s of the loop, the way the tape runs there, what it lies on
@@ -36,6 +38,10 @@ const radius = (/** @type {any} */ t) => t.r || SIZE[t.kind] || 2;
 // the floor; TALL: how tall the tape is. APART: the floor kept between two things, for the tape to go through
 const THICK = 0.05, MID = 5.3, TALL = 5.4, APART = 1.5, OVER = TALL + 0.4;
 const height = (/** @type {any} */ t) => (t.z > 0 ? t.z : MID);
+// how tight the tape is, in grams: its own drag, and what a weight in it adds. DENSE: what a centimetre of it weighs
+const PULL = 30, HEAVY = 110, DENSE = 0.0044, pull = (/** @type {any[]} */ things) => PULL + Math.max(0, ...things.map(t => (t && t.kind === 'WEIGHT' ? (t.press ?? 45) / 100 * HEAVY : 0)));
+/** how far a free length sags in its middle, so long and so high at its ends: never to the floor */
+const sagOf = (/** @type {number} */ l, /** @type {number} */ z0, /** @type {number} */ z1, by = PULL) => Math.max(0, Math.min(DENSE * l * l / (8 * by), 0.7 * ((z0 + z1) / 2 - MID)));
 
 // ---------------------------------------------------------------- the tape on its rounds
 // A state is { D: each thing as a round (null: nothing the tape goes round), V: the bends in order }. A bend: k its thing, s the
@@ -43,7 +49,8 @@ const height = (/** @type {any} */ t) => (t.z > 0 ? t.z : MID);
 /** @typedef {{x: number, y: number, r: number, z: number, hang: boolean, low: number, top: number}} Round */
 /** @typedef {{k: number, s: number, own: boolean, l: number, id: number, arc: number, dir: number}} Bend */
 /** @typedef {{D: (Round | null)[], V: Bend[], ids: number, slack?: number}} State */
-const roundOf = (/** @type {any} */ t) => { const z = height(t), hang = hangs(t); return { x: +t.x || 0, y: +t.y || 0, r: hang ? 0 : radius(t), z, hang, low: hang ? z - radius(t) : 0, top: hang ? z + radius(t) : z + 4.4 }; };
+const ROD = 1e4; // (what hangs goes up to the ceiling)
+const roundOf = (/** @type {any} */ t) => { const z = height(t), hang = hangs(t); return { x: +t.x || 0, y: +t.y || 0, r: hang ? 0 : radius(t), z, hang, low: hang ? z - (t.kind === 'WEIGHT' ? 22 : radius(t)) : 0, top: hang ? (t.kind === 'WEIGHT' ? z + radius(t) : ROD) : z + 4.4 }; };
 const code = (/** @type {Bend} */ v) => v.k + (v.s < 0 ? 64 : 0) + (v.own ? 128 : 0) + 256 * v.l;
 /** @param {any} table @returns {State} */
 const read = table => { const D = table.things.map((/** @type {any} */ t) => (wraps(t) ? roundOf(t) : null)); return { D, V: (table.way || []).map((/** @type {number} */ n, /** @type {number} */ i) => ({ k: n & 63, s: n & 64 ? -1 : 1, own: !!(n & 128), l: n >> 8, id: i, arc: NaN, dir: 0 })), ids: (table.way || []).length }; };
@@ -87,13 +94,14 @@ const lengthOf = (/** @type {State} */ T) => { // (of the tape: what climbs is l
   for (let i = 0; i < m; ++i) { const v = V[i], w = V[(i + 1) % m], p = foot(T, v, v.dir), q = foot(T, w, v.dir), l = Math.hypot(p[0] - q[0], p[1] - q[1]), b = Math.max(0, v.arc) * wide(T, v); sum += H ? Math.hypot(l, H[(i + 1) % m][0] - H[i][1]) + Math.hypot(b, H[i][1] - H[i][0]) : l + b; }
   return sum;
 };
-/** the straights: [x0, y0, x1, y1, z0, z1] @param {State} T */
-const straights = T => { const H = heights(T), m = T.V.length; return T.V.map((v, i) => { const [a, b] = foot(T, v, v.dir), [c, d] = foot(T, T.V[(i + 1) % m], v.dir); return [a, b, c, d, H ? H[i][1] : MID, H ? H[(i + 1) % m][0] : MID]; }); };
+/** the straights: [x0, y0, x1, y1, z0, z1, how far it sags] @param {State} T */
+const straights = T => { const H = heights(T), m = T.V.length; return T.V.map((v, i) => { const [a, b] = foot(T, v, v.dir), [c, d] = foot(T, T.V[(i + 1) % m], v.dir); const z0 = H ? H[i][1] : MID, z1 = H ? H[(i + 1) % m][0] : MID; return [a, b, c, d, z0, z1, H && hung(T, i) ? sagOf(Math.hypot(c - a, d - b, z1 - z0), z0, z1) : 0]; }); };
+const hung = (/** @type {State} */ T, /** @type {number} */ i) => !!(T.D[T.V[i].k]?.hang || T.D[T.V[(i + 1) % T.V.length].k]?.hang);
 /** where two straights cross, seen from above: how much higher the first is there. NaN: they do not @param {number[]} a @param {number[]} b */
 function above(a, b) {
   const ux = a[2] - a[0], uy = a[3] - a[1], vx = b[2] - b[0], vy = b[3] - b[1], w = ux * vy - uy * vx; if (Math.abs(w) < 1e-12) return NaN;
   const x = b[0] - a[0], y = b[1] - a[1], f = (x * vy - y * vx) / w, g = (x * uy - y * ux) / w; if (f <= 1e-9 || f >= 1 - 1e-9 || g <= 1e-9 || g >= 1 - 1e-9) return NaN;
-  return a[4] + (a[5] - a[4]) * f - b[4] - (b[5] - b[4]) * g;
+  return a[4] + (a[5] - a[4]) * f - 4 * a[6] * f * (1 - f) - b[4] - (b[5] - b[4]) * g + 4 * b[6] * g * (1 - g);
 }
 /** every pair of stretches that cross, by the bends they come from, and which is over the other @param {State} T @returns {[number, number, number][]} */
 function crossings(T) { const S = straights(T), out = /** @type {[number, number, number][]} */ ([]), m = S.length; for (let i = 0; i < m; ++i) for (let j = 0; j < i; ++j) { const h = above(S[i], S[j]); if (!Number.isNaN(h)) out.push([i, j, h]); } return out; }
@@ -117,12 +125,12 @@ function comb(T) {
 function through(T, S = straights(T)) {
   const { D, V } = T, m = V.length, H = S.some(e => e[4] !== MID || e[5] !== MID) ? heights(T) : null; /** @type {any} */ let what = null;
   for (let i = 0; i < m; ++i) {
-    const [x0, y0, x1, y1, z0, z1] = S[i], dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy; if (l2 < 1e-9) continue; const l = Math.sqrt(l2), a = V[i].k, b = V[(i + 1) % m].k;
+    const [x0, y0, x1, y1, z0, z1, sag] = S[i], dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy; if (l2 < 1e-9) continue; const l = Math.sqrt(l2), a = V[i].k, b = V[(i + 1) % m].k;
     for (let k = 0; k < D.length; ++k) {
       const d = D[k]; if (!d || k === a || k === b) continue; const f = ((d.x - x0) * dx + (d.y - y0) * dy) / l2; if (f <= 0 || f >= 1) continue;
-      const off = ((d.y - y0) * dx - (d.x - x0) * dy) / l, r = d.hang ? HOOK : d.r; if (r + 2.5 <= Math.abs(off)) continue; const z = z0 + (z1 - z0) * f; if (z + TALL / 2 <= d.low) continue;
+      const off = ((d.y - y0) * dx - (d.x - x0) * dy) / l, r = d.hang ? HOOK : d.r; if (r + 2.5 <= Math.abs(off)) continue; const z = z0 + (z1 - z0) * f - 4 * sag * f * (1 - f); if (z + TALL / 2 <= d.low) continue;
       if (z - TALL / 2 >= d.top) { // (over the top of it, and clear of the tape that is on it)
-        if (H) for (let j = 0; j < m; ++j) { const v = V[j], w = wide(T, v); if (v.k !== k || v.arc <= 0 || Math.abs(off) >= w || Math.max(H[j][0], H[j][1]) <= Math.min(z0, z1) - OVER) continue; const g = Math.acos(Math.abs(off) / w), a = Math.atan2(-off * dx, off * dy), c = begins(T, j); for (const e of [a - g, a + g]) { const u = turn(e - c); if (u > v.arc) continue; const x = d.x + Math.cos(e) * w, y = d.y + Math.sin(e) * w, zz = z0 + (z1 - z0) * Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / l2)), p = v.s > 0 ? u / v.arc : 1 - u / v.arc; if (Math.abs(H[j][0] + (H[j][1] - H[j][0]) * p - zz) < OVER - 0.05) what = { deep: 1e6, i, k, s: 1, hang: true }; } }
+        if (H) for (let j = 0; j < m; ++j) { const v = V[j], w = wide(T, v); if (v.k !== k || v.arc <= 0 || Math.abs(off) >= w || Math.max(H[j][0], H[j][1]) <= Math.min(z0, z1) - sag - OVER) continue; const g = Math.acos(Math.abs(off) / w), a = Math.atan2(-off * dx, off * dy), c = begins(T, j); for (const e of [a - g, a + g]) { const u = turn(e - c); if (u > v.arc) continue; const x = d.x + Math.cos(e) * w, y = d.y + Math.sin(e) * w, q = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / l2)), zz = z0 + (z1 - z0) * q - 4 * sag * q * (1 - q), p = v.s > 0 ? u / v.arc : 1 - u / v.arc; if (Math.abs(H[j][0] + (H[j][1] - H[j][0]) * p - zz) < OVER - 0.05) what = { deep: 1e6, i, k, s: 1, hang: true }; } }
         continue;
       }
       const deep = r + THICK * piled(T, k, Math.atan2(-off * dx, off * dy), Math.abs(off)) - Math.abs(off); if (deep > (what ? what.deep : 1e-6)) what = { deep, i, k, s: off >= 0 ? 1 : -1, hang: d.hang };
@@ -244,11 +252,17 @@ function bring(T, k, to, longest) {
   }
   return T;
 }
+/** a weight hangs in the tape: no higher than a little under where the tape would run without it @param {any} table as it is threaded @param {any[]} things @returns {any[]} */
+function sunk(table, things) {
+  if (things.length < table.things.length || !things.some(t => t && t.kind === 'WEIGHT') || !table.way) return things; const own = table.way.filter((/** @type {number} */ n) => n & 128).map((/** @type {number} */ n) => n & 63), m = own.length;
+  return things.map((t, k) => { const i = own.indexOf(k); if (t.kind !== 'WEIGHT' || i < 0 || m < 3) return t; const p = things[own[(i + m - 1) % m]], q = things[own[(i + 1) % m]], a = Math.hypot(t.x - p.x, t.y - p.y), b = Math.hypot(q.x - t.x, q.y - t.y), most = Math.max(HANGING, height(p) + (height(q) - height(p)) * a / (a + b || 1) - 3); return height(t) > most ? { ...t, z: Math.round(most * 100) / 100 } : t; });
+}
+const HANGING = 26; // (a weight needs so much room under it)
 const alike = (/** @type {any} */ a, /** @type {any} */ b) => a === b || (!!a && !!b && wraps(a) === wraps(b) && hangs(a) === hangs(b) && (!wraps(a) || ((+a.x || 0) === (+b.x || 0) && (+a.y || 0) === (+b.y || 0) && radius(a) === radius(b) && height(a) === height(b))));
 const settle = (/** @type {Round} */ d) => ({ ...d, x: Math.round(d.x * 1000) / 1000, y: Math.round(d.y * 1000) / 1000, z: Math.round(d.z * 1000) / 1000, r: Math.round(d.r * 1000) / 1000 });
 /** @param {any} was @param {any} is @param {number} [most] @returns {any} */
 function change(was, is, most = Infinity) {
-  const a = was.things, b = is.things; let T = read({ things: a, way: was.way }); lay(T); const path0 = solve(was); /** @type {any[]} */ let things = b.slice(), at = path0;
+  const a = was.things, b = sunk(was, is.things); let T = read({ things: a, way: was.way }); lay(T); const path0 = solve(was); /** @type {any[]} */ let things = b.slice(), at = path0;
   const back = (/** @type {State} */ Q) => { Q.D.forEach((d, k) => { if (!d) return; const t = things[k], o = { ...t }; if ((+t.x || 0) !== d.x) o.x = d.x; if ((+t.y || 0) !== d.y) o.y = d.y; if (!d.hang && radius(t) !== d.r) o.r = d.r; if (height(t) !== d.z) o.z = d.z; if (o.x !== t.x || o.y !== t.y || o.r !== t.r || o.z !== t.z) things[k] = o; }); };
   const even = () => { const D = T.D.map(d => d && settle(d)), got = walk(T, D); T = got.T; }; // (as finely as it is written down)
   if (b.length === a.length && b.every((/** @type {any} */ t, /** @type {number} */ k) => wraps(t) === wraps(a[k]) && hangs(t) === hangs(a[k]))) {
@@ -293,29 +307,29 @@ function slip(T, k) {
 /** @param {any} table (or only its things: strung afresh) @param {number[]} [ids] @returns {any} */
 function solve(table, ids) {
   if (Array.isArray(table)) table = { things: table }; if (!table.way) table = thread(table) || table;
-  const things = table.things, T = read(table), { D, V } = T, m = V.length, at = things.map((/** @type {any} */ t) => (t && t.at) || 0), side = /** @type {number[]} */ (things.map((/** @type {any} */ t) => (t && t.side < 0 ? -1 : 1))), touch = things.map(() => false);
+  const things = table.things, T = read(table), { D, V } = T, m = V.length, by = pull(things), at = things.map((/** @type {any} */ t) => (t && t.at) || 0), side = /** @type {number[]} */ (things.map((/** @type {any} */ t) => (t && t.side < 0 ? -1 : 1))), touch = things.map(() => false);
   if (m < 2) { // (one thing alone holds no loop: a round one, so there is always something to draw)
     const r = 16, parts = [{ arc: true, k: -1, cx: 0, cy: 0, r, a: -Math.PI / 2, turn: TAU, from: 0, len: TAU * r, z0: MID, z1: MID }]; return { length: TAU * r, parts, at, side, more: [], touch, visits: [], rubs: [] };
   }
   if (ids) V.forEach((v, i) => { v.id = ids[i]; }); lay(T); for (const v of V) if (v.arc < 0 && !/** @type {Round} */ (D[v.k]).hang) v.arc = 0; const H = heights(T);
-  /** @type {any[]} */ let parts = []; const visits = /** @type {any[]} */ ([]); let from = 0;
+  /** @type {any[]} */ let parts = []; const visits = /** @type {any[]} */ ([]); let from = 0, airs = 0; // (hung: which of the free lengths it is, from 1, as the engine counts them)
   const bend = (/** @type {number} */ i, /** @type {number} */ f0, /** @type {number} */ f1) => { const v = V[i], d = /** @type {Round} */ (D[v.k]), r = wide(T, v), arc = d.hang ? 0 : v.arc, h = H ? H[i] : [MID, MID], z0 = h[0] + (h[1] - h[0]) * f0, z1 = h[0] + (h[1] - h[0]) * f1, len = Math.hypot(arc * (f1 - f0) * r, z1 - z0);
     parts.push({ arc: true, k: v.k, cx: d.x, cy: d.y, r, side: v.s, a: V[(i + m - 1) % m].dir + v.s * arc * f0, turn: v.s * arc * (f1 - f0), from, len, z0, z1, layer: v.l, hang: d.hang }); from += len; return len; };
   const l0 = bend(0, 0.5, 1); visits[0] = { id: V[0].id, k: V[0].k, s: V[0].s, l: V[0].l, own: V[0].own, i: 0, from: -l0, len: 2 * l0, begins: begins(T, 0), arc: V[0].arc };
   for (let i = 0; i < m; ++i) {
     const j = (i + 1) % m, [x0, y0] = foot(T, V[i], V[i].dir), [x1, y1] = foot(T, V[j], V[i].dir), z0 = H ? H[i][1] : MID, z1 = H ? H[j][0] : MID, len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
-    parts.push({ arc: false, k: -1, x0, y0, x1, y1, z0, z1, from, len }); from += len;
+    parts.push({ arc: false, k: -1, x0, y0, x1, y1, z0, z1, from, len, ...(H && hung(T, i) ? { hung: len > 4 && airs < 24 ? ++airs : -1, sag: sagOf(len, z0, z1, by) } : {}) }); from += len;
     if (j) { const start = from, l = bend(j, 0, 1); visits.push({ id: V[j].id, k: V[j].k, s: V[j].s, l: V[j].l, own: V[j].own, i: j, from: start, len: l, begins: begins(T, j), arc: V[j].arc }); } else bend(0, 0, 0.5);
   }
   const length = from || 1; let o = (table.start || 0) % length; if (o < 0) o += length;
   if (o > 1e-9) { // (the loop's beginning is not on its first bend: turned round to it)
-    let i = parts.findIndex(p => p.from + p.len > o + 1e-12); if (i < 0) i = 0; const p = parts[i], f = p.len > 0 ? Math.max(0, (o - p.from) / p.len) : 0, z = p.z0 + (p.z1 - p.z0) * f, [a, b] = p.arc ? [{ ...p, len: p.len * f, turn: p.turn * f, z1: z }, { ...p, len: p.len * (1 - f), a: p.a + p.turn * f, turn: p.turn * (1 - f), z0: z }] : [{ ...p, len: p.len * f, x1: p.x0 + (p.x1 - p.x0) * f, y1: p.y0 + (p.y1 - p.y0) * f, z1: z }, { ...p, len: p.len * (1 - f), x0: p.x0 + (p.x1 - p.x0) * f, y0: p.y0 + (p.y1 - p.y0) * f, z0: z }];
+    let i = parts.findIndex(p => p.from + p.len > o + 1e-12); if (i < 0) i = 0; const p = parts[i], f = p.len > 0 ? Math.max(0, (o - p.from) / p.len) : 0, sag = p.sag || 0, z = p.z0 + (p.z1 - p.z0) * f - 4 * sag * f * (1 - f), [a, b] = p.arc ? [{ ...p, len: p.len * f, turn: p.turn * f, z1: z }, { ...p, len: p.len * (1 - f), a: p.a + p.turn * f, turn: p.turn * (1 - f), z0: z }] : [{ ...p, len: p.len * f, x1: p.x0 + (p.x1 - p.x0) * f, y1: p.y0 + (p.y1 - p.y0) * f, z1: z, ...(sag ? { sag: sag * f * f } : {}) }, { ...p, len: p.len * (1 - f), x0: p.x0 + (p.x1 - p.x0) * f, y0: p.y0 + (p.y1 - p.y0) * f, z0: z, ...(sag ? { sag: sag * (1 - f) * (1 - f) } : {}) }];
     parts = [b, ...parts.slice(i + 1), ...parts.slice(0, i), a]; let d = 0; for (const q of parts) { q.from = d; d += q.len; } for (const v of visits) v.from -= o;
   }
   /** @type {any[]} */ const more = []; // (a thing the tape meets again on its way: {k, at})
   for (const v of visits) v.at = fold((v.from + v.len / 2) / length);
   for (const v of visits.slice().sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0) || a.i - b.i)) if (touch[v.k]) more.push({ k: v.k, at: v.at }); else { touch[v.k] = true; at[v.k] = v.at; side[v.k] = v.s; }
-  return { length, parts, at, side, more, touch, visits, rubs: rubs(visits, length) };
+  return { length, parts, at, side, more, touch, visits, rubs: rubs(visits, length), pull: by };
 }
 const fold = (/** @type {number} */ s) => { const v = s - Math.floor(s); return v >= 1 ? 0 : v; };
 /** where the tape lies on itself: a layer and the one under it, on what they go round. at and on: the middles of the two, 0..1;
@@ -332,18 +346,18 @@ function rubs(visits, length) {
 function point(path, s) {
   const d = (s - Math.floor(s)) * path.length; let lo = 0, hi = path.parts.length - 1;
   while (lo < hi) { const m = (lo + hi + 1) >> 1; if (path.parts[m].from <= d) lo = m; else hi = m - 1; }
-  const p = path.parts[lo], f = p.len > 0 ? Math.min(1, (d - p.from) / p.len) : 0, z = p.z0 == null ? MID : p.z0 + (p.z1 - p.z0) * f;
-  if (!p.arc) { const l = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) || 1; return { x: p.x0 + (p.x1 - p.x0) * f, y: p.y0 + (p.y1 - p.y0) * f, z, ux: (p.x1 - p.x0) / l, uy: (p.y1 - p.y0) / l, k: -1 }; }
+  const p = path.parts[lo], f = p.len > 0 ? Math.min(1, (d - p.from) / p.len) : 0, z = p.z0 == null ? MID : p.z0 + (p.z1 - p.z0) * f - (p.sag ? 4 * p.sag * f * (1 - f) : 0);
+  if (!p.arc) { const l = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) || 1; return { x: p.x0 + (p.x1 - p.x0) * f, y: p.y0 + (p.y1 - p.y0) * f, z, ux: (p.x1 - p.x0) / l, uy: (p.y1 - p.y0) / l, k: -1, climb: z === MID && !p.sag ? 0 : Math.atan2(p.z1 - p.z0 - 4 * (p.sag || 0) * (1 - 2 * f), l) }; }
   if (p.k < 0) { const a = p.a + p.turn * f; return { x: p.cx + Math.cos(a) * p.r, y: p.cy + Math.sin(a) * p.r, z, ux: -Math.sin(a), uy: Math.cos(a), k: -1 }; }
   const a = p.a + p.turn * f;
   return { x: p.cx + Math.sin(a) * p.side * p.r, y: p.cy - Math.cos(a) * p.side * p.r, z, ux: Math.cos(a), uy: Math.sin(a), k: p.k };
 }
 
-/** @param {any} path @param {number} x @param {number} y @param {number} [z] */
-function nearest(path, x, y, z) {
+/** @param {any} path @param {number} x @param {number} y @param {number} [z] @param {number} [under] how far under z still counts */
+function nearest(path, x, y, z, under = 9) {
   let s = 0, d = Infinity;
   for (const p of path.parts) {
-    if (z != null && (Math.min(p.z0, p.z1) > z + 9 || Math.max(p.z0, p.z1) < z - 9)) continue; let f;
+    if (z != null && (Math.min(p.z0, p.z1) > z + 9 || Math.max(p.z0, p.z1) < z - under)) continue; let f;
     if (!p.arc) { const dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = dx * dx + dy * dy; f = l > 0 ? ((x - p.x0) * dx + (y - p.y0) * dy) / l : 0; }
     else { // (the bend is at angle a + turn f, seen from its middle)
       const out = p.k < 0 ? Math.atan2(y - p.cy, x - p.cx) : Math.atan2((x - p.cx) * p.side, -(y - p.cy) * p.side), t = p.turn || 1e-9; let e = t > 0 ? turn(out - p.a) : -turn(p.a - out);
@@ -399,17 +413,17 @@ function zigzag(table, length, folds) {
 // magnet as far as it swings. OUT: how far from the tape its middle is.
 const GAP = 0.3, HEAD = 3, OUT = 2.9, PARKED = 8.4;
 const places = (/** @type {any} */ t) => !wraps(t) && !free(t);
-/** @param {any} path @param {any} t a head, or a thing at a place on the tape @param {number} s @returns {{x0: number, y0: number, x1: number, y1: number, r: number, off: number, z: number}} */
+/** @param {any} path @param {any} t a head, or a thing at a place on the tape @param {number} s @returns {{x0: number, y0: number, x1: number, y1: number, r: number, off: number, z: number, lo: number, hi: number}} */
 function body(path, t, s) {
   const p = point(path, s), nx = p.uy, ny = -p.ux;
-  if (t.kind === 'MAGNET') { const w = (t.swing ?? 3) * 1.25; return { x0: p.x - nx * w, y0: p.y - ny * w, x1: p.x + nx * w, y1: p.y + ny * w, r: 2.2, off: 0, z: p.z }; }
-  const o = t.kind === 'OFF' ? PARKED : OUT, x = p.x + nx * o, y = p.y + ny * o; return { x0: x, y0: y, x1: x, y1: y, r: HEAD, off: o, z: p.z };
+  if (t.kind === 'MAGNET') { const w = (t.swing ?? 3) * 1.25; return { x0: p.x - nx * w, y0: p.y - ny * w, x1: p.x + nx * w, y1: p.y + ny * w, r: 2.2, off: 0, z: p.z, lo: p.z - 3, hi: p.z + 60 }; }
+  const o = t.kind === 'OFF' ? PARKED : OUT, x = p.x + nx * o, y = p.y + ny * o; return { x0: x, y0: y, x1: x, y1: y, r: HEAD, off: o, z: p.z, lo: 0, hi: p.z + 6 }; // (it stands on the floor, on a stand as tall as it needs)
 }
 const toLine = (/** @type {any} */ b, /** @type {number} */ x, /** @type {number} */ y) => { const dx = b.x1 - b.x0, dy = b.y1 - b.y0, l = dx * dx + dy * dy, f = l > 0 ? Math.max(0, Math.min(1, ((x - b.x0) * dx + (y - b.y0) * dy) / l)) : 0; return Math.hypot(x - b.x0 - dx * f, y - b.y0 - dy * f); };
 const cross = (/** @type {any} */ a, /** @type {any} */ b) => { const q = (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ x, /** @type {number} */ y) => (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0); return q(a.x0, a.y0, a.x1, a.y1, b.x0, b.y0) * q(a.x0, a.y0, a.x1, a.y1, b.x1, b.y1) < 0 && q(b.x0, b.y0, b.x1, b.y1, a.x0, a.y0) * q(b.x0, b.y0, b.x1, b.y1, a.x1, a.y1) < 0; };
 /** how far apart two bodies are, or how deep in each other @param {any} a @param {any} b */
-const between = (a, b) => (Math.abs(a.z - b.z) > 9 ? 99 : cross(a, b) ? 0 : Math.min(toLine(a, b.x0, b.y0), toLine(a, b.x1, b.y1), toLine(b, a.x0, a.y0), toLine(b, a.x1, a.y1))) - a.r - b.r;
-const round = (/** @type {any} */ t) => ({ x0: +t.x || 0, y0: +t.y || 0, x1: +t.x || 0, y1: +t.y || 0, r: radius(t), off: 0, z: hangs(t) ? height(t) : MID });
+const between = (a, b) => (a.lo >= b.hi || b.lo >= a.hi ? 99 : cross(a, b) ? 0 : Math.min(toLine(a, b.x0, b.y0), toLine(a, b.x1, b.y1), toLine(b, a.x0, a.y0), toLine(b, a.x1, a.y1))) - a.r - b.r;
+const round = (/** @type {any} */ t) => ({ x0: +t.x || 0, y0: +t.y || 0, x1: +t.x || 0, y1: +t.y || 0, r: radius(t), off: 0, z: hangs(t) || t.kind === 'POST' ? height(t) : MID, lo: hangs(t) ? height(t) - (t.kind === 'WEIGHT' ? 22 : 4) : 0, hi: hangs(t) ? (t.kind === 'WEIGHT' ? height(t) + 4 : ROD) : t.kind === 'POST' ? height(t) + 5 : free(t) ? 4 : 13 });
 /** the pairs that stand in each other: [name, name, how deep] (t0.. the things, h0.. the heads; 'tape' where it goes through one) @param {any} table @returns {any[]} */
 function clashes(table) {
   const path = solve(table), all = /** @type {any[]} */ ([]), out = /** @type {any[]} */ ([]);
@@ -417,7 +431,7 @@ function clashes(table) {
   (table.heads || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => all.push({ id: 'h' + k, b: body(path, t, t.at || 0), t }));
   for (let i = 0; i < all.length; ++i) for (let j = 0; j < i; ++j) { const d = between(all[i].b, all[j].b); if (d < 0) out.push([all[j].id, all[i].id, -d]); }
   for (const a of all) { // (against the tape: what stands beside it, only as near as it should)
-    if (hangs(a.t)) continue; const d = nearest(path, a.b.x0, a.b.y0, a.b.z).d, least = a.b.off ? a.b.off : free(a.t) || wraps(a.t) ? a.b.r : 0;
+    if (hangs(a.t)) continue; const d = nearest(path, a.b.x0, a.b.y0, a.b.z, a.b.off ? 999 : 9).d, least = a.b.off ? a.b.off : free(a.t) || wraps(a.t) ? a.b.r : 0;
     if (d < least - 0.02) out.push(['tape', a.id, least - d]);
   }
   return out;
@@ -433,12 +447,12 @@ function clear(table, was, most) {
   } else if (!sound(table)) { table = thread(table); if (!table || !table.way.length) return null; }
   const things = table.things.slice(), path = solve(table), heads = (table.heads || []).slice(), on = things.map((/** @type {any} */ _t, /** @type {number} */ k) => k).filter((/** @type {number} */ k) => free(things[k])), set = things.filter((/** @type {any} */ t) => wraps(t)).map(round);
   for (const k of on) { // (a marble, on clear floor)
-    const t = things[k], ok = (/** @type {number} */ x, /** @type {number} */ y) => nearest(path, x, y, MID).d >= radius(t) + GAP && set.every((/** @type {any} */ b) => b.z > MID + 9 || toLine(b, x, y) >= b.r + radius(t) + GAP); let p = ok(t.x, t.y) ? t : null;
+    const t = things[k], ok = (/** @type {number} */ x, /** @type {number} */ y) => nearest(path, x, y, MID).d >= radius(t) + GAP && set.every((/** @type {any} */ b) => b.lo > 4 || toLine(b, x, y) >= b.r + radius(t) + GAP); let p = ok(t.x, t.y) ? t : null;
     for (let r = 0.5; !p && r < 400; r *= 1.12) for (let i = 0; i < 24 && !p; ++i) { const x = Math.round((t.x + Math.cos(i / 24 * TAU) * r) * 10) / 10, y = Math.round((t.y + Math.sin(i / 24 * TAU) * r) * 10) / 10; if (ok(x, y)) p = { x, y }; }
     if (!p) return null; if (p !== t) things[k] = { ...t, x: p.x, y: p.y }; set.push(round(things[k]));
   }
   const put = (/** @type {any} */ t) => { // the nearest clear place along the tape
-    const ok = (/** @type {number} */ s) => { const b = body(path, t, s); return set.every((/** @type {any} */ o) => between(o, b) >= 0) && (!b.off || nearest(path, b.x0, b.y0, b.z).d >= b.off - 0.02); }, at = t.at || 0;
+    const ok = (/** @type {number} */ s) => { const b = body(path, t, s); return set.every((/** @type {any} */ o) => between(o, b) >= 0) && (!b.off || nearest(path, b.x0, b.y0, b.z, 999).d >= b.off - 0.02); }, at = t.at || 0;
     if (ok(at)) { set.push(body(path, t, at)); return t; }
     const step = Math.min(0.5, path.length / 200) / path.length;
     for (let i = 1; i * step <= 0.5; ++i) for (const d of [i, -i]) if (ok(at + d * step)) {
@@ -464,6 +478,6 @@ function berth(t, down, gap) {
   }
   return best && { x: Math.round(best.x * 100) / 100, y: Math.round(best.y * 100) / 100 };
 }
-root.S88TapePath = { FREE, LOGS, free, body, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, carry, stretch, zigzag, thread, change, sound, crossings: (/** @type {any} */ t) => { const T = read(t); lay(T); return tangles(T, OVER - 0.01); }, HANGS, hangs, height, THICK, MID, TALL };
+root.S88TapePath = { FREE, LOGS, free, body, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, carry, stretch, zigzag, thread, change, sound, crossings: (/** @type {any} */ t) => { const T = read(t); lay(T); return tangles(T, OVER - 0.01); }, HANGS, hangs, height, pull, PULL, DENSE, THICK, MID, TALL };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88TapePath;
 })(typeof window !== 'undefined' ? window : globalThis);
