@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // The tests, in three sizes (CLAUDE.md: when to run which). Run from the checkout:
 //
-//   node tools/test.mjs "/^spl:/"   the command tests whose names match (a part, or /a regular expression/): while working
-//   node tools/test.mjs rack        one product's own tests (products/products.json): its unit, engine and browser tests
+//   node tools/test.mjs "/^spl:/"   the command tests and SPL tests whose names match (or a part of one)
+//   node tools/test.mjs rack        one product's own tests (products/products.json): unit, SPL, engine, browser
 //   node tools/test.mjs together    the products with each other (tests/together)
-//   node tools/test.mjs             the fast suite: the command tests on every core and the unit tests, a few minutes
+//   node tools/test.mjs             the fast suite: the command tests on every core, the unit tests, and then every test
+//                                   written in SPL (docs/SPL-TESTS.md) and what no test touches; a few minutes
 //   node tools/test.mjs gate        before a release: the fast suite, the type and copy checks, ctest (less the CPU-time
 //                                   tests, which want a quiet machine: zsh tools/check.sh full)
 //
@@ -31,8 +32,20 @@ const run = (name, cmd, args, env = {}) => new Promise(res => {
 /** what a run of the command tests says went wrong: its FAIL lines and their detail, its count */
 const uiSays = out => out.split('\n').filter(l => /^FAIL|^HARNESS|^     |passed$/.test(l)).join('\n');
 
+/** what a run of SPL's tests says: its failures with their detail, anything new with no test, its count */
+const splSays = out => {
+  const lines = out.split('\n'), says = [];
+  for (let i = 0, on = false; i < lines.length; ++i) {
+    if (/^\S/.test(lines[i])) on = /^(FAIL|spl:)/.test(lines[i]);
+    if (on && lines[i].trim()) says.push(lines[i]);
+  }
+  return says.join('\n');
+};
+
 const { map, files, home } = await import('./products.mjs');
 if (map.products[arg] || arg === 'together') { // one product's tests, or the products with each other
+  const isSpl = (/** @type {string} */ f) => /^ui\/spl\/.*\.test\.spl$/.test(f);
+  const spl = arg === 'together' ? [] : files().filter(f => isSpl(f) && home(f) === arg);
   const mine = files().filter(f => arg === 'together' ? f.startsWith('tests/together/') : f.startsWith('tests/') && !f.startsWith('tests/together/') && home(f) === arg);
   const unit = mine.filter(f => /^tests\/(together\/)?[^/]+\.test\.mjs$/.test(f)), browser = mine.filter(f => /^tests\/browser\/[^/]+\.mjs$/.test(f) && !/\/(run|site|loop-page|pwa-[^/]*)\.mjs$/.test(f));
   const ui = mine.filter(f => /^tests\/commands\/[^/]+\.js$/.test(f) && !/\/run\.js$/.test(f)).map(f => f.replace(/.*\/|\.js$/g, ''));
@@ -43,6 +56,7 @@ if (map.products[arg] || arg === 'together') { // one product's tests, or the pr
   if (engine.length && build) jobs.push([`engine (${engine.length} files)`, 'ctest', ['--test-dir', build, '-j', String(N), '-R', `^(${engine.join('|')})(_|$)`, '--output-on-failure']]);
   else if (engine.length) console.log(`left out ${engine.length} engine tests: the engine is not built (build/engine)`);
   for (const f of browser) jobs.push([f, 'node', [f]]);
+  if (spl.length) jobs.push([`SPL (${spl.length} files)`, 'node', ['tools/spl-test.mjs', ...spl]]);
   let bad = 0; const total = jobs.length;
   if (!total) { console.log(`${arg} has no tests of its own`); process.exit(1); }
   await Promise.all(Array.from({ length: N }, async () => { while (jobs.length) { const r = await run(...jobs.shift()); if (r.code !== 0) bad++;
@@ -50,9 +64,13 @@ if (map.products[arg] || arg === 'together') { // one product's tests, or the pr
   console.log(`\n${arg}: ${total - bad} of ${total} passed in ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(bad ? 1 : 0);
 }
-if (arg && !GATE) { // one pattern: the command tests it names, here, as they run
-  const p = spawn('node', ['tests/commands/run.js', arg], { cwd: ROOT, stdio: 'inherit' });
-  p.on('close', code => process.exit(code || 0));
+if (arg && !GATE) { // one pattern: the command tests it names, here, as they run, then SPL's
+  const here = (/** @type {string[]} */ args) => new Promise(res => {
+    spawn('node', args, { cwd: ROOT, stdio: 'inherit' }).on('close', code => res(code || 0));
+  });
+  const commands = await here(['tests/commands/run.js', arg]);
+  const spl = await here(['tools/spl-test.mjs', '--if-any', arg]);
+  process.exit(commands || spl);
 } else {
   const jobs = [];
   for (let k = 0; k < N; ++k) jobs.push(run(`commands ${k + 1}/${N}`, 'node', ['tests/commands/run.js'], { SHARD: `${k}/${N}` }));
@@ -64,11 +82,13 @@ if (arg && !GATE) { // one pattern: the command tests it names, here, as they ru
   const done = await Promise.all(jobs);
   if (GATE && existsSync(join(ROOT, 'build', 'CTestTestfile.cmake'))) // (after the rest: ctest wants the cores)
     done.push(await run('ctest', 'ctest', ['--test-dir', 'build', '-j', String(N - 1), '-E', TIMED, '--output-on-failure']));
+  // (alone too: they are shared among as many machines as there are free cores, and have a time limit each)
+  done.push(await run('SPL', 'node', ['tools/spl-test.mjs']));
   let bad = 0;
   for (const r of done) {
     const ok = r.code === 0; if (!ok) bad++;
-    const say = r.name.startsWith('commands') ? uiSays(r.out) : ok ? '' : r.out.split('\n').filter(l => /fail|error|\*\*\*|not ok|assert/i.test(l)).slice(0, 20).join('\n') || r.out.slice(-1500);
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${r.name}${say && (!ok || r.name.startsWith('commands')) ? '\n' + say.split('\n').map(l => '     ' + l.trim()).join('\n') : ''}`);
+    const say = r.name.startsWith('commands') ? uiSays(r.out) : r.name === 'SPL' ? splSays(r.out) : ok ? '' : r.out.split('\n').filter(l => /fail|error|\*\*\*|not ok|assert/i.test(l)).slice(0, 20).join('\n') || r.out.slice(-1500);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${r.name}${say && (!ok || r.name === 'SPL' || r.name.startsWith('commands')) ? '\n' + say.split('\n').map(l => '     ' + l.trim()).join('\n') : ''}`);
   }
   console.log(`\n${GATE ? 'gate' : 'fast'}: ${done.length - bad} of ${done.length} passed in ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(bad ? 1 : 0);

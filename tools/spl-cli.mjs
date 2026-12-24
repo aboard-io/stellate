@@ -6,7 +6,7 @@
 //   fmt <file.spl...> [--write | --check]    Format SPL canonically via S88SplFmt
 //   asm <file.spl> [--json]                  Compile an effect and dump DSP-88 microcode & cycle cost
 //   migrate <file-or-dir...> [--check|--diff|--write]   Run SPL v1 -> v2 migration codemod
-//   test [file...]                           Run SPL test suite (default: tests/spl-v2.test.mjs)
+//   test [name or file...]                   Run the tests written in SPL (docs/SPL-TESTS.md)
 //   lsp                                      Start stdio JSON-RPC 2.0 LSP server
 
 import fs from 'node:fs';
@@ -76,7 +76,7 @@ if (!cmd || cmd === '--help' || cmd === '-h') {
     '  fmt <file.spl...> [--write | --check]',
     '  asm <file.spl> [--json]',
     '  migrate <file-or-dir...> [--check | --diff | --write]',
-    '  test [file...]',
+    '  test [name or file...]',
     '  lsp',
   ].join('\n'));
   process.exit(0);
@@ -199,13 +199,8 @@ if (cmd === 'migrate') {
 }
 
 if (cmd === 'test') {
-  const targets = files.length ? files : [path.join(ROOT, 'tests/spl-v2.test.mjs')];
-  let fail = 0;
-  for (const t of targets) {
-    const code = await runChild(path.resolve(t), []);
-    if (code !== 0) fail = 1;
-  }
-  process.exit(fail);
+  // the tests written in SPL, all of them or those named (docs/SPL-TESTS.md)
+  process.exit(await runChild(path.join(ROOT, 'tools/spl-test.mjs'), process.argv.slice(3)));
 }
 
 if (cmd === 'lsp') {
