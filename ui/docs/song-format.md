@@ -97,16 +97,19 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `pron` | object, open | none | The pronunciations of the song: a word and its sounds |
 | `sampleLoops` | object, open | none | Loop points moved for this song: a sample's name and its start and end |
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
+| `labs` | object | none | What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
+| `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
 | `lossDry` | whole number, 0 to 100 | 100 | How loud the song is under the Loss loops, in percent |
 | `loss` | list, 0 to 4 objects | empty | The four Loss loops: see [Loss loop](#loss-loop) |
 | `loops` | list, 0 to 4 objects | empty | The loops of the looper: see [Loop](#loop) |
+| `tapeTable` | object | none | The Tape Table: the loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md) |
 | `groups` | list, 0 to 4 objects | empty | The group buses: see [Group](#group) |
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |
@@ -170,6 +173,14 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 | `monoHz` | number, 40 to 300 | 120 | The frequency under which the bass is mono, in hertz |
 | `width` | number, 0 to 200 | 100 | How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud |
 | `comp` | 0 or 1 | 1 | The compressor |
+| `bus` | 0 or 1 | 0 | The bus compressor |
+| `busThr` | number, -40 to 0 | -12 | The level at which the bus compressor starts to work, in decibels |
+| `busRatio` | number, 1.5 to 10 | 4 | How hard the bus compressor works. 2 is gentle, 4 is firm and 10 is hard |
+| `busAtk` | number, 0.1 to 30 | 10 | How soon the bus compressor starts, in milliseconds. A slow one lets the hits through |
+| `busRel` | number, 0 to 1200 | 0 | How soon the bus compressor lets go, in milliseconds. 0 follows the music |
+| `busMake` | number, 0 to 15 | 0 | The level added after the bus compressor, in decibels |
+| `busMix` | number, 0 to 100 | 100 | How much of the compressed sound you hear, in percent |
+| `busHp` | number, 0 to 300 | 60 | The frequency under which the bus compressor does not listen, in hertz. 0 is off |
 | `glue` | number, 0 to 100 | 0 | How much the compressor does |
 | `tape` | number, 0 to 100 | 0 | How much tape saturation |
 | `limiter` | 0 or 1 | 1 | The limiter |
@@ -942,6 +953,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `picture` | any, or `null` | none | The scene's part of the film. The engine does not read it |
 | `id` | text, up to 16 characters | required | The identifier that sections use |
 | `name` | text, up to 16 characters | `SCENE` | The name of the scene |
 | `pats` | list, 0 to 16 of -1 to 63 | required | The pattern of each track. -1 rests |
@@ -954,6 +966,8 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `picture` | any, or `null` | none | The section's part of the film. The engine does not read it |
+| `entrance` | any, or `null` | none | How the section's picture comes in. The engine does not read it |
 | `scene` | text, up to 16 characters | required | The scene that the section plays, by its `id` |
 | `bars` | whole number, 1 to 256 | required | The length of one pass, in bars |
 | `repeat` | whole number, 1 to 64 | 1 | How many times the section plays |
@@ -1042,6 +1056,10 @@ A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
 | `high` | number, 0 to 127 | 64 | The gain of the high band |
 | `highF` | number, 0 to 127 | 90 | The frequency of the high band, 1.5 to 16 kHz. 90 is 8 kHz |
 | `cut` | number, 0 to 127 | 0 | The low cut. 0 is off |
+| `mid2` | number, 0 to 127 | 64 | The level of the second middle band. 64 is no change |
+| `mid2F` | number, 0 to 127 | 93 | The frequency of the second middle band |
+| `mid2Q` | number, 0 to 127 | 51 | The width of the second middle band. A higher value is narrower |
+| `top` | number, 0 to 127 | 0 | The high cut. 0 is off |
 
 ### Loss loop
 

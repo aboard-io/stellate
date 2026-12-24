@@ -213,21 +213,8 @@ const REPL_SAMPLES = {
   'repeat': () => 'repeat 2 as i say i end',
   'for': () => 'for n in [60, 64, 67] say n end',
   'def': () => 'def f(a) return a + 1 end',
+  'kind': () => 'kind',
   'say': () => 'say 1 + 2',
-  'track.clip': () => pick(['track.clip what="1 semi -5"', 'track.clip what="bogus" t=99'], curRng),
-  'song.export': () => pick(['song.export what="midi"', 'song.export what="bogus"'], curRng),
-  'song.bpm': () => 'song.bpm value=124',
-  'song.key': () => 'song.key value="D"',
-  'song.scale': () => 'song.scale value="DORIAN"',
-  'transport.play': () => 'transport.play',
-  'transport.stop': () => 'transport.stop',
-  'track.select': () => 'track.select t=0',
-  'track.mute': () => 'track.mute t=0 value=false',
-  'track.solo': () => 'track.solo t=0 value=false',
-  'track.vol': () => 'track.vol t=0 value=75',
-  'note.add': () => 'note.add step=0 pitch=60 len=2 vel=100',
-  'phrase.put': () => 'phrase.put text="c4 e g b"',
-  'view.set': () => 'view.set name="score"',
 };
 
 let curRng = makeRng(42);

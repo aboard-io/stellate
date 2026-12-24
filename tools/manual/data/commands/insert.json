@@ -31,6 +31,9 @@
   },
   "insert.remove": {
    "about": "Takes an insert out. The ones after it move up a place.",
+   "args": {
+    "keep": "`true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up."
+   },
    "example": "insert.add t=2 type=\"DRIVE\"\ninsert.remove t=2 slot=0",
    "see": [
     "insert.bypass",
@@ -231,6 +234,24 @@
     "insert.path",
     "prog.keep",
     "cubes"
+   ]
+  },
+  "insert.program": {
+   "about": "Plays a track through an effect written in SPL. The effect goes in the first empty place, or the one named.",
+   "args": {
+    "prog": "The program: the number of one of the song's designs, or the whole program as a map.",
+    "p": "Its knobs, each 0 to 127. Without them, the ones the program starts with."
+   },
+   "ranges": {
+    "p": "0 to 127 for each"
+   },
+   "needs": "a design that is a working music effect",
+   "changes": "the inserts, and the programs of the song when `prog` is a map",
+   "errors": "`insert.program REFUSED` when no track, group or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.",
+   "example": "design.new factory=0\ninsert.program t=2 prog=0 p=[40, 50, 60, 70]\nsay song.tracks[2].inserts[0].type",
+   "see": [
+    "insert.add",
+    "design.new"
    ]
   }
  }

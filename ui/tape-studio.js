@@ -34,6 +34,7 @@
 //     studio.height(x, y)             how high the rails are there: 240, or 0 outside the room
 //     studio.room()                   [x0, y0, x1, y1], where the walls are going
 //     studio.clear                    the colour behind everything
+//     rails, in begin's f: the places to draw a rail over when the ceiling is away (hung's own, without it)
 //   S88TapeStudio.hangers             what hangs, as [{ v, i, mat, col, at }] in tape-room.js's vertex layout (position, normal, uv)
 //                                     and materials: hook(), pulley(r, drop), wallPulley(r, out), weight(r). `turns` is on the
 //                                     part that goes round; `at` is the middle of its axle. The tape's place is said with each
@@ -254,7 +255,7 @@ function make(gl) {
     begin(f, dt = 0) {
       S.f = f; const H = S.hall || (S.hall = S.goal.slice()), k = studio.still ? 1 : 1 - Math.exp(-dt * 5); for (let i = 0; i < 4; ++i) { H[i] += (S.goal[i] - H[i]) * k; if (Math.abs(S.goal[i] - H[i]) < 0.3) H[i] = S.goal[i]; }
       const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e)); S.up = smooth(RAILS - 4, RAILS - 40, f.eye[1]);
-      const c = [Math.round(x / BAY), Math.round(y / BAY)], key = H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
+      const c = [Math.round(x / BAY), Math.round(y / BAY)], key = H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
       if (key !== S.made) { S.made = key; build(H, c, x, y); }
     },
     light(pr) {
@@ -288,7 +289,7 @@ function make(gl) {
     for (let s = 0; s < 4; ++s) { const along = s < 2 ? [H[0], H[2]] : [H[1], H[3]], at = [H[1], H[3], H[0], H[2]][s]; for (let i = Math.round((along[0] + HALF) / BAY); i <= Math.round((along[1] - HALF) / BAY); i += step) { const u = i * BAY, x = s < 2 ? u : at, y = s < 2 ? at : u, k = WALLS[s][eighth(i)]; (Math.hypot(x - ex, y - ey) < reach && S.f.d < 5000 ? bays : flat)[k].push(x, y, s, num(i, s)); } }
     const R = 60, N = 9, lo = [Math.round((H[0] + HALF) / BAY), Math.round((H[1] + HALF) / BAY)], hi = [Math.round((H[2] - HALF) / BAY), Math.round((H[3] - HALF) / BAY)];
     if (S.up > 0) for (let j = Math.max(lo[1], c[1] - R); j <= Math.min(hi[1], c[1] + R); ++j) for (let i = Math.max(lo[0], c[0] - R); i <= Math.min(hi[0], c[0] + R); ++i) { const k = i & 1 && j & 1 ? 2 : (i + j) & 1 ? 1 : 0; const close = Math.max(Math.abs(i - c[0]), Math.abs(j - c[1])) <= N; (close ? cells : beyond)[k].push(i * BAY, j * BAY, k === 1 && i & 1 ? 5 : 4, num(i, j)); if (close) for (const z of [-30, 30]) rail.push(i * BAY, j * BAY + z, 4, 0); }
-    else for (const q of new Set((S.f.hung || []).flatMap(h => [-1, 0, 1].map(k => Math.round(h[0] / BAY) + k + ',' + Math.round((h[1] - 30) / 60))))) { const [i, j] = q.split(',').map(Number); if (i >= lo[0] && i <= hi[0]) rail.push(i * BAY, j * 60 + 30, 4, 0); }
+    else for (const q of new Set((S.f.rails || S.f.hung || []).flatMap(h => [-1, 0, 1].map(k => Math.round(h[0] / BAY) + k + ',' + Math.round((h[1] - 30) / 60))))) { const [i, j] = q.split(',').map(Number); if (i >= lo[0] && i <= hi[0]) rail.push(i * BAY, j * 60 + 30, 4, 0); }
     const close = l => { const g = []; for (let i = 0; i < l.length; i += 4) g.push(l.slice(i, i + 4)); return g.sort((a, b) => Math.hypot(a[0] - ex, a[1] - ey) - Math.hypot(b[0] - ex, b[1] - ey)).flat(); };
     near.forEach((m, k) => put(m, close(bays[k]))); far.forEach((m, k) => put(m, flat[k])); put(panes, bays[3]); put(flush, flat[3]); over.forEach((m, k) => put(m, close(cells[k]))); away.forEach((m, k) => put(m, beyond[k])); put(bars, rail); put(posts, [0, 1, 2, 3].flatMap(k => [H[k & 1 ? 2 : 0], H[k > 1 ? 3 : 1], 6 + k, 0]));
   };

@@ -3,7 +3,8 @@
 //                picture of the change from one to the other
 //   video-desk   the page: the scenes as a strip, the picture large, what is in the scene from front to back, and the
 //                settings of what is chosen
-// What can be done to a scene is here too (act), each one step of the song's own undo. The engine draws (video-engine.js),
+// What can be done to a scene is here too (act), each a command (film.* in ui/os/app/film.js, section.* where the film follows the
+// music) and one step of the song's own undo. The engine draws (video-engine.js),
 // the small pictures are ui/kit/video-pictures.js, and spl-ui.js lends the song, the settings and the clock (host).
 (function (root) {
 'use strict';
@@ -23,43 +24,40 @@ const barsOf = sc => Math.max(1, sc.bars || 4);
 const linked = () => !!H.song()?.film?.linked && !!H.song().sections.length;
 let held = null, previous = null;
 function changed() { rev++; H.render(); H.paint(); setTimeout(() => P.refresh(), 0); }
-function write(label, ops, at) {
-  if (!ops.length) return;
-  if (!H.song().film) previous = held || JSON.stringify(H.project());
-  if (at != null) { H.ui.vid_sel_scene = at; H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }
-  H.Doc.dispatch(ops, { label });
-  H.project(); H.save(); changed();
-}
-function link(p) {
-  const s = H.song(), seen = new Set(), ops = [H.O.set(['film'], { linked: true, master: copy(p.master) })];
-  s.sections.forEach((sec, i) => {
-    const k = s.scenes.findIndex(x => x.id === sec.scene), shot = p.scenes[i % p.scenes.length];
-    if (k < 0) return;
-    if (!seen.has(k)) ops.push(H.O.set(['scenes', k, 'picture'], copy(shot)));
-    seen.add(k);
-    ops.push(H.O.set(['sections', i, 'entrance'], copy(shot.trans)));
-    if (sec.picture) ops.push(H.O.set(['sections', i, 'picture'], null));
-  });
-  write('FOLLOW MUSIC SCENES', ops, 0);
-}
-function commit(label, before) {
-  const p = H.project();
+/** a command for the film, one step of undo. at: the scene chosen after; before: the film as it was, when a drag has moved this copy of it */
+function run(id, a, label, at, before) {
+  const s = H.song(), was = before || held || JSON.stringify(H.project()), chose = [H.ui.vid_sel_scene, H.ui.vid_sel_obj, H.ui.vid_part], args = { ...a };
   held = null;
-  if (JSON.stringify(p) === before) return;
-  if (!linked()) {
-    if (!H.song().film) H.runtime.proj = JSON.parse(before);
-    write(label, [H.O.set(['film'], copy(p))]);
-    return;
-  }
-  const old = JSON.parse(before), s = H.song(), ops = [];
+  if (!s.film) previous = was;
+  // (a film not yet the song's, or a musical scene with no picture yet: the command begins from the one shown)
+  if (/^film\./.test(id) && !a.film && (!s.film || (linked() && !s.sections[a.i]?.picture && !s.scenes.find(x => x.id === s.sections[a.i]?.scene)?.picture))) args.from = JSON.parse(was);
+  if (at != null) { H.ui.vid_sel_scene = at; H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }
+  const ok = root.S88C.exec(id, args, { label }) !== false;
+  if (!ok) { [H.ui.vid_sel_scene, H.ui.vid_sel_obj, H.ui.vid_part] = chose; if (before) H.runtime.proj = JSON.parse(was); }
+  H.project(); H.save(); changed();
+  return ok;
+}
+/** a thing as the command finds it: its name in the song, or its place when the song has not named it */
+function ref(id, i = sel()) {
+  const shot = H.song().film && root.S88App.film.shotAt(H.song(), i);
+  return shot && !(shot.objects || []).some(o => o.id === id) ? scenes()[i].objects.findIndex(o => o.id === id) : id;
+}
+/** what is new in b, by its fields; a place at the start or the end by its own */
+function news(a, b) {
+  const out = {};
+  for (const k of Object.keys(b)) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out[k] = (k === 'start' || k === 'end') && a[k] ? news(a[k], b[k]) : copy(b[k]);
+  return out;
+}
+/** settings moved on this copy of the film (a slider, a hand on the picture) said as the commands that set them */
+function commit(label, before) {
+  const p = H.project(), old = JSON.parse(before), list = [], some = o => Object.keys(o).length > 0;
+  held = null;
   p.scenes.forEach((shot, i) => {
-    const sec = s.sections[i], k = s.scenes.findIndex(x => x.id === sec.scene);
-    if (JSON.stringify(shot) === JSON.stringify(old.scenes[i])) return;
-    const { trans, ...body } = shot, { trans: was, ...prior } = old.scenes[i];
-    if (JSON.stringify(trans) !== JSON.stringify(was)) ops.push(H.O.set(['sections', i, 'entrance'], copy(trans)));
-    if (JSON.stringify(body) !== JSON.stringify(prior)) ops.push(H.O.set(sec.picture ? ['sections', i, 'picture'] : ['scenes', k, 'picture'], copy(body)));
+    const was = old.scenes[i], change = news(was.trans, shot.trans);
+    if (some(change)) list.push(['film.change', { i, set: change }]);
+    shot.objects.forEach((o, n) => { const set = news(was.objects[n], o); if (some(set)) list.push(['film.thingSet', { i, id: ref(o.id, i), set }]); });
   });
-  write(label, ops);
+  for (const [id, a] of list) run(id, a, label, null, before);
 }
 function edit(label, fn) { const before = held || JSON.stringify(H.project()); fn(H.project()); commit(label, before); }
 function nudge(fn) { held = held || JSON.stringify(H.project()); fn(H.project()); H.paint(); }
@@ -81,25 +79,20 @@ function onDoc(why, ops) {
     H.save(); changed();
   }
 }
+/** the strip of a film that follows the music is the arrangement: its sections are what is copied, moved and stretched */
 function arrange(action, a = {}) {
-  const E = root.S88Edits, s = H.song(), i = a.scene ?? sel(), sec = s.sections[i];
+  const s = H.song(), k = a.scene ?? sel(), sec = s.sections[k];
   if (!sec) return;
-  const k = s.scenes.findIndex(x => x.id === sec.scene);
   switch (action) {
-    case 'repeat': if (s.sections.length < 512) write('REPEAT SECTION', E.ghostSection(s, i), i + 1); break;
-    case 'copy': write('COPY SECTION', E.copySection(s, i), i + 1); break;
-    case 'add': {
-      const ops = E.copySection(s, i);
-      if (ops.length) write('ADD SECTION', [...ops, H.O.set(['scenes', s.scenes.length, 'picture'], VE().makeScene(i + 1)), H.O.set(['sections', i + 1, 'picture'], null)], i + 1);
-      break;
-    }
-    case 'remove': if (s.sections.length > 1) write('REMOVE SECTION', E.removeSection(s, i), Math.min(i, s.sections.length - 2)); break;
-    case 'move': write('MOVE SECTION', E.moveSection(s, i, i + a.dir), i + a.dir); break;
-    case 'bars': write('SECTION LENGTH', E.sectionBars(s, i, clamp(Math.round(a.bars != null ? a.bars / (sec.repeat || 1) : sec.bars + a.delta), 1, 256))); break;
-    case 'name': write('NAME SCENE', [H.O.set(['scenes', k, 'name'], a.value.slice(0, 16))]); break;
-    case 'private': write('PICTURE FOR THIS SECTION', [H.O.set(['sections', i, 'picture'], sec.picture ? null : copy(scene()))]); break;
+    case 'repeat': run('section.ghost', { k }, 'REPEAT SECTION', k + 1); break;
+    case 'copy': run('section.copy', { k }, 'COPY SECTION', k + 1); break;
+    case 'remove': if (s.sections.length > 1) run('section.remove', { k }, 'REMOVE SECTION', Math.min(k, s.sections.length - 2)); break;
+    case 'move': run('section.move', { k, to: k + a.dir }, 'MOVE SECTION', k + a.dir); break;
+    case 'bars': run('section.bars', { k, bars: clamp(Math.round(a.bars != null ? a.bars / (sec.repeat || 1) : sec.bars + a.delta), 1, 256) }, 'SECTION LENGTH'); break;
   }
 }
+/** a thing put in the scene chosen, and chosen */
+function add(label, o) { if (!run('film.put', { i: sel(), thing: o }, label)) return false; const l = scene().objects; H.ui.vid_sel_obj = l[l.length - 1].id; H.ui.vid_part = ''; return true; }
 
 // ---- what is chosen
 function pick(i, id, part) {
@@ -111,69 +104,51 @@ function play(i) { // show the change into scene i
   H.runtime.previewTrans = { active: true, scene: i, startMs: performance.now(), durMs: clamp((sc.trans.beats || 2) * 60000 / Math.max(40, bpm), 650, 3200), progress: 0, hold: false };
 }
 
-/** the order things are drawn in: forward is dir 1. Past the last of its layer it goes on to the next layer */
-function order(sc, id, dir) {
-  const from = sc.objects.findIndex(o => o.id === id), o = sc.objects[from]; if (!o) return false;
-  let to = from + dir; while (sc.objects[to] && sc.objects[to].layer !== o.layer) to += dir;
-  if (sc.objects[to]) { sc.objects[from] = sc.objects[to]; sc.objects[to] = o; return true; }
-  const layer = o.layer - dir; if (layer < 0 || layer > 3) return false;
-  sc.objects.splice(from, 1); o.layer = layer; if (dir > 0) sc.objects.unshift(o); else sc.objects.push(o);
-  return true;
-}
-
 const DO = {
   video_school() {
-    edit('NEW SCHOOL', () => {
-      const o = VE().makeObject('TORUS3D', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
-        patch:[{track:0, signal:'FALL', port:'SCALE', amount:55}, {track:0, signal:'LFO', port:'TURN', amount:25}] });
-      scene().objects.push(o); H.ui.vid_sel_obj = o.id; H.ui.vid_part = '';
-    });
+    add('NEW SCHOOL', VE().makeObject('TORUS3D', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
+      patch:[{track:0, signal:'FALL', port:'SCALE', amount:55}, {track:0, signal:'LFO', port:'TURN', amount:25}] }));
     show();
   },
-  video_link() { if (H.song().sections.length) link(H.project()); },
+  video_link() { if (H.song().sections.length) run('film.link', { film: copy(H.project()) }, 'FOLLOW MUSIC SCENES', 0); },
   video_repeat() { if (linked()) arrange('repeat'); },
-  video_private() { if (linked()) arrange('private'); },
+  video_private() { if (linked()) run('film.own', { i: sel() }, 'PICTURE FOR THIS SECTION'); },
   video_open(a) { H.ui.zoom_row = 'video'; H.ui.raw_drawer = ''; H.load(); pick(a.scene ?? sel(), '', a.part); },
   video_pick(a) { pick(a.scene, a.id, a.part); },
-  video_scene_add() { if (linked()) return arrange('add'); edit('ADD SCENE', p => { const at = p.scenes.length ? sel() + 1 : 0, sc = VE().makeScene(p.scenes.length); p.scenes.splice(at, 0, sc); H.ui.vid_sel_scene = at; H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }); K.announce('Scene added'); },
-  video_scene_copy(a) { if (linked()) return arrange('copy', a); edit('COPY SCENE', p => { const i = a.scene ?? sel(), c = VE().cloneScene(p.scenes[i]); p.scenes.splice(i + 1, 0, c); H.ui.vid_sel_scene = i + 1; H.ui.vid_sel_obj = ''; }); },
-  video_scene_remove(a) { if (linked()) return arrange('remove', a); if (scenes().length < 2) return; edit('REMOVE SCENE', p => { p.scenes.splice(a.scene ?? sel(), 1); H.ui.vid_sel_scene = sel(); H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }); K.announce('Scene removed'); },
-  video_scene_bars(a) { if (linked()) return arrange('bars', a); edit('SCENE LENGTH', p => { const sc = p.scenes[a.scene ?? sel()]; sc.bars = clamp(a.bars != null ? a.bars : barsOf(sc) + a.delta, 1, 32); }); },
-  video_scene_move(a) { if (linked()) return arrange('move', a); const i = a.scene ?? sel(), to = i + a.dir; if (!scenes()[to]) return; edit('MOVE SCENE', p => { const [sc] = p.scenes.splice(i, 1); p.scenes.splice(to, 0, sc); H.ui.vid_sel_scene = to; }); },
-  video_scene_set(a) { if (linked() && a.field === 'name') return arrange('name', a); edit(a.label || 'SCENE', p => { p.scenes[a.scene ?? sel()][a.field] = a.value; }); },
-  video_layer(a) { edit('LAYER', () => { const l = scene().layers[a.layer]; l.mute = !l.mute; }); },
+  video_scene_add() { const i = sel(), on = linked(); if (run('film.add', { i, scene: VE().makeScene(on ? i + 1 : scenes().length) }, on ? 'ADD SECTION' : 'ADD SCENE', i + 1)) K.announce('Scene added'); },
+  video_scene_copy(a) { if (linked()) return arrange('copy', a); const i = a.scene ?? sel(); run('film.dup', { i }, 'COPY SCENE', i + 1); },
+  video_scene_remove(a) { if (linked()) return arrange('remove', a); if (scenes().length < 2) return; const i = a.scene ?? sel(); if (run('film.remove', { i }, 'REMOVE SCENE', Math.min(sel(), scenes().length - 2))) K.announce('Scene removed'); },
+  video_scene_bars(a) { if (linked()) return arrange('bars', a); const i = a.scene ?? sel(); run('film.set', { i, set: { bars: clamp(a.bars != null ? a.bars : barsOf(scenes()[i]) + a.delta, 1, 32) } }, 'SCENE LENGTH'); },
+  video_scene_move(a) { const i = a.scene ?? sel(), to = i + a.dir; if (!scenes()[to]) return; if (linked()) return arrange('move', a); run('film.move', { i, to }, 'MOVE SCENE', to); },
+  video_scene_set(a) { run('film.set', { i: a.scene ?? sel(), set: { [a.field]: a.value } }, a.label || 'SCENE'); },
+  video_layer(a) { run('film.layer', { i: sel(), layer: a.layer }, 'LAYER'); },
   video_add(a) { // (from the picker)
-    H.load(); let name = '';
-    edit('ADD ' + String(a.id).split(':')[0], () => { const o = P.make(a.id); name = o.name; scene().objects.push(o); H.ui.vid_sel_obj = o.id; H.ui.vid_part = ''; });
-    DO.video_dialog({}); focusSoon('thing:' + H.ui.vid_sel_obj); K.announce(name + ' added');
+    H.load(); const o = P.make(a.id); add('ADD ' + String(a.id).split(':')[0], o);
+    DO.video_dialog({}); focusSoon('thing:' + H.ui.vid_sel_obj); K.announce(o.name + ' added');
   },
   video_swap(a) { // another thing in its place: where it stands and its colour stay
     const o = thing(); if (!o) return DO.video_dialog({});
-    edit('CHANGE THING', () => { const n = P.make(a.id), fills = k => k === 'VSE' || k === 'CLIP' || k === 'PHOTO', same = n.kind === o.kind || fills(n.kind) === fills(o.kind);
-      const keep = same ? { start: o.start, end: o.end, layer: o.layer, blend: o.blend } : { layer: o.layer };
-      Object.assign(n, keep, { id: o.id, visible: o.visible, color: o.color, patch: o.patch || [], react: o.react, fadeIn: o.fadeIn, fadeOut: o.fadeOut, wipeIn: o.wipeIn, ease: o.ease });
-      if (n.kind === o.kind) Object.assign(n, { speed: o.speed, spin: o.spin, style: o.style, text: o.text, font: o.font, clipLook: o.clipLook, clipFps: o.clipFps });
-      scene().objects.splice(scene().objects.indexOf(o), 1, n); });
+    run('film.thingSwap', { i: sel(), id: ref(o.id), thing: P.make(a.id) }, 'CHANGE THING');
     DO.video_dialog({}); focusSoon('swap');
   },
   video_change(a) { // (from the picker) how the chosen scene comes in
     const i = sel(); DO.video_dialog({}); focusSoon(H.ui.vid_part === 'change' && H.ui.zoom_row === 'video' ? 'swap' : H.ui.zoom_row === 'video' ? 'change:' + i : 'c' + i);
-    edit('CHANGE TO ' + P.changeName(a.mode).toUpperCase(), p => { p.scenes[i].trans.mode = a.mode; });
+    run('film.change', { i, set: { mode: a.mode } }, 'CHANGE TO ' + P.changeName(a.mode).toUpperCase());
     if (!K.reduced() && H.ui.zoom_row === 'video') play(i);
   },
   video_dialog(a) { if (a.scene != null) H.ui.vid_sel_scene = clamp(a.scene, 0, scenes().length - 1); H.ui.vid_dialog = a.open || ''; if (a.open) H.load(); H.render(); },
-  video_thing_show(a) { edit('SHOW OR HIDE', () => { const o = thing(a.id); o.visible = !o.visible; }); },
-  video_thing_copy(a) { edit('COPY THING', () => { const l = scene().objects, i = l.indexOf(thing(a.id)), c = VE().cloneObject(l[i]); for (const q of [c.start, c.end]) if (q.w < 90) { q.x = clamp(q.x + 6, 0, 100); q.y = clamp(q.y + 6, 0, 100); } l.splice(i + 1, 0, c); H.ui.vid_sel_obj = c.id; }); },
-  video_thing_remove(a) { edit('REMOVE THING', () => { const l = scene().objects, i = l.indexOf(thing(a.id)); l.splice(i, 1); H.ui.vid_sel_obj = l.length ? l[Math.min(i, l.length - 1)].id : ''; }); H.focus = 'thing:' + H.ui.vid_sel_obj; K.announce('Removed'); },
-  video_thing_order(a) { edit(a.dir > 0 ? 'FORWARD' : 'BACK', () => { order(scene(), a.id || H.ui.vid_sel_obj, a.dir); }); },
-  video_thing_set(a) { edit(a.label || 'THING', () => { const o = thing(a.id); if (o) o[a.field] = a.value; }); },
+  video_thing_show(a) { const o = thing(a.id); if (o) run('film.thingShow', { i: sel(), id: ref(o.id) }, 'SHOW OR HIDE'); },
+  video_thing_copy(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (run('film.thingDup', { i: sel(), id: ref(o.id) }, 'COPY THING')) H.ui.vid_sel_obj = scene().objects[at + 1].id; },
+  video_thing_remove(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (!run('film.thingRemove', { i: sel(), id: ref(o.id) }, 'REMOVE THING')) return; const l = scene().objects; H.ui.vid_sel_obj = l.length ? l[Math.min(at, l.length - 1)].id : ''; H.focus = 'thing:' + H.ui.vid_sel_obj; K.announce('Removed'); },
+  video_thing_order(a) { const o = thing(a.id); if (o) run('film.thingOrder', { i: sel(), id: ref(o.id), dir: a.dir }, a.dir > 0 ? 'FORWARD' : 'BACK'); },
+  video_thing_set(a) { const o = thing(a.id); if (o) run('film.thingSet', { i: sel(), id: ref(o.id), set: { [a.field]: a.value } }, a.label || 'THING'); },
   video_follow() { H.ui.vid_sync_playhead = H.ui.vid_sync_playhead === false; rev++; H.render(); H.paint(); },
 };
 function act(a) { const f = DO[a.do]; if (f) f(a); return !!f; }
 
 /** a picture from another page (the Visual Lab), into the scene chosen */
 function addPhoto(url, name, turn) {
-  edit('ADD PICTURE', () => { const o = VE().makeObject('PHOTO', 2, { photo: url, name: String(name || 'Picture').slice(0, 28) }); o.start.scale = 85; o.end.scale = 92; o.start.rot = o.end.rot = turn || 0; scene().objects.push(o); H.ui.vid_sel_obj = o.id; });
+  const o = VE().makeObject('PHOTO', 2, { photo: url, name: String(name || 'Picture').slice(0, 28) }); o.start.scale = 85; o.end.scale = 92; o.start.rot = o.end.rot = turn || 0; add('ADD PICTURE', o);
   H.ui.zoom_row = 'video'; H.render();
 }
 
@@ -513,18 +488,18 @@ function lyrics(s, barFloat) {
 
 root.S88Video = {
   lyrics,
-  /** another video in this one's place, as one step of undo */
-  replace(label, next) { if (linked()) return link(next); H.ui.vid_sel_scene = 0; H.ui.vid_sel_obj = ''; edit(label, p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, copy(next)); }); },
+  /** another video in this one's place, as one step of undo; follow: fitted to the music */
+  replace(label, next, follow) { run(follow || linked() ? 'film.link' : 'film.load', { film: copy(next) }, label, 0); },
   host(o) { H = o; if (H.song()?.film) H.runtime.proj = VE().filmProject(H.song()); P.host({ scenes, playing: () => H.playing(), at: sel }); H.Doc.listeners.push(onDoc); },
   wipe(i, mode, beats, amount = 1) {
     if (i < 1 || !scenes()[i]) return;
-    edit('GLITCH WIPE', p => Object.assign(p.scenes[i].trans, { mode, beats, amount, rev:false }));
+    run('film.change', { i, set: { mode, beats, amount, rev:false } }, 'GLITCH WIPE');
   },
   keepClip(i, clip) {
     H.ui.vid_sel_scene = i;
-    edit('KEEP VIDEO CLIP', () => { scene().objects.push(clip); H.ui.vid_sel_obj = clip.id; });
+    add('KEEP VIDEO CLIP', clip);
   },
-  project: () => H.project(), act, addPhoto, onFrame, order, play,
+  project: () => H.project(), act, addPhoto, onFrame, play,
   /** what the SPL screens are told: rev changes with anything that is drawn from it */
   context() { const p = H.project(); if (p !== last) { last = p; rev++; setTimeout(() => P.refresh(), 0); } return { rev, scenes: p.scenes.map(s => ({ name: s.name, bars: barsOf(s) })), thing: thing() ? P.idOf(thing()) : '', mode: scenes().length ? scene().trans.mode : 'CUT' }; },
   /** the address of what is on the page, and back */

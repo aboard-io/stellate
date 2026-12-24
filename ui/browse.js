@@ -64,9 +64,11 @@ const circuit = async i => { const m = await getJson('micro/' + i.ref + '.json')
 const lively = l => (l || []).filter(x => x && x.type !== 'OFF'), tooMany = 'This sound has all the effects it can hold';
 /** the ops that put effects at the end of a sound's own */
 const adds = (s, t, l) => { const have = lively(s.tracks[t].inserts); if (have.length + l.length > M.MAX_INSERTS) throw new Error(tooMany); return [O.set(['tracks', t, 'inserts'], have.concat(l))]; };
+/** the ops that put a built circuit M at the end of sound T, set to P */
+const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error('This song has 64 effects of its own already'); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (p && p.length === (m.knobs || []).length ? p : m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; };
 /** the ops of a part of a sound or of a pattern, on sound T and its pattern P, as a function of the song */
 async function partOps(t, i, p, whole) {
-  if (i.kind === 'effects') { const m = await circuit(i); return s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error('This song has 64 effects of its own already'); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; }; }
+  if (i.kind === 'effects') return circuitOps(await circuit(i), t);
   if (i.kind === 'wear') { const c = root.S88SysModules.AGING_CHAINS.find(x => x.id === i.ref); if (!c) throw new Error(i.name + ' is not here'); return s => adds(s, t, c.units.map(u => M.insert({ ...u, on: 1 }))); }
   if (i.kind === 'chains') { const c = await chainOf(i), ins = await presets('inserts'), fx = await presets('fx'), sound = c.sound && Lib.items().find(x => x.name === (c.sound.patch || c.sound.kit) && x.kind === (c.sound.kit ? 'kits' : 'patches')), put = whole && sound ? await SK.itemOps(t, sound) : () => [];
     return s => put(s).concat(O.set(['tracks', t, 'inserts'], c.inserts.map(n => Lib.named(ins, n)).filter(Boolean).map(x => M.insert(x.insert))), O.set(['tracks', t, 'width'], c.width ?? 100), ...c.fx.flatMap((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? [O.set(['fx', k], { ...s.fx[k], ...f, ret: f.ret || 70, feed: (c.feeds || [])[k] || 0 })] : []; }), O.set(['tracks', t, 'sends'], (s.tracks[t].sends || [0, 0, 0]).map((v, k) => (c.fx[k] ? c.sends[k] : v)))); }
@@ -146,6 +148,6 @@ function search(q, shelf) {
 }
 // (a sound or a song kept anywhere in the page is in the library at once)
 for (const k of ['saveUser', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
-return { ready: () => coming || (coming = make()), get shelves() { return shelves; }, get: id => byId.get(id) || null, search, hear, use, stop, remove, again, get on() { return on; }, family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null };
+return { ready: () => coming || (coming = make()), get shelves() { return shelves; }, get: id => byId.get(id) || null, search, hear, use, stop, circuitOps, remove, again, get on() { return on; }, family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null };
 };
 })(window);

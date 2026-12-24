@@ -53,9 +53,11 @@ function set(steps, i, change) {
 }
 
 // ======================================================================= the lane
-const PT = () => root.S88Parts, HW = () => root.S88HwControls, M = () => root.S88, Doc = () => root.S88Doc, O = () => root.S88Ops, T = () => root.S88Type;
+const PT = () => root.S88Parts, HW = () => root.S88HwControls, M = () => root.S88, T = () => root.S88Type;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), px = v => String(Math.round(v * 100) / 100);
 const PER = 16;
+/** a command on the pattern shown here */
+const exec = (t, id, args, how) => root.S88C.exec(id, args, { ...how, at: { track: t, pattern: pattern(t).p } });
 /** what is set on a panel and is no part of the song: the page of a long pattern, FLOW, writing from the keys */
 const state = { page: 0, flow: false, write: false, at: 0, spare: [], wrote: null, held: [], seen: null, drawn: '' };
 const pattern = t => { const tr = M().song.tracks[t], p = clamp(tr.cur || 0, 0, tr.patterns.length - 1); return { p, tr, pat: tr.patterns[p] }; };
@@ -112,7 +114,7 @@ const LENGTHS = [8, 12, 16, 24, 32, 48, 64];
 /** its hands. EL holds the lane; O as it was drawn with, and AGAIN(html) to put the next one there */
 function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const t = o.track;
-  const put = (steps, label, merge) => { const { p, pat } = pattern(t), notes = write(steps, pat.notes, M().note); Doc().dispatch([O().set(['tracks', t, 'patterns', p, 'notes'], notes)], { label, merge }); state.seen = pattern(t).pat; state.wrote = state.seen.notes; };
+  const put = (steps, label, merge) => { const { pat } = pattern(t), notes = write(steps, pat.notes, M().note); exec(t, 'notes.put', { notes }, { label, merge }); state.seen = pattern(t).pat; state.wrote = state.seen.notes; };
   const redraw = () => root.S88Type.at(box, again), again = () => { const keep = document.activeElement && box.contains(document.activeElement) ? [...document.activeElement.attributes].find(a => /^data-cl-/.test(a.name)) : null; const n = document.createElement('div'); n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); if (keep) { const b = el.querySelector(`[${keep.name}="${keep.value}"]`); if (b) b.focus({ preventScroll: true }); } };
   if (o.pegs) root.S88ClassicPegs.bind(box, o, { put, redraw });
   o.redraw = redraw; state.seen = pattern(t).pat;
@@ -140,15 +142,15 @@ function bind(el, o) {
     const r = flow(steps, i, to, state.spare); state.spare = r.spare; put(r.steps, 'TIME');
   }
   function act(what) {
-    const { tr, p, pat } = pattern(t), steps = read(pat), go = q => { if (M().queuePattern) M().queuePattern(t, q); if (!playing()) Doc().dispatch([O().set(['tracks', t, 'cur'], q)], { label: 'PATTERN', history: false }); state.page = 0; };
+    const { tr, p, pat } = pattern(t), steps = read(pat), go = i => { exec(t, 'pattern.launch', { i }); state.page = 0; };
     if (what === 'flow') state.flow = !state.flow; else if (what === 'write') { state.write = !state.write; state.at = 0; }
     else if (what === 'page') state.page = (state.page + 1) % Math.ceil(pat.len / PER);
     else if (/^(left|right)$/.test(what)) { const by = what === 'left' ? -1 : 1; if (steps.every(s => s.t !== 'note' || s.n + by >= 0 && s.n + by <= 127)) put(steps.map(s => (s.t === 'note' ? { ...s, n: s.n + by } : s)), 'PEGS'); }
     else if (/^(up|down)$/.test(what)) { const n = steps.length, by = what === 'up' ? 1 : n - 1; put(steps.map((_, i) => steps[(i + by) % n]), 'PEGS'); }
     else if (/^oct/.test(what)) root.S88ClassicPegs.shift(t, o, what === 'oct+' ? 12 : -12);
     else if (what === 'pat-') go(p - 1); else if (what === 'pat+') go(p + 1);
-    else if (what === 'new') { const pats = tr.patterns.length; if (pats < 64) { Doc().dispatch(root.S88Edits.addPattern(M().song, t, root.S88Edits.nextPatternName(tr), pat.len), { label: 'NEW PATTERN' }); go(pats); } }
-    else if (what === 'len') Doc().dispatch(root.S88Edits.setPatternLength(M().song, t, p, LENGTHS.find(n => n > pat.len) || LENGTHS[0]), { label: 'STEPS' });
+    else if (what === 'new') { const n = tr.patterns.length; if (exec(t, 'pattern.new', {}) !== false) go(n); }
+    else if (what === 'len') exec(t, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] });
     else if (what === 'clear') put(steps.map(s => ({ ...s, t: 'rest', was: null })), 'CLEAR');
     else { const [, k, way] = /^(pitch|time)([+-])$/.exec(what) || []; if (k) put(roll(steps, k, way === '+' ? 1 : -1), k.toUpperCase()); }
   }

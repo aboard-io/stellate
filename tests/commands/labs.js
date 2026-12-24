@@ -1,0 +1,114 @@
+// The labs' commands (ui/os/app/labs.js, lab-*.js) over the labs' store (ui/os/core/lab-store.js): each lab set up, patched and put
+// back with no page; every setting by its name; and whatever a hand does to a lab found again as the commands that make it.
+'use strict';
+module.exports = (H, assert) => {
+  const { M } = H, W = /** @type {any} */ (window), Doc = W.S88Doc, C = W.S88C, S = W.S88LabStore, O = W.S88Ops, T = {};
+  const run = async (id, args) => { const r = await C.exec(id, args || {}); await H.tick(2); return r; }, clone = x => JSON.parse(JSON.stringify(x));
+  let seed = 11; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(R() * l.length)];
+  T['labs: every setting of every lab has a command, a name, a range and a readout, and takes what it says'] = async () => {
+    for (const id of S.all()) {
+      const lab = S.get(id), s = S.state(id); let n = 0;
+      for (const k of lab.keys(s)) { const x = lab.setting(s, k); if (!x) continue; ++n; const act = x.names ? 'choose' : 'set', d = C.describe(id + '.' + act, { control: k });
+        assert(x.name, id + ' ' + k); assert(S.at(s, x.path) !== undefined, id + ' ' + k + ' is nowhere: ' + x.path); assert.strictEqual(d.label, x.name);
+        if (x.names) { assert.strictEqual(new Set(x.names).size, x.names.length, id + ' ' + k + ': two choices of one name'); assert.strictEqual(d.kind, 'choice'); assert(d.opts.length > 1); assert(S.nameOf(x, S.at(s, x.path)) !== undefined, id + ' ' + k + ' stands on none of its choices'); }
+        else { assert.strictEqual(d.kind, 'number', id + ' ' + k); assert(d.min < d.max && typeof d.text === 'string', id + ' ' + k); assert(x.def >= x.lo && x.def <= x.hi, id + ' ' + k + ' starts outside its range'); assert.strictEqual(S.kept(x, 1e9), x.hi); assert.strictEqual(S.kept(x, -1e9), x.lo); } }
+      console.log('     ' + id + ': ' + n + ' settings');
+    }
+  };
+  T['labs: what a hand does to a lab is found again as commands, and they make the same state'] = async () => {
+    for (const id of S.all()) {
+      const lab = S.get(id); let cur = S.clone(S.state(id)), whole = 0;
+      for (let i = 0; i < 60; ++i) {
+        const is = S.clone(cur); for (let j = 1 + Math.floor(R() * 4); j; --j) { const k = pick(lab.keys(is)), x = k && lab.setting(is, k); if (!x) continue; const v = S.kept(x, x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo)), o = x.path.slice(0, -1).reduce((q, w) => q[w], is); o[x.path[x.path.length - 1]] = v; }
+        const list = S.acts(id, cur, is); let got = cur; for (const [act, args] of list) { assert(C.get(id + '.' + act), 'no command ' + id + '.' + act); if (act === 'put') ++whole; got = S.change(id, got, act, args).state; }
+        assert(S.same(got, is), id + ' ' + JSON.stringify(list).slice(0, 300)); cur = is;
+      }
+      assert(whole < 6, id + ': ' + whole + ' of 60 changes had no command of their own');
+    }
+  };
+  T['labs: a setting goes into the song by its command, in its range, by number or by what it reads, and undo takes it out'] = async () => {
+    const st = () => M.song.labs.drone; assert(!M.song.labs); await run('drone.set', { control: 'v1.x', value: 80 }); assert.strictEqual(st().voices[0].x, 80); assert.strictEqual(C.getValue('drone.set', { control: 'v1.x' }), 80);
+    H.undo(); assert(!M.song.labs, 'one step'); await run('drone.set', { control: 'space', value: 400 }); assert.strictEqual(st().space, 100);
+    await run('drone.choose', { control: 'delay.div', value: '1/4' }); assert.strictEqual(st().delay.div, 9); await run('drone.set', { control: 'delay.time', value: '3 s' }); assert.strictEqual(C.describe('drone.set', { control: 'delay.time' }).text, '3.0 s'); assert.strictEqual(st().delay.div, 0, 'a time by hand is not the song\'s');
+    assert.strictEqual(C.exec('drone.set', { control: 'v9.x', value: 1 }), false); assert(/no control/.test(C.whyNot('drone.set', { control: 'v9.x' }))); assert(/choice/.test(C.whyNot('drone.set', { control: 'v1.cube' })));
+    assert(!JSON.parse(M.songForEngine()).labs, 'the engine is not sent it'); assert(W.S88SongSpl.build, 'songs are scripts'); const back = W.S88Schema.migrate(clone(M.song)); assert(S.same(back.labs, M.song.labs)); assert(W.S88SongSpl.write(M.song).includes('labs'));
+    await run('drone.clear'); assert(!M.song.labs.drone); H.undo(); assert(st());
+  };
+  T['labs: the drone is played by commands alone: a program, a tuning, lines, effects, LFOs and a move to a stored sound'] = async () => {
+    const st = () => S.state('drone'), D = W.S88DroneVoices;
+    for (const p of D.PRESETS.slice(0, 6)) { await run('drone.use', { value: p.id }); assert.strictEqual(st().preset, p.id); }
+    await run('drone.tuning', { value: 'et12' }); assert.strictEqual(st().tuning, 'et12'); await run('drone.example', { value: 1 }); await run('drone.tie', { from: 'v1', to: 'f3', amt: 40 }); assert.strictEqual(C.getValue('drone.set', { control: 'v1>f3' }), 40);
+    await run('drone.connect', { lfo: 2, to: 'v1>f3', amt: -30 }); assert(D.route(st(), 2, 'v1>f3')); await run('drone.untie', { from: 'v1', to: 'f3' }); assert(!D.route(st(), 2, 'v1>f3'), 'its LFO goes with it');
+    const n = st().inserts.length; await run('drone.insert', { type: 'ENSEMBLE', v: 2 }); assert.strictEqual(st().inserts.length, n + 1); const x = st().inserts.find(q => q.type === 'ENSEMBLE' && q.gear === 2); await run('drone.set', { control: 'i' + x.id + '.mix', value: 33 }); await run('drone.carry', { k: x.id, v: 3 }); assert(st().inserts.some(q => q.type === 'ENSEMBLE' && q.gear === 3 && q.mix === 33)); H.undo(); await run('drone.remove', { k: x.id }); assert.strictEqual(st().inserts.length, n);
+    await run('drone.store', { value: 'A' }); await run('drone.use', { value: D.PRESETS[1].id }); assert(st().stops.A); await run('drone.set', { control: 'travel.time', value: '20 s' }); await run('drone.go', { value: 'A' }); assert.strictEqual(st().travel.to, 'A'); assert.strictEqual(st().travel.secs, 20); await run('drone.hold'); assert(st().travel.hold); await run('drone.stay'); assert(!st().travel);
+    assert(!C.can('drone.go', { value: 'C' }) && /Nothing is stored/.test(C.whyNot('drone.go', { value: 'C' }))); assert(!C.can('drone.play') && /browser/.test(C.whyNot('drone.play')));
+    await run('drone.peg', { v: 1, hole: 1 }); assert.strictEqual(st().voices[0].shut, 100);
+    const t = M.song.tracks.length; if (C.can('drone.keep')) { await run('drone.keep'); assert.strictEqual(M.song.tracks[t].host.id, 'drone'); await run('drone.set', { control: 'drive', value: 61, t }); assert.strictEqual(M.song.tracks[t].host.state.drive, 61); assert.notStrictEqual(st().drive, 61); await run('drone.connect', { lfo: 1, to: 'drive', t }); assert(M.song.tracks[t].host.state.routes.some(r => r.to === 'drive')); }
+    assert(!C.can('drone.set', { control: 'drive', value: 1, t: 0 })); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
+  };
+  T['labs: the West Distributor is patched by commands, and its rack on a track turns with its knobs, one step of undo for both'] = async () => {
+    const st = () => S.state('west'), L = W.S88WestLab, param = (id, name) => { const at = W.S88Racks.rackAt(M.song, L.track()); return M.song.micro[at.design].graph.nodes.find(n => n.id === id).p[name]; };
+    for (const p of Object.keys(W.S88WestDistributorDsp.PRESETS)) { await run('west.use', { value: p }); assert.strictEqual(st().preset, p); }
+    await run('west.lead', { from: '2c', to: 'mix4.1' }); assert.strictEqual(L.toName(st().leads.find(l => L.fromName(l) === '2c')), 'mix4.1'); assert.strictEqual(C.exec('west.lead', { from: '5a', to: '1a' }), false); await run('west.resetLeads'); assert(st().leads.every(l => L.toName(l) === L.fromName(l)));
+    await run('west.pin', { to: '1b' }); assert.strictEqual(C.getValue('west.set', { control: 'pin1.b' }), st().matrixBias[0][1]); assert(!('power' in st()));
+    assert.strictEqual(L.track(), -1); await run('west.set', { control: 'level1', value: '25%' }); await run('west.keep', { t: 2 }); assert.strictEqual(L.track(), 2); assert.strictEqual(param('distributor.level1', 'amt'), 0.25, 'set as the lab is');
+    await run('west.set', { control: 'level1', value: 0.6 }); assert.strictEqual(param('distributor.level1', 'amt'), 0.6); H.undo(); assert.strictEqual(param('distributor.level1', 'amt'), 0.25); assert.strictEqual(st().distLevel[0], 0.25);
+    await run('west.use', { value: 'tides' }); assert.strictEqual(param('distributor.master', 'v'), 0.68); assert(!C.can('west.stop')); await run('west.play'); assert(W.S88RackPlayer.of('west').on); await run('west.note', { value: 52 }); assert.strictEqual(W.S88RackPlayer.of('west').held.n, 52); await run('west.strike'); await run('west.stop'); assert(!W.S88RackPlayer.of('west').on && !W.S88RackPlayer.of('west').held);
+  };
+  T['labs: a print is put in the film where the song keeps it: alone, following the music, and a section of its own; without a screen it says why not'] = async () => {
+    const F = W.S88App.labFilm, D = W.S88Doc, valid = () => assert.deepStrictEqual(W.S88Schema.validate(M.song), []), ops = o => { D.dispatch(o, { label: 'x' }); valid(); };
+    assert(!C.can('videotape.keep')); assert(/browser/.test(C.whyNot('videotape.keep')));
+    ops(F.add(0, { kind: 'CLIP', id: 'a' })); ops(F.add(0, { kind: 'CLIP', id: 'a' })); assert.strictEqual(M.song.film.scenes[0].objects.length, 2); assert.notStrictEqual(M.song.film.scenes[0].objects[1].id, 'a', 'a name of its own'); assert.strictEqual(F.count(), 1);
+    ops([O.set(['film'], { linked: true, master: {} })]); assert.strictEqual(F.count(), M.song.sections.length); O.get(M.song, ['scenes']); ops([O.set(['scenes', M.song.scenes.findIndex(x => x.id === M.song.sections[0].scene), 'picture'], { id: 'p', objects: [] })]);
+    ops(F.add(0, { kind: 'CLIP', id: 'b' })); assert.strictEqual(M.song.scenes.find(x => x.id === M.song.sections[0].scene).picture.objects[0].id, 'b'); ops([O.set(['sections', 0, 'picture'], { id: 'q', objects: [] })]); ops(F.add(0, { kind: 'CLIP', id: 'c' })); assert.strictEqual(M.song.sections[0].picture.objects[0].id, 'c');
+  };
+  T['labs: the Film Lab is drawn on and the Glitch Lab wiped into the film by commands; a print is made, kept and opened again'] = async () => {
+    const st = () => S.state('filmLab'), F = W.S88App.labFilm, mark = a => C.exec('filmLab.mark', { strip: 'a', frame: 1, points: [[1, 2], [3, 4]], ...a });
+    await run('filmLab.set', { control: 'a.length', value: 4 }); mark({ frame: 4, tool: 'ink', width: 5 }); mark({ tool: 'PUNCH', width: 5 }); assert.deepStrictEqual(st().layers[0].marks, [{ frame: 3, tool: 'INK', width: 5, points: [[1, 2], [3, 4]] }, { frame: 0, tool: 'PUNCH', width: 20, points: [[1, 2]] }]);
+    for (const bad of [{ frame: 5 }, { tool: 'CRAYON' }, { points: [] }, { strip: 'c' }]) assert.strictEqual(mark(bad), false, JSON.stringify(bad)); await run('filmLab.unmark', { strip: 'a' }); assert.strictEqual(st().layers[0].marks.length, 1);
+    Doc.dispatch([O.set(['film'], { scenes: [1, 2, 3].map(i => ({ id: 's' + i, name: 'S' + i, bars: 4, bg: '#000000', trans: { mode: 'CUT', beats: 1 }, objects: [] })) })], { label: 'x' });
+    await run('glitchLab.choose', { control: 'mode', value: 'signal smear' }); await run('glitchLab.set', { control: 'beats', value: 3 }); await run('glitchLab.setWipe'); assert.deepStrictEqual(M.song.film.scenes[1].trans, { mode: 'SIGNAL SMEAR', beats: 3, amount: 0.8, rev: false }); await run('glitchLab.source', { strip: 'b', value: '3' }); assert(!C.can('glitchLab.setWipe'));
+    assert(/browser/.test(C.whyNot('filmLab.keep'))); S.screen('filmLab', async (what, s) => (what === 'clip' ? { kind: 'CLIP', name: 'PRINT', tapePrint: 'data:image/jpeg;base64,', printLab: 'filmLab', recipe: clone(s) } : null));
+    await run('filmLab.set', { control: 'to', value: 3 }); await run('filmLab.keep'); const made = M.song.film.scenes[2].objects[0]; assert.strictEqual(made.recipe.layers[0].marks.length, 1); await run('filmLab.clear'); assert.strictEqual(st().layers[0].marks.length, 0);
+    await run('filmLab.open', { value: made.id }); assert.strictEqual(st().layers[0].length, 4); assert.strictEqual(st().print, made.id); assert.strictEqual(st().to, 3); assert(!C.can('filmLab.movie')); await run('filmLab.source', { strip: 'b', value: 'nowhere' }); assert(!C.can('filmLab.keep')); assert.strictEqual(F.prints().length, 1);
+    S.screen('filmLab', null);
+  };
+  T['labs: New School is patched by commands: six cables at most, each with a track, a signal and a socket that are there'] = async () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/examples/new-school.spl'), 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost); assert(r.ok, r.error); await H.tick(2);
+    const patch = () => M.song.film.scenes[0].objects[0].patch, plug = a => C.exec('newSchool.plug', { i: 0, id: 'ring', track: 0, signal: 'gate', port: 'scan', ...a }); assert.deepStrictEqual(patch().map(c => [c.track, c.signal, c.port, c.amount]), [[1, 'PITCH', 'SCALE', 80], [0, 'FALL', 'GLOW', 65], [1, 'LFO', 'TURN', -25]]);
+    for (const bad of [{ track: 99 }, { signal: 'SMELL' }, { port: 'RATE' }, { id: 'none' }, { i: 7 }]) assert.strictEqual(plug(bad), false, JSON.stringify(bad)); for (let k = 0; k < 3; ++k) plug({ id: 0 }); assert.strictEqual(patch().length, 6); assert.strictEqual(plug({}), false); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
+    await run('newSchool.unplug', { i: 0, id: 'ring', k: 0 }); assert.strictEqual(patch()[0].signal, 'FALL'); await run('newSchool.unplug', { i: 0, id: 'ring' }); assert.strictEqual(patch().length, 0); H.undo(); assert.strictEqual(patch().length, 5);
+  };
+  T['labs: the Synthbook: every page opens, its rack goes on a track with its tune, and it goes round its riff while it is on'] = async () => {
+    const st = () => S.state('synthbook'), B = W.S88SynthbookLab, P = W.S88RackPlayer.of('synthbook'), pat = () => { const t = M.song.tracks[B.track()]; return t.patterns[t.cur]; };
+    for (const p of B.PAGES) { await run('synthbook.open', { value: p.title }); assert.strictEqual(st().page, p.id); Doc.undo(); await run('synthbook.open', { value: p.num }); await run('synthbook.keep', { t: 1 }); assert.strictEqual(B.track(), 1, p.id + ' is on its track'); }
+    assert.deepStrictEqual(W.S88Schema.validate(M.song), []); await run('synthbook.open', { value: 'tr808' }); await run('synthbook.set', { control: 'bd.2', value: 1 }); await run('synthbook.keep', { riff: true }); assert(pat().notes.some(n => n.s === 1)); assert.strictEqual(pat().len, 16);
+    await run('synthbook.reset'); assert.strictEqual(C.getValue('synthbook.set', { control: 'bd.2' }), 0); await run('synthbook.open', { value: 'solina' }); assert.strictEqual(C.exec('synthbook.set', { control: 'bd.2', value: 1 }), false, 'a control of another page');
+    await run('synthbook.play'); assert(P.on && P.step === 0 && P.held); await run('synthbook.note', { value: 40 }); assert.strictEqual(P.held.n, 40); await run('synthbook.stop'); assert(!P.on && !P.held);
+  };
+  T['labs: the three benches: decks mixed to a take that the film can have, strings plucked, a picture drawn, and their notes on a track'] = async () => {
+    const B = W.S88LabBenches, Takes = W.S88LabTakes, peak = d => d.reduce((m, v) => Math.max(m, Math.abs(v)), 0), st = id => S.state(id), pat = t => { const q = M.song.tracks[t]; return q.patterns[q.cur]; }, n0 = Takes.list.length;
+    const all = B.mix(st('radiophonic')); assert.strictEqual(all.no, ''); assert(peak(all.data) > 0.2 && peak(all.data) <= 1); assert(!C.can('radiophonic.play') && /browser/.test(C.whyNot('radiophonic.play')));
+    await run('radiophonic.set', { control: '1.speed', value: 2 }); await run('radiophonic.set', { control: '1.copies', value: 3 }); assert.strictEqual(B.mix(st('radiophonic'), 0).data.length, 48000 * 3); await run('radiophonic.set', { control: '1.in', value: 60 }); await run('radiophonic.set', { control: '1.out', value: 40 }); assert(!C.can('radiophonic.keep')); await run('radiophonic.set', { control: '1.out', value: '100%' });
+    await run('radiophonic.keep', { name: 'Lift' }); const take = Takes.list[n0]; assert(/Lift/.test(take.name)); assert(!C.can('filmLab.movie')); await run('filmLab.choose', { control: 'soundtrack', value: take.name }); await run('radiophonic.choose', { control: '3.source', value: take.name }); assert.strictEqual(B.sound(st('radiophonic').decks[2].source).data, take.data); Takes.list.length = n0; assert.strictEqual(B.mix(st('radiophonic'), 2).no, '', 'a take that is gone');
+    await run('chordHarp.choose', { control: 'chord', value: 'g7' }); await run('chordHarp.sweep', { from: 5, to: 1 }); await run('chordHarp.pluck', { value: 16 }); assert.deepStrictEqual(st('chordHarp').take, [67, 65, 62, 59, 55, 101]); assert.strictEqual(C.exec('chordHarp.pluck', { value: 17 }), false);
+    await run('chordHarp.keep', { t: 1 }); assert.deepStrictEqual(pat(1).notes.map(n => [n.s, n.n]), [67, 65, 62, 59, 55, 101].map((k, i) => [i, k])); for (let i = 0; i < 5; ++i) await run('chordHarp.sweep', { from: 1, to: 16 }); assert.strictEqual(st('chordHarp').take.length, 64); await run('chordHarp.choose', { control: 'grid', value: 'EIGHTHS' }); assert.strictEqual(st('chordHarp').take.length, 32); await run('chordHarp.erase'); assert(!C.can('chordHarp.keep'));
+    await run('graphical.rhythmicon'); assert.strictEqual(B.rows(st('graphical').columns[31]).length, 8, 'all eight meet at the end'); await run('graphical.wipe'); await run('graphical.cell', { step: 3, row: 2 }); await run('graphical.keep', { t: 2 }); assert.deepStrictEqual(pat(2).notes.map(n => [n.s, n.n]), [[2, 48]]); assert.strictEqual(pat(2).len, 32); await run('graphical.cell', { step: 3, row: 2 }); assert(!C.can('graphical.keep')); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
+  };
+  T['labs: Life Lab: a rule, a first picture, its cells and the next pictures are commands, and what is kept plays the same in a pattern'] = async () => {
+    const P = W.S88LifePlay, st = () => S.state('life'), pat = t => { const q = M.song.tracks[t]; return q.patterns[q.cur]; }, sounds = l => l.map(n => [n.s, n.n, n.l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    await run('life.rule', { value: 'highlife' }); assert.strictEqual(st().life.rule, 'B36/S23'); assert.strictEqual(C.exec('life.rule', { value: 'NOT A RULE' }), false); await run('life.rule', { value: 'B3/S23' }); await run('life.shape', { value: 'EMPTY' }); assert.strictEqual(P.notes(st(), 0).length, 0);
+    for (const [step, row] of [[3, 2], [4, 2], [5, 2]]) await run('life.cell', { step, row }); assert.deepStrictEqual(st().life.cells, [258, 259, 260]); assert.deepStrictEqual(sounds(P.notes(st(), 0)).map(n => [n[0], n[2]]), [[2, 3]], 'three side by side are one note'); assert.strictEqual(C.exec('life.cell', { step: 17, row: 1 }), false);
+    await run('life.grow'); assert.strictEqual(st().gen, 1); assert.strictEqual(P.notes(st(), 1).length, 3, 'a blinker stands up'); await run('life.keep', { t: 1, as: 'NOTES' }); assert.deepStrictEqual(sounds(pat(1).notes), sounds(P.notes(st(), 1)));
+    await run('life.keep', { t: 1 }); const u = pat(1).subs[0]; assert.strictEqual(u.type, 'LIFE'); assert.deepStrictEqual(sounds(W.S88SubLife.notesOf(M.song, false, u, 1)), sounds(P.notes(st(), 1)), 'the SUB is what was heard'); H.undo(); assert.strictEqual((pat(1).subs || []).length, 0);
+    await run('life.play', { t: 1 }); assert(P.on); await run('life.grow'); assert.strictEqual(P.gen(), 2, 'it goes on from there'); await run('life.stop'); assert(!P.on); assert(!C.can('life.stop')); await run('life.set', { control: 'seed', value: 9 }); assert.strictEqual(st().life.cells, null); assert.strictEqual(st().gen, 0); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
+  };
+  T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
+    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: filmLab is film-lab.spl)
+    for (const id of S.all()) {
+      const file = path.join(dir, (EXAMPLES[id] || id.replace(/[A-Z]/g, q => '-' + q.toLowerCase())) + '.spl'), before = S.clone(S.get(id).fresh()), src = fs.readFileSync(file, 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost);
+      assert(r.ok, path.basename(file) + ' ' + r.line + ': ' + r.error); assert.deepStrictEqual(W.S88Schema.validate(M.song), [], id); assert(!S.same(before, S.state(id)), id + ' is as it was');
+    }
+  };
+  return T;
+};

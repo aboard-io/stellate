@@ -14,12 +14,15 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `migrate(song)`: an older song brought up to date.
   - The constructors: `song`, `track`, `pattern`, `note`, `scene`, `section`, `prog`, `chord`, `lane` ...
   - The lane tables: `LANE`, `LANE_SHAPES`.
+- **`S88Settings`**: the settings in words. What each is called, which group it is in and in what order it matters.
+  - `how(node, key)`: how one is turned (range, step, curve, unit, choices) and how its value reads.
+  - `layer(op)`: a layer's settings, by the names its kind gives them.
 - **`S88Doc`**: the store.
   - `load(song)`, `dispatch(ops, {label, merge})`, `undo()`, `redo()`, `canUndo()`, `canRedo()`, `history`, `future`.
   - `sync()`: edits made in place become ops.
   - `fromEngine(ops)` and `engineSong(song)`.
   - `listeners`.
-- **`S88Edits`**: the song's larger edits, as ops.
+- **`S88Edits`, `S88Clips`**: the song's larger edits, as ops.
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,
     `moveSection`, `addSub` ...
   - `keyRemap`: a hook the desk's logic fills, for a key's remap when tracks move.

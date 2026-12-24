@@ -1,0 +1,21 @@
+# Life Lab: cells that live by a rule, kept on a track as a LIFE Sub that goes on growing as the song plays.
+# Change CONWAY to HIGHLIFE, or GLIDER to ACORN.
+use "music"
+song.init
+song.name value="LIFE"
+song.bpm value=108
+life.rule value="CONWAY"
+life.shape value="GLIDER"
+life.choose control="keys" value="FIVE NOTES"
+life.choose control="fresh" value="ONLY NEW ONES"
+life.set control="most" value=3
+# two cells of your own beside it
+life.cell step=11 row=3 on=true
+life.cell step=12 row=3 on=true
+life.cell step=13 row=3 on=true
+life.keep t=2
+# the third picture from here, as ordinary notes under it
+life.grow
+life.grow
+life.keep t=1 as="NOTES"
+section.bars k=0 bars=8

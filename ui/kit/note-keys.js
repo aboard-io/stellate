@@ -41,10 +41,10 @@ function pick() {
 }
 function toggle() {
   const e = S.ui.editor, i = under();
-  if (i >= 0) { S.Doc.dispatch(S.E.removeNotes(S.song(), e.track, e.pat, [i]), { label: 'REMOVE NOTE' }); e.sel = []; S.render(); return 'Removed.'; }
+  if (i >= 0) { S.command('notes.erase', { idxs: [i] }, { label: 'REMOVE NOTE' }); e.sel = []; S.render(); return 'Removed.'; }
   if (S.ensurePattern() < 0) return '';
   const pat = ed.pattern(), l = Math.min(length || (ed.drums() ? 1 : 2), Math.max(1, (pat.len || 16) - at.step));
-  S.Doc.dispatch(S.E.addNotes(S.song(), e.track, e.pat, [{ s: at.step, n: at.pitch, l, v: 100 }]), { label: 'ADD NOTE' });
+  S.command('note.add', { notes: [{ s: at.step, n: at.pitch, l, v: 100 }] }, { label: 'ADD NOTE' });
   e.sel = [ed.pattern().notes.length - 1]; at.who = e.track + ':' + e.pat;
   S.previewNote(e.track, at.pitch, 200); S.render(); return 'Added.';
 }

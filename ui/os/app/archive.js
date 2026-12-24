@@ -14,7 +14,7 @@ A.ARCHIVE_CATS = ['SPOKEN', 'DANCE'];
 const wanted = (/** @type {CommandCtx} */ c) => !!(c.s.machine && c.s.machine.archive);
 
 C.defs('global', [
-  { id: 'machine.archive', args: {}, label: 'THE ARCHIVE CARD', noIcon: 'a card: its label', on: wanted,
+  { id: 'machine.archive', place: 'machine.archive', toggles: true, args: {}, label: 'THE ARCHIVE CARD', noIcon: 'a card: its label', on: wanted,
     tip: c => wanted(c) ? 'THE ARCHIVE CARD is in: old voices and dance hits, under SPOKEN and DANCE' : 'Put THE ARCHIVE CARD in: old voices and dance hits, as samples',
     gen: () => ({}), run: c => {
       const on = !wanted(c);

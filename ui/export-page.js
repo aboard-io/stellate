@@ -3,6 +3,7 @@
 //   open() close() isOpen()          the dialog (SONG, Export; the address over=export)
 //   plan(song, o) -> job             what to render, without its takes and samples (pure)
 //   run(o, {progress}) -> Promise    renders and hands the file to the browser; stop() gives up
+//   ask(o, {progress})             the command song.export, for the dialog and the pages: { line, name?, error? }
 //   command(words) -> {o} | {error}  the REPL's words as options
 (function (root) {
 'use strict';
@@ -121,6 +122,13 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+/** the options whole: the mix when no file is named @param {any} o */
+const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi : o.mix });
+/** why it could not be made, before any work */
+const check = o => { const x = fill(o), r = rangeOf(M.song, x); return r.error ? r : !x.mix && !x.stems && !x.midi ? { error: 'Choose at least one of mix, stems and MIDI.' } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : x.midi && !['played', 'written'].includes(x.midi) ? { error: 'The MIDI is played or written.' } : {}; };
+let io = {};
+/** the command song.export, with what the page wants told as it goes: { line, name?, error? } @param {any} o @param {any} [how] { progress } */
+const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
 let busy = null; // { worker, stop }
 const stop = () => { if (busy) busy.stop(); };
 /** Renders and hands the file over. Resolves to what was made, or null when stopped; throws with the reason
@@ -221,12 +229,11 @@ function open() {
   f.oninput = show;
   f.onsubmit = async e => {
     e.preventDefault();
-    if (busy) { stop(); return; }
+    if (busy) { root.S88C.exec('song.exportStop'); return; }
     const x = read(); try { localStorage.setItem(KEEP, JSON.stringify({ mix: x.mix, stems: x.stems, midi: x.midi, tail: x.tail, format: x.format, rate: x.rate })); } catch (err) { /* not kept */ }
     bar.hidden = false; bar.value = 0; go.textContent = 'Stop'; out.textContent = 'Loading';
     d.querySelectorAll('fieldset').forEach(n => { n.disabled = true; });
-    let line = '';
-    try { line = says(await run(x, { progress: p => { bar.value = p; out.textContent = Math.floor(p * 100) + '%'; } })); } catch (err) { line = 'Not exported. ' + (err && err.message || err); }
+    const { line } = await ask(x, { progress: p => { bar.value = p; out.textContent = Math.floor(p * 100) + '%'; } });
     bar.hidden = true; go.textContent = 'Export'; d.querySelectorAll('fieldset').forEach(n => { n.disabled = false; });
     show(); out.textContent = line; go.disabled = false;
   };
@@ -238,5 +245,8 @@ function open() {
 }
 
 /** @type {any} */ (M).smartListen = listen; // (SMART MIX's ears, for the engine's calls: web-backend.js)
-root.S88ExportPage = { listen, open, close, isOpen, plan, automation, run, stop, says, command, USAGE };
+// song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
+if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
+  run: o => run(fill(o), io).then(r => ({ ...r, line: says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
+root.S88ExportPage = { listen, open, close, isOpen, plan, automation, ask, run, stop, says, command, USAGE };
 })(window);

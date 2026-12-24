@@ -125,7 +125,8 @@ say song.tracks[1].patterns[0].lanes[0]
 [`lane.shape`](ref/cmd-automation.md#lane-shape) sets how the lane moves from one step to the next. Choose a shape and the steps that have a value.
 
 ```spl
-let how = choice("how", "Between steps", ["STEP", "LINEAR", "S-CURVE", "EXPO", "LOG"], 1)
+let shapes = ["STEP", "GLIDE", "CURVE", "RISE", "FALL"]
+let how = choice("how", "Between steps", shapes, 1)
 let few = steps("few", "Which steps say something", [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1])
 ```
 
@@ -139,7 +140,7 @@ for x in few.value as i
   push(vals, x == 1 or x == true ? [110, 30, 90, 15][len(filter(vals, spoken)) % 4] : -1)
 end
 lane("CUTOFF", vals)
-lane.shape j=0 value=how.value
+lane.shape j=0 value=shapes[how.value]
 say vals
 def spoken(v)
   return v >= 0

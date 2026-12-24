@@ -113,7 +113,7 @@ Song menu, **Audio clips**, opens the page. So does a click on a clip in the tim
 | edit by key | arrows move and change gain, Shift+arrows move a bar, S split, D duplicate, R reverse, X crossfade, M marker, 0 mute, comma and full stop transpose, [ and ] choose |
 | move or zoom the view | drag the background or scroll; pinch, or Ctrl and scroll |
 
-`clip` and `clips` in the REPL, and `track.clip` in SPL, make the same edits.
+The commands `clip.*` and `comp.*` make the same edits from the REPL and from SPL.
 
 A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers (`marks`) tie a frame of the take to a sixteenth of it, and what is between two markers is stretched evenly. **Transpose** changes the pitch, in semitones and fractions of one, and leaves the time alone.
 
@@ -125,7 +125,7 @@ A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers 
 | `FULL` | anything, and a whole mix | a phase vocoder with its phases locked to the peaks, begun again at each attack |
 | `REPITCH` | tape | speed and pitch together |
 
-`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so the page finds them by itself when a clip is locked to the tempo. The code is `Warp.cpp`; the edits are pure functions in `ui/clip-ops.js`.
+`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so the page finds them by itself when a clip is locked to the tempo. The code is `Warp.cpp`; the edits are pure functions in `ui/os/doc/clips.js`.
 
 ### 44.10 What a recording says of itself
 

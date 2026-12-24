@@ -304,8 +304,10 @@ const withGrooves = (k, v) => {
 };
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
-const playedSong = (/** @type {any} */ s) => {
+const playedSong = (/** @type {any} */ whole) => {
   const H = /** @type {any} */ (M).hosts;
+  // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
+  const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
   // A video edit (especially a 64-frame print) should never reload the audio engine.
   if (s?.film) {
     const { film, ...music } = s;
@@ -482,6 +484,7 @@ async function fetchSong(why) {
   if (!json || json === 'null') return; // (it has none yet)
   if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
     const current = /** @type {any} */ (M.song);
+    if (current.labs) next.labs = current.labs;
     if (current.film) {
       next.film = current.film;
       for (const key of ['scenes','sections']) (next[key] || []).forEach((/** @type {any} */ x, /** @type {number} */ i) => {

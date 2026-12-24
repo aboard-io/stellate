@@ -273,10 +273,28 @@ const groupInputs = (/** @type {Song} */ s, /** @type {number} */ g) => {
 };
 // where a strip may go: each group, and after the last a new one (HIG 11: it is made and the strip sent to it, one undo step)
 const groupChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < (M.MAX_GROUPS || 2) ? ['A NEW GROUP'] : []);
+// (a number past the new one makes each group up to it)
 /** @type {(c: any, a: any) => Op[]} */
-const newGroup = (c, a) => { const n = groups(c.s).length; return a.value === n + 1 && n < (M.MAX_GROUPS || 2) ? [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))] : []; };
+const newGroup = (c, a) => { const gs = groups(c.s).slice(), to = Math.min(a.value, M.MAX_GROUPS); if (!(to > gs.length)) return []; while (gs.length < to) gs.push(M.GROUP_DEFAULTS(gs.length)); return [O.set(['groups'], gs)]; };
+// ---- buses made whole
+/** @param {string} name @param {number} level @param {string} type @param {number[]} p @param {number} mix @param {number} send to effect A @returns {Group} */
+const busOf = (name, level, type, p, mix, send) => Object.assign(M.GROUP_DEFAULTS(0), { name, level, sends: [send, 0, 0], inserts: [M.insert({ type, p, mix })] });
+/** the drum tracks that go to no bus @param {Song} s */
+const looseDrums = s => s.tracks.map((tr, t) => tr.mode === 3 && !groupOf(s, (tr.out || 0) - 1) ? t : -1).filter(t => t >= 0);
+/** the bus the drums have, by its name (-1: none) @param {Song} s */
+const drumBus = s => groups(s).findIndex(g => /drum/i.test(g.name || ''));
+/** every operator that plays into a bus of its own: its path and the bus @param {Song} s @returns {[Path, number][]} */
+const opOuts = s => s.tracks.flatMap((tr, t) => /** @type {[any, Path][]} */ (tr.mode === 3 ? (tr.kit || []).map((k, i) => [k, ['tracks', t, 'kit', i]]) : [[tr.patch, ['tracks', t, 'patch']]])
+  .flatMap(([p, at]) => ((p && p.ops) || []).flatMap((/** @type {any} */ op, /** @type {number} */ k) => op && op.out ? [/** @type {[Path, number]} */ ([at.concat('ops', k, 'out'), op.out])] : [])));
+// ---- a whole EQ: a track's (t), a pad's (t, pad), a GROUP's (g); with none of them the master's
+const eqWhere = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.g != null ? okGroup(c, a) : a.pad != null ? okPad(c, a) : a.t == null || !!c.s.tracks[a.t];
+/** @param {CommandCtx} c @param {CommandArgs} a @param {any} eq @returns {Op[]} */
+const eqOps = (c, a, eq) => a.pad != null ? padOps(c.s, a.t, a.pad, st => { st.eq = eq; }) : a.g != null ? [O.set(['groups', a.g, 'eq'], eq)] : a.t != null ? [O.set(['tracks', a.t, 'eq'], eq)] : A.mixOps(c.s, { eq });
+const eqName = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.g != null ? (groupOf(c.s, a.g) || {}).name || 'the group' : a.pad != null ? A.padName(c.s.tracks[a.t], a.pad) : a.t != null ? (c.s.tracks[a.t] || c.tr).name : 'the master';
+/** ops that set some of the master's settings: a song with no master settings gets them all @param {Song} s @param {any} some @returns {Op[]} */
+A.mixOps = (s, some) => s.mix ? Object.keys(some).map(k => O.set(['mix', k], some[k])) : [O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), some))];
 C.defs('mix', [
-  { id:'menu.groupInputs',args:{open:'fn?'},label:'GROUP INPUTS',icon:'mixRoute',
+  { id:'menu.groupInputs',screen: 'It opens a list on the page', args:{open:'fn?'},label:'GROUP INPUTS',icon:'mixRoute',
     tip:'Choose which tracks play through this group',gen:()=>({}),run:(c,a)=>a.open?.() },
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
@@ -285,7 +303,7 @@ C.defs('mix', [
     tip: (c, a) => 'Aux output ' + ((a.k | 0) + 1) + ' of the rack on ' + (c.s.tracks[a.t] || c.tr).name + ' goes to ' + (auxOf(c.s.tracks[a.t])[a.k] ? outName(c.s, auxOf(c.s.tracks[a.t])[a.k]) : 'its main output'),
     value: { path: (c, a) => ['tracks', a.t, 'auxOut', a.k], choices: c => ['MAIN'].concat(groupChoices(groups((c || C.ctx()).s))),
       prep: (c, a) => (c.s.tracks[a.t].auxOut ? [] : [O.set(['tracks', a.t, 'auxOut'], [0, 0, 0, 0])]).concat(newGroup(c, a)) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), k: rnd(r, 4), value: rnd(r, groups(c.s).length + 1) }) },
-  { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
+  { id: 'track.phase', place: 'tracks.$t.phase', toggles: true, args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
   { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 3,
     tip: (c, a) => sendOf(a.k) + ' of ' + (c.s.tracks[a.t] || c.tr).name + sendTip(sendsPre(c.s.tracks[a.t], a.k)),
@@ -294,15 +312,34 @@ C.defs('mix', [
     tip: (c, a) => (U.mix.pads[a.t] ? 'Fold away the pad strips of ' : 'Open a strip for each pad of ') + (c.s.tracks[a.t] || c.tr).name, gen: padGen,
     run: (c, a) => { U.mix.pads[a.t] = !U.mix.pads[a.t]; if (!U.mix.pads[a.t] && U.mix.sel && U.mix.sel.t === a.t) U.mix.sel = null; } },
   // ---- the GROUPs
-  { id: 'group.add', args: {}, writes: ['groups'], label: 'ADD A GROUP', short: 'GROUP', icon: 'plus', when: c => groups(c.s).length < (M.MAX_GROUPS || 2), whyNot: () => 'Two groups at most',
+  { id: 'group.add', args: {}, writes: ['groups'], label: 'ADD A GROUP', short: 'GROUP', icon: 'plus', when: c => groups(c.s).length < (M.MAX_GROUPS || 2), whyNot: () => M.MAX_GROUPS + ' groups at most',
     tip: 'Add a group bus: send tracks to it, give it inserts, EQ, a level and sends', gen: () => ({}),
     run: c => { const n = groups(c.s).length; return [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))]; } },
-  { id: 'group.remove', args: { g: 'int' }, writes: ['tracks.*.out', 'tracks.*.auxOut', 'groups'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
+  { id: 'group.remove', args: { g: 'int' }, writes: ['tracks', 'groups'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null;
       const left = (/** @type {number} */ o) => o === a.g + 1 ? 0 : o > a.g + 1 ? o - 1 : o; // (what went to it goes nowhere now, and the groups after it move down)
       return c.s.tracks.flatMap((tr, t) => [...(left(tr.out || 0) !== (tr.out || 0) ? [O.set(['tracks', t, 'out'], left(tr.out || 0))] : []), ...(auxOf(tr).some(o => left(o) !== o) ? [O.set(['tracks', t, 'auxOut'], auxOf(tr).map(left))] : [])])
-        .concat([O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g))]); } },
-  { id: 'group.rename', args: { g: 'int' }, writes: ['groups.*.name'], label: 'RENAME THE GROUP', icon: 'rename', requires: ['desk.group'], tip: 'Rename the group', gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: 'BUS ' + rnd(r, 9) }) : null; }, needs: groupNeeds,
+        .concat(opOuts(c.s).filter(([, o]) => left(o) !== o).map(([path, o]) => O.set(path, left(o))),
+          [O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g).map(g => (g.out ? Object.assign({}, g, { out: left(g.out) }) : g)))]); } },
+  // a bus into a later one (none goes back: there are no circles), and what its feedback is held to
+  { id: 'group.out', place: 'groups.$g.out', args: { g: 'int', value: 'int' }, writes: ['groups.*.out'], label: 'GROUP OUTPUT', short: 'OUT', icon: 'mixRoute', when: (c, a) => okGroup(c, a) && (!a.value || (a.value > a.g + 1 && a.value <= groups(c.s).length)), whyNot: (c, a) => okGroup(c, a) ? 'A group plays into the master or a group after it' : 'No such group',
+    tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'The group') + ' goes to ' + outName(c.s, (groupOf(c.s, a.g) || {}).out || 0), get: (c, a) => (groupOf(c.s, a.g) || {}).out || 0,
+    opts: (c, a) => ['MASTER'].concat(groups(c.s).map(g => g.name || 'GROUP')).map((label, value) => ({ value, label, disabled: value > 0 && value <= a.g + 1 })),
+    gen: (c, r) => { const x = groupGen(c, r), n = groups(c.s).length; return x ? Object.assign(x, { value: x.g + 1 < n && r() < 0.5 ? x.g + 2 + rnd(r, n - x.g - 1) : 0 }) : null; }, needs: groupNeeds,
+    run: (c, a) => (groupOf(c.s, a.g).out || 0) === a.value ? [] : [O.set(['groups', a.g, 'out'], a.value)] },
+  { id: 'group.fbLoop', args: { g: 'int' }, label: 'GROUP FEEDBACK LIMIT', short: 'FB LIM', noIcon: 'a bar', requires: ['desk.group'], tip: (c, a) => 'How much of ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' goes round again, held by a limiter', value: { path: (c, a) => ['groups', a.g, 'fbLoop'], fmt: C.fmt.pct },
+    gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, needs: groupNeeds },
+  // the buses of a studio's desk, and the drums' own
+  { id: 'group.studio', args: {}, writes: ['groups', 'tracks.*.out'], label: 'STUDIO BUSES', short: 'BUSES', icon: 'mixRoute', tip: 'Three buses, DRUMS, BASS and MUSIC, in place of the groups there are, and every track sent to its own', gen: () => ({}),
+    run: c => [O.set(['groups'], [busOf('DRUMS', 85, 'COMPRESSOR', [52, 62, 42, 58], 38, 12), busOf('BASS', 85, 'DRIVE', [30, 54, 40, 62], 22, 4), busOf('MUSIC', 85, 'ENSEMBLE', [36, 48, 50, 50], 18, 22)])]
+      .concat(c.s.tracks.map((tr, t) => O.set(['tracks', t, 'out'], tr.mode === 3 ? 1 : t === 1 && /BASS|SUB|UPRIGHT|303|ACID/i.test(tr.name || '') ? 2 : 3))) },
+  { id: 'group.drums', args: { t: 'int?' }, writes: ['groups', 'tracks.*.out'], label: 'A BUS FOR THE DRUMS', short: 'DRUM BUS', icon: 'mixRoute',
+    when: (c, a) => (a.t == null ? looseDrums(c.s).length > 0 : looseDrums(c.s).includes(a.t)) && (drumBus(c.s) >= 0 || groups(c.s).length < M.MAX_GROUPS), whyNot: (c, a) => looseDrums(c.s).length && drumBus(c.s) < 0 ? M.MAX_GROUPS + ' groups at most' : a.t != null && isDrum(c.s.tracks[a.t]) ? 'These drums have a bus' : 'No drums without a bus',
+    tip: 'Send the drums that have no bus to one of their own, with a compressor on it', gen: () => ({}), needs: c => looseDrums(c.s).length || c.s.tracks.some(tr => tr.mode === 3) ? null : ['track.add', { mode: 3 }],
+    run: (c, a) => { const at = drumBus(c.s), n = groups(c.s).length; // (a bus the drums have already: only the track asked for goes to it)
+      return at >= 0 ? (a.t != null ? [a.t] : looseDrums(c.s)).map(t => O.set(['tracks', t, 'out'], at + 1))
+        : [O.set(['groups'], groups(c.s).concat([busOf('DRUMS', 88, 'COMPRESSOR', [48, 58, 40, 56], 35, 0)]))].concat(looseDrums(c.s).map(t => O.set(['tracks', t, 'out'], n + 1))); } },
+  { id: 'group.rename', place: 'groups.$g.name', args: { g: 'int' }, writes: ['groups.*.name'], label: 'RENAME THE GROUP', icon: 'rename', requires: ['desk.group'], tip: 'Rename the group', gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { value: 'BUS ' + rnd(r, 9) }) : null; }, needs: groupNeeds,
     prompt: { title: 'RENAME GROUP', text: "The group's name:", value: (c, a) => (groupOf(c.s, a.g) || {}).name || 'GROUP ' + (a.g + 1), max: 16 }, run: (c, a) => [O.set(['groups', a.g, 'name'], String(a.value).toUpperCase().slice(0, 16) || 'GROUP')] },
   { id: 'group.select', args: { g: 'int' }, label: 'EDIT THE GROUP', icon: 'hand', requires: ['desk.group'], on: (c, a) => !!U.mix.sel && U.mix.sel.g === a.g, tip: (c, a) => 'Edit the inserts of ' + ((groupOf(c.s, a.g) || {}).name || 'the group'), gen: groupGen, needs: groupNeeds,
     run: (c, a) => { U.mix.sel = { g: a.g }; U.mix.slot = 0; } },
@@ -313,28 +350,28 @@ C.defs('mix', [
   { id: 'group.sendPre', args: { g: 'int', k: 'int' }, writes: ['groups.*.sendPre'], label: 'GROUP PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(groupOf(c.s, a.g), a.k)), when: (c, a) => okGroup(c, a) && a.k >= 0 && a.k < 3,
     tip: (c, a) => sendOf(a.k) + ' of ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + sendTip(sendsPre(groupOf(c.s, a.g), a.k)), gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3) }) : null; }, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'sendPre'], flipPre(groupOf(c.s, a.g).sendPre)(a.k))] },
-  { id: 'group.mute', args: { g: 'int' }, writes: ['groups.*.mute'], label: 'MUTE THE GROUP', icon: 'mixMute', on: (c, a) => !!(groupOf(c.s, a.g) || {}).mute, requires: ['desk.group'], tip: (c, a) => (groupOf(c.s,a.g)?.mute?'Unmute ':'Mute ') + (groupOf(c.s,a.g)?.name || 'the group') + '. Member tracks keep their own sends.', gen: groupGen, needs: groupNeeds,
+  { id: 'group.mute', place: 'groups.$g.mute', toggles: true, args: { g: 'int' }, writes: ['groups.*.mute'], label: 'MUTE THE GROUP', icon: 'mixMute', on: (c, a) => !!(groupOf(c.s, a.g) || {}).mute, requires: ['desk.group'], tip: (c, a) => (groupOf(c.s,a.g)?.mute?'Unmute ':'Mute ') + (groupOf(c.s,a.g)?.name || 'the group') + '. Member tracks keep their own sends.', gen: groupGen, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'mute'], groupOf(c.s, a.g).mute ? 0 : 1)] },
-  { id: 'group.solo', args: { g: 'int' }, writes: ['groups.*.solo'], label: 'SOLO THE GROUP', icon: 'mixSolo', on: (c, a) => !!(groupOf(c.s, a.g) || {}).solo, requires: ['desk.group'], tip: (c, a) => (groupOf(c.s,a.g)?.solo?'Stop soloing ':'Solo ') + (groupOf(c.s,a.g)?.name || 'the group') + '. Other solos stay on.', gen: groupGen, needs: groupNeeds,
+  { id: 'group.solo', place: 'groups.$g.solo', toggles: true, args: { g: 'int' }, writes: ['groups.*.solo'], label: 'SOLO THE GROUP', icon: 'mixSolo', on: (c, a) => !!(groupOf(c.s, a.g) || {}).solo, requires: ['desk.group'], tip: (c, a) => (groupOf(c.s,a.g)?.solo?'Stop soloing ':'Solo ') + (groupOf(c.s,a.g)?.name || 'the group') + '. Other solos stay on.', gen: groupGen, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'solo'], groupOf(c.s, a.g).solo ? 0 : 1)] },
-  { id: 'group.eqOn', args: { g: 'int' }, writes: ['groups.*.eq'], label: 'GROUP EQ ON', short: 'EQ', icon: 'power', on: (c, a) => okGroup(c, a) && ((groupOf(c.s, a.g) || {}).eq || {}).on !== 0, requires: ['desk.group'], tip: 'The group\'s EQ on or off', gen: groupGen, needs: groupNeeds,
+  { id: 'group.eqOn', place: 'groups.$g.eq.on', toggles: true, args: { g: 'int' }, writes: ['groups.*.eq'], label: 'GROUP EQ ON', short: 'EQ', icon: 'power', on: (c, a) => okGroup(c, a) && ((groupOf(c.s, a.g) || {}).eq || {}).on !== 0, requires: ['desk.group'], tip: 'The group\'s EQ on or off', gen: groupGen, needs: groupNeeds,
     run: (c, a) => [O.set(['groups', a.g, 'eq'], Object.assign({}, EQ_DEF(), groupOf(c.s, a.g).eq || {}, { on: ((groupOf(c.s, a.g).eq || {}).on === 0) ? 1 : 0 }))] },
-  { id: 'group.eq', args: { band: 'str', g: 'int', value: 'int' }, writes: ['groups.*.eq'], label: 'GROUP EQ', noIcon: 'a bar', when: (c, a) => okGroup(c, a) && EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ'),
+  { id: 'group.eq', place: 'groups.$g.eq.$band', args: { band: 'str', g: 'int', value: 'int' }, writes: ['groups.*.eq'], label: 'GROUP EQ', noIcon: 'a bar', when: (c, a) => okGroup(c, a) && EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'Group') + ' ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ'),
     get: (c, a) => Object.assign(/** @type {Record<string, number>} */ ({ cut: 0 }), EQ_DEF(), (groupOf(c.s, a.g) || {}).eq || {})[a.band], gen: (c, r) => { const x = groupGen(c, r); return x ? Object.assign(x, { band: EQ_BANDS[rnd(r, 5)][0], value: rnd(r, 128) }) : null; }, needs: groupNeeds,
     run: (c, a) => { const e = eqSet(groupOf(c.s, a.g).eq, a.band, a.value); return O.equal(e, groupOf(c.s, a.g).eq) ? [] : [O.set(['groups', a.g, 'eq'], e)]; } },
   // ---- a pad's strip (kept in the kit: kit[pad].strip)
-  { id: 'pad.level', args: { pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD LEVEL', short: 'LEV', noIcon: 'a bar', requires: ['desk.pad'], tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' level (100: as it plays)', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).level,
+  { id: 'pad.level', place: 'tracks.$t.kit.$pad.strip.level', args: { pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD LEVEL', short: 'LEV', noIcon: 'a bar', requires: ['desk.pad'], tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' level (100: as it plays)', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).level,
     gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { value: rnd(r, 128) }) : null; }, run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.level = clamp(Math.round(+a.value || 0), 0, 127); }) },
-  { id: 'pad.pan', args: { pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD PAN', short: 'PAN', noIcon: 'a bar', requires: ['desk.pad'], tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' pan', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).pan,
+  { id: 'pad.pan', place: 'tracks.$t.kit.$pad.strip.pan', args: { pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD PAN', short: 'PAN', noIcon: 'a bar', requires: ['desk.pad'], tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' pan', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).pan,
     gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { value: rnd(r, 201) - 100 }) : null; }, run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.pan = clamp(Math.round(+a.value || 0), -100, 100); }) },
-  { id: 'pad.send', args: { k: 'int', pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD SEND', noIcon: 'a bar', when: (c, a) => okPad(c, a) && a.k >= 0 && a.k < 3, tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' send to effect ' + SENDK(a.k) + ' (' + ((c.s.fx || [])[a.k] || {}).type + ')', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).sends[a.k] || 0,
+  { id: 'pad.send', place: 'tracks.$t.kit.$pad.strip.sends.$k', args: { k: 'int', pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD SEND', noIcon: 'a bar', when: (c, a) => okPad(c, a) && a.k >= 0 && a.k < 3, tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' send to effect ' + SENDK(a.k) + ' (' + ((c.s.fx || [])[a.k] || {}).type + ')', get: (c, a) => A.padStrip(c.s.tracks[a.t], a.pad).sends[a.k] || 0,
     gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3), value: rnd(r, 101) }) : null; }, run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.sends = (st.sends || [0, 0, 0]).slice(); st.sends[a.k] = clamp(Math.round(+a.value || 0), 0, 100); }) },
   { id: 'pad.sendPre', args: { k: 'int', pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD PRE-FADER SEND', ...sendSwitch((c, a) => okPad(c, a) && sendsPre(A.padStrip(c.s.tracks[a.t], a.pad), a.k)), when: (c, a) => okPad(c, a) && a.k >= 0 && a.k < 3,
     tip: (c, a) => sendOf(a.k) + ' of ' + A.padName(c.s.tracks[a.t], a.pad) + sendTip(sendsPre(A.padStrip(c.s.tracks[a.t], a.pad), a.k)),
     gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { k: rnd(r, 3) }) : null; }, run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.sendPre = flipPre(st.sendPre)(a.k); }) },
-  { id: 'pad.eqOn', args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD EQ ON', short: 'EQ', icon: 'power', on: (c, a) => okPad(c, a) && (A.padStrip(c.s.tracks[a.t], a.pad).eq || EQ_DEF()).on !== 0, requires: ['desk.pad'], tip: 'The pad\'s EQ on or off', gen: padGen,
+  { id: 'pad.eqOn', place: 'tracks.$t.kit.$pad.strip.eq.on', toggles: true, args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD EQ ON', short: 'EQ', icon: 'power', on: (c, a) => okPad(c, a) && (A.padStrip(c.s.tracks[a.t], a.pad).eq || EQ_DEF()).on !== 0, requires: ['desk.pad'], tip: 'The pad\'s EQ on or off', gen: padGen,
     run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.eq = Object.assign({}, EQ_DEF(), st.eq || {}, { on: (st.eq || EQ_DEF()).on === 0 ? 1 : 0 }); }) },
-  { id: 'pad.eq', args: { band: 'str', pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD EQ', noIcon: 'a bar', when: (c, a) => okPad(c, a) && EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ'),
+  { id: 'pad.eq', place: 'tracks.$t.kit.$pad.strip.eq.$band', args: { band: 'str', pad: 'int', t: 'int', value: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'PAD EQ', noIcon: 'a bar', when: (c, a) => okPad(c, a) && EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => A.padName(c.s.tracks[a.t], a.pad) + ' ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ'),
     get: (c, a) => Object.assign(/** @type {Record<string, number>} */ ({ cut: 0 }), EQ_DEF(), A.padStrip(c.s.tracks[a.t], a.pad).eq || {})[a.band], gen: (c, r) => { const x = padGen(c, r); return x ? Object.assign(x, { band: EQ_BANDS[rnd(r, 5)][0], value: rnd(r, 128) }) : null; },
     run: (c, a) => padOps(c.s, a.t, a.pad, st => { st.eq = eqSet(st.eq, a.band, a.value); }) },
   { id: 'pad.select', args: { pad: 'int', t: 'int' }, label: 'EDIT THE PAD', icon: 'hand', requires: ['desk.pad'], on: (c, a) => !!U.mix.sel && U.mix.sel.t === a.t && U.mix.sel.pad === a.pad, tip: (c, a) => 'Edit the insert of ' + A.padName(c.s.tracks[a.t], a.pad), gen: padGen,
@@ -354,12 +391,20 @@ C.defs('mix', [
     tip: 'Cut bass from the sidechain only, or set zero for no filter', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
     gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, 128) }) : null; },
     run: (c, a) => A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { keyHp: clamp(Math.round(+a.value || 0), 0, 127) }); return l; }) },
+  // ---- an EQ whole: its curve drawn by hand, or flat again
+  { id: 'eq.set', args: { eq: 'obj', t: 'int?', pad: 'int?', g: 'int?' }, writes: ['tracks', 'groups', 'mix'], label: 'THE WHOLE EQ', short: 'EQ', icon: 'eqBands', when: eqWhere, whyNot: 'A track (t), its pad (pad) or a group (g); none for the master', tip: (c, a) => 'Set every band of the EQ of ' + eqName(c, a),
+    gen: (c, r) => ({ eq: { mid: rnd(r, 128), midF: rnd(r, 128) }, ...(r() < 0.7 ? { t: rnd(r, c.s.tracks.length) } : {}) }), run: (c, a) => eqOps(c, a, Object.assign(EQ_DEF(), { cut: 0 }, a.eq)) },
+  { id: 'eq.flat', args: { t: 'int?', pad: 'int?', g: 'int?' }, writes: ['tracks', 'groups', 'mix'], label: 'FLAT EQ', short: 'FLAT', icon: 'init', when: eqWhere, whyNot: 'A track (t), its pad (pad) or a group (g); none for the master', tip: (c, a) => 'Every band of the EQ of ' + eqName(c, a) + ' flat again, and the EQ on',
+    gen: (c, r) => (r() < 0.7 ? { t: rnd(r, c.s.tracks.length) } : {}), run: (c, a) => eqOps(c, a, Object.assign(EQ_DEF(), { cut: 0 })) },
   // ---- the master
-  { id: 'mix.eqOn', args: {}, label: 'MASTER EQ ON', short: 'EQ', icon: 'power', on: c => ((c.s.mix || {}).eq || {}).on !== 0 && !!(c.s.mix || {}).eq, tip: 'The master EQ on or off', gen: () => ({}),
-    run: c => { const e = (c.s.mix || {}).eq; return [O.set(['mix', 'eq'], Object.assign({}, EQ_DEF(), e || {}, { on: e && e.on !== 0 ? 0 : 1 }))]; } },
-  { id: 'mix.eq', args: { band: 'str', value: 'num' }, label: 'MASTER EQ', noIcon: 'a bar', when: (c, a) => ALL_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Master ' + ((ALL_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (['low', 'mid', 'midF', 'high'].includes(a.band) ? ' (host parameter)' : ''),
+  { id: 'mix.reset', args: {}, writes: ['mix', 'master'], label: 'RESET THE MASTER', short: 'RESET', icon: 'init', tip: 'Every setting of the master as it came: its EQ flat, its level 85', gen: () => ({}), run: () => [O.set(['mix'], M.MIX_DEFAULTS()), O.set(['master'], 85)] },
+  { id: 'mix.summing', place: 'mix.consoleOn', toggles: true, args: {}, label: 'CONSOLE SUMMING', short: 'CONSOLE', icon: 'mixGainMatch', on: c => (c.s.mix || {}).consoleOn !== 0, tip: 'Add the tracks together as an old desk does, with a little colour', gen: () => ({}), run: c => A.mixOps(c.s, { consoleOn: (c.s.mix || {}).consoleOn === 0 ? 1 : 0 }) },
+  { id: 'mix.summingDrive', args: {}, label: 'CONSOLE DRIVE', short: 'DRIVE', noIcon: 'a slider', tip: 'How hard the tracks drive the desk they are added together in', value: { path: () => ['mix', 'consoleDrive'], fmt: C.fmt.pct, prep: c => c.s.mix ? [] : [O.set(['mix'], M.MIX_DEFAULTS())] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
+  { id: 'mix.eqOn', place: 'mix.eq.on', toggles: true, args: {}, label: 'MASTER EQ ON', short: 'EQ', icon: 'power', on: c => ((c.s.mix || {}).eq || {}).on !== 0, tip: 'The master EQ on or off', gen: () => ({}),
+    run: c => { const e = (c.s.mix || {}).eq || {}; return A.mixOps(c.s, { eq: Object.assign({}, EQ_DEF(), e, { on: e.on !== 0 ? 0 : 1 }) }); } },
+  { id: 'mix.eq', place: 'mix.eq.$band', args: { band: 'str', value: 'num' }, label: 'MASTER EQ', noIcon: 'a bar', when: (c, a) => ALL_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Master ' + ((ALL_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (['low', 'mid', 'midF', 'high'].includes(a.band) ? ' (host parameter)' : ''),
     get: (c, a) => Object.assign(/** @type {Record<string, number>} */ (M.EQ_MORE()), EQ_DEF(), (c.s.mix || {}).eq || {})[a.band], gen: (c, r) => ({ band: ALL_BANDS[rnd(r, ALL_BANDS.length)][0], value: rnd(r, 128) }),
-    run: (c, a) => { const e = eqSet((c.s.mix || {}).eq, a.band, a.value); return O.equal(e, (c.s.mix || {}).eq) ? [] : [O.set(['mix', 'eq'], e)]; } },
+    run: (c, a) => { const e = eqSet((c.s.mix || {}).eq, a.band, a.value); return O.equal(e, (c.s.mix || {}).eq) ? [] : A.mixOps(c.s, { eq: e }); } },
   { id: 'mix.mono', args: {}, label: 'MONO', short: 'MONO', icon: 'mixMono', on: () => !!M.monoMonitor, tip: () => M.monoMonitor ? 'Back to stereo' : 'Listen in mono (the song is not changed)', gen: () => ({}),
     run: () => { M.monoMonitor = !M.monoMonitor; Host.say(M.monoMonitor ? 'Listening in mono' : 'Stereo'); } },
   // PDC (section 69): the delay compensation, the engine's (not the song's)

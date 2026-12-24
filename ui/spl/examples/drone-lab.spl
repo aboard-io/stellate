@@ -1,0 +1,22 @@
+# A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on.
+# Change GLASS to another program, or the tie's amount to 80.
+use "music"
+song.init
+song.name value="DRONE"
+song.bpm value=60
+drone.use value="glass"
+drone.tuning value="just"
+drone.set control="glide" value=8
+drone.set control="v1.level" value=80
+# voice 1 feeds module 3, and an LFO a minute long leans on the line
+drone.choose control="f3.kind" value="STRING"
+drone.tie from="v1" to="f3" amt=45
+drone.set control="lfo2.rate" value=60
+drone.connect lfo=2 to="v1>f3" amt=30
+# voice 2 goes round the room, through an effect of its own
+drone.set control="v2.orbit" value=1
+drone.insert type="ENSEMBLE" v=2
+drone.set control="space" value=40
+# kept: a track with this drone as its instrument, playing its note
+drone.keep
+section.bars k=0 bars=16

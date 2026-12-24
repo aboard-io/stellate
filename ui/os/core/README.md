@@ -13,6 +13,8 @@ headless (`tests/core.test.mjs`).
   - `forKey(key)`, `lint()`, and `bind(id, args)` (a control's options).
   - `fmt`: how a value reads everywhere (`pct`, `ms`, `db`, `signed`, `pan`).
   - A command's shape is in `ui/types/commands.d.ts` (`CommandSpec`).
+- **`S88Menu`**: the menu tree. Every command and setting at one place, and what is on any number of knobs and pads there
+  (docs/GRAPH.md).
 - **`S88App`**: the commands' shared logic (package app). The core puts in what is in front: `tr()`, `patch()`, `selectTrack(t)`, `selectPad(pad, openStrip)`, `drumFace(track, k)`, `inserts(track)`, `padName(track, k)`, `padShort(track, k)`.
 - **`S88State`**: what is selected and shown, in one store, declared with its shape (`SHAPE`, `U`, `check()`, `reset()`). Not the song.
 - **`S88D`**: the tables: operator types, algorithms, filters, inserts, mangles, effects ... It prefers the engine's own.
@@ -23,6 +25,14 @@ headless (`tests/core.test.mjs`).
   (`NODES`: IN, OUT, KNOB, filters, DELAY, LFO, ...) to a program, the song's `micro`.
 - **`S88Hosts`**: a studio or a rack as a track's instrument (docs/STUDIO-INSTRUMENTS.md): what each keeps in the song, its
   knobs for lanes and controllers, and the parts a studio of several plays the engine as (`expand`).
+- **`S88LabStore`**: the labs' working state, one for all of them: `song.labs.NAME`, or a track's instrument. A lab says its
+  settings by name (`setting`, `keys`) and its acts; `change` and `ops` do one, `acts` finds what a hand did as commands, and
+  `page` is how a lab's page runs them. Each lab is a file, `lab-*.js`; its commands are in `ui/os/app/lab-*.js`.
+- **`S88DronePlayer`**: the drone's sound while no track plays it (`start`, `stop`): an engine of its own that follows the song's drone.
+- **`S88WestLab`**, **`S88SynthbookLab`**, **`S88RackPlayer`**: the racks of the West Distributor and the Synthbook, each on a track, and the notes they are held by.
+- **`S88LabTakes`**: the sounds the labs share, in this window only. **`S88OpticalLab`**: the Film and Glitch Labs' damages, ways to print through and tools.
+- **`S88LabBenches`**: the Radiophonic Bench, the Chord Harp and the Graphical Sound bench: what they are set to and how they sound.
+- **`S88LifePlay`**: Life Lab's grid as a LIFE Sub's box, its notes, and the grid played round and round.
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.
@@ -54,10 +64,12 @@ headless (`tests/core.test.mjs`).
   through `reference` and vector programs with the engine through `microRun`.
 - **`S88TapeHeads`** is what can be wrong with a head of the Tape Table and how each looks (docs/TAPE-HEADS.md): the settings and
   their starting points, and its shapes, as numbers.
-- **`S88TapePath`** is the Tape Table's tape seen from above (docs/TAPE-TABLE.md): the closed line pulled tight round its posts
-  and logs. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
+- **`S88TapePath`** is the way of the Tape Table's tape (docs/TAPE-TABLE.md): one closed line, threaded and pulled tight round its posts
+  and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
 - **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over
   it, slope counted. `ground(hill, x, y)`, `on(hill)`, `grow`, `over`, `faces`.
+- **`S88TapeTime`** is the Tape Table in time: the stretches of the loop as lengths of music, and a head kept so many sixteenths after
+  another, by where it stands.
 - **`S88TapeWalk`** is how its rabbits get from place to place: `way` round what stands there, `walk`, `round` and `push` (a cart,
   and the rabbit behind it) as rows of seconds, x, y and the way they face, and `at(leg, seconds)`. The engine follows the rows.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,

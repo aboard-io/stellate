@@ -3,11 +3,14 @@
 // DISTRIBUTOR, quad VOLTAGE SOURCE with 4x5 quincunx pots & 4 circular compass
 // dials, sweeping control leads, and top-right Power Supply / VU meter box).
 // Living color lights every active cable, quadrant, arrow & meter at 60fps.
+// The page draws and runs commands: what it is set to is the song's (song.labs.west), what can be done to it is
+// ui/os/core/lab-west.js, its commands ui/os/app/lab-west.js, its sound a rack on a track (ui/os/core/rack-player.js). In the native
+// plug-in there is no song: the same acts run on the state here, and the plug-in is told. With neither, a Web Audio engine plays it.
 // Exports window.S88WestDistributor = { mount, stop, runtime }.
 (function (root) {
 'use strict';
 
-const DSP = () => root.S88WestDistributorDsp;
+const DSP = () => root.S88WestDistributorDsp, Store = root.S88LabStore, Player = () => root.S88RackPlayer && root.S88RackPlayer.of('west');
 const NS = 'http://www.w3.org/2000/svg';
 
 const isNative = () => !!(root.__JUCE__ && root.__JUCE__.backend);
@@ -42,20 +45,45 @@ function pushNativeState() {
   }, 16);
 }
 
+// ---------------------------------------------------------------- the commands
+/** a command of its sound: { play, note, strike, stop }; false where there is none to run */
+const commanded = () => !isNative() && !!(root.S88C && root.S88C.get('west.play') && root.S88 && root.S88.song);
+const turning = ch => runtime.state.running && (runtime.state.rates[ch] || 0) > 0.005;
+/** the lab's state as it is now, in the page's copy: a dial that is turning stays where it has come to, and the power as it is */
+function take(s) {
+  const st = runtime.state, was = st && st.compass; if (!st) { runtime.state = { ...s, power: false }; return; }
+  const pins = st.preset !== s.preset, leads = JSON.stringify(st.leads) !== JSON.stringify(s.leads); Object.assign(st, s, { power: st.power }); st.compass = s.compass.map((c, ch) => (turning(ch) && was ? was[ch] : { ...c }));
+  if (leads) redrawLeads(); if (runtime.box && runtime.dom) { const sc = runtime.box.querySelector('[data-wd-scale]'); if (sc) sc.value = st.scale; if (pins) runtime.box.querySelectorAll('[data-wd-preset]').forEach(el => el.classList.toggle('is-active', el.getAttribute('data-wd-preset') === st.preset)); paintFrame(); }
+}
+/** one act by its name (lab-west.js) */
+const run = (act, args) => !!runtime.page && runtime.page.run(act, args) !== false;
+/** a hand on a control: what it moved goes to the commands, one drag one step */
+const turn = (id, value) => { const p = runtime.page; if (!p) return; const s = p.now(), lab = Store.get('west'), x = lab.setting(s, id); if (!x) return; const set = o => { Store.at(o, x.path.slice(0, -1))[x.path[x.path.length - 1]] = value; }; set(s); set(runtime.state); p.push(isNative() || !root.S88Doc ? runtime.state : s); };
+/** what a knob drawn here is called there: mix:1:2 is mix2.3 */
+const named = id => { const [kind, a, b] = id.split(':'), n = +a + 1; return a == null ? kind : kind === 'mix' ? 'mix' + n + '.' + (+b + 1) : kind === 'vs' ? 'vs' + n + '.' + 'abcde'[+b] : (kind === 'dist' ? 'level' : 'rate') + n; };
+const report = e => setStatus(String((e && e.message) || e));
+/** its sound: on, a note, all four gates struck, off */
+function sound(what, midi) {
+  const st = runtime.state, was = st.power; st.power = what !== 'off';
+  if (isNative()) { if (what === 'note') westNoteNative(midi); else if (what === 'strike') westStrikeNative(); else nativeCall('wdSetState', JSON.stringify(st)); return; }
+  if (commanded()) { const r = root.S88C.exec(what === 'off' ? 'west.stop' : what === 'on' ? 'west.play' : 'west.' + what, what === 'note' ? { value: midi } : {}); if (r === false && what !== 'off') { st.power = was; setStatus(root.S88C.whyNot('west.play')); } else if (r && r.catch) r.catch(e => { st.power = false; report(e); }); return; }
+  if (what === 'off') { if (runtime.audio) runtime.audio.stop(); return; }
+  const A = runtime.audio || (runtime.audio = DSP().createAudioEngine()); A.start();
+  if (what === 'note') A.triggerNote(midi, runtime.rt); else if (what === 'strike') for (let ch = 0; ch < 4; ch++) A.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt); else { DSP().stepControlTick(st, runtime.rt, 0.016); A.sync(st, runtime.rt); }
+}
+
 const runtime = {
   state: null,
   rt: null,
   audio: null,
-  spl: null,
-  splReady: false,
-  splLabel: 'SPL: west-distributor.spl',
+  page: null,
   box: null,
   host: null,
   raf: 0,
   lastTs: 0,
   selectedSrc: null, // { fromCh, fromOut } while repatching a control lead
   dom: null,
-  statusMsg: 'Click POWER to load spl/racks/west-distributor.spl on s88_engine.',
+  statusMsg: 'Click POWER to hear it.',
   keyHandler: null,
 };
 
@@ -97,44 +125,6 @@ const freehandLineD = (...a) => SK().freehandLineD(...a);
 const crookedBoxPaths = (...a) => SK().crookedBoxPaths(...a);
 const sketchCircleD = (...a) => SK().sketchCircleD(...a);
 const handWrite = (str, x, y, opts) => SK().handWrite(str, x, y, { ...(opts || {}), classPrefix: 'wd' });
-
-function updateSplBadge() {
-  if (!runtime.box) return;
-  const b = runtime.box.querySelector('[data-wd-spl-badge]');
-  if (b) b.textContent = runtime.splLabel;
-  const st = runtime.box.querySelector('[data-wd-status]');
-  if (st) st.textContent = runtime.statusMsg;
-}
-
-async function ensureSplMounted() {
-  if (!runtime.spl || !runtime.spl.available()) return false;
-  if (runtime.splReady) return true;
-  runtime.statusMsg = 'Compiling spl/racks/west-distributor.spl on s88_engine…';
-  updateSplBadge();
-  const res = await runtime.spl.load();
-  if (res.ok) {
-    runtime.splReady = true;
-    runtime.splLabel = `SPL: ${res.name} · ${res.nodes} nodes · ${res.cost} cycles`;
-    runtime.statusMsg = `Running native SPL rack (${runtime.splLabel}).`;
-    updateSplBadge();
-    return true;
-  }
-  runtime.splReady = false;
-  runtime.splLabel = 'FALLBACK: Web Audio';
-  runtime.statusMsg = `SPL load failed (${res.error}); using Web Audio fallback.`;
-  updateSplBadge();
-  return false;
-}
-
-function syncWestSplKnob(id, val) {
-  if (!runtime.spl || !runtime.splReady) return;
-  if (id === 'master') { runtime.spl.setParam('distributor.master', 'v', val); return; }
-  const [kind, a, b] = id.split(':');
-  if (kind === 'dist') runtime.spl.setParam(`distributor.level${Number(a) + 1}`, 'amt', val);
-  else if (kind === 'mix' && Number(a) === 0 && Number(b) === 1) runtime.spl.setParam('259complex.timbre', 'b', val);
-  else if (kind === 'mix' && Number(a) === 0 && Number(b) === 2) runtime.spl.setParam('259complex.fm', 'b', val);
-  else if (kind === 'rate') runtime.spl.setParam(`281voltage.f${Number(a) + 1}`, 'fall', 0.1 + (1 - val) * 1.2);
-}
 
 // Procedural stains, coffee rings, dark smudges, crease grime & blotches on lighter vellum
 function renderStainsSvg() {
@@ -530,7 +520,7 @@ function renderMarginHtml(state) {
     `<option value="${sc}"${state.scale === sc ? ' selected' : ''}>${sc}</option>`
   ).join('');
   const plates = [0, 2, 4, 5, 7].map((semi, i) =>
-    `<button type="button" class="wd-mbtn" data-wd-plate="${state.rootMidi + semi}">T${i + 1}</button>`
+    `<button type="button" class="wd-mbtn" data-wd-plate="${semi}">T${i + 1}</button>`
   ).join('');
   const legend = D.CHANNELS.map(ch =>
     `<span><i class="wd-leg-dot" style="background:${ch.color}"></i>${ch.short}</span>`
@@ -553,7 +543,6 @@ function renderMarginHtml(state) {
       </div>
       <div class="wd-mgroup">
         <div class="wd-legend">${legend}</div>
-        <span class="wd-mlbl" data-wd-spl-badge="1">${esc(runtime.splLabel)}</span>
         <button type="button" class="wd-mbtn" data-wd-btn="edit-spl">EDIT SPL</button>
         <span class="wd-status" data-wd-status="1">${esc(runtime.statusMsg)}</span>
       </div>
@@ -786,7 +775,7 @@ function tick(ts) {
         if (typeof t.vu === 'number') runtime.rt.vu = t.vu;
       } catch (_) {}
     });
-  } else if (runtime.audio && !runtime.splReady && runtime.state.power) {
+  } else if (runtime.audio && runtime.state.power && !commanded()) {
     runtime.audio.sync(runtime.state, runtime.rt);
   }
   paintFrame();
@@ -805,65 +794,23 @@ function bindEvents() {
     if (btn) {
       const act = btn.getAttribute('data-wd-btn');
       if (act === 'power') {
-        st.power = !st.power;
-        if (isNative()) {
-          nativeCall('wdSetState', JSON.stringify(st));
-          setStatus(st.power ? 'POWER ON (Native C++ DSP) — drag compasses, knobs, or repatch.' : 'POWER OFF — monochrome schematic standby.');
-        } else if (st.power) {
-          ensureSplMounted().then(ok => {
-            if (ok) {
-              runtime.spl.noteOn(st.rootMidi, 108);
-            } else {
-              if (!runtime.audio) runtime.audio = D.createAudioEngine();
-              runtime.audio.start();
-              D.stepControlTick(st, runtime.rt, 0.016);
-              runtime.audio.sync(st, runtime.rt);
-            }
-          });
-          setStatus('POWER ON — drag compasses, knobs, or repatch control leads.');
-        } else {
-          if (runtime.spl) runtime.spl.allOff();
-          if (runtime.audio) runtime.audio.stop();
-          setStatus('POWER OFF — monochrome schematic standby.');
-        }
+        sound(st.power ? 'off' : 'on');
+        if (st.power) setStatus('POWER ON — drag compasses, knobs, or repatch control leads.'); else setStatus('POWER OFF — monochrome schematic standby.');
         paintFrame();
       } else if (act === 'edit-spl') {
-        if (runtime.spl) runtime.spl.openSource();
+        if (runtime.host && runtime.host.openInIde) runtime.host.openInIde('spl/racks/west-distributor.spl', 'WEST DISTRIBUTOR', 'racks');
         return;
-      } else if (act === 'orbit') {
-        st.running = !st.running;
-        pushNativeState();
+      } else if (act === 'orbit') { // (stopped: the dials stay where they have come to, and are kept there)
+        const s = { ...runtime.page.now(), running: st.running ? 0 : 1, compass: st.compass.map(c => ({ ...c })) }; st.running = s.running; runtime.page.push(isNative() ? st : s);
         setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused — drag compass dials manually.');
         paintFrame();
       } else if (act === 'strike') {
-        if (!st.power) {
-          st.power = true;
-          if (isNative()) westStrikeNative();
-          else ensureSplMounted().then(ok => {
-            if (ok) runtime.spl.noteOn(st.rootMidi, 118);
-            else {
-              if (!runtime.audio) runtime.audio = D.createAudioEngine();
-              runtime.audio.start();
-              for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
-            }
-          });
-        } else if (isNative()) {
-          westStrikeNative();
-        } else if (runtime.splReady && runtime.spl) {
-          runtime.spl.noteOn(st.rootMidi, 118);
-        } else {
-          if (!runtime.audio) runtime.audio = D.createAudioEngine();
-          runtime.audio.start();
-          for (let ch = 0; ch < 4; ch++) runtime.audio.strikeChannel(ch, runtime.rt.pitch[ch], runtime.rt);
-        }
-        setStatus('Struck all 4 vactrol low-pass gates.');
+        sound('strike'); if (st.power) setStatus('Struck all 4 vactrol low-pass gates.');
         paintFrame();
       } else if (act === 'reset') {
-        D.resetLeads(st);
-        pushNativeState();
         runtime.selectedSrc = null;
         box.querySelectorAll('.wd-jack.is-selected').forEach(el => el.classList.remove('is-selected'));
-        redrawLeads();
+        run('resetLeads'); redrawLeads();
         setStatus('Restored 20 default 1:1 control leads.');
       } else if (act === 'export') {
         const script = D.buildWestSplScript(st);
@@ -883,8 +830,7 @@ function bindEvents() {
     const pBtn = ev.target.closest('[data-wd-preset]');
     if (pBtn) {
       const pid = pBtn.getAttribute('data-wd-preset');
-      D.applyPreset(st, pid);
-      pushNativeState();
+      run('use', { value: pid });
       box.querySelectorAll('[data-wd-preset]').forEach(el => el.classList.toggle('is-active', el.getAttribute('data-wd-preset') === pid));
       const scEl = box.querySelector('[data-wd-scale]');
       if (scEl) scEl.value = st.scale;
@@ -895,27 +841,7 @@ function bindEvents() {
 
     const plBtn = ev.target.closest('[data-wd-plate]');
     if (plBtn) {
-      const midi = Number(plBtn.getAttribute('data-wd-plate'));
-      if (!st.power) {
-        st.power = true;
-        if (isNative()) westNoteNative(midi);
-        else ensureSplMounted().then(ok => {
-          if (ok) runtime.spl.noteOn(midi, 110);
-          else {
-            if (!runtime.audio) runtime.audio = D.createAudioEngine();
-            runtime.audio.start();
-            runtime.audio.triggerNote(midi, runtime.rt);
-          }
-        });
-      } else if (isNative()) {
-        westNoteNative(midi);
-      } else if (runtime.splReady && runtime.spl) {
-        runtime.spl.noteOn(midi, 110);
-      } else {
-        if (!runtime.audio) runtime.audio = D.createAudioEngine();
-        runtime.audio.start();
-        runtime.audio.triggerNote(midi, runtime.rt);
-      }
+      const midi = Number(plBtn.getAttribute('data-wd-plate')) + st.rootMidi; sound('note', midi); if (!st.power) return;
       setStatus(`Touch plate MIDI ${midi}.`);
       paintFrame();
       return;
@@ -943,17 +869,15 @@ function bindEvents() {
       const [kind, chS, idxS] = tgtJack.getAttribute('data-wd-target').split(':');
       const ch = Number(chS), idx = Number(idxS);
       if (runtime.selectedSrc) {
-        D.repatchLead(st, runtime.selectedSrc.fromCh, runtime.selectedSrc.fromOut, kind, ch, idx);
+        const out = 'abcde'; run('lead', { from: runtime.selectedSrc.fromCh + 1 + out[runtime.selectedSrc.fromOut], to: kind === 'mix' ? 'mix' + (ch + 1) + '.' + (idx + 1) : ch + 1 + out[idx] });
         box.querySelectorAll('.wd-jack.is-selected').forEach(el => el.classList.remove('is-selected'));
         const lbl = kind === 'mix' ? `Mixer Ch ${ch + 1} ${D.CHANNELS[ch].inputs[idx]}` : `Distributor ${ch + 1}·${D.OUTPUTS[idx].code}`;
         setStatus(`Patched ${runtime.selectedSrc.fromCh + 1}·${D.OUTPUTS[runtime.selectedSrc.fromOut].code} → ${lbl}.`);
         runtime.selectedSrc = null;
         redrawLeads();
-        pushNativeState();
         paintFrame();
       } else if (kind === 'dist') {
-        const next = D.toggleMatrixPin(st, ch, idx);
-        pushNativeState();
+        run('pin', { to: ch + 1 + 'abcde'[idx] }); const next = st.matrixBias[ch][idx];
         setStatus(`Matrix pin ${ch + 1}·${D.OUTPUTS[idx].code} bias → ${Math.round(next * 100)}%.`);
         paintFrame();
       }
@@ -963,7 +887,7 @@ function bindEvents() {
   const scSel = box.querySelector('[data-wd-scale]');
   if (scSel) {
     scSel.addEventListener('change', () => {
-      st.scale = scSel.value;
+      run('choose', { control: 'scale', value: scSel.value });
       setStatus(`Quantizer scale set to ${st.scale}.`);
     });
   }
@@ -976,36 +900,13 @@ function bindEvents() {
       if (knob) {
         ev.preventDefault();
         const id = knob.getAttribute('data-wd-knob');
-        const readVal = () => {
-          if (id === 'master') return st.master;
-          if (id === 'spring') return st.spring;
-          const [kind, a, b] = id.split(':');
-          if (kind === 'mix') return st.mixer[+a][+b];
-          if (kind === 'dist') return st.distLevel[+a];
-          if (kind === 'vs') return st.vsKnobs[+a][+b];
-          if (kind === 'rate') return st.rates[+a];
-          return 0.5;
-        };
-        const writeVal = v => {
-          const nv = Math.max(0, Math.min(1, v));
-          if (id === 'master') st.master = nv;
-          else if (id === 'spring') st.spring = nv;
-          else {
-            const [kind, a, b] = id.split(':');
-            if (kind === 'mix') st.mixer[+a][+b] = nv;
-            else if (kind === 'dist') st.distLevel[+a] = nv;
-            else if (kind === 'vs') st.vsKnobs[+a][+b] = nv;
-            else if (kind === 'rate') st.rates[+a] = nv;
-          }
-          knob.setAttribute('aria-valuenow', f1(nv));
-          syncWestSplKnob(id, nv);
-        };
+        const control = named(id), readVal = () => Store.at(st, Store.get('west').setting(st, control).path);
+        const writeVal = v => { const nv = Math.max(0, Math.min(1, v)); knob.setAttribute('aria-valuenow', f1(nv)); turn(control, nv); };
         const startY = ev.clientY;
         const startV = readVal();
         const onMove = mv => {
           const sens = mv.shiftKey ? 340 : 130;
           writeVal(startV + (startY - mv.clientY) / sens);
-          pushNativeState();
           paintFrame();
         };
         const onUp = () => {
@@ -1032,12 +933,10 @@ function bindEvents() {
           let dy = (loc.y - cy) / (VS_COMPASS_R * 0.85);
           const mag = Math.hypot(dx, dy);
           if (mag > 1) { dx /= mag; dy /= mag; }
-          st.compass[ch].x = dx;
-          st.compass[ch].y = dy;
+          turn('compass' + (ch + 1) + '.x', dx); turn('compass' + (ch + 1) + '.y', dy);
           runtime.rt.angle[ch] = Math.atan2(dy, dx);
           runtime.rt.trails[ch].push([dx, dy]);
           if (runtime.rt.trails[ch].length > 18) runtime.rt.trails[ch].shift();
-          pushNativeState();
           paintFrame();
         };
         updateFromEvent(ev);
@@ -1060,26 +959,7 @@ function bindEvents() {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const semi = KEYS[String(ev.key || '').toLowerCase()];
     if (semi == null || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (!st.power) {
-      st.power = true;
-      if (isNative()) westNoteNative(st.rootMidi + semi);
-      else ensureSplMounted().then(ok => {
-        if (ok) runtime.spl.noteOn(st.rootMidi + semi, 108);
-        else {
-          if (!runtime.audio) runtime.audio = D.createAudioEngine();
-          runtime.audio.start();
-          runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
-        }
-      });
-    } else if (isNative()) {
-      westNoteNative(st.rootMidi + semi);
-    } else if (runtime.splReady && runtime.spl) {
-      runtime.spl.noteOn(st.rootMidi + semi, 108);
-    } else {
-      if (!runtime.audio) runtime.audio = D.createAudioEngine();
-      runtime.audio.start();
-      runtime.audio.triggerNote(st.rootMidi + semi, runtime.rt);
-    }
+    sound('note', st.rootMidi + semi);
     paintFrame();
   };
   root.addEventListener('keydown', runtime.keyHandler);
@@ -1090,14 +970,11 @@ function mount(container, host) {
   stop();
   runtime.box = container;
   runtime.host = host || null;
-  if (!runtime.state) runtime.state = DSP().createState('sf1966');
   if (!runtime.rt) runtime.rt = DSP().createRuntime();
-  runtime.selectedSrc = null;
-  runtime.splReady = false;
-  runtime.splLabel = 'SPL: west-distributor.spl';
-  runtime.spl = SK() && SK().createSplHost
-    ? SK().createSplHost({ rackPath: 'spl/racks/west-distributor.spl', track: 2, title: 'WEST DISTRIBUTOR', host: runtime.host })
-    : null;
+  if (!runtime.state) runtime.state = { ...Store.get('west').fresh(), power: false };
+  runtime.selectedSrc = null; const kept = !isNative() && !!root.S88Doc; // (no song: the page has the state, and the plug-in is told)
+  runtime.page = Store.page('west', { own: () => (kept ? null : { state: runtime.state, changed: s => { Object.assign(runtime.state, s); pushNativeState(); } }), moved: take });
+  if (kept) take(runtime.page.now()); const P = Player(); if (P && kept) { runtime.state.power = P.on; P.changed = () => { if (runtime.state) { runtime.state.power = P.on; paintFrame(); } }; }
 
   container.innerHTML = `<div class="wd-root">
     <div class="wd-sheet${runtime.state.power ? ' is-powered' : ''}">
@@ -1127,7 +1004,7 @@ function stop() {
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   if (runtime.keyHandler) { root.removeEventListener('keydown', runtime.keyHandler); runtime.keyHandler = null; }
   if (runtime.audio) runtime.audio.stop();
-  if (runtime.spl) { runtime.spl.dispose(); runtime.spl = null; runtime.splReady = false; }
+  if (runtime.page) { runtime.page.stop(); runtime.page = null; } const P = Player(); if (P && P.changed) { P.changed = null; if (P.on) P.stop(); }
   if (runtime.state) runtime.state.power = false;
   runtime.dom = null;
 }

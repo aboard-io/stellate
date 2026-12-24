@@ -2157,7 +2157,7 @@ C.defs('global', [
         return null;
       });
     } },
-  { id: 'spl.openMenu', args: { open: 'fn?' }, label: 'OPEN', icon: 'open', tip: 'Factory scripts',
+  { id: 'spl.openMenu', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'OPEN', icon: 'open', tip: 'Factory scripts',
     gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'spl.example', args: {}, label: 'EXAMPLE', icon: 'studyCode', tip: 'Example script', gen: () => ({}),
     run: () => A.splOpen('examples/first').then(o => { if (!o.ok) Host.say('Could not load examples/first'); return null; }) },

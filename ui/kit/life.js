@@ -240,16 +240,18 @@ K.define('sub-life-grid', {
   drop(el) { clearInterval(el._watch); el._tell = null; },
 });
 
-/** the strip's actions. host: {song, ed (the editor's state), send(ops, label, merge), say(text), render, hear(track, key)} */
+/** what of a life a command is given: the settings it has a word for (no cells is the picture its seed makes) */
+const given = by => Object.fromEntries(Object.keys(root.S88SubLife.DEFAULTS).concat('cells').filter(f => by[f] != null).map(f => [f, by[f]]));
+/** the strip's actions. host: {song, ed (the editor's state), command(id, args, how), say(text), render, hear(track, key)} */
 function act(a, host) {
-  const E = root.S88Edits, { ed } = host, s = host.song, t = ed.track, p = ed.pat, k = Number(a.k ?? a.sub_idx ?? ed.sel_sub ?? 0), q = p >= 0 && s.tracks[t] ? s.tracks[t].patterns[p] : null, u = q && (q.subs || [])[k];
+  const { ed, command } = host, s = host.song, t = ed.track, p = ed.pat, k = Number(a.k ?? a.sub_idx ?? ed.sel_sub ?? 0), q = p >= 0 && s.tracks[t] ? s.tracks[t].patterns[p] : null, u = q && (q.subs || [])[k];
   if (a.do === 'ne_life_hear') return host.hear(t, a.n);
   if (!u) return;
-  if (a.do === 'ne_sub_type') { ed.sel = []; ed.life_gen = 0; host.send(E.setSubType(s, t, p, k, a.type), 'SUB ' + a.type); if (a.type === 'LINKS' && ed.tool !== 'lines') { root.S88SubLines.act({ do: 'ne_lines_mode' }, { ...host, song: song() }); return; } if (ed.tool === 'lines' || ed.tool === 'sub') ed.tool = 'draw'; }
-  else if (a.do === 'ne_life') { if ('cells' in a.by || a.by.rule) ed.life_gen = 0; host.send(E.setLife(s, t, p, k, a.by), a.label || 'LIFE'); }
+  if (a.do === 'ne_sub_type') { ed.sel = []; ed.life_gen = 0; command('sub.type', { k, type: a.type }, { label: 'SUB ' + a.type }); if (a.type === 'LINKS' && ed.tool !== 'lines') { root.S88SubLines.act({ do: 'ne_lines_mode' }, { ...host, song: song() }); return; } if (ed.tool === 'lines' || ed.tool === 'sub') ed.tool = 'draw'; }
+  else if (a.do === 'ne_life') { if ('cells' in a.by || a.by.rule) ed.life_gen = 0; command('sub.life', { k, ...given(a.by) }, { label: a.label || 'LIFE' }); }
   else if (a.do === 'ne_life_gen') ed.life_gen = Math.max(0, a.gen);
-  else if (a.do === 'ne_life_lab') { const life = root.S88LifeLab && root.S88LifeLab.current(); if (life) { ed.life_gen = 0; host.send(E.setLife(s, t, p, k, life), 'FROM LIFELAB'); } }
-  else if (a.do === 'ne_life_keep') { ed.life_gen = 0; ed.sel_sub = Math.max(0, k - 1); host.send(E.dissolveSub(s, t, p, k, a.g * L.of(u).every), 'KEEP THE NOTES'); }
+  else if (a.do === 'ne_life_lab') { const life = root.S88LifeLab && root.S88LifeLab.current(); if (life) { ed.life_gen = 0; command('sub.life', { k, ...given(life) }, { label: 'FROM LIFELAB' }); } }
+  else if (a.do === 'ne_life_keep') { ed.life_gen = 0; ed.sel_sub = Math.max(0, k - 1); command('sub.dissolve', { k, g: a.g }, { label: 'KEEP THE NOTES' }); }
   host.render();
 }
 root.S88LifeKit = { rules, first, grows, notes, board, paint, cellsOf, begun, act };

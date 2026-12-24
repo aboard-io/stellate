@@ -174,31 +174,10 @@ const { params: AUTO_PARAMS, eval: evalAutoLane, clean: cleanAutoPoints, engineP
 
 let lastSceneClick = { sec: -1, time: 0 };
 let loopArmedForWrap = false;
-let smartBusy = false; // (SMART MIX is listening)
 let prevLoopBar = -1;
 
 // Unified Built-in Tunings (15 temperaments, EDOs, maqams, dastgahs & gamelan scales)
-const BUILT_IN_TUNINGS = (() => {
-  const tw = (name, group, c, tip) => ({ name, group, tip, t: { name, scale: c.slice(1).concat(1200), keyed: 1 } });
-  const edo = (n, tip) => ({ name: n + ' EQUAL', group: 'EDO / XEN', tip, t: { name: n + ' EQUAL', scale: Array.from({ length: n }, (_, i) => Math.round(1200 * (i + 1) / n * 1000) / 1000), root: 60 } });
-  return [
-    { name: 'EQUAL', group: 'HISTORICAL / JUST', tip: '12-tone equal temperament (standard keyboard)', t: null },
-    tw('JUST', 'HISTORICAL / JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], 'Five-limit just intonation: pure thirds & fifths'),
-    tw('PYTHAGOREAN', 'HISTORICAL / JUST', [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 792.18, 905.865, 996.09, 1109.775], 'Pure fifths from the key: medieval sound'),
-    tw('MEANTONE', 'HISTORICAL / JUST', [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone: pure thirds near the key'),
-    edo(19, '19 equal steps per octave'),
-    edo(24, 'Quarter-tones: 24 equal steps per octave'),
-    edo(31, '31 equal steps per octave (near meantone)'),
-    { name: 'BOHLEN-PIERCE', group: 'EDO / XEN', tip: '13 equal divisions of the 3/1 tritave (1901.955c)', t: { name: 'BOHLEN-PIERCE', scale: Array.from({ length: 13 }, (_, i) => Math.round(1200 * Math.log2(3) * (i + 1) / 13 * 1000) / 1000), root: 60 } },
-    tw('RAST', 'MAQAM / DASTGAH', [0, 100, 200, 300, 350, 500, 600, 700, 800, 900, 1000, 1050], 'Maqam Rast: neutral 3rd & 7th'),
-    tw('BAYATI', 'MAQAM / DASTGAH', [0, 100, 150, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Maqam Bayati: neutral 2nd'),
-    tw('SHUR', 'MAQAM / DASTGAH', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Dastgah Shur: koron 2nd'),
-    tw('HOMAYUN', 'MAQAM / DASTGAH', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Dastgah Homayun: koron 2nd & major 3rd'),
-    tw('CHAHARGAH', 'MAQAM / DASTGAH', [0, 150, 200, 300, 400, 500, 600, 700, 850, 900, 1000, 1100], 'Dastgah Chahargah: koron 2nd & 6th'),
-    { name: 'SLENDRO', group: 'GAMELAN', tip: 'Gamelan slendro: 5 near-equal steps', t: { name: 'SLENDRO', scale: [240, 480, 720, 960, 1200], map: [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5], size: 12, octave: 5, keyed: 1 } },
-    { name: 'PELOG', group: 'GAMELAN', tip: 'Gamelan pelog: 7 uneven steps on white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
-  ];
-})();
+const BUILT_IN_TUNINGS = window.S88D.TUNINGS;
 
 function parseSclFallback(text, fallbackName) {
   const lines = String(text || '').replace(/\r\n/g, '\n').split('\n')
@@ -229,21 +208,7 @@ function parseSclFallback(text, fallbackName) {
   return { name: cleanName, scale, root: 60 };
 }
 
-function tuningToSclText(t) {
-  const name = (t && t.name) ? String(t.name) : 'EQUAL';
-  const scale = (t && Array.isArray(t.scale) && t.scale.length)
-    ? t.scale
-    : [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200];
-  const lines = [
-    '! ' + name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.scl',
-    '!',
-    name,
-    ' ' + scale.length,
-    '!',
-  ];
-  for (const c of scale) lines.push(' ' + Number(c).toFixed(3));
-  return lines.join('\n');
-}
+const tuningToSclText = t => window.S88App.scalaText(t);
 
 function computeTuningDegrees(t) {
   const scale = (t && Array.isArray(t.scale) && t.scale.length)
@@ -302,8 +267,7 @@ async function applyScalaText(format, text, target, ti, fallbackName) {
     }
   }
   nextT.name = String(nextT.name || fallbackName || 'SCALA').replace(/\.(scl|kbm)$/i, '').trim().toUpperCase().slice(0, 24) || 'SCALA';
-  const path = isTrack ? ['tracks', ti, 'tuning'] : ['tuning'];
-  Doc.dispatch([O.set(path, nextT)], { label: 'SCALA: ' + nextT.name });
+  command('tuning.set', { t: nextT, where: isTrack ? 'track' : 'song' }, { label: 'SCALA: ' + nextT.name, at: isTrack ? { track: ti } : {} });
   ui.tuning_scl_draft = tuningToSclText(nextT);
   ui.tuning_err = '';
   ui.tuning_msg = 'Applied ' + nextT.name + ' (' + (nextT.scale ? nextT.scale.length : 0) + ' steps' + (usedEngine ? ', engine Scala' : '') + ') to ' + (isTrack ? (s.tracks[ti].name || 'Track') : 'song');
@@ -562,7 +526,7 @@ const wbRuntime = {
 };
 
 function getWbCmdSpecs() {
-  return (window.S88Repl && Array.isArray(window.S88Repl.CMD_SPECS)) ? window.S88Repl.CMD_SPECS : [];
+  return window.S88Repl ? window.S88Repl.specs() : [];
 }
 
 function getWbPackages() {
@@ -1200,17 +1164,8 @@ function wbWholeSource() {
 /** put an effect program in a track's insert (its first free one) */
 /** (settings: where its knobs start, if not at its own defaults) */
 function installProgram(prog, track, at, settings) {
-  const cur = song(), ti = clamp(track != null ? Number(track) : (ui.active_track || 0), 0, Math.max(0, (cur.tracks || []).length - 1)), tr = cur.tracks[ti];
-  if (!tr) return;
-  const slot = at != null ? Number(at) : Math.min(M.MAX_INSERTS - 1, firstEmptyInsert(tr.inserts));
-  const list = insertsWith(tr.inserts, slot, 'OFF') || clone(tr.inserts || []);
-  while (list.length <= slot) list.push(M.insert({ type: 'OFF' }));
-  const micro = Array.isArray(cur.micro) ? cur.micro.slice() : [];
-  let n = micro.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); // (one edited since is another program)
-  if (n < 0 && micro.length >= 64) { showS88Toast('This song has 64 effects of its own already'); return; }
-  if (n < 0) n = micro.push(prog) - 1;
-  list[slot] = M.insert({ type: 'USER', prog: n, p: (settings && settings.length === (prog.knobs || []).length ? settings : prog.defaults || [50, 50, 50, 50]).slice(0, 16) });
-  Doc.dispatch([O.set(['micro'], micro), O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + String(prog.name || '') });
+  const ti = clamp(track != null ? Number(track) : (ui.active_track || 0), 0, Math.max(0, (song().tracks || []).length - 1));
+  if (!commandOrSay('insert.program', { prog, t: ti, slot: at != null ? Number(at) : undefined, p: settings || undefined })) return;
   ui.row_views[String(ti)] = 'sound';
   ui.hub_open = false;
   flushDraftSync();
@@ -1271,7 +1226,7 @@ async function openSongSpl(file, name, leave) {
   }
   if (leave) stopPlayback();
   for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
-  Doc.load(r.song, { undoable: true, label: 'LOAD ' + String(name).toUpperCase() });
+  command('song.load', { song: r.song }, { label: 'LOAD ' + String(name).toUpperCase() });
   const kept = !typed || id === SR.HERE || SR.keep(id, src);
   if (shown && still) {
     wbRuntime.err = '';
@@ -1664,19 +1619,19 @@ function ensureReplEngine() {
     undo: () => {
       if (Doc.sync) Doc.sync();
       if (!Doc.canUndo || !Doc.canUndo()) return null;
-      const lbl = Doc.undo();
+      const lbl = (Doc.history[Doc.history.length - 1] || {}).label; command('edit.undo');
       scheduleRender();
       return lbl || 'last edit';
     },
     redo: () => {
       if (Doc.sync) Doc.sync();
       if (!Doc.canRedo || !Doc.canRedo()) return null;
-      const lbl = Doc.redo();
+      const lbl = (Doc.future[Doc.future.length - 1] || {}).label; command('edit.redo');
       scheduleRender();
       return lbl || 'edit';
     },
     setTab: v => { ui.tab = v; saveUiStateSync(); },
-    dispatch: (ops, label) => Doc.dispatch(ops, { label }),
+    dispatch: (ops, label) => editSong(ops, { label }),
     historyLen: () => (Doc.history ? Doc.history.length : 0),
     collapseHistory: (from, label) => { if (Doc.collapse) Doc.collapse(from, label); },
     lastDocError: () => (Doc.errors && Doc.errors.length ? Doc.errors[Doc.errors.length - 1] : ''),
@@ -1778,11 +1733,8 @@ async function loadLocalSampleToTrack(relPath, name) {
     const ti = clamp(ui.active_track || 0, 0, Math.max(0, (s?.tracks?.length || 1) - 1));
     const tr = s && s.tracks[ti];
     if (tr && tr.mode !== 3) {
-      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: cleanName, algo: 11, ops: [] }));
-      if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{ type: 'SAMPLE', level: 100 }];
-      nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], { type: 'SAMPLE', sample: idx, level: nextPatch.ops[0].level ?? 100 });
-      nextPatch.name = cleanName;
-      Doc.dispatch([O.set(['tracks', ti, 'patch'], nextPatch)], { label: 'LOAD SAMPLE ' + cleanName });
+      const had = tr.patch && tr.patch.ops && tr.patch.ops[0];
+      command('op.put', { k: 0, op: { type: 'SAMPLE', sample: idx, level: (had && had.level) ?? 100 }, set: { name: cleanName } }, { at: { track: ti }, label: 'LOAD SAMPLE ' + cleanName });
     }
     showS88Toast('Loaded ' + cleanName + ' (PCM #' + idx + ') → ' + (tr?.name || 'Track'));
     previewNote(ti, 60, 480);
@@ -2353,16 +2305,11 @@ function hydrateScoreRoom() {
       if (hitIdx >= 0) cell.style.setProperty('--note-col', trCol);
       cell.setAttribute('aria-label', `${row.label} step ${stp + 1}`);
       cell.onclick = () => {
-        const cur = (song().tracks[ti].patterns[pidx].notes || []).slice();
-        const existing = cur.findIndex(n => (n.n | 0) === row.pitch && stp >= (n.s | 0) && stp < (n.s | 0) + Math.max(1, n.l | 0));
-        if (existing >= 0) {
-          cur.splice(existing, 1);
-          Doc.dispatch([O.set(['tracks', ti, 'patterns', pidx, 'notes'], cur)], { label: 'REMOVE NOTE' });
-        } else {
+        const at = { track: ti, pattern: pidx, notes: [] }, existing = (song().tracks[ti].patterns[pidx].notes || []).findIndex(n => (n.n | 0) === row.pitch && stp >= (n.s | 0) && stp < (n.s | 0) + Math.max(1, n.l | 0));
+        if (existing >= 0) command('notes.erase', { idxs: [existing] }, { at, label: 'REMOVE NOTE' });
+        else {
           const dur = isDrum ? 1 : clamp(ui.score_dur || 4, 1, 16);
-          cur.push({ s: stp, n: row.pitch, l: dur, v: 100 });
-          cur.sort((a, b) => a.s - b.s || a.n - b.n);
-          Doc.dispatch([O.set(['tracks', ti, 'patterns', pidx, 'notes'], cur)], { label: 'ADD NOTE' });
+          command('note.add', { notes: [{ s: stp, n: row.pitch, l: dur, v: 100 }] }, { at, label: 'ADD NOTE' });
           previewNote(ti, row.pitch, Math.max(160, dur * 70));
         }
         scheduleRender();
@@ -2617,7 +2564,6 @@ let saveStatus = 'SAVED';
 let saveTimer = null;
 let lastDotClick = { progIdx: -1, idx: -1, time: 0 };
 let lastLaneTap = { op: '', time: 0 };
-let previewChordRelease = null;
 let renderGen = 0;
 let renderScheduled = false;
 
@@ -2820,107 +2766,46 @@ window.addEventListener('beforeunload', flushDraftSync);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDraftSync(); });
 
 // ======================================================================= AUDIO & TRANSPORT HELPERS
-function stopPlayback() {
-  if (isPlaying() && M.stop) M.stop();
-}
+function stopPlayback() { if (isPlaying()) command('transport.stop'); }
 
 function togglePlay() {
-  const s = song();
-  if (!s) return;
-  if (isPlaying()) {
-    if (M.stop) M.stop();
-  } else {
-    if (M.start) M.start();
-    if (M.flush) M.flush();
-    if (M.transport) M.transport.mode = (s.sections && s.sections.length) ? 'SONG' : 'PATTERN';
-    if (M.play) M.play();
-  }
+  if (!song()) return;
+  if (isPlaying()) stopPlayback(); else command('transport.from');
   scheduleRender();
 }
 
-function playFromBar(bar) {
-  try {
-    if (M.start) M.start();
-    if (M.flush) M.flush();
-    if (M.transport) M.transport.mode = 'SONG';
-    if (M.locate) M.locate({ bar: Math.max(0, bar || 0) });
-    if (!isPlaying() && M.play) M.play();
-  } catch (e) {}
-}
+function playFromBar(bar) { command('transport.from', { bar: Math.max(0, bar || 0) }); }
 
 function locateBar(bar) {
   const b = Math.max(0, Math.floor(bar || 0));
   arrLocatedStep = b * 16;
-  try {
-    if (M.start) M.start();
-    if (M.flush) M.flush();
-    if (M.transport) {
-      M.transport.mode = 'SONG';
-      M.transport.posSteps = b * 16;
-    }
-    statusClock.valid = false;
-    if (M.locate) M.locate({ bar: b });
-  } catch (e) {}
-}
-
-function startLoopRange(spec) {
-  const s = song();
-  if (!s) return;
-  const startBar = Math.max(0, Math.floor(Number(spec.start_bar) || 0));
-  const endBar = Math.max(startBar + 1, Math.ceil(Number(spec.end_bar) || (startBar + 1)));
-  if (ui.loop && ui.loop.start_bar === startBar && ui.loop.end_bar === endBar) {
-    clearLoop();
-    try {
-      if (!isPlaying()) {
-        if (M.start) M.start();
-        if (M.transport) M.transport.mode = 'SONG';
-        if (M.play) M.play();
-      }
-    } catch (e) {}
-    showS88Toast('Loop off — continuing song');
-    return;
-  }
-  ui.loop = {
-    kind: spec.kind || 'bar',
-    start_bar: startBar,
-    end_bar: endBar,
-    label: String(spec.label || ('Bar ' + (startBar + 1))),
-    sec: spec.sec != null ? spec.sec : -1,
-    bar: spec.bar != null ? spec.bar : startBar,
-    chord: spec.chord != null ? spec.chord : -1,
-  };
-  loopArmedForWrap = false;
-  prevLoopBar = -1;
   statusClock.valid = false;
-  try {
-    if (M.start) M.start();
-    if (M.flush) M.flush();
-    // Restart cleanly from Beat 1 of the requested bar/scene/chord immediately
-    if (isPlaying() && M.stop) M.stop();
-    if (M.transport) M.transport.mode = 'SONG';
-    if (M.locate) M.locate({ bar: startBar });
-    if (M.play) M.play();
-  } catch (e) {}
-  scheduleRender();
+  command('transport.locate', { bar: b });
 }
 
-function clearLoop() {
-  if (!ui.loop) return;
-  const wasArmed = loopArmedForWrap;
-  const endBar = ui.loop.end_bar;
-  ui.loop = null;
-  loopArmedForWrap = false;
-  prevLoopBar = -1;
-  if (wasArmed && isPlaying() && M.locate) {
-    try {
-      const tb = totalSongBars(song());
-      const nextBar = tb > 0 ? (Math.floor(endBar) % tb) : Math.floor(endBar);
-      M.locate({ bar: nextBar });
-    } catch (e) {}
+// a loop of bars: the command says which, the page turns the playhead back at its end (S88App.barLoop)
+function startLoopRange(spec) {
+  if (!song()) return;
+  const from = Math.max(0, Math.floor(Number(spec.start_bar) || 0)), to = Math.max(from + 1, Math.ceil(Number(spec.end_bar) || from + 1));
+  if (ui.loop && ui.loop.start_bar === from && ui.loop.end_bar === to) { // (the same again: off, and the song goes on)
+    clearLoop(); if (!isPlaying()) command('transport.from'); showS88Toast('Loop off: the song goes on'); return;
   }
-  scheduleRender();
+  command('transport.loopBars', { from, to, label: String(spec.label || 'Bar ' + (from + 1)), kind: spec.kind || 'bar', sec: spec.sec != null ? spec.sec : -1, bar: spec.bar != null ? spec.bar : from, chord: spec.chord != null ? spec.chord : -1 });
 }
+function clearLoop() { if (ui.loop) command('transport.loopOff'); }
+window.S88App.barLoop = {
+  on: () => !!ui.loop,
+  set(a) {
+    const was = ui.loop, armed = loopArmedForWrap;
+    ui.loop = a ? { kind: a.kind || 'bar', start_bar: a.from, end_bar: a.to, label: a.label || (a.to - a.from > 1 ? 'Bars ' + (a.from + 1) + ' to ' + a.to : 'Bar ' + (a.from + 1)), sec: a.sec != null ? a.sec : -1, bar: a.bar != null ? a.bar : a.from, chord: a.chord != null ? a.chord : -1 } : null;
+    loopArmedForWrap = false; prevLoopBar = -1;
+    if (a) { statusClock.valid = false; if (isPlaying()) M.stop(); graph.exec('transport.from', { bar: a.from }); } // (from its first beat, now)
+    else if (was && armed && isPlaying()) { const all = totalSongBars(song()), end = Math.floor(was.end_bar); M.locate({ bar: all > 0 ? end % all : end }); }
+    scheduleRender();
+  },
+};
 
+const laneName = (ti, what) => ((song().tracks[ti] && song().tracks[ti].name) || 'T' + (ti + 1)) + ' ' + what.toUpperCase();
 function projectBars(s) {
   return Math.max(1,s.sections.reduce((sum,sec)=>sum+(sec.bars||4)*(sec.repeat||1),0));
 }
@@ -2966,44 +2851,37 @@ function applyAutomationAtBar(s, bar) {
     if (mod === 'master') {
       if (pid === 'master') {
         const mv = clamp(scaled, 0, 100);
-        dispatchQuiet([O.set(['master'], mv)], { label: 'AUTO MASTER', merge: 'auto:' + lane.id });
+        editQuiet([O.set(['master'], mv)], { label: 'AUTO MASTER', played: true });
         syncMirroredSliders('master-vol-isl', mv);
       } else {
-        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-        const cur = Object.assign({}, defMix, s.mix || {});
-        cur[pid] = scaled;
-        dispatchQuiet([O.set(['mix'], cur)], { label: 'AUTO MASTER', merge: 'auto:' + lane.id });
+        editQuiet([O.set(['mix', pid], scaled)], { label: 'AUTO MASTER', played: true });
         syncMirroredSliders('m-mx-' + pid, scaled);
       }
       continue;
     }
     if (mod === 'bus') {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      if (curG[k]) {
+      if (s.groups && s.groups[k]) {
         const fld = pid === 'bus_pan' ? 'pan' : 'level';
-        curG[k][fld] = scaled;
-        dispatchQuiet([O.set(['groups'], curG)], { label: 'AUTO BUS', merge: 'auto:' + lane.id });
+        editQuiet([O.set(['groups', k, fld], scaled)], { label: 'AUTO BUS', played: true });
         syncMirroredSliders('m-sub-' + k + '-' + fld, scaled);
       }
       continue;
     }
     if (mod === 'send') {
-      const curFx = Array.isArray(s.fx) ? clone(s.fx) : [];
-      if (curFx[k]) {
+      if (s.fx && s.fx[k]) {
         const fld = pid === 'send_feed' ? 'feed' : 'ret';
-        curFx[k][fld] = clamp(scaled, 0, 100);
-        dispatchQuiet([O.set(['fx'], curFx)], { label: 'AUTO SEND', merge: 'auto:' + lane.id });
+        editQuiet([O.set(['fx', k, fld], clamp(scaled, 0, 100))], { label: 'AUTO SEND', played: true });
         syncMirroredSliders('m-fx-' + k + '-' + fld, clamp(scaled, 0, 100));
       }
       continue;
     }
     if (tr && tr.mode === 3 && pad >= 0 && pad <= lastPad(tr) && Array.isArray(pDef.padPath)) {
-      setPatchField(ti, pad, pDef.padPath, scaled, 'AUTO PAD', 'auto:' + lane.id, true);
+      setPatchField(ti, pad, pDef.padPath, scaled, 'AUTO PAD', null, true, true);
     } else if (tr && tr.mode !== 3 && Array.isArray(pDef.opPath)) {
-      setPatchField(ti, 0, pDef.opPath, scaled, 'AUTO EXPR', 'auto:' + lane.id, true);
+      setPatchField(ti, 0, pDef.opPath, scaled, 'AUTO EXPR', null, true, true);
     } else if (M.ramp) {
       const eIdx = findEngineParamIdx(ti, pid);
-      if (eIdx >= 0 && tr && tr.host && tr.host.id !== 'rack') dispatchQuiet([O.set(['tracks', ti, ...M.PARAMS[eIdx].at], scaled)], { label: 'AUTO TRACK', merge: 'auto:' + lane.id }); // (a studio's parts take it from the song)
+      if (eIdx >= 0 && tr && tr.host && tr.host.id !== 'rack') editQuiet([O.set(['tracks', ti, ...M.PARAMS[eIdx].at], scaled)], { label: 'AUTO TRACK', played: true }); // (a studio's parts take it from the song)
       else if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
     }
     if (pid === 'level') syncMirroredSliders('m-trlvl-' + ti, clamp(scaled, 0, 100));
@@ -3024,37 +2902,12 @@ function previewTrackIndex(s) {
 }
 
 function previewNote(track, midi, ms = 260, vel = 104) {
-  try {
-    if (M.start) M.start();
-    const sNow = song();
-    const zones = sNow && Array.isArray(sNow.zones) && sNow.zones.length ? sNow.zones : null;
-    const targets = zones
-      ? zones.filter(z => midi >= (z.lo || 0) && midi <= (z.hi == null ? 127 : z.hi)).map(z => z.t)
-      : [track];
-    const finalTargets = targets.length ? Array.from(new Set(targets)) : [track];
-    if (M.noteOn) finalTargets.forEach(t => M.noteOn(t, midi, vel));
-    setTimeout(() => { try { if (M.noteOff) finalTargets.forEach(t => M.noteOff(t, midi)); } catch (e) {} }, ms);
-  } catch (e) {}
+  const zones = (song() || {}).zones || [], on = zones.filter(z => midi >= (z.lo || 0) && midi <= (z.hi == null ? 127 : z.hi)).map(z => z.t);
+  for (const t of on.length ? new Set(on) : [track]) command('keys.hear', { t, notes: [midi], ms, vel: Math.round(vel) });
 }
 
 function previewMidiNotes(notes) {
-  const s = song();
-  if (!s || !Array.isArray(notes) || !notes.length) return;
-  const track = previewTrackIndex(s);
-  try {
-    if (previewChordRelease) previewChordRelease();
-    if (M.start) M.start();
-    if (M.noteOn) notes.forEach(n => M.noteOn(track, n, 92));
-    const timer = setTimeout(() => {
-      try { if (M.noteOff) notes.forEach(n => M.noteOff(track, n)); } catch (e) {}
-      if (previewChordRelease === release) previewChordRelease = null;
-    }, 520);
-    const release = () => {
-      clearTimeout(timer);
-      try { if (M.noteOff) notes.forEach(n => M.noteOff(track, n)); } catch (e) {}
-    };
-    previewChordRelease = release;
-  } catch (e) {}
+  const s = song(); if (s && Array.isArray(notes) && notes.length) command('keys.hear', { t: previewTrackIndex(s), notes, ms: 520, vel: 92 });
 }
 
 function previewChord(ch, progIdx, chordIdx) {
@@ -3163,15 +3016,8 @@ async function applyPhysModelPreset(trackIdx, phys) {
     applyPresetToTrack(trackIdx,await kit.preset(phys.id));
     return;
   }
-  const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: phys.name, algo: 11, filter: 0, ops: [] }));
-  nextPatch.name = String(phys.name || phys.kind).slice(0, 24);
-  nextPatch.algo = 11;
-  nextPatch.filter = 0;
-  if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{}, {}, {}, {}];
-  while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-  nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], buildPhysOp0FromSpec(phys));
-  for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
-  Doc.dispatch([O.set(['tracks', trackIdx, 'patch'], nextPatch)], { label: 'LOAD ' + nextPatch.name });
+  const name = String(phys.name || phys.kind).slice(0, 24);
+  command('op.put', { k: 0, op: buildPhysOp0FromSpec(phys), off: [1, 2, 3], set: { name, algo: 11, filter: 0 } }, { at: { track: trackIdx }, label: 'LOAD ' + name });
   previewNote(trackIdx, 60, 650);
 }
 
@@ -3626,16 +3472,6 @@ async function ensureBandReady() {
 }
 
 // ======================================================================= DOC & SONG MUTATIONS
-function syncChordTextOps(s0, ops) {
-  const s1 = O.applyAll(s0, ops);
-  const first = s1.progs && s1.progs[0];
-  if (!first) return ops;
-  const text = H.toText(first.chords);
-  const bars = clamp(Math.round(((first.chords[0] || {}).beats || 8) / 4), 1, 16);
-  if (s1.prog && s1.prog.text === text && s1.prog.bars === bars) return ops;
-  return ops.concat([O.set(['prog'], { text, bars })]);
-}
-
 function chordLetters(ch, s) {
   const pc = M.chordPcs ? M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR') : null;
   const names = H.rootNames ? H.rootNames(s, ch.root) : H.ROOTS;
@@ -3644,9 +3480,44 @@ function chordLetters(ch, s) {
   return H.name({ root, q, inv: ch.inv, bass: ch.bass }, s);
 }
 
-function dispatchQuiet(ops, opts) {
-  ui.suppressRender = true;
-  try { return Doc.dispatch(ops, opts); } finally { ui.suppressRender = false; }
+// Every change to the song is a command (docs/GRAPH.md), so what a control here does, a script, the REPL or another interface does
+// the same way. command runs one by its name. editSong is for a control drawn from the song's shape: changes to values, which run the
+// commands that make them, or song.edit where none does just that. A button here does what it says at once, Undo being by it (confirmed). Quiet: the control shows its own move, so nothing is drawn again.
+const graph = window.S88C, app = window.S88App;
+// what is in front here (the track, the pattern open, the pad, the notes picked), for the commands that act on it
+function frontHere() {
+  const s = song(), ed = ui.editor && ui.editor.track != null ? ui.editor : null, t = ed ? ed.track : ui.active_track, sec = ed ? ed.sec : ui.selected_sec, at = {};
+  if (t != null && s.tracks[t]) at.track = t | 0;
+  if (sec != null && s.sections[sec]) at.section = sec | 0;
+  at.pattern = ed && ed.pat != null && ed.pat >= 0 ? ed.pat | 0 : null;
+  at.notes = ed && Array.isArray(ed.sel) ? ed.sel.slice() : [];
+  if (ui.sound_tab && ui.sound_tab.pad != null) at.pad = ui.sound_tab.pad | 0;
+  return at;
+}
+const editQuiet = (ops, o) => editSong(ops, o, true);
+const quietly = f => { const was = ui.suppressRender; ui.suppressRender = true; try { return f(); } finally { ui.suppressRender = was; } };
+function command(id, args, o) {
+  const { quiet, at, ...how } = o || {};
+  graph.front(Object.assign(frontHere(), at));
+  const run = () => graph.exec(id, args || {}, { confirmed: true, ...how }), done = quiet ? quietly(run) : run();
+  return done !== false;
+}
+// a command on the notes picked in the editor, which then has picked what the command leaves picked. ALL: with none picked it is done to every note
+function noteCommand(id, args, o) {
+  const ed = ui.editor, { all, ...how } = o || {}, tr = ed && song().tracks[ed.track], pat = tr && tr.patterns[ed.pat]; if (!pat) return false;
+  const every = !!all && !(ed.sel || []).some(i => pat.notes[i]); if (every) { if (!pat.notes.length) return false; how.at = { ...how.at, notes: pat.notes.map((_, i) => i) }; }
+  const done = command(id, args, how); if (done) ed.sel = every ? [] : graph.front().notes.slice();
+  return done;
+}
+/** a command run for someone who is told why, when it cannot be done */
+function commandOrSay(id, args, o) {
+  if (command(id, args, o)) return true;
+  const why = graph.whyNot(id, args || {}); if (why) showS88Toast(why);
+  return false;
+}
+function editSong(ops, o, quiet) {
+  const { label, merge, history, played } = o || {}, run = () => app.editBy(ops, label || 'EDIT', merge, { history, played });
+  return quiet ? quietly(run) : run();
 }
 
 const isEmptyInsert = x => !x || !x.type || x.type === 'OFF';
@@ -3665,61 +3536,33 @@ function splInsertItems(s, ti, slot, cur) {
     renderRawDeepMenuCols(buildRawMenuTree(rawDeepMenuAct), rawDeepMenuAnchor.getBoundingClientRect(), rawDeepMenuAnchor);
   });
   const shipped = ((idx && idx.micro) || []).filter(x => !named.has(x.name)), curName = cur && cur.type === 'USER' ? (insertSpec(s, cur) || {}).name : null;
-  const full = () => { if (slot != null) return false; const tr = song().tracks[ti]; if (firstEmptyInsert(tr && tr.inserts) < M.MAX_INSERTS) return false; showS88Toast('Max ' + M.MAX_INSERTS + ' insert FX per track'); return true; };
+  const full = () => { if (slot != null || app.insertFree(song().tracks[ti] && song().tracks[ti].inserts) < M.MAX_INSERTS) return false; showS88Toast('Max ' + M.MAX_INSERTS + ' insert FX per track'); return true; };
+  const put = prog => { if (commandOrSay('insert.program', { prog, t: ti, slot: slot != null ? slot : undefined })) scheduleRender(); };
   const items = shipped.map(x => ({ label: x.name, radio: slot != null, active: curName === x.name,
     onSelect: () => { if (!full()) dispatchAction({ do: 'hub_install_micro', track: ti, slot, id: x.id, file: x.file, name: x.name }, null, null); } }));
   (s.micro || []).forEach((m, prog) => {
     if (!m || m.error || !(m.code && m.code.length) || (m.tool && m.tool !== 'MUSIC EFFECT') || shipped.some(x => x.name === m.name)) return;
-    items.push({ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => {
-      if (full()) return;
-      const tr = song().tracks[ti], at = slot != null ? slot : firstEmptyInsert(tr.inserts), list = insertsWith(tr.inserts, at, 'OFF') || clone(tr.inserts || []);
-      while (list.length <= at) list.push(M.insert({ type: 'OFF' }));
-      list[at] = M.insert({ type: 'USER', prog, p: (m.defaults || [50, 50, 50, 50]).slice(0, 16) });
-      Doc.dispatch([O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + m.name });
-      scheduleRender();
-    } });
+    items.push({ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => put(prog) });
   });
   // the song's racks that listen (TRACK IN): each may hang on a track as an effect
-  const racks = (s.micro || []).flatMap((m, prog) => (m && m.tool === 'VOICE' && m.wave && m.graph && m.graph.nodes.some(n => n.type === 'KEY') && window.S88Hosts ? [{ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => {
-    if (full()) return;
-    const tr = song().tracks[ti], at = slot != null ? slot : firstEmptyInsert(tr.inserts), list = insertsWith(tr.inserts, at, 'OFF') || clone(tr.inserts || []);
-    while (list.length <= at) list.push(M.insert({ type: 'OFF' }));
-    list[at] = window.S88Hosts.effectOf(song(), prog);
-    Doc.dispatch([O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + m.name });
-    scheduleRender();
-  } }] : []));
+  const racks = (s.micro || []).flatMap((m, prog) => (m && m.tool === 'VOICE' && m.wave && m.graph && m.graph.nodes.some(n => n.type === 'KEY') && window.S88Hosts ? [{ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => put(prog) }] : []));
   return (items.length ? [{ label: 'SPL Effects (' + items.length + ')', children: items.sort((a, b) => a.label.localeCompare(b.label)) }] : []).concat(racks.length ? [{ label: 'Racks (' + racks.length + ')', children: racks }] : []);
 }
-function firstEmptyInsert(inserts) {
-  const list = Array.isArray(inserts) ? inserts : [], i = list.findIndex(isEmptyInsert);
-  return i < 0 ? list.length : i;
-}
-// A track's inserts with `type` in place `slot`, the others where they were (an empty place before the last is an OFF,
-// so INSERT 2's routes stay with it); 'OFF' empties the place. Null when that changes nothing or there is no such place.
-function insertsWith(inserts, slot, type) {
-  const list = Array.isArray(inserts) ? clone(inserts) : [], i = Math.round(Number(slot) || 0);
-  if (i < 0 || i >= Math.max(M.MAX_INSERTS, list.length)) return null;
-  if (((list[i] && list[i].type) || 'OFF') === type) return null;
-  while (list.length <= i) list.push(M.insert({ type: 'OFF' }));
-  list[i] = M.insert({ type });
-  while (list.length && isEmptyInsert(list[list.length - 1])) list.pop();
-  return list;
-}
-
 function activePatchFor(tr, padIdx) {
   if (!tr) return null;
   return tr.mode === 3 ? (tr.kit && tr.kit[padIdx]) || null : tr.patch || null;
 }
 
-function setPatchField(trackIdx, padIdx, relPath, value, label, mergeKey, quiet = false) {
+function setPatchField(trackIdx, padIdx, relPath, value, label, mergeKey, quiet = false, played = false) {
   const tr = song().tracks[trackIdx];
   if (!tr) return;
   const base = tr.mode === 3 ? ['tracks', trackIdx, 'kit', padIdx] : ['tracks', trackIdx, 'patch'];
-  const ops = [O.set(base.concat(relPath), value)];
-  const opts = mergeKey ? { label, merge: mergeKey } : { label };
-  if (quiet) dispatchQuiet(ops, opts);
-  else Doc.dispatch(ops, opts);
+  const env = relPath[0] === 'menv' && relPath.length === 1 ? { where: 'menv', k: 0 } : relPath[0] === 'ops' && relPath[2] === 'env' && relPath.length === 3 ? { where: 'op', k: relPath[1] } : null;
+  if (env) command('env.put', { ...env, env: value }, { label, merge: mergeKey, played, quiet, at: { track: trackIdx, pad: padIdx || 0 } });
+  else editSong([O.set(base.concat(relPath), value)], { label, merge: mergeKey, played }, quiet);
 }
+/** whose sound a command acts on: a track's, or one pad's of a drum track */
+const soundAt = (track, pad) => ({ at: { track, pad: pad || 0 } });
 
 // (a track is named in capitals, as the composer names them: the mix reads BASS, PAD, KEYS in it, Mix.cpp inferRole)
 const trackNameOf = preset => String(preset.name).toUpperCase().slice(0, 24);
@@ -3727,71 +3570,28 @@ function applyPresetToTrack(trackIdx, preset) {
   const s = song();
   const tr = s.tracks[trackIdx];
   if (!tr || !preset) return;
-  const ops = [];
-  if (tr.mode === 3) {
-    const kit = clone(preset.kit || preset.pads || preset);
-    if (Array.isArray(kit)) {
-      ops.push(O.set(['tracks', trackIdx, 'kit'], kit));
-      if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
-    }
-  } else {
-    const patch = clone(preset.patch || preset);
-    if (preset.name && !patch.name) patch.name = preset.name;
-    ops.push(O.set(['tracks', trackIdx, 'patch'], patch));
-    if (tr.host) ops.push(O.set(['tracks', trackIdx, 'host'], null)); // (a studio that was its instrument)
-    if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
-    const pOp0 = patch && Array.isArray(patch.ops) && patch.ops[0];
-    const isVoxPatch = !!(pOp0 && pOp0.type === 'VOICE');
-    // MODE_AUDIO (4) rejects all notes in Engine.cpp; voice tracks must run in MODE_POLY (0) or MODE_MONO (1)
-    if (isVoxPatch && tr.mode === 4) ops.push(O.set(['tracks', trackIdx, 'mode'], 0));
-    else if (!isVoxPatch && tr.mode === 4 && !(Array.isArray(tr.clips) && tr.clips.length)) ops.push(O.set(['tracks', trackIdx, 'mode'], 0));
-  }
-  if (ops.length) {
-    Doc.dispatch(ops, { label: 'LOAD PRESET ' + (preset.name || '') });
+  const kit = tr.mode === 3 ? clone(preset.kit || preset.pads || preset) : null, patch = kit ? null : clone(preset.patch || preset), put = !kit || Array.isArray(kit);
+  if (patch && preset.name && !patch.name) patch.name = preset.name;
+  if (put && command('sound.put', { sound: kit ? { kit } : { patch }, name: preset.name ? trackNameOf(preset) : undefined }, { ...soundAt(trackIdx), label: 'LOAD PRESET ' + (preset.name || '') })) {
     previewNote(trackIdx, tr.mode === 3 ? (ui.sound_editor ? ui.sound_editor.pad : 0) : 60, 340);
   }
 }
 
-const SECTIONS_MAX = 512;
+// a chord a command has changed is heard as every chord is here (ui/os/app/chords.js)
+app.hearNotes = notes => previewMidiNotes(notes);
+
 const BARS_MAX = 64;
 
-function insertSceneAt(at, opts = {}) {
-  const s = song();
-  const maxScenes = E.MAX_SCENES || E.SCENES_MAX || 64;
-  if (s.sections.length >= SECTIONS_MAX || s.scenes.length >= maxScenes) return;
-  const idx = clamp(at, 0, s.sections.length);
-  const used = new Set((s.scenes || []).map(x => String(x.name || '').toUpperCase()));
-  let sceneName = opts.name;
-  if (!sceneName) {
-    let n = (s.scenes || []).length + 1;
-    while (used.has('SCENE ' + n)) n++;
-    sceneName = 'SCENE ' + n;
-  }
-  const id = E.newSceneId ? E.newSceneId(s) : ('s' + (s.scenes.length + 1));
-  const color = 't' + ((s.scenes || []).length % 8);
-  const refSec = s.sections[Math.min(Math.max(0, idx - 1), Math.max(0, s.sections.length - 1))];
-  const refSc = refSec && s.scenes.find(x => x.id === refSec.scene);
-  const progId = (refSc && refSc.prog) || (s.progs && s.progs[0] && s.progs[0].id) || '';
-  const pats = opts.blank !== false
-    ? s.tracks.map(() => -1)
-    : s.tracks.map(t => (t.mute ? -1 : (t.cur || 0)));
-  const newScene = { id, name: sceneName.slice(0, 16), color, pats, prog: progId };
-  const bars = clamp(Math.round(opts.bars || 4), 1, BARS_MAX);
-  const ops = [
-    O.insert(['scenes'], s.scenes.length, newScene),
-    O.insert(['sections'], idx, { scene: id, bars, repeat: 1 }),
-  ];
-  if (Doc.dispatch(ops, { label: 'INSERT SCENE' })) {
+function insertSceneAt(at) {
+  const idx = clamp(at, 0, song().sections.length);
+  if (command('section.add', { at: idx, blank: true }, { label: 'INSERT SCENE' })) {
     ui.selected_sec = idx;
     saveUiStateSync();
   }
 }
 
 function duplicateScene(secIdx) {
-  const s = song();
-  if (!s.sections[secIdx] || s.sections.length >= SECTIONS_MAX) return;
-  const ops = E.copySection(s, secIdx);
-  if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE SCENE' })) {
+  if (command('section.copy', { k: secIdx }, { label: 'DUPLICATE SCENE' })) {
     ui.selected_sec = secIdx + 1;
     saveUiStateSync();
   }
@@ -3803,8 +3603,7 @@ function removeScene(secIdx) {
   if (ui.editor && ui.editor.sec === secIdx) ui.editor = null;
   if (ui.cell_pop && ui.cell_pop.sec === secIdx) ui.cell_pop = null;
   if (ui.chord_pop && ui.chord_pop.sec === secIdx) { stopChordLoop(false); ui.chord_pop = null; }
-  const ops = E.removeSection(s, secIdx);
-  if (ops.length && Doc.dispatch(ops, { label: 'ERASE SCENE' })) {
+  if (command('section.remove', { k: secIdx }, { label: 'ERASE SCENE' })) {
     ui.selected_sec = clamp(secIdx, 0, Math.max(0, song().sections.length - 1));
   }
 }
@@ -3812,9 +3611,7 @@ function removeScene(secIdx) {
 function moveScene(from, to, dragId) {
   const s = song();
   if (from === to || !s.sections[from] || to < 0 || to >= s.sections.length) return false;
-  const ops = E.moveSection(s, from, to);
-  if (!ops.length) return false;
-  const ok = Doc.dispatch(ops, { label: 'REORDER SCENES', merge: dragId ? 'move:' + dragId : undefined });
+  const ok = command('section.move', { k: from, to }, { label: 'REORDER SCENES', merge: dragId ? 'move:' + dragId : undefined });
   if (ok) {
     ui.selected_sec = to;
     if (ui.editor) {
@@ -3833,9 +3630,7 @@ function resizeScene(secIdx, newBars, dragId) {
   const oldBars = sec.bars || 4;
   const bars = clamp(Math.round(newBars), 1, BARS_MAX);
   if (bars === oldBars) return false;
-  const ops = E.sectionBars(s, secIdx, bars);
-  if (!ops.length) return false;
-  const ok = Doc.dispatch(ops, { label: 'SCENE LENGTH', merge: dragId ? 'resize:' + dragId : undefined });
+  const ok = command('section.bars', { k: secIdx, bars }, { label: 'SCENE LENGTH', merge: dragId ? 'resize:' + dragId : undefined });
   if (ok) {
     const vp = videoRuntime && videoRuntime.proj;
     if (vp && !s.film && Array.isArray(vp.scenes) && vp.scenes[secIdx] && (vp.scenes[secIdx].bars || 4) === oldBars) {
@@ -3847,86 +3642,20 @@ function resizeScene(secIdx, newBars, dragId) {
   return ok;
 }
 
-function modulateSong(nextKey, nextScale) {
-  const s = song();
-  const k = mod(nextKey | 0, 12);
-  const scName = nextScale || s.scale || 'MAJOR';
-  if (k === (s.key || 0) && scName === (s.scale || 'MAJOR')) return;
-  const oldKey = s.key || 0;
-  let delta = k - oldKey;
-  if (delta > 6) delta -= 12;
-  if (delta < -6) delta += 12;
-  const ops = [];
-  if (k !== oldKey) ops.push(O.set(['key'], k));
-  if (scName !== (s.scale || 'MAJOR')) ops.push(O.set(['scale'], scName));
-  if (delta !== 0) {
-    s.tracks.forEach((tr, ti) => {
-      if (!tr || tr.mode === 3 || (tr.mode === 4 && Array.isArray(tr.clips) && tr.clips.length > 0)) return;
-      tr.patterns.forEach((pat, pi) => {
-        if (!pat || !pat.notes || !pat.notes.length) return;
-        const moved = pat.notes.map(nt => Object.assign({}, nt, { n: clamp((nt.n | 0) + delta, 24, 108) }));
-        ops.push(O.set(['tracks', ti, 'patterns', pi, 'notes'], moved));
-      });
-    });
-  }
-  Doc.dispatch(syncChordTextOps(s, ops), { label: 'KEY & SCALE' });
-}
+// the key and scale changed, every chord and note with them
+function modulateSong(key, scale) { return command('song.modulate', { key: mod(key | 0, 12), scale: scale || song().scale || 'MAJOR' }, { label: 'KEY & SCALE' }); }
 
-function setProgChords(progIdx, chords, label, mergeKey) {
-  const s = song();
-  const pr = s.progs && s.progs[progIdx];
-  if (!pr) return false;
-  const ops = syncChordTextOps(s, [O.set(['progs', progIdx, 'chords'], chords)]);
-  return Doc.dispatch(ops, mergeKey ? { label, merge: mergeKey } : { label });
+// one of the commands for a chord (chord.*), what is chosen in the open sequence kept with it: at, the chord chosen after
+function chordEdit(id, args, how, at) {
+  const count = () => (song().progs[args.p]?.chords || []).length;
+  if (!command(id, args, how)) return false;
+  if (at != null && ui.chord_pop && ui.chord_pop.prog_idx === args.p) ui.chord_pop.sel = clamp(at, Math.min(0, count() - 1), count() - 1);
+  return true;
 }
-
-function addChordAfter(progIdx, afterIdx, chordObj) {
-  const s = song();
-  const pr = s.progs && s.progs[progIdx];
-  if (!pr || pr.chords.length >= 64) return;
-  const at = afterIdx >= 0 && afterIdx < pr.chords.length ? afterIdx + 1 : pr.chords.length;
-  const next = pr.chords.slice();
-  next.splice(at, 0, chordObj);
-  if (setProgChords(progIdx, next, 'ADD CHORD')) {
-    if (ui.chord_pop && ui.chord_pop.prog_idx === progIdx) ui.chord_pop.sel = at;
-    previewChord(chordObj);
-  }
-}
-
-function updateChordAt(progIdx, chordIdx, patch, label = 'EDIT CHORD', mergeKey = null, play = true) {
-  const s = song();
-  const pr = s.progs && s.progs[progIdx];
-  if (!pr || !pr.chords[chordIdx]) return false;
-  const updated = Object.assign({}, pr.chords[chordIdx], patch);
-  const next = pr.chords.slice();
-  next[chordIdx] = updated;
-  const ok = setProgChords(progIdx, next, label, mergeKey);
-  if (ok && play) previewChord(updated);
-  return ok;
-}
-
-function removeChordAt(progIdx, chordIdx) {
-  const s = song();
-  const pr = s.progs && s.progs[progIdx];
-  if (!pr || !pr.chords[chordIdx]) return;
-  const next = pr.chords.slice();
-  next.splice(chordIdx, 1);
-  if (setProgChords(progIdx, next, 'REMOVE CHORD') && ui.chord_pop && ui.chord_pop.prog_idx === progIdx) {
-    ui.chord_pop.sel = clamp(chordIdx, 0, next.length - 1);
-  }
-}
-
-function moveChord(progIdx, from, to, dragId) {
-  const s = song();
-  const pr = s.progs && s.progs[progIdx];
-  if (!pr || from === to || !pr.chords[from] || to < 0 || to >= pr.chords.length) return false;
-  const next = pr.chords.slice();
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  const ok = setProgChords(progIdx, next, 'REORDER CHORDS', dragId ? 'creorder:' + dragId : null);
-  if (ok && ui.chord_pop && ui.chord_pop.prog_idx === progIdx) ui.chord_pop.sel = to;
-  return ok;
-}
+const addChord = (p, i, id = 'chord.add', args) => chordEdit(id, { p, i, ...args }, { label: 'ADD CHORD' }, i + 1);
+const chordBeats = (p, i, beats, how) => chordEdit('chord.beats', { p, i, beats: clamp(Math.round(beats), 1, 64) }, { label: 'CHORD LENGTH', ...how });
+const removeChordAt = (p, i) => chordEdit('chord.remove', { p, i }, { label: 'REMOVE CHORD' }, i);
+const moveChord = (p, from, to, dragId) => from !== to && chordEdit('chord.move', { p, i: from, to }, { label: 'REORDER CHORDS', merge: dragId ? 'creorder:' + dragId : undefined }, to);
 
 /** the note grid's column of names: a drum's name, mute, solo and menu; on a phone its name and the menu */
 const neKeyW = isDrums => (window.innerWidth <= 768 ? (isDrums ? 104 : 52) : (isDrums ? 184 : 68));
@@ -3935,8 +3664,8 @@ function ensureEditorPattern() {
   const ed = ui.editor, s0 = song(), tr = s0.tracks[ed.track];
   if (ed.pat >= 0) return ed.pat;
   if (!tr || tr.patterns.length >= E.PATTERNS_MAX) return -1;
-  const idx = tr.patterns.length, add = O.insert(['tracks', ed.track, 'patterns'], idx, { name: E.nextPatternName(tr), len: ed.draft_len || 16, notes: [], mangles: [], lanes: [] });
-  if (Doc.dispatch([add].concat(E.setCell(O.applyAll(s0, [add]), ed.sec, ed.track, idx, false)), { label: 'NEW PATTERN' })) ed.pat = idx;
+  const idx = tr.patterns.length;
+  if (command('cell.newNotes', { k: ed.sec, t: ed.track, len: ed.draft_len || 16, open: false }, { label: 'NEW PATTERN' })) ed.pat = idx;
   return ed.pat;
 }
 function computeEditorFit(tr, steps) {
@@ -3996,8 +3725,7 @@ function resizeNote(trackIdx, patIdx, noteIdx, newLen, snap = true) {
     ? clamp(Math.round(newLen), 1, Math.max(1, plen - (nt.s | 0)))
     : clamp(Math.round(newLen * 20) / 20, 0.1, Math.max(0.1, plen - pos0));
   if (Math.abs(clamped - (nt.l || 1)) < 1e-4) return;
-  const ops = E.setNote(s, trackIdx, patIdx, noteIdx, { l: clamped });
-  if (ops.length) Doc.dispatch(ops, { label: 'NOTE LENGTH', merge: 'nlen:' + trackIdx + ':' + patIdx + ':' + noteIdx });
+  command('note.edit', { i: noteIdx, l: clamped }, { at: { track: trackIdx, pattern: patIdx }, label: 'NOTE LENGTH', merge: 'nlen:' + trackIdx + ':' + patIdx + ':' + noteIdx });
 }
 
 // ======================================================================= STEP-BY-STEP COMPOSER (SPL-BACKED)
@@ -4219,7 +3947,7 @@ function selectGuideCandidate(idx, shouldPlay = true) {
   if (!ui.guide || !guideRuntime || !guideRuntime.cands[idx]) return;
   ui.guide.sel = idx;
   const cand = guideRuntime.cands[idx];
-  Doc.load(clone(cand.song), { keepHistory: true });
+  command('song.audition', { song: clone(cand.song) });
   if (shouldPlay || isPlaying()) {
     const stepDef = SPL.meta.steps[ui.guide.step];
     playFromBar(stepDef && stepDef.id === 'finish' ? 0 : (cand.startBar || 0));
@@ -4233,14 +3961,14 @@ const studioHost=window.S88Control.createHost({
   replace:(next,label)=>{
     stopPlayback();
     clearLoop();
-    Doc.load(next,{undoable:true,label});
+    command('song.load', { song: next }, { label });
     ui.active_track=0;
     ui.selected_sec=0;
     ui.row_views={};
     ui.tab='arrange';
     scheduleRender();
   },
-  set:(path,value,label)=>Doc.dispatch([O.set(path,value)],{label})
+  set:(path,value,label)=>editSong([O.set(path,value)],{label})
 });
 const {guideSeed}=studioHost;
 
@@ -4281,12 +4009,11 @@ function closeGuide(keepSong) {
   stopPlayback();
   if (keepSong && rt.cands[g.sel]) {
     const finalSong = clone(M.song);
-    Doc.load(rt.originalSong, { keepHistory: true });
-    Doc.load(finalSong, { undoable: true, label: 'COMPOSE ' + g.genre });
-    seedGenreOpsLanes(M.song);
+    seedGenreOpsLanes(finalSong);
+    command('song.auditionEnd', { keep: true, song: finalSong }, { label: 'COMPOSE ' + g.genre });
     composeAndSetVideo(M.song, g.genre);
-  } else {
-    Doc.load(rt.originalSong, { keepHistory: true });
+  } else if (graph.when('song.auditionEnd', { keep: false })) {
+    command('song.auditionEnd', { keep: false });
   }
   ui.selected_sec = 0;
   scheduleRender();
@@ -4401,7 +4128,7 @@ async function syncProLiveSong() {
     base.scenes.push({ id: 'sc1', name: 'MOTIF SKETCH', color: 't0', prog: progId, pats: scPats });
     base.sections.push({ scene: 'sc1', bars: nBars, repeat: 1 });
     if (myGen !== proRuntime.buildGen || !ui.pro) return;
-    Doc.load(base, { keepHistory: true });
+    command('song.audition', { song: base });
     proRuntime.secPreview = null;
     scheduleRender();
     return;
@@ -4442,7 +4169,7 @@ async function syncProLiveSong() {
     if (myGen !== proRuntime.buildGen || !ui.pro) return;
   }
 
-  Doc.load(base, { keepHistory: true });
+  command('song.audition', { song: base });
   const selSec = clamp(ui.pro.sel_sec || 0, 0, Math.max(0, base.sections.length - 1));
   proRuntime.secPreview = await buildSongPreviewData(base, selSec, null, true);
   if (myGen !== proRuntime.buildGen || !ui.pro) return;
@@ -4506,12 +4233,11 @@ function closePro(keepSong) {
   stopPlayback();
   if (keepSong) {
     const finalSong = clone(M.song);
-    Doc.load(rt.originalSong, { keepHistory: true });
-    Doc.load(finalSong, { undoable: true, label: 'PRO COMPOSE ' + p.genre });
-    seedGenreOpsLanes(M.song);
+    seedGenreOpsLanes(finalSong);
+    command('song.auditionEnd', { keep: true, song: finalSong }, { label: 'PRO COMPOSE ' + p.genre });
     composeAndSetVideo(M.song, p.genre);
-  } else {
-    Doc.load(rt.originalSong, { keepHistory: true });
+  } else if (graph.when('song.auditionEnd', { keep: false })) {
+    command('song.auditionEnd', { keep: false });
   }
   ui.selected_sec = 0;
   scheduleRender();
@@ -4574,8 +4300,7 @@ function ensureWritableSlotPattern(secIdx, trackIdx, needLen) {
   const shared = (s.scenes || []).filter(x => x.pats && x.pats[trackIdx] === pIdx).length > 1
     || E.sceneSections(s, secIdx).length > 1;
   if (shared && tr.patterns.length < E.PATTERNS_MAX) {
-    const copyOps = E.copyCell(s, secIdx, trackIdx);
-    if (copyOps.length && Doc.dispatch(copyOps, { label: 'FORK PATTERN FOR TRANSFORMS' })) {
+    if (command('cell.copyNotes', { k: secIdx, t: trackIdx, open: false }, { label: 'FORK PATTERN FOR TRANSFORMS' })) {
       const sc2 = E.sceneOf(song(), secIdx);
       pIdx = sc2 ? sc2.pats[trackIdx] : pIdx;
     }
@@ -4583,8 +4308,7 @@ function ensureWritableSlotPattern(secIdx, trackIdx, needLen) {
   const sNow = song();
   const patNow = sNow.tracks[trackIdx].patterns[pIdx];
   if (patNow && (patNow.len || 16) < needLen) {
-    const lenOps = E.setPatternLength(sNow, trackIdx, pIdx, clamp(needLen, 16, 256));
-    if (lenOps.length) Doc.dispatch(lenOps, { label: 'EXPAND PATTERN', merge: 'tf:expand:' + secIdx + ':' + trackIdx });
+    command('pattern.len', { value: clamp(needLen, 16, 256) }, { label: 'EXPAND PATTERN', merge: 'tf:expand:' + secIdx + ':' + trackIdx, at: { track: trackIdx, pattern: pIdx } });
   }
   return pIdx;
 }
@@ -4624,9 +4348,7 @@ async function commitTransforms(secIdx, trackIdx, st, mergeKey, label = 'TRANSFO
   st.patIdx = pIdx;
   tfMemory.set(tfStateKey(song(), secIdx, trackIdx), st);
   const newNotes = await SPL.applyLanesToPattern(song(), secIdx, trackIdx, st.baseNotes, st.baseLen, st.nBars, st);
-  const ops = [O.set(['tracks', trackIdx, 'patterns', pIdx, 'notes'], newNotes)];
-  const opts = mergeKey ? { label, merge: mergeKey } : { label };
-  return mergeKey ? dispatchQuiet(ops, opts) : Doc.dispatch(ops, opts);
+  return command('notes.put', { notes: newNotes }, { label, merge: mergeKey || undefined, quiet: !!mergeKey, at: { track: trackIdx, pattern: pIdx, notes: [] } });
 }
 
 async function openTransforms(secIdx, trackIdx) {
@@ -4648,51 +4370,10 @@ async function openTransforms(secIdx, trackIdx) {
 }
 
 // ======================================================================= COMPACT SONG SNAPSHOT & HOST CONTEXT FOR SPL
-function defaultPadStrip(cur) {
-  const base = cur && typeof cur === 'object' ? clone(cur) : {};
-  return {
-    level: base.level != null ? clamp(Number(base.level), 0, 127) : 100,
-    pan: base.pan != null ? clamp(Number(base.pan), -100, 100) : 0,
-    sends: Array.isArray(base.sends) ? [base.sends[0] ?? 0, base.sends[1] ?? 0, base.sends[2] ?? 0] : [0, 0, 0],
-    sendPre: Array.isArray(base.sendPre) ? [base.sendPre[0] ? 1 : 0, base.sendPre[1] ? 1 : 0, base.sendPre[2] ? 1 : 0] : [0, 0, 0],
-    insert: base.insert || null,
-    eq: base.eq || null,
-  };
-}
-
+/** drums whose sound is opened go to the drums' own bus, when they have none */
 function ensureDrumsBusForTrack(ti) {
-  const s = song();
-  const tr = s && s.tracks && s.tracks[ti];
-  if (!tr || tr.mode !== 3) return;
-  const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-  if (tr.out > 0 && curG[tr.out - 1]) return;
-  const existingIdx = curG.findIndex(g => g && /drum/i.test(String(g.name || '')));
-  if (existingIdx >= 0) {
-    Doc.dispatch([O.set(['tracks', ti, 'out'], existingIdx + 1)], { label: 'ROUTE DRUMS TO BUS' });
-    return;
-  }
-  if (curG.length >= (M.MAX_GROUPS || 4)) return;
-  curG.push({
-    name: 'DRUMS',
-    level: 88,
-    pan: 0,
-    out: 0,
-    sends: [0, 0, 0],
-    sendPre: [0, 0, 0],
-    mute: 0,
-    solo: 0,
-    fbLoop: 0,
-    inserts: [{ type: 'COMPRESSOR', p: [48, 58, 40, 56], steps: 0xFFFF, mix: 35, mode: 0, on: 1 }],
-  });
-  const drumBusNum = curG.length;
-  const ops = [O.set(['groups'], curG)];
-  (s.tracks || []).forEach((t, idx) => {
-    if (t && t.mode === 3 && !(t.out > 0 && curG[t.out - 1])) {
-      ops.push(O.set(['tracks', idx, 'out'], drumBusNum));
-    }
-  });
-  Doc.dispatch(ops, { label: 'AUTO DRUMS BUS' });
-  showS88Toast('Created DRUMS bus and routed drum pads to it');
+  const had = (song().groups || []).length;
+  if (graph.when('group.drums', { t: ti }) && command('group.drums', { t: ti }, { label: 'AUTO DRUMS BUS' }) && song().groups.length > had) showS88Toast('Created DRUMS bus and routed drum pads to it');
 }
 
 // a SUB's type, for its strip and its box (ui/os/doc/sub-types.js)
@@ -6647,11 +6328,8 @@ let lastNoteDelAt = 0;
 function deleteEditorNoteIdx(trackIdx, patIdx, idx) {
   const sCur = song();
   if (!sCur || !ui.editor || patIdx < 0) return false;
-  const ops = E.removeNotes(sCur, trackIdx, patIdx, [idx]);
-  if (!ops.length) return false;
-  Doc.dispatch(ops, { label: 'REMOVE NOTE' });
+  if (!noteCommand('notes.erase', { idxs: [idx] }, { at: { track: trackIdx, pattern: patIdx }, label: 'REMOVE NOTE' })) return false;
   if (M.flush) M.flush();
-  ui.editor.sel = (ui.editor.sel || []).filter(i => i !== idx).map(i => (i > idx ? i - 1 : i));
   lastNoteDelAt = performance.now();
   lastNoteTap.time = 0;
   scheduleRender();
@@ -6733,12 +6411,11 @@ function attachDrag(el, spec) {
             fillEl.setAttribute('points', coords[0][0] + ',' + spec.lane_h + ' ' + lineStr + ' ' + coords[coords.length - 1][0] + ',' + spec.lane_h);
           }
         }
-        dispatchQuiet([O.set(['automation'], clone(lanes))], { label: 'MOVE AUTOMATION POINT', merge: dragId });
+        command('auto.points', { id: spec.lane_id, points: clone(lanes[lIdx].points) }, { label: 'MOVE AUTOMATION POINT', merge: dragId, quiet: true });
       };
       const onUp = () => {
         if (moved) {
-          lanes[lIdx].points = cleanAutoPoints(lanes[lIdx].points);
-          Doc.dispatch([O.set(['automation'], clone(lanes))], { label: 'AUTOMATION CURVE', merge: dragId });
+          command('auto.points', { id: spec.lane_id, points: lanes[lIdx].points }, { label: 'AUTOMATION CURVE', merge: dragId });
           scheduleRender();
         }
       };
@@ -6753,12 +6430,7 @@ function attachDrag(el, spec) {
       const rect = el.getBoundingClientRect();
       const bar = clamp(Math.round(((e.clientX - rect.left) / Math.max(1, spec.bar_w)) * 4) / 4, 0, spec.total_bars);
       const val = clamp(1 - (e.clientY - rect.top - 6) / Math.max(1, spec.lane_h - 12), 0, 1);
-      const curLanes = Array.isArray(song().automation) ? clone(song().automation) : [];
-      const li = curLanes.findIndex(l => l && l.id === spec.lane_id);
-      if (li >= 0) {
-        curLanes[li].points = cleanAutoPoints((curLanes[li].points || []).concat([{ bar, val: Math.round(val * 1000) / 1000, curve: 'linear' }]));
-        Doc.dispatch([O.set(['automation'], curLanes)], { label: 'ADD AUTOMATION POINT' });
-      }
+      command('auto.point', { id: spec.lane_id, bar, val }, { label: 'ADD AUTOMATION POINT' });
       return;
     }
 
@@ -6854,7 +6526,7 @@ function attachDrag(el, spec) {
       const v0 = nt0.v != null ? nt0.v : 100;
       const onMove = mv => {
         const nv = clamp(Math.round(v0 + (y0 - mv.clientY) * 1.6), 12, 127);
-        dispatchQuiet(E.setNote(song(), spec.track, spec.pat, spec.note_idx, { v: nv }), { label: 'DRUM VEL', merge: 'dv:' + spec.note_idx });
+        command('drum.velocity', { i: spec.note_idx, v: nv }, { quiet: true, at: { track: spec.track, pattern: spec.pat }, label: 'DRUM VEL', merge: 'dv:' + spec.note_idx });
         const bar = el.parentElement && el.parentElement.querySelector('.ne-drum-hit-bar');
         if (bar) bar.style.height = Math.round((nv / 127) * 100) + '%';
       };
@@ -6952,13 +6624,13 @@ function attachDrag(el, spec) {
         if (chosen.length && targetIdxs.length > 1) targetIdxs.splice(0, targetIdxs.length, ...chosen);
         const dflt = mode === 'v' || mode === 'p' ? 100 : (mode === 'r' ? 1 : 0), first = i => Number(pat0.notes[i][mode] ?? dflt);
         const together = targetIdxs.length > 1 && 'vpor'.includes(mode) ? Math.max(...targetIdxs.map(first)) : null;
-        let lastVal = null;
+        let lastVal = null; const to = [];
         for (const ni of targetIdxs) {
           const curNote = workingNotes[ni];
           const prev = curNote[mode] != null ? Number(curNote[mode]) : (mode === 'v' ? 100 : (mode === 'p' ? 100 : (mode === 'r' ? 1 : (mode === 'rv' ? 64 : 0))));
           const aim = computeVal(ev.clientY, isInitialClick, prev), nextVal = together == null ? aim : window.S88Editors.fit(mode, first(ni) + aim - together);
           if (curNote[mode] !== nextVal) {
-            curNote[mode] = nextVal;
+            curNote[mode] = nextVal; to.push([ni, { [mode]: nextVal }]);
             changed = true;
           }
           lastVal = nextVal;
@@ -6969,11 +6641,8 @@ function attachDrag(el, spec) {
           const names = { v: 'Velocity', p: 'Probability', o: 'Timing', r: 'Ratchet', rv: 'Release', a: 'Accent', g: 'Glide' };
           readout.textContent = 'Step ' + (curStep + 1) + ' · ' + (names[mode] || mode) + ' ' + fmtAdjVal(lastVal);
         }
-        if (changed) {
-          dispatchQuiet([O.set(['tracks', spec.track, 'patterns', spec.pat, 'notes'], clone(workingNotes))], {
-            label: 'NOTE ' + mode.toUpperCase(),
-            merge: dragId,
-          });
+        if (to.length) {
+          command('notes.set', { to }, { quiet: true, at: { track: spec.track, pattern: spec.pat }, label: 'NOTE ' + mode.toUpperCase(), merge: dragId });
           if (M.flush) M.flush();
         }
       };
@@ -6982,10 +6651,6 @@ function attachDrag(el, spec) {
       const onMove = mv => applyAt(mv, false);
       const onUp = () => {
         if (changed) {
-          Doc.dispatch([O.set(['tracks', spec.track, 'patterns', spec.pat, 'notes'], clone(workingNotes))], {
-            label: 'NOTE ' + mode.toUpperCase(),
-            merge: dragId,
-          });
           if (M.flush) M.flush();
           scheduleRender();
         }
@@ -7073,12 +6738,8 @@ function attachDrag(el, spec) {
         if (rubber) { rubber.className = 'ne-rubber'; rubber.removeAttribute('data-info'); }
         ed.sel_sub = subIdx;
         if (isMove) {
-          const ops = E.moveSub(song(), spec.track, spec.pat, subIdx, { s: targetRect.s, lo: targetRect.lo }, topLim);
-          if (ops.length) Doc.dispatch(ops, { label: 'MOVE SUB' });
-        } else {
-          const mode = ed.sub_resize_mode || 'crop';
-          neApplySubResizeMode(song(), spec.track, spec.pat, subIdx, targetRect, mode, topLim);
-        }
+          command('sub.move', { k: subIdx, s: targetRect.s, lo: targetRect.lo });
+        } else resizeSubTo(subIdx, targetRect);
         if (M.flush) M.flush();
         scheduleRender();
       };
@@ -7117,7 +6778,7 @@ function attachDrag(el, spec) {
             const nl = (s0 + len0) - ns;
             const ps = song().tracks[spec.track].patterns[spec.pat];
             if (ps && ps.notes[spec.note_idx]) {
-              dispatchQuiet(E.setNote(song(), spec.track, spec.pat, spec.note_idx, { s: ns, o: 0, l: nl }), { label: 'RESIZE NOTE', merge: 'nr:' + spec.note_idx });
+              command('note.edit', { i: spec.note_idx, s: ns, o: 0, l: nl }, { quiet: true, at: { track: spec.track, pattern: spec.pat }, label: 'RESIZE NOTE', merge: 'nr:' + spec.note_idx });
             }
           } else {
             resizeNote(spec.track, spec.pat, spec.note_idx, clamp(len0 + ds, 1, Math.max(1, steps - s0)), true);
@@ -7132,7 +6793,7 @@ function attachDrag(el, spec) {
             const { s: ns, o: no } = posToStepOffset(nextPos, steps);
             const ps = song().tracks[spec.track].patterns[spec.pat];
             if (ps && ps.notes[spec.note_idx]) {
-              dispatchQuiet(E.setNote(song(), spec.track, spec.pat, spec.note_idx, { s: ns, o: no, l: nl }), { label: 'RESIZE NOTE', merge: 'nr:' + spec.note_idx });
+              command('note.edit', { i: spec.note_idx, s: ns, o: no, l: nl }, { quiet: true, at: { track: spec.track, pattern: spec.pat }, label: 'RESIZE NOTE', merge: 'nr:' + spec.note_idx });
             }
           } else {
             resizeNote(spec.track, spec.pat, spec.note_idx, len0 + dPos, false);
@@ -7256,48 +6917,8 @@ function attachDrag(el, spec) {
         });
         const hasHoriz = snap ? (curDS !== 0) : (Math.abs(curDPos) >= 0.02);
         if (moved && (hasHoriz || curDP !== 0)) {
-          if (e.altKey) {
-            const sCur = song();
-            const patCur = sCur.tracks[spec.track].patterns[spec.pat];
-            const baseLen = patCur.notes.length;
-            const copies = movingIdxs.map(i => {
-              const c = clone(patCur.notes[i]);
-              if (snap) {
-                c.s = clamp((c.s | 0) + curDS, 0, Math.max(0, steps - 1));
-                c.o = 0;
-              } else {
-                const movedPos = Math.max(0, (c.s | 0) + Number(c.o || 0) / 100) + curDPos;
-                const res = posToStepOffset(movedPos, steps);
-                c.s = res.s;
-                c.o = res.o;
-              }
-              c.n = clamp((c.n | 0) + curDP, minPitch, maxPitch);
-              return c;
-            });
-            const ops = E.addNotes(sCur, spec.track, spec.pat, copies);
-            if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE NOTES' })) {
-              ed.sel = copies.map((_, k) => baseLen + k);
-            }
-          } else {
-            const ops = E.setNotes(song(), spec.track, spec.pat, movingIdxs, nt => {
-              const nextN = clamp((nt.n | 0) + curDP, minPitch, maxPitch);
-              if (snap) {
-                return {
-                  s: clamp((nt.s | 0) + curDS, 0, Math.max(0, steps - 1)),
-                  o: 0,
-                  n: nextN,
-                };
-              }
-              const movedPos = Math.max(0, (nt.s | 0) + Number(nt.o || 0) / 100) + curDPos;
-              const res = posToStepOffset(movedPos, steps);
-              return { s: res.s, o: res.o, n: nextN };
-            });
-            if (ops.length) {
-              Doc.dispatch(ops, { label: 'MOVE NOTES' });
-              if (M.flush) M.flush();
-            }
-            ed.sel = movingIdxs.slice();
-          }
+          noteCommand(e.altKey ? 'sel.copyTo' : 'sel.move', { dn: curDP, ds: snap ? curDS : Math.round(curDPos * 100) / 100, exact: true }, { at: { track: spec.track, pattern: spec.pat, notes: movingIdxs }, label: e.altKey ? 'DUPLICATE NOTES' : 'MOVE NOTES' });
+          if (M.flush) M.flush();
           lastNoteTap.time = 0;
           scheduleRender();
         } else {
@@ -7348,7 +6969,7 @@ function attachDrag(el, spec) {
           const sCur = song();
           const patCur = sCur.tracks[ed.track].patterns[ed.pat];
           const hit = (patCur.notes || []).findIndex(n => n.n === pt.pitch && pt.sIdx >= n.s && pt.sIdx < n.s + (n.l || 1));
-          if (hit >= 0) dispatchQuiet(E.removeNotes(sCur, ed.track, ed.pat, [hit]), { label: 'ERASE NOTE' });
+          if (hit >= 0) noteCommand('notes.erase', { idxs: [hit] }, { quiet: true, label: 'ERASE NOTE' });
         };
         eraseAt(startPt);
         const onMove = mv => eraseAt(coordsAt(mv.clientX, mv.clientY));
@@ -7366,12 +6987,7 @@ function attachDrag(el, spec) {
         const patCur = sCur.tracks[ed.track].patterns[ed.pat];
         const hit = (patCur.notes || []).findIndex(n => n.n === startPt.pitch && startPt.sIdx > n.s && startPt.sIdx < n.s + (n.l || 1));
         if (hit >= 0) {
-          const nt = patCur.notes[hit];
-          const leftLen = startPt.sIdx - nt.s;
-          const rightLen = (nt.s + (nt.l || 1)) - startPt.sIdx;
-          const rightNote = Object.assign(clone(nt), { s: startPt.sIdx, l: rightLen });
-          const ops = E.setNote(sCur, ed.track, ed.pat, hit, { l: leftLen }).concat(E.addNotes(O.applyAll(sCur, E.setNote(sCur, ed.track, ed.pat, hit, { l: leftLen })), ed.track, ed.pat, [rightNote]));
-          if (ops.length) Doc.dispatch(ops, { label: 'SLICE NOTE' });
+          noteCommand('note.split', { i: hit, at: startPt.sIdx }, { label: 'SLICE NOTE' });
           scheduleRender();
         }
         return;
@@ -7380,34 +6996,8 @@ function attachDrag(el, spec) {
       if (tool === 'chord' && !spec.is_drums) {
         const pIdx = ensurePatForEdit();
         if (pIdx < 0) return;
-        const sNow = song();
-        const keyPc = sNow.key || 0;
-        const scSteps = (M.SCALES && M.SCALES[sNow.scale || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
-        const absScale = scSteps.map(iv => mod(keyPc + iv, 12));
-        const ctype = ed.chord_type || 'triad';
-        const stamp = [];
-        const addDeg = (semiOff, stepDeg) => {
-          if (stepDeg === 0) { stamp.push(startPt.pitch); return; }
-          if (semiOff != null) { stamp.push(clamp(startPt.pitch + semiOff, 36, 84)); return; }
-          const rel = mod(startPt.pitch - keyPc, 12);
-          let di = 0;
-          for (let i = 0; i < scSteps.length; i++) if (scSteps[i] <= rel) di = i;
-          const target = di + stepDeg;
-          const octAdd = Math.floor(target / scSteps.length);
-          const dMod = mod(target, scSteps.length);
-          const base = startPt.pitch - rel + octAdd * 12 + scSteps[dMod];
-          stamp.push(clamp(base, 36, 84));
-        };
-        if (ctype === 'power') { addDeg(0, 0); addDeg(7, 0); addDeg(12, 0); }
-        else if (ctype === 'sus2') { addDeg(0, 0); addDeg(2, 0); addDeg(7, 0); }
-        else if (ctype === '7th') { addDeg(0, 0); addDeg(null, 2); addDeg(null, 4); addDeg(null, 6); }
-        else { addDeg(0, 0); addDeg(null, 2); addDeg(null, 4); }
-        const uniq = [...new Set(stamp)];
-        const defDur = Math.min(spec.def_dur || 4, Math.max(1, steps - startPt.sIdx));
-        const notes = uniq.map(n => ({ s: startPt.sIdx, n, l: defDur, v: 96 }));
-        if (Doc.dispatch(E.addNotes(sNow, ed.track, pIdx, notes), { label: 'STAMP CHORD' })) {
-          previewNote(ed.track, startPt.pitch, 260);
-        }
+        const l = Math.min(spec.def_dur || 4, Math.max(1, steps - startPt.sIdx));
+        if (noteCommand('note.chord', { s: startPt.sIdx, n: startPt.pitch, shape: ed.chord_type || 'TRIAD', l }, { label: 'STAMP CHORD' })) previewNote(ed.track, startPt.pitch, 260);
         scheduleRender();
         return;
       }
@@ -7440,7 +7030,7 @@ function attachDrag(el, spec) {
         const painted = new Set([startStep + ':' + startPt.pitch]);
         let curDur = defDur;
         if (existingHit < 0) {
-          Doc.dispatch(E.addNotes(sNow, ed.track, pIdx, [newNote]), { label: 'ADD NOTE' });
+          command('note.add', { notes: [newNote] }, { label: 'ADD NOTE' });
           ed.sel = [newNoteIdx];
           previewNote(ed.track, startPt.pitch, 200);
         }
@@ -7453,7 +7043,7 @@ function attachDrag(el, spec) {
             painted.add(k);
             const ps = song().tracks[ed.track].patterns[pIdx];
             if (!ps.notes.some(n => n.n === pt.pitch && n.s === pt.sIdx)) {
-              dispatchQuiet(E.addNotes(song(), ed.track, pIdx, [{ s: pt.sIdx, n: pt.pitch, l: 1, v: 100 }]), { label: 'DRAW DRUM' });
+              command('note.add', { notes: [{ s: pt.sIdx, n: pt.pitch, l: 1, v: 100 }] }, { quiet: true, label: 'DRAW DRUM' });
               previewNote(ed.track, pt.pitch, 120);
             }
           } else if (snap) {
@@ -7488,7 +7078,7 @@ function attachDrag(el, spec) {
           if (!spec.is_drums && curDur !== defDur && existingHit < 0) {
             const ps = song().tracks[ed.track].patterns[pIdx];
             if (ps && ps.notes[newNoteIdx]) {
-              Doc.dispatch(E.setNote(song(), ed.track, pIdx, newNoteIdx, { l: curDur }), { label: 'RESIZE NOTE' });
+              command('note.edit', { i: newNoteIdx, l: curDur }, { label: 'RESIZE NOTE' });
             }
           }
           if (M.flush) M.flush();
@@ -7569,8 +7159,7 @@ function attachDrag(el, spec) {
           const patNow = sNow.tracks[ed.track].patterns[pIdx];
           const subRect = { s: lastRect.s, len: lastRect.len, lo: lastRect.lo, hi: lastRect.hi };
           if (E.subFits && E.subFits(patNow, subRect)) {
-            const ops = E.addSub(sNow, ed.track, pIdx, subRect);
-            if (ops.length && Doc.dispatch(ops, { label: 'ADD SUB' })) {
+            if (command('sub.add', subRect, { label: 'ADD SUB' })) {
               ed.sel_sub = (patNow.subs ? patNow.subs.length : 0);
               ed.tool = 'draw';
             }
@@ -7838,7 +7427,7 @@ function attachDrag(el, spec) {
           a0 = a;
           turn += da;
           const b = clamp(spec.beats0 + 2 * Math.round(turn / (Math.PI / 4)), 1, 64);
-          if (b !== curChord.beats) updateChordAt(spec.prog_idx, spec.idx, { beats: b }, 'CHORD LENGTH', 'ring:' + dragId, false);
+          if (b !== curChord.beats) chordBeats(spec.prog_idx, spec.idx, b, { merge: 'ring:' + dragId });
           return;
         }
         const scaleSteps = (M.SCALES && M.SCALES[sNow.scale || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
@@ -7849,12 +7438,7 @@ function attachDrag(el, spec) {
         const curPc = mod((sNow.key || 0) + H.latticePc(eNow.at[0], eNow.at[1]), 12);
         const curZ = eNow.at[2] ? 1 : 0;
         if (curPc === cq.pc && curZ === cq.z) return;
-        const aLat = H.latticeOf(cq.pc - (sNow.key || 0));
-        const ne = Object.assign({}, eNow, { at: [aLat[0], aLat[1], cq.z] });
-        delete ne.q; delete ne.bass;
-        const nc = Object.assign(H.chordAt(ne, sNow), curChord.pedal ? { pedal: curChord.pedal } : {}, curChord.addBass ? { addBass: 1 } : {});
-        const nextList = sNow.progs[spec.prog_idx].chords.map((c2, k) => k === spec.idx ? nc : c2);
-        if (setProgChords(spec.prog_idx, nextList, 'MOVE CHORD TRIAD', 'triad:' + dragId)) previewChord(nc);
+        chordEdit('chord.triad', { p: spec.prog_idx, i: spec.idx, pc: cq.pc, minor: cq.z === 1 }, { label: 'MOVE CHORD TRIAD', merge: 'triad:' + dragId });
       };
       const onUp = () => {
         if (!moved) {
@@ -7917,83 +7501,10 @@ function attachDrag(el, spec) {
 
 // ======================================================================= SPL ACTION DISPATCHER
 // Resize a Sub box in 'crop' (default E.resizeSub), 'tile' (repeat variant contents), or 'stretch' (scale time) mode.
-function neApplySubResizeMode(s, ti, pi, subIdx, newRect, mode, topLim) {
-  const tr = s && s.tracks && s.tracks[ti];
-  const pat = tr && tr.patterns && tr.patterns[pi];
-  const u = pat && pat.subs && pat.subs[subIdx];
-  if (!u) return false;
-  const oldLen = Math.max(1, u.len | 0);
-  const newLen = Math.max(1, newRect.len | 0);
-  const ops = E.resizeSub(s, ti, pi, subIdx, newRect, topLim);
-  if (!ops.length) return false;
-  if (mode === 'crop' || oldLen === newLen || subKind(u).own) {
-    return Doc.dispatch(ops, { label: 'RESIZE SUB' });
-  }
-  const s1 = O.applyAll(s, ops);
-  const pat1 = s1.tracks[ti].patterns[pi];
-  const u1 = pat1.subs[subIdx];
-  const extraOps = [];
-  if (mode === 'tile' && newLen > oldLen) {
-    // Tile shown variant (live notes inside u1)
-    const shownBase = pat1.notes.filter(n => E.subInside(u1, n) && (n.s - u1.s) < oldLen);
-    const outside = pat1.notes.filter(n => !E.subInside(u1, n));
-    const tiledShown = [];
-    for (let rep = 0; rep * oldLen < newLen; rep++) {
-      const off = rep * oldLen;
-      for (const nt of shownBase) {
-        const ns = nt.s + off;
-        if (ns < u1.s + newLen) {
-          const c = clone(nt);
-          c.s = ns;
-          c.l = Math.min(c.l || 1, u1.s + newLen - ns);
-          tiledShown.push(c);
-        }
-      }
-    }
-    extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'notes'], outside.concat(tiledShown)));
-    // Tile hidden variants
-    u1.vars.forEach((v, vi) => {
-      if (vi === (u1.sel || 0)) return;
-      const base = (v.notes || []).filter(n => n.s < oldLen);
-      const outV = [];
-      for (let rep = 0; rep * oldLen < newLen; rep++) {
-        const off = rep * oldLen;
-        for (const nt of base) {
-          const ns = nt.s + off;
-          if (ns < newLen) {
-            const c = clone(nt);
-            c.s = ns;
-            c.l = Math.min(c.l || 1, newLen - ns);
-            outV.push(c);
-          }
-        }
-      }
-      extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'subs', subIdx, 'vars', vi, 'notes'], outV));
-    });
-  } else if (mode === 'stretch') {
-    const ratio = newLen / oldLen;
-    const shownBase = pat.notes.filter(n => E.subInside(u, n));
-    const outside = pat1.notes.filter(n => !E.subInside(u1, n));
-    const stretchedShown = shownBase.map(nt => {
-      const c = clone(nt);
-      const rel = Math.max(0, c.s - u.s);
-      c.s = clamp(u1.s + Math.round(rel * ratio), u1.s, u1.s + newLen - 1);
-      c.l = clamp(Math.max(1, Math.round((c.l || 1) * ratio)), 1, u1.s + newLen - c.s);
-      return c;
-    });
-    extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'notes'], outside.concat(stretchedShown)));
-    u.vars.forEach((v, vi) => {
-      if (vi === (u.sel || 0)) return;
-      const outV = (v.notes || []).map(nt => {
-        const c = clone(nt);
-        c.s = clamp(Math.round(c.s * ratio), 0, newLen - 1);
-        c.l = clamp(Math.max(1, Math.round((c.l || 1) * ratio)), 1, newLen - c.s);
-        return c;
-      }).filter(n => n.n >= 0 && n.n <= (u1.hi - u1.lo));
-      extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'subs', subIdx, 'vars', vi, 'notes'], outV));
-    });
-  }
-  return Doc.dispatch(ops.concat(extraOps), { label: 'RESIZE SUB (' + mode.toUpperCase() + ')' });
+/** the open pattern's SUB K made RECT, its notes left, repeated or spread as the editor's way says */
+function resizeSubTo(k, { s, len, lo, hi }) {
+  const ed = ui.editor, pat = song().tracks[ed.track].patterns[ed.pat], u = pat && pat.subs && pat.subs[k], how = ed.sub_resize_mode || 'crop';
+  if (u && !E.sameRect(u, { s, len, lo, hi })) command('sub.resize', { k, s, len, lo, hi, how }, { label: 'RESIZE SUB' + (how === 'crop' ? '' : ' (' + how.toUpperCase() + ')') });
 }
 
 async function dispatchAction(act, ev, el) {
@@ -8121,7 +7632,7 @@ async function dispatchAction(act, ev, el) {
         const gid = ui.wb_sel_id === id && wbRuntime.dirty ? await saveGenreSource(id) : id;
         if (!gid) return;
         window.S88GenrePage.hear = true;
-        location.hash = '#/open/genre/' + gid;
+        command('go.to', { address: '#/open/genre/' + gid });
         return;
       }
       if (cat === 'effects') { // (built from what the editor shows, and put on the track)
@@ -8238,7 +7749,7 @@ async function dispatchAction(act, ev, el) {
       const GQ = window.S88GenreQual;
       const bars = Math.max(1, totalSongBars(s));
       if (gqRuntime.baseline) {
-        Doc.dispatch([
+        editSong([
           O.set(['tracks'], clone(gqRuntime.baseline.tracks)),
           O.set(['scenes'], clone(gqRuntime.baseline.scenes)),
           O.set(['swing'], gqRuntime.baseline.swing != null ? gqRuntime.baseline.swing : 50),
@@ -8374,18 +7885,8 @@ async function dispatchAction(act, ev, el) {
         for (let i = 0; i < (s.tracks || []).length; i++) {
           ui.row_views[String(i)] = nextView;
           if (nextView === 'lanes') {
-            const cur = Array.isArray(s.automation) ? s.automation : [];
-            if (!cur.some(l => l && l.target && (l.target.track | 0) === i)) {
-              const bars = totalSongBars(s);
-              const nextList = clone(cur);
-              nextList.push({
-                id: 'a' + (nextList.length + 1) + '_' + Math.floor(Math.random() * 999),
-                name: ((s.tracks[i] && s.tracks[i].name) || ('T' + (i + 1))) + ' CUTOFF',
-                target: { track: i, param: 'cutoff', label: 'Cutoff', lo: 0, hi: 127 },
-                mode: 'override', on: 1,
-                points: cleanAutoPoints([{ bar: 0, val: 0.35, curve: 'linear' }, { bar: Math.min(4, bars), val: 0.85, curve: 'linear' }, { bar: Math.min(8, bars), val: 0.55, curve: 'linear' }]),
-              });
-              Doc.dispatch([O.set(['automation'], nextList)], { label: 'ADD POINT LANE' });
+            if (!(song().automation || []).some(l => l && l.target && (l.target.track | 0) === i)) {
+              command('auto.add', { track: i, param: 'cutoff', label: 'Cutoff', lo: 0, hi: 127, name: laneName(i, 'Cutoff') }, { label: 'ADD POINT LANE' });
             }
           }
         }
@@ -8399,40 +7900,9 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'raw_track_op': {
-      const ti = clamp(Number(act.track ?? ui.active_track ?? 0), 0, Math.max(0, s.tracks.length - 1));
-      const tr = s.tracks[ti];
-      if (!tr) return;
-      if (act.follow) {
-        Doc.dispatch([O.set(['tracks', ti, 'follow'], String(act.follow))], { label: 'CHORD FOLLOW ' + act.follow });
-        scheduleRender();
-        return;
-      }
-      const sec = s.sections[clamp(ui.selected_sec || 0, 0, Math.max(0, s.sections.length - 1))];
-      const sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
-      const pi = (sc && Array.isArray(sc.pats) && sc.pats[ti] >= 0) ? sc.pats[ti] : 0;
-      const pat = tr.patterns && tr.patterns[pi];
-      if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) return;
-      const plen = Math.max(1, pat.len || 16);
-      const isDrums = tr.mode === 3;
-      const op = String(act.op || '');
-      let nextNotes = clone(pat.notes);
-      if (op === 'up12' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) + 12, 24, 108); });
-      else if (op === 'dn12' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) - 12, 24, 108); });
-      else if (op === 'up1' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) + 1, 24, 108); });
-      else if (op === 'dn1' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) - 1, 24, 108); });
-      else if (op === 'rev') nextNotes.forEach(n => { n.s = Math.max(0, plen - (n.s | 0) - Math.max(1, n.l | 0)); });
-      else if (op === 'inv' && !isDrums) {
-        const avg = Math.round(nextNotes.reduce((a, b) => a + (b.n | 0), 0) / nextNotes.length);
-        nextNotes.forEach(n => { n.n = clamp(2 * avg - (n.n | 0), 24, 108); });
-      } else if (op === 'quantize') nextNotes.forEach(n => { n.o = 0; });
-      else if (op === 'humanize') nextNotes.forEach((n, idx) => {
-        n.v = clamp(Math.round((n.v || 100) + (((idx * 37) % 19) - 9)), 24, 127);
-        n.o = clamp(Math.round(((idx * 53) % 17) - 8), -50, 50);
-      });
-      else if (op === 'half') nextNotes.forEach(n => { n.s = Math.floor((n.s | 0) / 2); n.l = Math.max(1, Math.floor((n.l | 0) / 2)); });
-      else if (op === 'double') nextNotes.forEach(n => { n.s = ((n.s | 0) * 2) % plen; n.l = Math.max(1, Math.min(plen, (n.l | 0) * 2)); });
-      Doc.dispatch([O.set(['tracks', ti, 'patterns', pi, 'notes'], nextNotes)], { label: 'OP ' + op.toUpperCase() });
+    case 'raw_track_op': { // (how a track follows the chords)
+      const t = clamp(Number(act.track ?? ui.active_track ?? 0), 0, s.tracks.length - 1);
+      command('track.follow', { t, value: app.FOLLOWS.indexOf(String(act.follow)) }, { label: 'CHORD FOLLOW ' + act.follow });
       scheduleRender();
       return;
     }
@@ -8452,17 +7922,7 @@ async function dispatchAction(act, ev, el) {
         const cur = Array.isArray(s.automation) ? s.automation : [];
         const hasAny = cur.some(l => l && l.target && (l.target.track | 0) === ti);
         if (!hasAny) {
-          const bars = totalSongBars(s);
-          const nextList = clone(cur);
-          nextList.push({
-            id: 'a' + (nextList.length + 1) + '_' + Math.floor(Math.random() * 999),
-            name: ((s.tracks[ti] && s.tracks[ti].name) || ('T' + (ti + 1))) + ' CUTOFF',
-            target: { track: ti, param: 'cutoff', label: 'Cutoff', lo: 0, hi: 127 },
-            mode: 'override',
-            on: 1,
-            points: cleanAutoPoints([{ bar: 0, val: 0.35, curve: 'linear' }, { bar: Math.min(4, bars), val: 0.85, curve: 'linear' }, { bar: Math.min(8, bars), val: 0.55, curve: 'linear' }]),
-          });
-          Doc.dispatch([O.set(['automation'], nextList)], { label: 'ADD POINT LANE' });
+          command('auto.add', { track: ti, param: 'cutoff', label: 'Cutoff', lo: 0, hi: 127, name: laneName(ti, 'Cutoff') }, { label: 'ADD POINT LANE' });
         }
       }
       saveUiStateSync();
@@ -8642,77 +8102,34 @@ async function dispatchAction(act, ev, el) {
     case 'set_section_trans': {
       const sec = s.sections[act.sec];
       if (!sec) return;
-      // Omit `beat` & `beats` so C++ Model.cpp sets tBeat = -1 (pinned to END of section) and uses `length`!
-      const cur = sec.transition ? clone(sec.transition) : { mode: 'STUTTER', length: '1 BAR', mix: 100, amount: 50 };
-      delete cur.beat;
-      delete cur.beats;
-      if (act.field === 'mode') cur.mode = el.value;
-      else if (act.field === 'length') cur.length = el.value;
-      else if (act.field === 'mix') cur.mix = clamp(Math.round(Number(el.value)), 0, 100);
-      else if (act.field === 'amount') cur.amount = clamp(Math.round(Number(el.value)), 0, 100);
-      const ops = [O.set(['sections', act.sec, 'transition'], cur)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'TRANSITION', merge: 'trans:' + act.sec + ':' + act.field });
-      else Doc.dispatch(ops, { label: 'TRANSITION' });
+      const how = { label: 'TRANSITION', quiet: act.quiet, merge: act.quiet ? 'trans:' + act.sec + ':' + act.field : undefined }, k = act.sec;
+      if (!sec.transition && act.field !== 'mode') command('section.transition', { k, mode: 'STUTTER' }, how);
+      if (act.field === 'mode') command('section.transition', { k, mode: el.value }, how);
+      else if (act.field === 'length') command('section.txLen', { k, value: M.REMIX_LENGTHS.indexOf(el.value) }, how);
+      else if (act.field === 'mix' || act.field === 'amount') command(act.field === 'mix' ? 'section.txMix' : 'section.txAmount', { k, value: Math.round(Number(el.value)) }, how);
       if (M.flush) M.flush();
       if (act.field === 'enable') ui.trans_pop = null;
       return;
     }
     case 'clear_section_trans': {
       if (!s.sections[act.sec]) return;
-      Doc.dispatch([O.set(['sections', act.sec, 'transition'], null)], { label: 'CLEAR TRANSITION' });
+      command('section.transition', { k: act.sec, mode: '' }, { label: 'CLEAR TRANSITION' });
       ui.trans_pop = null;
       return;
     }
 
     // Expandable Per-Track Point Automation Lanes
     case 'add_auto_lane': {
-      const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
-      const pid = act.param || 'cutoff';
-      const pDef = act.host || AUTO_PARAMS.find(x => x.id === pid) || AUTO_PARAMS[0];
-      const bars = totalSongBars(s);
-      cur.push({
-        id: 'a' + (cur.length + 1) + '_' + Math.floor(Math.random() * 999),
-        name: ((s.tracks[act.track] && s.tracks[act.track].name) || ('T' + (act.track + 1))) + ' ' + pDef.label.toUpperCase(),
-        target: { track: act.track, param: pDef.id, label: pDef.label, lo: pDef.lo, hi: pDef.hi },
-        mode: 'override',
-        on: 1,
-        points: cleanAutoPoints([{ bar: 0, val: 0.4, curve: 'linear' }, { bar: Math.min(4, bars), val: 0.8, curve: 'linear' }]),
-      });
+      const pDef = act.host || AUTO_PARAMS.find(x => x.id === (act.param || 'cutoff')) || AUTO_PARAMS[0];
       if (ui.tab !== 'lanes') ui.row_views[String(act.track)] = 'lanes';
       else delete ui.row_views[String(act.track)];
-      Doc.dispatch([O.set(['automation'], cur)], { label: 'ADD POINT LANE' });
+      command('auto.add', { track: act.track, param: pDef.id, label: pDef.label, lo: pDef.lo, hi: pDef.hi, name: laneName(act.track, pDef.label) }, { label: 'ADD POINT LANE' });
       saveUiStateSync();
       return;
     }
-    case 'remove_auto_lane': {
-      const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
-      const next = cur.filter(l => l && l.id !== act.lane_id);
-      Doc.dispatch([O.set(['automation'], next)], { label: 'REMOVE POINT LANE' });
-      return;
-    }
-    case 'toggle_auto_lane': {
-      const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
-      const ln = cur.find(l => l && l.id === act.lane_id);
-      if (!ln) return;
-      ln.on = (ln.on === 0 || ln.on === false) ? 1 : 0;
-      Doc.dispatch([O.set(['automation'], cur)], { label: 'TOGGLE POINT LANE' });
-      return;
-    }
-    case 'preset_auto_lane': {
-      const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
-      const ln = cur.find(l => l && l.id === act.lane_id);
-      if (!ln) return;
-      const b = Math.min(8, totalSongBars(s));
-      const kind = act.kind || 'RISE';
-      if (kind === 'FALL') ln.points = cleanAutoPoints([{ bar: 0, val: 0.9, curve: 'linear' }, { bar: b, val: 0.15, curve: 'linear' }]);
-      else if (kind === 'WAVE') ln.points = cleanAutoPoints([
-        { bar: 0, val: 0.25, curve: 'linear' }, { bar: b * 0.25, val: 0.85, curve: 'linear' },
-        { bar: b * 0.5, val: 0.25, curve: 'linear' }, { bar: b * 0.75, val: 0.85, curve: 'linear' }, { bar: b, val: 0.3, curve: 'linear' },
-      ]);
-      else ln.points = cleanAutoPoints([{ bar: 0, val: 0.2, curve: 'linear' }, { bar: b, val: 0.92, curve: 'linear' }]);
-      Doc.dispatch([O.set(['automation'], cur)], { label: 'AUTOMATION PRESET' });
-      return;
-    }
+    case 'remove_auto_lane': command('auto.remove', { id: act.lane_id }, { label: 'REMOVE POINT LANE' }); return;
+    case 'toggle_auto_lane': command('auto.toggle', { id: act.lane_id }, { label: 'TOGGLE POINT LANE' }); return;
+    case 'preset_auto_lane': command('auto.preset', { id: act.lane_id, kind: act.kind || 'RISE' }, { label: 'AUTOMATION PRESET' }); return;
     case 'open_floppy': {
       ui.floppy_open = true;
       ui.floppy_err = '';
@@ -8726,26 +8143,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'floppy_download': {
-      ensureFloppyCanvas().then(res => {
-        if (!res || !res.canvas) return;
-        const cur = song();
-        const slug = String((cur && (cur.name || cur.title)) || 'stellate-song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stellate-song';
-        res.canvas.toBlob(blob => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = slug + '.floppy.png';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showS88Toast(`Saved ${slug}.floppy.png (${res.meta.rawBytes} B · ${res.meta.cellPx}×${res.meta.cellPx} ${res.meta.mode})`);
-        }, 'image/png');
-      }).catch(err => showS88Toast('Floppy export failed: ' + (err && err.message || err)));
-      return;
-    }
+    case 'floppy_download': command('song.export', { disk: true }); return;
     case 'floppy_pick_file': {
       const inp = document.createElement('input');
       inp.type = 'file';
@@ -8777,22 +8175,7 @@ async function dispatchAction(act, ev, el) {
     case 'sound_first_neuron': return SK.load(act.track, window.S88Library.get('programs:init-neural'));
     case 'open_clips': return window.S88ClipPage.open(act.track);
     case 'close_clips': return window.S88ClipPage.close();
-    case 'export_song_json': {
-      if (!song()) return;
-      const cur = await window.S88Takes.file(song()).catch(e => { showS88Toast('Not saved. ' + e.message); return null; }); // (its recordings in it)
-      if (!cur) return;
-      const slug = String(cur.name || 'stellate-song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stellate-song';
-      const blob = new Blob([JSON.stringify(cur, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = slug + '.s88.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return;
-    }
+    case 'export_song_json': command('song.export', { project: true }); return;
     case 'import_song_json': {
       const inp = document.createElement('input');
       inp.type = 'file';
@@ -8807,7 +8190,7 @@ async function dispatchAction(act, ev, el) {
           const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(parsed) : parsed;
           stopPlayback();
           for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
-          Doc.load(clean, { undoable: true, label: 'LOAD SONG' });
+          command('song.load', { song: clean }, { label: 'LOAD SONG' });
           flushDraftSync();
           scheduleRender();
         } catch (e) { console.error('Load song failed:', e); }
@@ -8819,7 +8202,7 @@ async function dispatchAction(act, ev, el) {
       if (!initialDemoSong) return;
       stopPlayback();
       for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
-      Doc.load(clone(initialDemoSong), { undoable: true, label: 'RESET DEMO SONG' });
+      command('song.load', { song: clone(initialDemoSong) }, { label: 'RESET DEMO SONG' });
       flushDraftSync();
       scheduleRender();
       return;
@@ -8828,23 +8211,21 @@ async function dispatchAction(act, ev, el) {
     case 'set_tempo': {
       const ops=[O.set(['bpm'],clamp(Math.round(Number(el.value)),20,300))];
       const edit={label:'TEMPO',merge:'transport:bpm'};
-      if(act.quiet)dispatchQuiet(ops,edit);
-      else Doc.dispatch(ops,edit);
+      if(act.quiet)editQuiet(ops,edit);
+      else editSong(ops,edit);
       return;
     }
     case 'set_swing': {
       const v = clamp(Math.round(Number(el.value)), 50, 75);
       const ops = [O.set(['swing'], v)];
       const edit = { label: 'SWING', merge: 'transport:swing' };
-      if (act.quiet) dispatchQuiet(ops, edit);
-      else { Doc.dispatch(ops, edit); scheduleRender(); }
+      editSong(ops, edit, act.quiet); if (!(act.quiet)) { scheduleRender(); }
       return;
     }
     case 'set_swell': {
       const ops = [O.set(['swell'], clamp(Math.round(Number(el.value)), -50, 50))];
       const edit = { label: 'SWELL', merge: 'tempo:swell' };
-      if (act.quiet) dispatchQuiet(ops, edit);
-      else { Doc.dispatch(ops, edit); if (Doc.seal) Doc.seal(); scheduleRender(); }
+      editSong(ops, edit, act.quiet); if (!(act.quiet)) { if (Doc.seal) Doc.seal(); scheduleRender(); }
       return;
     }
     case 'toggle_tempo_row':
@@ -8853,17 +8234,15 @@ async function dispatchAction(act, ev, el) {
       return;
     case 'tempo_clear': {
       const s = song();
-      if ((s.tempo || []).length || s.swell) Doc.dispatch([O.set(['tempo'], []), O.set(['swell'], 0)], { label: 'CLEAR TEMPO CURVE' });
+      if ((s.tempo || []).length || s.swell) command('tempo.clear');
       scheduleRender();
       return;
     }
     case 'console_color': {
-      const ops=[];
-      if(act.enable!=null)ops.push(O.set(['mix','consoleOn'],act.enable?1:0));
-      if(act.amount!=null)ops.push(O.set(['mix','consoleDrive'],clamp(act.amount,0,100)));
-      const edit={label:'CONSOLE COLOR',merge:act.amount!=null?'mix:color':'mix:color-bypass'};
-      if(act.quiet)dispatchQuiet(ops,edit);
-      else {Doc.dispatch(ops,edit);scheduleRender();}
+      const how={label:'CONSOLE COLOR',merge:act.amount!=null?'mix:color':'mix:color-bypass',quiet:act.quiet};
+      if(act.enable!=null&&!!act.enable!==((s.mix||{}).consoleOn!==0))command('mix.summing',{},how);
+      if(act.amount!=null)command('mix.summingDrive',{value:clamp(act.amount,0,100)},how);
+      if(!act.quiet)scheduleRender();
       return;
     }
     case 'set_master_vol': {
@@ -8892,15 +8271,13 @@ async function dispatchAction(act, ev, el) {
           if (txtEl && !valEl) txtEl.textContent = v + '%';
         }
       });
-      const ops = [O.set(['master'], v)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'MASTER VOLUME', merge: 'master:vol' });
-      else Doc.dispatch(ops, { label: 'MASTER VOLUME', merge: 'master:vol' });
+      command('song.master', { value: v }, { label: 'MASTER VOLUME', merge: 'master:vol', quiet: act.quiet });
       return;
     }
     case 'locate_bar': locateBar(act.bar); return;
     case 'preview_note': previewNote(act.track, act.pitch, act.ms || 260); return;
-    case 'undo': if (Doc.sync) Doc.sync(); if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } return;
-    case 'redo': if (Doc.sync) Doc.sync(); if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } return;
+    case 'undo': if (Doc.sync) Doc.sync(); if (Doc.canUndo && Doc.canUndo()) { command('edit.undo'); scheduleRender(); } return;
+    case 'redo': if (Doc.sync) Doc.sync(); if (Doc.canRedo && Doc.canRedo()) { command('edit.redo'); scheduleRender(); } return;
 
     // Scenes
     case 'add_scene': insertSceneAt(s.sections.length ? ui.selected_sec + 1 : 0); return;
@@ -8914,13 +8291,13 @@ async function dispatchAction(act, ev, el) {
 
     // Key & Scale
     case 'modulate_scale': modulateSong(s.key || 0, el.value); return;
-    case 'frame_move': { const mv = H.frameMove(s, act.dir); modulateSong(mv.key, mv.scale); return; }
+    case 'frame_move': command('song.modulate', { move: act.dir }, { label: 'KEY & SCALE' }); return;
 
     // Tracks
     case 'toggle_mute': {
       const tr = s.tracks[act.track];
       if (tr) {
-        Doc.dispatch([O.set(['tracks', act.track, 'mute'], tr.mute ? 0 : 1)], { label: tr.mute ? 'UNMUTE' : 'MUTE' });
+        command('track.mute', { t: act.track }, { label: tr.mute ? 'UNMUTE' : 'MUTE' });
         if (M.flush) M.flush();
       }
       return;
@@ -8928,7 +8305,7 @@ async function dispatchAction(act, ev, el) {
     case 'toggle_solo': {
       const tr = s.tracks[act.track];
       if (tr) {
-        Doc.dispatch([O.set(['tracks', act.track, 'solo'], tr.solo ? 0 : 1)], { label: tr.solo ? 'UNSOLO' : 'SOLO' });
+        command('track.solo', { t: act.track }, { label: tr.solo ? 'UNSOLO' : 'SOLO' });
         if (M.flush) M.flush();
       }
       return;
@@ -8937,7 +8314,7 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[act.track];
       const v = String(el.value || '').trim().slice(0, 24);
       ui.renaming_track = null;
-      if (tr && v && v !== tr.name) Doc.dispatch([O.set(['tracks', act.track, 'name'], v)], { label: 'RENAME TRACK' });
+      if (tr && v && v !== tr.name) command('track.rename', { t: act.track, value: v });
       scheduleRender();
       return;
     }
@@ -8952,8 +8329,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'ne_dup_pattern': {
       if (!ui.editor || ui.editor.pat < 0) return;
-      const ops = E.copyCell(s, ui.editor.sec, ui.editor.track);
-      if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE PATTERN' })) {
+      if (command('cell.copyNotes', { k: ui.editor.sec, t: ui.editor.track, open: false }, { label: 'DUPLICATE PATTERN' })) {
         const sc2 = E.sceneOf(song(), ui.editor.sec);
         ui.editor.pat = sc2 ? sc2.pats[ui.editor.track] : ui.editor.pat;
         ui.editor.sel = [];
@@ -8975,53 +8351,21 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'ne_del_selected': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const sel = (ui.editor.sel || []).slice();
-      if (!sel.length) return;
-      const ops = E.removeNotes(s, ui.editor.track, ui.editor.pat, sel);
-      if (ops.length) Doc.dispatch(ops, { label: 'DELETE NOTES' });
-      ui.editor.sel = [];
+      if (!ui.editor || !(ui.editor.sel || []).length) return;
+      noteCommand('sel.delete');
       scheduleRender();
       return;
     }
     case 'ne_transpose': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || !pat.notes.length) return;
-      const isDrums = tr.mode === 3;
-      const minP = isDrums ? 0 : 24;
-      const maxP = isDrums ? lastPad(tr) : 108;
-      const target = (ui.editor.sel && ui.editor.sel.length)
-        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
-        : pat.notes.map((_, i) => i);
-      const semi = Number(act.semi || 0);
-      const ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-        n: clamp((nt.n | 0) + semi, minP, maxP),
-      }));
-      if (ops.length) Doc.dispatch(ops, { label: 'TRANSPOSE NOTES' });
+      if (!ui.editor) return;
+      const d = Number(act.semi || 0), tr = s.tracks[ui.editor.track];
+      if (tr && tr.mode === 3) noteCommand('sel.move', { dn: d, ds: 0 }, { all: true }); else noteCommand('notes.transpose', { d }, { all: true });
       return;
     }
     case 'ne_nudge': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || !pat.notes.length) return;
-      const steps = Math.max(1, pat.len || 16);
-      const target = (ui.editor.sel && ui.editor.sel.length)
-        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
-        : pat.notes.map((_, i) => i);
-      const delta = Number(act.delta || 0);
-      const ops = ui.editor.snap === false
-        ? E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => {
-          const curP = Math.max(0, (nt.s || 0) + Number(nt.o || 0) / 100);
-          const nextP = curP + delta * 0.1;
-          return posToStepOffset(nextP, steps);
-        })
-        : E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-          s: mod((nt.s | 0) + delta, steps),
-        }));
-      if (ops.length) Doc.dispatch(ops, { label: 'NUDGE NOTES' });
+      if (!ui.editor) return;
+      const d = Number(act.delta || 0);
+      noteCommand('sel.nudge', ui.editor.snap === false ? { ds: d * 0.1 } : { ds: d, wrap: true }, { all: true, label: 'NUDGE NOTES' });
       return;
     }
     case 'ne_toggle_snap': {
@@ -9030,79 +8374,25 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'ne_split': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || !pat.notes.length) return;
-      const target = (ui.editor.sel && ui.editor.sel.length)
-        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
-        : pat.notes.map((_, i) => i);
-      const ops = E.splitNotes(s, ui.editor.track, ui.editor.pat, target, 2);
-      if (ops.length) Doc.dispatch(ops, { label: 'SPLIT NOTES' });
-      return;
-    }
-    case 'ne_join': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || !pat.notes.length) return;
-      const target = (ui.editor.sel && ui.editor.sel.length)
-        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
-        : pat.notes.map((_, i) => i);
-      const ops = E.joinNotes(s, ui.editor.track, ui.editor.pat, target);
-      if (ops.length) {
-        Doc.dispatch(ops, { label: 'JOIN NOTES' });
-        ui.editor.sel = [];
-      }
-      return;
-    }
+    case 'ne_split': noteCommand('sel.split', {}, { all: true, label: 'SPLIT NOTES' }); return;
+    case 'ne_join': noteCommand('sel.join', {}, { all: true, label: 'JOIN NOTES' }); return;
     case 'ne_dup_notes': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || !pat.notes.length) return;
-      const steps = Math.max(1, pat.len || 16);
-      const sel = (ui.editor.sel || []).filter(i => i >= 0 && i < pat.notes.length);
-      if (sel.length) {
-        const minS = Math.min(...sel.map(i => pat.notes[i].s | 0));
-        const maxEnd = Math.max(...sel.map(i => (pat.notes[i].s | 0) + (pat.notes[i].l || 1)));
-        const span = Math.max(1, maxEnd - minS);
-        const shift = (maxEnd + span <= steps) ? span : 1;
-        const copies = sel.map(i => {
-          const c = clone(pat.notes[i]);
-          c.s = clamp((c.s | 0) + shift, 0, Math.max(0, steps - 1));
-          return c;
-        });
-        const baseLen = pat.notes.length;
-        const ops = E.addNotes(s, ui.editor.track, ui.editor.pat, copies);
-        if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE NOTES' })) {
-          ui.editor.sel = copies.map((_, k) => baseLen + k);
-        }
-      } else if (steps <= 32) {
-        const newLen = steps * 2;
-        const copies = pat.notes.map(nt => Object.assign(clone(nt), { s: (nt.s | 0) + steps }));
-        const ops = E.setPatternLength(s, ui.editor.track, ui.editor.pat, newLen)
-          .concat(E.addNotes(O.applyAll(s, E.setPatternLength(s, ui.editor.track, ui.editor.pat, newLen)), ui.editor.track, ui.editor.pat, copies));
-        if (ops.length) Doc.dispatch(ops, { label: 'DOUBLE PATTERN' });
-      }
+      if (!ui.editor) return;
+      if ((ui.editor.sel || []).length) noteCommand('sel.dup'); else noteCommand('pattern.double', {}, { label: 'DOUBLE PATTERN' });
       return;
     }
     case 'ne_clear_pattern': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const ops = E.clearPattern(s, ui.editor.track, ui.editor.pat);
-      if (ops.length) Doc.dispatch(ops, { label: 'CLEAR PATTERN' });
-      ui.editor.sel = [];
+      if (!noteCommand('pattern.clear', {}, { label: 'CLEAR PATTERN' })) return;
       ui.editor.sel_sub = 0;
       scheduleRender();
       return;
     }
     case 'ne_lines_mode': case 'ne_lines_kind': case 'ne_lines_pick': case 'ne_lines_draw': case 'ne_lines_group': case 'ne_lines_new': case 'ne_lines_how': case 'ne_lines_count': case 'ne_lines_ungroup': case 'ne_lines_clear': {
-      if (ui.editor && window.S88SubLines) window.S88SubLines.act(act, { song: s, ed: ui.editor, send: (ops, label) => { if (ops.length) Doc.dispatch(ops, { label }); }, say: showS88Toast, render: scheduleRender });
+      if (ui.editor && window.S88SubLines) window.S88SubLines.act(act, { song: s, ed: ui.editor, command, say: showS88Toast, render: scheduleRender });
       return;
     }
     case 'ne_sub_type': case 'ne_life': case 'ne_life_gen': case 'ne_life_keep': case 'ne_life_lab': case 'ne_life_hear': {
-      if (ui.editor) window.S88LifeKit.act(act, { song: s, ed: ui.editor, send: (ops, label) => { if (ops.length) Doc.dispatch(ops, { label }); }, say: showS88Toast, render: scheduleRender, hear: (t, n) => { if (!isPlaying()) previewNote(t, n); } });
+      if (ui.editor) window.S88LifeKit.act(act, { song: s, ed: ui.editor, command, say: showS88Toast, render: scheduleRender, hear: (t, n) => { if (!isPlaying()) previewNote(t, n); } });
       return;
     }
     case 'ne_sub_pick': {
@@ -9114,8 +8404,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'ne_sub_show': {
       if (!ui.editor || ui.editor.pat < 0) return;
-      const ops = E.showVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.var_idx);
-      if (ops.length) Doc.dispatch(ops, { label: 'SHOW SUB VARIANT' });
+      command('sub.show', { k: Number(act.sub_idx), v: Number(act.var_idx) }, { label: 'SHOW SUB VARIANT' });
       ui.editor.sel = [];
       if (ui.editor.tool === 'sub') ui.editor.tool = 'draw';
       scheduleRender();
@@ -9123,8 +8412,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'ne_sub_add_var': {
       if (!ui.editor || ui.editor.pat < 0) return;
-      const ops = E.addVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, !!act.dup);
-      if (ops.length) Doc.dispatch(ops, { label: act.dup ? 'DUPLICATE SUB VARIANT' : 'ADD SUB VARIANT' });
+      command(act.dup ? 'sub.dupVar' : 'sub.addVar', { k: Number(act.sub_idx) }, { label: act.dup ? 'DUPLICATE SUB VARIANT' : 'ADD SUB VARIANT' });
       ui.editor.sel = [];
       if (ui.editor.tool === 'sub') ui.editor.tool = 'draw';
       scheduleRender();
@@ -9132,8 +8420,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'ne_sub_del_var': {
       if (!ui.editor || ui.editor.pat < 0) return;
-      const ops = E.removeVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.var_idx);
-      if (ops.length) Doc.dispatch(ops, { label: 'DELETE SUB VARIANT' });
+      command('sub.delVar', { k: Number(act.sub_idx), v: Number(act.var_idx) }, { label: 'DELETE SUB VARIANT' });
       ui.editor.sel = [];
       scheduleRender();
       return;
@@ -9146,18 +8433,13 @@ async function dispatchAction(act, ev, el) {
       const curRep = (uR && uR.vars && uR.vars[act.var_idx] && uR.vars[act.var_idx].rep) || 1;
       const rawV = act.delta != null ? (curRep + Number(act.delta)) : (act.value != null ? Number(act.value) : Number(el && el.value));
       const v = clamp(Math.round(rawV || 1), 1, E.REP_MAX || 16);
-      const ops = E.setRepeat(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.var_idx, v);
-      if (ops.length) {
-        if (act.quiet) dispatchQuiet(ops, { label: 'SUB REPEATS', merge: 'subrep:' + act.sub_idx + ':' + act.var_idx });
-        else Doc.dispatch(ops, { label: 'SUB REPEATS', merge: 'subrep:' + act.sub_idx + ':' + act.var_idx });
-      }
+      command('sub.rep', { k: Number(act.sub_idx), v: Number(act.var_idx), value: v }, { quiet: !!act.quiet, label: 'SUB REPEATS', merge: 'subrep:' + act.sub_idx + ':' + act.var_idx });
       if (!act.quiet) scheduleRender();
       return;
     }
     case 'ne_sub_dissolve': {
       if (!ui.editor || ui.editor.pat < 0) return;
-      const ops = E.dissolveSub(s, ui.editor.track, ui.editor.pat, act.sub_idx);
-      if (ops.length) Doc.dispatch(ops, { label: 'DISSOLVE SUB' });
+      command('sub.dissolve', { k: Number(act.sub_idx) }, { label: 'DISSOLVE SUB' });
       ui.editor.sel_sub = Math.max(0, (ui.editor.sel_sub || 0) - 1);
       scheduleRender();
       return;
@@ -9192,67 +8474,28 @@ async function dispatchAction(act, ev, el) {
         const mult = Number(act.mult || 1);
         const wantLen = clamp(Math.round(next.len * mult), 1, Math.max(1, steps - next.s));
         if (mult > 1 && next.s + wantLen > steps && steps * 2 <= 64) {
-          Doc.dispatch(E.setPatternLength(s, ui.editor.track, ui.editor.pat, steps * 2), { label: 'EXTEND PATTERN' });
+          command('pattern.len', { value: steps * 2 }, { label: 'EXTEND PATTERN' });
         }
         next.len = clamp(Math.round(u.len * mult), 1, Math.max(1, (song().tracks[ui.editor.track].patterns[ui.editor.pat].len || steps) - next.s));
       } else if (act.field === 'full_h') {
         next.lo = isDrums ? 0 : 36;
         next.hi = isDrums ? lastPad(tr) : 84;
       }
-      const mode = ui.editor.sub_resize_mode || 'crop';
-      const sNow = song();
-      const patNow = sNow.tracks[ui.editor.track].patterns[ui.editor.pat];
+      const patNow = song().tracks[ui.editor.track].patterns[ui.editor.pat];
       if (act.field === 'start') {
         const reached = (E.subReach && E.subReach(patNow, si, next, topLim, true)) || next;
-        const ops = E.moveSub(sNow, ui.editor.track, ui.editor.pat, si, { s: reached.s, lo: reached.lo }, topLim);
-        if (ops.length) Doc.dispatch(ops, { label: 'MOVE SUB' });
+        command('sub.move', { k: si, s: reached.s, lo: reached.lo });
       } else {
         const reached = (E.subReach && E.subReach(patNow, si, next, topLim, false)) || next;
-        neApplySubResizeMode(sNow, ui.editor.track, ui.editor.pat, si, reached, mode, topLim);
+        resizeSubTo(si, reached);
       }
       if (!act.quiet) scheduleRender();
       return;
     }
     case 'ne_sub_mutate': {
       if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      const si = Number(act.sub_idx || 0);
-      const u = pat && pat.subs && pat.subs[si];
-      if (!u) return;
-      const isDrums = tr.mode === 3;
-      const scSteps = (M.SCALES && M.SCALES[s.scale || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
-      const keyPc = s.key || 0;
-      const seed = (Date.now() & 0xFFFF) ^ (si * 131);
-      const rnd = i => ((Math.sin(seed + i * 97.3) * 43758.5453) % 1 + 1) % 1;
-      const selNotes = (pat.notes || []).filter(n => E.subInside(u, n));
-      const mutNotes = selNotes.map((nt, i) => {
-        const c = clone(nt);
-        const r = rnd(i);
-        if (isDrums) {
-          c.v = clamp(Math.round((c.v || 100) + (r - 0.5) * 44), 35, 127);
-          if (r > 0.72) c.r = (c.r || 1) >= 2 ? 1 : 2;
-          else if (r < 0.18 && u.len >= 4) c.s = u.s + mod((c.s - u.s) + 1, u.len);
-        } else {
-          if (r < 0.35) {
-            const dir = r < 0.17 ? -1 : 1;
-            const np = clamp((c.n | 0) + dir * 2, u.lo, u.hi);
-            const rel = mod(np - keyPc, 12);
-            const snap = scSteps.reduce((best, iv) => Math.abs(iv - rel) < Math.abs(best - rel) ? iv : best, scSteps[0]);
-            c.n = clamp(np - rel + snap, u.lo, u.hi);
-          } else if (r > 0.75) {
-            c.v = clamp(Math.round((c.v || 100) + (r - 0.85) * 160), 48, 127);
-          }
-        }
-        return c;
-      });
-      if (isDrums && mutNotes.length < u.len) {
-        const extraS = u.s + Math.floor(rnd(99) * u.len);
-        mutNotes.push({ s: extraS, n: clamp(u.lo + (seed % Math.max(1, u.hi - u.lo + 1)), u.lo, u.hi), l: 1, v: 92, p: 80 });
-      }
-      const outside = (pat.notes || []).filter(n => !E.subInside(u, n));
-      const ops = [O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], outside.concat(mutNotes))];
-      Doc.dispatch(ops, { label: 'MUTATE SUB' });
+      command('sub.mutate', { k: Number(act.sub_idx || 0), seed: 1 + (Date.now() & 0xFFFF) });
+      ui.editor.sel = [];
       scheduleRender();
       return;
     }
@@ -9298,165 +8541,48 @@ async function dispatchAction(act, ev, el) {
     }
     case 'ne_set_chord_type': {
       if (!ui.editor) return;
-      ui.editor.chord_type = String(act.ctype || 'triad');
+      ui.editor.chord_type = String(act.ctype || 'TRIAD').toUpperCase();
       ui.editor.tool = 'chord';
       scheduleRender();
       return;
     }
     case 'ne_transform': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || !pat.notes || !pat.notes.length) return;
-      const steps = Math.max(1, pat.len || 16);
-      const isDrums = tr.mode === 3;
-      const sel = (ui.editor.sel || []).filter(i => i >= 0 && i < pat.notes.length);
-      const target = sel.length ? sel : pat.notes.map((_, i) => i);
-      const kind = String(act.kind || '');
-      let ops = [];
-      if (kind === 'quantize') {
-        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-          o: 0,
-          l: clamp(Math.max(1, Math.round(nt.l || 1)), 1, Math.max(1, steps - (nt.s | 0))),
-        }));
-      } else if (kind === 'humanize') {
-        ui.editor.human_seed = ((ui.editor.human_seed || 0) + 1) | 0;
-        const seed = ui.editor.human_seed;
-        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, (nt, idx) => {
-          const h1 = (((idx + 1) * 53 + seed * 97) % 57) - 28;
-          let off = h1 === 0 ? (idx % 2 === 0 ? 9 : -9) : h1;
-          if ((nt.s | 0) === 0 && off < 0) off = Math.abs(off);
-          const vDelta = (((idx + 1) * 37 + seed * 71) % 29) - 14;
-          return {
-            v: clamp(Math.round((nt.v || 100) + vDelta), 24, 127),
-            o: clamp(Math.round(off), -50, 50),
-          };
-        });
-      } else if (kind === 'legato' && !isDrums) {
-        const sorted = target.slice().sort((a, b) => (pat.notes[a].s - pat.notes[b].s) || (pat.notes[a].n - pat.notes[b].n));
-        ops = [];
-        for (let i = 0; i < sorted.length; i++) {
-          const ni = sorted[i];
-          const nt = pat.notes[ni];
-          const next = sorted.slice(i + 1).map(j => pat.notes[j]).find(x => x.s > nt.s);
-          const newL = clamp(next ? (next.s - nt.s) : (steps - nt.s), 1, steps - nt.s);
-          if (newL !== (nt.l || 1)) ops = ops.concat(E.setNote(s, ui.editor.track, ui.editor.pat, ni, { l: newL }));
-        }
-      } else if (kind === 'reverse') {
-        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-          s: clamp(steps - (nt.s | 0) - Math.max(1, nt.l || 1), 0, steps - 1),
-        }));
-      } else if (kind === 'invert' && !isDrums) {
-        const ps = target.map(i => pat.notes[i].n | 0);
-        const mid = Math.round((Math.min(...ps) + Math.max(...ps)) / 2);
-        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-          n: clamp(mid * 2 - (nt.n | 0), 36, 84),
-        }));
-      } else if (kind === 'half') {
-        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-          s: clamp(Math.round((nt.s | 0) / 2), 0, steps - 1),
-          l: Math.max(1, Math.round((nt.l || 1) / 2)),
-        }));
-      } else if (kind === 'double') {
-        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
-          s: clamp((nt.s | 0) * 2, 0, steps - 1),
-          l: clamp((nt.l || 1) * 2, 1, steps - Math.min(steps - 1, (nt.s | 0) * 2)),
-        }));
-      }
-      if (ops.length) Doc.dispatch(ops, { label: 'TRANSFORM ' + kind.toUpperCase() });
+      if (!ui.editor) return;
+      const kind = String(act.kind || ''), [id, args] = { quantize: ['sel.quantize'], legato: ['sel.legato'], reverse: ['sel.reverse'], invert: ['sel.flip'], half: ['sel.time', { by: 0.5 }], double: ['sel.time', { by: 2 }],
+        humanize: ['sel.humanize', { seed: ui.editor.human_seed = ((ui.editor.human_seed || 0) + 1) | 0 }] }[kind] || [];
+      if (id) noteCommand(id, args, { all: true, label: 'TRANSFORM ' + kind.toUpperCase() });
       scheduleRender();
       return;
     }
     case 'ne_drum_pad_len': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      const tr = ui.editor && s.tracks[ui.editor.track], pat = tr && tr.patterns[ui.editor.pat];
       if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
-      const curArr = Array.isArray(pat.padSteps) ? pat.padSteps.slice(0, M.MAX_PADS) : [];
-      while (curArr.length <= lastPad(tr)) curArr.push(0);
-      const curLen = curArr[pad] > 0 ? curArr[pad] : Math.max(1, pat.len || 16);
-      const choices = [4, 6, 8, 12, 16, 24, 32];
-      const nextLen = act.val != null ? clamp(Number(act.val), 0, 64) : choices.find(n => n > curLen) || choices[0];
-      curArr[pad] = nextLen === (pat.len || 16) ? 0 : nextLen;
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'padSteps'], curArr)], { label: 'PAD LOOP LEN' });
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr)), cur = E.padLength(pat, pad), choices = [4, 6, 8, 12, 16, 24, 32];
+      const next = act.val != null ? clamp(Number(act.val), 0, 64) : choices.find(n => n > cur) || choices[0];
+      command('drum.length', { pad, value: next === pat.len ? 0 : next }, { label: 'PAD LOOP LEN' });
       scheduleRender();
       return;
     }
-    case 'ne_drum_pad_euclid': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+    case 'ne_drum_pad_euclid': case 'ne_drum_pad_fill': case 'ne_drum_pad_clear': {
+      const tr = ui.editor && s.tracks[ui.editor.track], pat = tr && tr.patterns[ui.editor.pat];
       if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
-      const ps = (Array.isArray(pat.padSteps) && pat.padSteps[pad] > 0) ? pat.padSteps[pad] : Math.max(1, pat.len || 16);
-      const curHits = (pat.notes || []).filter(n => n.n === pad).length;
-      const wantHits = act.hits != null ? Number(act.hits) : (curHits < 3 ? 3 : curHits < 4 ? 4 : curHits < 5 ? 5 : curHits < 7 ? 7 : 2);
-      const kept = (pat.notes || []).filter(n => n.n !== pad);
-      const add = [];
-      for (let i = 0; i < ps; i++) {
-        if (((i * wantHits) % ps) < wantHits) add.push({ s: i, n: pad, l: 1, v: (i % 4 === 0 ? 114 : 92) });
-      }
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept.concat(add))], { label: 'DRUM EUCLID' });
+      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr)), had = pat.notes.filter(n => n.n === pad).length;
+      if (act.do === 'ne_drum_pad_euclid') noteCommand('drum.euclid', { pad, hits: Math.min(E.padLength(pat, pad), act.hits != null ? Number(act.hits) : [3, 4, 5, 7].find(n => n > had) || 2) }, { label: 'DRUM EUCLID' });
+      else if (act.do === 'ne_drum_pad_fill') noteCommand('drum.fill', { pad, every: 1 }, { label: 'DRUM FILL' });
+      else noteCommand('drum.clear', { pad }, { label: 'CLEAR PAD' });
       scheduleRender();
       return;
     }
-    case 'ne_drum_pad_fill': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
-      const ps = (Array.isArray(pat.padSteps) && pat.padSteps[pad] > 0) ? pat.padSteps[pad] : Math.max(1, pat.len || 16);
-      const kept = (pat.notes || []).filter(n => n.n !== pad);
-      const add = [];
-      for (let i = 0; i < ps; i++) add.push({ s: i, n: pad, l: 1, v: (i % 4 === 0 ? 110 : (i % 2 === 0 ? 86 : 68)) });
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept.concat(add))], { label: 'DRUM FILL' });
-      scheduleRender();
-      return;
-    }
-    case 'ne_drum_pad_clear': {
-      if (!ui.editor || ui.editor.pat < 0) return;
-      const tr = s.tracks[ui.editor.track];
-      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
-      if (!pat || tr.mode !== 3) return;
-      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
-      const kept = (pat.notes || []).filter(n => n.n !== pad);
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept)], { label: 'CLEAR PAD' });
-      scheduleRender();
-      return;
-    }
-    case 'ne_drum_mute': {
-      const tr = s.tracks[ui.editor ? ui.editor.track : 0];
+    case 'ne_drum_mute': case 'ne_drum_solo': {
+      const t = ui.editor ? ui.editor.track : -1, tr = s.tracks[t];
       if (!tr || tr.mode !== 3 || !tr.kit) return;
-      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
-      if (!tr.kit[pad]) return;
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'padMute'], (tr.padMute | 0) ^ (1 << pad))], { label: 'PAD MUTE' });
-      scheduleRender();
-      return;
-    }
-    case 'ne_drum_solo': {
-      const tr = s.tracks[ui.editor ? ui.editor.track : 0];
-      if (!tr || tr.mode !== 3 || !tr.kit) return;
-      const pad = clamp(Number(act.pad || 0), 0, lastPad(tr));
-      if (!tr.kit[pad]) return;
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'padSolo'], (tr.padSolo | 0) ^ (1 << pad))], { label: 'PAD SOLO' });
+      command(act.do === 'ne_drum_mute' ? 'pad.mute' : 'pad.solo', { t, pad: clamp(Number(act.pad || 0), 0, lastPad(tr)) });
       scheduleRender();
       return;
     }
     case 'ne_sub_from_sel': {
       if (!ui.editor) return;
-      if (ui.editor.pat < 0) {
-        const tr0 = s.tracks[ui.editor.track];
-        if (!tr0 || tr0.patterns.length >= E.PATTERNS_MAX) return;
-        const newPat = { name: E.nextPatternName(tr0), len: ui.editor.draft_len || 16, notes: [], mangles: [], lanes: [] };
-        const newIdx = tr0.patterns.length;
-        const addOp = O.insert(['tracks', ui.editor.track, 'patterns'], newIdx, newPat);
-        const s1 = O.applyAll(s, [addOp]);
-        if (Doc.dispatch([addOp].concat(E.setCell(s1, ui.editor.sec, ui.editor.track, newIdx, false)), { label: 'NEW PATTERN' })) {
-          ui.editor.pat = newIdx;
-        } else return;
-      }
+      if (ensureEditorPattern() < 0) return;
       const sNow = song();
       const tr = sNow.tracks[ui.editor.track];
       const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
@@ -9480,8 +8606,7 @@ async function dispatchAction(act, ev, el) {
         rect = { s: startS, len: Math.min(16, steps - startS), lo, hi };
       }
       if (E.subFits && E.subFits(pat, rect)) {
-        const ops = E.addSub(sNow, ui.editor.track, ui.editor.pat, rect);
-        if (ops.length && Doc.dispatch(ops, { label: 'ADD SUB' })) {
+        if (command('sub.add', rect, { label: 'ADD SUB' })) {
           ui.editor.sel_sub = (pat.subs ? pat.subs.length : 0);
           ui.editor.tool = 'draw';
         }
@@ -9526,8 +8651,7 @@ async function dispatchAction(act, ev, el) {
         ui.editor.step_w = computeEditorFit(trLen, steps).step_w;
       }
       if (ui.editor.pat < 0) { ui.editor.draft_len = steps; scheduleRender(); return; }
-      const ops = E.setPatternLength(s, ui.editor.track, ui.editor.pat, steps);
-      if (ops.length) Doc.dispatch(ops, { label: 'PATTERN LENGTH' });
+      command('pattern.len', { value: steps }, { label: 'PATTERN LENGTH' });
       scheduleRender();
       return;
     }
@@ -9565,7 +8689,7 @@ async function dispatchAction(act, ev, el) {
       const allowedDen = [1, 2, 4, 8, 16];
       const rawDen = act.den != null ? Math.round(Number(act.den)) : curM.den;
       const den = allowedDen.includes(rawDen) ? rawDen : curM.den;
-      Doc.dispatch([O.set(['meter'], { num, den })], { label: 'TIME SIGNATURE ' + num + '/' + den });
+      command('song.meter', { num, den }, { label: 'TIME SIGNATURE ' + num + '/' + den });
       if (ui.editor && ui.editor.auto_fit !== false) {
         const trM = s.tracks && s.tracks[ui.editor.track];
         const patM = (ui.editor.pat >= 0 && trM && trM.patterns) ? trM.patterns[ui.editor.pat] : null;
@@ -9578,22 +8702,7 @@ async function dispatchAction(act, ev, el) {
     case 'snap_patterns_to_meter': {
       const mSnap = getSongMeter(s);
       const targetLen = clamp(mSnap.barSteps, 1, 256);
-      const scSnap = E.sceneOf(s, ui.selected_sec || 0);
-      const ops = [];
-      let sCur = s;
-      if (scSnap && Array.isArray(scSnap.pats)) {
-        for (let ti = 0; ti < (s.tracks || []).length; ti++) {
-          const pi = scSnap.pats[ti];
-          if (pi != null && pi >= 0 && s.tracks[ti] && s.tracks[ti].patterns && s.tracks[ti].patterns[pi]) {
-            const pOps = E.setPatternLength(sCur, ti, pi, targetLen);
-            if (pOps.length) {
-              ops.push(...pOps);
-              sCur = O.applyAll(sCur, pOps);
-            }
-          }
-        }
-      }
-      if (ops.length) Doc.dispatch(ops, { label: 'SNAP PATTERNS TO ' + mSnap.label });
+      command('section.fitMeter', { k: ui.selected_sec || 0 }, { label: 'SNAP PATTERNS TO ' + mSnap.label });
       if (ui.editor) {
         ui.editor.reset_scroll_x = true;
         if (ui.editor.auto_fit !== false) {
@@ -9621,17 +8730,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'se_pad_whole': { // (a pad's tuning and decay are each operator's own: moved together, as far apart as they were)
-      const ops = s.tracks[act.track]?.kit?.[act.pad]?.ops, first = ops && ops[0];
-      if (!first) return;
-      const v = Number(el.value), at = k => ['tracks', act.track, 'kit', act.pad, 'ops', k], out = [];
-      const by = act.what === 'tune' ? v - (first.coarse || 0) : v / Math.max(1, (first.env && first.env.d) || 400);
-      ops.forEach((o, k) => {
-        if (!o || !o.type || o.type === 'OFF') return;
-        if (act.what === 'decay') { if (o.env) out.push(O.set(at(k).concat('env', 'd'), k ? clamp(Math.round(o.env.d * by * 10) / 10, 1, 60000) : v)); return; }
-        out.push(O.set(at(k).concat('coarse'), clamp((o.coarse || 0) + by, -48, 48)));
-        if (o.fixed) out.push(O.set(at(k).concat('hz'), clamp((o.hz || 440) * Math.pow(2, by / 12), 1, 20000)));
-      });
-      if (out.length) dispatchQuiet(out, { label: 'PAD ' + String(act.what).toUpperCase(), merge: 'pw:' + act.track + ':' + act.pad + ':' + act.what });
+      command('pad.whole', { what: act.what, value: Number(el.value) }, { ...soundAt(act.track, act.pad), quiet: true, merge: 'pw:' + act.track + ':' + act.pad + ':' + act.what });
       return;
     }
 
@@ -9647,10 +8746,7 @@ async function dispatchAction(act, ev, el) {
     case 'vox_set_singer': {
       const voiceMax = Math.max(0, ((Array.isArray(M.VOICES) && M.VOICES.length) ? M.VOICES.length : (M.VOICE_TYPES || []).length) - 1);
       const vt = clamp(Math.round(Number(el.value)), 0, voiceMax);
-      const presetV = M.VOICES && M.VOICES[vt] ? clone(M.VOICES[vt]) : null;
-      const ops = [O.set(['tracks', act.track, 'patch', 'ops', act.op_idx, 'voiceType'], vt)];
-      if (presetV) ops.push(O.set(['tracks', act.track, 'patch', 'ops', act.op_idx, 'voice'], presetV));
-      Doc.dispatch(ops, { label: 'SINGER VOICE' });
+      command('voice.type', { k: act.op_idx, value: vt }, { ...soundAt(act.track), label: 'SINGER VOICE' });
       previewNote(act.track, 60, 420);
       return;
     }
@@ -9707,12 +8803,7 @@ async function dispatchAction(act, ev, el) {
       if (!opC) return;
       const curCh = clamp(Math.round(Number(opC.choir) || 1), 1, 4);
       const nextCh = curCh >= 4 ? 1 : curCh + 1;
-      const ops = [
-        O.set(['tracks', act.track, 'patch', 'ops', 0, 'choir'], nextCh),
-        O.set(['tracks', act.track, 'patch', 'width'], nextCh > 1 ? 70 : 40),
-      ];
-      if (trC.mode === 4 && !(Array.isArray(trC.clips) && trC.clips.length)) ops.push(O.set(['tracks', act.track, 'mode'], 0));
-      Doc.dispatch(ops, { label: 'CHOIR ' + nextCh + 'V' });
+      command('voice.singers', { k: 0, value: nextCh }, { ...soundAt(act.track), label: 'CHOIR ' + nextCh + 'V' });
       scheduleRender();
       return;
     }
@@ -9722,9 +8813,7 @@ async function dispatchAction(act, ev, el) {
       if (!opSpk) return;
       const isSpk = (Number(opSpk.style) === 8 || Number(opSpk.style) === 9);
       const nextStyle = isSpk ? 1 : 9;
-      const ops = [O.set(['tracks', act.track, 'patch', 'ops', 0, 'style'], nextStyle)];
-      if (trSpk.mode === 4 && !(Array.isArray(trSpk.clips) && trSpk.clips.length)) ops.push(O.set(['tracks', act.track, 'mode'], 0));
-      Doc.dispatch(ops, { label: nextStyle === 9 ? 'SPOKEN STYLE' : 'SUNG STYLE' });
+      command('voice.style', { k: 0, value: nextStyle }, { ...soundAt(act.track), label: nextStyle === 9 ? 'SPOKEN STYLE' : 'SUNG STYLE' });
       scheduleRender();
       return;
     }
@@ -9744,59 +8833,8 @@ async function dispatchAction(act, ev, el) {
       const tr = s.tracks[act.track];
       if (!tr) return;
       const text = String(voxLyricDrafts[act.track] != null ? voxLyricDrafts[act.track] : (tr.lyric || '')).trim();
-      const ops = [
-        O.set(['tracks', act.track, 'lyric'], text.slice(0, 2000)),
-        O.set(['tracks', act.track, 'word'], 0),
-      ];
-      const pats = Array.isArray(tr.patterns) ? tr.patterns : [];
-      let syls = [];
-      if (text) {
-        try {
-          if (M.call) {
-            const res = await M.call('lyricSplit', text, tr.lang || 'EN');
-            if (Array.isArray(res)) syls = res;
-          }
-        } catch (e) {}
-        if (!syls.length) {
-          for (const tok of text.split(/\s+/).filter(Boolean)) {
-            const parts = tok.split('-').filter(Boolean);
-            parts.forEach((p, idx) => syls.push({ w: p.toLowerCase() + (idx < parts.length - 1 || tok.endsWith('-') ? '-' : '') }));
-          }
-        }
-      }
-      // Flow continuously across ALL track patterns in song section order so later scenes never revert to "ahhhhs"
-      const order = [];
-      const addP = p => { if (p >= 0 && p < pats.length && !order.includes(p)) order.push(p); };
-      for (const sec of (s.sections || [])) {
-        const sc = s.scenes && s.scenes[sec.scene];
-        if (sc && Array.isArray(sc.pats)) addP(sc.pats[act.track]);
-      }
-      addP(clamp(tr.cur || 0, 0, Math.max(0, pats.length - 1)));
-      for (let pi = 0; pi < pats.length; pi++) addP(pi);
-      let sylIdx = 0;
-      let totalOnsets = 0;
-      for (const pIdx of order) {
-        const pat = pats[pIdx];
-        if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) continue;
-        const nextNotes = clone(pat.notes);
-        for (const nt of nextNotes) { delete nt.w; delete nt.ph; }
-        const byStep = [...new Set(nextNotes.map(n => n.s))].sort((a, b) => a - b);
-        for (const stp of byStep) {
-          totalOnsets++;
-          if (!syls.length) continue;
-          const sy = syls[sylIdx % syls.length];
-          sylIdx++;
-          const onsetNotes = nextNotes.filter(n => n.s === stp).sort((a, b) => (b.n || 0) - (a.n || 0));
-          const noteAt = onsetNotes[0];
-          if (noteAt && sy) {
-            if (sy.ph) noteAt.ph = String(sy.ph).slice(0, 64);
-            else if (sy.w) noteAt.w = String(sy.w).slice(0, 24);
-          }
-        }
-        ops.push(O.set(['tracks', act.track, 'patterns', pIdx, 'notes'], nextNotes));
-      }
-      Doc.dispatch(ops, { label: 'APPLY LYRICS' });
-      if (text) showS88Toast('Synced ' + syls.length + ' syl across ' + totalOnsets + ' notes');
+      const syl = text ? await app.W.splitNow(text, app.W.lang(tr)) : [];
+      if (command('words.flow', { text, syl }, { at: { track: act.track }, label: 'APPLY LYRICS' }) && text) showS88Toast(syl.length + (syl.length === 1 ? ' syllable' : ' syllables') + ' over the notes');
       return;
     }
     case 'vox_audition_phrase': {
@@ -9811,7 +8849,7 @@ async function dispatchAction(act, ev, el) {
       })();
       const textAud = String(voxLyricDrafts[act.track] != null ? voxLyricDrafts[act.track] : (trAud.lyric || patWords || 'listen to the river in the night')).trim();
       if (!trAud.lyric && textAud) {
-        try { Doc.dispatch([O.set(['tracks', act.track, 'lyric'], textAud)], { label: 'SEED LYRIC', quiet: true }); } catch (e) {}
+        command('track.lyric', { value: textAud }, { quiet: true, at: { track: act.track }, label: 'SEED LYRIC' });
       }
       const opsAud = (trAud && trAud.patch && Array.isArray(trAud.patch.ops)) ? trAud.patch.ops : [];
       const vOp = opsAud.find(o => o && (o.type === 'VOICE' || (o.type === 'BUILT' && o.inst && o.inst.n9 && (o.inst.n9.coreA === 7 || o.inst.n9.coreB === 7)))) || opsAud[0] || {};
@@ -9829,9 +8867,7 @@ async function dispatchAction(act, ev, el) {
         if (!sylCount) sylCount = textAud.split(/[\s-]+/).filter(Boolean).length;
       }
       const nNotes = clamp(sylCount || 4, 1, isSpoken ? 24 : 16);
-      if (trAud) {
-        try { Doc.dispatch([O.set(['tracks', act.track, 'word'], 0)], { label: 'AUDITION RESET', quiet: true }); } catch (e) {}
-      }
+      command('track.word', { value: 0 }, { quiet: true, at: { track: act.track }, history: false });
       if (isSpoken) {
         const spkKeys = { 0: 45, 1: 50, 2: 57, 3: 62, 4: 50, 5: 50 };
         const info = M.VOICES && M.VOICES[vtAud];
@@ -9903,16 +8939,11 @@ async function dispatchAction(act, ev, el) {
         ][idx];
         const instObj = await SPL.neural9Instrument(defaults.ca, defaults.cb, defaults.pa, defaults.pb);
         if (!instObj) return;
-        const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
-        nextPatch.algo = 11;
-        if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-        while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-        nextPatch.ops[idx] = Object.assign({}, nextPatch.ops[idx], {
+        command('op.put', { k: idx, op: {
           type: 'BUILT', inst: instObj, level: defaults.lv, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
           pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 },
           pos: defaults.morph, posY: defaults.my, posZ: defaults.dz, damp: defaults.damp, snap: defaults.snap, cons: defaults.cons, breath: defaults.br,
-        });
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURON INST ' + (idx + 1) + ' ON' });
+        }, set: { algo: 11 } }, { ...soundAt(act.track), label: 'NEURON INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 480);
       } else {
         scheduleRender();
@@ -9924,12 +8955,9 @@ async function dispatchAction(act, ev, el) {
       if (!tr || tr.mode === 3) return;
       const idx = clamp(Math.round(Number(act.idx)), 0, 3);
       const tSt = getTrackSoundState(act.track);
-      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
-      if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-      while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-      const curOp = nextPatch.ops[idx];
+      const ops = (tr.patch && tr.patch.ops) || [], curOp = ops[idx];
       const isOn = !!(curOp && curOp.type === 'BUILT');
-      const onCount = nextPatch.ops.slice(0, 4).filter(o => o && o.type === 'BUILT').length;
+      const onCount = ops.slice(0, 4).filter(o => o && o.type === 'BUILT').length;
       if (isOn && onCount <= 1) {
         // Never leave a dead power button when only 1 voice is active: reset that voice cleanly!
         dispatchAction({ do: 'snd_n9_reset_voice', track: act.track, op: idx, pad: 0 }, ev, el);
@@ -9937,24 +8965,21 @@ async function dispatchAction(act, ev, el) {
         return;
       }
       if (isOn) {
-        nextPatch.ops[idx] = Object.assign({}, curOp, { type: 'OFF' });
         if ((tSt.op || 0) === idx) {
-          const firstOn = nextPatch.ops.slice(0, 4).findIndex(o => o && o.type === 'BUILT');
+          const firstOn = ops.slice(0, 4).findIndex((o, k) => o && k !== idx && o.type === 'BUILT');
           tSt.op = firstOn >= 0 ? firstOn : 0;
           tSt.env = tSt.op;
         }
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURON INST ' + (idx + 1) + ' OFF' });
+        command('op.put', { k: idx, op: { type: 'OFF' } }, { ...soundAt(act.track), label: 'NEURON INST ' + (idx + 1) + ' OFF' });
       } else {
         const instObj = await SPL.neural9Instrument(idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128);
         if (!instObj) return;
-        nextPatch.algo = 11;
-        nextPatch.ops[idx] = Object.assign({}, curOp, {
-          type: 'BUILT', inst: instObj, level: curOp && curOp.level ? curOp.level : 70, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
-          pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 }, pos: 0, posY: 64, posZ: 64, damp: 50, snap: 0, cons: 58, breath: 45,
-        });
         tSt.op = idx;
         tSt.env = idx;
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURON INST ' + (idx + 1) + ' ON' });
+        command('op.put', { k: idx, op: {
+          type: 'BUILT', inst: instObj, level: curOp && curOp.level ? curOp.level : 70, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
+          pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 }, pos: 0, posY: 64, posZ: 64, damp: 50, snap: 0, cons: 58, breath: 45,
+        }, set: { algo: 11 } }, { ...soundAt(act.track), label: 'NEURON INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 420);
       }
       return;
@@ -10090,17 +9115,10 @@ async function dispatchAction(act, ev, el) {
       }
       const instObj = await SPL.neural9Instrument(coreA, coreB, progA, progB);
       if (!instObj) return;
-      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
-      if (!isDrums && opIdx === 0) {
-        nextPatch.name = ((pickedName || (rec && rec.name) || instObj.instrument || 'NEURON') + '').slice(0, 24);
-      } else if (isDrums && !nextPatch.name) {
-        nextPatch.name = (rec && rec.name ? rec.name.slice(0, 10) : null) || ('PAD ' + (padIdx + 1));
-      }
-      if (isDrums) nextPatch.note = 60;
-      nextPatch.algo = 11;
-      nextPatch.filter = 0;
-      if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{}, {}, {}, {}];
-      while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+      const set = { algo: 11, filter: 0 };
+      if (!isDrums && opIdx === 0) set.name = ((pickedName || (rec && rec.name) || instObj.instrument || 'NEURON') + '').slice(0, 24);
+      else if (isDrums && !(curPatch && curPatch.name)) set.name = (rec && rec.name ? rec.name.slice(0, 10) : null) || ('PAD ' + (padIdx + 1));
+      if (isDrums) set.note = 60;
       const curEnv = (curOp0 && curOp0.env) ? clone(curOp0.env) : { a: 4, d: 500, s: 86, r: 320 };
       let nextEnv = curEnv;
       if (rec) {
@@ -10111,7 +9129,7 @@ async function dispatchAction(act, ev, el) {
           nextEnv = Object.assign({}, curEnv, { s: 86, r: Math.max(curEnv.r || 250, 320) });
         }
       }
-      nextPatch.ops[opIdx] = Object.assign({}, nextPatch.ops[opIdx], {
+      const nextOp = {
         type: 'BUILT',
         inst: instObj,
         level: (curOp0 && curOp0.level != null && curOp0.level > 0) ? curOp0.level : 100,
@@ -10145,17 +9163,11 @@ async function dispatchAction(act, ev, el) {
         vowel: (curOp0 && curOp0.vowel != null) ? curOp0.vowel : 0,
         vibRate: (curOp0 && curOp0.vibRate != null) ? curOp0.vibRate : 5.5,
         engine: (curOp0 && curOp0.engine != null) ? curOp0.engine : 3,
-      });
+      };
       // (one that was no NEURON sound becomes this voice alone)
-      if (isDrums || act.do === 'snd_load_universal_ml' || !SK.layered(curPatch)) {
-        for (let oi = 0; oi < 4; ++oi) {
-          if (oi !== opIdx && (!nextPatch.ops[oi] || nextPatch.ops[oi].type !== 'BUILT')) {
-            nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
-          }
-        }
-      }
-      const patchPath = isDrums ? ['tracks', act.track, 'kit', padIdx] : ['tracks', act.track, 'patch'];
-      Doc.dispatch([O.set(patchPath, nextPatch)], { label: 'NEURON ' + (nextPatch.name || '') });
+      const alone = isDrums || act.do === 'snd_load_universal_ml' || !SK.layered(curPatch);
+      const off = alone ? [0, 1, 2, 3].filter(k => k !== opIdx && !((((curPatch && curPatch.ops) || [])[k] || {}).type === 'BUILT')) : [];
+      command('op.put', { k: opIdx, op: nextOp, off, set }, { ...soundAt(act.track, padIdx), label: 'NEURON ' + (set.name || (curPatch && curPatch.name) || '') });
       previewNote(act.track, isDrums ? padIdx : 60, 480);
       return;
     }
@@ -10163,7 +9175,7 @@ async function dispatchAction(act, ev, el) {
       const trV = s.tracks && s.tracks[act.track];
       if (!trV) return;
       const nxt = trV.vecOn ? 0 : 1;
-      Doc.dispatch([O.set(['tracks', act.track, 'vecOn'], nxt)], { label: nxt ? 'VECTOR XY ON' : 'VECTOR XY OFF' });
+      command('vector.on', {}, { ...soundAt(act.track), label: nxt ? 'VECTOR XY ON' : 'VECTOR XY OFF' });
       scheduleRender();
       return;
     }
@@ -10181,7 +9193,7 @@ async function dispatchAction(act, ev, el) {
       const trPm = s.tracks && s.tracks[act.track];
       if (!trPm || trPm.mode === 3 || (trPm.mode === 4 && Array.isArray(trPm.clips) && trPm.clips.length > 0)) return;
       const nxtMode = trPm.mode === 1 ? 0 : 1;
-      Doc.dispatch([O.set(['tracks', act.track, 'mode'], nxtMode)], { label: nxtMode === 1 ? 'MONO VOICE MODE' : 'POLY VOICE MODE' });
+      command('track.mode', { v: nxtMode }, { at: { track: act.track }, label: nxtMode === 1 ? 'MONO VOICE MODE' : 'POLY VOICE MODE' });
       scheduleRender();
       return;
     }
@@ -10191,41 +9203,20 @@ async function dispatchAction(act, ev, el) {
       const envIdx = clamp(Math.round(Number(act.env) || 0), 0, 4);
       const patchE = activePatchFor(trE, padE);
       if (!patchE) return;
-      const pathE = envIdx === 4 ? ['menv'] : ['ops', envIdx, 'env'];
-      const curE = envIdx === 4 ? (patchE.menv || {}) : ((patchE.ops && patchE.ops[envIdx] && patchE.ops[envIdx].env) || {});
-      const nxtE = Object.assign({ a: 4, d: 300, s: envIdx === 4 ? 0 : 80, r: 250 }, clone(curE));
-      if (act.mode === 'mseg') {
-        if (!Array.isArray(nxtE.pts) || nxtE.pts.length < 2) {
-          nxtE.pts = clone(MSEG_PRESETS.swell.pts);
-          nxtE.sus = MSEG_PRESETS.swell.sus;
-          nxtE.ls = MSEG_PRESETS.swell.ls;
-          nxtE.le = MSEG_PRESETS.swell.le;
-          nxtE.loop = MSEG_PRESETS.swell.loop;
-        }
-      } else {
-        delete nxtE.pts;
-        delete nxtE.sus;
-        delete nxtE.ls;
-        delete nxtE.le;
-        delete nxtE.loop;
-      }
-      setPatchField(act.track, padE, pathE, nxtE, act.mode === 'mseg' ? 'MSEG MODE' : 'ADSR MODE');
+      const curE = envIdx === 4 ? patchE.menv : patchE.ops && patchE.ops[envIdx] && patchE.ops[envIdx].env, mseg = act.mode === 'mseg';
+      if (!mseg || !(curE && Array.isArray(curE.pts) && curE.pts.length > 1)) command('env.shape', { where: envIdx === 4 ? 'menv' : 'op', k: envIdx === 4 ? 0 : envIdx, shape: mseg ? 'swell' : undefined }, { ...soundAt(act.track, padE), label: mseg ? 'MSEG MODE' : 'ADSR MODE' });
       scheduleRender();
       return;
     }
     case 'snd_mseg_preset': {
       const key = act.kind || (el && el.value);
-      if (!key || !MSEG_PRESETS[key]) return;
+      if (!key || !app.MSEG_SHAPES[key]) return;
       const trE = s.tracks && s.tracks[act.track];
       const padE = trE && trE.mode === 3 ? clamp(act.pad || 0, 0, lastPad(trE)) : 0;
       const envIdx = clamp(Math.round(Number(act.env) || 0), 0, 4);
       const patchE = activePatchFor(trE, padE);
       if (!patchE) return;
-      const pathE = envIdx === 4 ? ['menv'] : ['ops', envIdx, 'env'];
-      const curE = envIdx === 4 ? (patchE.menv || {}) : ((patchE.ops && patchE.ops[envIdx] && patchE.ops[envIdx].env) || {});
-      const pr = MSEG_PRESETS[key];
-      const nxtE = Object.assign(clone(curE), { pts: clone(pr.pts), sus: pr.sus, ls: pr.ls, le: pr.le, loop: pr.loop, r: pr.r != null ? pr.r : (curE.r || 400) });
-      setPatchField(act.track, padE, pathE, nxtE, 'MSEG ' + key.toUpperCase());
+      command('env.shape', { where: envIdx === 4 ? 'menv' : 'op', k: envIdx === 4 ? 0 : envIdx, shape: key }, { ...soundAt(act.track, padE), label: 'MSEG ' + key.toUpperCase() });
       scheduleRender();
       return;
     }
@@ -10238,7 +9229,7 @@ async function dispatchAction(act, ev, el) {
       const pathE = envIdx === 4 ? ['menv'] : ['ops', envIdx, 'env'];
       const curE = envIdx === 4 ? (patchE.menv || {}) : ((patchE.ops && patchE.ops[envIdx] && patchE.ops[envIdx].env) || {});
       const nxtE = clone(curE);
-      const pts = Array.isArray(nxtE.pts) ? nxtE.pts : clone(MSEG_PRESETS.swell.pts);
+      const pts = Array.isArray(nxtE.pts) ? nxtE.pts : clone(app.MSEG_SHAPES.swell.pts);
       if (pts.length >= 16) { showS88Toast('MSEG max 16 points'); return; }
       const insAt = Math.max(1, pts.length - 1);
       const prevLv = pts[insAt - 1] ? pts[insAt - 1][1] : 50;
@@ -10260,7 +9251,7 @@ async function dispatchAction(act, ev, el) {
         prevTrackWidth[act.track] = curW;
         nxtW = 0;
       }
-      Doc.dispatch([O.set(['tracks', act.track, 'width'], nxtW)], { label: nxtW === 0 ? 'MONO' : ('STEREO ' + nxtW + '%') });
+      command('track.width', { t: act.track, value: nxtW }, { label: nxtW === 0 ? 'MONO' : ('STEREO ' + nxtW + '%') });
       scheduleRender();
       return;
     }
@@ -10274,7 +9265,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'snd_n9_mat_clear': {
       closeN9MatrixPopup();
-      Doc.dispatch([O.set(['tracks', act.track, 'patch', 'n9Mat'], [])], { label: 'CLEAR NEURON MATRIX' });
+      command('neuron.clear', {}, soundAt(act.track));
       return;
     }
     case 'snd_n9_cube_random': {
@@ -10291,14 +9282,9 @@ async function dispatchAction(act, ev, el) {
       }
       const pool = multi.length ? multi : rom.map((_, i) => i);
       const nextIdx = pool[Math.floor(Math.random() * pool.length)];
-      const basePath = trCr.mode === 3 ? ['tracks', act.track, 'kit', padCr] : ['tracks', act.track, 'patch'];
-      const pOp = clone(patchCr.ops[opCr]);
-      const dd = pOp.inst && Array.isArray(pOp.inst.parts) ? pOp.inst.parts.find(pt => pt && pt.kind === 'ddsp') : null;
+      const inst = clone(patchCr.ops[opCr].inst), dd = inst && Array.isArray(inst.parts) ? inst.parts.find(pt => pt && pt.kind === 'ddsp') : null, to = (lo, n) => Math.round(lo + Math.random() * n);
       if (dd) dd.set = Object.assign({}, dd.set || {}, { cubeIdx: nextIdx });
-      pOp.posY = Math.round(16 + Math.random() * 96);
-      pOp.posZ = Math.round(16 + Math.random() * 96);
-      pOp.damp = Math.round(12 + Math.random() * 76);
-      Doc.dispatch([O.set([...basePath, 'ops', opCr], pOp)], { label: 'RANDOM WAVECUBE' });
+      command('op.put', { k: opCr, op: { ...(inst ? { inst } : {}), posY: to(16, 96), posZ: to(16, 96), damp: to(12, 76) } }, { ...soundAt(act.track, padCr), label: 'RANDOM WAVECUBE' });
       const cname = (rom[nextIdx] && rom[nextIdx].name) || ('CUBE ' + nextIdx);
       showS88Toast('Wavecube: ' + cname);
       previewNote(act.track, 60, 480);
@@ -10316,19 +9302,9 @@ async function dispatchAction(act, ev, el) {
       const curR = Array.isArray(patchCa.mod) ? patchCa.mod.find(r => r && r.dst === dst) : null;
       const curAmt = curR ? Math.round(Number(curR.amt) || 0) : 0;
       const nextAmt = curAmt === 0 ? 65 : (curAmt > 0 ? -65 : 0);
-      const basePath = trCa.mode === 3 ? ['tracks', act.track, 'kit', padCa] : ['tracks', act.track, 'patch'];
-      Doc.seal();
-      const stepsBefore = Doc.history.length;
-      if (nextAmt !== 0) {
-        const nextLfo = Array.isArray(patchCa.lfo) ? clone(patchCa.lfo) : [];
-        const defRates = [22, 15, 9];
-        if (!nextLfo[lfoIdx]) {
-          nextLfo[lfoIdx] = { shape: lfoIdx === 1 ? 1 : 0, rate: defRates[lfoIdx], div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 };
-          Doc.dispatch([O.set([...basePath, 'lfo'], nextLfo.slice(0, 4))], { label: 'SEED LFO' });
-        }
-      }
-      setPatchModRoute(act.track, padCa, lfoIdx, dst, nextAmt, false);
-      Doc.collapse(stepsBefore, 'CUBE ' + axis + ' LFO');
+      // (an LFO that is not there yet starts at a slow rate of its own for each side)
+      const seed = nextAmt !== 0 && !(patchCa.lfo && patchCa.lfo[lfoIdx]) ? { shape: lfoIdx === 1 ? 1 : 0, rate: [22, 15, 9][lfoIdx], delay: 0, retrig: 0, uni: 0, depth: 100 } : null;
+      setPatchModRoute(act.track, padCa, lfoIdx, dst, nextAmt, false, null, { label: 'CUBE ' + axis + ' LFO', lfo: seed });
       Doc.seal();
       showS88Toast(nextAmt === 0 ? ('CUBE ' + axis + ' LFO OFF') : ('L' + (lfoIdx + 1) + ' → CUBE ' + axis + ' (' + (nextAmt > 0 ? '+' : '') + nextAmt + '%)'));
       return;
@@ -10339,43 +9315,9 @@ async function dispatchAction(act, ev, el) {
       const patchSw = activePatchFor(trSw, padSw);
       if (!patchSw) return;
       const opSw = clamp(Math.round(act.op || 0), 0, 3);
-      const [dX, dY, dZ] = ['X', 'Y', 'Z'].map(ax => wavecubeModDst(patchSw.ops && patchSw.ops[opSw], opSw, ax));
-      const curMod = Array.isArray(patchSw.mod) ? clone(patchSw.mod) : [];
-      const hasSweep = curMod.some(r => r && r.amt !== 0 && (r.dst === dX || r.dst === dY || r.dst === dZ));
-      const basePath = trSw.mode === 3 ? ['tracks', act.track, 'kit', padSw] : ['tracks', act.track, 'patch'];
-      if (hasSweep) {
-        const nextMod = curMod.filter(r => !(r && (r.dst === dX || r.dst === dY || r.dst === dZ)));
-        Doc.dispatch([O.set([...basePath, 'mod'], nextMod)], { label: 'WAVE SWEEP OFF' });
-        showS88Toast('Wave sweep OFF');
-        return;
-      }
-      const nextMod = curMod.filter(r => !(r && (r.dst === dX || r.dst === dY || r.dst === dZ)));
-      const nextLfo = Array.isArray(patchSw.lfo) ? clone(patchSw.lfo) : [];
-      const seedLfo = (idx, shape, rate) => {
-        const existing = nextLfo[idx];
-        if (!existing) {
-          nextLfo[idx] = { shape, rate, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 };
-        } else if (existing.rate == null || existing.rate === 50) {
-          nextLfo[idx] = Object.assign({}, existing, { shape, rate, depth: existing.depth != null ? existing.depth : 100 });
-        }
-      };
-      const isCubeCore = Number(act.core) === 11;
-      seedLfo(0, 0, 22);
-      seedLfo(1, 1, 15);
-      if (isCubeCore) {
-        seedLfo(2, 0, 9);
-        nextMod.push({ src: 2, dst: dX, amt: 68, via: 0 });
-        nextMod.push({ src: 3, dst: dY, amt: 58, via: 0 });
-        nextMod.push({ src: 12, dst: dZ, amt: 52, via: 0 });
-      } else {
-        nextMod.push({ src: 2, dst: dX, amt: 72, via: 0 });
-        nextMod.push({ src: 3, dst: dY, amt: 42, via: 0 });
-      }
-      Doc.dispatch([
-        O.set([...basePath, 'lfo'], nextLfo.slice(0, 4)),
-        O.set([...basePath, 'mod'], nextMod.slice(0, 32)),
-      ], { label: isCubeCore ? '3D WAVECUBE SWEEP ON' : 'WAVETABLE SWEEP ON' });
-      showS88Toast(isCubeCore ? '3D Wavecube Sweep ON (L1→X, L2→Y, L3→Z)' : 'Wavetable Sweep ON (L1→POS, L2→RES)');
+      const isCubeCore = Number(act.core) === 11, sweeping = ['X', 'Y', 'Z'].some(ax => (patchSw.mod || []).some(r => r && r.amt && r.dst === wavecubeModDst(patchSw.ops && patchSw.ops[opSw], opSw, ax)));
+      command('mod.sweep', { k: opSw }, { ...soundAt(act.track, padSw), label: sweeping ? 'WAVE SWEEP OFF' : isCubeCore ? '3D WAVECUBE SWEEP ON' : 'WAVETABLE SWEEP ON' });
+      showS88Toast(sweeping ? 'Wave sweep OFF' : isCubeCore ? '3D Wavecube Sweep ON (L1→X, L2→Y, L3→Z)' : 'Wavetable Sweep ON (L1→POS, L2→RES)');
       return;
     }
     case 'snd_n9_vec_mod': {
@@ -10389,9 +9331,6 @@ async function dispatchAction(act, ev, el) {
       const ci = cycle.findIndex(v => Math.abs(v - curAmt) <= 10);
       const nxtAmt = cycle[(ci + 1) % cycle.length];
       setPatchModRoute(act.track, 0, lfoIdx, dst, nxtAmt, false);
-      if (nxtAmt !== 0 && !trVm.vecOn) {
-        Doc.dispatch([O.set(['tracks', act.track, 'vecOn'], 1)], { label: 'VECTOR XY ON' });
-      }
       return;
     }
     case 'snd_n9_set_voice_core': {
@@ -10432,10 +9371,6 @@ async function dispatchAction(act, ev, el) {
           pcmRev: curSet.pcmRev != null ? Number(curSet.pcmRev) : 0,
         });
       }
-      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
-      if (nextPatch.algo == null) nextPatch.algo = 11;
-      if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-      while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
       const curEnv = (curOp && curOp.env) ? clone(curOp.env) : { a: 4, d: 500, s: 86, r: 320 };
       const nextEnv = (!isPcm && [1, 2, 3, 4, 7, 8].includes(coreA) && (curEnv.s == null || curEnv.s < 45))
         ? Object.assign({}, curEnv, { s: 86, r: Math.max(curEnv.r || 250, 320) })
@@ -10457,13 +9392,12 @@ async function dispatchAction(act, ev, el) {
           opUpdate.growl = v0.growl != null ? v0.growl : 0;
         }
       }
-      nextPatch.ops[opC] = Object.assign({}, nextPatch.ops[opC], opUpdate);
+      const set = curPatch && curPatch.algo != null ? {} : { algo: 11 };
       if (!isDrC && opC === 0) {
         const coreTag = coreA === 11 ? M.TABLE_ROM[ddNew?.set?.cubeIdx]?.name : isPcm ? 'PCM Sample' : (v0 ? v0.name : (nextProg >= 128 ? SPL.meta.physPresets.find(m => m.prog === nextProg)?.name : ((SPL.meta.gmNames || [])[nextProg] || 'NEURON')));
-        if (coreTag) nextPatch.name = String(coreTag).slice(0, 24);
+        if (coreTag) set.name = String(coreTag).slice(0, 24);
       }
-      const patchPath = isDrC ? ['tracks', act.track, 'kit', padC] : ['tracks', act.track, 'patch'];
-      Doc.dispatch([O.set(patchPath, nextPatch)], { label: 'VOICE CORE ' + (isPcm ? 'PCM' : coreA) });
+      command('op.put', { k: opC, op: opUpdate, set }, { ...soundAt(act.track, padC), label: 'VOICE CORE ' + (isPcm ? 'PCM' : coreA) });
       previewNote(act.track, isDrC ? padC : 60, 460);
       return;
     }
@@ -10485,12 +9419,8 @@ async function dispatchAction(act, ev, el) {
       const nextProg = isDrR ? (curSet.program != null ? Math.round(curSet.program) : 148) : (v0 ? v0.prog : (coreA === 0 ? 128 : 81));
       const instObj = await SPL.neural9Instrument(coreA, coreA, nextProg, nextProg);
       if (!instObj) return;
-      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURON', algo: 11, filter: 0, ops: [] }));
-      if (nextPatch.algo == null) nextPatch.algo = 11;
-      if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-      while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
       const defEnv = isDrR ? { a: 1, d: 280, s: 0, r: 120 } : neural9DefaultEnv(coreA, coreA, nextProg, '', 50);
-      nextPatch.ops[opR] = Object.assign({}, nextPatch.ops[opR], {
+      const clean = {
         type: 'BUILT', inst: instObj,
         level: 100, pan: 0, coarse: 0, fine: 0, fixed: 0, hz: 440,
         ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50,
@@ -10501,12 +9431,10 @@ async function dispatchAction(act, ev, el) {
         pw: 50, fb: 50,
         env: defEnv,
         ...(coreA === 7 ? { voiceType: 2, style: 0, choir: 4, harmony: 2, effort: 58, diction: 72, singRing: 38, growl: 0, legato: 50, vowel: 0, vibRate: 5.5 } : {}),
-      });
-      if (!isDrR && opR === 0) {
-        const lblR = v0 ? v0.name : (coreA === 0 ? 'Model Grand Piano' : 'Init Voice');
-        nextPatch.name = String(lblR).slice(0, 24);
-      }
-      Doc.dispatch([O.set(isDrR ? ['tracks', act.track, 'kit', padR] : ['tracks', act.track, 'patch'], nextPatch)], { label: 'RESET VOICE ' + (opR + 1) });
+      };
+      const set = curPatch && curPatch.algo != null ? {} : { algo: 11 };
+      if (!isDrR && opR === 0) set.name = String(v0 ? v0.name : (coreA === 0 ? 'Model Grand Piano' : 'Init Voice')).slice(0, 24);
+      command('op.put', { k: opR, op: clean, set }, { ...soundAt(act.track, padR), label: 'RESET VOICE ' + (opR + 1) });
       previewNote(act.track, isDrR ? padR : 60, 460);
       showS88Toast('Reset Voice ' + (opR + 1) + ' to clean defaults');
       return;
@@ -10521,17 +9449,7 @@ async function dispatchAction(act, ev, el) {
       const tStSp = getTrackSoundState(act.track);
       tStSp.op = 0;
       tStSp.env = 0;
-      const pv0 = Array.isArray(preset.voices) && preset.voices[0];
-      const isVoxN9 = !!(pv0 && Number(pv0.core) === 7);
-      const dispOps = [
-        O.set(['tracks', act.track, 'patch'], nextPatch),
-        O.set(['tracks', act.track, 'name'], String(nextPatch.name).slice(0, 24)),
-        ...['vecOn', 'vecX', 'vecY', 'vecOrbit'].map((k, i) => O.set(['tracks', act.track, k], vec[i])),
-      ];
-      // MODE_AUDIO (4) silences all notes in Engine.cpp; keep voice tracks in MODE_POLY (0)
-      if (isVoxN9 && trSp.mode === 4) dispOps.push(O.set(['tracks', act.track, 'mode'], 0));
-      else if (!isVoxN9 && trSp.mode === 4 && !(Array.isArray(trSp.clips) && trSp.clips.length)) dispOps.push(O.set(['tracks', act.track, 'mode'], 0));
-      Doc.dispatch(dispOps, { label: 'PRESET ' + nextPatch.name });
+      command('sound.put', { sound: { patch: nextPatch, vec }, name: trackNameOf(nextPatch) }, { ...soundAt(act.track), label: 'PRESET ' + nextPatch.name });
       previewNote(act.track, 60, 620);
       scheduleRender();
       return;
@@ -10541,7 +9459,7 @@ async function dispatchAction(act, ev, el) {
       if (!trV) return;
       const rawV = act.value != null ? act.value : (el ? el.value : 0);
       const v = clamp(Math.round(Number(rawV) || 0), 0, 3);
-      Doc.dispatch([O.set(['tracks', act.track, 'vecOrbit'], v)], { label: 'VECTOR ORBIT' });
+      command('vector.orbit', { value: v }, { ...soundAt(act.track), label: 'VECTOR ORBIT' });
       scheduleRender();
       return;
     }
@@ -10620,7 +9538,7 @@ async function dispatchAction(act, ev, el) {
       await ensureBandReady();
       if (!act.mine && window.S88GenrePage) {
         ui.hub_open = ui.perf_open = false;
-        location.hash = '#/open/genre/' + (window.S88GenreBook.idOf(act.base || '') || 'house');
+        command('go.to', { address: '#/open/genre/' + (window.S88GenreBook.idOf(act.base || '') || 'house') });
         return;
       }
       const base = act.base && M.band ? M.band.genre(act.base) : null;
@@ -10672,30 +9590,15 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'hub_toggle_archive': {
-      const next = !(s.machine && s.machine.archive === true);
-      Doc.dispatch([O.set(['machine', 'archive'], next)], { label: next ? 'ENABLE ARCHIVE SAMPLES' : 'DISABLE ARCHIVE SAMPLES' });
+      command('machine.archive', {}, { label: s.machine && s.machine.archive ? 'DISABLE ARCHIVE SAMPLES' : 'ENABLE ARCHIVE SAMPLES' });
       scheduleRender();
       return;
     }
     case 'hub_apply_loss': {
       const id = String(act.id || 'tape');
-      const all = window.S88SysModules.AGING_CHAINS, chain = (all.find(x => x.id === id) || all[0]).units; // (the Library draws the same)
-      if (act.target === 'master') {
-        const curFx = Array.isArray(s.fx) ? s.fx.slice() : [];
-        curFx[0] = { type: id === 'room' ? 'ROOM' : 'TAPE ECHO', on: true, p: [42, 48, 56, 52] };
-        Doc.dispatch([O.set(['fx'], curFx)], { label: 'AGING: ' + id.toUpperCase() + ' (MASTER)' });
-      } else {
-        const ti = clamp(act.track != null ? Number(act.track) : (ui.active_track || 0), 0, Math.max(0, (s.tracks || []).length - 1));
-        if (!s.tracks[ti]) return;
-        const curIns = Array.isArray(s.tracks[ti].inserts) ? s.tracks[ti].inserts.slice() : [];
-        for (const fx of chain) {
-          const at = firstEmptyInsert(curIns);
-          if (at >= M.MAX_INSERTS) { showS88Toast('Every insert is taken. Remove one first'); break; }
-          curIns[at] = M.insert(fx);
-        }
-        Doc.dispatch([O.set(['tracks', ti, 'inserts'], curIns)], { label: 'AGING: ' + id.toUpperCase() });
-        ui.row_views[String(ti)] = 'sound';
-      }
+      const ti = clamp(act.track != null ? Number(act.track) : (ui.active_track || 0), 0, Math.max(0, (s.tracks || []).length - 1)), whole = act.target === 'master';
+      if (!commandOrSay('mix.aging', whole ? { id } : { id, t: ti }, { label: 'AGING: ' + id.toUpperCase() + (whole ? ' (MASTER)' : '') })) return;
+      if (!whole) ui.row_views[String(ti)] = 'sound';
       ui.hub_open = false;
       flushDraftSync();
       scheduleRender();
@@ -10759,7 +9662,7 @@ async function dispatchAction(act, ev, el) {
       const list = loadCustomGenres();
       const cg = act.name != null ? list.find(g => g.name === act.name) : list[act.idx];
       if (!cg) return;
-      Doc.dispatch([
+      editSong([
         O.set(['bpm'], cg.bpm || 124),
         O.set(['scale'], cg.scale || 'MINOR'),
       ], { label: 'GENRE: ' + cg.name });
@@ -10798,33 +9701,20 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'perf_loop_cmd': {
-      try {
-        const cmd = String(act.cmd || 'PLAY').toUpperCase();
-        if (M.start) M.start();
-        if (cmd === 'REC' && !unifiedLibRuntime.micOn) { // (the browser asks the first time)
-          unifiedLibRuntime.micOn = !!(await M.audioInput(true));
-          if (!unifiedLibRuntime.micOn) { showS88Toast('No microphone. Allow it in the browser, then record again'); return; }
-        }
-        await M.loop(act.idx || 0, cmd);
-      } catch (e) { console.warn('Looper cmd:', e); }
-      scheduleRender();
-      return;
+      const id = 'loop.' + String(act.cmd || 'PLAY').toLowerCase(), k = act.idx || 0;
+      if (M.start) M.start();
+      if (id === 'loop.rec' && !unifiedLibRuntime.micOn && !(unifiedLibRuntime.micOn = !!(await graph.exec('audio.input', { on: true })))) return; // (the browser asks the first time)
+      if (graph.get(id)) await graph.exec(id, { k }); scheduleRender(); return;
     }
     case 'perf_loop_param': {
-      try {
-        const val = act.val != null ? Number(act.val) : (el ? Number(el.value) : 0);
-        const k = act.idx || 0, key = act.field === 'level' ? 'level' : 'fade';
-        if (M.looper.loops[k]) M.looper.loops[k][key] = Math.round(val || 0);
-        M.loopSet(k, key, Math.round(val || 0));
-      } catch (e) {}
+      const value = Math.round(Number(act.val != null ? act.val : el ? el.value : 0) || 0);
+      command(act.field === 'level' ? 'loop.level' : 'loop.fade', { k: act.idx || 0, value });
       if (!act.quiet) scheduleRender();
       return;
     }
     case 'perf_toggle_mic': {
       const want = !unifiedLibRuntime.micOn;
-      if (want && M.start) M.start();
-      unifiedLibRuntime.micOn = !!(await M.audioInput(want)) && want;
-      if (want && !unifiedLibRuntime.micOn) showS88Toast('No microphone. Allow it in the browser, then try again');
+      unifiedLibRuntime.micOn = !!(await graph.exec('audio.input', { on: want }));
       scheduleRender();
       return;
     }
@@ -10883,64 +9773,20 @@ async function dispatchAction(act, ev, el) {
       if (!act.quiet) scheduleRender();
       return;
     }
-    case 'perf_zone_add': {
-      const z = Array.isArray(s.zones) ? s.zones.slice() : [];
-      z.push({ t: clamp(ui.active_track || 0, 0, Math.max(0, s.tracks.length - 1)), ch: 0, lo: 0, hi: 127 });
-      Doc.dispatch([O.set(['zones'], z)], { label: 'ADD KEY ZONE' });
-      scheduleRender();
-      return;
-    }
-    case 'perf_zone_del': {
-      const z = Array.isArray(s.zones) ? s.zones.slice() : [];
-      z.splice(act.idx, 1);
-      Doc.dispatch([O.set(['zones'], z.length ? z : undefined)], { label: 'REMOVE KEY ZONE' });
-      scheduleRender();
-      return;
-    }
-    case 'perf_zone_set': {
-      const z = Array.isArray(s.zones) ? s.zones.map(x => Object.assign({}, x)) : [];
-      if (!z[act.idx]) return;
-      const rawV = act.value != null ? act.value : (el ? el.value : 0);
-      z[act.idx][act.field] = Math.round(Number(rawV) || 0);
-      Doc.dispatch([O.set(['zones'], z)], { label: 'EDIT KEY ZONE' });
-      scheduleRender();
-      return;
-    }
+    case 'perf_zone_add': commandOrSay('zone.add', {}, { label: 'ADD KEY ZONE' }); scheduleRender(); return;
+    case 'perf_zone_del': command('zone.remove', { z: act.idx }, { label: 'REMOVE KEY ZONE' }); scheduleRender(); return;
+    case 'perf_zone_set':
     case 'perf_zone_num': {
-      const z = Array.isArray(s.zones) ? s.zones.map(x => Object.assign({}, x)) : [];
-      if (!z[act.idx]) return;
-      const rawV = act.val != null ? act.val : (el ? el.value : 0);
-      z[act.idx][act.field] = clamp(Math.round(Number(rawV) || 0), 0, 127);
-      const ops = [O.set(['zones'], z)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'EDIT KEY ZONE', merge: 'zone:' + act.idx + ':' + act.field });
-      else Doc.dispatch(ops, { label: 'EDIT KEY ZONE', merge: 'zone:' + act.idx + ':' + act.field });
+      const raw = act.value != null ? act.value : act.val != null ? act.val : (el ? el.value : 0), drag = act.do === 'perf_zone_num';
+      command('zone.' + (act.field === 't' ? 'track' : act.field), { z: act.idx, value: Math.round(Number(raw) || 0) }, { label: 'EDIT KEY ZONE', merge: drag ? 'zone:' + act.idx + ':' + act.field : undefined, quiet: act.quiet });
+      if (!drag) scheduleRender();
       return;
     }
-    case 'pb_set_track_out': {
-      const ti = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      const out = clamp(Number(act.out) || 0, 0, 4);
-      Doc.dispatch([O.set(['tracks', ti, 'out'], out)], { label: 'ROUTE TRACK' });
-      scheduleRender();
-      return;
-    }
-    case 'pb_swap_fx': {
-      const cur = (Array.isArray(s.fxOrder) && s.fxOrder.length === 3) ? s.fxOrder.slice() : [0, 1, 2];
-      const a = clamp(Number(act.a) || 0, 0, 2);
-      const b = clamp(Number(act.b) || 0, 0, 2);
-      const tmp = cur[a]; cur[a] = cur[b]; cur[b] = tmp;
-      Doc.dispatch([O.set(['fxOrder'], cur)], { label: 'FX CHAIN ORDER' });
-      scheduleRender();
-      return;
-    }
+    case 'pb_set_track_out': command('track.out', { t: act.track | 0, value: clamp(Number(act.out) || 0, 0, M.MAX_GROUPS) }, { label: 'ROUTE TRACK' }); scheduleRender(); return;
+    case 'pb_swap_fx': command('fx.order', { from: act.a | 0, to: act.b | 0 }, { label: 'FX CHAIN ORDER' }); scheduleRender(); return;
     case 'pb_set_ins_key': {
-      const ti = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      const tr = s.tracks[ti];
-      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
-      const next = clone(tr.inserts);
-      const k = Number(act.key);
-      if (k >= 0) next[act.slot].key = k;
-      else delete next[act.slot].key;
-      Doc.dispatch([O.set(['tracks', ti, 'inserts'], next)], { label: 'SIDECHAIN KEY' });
+      const where = { t: act.track | 0, slot: act.slot | 0 }, k = Number(act.key);
+      command('insert.key', { ...where, value: Math.max(0, app.keyChoices(s, where).findIndex(q => q.key === k && q.keyPad < 0)) }, { label: 'SIDECHAIN KEY' });
       scheduleRender();
       return;
     }
@@ -10972,7 +9818,7 @@ async function dispatchAction(act, ev, el) {
     case 'set_song_tuning': {
       const nm = String(act.name || (el && el.value) || 'EQUAL').toUpperCase();
       const hit = BUILT_IN_TUNINGS.find(t => t.name === nm);
-      Doc.dispatch([O.set(['tuning'], hit && hit.t ? clone(hit.t) : null)], { label: 'TUNING: ' + nm });
+      command('tuning.set', { t: hit && hit.t ? clone(hit.t) : undefined, where: 'song' }, { label: 'TUNING: ' + nm });
       ui.tuning_scl_draft = tuningToSclText(hit && hit.t ? hit.t : null);
       ui.tuning_err = '';
       ui.tuning_msg = 'Song tuning set to ' + nm;
@@ -10984,11 +9830,11 @@ async function dispatchAction(act, ev, el) {
       const ti = act.track != null ? clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1)) : (ui.active_track || 0);
       const nm = String(act.name || 'INHERIT').toUpperCase();
       if (nm === 'INHERIT') {
-        Doc.dispatch([O.set(['tracks', ti, 'tuning'], null)], { label: 'TRACK TUNING: SONG' });
+        command('tuning.set', { where: 'track' }, { label: 'TRACK TUNING: SONG', at: { track: ti } });
         ui.tuning_msg = (s.tracks[ti].name || 'Track') + ' inherits song tuning';
       } else {
         const hit = BUILT_IN_TUNINGS.find(t => t.name === nm);
-        Doc.dispatch([O.set(['tracks', ti, 'tuning'], hit && hit.t ? clone(hit.t) : null)], { label: 'TRACK TUNING: ' + nm });
+        command('tuning.set', { t: hit && hit.t ? clone(hit.t) : undefined, where: 'track' }, { label: 'TRACK TUNING: ' + nm, at: { track: ti } });
         ui.tuning_msg = (s.tracks[ti].name || 'Track') + ' tuning set to ' + nm;
       }
       ui.tuning_scl_draft = tuningToSclText(getActiveLabTuning(song()));
@@ -11014,17 +9860,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'tuning_export_scl': {
-      const t = getActiveLabTuning(s);
-      const txt = tuningToSclText(t);
-      const nm = ((t && t.name) ? t.name : 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
-      const blob = new Blob([txt], { type: 'text/plain' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = nm + '.scl';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-      ui.tuning_msg = 'Exported ' + nm + '.scl';
+      if (command('tuning.export', { where: ui.tuning_target === 'track' ? 'track' : 'song' }) !== false) ui.tuning_msg = 'Saved the scale as a Scala file';
       scheduleRender();
       return;
     }
@@ -11042,17 +9878,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'ne_export_svg': {
-      const text = wbRuntime.fileAbc && wbRuntime.fileAbc(), svg = text && window.S88Abc.svgFile(text, { width: 1000 });
-      if (!svg) return;
-      const blob = new Blob([svg], { type: 'image/svg+xml' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'stellate-score.svg';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      return;
-    }
+    case 'ne_export_svg': command('song.export', { score: true }); return;
     case 'toggle_quick_repl': {
       if (!ui.raw_drawer) {
         const wrap = document.querySelector('.arrange-wrap');
@@ -11107,7 +9933,7 @@ async function dispatchAction(act, ev, el) {
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
       const { idx: pidx } = getScoreActivePat(song(), ti);
       if (pidx >= 0) {
-        Doc.dispatch([
+        editSong([
           O.set(['tracks', ti, 'patterns', pidx, 'notes'], parsed.notes),
           O.set(['tracks', ti, 'patterns', pidx, 'len'], Math.max(16, parsed.len || 16)),
         ], { label: 'APPLY ABC' });
@@ -11766,215 +10592,70 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'track_into': {
-      const to = Number(act.to), ops = E.playInto(s, act.track, to);
+      const to = Number(act.to);
       ui.into_pick = null;
-      if (ops.length) Doc.dispatch(ops, { label: to < 0 ? 'PLAYS ITS OWN SOUND' : 'PLAYS INTO ' + s.tracks[to].name });
+      command('track.playsInto', { t: act.track, value: to + 1 }, { label: to < 0 ? 'PLAYS ITS OWN SOUND' : 'PLAYS INTO ' + s.tracks[to].name });
       if (M.flush) M.flush();
       scheduleRender();
       return;
     }
     case 'mix_track_out': {
-      const v = clamp(Math.round(Number(el.value) || 0), 0, 4);
-      const ops = [O.set(['tracks', act.track, 'out'], v)];
-      // Auto-create needed Submix Chips up to v so routing immediately works
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      if (v > curG.length && M.GROUP_DEFAULTS) {
-        while (curG.length < v && curG.length < 4) curG.push(M.GROUP_DEFAULTS(curG.length));
-        ops.push(O.set(['groups'], curG));
-      }
-      Doc.dispatch(ops, { label: v > 0 ? ('ROUTE TO SUB ' + v) : 'ROUTE TO MASTER' });
+      const v = clamp(Math.round(Number(el.value) || 0), 0, M.MAX_GROUPS);
+      command('track.out', { t: act.track, value: v }, { label: v > 0 ? ('ROUTE TO SUB ' + v) : 'ROUTE TO MASTER' });
       scheduleRender();
       return;
     }
-    case 'sub_add_studio_buses': {
-      const mkBus = (name, insType, insP, insMix, sndA) => ({
-        name,
-        level: 85,
-        pan: 0,
-        out: 0,
-        sends: [sndA, 0, 0],
-        sendPre: [0, 0, 0],
-        mute: 0,
-        solo: 0,
-        fbLoop: 0,
-        inserts: insType ? [{ type: insType, p: insP, steps: 0xFFFF, mix: insMix, mode: 0, on: 1 }] : [],
-      });
-      const buses = [
-        mkBus('DRUMS', 'COMPRESSOR', [52, 62, 42, 58], 38, 12),
-        mkBus('BASS',  'DRIVE',      [30, 54, 40, 62], 22, 4),
-        mkBus('MUSIC', 'ENSEMBLE',   [36, 48, 50, 50], 18, 22),
-      ];
-      const ops = [O.set(['groups'], buses)];
-      (s.tracks || []).forEach((tr, ti) => {
-        if (!tr) return;
-        const nm = String(tr.name || '').toUpperCase();
-        const dst = tr.mode === 3 ? 1 : (/BASS|SUB|UPRIGHT|303|ACID/.test(nm) && ti === 1 ? 2 : 3);
-        ops.push(O.set(['tracks', ti, 'out'], dst));
-      });
-      Doc.dispatch(ops, { label: 'ADD STUDIO BUSES' });
+    case 'sub_add_studio_buses':
+      command('group.studio', {}, { label: 'ADD STUDIO BUSES' });
       showS88Toast('Created DRUMS, BASS & MUSIC buses and routed tracks');
       scheduleRender();
       return;
-    }
-    case 'sub_add': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      if (curG.length >= 4) return;
-      const g = M.GROUP_DEFAULTS ? M.GROUP_DEFAULTS(curG.length) : { name: 'SUB ' + (curG.length + 1), level: 80, pan: 0, out: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] };
-      curG.push(g);
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'ADD ' + g.name });
+    case 'sub_add': commandOrSay('group.add', {}, { label: 'ADD SUB ' + ((s.groups || []).length + 1) }); scheduleRender(); return;
+    case 'sub_remove': command('group.remove', { g: act.idx | 0 }, { label: 'REMOVE SUB ' + ((act.idx | 0) + 1) }); scheduleRender(); return;
+    case 'sub_toggle': command('group.' + act.field, { g: act.idx | 0 }, { label: 'SUB ' + ((act.idx | 0) + 1) + ' ' + act.field.toUpperCase() }); scheduleRender(); return;
+    case 'sub_out':
+      commandOrSay('group.out', { g: act.idx | 0, value: Math.round(act.out != null ? Number(act.out) : (Number(el && el.value) || 0)) }, { label: 'SUB ' + ((act.idx | 0) + 1) + ' CASCADE' });
       scheduleRender();
       return;
-    }
-    case 'sub_remove': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (idx < 0 || idx >= curG.length) return;
-      curG.splice(idx, 1);
-      const ops = [O.set(['groups'], curG)];
-      (s.tracks || []).forEach((tr, ti) => {
-        if (tr.out === idx + 1) ops.push(O.set(['tracks', ti, 'out'], 0));
-        else if (tr.out > idx + 1) ops.push(O.set(['tracks', ti, 'out'], tr.out - 1));
-      });
-      Doc.dispatch(ops, { label: 'REMOVE SUB ' + (idx + 1) });
-      scheduleRender();
-      return;
-    }
-    case 'sub_toggle': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (!curG[idx]) return;
-      curG[idx][act.field] = curG[idx][act.field] ? 0 : 1;
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' ' + act.field.toUpperCase() });
-      scheduleRender();
-      return;
-    }
-    case 'sub_out': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (!curG[idx]) return;
-      const v = clamp(Math.round(act.out != null ? Number(act.out) : (Number(el && el.value) || 0)), 0, 4);
-      curG[idx].out = (v === 0 || v > idx + 1) ? v : 0;
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' CASCADE' });
-      scheduleRender();
-      return;
-    }
     case 'sub_field': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (!curG[idx]) return;
-      const v = Number(el.value);
-      curG[idx][act.field] = v;
-      syncMirroredSliders('m-sub-' + idx + '-' + act.field, v);
-      const ops = [O.set(['groups'], curG)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'SUB ' + (idx + 1) + ' ' + act.field.toUpperCase(), merge: 'sub:' + idx + ':' + act.field });
-      else Doc.dispatch(ops, { label: 'SUB ' + (idx + 1) + ' ' + act.field.toUpperCase(), merge: 'sub:' + idx + ':' + act.field });
+      const g = act.idx | 0, v = Number(el.value);
+      syncMirroredSliders('m-sub-' + g + '-' + act.field, v);
+      command('group.' + act.field, { g, value: v }, { label: 'SUB ' + (g + 1) + ' ' + act.field.toUpperCase(), merge: 'sub:' + g + ':' + act.field, quiet: act.quiet });
       return;
     }
     case 'sub_send': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (!curG[idx]) return;
-      if (!Array.isArray(curG[idx].sends)) curG[idx].sends = [0, 0, 0];
-      const sidx = act.sidx | 0;
-      const v = clamp(Number(el.value) || 0, 0, 100);
-      curG[idx].sends[sidx] = v;
-      syncMirroredSliders('m-subsnd-' + idx + '-' + sidx, v);
-      const ops = [O.set(['groups'], curG)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'SUB ' + (idx + 1) + ' SEND', merge: 'sub:' + idx + ':s' + act.sidx });
-      else Doc.dispatch(ops, { label: 'SUB ' + (idx + 1) + ' SEND', merge: 'sub:' + idx + ':s' + act.sidx });
+      const g = act.idx | 0, k = act.sidx | 0, v = clamp(Number(el.value) || 0, 0, 100);
+      syncMirroredSliders('m-subsnd-' + g + '-' + k, v);
+      command('group.send', { g, k, value: v }, { label: 'SUB ' + (g + 1) + ' SEND', merge: 'sub:' + g + ':s' + k, quiet: act.quiet });
       return;
     }
     case 'sub_ins_add': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (!curG[idx]) return;
-      if (!Array.isArray(curG[idx].inserts)) curG[idx].inserts = [];
-      if (curG[idx].inserts.length >= 3) {
-        showS88Toast('Max 3 insert FX per bus');
-        return;
-      }
-      const tp = String(act.type || (el && el.value) || 'COMPRESSOR');
-      if (tp === 'OFF') return;
-      const nextIns = M.insert ? M.insert({ type: tp }) : { type: tp, on: 1, mix: 100, mode: 0, steps: 0xFFFF, p: [50, 50, 50, 50] };
-      curG[idx].inserts.push(nextIns);
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'BUS ' + (idx + 1) + ' ADD ' + tp });
-      showS88Toast('Added ' + tp + ' to ' + (curG[idx].name || ('SUB ' + (idx + 1))));
+      const g = act.idx | 0, type = String(act.type || (el && el.value) || 'COMPRESSOR');
+      if (commandOrSay('insert.add', { g, type }, { label: 'BUS ' + (g + 1) + ' ADD ' + type })) showS88Toast('Added ' + type + ' to ' + (s.groups[g].name || ('SUB ' + (g + 1))));
       scheduleRender();
       return;
     }
-    case 'sub_ins_remove': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      const slot = clamp(Number(act.slot) || 0, 0, 2);
-      if (!curG[idx] || !Array.isArray(curG[idx].inserts) || slot >= curG[idx].inserts.length) return;
-      const oldType = (curG[idx].inserts[slot] && curG[idx].inserts[slot].type) || 'FX';
-      curG[idx].inserts.splice(slot, 1);
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'BUS ' + (idx + 1) + ' REMOVE ' + oldType });
-      scheduleRender();
-      return;
-    }
+    case 'sub_ins_remove':
     case 'sub_ins_type': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      const slot = clamp(Number(act.slot) || 0, 0, 2);
-      if (!curG[idx]) return;
-      if (!Array.isArray(curG[idx].inserts)) curG[idx].inserts = [];
-      const tp = String((el && el.value) || act.type || 'OFF');
-      if (tp === 'OFF') {
-        if (slot < curG[idx].inserts.length) curG[idx].inserts.splice(slot, 1);
-      } else {
-        const nextIns = M.insert ? M.insert({ type: tp }) : { type: tp, on: 1, mix: 100, mode: 0, steps: 0xFFFF, p: [50, 50, 50, 50] };
-        if (slot < curG[idx].inserts.length) curG[idx].inserts[slot] = nextIns;
-        else curG[idx].inserts.push(nextIns);
-      }
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' ' + tp });
+      const g = act.idx | 0, slot = act.slot | 0, type = act.do === 'sub_ins_remove' ? 'OFF' : String((el && el.value) || act.type || 'OFF');
+      const was = (((s.groups || [])[g] || {}).inserts || [])[slot];
+      if (type === 'OFF') command('insert.remove', { g, slot }, { label: 'BUS ' + (g + 1) + ' REMOVE ' + ((was && was.type) || 'FX') });
+      else commandOrSay('insert.type', { g, slot, value: type }, { label: 'SUB ' + (g + 1) + ' ' + type });
       scheduleRender();
       return;
     }
-    case 'sub_ins_mix': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      const slot = clamp(Number(act.slot) || 0, 0, 2);
-      if (!curG[idx] || !Array.isArray(curG[idx].inserts) || !curG[idx].inserts[slot]) return;
-      curG[idx].inserts[slot].mix = clamp(Math.round(Number(el.value) || 0), 0, 100);
-      const ops = [O.set(['groups'], curG)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'SUB ' + (idx + 1) + ' FX MIX', merge: 'sub:' + idx + ':s' + slot + ':mix' });
-      else Doc.dispatch(ops, { label: 'SUB ' + (idx + 1) + ' FX MIX', merge: 'sub:' + idx + ':s' + slot + ':mix' });
-      return;
-    }
+    case 'sub_ins_mix': command('insert.mix', { g: act.idx | 0, slot: act.slot | 0, value: Math.round(Number(el.value) || 0) }, { label: 'SUB ' + ((act.idx | 0) + 1) + ' FX MIX', merge: 'sub:' + (act.idx | 0) + ':s' + (act.slot | 0) + ':mix', quiet: act.quiet }); return;
     case 'sub_ins_toggle': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      const slot = clamp(Number(act.slot) || 0, 0, 2);
-      if (!curG[idx] || !Array.isArray(curG[idx].inserts) || !curG[idx].inserts[slot]) return;
-      const onNow = curG[idx].inserts[slot].on !== 0 && curG[idx].inserts[slot].on !== false;
-      curG[idx].inserts[slot].on = onNow ? 0 : 1;
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' FX ' + (onNow ? 'OFF' : 'ON') });
+      const g = act.idx | 0, slot = act.slot | 0, x = (((s.groups || [])[g] || {}).inserts || [])[slot];
+      if (x) command('insert.bypass', { g, slot }, { label: 'SUB ' + (g + 1) + ' FX ' + (x.on === 0 ? 'ON' : 'OFF') });
       scheduleRender();
       return;
     }
-    case 'sub_ins_param': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      const slot = clamp(Number(act.slot) || 0, 0, 2);
-      if (!curG[idx] || !Array.isArray(curG[idx].inserts) || !curG[idx].inserts[slot]) return;
-      const ins = curG[idx].inserts[slot];
-      if (!Array.isArray(ins.p)) ins.p = [50, 50, 50, 50];
-      ins.p[act.param | 0] = Math.round(Number(el.value) || 0);
-      const ops = [O.set(['groups'], curG)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'SUB FX PARAM', merge: 'sub:' + idx + ':s' + slot + ':p' + (act.param | 0) });
-      else Doc.dispatch(ops, { label: 'SUB FX PARAM', merge: 'sub:' + idx + ':s' + slot + ':p' + (act.param | 0) });
-      return;
-    }
+    case 'sub_ins_param': command('insert.param', { g: act.idx | 0, slot: act.slot | 0, k: act.param | 0, value: Math.round(Number(el.value) || 0) }, { label: 'SUB FX PARAM', merge: 'sub:' + (act.idx | 0) + ':s' + (act.slot | 0) + ':p' + (act.param | 0), quiet: act.quiet }); return;
     case 'sub_fb_loop': {
-      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-      const idx = act.idx | 0;
-      if (!curG[idx]) return;
-      const v = clamp(Math.round(Number(el.value) || 0), 0, 100);
-      curG[idx].fbLoop = v;
-      syncMirroredSliders('m-subfb-' + idx, v);
-      if (act.quiet) dispatchQuiet([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' FB LIM', merge: 'sub:' + idx + ':fb' });
-      else Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' FB LIM', merge: 'sub:' + idx + ':fb' });
+      const g = act.idx | 0, v = clamp(Math.round(Number(el.value) || 0), 0, 100);
+      syncMirroredSliders('m-subfb-' + g, v);
+      command('group.fbLoop', { g, value: v }, { label: 'SUB ' + (g + 1) + ' FB LIM', merge: 'sub:' + g + ':fb', quiet: act.quiet });
       return;
     }
     case 'snd_drum_pad_to_sample': {
@@ -11997,13 +10678,11 @@ async function dispatchAction(act, ev, el) {
         /BONGO/.test(u) ? 'BONGO' :
         /SHAKER/.test(u) ? 'SHAKER' : 'ROOM KICK';
       const oldOp = kp.ops && kp.ops[0] ? kp.ops[0] : {};
-      kp.ops = [{
+      command('op.put', { k: 0, fresh: true, off: [1, 2, 3], set: { algo: 11 }, op: {
         type: 'SAMPLE', sample: pick, level: oldOp.level != null ? clamp(Math.round(oldOp.level), 10, 100) : 100,
         pan: oldOp.pan || 0, coarse: 0, fine: 0, start: 0, end: 100, slice: -1, rev: 0,
-        ratio: 3, keytrack: 0, vel: 80, env: { a: 0, d: 350, s: 0, r: 80 }
-      }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }];
-      kp.algo = 11;
-      Doc.dispatch([O.set(['tracks', act.track, 'kit', pi], kp)], { label: 'PAD TO SAMPLE' });
+        ratio: 3, keytrack: 0, vel: 80, env: { a: 0, d: 350, s: 0, r: 80 },
+      } }, { ...soundAt(act.track, pi), label: 'PAD TO SAMPLE' });
       previewNote(act.track, pi, 320);
       showToast('Pad ' + (pi + 1) + ' → ' + pick);
       return;
@@ -12018,7 +10697,7 @@ async function dispatchAction(act, ev, el) {
       const instObj = await SPL.neural9Instrument(def.ca, def.cb, def.pa, def.pb);
       if (!instObj) return;
       const oldOp = kp.ops && kp.ops[0] ? kp.ops[0] : {};
-      kp.ops = [{
+      command('op.put', { k: 0, fresh: true, off: [1, 2, 3], set: { algo: 11 }, op: {
         type: 'BUILT', inst: instObj,
         level: oldOp.level != null ? clamp(Math.round(oldOp.level), 10, 100) : 100,
         ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: oldOp.pan || 0, vel: 50,
@@ -12026,9 +10705,7 @@ async function dispatchAction(act, ev, el) {
         pos: 0, posY: def.matter != null ? def.matter : 64, posZ: def.drive != null ? def.drive : 64,
         damp: def.uni != null ? def.uni : 50, snap: def.strike != null ? def.strike : 72,
         cons: 50, breath: def.space != null ? def.space : 14,
-      }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }];
-      kp.algo = 11;
-      Doc.dispatch([O.set(['tracks', act.track, 'kit', pi], kp)], { label: 'PAD TO NEURON' });
+      } }, { ...soundAt(act.track, pi), label: 'PAD TO NEURON' });
       previewNote(act.track, pi, 320);
       showToast('Pad ' + (pi + 1) + ' → NEURON ' + (def.name || 'DRUM'));
       return;
@@ -12039,9 +10716,7 @@ async function dispatchAction(act, ev, el) {
     case 'mix_track_level': {
       const v = clamp(Math.round(Number(el.value)), 0, 100);
       syncMirroredSliders('m-trlvl-' + act.track, v);
-      const ops = [O.set(['tracks', act.track, 'level'], v)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'TRACK LEVEL', merge: 'mix:lvl:' + act.track });
-      else Doc.dispatch(ops, { label: 'TRACK LEVEL', merge: 'mix:lvl:' + act.track });
+      command('track.level', { t: act.track, value: v }, { label: 'TRACK LEVEL', merge: 'mix:lvl:' + act.track, quiet: act.quiet });
       return;
     }
     case 'mix_track_pan': {
@@ -12050,9 +10725,7 @@ async function dispatchAction(act, ev, el) {
         el.nextElementSibling.textContent = v === 0 ? 'C' : (v < 0 ? 'L' + Math.abs(v) : 'R' + v);
       }
       syncMirroredSliders('m-trpan-' + act.track, v);
-      const ops = [O.set(['tracks', act.track, 'pan'], v)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'TRACK PAN', merge: 'mix:pan:' + act.track });
-      else Doc.dispatch(ops, { label: 'TRACK PAN', merge: 'mix:pan:' + act.track });
+      command('track.pan', { t: act.track, value: v }, { label: 'TRACK PAN', merge: 'mix:pan:' + act.track, quiet: act.quiet });
       return;
     }
     case 'mix_track_width': {
@@ -12061,9 +10734,7 @@ async function dispatchAction(act, ev, el) {
         el.nextElementSibling.textContent = v + '%';
       }
       syncMirroredSliders('m-trwid-' + act.track, v);
-      const ops = [O.set(['tracks', act.track, 'width'], v)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'STEREO WIDTH', merge: 'mix:wid:' + act.track });
-      else Doc.dispatch(ops, { label: 'STEREO WIDTH', merge: 'mix:wid:' + act.track });
+      command('track.width', { t: act.track, value: v }, { label: 'STEREO WIDTH', merge: 'mix:wid:' + act.track, quiet: act.quiet });
       return;
     }
     case 'mix_track_send': {
@@ -12073,323 +10744,94 @@ async function dispatchAction(act, ev, el) {
       }
       const tr = s.tracks[act.track];
       if (!tr) return;
-      const sends = Array.isArray(tr.sends) ? tr.sends.slice(0, 3) : [0, 0, 0];
-      while (sends.length < 3) sends.push(0);
-      sends[act.send] = v;
       syncMirroredSliders('m-trsnd-' + act.track + '-' + act.send, v);
-      const ops = [O.set(['tracks', act.track, 'sends'], sends)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'TRACK SEND', merge: 'mix:snd:' + act.track + ':' + act.send });
-      else Doc.dispatch(ops, { label: 'TRACK SEND', merge: 'mix:snd:' + act.track + ':' + act.send });
+      command('track.send', { t: act.track, k: act.send, value: v }, { label: 'TRACK SEND', merge: 'mix:snd:' + act.track + ':' + act.send, quiet: act.quiet });
       return;
     }
-    case 'mix_toggle_phase': {
-      const tr = s.tracks[act.track];
-      if (tr) Doc.dispatch([O.set(['tracks', act.track, 'phase'], tr.phase ? 0 : 1)], { label: 'TRACK PHASE' });
-      return;
-    }
-    case 'pad_toggle_mute': {
-      const ti = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks[ti];
-      if (!tr) return;
-      const next = (tr.padMute | 0) ^ (1 << pi);
-      Doc.dispatch([O.set(['tracks', ti, 'padMute'], next)], { label: 'PAD MUTE' });
-      scheduleRender();
-      return;
-    }
-    case 'pad_toggle_solo': {
-      const ti = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks[ti];
-      if (!tr) return;
-      const next = (tr.padSolo | 0) ^ (1 << pi);
-      Doc.dispatch([O.set(['tracks', ti, 'padSolo'], next)], { label: 'PAD SOLO' });
-      scheduleRender();
-      return;
-    }
-    case 'pad_strip_field': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi]) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      const fld = String(act.field || 'level');
-      const rawV = act.value != null ? Number(act.value) : Number(el && el.value);
-      if (fld === 'level') stp.level = clamp(Math.round(rawV), 0, 127);
-      else if (fld === 'pan') stp.pan = clamp(Math.round(rawV), -100, 100);
-      const ops = [O.set(['tracks', ti, 'kit', pi, 'strip'], stp)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'PAD ' + fld.toUpperCase(), merge: 'pad:' + fld + ':' + ti + ':' + pi });
-      else Doc.dispatch(ops, { label: 'PAD ' + fld.toUpperCase(), merge: 'pad:' + fld + ':' + ti + ':' + pi });
-      return;
-    }
-    case 'pad_strip_send': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const si = clamp(Number(act.send) || 0, 0, 2);
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi]) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      const rawV = act.value != null ? Number(act.value) : Number(el && el.value);
-      stp.sends[si] = clamp(Math.round(rawV), 0, 100);
-      const ops = [O.set(['tracks', ti, 'kit', pi, 'strip'], stp)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'PAD SEND', merge: 'pad:snd:' + ti + ':' + pi + ':' + si });
-      else Doc.dispatch(ops, { label: 'PAD SEND', merge: 'pad:snd:' + ti + ':' + pi + ':' + si });
-      return;
-    }
-    case 'pad_eq_toggle': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi]) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-      const eq = Object.assign({ cut: 0 }, defEq, stp.eq || {});
-      eq.on = eq.on === 0 || eq.on === false ? 1 : 0;
-      stp.eq = eq;
-      Doc.dispatch([O.set(['tracks', ti, 'kit', pi, 'strip'], stp)], { label: 'PAD EQ' });
-      scheduleRender();
-      return;
-    }
-    case 'pad_eq_flat': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi]) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-      stp.eq = Object.assign({ on: 1, cut: 0 }, defEq);
-      Doc.dispatch([O.set(['tracks', ti, 'kit', pi, 'strip'], stp)], { label: 'FLAT PAD EQ' });
-      scheduleRender();
-      return;
-    }
-    case 'pad_ins_type': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi]) return;
-      const ft = String(act.type != null ? act.type : (el && el.value) || 'OFF');
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      stp.insert = (ft === 'OFF' || !ft) ? null : (M.insert ? M.insert({ type: ft }) : { type: ft, p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100, mode: 0, on: 1 });
-      Doc.dispatch([O.set(['tracks', ti, 'kit', pi, 'strip'], stp)], { label: 'PAD INSERT ' + ft });
-      scheduleRender();
-      return;
-    }
-    case 'pad_ins_toggle': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      stp.insert.on = stp.insert.on === 0 || stp.insert.on === false ? 1 : 0;
-      Doc.dispatch([O.set(['tracks', ti, 'kit', pi, 'strip'], stp)], { label: 'TOGGLE PAD FX' });
-      scheduleRender();
-      return;
-    }
-    case 'pad_ins_remove': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi]) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      stp.insert = null;
-      Doc.dispatch([O.set(['tracks', ti, 'kit', pi, 'strip'], stp)], { label: 'REMOVE PAD FX' });
-      scheduleRender();
-      return;
-    }
-    case 'pad_ins_mix': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      stp.insert.mix = clamp(Math.round(Number(el && el.value)), 0, 100);
-      const ops = [O.set(['tracks', ti, 'kit', pi, 'strip'], stp)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'PAD FX MIX', merge: 'pad:imix:' + ti + ':' + pi });
-      else Doc.dispatch(ops, { label: 'PAD FX MIX', merge: 'pad:imix:' + ti + ':' + pi });
-      return;
-    }
-    case 'pad_ins_param': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      if (!Array.isArray(stp.insert.p)) stp.insert.p = [50, 50, 50, 50];
-      stp.insert.p[clamp(Number(act.idx) || 0, 0, 7)] = Math.round(Number(el && el.value));
-      const ops = [O.set(['tracks', ti, 'kit', pi, 'strip'], stp)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'PAD FX PARAM', merge: 'pad:ip:' + ti + ':' + pi + ':' + act.idx });
-      else Doc.dispatch(ops, { label: 'PAD FX PARAM', merge: 'pad:ip:' + ti + ':' + pi + ':' + act.idx });
-      return;
-    }
+    case 'mix_toggle_phase': command('track.phase', { t: act.track }, { label: 'TRACK PHASE' }); return;
+    // a pad's own strip (a pad that has none yet: the command gives it one)
+    case 'pad_toggle_mute':
+    case 'pad_toggle_solo':
+    case 'pad_strip_field':
+    case 'pad_strip_send':
+    case 'pad_eq_toggle':
+    case 'pad_eq_flat':
+    case 'pad_ins_type':
+    case 'pad_ins_toggle':
+    case 'pad_ins_remove':
+    case 'pad_ins_mix':
+    case 'pad_ins_param':
     case 'pad_ins_mode': {
-      const ti = Number(act.track);
-      const pi = clamp(Number(act.pad) || 0, 0, lastPad(ti));
-      const tr = s.tracks && s.tracks[ti];
-      if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
-      const stp = defaultPadStrip(tr.kit[pi].strip);
-      const rawV = act.value != null ? act.value : (el ? el.value : 0);
-      stp.insert.mode = Math.max(0, Math.round(Number(rawV) || 0));
-      Doc.dispatch([O.set(['tracks', ti, 'kit', pi, 'strip'], stp)], { label: 'PAD FX MODE' });
+      const t = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1)), pad = clamp(Number(act.pad) || 0, 0, lastPad(t)), at = { t, pad }, fx = { t, pad, slot: 0 }, on = ':' + t + ':' + pad;
+      const value = Math.round(Number(act.value != null ? act.value : el && el.value) || 0), type = String(act.type != null ? act.type : (el && el.value) || 'OFF'), field = String(act.field || 'level'), quiet = act.quiet;
+      switch (act.do) {
+        case 'pad_toggle_mute': command('pad.mute', at, { label: 'PAD MUTE' }); break;
+        case 'pad_toggle_solo': command('pad.solo', at, { label: 'PAD SOLO' }); break;
+        case 'pad_strip_field': command('pad.' + field, { ...at, value }, { label: 'PAD ' + field.toUpperCase(), merge: 'pad:' + field + on, quiet }); return;
+        case 'pad_strip_send': command('pad.send', { ...at, k: act.send | 0, value }, { label: 'PAD SEND', merge: 'pad:snd' + on + ':' + (act.send | 0), quiet }); return;
+        case 'pad_eq_toggle': command('pad.eqOn', at, { label: 'PAD EQ' }); break;
+        case 'pad_eq_flat': command('eq.flat', at, { label: 'FLAT PAD EQ' }); break;
+        case 'pad_ins_type': if (type === 'OFF') command('insert.remove', fx, { label: 'PAD INSERT OFF' }); else commandOrSay('insert.type', { ...fx, value: type }, { label: 'PAD INSERT ' + type }); break;
+        case 'pad_ins_toggle': command('insert.bypass', fx, { label: 'TOGGLE PAD FX' }); break;
+        case 'pad_ins_remove': command('insert.remove', fx, { label: 'REMOVE PAD FX' }); break;
+        case 'pad_ins_mix': command('insert.mix', { ...fx, value }, { label: 'PAD FX MIX', merge: 'pad:imix' + on, quiet }); return;
+        case 'pad_ins_param': command('insert.param', { ...fx, k: act.idx | 0, value }, { label: 'PAD FX PARAM', merge: 'pad:ip' + on + ':' + (act.idx | 0), quiet }); return;
+        case 'pad_ins_mode': command('insert.mode', { ...fx, value }, { label: 'PAD FX MODE' }); break;
+      }
       scheduleRender();
       return;
     }
     case 'mix_eq_toggle':
-    case 'mix_toggle_eq': {
-      const tr = s.tracks[act.track];
-      if (!tr) return;
-      const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-      const nextEq = Object.assign({ cut: 0 }, defEq, tr.eq || {});
-      nextEq.on = nextEq.on === 0 || nextEq.on === false ? 1 : 0;
-      Doc.dispatch([O.set(['tracks', act.track, 'eq'], nextEq)], { label: 'TRACK EQ' });
-      return;
-    }
+    case 'mix_toggle_eq': command('track.eqOn', { t: act.track }, { label: 'TRACK EQ' }); return;
     case 'mix_eq_flat':
-    case 'mix_reset_eq': {
-      const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-      Doc.dispatch([O.set(['tracks', act.track, 'eq'], Object.assign({ on: 1, cut: 0 }, defEq))], { label: 'FLAT TRACK EQ' });
-      return;
-    }
-    case 'mix_ins_add': {
-      const tr = s.tracks[act.track];
-      if (!tr) return;
-      const list = insertsWith(tr.inserts, firstEmptyInsert(tr.inserts), 'COMPRESSOR');
-      if (!list) return;
-      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'ADD INSERT' });
-      return;
-    }
-    case 'mix_ins_remove': {
-      const tr = s.tracks[act.track];
-      const list = tr && insertsWith(tr.inserts, act.slot, 'OFF');
-      if (!list) return;
-      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'REMOVE INSERT' });
-      return;
-    }
-    case 'mix_ins_toggle': {
-      const tr = s.tracks[act.track];
-      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
-      const list = clone(tr.inserts);
-      list[act.slot].on = list[act.slot].on === 0 || list[act.slot].on === false ? 1 : 0;
-      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'TOGGLE INSERT' });
-      return;
-    }
+    case 'mix_reset_eq': command('eq.flat', { t: act.track }, { label: 'FLAT TRACK EQ' }); return;
+    // (an insert taken out leaves its place empty: the others stay where they are)
+    case 'mix_ins_add': commandOrSay('insert.add', { t: act.track, type: 'COMPRESSOR' }, { label: 'ADD INSERT' }); return;
+    case 'mix_ins_remove': command('insert.remove', { t: act.track, slot: act.slot, keep: true }, { label: 'REMOVE INSERT' }); return;
+    case 'mix_ins_toggle': command('insert.bypass', { t: act.track, slot: act.slot }, { label: 'TOGGLE INSERT' }); return;
     case 'mix_ins_type': {
-      const tr = s.tracks[act.track];
-      const list = tr && insertsWith(tr.inserts, act.slot, el.value);
-      if (!list) return;
-      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: el.value === 'OFF' ? 'REMOVE INSERT' : 'INSERT ' + el.value });
+      if (el.value === 'OFF') command('insert.remove', { t: act.track, slot: act.slot, keep: true }, { label: 'REMOVE INSERT' });
+      else commandOrSay('insert.type', { t: act.track, slot: act.slot, value: el.value }, { label: 'INSERT ' + el.value });
       return;
     }
     case 'mix_ins_mix': {
-      const tr = s.tracks[act.track];
-      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
       const v = clamp(Math.round(Number(el.value)), 0, 100);
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = v + '%';
-      const list = clone(tr.inserts);
-      list[act.slot].mix = v;
-      const ops = [O.set(['tracks', act.track, 'inserts'], list)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'INSERT MIX', merge: 'mix:imix:' + act.track + ':' + act.slot });
-      else Doc.dispatch(ops, { label: 'INSERT MIX', merge: 'mix:imix:' + act.track + ':' + act.slot });
+      command('insert.mix', { t: act.track, slot: act.slot, value: v }, { label: 'INSERT MIX', merge: 'mix:imix:' + act.track + ':' + act.slot, quiet: act.quiet });
       return;
     }
     case 'mix_ins_param': {
-      const tr = s.tracks[act.track];
-      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
       const v = Math.round(Number(el.value));
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = String(v);
-      const list = clone(tr.inserts);
-      if (!Array.isArray(list[act.slot].p)) list[act.slot].p = [50, 50, 50, 50];
-      list[act.slot].p[act.idx] = v;
-      const ops = [O.set(['tracks', act.track, 'inserts'], list)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'INSERT PARAM', merge: 'mix:ip:' + act.track + ':' + act.slot + ':' + act.idx });
-      else Doc.dispatch(ops, { label: 'INSERT PARAM', merge: 'mix:ip:' + act.track + ':' + act.slot + ':' + act.idx });
+      command('insert.param', { t: act.track, slot: act.slot, k: act.idx, value: v }, { label: 'INSERT PARAM', merge: 'mix:ip:' + act.track + ':' + act.slot + ':' + act.idx, quiet: act.quiet });
       return;
     }
-    case 'mix_ins_mode': {
-      const tr = s.tracks[act.track];
-      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
-      const list = clone(tr.inserts);
-      const rawV = act.value != null ? act.value : (el ? el.value : 0);
-      list[act.slot].mode = Math.max(0, Math.round(Number(rawV) || 0));
-      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'INSERT MODE' });
-      scheduleRender();
-      return;
-    }
-    case 'mix_fx_type': {
-      const nextType = String(el.value || 'OFF');
-      const syncKind = M.FX_SYNC && M.FX_SYNC[nextType];
-      const ops = [O.set(['fx', act.idx, 'type'], nextType)];
-      if (syncKind === 'ECHO') {
-        ops.push(O.set(['fx', act.idx, 'sync'], 1));
-        ops.push(O.set(['fx', act.idx, 'div'], 3)); // 1/8 DOT default
-      } else if (syncKind === 'RATE') {
-        ops.push(O.set(['fx', act.idx, 'sync'], 1));
-        ops.push(O.set(['fx', act.idx, 'div'], 2)); // 1 BAR default
-      } else {
-        ops.push(O.set(['fx', act.idx, 'sync'], 0));
-      }
-      Doc.dispatch(ops, { label: 'SEND FX TYPE' });
-      return;
-    }
-    case 'mix_fx_toggle_sync': {
-      const curFx = (s.fx && s.fx[act.idx]) || {};
-      const nextSync = curFx.sync ? 0 : 1;
-      const ops = [O.set(['fx', act.idx, 'sync'], nextSync)];
-      if (nextSync && curFx.div == null) ops.push(O.set(['fx', act.idx, 'div'], 3));
-      Doc.dispatch(ops, { label: nextSync ? 'SEND FX SYNC ON' : 'SEND FX FREE' });
-      return;
-    }
-    case 'mix_fx_div': {
-      const v = Math.max(0, Math.round(Number(el.value) || 0));
-      Doc.dispatch([
-        O.set(['fx', act.idx, 'sync'], 1),
-        O.set(['fx', act.idx, 'div'], v),
-      ], { label: 'SEND FX SYNC DIV' });
-      return;
-    }
+    case 'mix_ins_mode': command('insert.mode', { t: act.track, slot: act.slot, value: Math.round(Number(act.value != null ? act.value : (el ? el.value : 0)) || 0) }, { label: 'INSERT MODE' }); scheduleRender(); return;
+    case 'mix_fx_type': command('fx.type', { k: act.idx, value: String(el.value || 'OFF') }, { label: 'SEND FX TYPE' }); return;
+    case 'mix_fx_toggle_sync': command('fx.sync', { k: act.idx }, { label: ((s.fx || [])[act.idx] || {}).sync ? 'SEND FX FREE' : 'SEND FX SYNC ON' }); return;
+    case 'mix_fx_div': command('fx.div', { k: act.idx, value: Math.max(0, Math.round(Number(el.value) || 0)) }, { label: 'SEND FX SYNC DIV', merge: 'mix:fxdiv:' + act.idx, quiet: act.quiet }); return;
     case 'mix_fx_field': {
       const v = clamp(Math.round(Number(el.value)), 0, 100);
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = v + (act.unit || '');
       syncMirroredSliders('m-fx-' + act.idx + '-' + act.field, v);
-      const ops = [O.set(['fx', act.idx, act.field], v)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'SEND FX', merge: 'mix:fxf:' + act.idx + ':' + act.field });
-      else Doc.dispatch(ops, { label: 'SEND FX', merge: 'mix:fxf:' + act.idx + ':' + act.field });
+      command('fx.' + act.field, { k: act.idx, value: v }, { label: 'SEND FX', merge: 'mix:fxf:' + act.idx + ':' + act.field, quiet: act.quiet });
       return;
     }
     case 'mix_fx_param': {
       const v = clamp(Math.round(Number(el.value)), 0, 100);
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = String(v);
-      const cur = (s.fx && s.fx[act.idx] && Array.isArray(s.fx[act.idx].p)) ? s.fx[act.idx].p.slice(0, 4) : [50, 50, 50, 50];
-      while (cur.length < 4) cur.push(50);
-      cur[act.param] = v;
-      const ops = [O.set(['fx', act.idx, 'p'], cur)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'SEND FX PARAM', merge: 'mix:fxp:' + act.idx + ':' + act.param });
-      else Doc.dispatch(ops, { label: 'SEND FX PARAM', merge: 'mix:fxp:' + act.idx + ':' + act.param });
+      command('fx.param', { k: act.idx, j: act.param, value: v }, { label: 'SEND FX PARAM', merge: 'mix:fxp:' + act.idx + ':' + act.param, quiet: act.quiet });
       return;
     }
-    case 'mix_toggle_bus': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-      const cur = Object.assign({}, defMix, s.mix || {});
-      cur[act.field] = cur[act.field] ? 0 : 1;
-      Doc.dispatch([O.set(['mix'], cur)], { label: 'MASTER BUS' });
-      return;
-    }
+    case 'mix_toggle_bus': command(act.field === 'consoleOn' ? 'mix.summing' : 'mix.' + act.field, {}, { label: 'MASTER BUS' }); return;
     case 'mix_bus_field': {
       const v = Number(el.value);
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = act.field === 'busRel' && v < 1 ? 'AUTO' : String(v) + (act.unit || '');
       syncMirroredSliders('m-mx-' + act.field, v);
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-      const cur = Object.assign({}, defMix, s.mix || {});
-      cur[act.field] = v;
-      const ops = [O.set(['mix'], cur)];
-      if (act.quiet) dispatchQuiet(ops, { label: 'MASTER BUS', merge: 'mix:bus:' + act.field });
-      else Doc.dispatch(ops, { label: 'MASTER BUS', merge: 'mix:bus:' + act.field });
+      command(act.field === 'consoleDrive' ? 'mix.summingDrive' : 'mix.' + act.field, { value: v }, { label: 'MASTER BUS', merge: 'mix:bus:' + act.field, quiet: act.quiet });
       return;
     }
-    case 'mix_reset_master': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-      Doc.dispatch([O.set(['mix'], defMix), O.set(['master'], 85)], { label: 'RESET MASTER MIX' });
-      return;
-    }
+    case 'mix_reset_master': command('mix.reset', {}, { label: 'RESET MASTER MIX' }); return;
     case 'mix_console_auto': {
       const scope = String(act.scope || 'track');
       const idx = Math.max(0, act.idx | 0);
@@ -12403,7 +10845,7 @@ async function dispatchAction(act, ev, el) {
       });
       if (match) {
         match.on = (match.on === 0 || match.on === false) ? 1 : 0;
-        Doc.dispatch([O.set(['automation'], cur)], { label: 'TOGGLE MIX AUTO' });
+        editSong([O.set(['automation'], cur)], { label: 'TOGGLE MIX AUTO' });
         return;
       }
       const defs = {
@@ -12476,92 +10918,29 @@ async function dispatchAction(act, ev, el) {
           { bar: Math.min(4, bars), val: norm1, curve: 'linear' },
         ]),
       });
-      Doc.dispatch([O.set(['automation'], cur)], { label: 'ADD MIX AUTO' });
+      editSong([O.set(['automation'], cur)], { label: 'ADD MIX AUTO' });
       return;
     }
-    case 'mix_master_eq_toggle': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-      const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-      const cur = Object.assign({}, defMix, s.mix || {});
-      cur.eq = Object.assign({ cut: 0 }, defEq, cur.eq || {});
-      cur.eq.on = cur.eq.on === 0 || cur.eq.on === false ? 1 : 0;
-      Doc.dispatch([O.set(['mix'], cur)], { label: 'MASTER EQ' });
-      return;
-    }
+    case 'mix_master_eq_toggle': command('mix.eqOn', {}, { label: 'MASTER EQ' }); return;
     case 'mix_master_eq_flat':
-    case 'mix_reset_master_eq': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-      const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-      const cur = Object.assign({}, defMix, s.mix || {});
-      cur.eq = Object.assign({ on: 1, cut: 0 }, defEq);
-      Doc.dispatch([O.set(['mix'], cur)], { label: 'FLAT MASTER EQ' });
-      return;
-    }
+    case 'mix_reset_master_eq': command('eq.flat', {}, { label: 'FLAT MASTER EQ' }); return;
     case 'mix_smart_eq':
     case 'mix_smart_mix': {
       if (!M.call) { showToast('Engine not ready'); return; }
-      const isEqOnly = act.do === 'mix_smart_eq';
-      const genre = s.band && ((s.band.moreLike && s.band.moreLike.to) || s.band.genre), lean = genre && M.band && M.band.smartMixOpts ? M.band.smartMixOpts(genre) : {};
-      const opts = isEqOnly ? { profile: lean.profile, levels: 0, inserts: 0, eq: 1 } : { ...lean, levels: 1, inserts: 0, eq: 1, listen: 1 };
-      const parts = s.tracks.map(t => t.name).join('\n');
-      if (!isEqOnly) { if (smartBusy) { showToast('Still listening'); return; } smartBusy = true; showToast('Listening to the song'); }
+      const eqOnly = act.do === 'mix_smart_eq', some = (n, what) => n + ' ' + what + (n === 1 ? '' : 's');
+      if (!graph.when('mix.smart')) { showToast('Still listening'); return; }
+      if (!eqOnly) showToast('Listening to the song');
       try {
-        const res = await M.call('smartMix', opts);
-        const rawOps = (res && Array.isArray(res.ops)) ? res.ops : [];
-        const now = song(); // (it may have been worked on while SMART MIX listened: what it says goes on the song as it is now)
-        if (now.tracks.map(t => t.name).join('\n') !== parts) { showToast('The tracks changed while it listened. Balance the mix again'); return; }
-        if (!rawOps.length) {
-          showToast(isEqOnly ? 'EQ already balanced' : 'Mix already balanced');
-          return;
-        }
-        const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
-        const eqByTrack = new Map();
-        const mixPatch = {};
-        let mixTouched = false;
-        const docOps = [];
-        for (const op of rawOps) {
-          if (!op || op.op !== 'set' || !Array.isArray(op.path)) continue;
-          const p = op.path;
-          if (p[0] === 'tracks' && typeof p[1] === 'number' && p[2] === 'eq') {
-            const ti = p[1];
-            const tr = now.tracks[ti];
-            if (!tr) continue;
-            if (!eqByTrack.has(ti)) eqByTrack.set(ti, Object.assign({ on: 1, cut: 0 }, defEq, tr.eq || {}));
-            if (p.length === 3 && op.value && typeof op.value === 'object') {
-              Object.assign(eqByTrack.get(ti), op.value);
-            } else if (p.length === 4) {
-              eqByTrack.get(ti)[p[3]] = op.value;
-            }
-          } else if (p[0] === 'mix') {
-            mixTouched = true;
-            if (p.length === 1 && op.value && typeof op.value === 'object') {
-              Object.assign(mixPatch, op.value);
-            } else if (p.length === 2) {
-              mixPatch[p[1]] = op.value;
-            }
-          } else {
-            docOps.push(O.set(p, op.value));
-          }
-        }
-        const eqTracks = eqByTrack.size;
-        for (const [ti, eqObj] of eqByTrack.entries()) {
-          docOps.push(O.set(['tracks', ti, 'eq'], eqObj));
-        }
-        if (mixTouched) {
-          docOps.push(O.set(['mix'], Object.assign({}, defMix, now.mix || {}, mixPatch)));
-        }
-        if (docOps.length) {
-          Doc.dispatch(docOps, { label: isEqOnly ? 'AUTO EQ' : 'AUTO MIX' });
-        }
-        const lvlCount = rawOps.filter(o => o && o.path && o.path[0] === 'tracks' && o.path[2] === 'level').length;
-        showToast(isEqOnly
-          ? `Auto EQ: equalized ${eqTracks} track${eqTracks === 1 ? '' : 's'}`
-          : `Auto Mix: balanced ${lvlCount} level${lvlCount === 1 ? '' : 's'} & EQ on ${eqTracks} track${eqTracks === 1 ? '' : 's'} (${res.report && res.report.master ? Math.round(res.report.master.after) : -14} LUFS)`);
+        const ops = await graph.exec('mix.smart', eqOnly ? { eq: true } : { inserts: false }, { label: eqOnly ? 'AUTO EQ' : 'AUTO MIX' });
+        const now = window.S88State.U.mix.smart, eqs = new Set((ops || []).filter(o => o.path[2] === 'eq').map(o => o.path[1])).size, levels = (ops || []).filter(o => o.path[2] === 'level').length;
+        if (!ops) showToast('The tracks changed while it listened. Balance the mix again');
+        else if (!ops.length) showToast(eqOnly ? 'EQ already balanced' : 'Mix already balanced');
+        else showToast(eqOnly ? 'Auto EQ: equalized ' + some(eqs, 'track')
+          : 'Auto Mix: balanced ' + some(levels, 'level') + ' & EQ on ' + some(eqs, 'track') + (now && now.master ? ' (' + Math.round(now.master.after) + ' LUFS)' : ''));
       } catch (err) {
-        console.error('smartMix error:', err);
-        showToast(isEqOnly ? 'Auto EQ failed' : 'Auto Mix failed');
-      } finally { if (!isEqOnly) smartBusy = false; }
+        console.error('mix.smart:', err);
+        showToast(eqOnly ? 'Auto EQ failed' : 'Auto Mix failed');
+      }
       return;
     }
 
@@ -12593,17 +10972,14 @@ async function dispatchAction(act, ev, el) {
       const pr = s.progs[pIdx];
       if (!sc || !pr) return;
       const scIdx = s.scenes.findIndex(x => x.id === sc.id);
-      if (scIdx >= 0 && Doc.dispatch([O.set(['scenes', scIdx, 'prog'], pr.id)], { label: 'SCENE PROGRESSION' })) {
+      if (scIdx >= 0 && command('scene.prog', { k: scIdx, p: pIdx }, { label: 'SCENE PROGRESSION' })) {
         if (ui.chord_pop) { ui.chord_pop.prog_idx = pIdx; ui.chord_pop.sel = pr.chords.length ? 0 : -1; }
       }
       return;
     }
     case 'cof_apply_all_scenes': {
       const pIdx = act.prog_idx != null ? Number(act.prog_idx) : (ui.chord_pop ? ui.chord_pop.prog_idx : 0);
-      const pr = s.progs && s.progs[pIdx];
-      if (!pr || !Array.isArray(s.scenes)) return;
-      const ops = s.scenes.map((_, si) => O.set(['scenes', si, 'prog'], pr.id));
-      if (ops.length) Doc.dispatch(ops, { label: 'APPLY PROGRESSION TO ALL SCENES' });
+      command('prog.toArrange', { k: -1, p: pIdx }, { label: 'APPLY PROGRESSION TO ALL SCENES' });
       return;
     }
     case 'cof_set_scale': {
@@ -12612,16 +10988,8 @@ async function dispatchAction(act, ev, el) {
     }
     case 'cof_fork_prog': {
       const sc = E.sceneOf(s, act.sec);
-      if (!sc || s.progs.length >= 64) return;
-      const srcIdx = Math.max(0, s.progs.findIndex(p => p.id === sc.prog));
-      const src = s.progs[srcIdx];
-      const used = new Set(s.progs.map(p => p.id));
-      let n = s.progs.length + 1;
-      while (used.has('p' + n)) n++;
-      const newProg = { id: 'p' + n, name: (sc.name || ('SCENE ' + (act.sec + 1))).slice(0, 24), chords: clone(src.chords || []) };
-      const scIdx = s.scenes.findIndex(x => x.id === sc.id);
-      const ops = [O.insert(['progs'], s.progs.length, newProg), O.set(['scenes', scIdx, 'prog'], newProg.id)];
-      if (Doc.dispatch(ops, { label: 'UNIQUE CHORDS FOR SCENE' }) && ui.chord_pop) {
+      const scIdx = sc ? s.scenes.findIndex(x => x.id === sc.id) : -1;
+      if (scIdx >= 0 && command('scene.newProg', { k: scIdx, open: false }, { label: 'UNIQUE CHORDS FOR SCENE' }) && ui.chord_pop) {
         ui.chord_pop.prog_idx = song().progs.length - 1;
       }
       return;
@@ -12629,7 +10997,7 @@ async function dispatchAction(act, ev, el) {
     case 'cof_load_preset': {
       if (el.value === '') return;
       const ent = H.LIBRARY && H.LIBRARY[Number(el.value)];
-      if (ent) setProgChords(act.prog_idx, H.fromText(ent.text, ent.bars || 1, s), 'LOAD PROGRESSION');
+      if (ent) command('prog.chords', { p: act.prog_idx, chords: H.fromText(ent.text, ent.bars || 1, s) }, { label: 'LOAD PROGRESSION' });
       return;
     }
     case 'cof_toggle_loop': toggleChordLoop(act.prog_idx); return;
@@ -12639,46 +11007,24 @@ async function dispatchAction(act, ev, el) {
       const a = H.latticeOf(act.pc - (s.key || 0));
       const ch = H.chordAt({ at: [a[0], a[1], act.z], beats: 4 }, s);
       const sel = ui.chord_pop ? ui.chord_pop.sel : -1;
-      addChordAfter(act.prog_idx, sel >= 0 && sel < pr.chords.length ? sel : pr.chords.length - 1, ch);
+      addChord(act.prog_idx, sel >= 0 && sel < pr.chords.length ? sel : pr.chords.length - 1, 'chord.add', { chord: ch });
       return;
     }
     case 'cof_all_op': {
-      const pr = s.progs[act.prog_idx];
-      if (!pr || !pr.chords.length) return;
-      const map = {
-        semi_dn: () => pr.chords.map(c => H.transpose(c, s, -1, true)),
-        semi_up: () => pr.chords.map(c => H.transpose(c, s, 1, true)),
-        fifth_dn: () => pr.chords.map(c => H.transpose(c, s, -7, true)),
-        fifth_up: () => pr.chords.map(c => H.transpose(c, s, 7, true)),
-        rel: () => pr.chords.map(c => H.flip(c, s, 'R')),
-        par: () => pr.chords.map(c => H.flip(c, s, 'P')),
-        rev: () => H.reverse(pr.chords),
-        rot: () => H.rotate(pr.chords, 1),
-        dbl: () => H.retime(pr.chords, 0.5),
-        half: () => H.retime(pr.chords, 2),
-      };
-      if (map[act.op]) setProgChords(act.prog_idx, map[act.op](), 'CHORD OP');
+      const run = { semi_dn: ['prog.semitone', { d: -1 }], semi_up: ['prog.semitone', { d: 1 }], fifth_dn: ['prog.fifth', { d: -1 }], fifth_up: ['prog.fifth', { d: 1 }], rel: ['prog.relative'], par: ['prog.parallel'],
+        rev: ['prog.reverse'], rot: ['prog.rotate', { d: 1 }], dbl: ['prog.time', { how: 'double' }], half: ['prog.time', { how: 'half' }] }[act.op];
+      if (run) command(run[0], { p: act.prog_idx, ...run[1] });
       return;
     }
     case 'cof_one_op': {
-      const pr = s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (!ch) return;
-      const delta = { semi_dn: -1, semi_up: 1, fifth_dn: -7, fifth_up: 7 }[act.op];
-      if (delta != null) updateChordAt(act.prog_idx, act.idx, H.transpose(ch, s, delta));
+      const run = { semi_dn: ['chord.semitone', -1], semi_up: ['chord.semitone', 1], fifth_dn: ['chord.fifth', -1], fifth_up: ['chord.fifth', 1] }[act.op];
+      if (run) command(run[0], { p: act.prog_idx, i: act.idx, d: run[1] });
       return;
     }
-    case 'cof_walk': {
-      const pr = s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (ch) addChordAfter(act.prog_idx, act.idx, H.walk(ch, s, act.move));
-      return;
-    }
+    case 'cof_walk': addChord(act.prog_idx, act.idx, 'chord.walk', { move: act.move }); return;
     case 'cof_add_suggestion': {
-      const pr = s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      const sg = ch && H.suggest && H.suggest(ch, s)[act.sug];
-      if (sg) addChordAfter(act.prog_idx, act.idx, sg);
+      const ch = s.progs[act.prog_idx]?.chords[act.idx], sg = ch && H.suggest(ch, s)[act.sug];
+      if (sg) addChord(act.prog_idx, act.idx, 'chord.suggest', { chord: sg });
       return;
     }
     case 'cof_select_chord': {
@@ -12688,109 +11034,47 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'cof_set_q': updateChordAt(act.prog_idx, act.idx, { q: act.q != null ? String(act.q) : (el ? el.value : 'MAJ') }); return;
+    case 'cof_set_q': command('chord.q', { p: act.prog_idx, i: act.idx, value: H.QUALS.indexOf(act.q != null ? String(act.q) : (el ? el.value : 'MAJ')) }); return;
     case 'cof_cycle_inv': {
       const ch = s.progs[act.prog_idx] && s.progs[act.prog_idx].chords[act.idx];
       if (!ch) return;
       const tones = (M.CHORD_TONES && ch.q && M.CHORD_TONES[ch.q]) || (H.intervals ? H.intervals(ch.q) : [0, 4, 7]);
       const maxInv = Math.max(2, Math.min(3, tones.length - 1));
       const nextInv = act.inv != null ? clamp(Number(act.inv), 0, maxInv) : ((ch.inv || 0) + 1) % (maxInv + 1);
-      updateChordAt(act.prog_idx, act.idx, { inv: nextInv, voicing: null }, 'CHORD INVERSION');
+      command('chord.inv', { p: act.prog_idx, i: act.idx, value: nextInv }, { label: 'CHORD INVERSION' });
       return;
     }
-    case 'cof_toggle_add_bass': {
-      const pr = s.progs && s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (!ch) return;
-      const updated = Object.assign({}, ch);
-      if (updated.addBass) delete updated.addBass;
-      else updated.addBass = 1;
-      const next = pr.chords.slice();
-      next[act.idx] = updated;
-      if (setProgChords(act.prog_idx, next, 'ADD BASS')) previewChord(updated, act.prog_idx, act.idx);
-      return;
-    }
-    case 'cof_set_bass': {
-      const pr = s.progs && s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (!ch) return;
-      const updated = Object.assign({}, ch);
-      if (!act.bass) delete updated.bass;
-      else updated.bass = String(act.bass);
-      const next = pr.chords.slice();
-      next[act.idx] = updated;
-      if (setProgChords(act.prog_idx, next, 'SLASH BASS')) previewChord(updated, act.prog_idx, act.idx);
-      return;
-    }
+    case 'cof_toggle_add_bass': command('chord.addBass', { p: act.prog_idx, i: act.idx }); return;
+    case 'cof_set_bass': command('chord.bass', { p: act.prog_idx, i: act.idx, value: act.bass ? H.rootPc({ root: String(act.bass) }, s) : -1 }, { label: 'SLASH BASS' }); return;
     case 'cof_set_pedal': {
-      const pr = s.progs && s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (!ch) return;
-      const updated = Object.assign({}, ch);
-      if (!act.note) {
-        delete updated.pedal;
-      } else {
-        const curSpan = (ch.pedal && ch.pedal.span) ? (ch.pedal.span | 0) : Math.min(4, Math.max(1, pr.chords.length - act.idx));
-        const span = Math.max(1, Math.min(16, act.span != null ? (act.span | 0) : curSpan));
-        updated.pedal = { note: String(act.note), span };
-      }
-      const next = pr.chords.slice();
-      next[act.idx] = updated;
-      if (setProgChords(act.prog_idx, next, 'PEDAL BASS')) previewChord(updated, act.prog_idx, act.idx);
+      const chs = s.progs[act.prog_idx]?.chords || [], held = chs[act.idx]?.pedal?.span;
+      command('chord.pedal', { p: act.prog_idx, i: act.idx, note: act.note ? String(act.note) : null, span: act.note ? clamp(act.span ?? held ?? Math.min(4, chs.length - act.idx), 1, 16) : undefined }, { label: 'PEDAL BASS' });
       return;
     }
-    case 'cof_clear_voicing': {
-      const pr = s.progs && s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (!ch) return;
-      const updated = Object.assign({}, ch);
-      delete updated.voicing;
-      const next = pr.chords.slice();
-      next[act.idx] = updated;
-      if (setProgChords(act.prog_idx, next, 'AUTO VOICING')) previewChord(updated, act.prog_idx, act.idx);
-      return;
-    }
-    case 'cof_set_voicing': {
-      const pr = s.progs && s.progs[act.prog_idx];
-      const ch = pr && pr.chords[act.idx];
-      if (!ch || !Array.isArray(act.notes)) return;
-      const patch = H.voicingOf ? H.voicingOf(ch, act.notes, s) : { voicing: null };
-      const updated = Object.assign({}, ch, patch);
-      if (patch.voicing === null) delete updated.voicing;
-      const next = pr.chords.slice();
-      next[act.idx] = updated;
-      if (setProgChords(act.prog_idx, next, 'EDIT VOICING')) previewChord(updated, act.prog_idx, act.idx);
-      return;
-    }
+    case 'cof_clear_voicing': command('chord.voicing', { p: act.prog_idx, i: act.idx, notes: null }, { label: 'AUTO VOICING' }); return;
+    case 'cof_set_voicing': command('chord.voicing', { p: act.prog_idx, i: act.idx, notes: act.notes }, { label: 'EDIT VOICING' }); return;
     case 'cof_beats_delta': {
       const ch = s.progs[act.prog_idx] && s.progs[act.prog_idx].chords[act.idx];
-      if (ch) updateChordAt(act.prog_idx, act.idx, { beats: clamp((ch.beats || 4) + act.delta * (ev && ev.shiftKey ? 2 : 1), 1, 64) }, 'CHORD LENGTH', null, false);
+      if (ch) chordBeats(act.prog_idx, act.idx, (ch.beats || 4) + act.delta * (ev && ev.shiftKey ? 2 : 1));
       return;
     }
     case 'cof_wheel_beats': {
       const ch = s.progs[act.prog_idx] && s.progs[act.prog_idx].chords[act.idx];
       if (!ch) return;
       const nextB = clamp(Math.round((ch.beats || 4) + (ev.deltaY < 0 ? 2 : -2)), 1, 64);
-      if (nextB !== ch.beats) updateChordAt(act.prog_idx, act.idx, { beats: nextB }, 'CHORD LENGTH', null, false);
+      if (nextB !== ch.beats) chordBeats(act.prog_idx, act.idx, nextB);
       return;
     }
-    case 'cof_dup_chord': {
-      const ch = s.progs[act.prog_idx] && s.progs[act.prog_idx].chords[act.idx];
-      if (ch) addChordAfter(act.prog_idx, act.idx, clone(ch));
-      return;
-    }
+    case 'cof_dup_chord': addChord(act.prog_idx, act.idx, 'chord.dup'); return;
     case 'cof_remove_chord': removeChordAt(act.prog_idx, act.idx); return;
     case 'cof_add_default': {
       const pr = s.progs[act.prog_idx];
       if (!pr) return;
       const sel = ui.chord_pop ? ui.chord_pop.sel : -1;
-      const prev = sel >= 0 ? pr.chords[sel] : pr.chords[pr.chords.length - 1];
-      const nextCh = prev ? (H.suggest(prev, s)[0] || { deg: 'I', q: H.diatonic('I', s), inv: 0, beats: 4 })
-        : { deg: 'I', q: H.diatonic('I', s), inv: 0, beats: 4 };
-      addChordAfter(act.prog_idx, sel >= 0 ? sel : pr.chords.length - 1, nextCh);
+      addChord(act.prog_idx, sel >= 0 && sel < pr.chords.length ? sel : pr.chords.length - 1);
       return;
     }
-    case 'cof_clear': setProgChords(act.prog_idx, [], 'CLEAR CHORDS'); return;
+    case 'cof_clear': chordEdit('prog.chords', { p: act.prog_idx, chords: [] }, { label: 'CLEAR CHORDS' }); return;
 
     // Step-by-Step Composer
     case 'guide_close': closeGuide(!!act.keep && !!(ui.guide && ui.guide.touched)); return; // (opened and closed again: your song is as it was)
@@ -13318,8 +11602,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'operator_limit': {
-      const ops = window.S88Limits.set(song(), 'operators', Number(act.value) || 0);
-      if (ops.length) Doc.dispatch(ops, { label: 'VOICE LIMIT' });
+      command('limits.set', { key: 'operators', value: Number(act.value) || 0 }, { label: 'VOICE LIMIT' });
       cpuMon.budgetAt = 0;
       pollCpuAndBudget(performance.now(), true);
       scheduleRender();
@@ -13431,7 +11714,7 @@ function scheduleRender() {
 }
 
 window.S88Kit.host((act, ev, el) => dispatchAction(act, ev, el));
-window.S88Editors.host({ ui, song, Doc, E, dispatchAction, dispatchQuiet, previewNote, render: scheduleRender, ensurePattern: ensureEditorPattern, barSteps: () => getSongMeter(song()).barSteps });
+window.S88Editors.host({ graph, command, ui, song, Doc, E, dispatchAction, edit: editSong, previewNote, render: scheduleRender, ensurePattern: ensureEditorPattern, barSteps: () => getSongMeter(song()).barSteps });
 let prevRenderedTree = null;
 let renderInFlight = false;
 let renderDirty = false;
@@ -13694,6 +11977,15 @@ async function renderNow() {
 }
 
 const floppyCache = { key: '', canvas: null, meta: null, busy: false };
+// the song as a file, for song.export: a floppy (a picture with the song in it), or the project, its recordings in it
+app.songFile = async kind => {
+  const s = song(); if (!s) return null; const name = String(s.name || s.title || 'stellate-song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stellate-song', bytes = async b => new Uint8Array(await b.arrayBuffer());
+  try {
+    if (kind === 'score') { const text = wbRuntime.fileAbc && wbRuntime.fileAbc(), svg = text && window.S88Abc.svgFile(text, { width: 1000 }); return svg ? { name: name + '.svg', bytes: new TextEncoder().encode(svg), mime: 'image/svg+xml' } : null; }
+    if (kind === 'disk') { const { canvas } = await ensureFloppyCanvas(), blob = await new Promise(ok => canvas.toBlob(ok, 'image/png')); return { name: name + '.floppy.png', bytes: await bytes(blob), mime: 'image/png' }; }
+    return { name: name + '.s88.json', bytes: new TextEncoder().encode(JSON.stringify(await window.S88Takes.file(s), null, 2)), mime: 'application/json' };
+  } catch (e) { showS88Toast('Not saved. ' + e.message); return null; }
+};
 async function ensureFloppyCanvas() {
   const FL = window.S88Floppy;
   const cur = song();
@@ -13751,7 +12043,7 @@ async function importFloppyImageFile(file) {
     const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(res.song) : res.song;
     stopPlayback();
     for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
-    Doc.load(clean, { undoable: true, label: 'LOAD FLOPPY SONG' });
+    command('song.load', { song: clean }, { label: 'LOAD FLOPPY SONG' });
     flushDraftSync();
     ui.floppy_open = false;
     const ec = res.correctedErrors > 0 ? ` · ${res.correctedErrors} RS errors corrected` : ' · 0 errors';
@@ -13775,8 +12067,7 @@ function composeAndSetVideo(s, genreName, seed) {
   if (!VE || typeof VE.composeVideoForSong !== 'function') return null;
   const proj = VE.composeVideoForSong(s, genreName || (s && s.genre) || '', seed != null ? seed : (++videoRuntime.composeSeed));
   if (s === song() && s.sections.length) {
-    window.S88Video.replace('COMPOSE VIDEO', proj);
-    if (!s.film?.linked) window.S88Video.act({ do: 'video_link' });
+    window.S88Video.replace('COMPOSE VIDEO', proj, true);
     return proj;
   }
   videoRuntime.proj = proj;
@@ -14597,12 +12888,7 @@ function setN9MatrixEntry(trackIdx, src, dst, mode, amt, quiet = false) {
   const ds = clamp(Math.round(dst), 0, 3);
   const mm = clamp(Math.round(mode), 0, 6);
   const ma = clamp(Math.round(amt), -100, 100);
-  const cur = Array.isArray(tr.patch.n9Mat) ? tr.patch.n9Mat.filter(e => Array.isArray(e) && e.length >= 4 && !(e[0] === sr && e[1] === ds) && e[0] !== e[1]) : [];
-  if (mm > 0 && ma !== 0) cur.push([sr, ds, mm, ma]);
-  const ops = [O.set(['tracks', trackIdx, 'patch', 'n9Mat'], cur.slice(0, 12))];
-  const opts = { label: 'NEURON MATRIX V' + (sr + 1) + '→V' + (ds + 1), merge: 'n9mat:' + trackIdx + ':' + sr + ':' + ds };
-  if (quiet) dispatchQuiet(ops, opts);
-  else Doc.dispatch(ops, opts);
+  command('neuron.route', { src: sr, dst: ds, mode: mm, amt: ma }, { ...soundAt(trackIdx), quiet, merge: 'n9mat:' + trackIdx + ':' + sr + ':' + ds });
 }
 
 // ======================================================================= GLOBAL LFO BANKS (every non-track row: -1 .. -8)
@@ -14808,7 +13094,7 @@ function stepGlobalLfoAudio(nowMs) {
   }
 }
 
-function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false, fromTrackIdx = null) {
+function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false, fromTrackIdx = null, how = {}) {
   const ti = Number(trackIdx);
   const li = clamp(Math.round(lfoIdx), 0, 3);
   const src = N9_LFO_SRCS[li];
@@ -14843,27 +13129,10 @@ function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false,
       }
       if (bank.lfo[li] && !(Number(bank.lfo[li].depth) > 0)) bank.lfo[li].depth = 100;
       if (bank.lfo[li]) lfoPictures.delete(bank.lfo[li]);
-      if (ti === MIX_LFO_BANK) {
-        const sMix = song();
-        if (sMix) {
-          if (validDst === 'EQ LOW' || validDst === 'EQ MID' || validDst === 'EQ HIGH') {
-            const curEq = sMix.mix && sMix.mix.eq;
-            if (!sMix.mix || !curEq || curEq.on === 0 || curEq.on === false || curEq.low == null || curEq.mid == null || curEq.high == null) {
-              const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : {};
-              const nextMix = Object.assign({}, defMix, sMix.mix || {});
-              nextMix.eq = Object.assign({}, EQ_DEF_OBJ(), curEq || {}, { on: 1 });
-              Doc.dispatch([O.set(['mix'], nextMix)], { label: 'MASTER EQ ON', merge: 'mix:meq:lfoinit' });
-              if (M.flush) M.flush();
-            }
-          } else if (validDst === 'MIX GLUE' || validDst === 'MIX TAPE' || validDst === 'MIX GAIN' || validDst === 'MIX CEIL' || validDst === 'CONSOLE DRIVE') {
-            const cm = sMix.mix;
-            if (!cm || cm.glue == null || cm.tape == null || cm.gain == null || cm.ceiling == null || cm.consoleDrive == null) {
-              const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : {};
-              Doc.dispatch([O.set(['mix'], Object.assign({}, defMix, cm || {}))], { label: 'MASTER MIX INIT', merge: 'mix:bus:lfoinit' });
-              if (M.flush) M.flush();
-            }
-          }
-        }
+      const eqNow = (song().mix || {}).eq;
+      if (ti === MIX_LFO_BANK && /^EQ (LOW|MID|HIGH)$/.test(validDst) && !(eqNow && eqNow.on !== 0)) { // (heard only through the EQ)
+        command('eq.set', { eq: Object.assign({}, eqNow, { on: 1 }) }, { label: 'MASTER EQ ON', merge: 'mix:meq:lfoinit' });
+        if (M.flush) M.flush();
       }
     }
     saveGlobalLfoBanks();
@@ -14880,49 +13149,13 @@ function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false,
     console.warn('Ignored unknown modulation destination:', dstName);
     return false;
   }
-  const cur = Array.isArray(patch.mod) ? clone(patch.mod) : [];
-  const idx = cur.findIndex(r => r && r.dst === validDst);
-  const lfoWasUnused = !cur.some(r => r && r.src === src && r.amt);
-  if (a === 0) {
-    if (idx >= 0) cur.splice(idx, 1);
-  } else if (idx >= 0) {
-    cur[idx].src = src;
-    cur[idx].amt = a;
-  } else {
-    const slot=cur.findIndex(r=>!r?.src||r.dst==='OFF');
-    if(slot<0 && cur.length>=M.MAX_ROUTES)return false;
-    cur[slot<0?cur.length:slot]={src,dst:validDst,amt:a,via:0};
+  const unused = !(patch.mod || []).some(r => r && r.src === src && r.amt), lfo = (patch.lfo || [])[li], start = Object.assign({}, how.lfo);
+  if (fromTrackIdx != null && fromTrackIdx !== ti && unused) {
+    const bank = getLfoBank(fromTrackIdx, s.tracks?.[fromTrackIdx]?.mode === 3 ? (getTrackSoundState(fromTrackIdx).pad || 0) : 0);
+    if (bank && Array.isArray(bank.lfo) && bank.lfo[li]) Object.assign(start, clone(bank.lfo[li]));
   }
-  const base = tr.mode === 3 ? ['tracks', ti, 'kit', pIdx] : ['tracks', ti, 'patch'];
-  const ops = [O.set(base.concat(['mod']), cur.slice(0, 32))];
-  if (a !== 0) {
-    const lfos = Array.isArray(patch.lfo) ? clone(patch.lfo) : [];
-    while (lfos.length <= li) {
-      lfos.push({ shape: 0, rate: 50, div: DEFAULT_LFO_DIV, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [], table: 'LFO SHAPES', pos: 0, posY: 0 });
-    }
-    let lfoDirty = !Array.isArray(patch.lfo) || patch.lfo.length <= li;
-    if (fromTrackIdx != null && fromTrackIdx !== ti && lfoWasUnused) {
-      const srcBank = getLfoBank(fromTrackIdx, fromTrackIdx >= 0 && s.tracks?.[fromTrackIdx]?.mode === 3 ? (getTrackSoundState(fromTrackIdx).pad || 0) : 0);
-      const srcLfo = srcBank && Array.isArray(srcBank.lfo) && srcBank.lfo[li];
-      if (srcLfo) {
-        lfos[li] = clone(srcLfo);
-        lfoDirty = true;
-      }
-    }
-    const tKey = ti + ':' + pIdx + ':' + li;
-    if (lfos[li] && lfoWasUnused && !lfos[li].div && !userFreeLfoKeys.has(tKey)) {
-      lfos[li].div = DEFAULT_LFO_DIV;
-      lfoDirty = true;
-    }
-    if (lfos[li] && !(Number(lfos[li].depth) > 0)) {
-      lfos[li].depth = 100;
-      lfoDirty = true;
-    }
-    if (lfoDirty) ops.push(O.set(base.concat(['lfo']), lfos));
-  }
-  const opts = { label: 'MOD → ' + validDst, merge: 'mod:' + trackIdx + ':' + validDst };
-  if (quiet) dispatchQuiet(ops, opts);
-  else Doc.dispatch(ops, opts);
+  if (unused && !(start.div || (lfo && lfo.div)) && !userFreeLfoKeys.has(ti + ':' + pIdx + ':' + li)) start.div = DEFAULT_LFO_DIV;
+  if (!command('mod.wire', { src, dst: validDst, amt: a, one: true, lfo: start }, { ...soundAt(ti, pIdx), quiet, label: how.label || 'MOD → ' + validDst, merge: 'mod:' + trackIdx + ':' + validDst })) return false;
   return true;
 }
 
@@ -15075,14 +13308,6 @@ function openN9MatrixPopup(trackIdx, src, dst, anchorEl) {
 }
 
 
-const MSEG_PRESETS = {
-  pluck:  { pts: [[8, 100, -40], [260, 12, -55], [480, 0, -35]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 300 },
-  swell:  { pts: [[1800, 100, -25], [2200, 68, 15], [3500, 0, -30]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 4200 },
-  tail30: { pts: [[40, 100, -50], [2500, 72, -10], [8000, 42, -15], [19000, 0, -35]], sus: 1, ls: -1, le: -1, loop: 'NONE', r: 28000 },
-  pulse:  { pts: [[10, 100, 0], [180, 15, -45], [10, 100, 0], [180, 15, -45], [320, 0, -20]], sus: -1, ls: 0, le: 2, loop: 'REPEAT', r: 450 },
-  bounce: { pts: [[10, 100, -30], [240, 0, 50], [180, 72, -30], [200, 0, 50], [140, 46, -30], [220, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 220 },
-  stair:  { pts: [[15, 100, -85], [320, 70, -85], [320, 42, -85], [320, 18, -85], [450, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 380 },
-};
 
 const LFO_SHAPE_TAGS = M.LFO_SHAPES;
 function lfoFreqHz(lfo,bpm) {
@@ -15168,23 +13393,8 @@ function wavecubeAxesForOp(op) {
   };
 }
 
-function wavecubeSetOps(base, op, next) {
-  const ops = [];
-  const isTable = !!(op && op.type === 'TABLE');
-  if (isTable) {
-    if (next.x != null) ops.push(O.set([...base, 'pos'], Math.round(clamp(next.x, 0, 1) * 127)));
-    if (next.y != null) ops.push(O.set([...base, 'posY'], Math.round(clamp(next.y, 0, 1) * 127)));
-    if (next.z != null) ops.push(O.set([...base, 'posZ'], Math.round(clamp(next.z, 0, 1) * 127)));
-  } else {
-    if (next.x != null) {
-      const vx = Math.round(clamp(next.x, 0, 1) * 127);
-      ops.push(O.set([...base, 'posY'], vx));
-      ops.push(O.set([...base, 'pos'], vx));
-    }
-    if (next.y != null) ops.push(O.set([...base, 'posZ'], Math.round(clamp(next.y, 0, 1) * 127)));
-    if (next.z != null) ops.push(O.set([...base, 'damp'], Math.round(clamp(next.z, 0, 1) * 100)));
-  }
-  return ops;
+function wavecubePoint(track, pad, k, next, o) {
+  return command('op.point', { k, ...next }, { ...soundAt(track, pad), ...o });
 }
 
 function wavecubeStackAxis(set) {
@@ -15198,9 +13408,7 @@ function wavecubeStackAxis(set) {
 
 // The route that moves one axis of operator `op`'s cube: a TABLE's own axes; a NEURON cube keeps X, Y and Z in others.
 function wavecubeModDst(op, opIdx, axis) {
-  const g = 'OP ' + 'ABCD'[clamp(Math.round(opIdx || 0), 0, 3)] + ' ';
-  if (op && op.type === 'TABLE') return g + 'TABLE ' + axis;
-  return g + (axis === 'X' ? 'TABLE Y' : (axis === 'Y' ? 'TABLE Z' : 'DAMP'));
+  return app.cubeDest(op, opIdx, axis);
 }
 
 function wavecubeDims(set) {
@@ -15491,9 +13699,8 @@ function bindWavecubePointer() {
     const next = whole
       ? wavecubeAxesOfShape(set, wavecubePlace(set, at.x, at.y, at.z).heard[0].k + by)
       : { [axis]: clamp(at[axis] + by * 0.04, 0, 1) };
-    const base = tr.mode === 3 ? ['tracks', ti, 'kit', pad, 'ops', k] : ['tracks', ti, 'patch', 'ops', k];
     _wcHeld = ti + ':' + k;
-    dispatchQuiet(wavecubeSetOps(base, op, next), { label: whole ? 'WAVECUBE SELECT' : 'WAVECUBE SCRUB', merge: 'wcs:' + ti + ':' + k });
+    wavecubePoint(ti, pad, k, next, { quiet: true, label: whole ? 'WAVECUBE SELECT' : 'WAVECUBE SCRUB', merge: 'wcs:' + ti + ':' + k });
     clearTimeout(pause);
     pause = setTimeout(settle, 500);
     drawAllWavecubeCanvases(performance.now());
@@ -15514,7 +13721,6 @@ function bindWavecubePointer() {
     const cubeIdx = Math.max(0, Number(drag.el.getAttribute('data-cube-idx')) || 0);
     const set = rom[cubeIdx] || rom[0];
     const axis = wavecubeStackAxis(set);
-    const base = tr.mode === 3 ? ['tracks', drag.ti, 'kit', drag.pad, 'ops', drag.op] : ['tracks', drag.ti, 'patch', 'ops', drag.op];
     let next = {};
     const dims = wavecubeDims(set), n = dims[0] * dims[1] * dims[2];
     if (drag.zone === 'zrail') {
@@ -15533,12 +13739,9 @@ function bindWavecubePointer() {
       const row = Math.round(clamp((bottom - localY) / Math.max(1, bottom - top), 0, 1) * (n - 1));
       next = wavecubeAxesOfShape(set, row + Math.trunc((ev.clientX - drag.startX) / 8));
     }
-    const ops = wavecubeSetOps(base, op, next);
-    if (!ops.length) return;
-    const opts = { label: drag.zone === 'wave' ? 'WAVECUBE SELECT' : 'WAVECUBE SCRUB', merge: 'wc:' + drag.ti + ':' + drag.op };
+    if (!Object.keys(next).length) return;
     drag.edited = true;
-    if (quiet) dispatchQuiet(ops, opts);
-    else Doc.dispatch(ops, opts);
+    wavecubePoint(drag.ti, drag.pad, drag.op, next, { quiet, label: drag.zone === 'wave' ? 'WAVECUBE SELECT' : 'WAVECUBE SCRUB', merge: 'wc:' + drag.ti + ':' + drag.op });
     drawAllWavecubeCanvases(performance.now());
   };
   document.addEventListener('pointerdown', ev => {
@@ -15612,8 +13815,7 @@ function bindWavecubePointer() {
     const patch = activePatchFor(tr, pad);
     const curOp = patch && patch.ops && patch.ops[op];
     if (!tr || !curOp) return;
-    const base = tr.mode === 3 ? ['tracks', ti, 'kit', pad, 'ops', op] : ['tracks', ti, 'patch', 'ops', op];
-    Doc.dispatch(wavecubeSetOps(base, curOp, { x: 0.5, y: 0.5, z: 0.5 }), { label: 'WAVECUBE CENTER' });
+    wavecubePoint(ti, pad, op, { x: 0.5, y: 0.5, z: 0.5 }, { label: 'WAVECUBE CENTER' });
     scheduleRender();
   });
 }
@@ -15696,36 +13898,9 @@ function readEqForTarget(targetId) {
 }
 
 function writeEqForTarget(targetId, nextEq, quiet, label) {
-  const s = song();
-  if (!s) return;
-  if (targetId === 'master') {
-    const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : {};
-    const cur = Object.assign({}, defMix, s.mix || {});
-    cur.eq = Object.assign({}, EQ_DEF_OBJ(), nextEq);
-    const ops = [O.set(['mix'], cur)];
-    const opts = { label: label || 'MASTER EQ', merge: 'mix:meq:curve' };
-    if (quiet) dispatchQuiet(ops, opts);
-    else Doc.dispatch(ops, opts);
-  } else if (targetId && targetId.startsWith('track:')) {
-    const ti = Number(targetId.slice(6));
-    if (!s.tracks || !s.tracks[ti]) return;
-    const ops = [O.set(['tracks', ti, 'eq'], Object.assign({}, EQ_DEF_OBJ(), nextEq))];
-    const opts = { label: label || 'TRACK EQ', merge: 'mix:eq:curve:' + ti };
-    if (quiet) dispatchQuiet(ops, opts);
-    else Doc.dispatch(ops, opts);
-  } else if (targetId && targetId.startsWith('pad:')) {
-    const parts = targetId.slice(4).split(':');
-    const ti = Number(parts[0]);
-    const pi = clamp(Number(parts[1]) || 0, 0, lastPad(ti));
-    const kp = s.tracks && s.tracks[ti] && s.tracks[ti].kit && s.tracks[ti].kit[pi];
-    if (!kp) return;
-    const stp = defaultPadStrip(kp.strip);
-    stp.eq = Object.assign({}, EQ_DEF_OBJ(), nextEq);
-    const ops = [O.set(['tracks', ti, 'kit', pi, 'strip'], stp)];
-    const opts = { label: label || 'PAD EQ', merge: 'pad:eq:' + ti + ':' + pi };
-    if (quiet) dispatchQuiet(ops, opts);
-    else Doc.dispatch(ops, opts);
-  }
+  const [kind, t, p] = String(targetId || '').split(':'), ti = Number(t), pad = clamp(Number(p) || 0, 0, kind === 'pad' ? lastPad(ti) : 0);
+  const at = kind === 'master' ? {} : kind === 'track' ? { t: ti } : kind === 'pad' ? { t: ti, pad } : null;
+  if (at) command('eq.set', { ...at, eq: nextEq }, { label: label || kind.toUpperCase() + ' EQ', merge: kind === 'master' ? 'mix:meq:curve' : kind === 'track' ? 'mix:eq:curve:' + ti : 'pad:eq:' + ti + ':' + pad, quiet });
 }
 
 function drawEqSvg(svg, eqObj, activeBand) {
@@ -16009,11 +14184,11 @@ applyCoreStylePrefs(ui.style_prefs, false);
 
 // The pictures on the effects: ui/kit/fx-pictures.js, told what it needs of the Studio.
 const fxPictures = window.S88FxPictures;
-fxPictures.host({ song, insertSpec, clone, O, padStrip: defaultPadStrip, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
+fxPictures.host({ song, insertSpec, render: () => scheduleRender(), command });
 
 // The modelled instruments and their microphones: ui/kit/model-pictures.js.
 const modelPictures = window.S88ModelPictures;
-modelPictures.host({ song, O, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
+modelPictures.host({ song, render: () => scheduleRender(), command });
 
 let _neZoomBound = false;
 function bindNeZoomGestures() {
@@ -16419,7 +14594,7 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
       if (!quiet) scheduleRender();
     } else {
       const keys = Object.keys(fields).join('+');
-      setPatchField(ti, padIdx, ['lfo'], curArr, label || ('LFO ' + (li + 1) + ' ' + keys.toUpperCase()), 'lfopop:' + ti + ':' + li + ':' + keys, !!quiet);
+      command('lfo.put', { k: li, lfo: fields }, { ...soundAt(ti, padIdx), quiet: !!quiet, label: label || ('LFO ' + (li + 1) + ' ' + keys.toUpperCase()), merge: 'lfopop:' + ti + ':' + li + ':' + keys });
     }
     if (lfoCubeCvs) drawLfoCubeCanvas(lfoCubeCvs, lfo, col);
     drawAllLfoCanvases(performance.now());
@@ -16816,17 +14991,10 @@ async function stampLfo(payload,tgt){
   const shape=count=>M.lfoPicture(lfo,[6,7,12].includes(lfo.shape)?4:1,count)
     .map(v=>clamp(.5+.5*v*(lfo.depth??100)/100,0,1));
   if(tgt.hasAttribute('data-auto-track')){
-    const lanes=clone(s.automation||[]);
-    const ti=Number(tgt.dataset.autoTrack);
-    let lane=lanes.find(l=>l.id===tgt.dataset.laneId);
-    if(!lane){
-      lane={id:'lfo-'+Date.now(),name:s.tracks[ti].name+' PAN',
-        target:{track:ti,param:'pan',label:'Pan',lo:-100,hi:100},mode:'override',on:1};
-      lanes.push(lane);
-    }
-    const bars=projectBars(s),count=Math.min(255,Math.ceil(bars*4));
-    lane.points=cleanAutoPoints(shape(count).map((val,i)=>({bar:i*bars/count,val})));
-    Doc.dispatch([O.set(['automation'],lanes)],{label:'DRAW LFO CURVE'});
+    const ti=Number(tgt.dataset.autoTrack),bars=projectBars(s),count=Math.min(255,Math.ceil(bars*4));
+    const points=shape(count).map((val,i)=>({bar:i*bars/count,val})),lane=(s.automation||[]).find(l=>l.id===tgt.dataset.laneId)||app.auto.findLane({track:ti,param:'pan'})?.lane;
+    if(lane)command('auto.points',{id:lane.id,points},{label:'DRAW LFO CURVE'});
+    else command('auto.add',{track:ti,param:'pan',label:'Pan',lo:-100,hi:100,name:laneName(ti,'Pan'),points},{label:'DRAW LFO CURVE'});
   }else{
     const ti=Number(tgt.dataset.track),sec=Number(tgt.dataset.sec),key=tgt.dataset.laneKey;
     const lane=SPL.meta.lanes.find(l=>l.op===tgt.dataset.laneOp);
@@ -16929,9 +15097,6 @@ function bindVecPadPointer() {
       showS88Toast('Cannot modulate ' + dst);
       return;
     }
-    if ((dst === 'VEC X' || dst === 'VEC Y') && song() && song().tracks && song().tracks[ti] && !song().tracks[ti].vecOn) {
-      Doc.dispatch([O.set(['tracks', ti, 'vecOn'], 1)], { label: 'VECTOR XY ON' });
-    }
     tgt.classList.remove('just-modded');
     void tgt.offsetWidth;
     tgt.classList.add('just-modded');
@@ -16962,9 +15127,7 @@ function bindVecPadPointer() {
     if (puck) { puck.style.left = vx + '%'; puck.style.top = vy + '%'; }
     const rd = padEl.parentElement && padEl.parentElement.querySelector('.n9-vec-read');
     if (rd) rd.textContent = 'X' + vx + ' Y' + vy;
-    const ops = [O.set(['tracks', ti, 'vecX'], vx), O.set(['tracks', ti, 'vecY'], vy)];
-    if (quiet) dispatchQuiet(ops, { label: 'VECTOR XY', merge: 'vec:' + ti });
-    else Doc.dispatch(ops, { label: 'VECTOR XY', merge: 'vec:' + ti });
+    command('vector.at', { x: vx, y: vy }, { ...soundAt(ti), quiet, merge: 'vec:' + ti });
   };
   const msegCurveFn = (x, c) => {
     if (c > -0.001 && c < 0.001) return x;
@@ -17139,12 +15302,7 @@ function bindVecPadPointer() {
     const cut = clamp(Math.round(((x - 12) / Math.max(1, w - 24)) * 127), 0, 127);
     const res = clamp(Math.round(((h * 0.54 - y) / Math.max(1, h * 0.36)) * 127), 0, 127);
     updateFltSvgDom(svg, w, h, ftype, cut, res);
-    const tr = song() && song().tracks && song().tracks[ti];
-    const base = tr && tr.mode === 3 ? ['tracks', ti, 'kit', pad] : ['tracks', ti, 'patch'];
-    const ops = [O.set(base.concat(['cut']), cut), O.set(base.concat(['res']), res)];
-    const opts = { label: 'FILTER', merge: 'fltdrag:' + ti };
-    if (quiet) dispatchQuiet(ops, opts);
-    else Doc.dispatch(ops, opts);
+    command('patch.set', { fields: [['cut', cut], ['res', res]] }, { ...soundAt(ti, pad), quiet, label: 'FILTER', merge: 'fltdrag:' + ti });
   };
 
   document.addEventListener('pointerdown', ev => {
@@ -17503,7 +15661,7 @@ function stepVectorOrbits(nowMs) {
     else { vx = 50 + Math.sin(t * 0.8 + ti) * 48; vy = 50; }
     vx = clamp(Math.round(vx), 0, 100);
     vy = clamp(Math.round(vy), 0, 100);
-    dispatchQuiet([O.set(['tracks', ti, 'vecX'], vx), O.set(['tracks', ti, 'vecY'], vy)], { label: 'VEC ORBIT', merge: 'vecorb:' + ti });
+    command('vector.at', { x: vx, y: vy }, { ...soundAt(ti), quiet: true, label: 'VEC ORBIT', played: true });
     document.querySelectorAll('.n9-vec-pad[data-vec-track="' + ti + '"]').forEach(pad => {
       const puck = pad.querySelector('.n9-vec-puck');
       if (puck) { puck.style.left = vx + '%'; puck.style.top = vy + '%'; }
@@ -18055,30 +16213,17 @@ window.addEventListener('keydown', e => {
     const modK = e.metaKey || e.ctrlKey;
     if (modK && kl === 'z') {
       e.preventDefault();
-      if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } }
-      else { if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } }
+      if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { command('edit.redo'); scheduleRender(); } }
+      else { if (Doc.canUndo && Doc.canUndo()) { command('edit.undo'); scheduleRender(); } }
     } else if (modK && kl === 'a' && ui.editor.pat >= 0) {
       e.preventDefault();
       const pat = song().tracks[ui.editor.track].patterns[ui.editor.pat];
       ui.editor.sel = pat && pat.notes ? pat.notes.map((_, i) => i) : [];
       scheduleRender();
-    } else if (modK && kl === 'c' && ui.editor.pat >= 0) {
-      const pat = song().tracks[ui.editor.track].patterns[ui.editor.pat];
-      const sel = (ui.editor.sel || []).filter(i => pat && pat.notes[i]);
-      if (sel.length) {
-        e.preventDefault();
-        ui.editor.clip = sel.map(i => clone(pat.notes[i]));
-      }
-    } else if (modK && kl === 'v' && ui.editor.pat >= 0 && Array.isArray(ui.editor.clip) && ui.editor.clip.length) {
-      e.preventDefault();
-      const pat = song().tracks[ui.editor.track].patterns[ui.editor.pat];
-      const steps = Math.max(1, pat.len || 16);
-      const baseLen = pat.notes.length;
-      const copies = ui.editor.clip.map(nt => Object.assign(clone(nt), { s: mod((nt.s | 0) + 1, steps) }));
-      if (Doc.dispatch(E.addNotes(song(), ui.editor.track, ui.editor.pat, copies), { label: 'PASTE NOTES' })) {
-        ui.editor.sel = copies.map((_, k) => baseLen + k);
-        scheduleRender();
-      }
+    } else if (modK && (kl === 'c' || kl === 'x') && ui.editor.pat >= 0) {
+      if ((ui.editor.sel || []).length) { e.preventDefault(); noteCommand(kl === 'c' ? 'sel.copy' : 'sel.cut'); scheduleRender(); }
+    } else if (modK && kl === 'v' && ui.editor.pat >= 0) {
+      e.preventDefault(); noteCommand('sel.paste', {}, { label: 'PASTE NOTES' }); scheduleRender();
     } else if (modK && kl === 'd') {
       e.preventDefault();
       dispatchAction({ do: 'ne_dup_notes' }, e, document.body);
@@ -18118,8 +16263,8 @@ window.addEventListener('keydown', e => {
   }
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
     e.preventDefault();
-    if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } }
-    else { if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } }
+    if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { command('edit.redo'); scheduleRender(); } }
+    else { if (Doc.canUndo && Doc.canUndo()) { command('edit.undo'); scheduleRender(); } }
   } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open && !ui.scope_open && !ui.vid_dialog && ui.zoom_row !== 'video') {
     if (song() && song().sections && song().sections.length) { e.preventDefault(); removeScene(ui.selected_sec); }
   } else if (e.key === 'Escape') {
@@ -18155,16 +16300,8 @@ async function boot() {
   applyLookClass(ui.look);
   try {
     await Promise.all([M.ready, SPL.ensureReady()]);
-    if (!M.song && M.newSong) M.song = M.newSong();
+    if (!M.song && M.newSong) M.newSong();
     Doc.ensure();
-    // Route engine status/playback ops (tracks[t].cur, automation, recorded notes)
-    // through Doc.fromEngine so they stay in sync with shadow and never push phantom
-    // in-place "EDIT" entries onto the undo stack.
-    M.onEngineOps = (ops, label) => {
-      if (!ops || !ops.length) return false;
-      return Doc.fromEngine ? Doc.fromEngine(ops, label) : false;
-    };
-    M.onEngineSong = (s, label) => (Doc.engineSong ? Doc.engineSong(s, label) : false);
     initialDemoSong = clone(M.song);
 
     // Restore saved user song & workspace state instead of resetting to the demo song!
@@ -18187,7 +16324,7 @@ async function boot() {
           }
         }
       }
-      Doc.load(savedSong, { keepHistory: false });
+      command('song.load', { song: savedSong, fresh: true });
       if (M.flush) M.flush();
     } else if (M.flush) {
       M.flush();
@@ -18379,6 +16516,25 @@ function syncAddress() {
   try { history[step ? 'pushState' : 'replaceState'](null, '', next); } catch (e) { /* the browser's limit on changes a minute */ }
 }
 
+// where a place the commands name (go.notes, go.vid: ui/os/app/pages.js) is in the Studio; an address goes to itself
+function placeOf(key) {
+  const f = frontHere(), t = (f.track || 0) + 1, k = (f.section || 0) + 1, here = '?section=' + k + '&track=' + t;
+  if (/^#\//.test(key)) return key;
+  const at = { arrange: here, notes: here + '&over=notes/' + k + '/' + t, chords: here + '&over=chords/' + k, mix: here + '&view=sound', sound: 'track/' + t + here + '&view=sound', mod: 'track/' + t + here + '&view=sound', vid: 'video', files: 'library/songs',
+    band: here + '&over=compose', design: 'library/effects', help: 'docs', studios: 'library/studios', sample: 'library/samples', audio: here + '&over=clips/' + t, place: here + '&view=sound', memory: here + '&over=cpu', zones: here + '&over=machine' }[key];
+  return at == null ? '' : '#/' + at;
+}
+// what the commands ask of the page showing them (ui/os/host/host.js)
+let drawnFrame = 0;
+window.S88Host.use({
+  say: showS88Toast,
+  frame: () => ++drawnFrame, // (each time asked is a new one: nothing here is drawn a frame at a time)
+  confirm: (q, yes) => window.S88Dialogs.ask(q).then(ok => { if (ok) { yes(); scheduleRender(); } }),
+  prompt: (q, answer) => window.S88Dialogs.ask(q, true).then(v => { if (v != null) { answer(v); scheduleRender(); } }),
+  download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
+  go: key => { const to = placeOf(String(key)); if (to) openAddress(to); else showS88Toast('The Studio has no page for this'); },
+});
+
 async function openAddress(hash) {
   const view = window.S88Routes.parse(hash);
   if (!view) return tryImportFromHash(hash);
@@ -18509,8 +16665,7 @@ async function tryImportFromHash(hash) {
         showS88Toast('Invalid shared song URL');
         return false;
       }
-      if (typeof Doc.load === 'function') Doc.load(loaded);
-      else if (M.setSong) M.setSong(loaded);
+      command('song.load', { song: loaded }, { label: 'SHARED SONG' });
       if (M.flush) M.flush();
       showS88Toast(`Loaded shared song "${loaded.name || 'UNTITLED'}"`);
       scheduleRender();
@@ -18523,14 +16678,7 @@ async function tryImportFromHash(hash) {
         return false;
       }
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, ((song() && song().tracks) || []).length - 1));
-      const ops = [
-        O.set(['tracks', ti, 'patch'], pr.patch),
-        O.set(['tracks', ti, 'vecOn'], pr.vecOn ? 1 : 0),
-        O.set(['tracks', ti, 'vecX'], pr.vecX),
-        O.set(['tracks', ti, 'vecY'], pr.vecY),
-        O.set(['tracks', ti, 'vecOrbit'], pr.vecOrbit),
-      ];
-      Doc.dispatch(ops, { label: 'LOAD N9P1 PRESET ' + pr.name });
+      command('sound.put', { sound: { patch: pr.patch, vec: [pr.vecOn ? 1 : 0, pr.vecX, pr.vecY, pr.vecOrbit] }, name: pr.name ? trackNameOf(pr) : undefined }, { ...soundAt(ti), label: 'LOAD N9P1 PRESET ' + pr.name });
       showS88Toast(`Imported N9P1 "${pr.name}" (${pr.byteLen} B) → Track ${ti + 1}`);
       scheduleRender();
       return true;
@@ -18585,39 +16733,8 @@ function bindRawDeepMenuGlobal() {
 
 function rawAddTrackKind(kind) {
   const s = song();
-  if (!M.newTrack || !Array.isArray(s.tracks)) return;
-  if (s.tracks.length >= M.MAX_TRACKS) {
-    showS88Toast('A song has ' + M.MAX_TRACKS + ' tracks at most');
-    return;
-  }
   const idx = s.tracks.length;
-  let tr;
-  if (kind === 'drums') {
-    const baseKit = (s.tracks.find(t => t && t.mode === 3 && t.kit) || {}).kit;
-    const kit = baseKit ? JSON.parse(JSON.stringify(baseKit)) : null;
-    tr = M.newTrack(idx, { name: 'DRUMS ' + (idx + 1), mode: 3, kit, level: 90 });
-  } else if (kind === 'voice') {
-    const vPatch = M.patch ? M.patch({
-      name: 'VOX-ML ' + (idx + 1),
-      algo: 11,
-      filter: 0,
-      cut: 127,
-      ops: [M.op({ type: 'VOICE', engine: 4, voiceType: 1, style: 1, choir: 1, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } })],
-      lfo: [M.lfo({ div: DEFAULT_LFO_DIV }), M.lfo({ shape: 7, div: DEFAULT_LFO_DIV }), M.lfo({ div: DEFAULT_LFO_DIV })],
-      width: 40,
-    }) : null;
-    tr = M.newTrack(idx, { name: 'VOX-ML ' + (idx + 1), mode: 0, patch: vPatch, level: 84, lyric: 'la ah oh ee' });
-  } else {
-    const mPatch = M.patch ? M.patch({
-      name: 'GRAND PIANO',
-      algo: 0,
-      lfo: [M.lfo({ div: DEFAULT_LFO_DIV }), M.lfo({ shape: 7, div: DEFAULT_LFO_DIV }), M.lfo({ div: DEFAULT_LFO_DIV })],
-    }) : null;
-    tr = M.newTrack(idx, { name: 'TRACK ' + (idx + 1), mode: 0, patch: mPatch, level: 80 });
-  }
-  const nextTracks = s.tracks.concat([tr]);
-  const nextScenes = (s.scenes || []).map(sc => Object.assign({}, sc, { pats: (sc.pats || []).concat([-1]) }));
-  Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'ADD ' + kind.toUpperCase() + ' TRACK' });
+  if (!commandOrSay('track.add', { kind: kind === 'drums' ? 'DRUMS' : kind === 'voice' ? 'VOICE' : 'KEYS', apart: true })) return;
   ui.active_track = idx;
   if (kind === 'voice') {
     if (!ui.row_views) ui.row_views = {};
@@ -18676,7 +16793,7 @@ function buildRawMenuTree(act) {
       { label: 'Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
       { label: 'Look', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
       { label: 'Processor load', radio: true, active: !!ui.cpu_open, onSelect: () => dispatchAction({ do: 'toggle_cpu' }) },
-      { label: 'Manual', onSelect: () => { location.hash = '#/docs'; } },
+      { label: 'Manual', onSelect: () => command('go.to', { address: '#/docs' }) },
       { label: 'Help with a control', onSelect: () => dispatchAction({ do: 'doc_ask' }) },
     ];
   }
@@ -18873,14 +16990,7 @@ function buildRawMenuTree(act) {
       : (ps.pcmA != null && ps.pcmA >= 0 ? 9 : clamp(Math.round(ps.coreA != null ? ps.coreA : 0), 0, 11));
     const curProg = clamp(Math.round((slot === 'B' ? ps.morphTarget : ps.program) || 0), 0, 182);
     const setDdField = (field, val, label) => {
-      const liveTr = song() && song().tracks && song().tracks[ti];
-      const liveOp = liveTr && liveTr.patch && Array.isArray(liveTr.patch.ops) ? liveTr.patch.ops[opIdx] : null;
-      if (!liveOp || !liveOp.inst || !Array.isArray(liveOp.inst.parts)) return;
-      const nextInst = clone(liveOp.inst);
-      const ddN = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
-      if (!ddN) return;
-      ddN.set = Object.assign({}, ddN.set || {}, { [field]: val });
-      Doc.dispatch([O.set(['tracks', ti, 'patch', 'ops', opIdx, 'inst'], nextInst)], { label });
+      if (!command('op.model', { k: opIdx, set: { [field]: val } }, { ...soundAt(ti), label })) return;
       scheduleRender();
       previewNote(ti, 60, 420);
     };
@@ -18977,18 +17087,8 @@ function buildRawMenuTree(act) {
       active: curName === (t && t.name),
       onSelect: () => {
         const nm = (t && t.name) ? String(t.name) : 'CUBE';
-        const curTr = song() && song().tracks && song().tracks[ti];
-        const curOp = (curTr && curTr.patch && Array.isArray(curTr.patch.ops) && curTr.patch.ops[opIdx]) || {};
-        const nextOp = clone(curOp);
-        nextOp.type = 'TABLE';
-        nextOp.table = nm;
-        if (!nextOp.pos && !nextOp.posY && !nextOp.posZ) {
-          nextOp.pos = 64;
-          nextOp.posY = 64;
-          nextOp.posZ = 64;
-        }
-        const base = (curTr && curTr.mode === 3) ? ['tracks', ti, 'kit', 0, 'ops', opIdx] : ['tracks', ti, 'patch', 'ops', opIdx];
-        Doc.dispatch([O.set(base, nextOp)], { label: 'WAVECUBE ' + nm });
+        const at0 = activePatchFor(song().tracks[ti], 0), was = (at0 && at0.ops && at0.ops[opIdx]) || {};
+        command('op.put', { k: opIdx, op: { type: 'TABLE', table: nm, ...(was.pos || was.posY || was.posZ ? {} : { pos: 64, posY: 64, posZ: 64 }) } }, { ...soundAt(ti), label: 'WAVECUBE ' + nm });
         scheduleRender();
         previewNote(ti, 60, 320);
       },
@@ -19235,13 +17335,12 @@ function buildRawMenuTree(act) {
         setTimeout(() => { const f = document.getElementById('track-rename'); if (f) { f.focus(); f.select(); } }, 60);
       } },
       { label: 'Duplicate', onSelect: () => {
-        const ops = E.duplicateTrack(s, ti);
-        if (ops.length) Doc.dispatch(ops, { label: 'DUP TRACK' });
+        commandOrSay('track.dup', { t: ti });
         scheduleRender();
       } },
       { label: 'Remove', onSelect: () => {
         if (s.tracks.length <= 1) return;
-        Doc.dispatch(E.removeTrack(s, ti), { label: 'REMOVE TRACK' });
+        command('track.remove', { t: ti });
         ui.into_pick = null;
         ui.active_track = clamp(ui.active_track, 0, M.song.tracks.length - 1);
         scheduleRender();
@@ -19297,13 +17396,11 @@ function buildRawMenuTree(act) {
       { label: 'Add Insert FX', children: fxPictures.menu(splInsertItems(s, ti, null, null).concat(fxTypes.map(ft => ({
         label: ft,
         onSelect: () => {
-          const liveTr = song().tracks && song().tracks[ti];
-          const liveIns = insertsWith(liveTr && liveTr.inserts, firstEmptyInsert(liveTr && liveTr.inserts), ft);
-          if (!liveIns) {
+          if (app.insertFree(song().tracks[ti] && song().tracks[ti].inserts) >= M.MAX_INSERTS) {
             showS88Toast('Max ' + M.MAX_INSERTS + ' insert FX per track');
             return;
           }
-          Doc.dispatch([O.set(['tracks', ti, 'inserts'], liveIns)], { label: 'ADD FX ' + ft });
+          if (!commandOrSay('insert.add', { t: ti, type: ft }, { label: 'ADD FX ' + ft })) return;
           showS88Toast('Added ' + ft);
           scheduleRender();
         },
@@ -19327,7 +17424,7 @@ function buildRawMenuTree(act) {
         label: nm,
         radio: true,
         active: (tr.out || 0) === oi,
-        onSelect: () => { Doc.dispatch([O.set(['tracks', ti, 'out'], oi)], { label: 'ROUTE ' + nm }); scheduleRender(); },
+        onSelect: () => { command('track.out', { t: ti, value: oi }, { label: 'ROUTE ' + nm }); scheduleRender(); },
       })) },
     );
     return items; // (in the order the sound runs: its effects, tone, then where it goes)
@@ -19536,39 +17633,16 @@ function hydrateHarmonyLab() {
       const pNow = sNow.progs && sNow.progs[progIdx];
       const curCh = pNow && pNow.chords[idx];
       if (!curCh) return;
-      const aLat = H.latticeOf(pc - (sNow.key || 0));
-      const nextCh = H.chordAt({ at: [aLat[0], aLat[1], z], beats: curCh.beats != null ? curCh.beats : 4 }, sNow);
-      if (curCh.pedal) nextCh.pedal = Object.assign({}, curCh.pedal);
-      if (curCh.addBass) nextCh.addBass = 1;
-      const nextList = pNow.chords.map((c2, k) => (k === idx ? nextCh : c2));
-      const ops = syncChordTextOps(sNow, [O.set(['progs', progIdx, 'chords'], nextList)]);
-      if (quiet) {
-        if (dispatchQuiet(ops, { label: 'MOVE CHORD TRIAD', merge: 'triad:' + dragId })) {
-          previewChord(nextCh, progIdx, idx);
-        }
-      } else {
-        if (ui.chord_pop) ui.chord_pop.sel = idx;
-        if (Doc.dispatch(ops, { label: 'MOVE CHORD TRIAD', merge: 'triad:' + dragId })) {
-          previewChord(nextCh, progIdx, idx);
-        }
-        scheduleRender();
-      }
+      const done = chordEdit('chord.triad', { p: progIdx, i: idx, pc, minor: z === 1 }, { label: 'MOVE CHORD TRIAD', merge: 'triad:' + dragId, quiet }, quiet ? null : idx);
+      if (done && !quiet) scheduleRender();
     },
     onSetBeats: (idx, beats, dragId, quiet) => {
       const sNow = song();
       const pNow = sNow.progs && sNow.progs[progIdx];
       const curCh = pNow && pNow.chords[idx];
       if (!curCh) return;
-      const nextB = clamp(beats, 1, 64);
-      const nextList = pNow.chords.slice();
-      nextList[idx] = Object.assign({}, curCh, { beats: nextB });
-      const ops = syncChordTextOps(sNow, [O.set(['progs', progIdx, 'chords'], nextList)]);
-      if (quiet) {
-        dispatchQuiet(ops, { label: 'CHORD LENGTH', merge: 'ring:' + dragId });
-      } else {
-        Doc.dispatch(ops, { label: 'CHORD LENGTH', merge: 'ring:' + dragId });
-        scheduleRender();
-      }
+      chordBeats(progIdx, idx, beats, { merge: 'ring:' + dragId, quiet });
+      if (!quiet) scheduleRender();
     },
     onWheelBeats: (idx, delta) => {
       const sNow = song();
@@ -19576,7 +17650,7 @@ function hydrateHarmonyLab() {
       const ch = pNow && pNow.chords[idx];
       if (!ch) return;
       const nextB = clamp(Math.round((ch.beats || 4) + delta), 1, 64);
-      if (nextB !== ch.beats) updateChordAt(progIdx, idx, { beats: nextB }, 'CHORD LENGTH', null, false);
+      if (nextB !== ch.beats) chordBeats(progIdx, idx, nextB);
     },
     onModulate: (pc, z) => {
       const sNow = song();
@@ -19753,7 +17827,7 @@ function getLearnHost() {
       }
       if (ops.length) {
         ops.push(O.set(['scenes'], nextScenes));
-        Doc.dispatch(ops, { label: label || 'LOAD LESSON' });
+        editSong(ops, { label: label || 'LOAD LESSON' });
         stopLearnAudio();
         ui.raw_drawer = '';
         scheduleRender();
@@ -19813,7 +17887,7 @@ window.S88Tutorial.host({
     if (!r.ok) throw new Error(r.error);
     stopPlayback();
     const id = 'tutorial-' + Date.now().toString(36);
-    Doc.load(Object.assign(r.song, { id, name: String(title).toUpperCase() }), { undoable: true, label: 'NEW SONG' });
+    command('song.load', { song: Object.assign(r.song, { id, name: String(title).toUpperCase() }) }, { label: 'NEW SONG' });
     ui.active_track = 0; ui.selected_sec = 0; ui.editor = null; ui.zoom_row = null;
     flushDraftSync();
     scheduleRender();
@@ -19853,7 +17927,7 @@ function makeStudioHost() {
     toast: showS88Toast,
     ready: ensureBandReady, // (the genre page's: genre-page.js)
     composeGenre: (genre, seed, takes) => composerSong(genre, undefined, seed, takes),
-    openComposed: (made, name, hear) => { Doc.load(clone(made), { undoable: true, label: 'NEW ' + name }); if (hear) { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); } else ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
+    openComposed: (made, name, hear) => { command('song.load', { song: clone(made) }, { label: 'NEW ' + name }); if (hear) { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); } else ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
     changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
@@ -19893,15 +17967,16 @@ function makeStudioHost() {
     setTrackMix: (ti, pan, level) => {
       const sNow = song();
       if (!sNow || !sNow.tracks[ti]) return;
-      Doc.dispatch([O.set(['tracks', ti, 'pan'], clamp(pan, -100, 100)), O.set(['tracks', ti, 'level'], clamp(level, 0, 100))], { label: 'BANDSTAND MIX', merge: 'bandstand-' + ti });
+      const how = { label: 'BANDSTAND MIX', merge: 'bandstand-' + ti };
+      command('track.pan', { t: ti, value: pan }, how);
+      command('track.level', { t: ti, value: level }, how);
     },
     setTrackFilter: (cut, res, rev, label) => {
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
       if (!song()?.tracks?.[ti]) return;
-      Doc.dispatch([
-        O.set(['tracks', ti, 'patch', 'cut'], cut),
-        O.set(['tracks', ti, 'patch', 'res'], res),
-      ], { label: 'RACK ' + label });
+      const how = { at: { track: ti }, label: 'RACK ' + label, merge: 'rack-filter:' + performance.now() };
+      command('patch.value', { key: 'cut', value: cut }, how);
+      command('patch.value', { key: 'res', value: res }, how);
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
       ui.row_views[String(ti)] = 'sound';
       ui.raw_drawer = '';
@@ -19918,21 +17993,18 @@ function makeStudioHost() {
       const idx = clamp(Number(ti) || 0, 0, Math.max(0, (sNow && sNow.tracks ? sNow.tracks.length : 1) - 1));
       if (!sNow || !sNow.tracks || !sNow.tracks[idx]) return;
       const v = clamp(Number(normVal) || 0, 0, 1);
-      if (param === 'cutoff') Doc.dispatch([O.set(['tracks', idx, 'patch', 'cut'], Math.round(v * 127))], { label: 'STUDIO CUTOFF' });
-      else if (param === 'res') Doc.dispatch([O.set(['tracks', idx, 'patch', 'res'], Math.round(v * 127))], { label: 'STUDIO RES' });
-      else if (param === 'drive') Doc.dispatch([O.set(['tracks', idx, 'patch', 'drive'], Math.round(v * 100))], { label: 'STUDIO DRIVE' });
-      else if (param === 'level') Doc.dispatch([O.set(['tracks', idx, 'level'], Math.round(v * 100))], { label: 'STUDIO LEVEL' });
-      else if (param === 'pan') Doc.dispatch([O.set(['tracks', idx, 'pan'], Math.round(v * 200 - 100))], { label: 'STUDIO PAN' });
-      else if (param === 'send') {
-        const sends = Array.isArray(sNow.tracks[idx].sends) ? sNow.tracks[idx].sends.slice() : [0, 0, 0];
-        sends[2] = Math.round(v * 100);
-        Doc.dispatch([O.set(['tracks', idx, 'sends'], sends)], { label: 'STUDIO SPACE' });
-      }
+      const knob = (key, value, label) => command('patch.value', { key, value }, { at: { track: idx }, label });
+      if (param === 'cutoff') knob('cut', Math.round(v * 127), 'STUDIO CUTOFF');
+      else if (param === 'res') knob('res', Math.round(v * 127), 'STUDIO RES');
+      else if (param === 'drive') knob('drive', Math.round(v * 100), 'STUDIO DRIVE');
+      else if (param === 'level') command('track.level', { t: idx, value: Math.round(v * 100) }, { label: 'STUDIO LEVEL' });
+      else if (param === 'pan') command('track.pan', { t: idx, value: Math.round(v * 200 - 100) }, { label: 'STUDIO PAN' });
+      else if (param === 'send') command('track.send', { t: idx, k: 2, value: Math.round(v * 100) }, { label: 'STUDIO SPACE' });
     },
     stopPlayback,
     keepSong: (next, name) => {
       stopPlayback();
-      Doc.load(next, { undoable: true, label: 'OPEN ' + String(name).toUpperCase() });
+      command('song.load', { song: next }, { label: 'OPEN ' + String(name).toUpperCase() });
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
       ui.raw_drawer = '';
       flushDraftSync();
@@ -20377,7 +18449,7 @@ function applyGenreQualTransform() {
   }
   const res = GQ.transformSong(gqRuntime.baseline, gqRuntime.curves);
   gqRuntime.summary = res.summary || '';
-  Doc.dispatch([
+  editSong([
     O.set(['tracks'], res.tracks),
     O.set(['scenes'], res.scenes),
     O.set(['swing'], res.swing),
@@ -20425,10 +18497,6 @@ function bindTempoPointer() {
     return { bar: clamp(Math.round((ev.clientX - r.left) / k / activeBarW() * snap) / snap, 0, totalSongBars(song())),
       bpm: clamp(Math.round(range[1] - ((ev.clientY - r.top) / k - 6) / (TEMPO_H - 12) * (range[1] - range[0])), 20, 300) };
   };
-  const put = (pts, label, merge, quiet) => {
-    const ops = [O.set(['tempo'], pts)], edit = merge ? { label, merge } : { label };
-    if (quiet) dispatchQuiet(ops, edit); else { Doc.dispatch(ops, edit); scheduleRender(); }
-  };
   const draw = svg => { // (while it is dragged the row is redrawn in place)
     const c = getTempoCurveCtx(song());
     if (!c) return;
@@ -20444,22 +18512,16 @@ function bindTempoPointer() {
     if (!svg) return;
     ev.preventDefault();
     const s = song(), range = tempoRange(s), dot = near(ev, '[data-tempo-pt]');
-    const pts = tempoPoints(s);
-    if (dot) { _tempoDrag = { svg, i: Number(dot.getAttribute('data-tempo-pt')), pts, range, x: ev.clientX, y: ev.clientY, moved: false, merge: 'tempo:' + (++serial) }; return; }
-    const p = Object.assign(place(svg, ev, range), { to: 'LINE' });
-    if (!pts.length && p.bar > 0) pts.push({ bar: 0, bpm: s.bpm, to: 'LINE' }); // (the first: from the song's own tempo to it)
-    pts.push(p);
-    put(pts.sort((a, b) => a.bar - b.bar), 'ADD TEMPO POINT');
+    if (dot) { _tempoDrag = { svg, i: Number(dot.getAttribute('data-tempo-pt')), range, x: ev.clientX, y: ev.clientY, moved: false, merge: 'tempo:' + (++serial) }; return; }
+    command('tempo.point', place(svg, ev, range));
+    scheduleRender();
   });
   window.addEventListener('pointermove', ev => {
     const d = _tempoDrag;
-    if (!d || !d.pts[d.i]) return;
+    if (!d) return;
     if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 3) return;
     d.moved = true;
-    const p = place(d.svg, ev, d.range), a = d.pts[d.i - 1], b = d.pts[d.i + 1];
-    d.pts[d.i].bar = clamp(p.bar, a ? a.bar : 0, b ? b.bar : 9999);
-    d.pts[d.i].bpm = p.bpm;
-    put(clone(d.pts), 'MOVE TEMPO POINT', d.merge, true);
+    command('tempo.point', { ...place(d.svg, ev, d.range), index: d.i }, { merge: d.merge, quiet: true });
     draw(d.svg);
   });
   const done = () => {
@@ -20469,10 +18531,9 @@ function bindTempoPointer() {
     if (d.moved) { scheduleRender(); return; }
     clearTimeout(cycle); // (a click: the next shape, unless it is the first half of a double one)
     cycle = setTimeout(() => {
-      const pts = tempoPoints(song()), p = pts[d.i], names = M.TEMPO_TO;
-      if (!p) return;
-      p.to = names[(names.indexOf(p.to || 'HOLD') + 1) % names.length];
-      put(pts, 'TEMPO ' + p.to);
+      if (!tempoPoints(song())[d.i]) return;
+      command('tempo.shape', { index: d.i });
+      scheduleRender();
     }, 260);
   };
   window.addEventListener('pointerup', done);
@@ -20482,9 +18543,8 @@ function bindTempoPointer() {
     if (!dot) return;
     ev.preventDefault();
     clearTimeout(cycle);
-    const pts = tempoPoints(song());
-    pts.splice(Number(dot.getAttribute('data-tempo-pt')), 1);
-    put(pts, 'REMOVE TEMPO POINT');
+    command('tempo.pointDel', { index: Number(dot.getAttribute('data-tempo-pt')) });
+    scheduleRender();
   });
 }
 
@@ -20499,16 +18559,7 @@ function bindAutoLanePointer() {
     const val = clamp(1 - (ev.clientY - r.top - 5) / Math.max(1, r.height - 10), 0, 1);
     return { bar: Math.round(bar * 4) / 4, val: Math.round(val * 100) / 100 };
   };
-  const writePoints = (laneId, pts, quiet, label) => {
-    const s = song();
-    const lanes = Array.isArray(s.automation) ? clone(s.automation) : [];
-    const idx = lanes.findIndex(l => l && l.id === laneId);
-    if (idx < 0) return;
-    lanes[idx].points = cleanAutoPoints(pts);
-    const ops = [O.set(['automation'], lanes)];
-    if (quiet) dispatchQuiet(ops, { label, merge: 'auto:' + laneId });
-    else Doc.dispatch(ops, { label, merge: 'auto:' + laneId });
-  };
+  const writePoints = (laneId, points, quiet, label) => command('auto.points', { id: laneId, points: clone(points) }, { label, merge: 'auto:' + laneId, quiet });
   document.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
     const ptEl = ev.target && ev.target.closest ? ev.target.closest('circle[data-auto-pt]') : null;
@@ -20619,6 +18670,6 @@ function paintInto(el, nodes) {
   if (was && canPatchNode(was, tree)) patchNode(el, was, tree, false); else el.replaceChildren(...nodes.map(n => mountNode(n)).filter(Boolean));
   el._tree = tree; _idleCanvasPainted = false; // (its canvases are painted once, playing or not)
 }
-window.S88SplHome = { act: a => dispatchAction(a, null, null), quiet: dispatchQuiet, render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, paint: paintInto, automation: { eval: evalAutoLane, params: AUTO_PARAMS, engineParam: findEngineParamIdx } };
+window.S88SplHome = { act: a => dispatchAction(a, null, null), command, render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, paint: paintInto, automation: { eval: evalAutoLane, params: AUTO_PARAMS, engineParam: findEngineParamIdx } };
 boot();
 })();

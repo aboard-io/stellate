@@ -40,7 +40,7 @@ try {
   // a turn: printed, kept as a loop, kept as notes
   const [file] = await Promise.all([p.waitForEvent('download'), press('Print WAV')]), data = readFileSync(await file.path()); assert.equal(data.toString('ascii', 0, 4), 'RIFF'); assert.equal(data.readUInt32LE(4) + 8, data.length);
   let top = 0; for (let i = 44; i + 1 < data.length; i += 2) top = Math.max(top, Math.abs(data.readInt16LE(i))); assert(top > 1500 && top < 32700, 'heard, unclipped: ' + top);
-  await p.getByLabel('Loop name').fill('Tin'); await press('Keep loop'); await p.waitForFunction(() => S88Workshop.takes.length === 1); assert.equal(await p.evaluate(() => S88Workshop.takes[0].data.length), Math.round(48000 * 240 / 112));
+  await p.getByLabel('Loop name').fill('Tin'); await press('Keep loop'); await p.waitForFunction(() => S88LabTakes.list.length === 1); assert.equal(await p.evaluate(() => S88LabTakes.list[0].data.length), Math.round(48000 * 240 / 112));
   await press('Keep notes'); await p.waitForFunction(() => S88.song.tracks.some(t => t.patterns.some(q => q.name === 'HUNDRED' && q.notes.length === 8)));
   // another patch
   await p.evaluate(async () => { location.hash = '#/open/lab/buchla-100'; }); await p.locator('.hp-plate').first().waitFor();

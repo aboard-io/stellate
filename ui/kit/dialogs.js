@@ -177,5 +177,18 @@ const MENUS = {
   },
 };
 
-root.S88Dialogs = { menu: (name, a) => (MENUS[name] ? MENUS[name](a || {}) : null), load, beats };
+// ---- a question a command asks before it runs (S88Host's confirm and prompt): yes or no, or a line of text
+/** @param {{ title: string, text?: string, value?: string, max?: number, upper?: boolean, ok?: string }} q @param {boolean} [line] asks for text @returns {Promise<string | boolean | null>} */
+function ask(q, line) {
+  return new Promise(done => {
+    const field = line ? h('input', { type: 'text', value: q.value || '', maxlength: q.max || 40, 'aria-label': q.text || q.title }) : null;
+    const box = h('dialog.dg-ask', { 'aria-label': q.title }, h('form', { method: 'dialog' }, h('h2', null, q.title), q.text ? h('p', null, q.text) : null, field,
+      h('div.dg-ask-do', null, h('button', { value: '' }, 'CANCEL'), h('button.is-yes', { value: 'yes' }, q.ok || 'OK'))));
+    box.addEventListener('keydown', e => e.stopPropagation());
+    if (field) field.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.close('yes'); } });
+    box.addEventListener('close', () => { const yes = box.returnValue === 'yes'; box.remove(); done(field ? (yes ? (q.upper ? field.value.toUpperCase() : field.value) : null) : yes); });
+    doc.body.append(box); box.showModal(); if (field) { field.focus(); field.select(); }
+  });
+}
+root.S88Dialogs = { ask, menu: (name, a) => (MENUS[name] ? MENUS[name](a || {}) : null), load, beats };
 })(window);

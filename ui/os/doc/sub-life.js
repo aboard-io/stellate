@@ -64,7 +64,7 @@ const isShape = (/** @type {string} */ t) => A().SHAPES.some((/** @type {[string
 /** what a command asks for (a rule by name, a first picture by its shape's name), as change() takes it */
 function asked(/** @type {any} */ s, /** @type {boolean} */ drum, /** @type {any} */ u, /** @type {any} */ a) {
   /** @type {any} */ const by = {}; for (const f of Object.keys(DEFAULTS).concat('cells')) if (a[f] != null) by[f] = a[f];
-  if (by.rule != null) by.rule = ruleOf(by.rule); if (a.seed != null && !a.cells && !a.shape) by.cells = null;
+  if (by.rule != null) by.rule = ruleOf(by.rule); if ((a.seed != null || a.fill != null) && !a.cells && !a.shape) by.cells = null;
   if (a.shape != null) { const [id] = A().SHAPES.find((/** @type {[string, string]} */ [i, name]) => i === String(a.shape).toLowerCase() || name === String(a.shape).toUpperCase()) || ['random'], g = grid(s, drum, Object.assign({}, u, { life: Object.assign({}, u.life, by) })); by.cells = A().shape(id, g.rows, g.cols, by.rule || of(u).rule); }
   return by;
 }

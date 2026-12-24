@@ -126,12 +126,24 @@ C.defs('notes', [
   { id: 'words.set', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
     tip: 'Put the syllables typed onto the notes, one a note', gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
     run: (c, a) => W.write(c, a.idxs, a.syl) },
+  // a whole lyric, over every pattern of the track in the order the song plays them, so a later scene goes on where the one before
+  // stopped; it starts again when it runs out. syl: its syllables where the caller has them from the engine
+  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OVER THE SONG', icon: 'pVoice', requires: ['!drum'], tip: 'A lyric over every pattern of this track, in the order the song plays them. No text takes the words away',
+    gen: (c, r) => ({ text: ['la lu- ly oh', 'river run', ''][rnd(r, 3)] }),
+    run: (c, a) => { const text = String(a.text).trim().slice(0, 2000), syl = !text ? [] : a.syl && a.syl.length ? a.syl : W.split(text, W.lang(c.tr)), ops = [O.set(['tracks', c.t, 'lyric'], text), O.set(['tracks', c.t, 'word'], 0)];
+      const order = [...new Set(c.s.sections.map(x => E.sceneOf(c.s, c.s.sections.indexOf(x))?.pats[c.t] ?? -1).concat(c.tr.cur || 0, c.tr.patterns.map((_, i) => i)))].filter(p => !!c.tr.patterns[p]);
+      let d = O.applyAll(c.s, ops), at = 0;
+      for (const p of order) { const tr = d.tracks[c.t], pat = tr.patterns[p], idxs = pat.notes.map((_, i) => i), n = W.onsets(pat).length; if (!n) continue;
+        const o = W.write({ ...c, s: d, tr, p, pat }, idxs, Array.from({ length: n }, (_, k) => syl.length ? syl[(at + k) % syl.length] : null)); at += n; ops.push(...o); d = O.applyAll(d, o); }
+      return ops; } },
+  { id: 'track.lyric', args: {}, label: 'LYRIC', noIcon: 'text', requires: ['!drum'], tip: 'The words a singing track takes, one a note, where its notes have none of their own', value: { path: c => ['tracks', c.t, 'lyric'] }, gen: (c, r) => ({ value: ['la lu ly', 'oh river', ''][rnd(r, 3)] }) },
+  { id: 'track.word', args: {}, label: 'NEXT WORD', noIcon: 'a number', requires: ['!drum'], tip: 'Which word of the lyric is sung next. 0 is the first', value: { path: c => ['tracks', c.t, 'word'] }, gen: (c, r) => ({ value: rnd(r, 8) }) },
   { id: 'note.word', args: { i: 'int' }, label: 'RETYPE THE SYLLABLE', icon: 'rename', requires: ['!drum', 'words.note'], tip: 'Retype what this note sings, or its sounds in slashes',
     prompt: { title: 'THE SYLLABLE', text: 'What this note sings. A hyphen after it goes on into the next note. Sounds go in slashes like /HH AY1/', value: (c, a) => W.text(c.pat.notes[a.i]), max: 64, upper: false },
     gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { value: ['la', 'hal-', '-', '_', '/HH AY1/', 'oh'][rnd(r, 6)] }); }, run: (c, a) => W.retype(c, a.i, a.value) },
   { id: 'words.edit', args: { i: 'int' }, label: 'TYPE THE WORDS', icon: 'rename', requires: ['!drum', 'words.note'], tip: 'Type the word above this note. Space or a hyphen goes on to the next',
     gen: noteArgs, run: (c, a) => { W.startEdit(W.target(c, a.i)); } },
-  { id: 'menu.words', args: { open: 'fn?' }, label: 'WORDS', icon: 'pVoice', requires: ['!drum'], tip: 'The words: LYRIC, SAY IT, the language, the words of another track', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.words', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'WORDS', icon: 'pVoice', requires: ['!drum'], tip: 'The words: LYRIC, SAY IT, the language, the words of another track', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'menu.pron', args: {}, label: 'SAY IT AS', icon: 'caret', requires: ['!drum'], tip: "How this word is said: the song's own way, or the dictionary's", gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'voice.say', args: {}, label: 'SAY IT', short: 'SAY IT', icon: 'speaker', tip: 'Speak the words of this pattern once', gen: () => ({}), run: c => { if (M.say) M.say(c.t); } },
   { id: 'note.lead', args: { i: 'int', value: 'int' }, label: 'CONSONANTS EARLY', noIcon: "a drag on the word's left edge", requires: ['!drum', 'words.note'], tip: 'How early its consonants start before the beat',

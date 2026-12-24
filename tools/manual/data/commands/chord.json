@@ -492,6 +492,25 @@
     "prog.set.keep",
     "prog.set.remove"
    ]
+  },
+  "chord.triad": {
+   "about": "Makes a chord of a sequence a triad on a root: major, or minor with `minor`. The length of the chord stays.",
+   "args": {
+    "pc": "The root, in semitones above C: 0 is C and 11 is B.",
+    "minor": "`true` makes a minor triad. Without it, a major one."
+   },
+   "ranges": {
+    "pc": "0 to 11"
+   },
+   "needs": "a chord of a sequence",
+   "changes": "the chord in the sequence",
+   "errors": "`chord.triad REFUSED` when `pc` is not 0 to 11.",
+   "notes": "The chord is set against the key of the song, so it follows when the key changes. A pedal and an added bass that the chord had stay.",
+   "example": "chord.triad p=0 i=0 pc=3 minor=true\nsay song.progs[0].chords[0]",
+   "see": [
+    "chord.add",
+    "chord.deg"
+   ]
   }
  }
 }

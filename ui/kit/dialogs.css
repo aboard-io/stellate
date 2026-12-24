@@ -130,3 +130,11 @@ html[data-theme="obsidian"] :is(.scope-kpi-val[data-tone="good"], .cpu-kpi-val.h
   .dg-zone { grid-template-columns: 12px 1fr 1fr 40px; padding-bottom: 10px; border-bottom: var(--b1); } .dg-zone .p-slider { grid-column: 1 / -1; order: 2; } .dg-zone > .p-btn { order: 1; }
 }
 @media (pointer: coarse) { .dg .p-btn, .dg .p-menu, .dg .k-seg-btn, .dg .p-slider, .dg .k-more-sum, .dg-route { min-height: 44px; } }
+
+/* a question a command asks before it runs */
+.dg-ask { border: var(--b2); padding: 16px; min-width: 260px; max-width: min(420px, 90vw); background: var(--surf); color: var(--ink); }
+.dg-ask::backdrop { background: rgb(0 0 0 / .35); }
+.dg-ask h2 { margin: 0 0 8px; font-size: 14px; }
+.dg-ask p { margin: 0 0 12px; }
+.dg-ask input { width: 100%; box-sizing: border-box; margin-bottom: 12px; font: inherit; }
+.dg-ask-do { display: flex; justify-content: flex-end; gap: 8px; }

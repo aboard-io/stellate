@@ -1,0 +1,15 @@
+# The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track.
+# Put graphical.rhythmicon after the drawing to hear eight harmonics beat together.
+use "music"
+song.init
+song.name value="DRAWN SOUND"
+song.bpm value=112
+graphical.wipe
+for step in range(32)
+  graphical.cell step=step + 1 row=9 + round(5 * sin(step * 0.4)) on=true
+  if step % 8 == 0
+    graphical.cell step=step + 1 row=1 on=true
+  end
+end
+graphical.keep t=2
+section.bars k=0 bars=8

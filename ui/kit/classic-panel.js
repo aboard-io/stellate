@@ -77,7 +77,7 @@ function wheel(face, w, o) {
 function wheels(box, track) {
   const H = () => root.S88Hosts, put = (el, v, done) => {
     const lo = +el.dataset.min, hi = +el.dataset.max; v = Math.max(lo, Math.min(hi, v)); turnWheel(el, v);
-    const r = H().setOps(root.S88.song, track, el.dataset.clWheel, v); if (r.ops.length) root.S88Doc.dispatch(r.ops, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false } : {}) }); void done; };
+    root.S88C.exec('track.knob', { t: track, key: el.dataset.clWheel, value: v }, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false } : {}) }); void done; };
   box.querySelectorAll('[data-cl-wheel]').forEach(el => {
     const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
     el.addEventListener('pointerdown', ev => {
@@ -94,7 +94,7 @@ function wheels(box, track) {
 }
 /** one of several: the filter's chips, and whatever else is chosen by pressing it */
 function picked(box, track, key, v, label) {
-  const r = root.S88Hosts.setOps(root.S88.song, track, key, v); if (r.ops.length) root.S88Doc.dispatch(r.ops, { label }); showPicked(box, key, v);
+  root.S88C.exec('track.knob', { t: track, key, value: v }, { label }); showPicked(box, key, v);
 }
 function showPicked(box, key, v) { box.querySelectorAll('[data-cl-pick]').forEach(b => { if (b.dataset.clPick !== key) return; const on = +b.dataset.to === Math.round(v); if (on === b.classList.contains('is-in')) return; b.classList.toggle('is-in', on); b.setAttribute('aria-pressed', String(on)); }); }
 const turnWheel = (el, v) => { el.style.setProperty('--at', frame9(v, { min: +el.dataset.min, max: +el.dataset.max })); el.setAttribute('aria-valuenow', f(v)); };
@@ -145,7 +145,7 @@ function bind(el, face, track, machine) {
   if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face); live = () => { before(); see(); }; }
   if (face.spec.drums) {
     const D = root.S88ClassicDrums, o = { ...face.spec.drums, track, machine }, H = root.S88Hosts; D.bind(box, o); D.voices(box); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
-    HW().bindControls(box, (k, v) => { const key = k.dataset.rkNode + '.' + k.dataset.rkParam, r = H.setOps(root.S88.song, track, key, v); if (r.ops.length) root.S88Doc.dispatch(r.ops, { label: key.replace('.', ' '), merge: 'drums ' + track + ' ' + key }); return read(k, v); });
+    HW().bindControls(box, (k, v) => { const key = k.dataset.rkNode + '.' + k.dataset.rkParam; root.S88C.exec('track.knob', { t: track, key, value: v }, { label: key.replace('.', ' '), merge: 'drums ' + track + ' ' + key }); return read(k, v); });
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box); if (live) { const run = () => { if (!box.isConnected) return; if (box.offsetParent && !root.document.hidden) live(); frame = root.requestAnimationFrame(run); }; run(); }

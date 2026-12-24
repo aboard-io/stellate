@@ -543,6 +543,40 @@ module.exports = (H, assert) => {
   // (for a demo: the page reads at a glance while it sings)
   // SMART MIX's EQ and inserts (17.3): their ops in the same one step, each change in the report with its reason,
   // one UNDO takes back the levels, the EQ and the inserts together
+  // the mixer's own acts, as the Studio runs them: places kept, a parent that is missing made, one undo step each
+  T['inserts: each has a place: the first empty one is filled, one taken out can leave its place'] = () => {
+    const t = 1, I = () => (M.song.tracks[t].inserts || []).map(x => x.type); H.page('mix');
+    Doc.dispatch([O.set(['tracks', t, 'inserts'], [])]);
+    C.exec('insert.type', { t, slot: 1, value: 'DRIVE' }); assert.deepStrictEqual(I(), ['OFF', 'DRIVE'], 'an empty place takes a type');
+    C.exec('insert.add', { t, type: 'COMPRESSOR' }); assert.deepStrictEqual(I(), ['COMPRESSOR', 'DRIVE'], 'the first empty place');
+    const n = Doc.history.length; C.exec('insert.remove', { t, slot: 0, keep: true }); assert.deepStrictEqual(I(), ['OFF', 'DRIVE'], 'the other stays'); assert.strictEqual(Doc.history.length, n + 1);
+    C.exec('insert.remove', { t, slot: 1, keep: true }); assert.deepStrictEqual(I(), []);
+    for (let i = 0; i < M.MAX_INSERTS; i++) C.exec('insert.add', { t, type: 'DRIVE' });
+    assert.strictEqual(C.exec('insert.add', { t, type: 'DRIVE' }), false, 'full'); assert(C.whyNot('insert.add', { t, type: 'DRIVE' }));
+  };
+  T['mix: a pad with no strip, a track with no EQ and a song with no mix take a change'] = () => {
+    const t = M.song.tracks.findIndex(x => x.mode === 3), pad = 3, s = () => M.song;
+    Doc.dispatch([O.set(['tracks', t, 'kit', pad, 'strip'], undefined), O.set(['tracks', 1, 'eq'], undefined), O.set(['mix'], undefined)]);
+    C.exec('eq.set', { t, pad, eq: { on: 1, low: 80 } }); assert.strictEqual(s().tracks[t].kit[pad].strip.eq.low, 80);
+    C.exec('insert.type', { t, pad, slot: 0, value: 'DRIVE' }); assert.strictEqual(s().tracks[t].kit[pad].strip.insert.type, 'DRIVE');
+    C.exec('eq.set', { t: 1, eq: { on: 1, high: 30 } }); assert.strictEqual(s().tracks[1].eq.high, 30);
+    C.exec('eq.flat', { t: 1 }); assert.strictEqual(s().tracks[1].eq.high, M.EQ_DEFAULTS().high);
+    C.exec('mix.tape', { value: 12 }); assert.strictEqual(s().mix.tape, 12);
+    C.exec('eq.set', { eq: { on: 1, mid: 90 } }); assert.strictEqual(s().mix.eq.mid, 90);
+    C.exec('mix.reset', {}); assert.strictEqual(s().mix.tape, M.MIX_DEFAULTS().tape); assert.strictEqual(s().master, 85);
+  };
+  T['mix: groups cascade to a later one, and follow when one between is removed'] = () => {
+    Doc.dispatch([O.set(['groups'], [])]); for (let i = 0; i < 3; i++) C.exec('group.add', {});
+    C.exec('group.out', { g: 0, value: 3 }); C.exec('track.out', { t: 1, value: 3 });
+    assert.strictEqual(C.exec('group.out', { g: 2, value: 1 }), false, 'never back to an earlier one');
+    C.exec('group.remove', { g: 1 }); assert.strictEqual(M.song.groups[0].out, 2); assert.strictEqual(M.song.tracks[1].out, 2);
+    Doc.dispatch([O.set(['groups'], [])]); C.exec('group.studio', {}); assert.deepStrictEqual(M.song.groups.map(g => g.name), ['DRUMS', 'BASS', 'MUSIC']);
+  };
+  T['fx: a send effect by its name, in time where it is an echo; an aging is an insert, or a send\'s'] = () => {
+    C.exec('fx.type', { k: 0, value: 'ECHO' }); assert.strictEqual(M.song.fx[0].type, 'ECHO'); assert.strictEqual(M.song.fx[0].div, 3); assert(M.song.fx[0].sync);
+    Doc.dispatch([O.set(['tracks', 1, 'inserts'], [])]); C.exec('mix.aging', { id: 'tape', t: 1 }); assert(M.song.tracks[1].inserts.length > 0);
+    C.exec('mix.aging', { id: 'room' }); assert.strictEqual(M.song.fx[0].type, 'ROOM');
+  };
   T['inserts: a copy or move never addresses a slot past the third (stale references beyond it go, not to INSERT 4)'] = async () => {
     const I = t => V.inserts(M.song.tracks[t]), a = 1, b = 2; V.selectTrack(a); H.page('mix');
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });

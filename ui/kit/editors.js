@@ -106,8 +106,7 @@ function dragValue(e, spec, follow) {
   for (const i of those) { const el = doc.querySelector('.ne-note[data-note-idx="' + i + '"]'); if (el) el.classList.add('is-held'); }
   const move = ev => {
     const next = Math.round((f === 'o' ? ev.clientX - x0 : y0 - ev.clientY) * per * (ev.shiftKey ? .25 : 1)); if (next === by) return; by = next;
-    const ops = S.E.setNotes(S.song(), ed.track, ed.pat, those, (nt, i) => ({ [f]: fit(f, from.get(i) + by) }));
-    if (ops.length) S.dispatchQuiet(ops, { label: 'NOTE ' + f.toUpperCase(), merge });
+    S.command('notes.set', { to: those.map(i => [i, { [f]: fit(f, from.get(i) + by) }]) }, { quiet: true, label: 'NOTE ' + f.toUpperCase(), merge });
     for (const i of those) showValue(i, f, fit(f, from.get(i) + by));
     const read = doc.querySelector('.ne-adj-readout'); if (read) read.textContent = said(f, fit(f, from.get(i0) + by));
   };
@@ -123,11 +122,8 @@ function run(a, ev, el) {
   const mean = sel.reduce((t, i) => t + Number(pat.notes[i][f] ?? was), 0) / sel.length;
   const by = a.delta != null ? Number(a.delta) : Number(el ? el.value : a.value) - mean; // (they keep their differences)
   if (!Number.isFinite(by)) return;
-  const ops = S.E.setNotes(S.song(), ed.track, ed.pat, sel, nt => { const x = Number(nt[f] ?? was) + by;
-    return f === 'l' ? { l: clamp(Math.round(x * 100) / 100, 0.05, Math.max(1, steps - (nt.s | 0))) } : { [f]: fit(f, x) }; });
-  const say = { label: f === 'l' ? 'NOTE LENGTH' : 'NOTE ' + f.toUpperCase(), merge: 'selset:' + f + ':' + sel.join() };
-  if (!ops.length) return;
-  if (a.quiet) S.dispatchQuiet(ops, say); else { S.Doc.dispatch(ops, say); S.render(); }
+  const to = sel.map(i => { const nt = pat.notes[i], x = Number(nt[f] ?? was) + by; return [i, { [f]: f === 'l' ? clamp(Math.round(x * 100) / 100, 0.05, Math.max(1, steps - (nt.s | 0))) : fit(f, x) }]; });
+  S.command('notes.set', { to }, { quiet: !!a.quiet, label: f === 'l' ? 'NOTE LENGTH' : 'NOTE ' + f.toUpperCase(), merge: 'selset:' + f + ':' + sel.join() }); if (!a.quiet) S.render();
 }
 
 // ---- folds that open over the page

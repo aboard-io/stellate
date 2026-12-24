@@ -539,6 +539,24 @@
     "op.kind",
     "models"
    ]
+  },
+  "sound.put": {
+   "about": "Puts a whole sound on the selected track, or on the selected pad of a drum track: a patch, a drum kit, clips, a studio or a rack.",
+   "args": {
+    "sound": "The sound: a map with one of `patch`, `kit`, `clips`, `studio` or `rack`. On a pad, only `patch`.",
+    "name": "The name of the track, up to 24 letters.",
+    "lyric": "The words it sings, set only when the track has none.",
+    "kept": "What the track keeps of the kind it was, as it holds it.",
+    "card": "`true` when the sound comes from a card of samples. The song then uses the General MIDI card."
+   },
+   "needs": "a selected track",
+   "changes": "the sound of the track, and its name",
+   "errors": "`sound.put REFUSED` when the map holds no sound the track can take. An audio track takes clips only.",
+   "example": "track.select t=2\nsound.put sound={patch: song.tracks[0].patch} name=\"COPY\"\nsay song.tracks[2].name",
+   "see": [
+    "track.addPreset",
+    "patch.set"
+   ]
   }
  }
 }

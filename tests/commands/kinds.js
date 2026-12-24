@@ -25,6 +25,21 @@ module.exports = (H, assert) => {
     assert.strictEqual(B.patchCost(reed), 4, 'a REED takes no unison: one voice');
     assert.strictEqual(B.patchCost({ ops: [{ type: 'OSC', wave: 0, unison: 1, chorus: 2.01 }] }), 2, 'CHORUS on a single voice doubles it');
   };
+  T['kinds: a whole sound goes on a pad or a track, and the parts of a voice are put, pointed, wired and shaped by name'] = () => {
+    const C = window.S88C, Doc = window.S88Doc, start = V.clone(M.song), d = M.song.tracks.findIndex(t => t.mode === 3), t = M.song.tracks.findIndex(x => x.mode === 0), at = { at: { track: t } };
+    const tr = () => /** @type {any} */ (M.song.tracks[t]), run = (/** @type {string} */ id, /** @type {any} */ args, o = at) => { const n = Doc.history.length; assert(C.exec(id, args, o) !== false, id); assert.strictEqual(Doc.history.length, n + 1, id + ' is one step'); };
+    try {
+      const was = V.clone(M.song.tracks[d].kit[2]), patch = V.clone(tr().patch); run('sound.put', { sound: { patch }, name: 'ON A PAD' }, { at: { track: d, pad: 2 } });
+      const pad = M.song.tracks[d].kit[2]; assert.strictEqual(M.song.tracks[d].mode, 3); assert.strictEqual(pad.name, 'ON A PAD'); assert.strictEqual(pad.note, was.note, 'the pad keeps its key');
+      run('op.put', { k: 0, op: { type: 'TABLE', level: 80 }, fresh: true, off: [1, 2, 3], set: { algo: 11 } }); assert.deepStrictEqual(tr().patch.ops.map((/** @type {any} */ o) => o.type), ['TABLE', 'OFF', 'OFF', 'OFF']); assert.strictEqual(tr().patch.algo, 11);
+      run('op.point', { k: 0, x: 1, y: 0.5, z: 0 }); assert.deepStrictEqual(['pos', 'posY', 'posZ'].map(k => tr().patch.ops[0][k]), [127, 64, 0]);
+      run('neuron.route', { src: 0, dst: 1, mode: 2, amt: 40 }); assert.deepStrictEqual(tr().patch.n9Mat.at(-1), [0, 1, 2, 40]); run('neuron.clear', {}); assert.deepStrictEqual(tr().patch.n9Mat, []); assert.strictEqual(C.exec('neuron.clear', {}, at), false);
+      run('mod.wire', { src: 2, dst: 'VEC X', amt: 30, one: true }); assert(tr().vecOn, 'a route to the VECTOR turns it on'); run('vector.at', { x: 20, y: 900 }); assert.strictEqual(tr().vecY, 100);
+      run('env.shape', { where: 'op', k: 0, shape: 'bounce' }); assert(tr().patch.ops[0].env.pts.length > 2); run('env.shape', { where: 'op', k: 0 }); assert(!tr().patch.ops[0].env.pts);
+      run('patch.set', { fields: [['cut', 31], [['ops', 0, 'level'], 42]] }); assert.strictEqual(tr().patch.cut, 31); assert.strictEqual(tr().patch.ops[0].level, 42); Doc.undo(); assert.strictEqual(tr().patch.ops[0].level, 80);
+      assert.deepStrictEqual(C.argErrors, []); assert.deepStrictEqual(C.writeErrors, []);
+    } finally { window.S88App.setSong(start); H.frames(1); }
+  };
   T['kinds: NET: the guide\'s script puts a patch of joined units on the operator, it sounds, a broken one is refused in words'] = async () => {
     const A = window.S88App, start = V.clone(M.song), fs = require('fs');
     const poly = M.song.tracks.findIndex(t => t.mode === 0);

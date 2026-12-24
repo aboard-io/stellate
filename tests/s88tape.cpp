@@ -101,6 +101,45 @@ int main() {
             float end[2]; for (int k = 0; k < 2; ++k) { Rig q; q.block = k ? 517 : 128; q.s = g.s; q.t.act(TA_LOAD, tone(q, n, 600)); q.playing = false; q.run(8 * 48000); const auto& w = q.t.current()->motion; end[k] = w.of[4].x + w.of[4].y + w.of[4].d + w.of[4].a + w.of[4].phase; }
             check(end[0] == end[1], "the same each time, in blocks of any size");
         }
+        { // tape against tape: the far side of a square pushed over the near side, so both go round one post, in two layers
+            const float X[] = { 0, 74, 74, 0, 37 }, Y[] = { 0, 0, 74, 74, -10 };
+            const int back[] = { 128, 260, 129, 130, 196, 131 }, face[] = { 195, 132, 194, 193, 324, 192 }; // (the one way round their backs meet, the other way the oxide)
+            const auto rig = [&](Rig& g, const int* way, float y) {
+                for (int k = 0; k < 5; ++k) { g.s.things[k] = {}; g.s.things[k].kind = TT_POST; g.s.things[k].x = X[k]; g.s.things[k].y = k == 4 ? y : Y[k]; }
+                g.s.path.make(g.s.things, g.s.heads, way, 6); g.s.bars = false; g.playing = false; g.s.heads[0].at = 0.3;
+                const long m = std::lround(g.s.path.length / 19.05 * SR); g.t.act(TA_LOAD, tone(g, m, 600)); return m;
+            };
+            for (const float y : { -3.f, -10.f, -30.f }) {
+                Rig g; const long m = rig(g, face, y); const auto& r = g.s.path.rub[0]; check(g.s.path.rubs == 1 && r.dir == -1 && r.face == 2, "two stretches meet, oxide to oxide, running opposite ways");
+                const long some = m / 5; g.run(some);
+                const TapeReel& T = *g.t.current(); int worn = 0, not_ = 0, stray = 0; float least = 1;
+                for (int c = 0; c < T.cells; ++c) { bool by = false, near_ = false; for (double at : { r.at, r.on }) { double d = c / double(T.cells) + at; d -= std::floor(d); const double far = double(some) / double(m); by |= d > 0.01 && d < far - 0.01; near_ |= d < far + 0.02 || d > 0.98; } const float ox = T.cellNow(c).ox[0]; least = std::min(least, ox); if (by) { if (ox < 1) ++worn; else ++not_; } else if (!near_ && ox < 1) ++stray; }
+                const auto v = speeds(g.L, 4800, some, 600); double lo = 9, hi = 0; for (double q : v) { lo = std::min(lo, q); hi = std::max(hi, q); }
+                std::printf("       pressed %.2f: %d places worn, the most to %.3f; speed %.2f to %.2f; corner %.4f; peak %.2f\n", double(r.press), worn, double(least), lo, hi, g.corner(4800, some), g.peak(0, some));
+                check(worn > 100 && not_ == 0 && stray == 0, "both wear where they have rubbed, and nowhere else");
+                check(g.peak(0, some) < 0.8 && g.corner(4800, some) < 0.08, "the sound of it is bounded");
+                Rig q; q.block = 517; rig(q, face, y); q.run(some); bool same = true; for (long i = 0; i < some; ++i) same &= g.L[size_t(i)] == q.L[size_t(i)]; check(same, "and the same in blocks of any size");
+            }
+            double left[2], ghost[2]; for (int e = 0; e < 2; ++e) { // half of the tape blank: what does it hear of the other half?
+                Rig g; const long m = rig(g, e ? back : face, -30); TapeReel* T = g.reels.back().get(); for (long i = m / 2; i < m; ++i) T->at(T->take, i)[0] = T->at(T->take, i)[1] = 0;
+                g.run(8 * m); double sum = 0; long many = 0; for (long i = m * 6 / 10; i < m * 9 / 10; ++i, ++many) sum += double(T->now(i, 0)) * T->now(i, 0); ghost[e] = db(std::sqrt(sum / double(many)) / (9000. / 32767 / std::sqrt(2.))); left[e] = 1 - T->gone / (2. * T->cells);
+            }
+            std::printf("       after 8 laps: oxide to oxide %.3f left, a ghost at %.1f dB; back to back %.3f, %.1f dB\n", left[0], ghost[0], left[1], ghost[1]);
+            check(left[0] < left[1] - 0.05 && left[1] < 1, "oxide against oxide wears the most, back against back a little");
+            check(ghost[0] < -20 && ghost[0] > -36 && ghost[1] < ghost[0] - 10 && ghost[1] > -60, "and each leaves its ghost on the other");
+        }
+        { // a loop hung from the ceiling, with and without a weight in it
+            double wow[2]; for (int e = 0; e < 2; ++e) {
+                Rig g; const float X[] = { -100, 100, 0, 60 }, Z[] = { 150, 160, 5.3f, 80 }; const int way[] = { 128, 129, 131, 130 }, n = 3 + e;
+                for (int k = 0; k < n; ++k) { g.s.things[k] = {}; g.s.things[k].kind = k == 2 ? TT_POST : k == 3 ? TT_WEIGHT : TT_PULLEY; g.s.things[k].x = X[k]; g.s.things[k].y = k == 2 ? 40.f : 0.f; g.s.things[k].z = Z[k]; g.s.things[k].press = 0.8f; }
+                const int bare[] = { 128, 129, 130 }; g.s.path.make(g.s.things, g.s.heads, e ? way : bare, n); g.s.bars = false; g.playing = false; const long m = std::lround(g.s.path.length / 19.05 * SR); g.t.act(TA_LOAD, tone(g, m, 600)); g.run(6 * long(SR));
+                check(g.s.path.hungs == n, "the free lengths are known"); const auto v = speeds(g.L, 48000, 6 * long(SR), 600); double lo = 9, hi = 0; for (double q : v) { lo = std::min(lo, q); hi = std::max(hi, q); } wow[e] = hi - lo;
+                std::printf("       hung, %s: %.0f cm, sags %.2f cm, speed %.4f to %.4f, corner %.4f\n", e ? "a weight in it" : "no weight", double(g.s.path.length), double(g.s.path.hung[0].sag), lo, hi, g.corner(4800, 6 * long(SR)));
+                check(lo > 0.9 && hi < 1.1 && hi - lo > 0.0005 && g.peak(0, 6 * long(SR)) < 0.8, "it sways, and the pitch with it, a little");
+                Rig q; q.block = 517; for (int k = 0; k < n; ++k) q.s.things[k] = g.s.things[k]; q.s.path = g.s.path; q.s.bars = false; q.playing = false; q.t.act(TA_LOAD, tone(q, m, 600)); q.run(6 * long(SR)); bool same = true; for (size_t i = 0; i < 6 * size_t(SR); ++i) same &= g.L[i] == q.L[i]; check(same, "the same in blocks of any size");
+            }
+            check(wow[1] < wow[0], "a weight steadies it");
+        }
         { // all of them at once, a play head and a loss head after it: with nothing between the two that wears, it is silent, however the tape runs
             Rig g; g.s.bars = false; g.s.floor.tilt = 2; g.s.floor.rock = 5; g.s.heads[0] = { TH_PLAY, 0.05, 0, 0 }; g.s.heads[1] = { TH_LOSS, 0.4, 1, 0 };
             square(g.s, n, { thing(TT_MARBLE, 0, 0.8f, 30, 30, 90, 40), thing(TT_MARBLE, 0, 0.5f, 50, 40, -60, 40), thing(TT_CAM, 0.12, 0.7f), thing(TT_HAMMER, 0.2, 0.7f), thing(TT_ROLLER, 0.3, 0.6f), thing(TT_ARM, 0.45, 0.5f), thing(TT_PINCH, 0.8, 0.5f) });
@@ -112,9 +151,61 @@ int main() {
             g.s.things[10].kind = TT_NONE; g.s.heads[0].level = 1; g.s.heads[1].kind = TH_OFF; g.s.hold = true; g.run(2 * n);
             check(std::fabs(g.t.current()->motion.shift(0.2, g.s.things, g.s.path)) < 1e-3, "held, the tape is where the motor has it");
         }
+        { // backwards
+            const auto freq = [&](const Rig& g, long a, long b, double hz) { double re = 0, im = 0; for (long i = a; i < b; ++i) { re += g.L[size_t(i)] * std::cos(TAU * hz * double(i) / SR); im += g.L[size_t(i)] * std::sin(TAU * hz * double(i) / SR); } return std::hypot(re, im) / double(b - a); };
+            // a rising sweep, turned about: the pitch falls to nothing, comes up again, and the sweep falls
+            Rig g; g.s.bars = false; g.playing = false; const long m = 4 * 48000; TapeReel* r = g.reel(m, 0); for (long i = 0; i < m; ++i) { const double t = double(i) / SR; const int16_t v = int16_t(9000 * std::sin(TAU * (300 * t + 75 * t * t))); r->at(r->take, i)[0] = r->at(r->take, i)[1] = v; } r->fresh(); r->full = true;
+            g.t.act(TA_LOAD, r); g.run(2 * 48000); TapeStatus a; g.t.status(a); g.s.back = true; g.run(3 * 48000); TapeStatus b; g.t.status(b);
+            std::printf("       turned about: speed %.2f to %.2f, corner %.4f, laps %.3f to %.3f\n", a.speed, b.speed, g.corner(4800, 5 * 48000 - 100), a.laps, b.laps);
+            check(a.speed > 19 && b.speed < -19 && b.laps > a.laps + 0.5, "it runs the other way, and its laps go on counting"); check(g.corner(4800, 96000) * 1.6 > g.corner(96000, 144000), "with no click");
+            const long z = 3 * 48000 - 12000; double was = 1e9; int falls = 0; for (int k = 0; k < 8; ++k) { double best = 0, at = 0; for (double hz = 200; hz < 1000; hz += 10) { const double e = freq(g, z + k * 4800, z + k * 4800 + 4800, hz); if (e > best) { best = e; at = hz; } } falls += at < was; was = at; } check(falls == 8, "what rose falls");
+            double quiet = 9; for (long i = 96000; i < 120000; i += 480) quiet = std::min(quiet, g.peak(i, i + 480)); check(quiet < 0.08, "and at nothing it is silent");
+            { Rig q; q.block = 517; q.s = g.s; q.s.back = false; q.playing = false; TapeReel* e = q.reel(m, 0); for (long i = 0; i < m; ++i) for (int ch = 0; ch < 2; ++ch) e->at(e->take, i)[ch] = r->at(r->take, i)[ch]; e->fresh(); e->full = true; q.t.act(TA_LOAD, e); q.block = 480; q.run(2 * 48000); q.s.back = true; q.run(3 * 48000); double off = 0; for (size_t i = 0; i < g.L.size(); ++i) off = std::max(off, double(std::fabs(g.L[i] - q.L[i]))); check(off < 1e-4, "the same in blocks of any size"); }
+            // in bars: a click on each beat is a click on each beat backwards, whenever it is turned
+            for (const double when : { 1.0, 1.37, 2.81 }) {
+                Rig q; q.s.heads[0].at = 0.3; const long loop = 96000; TapeReel* e = q.reel(loop, 16); for (long i = 0; i < loop; ++i) { const long p = i % 24000; e->at(e->take, i)[0] = e->at(e->take, i)[1] = p < 24 || p > 23976 ? int16_t(20000) : int16_t(0); } e->fresh(); e->full = true;
+                q.t.act(TA_LOAD, e); q.run(long(when * SR)); q.s.back = true; q.run(6 * 48000); TapeStatus st; q.t.status(st); const long from = q.made - 96000; double worst = 0; int hits = 0; for (long i = from; i < q.made; ++i) if (std::fabs(q.L[size_t(i)]) > 0.45) { ++hits; const long p = i % 24000; worst = std::max(worst, double(std::min(p, 24000 - p))); }
+                q.s.back = false; q.run(6 * 48000); double worst2 = 0; int hits2 = 0; for (long i = q.made - 96000; i < q.made; ++i) if (std::fabs(q.L[size_t(i)]) > 0.45) { ++hits2; const long p = i % 24000; worst2 = std::max(worst2, double(std::min(p, 24000 - p))); }
+                std::printf("       in bars, turned at %.2f s: %d loud samples, the farthest %.0f from a beat; and forwards again %d, %.0f\n", when, hits, worst, hits2, worst2); check(hits > 80 && worst < 40 && hits2 > 80 && worst2 < 40, "backwards or forwards, a beat falls on a beat");
+            }
+            { // it wears both ways, a pine more against the grain; a loss head in the middle of it stays silent with nothing between
+                double left[2]; for (int e = 0; e < 2; ++e) { Rig q; q.s.bars = false; q.playing = false; q.s.back = e; TapeThing p = thing(TT_PINE, 0.6, 0.4f); square(q.s, 96000, { p }); q.t.act(TA_LOAD, tone(q, 96000, 600)); q.run(6 * 96000); left[e] = 1 - q.t.current()->gone / (2. * q.t.current()->cells); } std::printf("       six laps of pine: %.3f left with the grain, %.3f against it\n", left[0], left[1]); check(left[1] < left[0] - 0.02, "against the grain it wears faster");
+                Rig q; q.s.bars = false; q.playing = false; q.s.heads[0] = { TH_PLAY, 0.05, 0, 0 }; q.s.heads[1] = { TH_LOSS, 0.4, 1, 0 }; square(q.s, n, { thing(TT_CAM, 0.12, 0.7f), thing(TT_ROLLER, 0.3, 0.6f), thing(TT_HAMMER, 0.2, 0.7f) }); q.t.act(TA_LOAD, tone(q, n, 600)); q.run(n); q.s.back = true; q.run(2 * n); q.s.back = false; q.run(n); std::printf("       loss head, both ways: %.1f dB\n", db(q.peak(0, 4 * n))); check(q.peak(0, 4 * n) == 0, "a loss head with nothing between is silent both ways");
+                Rig w; w.s.bars = false; w.playing = false; w.s.back = true; w.s.heads[0] = { TH_PLAY, 0.05, 0, 0 }; w.s.heads[1] = { TH_LOSS, 0.4, 1, 0 }; square(w.s, 96000, { thing(TT_PINE, 0.7, 0.8f) }); w.t.act(TA_LOAD, tone(w, 96000, 600)); w.run(4 * 96000); check(w.peak(2 * 96000, 4 * 96000) > 0.001, "and with a log on the way back, it is heard");
+            }
+            for (const float tilt : { 0.f, 1.f }) { // a head records as it runs back: read forwards, it is turned round
+                Rig q; q.s.bars = false; q.playing = false; q.s.back = true; q.s.keep = 0; q.s.heads[0] = { TH_REC, 0.25, 1, 0 }; q.s.heads[0].set.drive = tilt * 3; TapeReel* e = q.reel(96000, 0); e->fresh(); e->full = true; q.t.act(TA_LOAD, e);
+                q.run(90000, [](long i, float& l, float& rr) { const double t = double(i) / SR; l = rr = float(0.25 * std::sin(TAU * (300 * t + 150 * t * t))); });
+                q.s.back = false; q.s.heads[0] = { TH_PLAY, 0.25, 1, 0 }; q.run(96000); int down = 0; double last = 1e9; for (int k = 0; k < 6; ++k) { double best = 0, at = 0; const long z0 = 90000 + 30000 + k * 6000; for (double hz = 200; hz < 1100; hz += 10) { const double v = freq(q, z0, z0 + 6000, hz); if (v > best) { best = v; at = hz; } } down += at < last && best > 0.03; last = at; std::printf(" %.0f:%.3f", at, best); } check(down == 6, "sound laid down backwards is backwards");
+            }
+            { // by hand: pulled back and let go, it goes on
+                Rig q; q.s.bars = false; q.playing = false; q.t.act(TA_LOAD, tone(q, 96000, 600)); q.run(48000); TapeStatus x, y, w; q.t.status(x); q.t.act(TA_ROCK, nullptr, -10); q.run(24000); q.t.status(y); q.run(24000); q.t.status(w); const double cm = (y.pos - x.pos - std::round(y.pos - x.pos)) * 96000 / SR * 19.05; std::printf("       pulled 10 cm back: %.2f cm, corner %.4f\n", cm, q.corner(4800, 95000)); check(std::fabs(cm + 10) < 0.3 && std::fabs(y.pos - w.pos) < 1e-3, "a hand pulls the tape so far, and holds it there");
+                q.t.act(TA_LETGO); q.run(48000); q.t.status(w); check(w.speed > 19, "let go, it runs on"); check(q.peak(0, q.made) < 0.5, "and it is bounded");
+            }
+        }
         { // in time with the song, lap after lap
             Rig g; g.s.heads[0].at = 0.3; const long m = 4 * 96000; square(g.s, m, { thing(TT_PINCH, 0.2, 0.6f), thing(TT_ROLLER, 0.7, 0.8f) }); g.t.act(TA_LOAD, tone(g, m, 600, 64)); g.run(20 * m);
             TapeStatus st; g.t.status(st); const double off = st.pos * double(m) - std::fmod(g.at * g.sps, double(m)); std::printf("       after 20 laps by the bar: %.2f samples from the song\n", off); check(std::fabs(off) < 2 || std::fabs(std::fabs(off) - double(m)) < 2, "it keeps to the song");
+        }
+        for (const bool back : { false, true }) { // sections in time: a loop of thirteen beats, and heads three beats and then four after the first
+            Rig g; const long m = 13 * 24000; const double steps = 52; g.s.back = back; g.s.heads[0] = { TH_PLAY, 0.1, 1, -1 }; g.s.heads[1] = { TH_PLAY, 0.1 + 12 / steps, 1, 1 }; g.s.heads[2] = { TH_LOSS, 0.1 + 28 / steps, 0, 0 };
+            TapeThing log = thing(TT_PINE, 0.62, 0.02f), swing = thing(TT_MAGNET, 0.8, 0); swing.strength = 0; swing.every = 12; log.every = 20; square(g.s, m, { log, swing });
+            TapeReel* e = g.reel(m, steps); for (long i = 0; i < 24; ++i) e->at(e->take, i)[0] = e->at(e->take, i)[1] = 20000; e->fresh(); e->full = true; g.t.act(TA_LOAD, e);
+            const auto clicks = [&](const std::vector<float>& x, long from) { std::vector<long> l; for (long i = from; i < long(x.size()); ++i) if (std::fabs(x[size_t(i)]) > 0.1) { l.push_back(i); i += 12000; } return l; };
+            double worst = 0, lap = 0; int seen = 0;
+            const auto hear = [&](long from) { const auto l = clicks(g.L, from), r = clicks(g.R, from); const double beat = 4 * g.sps;
+                for (size_t i = 1; i < l.size(); ++i) lap = std::max(lap, std::fabs(double(l[i] - l[i - 1]) - 13 * beat));
+                for (const long q : r) for (const long p : l) if (const double d = std::fabs(double(back ? p - q : q - p) - 3 * beat); d < beat / 2) { worst = std::max(worst, d); ++seen; } };
+            g.run(30 * m); hear(g.made - 4 * m); const double a = worst, b = lap; g.sps = 60. / 97 / 4 * SR; g.run(2 * m); const long z = g.made; g.run(6 * m); hear(z);
+            g.at += 7; g.run(m); const long y = g.made; g.run(5 * m); hear(y); // (the song is put somewhere else)
+            TapeStatus st; g.t.status(st); const TapeReel& T = *g.t.current(); const auto off = [&](double v, double every, double sign) { double d = v - sign * g.at / every; return std::fabs(d - std::round(d)); };
+            std::printf("       in time%s: %d echoes, the worst %.0f samples off, %.0f after a tempo change and a jump; a lap %.0f, %.0f\n", back ? ", backwards" : "", seen, a, worst, b, lap); check(seen > 9 && worst < 24 && lap < 24, "an echo of three beats is three beats, after many laps and at another tempo");
+            check(off(T.swung[5], 12, 1) < 0.01 && off(T.spun[4], 20, 1) < 0.01, "a swing and a turn keep to the song too");
+        }
+        { // a lump that comes round every three beats
+            Rig g; TapeThing w = thing(TT_CAM, 0.3, 0.6f); w.every = 12; const long m = 96000; square(g.s, m, { w }); TapeReel* e = g.reel(m, 16); e->fresh(); e->full = true; g.t.act(TA_LOAD, e); g.run(480); int hits = 0; float was = g.t.current()->motion.of[4].count; double worst = 0;
+            for (int i = 0; i < 8000; ++i) { if (i == 4000) g.sps = 7421; g.run(128); const float c = g.t.current()->motion.of[4].count; if (c != was) { was = c; ++hits; const double d = std::fmod(g.at, 12) * g.sps; worst = std::max(worst, d); } }
+            std::printf("       a lump every three beats: %d, the latest %.0f samples after\n", hits, worst); check(hits >= 12 && worst < 200, "a lumpy wheel strikes in time");
         }
         for (const int kind : { TT_GLASS, TT_TIN, TT_POST }) { // what is heard of them on a blank tape: a squeal by fits, a hum
             Rig g; g.s.bars = false; g.s.hiss = 0; g.s.heads[0].at = 0.3; const long m = 16 * 48000; TapeThing w = thing(kind, 0.12, 0.75f); w.rough = 0.7f; square(g.s, m, { w });

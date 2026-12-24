@@ -142,7 +142,7 @@ R.stop = () => { if (R.job) R.job.stop = true; };
 
 C.defs('vid', [
   // one button: it starts the render, and while one runs it stops it
-  { id: 'vid.render', args: {}, label: () => R.job ? 'STOP THE RENDER' : 'RENDER KARAOKE', icon: () => R.job ? 'stop' : 'export',
+  { id: 'vid.render', screen: 'The film is made by the browser', args: {}, label: () => R.job ? 'STOP THE RENDER' : 'RENDER KARAOKE', icon: () => R.job ? 'stop' : 'export',
     tip: () => R.job ? 'Stop the render. No file is made' : 'The song and its picture as a film file, from the first bar to the last',
     on: () => !!R.job, gen: () => ({}), run: () => { if (R.job) R.stop(); else R.start(); } },
 ]);

@@ -33,6 +33,25 @@ try {
   await p.getByText('STOP DRONE').click();
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
 
+  // the West Distributor: the song's lab, its rack on a track where there are commands to put it there
+  { await at(() => { location.hash = '#/open/lab/west-distributor'; }); await p.waitForSelector('.wd-svg'); const st = () => at(() => JSON.parse(JSON.stringify(window.S88LabStore.state('west')))), was = await st();
+    await p.locator('[data-wd-preset=tides]').click(); assert.equal((await st()).preset, 'tides'); await p.locator('[data-wd-src="0:4"]').click(); await p.locator('[data-wd-target="mix:1:1"]').click(); assert.deepEqual((await st()).leads.filter(l => l.toKind === 'mix').map(l => [l.fromCh, l.fromOut, l.toCh, l.toIdx]), [[0, 4, 1, 1]], 'a lead');
+    const wired = await at(() => !!(window.S88C && window.S88C.get('west.play'))); await p.locator('.wd-mbtn[data-wd-btn=power]').click(); if (wired) { await p.waitForFunction(() => window.S88RackPlayer.of('west').on && window.S88WestLab.track() >= 0, null, {timeout: 60000}); const loud = await at(async () => { const ac = window.S88Web.context(), an = ac.createAnalyser(), x = new Float32Array(an.fftSize = 8192); window.S88Web.output().connect(an); let m = 0; for (let i = 0; i < 25; ++i) { await new Promise(r => setTimeout(r, 120)); an.getFloatTimeDomainData(x); m = Math.max(m, Math.sqrt(x.reduce((q, v) => q + v * v, 0) / x.length)); } return m; }); assert(loud > 0.0005, 'it is heard: ' + loud); }
+    const box = await p.locator('[data-wd-knob="dist:0"]').boundingBox(), y = box.y + box.height / 2, before = await st(); await p.mouse.move(box.x + box.width / 2, y); await p.mouse.down(); await p.mouse.move(box.x + box.width / 2, y + 40, {steps: 5}); await p.mouse.up(); const level = (await st()).distLevel[0]; assert(level < before.distLevel[0] - 0.1, 'a knob');
+    const rack = () => at(() => { const s = window.S88.song, q = window.S88Racks.rackAt(s, window.S88WestLab.track()); return s.micro[q.design].graph.nodes.find(n => n.id === 'distributor.level1').p.amt; }); if (wired) assert(Math.abs(await rack() - level) < 1e-6, 'its rack turns with it');
+    await at(() => window.S88Doc.undo()); assert.deepEqual(await st(), before, 'one drag, one step'); if (wired) assert(Math.abs(await rack() - before.distLevel[0]) < 1e-6);
+    await p.locator('.wd-mbtn[data-wd-btn=orbit]').click(); assert.equal((await st()).running, 0); assert.notEqual((await st()).compass[0].x, was.compass[0].x, 'the dials are kept where they stopped'); await p.locator('.wd-mbtn[data-wd-btn=power]').click(); if (wired) assert.equal(await at(() => window.S88RackPlayer.of('west').on), false); }
+
+  // the Synthbook: a page turned, a knob, a pin and a step, each the song's; its rack plays its riff
+  { await at(() => { location.hash = '#/open/lab/synthbook'; }); await p.waitForSelector('.sb-root'); const st = () => at(() => JSON.parse(JSON.stringify(window.S88LabStore.state('synthbook'))));
+    await p.locator('.sb-toc-item[data-sb-goto=vcs3]').click(); await p.waitForSelector('.sb-knob'); assert.equal((await st()).page, 'vcs3'); const was = (await st()).sheets.vcs3;
+    const k = await p.locator('[data-sb-knob=cutoff]').boundingBox(); await p.mouse.move(k.x + k.width / 2, k.y + k.height / 3); await p.mouse.down(); await p.mouse.move(k.x + k.width / 2, k.y + k.height / 3 - 30, {steps: 4}); await p.mouse.up(); assert((await st()).sheets.vcs3.cutoff > was.cutoff + 0.1, 'a knob'); await at(() => window.S88Doc.undo()); assert.deepEqual((await st()).sheets.vcs3, was, 'one drag, one step');
+    await p.locator('[data-sb-pin="pins:3:3"]').click(); assert.equal((await st()).sheets.vcs3['pins.4.4'], 1, 'a pin'); await p.locator('[data-sb-select]').selectOption('tr808'); await p.waitForSelector('.sb-step'); await p.locator('[data-sb-step="bd:1"]').click(); const drum = (await st()).sheets.tr808; assert.equal(drum['bd.2'], 1, 'a step');
+    if (await at(() => !!(window.S88C && window.S88C.get('synthbook.play')))) {
+      await p.locator('[data-sb-select]').selectOption('dx7'); await p.locator('[data-sb-act=power]').click(); await p.waitForFunction(() => { const q = window.S88RackPlayer.of('synthbook'); return q.on && q.step > 1; }, null, {timeout: 60000});
+      const loud = await at(async () => { const ac = window.S88Web.context(), an = ac.createAnalyser(), x = new Float32Array(an.fftSize = 8192); window.S88Web.output().connect(an); let m = 0; for (let i = 0; i < 20; ++i) { await new Promise(r => setTimeout(r, 100)); an.getFloatTimeDomainData(x); m = Math.max(m, Math.sqrt(x.reduce((q, v) => q + v * v, 0) / x.length)); } return m; }); assert(loud > 0.0005, 'the page is heard: ' + loud);
+      await p.locator('[data-sb-act=power]').click(); assert.equal(await at(() => window.S88RackPlayer.of('synthbook').on), false); } }
+
   // the Visual Lab
   await open('visuals'); assert(await ink('.lab-stage') > 2);
   assert.equal(await p.locator('.lab-pick-btn canvas').count(), 16, 'ten pictures and six sets of colours, each shown');
@@ -48,7 +67,9 @@ try {
   await p.getByText('GROW').click(); assert.equal(await life(r => r.gen), 1);
   await p.getByRole('radio', {name: 'LINES', exact: true}).click(); await p.getByRole('radio', {name: 'RULE 110', exact: true}).click(); assert.equal(await life(r => r.life.rule), 'W110');
   await p.getByRole('radio', {name: 'YOURS', exact: true}).click(); await p.getByRole('textbox', {name: 'The rule as text'}).fill('b36s23'); await press('Enter'); assert.equal(await life(r => r.life.rule), 'B36/S23');
-  await open('gravity'); const balls = () => runtime(r => JSON.stringify(r.gravity.balls.map(b => [b.x, b.y]))), first = await balls();
+  await at(() => window.S88Doc.undo()); assert.equal(await life(r => r.life.rule), 'W110', 'undo is the song\'s'); await p.locator('.lf-board').focus(); await at(() => window.S88LabStore.run('life', 'rule', {value: 'B2/S'})); assert.equal(await p.getByRole('textbox', {name: 'The rule as text'}).inputValue(), 'B2/S', 'a script moves the page');
+  await p.getByText('PLAY GRID').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.gen > 0, null, {timeout: 15000}); await p.getByText('STOP GRID').click(); assert(await at(() => window.S88LabStore.state('life').gen > 0), 'it stays where it came to'); await p.getByText('PLAY GRID').click();
+  await open('gravity'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops'); const balls = () => runtime(r => JSON.stringify(r.gravity.balls.map(b => [b.x, b.y]))), first = await balls();
   await p.waitForTimeout(300); assert.equal(await balls(), first, 'the balls wait for PLAY'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'Space'); assert.equal(await runtime(r => r.gravity.balls.length), 4);
   await open('garden'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'ArrowUp', 'Space'); assert.equal(await runtime(r => r.garden.items.length), 5);
   await open('solar'); await p.getByRole('spinbutton', {name: 'kick notes'}).focus(); await press('ArrowUp'); assert.equal(await runtime(r => r.solar.planets[0].hits), 5);
@@ -57,7 +78,8 @@ try {
   // the bandstand moves the song's own track, one undo step a gesture
   await open('bandstand'); const song = () => at(() => ({pan: window.S88.song.tracks[0].pan, level: window.S88.song.tracks[0].level})), from = await song();
   await p.locator('.lab-band-p').first().focus(); await press('ArrowRight', 'ArrowRight', 'ArrowRight'); assert.equal((await song()).pan, from.pan + 15);
-  await p.waitForTimeout(700); await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
+  await p.waitForTimeout(700); const heldAt = await p.locator('.lab-band-p').first().getAttribute('aria-label'); await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
+  await p.waitForFunction(q => document.querySelector('.lab-band-p').getAttribute('aria-label') !== q, heldAt); // (the player follows at the next frame, and is taken hold of where it stands)
 
   const box = await p.locator('.lab-band-p').first().boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2, floor = await p.locator('.lab-band').boundingBox();
   await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + floor.width * 0.21, y, {steps: 8}); await p.mouse.up();

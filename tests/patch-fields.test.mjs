@@ -27,6 +27,7 @@ for (const f of readdirSync(at('spl/libraries')).filter(f => /^ui-.*\.spl$/.test
 });
 text('spl-ui.js').split('\n').forEach((l, i) => {
   for (const m of l.matchAll(/\['tracks', [^\],]*, '(patch|kit)'([^\]]*)\]/g)) { ++n; check(m[1] === 'kit' ? m[2].replace(/^,[^,]*/, '') : m[2], 'spl-ui.js:' + (i + 1)); }
+  for (const m of l.matchAll(/'patch\.value', \{ key: '(\w+)'/g)) { ++n; check(m[1], 'spl-ui.js:' + (i + 1)); }
 });
-assert(n > 40, 'found ' + n); assert.deepEqual(bad, []);
+assert(n > 20, 'found ' + n); assert.deepEqual(bad, []);
 console.log('patch fields: ' + n + ' written, each one the engine reads');

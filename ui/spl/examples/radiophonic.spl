@@ -1,0 +1,18 @@
+# The Radiophonic Bench: a lift that arrives on the moon. Three decks of found sound, cut, slowed and laid over each other.
+# KEEP MIX makes a take, which the Film Lab can have as its soundtrack.
+use "music"
+song.init
+song.name value="LIFT ON THE MOON"
+# the metal at a quarter of its speed, three times
+radiophonic.choose control="1.source" value="STRUCK METAL"
+radiophonic.set control="1.speed" value=0.25
+radiophonic.set control="1.out" value=50
+radiophonic.set control="1.copies" value=3
+# the sweep backwards, over the join
+radiophonic.set control="2.reverse" value=1
+radiophonic.set control="2.start" value="1.5 s"
+radiophonic.set control="2.speed" value=0.5
+# the pulses, quick and quiet
+radiophonic.set control="3.copies" value=8
+radiophonic.set control="3.level" value="30%"
+radiophonic.keep name="Lift"

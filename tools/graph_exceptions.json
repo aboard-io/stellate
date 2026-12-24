@@ -1,0 +1,18 @@
+{
+  "ui/model.js": {
+    "writes": 3,
+    "why": "It makes the song and loads it before there is a document or a command: S88Doc.load calls it"
+  },
+  "ui/bridge.js": {
+    "writes": 1,
+    "why": "M.queuePattern is the engine call pattern.launch makes. Stopped, the pattern it names is the one the track is on"
+  },
+  "ui/tape-table.js": {
+    "writes": 3,
+    "why": "The tape pages are the Tape Table session's work. Used only on a page with no commands loaded"
+  },
+  "ui/tape-mountain.js": {
+    "writes": 3,
+    "why": "The tape pages are the Tape Table session's work. Used only on a page with no commands loaded"
+  }
+}

@@ -50,4 +50,9 @@ constexpr bool vectorizable(Kernel k) {
     return k == Kernel::Silent || k == Kernel::Analog || k == Kernel::FM ||
            k == Kernel::PhaseDistortion || k == Kernel::Table || k == Kernel::PCM;
 }
+// has a phase that comes round, for another operator to be synced to
+inline bool turns(Kernel k, int wave) {
+    return (k == Kernel::Analog && wave != W_NOISE && wave != W_METAL && !isNoiseWave(wave)) || k == Kernel::FM || k == Kernel::PhaseDistortion ||
+           k == Kernel::Table || k == Kernel::LiveTable;
+}
 } // namespace s88::n9

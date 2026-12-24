@@ -144,6 +144,26 @@ module.exports = (H, assert) => {
       C.exec('design.unwire', { to: cv.node, in: cv.port, from: lfo.node, out: lfo.port }); H.frames(1); assert.deepStrictEqual(wires(g()), now.filter(x => x !== 'LFO OUT > VCF CV'), 'one of three pulled'); Doc.undo(); H.frames(1); assert.deepStrictEqual(wires(g()), now, 'and put back');
     } finally { A.setSong(start); H.frames(1); }
   };
+  T['racks: the rack a track plays is changed by name: a knob, a cord, a module, its corners, and back by one undo each'] = async () => {
+    const start = V.clone(M.song), R = window.S88Racks;
+    try {
+      const src = fs.readFileSync(path.join(root, 'spl', 'racks', 'east.spl'), 'utf8'), b = await R.run(src, { lib: (/** @type {string} */ n) => A.splHost.lib(n) }); assert(b.ok, b.error);
+      const at = { at: { track: 1 } }, g = () => M.song.micro[R.rackAt(M.song, 1).design].graph, step = async (/** @type {string} */ id, /** @type {any} */ args) => { const n = Doc.history.length, r = await C.exec(id, args, at); assert(r !== false, id + ': ' + (A.rackError || 'refused')); assert.strictEqual(Doc.history.length, n + 1, id + ' is one step'); };
+      const notes = JSON.stringify(M.song.tracks[1].patterns); await step('sound.put', { sound: { built: b.built[0] }, name: 'EAST' }); assert.strictEqual(M.song.tracks[1].name, 'EAST'); assert.strictEqual(JSON.stringify(M.song.tracks[1].patterns), notes, 'the notes stay');
+      const rack = () => R.rackOf(g()), knob = rack().modules.find((/** @type {any} */ m) => m.name === 'VCF').knobs[0], n = () => g().nodes.find((/** @type {any} */ q) => q.id === knob.node).p[knob.param];
+      const v = (knob.min + knob.max) / 2; await step('rack.param', { node: knob.node, name: knob.param, value: v, even: true }); assert(Math.abs(n() - v) < 1e-6);
+      const c = rack().cables[0], cord = { to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port }, count = g().wires.length; await step('rack.unwire', { cords: [cord] }); assert.strictEqual(g().wires.length, count - 1); await step('rack.wire', cord); assert.strictEqual(g().wires.length, count);
+      const had = rack().modules.length, def = A.modularModules().find((/** @type {any} */ m) => m.lib === 'east' && m.fn === 'oscillator'); await step('rack.module', { def }); assert.strictEqual(rack().modules.length, had + 1); const name = rack().modules.map((/** @type {any} */ m) => m.name).find((/** @type {string} */ x) => /OSC/.test(x));
+      await step('rack.move', { name, row: 1 }); await step('rack.remove', { name }); assert.strictEqual(rack().modules.length, had);
+      await step('rack.cube', {}); await step('rack.param', { node: knob.node, name: knob.param, value: knob.min, corner: 3 }); assert.strictEqual(window.S88RackCube.differs(g()).knobs, 1, 'at one corner only'); await step('rack.copy', { from: 3, to: 5 }); await step('rack.flat', { corner: 5 }); assert(!g().cube); assert(Math.abs(n() - knob.min) < 1e-6);
+      assert.strictEqual(C.exec('rack.flat', {}, at), false, 'one patch has no corners'); assert.strictEqual(C.exec('rack.param', { node: 'nobody', name: 'x', value: 1 }, at), false);
+      // twelve of its knobs can be moved, and a controller moves one
+      const key = window.S88Hosts.params(M.song, 1).find((/** @type {any} */ q) => !q.why && q.slot < 0).key; await step('instrument.assign', { t: 1, key }); await step('instrument.cc', { t: 1, cc: 20, key }); assert.strictEqual(M.song.tracks[1].host.cc[20], key); await step('instrument.release', { t: 1, key });
+      // a plain patch in its place leaves nothing of it on the track
+      await step('sound.put', { sound: { patch: V.clone(start.tracks.find((/** @type {any} */ x) => x.mode === 0).patch) } }); assert(!M.song.tracks[1].host); assert.strictEqual(R.rackAt(M.song, 1), null); Doc.undo(); assert(R.rackAt(M.song, 1));
+      assert.deepStrictEqual(C.argErrors, []); assert.deepStrictEqual(C.writeErrors, []);
+    } finally { A.setSong(start); H.frames(1); }
+  };
   // the rack view: DESIGN's second drawing of the patch. EAST's faceplates, knobs and jacks on the page with the lints;
   // a cable pulled and plugged by its jacks, a knob turned, each through the board's own commands; a hand-made patch
   // a rack too; the cables read aloud; the patch written back as a script that makes the same graph

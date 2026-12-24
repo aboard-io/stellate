@@ -97,7 +97,7 @@ public:
     void air(long i, uint32_t lap, float out[2]) const;
     void hear(float& l, float& r);
     // the tape ran from place `from` by `go` frames in this sample, and the sound went from x0 to x1
-    void put(TapeBed& bed, double from, double go, const float x0[2], const float x1[2], float level, float keep, uint32_t salt);
+    void put(TapeBed& bed, double from, double go, const float x0[2], const float x1[2], float level, float keep, uint32_t salt, bool mirrored = false); // (mirrored: the bed is turned end for end, as the tape runs backwards)
     void pass(float dirt);
     void clean() { cakedOn[0] = cakedOn[1] = 0; }
     float caked(int ch) const { return cakedOn[ch & 1]; }
