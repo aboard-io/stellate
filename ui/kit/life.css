@@ -13,21 +13,17 @@
 .lf-text { width: 150px; min-height: var(--btn-h); box-sizing: border-box; padding: 0 7px; border: var(--b2); background: var(--surf); color: var(--ink); font: 700 var(--ctrl-fs) var(--mono); }
 
 /* over the SUB's box in the note editor */
-.ne-lines.ne-life { z-index: 4; } /* (under the box's edges, which come after it, and under the ruler and the names) */
-.ne-life .lf-board { position: absolute; }
-.ne-modal .ne-sub-box.is-own .ne-sub-tag.up { top: auto; bottom: 100%; margin-bottom: 3px; border: var(--b2); }
+ /* (under the box's edges, which come after it, and under the ruler and the names) */
 
 /* the strip */
-.ne-life-dock { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-width: 0; }
 .lf-mini { width: 52px; height: 24px; background: var(--screen-bg); }
 .lf-pop .ed-pop-sum { padding-left: 6px; }
 .lf-pop > .ed-pop-body { left: 0; right: auto; width: min(560px, 92vw); max-height: 58vh; align-items: flex-start; }
 .lf-pop.wide > .ed-pop-body { width: min(820px, 92vw); }
 .lf-gen { display: inline-flex; align-items: center; gap: 0; } .lf-num { min-width: 82px; text-align: center; font: 700 var(--ctrl-fs) var(--mono); } .lf-num b { font-weight: inherit; }
-@media (max-width: 960px) { .ne-modal .ne-subs-dock:not(.ne-lines-dock) { flex-wrap: wrap; row-gap: 6px; } .ne-modal .ne-subs-dock > .ne-sub-vars-row { order: 3; flex: 1 1 100%; } .ne-modal .ne-subs-dock > .ed-pop { margin-left: auto; } }
+
 @media (max-width: 768px) {
-  .ne-modal .ne-subs-dock.is-own { flex-wrap: wrap; row-gap: 6px; column-gap: 5px; } .ne-life-dock { display: contents; }
-  .ne-life-dock > .lf-pop, .ne-life-dock > .lf-gen { order: 3; } .ne-life-dock > .p-btn { order: 2; min-height: 44px; } .ne-life-dock > .p-btn > span:last-child, .lf-mini { display: none; }
+ .lf-mini { display: none; }
   .lf-pop .ed-pop-sum { padding: 0 6px; gap: 3px; } .lf-pop .ed-pop-sum .p-lbl { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lf-gen .p-btn { min-height: 44px; padding: 0 4px; min-width: 30px; } .lf-num { min-width: 22px; } .lf-num b { display: none; }
   .ne-modal .lf-pop > .ed-pop-body, .ne-modal .lf-pop.wide > .ed-pop-body { left: 0; right: 0; width: auto; max-height: 50vh; }

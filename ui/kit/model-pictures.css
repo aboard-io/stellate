@@ -1,6 +1,5 @@
 /* the modelled instruments and their microphones (ui/kit/model-pictures.js). A drawing is in metres: its lines keep their width */
 .mp { --mp-wood: #E9B872; --mp-dark: #A4632B; --mp-metal: #C3CBD3; --mp-brass: #F2C230; --mp-skin: #F7F0DF; --mp-black: #26262B; --mp-line: #111; --mp-red: #E5533D; --mp-hot: var(--mp-on, var(--blue)); display: block; background: var(--screen-bg); border: var(--b1); box-sizing: border-box; touch-action: none; user-select: none; }
-html:is([data-theme="obsidian"], [data-theme="dark"]) .mp { --mp-line: #000; }
 .mp * { vector-effect: non-scaling-stroke; }
 .mp [class^="mp-"] { stroke: var(--mp-line); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; fill: none; }
 .mp .mp-w { fill: var(--mp-wood); } .mp .mp-W { fill: var(--mp-dark); } .mp .mp-m { fill: var(--mp-metal); } .mp .mp-b { fill: var(--mp-brass); } .mp .mp-k { fill: var(--mp-black); } .mp .mp-s { fill: var(--mp-skin); } .mp .mp-d { fill: #17120E; stroke: none; } .mp .mp-red { fill: var(--mp-red); } .mp .mp-cy { fill: #3FB6D9; } .mp .mp-bg { fill: var(--screen-bg); }
@@ -14,9 +13,8 @@ html:is([data-theme="obsidian"], [data-theme="dark"]) .mp { --mp-line: #000; }
 .mp text { font: 700 11px var(--sans); fill: var(--ink); } .mp .mp-ltr { fill: var(--screen-bg); text-anchor: middle; } .mp .mp-off .mp-ltr { fill: var(--ink); } .mp .mp-say { font-weight: 400; fill: var(--ink); paint-order: stroke; stroke: var(--screen-bg); stroke-width: 3px; } .mp .mp-rule { stroke: var(--ink); stroke-width: 1; } .mp .mp-floor { stroke: var(--line); stroke-dasharray: 2 3; }
 
 /* on a track's row */
-.raw-pic-bay .mp { width: 100%; height: 156px; } .raw-pic-bay .raw-model-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 11px var(--mono); }
 /* the window: the picture and its side view, the settings beside them */
 .mpw { display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 100%; background: var(--surf); color: var(--ink); } .mpw-pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 26%); gap: 8px; padding: 8px; min-height: 0; box-sizing: border-box; } .mpw-pics .mp { width: 100%; height: 100%; min-height: 0; }
 .mpw-hand { overflow: auto; padding: 10px 12px; border-left: var(--b1); display: flex; flex-direction: column; gap: 6px; } .mpw-hand h3 { margin: 0; font: 700 15px var(--sans); } .mpw-hand h3:not(:first-child) { margin-top: 10px; } .mpw-facts, .mpw-note { margin: 0; font: 400 13px/1.4 var(--sans); }
 .mpw-in { display: grid; grid-template-columns: 84px minmax(0, 1fr) 30px 38px; align-items: center; gap: 8px; min-height: 26px; font: 600 12px var(--sans); } .mpw-in output { text-align: right; font: 700 11px var(--mono); } .mpw-in .p-btn { min-height: 24px; padding: 1px 5px; font-size: 10px; } .mpw-do { display: flex; gap: 6px; }
-@media (max-width: 800px) { .mpw { grid-template-columns: minmax(0, 1fr); height: auto; } .mpw-pics { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46vw 160px; } .mpw-hand { border-left: 0; border-top: var(--b1); } .mpw-in { min-height: 44px; } .raw-pic-bay .mp { height: 132px; } }
+@media (max-width: 800px) { .mpw { grid-template-columns: minmax(0, 1fr); height: auto; } .mpw-pics { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46vw 160px; } .mpw-hand { border-left: 0; border-top: var(--b1); } .mpw-in { min-height: 44px; } }

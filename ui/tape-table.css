@@ -12,7 +12,6 @@
 .tt-marks > div { position: absolute; left: 0; top: 0; width: 0; height: 0; --c: #cfc3b0; } .tt-marks i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #0b0a0a, 0 0 12px var(--c); }
 .tt-marks .post i { left: -3px; top: -3px; width: 6px; height: 6px; background: #8d95a5; box-shadow: 0 0 0 1px #0b0a0a; } .tt-marks .on i { left: -8px; top: -8px; width: 16px; height: 16px; background: #fff; box-shadow: 0 0 0 3px #0b0a0a, 0 0 0 5px #ffb35c; }
 .tt-marks span { position: absolute; left: 12px; top: -10px; line-height: 20px; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 6px #000; } .tt-marks .left span { left: auto; right: 12px; }
-.tt-marks .kPLAY { --c: #ffa94a; } .tt-marks .kRECORD { --c: #ff4a30; } .tt-marks .kERASE { --c: #8fd0ff; } .tt-marks .kLOSS { --c: #b97dff; } .tt-marks .kOFF { --c: #77726a; } .tt-marks .kPINE, .tt-marks .kBIRCH, .tt-marks .kOAK { --c: #d9a066; } .tt-marks .kPINE i, .tt-marks .kBIRCH i, .tt-marks .kOAK i { border-radius: 3px; } .tt-marks .kMAGNET { --c: #ff5a4d; }
 .tt .tt-lift { position: absolute; left: 0; top: 0; width: 44px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: rgba(28, 25, 24, .82); color: #ffb35c; box-shadow: 0 0 0 1px rgba(255, 236, 208, .16); cursor: ns-resize; touch-action: none; } .tt .tt-lift[hidden] { display: none; }
 .tt-long { position: absolute; left: 0; top: 0; padding: 6px 12px; border-radius: 9px; background: rgba(10, 9, 9, .86); color: #ffe6c2; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; } .tt-long[hidden] { display: none; }
 .tt-view { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; } .tt-view[hidden] { display: none; } .tt .tt-view button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: rgba(28, 25, 24, .82); color: #f1e6d5; box-shadow: 0 0 0 1px rgba(255, 236, 208, .16); cursor: pointer; }
@@ -27,7 +26,6 @@
 .tt-picks { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .tt.bare .tt-picks, .tt.bare .tt-panel { display: none; }
 .tt .tt-pick { min-height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 600; background: rgba(255,255,255,.5); }
 .tt .tt-pick:hover { background: #fff; } .tt .tt-pick[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
-.tt .tt-pick.kPLAY, .tt .tt-pick.kRECORD, .tt .tt-pick.kERASE, .tt .tt-pick.kLOSS { box-shadow: 0 -3px 0 var(--c) inset; } .tt-pick.kPLAY { --c: #e08a2c; } .tt-pick.kRECORD { --c: #d11f12; } .tt-pick.kERASE { --c: #5fa4e0; } .tt-pick.kLOSS { --c: #9a5be0; } .tt .tt-pick.kOFF { opacity: .62; }
 .tt .tt-add { min-height: 34px; }
 .tt-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; min-height: 176px; }
 .tt-set { background: #f0f2f2; border-radius: 13px; padding: 9px 12px 11px; max-width: 100%; } .tt-set h4 { margin: 0 0 7px; font-size: 14px; font-weight: 700; color: var(--pl-soft); }
@@ -44,7 +42,7 @@
 .tt-span span { padding: 0 12px; } .tt-span span[hidden] { display: none; }
 .tt-marks b { position: absolute; transform: translate(-50%, -50%); padding: 1px 7px; border-radius: 7px; background: rgba(12, 11, 11, .72); color: #f1e6d5; font-weight: 600; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; } .tt-marks .kept b { background: #ffd79c; color: #23170d; }
 .tt .tt-stop { position: absolute; z-index: 1; top: 10px; width: 24px; height: 24px; min-width: 0; min-height: 0; margin-left: -12px; padding: 0; border: 0; border-radius: 50%; background: #55595c; color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; cursor: pointer; box-shadow: 0 0 0 2px #dfe3e3; }
-.tt .tt-stop.kPLAY { background: #a85c08; } .tt .tt-stop.kRECORD { background: #c41a0e; } .tt .tt-stop.kERASE { background: #2f6fa8; } .tt .tt-stop.kLOSS { background: #7a3fc0; } .tt .tt-stop.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pl-ink); } .tt .tt-span:focus-visible, .tt .tt-stop:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
+ .tt .tt-stop.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pl-ink); } .tt .tt-span:focus-visible, .tt .tt-stop:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
 .tt-note.bad { color: #a3190c; font-weight: 600; }
 @media (max-width: 700px) {
   .tt-ask { padding-bottom: 44px; } .tt-lane { flex: 1 1 100%; order: 9; margin: 0 12px; }
@@ -54,8 +52,7 @@
 }
 .tt-wait { margin: auto; }
 /* over the DAW page */
-.tt-over { position: fixed; inset: 0; z-index: 30; overflow: auto; background: var(--pl-ground); } .tt-over .tt { min-height: 100%; height: auto; } .tt-over .tt-stage { min-height: clamp(320px, calc(100vh - 320px), 1200px); }
-@media (max-width: 700px) { .tt-over .tt-stage { min-height: 56vh; } }
+
 
 /* Two return monitors and the record bus */
 .vt-lab:not([hidden]) { display:grid; grid-template-columns:repeat(3,minmax(0,200px)) minmax(150px,1fr); gap:10px; padding:12px; background:#27292a; border-radius:12px; color:#e7ddc6; font:600 12px/1.3 monospace; }

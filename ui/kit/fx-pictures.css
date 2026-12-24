@@ -1,3 +1,2 @@
 /* The colours of the kinds of effect, for a room. The picture on an effect is in daw.css. */
 :root { --fx-delay-ink: #111; --fx-mod-ink: #111; --fx-pitch: var(--magenta); --fx-pitch-bg: #FCE9F3; }
-html[data-theme="obsidian"] { --fx-pitch-bg: #2C1521; }

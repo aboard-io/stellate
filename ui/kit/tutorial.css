@@ -1,6 +1,5 @@
 /* A tutorial's card (ui/tutorial.js): a strip at the bottom, and the Studio ends where it begins, dialogs too, so nothing is covered */
 body.has-tut .app { height: calc(100dvh - var(--win-h, 0px) - var(--tut-h, 0px)) !important; min-height: 0 !important; }
-body.has-tut :is(.raw-modal, .ne-modal, .cof-modal, .tf-modal, .hub-modal, .pb-modal):not(.dg) { bottom: calc(20px + var(--tut-h, 0px)); }
 body.has-tut .raw-modal.dg { max-height: calc(100dvh - 40px - var(--tut-h, 0px)) !important; }
 body.has-tut .kw[data-mode="dock"] { bottom: var(--tut-h, 0px) !important; } body.has-tut .kw[data-mode="fill"] { height: calc(100dvh - var(--tut-h, 0px)) !important; }
 .tut { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8200; display: grid; grid-template: "head head" auto "body foot" auto / minmax(0, 1fr) auto; gap: 6px 24px; box-sizing: border-box; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surf); color: var(--ink); border-top: 3px solid var(--ink); font-family: var(--sans); outline: none; }
