@@ -117,7 +117,7 @@ C.defs('global', [
     run: c => [...prepPlace(c), O.set(['tracks', c.t, 'place', 'air'], A.placeOf(c.tr).air ? 0 : 1)] },
   { id: 'place.reset', args: {}, label: 'CENTRE', short: 'CENTRE', icon: 'init', requires: ['track'], when: c => !!c.tr.place, tip: 'Back ahead, at two metres, PLACE off', gen: () => ({}),
     run: c => [O.set(['tracks', c.t, 'place'], undefined)] },
-  { id: 'machine.led', args: {}, label: 'LED FILTER', short: 'LED', noIcon: 'its label', when: c => !!c.s, on: c => !!((c.s.machine || {}).led),
+  { id: 'machine.led', place: 'machine.led', toggles: true, args: {}, label: 'LED FILTER', short: 'LED', noIcon: 'its label', when: c => !!c.s, on: c => !!((c.s.machine || {}).led),
     tip: 'A fixed 3.3 kHz low-pass on the output, as an old computer\'s', gen: () => ({}),
     run: c => [c.s.machine ? O.set(['machine', 'led'], (c.s.machine || {}).led ? 0 : 1) : O.set(['machine'], { led: 1 })] },
 ]);

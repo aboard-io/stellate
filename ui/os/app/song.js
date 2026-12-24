@@ -3,7 +3,9 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, A = window.S88App, C = window.S88C, Doc = window.S88Doc, D = window.S88D, O = window.S88Ops, E = window.S88Edits;
+const M = window.S88, A = window.S88App, C = window.S88C, Doc = window.S88Doc, D = window.S88D, O = window.S88Ops, E = window.S88Edits, S = window.S88Schema;
+/** @type {Song | null} the song kept aside while another is heard */
+let aside = null;
 
 // ======================================================================= the history
 // a step that replaced the whole song (COMPOSE's NEW SONG and MIX IN, an open): undone or redone while playing, the
@@ -52,6 +54,14 @@ C.defs('global', [
   { id: 'song.key', args: {}, label: 'KEY', short: 'KEY', noIcon: 'a choice', tip: 'The song key', value: { path: () => ['key'], choices: () => M.NOTE_NAMES }, gen: (c, r) => ({ value: Math.floor(r() * 12) }) },
   { id: 'song.scale', args: {}, label: 'SCALE', noIcon: 'a choice', tip: 'The song scale', value: { path: () => ['scale'], choices: () => M.SCALE_NAMES, show: v => M.SCALE_NAMES.indexOf(v), unshow: i => M.SCALE_NAMES[i] }, gen: (c, r) => ({ value: M.SCALE_NAMES[Math.floor(r() * M.SCALE_NAMES.length)] }) },
   { id: 'song.name', args: {}, label: 'SONG NAME', noIcon: 'text', tip: 'Song name', value: { path: () => ['name'] }, gen: (c, r) => ({ value: 'SONG ' + Math.floor(r() * 99) }) },
+  // another song in place of this one. A song heard before it is chosen (COMPOSE's choices) is no change yet: song.audition puts it
+  // where the song is, with the song's own kept aside, and song.auditionEnd keeps it, one undo step, or puts the song back
+  { id: 'song.load', args: { song: 'obj', fresh: 'bool?' }, label: 'PUT A SONG IN', noIcon: 'a song', tip: 'Put a whole song in the place of this one. Undo brings the last one back; fresh starts the history again', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
+    run: (c, a) => { aside = null; if (a.fresh) { Doc.load(a.song); return true; } return [O.set([], S.migrate(O.clone(a.song)))]; } },
+  { id: 'song.audition', args: { song: 'obj' }, label: 'HEAR A SONG', noIcon: 'a song', tip: 'Put a song in to hear it before you choose. The one you had is kept aside until you keep this or put it back', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
+    run: (c, a) => { if (!aside) aside = O.clone(c.s); Doc.load(O.clone(a.song), { keepHistory: true }); return true; } },
+  { id: 'song.auditionEnd', args: { keep: 'bool', song: 'obj?' }, label: (c, a) => a.keep ? 'KEEP THIS SONG' : 'PUT THE SONG BACK', noIcon: 'a choice', tip: 'Keep the song you are hearing (or one made from it), or put the one you had back', when: () => !!aside, whyNot: 'No song is being tried', gen: () => ({ keep: false }), walk: 'after song.audition',
+    run: (c, a) => { const own = aside, now = a.song || O.clone(c.s); aside = null; Doc.load(own, { keepHistory: true }); return a.keep ? [O.set([], S.migrate(now))] : true; } },
   // undo
   { id: 'edit.undo', args: {}, whyNot: 'Nothing to undo', label: 'UNDO', icon: 'undo', keys: ['cmd+z'], requires: ['undo'], tip: () => 'Undo' + (Doc.canUndo() ? ' ' + Doc.history[Doc.history.length - 1].label : ''), gen: () => ({}), run: () => { A.undo(); } },
   { id: 'edit.redo', args: {}, whyNot: 'Nothing to redo', label: 'REDO', icon: 'redo', keys: ['cmd+shift+z'], requires: ['redo'], tip: () => 'Redo' + (Doc.canRedo() ? ' ' + Doc.future[Doc.future.length - 1].label : ''), gen: () => ({}), run: () => { A.redo(); } },

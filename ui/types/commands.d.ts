@@ -53,10 +53,22 @@ interface CommandSpec {
   whenOwn?(ctx: CommandCtx, args: CommandArgs): any;
   /** its effects: the places in the song its ops may change ('tracks.*.patterns'; [] none) */
   writes?: string[];
+  /** the one place in the song its run sets, or a list where its arguments choose (C.placeOf): 'tracks.$t.kit.$pad.pan', $name an argument, @track what is in front */
+  place?: string | string[];
+  /** the argument that is the value put there, where it is not `value` */
+  placeArg?: string;
+  /** it takes no value: it turns its place over (its `on` tells which way it is) */
+  toggles?: boolean;
   /** what it may be given: name -> 'int' | 'num' | 'bool' | 'str' | 'fn' | 'obj' | 'list' | 'null' | 'any', joined by '|', '?' when optional */
   args?: Record<string, string>;
   [k: string]: any;
 }
+/** what is in front, for the commands that act on it (C.front) */
+interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[] }
+/** how a command is run (C.exec) */
+interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
+  /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
+  played?: boolean; expect?: (ops: Op[]) => boolean }
 /** a need (C.need): a condition a command can name in its requires */
 interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): any; says: string }
 /** a command's range for a control (C.range) */
@@ -67,9 +79,9 @@ interface S88CApi {
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
-  ran: { id: string; args: CommandArgs }[];
+  ran: { id: string; args: CommandArgs; at?: FrontPlace }[];
   /** told of each command as it runs (a tutorial's steps), with how it was run (o.merge: one gesture's) */
-  watchers: ((id: string, args: CommandArgs, o?: { confirmed?: boolean; merge?: string | null }) => void)[];
+  watchers: ((id: string, args: CommandArgs, o?: ExecOpts) => void)[];
   all(): CommandSpec[];
   get(id: string): CommandSpec | undefined;
   def(spec: CommandSpec): CommandSpec;
@@ -85,7 +97,13 @@ interface S88CApi {
   ghostTip(id: string, args?: CommandArgs, tip?: string): string;
   keyName(k: string): string;
   whyNot(id: string, args?: CommandArgs): string;
-  exec(id: string, args?: CommandArgs, o?: { confirmed?: boolean; merge?: string | null }): any;
+  exec(id: string, args?: CommandArgs, o?: ExecOpts): any;
+  /** what is in front; with a place, that put in front first */
+  front(to?: FrontPlace): Required<FrontPlace>;
+  /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */
+  placeOf(id: string): string[];
+  /** the commands that put a value at a place, best first: [id, args, what must be in front] */
+  settersOf(path: Path, value: any): [string, CommandArgs, FrontPlace][];
   range(id: string, args?: CommandArgs): CommandRange;
   getValue(id: string, args?: CommandArgs): any;
   setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[];

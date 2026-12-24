@@ -27,7 +27,8 @@ A.clone = (/** @type {any} */ o) => JSON.parse(JSON.stringify(o));
 A.tr = () => M.song.tracks[Math.min(U.track, M.song.tracks.length - 1)];
 // An existing arrangement pattern can be edited without launching it or changing the song.
 A.patternIndex = t => {
-  const cell = U.roll.editCell;
+  const cell = U.roll.editCell, put = U.roll.pat; // (put: chosen by a surface, C.front, whatever the track plays)
+  if (put && put.t === t && M.song.tracks[t]?.patterns[put.p]) return put.p;
   if (cell?.existing && U.page === 'notes' && U.track === t && cell.t === t) return cell.p;
   return M.song.tracks[t]?.cur || 0;
 };
@@ -141,6 +142,32 @@ C.ctx = () => {
   const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = s.tracks[t], p = Math.min(A.patternIndex(t), tr.patterns.length - 1);
   return { s, t, tr, p, pat: tr.patterns[p], U, M, Host, O, E, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
 };
+// ======================================================================= what is in front (docs/GRAPH.md)
+// Many commands act on what is in front: the track, its pattern, the pad, the operator, the section, the notes chosen. A surface
+// says what that is on its own screen (C.front({track, pattern, pad, op, section, notes}): only what it gives is changed), or
+// for one command alone (C.exec's o.at: put back after). With nothing given it tells what is in front now.
+/** @param {FrontPlace} [to] @returns {Required<FrontPlace>} */
+C.front = to => {
+  const s = M.song, last = (/** @type {any[] | undefined} */ a) => Math.max(0, (a || []).length - 1), fit = (/** @type {any} */ v, /** @type {number} */ hi) => Math.max(0, Math.min(hi, v | 0));
+  if (to) {
+    if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (M.select) M.select(t); } }
+    const t = U.track, tr = s.tracks[t];
+    if (to.pattern !== undefined) U.roll.pat = to.pattern == null || !tr?.patterns[to.pattern] ? null : { t, p: to.pattern | 0 };
+    if (to.pad != null) U.pad = Math.max(0, to.pad | 0);
+    if (to.op != null) U.op = fit(to.op, 3);
+    if (to.section != null) U.arrange.at = fit(to.section, last(s.sections));
+    if (to.notes) { const p = A.patternIndex(t), n = tr?.patterns[p]?.notes.length || 0; U.roll.sel = [...new Set(to.notes)].filter(i => i >= 0 && i < n).sort((a, b) => a - b); U.roll.selKey = t + ':' + p; }
+  }
+  const t = Math.min(U.track, last(s.tracks)), p = A.patternIndex(t);
+  return { track: t, pattern: p, pad: U.pad, op: U.op, section: U.arrange.at | 0, notes: U.roll.selKey === t + ':' + p ? U.roll.sel.filter(i => i < (s.tracks[t]?.patterns[p]?.notes.length || 0)) : [] };
+};
+/** a thing done with something else in front, and the front put back @template T @param {FrontPlace | undefined | null} place @param {() => T} f @returns {T} */
+const withFront = (place, f) => {
+  if (!place) return f();
+  const was = { track: U.track, pat: U.roll.pat, pad: U.pad, op: U.op, at: U.arrange.at, sel: U.roll.sel, key: U.roll.selKey };
+  C.front(place);
+  try { return f(); } finally { U.track = was.track; U.roll.pat = was.pat; U.pad = was.pad; U.op = was.op; U.arrange.at = was.at; if (place.notes) { U.roll.sel = was.sel; U.roll.selKey = was.key; } }
+};
 /** @type {(f: any, ctx: CommandCtx, args: CommandArgs | undefined, d?: any) => any} */
 const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) : f === undefined ? d : f;
 C.tipOf = (id, args) => { const c = reg.get(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };
@@ -239,7 +266,10 @@ const placeOk = w => {
 };
 
 // ======================================================================= running a command
-// o: {confirmed} (the walk and a dialog's OK skip the question), {merge} (a drag: one undo step)
+// o: {confirmed} (the walk and a dialog's OK skip the question), {merge} (a drag: one undo step), {at} (what is in front for
+// this one command: C.front), {label} (what undo calls it, where the surface has a better name), {history: false} (no undo step: a
+// thing shown, not done), {expect} (the changes it must make, told before they are made: false and nothing is, and it says 'no').
+// True when it was done, false when it could not be (C.whyNot says why, and the song's own refusal is in S88Doc.errors)
 // why a command cannot run now, in plain words ('' if it can, or nothing is said)
 C.whyNot = (id, args) => { const c = reg.get(id); if (!c || !c.whyNot || C.when(id, args)) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };
 // what a command was given that its declaration does not allow ([] when all is well): a name it does not take, a
@@ -263,7 +293,7 @@ C.checkArgs = (id, args) => {
   return out;
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
-C.exec = (id, args = {}, o = {}) => {
+C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);
   { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') console.error('command arguments: ' + bad.join('; ')); } }
   const ctx = C.ctx();
@@ -276,17 +306,22 @@ C.exec = (id, args = {}, o = {}) => {
     const q = c.prompt; Host.prompt({ title: call(q.title, ctx, args), text: call(q.text, ctx, args), value: call(q.value, ctx, args, ''), max: q.max || 20, upper: q.upper }, (/** @type {string} */ v) => C.exec(id, Object.assign({}, args, { value: v }), o));
     return 'asked';
   }
-  C.reached.set(id, (C.reached.get(id) || 0) + 1);
-  C.ran.push({ id, args: Object.assign({}, args, { open: undefined }) }); if (C.ran.length > 400) C.ran.shift();
-  for (const f of C.watchers) f(id, args, o);
+  const told = () => {
+    if (o.played) return; // (the song playing itself, not something done)
+    C.reached.set(id, (C.reached.get(id) || 0) + 1);
+    C.ran.push(Object.assign({ id, args: Object.assign({}, args, { open: undefined }) }, o.at ? { at: o.at } : {})); if (C.ran.length > 400) C.ran.shift();
+    for (const f of C.watchers) f(id, args, o);
+  };
+  if (!o.expect) told();
   /** @type {any} */
   const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args) : null;
-  let label = id; try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
-  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null);
-  if (Array.isArray(r)) { checkWrites(c, r); if (r.length) Doc.dispatch(r, { label, merge }); return true; }
-  if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); if (Array.isArray(x) && x.length) Doc.dispatch(x, { label }); return x; });
+  if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
+  let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
+  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played ? { label, history: false } : { label, merge };
+  if (Array.isArray(r)) { checkWrites(c, r); return r.length ? Doc.dispatch(r, how) : true; }
+  if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); if (Array.isArray(x) && x.length) Doc.dispatch(x, 'history' in how ? how : { label }); return x; });
   return r == null ? true : r;
-};
+});
 // a value command: the value at its path, kept in its range
 /** @param {string} id @returns {CommandSpec} */
 const cmd = id => { const c = reg.get(id); if (!c) throw new Error('no command ' + id); return c; };
@@ -308,6 +343,52 @@ C.setValue = (c, ctx, args) => {
   const extra = cv.also ? cv.also(ctx, args, v) : [], pre = cv.prep ? cv.prep(ctx, args) : [];
   return (pre || []).concat([O.set(path, v)], extra || []);
 };
+// ======================================================================= the command that sets a place in the song
+// A place is where in the song a command writes: ['tracks', '$t', 'level'], $name an argument of its own, @track, @pattern, @pad,
+// @op and @section what is in front. A value command's comes from its path; a command whose run sets one place says so
+// (place: 'tracks.$t.kit.$pad.pan', or a list of them where its arguments choose; toggles: true where it takes no value and turns
+// the place over; placeArg where the value is not called value). Read one way it tells what
+// a command writes (C.placeOf); the other way, which command sets a place (C.settersOf), so a control drawn from the song's
+// shape finds the command it stands for.
+const FRONT = /** @type {Record<string, keyof FrontPlace>} */ ({ tracks: 'track', patterns: 'pattern', kit: 'pad', ops: 'op', sections: 'section' });
+/** what is in front where a path leads @param {Path} path @returns {FrontPlace} */
+const frontOf = path => { const at = /** @type {any} */ ({}); path.forEach((k, i) => { const f = FRONT[String(k)]; if (f && typeof path[i + 1] === 'number' && (i === 0 || path[0] === 'tracks') && at[f] === undefined) at[f] = path[i + 1]; }); return at; };
+// arguments that can be told apart wherever they turn up in a path
+/** @param {CommandSpec} c */
+const marks = c => { const a = /** @type {CommandArgs} */ ({}), spec = /** @type {Record<string, string>} */ (c.args || {}); Object.keys(spec).forEach((k, i) => { if (k !== 'value') a[k] = /^(int|num)/.test(spec[k]) ? 900001 + i : '$' + k; }); return a; };
+/** a value command's path with its arguments' names in it, as things are now in front; null when it cannot be told @param {CommandSpec} c @param {CommandCtx} ctx @returns {(string | number)[] | null} */
+const markedPath = (c, ctx) => {
+  const a = marks(c), names = new Map(Object.entries(a).filter(([, v]) => typeof v === 'number').map(([k, v]) => [v, '$' + k]));
+  try { const p = valueOf(c).path(ctx, a); return Array.isArray(p) && p.length && p.every(k => k != null) ? p.map(k => names.get(/** @type {number} */ (k)) || k) : null; } catch (e) { return null; }
+};
+/** @param {CommandSpec} c @returns {string[]} */
+const placesOf = c => Array.isArray(c.place) ? c.place : c.place ? [c.place] : [];
+/** the places a command sets, as things are now in front @param {CommandSpec} c @param {CommandCtx} ctx @returns {(string | number)[][]} */
+const placesNow = (c, ctx) => { if (!c.place) { const p = c.value ? markedPath(c, ctx) : null; return p ? [p] : []; } return placesOf(c).map(w => w.split('.').map(k => k === '@track' ? ctx.t : k === '@pattern' ? ctx.p : k === '@pad' ? U.pad : k === '@op' ? U.op : k === '@section' ? U.arrange.at | 0 : /^\d+$/.test(k) ? +k : k)); };
+C.placeOf = id => { const c = cmd(id); if (c.place) return placesOf(c); const p = placesNow(c, C.ctx())[0]; if (!p) return []; const at = C.front(); return [p.map((k, i) => { const f = typeof k === 'number' ? FRONT[String(p[i - 1])] : null; return f && at[f] === k ? '@' + f : k; }).join('.')]; };
+/** @type {Map<string, string[]>} the commands worth asking for a shape of place */
+const byShape = new Map();
+C.settersOf = (path, value) => withFront(frontOf(path), () => {
+  const ctx = C.ctx(), shape = path.map(k => typeof k === 'number' ? '#' : k).join('.') + '|' + ctx.tr.mode, at = frontOf(path), fit = (/** @type {CommandSpec} */ c) => {
+    next: for (const p of placesNow(c, ctx)) {
+      if (p.length !== path.length) continue;
+      /** @type {CommandArgs} */ const args = {};
+      for (let i = 0; i < p.length; ++i) { const k = p[i], v = path[i]; if (typeof k === 'string' && k[0] === '$') { const n = k.slice(1); if (args[n] !== undefined && args[n] !== v) continue next; args[n] = v; } else if (k !== v) continue next; }
+      return args;
+    }
+    return null;
+  };
+  let ids = byShape.get(shape);
+  if (!ids) { ids = C.all().filter(c => (c.place || c.value) && c.scope !== 'ui' && fit(c)).map(c => c.id); if (ids.length) byShape.set(shape, ids); }
+  /** @type {[string, CommandArgs, FrontPlace][]} */ const out = [];
+  for (const id of ids) {
+    const c = cmd(id), args = fit(c); if (!args) continue;
+    if (c.toggles) { if (!c.on || !!c.on(ctx, args) === !!value) continue; } else args[c.placeArg || 'value'] = value;
+    if (!C.checkArgs(id, args).length && C.when(id, args, ctx)) out.push([id, args, at]);
+  }
+  return out;
+});
+
 // the options a kit control takes for a command
 C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: nothing added)
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);

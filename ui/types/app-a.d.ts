@@ -615,7 +615,7 @@ interface NotesParts {
 
 interface S88AppApi {
   /** the command that puts a value at a place in the song, and a change made by it (os/app/shell.js) */
-  commandAt(path: (string | number)[], value: any): [string, Record<string, any>] | null; editBy(ops: any[], label: string, merge?: string): boolean;
+  commandAt(path: (string | number)[], value: any): [string, Record<string, any>, FrontPlace] | null; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
   copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];

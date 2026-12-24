@@ -245,6 +245,8 @@ interface UiState {
     editCell?: { t: number; k: number; p: number; existing?: boolean;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
     scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; snap: number; sel: number[]; selKey: string;
+    /** the pattern a surface has in front, whatever the track plays (C.front); null: the one it plays */
+    pat: { t: number; p: number } | null;
     rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
