@@ -2,7 +2,9 @@
 
 A tutorial is a small card that stays on the page while the person works. It asks for one thing at a time, and the person does it with the real controls, on the open song. The card reads the song itself, so any way of doing a step counts, and Undo takes it back. What the step talks about has a ring round it when it is on the screen, and **Show me** goes there.
 
-[The return](return.spl), [Acid house](acid.spl), [Rock](rock.spl), [Minuet](minuet.spl) and [One picture](mirror.spl) are the ones that ship. Each is in the Library, under Learn. [card.js](card.js) reads and shows them.
+[The return](return.spl), [A big drop](drop.spl), [A much bigger drop](bigger.spl), [Acid house](acid.spl), [Rock](rock.spl), [Minuet](minuet.spl) and [One picture](mirror.spl) are the ones that ship. Each is in the Library, under Learn. [card.js](card.js) reads and shows them.
+
+New tutorials offer a four-step Stellate basics tour before opening their song. Its examples use a separate diagram. Skip for now and finishing the tour leave the offer enabled. Dismiss and don’t show again hides it across tutorials in this browser. Resuming an active lesson goes directly to the saved step.
 
 ## Write one
 
@@ -55,6 +57,8 @@ These read a sound's notes. Say which with `track`, and `part` if it matters whi
 | --- | --- |
 | `notes: 3` | There are at least three notes. `from` and `to` count only the ones that start on those steps. `below: 3` counts only the ones lower than every note of sound 3 |
 | `on: [1, 5, 9, 13]` | Something starts on each of those steps. `drum: 1` reads only the first row of a kit |
+| `soft: 78` | All hits on the specified drum row have velocity at most 78. There must be at least one hit |
+| `transition: "DROPIFY"`, `span: "2 BARS"` | The selected part ends with this transition and length |
 | `pitches: 2` | It uses at least two pitches |
 | `beside: true` | Two notes start on steps side by side |
 | `apart: 7` | Two notes that start together are seven semitones apart |
@@ -67,6 +71,10 @@ These read the song.
 
 | Check | Is met when |
 | --- | --- |
+| `meter: "3/4"` | The song has this time signature |
+| `changed: 2` with `part` and `track` | Two positions have a different pitch from the first part at the same time |
+| `off: [2, 4]` | No notes start on those steps, optionally on one drum row |
+| `rest: 4` | The last four steps of the pattern are clear on all rows |
 | `bpm: 124`, `key: "G"`, `scale: "MAJOR"` | The song says so |
 | `sound: "Acid bass"` with `track` | It plays that sound |
 | `parts: 2` | There are at least two parts |

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5378,
+ "count": 5455,
  "strings": [
   {
    "id": "001698d357",
@@ -79,7 +79,7 @@
    "text": "A second part",
    "at": [
     "tutorials/acid:87 map:goal",
-    "tutorials/minuet:83 map:goal",
+    "tutorials/minuet:91 map:goal",
     "tutorials/rock:80 map:goal"
    ]
   },
@@ -88,6 +88,13 @@
    "text": "Fold the melody",
    "at": [
     "panels/fold:5 let title"
+   ]
+  },
+  {
+   "id": "00979b99e0",
+   "text": "Each row models a different drum or cymbal. The kick carries the low pulse.",
+   "at": [
+    "tutorials/rock:21 map:recap"
    ]
   },
   {
@@ -116,6 +123,13 @@
    "text": "A strong wow from a bent record.",
    "at": [
     "presets/inserts:830 map:about"
+   ]
+  },
+  {
+   "id": "00d82f80df",
+   "text": "Give the third section four bars. The groove will play twice before the song comes back around.",
+   "at": [
+    "tutorials/bigger:62 map:ask"
    ]
   },
   {
@@ -345,6 +359,13 @@
    "text": " CLIP",
    "at": [
     "libraries/euro-sound:473 pot(label)"
+   ]
+  },
+  {
+   "id": "0296a90729",
+   "text": "Press Show me to open Notes for Drums. The top row is the kick. Under A hit every, press Beat. Each beat now starts with a kick.",
+   "at": [
+    "tutorials/drop:11 map:ask"
    ]
   },
   {
@@ -1121,7 +1142,7 @@
    "id": "07c11e1bc4",
    "text": "A harpsichord plucks its strings, so every note is as loud as the next.",
    "at": [
-    "tutorials/minuet:28 map:recap"
+    "tutorials/minuet:35 map:recap"
    ]
   },
   {
@@ -1244,6 +1265,13 @@
    "text": "Tenors and basses in unison, as in plainchant.",
    "at": [
     "presets/voice:362 map:about"
+   ]
+  },
+  {
+   "id": "08eae05af0",
+   "text": "Stretch Dropify across the two bars of the break. The last eighth of the transition goes silent. Count eight beats and notice what happens on eight.",
+   "at": [
+    "tutorials/bigger:33 map:ask"
    ]
   },
   {
@@ -1800,6 +1828,14 @@
    ]
   },
   {
+   "id": "0c96dfcfa5",
+   "text": "Make a club track by taking the weight away before it comes back",
+   "at": [
+    "tutorials/drop:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0c98ff82d1",
    "text": "Drag the TONE orb across the lattice",
    "at": [
@@ -1819,6 +1855,21 @@
    "at": [
     "libraries/transform-lanes:43 map:title"
    ]
+  },
+  {
+   "id": "0ce5485b6a",
+   "text": "Press Show me. Open the colored Keys tile, search for Rave chord stab, choose it and press Done. A stab is a short, sharp chord.",
+   "at": [
+    "tutorials/bigger:48 map:ask"
+   ]
+  },
+  {
+   "id": "0cefb01cf0",
+   "text": "Write a question and answer in 3/4",
+   "at": [
+    "tutorials/minuet:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0cf81c47ab",
@@ -2276,6 +2327,13 @@
    "max": 180
   },
   {
+   "id": "0f83645a3d",
+   "text": "That steady thump is called four on the floor.",
+   "at": [
+    "tutorials/drop:14 map:recap"
+   ]
+  },
+  {
    "id": "0f95caa5bc",
    "text": "A low-pass filter keeps the harmonics below its cutoff. Down is darker, up is brighter. Here the cutoff follows the key.",
    "at": [
@@ -2486,6 +2544,13 @@
    ]
   },
   {
+   "id": "10bb3e4bed",
+   "text": "The new chord arrives at the same instant as the kick and bass.",
+   "at": [
+    "tutorials/bigger:58 map:recap"
+   ]
+  },
+  {
    "id": "10dc862da3",
    "text": "Accents",
    "at": [
@@ -2601,6 +2666,13 @@
    "text": " runs from ",
    "at": [
     "libraries/parts:473 fail"
+   ]
+  },
+  {
+   "id": "114a4fc577",
+   "text": "A full bass line now arrives with the kick. Compare it with the single note at the start.",
+   "at": [
+    "tutorials/drop:74 map:recap"
    ]
   },
   {
@@ -2722,6 +2794,13 @@
     "effects/zdf-filter:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "11cf405439",
+   "text": "For one whole beat there is nothing competing with the next kick.",
+   "at": [
+    "tutorials/bigger:37 map:recap"
+   ]
   },
   {
    "id": "11eda67f9b",
@@ -3010,7 +3089,7 @@
    "id": "13e6065ab7",
    "text": "Choose the cello",
    "at": [
-    "tutorials/minuet:61 map:goal"
+    "tutorials/minuet:68 map:goal"
    ]
   },
   {
@@ -3191,6 +3270,13 @@
    ]
   },
   {
+   "id": "1518dd1cbd",
+   "text": "Press Show me. In the second drum row, add one snare per beat in bar 1. In bar 2, tap every other square for two beats, then all four squares of beat 3. Leave beat 4 empty.",
+   "at": [
+    "tutorials/drop:57 map:ask"
+   ]
+  },
+  {
    "id": "151d5fb39a",
    "text": "Quintet Weather",
    "at": [
@@ -3235,6 +3321,13 @@
     "racks/silverfish-square:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "157d845d25",
+   "text": "Press 110 bpm at the top. Drag the tempo slider to 96 beats per minute.",
+   "at": [
+    "tutorials/minuet:18 map:ask"
+   ]
   },
   {
    "id": "15be408423",
@@ -3512,13 +3605,6 @@
    "text": "Decrescendo",
    "at": [
     "libraries/transform-lanes:97 map:title"
-   ]
-  },
-  {
-   "id": "17c67c98c1",
-   "text": "Open Sound for Bass and press the name of its sound. Under Bass, choose Fat saw bass, then Done.",
-   "at": [
-    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -3812,6 +3898,13 @@
    ]
   },
   {
+   "id": "19ca2bc4fb",
+   "text": "The piano pattern repeats while the section plays. The same notes can appear in more than one section.",
+   "at": [
+    "tutorials/return:14 map:recap"
+   ]
+  },
+  {
    "id": "19ce587e29",
    "text": "Teetotal",
    "at": [
@@ -3957,6 +4050,13 @@
    ]
   },
   {
+   "id": "1a770ead55",
+   "text": "Short sections let you try the change without waiting.",
+   "at": [
+    "tutorials/drop:33 map:recap"
+   ]
+  },
+  {
    "id": "1a91342aa6",
    "text": "Skip 2nd",
    "at": [
@@ -4062,6 +4162,13 @@
    "text": "One moment of a string section held as long as the key.",
    "at": [
     "presets/texture:93 map:about"
+   ]
+  },
+  {
+   "id": "1b625c31b5",
+   "text": "Let the drop run",
+   "at": [
+    "tutorials/bigger:61 map:goal"
    ]
   },
   {
@@ -4301,13 +4408,6 @@
    "text": "There are four rows of numbers, A to D. ROW and its CV choose the one that sounds.",
    "at": [
     "libraries/euro-sound:57 @module about"
-   ]
-  },
-  {
-   "id": "1d571f2c56",
-   "text": "Three bars, four turns",
-   "at": [
-    "tutorials/minuet:76 map:goal"
    ]
   },
   {
@@ -5081,6 +5181,13 @@
    ]
   },
   {
+   "id": "22243ff8f5",
+   "text": "Open Sound for Keys and press the name of its sound. Search for Electric guitar, model, then Done.",
+   "at": [
+    "tutorials/rock:53 map:ask"
+   ]
+  },
+  {
    "id": "2226fa5b22",
    "text": "Tap any pendulum bob or orbit planet",
    "at": [
@@ -5196,6 +5303,13 @@
    ]
   },
   {
+   "id": "230fa4d8fe",
+   "text": "Answer the first tune",
+   "at": [
+    "tutorials/minuet:98 map:goal"
+   ]
+  },
+  {
    "id": "23108ac53a",
    "text": "HUSH",
    "at": [
@@ -5226,13 +5340,6 @@
    "max": 40
   },
   {
-   "id": "232ef0c687",
-   "text": "Open Sound for Drums and press Change the kit. Under Acoustic kit, choose Power kit, sampled, then Done.",
-   "at": [
-    "tutorials/rock:18 map:ask"
-   ]
-  },
-  {
    "id": "233064dd90",
    "text": "Accent",
    "at": [
@@ -5256,6 +5363,13 @@
    "text": "Where the jet meets the edge: breathy to hollow",
    "at": [
     "instruments/flutepiano:17 control(tip)"
+   ]
+  },
+  {
+   "id": "234f1a6894",
+   "text": "Give the drop a bass line",
+   "at": [
+    "tutorials/drop:70 map:goal"
    ]
   },
   {
@@ -5459,7 +5573,7 @@
    "id": "2449e81b73",
    "text": "G major",
    "at": [
-    "tutorials/minuet:17 map:goal"
+    "tutorials/minuet:24 map:goal"
    ]
   },
   {
@@ -5485,10 +5599,24 @@
    ]
   },
   {
+   "id": "246bb8d007",
+   "text": "Press Show me for the cello on Lead. Write a lower note near the middle of the first bar, a little before or on beat 3.",
+   "at": [
+    "tutorials/return:18 map:ask"
+   ]
+  },
+  {
    "id": "2478924652",
    "text": "Which hand tells you where the beat is when the tune seems to jump ahead?",
    "at": [
     "repertoire/maple-leaf-rag:11 map:question"
+   ]
+  },
+  {
+   "id": "24826381ee",
+   "text": "Remember the first drop",
+   "at": [
+    "tutorials/bigger:11 map:goal"
    ]
   },
   {
@@ -5989,6 +6117,13 @@
    "text": "Two fifths or octaves in a row fuse the voices into one.",
    "at": [
     "studios/fux:27 map:recap"
+   ]
+  },
+  {
+   "id": "27a284ac38",
+   "text": "The first beat after the break is our point of comparison.",
+   "at": [
+    "tutorials/bigger:14 map:recap"
    ]
   },
   {
@@ -7202,13 +7337,6 @@
    ]
   },
   {
-   "id": "2f76ddf690",
-   "text": "Write a court dance that counts one, two, three. Its notes go round every three beats, so four turns fill three bars of the ruler.",
-   "at": [
-    "tutorials/minuet:6 map:about"
-   ]
-  },
-  {
    "id": "2f7cfd0102",
    "text": "One gong on tape, cut in four, put in another order and spliced.",
    "at": [
@@ -7302,7 +7430,7 @@
    "id": "2ff3ce0f39",
    "text": "Press Back to the start, then Play. Count one, two, three, and lean on the one.",
    "at": [
-    "tutorials/minuet:91 map:ask"
+    "tutorials/minuet:113 map:ask"
    ]
   },
   {
@@ -7844,7 +7972,7 @@
    "id": "330ebf54e3",
    "text": "Listen in three",
    "at": [
-    "tutorials/minuet:90 map:goal"
+    "tutorials/minuet:112 map:goal"
    ]
   },
   {
@@ -8393,6 +8521,13 @@
    "text": "Hold the guitar back",
    "at": [
     "tutorials/rock:87 map:goal"
+   ]
+  },
+  {
+   "id": "3624f545ac",
+   "text": "Press Show me. Press Double twice to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
+   "at": [
+    "tutorials/minuet:106 map:ask"
    ]
   },
   {
@@ -9075,6 +9210,13 @@
    ]
   },
   {
+   "id": "3a36213791",
+   "text": "Remember how heavy this feels. We will bring back the same two sounds at the same volume.",
+   "at": [
+    "tutorials/drop:27 map:recap"
+   ]
+  },
+  {
    "id": "3a412b6c39",
    "text": "In part 1, open the notes of the guitar and press Make this one different, so part 2 keeps its chord. Then choose its notes and press Remove.",
    "at": [
@@ -9123,13 +9265,6 @@
    "text": "You have a backbeat, a power chord and an entrance. The song keeps itself; the menu under its name gives you a file, or the sound of it.",
    "at": [
     "tutorials/rock:7 map:finish"
-   ]
-  },
-  {
-   "id": "3a761f9059",
-   "text": "In a dance each strain is played twice, so the dancers know where they are.",
-   "at": [
-    "tutorials/minuet:87 map:recap"
    ]
   },
   {
@@ -9367,6 +9502,13 @@
     "racks/walnut-cellar:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3bff9ffb77",
+   "text": "Feel the drop",
+   "at": [
+    "tutorials/drop:77 map:goal"
+   ]
   },
   {
    "id": "3c1c8b6b32",
@@ -9815,6 +9957,13 @@
    "max": 180
   },
   {
+   "id": "3fc25338e1",
+   "text": "The build is short. The payoff lasts twice as long.",
+   "at": [
+    "tutorials/bigger:66 map:recap"
+   ]
+  },
+  {
    "id": "3fc7aeaf96",
    "text": "Listen for the return",
    "at": [
@@ -9846,7 +9995,7 @@
    "id": "3fe32a795a",
    "text": "A minuet walks. The dancers take small steps, and three beats make a bar.",
    "at": [
-    "tutorials/minuet:14 map:recap"
+    "tutorials/minuet:21 map:recap"
    ]
   },
   {
@@ -9882,6 +10031,13 @@
    "text": "control voltage). RESPONSE 0 is linear, 1 exponential (the control cubed: slow to open, then quick). Nothing",
    "at": [
     "libraries/cabinet-filters:194 @module about"
+   ]
+  },
+  {
+   "id": "4024430fba",
+   "text": "Press Add Dropify below. To use it in any song, open the section before the drop and choose Transition, then Dropify under Rises.",
+   "at": [
+    "tutorials/bigger:25 map:ask"
    ]
   },
   {
@@ -10671,7 +10827,7 @@
    "id": "44fb4865f7",
    "text": "Choose the harpsichord",
    "at": [
-    "tutorials/minuet:24 map:goal"
+    "tutorials/minuet:31 map:goal"
    ]
   },
   {
@@ -11070,6 +11226,13 @@
     "pictures/shutters:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "47b040861b",
+   "text": "Press Show me to open Notes for Bass. Start a low note in the first square. Drag right to hold it for a beat.",
+   "at": [
+    "tutorials/drop:18 map:ask"
+   ]
   },
   {
    "id": "47b2151f70",
@@ -11862,6 +12025,13 @@
    ]
   },
   {
+   "id": "4d1a010492",
+   "text": "Press Show me, then the colored sound tile for Keys. Search for Harpsichord and choose Harpsichord, model. Press Done.",
+   "at": [
+    "tutorials/minuet:32 map:ask"
+   ]
+  },
+  {
    "id": "4d1dd6417f",
    "text": "Listen for a short scratch before the sound runs backwards.",
    "at": [
@@ -12397,6 +12567,13 @@
    ]
   },
   {
+   "id": "509d791767",
+   "text": "The middle will be the break. The start of the third part will be the drop.",
+   "at": [
+    "tutorials/drop:39 map:recap"
+   ]
+  },
+  {
    "id": "50a2b2ddfe",
    "text": "The tabla's low left-hand drum.",
    "at": [
@@ -12498,13 +12675,6 @@
    "text": "Beatmatch",
    "at": [
     "studios/dj:33 djstep(goal)"
-   ]
-  },
-  {
-   "id": "512d232a64",
-   "text": "Press the tempo at the top and set it to 96.",
-   "at": [
-    "tutorials/minuet:11 map:ask"
    ]
   },
   {
@@ -12904,6 +13074,13 @@
    "max": 40
   },
   {
+   "id": "539bdc137f",
+   "text": "Give the kick a backbeat",
+   "at": [
+    "tutorials/bigger:40 map:goal"
+   ]
+  },
+  {
    "id": "53a63f21e2",
    "text": "Make a variation",
    "at": [
@@ -13178,6 +13355,13 @@
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
     "studios/acid:37 map:hints"
+   ]
+  },
+  {
+   "id": "556d448018",
+   "text": "Press Show me, then the colored sound tile for Lead. Search for String quartet and choose String quartet, model. Press Done.",
+   "at": [
+    "tutorials/minuet:54 map:ask"
    ]
   },
   {
@@ -13705,7 +13889,7 @@
    "id": "58ceb805ce",
    "text": "A bar of three",
    "at": [
-    "tutorials/minuet:31 map:goal"
+    "tutorials/minuet:38 map:goal"
    ]
   },
   {
@@ -13755,7 +13939,8 @@
    "id": "59188c6d63",
    "text": "Find the pulse",
    "at": [
-    "libraries/genre-ears:21 step(goal)"
+    "libraries/genre-ears:21 step(goal)",
+    "tutorials/drop:10 map:goal"
    ]
   },
   {
@@ -13846,6 +14031,20 @@
    ]
   },
   {
+   "id": "59c031f310",
+   "text": "A quieter opening leaves room for the full kick to surprise you.",
+   "at": [
+    "tutorials/bigger:21 map:recap"
+   ]
+  },
+  {
+   "id": "59c5f2e88c",
+   "text": "Build a snare roll",
+   "at": [
+    "tutorials/drop:56 map:goal"
+   ]
+  },
+  {
    "id": "59e26f0239",
    "text": "Scatter tiny fragments of a recording.",
    "at": [
@@ -13919,6 +14118,13 @@
    "max": 180
   },
   {
+   "id": "5a7970fb57",
+   "text": "Open Drums in the middle part. Press Make this one different. On the kick row, press Clear under A hit every.",
+   "at": [
+    "tutorials/drop:50 map:ask"
+   ]
+  },
+  {
    "id": "5a7ee0268e",
    "text": "Repeat the first bar of a longer scene.",
    "at": [
@@ -13965,7 +14171,7 @@
    "id": "5abc9dde21",
    "text": "The bass walks",
    "at": [
-    "tutorials/minuet:68 map:goal"
+    "tutorials/minuet:75 map:goal"
    ]
   },
   {
@@ -14478,6 +14684,13 @@
    "max": 40
   },
   {
+   "id": "5d809a4e22",
+   "text": "Listen to the attack of the pick. Short strums leave space for the snare.",
+   "at": [
+    "tutorials/rock:56 map:recap"
+   ]
+  },
+  {
    "id": "5d82db156d",
    "text": "Write two groups of four chords. End on V, then close with V to I.",
    "at": [
@@ -14524,6 +14737,14 @@
    "at": [
     "lessons/bell:45 say"
    ]
+  },
+  {
+   "id": "5da496bedb",
+   "text": "Drop lesson 2. Turn the break into a rising roll, cut to silence and bring in a new layer.",
+   "at": [
+    "tutorials/bigger:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5dae9d93c9",
@@ -14735,6 +14956,13 @@
    ]
   },
   {
+   "id": "5ee7acad2d",
+   "text": "Give the answer an ending",
+   "at": [
+    "tutorials/minuet:105 map:goal"
+   ]
+  },
+  {
    "id": "5ef4541c63",
    "text": "The slower of two edges sets the time. Try MIN to make a cross.",
    "at": [
@@ -14763,6 +14991,13 @@
     "racks/matrix-cabinet-siren:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "5f11f6ff53",
+   "text": "Hold back the opening",
+   "at": [
+    "tutorials/bigger:17 map:goal"
+   ]
   },
   {
    "id": "5f171a9fb3",
@@ -14940,6 +15175,13 @@
    "text": "Tap four beats to a bar. Now play the root on every tap. Can you hear the pulse more clearly?",
    "at": [
     "courses/bass:50 card(text)"
+   ]
+  },
+  {
+   "id": "6096bad86e",
+   "text": "Press Show me. Press Make this one different before adding notes. Tap the first square of the third part on a light row. Try a different row if it clashes with the bass.",
+   "at": [
+    "tutorials/bigger:55 map:ask"
    ]
   },
   {
@@ -15136,6 +15378,13 @@
    "text": "EURO CLARINET",
    "at": [
     "libraries/euro-units:156 @module"
+   ]
+  },
+  {
+   "id": "61c71ce9a7",
+   "text": "Four bars of dance",
+   "at": [
+    "tutorials/minuet:83 map:goal"
    ]
   },
   {
@@ -15374,6 +15623,13 @@
     "libraries/dsp:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6334fa6a33",
+   "text": "Press Back to the start, then Play. Count the silent beat and listen for the chord when the bass returns. How does it compare with the first version?",
+   "at": [
+    "tutorials/bigger:70 map:ask"
+   ]
   },
   {
    "id": "63373397eb",
@@ -15713,6 +15969,15 @@
    ]
   },
   {
+   "id": "65165af596",
+   "text": "A much bigger drop",
+   "at": [
+    "tutorials/bigger:1 @title",
+    "tutorials/bigger:4 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "65197137fc",
    "text": "Eight in, one out. PLACE says which is heard, PLACE CV moves it, and each CLOCK goes on to the next, round STEPS of them.",
    "at": [
@@ -15873,13 +16138,6 @@
    "text": "A recorded orchestra on one short chord.",
    "at": [
     "presets/texture:381 map:about"
-   ]
-  },
-  {
-   "id": "66364dd925",
-   "text": "A clip holds a pattern of 16 steps, which goes round for as long as its section lasts.",
-   "at": [
-    "tutorials/return:14 map:recap"
    ]
   },
   {
@@ -16944,7 +17202,7 @@
    "id": "6bfefccad2",
    "text": "The notes of the key are lighter in the note editor, and G is home.",
    "at": [
-    "tutorials/minuet:21 map:recap"
+    "tutorials/minuet:28 map:recap"
    ]
   },
   {
@@ -17221,6 +17479,13 @@
    "max": 180
   },
   {
+   "id": "6de6cb0b19",
+   "text": "Tap the first square of each beat (steps 1, 5 and 9). Use at least two different light rows.",
+   "at": [
+    "tutorials/minuet:47 map:ask"
+   ]
+  },
+  {
    "id": "6de7789740",
    "text": "Trace the cello up and the violin down. When are they closest?",
    "at": [
@@ -17349,6 +17614,13 @@
    "text": "MIX blends the waves round the point. STEP plays the nearest one alone, like an old chip changing waves.",
    "at": [
     "studios/cubes:29 cubestep(recap)"
+   ]
+  },
+  {
+   "id": "6eba4eca13",
+   "text": "Press the button below. Drag from the first square to the last square on the same row.",
+   "at": [
+    "tutorials/minuet:61 map:ask"
    ]
   },
   {
@@ -17631,13 +17903,6 @@
    "text": "Quick enough to push, slow enough to leave room for a heavy snare.",
    "at": [
     "tutorials/rock:14 map:recap"
-   ]
-  },
-  {
-   "id": "704bb2bcdb",
-   "text": "Open Sound for Bass and press the name of its sound. Under Strings, choose Cello, sampled, then Done.",
-   "at": [
-    "tutorials/minuet:62 map:ask"
    ]
   },
   {
@@ -18371,7 +18636,7 @@
    "id": "74ece6e0e4",
    "text": "Strings hold a note, which the harpsichord cannot do.",
    "at": [
-    "tutorials/minuet:50 map:recap"
+    "tutorials/minuet:57 map:recap"
    ]
   },
   {
@@ -18457,6 +18722,13 @@
    "text": "Synth bass filter cutoff",
    "at": [
     "libraries/gm-bank:539 control(tip)"
+   ]
+  },
+  {
+   "id": "75880a8198",
+   "text": "Stop. Press Show me. Tap the kick name on the left. In the Loud strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
+   "at": [
+    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -18661,13 +18933,6 @@
     "racks/quintet-knell:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "76d55b2202",
-   "text": "You have a dance in three for harpsichord, strings and cello. The song keeps itself; the menu under its name gives you a file.",
-   "at": [
-    "tutorials/minuet:7 map:finish"
-   ]
   },
   {
    "id": "76d9fc368b",
@@ -18962,6 +19227,13 @@
    "text": "Walk through Em7, A7, Dm7 and G7. Change pitch on every beat.",
    "at": [
     "courses/bass:126 guide(prompt)"
+   ]
+  },
+  {
+   "id": "7919965f8b",
+   "text": "Turn the roll into a rise",
+   "at": [
+    "tutorials/bigger:24 map:goal"
    ]
   },
   {
@@ -19451,6 +19723,13 @@
    "max": 104
   },
   {
+   "id": "7ca5b6d23d",
+   "text": "Continue A big drop on the same song. Create more contrast with Dropify, a clap and a new sound that only plays at the drop.",
+   "at": [
+    "tutorials/bigger:7 map:about"
+   ]
+  },
+  {
    "id": "7cac26c2e7",
    "text": "The kick held for most of a second and tuned down, to be a bass line of its own.",
    "at": [
@@ -19753,6 +20032,13 @@
    "text": "Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.",
    "at": [
     "studios/form:21 formstep(ask)"
+   ]
+  },
+  {
+   "id": "7e94e6188c",
+   "text": "Open Sound for Bass and press the name of its sound. Search for Picked bass, model, then Done.",
+   "at": [
+    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -20148,6 +20434,13 @@
    ]
   },
   {
+   "id": "81f654ee6b",
+   "text": "Save a disk to keep this version. Continue to part 2 on this song to make the drop much bigger.",
+   "at": [
+    "tutorials/drop:7 map:finish"
+   ]
+  },
+  {
    "id": "81f7a47eb9",
    "text": "Start each bar on its root. Use two slides and two accents.",
    "at": [
@@ -20174,6 +20467,13 @@
    "text": "Clap along with the hats. Swing makes each pair long then short. At 50% the two are even. Near 66% they feel like a shuffle.",
    "at": [
     "courses/drums:99 card(text)"
+   ]
+  },
+  {
+   "id": "82101cfd47",
+   "text": "Make the gap a full beat",
+   "at": [
+    "tutorials/bigger:32 map:goal"
    ]
   },
   {
@@ -20231,6 +20531,14 @@
    "at": [
     "libraries/gm-bank:579 control(tip)"
    ]
+  },
+  {
+   "id": "8253839c22",
+   "text": "Let the groove run, tighten the last slice into a rising roll, then cut to silence before the downbeat.",
+   "at": [
+    "transitions/dropify:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8279a0895b",
@@ -20354,6 +20662,13 @@
    "text": "Recorded drums, dulled and crushed.",
    "at": [
     "presets/electronic:193 map:about"
+   ]
+  },
+  {
+   "id": "835b9d016a",
+   "text": "Make three parts",
+   "at": [
+    "tutorials/drop:36 map:goal"
    ]
   },
   {
@@ -20656,6 +20971,13 @@
    ]
   },
   {
+   "id": "8556c1ff85",
+   "text": "Open Sound for Drums and press Change the kit. Search for Room kit, model, then Done.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
+  },
+  {
    "id": "855742fc45",
    "text": "A noise snare with a short tuned body.",
    "at": [
@@ -20860,13 +21182,6 @@
    ]
   },
   {
-   "id": "867322e14e",
-   "text": "Make the notes of the cello three beats long. Then write a note on steps 1, 5 and 9. The pencil remembers the long note: drag the first one back to a beat.",
-   "at": [
-    "tutorials/minuet:69 map:ask"
-   ]
-  },
-  {
    "id": "867b0bbb29",
    "text": "Accent another",
    "at": [
@@ -21062,6 +21377,13 @@
    ]
   },
   {
+   "id": "88409f0534",
+   "text": "Open Bass in the middle part. Press Make this one different. Select the bass note and press Remove until the middle is empty.",
+   "at": [
+    "tutorials/drop:43 map:ask"
+   ]
+  },
+  {
    "id": "8851b97536",
    "text": "Rim",
    "at": [
@@ -21108,6 +21430,13 @@
     "racks/field-case-growl:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "889ed6bcaf",
+   "text": "Take out the bass",
+   "at": [
+    "tutorials/drop:42 map:goal"
+   ]
   },
   {
    "id": "88bcde914c",
@@ -21180,6 +21509,13 @@
    "text": ": send the sound through one thing at a time: ",
    "at": [
     "libraries/parts:276 fail"
+   ]
+  },
+  {
+   "id": "8917474c63",
+   "text": "Make room for the break",
+   "at": [
+    "tutorials/drop:30 map:goal"
    ]
   },
   {
@@ -21524,13 +21860,6 @@
     "loss/tape:72 map:tip"
    ],
    "max": 80
-  },
-  {
-   "id": "8b13ee5360",
-   "text": "The notes of Keys go round every 32 steps. Press the button here to make them 12 steps, three beats, long.",
-   "at": [
-    "tutorials/minuet:32 map:ask"
-   ]
   },
   {
    "id": "8b1c534627",
@@ -22665,17 +22994,17 @@
    "max": 80
   },
   {
-   "id": "91d1b58de4",
-   "text": "Write a note on the first step of each beat: steps 1, 5 and 9. Rows sets which notes are shown: those of the key will do.",
-   "at": [
-    "tutorials/minuet:40 map:ask"
-   ]
-  },
-  {
    "id": "91df372383",
    "text": "Opposite directions",
    "at": [
     "lessons/voices:29 step(title)"
+   ]
+  },
+  {
+   "id": "91e778585a",
+   "text": "The kick gives you the hit. The bass gives it weight.",
+   "at": [
+    "tutorials/drop:21 map:recap"
    ]
   },
   {
@@ -23123,6 +23452,13 @@
    ]
   },
   {
+   "id": "946189dae0",
+   "text": "Now you can fill the gap with a lighter sound.",
+   "at": [
+    "tutorials/drop:53 map:recap"
+   ]
+  },
+  {
    "id": "94646f53b1",
    "text": " has no ",
    "at": [
@@ -23275,7 +23611,7 @@
    "text": "Set the tempo",
    "at": [
     "tutorials/acid:10 map:goal",
-    "tutorials/minuet:10 map:goal",
+    "tutorials/minuet:17 map:goal",
     "tutorials/rock:10 map:goal"
    ]
   },
@@ -23350,6 +23686,13 @@
    "text": "Start",
    "at": [
     "studios/form:13 formstep(goal)"
+   ]
+  },
+  {
+   "id": "952f98f5fa",
+   "text": "One key now plays a full chord.",
+   "at": [
+    "tutorials/bigger:51 map:recap"
    ]
   },
   {
@@ -23631,7 +23974,7 @@
    "id": "96dc2a460c",
    "text": "Three parts now count the same three beats, each in its own way.",
    "at": [
-    "tutorials/minuet:73 map:recap"
+    "tutorials/minuet:80 map:recap"
    ]
   },
   {
@@ -23872,14 +24215,14 @@
    "id": "98474212f5",
    "text": "Choose the strings",
    "at": [
-    "tutorials/minuet:46 map:goal"
+    "tutorials/minuet:53 map:goal"
    ]
   },
   {
    "id": "984b7848f2",
    "text": "Press the key at the top, C major, and choose G. Leave the scale at major.",
    "at": [
-    "tutorials/minuet:18 map:ask"
+    "tutorials/minuet:25 map:ask"
    ]
   },
   {
@@ -24217,14 +24560,6 @@
    ]
   },
   {
-   "id": "9aa35be72e",
-   "text": "A court dance in three: patterns of 12 steps",
-   "at": [
-    "tutorials/minuet:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "9aacd7f653",
    "text": "Spectral Blur patch",
    "at": [
@@ -24305,13 +24640,6 @@
    "at": [
     "presets/models:48 map:about",
     "presets/keys:508 map:about"
-   ]
-  },
-  {
-   "id": "9b13923975",
-   "text": "A driven amplifier makes notes long and thick, so a few of them go a long way.",
-   "at": [
-    "tutorials/rock:56 map:recap"
    ]
   },
   {
@@ -24595,7 +24923,7 @@
    "id": "9d4d6a98b4",
    "text": "A held note under a moving one ties the three beats together.",
    "at": [
-    "tutorials/minuet:58 map:recap"
+    "tutorials/minuet:65 map:recap"
    ]
   },
   {
@@ -24626,6 +24954,13 @@
    "text": "A reed and a jet on one bore: a saxophone's buzz with a flute's breath.",
    "at": [
     "presets/built:73 map:about"
+   ]
+  },
+  {
+   "id": "9d7f9ad322",
+   "text": "Set the song to 3/4. Count ONE, two, three. Each bar in Notes now has three beats, with four squares per beat.",
+   "at": [
+    "tutorials/minuet:11 map:ask"
    ]
   },
   {
@@ -24696,6 +25031,13 @@
     "pictures/80-orbit:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9e18705fc7",
+   "text": "Bring in the high end",
+   "at": [
+    "tutorials/drop:63 map:goal"
+   ]
   },
   {
    "id": "9e253470c8",
@@ -24962,6 +25304,13 @@
    ]
   },
   {
+   "id": "9ff66ed244",
+   "text": "Only the middle has lost its bass. The outside parts still share their notes.",
+   "at": [
+    "tutorials/drop:46 map:recap"
+   ]
+  },
+  {
    "id": "a001992e5a",
    "text": "A foam paddle slapped on the end of a plastic pipe.",
    "at": [
@@ -25078,13 +25427,6 @@
    "text": "Turn SECTION up a touch to spread two horns across the ensemble.",
    "at": [
     "studios/horns:29 step(ask)"
-   ]
-  },
-  {
-   "id": "a0d9b34c59",
-   "text": "Make the notes of the strings three beats long as well. Then write one note on step 1 and drag it out to the end.",
-   "at": [
-    "tutorials/minuet:54 map:ask"
    ]
   },
   {
@@ -25242,6 +25584,13 @@
    "text": "Hear transform",
    "at": [
     "panels/transforms:120 button(label)"
+   ]
+  },
+  {
+   "id": "a1e837fb13",
+   "text": "Make a club track with a big drop. Start with the part you want to come back. Then take the low sounds away and hear how much bigger the return feels.",
+   "at": [
+    "tutorials/drop:6 map:about"
    ]
   },
   {
@@ -25471,13 +25820,6 @@
    "text": "Light",
    "at": [
     "pictures/solid:6 slider(label)"
-   ]
-  },
-  {
-   "id": "a372c384f0",
-   "text": "On the ruler, drag the right edge of the part to the left until it is 3 bars long.",
-   "at": [
-    "tutorials/minuet:77 map:ask"
    ]
   },
   {
@@ -26171,6 +26513,13 @@
    "max": 140
   },
   {
+   "id": "a7b86fed00",
+   "text": "You changed the contrast without turning up the master.",
+   "at": [
+    "tutorials/bigger:72 map:recap"
+   ]
+  },
+  {
    "id": "a7b89a6373",
    "text": ": a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not ",
    "at": [
@@ -26328,13 +26677,6 @@
    "text": "Lays the sound's movement over strings.",
    "at": [
     "presets/inserts:607 map:about"
-   ]
-  },
-  {
-   "id": "a8bf19edfa",
-   "text": "Open Sound for Lead and press the name of its sound. Under Strings, choose String section, sampled, then Done.",
-   "at": [
-    "tutorials/minuet:47 map:ask"
    ]
   },
   {
@@ -26556,6 +26898,20 @@
     "pictures/tv-lower-third:8 slider(label)",
     "pictures/tv-news:8 slider(label)",
     "pictures/tv-tonight:8 slider(label)"
+   ]
+  },
+  {
+   "id": "aa612cbb82",
+   "text": "The roll speeds up. The last beat of silence makes room for the impact.",
+   "at": [
+    "tutorials/drop:60 map:recap"
+   ]
+  },
+  {
+   "id": "aa695b2248",
+   "text": "Press Verse in the black strip above Drums and choose Copy to vary.",
+   "at": [
+    "tutorials/minuet:92 map:ask"
    ]
   },
   {
@@ -27401,7 +27757,7 @@
    "id": "b061ef38f1",
    "text": "One, two, three",
    "at": [
-    "tutorials/minuet:39 map:goal"
+    "tutorials/minuet:46 map:goal"
    ]
   },
   {
@@ -27494,13 +27850,6 @@
    "text": "Nothing in the slot.",
    "at": [
     "presets/inserts:9 map:about"
-   ]
-  },
-  {
-   "id": "b1324c762a",
-   "text": "Open Sound for Keys and press the name of its sound. Under Guitar, choose Driven guitar, sampled, then Done.",
-   "at": [
-    "tutorials/rock:53 map:ask"
    ]
   },
   {
@@ -27707,6 +28056,13 @@
    "text": "A wrapped axis is a circle: after the last wave comes the first again, with no edge.",
    "at": [
     "studios/cubes:25 cubestep(recap)"
+   ]
+  },
+  {
+   "id": "b285be5812",
+   "text": "You have a dance in three for harpsichord, strings and cello. Save as a disk downloads a picture you can open in Stellate to edit the song.",
+   "at": [
+    "tutorials/minuet:7 map:finish"
    ]
   },
   {
@@ -28176,6 +28532,20 @@
    ]
   },
   {
+   "id": "b4d1e70f37",
+   "text": "Dropify repeats a shrinking slice, filters out the lows and cuts to silence.",
+   "at": [
+    "tutorials/bigger:29 map:recap"
+   ]
+  },
+  {
+   "id": "b4db00e621",
+   "text": "Press Verse in the black strip and choose Copy to vary. Open the first section again and repeat until you have three parts.",
+   "at": [
+    "tutorials/drop:37 map:ask"
+   ]
+  },
+  {
    "id": "b4df91cfe3",
    "text": ", then ",
    "at": [
@@ -28292,6 +28662,13 @@
    "text": "EURO THREE BANDS",
    "at": [
     "libraries/euro-shapers:289 @module"
+   ]
+  },
+  {
+   "id": "b582595d42",
+   "text": "Save it for the drop",
+   "at": [
+    "tutorials/bigger:54 map:goal"
    ]
   },
   {
@@ -29256,6 +29633,15 @@
    ]
   },
   {
+   "id": "bb91601aed",
+   "text": "A big drop",
+   "at": [
+    "tutorials/drop:1 @title",
+    "tutorials/drop:4 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bbaf3cf1d3",
    "text": "The violin holds C as the cello climbs from E to F. Hear oblique motion.",
    "at": [
@@ -29506,6 +29892,13 @@
    "text": "Vowels held and slowly changed.",
    "at": [
     "presets/drones:19 map:about"
+   ]
+  },
+  {
+   "id": "bd3a2f23ef",
+   "text": "Press Show me, then the colored sound tile for Bass. Search for Cello and choose Cello, model. Press Done.",
+   "at": [
+    "tutorials/minuet:69 map:ask"
    ]
   },
   {
@@ -29999,6 +30392,13 @@
    ]
   },
   {
+   "id": "c0cf79636a",
+   "text": "The last bar now differs from the first three.",
+   "at": [
+    "tutorials/minuet:109 map:recap"
+   ]
+  },
+  {
    "id": "c0d969667f",
    "text": "You wrote a two-voice piece by the rules students have kept for 300 years.",
    "at": [
@@ -30127,6 +30527,13 @@
    "text": "Warm flared horn recording, analog weight.",
    "at": [
     "presets/recipes:123 map:about"
+   ]
+  },
+  {
+   "id": "c1c329d81e",
+   "text": "Press Play. Which sound lasts longer, the kick or the bass? Listen for two bars.",
+   "at": [
+    "tutorials/drop:25 map:ask"
    ]
   },
   {
@@ -30388,6 +30795,13 @@
     "racks/sb-vcs3:7 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c3901fce1c",
+   "text": "Press the button below to open the harpsichord notes and set the pattern to three beats.",
+   "at": [
+    "tutorials/minuet:39 map:ask"
+   ]
   },
   {
    "id": "c3a8abb5bf",
@@ -30839,6 +31253,13 @@
    ]
   },
   {
+   "id": "c67c39bf31",
+   "text": "Listen for what stays the same when the tune changes.",
+   "at": [
+    "tutorials/minuet:116 map:recap"
+   ]
+  },
+  {
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
@@ -30937,6 +31358,13 @@
     "racks/silverfish-whistle:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c7297b828d",
+   "text": "Give it a bass",
+   "at": [
+    "tutorials/drop:17 map:goal"
+   ]
   },
   {
    "id": "c7360f5b5a",
@@ -31085,6 +31513,13 @@
    "max": 180
   },
   {
+   "id": "c81f11aa70",
+   "text": "Listen for the quiet kick, the roll and the gap. The clap and the stab arrive with the bass. Try removing Dropify in Transitions and use Undo to compare.",
+   "at": [
+    "tutorials/bigger:8 map:finish"
+   ]
+  },
+  {
    "id": "c8201ee7b8",
    "text": "frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section:",
    "at": [
@@ -31096,6 +31531,13 @@
    "text": "HAT",
    "at": [
     "studios/ear:19 drumhit(label)"
+   ]
+  },
+  {
+   "id": "c83134a661",
+   "text": "Hear the difference",
+   "at": [
+    "tutorials/bigger:69 map:goal"
    ]
   },
   {
@@ -31879,6 +32321,13 @@
    ]
   },
   {
+   "id": "cd217c0969",
+   "text": "Use the button below to fit four repeats of your dance into the first section.",
+   "at": [
+    "tutorials/minuet:84 map:ask"
+   ]
+  },
+  {
    "id": "cd22ef7291",
    "text": "THE SPACE AFTER A NOTE",
    "at": [
@@ -31915,6 +32364,13 @@
     "pictures/marquee:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "cd928f152c",
+   "text": "The main ruler counts 16 steps per block. Three blocks fit four bars of 3/4 in Notes.",
+   "at": [
+    "tutorials/minuet:88 map:recap"
+   ]
   },
   {
    "id": "cda82c6954",
@@ -32388,13 +32844,6 @@
     "wipes/27-pinwheel:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "d054daddcf",
-   "text": "Open Sound for Keys and press the name of its sound. Under Keys, choose Harpsichord, sampled, then Done.",
-   "at": [
-    "tutorials/minuet:25 map:ask"
-   ]
   },
   {
    "id": "d055ec8988",
@@ -33329,7 +33778,7 @@
    "id": "d59ac0e599",
    "text": "The cello takes the bass line, as it did in the small bands of the time.",
    "at": [
-    "tutorials/minuet:65 map:recap"
+    "tutorials/minuet:72 map:recap"
    ]
   },
   {
@@ -33425,6 +33874,13 @@
    "text": "Put a note just before a slide. Try step.slide s=2 on the third step and step.accent s=5 on the sixth.",
    "at": [
     "courses/bass:153 card(text)"
+   ]
+  },
+  {
+   "id": "d63c3ee529",
+   "text": "Press Show me, then Make this one different. Keep the first bass note. Add a low note at the start of each remaining beat. Use at least two different rows.",
+   "at": [
+    "tutorials/drop:71 map:ask"
    ]
   },
   {
@@ -33602,7 +34058,7 @@
    "id": "d79a8cf5df",
    "text": "A tune can begin with a note to a beat.",
    "at": [
-    "tutorials/minuet:43 map:recap"
+    "tutorials/minuet:50 map:recap"
    ]
   },
   {
@@ -33704,7 +34160,7 @@
    "id": "d8195d738b",
    "text": "A beat is four steps, so 12 steps are three beats.",
    "at": [
-    "tutorials/minuet:36 map:recap"
+    "tutorials/minuet:43 map:recap"
    ]
   },
   {
@@ -33760,6 +34216,13 @@
     "libraries/parts:459 fail",
     "libraries/parts:463 fail",
     "libraries/parts:473 fail"
+   ]
+  },
+  {
+   "id": "d86506dea0",
+   "text": "Leave a gap",
+   "at": [
+    "tutorials/drop:49 map:goal"
    ]
   },
   {
@@ -34270,13 +34733,6 @@
    ]
   },
   {
-   "id": "dbdc406804",
-   "text": "The numbers on the ruler still count four. Your ear counts three, and your ear is right.",
-   "at": [
-    "tutorials/minuet:94 map:recap"
-   ]
-  },
-  {
    "id": "dbe65f8050",
    "text": "Every triangle and pitch node is pure SPL in canvas_view",
    "at": [
@@ -34481,6 +34937,13 @@
     "racks/matrix-cabinet-stepper:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "dca36178df",
+   "text": "Press the button below. Drag across four squares for each note. Start on steps 1, 5 and 9, just like the harpsichord.",
+   "at": [
+    "tutorials/minuet:76 map:ask"
+   ]
   },
   {
    "id": "dcb41fde52",
@@ -34785,6 +35248,13 @@
    ]
   },
   {
+   "id": "deb36da0e7",
+   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5 halfway between kicks. Start in the third square and repeat every four squares.",
+   "at": [
+    "tutorials/drop:64 map:ask"
+   ]
+  },
+  {
    "id": "deb5014c5b",
    "text": "Keep the voices in order. Avoid crossing a neighbor or moving past the note your neighbor just sang.",
    "at": [
@@ -34803,6 +35273,13 @@
    "text": "MOVE ",
    "at": [
     "libraries/euro-tools:161 pot(label)"
+   ]
+  },
+  {
+   "id": "deeb2fcf35",
+   "text": "The parts still share their notes. Give the second part its own tune.",
+   "at": [
+    "tutorials/minuet:95 map:recap"
    ]
   },
   {
@@ -34998,13 +35475,6 @@
    ]
   },
   {
-   "id": "dff730ca90",
-   "text": "The ruler counts bars of 16 steps. Three of them are 48 steps, which is four turns of 12, so nothing is cut short.",
-   "at": [
-    "tutorials/minuet:80 map:recap"
-   ]
-  },
-  {
    "id": "e006b7c0da",
    "text": "The breath of the wind itself through the string",
    "at": [
@@ -35067,6 +35537,13 @@
    "text": "Adjacent triangles share two notes — try C MAJ then A MIN then F MAJ",
    "at": [
     "studios/tonnetz-lattice:45 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "e05bbaa7cf",
+   "text": "Make a court dance. Feel the first beat as a step and the next two as a lift. You will give each instrument a different job.",
+   "at": [
+    "tutorials/minuet:6 map:about"
    ]
   },
   {
@@ -35528,6 +36005,20 @@
    ]
   },
   {
+   "id": "e3d0f65e60",
+   "text": "Press Back to the start, then Play. Close your eyes and listen through all three parts. When do you want to move?",
+   "at": [
+    "tutorials/drop:78 map:ask"
+   ]
+  },
+  {
+   "id": "e3d6b85e00",
+   "text": "The new hats make the drop brighter than the opening.",
+   "at": [
+    "tutorials/drop:67 map:recap"
+   ]
+  },
+  {
    "id": "e3d8a45d0c",
    "text": "Distance between the front and back walls",
    "at": [
@@ -35895,6 +36386,13 @@
    ]
   },
   {
+   "id": "e5fdc8914e",
+   "text": "Hear the full beat",
+   "at": [
+    "tutorials/drop:24 map:goal"
+   ]
+  },
+  {
    "id": "e604daac90",
    "text": "A motif is the seed of a tune: a few notes and a rhythm you can hum after one hearing.",
    "at": [
@@ -36225,13 +36723,6 @@
    ]
   },
   {
-   "id": "e7984cd89e",
-   "text": "These are recordings of real drums, one for each row.",
-   "at": [
-    "tutorials/rock:21 map:recap"
-   ]
-  },
-  {
    "id": "e7a5d82517",
    "text": "The 902 voltage controlled amplifier: two signals in, added, times the sum of two controls and GAIN (its fixed",
    "at": [
@@ -36387,6 +36878,13 @@
    "text": "knocks it with a gate. In: IN 1, IN 2.",
    "at": [
     "libraries/matrix-sound:201 @module about"
+   ]
+  },
+  {
+   "id": "e903ebea18",
+   "text": "Stop playback. Press Verse in the black strip above Drums. Choose 2 bars in that menu. The buttons by Notes change only the pattern.",
+   "at": [
+    "tutorials/drop:31 map:ask"
    ]
   },
   {
@@ -36716,6 +37214,13 @@
    "text": "Listen for a slide between pitches and a brighter sound on accents.",
    "at": [
     "courses/bass:150 card(text)"
+   ]
+  },
+  {
+   "id": "eb0b48c42a",
+   "text": "Keep the volume where it is. Press Back to the start, then Play. Listen to all three parts. How does the first kick after the break feel?",
+   "at": [
+    "tutorials/bigger:12 map:ask"
    ]
   },
   {
@@ -37217,13 +37722,6 @@
    "max": 40
   },
   {
-   "id": "edf0be6eb9",
-   "text": "Now the notes of Lead. Write a lower note near the middle of the first bar, a little before or on beat 3.",
-   "at": [
-    "tutorials/return:18 map:ask"
-   ]
-  },
-  {
    "id": "edff7a648c",
    "text": "stages a second. PLAY 1 to 8: 0 skips the stage. TIMING turns row C from a voltage into time: at 1 a stage plays an",
    "at": [
@@ -37548,6 +38046,13 @@
    ]
   },
   {
+   "id": "f007e37e78",
+   "text": "Count in three",
+   "at": [
+    "tutorials/minuet:10 map:goal"
+   ]
+  },
+  {
    "id": "f01042a271",
    "text": "Like ",
    "at": [
@@ -37657,6 +38162,13 @@
    ]
   },
   {
+   "id": "f0ce19faed",
+   "text": "Choose a sound for the impact",
+   "at": [
+    "tutorials/bigger:47 map:goal"
+   ]
+  },
+  {
    "id": "f0d196da62",
    "text": "Drag the amber DUB ORB to the right or press STAMP SWEEP.",
    "at": [
@@ -37675,6 +38187,13 @@
    "text": "EMPTY CASE: ",
    "at": [
     "racks/eurorack-empty:20 say"
+   ]
+  },
+  {
+   "id": "f0f51a6833",
+   "text": "The answer changes the melody while keeping the dance pulse.",
+   "at": [
+    "tutorials/minuet:102 map:recap"
    ]
   },
   {
@@ -38351,6 +38870,13 @@
    ]
   },
   {
+   "id": "f56e9dd8c3",
+   "text": "Press Show me, then Make this one different. Drag two harpsichord notes up or down to new light rows. Keep their timing. Try ending on G.",
+   "at": [
+    "tutorials/minuet:99 map:ask"
+   ]
+  },
+  {
    "id": "f577ae9982",
    "text": "The nearest note of a GRID: the song's scale, octaves, fifths, a chord or a scale on ROOT, which counts from the key played.",
    "at": [
@@ -38537,6 +39063,13 @@
    ]
   },
   {
+   "id": "f6f13ec113",
+   "text": "The clap gives the beat a sharp edge above the low kick.",
+   "at": [
+    "tutorials/bigger:44 map:recap"
+   ]
+  },
+  {
    "id": "f70040ef9a",
    "text": " has no end to rest on it. Send it through body({}) instead",
    "at": [
@@ -38548,6 +39081,13 @@
    "text": "Stacked detuned saws, wide and bright, with a quick start.",
    "at": [
     "presets/synth:400 map:about"
+   ]
+  },
+  {
+   "id": "f70b3d4c34",
+   "text": "The first beat is where a dancer puts their weight.",
+   "at": [
+    "tutorials/minuet:14 map:recap"
    ]
   },
   {
@@ -38803,13 +39343,6 @@
    "max": 40
   },
   {
-   "id": "f8f6514380",
-   "text": "Press the part and choose Copy to vary.",
-   "at": [
-    "tutorials/minuet:84 map:ask"
-   ]
-  },
-  {
    "id": "f90cdff550",
    "text": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "at": [
@@ -39041,6 +39574,13 @@
    "at": [
     "lessons/bell:36 step(title)",
     "lessons/string:22 step(title)"
+   ]
+  },
+  {
+   "id": "fa6c4ba8fb",
+   "text": "Press Show me. In the third part, tap the clap row directly under kicks 2, 4, 6 and 8. Leave the kicks in place.",
+   "at": [
+    "tutorials/bigger:41 map:ask"
    ]
   },
   {
@@ -39629,6 +40169,13 @@
    ]
   },
   {
+   "id": "fdf9df7a8b",
+   "text": "The roll, the pause and the new layers make the return hit harder.",
+   "at": [
+    "tutorials/drop:80 map:recap"
+   ]
+  },
+  {
    "id": "fe004aadb4",
    "text": "Type route A to follow the signal.",
    "at": [
@@ -39639,7 +40186,7 @@
    "id": "fe1ae30e49",
    "text": "One long note",
    "at": [
-    "tutorials/minuet:53 map:goal"
+    "tutorials/minuet:60 map:goal"
    ]
   },
   {

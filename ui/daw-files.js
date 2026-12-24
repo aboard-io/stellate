@@ -114,11 +114,13 @@ const items = (g, el) => {
     go: () => { if (km) { km.setPreset(name); if (g.say) g.say(trT('songMenu.keymap.' + name, name)); } },
   })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: trT('songMenu.resetShortcuts', 'Reset custom shortcuts'), go: () => km.clearOverrides() }] : [])], { label: trT('songMenu.shortcuts', 'Shortcuts') });
   return [
+    { label: trT('songMenu.learnCompose', 'Learn / Compose'), go: () => window.S88Start.show() },
     { label: trT('songMenu.newSong', 'New song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } },
     { label: trT('songMenu.writeNewSong', 'Write a new song\u2026'), note: trT('songMenu.writeNewSongNote', 'a genre, or your idea'), go: () => g.enter('room:compose') },
     { label: trT('songMenu.open', 'Open\u2026'), note: trT('songMenu.openNote', 'yours, and others'), go: () => g.find('songs') },
     { label: trT('songMenu.openFile', 'Open a file\u2026'), go: () => choose(g) },
     '-',
+    { label: trT('songMenu.defaultSong', 'Open a default song'), note: 'River', go: () => window.S88Start.example() },
     { label: trT('songMenu.keepCopy', 'Keep a copy'), note: trT('songMenu.keepCopyNote', 'in this browser'), go: () => keepIt(g) },
     { label: trT('songMenu.earlier', 'Earlier copies\u2026'), note: trT('songMenu.earlierNote', 'kept as you work'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(trT('songMenu.earlierNone', 'No earlier copies yet')); P.menu(el, [{ head: trT('songMenu.earlier', 'Earlier copies\u2026') }, ...l.map(x => ({ label: g.nice(x.name), note: new Date(x.ts).toLocaleString(i18n ? i18n.lang() : 'en', { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
     { label: trT('songMenu.rename', 'Rename\u2026'), go: () => g.ask(el, 'Song name', g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
@@ -136,5 +138,5 @@ const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
 addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
-window.S88DawFiles = { items, open, land, placeAt, link };
+window.S88DawFiles = { items, save, open, land, placeAt, link };
 })();

@@ -53,7 +53,7 @@ function chordRow(W, ppb) {
       row.append(h('button', { type: 'button', class: 'chd', 'aria-label': nm + ' in ' + secName(k), title: nm, tabindex: b ? -1 : 0, style: { left: secStart(k) * ppb + b / 4 * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hue }, onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : '')); b += n; } });
   return { id: 'chords', h: 28, head: name('Chords'), row };
 }
-const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = [['Rises', ['BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']], ['Falls away', ['FILTER DROP', 'ECHO OUT', 'VAPOUR', 'SLOWDOWN', 'BRAKE', 'BREATH']], ['Cuts up', ['STUTTER', 'CHOPPER', 'GATE', 'SHUFFLE', 'SPLICER', 'TRIPWIRE']], ['Turns', ['REVERSE', 'BACKSPIN', 'SCRATCH', 'HALF TIME', 'DOUBLE TIME', 'BOUNCE']]];
+const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = [['Rises', ['DROPIFY', 'BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']], ['Falls away', ['FILTER DROP', 'ECHO OUT', 'VAPOUR', 'SLOWDOWN', 'BRAKE', 'BREATH']], ['Cuts up', ['STUTTER', 'CHOPPER', 'GATE', 'SHUFFLE', 'SPLICER', 'TRIPWIRE']], ['Turns', ['REVERSE', 'BACKSPIN', 'SCRATCH', 'HALF TIME', 'DOUBLE TIME', 'BOUNCE']]];
 const lenBars = tr => tr.beat != null && tr.beats ? tr.beats / 4 : M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length || '1 BAR'))];
 function transRow(W, ppb) {
   const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
@@ -163,7 +163,7 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
   VE().renderFrame(p, { nowMs: performance.now() + film.ahead, selScene: i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-const api = { curve, stretch, laneRow, sayWhat, own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')), run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
+const api = { transMenu, curve, stretch, laneRow, sayWhat, own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')), run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },

@@ -388,7 +388,7 @@ function hands(root) {
 // ======================================================================= the page
 let barKey = '', seek, sought = [], soughtAt = -1;
 /** the way between the song's own page and the map: neither shows any of the other */
-function view1(on, id) { if (on !== mapped) { leave(true); closeMenu(); if (finder && !finder.shut) finder.close(); if (finder) finder.put(null); B.stop(); for (const e of els.values()) e.el.remove(); els.clear(); pics.clear(); if (F) { F = null; grown.hide(); layer.inert = false; } g.found = null; if (seek) seek.value = ''; mapped = g.mapped = on; sel = null; document.body.classList.toggle('mapped', on); g.tall = phone(); shapeNow = edgeKey = crumbKey = barKey = dockKey = ''; relay(); look(songView()); repaint(); if (id == null) { if (on) fly(hold(world()), 900); address(); } } return id != null ? visit(id, 0) : true; }
+function view1(on, id) { if (on !== mapped) { leave(true); closeMenu(); if (finder && !finder.shut) finder.close(); if (finder && finder.chosen) finder.put(null); B.stop(); for (const e of els.values()) e.el.remove(); els.clear(); pics.clear(); if (F) { F = null; grown.hide(); layer.inert = false; } g.found = null; if (seek) seek.value = ''; mapped = g.mapped = on; sel = null; document.body.classList.toggle('mapped', on); g.tall = phone(); shapeNow = edgeKey = crumbKey = barKey = dockKey = ''; relay(); look(songView()); repaint(); if (id == null) { if (on) fly(hold(world()), 900); address(); } } return id != null ? visit(id, 0) : true; }
 /** an address: the map's begin with map */
 const arrive = (hash, ms) => { const m = /^map(?:\/(.*))?$/.exec(decodeURIComponent(hash || '')); if (!m) { view1(false, ''); return visit(hash, ms); } const was = mapped; view1(true, ''); if (m[1]) return visit(m[1], was ? ms : 0); if (was) fly(hold(world()), ms); else look(hold(world())); return true; };
 /** what is typed is lit on the map, and Return goes from one to the next */
@@ -446,10 +446,12 @@ async function start() {
   mini.addEventListener('pointerdown', e => { e.stopPropagation(); miniDown = true; miniDrag = false; mini.setPointerCapture(e.pointerId); miniMove(e, false); });
   mini.addEventListener('pointermove', e => { if (!miniDown) return; miniDrag = true; miniMove(e, true); });
   const miniUp = () => { miniDown = false; if (miniDrag) address(); }; mini.addEventListener('pointerup', miniUp); mini.addEventListener('pointercancel', miniUp);
-  grown = g.moves.grown(root); relay(); hands(root); bar(); const want = location.hash.slice(1); look(songView()); const at0 = arrive(want, 0);  requestAnimationFrame(frame); addEventListener('resize', () => { edgeKey = ''; moved = true; }); addEventListener('hashchange', () => arrive(location.hash.slice(1))); window.S88Surface.ready = true;
+  const launch = window.S88Start.prepare(g);
+  lastTab = g.U.tab;
+  grown = g.moves.grown(root); relay(); hands(root); bar(); const want = launch.address; look(songView()); const at0 = arrive(want, 0);  requestAnimationFrame(frame); addEventListener('resize', () => { edgeKey = ''; moved = true; }); addEventListener('hashchange', () => arrive(location.hash.slice(1))); window.S88Surface.ready = true;
   // the library comes after the song, and the manual, all of it, after that, so each chapter can take the room its words need
   window.S88DawClips.picture.watch(() => { moved = true; owed = true; }); // (a recording's sound, read in after the song)
-  await B.ready(); shapeNow = ''; relay(); finder.paint(); moved = true; const again = () => { if (want && !at0) arrive(want, 0); else if (mapped && /^#map$/.test(location.hash)) look(hold(world())); }; again();
+  await B.ready(); shapeNow = ''; relay(); finder.paint(); moved = true; const again = () => { if (want && !at0) arrive(want, 0); else if (mapped && /^#map$/.test(location.hash)) look(hold(world())); }; again(); launch.ready();
   // the manual, so each chapter can take the room its words need
   if (index) { const book = await json('docs/book.json'); await Promise.all(index.map(async c => { const md = await fetch('docs/' + (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name + '.md').then(r => r.ok ? r.text() : '').catch(() => ''); chapters.set(c.name, { ...c, md, cols: columns(md) }); })); g.book = { parts: book.parts.map(p => ({ ...p, chapters: index.filter(c => c.part === p.id && chapters.get(c.name).md).map(c => c.name) })) }; shapeNow = ''; relay(); finder.paint(); moved = true; if (/^#(map\/)?(manual|part)\./.test(location.hash)) arrive(location.hash.slice(1), 0); else if (mapped) again(); window.S88Surface.whole = true; }
 }

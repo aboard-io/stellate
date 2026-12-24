@@ -61,6 +61,8 @@
   "app.changeItFirst": "Change it first",
   "app.noLimit": "No limits",
   "app.done": "Done",
+  "songMenu.learnCompose": "Learn / Compose",
+  "songMenu.defaultSong": "Open a default song",
   "songMenu.newSong": "New song",
   "songMenu.writeNewSong": "Write a new song…",
   "songMenu.writeNewSongNote": "a genre, or your idea",

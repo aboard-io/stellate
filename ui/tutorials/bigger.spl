@@ -1,0 +1,75 @@
+# @title A much bigger drop
+# @about Drop lesson 2. Turn the break into a rising roll, cut to silence and bring in a new layer.
+let tutorial = {
+  title: "A much bigger drop",
+  order: 16,
+  song: "yours",
+  about: "Continue A big drop on the same song. Create more contrast with Dropify, a clap and a new sound that only plays at the drop.",
+  finish: "Listen for the quiet kick, the roll and the gap. The clap and the stab arrive with the bass. Try removing Dropify in Transitions and use Undo to compare.",
+  steps: [
+    {
+      goal: "Remember the first drop",
+      ask: "Keep the volume where it is. Press Back to the start, then Play. Listen to all three parts. How does the first kick after the break feel?",
+      at: "part 1", focus: ["play"], check: {listen: [1, 2, 3]},
+      recap: "The first beat after the break is our point of comparison.",
+    },
+    {
+      goal: "Hold back the opening",
+      ask: "Stop. Press Show me. Tap the kick name on the left. In the Loud strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
+      at: "notes 1 1", focus: ["drum:1", "under"],
+      check: {part: 1, track: 1, drum: 1, soft: 78},
+      recap: "A quieter opening leaves room for the full kick to surprise you.",
+    },
+    {
+      goal: "Turn the roll into a rise",
+      ask: "Press Add Dropify below. To use it in any song, open the section before the drop and choose Transition, then Dropify under Rises.",
+      at: "part 2", focus: ["transition:2", "part:2"],
+      do: {say: "Add Dropify", run: "section.transition", args: {k: 1, mode: "DROPIFY"}},
+      check: {part: 2, transition: "DROPIFY"},
+      recap: "Dropify repeats a shrinking slice, filters out the lows and cuts to silence.",
+    },
+    {
+      goal: "Make the gap a full beat",
+      ask: "Stretch Dropify across the two bars of the break. The last eighth of the transition goes silent. Count eight beats and notice what happens on eight.",
+      at: "part 2", focus: ["part:2", "transition:2"],
+      do: {say: "Use both bars", run: "section.txLen", args: {k: 1, beats: 8}},
+      check: {part: 2, transition: "DROPIFY", span: "2 BARS"},
+      recap: "For one whole beat there is nothing competing with the next kick.",
+    },
+    {
+      goal: "Give the kick a backbeat",
+      ask: "Press Show me. In the third part, tap the clap row directly under kicks 2, 4, 6 and 8. Leave the kicks in place.",
+      at: "notes 3 1", focus: ["tab:notes", "drum:3"],
+      check: [{part: 3, track: 1, drum: 3, on: [5, 13, 21, 29]}, {part: 3, track: 1, drum: 1, on: [1, 5, 9, 13, 17, 21, 25, 29]}],
+      recap: "The clap gives the beat a sharp edge above the low kick.",
+    },
+    {
+      goal: "Choose a sound for the impact",
+      ask: "Press Show me. Open the colored Keys tile, search for Rave chord stab, choose it and press Done. A stab is a short, sharp chord.",
+      at: "sound 3", focus: ["sound", "pick:Rave chord stab"],
+      check: {track: 3, sound: "Rave chord stab"},
+      recap: "One key now plays a full chord.",
+    },
+    {
+      goal: "Save it for the drop",
+      ask: "Press Show me. Press Make this one different before adding notes. Tap the first square of the third part on a light row. Try a different row if it clashes with the bass.",
+      at: "notes 3 3", focus: ["tab:notes", "notes", "only"],
+      check: [{part: 1, track: 3, silent: true}, {part: 2, track: 3, silent: true}, {part: 3, track: 3, on: [1]}],
+      recap: "The new chord arrives at the same instant as the kick and bass.",
+    },
+    {
+      goal: "Let the drop run",
+      ask: "Give the third section four bars. The groove will play twice before the song comes back around.",
+      at: "part 3", focus: ["part:3"],
+      do: {say: "Give the drop 4 bars", run: "section.bars", args: {k: 2, bars: 4}},
+      check: {part: 3, bars: 4},
+      recap: "The build is short. The payoff lasts twice as long.",
+    },
+    {
+      goal: "Hear the difference",
+      ask: "Press Back to the start, then Play. Count the silent beat and listen for the chord when the bass returns. How does it compare with the first version?",
+      at: "part 1", focus: ["play"], check: {listen: [1, 2, 3]},
+      recap: "You changed the contrast without turning up the master.",
+    },
+  ],
+}

@@ -11,11 +11,11 @@ let tutorial = {
       ask: "Open Notes for Keys and press any row inside the first beat. That writes a note.",
       at: "notes 1 3", focus: ["tab:notes", "notes"],
       check: {track: 3, notes: 1, from: 1, to: 4},
-      recap: "A clip holds a pattern of 16 steps, which goes round for as long as its section lasts.",
+      recap: "The piano pattern repeats while the section plays. The same notes can appear in more than one section.",
     },
     {
       goal: "A second voice, lower",
-      ask: "Now the notes of Lead. Write a lower note near the middle of the first bar, a little before or on beat 3.",
+      ask: "Press Show me for the cello on Lead. Write a lower note near the middle of the first bar, a little before or on beat 3.",
       at: "notes 1 4", focus: ["tab:notes", "notes"],
       check: {track: 4, notes: 1, from: 7, to: 11, below: 3},
       recap: "The second voice answers in the space the first one leaves.",

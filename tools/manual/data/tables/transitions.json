@@ -71,6 +71,9 @@
   },
   "BREATH": {
    "about": "Leaves the first half alone, goes silent for a quarter, and then echoes a pickup into the next section."
+  },
+  "DROPIFY": {
+   "about": "Leaves the groove intact for nine sixteenths of the transition, tightens a filtered roll for five and cuts the last eighth to silence. Use two bars for a one-beat gap."
   }
  },
  "about": "Lists the transitions, which change the whole mix for a short time to lead into the next section.",

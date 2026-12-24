@@ -970,6 +970,7 @@ window.S88App.splFiles = {
     "build",
     "chopper",
     "double-time",
+    "dropify",
     "echo-out",
     "filter-drop",
     "gate",
@@ -5449,6 +5450,11 @@ window.S88App.splMetadata = {
     "icon": "rx:DOUBLE TIME",
     "about": "Keep tapping the original pulse as the sound doubles in speed.",
     "pad": "4 t2 rx:DOUBLE TIME"
+  },
+  "transitions/dropify": {
+    "icon": "rx:BUILD",
+    "about": "Let the groove run, tighten the last slice into a rising roll, then cut to silence before the downbeat.",
+    "pad": "24 t1"
   },
   "transitions/echo-out": {
     "icon": "rx:ECHO OUT",

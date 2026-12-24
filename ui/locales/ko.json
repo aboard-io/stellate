@@ -61,6 +61,8 @@
   "app.changeItFirst": "먼저 편집",
   "app.noLimit": "제한 없음",
   "app.done": "완료",
+  "songMenu.learnCompose": "배우기 / 작곡하기",
+  "songMenu.defaultSong": "기본 곡 열기",
   "songMenu.newSong": "새 곡",
   "songMenu.writeNewSong": "새 곡 생성…",
   "songMenu.writeNewSongNote": "장르 또는 아이디어로",

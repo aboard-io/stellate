@@ -12,6 +12,8 @@
 (function (root) {
 'use strict';
 const PORTS = 4;
+// A piano lesson can monitor one port without also triggering the open song.
+const practiceInputs = new Set();
 /** @param {any} o */
 function create(o) {
   /** @type {any} */ let access = null;
@@ -21,6 +23,7 @@ function create(o) {
   /** a message from a device: its bytes, its time (performance.now()'s) @param {string} id @param {ArrayLike<number>} d @param {number} ms */
   function input(id, d, ms) {
     const s = d[0] | 0;
+    if (practiceInputs.has(id) && (s & 0xe0) === 0x80) return;
     if (s === 0xF0) { if (o.sysex) o.sysex(Uint8Array.from(d)); return; }
     if (s >= 0x80 && s < 0xF0) { o.midi(s, d[1] | 0, d[2] | 0); return; }
     if (cfg.src !== 1 || (cfg.clockIn && cfg.clockIn !== id)) return;
@@ -78,7 +81,7 @@ function create(o) {
     config: () => cfg,
   };
 }
-const api = { create, PORTS };
+const api = { create, PORTS, practiceInputs };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88MidiIO = api;
 })(/** @type {any} */ (typeof globalThis !== 'undefined' ? globalThis : this));

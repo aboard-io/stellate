@@ -61,6 +61,8 @@
   "app.changeItFirst": "先编辑",
   "app.noLimit": "无限制",
   "app.done": "完成",
+  "songMenu.learnCompose": "学习 / 作曲",
+  "songMenu.defaultSong": "打开默认歌曲",
   "songMenu.newSong": "新建乐曲",
   "songMenu.writeNewSong": "生成新乐曲…",
   "songMenu.writeNewSongNote": "按风格或创意生成",

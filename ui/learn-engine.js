@@ -44,7 +44,7 @@ const STORAGE_KEY = 's88.learn.fux';
 
 // Paired 1:1 with ui/spl/studios/fux.spl and ui/spl/courses/counterpoint.spl
 const FUX_LESSON = [
-  { phase: 1, show: true, goal: 'Hear the intervals', ask: 'Tap a note above each cantus note. Aim for a 3, 5, 6 or 8.', recap: 'Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.' },
+  { phase: 1, show: true, goal: 'Hear the intervals', ask: 'Tap one note above each grey note. Aim for a third, fifth, sixth or octave.', recap: 'Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.' },
   { phase: 2, show: true, goal: 'Write note against note', ask: 'One note in each bar. Start and end on an 8, and move mostly by step.', recap: 'First species: one note against each cantus note, every pair a consonance.' },
   { phase: 3, show: true, goal: 'Move against the cantus', ask: 'One bar is marked. Move its note so the voices go opposite ways.', recap: 'Contrary motion keeps two voices apart and easy to follow.' },
   { phase: 4, show: true, goal: 'Avoid parallel perfects', ask: 'Two perfect intervals come in a row. Change one note to break them.', recap: 'Two fifths or octaves in a row fuse the voices into one.' },
@@ -783,8 +783,8 @@ function computeFuxGrid(phase, opts = {}) {
   const say = r.ok ? 'Every bar holds. Listen to the two lines.'
     : (coach.deadEnd && coach.backtrack) ? coach.backtrack.text
     : issue ? fuxPlainRule(issue, sp)
-    : next >= 0 ? (next === 0 && !cp.length ? 'Tap the grid above bar 1 to put your first note.'
-      : (showGhosts && coach.best) ? 'Next: bar ' + (next + 1) + '. Green ghosts lead forward; hover one to preview ahead.'
+    : next >= 0 ? (next === 0 && !cp.length ? 'Start in the first column, above the grey note.'
+      : (showGhosts && coach.best) ? 'Next: bar ' + (next + 1) + '. Green boxes show possible next notes.'
       : 'Next: bar ' + (next + 1) + '.')
     : '';
   return {
@@ -1002,9 +1002,7 @@ const state = {
 // ---- the keys' chords, for the CHORDS lessons
 function diatonicChordMidis(degIdx, keyPc) {
   const root = 48 + pc((keyPc || 0) + MAJOR_SCALE[degIdx]);
-  const third = 48 + pc((keyPc || 0) + MAJOR_SCALE[(degIdx + 2) % 7]) + (degIdx + 2 >= 7 ? 12 : 0);
-  const fifth = 48 + pc((keyPc || 0) + MAJOR_SCALE[(degIdx + 4) % 7]) + (degIdx + 4 >= 7 ? 12 : 0);
-  return [root, third, fifth];
+  return [0,2,4].map(offset => root + pc(MAJOR_SCALE[(degIdx + offset) % 7] - MAJOR_SCALE[degIdx]));
 }
 function diatonicChordName(degIdx, keyPc) {
   const r = pc((keyPc || 0) + MAJOR_SCALE[degIdx]);

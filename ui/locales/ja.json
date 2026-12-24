@@ -61,6 +61,8 @@
   "app.changeItFirst": "先に編集",
   "app.noLimit": "制限なし",
   "app.done": "完了",
+  "songMenu.learnCompose": "学ぶ / 作曲する",
+  "songMenu.defaultSong": "デフォルトの曲を開く",
   "songMenu.newSong": "新規ソング",
   "songMenu.writeNewSong": "新しいソングを生成…",
   "songMenu.writeNewSongNote": "ジャンルやアイデアから",

@@ -207,18 +207,20 @@ function buildBarAbc(barNotes, opts) {
       }
       bodyTok = deco + (uniq.length === 1 ? uniq[0] : '[' + uniq.join('') + ']') + abcLenStr(dur);
     } else if (chord.length === 1) {
-      bodyTok = deco + midiToAbcPitch(chord[0].n, ks.map, barAcc, preferFlat) + abcLenStr(dur) + (tied ? '-' : '');
+      bodyTok = deco + midiToAbcPitch(chord[0].n, ks.map, barAcc, preferFlat) + abcLenStr(opts.triplets && dur % 3 === 0 ? dur * 2 / 3 : dur) + (tied ? '-' : '');
     } else {
-      bodyTok = deco + '[' + chord.map(c => midiToAbcPitch(c.n, ks.map, barAcc, preferFlat) + tie(c)).join('') + ']' + abcLenStr(dur) + (tied ? '-' : '');
+      bodyTok = deco + '[' + chord.map(c => midiToAbcPitch(c.n, ks.map, barAcc, preferFlat) + tie(c)).join('') + ']' + abcLenStr(opts.triplets && dur % 3 === 0 ? dur * 2 / 3 : dur) + (tied ? '-' : '');
     }
     const c0 = charPos;
+    // A triplet grid has three equal eighth-note attacks per quarter.
+    if (opts.triplets && dur === 1 && s % 3 === 0) pushTok('(3');
     pushTok(bodyTok);
     const ends = chord.map(c => over.includes(c) ? barEnd : s + Math.max(1, c.l)); // (a tied note's next head takes over)
     noteSpans.push({ c0, c1: charPos, s0: s, s1: Math.max(...ends), ends: isDrums ? null : ends });
     const w = !isDrums ? (chord.find(c => c.w && c.w.trim())?.w?.trim() || '') : '';
     if (w) { hasLyrics = true; lyricWords.push(w); } else lyricWords.push('*');
     cur = s + dur;
-    if (cur % 4 === 0 && cur < barEnd) pushTok(' ');
+    if (cur % (opts.triplets ? 3 : opts.fine ? 8 : 4) === 0 && cur < barEnd) pushTok(' ');
   }
   if (cur < barEnd) pushTok('z' + abcLenStr(barEnd - cur));
   return {
@@ -915,7 +917,7 @@ function lineVoice(part, o, ks, base) {
     const b = Math.min(end, (Math.floor(a / barSteps) + 1) * barSteps);
     let to = at;
     while (to < notes.length && notes[to].s <= b) to++;
-    const built = buildBarAbc(notes.slice(at, to), Object.assign({ barStart: a, barSteps: b - a, held, last: b >= end, ks, preferFlat: ks.count < 0, isDrums, showDyn: o.dynamics !== false }, dyn));
+    const built = buildBarAbc(notes.slice(at, to), Object.assign({ barStart: a, barSteps: b - a, fine: o.fine, triplets: o.triplets, held, last: b >= end, ks, preferFlat: ks.count < 0, isDrums, showDyn: o.dynamics !== false }, dyn));
     while (at < notes.length && notes[at].s < b) at++;
     for (const sp of built.noteSpans) spans.push(Object.assign(sp, { c0: base + text.length + sp.c0, c1: base + text.length + sp.c1 }));
     text += built.abc + (b >= end ? ' |' + (o.finish ? ']' : '') : ' | ');
@@ -931,7 +933,7 @@ function lineVoice(part, o, ks, base) {
 function lineText(parts, o) {
   const keyStr = typeof o.key === 'string' ? o.key : keyNameOf(o.key || 0, !!o.minor);
   let text = ['%%singleline 1', '%%stretchlast 1', '%%maxshrink ' + (o.air ?? 0.35), '%%leftmargin 0', '%%rightmargin 0', '%%topspace 0', '%%musicspace 0', '%%partsspace 0', '%%staffsep 0', '%%botmargin 0', '%%sysstaffsep 40', '%%measurenb -1',
-    'X:1', 'M:' + (o.meter || 'none'), 'L:1/16',
+    'X:1', 'M:' + (o.meter || 'none'), o.triplets ? 'L:1/8' : o.fine ? 'L:1/32' : 'L:1/16',
     ...(parts.some(p => p.isDrums) ? DRUM_ABC_MAP_LINES.filter(l => l.startsWith('%%map')) : []), 'K:' + (parts.some(p => p.isDrums) ? 'C' : keyStr)].join('\n') + '\n';
   const spans = [];
   parts.forEach((p, i) => { text += `V:${i + 1} clef=${p.isDrums ? 'perc' : p.clef || 'treble'}\n`; });
@@ -1040,28 +1042,31 @@ function lineStep(parts, opts = {}) {
  * Engrave staves as one line of music, as wide as it needs, with the clefs and the key signature apart from it so that
  * they can stay in view. `barWidth` puts it on a grid of equal bars of 16 steps, where a step is always as wide.
  * @param {Array<{ notes: Array<{s:number, n:number, l?:number, v?:number, w?:string}>, clef?: string, isDrums?: boolean }>} parts
- * @param {{ start?: number, steps?: number, barSteps?: number, key?: number|string, minor?: boolean, meter?: string, dynamics?: boolean, barWidth?: number, scale?: number, finish?: boolean }} [opts]
+ * @param {{ start?: number, steps?: number, barSteps?: number, key?: number|string, minor?: boolean, meter?: string, fine?: boolean, triplets?: boolean, evenGrid?: boolean, dynamics?: boolean, barWidth?: number, scale?: number, finish?: boolean }} [opts]
  * @returns {null | { svg: string, sig: string, sigWidth: number, width: number, height: number, staves: number[], marks: Array<[number, number]>, cut: (top: number, height: number, sigWide?: number) => { svg: string, sig: string } }}
  */
 function engraveLine(parts, opts = {}) {
   const o = lineOpts(opts), k = o.scale || 1, { text, spans } = lineText(parts, o), grid = o.barWidth ? o.barWidth / 16 : 0;
-  return kept([grid, k, o.start, text].join('|'), () => {
+  return kept([grid, k, o.start, o.evenGrid, text].join('|'), () => {
     const bars = Math.ceil((o.start % o.barSteps + o.steps) / o.barSteps), total = o.steps * grid;
     // on the grid: a bar's notes share what its line and the first note's accidental leave
     const xAt = step => {
+      // Scrolling practice keeps a constant speed across bar lines, even
+      // between the final sixteenth and the following downbeat.
+      if (o.evenGrid) return (step + 0.6) * grid;
       const abs = o.start + step, a = Math.max(o.start, Math.floor(abs / o.barSteps) * o.barSteps), b = Math.min(o.start + o.steps, (Math.floor(abs / o.barSteps) + 1) * o.barSteps);
       const w = (b - a) * grid, pad = Math.min(GRID_PAD, w / 3);
       return (a - o.start) * grid + pad + (abs - a) / (b - a) * (w - pad);
     };
     const got = runLine(text, spans, total, !grid ? null : first => {
       for (let s = first; s; s = s.ts_next) {
-        const step = s.time / STEP_TIME;
+        const step = s.time / STEP_TIME * (o.triplets ? 0.75 : o.fine ? 2 : 1);
         if (s.dur) s.x = xAt(step); else if (s.bar_type) s.x = Math.min(total - 0.5, step * grid); else s.x = -40;
       }
     });
     if (!got || !got.raw.includes('<svg') || !bars) return null;
     const t = tidyLine(got.raw), left = grid ? 0 : Math.max(0, Math.min(t.width, got.first - 3)), width = grid ? total : t.width - left;
-    const marks = [...got.marks].sort((a, b) => a[0] - b[0]).map(([at, x]) => /** @type {[number, number]} */ ([at + o.start, (x - left) * k]));
+    const marks = [...got.marks].sort((a, b) => a[0] - b[0]).map(([at, x]) => /** @type {[number, number]} */ ([at * (o.triplets ? 0.75 : o.fine ? 2 : 1) + o.start, (x - left) * k]));
     const cut = (top, height, sigWide = left) => {
       const lines = got.staves.map(y => `<path class="slW" d="${[0, 6, 12, 18, 24].map(d => `M0 ${(y - d).toFixed(1)}h${(sigWide + 1).toFixed(1)}`).join('')}"/>`).join('');
       const edge = got.staves.length > 1 ? `<path class="stroke" d="M.4 ${(got.staves[0] - 24).toFixed(1)}V${got.staves[got.staves.length - 1].toFixed(1)}"/>` : '';

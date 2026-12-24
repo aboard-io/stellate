@@ -61,6 +61,8 @@
   "app.changeItFirst": "عدّله أولًا",
   "app.noLimit": "بلا حدود",
   "app.done": "تم",
+  "songMenu.learnCompose": "التعلّم / التأليف",
+  "songMenu.defaultSong": "فتح أغنية افتراضية",
   "songMenu.newSong": "أغنية جديدة",
   "songMenu.writeNewSong": "تأليف أغنية جديدة…",
   "songMenu.writeNewSongNote": "من نمط أو فكرة",

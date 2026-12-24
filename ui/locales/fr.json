@@ -61,6 +61,8 @@
   "app.changeItFirst": "Modifier d’abord",
   "app.noLimit": "Aucune limite",
   "app.done": "Terminé",
+  "songMenu.learnCompose": "Apprendre / Composer",
+  "songMenu.defaultSong": "Ouvrir un morceau par défaut",
   "songMenu.newSong": "Nouveau morceau",
   "songMenu.writeNewSong": "Composer un morceau…",
   "songMenu.writeNewSongNote": "un style ou votre idée",

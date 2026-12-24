@@ -15,7 +15,22 @@ const song = () => root.S88.song, canon = s => String(s || '').toUpperCase().spl
 const patOf = (s, part, t) => { const x = s.sections[part - 1], sc = x && s.scenes.find(q => q.id === x.scene), i = sc && sc.pats ? sc.pats[t - 1] : -1, tr = s.tracks[t - 1]; return tr && i != null && i >= 0 ? tr.patterns[i] || null : null; };
 /** the tests on the notes of a sound: in one part, or in any part */
 const PATTERN = {
-  notes: (c, p, s) => { const low = c.below ? Math.min(...s.sections.flatMap((x, i) => notesOf(patOf(s, i + 1, c.below)).map(n => n.n))) : Infinity; return [notesOf(p).filter(n => stepOf(n) >= (c.from || 1) && stepOf(n) <= (c.to || 256) && n.n < low).length, c.notes]; },
+  soft: (c, p) => {
+    const hits = notesOf(p).filter(n => !c.drum || n.n === c.drum - 1);
+    return [hits.filter(n => (n.v ?? 100) <= c.soft).length, Math.max(1, hits.length)];
+  },
+  // Count changed pitch positions, ignoring velocity, duration and selection order.
+  changed: (c, p, s) => {
+    const first = notesOf(patOf(s, 1, c.track));
+    const moved = new Set(notesOf(p).filter(n => first.some(a => a.s === n.s) && !first.some(a => a.s === n.s && a.n === n.n)).map(n => n.s));
+    return [moved.size, c.changed];
+  },
+  off: (c, p) => {
+    const hits = notesOf(p).filter(n => !c.drum || n.n === c.drum - 1).map(stepOf);
+    return [c.off.filter(x => !hits.includes(x)).length, c.off.length];
+  },
+  rest: (c, p) => [p && !notesOf(p).some(n => n.s + (n.l || 1) > p.len - c.rest) ? 1 : 0, 1],
+  notes: (c, p, s) => { const low = c.below ? Math.min(...s.sections.flatMap((x, i) => notesOf(patOf(s, i + 1, c.below)).map(n => n.n))) : Infinity; return [notesOf(p).filter(n => (!c.drum || n.n === c.drum - 1) && stepOf(n) >= (c.from || 1) && stepOf(n) <= (c.to || 256) && n.n < low).length, c.notes]; },
   on: (c, p) => { const has = notesOf(p).filter(n => !c.drum || n.n === c.drum - 1).map(stepOf); return [c.on.filter(x => has.includes(x)).length, c.on.length]; },
   pitches: (c, p) => [new Set(notesOf(p).map(n => n.n)).size, c.pitches],
   beside: (c, p) => { const at = new Set(notesOf(p).map(stepOf)); return [[...at].some(x => at.has(x + 1)) ? 1 : 0, 1]; },
@@ -28,13 +43,20 @@ const PATTERN = {
 const film = () => { try { return root.S88Video && root.S88VideoPictures ? root.S88Video.project().scenes : []; } catch { return []; } }; // (the video is loaded when it is first shown)
 const mine = seen => { if (!seen.scenes) { const l = film(); if (l.length) seen.scenes = l.map(x => x.id); return []; } return film().filter(x => !seen.scenes.includes(x.id)); };
 const thingOf = sc => sc && (sc.objects || []).find(o => o.start && o.start.w < 90), across = o => Math.round(o.start.x); // (a pattern that fills the picture is its background)
-const padsOf = kit => (Array.isArray(kit) ? kit : (kit && kit.kit) || []).map(x => canon(x && x.name)).join('|') || 'none', kitCalled = name => { const l = root.S88L && root.S88L.loadPresets('kits') || []; return l.find(k => canon(k.name) === canon(name)); };
+const padsOf = kit => (Array.isArray(kit) ? kit : (kit && kit.kit) || []).map(x => canon(x && x.name)).join('|') || 'none', kitCalled = name => { const l = root.S88L && root.S88L.loadPresets('kits') || []; return l.find(k => k.name === name) || l.find(k => canon(k.name) === canon(name)); };
 /** the others; `seen` is what the step has kept since it began */
+// A named variant (e.g. sampled) matters even when the instrument names match.
+const matchesSound = (tr, name) => String(name).includes(',')
+  ? String(tr.patch?.name || '').trim().toLowerCase() === name.trim().toLowerCase()
+  : [tr.name, tr.patch?.name].some(n => canon(n) === canon(name));
 const SONG = {
+  transition: (c, s) => [s.sections[c.part - 1]?.transition?.mode === c.transition ? 1 : 0, 1],
+  span: (c, s) => [s.sections[c.part - 1]?.transition?.length === c.span ? 1 : 0, 1],
+  meter: (c, s) => [((s.meter?.num || 4) + '/' + (s.meter?.den || 4)) === c.meter ? 1 : 0, 1],
   bpm: (c, s) => [Math.round(s.bpm) === c.bpm ? 1 : 0, 1, 'Now ' + Math.round(s.bpm)], key: (c, s) => [KEYS[s.key | 0] === c.key ? 1 : 0, 1, 'Now ' + KEYS[s.key | 0] + ' ' + String(s.scale || '').toLowerCase()], scale: (c, s) => [s.scale === c.scale ? 1 : 0, 1],
-  sound: (c, s) => { const tr = s.tracks[(c.track || 1) - 1]; return [tr && (tr.mode === 3 ? padsOf(tr.kit) === padsOf(kitCalled(c.sound)) : [tr.name, tr.patch && tr.patch.name].some(n => canon(n) === canon(c.sound))) ? 1 : 0, 1]; }, // (a kit is known by its drums: a track keeps its own name)
+  sound: (c, s) => { const tr = s.tracks[(c.track || 1) - 1]; return [tr && (tr.mode === 3 ? padsOf(tr.kit) === padsOf(kitCalled(c.sound)) : matchesSound(tr, c.sound)) ? 1 : 0, 1]; }, // (a kit is known by its drums: a track keeps its own name)
   parts: (c, s) => [s.sections.length, c.parts, s.sections.length + ' of ' + c.parts], bars: (c, s) => { const x = s.sections[(c.part || 1) - 1]; return [x && x.bars === c.bars ? 1 : 0, 1, x ? 'Now ' + bars(x.bars) : '']; },
-  silent: (c, s) => [s.sections.length >= c.part && !notesOf(patOf(s, c.part, c.track)).length === c.silent ? 1 : 0, 1],
+  silent: (c, s) => [s.sections.length >= c.part && !notesOf(patOf(s, c.part, c.track)).some(n => !c.drum || n.n === c.drum - 1) === c.silent ? 1 : 0, 1],
   own: (c, s) => { const p = patOf(s, c.part, c.track), same = q => q === p || JSON.stringify(notesOf(q)) === JSON.stringify(notesOf(p)); return [p && s.sections.every((x, i) => i === c.part - 1 || !same(patOf(s, i + 1, c.track))) ? 1 : 0, 1]; },
   mixed: (c, s, seen) => [seen.mix && seen.mix !== mixOf(s) ? 1 : 0, 1], sweep: (c, s, seen) => [Math.min(c.sweep, (seen.hi || 0) - (seen.lo || 0)), c.sweep, seen.hi > seen.lo ? 'Moved by ' + Math.round(seen.hi - seen.lo) : ''],
   listen: (c, s, seen) => { const all = Array.isArray(c.listen), n = all ? c.listen.length : c.listen, x = Math.min(n, all ? seen.heard || 0 : Math.floor((seen.steps || 0) / 16)); return [x, n, x + ' of ' + (all ? n + ' parts' : bars(n)) + ' heard']; },
@@ -55,6 +77,7 @@ function score(check, s, seen) { let have = 0, need = 0, say = ''; const add = r
 const key = k => '[data-k="' + k + '"]', named = (sel, text) => [...doc.querySelectorAll(sel)].filter(e => (e.querySelector('span') || e).textContent.trim() === text || e.textContent.trim() === text), mineAt = n => { const m = T && T.p && mine(T.p.seen)[n - 1]; return m ? film().indexOf(m) : -1; };
 /** a place by its name: the selector it is at, or the elements */
 const PLACES = {
+  transition: n => key('tn' + (n - 1)),
   play: () => '.bar ' + key('play'), start: () => '.bar [aria-label="Back to the start"]', tempo: () => '.bar [title=Tempo]', key: () => '.bar [title="Key and scale"]', library: () => '.bar ' + key('find'),
   part: n => [doc.querySelector(key('rs' + (n - 1))) || [...doc.querySelectorAll('.partbox .partb')][n - 1]].filter(Boolean), sound: () => key('sound'), kind: name => [...doc.querySelectorAll('.browse nav button')].filter(e => e.firstChild.textContent === name), pick: name => [...doc.querySelectorAll('.browse li button, .finder .row')].filter(e => [...e.querySelectorAll('span')].some(x => x.firstChild && x.firstChild.nodeType === 3 && x.firstChild.textContent === name)),
   notes: () => key('roll'), drum: n => key('row' + (n - 1)), less: () => key('more') + '[aria-expanded=true]', more: () => key('more') + '[aria-expanded=false]', transforms: () => key('More for these notes:transforms'), lane: k => key('lane:' + k), under: () => ['.neshape', '.nelane', key('shape'), key('loud')].map(s => doc.querySelector(s)).filter(Boolean).slice(0, 1),
@@ -104,19 +127,30 @@ async function read(src) {
 
 // ================================================================ HOW FAR IT IS
 const store = () => { try { return JSON.parse(root.localStorage.getItem(KEEP) || '{}') || {}; } catch { return {}; } }, keep = () => { const s = store(); if (T && T.p) s[T.id] = T.p; try { root.localStorage.setItem(KEEP, JSON.stringify(s)); } catch { /* not kept */ } };
-const step = () => T.t.steps[T.p.at], here = () => T.t.song === 'yours' || !!(T.p && T.p.song && song().id === T.p.song), hasNotes = () => song().tracks.some(t => (t.patterns || []).some(p => notesOf(p).length) || (t.clips || []).length);
+const step = () => T.t.steps[T.p.at], here = () => (T.t.song === 'yours' && T.id !== 'bigger') || !!(T.p && T.p.song && song().id === T.p.song), hasNotes = () => song().tracks.some(t => (t.patterns || []).some(p => notesOf(p).length) || (t.clips || []).length);
 /** go to a step. `learned`: the one just done, whose recap is shown over this one's words */
 function at(i, learned) { const p = T.p, tr = song().tracks[(([].concat(T.t.steps[i].check)[0].track) || 1) - 1], cut = tr && tr.patch ? tr.patch.cut : 0; p.at = i; p.end = false; T.learned = learned == null ? -1 : learned; T.okAt = 0; T.fresh = true; T.score = null; T.was = null; p.seen = { scenes: p.seen ? p.seen.scenes : null, mix: mixOf(song()), lo: cut, hi: cut, change: p.seen ? p.seen.change : null }; T.lost = 0; keep(); draw(); look(); } // (looked at once: what is done from here on is done for this step)
-function begin() { if (T.t.song !== 'yours') g.openSong(g.blankSong(), T.t.title); T.p = { song: T.t.song === 'yours' ? '' : song().id, done: [], at: 0 }; T.phase = 'step'; at(0); }
+function begin() {
+  if (T.t.song !== 'yours') {
+    const s = g.blankSong(), lib = root.S88L;
+    if (T.id === 'drop') s.tracks[0].kit = structuredClone(lib.presetNamed('kits','Club kit').kit);
+    if (T.id === 'return') {
+      s.tracks[2].patch = lib.patchFrom(lib.presetNamed('patches','Grand piano, model'));
+      s.tracks[3].patch = lib.patchFrom(lib.presetNamed('patches','Cello, model'));
+    }
+    g.openSong(s, T.t.title);
+  }
+  T.p = { count: T.t.steps.length, song: song().id, done: [], at: 0 }; T.phase = 'step'; at(0); }
 function end(i) { T.p.end = true; T.phase = 'end'; T.learned = i; keep(); draw(); }
 /** what has been heard and turned since the step began */
 function follow(c, s, seen) {
   if (c.sweep) { const tr = s.tracks[(c.track || 1) - 1], v = tr && tr.patch ? tr.patch.cut : 0; seen.lo = Math.min(seen.lo, v); seen.hi = Math.max(seen.hi, v); } if (!c.listen) return;
   const on = g.playing(), pos = on ? g.barNow() * 16 : null, was = T.was; T.was = pos; if (!on) return; if (was != null && pos > was && pos - was < 32) seen.steps = (seen.steps || 0) + pos - was; if (!Array.isArray(c.listen)) return;
-  const l = s.sections.map(x => x.bars * (x.repeat || 1) * 16), total = l.reduce((a, b) => a + b, 0) || 1; let left = pos % total, k = 0; while (k < l.length - 1 && left >= l[k]) left -= l[k++]; if (c.listen[seen.heard || 0] === k + 1) seen.heard = (seen.heard || 0) + 1;
+  const l = s.sections.map(x => x.bars * (x.repeat || 1) * 16), total = l.reduce((a, b) => a + b, 0) || 1; let left = pos % total, k = 0; while (k < l.length - 1 && left >= l[k]) left -= l[k++]; if (c.listen[seen.heard || 0] === k + 1 && left >= Math.min(12, l[k] / 2)) seen.heard = (seen.heard || 0) + 1;
 }
 function tick() {
   if (!T || !T.t) return; if (T.phase === 'ask' && T.p && here()) { T.phase = T.p.end ? 'end' : 'step'; T.fresh = true; draw(); } if ((T.phase === 'step' || T.phase === 'end') && !here()) { T.phase = 'ask'; draw(); } // (Undo and Redo go in and out of its song)
+  if (T.phase === 'ask' && T.id === 'bigger' && readyForDrop(song())) begin();
   if (T.phase === 'step') look(); mark();
 }
 function look() {
@@ -136,14 +170,106 @@ function build() {
 }
 const button = (label, k, go, o = {}) => H('button', { type: 'button', class: 'pl-b' + (o.go ? ' go' : ''), 'data-k': k, disabled: o.off || null, onclick: go }, label);
 const meter = () => { const p = T.p, sc = T.score || { have: 0, need: 1, say: '' }, box = C.body.querySelector('.tfar'), done = p.done[p.at]; if (!box) return; box.replaceChildren(H('div', { role: 'progressbar', 'aria-label': 'This step', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(sc.have / sc.need * 100) }, H('i', { style: { width: sc.have / sc.need * 100 + '%' } })), H('span', null, done ? 'Done' : sc.say)); const n = C.foot.querySelector('[data-k=tnext]'); if (n) { n.textContent = done ? 'Next' : 'Skip'; n.classList.toggle('go', !!done); } };
+// One introduction for every tutorial. Its diagram never edits the open song.
+const HIDE_BASICS = 's88.tutorials.hideBasics';
+let hiddenHere = false;
+function offerBasics() {
+  try { if (root.localStorage.getItem(HIDE_BASICS) === '1') return startLesson(); } catch { /* use session choice */ }
+  if (hiddenHere) return startLesson();
+  T.phase = 'offer'; draw();
+}
+// The follow-up edits a particular song. A re-opened disk can have a new id.
+function readyForDrop(s) {
+  const row = (part, track, pad) => notesOf(patOf(s, part, track)).filter(n => pad == null || n.n === pad);
+  return s.sections.length >= 3 && s.sections[1].bars === 2 && s.tracks[0]?.mode === 3 &&
+    row(1, 1, 0).length >= 8 && row(2, 1, 1).length >= 8 && !row(2, 2).length &&
+    row(3, 1, 0).length >= 8 && row(3, 2).length && patOf(s, 3, 3) &&
+    patOf(s, 1, 1) !== patOf(s, 3, 1) && !row(1, 3).length && !row(2, 3).length;
+}
+function startLesson() {
+  if (T.p && here()) { T.phase = T.p.end ? 'end' : 'step'; draw(); }
+  else if (T.id === 'bigger' && !readyForDrop(song())) { T.phase = 'ask'; draw(); }
+  else if (T.t.song === 'yours' || !hasNotes()) begin();
+  else { T.phase = 'ask'; draw(); }
+}
+function dismissBasics() {
+  hiddenHere = true;
+  try { root.localStorage.setItem(HIDE_BASICS, '1'); } catch { /* keep it for this session */ }
+  startLesson();
+}
+function basicsPage(i) { T.phase = 'basics'; T.page = i; T.tried = false; draw(); }
+function basics() {
+  C.body.scrollTop = 0;
+  if (T.phase === 'offer') {
+    C.body.replaceChildren(H('h3', null, 'New to Stellate?'),
+      H('p', null, 'Try a quick tour of tracks, bars, patterns and sections before this tutorial. Your song stays as it is.'),
+      button('Take the tour', 'ttour', () => basicsPage(0), { go: true }));
+    C.foot.replaceChildren(button('Skip for now', 'tskip', startLesson), button('Dismiss and don’t show again', 'tdismiss', dismissBasics));
+    return;
+  }
+  const i = T.page, tried = T.tried;
+  const [title, detail, action, result] = [
+    ['Tracks play together', 'Stellate is a music studio. Read a song from left to right. Each row is a track for one sound. Here, drums and bass play together.', 'Hide the bass', 'Only the drums are left. You can change one track without changing the others.'],
+    ['Bars count time', 'A beat is the pulse you tap along to. A bar is a group of beats. Count four beats in each bar of this example.', 'Count in three', 'In 3/4, count 1, 2, 3 and start again. There are still two bars here.'],
+    ['Patterns repeat', 'A pattern is a short set of notes or drum hits on one track. Here the same one-bar drum pattern, A, repeats in bar 2.', 'Change pattern A', 'Both bars changed because they share a pattern. In Notes, choose Make this one different to edit just one.'],
+    ['Sections shape the song', 'A section is a stretch of the song that includes all tracks. Here the verse lasts two bars. Add a chorus after it.', 'Add a chorus', 'The chorus uses the same drum pattern and brings in bass. Read across for what changes, down for what plays together.']
+  ][i];
+  const row = (name, cells, kind) => H('div', { class: 'tour-row ' + kind }, H('b', null, name), cells.map(x => H('span', x === '–' ? { class: 'silent', 'aria-label': 'Silent' } : null, x)));
+  const chart = H('div', { class: 'tour-chart' });
+  if (i === 1) {
+    chart.append(row('Bar', ['1', '2'], 'labels'), row('Beat', Array(2).fill(tried ? '1  2  3' : '1  2  3  4'), 'drums'));
+  } else if (i === 3) {
+    chart.append(row('Section', tried ? ['Verse', 'Chorus'] : ['Verse'], 'labels'),
+      row('Bar', tried ? [1, 2, 3, 4] : [1, 2], 'labels'),
+      row('Drums', tried ? ['A', 'A', 'A', 'A'] : ['A', 'A'], 'drums'),
+      row('Bass', tried ? ['–', '–', 'B', 'B'] : ['–', '–'], 'bass'));
+  } else {
+    chart.append(row('Bar', [1, 2], 'labels'), row('Drums', Array(2).fill(i === 2 && tried ? 'A edited' : 'A'), 'drums'));
+    if (!i && !tried) chart.append(row('Bass', ['B', 'B'], 'bass'));
+  }
+  C.body.replaceChildren(H('h3', null, title), H('p', null, tried ? result : detail), chart,
+    button(tried ? 'Reset example' : action, 'ttry', () => { T.tried = !tried; draw(); }));
+  C.foot.replaceChildren(button('Back', 'tprev', () => { if (i) basicsPage(i - 1); else { T.phase = 'offer'; draw(); } }),
+    H('span', { class: 'sp' }), button(i === 3 ? 'Start tutorial' : 'Next', 'tforward', i === 3 ? startLesson : () => basicsPage(i + 1), { go: true }));
+}
+
+const study = {
+  drop: ['A break thins the texture. Listen for what disappears first, then notice what the return adds.', 'Beat lab', 'make-beats/make-beats'],
+  bigger: ['Compare the same passage at the same speaker volume. A wider contrast can feel louder even when the peak stays the same.', 'Song structure', 'song-structure/song-structure'],
+  minuet: ['A dance bar has a strong first beat and two lighter ones. Tap that pattern while listening to the long string note.', 'Meter', 'https://www.musictheory.net/lessons/12'],
+  acid: ['The filter changes brightness. A slide joins two pitches. An accent makes one stand out. Change just one control per listen.', 'Learning Synths', 'https://learningsynths.ableton.com/'],
+  rock: ['The kick and bass can agree on the pulse while the snare answers. Listen to what happens between those anchors.', 'Bass and rhythm', 'make-basslines/make-basslines'],
+  return: ['A motif is a short, recognisable idea. Change only the ending so the listener can spot both the return and the surprise.', 'Melody lab', 'make-melodies/make-melodies'],
+  mirror: ['A cut on a strong beat reinforces the pulse. A cut just before it can make the next beat feel inevitable.', 'Video transitions', 'https://www.adobe.com/creativecloud/video/post-production/transitions.html']
+};
 function draw() {
-  if (!T) return; if (!C) build(); const { t, p, phase } = T, name = t ? t.title : 'Tutorial', shut = C.el.classList.contains('shut'), focused = doc.activeElement && C.el.contains(doc.activeElement) ? doc.activeElement.dataset.k : ''; T.said = '';
-  C.head.replaceChildren(H('b', null, name), H('span', null, phase === 'step' ? p.at + 1 + ' of ' + t.steps.length : ''), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tfold', 'aria-expanded': String(!shut), 'aria-label': shut ? 'Open the card' : 'Fold the card', onclick: () => { C.el.classList.toggle('shut'); draw(); } }, root.S88Plain.icon(shut ? 'down' : 'up', 16)), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tclose', 'aria-label': 'Close the tutorial', title: 'It opens again where you left it', onclick: close }, root.S88Plain.icon('close', 16)));
-  if (phase === 'bad') { C.body.replaceChildren(H('h3', null, 'It did not open'), H('p', { class: 'bad' }, T.err)); C.foot.replaceChildren(); }
+  if (!T) return; if (!C) build(); const { t, p, phase } = T, name = phase === 'basics' ? 'Stellate basics' : t ? t.title : 'Tutorial', shut = C.el.classList.contains('shut'), focused = doc.activeElement && C.el.contains(doc.activeElement) ? doc.activeElement.dataset.k : ''; T.said = '';
+  C.head.replaceChildren(H('b', null, name), H('span', null, phase === 'basics' ? T.page + 1 + ' of 4' : phase === 'step' ? p.at + 1 + ' of ' + t.steps.length : ''), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tfold', 'aria-expanded': String(!shut), 'aria-label': shut ? 'Open the card' : 'Fold the card', onclick: () => { C.el.classList.toggle('shut'); draw(); } }, root.S88Plain.icon(shut ? 'down' : 'up', 16)), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tclose', 'aria-label': 'Close the tutorial', title: 'It opens again where you left it', onclick: close }, root.S88Plain.icon('close', 16)));
+  C.el.classList.toggle('tour-offer', phase === 'offer');
+  if (phase === 'offer' || phase === 'basics') basics();
+  else if (phase === 'bad') { C.body.replaceChildren(H('h3', null, 'It did not open'), H('p', { class: 'bad' }, T.err)); C.foot.replaceChildren(); }
+  else if (phase === 'ask' && T.id === 'bigger') {
+    C.body.replaceChildren(H('h3', null, 'Start with A big drop'), H('p', null, 'Part 2 builds on the kick, snare roll and bass line from part 1. Finish that lesson or open its saved disk from the song menu.'));
+    C.foot.replaceChildren(button('Go to part 1', 'tfirst', () => open('drop', g), { go: true }));
+  }
   else if (phase === 'ask') { C.body.replaceChildren(H('p', null, t.about), H('p', null, p ? 'Its song is not open now.' : 'It starts a new song. Undo brings this one back.')); C.foot.replaceChildren(H('span', { class: 'sp' }), button('Start in a new song', 'tstart', begin, { go: true })); }
-  else if (phase === 'end') { const r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, 'That is the end'), H('p', null, t.finish)].filter(Boolean)); C.foot.replaceChildren(button('Again', 'tagain', () => { T.p = null; if (t.song === 'yours' || !hasNotes()) begin(); else { T.phase = 'ask'; draw(); } }), H('span', { class: 'sp' }), button('Close', 'tdone', close, { go: true })); }
-  else { const st = step(), r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, st.goal), H('p', null, st.ask), st.do && H('p', null, button(st.do.say, 'tdo', () => { const [w, a, b] = st.at.split(' '); if (w === 'notes') { g.U.k = a - 1; g.U.t = b - 1; } g.act(st.do.run, st.do.args || {}); g.paint(); })), H('div', { class: 'tfar' })].filter(Boolean)); C.body.scrollTop = 0;
+  else if (phase === 'end') { const r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, 'That is the end'), H('p', null, t.finish)].filter(Boolean)); if (T.id === 'drop') C.body.append(button('Part 2 · Make the drop much bigger', 'tbigger', () => open('bigger', g), { go: true }));
+    C.foot.replaceChildren(button('Save as a disk', 'tsave', () => root.S88DawFiles.save(g)), button('Again', 'tagain', () => { T.p = null; offerBasics(); }), H('span', { class: 'sp' }), button('Close', 'tdone', close, { go: true })); }
+  else { const st = step(), r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, st.goal), H('p', null, st.ask), st.do && H('p', null, button(st.do.say, 'tdo', () => { const [w, a, b] = st.at.split(' ');
+    if (w === 'notes') {
+      if (!song().sections[a - 1] || !song().tracks[b - 1]) return;
+      // Target the pattern even if the learner never opened Notes.
+      g.U.k = a - 1; g.U.t = b - 1;
+      g.N.run(st.do.run, st.do.args || {});
+      where();
+    } else g.act(st.do.run, st.do.args || {});
+    g.paint(); })), H('div', { class: 'tfar' })].filter(Boolean)); C.body.scrollTop = 0;
     C.foot.replaceChildren(button('Back', 'tback', () => at(p.at - 1), { off: !p.at }), button('Show me', 'tshow', where), H('span', { class: 'sp' }), button('Skip', 'tnext', () => { if (p.at + 1 < t.steps.length) at(p.at + 1); else end(-1); })); meter(); }
+  if (study[T.id] && (phase === 'step' || phase === 'end')) {
+    const [tip,label,path] = study[T.id];
+    C.body.append(H('details',null,H('summary',null,'Listening tip and further reading'), H('p',null,tip),
+      H('a',{href:path.startsWith('https:') ? path : 'https://learningmusic.ableton.com/'+path+'.html',target:'_blank',rel:'noopener noreferrer'},label+' ↗')));
+  }
   if (focused) { const e = C.el.querySelector(key(focused)); if (e) e.focus({ preventScroll: true }); } mark();
 }
 /** the ring round the thing the step talks about */
@@ -153,7 +279,10 @@ function close() { keep(); clearInterval(timer); timer = 0; T = null; if (C) { C
 async function open(id, page, source) {
   close(); g = page; H = root.S88Plain.h; await root.S88Rooms.need('tutorials/card.css'); const me = T = { id, t: null, p: null, phase: 'wait', learned: -1, okAt: 0, fresh: true };
   try { if (!source) { const r = await fetch('tutorials/' + encodeURIComponent(id) + '.spl'); if (!r.ok) throw new Error('There is no tutorial called ' + id + '.'); source = await r.text(); } const t = await read(source); if (T !== me) return; T.t = t; } catch (e) { if (T !== me) return; T.phase = 'bad'; T.err = String(e && e.message || e); draw(); return; }
-  const old = store()[id]; if (old && old.at < T.t.steps.length && old.seen) T.p = old; if (T.p && here()) { T.phase = T.p.end ? 'end' : 'step'; draw(); } else if (T.t.song === 'yours' || !hasNotes()) begin(); else { T.phase = 'ask'; draw(); } timer = setInterval(tick, TICK);
+  const old = store()[id]; if (old && (old.count ? old.count === T.t.steps.length : !['drop', 'minuet'].includes(id)) && old.at < T.t.steps.length && old.seen) T.p = old;
+  if (T.p && here()) startLesson();
+  else offerBasics();
+  timer = setInterval(tick, TICK);
 }
 root.S88TutorialCard = { open, close, read, problems, get now() { return T && { id: T.id, phase: T.phase, at: T.p ? T.p.at : 0, done: T.p ? T.p.done.slice() : [], steps: T.t ? T.t.steps.length : 0 }; } };
 })(window);

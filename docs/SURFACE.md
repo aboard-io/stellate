@@ -4,11 +4,15 @@
 `go.song` and `go.map`), and neither shows any of the other.
 
 - **The song's own page** (`#t3.filter`) has the song and the path its sound takes. An editor is under it, the library beside it,
-  and a room or a studio takes the window. It is what opens.
+  and a room or a studio takes the window.
 - **The map** (`#map`, `#map/t3.filter`) has everything there is, and nothing over it: no panel, no dialog, no room. A thing's
   controls are in it or under it. You learn where things are, and zoom.
 
 Both play and change the same song as the DAW page (`docs/DAW.md`), with the same engine and the same undo.
+
+## First visit
+
+The bare web address opens Learn and Compose over an empty song. The button for a default song opens River. A direct link takes priority. The song menu reopens the choices. The next visit restores the address, selected track and part, editor and active tutorial for the saved song. The page saves this information in the current browser at the current site.
 
 ## The plane
 

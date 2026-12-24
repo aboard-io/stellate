@@ -123,7 +123,7 @@ export async function pages() {
     body.push('```text', 'use "' + n + '"', '```', ''); if (L.uses.length) body.push('It brings in ' + L.uses.map(u => (F.libraries[u] && !F.libraries[u].screen ? '[`' + u + '`](lib-' + u + '.md)' : '`' + u + '`')).join(', ') + ', and their functions work too.', '');
     if (W.intro) body.push(W.intro, '');
     const wordy = fs.filter(([f]) => !((W.functions || {})[f] || {}).row), table = fs.filter(([f]) => ((W.functions || {})[f] || {}).row);
-    body.push(...rows('Functions of ' + n, ['Function', 'What it does'], wordy.map(([f]) => ['[`' + f + '`](#' + slug(f) + ')', firstSentence(((W.functions || {})[f] || {}).about) || firstSentence(plain(L.funcs[f].comment))])));
+    if (fs.length) body.push(...rows('Functions of ' + n, ['Function', 'What it does'], wordy.map(([f]) => ['[`' + f + '`](#' + slug(f) + ')', firstSentence(((W.functions || {})[f] || {}).about) || firstSentence(plain(L.funcs[f].comment))])));
     for (const [f, d] of wordy) body.push(...await entry(f, (W.functions || {})[f] || {}, d, 'library function', n + ' ' + f, n));
     if (table.length) { body.push('## ' + (W.tableTitle || 'The rest of ' + n), '', W.tableIntro || '', '', ...rows(W.tableTitle || 'The rest of ' + n, ['Function', 'What it does'], table.map(([f, d]) => ['`' + f + '(' + d.params.join(', ') + ')`', stop(((W.functions || {})[f] || {}).about)])), ...(await example(W.tableExample, n + ' table'))); }
     page('lib-' + n, 'The ' + n + ' library', need('page', 'lib-' + n, W.about, L.comment.split('\n')[0]), body.concat(relatedPages(W, chapters)));

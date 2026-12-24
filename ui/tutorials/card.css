@@ -7,3 +7,18 @@
 .tring { position: fixed; z-index: 39; pointer-events: none; border: 3px solid #e2401b; border-radius: 12px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), inset 0 0 0 2px rgba(255, 255, 255, .7) } .tring[hidden] { display: none }
 @media (prefers-reduced-motion: no-preference) { .tring { animation: tring 1.4s ease-in-out infinite alternate } @keyframes tring { to { opacity: .45 } } }
 @media (max-width: 699px) { .tcard { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px } .tcard .tbody { max-height: 26vh; padding: 10px 14px } .tcard footer { padding: 0 14px 10px } }
+.tcard.tour-offer footer { flex-direction: column; gap: 4px }
+.tcard.tour-offer .tbody .pl-b { width: 100% }
+.tcard.tour-offer [data-k=tdismiss] { font-size: 13px; box-shadow: none; color: #49535a; background: transparent; white-space: normal }
+.tcard .tour-chart { margin: 12px 0; font-size: 13px }
+.tcard .tour-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px }
+.tcard .tour-row b { width: 55px }
+.tcard .tour-row span { flex: 1; text-align: center; border-radius: 5px; padding: 6px 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: pre }
+.tcard .tour-row.labels span { background: #e9eded; padding: 3px 0 }
+.tcard .tour-row.drums span { background: #ffcf78 }
+.tcard .tour-row.bass span { background: #ffac8a }
+.tcard .tour-row.bass .silent { background: #f5f6f6; color: #667075 }
+@media (max-width: 699px) { .tcard:has(.tour-chart) .tbody, .tcard.tour-offer .tbody { max-height: 48vh } }
+.tcard details { font-size:14px; margin-top:8px }
+.tcard summary { color:#235478; cursor:pointer; font-weight:600 }
+.tcard details p {margin-top:8px}

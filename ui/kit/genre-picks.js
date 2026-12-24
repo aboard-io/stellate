@@ -48,7 +48,7 @@ function items() {
   const own = g => !B.isFactoryGenre(g.name);
   list = all.map(g => ({
     id: g.name, label: g.name,
-    group: own(g) ? 'Yours' : shelfOf.get(String(g.tradition || '')) || Cap(words(g.tradition || g.family || 'Other')),
+    group: own(g) ? 'Yours' : g.name === 'MINUET' ? 'Classical and early' : shelfOf.get(String(g.tradition || '')) || Cap(words(g.tradition || g.family || 'Other')),
     sub: Math.round(g.bpm || 120) + ' BPM' + (when(g.year) ? ', ' + when(g.year) : ''),
     line: [g.place, when(g.year)].filter(Boolean).join(', '),
     words: [g.tradition, g.family, g.place, g.tag, g.practice, ...(Array.isArray(g.tags) ? g.tags : [])].filter(Boolean),

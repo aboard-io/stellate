@@ -153,7 +153,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const paint = () => { const top = el.scrollTop, list = el.querySelector('.w-list'), y = list ? list.scrollTop : 0, x = (el.querySelector('.w-scroll') || {}).scrollLeft || 0;
     el.replaceChildren(h('div', { class: 'rbar' }, h('h2', null, 'Write a song'), choice('Begin from', [['genre', 'From a genre'], ['idea', 'From an idea']], st.tab, v => { hush(); st.tab = v; paint(); })), st.tab === 'idea' ? ideaEl() : h('div', { class: 'w-body' + (more && draft() ? ' wide' : '') }, chooser(), middle(), more && draft() && moreEl(), actions()));
     el.scrollTop = top; const l2 = el.querySelector('.w-list'); if (l2) { l2.scrollTop = y; if (!list) { const o = l2.querySelector('.on'); if (o) l2.scrollTop = o.offsetTop - 120; } } const w = el.querySelector('.w-scroll'); if (w) w.scrollLeft = x; };
-  const asked = /[?&]genre=([^&]+)/.exec(id || ''), want = asked ? asked[1].toUpperCase() : draft() ? '' : ((S().band || {}).genre || 'HOUSE'); if (asked) st.tab = 'genre'; if (want) { if (C.exec('design.genre.open', { name: want }) === false && !draft()) C.exec('design.genre.open', { name: 'HOUSE' }); } soon();
+  const asked = /[?&]genre=([^&]+)/.exec(id || ''), want = asked ? asked[1].toUpperCase() : draft() ? '' : ((S().band || {}).genre || 'HOUSE'); if (asked) st.tab = 'genre'; else if (/[?&]idea=1/.test(id)) st.tab = 'idea'; if (want) { if (C.exec('design.genre.open', { name: want }) === false && !draft()) C.exec('design.genre.open', { name: 'HOUSE' }); } soon();
   return { paint, close: () => { gone = true; clearTimeout(timer); hush(); A.designGenreSync(); } };
 };
 })();

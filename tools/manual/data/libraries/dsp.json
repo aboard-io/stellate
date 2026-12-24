@@ -1,0 +1,4 @@
+{
+ "about": "The `dsp` library has small parts for an effect: a filter, a soft limit, a filter for DC and a stereo width. Each works on one sample at a time.",
+ "intro": "Give the library a name with `use \"dsp\" as dsp`, then send a sound through its parts with `|`.\n\n- `dsp.onepole(x, coeff)` is a gentle low-pass filter. A smaller `coeff` is darker. It is 0.25 if you leave it out.\n- `dsp.softsat(x, drive)` rounds off the peaks. More `drive` is louder and rougher.\n- `dsp.dcblock(x, coeff)` takes out a constant offset, which can click and uses up headroom.\n- `dsp.stereoWidth(x, other, width)` returns one side made wider or narrower. `other` is the other side, and a `width` of 0 is mono.\n\n```text\nuse \"dsp\" as dsp\neffect \"DARKER\"\n  left = left | dsp.onepole(0.2) | dsp.softsat(1.5)\n  right = right | dsp.onepole(0.2) | dsp.softsat(1.5)\nend\n```"
+}

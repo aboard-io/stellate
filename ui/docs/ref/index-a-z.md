@@ -1170,6 +1170,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The drawer](ref-controls.md#the-drawer), Controls
 - [The driver](../chips.md#the-driver), Chip sounds and the music driver
 - [The Drone Lab in a script](../studios.md#the-drone-lab-in-a-script), Studios and rooms
+- [The dsp library](lib-dsp.md)
 - [The east library](lib-east.md)
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)

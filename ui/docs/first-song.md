@@ -6,12 +6,11 @@ A song in STELLATE is a set of patterns, one or more for each track, and a list 
 
 ## Starting with an empty song
 
-STELLATE opens with a finished song, River. An empty song has four tracks: Drums, Bass, Keys and Lead.
+An empty song has four tracks called Drums, Bass, Keys and Lead.
 
 To start with an empty song:
 
-1. Choose **New song** in the menu of the song, which the name at the left of the bar opens.
-   The tracks of the empty song take the place of River.
+1. Choose **Start from scratch** under **Compose**. If you are already in the editor, click the song name and choose **New song**.
 2. Click **Map** in the bar.
    The map appears, with the song at the right.
 3. Click **Song** in the bar.
