@@ -9,6 +9,11 @@
 /** @typedef {import('./index').Hit} Hit */
 /** @typedef {import('./index').LiveEvent} LiveEvent */
 /** @typedef {import('./index').Source} Source */
+/** @typedef {import('./index').MoreSource} MoreSource */
+/** @typedef {import('./index').Doing} Doing */
+/** @typedef {import('./index').Person} Person */
+/** @typedef {import('./index').Presence} Presence */
+/** @typedef {import('./index').Note} Note */
 
 const PAGE_LINES = 2000;
 /** the files that have a picture of themselves (tools/atlas/media.mjs) */
@@ -68,9 +73,9 @@ function abortErr() {
 
 /**
  * Create a Source over a live atlas server or static export directory.
- * @param {string | { base?: string, mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, fetch?: typeof fetch, EventSource?: any }} urlOrOpts
- * @param {{ mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, fetch?: typeof fetch, EventSource?: any }} [more]
- * @returns {Source}
+ * @param {string | { base?: string, mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, token?: string, fetch?: typeof fetch, EventSource?: any }} urlOrOpts
+ * @param {{ mode?: 'auto' | 'server' | 'static', root?: string, tries?: number, retryDelay?: number, token?: string, fetch?: typeof fetch, EventSource?: any }} [more]
+ * @returns {Source & MoreSource & Record<string, any>}
  */
 function create(urlOrOpts, more) {
   const opts = typeof urlOrOpts === 'string' ? Object.assign({ base: urlOrOpts }, more || {}) : (urlOrOpts || {});
@@ -78,6 +83,7 @@ function create(urlOrOpts, more) {
   const rootId = opts.root || 'system';
   const tries = Math.max(1, opts.tries == null ? 3 : opts.tries);
   const retryDelay = opts.retryDelay == null ? 150 : opts.retryDelay;
+  const authToken = typeof opts.token === 'string' ? opts.token : '';
   const doFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch : null);
   const ES = opts.EventSource !== undefined ? opts.EventSource : (typeof EventSource !== 'undefined' ? EventSource : null);
   if (!doFetch) throw new Error('source-http requires fetch');
@@ -388,7 +394,363 @@ function create(urlOrOpts, more) {
     };
   }
 
-  const source = { root: rootId, chunk, content, search, path: pathOf, watch, picture };
+  // --- live collaboration: people, notes, news, presence, doing, proposals, reviews ---
+
+  /** @param {Record<string, string>} [extra] */
+  function authHeaders(extra) {
+    const h = /** @type {Record<string, string>} */ (Object.assign({}, extra || {}));
+    if (authToken) h.Authorization = 'Bearer ' + authToken;
+    return h;
+  }
+
+  /** @param {string} url @param {string} method @param {any} [payload] @param {AbortSignal} [signal] */
+  async function sendJson(url, method, payload, signal) {
+    /** @type {RequestInit} */
+    const init = {
+      method,
+      headers: authHeaders(payload !== undefined ? { 'Content-Type': 'application/json' } : undefined),
+    };
+    if (payload !== undefined) init.body = JSON.stringify(payload);
+    if (signal) init.signal = signal;
+    const res = await doFetch(url, init);
+    if (res.ok) return await res.json();
+    const err = /** @type {any} */ (new Error(`HTTP ${res.status} for ${url}`));
+    err.status = res.status;
+    try { err.body = await res.json(); } catch { /* ignore */ }
+    throw err;
+  }
+
+  /** @param {string} url @param {AbortSignal} [signal] */
+  async function getLiveJson(url, signal) {
+    if (!authToken) return getJson(url, signal);
+    const init = /** @type {RequestInit} */ ({ headers: authHeaders() });
+    if (signal) init.signal = signal;
+    const res = await doFetch(url, init);
+    if (res.ok) return await res.json();
+    const err = /** @type {any} */ (new Error(`HTTP ${res.status} for ${url}`));
+    err.status = res.status;
+    throw err;
+  }
+
+  /** @param {AbortSignal} [signal] @returns {Promise<Person[]>} */
+  async function people(signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    return getLiveJson(base + '/people', signal);
+  }
+
+  /** @param {string} [id] @param {AbortSignal} [signal] @returns {Promise<Note[]>} */
+  async function notes(id, signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    const url = id ? `${base}/notes?on=${encodeURIComponent(id)}` : `${base}/notes`;
+    return getLiveJson(url, signal);
+  }
+
+  /** @param {number} [since] @param {AbortSignal} [signal] @returns {Promise<Doing[]>} */
+  async function news(since, signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    const url = since != null && Number.isFinite(since) ? `${base}/news?since=${Math.floor(since)}` : `${base}/news`;
+    return getLiveJson(url, signal);
+  }
+
+  /**
+   * Phone-first catch-up after sleeping/disconnecting: returns at most 50 missed items after `afterSeq`
+   * plus the count of remaining skipped items (`more`) and the latest `seq`.
+   * @param {number} afterSeq @param {number} [limit] @param {AbortSignal} [signal]
+   * @returns {Promise<{ seq: number, items: Array<{ seq: number, type: string, data: any, at: number }>, more: number, total: number }>}
+   */
+  async function missed(afterSeq, limit = 50, signal) {
+    if ((await resolveMode(signal)) === 'static') return { seq: 0, items: [], more: 0, total: 0 };
+    const a = Math.max(0, Math.floor(Number(afterSeq) || 0));
+    const cap = Math.max(1, Math.min(50, Math.floor(Number(limit) || 50)));
+    return getLiveJson(`${base}/missed?after=${a}&limit=${cap}`, signal);
+  }
+
+  /** @param {Partial<Doing> & { file?: string, command?: string }} doing @param {AbortSignal} [signal] */
+  function sendDoing(doing, signal) {
+    return sendJson(base + '/doing', 'POST', doing, signal);
+  }
+
+  /** @param {Partial<Presence> & { leave?: boolean, conn?: string }} p @param {AbortSignal} [signal] */
+  function sendPresence(p, signal) {
+    return sendJson(base + '/presence', 'POST', p, signal);
+  }
+
+  /** @param {Record<string, any>} note @param {AbortSignal} [signal] */
+  function sendNote(note, signal) {
+    return sendJson(base + '/notes', 'POST', note, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function resolveNote(id, signal) {
+    return sendJson(`${base}/notes/${encodeURIComponent(id)}/resolve`, 'POST', {}, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function reopenNote(id, signal) {
+    return sendJson(`${base}/notes/${encodeURIComponent(id)}/reopen`, 'POST', {}, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function deleteNote(id, signal) {
+    return sendJson(`${base}/notes/${encodeURIComponent(id)}`, 'DELETE', undefined, signal);
+  }
+
+  /** @param {string} id @param {string} text @param {AbortSignal} [signal] */
+  function propose(id, text, signal) {
+    return sendJson(base + '/proposals', 'POST', { id, text }, signal);
+  }
+
+  /** @param {string} changeId @param {'accept' | 'reject' | 'comment'} verdict @param {string} [text] @param {AbortSignal} [signal] */
+  function review(changeId, verdict, text, signal) {
+    return sendJson(base + '/reviews', 'POST', { change_id: changeId, verdict, text }, signal);
+  }
+
+  /** @param {Record<string, any>} payload @param {AbortSignal} [signal] */
+  function sendPerson(payload, signal) {
+    return sendJson(base + '/people', 'POST', payload, signal);
+  }
+
+  /** @param {AbortSignal} [signal] */
+  async function rooms(signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    return getLiveJson(base + '/rooms', signal);
+  }
+
+  /** @param {string} placeId @param {string} [name] @param {AbortSignal} [signal] */
+  function ensureRoom(placeId, name, signal) {
+    return sendJson(base + '/rooms', 'POST', { place_id: placeId, name }, signal);
+  }
+
+  /**
+   * List or search chat messages (room, thread, place, or full-text query `q`).
+   * @param {{ room?: string, thread?: string, place?: string, q?: string, limit?: number }} [filter]
+   * @param {AbortSignal} [signal]
+   */
+  async function messages(filter, signal) {
+    if ((await resolveMode(signal)) === 'static') return [];
+    const f = filter || {};
+    const qs = [];
+    if (f.room) qs.push('room=' + encodeURIComponent(f.room));
+    if (f.thread) qs.push('thread=' + encodeURIComponent(f.thread));
+    if (f.place) qs.push('place=' + encodeURIComponent(f.place));
+    if (f.q) qs.push('q=' + encodeURIComponent(f.q));
+    if (f.limit) qs.push('limit=' + Math.floor(f.limit));
+    const url = qs.length ? `${base}/messages?${qs.join('&')}` : `${base}/messages`;
+    return getLiveJson(url, signal);
+  }
+
+  /** @param {Record<string, any>} msg @param {AbortSignal} [signal] */
+  function sendMessage(msg, signal) {
+    return sendJson(base + '/messages', 'POST', msg, signal);
+  }
+
+  /** @param {string} id @param {string} text @param {AbortSignal} [signal] */
+  function editMessage(id, text, signal) {
+    return sendJson(`${base}/messages/${encodeURIComponent(id)}`, 'PATCH', { text }, signal);
+  }
+
+  /** @param {string} id @param {AbortSignal} [signal] */
+  function deleteMessage(id, signal) {
+    return sendJson(`${base}/messages/${encodeURIComponent(id)}`, 'DELETE', undefined, signal);
+  }
+
+  /** @param {AbortSignal} [signal] */
+  async function unread(signal) {
+    if ((await resolveMode(signal)) === 'static') return { last_seen_seq: 0, seq: 0, unread: 0 };
+    return getLiveJson(base + '/unread', signal);
+  }
+
+  /** @param {number} [seq] @param {AbortSignal} [signal] */
+  function markSeen(seq, signal) {
+    return sendJson(base + '/unread', 'POST', seq != null ? { seq } : {}, signal);
+  }
+
+  /**
+   * Connect to `/atlas/ws` when WebSocket is available, falling back cleanly to SSE + POST
+   * when WebSocket is unavailable or refused. Returns `{ send, close }`.
+   * @param {Record<string, (data: any) => void>} handlers
+   * @param {{ after?: number, retryMs?: number, WebSocket?: any }} [connOpts]
+   */
+  function connectLive(handlers, connOpts) {
+    const cOpts = connOpts || {};
+    const h = handlers || {};
+    const WS = cOpts.WebSocket !== undefined
+      ? cOpts.WebSocket
+      : (typeof WebSocket !== 'undefined' ? WebSocket : null);
+    let lastSeq = Number.isFinite(cOpts.after) ? Math.max(0, Math.floor(/** @type {number} */ (cOpts.after))) : 0;
+    let stopped = false;
+    let fellBack = false;
+    /** @type {any} */ let sock = null;
+    /** @type {(() => void) | null} */ let stopSse = null;
+
+    const fallback = () => {
+      if (stopped || fellBack) return;
+      fellBack = true;
+      stopSse = watchLive(h, { after: lastSeq, retryMs: cOpts.retryMs });
+    };
+
+    const wsUrl = () => {
+      const httpBase = base.replace(/^http/i, 'ws');
+      const qs = [];
+      if (lastSeq > 0) qs.push('after=' + lastSeq);
+      if (authToken) qs.push('token=' + encodeURIComponent(authToken));
+      return qs.length ? `${httpBase}/ws?${qs.join('&')}` : `${httpBase}/ws`;
+    };
+
+    if (WS && mode !== 'static' && /^https?:\/\//i.test(base)) {
+      let opened = false;
+      try {
+        sock = new WS(wsUrl());
+        sock.addEventListener('open', () => { opened = true; });
+        sock.addEventListener('message', (/** @type {any} */ e) => {
+          if (stopped) return;
+          try {
+            const msg = JSON.parse(String(e.data || ''));
+            if (Number.isFinite(msg.seq) && msg.seq > lastSeq) lastSeq = msg.seq;
+            const fn = h[msg.type];
+            if (typeof fn === 'function') fn(msg.data !== undefined ? msg.data : msg);
+          } catch { /* ignore malformed frame */ }
+        });
+        sock.addEventListener('error', () => { if (!opened) fallback(); });
+        sock.addEventListener('close', () => { if (!opened && !stopped) fallback(); });
+      } catch {
+        fallback();
+      }
+    } else {
+      fallback();
+    }
+
+    return {
+      send(/** @type {Record<string, any>} */ obj) {
+        if (sock && sock.readyState === 1) {
+          sock.send(JSON.stringify(obj));
+          return Promise.resolve({ ok: true, via: 'ws' });
+        }
+        if (obj.type === 'presence') return sendPresence(obj);
+        if (obj.type === 'typing') return sendJson(base + '/typing', 'POST', obj);
+        if (obj.type === 'chat') return sendMessage(obj);
+        if (obj.type === 'note') return sendNote(obj);
+        if (obj.type === 'edit') return editMessage(obj.id, obj.text);
+        if (obj.type === 'delete') return deleteMessage(obj.id);
+        if (obj.type === 'doing') return sendDoing(obj);
+        if (obj.type === 'seen') return markSeen(obj.seq);
+        return Promise.resolve({ ok: false });
+      },
+      close() {
+        stopped = true;
+        if (sock) { try { sock.close(1000); } catch { /* ignore */ } sock = null; }
+        if (stopSse) { stopSse(); stopSse = null; }
+      },
+    };
+  }
+
+  /**
+   * Subscribe to the unified /atlas/live SSE stream (hello, missed, doing, presence, note, people, proposal, review, changed, live).
+   * Tracks the last sequence number so a phone waking from sleep reconnects with ?after=<seq> / Last-Event-ID
+   * and receives at most 50 missed items plus the remaining count.
+   * @param {Record<string, (data: any) => void>} handlers
+   * @param {{ after?: number, retryMs?: number }} [watchOpts]
+   */
+  function watchLive(handlers, watchOpts) {
+    if (mode === 'static') return () => {};
+    const h = handlers || {};
+    const retryMs = watchOpts && watchOpts.retryMs != null ? watchOpts.retryMs : 500;
+    let lastSeq = watchOpts && Number.isFinite(watchOpts.after) ? Math.max(0, Math.floor(/** @type {number} */ (watchOpts.after))) : 0;
+    let stopped = false;
+    /** @type {any} */ let es = null;
+    /** @type {AbortController | null} */ let ac = null;
+    /** @type {any} */ let retryTimer = null;
+    const events = ['hello', 'missed', 'doing', 'presence', 'note', 'people', 'proposal', 'review', 'changed', 'live'];
+
+    const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData, /** @type {string} */ evId) => {
+      if (stopped || !rawData) return;
+      if (evId) {
+        const n = parseInt(evId, 10);
+        if (Number.isFinite(n) && n > lastSeq) lastSeq = n;
+      }
+      try {
+        const data = JSON.parse(rawData);
+        if ((evType === 'hello' || evType === 'missed') && data && Number.isFinite(data.seq) && data.seq > lastSeq) {
+          lastSeq = data.seq;
+        }
+        const fn = h[evType];
+        if (typeof fn === 'function') fn(evType === 'changed' && Array.isArray(data.ids) ? data.ids : data);
+      } catch { /* ignore malformed event */ }
+    };
+
+    const liveUrl = () => {
+      const qs = [];
+      if (lastSeq > 0) qs.push('after=' + lastSeq);
+      if (authToken && ES) qs.push('token=' + encodeURIComponent(authToken));
+      return qs.length ? `${base}/live?${qs.join('&')}` : `${base}/live`;
+    };
+
+    const startFetchStream = () => {
+      if (stopped) return;
+      ac = new AbortController();
+      const hdrs = authHeaders({ Accept: 'text/event-stream' });
+      if (lastSeq > 0) hdrs['Last-Event-ID'] = String(lastSeq);
+      doFetch(liveUrl(), {
+        signal: ac.signal,
+        headers: hdrs,
+      }).then(async res => {
+        if (stopped || !res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        while (!stopped) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let sep;
+          while ((sep = buf.indexOf('\n\n')) >= 0) {
+            const block = buf.slice(0, sep);
+            buf = buf.slice(sep + 2);
+            let evType = 'message', evId = '', dataLines = [];
+            for (const line of block.split('\n')) {
+              if (line.startsWith('event:')) evType = line.slice(6).trim();
+              else if (line.startsWith('id:')) evId = line.slice(3).trim();
+              else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+            }
+            if (dataLines.length) dispatch(evType, dataLines.join('\n'), evId);
+          }
+        }
+      }).catch(() => {}).finally(() => {
+        if (!stopped) retryTimer = setTimeout(startFetchStream, retryMs);
+      });
+    };
+
+    const connect = () => {
+      if (stopped) return;
+      if (ES) {
+        es = new ES(liveUrl());
+        for (const ev of events) {
+          es.addEventListener(ev, (/** @type {any} */ e) => dispatch(ev, e.data, e.lastEventId || ''));
+        }
+      } else {
+        startFetchStream();
+      }
+    };
+
+    if (mode === 'server') connect();
+    else resolveMode(undefined).then(m => { if (!stopped && m === 'server') connect(); }).catch(() => {});
+
+    return () => {
+      stopped = true;
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      if (es) { try { es.close(); } catch { /* ignore */ } es = null; }
+      if (ac) { try { ac.abort(); } catch { /* ignore */ } ac = null; }
+    };
+  }
+  // --- end live collaboration ---
+
+  const source = {
+    root: rootId, chunk, content, search, path: pathOf, watch, picture,
+    people, notes, news, missed, rooms, ensureRoom, messages, sendMessage,
+    editMessage, deleteMessage, unread, markSeen, sendDoing, sendPresence,
+    sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson,
+    watchLive, connectLive,
+  };
   /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
   const turned = (/** @type {{ turn: string, tall: boolean }} */ how) => {
     const top = rootId + (how.turn ? '~' + how.turn : '') + (how.tall ? '~tall' : '');
