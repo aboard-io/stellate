@@ -5,6 +5,7 @@
 // Run: perl -e 'alarm 100; exec @ARGV' node tests/atlas-net.test.mjs [part of a name]
 // MIT
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -674,6 +675,24 @@ const tests = {
       assert.equal(srv.live.notes('f:src/a.js').length, 1);
     } finally {
       await srv.close();
+    }
+  },
+
+  async 'servers that start at the same moment on one new store all start'() {
+    const store = new URL('../tools/atlas/store.mjs', import.meta.url).href;
+    for (let round = 0; round < 4; ++round) {
+      const dataDir = path.join(dir, '.atlas-race-' + round);
+      const at = Date.now() + 400;
+      const code = `import { openStore } from ${JSON.stringify(store)};
+        while (Date.now() < ${at}) {}
+        openStore({ dataDir: ${JSON.stringify(dataDir)}, persist: true }).close();`;
+      const said = await Promise.all([1, 2, 3, 4].map(() => new Promise(done => {
+        const p = spawn(process.execPath, ['--input-type=module', '-e', code]);
+        let err = '';
+        p.stderr.on('data', d => { err += d; });
+        p.on('close', status => done(status ? err : ''));
+      })));
+      assert.deepEqual(said, ['', '', '', '']);
     }
   },
 

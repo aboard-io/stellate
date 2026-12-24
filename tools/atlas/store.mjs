@@ -216,21 +216,43 @@ export function createSqliteStore(opts = {}) {
   }
 
   const db = new sqlite.DatabaseSync(dbPath);
-  // WAL allows concurrent readers and safe crash recovery; secure_delete zeroes deleted text.
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA synchronous = NORMAL;');
+  // (first, or two servers that start at once do not wait for each other in what follows, and one of them stops)
   db.exec('PRAGMA busy_timeout = 5000;');
+  // WAL allows concurrent readers and safe crash recovery; secure_delete zeroes deleted text.
+  // (two who change to it at the same moment are refused at once, whatever the timeout: so it is asked again)
+  for (let tries = 0; ; ++tries) {
+    try {
+      db.exec('PRAGMA journal_mode = WAL;');
+      break;
+    } catch (err) {
+      if (tries >= 100 || !/locked|busy/.test(String(err))) {
+        db.close();
+        throw err;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + Math.random() * 20);
+    }
+  }
+  db.exec('PRAGMA synchronous = NORMAL;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA secure_delete = ON;');
 
-  const curVerRow = db.prepare('PRAGMA user_version').get();
-  let version = Number(curVerRow && curVerRow.user_version) || 0;
+  const readVersion = () => {
+    const row = db.prepare('PRAGMA user_version').get();
+    return Number(row && row.user_version) || 0;
+  };
+  let version = readVersion();
   const nowIso = new Date(now()).toISOString();
 
   while (version < maxVersion) {
-    const nextVer = version + 1;
     db.exec('BEGIN IMMEDIATE');
     try {
+      // (asked again now that nobody else can change it: another may have done this one while we waited)
+      version = readVersion();
+      if (version >= maxVersion) {
+        db.exec('COMMIT');
+        break;
+      }
+      const nextVer = version + 1;
       MIGRATIONS[nextVer - 1](db, nowIso);
       db.exec(`PRAGMA user_version = ${nextVer}`);
       db.exec('COMMIT');
