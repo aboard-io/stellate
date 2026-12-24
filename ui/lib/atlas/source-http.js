@@ -608,7 +608,13 @@ function create(urlOrOpts, more) {
     };
   }
 
-  return { root: rootId, chunk, content, search, path: pathOf, watch, links, scope };
+  const source = { root: rootId, chunk, content, search, path: pathOf, watch, links, scope };
+  /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
+  const turned = (/** @type {{ turn: string, tall: boolean }} */ how) => {
+    const top = rootId + (how.turn ? '~' + how.turn : '') + (how.tall ? '~tall' : '');
+    return top === rootId ? { ...source, turned } : { ...source, turned, root: top, path: async (/** @type {string} */ id) => { const p = await pathOf(id); return p.map(k => k === rootId ? top : k); } };
+  };
+  return { ...source, turned };
 }
 
 const api = { create, safeId };

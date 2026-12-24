@@ -143,3 +143,82 @@ They come from traces in `node tests/atlas-traits.test.mjs`. That shows where th
 | Keys only | Enter takes the id that is chosen. |
 
 Not settled: an **Inspect** switch in Where, so that coming near never locks, and a second Close at the bottom right on a phone.
+
+## Kinds
+
+Five kinds, each with one color and one sign, the same in every product: Interface (blue, a window), Engine (orange, a wave), Tools (yellow, a wrench), Tests (green, a tick), Docs (violet, a page). `ROLES` in `tools/atlas/index.mjs` has the colors, `SIGNS` in `ui/atlas-page.js` the signs. The sign is there for whoever does not see the color. Products are neutral gray: their heading is what says them.
+
+| View | Plan |
+|---|---|
+| By product, wide | Products by size. In each, Interface and Engine on top, then Tools, Tests and Docs in thirds along the bottom |
+| By product, a phone | Two even columns, the largest first, the same plan in each |
+| By kind, wide | A table: a column for each kind, a row for each product. A gap says the product has none |
+| By kind, a phone | A band for each kind, three products across, always in the same order |
+
+Turning takes 520 ms, and none at all where motion is reduced.
+
+## Type and spacing
+
+- Sizes are steps, 11, 12, 14, 17, 21 and 26, and nothing is between them at rest.
+- All names in one group have one size, taken from its middling box. A name that does not fit is set at 11, and if that does not fit it is gathered with its neighbors in a box that says how many.
+- Weight says level: 700 for the heading of what is open, 600 for what can be opened, 500 for what cannot, 400 for what is said about it.
+- A name begins at the left edge of its box, closed or open, with the sign before it.
+- The gap in a group is 0.009 of the side of its ground, from 2 to 10 px. The layout knows nothing of it.
+
+## Five more trips
+
+These trips describe the shared map. Words in quotes are the map's words. A screen reader adds its own name for a control, its state and its place among its neighbours.
+
+### 6. Watch three agents work and step in
+
+1. I stay far enough out to see Studio as one folder. “Studio, 412 files, 3 being worked on.” I can finish reading the other folder. The number changes in place.
+2. I ask for News. “3 updates.” Newest first, one row for each worker, action and thing. A second edit by the same worker on the same file brings that row to the top. I choose the row that says “Agent A is editing levels.js, lines 8 to 12.”
+3. The corner of the file carries the same colour as the flag. A stroke across the face shows how far down the change is. I open it. “Opened levels.js.” I can read the change and leave a note on the words before deciding to edit. If I have only reading rights, the answer to Edit is “Read only.”
+4. Escape. “Back to levels.js.” The other two agents are where I left them. I can get back to their rows without following a moving pointer.
+
+### 7. Two people in one song
+
+1. I have the verse in view. The other person's initial is at the right edge. I ask where. “Guest has Bass open.” Follow takes me to that region. The tip is on a place in the region so it stays there as the window changes size.
+2. I press the next region. “Stopped following Guest.” I can still see their flag. I open the note pin in One at a time. The words quoted come before the comment. If the region has gone, its parent keeps the thread and says “Guest, moved from Bass, keep this entrance.”
+3. I can read and reply without moving their eye. Following again is my choice. Getting a new pointer position never interrupts reading.
+
+### 8. Before changing a module
+
+1. I choose Meter. “Meter, used by 14, uses 6.” I ask for links. I start at **In**. The short dashes end at things that depend on Meter. **Out** has longer dashes and goes to things Meter needs.
+2. A closed product carries one end. The number on it counts uses. I open the product to separate them. The heaviest twelve in each direction get first claim. The rest have a count, “2 more incoming links.” I can read the ends under Used by and Uses even when there is no room for flags.
+3. I open the table to check for a way back from an output to an input. “Opened Connections.” Back to Meter keeps the choice and the links. Only now do I open the file.
+
+### 9. A quiet morning
+
+1. I turn on Quiet before opening the saved scope My things. “Quiet on.” News and people's flags go away together. There is no spoken running total.
+2. “7 matches in Studio.” Lit leaves my landmarks legible on pale ground. Sparse leaves the other folders empty with their outlines in place. No search under an empty outline. A closed matching branch says how many to look for inside.
+3. Only puts the seven together, each with its old path. “Only My things, 7 matches.” Clear takes me back to the place I left. “Back to Studio.” I turn Quiet off when I want company. “Quiet off, 5 updates missed.” I can ask for the list or carry on.
+
+### 10. The first visit, two ways
+
+* **At type 3.** I choose Tree and press Type + twice. The label now says “Type +, now 3 of 4”. I choose Verse. Its name gets a whole line before the first fact. In One at a time I read Where, Inside, Beside, News, Notes, Uses and Used by down the page. I can reach Bass from Inside. Long names wrap. I never have to pan back to the start of a line.
+* **With VoiceOver.** I Tab to Tree and press Return. On entering Places I hear the root. With ordinary arrow keys reaching the tree, Right on the open root takes me to Verse. Right on a closed Verse says “Expanded Verse.” Right again takes me to its first child. Open on Bass says “Opened Bass.” Escape says “Back to Bass.” Focus is on the same row. If an arrow is being used for reading, the Expand, Collapse and Open buttons are available by Tab. No gesture on the drawing is required.
+
+## Room for a mark
+
+Reserve the ink of every line of a name and its clearance before placing flags. Try the worker's name, initials, then a folded corner. Leave gaps in a change stroke at words. A round head and stem mark a note. A pointer has a stepped tip. At the edge it has a crossbar too. Write **in** and **out** beside the two dash lengths. Count a flag with its strokes as one mark. Give the window 24 at most. Count the ones that do not fit in the bar, including the ones that lost a place to a name. Do not jitter a flag between frames to make room.
+
+Use roster order for the eight Okabe–Ito colours, then advance the hue by 137.507764 degrees each time. Move a colour towards black on paper or white, towards white on black, until the rounded colour gives 4.5 to 1 against its own backing. Use the colour for the sign. Set the letters in ink. Never pulse an edit. After two minutes without renewed activity it belongs in Changed today.
+
+## Reading without a small-print exception
+
+For §12 use 7 to 1 for **all** words and 3 to 1 for meaningful edges. This includes the facts, the selected thing, a match and the quiet part of a lit scope. Put words on opaque ground. Keep bright fills for small signs with a second cue. In forced colours use the system's canvas, text and highlight, with an underline for selection. With more contrast use ink for the facts and edges.
+
+| Ground | Words | Facts | Edge | Focus |
+| --- | --- | --- | --- | --- |
+| Paper #F4F3EE | #111111 | #4A4A44 | #555550 | #1D5BFF |
+| White #FFFFFF | #111111 | #4A4A44 | #555550 | #1D5BFF |
+| Black #000000 | #FFFFFF | #CCCCCC | #AAAAAA | #80CAFF |
+
+Multiply both numbers of every type pair by the setting. Grow the 4 px step, gaps, column allowance, signs, mark clearance, heading band, near and return lengths, short side and line thresholds with them. The reading measure stays 68 characters. Keep the one-pixel cull, focus stroke and gap, gesture travel, world packing, cover fractions and times fixed. A target starts at 44 square and grows to fit its contents. Allow at least 30 times the setting for a control and 48 for phone zoom. At type 4 a 1280 px window has room for one 1152 px form column. A 320 px window may give a single action its own row. Let the header scroll with the words if fixing it would take away the last line.
+
+Use [the declared-properties tree pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-1b/) with a single Tab stop moving between real rows. The magnifier gets the row's actual focus rectangle. Supply level, position and total even if only one branch is loaded. Omit expanded on leaves. Up and Down read in order, Left closes or goes to the parent, Right opens or goes in. In One at a time the arrows keep the map's directions. Brackets go out and in. A request for more children keeps focus on the parent. After 200 ms say “Loading Verse.” On failure say “Could not load Verse.” Expand tries again.
+
+Write one result in the polite status after coming to rest. A later choice in flight replaces the earlier destination. Speak no intermediate places. The reader can also announce a focus change of its own. Check actual arrow delivery, position announcements and the return from a lock on VoiceOver with Safari, NVDA with Firefox and JAWS with Chrome. Browser focus measurements alone cannot tell us what someone heard.
+
+[Carbon's tree view](https://www.carbondesignsystem.com/building-blocks/core/components/tree-view/accessibility) documents the same single Tab stop and row focus, with manual screen reader testing covering this pattern. That is precedent for the choice. The atlas adds late arrivals, disappearing branches and travel, which need their own listening tests.

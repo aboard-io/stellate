@@ -448,7 +448,7 @@ inline bool strips(const double* weights, std::size_t n, Rect box, Rect* out) no
 inline double head(Rect r) noexcept { return detail::jsMin(0.12 * r.h, 0.08 * r.w); }
 
 inline Rect ground(Rect r) noexcept {
-    const double g = 0.006 * detail::jsMin(r.w, r.h);
+    const double g = 0.012 * detail::jsMin(r.w, r.h);
     const double t = head(r);
     return { r.x + g, r.y + t, r.w - 2.0 * g, r.h - t - g };
 }
