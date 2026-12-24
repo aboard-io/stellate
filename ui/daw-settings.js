@@ -32,7 +32,7 @@ function every(path, s, c, title, o = {}) {
     else own.push(one(path.concat(k), f, c, { owner: v, list: o.lists && o.lists[k], ...(o.says && o.says[k]) })); }
   const mine = group(title, own, kindOf(path)); return mine ? [mine, ...out] : out;
 }
-const PF = Sch.patch, OPF = Sch.op, MIXF = Sch.song.fields.mix, FXF = Sch.song.fields.fx.item, TF = Sch.track, FILT = ['filter', 'cut', 'res', 'fenv', 'keytrack', 'fshape', 'menv'], COL = ['drive', 'grit', 'crush', 'bits', 'rate', 'law', 'age', 'slop', 'width'];
+const PF = Sch.patch, OPF = Sch.op, MIXF = Sch.song.fields.mix, FXF = Sch.song.fields.fx.item, TF = Sch.track, FILT = ['filter', 'cut', 'res', 'fenv', 'keytrack', 'fshape', 'filter2', 'cut2', 'res2', 'fenv2', 'fshape2', 'push', 'menv'], COL = ['drive', 'grit', 'crush', 'bits', 'rate', 'law', 'age', 'slop', 'width'];
 /** a layer: what every kind has, then its kind's own settings by the names they have there. What another kind has does nothing here, and is not shown */
 function layer(D, c, j) { const op = deep(S(), D), { top, own, says } = T.layer(op), named = Object.fromEntries(own.filter(k => OPF.fields[k]).map(k => [k, says[k]]));
   const cube = op.type === 'TABLE', org = ['originX', 'originY', 'originZ'], mine = cube ? own.filter(k => !['pos', 'posY', 'posZ', ...org].includes(k)) : op.type === 'VECTOR' ? own.filter(k => k !== 'pos' && k !== 'posY') : own;

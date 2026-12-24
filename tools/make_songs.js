@@ -127,7 +127,7 @@ function river() {
     Object.assign(P, { name: 'RIVER LEAD', algo: 5, filter: 2, cut: 86, res: 10, drive: 6, keytrack: 45, fenv: 0, glide: 35, glideMode: 1, width: 55,
       menv: env(15, 600, 25, 400), panMode: 0 });
     P.ops = [O({ wave: 0, ratio: R(1), level: 16, env: env(10, 700, 30, 350), vel: 30 }),
-      O({ wave: 2, unison: 2, detune: 7, level: 78, env: env(22, 1200, 80, 380) }),
+      O({ wave: 2, unison: 2, detune: 7, level: 63, env: env(22, 1200, 80, 380) }),
       O({ wave: 1, ratio: R(0.5), level: 34, env: env(22, 1200, 85, 380) }),
       O({ type: 'OFF', level: 100, env: env(2, 400, 80, 300) })];
     P.lfo = [{ shape: 0, rate: Math.round(127 / 12 * Math.log2(5.2 / 0.02)), sync: 0, delay: 500, retrig: 1, uni: 0 }, P.lfo[1]];
@@ -260,7 +260,8 @@ function riverPost(song) {
   // the budget's choices (section 22: the peak asks the most of the pool): the gated SUPERSAW with three and three saws, not
   // seven and five, its release under the gate's own (a chord no longer rings under the next); the choir three singers
   const riser = patchOf('Riser'), saw = patchOf('Supersaw');
-  saw.ops[0].unison = 3; saw.ops[1].unison = 3; saw.ops.forEach(o => { if (o.env) o.env.r = Math.min(o.env.r, 250); });
+  saw.ops[0].unison = 3; saw.ops[1].unison = 3; saw.ops[0].level = 75; saw.ops[1].level = 34; // (three saws were always louder here than seven)
+  saw.ops.forEach(o => { if (o.env) o.env.r = Math.min(o.env.r, 250); });
   saw.name = 'GATE SAW';
   riser.gain = Math.round(((riser.gain || 0) + dB(60, 70)) * 10) / 10;
   saw.gain = Math.round(((saw.gain || 0) + dB(64, 82)) * 10) / 10;

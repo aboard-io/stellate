@@ -88,7 +88,7 @@ push(presets, patch({
     filter: 0,
     ops: [
       {
-        type: "TABLE", pos: 65, unison: 2, detune: 7, vel: 60, env: {a: 250, s: 92, r: 600}, table: "CHOIR AAH CUBE",
+        type: "TABLE", pos: 65, level: 74, unison: 2, detune: 7, vel: 60, env: {a: 250, s: 92, r: 600}, table: "CHOIR AAH CUBE",
         posY: 0, posZ: 40,
       },
       {type: "SAMPLE", level: 0, sample: "CHOIR AAH", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
@@ -111,7 +111,7 @@ push(presets, patch({
     filter: 0,
     ops: [
       {
-        type: "TABLE", pos: 65, unison: 2, detune: 6, vel: 60, env: {a: 200, s: 92, r: 500}, table: "VOICE OOH CUBE",
+        type: "TABLE", pos: 65, level: 74, unison: 2, detune: 6, vel: 60, env: {a: 200, s: 92, r: 500}, table: "VOICE OOH CUBE",
         posY: 0, posZ: 40,
       },
       {type: "SAMPLE", level: 0, sample: "VOICE OOH", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
@@ -296,7 +296,7 @@ push(presets, patch({
     filter: 0, width: 70,
     ops: [
       {
-        type: "FORMANT", pos: 20, unison: 3, detune: 14, env: {a: 150, d: 800, s: 100, r: 700}, posY: 72, posZ: 45,
+        type: "FORMANT", pos: 20, level: 66, unison: 3, detune: 14, env: {a: 150, d: 800, s: 100, r: 700}, posY: 72, posZ: 45,
         dens: 50,
       },
     ],
@@ -428,7 +428,7 @@ push(presets, patch({
     cut: 90, width: 70,
     ops: [
       {type: "VOICE", engine: 3, vel: 40, env: {a: 5, d: 300, s: 90, r: 100}, voiceType: 4, cons: 80, breath: 10},
-      {type: "OSC", wave: 2, level: 40, unison: 3, detune: 15, vel: 40},
+      {type: "OSC", wave: 2, level: 27, unison: 3, detune: 15, vel: 40},
     ],
     lfo: [{shape: 7, rate: 40}],
     mod: [{src: 11, dst: "CUTOFF", amt: 40}, {src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "CUTOFF", amt: 25}],

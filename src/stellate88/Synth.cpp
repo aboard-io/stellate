@@ -392,6 +392,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const float ageAmt = clampf((rt.lane[LD_AGE] >= 0 ? rt.lane[LD_AGE] : P.age) + macroAge, 0, 127) / 127;
     const Bank& bank = cur->bank;
     int voiceOp = -1;
+    const Algo algo = algoOf(P);
     for (int i = 0; i < numOps; ++i) {
         const Op& o = P.ops[size_t(i)];
         OpState& s = v.ops[i];
@@ -405,9 +406,12 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.capture.ready = false;
         s.fast = false;
         s.drift = srand(t) * ageAmt * 35;
+        const int copies = unisonOf(o);
+        const bool apart = o.type == OP_FM && algo.out[i]; // (FM's copies: a carrier's start apart, a modulator's together)
         for (int u = 0; u < 8; ++u) {
-            s.ph[u] = (o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1 ? 0 : o.type == OP_FM ? 0 : frand(t);
+            s.ph[u] = (o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1 ? 0 : o.type == OP_FM ? (apart ? kind::apart(copies, u) : 0) : frand(t);
             s.prev[u] = s.ph[u];
+            s.sm[u] = kind::apart(copies, u);
             s.sp[u] = 0;
             s.fy1[u] = s.fy2[u] = s.fy3[u] = s.fy4[u] = 0;
             s.hb[u].reset();
@@ -542,7 +546,11 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 if (o.type != OP_OSC && o.type != OP_TABLE && o.type != OP_PD) continue;
                 const double hz = o.fixed ? o.hz : hz0 * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
                 const double ph = hz * now - std::floor(hz * now);
-                for (int u = 0; u < 8; ++u) s.ph[u] = s.prev[u] = ph;
+                const int nu = unisonOf(o);
+                for (int u = 0; u < 8; ++u) { // (each copy of a unison from a top octave of its own)
+                    const double dm = u >= nu || nu < 2 ? 1 : o.chorus > 0 ? s88m::pow(double(o.chorus), double(u) / (nu - 1)) : s88m::pow(2.0, double(o.detune) * (2.0 * u / (nu - 1) - 1) / 1200);
+                    s.ph[u] = s.prev[u] = nu < 2 ? ph : eng::wrap(hz * dm * now + kind::apart(nu, u));
+                }
             }
         }
     }
@@ -974,14 +982,33 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         b.ramp = v.fresh ? 0 : n;
         v.filtAt[0] = clampf(cutBase + cut, 0, 127); v.filtAt[1] = clampf(resBase + res, 0, 127); v.filtAt[2] = fenvBase - lagEnv;
     }
+    // the second filter: its own cutoff, resonance and share of the filter envelope; KEYTRACK, the cards and GRIT as the first's
+    b.filt2 = P.filter2;
+    if (P.filter2) {
+        const double c = clampd(double(P.cut2 + cardCut) + double(P.fenv2 * v.menv) + P.keytrack / 100 * float(v.pitch - 60), 0, 127);
+        b.fc2 = std::min(20 * v.mFc2.pow2(c / 127 * 9.8), sr * 0.45);
+        if (grit) b.fc2 = 20 * s88m::pow(2.0, std::round(s88m::log2(b.fc2 / 20) * 8) / 8);
+        b.rr2 = clampd(P.res2 + cardRes, 0, 127) / 127;
+        b.shape2 = clampd(P.fshape2, 0, 127) / 127;
+        b.ramp = v.fresh ? 0 : n;
+        b.push = s88m::pow(10.f, clampf(P.push, -24, 24) / 20);
+        b.lift = 1 / std::sqrt(b.push);
+    }
+    b.push0 = v.fresh ? b.push : v.push; b.lift0 = v.fresh ? b.lift : v.lift;
+    v.push = b.push; v.lift = b.lift;
     v.filtOn = filt != 0;
     if (para) { // the newest key's voice sets the shared filter; none runs in a voice
         auto& pa = rt.para;
+        if (v.age == pa.newest) { pa.filt2 = b.filt2; if (b.filt2) { pa.fc2 = float(b.fc2); pa.rr2 = float(b.rr2); pa.shape2 = float(b.shape2); } }
+        b.filt2 = 0; // (both shared, one after the other: each voice drives before them)
         if (v.age == pa.newest) { pa.filt = filt; if (filt) { pa.fc = float(b.fc); pa.rr = float(b.rr); pa.shape = float(b.shape); } }
         filt = 0;
     }
-    const float drive = 1 + clampf(drvBase + drv, 0, 127) / 127 * 6;
+    const float driven = clampf(drvBase + drv, 0, 127), drive = 1 + driven / 127 * 6;
     b.drive = drive;
+    b.curve = std::min(1.f, driven / DRIVE_FULL);
+    b.curve0 = v.fresh ? b.curve : v.curve;
+    v.curve = b.curve;
     // a singer's headroom into the drive's tanh (which a filter always runs): a choir's sum at forte was driven into it
     // with no DRIVE asked for (crest 14.5 dB clean, 7.8 through it: the "saturated, distorted" choir of pass one,
     // docs/VOICE-MEASURED.md section 8). The level in is lowered and the level out raised by the same: the same gain
@@ -1214,16 +1241,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         // ROOT (section 31): the key the operator's own sample plays at its pitch; every zone moves with it (their roots apart as recorded)
         const int rootShift = o.type == OP_SAMPLE && o.root >= 0 ? o.root - (o.sample >= 0 && size_t(o.sample) < bank.samples.size() ? bank.samples[size_t(o.sample)].root : 60) : 0;
         double maxInc = 0;
+        b.base[k] = opHz[k] / sr;
         // the unison spread: 2^(detune (2u / (nu - 1) - 1) / 1200), as a lowest ratio and a step (two powers, not nu);
         // CHORUS (57.1): from the note to its ratio, r^(u / (nu - 1)) (DETUNE and its routes have no say)
         const bool byRatio = nu > 1 && o.chorus > 0;
         const double dStep = byRatio ? s.mDetStep.pow2(s88m::log2(double(o.chorus)) / (nu - 1)) : nu > 1 ? s.mDetStep.pow2((o.detune + det) * 2.0 / (nu - 1) / 1200) : 1;
         double dm = byRatio ? 1 : nu > 1 ? s.mDetLow.pow2(-(o.detune + det) / 1200) : 1;
         for (int u = 0; u < nu; ++u, dm *= dStep) {
-            inc[k][u] = opHz[k] * dm / sr;
+            const double wm = nu > 1 ? dm * v.card.wander((double(sampleClock - cardOrigin) + i) / sr, slop, k * 8 + u) : dm; // (each copy's own slow walk)
+            inc[k][u] = opHz[k] * wm / sr;
+            b.umul[k][u] = wm;
             maxInc = std::max(maxInc, inc[k][u]);
             if (o.type == OP_SAMPLE && smp[k] != nullptr) {
-                srate[k][u] = smp[k]->rate / sr * (o.keytrack ? opHz[k] / (440.0 * s.mSmpRoot.pow2((double(o.root < 0 ? smp[k]->root : smp[k]->root + rootShift) + double(smp[k]->tune) / 100 - 69) / 12)) : RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200)) * dm * s.vary;
+                srate[k][u] = smp[k]->rate / sr * (o.keytrack ? opHz[k] / (440.0 * s.mSmpRoot.pow2((double(o.root < 0 ? smp[k]->root : smp[k]->root + rootShift) + double(smp[k]->tune) / 100 - 69) / 12)) : RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200)) * wm * s.vary;
                 if (o.coarse != 0) srate[k][u] *= s88m::exp2(double(o.coarse) / 12); // COARSE (section 31)
             }
         }
@@ -1425,6 +1455,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // A note's first block is there at once, and a chip's volume register steps as the chip's did
     for (int k = 0; k < 4; ++k) {
         OpState& s = v.ops[k];
+        unisonOut(b, k, P.width);
         b.opLv0[k] = s.lv < 0 || b.program[k] == Kernel::Chip ? opLv[k] : s.lv;
         s.lv = opLv[k];
     }
@@ -1434,7 +1465,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
 void Engine::voiceFlush(Voice& v) {
     const Patch& P = patchOf(v);
     // keep the filters' states out of denormal territory
-    v.flt.flush();
+    v.flt.flush(); v.flt2.flush();
     v.crushLp.flush();
     for (int k = 0; k < numOps; ++k) {
         OpState& o = v.ops[k];

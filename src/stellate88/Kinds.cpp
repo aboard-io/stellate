@@ -384,12 +384,11 @@ bool finished(State& s, float* buf, int opType) {
 
 namespace {
 int copiesOf(const Model& m, const Ctl& c) { return m.uni && c.nu > 1 ? (c.nu > 8 ? 8 : c.nu) : 1; }
-// copy u's control: its pitch, and (at its start) where its cycle starts, spread by the golden ratio
+// copy u's control: its pitch, and (at its start) where its cycle starts
 Ctl copyCtl(const Ctl& c, int u) {
     Ctl q = c;
     q.hz = c.hz * c.mult[u];
-    const double ph = double(u) * 0.6180339887498949;
-    q.phase = float(ph - double(int(ph)));
+    q.phase = float(apart(c.nu, u));
     return q;
 }
 } // namespace

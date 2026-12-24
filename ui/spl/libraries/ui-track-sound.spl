@@ -99,6 +99,24 @@ def _render_into_bay(song_d, ti, ctx)
 end
 
 
+# the second filter, after the drive: PUSH is the gain into the drive, from the first
+def _second_filter(pch, ti, col, menu)
+  let cut2 = round(pch.cut2 ?? 127)
+  let res2 = round(pch.res2 ?? 0)
+  let env2 = round(pch.fenv2 ?? 0)
+  let push_v = round(pch.push ?? 0)
+  return p_el("div", "raw-flt-bay", [
+    p_mod("SECOND FILTER, AFTER THE DRIVE"),
+    menu,
+    p_el("div", "raw-flt-knobs", [
+      p_knob("CUT", 0, 127, 1, cut2, str(cut2), {do: "se_patch_field", track: ti, pad: 0, path: ["cut2"], label: "CUTOFF 2", num: true, quiet: true}, {col: col, name: "CUTOFF 2", def: 127, route: {track: ti, pad: 0, dst: "FILTER 2 CUTOFF"}}),
+      p_knob("RES", 0, 127, 1, res2, str(res2), {do: "se_patch_field", track: ti, pad: 0, path: ["res2"], label: "RESONANCE 2", num: true, quiet: true}, {col: col, name: "RESONANCE 2", def: 0, route: {track: ti, pad: 0, dst: "FILTER 2 RESONANCE"}}),
+      p_knob("ENV", -127, 127, 1, env2, str(env2), {do: "se_patch_field", track: ti, pad: 0, path: ["fenv2"], label: "ENV 2", num: true, quiet: true}, {col: col, name: "ENV 2", def: 0, route: {track: ti, pad: 0, dst: "FILTER 2 ENV"}}),
+      p_knob("PUSH", -24, 24, 1, push_v, str(push_v) + " dB", {do: "se_patch_field", track: ti, pad: 0, path: ["push"], label: "PUSH", num: true, quiet: true}, {col: "#E52521", unit: " dB", def: 0, route: {track: ti, pad: 0, dst: "FILTER 2 PUSH"}})
+    ])
+  ])
+end
+
 def _render_row_sound(tr, ti, col, ctx)
   if tr.mode == 3
     return _render_drum_sound_bay(tr, ti, col, ctx)
@@ -116,6 +134,8 @@ def _render_row_sound(tr, ti, col, ctx)
   let flt_names = type(ctx.filter_names) == "list" ? ctx.filter_names : ["OFF", "LP"]
   let flt_i = clamp(round(pch.filter ?? 1), 0, max(0, len(flt_names) - 1))
   let flt_lbl = len(flt_names) > 0 ? str(flt_names[flt_i]) : "LP"
+  let flt2_i = clamp(round(pch.filter2 ?? 0), 0, max(0, len(flt_names) - 1))
+  let flt2_menu = p_menu("filter", "2ND " + (len(flt_names) > 0 ? str(flt_names[flt2_i]) : "OFF"), "filter_pick", {track: ti, pad: 0, slot: 2}, flt2_i > 0, flt2_i > 0 ? "cyan" : "", "A second filter, after the drive. The first then comes before it")
   let op0 = (type(pch.ops) == "list" and len(pch.ops) > 0) ? pch.ops[0] : {}
   let cur_op = (type(pch.ops) == "list" and n9_op < len(pch.ops) and pch.ops[n9_op] != none) ? pch.ops[n9_op] : op0
   let op_env = (cur_op != none and type(cur_op.env) == "map") ? cur_op.env : (pch.env ?? {})
@@ -188,21 +208,28 @@ def _render_row_sound(tr, ti, col, ctx)
     return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, [p_el("div", "raw-inline-cell", cell_ch)])
   end
 
+  let flt_ch = [
+    p_mod("FILTER AND DRIVE"),
+    p_menu("filter", flt_lbl, "filter_pick", {track: ti, pad: 0}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose filter model"),
+    p_el("div", "raw-flt-knobs", [
+      p_knob("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, name: "CUTOFF", def: 100, route: {track: ti, pad: 0, dst: "CUTOFF"}}),
+      p_knob("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, name: "RESONANCE", def: 20, route: {track: ti, pad: 0, dst: "RESONANCE"}}),
+      p_knob("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "DRIVE"}}),
+      p_knob("GRIT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "GRIT"}})
+    ])
+  ]
+  if flt2_i == 0
+    push(flt_ch, flt2_menu)
+  end
   let kids = [
     p_el("div", "raw-inline-cell", cell_ch),
     kind == "NEURON" ? src_bay : p_named(src_bay, kind == "CUBE" ? "WAVE CUBE" : kind),
-    p_el("div", "raw-flt-bay", [
-      p_mod("FILTER AND DRIVE"),
-      p_menu("filter", flt_lbl, "filter_pick", {track: ti, pad: 0}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose filter model"),
-      p_el("div", "raw-flt-knobs", [
-        p_knob("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, name: "CUTOFF", def: 100, route: {track: ti, pad: 0, dst: "CUTOFF"}}),
-        p_knob("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, name: "RESONANCE", def: 20, route: {track: ti, pad: 0, dst: "RESONANCE"}}),
-        p_knob("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "DRIVE"}}),
-        p_knob("GRIT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "GRIT"}})
-      ])
-    ]),
-    fenv_block,
-    env_block
+    p_el("div", "raw-flt-bay", flt_ch)
   ]
+  if flt2_i > 0
+    push(kids, _second_filter(pch, ti, col, flt2_menu))
+  end
+  push(kids, fenv_block)
+  push(kids, env_block)
   return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, kids)
 end

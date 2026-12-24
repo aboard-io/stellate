@@ -277,7 +277,7 @@ push(presets, patch({
     cut: 80, drive: 70, fenv: 10, menv: {a: 400, d: 3000, s: 60, r: 1500}, width: 100,
     ops: [
       {type: "SAMPLE", unison: 2, detune: 18, sample: "DIST GUITAR", vel: 40, env: {a: 80, d: 5000, r: 1500}},
-      {type: "OSC", wave: 2, level: 30, unison: 3, detune: 25, vel: 40, env: {a: 400, d: 3000, r: 1500}},
+      {type: "OSC", wave: 2, level: 22, unison: 3, detune: 25, vel: 40, env: {a: 400, d: 3000, r: 1500}},
     ],
     lfo: [
       {rate: 81, depth: 0},
@@ -408,7 +408,7 @@ push(presets, patch({
   name: "Tanpura, synth", cat: "Guitar", group: "Lutes", tags: ["drone"],
   about: "Two synthesised strings, open and buzzing, for a drone that never stops.",
   patch: {
-    cut: 109, fenv: 10, menv: {a: 0, d: 3000, s: 40, r: 2000}, panMode: 1, width: 40,
+    cut: 109, drive: 8, fenv: 10, menv: {a: 0, d: 3000, s: 40, r: 2000}, panMode: 1, width: 40,
     ops: [
       {type: "PLUCK", wave: 1, pos: 70, vel: 35, env: {a: 0, d: 8000, s: 60, r: 2000}, damp: 96},
       {

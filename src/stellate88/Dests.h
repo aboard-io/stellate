@@ -42,6 +42,7 @@ enum DestField {
     F_T_FXP,     // a send slot's parameter (op: the slot 0..2, sub: 0..3; section 37), song-wide as FEED: every track's move adds
     F_T_KEYHP, F_T_PADLEVEL, F_T_PADPAN, F_T_PADSEND, // the MXA-88 desk (section 35): an insert's key high-pass (op: the insert); a pad strip's (op: the pad; sub: the send)
     F_FSHAPE, // the filter's SHAPE (section 50)
+    F_CUT2, F_RES2, F_FENV2, F_FSHAPE2, F_PUSH, // the second filter's, and the gain into the drive before it
     F_T_PLACE, // PLACE (section 67): the track's azimuth, elevation, distance (op 0..2)
     F_OP_OX, F_OP_OY, F_OP_OZ, // (docs/CUBE.md part two) a cube operator's ORIGIN (op: 0..3), added to its point
     F_OP_FROM, // Neural 9's patch matrix: how much of operator sub reaches operator op (a connection the patch has)

@@ -1799,6 +1799,16 @@
     "text": "The controls of the filter"
    },
    {
+    "id": "the-second-filter",
+    "text": "The second filter",
+    "sub": 1
+   },
+   {
+    "id": "shape",
+    "text": "SHAPE",
+    "sub": 1
+   },
+   {
     "id": "choosing-and-setting-a-filter",
     "text": "Choosing and setting a filter"
    },

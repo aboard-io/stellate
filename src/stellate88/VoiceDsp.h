@@ -13,10 +13,17 @@ namespace s88 {
 struct VoiceBlock {
     n9::Kernel program[numOps] {};
     int n = 0;
-    int filt = 0, ramp = 0, crush = 0, law = 0;
+    int filt = 0, filt2 = 0, ramp = 0, crush = 0, law = 0;
     bool grit = false;
     double fc = 0, rr = 0, baseHz = 0, dacInc = 0;
     double shape = 0.5; // the filter's SHAPE, 0..1 (the library's types: FilterLib.h)
+    // how much of the drive's curve is in, from curve0 to curve across the block: none at DRIVE 0 (a filter is clean), all
+    // of it from DRIVE_FULL up
+    float curve0 = 0, curve = 0;
+    // the second filter, after the drive (filt then comes before it), and the gain into the curve and out of it, each from
+    // where the last block left it
+    double fc2 = 1000, rr2 = 0, shape2 = 0.5;
+    float push0 = 1, push = 1, lift0 = 1, lift = 1;
     float drive = 1, vlev = 0, bits = 0, fm = 1, hr = 1; // (hr: a singer's headroom into the drive, Synth.cpp)
     float opLv[4] = {}, opPan[4] = {};
     float opLv0[4] = {}; // where each operator's level comes from: it goes to opLv in a line over the block
@@ -42,6 +49,10 @@ struct VoiceBlock {
     // from operator syncSrc/ringSrc (-1 none), the test bit (held at zero, silent)
     int wave[4];
     int syncSrc[4], ringSrc[4];
+    // unison: each copy's place from left to right (-1..1, by WIDTH), its pitch over the operator's, what their sum is
+    // multiplied by to be as loud as one voice (unisonOut), and the operator's own step in cycles a sample
+    float side[4][8], uni[4];
+    double umul[4][8], base[4];
     bool test[4];
     bool tricks = false; // any of them on (else the samples run as ever)
     // section 31: an OSC's SHAPE (0..1 along a library wave's frames), SUB (0..1), a noise's DENSITY (0..100); ADDITIVE's
@@ -70,7 +81,27 @@ struct VoiceBlock {
 bool groupable(const Patch& P);
 
 namespace eng {
+constexpr float DRIVE_FULL = 16;
 inline double wrap(double p) { return p - std::floor(p); }
+// where a unison's copies stand, flattest first, in steps of 1 / (count - 1): as many places as copies, evenly spread, in
+// the order that leaves no side sharper than the other (two or three cannot: every second operator swaps its sides)
+constexpr int8_t UNISON_SIDE[9][8] = { {}, { 0 }, { -1, 1 }, { -2, 0, 2 }, { 1, -3, 3, -1 }, { 2, -4, 0, 4, -2 },
+                                       { 3, -5, -1, 1, 5, -3 }, { 4, -6, -2, 0, 2, 6, -4 }, { 1, 3, -5, -7, 7, 5, -3, -1 } };
+// the copies drift apart in phase, so their powers add: the sum over the root of the power (a copy at a side has more of
+// it, by our pan law) is as loud as one voice in the middle, however many there are and however wide
+inline void unisonOut(VoiceBlock& b, int k, float width) {
+    const int nu = b.nus[k];
+    b.uni[k] = 1;
+    b.side[k][0] = 0;
+    if (nu < 2) return;
+    float power = 0;
+    for (int u = 0; u < nu; ++u) {
+        const float x = float(UNISON_SIDE[nu][u]) / float(nu - 1) * width / 100;
+        b.side[k][u] = k & 1 ? -x : x;
+        power += 1 + x * x;
+    }
+    b.uni[k] = 1 / std::sqrt(power);
+}
 // a unit step's edge, band-limited (Antialias.h, FineStep): the residual at phase p (since the step, in cycles). Its reach
 // takes in more than one cycle's edges at high notes
 inline float edge(double p, double dt) {
@@ -246,6 +277,31 @@ inline float pdWave(int shape, double p, float a) {
     }
 }
 
+// and a corner's: a change of slope of one a sample, band-limited the same way
+inline float corners(double p, double dt) {
+    const double span = isd::FineStep::HALF * dt;
+    float y = 0;
+    for (double q = p; q < span; q += 1) y += isd::fineStep.corner(q / dt);
+    for (double q = p - 1; q > -span; q -= 1) y += isd::fineStep.corner(q / dt);
+    return y;
+}
+// the four plain waves at phase r, moving dt a sample. BEND (bb under 0.5: where the wave's middle comes) plays the first half
+// at one speed and the second at another, so its steps and corners are cleaned where they fall, before it is bent
+inline double unwrap1(double q) { return q < 0 ? q + 1 : q; }
+inline float plainWave(int wv, double r, double dt, double pw, double bb) {
+    const bool bent = bb < 0.5;
+    const double p = !bent ? r : r < bb ? r * 0.5 / bb : 0.5 + (r - bb) * 0.5 / (1 - bb), up = bent ? 0.5 / bb : 1, down = bent ? 0.5 / (1 - bb) : 1;
+    switch (wv) {
+    case W_SINE: return bent ? fsin(p) + float(6.28318530717958647692 * (up - down) * dt) * (corners(r, dt) + corners(unwrap1(r - bb), dt)) : fsin(p);
+    case W_TRIANGLE: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p) + float(4 * (up + down) * dt) * (corners(r, dt) - corners(unwrap1(r - bb), dt));
+    case W_SAW: {
+        const float w = float(2 * p - 1) - 2 * edge(r, dt);
+        return bent ? w + float(2 * (up - down) * dt) * (corners(r, dt) - corners(unwrap1(r - bb), dt)) : w;
+    }
+    default: return (p < pw ? 1.f : -1.f) + 2 * edge(r, dt) - 2 * edge(unwrap1(r - (!bent ? pw : pw < 0.5 ? pw / up : bb + (pw - 0.5) / down)), dt);
+    }
+}
+
 // an operator's sample for the waveform types (OSC, FM, PD, TABLE: not SAMPLE, PLUCK, DRUM or VOICE), one unison
 // voice u at sample j of the block, playing wave wv: the reference (Synth.cpp) and the lanes (VoiceSimd.cpp) both
 // call this, so they cannot drift apart. wrapped: set when voice 0's phase came round (the chip tricks' hard sync)
@@ -299,7 +355,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     if (dtp > 0.5 || dtp < 1e-7) dtp = inc[k][u];
     dtp = std::min(dtp, 0.25);
     s.prev[u] = p;
-    if (wp[k] > 0 && b.program[k] != n9::Kernel::FM) { const double bb = (128 - wp[k]) / 256; p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
+    const double raw = p, bb = wp[k] > 0 && b.program[k] != n9::Kernel::FM ? (128 - wp[k]) / 256 : 0.5;
+    if (bb < 0.5) { p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
     switch (b.program[k]) {
     case n9::Kernel::FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
     case n9::Kernel::PhaseDistortion: w = pdWave(wv, p, pdAmt[k]); break;
@@ -320,14 +377,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                 const bool wy = (b.wrap[k] & 2) != 0, wz = (b.wrap[k] & 4) != 0; // (wrapped: past the last, on into the first)
                 const int y0 = std::clamp(int(cy), 0, wy ? 3 : 2), y1 = wy ? (y0 + 1) & 3 : y0 + 1; const float ay = cy - float(y0);
                 nz = col[y0] + (col[y1] - col[y0]) * ay;
-                auto basic = [&](int z) -> float {
-                    switch (z) {
-                    case 0: return fsin(p);
-                    case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
-                    case 2: return float(2 * p - 1) - 2 * edge(p, dtp);
-                    default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * edge(p, dtp) - 2 * edge(t2, dtp); }
-                    }
-                };
+                auto basic = [&](int z) -> float { return plainWave(z, raw, dtp, 0.5, bb); };
                 const int z0 = std::clamp(int(cz), 0, wz ? 3 : 2), z1 = wz ? (z0 + 1) & 3 : z0 + 1; const float az = cz - float(z0);
                 fw = az < 0.001f ? basic(z0) : az > 0.999f ? basic(z1) : basic(z0) + (basic(z1) - basic(z0)) * az;
             }
@@ -337,12 +387,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                 if (g == GEN_PD) return pdWave(x, p, b.gpd[k][x]);
                 const int tri = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), saw = int(p * 4095), pul = p < wd ? 4095 : 0;
                 if (g == GEN_COMBINED) return float(x == 0 ? (tri & saw) : x == 1 ? (pul & saw) : x == 2 ? (pul & tri) : (pul & tri & saw)) / 2047.5f - 1;
-                switch (x) {
-                case 0: return fsin(p);
-                case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
-                case 2: return float(2 * p - 1) - 2 * edge(p, dtp);
-                default: { double t2 = p - wd; if (t2 < 0) t2 += 1; return (p < wd ? 1.f : -1.f) + 2 * edge(p, dtp) - 2 * edge(t2, dtp); }
-                }
+                return plainWave(x, raw, dtp, wd, bb);
             };
             w = 0;
             if (!tm.still) { for (int q = 0; q < tm.n; ++q) w += rd(tm.frame[q]) * tm.w[q][j]; }
@@ -359,15 +404,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     default: return 0;
     case n9::Kernel::Analog:
         switch (wv) {
-        case W_SINE: w = fsin(p); break;
-        case W_TRIANGLE: w = float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p); break;
-        case W_SAW: w = float(2 * p - 1) - 2 * edge(p, dtp); break;
-        case W_PULSE: {
-            double t2 = p - pwv[k];
-            if (t2 < 0) t2 += 1;
-            w = (p < pwv[k] ? 1.f : -1.f) + 2 * edge(p, dtp) - 2 * edge(t2, dtp);
-            break;
-        }
+        case W_SINE: case W_TRIANGLE: case W_SAW: case W_PULSE: w = plainWave(wv, raw, dtp, pwv[k], bb); break;
         case W_TRISAW: { const int a = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
         case W_PULSESAW: { const int a = p < pwv[k] ? 4095 : 0, bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
         case W_PULSETRI: { const int a = p < pwv[k] ? 4095 : 0, bb = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095); w = float(a & bb) / 2047.5f - 1; break; }

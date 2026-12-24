@@ -357,6 +357,7 @@ function encodePreset(track) {
     extra.materialMode=P.materialMode??0;
     extra.slop=P.slop;
   }
+  if(P.filter2>0)for(const key of ['filter2','cut2','res2','fenv2','fshape2','push'])if(Number.isFinite(P[key]))extra[key]=P[key];
   if (native.some(Boolean)) extra.native = native;
   for (const key of ['material','materialCorners','materialMix','materialOrigin','n9Mat','n9Input']) if (P[key]?.length) extra[key] = P[key];
   if (lfos.some(l => l && (l.shape === 13 || l.div || l.steps?.length || l.rate > 100))) extra.lfo = lfos;
@@ -571,6 +572,8 @@ function decodePreset(bytes) {
       const limit=key==='micPair'?1:key==='micPattern'?2:100;
       if(Number.isFinite(extra[key]))restored[key]=Math.max(0,Math.min(limit,Math.round(extra[key])));
     }
+    if(extra.filter2>0)for(const [key,lo,hi] of [['filter2',0,40],['cut2',0,127],['res2',0,127],['fenv2',-127,127],['fshape2',0,127],['push',-24,24]])
+      if(Number.isFinite(extra[key]))restored[key]=Math.max(lo,Math.min(hi,extra[key]));
     if(Number.isFinite(extra.slop))restored.slop=extra.slop;
     if(Number.isInteger(extra.materialMode))restored.materialMode=extra.materialMode;
     if (Array.isArray(extra.native)) extra.native.slice(0, 4).forEach((o,k) => {

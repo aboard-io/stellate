@@ -27,7 +27,7 @@ enum { BAND_SUB, BAND_LOW, BAND_MID, BAND_PRES, BAND_AIR };
 // first voice (a saw and a sine through each filter, drive and resonance 0..100, tools/mix_measure.cpp) so a
 // patch holds its loudness within about 1 dB. The trim applies it per track; a voice that compensates by itself
 // calls this per voice instead and sets Song::mix.comp to 0 (or the table is zeroed when the voice no longer needs it).
-float loudnessCompDb(int filter, float drive, float res);
+float loudnessCompDb(int filter, float drive, float res, int filter2 = 0, float res2 = 0);
 
 // What the MIX page shows, per track and for the master. Band levels and reductions are dB (0 = full scale).
 struct MixStatus {

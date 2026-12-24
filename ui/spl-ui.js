@@ -4562,6 +4562,7 @@ function buildSongSnapshot(s) {
             name: p.name || '',
             cut: p.cut ?? 100,
             filter: p.filter ?? 0,
+            filter2: p.filter2 ?? 0, cut2: p.cut2 ?? 127, res2: p.res2 ?? 0, fenv2: p.fenv2 ?? 0, push: p.push ?? 0,
             fenv: p.fenv ?? 0,
             keytrack: p.keytrack ?? 30,
             menv: p.menv ? snapEnv(p.menv) : null,
@@ -17063,14 +17064,15 @@ function buildRawMenuTree(act) {
   if (menu === 'filter_pick') {
     const padIdx = tr && tr.mode === 3 ? clamp(Number(act.pad) || 0, 0, lastPad(tr)) : 0;
     const patch = activePatchFor(tr, padIdx);
-    const curF = Math.round((patch && patch.filter != null) ? patch.filter : 1);
+    const second = act.slot === 2, key = second ? 'filter2' : 'filter'; // (the one after the drive)
+    const curF = Math.round((patch && patch[key] != null) ? patch[key] : second ? 0 : 1);
     const filters = Array.isArray(M.FILTERS) && M.FILTERS.length ? M.FILTERS : ['OFF', 'LP'];
     return filters.map((name, idx) => ({
       label: String(name),
       radio: true,
       active: curF === idx,
       onSelect: () => {
-        setPatchField(ti, padIdx, ['filter'], idx, 'FILTER ' + name);
+        setPatchField(ti, padIdx, [key], idx, (second ? 'FILTER 2 ' : 'FILTER ') + name);
         scheduleRender();
       },
     }));

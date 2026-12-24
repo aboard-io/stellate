@@ -7,8 +7,9 @@ our own engine at 48 kHz. We did not build or measure Surge, so there are no mea
 
 **The short answer.** Surge sounds good for three reasons. Nothing in a voice is allowed to make a false tone, even hard
 sync. Every gain moves smoothly, sample by sample. And a sound stays about as loud when you make it thicker. We were
-already as good or better on plain waves and everywhere after the voice. We were behind on sync, moving levels and
-unison. The first two are now fixed.
+already as good or better on plain waves and everywhere after the voice. We were behind on sync, moving levels,
+unison, triangles and BEND, and no filter of ours could be clean. All of that is now fixed, and a sound can have two
+filters with the drive between them.
 
 "Aliasing" is false tones that are not in the note: here, everything under 20 kHz that is not a harmonic, in dB against
 the harmonics. Lower is cleaner.
@@ -59,66 +60,106 @@ and a chip voice still steps, as the chip did.
 You hear it on low, plain sounds with a short decay and no filter. A bright sound hides it. **Cost:** too small to
 separate from the noise of the timing.
 
-### 3. A filter should be able to be clean: your ears decide
+### 3. A filter should be able to be clean: done
 
 **Surge.** The waveshaper is off unless chosen (`QuadFilterChain.cpp`). Many of its filters do bend a loud sound, and
 the manual says to use Pre-Filter Gain to choose how much.
 
-**Stellate.** Any filter also runs the drive's curve, even with DRIVE at 0 (`src/stellate88/Neural9.cpp`). With LOW 12
-wide open, a sine at operator level 100 has harmonics at -25 dB; at 50, -36; at 10, -64. With no filter: -123. It also
-adds up to 2.9 dB, less as the sound gets louder.
+**Stellate, before.** Any filter also ran the drive's curve, even with DRIVE at 0. **Now** DRIVE 0 is clean, and DRIVE brings
+the curve in: all of it from 16 up, where every sound is as it was (`curve` in `src/stellate88/VoiceDsp.h`). The harmonics
+a wide open LOW 12 adds to a full-level sine:
 
-**Take:** make DRIVE 0 clean, and let DRIVE bring the curve in. This changes every filtered preset, and some will miss
-the warmth. **Cost:** none, perhaps a saving.
+| DRIVE | 0 | 4 | 16 |
+| --- | --- | --- | --- |
+| Before | -25 dB | -23 | -18 |
+| Now | -108 dB | -36 | -18 |
 
-### 4. Thicker should not mean quieter: take
+- **LOW 24 still bends a loud sound at DRIVE 0,** by -20 dB here. Its resonance is held by a curve inside it. For a clean
+  low-pass, use LOW 12.
+- **The sounds we had.** 184 of our sounds have a filter and DRIVE 0. They are cleaner now, most of all the organs and FM pads,
+  whose peaks were being flattened. Each is level again at -20 LUFS, and each song's tracks are within about 1 dB.
+- To have an old sound back, turn DRIVE to about 10.
+
+### 4. Thicker should not mean quieter: done
 
 **Surge.** Unison voices are divided by the square root of their number, so the loudness holds
 (`OscillatorDriftUnisonCharacter.h`).
 
-**Stellate.** They are divided by their number (`Neural9.cpp`, `mono / float(nu)`).
+**Stellate, before.** They were divided by their number. **Now** their sum is divided by the root of its power, which counts
+WIDTH too, because our pan makes a voice at one side louder than one in the middle (`unisonOut` in
+`src/stellate88/VoiceDsp.h`). A saw in unison against the same saw alone, in dB:
 
-| Unison voices | 1 | 2 | 4 | 8 |
+| Unison voices | 2 | 4 | 7 | 8 |
 | --- | --- | --- | --- | --- |
-| Loudness, WIDTH 0 | -25.7 | -28.7 | -31.7 | -34.8 |
-| Loudness, WIDTH 100 | -25.7 | -25.7 | -29.8 | -33.3 |
-| Peak, WIDTH 0 | -13.6 | -17.6 | -20.5 | -23.2 |
+| WIDTH 0, before | -3.0 | -6.0 | -8.5 | -9.1 |
+| WIDTH 100, before | 0.0 | -4.1 | -6.9 | -7.6 |
+| Any WIDTH, now | 0.0 | 0.0 | 0.0 | -0.1 |
 
-So eight voices are 9 dB quieter than one. **Take**, as one job with lesson 5. The code is a line, but about 41 presets,
-8 songs and several genres use unison, so they need levelling again. Peaks rise by up to 9 dB, which the master has
-room for. **Cost:** none.
+- **What modulates is as before.** An operator that drives another, or feeds back into itself, still uses the voices'
+  average, so UNISON does not make FM deeper.
+- **The start of a note.** FM voices all began together, up to 7 dB too loud at first; some modelled ones began spread so evenly that
+  they cancelled, up to 11 dB too quiet. Both now start within about 1 dB of the loudness they settle at.
+- **The sounds we had.** The presets' and songs' unison operators had their LEVEL lowered to match, so each keeps its
+  loudness, its balance and how hard it drives the filter. A filter adds a little distortion to a loud sound (lesson 3),
+  so a big unison through one comes out 1 to 2 dB under a single voice.
 
-### 5. Unison should be even on both sides, and beat when synced: take
+### 5. Unison should be even on both sides, and beat when synced: done
 
 **Surge.** Detuned voices alternate left and right as they go sharp (`OscillatorDriftUnisonCharacter.h`). In hard sync
 each has its own detuned master, so they drift against each other (`ClassicOscillator.cpp`).
 
-**Stellate.** Flat voices are on the left and sharp ones on the right, so a wide sound leans in pitch. All synced unison
-voices restart together, so they hardly beat. **Take** both. **Cost:** none, and a little for sync.
+**Stellate, before.** Flat voices were on the left and sharp ones on the right, and synced voices all restarted
+together. **Now** four or more voices are placed so that neither side is sharper: with DETUNE 25 at full WIDTH, the
+sides were 30 to 36 cents apart and are now within about 2. Two or three voices cannot be balanced, so every second operator swaps its sides.
+Each synced voice has a master of its own, and a synced saw with three voices now beats, its loudness moving by 1 dB where it
+moved by 0.3.
 
-### 6. Put the drive between two filters: adapt
+### 6. Put the drive between two filters: done
 
 **Surge.** A voice has two filters in eight arrangements. In the serial ones the waveshaper stands between them, with
 gain before and after, so one filter shapes what is distorted and the other tames it (`QuadFilterChain.cpp`).
 
-**Stellate.** One filter, with the drive before it. **Adapt:** a second filter after the drive, and a gain before it. It
-is the largest new range of sounds here, and the largest job: engine, SIMD, and controls. **Cost:** about one more filter
-a voice.
+**Stellate, before.** One filter, with the drive before it. **Now** a sound may have a second filter. Turned on, the order is
+first filter, PUSH, drive, second filter. The second has its own cutoff, resonance, envelope amount and SHAPE, and each can be
+modulated. In the Studio it is **2ND**, under the filter's knobs.
 
-### 7. Clean the last raw corners: take
+- **It does what it should.** A saw closed down to its first partials, then driven, has the rest back at -26 dB; with the one
+  filter, -46. A driven sine's harmonics are -12 dB, and -45 with the second filter closed on the note.
+- **Not taken:** Surge's parallel, stereo and ring arrangements, and feedback round the filters.
+- **Three presets use it:** Throat bass, Muttering bass, Caged lead.
+- **Cost:** 2.7% of a core for eight four-saw voices, against 2.6% with one filter and drive. ACID 24 and the library's types cost more, as they do in the first filter.
+
+### 7. Clean the last raw corners: done
 
 **Surge.** Modern's triangle is made by the same clean method as its saw (`ModernOscillator.cpp`).
 
-**Stellate.** Our triangle is drawn plainly: -87 dB at C2, but -69 at C4, -50 at C6 and -35 at G7. BEND on a saw is
-worse, -39 at C2 to -17 at G7, because the edge is cleaned for the wrong speed. The chip waves (triangle AND saw) are
-raw on purpose. **Take** the first two: the sync work made the table they need. **Cost:** small.
+**Stellate, before.** Our triangle was drawn plainly, and BEND's edges were cleaned for the wrong speed. **Now** the four plain
+waves clean every step and corner where it falls, bent or not (`plainWave` in `src/stellate88/VoiceDsp.h`).
 
-### 8. Drift should wander: adapt
+| Aliasing | C2 | C4 | C6 | G7 |
+| --- | --- | --- | --- | --- |
+| Triangle, before | -87 | -69 | -50 | -35 |
+| Triangle, now | -88 | -88 | -88 | -93 |
+| Saw, BEND 80, before | -39 | -29 | -22 | -17 |
+| Saw, BEND 80, now | -89 | -89 | -89 | -90 |
+| Pulse, BEND 80, before | -36 | -25 | -19 | -14 |
+| Pulse, BEND 80, now | -90 | -90 | -89 | -89 |
+| Sine, BEND 80, before | -85 | -65 | -46 | -31 |
+| Sine, BEND 80, now | -89 | -88 | -85 | -53 |
+
+BEND on a table or a library wave is as it was. The chip waves (triangle AND saw) are raw on purpose. **Cost:** nothing
+on low notes; a high triangle now costs about what a saw does.
+
+### 8. Drift should wander: done
 
 **Surge.** Each unison voice has its own slow, smoothed random walk in pitch (`OscillatorDriftUnisonCharacter.h`).
 
-**Stellate.** AGE gives each operator one random offset a note, which then stays put, and SLOP varies the voice cards.
-**Adapt:** a slow wander for each unison voice. It is subtle, and best on long notes. **Cost:** very small.
+**Stellate, before.** The copies of a unison kept a fixed distance apart, so they beat in a pattern that came round. **Now**
+each copy goes to a new place every two seconds, smoothly (`wander` in `src/stellate88/VoiceCard.h`). CARDS sets how far: 10 cents
+each way at 100, and 1.5 at 15, where it starts. At CARDS 0 nothing moves.
+
+- A song still renders the same each time, because the walk follows the song's clock.
+- An instrument model's own copies, such as a string section's, do not take part.
 
 ### 9. Leave these
 
@@ -159,17 +200,17 @@ raw on purpose. **Take** the first two: the sync work made the table they need. 
 - A saw or pulse at any pitch: -88 dB or better, with nothing lost at 15 kHz.
 - Everything after the voice: a clean path at -152 dB, tracks kept in time, a true-peak limiter
   ([SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)).
-- Presets levelled to one loudness, and SMART MIX, which listens. The two changes above moved no preset by more than
+- Presets levelled to one loudness, and SMART MIX, which listens. The first two changes above moved no preset by more than
   0.1 LU.
 - Moving through a wavetable: already smooth, sample by sample.
 
-## What to do next, in order
+## What to do next
 
-1. **Unison** (lessons 4 and 5). Small code, a clear gain, then levelling presets and songs again.
-2. **Triangle and BEND** (7). Small, and safe.
-3. **A clean filter at DRIVE 0** (3). Small code, but it needs your ears.
-4. **Drift that wanders** (8). Small.
-5. **Two filters with the drive between them** (6). Large.
+The list is done. What is left are smaller ideas, none of them started:
+
+- **A formant wave that stays put,** like Surge's Window oscillator (see the table above).
+- **Feedback round the two filters,** and the two side by side instead of one after the other.
+- **LOW 24 at DRIVE 0** still bends a loud sound (lesson 3). A gentler curve inside it would help.
 
 ## Licence
 
@@ -180,5 +221,6 @@ need credit, and could be a problem for an iPhone version.
 ## Check it
 
     cmake --build build --target s88edge && build/s88edge    # aliasing, sync, moving levels, SIMD against scalar
+    cmake --build build --target s88unison && build/s88unison # unison: loudness, sides, synced voices, drift
 
-The unison, polyphony, filter and drift findings came from a throwaway probe and from reading the code; no test holds them.
+The polyphony findings came from a throwaway probe; no test holds them.

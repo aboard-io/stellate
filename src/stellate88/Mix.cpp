@@ -56,6 +56,7 @@ int inferRole(const Track& t) {
 namespace {
 // dB to add, measured on the voice at C3 (a saw and a sine, cutoff 110 and 70, averaged): see Mix.h
 constexpr float DRIVE_DB[6] = { 0, -0.45f, 0.2f, 0.9f, 1.6f, 2.15f };      // drive 0, 20 .. 100
+constexpr float CLEAN_DB = 0.6f; // a filter's sound at DRIVE 0 is clean: a full one is 1.3 dB louder than through the curve, a quiet one the same
 constexpr float LADDER_RES_DB[5] = { 0, 1.45f, 2.7f, 3.5f, 3.9f };        // the 24 dB ladder, resonance 0, 25 .. 100
 constexpr float ACID_RES_DB[5] = { 0, 2.2f, 3.6f, 4.5f, 4.9f };          // ACID 24 (the saturating ladder)
 constexpr float SVF_RES_DB[5] = { 0, -0.1f, -0.3f, -0.55f, -0.9f };       // the 12 dB state-variable modes
@@ -68,13 +69,14 @@ inline float dbToLin(float db) { return s88m::pow(10.f, db / 20); }
 inline float msToDb(float ms) { return ms > 1e-10f ? 10 * s88m::log10(ms) : -100.f; }
 } // namespace
 
-float loudnessCompDb(int filter, float drive, float res) {
+float loudnessCompDb(int filter, float drive, float res, int filter2, float res2) {
     float db = lerpTable(DRIVE_DB, 6, drive / 100);
-    const int loud = isd::filterInfo(filter).loud; // (the library's types take the table of the kind they are: FilterLib.h)
-    if (loud == 1) db += lerpTable(LADDER_RES_DB, 5, res / 100);
-    else if (loud == 2) db += lerpTable(ACID_RES_DB, 5, res / 100);
-    else if (filter > 0) db += lerpTable(SVF_RES_DB, 5, res / 100);
-    return db;
+    if (filter + filter2 > 0 && drive < 20) db -= CLEAN_DB * (1 - std::max(0.f, drive) / 20);
+    const auto resonance = [](int f, float r) {
+        const int loud = isd::filterInfo(f).loud; // (the library's types take the table of the kind they are: FilterLib.h)
+        return loud == 1 ? lerpTable(LADDER_RES_DB, 5, r / 100) : loud == 2 ? lerpTable(ACID_RES_DB, 5, r / 100) : f > 0 ? lerpTable(SVF_RES_DB, 5, r / 100) : 0.f;
+    };
+    return db + resonance(filter, res) + resonance(filter2, res2);
 }
 
 // ====================================================================== the trim
@@ -134,9 +136,9 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         const int pg = snd != nullptr ? snd[t] : 0;
         if (tr.mode == MODE_DRUMS) {
             const auto& kit = tr.kitOf(pg);
-            for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res) : 0.f);
+            for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res, P.filter2, P.res2) : 0.f);
             cdb /= float(std::max<size_t>(1, kit.size()));
-        } else cdb = tr.sound(pg).gain + (S.mix.comp ? loudnessCompDb(tr.sound(pg).filter, drive[t], res[t]) : 0.f);
+        } else cdb = tr.sound(pg).gain + (S.mix.comp ? loudnessCompDb(tr.sound(pg).filter, drive[t], res[t], tr.sound(pg).filter2, tr.sound(pg).res2) : 0.f);
         st.comp[t] = cdb;
         s.compTarget = dbToLin(cdb);
         float pk = 0;
