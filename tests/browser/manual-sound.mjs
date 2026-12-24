@@ -1,5 +1,5 @@
 // THE MANUAL'S EXAMPLES SOUND: Hear is pressed as a person presses it, in a browser that lets nothing sound before a press, and what
-// reaches the speakers is measured. A song, a rack, a kit, an effect, chords and a list of notes; in a chapter and on the map. An example with nothing
+// reaches the speakers is measured. A song, a rack, a kit, an effect, a recording, a modelled flute, chords and a list of notes; in a chapter and on the map. An example with nothing
 // to hear says Run. Every one of them: tools/manual/heard.mjs finds which can be heard.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const loud = p => p.waitForFunction(() => window.taps.some(a => { const x = new 
 const press = async (p, id) => { const q = p.locator('[data-cell="' + id + '"] button').first(); await q.waitFor(); await p.waitForFunction(id => /Hear/.test(document.querySelector('[data-cell="' + id + '"] button').textContent), id, { timeout: 10000 }); await q.click(); await loud(p).catch(() => assert.fail(id + ' was pressed and nothing was heard')); assert.equal(await q.textContent(), 'Stop'); await q.click(); await p.waitForTimeout(1500); };
 try {
   const { S88DocCells: C } = await cells(), p = await open('#manual.first-song/in'); await press(p, 'first-song:0');
-  for (const name of ['lib-cabinet-sequence', 'cmd-insert', 'counterpoint', 'mixing', 'chords']) { // (the first two of each that can be heard)
+  for (const name of ['lib-cabinet-sequence', 'cmd-insert', 'counterpoint', 'mixing', 'cmd-audio', 'lib-parts', 'chords']) { // (the first two of each that can be heard)
     const at = ['', 'ref/'].map(d => root + 'ui/docs/' + d + name + '.md').map(f => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).find(Boolean), l = C.read(at.replace(/<!--[\s\S]*?-->/g, ''), name).cells, can = l.filter(c => heard[name].includes(c.key)); assert(can.length, name);
     await p.evaluate(n => S88Surface.visit('manual.' + n + '/in'), name); for (const c of can.slice(0, 2)) await press(p, name + ':' + c.i);
     const not = l.find(c => !heard[name].includes(c.key)); if (not) assert.equal(await p.locator('[data-cell="' + name + ':' + not.i + '"] button').first().textContent(), 'Run', name + ' ' + (not.i + 1) + ' has nothing to hear');

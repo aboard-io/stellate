@@ -75,7 +75,9 @@ const cell = (src, from = {}) => queue(async () => {
     r = await w.S88Spl.run(src, host, sess);
   } finally { w.S88Doc.end(); }
   if (!r.ok) return { ok: false, error: r.error, line: r.line || 0, out: r.out || [] };
-  return { ok: true, song: copy(w.S88.song), at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
+  // (a recording the script made is in that page alone: it comes back with the song)
+  const clips = new Set(w.S88.song.tracks.flatMap((/** @type {any} */ tr) => (tr.clips || []).map((/** @type {any} */ c) => c.media)).filter((/** @type {number} */ id) => id > 0)), media = clips.size && w.S88.audioOut ? await w.S88.audioOut([...clips]) : [];
+  return { ok: true, song: copy(w.S88.song), media, at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
 });
 /** the song whose picture the machine's video chip is drawing @type {any} */
 let drawing = null;

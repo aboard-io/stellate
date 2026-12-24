@@ -68,7 +68,8 @@ function played(s) {
 const able = tr => tr.mode === 3 ? (tr.kit || []).length > 0 : !!tr.patch && (tr.patch.ops || []).some(o => o.type !== 'OFF');
 /** the drums that were changed, one after another; the whole kit, as a beat */
 function hits(kit, was) {
-  const l = (kit || []).map((p, i) => i).filter(i => !was || !same(kit[i], was[i])), pads = l.length ? l : [0]; if (pads.length <= 4) return Array.from({ length: 8 }, (_, i) => [i * 4, pads[i % pads.length], 3, 104]);
+  const l = (kit || []).map((p, i) => i).filter(i => !was || !same(kit[i], was[i])), pads = l.length ? l : [0]; if (pads.length <= 4 && ((kit[pads[0]] || {}).ops || []).some(o => o.type === 'BUILT')) return [0, 16].map((x, i) => [x, pads[i % pads.length], 14, 118]); // (an instrument may have to be blown or bowed: held)
+  if (pads.length <= 4) return Array.from({ length: 8 }, (_, i) => [i * 4, pads[i % pads.length], 3, 104]);
   const at = (re, d) => { const i = kit.findIndex(p => re.test(String(p.name || '').toUpperCase())); return i < 0 ? Math.min(d, kit.length - 1) : i; }, K = at(/KICK|BASS DR|^BD|BOOM/, 0), S = at(/SNARE|CLAP|^SD|RIM/, 1), H = at(/HAT|HH|SHAK/, 2);
   return [0, 16].flatMap(o => [[0, K], [6, K], [8, K], [4, S], [12, S], ...[0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, H])].map(([x, n]) => [o + x, n, 1, 104]));
 }

@@ -1,6 +1,6 @@
 // HEARING A THING WITHOUT TOUCHING THE SONG: an engine of its own, beside the song's. The library's sounds, a genre, a song and
 // a document's cell are all heard through it (ui/browse.js, ui/doc-page.js, ui/genre-page.js). Defines S88Audition:
-//   player()                    an engine that plays any song object: play(id, song), stop(), end(), data(), peak()
+//   player()                    an engine that plays any song object: play(id, song, its own recordings), stop(), end(), data(), peak()
 //   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
 (function (root) {
 'use strict';
@@ -19,14 +19,15 @@ function player() {
   const start = () => (p.engine ? Promise.resolve(p.engine) : coming || (coming = make().finally(() => { coming = null; })));
   const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
   /** play a song from its start, or (the same thing playing) go on with it changed */
-  p.play = async (id, song) => {
+  p.play = async (id, song, media = []) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
     if (!go) { await pause(60); await e.call('stop'); }
     // (the recordings it plays: this engine has none of the song's own)
-    const M = root.S88, ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q)) : [];
-    if (ids.length) { for (const m of await M.audioOut(ids)) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); p.sent.add(m.id); } if (mine !== p.turn) return false; }
+    // (media: recordings that came with the song, and are no one else's: their numbers may be another recording's here)
+    const M = root.S88, own = new Set(media.map(m => m.id)), ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q) && !own.has(q)) : [];
+    if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
     const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
     if (!go) { await e.call('transport', { mode: 'SONG', rec: false, metro: false }); await e.call('locate', 0); await e.call('play'); if (e.context.state === 'suspended') await e.context.resume(); fade(0.9); } return true;
