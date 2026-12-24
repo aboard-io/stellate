@@ -53,6 +53,7 @@ function create(source, o = {}) {
     soon(id, cost) { if (!held.has(id)) want.set(id, Math.min(cost, want.get(id) ?? Infinity)); },
     /** the frame is over: ask */ end() { next(); },
     /** without marking it seen @param {string} id */ peek: id => held.get(id) || null,
+    /** the chunk a thing is drawn in, among those that are held @param {string} id */ holder(id) { const at = inside.get(id); if (at && held.has(at)) return at; for (const [k, h] of held) if ((h.at.get(id) || 0) > 0) return k; return null; },
     /** the chunk a node's own chunk is drawn in @param {string} id */ outer: id => inside.get(id) || null,
     /** it was asked for and will not come @param {string} id */ gone: id => failed.get(id)?.until === Infinity,
     /** ask again for what failed */ retry() { failed.clear(); told(); },

@@ -20,6 +20,9 @@ function enter(/** @type {any} */ m, /** @type {any} */ s, press = false) { if (
   if (s.depth === 0 || A.cover(s, m.size) > 0.82) { if (kid && !press) return pick(m, kid); return up(m); } m.fly(m.frameOf(m.worldOf(s))); return about(s); }
 function up(/** @type {any} */ m) { const s = chosen(m) || m.facing(), u = s && s.up && m.scene.of(s.up); if (!u || u.depth === 0) { m.choose(null); m.fly(m.home()); return 'All of it'; } m.choose(u.id); m.fly(m.frameOf(m.worldOf(u))); return about(u); }
 
+const open1 = (/** @type {any} */ m) => m.lock.state === 'locked' || 'nothing is open';
+function along(/** @type {any} */ m, /** @type {number} */ way) { const l = m.beside(), i = l.findIndex((/** @type {any} */ q) => q.id === m.L.id || q.id === m.space.text(m.L.id, 0, 0).whole), n = l[i + way]; return i >= 0 && n && m.trade(n.id) ? n.name + ', open' : way > 0 ? 'This is the last one' : 'This is the first one'; }
+
 /** @type {Command[]} */ const LIST = [
   // ---- the eye
   { id: 'eye.home', touch: 'more', keys: '0 / Home', doc: 'Shows the whole space, closing what is open', when: m => m.ready || 'the map is not here yet', does(m) { m.choose(null); m.change({ one: false, follow: null }); if (m.lock.state !== 'free' && m.lock.state !== 'approach') { m.away(); m.send({ type: 'close' }); } else m.fly(m.home()); return 'All of it'; } },
@@ -43,6 +46,9 @@ function up(/** @type {any} */ m) { const s = chosen(m) || m.facing(), u = s && 
   // ---- the lock
   { id: 'back', touch: 'bar', keys: 'Escape', doc: 'Undoes the last step in: closes what is open, or goes out by one', does(m) { if (m.lock.state !== 'free' && m.lock.state !== 'approach') { m.send({ type: 'key', key: 'Escape' }); return; } if (m.set.follow) { m.change({ follow: null }); return 'No longer following'; } if (m.set.one) { m.change({ one: false }); return 'The map'; } if (!m.ready) return; const s = chosen(m) || m.facing(); if (m.only && (!s || !s.up)) { m.change({ scope: null, calm: 'lit' }); return 'All of it'; } return up(m); } },
   { id: 'lock.close', touch: 'view', doc: 'Closes what is open and goes back to the map', when: inLock, does(m) { m.send({ type: 'close' }); } },
+  { id: 'lock.swap', touch: 'bar', doc: 'Opens another thing in place of what is open, with no way out and in between', input: obj({ id: str({ minLength: 1 }) }, ['id']), when: open1, does(m, a) { return m.trade(a.id) ? m.L.n.name + ', open' : 'That cannot be opened from here'; } },
+  { id: 'lock.next', touch: 'bar', keys: 'Alt+ArrowRight', doc: 'Opens the next thing beside the one that is open', when: open1, does: m => along(m, 1) },
+  { id: 'lock.before', touch: 'bar', keys: 'Alt+ArrowLeft', doc: 'Opens the thing before the one that is open', when: open1, does: m => along(m, -1) },
   { id: 'lock.gesture', touch: 'pinch', doc: 'A zoom gesture so far, for the lock to judge: its whole factor, and whether it has ended', input: obj({ factor: num({ exclusiveMinimum: 0, maximum: 1e6 }), ended: bool, edge: bool }, ['factor']), when: m => m.ready || 'the map is not here yet', does(m, a) { const inn = m.isLocked(), s = inn ? null : m.facing(); m.send({ type: 'zoom', factor: a.factor, ended: !!a.ended, edge: a.edge == null ? m.edge : a.edge, facing: inn ? m.lock.id : s && s.id, cover: inn ? 1 : s ? A.faced(s, m.size) : 0 }); } },
   // ---- seeing less, seeing more
   { id: 'see.layer', touch: 'more', doc: 'Colors everything by a layer, or by its own color with none', input: obj({ name: str({ maxLength: 40 }) }, ['name']), does(m, a) { m.change({ layer: a.name }); return a.name ? 'Colored by ' + a.name : 'Its own colors'; } },

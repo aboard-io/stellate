@@ -66,6 +66,17 @@ function create(o) {
     if (r.state === 'locking') { if (was === 'leaving') land(); enter(r.id); } else if (r.state === 'leaving') leave(); else if (r.state === 'pulling') { if (hook.pull) hook.pull(A.give(lock.pull, lock.line()), lock.goes); } else if (r.state === 'locked' && was === 'pulling') { if (hook.pull) hook.pull(1, false); } else if (r.state === 'free' && (was === 'locking' || was === 'leaving')) land(); moved(); woke(); return r;
   }
   function enter(/** @type {string} */ id) { const n = scene.of(id); if (!n) { lock.lose(); return; } const w = worldOf(n), from = lock.by === 'press' ? { ...v } : null; stop(); after = null; L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; chosen = id; if (hook.begin) hook.begin(L); woke(); }
+  /** what is beside the open thing and can be opened as it is, in the map's order. Of a part of a file: what is beside the file */
+  function beside() {
+    if (!L || L.going) return []; const id = space.text(L.id, 0, 0).whole || L.id, at = space.holder(id), h = at && space.peek(at); if (!h) return []; const c = h.c, i = h.at.get(id); if (i == null) return [];
+    return c.ids.flatMap((/** @type {string} */ q, /** @type {number} */ k) => k && c.up[k] === c.up[i] && c.more[k] & 2 ? [{ id: q, name: c.names[k] }] : []);
+  }
+  /** opens another in place of what is open */
+  function trade(/** @type {string} */ id) {
+    const at = space.holder(id), h = at && space.peek(at), i = h ? h.at.get(id) : null, w = at ? placeOf(id, [at]) : null; if (!L || L.going || lock.state !== 'locked' || !h || i == null || !w || !(h.c.more[i] & 2)) return false; const c = h.c;
+    const was = { L, text, v }; text = id; L = { ...L, id, w, from: null, n: { ...L.n, id, name: c.names[i], kind: c.kinds[c.kind[i]], more: c.more[i], size: c.size[i], note: c.notes[i], parts: !!(c.more[i] & 1) || h.kids[i].length > 0, up: c.up[i] >= 0 ? c.ids[c.up[i]] : null } }; const r = lock.send({ type: 'swap', id }); if (!r.changed) { ({ L, text, v } = was); return false; }
+    chosen = id; v = frameOf(w, 1); if (hook.swap) hook.swap(L); moved(); return true;
+  }
   function leave() { if (!L) return; const p = L.going === 'in' ? L.p : 1, to = L.home ? home() : L.from || frameOf(L.w, BACK); L = { ...L, going: 'out', t0: now, p, p0: p, to, start: { ...v } }; if (hook.leave) hook.leave(L); woke(); }
   function land() { L = null; if (lock.state === 'free') text = null; if (hook.land) hook.land(); moved(); }
   function lockTick() {
@@ -109,7 +120,7 @@ function create(o) {
 
   const m = {
     // what a command may do (commands.js). Nothing here is for a host to call but run and tick
-    fly, go, stop, look, send, change, say, home, frameOf, worldOf, placeOf: (/** @type {string} */ id) => placeOf(id, []), isLocked, going, box, still,
+    fly, go, stop, look, send, change, say, home, beside, trade, frameOf, worldOf, placeOf: (/** @type {string} */ id) => placeOf(id, []), isLocked, going, box, still,
     slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, undo() { const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, find(/** @type {string[] | null} */ ids) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); woke(); }, away() { if (L) L.home = true; },
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },
     facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },

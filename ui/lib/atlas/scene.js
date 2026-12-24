@@ -157,7 +157,11 @@ function create(o) {
       if (!show || folds > 0.5) return;
       // (one name all the way: from its place when closed to its place in the heading, which is the same left edge)
       const way = A.smooth(2 * op), z0 = lab ? lab.size : hs, z = z0 + (hs - z0) * way, y1 = hy + hb / 2 + z * 0.35, y0 = top1(lab, d, head), said = stuck && over ? over + name : name, t = cut(said, z, room, 700), ink = inkOn(paper); if (!t) return;
-      if (stuck) { out.push({ op: 'rect', x: d.x, y: hy, w: d.w, h: hb, r: 0, color: paper, a: al, id: id + ' head' }); bars.push({ id, x: d.x, y: hy, w: d.w, h: hb }); if (big > 1) out.push({ op: 'rect', x: d.x, y: hy + hb - 1, w: d.w, h: 1, r: 0, color: mix(paper, base, 0.5), a: al, id: id + ' head line' }); }
+      if (stuck) { out.push({ op: 'rect', x: d.x, y: hy, w: d.w, h: hb, r: 0, color: paper, a: al, id: id + ' head' }); bars.push({ id, x: d.x, y: hy, w: d.w, h: hb }); if (big > 1) out.push({ op: 'rect', x: d.x, y: hy + hb - 1, w: d.w, h: 1, r: 0, color: mix(paper, base, 0.5), a: al, id: id + ' head line' });
+        // (its frame begins at the heading that is held, or the box would be open at the top)
+        const rest1 = d.y + d.h - hy, mine1 = id === q.chosen, t1 = (mine1 ? 3 : file ? 2 : 1) * U;
+        if (rest1 > hb) out.push({ op: 'rect', x: d.x - (mine1 ? t1 : 0), y: hy, w: d.w + (mine1 ? 2 * t1 : 0), h: rest1 + (mine1 ? t1 : 0), r: -t1, color: mine1 ? frameInk : mix(paper, base, file ? 0.85 : 0.6), a: al, id: id + ' held line' });
+      }
       if (sign) signAt(sign, hx0, y0 + (y1 - y0) * way, z, ink, al, id);
       out.push({ op: 'text', x: hx, y: y0 + (y1 - y0) * way, size: z, weight: op < 0.5 && lab ? lab.weight : 700, color: ink, a: al, text: t, most: room, id, role: 'heading' });
       if (un <= 0.01 || t !== said) return; const nz = Math.max(11 * U, Math.min(below(hstep) * U, hs * 0.92)), kb = c.notes[i] === 'KB', many = !c.size[i] ? '' : kb ? c.size[i] >= 1000 ? (c.size[i] / 1024).toFixed(c.size[i] < 10240 ? 1 : 0) + ' MB' : c.size[i] + ' KB' : count(c.size[i]), mw = many ? wide(many, 500) * nz : 0, x1 = hx + wide(t, 700) * z + 10 * U; let to = end;

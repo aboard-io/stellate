@@ -20,6 +20,7 @@ button, input { font: inherit; color: inherit }
 .ab .hits small { color: var(--mut); font: 500 12px/16px var(--sans); overflow: hidden; text-overflow: ellipsis }
 .ab .none { padding: 12px; color: var(--mut); flex-basis: 100% }
 .tip { position: fixed; z-index: 4; left: 50%; top: calc(var(--bar) + var(--row) + 12px); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: var(--ink); color: #fff; font: 600 13px/20px var(--sans); pointer-events: none }
+.vw { position: absolute; inset: 0; display: flex; flex-direction: column } .vw-in { position: relative; flex: 1; min-height: 0 }
 /* a file, locked: only the lines in sight are in the page */
 .atlas-x { display: none }
 .cv { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--cg); color: var(--ci); font: 400 calc(14px * var(--atlas-u, 1))/var(--row, 21px) var(--mono); tab-size: 2; --cg: #fff; --ci: #111; --cq: #6e6d66; --ch: #fff1c2; --k: #7b2cbf; --s: #0b6b3a; --n: #a33d00; --v: #1846c7 }

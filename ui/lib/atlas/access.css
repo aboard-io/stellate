@@ -27,7 +27,7 @@
 .atlas-access .access-bar { display: flex; gap: var(--gap); flex-wrap: wrap; padding: var(--gap) }
 .atlas-access [hidden], .atlas-access[hidden] { display: none }
 .atlas-access button, .atlas[data-ground] .atlas-x {
-  display: block; min-height: var(--target); min-width: var(--target); max-width: 100%;
+  min-height: var(--target); min-width: var(--target); max-width: 100%;
   font: 500 calc(14px * var(--u))/1.43 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   padding: var(--gap) calc(2 * var(--gap)); border: 2px solid var(--edge); color: var(--ink);
   border-radius: var(--gap); background: var(--paper); white-space: normal; overflow-wrap: anywhere; cursor: pointer

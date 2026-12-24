@@ -23,6 +23,8 @@ function create(o) {
       const want = e.type === 'press' ? e.id : e.id || id;
       if (want && o.traits(want)) { if (state === 'free' || state === 'approach') { by = 'press'; to('locking', want); } else if (want !== id) { if (state === 'leaving') next = want; else { next = want; to('leaving'); } } }
     }
+    // (one open thing for another, with no way out and in between them)
+    else if (e.type === 'swap') { if (state === 'locked' && e.id !== id && o.traits(e.id)) id = e.id; }
     else if (e.type === 'close' || e.type === 'key') { next = null; if (state === 'locked' || state === 'pulling' || state === 'locking') to('leaving'); }
     else if (e.type === 'zoom') {
       if (!spent) {
