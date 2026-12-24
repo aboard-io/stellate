@@ -124,7 +124,6 @@ C.defs('path', [
       return Promise.resolve(window.S88L.fetchText('spl/' + g.script + '.spl')).then(src => src ? A.splRun(src) : /** @type {any} */ ({ ok: false, error: 'No script ' + g.script })).then((/** @type {any} */ r) => {
         if (!r.ok) { Host.say(r.error || 'The script stopped'); return null; }
         if (C.can('cube.try', { name: g.name })) C.exec('cube.try', { name: g.name }); return null; }); } },
-  { id: 'menu.cubeMake', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'GENERATE', icon: 'plus', tip: 'A new set: made by a script of the cube library, or resampled from the sound', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
 ]);
 const A = window.S88App;
 const D = window.S88D;
@@ -148,19 +147,6 @@ A.cubeGallery = () => {
     { head: 'THE HARMONY CUBE', items: [{ name: 'HARMONY', cmd: 'cube.try', args: { name: 'HARMONY' } }] }];
 };
 const OPN = (/** @type {unknown} */ k) => 'ABCD'[(+(k || 0)) & 3];
-// a path edited on a cube: each change its command, a drag's many one undo step (the merge the cube gives)
-/** @param {number} n @returns {CubePathEdit} */
-A.cubePathEdit = n => {
-  const xyz = /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z']), mo = (/** @type {string | undefined} */ m) => m ? { merge: m } : {};
-  return { cmds: ['path.addPlace', 'path.place', 'path.delPlace', 'path.point', 'path.tool'], tools: { n },
-    add: (at, p, m) => { C.exec('path.addPlace', { n, at, x: Math.round(p[0]), y: Math.round(p[1]), z: Math.round(p[2]) }, mo(m)); },
-    move: (i, p, m) => { xyz.forEach((key, q) => { const v = Math.round(clamp(p[q], 0, 127)), cur = (placesOf(C.ctx(), n)[i] || {})[key]; if (cur !== v) C.exec('path.place', { n, i, key, value: v }, mo(m)); }); },
-    del: i => { C.exec('path.delPlace', { n, i }); },
-    point: (key, i, m) => { C.exec('path.point', { n, key, value: i }, mo(m)); },
-    time: (i, ms, m) => { const q = placesOf(C.ctx(), n)[i]; if (q && q.sync) C.exec('path.place', { n, i, key: 'sync', value: 0 }, mo(m)); C.exec('path.place', { n, i, key: 'time', value: Math.round(clamp(ms, 0, 600000)) }, mo(m)); },
-    smooth: (i, on) => { C.exec('path.place', { n, i, key: 'smooth', value: on ? 1 : 0 }); },
-    ms: q => q.sync ? M._internal.SYNC_BEATS[clamp(q.sync | 0, 0, 12)] * 60000 / Math.max(1, (M.song && M.song.bpm) || 120) : +(q.time == null ? 400 : q.time) };
-};
 // ======================================================================= THE PATHS LIBRARY (song.paths)
 // docs/CUBE.md, "Paths are first-class". A path of the song's own: named, coloured, with its own clock (bars, ratio,
 // RESET or FREE), on no cube of its own. LAY copies it into a sound (patch.paths, which the engine plays), marked with
@@ -260,7 +246,6 @@ const PM = {
     return (ms < 10000 ? (ms / 1000).toFixed(1) : String(Math.round(ms / 1000))) + ' S'; },
 };
 A.pathMath = PM;
-A.pathLegMs = (/** @type {PathPlace} */ q) => legMs(q, bpmOf(M.song));
 /** a gesture or a trail (places, each with its time from the one before, or t: ms from the start) as a library path's places @param {any[]} list */
 const takePlaces = list => { const g = /** @type {any[]} */ (list).filter(q => q && typeof q === 'object'); let t = 0;
   const pts = g.map((q, i) => { t = q.t != null ? +q.t : t + (i ? +q.time || 0 : 0); return { x: clamp(Math.round(+q.x || 0), 0, 127), y: clamp(Math.round(+q.y || 0), 0, 127), z: clamp(Math.round(+q.z || 0), 0, 127), t }; });
@@ -272,7 +257,6 @@ const CLOCK = /** @type {Record<string, [string, number, number, number, string]
   bars: ['BARS', 0, 64, 0, 'One round of the path in this many bars. 0: its times as drawn'],
   ratio: ['RATIO', 0.125, 8, 1, 'How fast it goes round: 2 twice as fast, 0.5 half'] });
 const libSel = () => { const U = window.S88State.U, n = libOf(M.song).length; return n ? clamp(U.pathSel | 0, 0, n - 1) : -1; };
-A.pathLib = () => libOf(M.song);
 A.pathSel = libSel;
 const TOOLS = /** @type {Record<string, string>} */ ({ slower: 'SLOWER', faster: 'FASTER', smooth: 'SMOOTH', simpler: 'SIMPLER', even: 'EVEN' });
 const TOOL_ICON = /** @type {Record<string, string>} */ ({ slower: 'clipHalf', faster: 'clipDouble', smooth: 'smooth', simpler: 'noteJoin', even: 'ruler' });
@@ -297,11 +281,6 @@ const libMs = (lp, bpm) => PM.length(lp.places, lp.loop, bpm) * scaleOf(lp, bpm)
 const toolLib = (c, i, how) => { const lp = /** @type {LibPath} */ (libAt(c.s, i)), bpm = bpmOf(c.s), tempo = how === 'slower' || how === 'faster';
   const np = tempo && lp.bars > 0 ? Object.assign({}, lp, { bars: clamp(lp.bars * (how === 'slower' ? 2 : 0.5), 0.125, 64) }) : Object.assign({}, lp, tooled(lp, how, bpm));
   Host.say(lp.name + ': ' + (how === 'simpler' ? np.places.length + ' places' : how === 'smooth' ? (PM.eased(np.places) ? 'every leg eased' : 'every leg straight') : PM.said(libMs(np, bpm), bpm) + ' round')); return libPut(c.s, i, np); };
-/** what a path's tools are (a library path by its place i, a sound's own by its slot n) and what it says of itself */
-A.pathTools = (/** @type {{ i?: number, n?: number }} */ at) => { const c = C.ctx(), bpm = bpmOf(c.s), sp = at.n != null ? pathAt(c, at.n) : null, li = at.i != null ? at.i : sp ? libIdx(c.s, sp.lib) : -1, lp = li >= 0 ? libAt(c.s, li) : null;
-  if (!lp && !sp) return null; const cmd = lp ? 'paths.tool' : 'path.tool', args = lp ? { i: li } : { n: /** @type {number} */ (at.n) };
-  return { cmd, args, hows: Object.keys(TOOLS), said: PM.said(lp ? libMs(lp, bpm) : PM.length(/** @type {SoundPath} */ (sp).places || [], /** @type {SoundPath} */ (sp).loop, bpm), bpm), places: (lp || /** @type {SoundPath} */ (sp)).places.length,
-    items: Object.keys(TOOLS).map(how => ({ cmd, args: Object.assign({ how }, args) })) }; };
 C.defs('paths', [
   { id: 'paths.new', args: { name: 'str?' }, label: 'NEW PATH', short: 'NEW', icon: 'plus', when: c => libOf(c.s).length < M.LIB_PATHS, whyNot: () => 'The library holds ' + M.LIB_PATHS + ' paths',
     tip: 'A new path in the library: drag it onto a cube, then click places in it', gen: (c, r) => ({ name: 'P' + rnd(r, 99) }),
@@ -385,8 +364,6 @@ C.defs('paths', [
     gen: (c, r) => { const n = libOf(c.s).length; if (!n) return null; const i = rnd(r, n); return { i, key: r() < 0.5 ? 'loop' : 'rel', k: rnd(r, libOf(c.s)[i].places.length + 1) - 1 }; },
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), key = a.key === 'rel' ? 'rel' : 'loop', v = /** @type {any} */ (lp)[key] === a.k ? -1 : a.k | 0; // (pressed again on the same place: off)
       return libPut(c.s, a.i | 0, Object.assign({}, lp, { [key]: v })); } },
-  { id: 'paths.edit', args: {}, label: () => window.S88State.U.pathEdit ? 'DONE' : 'EDIT', icon: 'pencil', on: () => !!window.S88State.U.pathEdit, when: c => libOf(c.s).length > 0, needs: needLib, whyNot: () => 'No path yet',
-    tip: 'Open the path as a graph: time across, its place up. Drag, add and delete places', gen: () => ({}), run: () => { const U = window.S88State.U; U.pathEdit = U.pathEdit ? 0 : 1; } },
   { id: 'paths.lay', args: { i: 'int', k: 'int?' }, label: (c, a) => a.k != null ? 'LAY ON ' + OPN(a.k) : 'LAY ON THE SOUND', short: 'LAY', icon: 'link',
     when: (c, a) => okLib(c, a) && !!c.tr && (a.k == null ? pathsOf(c).length < M.NUM_PATHS || pathsOf(c).some(q => q && q.lib === (libAt(c.s, a.i) || {}).name) : !!cubeOp(c, a) && !c.drum), needs: needLib,
     whyNot: (c, a) => a.k != null ? 'A cube oscillator takes a path' : 'Four paths already: remove one first',
@@ -409,10 +386,6 @@ C.defs('paths', [
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < pl.length ? x : -1, i = libIdx(c.s, name), all = libOf(c.s);
       const np = M.libPath(Object.assign({}, i >= 0 ? all[i] : { col: all.length % 8 }, { name, places: pl, loop: pt(a.loop), rel: pt(a.rel) }));
       return i >= 0 ? libPut(c.s, i, np) : [O.set(['paths'], all.concat([np]))]; } },
-  { id: 'menu.pathMake', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'MAKE', short: 'MAKE', icon: 'dup', tip: 'A new path from this one: mirrored, backwards, slid, stretched, late or snapped', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'menu.pathTools', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'CHANGE THE PATH', short: 'PATH', icon: 'pencil', tip: 'How long one round takes. Click to slow, speed, smooth or simplify the path', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'paths.pick', args: { i: 'int' }, label: 'CHOOSE THE PATH', noIcon: 'a row', when: okLib, needs: needLib, on: (c, a) => libSel() === a.i, tip: 'Choose the path: its clock and what can be made from it',
-    gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null, run: (c, a) => { window.S88State.U.pathSel = a.i | 0; } },
   { id: 'cube.rec', args: { id: 'str' }, label: 'REC', short: 'REC', icon: 'rec', on: (c, a) => !!window.S88State.U.cubeRec[String(a.id)], when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube',
     tip: (c, a) => window.S88State.U.cubeRec[String(a.id)] ? 'Recording: drag the point, and the gesture loops as a path' : 'Arm: the next drag of the point is recorded as a path that loops',
     gen: () => ({ id: 'test' }), run: (c, a) => { const R = window.S88State.U.cubeRec, k = String(a.id); if (R[k]) delete R[k]; else R[k] = 1; } },
@@ -552,5 +525,4 @@ C.defs('path', [
 const morphPath = (c, a) => { const op = cubeOp(c, a), TP = A.tableParts; if (!op || !TP || !TP.isAuto(op.morph)) return null;
   const set = TP.sets().find(q => q.name === op.table); if (!set) return null; const d = TP.dimsOf(set), p = TP.pathOf(op, d); if (!p || p.pts.length < 2) return null;
   return p.pts.map((q, i) => M.place({ x: d[0] > 1 ? Math.round(q[0] / (d[0] - 1) * 127) : 0, y: d[1] > 1 ? Math.round(q[1] / (d[1] - 1) * 127) : 0, z: d[2] > 1 ? Math.round(q[2] / (d[2] - 1) * 127) : 0, time: i ? Math.round(p.ms[i - 1]) : 0 })); };
-window.S88App.pathParts = { PLACE, SYNCS, pathsOf, placesOf, toCopy, fromCopy, copiesOf, CLOCK, DERIVE, FKEY, fspan };
 })();

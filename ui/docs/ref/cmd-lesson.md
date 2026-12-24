@@ -29,7 +29,6 @@ Table: Commands on this page
 | [`course.restore`](#course-restore) | Puts the fixed melody of the cello back as it was. |
 | [`course.resume`](#course-resume) | Goes back to the place where you left a course. |
 | [`course.skip`](#course-skip) | Goes to the next phase without the check. |
-| [`course.staff`](#course-staff) | Changes between the staff, where you read both voices, and the grid, where you edit the notes. |
 | [`course.stop`](#course-stop) | Leaves the course. |
 | [`course.visit`](#course-visit) | Goes to a phase and a cantus of the counterpoint course. |
 
@@ -374,7 +373,7 @@ course.read step=16
 
 The song does not change.
 
-See also: [`course.staff`](cmd-lesson.md#course-staff), [`course.mark`](cmd-lesson.md#course-mark).
+See also: [`course.mark`](cmd-lesson.md#course-mark).
 
 ## course.restore
 
@@ -451,26 +450,6 @@ and 13 more changes
 ```
 
 See also: [`course.next`](cmd-lesson.md#course-next), [`course.back`](cmd-lesson.md#course-back).
-
-## course.staff
-
-```text
-course.staff
-```
-
-Changes between the staff, where you read both voices, and the grid, where you edit the notes.
-
-Needs: a course that shows a score. `course.show` opens it. Changes: the screen, not the song.
-
-```spl alone
-course.open name="counterpoint"
-course.skip
-course.staff
-```
-
-The song does not change.
-
-See also: [`course.read`](cmd-lesson.md#course-read), [Taking scores apart](../scores.md).
 
 ## course.stop
 

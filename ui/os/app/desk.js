@@ -7,7 +7,6 @@ const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 /** @type {<T>(o: T) => T} */
 const clone = o => JSON.parse(JSON.stringify(o));
-const SEND_COL = ['t3', 't5', 't6'];
 const GROUP_COL = ['t2', 't7'];
 A.GROUP_COL = GROUP_COL;
 U.mix = U.mix || /** @type {UiState['mix']} */ ({});
@@ -21,7 +20,6 @@ const EQ_DEF = () => (M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 
 const isDrum = tr => !!tr && tr.mode === 3 && Array.isArray(tr.kit) && tr.kit.length > 0;
 // a pad's strip, every value filled in (as it came: pass-through)
 A.padStrip = (tr, p) => Object.assign(M.PAD_STRIP_DEFAULTS(), ((tr && tr.kit && tr.kit[p]) || {}).strip || {});
-A.padSplit = (tr, p) => isDrum(tr) && !M.padStripPass(((tr.kit || [])[p] || {}).strip);
 const padOps = (/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ p, /** @type {(st: FullPadStrip) => void} */ fn) => { const st = clone(A.padStrip(s.tracks[t], p)); fn(st); return O.equal(st, ((s.tracks[t].kit || [])[p] || {}).strip) ? [] : [O.set(['tracks', t, 'kit', p, 'strip'], st)]; };
 const groupOf = (/** @type {Song} */ s, /** @type {number} */ g) => groups(s)[g];
 const groupOps = (/** @type {Song} */ s, /** @type {number} */ g, /** @type {(x: Group) => void} */ fn) => { const x = clone(groupOf(s, g)); fn(x); return [O.set(['groups', g], x)]; };
@@ -54,7 +52,6 @@ A.insOps = (s, a, fn) => {
 };
 /** a group's name as it was made (none given): SUB n, or an older song's GROUP n @param {string} name @param {number} g */
 A.plainBus = (name, g) => name === 'SUB ' + (g + 1) || name === 'GROUP ' + (g + 1);
-A.insName = (s, a) => a.loss != null ? 'LOOP ' + (a.loss + 1) : a.g != null ? (groupOf(s, a.g) || {}).name || 'GROUP' : a.pad != null ? A.padName(s.tracks[/** @type {number} */ (a.t)], a.pad) : (s.tracks[/** @type {number} */ (a.t)] || {}).name || '';
 // the strip MIX's insert panel edits: the track selected, or a GROUP or a pad picked on its strip
 A.deskSel = () => { const x = U.mix.sel, s = M.song; if (x && x.g != null && groupOf(s, x.g)) return { g: x.g }; if (x && x.pad != null && x.t === U.track && isDrum(s.tracks[x.t])) return { t: x.t, pad: x.pad }; return { t: U.track }; };
 // ---- the KEY (section 35): what a COMPRESSOR or NOISE GATE listens to: itself, another track, a kit's pad
@@ -255,22 +252,7 @@ const EQ_BANDS = [['low', 'LO', 'EQ LOW'], ['mid', 'MID', 'EQ MID'], ['midF', 'M
 A.EQ_BANDS = EQ_BANDS;
 /** every band of an EQ, for the master's command: the five above and the rest */
 const ALL_BANDS = EQ_BANDS.concat([['lowF', 'LF', 'LOW FREQ'], ['midQ', 'MQ', 'MID WIDTH'], ['highF', 'HF', 'HIGH FREQ'], ['mid2', 'M2', 'EQ MID 2'], ['mid2F', 'M2F', 'MID 2 FREQ'], ['mid2Q', 'M2Q', 'MID 2 WIDTH'], ['top', 'HC', 'HIGH CUT']]);
-const EQ_ORDER = [EQ_BANDS[4], EQ_BANDS[0], EQ_BANDS[1], EQ_BANDS[2], EQ_BANDS[3]]; // (as a track's strip has them: LC, LO, MID, MF, HI)
-/** @type {(b: string) => (v: number) => string} */
-const eqFmt = b => b === 'cut' ? v => v > 0 ? String(Math.round(M.eqCutHz(v))) : 'OFF' : b === 'midF' ? v => { const hz = M.eqMidHz(v); return hz >= 1000 ? (Math.round(hz / 100) / 10) + 'K' : String(Math.round(hz)); } : v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1); };
 const eqSet = (/** @type {EqSettings | null | undefined} */ eq, /** @type {string} */ band, /** @type {number | string} */ v) => Object.assign({}, EQ_DEF(), eq || {}, { [band]: clamp(Math.round(+v * 10) / 10, 0, 127) });
-// Track output is exclusive. Show both ends before moving a track from
-// another bus. Choosing an existing member sends it straight to master.
-const groupInputs = (/** @type {Song} */ s, /** @type {number} */ g) => {
-  if (!groupOf(s,g)) return [];
-  return s.tracks.map((track,t)=>{
-    const from=track.out || 0, value=from===g+1?0:g+1;
-    const bus=(/** @type {number} */ v)=>v?'BUS '+v:'MASTER';
-    return {label:(t+1)+' '+track.name,icon:D.MODE_ICON[track.mode] || 'mPOLY',
-      hint:bus(from)+' > '+bus(value),tip:'Move '+track.name+' from '+outName(s,from)+' to '+outName(s,value),
-      cmd:'track.out',args:{t,value}};
-  });
-};
 // where a strip may go: each group, and after the last a new one (HIG 11: it is made and the strip sent to it, one undo step)
 const groupChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < (M.MAX_GROUPS || 2) ? ['A NEW GROUP'] : []);
 // (a number past the new one makes each group up to it)
@@ -294,8 +276,6 @@ const eqName = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.
 /** ops that set some of the master's settings: a song with no master settings gets them all @param {Song} s @param {any} some @returns {Op[]} */
 A.mixOps = (s, some) => s.mix ? Object.keys(some).map(k => O.set(['mix', k], some[k])) : [O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), some))];
 C.defs('mix', [
-  { id:'menu.groupInputs',screen: 'It opens a list on the page', args:{open:'fn?'},label:'GROUP INPUTS',icon:'mixRoute',
-    tip:'Choose which tracks play through this group',gen:()=>({}),run:(c,a)=>a.open?.() },
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
     value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => { const gs = groups((c || C.ctx()).s); return ['MASTER'].concat(groupChoices(gs)); }, prep: newGroup }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
@@ -308,9 +288,6 @@ C.defs('mix', [
   { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && !!(c.s.fx || [])[a.k],
     tip: (c, a) => sendOf(a.k) + ' of ' + (c.s.tracks[a.t] || c.tr).name + sendTip(sendsPre(c.s.tracks[a.t], a.k)),
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), k: rnd(r, 3) }), run: (c, a) => [O.set(['tracks', a.t, 'sendPre'], flipPre(c.s.tracks[a.t].sendPre)(a.k))] },
-  { id: 'mix.pads', args: { pad: 'int?', t: 'int' }, label: 'THE PAD STRIPS', short: 'PADS', icon: (c, a) => U.mix.pads[a.t] ? 'left' : 'right', on: (c, a) => !!U.mix.pads[a.t], when: (c, a) => isDrum(c.s.tracks[a.t]),
-    tip: (c, a) => (U.mix.pads[a.t] ? 'Fold away the pad strips of ' : 'Open a strip for each pad of ') + (c.s.tracks[a.t] || c.tr).name, gen: padGen,
-    run: (c, a) => { U.mix.pads[a.t] = !U.mix.pads[a.t]; if (!U.mix.pads[a.t] && U.mix.sel && U.mix.sel.t === a.t) U.mix.sel = null; } },
   // ---- the GROUPs
   { id: 'group.add', args: {}, writes: ['groups'], label: 'ADD A GROUP', short: 'GROUP', icon: 'plus', when: c => groups(c.s).length < (M.MAX_GROUPS || 2), whyNot: () => M.MAX_GROUPS + ' groups at most',
     tip: 'Add a group bus: send tracks to it, give it inserts, EQ, a level and sends', gen: () => ({}),
@@ -439,6 +416,4 @@ const bindRun = (id, args, extra) => Object.assign({ cmd: id, args, tip: C.tipOf
   dest: A.destFor ? A.destFor(id, args) : null }, extra);
 A.bindRun = bindRun;
 
-// what a surface reads to draw the page
-A.deskLo = { groupInputs, SEND_COL, GROUP_COL, EQ_DEF, groupOf, SENDK, EQ_ORDER, eqFmt, bindRun };
 })();

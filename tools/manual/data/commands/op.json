@@ -39,18 +39,6 @@
     "table.use"
    ]
   },
-  "op.tab": {
-   "about": "Shows the sound of an operator on its card, or its own mangles.",
-   "args": {
-    "tab": "`\"SOUND\"` or `\"MANGLE\"`."
-   },
-   "needs": "for `\"MANGLE\"`, an operator that is not OFF, on a track that is not in DRUMS",
-   "example": "track.select t=2\nop.tab k=0 tab=\"MANGLE\"",
-   "see": [
-    "op.select",
-    "mangles"
-   ]
-  },
   "op.select": {
    "about": "Selects an operator. The commands for its wavetable path act on the selected one.",
    "example": "track.select t=2\nop.select k=1",
@@ -119,17 +107,6 @@
     "op.kind",
     "op.chorus",
     "env.value"
-   ]
-  },
-  "op.face": {
-   "about": "Turns the card of a TABLE operator to its other side.",
-   "args": {
-    "v": "0 shows the pitch, the unison, the pan and the volume envelope. 1 shows the place in the set and what moves it."
-   },
-   "needs": "a TABLE operator",
-   "example": "track.select t=2\nop.face k=0 v=1",
-   "see": [
-    "op.tab"
    ]
   },
   "op.morph": {
@@ -288,7 +265,6 @@
    "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.value k=0 i=134 value=4",
    "see": [
     "fm.op",
-    "fm.view",
     "op.kind"
    ]
   },
@@ -301,20 +277,6 @@
    "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.op k=0 op=2",
    "see": [
     "fm.value"
-   ]
-  },
-  "fm.view": {
-   "about": "Chooses what the FM page shows.",
-   "args": {
-    "v": "0 shows the envelopes, levels and pitches. 1 shows the scaling over the keyboard and the velocity. 2 shows the bank of 32 voices."
-   },
-   "ranges": {
-    "v": "0 to 2"
-   },
-   "example": "track.select t=2\nfm.view v=2",
-   "see": [
-    "fm.op",
-    "fm.slot"
    ]
   },
   "fm.name": {
@@ -370,11 +332,10 @@
   },
   "fm.slot": {
    "about": "Selects a slot of the bank of FM voices.",
-   "example": "track.select t=2\nfm.view v=2\nfm.slot i=4",
+   "example": "track.select t=2\nfm.slot i=4",
    "see": [
     "fm.slotHear",
-    "fm.slotStore",
-    "fm.view"
+    "fm.slotStore"
    ]
   },
   "fm.slotHear": {

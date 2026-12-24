@@ -326,15 +326,13 @@ This is one of two sections with the number 50. The other is [the filter library
 
 ## 51. The blocks
 
-`A.help.blocks()` in `ui/os/app/help.js` describes every block of the three microcodes. It reads the microcodes' own tables, so it always matches the code. The console's `help` finds them.
-
 | Group | Used in | Table |
 | --- | --- | --- |
 | SOUND | MUSIC EFFECT and VOICE DESIGN | `S88Micro.NODES` |
 | NOTES | MANGLER DESIGN | `S88Note.NODES` |
 | PICTURES | VIDEO EFFECT and WIPE DESIGN | `S88Pix.NODES` |
 
-A description gives the block's name, what it does, its inputs and outputs, and each setting's lowest, highest and first value. A sound block's sockets are marked S for a signal and C for a control. `help.hear` runs the block over four plucked notes in the browser and plays the result. It does not touch the engine or your tracks. NATIVE has no HEAR, because it calls the engine's own code.
+A description gives the block's name, what it does, its inputs and outputs, and each setting's lowest, highest and first value. A sound block's sockets are marked S for a signal and C for a control.
 
 ### Your own blocks
 

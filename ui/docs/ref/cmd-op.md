@@ -32,10 +32,8 @@ Table: Commands on this page
 | [`fm.slotSend`](#fm-slotsend) | Puts the voice of a slot on a track, without a note. |
 | [`fm.slotStore`](#fm-slotstore) | Stores the FM voice of the selected sound in a slot of the bank. |
 | [`fm.value`](#fm-value) | Sets one number of an FM voice. |
-| [`fm.view`](#fm-view) | Chooses what the FM page shows. |
 | [`op.chorus`](#op-chorus) | Tunes the unison of an operator by a ratio in place of cents. |
 | [`op.copy`](#op-copy) | Copies an operator to the one after it: A to B, B to C, C to D and D to A. |
-| [`op.face`](#op-face) | Turns the card of a TABLE operator to its other side. |
 | [`op.init`](#op-init) | Resets every value of an operator. |
 | [`op.keep`](#op-keep) | Saves an operator in the library as an operator sound of your own. |
 | [`op.kind`](#op-kind) | Chooses what an operator is. |
@@ -53,7 +51,6 @@ Table: Commands on this page
 | [`op.select`](#op-select) | Selects an operator. |
 | [`op.shape`](#op-shape) | Puts an operator on a wavetable set, and on one of the waves in it. |
 | [`op.slice`](#op-slice) | Chooses which slice of a chopped recording an operator plays. |
-| [`op.tab`](#op-tab) | Shows the sound of an operator on its card, or its own mangles. |
 | [`op.table`](#op-table) | Chooses the wavetable set of an operator by its number. |
 | [`op.trick`](#op-trick) | Ties the wave of an operator to another operator, as sound chips do. |
 | [`op.value`](#op-value) | Sets one value of an operator. |
@@ -401,13 +398,12 @@ Table: Arguments of fm.slot
 
 ```spl alone
 track.select t=2
-fm.view v=2
 fm.slot i=4
 ```
 
 The song does not change.
 
-See also: [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotStore`](cmd-op.md#fm-slotstore), [`fm.view`](cmd-op.md#fm-view).
+See also: [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotStore`](cmd-op.md#fm-slotstore).
 
 ## fm.slotHear
 
@@ -571,30 +567,7 @@ fm.value k=0 i=134 value=4
 song.tracks[2].patch.ops[0].fm[134]: was 0, now 4
 ```
 
-See also: [`fm.op`](cmd-op.md#fm-op), [`fm.view`](cmd-op.md#fm-view), [`op.kind`](cmd-op.md#op-kind).
-
-## fm.view
-
-```text
-fm.view v=WHOLE
-```
-
-Chooses what the FM page shows.
-
-Table: Arguments of fm.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 shows the envelopes, levels and pitches. 1 shows the scaling over the keyboard and the velocity. 2 shows the bank of 32 voices. |
-
-```spl alone
-track.select t=2
-fm.view v=2
-```
-
-The song does not change.
-
-See also: [`fm.op`](cmd-op.md#fm-op), [`fm.slot`](cmd-op.md#fm-slot).
+See also: [`fm.op`](cmd-op.md#fm-op), [`op.kind`](cmd-op.md#op-kind).
 
 ## op.chorus
 
@@ -652,32 +625,6 @@ and 2 more changes
 ```
 
 See also: [`op.init`](cmd-op.md#op-init), [`op.kind`](cmd-op.md#op-kind).
-
-## op.face
-
-```text
-op.face k=WHOLE v=WHOLE
-```
-
-Turns the card of a TABLE operator to its other side.
-
-Table: Arguments of op.face
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `v` | whole number | Yes |  |  | 0 shows the pitch, the unison, the pan and the volume envelope. 1 shows the place in the set and what moves it. |
-
-Needs: a TABLE operator.
-
-```spl alone
-track.select t=2
-op.face k=0 v=1
-```
-
-The song does not change.
-
-See also: [`op.tab`](cmd-op.md#op-tab).
 
 ## op.init
 
@@ -1170,32 +1117,6 @@ song.tracks[2].patch.ops[0].slice: was -2, now 1
 ```
 
 See also: [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [Samples](../samples.md).
-
-## op.tab
-
-```text
-op.tab k=WHOLE tab=TEXT
-```
-
-Shows the sound of an operator on its card, or its own mangles.
-
-Table: Arguments of op.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `tab` | string | Yes |  |  | `"SOUND"` or `"MANGLE"`. |
-
-Needs: for `"MANGLE"`, an operator that is not OFF, on a track that is not in DRUMS.
-
-```spl alone
-track.select t=2
-op.tab k=0 tab="MANGLE"
-```
-
-The song does not change.
-
-See also: [`op.select`](cmd-op.md#op-select), [`mangles`](lib-presets.md#mangles).
 
 ## op.table
 

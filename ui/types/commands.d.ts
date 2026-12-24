@@ -253,7 +253,5 @@ interface S88AppApi {
   /** a pad's name without its number or PAD in front */
   drumFace(tr: Track | null | undefined, k:number): {icon:string|null;label:string;role:string;kit:string};
   padShort(tr: Track | null | undefined, k: number): string;
-  // (ui/os/app/memory.js, typed with it)
-  MEM_KINDS: any; memCpu: any; memStoreOf: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, sc: any) => { lines: string[][], verdict: string[][] };
 }
 declare var S88App: S88AppApi;

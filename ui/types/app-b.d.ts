@@ -12,53 +12,20 @@ interface S88AppApi {
     dstId(m: Partial<Route>): string; SRC_SHORT: string[]; GSHORT: Record<string, string>; NL(): number; NR(): number;
     stepsOf(L: Partial<Lfo>): number[]; divOf(L: Partial<Lfo>): number; unitOf(m: Partial<Route> | null | undefined): RouteUnit;
   }; // (mod.js)
-  routeAmountText(m: Route): string; // (mod.js)
   /** the routes of the track's sound that move a destination: [route, its slot] */
-  routesTo(dest: ModDest): [Route, number][]; // (mod.js)
-  /** how far the routes to a destination move a value from v, within min..max; null when none does (mod.js) */
-  modReach(dest: ModDest, v: number, min: number, max: number): [number, number] | null;
-  destShown(id: string, t?: number): boolean; // (mod.js, spec 73)
-  driverParts: {
-    clamp(v: number, a: number, b: number): number; TABS: DriverTab[]; TNAME: string[]; TTIP: string[]; TCOL: string[]; RATES: string[]; OPN: string[];
-    table(): DriverTable; DRIVES: Record<number, string[]>; drivable(pt: Partial<Patch>, tab: number, k: number): boolean; patchOf(c: CommandCtx): Partial<Patch>;
-    selOf(c: CommandCtx, k: number): number; waveNames(c: CommandCtx): string[]; waveVals(c: CommandCtx): number[]; SHORTW: Record<string, string>;
-    FLAGS: [string, number, string][]; fmtV(k: number, r: DriverRow): string; hex(n: number): string;
-    sim(drv: Driver | null | undefined, pt: Partial<Patch> | null | undefined, n: number): DriverSim; spanOf(S: DriverSim, k: number): number;
-    cursorOf(S: DriverSim, k: number, tick: number | null | undefined, span: number): number;
-    segsOf(S: DriverSim, k: number, span: number): { row: number; t0: number; t1: number }[]; PD_FN: ((p: number) => number)[];
-    firstOp(pt: Partial<Patch>, mask: number): Partial<Operator>; filterName(pt: Partial<Patch>): string; liveOf(c0: { drum: boolean }): number[] | null; tickMs(d: Driver): string;
-  }; // (driver.js)
-  chipParts: Record<string, any>; // (chip.js, section 63)
-  pathParts: Record<string, any>; // (path.js, docs/CUBE.md part two)
+  routesTo(dest: ModDest): [Route, number][];
+  destShown(id: string, t?: number): boolean; // (path.js, docs/CUBE.md part two)
   /** an operator's MANGLE tab: any operator that sounds, on a pitched track */
   opChainOk(c: CommandCtx, k: number): boolean; // (sound.js)
-  opTabOf(c: CommandCtx, k: number): 'MANGLE' | 'SOUND'; // (sound.js)
-  popToggle(id: string): void; // (sound.js)
-  /** a SAMPLE operator's ROOT as it plays: its own, or the sample's */
-  sampleRoot(op: Operator | null | undefined): number; // (sound.js)
   sliceIndex(op: Operator): number; // (sound.js)
   sliceOpts(op: Operator | null | undefined): string[]; // (sound.js)
   soundLo: { OPF: Record<string, SoundField>; ENVF: Record<string, SoundField>; PF: Record<string, SoundField>; OPN: string[] }; // (sound.js)
   /** operator k of the sound in front */
   soundOp(c: CommandCtx, k: number): Operator; // (sound.js)
   /** (57.9) the operator sound an operator was last loaded from ('' none), and its shape: the radar's ghost (sound.js) */
-  opFromSet(k: number, name: string): void; opRef(k: number): { name: string, op: Partial<Operator> };
-  opUnison(op: Partial<Operator> | null | undefined): boolean; // (sound.js: UNISON, SPRD and CHORUS, spec 57.2)
-  soundParts: {
-    OPN: string[]; clamp(v: number, a: number, b: number): number; rnd(r: () => number, n: number): number; PP(c: CommandCtx): Path;
-    opOf(c: CommandCtx, k: number): Operator; chainOk(c: CommandCtx, k: number): boolean; tabOf(c: CommandCtx, k: number): 'MANGLE' | 'SOUND';
-    OPF: Record<string, SoundField>; ENVF: Record<string, SoundField>; f(T: Record<string, SoundField>, key: string): SoundField;
-    opBind<X extends object = {}>(k: number, key: string, extra?: X): SoundBind & X;
-    envBind<X extends object = {}>(where: string, k: number, key: string, extra?: X): SoundBind & { lw: number } & X;
-    pBind<X extends object = {}>(key: string, extra?: X): SoundBind & X;
-    MORPH_MODES: string[]; AXES: string[]; morphMode(op: Partial<Operator> | null | undefined): number;
-    tableSetOf(op: Partial<Operator>): TableSetView | null; morphEnvOf(op: Partial<Operator>): { env: Env; depth: number; axis: number };
-    axisDrivers(pt: Patch, k: number): string[]; ENV_HANDLES: string[][];
-  }; // (sound.js)
+  opFromSet(k: number, name: string): void; // (sound.js)
   /** the sound in front's path: the track's patch, or on a drum track the selected pad's */
   soundPath(c: CommandCtx): Path; // (sound.js)
-  /** an OSC's waves for a menu, by family */
-  waveItems(k: number, op: Operator): MenuItem[]; // (sound.js)
   vidParts: {
     barField(k:number):{min:number;max:number;pixelsPerStep:number;get:()=>number;set:(v:number)=>void};
     vid: VidApi; rnd(r: () => number, n: number): number; CH: number[]; NV: number; chGen(c: CommandCtx, r: () => number): CommandArgs; nth(a: CommandArgs): string;
@@ -76,100 +43,38 @@ interface S88AppApi {
   /** track.eq's defaults, 0..127 each */
   EQ_DEF: ReturnType<S88Model['EQ_DEFAULTS']>; // (perform.js)
   PERF: PerfDef[]; // (perform.js)
-  PERF_BH: number; // (perform.js)
-  PERF_COLS: number; // (perform.js)
-  PERF_HEAD: number; // (perform.js)
-  /** which bars a PERFORM row shows: [name, the controls' k, tip] */
-  PERF_SETS: [string, string[], string][]; // (perform.js)
-  PERF_W: number; // (perform.js)
   /** SMOOTH as a length in steps */
   SMOOTH_STEPS: Record<string, number>; // (perform.js)
-  perfCtl(t: number, k: string): PerfCtl | null; // (perform.js)
-  perfCtlMaster(k: string): PerfCtl | null; // (perform.js)
-  /** the controls a PERFORM row shows now */
-  perfKeys(): string[]; // (perform.js)
   /** the recorded lanes of a track's current pattern a perform control writes */
   perfLanes(t: number): number[]; // (perform.js)
-  perfRowH(ti: number, base: number): number; // (perform.js)
-  perfSlides(): boolean; // (perform.js)
-  perfValue(t: number, k: string): number; // (perform.js)
-  performParts: {
-    rnd(r: () => number, n: number): number; PERF: PerfDef[]; MASTER: { k: string; name: string; col: string }[];
-    REMIX: [string, string, string, string][]; SLICES: string[]; LENS: string[]; LEN_BARS: number[]; RX(): RemixUi; remixStop(): void; rxRunning(): boolean; rxState(): { f: number; text: string; armed: boolean; tip: string };
-    smoothNow(): string; ctl(t: number, k: string): PerfCtl | null; ctlMaster(k: string): PerfCtl | null; valueOf(c: PerfCtl): number;
-    setOps(c: PerfCtl, v: number): Op[]; PLAYS: string[]; heard(mo: MotionUi, to: number, sm: string, play: string): [number, number][];
-    recordLane(t: number, dst: string, mo: { pts: [number, number][]; step0: number }, q: { min: number; max: number }, play: string): Op[];
-    okTrack(c: CommandCtx, a: CommandArgs): boolean; curPat(c: CommandCtx, t: number): Pattern | null;
-  }; // (perform.js)
-  /** where a row's controls of height bh sit */
-  rowFoot(y: number, rowH: number, bh: number): number; // (perform.js)
   FOLLOWS: string[]; // (shell.js)
-  FOLLOW_SHORT: string[]; // (shell.js)
   FOLLOW_TIP: string[]; // (shell.js)
-  addTrackItems(): MenuItem[]; // (shell.js)
   /** what went wrong drawing, for the tests */
   errors: string[]; // (shell.js)
   /** the song out as a floppy PNG: its bytes, null when it failed */
   exportSong(): Promise<Uint8Array | null>; // (shell.js)
-  followItems(t: number): MenuItem[]; // (shell.js)
   /** a pad of a DRUMS track muted (padMute) or soloed (padSolo) live */
   padBit(tr: Track | null | undefined, key: 'padMute' | 'padSolo', k: number): boolean; // (shell.js)
   /** a pad silent now (muted, or another soloed) */
   padMix(tr: Track, k: number): {mute:boolean,solo:boolean,off:boolean,status:string,icon:string|null};
   padOff(tr: Track | undefined, k: number): boolean; // (shell.js)
-  shellParts: {
-    ROW1: number; ROW2: number; chart(): TransportState; sceneName(i: number): string; QW: string;
-    Bt: BootLog; GUARD_MS: number;
-  }; // (shell.js)
   /** the pitched tracks that do not follow the chords */
-  unfollowing(s: Song): number[]; // (shell.js)
-  /** the neutral tract's areas, glottis to lips (44 points, cm2) */
-  TRACT_REST: number[]; // (voice.js)
-  /** the vowels' places in the square, 0..127 a side */
-  VOWEL_SQUARE: { k: string; x: number; y: number }[]; // (voice.js)
-  /** the tract's centre line, glottis to lips, and its normals */
-  tractLine(): { x: number; y: number; nx: number; ny: number }[]; // (voice.js)
-  /** the tract the engine sings now (at rest: TRACT_REST) */
-  tractQ(area: number[]): [number, number];
-  squareNow(): { x: number; y: number } | null;
-  wordAt(line: string, track: number): number;
-  SUNG_CUBE: { axes: string[]; notes: number[]; vowels: string[]; efforts: string[] };
-  cubeVowel(q1: number, q2: number): number;
-  cubeRegister(m: number): number;
-  cubeNow(): { x: number; y: number; z: number; note: number | null; live: boolean };
-  tractNow(): number[]; // (voice.js)
-  voiceParts: {
-    sp(key: string, extra?: Partial<NonNullable<CommandSpec['value']>>): { path(c: CommandCtx): Path } & Partial<NonNullable<CommandSpec['value']>>;
-    ENG_SHORT: string[]; GLOTTIS: string[];
-    isPath(m: { stages?: { x?: number; y?: number }[] } | null | undefined): m is VoicePath;
-    SQ: { aim: boolean }; VELUM_AT: number;
-  }; // (voice.js)
+  unfollowing(s: Song): number[];
+  wordAt(line: string, track: number): number; // (voice.js)
   /** the operator shown the width of all four in SOUND, -1 none */
-  voiceWideOp(pt: Patch): number; // (voice.js)
-  /** a path's edits, for a cube (path.js) */
-  cubePathEdit(n: number): CubePathEdit;
-  /** the song's PATHS library (os/app/path.js), the path chosen in it (-1 none), and a path's maths */
-  pathLib(): LibPath[];
+  voiceWideOp(pt: Patch): number;
   pathSel(): number;
-  pathMath: any;
-  /** a path's tools (SLOWER, FASTER, SMOOTH, SIMPLER, EVEN), their command and how long a round is said; null: no such path */
-  pathTools(at: { i?: number; n?: number }): { cmd: string; args: CommandArgs; hows: string[]; said: string; places: number; items: { cmd: string; args: CommandArgs }[] } | null;
-  voiceOpK(c: CommandCtx): number; // (voice.js: the VOICE operator the pages edit)
+  pathMath: any; // (voice.js: the VOICE operator the pages edit)
   voiceK(): number;
-  voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: its own voice, or its type's)
-  VOICE_FIELDS: string[]; // (voice.js: THE VOICE's values, in order)
-  hasVoice(c: CommandCtx): boolean; // (voice.js: the sound has a VOICE operator)
-  voiceItems(): MenuItem[]; // (voice.js: the VOICES menu)
+  voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
+  hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   /** a song saved since the disk box last asked */
   filesDirty: boolean; // (files.js)
   filesParts: FilesParts; // (files.js)
   filesRefresh(): void; // (files.js)
   bandParts: BandParts; // (band.js)
   /** a song made: COMPOSE steps aside for ARRANGE */
-  toArrange(): void; // (band.js)
-  AUDIO_CLIPF: Record<string, AudioClipField>; // (audio.js)
-  AUDIO_FX: string[]; // (audio.js)
-  AUDIO_WINDOWS: string[]; // (audio.js)
+  toArrange(): void; // (audio.js)
   AUDIO_TOOLS: AudioTool[]; // (audio.js)
   /** the takes no song in the history points at, let go */
   audioGc(): void; // (audio.js)
@@ -178,22 +83,12 @@ interface S88AppApi {
     fmtStep(v: number): string; fmtSecs(f: number, rate: number): string; CLIPF: Record<string, AudioClipField>;
     peaksOf(id: number, from: number, to: number, cols: number): number[] | null;
   }; // (audio.js)
-  audioPeaksOf(id: number, from: number, to: number, cols: number): number[] | null; // (audio.js)
   /** a clip's length on the song, in sixteenths */
   clipSteps(cl: AudioClip, bpm: number): number; // (audio.js)
-  fmtTakeLen(f: number, rate: number): string; // (audio.js)
   CHOP_BY: ChopBy[]; // (sample.js)
-  sampleParts: {
-    peakOf(i: number, cols: number): SamplePeaks | null; listNow(): SampleGroup[]; zoneFor(g: SampleGroup, note: number): number;
-    audition(g: SampleGroup): void; CHOP_BY: ChopBy[];
-  }; // (sample.js)
-  /** the zone the waveform shows (and CHOP chops), -1 none */
-  sampleZoneShown(): number; // (sample.js)
-  useSample(g: SampleGroup | null | undefined): boolean; // (sample.js)
   /** a sample's loop as this song plays it: a library sample's moved one (song.sampleLoops, 62.5), else its own; -1 none */
   sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
-  bandBuild(name: string): Promise<void>; // (genres.js)
   bandMake(name: string, seed: number, lesson?: boolean): Promise<SongData>; // (genres.js)
   genreParts: { GS: GenreList; genres(): GenreRow[]; genreRec(name: string): GenreRow | null; famCol(f: string): string }; // (genres.js)
   /** a cube being made (RESAMPLE TO CUBE) */
@@ -204,17 +99,14 @@ interface S88AppApi {
   rsPeak(rs: Resynth, h: number): number;
   cubePatch(name: string): Patch; // (cube.js)
   budget(): BudgetNow; // (budget.js)
-  budgetAsk(): void; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
   knobAt(at: string): { name: string; value: number; ops(u: number): any[] } | null; // (midi-knobs.js)
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
   keptSong(name: string): Promise<any>; // (dj.js)
-  mpeSet(o: Partial<{ lower: number; upper: number; bend: number; masterBend: number }>): void; // (mpe.js)
-  budgetParts: { MB(b: number): string; FREE: number }; // (budget.js)
+  mpeSet(o: Partial<{ lower: number; upper: number; bend: number; masterBend: number }>): void; // (budget.js)
   budgetRaw(): Partial<EngineBudget>; // (budget.js)
   patchCost(p: Partial<Patch> | null | undefined): number; // (budget.js)
-  stealFlash(t: number): boolean; // (budget.js)
 }
 
 /** what the table pickers read of a song with cubes (cube.js: D.tableSets) */
@@ -390,13 +282,6 @@ interface S88AppApi {
   tapeTimes:Record<string,number>;
   studioOn(a: CommandArgs): boolean; // (a studio tool on the track: its button lit)
   DESIGN_MACHINE: { name: string; about: string; ported: boolean }[];
-  /** the node kinds ADD A NODE offers (S88Micro.NODES but IN and OUT) */
-  /** the node kinds ADD A NODE offers the tool open */
-  designNodeTypes(): string[];
-  /** your blocks (roadmap 4): sound designs saved as one */
-  designBlocks(): { name: string; about?: string; graph: MicroGraph; defaults?: number[] }[];
-  /** (SPL, 53) the script run: one undo step, its output and its failing line kept in U.spl */
-  panelItems(): MenuItem[];
   hasPanel(): boolean;
   panelControl(key:string,scene?:boolean): ScriptWidget | undefined;
   panelButtons:Record<string,string>;
@@ -410,7 +295,6 @@ interface S88AppApi {
   closePanel(): void;
   runPanel(src: string): Promise<SplResult>;
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
-  readTransition(src: string): SplTransition | null;
   listenTransition(draft: boolean): Promise<void>;
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
@@ -433,14 +317,13 @@ interface S88AppApi {
   studioControlsOf(tool:S88AppApi['STUDIOS'][number]['tools'][number]):FaceControl[];
   designPatchIssue(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string}|null;
-  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>,iconSizes?:(name:string)=>number[]):{line:number;error:string}|null;
-  readStudio(src:string,iconSizes?:(name:string)=>number[]):Promise<{title:string; [name:string]:any}>;
+  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;
+  readStudio(src:string):Promise<{title:string; [name:string]:any}>;
   splRun(src: string): Promise<SplResult>;
   genreHooks: Record<string, string[]>;
   splCommands(): string[];
   splRemainingArgs(head: string, id: string): string[];
   splCommonPrefix(hits: string[]): string;
-  splChange(src: string, a: number, b: number, key: 'Enter' | 'Tab', shift: boolean, mode: SplEditorMode): { from: number; to: number; text: string; select?: boolean; list?: string[] };
   splInspect(src: string, mode?: SplEditorMode): ReturnType<S88SplApi['parse']>;
   /** the machine's own scripts by kind (ui/spl/**), a name as its path, one opened into SCRIPT, the OPEN menu's items */
   roomTimes(k:number): {size:number;name:string;hz:string;delay:string}[];
@@ -460,7 +343,6 @@ interface S88AppApi {
   wipePath(id:number):string;
   splWipes: Record<number,string>;
   splLibraries: Record<string, { fields:Record<string,string[]>; funcs: Record<string,string[]>; uses: string[] }>;
-  splIconHint(src:string, caret:number): {word:string;hits:string[];match:string;hint:string;icon:string}|null;
   splCallHint(src:string, caret:number, mode?:SplEditorMode): string;
   splComplete(src: string, caret: number, mode?: SplEditorMode): { insert: string; replace?:number; list: string[] };
   pictureLoops():string[];
@@ -513,16 +395,7 @@ interface S88AppApi {
   throughConsole(song: any, name: string, amount?: number): Promise<any>;
   consoleNames(): { words: string[], aliases: Record<string, string>, commands: string[], names: string[], funcs: string[] };
   consolePrompt(): string;
-  consoleSig(id: string): string;
   consoleComplete(text: string): { text: string, list: string[] };
-  consoleHint(text: string): { sig: string, tip: string, error: string };
-  /** Tab at the console's line: the line it leaves (completed, or the next of what the word could be); it turns the filter on */
-  consoleTab(text: string): string;
-  /** the filter Tab turned on: what the last word could be, the one Tab is on (-1: none); null while it is off */
-  consoleFilter(text: string): { word: string, head: string, list: string[], cur: number } | null;
-  consoleTabOff(): void;
-  /** a command's docs for a tooltip: its tip and keys, its arguments, the manual's words on it */
-  cmdDoc(id: string): string;
   macroNames(): string[];
   macroRecording(): string;
   macroSource(name:string): string | undefined;
@@ -538,8 +411,6 @@ interface S88AppApi {
   courses(): string[];
   courseMap(): { title: string, focus: string, passed: boolean[] }[];
   course(): { map: boolean, name: string, title: string, at: number, phases: number, phase: string, card: string[], cues: string[], task: string, check: number | string, example: boolean, passed: boolean, next: boolean, exampleOk: boolean, voices: number[], cantus: number, cantusOf: number, restore: boolean, mend: boolean, resume: number, done: string } | null;
-  /** what is done of a course, kept between visits: passed, skipped, the phase to RESUME at (-1: none), finished, anything kept */
-  keepCourseDraft(): void;
   courseProgress(name: string): { passed: number, skipped: number, at: number, finished: boolean, kept: boolean, done: Record<string, string> };
   courseCue():number;
   courseGuide():{pad?:number;complete?:boolean[];done:number;total:number;ok:boolean;at:number;issue?:CPMark;text:string}|null;
@@ -550,12 +421,9 @@ interface S88AppApi {
   fuxLoop(): void;
   fuxDemo(): boolean;
   fuxShowing(): boolean;
-  courseOverlay(): { other: number, notes: { s: number, n: number, l: number }[], verts: ((CPVert & { motion: string }) | { at: number, num: number | string, kind: string, motion?: string })[], marks: { at: number, voice: string, rule: string, text: string, unit: number, n?: number }[], cf: number, cp: number } | null;
   courseText(): string[];
   courseParse(name: string, text: string): any;
   consolePreview(typing?: string): { removed?: Set<number>, from: number, to: number, notes: { s: number, n: number, l: number }[], ghost: { s: number, n: number, l: number }[], error: string, cursor: number, sel: number[] | null, span: number[], drum: boolean, unit: string } | null;
-  /** the node kinds and listing of the tool open (S88Micro for MUSIC EFFECT, S88Pix for VIDEO EFFECT and WIPE) */
-  designKit(): { NODES: Record<string, MicroNodeType>; listing(p: Partial<MicroProg>): string[] };
   /** what the tool open makes: MUSIC EFFECT, VIDEO EFFECT or WIPE */
   designTool(): string;
   designHold(on: boolean): void;
@@ -569,9 +437,6 @@ interface S88AppApi {
   designVoiceFrames(p: MicroProg): Float32Array[];
   /** the wipe ROM's families: [name, first wipe, how many]; a ROM wipe's name */
   designWipeFamilies(): [string, number, number][];
-  designWipeName(i: number): string;
-  /** OPEN THE MACHINE'S for the tool open */
-  designOpenOpts(): { label: string; hint: string; tip: string }[];
   /** the design the page is on, or null */
   designProg(s: Song): MicroProg | null;
   /** a graph compiled into what the song keeps: the program with its graph, knobs, price and error */
@@ -583,15 +448,13 @@ interface S88AppApi {
   studioToolInfo(program?:Pick<MicroProg,'name'|'graph'>|null):({id:string;icon:string} & NonNullable<S88AppApi['editorStudios'][number]['tools']>[number])|null;
   studioGuide(where:CommandArgs):{face:EffectFace|null;id:string;name:string;knob:string;k:number;hint:string;
     choices:{label:string;tip:string;on:boolean;disabled:boolean;args:CommandArgs;click:()=>void}[]}|null;
-  studioSlot(a:CommandArgs):number;
   designKnobs(g: MicroGraph): number;
   /** the design's program, listed a step a line */
   designCost(p:MicroProg):number;
   /** design.instrument's checks of a description's shape: why it cannot go on an operator, or '' */
   builtIssue(d:any):string;
-  designListing(s: Song): string[];
   /** why the last change to a rack was refused ('' it was made) */ rackError?: string;
-  /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackLookParse(spec: unknown): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
+  /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
   designBuffer(p: MicroProg | null): { text:string|null; terr:string; tline:number };
   /** a design as the SPL that makes it, and made again from such a text in its place */ designText(p: MicroProg | null | undefined): string; effectTargets(): {list:EffectTarget[]; active:EffectTarget|undefined}; designFromText(src: string, only?: boolean): Promise<{ ok: boolean; error: string; line: number }>;
@@ -599,39 +462,13 @@ interface S88AppApi {
 /** a factory genre as a place in GENRE DESIGN's cube: its tempo, swing, drum hits a bar of 16, steps a bar, year and tradition */
 interface GenrePlace { name: string; bpm: number; swing: number; dens: number; steps: number; year: number; fam: string }
 interface S88AppApi {
-  // (design-genre.js: GENRE DESIGN)
-  /** the genres GENRE DESIGN can open, yours first, those the search finds */
-  designGenreList(): { name: string; own: boolean }[];
-  /** GENRE DESIGN's FROM THE LIBRARY menu: for each chair, THE LIBRARY's patterns near the genre */
-  designGenreLibItems(): MenuItem[];
   /** your genres read again and handed to the band */
   designGenreSync(): Promise<unknown>;
   /** GENRE DESIGN's HEAR: what is being auditioned (i the section looped, null the whole sketch), or null */
   designGenreHearing(): { i: number | null } | null;
-  /** HEAR's audition ended: the song as it was before (false when none) */
-  designGenreHearEnd(): boolean;
-  /** a song read as a genre draft (NEW GENRE FROM THIS SONG) */
-  designGenreOfSong(song: SongData): BandGenre;
   /** opens a genre a script made (a map) as a draft: what is wrong with it, or '' */
   designGenreMap(map: any): string;
   designGenreScript(g: BandGenre, o?: { drums?: string, themes?: string, cycles?: boolean, run?: string }): string; designGenreFile(name: string): string;
-  DESIGN_GENRE: {
-    LANES: string; LANE_NAMES: string[]; THEMES: string[]; MEMBERS: string[]; ROWS: string[]; KEYS: string[]; DEGREES: string[]; SECTIONS: string[];
-    CHOICES: { f: string; label: string; list: string[]; names?: string[]; tip: string }[];
-    NUMS: Record<string, { label: string; min: number; max: number; tip: string }>;
-    stepsOf(g: Partial<BandGenre> | null | undefined): number; soundsOf(m: number): string[]; isOwn(name: string): boolean;
-  };
-  /** GENRE DESIGN's cube (TEMPO, SWING, DENSITY): a genre's drum hits a bar of 16 steps, the factory's genres as places, the one nearest a place */
-  designGenreCube: { D16: number; density(g: Partial<BandGenre> | null | undefined): number; places(): GenrePlace[]; nearest(bpm: number, swing: number, dens: number, wd?: number, steps?: number): GenrePlace | null;
-    /** the drums at a density, the genre's own bar thinned or filled by rank */
-    sweep(g: BandGenre, v: number): Record<string, string>;
-    /** a genre's place in the cube, 0..127 an axis */
-    cubeAt(p: { bpm: number, swing: number, dens: number }): number[] };
-  /** GENRE DESIGN's themes and variations, its form: the lists, and a sequence's text and name (t a theme, v 0 it, k its variation k) */
-  designGenreSeq: {
-    VIEWS: string[]; SEQS: string[]; VAR_KINDS: string[]; DRUM_KINDS: string[]; kindsOf(t: number): string[]; EACH: number[]; EACH_NAMES: string[]; CURVES: string[]; LIFTS: string[]; VAR_N: Record<string, [number, number, number]>; ROLES: string[]; SEC_BARS: number[]; SEC_REPS: number[]; SEC_KEEP: number[];
-    varsOf(g: BandGenre, t: number): BandVar[]; seqText(g: BandGenre, t: number, v: number): string; seqName(g: BandGenre, t: number, v: number): string; secsOf(g: BandGenre): BandGenreSection[];
-  };
   /** GENRE DESIGN's named parts (section 49): the default progression names, the chairs, the most of a kind; a
    * progression typed and said (I VI:MIN IV V:7*2); every genre's parts filled in; the section picked (-1 none); what
    * a section of the draft plays */
@@ -647,7 +484,6 @@ interface S88AppApi {
   genreRules(g: BandGenre | null, seed: number, playersOnly?: boolean): Promise<BandRules | null>;
   /** the rules of the genre being designed at its seed (worked out again when either changed); what its code said last */
   designGenreRules(): Promise<BandRules | null>;
-  designGenreCodeState(): { players: BandPlayer[]; error: string; line: number; busy: boolean; out: string[] };
   /** THE GM CARD (os/app/gm.js, section 58): the card as the engine has it, or null when out */
   gmCard(): any;
   /** the GM program a sound plays (0..127, 128 the kit), -1 when none */
@@ -658,30 +494,17 @@ interface S88AppApi {
   gmFamilies(): { name: string; programs: number[] }[];
   /** the sound a track is given for program p */
   gmPatch(p: number, from: Partial<Patch>): Patch | null;
-  /** THE ARCHIVE CARD (os/app/archive.js, section 76): the card as the engine has it, or null when out */
-  archiveCard(): any;
-  /** the sample categories the card's samples come under */
-  ARCHIVE_CATS: string[];
 }
 interface S88AppApi {
   /** KEY ZONES (os/app/zones.js, section 59): the song's zones (none: the input where it always went) */
   zones(s?: Song): KeyZone[];
-  /** the zones a key down at vel on channel ch (0: the screen's, as channel 1) plays */
-  zonesOf(key: number, vel?: number, ch?: number): KeyZone[];
-  /** a zone's keys as read: 'C-1 TO G9' */
-  zoneKeys(z: KeyZone): string;
   /** the ops that add a zone for track t: the whole keyboard, the keys above the top zone, or the top zone split */
   zoneAddOps(s: Song, t: number): Op[];
   /** LEARN: the key sets the zone end armed; false when none was */
   zoneLearn(key: number): boolean;
-  /** each frame a surface shows the zones: a key the engine has seen since LEARN */
-  zonesPoll(): void;
   /** a zone's channel choices (ALL, 1..16) and a track's (OFF, 1..16) */
-  ZONE_CH: string[]; TRACK_CH: string[];
-  // MIDI out and the clock (section 60)
-  MIDI_TABS: string[]; MIDI_PORT: string[]; TRACK_PORT: string[];
+  ZONE_CH: string[]; TRACK_CH: string[]; TRACK_PORT: string[];
   midiSrc(): number; midiSrcNames(): string[]; midiApply(): void;
-  midiLock(): { lock: boolean; bpm: number } | null;
 }
 interface S88AppApi {
   /** THE LOOPER (os/app/looper.js, section 60): loop k as the engine says it */
@@ -689,10 +512,6 @@ interface S88AppApi {
   loopCycle(loops?:LoopState[]):{period:number;left:number|null;label:string}|null;
   loopProgress(k:number):number;
   loopOf(k: number): LoopState;
-  /** a loop's state in a word ('PLAY', 'REC>PLAY': waiting for the bar) */
-  loopWord(l: LoopState): string;
-  /** a loop's length in bars or beats ('' when empty) */
-  loopLen(l: LoopState): string;
   durationName(n:number):string;
   lossFields():S88AppApi['lossPanels'][string];
   lossIssue(key:string,value:unknown):string;
@@ -701,27 +520,17 @@ interface S88AppApi {
   durationSteps:number[];
 }
 interface S88AppApi {
-  /** the old instruments (os/app/vintage.js, sections 64..68): an envelope's MSEG points ([] for A D S R) */
-  msegPts(e: Env | undefined): number[][];
-  /** the point picked on an envelope ({where, k}) of n points */
-  msegPick(a: CommandArgs, n: number): number;
   MSEG_SHAPES: Record<string, Partial<Env>>; // (vintage.js)
   cubeDest(op: Partial<Operator> | null | undefined, k: number, axis: string): string; // (mod.js)
   MSEG_LOOPS: string[]; PARA_MODES: string[]; PARA_TRIGS: string[]; PLACE_RENDERS: string[];
-  /** PLACE's fields: [label, min, max, default, step, tip] */
-  PLACE_FIELDS: Record<string, [string, number, number, number, number, string]>;
   /** a track's place, its defaults filled */
   placeOf(tr: Track | undefined): PlaceSettings;
   /** (os/app/mix.js) the stage cube's axes, 0..127 each: X AZIMUTH (wrapped), Y DISTANCE (log metres), Z HEIGHT; and the lanes that move them */
   placeAxes: { x(az: number): number; az(x: number): number; y(m: number): number; m(y: number): number; z(el: number): number; el(z: number): number; LANES: string[] };
-  /** (os/app/mix.js) track t's motion: its pattern's place lanes as a path through the stage, or null */
-  placePath(s: Song, t: number): { places: CubePlace[], steps: number } | null;
   /** where a track is at a step of its pattern, as its place lanes put it (null: it does not move) */
   placeAt(s: Song, t: number, step: number): number[] | null;
   /** (os/app/mix.js) an effect's SETTING cube: its three axes (M.FX_CUBE, or an SPL effect's `cube`), null for none */
   fxAxes(s: Song, x: Insert | null | undefined, face?: EffectFace | null, where?: InsWhere & { slot?: number }): FxAxis[] | null;
-  /** (os/app/mix.js) an insert's picture: its kind, the program the probe runs, its knobs from the stored settings, its handles; null: the cube is its face */
-  fxPicture(s: Song, x: Insert | null | undefined, read?: S88EffectRead | null): FxPicture | null;
   /** an insert's automation (its INSERT n Pk lanes) as a path through its cube, or null */
   fxPath(s: Song, a: InsWhere & { slot?: number }, axes: FxAxis[]): { places: CubePlace[], steps: number } | null;
   /** where an insert's lanes have it at a step, or null when none moves it */
@@ -738,19 +547,12 @@ interface PlaceSettings { render: string; az: number; el: number; dist: number; 
 
 // ======================================================================= fm.js: FM6 and FM4's voices (spec 70)
 interface S88AppApi {
-  fmIs(o: Partial<Operator> | null | undefined): boolean;
   fmVoice(o: Operator): number[];
   fmK(c: CommandCtx): number;
-  fmParam(kind: string, i: number): { p: [string, string, (string[] | ((v: number) => string))?]; op: number };
   fmLabel(kind: string, i: number): string;
-  fmFmt(kind: string, i: number): (v: number) => string;
-  fmOpts(kind: string, i: number): string[] | null;
-  fmAt(kind: string, op: number, key: string): number;
-  fmG(kind: string, key: string): number;
   fmWideOp(): number;
   fmPatch(kind: string, fm: number[], name: string): Patch;
   fmImport(file: string, bytes: ArrayLike<number>): Promise<{ ok: boolean; n: number; text: string }>;
-  fmUserBank(kind: string, name: string): { cat: string; list: number[][] };
   /** the bank page's bank of a kind (the one loaded, else made from the user presets) */
   fmBankOf(kind: string): FmBank;
   /** the bank page's bank for the FM operator in front */
@@ -785,9 +587,7 @@ interface RoomKnob { name: string; node: string; param: string; value: number; m
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; group?: string; args: number[]; about: string }[];
-  /** faces (os/app/faces.js): what a panel shows, declared in SPL */
-  splFaces: string[]; face(id: string): any; faceScript(src: string): boolean; readFace(src: string): Promise<any>; faceRun(src: string): Promise<string>; faceReset(id: string): Promise<void>; faceSource(id: string): Promise<string>; facesReady: Promise<void>;
-  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void, playing?: () => boolean }>;
+  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void, playing?: () => boolean }>;
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
@@ -809,7 +609,6 @@ interface S88AppApi {
   /** the MELODY studio (os/app/melody.js): the grid's rows, the bars' chords, the tune, and what the step looks at */
   roomMelody(): any;
   melodyCells: { BAR: number, CELL: number, CPB: number };
-  melodyPitchAt(s: number): number;
   /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
    * keys' cube oscillator, the chip's ticks, and how far each check has come */
   roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number, lfo: Lfo | null, bent: number } | null;
@@ -819,28 +618,17 @@ interface S88AppApi {
   roomChipEdit(): CubePathEdit;
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
-  pathLegMs(q: PathPlace): number;
   /** the first section where the four main parts all play, round and round */
   roomFull(): void;
-  roomMet(): boolean; roomScore(): RoomScore | null; roomMeter(text: string, at: number, lo: number, hi: number, ok: boolean): RoomScore; roomCount(have: number, need: number, word: string): RoomScore; roomTravel(b: { module: string, knob: string, lo?: number, hi?: number }, k: RoomKnob): { lo: number, hi: number, at: (v: number) => number, to: (t: number) => number }; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
+  roomMet(): boolean; roomScore(): RoomScore | null; roomMeter(text: string, at: number, lo: number, hi: number, ok: boolean): RoomScore; roomCount(have: number, need: number, word: string): RoomScore; roomTravel(b: { module: string, knob: string, lo?: number, hi?: number }, k: RoomKnob): { lo: number, hi: number, at: (v: number) => number, to: (t: number) => number }; roomTick(): void; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
   modularModules(): S88AppApi['splModules'];
-  builtGmFamilies(): { name: string; programs: number[] }[];
-  builtGmLabel(p: number): string;
-  builtHybrids(): { id: string; label: string }[];
-  VOICE_STYLES: any[];
   stageOwn(tr: Track): number[];
-  stagePlaced(tr: Track): boolean;
-  stagePath(s: Song, t: number): { places: CubePlace[]; steps: number } | null;
   stageFront: { x(az: number): number; az(x: number): number };
-  stageAt(s: Song, t: number, step?: number): any[] | null;
-  rhythmPath(c: CommandCtx): { places: CubePlace[]; bars: number; bar: number } | null;
   lfoPath(k: number, s?: Song): any;
   filterPath(s?: Song): any;
   formTake(s: Song, list: { i: number; bar: number | null }[]): Op[];
-  formTakeNow(s?: Song): any;
-  shapeItems(k: number, op: Operator): MenuItem[];
   cubeScripts(): any[];
   cubeGallery(): any[];
 }

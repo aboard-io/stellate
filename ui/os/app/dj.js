@@ -195,7 +195,6 @@ const ready = (/** @type {unknown} */ c, /** @type {any} */ a) => isReady(a);
 const why = (/** @type {unknown} */ c, /** @type {any} */ a) => !isDeck(a) ? 'Deck A or B' : D.decks[a.deck].state === 'LOADING' ? 'Still loading' : 'Load a song on this deck first';
 const AB = (/** @type {any} */ a) => 'AB'[a.deck] || '';
 C.defs('global', [ // (global: the DJ page runs them, and so does the DJ training, on STUDIOS)
-  { id: 'menu.djLoad', screen: 'It opens a list on the page', args: { deck: 'int', open: 'fn?' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Choose a song for deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'dj.load', args: { deck: 'int', genre: 'str' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Load ' + (a.genre || 'this song') + ' on deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2), genre: 'HOUSE' }),
     run: (c, a) => { load(a.deck, String(a.genre || '')); } },
   { id: 'dj.song', args: { deck: 'int', file: 'str', name: 'str?' }, label: 'LOAD A SONG', short: 'SONG', icon: 'open', tip: (c, a) => 'Load the song ' + String(a.name || a.file || '').replace(/\.json$/, '') + ' on deck ' + AB(a),

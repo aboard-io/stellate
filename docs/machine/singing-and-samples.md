@@ -192,7 +192,7 @@ The voice types are the table `VOICE_TYPES` in `src/stellate88/Model.cpp`. The f
 
 The menus take their list from `M.VOICE_TYPES` in `ui/model.js`.
 
-Choosing a voice writes its values into the operator as `voice`, and they can then be changed one at a time with `voice.own.` and the field's name. An operator without `voice` uses the values of its type. `voice.values` shows them, and `voice.keep` saves them as a preset.
+Choosing a voice writes its values into the operator as `voice`, and they can then be changed one at a time with `voice.own.` and the field's name. An operator without `voice` uses the values of its type. `voice.keep` saves them as a preset.
 
 | Field | Range | What it is |
 |---|---|---|

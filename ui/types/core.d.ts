@@ -353,7 +353,6 @@ interface UiState {
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */
-  help: { ch: string; cmd: string; topic?: string; visit?: number; card?: string; from: string };
 }
 
 interface S88StateApi {

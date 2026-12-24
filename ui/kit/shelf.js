@@ -22,7 +22,7 @@ const TREE = [
     ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
     ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
-  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['learn.docs', 'The manual', 'studyCode'], ['learn.icons', 'Icons', 'vidFlower']] },
+  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['learn.docs', 'The manual', 'studyCode']] },
   { id: 'genres', name: 'Genres', icon: 'pBand', kids: [['genres.yours', 'Yours', 'pencil'], ...SHELVES.map(([n]) => ['genres.' + slug(n), n, GENRE_ICON[n] || 'pBand'])] },
 ].map(t => ({ ...t, kids: t.kids.map(([id, name, icon]) => ({ id, name, icon })) }));
 const NODES = new Map(TREE.flatMap(t => [[t.id, { ...t, top: t.id }], ...t.kids.map(k => /** @type {[string, any]} */ ([k.id, { ...k, top: t.id, kids: [] }]))]));
@@ -66,7 +66,6 @@ function place(it) {
     case 'course': case 'learn_studio': case 'ear': case 'cof': return at('learn.lessons');
     case 'tutorial': return at('learn.follow');
     case 'doc': return at('learn.docs', it.group || '');
-    case 'manual': return at('learn.icons');
     default: return at(STUDIO.get(it.uid) || 'more');
   }
 }
@@ -79,7 +78,7 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
   'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:VINYL', 'aging:digital': 'fx:CRUSHER', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:AUTOPAN', 'aging:room': 'fx:ROOM' };
 const DOC_ICON = { 'Start here': 'play', Pieces: 'pSong', Writing: 'pencil', Sounds: 'pSound', 'Arranging and mixing': 'pMix', Pictures: 'pVid', Scripting: 'studyCode', 'The Studio': 'gear', 'Follow along': 'hand' };
 const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:TAPE', sample_cd: 'pSample', picture: 'pVid', course: 'mCOURSE',
-  learn_studio: 'mCOURSE', ear: 'speaker', cof: 'pTable', tutorial: 'hand', doc: 'studyCode', manual: 'vidFlower', lab: 'studioOsc', studio: 'studioOsc' };
+  learn_studio: 'mCOURSE', ear: 'speaker', cof: 'pTable', tutorial: 'hand', doc: 'studyCode', lab: 'studioOsc', studio: 'studioOsc' };
 /** the drawn icon of a thing: its own, its group's, or its kind's */
 function icon(it) {
   if (it.icon && it.icon !== 'link') return it.icon;

@@ -27,7 +27,6 @@ Table: Commands on this page
 | [`table.frame`](#table-frame) | Selects a frame of the set. |
 | [`table.frameOp`](#table-frameop) | Changes the whole of the selected frame in one step. |
 | [`table.harmonics`](#table-harmonics) | Replaces a frame with a wave made of harmonics, each at a level you give. |
-| [`table.layer`](#table-layer) | Chooses the layer of a cube. |
 | [`table.morphTo`](#table-morphto) | Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. |
 | [`table.moveFrame`](#table-moveframe) | Moves the selected frame one place later. |
 | [`table.new`](#table-new) | Adds a set to the song with one frame, a sine, and shows it. |
@@ -39,7 +38,6 @@ Table: Commands on this page
 | [`table.rename`](#table-rename) | Names the set shown. |
 | [`table.set`](#table-set) | Chooses the wavetable set that the other commands act on. |
 | [`table.shape`](#table-shape) | Replaces the selected frame with a plain wave. |
-| [`table.tool`](#table-tool) | Chooses the brush that draws on a frame. |
 | [`table.use`](#table-use) | Puts the set shown on the selected operator. |
 
 ## table.addFrame
@@ -226,7 +224,7 @@ table.draw f=0 data=high + "f3+B" + low + "gQ=="
 song.tables[0].frames[0]: was "AAMGCQwQExYZHB8iJSgrLjEzNjk8P0FER0lMTlFTVVhaXF5gYmRm..., now "f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/f39/...
 ```
 
-See also: [`table.put`](cmd-table.md#table-put), [`table.harmonics`](cmd-table.md#table-harmonics), [`table.tool`](cmd-table.md#table-tool).
+See also: [`table.put`](cmd-table.md#table-put), [`table.harmonics`](cmd-table.md#table-harmonics).
 
 ## table.drawFrame
 
@@ -249,7 +247,7 @@ table.drawFrame f=2
 
 The song does not change.
 
-See also: [`table.frame`](cmd-table.md#table-frame), [`table.tool`](cmd-table.md#table-tool).
+See also: [`table.frame`](cmd-table.md#table-frame).
 
 ## table.dupFrame
 
@@ -346,29 +344,6 @@ song.tables[0].frames[0]: was "AAMGCQwQExYZHB8iJSgrLjEzNjk8P0FER0lMTlFTVVhaXF5gY
 ```
 
 See also: [`table.shape`](cmd-table.md#table-shape), [`table.put`](cmd-table.md#table-put), [`op.partial`](cmd-op.md#op-partial).
-
-## table.layer
-
-```text
-table.layer value=WHOLE
-```
-
-Chooses the layer of a cube.
-
-Table: Arguments of table.layer
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The layer along Z, counted from 0. |
-
-Needs: a cube.
-
-```spl alone
-table.set value=36
-table.layer value=2
-```
-
-The song does not change.
 
 ## table.morphTo
 
@@ -656,28 +631,6 @@ song.tables[0].frames[0]: was "AAMGCQwQExYZHB8iJSgrLjEzNjk8P0FER0lMTlFTVVhaXF5gY
 ```
 
 See also: [`table.harmonics`](cmd-table.md#table-harmonics), [`table.draw`](cmd-table.md#table-draw), [`table.frameOp`](cmd-table.md#table-frameop).
-
-## table.tool
-
-```text
-table.tool v=WHOLE
-```
-
-Chooses the brush that draws on a frame.
-
-Table: Arguments of table.tool
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 is a smooth brush, 1 draws sixteen flat steps, and 2 is a pencil. |
-
-```spl alone
-table.tool v=1
-```
-
-The song does not change.
-
-See also: [`table.draw`](cmd-table.md#table-draw).
 
 ## table.use
 

@@ -76,10 +76,6 @@ const BUILT_GM_NAMES = [
   'TINKLE BELL','AGOGO','STEEL DRUMS','WOODBLOCK','TAIKO DRUM','MELODIC TOM','SYNTH DRUM','REVERSE CYMBAL',
   'GUITAR FRET NOISE','BREATH NOISE','SEASHORE','BIRD TWEET','TELEPHONE RING','HELICOPTER','APPLAUSE','GUNSHOT',
 ];
-const BUILT_GM_FAMILIES = [
-  'PIANO','CHROMATIC PERCUSSION','ORGAN','GUITAR','BASS','STRINGS','ENSEMBLE','BRASS',
-  'REED','PIPE','SYNTH LEAD','SYNTH PAD','SYNTH EFFECTS','ETHNIC','PERCUSSIVE','SOUND EFFECTS',
-];
 const BUILT_HYBRIDS = [
   { id: 'supersaw-board', label: 'SUPERSAW SOUNDBOARD' },
   { id: 'talking-acid', label: 'TALKING ACID' },
@@ -91,9 +87,6 @@ const BUILT_HYBRIDS = [
 ];
 /** @type {Map<string, any>} */
 const builtCache = new Map();
-A.builtGmFamilies = () => BUILT_GM_FAMILIES.map((name, i) => ({ name, programs: Array.from({ length: 8 }, (_, j) => i * 8 + j) }));
-A.builtGmLabel = p => p === DRUMS ? 'DRUMS: 47-ZONE GM KIT (BUILT)' : (BUILT_GM_NAMES[p] ? String(p + 1).padStart(3, '0') + ' ' + BUILT_GM_NAMES[p] : '');
-A.builtHybrids = () => BUILT_HYBRIDS.slice();
 /** compile a BUILT v2 instrument from SPL source, capturing design.instrument without mutating the song @param {string} key @param {() => Promise<string>} getSrc */
 async function compileBuiltSpl(key, getSrc) {
   if (builtCache.has(key)) return builtCache.get(key);

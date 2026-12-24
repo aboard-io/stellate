@@ -110,8 +110,7 @@ on the control ([16](#16-the-studios-knobs-and-sliders)). Nobody has to go to an
 ## 12. Declared, not drawn
 
 A page is a list of parts in SPL, not drawing code. A lesson's panels are declared too, with the
-[sdk library](../ui/spl/libraries/sdk.spl). A **face** ([ui/spl/faces](../ui/spl/faces/README.md)) lists the commands of
-a panel, their rows and their shapes.
+[sdk library](../ui/spl/libraries/sdk.spl).
 
 ## 13. Cubes and paths
 

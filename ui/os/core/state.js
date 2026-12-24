@@ -50,7 +50,6 @@ const SHAPE = {
   modScroll: 0, // MOD: the matrix scrolled down, pixels // CHORDS and the chord lane: the sequence, the chord being edited
   transport: null, // the transport's statechart state (ui/os/core/transport.js), set at start
   // HELP (the manual): the chapter shown, the command looked up (its row lit), the page it was opened from
-  help: { ch: 'machine', cmd: '', from: '' },
 };
 /** @param {unknown} v */
 const kindOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;

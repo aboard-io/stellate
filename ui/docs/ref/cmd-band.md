@@ -37,7 +37,7 @@ band.another
 
 Adds 1 to the seed and makes a new song in the genre that is picked.
 
-Needs: a genre from `band.pick`, `band.play` or `band.any`. The genre of `band.newSong` does not count. Changes: the whole song. The old one comes back with undo.
+Needs: a genre from `band.pick` or `band.play`. The genre of `band.newSong` does not count. Changes: the whole song. The old one comes back with undo.
 
 ```spl alone
 band.seed value=5

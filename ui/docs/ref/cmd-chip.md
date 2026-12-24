@@ -44,7 +44,6 @@ Table: Commands on this page
 | [`drv.row.flag`](#drv-row-flag) | Turns a trick of the wave on or off for one row of the WAVE table. |
 | [`drv.row.sel`](#drv-row-sel) | Selects a row of a table. |
 | [`drv.row.value`](#drv-row-value) | Changes one value of a row. |
-| [`drv.scroll`](#drv-scroll) | Scrolls a table on the page by four rows. |
 | [`drv.value`](#drv-value) | Sets one value of the driver. |
 
 ## chip.add
@@ -937,33 +936,6 @@ song.tracks[1].patch.drv.arp.rows[1].v: was 4, now 3
 ```
 
 See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.flag`](cmd-chip.md#drv-row-flag).
-
-## drv.scroll
-
-```text
-drv.scroll d=WHOLE tab=WHOLE
-```
-
-Scrolls a table on the page by four rows.
-
-Table: Arguments of drv.scroll
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | 1 for down, -1 for up. |
-| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
-
-Needs: more rows in that direction.
-
-```spl alone
-track.select t=1
-drv.preset name="CHORD ARP"
-drv.scroll tab=0 d=1
-```
-
-The song does not change.
-
-See also: [`drv.row.sel`](cmd-chip.md#drv-row-sel).
 
 ## drv.value
 

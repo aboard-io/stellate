@@ -5,12 +5,8 @@
 // take any. No drawing.
 (function () {
 'use strict';
-const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, Host = window.S88Host;
+const C = window.S88C, O = window.S88Ops, Host = window.S88Host;
 
-/** @returns {any} the card as the engine says it is, or null when it is out */
-A.archiveCard = () => (M.cardIn && M.cardIn('ARCHIVE') ? M.cards.ARCHIVE : null);
-/** the sample categories the card brings (its samples' own: SPOKEN, DANCE) */
-A.ARCHIVE_CATS = ['SPOKEN', 'DANCE'];
 const wanted = (/** @type {CommandCtx} */ c) => !!(c.s.machine && c.s.machine.archive);
 
 C.defs('global', [

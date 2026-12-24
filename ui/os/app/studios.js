@@ -165,7 +165,6 @@ function prepare(c,f,reuse=false) {
   return {entry,index,ops:[O.set(['micro'],list.concat([entry]))]};
 }
 C.defs('design', [
-  { id: 'design.studioMenu', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'STUDIOS', icon: 'folder', tip: 'Studio tools and pieces', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.studio', args: { name: 'str?', card: 'int?', tool: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : 'A STUDIO\'S TOOL'; }, icon: 'link',
     when: (c, a) => !!toolAt(a) && progs(c.s).length < 64, whyNot: c => progs(c.s).length >= 64 ? '64 designs at most' : 'No such tool on the cards',
     tip: (c, a) => { const f = toolAt(a); return f ? f.tip : 'Studio tool'; },
@@ -187,7 +186,6 @@ const tToolOn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
 /** the insert slot on the track playing this tool (a design of its name, or its name and a number), or -1 */
 const slotOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const f = toolAt(a), tr = tToolOn(c, a); if (!f || !tr) return -1; const l = progs(c.s);
   return A.inserts(tr).findIndex(x => x.type === 'USER' && !!l[x.prog] && named(l[x.prog].name,f.name)); };
-A.studioSlot = a=>slotOf(C.ctx(),a);
 // The chip reads BPM every block. One sixteenth is five knob units above
 // the minimum, so common note lengths land exactly on integer settings.
 const freeTape=A.studioGraph(patches['TAPE LOOP']);

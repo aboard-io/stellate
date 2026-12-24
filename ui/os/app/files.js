@@ -16,7 +16,6 @@ const A = window.S88App;
 /** @type {(FilesTab | null)[]} */
 const TABS = [null, { label: 'DISK BOX', icon: 'open', tip: 'Start a song, open one you saved or a demo' }, { label: 'PRESETS', icon: 'star', tip: 'Browse and load presets' }, { label: 'INIT', icon: 'init', tip: 'Init any part of the song' }];
 // a tab, by its number (when says it is one)
-const tabAt = (/** @type {number} */ v) => /** @type {FilesTab} */ (TABS[v]);
 const tabOf = () => U.files.tab === 2 || U.files.tab === 3 ? U.files.tab : 1;
 // the kinds of preset: [key, name, icon]
 /** @type {[string, string, string][]} */
@@ -41,7 +40,6 @@ const catOf = (/** @type {PresetRec} */ p) => (/^(Drums|Grooves|Mangles|Operator
 // (the search: part of a name, a genre's or its family's; THE LIBRARY's patterns are found by any genre that plays them)
 const found = (/** @type {PresetRec} */ p, /** @type {string} */ q) => !q || [p.name, p.genre, p.family].concat(/** @type {string[]} */ (p.genres || [])).concat(/** @type {any} */ (p).group, /** @type {any} */ (p).was || []).some(x => typeof x === 'string' && x.toUpperCase().includes(q));
 // (THE LIBRARY's feel: STRAIGHT, SWUNG, IN 3, or its tempo, SLOW, MID, FAST)
-const FEELS = () => ['ALL'].concat(L.band().LIB_FEELS || []);
 const feels = (/** @type {PresetRec} */ p, /** @type {string} */ f) => !f || f === 'ALL' || p.feel === f || p.tempo === f;
 const shownPresets = () => { const all = allOf(U.files.kind), q = U.files.q || '', f = U.files.kind === 'library' ? U.files.feel : 'ALL'; return all.filter(p => (U.files.cat === 'ALL' || catOf(p) === U.files.cat) && found(p, q) && feels(p, f)); };
 // the disks, in their order: the empty song, yours (as the disk box lists them), the demos (the INIT template is the
@@ -90,21 +88,11 @@ C.defs('files', [
       else { const b = await L.api('loadSong', a.name).catch(() => null); if (!b) return Host.say("Couldn't read " + a.name); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(a.name + ' has no song in it'); Doc.load(s, { undoable: true, label: 'OPEN' }); }
       Host.say('Opened ' + M.song.name);
     } },
-  { id: 'presets.kind', args: { v: 'int' }, label: 'PRESET KIND', short: (c, a) => KINDS[a.v][1], on: (c, a) => U.files.kind === KINDS[a.v][0], icon: (c, a) => KINDS[a.v][2], tip: (c, a) => 'Presets: ' + KINDS[a.v][1].toLowerCase(), gen: (c, r) => ({ v: rnd(r, KINDS.length) }), run: (c, a) => { U.files.kind = KINDS[a.v][0]; U.files.cat = 'ALL'; U.files.q = ''; U.files.feel = 'ALL'; U.files.sel = -1; } },
-  { id: 'library.open', args: {}, label: 'THE LIBRARY…', icon: 'pPattern', tip: 'Drum patterns and themes from every genre, and yours: pick one for this pattern', gen: () => ({}),
-    run: () => { Object.assign(U.files, { tab: 2, kind: 'library', cat: 'ALL', q: '', feel: 'ALL', sel: -1 }); Host.go('files'); } },
-  { id: 'presets.feel', needs: () => (U.files.kind === 'library' ? null : ['library.open', {}]), args: { value: 'int' }, label: 'FEEL', noIcon: 'a choice', tip: 'Show THE LIBRARY by its feel or its tempo', when: () => U.files.kind === 'library',
-    get: () => Math.max(0, FEELS().indexOf(U.files.feel)), opts: () => FEELS(), gen: (c, r) => ({ value: rnd(r, FEELS().length) }), run: (c, a) => { U.files.feel = FEELS()[a.value] || 'ALL'; U.files.sel = -1; } },
-  { id: 'presets.search', args: { value: 'str' }, label: 'FIND A PRESET', noIcon: 'text', tip: 'Type part of a name, or of a genre: the list shows only those',
-    gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'BASS', ''][rnd(r, 4)] }), run: (c, a) => { U.files.q = String(a.value || '').toUpperCase().slice(0, 24); U.files.sel = -1; } },
-  { id: 'presets.cat', args: { cat: 'str' }, label: 'PRESET CATEGORY', icon: 'folder', tip: (c, a) => 'Show ' + a.cat, gen: (c, r) => { const cats = /** @type {string[]} */ (['ALL']).concat([...new Set(allOf(U.files.kind).map(catOf))]); return { cat: cats[rnd(r, cats.length)] }; }, run: (c, a) => { U.files.cat = a.cat; U.files.sel = -1; } },
-  { id: 'presets.pick', args: { i: 'int' }, label: 'LOOK AT A PRESET', icon: 'star', tip: 'Select a preset', gen: (c, r) => { const n = shownPresets().length; return n ? { i: rnd(r, n) } : null; }, run: (c, a) => { U.files.sel = a.i; } },
   { id: 'preset.delete', args: { kind: 'str', name: 'str' }, label: 'DELETE A PRESET', icon: 'trash', tip: (c, a) => 'Delete your preset ' + a.name, when: (c, a) => !!a.name, needs: () => KINDS.some(([k]) => (L.user[k] || []).length) ? null : ['sound.keep', { value: 'MINE' }], confirm: { title: 'DELETE PRESET', text: (c, a) => 'Delete ' + a.name + '?', ok: 'DELETE' },
     gen: (c, r) => { const all = KINDS.flatMap(([k]) => (L.user[k] || []).map(u => ({ kind: k, name: u.name }))); return all.length ? all[rnd(r, all.length)] : null; }, run: (c, a) => L.api('deletePreset', a.kind, a.name).then(() => L.refreshUser(a.kind)) },
   { id: 'init.part', args: { i: 'int' }, label: (c, a) => 'INIT ' + ((INITS()[a.i] || [])[0] || ''), icon: (c, a) => (INITS()[a.i] || [])[1] || 'init', tip: (c, a) => (INITS()[a.i] || [])[2] || '', when: (c, a) => !!INITS()[a.i],
     confirm: { title: (c, a) => 'INIT ' + INITS()[a.i][0], text: (c, a) => INITS()[a.i][2] + '.', ok: 'INIT' }, gen: (c, r) => ({ i: rnd(r, 14) }),
     run: (c, a) => { const [label, , , act] = INITS()[a.i]; const ops = act(); Host.say('Init ' + label); return ops; } },
-  { id: 'files.tab', args: { v: 'int' }, label: 'FILES TAB', noIcon: 'its own icon', short: (c, a) => tabAt(a.v).label, icon: (c, a) => tabAt(a.v).icon, on: (c, a) => tabOf() === a.v, when: (c, a) => !!TABS[a.v], tip: (c, a) => tabAt(a.v).tip, gen: (c, r) => ({ v: 1 + rnd(r, 3) }), run: (c, a) => { U.files.tab = a.v; if (a.v === 1) A.filesRefresh(); } },
   { id: 'disk.delete', args: { name: 'str' }, label: 'THROW A DISK AWAY', icon: 'trash', tip: 'Throw this disk away', when: (c, a) => !!a.name, confirm: { title: (c, a) => 'DELETE ' + a.name, text: (c, a) => 'Delete the saved song ' + a.name + '?', ok: 'DELETE' },
     gen: (c, r) => { const it = (U.files.songs || []); const x = it[rnd(r, it.length)]; return x ? { name: x.name } : null; }, run: (c, a) => L.api('deleteSong', a.name).then(A.filesRefresh) },
 ]);

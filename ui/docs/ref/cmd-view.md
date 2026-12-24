@@ -10,7 +10,6 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`dialog.answer`](#dialog-answer) | The button that answers a question on the screen. |
 | [`go.all`](#go-all) | Goes out until all of it is in the window. |
 | [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
 | [`go.map`](#go-map) | Shows the map: everything there is, on one plane to zoom. |
@@ -25,31 +24,12 @@ Table: Commands on this page
 | [`library.hush`](#library-hush) | Stops what `library.hear` plays. |
 | [`library.keep`](#library-keep) | Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE. |
 | [`library.use`](#library-use) | Puts a sound, a kit or an effect from the library on a track. |
-| [`list.choose`](#list-choose) | The act of choosing a row in a list. |
 | [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
 | [`machine.gm`](#machine-gm) | Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. |
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
-| [`text.type`](#text-type) | The act of typing in a field, where Enter keeps the text and Escape leaves it as it was. |
-| [`view.scroll`](#view-scroll) | The act of moving a page or a list that is longer than the screen. |
-
-## dialog.answer
-
-```text
-dialog.answer
-```
-
-The button that answers a question on the screen. Alone in a script it does nothing.
-
-```spl alone
-dialog.answer
-```
-
-The song does not change.
-
-See also: [`list.choose`](cmd-view.md#list-choose).
 
 ## go.all
 
@@ -324,22 +304,6 @@ and 54 more changes
 
 See also: [`library.find`](cmd-view.md#library-find), [`preset.load`](cmd-sound.md#preset-load).
 
-## list.choose
-
-```text
-list.choose
-```
-
-The act of choosing a row in a list. Alone in a script it does nothing.
-
-```spl alone
-list.choose
-```
-
-The song does not change.
-
-See also: [`dialog.answer`](cmd-view.md#dialog-answer).
-
 ## machine.archive
 
 ```text
@@ -485,38 +449,6 @@ song.tracks[1].patch.res: was 10, now 45
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [`sound`](lib-matrix.md#sound).
-
-## text.type
-
-```text
-text.type
-```
-
-The act of typing in a field, where Enter keeps the text and Escape leaves it as it was. Alone in a script it does nothing.
-
-```spl alone
-text.type
-```
-
-The song does not change.
-
-See also: [`list.choose`](cmd-view.md#list-choose).
-
-## view.scroll
-
-```text
-view.scroll
-```
-
-The act of moving a page or a list that is longer than the screen. Alone in a script it does nothing.
-
-```spl alone
-view.scroll
-```
-
-The song does not change.
-
-See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx).
 
 ## Related topics
 

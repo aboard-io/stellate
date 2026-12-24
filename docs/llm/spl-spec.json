@@ -648,18 +648,6 @@
         "picture"
       ]
     },
-    "faces": {
-      "uses": [],
-      "exports": [
-        "caption",
-        "command",
-        "commandwith",
-        "drums",
-        "named",
-        "pitched",
-        "setting"
-      ]
-    },
     "fm": {
       "uses": [],
       "exports": [
@@ -2305,27 +2293,12 @@
     }
   },
   "commands": {
-    "arrange.follow": [
-      "value"
-    ],
     "arrange.locate": [
       "bar",
       "value"
     ],
-    "arrange.picture": [
-      "step",
-      "value"
-    ],
     "arrange.take": [
       "bars",
-      "value"
-    ],
-    "arrange.view": [
-      "v",
-      "value"
-    ],
-    "arrange.zoom": [
-      "d",
       "value"
     ],
     "aud.kind": [
@@ -2497,9 +2470,6 @@
     "band.another": [
       "value"
     ],
-    "band.any": [
-      "value"
-    ],
     "band.dice": [
       "value"
     ],
@@ -2540,17 +2510,7 @@
       "name",
       "value"
     ],
-    "band.search": [
-      "value"
-    ],
     "band.seed": [
-      "value"
-    ],
-    "band.sort": [
-      "col",
-      "value"
-    ],
-    "band.toArrange": [
       "value"
     ],
     "band.undo": [
@@ -2603,10 +2563,6 @@
       "value"
     ],
     "chip.clear": [
-      "mac",
-      "value"
-    ],
-    "chip.mac": [
       "mac",
       "value"
     ],
@@ -2699,9 +2655,6 @@
       "beats",
       "i",
       "p",
-      "value"
-    ],
-    "chord.close": [
       "value"
     ],
     "chord.deg": [],
@@ -2803,15 +2756,7 @@
       "to",
       "value"
     ],
-    "chords.inspect": [
-      "step",
-      "value"
-    ],
     "chords.pick": [
-      "value"
-    ],
-    "chords.view": [
-      "v",
       "value"
     ],
     "console.clear": [
@@ -2888,19 +2833,12 @@
     "course.skip": [
       "value"
     ],
-    "course.staff": [
-      "value"
-    ],
     "course.stop": [
       "value"
     ],
     "course.visit": [
       "phase",
       "cantus",
-      "value"
-    ],
-    "cube.focus": [
-      "id",
       "value"
     ],
     "cube.make": [
@@ -2918,13 +2856,6 @@
     "cube.try": [
       "name",
       "lfo",
-      "value"
-    ],
-    "cube.view": [
-      "id",
-      "v",
-      "yaw",
-      "pitch",
       "value"
     ],
     "cube.wander": [
@@ -2948,10 +2879,6 @@
       "config",
       "value"
     ],
-    "design.addMenu": [
-      "open",
-      "value"
-    ],
     "design.block.add": [
       "name",
       "x",
@@ -2972,9 +2899,6 @@
       "plus",
       "minus",
       "five",
-      "value"
-    ],
-    "design.code": [
       "value"
     ],
     "design.control": [
@@ -3542,9 +3466,6 @@
       "on",
       "value"
     ],
-    "design.listen": [
-      "value"
-    ],
     "design.look": [
       "name",
       "style",
@@ -3586,17 +3507,9 @@
       "factory",
       "value"
     ],
-    "design.newMenu": [
-      "open",
-      "value"
-    ],
     "design.open": [
       "value",
       "tool"
-    ],
-    "design.openMenu": [
-      "open",
-      "value"
     ],
     "design.own": [
       "value"
@@ -3607,9 +3520,6 @@
     "design.param": [
       "id",
       "name",
-      "value"
-    ],
-    "design.path": [
       "value"
     ],
     "design.pixel": [
@@ -3651,29 +3561,7 @@
       "prog",
       "value"
     ],
-    "design.rackFind": [
-      "name",
-      "value"
-    ],
-    "design.rackFindMenu": [
-      "open",
-      "value"
-    ],
-    "design.rackFit": [
-      "value"
-    ],
     "design.rackLook": [
-      "value"
-    ],
-    "design.rackTake": [
-      "from",
-      "out",
-      "value"
-    ],
-    "design.rackWide": [
-      "value"
-    ],
-    "design.rackZoom": [
       "value"
     ],
     "design.remove": [
@@ -3732,10 +3620,6 @@
       "tool",
       "value"
     ],
-    "design.studioMenu": [
-      "open",
-      "value"
-    ],
     "design.studioPiece": [
       "card",
       "k",
@@ -3764,9 +3648,6 @@
     "design.use": [
       "value"
     ],
-    "design.view": [
-      "value"
-    ],
     "design.wire": [
       "from",
       "out",
@@ -3774,9 +3655,6 @@
       "in",
       "add",
       "cord",
-      "value"
-    ],
-    "dialog.answer": [
       "value"
     ],
     "disk.delete": [
@@ -4081,11 +3959,6 @@
       "tab",
       "value"
     ],
-    "drv.scroll": [
-      "d",
-      "tab",
-      "value"
-    ],
     "drv.value": [
       "key",
       "value"
@@ -4165,17 +4038,7 @@
       "g",
       "value"
     ],
-    "file.new": [
-      "value"
-    ],
-    "file.open": [
-      "value"
-    ],
     "file.rename": [
-      "value"
-    ],
-    "files.tab": [
-      "v",
       "value"
     ],
     "film.link": [
@@ -4258,14 +4121,6 @@
     "fm.value": [
       "k",
       "i",
-      "value"
-    ],
-    "fm.view": [
-      "v",
-      "value"
-    ],
-    "fm.wide": [
-      "k",
       "value"
     ],
     "follow.adopt": [
@@ -4506,49 +4361,6 @@
     ],
     "group.vca": [
       "g",
-      "value"
-    ],
-    "help.back": [
-      "value"
-    ],
-    "help.chapter": [
-      "ch",
-      "value"
-    ],
-    "help.hear": [
-      "type",
-      "value"
-    ],
-    "help.open": [
-      "cmd",
-      "ch",
-      "topic",
-      "value"
-    ],
-    "help.show": [
-      "ch",
-      "value"
-    ],
-    "icon.action": [
-      "action",
-      "value"
-    ],
-    "icon.edit": [
-      "name",
-      "size",
-      "value"
-    ],
-    "icon.ink": [
-      "colour",
-      "value"
-    ],
-    "icon.stroke": [
-      "pts",
-      "erase",
-      "value"
-    ],
-    "icon.tool": [
-      "tool",
       "value"
     ],
     "init.part": [
@@ -4925,18 +4737,6 @@
       "j",
       "value"
     ],
-    "lane.tab": [
-      "j",
-      "value"
-    ],
-    "lane.tool": [
-      "v",
-      "value"
-    ],
-    "lane.zoom": [
-      "d",
-      "value"
-    ],
     "lfo.delay": [
       "k",
       "value"
@@ -5027,9 +4827,6 @@
     "library.keep": [
       "value"
     ],
-    "library.open": [
-      "value"
-    ],
     "library.use": [
       "id",
       "t",
@@ -5075,9 +4872,6 @@
     ],
     "limits.set": [
       "key",
-      "value"
-    ],
-    "list.choose": [
       "value"
     ],
     "loop.bar": [
@@ -5169,10 +4963,6 @@
     "loss.capture": [
       "value"
     ],
-    "loss.deck": [
-      "k",
-      "value"
-    ],
     "loss.dry": [
       "value"
     ],
@@ -5185,10 +4975,6 @@
       "k",
       "value",
       "tracks"
-    ],
-    "loss.lfo": [
-      "k",
-      "value"
     ],
     "loss.listen": [
       "k",
@@ -5218,9 +5004,6 @@
       "value"
     ],
     "loss.stopAll": [
-      "value"
-    ],
-    "loss.view": [
       "value"
     ],
     "machine.archive": [
@@ -5269,11 +5052,6 @@
     "mangle.saveSet": [
       "value"
     ],
-    "mangle.select": [
-      "i",
-      "op",
-      "value"
-    ],
     "marker.add": [
       "id",
       "name",
@@ -5285,206 +5063,6 @@
     "marker.remove": [
       "id",
       "index",
-      "value"
-    ],
-    "memory.view": [
-      "value"
-    ],
-    "menu.addTrack": [
-      "open",
-      "value"
-    ],
-    "menu.cell": [
-      "open",
-      "value"
-    ],
-    "menu.chipStart": [
-      "open",
-      "value"
-    ],
-    "menu.choose": [
-      "value"
-    ],
-    "menu.cubeMake": [
-      "open",
-      "value"
-    ],
-    "menu.dest": [
-      "open",
-      "value"
-    ],
-    "menu.djLoad": [
-      "deck",
-      "open",
-      "value"
-    ],
-    "menu.drvPreset": [
-      "open",
-      "value"
-    ],
-    "menu.follow": [
-      "open",
-      "value"
-    ],
-    "menu.frame": [
-      "open",
-      "value"
-    ],
-    "menu.fxPreset": [
-      "k",
-      "open",
-      "value"
-    ],
-    "menu.genreLibrary": [
-      "open",
-      "value"
-    ],
-    "menu.genreVar": [
-      "t",
-      "open",
-      "value"
-    ],
-    "menu.groove": [
-      "open",
-      "value"
-    ],
-    "menu.groupInputs": [
-      "open",
-      "value"
-    ],
-    "menu.insertPreset": [
-      "open",
-      "value"
-    ],
-    "menu.insertSlot": [
-      "open",
-      "value"
-    ],
-    "menu.laneAdd": [
-      "open",
-      "value"
-    ],
-    "menu.laneDst": [
-      "value"
-    ],
-    "menu.mangleAdd": [
-      "open",
-      "value"
-    ],
-    "menu.manglePreset": [
-      "open",
-      "value"
-    ],
-    "menu.modAdd": [
-      "open",
-      "value"
-    ],
-    "menu.more": [
-      "open",
-      "value"
-    ],
-    "menu.mseg": [
-      "open",
-      "value"
-    ],
-    "menu.opPreset": [
-      "k",
-      "open",
-      "value"
-    ],
-    "menu.opSample": [
-      "open",
-      "value"
-    ],
-    "menu.opWave": [
-      "open",
-      "value"
-    ],
-    "menu.pads": [
-      "open",
-      "t",
-      "value"
-    ],
-    "menu.padSound": [
-      "open",
-      "value"
-    ],
-    "menu.pathMake": [
-      "open",
-      "value"
-    ],
-    "menu.pathTools": [
-      "open",
-      "value"
-    ],
-    "menu.patterns": [
-      "open",
-      "value"
-    ],
-    "menu.perfCell": [
-      "open",
-      "value"
-    ],
-    "menu.places": [
-      "open",
-      "value"
-    ],
-    "menu.progArrange": [
-      "open",
-      "value"
-    ],
-    "menu.progSets": [
-      "open",
-      "value"
-    ],
-    "menu.pron": [
-      "value"
-    ],
-    "menu.rhythm": [
-      "open",
-      "value"
-    ],
-    "menu.sceneProg": [
-      "open",
-      "value"
-    ],
-    "menu.scenes": [
-      "open",
-      "value"
-    ],
-    "menu.section": [
-      "open",
-      "value"
-    ],
-    "menu.song": [
-      "open",
-      "value"
-    ],
-    "menu.soundPreset": [
-      "open",
-      "value"
-    ],
-    "menu.sounds": [
-      "open",
-      "value"
-    ],
-    "menu.tableShape": [
-      "value"
-    ],
-    "menu.toSong": [
-      "open",
-      "value"
-    ],
-    "menu.trackKind": [
-      "open",
-      "value"
-    ],
-    "menu.voicePreset": [
-      "open",
-      "value"
-    ],
-    "menu.words": [
-      "open",
       "value"
     ],
     "midi.clock": [
@@ -5519,10 +5097,6 @@
       "value"
     ],
     "midi.source": [
-      "value"
-    ],
-    "midi.tab": [
-      "v",
       "value"
     ],
     "midi.web": [
@@ -5574,11 +5148,6 @@
     "mix.mono": [
       "value"
     ],
-    "mix.pads": [
-      "pad",
-      "t",
-      "value"
-    ],
     "mix.path": [
       "places",
       "value"
@@ -5589,23 +5158,9 @@
     "mix.reset": [
       "value"
     ],
-    "mix.scroll": [
-      "by",
-      "value"
-    ],
-    "mix.slot": [
-      "slot",
-      "t",
-      "pad",
-      "g",
-      "value"
-    ],
     "mix.smart": [
       "eq",
       "inserts",
-      "value"
-    ],
-    "mix.smartClose": [
       "value"
     ],
     "mix.smartUndo": [
@@ -5615,10 +5170,6 @@
       "value"
     ],
     "mix.summingDrive": [
-      "value"
-    ],
-    "mix.view": [
-      "v",
       "value"
     ],
     "mix.wander": [
@@ -5903,21 +5454,12 @@
       "d",
       "value"
     ],
-    "notes.view": [
-      "v",
-      "value"
-    ],
     "op.chorus": [
       "k",
       "value"
     ],
     "op.copy": [
       "k",
-      "value"
-    ],
-    "op.face": [
-      "k",
-      "v",
       "value"
     ],
     "op.init": [
@@ -6018,16 +5560,7 @@
       "k",
       "value"
     ],
-    "op.tab": [
-      "k",
-      "tab",
-      "value"
-    ],
     "op.table": [
-      "k",
-      "value"
-    ],
-    "op.toTable": [
       "k",
       "value"
     ],
@@ -6404,9 +5937,6 @@
       "n",
       "value"
     ],
-    "paths.edit": [
-      "value"
-    ],
     "paths.free": [
       "i",
       "value"
@@ -6430,10 +5960,6 @@
     ],
     "paths.new": [
       "name",
-      "value"
-    ],
-    "paths.pick": [
-      "i",
       "value"
     ],
     "paths.place": [
@@ -6513,10 +6039,6 @@
       "t",
       "value"
     ],
-    "perform.expand": [
-      "t",
-      "value"
-    ],
     "perform.hold": [
       "v",
       "value"
@@ -6526,14 +6048,6 @@
       "value"
     ],
     "perform.record": [
-      "value"
-    ],
-    "perform.set": [
-      "v",
-      "value"
-    ],
-    "perform.slide": [
-      "by",
       "value"
     ],
     "perform.smooth": [
@@ -6712,13 +6226,6 @@
       "state",
       "value"
     ],
-    "pop.close": [
-      "value"
-    ],
-    "pop.open": [
-      "id",
-      "value"
-    ],
     "preset.delete": [
       "kind",
       "name",
@@ -6736,24 +6243,6 @@
       "slot",
       "t",
       "op",
-      "value"
-    ],
-    "presets.cat": [
-      "cat",
-      "value"
-    ],
-    "presets.feel": [
-      "value"
-    ],
-    "presets.kind": [
-      "v",
-      "value"
-    ],
-    "presets.pick": [
-      "i",
-      "value"
-    ],
-    "presets.search": [
       "value"
     ],
     "prog.chords": [
@@ -7042,9 +6531,6 @@
       "pad",
       "value"
     ],
-    "rhythm.show": [
-      "value"
-    ],
     "roll.chord": [
       "value"
     ],
@@ -7054,17 +6540,10 @@
     "roll.fold": [
       "value"
     ],
-    "roll.scrollx": [
-      "by",
-      "value"
-    ],
     "roll.select": [
       "value"
     ],
     "roll.snap": [
-      "value"
-    ],
-    "roll.sub": [
       "value"
     ],
     "roll.zoom": [
@@ -7225,10 +6704,6 @@
       "k",
       "value"
     ],
-    "room.tab": [
-      "tab",
-      "value"
-    ],
     "room.try": [
       "value"
     ],
@@ -7236,18 +6711,11 @@
       "group",
       "value"
     ],
-    "sample.cat": [
-      "cat",
-      "value"
-    ],
     "sample.chop": [
       "how",
       "value"
     ],
     "sample.chopBy": [
-      "value"
-    ],
-    "sample.clearSearch": [
       "value"
     ],
     "sample.codec": [
@@ -7272,9 +6740,6 @@
       "value"
     ],
     "sample.resample": [
-      "value"
-    ],
-    "sample.search": [
       "value"
     ],
     "sample.toKeys": [
@@ -7785,12 +7250,6 @@
     "sound.round": [
       "value"
     ],
-    "sound.toChip": [
-      "value"
-    ],
-    "sound.toDriver": [
-      "value"
-    ],
     "sound.voice": [
       "k",
       "op",
@@ -7840,10 +7299,6 @@
     "spl.find": [
       "value"
     ],
-    "spl.icon": [
-      "name",
-      "value"
-    ],
     "spl.insert": [
       "id",
       "include",
@@ -7860,10 +7315,6 @@
       "layer",
       "bar",
       "clip",
-      "value"
-    ],
-    "spl.openMenu": [
-      "open",
       "value"
     ],
     "spl.panel": [
@@ -7903,10 +7354,6 @@
     ],
     "spl.tool": [
       "name",
-      "value"
-    ],
-    "spl.tools": [
-      "open",
       "value"
     ],
     "spl.update": [
@@ -8076,9 +7523,6 @@
       "f",
       "value"
     ],
-    "table.back": [
-      "value"
-    ],
     "table.copy": [
       "value"
     ],
@@ -8116,9 +7560,6 @@
       "hs",
       "value"
     ],
-    "table.layer": [
-      "value"
-    ],
     "table.morphTo": [
       "f",
       "value"
@@ -8135,11 +7576,6 @@
     ],
     "table.open": [
       "t",
-      "value"
-    ],
-    "table.page": [
-      "d",
-      "per",
       "value"
     ],
     "table.place": [
@@ -8167,15 +7603,7 @@
       "name",
       "value"
     ],
-    "table.tool": [
-      "v",
-      "value"
-    ],
     "table.use": [
-      "value"
-    ],
-    "table.view": [
-      "v",
       "value"
     ],
     "tape.cut": [
@@ -8452,9 +7880,6 @@
     "tempo.shape": [
       "index",
       "to",
-      "value"
-    ],
-    "text.type": [
       "value"
     ],
     "track.add": [
@@ -9100,13 +8525,6 @@
       "to",
       "value"
     ],
-    "view.more": [
-      "id",
-      "value"
-    ],
-    "view.scroll": [
-      "value"
-    ],
     "voice.aim": [
       "value"
     ],
@@ -9157,10 +8575,6 @@
     "voice.say": [
       "value"
     ],
-    "voice.show": [
-      "v",
-      "value"
-    ],
     "voice.singerEngine": [
       "s",
       "value"
@@ -9182,9 +8596,6 @@
       "k",
       "value"
     ],
-    "voice.values": [
-      "value"
-    ],
     "voice.vib": [
       "value"
     ],
@@ -9192,10 +8603,6 @@
       "value"
     ],
     "voice.wave": [
-      "value"
-    ],
-    "voice.wide": [
-      "k",
       "value"
     ],
     "west.keep": [
@@ -9311,85 +8718,7 @@
       "value"
     ]
   },
-  "iconsCount": 445,
-  "studioIcons": [
-    "studioAcid",
-    "studioCabinet",
-    "studioDnb",
-    "studioEast",
-    "studioFux",
-    "studioGrains",
-    "studioLoss",
-    "studioMelody",
-    "studioOsc",
-    "studioPulse",
-    "studioReel",
-    "studioTape",
-    "studioWest",
-    "studioWest200"
-  ],
-  "effectIcons": [
-    "fx:AMP",
-    "fx:AUTO-TALENT",
-    "fx:AUTOPAN",
-    "fx:BBD",
-    "fx:CHOPPER",
-    "fx:CLOUD",
-    "fx:COMPRESSOR",
-    "fx:CONVOLVER",
-    "fx:CRUSHER",
-    "fx:DE-ESSER",
-    "fx:DIODE CLIP",
-    "fx:DOUBLER",
-    "fx:DRIVE",
-    "fx:ECHO",
-    "fx:ENSEMBLE",
-    "fx:EXCITER",
-    "fx:FILTER",
-    "fx:FIR ECHO",
-    "fx:FLANGER",
-    "fx:FORMANT",
-    "fx:FREQ SHIFT",
-    "fx:FUZZ",
-    "fx:GATED",
-    "fx:GRANULAR",
-    "fx:HALL",
-    "fx:HALL 16",
-    "fx:HARMONIZER",
-    "fx:LAUGH TRACK",
-    "fx:LIMITER",
-    "fx:LO-FI",
-    "fx:MAIL ECHO",
-    "fx:MULTIBAND",
-    "fx:MULTIMODE",
-    "fx:NOISE GATE",
-    "fx:OFF",
-    "fx:PHASER",
-    "fx:PING-PONG",
-    "fx:PING-PONG II",
-    "fx:PLATE",
-    "fx:RESONATOR",
-    "fx:REVERSE",
-    "fx:RING MOD",
-    "fx:ROOM",
-    "fx:ROTARY",
-    "fx:SHIMMER",
-    "fx:SHOEBOX",
-    "fx:SPACE",
-    "fx:SPONSOR DUCK",
-    "fx:SPRING",
-    "fx:TANK",
-    "fx:TAPE",
-    "fx:TAPE ECHO",
-    "fx:TRANCE GATE",
-    "fx:TRANSIENT",
-    "fx:TREMOLO",
-    "fx:USER",
-    "fx:VHS",
-    "fx:VINYL",
-    "fx:VOCODER",
-    "fx:WAH",
-    "fx:WIDER",
-    "fx:WIDTH"
-  ]
+  "iconsCount": 0,
+  "studioIcons": [],
+  "effectIcons": []
 }

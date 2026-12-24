@@ -42,7 +42,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [The icons](icons/METAPHORS.md) | What each one is a picture of |
 | [Access](ACCESSIBLE.md) | What works by keyboard and with a screen reader, and the plan |
 | [Send in a script](../ui/spl/CONTRIBUTING.md) | Where files go, and what to run |
-| [Write a tutorial](../ui/tutorials/README.md), [a studio](../ui/spl/studios/README.md), [a face](../ui/spl/faces/README.md) | The files, and their fields |
+| [Write a tutorial](../ui/tutorials/README.md), [a studio](../ui/spl/studios/README.md) | The files, and their fields |
 
 ### The instruments
 

@@ -12016,7 +12016,7 @@
   "group": "Commands",
   "number": "7.90",
   "path": "ref/cmd-chip",
-  "cells": 32,
+  "cells": 31,
   "heads": [
    {
     "id": "chip-add",
@@ -12137,10 +12137,6 @@
    {
     "id": "drv-row-value",
     "text": "drv.row.value"
-   },
-   {
-    "id": "drv-scroll",
-    "text": "drv.scroll"
    },
    {
     "id": "drv-value",
@@ -13728,7 +13724,7 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-lesson",
-  "cells": 19,
+  "cells": 18,
   "heads": [
    {
     "id": "course-back",
@@ -13797,10 +13793,6 @@
    {
     "id": "course-skip",
     "text": "course.skip"
-   },
-   {
-    "id": "course-staff",
-    "text": "course.staff"
    },
    {
     "id": "course-stop",
@@ -14484,7 +14476,7 @@
   "group": "Commands",
   "number": "7.100",
   "path": "ref/cmd-mix",
-  "cells": 51,
+  "cells": 50,
   "heads": [
    {
     "id": "fx-add",
@@ -14669,10 +14661,6 @@
    {
     "id": "mix-smart",
     "text": "mix.smart"
-   },
-   {
-    "id": "mix-smartclose",
-    "text": "mix.smartClose"
    },
    {
     "id": "mix-smartundo",
@@ -15028,7 +15016,7 @@
   "group": "Commands",
   "number": "7.103",
   "path": "ref/cmd-op",
-  "cells": 42,
+  "cells": 39,
   "heads": [
    {
     "id": "cube-make",
@@ -15111,20 +15099,12 @@
     "text": "fm.value"
    },
    {
-    "id": "fm-view",
-    "text": "fm.view"
-   },
-   {
     "id": "op-chorus",
     "text": "op.chorus"
    },
    {
     "id": "op-copy",
     "text": "op.copy"
-   },
-   {
-    "id": "op-face",
-    "text": "op.face"
    },
    {
     "id": "op-init",
@@ -15193,10 +15173,6 @@
    {
     "id": "op-slice",
     "text": "op.slice"
-   },
-   {
-    "id": "op-tab",
-    "text": "op.tab"
    },
    {
     "id": "op-table",
@@ -15568,7 +15544,7 @@
   "group": "Commands",
   "number": "7.105",
   "path": "ref/cmd-paths",
-  "cells": 28,
+  "cells": 26,
   "heads": [
    {
     "id": "path-add",
@@ -15631,10 +15607,6 @@
     "text": "paths.derive"
    },
    {
-    "id": "paths-edit",
-    "text": "paths.edit"
-   },
-   {
     "id": "paths-free",
     "text": "paths.free"
    },
@@ -15657,10 +15629,6 @@
    {
     "id": "paths-new",
     "text": "paths.new"
-   },
-   {
-    "id": "paths-pick",
-    "text": "paths.pick"
    },
    {
     "id": "paths-place",
@@ -15696,7 +15664,7 @@
   "group": "Commands",
   "number": "7.106",
   "path": "ref/cmd-pattern",
-  "cells": 56,
+  "cells": 53,
   "heads": [
    {
     "id": "cell-copynotes",
@@ -15773,10 +15741,6 @@
    {
     "id": "notes-transpose",
     "text": "notes.transpose"
-   },
-   {
-    "id": "notes-view",
-    "text": "notes.view"
    },
    {
     "id": "pattern-clear",
@@ -15879,20 +15843,12 @@
     "text": "roll.scissors"
    },
    {
-    "id": "roll-scrollx",
-    "text": "roll.scrollx"
-   },
-   {
     "id": "roll-select",
     "text": "roll.select"
    },
    {
     "id": "roll-snap",
     "text": "roll.snap"
-   },
-   {
-    "id": "roll-sub",
-    "text": "roll.sub"
    },
    {
     "id": "roll-zoom",
@@ -16788,7 +16744,7 @@
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-table",
-  "cells": 27,
+  "cells": 25,
   "heads": [
    {
     "id": "table-addframe",
@@ -16843,10 +16799,6 @@
     "text": "table.harmonics"
    },
    {
-    "id": "table-layer",
-    "text": "table.layer"
-   },
-   {
     "id": "table-morphto",
     "text": "table.morphTo"
    },
@@ -16889,10 +16841,6 @@
    {
     "id": "table-shape",
     "text": "table.shape"
-   },
-   {
-    "id": "table-tool",
-    "text": "table.tool"
    },
    {
     "id": "table-use",
@@ -18232,12 +18180,8 @@
   "group": "Commands",
   "number": "7.116",
   "path": "ref/cmd-view",
-  "cells": 13,
+  "cells": 9,
   "heads": [
-   {
-    "id": "dialog-answer",
-    "text": "dialog.answer"
-   },
    {
     "id": "go-all",
     "text": "go.all"
@@ -18295,10 +18239,6 @@
     "text": "library.use"
    },
    {
-    "id": "list-choose",
-    "text": "list.choose"
-   },
-   {
     "id": "machine-archive",
     "text": "machine.archive"
    },
@@ -18323,14 +18263,6 @@
     "text": "patch.value"
    },
    {
-    "id": "text-type",
-    "text": "text.type"
-   },
-   {
-    "id": "view-scroll",
-    "text": "view.scroll"
-   },
-   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -18344,7 +18276,7 @@
   "group": "Commands",
   "number": "7.117",
   "path": "ref/cmd-voice",
-  "cells": 83,
+  "cells": 81,
   "heads": [
    {
     "id": "voice-aim",
@@ -18603,10 +18535,6 @@
     "text": "voice.shape"
    },
    {
-    "id": "voice-show",
-    "text": "voice.show"
-   },
-   {
     "id": "voice-singerengine",
     "text": "voice.singerEngine"
    },
@@ -18637,10 +18565,6 @@
    {
     "id": "voice-type",
     "text": "voice.type"
-   },
-   {
-    "id": "voice-values",
-    "text": "voice.values"
    },
    {
     "id": "voice-vib",

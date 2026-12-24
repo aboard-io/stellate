@@ -4,9 +4,6 @@
 const Host = window.S88Host;
 const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
-// an insert's colour and its short name (where its whole name does not fit)
-/** @type {Record<string, string>} */
-const COL = { OFF: 'g8', 'TRANCE GATE': 't3', CHOPPER: 't0', FILTER: 't4', DRIVE: 't1', CRUSHER: 't5', AUTOPAN: 't6', COMPRESSOR: 't2', TRANSIENT: 't7', 'NOISE GATE': 'amber' };
 /** @type {Record<string, string>} */
 const SHORT = { 'TRANCE GATE': 'GATE', CHOPPER: 'CHOP', FILTER: 'FILT', DRIVE: 'DRIV', CRUSHER: 'CRSH', AUTOPAN: 'PAN', COMPRESSOR: 'COMP', TRANSIENT: 'TRNS', 'NOISE GATE': 'NGATE', OFF: 'OFF' };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
@@ -47,24 +44,6 @@ const fxDiv = (/** @type {string} */ type) => D.FX_SYNC[type] === 'RATE' ? 2 : 3
 const fxAs = (s, k, type, p) => { const defs = (M.FX_PARAM_DEFS || {})[type], fx = /** @type {FxSlot} */ (Object.assign({}, FX(s)[k], { type, sync: D.FX_SYNC[type] ? 1 : 0 }));
   if (fx.sync) fx.div = fxDiv(type);
   if (p) fx.p = p; else if (defs) fx.p = [0, 1, 2, 3].map(j => defs[j] ? defs[j].def : 50); return fx; };
-// Keep option indices in chip order. Both menus group the rows at draw time.
-const families = {
-  RHYTHM: ['TRANCE GATE', 'CHOPPER', 'TREMOLO'],
-  TONE: ['FILTER', 'MULTIMODE', 'WAH', 'EXCITER', 'RESONATOR'],
-  DISTORTION: ['DRIVE', 'CRUSHER', 'FUZZ', 'DIODE CLIP', 'AMP'],
-  MOVEMENT: ['AUTOPAN', 'ROTARY', 'ENSEMBLE', 'FLANGER', 'PHASER', 'SPACE', 'WIDER'],
-  DYNAMICS: ['COMPRESSOR', 'TRANSIENT', 'NOISE GATE', 'DE-ESSER', 'MULTIBAND', 'LIMITER', 'SPONSOR DUCK'],
-  'PITCH & VOICE': ['DOUBLER', 'HARMONIZER', 'VOCODER', 'FORMANT', 'RING MOD', 'FREQ SHIFT', 'AUTO-TALENT'],
-  REVERB: ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING', 'SHOEBOX', 'CONVOLVER', 'HALL 16', 'TANK'],
-  ECHO: ['CLOUD', 'GRANULAR', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'PING-PONG II', 'MAIL ECHO', 'FIR ECHO', 'BBD'],
-  COLOUR: ['TAPE', 'LO-FI', 'VINYL', 'VHS', 'LAUGH TRACK'],
-  MICROCODE: ['USER'],
-};
-const family = Object.fromEntries(Object.entries(families).flatMap(([group, names]) => names.map(name => [name, group])));
-A.effectOptions = (types, pad = false) => types.map(label => ({
-  label, group: family[label], icon: 'fx:' + label,
-  tip: D.INSERT_TIP[label], disabled: pad && label === 'CHOPPER',
-}));
 // an insert type's modes as a pop-up's options: MULTIMODE's the filter library's types but OFF, in their groups (section 50)
 A.insModes = (/** @type {string | undefined} */ type) => type === 'MULTIMODE' ? D.filterOpts().slice(1) : type === 'CONVOLVER' ? convModes() : (D.insertDef(type || 'OFF').modes || []).map(m => ({ label: m }));
 // CONVOLVER's (49.6): the factory's impulses, then every sample by name (mode 5, its name in x.ir)
@@ -73,19 +52,12 @@ const convModes = () => M.CONV_IMPULSES.map((/** @type {string} */ m) => ({ labe
 const convAt = x => (x.mode | 0) < M.CONV_SAMPLE ? x.mode | 0 : M.CONV_SAMPLE + Math.max(0, D.sampleGroups().findIndex(g => g.group === x.ir));
 const S = window.S88Schema;
 const ROLES = () => M.ROLES || ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER'];
-/** @type {Record<string, string>} */
-const ROLE_SHORT = { AUTO: 'AUTO', DRUMS: 'DRUMS', BASS: 'BASS', LEAD: 'LEAD', VOICE: 'VOICE', PAD: 'PAD', KEYS: 'KEYS', OTHER: 'OTHER' };
 /** @type {(s: Song) => MixSettings} */
 const mixOf = s => /** @type {MixSettings} */ (Object.assign(M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : {}, M.BUS_DEFAULTS(), s.mix || {}));
 // the engine's MXA-88 status (M.status.mix), for a track or the master
 const mixStat = (/** @type {string} */ k, /** @type {number | null | undefined} */ t = null) => { const m = M.status && M.status.mix; if (!m || m[k] == null) return null; return t == null ? m[k] : m[k][t]; };
 const dbf = (/** @type {number} */ v) => (v > 0 ? '+' : '') + (Math.round(v * 10) / 10).toFixed(1);
 // ---- PDC (section 69): a latency in samples as the screen says it (ms); a track's (its pads and inserts), a GROUP's,
-// and the output's whole (the PDC's delay and the limiter's lookahead: what the host is told)
-const latMs = (/** @type {number} */ n) => { const p = mixStat('pdc'), ms = (n || 0) / ((p && p.rate) || M.sampleRate()) * 1000; return (ms < 10 ? ms.toFixed(1) : String(Math.round(ms))) + ' MS'; };
-const latOf = (/** @type {number} */ t) => { const p = mixStat('pdc'); return p && p.tracks ? p.tracks[t] | 0 : 0; };
-const latGroup = (/** @type {number} */ g) => { const p = mixStat('pdc'); return p && p.groups ? p.groups[g] | 0 : 0; };
-const latTotal = () => mixStat('latency') | 0;
 // song.mix's values: [key, label, short, tip, fmt]; and its switches
 /** @type {[string, string, string, string, (v: number) => string][]} */
 const MIXV = [
@@ -115,7 +87,6 @@ const MIXB = [
 const STRIP_EQ = [['low', 'EQ LOW'], ['lowF', 'EQ LOW FREQUENCY'], ['mid', 'EQ MID'], ['midF', 'EQ MID FREQUENCY'], ['midQ', 'EQ MID WIDTH'], ['high', 'EQ HIGH'], ['highF', 'EQ HIGH FREQUENCY'],
   ['mid2', 'EQ MID 2'], ['mid2F', 'EQ MID 2 FREQUENCY'], ['mid2Q', 'EQ MID 2 WIDTH'], ['top', 'HIGH CUT']];
 const cutOf = (/** @type {Track | null | undefined} */ tr) => ((tr && tr.eq) || {}).cut || 0;
-A.cutText = v => v > 0 ? (M.eqCutHz(v) >= 99.5 ? Math.round(M.eqCutHz(v)) : Math.round(M.eqCutHz(v) * 10) / 10) + ' HZ' : 'OFF';
 // a VOCODER's KEY choices: NONE, then every track (its own refused: it cannot hear itself)
 // a send slot's synced times (an ECHO's note lengths, a RATE effect's), and a setting of the effects pack's (a list, maybe)
 const syncList = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (D.FX_SYNC[(FX(c.s)[a.k] || {}).type] === 'RATE' ? D.RATE_SYNC : D.ECHO_SYNC);
@@ -176,9 +147,6 @@ A.userInsert = (song, prog, d = song.micro?.[prog]?.defaults) => {
 };
 const newInsert = (/** @type {Song} */ song, /** @type {string} */ type) =>
   type === 'USER' ? A.userInsert(song, firstEffect(song)) : M.insert({ type });
-// a control bound to an insert's value (the inserts are written whole: the list, and the first as insert)
-/** @type {MixParts['ib']} */
-const ib = (id, args, get, extra) => Object.assign({ cmd: id, args, get, set: (/** @type {unknown} */ v) => C.exec(id, Object.assign({}, args, { value: v })), tip: C.tipOf(id, args), dest: A.destFor ? A.destFor(id, args) : null }, extra);
 
 // lanes and routes that address an insert by its place ('INSERT 2 P3'): when inserts move, they follow (a new
 // number), and those of an insert that leaves the track go: its routes with it to the other track, its lanes away
@@ -267,8 +235,6 @@ function moveInsert(c, a, copy) {
   return ops;
 }
 C.defs('mix', [
-  { id: 'mix.slot', args: { slot: 'int', t: 'int?', pad: 'int?', g: 'int?' }, label: 'AN INSERT SLOT', icon: 'link', tip: (c, a) => { const x = ins(c, a); return x ? (x.on===0?'Bypassed · ':'')+(A.activeKey(c.s,x) ? A.keyLabel(x)+' '+A.keyText(c.s,x)+' · ' : '')+(D.INSERT_TIP[x.type] || x.type) : 'Add an insert'; },
-    when: (c, a) => A.insOwner(c, a), gen: withSlot, run: (c, a) => { if (a.g != null) U.mix.sel = { g: a.g }; else { A.selectTrack(a.t); if (a.pad!=null) A.selectPad(a.pad,true); else U.mix.sel=null; } U.mix.slot = a.slot; } },
   { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => a.type && !D.INSERTS.includes(a.type) ? 'No insert called ' + a.type : !A.insOwner(c, a) ? 'Say which track: t=2' : a.pad != null ? 'A pad holds one insert' : a.slot != null && placeFor(c, a) >= 0 ? 'There is an insert in that place' : 'Three inserts at most', label: 'ADD AN INSERT', icon: 'plus',
     when: (c, a) => A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]) && !(a.pad != null && a.type === 'CHOPPER'), tip: (c, a) => a.pad != null ? 'Add an insert to the pad (one)' : 'Add an insert (three at most), in the first empty place or the one named (slot)',
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),
@@ -304,7 +270,6 @@ C.defs('mix', [
     tip: (c, a) => (a.toT != null && a.toT !== a.t ? 'Move this insert to ' + (c.s.tracks[a.toT] || c.tr).name : 'Move this insert along the chain'),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const n = A.inserts(c.s.tracks[x.t]).length; if (r() < 0.5 && n > 1) return Object.assign(x, { to: (x.slot + 1 + rnd(r, n - 1)) % n }); const ts = c.s.tracks.map((t, i) => i).filter(i => i !== x.t && A.inserts(c.s.tracks[i]).length < 3); return ts.length ? Object.assign(x, { toT: ts[rnd(r, ts.length)] }) : null; },
     run: (c, a) => moveInsert(c, a, false) },
-  { id: 'menu.insertSlot', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'THIS INSERT', icon: 'caret', tip: 'Remove, move or copy this insert', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'insert.bypass', place: ['tracks.$t.inserts.$slot.on', 'groups.$g.inserts.$slot.on', 'loss.$loss.inserts.$slot.on'], toggles: true, args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'BYPASS', icon: (c,a)=>ins(c,a)?.on===0?'mixBypass':'mixThrough', on: (c, a) => { const x = ins(c, a); return !!x && x.on !== 0; }, when: (c, a) => !!ins(c, a), tip: (c,a)=>{ const x=ins(c,a); return (x?.on===0?'Switch on ':'Bypass ')+(x?.type || 'the insert'); }, gen: withSlot, run: (c, a) => editSlot(a, x => Object.assign(x, { on: x.on === 0 ? 1 : 0 })) },
   { id: 'insert.type', args: { slot: 'int?', t: 'int?', value: 'int|str', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT TYPE', short: 'TYPE', noIcon: 'a choice',
     when: (c, a) => A.insOwner(c, a) && (a.value == null || D.INSERTS.includes(typeName(a.value))) && (!!ins(c, a) || (a.value != null && typeName(a.value) !== 'OFF' && placeFor(c, a) >= 0)) && !(a.pad != null && a.value != null && typeName(a.value) === 'CHOPPER'),
@@ -367,7 +332,6 @@ C.defs('mix', [
     needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'FIR ECHO')) ? null : ['insert.add', { type: 'FIR ECHO' }],
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'FIR ECHO') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 8), value: rnd(r, 256) - 128 }) : null; },
     run: (c, a) => editSlot(a, x => { const f = M.firTaps(x); f[a.k | 0] = clamp(a.value | 0, -128, 127); return Object.assign(x, { fir: f, mode: 5 }); }) },
-  { id: 'menu.insertPreset', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'INSERT PRESETS', short: 'PRESET', icon: 'star', tip: 'Load an insert preset into this slot', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' send to effect ' + 'ABCDEFGH'[a.k] + ' (' + (FX(c.s)[a.k] || {}).type + ')', when: (c, a) => !!T(c, a) && !!FX(c.s)[a.k], value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, gen: (c, r) => ({ t: tg(c, r), k: rnd(r, 3), value: rnd(r, 101) }) },
   { id: 'track.pan', args: { t: 'int' }, label: 'PAN', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' pan', when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) - 100 }) },
   // the strip EQ by band (14.1): the shelves' gains and corners, the mid's gain, frequency and width, each 0..127 (64 flat
@@ -391,13 +355,11 @@ C.defs('mix', [
   { id: 'song.master', args: {}, label: 'MASTER', short: 'MASTER', noIcon: 'a number', tip: 'Master level', value: { path: () => ['master'] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
   { id: 'mix.flat', args: {}, label: 'FLAT MIX', short: 'FLAT MIX', icon: 'init', tip: 'Every level 80, centred, no sends', gen: () => ({}),
     run: c => c.s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], [0, 0, 0])]) },
-  { id: 'mix.scroll', args: { by: 'int' }, label: 'SCROLL THE STRIPS', icon: 'right', tip: 'Scroll the strips', gen: (c, r) => ({ by: rnd(r, 5) - 2 }), run: (c, a) => { U.mix.scroll = clamp(U.mix.scroll + a.by, 0, Math.max(0, mixCols(c.s).length - 1)); } },
   // the effects
   { id: 'fx.type', place: 'fx.$k.type', args: { k: 'int', value: 'int|str' }, label: 'EFFECT TYPE', noIcon: 'a choice', tip: (c, a) => 'The effect in slot ' + 'ABCDEFGH'[a.k], when: (c, a) => !!FX(c.s)[a.k] && (a.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => FX(c.s)[a.k] ? 'No effect called ' + a.value : 'A song has three effects, k 0 to 2',
     get: (c, a) => Math.max(0, D.FX_TYPES.indexOf((FX(c.s)[a.k] || {}).type)), opts: () => D.FX_TYPES.slice(),
     gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, D.FX_TYPES.length) }),
     run: (c, a) => fxName(a.value) === FX(c.s)[a.k].type ? [] : A.fxSlotOps(c.s, a.k, fxAs(c.s, a.k, fxName(a.value))) },
-  { id: 'menu.fxPreset', screen: 'It opens a list on the page', args: { k: 'int?', open: 'fn?' }, label: 'EFFECT PRESETS', icon: 'star', tip: (c, a) => 'Load an effect preset into slot ' + 'ABCDEFGH'[a.k || 0], gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'fx.init', args: { k: 'int' }, label: 'INIT THE EFFECT', icon: 'init', tip: 'Turn this effect off', gen: (c, r) => ({ k: rnd(r, 3) }), run: (c, a) => A.fxSlotOps(c.s, a.k, A.INIT.fx()) },
   { id: 'fx.ret', args: { k: 'int' }, label: 'EFFECT RETURN', short: 'TO MIX', noIcon: 'a slider', tip: 'How much of this effect reaches the mix. FEED still works at zero.', value: { path: (c, a) => ['fx', a.k, 'ret'] }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 101) }) },
   { id: 'fx.boost', args: { k: 'int' }, label: 'RETURN BOOST', short: 'BOOST', noIcon: 'a slider', tip: 'More of this effect than its return gives, up to 24 dB: for a room louder than the part in it', value: { path: (c, a) => ['fx', a.k, 'boost'], fmt: v => Math.round(v * 10) / 10 + ' dB', def: 0, max: 24 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 25) }) },
@@ -470,9 +432,6 @@ const smartReport = rep => {
     master: r.master || null, notes: r.eq || null };
 };
 A.smartReport = smartReport;
-// a row's changes as one line, and as a tooltip (each with its reason)
-A.smartItems = q => /** @type {{ text: string, tip: string }[]} */ ([]).concat((q.eq || []).map(x => ({ text: x.text, tip: typeof D.sentence === 'function' ? x.what.charAt(0) + x.what.slice(1).toLowerCase() + ': ' + x.why : x.why })), (q.ins || []).map(x => ({ text: x.text, tip: x.why })));
-A.smartLine = q => /** @type {string[]} */ ([]).concat((q.eq || []).map(x => x.text), (q.ins || []).map(x => x.text)).join(' · ');
 // the genre SMART MIX mixes the song for: its BAND genre (a MORE LIKE's destination), as the band's profile says
 A.smartProfile = song => {
   const band = L.band(), b = (song && song.band) || {}, g = (b.moreLike && b.moreLike.to) || b.genre;
@@ -515,7 +474,6 @@ C.defs('mix', [
       }); } },
   { id: 'mix.smartUndo', needs: () => U.mix.smart || U.mix.busy ? null : ['mix.smart', {}], args: {}, whyNot: 'Nothing of SMART MIX to undo', label: 'UNDO SMART MIX', short: 'UNDO', icon: 'undo', when: () => !!U.mix.smart && Doc.canUndo(), tip: 'Undo every SMART MIX change', gen: () => ({}),
     run: () => { const h = Doc.history[Doc.history.length - 1]; if (h && /SMART MIX/.test(h.label || '')) A.undo(); U.mix.smart = null; } },
-  { id: 'mix.smartClose', needs: () => (U.mix.smart ? null : ['mix.smart', {}]), args: {}, label: 'CLOSE THE REPORT', icon: 'windowClose', when: () => !!U.mix.smart, tip: 'Close the report', gen: () => ({}), run: () => { U.mix.smart = null; } },
 ]);
 // the strips in order (section 35): each track's, a DRUMS track's pad strips after it when they are open, then the
 // GROUPs (before the master) and a + GROUP while there is room for one
@@ -551,17 +509,6 @@ const laneToAxis = (a, v) => a === 1 ? placeAxes.y(NEAR + (FAR_M - NEAR) * v / 1
 const axisToLane = (a, v) => a === 1 ? clamp(Math.round((placeAxes.m(v) - NEAR) / (FAR_M - NEAR) * 127), 0, 127) : a === 0 ? clamp(Math.round((placeAxes.az(v) + 180) / 360 * 127), 0, 127) : clamp(Math.round(v), 0, 127);
 /** the pattern's place lanes' indices (-1: none) @param {Pattern | undefined} pat */
 const placeLanes = pat => LANES.map(d => pat ? pat.lanes.findIndex(l => l.dst === d) : -1);
-/** a track's motion: the pattern's place lanes as a path through the stage (a place a step where any lane is set), or null
- * @param {Song} s @param {number} t @returns {{ places: CubePlace[], steps: number } | null} */
-A.placePath = (s, t) => {
-  const tr = s.tracks[t], pat = tr && tr.patterns[tr.cur || 0], js = placeLanes(pat); if (!pat || js.every(j => j < 0)) return null;
-  const pl = A.placeOf(tr), own = [placeAxes.x(pl.az), placeAxes.y(pl.dist), placeAxes.z(pl.el)], len = Math.max(1, pat.len | 0), ms = 15000 / ((s.bpm | 0) || 120);
-  /** @type {CubePlace[]} */ const out = []; let last = -1;
-  for (let i = 0; i < len; ++i) { const v = js.map((j, a) => { const q = j >= 0 ? pat.lanes[j].vals[i] : -1; return q != null && q >= 0 ? laneToAxis(a, q) : -1; });
-    if (v.every(q => q < 0)) continue; const at = v.map((q, a) => q >= 0 ? q : out.length ? [out[out.length - 1].x, out[out.length - 1].y, out[out.length - 1].z][a] : own[a]);
-    out.push({ x: at[0], y: at[1], z: at[2], time: last < 0 ? 0 : (i - last) * ms, smooth: 1 }); last = i; }
-  return out.length ? { places: out, steps: len } : null;
-};
 /** where a track is at a step of its pattern (fractional: the song playing), as the lanes put it: each lane's last value
  * set at or before the step (round the pattern), else the track's own place; null when it does not move
  * @param {Song} s @param {number} t @param {number} step @returns {number[] | null} */
@@ -619,35 +566,13 @@ const stageFront = {
 const placed = tr => !!tr && A.placeOf(tr).render !== 'OFF';
 /** the lanes a track's stage point reads (-1: none) @param {Pattern | undefined} pat @param {boolean} pl */
 const stageLanes = (pat, pl) => { const at = (/** @type {string} */ d) => pat ? pat.lanes.findIndex(l => l.dst === d) : -1; return pl ? [at(LANES[0]), at(LANES[1]), at('SEND A')] : STAGE_LANES.map(at); };
-/** a lane's 0..127 on the stage's axis a @param {number} a @param {number} v @param {boolean} pl */
-const laneToStage = (a, v, pl) => !pl || a === 2 ? clamp(Math.round(v), 0, 127) : a === 0 ? stageFront.x(v / 127 * 360 - 180) : 127 - laneToAxis(1, v);
 /** the stage's axis a to the lane's 0..127 @param {number} a @param {number} v @param {boolean} pl */
 const stageToLane = (a, v, pl) => !pl || a === 2 ? clamp(Math.round(v), 0, 127) : a === 0 ? clamp(Math.round((stageFront.az(v) + 180) / 360 * 127), 0, 127) : axisToLane(1, 127 - v);
 /** where a track stands on the stage by its own values (no lane) @param {Track} tr @returns {number[]} */
 A.stageOwn = tr => { const pl = A.placeOf(tr), send = ((tr.sends || [])[0] || 0) / 100 * 127;
   return placed(tr) ? [stageFront.x(pl.az), 127 - placeAxes.y(pl.dist), send] : [((+(tr.pan ?? 0) || 0) + 100) / 200 * 127, (+(tr.level ?? 0) || 0) / 100 * 127, send].map(v => clamp(Math.round(v), 0, 127)); };
 A.stageFront = stageFront;
-A.stagePlaced = placed;
-/** a track's automation as a path through the stage (a place a step where any of its lanes is set), or null @param {Song} s @param {number} t @returns {{ places: CubePlace[], steps: number } | null} */
-A.stagePath = (s, t) => {
-  const tr = s.tracks[t], pat = tr && tr.patterns[tr.cur || 0], pl = placed(tr), js = stageLanes(pat, pl); if (!pat || js.every(j => j < 0)) return null;
-  const own = A.stageOwn(tr), len = Math.max(1, pat.len | 0), ms = 15000 / ((s.bpm | 0) || 120);
-  /** @type {CubePlace[]} */ const out = []; let last = -1;
-  for (let i = 0; i < len; ++i) { const v = js.map((j, a) => { const q = j >= 0 ? pat.lanes[j].vals[i] : -1; return q != null && q >= 0 ? laneToStage(a, q, pl) : -1; });
-    if (v.every(q => q < 0)) continue; const p = v.map((q, a) => q >= 0 ? q : out.length ? [out[out.length - 1].x, out[out.length - 1].y, out[out.length - 1].z][a] : own[a]);
-    out.push({ x: p[0], y: p[1], z: p[2], time: last < 0 ? 0 : (i - last) * ms, smooth: 1 }); last = i; }
-  return out.length ? { places: out, steps: len } : null;
-};
-/** where a track's lanes have it on the stage at a step of its pattern (the song playing), or null when none moves it @param {Song} s @param {number} t @param {number} step */
-A.stageAt = (s, t, step) => {
-  const tr = s.tracks[t], pat = tr && tr.patterns[tr.cur || 0], pl = placed(tr), js = stageLanes(pat, pl); if (!pat || js.every(j => j < 0)) return null;
-  const own = A.stageOwn(tr), len = Math.max(1, pat.len | 0), i0 = ((Math.floor(step) % len) + len) % len;
-  return js.map((j, a) => { if (j < 0) return own[a]; const v = pat.lanes[j].vals;
-    for (let k = 0; k < len; ++k) { const q = v[(i0 - k + len) % len]; if (q != null && q >= 0) return laneToStage(a, q, pl); } return own[a]; });
-};
 C.defs('global', [
-  { id: 'mix.view', args: { v: 'int' }, label: (c, a) => a.v ? 'THE STAGE' : 'THE STRIPS', short: (c, a) => a.v ? 'STAGE' : 'STRIPS', icon: (c, a) => a.v ? 'cube16' : 'pMix', on: (c, a) => (U.mix.view === 1) === !!a.v,
-    tip: (c, a) => a.v ? 'Every track a point on one stage: left and right, near and far, dry and wet' : 'A strip a track: inserts, EQ, sends, pan and level', gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.mix.view = a.v ? 1 : 0; } },
   { id: 'mix.path', args: { places: 'list' }, label: 'AUTOMATE ITS PLACE', short: 'REC', icon: 'rec', requires: ['track'],
     when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32,
     whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture on the stage becomes the track\'s automation, one pattern long',
@@ -740,45 +665,6 @@ A.fxAxes = (s, x, face, where) => {
   const ks = specs.map(sp => ps.findIndex(q => q.id === sp.id)); if (specs.length < 3 || ks.some(k => k < 0)) return null;
   return specs.map((sp, i) => { const q = ps[ks[i]]; return fxAxis(ks[i], q.label, q.list ? 'step' : sp.rule, sp.c, q.list, q.max != null && !q.list ? q.max : 100); });
 };
-/** an insert's PICTURE (docs/PICTURES.md): what it does, measured from its own program, and the settings its handles
- * move. An SPL effect's own `picture` and `handle` lines (USER: read, its S88Effect read); a built-in's by M.FX_PICTURE,
- * measured from its port (S88Micro.PORTED; M.FX_PICTURE_BY the port that plays as it does) at its first mode, the port's own. Null where neither: the cube stays its face.
- * knobs(p): the program's knobs 0..100 from the stored settings (a list's index across the knob's whole range, as the
- * port reads it); each handle's at(p) its place 0..1, of(v) the stored value there, ax its units (FxAxis.fmt)
- * @param {Song} s @param {Insert | null | undefined} x @param {S88EffectRead | null} [read] @returns {FxPicture | null} */
-/** @type {Record<string, MicroProg>} */
-const synthPicProgs = {};
-/** Build a tiny measured DSP-88 microcode twin for FILTER's band-pass and high-pass @param {string} key @param {string} spl @returns {MicroProg | undefined} */
-function synthPicProg(key, spl) {
-  if (synthPicProgs[key]) return synthPicProgs[key];
-  try {
-    const r = window.S88Effect && window.S88Effect.from(spl);
-    if (r && r.prog) { synthPicProgs[key] = r.prog; return r.prog; }
-  } catch (_) {}
-  return undefined;
-}
-A.fxPicture = (s, x, read) => {
-  if (!x || !x.type || x.type === 'OFF') return null;
-  if (x.type === 'USER') { const f = read && read.face; if (!read || !f || !f.picture) return null; const cs = f.controls;
-    return { kind: f.picture.kind, src: read, knobs: p => p.slice(), hs: f.picture.handles.filter(h => cs[h.k]).map(h => ({ role: h.role, k: h.k, ax: fxAxis(h.k, cs[h.k].label, ruleOf(cs[h.k]), cs[h.k], undefined, 100), at: (/** @type {number} */ p) => clamp(p / 100, 0, 1), of: (/** @type {number} */ v) => clamp(Math.round(v * 100), 0, 100) })) }; }
-  const spec = M.FX_PICTURE && M.FX_PICTURE[x.type];
-  let prog = window.S88Micro.PORTED && window.S88Micro.PORTED[(M.FX_PICTURE_BY && M.FX_PICTURE_BY[x.type]) || x.type];
-  const mode = x.mode | 0;
-  if (x.type === 'FILTER' && (mode === 1 || mode === 2)) {
-    const fn = mode === 1 ? 'bandpass' : 'highpass';
-    prog = synthPicProg('FILTER:' + mode, `effect "FILTER_${mode}"\n  knob CUTOFF = 60\n  knob RES = 30\n  knob DEPTH = 0\n  knob RATE = 50\n  let hz = 40 * exp(CUTOFF / 100 * 5.96)\n  let q = 0.6 + RES / 100 * 7.5\n  let l = ${fn}(left, hz, q)\n  let r = ${fn}(right, hz, q)\n  left = l\n  right = r\nend`);
-  } else if (A.insModes(x.type).length && mode !== 0) return null;
-  if (!spec || !prog) return null;
-  const ps = D.insertParams(x, s), w = spec.trim().split(/\s+/), units = (M.FX_CUBE[x.type] || []).map(axisSpec);
-  const top = (/** @type {number} */ k) => ps[k].list ? ps[k].list.length - 1 : ps[k].max != null ? /** @type {number} */ (ps[k].max) : 100;
-  /** @type {FxPictureHandle[]} */ const hs = [];
-  // (a setting's alternatives, a|b: the last one set, not 0, else the first: TREMOLO's RATE moves its cycle while SYNC is FREE, SYNC once it is set)
-  const pick = (/** @type {string} */ ids) => { const ks = ids.split('|').map(id => ps.findIndex(q => q.id === id)); if (ks.some(k => k < 0)) return -1;
-    for (let j = ks.length - 1; j > 0; --j) if (x.p && +x.p[ks[j]]) return ks[j]; return ks[0]; };
-  for (let i = 1; i + 1 < w.length; i += 2) { const k = pick(w[i]); if (k < 0) return null; const q = ps[k], n = top(k), sp = units.find(u => u.id === q.id);
-    hs.push({ role: /** @type {PictureRole} */ (w[i + 1]), k, ax: fxAxis(k, q.label, q.list ? 'step' : sp ? sp.rule : 'lin', sp ? sp.c : null, q.list, n), at: p => clamp(p / Math.max(1, n), 0, 1), of: v => clamp(Math.round(v * n), 0, n) }); }
-  return { kind: /** @type {PictureKind} */ (w[0]), src: prog, knobs: p => ps.map((q, k) => clamp(p[k] != null ? p[k] : q.def != null ? q.def : 50, 0, top(k)) * 100 / Math.max(1, top(k))), hs };
-};
 /** the lanes an insert's settings are automated by: INSERT n Pk (a track's insert; a GROUP's or a pad's have none) @param {InsWhere & { slot?: number }} a @param {number} k */
 const fxDst = (a, k) => 'INSERT ' + (((a.slot || 0) | 0) + 1) + ' P' + (k + 1);
 /** the pattern the automation is in: the track's in front @param {Song} s @param {number} t */
@@ -850,6 +736,4 @@ C.defs('global', [
       if (pl.length === 1) pl.push(Object.assign({}, pl[0], { t: 1000 }));
       Host.say('The effect walks ' + lp.name); return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
 ]);
-// what a surface reads to draw the page
-A.mixLo = { fxMove, fxRoute, mixCols, COL, SHORT, tg, S, ROLES, ROLE_SHORT, mixOf, mixStat, dbf, ib, full, latMs, latOf, latGroup, latTotal };
 })();

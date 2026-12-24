@@ -157,8 +157,6 @@ C.defs('notes', [
     gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { value: ['la', 'hal-', '-', '_', '/HH AY1/', 'oh'][rnd(r, 6)] }); }, run: (c, a) => W.retype(c, a.i, a.value) },
   { id: 'words.edit', args: { i: 'int' }, label: 'TYPE THE WORDS', icon: 'rename', requires: ['!drum', 'words.note'], tip: 'Type the word above this note. Space or a hyphen goes on to the next',
     gen: noteArgs, run: (c, a) => { W.startEdit(W.target(c, a.i)); } },
-  { id: 'menu.words', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'WORDS', icon: 'pVoice', requires: ['!drum'], tip: 'The words: LYRIC, SAY IT, the language, the words of another track', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'menu.pron', args: {}, label: 'SAY IT AS', icon: 'caret', requires: ['!drum'], tip: "How this word is said: the song's own way, or the dictionary's", gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'voice.say', args: {}, label: 'SAY IT', short: 'SAY IT', icon: 'speaker', tip: 'Speak the words of this pattern once', gen: () => ({}), run: c => { if (M.say) M.say(c.t); } },
   { id: 'note.lead', args: { i: 'int', value: 'int' }, label: 'CONSONANTS EARLY', noIcon: "a drag on the word's left edge", requires: ['!drum', 'words.note'], tip: 'How early its consonants start before the beat',
     gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { value: r() < 0.2 ? -1 : rnd(r, 250) }); },

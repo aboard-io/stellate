@@ -11,17 +11,6 @@ const C = window.S88C;
 const O = window.S88Ops;
 const clamp = Host.clamp;
 const A = window.S88App;
-/** @type {Map<string, SamplePeaks>} */
-const peaks = new Map();
- // a cache of the waveforms' peaks (not state)
-/** @param {number} i @param {number} cols @returns {SamplePeaks | null} */
-function peakOf(i, cols) {
-  const k = i + ':' + cols, s = M.samples[i]; if (!s || !s.data) return null;
-  const had = peaks.get(k); if (had && had.len === s.data.length) return had;
-  const d = s.data, out = /** @type {SamplePeaks} */ (new Float32Array(cols * 2)), per = Math.max(1, Math.floor(d.length / cols));
-  for (let c = 0; c < cols; ++c) { let lo = 0, hi = 0; for (let j = c * per; j < Math.min(d.length, (c + 1) * per); j += Math.max(1, per >> 6)) { const v = d[j]; if (v < lo) lo = v; if (v > hi) hi = v; } out[c * 2] = lo; out[c * 2 + 1] = hi; }
-  out.len = d.length; peaks.set(k, out); return out;
-}
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // what the list shows now
 const listNow = () => { const groups = D.sampleGroups(), q = (U.sample.q || '').toUpperCase().trim(); return q ? groups.filter(g => g.group.toUpperCase().includes(q) || g.cat.includes(q)) : groups.filter(g => g.cat === U.sample.cat); };
@@ -108,7 +97,6 @@ function use(g, a = {}) {
   Host.say(g.group + ' is on ' + placeName(a));
   return ops;
 }
-A.useSample = (/** @type {SampleGroup | null | undefined} */ g) => window.S88Doc.dispatch(use(g), { label: 'USE SAMPLE' });
 const pickGroup = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = listNow(); return l.length ? { group: l[rnd(r, l.length)].group } : null; };
 // CHOP (section 31): the zone the waveform shows is the one chopped; by its transients, by the song's grid (a slice every
 // so many sixteenths at the tempo) or into equal parts. Its slices go TO KEYS (the operator plays the slice under each key,
@@ -123,15 +111,11 @@ const chopOf = (/** @type {string | number} */ how) => how === 'AUTO' ? CHOP_BY[
 const selGroup = () => groupNamed(U.sample.sel);
 // the zone the waveform shows (and CHOP chops): the one that plays the note last played
 const shownZone = () => { const g = selGroup(); return g ? zoneFor(g, U.sample.last || 60) : -1; };
-A.sampleZoneShown = shownZone;
 const slicesNow = () => { const s = M.samples[shownZone()]; return s && Array.isArray(s.slices) && s.slices.length > 1 ? s.slices : null; };
 // what an operator stores for the chopped zone: an instrument's one recording by its name, a zone of several by its number
 const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.idx.length > 1 ? si : D.sampleValue(g);
 C.defs('sample', [
-  { id: 'sample.search', args: { value: 'str' }, label: 'SEARCH THE LIBRARY', noIcon: 'text', tip: 'Search by name', get: () => U.sample.q || '', gen: (c, r) => ({ value: ['FLUTE', 'PIANO', 'KICK', ''][rnd(r, 4)] }), run: (c, a) => { U.sample.q = String(a.value || ''); } },
-  { id: 'sample.clearSearch', needs: () => (U.sample.q ? null : ['sample.search', { value: 'FLUTE' }]), args: {}, label: 'CLEAR THE SEARCH', icon: 'del', when: () => !!U.sample.q, tip: 'Clear the search', gen: () => ({}), run: () => { U.sample.q = ''; } },
   { id: 'sample.resample', args: {}, label: 'RESAMPLE', short: 'RESAMPLE', icon: 'rec', tip: 'Record two bars of the master into a new sample, from the next bar', gen: () => ({}), run: () => { if (M.startResample) { M.startResample(-1, 2); Host.say('Resampling two bars from the next bar'); } else Host.say('Resampling is not available here'); } },
-  { id: 'sample.cat', args: { cat: 'str' }, label: 'A CATEGORY', icon: 'folder', tip: (c, a) => D.sampleGroups().filter(g => g.cat === a.cat).length + ' instruments', gen: (c, r) => { const cs = D.sampleCats(); return { cat: cs[rnd(r, cs.length)] }; }, run: (c, a) => { U.sample.cat = a.cat; U.sample.q = ''; } },
   { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
   { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
@@ -208,9 +192,6 @@ A.loopFind = (d, start, end, n = 4) => {
   }
   return out.sort((x, y) => x.score - y.score).slice(0, n);
 };
-// a frame snapped to the nearest upward zero crossing
-/** @param {ArrayLike<number>} d @param {number} i */
-A.snapZero = (d, i) => { for (let r = 0; r < d.length; ++r) for (const j of [i - r, i + r]) if (j > 0 && j < d.length && d[j - 1] < 0 && d[j] >= 0) return j; return i; };
 // a loop suggestion put on the shown zone: the user's own samples move in the RAM; a library sample's moves for this song
 // (song.sampleLoops, 62.5: the ROM keeps its own)
 const loopTo = (/** @type {number} */ k) => {
@@ -253,6 +234,4 @@ C.defs('sample', [
 ]);
 A.VINTAGE = { INTERPS, CODECS, ERAS };
 
-// what the page's drawing reads
-A.sampleParts = { peakOf, listNow, zoneFor, audition, CHOP_BY };
 })();

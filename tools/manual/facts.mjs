@@ -50,19 +50,11 @@ export const COMMAND_PAGES = [
 export const pageOfCommand = id => { let best = null; for (const [name, , starts] of COMMAND_PAGES) for (const s of starts) if ((id === s || id.startsWith(s + '.')) && (!best || s.length > best[1])) best = [name, s.length]; return best && best[0]; };
 
 /** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
-const SHOWN = new Set(('arrange.view arrange.zoom arrange.follow arrange.picture auto.show lane.tab lane.tool lane.zoom band.any band.search band.sort band.toArrange chip.mac '
-  + 'presets.feel presets.search presets.cat presets.pick preset.hear sample.clearSearch op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step '
-  + 'vid.previewLoop vid.previewMix chords.view chords.inspect chords.pick chord.select chord.close pop.open pop.close design.newMenu design.openMenu '
-  + 'design.addMenu design.view design.rackZoom design.rackFit design.rackWide design.rackLook design.rackTake design.rackFindMenu design.rackFind '
-  + 'design.listen design.code design.path design.studioMenu loss.view loss.lfo loss.deck mangle.select mix.view mix.scroll mix.pads mix.slot motion.tool '
-  + 'op.toTable op.rack fm.wide cube.view cube.focus paint.focus rhythm.show room.tab room.melody.half sample.search sample.cat file.new file.open '
-  + 'files.tab memory.view sound.toDriver sound.toChip presets.kind table.view table.page table.back midi.tab perform.expand perform.hold perform.play '
-  + 'perform.record perform.set perform.slide perform.smooth perform.stop vid.timeMenu vid.scenes vid.more vid.view vid.wipePage vid.boxPage library.open '
-  + 'view.more voice.wide course.show icon.edit ').trim().split(' '));
-/** commands that the manual leaves out, being taken out of the program: machine.expanded (song.limits is in its place), and those of the
- *  old canvas screens (machine.html), which go with them. A name here that the program no longer has can be struck out. */
-const LEAVING = new Set(('machine.expanded view.lores app.about op.morphMode file.save file.saveAs file.import vid.snapshot vid.blocksAir arrange.scroll scene.color scene.capture '
-  + 'sample.import sample.next sample.prev perform.gesture perform.master remix.pad studio.open studio.leave studio.keep studio.fresh').split(' ')), WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (LEAVING.has(id) || SHOWN.has(id) || /^(go|lo|setup|icon)\./.test(id));
+const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step vid.previewLoop vid.previewMix chords.pick '
+  + 'chord.select design.rackLook motion.tool op.rack paint.focus room.melody.half perform.hold perform.play perform.record '
+  + 'perform.smooth perform.stop vid.timeMenu vid.scenes vid.more vid.view vid.wipePage vid.boxPage course.show ').trim().split(' '));
+/** the manual leaves out what only an old screen showed */
+const WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
 
 let made = null;
 export const facts = () => made || (made = collect());

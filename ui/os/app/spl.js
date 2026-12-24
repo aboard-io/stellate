@@ -73,14 +73,6 @@ A.transitionScript = p => {
   return last.id === 'section.transition' && !!last.args.steps && k?.here && k.path.join('.') === 'section' &&
     !p.prog.slice(0,-1).some(s => s.cmd) && !Object.values(p.defs || {}).some(d => d.cmd);
 };
-/** @type {{src:string, section:Section, score:SplTransition}|null} */
-let heard = null;
-A.readTransition = src => {
-  const section = M.song.sections[U.arrange.at];
-  if (heard && heard.src === src && heard.section === section) return heard.score;
-  const tr = section?.transition;
-  return tr?.source === src && tr.steps && tr.title ? {mode:tr.title, steps:tr.steps} : null;
-};
 // Compare both versions from the same bar, including the recording bar for
 // SPLICER. The draft runs against a copy and has no editing commands.
 A.listenTransition = async draft => {
@@ -106,7 +98,6 @@ A.listenTransition = async draft => {
     }
     if (src !== U.spl.src || k !== U.arrange.at || section !== M.song.sections[k]) return;
     if (!C.when('section.transition',{...found[0],k})) { Host.say('Check the transition steps and parts.'); return; }
-    heard = {src,section,score:found[0]};
   }
   const {cue:bar,span,where}=A.transitionWindow(k,undefined,found[0]?.steps[0].op);
   if (!span) { Host.say(where); return; }
@@ -791,7 +782,7 @@ const shortText=(text,max)=>typeof text==='string' && !!text.trim() && text.leng
 
 // While typing, inspect only literal controls. Computed values, custom
 // constructors and fields assembled after the declaration wait for Run.
-A.studioIssue=(parsed,spec,iconSizes)=>{
+A.studioIssue=(parsed,spec)=>{
   const decl=parsed.prog?.find(s=>s.k==='let' && s.n==='studio');
   const root=decl?.e;
   /** @param {any} node @param {string} error */
@@ -852,16 +843,8 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
       const control=name+'['+i+']';
       if (['pads','tools','switches'].includes(name)) {
         const expr=studioField(call,'icon'), icon=spec?row?.icon:literal(expr);
-        if (icon!==undefined) {
-          const sizes=typeof icon==='string'?(iconSizes || A.iconEditor.sizes)(icon):[];
-          if ((spec?row[key]:literal(studioField(call,key)))==='length')
-            return at(expr?.line?expr:where,'Steps opens the length picker. It uses its own icon.');
-          if (!sizes.includes(12) || !sizes.includes(24)) {
-            const fix=typeof icon==='string'?P.nearby(icon,A.iconEditor?.names||[]):'';
-            return at(expr?.line?expr:where,control+' needs an icon with both 12 and 24 pixel drawings.'+
-              (fix?' Try "'+fix+'".':''));
-          }
-        }
+        if (icon!==undefined && (spec?row[key]:literal(studioField(call,key)))==='length')
+          return at(expr?.line?expr:where,'Steps opens the length picker. It uses its own icon.');
       }
       if (!spec && (call.k!=='call'||parsed.defs?.[call.f])) continue;
       if (spec && take && row?.record!==undefined && typeof row.record!=='boolean')
@@ -970,10 +953,10 @@ A.studioPad=(parsed,n)=>{
 const studioError=(message,line=1)=>Object.assign(Error(message),{line});
 // Evaluate a studio as data. It has no command access, live song or file
 // handles. The same reader feeds the phone and the Script preview.
-A.readStudio = async (src,iconSizes) => {
+A.readStudio = async src => {
   const parsed=P.parse(src);
   if (!parsed.ok) throw studioError(parsed.error||'Check the studio source.',parsed.line);
-  const issue=A.studioIssue(parsed,undefined,iconSizes);
+  const issue=A.studioIssue(parsed);
   if (issue) throw studioError(issue.error,issue.line);
   const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
   const result = await P.run(src,{
@@ -984,7 +967,7 @@ A.readStudio = async (src,iconSizes) => {
   if (!result.ok) throw studioError(result.error||'Check the studio source.',result.line);
   const spec=session.vars.get('studio');
   if (!spec) throw studioError('Define a loop studio in let studio.');
-  const invalid=A.studioIssue(parsed,spec,iconSizes);
+  const invalid=A.studioIssue(parsed,spec);
   if (invalid) throw studioError(invalid.error,invalid.line);
   const decl=parsed.prog?.find(s=>s.k==='let'&&s.n==='studio');
   /** @param {string} field @param {string[]} choices */
@@ -1476,12 +1459,7 @@ A.splTemplate=(id,include=[])=>id+A.splArgs(id).filter(([key,type])=>!type.endsW
   return ' '+name+'='+value;
 }).join('');
 
-// A menu icon must have a native drawing on each display.
-const fits = (/** @type {string} */ name) => {
-  const sizes = A.iconEditor.sizes(name);
-  return sizes.includes(12) && sizes.includes(24);
-};
-A.splIcon = src => { const icon = P.metadata(src).icon; return icon && fits(icon) ? icon : null; };
+A.splIcon = src => P.metadata(src).icon || null;
 const galleryOf = (/** @type {string} */ name) => A.splMetadata[name]?.gallery?.toUpperCase() || '';
 const byGallery = (/** @type {string} */ a, /** @type {string} */ b) => galleryOf(a).localeCompare(galleryOf(b));
 let loops = /** @type {string[] | undefined} */ (undefined);
@@ -2012,19 +1990,6 @@ C.defs('global', [
       else test.loop=true;
       if (test.voice) startVoiceTest(); else startTest();
     } },
-  { id:'design.listen',args:{},label:'TEST',icon:'speaker',
-    tip:'Switch between the live insert and a separate SPL test signal.',
-    when:c=>!!A.designProg(c.s)?.spl,whyNot:'Open an SPL design',gen:()=>({}),
-    run:c=>{
-      const p=A.designProg(c.s);
-      if (p) U.design.test=U.design.test===p?undefined:p;
-    } },
-  { id:'design.code',args:{},label:'MICROCODE',noIcon:'a view',
-    tip:'Show or hide the instructions compiled from SPL.',gen:()=>({}),
-    run:()=>{U.design.foldCode=!U.design.foldCode;} },
-  { id:'design.path',args:{},label:'PATH',noIcon:'a view',on:()=>!!U.design.path,
-    tip:'Draw the way sound goes through this effect. Click a box to find its line.',gen:()=>({}),
-    run:()=>{U.design.path=!U.design.path;} },
   { id:'design.hear',args:{note:'int?'},label:'HEAR',icon:'speaker',
     tip:c=>{const p=c.s.micro?.[U.design.prog];return p?.tool==='VOICE'?'Play this design as a note, as a track would, with no track':'Play the test buzz through this design';},
     when:c=>{const p=c.s.micro?.[U.design.prog];return !!p && (p.tool==='VOICE' ? !!p.wave : !!p.code?.length);},
@@ -2095,19 +2060,6 @@ C.defs('global', [
       effect=test.loop && typing?.src===a.value && A.effectDraft() ? typing : null;
       typing=null;
       U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
-  { id: 'spl.icon', args: { name: 'str' }, label: 'SCRIPT ICON', icon: 'pencil',
-    tip: 'Choose a picture for the script. Its name stays in the source.',
-    when: (c,a) => a.name === '' || fits(a.name), gen: () => ({name:'pencil'}),
-    run: (c,a) => {
-      const source = U.spl.src;
-      const lines = source.split('\n'), at = lines.findIndex(l => !/^\s*(?:#|$)/.test(l));
-      const i = lines.findIndex((l,j) => (at<0 || j<at) && /^\s*#\s*@icon\b/.test(l));
-      if (i>=0) lines.splice(i,1);
-      if (a.name) lines.splice(Math.max(0,i),0,iconLine(a.name));
-      const value = lines.join('\n');
-      if (value.length>20000) return Host.say('Make room for an icon line in the script.');
-      if (value!==source) C.exec('spl.text',{value});
-    } },
   { id: 'spl.listen', args: { draft: 'bool' }, label: (c,a) => a.draft ? 'DRAFT' : 'SONG', icon: 'play',
     tip: (c,a) => a.draft ? 'Hear the edited move once without changing the song' : 'Hear the transition currently in this section',
     on: (c,a) => !!M.status?.remix?.transition && !!M.status.remix.preview === a.draft && A.sectionAtBar(M.heardSteps()/16) === U.arrange.at,
@@ -2115,9 +2067,7 @@ C.defs('global', [
     whyNot: 'Open a transition script and choose a section in Arrange',
     gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => A.faceScript && A.faceScript(U.spl.src) ? A.faceRun(U.spl.src).then((/** @type {string} */ id) => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR ' + id.toUpperCase() + ' FACE IS KEPT, AND SHOWN'); },
-      (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); })
-      : roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
+    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
       (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
       if (r.studio) return;
@@ -2157,8 +2107,6 @@ C.defs('global', [
         return null;
       });
     } },
-  { id: 'spl.openMenu', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'OPEN', icon: 'open', tip: 'Factory scripts',
-    gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'spl.example', args: {}, label: 'EXAMPLE', icon: 'studyCode', tip: 'Example script', gen: () => ({}),
     run: () => A.splOpen('examples/first').then(o => { if (!o.ok) Host.say('Could not load examples/first'); return null; }) },
   { id: 'spl.insert', args: { id: 'str', include:'list?' }, label: (c, a) => a.id ? String(a.id) : 'INSERT', icon: 'plus', when: (c, a) => host.has(String(a.id)),

@@ -95,7 +95,6 @@ function axesOf(set) {
 }
 // an axis's name on the screen: its word, or X Y Z where it has none (a flat axis)
 const axisName = (/** @type {TableSetView} */ set, /** @type {number} */ a) => axesOf(set)[a] || 'XYZ'[a];
-A.tableAxes = axesOf;
 const fIndex = (/** @type {TableDims} */ d, /** @type {number} */ i, /** @type {number} */ j, /** @type {number} */ k) => i + d[0] * (j + d[1] * k);
 const fCoord = (/** @type {TableDims} */ d, /** @type {number} */ f) => [f % d[0], Math.floor(f / d[0]) % d[1], Math.floor(f / (d[0] * d[1]))];
 // a new user set's name: USER n, the first n no set has (after a delete the count alone repeats one)
@@ -232,9 +231,6 @@ C.defs('table', [
   { id: 'table.delete', args: {}, label: 'DELETE THE SET', icon: 'trash', when: () => !curSet().rom, tip: 'Delete this set', gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
   { id: 'table.use', args: {}, label: 'PLAY ON THE OPERATOR', icon: 'link', on: () => playsSet(), tip: () => 'Use this set on operator ' + 'ABCD'[U.op] + ' of ' + A.patch().name, gen: () => ({}),
     run: () => { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(opPath(), asTable())]; } },
-  { id: 'table.view', args: { v: 'int' }, label: 'A VIEW', noIcon: 'its label', short: (c, a) => VIEWS[a.v].label, icon: (c, a) => VIEWS[a.v].icon, on: (c, a) => T.view === a.v, tip: (c, a) => VIEWS[a.v].tip, gen: (c, r) => ({ v: rnd(r, VIEWS.length) }), run: (c, a) => { T.view = a.v; } },
-  { id: 'table.tool', args: { v: 'int' }, label: 'A BRUSH', icon: (c, a) => TOOLS[a.v].icon, on: (c, a) => T.tool === a.v, tip: (c, a) => TOOLS[a.v].tip, gen: (c, r) => ({ v: rnd(r, 3) }), run: (c, a) => { T.tool = a.v; } },
-  { id: 'menu.tableShape', args: {}, label: 'NEW WAVE', icon: 'plus', tip: 'Replace the frame with a plain wave', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'table.shape', args: { name: 'str' }, label: (c, a) => a.name || 'A WAVE', icon: 'pencil', when: (c, a) => !!SHAPES[a.name], tip: (c, a) => 'Replace the frame with a ' + String(a.name).toLowerCase(), gen: (c, r) => ({ name: Object.keys(SHAPES)[rnd(r, 4)] }),
     run: (c, a) => { const set = editable(curSet()); writeFrame(set, T.frame, Float32Array.from({ length: 256 }, (_, i) => SHAPES[a.name](i))); } },
   { id: 'table.frameOp', args: { kind: 'str' }, label: (c, a) => a.kind || 'A FRAME OP', noIcon: 'its label', when: (c, a) => ['NORM', 'INV', 'REV'].includes(a.kind), tip: (c, a) => /** @type {Record<string, string>} */ ({ NORM: 'Normalize', INV: 'Invert', REV: 'Reverse' })[a.kind] || '', gen: (c, r) => ({ kind: ['NORM', 'INV', 'REV'][rnd(r, 3)] }),
@@ -242,10 +238,6 @@ C.defs('table', [
       if (a.kind === 'NORM') { let m = 0, av = 0; f.forEach(v => { av += v; }); av /= 256; f.forEach((v, i) => { f[i] = v - av; m = Math.max(m, Math.abs(f[i])); }); out = m ? f.map(v => v / m) : f; } else if (a.kind === 'INV') out = f.map(v => -v); else out = f.reverse();
       writeFrame(set, T.frame, out); } },
   { id: 'table.frame', args: { f: 'int' }, label: 'A FRAME', icon: 'oTABLE', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select a frame', gen: fArgs, run: (c, a) => { T.frame = a.f; } },
-  { id: 'table.page', args: { d: 'int', per: 'int' }, label: 'MORE FRAMES', icon: (c, a) => a.d < 0 ? 'left' : 'right', when: (c, a) => { const per = a.per || 16, pages = Math.ceil(curSet().frames.length / per); return T.page + a.d >= 0 && T.page + a.d < pages; }, tip: (c, a) => a.d < 0 ? 'Earlier frames' : 'Later frames',
-    // (the walk: a set of more than 16 frames first, then a way it can go; it missed MORE FRAMES on a walk of 8-frame sets)
-    needs: () => curSet().frames.length > 16 ? null : ['table.set', { value: Math.max(0, sets().findIndex(s => s.frames.length > 16)) }],
-    gen: (c, r) => { const pages = Math.ceil(curSet().frames.length / 16), ds = [-1, 1].filter(d => T.page + d >= 0 && T.page + d < pages); return { d: ds.length ? ds[rnd(r, ds.length)] : 1, per: 16 }; }, run: (c, a) => { T.page += a.d; T.frame = T.page * (a.per || 16); } },
   { id: 'table.addFrame', args: {}, label: 'ADD A FRAME', icon: 'plus', when: () => userSet() && curSet().frames.length < 8,
     needs: () => { if (userSet() && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !s.rom && !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, tip: 'Add a copy of the last frame', gen: () => ({}), run: () => { const set = curSet(); T.frame = set.frames.length; return frameOps(set, a => { a.push(a[a.length - 1]); }); } },
   { id: 'table.dupFrame', args: {}, label: 'DUPLICATE THE FRAME', icon: 'dup', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length < 8,
@@ -268,7 +260,6 @@ C.defs('table', [
       const ops = [made.op];
       if (isTableOp(op)) ops.push(O.set(opPath().concat('table'), name));
       setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); Host.say('Made ' + name + ' from ' + set.name); return ops; } },
-  { id: 'menu.frame', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'THIS FRAME', icon: 'caret', tip: 'Frame actions', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'table.drawFrame', args: { f: 'int' }, label: 'DRAW IT', icon: 'pencil', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select this frame and draw it', gen: fArgs, run: (c, a) => { T.frame = a.f; T.view = 0; } },
   { id: 'table.morphTo', args: { f: 'int' }, label: 'MORPH TO HERE', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph the operator to this frame', gen: fArgs, run: (c, a) => { T.fresh = !T.aim; aimAt(a.f); } },
   { id: 'table.playFrom', args: { f: 'int' }, label: 'PLAY FROM HERE', icon: 'play', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: "Set the operator's position to this frame", gen: fArgs,
@@ -276,8 +267,6 @@ C.defs('table', [
       return playsSet() ? Object.entries(at).map(([key, v]) => O.set(opPath().concat(key), v)) : [O.set(opPath(), asTable(at))]; } },
   { id: 'table.aim', args: {}, label: 'AIM', icon: 'bullseye16', on: () => !!T.aim, when: (c, a) => !a.off || T.aim, tip: () => T.aim ? 'Click frames to add them to the path. Click here when done' : 'Set the automorph path by clicking frames', gen: () => ({}),
     run: (c, a) => { const m = morphOf(); T.aim = a.off ? false : !T.aim; T.fresh = T.aim && !(m && m.on && m.stages.length); if (!T.aim) Host.say('Path set'); } },
-  { id: 'table.back', args: {}, shadows: ['aud.stop'], label: 'BACK TO SOUND', short: 'SOUND', icon: 'left', keys: ['esc'], tip: () => T.aim ? 'Stop aiming' : 'Back to SOUND', gen: () => ({}),
-    run: () => { if (T.aim) { T.aim = false; Host.say('Path set'); return; } Host.go('sound'); } },
   { id: 'table.aimAt', args: { f: 'int' }, label: 'MORPH TO A FRAME', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph to a frame', gen: fArgs, run: (c, a) => { aimAt(a.f); } },
   { id: 'morph.on', args: {}, label: 'AUTOMORPH ON', icon: 'power', on: () => isAuto(morphOf()), tip: 'Automorph on or off. It restarts on each note. On, it is the operator\'s MORPH', gen: () => ({}),
     run: () => { const m = morphOf(); if (!m) return [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(D.newMorph(), curOp().morph || {}, { on: 1, mode: 'AUTO' })) }))]; // (no TABLE operator: this one, on this set)
@@ -310,9 +299,6 @@ C.defs('table', [
     run: (c, a) => { const P = opPath(), op = curOp(), out = [], x = clamp(Math.round(a.x), 0, 127), y = a.y == null || !isCube(dimsOf(curSet())) ? null : clamp(Math.round(a.y), 0, 127);
       if (!playsSet()) { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(P, asTable(y == null ? { pos: x } : { pos: x, posY: y }))]; } // (it did not play this set: now it does, from here)
       if ((op.pos | 0) !== x) out.push(O.set(P.concat('pos'), x)); if (y != null && (op.posY | 0) !== y) out.push(O.set(P.concat('posY'), y)); return out; } },
-  { id: 'table.layer', args: { value: 'int' }, label: 'A LAYER', noIcon: 'a field', when: (c, a) => isCube(dimsOf(curSet())) && a.value >= 0 && a.value < dimsOf(curSet())[2], tip: () => 'The layer shown, along ' + axisName(curSet(), 2),
-    needs: () => isCube(dimsOf(curSet())) ? null : ['table.set', { value: Math.max(0, sets().findIndex(x => isCube(dimsOf(x)) && dimsOf(x)[2] > 1)) }],
-    gen: (c, r) => isCube(dimsOf(curSet())) ? { value: rnd(r, dimsOf(curSet())[2]) } : null, run: (c, a) => { T.layer = a.value | 0; } },
   { id: 'morph.clear', args: {}, label: 'CLEAR THE PATH', icon: 'init', when: () => !!morphOf() && morphNow().stages.length > 0, tip: 'Remove every leg', gen: () => ({}), run: () => [O.set(morphPath().concat('stages'), []), O.set(morphPath().concat('on'), 0)] },
 ]);
 // after the ops land: the page's own selection follows (the new set); an edit in place synced first is not them

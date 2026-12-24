@@ -256,57 +256,6 @@ A.consoleComplete = text => {
   const one = hits.length === 1;
   return { text: head + (pre.length > w.length || one ? pre + (one && !pre.endsWith('=') && !pre.endsWith('.') ? ' ' : '') : w), list: one ? [] : hits };
 };
-// Tab at the console's line also filters: from the first Tab until the line is left (run, Escape, the field or the
-// card left), what the word could be is shown as it is typed (A.consoleFilter); Tab again, when the word goes no
-// further, steps through them (U.console.tab: the line Tab stepped from, the one it is on, the line it made)
-/** Tab pressed at the line: the line it leaves @param {string} text */
-A.consoleTab = text => {
-  const co = U.console, t = co.tab;
-  if (t && t.stem != null && text === t.at) { const m = matchesOf(t.stem); if (m.hits.length) { t.i = (t.i + 1) % m.hits.length; t.at = m.head + m.hits[t.i]; } return t.at; } // (again: the next)
-  const r = A.consoleComplete(text);
-  co.tab = { stem: null, i: -1, at: '' };
-  if (r.text !== text || r.list.length < 2) return r.text;
-  const m = matchesOf(text); co.tab = { stem: text, i: 0, at: m.head + m.hits[0] }; return co.tab.at; // (no further: the first of them)
-};
-/** the filter while it is on: what the last word could be, and the one Tab is on @param {string} text
- * @returns {{ word: string, head: string, list: string[], cur: number } | null} */
-A.consoleFilter = text => {
-  const t = U.console.tab; if (!t) return null;
-  const stepping = t.stem != null && text === t.at, m = matchesOf(stepping ? /** @type {string} */ (t.stem) : text);
-  return { word: m.w, head: m.head, list: m.hits, cur: stepping ? t.i : m.hits.indexOf(m.w) };
-};
-A.consoleTabOff = () => { U.console.tab = null; };
-/** what a command is, from its docs, for a tooltip: its tip (and keys), its arguments, and the manual's words on it
- * (the sentence of its area that names it, else the area's first) @param {string} id */
-A.cmdDoc = id => {
-  const c = /** @type {any} */ (C.get(id)); if (!c) return '';
-  let tip = ''; try { tip = C.tipOf(id, fill(id, {})); } catch (e) { tip = ''; } if (/undefined|NaN/.test(tip)) tip = '';
-  const out = [tip || C.labelOf(id, {}) || id, sig(id)], man = manualOf(id); if (man) out.push(man);
-  return out.join('\n');
-};
-/** @type {Map<string, string>} */
-const manCache = new Map();
-/** @param {string} id */
-const manualOf = id => {
-  const H = A.help; if (!H) return '';
-  if (manCache.has(id)) return /** @type {string} */ (manCache.get(id));
-  if (!H.ready) { H.load(); return ''; }
-  const f = H.find(id); if (!f) { if (Object.keys(H.ch).length) manCache.set(id, ''); return ''; }
-  const ar = (H.ch[f.ch].areas || []).find(a => a.name === f.area), text = String((ar && ar.text) || '');
-  let lab = ''; try { lab = String(C.labelOf(id, {}) || ''); } catch (e) { lab = ''; }
-  const ss = text.split(/(?<=[.!?])\s+/), s = (lab && lab.length > 2 && ss.find(x => x.includes(lab.toUpperCase()))) || ss[0] || '';
-  const v = H.titleOf(f.ch) + ', ' + f.area + (s ? ': ' + (s.length > 110 ? s.slice(0, 108).replace(/\s+\S*$/, '') + ' …' : s) : '');
-  manCache.set(id, v); return v;
-};
-/** as a line is typed: the command it runs (its signature and tip), or where it fails to parse @param {string} text */
-A.consoleHint = text => {
-  const t = text.trim(), id = t.split(/\s+/)[0] || ''; if (!t) return { sig: '', tip: '', error: '' };
-  if (host.has(id)) { let tip = ''; try { tip = C.tipOf(id, fill(id, pairs(t.split(/\s+/).slice(1)))); } catch (e) { tip = ''; } return { sig: sig(id), tip: /undefined|NaN/.test(tip) ? '' : tip, error: '' }; }
-  if (WORDS[id] || aliases()[id.toLowerCase()] || /^!/.test(id) || U.console.more.length || depth(t) > 0) return { sig: '', tip: '', error: '' };
-  const c = A.consoleComplete(t); if (c.list.length || c.text !== t) return { sig: '', tip: '', error: '' }; // (a word still being typed)
-  const pr = /** @type {any} */ (P.parse(t)); return { sig: '', tip: '', error: pr.ok ? '' : String(pr.error || '') };
-};
-A.consoleSig = sig;
 /** for the console's composing words (os/app/console-compose.js): its words, its log, the track it is at */
 A.consoleParts = { WORDS, COMPLETE, out, err, trackHere, runSpl, before: [], after: [], reset: [], names: () => sess.names() };
 A.consoleReset = () => { sess = P.session(host); U.console.at.length = 0; U.console.more = []; for (const f of A.consoleParts.reset) f(); };

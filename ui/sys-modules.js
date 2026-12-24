@@ -5,16 +5,6 @@
 'use strict';
 
 // (the kinds as buildCatalog files them. How they stand on the page, and the groups in each, is ui/kit/shelf.js's TREE)
-// the old manual's chapters (ui/manual) and the document that has taken each one's place: its address leads there
-const MANUAL_DOCS = {
-  arrange: 'timeline', audio: 'live', band: 'genres', chip: 'chips', chords: 'chords', cubes: 'cubes', design: 'effects', doomed: 'effects-rack',
-  driver: 'chips', files: 'files', genre: 'genres', library: 'effects-rack', machine: 'first-song', memory: 'memory', mix: 'mixing', mod: 'modulation',
-  notes: 'notes', paint: 'pictures', sample: 'samples', sound: 'sound', studios: 'live', table: 'cubes', vid: 'video',
-};
-const CONTENTS = { kind: 'doc', id: '', title: 'MANUAL', badge: 'MANUAL' };
-/** the document in place of a chapter ('manual:mix', 'mix', 'mix.json'), or '' */
-const manualDoc = id => MANUAL_DOCS[String(id || '').replace(/^manual:|\.json$/g, '')] || '';
-
 const BUILTIN_GENRES = [
   { id: 'house', name: 'House', bpm: 124, scale: 'MINOR', family: 'ELECTRONIC', about: 'Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.' },
   { id: 'acid-house', name: 'Acid House', bpm: 128, scale: 'MINOR', family: 'ELECTRONIC', about: 'Squelchy resonant 303 bassline twisting over punchy drums.' },
@@ -67,7 +57,6 @@ function buildCatalog(sources) {
   const customGenres = Array.isArray(src.customGenres) ? src.customGenres : [];
   const courses = Array.isArray(src.courses) ? src.courses : [];
   const tutorials = Array.isArray(src.tutorials) ? src.tutorials : [];
-  const manualList = Array.isArray(src.manual) ? src.manual : [];
   const lossList = Array.isArray(idx.loss) && idx.loss.length ? idx.loss : AGING_CHAINS;
 
   const byCat = {
@@ -78,7 +67,6 @@ function buildCatalog(sources) {
     racks: [],
     samples: [],
     pictures: [],
-    manual: [],
   };
 
   // 0. The Eurorack builder
@@ -423,34 +411,17 @@ function buildCatalog(sources) {
     });
   }
 
-  // 8. Owner's Manual
-  for (const m of manualList) {
-    byCat.manual.push({
-      uid: 'manual:' + m.id,
-      cat: 'manual',
-      kind: 'manual',
-      id: m.id,
-      name: String(m.title || m.id), title: String(m.title || m.id).toUpperCase(),
-      badge: 'MANUAL',
-      sub: 'Chapter of the manual',
-      about: 'What each icon in the machine is a picture of, by where it is used.',
-      path: 'manual/' + (m.file || (m.id + '.json')),
-      splCat: 'manual',
-      tone: 'blue',
-    });
-  }
-
-  // 9. Documents with cells that run (ui/docs, doc-cells-plane.js)
+  // 8. Documents with cells that run (ui/docs, doc-cells-plane.js)
   byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, name: String(d.title), group: d.group, cells: d.cells, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),
     sub: (d.number ? 'Chapter ' + d.number : 'Chapter') + (d.cells ? ', ' + d.cells + (d.cells === 1 ? ' example' : ' examples') + ' to run' : ''), about: d.about, path: 'docs/' + (d.path || d.name) + '.md', splCat: 'docs', tone: 'blue' }));
 
   const all = [
     ...byCat.docs,
     ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
-    ...byCat.racks, ...byCat.samples, ...byCat.pictures, ...byCat.manual,
+    ...byCat.racks, ...byCat.samples, ...byCat.pictures,
   ];
   return { byCat, all };
 }
 
-root.S88SysModules = { BUILTIN_GENRES, MANUAL_DOCS, manualDoc, AGING_CHAINS, buildCatalog };
+root.S88SysModules = { BUILTIN_GENRES, AGING_CHAINS, buildCatalog };
 })(typeof window !== 'undefined' ? window : globalThis);

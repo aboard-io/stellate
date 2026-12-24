@@ -169,12 +169,6 @@ const has = () => !!draft();
 /** a dial of the players (ui/genre-dials.js), by its name @returns {any} */
 const dialOf = (/** @type {unknown} */ name) => (/** @type {any} */ (window).S88GenreDials?.DIALS || {})[String(name)] || null;
 
-// the genres to open: yours, then the factory's in the band's order, those the search finds
-A.designGenreList = () => {
-  const q = String(D().gq || '').toUpperCase(), b = band(), mineL = own().map(g => g.name), mset = new Set(mineL);
-  const all = mineL.concat(b.genres().map(g => g.name).filter(n => !mset.has(n)));
-  return all.filter(n => !q || n.includes(q)).map(n => ({ name: n, own: mset.has(n) }));
-};
 // THE LIBRARY (spec 50) for a chair: 0 the drums, 1..3 a theme (any of the library's themes, whatever chair it was
 // written for); the suggestions: the genre's own family first, then those of its feel and tempo, at most 8 a chair
 const LIB_KIND = ['DRUMS', 'THEME', 'THEME', 'THEME'];
@@ -182,21 +176,8 @@ const LIB_KIND = ['DRUMS', 'THEME', 'THEME', 'THEME'];
 const libFor = t => A.patternLibrary().filter(r => typeof r.text === 'string' && (t === 0 ? r.kind === 'DRUMS' : r.kind !== 'DRUMS'));
 /** @param {number} t @param {string} name */
 const libRec = (t, name) => libFor(t).find(r => r.name === name) || null;
-/** @param {BandGenre} g @param {number} t */
-const libSuggest = (g, t) => {
-  const all = libFor(t), b = /** @type {any} */ (band()), lf = b.LIB_FEELS ? { feel: g.meter === '34' || g.meter === '128' ? 'IN 3' : g.swing > 0 ? 'SWUNG' : 'STRAIGHT', tempo: g.bpm < 95 ? 'SLOW' : g.bpm > 125 ? 'FAST' : 'MID' } : null;
-  const fam = all.filter(r => r.family === (g.tradition || g.family) && r.genre !== g.name && (t === 0 || r.kind === ['', 'BASS', 'KEYS', 'LEAD'][t]));
-  const near = lf ? all.filter(r => r.feel === lf.feel && r.tempo === lf.tempo && r.family !== (g.tradition || g.family) && (t === 0 || r.kind === ['', 'BASS', 'KEYS', 'LEAD'][t])) : [];
-  return fam.concat(near).slice(0, 8);
-};
 /** a drum pattern's text (lane letters, then its steps) as lanes @param {string} text */
 const lanesOf = text => { /** @type {Record<string, string>} */ const o = {}; for (const m of String(text).matchAll(/([KSCHOTRB])([.xX]+)/g)) o[m[1]] = m[2]; return o; };
-A.designGenreLibItems = () => { const g = draft(); if (!g) return []; /** @type {MenuItem[]} */ const items = [];
-  MEMBERS.forEach((nm, t) => { const l = libSuggest(g, t); items.push(/** @type {MenuItem} */ ({ label: 'INTO ' + nm, disabled: true }));
-    l.forEach(r => items.push({ cmd: 'design.genre.take', args: { t, name: r.name }, hint: r.feel + ' · ' + r.tempo }));
-    if (!l.length) items.push({ label: 'NONE NEAR IT', disabled: true }); if (t < 3) items.push({ sep: true }); });
-  return items; };
-A.DESIGN_GENRE = { LANES, LANE_NAMES, THEMES, MEMBERS, ROWS, KEYS, DEGREES, SECTIONS, CHOICES, NUMS, stepsOf, soundsOf, isOwn };
 // ======================================================================= the genre cube (docs/HIG.md 13, docs/CUBE.md "Genre")
 // A genre's feel is a place: TEMPO, SWING and DENSITY (drum hits a bar of 16 steps). The factory's genres are marks in
 // it; a genre's tradition, by year, is a path through it, and a set list (a lesson order) is a path of the song's PATHS
@@ -254,7 +235,6 @@ let wanders = 0;
 const setList = (s, list, name0) => { const M = window.S88, all = s.paths || [], base = name0.toUpperCase().slice(0, 12); let name = base, k = 1; while (all.some(q => q.name === name)) name = base + ' ' + ++k;
   D().gset = name; U.pathSel = all.length; Host.say(name + ': ' + list.map(p => p.name).join(', '));
   return [window.S88Ops.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places: setPlaces(list), loop: -1 })]))]; };
-A.designGenreCube = { D16, density, places, nearest, sweep, cubeAt };
 
 // ======================================================================= themes and their variations; the song's rules
 // A sequence is a theme (v 0) or one of its variations (v k: vars[t][k - 1]). A variation worked out from the theme
@@ -308,13 +288,10 @@ A.designGenreRules = () => { const g = draft(); if (!g || !g.code) return Promis
   if (RUL.busy && RUL.key === key) return RUL.busy;
   RUL.key = key; RUL.rules = null; const p = A.genreRules(clone(g), D().gseed).catch(e => ({ error: String(e && e.message || e), line: 0 }));
   RUL.busy = p.then(r => { if (RUL.key === key) { RUL.rules = r; RUL.busy = null; } return r; }); return RUL.busy; };
-/** what the code said last: its error and line, or none; busy while it runs */
-A.designGenreCodeState = () => ({ players: RUL.rules?.players || [], error: RUL.rules && RUL.rules.error ? RUL.rules.error : '', line: RUL.rules && RUL.rules.line ? RUL.rules.line : 0, busy: !!RUL.busy, out: RUL.rules && RUL.rules.out ? RUL.rules.out : [] });
 A.designGenreForm = () => { const g = draft(), b = /** @type {any} */ (band()); if (!g || !b.formOf) return null; const key = JSON.stringify(g) + '/' + D().gseed;
   let rules = null; if (g.code) { A.designGenreRules(); if (RUL.busy || RUL.rules?.error) return null; rules = RUL.rules; }
   const mk = key + (rules ? '/r' : '');
   if (FORM_MEMO.key !== mk) { let f = null; try { f = b.formOf(clone(g), D().gseed, rules); } catch (e) { f = null; } FORM_MEMO = { key: mk, form: f }; } return FORM_MEMO.form; };
-A.designGenreSeq = { VIEWS, SEQS, VAR_KINDS, DRUM_KINDS, kindsOf, VAR_N, ROLES, SEC_BARS, SEC_REPS, SEC_KEEP, EACH, EACH_NAMES, CURVES, LIFTS, varsOf, seqText, seqName, secsOf };
 
 // ======================================================================= a genre's rules as code (CODE)
 // SPL the generator calls (spec 49): sections(form) the sections, from the ones the dice chose; variation(part, section,
@@ -519,7 +496,6 @@ C.defs('design', [
     tip: (c, a) => a.value === undefined ? 'Note, again a rest' : (String(a.value) === '-' ? 'Hold' : String(a.value) === '.' ? 'Rest' : 'Degree ' + String(a.value).toUpperCase()) + ', step ' + ((a.step | 0) + 1),
     gen: (c, r) => { if (!has()) return null; const t = rnd(r, 3); return { t, step: rnd(r, themeSteps(t)), value: ROWS.concat(['.', '-'])[rnd(r, 14)] }; },
     run: (c, a) => edit(g => { const s = fitT(g, g.themes[a.t | 0]), i = a.step | 0, v = String(a.value); g.themes[a.t | 0] = s.slice(0, i) + (s[i] === v ? '.' : v) + s.slice(i + 1); }) },
-  { id: 'menu.genreLibrary', args: { open: 'fn?' }, label: 'FROM THE LIBRARY', short: 'LIBRARY', icon: 'pPattern', tip: 'Drums or a theme from THE LIBRARY', when: () => has(), gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.genre.take', args: { t: 'int', name: 'str' }, label: (c, a) => a.name ? String(a.name) : 'FROM THE LIBRARY', icon: 'pPattern', when: (c, a) => has() && a.t >= 0 && a.t < 4 && !!libRec(a.t | 0, String(a.name)),
     tip: (c, a) => { const r = libRec(a.t | 0, String(a.name)); return r ? 'Take ' + r.name + ' as the ' + ['drums', 'bass theme', 'keys theme', 'lead theme'][a.t | 0] + ': ' + r.text : 'A pattern of THE LIBRARY'; },
     gen: (c, r) => { if (!has()) return null; const t = rnd(r, 4), l = libFor(t); return l.length ? { t, name: l[rnd(r, l.length)].name } : null; },
@@ -707,8 +683,6 @@ C.defs('design', [
     tip: (c, a) => a.lane === undefined ? 'Hit, accent, nothing' : (LANE_NAMES[LANES.indexOf(String(a.lane))] || 'LANE') + ', step ' + ((a.step | 0) + 1),
     gen: (c, r) => { const g = draft(); if (!g) return null; return { v: rnd(r, varsOf(g, 3).length + 1), lane: LANES[rnd(r, 8)], step: rnd(r, stepsOf(g)), value: ['.', 'x', 'X'][rnd(r, 3)] }; },
     run: (c, a) => edit(g => setSeq(g, 3, a.v | 0, s => { const n = stepsOf(g), l = lanesOf(s), k = String(a.lane), x = [...fit(l[k] || '', n)]; x[a.step | 0] = String(a.value); l[k] = x.join(''); return LANES.split('').filter(q => l[q]).map(q => q + fit(l[q], n)).join(''); })) },
-  { id: 'menu.genreVar', args: { t: 'int', open: 'fn?' }, label: 'ADD A VARIATION', short: '', icon: 'plus', tip: 'Add a variation', when: (c, a) => { const g = draft(); return !!g && a.t >= 0 && a.t < 4 && varsOf(g, a.t | 0).length < VAR_MAX; },
-    whyNot: () => 'Six at most', gen: (c, r) => has() ? { t: rnd(r, 4) } : null, run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.genre.var.add', args: { t: 'int', kind: 'str', n: 'int?', w: 'int?', text: 'str?', name: 'str?' }, label: (c, a) => a.kind ? 'ADD ' + String(a.kind) : 'ADD A VARIATION', icon: 'plus',
     when: (c, a) => { const g = draft(); return !!g && a.t >= 0 && a.t < 4 && kindsOf(a.t | 0).includes(String(a.kind)) && varsOf(g, a.t | 0).length < VAR_MAX; }, whyNot: () => 'Six at most',
     tip: (c, a) => ({ UP: 'Transposed', SHIFT: 'Displaced', THIN: 'Thinned to the beats', ORN: 'Ornamented', FILL: 'A fill at the end', REV: 'Backwards', EDIT: 'A copy to edit' })[String(a.kind)] || 'A variation of the theme',
@@ -913,7 +887,6 @@ const sketchSong = i => {
   return A.bandMake(g.name, D().gseed, true).then((/** @type {any} */ s) => { back(); return s; }, (/** @type {any} */ e) => { back(); throw e; });
 };
 A.designGenreHearing = () => HEARD ? { i: HEARD.i } : null;
-A.designGenreHearEnd = hearEnd;
 // (STOP, Escape and the transport's all-off end it; anything auditioning counts it; each frame, the end of the
 // sketch or another page ends it)
 { const stop0 = A.auditionStop, ing0 = A.auditioning, watch0 = A.auditionWatch;
@@ -1036,7 +1009,6 @@ const genreOfSong = s => {
   g.sounds = (g.sounds || BLANK().sounds).slice();
   for (let c = 1; c < 4; ++c) { const t = ch[c], nm = t >= 0 && tracks[t] && tracks[t].patch ? String(tracks[t].patch.name || '') : ''; if (nm && have(nm)) g.sounds[c] = 'PATCH:' + nm; }
   return /** @type {BandGenre} */ (g); };
-A.designGenreOfSong = genreOfSong;
 
 C.defs('design', [
   { id: 'design.genre.hear', args: { i: 'int?' }, label: (c, a) => a.i == null ? 'HEAR IT' : 'HEAR THE SECTION', icon: 'play', on: (c, a) => !!HEARD && HEARD.i === (a.i == null ? null : a.i | 0),

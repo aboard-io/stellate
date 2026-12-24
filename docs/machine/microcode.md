@@ -242,7 +242,7 @@ In the Studio, a design is written as a script and shows as an insert's card. Co
 | 5 | VOICE DESIGN | waves for a TABLE operator |
 | 6 | SCRIPT | any SPL script |
 
-A design is a graph of nodes and cables. `design.new` starts one and `design.open` opens one of the machine's own. `design.add`, `design.removeNode`, `design.move`, `design.param`, `design.wire` and `design.unwire` edit it, `design.knob` names its knobs, and `design.use` puts it where it plays. `design.view` shows the same graph as a board, a rack or SPL text. `design.text` makes the design again from the text.
+A design is a graph of nodes and cables. `design.new` starts one and `design.open` opens one of the machine's own. `design.add`, `design.removeNode`, `design.move`, `design.param`, `design.wire` and `design.unwire` edit it, `design.knob` names its knobs, and `design.use` puts it where it plays. `design.text` makes the design again from the text.
 
 `design.use` depends on the tool. An effect goes on the track shown, in its next free insert of three. A mangle goes on the end of the pattern's chain. A voice goes on the operator shown.
 
@@ -747,7 +747,7 @@ This has four one-pole filters: two for each side. The `state` and `line` lines 
 
 ### 74.3 The path, drawn
 
-`design.path` shows an effect as a picture of what feeds what: the sound in, the lines and filters it goes through, the knobs on them, and the sound out. It is made from the script by `S88Path` in `ui/os/core/spl-path.js`.
+`S88Path` in `ui/os/core/spl-path.js` works out from an effect's script what feeds what: the sound in, the lines and filters it goes through, the knobs on them, and the sound out.
 
 ## 75. Rates, steep filters, the sound field and look-ahead
 

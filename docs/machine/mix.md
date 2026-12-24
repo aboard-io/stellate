@@ -95,15 +95,6 @@ The commands are `track.eq`, `track.eqCut` and `track.eqOn`, with `group.eq`, `p
 
 ### 14.3 The PERFORM commands
 
-`perform.set` chooses a set of controls:
-
-| set | controls |
-|---|---|
-| TONE | cutoff, resonance, drive, envelope, decay |
-| MIX | level, pan, sends A, B and C |
-| EQ | low, mid, mid frequency, high |
-| ALL | every control |
-
 `perform.record` records moves into lanes, and `perform.play` chooses how a lane repeats. The Studio has no page for these: its rows hold lanes, and its FINAL MIX row has the automation buttons.
 
 Code: `ui/os/app/arrange.js`, `ui/os/app/perform.js`. Tests are in `tests/commands/tests.js`.

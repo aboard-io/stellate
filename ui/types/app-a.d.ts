@@ -624,15 +624,13 @@ interface S88AppApi {
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;
   /** the page that can render a song, for song.export (ui/export-page.js) */
   noteFile: { names: RegExp; read(b: Uint8Array, name?: string): Promise<any>; can(a: any): boolean; save(a: any): { files: string[] } };
-  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean };
-  commandAt(path: (string | number)[], value: any): [string, Record<string, any>, FrontPlace] | null; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
+  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean }; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
   copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];
   laneDstLabel(dst: string | null | undefined, c?: CommandCtx): string;
   laneDsts(c?: CommandCtx): string[];
   laneShapedAt: LaneShapedAt;
-  laneShapes: string[];
   laneShapeChoices: {label:string; icon:string; hint:string; tip:string}[];
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
@@ -642,16 +640,11 @@ interface S88AppApi {
   loopSpan(section:Section,div:number|undefined,length:number,play?:string):{len:number;steps:number;tail:number;summary:string};
   sectionCycle(s:Song,k:number,tracks?:number[]):{period:number;bars:number;aligned:boolean;label:string;tip:string}|null;
   sceneGuide(s:Song,k:number):{line:string,compact?:string,tip:string,action:MenuItem|null}|null;
-  cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
   /** THE FORM (arrange.js): each scene a place (DENSITY, ENERGY, BRIGHTNESS, 0..127), the sections a path through them */
   formOf(s:Song):{at:number[][];places:{x:number;y:number;z:number;time:number}[];barMs:number;fmt:((v:number)=>string)[];parts:number};
-  formScene(s:Song,p:number[]):number;
   patternPlaces(s:Song,t:number,p:number):PatternPlace[];
   patternFocus(places:PatternPlace[],t:number,p:number):{origin?:PatternPlace;back?:PatternAction;reach?:string;copy?:PatternAction};
-  patternDestinations(s:Song,t:number,p:number):PatternPlaceItem[];
   placeItems(places:PatternPlace[],t:number,copy:boolean):PatternPlaceItem[];
-  selectedKeys(c?: CommandCtx): Set<number>;
-  readSelection(c?: CommandCtx): string;
   readNotes(notes:Note[],s:Song):string[];
   notesSel(c?: CommandCtx): number[];
   pasteStatus(c?:CommandCtx):string;
@@ -665,22 +658,12 @@ interface S88AppApi {
   /** CLIP ART DISK 1 and PHOTO DISK 1 (43.37, art.js) */
   art: ArtApi;
   videoParts: VideoParts;
-  // (mix.js)
-  /** a LOW CUT's value as it reads */
-  cutText(v: number): string;
   mixCols(): MixCol[];
-  mixLo: MixParts;
-  /** a row's changes, each with its reason */
-  smartItems(q: SmartRow): { text: string; tip: string }[];
-  smartLine(q: SmartRow): string;
   /** SMART MIX's stand-in, for an engine without it: each track's level by its role */
   smartMixStub(song: Song): SmartMixResult;
   /** the genre SMART MIX mixes the song for, as the band's profile says */
   smartProfile(song: Song | null | undefined): BandSmartProfile | undefined;
   smartReport(rep: SmartRow[] | EngineSmartReport | null | undefined): SmartReportView;
-  // (table.js)
-  /** what grows along each axis of a set, a word (null: a flat axis) */
-  tableAxes(set: TableSetView): (string | null)[];
   tableDims(set: TableSetView): TableDims;
   /** the path of the operator TABLE works on (the track's patch, or a drum kit's pad's) */
   tableOpPath(): Path;
@@ -693,7 +676,6 @@ interface S88AppApi {
   GROUP_COL: string[];
   /** a value command's binding for a get/run command, as the bars take it */
   bindRun<X extends object = {}>(id: string, args: CommandArgs, extra?: X): RunBinding & X;
-  deskLo: DeskParts;
   /** the strip MIX's insert panel edits: the track selected, or a GROUP or a pad picked on its strip */
   deskSel(): InsWhere;
   groups(): Group[];
@@ -709,11 +691,8 @@ interface S88AppApi {
   mixOps(s: Song, some: Record<string, unknown>): Op[];
   /** how SMART MIX is to mix a song: its genre's */
   smartOpts(song: Song): any;
-  insMax(a: InsWhere): number;
-  insName(s: Song, a: InsWhere): string; plainBus(name: string, g: number): boolean;
+  insMax(a: InsWhere): number; plainBus(name: string, g: number): boolean;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
-  /** an insert type's modes as a pop-up's options (MULTIMODE's: the filter library's types, grouped) */
-  effectOptions(types: string[], pad?: boolean): { label: string; group?: string; icon: string; tip: string; disabled: boolean }[];
   effectIcon(program?: MicroProg | null): string;
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];
@@ -727,8 +706,6 @@ interface S88AppApi {
   keyIndex(s: Song, a: InsWhere, it: Insert | null | undefined): number;
   keyText(s: Song, it: Insert | null | undefined): string;
   keyed(it: { type: string } | null | undefined): boolean;
-  /** a pad on a strip of its own (not as it came) */
-  padSplit(tr: Track | null | undefined, p: number): boolean;
   padStrip(tr: Track | null | undefined, p: number): FullPadStrip;
   /** a key's remap when tracks are removed, moved or copied */
   remapInserts(s: Song, change: (x: Insert) => Insert): Op[];
@@ -747,8 +724,6 @@ interface S88AppApi {
   chordLib(s: Song): ChordLibRow[];
   /** who follows the chords, said when one changes */
   followers(s: Song): string;
-  /** a Scala file into the song's tuning or the selected track's */
-  tuningTable(t: Tuning | null | undefined, key: number): number[] | null;
   importTuning(where: string): Promise<null>;
   scalaText(t: Tuning | null | undefined): string;
   /** the sequence a scene plays */
@@ -760,9 +735,6 @@ interface S88AppApi {
   chordLoop: { start(p: number): boolean; stop(): boolean; on(): boolean; p(): number; at(): number };
   /** the scenes (names) that play sequence p */
   progScenes(s: Song, p: number): string[];
-  /** ADD TO ARRANGEMENT's choices: each scene, the sections placing it, whether it plays p now */
-  /** a scene's chords by name: each sequence (scene.prog), then NEW SEQUENCE FROM HERE (scene.newProg) */
-  sceneProgItems(s: Song, k: number): MenuItem[];
   progTargets(s: Song, p: number): { k: number; name: string; sections: number; on: boolean }[];
   /** WHO FOLLOWS: the pitched tracks, those that do not follow, how many do */
   followCount(s: Song): { pitched: number[]; off: number[]; following: number };
@@ -774,10 +746,7 @@ interface S88AppApi {
   chordSets(s: Song): { name: string; factory: boolean; tip: string; seqs: { name: string; text: string; lib: number; chords: Chord[] }[] }[];
   /** the rhythm cube's place nearest the row's hits (os/app/notes.js): DENSITY, SYNCOPATION, TURN 0..127, the steps missed, the row's steps and the row */
   rhythmPlace(c: CommandCtx, a: CommandArgs): { at: number[]; miss: number; n: number; row: number };
-  rhythmBar(c: CommandCtx, at: number[]): { hits: number[]; n: number };
   rhythmRow(c: CommandCtx): { row: number; hits: number[]; n: number };
-  /** the rhythm cube's choices for the row: a caption, or a command to run */
-  rhythmItems(c: CommandCtx): RhythmItem[];
   progOfScene(s: Song, sc: Scene | null | undefined): Prog;
   /** which tuning choice is on: 0 none, a built-in's, or after them an imported one */
   tuningAt(t: Tuning | null | undefined): number;
@@ -835,8 +804,6 @@ interface S88AppApi {
   opPresets(ty: string): PickRec[];
   /** the VID channel shown */
   vidSel(): number;
-  /** the voice design a TABLE operator of the track shown plays LIVE, or null */
-  liveDesignOf(k: number): MicroProg | null;
   ramp(param: number | string, value: number, smooth?: string | null, local?: RampLocal | null): void;
   removeTrack(i: number): void;
   replaceSong(json: string | RawSong, label?: string): boolean;
@@ -865,7 +832,6 @@ interface S88AppApi {
   loopsWanted(): SongLoop[];
   sampleOp(): { base: Path; k: number; op: Operator; patch: Patch } | null;
   loopFind(data: ArrayLike<number>, start?: number, end?: number, count?: number): { start: number; end: number; score: number }[];
-  snapZero(data: ArrayLike<number>, index: number): number;
   VINTAGE: {
     INTERPS: { id: string; tip: string }[];
     CODECS: { id: string; tip: string }[];

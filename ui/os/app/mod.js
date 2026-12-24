@@ -49,7 +49,6 @@ const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.s
 // a route's amount in its unit (section 31: a pitch in cents, the cutoff in semitones, a level in dB)
 /** @type {(m: Partial<Route> | null | undefined) => RouteUnit} */
 const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
-A.routeAmountText = (/** @type {Route} */ m) => { const u = unitOf(m); return u.fmt(u.show(m.amt)); };
 // (spec 73) a USER insert's P5..P16 listed only where the insert has that knob
 /** @type {(id: string, t?: number) => boolean} */
 const destShown = (id, t) => { const m = /^INSERT (\d) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
@@ -137,7 +136,6 @@ C.defs('mod', [
   { id: 'mod.amt', args: { k: 'int' }, label: 'ROUTE AMOUNT', short: 'AMOUNT', noIcon: 'a slider', requires: ['mod.route'],
     tip: (c, a) => { const u = unitOf((patchOf(c).mod || [])[a.k]).unit; return 'Route amount, ' + ({ ct: 'in cents', st: 'in semitones', dB: 'in dB at the top of its source' }[u] || 'positive or negative'); },
     value: routeV('amt', { fmt: (/** @type {number} */ v) => C.fmt.signed(Math.round(v)) }), gen: (c, r) => ({ k: rnd(r, 6), value: rnd(r, 201) - 100 }) },
-  { id: 'menu.modAdd', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'ADD ROUTE', icon: 'plus', tip: 'Add a route: choose what it moves', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'mod.add', args: { g: 'int' }, label: 'ADD A ROUTE', icon: 'plus', when: (c, a) => !!GROUPS()[a.g] && freeSlot(c) >= 0,
     tip: (c, a) => 'Add a route to ' + (GROUPS()[a.g] ? GROUPS()[a.g].name : ''), gen: (c, r) => ({ g: rnd(r, GROUPS().length) }),
     run: (c, a) => {
@@ -251,23 +249,11 @@ const patchOfT = t => { const tr = M.song.tracks[t]; return tr ? (tr.mode === 3 
 const PPt = (/** @type {number} */ t) => { const tr = M.song.tracks[t]; return tr.mode === 3 ? ['tracks', t, 'kit', Math.min(U.pad, (tr.kit || []).length - 1)] : ['tracks', t, 'patch']; };
 const routesTo = (/** @type {ModDest} */ dest) => { const p = patchOfT(dest.t); return ((p && p.mod) || []).map(/** @returns {[Route, number]} */ (m, k) => [m, k]).filter(([m]) => assigned(m) && dstId(m) === dest.id && m.src > 0 && m.amt !== 0); };
 A.routesTo = routesTo;
-// (57.9) how far the routes to a destination move a value of the range min..max from v: [lo, hi], or null when none
-// does. An amount in % is of the range; the LFOs and RANDOM swing both ways, the other sources one way, the amount's
-// sign (a radar's spoke draws it)
-const BOTH_WAYS = new Set([2, 3, 4, 8, 12, 13]); // LFO 1, LFO 2, GLOBAL LFO, RANDOM, LFO 3, LFO 4 (M.MOD_SRCS)
-A.modReach = (/** @type {ModDest} */ dest, /** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) => {
-  const rs = routesTo(dest); if (!rs.length) return null;
-  let lo = v, hi = v;
-  for (const [m] of rs) { if (unitOf(m).unit !== '%') continue; const d = m.amt / 100 * (max - min);
-    if (BOTH_WAYS.has(m.src)) { lo -= Math.abs(d); hi += Math.abs(d); } else if (d < 0) lo += d; else hi += d; }
-  return lo === hi ? null : [Math.max(min, lo), Math.min(max, hi)];
-};
 const LFO_SRCS = [2, 3, 12, 13]; // LFO 1 .. 4 in M.MOD_SRCS
 const okDest = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!M.destOf(a.dst) && a.dst !== 'OFF' && !!c.s.tracks[a.t != null ? a.t : c.t];
 const anyDest = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ds = M.DESTS.filter(x => x.id !== 'OFF'); return { dst: ds[rnd(r, ds.length)].id, t: rnd(r, c.s.tracks.length) }; };
 C.need('mod.dest', okDest, 'a destination that exists, on a track that does (dst, t)');
 C.defs('global', [
-  { id: 'menu.dest', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'MODULATE OR AUTOMATE', icon: 'caret', tip: 'Right-click a control to modulate or automate it', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'mod.modulate', args: { dst: 'str', t: 'int', src: 'int?', stay: 'bool?' }, label: (c, a) => 'MODULATE ' + A.destLabel(a.dst, a.t) + '…', icon: 'pMod', when: (c, a) => okDest(c, a) && (patchOfT(a.t != null ? a.t : c.t) || /** @type {Partial<Patch>} */ ({})).mod != null,
     tip: (c, a) => 'Add an LFO route to ' + A.destLabel(a.dst, a.t) + ' and open MOD', gen: anyDest,
     run: (c, a) => {

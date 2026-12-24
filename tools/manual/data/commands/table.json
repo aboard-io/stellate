@@ -74,19 +74,6 @@
     "table.place"
    ]
   },
-  "table.tool": {
-   "about": "Chooses the brush that draws on a frame.",
-   "args": {
-    "v": "0 is a smooth brush, 1 draws sixteen flat steps, and 2 is a pencil."
-   },
-   "ranges": {
-    "v": "0 to 2"
-   },
-   "example": "table.tool v=1",
-   "see": [
-    "table.draw"
-   ]
-  },
   "table.shape": {
    "about": "Replaces the selected frame with a plain wave.",
    "args": {
@@ -163,8 +150,7 @@
    "example": "table.new\nlet high = join(list(42, \"f39/\"))\nlet low = join(list(42, \"gYGB\"))\ntable.draw f=0 data=high + \"f3+B\" + low + \"gQ==\"",
    "see": [
     "table.put",
-    "table.harmonics",
-    "table.tool"
+    "table.harmonics"
    ]
   },
   "table.harmonics": {
@@ -214,8 +200,7 @@
    "about": "Selects a frame.",
    "example": "table.set value=30\ntable.drawFrame f=2",
    "see": [
-    "table.frame",
-    "table.tool"
+    "table.frame"
    ]
   },
   "table.morphTo": {
@@ -268,15 +253,6 @@
     "op.value",
     "table.use"
    ]
-  },
-  "table.layer": {
-   "about": "Chooses the layer of a cube.",
-   "args": {
-    "value": "The layer along Z, counted from 0."
-   },
-   "needs": "a cube",
-   "example": "table.set value=36\ntable.layer value=2",
-   "see": []
   },
   "table.open": {
    "about": "Selects a track and the set of its first TABLE operator.",

@@ -395,17 +395,8 @@ A.panelScope=view=>{
 };
 const tools = A.panelTools;
 let toolRequest=0;
-A.panelItems = () => {
-  /** @type {MenuItem[]} */ const items = [];
-  if (A.hasPanel()) items.push({ cmd: 'spl.panel', label: 'Run open panel', icon: 'play' });
-  for (const o of tools) items.push({ cmd: 'spl.tool', args: { name: o.name }, label: o.label, icon: A.splMetadata['panels/'+o.name]?.icon || 'shText', tip: o.tip });
-  items.push({ cmd: 'go.design', label: 'Design', icon: 'pencil' });
-  return items;
-};
 
 C.defs('global', [
-  { id: 'spl.tools', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'TOOLS', icon: 'shText', tip: 'Choose a musical tool for selected notes or the whole pattern',
-    gen: () => ({}), run: (c,a) => { if (a.open) a.open(); } },
   { id: 'spl.tool', args: { name: 'str' }, label: 'OPEN PANEL', icon: 'shText', tip: 'Open a tool in Script and preview it in Notes',
     when: (c,a) => tools.some(o => o.name === a.name && (!c.drum || !o.pitched)), whyNot: 'Choose a pitched track',
     gen: () => ({ name: 'drift' }),

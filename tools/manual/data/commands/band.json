@@ -33,7 +33,7 @@
   },
   "band.another": {
    "about": "Adds 1 to the seed and makes a new song in the genre that is picked.",
-   "needs": "a genre from `band.pick`, `band.play` or `band.any`. The genre of `band.newSong` does not count",
+   "needs": "a genre from `band.pick` or `band.play`. The genre of `band.newSong` does not count",
    "changes": "the whole song. The old one comes back with undo",
    "example": "band.seed value=5\nband.pick name=\"HOUSE\"\nband.another\nsay song.name",
    "see": [

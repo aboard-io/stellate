@@ -510,8 +510,6 @@ module.exports = (H, assert) => {
       });
     }
     try {
-      C.exec('chords.inspect',{step:3}); assert.strictEqual(U.chords.fifth,3);
-      C.exec('chords.inspect',{step:-1}); assert.strictEqual(U.chords.fifth,11);
       assert.strictEqual(json(M.song),start);
     } finally { U.chords=old; }
   };
