@@ -96,7 +96,7 @@ const build = (t, was) => {
     ...(was ? { from: was.from, arm: was.arm, ...(keeps ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id, grid: was ? was.grid ?? 4 : 4 };
   const want = keeps ? lengthOf(was) : out.lock === 'FREE' ? out.secs * out.speed : out.bars * out.speed * 240 / (M.song?.bpm || 120), strung = layout(t, want), { things, way, start } = strung, cm = Path.solve(strung).length;
   const heads = t.heads.map((/** @type {any} */ h) => ({ kind: h.kind, at: h.secs != null ? h.secs / secs : h.at, level: h.level, pan: h.pan, set: { ...HeadsAre.GOOD, ...(h.is && HeadsAre.PRESETS[h.kind][h.is]) } }));
-  if (out.lock !== 'FREE') { const n = stepsOf(out); let last = -1; heads.forEach((/** @type {any} */ h, /** @type {number} */ k) => { if (h.kind === 'OFF') return; if (last >= 0) { h.after = 'h' + last; h.gap = Math.max(2, Time.near(Time.gap(heads[last].at, h.at, n), 2)); } last = k; }); } // (what they play comes in time: so many eighths after the head before)
+  if (out.lock !== 'FREE') { const n = stepsOf(out); let last = -1; heads.forEach((/** @type {any} */ h, /** @type {number} */ k) => { if (h.kind === 'OFF') return; if (last >= 0) { h.after = 'h' + last; const g = Time.gap(heads[last].at, h.at, n); h.gap = Math.max(2, Time.near(g, g < 8 ? 2 : 4)); } last = k; }); } // (what they play comes in time: so many beats after the head before, or eighths)
   return { ...out, cm: Math.round(cm * 100) / 100, ...(out.lock === 'FREE' ? { secs: Math.round(cm / out.speed * 1000) / 1000 } : {}), things, way, start, heads };
 };
 // ======================================================================= nothing stands in anything else

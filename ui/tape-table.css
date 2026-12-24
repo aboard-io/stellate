@@ -47,7 +47,7 @@
 .tt .tt-stop.kPLAY { background: #a85c08; } .tt .tt-stop.kRECORD { background: #c41a0e; } .tt .tt-stop.kERASE { background: #2f6fa8; } .tt .tt-stop.kLOSS { background: #7a3fc0; } .tt .tt-stop.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pl-ink); } .tt .tt-span:focus-visible, .tt .tt-stop:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
 .tt-note.bad { color: #a3190c; font-weight: 600; }
 @media (max-width: 700px) {
-  .tt-lane { flex: 1 1 100%; order: 9; margin: 0 12px; }
+  .tt-ask { padding-bottom: 44px; } .tt-lane { flex: 1 1 100%; order: 9; margin: 0 12px; }
   .tt-view { flex-direction: row; } .tt .tt-view button { width: 44px; height: 44px; }
   .tt { padding: 8px; gap: 8px; height: auto; } .tt-stage { min-height: min(62vh, 520px); } .tt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tt-card span { font-size: 12px; } .tt-ask h3 { font-size: 21px; }
   .tt-bar .tt-gap { display: none; } .tt-bar .pl-b { padding: 0 10px !important; } .tt .tt-pick { min-height: 44px; } .tt-set { flex: 1 1 100%; } .tt-wide .pl-seg button { padding: 0 9px; }
