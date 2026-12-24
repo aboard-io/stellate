@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stellate 88 — Standalone Libraries &amp; Component Hub</title>
+<link rel="stylesheet" href="./showcase.css">
+</head>
+<body>
+<main class="portal">
+  <header class="hero">
+    <div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <span class="badge">GPL-3.0-or-later</span>
+        <span class="badge" style="background:rgba(53,102,191,0.12);color:#23498d">Zero Build · Native ESM</span>
+      </div>
+      <h1>Stellate 88 Libraries</h1>
+      <p>Composable, LLM-friendly building blocks extracted from Stellate 88: zoomable canvas UI, accessible audio controls, measured DSP visuals, pure music theory, drag-coalesced undo stores, and JUCE-free C++17 static libraries.</p>
+    </div>
+    <nav class="hero-links" aria-label="Studio links">
+      <a class="btn btn-primary" href="../index.html">Open Stellate 88</a>
+      <a class="btn" href="../components.html">Studio Part Catalog</a>
+      <a class="btn" href="./surface/demo.html">Surface Atlas</a>
+    </nav>
+  </header>
+
+  <section class="cards" id="libs" aria-label="Standalone JavaScript libraries"></section>
+
+  <section class="preview-band">
+    <h2>Composable C++17 Libraries (JUCE-free, CMake)</h2>
+    <div class="cxx-grid">
+      <div class="cxx-card">
+        <code>vse88</code>
+        <p>Standalone 2D/retro fantasy video chip (<code>src/vse88/</code>). Zero dependency on audio engine; builds natively and to WASM.</p>
+      </div>
+      <div class="cxx-card">
+        <code>s88_musl_math</code>
+        <p>Vendored musl 1.2.5 transcendentals (MIT) ensuring bit-identical audio rendering across macOS, Linux, Windows, and WASM.</p>
+      </div>
+      <div class="cxx-card">
+        <code>s88_dsp_core</code>
+        <p>Zero-Engine-dependency DSP primitives: <code>Json</code>, <code>Eq</code>, <code>Filter</code>, <code>FilterLib</code>, <code>Bbd</code>, <code>Reverb</code>, <code>Antialias</code>, <code>Converter</code>, <code>Glottis</code>, <code>FmVoice</code>.</p>
+      </div>
+      <div class="cxx-card">
+        <code>s88_micro</code>
+        <p>SPL DSP-88 bytecode verifier and virtual machine (<code>Micro.cpp</code>, <code>MicroFrame.cpp</code>), depending only on <code>s88_dsp_core</code>.</p>
+      </div>
+      <div class="cxx-card">
+        <code>s88_engine</code>
+        <p>Full multithreaded synthesis, sequencing, mixing, physical modeling, and speech engine (plain C++17, no JUCE).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="preview-band">
+    <h2>For Humans &amp; LLMs</h2>
+    <div class="cxx-grid">
+      <div class="cxx-card">
+        <code>llms.txt</code>
+        <p>Compact machine-readable map of every reusable library, CMake target, SPL authoring tool, and test command at the repo root.</p>
+      </div>
+      <div class="cxx-card">
+        <code>MODULES.md</code>
+        <p>Full dependency graph covering <code>ui/lib/*</code> standalone packages, <code>ui/os/*</code> internal layers, and C++ static libraries.</p>
+      </div>
+      <div class="cxx-card">
+        <code>docs/THIRD-PARTY-AUDIT.md</code>
+        <p>File-by-file build-vs-buy audit identifying mature open-source replacements (Rubber Band, PFFFT, dr_libs, eSpeak NG, fflate, etc.).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const LIBRARIES = [
+  {
+    id: 'surface',
+    name: 'Surface Zoom',
+    pkg: 'stellate88/surface',
+    color: '#3566bf',
+    env: 'Browser + Node math',
+    summary: 'Infinite-canvas camera with van Wijk & Nuij trajectories, cursor-anchored zoom, wheel/trackpad classifier, semantic LOD 0..3, minimap, Escape stack, and treemap layout.',
+    snippet: "import { ZoomStage, buildTree, packFolder } from './lib/surface/index.mjs';",
+    demo: './surface/demo.html',
+    readme: './surface/README.md',
+    types: './surface/index.d.ts',
+  },
+  {
+    id: 'plain',
+    name: 'Plain & Semantic Controls',
+    pkg: 'stellate88/plain',
+    color: '#b8452f',
+    env: 'Browser DOM',
+    summary: 'Zero-dependency accessible knobs, faders, sliders, segmented choices, keyboard menus, dragId gesture callbacks, semantic audio hues, and 445 SVG icons.',
+    snippet: "import { defs, knob, fader, control, Icons } from './lib/plain/index.mjs';",
+    demo: './plain/demo.html',
+    readme: './plain/README.md',
+    types: './plain/index.d.ts',
+  },
+  {
+    id: 'audio-visuals',
+    name: 'Audio Visuals & Sketch Paper',
+    pkg: 'stellate88/audio-visuals',
+    color: '#1d7a5f',
+    env: 'Browser DOM / SVG',
+    summary: 'Measured DSP effect response drawing (filters, compressors, drives, gates, reverbs) plus seeded hand-drawn procedural modular synth panels with wood cheeks and annotations.',
+    snippet: "import { drawEffectPicture, compileSketchPage } from './lib/audio-visuals/index.mjs';",
+    demo: './audio-visuals/demo.html',
+    readme: './audio-visuals/README.md',
+    types: './audio-visuals/index.d.ts',
+  },
+  {
+    id: 'music',
+    name: 'Music Theory & Patterns',
+    pkg: 'stellate88/music',
+    color: '#7a3fa0',
+    env: 'Browser + Node 24',
+    summary: 'Pure chords & voice leading, species counterpoint checking, 4-voice harmony, bass/drum checkers, Euclidean rhythms, ABC notation, and cellular automata.',
+    snippet: "import { Chords, Counterpoint, Rhythm, Automata } from './lib/music/index.mjs';",
+    demo: './music/demo.html',
+    readme: './music/README.md',
+    types: './music/index.d.ts',
+  },
+  {
+    id: 'ops',
+    name: 'Ops Document Store',
+    pkg: 'stellate88/ops',
+    color: '#8a5a12',
+    env: 'Browser + Node 24',
+    summary: 'Structural-sharing JSON-path operations (set, splice, move), diff/invert, optional validation, subscriptions, and dragId-coalesced undo/redo history.',
+    snippet: "import { createDocumentStore, set, insert } from './lib/ops/index.mjs';",
+    demo: './ops/demo.html',
+    readme: './ops/README.md',
+    types: './ops/index.d.ts',
+  },
+];
+
+const root = document.getElementById('libs');
+for (const lib of LIBRARIES) {
+  const card = document.createElement('article');
+  card.className = 'lib-card';
+  card.style.setProperty('--c', lib.color);
+  card.innerHTML =
+    `<header><div><h2>${lib.name}</h2><div class="pkg">${lib.pkg}</div></div><span class="badge badge-cat">${lib.env}</span></header>` +
+    `<p>${lib.summary}</p>` +
+    `<pre><code>${lib.snippet}</code></pre>` +
+    `<div class="actions">` +
+    `<a class="btn btn-primary" href="${lib.demo}">Live Demo</a>` +
+    `<a class="btn" href="${lib.types}">Types (.d.ts)</a>` +
+    `<a class="btn" href="${lib.readme}">README</a>` +
+    `<button class="btn copy-btn" type="button" data-snippet="${lib.snippet.replace(/"/g, '&quot;')}">Copy import</button>` +
+    `</div>`;
+  root.append(card);
+}
+
+root.addEventListener('click', async ev => {
+  const btn = ev.target.closest('.copy-btn');
+  if (!btn) return;
+  try {
+    await navigator.clipboard.writeText(btn.dataset.snippet);
+    const old = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  } catch {
+    btn.textContent = 'Select snippet';
+  }
+});
+</script>
+</body>
+</html>

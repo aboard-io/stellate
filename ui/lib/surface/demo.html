@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface — Modular System Atlas</title>
+<link rel="stylesheet" href="./surface.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #e4e7e7; font-family: "Avenir Next", system-ui, sans-serif; color: #1c1e21; }
+  .top { position: fixed; inset: 0 0 auto 0; height: 48px; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: rgba(251, 251, 250, 0.92); border-bottom: 1px solid rgba(28,30,33,0.14); backdrop-filter: blur(8px); }
+  .top strong { font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; }
+  .top a { color: #3566bf; text-decoration: none; font-size: 13px; font-weight: 600; }
+  .top input { margin-left: auto; width: 210px; max-width: 44vw; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(28,30,33,0.2); background: #fff; font: inherit; font-size: 13px; }
+  .top .crumb { font-size: 12px; color: #555a60; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #stage { position: fixed; inset: 48px 0 0 0; }
+  .atlas-card { display: flex; flex-direction: column; gap: 8px; }
+  .atlas-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid rgba(28,30,33,0.1); padding-bottom: 6px; }
+  .atlas-card header b { font-size: 16px; }
+  .atlas-card header span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c, #3566bf); }
+  .atlas-card p { margin: 0; font-size: 13px; color: #444a50; line-height: 1.45; }
+  .atlas-card pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: #eef1f1; font: 11.5px/1.4 ui-monospace, Menlo, monospace; overflow: hidden; }
+  .atlas-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .atlas-tags i { font-style: normal; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(28,30,33,0.07); }
+  @media (max-width: 640px) { .top .crumb { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../index.html">&larr; Libraries</a>
+  <strong>Surface Atlas</strong>
+  <span class="crumb" id="crumb">Overview — click a card or folder to fly</span>
+  <input id="search" type="search" placeholder="Jump to module…" aria-label="Jump to module">
+</header>
+<div id="stage"></div>
+<script type="module">
+import { ZoomStage, buildTree, packStrips, packFolder } from './index.mjs';
+
+const DATA = [
+  {
+    id: 'zoom', name: 'Zoom Engine', color: '#3566bf',
+    items: [
+      { id: 'camera', name: 'camera.js', subtitle: 'van Wijk & Nuij flight', tags: ['clamp', 'holdRect', 'flyTrajectory'], snippet: 'flyTrajectory(from, to, vp).sample(t)' },
+      { id: 'layout', name: 'layout.js', subtitle: 'Strip treemap packer', tags: ['packStrips', 'packFolder', 'buildTree'], snippet: 'packStrips(nodes, 0, 0, 1200, 800, 1.5)' },
+      { id: 'stage', name: 'stage.mjs', subtitle: 'Semantic LOD 0..3 host', tags: ['ZoomStage', 'minimap', 'Escape'], snippet: 'new ZoomStage(el, { items, render })' },
+      { id: 'wheel', name: 'Wheel Classifier', subtitle: 'Trackpad vs mouse wheel', tags: ['deltaMode', 'deltaX', 'debounce'], snippet: 'wheel.isMouseWheel(event)' },
+    ],
+  },
+  {
+    id: 'dsp', name: 'Signal & Synthesis', color: '#1d7a5f',
+    items: [
+      { id: 'micro', name: 'DSP-88 Micro VM', subtitle: '65-op bytecode machine', tags: ['verify', 'cycle-budget', 'SPL'], snippet: 'Machine::run(prog, inL, inR, n)' },
+      { id: 'filters', name: 'FilterLib', subtitle: 'SVF, ladder, comb, BBD', tags: ['JUCE-free', 'determinism'], snippet: 'FilterLib::ladder(x, cutoff, res)' },
+      { id: 'vse', name: 's88_vse', subtitle: 'Standalone fantasy video chip', tags: ['CMake', 'WASM', 'RGBA'], snippet: 'target_link_libraries(app vse88)' },
+      { id: 'musl', name: 'musl-math', subtitle: 'Bit-identical transcendentals', tags: ['MIT', 'native==WASM'], snippet: 's88_sin / s88_exp / s88_tanh' },
+      { id: 'scala', name: 'Scala Adapter', subtitle: 'Surge tuning-library bridge', tags: ['.scl', '.kbm', 'MTS-ESP'], snippet: 'applyScala(sclText, kbmText)' },
+    ],
+  },
+  {
+    id: 'theory', name: 'Music & Data', color: '#7a3fa0',
+    items: [
+      { id: 'chords', name: 'Chords & Voice Leading', subtitle: 'Spellings & progressions', tags: ['no DOM', 'ESM'], snippet: 'Chords.spellChord(ch, song, prev)' },
+      { id: 'cp', name: 'Counterpoint', subtitle: 'Species checker & mends', tags: ['species 1-5', 'rules'], snippet: 'Counterpoint.check(cantus, line)' },
+      { id: 'rhythm', name: 'Rhythm Cube', subtitle: 'Bar ranks & feels', tags: ['Euclidean', 'automata'], snippet: 'Rhythm.rank(pattern)' },
+      { id: 'ops', name: 'Ops Document Store', subtitle: 'Structural-sharing undo', tags: ['set', 'splice', 'dragId'], snippet: 'store.dispatch(ops, { dragId })' },
+    ],
+  },
+  {
+    id: 'ui', name: 'Controls & Visuals', color: '#b8452f',
+    items: [
+      { id: 'plain', name: 'Plain Controls', subtitle: 'ARIA knobs, faders, menus', tags: ['zero-dep', 'dragId'], snippet: 'knob({ label, min, max, set })' },
+      { id: 'semantic', name: 'Semantic Controls', subtitle: 'Hue-coded audio parameters', tags: ['level', 'tone', 'space'], snippet: 'control({ key: "cutoff", ... })' },
+      { id: 'fxpic', name: 'FX Pictures', subtitle: 'Measured curves + XY handle', tags: ['SVG', 'Worker'], snippet: 'draw(measurement, 240, 120)' },
+      { id: 'sketch', name: 'Sketch Paper', subtitle: 'Hand-drawn modular SVG', tags: ['seeded RNG', 'wood cheeks'], snippet: 'compilePage(spec)' },
+    ],
+  },
+];
+
+const trees = buildTree(DATA);
+const strips = packStrips(trees, 0, 0, 1900, 1180, 1.45);
+const items = [];
+for (const [node, x, y, w, h] of strips) {
+  const { folders, tiles } = packFolder(node, x + 18, y + 18, w - 36, h - 36, {
+    shape: () => 1.55,
+    maxHeader: 92,
+  });
+  for (const f of folders) {
+    items.push({ id: f.node.id, name: f.node.name, kind: 'folder', x: f.x, y: f.y, w: f.w, h: f.h, head: f.head, color: f.node.c });
+  }
+  for (const t of tiles) {
+    items.push({ ...t.e, kind: 'card', x: t.x, y: t.y, w: t.w, h: t.h, color: t.up.node.c, groupName: t.up.node.name });
+  }
+}
+
+const crumb = document.getElementById('crumb');
+const stage = new ZoomStage(document.getElementById('stage'), {
+  items,
+  hashRouting: true,
+  onSelect(item) {
+    crumb.textContent = item ? `${item.groupName ? item.groupName + ' / ' : ''}${item.name} — Esc to zoom out` : 'Overview — click a card or folder to fly';
+  },
+  render(item, level) {
+    const el = document.createElement('div');
+    el.className = 's88z-card atlas-card';
+    el.style.setProperty('--c', item.color || '#3566bf');
+    if (level === 1) {
+      el.classList.add('s88z-card-far');
+      el.innerHTML = `<b>${item.name}</b><small>${item.subtitle || ''}</small>`;
+      return el;
+    }
+    const tags = (item.tags || []).map(t => `<i>${t}</i>`).join('');
+    el.innerHTML =
+      `<header><b>${item.name}</b><span>LOD ${level}</span></header>` +
+      `<p>${item.subtitle || ''}</p>` +
+      (level >= 3 ? `<div data-fit-inner><pre>${item.snippet || ''}</pre></div>` : '') +
+      `<div class="atlas-tags">${tags}</div>`;
+    return el;
+  },
+});
+
+const search = document.getElementById('search');
+search.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return;
+  const q = search.value.trim().toLowerCase();
+  const hit = items.find(i => i.kind !== 'folder' && `${i.name} ${i.subtitle || ''} ${(i.tags || []).join(' ')}`.toLowerCase().includes(q));
+  if (hit) stage.flyTo(hit);
+});
+
+window.__atlasStage = stage;
+</script>
+</body>
+</html>

@@ -3,6 +3,28 @@
   "private": true,
   "description": "Development tools for Stellate 88. TypeScript checks the screen and Tonal supplies SPL interval data.",
   "license": "GPL-3.0-or-later",
+  "exports": {
+    "./surface": {
+      "types": "./ui/lib/surface/index.d.ts",
+      "import": "./ui/lib/surface/index.mjs"
+    },
+    "./plain": {
+      "types": "./ui/lib/plain/index.d.ts",
+      "import": "./ui/lib/plain/index.mjs"
+    },
+    "./audio-visuals": {
+      "types": "./ui/lib/audio-visuals/index.d.ts",
+      "import": "./ui/lib/audio-visuals/index.mjs"
+    },
+    "./music": {
+      "types": "./ui/lib/music/index.d.ts",
+      "import": "./ui/lib/music/index.mjs"
+    },
+    "./ops": {
+      "types": "./ui/lib/ops/index.d.ts",
+      "import": "./ui/lib/ops/index.mjs"
+    }
+  },
   "scripts": {
     "spl:index": "node tools/spl_intervals.mjs && node tools/spl_theory.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs && node tools/make_micro_ports.mjs && node tools/spl_strings.mjs && node tools/spl_schema.mjs && node tools/spl_scripts.mjs && node tools/spl_commands.mjs",
     "spl:check": "node tools/spl_intervals.mjs --check && node tools/spl_theory.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check && node tools/make_micro_ports.mjs --check && node tools/spl_strings.mjs --check && node tools/spl_schema.mjs --check && node tools/spl_scripts.mjs --check && node tools/spl_commands.mjs --check",

@@ -1,0 +1,46 @@
+# Stellate 88
+
+> GPL-3.0-or-later music workstation, SPL programming environment, JUCE-free C++17 audio/video engines, and standalone zero-build web libraries.
+
+## Standalone Reusable Libraries (`ui/lib/`)
+
+Zero-build native ES modules (with `.d.ts` contracts, READMEs, and standalone interactive HTML demos). Browse them all at `ui/lib/index.html`.
+
+- [Surface Zoom (`./surface`)](ui/lib/surface/index.d.ts): 2D infinite-canvas camera, van Wijk & Nuij trajectories, cursor-anchored zoom, mouse-wheel vs trackpad classifier, semantic LOD 0..3 stage (`ZoomStage`), minimap, Escape stack, and strip/treemap layout (`packStrips`, `packFolder`, `buildTree`). Demo: `ui/lib/surface/demo.html`.
+- [Plain & Semantic Controls (`./plain`)](ui/lib/plain/index.d.ts): Accessible knobs, faders, sliders, segmented choices, keyboard menus, `dragId` gesture coalescing, hue-coded audio parameter controls, and 445 SVG icons. Demo: `ui/lib/plain/demo.html`.
+- [Audio Visuals & Sketch Paper (`./audio-visuals`)](ui/lib/audio-visuals/index.d.ts): Measured DSP effect curve renderer (`FxMeasure`, `FxPictures`) and seeded hand-drawn procedural modular panel SVG generator (`Sketch`). Demo: `ui/lib/audio-visuals/demo.html`.
+- [Music Theory & Patterns (`./music`)](ui/lib/music/index.d.ts): Pure Node 24 + Browser chords, voice leading, species counterpoint, 4-voice harmony, bass/drum checkers, Euclidean rhythms, ABC notation, and cellular automata. Demo: `ui/lib/music/demo.html`.
+- [Ops Document Store (`./ops`)](ui/lib/ops/index.d.ts): Structural-sharing JSON-path operations (`set`, `splice`, `move`), `invert`, `diff`, and `createDocumentStore` with `dragId` undo coalescing. Demo: `ui/lib/ops/demo.html`.
+
+## Internal OS Package DAG (`ui/os/`)
+
+Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
+`engine -> host / music -> doc -> composer / library -> core -> app` (zero drawing inside `ui/os/`).
+
+## SPL Scripting & Machine Spec
+
+- [SPL Authoring Guide](docs/llm/SPL-LLM-GUIDE.md)
+- [Machine-readable SPL Spec](docs/llm/spl-spec.json) (1,378 commands, 113 libraries, 65 DSP-88 ops, 50 BUILT parts)
+- Verify & audition any `.spl`: `node tools/spl_verify.mjs path/to/file.spl --json`
+
+## Composable C++17 CMake Targets (JUCE-free)
+
+- `s88_musl_math`: Vendored musl 1.2.5 transcendentals (MIT) for bit-exact native == WASM determinism.
+- `s88_dsp_core`: Standalone `Engine.h`-free primitives (`Json`, `Eq`, `Filter`, `FilterLib`, `Bbd`, `Reverb`, `Antialias`, `Converter`, `Glottis`, `FmVoice`).
+- `s88_micro`: SPL DSP-88 bytecode verifier & VM (`Micro.cpp`, `MicroFrame.cpp`).
+- `vse88` (alias `s88_vse`): Standalone fantasy video chip (`src/vse88/`).
+- `s88_engine`: Full synthesis, sequencing, mixing, physical modeling, and speech engine.
+
+## Catalogs & Audits
+
+- [MODULES.md](MODULES.md): Full JS, OS-package, and C++ module map with usage examples.
+- [docs/THIRD-PARTY-AUDIT.md](docs/THIRD-PARTY-AUDIT.md): Build-vs-buy audit of mature GPL-compatible replacements.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): System architecture and build guide.
+
+## Key Verification Commands
+
+- `node tools/os_packages.mjs --check`
+- `node tests/lib-modules.test.mjs`
+- `node tests/surface-folders.test.mjs`
+- `cmake -S . -B build/engine -G Ninja -DS88_PLUGINS=OFF && cmake --build build/engine --target s88_dsp_core s88_micro vse88 s88_engine s88micro s88test`
+- `ctest --test-dir build/engine -R '^(s88micro|s88test|vse88)$' --output-on-failure`

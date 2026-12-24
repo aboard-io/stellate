@@ -97,6 +97,10 @@ Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads 
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
 
+## Standalone libraries & catalogs
+
+Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Candidate third-party replacements for custom infrastructure are tracked in [THIRD-PARTY-AUDIT.md](THIRD-PARTY-AUDIT.md).
+
 ## What to run after a change
 
 | You changed | Run |

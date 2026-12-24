@@ -1,0 +1,48 @@
+/* Stellate 88 — Plain & Semantic Controls Theme Tokens (GPL-3.0-or-later) */
+@import url("../../kit/plain.css");
+
+:root,
+.pl {
+  --pl-bg: var(--pl-ground, #dcdfdf);
+  --pl-surface: var(--pl-face, #fbfbfa);
+  --pl-muted: var(--pl-soft, #555a60);
+  --pl-border: var(--pl-line, #d9dcdc);
+  --pl-accent: var(--pl-hot, #d2330f);
+}
+
+[data-theme="dark"] .pl,
+.pl[data-theme="dark"] {
+  --pl-ground: #15171a;
+  --pl-well: #0f1114;
+  --pl-face: #1e2126;
+  --pl-up: #282c33;
+  --pl-ink: #eef1f3;
+  --pl-soft: #9aa3ad;
+  --pl-line: #31363f;
+  --pl-hot: #ff6b4a;
+  --pl-bg: #15171a;
+  --pl-surface: #1e2126;
+  --pl-muted: #9aa3ad;
+  --pl-border: #31363f;
+  --pl-accent: #ff6b4a;
+  --pl-lift: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(0, 0, 0, 0.45);
+  --pl-sunk: 0 1px 4px rgba(0, 0, 0, 0.6) inset;
+  background: var(--pl-bg);
+  color: var(--pl-ink);
+}
+
+[data-theme="dark"] .pl .pl-b {
+  background: linear-gradient(#2c3139, #22262d);
+  color: var(--pl-ink);
+}
+
+[data-theme="dark"] .pl .pl-seg button[aria-pressed="true"] {
+  background: linear-gradient(#323842, #262a31);
+  color: var(--pl-ink);
+}
+
+[data-theme="dark"] .pl .pl-pop {
+  background: #20242a;
+  color: var(--pl-ink);
+  border: 1px solid #353b45;
+}
