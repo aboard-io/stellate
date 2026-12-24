@@ -1,5 +1,5 @@
 # STELLATE 88 for iPhone and iPad: the plugin as an iOS app (Standalone) with an Audio Unit extension (AUv3) inside
-# it, for GarageBand, AUM and the rest. Only the engine and the plugin: no C64 (EmuVST), no tests, no native machine.
+# it, for GarageBand, AUM and the rest. Only the engine and the plugin: no tests.
 # CMakeLists.txt includes this when CMAKE_SYSTEM_NAME is iOS:
 #   cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
 #   cmake --build build-ios --target STELLATE88_Standalone -- -sdk iphonesimulator      (the simulator: no signing)
