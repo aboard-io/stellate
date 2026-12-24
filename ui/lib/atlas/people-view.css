@@ -1,0 +1,155 @@
+/* Company on the system map. MIT */
+.people-panel, .people-button {
+  --u: var(--atlas-u, 1);
+  --paper: #f4f3ee;
+  --word: #111;
+  --fact: #4a4a44;
+  --edge: #555550;
+  --focus: #1d5bff;
+  --pad: calc(12px * var(--u));
+  color: var(--word);
+  background: var(--paper);
+  font: 400 calc(16px * var(--u))/1.5 var(--sans, system-ui);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+:is(.people-panel, .people-button)[data-ground=white] { --paper: white }
+:is(.people-panel, .people-button)[data-ground=black] {
+  --paper: black;
+  --word: white;
+  --fact: #ccc;
+  --edge: #aaa;
+  --focus: #80caff;
+  color-scheme: dark;
+}
+.people-panel {
+  position: fixed;
+  z-index: 6;
+  inset: var(--bar, 52px) 0 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  scroll-padding: 8px;
+}
+@media (min-width: 821px) {
+  .people-panel {
+    left: auto;
+    width: min(100%, max(400px, calc(380px * var(--u))));
+    border-left: 1px solid var(--edge);
+    --pad: calc(16px * var(--u));
+  }
+}
+.people-panel :is(header, .pp-tabs, .pp-tools), .people-button {
+  display: flex;
+  gap: calc(6px * var(--u));
+  flex-wrap: wrap;
+  align-items: center;
+}
+.people-panel header {
+  padding: 6px var(--pad);
+  border-bottom: 1px solid var(--edge);
+}
+.people-panel .pp-tabs { flex: 1 1 auto }
+.people-panel :is(button, select), button.people-button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: max(44px, calc(30px * var(--u)));
+  max-width: 100%;
+  padding: 4px calc(8px * var(--u));
+  font: 600 calc(14px * var(--u))/1.4 var(--sans, system-ui);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--word);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+button.people-button {
+  flex: none;
+  flex-wrap: nowrap;
+  justify-content: center;
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.people-button b {
+  min-width: 1.55em;
+  line-height: 1.55;
+  padding-inline: .12em;
+  border-radius: 2em;
+  color: var(--paper);
+  background: var(--word);
+}
+@media (max-width: 820px) {
+  .people-button span { display: none }
+  button.people-button { gap: 3px; padding-inline: 3px }
+  .people-button::before {
+    content: '';
+    width: 16px;
+    height: 12px;
+    border: 2px solid;
+    border-radius: 6px 6px 6px 0;
+  }
+}
+.people-panel :is([role=tab], .pp-close, .pp-visit) { border-color: transparent }
+.people-panel .pp-close { font-size: calc(21px * var(--u)) }
+.people-panel [role=tab] { flex: auto }
+.people-panel [aria-selected=true], .people-panel .pp-send, .ab button.people-button[aria-expanded=true] {
+  background: var(--word);
+  color: var(--paper);
+  border-color: var(--word);
+}
+.people-button[aria-expanded=true] b { color: var(--word); background: var(--paper) }
+.people-panel :is(.pp-visit, [aria-selected=true], button:hover) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.people-panel .pp-visit { text-align: left; padding-inline: 0; display: block }
+.people-panel button:disabled { cursor: default; color: var(--fact); background: var(--paper) }
+.people-panel :focus-visible, .ab button.people-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.people-panel section { padding: var(--pad) }
+.people-panel :is(.pp-tools, .pp-compose) { margin-block: .6em }
+.people-panel .pp-compose { margin-top: 0 }
+.people-panel textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-block: .5em;
+  font: inherit;
+  color: inherit;
+  background: inherit;
+  padding: .5em;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  max-height: max(3em, 32dvh);
+  resize: vertical;
+}
+.people-panel textarea::placeholder, .people-panel small {
+  opacity: 1;
+  color: var(--fact);
+  font-size: calc(14px * var(--u));
+}
+.people-panel blockquote {
+  border-inline-start: 3px solid var(--edge);
+  padding-inline-start: .7em;
+  margin: .4em 0 .8em;
+  font: 400 calc(14px * var(--u))/1.5 var(--mono, monospace);
+  white-space: pre-wrap;
+}
+.people-panel :is(blockquote, small):empty { display: none }
+.people-panel h2 {
+  font-size: calc(17px * var(--u));
+  margin: 1em 0 .4em;
+  padding-top: .7em;
+  border-top: 2px solid var(--word);
+}
+.people-panel p { margin: .25em 0 .8em; white-space: pre-wrap; max-width: 68ch }
+.people-panel article + article { border-top: 1px solid var(--edge); padding-top: .6em }
+@media (forced-colors: active) {
+  .people-panel :is(button, select, textarea), button.people-button { border-color: ButtonText }
+  .people-panel :focus-visible { outline-color: Highlight }
+}
+.ab button.people-button[aria-expanded=false]:hover { background: var(--paper); border-color: var(--edge) }
+.people-panel [hidden], button.people-button[hidden] { display: none }

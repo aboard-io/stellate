@@ -815,14 +815,15 @@ function create(urlOrOpts, more) {
     };
 
     const wsUrl = () => {
-      const httpBase = base.replace(/^http/i, 'ws');
+      const httpBase = absolute.replace(/^http/i, 'ws');
       const qs = [];
       if (lastSeq > 0) qs.push('after=' + lastSeq);
       if (authToken) qs.push('token=' + encodeURIComponent(authToken));
       return qs.length ? `${httpBase}/ws?${qs.join('&')}` : `${httpBase}/ws`;
     };
 
-    if (WS && mode !== 'static' && /^https?:\/\//i.test(base)) {
+    const absolute = typeof location === 'undefined' ? base : new URL(base, location.href).href;
+    if (WS && mode !== 'static' && /^https?:\/\//i.test(absolute)) {
       let opened = false;
       try {
         sock = new WS(wsUrl());
@@ -837,7 +838,7 @@ function create(urlOrOpts, more) {
           } catch { /* ignore malformed frame */ }
         });
         sock.addEventListener('error', () => { if (!opened) fallback(); });
-        sock.addEventListener('close', () => { if (!opened && !stopped) fallback(); });
+        sock.addEventListener('close', fallback);
       } catch {
         fallback();
       }
@@ -885,7 +886,8 @@ function create(urlOrOpts, more) {
     /** @type {any} */ let es = null;
     /** @type {AbortController | null} */ let ac = null;
     /** @type {any} */ let retryTimer = null;
-    const events = ['hello', 'missed', 'doing', 'presence', 'note', 'people', 'proposal', 'review', 'changed', 'live'];
+    const events = ['hello', 'missed', 'doing', 'presence', 'note', 'people', 'proposal', 'review',
+      'changed', 'live', 'message', 'message.edit', 'message.delete', 'typing'];
 
     const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData, /** @type {string} */ evId) => {
       if (stopped || !rawData) return;
@@ -974,7 +976,7 @@ function create(urlOrOpts, more) {
     people, notes, news, missed, rooms, ensureRoom, messages, sendMessage,
     editMessage, deleteMessage, unread, markSeen, sendDoing, sendPresence,
     sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson,
-    watchLive, connectLive,
+    watchLive, connectLive, liveMode: () => resolveMode(),
   };
   /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
   const turned = (/** @type {{ turn: string, tall: boolean }} */ how) => {
