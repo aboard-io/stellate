@@ -137,7 +137,7 @@ for (const [src, line, want] of fails2) {
 // ---- the machine's libraries (ui/spl/libraries/*.spl): each one functions only, read without a fault; EUCLID's rhythms as the
 // demo song's generator (tools/make_songs.js bj) makes them
 {
-  const dir = join(root, 'ui/spl/libraries'), files = readdirSync(dir).filter(f => f.endsWith('.spl'));
+  const dir = join(root, 'ui/spl/libraries'), files = readdirSync(dir).filter(f => /(?<!\.test)\.spl$/.test(f));
   const hostL = Object.assign({}, host, { lib: n => { try { return splRead('libraries', n); } catch (e) { return null; } } });
   const music = src => P.run('use "music"\n' + src, hostL);
   for (const v of [0, 128, 2.5]) {

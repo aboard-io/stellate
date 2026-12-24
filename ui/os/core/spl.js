@@ -19,6 +19,8 @@
 //   use "euclid"                         a library's functions, from the host (ui/spl/libraries/euclid.spl)
 //   say "BARS " + n                      a line to the output
 //   fail "WHY"                           stop here, with why
+//   test "an octave" ... end             a test: kept, and run only when tests are (ui/os/core/spl-test.js)
+//   expect f(2) is 4                     what must hold: is, near, between, has, plays, repeats every, fails, changes
 //   let m = {a: 1,                       a bracket left open goes on to the next lines, until it closes
 //            b: [2, 3]}
 //
@@ -644,10 +646,126 @@
     return { e, rest: tk.slice(p) };
   }
 
+  // ---------------------------------------------------------------- tests, and what they expect
+  // TEST and EXPECT are read as such only where they stand first on a line and are followed as no name could be, so a
+  // script may still call something test. A test's lines are kept as written and read only when it is run: a file
+  // loaded to be played pays for finding their END and nothing more, and a mistake in a test never stops the music.
+  const OPENS = /^\s*(?:export\s+)?(?:if|repeat|for|while|def)\b|^\s*(?:export\s+)?dsp\s+\w+\s*\(|^\s*oversample\s+\S*\d/;
+  /** the line a test's END stands on, from its first line (-1: none) @param {string[]} lines @param {number} from */
+  function testEnd(lines, from) {
+    let depth = 0, open = 0, raw = false;
+    for (let n = from; n < lines.length; ++n) {
+      // (its strings emptied and its comment gone, so a word or a bracket in them counts for nothing)
+      const code = lines[n].replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/#.*$/, '');
+      if (!open && /^\s*end\s*$/.test(code)) {
+        if (raw) raw = false;
+        else if (depth === 0) return n;
+        else --depth;
+        continue;
+      }
+      if (raw) continue;
+      const head = !open && /^\s*([a-z]\w*)\s+(?:"|[A-Za-z_])/.exec(code);
+      if (head && BLOCKS[head[1]]) {
+        if (BLOCKS[head[1]].nests) ++depth; else raw = true;
+        continue;
+      }
+      if (!open && OPENS.test(code)) ++depth;
+      for (const c of code) {
+        if ('([{'.includes(c)) ++open;
+        else if (')]}'.includes(c)) open = Math.max(0, open - 1);
+      }
+    }
+    return -1;
+  }
+  /** the place of a word outside every bracket (-1: none) @param {any[]} tk @param {string} word */
+  function wordAt(tk, word) {
+    let depth = 0;
+    for (let i = 0; i < tk.length; ++i) {
+      const t = tk[i];
+      if (t.t === 'op' && '([{'.includes(t.v)) ++depth;
+      else if (t.t === 'op' && ')]}'.includes(t.v)) --depth;
+      else if (depth === 0 && t.t === 'id' && t.v === word) return i;
+    }
+    return -1;
+  }
+  const HOWS = 'IS, IS NOT, NEAR, BETWEEN, HAS, PLAYS, REPEATS EVERY, FAILS OR CHANGES';
+  /**
+   * EXPECT's line, after the word: what is looked at (an expression, or a command with its arguments), then how it is
+   * judged. xs: the expressions in the order they are worked out, the one looked at first; act: the command, if it is one.
+   * @param {any[]} tk @param {number} line
+   */
+  function expectation(tk, line) {
+    /** @param {any[]} t */ const whole = t => {
+      const { e, rest } = expr(t, line);
+      if (rest.length) throw spErr(line, 'MORE THAN WANTED: ' + rest.map(x => x.v).join(' '));
+      return e;
+    };
+    /** @type {any} */ const node = { k: 'expect', how: 'true', xs: [], act: null, not: false };
+    let r = tk;
+    const isName = (/** @type {any} */ t) => t?.t === 'id';
+    const second = tk[1], given = isName(second) && tk[2]?.t === 'op' && tk[2].v === '=';
+    if (isName(tk[0]) && tk[0].v.includes('.') && (given || (isName(second) && /^(changes|fails)$/.test(second.v)))) {
+      /** @type {Record<string, any>} */ const args = {};
+      r = tk.slice(1);
+      while (r.length && isName(r[0]) && r[1]?.t === 'op' && r[1].v === '=') {
+        if (BAD_KEYS.has(r[0].v)) throw spErr(line, 'NO ARGUMENT ' + r[0].v);
+        const got = expr(r.slice(2), line);
+        args[r[0].v] = got.e;
+        r = got.rest;
+      }
+      node.act = { k: 'cmd', id: tk[0].v, args, line };
+      node.how = 'runs';
+    } else {
+      const got = expr(tk, line);
+      node.xs.push(got.e);
+      r = got.rest;
+    }
+    if (!r.length) {
+      // (a comparison alone keeps its two sides, so a failure can show them)
+      const e = node.xs[0];
+      if (e?.k === 'bin' && /^(==|!=|<|<=|>|>=)$/.test(e.o)) Object.assign(node, { how: 'cmp', o: e.o, xs: [e.a, e.b] });
+      return node;
+    }
+    const how = isName(r[0]) ? r[0].v : '';
+    r = r.slice(1);
+    if (node.act && how !== 'fails' && how !== 'changes') throw spErr(line, 'A COMMAND IS EXPECTED TO FAIL OR TO CHANGE SOMETHING');
+    node.how = how;
+    if (how === 'is') {
+      if (isName(r[0]) && r[0].v === 'not') { node.not = true; r = r.slice(1); }
+      node.xs.push(whole(r));
+    } else if (how === 'near') {
+      const at = wordAt(r, 'within');
+      node.xs.push(whole(at < 0 ? r : r.slice(0, at)));
+      if (at >= 0) node.xs.push(whole(r.slice(at + 1)));
+    } else if (how === 'between') {
+      const at = wordAt(r, 'and');
+      if (at < 0) throw spErr(line, 'EXPECT X BETWEEN A AND B');
+      node.xs.push(whole(r.slice(0, at)), whole(r.slice(at + 1)));
+    } else if (how === 'repeats') {
+      if (!isName(r[0]) || r[0].v !== 'every') throw spErr(line, 'EXPECT X REPEATS EVERY N');
+      node.xs.push(whole(r.slice(1)));
+    } else if (how === 'has' || how === 'plays' || how === 'fails') {
+      if (!r.length) throw spErr(line, 'EXPECT X ' + how.toUpperCase() + ' WHAT?');
+      node.xs.push(whole(r));
+    } else if (how === 'changes') {
+      if (r.length === 1 && isName(r[0]) && r[0].v === 'nothing') return node;
+      while (r.length) {
+        const got = expr(r, line);
+        node.xs.push(got.e);
+        r = got.rest;
+        if (r.length && r[0].v !== ',') throw spErr(line, 'EXPECT ... CHANGES "PART", "PART"');
+        r = r.slice(1);
+      }
+      if (node.xs.length === (node.act ? 0 : 1)) throw spErr(line, 'EXPECT ... CHANGES WHAT? A PART OF THE SONG, OR NOTHING');
+    } else throw spErr(line, 'EXPECT READS ' + HOWS);
+    return node;
+  }
+
   // ---------------------------------------------------------------- statements
   /** @param {string} src @param {SplCommandCheck} [inspect] Optional editor check, without evaluating arguments.
+   * @param {Record<string, any>} [known] functions made elsewhere (the file a test stands in), for their types
    * @returns {ReturnType<S88SplApi['parse']>} */
-  function parse(src, inspect) {
+  function parse(src, inspect, known) {
     const lines = String(src || '').split('\n');
     /** @type {any[]} */ const root = [];
     /** @type {any[]} */ const stack = [{ body: root, kind: 'root', line: 0 }];
@@ -655,6 +773,7 @@
     /** @type {Record<string, any>} */ const dsps = Object.create(null);
     /** @type {string[]} */ const uses = [];
     /** @type {{ path: string, alias: string | null, line: number }[]} */ const imports = [];
+    /** @type {SplTest[]} */ const tests = [];
     let hasExport = false;
     /** @type {any} */ let raw = null; // (inside a block of another notation: its lines as written, to its END)
     /** @type {any} */ let rawDsp = null; // (inside a dsp module definition: its raw body lines, to its END)
@@ -709,6 +828,17 @@
         const inLoop = () => stack.some(s => s.kind === 'loop'), inDef = () => stack.some(s => s.kind === 'def');
         if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
           raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, imports: imports.slice(), above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
+        if (kw('test') && tk[1]?.t === 'str') {
+          if (stack.length > 1) throw spErr(line, 'A TEST GOES AT THE TOP, NOT INSIDE ANOTHER BLOCK');
+          const title = tk[1].v.trim(), to = testEnd(lines, n + 1);
+          if (!title) throw spErr(line, 'A TEST WANTS A NAME: WHAT HOLDS WHEN IT PASSES');
+          if (to < 0) throw spErr(line, 'TEST WITHOUT END');
+          if (tests.some(t => t.name === title)) throw spErr(line, 'TWO TESTS ARE CALLED "' + title + '"');
+          tests.push({ name: title, line, head: tk.slice(2), from: n + 2, text: lines.slice(n + 1, to).join('\n') });
+          n = to;
+          continue;
+        }
+        if (kw('expect') && tk[1] && !(tk[1].t === 'op' && tk[1].v === '=')) { add(expectation(tk.slice(1), line)); continue; }
         if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
         if (kw('elif')) {
           if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELIF WITHOUT IF');
@@ -882,10 +1012,43 @@
       if (rawDsp) throw spErr(rawDsp.line, 'DSP WITHOUT END');
       if (raw) throw spErr(raw.line, raw.word.toUpperCase() + ' WITHOUT END');
       if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, s.what + ' WITHOUT END'); }
-      check(root, defs);
+      check(root, defs, known);
     } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0 }; }
-    return { ok: true, prog: root, defs, dsps, uses, imports, hasExport };
+    return { ok: true, prog: root, defs, dsps, uses, imports, hasExport, tests };
   }
+
+  /**
+   * What a test's first line gives each of its cases: `for x in xs`, `for [name, want] in rows`, `for n in any_int(0, 9),
+   * k in keys`. targets: the names each value goes to (one name, or a list's places); prog: a LET that works the lists out.
+   * @param {SplTest} test @param {Record<string, any>} [known] @returns {SplGiven | null}
+   */
+  function given(test, known) {
+    const { head, line } = test;
+    if (!head.length) return null;
+    if (head[0].t !== 'id' || head[0].v !== 'for') throw spErr(line, 'TEST "NAME", OR TEST "NAME" FOR X IN XS');
+    /** @type {(string | string[])[]} */ const targets = [];
+    /** @type {any[]} */ const items = [];
+    let r = head.slice(1);
+    for (;;) {
+      const at = wordAt(r, 'in');
+      if (at < 1) throw spErr(line, 'TEST "NAME" FOR X IN XS');
+      const names = r.slice(0, at).filter(t => t.t === 'id').map(t => t.v), one = r[0].t === 'id';
+      const bad = names.find(n => KEYWORDS.has(n) || FUNCS.has(n) || n.includes('.'));
+      if (bad) throw spErr(line, bad.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME');
+      if (one ? at !== 1 : r[0].v !== '[' || r[at - 1].v !== ']' || !names.length) throw spErr(line, 'FOR X IN XS, OR FOR [A, B] IN ROWS');
+      targets.push(one ? names[0] : names);
+      const got = expr(r.slice(at + 1), line);
+      items.push(got.e);
+      r = got.rest;
+      if (!r.length) break;
+      if (r[0].v !== ',') throw spErr(line, 'MORE THAN WANTED: ' + r.map(x => x.v).join(' '));
+      r = r.slice(1);
+    }
+    const prog = [{ k: 'let', n: GIVEN, e: { k: 'list', items, line }, line }];
+    check(prog, {}, known);
+    return { targets, prog };
+  }
+  /** (no script can say this name) */ const GIVEN = '(given)';
 
   // ---------------------------------------------------------------- the IR: the parse, checked and typed
   // The front end is parse() then check(): the statements and expressions as parse made them, each node told what it is
@@ -899,9 +1062,9 @@
   const STR_FNS = new Set(['str', 'upper', 'lower', 'trim', 'join', 'type', 'format']);
   /** @param {string | null | undefined} want @param {string | null | undefined} got */
   const tyCompat = (want, got) => !want || want === 'any' || !got || got === 'dyn' || got === 'any' || want === got;
-  /** @param {any[]} prog @param {Record<string, any>} defs */
-  function check(prog, defs) {
-    /** @type {Map<string, any>} */ const sigs = new Map();
+  /** @param {any[]} prog @param {Record<string, any>} defs @param {Record<string, any>} [known] */
+  function check(prog, defs, known) {
+    /** @type {Map<string, any>} */ const sigs = new Map(Object.entries(known || {}));
     for (const f of Object.keys(defs)) sigs.set(f, defs[f]);
     /** @param {any} e @param {any} [curDef] @returns {Set<string> | null} the functions of the script's it calls */
     function ex(e, curDef) {
@@ -1019,6 +1182,10 @@
           case 'if': e1(s.e); b1(s.yes, lets); b1(s.no, lets); break;
           case 'repeat': case 'for': case 'while': e1(s.e); s.lets = []; b1(s.body, s.lets); break;
           case 'cmd': c = true; for (const k of Object.keys(s.args)) e1(s.args[k]); break;
+          case 'expect':
+            for (const x of s.xs) e1(x);
+            if (s.act) { c = true; for (const k of Object.keys(s.act.args)) e1(s.act.args[k]); }
+            break;
         }
         s.cs = mine.size ? [...mine] : null; s.cmd = c;
         for (const x of mine) cs.add(x); if (c) cmd = true;
@@ -1130,6 +1297,14 @@
     return frames.map(fr => '  at ' + fr.fn + ' (' + fr.file + ':' + fr.line + ')').join('\n');
   }
   /** @param {number} L @param {string} o */ const want = (L, o) => spErr(L, o + ' WANTS NUMBERS');
+  /** who judges an EXPECT @type {{ now: SplJudge | null }} */
+  const JUDGE = { now: null };
+  /** an error EXPECT ... FAILS was waiting for; any other goes on, and so does a run past its bounds
+   * @param {any} R @param {any} m @param {any} x */
+  const caught = (R, m, x) => {
+    if (m.how !== 'fails' || R.s > R.m || x?.expect) throw x;
+    return x instanceof RangeError ? spErr(R.l, 'CALLS TOO DEEP') : x;
+  };
   // what the written functions call: the operators, the checks, the commands (each given its line)
   /** @type {Record<string, any>} */
   const H = {
@@ -1258,6 +1433,26 @@
       if (op === 'find') { const r = xs.find((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i)); return r === undefined ? null : r; }
       if (op === 'any') return xs.some((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
       return xs.every((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
+    },
+    // EXPECT: its parts worked out, then judged (ui/os/core/spl-test.js puts the judge in). T: the parts, each to be
+    // called; the first is what is looked at, run last where it is meant to fail, so the words wanted are known
+    expect: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ m, /** @type {(() => any)[]} */ T) => {
+      const judge = JUDGE.now;
+      if (!judge) throw spErr(L, 'EXPECT IS NOT IN THIS BUILD (UI/OS/CORE/SPL-TEST.JS)');
+      const rest = T.slice(1).map(f => f()), was = judge.before(R, m);
+      let got, error = null;
+      try { got = T[0](); } catch (x) { error = caught(R, m, x); }
+      judge.after(R, L, m, [got, ...rest], error, was);
+    },
+    expectWaits: async (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ m, /** @type {(() => any)[]} */ T) => {
+      const judge = JUDGE.now;
+      if (!judge) throw spErr(L, 'EXPECT IS NOT IN THIS BUILD (UI/OS/CORE/SPL-TEST.JS)');
+      const rest = [];
+      for (const f of T.slice(1)) rest.push(await f());
+      const was = judge.before(R, m);
+      let got, error = null;
+      try { got = await T[0](); } catch (x) { error = caught(R, m, x); }
+      judge.after(R, L, m, [got, ...rest], error, was);
     },
     too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
@@ -1587,6 +1782,14 @@
           if (o.top && lets.length) return '{ ' + pre.join(' ') + '\ntry {\n' + loopSrc + '\n' + post.join(' ') + '\n} finally { ' + resets(lets, String(id)) + ' } }';
           return '{ ' + pre.join(' ') + '\n' + loopSrc + '\n' + post.join(' ') + ' ' + resets(lets, String(id)) + ' }';
         }
+        case 'expect': {
+          // (its parts as functions: the judge says when each is worked out)
+          const wait = !!s.act || (s.cs || []).some((/** @type {string} */ g) => o.waits(o.env && hasOwn.call(o.env, g) ? o.env[g] : g));
+          const arrow = wait ? 'async () => ' : '() => ', parts = s.xs.map((/** @type {any} */ x) => arrow + ex(x, L));
+          if (s.act) parts.unshift('async () => {' + st(s.act) + ' return null; }');
+          const what = 'K[' + (K.push(s) - 1) + ']';
+          return step + (wait ? ' await expectWaits' : ' expect') + '(R, ' + L + ', ' + what + ', [' + parts.join(', ') + ']);';
+        }
         case 'cmd': {
           const t = T();
           return step + ' cmd0(R, ' + L + ', ' + Q(s.id) + '); if ((' + t + ' = cmd1(R, ' + L + ', ' + Q(s.id) + ', {' + Object.keys(s.args).map(k => Q(k) + ': ' + ex(s.args[k], L)).join(', ') + '})) !== undefined) await ' + t + ';';
@@ -1601,7 +1804,7 @@
       + (temps.length ? '\nlet ' + temps.join(', ') + ';' : '');
     if (o.top) inner = 'try {\n' + inner + '\n} finally {\n' + locals.map(n => 'if (v_' + n + ' === U) M.delete(' + Q(n) + '); else M.set(' + Q(n) + ', v_' + n + ');').join('\n') + '\n}';
     else inner = 'if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(fnName) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + inner + '\nreturn null;\n} catch (x) { capErr(R, x, ' + Q(fnName) + ', ' + Q(fileLabel || '') + ', R.l); ' + (o.lib ? 'throw wrap(R, x, ' + Q(o.lib) + ', L);' : 'throw x;') + ' } finally { R.stack.pop(); --R.d; }';
-    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, mkFn, capErr, rng, fstr, spreadList, spreadMap, destrList, destrMap, nn, callDef, dc, arrOp, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1 } = H;\n';
+    const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, mkFn, capErr, rng, fstr, spreadList, spreadMap, destrList, destrMap, nn, callDef, dc, arrOp, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1, expect, expectWaits } = H;\n';
     // (a def: a function made by a function, the helpers held in its closure, as it is called many times; the top, run
     // once, the function itself)
     if (o.top) return { K, params: ['H', 'K', 'R', 'M'], src: head + decl + '\n' + inner };
@@ -1841,6 +2044,12 @@
         case 'say': return then(E, (_v, x) => { H.say(R, x); });
         case 'fail': return then(E, (_v, x) => { throw H.fail(L, show(x)); });
         case 'expr': return then(E, () => undefined);
+        case 'expect': {
+          const F = s.xs.map((/** @type {any} */ x) => cx(x, L));
+          if (s.act) F.unshift(st(s.act));
+          if (!w && !s.act) return (/** @type {any} */ v) => { H.expect(R, L, s, F.map((/** @type {any} */ f) => () => f(v))); };
+          return mark(async (/** @type {any} */ v) => { await H.expectWaits(R, L, s, F.map((/** @type {any} */ f) => () => f(v))); });
+        }
         case 'if': {
           const Y = closures(s.yes, X), N = closures(s.no, X);
           return then(E, (v, x) => { const b = x ? Y : N; return b(v); });
@@ -1872,14 +2081,15 @@
   }
 
   /**
-   * @param {string} src
+   * @param {string | SplProgram} from a script, or one already read (a test: its file's lines, then its own)
    * @param {SplHost} host
    * @param {SplSession} [sess] (THE CONSOLE, spec 54: what lives from one line to the next, its names, functions,
    * libraries and random source; at the top a LET may name a name again)
    * @returns {Promise<SplResult>}
    */
-  async function run(src, host, sess) {
-    let pr = PARSED.get(src); if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
+  async function run(from, host, sess) {
+    const src = typeof from === 'string' ? from : from.src;
+    let pr = typeof from === 'string' ? PARSED.get(src) : from; if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     const file = host.file || '<script>';
     if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0, stack: '  at <top> (' + file + ':' + (pr.line || 0) + ')', frames: [{ fn: '<top>', file, line: pr.line || 0 }] };
@@ -1934,6 +2144,9 @@
       loading.delete(lib);
       return info;
     };
+    // (the host's own functions, a test's sound() among them: anything the script or a library makes has the name first)
+    for (const [f, d] of Object.entries(host.natives || {}))
+      defs[f] = { k: 'def', f, ps: d.params.map((/** @type {any} */ p) => p.name), params: d.params, body: [], cs: null, cmd: !!d.waits, native: d.run };
     try {
       for (const imp of pr.imports || []) {
         const info = await loadLib(imp.path, imp.line || 0);
@@ -1987,7 +2200,9 @@
       const minArity = d.params ? d.params.filter((/** @type {any} */ p) => !p.default).length : ps.length;
       R.N[f] = ps.length;
       R.MIN[f] = minArity;
+      if (d.native) { R.F[f] = d.native; continue; }
       R.F[f] = (/** @type {any[]} */ ...a) => {
+        host.touch?.(d.lib ? d.lib + '::' + d.origName : f); // (the first call of a run is told: what a test touches)
         const sig = (d.lib || '') + '|' + (origins ? 1 : 0) + '|' + (waits[f] ? 1 : 0) + (d.cs || []).map((/** @type {string} */ g) => { const k = d.env && hasOwn.call(d.env, g) ? d.env[g] : g; return waits[k] ? 1 : 0; }).join('');
         const memo = !d.lib && Object.keys(rootNs).length ? null : (d.body.$js || (d.body.$js = new Map()));
         let fn = memo ? memo.get(sig) : null;
@@ -2022,7 +2237,7 @@
     const top = sess ? sess.vars : new Map();
     for (const [alias, nsObj] of Object.entries(rootNs)) top.set(alias, nsObj);
     try {
-      const main = closures(prog, { R, wf, again: !!sess, sig: reach.map(f => (waits[f] ? 'w' : 's') + f).join(','), rootNs });
+      const main = closures(prog, { R, wf, again: !!sess && !sess.strict, sig: reach.map(f => (waits[f] ? 'w' : 's') + f).join(','), rootNs });
       if (main.w) await main(top); else main(top);
     } catch (e) {
       const x = /** @type {any} */ (e); if (sess) sess.rng = RNG.s;
@@ -2031,15 +2246,20 @@
       const line = x.line || R.l;
       const error = x.explicit ? x.message : explain(src, line, x.message, Object.keys(defs), sess ? [...sess.vars.keys()] : []);
       const frames = x.splFrames || [{ fn: '<top>', file, line }];
-      return { ok: false, error, line, out, cmds: R.c, steps: R.s, stack: fmtStack(frames), frames };
+      return { ok: false, error, line, out, cmds: R.c, steps: R.s, stack: fmtStack(frames), frames, expect: x.expect };
     }
     if (sess) sess.rng = RNG.s;
-    return { ok: true, out, cmds: R.c, steps: R.s };
+    return { ok: true, out, cmds: R.c, steps: R.s, call: (/** @type {any} */ f, /** @type {any[]} */ a) => H.dc(R, R.l, f, a, null) };
   }
 
-  /** a console's session: run(line) keeps what each line made @param {SplHost} host */
+  /** a console's session: run(line) keeps what each line made; a test typed in it is run at once, on what it knows
+   * @param {SplHost} host */
   const session = host => { /** @type {SplSession} */ const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
-    return { run: (/** @type {string} */ src) => run(src, host, sess), names: () => [...sess.vars.keys()], funcs: () => Object.keys(sess.defs) }; };
+    const line = async (/** @type {string} */ src) => {
+      const r = await run(src, host, sess);
+      return r.ok && window.S88SplTest && parse(src).tests?.length ? window.S88SplTest.typed(src, host, sess, r) : r;
+    };
+    return { run: line, sess: () => sess, names: () => [...sess.vars.keys()], funcs: () => Object.keys(sess.defs) }; };
 
   // ---------------------------------------------------------------- the editor's colours
   // A kind for each character of a script, for the editor to colour (never an error: a broken line is coloured as far
@@ -2061,7 +2281,8 @@
       if (num) { k.fill(PAINT.num, i, i + num[0].length); i += num[0].length; start = false; continue; }
       const id = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/.exec(rest);
       if (id) { const w = id[0], n = w.length;
-        const kind = KEYWORDS.has(w) ? PAINT.kw : start && BLOCKS[w] ? PAINT.block : start && w.includes('.') ? PAINT.cmd : FUNCS.has(w) && src[i + n] === '(' ? PAINT.fn : 0;
+        const tests = start && (w === 'expect' ? !/^\s*=/.test(src.slice(i + n, i + n + 8)) : w === 'test' && /^\s*"/.test(src.slice(i + n, i + n + 8)));
+        const kind = KEYWORDS.has(w) || tests ? PAINT.kw : start && BLOCKS[w] ? PAINT.block : start && w.includes('.') ? PAINT.cmd : FUNCS.has(w) && src[i + n] === '(' ? PAINT.fn : 0;
         if (kind) k.fill(kind, i, i + n); i += n; start = false; continue; }
       ++i; start = false;
     }
@@ -2082,6 +2303,14 @@
       if (!t.length || t[0].t !== 'id') continue;
       const w = t[0].v, name = t[1]?.t === 'id' ? t[1].v : '';
       if (w === 'end' && t.length === 1) { s = stack.pop()?.outer || s; continue; }
+      if (!s.block && w === 'test' && t[1]?.t === 'str') {
+        stack.push({ kind: w, outer: s });
+        s = { ...s, names: s.names.slice(), bindings: new Map(s.bindings) };
+        // (what each case gives it: for x in xs, for [a, b] in rows)
+        const given = t.slice(2, Math.max(2, t.findIndex(x => x.v === 'in')));
+        s.names.push(...given.filter(x => x.t === 'id' && x.v !== 'for').map(x => x.v));
+        continue;
+      }
       if (!s.block && BLOCKS[w] && (name || t[1]?.t === 'str')) {
         stack.push({ kind: w, outer: s });
         s = root(); s.block = w;
@@ -2146,7 +2375,7 @@
   function nextIndent(line) {
     const pad = /^\s*/.exec(line)?.[0] || '';
     const word = /^\s*(?:export\s+)?([a-z]+)\b/.exec(line)?.[1] || '';
-    return pad + (BLOCKS[word] || /^(repeat|if|else|elif|for|while|def|dsp|oversample)$/.test(word) ? '  ' : '');
+    return pad + (BLOCKS[word] || /^(repeat|if|else|elif|for|while|def|dsp|oversample|test)$/.test(word) ? '  ' : '');
   }
 
   // Suggest only an unambiguous single insertion, deletion, substitution or
@@ -2351,6 +2580,6 @@
     const hint = nearby(key, allowed);
     return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key + (allowed.length ? '. Use ' + allowed.join(', ') : '');
   };
-  window.S88Spl = { commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
   if (window.S88SongSpl) window.S88SongSpl.reserved = [...(window.S88Spl.KEYWORDS || []), ...(window.S88Spl.FUNCS || [])]; // (a script it writes names nothing after them)
 })();

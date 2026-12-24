@@ -61,7 +61,7 @@ export function loadProjectContext(rootDir) {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, ent.name);
       if (ent.isDirectory()) walkLibs(full, prefix ? `${prefix}/${ent.name}` : ent.name);
-      else if (ent.name.endsWith('.spl')) {
+      else if (/(?<!\.test)\.spl$/.test(ent.name)) {
         const name = (prefix ? `${prefix}/` : '') + ent.name.slice(0, -4);
         const src = fs.readFileSync(full, 'utf8');
         const exports = new Set();

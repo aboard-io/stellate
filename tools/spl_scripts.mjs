@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const SPL = fileURLToPath(new URL('../ui/spl/', import.meta.url)), OUT = join(SPL, 'scripts.json');
 const KINDS = ['effects', 'mangles', 'clip-mangles', 'lessons', 'examples', 'panels', 'studios', 'racks', 'pictures', 'courses', 'instruments', 'voices'];
 const files = dir => readdirSync(join(SPL, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)
-  .flatMap(f => f.isDirectory() ? files(dir + '/' + f.name) : f.name.endsWith('.spl') ? [dir + '/' + f.name] : []);
+  .flatMap(f => f.isDirectory() ? files(dir + '/' + f.name) : /(?<!\.test)\.spl$/.test(f.name) ? [dir + '/' + f.name] : []);
 const plain = s => s.replace(/^\d+-/, '').replace(/^patch-/, '').replace(/[-_]/g, ' ').toUpperCase();
 const entry = path => {
   const src = readFileSync(join(SPL, path), 'utf8'), id = basename(path, '.spl'), tag = t => (new RegExp('^#\\s*@' + t + '\\s+(.+)$', 'm').exec(src) || [])[1];

@@ -92,7 +92,7 @@ function listLibraries(dir = LIB_ROOT, prefix = '') {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) out.push(...listLibraries(full, prefix ? `${prefix}/${ent.name}` : ent.name));
-    else if (ent.name.endsWith('.spl')) out.push((prefix ? `${prefix}/` : '') + ent.name.slice(0, -4));
+    else if (/(?<!\.test)\.spl$/.test(ent.name)) out.push((prefix ? `${prefix}/` : '') + ent.name.slice(0, -4));
   }
   return out.sort();
 }

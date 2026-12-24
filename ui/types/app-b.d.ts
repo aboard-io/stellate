@@ -493,6 +493,10 @@ interface S88AppApi {
   splPicks: { path: string; title: string; cue: string }[];
   splOpenItems(browse: (kind?: string) => void, kind?: string): MenuItem[];
   splHost: SplHost;
+  /** SPL's tests (ui/os/app/spl-test.js): where they run (the song set by until its end()), run by name, and a script's own */
+  splTestEnv(): SplTestEnv;
+  splTest(name: string, say?: (line: string) => void): Promise<SplTestResult[]>;
+  splTestText(src: string, file?: string): Promise<SplTestResult[]>;
   consoleLine(text: string): Promise<{ ok: boolean, error?: string }>;
   // CONSOLES (ui/os/app/consoles.js, docs/CONSOLES.md)
   consoles(): any[];

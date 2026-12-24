@@ -1,0 +1,288 @@
+// STELLATE 88 core: SPL's tests on the machine (docs/SPL-TESTS.md). The language and its judge are ui/os/core/spl-test.js;
+// this gives a test a song, an engine and the machine's own scripts and presets to look at, and puts the song you had
+// back when they are done. spl.test runs them by name; the console, the Studio's prompt and tools/spl-test.mjs all come
+// through here, so a test is the same test wherever it is run.
+(function () {
+  'use strict';
+  const T = window.S88SplTest, P = window.S88Spl;
+  const A = window.S88App, C = window.S88C, Doc = window.S88Doc, M = window.S88, L = window.S88L;
+  const U = window.S88State.U;
+  const RATE = 48000, BLOCK = 128;
+  const { native, stop } = T;
+
+  // ---------------------------------------------------------------- the song a case starts from
+  /** the song is an empty one no command has touched; ready: this case has been given its own */
+  let blank = false, ready = false;
+  const empty = () => {
+    if (ready) return;
+    ready = true;
+    if (blank) return;
+    C.exec('song.init', {}, { confirmed: true });
+    Doc.clearHistory();
+    U.track = 0;
+    U.arrange.at = 0;
+    U.pad = 0;
+    U.op = 0;
+    if (U.motion) Object.assign(U.motion, { scene: 0, sel: 0, at: 0 });
+    blank = true;
+  };
+  const base = A.splHost;
+  // (a test that never asks for the song never pays for one: most tests of a library)
+  /** @type {SplHost} */
+  const host = {
+    ...base,
+    song: () => { empty(); return M.song; },
+    here: () => { empty(); return base.here ? base.here() : {}; },
+    check: (id, args) => { empty(); return base.check(id, args); },
+    whyNot: (id, args) => base.whyNot(id, args),
+    exec: (id, args) => {
+      empty();
+      blank = false;
+      // (what a command names is looked at by the test that runs it)
+      if (id === 'preset.load') env.touch?.('preset:' + args.for + '/' + args.name);
+      if (id === 'band.newSong') env.touch?.('genre:' + args.genre);
+      return base.exec(id, args);
+    },
+    past: {
+      mark: () => Doc.history.length,
+      back: to => { while (Doc.history.length > to && Doc.undo() != null); },
+      forward: n => { for (let i = 0; i < n; ++i) Doc.redo(); },
+    },
+  };
+
+  // ---------------------------------------------------------------- hearing
+  /** the engine a test listens with: one, kept, since starting one costs more than most tests @type {Promise<any> | null} */
+  let engine = null;
+  const listen = () => {
+    const make = M.offline || window.S88Web?.offline;
+    if (!make) throw new Error('THIS MACHINE HAS NO ENGINE TO LISTEN WITH');
+    return engine || (engine = Promise.resolve(make(RATE)).then(e => {
+      settle(e);
+      return e;
+    }, x => {
+      engine = null;
+      throw x;
+    }));
+  };
+  /** a second let go by, so that nothing of the sound before is left and the tempo has stopped gliding @param {any} e */
+  const settle = e => { for (let i = 0; i * BLOCK < RATE; ++i) e.process(BLOCK); };
+  /** the song with only these notes on the part in front @param {any} song @param {any[]} notes @param {number} t @param {number} steps */
+  const only = (song, notes, t, steps) => {
+    const k = A.patternIndex(t);
+    song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ i) => {
+      for (const p of tr.patterns || []) p.notes = [];
+      if (i === t && tr.patterns[k]) Object.assign(tr.patterns[k], { len: Math.max(16, steps), notes });
+    });
+  };
+  const PITCHES = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
+  /** @param {number} line @param {any} x */
+  const pitch = (line, x) => {
+    if (typeof x === 'number') return x;
+    const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(String(x));
+    if (!m) return stop(line, 'NO PITCH ' + P.show(x));
+    return PITCHES[m[1].toUpperCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (Number(m[3]) + 1);
+  };
+  /** the song played off line, BARS bars and TAIL seconds more, and what came out measured
+   * @param {number} line @param {any} bars @param {any} notes @param {any} tail */
+  async function sound(line, bars, notes, tail) {
+    empty();
+    const n = bars == null ? 1 : bars, more = tail == null ? 1 : tail;
+    if (!(n > 0 && n <= 64)) return stop(line, 'SOUND WANTS 1 TO 64 BARS');
+    if (!(more >= 0 && more <= 30)) return stop(line, 'SOUND WANTS A TAIL OF 0 TO 30 SECONDS');
+    const e = await listen(), { song, media } = await L.songWithMedia(M.songForEngine());
+    for (const m of media) for (const [meta, pcm] of M.mediaPuts(m)) e.call('audioPut', m.id, meta, pcm);
+    if (notes) {
+      const rows = notes.map((/** @type {any} */ x) => Array.isArray(x)
+        ? { s: x[0], n: pitch(line, x[1]), l: x[2] ?? 4, v: x[3] ?? 100, p: 100, c: 0, r: 1, o: 0 } : x);
+      only(song, rows, U.track, n * 16);
+    }
+    e.call('stop');
+    if (e.call('setSong', JSON.stringify(song)) !== true) return stop(line, 'THE ENGINE WOULD NOT TAKE THE SONG');
+    settle(e);
+    const laid = !notes && (song.sections || []).length > 0;
+    e.call('transport', { mode: laid ? 'SONG' : 'PATTERN', rec: false, metro: false });
+    e.call('locate', 0);
+    e.call('play');
+    const played = Math.round(n * 240 / (song.bpm || 120) * RATE), all = played + Math.round(more * RATE);
+    const left = new Float32Array(all), right = new Float32Array(all);
+    for (let at = 0, on = true; at < all; at += BLOCK) {
+      if (on && at >= played) { e.call('stop'); on = false; }
+      const [l, r] = e.process(BLOCK), m = Math.min(BLOCK, all - at);
+      left.set(l.subarray(0, m), at);
+      right.set(r.subarray(0, m), at);
+    }
+    e.call('stop');
+    return T.measure(left, right, RATE);
+  }
+
+  // ---------------------------------------------------------------- the machine's own scripts and presets
+  const SCRIPTS = () => /** @type {Record<string, string[]>} */ (A.splFiles);
+  /** the kinds of script whose index is a file @param {string} kind @returns {Promise<string[] | null>} */
+  const listed = async kind => {
+    if (kind === 'genres') return JSON.parse(String(await L.fetchText('spl/genres/index.json')));
+    if (kind === 'scores') return JSON.parse(String(await L.fetchText('spl/scores/index.json'))).map((/** @type {any} */ x) => x.id);
+    return SCRIPTS()[kind] || null;
+  };
+  /** the text of a script by its place, effects/wah @param {number} line @param {any} name */
+  const text = async (line, name) => {
+    const path = /** @type {Record<string, string>} */ (A.splPaths)[name] || name;
+    const got = await L.fetchText('spl/' + path + '.spl');
+    if (typeof got !== 'string') return stop(line, 'NO SCRIPT ' + name);
+    env.touch?.('script:' + name);
+    return got;
+  };
+  /** the libraries a script uses, and those they use: an effect's reader wants them at once @param {string} src */
+  const libraries = async src => {
+    /** @type {Map<string, string>} */ const got = new Map();
+    const more = async (/** @type {string} */ s) => {
+      for (const [, n] of s.matchAll(/^\s*use\s+"([^"]+)"/gm)) {
+        if (got.has(n)) continue;
+        const t = base.lib ? await base.lib(n) : null;
+        if (t == null) continue;
+        got.set(n, t);
+        await more(t);
+      }
+    };
+    await more(src);
+    return got;
+  };
+  /** a library's functions in an effect are compiled into it, never called: what its body names, and what those name
+   * @param {string} src @param {Record<string, any>} defs */
+  const touchDefs = (src, defs) => {
+    const seen = new Set(), visit = (/** @type {string} */ f, /** @type {Record<string, any>} */ from) => {
+      const d = Object.hasOwn(from, f) || f in from ? from[f] : null;
+      if (!d || seen.has(d)) return;
+      seen.add(d);
+      if (d.lib) env.touch?.(d.lib + '::' + f);
+      JSON.stringify(d.body, (k, v) => { if (v && v.k === 'call') visit(v.f, d.env || from); return v; });
+    };
+    for (const f of new Set(src.match(/[A-Za-z_]\w*/g))) visit(f, defs);
+  };
+  /** the preset names a picker offers here @param {any} kind */
+  const names = kind => { empty(); return A.presetPicker({ for: kind }).items.map((/** @type {any} */ p) => p.name); };
+
+  const natives = {
+    // what the song sounds like: sound(4), or a few notes on the part in front: sound(1, [[0, "C4", 8]])
+    sound: native('bars= notes= tail=', sound, true),
+    // the machine's scripts of a kind ("effects", "racks", "genres"), one's text, and one run on this test's song
+    scripts: native('kind', async (line, kind) => await listed(String(kind)) || stop(line, 'NO KIND OF SCRIPT ' + kind), true),
+    script: native('name', text, true),
+    run_script: native('name', async (line, name) => {
+      const src = await text(line, name);
+      empty();
+      blank = false;
+      const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88, strict: true };
+      const r = await P.run(src, { ...base, file: String(name), touch: f => env.touch?.(f) }, sess);
+      if (!r.ok) return stop(line, String(name).toUpperCase() + ', LINE ' + r.line + ': ' + r.error);
+      return { commands: r.cmds, said: r.out, made: Object.fromEntries(sess.vars) };
+    }, true),
+    presets: native('kind', (_line, kind) => names(kind)),
+    // the effect a script holds, heard on four plucked notes (the test sound of DESIGN), all its knobs where they start
+    effect_sound: native('name knobs=', async (line, name, knobs) => {
+      const src = await text(line, name);
+      const libs = await libraries(src), made = window.S88Effect.from(src, false, { lib: n => libs.get(n) ?? null });
+      if (!made) return stop(line, 'NO EFFECT IN ' + name);
+      touchDefs(src, made.tree.defs);
+      const prog = made.prog, x = window.S88Micro.testSound(RATE);
+      const at = Array.from({ length: 16 }, (_, k) => knobs?.[k] ?? prog.defaults?.[k] ?? 50);
+      const r = window.S88Micro.machine(prog, RATE).run(x, x, at, 120, 0, 0);
+      return T.measure(r.L, r.R, RATE);
+    }, true),
+    // a script laid out as the formatter would, and the open song as the script that makes it again
+    tidied: native('text', (_line, s) => window.S88SplFmt.format(String(s))),
+    song_script: native('', () => { empty(); return window.S88SongSpl.write(M.song); }),
+    // a script read, not run: none where it reads, or what is wrong with it
+    reads: native('text', (_line, s) => { const p = P.parse(String(s), base.inspect); return p.ok ? null : 'LINE ' + p.line + ': ' + p.error; }),
+  };
+
+  // ---------------------------------------------------------------- the environment, and the song put back after
+  /** @type {{ song: any, history: any[], future: any[], track: number, at: number, pad: number, op: number } | null} */
+  let kept = null;
+  /** @type {SplTestEnv} */
+  const env = {
+    host, natives, now: () => (window.performance || Date).now(),
+    begin() { ready = false; },
+    end() {
+      const k = kept;
+      kept = null;
+      blank = ready = false;
+      Doc.end();
+      if (!k) return;
+      Doc.load(k.song, { keepHistory: true });
+      Doc.history.splice(0, Doc.history.length, ...k.history);
+      Doc.future.splice(0, Doc.future.length, ...k.future);
+      Object.assign(U, { track: k.track, pad: k.pad, op: k.op });
+      U.arrange.at = k.at;
+    },
+  };
+  /** the environment, the song you had set by first: env.end() brings it back */
+  A.splTestEnv = () => {
+    if (!kept) {
+      Doc.sync();
+      kept = { song: JSON.parse(JSON.stringify(M.song)), history: Doc.history.slice(), future: Doc.future.slice(), track: U.track, at: U.arrange.at, pad: U.pad, op: U.op };
+      Doc.begin();
+      blank = false;
+    }
+    return env;
+  };
+  T.use(async () => A.splTestEnv());
+
+  // ---------------------------------------------------------------- the machine's own tests, by name
+  /** the test files that hold a name: a file's, or a test's own @type {Promise<Record<string, string[]>> | null} */
+  let index = null;
+  const files = () => index || (index = L.fetchText('spl/tests.json').then(s => JSON.parse(String(s || '{}'))));
+  /**
+   * Run the tests a name finds: a library ("theory"), a test file ("tests/effects"), or words of a test's own name.
+   * Resolves to what each came to. say: told each as it ends.
+   * @param {string} name @param {(line: string) => void} [say] @returns {Promise<SplTestResult[]>}
+   */
+  A.splTest = async (name, say) => {
+    const all = await files(), want = String(name || '').toLowerCase().replace(/\.test$/, '');
+    const file = Object.keys(all).filter(f => {
+      const plain = f.replace(/\.test$/, '');
+      return !want || plain === want || plain.endsWith('/' + want);
+    });
+    const found = file.length ? file : Object.keys(all).filter(f => all[f].some((/** @type {string} */ t) => t.toLowerCase().includes(want)));
+    /** @type {SplTestResult[]} */ const out = [];
+    const here = A.splTestEnv();
+    try {
+      for (const f of found) {
+        const path = 'spl/' + f + '.spl', src = String(await L.fetchText(path)), read = T.read(src);
+        if (read.error) throw new Error(path + ' line ' + read.error.line + ': ' + read.error.error);
+        for (const t of read.tests) {
+          if (!file.length && !t.name.toLowerCase().includes(want)) continue;
+          const r = await T.run(read, t, here, { file: 'ui/' + path });
+          out.push(r);
+          for (const l of T.say(r, 'ui/' + path)) say?.(l);
+        }
+      }
+    } finally { env.end?.(); }
+    return out;
+  };
+  /** the tests in a script's own text @param {string} src @param {string} [file] @returns {Promise<SplTestResult[]>} */
+  A.splTestText = async (src, file) => {
+    const read = T.read(src), here = A.splTestEnv(), out = /** @type {SplTestResult[]} */ ([]);
+    try {
+      if (read.error) throw new Error('LINE ' + read.error.line + ': ' + read.error.error);
+      for (const t of read.tests) out.push(await T.run(read, t, here, { file }));
+    } finally { env.end?.(); }
+    return out;
+  };
+  const Host = window.S88Host;
+  C.defs('global', [
+    { id: 'spl.test', args: { name: 'str?' }, label: 'Run tests', icon: 'check',
+      when: (_c, a) => !!a.name || /^\s*test\s+"/m.test(U.spl.src || ''), whyNot: 'This script has no tests. Write one: test "name", expect, end',
+      tip: (_c, a) => a.name ? 'Run the tests of ' + a.name : 'Run the tests in this script, on an empty song. Yours comes back after',
+      gen: () => null,
+      run: async (_c, a) => {
+        const lines = /** @type {string[]} */ ([]);
+        const done = a.name ? await A.splTest(String(a.name), l => lines.push(l)) : await A.splTestText(U.spl.src);
+        if (!a.name) for (const r of done) lines.push(...T.say(r));
+        const bad = done.filter(r => !r.ok);
+        U.spl.out = lines.slice(-200);
+        Object.assign(U.spl, { err: '', line: 0 }, bad.length && !a.name ? { err: bad[0].name, line: bad[0].failures[0].line } : {});
+        Host.say(!done.length ? 'No test is called ' + a.name : bad.length ? bad.length + ' of ' + done.length + ' tests failed' : done.length === 1 ? 'The test passed' : 'All ' + done.length + ' tests passed');
+        return null;
+      } },
+  ]);
+})();

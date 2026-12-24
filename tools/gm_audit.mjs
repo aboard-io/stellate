@@ -18,7 +18,7 @@ function makeSplEnv() {
   const libDir = path.join(ROOT, 'ui/spl/libraries');
   const libs = {};
   for (const f of fs.readdirSync(libDir)) {
-    if (f.endsWith('.spl')) libs[f.replace(/\.spl$/, '')] = fs.readFileSync(path.join(libDir, f), 'utf8');
+    if (/(?<!\.test)\.spl$/.test(f)) libs[f.replace(/\.spl$/, '')] = fs.readFileSync(path.join(libDir, f), 'utf8');
   }
   return { spl: ctx.S88Spl, libs };
 }

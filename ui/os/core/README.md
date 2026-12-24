@@ -94,6 +94,7 @@ headless (`tests/core.test.mjs`).
 | Files | For |
 | --- | --- |
 | `state.js`, `defs.js`, `commands.js`, `transport.js` | What is in front, the tables, the commands, play and stop |
+| `spl-test.js` | S88SplTest: tests written in SPL. What judges an `expect`, makes up values for a test that holds for any, runs a test and says what went wrong |
 | `spl.js`, `spl-fmt.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, formatter, effects, their signal path, mangles |
 | `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |
 | `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |

@@ -95,6 +95,7 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `mix.js`, `desk.js`, `mod.js`, `zones.js`, `mpe.js`, `looper.js`, `perform.js`, `tape.js`, `jam.js` | Mixing and playing |
 | `band.js`, `genres.js`, `design.js`, `design-genre.js` | The composer and the design tools |
 | `rooms.js`, `room-surfaces.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `faces.js`, `course.js` | Studios, rooms and courses |
+| `spl-test.js` | SPL's tests on the machine: an empty song for each, an engine to listen with, the machine's scripts and presets, and `spl.test` |
 | `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL: running it, checking a draft, the catalog |
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
 | `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |

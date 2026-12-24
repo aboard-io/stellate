@@ -69,7 +69,7 @@ const S = ctx.window.S88Spl;
 /** every script: [id (kind/name), path] (the guided tutorials lie beside ui/spl) */
 function scripts() {
   /** @type {[string, string][]} */ const out = [];
-  for (const p of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => f.endsWith('.spl')).sort()) {
+  for (const p of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => /(?<!\.test)\.spl$/.test(f)).sort()) {
     const parts = p.split(path.sep); if ((parts[0] === 'mangles' && parts[1] === 'patched') || parts[0] in DATA) continue;
     out.push([parts[0] + '/' + parts.at(-1).slice(0, -4), path.join(SPL, p)]);
   }
