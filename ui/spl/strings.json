@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5376,
+ "count": 5378,
  "strings": [
   {
    "id": "001698d357",
@@ -15368,6 +15368,14 @@
    ]
   },
   {
+   "id": "6328176147",
+   "text": "DSP Building Blocks",
+   "at": [
+    "libraries/dsp:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "63373397eb",
    "text": "Eight strings tuned a few cents apart, spread from left to right, into a clean overdrive. Any sound sets them ringing.",
    "at": [
@@ -25529,6 +25537,14 @@
    "at": [
     "presets/recipes:147 map:about"
    ]
+  },
+  {
+   "id": "a3e3c7355c",
+   "text": "Composable sample-rate DSP modules usable via use \"dsp\" as dsp and | pipes.",
+   "at": [
+    "libraries/dsp:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a3e40474ad",

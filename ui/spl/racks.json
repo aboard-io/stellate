@@ -3271,6 +3271,7 @@
   "cube-paths": "cube-paths.spl",
   "cube-rhythm": "cube-rhythm.spl",
   "cube": "cube.spl",
+  "dsp": "dsp.spl",
   "effects": "effects.spl",
   "euclid": "euclid.spl",
   "faces": "faces.spl",

@@ -56,6 +56,7 @@ headless (`tests/core.test.mjs`).
   machine's own as patches (`OWN`).
 - **`S88Spl`**: SPL, the Stellate Programming Language (spec 53): `parse(src)` and `run(src, host)`, a script of the
   core's commands by id with LET, REPEAT, IF, SAY and reads of the song; the host gives the commands and the song.
+- **`S88SplFmt`**: the canonical SPL v1/v2 formatter (`format(src, opts)`), comment-preserving, string-safe, and idempotent.
 - **`S88Mangle`**: a mangle written in SPL (spec 55): `read`, a `mangle NAME ... end` block of formulas into MANGLER
   DESIGN's graph (the FORMULA node's parser, the note's words); `text`, a design's graph back as its block.
 - **`S88SplBands`** allocates vector registers for SPL filter banks, level followers, rotations and stereo mixes.
@@ -90,7 +91,7 @@ headless (`tests/core.test.mjs`).
 | Files | For |
 | --- | --- |
 | `state.js`, `defs.js`, `commands.js`, `transport.js` | What is in front, the tables, the commands, play and stop |
-| `spl.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, effects, their signal path, mangles |
+| `spl.js`, `spl-fmt.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, formatter, effects, their signal path, mangles |
 | `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |
 | `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |
 | `png.js`, `instrument.js`, `fm.js`, `lib.js` | Files in and out |
