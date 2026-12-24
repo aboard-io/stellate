@@ -1,0 +1,24 @@
+# The words that work something out. That the rest keep what they are given is ui/spl/tests/words.test.spl.
+use "room"
+
+test "a passage starts a bar early, and never before the song" for measure in any_int(1, 60), steps in any_of([12, 16])
+  let made = passage(measure, steps, 4000)
+  expect made.bar >= 0
+  expect made.bar <= measure - 1
+  expect made.ms is 4000
+end
+
+test "a step of chords shows I where any will do"
+  let step = chordstep("Goal", "Ask", ["", "IV", "V"], "I", "Recap")
+  expect step.show is [progression(["I", "IV", "V"])]
+  expect step.check is {chords: ["", "IV", "V"], ends: "I"}
+end
+
+test "a listening step, and a mixing step"
+  expect earstep("Goal", "Ask", ["A", "B"], 3, "Recap") has {check: {heard: 3}, choices: ["A", "B"], show: [{do: "choices"}]}
+  expect mixstep("Goal", 1, "level", 80, "Ask", between(1, 70, 90), "Recap") has {track: 1, show: [slowly(80), listen(2500)]}
+end
+
+test "a control for a part"
+  expect onpart(2, bigknob("LADDER", "CUTOFF", "Cutoff")) is {module: "LADDER", knob: "CUTOFF", label: "Cutoff", track: 2}
+end

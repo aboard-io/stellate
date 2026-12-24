@@ -1,0 +1,42 @@
+# What holds for every studio, and for the lessons written from each genre of the catalogue.
+
+# a step of a lesson says what to reach, what to do, how it is known to be done, and what to keep
+def whole(lesson)
+  for step in lesson
+    expect len(step.goal) > 0
+    expect len(step.ask ?? step.say ?? step.goal) > 0
+  end
+end
+
+# (the other studios are songs, made and played by tests/songs.test.spl)
+def rooms()
+  let out = []
+  for name in scripts("studios")
+    if has(script("studios/" + name), "let room =")
+      push(out, name)
+    end
+  end
+  return out
+end
+
+test "the studio {name} declares a room" for name in rooms()
+  let made = room(name)
+  expect len(made.title) > 0
+  expect len(made.surface) > 0
+  whole(made.lesson ?? [])
+end
+
+def form()
+  return [{name: "INTRO", lead: false, parts: [0, 1, 2]}, {name: "VERSE", lead: true, parts: [0, 1, 2, 3]},
+    {name: "BREAK", lead: false, parts: [1, 2]}]
+end
+
+test "the lessons of {id}: one to write by, one to listen by" for id in scripts("genres")
+  let name = upper(run_script("genres/" + id).made.genre.name)
+  for studio in ["genres", "genre-ears"]
+    let made = room(studio, name, form())
+    expect made has {genre: name, surface: "band"}
+    expect len(made.lesson) > 4
+    whole(made.lesson)
+  end
+end

@@ -1,0 +1,16 @@
+use "river-form"
+
+test "every part a section names is a player's or the band's"
+  let roles = ["DRUMS", "BASS", "KEYS", "LEAD"] + map(players(), p => p.name)
+  for part in sections("river")
+    expect part.bars > 0
+    for who in keys(part.parts ?? {})
+      expect roles has who
+    end
+  end
+end
+
+test "the second chorus lands where the first did not"
+  let landings = filter(sections("river"), s => s.roots != none) | map(_, s => s.roots)
+  expect landings is [[0], [1]]
+end

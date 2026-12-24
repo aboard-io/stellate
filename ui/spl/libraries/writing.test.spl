@@ -1,0 +1,11 @@
+use "writing"
+
+test "a word's length and its notes"
+  expect wordlen("c4*3", 4) is 12
+  expect wordlen("c4/2", 4) is 2
+  expect wordnotes("c3,e4/2") is ["c3", "e4"]
+end
+
+test "chord symbols, a major triad for one it lacks" for row in [["m7", [4, [0, 3, 7, 10]]], ["sus4", [9, [0, 5, 7]]], ["?", [0, [0, 4, 7]]]]
+  expect quality(row[0]) is row[1]
+end

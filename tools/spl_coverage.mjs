@@ -17,8 +17,9 @@ const PRESETS = /** @type {Record<string, string>} */ ({ patches: 'patch', kits:
 export function definitions() {
   /** @type {Record<string, string[]>} */ const all = { functions: [] };
   const P = language().S88Spl, libs = join(SPL, 'libraries');
+  // (a library goes by its file's name, whichever folder it is filed in)
   for (const f of readdirSync(libs, { recursive: true }).map(String).filter(isScript).sort()) {
-    const lib = f.slice(0, -4).split(sep).join('/'), r = P.parse(readFileSync(join(libs, f), 'utf8'));
+    const lib = f.slice(0, -4).split(sep).at(-1), r = P.parse(readFileSync(join(libs, f), 'utf8'));
     if (!r.ok) throw new Error(`${f}:${r.line}: ${r.error}`);
     for (const [name, d] of [...Object.entries(r.defs || {}), ...Object.entries(r.dsps || {})])
       if (r.hasExport ? /** @type {any} */ (d).exported : !name.startsWith('_')) all.functions.push(lib + '::' + name);
@@ -46,7 +47,8 @@ export function report(touched) {
   /** @type {Record<string, { all: number, touched: number, named?: number, missing: string[] }>} */ const data = {};
   for (const [kind, list] of Object.entries(all)) {
     const key = (/** @type {string} */ n) => kind === 'functions' ? n : (kind === 'presets' ? 'preset:' : 'script:') + n;
-    const missing = list.filter(n => !touched.has(key(n)));
+    // (a drum's sound is one of the patches, and goes on a pad)
+    const missing = list.filter(n => !touched.has(key(n)) && !touched.has(key(n).replace('preset:patch/', 'preset:pad/')));
     data[kind] = { all: list.length, touched: list.length - missing.length, missing };
     if (kind === 'functions') data[kind].named = list.filter(n => touched.has(n) && said.has(n.split('::')[1])).length;
   }

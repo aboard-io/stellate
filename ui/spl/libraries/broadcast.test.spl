@@ -1,0 +1,40 @@
+use "broadcast"
+
+# (a scene to draw in: a picture script opens with the same)
+def scene()
+  motion.new
+end
+
+def shapes_()
+  return song.video.motion[0].shapes
+end
+
+test "words, plain and in the headline face"
+  scene()
+  headline("NEWS", 160, 100, 20, 1)
+  let last = shapes_()[len(shapes_()) - 1]
+  expect last has {kind: "TEXT", text: "NEWS", face: 2}
+  fittedheadline("A LONG HEADLINE", 160, 100, 20, 90, 1)
+  expect shapes_()[len(shapes_()) - 1].face is 2
+end
+
+test "the station mark is three bands"
+  scene()
+  ribbons(160, 100, 100, 8)
+  expect len(filter(shapes_(), s => s.kind == "POLY")) is 3
+end
+
+test "a strap is a slanted ribbon of the size it is given"
+  scene()
+  strap(160, 100, 80, 20, 3)
+  let corners = shapes_()[len(shapes_()) - 1].pts
+  expect len(corners) is 4
+end
+
+test "a shape that comes in, waits and leaves"
+  scene()
+  strap(160, 100, 80, 20, 3)
+  let still = shapes_()
+  settle(160, 100, 200, 4, 10)
+  expect shapes_() is not still
+end

@@ -1,0 +1,60 @@
+# An instrument in a few lines. That the factory's instruments are heard is ui/spl/tests/instruments.test.spl.
+use "parts"
+
+test "the word {word} makes a part, its settings checked" for word in keys(part_words())
+  let plain = call_with(word, [{}])
+  let takes = keys(part_words()[word].takes)
+  expect plain.word is word
+  expect len(keys(plain.set)) is len(takes)
+  expect call_with(word, [{nonsense: 1}]) fails word
+  if len(takes) > 0
+    let one = {}
+    one[takes[0]] = 0.123
+    expect filter(keys(plain.set), k => call_with(word, [one]).set[k] == 0.123) is not []
+    one[takes[0]] = "loud"
+    expect call_with(word, [one]) fails "is a number"
+  end
+end
+
+test "a player, something that rings, and a way out"
+  let i = build("PLUCKED", [pluck({}), string({}), body({})])
+  expect map(i.parts, p => p.id) is ["pluck", "string", "body"]
+  expect i.play.dampers is ["string"]
+  ring_on(i)
+  expect i.play.dampers is []
+end
+
+test "two strings under one hammer, sharing a board"
+  let i = build("TWO", [hammer({}), [string({detune: -1}), string({detune: 1})], board({})])
+  expect map(i.parts, p => p.id) is ["hammer", "string", "string2", "board"]
+end
+
+test "what cannot be joined says why" for row in [
+    [[string({}), body({})], "cannot start a sound"],
+    [[pluck({}), body({})], "nothing rings"],
+    [[pluck({}), string({}), pluck({})], "comes too late"],
+    [[pluck({}), string({}), room({}), body({})], "Put it last"],
+    [[pluck({}), rubber({})], "wedged on a string"]]
+  expect build("BAD", row[0]) fails row[1]
+end
+
+test "something wedged on a string"
+  let i = build("PREPARED", [hammer({}), string({}), body({})])
+  expect fix(i, bolt({}), "string", 0.35) is "bolt"
+  expect fix(i, bolt({}), "string", 0.5) fails "already holds something"
+  expect fix(i, bolt({}), "drum", 0.5) fails "There is no drum"
+end
+
+test "a knob starts where its part does"
+  let i = build("PLUCKED", [pluck({speed: 1}), string({}), body({})])
+  knob(i, "SPEED", "How fast", "pluck.speed", 0.5, 2)
+  expect i.controls[0] has {name: "SPEED", value: 0.5}
+  expect knob(i, "X", "", "pluck.colour", 0, 1) fails "has no setting called colour"
+  expect knob(i, "X", "", "pluck.speed", 2, 3) fails "starts at 1"
+end
+
+test "the part it needs, solid or air"
+  expect players_of("air") has "reed"
+  expect players_of("solid") has "bow"
+  expect if_air("solid", 1, 2) is 2
+end

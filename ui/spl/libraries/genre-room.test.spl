@@ -1,0 +1,44 @@
+# A lesson's words, read from a genre's rules. That every genre gets a whole lesson is ui/spl/tests/studios.test.spl.
+use "genre-room"
+
+def house()
+  return genre_record("HOUSE")
+end
+
+test "the pulse, counted"
+  expect bar_steps(house()) is 16
+  expect counts(house(), [0, 2, 5]) is "1, 1 and, 2 e"
+  expect hits("x...x...x...x...x", 16) is [0, 4, 8, 12]
+  expect on_beats(house(), [0, 4, 8, 12])
+  expect on_beats(house(), [0, 4, 8]) is false
+end
+
+test "words in a list" for row in [[[], ""], [["a"], "a"], [["a", "b"], "a and b"], [["a", "b", "c"], "a, b and c"]]
+  expect and_list(row[0]) is row[1]
+end
+
+test "what house does with its drums"
+  expect kick_words(house()) has "four on the floor"
+  expect tempo_words(house()) is "quick"
+  expect meter_words(house()) is "four beats a bar"
+end
+
+test "a meter in words" for row in [["34", "three beats a bar"], ["78", "seven eighths grouped 2 + 2 + 3"], ["128", "four beats a bar, each split in three"]]
+  expect meter_words({meter: row[0]}) is row[1]
+end
+
+test "the sections that carry the song come first"
+  let form = map(["INTRO", "VERSE", "CHORUS", "ODD"], n => {name: n, lead: false})
+  expect map(by_weight(form), s => s.name) is ["CHORUS", "VERSE", "ODD", "INTRO"] | sort_by_weight()
+  expect weight({name: "ODD", lead: true}) < weight({name: "ODD", lead: false})
+end
+
+def sort_by_weight(names)
+  return map(by_weight(map(names, n => {name: n, lead: false})), s => s.name)
+end
+
+test "what each part is asked to write" for p in range(4)
+  expect ask_for(house(), "VERSE", p) has "On the grid"
+  expect len(recap_for(house(), "VERSE", p, true)) > 0
+  expect recap_for(house(), "VERSE", p, false) has part_name(p)
+end

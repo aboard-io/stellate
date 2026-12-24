@@ -1,0 +1,7 @@
+use "instrument"
+
+test "a map as JSON"
+  expect json({a: [1, none, true], b: "say \"hi\""}) is "{\"a\": [1, null, true], \"b\": \"say \\\"hi\\\"\"}"
+  expect json([]) is "[]"
+  expect json({}) is "{}"
+end

@@ -1,0 +1,35 @@
+use "neon"
+
+# (a scene to draw in: a picture script opens with the same)
+def scene()
+  motion.new
+end
+
+def shape_()
+  let shapes = song.video.motion[0].shapes
+  return shapes[len(shapes) - 1]
+end
+
+test "shapes at their places"
+  scene()
+  box(160, 100, 40, 20, 3)
+  expect shape_() has {kind: "BOX"}
+  disc(10, 10, 5, 5, 2)
+  expect shape_() has {kind: "OVAL"}
+  caption("HELLO", 160, 100, 12, 1)
+  expect shape_() has {kind: "TEXT", text: "HELLO"}
+  paper(100, 100, [[-10, 10], [0, -10], [10, 10]], 4)
+  expect len(shape_().pts) is 3
+end
+
+test "an outline, moved and turned"
+  scene()
+  box(160, 100, 40, 20, 3)
+  outline()
+  expect shape_().fill is 0
+  let still = shape_()
+  pose(0, 10, 20, 50, 0)
+  glide(16, 100, 20)
+  turn(32, 90)
+  expect shape_() is not still
+end

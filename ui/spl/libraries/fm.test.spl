@@ -1,0 +1,38 @@
+# (fm_patch is written with the words of the presets library)
+use "presets"
+use "fm"
+
+test "a name is ten characters, short ones filled with spaces"
+  expect name10("Bass 1") is [66, 65, 83, 83, 32, 49, 32, 32, 32, 32]
+  expect len(name10("A name longer than ten")) is 10
+  expect char_code("-") is 45
+  expect char_code("?") is 32
+end
+
+test "six operators are written last first, twenty-one numbers each"
+  expect len(op6({})) is 21
+  let voice = fm6({name: "TEST", alg: 5, ops: [{level: 11}, {level: 22}, {}, {}, {}, {level: 66}]})
+  expect len(voice) is 155
+  expect voice[16] is 66
+  expect voice[5 * 21 + 16] is 11
+  expect voice[134] is 4
+end
+
+test "an operator at a ratio, at half, or at a pitch of its own"
+  expect slice(op6({ratio: 3}), 17, 19) is [0, 3]
+  expect slice(op6({ratio: 0.5}), 17, 19) is [0, 0]
+  expect slice(op6({hz: 2}), 17, 19) is [1, 2]
+end
+
+test "four operators, their ratios from the table"
+  expect op4({ratio: 1}).v[11] is 4
+  expect op4({ratio: 1.3}) fails "no ratio 1.3"
+  expect sort(ratios4()) is ratios4()
+end
+
+test "an FM patch is the voice in operator A, alone, with the filter open"
+  let made = fm_patch({name: "TEST"}, "FM6", fm6({}))
+  expect made.name is "TEST"
+  expect made.patch has {algo: 11, filter: 0}
+  expect made.patch.ops[0] has {type: "FM6", fm: fm6({})}
+end

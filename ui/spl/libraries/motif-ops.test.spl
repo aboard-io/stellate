@@ -1,0 +1,80 @@
+# The changes by name, as a lane holds them ({op: "shift", v: 2}).
+use "motif-ops"
+
+def bar()
+  return motif_ctx(0, "MAJOR", none, none, false, 16)
+end
+
+def drums()
+  return motif_ctx(0, "MAJOR", none, none, true, 16)
+end
+
+def tune()
+  return [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}, {s: 12, n: 65, l: 4, v: 100}]
+end
+
+def names()
+  return ["stretch", "stretchEnd", "shift", "swing", "warp", "dot", "quant", "legato", "stacc", "slice", "gate", "vel", "velRamp",
+    "prob", "ratchet", "accent", "glide", "human", "harm", "echo", "strum", "fold", "stutter", "tie", "dense", "trans", "chroma",
+    "oct", "invert", "widen", "snap", "penta", "pedal", "rev", "revp", "rotp", "sortup", "sortdn", "shuffle", "keepevery",
+    "dropevery", "palin", "dedupe", "frag", "seqs", "liquid", "simplify", "passing", "neighbor", "trill", "arp", "canon", "loop"]
+end
+
+test "{name} at its own setting keeps to the bar and has a label" for name in names()
+  let out = motif_run_ops(tune(), [{op: name}], bar())
+  for note in out
+    expect note.s between 0 and 15
+    expect note.n between 24 and 108
+    expect note.v between 1 and 127
+  end
+  expect len(motif_op_label({op: name})) > 0
+end
+
+test "on drums, what moves a pitch does nothing" for name in filter(names(), motif_op_is_pitch)
+  let hits = [{s: 0, n: 0, l: 1, v: 100}, {s: 4, n: 1, l: 1, v: 100}]
+  expect motif_run_ops(hits, [{op: name}], drums()) is hits
+end
+
+test "a change that is off, and one it does not know, do nothing"
+  expect motif_run_ops(tune(), [{op: "rev", off: 1}], bar()) is tune()
+  expect motif_run_ops(tune(), [{op: "nonsense"}], bar()) is tune()
+  expect motif_run_ops(tune(), [], bar()) is tune()
+  let line = motif_from_stellate(tune(), bar())
+  expect motif_apply_op(line, none, bar()) is line
+end
+
+test "one after another, in order"
+  let out = motif_run_ops(tune(), [{op: "trans", v: 1}, {op: "rev"}], bar())
+  expect out plays [[0, "G4", 4], [4, "A4", 4], [8, "F4", 4], [12, "D4", 4]]
+end
+
+test "labels with their amounts" for row in [
+    [{op: "stretch", v: 0.5}, "squeeze ×½"], [{op: "shift", v: -2}, "shift ←2"], [{op: "oct", v: -1}, "8vb"],
+    [{op: "harm", v: -2}, "harm −3rd"], [{op: "canon", delay: 3, v: 2}, "echo +3 3rd up"], [{op: "dense", v: 1}, "busier +1"],
+    [{op: "invert"}, "invert (first note)"], [{op: "quant", v: 8}, "quant halves"]]
+  expect motif_op_label(row[0]) is row[1]
+end
+
+test "many labels at once"
+  expect motif_op_labels([{op: "rev"}, {op: "tie"}]) is ["reversed", "tie repeats"]
+  expect motif_def_args("echo") is {v: 2, delay: 3}
+  expect motif_def_args("rev") is {}
+end
+
+test "sparser has fewer, busier has more"
+  let line = motif_from_stellate([{s: 0, n: 60, l: 2, v: 100}, {s: 2, n: 64, l: 2, v: 100}, {s: 4, n: 60, l: 4, v: 100}, {s: 10, n: 62, l: 1, v: 100}], bar())
+  let counts = map([-2, -1, 0, 1, 2], v => len(op_dense(line, v, bar())))
+  expect counts is sort(counts)
+  expect counts[0] < counts[2]
+  expect counts[4] > counts[2]
+end
+
+test "a surprise is made of changes there are" for drum_part in [true, false]
+  for recipe in lane_surprise_recipes(drum_part)
+    for change in recipe
+      expect names() has change.op
+      expect drum_part and motif_op_is_pitch(change.op) is false
+    end
+    expect len(motif_run_ops(tune(), recipe, bar())) > 0
+  end
+end

@@ -1,0 +1,173 @@
+# What each change of time does to a bar of four quarter notes, C D E F, or keeps as it was.
+use "motif-time"
+
+def bar()
+  return motif_ctx(0, "MAJOR", none, none, false, 16)
+end
+
+def line()
+  return [{t: 0, d: 4, st: 28, acc: 0, vel: 0.8}, {t: 4, d: 4, st: 29, acc: 0, vel: 0.8},
+    {t: 8, d: 4, st: 30, acc: 0, vel: 0.8}, {t: 12, d: 4, st: 31, acc: 0, vel: 0.8}]
+end
+
+# a line as [time, length, step]
+def told(ns)
+  return map(ns, n => [n.t, n.d, n.st - 28])
+end
+
+def any_line()
+  return any_list(any_map({t: any_int(0, 15), d: any_int(1, 8), st: any_int(20, 40), vel: any_number(0.1, 1)}))
+end
+
+test "stretched, and squeezed to fill the bar"
+  expect told(op_stretch(line(), 2, bar())) is [[0, 8, 0], [8, 8, 1]]
+  expect told(op_stretch(line(), 0.5, bar())) is [[0, 2, 0], [2, 2, 1], [4, 2, 2], [6, 2, 3], [8, 2, 0], [10, 2, 1], [12, 2, 2], [14, 2, 3]]
+  expect told(op_stretch_end(line(), 2, bar())) is [[0, 8, 2], [8, 8, 3]]
+end
+
+test "turned round the bar and back"
+  expect told(op_shift(line(), 4, bar())) is [[0, 4, 3], [4, 4, 0], [8, 4, 1], [12, 4, 2]]
+  expect told(op_shift(op_shift(line(), 4, bar()), -4, bar())) is told(line())
+end
+
+test "swing holds back every other sixteenth, and only those"
+  let swung = op_swing([{t: 0, d: 1, st: 28}, {t: 1, d: 1, st: 28}], 0.5, bar())
+  expect swung[0].o is none
+  expect swung[1].o is 30
+end
+
+test "a warp of one changes nothing, and more drags the middle"
+  expect told(op_warp(line(), 1, bar())) near told(line())
+  expect op_warp(line(), 2, bar())[1].t < 4
+end
+
+test "pairs dotted"
+  expect told(op_dot(line(), bar())) is [[0, 6, 0], [6, 2, 1], [8, 6, 2], [14, 2, 3]]
+end
+
+test "set to a grid, a note that lands on itself once"
+  let loose = [{t: 0.4, d: 1.2, st: 28}, {t: 1.6, d: 1, st: 28}, {t: 2.4, d: 1, st: 28}]
+  expect told(op_quant(loose, 2, bar())) is [[0, 2, 0], [2, 2, 0]]
+end
+
+test "every note held to the next"
+  expect told(op_legato([{t: 0, d: 1, st: 28}, {t: 6, d: 1, st: 29}], bar())) is [[0, 6, 0], [6, 10, 1]]
+end
+
+test "length from a sixty-fourth, by its own, to over the next"
+  expect map(op_stacc(line(), 0, bar()), n => n.d) is [0.25, 0.25, 0.25, 0.25]
+  expect told(op_stacc(line(), 0.5, bar())) is told(line())
+  expect op_stacc(line(), 1, bar())[0].d is 5
+end
+
+test "sliced, by steps while there are steps and then by rolls"
+  expect len(op_slice(line(), 2, bar())) is 8
+  expect op_slice([{t: 0, d: 1, st: 28}], 3, bar()) is [{t: 0, d: 1, st: 28, r: 3}]
+  expect op_slice(line(), 1, bar()) is line()
+end
+
+test "shut, or let through"
+  expect op_gate(line(), 0) is []
+  expect op_gate(line(), 1) is line()
+end
+
+test "louder, softer, swelling and fading"
+  expect map(op_vel(line(), 0.5), n => n.vel) near [0.4, 0.4, 0.4, 0.4]
+  expect op_vel(line(), 2)[0].vel is 1
+  let up = op_vel_ramp(line(), 1, bar())
+  let down = op_vel_ramp(line(), -1, bar())
+  expect up[0].vel < up[3].vel
+  expect down[0].vel > down[3].vel
+end
+
+test "what a note says of itself: chance, rolls, accent, glide"
+  expect map(op_prob(line(), 140), n => n.p) is [100, 100, 100, 100]
+  expect op_ratchet(line(), 99)[0].r is 16
+  expect op_accent(line(), 1)[0] has {a: 1}
+  expect op_accent(line(), 0)[0] has {a: 0, vel: 0.8}
+  expect op_glide(line(), 1)[2].g is 1
+  expect op_glide(line(), 0)[2].g is 0
+end
+
+test "humanized the same way each time, and never far"
+  let loose = op_human(line(), 0.5, bar())
+  expect loose is op_human(line(), 0.5, bar())
+  expect loose is not line()
+  expect map(loose, n => n.st) is map(line(), n => n.st)
+  for note in loose
+    expect note.o between -50 and 50
+  end
+  expect op_human(line(), 0, bar()) is line()
+end
+
+test "harmony by steps of the scale" for row in [[1, [0, 7]], [2, [0, 4]], [3, [0, 2]], [4, [0, 2, 4]], [5, [0, 2, 4, 6]], [-1, [-7, 0]], [-2, [-2, 0]]]
+  expect told(op_harm(slice(line(), 0, 1), row[0], bar())) is map(row[1], st => [0, 4, st])
+end
+
+test "an echo dies away"
+  let rung = op_echo(slice(line(), 0, 1), 2, 3, bar())
+  expect map(rung, n => n.t) is [0, 3, 6]
+  expect rung[1].vel > rung[2].vel
+end
+
+test "a chord strummed up, or down"
+  let chord_notes = [{t: 0, d: 4, st: 28}, {t: 0, d: 4, st: 30}, {t: 0, d: 4, st: 32}]
+  expect map(op_strum(chord_notes, 1, bar()), n => n.o) is [0, 14, 28]
+  expect map(op_strum(chord_notes, -1, bar()), n => n.o) is [28, 14, 0]
+end
+
+test "folded into an octave" for ns in any_line()
+  let folded = op_fold(ns, bar())
+  for note in folded
+    expect note.st - folded[0].st between -2 and 5
+  end
+end
+
+test "a note said again and again, and repeats tied"
+  expect told(op_stutter(slice(line(), 0, 1), 4, bar())) is [[0, 1, 0], [1, 1, 0], [2, 1, 0], [3, 1, 0]]
+  expect told(op_tie(op_stutter(line(), 4, bar()))) is told(line())
+end
+
+test "backwards twice is forwards"
+  expect told(op_rev(line(), bar())) is [[0, 4, 3], [4, 4, 2], [8, 4, 1], [12, 4, 0]]
+  expect op_rev(op_rev(line(), bar()), bar()) is line()
+end
+
+test "the pitches backwards, the rhythm as it was" for ns in any_line()
+  let turned = op_revp(ns)
+  expect map(turned, n => n.t) is map(motif_sort_t(ns), n => n.t)
+  expect map(turned, n => n.st) is reverse(map(motif_sort_t(ns), n => n.st))
+end
+
+test "the same pitches in another order" for ns in any_line(), k in any_int(0, 20)
+  let had = sort(map(ns, n => n.st))
+  for mixed in [op_rotp(ns, k), op_shuffle(ns, k), op_sortup(ns), op_sortdn(ns)]
+    expect sort(map(mixed, n => n.st)) is had
+  end
+  expect map(op_sortup(ns), n => n.st) is had
+  expect op_shuffle(ns, k) is op_shuffle(ns, k)
+end
+
+test "turned by one"
+  expect map(op_rotp(line(), 1), n => n.st - 28) is [1, 2, 3, 0]
+end
+
+test "every second note kept, and every second dropped"
+  expect map(op_keepevery(line(), 2, 0), n => n.st - 28) is [0, 2]
+  expect map(op_dropevery(line(), 2, 0), n => n.st - 28) is [1, 3]
+end
+
+test "a palindrome reads the same both ways"
+  expect told(op_palin(line(), bar())) is [[0, 2, 0], [2, 2, 1], [4, 2, 2], [6, 2, 3], [8, 2, 3], [10, 2, 2], [12, 2, 1], [14, 2, 0]]
+end
+
+test "a step said twice is one note, held over both"
+  expect told(op_dedupe([{t: 0, d: 2, st: 28}, {t: 4, d: 2, st: 28}, {t: 8, d: 2, st: 29}])) is [[0, 6, 0], [8, 2, 1]]
+end
+
+test "a bar with nothing in it stays empty"
+  for op in [op_dot, op_legato, op_fold, op_rev, op_palin]
+    expect op([], bar()) is []
+  end
+  expect op_rotp([], 1) is []
+end

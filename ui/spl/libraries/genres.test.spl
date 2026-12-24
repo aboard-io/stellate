@@ -1,0 +1,103 @@
+# A genre put together in GENRE DESIGN's words, and what the design then holds. The factory's genres are played by
+# ui/spl/tests/genres.test.spl.
+use "genres"
+
+def mine()
+  genre("MINE", "")
+end
+
+test "its tempo, its key and its form"
+  mine()
+  tempo(97, 20)
+  meter("3/4")
+  key("C#", "DOR", "PENT")
+  harmony("SEVENS", "SEMI")
+  form("DANCE", 12)
+  expect genre_draft() has {name: "MINE", bpm: 97, swing: 20, meter: "34", key: 1, mode: "DOR", subj: "PENT", chord: "SEVENS",
+    follow: "SEMI", plan: "DANCE", secbars: 12}
+end
+
+test "the changes of the verse, the chorus and the bridge"
+  mine()
+  verse("I IV I V")
+  chorus(named("TWELVE", "I I I I IV IV I I V IV I I"))
+  bridge("II V I I")
+  let cycles = genre_draft().cycles
+  expect cycles[0] is [0, 3, 0, 4]
+  expect len(cycles[1]) is 12
+  expect cycles[2] is [1, 4, 0, 0]
+end
+
+test "the drummer's bar, whole or a lane at a time"
+  mine()
+  drums({K: four(), S: backbeat()})
+  lane("H", offbeats())
+  let bar = genre_draft().drums
+  expect bar.K is "x...x...x...x..."
+  expect bar.S is backbeat()
+  expect bar.H is offbeats()
+end
+
+test "a line said in a word has the hits it says" for row in [[four(), 4], [backbeat(), 2], [offbeats(), 4], [eighths(), 8], [sixteenths(), 16], [spread(5, 16, 0), 5]]
+  expect len(row[0]) is 16
+  expect len(filter(split(row[0], ""), c => c == "x")) is row[1]
+end
+
+test "a theme for each chair"
+  mine()
+  themes(["1.1.", "3.5.", "1234"])
+  expect map(genre_draft().themes, t => slice(t, 0, 4)) is ["1.1.", "3.5.", "1234"]
+  bassline("5.5.")
+  comp("1.3.")
+  tune("5432")
+  expect map(genre_draft().themes, t => slice(t, 0, 4)) is ["5.5.", "1.3.", "5432"]
+end
+
+test "how the band plays together"
+  mine()
+  rules(1, 1, 7, ["ACID", "ROLLS"])
+  expect genre_draft() has {hold: 1, anchor: 1, glue: 7}
+end
+
+test "what it is and where it is from"
+  mine()
+  began(1986, "Chicago", "common")
+  notes("Four on the floor.")
+  tags(["dance", "night"])
+  tempos(118, 126)
+  expect genre_draft() has {notes: "Four on the floor."}
+  expect str(genre_draft()) has "1986"
+end
+
+test "a form of its own, and the rules a song keeps"
+  mine()
+  section("VERSE", 8, 2, 100, 0, 0, 0)
+  sectiondrums("CHORUS", 8, 1, 100, 0, 0, 0, 0)
+  must(["CHORUS"])
+  songlength(32, 64)
+  each(2)
+  energy("RISE")
+  norepeat()
+  keychange(2)
+  expect map(genre_draft().sections, s => s.role) is ["VERSE", "CHORUS"]
+end
+
+test "progressions, themes and drum bars with names of their own"
+  mine()
+  prog(0, "HOME", "I VI:MIN IV V:7*2")
+  theme("lead", 1, "HOOK", "5.3.")
+  drumbar(0, "MAIN", {K: four()})
+  let made = genre_draft()
+  expect made.progs[0].name is "HOME"
+  expect made.tunes[2][1].name is "HOOK"
+  expect made.beats[0].name is "MAIN"
+end
+
+test "variations, and how often one is played"
+  mine()
+  themes(["1.1.", "3.5.", "1234"])
+  variation(2, "UP", 2, 5)
+  edited(0, "1111", 3, "BUSY")
+  vary(40)
+  expect genre_draft().vary is 40
+end

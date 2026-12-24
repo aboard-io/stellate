@@ -1,0 +1,24 @@
+use "pitch"
+
+test "names and numbers"
+  expect pitch("F#3") is 54
+  expect pitch("C4") is 60
+  expect notename(70) is "a#4"
+end
+
+test "a name is read back as the key it names" for p in any_pitch()
+  expect pitch(notename(p)) is p
+end
+
+test "an interval by its letters, not only its keys" for row in [
+    ["C4", "E4", "major third", 4], ["C4", "F#4", "augmented fourth", 6], ["C4", "Gb4", "diminished fifth", 6],
+    ["C4", "C5", "perfect octave", 12], ["A3", "C4", "minor third", 3], ["C4", "C4", "perfect unison", 0]]
+  let i = interval(row[0], row[1])
+  expect i.name is row[2]
+  expect i.semitones is row[3]
+end
+
+test "an interval down has the name it has going up" for pair in any_of([["C4", "E4"], ["D3", "Bb3"], ["F#4", "C5"], ["G2", "A3"]])
+  expect interval(pair[1], pair[0]).name is interval(pair[0], pair[1]).name
+  expect interval(pair[1], pair[0]).semitones is -interval(pair[0], pair[1]).semitones
+end

@@ -1,0 +1,12 @@
+use "faces"
+
+test "a cell of the faceplate, under another name or only for drums"
+  let cut = setting("cut")
+  expect cut is {cmd: "patch.value", args: {key: "cut"}}
+  expect named(cut, "Cutoff") is {cmd: "patch.value", args: {key: "cut"}, label: "Cutoff"}
+  expect drums(cut).for is "drum"
+  expect pitched(cut).for is "!drum"
+  expect command("track.dac") is {cmd: "track.dac"}
+  expect commandwith("op.kind", {k: 1}).args is {k: 1}
+  expect caption("FILTER") is {head: "FILTER"}
+end

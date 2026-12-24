@@ -1,0 +1,19 @@
+# That every effect is heard, and holds at both ends of its knobs, is ui/spl/tests/effects.test.spl.
+use "effects"
+use "studios"
+
+test "a control turned by its name, on the part in front"
+  let slot = tool(2, "PLATE", {})
+  turn("decay", 12)
+  let device = song.tracks[2].inserts[slot]
+  expect device.p[index(song.micro[device.prog].knobs, "DECAY")] is 12
+end
+
+test "a control that is not there, or is there twice"
+  tool(2, "PLATE", {})
+  expect turn("fuzz", 1) fails "has a control called FUZZ"
+  expect turn_on(2, 0, "decay", 101) fails "0 to 100"
+  expect turn_on(2, 5, "decay", 1) fails "Choose an insert"
+  tool(2, "PLATE", {})
+  expect turn("decay", 1) fails "More than one"
+end

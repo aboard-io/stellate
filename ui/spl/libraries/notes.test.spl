@@ -1,0 +1,41 @@
+use "notes"
+
+test "notes from rows, one level for all"
+  expect note_rows([[0, 60, 4], [4, 64, 2]], 90) plays [[0, "C4", 4, 90], [4, "E4", 2, 90]]
+end
+
+test "moved in time and in pitch"
+  expect shift_notes([note_at(0, 60, 1, 9)], 16) plays [[16, "C4", 1, 9]]
+  expect transpose_notes([note_at(0, 60, 1, 9)], -12) plays [[0, "C3", 1, 9]]
+end
+
+test "moved and moved back" for notes in any_notes(), by in any_int(-12, 12)
+  expect transpose_notes(transpose_notes(notes, by), -by) is notes
+  expect shift_notes(shift_notes(notes, 16), -16) is notes
+end
+
+test "a stretch of them, from its own start"
+  let all = [note_at(0, 1, 1, 1), note_at(64, 2, 1, 1), note_at(70, 3, 1, 1), note_at(128, 4, 1, 1)]
+  expect notes_between(all, 64, 128) is [{s: 0, n: 2, l: 1, v: 1}, {s: 6, n: 3, l: 1, v: 1}]
+end
+
+test "a drum grid: pads by letter, a feel, a hat level, | for the eye"
+  expect drum_grid({K: "x.X.", H: "x|x"}, {X: {v: 120, a: 1}, x: 100, hat: 70}, 16) is [
+    {s: 16, n: 0, l: 1, v: 100}, {s: 18, n: 0, l: 1, v: 120, a: 1}, {s: 16, n: 3, l: 1, v: 70}, {s: 17, n: 3, l: 1, v: 70}]
+end
+
+test "a drum grid played again to fill its steps, with rolls and late hits"
+  expect drum_grid({S: "r.l"}, {r: {v: 80, r: 3}, l: {v: 64, o: 30}, steps: 6}, 0) is [
+    {s: 0, n: 1, l: 1, v: 80, r: 3}, {s: 2, n: 1, l: 1, v: 64, o: 30},
+    {s: 3, n: 1, l: 1, v: 80, r: 3}, {s: 5, n: 1, l: 1, v: 64, o: 30}]
+end
+
+test "a line written as words, a note held with @ or *" for held in ["g4@2^", "g4*2^"]
+  let line = parse_line(" c4  e4/2! " + held + " c3,e4 ~/2 ", 4)
+  expect map(line, w => w.s) is [0, 4, 6, 14, 18]
+  expect map(line, w => w.l) is [4, 2, 8, 4, 2]
+  expect line[1].accent is true
+  expect line[2].slide is true
+  expect line[3].names is ["c3", "e4"]
+  expect line[4].rest is true
+end

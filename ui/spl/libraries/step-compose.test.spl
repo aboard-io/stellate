@@ -1,0 +1,63 @@
+use "step-compose"
+
+test "six steps, each with a question"
+  expect map(guide_steps(), s => s.id) is ["mood", "drums", "bass", "keys", "lead", "finish"]
+  expect len(filter(guide_steps(), s => len(s.q) == 0)) is 0
+end
+
+test "genres near one: its kin first, then its family by tempo"
+  let all = [{name: "A", family: "x", bpm: 100}, {name: "B", family: "x", bpm: 140}, {name: "C", family: "x", bpm: 104}, {name: "D", family: "y", bpm: 101}]
+  expect find_sibling_genres({name: "A", family: "x", bpm: 100, kin: ["D", "NOT THERE"]}, all, 2) is ["D", "C"]
+  expect find_sibling_genres({name: "A", family: "x", bpm: 100, kin: []}, all, 9) is ["C", "B", "D"]
+  expect find_sibling_genres(none, all, 3) is []
+end
+
+test "where a section starts"
+  let form = [{bars: 4, repeat: 2}, {bars: 8}, {}]
+  expect map(range(4), k => section_start_bar(form, k)) is [0, 8, 16, 20]
+end
+
+test "the section to hear first: a chorus with the most parts in it"
+  let scenes = [{id: "a", name: "INTRO", pats: [0, 0, 0]}, {id: "b", name: "CHORUS", pats: [0, 0, 0]}, {id: "c", name: "VERSE", pats: [0, -1, -1]}]
+  expect featured_section_index([{scene: "a"}, {scene: "c"}, {scene: "b"}], scenes) is 2
+  expect featured_section_index([], scenes) is 0
+end
+
+test "the part that plays a role, by the band or by its name"
+  let parts = [{mode: 1, name: "KEYS"}, {mode: 3, name: "KIT"}, {mode: 1, name: "SUB BASS"}, {mode: 1, name: "LEAD"}]
+  expect map(range(4), r => role_track_index(parts, none, r)) is [1, 2, 0, 3]
+  expect role_track_index(parts, [1, 3], 1) is 3
+  expect role_track_index([], none, 0) is -1
+end
+
+test "the chord at a bar, round the sequence"
+  let chords = [{beats: 4}, {beats: 2}, {beats: 2}]
+  expect map(range(4), b => chord_at_bar_index(chords, b)) is [0, 1, 0, 1]
+  expect chord_at_bar_index([], 0) is -1
+end
+
+test "a form cut short stops at the first section over the length" for most in any_int(1, 40)
+  let form = map(range(12), i => {bars: 4})
+  let cut = compact_sections(form, most)
+  expect len(cut) is min(12, ceil(most / 4))
+end
+
+test "a lift only goes up" for bars in any_int(1, 32)
+  let curve = rising_lift_curve(bars)
+  expect len(curve) is bars
+  expect curve is sort(curve)
+  expect curve[bars - 1] is 2
+end
+
+test "the choices at step {step.id} each have a kind and a badge" for step in guide_steps()
+  let plan = step_variation_plan(step.id, "HOUSE", ["TECHNO"], 88, 0, true, "OTHER", "I V vi IV")
+  expect len(plan) > 2
+  for choice in plan
+    expect len(choice.kind) > 0
+    expect len(choice.badge) > 0
+  end
+end
+
+test "no step, no choices"
+  expect step_variation_plan("nonsense", "HOUSE", [], 1, 0, false, "", "") is []
+end

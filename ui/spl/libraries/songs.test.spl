@@ -1,0 +1,25 @@
+use "songs"
+
+test "drum bars, and a bass that says how far from its root it plays"
+  expect drumbars([{K: "x...", H: "x.x."}, {S: "X"}]) is [
+    {s: 0, n: 0, l: 1, v: 104}, {s: 0, n: 3, l: 1, v: 74}, {s: 2, n: 3, l: 1, v: 74}, {s: 16, n: 1, l: 1, v: 120}]
+  expect four(bassline([36, 31], [[0, 2, 100, 0], [8, 2, 90, 7]]), 1) is [{s: 0, n: 31, l: 2, v: 100}, {s: 8, n: 38, l: 2, v: 90}]
+end
+
+test "a sequence of chords is made once, then changed by its name"
+  let before = len(song.progs)
+  let p = progression("NEW ONE", [{deg: "I", beats: 4}, {deg: "vi", q: "M7", beats: 4}])
+  expect p is before
+  expect progression_named("NEW ONE") is p
+  expect map(song.progs[p].chords, c => c.deg) is ["I", "VI"]
+  expect progression("NEW ONE", [{deg: "IV", beats: 2}]) is p
+  expect len(song.progs) is before + 1
+  expect song.progs[p].chords[0] has {deg: "IV", beats: 2}
+  expect progression_named("NOT THERE") is -1
+end
+
+test "a section plays the sequence it is told to"
+  let p = progression("NEW ONE", [{deg: "I", beats: 4}])
+  changes_named(0, "NEW ONE")
+  expect filter(song.scenes, s => s.id == song.sections[0].scene)[0].prog is song.progs[p].id
+end

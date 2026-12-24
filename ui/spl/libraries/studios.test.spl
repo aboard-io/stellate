@@ -1,0 +1,55 @@
+use "studios"
+
+test "a tool goes on a part with the knobs it is told"
+  let slot = tool(2, "WOBBULATOR", {rate: 60})
+  let device = song.tracks[2].inserts[slot]
+  expect device.type is "USER"
+  let names = song.micro[device.prog].knobs
+  expect device.p[index(names, "RATE")] is 60
+end
+
+test "a tool that is not there, a knob it does not have, a number past its end" for row in [
+    ["NONSENSE", {}, "Unknown studio tool"], ["PLATE", {fuzz: 1}, "has no FUZZ"], ["PLATE", {decay: 101}, "0 to 100"], ["PLATE", 7, "a map of named knobs"]]
+  expect tool(2, row[0], row[1]) fails row[2]
+end
+
+test "every tool an editor's studio offers is one there is" for studio in editorstudios()
+  expect len(studio.about) > 0
+  for offered in studio.tools ?? []
+    expect here.tools has offered.name
+    expect here.tools[offered.name].knobs has offered.knob
+  end
+end
+
+test "a recording on the keys, forwards and backwards"
+  recording(2, "CHOIR", "CHOIR AAH", 90, 800)
+  let op = song.tracks[2].patch.ops[0]
+  expect op.type is "SAMPLE"
+  expect op.env.r is 800
+  backwards(2, 1)
+  expect song.tracks[2].patch.ops[0].rev is 1
+  backwards(2, 0)
+  expect song.tracks[2].patch.ops[0].rev is 0
+end
+
+test "a pattern written as rows, and a lane that moves along it"
+  track.select t=2
+  score("LINE", 16, [[0, 60, 4, 100], [8, 67, 4, 90]])
+  let made = song.tracks[2].patterns[here.pattern]
+  expect made has {name: "LINE", len: 16}
+  expect made.notes plays [[0, "C4", 4, 100], [8, "G4", 4, 90]]
+  tool(2, "PLATE", {})
+  sweep(0, 0, 0, 100)
+  glide("CUTOFF", 100, 0)
+  let lanes = song.tracks[2].patterns[here.pattern].lanes
+  expect len(lanes) is 2
+  expect lanes[0].vals[0] is 0
+  expect lanes[0].vals[15] is 127
+  expect lanes[1].vals[15] is 0
+end
+
+test "a small stage"
+  stage(2, 8)
+  expect len(song.tracks) is 2
+  expect song.sections[0].bars is 8
+end
