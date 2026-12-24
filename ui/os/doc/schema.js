@@ -206,7 +206,7 @@ function build(M) {
     role: oneOf(M.ROLES || ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER'], 'AUTO'), // MXA-88 (an old song's arbiter is ignored)
     // sounds (section 22): other sounds the track switches to at a section's sound change (sound 0 is its own)
     sounds: arr(obj({ name: str(24, 'SOUND'), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)) }, { req: ['name'] }), 0, M.MAX_SOUNDS || 15),
-    lang: oneOf(['EN', 'LA', 'JA'], 'EN'), wordsFrom: int(-1, 15, -1), // the words' language; a track whose words it sings, by time (-1: its own)
+    lang: oneOf(['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], 'EN'), wordsFrom: int(-1, 15, -1), // the words' language; a track whose words it sings, by time (-1: its own)
     playsInto: int(-1, 15, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,
@@ -326,7 +326,7 @@ function build(M) {
     kara: nul(obj({ on: bit(0), t: int(-1, 15, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4) })), tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, M.MAX_TRACKS || 16), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, '') })), tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, M.MAX_TRACKS || 16), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), curScene: int(0, 63, 0), fx: arr(fx, 3, 3),
     fxOrder: arr(int(0, 2, 0), 3, 3), fxPin: bit(0), // the DSP-88's chain (3.1): the slots in order (a permutation), set by hand
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),

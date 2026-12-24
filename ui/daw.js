@@ -8,6 +8,7 @@
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, C = window.S88C, L = window.S88L, Lib = window.S88Library;
 const SI = window.S88SynthIcons;
 const { h, icon, slider, fader, choice, menu, closeMenu, defs } = window.S88Plain, P = window.S88Plain, knob = window.S88Controls.control;
+const I18n = () => window.S88I18n, KM = () => window.S88Keymaps, trT = (k, fb, vars) => I18n() ? I18n().t(k, vars) : fb, pcName = pc => I18n() ? I18n().noteName(pc) : M.NOTE_NAMES[pc];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, $ = q => document.querySelector(q);
 let X = null, Z = null, N = null, D = null, G = null; // (D the grid, G any setting: ui/daw-grid.js, ui/daw-settings.js)
 // // (the notes: ui/daw-notes.js; the rows along the song: ui/daw-rows.js; an instrument and a channel: ui/daw-parts.js)
@@ -57,21 +58,29 @@ const homeNote = tr => { const all = tr.patterns.flatMap(p => p.notes.map(n => n
 // ======================================================================= the bar
 const barEl = () => h('header', { class: 'bar' },
   h('div', null, h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', onclick: e => songMenu(e.currentTarget) }, h('span', null, nice(S().name)), icon('down', 15)),
-    choice('View', [['arrange', 'Arrange'], ['remix', 'Remix']], U.view, v => { U.view = v; if (v === 'remix') U.tab = 'moves'; else if (U.tab === 'moves') U.tab = 'sound'; U.shut = false; paint(); })),
-  h('div', null, h('button', { type: 'button', class: 'pl-b', 'aria-label': 'Back to the start', onclick: () => { U.k = 0; goBar(0); paint(); } }, icon('back')),
-    h('button', { type: 'button', class: 'pl-b play', 'data-k': 'play', 'aria-label': playing() ? 'Stop' : 'Play', 'aria-pressed': String(playing()), onclick: play, html: playing() ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>' : '<svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>' }),
-    U.view === 'arrange' && h('button', { type: 'button', class: 'pl-b', 'aria-label': 'Repeat this part', title: 'Repeat this part', 'aria-pressed': String(U.loop), onclick: goLoop }, icon('loop')),
-    h('div', { class: 'lcd' }, h('span', { class: 'pos', 'aria-label': 'Bar and beat' }, '1.1'),
-      h('button', { type: 'button', title: 'Tempo', onclick: e => tempoMenu(e.currentTarget) }, Math.round(S().bpm) + ' bpm'),
-      h('button', { type: 'button', class: 'hide-s', title: 'Key and scale', onclick: e => keyMenu(e.currentTarget) }, M.NOTE_NAMES[S().key || 0] + ' ' + nice(S().scale).toLowerCase()))),
-  h('div', null, h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': 'Undo', disabled: !Doc.canUndo(), onclick: () => undo() }, icon('undo')), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Redo', disabled: !Doc.canRedo(), onclick: () => undo('edit.redo') }, icon('redo')),
-    h('button', { type: 'button', class: 'pl-b', onclick: e => exportMenu(e.currentTarget) }, 'Export')));
+    choice(trT('app.view', 'View'), [['arrange', trT('tabs.arrange', 'Arrange')], ['remix', trT('tabs.remix', 'Remix')]], U.view, v => { U.view = v; if (v === 'remix') U.tab = 'moves'; else if (U.tab === 'moves') U.tab = 'sound'; U.shut = false; paint(); })),
+  h('div', null, h('button', { type: 'button', class: 'pl-b', 'aria-label': trT('app.backToStart', 'Back to the start'), onclick: () => { U.k = 0; goBar(0); paint(); } }, icon('back')),
+    h('button', { type: 'button', class: 'pl-b play', 'data-k': 'play', 'aria-label': playing() ? trT('app.stop', 'Stop') : trT('app.play', 'Play'), 'aria-pressed': String(playing()), onclick: play, html: playing() ? '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>' : '<svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>' }),
+    U.view === 'arrange' && h('button', { type: 'button', class: 'pl-b', 'aria-label': trT('app.repeatPart', 'Repeat this part'), title: trT('app.repeatPartTitle', 'Repeat this part'), 'aria-pressed': String(U.loop), onclick: goLoop }, icon('loop')),
+    h('div', { class: 'lcd' }, h('span', { class: 'pos', 'aria-label': trT('app.barAndBeat', 'Bar and beat') }, '1.1'),
+      h('button', { type: 'button', title: trT('app.tempo', 'Tempo'), onclick: e => tempoMenu(e.currentTarget) }, trT('app.bpm', '{n} bpm', { n: Math.round(S().bpm) })),
+      h('button', { type: 'button', class: 'hide-s', title: trT('app.keyAndScale', 'Key and scale'), onclick: e => keyMenu(e.currentTarget) }, pcName(S().key || 0) + ' ' + nice(S().scale).toLowerCase()))),
+  h('div', null, h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': trT('app.undo', 'Undo'), disabled: !Doc.canUndo(), onclick: () => undo() }, icon('undo')), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': trT('app.redo', 'Redo'), disabled: !Doc.canRedo(), onclick: () => undo('edit.redo') }, icon('redo')),
+    h('button', { type: 'button', class: 'pl-b', onclick: e => exportMenu(e.currentTarget) }, trT('app.export', 'Export'))));
 const paintBar = () => { if (U.host) return U.host(); const b = $('.bar'); if (b) keep(() => b.replaceWith(barEl())); };
-const tempoMenu = el => { const box = h('div', { style: { padding: '8px 12px 10px', width: '250px' } }), v = h('b', null, Math.round(S().bpm) + ' bpm');
-  box.append(v, slider({ id: 'bpm', label: 'Tempo', min: 50, max: 200, value: S().bpm, format: x => Math.round(x) + ' beats a minute', set: (x, id) => { v.textContent = x + ' bpm'; set(['bpm'], 'TEMPO')(x, id); } }),
-    h('b', { style: { display: 'block', 'margin-top': '8px' } }, 'Swing'), slider({ id: 'swing', label: 'Swing', min: 50, max: 75, value: S().swing || 50, format: x => Math.round(x) + ' percent', set: set(['swing'], 'SWING') })); menu(el, [box], { label: 'Tempo' }); };
-const keyMenu = el => menu(el, [{ head: 'Key' }, h('div', { style: { display: 'grid', 'grid-template-columns': 'repeat(6,1fr)', gap: '4px', padding: '4px 8px' } }, M.NOTE_NAMES.map((n, i) => h('button', { type: 'button', class: 'pl-b' + ((S().key || 0) === i ? '' : ' pl-q'), 'aria-pressed': String((S().key || 0) === i), onclick: () => { closeMenu(); C.exec('song.modulate', { key: i, scale: S().scale }); } }, n))),
-  { head: 'Scale' }, ...M.SCALE_NAMES.map(n => ({ label: nice(n), on: S().scale === n, go: () => C.exec('song.modulate', { key: S().key || 0, scale: n }) }))], { label: 'Key and scale' });
+const tempoMenu = el => { const box = h('div', { style: { padding: '8px 12px 10px', width: '250px' } }), v = h('b', null, trT('app.bpm', '{n} bpm', { n: Math.round(S().bpm) }));
+  const i18n = I18n(), presets = (i18n && i18n.METER_PRESETS) || [];
+  const curMeter = S().meter || { num: 4, den: 4 };
+  const meterSummary = i18n && i18n.meterInfo ? i18n.meterInfo(curMeter, 16).label : ((curMeter.num || 4) + '/' + (curMeter.den || 4));
+  box.append(v, slider({ id: 'bpm', label: trT('app.tempo', 'Tempo'), min: 50, max: 200, value: S().bpm, format: x => Math.round(x) + ' beats a minute', set: (x, id) => { v.textContent = trT('app.bpm', '{n} bpm', { n: Math.round(x) }); set(['bpm'], 'TEMPO')(x, id); } }),
+    h('b', { style: { display: 'block', 'margin-top': '8px' } }, trT('app.swing', 'Swing')), slider({ id: 'swing', label: trT('app.swing', 'Swing'), min: 50, max: 75, value: S().swing || 50, format: x => Math.round(x) + ' percent', set: set(['swing'], 'SWING') }));
+  menu(el, [box, '-', { label: trT('meter.title', 'Time signature & cycle') + '\u2026', note: meterSummary, go: () => menu(el, [{ head: trT('meter.title', 'Time signature & cycle') }, ...presets.map(p => ({
+    label: trT(p.labelKey, p.id),
+    on: p.unmetered ? !!curMeter.unmetered : (!curMeter.unmetered && curMeter.num === p.num && curMeter.den === p.den && JSON.stringify(curMeter.groups || []) === JSON.stringify(p.groups || []) && (curMeter.cycleName || '') === (p.cycleName || '')),
+    go: () => act('song.meter', { num: p.num, den: p.den, groups: p.groups || [], unmetered: p.unmetered ? 1 : 0, cycleName: p.cycleName || '' }),
+  }))], { label: trT('meter.title', 'Time signature & cycle') }) }], { label: trT('app.tempo', 'Tempo') }); };
+const keyMenu = el => menu(el, [{ head: trT('app.key', 'Key') }, h('div', { style: { display: 'grid', 'grid-template-columns': 'repeat(6,1fr)', gap: '4px', padding: '4px 8px' } }, M.NOTE_NAMES.map((_, i) => h('button', { type: 'button', class: 'pl-b' + ((S().key || 0) === i ? '' : ' pl-q'), 'aria-pressed': String((S().key || 0) === i), onclick: () => { closeMenu(); C.exec('song.modulate', { key: i, scale: S().scale }); } }, pcName(i)))),
+  { head: trT('app.scale', 'Scale') }, ...M.SCALE_NAMES.map(n => ({ label: nice(n), on: S().scale === n, go: () => C.exec('song.modulate', { key: S().key || 0, scale: n }) }))], { label: trT('app.keyAndScale', 'Key and scale') });
 const exportMenu = el => menu(el, [{ label: 'The whole song', note: 'WAV', go: () => exportSong({ mix: true, format: '24' }) }, { label: 'Each sound on its own', note: 'WAVs', go: () => exportSong({ mix: false, stems: true, format: '24' }) }, { label: 'The notes', note: 'MIDI', go: () => exportSong({ mix: false, midi: 'written' }) }], { label: 'Export' });
 const exportSong = async o => { try { say('Making the file\u2026'); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say'); if (e) { clearTimeout(sayTimer); e.textContent = 'Making the file, ' + Math.round(p * 100) + '%'; } } }); say(r.error ? r.line : r.name ? 'Saved ' + r.name : r.line); } catch (e) { say('It couldn\u2019t be exported: ' + e.message); } };
 const STYLES = ['HOUSE', 'TECHNO', 'BOSSA', 'JAZZ', 'AMBIENT', 'FUNK', 'HIP HOP', 'DRUM & BASS', 'REGGAE', 'POP', 'SOUL', 'DUB'];
@@ -185,12 +194,13 @@ function remix() {
 
 // ======================================================================= the drawer
 const TABS = [['sound', 'Sound'], ['notes', 'Notes'], ['effects', 'Effects']], WHOLE = [['chords', 'Chords'], ['mix', 'Mix'], ['moves', 'Perform'], ['video', 'Video']];
+const tabLbl = ([id, fb]) => [id, trT('tabs.' + (id === 'moves' ? 'perform' : id), fb)];
 function drawer() {
   const tr = cur(), go = v => { U.shut = v === U.tab && !U.shut ? U.shut : false; U.tab = v; U.sel = []; paint(); }, own = TABS.some(x => x[0] === U.tab);
   const body = h('div', { class: 'body' + (U.tab === 'notes' ? ' stack' : ''), 'data-scroll': U.tab, style: { '--c': color(U.t), '--tint': tint(color(U.t)) } });
-  const e = h('section', { class: 'draw' + (U.shut ? ' shut' : ''), 'aria-label': 'Editor' }, h('div', { class: 'dtop' },
-    h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice('This sound', TABS, own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Menu for ' + nice(tr.name), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
-    choice('Whole song', WHOLE, own ? '' : U.tab, go), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': U.shut ? 'Open the editor' : 'Close the editor', 'aria-expanded': String(!U.shut), onclick: () => { U.shut = !U.shut; paint(); } }, icon(U.shut ? 'up' : 'down'))), body);
+  const e = h('section', { class: 'draw' + (U.shut ? ' shut' : ''), 'aria-label': trT('tabs.editor', 'Editor') }, h('div', { class: 'dtop' },
+    h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice(trT('tabs.thisSound', 'This sound'), TABS.map(tabLbl), own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Menu for ' + nice(tr.name), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
+    choice(trT('tabs.wholeSong', 'Whole song'), WHOLE.map(tabLbl), own ? '' : U.tab, go), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': U.shut ? trT('tabs.openEditor', 'Open the editor') : trT('tabs.closeEditor', 'Close the editor'), 'aria-expanded': String(!U.shut), onclick: () => { U.shut = !U.shut; paint(); } }, icon(U.shut ? 'up' : 'down'))), body);
   /** what is in it, once it has a size: every tab but Notes is modules on one grid (ui/daw-grid.js) */
   e.fill = () => { if (U.shut) return; if (U.tab === 'notes') N.notes(body); else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[U.tab](), U.tab)); }; return e;
 }
@@ -381,7 +391,7 @@ function frame() {
     if (U.rec) { const n = Math.floor(b); if (U.rec.from == null) U.rec.from = n; while (U.rec.bars.length <= n - U.rec.from) U.rec.bars.push(soundsNow()); U.rec.bars[n - U.rec.from] = soundsNow(); const e = $('.take'); if (e) e.textContent = 'Recording, ' + U.rec.bars.length + (U.rec.bars.length > 1 ? ' bars' : ' bar'); } }
 }
 let saveTimer = 0; const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { window.S88KeptSong.put(X.plain()); }, 600); };
-const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if ((!U.host || U.docked) && N.keys(e)) return e.preventDefault(); const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
+const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if ((!U.host || U.docked) && N.keys(e)) return e.preventDefault(); const kmAct = KM() ? KM().match(e) : null; if (kmAct === 'transport.toggle' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); return; } if (kmAct === 'edit.undo') { e.preventDefault(); undo('edit.undo'); return; } if (kmAct === 'edit.redo') { e.preventDefault(); undo('edit.redo'); return; } const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
 
 async function openPage() {
   await Promise.all([Lib.ready(), L.presetsReady && (typeof L.presetsReady === 'function' ? L.presetsReady() : L.presetsReady)].filter(Boolean)); L.loadPresets('patches'); L.loadPresets('kits');

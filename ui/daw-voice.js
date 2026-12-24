@@ -6,14 +6,48 @@
 (function () {
 'use strict';
 const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
+const I18n = () => window.S88I18n, trText = (k, fb) => I18n() ? I18n().t(k) : fb, noteText = n => I18n() ? I18n().noteName(n) : M.noteName(n);
 const fld = (b, label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), rack = host && host.kind !== 'drums';
   const whole = () => { const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad], name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name);
-    const rooms = [!rack && fld(btn(pad ? 'Shape this drum' : 'Shape it', 'shapeit', () => g.enter('room:neuron'), { title: 'Its voices, and what moves them' }), 'Its voices'), (host || pic) && fld(btn(host ? 'Open the ' + (host.kind === 'rack' ? 'rack' : host.kind === 'drums' ? 'machine' : 'studio') : 'Open the instrument', 'face', () => g.enter('room:face'), { title: 'As large as the page' }), g.nice(host ? host.name : pic.name)),
-      !rack && fld(btn('Keep it', 'keepmine', e => g.ask(e.currentTarget, 'Keep it as', name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) }))), 'As my own')];
-    const tune = tr.mode !== 3 && [g.G.pick('Tuning', A.tuningOpts(tr.tuning, { label: 'The song\u2019s' }).map(o => g.nice(o.label || o)), tr.tuning ? A.tuningAt(tr.tuning) : 0, v => { act('track.tuning', { value: v }); if (!g.playing()) g.hearSoon(t); }), fld(btn('All tunings', 'tunings', () => g.enter('room:tuning')), 'Heard and drawn')];
-    return { id: 'whole' + t, first: 1, name: 'The whole sound', most: 4, sections: [{ list: [...rooms, ...(tune || [])].filter(Boolean) }] }; };
+    const rooms = [!rack && fld(btn(pad ? trText('voice.shapeDrum', 'Shape this drum') : trText('voice.shapeIt', 'Shape it'), 'shapeit', () => g.enter('room:neuron'), { title: 'Its voices, and what moves them' }), trText('voice.itsVoices', 'Its voices')), (host || pic) && fld(btn(host ? 'Open the ' + (host.kind === 'rack' ? 'rack' : host.kind === 'drums' ? 'machine' : 'studio') : 'Open the instrument', 'face', () => g.enter('room:face'), { title: 'As large as the page' }), g.nice(host ? host.name : pic.name)),
+      !rack && fld(btn(trText('voice.keepIt', 'Keep it'), 'keepmine', e => g.ask(e.currentTarget, 'Keep it as', name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) }))), trText('voice.asMyOwn', 'As my own'))];
+    const tune = tr.mode !== 3 && [g.G.pick(trText('voice.tuning', 'Tuning'), A.tuningOpts(tr.tuning, { label: trText('voice.songTuning', 'The song\u2019s') }).map(o => g.nice(o.label || o)), tr.tuning ? A.tuningAt(tr.tuning) : 0, v => { act('track.tuning', { value: v }); if (!g.playing()) g.hearSoon(t); }), fld(btn(trText('voice.allTunings', 'All tunings'), 'tunings', () => g.enter('room:tuning')), trText('voice.heardAndDrawn', 'Heard and drawn'))];
+    return { id: 'whole' + t, first: 1, name: trText('voice.wholeSound', 'The whole sound'), most: 4, sections: [{ list: [...rooms, ...(tune || [])].filter(Boolean) }] }; };
+
+  // ======================================================================= lyrics & singing language (restored Lyric field, docs/MOVE.md)
+  const lyrics = () => {
+    const W = A.W, langs = (W && W.LANGS) || ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], curLang = (W && W.lang(tr)) || tr.lang || 'EN';
+    const initial = tr.lyric || (W && W.summary ? W.summary(tr) : '');
+    const apply = async text => {
+      const clean = String(text || '').trim().slice(0, 2000);
+      const syl = clean ? (W && W.splitNow ? await W.splitNow(clean, curLang) : (window.S88PhonemesI18n ? window.S88PhonemesI18n.splitLyric(clean, curLang) : [])) : [];
+      act('words.flow', { text: clean, syl });
+      if (g.paint) g.paint();
+    };
+    const isSinger = !!(W && W.sings && W.sings(tr));
+    return {
+      id: 'lyrics' + t,
+      first: isSinger ? 1 : 0,
+      name: trText('voice.lyrics', 'Lyrics'),
+      sections: [{
+        w: [3, 3, 4],
+        body: () => {
+          const area = h('textarea', { class: 'pl-in', rows: 2, 'data-k': 'vocal.lyric', 'aria-label': trText('voice.lyrics', 'Lyrics'), placeholder: trText('voice.lyricPlaceholder', 'Type lyrics, spaces or hyphens\u2026'), maxlength: 2000, style: { width: '100%', resize: 'none', 'box-sizing': 'border-box', 'min-height': '54px' } });
+          area.value = initial;
+          const langSel = h('select', { class: 'pl-pick', 'data-k': 'vocal.lang', 'aria-label': trText('voice.singingLang', 'Singing language'), style: { flex: '1', 'min-width': '0' }, onchange: e => { act('track.lang', { value: langs[e.target.selectedIndex] || 'EN' }); } },
+            langs.map(code => h('option', { value: code, selected: code === curLang }, trText('voice.lang.' + code, code))));
+          return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%', 'justify-content': 'center' } },
+            h('label', { style: { display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12.5px', 'font-weight': '600' } }, trText('voice.singingLang', 'Singing language'), langSel),
+            area,
+            h('div', { style: { display: 'flex', gap: '6px', 'justify-content': 'flex-end' } },
+              h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.clear', onclick: () => { area.value = ''; apply(''); } }, trText('voice.clearLyrics', 'Clear')),
+              h('button', { type: 'button', class: 'pl-b', 'data-k': 'vocal.apply', onclick: () => apply(area.value) }, trText('voice.applyLyrics', 'Apply'))));
+        },
+      }],
+    };
+  };
 
   // ======================================================================= the keys
   const LO = 12, HI = 119, black = n => [1, 3, 6, 8, 10].includes(n % 12), whites = Array.from({ length: HI - LO + 1 }, (_, i) => LO + i).filter(n => !black(n));
@@ -26,7 +60,7 @@ window.S88Daw.plug('sound', g => {
     zs.forEach((z, i) => { const c = g.color(z.t), mine = z.t === t, name = g.nice((S().tracks[z.t] || { name: 'Nothing' }).name), e = h('div', { style: { position: 'absolute', top: H - kh - 6 - (rows - i) * rh + 'px', height: rh - 4 + 'px', 'border-radius': '8px', background: mine ? c : g.tint(c), color: mine ? '#fff' : 'var(--pl-ink)', display: 'flex', 'align-items': 'center', 'justify-content': 'center', font: '600 12.5px var(--pl-font, inherit)', cursor: 'grab', 'touch-action': 'none', 'box-shadow': '0 0 0 1.5px ' + c, overflow: 'hidden', 'white-space': 'nowrap' } }, h('span', null, name));
       const put = q => { const a = place(q.lo < LO ? LO : q.lo), b = q.hi >= HI ? 1 : place(q.hi + 1); e.style.left = a * 100 + '%'; e.style.width = Math.max(2, (b - a) * 100) + '%'; }; put(z);
       const now = () => A.zones(S())[i] || z, set = (end, v, id) => { const q = now(); if (end === 'both') { const by = clamp(v, -q.lo, 127 - q.hi); if (by > 0) { act('zone.hi', { z: i, value: q.hi + by }, id); act('zone.lo', { z: i, value: q.lo + by }, id); } else if (by < 0) { act('zone.lo', { z: i, value: q.lo + by }, id); act('zone.hi', { z: i, value: q.hi + by }, id); } } else act('zone.' + end, { z: i, value: end === 'lo' ? clamp(v, 0, q.hi) : clamp(v, q.lo, 127) }, id); put(now()); ends.forEach(x => x.say()); };
-      const ends = ['lo', 'hi'].map(end => { const b = h('button', { type: 'button', role: 'slider', 'aria-label': name + ', its ' + (end === 'lo' ? 'lowest' : 'highest') + ' key', 'aria-valuemin': 0, 'aria-valuemax': 127, 'data-k': 'zone' + i + end, title: 'Drag it', style: { position: 'absolute', top: 0, bottom: 0, [end === 'lo' ? 'left' : 'right']: 0, width: '16px', padding: 0, cursor: 'ew-resize', 'touch-action': 'none', background: 'rgba(255,255,255,.35)' } }); b.say = () => { b.setAttribute('aria-valuenow', now()[end]); b.setAttribute('aria-valuetext', M.noteName(now()[end])); }; b.say();
+      const ends = ['lo', 'hi'].map(end => { const b = h('button', { type: 'button', role: 'slider', 'aria-label': name + ', its ' + (end === 'lo' ? 'lowest' : 'highest') + ' key', 'aria-valuemin': 0, 'aria-valuemax': 127, 'data-k': 'zone' + i + end, title: 'Drag it', style: { position: 'absolute', top: 0, bottom: 0, [end === 'lo' ? 'left' : 'right']: 0, width: '16px', padding: 0, cursor: 'ew-resize', 'touch-action': 'none', background: 'rgba(255,255,255,.35)' } }); b.say = () => { b.setAttribute('aria-valuenow', now()[end]); b.setAttribute('aria-valuetext', noteText(now()[end])); }; b.say();
         b.addEventListener('keydown', k => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[k.key]; if (!d) return; k.preventDefault(); k.stopPropagation(); set(end, now()[end] + d * (k.shiftKey ? 12 : 1), 'zonekey' + i + end); }); return b; }); e.append(...ends);
       e.addEventListener('pointerdown', d => { if (d.button) return; d.preventDefault(); d.stopPropagation(); const r = box.getBoundingClientRect(), k = f => keyAt((f.clientX - r.left) / r.width), end = d.target === ends[0] ? 'lo' : d.target === ends[1] ? 'hi' : 'both', id = 'zone' + performance.now(); let was = k(d); (end === 'both' ? e : d.target).focus({ preventScroll: true }); e.setPointerCapture(d.pointerId); P.dragging = true;
         const go = m => { const n = k(m); if (n === was) return; if (end === 'both') set('both', n - was, id); else set(end, end === 'hi' && n >= HI - 1 ? 127 : end === 'lo' && n <= LO ? 0 : n, id); was = n; }, up = () => { e.removeEventListener('pointermove', go); P.dragging = false; g.paint(); }; e.addEventListener('pointermove', go); e.addEventListener('pointerup', up, { once: true }); e.addEventListener('pointercancel', up, { once: true }); });
@@ -34,7 +68,7 @@ window.S88Daw.plug('sound', g => {
     return box;
   }
   const zones = () => { const zs = A.zones(S()), num = (label, i, key, now, min, max, o = {}) => window.S88Controls.control({ id: 'zone' + i + key, k: 'zone' + i + key, label, value: now, min, max, def: o.def ?? min, mid: min < 0, color: g.color(zs[i].t), format: o.format, set: (v, id) => act('zone.' + key, { z: i, value: v }, id), done: g.paint });
-    return { id: 'zones', name: 'Which keys play it', actsW: 78, acts: [h('button', { type: 'button', class: 'pl-b', 'data-k': 'zoneadd', disabled: zs.length >= 8, title: zs.length ? 'Give this sound keys of its own' : 'Play this sound from every key, then drag its ends', onclick: () => act('zone.add') }, icon('plus', 13), 'Add')], sections: [{ w: [5, 6, 9], body: board }],
+    return { id: 'zones', name: trText('voice.keyZones', 'Which keys play it'), actsW: 78, acts: [h('button', { type: 'button', class: 'pl-b', 'data-k': 'zoneadd', disabled: zs.length >= 8, title: zs.length ? 'Give this sound keys of its own' : 'Play this sound from every key, then drag its ends', onclick: () => act('zone.add') }, icon('plus', 13), trText('app.add', 'Add'))], sections: [{ w: [5, 6, 9], body: board }],
       more: () => zs.map((z, i) => ({ name: (i + 1) + ', ' + g.nice((S().tracks[z.t] || { name: 'nothing' }).name), list: [g.G.pick('Plays', S().tracks.map(q => g.nice(q.name)), z.t, v => act('zone.track', { z: i, value: v })), num('Up or down', i, 'tr', z.tr || 0, -48, 48, { def: 0, format: v => (v > 0 ? '+' : '') + Math.round(v) }), num('Softest', i, 'vlo', z.vlo || 1, 1, 127), num('Hardest', i, 'vhi', z.vhi || 127, 1, 127, { def: 127 }),
         g.G.pick('MIDI channel', ['Any'].concat(Array.from({ length: 16 }, (_, c) => String(c + 1))), z.ch || 0, v => act('zone.ch', { z: i, value: v })), fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(z.pedal !== 0), 'aria-label': 'Pedal, zone ' + (i + 1), 'data-k': 'zoneped' + i, onclick: () => act('zone.pedal', { z: i }) }, h('i')), 'Pedal'), fld(btn('Take it away', 'zonebin' + i, () => act('zone.remove', { z: i })), '')] })) }; };
 
@@ -43,9 +77,9 @@ window.S88Daw.plug('sound', g => {
   const reads = (f, v) => f.key === 'rate' ? +(v / 1000).toFixed(2) + ' kHz' : f.key === 'memory' ? v >= 1024 ? +(v / 1024).toFixed(1) + ' MB' : v + ' KB' : String(v), called = p => ({ FREE: 'Nothing' })[p.name] || g.nice(p.name).replace(/khz/, 'kHz');
   function limits() {
     const now = L.of(S()) || {}, set = L.presetOf(S()), i = L.PRESETS.findIndex(p => p === set || p.name === (set && set.name || set)), held = L.FIELDS.filter(f => now[f.key]), says = held.map(f => g.nice(f.name) + ' ' + reads(f, now[f.key])).concat(now.converter && now.converter !== L.CONVERTERS[0] ? ['Converter ' + g.nice(now.converter)] : []);
-    return { id: 'limits', name: 'Limits on the song', sections: [{ w: [3, 3, 4], body: () => { const l = L.PRESETS.map(called).concat(i < 0 ? ['My own'] : []), at = i < 0 ? L.PRESETS.length : i; return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '10px', 'font-size': '14px', overflow: 'auto' } }, h('select', { class: 'pl-pick', 'aria-label': 'Held to', 'data-k': 'heldto', style: { flex: 'none', width: '100%' }, onchange: e => { const p = L.PRESETS[e.target.selectedIndex]; if (p) act('limits.preset', { name: p.name }); } }, l.map((n, j) => h('option', { selected: j === at }, n === 'Nothing' ? 'No limits' : n))), h('div', { style: { 'line-height': '1.6', color: says.length ? 'var(--pl-ink)' : 'var(--pl-soft)' } }, says.length ? says.map(x => h('div', null, x)) : 'Hold the song to what a smaller machine can do')); } }],
+    return { id: 'limits', name: trText('voice.limits', 'Limits on the song'), sections: [{ w: [3, 3, 4], body: () => { const l = L.PRESETS.map(called).concat(i < 0 ? ['My own'] : []), at = i < 0 ? L.PRESETS.length : i; return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '10px', 'font-size': '14px', overflow: 'auto' } }, h('select', { class: 'pl-pick', 'aria-label': 'Held to', 'data-k': 'heldto', style: { flex: 'none', width: '100%' }, onchange: e => { const p = L.PRESETS[e.target.selectedIndex]; if (p) act('limits.preset', { name: p.name }); } }, l.map((n, j) => h('option', { selected: j === at }, n === 'Nothing' ? trText('app.noLimit', 'No limits') : n))), h('div', { style: { 'line-height': '1.6', color: says.length ? 'var(--pl-ink)' : 'var(--pl-soft)' } }, says.length ? says.map(x => h('div', null, x)) : 'Hold the song to what a smaller machine can do')); } }],
       more: () => [{ name: 'Each one', list: L.FIELDS.map(f => { const l = [0, ...new Set(CHOICES[f.key].concat(now[f.key] || []))].filter(v => !v || v <= f.hi).sort((a, b) => a - b), e = g.G.pick(g.nice(f.name), l.map(v => v ? reads(f, v) : 'Free'), l.indexOf(now[f.key] || 0), v => act('limits.set', { key: f.key, value: l[v] })); e.title = f.tip; return e; }).concat(g.G.pick('Converter', L.CONVERTERS.map(c => g.nice(c)), Math.max(0, L.CONVERTERS.indexOf(now.converter)), v => act('limits.converter', { value: L.CONVERTERS[v] }))) }] };
   }
-  return [tr.mode !== 4 && whole(), tr.mode !== 4 && zones(), limits()].filter(Boolean);
+  return [tr.mode !== 4 && whole(), tr.mode < 3 && lyrics(), tr.mode !== 4 && zones(), limits()].filter(Boolean);
 });
 })();

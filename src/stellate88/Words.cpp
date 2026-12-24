@@ -12,12 +12,19 @@
 
 namespace s88 {
 
-const char* const LANG_NAMES[3] = { "EN", "LA", "JA" };
+const char* const LANG_NAMES[LANG_COUNT] = { "EN", "LA", "JA", "ES", "KO", "FR", "DE", "IT", "PT", "IPA" };
 int langFromName(const std::string& s) {
     std::string u;
     for (char c : s) u += char(std::toupper((unsigned char)c));
     if (u == "LA" || u == "LATIN") return LANG_LA;
     if (u == "JA" || u == "JAPANESE") return LANG_JA;
+    if (u == "ES" || u == "SPANISH") return LANG_ES;
+    if (u == "KO" || u == "KOREAN") return LANG_KO;
+    if (u == "FR" || u == "FRENCH") return LANG_FR;
+    if (u == "DE" || u == "GERMAN") return LANG_DE;
+    if (u == "IT" || u == "ITALIAN") return LANG_IT;
+    if (u == "PT" || u == "PORTUGUESE") return LANG_PT;
+    if (u == "IPA") return LANG_IPA;
     return LANG_EN;
 }
 
@@ -93,7 +100,7 @@ bool legalOnset(const std::vector<Ph>& ph, int a, int b, int lang, int nextV) {
     const int n = b - a;
     if (n == 0) return true;
     auto at = [&](int k) { return int(ph[size_t(a + k)].ph); };
-    if (lang == LANG_JA) return true; // (moras come with their own boundaries)
+    if (lang == LANG_JA || lang == LANG_KO) return true; // (moras / Hangul syllables keep their own boundaries)
     if (n == 1) return at(0) != PH_NG;
     const bool liquidR = [&] { const int x = at(n - 1); return x == PH_R || x == PH_DX; }();
     if (lang == LANG_LA) {
@@ -655,6 +662,425 @@ std::vector<Mora> moras(const std::string& romaji) {
 }
 } // namespace
 
+// ====================================================================== multilingual G2P (ES, KO, FR, DE, IT, PT, IPA)
+namespace {
+void appendUtf8(std::string& out, uint32_t cp) {
+    if (cp < 0x80) out += char(cp);
+    else if (cp < 0x800) { out += char(0xC0 | (cp >> 6)); out += char(0x80 | (cp & 0x3F)); }
+    else if (cp < 0x10000) { out += char(0xE0 | (cp >> 12)); out += char(0x80 | ((cp >> 6) & 0x3F)); out += char(0x80 | (cp & 0x3F)); }
+    else { out += char(0xF0 | (cp >> 18)); out += char(0x80 | ((cp >> 12) & 0x3F)); out += char(0x80 | ((cp >> 6) & 0x3F)); out += char(0x80 | (cp & 0x3F)); }
+}
+std::vector<uint32_t> toCodepoints(const std::string& s) {
+    std::vector<uint32_t> cps;
+    size_t i = 0;
+    while (i < s.size()) {
+        uint32_t cp = utf8At(s, i);
+        if (cp >= 'A' && cp <= 'Z') cp += 32;
+        else if (cp >= 0xC0 && cp <= 0xDE && cp != 0xD7) cp += 32;
+        cps.push_back(cp);
+    }
+    return cps;
+}
+char stripCp(uint32_t cp) {
+    if (cp < 0x80) return char(cp);
+    switch (cp) {
+    case 0xE0: case 0xE1: case 0xE2: case 0xE3: case 0xE4: case 0xE5: case 0xE6: return 'a';
+    case 0xE7: return 'c';
+    case 0xE8: case 0xE9: case 0xEA: case 0xEB: return 'e';
+    case 0xEC: case 0xED: case 0xEE: case 0xEF: return 'i';
+    case 0xF1: return 'n';
+    case 0xF2: case 0xF3: case 0xF4: case 0xF5: case 0xF6: case 0x153: return 'o';
+    case 0xF9: case 0xFA: case 0xFB: case 0xFC: return 'u';
+    case 0xFD: case 0xFF: return 'y';
+    case 0xDF: return 's';
+    default: return 0;
+    }
+}
+bool isBaseVowel(char c) { return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y'; }
+bool isAcuteEs(uint32_t cp) { return cp == 0xE1 || cp == 0xE9 || cp == 0xED || cp == 0xF3 || cp == 0xFA; }
+void applyStress(std::vector<Ph>& ph, int pick) {
+    std::vector<size_t> vs;
+    for (size_t i = 0; i < ph.size(); ++i) if (isV(ph[i].ph)) vs.push_back(i);
+    if (vs.empty()) return;
+    const int p = std::max(0, std::min(int(vs.size()) - 1, pick));
+    for (size_t k = 0; k < vs.size(); ++k) {
+        Ph& x = ph[vs[k]];
+        x.stress = uint8_t(int(k) == p && x.ph != PH_AX ? 1 : 0);
+    }
+}
+int consonantPh(char c) {
+    switch (c) {
+    case 'b': return PH_B; case 'd': return PH_D; case 'f': return PH_F; case 'g': return PH_G;
+    case 'h': return PH_HH; case 'k': return PH_K; case 'l': return PH_L; case 'm': return PH_M;
+    case 'n': return PH_N; case 'p': return PH_P; case 'q': return PH_K; case 'r': return PH_R;
+    case 's': return PH_S; case 't': return PH_T; case 'v': return PH_V; case 'w': return PH_W;
+    case 'y': return PH_Y; case 'z': return PH_Z; default: return -1;
+    }
+}
+
+std::vector<Ph> spanishG2P(const std::string& w) {
+    const auto cps = toCodepoints(w);
+    std::vector<Ph> ph;
+    int explicitStress = -1, sylCount = 0;
+    std::string base;
+    for (uint32_t cp : cps) { char b = stripCp(cp); if (b) base += b; }
+    const size_t L = cps.size();
+    auto B = [&](size_t idx) -> char { return idx < L ? stripCp(cps[idx]) : 0; };
+    for (size_t i = 0; i < L;) {
+        const uint32_t cp = cps[i];
+        const char b = B(i), n = B(i + 1), n2 = B(i + 2), prev = i > 0 ? B(i - 1) : 0;
+        if (b == 'c' && n == 'h') { ph.push_back(P(PH_CH)); i += 2; continue; }
+        if (b == 'l' && n == 'l') { ph.push_back(P(PH_Y)); i += 2; continue; }
+        if (b == 'r' && n == 'r') { ph.push_back(P(PH_RR)); i += 2; continue; }
+        if (b == 'q' && n == 'u') { ph.push_back(P(PH_K)); i += 2; continue; }
+        if (b == 'g' && n == 'u' && (n2 == 'e' || n2 == 'i')) { ph.push_back(P(PH_G)); i += 2; continue; }
+        if (cp == 0xF1) { ph.push_back(P(PH_N)); ph.push_back(P(PH_Y)); ++i; continue; } // ñ
+        if (cp == 0xFC) { ph.push_back(P(PH_W)); ++i; continue; } // ü
+        if (isBaseVowel(b) && !(b == 'y' && (isBaseVowel(n) || i == 0))) {
+            if (isAcuteEs(cp)) explicitStress = sylCount;
+            ++sylCount;
+            const int vp = b == 'a' ? PH_AA : b == 'e' ? PH_E : (b == 'i' || b == 'y') ? PH_IY : b == 'o' ? PH_O : PH_UW;
+            ph.push_back(P(vp));
+            ++i;
+            continue;
+        }
+        if (b == 'h') { ++i; continue; }
+        if (b == 'c') ph.push_back(P(n == 'e' || n == 'i' ? PH_S : PH_K));
+        else if (b == 'g') ph.push_back(P(n == 'e' || n == 'i' ? PH_HH : PH_G));
+        else if (b == 'j') ph.push_back(P(PH_HH));
+        else if (b == 'z') ph.push_back(P(PH_S));
+        else if (b == 'v' || b == 'b') ph.push_back(P(PH_B));
+        else if (b == 'r') ph.push_back(P(i == 0 || prev == 'n' || prev == 'l' || prev == 's' ? PH_RR : PH_DX));
+        else if (b == 'x') { ph.push_back(P(PH_K)); ph.push_back(P(PH_S)); }
+        else if (b == 'y') ph.push_back(P(PH_Y));
+        else { const int cid = consonantPh(b); if (cid >= 0) ph.push_back(P(cid)); }
+        ++i;
+    }
+    const char last = base.empty() ? 0 : base.back();
+    const bool penult = last == 'a' || last == 'e' || last == 'i' || last == 'o' || last == 'u' || last == 'n' || last == 's';
+    const int pick = explicitStress >= 0 ? explicitStress : (sylCount >= 2 && penult ? sylCount - 2 : std::max(0, sylCount - 1));
+    applyStress(ph, pick);
+    return ph;
+}
+
+bool decomposeHangulCp(uint32_t cp, std::vector<Ph>& out) {
+    if (cp < 0xAC00 || cp > 0xD7A3) return false;
+    static const int CHO[19] = { PH_G, PH_K, PH_N, PH_D, PH_T, PH_DX, PH_M, PH_B, PH_P, PH_S, PH_S, -1, PH_JH, PH_CH, PH_CH, PH_K, PH_T, PH_P, PH_HH };
+    static const int JUNG[21][2] = {
+        { PH_AA, -1 }, { PH_EH, -1 }, { PH_Y, PH_AA }, { PH_Y, PH_EH }, { PH_AO, -1 }, { PH_E, -1 }, { PH_Y, PH_AO }, { PH_Y, PH_E },
+        { PH_O, -1 }, { PH_W, PH_AA }, { PH_W, PH_EH }, { PH_W, PH_E }, { PH_Y, PH_O }, { PH_UW, -1 }, { PH_W, PH_AO }, { PH_W, PH_E },
+        { PH_W, PH_IY }, { PH_Y, PH_UW }, { PH_AX, -1 }, { PH_AX, PH_IY }, { PH_IY, -1 },
+    };
+    static const int JONG[28] = {
+        -1, PH_K, PH_K, PH_K, PH_N, PH_N, PH_N, PH_T, PH_L, PH_K, PH_M, PH_L, PH_L, PH_L,
+        PH_P, PH_L, PH_M, PH_P, PH_P, PH_T, PH_T, PH_NG, PH_T, PH_T, PH_K, PH_T, PH_P, PH_T,
+    };
+    const uint32_t s = cp - 0xAC00;
+    const uint32_t cho = s / 588, jung = (s % 588) / 28, jong = s % 28;
+    if (CHO[cho] >= 0) out.push_back(P(CHO[cho]));
+    for (int k = 0; k < 2; ++k) {
+        const int v = JUNG[jung][k];
+        if (v >= 0) out.push_back(P(v, isV(v) && v != PH_AX ? 1 : 0));
+    }
+    if (JONG[jong] >= 0) out.push_back(P(JONG[jong]));
+    return true;
+}
+
+std::vector<Ph> koreanG2P(const std::string& w) {
+    const auto cps = toCodepoints(w);
+    std::vector<Ph> out;
+    bool hasHangul = false;
+    for (uint32_t cp : cps) if (decomposeHangulCp(cp, out)) hasHangul = true;
+    return hasHangul ? out : spanishG2P(w);
+}
+
+std::vector<Ph> frenchG2P(const std::string& w) {
+    const auto cps = toCodepoints(w);
+    std::vector<Ph> ph;
+    const size_t L = cps.size();
+    auto B = [&](size_t idx) -> char { return idx < L ? stripCp(cps[idx]) : 0; };
+    for (size_t i = 0; i < L;) {
+        const uint32_t cp = cps[i];
+        const char b = B(i), n = B(i + 1), n2 = B(i + 2), prev = i > 0 ? B(i - 1) : 0;
+        const bool end = i + 1 >= L, end2 = i + 2 >= L;
+        if (b == 'e' && n == 'a' && n2 == 'u') { ph.push_back(P(PH_O)); i += 3; continue; }
+        if ((b == 'o' || cp == 0x153) && n == 'e' && n2 == 'u') { ph.push_back(P(PH_ER)); i += 3; continue; }
+        if (b == 'c' && n == 'h') { ph.push_back(P(PH_SH)); i += 2; continue; }
+        if (b == 'p' && n == 'h') { ph.push_back(P(PH_F)); i += 2; continue; }
+        if (b == 'g' && n == 'n') { ph.push_back(P(PH_N)); ph.push_back(P(PH_Y)); i += 2; continue; }
+        if (b == 'q' && n == 'u') { ph.push_back(P(PH_K)); i += 2; continue; }
+        if (b == 'o' && n == 'u') { ph.push_back(P(PH_UW)); i += 2; continue; }
+        if (b == 'o' && n == 'i') { ph.push_back(P(PH_W)); ph.push_back(P(PH_AA)); i += 2; continue; }
+        if (b == 'a' && n == 'u') { ph.push_back(P(PH_O)); i += 2; continue; }
+        if ((b == 'a' || b == 'e') && n == 'i' && !isBaseVowel(n2)) { ph.push_back(P(PH_EH)); i += 2; continue; }
+        if ((b == 'e' && n == 'u') || cp == 0x153) { ph.push_back(P(PH_ER)); i += cp == 0x153 ? 1 : 2; continue; }
+        if (b == 'i' && n == 'l' && n2 == 'l' && isBaseVowel(prev)) { ph.push_back(P(PH_Y)); i += 3; continue; }
+        if ((n == 'n' || n == 'm') && (end2 || (!isBaseVowel(n2) && n2 != n))) {
+            if (b == 'a' || b == 'e') { ph.push_back(P(PH_AA)); ph.push_back(P(PH_NG)); i += 2; continue; }
+            if (b == 'o') { ph.push_back(P(PH_AO)); ph.push_back(P(PH_NG)); i += 2; continue; }
+            if (b == 'i' || b == 'u') { ph.push_back(P(PH_AE)); ph.push_back(P(PH_NG)); i += 2; continue; }
+        }
+        if (cp == 0xE9) { ph.push_back(P(PH_E)); ++i; continue; }
+        if (cp == 0xE8 || cp == 0xEA || cp == 0xEB) { ph.push_back(P(PH_EH)); ++i; continue; }
+        if (cp == 0xE7) { ph.push_back(P(PH_S)); ++i; continue; }
+        if (b == 'e' && end) { bool hv = false; for (const auto& q : ph) if (isV(q.ph)) hv = true; if (hv) { ++i; continue; } }
+        if (end && L > 1 && (b == 's' || b == 't' || b == 'd' || b == 'p' || b == 'x' || b == 'z')) { ++i; continue; }
+        if (b == 'h') { ++i; continue; }
+        if (isBaseVowel(b)) ph.push_back(P(b == 'a' ? PH_AA : b == 'e' ? PH_AX : (b == 'i' || b == 'y') ? PH_IY : b == 'o' ? PH_O : PH_UW));
+        else if (b == 'c') ph.push_back(P(n == 'e' || n == 'i' || n == 'y' ? PH_S : PH_K));
+        else if (b == 'g') ph.push_back(P(n == 'e' || n == 'i' || n == 'y' ? PH_ZH : PH_G));
+        else if (b == 'j') ph.push_back(P(PH_ZH));
+        else if (b == 's') ph.push_back(P(isBaseVowel(prev) && isBaseVowel(n) ? PH_Z : PH_S));
+        else if (b == 'x') { ph.push_back(P(PH_K)); ph.push_back(P(PH_S)); }
+        else { const int cid = consonantPh(b); if (cid >= 0) ph.push_back(P(cid)); }
+        ++i;
+    }
+    int nv = 0; for (const auto& q : ph) if (isV(q.ph)) ++nv;
+    applyStress(ph, std::max(0, nv - 1));
+    return ph;
+}
+
+std::vector<Ph> germanG2P(const std::string& w) {
+    std::vector<uint32_t> cps;
+    for (uint32_t cp : toCodepoints(w)) {
+        if (cp == 0xDF) { cps.push_back('s'); cps.push_back('s'); } // ß
+        else cps.push_back(cp);
+    }
+    std::vector<Ph> ph;
+    const size_t L = cps.size();
+    auto isGV = [&](uint32_t cp) { return cp == 'a' || cp == 'e' || cp == 'i' || cp == 'o' || cp == 'u' || cp == 'y' || cp == 0xE4 || cp == 0xF6 || cp == 0xFC; };
+    auto C = [&](size_t idx) -> uint32_t { return idx < L ? cps[idx] : 0; };
+    std::string asc;
+    for (uint32_t cp : cps) asc += (cp < 0x80 ? char(cp) : '_');
+    const bool unstressedPre = asc.size() >= 4 && (asc.compare(0, 2, "be") == 0 || asc.compare(0, 2, "ge") == 0 || asc.compare(0, 2, "er") == 0 || asc.compare(0, 3, "ver") == 0 || asc.compare(0, 3, "zer") == 0 || asc.compare(0, 3, "ent") == 0 || asc.compare(0, 3, "emp") == 0);
+    for (size_t i = 0; i < L;) {
+        const uint32_t c = cps[i], n = C(i + 1), n2 = C(i + 2), prev = i > 0 ? C(i - 1) : 0;
+        const bool end = i + 1 >= L;
+        if (c == 's' && n == 'c' && n2 == 'h') { ph.push_back(P(PH_SH)); i += 3; continue; }
+        if (c == 'c' && n == 'h') { ph.push_back(P(prev == 'a' || prev == 'o' || prev == 'u' ? PH_HH : PH_SH)); i += 2; continue; }
+        if ((c == 'e' || c == 'a') && (n == 'i' || n == 'y')) { ph.push_back(P(PH_AY)); i += 2; continue; }
+        if ((c == 'e' || c == 0xE4) && n == 'u') { ph.push_back(P(PH_OY)); i += 2; continue; }
+        if (c == 'i' && n == 'e') { ph.push_back(P(PH_IY)); i += 2; continue; }
+        if (c == 'a' && n == 'u') { ph.push_back(P(PH_AW)); i += 2; continue; }
+        if (c == 'n' && n == 'g') { ph.push_back(P(PH_NG)); i += 2; continue; }
+        if (c == 'n' && n == 'k') { ph.push_back(P(PH_NG)); ph.push_back(P(PH_K)); i += 2; continue; }
+        if (c == 'q' && n == 'u') { ph.push_back(P(PH_K)); ph.push_back(P(PH_V)); i += 2; continue; }
+        if (c == 'p' && n == 'h') { ph.push_back(P(PH_F)); i += 2; continue; }
+        if (c == 't' && n == 'z') { ph.push_back(P(PH_T)); ph.push_back(P(PH_S)); i += 2; continue; }
+        if (c == 's' && (n == 'p' || n == 't') && i == 0) { ph.push_back(P(PH_SH)); ++i; continue; }
+        if (c == 'h' && isGV(prev)) { ++i; continue; }
+        if (c == 0xE4) ph.push_back(P(PH_EH));
+        else if (c == 0xF6) ph.push_back(P(PH_ER));
+        else if (c == 0xFC) ph.push_back(P(PH_IY));
+        else if (c == 'a') ph.push_back(P(PH_AA));
+        else if (c == 'e') ph.push_back(P(end ? PH_AX : PH_E));
+        else if (c == 'i' || c == 'y') ph.push_back(P(PH_IY));
+        else if (c == 'o') ph.push_back(P(PH_O));
+        else if (c == 'u') ph.push_back(P(PH_UW));
+        else if (c == 'w') ph.push_back(P(PH_V));
+        else if (c == 'v') ph.push_back(P(PH_F));
+        else if (c == 'j') ph.push_back(P(PH_Y));
+        else if (c == 'z') { ph.push_back(P(PH_T)); ph.push_back(P(PH_S)); }
+        else if (c == 's') ph.push_back(P(isGV(n) ? PH_Z : PH_S));
+        else if (c == 'c') ph.push_back(P(n == 'e' || n == 'i' ? PH_T : PH_K));
+        else if (c == 'b') ph.push_back(P(end ? PH_P : PH_B));
+        else if (c == 'd') ph.push_back(P(end ? PH_T : PH_D));
+        else if (c == 'g') ph.push_back(P(end ? PH_K : PH_G));
+        else if (c == 'x') { ph.push_back(P(PH_K)); ph.push_back(P(PH_S)); }
+        else if (c == 'r') ph.push_back(P(end ? PH_AX : PH_R));
+        else if (c < 0x80) { const int cid = consonantPh(char(c)); if (cid >= 0) ph.push_back(P(cid)); }
+        if (n == c && !isGV(c) && c != 's') ++i;
+        ++i;
+    }
+    int nv = 0; for (const auto& q : ph) if (isV(q.ph)) ++nv;
+    applyStress(ph, unstressedPre && nv >= 2 ? 1 : 0);
+    return ph;
+}
+
+std::vector<Ph> italianG2P(const std::string& w) {
+    const auto cps = toCodepoints(w);
+    std::vector<Ph> ph;
+    int explicitStress = -1, sylCount = 0;
+    const size_t L = cps.size();
+    auto B = [&](size_t idx) -> char { return idx < L ? stripCp(cps[idx]) : 0; };
+    auto soft = [](char c) { return c == 'e' || c == 'i'; };
+    for (size_t i = 0; i < L;) {
+        const uint32_t cp = cps[i];
+        const char b = B(i), n = B(i + 1), n2 = B(i + 2);
+        if (b == 'g' && n == 'l' && n2 == 'i') { ph.push_back(P(PH_L)); ph.push_back(P(PH_Y)); i += 3; continue; }
+        if (b == 'g' && n == 'n') { ph.push_back(P(PH_N)); ph.push_back(P(PH_Y)); i += 2; continue; }
+        if (b == 's' && n == 'c' && n2 == 'h') { ph.push_back(P(PH_S)); ph.push_back(P(PH_K)); i += 3; continue; }
+        if (b == 's' && n == 'c' && soft(n2)) { ph.push_back(P(PH_SH)); i += 2; continue; }
+        if (b == 'c' && n == 'h') { ph.push_back(P(PH_K)); i += 2; continue; }
+        if (b == 'g' && n == 'h') { ph.push_back(P(PH_G)); i += 2; continue; }
+        if (b == 'q' && n == 'u') { ph.push_back(P(PH_K)); ph.push_back(P(PH_W)); i += 2; continue; }
+        if (b == 'c' && n == 'i' && (n2 == 'a' || n2 == 'o' || n2 == 'u')) { ph.push_back(P(PH_CH)); i += 2; continue; }
+        if (b == 'g' && n == 'i' && (n2 == 'a' || n2 == 'o' || n2 == 'u')) { ph.push_back(P(PH_JH)); i += 2; continue; }
+        if (b == 'r' && n == 'r') { ph.push_back(P(PH_RR)); i += 2; continue; }
+        if (b == 'h') { ++i; continue; }
+        if (isBaseVowel(b) && b != 'y') {
+            if (cp == 0xE0 || cp == 0xE8 || cp == 0xE9 || cp == 0xEC || cp == 0xF2 || cp == 0xF3 || cp == 0xF9) explicitStress = sylCount;
+            ++sylCount;
+            const int vp = cp == 0xE8 ? PH_EH : cp == 0xF2 ? PH_AO : b == 'a' ? PH_AA : b == 'e' ? PH_E : b == 'i' ? PH_IY : b == 'o' ? PH_O : PH_UW;
+            ph.push_back(P(vp));
+        } else if (b == 'c') ph.push_back(P(soft(n) ? PH_CH : PH_K));
+        else if (b == 'g') ph.push_back(P(soft(n) ? PH_JH : PH_G));
+        else if (b == 'z') { ph.push_back(P(PH_T)); ph.push_back(P(PH_S)); }
+        else if (b == 'r') ph.push_back(P(PH_DX));
+        else { const int cid = consonantPh(b); if (cid >= 0) ph.push_back(P(cid)); }
+        if (n == b && !isBaseVowel(b) && b != 'r' && !ph.empty()) { ph.back().flags |= PF_LONG; ++i; }
+        ++i;
+    }
+    const int pick = explicitStress >= 0 ? explicitStress : std::max(0, sylCount - 2);
+    applyStress(ph, pick);
+    return ph;
+}
+
+std::vector<Ph> portugueseG2P(const std::string& w) {
+    const auto cps = toCodepoints(w);
+    std::vector<Ph> ph;
+    std::string base;
+    for (uint32_t cp : cps) { char b = stripCp(cp); if (b) base += b; }
+    int explicitStress = -1, sylCount = 0;
+    const size_t L = cps.size();
+    auto B = [&](size_t idx) -> char { return idx < L ? stripCp(cps[idx]) : 0; };
+    auto isPtStress = [](uint32_t cp) { return cp == 0xE1 || cp == 0xE2 || cp == 0xE0 || cp == 0xE9 || cp == 0xEA || cp == 0xED || cp == 0xF3 || cp == 0xF4 || cp == 0xFA; };
+    for (size_t i = 0; i < L;) {
+        const uint32_t cp = cps[i];
+        const char b = B(i), n = B(i + 1), n2 = B(i + 2), prev = i > 0 ? B(i - 1) : 0;
+        const bool end = i + 1 >= L, end2 = i + 2 >= L;
+        if (cp == 0xE3 && n == 'o') { explicitStress = sylCount++; ph.push_back(P(PH_AW)); ph.push_back(P(PH_NG)); i += 2; continue; }
+        if (cp == 0xF5 && n == 'e') { explicitStress = sylCount++; ph.push_back(P(PH_OY)); ph.push_back(P(PH_NG)); i += 2; continue; }
+        if (cp == 0xE3 && n == 'e') { explicitStress = sylCount++; ph.push_back(P(PH_AY)); ph.push_back(P(PH_NG)); i += 2; continue; }
+        if (b == 'n' && n == 'h') { ph.push_back(P(PH_N)); ph.push_back(P(PH_Y)); i += 2; continue; }
+        if (b == 'l' && n == 'h') { ph.push_back(P(PH_L)); ph.push_back(P(PH_Y)); i += 2; continue; }
+        if (b == 'c' && n == 'h') { ph.push_back(P(PH_SH)); i += 2; continue; }
+        if (b == 'q' && n == 'u' && (n2 == 'e' || n2 == 'i')) { ph.push_back(P(PH_K)); i += 2; continue; }
+        if (b == 'g' && n == 'u' && (n2 == 'e' || n2 == 'i')) { ph.push_back(P(PH_G)); i += 2; continue; }
+        if (b == 'r' && n == 'r') { ph.push_back(P(PH_HH)); i += 2; continue; }
+        if (cp == 0xE3) { explicitStress = sylCount++; ph.push_back(P(PH_AA)); ph.push_back(P(PH_NG)); ++i; continue; }
+        if (cp == 0xF5) { explicitStress = sylCount++; ph.push_back(P(PH_O)); ph.push_back(P(PH_NG)); ++i; continue; }
+        if (cp == 0xE7) { ph.push_back(P(PH_S)); ++i; continue; }
+        if (b == 'h') { ++i; continue; }
+        if (isBaseVowel(b) && b != 'y' && (n == 'm' || n == 'n') && (end2 || !isBaseVowel(n2))) {
+            if (isPtStress(cp)) explicitStress = sylCount;
+            ++sylCount;
+            ph.push_back(P(b == 'a' ? PH_AA : b == 'e' ? PH_E : b == 'i' ? PH_IY : b == 'o' ? PH_O : PH_UW));
+            ph.push_back(P(PH_NG));
+            i += 2;
+            continue;
+        }
+        if (isBaseVowel(b) && b != 'y') {
+            if (isPtStress(cp)) explicitStress = sylCount;
+            ++sylCount;
+            if (end && !isPtStress(cp) && sylCount > 1 && b == 'e') ph.push_back(P(PH_IY));
+            else if (end && !isPtStress(cp) && sylCount > 1 && b == 'o') ph.push_back(P(PH_UW));
+            else ph.push_back(P(cp == 0xE9 ? PH_EH : cp == 0xF3 ? PH_AO : b == 'a' ? PH_AA : b == 'e' ? PH_E : b == 'i' ? PH_IY : b == 'o' ? PH_O : PH_UW));
+        } else if (b == 'c') ph.push_back(P(n == 'e' || n == 'i' ? PH_S : PH_K));
+        else if (b == 'g') ph.push_back(P(n == 'e' || n == 'i' ? PH_ZH : PH_G));
+        else if (b == 'j') ph.push_back(P(PH_ZH));
+        else if (b == 'x') ph.push_back(P(PH_SH));
+        else if (b == 's') ph.push_back(P(isBaseVowel(prev) && isBaseVowel(n) ? PH_Z : PH_S));
+        else if (b == 'r') ph.push_back(P(i == 0 ? PH_HH : PH_DX));
+        else if (b == 'l') ph.push_back(P(!n || !isBaseVowel(n) ? PH_W : PH_L));
+        else { const int cid = consonantPh(b); if (cid >= 0) ph.push_back(P(cid)); }
+        ++i;
+    }
+    auto endsWith = [&](const char* suf) { const size_t sl = std::strlen(suf); return base.size() >= sl && base.compare(base.size() - sl, sl, suf) == 0; };
+    const bool penult = endsWith("a") || endsWith("e") || endsWith("o") || endsWith("as") || endsWith("es") || endsWith("os") || endsWith("em") || endsWith("ens");
+    const int pick = explicitStress >= 0 ? explicitStress : (sylCount >= 2 && penult ? sylCount - 2 : std::max(0, sylCount - 1));
+    applyStress(ph, pick);
+    return ph;
+}
+
+std::vector<Ph> ipaG2P(const std::string& w) {
+    std::vector<uint32_t> cps;
+    size_t idx = 0;
+    while (idx < w.size()) {
+        uint32_t cp = utf8At(w, idx);
+        if (cp == '/' || cp == '[' || cp == ']' || cp == '.' || cp == 0x0361 || cp == 0x035C) continue;
+        cps.push_back(cp);
+    }
+    std::vector<Ph> ph;
+    int nextStress = 0;
+    for (size_t i = 0; i < cps.size(); ++i) {
+        const uint32_t cp = cps[i], nx = i + 1 < cps.size() ? cps[i + 1] : 0;
+        if (cp == 0x02C8) { nextStress = 1; continue; } // ˈ
+        if (cp == 0x02CC) { nextStress = 2; continue; } // ˌ
+        if (cp == 0x02D0 || cp == ':') { if (!ph.empty()) ph.back().flags |= PF_LONG; continue; } // ː
+        if (cp == ' ') continue;
+        auto push = [&](int p) { ph.push_back(P(p, isV(p) ? nextStress : 0)); if (isV(p)) nextStress = 0; };
+        if (cp == 't' && nx == 0x0283) { push(PH_CH); ++i; continue; } // tʃ
+        if (cp == 'd' && nx == 0x0292) { push(PH_JH); ++i; continue; } // dʒ
+        if (cp == 'a' && nx == 0x026A) { push(PH_AY); ++i; continue; } // aɪ
+        if (cp == 'a' && nx == 0x028A) { push(PH_AW); ++i; continue; } // aʊ
+        if (cp == 0x0254 && nx == 0x026A) { push(PH_OY); ++i; continue; } // ɔɪ
+        if (cp == 'e' && nx == 0x026A) { push(PH_EY); ++i; continue; } // eɪ
+        if (cp == 'o' && nx == 0x028A) { push(PH_OW); ++i; continue; } // oʊ
+        switch (cp) {
+        case 'i': case 'y': push(PH_IY); break; case 0x026A: push(PH_IH); break;
+        case 'e': push(PH_E); break; case 0x025B: push(PH_EH); break;
+        case 0x00E6: push(PH_AE); break; case 'a': case 0x0251: push(PH_AA); break;
+        case 0x0250: case 0x028C: push(PH_AH); break; case 0x0252: case 0x0254: push(PH_AO); break;
+        case 'o': push(PH_O); break; case 0x028A: push(PH_UH); break; case 'u': push(PH_UW); break;
+        case 0x0259: push(PH_AX); break; case 0x025C: case 0x025D: case 0x025A: case 0x00F8: case 0x0153: push(PH_ER); break;
+        case 'p': push(PH_P); break; case 'b': push(PH_B); break; case 't': push(PH_T); break;
+        case 'd': push(PH_D); break; case 'k': push(PH_K); break; case 'g': case 0x0261: push(PH_G); break;
+        case 0x0294: push(PH_Q); break; case 'f': push(PH_F); break; case 'v': push(PH_V); break;
+        case 0x03B8: push(PH_TH); break; case 0x00F0: push(PH_DH); break;
+        case 's': push(PH_S); break; case 'z': push(PH_Z); break;
+        case 0x0283: push(PH_SH); break; case 0x0292: push(PH_ZH); break;
+        case 'h': case 'x': case 0x00E7: case 0x03C7: case 0x0127: push(PH_HH); break;
+        case 'm': push(PH_M); break; case 'n': push(PH_N); break; case 0x014B: push(PH_NG); break;
+        case 0x0272: push(PH_N); push(PH_Y); break;
+        case 'l': case 0x026B: push(PH_L); break; case 0x028E: push(PH_L); push(PH_Y); break;
+        case 0x0279: case 'r': case 0x0281: push(PH_R); break; case 0x027E: push(PH_DX); break;
+        case 'j': push(PH_Y); break; case 'w': push(PH_W); break;
+        default: break;
+        }
+    }
+    bool hasPrimary = false;
+    for (const auto& x : ph) if (isV(x.ph) && x.stress == 1) { hasPrimary = true; break; }
+    if (!hasPrimary) {
+        for (auto& x : ph) if (isV(x.ph)) { x.stress = 1; break; }
+    }
+    return ph;
+}
+
+std::vector<std::string> splitUtf8Syllables(const std::string& w, int k) {
+    const auto cps = toCodepoints(w);
+    const bool hasNonAscii = [&] { for (uint32_t c : cps) if (c >= 0x80) return true; return false; }();
+    (void)hasNonAscii;
+    std::vector<std::pair<size_t, size_t>> vg;
+    for (size_t i = 0; i < cps.size();) {
+        if (!isBaseVowel(stripCp(cps[i]))) { ++i; continue; }
+        size_t j = i + 1;
+        while (j < cps.size() && isBaseVowel(stripCp(cps[j]))) ++j;
+        vg.push_back({ i, j });
+        i = j;
+    }
+    while (int(vg.size()) > k && vg.size() > 1) { vg[vg.size() - 2].second = vg.back().second; vg.pop_back(); }
+    if (vg.size() <= 1) return { w };
+    std::vector<size_t> cuts;
+    for (size_t q = 0; q + 1 < vg.size(); ++q) {
+        const size_t a = vg[q].second, b = vg[q + 1].first;
+        cuts.push_back(b > a ? b - 1 : b);
+    }
+    std::vector<std::string> out;
+    size_t s0 = 0;
+    for (size_t c : cuts) {
+        std::string part;
+        for (size_t i = s0; i < c; ++i) appendUtf8(part, cps[i]);
+        out.push_back(part);
+        s0 = c;
+    }
+    std::string tail;
+    for (size_t i = s0; i < cps.size(); ++i) appendUtf8(tail, cps[i]);
+    out.push_back(tail);
+    return out;
+}
+} // namespace
+
 // ====================================================================== a word's pronunciation
 static Pron pronounceEn(const std::string& w);
 Pron pronounce(const std::string& word, int lang, const Exceptions* ex) {
@@ -672,6 +1098,13 @@ Pron pronounce(const std::string& word, int lang, const Exceptions* ex) {
         return p;
     }
     if (lang == LANG_LA) { p.ph = latin(w); p.src = 'L'; return p; }
+    if (lang == LANG_ES) { p.ph = spanishG2P(w); p.src = 'E'; return p; }
+    if (lang == LANG_KO) { p.ph = koreanG2P(w); p.src = 'K'; return p; }
+    if (lang == LANG_FR) { p.ph = frenchG2P(w); p.src = 'F'; return p; }
+    if (lang == LANG_DE) { p.ph = germanG2P(w); p.src = 'G'; return p; }
+    if (lang == LANG_IT) { p.ph = italianG2P(w); p.src = 'I'; return p; }
+    if (lang == LANG_PT) { p.ph = portugueseG2P(w); p.src = 'P'; return p; }
+    if (lang == LANG_IPA) { p.ph = ipaG2P(w); p.src = 'A'; return p; }
     // the dictionary and the rules, remembered by word: a song is read again whenever it changes (in the browser on
     // the audio thread), and looking every sung word up again was most of the read (a band song: 30 ms, heard)
     static std::mutex mu;
@@ -801,6 +1234,15 @@ std::vector<TypedSyl> splitLyric(const std::string& text, int lang, const Except
     for (const std::string& raw : toks) {
         if (raw.front() == '/') {
             TypedSyl s;
+            if (lang == LANG_IPA) {
+                const auto ph = ipaG2P(raw);
+                if (ph.empty()) continue;
+                s.ph = arpabet(ph);
+                s.w = "/" + s.ph + "/";
+                s.src = 'A';
+                out.push_back(s);
+                continue;
+            }
             bool ok = false;
             const auto ph = parseArpabet(raw, &ok);
             if (!ok) continue;
@@ -813,6 +1255,17 @@ std::vector<TypedSyl> splitLyric(const std::string& text, int lang, const Except
         const std::string t = stripPunct(raw);
         if (t.empty()) continue;
         if (t == "-" || t == "_") { TypedSyl s; s.w = t; out.push_back(s); continue; }
+        if (lang == LANG_IPA) {
+            const auto ph = ipaG2P(t);
+            if (ph.empty()) continue;
+            TypedSyl s;
+            s.w = t;
+            s.ph = arpabet(ph);
+            s.src = 'A';
+            s.word = t;
+            out.push_back(s);
+            continue;
+        }
         // a hyphenated word: its parts as typed ("hal-le-lu-jah"), each part a note
         std::vector<std::string> parts;
         bool cont = false;
@@ -838,10 +1291,17 @@ std::vector<TypedSyl> splitLyric(const std::string& text, int lang, const Except
             const auto ms = moras(toRomaji(w));
             if (parts.size() == 1) for (const auto& m : ms) sy.push_back(m.text);
             else for (const auto& p : parts) sy.push_back(toRomaji(cleanWord(p)));
+        } else if (lang == LANG_KO && parts.size() == 1) {
+            for (uint32_t cp : toCodepoints(w)) {
+                if (cp >= 0xAC00 && cp <= 0xD7A3) { std::string one; appendUtf8(one, cp); sy.push_back(one); }
+            }
+            if (sy.empty()) sy.push_back(w);
         } else if (parts.size() > 1) {
             for (const auto& p : parts) sy.push_back(cleanWord(p));
-        } else {
+        } else if (lang == LANG_EN || lang == LANG_LA) {
             sy = hyphenate(w, std::max(1, int(syllabify(pr.ph, lang).size())), lang);
+        } else {
+            sy = splitUtf8Syllables(w, std::max(1, int(syllabify(pr.ph, lang).size())));
         }
         for (size_t k = 0; k < sy.size(); ++k) {
             TypedSyl s;
@@ -893,6 +1353,13 @@ std::vector<SungOut> singLine(const std::vector<SungIn>& notes, int lang, const 
         if (lang == LANG_JA) { // a mora a syllable
             int at = 0;
             for (const Mora& m : moras(toRomaji(word))) { syl.push_back({ at, at + int(m.ph.size()) }); at += int(m.ph.size()); }
+        } else if (lang == LANG_KO) { // each Hangul syllable block is one sung syllable
+            int at = 0;
+            for (uint32_t cp : toCodepoints(word)) {
+                std::vector<Ph> one;
+                if (decomposeHangulCp(cp, one)) { syl.push_back({ at, at + int(one.size()) }); at += int(one.size()); }
+            }
+            if (syl.empty()) syl = syllabify(pr.ph, lang);
         } else syl = syllabify(pr.ph, lang);
         const int n = int(wd.size()), m = int(syl.size());
         for (int k = 0; k < n; ++k) {

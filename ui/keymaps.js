@@ -1,0 +1,251 @@
+// Customizable pro keymaps (Stellate, Logic, Ableton) + user overrides + ARIA live status announcements.
+// Zero dependencies. Works in browser (window.S88Keymaps) and Node (module.exports).
+(function (root) {
+'use strict';
+
+const KEY_PRESET = 's88.keymap';
+const KEY_OVERRIDES = 's88.keymap.overrides';
+
+const PRESETS = {
+  stellate: {
+    'transport.toggle': 'space',
+    'transport.rewind': 'home',
+    'transport.loop': 'l',
+    'transport.record': 'r',
+    'edit.undo': 'cmd+z',
+    'edit.redo': 'cmd+shift+z',
+    'view.find': '/',
+    'view.fit': '0',
+    'view.focus': 'f',
+    'view.zoomIn': '=',
+    'view.zoomOut': '-',
+    'view.back': 'esc',
+    'view.toggleMap': '',
+    'drawer.toggle': '',
+    'drawer.notes': '',
+  },
+  logic: {
+    'transport.toggle': 'space',
+    'transport.rewind': 'enter',
+    'transport.loop': 'c',
+    'transport.record': 'r',
+    'edit.undo': 'cmd+z',
+    'edit.redo': 'cmd+shift+z',
+    'view.find': 'cmd+f',
+    'view.fit': 'z',
+    'view.focus': 'f',
+    'view.zoomIn': 'cmd+=',
+    'view.zoomOut': 'cmd+-',
+    'view.back': 'esc',
+    'view.toggleMap': '',
+    'drawer.toggle': 'x',
+    'drawer.notes': 'p',
+  },
+  ableton: {
+    'transport.toggle': 'space',
+    'transport.rewind': 'home',
+    'transport.loop': 'cmd+l',
+    'transport.record': 'f9',
+    'edit.undo': 'cmd+z',
+    'edit.redo': 'cmd+shift+z',
+    'view.find': 'cmd+f',
+    'view.fit': '0',
+    'view.focus': 'f',
+    'view.zoomIn': '=',
+    'view.zoomOut': '-',
+    'view.back': 'esc',
+    'view.toggleMap': 'tab',
+    'drawer.toggle': 'shift+tab',
+    'drawer.notes': 'e',
+  },
+};
+
+const PRESET_NAMES = Object.keys(PRESETS);
+const listeners = new Set();
+
+function readStorage(k) {
+  try { return root.localStorage ? root.localStorage.getItem(k) : null; } catch { return null; }
+}
+function writeStorage(k, v) {
+  try { if (root.localStorage) root.localStorage.setItem(k, v); } catch { /* ignore */ }
+}
+
+let curPreset = (() => {
+  const saved = String(readStorage(KEY_PRESET) || '').toLowerCase();
+  return PRESETS[saved] ? saved : 'stellate';
+})();
+
+let userOverrides = (() => {
+  try {
+    const raw = JSON.parse(readStorage(KEY_OVERRIDES) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch { return {}; }
+})();
+
+function normCombo(str) {
+  if (!str) return '';
+  const parts = String(str).toLowerCase().trim().split('+').filter(Boolean);
+  const mods = [];
+  let key = '';
+  for (const p of parts) {
+    if (p === 'cmd' || p === 'ctrl' || p === 'control' || p === 'meta' || p === 'mod') {
+      if (!mods.includes('cmd')) mods.push('cmd');
+    } else if (p === 'alt' || p === 'option') {
+      if (!mods.includes('alt')) mods.push('alt');
+    } else if (p === 'shift') {
+      if (!mods.includes('shift')) mods.push('shift');
+    } else if (p === 'escape') key = 'esc';
+    else if (p === 'return') key = 'enter';
+    else if (p === ' ') key = 'space';
+    else if (p === '+') key = '=';
+    else key = p;
+  }
+  const ordered = ['cmd', 'alt', 'shift'].filter(m => mods.includes(m));
+  return key ? ordered.concat(key).join('') .replace(/^(cmd|alt|shift)+/, '') && ordered.concat(key).join('+') : '';
+}
+
+function eventCombo(e) {
+  if (!e || !e.key) return '';
+  const raw = e.key === ' ' ? 'space'
+    : e.key === 'Escape' ? 'esc'
+      : e.key === 'Enter' ? 'enter'
+        : e.key === 'Tab' ? 'tab'
+          : e.key === 'Home' ? 'home'
+            : e.key === '+' ? '='
+              : e.key.toLowerCase();
+  const mods = [];
+  if (e.metaKey || e.ctrlKey) mods.push('cmd');
+  if (e.altKey) mods.push('alt');
+  // Avoid adding shift+ for shifted punctuation like '?' or '+' where key already differs
+  if (e.shiftKey && !/^[^a-z0-9]$/.test(raw)) mods.push('shift');
+  if (raw === 'meta' || raw === 'control' || raw === 'shift' || raw === 'alt') return '';
+  return mods.concat(raw).join('+');
+}
+
+function notify() {
+  for (const fn of listeners) {
+    try { fn({ preset: curPreset, overrides: { ...userOverrides } }); } catch { /* ignore */ }
+  }
+}
+
+function preset() { return curPreset; }
+
+function setPreset(name) {
+  const n = String(name || '').toLowerCase();
+  if (!PRESETS[n]) return curPreset;
+  curPreset = n;
+  writeStorage(KEY_PRESET, n);
+  notify();
+  return curPreset;
+}
+
+function bindings() {
+  const base = { ...PRESETS[curPreset] };
+  for (const [action, combo] of Object.entries(userOverrides)) {
+    if (typeof combo === 'string') base[action] = normCombo(combo);
+  }
+  return base;
+}
+
+function overrides() { return { ...userOverrides }; }
+
+function override(action, combo) {
+  if (!action) return bindings();
+  userOverrides[action] = normCombo(combo);
+  writeStorage(KEY_OVERRIDES, JSON.stringify(userOverrides));
+  notify();
+  return bindings();
+}
+
+function clearOverrides() {
+  userOverrides = {};
+  writeStorage(KEY_OVERRIDES, '{}');
+  notify();
+  return bindings();
+}
+
+function comboOf(action) {
+  const b = bindings();
+  return b[action] || '';
+}
+
+function formatCombo(combo) {
+  if (!combo) return '';
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+  return combo.split('+').map(p => {
+    if (p === 'cmd') return mac ? '\u2318' : 'Ctrl';
+    if (p === 'alt') return mac ? '\u2325' : 'Alt';
+    if (p === 'shift') return mac ? '\u21e7' : 'Shift';
+    if (p === 'space') return 'Space';
+    if (p === 'esc') return 'Esc';
+    if (p === 'enter') return 'Enter';
+    if (p === 'tab') return 'Tab';
+    if (p === 'home') return 'Home';
+    return p.toUpperCase();
+  }).join(mac ? '' : '+');
+}
+
+function match(e) {
+  const combo = eventCombo(e);
+  if (!combo) return null;
+  const b = bindings();
+  for (const [action, want] of Object.entries(b)) {
+    if (want && normCombo(want) === combo) return action;
+  }
+  // Treat '+' equivalently to '=' for zoomIn across keyboard layouts
+  if (e && e.key === '+' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    for (const [action, want] of Object.entries(b)) {
+      if (normCombo(want) === '=') return action;
+    }
+  }
+  return null;
+}
+
+let liveEl = null;
+function announce(text) {
+  if (typeof document === 'undefined' || !document.body || !text) return;
+  if (!liveEl || !liveEl.isConnected) {
+    liveEl = document.getElementById('s88-live');
+    if (!liveEl) {
+      liveEl = document.createElement('div');
+      liveEl.id = 's88-live';
+      liveEl.className = 'where';
+      liveEl.setAttribute('role', 'status');
+      liveEl.setAttribute('aria-live', 'polite');
+      liveEl.setAttribute('aria-atomic', 'true');
+      document.body.append(liveEl);
+    }
+  }
+  // Toggle text cleanly so repeated identical announcements still fire for screen readers
+  const s = String(text);
+  liveEl.textContent = '';
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (liveEl) liveEl.textContent = s; });
+  else liveEl.textContent = s;
+}
+
+function onChange(fn) {
+  if (typeof fn === 'function') listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+const api = {
+  PRESETS,
+  PRESET_NAMES,
+  preset,
+  setPreset,
+  bindings,
+  overrides,
+  override,
+  clearOverrides,
+  comboOf,
+  formatCombo,
+  eventCombo,
+  normCombo,
+  match,
+  announce,
+  onChange,
+};
+
+root.S88Keymaps = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -226,6 +226,24 @@ int main() {
     expect(sung("shinbun", LANG_JA), "SH IY2 | M | B UW2 | N", "shinbun: n before b is m");
     expect(sung("kitte", LANG_JA), "K IY2 T | T E2", "kitte: the doubled t closes the mora before");
     expect(syllables("ラーメン", LANG_JA), "ra- - me- n", "katakana and the long mark");
+    // ================================================================== multilingual G2P (ES, KO, FR, DE, IT, PT, IPA)
+    check(langFromName("ES") == LANG_ES && langFromName("KO") == LANG_KO && langFromName("FR") == LANG_FR &&
+          langFromName("DE") == LANG_DE && langFromName("IT") == LANG_IT && langFromName("PT") == LANG_PT &&
+          langFromName("IPA") == LANG_IPA, "langFromName recognizes all 10 languages");
+    expect(phones("corazón", LANG_ES), "K O0 DX AA0 S O1 N", "Spanish corazón: acute stress on final syllable");
+    expect(phones("llave", LANG_ES), "Y AA1 B E0", "Spanish llave: ll->Y, v->B");
+    expect(phones("niño", LANG_ES), "N IY1 N Y O0", "Spanish niño: ñ->N Y");
+    check(pronounce("안녕", LANG_KO).src == 'K', "Korean Hangul uses src K");
+    expect(phones("안녕", LANG_KO), "AA1 N N Y AO1 NG", "Korean 안녕 Hangul Jamo decomposition");
+    expect(syllables("사랑해", LANG_KO), "사- 랑- 해", "Korean splits per Hangul syllable block");
+    expect(phones("chanson", LANG_FR), "SH AA0 NG S AO1 NG", "French chanson: ch->SH, nasal vowels");
+    expect(phones("beau", LANG_FR), "B O1", "French beau: eau->O");
+    expect(phones("schön", LANG_DE), "SH ER1 N", "German schön: sch->SH, ö->ER");
+    expect(phones("liebe", LANG_DE), "L IY1 B AX", "German liebe: ie->IY, final e->AX");
+    expect(phones("giorno", LANG_IT), "JH O1 DX N O0", "Italian giorno: gi+o->JH O");
+    expect(phones("coração", LANG_PT), "K O0 DX AA0 S AW1 NG", "Portuguese coração: ç->S, ão->AW NG");
+    expect(phones("/ˈsɪŋɪŋ/", LANG_IPA), "S IH1 NG IH0 NG", "raw IPA singing");
+    expect(phones("/tʃaɪld/", LANG_IPA), "CH AY1 L D", "raw IPA affricate + diphthong");
     // ================================================================== the stream, in time
     {
         std::vector<SungIn> in { { "strong", "" }, { "a-", "" }, { "gain", "" } };

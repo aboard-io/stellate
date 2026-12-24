@@ -46,8 +46,16 @@ A.insertOps = (t, fn) => {
   return ops;
 };
 
-// the time signature, and the tempo curve's points in order
-const meterOf = (/** @type {Song} */ s) => ({ num: s.meter?.num || 4, den: s.meter?.den || 4 });
+// the time signature (with optional cyclic groupings / unmetered mode), and the tempo curve's points in order
+const meterOf = (/** @type {Song} */ s) => {
+  const m = s.meter || {};
+  const out = { num: m.num || 4, den: m.den || 4 };
+  if (Array.isArray(m.groups) && m.groups.length) out.groups = m.groups.slice();
+  if (m.unmetered) out.unmetered = 1;
+  if (m.cycleName) out.cycleName = m.cycleName;
+  return out;
+};
+const meterLabel = (/** @type {any} */ m) => m.unmetered ? 'Free' : (Array.isArray(m.groups) && m.groups.length ? m.groups.join('+') : m.num) + '/' + m.den;
 const tempoOf = (/** @type {Song} */ s) => O.clone(s.tempo || []).sort((/** @type {{ bar: number }} */ a, /** @type {{ bar: number }} */ b) => a.bar - b.bar);
 
 // ======================================================================= the commands
@@ -55,10 +63,24 @@ C.defs('global', [
   // the song's own values, up top
   { id: 'song.bpm', args: {}, label: 'TEMPO', short: 'BPM', noIcon: 'a number', tip: 'Tempo in beats per minute', value: { path: () => ['bpm'], def: 120 }, gen: (c, r) => ({ value: 40 + Math.floor(r() * 200) }) },
   { id: 'song.swell', args: {}, label: 'SWELL', short: 'SWELL', noIcon: 'a number', tip: 'Each bar breathes: above 0 its first half goes faster and its second slower, below 0 the other way. The bar is as long as it was', value: { path: () => ['swell'], fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) - 50 }) },
-  { id: 'song.meter', args: { den: 'int?', num: 'int?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterOf(c.s).num + '/' + meterOf(c.s).den, tip: 'How many beats a bar has, and what note a beat is',
-    when: (c, a) => (a.num != null || a.den != null) && (a.num == null || (a.num >= 1 && a.num <= 32)) && (a.den == null || [1, 2, 4, 8, 16].includes(a.den)), whyNot: 'A bar has 1 to 32 beats, each a 1, 2, 4, 8 or 16',
+  { id: 'song.meter', args: { den: 'int?', num: 'int?', groups: 'list?', unmetered: 'int?', cycleName: 'str?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterLabel(meterOf(c.s)), tip: 'How many beats a bar has, what note a beat is, optional cyclic groupings, or unmetered free pulse',
+    when: (c, a) => (a.num != null || a.den != null || a.groups != null || a.unmetered != null || a.cycleName != null)
+      && (a.num == null || (a.num >= 1 && a.num <= 32))
+      && (a.den == null || [1, 2, 4, 8, 16].includes(a.den))
+      && (a.groups == null || (Array.isArray(a.groups) && a.groups.length <= 16 && a.groups.every((/** @type {any} */ v) => Number.isInteger(v) && v >= 1 && v <= 16)))
+      && (a.unmetered == null || a.unmetered === 0 || a.unmetered === 1),
+    whyNot: 'A bar has 1 to 32 beats, each a 1, 2, 4, 8 or 16, with optional beat groups (1 to 16) or unmetered mode',
     gen: (c, r) => ({ num: 2 + Math.floor(r() * 10), den: r() < 0.5 ? 4 : 8 }),
-    run: (c, a) => { const m = meterOf(c.s), to = { num: a.num ?? m.num, den: a.den ?? m.den }; return c.s.meter && c.s.meter.num === to.num && c.s.meter.den === to.den ? [] : [O.set(['meter'], to)]; } },
+    run: (c, a) => {
+      const m = meterOf(c.s), to = { num: a.num ?? m.num, den: a.den ?? m.den };
+      const groups = a.groups !== undefined ? a.groups.slice() : m.groups;
+      const unmetered = a.unmetered !== undefined ? (a.unmetered ? 1 : 0) : (m.unmetered ? 1 : 0);
+      const cycleName = a.cycleName !== undefined ? String(a.cycleName || '').slice(0, 24) : (m.cycleName || '');
+      if (Array.isArray(groups) && groups.length) to.groups = groups;
+      if (unmetered) to.unmetered = 1;
+      if (cycleName) to.cycleName = cycleName;
+      return O.equal(c.s.meter, to) ? [] : [O.set(['meter'], to)];
+    } },
   // the tempo curve: song.tempo's points over the bars, each with how the tempo goes on from it
   { id: 'tempo.point', args: { bar: 'num', bpm: 'num', index: 'int?', to: 'str?' }, label: (c, a) => a.index == null ? 'ADD TEMPO POINT' : 'MOVE TEMPO POINT', icon: 'pencil', tip: (c, a) => a.index == null ? 'The tempo at a bar. The first one starts the curve from the song\'s own tempo' : 'Move a point of the tempo curve, as far as the points beside it',
     when: (c, a) => (a.index == null ? tempoOf(c.s).length < 255 : !!tempoOf(c.s)[a.index]) && (a.to == null || M.TEMPO_TO.includes(a.to)), whyNot: (c, a) => a.index != null && !tempoOf(c.s)[a.index] ? 'No such point' : a.to != null && !M.TEMPO_TO.includes(a.to) ? 'A point goes on by ' + M.TEMPO_TO.join(', ') : 'A song holds 256 tempo points at most',

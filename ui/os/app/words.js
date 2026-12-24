@@ -13,8 +13,9 @@ const A = window.S88App;
 const W = A.W = /** @type {WordsApi} */ ({});
 W.editing = () => false; W.openLyric = () => {}; W.startEdit = () => false; // (an editor's: a page that shows the words fills them in)
 const clamp = Host.clamp, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-W.LANGS = ['EN', 'LA', 'JA'];
-W.LANG_NAMES = ['ENGLISH', 'CHURCH LATIN', 'JAPANESE'];
+const PH = () => window.S88PhonemesI18n;
+W.LANGS = (PH() && PH().LANGS) || ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'];
+W.LANG_NAMES = (PH() && PH().LANG_NAMES) || ['ENGLISH', 'CHURCH LATIN', 'JAPANESE', 'SPANISH', 'KOREAN', 'FRENCH', 'GERMAN', 'ITALIAN', 'PORTUGUESE', 'IPA'];
 // ======================================================================= what the engine says (asked once a version)
 let ver = 0;
 Doc.listeners.push(() => { ver++; });
@@ -52,8 +53,10 @@ W.notes = (t, p) => {
   const n = q.notes.length, ok = (/** @type {unknown} */ r) => Array.isArray(r) && r.length === n;
   return ask('w:' + t + ':' + p + ':' + ver, 'w:' + t + ':' + p + ':' + n, () => { if (M.flush) M.flush(); return M.call('words', t, p); }, ok, () => q.notes.map(localNote));
 };
-// typed text as the syllables a note each (the engine's: words split by the dictionary's syllables, Japanese as moras)
-const localSplit = (/** @type {string} */ text) => {
+// typed text as the syllables a note each (the engine's for EN/LA/JA when available; S88PhonemesI18n for all 10 languages & fallback)
+const localSplit = (/** @type {string} */ text, /** @type {string} */ lang) => {
+  const phI18n = PH();
+  if (phI18n && typeof phI18n.splitLyric === 'function') return phI18n.splitLyric(text, lang);
   /** @type {WordSyl[]} */
   const out = [];
   for (const m of String(text).match(/\/[^/]*\/?|[^\s/]+/g) || []) {
@@ -65,16 +68,27 @@ const localSplit = (/** @type {string} */ text) => {
   }
   return out;
 };
-W.split = (text, lang) => ask('s:' + lang + ':' + text, null, () => M.call('lyricSplit', text, lang), Array.isArray, () => localSplit(text));
+const ENGINE_LANGS = new Set(['EN', 'LA', 'JA']);
+W.split = (text, lang) => {
+  const code = String(lang || 'EN').toUpperCase();
+  if (!ENGINE_LANGS.has(code)) return localSplit(text, code);
+  return ask('s:' + code + ':' + text, null, () => M.call('lyricSplit', text, code), Array.isArray, () => localSplit(text, code));
+};
 W.splitNow = (text, lang) => { // the answer itself (WRITE in the pop-up writes what the engine says)
-  const e = memo.get('s:' + lang + ':' + text);
+  const code = String(lang || 'EN').toUpperCase();
+  if (!ENGINE_LANGS.has(code)) return Promise.resolve(localSplit(text, code));
+  const e = memo.get('s:' + code + ':' + text);
   if (e && e.done && Array.isArray(e.v)) return Promise.resolve(e.v);
-  /** @type {Promise<unknown> | null} */ let p = null; try { p = M.call ? M.call('lyricSplit', text, lang) : null; } catch (x) { p = null; }
-  return p && p.then ? p.then((/** @type {unknown} */ r) => Array.isArray(r) ? r : localSplit(text), () => localSplit(text)) : Promise.resolve(localSplit(text));
+  /** @type {Promise<unknown> | null} */ let p = null; try { p = M.call ? M.call('lyricSplit', text, code) : null; } catch (x) { p = null; }
+  return p && p.then ? p.then((/** @type {unknown} */ r) => Array.isArray(r) ? r : localSplit(text, code), () => localSplit(text, code)) : Promise.resolve(localSplit(text, code));
 };
 // a word's sounds: as sung here, where from, and the dictionary's own ({word, ph, src, alts, rules})
-W.pron = (word, lang) => ask('p:' + lang + ':' + word + ':' + ver, null, () => M.call('pron', word, lang), r => !!r && typeof r === 'object' && typeof /** @type {{ ph?: unknown }} */ (r).ph === 'string', () => ({ word, ph: '', src: '', alts: [], rules: '' }));
-W.SRC = { D: 'FROM THE DICTIONARY', R: 'GUESSED FROM ITS LETTERS', L: 'CHURCH LATIN', J: 'JAPANESE', S: "THIS SONG'S OWN", N: 'ITS OWN SOUNDS', '-': 'THE VOWEL CARRIED ON', _: 'A BREATH' };
+W.pron = (word, lang) => ask('p:' + lang + ':' + word + ':' + ver, null, () => M.call('pron', word, lang), r => !!r && typeof r === 'object' && typeof /** @type {{ ph?: unknown }} */ (r).ph === 'string', () => {
+  const phI18n = PH();
+  if (phI18n && typeof phI18n.g2p === 'function') { const r = phI18n.g2p(word, lang); return { word, ph: r.ph.join(' '), src: r.src, alts: [], rules: '' }; }
+  return { word, ph: '', src: '', alts: [], rules: '' };
+});
+W.SRC = { D: 'FROM THE DICTIONARY', R: 'GUESSED FROM ITS LETTERS', L: 'CHURCH LATIN', J: 'JAPANESE', E: 'SPANISH', K: 'KOREAN', F: 'FRENCH', G: 'GERMAN', I: 'ITALIAN', P: 'PORTUGUESE', A: 'IPA', S: "THIS SONG'S OWN", N: 'ITS OWN SOUNDS', '-': 'THE VOWEL CARRIED ON', _: 'A BREATH' };
 // ======================================================================= the notes as a line: onsets in time order
 // groups of indexes into the pattern's notes (a chord's notes together, the highest first); only: the indexes to use
 W.onsets = (pat, only) => {
@@ -160,7 +174,7 @@ C.defs('notes', [
     gen: c => { const k = Object.keys(c.s.pron || {}); return k.length ? { word: k[0] } : null; }, needs: () => ['words.pron', { word: 'read', value: 'R IY1 D' }],
     run: (c, a) => Object.keys(/** @type {Record<string, string>} */ (c.s.pron)).length === 1 ? [O.set(['pron'], undefined)] : [O.set(['pron', a.word], undefined)] },
   { id: 'track.lang', args: {}, label: 'LANGUAGE', short: 'LANGUAGE', noIcon: 'a choice', requires: ['!drum'], tip: 'The language its words are in: English, church Latin or Japanese',
-    value: { path: c => ['tracks', c.t, 'lang'], show: v => Math.max(0, W.LANGS.indexOf(v || 'EN')), unshow: i => W.LANGS[i] || 'EN', choices: () => W.LANG_NAMES }, gen: (c, r) => ({ value: W.LANGS[rnd(r, 3)] }) },
+    value: { path: c => ['tracks', c.t, 'lang'], show: v => Math.max(0, W.LANGS.indexOf(v || 'EN')), unshow: i => W.LANGS[i] || 'EN', choices: () => W.LANG_NAMES }, gen: (c, r) => ({ value: W.LANGS[rnd(r, W.LANGS.length)] }) },
   { id: 'track.wordsFrom', args: {}, label: 'SAME WORDS AS', short: 'WORDS', noIcon: 'a choice', requires: ['!drum'], tip: "Sing another track's words, each note the syllable sounding as it starts",
     // (its value is the choice's place, as vid.from's and vid.karaFrom's: 0 its own, then track + 1; a choice of itself
     // is no choice: back to its own. The song keeps the track, -1 its own)
