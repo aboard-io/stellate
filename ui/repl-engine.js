@@ -106,6 +106,7 @@ const CMD_SPECS = [
   { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> as <i> ... end', desc: 'Run an SPL block n times', example: 'repeat 4 as i say i end', takesArgs: true },
   { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', desc: 'Iterate over a list in SPL', example: 'for n in [60,64,67] say n end', takesArgs: true },
   { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', desc: 'Define a reusable SPL function', example: 'def dbl(x) return x * 2 end', takesArgs: true },
+  { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', desc: 'Write a test, or run the ones you wrote or the machine\'s own', example: 'test "a fifth" expect 60 + 7 is 67 end', takesArgs: true },
   { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', desc: 'Print an SPL expression to the REPL log', example: 'say map([1,2,3], str)', takesArgs: true },
 ];
 /** the graph's commands as rows beside the REPL's own words: id, arguments, what it does (S88C.graph; the host says which a script may run) */
@@ -130,7 +131,8 @@ function blockLines(line) {
     if (ch === '"' && line[i - 1] !== '\\') quote = !quote;
     if (!quote && '([{'.includes(ch)) depth++;
     if (!quote && ')]}'.includes(ch)) depth--;
-    if (!quote && !depth && i && /\s/.test(line[i - 1]) && /^(?:(?:say|let|return|if|elif|else|for|repeat|while|end|break|continue|fail)\b|\w+\.\w+\s+\w+=)/.test(line.slice(i))) out += '\n';
+    if (!quote && !depth && i && /\s/.test(line[i - 1]) && /^(?:(?:say|let|return|if|elif|else|for|repeat|while|end|break|continue|fail|expect)\b|\w+\.\w+\s+\w+=)/.test(line.slice(i))
+      && !/^\s*test\s+"[^"]*"\s*$/.test(out) && !/\bexpect\s+$/.test(out)) out += '\n'; // (a test's FOR is on its first line, and EXPECT takes a command)
     out += ch;
   }
   return out;
@@ -2317,7 +2319,13 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       // Fallback: evaluate directly as real SPL in persistent session with live host!
       const sess = ensureSpl();
       if (!sess) { push('err', 'SPL runtime not ready.'); return { prefill: null, adjust: null }; }
-      const looksLikeBlock = /^(let|def|if|for|while|repeat|use|say)\b/.test(cmd);
+      // test, or test and a name: the tests written here, or the machine's own (a test itself goes on past its name)
+      if (cmd === 'test' && !/^test\s+"[^"]*"\s*\S/.test(line)) {
+        const r = await root.S88App.splTestAsk(sess, restStr, l => push('out', l));
+        push(r.ok ? 'out' : 'err', r.said);
+        return { prefill: null, adjust: null };
+      }
+      const looksLikeBlock = /^(let|def|if|for|while|repeat|use|say|test|expect)\b/.test(cmd);
       const isBareCall = !looksLikeBlock && !line.includes('\n') && !line.includes('=') && /^[A-Za-z_][A-Za-z0-9_]*\s*\([^;]*\)$/.test(line);
       if (isBareCall) {
         const callRes = await sess.run('say (' + line + ')');

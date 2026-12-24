@@ -105,7 +105,7 @@ Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface
 
 | You changed | Run |
 | --- | --- |
-| Any `.spl` file | `npm run spl:check`. If it says something is out of date, `npm run spl:index` |
+| Any `.spl` file | `node tools/spl-test.mjs NAME` ([SPL-TESTS.md](SPL-TESTS.md)), then `npm run spl:check`. If it says something is out of date, `npm run spl:index` |
 | The song's commands | `node tools/test.mjs '/^console:/'`, with the part's own name |
 | The page | `node tests/browser/run.mjs surface`, with part of a file name from `tests/browser` |
 | One module | Its file: `node tests/spl.test.mjs` |

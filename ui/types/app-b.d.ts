@@ -375,6 +375,13 @@ interface S88AppApi {
   splPicks: { path: string; title: string; cue: string }[];
   splOpenItems(browse: (kind?: string) => void, kind?: string): MenuItem[];
   splHost: SplHost;
+  /** SPL's tests (ui/os/app/spl-test.js): where they run (the song set by until its end()), run by name, and a script's own */
+  splTestEnv(): SplTestEnv;
+  splTest(name: string, say?: (line: string) => void): Promise<SplTestResult[]>;
+  splTestText(src: string, file?: string): Promise<SplTestResult[]>;
+  splTestLines(src: string): Promise<{ ok: boolean, count: number, bad: number, out: string[] }>;
+  splTyped(src: string, on: SplHost, sess: SplSession, r: SplResult): Promise<SplResult>;
+  splTestAsk(session: { test(words: string): Promise<{ count: number, bad: number, out: string[] }> }, words: string, say: (line: string) => void): Promise<{ ok: boolean, said: string }>;
   consoleLine(text: string): Promise<{ ok: boolean, error?: string }>;
   // CONSOLES (ui/os/app/consoles.js, docs/CONSOLES.md)
   consoles(): any[];
@@ -587,7 +594,7 @@ interface RoomKnob { name: string; node: string; param: string; value: number; m
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; group?: string; args: number[]; about: string }[];
-  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void, playing?: () => boolean }>;
+  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[], touch?: (name: string) => void): Promise<any>; genreForRoom(name?: string): any; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void, playing?: () => boolean }>;
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */

@@ -1,0 +1,35 @@
+# The patterns many genres share: each must be one the genre commands take.
+use "genres"
+use "grooves"
+
+def named_for(start)
+  return map(functions("grooves"), f => f.name) | filter(_, n => slice(n, 0, len(start)) == start)
+end
+
+test "{name} is a drummer's bar" for name in named_for("drums_")
+  genre("MINE", "")
+  let bar = call_with(name, [])
+  for letter in keys(bar)
+    expect "KSCHOTRB" has letter
+    expect len(grid_of(bar[letter])) > 0
+  end
+  drums(bar)
+  expect len(keys(genre_draft().drums)) is len(keys(bar))
+end
+
+def grid_of(line)
+  return filter(split(line, ""), c => c == "x" or c == "X" or c == ".")
+end
+
+test "{name} is a theme for the bass, the keys and the lead" for name in named_for("themes_")
+  genre("MINE", "")
+  let three = call_with(name, [])
+  expect len(three) is 3
+  themes(three)
+  expect len(filter(genre_draft().themes, t => len(t) > 0)) is 3
+end
+
+test "changes by the name players know"
+  expect cycle("TWOFIVE") is {name: "TWOFIVE", chords: "II V I I"}
+  expect len(split(cycle("TWELVE").chords, " ")) is 12
+end

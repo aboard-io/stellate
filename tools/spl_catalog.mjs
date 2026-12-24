@@ -31,7 +31,7 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 // before loading the host that checks calls to tool() in other scripts.
 // ROM wipes, transitions, backdrops and Loss Studio panels are data, not scripts: ui/wipes, ui/transitions, ui/backdrops
 // and ui/loss (read below), never their old folders in ui/spl.
-const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials'].includes(f.split(sep)[0])).sort();
+const programs = readdirSync(root, { recursive: true }).filter(f => /(?<!\.test)\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials'].includes(f.split(sep)[0])).sort();
 // Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
 const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
   .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
@@ -516,7 +516,7 @@ const designOf=id=>{ const source=read(join(root,'racks',id+'.spl')); return (/\
 const racksText=JSON.stringify({
   racks:files.racks.map(id=>{ const m=metadata['racks/'+id]||{}, cabinet=cabinets.find(c=>id===c || id.startsWith(c+'-')) || '';
     return {id,title:m.title||id,design:designOf(id),about:m.about||'',cabinet}; }),
-  modules, libs:Object.fromEntries(readdirSync(join(root,'libraries'),{recursive:true}).filter(f=>f.endsWith('.spl')).map(f=>f.split(sep).join('/')).sort().map(f=>[f.split('/').at(-1).slice(0,-4),f])),
+  modules, libs:Object.fromEntries(readdirSync(join(root,'libraries'),{recursive:true}).filter(f=>/(?<!\.test)\.spl$/.test(f)).map(f=>f.split(sep).join('/')).sort().map(f=>[f.split('/').at(-1).slice(0,-4),f])),
 },null,1)+'\n';
 // (SYS > MODULES lists the same racks, and the tutorials, from ui/library-index.json; its other lists have their own tools)
 const libraryFile=join(ui,'library-index.json'), library=read(libraryFile);

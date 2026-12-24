@@ -23,7 +23,9 @@ function groupLogicalLines(tokens, diagnostics) {
   for (const tok of tokens) {
     if (tok.type === 'eof') break;
     if (tok.type === 'nl') {
-      if (stack.length === 0 && cur.length > 0) {
+      // (a test's first line goes on after a comma: for a in ..., / b in ...)
+      const goesOn = cur[0]?.value === 'test' && cur[1]?.type === 'str' && cur.at(-1)?.value === ',';
+      if (stack.length === 0 && cur.length > 0 && !goesOn) {
         groups.push(cur);
         cur = [];
       }
@@ -387,6 +389,45 @@ export function parse(source) {
     return { body, stoppedBy: null };
   }
 
+  /** the tokens cut at a mark outside every bracket, where what follows it begins as FITS says */
+  function splitAt(toks, mark, fits) {
+    const out = [];
+    let depth = 0, from = 0;
+    toks.forEach((t, i) => {
+      if (t.type !== 'str' && '([{'.includes(t.value)) ++depth;
+      else if (t.type !== 'str' && ')]}'.includes(t.value)) --depth;
+      else if (!depth && t.value === mark && t.type !== 'str' && fits(toks[i + 1], toks[i + 2])) {
+        out.push(toks.slice(from, i));
+        from = i + 1;
+      }
+    });
+    if (toks.length > from) out.push(toks.slice(from));
+    return out;
+  }
+  const anything = () => true;
+  /** EXPECT's line after the word: what is looked at (an expression, or a command), then what it is held to */
+  function parseExpect(toks, span) {
+    const HOW = ['is', 'near', 'between', 'has', 'plays', 'repeats', 'fails', 'changes'];
+    let depth = 0, at = -1;
+    toks.forEach((t, i) => {
+      if (t.type === 'str') return;
+      if ('([{'.includes(t.value)) ++depth;
+      else if (')]}'.includes(t.value)) --depth;
+      else if (!depth && at < 0 && i > 0 && HOW.includes(t.value)) at = i;
+    });
+    const looked = at < 0 ? toks : toks.slice(0, at), how = at < 0 ? 'true' : toks[at].value;
+    let rest = at < 0 ? [] : toks.slice(at + 1);
+    if ((how === 'is' && rest[0]?.value === 'not') || how === 'repeats') rest = rest.slice(1);
+    if (how === 'changes' && rest[0]?.value === 'nothing') rest = [];
+    const mark = { near: 'within', between: 'and', changes: ',' }[how];
+    const parts = mark ? splitAt(rest, mark, anything) : rest.length ? [rest] : [];
+    const isAct = looked.length > 1 && looked[1].value !== '(' && looked[1].type === 'id';
+    const act = isAct ? parseStmt(looked, false) : null;
+    const of = act?.kind === 'CommandStmt' ? null : parseExpr(looked, 0, diagnostics).expr;
+    const wanted = parts.map(p => parseExpr(p, 0, diagnostics).expr);
+    return { kind: 'ExpectStmt', how, act: of ? null : act, of, wanted, span };
+  }
+
   function parseStmt(toks, inEffect) {
     const t0 = toks[0];
     const last = toks[toks.length - 1];
@@ -395,6 +436,32 @@ export function parse(source) {
     // Inside `effect` block, check declarative directives (knob, state, line, control, switch, mark, etc.)
     if (inEffect && t0.type === 'id' && EFFECT_DECL_KWS.has(t0.value) && !(toks[1]?.type === 'op' && toks[1].value === '=')) {
       return parseEffectDecl(toks, diagnostics);
+    }
+
+    // test "name" [for x in xs, y in ys] ... end, and expect LOOKED AT how WANTED (docs/SPL-TESTS.md)
+    if (!inEffect && t0.type === 'id' && t0.value === 'test' && toks[1]?.type === 'str') {
+      const vars = [];
+      for (const part of splitAt(toks.slice(3), ',', (a, b) => a?.type === 'id' && b?.value === 'in')) {
+        checkReservedName(part[0], diagnostics);
+        const of = part.length > 2 ? parseExpr(part, 2, diagnostics).expr : null;
+        vars.push({ name: String(part[0]?.value || ''), of });
+      }
+      const { body, stoppedBy } = parseBlock(['end'], false);
+      if (!stoppedBy) {
+        diagnostics.push({
+          severity: 'error', code: 'E_SYN_UNCLOSED_BLOCK',
+          message: `Unclosed 'test' opened on line ${t0.line}; add 'end'.`,
+          line: t0.line, col: t0.col, endCol: last.endCol,
+        });
+      }
+      const endCol = stoppedBy?.endCol || last.endCol;
+      return {
+        kind: 'TestStmt', name: String(toks[1].value), vars, body,
+        span: { line: t0.line, col: t0.col, endLine: stoppedBy?.line || last.line, endCol },
+      };
+    }
+    if (!inEffect && t0.type === 'id' && t0.value === 'expect' && toks[1] && toks[1].value !== '=') {
+      return parseExpect(toks.slice(1), span);
     }
 
     // Top-level domain block: effect NAME ... end, mangle NAME ... end, etc.

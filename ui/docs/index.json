@@ -5100,12 +5100,86 @@
   ]
  },
  {
+  "name": "spl-tests",
+  "title": "Tests",
+  "about": "A test is a few lines of SPL that say what must hold. It has a name, stands beside what it tests, and runs only when it is asked to. The libraries, effects, genres and instruments of the program are tested in this way.",
+  "part": "spl",
+  "group": "Rules and Tools",
+  "number": "6.37",
+  "cells": 8,
+  "heads": [
+   {
+    "id": "syntax",
+    "text": "Syntax"
+   },
+   {
+    "id": "what-a-failure-says",
+    "text": "What a failure says"
+   },
+   {
+    "id": "expectations",
+    "text": "Expectations"
+   },
+   {
+    "id": "notes",
+    "text": "Notes",
+    "sub": 1
+   },
+   {
+    "id": "messages",
+    "text": "Messages",
+    "sub": 1
+   },
+   {
+    "id": "commands",
+    "text": "Commands",
+    "sub": 1
+   },
+   {
+    "id": "tables",
+    "text": "Tables"
+   },
+   {
+    "id": "any-value",
+    "text": "Any value"
+   },
+   {
+    "id": "sounds",
+    "text": "Sounds"
+   },
+   {
+    "id": "functions-for-tests",
+    "text": "Functions for tests"
+   },
+   {
+    "id": "isolation-and-limits",
+    "text": "Isolation and limits"
+   },
+   {
+    "id": "where-tests-stand",
+    "text": "Where tests stand"
+   },
+   {
+    "id": "running-tests",
+    "text": "Running tests"
+   },
+   {
+    "id": "errors",
+    "text": "Errors"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "spl-tools",
   "title": "Tools",
   "about": "The tools for SPL are the Script room, and two programs that are run from a terminal. The Script room has an editor that writes and runs a script, and a line that runs one command at a time. There is no formatter: the layout of a script is a matter of style.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.37",
+  "number": "6.38",
   "cells": 0,
   "heads": [
    {
@@ -5168,7 +5242,7 @@
   "about": "Stability is the degree to which a script gives the same result after the program is updated. SPL can change with any update, and a script does not state which version of the language it was written for. This page says which parts are watched by tests, and how to check your own scripts.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.38",
+  "number": "6.39",
   "cells": 1,
   "heads": [
    {
@@ -11004,12 +11078,8 @@
   "group": "Libraries",
   "number": "7.79",
   "path": "ref/lib-west200",
-  "cells": 8,
+  "cells": 7,
   "heads": [
-   {
-    "id": "cvout",
-    "text": "cvout"
-   },
    {
     "id": "cvknob",
     "text": "cvknob"
@@ -11208,8 +11278,12 @@
   "group": "Libraries",
   "number": "7.83",
   "path": "ref/lib-west200-shapers",
-  "cells": 8,
+  "cells": 9,
   "heads": [
+   {
+    "id": "cvout",
+    "text": "cvout"
+   },
    {
     "id": "gatesbody",
     "text": "gatesbody"

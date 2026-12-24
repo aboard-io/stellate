@@ -51,6 +51,8 @@
     "ui/os/core/png.js",
     "ui/os/core/fm.js",
     "ui/os/core/spl-bands.js",
+    "ui/os/core/spl-test.js",
+    "ui/os/app/spl-test.js",
     "ui/os/music/theory.js",
     "ui/os/music/phrase.js",
     "ui/os/music/rhythm.js",

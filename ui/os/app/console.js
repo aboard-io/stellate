@@ -123,6 +123,7 @@ const WORDS = {
       out('SOUNDS: osc, sound: WHAT THE TRACK COULD SOUND LIKE, AS LINKS; ONE CHOSEN IS HEARD.');
       out('COMPOSING: in track NAME, then > < unit sel hear show = (write) style up down oct step inv rev harm del copy paste rows fugue [2-4] [develop]. A NUMBER FOLLOWS A LINK.');
       out('PHRASES KEPT: x = sel, THEN x | up 2 | rev (HEARD), y = x | inv, = x (WRITTEN). SCRIPTS: phrase.put text=x bar=2, phrase.move, phrase.fugue.');
+      out('TESTS: test "NAME", THEN expect LINES, THEN end. test RUNS THE ONES YOU WROTE, test theory THE MACHINE\'S OWN.');
       out('PARTS: ' + [...new Set(commands().map(id => id.split('.')[0]))].join(' '));
       return;
     }
@@ -177,10 +178,14 @@ const WORDS = {
   },
   history: () => U.console.hist.slice(-20).forEach((h, j, l) => out('!' + (U.console.hist.length - l.length + j + 1) + '  ' + h.replace(/\n/g, ' ⏎ '))),
   clear: () => { U.console.log.length = 0; },
+  test: async w => {
+    const r = await A.splTestAsk(sess, w.join(' '), out);
+    if (r.ok) out(r.said); else throw new Error(r.said);
+  },
 };
 
 // a block (def, repeat, for, while, if) gathers its lines until its end, and runs whole
-const OPEN = /^(?:(?:def|repeat|for|while|if|mangle|effect)(?=\s|$)|oversample\s+\d)/, END = /^end$/;
+const OPEN = /^(?:test\s+"|(?:def|repeat|for|while|if|mangle|effect)(?=\s|$)|oversample\s+\d)/, END = /^end$/;
 /** how deep a line leaves the block it is in @param {string} src */
 const depth = src => src.split('\n').reduce((d, l) => { const t = l.replace(/#.*$/, '').trim(); return d + (OPEN.test(t) && !/\bend$/.test(t) ? 1 : 0) - (END.test(t) ? 1 : 0); }, 0);
 
@@ -202,10 +207,11 @@ A.consoleLine = async text => {
     // a short form: its line, then what was typed after it
     const first = line.split(/\s+/)[0], al = aliases();
     if (al[first.toLowerCase()] && first.toLowerCase() !== 'alias') { line = al[first.toLowerCase()] + line.slice(first.length); out('= ' + line); }
-    if (depth(line) > 0 && !WORDS[line.split(/\s+/)[0]]) { co.more = [line]; return { ok: true }; }
+    if (depth(line) > 0 && (!WORDS[line.split(/\s+/)[0]] || /^test\s+"[^"]*"\s*(?:for\b|$)/.test(line))) { co.more = [line]; return { ok: true }; }
     if (co.hist[co.hist.length - 1] !== line) { co.hist.push(line); if (co.hist.length > HIST) co.hist.shift(); }
   }
-  const w = line.split(/\s+/), word = WORDS[w[0]];
+  // (a test written here is SPL's to read; TEST and a name runs one)
+  const w = line.split(/\s+/), word = /^test\s+"[^\n]*\n/.test(line) ? undefined : WORDS[w[0]];
   const said = Host.said.length;
   const tell = () => { for (const s of Host.said.slice(said)) log('say', s); };
   // what the console's other parts take before its words and SPL (a phrase as a value: x = sel, x | up 2)

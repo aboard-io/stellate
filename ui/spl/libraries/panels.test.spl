@@ -1,0 +1,11 @@
+use "panels"
+
+test "a caption and a row of keys"
+  expect caption("Two") is {kind: "caption", label: "Two"}
+  expect keylights("Scale", 48, [48, 52]) has {low: 48, value: [48, 52]}
+end
+
+test "a note added, a note left out"
+  expect newnote(4, 60, 2, 90) is {add: 1, s: 4, n: 60, l: 2, v: 90}
+  expect omitnote(3) is {i: 3, remove: 1}
+end

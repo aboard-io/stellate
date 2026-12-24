@@ -79,6 +79,7 @@
   "repeat": "Runs the lines up to `end` this many times. The name after `as` counts from 0.",
   "for": "Runs the lines up to `end` once for each item of a list.",
   "def": "Makes a function of your own for later lines.",
+  "test": "Writes a test, or runs tests: the ones you typed, or the program's own by a name.",
   "say": "Prints the value of an expression.",
   "song.bpm": "Sets the tempo, written as an SPL command.",
   "song.key": "Sets the key of the song, written as an SPL command.",

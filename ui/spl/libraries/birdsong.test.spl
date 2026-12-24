@@ -1,0 +1,11 @@
+use "birdsong"
+
+test "a phrase and its answer"
+  expect answered([[0, "C5", 2], [2, 74, 2]], 5, 8) plays [[0, "C5", 2], [2, "D5", 2], [8, "F5", 2],
+    [10, "G5", 2]]
+end
+
+test "an answer twice as long as the call it came from" for tune in any_list(any_made([any_int(0, 15),
+        any_int(60, 90)], p => [p[0], p[1], 2]))
+  expect len(answered(tune, 3, 16)) is 2 * len(tune)
+end

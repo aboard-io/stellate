@@ -17,4 +17,4 @@ i.gain = 0.75
 control(i, "CHOIR", "Neural-DDSP vocal brightness", 0.72, [move("dd", "bright", 0.1, 0.98, "linear")])
 control(i, "AIR", "Choir breath shimmer", 0.25, [move("dd", "breath", 0.02, 0.85, "linear")])
 control(i, "CHORUS", "Ensemble width", 0.52, [move("ch", "mix", 0, 0.95, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i

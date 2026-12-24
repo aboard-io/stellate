@@ -1,0 +1,53 @@
+# What holds for every module of the modular cabinets: put in a new rack on its own, it adds boxes of its own
+# and leaves at least one jack to cable, and the voice it makes compiles. Whole racks are played by
+# ui/spl/tests/racks.test.spl.
+
+def families()
+  return ["east", "west", "cabinet-control", "cabinet-filters", "cabinet-sequence", "euro-control",
+    "euro-cube", "euro-sequence", "euro-shapers", "euro-sound", "euro-sources", "euro-tools",
+    "euro-units", "euro-voices", "matrix-control", "matrix-sound", "west200-control",
+    "west200-generators", "west200-shapers"]
+end
+
+use "racks"
+use "east"
+use "west"
+use "cabinet-control"
+use "cabinet-filters"
+use "cabinet-sequence"
+use "euro-control"
+use "euro-cube"
+use "euro-sequence"
+use "euro-shapers"
+use "euro-sound"
+use "euro-sources"
+use "euro-tools"
+use "euro-units"
+use "euro-voices"
+use "matrix-control"
+use "matrix-sound"
+use "west200-control"
+use "west200-generators"
+use "west200-shapers"
+
+def modules()
+  let out = []
+  for library in families()
+    for f in functions(library)
+      if join(f.takes, " ") == "r name"
+        push(out, {library: library, name: f.name})
+      end
+    end
+  end
+  return out
+end
+
+test "{module.library}'s {module.name} goes in a rack" for module in modules()
+  let r = rack("ONE")
+  let before = len(song.micro[len(song.micro) - 1].graph.nodes)
+  let jacks = run_with(module.library + "::" + module.name, [r, "IT"])
+  let design = song.micro[len(song.micro) - 1]
+  expect len(design.graph.nodes) > before
+  expect len(keys(jacks)) > 0
+  expect design.error is none
+end

@@ -1,0 +1,45 @@
+# What holds for every script that makes a song: it runs from an empty one, can be heard, and written out as
+# a script it is the same song again.
+
+let kinds = ["songs", "stellate-85", "examples", "lessons", "courses"]
+
+def everything(kinds)
+  let out = []
+  for kind in kinds
+    for name in scripts(kind)
+      push(out, kind + "/" + name)
+    end
+  end
+  return out
+end
+
+test "{path} makes a song that can be heard" for path in everything(kinds)
+  run_script(path)
+  let s = sound(1, none, 1)
+  expect s.broken is 0
+  expect s.peak <= 1.2
+end
+
+# (a drums part has a patch no pad plays, which the script leaves out: what is looked at is the notes, the
+# scenes and the mix)
+def heard()
+  let parts = map(song.tracks, t => {level: t.level, pan: t.pan, inserts: t.inserts,
+      notes: map(t.patterns, p => map(p.notes, x => [x.s, x.n, x.l, x.v]))})
+  return copy({bpm: song.bpm, key: song.key, scale: song.scale, sections: song.sections, scenes: song.scenes,
+      progs: song.progs, parts: parts})
+end
+
+test "{name}, written as a script and run, comes back the same, twice" for name in scripts("songs")
+  run_script("songs/" + name)
+  let before = heard()
+  let again = song_script()
+  for turn in [1, 2]
+    song.init
+    run_script(again)
+    expect heard() is before
+    if turn == 2
+      expect song_script() is again
+    end
+    again = song_script()
+  end
+end

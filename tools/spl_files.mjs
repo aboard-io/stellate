@@ -10,14 +10,17 @@ import { fileURLToPath } from 'node:url';
 
 export const SPL = join(dirname(fileURLToPath(import.meta.url)), '..', 'ui', 'spl');
 
+/** a script, and not the tests of one (docs/SPL-TESTS.md) @param {string} f */
+export const isScript = f => f.endsWith('.spl') && !f.endsWith('.test.spl');
+
 /** @param {string} kind @returns {Map<string, string>} name -> path */
 function filed(kind) {
   const dir = join(SPL, kind), out = new Map();
   if (!existsSync(dir)) return out;
   for (const f of readdirSync(dir).sort()) {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) { for (const g of readdirSync(p).sort()) if (g.endsWith('.spl')) out.set(g.slice(0, -4), join(p, g)); }
-    else if (f.endsWith('.spl')) out.set(f.slice(0, -4), p);
+    if (statSync(p).isDirectory()) { for (const g of readdirSync(p).sort()) if (isScript(g)) out.set(g.slice(0, -4), join(p, g)); }
+    else if (isScript(f)) out.set(f.slice(0, -4), p);
   }
   return out;
 }

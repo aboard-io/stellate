@@ -126,4 +126,4 @@ zone(k, 79, 79, _perc("Open Cuica", 0.22, 8, 0.1), 680)
 zone(k, 80, 80, _metal("Mute Triangle", 3.92, 4.2, 0.12), 1850)
 zone(k, 81, 81, _metal("Open Triangle", 3.92, 4.2, 0.95), 1850)
 
-design.instrument inst=json(k)
+design.instrument inst=k

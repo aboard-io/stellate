@@ -1,0 +1,12 @@
+use "intervals"
+
+test "a major scale's intervals from its root are major or perfect" for row in [
+    [0, 0, "perfect"], [1, 2, "major"], [2, 4, "major"], [3, 5, "perfect"], [4, 7, "perfect"], [5, 9,
+      "major"], [6, 11, "major"]]
+  expect tonalquality(row[0], row[1]) is row[2]
+end
+
+test "an octave wider is the same quality" for steps in any_int(0, 6)
+  let width = [0, 2, 4, 5, 7, 9, 11][steps]
+  expect tonalquality(steps + 7, width + 12) is tonalquality(steps, width)
+end

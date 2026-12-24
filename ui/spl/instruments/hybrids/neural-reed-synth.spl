@@ -16,4 +16,4 @@ control(i, "FOLD", "West-Coast wavefolder bite", 0.45, [move("sh", "drive", 0.8,
 control(i, "CUTOFF", "Ladder filter cutoff", 0.5, [move("f", "cutoff", 140, 12000, "exp")])
 control(i, "BREATH", "Reed air & chiff", 0.3, [move("dd", "breath", 0.02, 0.85, "linear")])
 control(i, "VIB", "PlayerNet vibrato", 0.32, [move("pl", "vibrato", 0, 1, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i

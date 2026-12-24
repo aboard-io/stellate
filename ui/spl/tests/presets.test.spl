@@ -1,0 +1,74 @@
+# What holds for every preset: it loads onto a part it fits, and that part can be heard.
+
+# a list by the part it is picked on: a drum part is offered kits and beats, the others sounds and lines
+def offered(kind, track)
+  track.select t=track
+  return presets(kind)
+end
+
+def fair(s)
+  expect s.broken is 0
+  expect s.silent is false
+  expect s.peak <= 1.2
+end
+
+test "the sound {name}" for name in offered("patch", 2)
+  track.select t=2
+  preset.load for="patch" name=name
+  fair(sound(1, [[0, "C3", 8]], 0.5))
+end
+
+test "the kit {name}" for name in offered("kit", 0)
+  track.select t=0
+  preset.load for="kit" name=name
+  fair(sound(1, map(range(8), k => [k * 2, k, 2]), 0.5))
+end
+
+test "the drum {name}" for name in offered("pad", 0)
+  track.select t=0
+  preset.load for="pad" name=name pad=0
+  fair(sound(1, [[0, 0, 4]], 0.5))
+end
+
+test "the insert {name}" for name in offered("insert", 2)
+  track.select t=2
+  preset.load for="patch" name="Finger bass, model"
+  preset.load for="insert" name=name slot=0
+  fair(sound(1, [[0, "C3", 12]], 0.5))
+end
+
+test "the shared effect {name}" for name in offered("fx", 2)
+  preset.load for="fx" name=name slot=0
+  fair(sound(1, [[0, "C3", 12]], 0.5))
+end
+
+test "the drums' chain of note effects {name}" for name in offered("mangles", 0)
+  track.select t=0
+  note.add notes= [{s: 0, n: 0, l: 2, v: 100}, {s: 4, n: 1, l: 2, v: 100}, {s: 8, n: 0, l: 2, v: 100}]
+  preset.load for="mangles" name=name
+  expect len(song.tracks[0].patterns[0].mangles) > 0
+  expect sound(1).broken is 0
+end
+
+test "the bass line's chain of note effects {name}" for name in offered("mangles", 1)
+  track.select t=1
+  note.add notes= [{s: 0, n: 36, l: 4, v: 100}, {s: 4, n: 43, l: 4, v: 100}]
+  preset.load for="mangles" name=name
+  expect len(song.tracks[1].patterns[0].mangles) > 0
+  expect sound(1).broken is 0
+end
+
+test "the chain of note effects {name}" for name in offered("mangles", 2)
+  track.select t=2
+  note.add notes= [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 8, v: 100}]
+  preset.load for="mangles" name=name
+  expect len(song.tracks[2].patterns[0].mangles) > 0
+  expect sound(1).broken is 0
+end
+
+test "the beat {name}" for name in offered("grooves", 0)
+  track.select t=0
+  preset.load for="grooves" name=name
+  expect len(song.tracks[0].patterns[0].notes) > 0
+  fair(sound(1))
+end

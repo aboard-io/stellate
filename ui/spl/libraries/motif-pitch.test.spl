@@ -1,0 +1,103 @@
+# What each change of pitch or of shape does to C D E F, a quarter note each, over a C major chord.
+use "motif-pitch"
+
+def bar()
+  return motif_ctx(0, "MAJOR", none, none, false, 16)
+end
+
+# notes of a length, one after another, from keys
+def tune(notes, each)
+  return motif_from_stellate(map(range(len(notes)), i => {s: i * each, n: notes[i], l: each, v: 100}), bar())
+end
+
+def keys_of(ns)
+  return map(ns, n => motif_note_midi(n, bar()))
+end
+
+test "moved along the scale, by semitones, by octaves"
+  let line = tune([60, 62, 64, 65], 4)
+  expect keys_of(op_trans(line, 1)) is [62, 64, 65, 67]
+  expect keys_of(op_chroma(line, 1)) is [61, 63, 65, 66]
+  expect keys_of(op_oct(line, -1, bar())) is [48, 50, 52, 53]
+end
+
+test "upside down, about its first note, its middle, or the chord's root"
+  let line = tune([64, 65, 67], 4)
+  expect keys_of(op_invert(line, "first note", bar())) is [64, 62, 60]
+  expect keys_of(op_invert(line, "middle", bar())) is [67, 65, 64]
+  expect keys_of(op_invert(line, "chord root", bar())) is [57, 55, 53]
+  expect op_invert([], "middle", bar()) is []
+end
+
+test "upside down twice is the right way up" for notes in any_list(any_int(48, 84))
+  let line = tune(notes, 1)
+  expect keys_of(op_invert(op_invert(line, "first note", bar()), "first note", bar())) is notes
+end
+
+test "wider, and narrower"
+  expect keys_of(op_widen(tune([60, 62, 64], 4), 2)) is [60, 64, 67]
+  expect keys_of(op_widen(tune([60, 64, 67], 4), 0)) is [60, 60, 60]
+end
+
+test "led to the chord, all of it or on the beat"
+  let line = tune([62, 65, 69], 2)
+  expect keys_of(op_snap(line, "all notes", bar())) is [60, 64, 67]
+  expect keys_of(op_snap(line, "strong beats", bar())) is [60, 65, 67]
+end
+
+test "five notes of the seven"
+  expect keys_of(op_penta(tune([60, 62, 64, 65, 67, 69, 71], 2), bar())) is [60, 62, 64, 64, 67, 69, 69]
+end
+
+test "every other note on the root below"
+  expect keys_of(op_pedal(tune([64, 67, 71, 74], 4), bar())) is [64, 60, 71, 72]
+end
+
+test "the head twice, or the tail"
+  expect keys_of(op_frag(tune([60, 62, 64, 65], 4), "head", bar())) is [60, 62, 60, 62]
+  expect keys_of(op_frag(tune([60, 62, 64, 65], 4), "tail", bar())) is [64, 65, 64, 65]
+end
+
+test "said in half the time, then again a step away"
+  let twice = op_seqs(tune([60, 64], 8), 1, bar())
+  expect keys_of(twice) is [60, 64, 62, 65]
+  expect map(twice, n => n.t) is [0, 4, 8, 12]
+end
+
+test "thinned towards its end, or to its beats"
+  expect len(op_liquid(tune([60, 62, 64, 65, 67, 69, 71, 72], 2), bar())) is 6
+  let plain = op_simplify(tune([60, 62, 64, 65, 67, 69, 71, 72], 2), bar())
+  expect keys_of(plain) is [60, 64, 67, 71]
+  expect map(plain, n => n.d) is [4, 4, 4, 4]
+end
+
+test "a third filled in"
+  expect keys_of(op_passing(tune([60, 64, 65], 4))) is [60, 62, 64, 65]
+end
+
+test "a long note turned, trilled, and spread over its chord"
+  let long = tune([60], 4)
+  expect keys_of(op_neighbor(long, 1)) is [60, 62, 60]
+  expect keys_of(op_neighbor(long, -1)) is [60, 59, 60]
+  expect keys_of(op_trill(long)) is [60, 62, 60, 62]
+  expect keys_of(op_arp(tune([60], 8), bar())) is [60, 64, 67, 72]
+end
+
+test "an ornament fills the time its note had" for op in any_of([op_trill, op_passing]),
+  notes in any_list(any_int(48, 84), 4)
+  let line = tune(notes, 4)
+  expect sum(map(op(line), n => n.d)) is sum(map(line, n => n.d))
+end
+
+test "a canon enters late, higher and softer"
+  let two = op_canon(tune([60], 4), 3, 2, bar())
+  expect keys_of(two) is [60, 64]
+  expect two[1].t is 3
+  expect two[1].vel < two[0].vel
+end
+
+test "a short motif goes round to fill its bar"
+  let round_and_round = op_loop(tune([60, 62], 2), bar())
+  expect map(round_and_round, n => n.t) is [0, 2, 4, 6, 8, 10, 12, 14]
+  expect keys_of(round_and_round) repeats every 2
+end

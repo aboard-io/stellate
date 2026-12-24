@@ -5,4 +5,4 @@ use "gm-bank"
 
 let prog = 0
 let i = gm_program(prog)
-design.instrument inst=json(i)
+design.instrument inst=i

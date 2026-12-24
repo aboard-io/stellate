@@ -1,0 +1,42 @@
+# The libraries whose words are descriptions: a room's steps, a studio's controls, a faceplate's cells. Each
+# word makes a map the page reads, so what must hold for all of them is one thing: what you give a word is in
+# what it makes.
+
+# (its values are all different, so none can stand in for another)
+def filled(word)
+  return map(range(len(word.takes)), i => 1001 + i * 7)
+end
+
+# (words that take a list, a map or a rule, or work something out: each has a test of its own beside its
+# library)
+def worked_out()
+  return ["passage", "chordstep", "onpart", "earstep", "mixstep", "named", "drums", "pitched", "slider",
+    "steps", "choice", "field",
+    "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube"]
+end
+
+def words()
+  let out = []
+  for library in ["room", "sdk", "panels", "studio"]
+    for word in functions(library)
+      if not has(worked_out(), word.name)
+        push(out, {library: library, name: word.name, takes: word.takes})
+      end
+    end
+  end
+  return out
+end
+
+use "room"
+use "sdk"
+use "panels"
+use "studio"
+
+test "{word.library}'s {word.name} keeps what it is given" for word in words()
+  let values = filled(word)
+  let made = call_with(word.name, values)
+  for value in values
+    expect str(made) has str(value)
+  end
+  expect call_with(word.name, values) is made
+end

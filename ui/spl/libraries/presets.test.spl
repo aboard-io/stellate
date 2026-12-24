@@ -1,0 +1,60 @@
+# The words the factory's presets are written in. That every preset loads and is heard is
+# ui/spl/tests/presets.test.spl.
+use "presets"
+
+test "a patch is what differs from the plain voice"
+  let made = patch({name: "MINE", cat: "Bass", patch: {cut: 40, ops: [{type: "OSC"}, {level: 7}]}})
+  expect made has {name: "MINE", cat: "Bass"}
+  expect made.patch has {name: "MINE", cut: 40, level: 90}
+  expect made.patch.ops[0].type is "OSC"
+  expect made.patch.ops[1] has {type: "OFF", level: 7}
+  expect len(made.patch.mod) is 6
+  expect patch({name: "MINE"}).patch is voice("MINE")
+end
+
+test "the parts of a voice, plain"
+  expect operator() has {type: "OFF", level: 100}
+  expect lfo(2, 40) has {shape: 2, rate: 40}
+  expect route().dst is "OFF"
+  expect op({name: "ONE", op: {level: 3}}).op.level is 3
+  expect entry({name: "ELSEWHERE", ref: 4}) has {ref: 4, group: "", about: ""}
+end
+
+test "a kit is eight pads, and its two hats choke each other"
+  let made = kit({name: "MINE"})
+  expect map(made.kit, p => p.name) is made.pads
+  expect map(range(8), hat_choke) is [0, 0, 0, 1, 1, 0, 0, 0]
+  expect map(made.kit, p => p.choke) is map(range(8), hat_choke)
+  expect pad(0).note is 36
+end
+
+test "effects, chains and note effects start from something plain"
+  expect fx({name: "ROOM", fx: {ret: 20}}).fx has {type: "HALL", ret: 20}
+  expect insert({name: "I"}).insert has {type: "OFF", steps: 65535, mix: 100}
+  expect chain({name: "C"}) has {bpm: 120, len: 64}
+  expect mangles({name: "M", mangles: [{type: "ARP"}, {type: "ECHO", on: 0}]}).mangles is [{type: "ARP",
+      on: 1, p: {}}, {type: "ECHO", on: 0, p: {}}]
+end
+
+test "steps as a number, the first the lowest" for row in [["x", 1], [".x", 2], ["x.x.", 5],
+    ["xxxxxxxxxxxxxxxx", 65535], ["", 0]]
+  expect steps(row[0]) is row[1]
+end
+
+test "a groove's drums and bass"
+  let drums = lanes({K: "x...X...", H: "..x."})
+  expect map(drums, n => [n.s, n.n, n.v]) is [[0, 0, 100], [2, 3, 80], [4, 0, 120]]
+  expect drums[2].a is 1
+  let low = bass_line([[0, 0, 4], [8, 7, 2, 1, 1], [16, 0]])
+  expect low plays [[0, "C2", 4, 100], [8, "G2", 2, 120]]
+  expect low[1] has {g: 1, a: 1}
+  expect groove({name: "G", bpm: 90, drums: {notes: drums}}).drums.notes is drums
+end
+
+test "a chip, its tables empty until they are given"
+  expect macro([1, 2], 0, 1) is {v: [1, 2], loop: 0, rel: 1, mode: 0}
+  expect chip_of({rate: 2}).rate is 2
+  expect chip_of({arp: macro([0, 4, 7], 0, -1)}).arp.v is [0, 4, 7]
+  expect chip_of({}).vol.v is []
+  expect len(chip_of({}).wram[0]) is 32
+end

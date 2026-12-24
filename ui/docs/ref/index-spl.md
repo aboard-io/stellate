@@ -431,7 +431,7 @@ This index lists every function, library function, command and block word of SPL
 - [cvknob](lib-west200.md#cvknob), The west200 library
 - [cvleave](lib-west200-control.md#cvleave), The west200-control library
 - [cvmixer256](lib-west200-control.md#cvmixer256), The west200-control library
-- [cvout](lib-west200.md#cvout), The west200 library
+- [cvout](lib-west200-shapers.md#cvout), The west200-shapers library
 - [Cx](words-dsp.md#cx), Sound program nodes
 - [cycle](lib-grooves.md#cycle), The grooves library
 

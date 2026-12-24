@@ -1,0 +1,24 @@
+use "mangles"
+
+def design_()
+  return song.micro[len(song.micro) - 1]
+end
+
+test "a mangle put together from its nodes"
+  mangle_new("UP", 0, "A fifth up")
+  mangle_knob(1, "HOW FAR", 7)
+  mangle_node("add", "ADD", 40, 40)
+  mangle_node("out", "OUT", 90, 40)
+  mangle_set("add", "b", 7)
+  mangle_wire("add", "out", "note")
+  let made = design_()
+  expect made.name is "UP"
+  expect made.knobs[0] is "HOW FAR"
+  expect made.graph.nodes | filter(_, n => n.type == "ADD") | len() is 1
+  expect made.graph.wires | len() is 1
+end
+
+test "where a cable goes in, by its name" for row in [["OUT", "note", 0], ["MAKE", "copies", 4],
+    ["PICK", "if", 0], ["ADD", "b", 1]]
+  expect mangle_socket(row[0], row[1]) is row[2]
+end

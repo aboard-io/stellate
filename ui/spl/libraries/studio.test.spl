@@ -1,0 +1,10 @@
+use "studio"
+
+test "the variation lesson: a hit, a copy, a change, and the two side by side"
+  let lesson = variation()
+  expect map(lesson.steps, s => s.goal) is ["hit", "copy", "vary", "compare"]
+  for step in lesson.steps
+    expect len(step.ask) > 0
+    expect len(step.done ?? step.added) > 0
+  end
+end

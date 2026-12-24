@@ -584,7 +584,9 @@ C.defs('notes', [
       const nt = c.pat.notes[i];
       return E.setNote(c.s, c.t, c.p, i, k === 'tie' ? { l: NL(nt) > 1 ? 1 : 2 } : k === 'slide' ? { g: nt.g ? 0 : 1 } : { a: nt.a ? 0 : 1 });
     } })),
-  { id: 'lane.add', args: { dst: 'str' }, whyNot: 'A pattern holds 32 lanes at most', label: (c, a) => dstLabel(c, a.dst), icon: 'plus', when: (c, a) => laneDsts(c).includes(a.dst) && c.pat.lanes.length < 32, tip: (c, a) => 'A lane that moves ' + dstLabel(c, a.dst), gen: (c, r) => { const d = laneDsts(c); return { dst: d[rnd(r, d.length)] }; },
+  { id: 'lane.add', args: { dst: 'str' },
+    whyNot: (c, a) => laneDsts(c).includes(a.dst) ? 'A pattern holds 32 lanes at most' : 'A lane cannot move ' + (a.dst || 'nothing') + ' here',
+    label: (c, a) => dstLabel(c, a.dst), icon: 'plus', when: (c, a) => laneDsts(c).includes(a.dst) && c.pat.lanes.length < 32, tip: (c, a) => 'A lane that moves ' + dstLabel(c, a.dst), gen: (c, r) => { const d = laneDsts(c); return { dst: d[rnd(r, d.length)] }; },
     run: (c, a) => { U.roll.lane = c.pat.lanes.length; return E.addLane(c.s, c.t, c.p, a.dst); } },
   { id: 'lane.draw', args: { dst: 'str', vals: 'list?', points: 'list?' }, label: 'DRAW A LANE', icon: 'pencil', when: (c, a) => !!(a.vals || a.points) && (c.pat.lanes.some(l => l.dst === a.dst) || c.pat.lanes.length < 32), whyNot: (c, a) => a.vals || a.points ? 'A pattern holds 32 lanes at most' : 'Give it the values, one for each step', tip: 'The whole of the lane that moves one thing, added if there is none: a value for each step, 0 to 127 (-1: none), or points with a glide from each to the next', gen: (c, r) => { const d = laneDsts(c); return { dst: d[rnd(r, d.length)], vals: Array.from({ length: c.pat.len }, () => rnd(r, 128)) }; },
     run: (c, a) => { const j = c.pat.lanes.findIndex(l => l.dst === a.dst), l = c.pat.lanes[j], v = (a.points || a.vals).map((/** @type {number} */ x) => clamp(Math.round(x), -1, 127));

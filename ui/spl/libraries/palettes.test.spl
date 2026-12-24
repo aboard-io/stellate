@@ -1,0 +1,12 @@
+use "palettes"
+
+test "eight palettes, a name and four colours each"
+  expect len(palettes()) is 8
+  for row in palettes()
+    expect len(row) is 5
+    for colour in slice(row, 1)
+      expect len(colour) is 3
+      expect filter(split(colour, ""), c => not has("0123456789ABCDEF", c)) is []
+    end
+  end
+end

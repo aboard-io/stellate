@@ -1,0 +1,10 @@
+# What holds for every rack: it can be patched, and a held note comes out of it as a sound of a fair size. A
+# rack that listens to a track (trackin) has nothing to work on here, and may keep quiet.
+
+test "{name} plays a note" for name in scripts("racks")
+  run_script("racks/" + name)
+  let s = sound(1, [[0, "C3", 12]], 0.5)
+  expect s.broken is 0
+  expect s.peak < 1.5
+  expect not s.silent or has (script("racks/" + name), "trackin(")
+end

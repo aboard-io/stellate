@@ -1,0 +1,37 @@
+# The building blocks of an effect, each heard as an effect of its own.
+use "dsp"
+
+def heard(block)
+  return effect_sound("use \"dsp\" as dsp\neffect \"T\"\n" + block + "\nend\n")
+end
+
+def plain()
+  return heard("left = left * 1\nright = right * 1")
+end
+
+test "a low pass takes the top off, more the smaller its share" for share in [0.5, 0.2, 0.05]
+  let duller = heard("left = left | dsp.onepole(" + share + ")\nright = right | dsp.onepole(" + share + ")")
+  expect duller.centre < plain().centre
+  expect duller.peak <= plain().peak
+end
+
+test "a soft clip holds any drive under full" for drive in [1, 4, 20]
+  let pushed = heard("left = left | dsp.softsat(" + drive + ")\nright = right | dsp.softsat(" + drive + ")")
+  expect pushed.peak <= 1
+  expect pushed.broken is 0
+end
+
+test "a level that stands off centre is brought back"
+  let leaning = heard("left = left * 0.2 + 0.4\nright = right * 0.2 + 0.4")
+  let back = heard("left = left * 0.2 + 0.4 | dsp.dcblock()\nright = right * 0.2 + 0.4 | dsp.dcblock()")
+  expect leaning.drift > 0.3
+  expect back.drift near 0 within 0.02
+end
+
+test "width: none is one speaker's sound in both, one is what came in"
+  let sides = "let l = left * 0.8\nlet r = right * 0.2\n"
+  let none_ = heard(sides + "left = dsp.stereoWidth(l, r, 0)\nright = dsp.stereoWidth(r, l, 0)")
+  let all = heard(sides + "left = dsp.stereoWidth(l, r, 1)\nright = dsp.stereoWidth(r, l, 1)")
+  expect none_.width is 0
+  expect all.width > 0.1
+end

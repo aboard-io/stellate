@@ -26,6 +26,16 @@ const named = (id, a) => {
   const i = opts.findIndex(o => nm(o) === want); if (i < 0) return a;
   const o = opts[i]; return Object.assign({}, a, { value: !c.value && o && typeof o === 'object' && 'value' in o ? o.value : i });
 };
+// A value command takes what its place in the song holds. A word for a number was refused by the song with no reason a
+// script could show: say it here, with the numbers it takes.
+/** @param {string} id @param {Record<string, any>} a @returns {string[]} */
+const notNumber = (id, a) => {
+  const c = C.get(id);
+  if (!c?.value || c.value.map || c.value.choices || typeof a.value !== 'string') return [];
+  if (typeof C.getValue(id, a) !== 'number') return [];
+  const { min, max } = C.range(id, a), reach = min == null || max == null ? '' : ' from ' + min + ' to ' + max;
+  return [id + ': value is ' + JSON.stringify(a.value) + ', not a number' + reach];
+};
 // the host the language is given: the commands as the page runs them (confirmed: the script is the answer), the song
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
@@ -40,9 +50,10 @@ const host = {
     }
     const values=named(id,args);
     if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
-    return C.checkArgs(id,values);
+    const bad=C.checkArgs(id,values);
+    return bad.length ? bad : notNumber(id,values);
   },
-  exec: (id, args) => C.exec(id, named(id, args), { confirmed: true }),
+  exec: (id, args, o) => C.exec(id, named(id, args), { confirmed: true, ...o }),
   whyNot: (id, args) => C.whyNot(id, named(id,args)),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},

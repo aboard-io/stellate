@@ -1,0 +1,19 @@
+use "widgets"
+
+test "a knob and a switch"
+  expect knob("a", "A", 0, 10, 99) has {kind: "knob", value: 10}
+  expect toggle("t", "T", true).value is true
+  here_is({values: {t: false}})
+  expect toggle("t", "T", true).value is false
+end
+
+test "two numbers from one finger, three from a cube"
+  here_is({values: {pad: [10, 90], cube: [1, 2, 3]}})
+  expect xypad("pad", "Across", "Up", 50, 50) has {x: 10, y: 90, label: "Across and Up"}
+  expect wavecube("cube", "SAW", 0, 0, 0) has {x: 1, y: 2, z: 3, table: "SAW"}
+end
+
+test "rows of steps"
+  expect stepgrid("g", "Beat", ["K", "S"], ["x...", "..x."]) has {kind: "grid", rows: ["K", "S"],
+    value: ["x...", "..x."]}
+end

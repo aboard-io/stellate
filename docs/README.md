@@ -27,6 +27,7 @@ These are not part of the manual. They say how the program is built, and why.
 
 | | |
 | --- | --- |
+| [Tests written in SPL](SPL-TESTS.md) | Where a test goes, how to run them, and the check that everything has one |
 | [Architecture](ARCHITECTURE.md) | Where things are, what happens to a press, builds and tests |
 | [Moving out of the Studio](MOVE.md) | What the old interface does, where each thing goes in the new one, and the order |
 | [The engine, reviewed](ENGINE-REVIEW.md) | The review of December 2026 whose numbered changes the engine's comments cite |

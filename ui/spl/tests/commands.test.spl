@@ -1,0 +1,21 @@
+# Commands: what one changes, that it changes nothing else, and that undo gives the same song back.
+
+test "a tempo is the tempo, and nothing else"
+  expect song.bpm value=97 changes "bpm"
+  expect song.bpm is 97
+end
+
+test "a tempo out of reach goes to the nearest there is"
+  song.bpm value=5000
+  expect song.bpm is 300
+end
+
+test "a command that cannot run says so"
+  expect song.bpm valeu=90 fails "takes no valeu"
+  expect song.bpm value="fast" fails "not a number from 20 to 300"
+end
+
+test "any tempo from 20 to 300 is kept" for bpm in any_int(20, 300)
+  song.bpm value=bpm
+  expect song.bpm is bpm
+end

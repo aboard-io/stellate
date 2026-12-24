@@ -1,0 +1,23 @@
+use "euclid"
+
+test "the rhythms it is known for" for row in [[8, 3, "X..X..X."], [8, 5, "X.X.XX.X"], [4, 4, "XXXX"],
+    [16, 4, "X...X...X...X..."], [8, 0, "........"]]
+  expect picture(row[0], row[1], 0) is row[2]
+end
+
+test "it has the hits it is asked for, however it is turned" for n in any_int(0, 16), rot in any_int(0, 40)
+  expect len(filter(euclid(16, n, rot), h => h)) is n
+  expect len(onsets(16, n, rot)) is n
+end
+
+test "its gaps are as even as they can be: two lengths, a step apart" for steps in any_int(2, 32),
+  n in any_int(1, 32)
+  let hits = onsets(steps, min(n, steps), 0)
+  let gaps = map(range(len(hits)), i => (hits + [hits[0] + steps])[i + 1] - hits[i])
+  let sizes = sort(gaps)
+  expect sizes[len(sizes) - 1] - sizes[0] <= 1
+end
+
+test "a whole turn is no turn" for n in any_int(0, 12)
+  expect euclid(12, n, 12) is euclid(12, n, 0)
+end

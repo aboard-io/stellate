@@ -80,7 +80,7 @@ def _gm_piano(sub, name)
   let i = instrument(name)
   if sub == 2
     # Electric Grand Piano (CP-80: hammered steel string + magnetic pickup + stereo chorus)
-    part(i, "hm", "hammer", {K: 4500000000, speed: 4.2}, [])
+    part(i, "hm", "hammer", {hardness: 1, speed: 4.2}, [])
     part(i, "s", "string.pickup", {strike: 0.12, b1: 0.55, stiff: 0.45}, [])
     part(i, "pu", "pickup", {distance: 0.0024, resonance: 4200}, [])
     part(i, "ch", "chorus.ens", {depth: 0.28, rate: 0.9, mix: 0.25}, [])
@@ -88,13 +88,13 @@ def _gm_piano(sub, name)
     chain(i, ["s", "pu", "ch"])
     play(i, ["hm"], ["s"], 0.25, 0.95, 0.06)
     i.gain = 0.35
-    control(i, "HAMMER", "Felt hardness", 0.55, [move("hm", "K", 400000000, 30000000000, "exp")])
+    control(i, "HAMMER", "Felt hardness", 0.55, [move("hm", "hardness", 0.1, 6.5, "exp")])
     control(i, "CHORUS", "Stereo chorus mix", 0.25, [move("ch", "mix", 0, 0.8, "linear")])
     return i
   end
   if sub == 4
     # Electric Piano 1 (a tine piano: soft felt hammer on steel tine/string + nonlinear magnetic pickup + chorus)
-    part(i, "hm", "hammer", {K: 900000000, speed: 3.2}, [])
+    part(i, "hm", "hammer", {hardness: 0.2, speed: 3.2}, [])
     part(i, "s", "string.pickup", {strike: 0.14, b1: 0.45, stiff: 0.04}, [])
     part(i, "pu", "pickup", {distance: 0.0028, resonance: 3200}, [])
     part(i, "ch", "chorus.ens", {depth: 0.35, rate: 1.2, mix: 0.28}, [])
@@ -102,7 +102,7 @@ def _gm_piano(sub, name)
     chain(i, ["s", "pu", "ch"])
     play(i, ["hm"], ["s"], 0.25, 0.95, 0.16)
     i.gain = 0.38
-    control(i, "BARK", "Hammer hardness and pickup bark", 0.45, [move("hm", "K", 150000000, 12000000000, "exp")])
+    control(i, "BARK", "Hammer hardness and pickup bark", 0.45, [move("hm", "hardness", 0.033, 2.7, "exp")])
     control(i, "CHORUS", "Ensemble tremolo depth", 0.28, [move("ch", "mix", 0, 0.85, "linear")])
     return i
   end
@@ -152,18 +152,19 @@ def _gm_piano(sub, name)
   let fc = 8500
   let det1 = -0.8
   let det3 = 1.1
-  let hK = 4500000000
+  # (the felt, times what the key's own hammer has)
+  let hard = 1
   if sub == 1
     fc = 14000
-    hK = 14000000000
+    hard = 3.1
   end
   if sub == 3
     fc = 9500
     det1 = -11.5
     det3 = 13.0
-    hK = 10000000000
+    hard = 2.2
   end
-  part(i, "hammer", "hammer", {K: hK, speed: 4.8}, [])
+  part(i, "hammer", "hammer", {hardness: hard, speed: 4.8}, [])
   part(i, "s1", "string.bridged", {detune: det1, "bridge cutoff": fc, strike: 0.122}, [])
   part(i, "s2", "string.bridged", {detune: 0, "bridge cutoff": fc, strike: 0.122}, [])
   part(i, "s3", "string.bridged", {detune: det3, "bridge cutoff": fc, strike: 0.122}, [])
@@ -172,7 +173,7 @@ def _gm_piano(sub, name)
   bridge(i, "board", ["s1.1", "s2.1", "s3.1"])
   play(i, ["hammer"], ["s1", "s2", "s3"], 0.22, 0.92, 0.05)
   i.gain = 0.04
-  control(i, "HAMMER", "Felt hardness: mellow to bright", 0.5, [move("hammer", "K", 100000000, 100000000000, "exp")])
+  control(i, "HAMMER", "Felt hardness: mellow to bright", 0.5, [move("hammer", "hardness", 0.022, 22, "exp")])
   control(i, "DETUNE", "Unison string detuning", 0.3, [move("s1", "detune", 0, -16, "linear"), move("s3", "detune", 0, 18, "linear")])
   control(i, "BRIDGE", "Soundboard bridge coupling", 0.4, [move("board", "resistance V", 0.00005, 0.002, "exp")])
   return i
@@ -477,14 +478,14 @@ def _gm_bass(sub, name)
     # Electric Basses: Finger (1), Pick (2), Fretless (3), Slap 1 (4), Slap 2 (5)
     if sub == 4 or sub == 5
       # Slap Bass: real physical thumb hammer impact on magnetic-pickup bass string!
-      part(i, "hm", "hammer", {K: 4200000000 + _b(sub == 5) * 4000000000, speed: 4.4}, [])
+      part(i, "hm", "hammer", {hardness: 10 + _b(sub == 5) * 10, speed: 4.4}, [])
       part(i, "s", "string.pickup", {tension: 360, strike: 0.12, b1: 0.65, stiff: 0.0}, [])
       part(i, "pu", "pickup", {distance: 0.0020, resonance: 3800 + _b(sub == 5) * 1000}, [])
       excite(i, "hm", "s")
       radiate(i, "s", "pu")
       play(i, ["hm"], ["s"], 0.35, 1.0, 0.05)
       i.gain = 0.55
-      control(i, "SLAP", "Thumb impact hardness", 0.6, [move("hm", "K", 400000000, 25000000000, "exp")])
+      control(i, "SLAP", "Thumb impact hardness", 0.6, [move("hm", "hardness", 1, 60, "exp")])
       return i
     end
     let st = 420
@@ -715,7 +716,7 @@ def _gm_ensemble(sub, name)
   end
   if sub == 7
     # Orchestra Hit: physical orchestral tutti impact (paired hammered strings on board + kettle drum)
-    part(i, "hm", "hammer", {K: 14000000000, speed: 5.5}, [])
+    part(i, "hm", "hammer", {hardness: 3.1, speed: 5.5}, [])
     part(i, "s1", "string.bridged", {detune: -4.0, "bridge cutoff": 9500, loss: 0.994}, [])
     part(i, "s2", "string.bridged", {detune: 4.5, "bridge cutoff": 9500, loss: 0.994}, [])
     tuned(i, "board", "board", {}, 0)

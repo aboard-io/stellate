@@ -135,6 +135,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
 - [Analysis](../song-format.md#analysis), The song format
+- [Any value](../spl-tests.md#any-value), Tests
 - [Anywhere](ref-keys.md#anywhere), Keyboard shortcuts
 - [arco](ref-articulations.md#arco), Articulations
 - [Arithmetic](../spl-expressions.md#arithmetic), Expressions
@@ -272,6 +273,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Comb/reson](ref-filters.md#comb-reson), Filters
 - [Combs and resonators](../filters.md#combs-and-resonators), Filters
 - [Commands](../spl-statements.md#commands), Statements
+- [Commands](../spl-tests.md#commands), Tests
 - [Commands and the console](../commands.md)
 - [Commands and the screen](../spl-commands.md#commands-and-the-screen), Commands in a script
 - [Commands in a script](../spl-commands.md)
@@ -395,6 +397,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Errors](../panels.md#errors), Panels and controls
 - [Errors](../spl-mangles.md#errors), The mangle block
 - [Errors](../spl-pictures.md#errors), Picture programs
+- [Errors](../spl-tests.md#errors), Tests
 - [Errors about limits](../spl-errors.md#errors-about-limits), Error messages
 - [Errors about names and functions](../spl-errors.md#errors-about-names-and-functions), Error messages
 - [Errors about values](../spl-errors.md#errors-about-values), Error messages
@@ -413,6 +416,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [EUCLID](ref-mangles.md#euclid), Mangles
 - [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
 - [EXCITER](ref-inserts.md#exciter), Insert effects
+- [Expectations](../spl-tests.md#expectations), Tests
 - [Experimental](ref-filters.md#experimental), Filters
 - [Exporting](../exporting.md)
 - [Exporting a video](../exporting.md#exporting-a-video), Exporting
@@ -490,6 +494,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Functions](../spl.md#functions), SPL, a tour
 - [Functions and copies](../effects.md#functions-and-copies), The effect block
 - [Functions as names](../spl-types.md#functions-as-names), Types and values
+- [Functions for tests](../spl-tests.md#functions-for-tests), Tests
 - [Functions given to functions](../spl-functions.md#functions-given-to-functions), Functions
 - [Functions of an effect](../effects.md#functions-of-an-effect), The effect block
 - [Functions that call themselves](../spl-functions.md#functions-that-call-themselves), Functions
@@ -568,6 +573,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
 - [Installing STELLATE on the Home Screen](../phone.md#installing-stellate-on-the-home-screen), STELLATE on a phone
 - [Instruments and voices](../engineering.md#instruments-and-voices), Engineering notes
+- [Isolation and limits](../spl-tests.md#isolation-and-limits), Tests
 
 ## J
 
@@ -702,6 +708,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Memory and the budget](../memory.md)
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
 - [Menus](../making-changes.md#menus), Making changes
+- [Messages](../spl-tests.md#messages), Tests
 - [Messages without an example](../spl-errors.md#messages-without-an-example), Error messages
 - [Meter](../song-format.md#meter), The song format
 - [Meter](../spl-time.md#meter), Time in a script
@@ -974,6 +981,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Running a script from a terminal](../spl-tools.md#running-a-script-from-a-terminal), Tools
 - [Running an example](../spl.md#running-an-example), SPL, a tour
 - [Running lines in the console](../commands.md#running-lines-in-the-console), Commands and the console
+- [Running tests](../spl-tests.md#running-tests), Tests
 
 ## S
 
@@ -1058,6 +1066,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sound, for drums](ref-controls.md#sound-for-drums), Controls
 - [Sound, for recordings](ref-controls.md#sound-for-recordings), Controls
 - [Sounds](../limits.md#sounds), Limits
+- [Sounds](../spl-tests.md#sounds), Tests
 - [Sounds for one finger at a time](../models.md#sounds-for-one-finger-at-a-time), Models of instruments
 - [Sources, routes and destinations](../modulation.md#sources-routes-and-destinations), Modulation
 - [SPACE](ref-effects.md#space), Send effects
@@ -1111,10 +1120,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [SUM WANTS A LIST OF NUMBERS](../spl-errors.md#sum-wants-a-list-of-numbers), Error messages
 - [Swing](../spl-cookbook.md#swing), Recipes
 - [Sync](ref-wavetables.md#sync), Wave sets
+- [Syntax](../spl-tests.md#syntax), Tests
 
 ## T
 
 - [TABLE](ref-operators.md#table), Operators
+- [Tables](../spl-tests.md#tables), Tests
 - [Tags](../libraries.md#tags), Writing a library
 - [Taking scores apart](../scores.md)
 - [TANK](ref-inserts.md#tank), Insert effects
@@ -1126,6 +1137,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
 - [Tempo point](../song-format.md#tempo-point), The song format
 - [Testing a library](../libraries.md#testing-a-library), Writing a library
+- [Tests](../spl-tests.md)
 - [Tests in a script](../spl-stability.md#tests-in-a-script), Stability and versions
 - [Text](../spl.md#text), SPL, a tour
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
@@ -1455,6 +1467,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Wear that grows](../aging.md#wear-that-grows), Ageing and loss
 - [What a box runs after](../documents.md#what-a-box-runs-after), How these documents work
 - [What a cell shows](../documents.md#what-a-cell-shows), How these documents work
+- [What a failure says](../spl-tests.md#what-a-failure-says), Tests
 - [What a function sees](../spl-functions.md#what-a-function-sees), Functions
 - [What a library may hold](../spl-modules.md#what-a-library-may-hold), Modules
 - [What a mangle reads](../spl-mangles.md#what-a-mangle-reads), The mangle block
@@ -1480,6 +1493,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Where a script can make controls](../panels.md#where-a-script-can-make-controls), Panels and controls
 - [Where files go](../libraries.md#where-files-go), Writing a library
 - [Where libraries are kept](../spl-modules.md#where-libraries-are-kept), Modules
+- [Where tests stand](../spl-tests.md#where-tests-stand), Tests
 - [Where the song is kept](../files.md#where-the-song-is-kept), Songs and files
 - [Which reader takes which form](../spl-notation.md#which-reader-takes-which-form), Notation in strings
 - [While](../spl-statements.md#while), Statements

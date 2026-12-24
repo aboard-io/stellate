@@ -125,6 +125,7 @@ Table: Spl commands
 | `repeat` | `repeat <n> as <i> ... end` | Runs the lines up to `end` this many times. The name after `as` counts from 0. | `repeat 4 as i say i end` |
 | `for` | `for <x> in <list> ... end` | Runs the lines up to `end` once for each item of a list. | `for n in [60,64,67] say n end` |
 | `def` | `def <name>(args) ... end` | Makes a function of your own for later lines. | `def dbl(x) return x * 2 end` |
+| `test` | `test ["<name>" ... end / <name>]` | Writes a test, or runs tests: the ones you typed, or the program's own by a name. | `test "a fifth" expect 60 + 7 is 67 end` |
 | `say` | `say <expr>` | Prints the value of an expression. | `say map([1,2,3], str)` |
 
 ## Related topics

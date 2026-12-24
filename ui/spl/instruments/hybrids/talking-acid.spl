@@ -18,4 +18,4 @@ control(i, "VOWEL", "Morph the physical vocal tract from OO to EE", 0.5, [shape(
 control(i, "CUTOFF", "Acid ladder cutoff", 0.4, [move("f", "cutoff", 90, 6000, "exp")])
 control(i, "RES", "Ladder squelch resonance", 0.68, [move("f", "res", 0.05, 0.94, "linear")])
 control(i, "FOLD", "West-Coast acid bite", 0.35, [move("sh", "drive", 1, 10, "linear")])
-design.instrument inst=json(i)
+design.instrument inst=i

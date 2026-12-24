@@ -6,23 +6,6 @@
   "racks#west"
  ],
  "functions": {
-  "cvout": {
-   "about": "Adds an output to a module of your own that carries a control.",
-   "params": {
-    "m": "(map) The module that `module` returned",
-    "part": "(string) The name of the new node inside the module",
-    "src": "(string) The id of the node to read",
-    "port": "(whole number) Which of its outputs, counted from 0",
-    "name": "(string) The name on the jack"
-   },
-   "returns": "(string) The id of the new node",
-   "example": "use \"west200\"\nlet r = rack(\"WOBBLE\")\nlet m = module(r, \"WOBBLE\")\nlet osc = node(m, \"osc\", \"VCO\", {}, {}, {hz: \"RATE\"})\nlet out = cvout(m, \"out\", osc, 2, \"WOBBLE\")\nsay out",
-   "see": [
-    "west200:cvknob",
-    "west200-control:cvleave",
-    "racks:node"
-   ]
-  },
   "cvknob": {
    "about": "Adds a knob to a module of your own, with an input that adds to it.",
    "params": {
@@ -35,7 +18,7 @@
    "returns": "(map) `cv`, the id of the node with the jack, and `sum`, the id of the node that gives the knob and the input together",
    "example": "use \"west200\"\nlet r = rack(\"DRIVER\")\nlet m = module(r, \"DRIVER\")\nlet amount = cvknob(m, \"amount\", \"AMOUNT CV\", \"AMOUNT\", 0.5)\nlet g = node(m, \"g\", \"GAIN\", {in: \"IN\"}, {out: \"OUT\"}, {})\nwire(amount.sum, g, 1)\nsay amount",
    "see": [
-    "west200:cvout",
+    "west200-shapers:cvout",
     "racks:wire"
    ]
   },

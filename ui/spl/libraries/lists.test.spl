@@ -1,0 +1,41 @@
+use "lists"
+
+test "each value once, in the order first met"
+  expect unique([3, 1, 3, 2]) is [3, 1, 2]
+  expect tally([1, 2, 1], 1) is 2
+end
+
+test "what is left has every value, and none twice" for xs in any_list(any_int(0, 5))
+  let once = unique(xs)
+  expect filter(xs, x => not has(once, x)) is []
+  expect sum(map(once, x => tally(xs, x))) is len(xs)
+end
+
+test "going round a list"
+  expect wrap_at([60, 64, 67], -1) is 67
+  expect wrap_at([60, 64, 67], 4) is 64
+  expect wrap_at([], 0) fails "something in it"
+end
+
+test "turned, and turned back" for xs in any_list(any_int(0, 9)), k in any_int(0, 12)
+  expect rotate_list(rotate_list(xs, k), -k) is xs
+end
+
+test "laid end to end, one level deep"
+  expect flatten([1, [2, 3], []]) is [1, 2, 3]
+  expect flatten([[1, [2]]]) is [1, [2]]
+end
+
+test "between two values"
+  expect lerp(0, 10, 0.25) is 2.5
+  expect lerp(5, 1, 0) is 5
+  expect lerp(5, 1, 1) is 1
+end
+
+test "words filled out"
+  expect pad_left(7, 3, "0") is "007"
+  expect pad_right("a", 3, ".") is "a.."
+  expect pad_left("long", 2, " ") is "long"
+  expect pad_left(1, 3, "") fails "Pad with a letter"
+  expect pad_right(1, 3, "") fails "Pad with a letter"
+end

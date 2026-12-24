@@ -1,0 +1,17 @@
+use "racks"
+use "cabinet-control"
+
+def design_()
+  return song.micro[len(song.micro) - 1]
+end
+
+test "eight stages, three rows, and the switch that plays the rows one after another"
+  let r = rack("ONE")
+  let seq = seq960(r, "SEQ", 6)
+  let after = switch962(r, "SWITCH", seq)
+  expect len(keys(seq)) > 3
+  expect len(keys(after)) > 3
+  let rates = filter(design_().graph.nodes, n => n.type == "HERTZ")
+  expect str(rates) has "6"
+  expect design_().error is none
+end

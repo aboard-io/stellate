@@ -356,6 +356,7 @@ interface UiState {
 }
 
 interface S88StateApi {
+  /** the state held as it is: call what comes back to put it back */ keep(): () => void;
   /** a default for every field */
   SHAPE: UiState;
   U: UiState;
@@ -788,6 +789,7 @@ interface S88MicroApi {
   formula(src: string, lang?: { name: (n: string) => boolean, fns: Record<string, number[]>, hint?: string }): { e?: unknown, error?: string };
   FORMULA_FNS: Record<string, [string, string[], string[]]>;
   demo(type: string): MicroGraph | null;
+  /** four plucked notes, what a block is heard on */ testSound(sr: number): Float32Array;
   demoSound(type: string, sr: number): { L: Float32Array; R: Float32Array } | null;
   DEMO_SECS: number;
   readsSide(p: MicroProg | null | undefined): boolean;
@@ -909,8 +911,8 @@ interface S88NoteApi {
 }
 declare var S88Note: S88NoteApi;
 /** SPL, the Stellate Programming Language (53): a host gives it the commands and the song */
-interface SplHost { inspect?: SplCommandCheck; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** what the script is called, in an error's list of calls */ file?: string; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
-interface SplResult { studio?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number; /** the calls an error came through, the innermost first */ stack?: string; frames?: { fn: string, file: string, line: number }[] }
+interface SplHost { inspect?: SplCommandCheck; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; /** o: history false, for what nobody will undo */ exec(id: string, args: any, o?: { history?: boolean }): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** what the script is called, in an error's list of calls */ file?: string; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number; /** functions the host adds, any name the script makes itself going first */ natives?: Record<string, SplNative>; /** a function's first call in a run, by name (lib::name) */ touch?(name: string): void; /** an EXPECT was judged */ expected?(): void; /** undo, for EXPECT ... CHANGES */ past?: { mark(): number; back(to: number): void; forward(n: number): void } }
+interface SplResult { studio?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number; /** the calls an error came through, the innermost first */ stack?: string; frames?: { fn: string, file: string, line: number }[]; /** what an EXPECT wanted and got */ expect?: { want: string, got: string, note?: string }; /** a function of the run called, as call() does */ call?(f: any, args: any[]): any }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
 interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string; factory?: string; insert?: string; revision?: string }
 type SplEditorMode = 'script' | 'design' | 'genre';
@@ -919,6 +921,7 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  callValue(R: any, line: number, f: any, args: any[]): any;
   literalText(v:any,ind?:number):string;
   lossScript(d:{title:string;about:string;panel:any[]}):string;
   transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
@@ -935,7 +938,7 @@ interface S88SplApi {
   transitionIssue(p:ReturnType<S88SplApi['parse']>,ops:string[],pads?:{name:string;op?:string}[]):{line:number;error:string}|null;
   transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;
   MAX_STEPS: number; MAX_STEPS_LIVE: number; MAX_CMDS: number; MAX_LOOP: number; MAX_LEN: number; MAX_DEPTH: number; FUNCS: string[]; KEYWORDS: string[];
-  parse(src: string, inspect?: SplCommandCheck): { continuation?:number; ok: boolean; prog?: any[]; defs?: Record<string, any>; /** its DSP modules, as written */ dsps?: Record<string, any>; uses?: string[]; /** each USE, with the name it goes by here */ imports?: { path: string, alias: string | null, line: number }[]; hasExport?: boolean; error?: string; line?: number };
+  parse(src: string, inspect?: SplCommandCheck, known?: Record<string, any>): { /** its tests, read no further than their first line */ tests?: SplTest[]; continuation?:number; ok: boolean; prog?: any[]; defs?: Record<string, any>; /** its DSP modules, as written */ dsps?: Record<string, any>; uses?: string[]; /** each USE, with the name it goes by here */ imports?: { path: string, alias: string | null, line: number }[]; hasExport?: boolean; error?: string; line?: number };
   /** the IR (53.1): the parse, each node checked and typed (ty, cs, cmd, lets) */
   ir(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** an expression of the IR in the numeric subset, the part a microcode back end can take */
@@ -943,17 +946,55 @@ interface S88SplApi {
   show(x: any): string;
   /** a kind for each character, for the editor's colours: 0 the rest, 1 keyword, 2 number, 3 string, 4 comment, 5 command, 6 function, 7 block word */
   paint(src: string): Uint8Array;
-  run(src: string, host: SplHost, sess?: SplSession): Promise<SplResult>;
+  run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
+  /** a value of its own, all the way down */ copy(x: any): any;
+  /** who judges an EXPECT */ judge(j: SplJudge): void;
+  given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
-  session(host: SplHost): { run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[] };
+  session(host: SplHost): { test(words: string): Promise<{ count: number, bad: number, out: string[] }>; run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };
   /** a block in a notation of its own (MANGLE NAME ... END): its reader, the lines into calls of a library's functions */
   block(word: string, reader: { nests?: boolean, vocabulary?(makes: boolean): Pick<SplScope, "names" | "funcs" | "words">, read(head: any[], lines: { line: number, text: string }[], line: number, text: string, imports?: { path: string, alias: string | null, line: number }[]): { lib: string, calls: any[][] } }): void;
   /** the names of SPL's functions of numbers */
   NUMS: string[];
 }
 /** what a console keeps from line to line: names, functions, libraries loaded, the random source */
-interface SplSession { origins?: WeakMap<object,number>; vars: Map<string, any>; defs: Record<string, any>; loaded: Set<string>; rng: number }
+interface SplSession { origins?: WeakMap<object,number>; vars: Map<string, any>; defs: Record<string, any>; loaded: Set<string>; rng: number; /** a test's: its own lines, not a console's, so a name made twice is a mistake */ strict?: boolean; /** the tests typed in it, by name */ tests?: Map<string, string> }
 declare var S88Spl: S88SplApi;
+/** a test as read: its name, its first line's words after that, where its own lines start (from) and what they are */
+interface SplTest { name: string; line: number; head: any[]; from: number; text: string }
+interface SplGiven { targets: (string | string[])[]; prog: any[] }
+/** a script already read */
+interface SplProgram { ok: boolean; src: string; prog?: any[]; defs?: Record<string, any>; uses?: string[]; imports?: any[]; error?: string; line?: number }
+interface SplNative { params: any[]; run: (...a: any[]) => any; waits: boolean }
+interface SplJudge { before(R: any, m: any): any; after(R: any, line: number, m: any, values: any[], error: any, was: any): void }
+interface SplTestFile { src: string; parsed: ReturnType<S88SplApi['parse']>; tests: SplTest[]; error: { line: number, error: string } | null }
+/** where a test runs: a host for its commands, functions of its own, and a fresh start for each case */
+interface SplTestEnv { host: SplHost; natives: Record<string, SplNative>; now(): number; begin(): void; end?(): void; touch?(name: string): void }
+/** from, to: the rows of a table to run; budget: the ms after which the rest are handed back (SplTestResult.next) */
+interface SplTestOptions { file?: string; seed?: number; tries?: number; from?: number; to?: number; budget?: number; sess?: SplSession; onCase?(inputs: Record<string, any>): void }
+interface SplTestFailure {
+  line?: number; error?: string; source?: string; out?: string[]; stack?: string;
+  expect?: { want: string, got: string, note?: string };
+  inputs?: Record<string, any>; first?: Record<string, any>; seed?: number; at?: number;
+}
+interface SplTestResult { name: string; line: number; ok: boolean; cases: number; of: number; expects: number; ms: number; failures: SplTestFailure[]; next?: number }
+interface S88SplTestApi {
+  TRIES: number; STEPS: number; MAKERS: Record<string, SplNative>;
+  read(src: string): SplTestFile;
+  run(file: SplTestFile, test: SplTest, env: SplTestEnv, opts?: SplTestOptions): Promise<SplTestResult>;
+  say(r: SplTestResult, file?: string): string[];
+  caseName(name: string, inputs: Record<string, any>): string;
+  typed(src: string, host: SplHost, sess: SplSession, r: SplResult): Promise<SplResult>;
+  again(words: string, host: SplHost, sess: SplSession): Promise<{ count: number, bad: number, out: string[] }>;
+  use(f: (host: SplHost) => Promise<SplTestEnv>): void;
+  bare(host: SplHost): SplTestEnv;
+  native(names: string, f: (line: number, ...a: any[]) => any, waits?: boolean): SplNative;
+  stop(line: number, why: string): never;
+  measure(L: Float32Array, R: Float32Array, rate: number): Record<string, any>;
+  seedOf(words: string): number;
+}
+/** tests written in SPL (ui/os/core/spl-test.js) */
+declare var S88SplTest: S88SplTestApi;
 /** SPL laid out: one way to indent and space it (ui/os/core/spl-fmt.js) */
 declare var S88SplFmt: { format(src: string): string };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
@@ -1008,7 +1049,7 @@ interface PathSpot { x: number; y: number; w: number; h: number }
 interface PathLayout { h: number; wires: { from: number; to: number; back: boolean; points: [number, number][] }[]; boxes: (PathBox & PathSpot)[]; groups: (PathGroup & PathSpot)[] }
 interface S88PathApi { graph(read: S88EffectRead): PathGraph; layout(g: PathGraph, width: number, most?: number): PathLayout }
 interface S88EffectRead { tree: { body: any[]; defs: Record<string, any>; at: number[]; fast: Record<number, number> }; owns: boolean; parts: any[]; registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:any}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
+interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:any}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string;
   /** the effect's own program run offline on its picture's test signal (docs/PICTURES.md); cached by the knobs */
   probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o?: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean }): PictureData;

@@ -8,10 +8,16 @@
 
   const RAW_BLOCKS = new Set(['mangle', 'clipmangle', 'panel', 'rack', 'voice']);
   const SPL_BLOCKS = new Set(['effect', 'dsp']);
-  const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample']);
+  const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample', 'test']);
+  // what an effect says of itself, in words and numbers side by side (control TRIM "Trim" linear -12 0): no sums in them,
+  // so a minus there is a number's own
+  const FACE_LINES = new Set(['control', 'mark', 'scope', 'signal', 'meter', 'picture', 'handle', 'faceplate', 'about']);
   const MID_KW = new Set(['else', 'elif']);
   const BIN_OPS = new Set(['+', '*', '/', '%', '==', '!=', '<', '<=', '>', '>=', '??', '|', '=>', '->']);
   const UNARY_PREV = new Set([',', ':', '=', '(', '[', '{', '?', '|', '..', '..=', '=>', '==', '!=', '<', '<=', '>', '>=', '+', '-', '*', '/', '%', '??', '...']);
+  // the words of an EXPECT line that a value comes after (docs/SPL-TESTS.md)
+  const EXPECT_KW = new Set(['expect', 'is', 'near', 'within', 'between', 'has', 'plays', 'every', 'fails',
+    'changes']);
   const UNARY_PREV_KW = new Set(['return', 'say', 'fail', 'if', 'elif', 'while', 'in', 'and', 'or', 'not', 'let', 'for']);
   const RE_TOK = /f"(?:\\.|[^"\\])*"|"(?:\\.|[^"\\])*"|==|!=|<=|>=|\?\?|\?\.|\.\.\.|\.\.=|\.\.|=>|->|(\d+(?:\.(?!\.)\d*)?|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*|\.[A-Za-z_][A-Za-z0-9_]*|[-+*/%<>()=,\[\]{}:?|]/iy;
 
@@ -82,9 +88,12 @@
   function joinTokens(toks, isCmdLine, startParenDepth) {
     if (!toks.length) return '';
     let out = '', parenDepth = startParenDepth, ternDepth = 0;
+    // (HAS straight after EXPECT is the function, not the word)
+    const afterExpectWord = (/** @type {number} */ idx) => toks[0].text === 'expect' && parenDepth === 0
+      && EXPECT_KW.has(toks[idx - 1]?.text) && (idx === 1 || idx > 2);
     const isUnary = (/** @type {number} */ idx) => {
       const prev = idx > 0 ? toks[idx - 1] : null;
-      if (!prev) return true;
+      if (!prev || afterExpectWord(idx)) return true;
       if (prev.kind === 'op' && UNARY_PREV.has(prev.text)) return true;
       if (prev.kind === 'id' && UNARY_PREV_KW.has(prev.text)) return true;
       return false;
@@ -100,6 +109,8 @@
       if (t.kind === 'op' && t.text === '(') {
         if (prev && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]'.includes(prev.text)) || (prev.kind === 'op' && prev.text === '('))) {
           out += ' ';
+        } else if (afterExpectWord(i)) {
+          out += ' ';
         } else if (prev && prev.kind === 'id' && new Set(['if', 'elif', 'while', 'for', 'repeat', 'return', 'say', 'fail', 'and', 'or', 'not', 'in']).has(prev.text)) {
           out += ' ';
         }
@@ -114,6 +125,8 @@
       }
       if (t.kind === 'op' && t.text === '[') {
         if (prev && !(prev.kind === 'id' || prev.kind === 'dot' || (prev.kind === 'op' && ')]('.includes(prev.text)) || (prev.kind === 'op' && prev.text === '['))) {
+          out += ' ';
+        } else if (afterExpectWord(i)) {
           out += ' ';
         } else if (prev && prev.kind === 'id' && new Set(['if', 'elif', 'while', 'for', 'repeat', 'return', 'say', 'fail', 'and', 'or', 'not', 'in', 'let']).has(prev.text)) {
           out += ' ';
@@ -226,17 +239,23 @@
       const pad = unit.repeat(blockLevel + contLevel);
 
       let formattedCode = '';
+      const says = !inRaw && blocks.some(b => b.kind === 'effect') && FACE_LINES.has(first) && toks[1]?.kind !== 'op';
       if (inRaw && !isEnd) {
         formattedCode = trimmed;
+      } else if (says) {
+        formattedCode = toks.reduce((s, t, i) => s + (i && !(toks[i - 1].text === '-') ? ' ' : '') + t.text, '');
       } else if (trimmed) {
         const hasTopPipe = (() => {
           let d = 0;
           for (const t of toks) if (t.kind === 'op') { if ('([{'.includes(t.text)) d++; else if (')]}'.includes(t.text)) d--; else if (t.text === '|' && d === 0) return true; }
           return false;
         })();
-        const isCmdLine = bracketDepth === 0 && !inRaw && toks[0]?.kind === 'id' && toks[0].text.includes('.') && !hasTopPipe
-          && toks[1]?.kind === 'id' && toks[2]?.kind === 'op' && toks[2].text === '=';
-        formattedCode = joinTokens(toks, isCmdLine, bracketDepth);
+        // (EXPECT may have a command after it, laid out as a command is)
+        const cmd = toks[0]?.text === 'expect' ? toks.slice(1) : toks;
+        const isCmdLine = bracketDepth === 0 && !inRaw && cmd[0]?.kind === 'id' && cmd[0].text.includes('.') && !hasTopPipe
+          && cmd[1]?.kind === 'id' && cmd[2]?.kind === 'op' && cmd[2].text === '=';
+        formattedCode = isCmdLine && cmd !== toks ? 'expect ' + joinTokens(cmd, true, bracketDepth)
+          : joinTokens(toks, isCmdLine, bracketDepth);
       }
 
       if (formattedCode && comment) out.push(pad + formattedCode + '  ' + comment);

@@ -18,7 +18,7 @@ function makeSplEnv() {
   const libDir = path.join(ROOT, 'ui/spl/libraries');
   const libs = {};
   for (const f of fs.readdirSync(libDir)) {
-    if (f.endsWith('.spl')) libs[f.replace(/\.spl$/, '')] = fs.readFileSync(path.join(libDir, f), 'utf8');
+    if (/(?<!\.test)\.spl$/.test(f)) libs[f.replace(/\.spl$/, '')] = fs.readFileSync(path.join(libDir, f), 'utf8');
   }
   return { spl: ctx.S88Spl, libs };
 }
@@ -36,7 +36,7 @@ async function evalInstrumentSpl(env, src) {
   }, session);
   if (!r || !r.ok) throw new Error('SPL error: ' + (r ? `line ${r.line}: ${r.error}` : 'unknown'));
   if (!captured) throw new Error('SPL script did not emit design.instrument');
-  return String(captured);
+  return typeof captured === 'string' ? captured : JSON.stringify(captured);
 }
 
 const env = makeSplEnv();

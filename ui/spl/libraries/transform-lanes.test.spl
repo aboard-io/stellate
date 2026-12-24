@@ -1,0 +1,82 @@
+# The lanes drawn over a pattern, and the deck of changes at a tap.
+use "transform-lanes"
+
+def tune()
+  return [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100},
+    {s: 12, n: 65, l: 4, v: 100}]
+end
+
+def laid(state)
+  return apply_lanes_pattern(tune(), 16, 2, 16, 0, "MAJOR", [], false, state)
+end
+
+test "the lane {ax.name} reads back the values it can hold" for ax in lane_defs()
+  let values = ax.snaps ?? [ax.lo, ax.ident, ax.hi]
+  for v in values
+    expect lane_f2v(ax, lane_v2f(ax, v)) near v
+    expect len(lane_fmt_val(ax, v)) > 0
+  end
+  expect lane_v2f(ax, ax.lo) is 0
+  expect lane_v2f(ax, ax.hi) is 1
+end
+
+test "the lane {ax.name} at rest leaves the tune alone" for ax in lane_defs()
+  let lanes = {}
+  lanes[ax.op] = [ax.ident, ax.ident]
+  expect laid({lanes: lanes}) is laid({})
+end
+
+test "a tile of the deck is a change there is, and gives notes in the pattern" for group in ["time",
+    "pitch", "order", "shape"]
+  for tile in deck_defs()[group]
+    let out = transform_pattern_notes(tune(), 16, 16, 0, "MAJOR", none, none, false,
+      [fill(tile.args, {op: tile.op})], false)
+    expect len(out) > 0
+    expect filter(out, n => n.s < 0 or n.s > 15) is []
+  end
+end
+
+test "a tune laid over two bars, the second a step up"
+  expect laid({}) plays [[0, "C4"], [4, "E4"], [8, "G4"], [12, "F4"], [16, "C4"], [20, "E4"], [24, "G4"],
+    [28, "F4"]]
+  let up = laid({lanes: {trans: [0, 1]}, fit_on: false})
+  expect up plays [[0, "C4"], [4, "E4"], [8, "G4"], [12, "F4"], [16, "D4"], [20, "F4"], [24, "A4"],
+    [28, "G4"]]
+end
+
+test "with fit on, the strong beats of a moved bar are led to its chord"
+  let fitted = apply_lanes_pattern(tune(), 16, 1, 16, 0, "MAJOR", [{root: 0, tones: [0, 4, 7]}], false,
+    {lanes: {trans: [1]}})
+  expect filter(fitted, n => not has([0, 4, 7], n.n % 12)) is []
+end
+
+test "a locked bar stays as it was written"
+  expect laid({lanes: {trans: [3, 3]}, locked: [0, 1]}) is laid({})
+end
+
+test "a change for one drum leaves the others"
+  let beat = [{s: 0, n: 0, l: 1, v: 100}, {s: 4, n: 1, l: 1, v: 100}]
+  let out = apply_lanes_pattern(beat, 16, 1, 16, 0, "MAJOR", [], true,
+    {ops: [{op: "shift", v: 2, voice: 1}]})
+  expect map(out, n => [n.s, n.n]) is [[0, 0], [6, 1]]
+end
+
+test "the first cells of a lane round and round"
+  expect lane_repeat_cycle([1, 2, 3, 4], 2, 6) is [1, 2, 1, 2, 1, 2]
+  expect lane_repeat_cycle([1, 2, 3, 4], 2, 6) repeats every 2
+end
+
+test "a lane as it is drawn" for cells in any_int(1, 16)
+  let step = lane_defs()[0]
+  let view = lane_render_view(step, [7], cells)
+  expect len(view.points) is cells
+  expect view.ident_f is 0.5
+  expect view.points[0] is {v: 7, f: 1, label: "+7st", active: true}
+  if cells > 1
+    expect view.points[1] is {v: 0, f: 0.5, label: "0st", active: false}
+  end
+end
+
+test "nothing in, nothing out"
+  expect transform_pattern_notes([], 16, 16, 0, "MAJOR", none, none, false, [{op: "rev"}], true) is []
+end

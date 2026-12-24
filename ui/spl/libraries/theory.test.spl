@@ -1,0 +1,191 @@
+# The names are the ones a musician would check on a keyboard. That the tables are the machine's own is
+# tests/spl-stdlib.test.mjs, against ui/model.js.
+use "theory"
+use "lists"
+
+def seven()
+  return filter(scale_names(), s => len(scale(s)) == 7)
+end
+
+def roots(notes)
+  return sort(map(notes, n => pc(n)))
+end
+
+test "a key by its name or its number"
+  expect note_number("A3") is 57
+  expect note_number(57) is 57
+  expect map([-1, 60, "F#3"], pc) is [11, 0, 6]
+  expect pitch_class("Bb") is 10
+  expect pitch_class("c") is 0
+  expect pitch_class("Cb") is 11
+  expect pitch_class("H") fails "Start with A to G"
+end
+
+test "scales from a root" for row in [
+    [57, "MINOR", 1, [57, 59, 60, 62, 64, 65, 67]],
+    ["A3", "aeo", 1, [57, 59, 60, 62, 64, 65, 67]],
+    [64, "PENTA MINOR", 2, [64, 67, 69, 71, 74, 76, 79, 81, 83, 86]]]
+  expect scale_notes(row[0], row[1], row[2]) is row[3]
+end
+
+test "a scale is a list of steps up from its root, inside an octave" for name in scale_names()
+  let s = scale(name)
+  expect s[0] is 0
+  expect sort(unique(s)) is s
+  expect s[len(s) - 1] < 12
+end
+
+test "a scale can be a list of its own, and one with no such name is refused"
+  expect scale([0, 1, 5]) is [0, 1, 5]
+  expect scale_run(60, [0, 6], 4) is [60, 66, 72, 78]
+  expect scale("NOPE") fails "Choose a scale"
+end
+
+test "a scale's length of degrees is an octave, both ways" for name in any_of(scale_names()),
+  d in any_int(-20, 20)
+  expect degree(60, name, d + len(scale(name))) is degree(60, name, d) + 12
+end
+
+test "every note of a run is in its scale" for name in any_of(scale_names()), root in any_int(24, 60)
+  expect filter(scale_run(root, name, 12), n => not in_scale(n, root, name)) is []
+end
+
+test "snap goes to the nearest note, the lower of two as near"
+  expect snap(61, 60, "MAJOR") is 60
+  expect snap(66, 60, "MAJOR") is 65
+  expect snap(64, 60, "MAJOR") is 64
+end
+
+test "snap lands in the scale, and then stays" for p in any_pitch(), root in any_int(0, 11),
+  name in any_of(scale_names())
+  let q = snap(p, root, name)
+  expect in_scale(q, root, name)
+  expect snap(q, root, name) is q
+  expect abs(q - p) <= 6
+end
+
+test "chords from a root" for row in [
+    ["C4", "MAJ7", [60, 64, 67, 71]],
+    ["A3", "min", [57, 60, 64]],
+    [55, "7", [55, 59, 62, 65]],
+    ["B3", "DIM", [59, 62, 65]]]
+  expect chord(row[0], row[1]) is row[2]
+end
+
+test "every quality is written in a way that is read back" for q in chord_qualities()
+  let written = chord_symbols()[q]
+  expect chord_quality(written) is q
+  expect chord_symbol("F#" + written) is {root: 6, quality: q, symbol: written}
+  expect chord_tones(q)[0] is 0
+end
+
+test "a quality or a symbol it lacks"
+  expect chord_tones("NOPE") fails "Choose a chord quality"
+  expect chord_symbol("Cwhat").quality is none
+end
+
+test "thirds stacked on a degree, and the numeral that names them"
+  expect triad("C4", "MAJOR", 1) is [62, 65, 69]
+  expect seventh("C4", "MAJOR", 4) is [67, 71, 74, 77]
+  expect map(range(7), d => numeral("MAJOR", d)) is ["I", "ii", "iii", "IV", "V", "vi", "vii°"]
+  expect numeral("MIX", 4) is "v"
+  expect numeral("BLUES", 1) fails "seven notes"
+end
+
+test "a numeral's root is the degree it names" for name in seven(), d in range(7)
+  expect pc(numeral_root(numeral(name, d), 60, name)) is pc(degree(60, name, d))
+end
+
+test "a flat or a sharp before a numeral moves it"
+  expect numeral_root("bVII", 60, "MAJOR") is 70
+  expect numeral_root("#IV", 60, "MAJOR") is 66
+  expect numeral_root("X", 0, "MAJOR") fails "numeral from I to VII"
+end
+
+test "up and back is where it began" for chord_notes in any_list(any_int(24, 96)), by in any_int(-12, 12)
+  expect transpose(chord_notes, by) | transpose(_, -by) is chord_notes
+  expect chord_notes | next_semitone() | prev_semitone() is chord_notes
+end
+
+test "a fifth on and a fifth back is where it began, and it stays in its octave" for p in any_pitch()
+  expect prev_fifth(next_fifth(p)) is p
+  expect floor(next_fifth(p) / 12) is floor(p / 12)
+  expect pc(next_fifth(p)) is (p + 7) % 12
+end
+
+test "twelve fifths go through every key once"
+  expect sort(fifths_walk(60, 12)) is range(60, 72)
+  expect map(fifths_walk("C4", -4), pc) is [0, 5, 10, 3]
+  expect next_fifth([60, 64, 67]) is [67, 71, 74]
+  expect prev_fifth([60, 64, 67]) is [65, 69, 72]
+  expect next_fifth([]) is []
+end
+
+test "steps along a scale"
+  expect step_scale(60, 60, "MAJOR", 2) is 64
+  expect step_scale([60, 64, 67], "C4", "MAJOR", 1) is [62, 65, 69]
+  expect step_scale(61, 60, "MAJOR", 0) is 60
+end
+
+test "a step on and a step back, for a note of the scale" for name in any_of(scale_names()),
+  d in any_int(-10, 10)
+  let n = degree(60, name, d)
+  expect prev_scale_step(next_scale_step(n, 60, name), 60, name) is n
+end
+
+test "a chord turned over"
+  expect invert([60, 64, 67], 1) is [64, 67, 72]
+  expect invert([60, 64, 67], -1) is [55, 60, 64]
+  expect invert([], 2) is []
+end
+
+test "turning a chord over keeps its notes' names, and turning it back gives it back" for n in any_int(0, 6),
+  q in any_of(chord_qualities())
+  let c = chord(60, q)
+  expect roots(invert(c, n)) is roots(c)
+  if c[len(c) - 1] - c[0] < 12
+    expect invert(invert(c, n), -n) is c
+  end
+end
+
+test "a chord led to the next keeps its names and moves each voice little" for a in any_int(0, 11),
+  b in any_int(0, 11)
+  let from = chord(60 + a, "MAJ")
+  let to = chord(48 + b, "MIN")
+  let led = voice_lead(from, to)
+  expect roots(led) is roots(to)
+  expect led[len(led) - 1] - led[0] <= 12
+  expect abs(led[1] - from[1]) <= 9
+end
+
+test "the three moves that keep two notes" for row in [["P", "Cm"], ["R", "Am"], ["L", "Em"],
+    ["fifth", "G"], ["fourth", "F"], ["tritone", "F#"], ["+1", "C#"], ["-1", "B"]]
+  expect chord_name(next_chord([60, 64, 67], row[0])) is row[1]
+end
+
+test "each of the three moves undoes itself" for root in any_int(0, 11), quality in any_of(["MAJ", "MIN"])
+  let c = chord(60 + root, quality)
+  for move in [parallel, relative, leading_tone]
+    let there = move(c)
+    expect len(filter(roots(there), n => has(roots(c), n))) is 2
+    expect chord_name(move(there)) is chord_name(c)
+  end
+end
+
+test "a tritone away twice is home" for root in any_int(0, 11)
+  let c = chord(60 + root, "7")
+  expect roots(tritone_sub(tritone_sub(c))) is roots(c)
+end
+
+test "a move by another of its names is the same move" for pair in [["cw", "fifth"], ["iv", "fourth"],
+    ["half_up", "+1"], ["relative", "r"], ["parallel", "p"], ["leading", "l"], ["sub", "tritone"],
+    ["inv_up", "invert"]]
+  expect next_chord([57, 60, 64], pair[0]) is next_chord([57, 60, 64], pair[1])
+end
+
+test "a move it does not know leaves the chord alone"
+  expect next_chord([60, 64, 67], "sideways") is [60, 64, 67]
+  expect next_chord([60, 64, 67], "inv_down") is [55, 60, 64]
+  expect next_chord([60, 64, 67], "fifth_raw") is [67, 71, 74]
+  expect parallel([60, 61, 62]) is [60, 61, 62]
+end

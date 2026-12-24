@@ -1,0 +1,25 @@
+# What holds for every effect in the library: it reads, it says what it is, it makes a sound with its knobs
+# where they start and at their ends. The four plucked notes it is given reach 0.75. A resonator rings up on
+# them, so a peak of 6 is let pass, and with every knob right up a transient shaper may give 32.
+
+test "{name} sounds, and stays in reach" for name in scripts("effects")
+  let s = effect_sound("effects/" + name)
+  expect s.broken is 0
+  expect s.silent is false
+  expect s.peak < 6
+  expect abs(s.drift) < 0.05
+end
+
+test "{name} holds with every knob down, and every knob up" for name in scripts("effects")
+  for at in [0, 100]
+    let s = effect_sound("effects/" + name, map(range(16), k => at))
+    expect s.broken is 0
+    expect s.peak < 32
+  end
+end
+
+test "{name} says what it does" for name in scripts("effects")
+  let text = script("effects/" + name)
+  expect text has "about "
+  expect reads(text) is none
+end

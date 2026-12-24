@@ -1,0 +1,67 @@
+# Chords as places: X by thirds, Y by minor thirds, Z major or minor. A place read as a chord and written
+# back is itself.
+use "cube-harmony"
+
+test "round a circle, whichever way" for a in any_int(-50, 50), n in any_int(1, 12)
+  expect harmony_mod(a, n) between 0 and n - 1
+  expect harmony_mod(a + n, n) is harmony_mod(a, n)
+end
+
+test "a root by its name or its numeral" for row in [["Bb", 10], ["C#", 1], ["Cb", 11]]
+  expect harmony_name_pc(row[0]) is row[1]
+  expect harmony_root({root: row[0], deg: "V"}) is row[1]
+end
+
+test "a numeral counts in the song's key"
+  let home = song.key
+  expect harmony_root({deg: "I"}) is home
+  expect harmony_root({deg: "bVII"}) is harmony_mod(home + harmony_scale()[6] - 1, 12)
+  expect harmony_root({deg: "Q"}) fails "numeral from I to VII"
+  expect harmony_name_pc("H") fails "A to G"
+end
+
+test "every place on the lattice is a chord, and that chord's place is where it was" for x in range(3),
+  y in range(4), z in range(2)
+  let c = chord_at([x, y, z])
+  expect place_of(c).at is [x, y, z]
+end
+
+test "a chord of each quality goes there and back" for q in keys(harmony_on()) + keys(harmony_off())
+  let c = {deg: "V", q: q, beats: 2}
+  let back = chord_at(place_of(c))
+  expect back.q is q
+  expect back.beats is 2
+  expect harmony_root(back) is harmony_root(c)
+end
+
+test "the moves P, L and R undo themselves, UP and DOWN undo each other" for x in any_int(0, 2),
+  y in any_int(0, 3), z in any_int(0, 1)
+  let at = [x, y, z]
+  for mv in ["P", "L", "R"]
+    expect harmony_move(harmony_move(at, mv), mv).at is at
+  end
+  expect harmony_move(harmony_move(at, "UP"), "DOWN").at is at
+  expect harmony_move(at, "SIDEWAYS") fails "A move is P, L, R, UP or DOWN"
+end
+
+test "a place as a point of the cube" for x in any_int(0, 2), y in any_int(0, 3)
+  let point = lattice_point({at: [x, y, 1]})
+  expect point is [round(128 * x / 3), 32 * y, 127]
+end
+
+test "a sequence as a path, and a path as a sequence"
+  let path = progression_path(0)
+  expect len(path) is len(song.progs[0].chords)
+  set_progression(0, [[0, 0, 0], [1, 1, 0]])
+  expect len(song.progs[0].chords) is 2
+  expect map(progression_path(0), p => p.at) is [[0, 0, 0], [1, 1, 0]]
+  walk_chord(0, 1, "R")
+  expect len(song.progs[0].chords) is 3
+  expect progression_path(99) fails "No sequence 99"
+end
+
+test "the whole song moved a fifth"
+  let was = song.key
+  modulate("UP")
+  expect song.key is (was + 7) % 12
+end

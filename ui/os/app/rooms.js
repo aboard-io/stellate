@@ -30,7 +30,8 @@ A.roomKinds = A.roomKinds || {};
 // the libraries a room may use: its own words, and the standard library (theory, rhythm, notes, lists, with what they bring)
 const ROOM_LIBS = ['room', 'sdk', 'genre-room', 'genre-ears', 'ear-room', 'theory', 'theory-tables', 'pitch', 'intervals', 'rhythm', 'euclid', 'notes', 'lists'];
 /** @param {string} src @returns {Promise<RoomSpec>} */
-A.readRoom = async (src, genre, form) => {
+/* touch: told each library function the room calls, for its tests */
+A.readRoom = async (src, genre, form, touch) => {
   const parsed = P.parse(src);
   if (!parsed.ok) throw Object.assign(Error(parsed.error || 'Check the room source.'), { line: parsed.line });
   // (a room is handed the genre you picked as `genre`: its record from the catalogue, read by genre-room.spl)
@@ -38,7 +39,7 @@ A.readRoom = async (src, genre, form) => {
   // (and the song's sections, `form`: a band room's song is made before the lesson is written, so it can follow it)
   const session = { vars: new Map(g ? [['genre', g], ['form', form || []]] : []), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const result = await P.run(src, { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => 'A room declares; it runs no commands.',
-    lib: (/** @type {string} */ name) => ROOM_LIBS.includes(name) ? A.splHost.lib(name) : null }, session);
+    lib: (/** @type {string} */ name) => ROOM_LIBS.includes(name) ? A.splHost.lib(name) : null, touch }, session);
   if (!result.ok) throw Object.assign(Error(result.error || 'Check the room source.'), { line: result.line });
   const room = /** @type {RoomSpec} */ (session.vars.get('room'));
   if (room && room.surface === 'sdk' && !Array.isArray(room.lesson)) room.lesson = [];
@@ -67,6 +68,7 @@ const genreOf = name => {
   return g;
 };
 A.roomGenre = () => spec && spec.surface === 'band' ? genreOf(U.room.genre) : null;
+A.genreForRoom = genreOf;
 /** a new song in the room's genre, at the band's seed @param {string} label */
 
 // ---- a band room you write: the genre's song with every part emptied, a scene group for each kind of section (its

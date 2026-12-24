@@ -17,7 +17,7 @@
    "returns": "(string) The id of the new node",
    "example": "use \"west200\"\nlet r = rack(\"TOUCH\")\nlet m = module(r, \"TOUCH\")\nlet v = node(m, \"v\", \"VELOCITY\", {}, {}, {})\nsay cvleave(m, \"out\", v, \"TOUCH\")",
    "see": [
-    "west200:cvout",
+    "west200-shapers:cvout",
     "racks:node"
    ]
   },

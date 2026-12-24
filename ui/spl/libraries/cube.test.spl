@@ -1,0 +1,69 @@
+# The cube as a script makes it. What it sounds like is tests/cube.test.mjs, which measures the engine.
+use "cube"
+
+def corner(x, y, z)
+  if x > 0.5
+    return "saw"
+  end
+  return "sine"
+end
+
+def small()
+  track.select t=2
+  return play_on(cube("wave", [2, 2, 1], corner), "A")
+end
+
+test "a cube is a set of frames in the song, named in turn"
+  let before = len(song.tables)
+  let one = cube("wave", [2, 2, 1], corner)
+  cube("wave", [2, 1, 1], corner)
+  expect len(song.tables) is before + 2
+  expect map(slice(song.tables, before), t => t.name) is ["CUBE 1", "CUBE 2"]
+  expect len(song.tables[before].frames) is 4
+  expect read(one, [0, 0, 0]) near read(one, [0, 127, 0])
+  expect read(one, [0, 0, 0]) is not read(one, [127, 0, 0])
+end
+
+test "a place with a name"
+  let c = small()
+  mark(c, "bright", [127, 0, 0])
+  expect read(c, "bright") near read(c, [127, 0, 0])
+  expect read(c, "nowhere") fails "nowhere"
+end
+
+test "how it is read: circles, steps, and where it starts"
+  let c = small()
+  wrap(c, "x")
+  rule(c, "step")
+  origin_at(c, [10, 0, -5])
+  let op = song.tracks[2].patch.ops[0]
+  expect op has {wrapX: 1, rule: 1, originX: 10, originZ: -5}
+  expect wrap(c, "w") fails "letters x, y and z"
+  expect rule(c, "guess") fails "mix"
+  expect origin_at(c, [200, 0, 0]) fails "-127 to 127"
+end
+
+test "what can move it"
+  expect by_lfo(2) is {lfo: 2}
+  expect by_lfo(5) fails "LFO 1 to 4"
+  let c = small()
+  drive(axis(c, "y"), by_lfo(1))
+  expect song.tracks[2].patch.mod[0] has {src: 2, dst: "OP A TABLE Y"}
+end
+
+test "a path laid through a cube is numbers, and any cube can take it"
+  let c = small()
+  mark(c, "bright", [127, 0, 0])
+  expect slice(along(c, [[0, 0, 0], "1/4", "bright"]), 0, 3) is [[0, 0, 0], "1/4", [127, 0, 0]]
+end
+
+test "a path kept in the song by its name"
+  expect save_path("home", walk()) is "HOME"
+  expect path_named("home") is walk()
+  expect path_named("lost") fails "no path called LOST"
+  expect save_path("bad", ["CORNER"]) fails "is a place's name"
+end
+
+def walk()
+  return [[0, 0, 0], "1/4", [127, 0, 0], "500 ms", [127, 127, 127]]
+end
