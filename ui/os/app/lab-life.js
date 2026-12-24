@@ -1,0 +1,20 @@
+// STELLATE 88 core: LIFE LAB's commands. It is in the song as song.labs.life; what can be done to it, and how it plays, is
+// ui/os/core/lab-life.js. What it keeps is a LIFE SUB, whose own commands are sub.life and the rest of sub.*. No drawing: the page is
+// ui/life-lab.js.
+(function () {
+'use strict';
+const W = /** @type {any} */ (window), A = /** @type {any} */ (window.S88App), Store = W.S88LabStore, P = W.S88LifePlay, X = W.S88Automata; if (!P) return;
+/** @typedef {() => number} Rnd */
+const n = (/** @type {Rnd} */ r, /** @type {number} */ k) => Math.floor(r() * k), st = () => Store.state('life'), where = (/** @type {any} */ c, /** @type {any} */ a) => A.labTrack(a.t, c.t), NO = 'No such track, or it takes no notes', AS = ['SUB', 'NOTES'], as = (/** @type {any} */ a) => String(a.as || 'SUB').toUpperCase();
+A.labCommands('life', { what: 'Life Lab' }, [
+  { id: 'life.rule', act: 'rule', args: { value: 'str?' }, label: 'RULE', noIcon: 'its picture', tip: 'How the cells live, by a name (CONWAY) or a rule (B3/S23, W30), with a first picture that suits it', choices: () => X.RULES.map((/** @type {any} */ r) => ({ label: r.name, value: r.rule })), get: () => st().life.rule, gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ value: X.RULES[n(r, X.RULES.length)].rule }) },
+  { id: 'life.shape', act: 'shape', args: { value: 'str?' }, label: 'START FROM', noIcon: 'its picture', tip: 'The first picture, by its shape\'s name: GLIDER, ACORN, RANDOM, EMPTY', choices: () => X.shapesFor(st().life.rule).map((/** @type {any} */ s) => ({ label: s.name, value: s.id })), gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => { const l = X.shapesFor(st().life.rule); return { value: l[n(r, l.length)].id }; } },
+  { id: 'life.cells', act: 'cells', args: { cells: 'list?' }, label: 'FIRST PICTURE', noIcon: 'for scripts', tip: 'The first picture cell by cell, each the step plus 256 for each row up, both from 0; with none, the random number makes it', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ cells: Array.from({ length: 6 }, () => n(r, 16) + 256 * n(r, 8)) }) },
+  { id: 'life.cell', act: 'cell', args: { step: 'int', row: 'int', on: 'bool?' }, label: 'DRAW A CELL', icon: 'pencil', tip: 'A cell of the first picture made or taken: the step and the row, both from 1, the first row the lowest key', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ step: 1 + n(r, 8), row: 1 + n(r, 8) }) },
+  { id: 'life.grow', act: 'grow', args: {}, label: 'GROW', icon: 'right', tip: 'The next picture', run: () => Store.ops('life', 'grow', { from: P.gen() }).ops },
+  { id: 'life.play', args: { t: 'int?' }, label: 'PLAY GRID', icon: 'play', tip: 'Play the picture round and round on a track, a new one each time if that is on', on: () => P.on, writes: [], when: (/** @type {any} */ c, /** @type {any} */ a) => where(c, a) >= 0, whyNot: NO, gen: () => ({}), run: (/** @type {any} */ c, /** @type {any} */ a) => { P.start(where(c, a)); return null; } },
+  { id: 'life.stop', args: {}, label: 'STOP GRID', icon: 'stop', tip: 'Stop it. The picture it has come to stays', when: () => P.on, whyNot: 'It is not playing', writes: ['labs'], gen: () => ({}), run: () => { const gen = P.stop(); return gen === st().gen ? null : Store.ops('life', 'set', { control: 'picture', value: gen }).ops; } },
+  { id: 'life.keep', args: { t: 'int?', as: 'str?' }, label: 'KEEP', icon: 'sub', tip: 'A new pattern on a track: with a LIFE Sub in it that goes on growing in the song, or, as NOTES, this picture as ordinary notes', writes: ['tracks'], when: (/** @type {any} */ c, /** @type {any} */ a) => where(c, a) >= 0 && AS.includes(as(a)), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (where(c, a) < 0 ? NO : 'as is ' + AS.join(' or ')), gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ as: AS[n(r, 2)] }),
+    run: (/** @type {any} */ c, /** @type {any} */ a) => { const s = st(), name = X.nameOf(s.life.rule); return as(a) === 'SUB' ? A.labNotes(where(c, a), name, [], s.len, { subs: [P.box(s)] }) : A.labNotes(where(c, a), name, P.notes(s, P.gen()), s.len); } },
+]);
+})();

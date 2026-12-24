@@ -1,0 +1,17 @@
+# New School: the notes of two tracks move a ring in the film. The bass sets its size, the drum's decay its glow.
+use "music"
+song.init
+song.name value="NEW SCHOOL"
+song.bpm value=112
+track.select t=1
+note.add notes=[{s: 0, n: 36, l: 4, v: 110}, {s: 6, n: 43, l: 2, v: 90}, {s: 8, n: 41, l: 6, v: 100}]
+track.select t=0
+note.add notes=[{s: 0, n: 0, l: 1, v: 120}, {s: 4, n: 1, l: 1, v: 110}, {s: 8, n: 0, l: 1, v: 120}, {s: 12, n: 1, l: 1, v: 110}]
+section.bars k=0 bars=8
+# a film with one scene and a ring in it
+let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0, color: "#55ddff"}
+song.edit ops=[{op: "set", path: ["film"], value: {scenes: [{id: "s1", name: "RING", bars: 8, bg: "#050914", objects: [ring]}]}}]
+newSchool.plug i=0 id="ring" track=1 signal="PITCH" port="SCALE" amount=80
+newSchool.plug i=0 id="ring" track=0 signal="FALL" port="GLOW"
+newSchool.plug i=0 id="ring" track=1 signal="LFO" port="TURN" amount=25
+newSchool.move i=0 id="ring" k=2 amount=-25

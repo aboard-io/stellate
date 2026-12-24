@@ -1,0 +1,14 @@
+# The Chord Harp: four chords swept across the strings, kept as notes on a track.
+# Change Am to Em, or EIGHTHS to SIXTEENTHS.
+use "music"
+song.init
+song.name value="CHORD HARP"
+song.bpm value=96
+track.select t=1
+chordHarp.choose control="grid" value="EIGHTHS"
+for chord in ["C", "Am", "F", "G7"]
+  chordHarp.choose control="chord" value=chord
+  chordHarp.sweep from=1 to=8
+end
+chordHarp.keep t=1
+section.bars k=0 bars=8

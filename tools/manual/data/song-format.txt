@@ -81,6 +81,7 @@ master = The main level
 tracks = The tracks: see [Track](#track)
 tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
 swell = Leans the time inside every bar, in percent. The bar keeps its length
+labs = What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it
 scenes = The scenes: see [Scene](#scene)
 sections = The arrangement, in order: see [Section](#section)
 curScene = The scene in hand

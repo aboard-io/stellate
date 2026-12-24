@@ -407,6 +407,7 @@ window.S88App.splFiles = {
   ],
   "examples": [
     "answer",
+    "chord-harp",
     "cube-euclid",
     "cube-glass",
     "cube-gravel",
@@ -414,9 +415,19 @@ window.S88App.splFiles = {
     "cube-lfo",
     "cube-pipe",
     "cube-tide",
+    "drone-lab",
+    "film-lab",
     "first",
     "fugue",
-    "tape-table"
+    "glitch-lab",
+    "graphical",
+    "life",
+    "new-school",
+    "radiophonic",
+    "synthbook",
+    "tape-table",
+    "videotape",
+    "west"
   ],
   "panels": [
     "accent",

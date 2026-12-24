@@ -16,6 +16,13 @@ try {
   assert.ok(await p.evaluate(()=>window.S88Video.project().scenes[0].objects.at(-1).recipe.layers[0].marks.length));
   await p.getByLabel('Reopen print').selectOption({index:1});
   await p.getByText('Pause',{exact:true}).click();
+  // the lab is the song's: a stroke and a dial are each one step, whatever else shows them follows
+  const lab=()=>p.evaluate(()=>JSON.parse(JSON.stringify(window.S88LabStore.state('filmLab'))));
+  assert.ok((await lab()).print,'the print opened again'); assert.equal((await lab()).layers[0].marks.length,1);
+  await c.scrollIntoViewIfNeeded(); const b2=await c.boundingBox(); await p.mouse.move(b2.x+50,b2.y+40); await p.mouse.down(); await p.mouse.move(b2.x+90,b2.y+90,{steps:5}); await p.mouse.up();
+  assert.equal((await lab()).layers[0].marks.length,2); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[0].marks.length,1,'one stroke, one step');
+  await p.getByLabel('Exposure',{exact:true}).nth(1).fill('20'); assert.equal((await lab()).layers[1].exposure,20); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[1].exposure,55); assert.equal(await p.getByLabel('Exposure',{exact:true}).nth(1).inputValue(),'55','the page follows');
+  await p.getByLabel('Print through').selectOption('multiply'); assert.equal((await lab()).blend,'multiply');
   await p.evaluate(()=>location.hash='#/open/lab/glitch');
   await p.getByText('Set incoming wipe').click();
   assert.equal(await p.evaluate(()=>window.S88Video.project().scenes[1].trans.mode),'ROW TEAR');
@@ -24,6 +31,14 @@ try {
     const a=make('red'),b=make('blue'),out=make('white');
     return V.faults.every(mode=>[0,.5,1].every(t=>{V.change(out,a,b,{mode},t);const f=out.toDataURL();return t===0?f===a.toDataURL():t===1?f===b.toDataURL():f!==b.toDataURL()&&f!==a.toDataURL();}));
   });
+  // by commands, with no lab open: a print, and the same again from what it kept
+  if(await p.evaluate(()=>!!(window.S88C&&window.S88C.get('filmLab.keep')))) {
+    await p.evaluate(()=>location.hash='#/'); await p.waitForFunction(()=>!document.querySelector('.ws-view'));
+    const twice=await p.evaluate(async()=>{const C=window.S88C,at=i=>window.S88Video.project().scenes[i].objects.at(-1); C.exec('filmLab.clear',{});
+      C.exec('filmLab.source',{strip:'b',value:'black'}); C.exec('filmLab.mark',{strip:'a',frame:3,tool:'CARMINE',points:[[20,20],[300,190]]}); C.exec('filmLab.set',{control:'to',value:3}); await C.exec('filmLab.keep',{}); const one=at(2);
+      C.exec('filmLab.clear',{}); C.exec('filmLab.open',{value:one.id}); C.exec('filmLab.set',{control:'to',value:2}); await C.exec('filmLab.keep',{}); const two=at(1); return [one.printLab,one.recipe.layers[0].marks.length,one.tapePrint.length>50000,one.tapePrint===two.tapePrint];});
+    assert.deepEqual(twice,['filmLab',1,true,true]);
+  }
   const styles=await p.evaluate(()=>{
     const V=window.S88VideoEngine,c=document.createElement('canvas');
     c.width=384;c.height=216;

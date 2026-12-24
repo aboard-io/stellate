@@ -1,0 +1,1370 @@
+{
+ "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n\nThe undo of the song takes back each command.",
+ "guide": [
+  "studios",
+  "generative",
+  "live"
+ ],
+ "args": {
+  "t": "The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song."
+ },
+ "commands": {
+  "drone.set": {
+   "about": "Puts one control of the drone at a value.",
+   "args": {
+    "control": "The control by name, such as `\"v1.level\"`, `\"f3.tune\"`, `\"lfo2.rate\"`, `\"space\"` or `\"travel.time\"`. A feedback line is `\"v1>f3\"`, and a cord is `\"v1:i9\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.set control=\"v1.level\" value=80\ndrone.set control=\"delay.time\" value=\"3 s\"",
+   "see": [
+    "drone.choose",
+    "drone.put",
+    "drone.use"
+   ]
+  },
+  "drone.choose": {
+   "about": "Gives one control of the drone one of its kinds.",
+   "args": {
+    "control": "The control by name, such as `\"v1.cube\"`, `\"f3.kind\"`, `\"lfo2.shape\"` or `\"delay.div\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.choose control=\"f3.kind\" value=\"STRING\"",
+   "see": [
+    "drone.set",
+    "drone.use"
+   ]
+  },
+  "drone.put": {
+   "about": "Sets everything about the drone at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.put value={\"root\": 2, \"space\": 60}",
+   "see": [
+    "drone.use",
+    "drone.clear"
+   ]
+  },
+  "drone.clear": {
+   "about": "Takes the drone out of the song. It starts new next time.",
+   "needs": "a drone in the song",
+   "changes": "the song's drone",
+   "example": "drone.use value=\"glass\"\ndrone.clear",
+   "see": [
+    "drone.use"
+   ]
+  },
+  "drone.use": {
+   "about": "Starts from one of the drones in the list. The sounds stored as A to D stay.",
+   "args": {
+    "value": "The name of the drone, such as `\"tanpura\"`, `\"glass\"` or `\"hurdy\"`. Without it, the command shows the list."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.use value=\"tanpura\"",
+   "see": [
+    "drone.set",
+    "drone.tuning",
+    "drone.load"
+   ]
+  },
+  "drone.tuning": {
+   "about": "Chooses the pitches that the voices can stand on. Each voice goes to the nearest one.",
+   "args": {
+    "value": "The tuning, such as `\"just\"`, `\"et12\"`, `\"slendro\"` or `\"welltuned\"`."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tuning value=\"slendro\"",
+   "see": [
+    "drone.example",
+    "drone.set"
+   ]
+  },
+  "drone.example": {
+   "about": "Puts the four voices on one of the examples of the tuning.",
+   "args": {
+    "value": "The example, by its name or its number, counted from 1."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tuning value=\"just\"\ndrone.example value=1",
+   "see": [
+    "drone.tuning"
+   ]
+  },
+  "drone.peg": {
+   "about": "Puts a peg in a hole of the wheel of a voice, or takes it out.",
+   "args": {
+    "v": "The voice, 1 to 4.",
+    "hole": "The hole, counted from 1.",
+    "high": "How far the peg opens the voice, 0 to 100. Without it, the peg goes in or comes out."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.peg v=1 hole=1\ndrone.peg v=1 hole=3 high=60",
+   "see": [
+    "drone.set"
+   ]
+  },
+  "drone.connect": {
+   "about": "Puts an LFO on a control.",
+   "args": {
+    "lfo": "The LFO, 1 to 12.",
+    "to": "The control, by the name that `drone.set` uses.",
+    "amt": "How much, -100 to 100, as a share of the range of the control."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.connect lfo=6 to=\"v2.ratio\" amt=20",
+   "see": [
+    "drone.disconnect",
+    "drone.set"
+   ]
+  },
+  "drone.disconnect": {
+   "about": "Takes an LFO off a control.",
+   "args": {
+    "lfo": "The LFO, 1 to 12.",
+    "to": "The control that it moves."
+   },
+   "needs": "an LFO on that control",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.connect lfo=6 to=\"space\"\ndrone.disconnect lfo=6 to=\"space\"",
+   "see": [
+    "drone.connect"
+   ]
+  },
+  "drone.tie": {
+   "about": "Draws a line in the feedback circle, from one voice or module to another.",
+   "args": {
+    "from": "Where the sound comes from: `\"v1\"` to `\"v4\"` or `\"f1\"` to `\"f8\"`.",
+    "to": "Where the sound goes. It can be the same one.",
+    "amt": "How much, 0 to 100."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tie from=\"v1\" to=\"f3\" amt=40",
+   "see": [
+    "drone.untie",
+    "drone.wire"
+   ]
+  },
+  "drone.untie": {
+   "about": "Takes a feedback line away, and the LFOs that moved it.",
+   "args": {
+    "from": "Where the line starts.",
+    "to": "Where the line ends."
+   },
+   "needs": "a line between the two",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tie from=\"v1\" to=\"f3\"\ndrone.untie from=\"v1\" to=\"f3\"",
+   "see": [
+    "drone.tie"
+   ]
+  },
+  "drone.wire": {
+   "about": "Draws a cord from a voice, an effect or the filter bank to another place.",
+   "args": {
+    "from": "A voice (`\"v1\"`), the feedback (`\"fb\"`), an effect (`\"i9\"`), a voice in its place (`\"p1\"`) or `\"bank\"`.",
+    "to": "An effect, a place, `\"bank\"` or `\"out\"`.",
+    "amt": "How much, 0 to 100."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.wire from=\"fb\" to=\"bank\" amt=50",
+   "see": [
+    "drone.unwire",
+    "drone.out",
+    "drone.insert"
+   ]
+  },
+  "drone.unwire": {
+   "about": "Takes a cord away. A thing with no cord goes to its usual place.",
+   "args": {
+    "from": "Where the cord starts.",
+    "to": "Where the cord ends."
+   },
+   "needs": "a cord between the two",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.wire from=\"fb\" to=\"bank\"\ndrone.unwire from=\"fb\" to=\"bank\"",
+   "see": [
+    "drone.wire"
+   ]
+  },
+  "drone.out": {
+   "about": "Sets how much of a thing goes straight out. The rest of its way stays.",
+   "args": {
+    "from": "A voice, the feedback, an effect, a place or the bank.",
+    "amt": "How much, 0 to 100."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.out from=\"fb\" amt=30",
+   "see": [
+    "drone.wire"
+   ]
+  },
+  "drone.insert": {
+   "about": "Adds an effect to one voice, or to all of them.",
+   "args": {
+    "type": "The effect, such as `\"ENSEMBLE\"` or `\"PHASER\"`.",
+    "v": "The voice, 1 to 4. Without it, the effect is for all the voices."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "notes": [
+    "There is room for eight effects of the voices, and for eight for all."
+   ],
+   "example": "drone.insert type=\"ENSEMBLE\" v=2",
+   "see": [
+    "drone.remove",
+    "drone.carry",
+    "drone.wire"
+   ]
+  },
+  "drone.remove": {
+   "about": "Takes an effect out. The sound that went to it goes to the next place.",
+   "args": {
+    "k": "The effect: 1 to 8 belong to the voices, and 9 to 16 are for all."
+   },
+   "needs": "an effect at that number",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.insert type=\"PHASER\" v=1\ndrone.remove k=1",
+   "see": [
+    "drone.insert"
+   ]
+  },
+  "drone.carry": {
+   "about": "Moves an effect to another voice, or to those for all.",
+   "args": {
+    "k": "The effect, 1 to 16.",
+    "v": "The voice, 1 to 4. Without it, the effect is for all the voices."
+   },
+   "needs": "an effect at that number",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.insert type=\"PHASER\" v=1\ndrone.carry k=1 v=3",
+   "see": [
+    "drone.insert",
+    "drone.remove"
+   ]
+  },
+  "drone.store": {
+   "about": "Stores the sound as it is now in one of four places.",
+   "args": {
+    "value": "The place: `\"A\"`, `\"B\"`, `\"C\"` or `\"D\"`."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.store value=\"A\"",
+   "see": [
+    "drone.go"
+   ]
+  },
+  "drone.go": {
+   "about": "Starts a slow move to a stored sound.",
+   "args": {
+    "value": "The place that has the sound: `\"A\"`, `\"B\"`, `\"C\"` or `\"D\"`."
+   },
+   "needs": "a sound stored there",
+   "changes": "the song's drone, or the one on track `t`",
+   "notes": [
+    "The control `travel.time` sets how long the move takes."
+   ],
+   "example": "drone.store value=\"A\"\ndrone.use value=\"bronze\"\ndrone.set control=\"travel.time\" value=\"20 s\"\ndrone.go value=\"A\"",
+   "see": [
+    "drone.store",
+    "drone.hold",
+    "drone.back",
+    "drone.stay"
+   ]
+  },
+  "drone.back": {
+   "about": "Goes back to where the move began.",
+   "needs": "a move that is going on",
+   "changes": "the song's drone, or the one on track `t`",
+   "see": [
+    "drone.go",
+    "drone.stay"
+   ],
+   "why": "The move has to be on its way first, and the machine that makes this page does not play it."
+  },
+  "drone.hold": {
+   "about": "Holds the move where it is, or lets it go on.",
+   "needs": "a move that is going on",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.store value=\"A\"\ndrone.use value=\"bronze\"\ndrone.go value=\"A\"\ndrone.hold",
+   "see": [
+    "drone.go"
+   ]
+  },
+  "drone.stay": {
+   "about": "Ends the move and keeps the sound as it is now.",
+   "needs": "a move that is going on",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.store value=\"A\"\ndrone.use value=\"bronze\"\ndrone.go value=\"A\"\ndrone.stay",
+   "see": [
+    "drone.go"
+   ]
+  },
+  "drone.play": {
+   "about": "Plays the drone on an engine of its own. The song does not stop.",
+   "needs": "a browser that can play sound",
+   "see": [
+    "drone.stop",
+    "drone.keep"
+   ],
+   "why": "It needs sound from a browser, and the machine that makes this page has none."
+  },
+  "drone.stop": {
+   "about": "Lets the drone go silent.",
+   "needs": "the drone playing",
+   "see": [
+    "drone.play"
+   ],
+   "why": "It needs a drone that plays, and the machine that makes this page has no sound."
+  },
+  "drone.keep": {
+   "about": "Adds the drone to the song as a track, with the lab as its instrument.",
+   "needs": "a free track",
+   "changes": "the tracks and scenes of the song",
+   "example": "song.init\ndrone.use value=\"glass\"\ndrone.keep",
+   "see": [
+    "drone.song",
+    "drone.play"
+   ]
+  },
+  "drone.song": {
+   "about": "Opens a new song that has only the drone.",
+   "changes": "the whole song. Undo brings the old one back",
+   "example": "drone.use value=\"glass\"\ndrone.song\nsay len(song.tracks)",
+   "see": [
+    "drone.keep"
+   ]
+  },
+  "drone.save": {
+   "about": "Saves the sound of the drone by name in this browser.",
+   "args": {
+    "value": "The name, up to 24 letters."
+   },
+   "needs": "a browser that keeps files",
+   "changes": "the song's drone, or the one on track `t`",
+   "see": [
+    "drone.load",
+    "drone.forget"
+   ],
+   "why": "It writes to the storage of the browser, and the machine that makes this page has none."
+  },
+  "drone.load": {
+   "about": "Opens a sound that you saved by name.",
+   "args": {
+    "value": "The name of the sound."
+   },
+   "needs": "a sound saved by that name",
+   "changes": "the song's drone, or the one on track `t`",
+   "see": [
+    "drone.save",
+    "drone.use"
+   ],
+   "why": "It needs a sound that you saved in this browser, and the machine that makes this page has none."
+  },
+  "drone.forget": {
+   "about": "Deletes a sound that you saved by name.",
+   "args": {
+    "value": "The name of the sound."
+   },
+   "needs": "a sound saved by that name",
+   "see": [
+    "drone.save"
+   ],
+   "why": "It needs a sound that you saved in this browser, and the machine that makes this page has none."
+  },
+  "west.set": {
+   "about": "Puts one control of the West Distributor at a value.",
+   "args": {
+    "control": "The control by name, such as `\"master\"`, `\"mix2.3\"`, `\"level1\"`, `\"rate4\"`, `\"pin2.c\"`, `\"vs1.e\"` or `\"compass3.x\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's West Distributor, and its rack where it is on a track",
+   "example": "west.set control=\"level1\" value=\"60%\"",
+   "see": [
+    "west.put",
+    "west.choose"
+   ]
+  },
+  "west.choose": {
+   "about": "Gives one control of the West Distributor one of its kinds.",
+   "args": {
+    "control": "The control: `\"scale\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.choose control=\"scale\" value=\"LYD\"",
+   "see": [
+    "west.put"
+   ]
+  },
+  "west.put": {
+   "about": "Sets everything about the West Distributor at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.put value={\"master\": 0.6, \"rootMidi\": 45}",
+   "see": [
+    "west.clear"
+   ]
+  },
+  "west.clear": {
+   "about": "Takes the West Distributor out of the song. It starts new next time.",
+   "needs": "the West Distributor in the song",
+   "changes": "the song's West Distributor",
+   "example": "west.use value=\"tides\"\nwest.clear",
+   "see": [
+    "west.put"
+   ]
+  },
+  "west.use": {
+   "about": "Starts from one of the five patches. The control leads stay where they are.",
+   "args": {
+    "value": "The patch: `\"sf1966\"`, `\"tides\"`, `\"bongos\"`, `\"uncertain\"` or `\"manual\"`. Without it, the command shows the list."
+   },
+   "changes": "the song's West Distributor, and its rack where it is on a track",
+   "example": "west.use value=\"tides\"",
+   "see": [
+    "west.set",
+    "west.lead"
+   ]
+  },
+  "west.lead": {
+   "about": "Moves a control lead. It takes a voltage to a pin of the distributor, or to an input of the mixer.",
+   "args": {
+    "from": "The voltage: a dial and an output, `\"1a\"` to `\"4e\"`.",
+    "to": "A pin of the distributor, `\"1a\"` to `\"4e\"`, or an input of the mixer, `\"mix1.1\"` to `\"mix4.3\"`."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.lead from=\"1e\" to=\"mix2.2\"",
+   "see": [
+    "west.resetLeads",
+    "west.pin"
+   ]
+  },
+  "west.resetLeads": {
+   "about": "Takes all twenty leads back to the pins of their own names.",
+   "changes": "the song's West Distributor",
+   "example": "west.lead from=\"1e\" to=\"mix2.2\"\nwest.resetLeads",
+   "see": [
+    "west.lead"
+   ]
+  },
+  "west.pin": {
+   "about": "Presses a pin of the distributor. It goes in a little, then a lot, and then out.",
+   "args": {
+    "to": "The pin: a channel and an output, `\"1a\"` to `\"4e\"`."
+   },
+   "changes": "the song's West Distributor",
+   "example": "west.pin to=\"3e\"",
+   "see": [
+    "west.set",
+    "west.lead"
+   ]
+  },
+  "west.keep": {
+   "about": "Puts the rack of the lab on a track, set as the lab is. From then on the lab turns the knobs of the rack.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the rack stays on the track that it has, or goes on the third one."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of the track",
+   "example": "west.use value=\"uncertain\"\nwest.keep t=2",
+   "see": [
+    "west.play",
+    "west.set"
+   ]
+  },
+  "west.play": {
+   "about": "Switches the lab on. It holds one note, and the rack plays by itself.",
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.stop",
+    "west.note",
+    "west.keep"
+   ]
+  },
+  "west.stop": {
+   "about": "Switches the lab off.",
+   "needs": "the lab switched on",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.play"
+   ]
+  },
+  "west.note": {
+   "about": "Holds another note in place of the last one.",
+   "args": {
+    "value": "The note, 24 to 96. 60 is middle C.",
+    "vel": "How hard, 1 to 127."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.play",
+    "west.strike"
+   ]
+  },
+  "west.strike": {
+   "about": "Strikes the four gates: the same note again, hard.",
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "west.note"
+   ]
+  },
+  "videotape.set": {
+   "about": "Puts one control of the Videotape Lab at a value.",
+   "args": {
+    "control": "The control: `\"scene\"`, `\"a\"`, `\"b\"` or `\"mix\"`. `a` and `b` are the heads of the two monitors, 1 to 4.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Videotape Lab",
+   "example": "videotape.set control=\"b\" value=4",
+   "see": [
+    "videotape.keep",
+    "tapeTable.use"
+   ]
+  },
+  "videotape.put": {
+   "about": "Sets everything about the Videotape Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Videotape Lab",
+   "example": "videotape.put value={\"scene\": 1, \"a\": 2, \"b\": 3, \"mix\": 50}",
+   "see": [
+    "videotape.clear"
+   ]
+  },
+  "videotape.clear": {
+   "about": "Takes the Videotape Lab out of the song. It starts new next time.",
+   "needs": "the Videotape Lab in the song",
+   "changes": "the song's Videotape Lab",
+   "example": "videotape.set control=\"mix\" value=60\nvideotape.clear",
+   "see": [
+    "videotape.put"
+   ]
+  },
+  "videotape.keep": {
+   "about": "Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film.",
+   "args": {
+    "to": "The scene that gets the clip, counted from 1. Without it, the scene that the tape reads."
+   },
+   "needs": "a tape that plays on the Tape Table, and a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "videotape.set",
+    "tapeTable.use"
+   ]
+  },
+  "filmLab.set": {
+   "about": "Puts one control of the Film Lab at a value.",
+   "args": {
+    "control": "The control by name: `\"a.length\"`, `\"a.shift\"`, `\"a.exposure\"`, `\"a.x\"`, the same for strip `b`, `\"weave\"`, `\"fps\"` or `\"to\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.set control=\"b.length\" value=15",
+   "see": [
+    "filmLab.put",
+    "filmLab.choose"
+   ]
+  },
+  "filmLab.choose": {
+   "about": "Gives one control of the Film Lab one of its kinds.",
+   "args": {
+    "control": "The control: `\"blend\"`, or `\"soundtrack\"` when a mix is kept.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.choose control=\"blend\" value=\"CONTACT\"",
+   "see": [
+    "filmLab.put"
+   ]
+  },
+  "filmLab.put": {
+   "about": "Sets everything about the Film Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.put value={\"weave\": 5, \"fps\": 8}",
+   "see": [
+    "filmLab.clear"
+   ]
+  },
+  "filmLab.clear": {
+   "about": "Takes the Film Lab out of the song. It starts new next time.",
+   "needs": "the Film Lab in the song",
+   "changes": "the song's Film Lab",
+   "example": "filmLab.set control=\"weave\" value=4\nfilmLab.clear",
+   "see": [
+    "filmLab.put"
+   ]
+  },
+  "filmLab.source": {
+   "about": "Puts a picture on a strip of the Film Lab.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`.",
+    "value": "A scene of the film by its number (`\"1\"` is the first), or a print by its id, or `\"black\"` or `\"clear\"` for leader. Without it, the command shows the list."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.source strip=\"b\" value=\"black\"",
+   "see": [
+    "filmLab.set",
+    "filmLab.keep"
+   ]
+  },
+  "filmLab.keep": {
+   "about": "Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.open",
+    "filmLab.sheet"
+   ]
+  },
+  "filmLab.sheet": {
+   "about": "Prints the 64 frames as one PNG picture file, eight across.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.keep",
+    "filmLab.movie"
+   ]
+  },
+  "filmLab.movie": {
+   "about": "Prints the frames once over the soundtrack, as a film file.",
+   "needs": "a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.sheet"
+   ]
+  },
+  "filmLab.open": {
+   "about": "Sets the Film Lab as it was when a print was made.",
+   "args": {
+    "value": "The id of the print. Without it, the command shows the list."
+   },
+   "needs": "a print of this lab in the film",
+   "changes": "the song's Film Lab",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "filmLab.keep"
+   ]
+  },
+  "glitchLab.set": {
+   "about": "Puts one control of the Glitch Lab at a value.",
+   "args": {
+    "control": "The control: `\"depth\"`, `\"beats\"`, `\"fps\"` or `\"to\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.set control=\"depth\" value=\"40%\"",
+   "see": [
+    "glitchLab.put",
+    "glitchLab.choose"
+   ]
+  },
+  "glitchLab.choose": {
+   "about": "Gives one control of the Glitch Lab one of its kinds.",
+   "args": {
+    "control": "The control: `\"mode\"`, `\"way\"`, or `\"soundtrack\"` when a mix is kept.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.choose control=\"mode\" value=\"BLOCK HOLD\"",
+   "see": [
+    "glitchLab.put"
+   ]
+  },
+  "glitchLab.put": {
+   "about": "Sets everything about the Glitch Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.put value={\"mode\": \"SIGNAL SMEAR\", \"depth\": 50}",
+   "see": [
+    "glitchLab.clear"
+   ]
+  },
+  "glitchLab.clear": {
+   "about": "Takes the Glitch Lab out of the song. It starts new next time.",
+   "needs": "the Glitch Lab in the song",
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.set control=\"beats\" value=1\nglitchLab.clear",
+   "see": [
+    "glitchLab.put"
+   ]
+  },
+  "glitchLab.source": {
+   "about": "Puts a picture on a strip of the Glitch Lab.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`.",
+    "value": "A scene of the film by its number (`\"1\"` is the first), or a print by its id. Without it, the command shows the list."
+   },
+   "changes": "the song's Glitch Lab",
+   "example": "glitchLab.source strip=\"b\" value=\"1\"",
+   "see": [
+    "glitchLab.set",
+    "glitchLab.keep"
+   ]
+  },
+  "glitchLab.keep": {
+   "about": "Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.open",
+    "glitchLab.sheet"
+   ]
+  },
+  "glitchLab.sheet": {
+   "about": "Prints the 64 frames as one PNG picture file, eight across.",
+   "needs": "the source of each strip in the film, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.keep",
+    "glitchLab.movie"
+   ]
+  },
+  "glitchLab.movie": {
+   "about": "Prints the frames once over the soundtrack, as a film file.",
+   "needs": "a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser",
+   "changes": "nothing in the song",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.sheet"
+   ]
+  },
+  "glitchLab.open": {
+   "about": "Sets the Glitch Lab as it was when a print was made.",
+   "args": {
+    "value": "The id of the print. Without it, the command shows the list."
+   },
+   "needs": "a print of this lab in the film",
+   "changes": "the song's Glitch Lab",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "glitchLab.keep"
+   ]
+  },
+  "filmLab.mark": {
+   "about": "Draws on one frame of a strip. The mark comes back each time that its frame does.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`.",
+    "frame": "The frame of the strip. 1 is the first.",
+    "points": "The places that the mark goes through, each `[across, down]`. The picture is 384 by 216.",
+    "tool": "`\"SCRATCH\"`, `\"INK\"`, `\"CARMINE\"` or `\"PUNCH\"`. `SCRATCH` if left out.",
+    "width": "How wide, 1 to 16. 3 if left out. A punched hole is four times as wide."
+   },
+   "changes": "the song's Film Lab",
+   "example": "filmLab.mark strip=\"a\" frame=3 tool=\"INK\" width=4 points=[[40, 20], [300, 180]]",
+   "see": [
+    "filmLab.unmark"
+   ]
+  },
+  "filmLab.unmark": {
+   "about": "Takes the last mark off a strip.",
+   "args": {
+    "strip": "The strip, `\"a\"` or `\"b\"`."
+   },
+   "needs": "a mark on that strip",
+   "changes": "the song's Film Lab",
+   "example": "filmLab.mark strip=\"a\" frame=1 points=[[20, 20], [200, 100]]\nfilmLab.unmark strip=\"a\"",
+   "see": [
+    "filmLab.mark"
+   ]
+  },
+  "glitchLab.setWipe": {
+   "about": "Makes the damage the change that the scene on strip b comes in with.",
+   "needs": "`way` at `WIPE A INTO B`, and two scenes of the film, one after the other",
+   "changes": "the film",
+   "why": "It needs a film with two scenes, and a new song has none until a browser shows one.",
+   "see": [
+    "glitchLab.choose",
+    "glitchLab.source"
+   ]
+  },
+  "newSchool.plug": {
+   "about": "Joins a signal of a track to a socket of a thing in the film. The notes of the track then move the picture.",
+   "args": {
+    "i": "The scene of the film, counted from 0.",
+    "id": "The thing in the scene: its id, or its place from the back, counted from 0.",
+    "track": "The track, counted from 0.",
+    "signal": "`\"GATE\"`, `\"PITCH\"`, `\"VELOCITY\"`, `\"FALL\"` (the decay of a note) or `\"LFO\"` (a sine on the beat).",
+    "port": "`\"GATE\"`, `\"SCALE\"`, `\"TURN\"`, `\"GLOW\"`, `\"SCAN\"`, or `\"RATE\"` for the frame of a clip.",
+    "amount": "How much, -100 to 100."
+   },
+   "needs": "a thing in the film with fewer than six cables",
+   "changes": "the film",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80",
+   "see": [
+    "newSchool.move",
+    "newSchool.unplug"
+   ]
+  },
+  "newSchool.move": {
+   "about": "Changes one cable: its track, its signal, its socket or its amount.",
+   "args": {
+    "i": "The scene of the film, counted from 0.",
+    "id": "The thing in the scene: its id, or its place from the back, counted from 0.",
+    "k": "The cable, counted from 0.",
+    "track": "The track, counted from 0.",
+    "signal": "`\"GATE\"`, `\"PITCH\"`, `\"VELOCITY\"`, `\"FALL\"` (the decay of a note) or `\"LFO\"` (a sine on the beat).",
+    "port": "`\"GATE\"`, `\"SCALE\"`, `\"TURN\"`, `\"GLOW\"`, `\"SCAN\"`, or `\"RATE\"` for the frame of a clip.",
+    "amount": "How much, -100 to 100."
+   },
+   "needs": "a cable on the thing",
+   "changes": "the film",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.move i=0 id=\"ring\" k=0 port=\"GLOW\" amount=40",
+   "see": [
+    "newSchool.plug"
+   ]
+  },
+  "newSchool.unplug": {
+   "about": "Takes one cable off a thing, or all of them.",
+   "args": {
+    "i": "The scene of the film, counted from 0.",
+    "id": "The thing in the scene: its id, or its place from the back, counted from 0.",
+    "k": "The cable, counted from 0. Without it, all of them."
+   },
+   "needs": "a cable on the thing",
+   "changes": "the film",
+   "example": "let ring = {id: \"ring\", kind: \"RING\", name: \"Ring\", layer: 0}\nsong.edit ops=[{op: \"set\", path: [\"film\"], value: {scenes: [{id: \"s1\", name: \"RING\", bars: 4, bg: \"#050914\", objects: [ring]}]}}]\nnewSchool.plug i=0 id=\"ring\" track=1 signal=\"PITCH\" port=\"SCALE\" amount=80\nnewSchool.unplug i=0 id=\"ring\"",
+   "see": [
+    "newSchool.plug"
+   ]
+  },
+  "synthbook.set": {
+   "about": "Puts one control of the Synthbook at a value.",
+   "args": {
+    "control": "The control of the open page by name, such as `\"cutoff\"`, `\"brass\"`, `\"field.x\"`, `\"pins.3.4\"` (row, column) or `\"bd.1\"` (a step), or `\"riff\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"vcs3\"\nsynthbook.set control=\"pins.3.4\" value=1",
+   "see": [
+    "synthbook.open",
+    "synthbook.reset"
+   ]
+  },
+  "synthbook.put": {
+   "about": "Sets everything about the Synthbook at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Synthbook",
+   "example": "synthbook.put value={\"page\": \"dx7\", \"riff\": 0}",
+   "see": [
+    "synthbook.clear"
+   ]
+  },
+  "synthbook.clear": {
+   "about": "Takes the Synthbook out of the song. It starts new next time.",
+   "needs": "the Synthbook in the song",
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"dx7\"\nsynthbook.clear",
+   "see": [
+    "synthbook.put"
+   ]
+  },
+  "synthbook.open": {
+   "about": "Turns to a page of the Synthbook.",
+   "args": {
+    "value": "The page: its name, its number or its id. Without it, the command shows the list."
+   },
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"THEREMIN\"",
+   "see": [
+    "synthbook.set",
+    "synthbook.keep"
+   ]
+  },
+  "synthbook.reset": {
+   "about": "Puts the controls of the open page back as the drawing begins.",
+   "changes": "the song's Synthbook",
+   "example": "synthbook.open value=\"solina\"\nsynthbook.set control=\"brass\" value=1\nsynthbook.reset",
+   "see": [
+    "synthbook.set"
+   ]
+  },
+  "synthbook.keep": {
+   "about": "Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the rack takes the place of the last page, or goes on the second track.",
+    "riff": "`true`: the riff of the page, or its steps, as a new pattern."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of the track, and its patterns",
+   "example": "synthbook.open value=\"solina\"\nsynthbook.keep t=1 riff=true",
+   "see": [
+    "synthbook.open",
+    "synthbook.play"
+   ]
+  },
+  "synthbook.play": {
+   "about": "Switches the open page on. It plays its riff, or its steps, round and round.",
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.stop",
+    "synthbook.note"
+   ]
+  },
+  "synthbook.stop": {
+   "about": "Switches the page off.",
+   "needs": "the page switched on",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.play"
+   ]
+  },
+  "synthbook.note": {
+   "about": "Holds a key of the page in place of the last one.",
+   "args": {
+    "value": "The note, 0 to 127. 60 is middle C.",
+    "vel": "How hard, 1 to 127."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the instrument of a track, when the rack is on none",
+   "why": "It needs the sound of the rack, and the machine that makes this page has none.",
+   "see": [
+    "synthbook.play"
+   ]
+  },
+  "radiophonic.set": {
+   "about": "Puts one control of the Radiophonic Bench at a value.",
+   "args": {
+    "control": "A deck, 1 to 3, and its control: `\"1.in\"`, `\"1.out\"`, `\"1.speed\"`, `\"1.start\"`, `\"1.copies\"`, `\"1.level\"` or `\"1.reverse\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.set control=\"1.speed\" value=0.5",
+   "see": [
+    "radiophonic.put",
+    "radiophonic.choose"
+   ]
+  },
+  "radiophonic.choose": {
+   "about": "Gives one control of the Radiophonic Bench one of its kinds.",
+   "args": {
+    "control": "A deck and its sound: `\"1.source\"`, `\"2.source\"` or `\"3.source\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.choose control=\"1.source\" value=\"NOISE PULSES\"",
+   "see": [
+    "radiophonic.put"
+   ]
+  },
+  "radiophonic.put": {
+   "about": "Sets everything about the Radiophonic Bench at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.put value={\"decks\": [{\"speed\": 0.25, \"count\": 4}]}",
+   "see": [
+    "radiophonic.clear"
+   ]
+  },
+  "radiophonic.clear": {
+   "about": "Takes the Radiophonic Bench out of the song. It starts new next time.",
+   "needs": "the Radiophonic Bench in the song",
+   "changes": "the song's Radiophonic Bench",
+   "example": "radiophonic.set control=\"1.speed\" value=2\nradiophonic.clear",
+   "see": [
+    "radiophonic.put"
+   ]
+  },
+  "radiophonic.play": {
+   "about": "Plays the mix, or one deck alone.",
+   "args": {
+    "deck": "The deck, 1 to 3. Without it, all three."
+   },
+   "needs": "a browser, and an out point after the in point on each deck, and a mix of two minutes at most",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "radiophonic.stop",
+    "radiophonic.keep"
+   ]
+  },
+  "radiophonic.stop": {
+   "about": "Stops the mix.",
+   "needs": "the mix playing",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "radiophonic.play"
+   ]
+  },
+  "radiophonic.keep": {
+   "about": "Keeps the mix as a take. A take can be the sound of a deck, or the soundtrack of the Film Lab or the Glitch Lab.",
+   "args": {
+    "name": "A name for the take, 36 letters at most."
+   },
+   "needs": "an out point after the in point on each deck, and a mix of two minutes at most",
+   "changes": "nothing in the song. A take lasts as long as the window is open",
+   "example": "radiophonic.keep name=\"Lift\"",
+   "see": [
+    "filmLab.choose",
+    "radiophonic.wav"
+   ]
+  },
+  "radiophonic.wav": {
+   "about": "Prints the mix as a WAV file.",
+   "needs": "a browser, and an out point after the in point on each deck, and a mix of two minutes at most",
+   "why": "A browser makes the file, and the machine that makes this page is not one.",
+   "see": [
+    "radiophonic.keep"
+   ]
+  },
+  "chordHarp.choose": {
+   "about": "Gives one control of the Chord Harp one of its kinds.",
+   "args": {
+    "control": "`\"chord\"` or `\"grid\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.choose control=\"chord\" value=\"Am\"",
+   "see": [
+    "chordHarp.put"
+   ]
+  },
+  "chordHarp.put": {
+   "about": "Sets everything about the Chord Harp at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.put value={\"chord\": \"F\", \"take\": [53, 57, 60]}",
+   "see": [
+    "chordHarp.clear"
+   ]
+  },
+  "chordHarp.clear": {
+   "about": "Takes the Chord Harp out of the song. It starts new next time.",
+   "needs": "the Chord Harp in the song",
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.pluck value=1\nchordHarp.clear",
+   "see": [
+    "chordHarp.put"
+   ]
+  },
+  "chordHarp.pluck": {
+   "about": "Plucks one string. The note is heard, and written in the take.",
+   "args": {
+    "value": "The string, 1 to 16. The lowest is 1."
+   },
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.choose control=\"chord\" value=\"F\"\nchordHarp.pluck value=3",
+   "see": [
+    "chordHarp.sweep",
+    "chordHarp.keep"
+   ]
+  },
+  "chordHarp.sweep": {
+   "about": "Plucks each string from one to another, in order.",
+   "args": {
+    "from": "The first string, 1 to 16.",
+    "to": "The last string, 1 to 16."
+   },
+   "changes": "the song's Chord Harp",
+   "notes": "A take holds four bars. After that the strings sound, and nothing is written.",
+   "example": "chordHarp.sweep from=1 to=8",
+   "see": [
+    "chordHarp.pluck",
+    "chordHarp.keep"
+   ]
+  },
+  "chordHarp.erase": {
+   "about": "Clears the take.",
+   "needs": "a note in the take",
+   "changes": "the song's Chord Harp",
+   "example": "chordHarp.sweep from=1 to=8\nchordHarp.erase",
+   "see": [
+    "chordHarp.clear"
+   ]
+  },
+  "chordHarp.strum": {
+   "about": "Plays the chord. Nothing is written.",
+   "needs": "a track that can have an instrument",
+   "example": "chordHarp.strum",
+   "see": [
+    "chordHarp.pluck"
+   ]
+  },
+  "chordHarp.keep": {
+   "about": "Puts the take on a track, as a new pattern.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand."
+   },
+   "needs": "a note in the take",
+   "changes": "the patterns of the track",
+   "example": "chordHarp.sweep from=1 to=8\nchordHarp.keep t=1",
+   "see": [
+    "chordHarp.sweep",
+    "graphical.keep"
+   ]
+  },
+  "graphical.choose": {
+   "about": "Gives one control of the Graphical Sound bench one of its kinds.",
+   "args": {
+    "control": "`\"tuning\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.choose control=\"tuning\" value=\"HARMONIC SERIES\"",
+   "see": [
+    "graphical.put"
+   ]
+  },
+  "graphical.put": {
+   "about": "Sets everything about the Graphical Sound bench at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.put value={\"columns\": [1, 2, 4, 8, 16, 8, 4, 2]}",
+   "see": [
+    "graphical.clear"
+   ],
+   "notes": "`columns` has a number for each step. It is the sum of 1 for the lowest row, 2 for the next, 4 for the next, up to 32768."
+  },
+  "graphical.clear": {
+   "about": "Takes the Graphical Sound bench out of the song. It starts new next time.",
+   "needs": "the Graphical Sound bench in the song",
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.rhythmicon\ngraphical.clear",
+   "see": [
+    "graphical.put"
+   ]
+  },
+  "graphical.cell": {
+   "about": "Draws a mark on the picture, or takes one off.",
+   "args": {
+    "step": "The step, 1 to 32.",
+    "row": "The row, 1 to 16. The lowest is 1.",
+    "on": "`true` for a mark, `false` for none. Without it, the mark goes on if it is off, and off if it is on."
+   },
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.cell step=1 row=4 on=true",
+   "see": [
+    "graphical.wipe",
+    "graphical.keep"
+   ]
+  },
+  "graphical.rhythmicon": {
+   "about": "Draws eight harmonics. Each beats as many times in the picture as its number.",
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.rhythmicon",
+   "see": [
+    "graphical.choose"
+   ]
+  },
+  "graphical.wipe": {
+   "about": "Takes every mark off the picture.",
+   "needs": "a mark on the picture",
+   "changes": "the song's Graphical Sound bench",
+   "example": "graphical.wipe",
+   "see": [
+    "graphical.cell"
+   ]
+  },
+  "graphical.play": {
+   "about": "Plays the picture round and round at the tempo of the song.",
+   "needs": "a browser",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "graphical.stop"
+   ]
+  },
+  "graphical.stop": {
+   "about": "Stops the picture.",
+   "needs": "the picture playing",
+   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
+   "see": [
+    "graphical.play"
+   ]
+  },
+  "graphical.keep": {
+   "about": "Puts the picture on a track, as a new pattern of two bars. A harmonic goes to the nearest key.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand."
+   },
+   "needs": "a mark on the picture",
+   "changes": "the patterns of the track",
+   "example": "graphical.keep t=2",
+   "see": [
+    "graphical.discs",
+    "chordHarp.keep"
+   ]
+  },
+  "graphical.discs": {
+   "about": "Puts sixteen turning discs in the film, one for each row of the picture.",
+   "args": {
+    "to": "The scene that gets the clip, counted from 1. 1 if left out.",
+    "t": "The track whose notes make the discs glow, counted from 0."
+   },
+   "needs": "a browser",
+   "changes": "the film",
+   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "see": [
+    "newSchool.plug"
+   ]
+  },
+  "life.set": {
+   "about": "Puts one control of the Life Lab at a value.",
+   "args": {
+    "control": "`\"picture\"`, `\"auto\"`, `\"seed\"`, `\"fill\"`, `\"every\"`, `\"step\"`, `\"most\"` or `\"v\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.set control=\"most\" value=3",
+   "see": [
+    "life.put",
+    "life.choose"
+   ]
+  },
+  "life.choose": {
+   "about": "Gives one control of the Life Lab one of its kinds.",
+   "args": {
+    "control": "`\"rows\"`, `\"len\"`, `\"end\"`, `\"wrap\"`, `\"keys\"`, `\"join\"`, `\"fresh\"` or `\"flat\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.choose control=\"keys\" value=\"SCALE\"",
+   "see": [
+    "life.put"
+   ]
+  },
+  "life.put": {
+   "about": "Sets everything about the Life Lab at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.put value={\"rows\": 12, \"len\": 32}",
+   "see": [
+    "life.clear"
+   ]
+  },
+  "life.clear": {
+   "about": "Takes the Life Lab out of the song. It starts new next time.",
+   "needs": "the Life Lab in the song",
+   "changes": "the song's Life Lab",
+   "example": "life.grow\nlife.clear",
+   "see": [
+    "life.put"
+   ]
+  },
+  "life.rule": {
+   "about": "Sets the rule that the cells live by, and a first picture that suits it.",
+   "args": {
+    "value": "The name of a rule, such as `\"CONWAY\"`, or the rule as text, such as `\"B3/S23\"` or `\"W30\"`."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.rule value=\"HIGHLIFE\"",
+   "see": [
+    "life.shape",
+    "sub.life"
+   ]
+  },
+  "life.shape": {
+   "about": "Sets the first picture to a shape.",
+   "args": {
+    "value": "The name of the shape, such as `\"GLIDER\"`, `\"RANDOM\"` or `\"EMPTY\"`."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.shape value=\"ACORN\"",
+   "see": [
+    "life.cell",
+    "life.rule"
+   ]
+  },
+  "life.cells": {
+   "about": "Sets each cell of the first picture.",
+   "args": {
+    "cells": "A number for each live cell: the step plus 256 for each row up, both counted from 0. Without it, the random number makes the picture."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.cells cells=[258, 259, 260]",
+   "see": [
+    "life.cell",
+    "life.shape"
+   ]
+  },
+  "life.cell": {
+   "about": "Makes one cell of the first picture, or takes it away.",
+   "args": {
+    "step": "The step, counted from 1.",
+    "row": "The row, counted from 1. The lowest key is 1.",
+    "on": "`true` for a cell, `false` for none. Without it, a live cell goes and an empty one lives."
+   },
+   "changes": "the song's Life Lab",
+   "example": "life.shape value=\"EMPTY\"\nlife.cell step=3 row=2 on=true",
+   "see": [
+    "life.cells",
+    "life.shape"
+   ]
+  },
+  "life.grow": {
+   "about": "Goes on to the next picture.",
+   "changes": "the song's Life Lab",
+   "example": "life.grow",
+   "see": [
+    "life.set",
+    "life.play"
+   ]
+  },
+  "life.play": {
+   "about": "Plays the picture round and round on a track.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand."
+   },
+   "needs": "a track that can have an instrument",
+   "notes": "If `auto` is on, a new picture comes each time round.",
+   "example": "life.play t=2\nlife.stop",
+   "see": [
+    "life.stop"
+   ]
+  },
+  "life.stop": {
+   "about": "Stops the picture.",
+   "needs": "the picture playing",
+   "changes": "the picture of Life Lab: it stays at the one it came to",
+   "example": "life.play t=2\nlife.stop",
+   "see": [
+    "life.play"
+   ]
+  },
+  "life.keep": {
+   "about": "Puts the picture on a track, in a new pattern.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the track in hand.",
+    "as": "`\"SUB\"` for a LIFE Sub that goes on growing as the song plays, or `\"NOTES\"` for this picture as notes. `\"SUB\"` if left out."
+   },
+   "needs": "a track that can have an instrument",
+   "changes": "the patterns of the track",
+   "example": "life.shape value=\"GLIDER\"\nlife.keep t=2",
+   "see": [
+    "sub.life",
+    "graphical.keep"
+   ]
+  }
+ }
+}

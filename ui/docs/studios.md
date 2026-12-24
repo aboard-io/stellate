@@ -119,7 +119,7 @@ To make a drone and put it in a song:
 
 You can also click two things to join them. Click the number of an LFO, then click a control. **Esc** lets go. With the keyboard, press **Enter** on each of the two.
 
-The lab comes back as you left it, also after you close the page. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **SAVE THIS SOUND**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
+The drone is kept in the open song, so it comes back with the song. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **SAVE THIS SOUND**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
 
 ### LFOs
 
@@ -238,6 +238,47 @@ Table: The feedback modules
 | **SHIFT** | Moves every partial by the same number of hertz. |
 | **RING** | Multiplies the sound by a tone. |
 | **BREATH** | Lets the sound swell and fall. |
+
+### The Drone Lab in a script
+
+A script can do everything that you do in the lab. The commands start with `drone.`, and `drone.set` takes the name of any control. The last command here puts the drone on a track.
+
+```spl
+song.init
+drone.use value="glass"
+drone.tie from="v1" to="f3" amt=45
+drone.connect lfo=2 to="v1>f3" amt=30
+drone.insert type="ENSEMBLE" v=2
+drone.keep
+```
+
+The example DRONE LAB in the scripts of the Library is longer. The page [Lab commands](ref/cmd-labs.md) has every command.
+
+### The other labs in a script
+
+Each lab has commands of its own, and each has an example in the scripts of the Library.
+
+| Lab | Commands start with |
+| --- | --- |
+| West Distributor | `west.` |
+| Videotape Lab | `videotape.` |
+| Film Lab | `filmLab.` |
+| Glitch Lab | `glitchLab.` |
+| New School | `newSchool.` |
+| Synthbook | `synthbook.` |
+| Radiophonic Bench | `radiophonic.` |
+| Chord Harp | `chordHarp.` |
+| Graphical Sound | `graphical.` |
+| Life Lab | `life.` |
+
+A command that ends in `.set` turns a control to a number, and one that ends in `.choose` picks from a list. This script grows a glider in Life Lab and puts it on a track:
+
+```spl
+life.rule value="CONWAY"
+life.shape value="GLIDER"
+life.choose control="keys" value="FIVE NOTES"
+life.keep t=2
+```
 
 ## Tape Table
 

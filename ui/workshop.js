@@ -29,14 +29,6 @@ const pick = (name,items,value,change) => h('label',{class:'ws-pick'},name,h('se
 const canvas = (width=384,height=216) => Object.assign(document.createElement('canvas'),{width,height});
 const row = (...kids) => h('div',{class:'ws-row'},...kids);
 const panel = (name,...kids) => h('div',{class:'ws-panel'},h('h3',{},name),...kids);
-// Local to this tab. Long audio buffers stay out of song undo and autosave.
-const takes=[];
-let serial=0;
-function keepTake(title,data) {
-  const take={name:(++serial)+' · '+title,data};
-  takes.push(take);
-  while(takes.reduce((n,t)=>n+t.data.length,0)>48000*240) takes.shift();
-  return take;
-}
-root.S88Workshop = { takes,keepTake,builders, mount, stop, h, button, range, pick, canvas, row, panel };
+// The takes the benches share are ui/os/core/lab-takes.js: local to this tab.
+root.S88Workshop = { keepTake: root.S88LabTakes.keep, builders, mount, stop, h, button, range, pick, canvas, row, panel };
 })(window);

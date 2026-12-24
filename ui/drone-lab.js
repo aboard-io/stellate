@@ -5,101 +5,39 @@
 // Everything is joined the same way (carry): an LFO, a voice, a module, an insert is dragged onto what it goes to, or its jack
 // is tapped and then the place; Enter does what a tap does, Escape lets go. What is joined shows its amount where it arrives:
 // drag that up or down, tap it to see it large or take it away (amount).
-// On its own it is remembered: how it was left (this browser), every change a step the Studio's Undo takes back, and the ones
-// saved by name, which a track's instrument can be too (S88Hosts.saved).
+// The page draws and runs commands. The drone is the song's (song.labs.drone, or the track's instrument), what can be done to it
+// is ui/os/core/lab-drone.js, its commands ui/os/app/lab-drone.js, its sound ui/os/core/drone-player.js. A control moves the page's
+// copy (lab.state) and push() has the commands make the same change; run() is one command by name.
 // Defines window.S88DroneLab {mount, refresh, stop, runtime}.
 'use strict';
 (function (root) {
-const D = root.S88DroneVoices, L = root.S88LabKit, T = root.S88DroneTunings;
+const D = root.S88DroneVoices, L = root.S88LabKit, T = root.S88DroneTunings, P = root.S88DronePlayer, Store = root.S88LabStore;
 const COLORS = ['#1D5BFF', '#E52521', '#00A859', '#7B2CBF'], ON = ['#FFF', '#FFF', '#111', '#FFF']; // (the voices', and the ink on each)
 const FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace', NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
-const lab = { state: D ? D.preset('cab55') : null, run: null, busy: false, say: '', box: null, host: null, timer: 0, raf: 0, lfo: 0, held: null, line: '', past: [], tap: null, hosted: null, own: null, paint: [], labels: [], meters: [], mods: [] };
-// ============================================================================ what was, to go back to
-const KEEP = 's88.drone-lab', past = { history: [], future: [], step(back) { settle(); const e = (back ? past.history : past.future).pop(); if (!e) return null; (back ? past.future : past.history).push(e); recall(back ? e.was : e.is); return e.label; } };
-let text = '', settling = 0, touched = false;
-const remember = () => { try { root.localStorage.setItem(KEEP, text); } catch (e) { /* no room: it is only not there next time */ } };
-/** what has changed since the last look, made one step (a turn of a knob, a program): called when the hands are still */
-function settle() {
-  clearTimeout(settling); settling = 0; if (lab.hosted || !text) return; const is = JSON.stringify(st()); if (is === text) return;
-  const Doc = root.S88Doc, was = text; text = is; past.history.push({ was, is, label: JSON.parse(was).preset !== st().preset ? 'PROGRAM' : 'DRONE LAB', when: Doc ? Doc.tick() : 0 }); if (past.history.length > 200) past.history.shift(); past.future.length = 0; if (Doc) Doc.future.length = 0;
-  remember(); if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender(); // (the bar's Undo lights)
-}
-const later = () => { clearTimeout(settling); settling = setTimeout(() => (touched ? later() : settle()), 350); };
-/** a state put back whole */
-function recall(json) { const was = st().preset; text = json; lab.state = D.state(JSON.parse(json)); if (lab.run && was !== st().preset) lab.run.fresh = !st().weight; push(); remember(); draw(); }
-if (D) try { const kept = root.localStorage.getItem(KEEP); if (kept) lab.state = D.state(JSON.parse(kept)); } catch (e) { /* not there, or not one: the first program */ }
-if (root.addEventListener) { root.addEventListener('pagehide', settle); for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { touched = false; }, true); }
+const lab = { state: D ? D.preset('cab55') : null, get run() { return P.run; }, get busy() { return !!P.busy; }, page: null, say: '', box: null, host: null, timer: 0, raf: 0, lfo: 0, held: null, line: '', past: [], tap: null, hosted: null, paint: [], labels: [], meters: [], mods: [] };
 const seen = () => lab.run || lab.tap || null; // what sounds: the lab's own engine, or, as a track's instrument, the song's
 const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 /** what the engine says of the drone now: { lfo: [[phase, the four voices' values] x 12], cube, hz, node, insert, out }, or null */
 const now = () => { const r = seen(), s = r && r.status; return (s && (lab.run ? s.drone && s.drone[0] : s.drone)) || null; };
 
-// ============================================================================ the sound
-// how far its move had come when the sound last stopped: it goes on from there. (Not in the state: a song's move begins with its note)
-const progress = () => { const t = st().travel, n = now(); if (!t) { lab.moved = null; return 1; } if (n && n.moved >= 0 && lab.told === t.n) lab.moved = { n: t.n, x: n.moved }; return lab.moved && lab.moved.n === t.n ? lab.moved.x : 0; };
-const resumed = () => { const s = st(), x = progress(); if (s.travel) lab.told = s.travel.n; return s.travel ? { ...s, travel: { ...s.travel, at: x } } : s; };
-async function start() {
-  if (lab.run || lab.busy) return;
-  const job = lab.busy = {}; lab.say = ''; head();
-  let engine = null;
-  try {
-    const run = { status: null, pending: 0 };
-    engine = await root.S88Web.engine({ status: s => { run.status = s; }, failed: () => { if (lab.run === run) { lab.run = null; lab.say = 'The sound stopped. Press PLAY to start it again.'; head(); } } });
-    if (lab.busy !== job) { engine.dispose(); return; } // (left, or stopped, while it loaded)
-    const ac = engine.context, song = D.song(resumed()); song.bpm = run.bpm = bpm(); run.note = D.root(st());
-    const gain = ac.createGain(), split = ac.createChannelSplitter(2), tap = (size, smooth) => { const a = ac.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = smooth; return a; };
-    gain.gain.value = 0; engine.node.connect(gain); gain.connect(ac.destination); gain.connect(split);
-    Object.assign(run, { engine, gain, ac, whole: tap(32768, 0.55), left: tap(4096, 0), right: tap(4096, 0) });
-    gain.connect(run.whole); split.connect(run.left, 0); split.connect(run.right, 1);
-    run.db = new Float32Array(run.whole.frequencyBinCount); run.bins = new Uint8Array(run.whole.frequencyBinCount);
-    run.l = new Float32Array(4096); run.r = new Float32Array(4096); run.mono = new Float32Array(4096);
-    if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
-    if (lab.busy !== job) { engine.dispose(); return; }
-    engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); // (the clock, for the inserts and LFOs that keep time)
-    engine.call('noteOn', 0, run.note, 100);
-    gain.gain.setTargetAtTime(1, ac.currentTime, 0.12);
-    lab.run = run; lab.busy = false; push();
-  } catch (e) {
-    if (engine) engine.dispose();
-    if (lab.busy === job) { lab.busy = false; lab.say = 'The sound did not start. Press PLAY to try again.'; }
-    if (root.console) root.console.error(e);
-  }
-  head();
-}
-function stop() {
-  progress(); // (kept)
-  lab.busy = false;
-  const r = lab.run; lab.run = null;
-  if (r) {
-    clearTimeout(r.pending);
-    r.gain.gain.cancelScheduledValues(r.ac.currentTime); r.gain.gain.setTargetAtTime(0, r.ac.currentTime, 0.06);
-    setTimeout(() => { r.engine.dispose(); r.gain.disconnect(); }, 500);
-  }
-  head();
-}
-// the state moved: the engine told, about 30 times a second at most
-function push() { if (lab.hosted) lab.hosted.changed(st()); else later(); const r = lab.run; if (r && !r.pending) r.pending = setTimeout(send, 30); }
-function send() {
-  const r = lab.run, s = st(); if (!r) return; r.pending = 0;
-  const values = D.told(s), n = D.root(s); if (r.bpm !== bpm()) values.push([['bpm'], r.bpm = bpm()]);
-  if (r.fresh) { r.fresh = false; r.engine.call('noteOff', 0, r.note, 64); r.note = -1; r.pending = setTimeout(send, 60); return; } // (another program starts on its own note: no glide from the last)
-  r.engine.call('setValues', values); const t = s.travel; if (t && lab.told !== t.n) setTimeout(() => { lab.told = t.n; }, 150); // (what the engine says is of the move before for a moment)
-  if (n !== r.note) { r.engine.call('noteOn', 0, n, 100); if (r.note >= 0) r.engine.call('noteOff', 0, r.note, 64); r.note = n; } // (the new key first: the note glides)
-}
+// ============================================================================ the commands
+const progress = () => P.progress();
+/** one command, and the page drawn over with what it made. False: it could not (it says why) */
+const run = (act, args) => (lab.page ? lab.page.run(act, args) : false);
+/** what the page changed in its copy, done by the commands; and the sound told */
+function push() { if (lab.page) lab.page.push(st()); P.push(); }
+/** a command that is not of the drone's state (saved sounds, the song); there is none on a plug-in's page */
+const deed = (act, args) => { const C = root.S88C, r = C && C.exec('drone.' + act, args || {}); if (r && r.catch) r.catch(e => { lab.say = String(e && e.message || e); head(); }); return r; };
+function start() { return root.S88C ? deed('play') : P.start(); }
+function stop() { P.stop(); }
 function keep() {
-  const Doc = root.S88Doc, song = root.S88.song; if (!Doc || !song) return;
-  const n = song.tracks.length, k = D.keep(st(), song, root.S88Ops, root.S88Edits);
-  lab.full = !!k.full;
-  if (k.error) lab.say = k.error;
-  else if (Doc.dispatch(k.ops, { label: 'KEEP DRONE' })) { lab.say = 'Kept on track ' + (n + 1); if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender(); }
-  else lab.say = 'The song did not take it.';
+  const n = root.S88.song.tracks.length; lab.full = false;
+  if (deed('keep')) { lab.say = 'Kept on track ' + (n + 1); if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender(); } else { lab.full = true; lab.say = root.S88C ? root.S88C.whyNot('drone.keep') : ''; }
   head();
 }
-
 function asSong() { // (one undo step: the song before comes back)
-  const Doc = root.S88Doc, was = root.S88.song; lab.full = false;
-  lab.say = Doc.load(D.newSong(st(), root.S88Edits, was ? was.bpm : 120), { undoable: true, label: 'DRONE SONG' }) ? 'Opened as a new song. Undo brings yours back.' : 'The song did not open.';
+  lab.full = false; lab.say = deed('song') ? 'Opened as a new song. Undo brings yours back.' : 'The song did not open.';
   if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender();
   head();
 }
@@ -136,11 +74,11 @@ function hold(what) { // picked up, or (null) put down
 }
 function tell(text) { const x = lab.hint; if (x) { x.textContent = text; x.hidden = !text; } }
 function join(what, x) {
-  const s = st(), to = goal(x); hold(null); if (!takes(what, x)) return;
-  if (what.kind === 'lfo') { if (!D.connect(s, what.id, to)) return; lab.lfo = what.id - 1; }
-  else if (what.kind === 'tie') { D.tie(s, what.id, to); lab.line = what.id + '>' + to; }
-  else D.wire(s, what.id, to);
-  push(); draw(); tell(nameHand(what) + ' → ' + (what.kind === 'lfo' ? (D.control(s, to) || { name: to }).name : nameOf(to))); const l = lab.hint; root.clearTimeout(lab.hinted); lab.hinted = setTimeout(() => { if (l === lab.hint && !lab.held) tell(''); }, 2500);
+  const to = goal(x); hold(null); if (!takes(what, x)) return;
+  if (what.kind === 'lfo') { lab.lfo = what.id - 1; if (!run('connect', { lfo: what.id, to })) return; }
+  else if (what.kind === 'tie') { lab.line = what.id + '>' + to; run('tie', { from: what.id, to }); }
+  else run('wire', { from: what.id, to });
+  tell(nameHand(what) + ' → ' + (what.kind === 'lfo' ? (D.control(st(), to) || { name: to }).name : nameOf(to))); const l = lab.hint; root.clearTimeout(lab.hinted); lab.hinted = setTimeout(() => { if (l === lab.hint && !lab.held) tell(''); }, 2500);
 }
 const under = (what, x, y) => { const t = document.elementFromPoint(x, y), c = t && lab.box && lab.box.contains(t) ? t.closest(WHERE[what.kind]) : null; return c && takes(what, c) ? c : null; };
 const scroller = x => { for (let p = x.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(root.getComputedStyle(p).overflowY)) return p; return document.scrollingElement; };
@@ -207,13 +145,13 @@ function amount(parent, o) {
   x.onpointermove = e => { if (!drag) return; const by = drag.y - e.clientY + (e.clientX - drag.x) * 0.5; if (!drag.far && Math.abs(by) < 4) return; drag.far = true; put(Math.round(drag.v + by * (o.hi - o.lo) / (e.shiftKey ? 1200 : 240))); };
   x.onpointerup = x.onpointercancel = () => { x._far = drag && drag.far; drag = null; };
   x.onclick = () => { if (x._far) { x._far = false; return; } open(); };
-  x.onkeydown = e => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(v + by * (e.shiftKey ? 5 : 1)); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); o.away(); push(); draw(); } };
+  x.onkeydown = e => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(v + by * (e.shiftKey ? 5 : 1)); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); o.away(); } };
   const open = () => pop(x, o.name, 'dl-pop-amt', (p, close) => { el(p, 'div', 'dl-pop-t', o.name);
     const HW = root.S88HwControls, row = el(p, 'div', 'dl-pop-row'); row.innerHTML = HW.renderSliderHtml({ skin: 'studio', accent: o.color, label: 'AMOUNT', name: o.name + ', amount', min: o.lo, max: o.hi, value: v, def: o.lo < 0 ? 0 : 60, vertical: false, valueText: String(Math.round(v)) }); HW.bindControls(row, (_, q) => { put(q); return String(Math.round(q)); });
-    btn(p, 'p-btn t-red', 'TAKE AWAY', '', () => { close(); o.away(); push(); draw(); }); });
+    btn(p, 'p-btn t-red', 'TAKE AWAY', '', () => { close(); o.away(); }); });
   return x;
 }
-const routeChip = (parent, r, name) => amount(parent, { name: 'LFO ' + r.lfo + ' to ' + name, short: String(r.lfo), color: '#FFB800', lo: -100, hi: 100, get: () => r.amt, set: v => { r.amt = v; }, away: () => D.unroute(st(), r.lfo, r.to) });
+const routeChip = (parent, r, name) => amount(parent, { name: 'LFO ' + r.lfo + ' to ' + name, short: String(r.lfo), color: '#FFB800', lo: -100, hi: 100, get: () => r.amt, set: v => { r.amt = v; }, away: () => run('disconnect', { lfo: r.lfo, to: r.to }) });
 // which of an LFO's four copies a control hears
 const copyOf = id => { const m = /^v(\d)[.>]/.exec(id); return m ? +m[1] : 1; };
 /** a control's box: what an LFO can be dropped on, with the amounts of those on it. draws: told each frame how far they move it */
@@ -294,7 +232,7 @@ function lfos(parent) {
   const pic = btn(row, 'dl-lfo-big', null, 'LFO ' + (i + 1) + ' shape: ' + M.LFO_SHAPES[l.shape], () => shape(i)); pic.dataset.key = 'shape'; small(pic, (g, w, h) => lfoArt(g, w, h, i)); el(pic, 'span', '', 'LFO ' + (i + 1) + ': ' + M.LFO_SHAPES[l.shape]);
   const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: 'TIME', lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = Math.round(v); }, read: D.reads.list(M.LFO_DIVS) };
   if (l.div) { const w = el(ks, 'div', 'dl-ctl'), k = knob(w, id + '.rate', { control: sync }); k.removeAttribute('data-ctl'); } else knob(ks, id + '.rate');
-  const time = btn(ks, 'p-btn' + (l.div ? ' active' : ''), 'IN TIME', 'LFO ' + (i + 1) + ' in time with the song', () => { l.div = l.div ? 0 : 14; push(); draw(); }); time.setAttribute('aria-pressed', !!l.div); time.dataset.key = 'intime';
+  const time = btn(ks, 'p-btn' + (l.div ? ' active' : ''), 'IN TIME', 'LFO ' + (i + 1) + ' in time with the song', () => run('choose', { control: id + '.div', value: M.LFO_DIVS[l.div ? 0 : 14] })); time.setAttribute('aria-pressed', !!l.div); time.dataset.key = 'intime';
   knob(ks, id + '.depth'); knob(ks, id + '.phase');
   const all = { name: 'LFO PHASE, VOICE TO VOICE', label: 'VOICE TO VOICE', lo: 0, hi: 180, step: 5, def: 0, show: v => Math.round(v) + '°', get: () => s.spread, set: v => { s.spread = v; } }, sp = el(ks, 'div', 'dl-ctl dl-spread'); knob(sp, 'spread', { control: all }).removeAttribute('data-ctl'); sp.title = 'Each voice hears every LFO this far after the voice before it';
   const goes = el(row, 'div', 'dl-goes'), mine = s.routes.filter(r => r.lfo === i + 1); el(goes, 'span', 'dl-goes-t', mine.length ? 'MOVES' : 'Drag it onto anything with a knob');
@@ -331,7 +269,7 @@ function voiceCard(parent, k) {
   card.setAttribute('aria-label', 'Voice ' + (k + 1)); card.style.setProperty('--dl', color); card.style.setProperty('--dl-ink', ON[k]);
   const top = el(card, 'div', 'dl-row dl-head'); el(top, 'span', 'dl-num', k + 1); const pitch = el(top, 'span', 'dl-pitch'), meter = el(el(top, 'span', 'dl-meter'), 'i');
   const label = () => { const n = now(), hz = (n && n.hz[k]) || D.pitch(s, v).hz, t = D.noteName(hz).name + ' ' + hz.toFixed(1) + ' Hz'; if (pitch.textContent !== t) pitch.textContent = t; }; label(); lab.labels.push(label); lab.meters.push(meter);
-  for (const [key, name, tone] of [['mute', 'MUTE', ' t-red'], ['solo', 'SOLO', ' t-amber']]) { const b = btn(top, 'p-btn' + tone + (v[key] ? ' active' : ''), name, name + ' voice ' + (k + 1), () => { v[key] = v[key] ? 0 : 1; push(); draw(); }); b.setAttribute('aria-pressed', !!v[key]); b.dataset.key = key + k; }
+  for (const [key, name, tone] of [['mute', 'MUTE', ' t-red'], ['solo', 'SOLO', ' t-amber']]) { const b = btn(top, 'p-btn' + tone + (v[key] ? ' active' : ''), name, name + ' voice ' + (k + 1), () => run('set', { control: id + '.' + key, value: v[key] ? 0 : 1 })); b.setAttribute('aria-pressed', !!v[key]); b.dataset.key = key + k; }
   { const at = () => [v.x / 127, v.y / 127, v.z / 127]; sets(card, 'Voice ' + (k + 1) + ' waves', D.CUBES, v.cube, at, n => { v.cube = n; c.again(); push(); });
   const xyz = []; const c = cube(card, { label: 'Voice ' + (k + 1) + ' wave', color, get: at, set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); xyz.forEach(x => x.sync()); }, live: () => { const n = now(); return n && s.routes.some(r => r.to.startsWith(id + '.') && 'xyz'.includes(r.to.slice(3))) ? n.cube[k].slice() : null; }, pane: wavePane(v) });
   const three = mod(card, 'PLACE IN THE CUBE', 'three'); for (const q of ['x', 'y', 'z']) xyz.push(knob(three, id + '.' + q, { color, label: q.toUpperCase(), done: () => c.again() })); }
@@ -354,9 +292,9 @@ function ruler(parent) {
 const octave = tn => (g, w, h) => { const top = tn.pitches.filter(([, r]) => r >= 0.999 && r <= 2.001); midline(g, w, h * 2 - 2); g.fillStyle = '#111'; for (const [, r] of top) g.fillRect(3 + Math.log2(r) * (w - 7), 4, 1.2, h - 6); };
 function tuning(parent) {
   const s = st(), tn = D.tuning(s), box = el(parent, 'div', 'dl-tuning'), top = el(box, 'div', 'dl-row');
-  const b = btn(top, 'p-btn dl-open', 'TUNING: ' + tn.name + ' ▾', 'Tuning: ' + tn.name, () => pop(b, 'Tuning', 'dl-pop-tun', (p, close) => { for (const group of T.GROUPS) { const g = L.group(group, L.picker(group, T.LIST.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: octave(x) })), tn.id, id => { D.retune(s, id); push(); close(); draw(); }, { cls: 'dl-tuns' })); g.classList.add('full'); p.append(g); } })); b.dataset.key = 'tuning'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
+  const b = btn(top, 'p-btn dl-open', 'TUNING: ' + tn.name + ' ▾', 'Tuning: ' + tn.name, () => pop(b, 'Tuning', 'dl-pop-tun', (p, close) => { for (const group of T.GROUPS) { const g = L.group(group, L.picker(group, T.LIST.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: octave(x) })), tn.id, id => { close(); run('tuning', { value: id }); }, { cls: 'dl-tuns' })); g.classList.add('full'); p.append(g); } })); b.dataset.key = 'tuning'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
   el(top, 'span', 'dl-about', tn.about); ruler(box);
-  const tries = el(box, 'div', 'dl-tries'); el(tries, 'span', 'dl-goes-t', 'HEAR IT AS'); tn.tries.forEach((x, i) => { const is = x.ratios.every((r, k) => T.nearest(tn, r) === Math.round(s.voices[k].ratio)), y = btn(tries, 'dl-try' + (is ? ' on' : ''), null, x.name, () => { D.example(s, i); push(); draw(); }); y.dataset.key = 'try' + i; y.setAttribute('aria-pressed', is); el(y, 'b', '', x.name); el(y, 'span', '', x.ratios.map(r => tn.pitches[T.nearest(tn, r)][0]).join('  ')); if (x.about) el(y, 'i', '', x.about); });
+  const tries = el(box, 'div', 'dl-tries'); el(tries, 'span', 'dl-goes-t', 'HEAR IT AS'); tn.tries.forEach((x, i) => { const is = x.ratios.every((r, k) => T.nearest(tn, r) === Math.round(s.voices[k].ratio)), y = btn(tries, 'dl-try' + (is ? ' on' : ''), null, x.name, () => run('example', { value: i + 1 })); y.dataset.key = 'try' + i; y.setAttribute('aria-pressed', is); el(y, 'b', '', x.name); el(y, 'span', '', x.ratios.map(r => tn.pitches[T.nearest(tn, r)][0]).join('  ')); if (x.about) el(y, 'i', '', x.about); });
 }
 
 // ============================================================================ the orbits: a stage seen from above, your head in it
@@ -392,7 +330,7 @@ function orbits(parent) {
   // the same from behind you: how high each one is
   const cards = el(right, 'div', 'dl-orbs');
   s.voices.forEach((v, k) => { const id = 'v' + (k + 1), c = el(cards, 'div', 'dl-mod' + (v.orbit ? '' : ' idle')), top = el(c, 'div', 'dl-orb-t'), b = btn(top, 'dl-mod-k', null, 'Voice ' + (k + 1) + ' in orbit', () => { v.orbit = v.orbit && !v.still ? 0 : 1; v.still = 0; push(); draw(); }); b.setAttribute('aria-pressed', !!v.orbit); b.dataset.key = 'orbit' + k; b.title = 'In orbit, or where its pan puts it'; const n = el(b, 'b', '', String(k + 1)); if (v.orbit) { n.style.background = COLORS[k]; n.style.color = ON[k]; } el(b, 'span', '', v.orbit ? (v.still ? 'PLACED' : 'IN ORBIT') : 'STILL');
-    const w = btn(top, 'p-btn', v.back ? '↺' : '↻', 'Voice ' + (k + 1) + ' goes ' + (v.back ? 'left' : 'right') + ' round you', () => { v.back = v.back ? 0 : 1; push(); draw(); }); w.dataset.key = 'back' + k;
+    const w = btn(top, 'p-btn', v.back ? '↺' : '↻', 'Voice ' + (k + 1) + ' goes ' + (v.back ? 'left' : 'right') + ' round you', () => run('set', { control: id + '.back', value: v.back ? 0 : 1 })); w.dataset.key = 'back' + k;
     const ks = el(c, 'div', 'dl-ks'); for (const [q, label] of [['period', 'ONE TURN'], ['size', 'SIZE'], ['stretch', 'STRETCH'], ['turn', 'FAR END'], ['tilt', 'TILT']]) knob(ks, id + '.' + q, { color: COLORS[k], label, done: () => fitAll() }); });
   const foot = el(right, 'div', 'dl-ring-f'), every = s.voices.every(v => v.orbit), ab = btn(foot, 'p-btn' + (every ? ' active' : ''), 'ALL IN ORBIT', '', () => { for (const v of s.voices) v.orbit = every ? 0 : 1; push(); draw(); }); ab.setAttribute('aria-pressed', every); ab.dataset.key = 'all in orbit';
   foot.append(L.group('Heard on', L.seg('Heard on', [['PHONES', 'HEADPHONES'], ['SPEAKERS', 'SPEAKERS']], s.orbit.for, x => { s.orbit.for = x; push(); }))); const ks = el(foot, 'div', 'dl-ks'); knob(ks, 'orbit.speed'); knob(ks, 'orbit.doppler');
@@ -417,7 +355,7 @@ function feedback(parent) {
     const hit = svg('path', { d: c.d, class: 'dl-tie-hit' }, G), p = svg('path', { d: c.d, stroke: ink, 'marker-end': `url(#dl-arrow-${t.from[0] === 'v' ? t.from : 'f'})` }, G), moved = D.routes(s, id).length;
     const k = svg('g', { class: 'dl-tie-k', role: 'slider', tabindex: 0, 'aria-label': nameOf(t.from) + ' to ' + nameOf(t.to), 'aria-valuemin': 0, 'aria-valuemax': 100, 'data-drag-lock': '', 'data-key': id, transform: `translate(${c.mid})` }, G); svg('circle', { r: 16, class: 'dl-tie-hit' }, k); svg('circle', { r: 10, fill: moved ? '#FFB800' : '#FFF', stroke: ink }, k); const n = svg('text', { y: 3.5 }, k);
     const show = () => { p.setAttribute('stroke-width', String(1 + t.amt / 100 * 5)); n.textContent = Math.round(t.amt); k.setAttribute('aria-valuenow', Math.round(t.amt)); if (lab.line === id && lab.lineK) lab.lineK.sync(); }, put = v => { t.amt = clamp(v, 0, 100); show(); push(); }; show(); lines.push([t, p]);
-    const pick = () => { if (lab.line === id) return; lab.line = id; g.querySelectorAll('.dl-tie').forEach(x => x.classList.toggle('on', x === G)); detail(); }, away = () => { D.untie(s, t.from, t.to); if (lab.line === id) lab.line = ''; push(); draw(); };
+    const pick = () => { if (lab.line === id) return; lab.line = id; g.querySelectorAll('.dl-tie').forEach(x => x.classList.toggle('on', x === G)); detail(); }, away = () => { if (lab.line === id) lab.line = ''; run('untie', { from: t.from, to: t.to }); };
     let drag = null; const down = e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); pick(); k.focus({ preventScroll: true }); (e.currentTarget).setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v: t.amt }; }, move = e => { if (drag) { const by = drag.y - e.clientY + (e.clientX - drag.x) * 0.5; if (Math.abs(by) > 3 || drag.on) { drag.on = true; put(Math.round(drag.v + by * 0.6)); } } }, up = () => { drag = null; };
     for (const x of [k, hit]) { x.addEventListener('pointerdown', down); x.addEventListener('pointermove', move); x.addEventListener('pointerup', up); x.addEventListener('pointercancel', up); x.addEventListener('dblclick', away); }
     k.addEventListener('focus', pick); k.addEventListener('keydown', e => { const by = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(t.amt + by); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); away(); } });
@@ -431,8 +369,8 @@ function feedback(parent) {
   const right = el(sec, 'div', 'dl-fb-r'), mods = el(right, 'div', 'dl-mods'), foot = el(right, 'div', 'dl-ring-f'); knob(foot, 'feed', { size: 'lg', color: '#C25E00' }); const line = el(foot, 'div', 'dl-line');
   const detail = () => { line.textContent = ''; lab.lineK = null; const t = s.ties.find(x => x.from + '>' + x.to === lab.line); if (!t) { el(line, 'span', 'dl-goes-t', 'Drag from one circle to another, or tap one and then the other. Drag a number to set how much.'); return; }
     el(line, 'span', 'dl-line-t', nameOf(t.from) + ' → ' + (t.from === t.to ? 'ITSELF' : nameOf(t.to))); lab.lineK = knob(line, lab.line, { slider: 'across', label: 'AMOUNT', color: colorOf(t.from), done: () => { const L1 = lines.find(q => q[0] === t); if (L1) { L1[1].setAttribute('stroke-width', String(1 + t.amt / 20)); const x = L1[1].parentNode.querySelector('text'); x.textContent = Math.round(t.amt); } } });
-    btn(line, 'p-btn t-red', 'TAKE AWAY', '', () => { D.untie(s, t.from, t.to); lab.line = ''; push(); draw(); }); }; detail();
-  s.modules.forEach((m, i) => { const used = s.ties.some(t => t.to === 'f' + (i + 1)), c = el(mods, 'div', 'dl-mod' + (used ? '' : ' idle')), kind = btn(c, 'dl-mod-k', null, 'Feedback ' + (i + 1) + ': ' + m.kind, () => pop(kind, 'Kind of feedback', 'dl-pop-kind', (p, close) => { for (const [name, about] of D.MODULE_KINDS) { const b = btn(p, 'dl-kind' + (name === m.kind ? ' on' : ''), null, name, () => { m.kind = name; push(); close(); draw(); }); b.setAttribute('aria-pressed', name === m.kind); el(b, 'b', '', name); el(b, 'span', '', about); } })); kind.dataset.key = 'kind' + i; kind.setAttribute('aria-haspopup', 'dialog');
+    btn(line, 'p-btn t-red', 'TAKE AWAY', '', () => { lab.line = ''; run('untie', { from: t.from, to: t.to }); }); }; detail();
+  s.modules.forEach((m, i) => { const used = s.ties.some(t => t.to === 'f' + (i + 1)), c = el(mods, 'div', 'dl-mod' + (used ? '' : ' idle')), kind = btn(c, 'dl-mod-k', null, 'Feedback ' + (i + 1) + ': ' + m.kind, () => pop(kind, 'Kind of feedback', 'dl-pop-kind', (p, close) => { for (const [name, about] of D.MODULE_KINDS) { const b = btn(p, 'dl-kind' + (name === m.kind ? ' on' : ''), null, name, () => { close(); run('choose', { control: 'f' + (i + 1) + '.kind', value: name }); }); b.setAttribute('aria-pressed', name === m.kind); el(b, 'b', '', name); el(b, 'span', '', about); } })); kind.dataset.key = 'kind' + i; kind.setAttribute('aria-haspopup', 'dialog');
     el(kind, 'b', '', String(i + 1)); el(kind, 'span', '', m.kind + ' ▾'); const ks = el(c, 'div', 'dl-ks three'); for (const q of ['tune', 'tone', 'level']) knob(ks, 'f' + (i + 1) + '.' + q, { color: '#C25E00' }); });
 }
 
@@ -441,7 +379,7 @@ function feedback(parent) {
 const toOut = from => { const s = st(), w = () => s.wires.find(x => x.from === from && x.to === 'out'); return { name: nameOf(from) + ' TO OUT', label: '', lo: 0, hi: 100, step: 1, def: 100, show: pct, get: () => (w() ? w().amt : s.wires.some(x => x.from === from) || D.onward(s, from) !== 'out' ? 0 : 100), set: v => { D.mix(s, from, v); } }; };
 function ways(card, id) { // the lines that arrive here, each with its amount
   const s = st(), top = el(card, 'div', 'dl-ways'), list = D.wires(s).filter(w => w.to === id);
-  for (const w of list) { const c = el(top, 'span', 'dl-way'); if (!w.own) c.dataset.ctl = w.from + ':' + w.to; c.dataset.from = w.from; amount(c, { name: nameOf(w.from) + ' to ' + nameOf(id), short: /^[vp]/.test(w.from) ? w.from[1] : w.from === 'fb' ? 'FB' : nameOf(w.from), color: colorOf(w.from), lo: 0, hi: 100, own: w.own, get: () => w.amt, set: v => { w.amt = v; if (w.own) D.wire(s, w.from, w.to, v); }, away: () => { if (w.own) D.wire(s, w.from, w.to, 0); else D.unwire(s, w.from, w.to); } });
+  for (const w of list) { const c = el(top, 'span', 'dl-way'); if (!w.own) c.dataset.ctl = w.from + ':' + w.to; c.dataset.from = w.from; amount(c, { name: nameOf(w.from) + ' to ' + nameOf(id), short: /^[vp]/.test(w.from) ? w.from[1] : w.from === 'fb' ? 'FB' : nameOf(w.from), color: colorOf(w.from), lo: 0, hi: 100, own: w.own, get: () => w.amt, set: v => { w.amt = v; if (w.own) D.wire(s, w.from, w.to, v); }, away: () => (w.own ? run('wire', { from: w.from, to: w.to, amt: 0 }) : run('unwire', { from: w.from, to: w.to })) });
     for (const r of D.routes(s, w.from + ':' + w.to)) routeChip(c, r, nameOf(w.from) + ' to ' + nameOf(id)); }
   if (!list.length) el(top, 'span', 'dl-goes-t', 'nothing comes in');
 }
@@ -449,13 +387,13 @@ function jack(parent, id, text) { const j = btn(parent, 'dl-out', text, nameOf(i
 function insertCard(tray, x) {
   const s = st(), M = root.S88, t = M.INSERT_TYPES.find(q => q.name === x.type), id = 'i' + x.id, card = el(tray, 'div', 'dl-ins' + (x.on ? '' : ' off')), e = root.S88Icons.effect(x.type); card.dataset.in = id; card.style.setProperty('--u', e.colour || '#111');
   ways(card, id); const top = el(card, 'div', 'dl-row'); const ico = el(top, 'span', 'dl-ico'); root.S88Icons.draw(ico, e.icon, 16); el(top, 'b', 'dl-ins-n', nameOf(id));
-  const on = btn(top, 'p-btn' + (x.on ? ' active t-green' : ''), 'ON', x.type + ' on', () => { x.on = x.on ? 0 : 1; push(); draw(); }); on.setAttribute('aria-pressed', !!x.on); on.dataset.key = 'on ' + id; btn(top, 'p-btn', '×', 'Take away ' + x.type, () => { D.without(s, x.id); push(); draw(); });
-  if (Array.isArray(t.modes)) { const m = btn(card, 'p-btn dl-open', t.modes[x.mode] + ' ▾', x.type + ' kind: ' + t.modes[x.mode], () => pop(m, x.type + ' kind', 'dl-pop-kind', (p, close) => t.modes.forEach((n, k) => { const b = btn(p, 'dl-kind' + (k === x.mode ? ' on' : ''), null, n, () => { x.mode = k; push(); close(); draw(); }); b.setAttribute('aria-pressed', k === x.mode); el(b, 'b', '', n); }))); m.dataset.key = 'mode ' + id; }
+  const on = btn(top, 'p-btn' + (x.on ? ' active t-green' : ''), 'ON', x.type + ' on', () => run('set', { control: id + '.on', value: x.on ? 0 : 1 })); on.setAttribute('aria-pressed', !!x.on); on.dataset.key = 'on ' + id; btn(top, 'p-btn', '×', 'Take away ' + x.type, () => run('remove', { k: x.id }));
+  if (Array.isArray(t.modes)) { const m = btn(card, 'p-btn dl-open', t.modes[x.mode] + ' ▾', x.type + ' kind: ' + t.modes[x.mode], () => pop(m, x.type + ' kind', 'dl-pop-kind', (p, close) => t.modes.forEach((n, k) => { const b = btn(p, 'dl-kind' + (k === x.mode ? ' on' : ''), null, n, () => { close(); run('choose', { control: id + '.mode', value: n }); }); b.setAttribute('aria-pressed', k === x.mode); el(b, 'b', '', n); }))); m.dataset.key = 'mode ' + id; }
   const ks = el(card, 'div', 'dl-ks'); t.params.forEach((_, k) => knob(ks, id + '.p' + (k + 1))); knob(ks, id + '.mix'); jack(card, id, 'OUT');
 }
 function palette(anchor, tray, k = 0) { // the effects, a shelf a family, each with its picture
   pop(anchor, tray === 1 ? 'An effect for voice ' + (k + 1) : 'An effect for all', 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : 'More');
-    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray, { gear: k + 1 }); close(); if (!x) { tell('There is room for eight.'); return; } D.through(st(), x); push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
+    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { close(); if (!run('insert', tray === 1 ? { type: n, v: k + 1 } : { type: n })) tell('There is room for eight.'); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
 }
 function trays(parent) {
   const s = st(), sec = section(parent, 'INSERTS', 'dl-flow'), under = svg('svg', { class: 'dl-cables', 'aria-hidden': 'true' }, sec);
@@ -585,7 +523,7 @@ function frame(t) {
     beating(p.beat, live, pal, t / 1000);
   } }
   if (n && t - (lab.kept || 0) > 90) { lab.kept = t; lab.past.push({ t, v: n.lfo.map(x => x[1]) }); while (lab.past.length && t - lab.past[0].t > 12000) lab.past.shift(); } else if (!n && lab.past.length) lab.past = [];
-  if (lab.run && lab.run.bpm !== bpm()) push(); // (the song's tempo moved: what keeps time goes with it)
+  if (lab.run && lab.run.bpm !== bpm()) P.push(); // (the song's tempo moved: what keeps time goes with it)
   for (const f of lab.paint) f();
   if (due || !live) { for (const f of lab.mods) f(); labels(); }
   lab.meters.forEach((e, k) => { e.style.width = pct(n ? clamp(Math.sqrt(n.node[k] || 0) * 110, 0, 100) : 0); });
@@ -599,21 +537,20 @@ function head() { // the top line as things stand (its buttons stay, so the keyb
   h.play.set(lab.busy ? 'STARTING' : on ? 'STOP DRONE' : lab.hosted ? 'HEAR IT ALONE' : 'PLAY DRONE', on || lab.busy ? 'stop' : 'play', on);
   h.say.textContent = lab.say || ''; h.asSong.hidden = !lab.full || !!lab.hosted;
 }
-/** another sound in the lab's place */
-function put(state) { const step = () => (lab.hosted ? root.S88Doc.seal() : settle()); step(); const was = st(); state.weight = was.weight; state.secs = was.secs; if (!Object.keys(state.stops).length) state.stops = was.stops; lab.state = state; lab.line = ''; if (lab.run) lab.run.fresh = !state.weight; push(); step(); draw(); }
 /** the ones saved by name, first in the list of programs, and a name for this one */
 const read = new Map();
 function yours(p, mine, close) {
+  if (!root.S88Hosts) return; // (a plug-in's page: its host keeps its presets)
   const H = root.S88Hosts, box = el(p, 'div', 'dl-yours full'), list = H.saved().filter(x => x.id === 'drone');
-  const show = () => { const have = list.filter(x => read.get(x.src)); if (!have.length) return; const g = L.group('Yours', L.picker('Yours', have.map(x => ({ id: x.name, name: x.name, paint: programArt('', read.get(x.src)) })), mine, n => { close(); put(D.state({ ...JSON.parse(JSON.stringify(read.get(have.find(x => x.name === n).src))), preset: 'own:' + n })); }, { cls: 'dl-progs' })); g.classList.add('full'); box.prepend(g); };
+  const show = () => { const have = list.filter(x => read.get(x.src)); if (!have.length) return; const g = L.group('Yours', L.picker('Yours', have.map(x => ({ id: x.name, name: x.name, paint: programArt('', read.get(x.src)) })), mine, n => { close(); deed('load', { value: n }); }, { cls: 'dl-progs' })); g.classList.add('full'); box.prepend(g); };
   const need = list.filter(x => !read.has(x.src)); if (need.length) Promise.all(need.map(x => H.read(x.src).then(d => read.set(x.src, d.data ? D.state(d.data.state) : null)))).then(() => { if (p.isConnected) show(); }); else show();
   const form = el(box, 'form', 'dl-save'), name = el(form, 'input', 'p-field'); name.setAttribute('aria-label', 'Name'); name.maxLength = 24; name.placeholder = 'NAME'; name.value = mine; name.dataset.key = 'save name'; const go = btn(form, 'p-btn', 'SAVE THIS SOUND'); go.type = 'submit';
-  form.onsubmit = e => { e.preventDefault(); const n = name.value.trim(); if (!n) { name.focus(); return; } const no = H.saveState(n, 'drone', { ...st(), preset: 'own:' + n }); lab.say = no || n + ' saved'; if (!no) { st().preset = 'own:' + n; push(); } close(); draw(); };
-  if (mine && list.some(x => x.name === mine)) btn(form, 'p-btn t-red', 'DELETE ' + mine, '', () => { lab.say = H.forget(mine) || mine + ' deleted'; close(); draw(); });
+  form.onsubmit = e => { e.preventDefault(); const n = name.value.trim(); if (!n) { name.focus(); return; } close(); lab.say = lab.hosted ? H.saveState(n, 'drone', { ...st(), preset: 'own:' + n }) || n + ' saved' : deed('save', { value: n }) ? n + ' saved' : 'It was not saved'; draw(); };
+  if (mine && list.some(x => x.name === mine)) btn(form, 'p-btn t-red', 'DELETE ' + mine, '', () => { close(); deed('forget', { value: mine }); lab.say = mine + ' deleted'; draw(); });
 }
 function program(parent) { // what it starts from: one button, and every kind with its picture under it
   const s = st(), mine = /^own:/.test(s.preset) ? s.preset.slice(4) : '', at = D.PRESETS.find(p => p.id === s.preset) || (mine && { id: '', name: mine, about: 'Saved by you' }) || { id: '', name: 'YOUR OWN', about: '' };
-  const b = btn(parent, 'dl-prog', null, 'Program: ' + at.name, () => pop(b, 'Program', 'dl-pop-prog', (p, close) => { yours(p, mine, close); for (const group of D.GROUPS) { const g = L.group(group, L.picker(group, D.PRESETS.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: programArt(x.id) })), s.preset, id => { close(); put(D.preset(id)); }, { cls: 'dl-progs' })); g.classList.add('full'); p.append(g); } }));
+  const b = btn(parent, 'dl-prog', null, 'Program: ' + at.name, () => pop(b, 'Program', 'dl-pop-prog', (p, close) => { yours(p, mine, close); for (const group of D.GROUPS) { const g = L.group(group, L.picker(group, D.PRESETS.filter(x => x.group === group).map(x => ({ id: x.id, name: x.name, tip: x.about, paint: programArt(x.id) })), s.preset, id => { close(); lab.line = ''; run('use', { value: id }); }, { cls: 'dl-progs' })); g.classList.add('full'); p.append(g); } }));
   b.dataset.key = 'program'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); if (at.id) small(b, programArt(at.id)); const w = el(b, 'span', 'dl-prog-w'); el(w, 'b', '', at.name + ' ▾'); el(w, 'span', '', at.about);
 }
 // ============================================================================ from one state to another
@@ -621,15 +558,15 @@ function program(parent) { // what it starts from: one button, and every kind wi
 const slowly = (id, lo, hi) => { const c = D.control(st(), id), at = v => lo + (hi - lo) * Math.pow(v / 100, 4), of = t => 100 * Math.pow(clamp((t - lo) / (hi - lo), 0, 1), 1 / 4), whole = t => (t < 10 ? Math.round(t * 10) / 10 : Math.round(t));
   return { name: id === 'weight' ? 'WEIGHT, how long any change takes' : 'TIME, how long a move takes', label: id === 'weight' ? 'WEIGHT' : 'TIME', lo: 0, hi: 100, step: 1, fine: 0.1, def: of(c.def), show: v => D.span(whole(at(v))), get: () => of(D.control(st(), id).get()), set: v => D.control(st(), id).set(whole(at(v))), read: D.reads.time(lo, hi, of) }; };
 function travel(parent) {
-  const s = st(), sec = section(parent, 'TRAVEL', 'dl-travel'), row = el(sec, 'div', 'dl-stops'), changed = () => { push(); draw(); };
+  const s = st(), sec = section(parent, 'TRAVEL', 'dl-travel'), row = el(sec, 'div', 'dl-stops');
   for (const k of D.STOPS) {
-    const stop_ = s.stops[k], b = el(row, 'div', 'dl-stop' + (stop_ ? '' : ' empty')), go = btn(b, 'dl-stop-go', null, stop_ ? 'Go to ' + k : k + ', empty', () => { if (D.go(st(), k, progress())) { changed(); if (!seen()) tell('It sets off when the drone plays.'); } });
+    const stop_ = s.stops[k], b = el(row, 'div', 'dl-stop' + (stop_ ? '' : ' empty')), go = btn(b, 'dl-stop-go', null, stop_ ? 'Go to ' + k : k + ', empty', () => { if (run('go', { value: k }) && !seen()) tell('It sets off when the drone plays.'); });
     go.dataset.key = 'go ' + k; go.disabled = !stop_; el(go, 'b', '', k); if (stop_) small(go, programArt('', stop_)); else el(go, 'span', 'dl-goes-t', 'EMPTY'); if (s.travel && s.travel.to === k) go.setAttribute('aria-current', 'true');
-    const keep_ = btn(b, 'p-btn', 'STORE', 'Store the sound as ' + k, () => { D.store(st(), k, progress()); changed(); }); keep_.dataset.key = 'store ' + k; keep_.title = 'Keeps the sound as it is now as ' + k;
+    const keep_ = btn(b, 'p-btn', 'STORE', 'Store the sound as ' + k, () => run('store', { value: k })); keep_.dataset.key = 'store ' + k; keep_.title = 'Keeps the sound as it is now as ' + k;
   }
   const way = el(sec, 'div', 'dl-way-on'); knob(way, 'travel.time', { control: slowly('travel.time', 1, D.LONGEST) }).removeAttribute('data-ctl');
   const mid = el(way, 'div', 'dl-road'), says = el(mid, 'span', 'dl-road-t'), bar = el(mid, 'div', 'dl-road-bar'), fill = el(bar, 'i'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'The move'); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
-  const keys = el(mid, 'div', 'dl-row'), held = btn(keys, 'p-btn', 'HOLD', 'Hold the move where it is', () => { const t = st().travel; if (!t) return; t.hold = t.hold ? 0 : 1; changed(); }), back = btn(keys, 'p-btn', 'GO BACK', 'Go back to where the move began', () => { if (D.back(st(), progress())) changed(); }), stay = btn(keys, 'p-btn', 'STAY HERE', 'End the move and keep the sound as it is now', () => { if (D.stay(st(), progress())) changed(); });
+  const keys = el(mid, 'div', 'dl-row'), held = btn(keys, 'p-btn', 'HOLD', 'Hold the move where it is', () => run('hold')), back = btn(keys, 'p-btn', 'GO BACK', 'Go back to where the move began', () => run('back')), stay = btn(keys, 'p-btn', 'STAY HERE', 'End the move and keep the sound as it is now', () => run('stay'));
   held.dataset.key = 'hold'; back.dataset.key = 'back'; stay.dataset.key = 'stay'; let shown = '';
   const paint = () => { const t = st().travel, x = progress(), there = t && x >= 1, left = t ? t.secs * (1 - x) : 0, name = t && t.to, text_ = !t ? 'Store two sounds, then tap one to go there.' : there ? (name ? 'At ' + name : 'Back where it began') : (t.hold ? 'Held on the way ' : 'On the way ') + (name ? 'to ' + name : 'back') + ', ' + D.span(Math.max(1, Math.round(left))) + ' left'; if (says.textContent !== text_) says.textContent = text_;
     fill.style.width = (t ? x * 100 : 0) + '%'; bar.setAttribute('aria-valuenow', Math.round(t ? x * 100 : 0)); const key = [!!t, there, t && t.hold, x > 0].join(); if (key === shown) return; shown = key; held.disabled = !t || there; held.textContent = t && t.hold ? 'GO ON' : 'HOLD'; held.classList.toggle('active', !!(t && t.hold)); back.disabled = !t || x <= 0; stay.disabled = !t; };
@@ -637,18 +574,18 @@ function travel(parent) {
 }
 /** the pulse: its clock, and each voice's pegs and damper. (The machine has the same on its wheels) */
 function pulses(parent) {
-  const s = st(), sec = section(parent, 'PULSE', 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), P = s.pulse, beats = { name: 'PULSE TEMPO', label: 'TEMPO', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => P.div, set: v => { P.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
-  knob(top, 'pulse.rate', P.div ? { control: beats } : {}); const time = btn(top, 'p-btn' + (P.div ? ' active' : ''), 'IN TIME', 'The pulse in time with the song', () => { P.div = P.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!P.div); time.dataset.key = 'pulse in time'; knob(top, 'pulse.swing'); knob(top, 'pulse.soft');
+  const s = st(), sec = section(parent, 'PULSE', 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), pulse = s.pulse, beats = { name: 'PULSE TEMPO', label: 'TEMPO', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => pulse.div, set: v => { pulse.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
+  knob(top, 'pulse.rate', pulse.div ? { control: beats } : {}); const time = btn(top, 'p-btn' + (pulse.div ? ' active' : ''), 'IN TIME', 'The pulse in time with the song', () => run('choose', { control: 'pulse.div', value: root.S88.LFO_DIVS[pulse.div ? 0 : 9] })); time.setAttribute('aria-pressed', !!pulse.div); time.dataset.key = 'pulse in time'; knob(top, 'pulse.swing'); knob(top, 'pulse.soft');
   s.voices.forEach((v, k) => { const row = el(sec, 'div', 'dl-pegs'), id = 'v' + (k + 1); row.style.setProperty('--dl', COLORS[k]); row.style.setProperty('--dl-ink', ON[k]); el(row, 'span', 'dl-num', k + 1); const holes = el(row, 'div', 'dl-holes'), list = []; holes.setAttribute('role', 'group'); holes.setAttribute('aria-label', 'Pegs of voice ' + (k + 1));
     const lay = () => { holes.replaceChildren(); list.length = 0; for (let i = 0; i < v.holes; ++i) { const b = btn(holes, 'dl-hole', null, 'Voice ' + (k + 1) + ', hole ' + (i + 1), () => { D.peg(v, i); push(); mark(); ks.querySelectorAll('[data-ctl]').forEach(x => x.sync && x.sync()); }); b.dataset.key = 'peg' + k + '.' + i; list.push(b); } mark(); }, mark = () => list.forEach((b, i) => { const on = v.shut > 0 && v.pegs[i] > 0; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
     const ks = el(row, 'div', 'dl-ks'); knob(ks, id + '.holes', { color: COLORS[k], done: lay }); knob(ks, id + '.shut', { color: COLORS[k], done: mark }); knob(ks, id + '.fall', { color: COLORS[k] }); lay();
     lab.paint.push(() => { const n = now(), at = n && v.shut > 0 ? Math.floor(n.tick) % v.holes : -1; list.forEach((b, i) => b.classList.toggle('at', i === at)); }); });
 }
 /** the page as a machine (ui/drone-machine.js, ui/drone-desk.js) */
-const VIEW = KEEP + '.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
+const VIEW = 's88.drone-lab.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
 function machine(wrap) {
   let on = null, key = '', at = 0; const shown = () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || key !== s.travel.n || t - at > 90) { on = D.here(s, x); key = s.travel.n; at = t; } return on; };
-  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, push, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
+  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, push, run, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
   lab.paint.push(() => paint(root.performance.now()));
 }
 function draw() {
@@ -666,7 +603,7 @@ function draw() {
   const secs = g => (g < 1 ? 'AT ONCE' : g < 90 ? Math.round(g) + ' s' : (g / 60).toFixed(1) + ' min'), glide = { name: 'GLIDE, how long the note takes to reach another', label: 'GLIDE', lo: 0, hi: 100, step: 1, def: 47, show: v => secs(240 * Math.pow(v / 100, 2.75)), get: () => 100 * Math.pow(s.glide / 240, 1 / 2.75), set: v => { s.glide = +(240 * Math.pow(v / 100, 2.75)).toFixed(1); }, read: D.reads.time(0, 240, t => 100 * Math.pow(t / 240, 1 / 2.75)) };
   if (!plain) { const ks = el(set, 'div', 'dl-ks dl-master'); const go = mod(ks, 'CHANGES'); knob(go, 'glide', { control: glide }).removeAttribute('data-ctl'); knob(go, 'weight', { control: slowly('weight', 0, D.HEAVIEST) }).removeAttribute('data-ctl');
   const d = mod(ks, 'DELAY'), beats = { name: 'DELAY TIME', label: 'TIME', lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => s.delay.div, set: v => { s.delay.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
-  knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => { s.delay.div = s.delay.div ? 0 : 9; push(); draw(); }); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
+  knob(d, 'delay.time', s.delay.div ? { control: beats } : {}); const time = btn(d, 'p-btn' + (s.delay.div ? ' active' : ''), 'IN TIME', 'The delay in time with the song', () => run('choose', { control: 'delay.div', value: root.S88.LFO_DIVS[s.delay.div ? 0 : 9] })); time.setAttribute('aria-pressed', !!s.delay.div); time.dataset.key = 'delay in time';
   for (const q of ['feedback', 'tone', 'mix']) knob(d, 'delay.' + q); const out = mod(ks, 'OUT'); for (const q of ['drive', 'space', 'level']) knob(out, q); }
   lab.pics = null; if (lab.view === 'machine' && root.S88DroneMachine) { machine(wrap); wrap.classList.add('is-machine'); } else {
   pictures(wrap); travel(wrap); lfos(wrap);
@@ -677,15 +614,17 @@ function draw() {
 }
 /** (host.hosted: it is a track's instrument, ui/host-window.js, and its state is the song's: { state(), changed(state), status() }) */
 function mount(container, host) {
-  const hosted = (host && host.hosted) || null; settle(); if (hosted && !lab.hosted) lab.own = lab.state; if (hosted) lab.state = D.state(hosted.state()); else if (lab.hosted) lab.state = lab.own; lab.hosted = hosted; deaf(); if (!hosted) text = text || JSON.stringify(st()); if (root.S88Doc) root.S88Doc.beside = hosted ? null : past;
-  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); container.addEventListener('pointerdown', () => { if (!lab.hosted && settling && !touched) settle(); touched = true; }, true); } draw(); root.S88Icons.ready();
+  if (lab.page) lab.page.stop(); deaf(); const hosted = lab.hosted = (host && host.hosted) || null, kept = !hosted || hosted.t != null; // (a plug-in's page has no song: it is given the state)
+  if (!kept) lab.state = D.state(hosted.state()); P.source = hosted ? st : null; P.other = () => lab.tap; P.changed = () => { if (P.say) { lab.say = P.say; P.say = ''; } head(); };
+  lab.page = Store.page('drone', { t: () => (kept && hosted ? hosted.t : null), own: () => (kept ? null : { state: st(), changed: hosted.changed }), moved: s => { lab.state = s; P.push(); draw(); } }); if (kept) lab.state = lab.page.now();
+  lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); } draw(); root.S88Icons.ready();
   const M = root.S88;
   if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
   if (!lab.raf) lab.raf = root.requestAnimationFrame(frame);
   if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
 }
-function unmount() { settle(); touched = false; if (root.S88Doc && root.S88Doc.beside === past) root.S88Doc.beside = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; if (lab.hosted) { lab.state = lab.own; lab.hosted = null; } }
-/** the song's state moved under the page (an undo) */
-function refresh() { if (!lab.hosted || !lab.box) return; const h = lab.hosted; lab.state = D.state(h.state()); lab.hosted = null; push(); lab.hosted = h; draw(); }
+function unmount() { if (lab.page) lab.page.stop(); lab.page = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); P.source = P.changed = P.other = null; root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; lab.hosted = null; }
+/** the state moved under a page that is given it (a plug-in's); one that is the song's hears of it by itself */
+function refresh() { const h = lab.hosted; if (!h || !lab.box || h.t != null) return; lab.state = D.state(h.state()); P.push(); draw(); }
 root.S88DroneLab = { mount, refresh, stop: unmount, runtime: lab };
 })(typeof window !== 'undefined' ? window : globalThis);
