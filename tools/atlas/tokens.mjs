@@ -30,7 +30,14 @@ const SPL_KW = new Set([
   'then', 'true', 'use', 'while', 'with', 'yield', 'do', 'done', 'fi', 'local', 'export',
 ]);
 
-const DECL_KW = new Set(['function', 'class', 'struct', 'enum', 'namespace', 'def', 'fn', 'interface', 'type']);
+const GO_KW = new Set([
+  'as', 'async', 'await', 'break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else', 'enum', 'extension',
+  'fallthrough', 'false', 'fn', 'for', 'fun', 'func', 'go', 'goto', 'guard', 'if', 'impl', 'import', 'in', 'interface', 'let',
+  'loop', 'map', 'match', 'mod', 'move', 'mut', 'nil', 'null', 'package', 'pub', 'range', 'ref', 'return', 'select', 'self',
+  'static', 'struct', 'switch', 'trait', 'true', 'type', 'unsafe', 'use', 'val', 'var', 'when', 'where', 'while',
+]);
+
+const DECL_KW = new Set(['function', 'class', 'struct', 'enum', 'namespace', 'def', 'fn', 'fun', 'func', 'interface', 'trait', 'type']);
 
 const isIdentStart = c => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
 const isIdent = c => isIdentStart(c) || (c >= 48 && c <= 57);
@@ -39,7 +46,8 @@ const isDigit = c => c >= 48 && c <= 57;
 function modeFor(ext) {
   switch (ext) {
     case 'js': case 'mjs': case 'cjs': case 'ts': case 'tsx': case 'jsx': return 'js';
-    case 'cpp': case 'cc': case 'cxx': case 'c': case 'h': case 'hpp': case 'mm': case 'inc': return 'cpp';
+    case 'cpp': case 'cc': case 'cxx': case 'c': case 'h': case 'hpp': case 'mm': case 'inc': case 'java': case 'cs': case 'proto': return 'cpp';
+    case 'go': case 'rs': case 'kt': case 'swift': return 'go';
     case 'spl': case 'py': case 'sh': case 'cmake': case 'yml': case 'yaml': return 'hash';
     case 'json': case 'webmanifest': return 'json';
     case 'css': return 'css';
@@ -69,7 +77,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
 
   // Track multi-line block comment state across lines prior to `start` so paginated reads stay accurate.
   let inBlock = false;
-  if (mode === 'js' || mode === 'cpp' || mode === 'css') {
+  if (mode === 'js' || mode === 'cpp' || mode === 'go' || mode === 'css') {
     for (let li = 0; li < start; ++li) {
       const s = lines[li];
       let i = 0;
@@ -83,7 +91,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
           const ch = s[i];
           if (ch === '/' && s[i + 1] === '/') break;
           if (ch === '/' && s[i + 1] === '*') { inBlock = true; i += 2; continue; }
-          if (ch === '"' || ch === "'" || (mode === 'js' && ch === '`')) {
+          if (ch === '"' || ch === "'" || ((mode === 'js' || mode === 'go') && ch === '`')) {
             const q = ch; ++i;
             while (i < s.length && s[i] !== q) { if (s[i] === '\\') ++i; ++i; }
           }
@@ -97,7 +105,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
     }
   }
 
-  const kwSet = mode === 'js' ? JS_KW : mode === 'cpp' ? CPP_KW : mode === 'hash' ? SPL_KW : null;
+  const kwSet = mode === 'js' ? JS_KW : mode === 'cpp' ? CPP_KW : mode === 'go' ? GO_KW : mode === 'hash' ? SPL_KW : null;
 
   for (let li = start; li < end; ++li) {
     const s = lines[li];
@@ -163,13 +171,13 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
       if (cc <= 32) { ++i; continue; }
 
       // Comments
-      if ((mode === 'js' || mode === 'cpp' || mode === 'css') && ch === '/' && s[i + 1] === '*') {
+      if ((mode === 'js' || mode === 'cpp' || mode === 'go' || mode === 'css') && ch === '/' && s[i + 1] === '*') {
         const close = s.indexOf('*/', i + 2);
         if (close < 0) { spans.push([li, i, n, COM]); inBlock = true; break; }
         spans.push([li, i, close + 2, COM]);
         i = close + 2; continue;
       }
-      if ((mode === 'js' || mode === 'cpp') && ch === '/' && s[i + 1] === '/') {
+      if ((mode === 'js' || mode === 'cpp' || mode === 'go') && ch === '/' && s[i + 1] === '/') {
         spans.push([li, i, n, COM]); break;
       }
       if (mode === 'hash' && ch === '#') {
@@ -185,7 +193,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
       }
 
       // Strings
-      if (ch === '"' || (ch === "'" && mode !== 'json') || (ch === '`' && mode === 'js')) {
+      if (ch === '"' || (ch === "'" && mode !== 'json') || (ch === '`' && (mode === 'js' || mode === 'go'))) {
         const q = ch; let j = i + 1;
         while (j < n && s[j] !== q) { if (s[j] === '\\') ++j; ++j; }
         const e = Math.min(n, j + 1);

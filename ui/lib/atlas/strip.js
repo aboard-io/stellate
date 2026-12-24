@@ -9,6 +9,20 @@
 const W = 132, H = 74, AT_ONCE = 4;
 const INKS = /** @type {Record<string, string>} */ ({ keyword: '#7b2cbf', string: '#0b6b3a', comment: '#8a8980', number: '#a33d00', name: '#1846c7' });
 
+/** Where a text begins to say something of its own. Every file of a large repository starts with the same licence, and a strip of those is a strip
+ * of one picture @param {string[]} lines */
+function afterLicence(lines) {
+  let i = 0;
+  while (i < lines.length && (!lines[i].trim() || /^\s*(#!|\/\/go:build|\/\/ \+build)/.test(lines[i]))) ++i;
+  const a = i, block = /^\s*(\/\*|<!--)/.test(lines[i] || ''), mark = /^\s*(\/\/|#|--|;)/.exec(lines[i] || '');
+  if (block) while (i < lines.length && !/\*\/|-->/.test(lines[i])) ++i;
+  else if (mark) while (i + 1 < lines.length && lines[i + 1].trimStart().startsWith(mark[1])) ++i;
+  else return 0;
+  if (!/copyright|licen[cs]e/i.test(lines.slice(a, i + 1).join(' '))) return 0;
+  for (++i; i < lines.length && !lines[i].trim();) ++i;
+  return i < lines.length ? i : 0;
+}
+
 /** The first lines of a text, as small as print seen from across a room
  * @param {HTMLCanvasElement} cv @param {Preview} p */
 function draw(cv, p) {
@@ -19,10 +33,10 @@ function draw(cv, p) {
   c.scale(k, k);
   c.fillStyle = '#fff';
   c.fillRect(0, 0, W, H);
-  const lines = (p.lines || []).slice(0, 80);
+  const lines = (p.lines || []).slice(0, 120), top = afterLicence(lines);
   let y = 9;
   lines.forEach((line, i) => {
-    if (y > H + 4) return;
+    if (i < top || y > H + 4) return;
     const head = /^#{1,6}\s/.test(line), size = head ? 6.5 : 4.4;
     c.font = `${head ? 700 : 400} ${size}px ${head ? '"Avenir Next", system-ui, sans-serif' : 'ui-monospace, Menlo, monospace'}`;
     const step = c.measureText('0').width, text = line.slice(0, 60).replace(/\t/g, '  ');
