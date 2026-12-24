@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: MIT
 // Classic scripts in the web view and the page. CommonJS in Node.
+// catalog.js lists the languages. Each language with words has a catalog-<code>.js beside it, loaded when it is chosen.
+// The page starts without any of them: a missing file or a broken message falls back to English, then to the message id.
 (function (root) {
 'use strict';
 const node = typeof module !== 'undefined' && module.exports;
-const { FluentBundle, FluentResource } = node ? require('./fluent.js') : root.FluentBundle;
-const languages = node ? require('./catalog.js') : root.S88Catalog;
+const { FluentBundle, FluentResource } = node ? require('./fluent.js') : root.FluentBundle || {};
+/** @type {Record<string, {name: string, dir: string, font: string, numerals: string, plurals: string[], words: boolean, files?: string[]}>} */
+const languages = (node ? require('./catalog.js') : root.S88Catalog)
+  || { en: { name: 'English', dir: 'ltr', font: 'system-ui, sans-serif', numerals: 'latn', plurals: ['one', 'other'], words: true } };
+/** The Fluent source of a language, once it is here. @param {string} code */
+const source = code => languages[code]?.files || root.S88Words?.[code];
+const here = /** @type {HTMLScriptElement|null} */ (root.document?.currentScript)?.src || '';
 const listeners = new Set();
 const bindings = new WeakMap();
 const live = new Set();
@@ -36,7 +43,7 @@ function table(make) {
 }
 
 const missing = new Map();
-const attributes = ['aria-label', 'title', 'placeholder'];
+const attributes = ['aria-label', 'aria-description', 'aria-valuetext', 'aria-roledescription', 'title', 'placeholder', 'alt'];
 const pseudo = ['en-XA', 'ar-XB'];
 const key = 's88.lang';
 
@@ -71,36 +78,83 @@ function stretch(text, rtl) {
   return rtl ? '\u202e' + long + '\u202c' : '［' + long + '］';
 }
 
-/** @param {string} code @param {boolean} [isolate] */
+/** Each language is parsed once, however many bundles read it.
+ * @type {Map<string, object[]>} */
+const parsed = new Map();
+/** @param {string} code */
+function resources(code) {
+  if (!parsed.has(code)) parsed.set(code, source(code).map(text => new FluentResource(text)));
+  return parsed.get(code);
+}
+const tag = code => code + '-u-nu-' + languages[code].numerals;
+/** The messages of a language, or null when they are not here.
+ * @param {string} code @param {boolean} [isolate] */
 function bundle(code, isolate = true) {
   const demo = pseudo.includes(code);
-  const b = new FluentBundle(demo ? 'en' : code, {
+  const words = demo ? 'en' : code;
+  if (!FluentBundle || !source(words)) return null;
+  const b = new FluentBundle(tag(words), {
     useIsolating: isolate,
     transform: demo ? text => stretch(text, code === 'ar-XB') : text => text
   });
-  for (const source of languages[demo ? 'en' : code].files) {
-    const errors = b.addResource(new FluentResource(source));
-    if (errors.length) throw errors[0];
+  for (const resource of resources(words)) {
+    // (a message said twice keeps its first words. The rest of the language still works)
+    for (const error of b.addResource(resource)) console.error('l10n ' + code + ': ' + error.message);
   }
   return b;
 }
+const loading = new Map();
+/** Fetch the words of a language. Without them the page stays in English.
+ * @param {string} code @returns {Promise<void>|null} null when there is nothing to wait for */
+function load(code) {
+  if (!languages[code]?.words || source(code)) return null;
+  if (!loading.has(code)) {
+    loading.set(code, new Promise(/** @param {(value?: undefined) => void} done */ done => {
+      const script = root.document.createElement('script');
+      script.src = new URL('catalog-' + code + '.js', here || root.document.baseURI).href;
+      script.onload = () => done();
+      script.onerror = () => {
+        console.error('l10n ' + code + ' did not load');
+        loading.delete(code);
+        script.remove();
+        done();
+      };
+      root.document.head.append(script);
+    }));
+  }
+  return loading.get(code);
+}
+
 // Plain English labels also appear in text exports. Isolate mixed scripts and every RTL fallback.
 const english = bundle('en', false);
 let isolatedEnglish;
 const rtlText = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 let current = 'en';
 let active = english;
-const meta = () => languages[current] || languages[current.slice(0, 2)];
+const meta = () => languages[current] || languages[current.slice(0, 2)] || languages.en;
 const locale = () => current + '-u-nu-' + meta().numerals;
+
+/** With no messages at all a button still says something: app-play is Play.
+ * @param {string} id */
+function spelled(id) {
+  const words = id.replace(/^[a-z0-9]+-/, '').replace(/-/g, ' ');
+  return words[0].toUpperCase() + words.slice(1);
+}
 
 /** @typedef {Record<string, string|number|Date>} Args */
 /** @param {string} id @param {Args} [args] @param {string} [attr] */
 function format(id, args, attr) {
+  if (!english) return spelled(id);
   const isolate = meta().dir === 'rtl' || (args && Object.values(args).some(v =>
     typeof v === 'string' && rtlText.test(v)));
   if (isolate && !isolatedEnglish) isolatedEnglish = bundle('en');
   const fallback = isolate ? isolatedEnglish : english;
   const primary = active === english ? fallback : active;
+  const miss = () => { // (counted, so what is not translated yet can be listed)
+    const k = current + '/' + id + (attr ? '.' + attr : '');
+    missing.set(k, (missing.get(k) || 0) + 1);
+  };
+  if (active === english && current !== 'en') miss();
   for (const b of primary === fallback ? [fallback] : [primary, fallback]) {
     const entry = b.getMessage(id);
     const pattern = attr ? entry?.attributes[attr] : entry?.value;
@@ -109,10 +163,7 @@ function format(id, args, attr) {
       const value = b.formatPattern(pattern, args, errors);
       if (!errors.length && value.trim()) return value;
     }
-    if (b === primary) {
-      const k = current + '/' + id + (attr ? '.' + attr : '');
-      missing.set(k, (missing.get(k) || 0) + 1);
-    }
+    if (b === primary && (current === 'en' || active !== english)) miss();
   }
   return id;
 }
@@ -126,10 +177,10 @@ function t(id, args) {
  * @param {Element} element @param {string} id @param {Args} [args] */
 function el(element, id, args) {
   return bind(element, item => {
-    const source = english.getMessage(id) || active.getMessage(id);
-    if (!source || source.value) item.textContent = t(id, args);
+    const entry = english?.getMessage(id) || active?.getMessage(id);
+    if (!entry || entry.value) item.textContent = t(id, args);
     for (const attr of attributes) {
-      if (source?.attributes[attr]) item.setAttribute(attr, format(id, args, attr));
+      if (entry?.attributes[attr]) item.setAttribute(attr, format(id, args, attr));
     }
   });
 }
@@ -149,14 +200,22 @@ function refresh() {
   for (const fn of listeners) fn(current);
 }
 
-/** @param {string} code @param {boolean} [save] */
+let ready = Promise.resolve();
+/** The direction, digits and font change at once. The words follow when their file is here.
+ * @param {string} code @param {boolean} [save] */
 function setLang(code, save = true) {
   current = pseudo.includes(code) ? code : choose([code]);
-  active = current === 'en' ? english : bundle(current);
+  const use = () => {
+    active = current === 'en' ? english : bundle(current) || english;
+    refresh();
+  };
+  const chosen = current;
+  const wait = load(chosen);
+  use();
+  ready = wait ? wait.then(() => { if (current === chosen) use(); }) : Promise.resolve();
   if (save && !pseudo.includes(current)) {
     try { root.localStorage?.setItem(key, current); } catch { /* private web view */ }
   }
-  refresh();
   return current;
 }
 
@@ -164,6 +223,8 @@ const api = {
   t, el, table, languages, missing, choose, setLang, refresh, stretch,
   lang: () => current,
   dir: () => meta().dir,
+  /** resolves when the words of the chosen language are here, or could not come */
+  ready: () => ready,
   /** @param {(code: string) => void} fn */
   onChange(fn) {
     listeners.add(fn);
@@ -176,7 +237,9 @@ const api = {
   /** @param {string[]} values @param {Intl.ListFormatOptions} [options] */
   list: (values, options) => new Intl.ListFormat(locale(), options).format(values),
   /** @param {number} n @param {string} unit @param {Intl.NumberFormatOptions} [options] */
-  unit: (n, unit, options) => api.number(n, { style: 'unit', unit, ...options })
+  unit: (n, unit, options) => api.number(n, { style: 'unit', unit, ...options }),
+  /** @param {number} n Hundredths: 50 is written 50%. @param {Intl.NumberFormatOptions} [options] */
+  percent: (n, options) => api.number(n / 100, { style: 'percent', ...options })
 };
 setLang(initial(), false);
 root.S88L10n = api;

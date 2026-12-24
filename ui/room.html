@@ -64,6 +64,7 @@
   setLanguage();
   addEventListener('pagehide', up.S88L10n.onChange(setLanguage), { once: true });
   up.S88L10n.el(document.querySelector('.wait'), 'room-opening');
+  up.S88L10n.el(document.querySelector('title'), 'app-title');
   for (const k of Object.getOwnPropertyNames(up)) if (/^(S88|__JUCE__)/.test(k) && !(k in window) && !/^S88(Surface|Finder|Daw|Kit|Icons|Plain|Controls|StudioLabs|SysModules|Shelf|GenrePicks)/.test(k)) window[k] = up[k];
   // (what a room hangs on the page's own objects is taken off again when it closes: the page has its handlers back, and the room is let go)
   const mine = v => v instanceof Object, seen = new Map(), look = (o, deep) => { if (!o || typeof o !== 'object' && typeof o !== 'function' || seen.has(o) || o === up || o.nodeType) return; const ks = Object.getOwnPropertyNames(o); if (ks.length > 800) return; const was = new Map(); seen.set(o, was);

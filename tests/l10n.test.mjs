@@ -16,20 +16,22 @@ for (const [code, meta] of Object.entries(L.languages)) {
   assert.deepEqual(meta.plurals.slice().sort(), new Intl.PluralRules(code).resolvedOptions()
     .pluralCategories.sort());
   assert.equal(meta.dir, ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr');
-  assert.equal(meta.files.length, code === 'en' ? 7 : 0);
+  assert.equal(meta.words, code === 'en');
+  assert.equal(meta.files?.length, code === 'en' ? 7 : undefined);
 }
 const read = path => fs.readFileSync(new URL('../ui/' + path, import.meta.url), 'utf8');
-const scripts = ['lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/index.js', 'music-labels.js'];
+const scripts = ['lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js', 'music-labels.js'];
 for (const page of ['index.html', 'daw.html']) {
   const html = read(page);
   let pos = -1;
   for (const file of scripts) {
-    assert.ok(html.indexOf(file) > pos, file);
-    pos = html.indexOf(file);
+    const name = "'" + file.split('/').pop() + "'";
+    assert.ok(html.indexOf(name) > pos, file);
+    pos = html.indexOf(name);
   }
 }
 
-function view(setting) {
+function view(setting, without = []) {
   const html = {};
   const storage = {
     getItem: k => k === 's88.lang' ? setting : null,
@@ -37,9 +39,9 @@ function view(setting) {
   };
   const context = vm.createContext({
     document: { documentElement: html }, localStorage: storage, URLSearchParams,
-    navigator: { languages: ['de', 'zh-CN', 'hi'] }, __JUCE__: {}
+    navigator: { languages: ['de', 'zh-CN', 'hi'] }, __JUCE__: {}, console: { error() {} }
   });
-  for (const file of scripts) vm.runInContext(read(file), context, { filename: file });
+  for (const file of scripts) if (!without.some(name => file.endsWith('/' + name))) vm.runInContext(read(file), context, { filename: file });
   return { html, storage, api: context.S88L10n, labels: context.S88MusicLabels };
 }
 assert.equal(view('bad').html.lang, 'zh-Hans');
@@ -90,6 +92,7 @@ assert.equal(api.t('voice-open-face', { kind: 'rack' }), 'Open the rack');
 assert.equal(api.t('voice-open-face', { kind: 'unknown' }), 'Open the studio');
 api.setLang('ar');
 assert.equal(api.number(12), '١٢');
+assert.equal(api.percent(50), new Intl.NumberFormat('ar-u-nu-arab', { style: 'percent' }).format(0.5));
 assert.equal(api.unit(5, 'second'), new Intl.NumberFormat('ar-u-nu-arab', {
   style: 'unit', unit: 'second'
 }).format(5));
@@ -115,13 +118,26 @@ assert.deepEqual([...L.missing], []);
 
 // A partial locale can supply the value while missing an individual attribute.
 const partial = view('en').api;
-partial.languages.es.files.push('app-fit-button = Test\n    .title = Test tooltip');
+partial.languages.es.files = ['app-fit-button = Test\n    .title = Test tooltip', 'app-fit-button = Said twice\napp-play = {'];
 partial.setLang('es');
 const fallback = partial.el(element(), 'app-fit-button');
 assert.equal(fallback.textContent, 'Test');
 assert.equal(fallback.title, 'Test tooltip');
 assert.equal(fallback['aria-label'], 'Fit view');
 assert.equal(partial.missing.get('es/app-fit-button.aria-label'), 1);
+
+// The page starts when a file of words is missing.
+for (const lost of ['fluent.js', 'catalog.js', 'catalog-en.js']) {
+  const { api: bare, labels: names } = view('ar', [lost]);
+  assert.equal(bare.t('app-play'), 'Play', lost);
+  assert.equal(bare.el(element(), 'app-play').textContent, 'Play');
+  assert.equal(names.noteName(60), 'C4');
+}
+// Numbers in a message use the digits of the language.
+const digits = view('en').api;
+digits.languages.ar.files = ['app-fit-button = { NUMBER($n) }'];
+digits.setLang('ar');
+assert.match(digits.t('app-fit-button', { n: 12 }), /١٢/);
 
 const sample = scan('demo.js', `
   h('button', {class: 'pl-b', title: 'Help', 'data-k': 'mute'}, 'Mute');
