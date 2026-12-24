@@ -24,11 +24,10 @@
     "eq": "`true` sets only the EQ of each track from what it plays, and leaves the levels and the inserts.",
     "inserts": "`false` leaves the inserts as they are. Without it, SMART MIX may choose them."
    },
-   "notes": "A window shows what changed. `mix.smartUndo` puts the old mix back, and `mix.smartClose` keeps the new one.",
+   "notes": "`mix.smartUndo` puts the old mix back.",
    "example": "mix.smart",
    "see": [
     "mix.smartUndo",
-    "mix.smartClose",
     "mix.ab",
     "mixing"
    ]
@@ -38,17 +37,7 @@
    "needs": "the window that `mix.smart` opens",
    "example": "mix.smart\nmix.smartUndo",
    "see": [
-    "mix.smart",
-    "mix.smartClose"
-   ]
-  },
-  "mix.smartClose": {
-   "about": "Closes the window that `mix.smart` opens, and keeps the new mix.",
-   "needs": "the window that `mix.smart` opens",
-   "example": "mix.smart\nmix.smartClose",
-   "see": [
-    "mix.smart",
-    "mix.smartUndo"
+    "mix.smart"
    ]
   },
   "mix.ab": {

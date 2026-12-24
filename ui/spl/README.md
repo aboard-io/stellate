@@ -18,7 +18,7 @@ For the files themselves:
 | Page | What it is for |
 | --- | --- |
 | [Adding a file](CONTRIBUTING.md) | Where files go, the lines at the top, the checks, translation |
-| [Studios](studios/README.md), [faces](faces/README.md), [tutorials](../tutorials/README.md) | The files that have a layout of their own |
+| [Studios](studios/README.md), [tutorials](../tutorials/README.md) | The files that have a layout of their own |
 
 To run a script from the command line:
 

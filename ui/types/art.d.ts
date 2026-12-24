@@ -1,29 +1,15 @@
-// CLIP ART DISK 1 and PHOTO DISK 1 (docs/STELLATE88.md 43.37): ui/os/app/art.js (the disks, their commands),
+// PHOTO DISK 1 (docs/STELLATE88.md 43.37): ui/os/app/art.js (the disk, its commands),
 // beside ui/types/app-a.d.ts's VidApi.
 
-/** an icon of the clip art disk: w x h indexes of PAINT's palette, 0 the key */
-interface ArtIcon { id: string; name: string; cat: string; w: number; h: number; px: Uint8Array }
 /** a photo of the photo disk (ui/photos/index.json): its picture ui/photos/<file>, its card */
 interface ArtPhoto { id: string; name: string; cat: string; file: string; title?: string; author?: string; year?: string | number; licence?: string; page?: string; url?: string; note?: string }
 /** a picture read: 320 x 200 indexes and the picture's palette (12-bit colours) */
 interface ArtPicture { px: Uint8Array; pal: number[] }
 /** window.S88App.art */
 interface ArtApi {
-  KINDS: string[]; SIZES: number[];
-  /** what LIBRARY shows: 0 films, 1 clip art, 2 photos */
+  KINDS: string[];
+  /** what LIBRARY shows: 0 films, 1 photos */
   kind(): number;
-  setIcons(v: unknown): void;
-  icons(): ArtIcon[];
-  iconsReady(): Promise<void>;
-  iconCats(): string[];
-  artCat(): number;
-  inCat(cat: number): { q: ArtIcon; k: number }[];
-  icon(): ArtIcon | null;
-  /** the size picked: 1, 2 or 4 times as drawn */
-  size(): number;
-  scaled(q: ArtIcon, k: number): { w: number; h: number; px: Uint8Array };
-  iconClip(q: ArtIcon, k: number): VidClip;
-  brushOf(q: ArtIcon, k: number, pal: number[] | null): RasterBrush;
   setPhotos(list: ArtPhoto[] | null): void;
   photos(): ArtPhoto[];
   photosReady(): Promise<void>;

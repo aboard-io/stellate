@@ -1,6 +1,6 @@
 {
  "about": "A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.",
- "intro": "Most commands here act on the pattern shown now: the current pattern of the selected track. Use `track.select` first, and `pattern.launch` to choose another pattern of that track.\n\nTracks, patterns, sections, steps and notes are counted from 0. A step is a sixteenth note while the track's division is 1/16, and a bar of 4/4 then has 16 steps. A note is a map. `s` is its first step, `l` its length in steps and `v` its velocity. `n` is its key, where 60 is middle C. On a drum track `n` is the pad, 0 to 7. [Notes and the note editor](../notes.md) lists every field.\n\nThe commands that start with `roll` and `notes.view` change what the note editor shows. They do not change the song. The commands that start with `step` need a track in MONO. The commands that start with `phrase` need a melodic track, and they count bars from 1.",
+ "intro": "Most commands here act on the pattern shown now: the current pattern of the selected track. Use `track.select` first, and `pattern.launch` to choose another pattern of that track.\n\nTracks, patterns, sections, steps and notes are counted from 0. A step is a sixteenth note while the track's division is 1/16, and a bar of 4/4 then has 16 steps. A note is a map. `s` is its first step, `l` its length in steps and `v` its velocity. `n` is its key, where 60 is middle C. On a drum track `n` is the pad, 0 to 7. [Notes and the note editor](../notes.md) lists every field.\n\nThe commands that start with `roll` change what the note editor shows. They do not change the song. The commands that start with `step` need a track in MONO. The commands that start with `phrase` need a melodic track, and they count bars from 1.",
  "guide": [
   "notes",
   "rhythm",
@@ -201,21 +201,6 @@
    "see": [
     "phrase.move",
     "note.edit"
-   ]
-  },
-  "notes.view": {
-   "about": "Chooses how the note editor shows a melodic pattern.",
-   "args": {
-    "v": "0 is the piano roll, 1 is one column for each step with its note, slide and accent, and 2 is a staff."
-   },
-   "ranges": {
-    "v": "0 to 2"
-   },
-   "errors": "`THE STEPS VIEW IS FOR MONO TRACKS` when `v` is 1 on another kind of track. `DRUM TRACKS USE THE DRUM GRID` on a drum track",
-   "example": "track.select t=1\nnotes.view v=1",
-   "see": [
-    "roll.fold",
-    "roll.zoom"
    ]
   },
   "pattern.clear": {
@@ -470,7 +455,6 @@
    "example": "roll.draw",
    "see": [
     "roll.select",
-    "roll.sub",
     "roll.chord"
    ]
   },
@@ -484,17 +468,6 @@
    },
    "example": "track.select t=2\nroll.fold value=1",
    "see": [
-    "roll.zoom",
-    "notes.view"
-   ]
-  },
-  "roll.scrollx": {
-   "about": "Scrolls the note editor along the pattern.",
-   "args": {
-    "by": "The number of steps. A negative number scrolls towards the start. The view stops at either end."
-   },
-   "example": "roll.zoom axis=\"x\" to=60\nroll.scrollx by=4\nroll.zoom axis=\"x\" to=0\n# The steps are as wide as fits again.",
-   "see": [
     "roll.zoom"
    ]
   },
@@ -504,14 +477,6 @@
    "see": [
     "roll.draw",
     "sel.all"
-   ]
-  },
-  "roll.sub": {
-   "about": "Selects the SUB tool of the note editor. A drag then makes a SUB, a part of the pattern with versions that take turns.",
-   "example": "roll.sub",
-   "see": [
-    "roll.draw",
-    "sub.add"
    ]
   },
   "roll.zoom": {
@@ -529,7 +494,6 @@
    "errors": "`roll.zoom REFUSED` at the largest or the smallest size",
    "example": "roll.zoom axis=\"x\" d=1\nroll.zoom axis=\"both\" to=0\n# Steps and rows are as large as fits again.",
    "see": [
-    "roll.scrollx",
     "roll.fold"
    ]
   },

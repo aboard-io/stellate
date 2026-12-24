@@ -25,12 +25,10 @@ const envPath = (c, a) => a.where === 'menv' ? A.soundPath(c).concat('menv') : a
 const envOf = (c, a) => { if (a.where !== 'menv' && a.where !== 'morph' && a.where !== 'op') return undefined; try { return /** @type {Env | undefined} */ (O.get(c.s, envPath(c, a))); } catch (e) { return undefined; } };
 /** its points, or none @param {Env | undefined} e @returns {number[][]} */
 const ptsOf = e => (e && Array.isArray(e.pts) ? e.pts : []);
-A.msegPts = ptsOf;
 /** @param {CommandCtx} c @param {CommandArgs} a */
 const isMseg = (c, a) => ptsOf(envOf(c, a)).length > 0;
 /** the point picked on an envelope (the last when it has fewer) @param {CommandArgs} a @param {number} n */
 const pickOf = (a, n) => Math.max(0, Math.min(n - 1, picked[keyOf(a)] | 0));
-A.msegPick = (/** @type {CommandArgs} */ a, /** @type {number} */ n) => pickOf(a, n);
 /** @param {CommandCtx} c @param {() => number} r */
 const genEnv = (c, r) => { const w = r(); return { where: w < 0.3 ? 'menv' : 'op', k: rnd(r, 4) }; };
 /** @param {CommandCtx} c @param {CommandArgs} a @param {(e: Env) => Partial<Env>} fn the fields changed */
@@ -84,7 +82,6 @@ C.defs('global', [
     on: (c, a) => { const e = /** @type {any} */ (envOf(c, a) || {}); return e[key] != null && e[key] >= 0 && e[key] === pickOf(a, ptsOf(envOf(c, a)).length); },
     tip, gen: genEnv,
     run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)), i = pickOf(a, ptsOf(e).length); return editEnv(c, a, () => ({ [key]: e[key] === i ? -1 : i })); } }))),
-  { id: 'menu.mseg', screen: 'It opens a list on the page', args: { open: 'fn?' }, label: 'EDIT THE MSEG', short: 'EDIT', noIcon: 'its label', tip: 'Add or remove a point, the sustain, the loop, invert', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'env.loop', args: { where: 'str', k: 'int' }, label: 'LOOP', short: 'LOOP', noIcon: 'a choice', when: (c, a) => where3(a) && isMseg(c, a),
     tip: 'Repeat from START to END, go back and forth, or hold at the last point',
     value: { path: (c, a) => envPath(c, a).concat('loop'), show: v => Math.max(0, A.MSEG_LOOPS.indexOf(v || 'NONE')), unshow: i => A.MSEG_LOOPS[i] || 'NONE', choices: () => A.MSEG_LOOPS },
@@ -117,7 +114,6 @@ const PL = /** @type {Record<string, [string, number, number, number, number, st
   el: ['HEIGHT', -90, 90, 0, 1, 'Above or below: 90 overhead'],
   dist: ['DISTANCE', 0.5, 50, 2, 0.1, 'How far away, in metres: quieter and duller further off'],
 });
-A.PLACE_FIELDS = PL;
 const prepPlace = (/** @type {CommandCtx} */ c) => c.tr.place ? [] : [O.set(['tracks', c.t, 'place'], {})];
 C.defs('global', [
   { id: 'place.render', args: {}, label: 'PLACE', short: 'PLACE', noIcon: 'a choice', requires: ['track'],

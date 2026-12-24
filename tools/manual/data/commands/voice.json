@@ -1,6 +1,6 @@
 {
  "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
- "intro": "The commands act on one VOICE operator of the selected sound. It is the one that `voice.wide` opened, or the selected operator, or else the first VOICE operator. `op.kind` makes one.\n\nThe commands that start with `voice.own` change the voice itself: the length of its throat, its range, its character. The first change copies the values of the voice type into the sound. `voice.type` puts the values of a type back, and `voice.keep` saves yours.\n\nThe words come from the notes: see [Words commands](cmd-words.md).",
+ "intro": "The commands act on one VOICE operator of the selected sound. It is the selected operator, or else the first VOICE operator. `op.kind` makes one.\n\nThe commands that start with `voice.own` change the voice itself: the length of its throat, its range, its character. The first change copies the values of the voice type into the sound. `voice.type` puts the values of a type back, and `voice.keep` saves yours.\n\nThe words come from the notes: see [Words commands](cmd-words.md).",
  "guide": [
   "voices",
   "play-dead-air",
@@ -1097,28 +1097,6 @@
     "preset.load",
     "voice.type",
     "sound.keep"
-   ]
-  },
-  "voice.values": {
-   "about": "Shows the voice's own values on the page, or the settings of the singer.",
-   "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.values",
-   "see": [
-    "voice.show"
-   ]
-  },
-  "voice.show": {
-   "about": "Chooses the picture beside the voice's settings.",
-   "args": {
-    "v": "0 the vowel square, 1 the throat, 2 the cube."
-   },
-   "ranges": {
-    "v": "0 to 2"
-   },
-   "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.show v=1",
-   "see": [
-    "voice.square"
    ]
   },
   "voice.say": {

@@ -579,96 +579,6 @@ function parseCourseSpl(id, text) {
 }
 
 // ============================================================================
-// MANUAL PARSER (real schema: title, lead, about[], areas[])
-// ============================================================================
-function parseManualJson(data) {
-  const blocks = [];
-  if (Array.isArray(data)) {
-    blocks.push({ kind: 'title', txt: 'ICONS' });
-    blocks.push({ kind: 'lead', txt: 'Every icon in the machine, by where it is used, and what it is a picture of.' });
-    for (const fam of data) {
-      if (!fam || typeof fam !== 'object') continue;
-      blocks.push({ kind: 'section', txt: String(fam.title || fam.family || 'ICONS').toUpperCase() });
-      if (Array.isArray(fam.icons) && fam.icons.length) {
-        blocks.push({
-          kind: 'icon_list',
-          items: fam.icons.filter(Boolean).map(ic => ({
-            name: String(ic.name || ''),
-            desc: String(ic.is || ic.desc || ic.about || ''),
-          })),
-        });
-      }
-    }
-    return blocks;
-  }
-  const d = data && typeof data === 'object' ? data : {};
-  if (d.title || d.key) blocks.push({ kind: 'title', txt: String(d.title || d.key).toUpperCase() });
-  if (d.lead) blocks.push({ kind: 'lead', txt: String(d.lead) });
-  if (typeof d.parts === 'string' && d.parts) blocks.push({ kind: 'note', txt: d.parts });
-  if (Array.isArray(d.about)) {
-    for (const p of d.about) if (p) blocks.push({ kind: 'p', txt: String(p) });
-  } else if (typeof d.about === 'string' && d.about) {
-    blocks.push({ kind: 'p', txt: d.about });
-  }
-  if (Array.isArray(d.areas) && d.areas.length) {
-    blocks.push({ kind: 'section', txt: 'CONTROLS & AREAS' });
-    for (const a of d.areas) {
-      if (!a || typeof a !== 'object') continue;
-      blocks.push({
-        kind: 'area',
-        name: String(a.name || a.title || ''),
-        where: String(a.where || ''),
-        txt: String(a.text || a.body || a.about || ''),
-      });
-    }
-  }
-  if (Array.isArray(d.howto) && d.howto.length) {
-    blocks.push({ kind: 'section', txt: 'HOW TO' });
-    for (const h of d.howto) {
-      if (!h || typeof h !== 'object') continue;
-      blocks.push({
-        kind: 'howto',
-        title: String(h.title || ''),
-        steps: Array.isArray(h.steps) ? h.steps.map(String) : [],
-      });
-    }
-  }
-  const fallback = d.sections || d.pages || d.topics || d.entries || [];
-  if (!blocks.length && Array.isArray(fallback)) {
-    for (const it of fallback) {
-      if (it.title || it.head || it.name) blocks.push({ kind: 'section', txt: String(it.title || it.head || it.name).toUpperCase() });
-      if (it.text || it.body || it.say || it.about) blocks.push({ kind: 'p', txt: String(it.text || it.body || it.say || it.about) });
-    }
-  }
-  return blocks;
-}
-
-function formatManualPlainText(data) {
-  const blocks = parseManualJson(data);
-  const lines = [];
-  for (const bl of blocks) {
-    if (bl.kind === 'title') { lines.push(bl.txt); lines.push('='.repeat(Math.min(48, Math.max(8, bl.txt.length)))); lines.push(''); }
-    else if (bl.kind === 'lead') { lines.push(bl.txt); lines.push(''); }
-    else if (bl.kind === 'note') { lines.push(bl.txt); lines.push(''); }
-    else if (bl.kind === 'p') { lines.push(bl.txt); lines.push(''); }
-    else if (bl.kind === 'section') { lines.push(''); lines.push(bl.txt); lines.push('-'.repeat(Math.min(40, Math.max(6, bl.txt.length)))); }
-    else if (bl.kind === 'area') {
-      lines.push(bl.name + (bl.where ? ' (' + bl.where + ')' : ''));
-      if (bl.txt) lines.push(bl.txt);
-      lines.push('');
-    } else if (bl.kind === 'howto') {
-      lines.push(bl.title);
-      (bl.steps || []).forEach((st, i) => lines.push('  ' + (i + 1) + '. ' + st));
-      lines.push('');
-    } else if (bl.kind === 'icon_list') {
-      (bl.items || []).forEach(it => lines.push('  ' + it.name + ' — ' + it.desc));
-      lines.push('');
-    }
-  }
-  return lines.join('\n').trim();
-}
-
-// ============================================================================
 // FUX COUNTERPOINT ENGINE (ported from ui/os/app/course.js)
 // ============================================================================
 function speciesOf(c) {
@@ -1026,8 +936,6 @@ root.S88Learn = {
   parseChanges,
   parseDrumGrid,
   parseCourseSpl,
-  parseManualJson,
-  formatManualPlainText,
   DRUM_PAD_NAMES,
   ROMAN_NUMS,
   diatonicChordMidis,

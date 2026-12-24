@@ -7,7 +7,7 @@
 #   ninja -C build-fuzz && ctest --test-dir build-fuzz       (a smoke run of each fuzzer from its corpus, the tests)
 #   build-fuzz/fuzz_song build-fuzz/corpus/song -dict=build-fuzz/corpus/song.dict -max_total_time=600   (a real run)
 #
-# No JUCE, no plugin, no C64 here: only the engine.
+# No JUCE and no plugin here: only the engine.
 set(SAN -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g -O1)
 add_library(s88_engine_san STATIC ${S88_ENGINE_SOURCES} ${S88_DSP_CORE_SOURCES} ${S88_MICRO_SOURCES})
 target_link_libraries(s88_engine_san PUBLIC s88_musl_math s88_pocketfft s88_yyjson)

@@ -4,7 +4,6 @@
 .rk-keys > button, .rk-mod button { font: inherit; }
 .rk-keys > button { min-width: 30px; min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; background: #1b1d22; color: #f4f1ea; cursor: pointer; }
 .rk-keys > button[aria-pressed="true"] { background: #f4f1ea; color: #111111; }
-.rk-euro { flex: 1 1 auto; min-height: 0; display: flex; }
 .rk-note .is-bad { color: var(--red-text, #B01512); font-weight: 700; }
 .rk-empty { padding: 30px 14px; }
 .rk-view { flex: 1 1 auto; min-height: 0; overflow: auto; touch-action: pan-x pan-y; }

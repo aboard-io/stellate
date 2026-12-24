@@ -12,7 +12,6 @@
 .tm-marks > div { position: absolute; left: 0; top: 0; width: 0; height: 0; --c: #cfc3b0; } .tm-marks i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #2a1f1a; }
 .tm-marks .post i { left: -3px; top: -3px; width: 6px; height: 6px; background: #8d95a5; box-shadow: 0 0 0 1px #2a1f1a; } .tm-marks .on i { left: -8px; top: -8px; width: 16px; height: 16px; background: #fff; box-shadow: 0 0 0 3px #2a1f1a, 0 0 0 5px #c4452f; }
 .tm-marks span { position: absolute; left: 12px; top: -10px; line-height: 20px; white-space: nowrap; text-shadow: 0 0 3px #f8f1e0, 0 0 3px #f8f1e0, 0 0 5px #f8f1e0; } .tm-marks .left span { left: auto; right: 12px; }
-.tm-marks .kPLAY { --c: #ffa94a; } .tm-marks .kRECORD { --c: #ff4a30; } .tm-marks .kERASE { --c: #8fd0ff; } .tm-marks .kLOSS { --c: #b97dff; } .tm-marks .kOFF { --c: #77726a; } .tm-marks .kPINE, .tm-marks .kBIRCH, .tm-marks .kOAK { --c: #d9a066; } .tm-marks .kPINE i, .tm-marks .kBIRCH i, .tm-marks .kOAK i { border-radius: 3px; } .tm-marks .kSPEAKER { --c: #c4452f; } .tm-marks .kSPEAKER i { border-radius: 3px; } .tm-marks .kMIC { --c: #f8f1e0; } .tm-marks .kMAGNET { --c: #ff5a4d; }
 .tm-long { position: absolute; left: 0; top: 0; padding: 6px 12px; border-radius: 9px; background: #2a1f1a; color: #f8f1e0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; } .tm-long[hidden] { display: none; }
 .tm-view { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; } .tm-view[hidden] { display: none; } .tm .tm-view button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: rgba(248, 241, 224, .94); color: #2a1f1a; box-shadow: 0 0 0 1.5px #2a1f1a; cursor: pointer; }
 .tm .tm-view button:hover { background: #fff; } .tm .tm-view button:focus-visible { outline: 2px solid #c4452f; outline-offset: 2px; }
@@ -26,7 +25,6 @@
 .tm-picks { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .tm.bare .tm-picks, .tm.bare .tm-panel { display: none; }
 .tm .tm-pick { min-height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 600; background: rgba(255,255,255,.5); }
 .tm .tm-pick:hover { background: #fff; } .tm .tm-pick[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
-.tm .tm-pick.kPLAY, .tm .tm-pick.kRECORD, .tm .tm-pick.kERASE, .tm .tm-pick.kLOSS { box-shadow: 0 -3px 0 var(--c) inset; } .tm-pick.kPLAY { --c: #e08a2c; } .tm-pick.kRECORD { --c: #d11f12; } .tm-pick.kERASE { --c: #5fa4e0; } .tm-pick.kLOSS { --c: #9a5be0; } .tm .tm-pick.kOFF { opacity: .62; }
 .tm .tm-add { min-height: 34px; }
 .tm-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; min-height: 176px; }
 .tm-set { background: #f0f2f2; border-radius: 13px; padding: 9px 12px 11px; max-width: 100%; } .tm-set h4 { margin: 0 0 7px; font-size: 14px; font-weight: 700; color: var(--pl-soft); }

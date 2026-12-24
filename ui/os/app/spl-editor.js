@@ -447,40 +447,6 @@ function studioArgument(before) {
   return null;
 }
 
-// Close the unfinished control for the parser. An unrelated map, a comment
-// or a string containing "icon:" must never offer a studio drawing.
-A.splIconHint=(src,caret)=>{
-  if (src[caret] && !/["\n]/.test(src[caret])) return null;
-  const line=src.lastIndexOf('\n',caret-1)+1, text=src.slice(line,caret);
-  const header=/^\s*#\s*@icon[ \t]+(.*)$/.exec(text);
-  let word;
-  if (header) {
-    if (src.slice(0,line).split('\n').some(s=>!/^\s*(#|$)/.test(s))) return null;
-    word=header[1];
-  } else {
-    const value=/\bicon\s*:\s*"([^"\\]*)$/.exec(text);
-    if (!value) return null;
-    word=value[1];
-    const marker='__studioIcon'+caret;
-    const parsed=P.parse(src.slice(0,caret-word.length)+marker+'"}]}');
-    if (!parsed.ok || !parsed.uses?.includes('studio')) return null;
-    const root=parsed.prog?.find(s=>s.k==='let' && s.n==='studio')?.e;
-    if (root?.k!=='map' || !root.kv.some((/** @type {any[]} */ [key,list])=>{
-      if (!['pads','tools','switches'].includes(key)||list.k!=='list') return false;
-      const row=list.items.at(-1);
-      return row?.k==='map' && row.kv.some((/** @type {any[]} */ pair)=>pair[0]==='icon' && pair[1].v===marker);
-    })) return null;
-  }
-  const names=A.iconEditor.names, lower=word.toLowerCase();
-  const hits=names.filter(n=>n.toLowerCase().startsWith(lower));
-  const exact=hits.find(n=>n.toLowerCase()===lower);
-  const match=exact || (hits.length?A.splCommonPrefix(hits):P.nearby(word,names));
-  const icon=exact || (hits.length<=1?match:'');
-  const hint=exact===word?word+'   12 + 24 px':icon?'Tab for '+icon:
-    hits.length?hits.slice(0,3).join('   '):'Choose a drawing with 12 and 24 pixel sizes.';
-  return {word,hits,match,hint,icon};
-};
-
 /** @param {string} src @param {number} caret */
 function lossArgument(src,caret,complete=false) {
   const start=src.lastIndexOf('\n',caret-1)+1, line=src.slice(start,caret);
@@ -524,8 +490,6 @@ function durationArgument(src,caret,complete=false) {
 function callHint(src,caret,mode) {
   const duration=mode==='script' && (lossArgument(src,caret) || durationArgument(src,caret));
   if (duration) return duration.hint;
-  const icon=mode==='script' && A.splIconHint(src,caret);
-  if (icon) return icon.hint;
   const op=mode==='script' && transitionArgument(src,caret);
   const parsed=A.splInspect(src,mode);
   if (op && (parsed.ok || parsed.continuation || (parsed.error?.includes('Unknown operation') &&
@@ -688,7 +652,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
   if (mode==='script') {
-    const option=builtOrUseArgument(src,caret) || lossArgument(src,caret,true) || durationArgument(src,caret,true) || A.splIconHint(src,caret) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
+    const option=builtOrUseArgument(src,caret) || lossArgument(src,caret,true) || durationArgument(src,caret,true) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
       (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;
@@ -748,21 +712,4 @@ A.splComplete = (src, caret, mode = 'script') => {
   return { insert: prefix.slice(word.length) + suffix, list: hits.length > 1 ? hits : [] };
 };
 
-// Describe one replacement. The text field applies it atomically, preserving
-// the user's original selection for undo, including backward selections.
-A.splChange = (src, a, b, key, shift, mode) => {
-  const line = a ? src.lastIndexOf('\n', a - 1) + 1 : 0;
-  if (key === 'Enter') return { from: a, to: b, text: '\n' + P.nextIndent(src.slice(line, a)) };
-  if (shift || src.slice(a, b).includes('\n')) {
-    const end = src.indexOf('\n', b > a && src[b - 1] === '\n' ? b - 1 : b);
-    const to = end < 0 ? src.length : end;
-    const text = src.slice(line, to).split('\n').map(s => shift ? s.replace(/^ {1,2}/, '') : '  ' + s).join('\n');
-    return { from: line, to, text, select: true };
-  }
-  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && (builtOrUseArgument(src,a) || lossArgument(src,a,true) || durationArgument(src,a,true) || A.splIconHint(src,a) || studioPreset(src,a) || toolArgument(src,a,true)?.word)))) {
-    const { insert, list, replace=0 } = A.splComplete(src, a, mode);
-    return { from: a-replace, to: a, text: insert, list };
-  }
-  return { from: a, to: b, text: '  ' };
-};
 })();

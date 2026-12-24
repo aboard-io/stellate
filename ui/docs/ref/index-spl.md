@@ -402,7 +402,6 @@ This index lists every function, library function, command and block word of SPL
 - [course.restore](cmd-lesson.md#course-restore), Lesson commands
 - [course.resume](cmd-lesson.md#course-resume), Lesson commands
 - [course.skip](cmd-lesson.md#course-skip), Lesson commands
-- [course.staff](cmd-lesson.md#course-staff), Lesson commands
 - [course.stop](cmd-lesson.md#course-stop), Lesson commands
 - [course.visit](cmd-lesson.md#course-visit), Lesson commands
 - [crossed](lib-room.md#crossed), The room library
@@ -612,7 +611,6 @@ This index lists every function, library function, command and block word of SPL
 - [detector208](lib-west200-generators.md#detector208), The west200-generators library
 - [detectors230](lib-west200-generators.md#detectors230), The west200-generators library
 - [dialed](lib-euro.md#dialed), The euro library
-- [dialog.answer](cmd-view.md#dialog-answer), View and page commands
 - [DICE](words-note.md#dice), Note program nodes
 - [dice_score](lib-genres.md#dice-score), The genres library
 - [DIGIT](words-note.md#digit), Note program nodes
@@ -730,7 +728,6 @@ This index lists every function, library function, command and block word of SPL
 - [drv.row.flag](cmd-chip.md#drv-row-flag), Chip and driver commands
 - [drv.row.sel](cmd-chip.md#drv-row-sel), Chip and driver commands
 - [drv.row.value](cmd-chip.md#drv-row-value), Chip and driver commands
-- [drv.scroll](cmd-chip.md#drv-scroll), Chip and driver commands
 - [drv.value](cmd-chip.md#drv-value), Chip and driver commands
 
 ## E
@@ -877,7 +874,6 @@ This index lists every function, library function, command and block word of SPL
 - [fm.slotSend](cmd-op.md#fm-slotsend), Operator commands
 - [fm.slotStore](cmd-op.md#fm-slotstore), Operator commands
 - [fm.value](cmd-op.md#fm-value), Operator commands
-- [fm.view](cmd-op.md#fm-view), Operator commands
 - [fm4](lib-fm.md#fm4), The fm library
 - [fm6](lib-fm.md#fm6), The fm library
 - [fold](lib-cube-frames.md#fold), The cube-frames library
@@ -1268,7 +1264,6 @@ This index lists every function, library function, command and block word of SPL
 - [lips](lib-euro-units.md#lips), The euro-units library
 - [lips](lib-parts.md#lips), The parts library
 - [list](functions.md#list), Built-in functions
-- [list.choose](cmd-view.md#list-choose), View and page commands
 - [listen](lib-room.md#listen), The room library
 - [listen_room](lib-genre-ears.md#listen-room), The genre-ears library
 - [listened](lib-room.md#listened), The room library
@@ -1416,7 +1411,6 @@ This index lists every function, library function, command and block word of SPL
 - [mix.pdc](cmd-mix.md#mix-pdc), Mixer commands
 - [mix.reset](cmd-mix.md#mix-reset), Mixer commands
 - [mix.smart](cmd-mix.md#mix-smart), Mixer commands
-- [mix.smartClose](cmd-mix.md#mix-smartclose), Mixer commands
 - [mix.smartUndo](cmd-mix.md#mix-smartundo), Mixer commands
 - [mix.summing](cmd-mix.md#mix-summing), Mixer commands
 - [mix.summingDrive](cmd-mix.md#mix-summingdrive), Mixer commands
@@ -1591,7 +1585,6 @@ This index lists every function, library function, command and block word of SPL
 - [notes.set](cmd-pattern.md#notes-set), Pattern and note commands
 - [notes.svg](cmd-pattern.md#notes-svg), Pattern and note commands
 - [notes.transpose](cmd-pattern.md#notes-transpose), Pattern and note commands
-- [notes.view](cmd-pattern.md#notes-view), Pattern and note commands
 - [notes85](lib-s85.md#notes85), The s85 library
 - [notesof](lib-lesson.md#notesof), The lesson library
 - [num](functions.md#num), Built-in functions
@@ -1684,7 +1677,6 @@ This index lists every function, library function, command and block word of SPL
 - [op_widen](lib-motif-pitch.md#op-widen), The motif-pitch library
 - [op.chorus](cmd-op.md#op-chorus), Operator commands
 - [op.copy](cmd-op.md#op-copy), Operator commands
-- [op.face](cmd-op.md#op-face), Operator commands
 - [op.init](cmd-op.md#op-init), Operator commands
 - [op.keep](cmd-op.md#op-keep), Operator commands
 - [op.kind](cmd-op.md#op-kind), Operator commands
@@ -1702,7 +1694,6 @@ This index lists every function, library function, command and block word of SPL
 - [op.select](cmd-op.md#op-select), Operator commands
 - [op.shape](cmd-op.md#op-shape), Operator commands
 - [op.slice](cmd-op.md#op-slice), Operator commands
-- [op.tab](cmd-op.md#op-tab), Operator commands
 - [op.table](cmd-op.md#op-table), Operator commands
 - [op.trick](cmd-op.md#op-trick), Operator commands
 - [op.value](cmd-op.md#op-value), Operator commands
@@ -1883,14 +1874,12 @@ This index lists every function, library function, command and block word of SPL
 - [paths.delete](cmd-paths.md#paths-delete), Path commands
 - [paths.delPlace](cmd-paths.md#paths-delplace), Path commands
 - [paths.derive](cmd-paths.md#paths-derive), Path commands
-- [paths.edit](cmd-paths.md#paths-edit), Path commands
 - [paths.free](cmd-paths.md#paths-free), Path commands
 - [paths.fromMorph](cmd-paths.md#paths-frommorph), Path commands
 - [paths.keep](cmd-paths.md#paths-keep), Path commands
 - [paths.lay](cmd-paths.md#paths-lay), Path commands
 - [paths.name](cmd-paths.md#paths-name), Path commands
 - [paths.new](cmd-paths.md#paths-new), Path commands
-- [paths.pick](cmd-paths.md#paths-pick), Path commands
 - [paths.place](cmd-paths.md#paths-place), Path commands
 - [paths.point](cmd-paths.md#paths-point), Path commands
 - [paths.record](cmd-paths.md#paths-record), Path commands
@@ -2149,10 +2138,8 @@ This index lists every function, library function, command and block word of SPL
 - [roll.glue](cmd-pattern.md#roll-glue), Pattern and note commands
 - [roll.loudness](cmd-pattern.md#roll-loudness), Pattern and note commands
 - [roll.scissors](cmd-pattern.md#roll-scissors), Pattern and note commands
-- [roll.scrollx](cmd-pattern.md#roll-scrollx), Pattern and note commands
 - [roll.select](cmd-pattern.md#roll-select), Pattern and note commands
 - [roll.snap](cmd-pattern.md#roll-snap), Pattern and note commands
-- [roll.sub](cmd-pattern.md#roll-sub), Pattern and note commands
 - [roll.zoom](cmd-pattern.md#roll-zoom), Pattern and note commands
 - [room](lib-parts.md#room), The parts library
 - [room.another](cmd-room.md#room-another), Room and studio commands
@@ -2579,7 +2566,6 @@ This index lists every function, library function, command and block word of SPL
 - [table.frame](cmd-table.md#table-frame), Wavetable commands
 - [table.frameOp](cmd-table.md#table-frameop), Wavetable commands
 - [table.harmonics](cmd-table.md#table-harmonics), Wavetable commands
-- [table.layer](cmd-table.md#table-layer), Wavetable commands
 - [table.morphTo](cmd-table.md#table-morphto), Wavetable commands
 - [table.moveFrame](cmd-table.md#table-moveframe), Wavetable commands
 - [table.new](cmd-table.md#table-new), Wavetable commands
@@ -2591,7 +2577,6 @@ This index lists every function, library function, command and block word of SPL
 - [table.rename](cmd-table.md#table-rename), Wavetable commands
 - [table.set](cmd-table.md#table-set), Wavetable commands
 - [table.shape](cmd-table.md#table-shape), Wavetable commands
-- [table.tool](cmd-table.md#table-tool), Wavetable commands
 - [table.use](cmd-table.md#table-use), Wavetable commands
 - [tabs](lib-sdk.md#tabs), The sdk library
 - [tags](lib-genres.md#tags), The genres library
@@ -2694,7 +2679,6 @@ This index lists every function, library function, command and block word of SPL
 - [tempomatched](lib-room.md#tempomatched), The room library
 - [tempos](lib-genres.md#tempos), The genres library
 - [text_block](lib-sdk.md#text-block), The sdk library
-- [text.type](cmd-view.md#text-type), View and page commands
 - [theme](lib-genres.md#theme), The genres library
 - [themes](lib-genres.md#themes), The genres library
 - [then](lib-cube-paths.md#then), The cube-paths library
@@ -2863,11 +2847,6 @@ This index lists every function, library function, command and block word of SPL
 - [verse](lib-genres.md#verse), The genres library
 - [vid.a](cmd-video.md#vid-a), Video commands
 - [vid.aa](cmd-video.md#vid-aa), Video commands
-- [vid.artBrush](cmd-video.md#vid-artbrush), Video commands
-- [vid.artCat](cmd-video.md#vid-artcat), Video commands
-- [vid.artPick](cmd-video.md#vid-artpick), Video commands
-- [vid.artPut](cmd-video.md#vid-artput), Video commands
-- [vid.artSize](cmd-video.md#vid-artsize), Video commands
 - [vid.backdrop](cmd-video.md#vid-backdrop), Video commands
 - [vid.blend](cmd-video.md#vid-blend), Video commands
 - [vid.boxAd](cmd-video.md#vid-boxad), Video commands
@@ -3010,7 +2989,6 @@ This index lists every function, library function, command and block word of SPL
 - [videotape.keep](cmd-labs.md#videotape-keep), Lab commands
 - [videotape.put](cmd-labs.md#videotape-put), Lab commands
 - [videotape.set](cmd-labs.md#videotape-set), Lab commands
-- [view.scroll](cmd-view.md#view-scroll), View and page commands
 - [VOCODE](words-dsp.md#vocode), Sound program nodes
 - [voice](lib-course.md#voice), The course library
 - [voice](lib-presets.md#voice), The presets library
@@ -3081,7 +3059,6 @@ This index lists every function, library function, command and block word of SPL
 - [voice.scatter](cmd-voice.md#voice-scatter), Voice commands
 - [voice.scoop](cmd-voice.md#voice-scoop), Voice commands
 - [voice.shape](cmd-voice.md#voice-shape), Voice commands
-- [voice.show](cmd-voice.md#voice-show), Voice commands
 - [voice.singerEngine](cmd-voice.md#voice-singerengine), Voice commands
 - [voice.singers](cmd-voice.md#voice-singers), Voice commands
 - [voice.spread](cmd-voice.md#voice-spread), Voice commands
@@ -3090,7 +3067,6 @@ This index lists every function, library function, command and block word of SPL
 - [voice.style](cmd-voice.md#voice-style), Voice commands
 - [voice.tongue](cmd-voice.md#voice-tongue), Voice commands
 - [voice.type](cmd-voice.md#voice-type), Voice commands
-- [voice.values](cmd-voice.md#voice-values), Voice commands
 - [voice.vib](cmd-voice.md#voice-vib), Voice commands
 - [voice.vibDelay](cmd-voice.md#voice-vibdelay), Voice commands
 - [voice.vibRate](cmd-voice.md#voice-vibrate), Voice commands

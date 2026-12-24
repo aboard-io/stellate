@@ -38,7 +38,6 @@ const SAMPLE_SOURCES = {
   customGenres: [{ name: 'My Dub', bpm: 84, scale: 'MINOR', family: 'DUB' }],
   courses: [{ id: 'counterpoint', title: 'Counterpoint (FUX)' }],
   tutorials: [{ id: 'rock', title: 'Rock Beat' }],
-  manual: [{ id: 'machine', title: 'The Machine', file: 'machine.json' }],
   localSampleCds: [{ name: '90sBreaksVol1' }],
 };
 
@@ -52,7 +51,6 @@ test('buildCatalog populates every category with real items', () => {
   assert.equal(cat.byCat.racks.length, 3);   // eurorack + 1 rack + 1 micro
   assert.equal(cat.byCat.samples.length, 8); // 7 aging + 1 CD
   assert.equal(cat.byCat.pictures.length, 1);
-  assert.equal(cat.byCat.manual.length, 1);
   assert.ok(cat.all.length >= 40);
 });
 

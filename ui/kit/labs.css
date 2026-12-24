@@ -46,7 +46,6 @@
 .lab-step-n { display: grid; place-items: center; min-width: 28px; font: 700 12px var(--mono); border-left: var(--b1); border-right: var(--b1); background: var(--surf); }
 
 /* the Visual Lab */
-.vl-pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .vl-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; width: 100%; }
 .vl-sw { height: 34px; border: 1px solid var(--ink); background: var(--c); cursor: pointer; }
 .vl-sw.active { outline: 3px solid var(--ink); outline-offset: 1px; }

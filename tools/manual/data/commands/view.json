@@ -7,34 +7,6 @@
   "repl"
  ],
  "commands": {
-  "dialog.answer": {
-   "about": "The button that answers a question on the screen. Alone in a script it does nothing.",
-   "example": "dialog.answer",
-   "see": [
-    "list.choose"
-   ]
-  },
-  "list.choose": {
-   "about": "The act of choosing a row in a list. Alone in a script it does nothing.",
-   "example": "list.choose",
-   "see": [
-    "dialog.answer"
-   ]
-  },
-  "text.type": {
-   "about": "The act of typing in a field, where Enter keeps the text and Escape leaves it as it was. Alone in a script it does nothing.",
-   "example": "text.type",
-   "see": [
-    "list.choose"
-   ]
-  },
-  "view.scroll": {
-   "about": "The act of moving a page or a list that is longer than the screen. Alone in a script it does nothing.",
-   "example": "view.scroll",
-   "see": [
-    "roll.scrollx"
-   ]
-  },
   "library.keep": {
    "about": "Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE.",
    "args": {

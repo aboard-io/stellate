@@ -100,6 +100,38 @@ A standard or a paper gives some of these limits. The rest are ours, chosen to s
 Fault 6 is worst with one bright sample stretched far. On the factory's sampled piano and strings an octave up,
 CUBIC and SINC differ by only -67 and -41 dB: there it hardly matters.
 
+## The voice
+
+What a voice does so that a sound is clean, level and wide. "False tones" are aliases: everything under 20 kHz that is
+not a harmonic, in dB against the harmonics.
+
+| What | How it works now | Before | Now |
+| --- | --- | --- | --- |
+| Hard sync | The restart falls between samples, and it and the wave's own edges are cleaned (`syncedWave` in `src/stellate88/VoiceDsp.h`). A synced saw at C6 | -16 dB | -89 |
+| Triangle, and BEND | Every step and corner of the four plain waves is cleaned where it falls (`plainWave`). A triangle at C6; a saw at BEND 80, C6 | -50, -22 | -88, -89 |
+| Levels | An operator's level moves in a line, sample by sample (`voiceControl` in `Synth.cpp`). A 300 ms decay on a 196 Hz sine, energy over 1.5 kHz | -57 | -107 |
+| DRIVE at 0 | It is clean, and DRIVE brings the curve in, all of it from 16 up (`curve`). LOW 12 on a full-level sine | -25 | -108 |
+| UNISON loudness | The voices' sum is divided by the root of its power, WIDTH counted (`unisonOut`). Seven voices against one, WIDTH 100 | -6.9 | 0.0 |
+| UNISON sides | Four or more voices are placed so that neither side is sharper: DETUNE 25 at full WIDTH | 30 to 36 cents apart | about 2 |
+
+- **Sync and noise.** NOISE, SUPERSAW, feedback FM and generated tables restart at the right time under sync but keep a
+  raw step.
+- **LOW 24 still bends a loud sound at DRIVE 0,** by -20 dB. For a clean low-pass use LOW 12.
+- **UNISON does not make FM deeper.** An operator that drives another still uses its voices' average.
+- **Synced unison beats.** Each copy has a master of its own.
+- **The second filter (2ND)** comes after the drive: first filter, PUSH, drive, second filter. One shapes what is
+  distorted, the other tames it. It has its own cutoff, resonance, envelope amount and SHAPE, and each can be modulated.
+  Three presets use it: Throat bass, Muttering bass and Caged lead.
+- **CARDS makes copies wander.** Each goes to a new place every two seconds, up to 10 cents each way at 100 and none at 0
+  (`wander` in `VoiceCard.h`). The walk follows the song's clock, so a song renders the same each time.
+- **A hard-panned voice is 3 dB louder than one in the middle.**
+
+Ideas not started: a formant wave that stays put, feedback round the two filters, the two filters side by side, and a
+gentler curve inside LOW 24. Check it with `build/s88edge` and `build/s88unison`.
+
+The ideas came from reading the source of [Surge XT](https://surge-synth-team.org/), which is GPL 3 or later. **Nothing
+was copied:** the code here is our own. Copying any of it would need credit, and could be a problem for an iPhone version.
+
 ## Modular
 
 A rack is one voice of a track. Every cord, control ones too, is worked out every sample in 64 bits, at the device's rate, so

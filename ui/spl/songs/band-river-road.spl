@@ -1,7 +1,7 @@
 # RIVER ROAD: a song the band writes (COMPOSE, DREAM POP, seed 12) with a lyric of RIVER's, its transitions suggested
 # by ARRANGE, and a karaoke film over a stock photo (PHOTO DISK 1: OCEAN SUNSET) with a starfield. Written on
 # 2026-12-12 to see how far the composer gets toward a song like RIVER with one click and a few more. What it lacks
-# beside RIVER (the plan, docs/archive/2026-12-12/PLAN-2026-12-12.md): the pad, texture and choir layers, the build and the peak.
+# beside RIVER: the pad, texture and choir layers, the build and the peak.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/band-river-road.spl ui/songs/band-river-road.json
 band.seed value=12
 band.lyric value="carry me home oh river road"

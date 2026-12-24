@@ -731,7 +731,7 @@ sub.add s=12 len=4 lo=0 hi=127
 song.tracks[2].patterns[0].subs: added a list of 1
 ```
 
-See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dupVar`](cmd-select.md#sub-dupvar), [`sub.dissolve`](cmd-select.md#sub-dissolve), [`roll.sub`](cmd-pattern.md#roll-sub).
+See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dupVar`](cmd-select.md#sub-dupvar), [`sub.dissolve`](cmd-select.md#sub-dissolve).
 
 ## sub.addVar
 

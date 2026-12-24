@@ -38,7 +38,7 @@ function post(msg, transfer) {
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
 async function boot() {
   const AC = window.AudioContext || window.webkitAudioContext;
-  B.begin('audio', 'AUDIO OUT', { icon: 'bt:audio' });
+  B.begin('audio', 'AUDIO OUT');
   const ac = ctx = new AC({ latencyHint: 'interactive' }); // (ac: the same, for the callbacks below)
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
@@ -72,7 +72,7 @@ async function boot() {
   });
   window.addEventListener('focus', back);
   ctx.addEventListener('statechange', () => { if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
-  B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
+  B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
   const [wasm] = await Promise.all([fetch('s88engine.wasm?v=90', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
@@ -119,7 +119,7 @@ let banked = null;
 async function loadBanks(tables) {
   const B=window.S88Boot;
   // the library: the same bytes model.js shows the samples from (the line is done when both have them)
-  B.begin('samples', 'SAMPLE ROM', { icon: 'bt:srom' });
+  B.begin('samples', 'SAMPLE ROM');
   const [json, lib] = await Promise.all([M.bankIndex('samples.json').catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
   const why = (/** @type {{ error?: string } | boolean | null} */ r) => (r && typeof r === 'object' && r.error) || undefined; // (the answer, parsed: post's)
   roms.lib = { json, buf: lib.buf };
@@ -128,7 +128,7 @@ async function loadBanks(tables) {
   if (why(lr)) throw new Error(why(lr));
   B.done('samples');
   // the wavetable ROM
-  B.begin('tables', 'WAVETABLE ROM', { icon: 'bt:trom' });
+  B.begin('tables', 'WAVETABLE ROM');
   const [tj, tw] = await Promise.all([M.bankIndex('tables.json').catch(() => '{}'), tables || M.tableBytes()]);
   roms.tables = { json: tj, buf: tw };
   const transfer = tw.slice(0);

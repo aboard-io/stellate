@@ -110,8 +110,7 @@ on the control ([16](#16-the-studios-knobs-and-sliders)). Nobody has to go to an
 ## 12. Declared, not drawn
 
 A page is a list of parts in SPL, not drawing code. A lesson's panels are declared too, with the
-[sdk library](../ui/spl/libraries/sdk.spl). A **face** ([ui/spl/faces](../ui/spl/faces/README.md)) lists the commands of
-a panel, their rows and their shapes.
+[sdk library](../ui/spl/libraries/sdk.spl).
 
 ## 13. Cubes and paths
 
@@ -149,7 +148,7 @@ the pointer goes. While a handle is dragged the page may show a draft, and the w
 
 ## 15. Icons
 
-Every icon is an SVG in the icon library, `tools/icons/svg` (pointers in `tools/icons/svg/pointers`).
+Every icon is an SVG in the icon library, `tools/icons/svg`.
 [METAPHORS.md](icons/METAPHORS.md) lists them, with what each one shows.
 
 **The style.** A 24 x 24 grid, a round 2-unit stroke in `currentColor` (the ink the caller passes), plain shapes
@@ -158,11 +157,11 @@ Every icon is an SVG in the icon library, `tools/icons/svg` (pointers in `tools/
 units and an echo may fade (`opacity`). Readable at 12 px.
 
 **Adding one.** Draw `tools/icons/svg/<name>.svg`, its name with `:` written `.` and a space `+` (`fx:TAPE ECHO` is
-`fx.TAPE+ECHO.svg`); a pointer adds `data-hot="x y"`. Then `node tools/make_icon_svgs.mjs` writes
+`fx.TAPE+ECHO.svg`). Then `node tools/make_icon_svgs.mjs` writes
 `ui/kit/iconsvg.js`, and [icons.js](../ui/kit/icons.js) draws it.
 
-**The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
-pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale.
+**The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon
+has no SVG, when a file breaks the style, or when `iconsvg.js` is stale.
 
 ## 16. The Studio's knobs and sliders
 
@@ -237,8 +236,8 @@ a screen 390 px wide.
 label). Its name is spoken, and shown on hover. Squares that belong together share their edges. A row's name comes
 first, its options next, and its three LFOs last, at the right edge. An LFO is a faint line until it moves something.
 
-**Many buttons.** Eight or more different buttons side by side are a fault
-([BUTTON-CLUSTERS.md](ux/BUTTON-CLUSTERS.md)). Say what the person came to do, and then:
+**Many buttons.** Eight or more different buttons side by side are a fault.
+Say what the person came to do, and then:
 
 | They are | Make them |
 | --- | --- |

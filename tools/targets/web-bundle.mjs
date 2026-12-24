@@ -18,8 +18,8 @@ const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || '
 /** the data each page asks for as it starts. A page's packs come whole, so what is only sometimes wanted is not here.
  * @type {Record<string, RegExp>} */
 const PACKS = {
-  start: /^(genres|cast|samples|tables)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^presets\/[\w-]+\.json$|^songs\/(index|river)\.json$|^manual\/[\w-]+\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$|^spl\/faces\/voice\.spl$|^spl\/libraries\/faces\.spl$/,
-  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$|^clipart\/icons\.json$/,
+  start: /^(genres|cast|samples|tables)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^presets\/[\w-]+\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
+  studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$/,
   surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/[\w-]+\.spl$/,
 };
 /** @type {Record<string, { js?: string, packs: string[] }>} */

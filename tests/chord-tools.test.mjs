@@ -153,11 +153,8 @@ const undoN = () => Doc.history.length;
   Doc.undo();
 }
 
-// ---- views, scales, the arrangement, following
+// ---- scales, the arrangement, following
 {
-  check(C.when('chords.view', { v: 1 }) && !C.when('chords.view', { v: 2 }), 'two views: SEQUENCE and VOICES');
-  C.exec('chords.view', { v: 1 }); check(ctx.S88State.U.chords.view === 1, 'VOICES chosen');
-  C.exec('chords.view', { v: 0 });
   const list = A.scaleList(M.song);
   check(list.length === M.SCALE_NAMES.length && list.filter(x => x.on).length === 1 && list.find(x => x.on).name === 'MAJOR', 'every scale listed, MAJOR lit');
   C.exec('song.mode', { value: M.SCALE_NAMES.indexOf('DORIAN') });

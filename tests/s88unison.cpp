@@ -1,4 +1,4 @@
-// Unison (docs/SURGE.md): as loud as one voice however many copies there are and however wide, neither side sharper than
+// Unison (docs/SIGNAL-CHAIN.md): as loud as one voice however many copies there are and however wide, neither side sharper than
 // the other, copies that beat when they are hard synced, and the SIMD voices against the scalar reference.
 #include "../src/stellate88/Studio.h"
 #include <algorithm>

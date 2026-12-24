@@ -118,12 +118,6 @@ const saveLine = () => {
   const key = draftKey(CO.at,pickNow()), data = JSON.stringify(linePattern().notes);
   note(p => { (p.drafts ||= {})[key] = data; });
 };
-// The browser can suspend this tab before the learner chooses Check or Stop.
-A.keepCourseDraft = () => {
-  if (CO?.name !== 'counterpoint' || running || CO.at < 0) return;
-  pickNow();
-  saveLine();
-};
 const restoreLine = (/** @type {number} */ i, /** @type {number} */ k) => {
   if (!CO || CO.name !== 'counterpoint') return false;
   const data = kept[CO.name]?.drafts?.[draftKey(i,k)];
@@ -578,11 +572,6 @@ C.defs('global', [
     run: (c,a) => {
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
     } },
-  { id: 'course.staff', args: {}, label: 'STAFF', icon:'chord', tip: 'Switch between reading both voices and editing the notes',
-    when: () => !!A.courseScore(), gen: () => ({}),
-    run: () => {
-      U.course.lanes = !U.course.lanes;
-    } },
   { id: 'course.read', args: { step:'int' }, label:'READ', noIcon:'tap a note on the staff', tip:'Locate this step on the roll and the keys',
     when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),
     run: (c,a) => {
@@ -694,14 +683,6 @@ A.courseScore = () => {
   const keys=[...cf,...cp].filter(n=>n.s<=at && at<n.s+n.l).map(n=>n.n);
   const interval=keys.length===2 ? CP.verticals(cf,cp,true).reverse().find(v=>v.at<=at) : undefined;
   return {cf,cp,at,keys,interval};
-};
-A.courseOverlay = () => {
-  invalidate(); const co = CO, p = ph(); if (!co || !p || !U.course.shown) return null;
-  const [ct, lt] = pair(U.course.shown); if (U.track !== lt && U.track !== ct) return null;
-  const other = U.track === lt ? ct : lt, cf = notesOf(ct), cp = notesOf(lt);
-  const ex = U.course.shown === 'example' && p.example, marks = ex ? (p.example && p.example.species ? judge(ct, lt, p.example.species).marks : []) : U.course.marks;
-  const sp = ex ? (p.example ? p.example.species : 0) : p.check;
-  return { other, notes: notesOf(other), verts: own(sp) ? judge(ct, lt, sp).verts : CP.verticals(cf, cp, co.name==='counterpoint'), marks, cf: ct, cp: lt };
 };
 /** the card in words, for the console and a screen reader */
 A.courseText = () => { const c = A.course(); if (!c) return []; const out = [c.title + ', ' + (c.at + 1) + ' OF ' + c.phases + ': ' + c.phase].concat(c.card);

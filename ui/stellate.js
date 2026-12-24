@@ -2631,7 +2631,7 @@ B.relayer = relayer;
 // a SPACE chorus on the 80s' pop. Only where the engine has the insert, a track has room (three at most) and the DSP-88's
 // budget holds: what would push an insert off is taken back, the last added first.
 // The genres the evaluation (25) found too dark after its fixes: the master's centroid one scale unit or more under the
-// style's range (docs/genre-eval.html, D.after[name].misses.centroid <= -1)
+// style's range (tools/genre_eval.js: a centroid miss of -1 or less)
 B.TOO_DARK = new Set([
   "ACID HOUSE", "AL JEEL", "ALT DANCE", "ALT HIP-HOP", "ALT R&B", "AMAPIANO", "AMBIENT POP", "ANALOGUE", "ANDALUSI",
   "APPALACHIAN", "ART POP", "ART ROCK", "BACHATA", "BALLAD", "BANDA", "BAROQUE POP", "BATCAVE GOTH", "BEL CANTO",

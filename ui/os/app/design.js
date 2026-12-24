@@ -29,7 +29,6 @@ const toolNow = () => TOOL_OF[U.design.tool] || 'MUSIC EFFECT';
 const toolOfProg = (/** @type {MicroProg | null | undefined} */ p) => (p && p.tool) || 'MUSIC EFFECT';
 /** @type {(tool?: string) => { NODES: Record<string, MicroNodeType>, listing: (p: Partial<MicroProg>) => string[] }} */
 const kitOf = tool => { const t = tool || toolNow(); return t === 'MUSIC EFFECT' || t === 'VOICE' ? MC : t === 'MANGLER' ? NOTE : PX; };
-A.designKit = () => kitOf();
 A.designTool = toolNow;
 const K8 = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'];
 const VOICE_KNOBS = ['SHAPE', 'K2', 'K3', 'K4'];
@@ -238,7 +237,6 @@ A.designWipeFamilies = () => {
   return out;
 };
 const wipeName = (/** @type {number} */ i) => { const v = vidApi(); return v && v.wipeName ? v.wipeName(i) : (v && v.WIPES[i]) || 'WIPE ' + (i + 1); };
-A.designWipeName = wipeName;
 /** a ROM wipe as a design: its WIPE node into OUT */
 const wipeGraph = (/** @type {number} */ w) => /** @type {MicroGraph} */ ({ knobs: K8.slice(), nodes: [{ id: 'w', type: 'WIPE', x: 40, y: 60, p: { wipe: w } }, { id: 'out', type: 'OUT', x: 220, y: 60 }], wires: [{ from: 'w', out: 'v', to: 'out', in: 'v' }] });
 /** a new picture design: a source of X XOR Y, or a wipe from the left (X x 255 / WIDTH) */
@@ -292,7 +290,6 @@ const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => (
   : toolNow() === 'WIPE' ? A.designWipeFamilies().map(([name, , n]) => ({ label: name, hint: String(n), tip: name + ', ' + n })).concat(wipePatches.map(([label,o])=>({label,hint:'SPL',tip:o.about})))
   : toolNow() === 'VIDEO EFFECT' ? PIC_OWN.map(o => ({ label: o.name, hint: o.kind, tip: D_(o.own) }))
   : MACHINE.map(m => ({ label: m.name, hint: m.ported ? 'SPL' : 'NATIVE', tip: D_(m) }));
-A.designOpenOpts = openOpts;
 // a design with a patch to edit (a ported program is hand-written microcode: its listing, no patch)
 const patchOf = (/** @type {CommandCtx} */ c) => c.voiceGraph || graphOf(c.s, U.design.prog);
 const okPatch = (/** @type {CommandCtx} */ c) => !!patchOf(c);
@@ -304,14 +301,12 @@ const NO_PATCH = 'Hand-written: no patch';
 const okNode = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!nodeOf(patchOf(c), String(a.id));
 const someNode = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r, /** @type {(n: MicroNode) => boolean} */ f = () => true) => { const g = graphOf(c.s, U.design.prog); const ns = g ? g.nodes.filter(f) : []; return ns.length ? ns[rnd(r, ns.length)] : null; };
 const nodeTypesOf = (tool = toolNow()) => Object.keys(kitOf(tool).NODES).filter(t => t !== 'IN' && t !== 'OUT' && t !== 'MAKE' && t !== 'BLOCK' && !(tool === 'VOICE' && (t === 'NATIVE' || t === 'FEEDBACK' || ['SPECTRAL', 'BANK', 'RATE'].includes(kitOf(tool).NODES[t].group))) && !(tool !== 'VOICE' && (t === 'GATE' || t === 'VELOCITY'))); // (a key only a voice has)
-A.designNodeTypes = () => nodeTypesOf();
 // ---- your BLOCKS (roadmap 4, spec 51): a sound design (MUSIC EFFECT or VOICE) saved as one ('blocks' presets: { name,
 // about, graph }), added to any sound design as a BLOCK node carrying the design whole (S88Micro.flatten opens it)
 /** @returns {{ name: string, about?: string, graph: MicroGraph, defaults?: number[] }[]} */
 const myBlocks = () => (L.user.blocks || []).map(u => { try { return typeof u.json === 'string' ? JSON.parse(u.json) : u.json; } catch (e) { return null; } }).filter(b => b && b.name && b.graph && Array.isArray(b.graph.nodes));
 const blockNamed = (/** @type {unknown} */ name) => myBlocks().find(b => b.name === name) || null;
 const soundTool = () => kitOf() === MC;
-A.designBlocks = () => { L.loadPresets('blocks'); return myBlocks(); };
 const NT = (/** @type {CommandCtx=} */ c) => c?.voiceGraph ? MC.NODES : kitOf().NODES; // (the node kinds of the tool open)
 
 // The catalogue and Script use the same small SPL host. Only graph edits can
@@ -526,8 +521,6 @@ C.defs('design', [
       return addDesign(c, A.designEntry(f ? MC.patch(f) : Object.assign(IO(), { knobs: ['P1', 'P2', 'P3', 'P4'] }), 'X', f ? f.about : undefined), f ? f.name : 'EFFECT 1');
     } },
   // (the two menus on the page: a press opens the list, a pick runs design.new or design.open)
-  { id: 'design.newMenu', args: { open: 'fn?' }, label: 'NEW', icon: 'plus', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most', tip: 'New design', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'design.openMenu', args: { open: 'fn?' }, label: 'FACTORY', icon: 'folder', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most', tip: 'Factory designs', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.open', args: { value: 'int', tool: 'int?' }, label: 'FACTORY', noIcon: 'a choice', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most',
     tip: (c, a) => { const o = openOpts()[a.value | 0]; return o && a.value != null ? 'Open ' + o.label : 'Factory designs'; },
     opts: () => openOpts(), gen: (c, r) => ({ value: rnd(r, openOpts().length) }),
@@ -597,7 +590,6 @@ C.defs('design', [
     run: (c, a) => editGraph(c, g => R88.addLook(g, a)) },
   // how much of a real rack's parts is in the sound (src/stellate88/Juice.h): 0 none .. 100
   { id: 'design.juice', args: { amount: 'num' }, label: 'JUICE', noIcon: 'script declaration', tip: 'Set how much the rack drives, drifts and gives', when: okPatch, whyNot: NO_PATCH, gen: (c, r) => ({ amount: rnd(r, 101) }), run: (c, a) => editGraph(c, (/** @type {any} */ g) => { g.juice = Math.max(0, Math.min(100, Number(a.amount) || 0)); }) },
-  { id: 'design.addMenu', args: { open: 'fn?' }, label: 'ADD NODE', icon: 'plus', when: okPatch, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Add node', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
     run: (c, a) => { U.design.sel = String(a.id || ''); } },
   { id: 'design.move', args: { id: 'str', x: 'int', y: 'int' }, label: 'MOVE NODE', icon: 'hand', when: okNode, tip: 'Move node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id, x: rnd(r, 560), y: rnd(r, 360) } : null; },
@@ -744,7 +736,6 @@ C.defs('design', [
 // design.unwire and design.param, by the node and socket each jack and knob stands for.
 /** @typedef {{ name: string, nodes: string[], jacks: any[], knobs: any[], face?: string, row?: number }} RackModule */
 A.rackOf = (g, tool = toolNow()) => R88.rackOf(g, kitOf(tool).NODES, tool === 'VOICE');
-A.rackLookParse = R88.lookParse;
 A.rackLook = R88.lookOf;
 /** the rack read aloud, a line a cable: "VCO 1 SAW INTO MIXER IN 1" @type {(g: MicroGraph | null | undefined, tool?: string) => string[]} */
 A.rackSay = (g, tool) => A.rackOf(g, tool).cables.map(c => c.a + ' ' + c.from.name + ' INTO ' + c.b + ' ' + c.to.name);
@@ -985,40 +976,16 @@ A.designFromText = async (src, only=false) => {
 const rackGraph = () => { const room = U.page === 'studios' && U.room.id && A.roomRack ? A.roomRack() : null; if (room) return room;
   const p = A.designProg(M.song); return p && p.graph && U.design.view === 1 && soundTool() ? p.graph : null; };
 const rackShown = () => !!rackGraph();
-/** a module of the rack shown, by its name: the whole name, else the first that starts so, else one that has it @param {string} name */
-const rackModule = name => { const up = name.trim().toUpperCase(), ms = A.rackOf(rackGraph(), 'VOICE').modules; if (!up) return null;
-  return ms.find(m => m.name === up) || ms.find(m => m.name.startsWith(up)) || ms.find(m => m.name.includes(up)) || null; };
 C.defs('global', [
   // the same patch as a rack, as the board, or as text (a view: nothing in the song changes)
-  { id: 'design.view', args: { value: 'int' }, label: (c, a) => ['BOARD', 'RACK', 'SPL'][a.value | 0] || 'BOARD', noIcon: 'a choice', on: (c, a) => (U.design.view | 0) === (a.value | 0), when: (c, a) => a.value === 0 || (a.value === 1 && soundTool()) || (a.value === 2 && okText(c)),
-    tip: (c, a) => ['Board', 'Rack', 'As SPL'][a.value | 0] || 'Board',
-    gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => { U.design.view = a.value | 0; U.design.wire = null; A.designBuffer(A.designProg(c.s)); } },
   // the rack's view (a view: nothing in the song changes), for a big cabinet: zoomed, fitted whole, or scrolled to a
   // module found by name. The rack drawn next makes the move
-  { id: 'design.rackZoom', args: { value: 'int' }, label: 'ZOOM', noIcon: 'a number', tip: 'Make the rack bigger or smaller, in per cent', range: { min: 25, max: 200 },
-    when: () => rackShown(), whyNot: () => 'No rack shown', gen: (c, r) => ({ value: 25 + rnd(r, 176) }),
-    run: (c, a) => { U.design.rackDo = { z: clamp(a.value | 0, 25, 200) / 100 }; } },
-  { id: 'design.rackFit', args: {}, label: 'FIT', noIcon: 'a gesture', tip: 'Show the whole rack at once', when: () => rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
-    run: () => { U.design.rackDo = { fit: true }; } },
-  { id: 'design.rackWide', args: {}, label: 'WIDE', noIcon: 'a choice', on: () => !!U.design.rackWide, tip: 'Give the rack the whole width of the page', when: () => U.page === 'design' && rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
-    run: () => { U.design.rackWide = U.design.rackWide ? 0 : 1; } },
   // the colourway the rack wears (49.12): one its SPL declared, kept with the rack
   { id: 'design.rackLook', args: { value: 'str' }, label: 'COLOURWAY', noIcon: 'a choice', tip: (c, a) => a.value ? 'Wear the ' + String(a.value).toUpperCase() + ' colourway' : 'Choose the colours of the rack',
     on: (c, a) => A.rackLook(rackGraph()).name === String(a.value || '').toUpperCase(),
     when: (c, a) => { const g = rackGraph(); return !!g && (g.looks || []).some(l => l.name === String(a.value || '').toUpperCase()); }, whyNot: () => rackShown() ? 'No colourway by that name' : 'No rack shown',
     gen: (c, r) => { const ls = rackGraph()?.looks || []; return ls.length ? { value: ls[rnd(r, ls.length)].name } : null; },
     run: (c, a) => editGraph(c, g => { g.look = String(a.value).toUpperCase(); }) },
-  { id: 'design.rackTake', args: { from: 'str', out: 'int' }, label: 'TAKE', icon: 'link', tip: 'Take a cable from this output, then choose an input', when: () => rackShown(), whyNot: () => 'No rack shown',
-    gen: (c, r) => { const outs = A.rackOf(rackGraph(), 'VOICE').modules.flatMap(m => m.jacks.filter(j => j.dir === 'out')); const j = outs.length ? outs[rnd(r, outs.length)] : null; return j ? { from: j.node, out: j.port } : null; },
-    run: (c, a) => { const w = U.design.wire; U.design.wire = w && w.from === a.from && w.out === (a.out | 0) ? null : { from: String(a.from), out: a.out | 0 }; } },
-  { id: 'design.rackFindMenu', args: { open: 'fn?' }, label: 'FIND', icon: 'magnifier', tip: 'Go to a module by its name', when: () => rackShown(), whyNot: () => 'No rack shown', gen: () => ({}),
-    run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'design.rackFind', args: { name: 'str' }, label: 'FIND', icon: 'magnifier', tip: (c, a) => a.name ? 'Go to ' + String(a.name).toUpperCase() : 'Go to a module by its name',
-    when: (c, a) => !!rackModule(String(a.name || '')), whyNot: c => rackShown() ? 'No module by that name' : 'No rack shown',
-    gen: (c, r) => { const R = A.rackOf(rackGraph(), 'VOICE'); return R.modules.length ? { name: R.modules[rnd(r, R.modules.length)].name } : null; },
-    // (and in a list of modules, opened to its knobs and jacks, or closed again)
-    run: (c, a) => { const m = /** @type {RackModule} */ (rackModule(String(a.name))); U.design.rackDo = { find: m.name }; U.design.rackOpen = U.design.rackOpen === m.name ? '' : m.name;
-      if (!U.room.id || U.page !== 'studios') U.design.sel = m.nodes[0]; } },
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
   { id: 'design.textDraft', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); U.design.terr = ''; U.design.tline = 0; } },
@@ -1046,5 +1013,4 @@ function D_(/** @type {{ about: string }} */ t) { const s = t.about.toLowerCase(
 // the program's listing for the page (S88Micro.listing), and what each node of the graph is
 // Saved programs may carry a price from an earlier chip revision.
 A.designCost = p => p.px?.length ? PX.cost(p) : p.cost || 0;
-A.designListing = s => { const p = A.designProg(s); return !p ? [] : toolOfProg(p) === 'VOICE' ? (p.wave ? MC.listing(p.wave) : []) : kitOf(toolOfProg(p)).listing(p); };
 })();

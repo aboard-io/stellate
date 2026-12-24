@@ -60,7 +60,6 @@ Table: Commands on this page
 | [`mix.pdc`](#mix-pdc) | Turns delay compensation on or off. |
 | [`mix.reset`](#mix-reset) | Puts every setting of the master back as it came: the EQ flat and the level 85. |
 | [`mix.smart`](#mix-smart) | Sets the level, EQ and dynamics of every track from its notes and its job in the song. |
-| [`mix.smartClose`](#mix-smartclose) | Closes the window that `mix.smart` opens, and keeps the new mix. |
 | [`mix.smartUndo`](#mix-smartundo) | Puts back the mix from before `mix.smart`. |
 | [`mix.summing`](#mix-summing) | Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little colour. |
 | [`mix.summingDrive`](#mix-summingdrive) | Sets how hard the tracks drive the desk they are added together in. |
@@ -1165,7 +1164,7 @@ Table: Arguments of mix.smart
 | `eq` | true or false | No |  |  | `true` sets only the EQ of each track from what it plays, and leaves the levels and the inserts. |
 | `inserts` | true or false | No |  |  | `false` leaves the inserts as they are. Without it, SMART MIX may choose them. |
 
-> **Note:** A window shows what changed. `mix.smartUndo` puts the old mix back, and `mix.smartClose` keeps the new one.
+> **Note:** `mix.smartUndo` puts the old mix back.
 
 ```spl alone
 mix.smart
@@ -1177,26 +1176,7 @@ song.tracks[1].level: was 80, now 57
 song.mix.gain: was 0, now 3.5
 ```
 
-See also: [`mix.smartUndo`](cmd-mix.md#mix-smartundo), [`mix.smartClose`](cmd-mix.md#mix-smartclose), [`mix.ab`](cmd-mix.md#mix-ab), [Mixing](../mixing.md).
-
-## mix.smartClose
-
-```text
-mix.smartClose
-```
-
-Closes the window that `mix.smart` opens, and keeps the new mix.
-
-Needs: the window that `mix.smart` opens.
-
-```spl alone
-mix.smart
-mix.smartClose
-```
-
-The song does not change.
-
-See also: [`mix.smart`](cmd-mix.md#mix-smart), [`mix.smartUndo`](cmd-mix.md#mix-smartundo).
+See also: [`mix.smartUndo`](cmd-mix.md#mix-smartundo), [`mix.ab`](cmd-mix.md#mix-ab), [Mixing](../mixing.md).
 
 ## mix.smartUndo
 
@@ -1219,7 +1199,7 @@ song.tracks[1].level: was 57, now 80
 song.mix.gain: was 3.5, now 0
 ```
 
-See also: [`mix.smart`](cmd-mix.md#mix-smart), [`mix.smartClose`](cmd-mix.md#mix-smartclose).
+See also: [`mix.smart`](cmd-mix.md#mix-smart).
 
 ## mix.summing
 

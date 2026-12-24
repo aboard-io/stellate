@@ -108,40 +108,7 @@ function setHold(on, data) {
 }
 
 function getPalette() {
-  const root = typeof document !== 'undefined' ? document.documentElement : null;
-  const isDark = !!(root && (root.dataset.theme === 'obsidian' || root.dataset.fxLook === 'solid'));
-  if (isDark) {
-    return {
-      isDark: true,
-      bg: '#0B1014',
-      paneBg: '#0E151B',
-      grid: '#1B2832',
-      gridMajor: '#2A3D4B',
-      axis: '#3D5466',
-      text: '#D8E3EC',
-      muted: '#7B93A4',
-      chA: '#00E676',
-      chAFill: 'rgba(0, 230, 118, 0.14)',
-      chAGhost: 'rgba(0, 230, 118, ',
-      chB: '#38D9FF',
-      chBGhost: 'rgba(56, 217, 255, ',
-      specStroke: '#FFB800',
-      specFill: 'rgba(255, 184, 0, 0.18)',
-      specBackdropFill: 'rgba(255, 184, 0, 0.11)',
-      specBackdropStroke: 'rgba(255, 184, 0, 0.42)',
-      specPeak: 'rgba(255, 224, 130, 0.72)',
-      xyLine: '#00E676',
-      xyDot: 'rgba(56, 217, 255, 0.65)',
-      good: '#00E676',
-      warn: '#FFB800',
-      bad: '#FF453A',
-      trig: '#FFB800',
-      cross: 'rgba(216, 227, 236, 0.45)',
-      tagBg: 'rgba(11, 16, 20, 0.82)',
-    };
-  }
   return {
-    isDark: false,
     bg: '#FFFFFF',
     paneBg: '#FAFAF7',
     grid: '#E8E5DC',

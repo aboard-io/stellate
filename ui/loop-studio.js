@@ -457,7 +457,7 @@ async function buildLoop(n, what, host, w) {
   if (xy) xy.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown'); if (!x && !y) return; const by = (e.shiftKey ? 8 : 2) / 100, drop = d.hold(); if (x) move(ax.key, denorm(ax.key, clamp(norm(ax.key) + x * by, 0, 1))); if (y) move(ay.key, denorm(ay.key, clamp(norm(ay.key) + y * by, 0, 1))); letGo(); drop(); });
   const paintXY = () => {
     if (!xy || !xy.clientWidth) return; const x = norm(ax.key), y = norm(ay.key);
-    live(xy, [x, y, record, xy.clientWidth, doc.documentElement.dataset.theme || '', A.playing()].join(), () => {
+    live(xy, [x, y, record, xy.clientWidth, A.playing()].join(), () => {
       const f = k.fit(xy); if (!f) return; const { g, w: W, h: Hh } = f, c = k.ink(), colour = getComputedStyle(doc.documentElement).getPropertyValue('--' + tone(t)).trim(); g.fillStyle = c.bg; g.fillRect(0, 0, W, Hh);
       g.strokeStyle = c.grid; g.lineWidth = 1; g.beginPath(); for (let i = 1; i < 8; i++) { g.moveTo(W * i / 8, 0); g.lineTo(W * i / 8, Hh); } for (let i = 1; i < 4; i++) { g.moveTo(0, Hh * i / 4); g.lineTo(W, Hh * i / 4); } g.stroke();
       const cx = x * W, flat = Hh * 0.62, top = flat - y * (Hh * 0.62 - 14), wide = 26 - y * 12; // the filter's response: flat, its peak, its fall

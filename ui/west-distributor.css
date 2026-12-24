@@ -104,13 +104,6 @@
 }
 
 /* Hand-scrawled vector pen/pencil handwriting — zero font glyphs */
-.wd-hand-stroke {
-  fill: none;
-  stroke: #1d1914;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
 
 /* Hand-scrawled pencil & smeared carbon strokes */
 .wd-chassis-fill {

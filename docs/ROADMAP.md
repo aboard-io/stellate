@@ -49,7 +49,7 @@ The [live player](PLAYER.md) tracks two hands, checks guitar grips and applies m
 
 ## Checkpoint · December 16
 
-`main` includes the full multi-phase evolution ([Next-Generation Master Plan](archive/2026-12-21/NEXT-PLAN.md), Phases 1–6), rebuilt WebAssembly engine (`ui/s88engine.wasm`), and follow-up polish:
+`main` includes the full multi-phase evolution, rebuilt WebAssembly engine (`ui/s88engine.wasm`), and follow-up polish:
 
 - **Universal Instrument & Synthesis (`BUILT` v2 + `PlayerNet`):** 100 Hz `int8` GRU `PlayerNet` (`src/stellate88/PlayerNet.h`, 5 ROM cards in `ui/cards/*.bin`) trained with BPTT + Adam + STE QAT (`tools/playernet_train/train_cards.mjs`) plus optional WAV corpus extractor (`wav_features.mjs`); melodic `VOX-ML` vocal engine and CV onset intelligibility fix alongside all classic voices; `BUILT` v2 multi-osc synth (`PolyBLEP`, `Supersaw`, `FM`, `Noise`, `ZDF` filters, wavefolder, chorus, Neural-DDSP), full GM-128 (`gm-bank.spl`), 47-zone GM Drum Kit (`gm-drums.spl`), and 7 surreal hybrids wired directly into the `SOUND` preset picker and `SCRIPT` catalog.
 - **Notation & Visuals:** Bidirectional ABC 2.2 engine & SMuFL-proportioned vector `STAFF` view in `NOTES` (`ui/os/music/abc.js`), vendored `abc2svg` (`ui/vendor/abc2svg-1.js`, `abc2svg.ttf`) for SVG engraving and export, and updated 24 px drawings (`eraser`, `newnotes`, `stutter`, `studyLeave`, `budget`).
@@ -168,7 +168,7 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 - [x] Make short SPL examples easy for people and models to adapt ([docs/llm](llm/), `tools/spl/spl_schema.mjs`, `spl_verify.mjs`, and live `SCRIPT` editor diagnostics & Tab-completions).
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
-- [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match at both picture sizes. Keep native Plasma for its lower chip cost and wider range of settings.
+- [ ] Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match at both picture sizes. Keep native Plasma for its lower chip cost and wider range of settings.
 
 [Note edit diagnostics](../ui/docs/panels.md#errors) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/commands/design.js) cover constructors, handwritten maps, helpers and loop variations.
 
@@ -246,4 +246,4 @@ Three.js against the video engine for Spinning Solid, before December 2026: 2.6 
 
 Test fewer primary destinations against composition tasks. Maintain the picture engine and existing hosts. Defer new hosts, plugin distribution, large synthesis additions and library expansion until the existing instrument is coherent. Review licensing, accessibility, reliability and the [issue register](ISSUES.md) before publishing.
 
-[Principles](VISION.md) · [Engineering map](ARCHITECTURE.md) · [Shipped work](archive/2026-12-13/SHIPPED.md) · [Earlier work](archive/2026-12-13/ROADMAP-DONE.md) · [Previous plans](archive/2026-12-12/)
+[Principles](VISION.md) · [Engineering map](ARCHITECTURE.md)

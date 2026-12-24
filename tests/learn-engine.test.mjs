@@ -144,40 +144,6 @@ test('drums.spl: all 9 phases parse and model answers pass S88Drums.check', () =
   }
 });
 
-test('parseManualJson parses arrange.json schema without JSON fallback', () => {
-  const data = JSON.parse(fs.readFileSync(path.join(rootDir, 'ui/manual/arrange.json'), 'utf8'));
-  const blocks = L.parseManualJson(data);
-  assert.ok(blocks.some(b => b.kind === 'lead'), 'missing lead block');
-  assert.ok(blocks.filter(b => b.kind === 'p').length >= 3, 'missing about paragraphs');
-  assert.ok(blocks.filter(b => b.kind === 'area').length >= 5, 'missing area cards');
-  assert.ok(!blocks.some(b => String(b.txt || '').startsWith('{')), 'raw JSON leaked into manual blocks');
-});
-
-test('parseManualJson handles ALL 24 manual JSON chapters cleanly with zero raw JSON or cmds', () => {
-  const dir = path.join(rootDir, 'ui/manual');
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
-  assert.equal(files.length, 24, `expected 24 manual files, found ${files.length}`);
-  for (const f of files) {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    const blocks = L.parseManualJson(raw);
-    assert.ok(blocks.length >= 3, `${f}: too few blocks (${blocks.length})`);
-    assert.ok(blocks.some(b => b.kind === 'title'), `${f}: missing title`);
-    assert.ok(blocks.some(b => b.kind === 'lead'), `${f}: missing lead`);
-    for (const bl of blocks) {
-      assert.equal(bl.cmds, undefined, `${f}: should not leak raw internal cmds chips`);
-      assert.ok(!/^\s*[\[{]/.test(String(bl.txt || '')), `${f}: raw JSON leaked into ${bl.kind}`);
-    }
-    if (f === 'icons.json') {
-      assert.ok(blocks.some(b => b.kind === 'icon_list' && b.items.length > 0), 'icons.json missing icon_list');
-    } else if (Array.isArray(raw.howto) && raw.howto.length > 0) {
-      assert.ok(blocks.some(b => b.kind === 'howto' && b.steps.length > 0), `${f}: missing howto steps`);
-    }
-    const plain = L.formatManualPlainText(raw);
-    assert.ok(plain.length > 80, `${f}: plain text too short`);
-    assert.ok(!plain.trim().startsWith('{'), `${f}: plain text starts with raw JSON`);
-  }
-});
-
 test('transposing each diatonic triad preserves its two stacked thirds', () => {
   for(let key=0;key<12;key++) for(let degree=0;degree<7;degree++){
     const [a,b,c] = L.diatonicChordMidis(degree,key);

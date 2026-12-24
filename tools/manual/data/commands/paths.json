@@ -137,8 +137,7 @@
    "see": [
     "paths.lay",
     "paths.addPlace",
-    "paths.save",
-    "paths.edit"
+    "paths.save"
    ]
   },
   "paths.name": {
@@ -298,24 +297,6 @@
    "see": [
     "paths.free",
     "path.point"
-   ]
-  },
-  "paths.edit": {
-   "about": "Opens the chosen path of the library as a graph, with time across and the place up. Used again, it closes the graph.",
-   "needs": "a path in the library",
-   "example": "paths.new name=\"RISE\"\npaths.edit",
-   "see": [
-    "paths.pick",
-    "paths.place"
-   ]
-  },
-  "paths.pick": {
-   "about": "Chooses the path of the library that the page shows and `paths.edit` opens.",
-   "needs": "a path in the library",
-   "example": "paths.new name=\"RISE\"\npaths.pick i=0",
-   "see": [
-    "paths.edit",
-    "paths.new"
    ]
   },
   "paths.lay": {

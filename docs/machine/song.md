@@ -435,7 +435,7 @@ mangle.add type="ARP"
 mangle.param i=0 k="oct" value=2
 ```
 
-The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or built with the `design.*` commands ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
+The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove` and `mangle.saveSet`. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or built with the `design.*` commands ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
 
 The code is `src/stellate88/Mangles.cpp`, whose table is `M.MANGLES` on the screen. The tests are `tests/mangle.test.mjs`, `tests/commands/mangles.js` and, for an operator's chain, `tests/s88opmangle.cpp`.
 
@@ -851,7 +851,7 @@ Each table is up to 32 `rows` and `ops`, a bit for each operator it works on. A 
 
 Notes struck within 30 ms of each other join one chord, up to eight. Hard restart is for written notes, and not for one that slides. A patch with its filter OFF and a FILTER table gets a LOW 12. Lanes and routes can move DRIVER SPEED, VIB DEPTH, VIB SPEED, VIB DELAY and PORTAMENTO.
 
-The commands are `drv.add`, `drv.preset`, `drv.value`, `drv.row.add`, `drv.row.value`, `drv.clear`, `drv.remove`, and `sound.toDriver`, which turns a patch into one. The code is in `src/stellate88/Synth.cpp` and `Engine.cpp`. The test is `tests/s88driver.cpp`. [Section 63](voices.md#63-chip-macros-chip-voices-and-the-buzzer) has the chip voices that build on it.
+The commands are `drv.add`, `drv.preset`, `drv.value`, `drv.row.add`, `drv.row.value`, `drv.clear` and `drv.remove`. The code is in `src/stellate88/Synth.cpp` and `Engine.cpp`. The test is `tests/s88driver.cpp`. [Section 63](voices.md#63-chip-macros-chip-voices-and-the-buzzer) has the chip voices that build on it.
 
 ## 40. Tunings
 
@@ -908,4 +908,4 @@ A sample can be as long as there is room for, up to ten minutes. What does not f
 | `machine.gm`, `machine.archive` | the other ROM cards |
 | `machine.dac`, `machine.led` | the converter, the LED filter |
 
-The code is `ui/os/app/memory.js` and `ui/os/app/budget.js`. The tests are `tests/s88budget.cpp` and `tests/s88cards.cpp`.
+The code is `ui/os/app/budget.js`. The tests are `tests/s88budget.cpp` and `tests/s88cards.cpp`.

@@ -25,12 +25,6 @@ A.budget = () => {
 /** @returns {Partial<EngineBudget>} */
 A.budgetRaw = () => { A.budget(); return mem.r || {}; };
 if (window.S88Web) window.S88Web.budgetRaw = A.budgetRaw;
-A.budgetAsk = () => { mem.at = 0; };
-// the track had a note taken by the budget in the last 300 ms
-A.stealFlash = (/** @type {number} */ t) => now() - (flash.at[t] || -1e9) < 300;
-const MB = (/** @type {number} */ b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
 // what a note of a patch takes, said
 A.patchCost = (/** @type {Partial<Patch> | null | undefined} */ p) => M.patchCost ? M.patchCost(p) : 0;
-// what the page's drawing reads
-A.budgetParts = { MB, FREE: B.pool };
 })();

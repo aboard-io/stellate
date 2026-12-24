@@ -23,7 +23,6 @@
 
 .ne-modal .ne-sub-tag { white-space: nowrap; overflow: hidden; max-width: 100%; box-sizing: border-box; }
 
-html[data-theme="obsidian"] .ne-modal .ne-row:is(.is-black, .is-root, .is-chord) .ne-key { color: #111; }
 /* the pattern is panned by its names and its ruler; a finger on the steps draws */
 .ne-modal .ne-grid { touch-action: pan-x pan-y; outline: none; box-shadow: none; }
 

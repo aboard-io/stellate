@@ -11,7 +11,7 @@ EMCC=${EMCC:-em++}
 OBJ=build-wasm
 # every engine source but the plugin's own (Plugin.cpp, and Files.cpp: the desktop's disk): a new file needs no line here
 SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Plugin|Files) ;; (*) echo $n ;; esac; done)
-# Optional multi-core WebAssembly threads (requires COOP/COEP headers, e.g. scripts/serve_ui.py):
+# Optional multi-core WebAssembly threads (requires COOP/COEP headers, e.g. node tools/serve.mjs):
 #   MT=1 sh wasm/build.sh   -> outputs ui/s88engine-mt.js + ui/s88engine-mt.wasm
 #   sh wasm/build.sh        -> outputs ui/s88engine.js + ui/s88engine.wasm (default single-threaded)
 THREAD_FLAGS=""

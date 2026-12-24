@@ -16,7 +16,6 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const p = /** @type {Patch | undefined} */ (O.get(c.s, PP(c))); return p ? p.ops[k] : undefined; };
 const isFm = (/** @type {Partial<Operator> | null | undefined} */ o) => !!o && (o.type === 'FM6' || o.type === 'FM4');
-A.fmIs = isFm;
 // an FM operator's voice, whole (a short one filled from INIT)
 A.fmVoice = (/** @type {Operator} */ o) => F.voice(o.type, /** @type {number[] | undefined} */ (o.fm));
 // the FM operator a command means: the one it names, else the one shown wide, else the one selected, else the first
@@ -86,17 +85,7 @@ function param(kind, i) {
   if (i < 113) return { p: X4[(i - 93) % 5], op: F.ORDER4[Math.floor((i - 93) / 5)] };
   return { p: /** @type {FmParam[]} */ ([['REVERB', 'The release slowed past its last part'], ['FOOT P', 'Kept in the file'], ['FOOT A', 'Kept in the file']])[i - 113], op: 0 };
 }
-A.fmParam = param;
 A.fmLabel = (/** @type {string} */ kind, /** @type {number} */ i) => param(kind, i).p[0];
-// how a number reads (its choice's name, or as formatted, or itself)
-A.fmFmt = (/** @type {string} */ kind, /** @type {number} */ i) => { const x = param(kind, i).p[2]; return Array.isArray(x) ? (/** @type {number} */ v) => x[v] || String(v) : x || ((/** @type {number} */ v) => String(v)); };
-A.fmOpts = (/** @type {string} */ kind, /** @type {number} */ i) => { const x = param(kind, i).p[2]; return Array.isArray(x) ? x : null; };
-// where an operator's number is (op 1..6 or 1..4, its field by name)
-A.fmAt = (/** @type {string} */ kind, /** @type {number} */ op, /** @type {string} */ key) => {
-  const j = (kind === 'FM6' ? OP6 : OP4).findIndex(p => p[0] === key); if (j >= 0) return F.opAt(kind, op) + j;
-  const x = X4.findIndex(p => p[0] === key); return x >= 0 && kind === 'FM4' ? F.xAt(op) + x : -1;
-};
-A.fmG = (/** @type {string} */ kind, /** @type {string} */ key) => F.AT[kind][key];
 
 // ======================================================================= the wide editor and the operator shown
 A.fmWideOp = () => { const k = U.fmWide, pt = A.patch(); return k != null && k >= 0 && U.fmWideT === U.track && pt && pt.ops[k] && isFm(pt.ops[k]) ? k : -1; };
@@ -153,7 +142,6 @@ const userBank = (kind, name) => {
   const list = all.filter(p => !cat || (p && p.cat === cat)).slice(0, 32).map(p => { const o = /** @type {Operator} */ ((/** @type {Patch} */ (/** @type {any} */ (p).patch)).ops.find(q => q && q.type === kind)); return A.fmVoice(o); });
   return { cat: cat || 'USER', list };
 };
-A.fmUserBank = userBank;
 const safe = (/** @type {string} */ s) => String(s || 'VOICE').trim().replace(/[^A-Za-z0-9 _\-]/g, '').replace(/\s+/g, '_') || 'VOICE';
 // ======================================================================= the bank page's bank
 // the one loaded (LOAD BANK), else one made from the user presets of the kind (as SAVE BANK gathers them), INIT past them
@@ -196,13 +184,8 @@ C.defs('fm', [
       def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? F.INIT[o.type][a.i | 0] : 0; } },
     gen: (c, r) => { const k = fmK(c); if (k < 0) return null; const o = /** @type {Operator} */ (opOf(c, k)); // (any but the name's, and FM4's kept pitch envelope)
       let i = rnd(r, o.type === 'FM6' ? 145 : 100); if (o.type === 'FM4' && i >= 77) i += 16; return { k, i, value: rnd(r, F.MAX[o.type][i] + 1) }; } },
-  { id: 'fm.wide', args: { k: 'int' }, label: (c, a) => A.fmWideOp() === (a.k | 0) ? 'NARROW' : 'EDIT', icon: (c, a) => 'T_' + ((opOf(c, a.k | 0) || {}).type || 'FM6'), when: kOk, needs: needFm, on: (c, a) => A.fmWideOp() === (a.k | 0),
-    tip: (c, a) => A.fmWideOp() === (a.k | 0) ? 'Back to four operators side by side' : 'Edit the voice across the whole width: its operators, envelopes and algorithm', gen: genK,
-    run: (c, a) => { U.fmWide = A.fmWideOp() === (a.k | 0) ? -1 : a.k | 0; U.fmWideT = U.track; U.op = a.k | 0; if (U.page !== 'sound') Host.go('sound'); } },
   { id: 'fm.op', args: { k: 'int', op: 'int' }, label: (c, a) => 'OP ' + a.op, noIcon: 'its number', when: (c, a) => { const o = opOf(c, a.k | 0); return !!o && isFm(o) && a.op >= 1 && a.op <= (o.type === 'FM6' ? 6 : 4); }, needs: needFm,
     on: (c, a) => (U.fmOp || 1) === a.op, tip: (c, a) => 'Show operator ' + a.op, gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, op: 1 + rnd(r, 4) }; }, run: (c, a) => { U.fmOp = a.op; } },
-  { id: 'fm.view', args: { v: 'int' }, label: 'FM VIEW', short: (c, a) => ['ENVELOPE', 'KEYS', 'BANK'][a.v] || 'ENVELOPE', noIcon: 'its label', on: (c, a) => (U.fmView || 0) === a.v, when: (c, a) => a.v === 0 || a.v === 1 || a.v === 2,
-    tip: (c, a) => ['Each operator\'s envelope, level and pitch', 'Each operator\'s keyboard scaling and velocity', 'The bank of 32: hear, send, reorder, rename, save'][a.v] || '', gen: (c, r) => ({ v: rnd(r, 3) }), run: (c, a) => { U.fmView = a.v; } },
   { id: 'fm.name', args: { k: 'int' }, label: 'VOICE NAME', noIcon: 'text', when: kOk, needs: needFm, tip: 'Name the voice: ten characters, as the file holds it',
     prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: c => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return o ? F.name(o.type, A.fmVoice(o)) : ''; }, max: 10, upper: true },
     gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, value: 'VOICE ' + rnd(r, 99) }; },

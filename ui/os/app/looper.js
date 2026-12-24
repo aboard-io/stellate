@@ -22,10 +22,6 @@ const K = (/** @type {CommandArgs} */ a) => (a && a.k != null ? Math.max(0, Math
 const L = (/** @type {CommandArgs} */ a) => A.loopOf(K(a));
 const has = (/** @type {CommandArgs} */ a) => L(a).frames > 0;
 const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k: rnd(r, N) });
-/** a loop's state in a word: EMPTY, ARMED, REC, PLAY, DUB, STOP @param {LoopState} l */
-A.loopWord = l => (l.pend && l.state !== 'EMPTY' && l.state !== 'STOP' ? l.state + '>' + l.pend : l.state);
-/** a loop's length, in bars and beats ('2 BARS', '3 BEATS') @param {LoopState} l */
-A.loopLen = l => l.steps?A.durationName(l.steps).toUpperCase():'';
 
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
@@ -234,17 +230,9 @@ C.defs('looper', [
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
     run:(c,a)=>act(a.k,'ORIGINAL')},
 
-  {id:'loss.lfo',args:{k:'int'},label:'LFO',noIcon:'a view',tip:'Move one control as each pass is recorded',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on,whyNot:'Switch to track sends first',on:(c,a)=>U.looper.lfo===a.k,
-    gen:gk,run:(c,a)=>{U.looper.deck=undefined; U.looper.lfo=U.looper.lfo===a.k?undefined:a.k;}},
   {id:'loss.phase',args:{k:'int'},label:'RESTART',noIcon:'a clock',tip:'Restart the clock and keep every completed pass',
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!c.s.loss[a.k].target,whyNot:'Choose an LFO target first',gen:gk,
     run:(c,a)=>act(a.k,'REPHASE')},
-  {id:'loss.deck',args:{k:'int'},label:'DECK',noIcon:'a view',tip:'Switch between track sends and machine settings',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.medium && !!c.s.loss?.[a.k]?.on,
-    on:(c,a)=>U.looper.deck===a.k,gen:gk,run:(c,a)=>{U.looper.lfo=undefined; U.looper.deck=U.looper.deck===a.k?undefined:a.k;}},
-  {id:'loss.view',args:{},label:'LOSS STUDIO',noIcon:'a tab',tip:'Route tracks to the four loops',on:()=>!!U.looper.loss,
-    gen:()=>({}),run:()=>{ U.looper.lfo=U.looper.deck=undefined; U.looper.loss=!U.looper.loss; }},
   {id:'loss.source',args:{k:'int'},label:'TRACKS',noIcon:'a switch',writes:['loss'],tip:'Use the track sends instead of the external input',
     on:(c,a)=>!!c.s.loss?.[a.k]?.on,when:(c,a)=>a.k>=0 && a.k<N && ready(a.k),whyNot:'Finish recording before switching inputs',
     gen:gk,run:(c,a)=>[route(c.s,a.k,{on:c.s.loss?.[a.k]?.on?0:1,monitor:0,solo:0,bypass:0})]},

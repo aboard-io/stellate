@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title>ex:floppy</title>
-  <path d="M4.5 3.5h12.5l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5h-13a1.5 1.5 0 0 1-1.5-1.5v-14a1.5 1.5 0 0 1 1.5-1.5z"/>
-  <rect x="7" y="11" width="10" height="9.5" style="fill:var(--accent,#2c3)"/>
-  <path d="M7 18l3-3 2 2 2-1.5 3 2.5" stroke-width="1.5"/>
-  <rect x="8" y="3.5" width="8" height="5" fill="currentColor" stroke-width="1.5"/>
-</svg>

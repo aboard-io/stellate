@@ -573,13 +573,4 @@ C.lint = () => {
   return out;
 };
 
-// ======================================================================= a surface's own gestures (scope 'ui')
-// Regions that only scroll, type into a field, or choose in an open menu: the command only names it.
-C.defs('ui', [
-  { id: 'view.scroll', args: {}, label: 'SCROLL', noIcon: 'a gesture', tip: 'Scroll', gen: () => ({}), run: () => null },
-  { id: 'text.type', args: {}, label: 'TYPE', noIcon: 'a gesture', tip: 'Type. Enter keeps it, Escape cancels', gen: () => ({}), run: () => null },
-  { id: 'menu.choose', args: {}, label: 'CHOOSE', noIcon: 'a gesture', tip: 'Choose an item', gen: () => ({}), run: () => null },
-  { id: 'list.choose', args: {}, label: 'CHOOSE', noIcon: 'a gesture', tip: 'Choose a row', gen: () => ({}), run: () => null },
-  { id: 'dialog.answer', args: {}, label: 'ANSWER', noIcon: 'a gesture', tip: 'Answer the question', gen: () => ({}), run: () => null },
-]);
 })();

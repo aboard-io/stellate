@@ -61,7 +61,6 @@ A fitting report says how close a model is to a recording of the real instrument
 | --- | --- |
 | `docs/FIT.md` | How a model is fitted to recordings |
 | `docs/MODELING_REPORT.md` | The results for the modelled instruments |
-| `docs/DRUM_CALIBRATION_REPORT.md` | The results for the drums |
 | `docs/VOICE-MEASURED.md` | What was measured from singers |
 
 ## Screens, pictures and other hosts
@@ -74,10 +73,6 @@ A fitting report says how close a model is to a recording of the real instrument
 | `docs/SCENES-AND-LOSS.md` | Films made of scenes, and Loss |
 | `docs/STUDIO_HOSTS.md` | How to use the composer and the song format from other programs |
 | `docs/IPHONE.md` | The phone apps |
-
-## Work that is finished
-
-The folder `docs/archive` holds plans and reports that are no longer kept up to date, in folders by date.
 
 ## Related topics
 

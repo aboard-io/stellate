@@ -1,6 +1,6 @@
 # The Eurorack builder
 
-`#/rack` opens it. Choose a patch or an empty case, put modules in, patch them with cords, and play the result from a track.
+It is a room in the Library. Choose a patch or an empty case, put modules in, patch them with cords, and play the result from a track.
 A rack is an instrument like any other: it opens in a window over the timeline, its knobs take lanes and controllers, and it is
 saved with the song. [Racks and studios as instruments](STUDIO-INSTRUMENTS.md) covers that part.
 
@@ -44,10 +44,35 @@ CUBE, CUBE MIX, TOUCH, TRACK IN and SLOTS are in [A rack as a cube](RACK-CUBE.md
 BUCKETS is the one delay inside a case: up to 85 ms, so a cord can sweep it, feed it back or carry its sound on. ECHO and
 SPRINGS are longer, and come after OUTPUT.
 
-[Beside the Doepfer A-100](RACK-A100.md) lists that whole line and what does each one's job here.
-
 SCOPE draws what goes into it. The drawing is worked out by the page from the patch, on the key held or on A, not taken from
 the sound playing.
+
+### Which module does it
+
+| To | Use |
+|---|---|
+| Swap filter slopes and shapes, sixteen of them | POLE MIXER |
+| Put three resonant peaks on one sound, each with its own LFO | THREE PEAKS |
+| Sweep notches, or many stages of phase | PHASER |
+| Add octaves below a sound, or tones at the pitch divided by 1 to 24 | SUB OCTAVES, MIXTURE |
+| Clip the top and bottom of a wave apart | TOP AND BOTTOM |
+| Make one oscillator sound like five | WAVE CLOUD |
+| Get metallic, clocked noise for cymbals and cowbells | DIGITAL NOISE |
+| Have a tone that chases another, or one that rises for ever | CHASER, ENDLESS |
+| Make a flanger, a chorus or a plucked string | BUCKETS, with a cord back to its input |
+| Turn a signal upside down with a voltage | RING, OFFSETS |
+| Fade through four sounds with one voltage | FOUR FADES |
+| Set each stage of an envelope by a cord | CV ENVELOPE |
+| Bring in vibrato late | LATE LFO |
+| Have four sines a quarter turn apart | QUARTERS |
+| Delay a trigger, compare two voltages, or toggle a gate | GATE TOOLS |
+| Run a sequence backwards, back and forth or at random | DIRECTOR |
+| Repeat a step quickly | RATCHET |
+| Hold random pitches to a chord | CHORD FINDER |
+| Pick the loudest or the lowest of four voltages | MOST AND LEAST |
+| Step through eight inputs, send one sound to eight outputs, or pass a voltage down a line | MANY TO ONE, ONE TO MANY, HAND DOWN |
+
+A rack is mono, so nothing in it pans. Each key held is a whole case, so a chord needs no module with four of a thing.
 
 ## A module of your own
 

@@ -270,8 +270,6 @@ A.roomMelody = () => {
 const spanWords = (/** @type {number} */ d) => { const w = ['A UNISON', 'A SECOND', 'A THIRD', 'A FOURTH', 'A FIFTH', 'A SIXTH', 'A SEVENTH', 'AN OCTAVE'];
   return d <= 7 ? w[d] : 'AN OCTAVE AND ' + w[Math.min(7, d - 7)]; };
 A.melodyCells = { BAR, CELL, CPB };
-/** a pitch for a note put in at S where nothing was: the note before's, else the root of the bar's chord @param {number} s */
-A.melodyPitchAt = s => { const before = tune().filter(q => q.s < s).pop(); if (before) return before.n; const r = chordAt(Math.floor(s / BAR)).pcs[0]; return 60 + ((r - key() + 12) % 12) + key(); };
 
 C.defs('studios', [
   { id: 'room.melody.tap', args: { s: 'int', n: 'int', l: 'int?' }, label: 'A NOTE', icon: 'pencil', tip: 'Put a note of the tune here, or take it out',

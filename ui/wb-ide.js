@@ -128,7 +128,6 @@ function escHtml(s) {
 
 function detectLang(cat, meta, text) {
   if (cat === 'commands') return 'cmd';
-  if (cat === 'manual') return 'doc';
   const s = String(text || '');
   if (cat === 'micro' || /^\s*effect\s+[A-Za-z0-9_-]+/m.test(s)) return 'dsp';
   if (/^\s*[\[{]/.test(s) && cat !== 'spllib' && cat !== 'ui' && cat !== 'music') {
@@ -786,23 +785,6 @@ function renderWipeGraphHtml(meta) {
     '</svg></div>';
 }
 
-function renderManualHtml(meta) {
-  const about = Array.isArray(meta.about) ? meta.about : [];
-  const areas = Array.isArray(meta.areas) ? meta.areas : [];
-  return '<div class="wb-vis-card wb-manual-view">' +
-    '<div class="wb-vis-hdr"><span class="wb-badge t-cyan">MANUAL</span><span class="wb-badge">' + areas.length + ' AREAS</span></div>' +
-    '<div class="wb-vis-title">' + escHtml(meta.title || '') + '</div>' +
-    (meta.lead ? '<p class="wb-manual-lead">' + escHtml(meta.lead) + '</p>' : '') +
-    about.slice(0, 3).map(p => '<p class="wb-vis-desc">' + escHtml(p) + '</p>').join('') +
-    (areas.length ? '<div class="wb-manual-areas">' + areas.slice(0, 8).map(a =>
-      '<div class="wb-manual-area"><strong>' + escHtml(a.name || '') + '</strong>' +
-      (a.where ? '<div class="wb-manual-where">' + escHtml(a.where) + '</div>' : '') +
-      '<p>' + escHtml(a.text || '') + '</p>' +
-      (Array.isArray(a.cmds) && a.cmds.length ? '<div class="wb-chips">' + a.cmds.map(c => '<span class="wb-chip">' + escHtml(c) + '</span>').join('') + '</div>' : '') +
-      '</div>'
-    ).join('') + '</div>' : '') +
-  '</div>';
-}
 
 function renderCommandCardHtml(method) {
   if (!method) return '';
@@ -857,8 +839,6 @@ function renderVisualHtml(opts) {
     parts.push(renderFxCardHtml(meta));
   } else if (cat === 'wipes' && meta && meta.type === 'wipes') {
     parts.push(renderWipeGraphHtml(meta));
-  } else if (cat === 'manual' && meta && meta.type === 'manual') {
-    parts.push(renderManualHtml(meta));
   } else if (cat === 'commands' && method) {
     parts.push(renderCommandCardHtml(method));
   } else if (analysis) {

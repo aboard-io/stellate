@@ -227,4 +227,3 @@ Some subjects have a document of their own, which goes further than this one:
 
 <!-- /sections -->
 
-The working log this specification replaced is [in the archive](archive/STELLATE88-LOG.md), with the same section numbers.

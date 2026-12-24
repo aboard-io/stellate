@@ -8,7 +8,7 @@ const U = window.S88State.U;
 const C = window.S88C;
 const Doc = window.S88Doc;
 const A = window.S88App;
-const { bandApi, rnd, clamp, ROLES, FAM_COL, AMOUNTS, recCache, bandOf, aboutOf, select, amount, LENGTHS, bandMembers, bandLength, buildOpts, lastStep, COLS, yearOf, yearText, era, shownOf, names, line, tell, smartMixBuilt, serial, mixIn, undo, pickArgs } = A.bandParts;
+const { bandApi, clamp, ROLES, FAM_COL, AMOUNTS, recCache, bandOf, aboutOf, select, amount, LENGTHS, bandMembers, bandLength, buildOpts, lastStep, COLS, yearOf, yearText, era, shownOf, names, line, tell, smartMixBuilt, serial, mixIn, undo, pickArgs } = A.bandParts;
 // ======================================================================= the genres: from the band, or ui/genres.json
 // (the list's state: one object, so the page's drawing and the core's commands share it)
 /** @type {GenreList} */
@@ -152,7 +152,6 @@ function newSong(name, o = {}) {
     } catch (e) { tell("Couldn't make it: " + /** @type {Error} */ (e).message); }
   });
 }
-A.bandBuild = (/** @type {string} */ name) => newSong(name, { play: false });
 A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed, lesson = false) => {
   const options = lesson ? null : buildOpts();
   return serial(() => makeSong(name, seed, options));
@@ -201,9 +200,6 @@ C.defs('band', [
     gen: () => ({ part: 0 }),
     run: (c, a) => { if (U.band.hold?.part === a.part) delete U.band.hold;
       else U.band.hold = { part: a.part, seed: M.song.band.score.seeds[a.part] }; } },
-  { id: 'band.search', args: { value: 'str' }, label: 'SEARCH A GENRE', noIcon: 'text', tip: 'Search by genre, place, family, meter, scale, instrument or score', gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'GREG', 'X'][rnd(r, 4)] }),
-    run: (c, a) => { U.band.q = String(a.value || ''); const v = U.band.q.toUpperCase(), list = genres(), hit = v && (list.find(g => g.name.startsWith(v)) || list.find(g => g.name.includes(v)) || shownOf(list)[0]); if (hit) select(hit.name); } },
-  { id: 'band.any', args: {}, label: 'ANY GENRE', icon: 'dice', tip: 'A random genre', gen: () => ({}), run: () => { const list = genres(), g = list[Math.floor(Math.random() * list.length)]; if (g) select(g.name); } },
   { id: 'band.pick', args: { name: 'str' }, label: 'A GENRE', icon: 'star', when: (c, a) => known(a.name), tip: 'Pick this genre', gen: pickArgs,
     run: (c, a) => { select(a.name); U.band.reveal = null; } },
   { id: 'band.play', args: { name: 'str' }, label: (c, a) => 'PLAY A NEW ' + (a.name || '') + ' SONG', icon: 'play', when: (c, a) => known(a.name),
@@ -220,7 +216,6 @@ C.defs('band', [
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => mixIn(a.genre).then(() => null) },
   { id: 'band.undo', args: {}, label: 'UNDO', icon: 'undo', when: () => !!lastStep(), whyNot: () => 'Nothing made here to undo', needs: () => known(U.band.genre) ? ['band.newSong', { genre: U.band.genre }] : null,
     tip: () => lastStep() ? 'Undo ' + lastStep() + ', at the next bar' : 'Undo the last NEW SONG or MIX IN', gen: () => ({}), run: () => { undo(); } },
-  { id: 'band.toArrange', args: {}, label: 'OPEN IN ARRANGE', icon: 'pSong', tip: 'See this song on ARRANGE', gen: () => ({}), run: () => { A.toArrange(); } },
 ]);
 // without the composer: the genre's tempo, key and chords on an empty song
 /** @param {string} name @param {number} seed @returns {SongData} */

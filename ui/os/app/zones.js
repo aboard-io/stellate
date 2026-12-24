@@ -18,10 +18,6 @@ const needZone = c => (A.zones(c.s).length ? null : ['zone.add', {}]);
 const gz = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => (A.zones(c.s).length ? { z: rnd(r, A.zones(c.s).length) } : null);
 A.ZONE_CH = ['ALL'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1)));
 A.TRACK_CH = ['OFF'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1)));
-/** a zone's keys as read: 'C-1 TO G9' @param {KeyZone} z */
-A.zoneKeys = z => M.noteName(z.lo) + ' TO ' + M.noteName(z.hi);
-/** the zones a key down at vel on channel ch (0: the screen's, as channel 1) plays, as the engine sends it @param {number} key @param {number} [vel] @param {number} [ch] */
-A.zonesOf = (key, vel = 100, ch = 0) => A.zones().filter(z => z.t < M.song.tracks.length && key >= z.lo && key <= z.hi && (!z.ch || z.ch === (ch || 1)) && vel >= (z.vlo || 1) && vel <= (z.vhi || 127));
 
 // a new zone for track t: the whole keyboard when there are none; else the keys above the top zone, or the top zone
 // split in two (at middle C when it spans it): BASS then LEAD, ADD ZONE twice, is a split
@@ -44,11 +40,6 @@ A.zoneLearn = key => {
   C.exec(l.end === 'lo' ? 'zone.lo' : 'zone.hi', { z: l.z, value: key & 127 });
   Host.say((l.end === 'lo' ? 'LOW' : 'HIGH') + ': ' + M.noteName(key & 127));
   return true;
-};
-// (each frame a surface shows the zones: a key the engine has seen since LEARN was pressed)
-A.zonesPoll = () => {
-  const l = U.zones.learn, k = M.status && typeof M.status.keyIn === 'number' ? M.status.keyIn : null;
-  if (l && k != null && k !== l.seen) A.zoneLearn(k & 127);
 };
 
 C.defs('zones', [
@@ -104,8 +95,6 @@ C.defs('zones', [
 // A track's port, channel and LOCAL are the song's; the ports' devices, offsets and clock, and the clock's source, are
 // this machine's (a browser keeps them, the plugin's state the engine's part)
 const MS = U.midi, PN = ['A', 'B', 'C', 'D'];
-A.MIDI_TABS = ['ZONES', 'OUT', 'CLOCK'];
-A.MIDI_PORT = PN;
 A.TRACK_PORT = ['OFF'].concat(PN);
 const KEY = 's88.midi';
 const store = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } })();
@@ -118,13 +107,6 @@ A.midiApply = () => {
   if (store && !M.plugin) try { store.setItem(KEY, JSON.stringify({ out: MS.out, offset: MS.offset, clock: MS.clock, src: MS.src, clockIn: MS.clockIn, web: MS.web })); } catch (e) { /* kept for this run */ }
   if (M.midiSetup) M.midiSetup({ out: MS.out, offset: MS.offset, clock: MS.clock, src: A.midiSrc(), clockIn: MS.clockIn });
 };
-/** the clock in: {lock, bpm} when another clock leads, else null */
-A.midiLock = () => {
-  if (!A.midiSrc()) return null;
-  if (M.plugin) return { lock: !!(M.status && /** @type {any} */ (M.status).hostClock), bpm: M.transport && M.transport.bpm || 0 };
-  const c = M.midiClock ? M.midiClock() : null;
-  return { lock: !!(c && c.lock), bpm: c ? c.bpm : 0 };
-};
 const devs = (/** @type {'inputs' | 'outputs'} */ k) => (M.midiPorts ? M.midiPorts()[k] : []);
 const devAt = (/** @type {'inputs' | 'outputs'} */ k, /** @type {string} */ id) => { const i = devs(k).findIndex(d => d.id === id); return i < 0 ? 0 : i + 1; };
 const portOk = (/** @type {CommandArgs} */ a) => a.p >= 0 && a.p < 4;
@@ -136,8 +118,6 @@ if (M.ready) M.ready.then(() => {
 }).catch(() => {});
 
 C.defs('zones', [
-  { id: 'midi.tab', args: { v: 'int' }, label: 'MIDI TAB', noIcon: 'its words', short: (c, a) => A.MIDI_TABS[a.v] || '', on: (c, a) => (MS.tab | 0) === a.v, when: (c, a) => a.v >= 0 && a.v < 3,
-    tip: (c, a) => ['Split or layer the keyboard', 'Send the tracks to other gear', 'Keep time with other gear'][a.v] || '', gen: (c, r) => ({ v: rnd(r, 3) }), run: (c, a) => { MS.tab = a.v; } },
   { id: 'midi.port', args: { p: 'int', value: 'int?' }, label: 'DEVICE', noIcon: 'a choice', when: (c, a) => !M.plugin && portOk(a), whyNot: 'The host routes the MIDI',
     tip: (c, a) => 'The device port ' + PN[a.p] + ' sends to', get: (c, a) => devAt('outputs', MS.out[a.p]), opts: () => ['NONE'].concat(devs('outputs').map(d => d.name)),
     gen: (c, r) => ({ p: rnd(r, 4), value: 0 }), run: (c, a) => { const d = devs('outputs')[(a.value | 0) - 1]; MS.out[a.p] = d ? d.id : ''; A.midiApply(); } },

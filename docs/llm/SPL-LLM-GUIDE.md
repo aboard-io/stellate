@@ -8,7 +8,7 @@ node tools/spl_verify.mjs path/to/file.spl --json
 node tools/spl_verify.mjs path/to/file.spl --audition /tmp/out.wav
 ```
 
-The full machine-readable contract (all 1645 commands, 85 libraries, 65 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
+The full machine-readable contract (all 1490 commands, 84 libraries, 65 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
 
 ---
 
@@ -81,7 +81,7 @@ design.instrument inst=i
 
 ## 3. Template: Interactive Studio Room (`use "room"`)
 
-Valid surfaces: `rack`, `counterpoint`, `band`, `ear`, `mix`, `chords`, `melody`, `form`, `tape`, `dj`, `dnb`, `cube`. Valid studio icons: `studioAcid`, `studioCabinet`, `studioDnb`, `studioEast`, `studioFux`, `studioGrains`, `studioLoss`, `studioMelody`, `studioOsc`, `studioPulse`, `studioReel`, `studioTape`, `studioWest`, `studioWest200`.
+Valid surfaces: `rack`, `counterpoint`, `band`, `ear`, `mix`, `chords`, `melody`, `form`, `tape`, `dj`, `dnb`, `cube`. Valid studio icons: .
 
 ```spl
 # @title Filter Lab

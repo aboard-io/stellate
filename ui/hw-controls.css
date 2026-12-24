@@ -438,90 +438,15 @@
 }
 
 /* ---- Component Library Section 14 Showcase ---- */
-.cl-hw-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px;
-}
 
-.cl-hw-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: var(--b3);
-  font-family: var(--mono);
-}
 
-.cl-hw-card-hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 5px;
-}
 
-.cl-hw-title {
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-}
 
-.cl-hw-sub {
-  font-size: 9px;
-  font-weight: 700;
-  opacity: 0.78;
-}
 
-.cl-hw-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
 
-.cl-hw-jacks {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 4px;
-  border-top: 1px solid currentColor;
-  font-size: 8.5px;
-  font-weight: 900;
-}
 
-.cl-hw-jack-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
 
-.cl-hw-family {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 10px;
-}
 
-.cl-hw-kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 32px;
-}
 
-.cl-hw-kind-lbl {
-  display: block;
-  margin-bottom: 8px;
-  font: 600 10px/12px var(--mono);
-  color: var(--mut);
-}
 
-.cl-hw-kind > .hw-bank {
-  align-items: flex-end;
-}
 
-.cl-hw-across {
-  width: 320px;
-  max-width: 100%;
-}

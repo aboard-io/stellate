@@ -27,14 +27,12 @@ Table: Commands on this page
 | [`paths.delPlace`](#paths-delplace) | Removes a place from a path of the library. |
 | [`paths.delete`](#paths-delete) | Deletes a path from the library. |
 | [`paths.derive`](#paths-derive) | Adds a new path to the library, made from another one. |
-| [`paths.edit`](#paths-edit) | Opens the chosen path of the library as a graph, with time across and the place up. |
 | [`paths.free`](#paths-free) | Chooses whether each note starts a path from its first place, or goes on from where the last note left it. |
 | [`paths.fromMorph`](#paths-frommorph) | Turns the AUTOMORPH of an operator into a path of the library, and lays the path on the operator. |
 | [`paths.keep`](#paths-keep) | Puts a path of the sound into the library, with the name KEPT, so that other sounds can use it. |
 | [`paths.lay`](#paths-lay) | Lays a path of the library on the selected sound. |
 | [`paths.name`](#paths-name) | Names a path of the library. |
 | [`paths.new`](#paths-new) | Adds a path to the library of the song. |
-| [`paths.pick`](#paths-pick) | Chooses the path of the library that the page shows and `paths.edit` opens. |
 | [`paths.place`](#paths-place) | Moves a place on a path of the library, or changes the time to reach it. |
 | [`paths.point`](#paths-point) | Sets where a path of the library loops, or where it waits for the key to go up. |
 | [`paths.record`](#paths-record) | Keeps a movement of an operator's point as a path that loops, and lays it on the operator. |
@@ -479,25 +477,6 @@ song.paths length: was 1, now 2
 
 See also: [`paths.copy`](cmd-paths.md#paths-copy), [`paths.tool`](cmd-paths.md#paths-tool).
 
-## paths.edit
-
-```text
-paths.edit
-```
-
-Opens the chosen path of the library as a graph, with time across and the place up. Used again, it closes the graph.
-
-Needs: a path in the library.
-
-```spl alone
-paths.new name="RISE"
-paths.edit
-```
-
-The song does not change.
-
-See also: [`paths.pick`](cmd-paths.md#paths-pick), [`paths.place`](cmd-paths.md#paths-place).
-
 ## paths.free
 
 ```text
@@ -669,32 +648,7 @@ paths.new name="RISE"
 song.paths: added a list of 1
 ```
 
-See also: [`paths.lay`](cmd-paths.md#paths-lay), [`paths.addPlace`](cmd-paths.md#paths-addplace), [`paths.save`](cmd-paths.md#paths-save), [`paths.edit`](cmd-paths.md#paths-edit).
-
-## paths.pick
-
-```text
-paths.pick i=WHOLE
-```
-
-Chooses the path of the library that the page shows and `paths.edit` opens.
-
-Table: Arguments of paths.pick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
-
-Needs: a path in the library.
-
-```spl alone
-paths.new name="RISE"
-paths.pick i=0
-```
-
-The song does not change.
-
-See also: [`paths.edit`](cmd-paths.md#paths-edit), [`paths.new`](cmd-paths.md#paths-new).
+See also: [`paths.lay`](cmd-paths.md#paths-lay), [`paths.addPlace`](cmd-paths.md#paths-addplace), [`paths.save`](cmd-paths.md#paths-save).
 
 ## paths.place
 

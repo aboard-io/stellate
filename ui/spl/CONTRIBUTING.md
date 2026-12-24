@@ -25,7 +25,6 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [studios](studios) | [Phone studios, rooms and desks](studios/README.md) |
 | [panels](panels) | [Tools for the notes you pick](../docs/panels.md) |
 | [lessons](lessons), [courses](courses) | [Things that teach](#lessons-and-courses) |
-| [faces](faces) | [Which controls a panel shows](faces/README.md) |
 | [libraries](libraries) | Functions other scripts `use` |
 
 A folder may have folders in it, one deep. A script is still known by its name alone, `effects/wah` for `effects/filter/wah.spl`, so names may not repeat within a kind, and moving a file breaks nothing. Names are lowercase letters, digits and hyphens. A library's is 32 letters at most.

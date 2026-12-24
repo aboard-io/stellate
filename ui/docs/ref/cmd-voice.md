@@ -4,7 +4,7 @@
 
 A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.
 
-The commands act on one VOICE operator of the selected sound. It is the one that `voice.wide` opened, or the selected operator, or else the first VOICE operator. `op.kind` makes one.
+The commands act on one VOICE operator of the selected sound. It is the selected operator, or else the first VOICE operator. `op.kind` makes one.
 
 The commands that start with `voice.own` change the voice itself: the length of its throat, its range, its character. The first change copies the values of the voice type into the sound. `voice.type` puts the values of a type back, and `voice.keep` saves yours.
 
@@ -78,7 +78,6 @@ Table: Commands on this page
 | [`voice.scatter`](#voice-scatter) | Sets how far apart in time the singers start a note. |
 | [`voice.scoop`](#voice-scoop) | Sets how far off its pitch a note starts before the singer finds it. |
 | [`voice.shape`](#voice-shape) | Moves the effort, the jaw and the vibrato together, for one gesture that you can draw as a lane. |
-| [`voice.show`](#voice-show) | Chooses the picture beside the voice's settings. |
 | [`voice.singerEngine`](#voice-singerengine) | Gives one singer an engine of its own. |
 | [`voice.singers`](#voice-singers) | Sets how many singers each voice has. |
 | [`voice.spread`](#voice-spread) | Sets how far from the pitch each singer starts before it finds the note. |
@@ -87,7 +86,6 @@ Table: Commands on this page
 | [`voice.style`](#voice-style) | Chooses the way of singing, or speech. |
 | [`voice.tongue`](#voice-tongue) | Moves the tongue on every vowel. |
 | [`voice.type`](#voice-type) | Chooses who sings. |
-| [`voice.values`](#voice-values) | Shows the voice's own values on the page, or the settings of the singer. |
 | [`voice.vib`](#voice-vib) | Sets how wide the vibrato swings. |
 | [`voice.vibDelay`](#voice-vibdelay) | Sets how long a note takes to reach its full vibrato. |
 | [`voice.vibRate`](#voice-vibrate) | Sets how fast the vibrato swings. |
@@ -1881,32 +1879,6 @@ song.tracks[6].patch.ops[0].shape: was 50, now 70
 
 See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.open`](cmd-voice.md#voice-open), [`voice.vib`](cmd-voice.md#voice-vib).
 
-## voice.show
-
-```text
-voice.show v=WHOLE
-```
-
-Chooses the picture beside the voice's settings.
-
-Table: Arguments of voice.show
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 the vowel square, 1 the throat, 2 the cube. |
-
-Needs: a VOICE operator.
-
-```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.show v=1
-```
-
-The song does not change.
-
-See also: [`voice.square`](cmd-voice.md#voice-square).
-
 ## voice.singerEngine
 
 ```text
@@ -2144,26 +2116,6 @@ song.tracks[6].patch.ops[0].voice: added a map
 ```
 
 See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`voice.own.len`](cmd-voice.md#voice-own-len), [`preset.load`](cmd-sound.md#preset-load).
-
-## voice.values
-
-```text
-voice.values
-```
-
-Shows the voice's own values on the page, or the settings of the singer.
-
-Needs: a VOICE operator.
-
-```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.values
-```
-
-The song does not change.
-
-See also: [`voice.show`](cmd-voice.md#voice-show).
 
 ## voice.vib
 

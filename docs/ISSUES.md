@@ -24,8 +24,6 @@ A lesson's place, its undo and the edits since the last save are kept only while
 - FM envelopes and pitch against recordings. Say it is an approximation where there is none.
 - Placing a photo with no screen, and writing a long piece with the composer.
 
-Older lists, some of it mended since: [gaps](archive/2026-12-12/GAPS.md), [walkthrough](archive/2026-12-12/PLAN-2026-12-12.md), [chip plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md), [engine review](archive/2026-12-12/ENGINE-REVIEW.md). Look at the code before opening one again.
-
 ## Study recovery
 
 Tried by hand on a Mac before December 2026, and not repeated since. A study started without saving can be undone only until the page closes.

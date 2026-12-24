@@ -29,8 +29,8 @@ These are not part of the manual. They say how the program is built, and why.
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Where things are, what happens to a press, builds and tests |
 | [Moving out of the Studio](MOVE.md) | What the old interface does, where each thing goes in the new one, and the order |
+| [The engine, reviewed](ENGINE-REVIEW.md) | The review of December 2026 whose numbered changes the engine's comments cite |
 | [The signal chain, measured](SIGNAL-CHAIN.md) | Every stage a sample passes, its limits, what it measures, what to fix next |
-| [What Surge XT teaches](SURGE.md) | Its oscillators, mixing and levels beside ours: what we took, and what to take next |
 | [SMART MIX](SMART-MIX.md) | How it listens, where it puts each part, and how we know it does |
 | [The specification](STELLATE88.md) | Every part, by section number. Comments in the code cite it |
 | [The genre model](GENRE-MODEL.md), [genres](GENRES.md) | What a genre holds, how unlike they come out, what is weak, and how to write one |
@@ -41,7 +41,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [The icons](icons/METAPHORS.md) | What each one is a picture of |
 | [Access](ACCESSIBLE.md) | What works by keyboard and with a screen reader, and the plan |
 | [Send in a script](../ui/spl/CONTRIBUTING.md) | Where files go, and what to run |
-| [Write a tutorial](../ui/tutorials/README.md), [a studio](../ui/spl/studios/README.md), [a face](../ui/spl/faces/README.md) | The files, and their fields |
+| [Write a tutorial](../ui/tutorials/README.md), [a studio](../ui/spl/studios/README.md) | The files, and their fields |
 
 ### The instruments
 
@@ -66,7 +66,7 @@ These are not part of the manual. They say how the program is built, and why.
 | | |
 | --- | --- |
 | [The model kit](MODEL_KIT.md), [fitting](FIT.md) | How a model is matched to a recording |
-| [Modeling report](MODELING_REPORT.md), [drum calibration](DRUM_CALIBRATION_REPORT.md) | What was measured |
+| [Modeling report](MODELING_REPORT.md) | What was measured |
 
 ### Where it stands
 
@@ -75,5 +75,4 @@ These are not part of the manual. They say how the program is built, and why.
 | [What this is for](VISION.md) | One page |
 | [Show someone in ten minutes](DEMO.md) | A script for a demonstration |
 | [Open checks](ISSUES.md) | What is broken or unproved |
-| [The plan](ROADMAP.md), [the streams of work](ux/STREAMS.md) | |
-| [The archive](archive/) | Finished plans, old reports and the documents these replaced |
+| [The plan](ROADMAP.md) | |

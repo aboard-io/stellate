@@ -80,7 +80,7 @@ body.pl { background: var(--pl-ground) }
 .kn { display: flex; flex-wrap: wrap; gap: 8px 4px; align-content: center; flex: 1; justify-content: center }
 .well { background: var(--tint); border-radius: 10px; box-shadow: var(--pl-sunk) }
 .pl .sound { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; width: 300px; flex: none; border-radius: 14px; background: var(--c); color: #fff; padding: 16px 18px; text-align: left; box-shadow: 0 3px 12px rgba(24,30,34,.24), 0 1px 0 rgba(255,255,255,.4) inset; position: relative; overflow: hidden }
-.sound .kind { position: absolute; left: 14px; top: 12px; display: flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--c) 82%, #000); border-radius: 9px; padding: 3px 10px 3px 6px; z-index: 1 } .sound .kind span, .withic span, .browse li button > span:first-child { display: grid } .withic { display: flex; gap: 7px; align-items: center }
+.sound .kind { position: absolute; left: 14px; top: 12px; display: flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--c) 82%, #000); border-radius: 9px; padding: 3px 10px 3px 6px; z-index: 1 } .sound .kind span, .browse li button > span:first-child { display: grid }
 .sound canvas { position: absolute; left: 0; top: 0; width: 100%; height: 62%; opacity: .95 }
 .sound strong { font-size: 21px; line-height: 1.2; font-weight: 700; position: relative } .sound small { font-size: 14px; position: relative; display: flex; gap: 5px; align-items: center }
 .pl .padb { border-radius: 11px; min-height: 52px; font-weight: 600; background: linear-gradient(#fff, #e9ecec); box-shadow: var(--pl-lift); padding: 4px 6px; overflow: hidden; text-overflow: ellipsis }
@@ -176,16 +176,12 @@ body.pl { background: var(--pl-ground) }
 .draw.compact .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
 .draw.compact .g-sec > header { margin-bottom: 4px; height: 22px }
 .pl .draw.compact .g-cells .pl-knob svg { width: 50px; height: 50px }
-.pl .draw.compact .g-cells .pl-knob.sL svg { width: 58px; height: 58px }
-.pl .draw.compact .g-cells .pl-knob.sS svg { width: 44px; height: 44px }
 .draw.compact .pc-fd { min-height: 112px }
 .draw.compact .pc-fd .way { min-height: 68px }
 @media (max-height: 760px) and (min-width: 821px) {
   .draw .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
   .draw .g-sec > header { margin-bottom: 4px; height: 22px }
   .pl .draw .g-cells .pl-knob svg { width: 50px; height: 50px }
-  .pl .draw .g-cells .pl-knob.sL svg { width: 58px; height: 58px }
-  .pl .draw .g-cells .pl-knob.sS svg { width: 44px; height: 44px }
   .draw .pc-fd { min-height: 112px }
   .draw .pc-fd .way { min-height: 68px }
 }
@@ -196,7 +192,7 @@ body.pl { background: var(--pl-ground) }
 .g-sec h3 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .g-acts { display: flex; align-items: center; gap: 4px; flex: none } .pl .g-acts .pl-b { min-height: 26px; min-width: 26px; padding: 0 6px !important; font-size: 13px } .pl .g-more { color: var(--pl-soft); gap: 3px } .pl .g-more:hover { color: var(--pl-ink) }
 .g-in { flex: 1; min-height: 0; display: flex; gap: 12px } .g-in.down { flex-direction: column } .g-in.down > .g-body { width: 100%; flex: none !important } .g-body { min-width: 0; min-height: 0; display: flex; flex-direction: column } .g-body > * { flex: 1; min-height: 0; min-width: 0 }
 .g-cells { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 0 } .g-cells > * { min-width: 0; min-height: 0; align-self: center; justify-self: center; max-width: 100% } .g-sec.off .g-cells, .g-sec.off .g-body, .g-mod.off .g-cells, .g-mod.off .g-body { opacity: .45 }
-.pl .g-cells .pl-knob { width: 100% !important; gap: 3px } .pl .g-cells .pl-knob svg { width: 60px; height: 60px } .pl .g-cells .pl-knob.sL svg { width: 70px; height: 70px } .pl .g-cells .pl-knob.sS svg { width: 52px; height: 52px } .pl .g-cells .pl-knob.look b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .g-cells .pl-knob { width: 100% !important; gap: 3px } .pl .g-cells .pl-knob svg { width: 60px; height: 60px } .pl .g-cells .pl-knob.look b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .g-cells .pc-fd { height: 100%; align-self: stretch; width: 100% } .g-cells .pc-sl { width: calc(100% - 14px) } .g-cells .pc-pad { width: calc(100% - 12px); height: 100% } .g-cells .pc-pad .way { height: auto; flex: 1 } .g-cells .pc-bars { display: flex; gap: 3px; height: 100%; width: 100%; justify-content: center } .g-cells .pc-bar .way { height: auto; flex: 1 } .g-cells .g-cube { width: 100%; height: 100% }
 .g-cells label, .g-cells .fld { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 7px !important; width: calc(100% - 10px) !important; min-width: 0; max-width: none; min-height: 0; font-size: 13px !important; font-weight: 600 } .g-cells label .pl-pick, .g-cells .fld .pl-in { width: 100% !important; max-width: none } .g-cells .fld b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .sw { width: 46px; height: 27px; border-radius: 14px; background: #b9bfc0; padding: 3px; box-shadow: var(--pl-sunk) } .sw i { display: block; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 3px rgba(0,0,0,.4) } .pl .sw[aria-checked=true] { background: var(--c, var(--pl-ink)) } .sw[aria-checked=true] i { margin-left: 19px }

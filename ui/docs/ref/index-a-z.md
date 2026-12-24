@@ -1499,7 +1499,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words in a mangle block](words-mangle.md)
 - [Words in an effect block](words-effect.md)
 - [Words to sing](../spl-notation.md#words-to-sing), Notation in strings
-- [Work that is finished](../engineering.md#work-that-is-finished), Engineering notes
 - [Work through a lesson](../lessons.md#work-through-a-lesson), Lessons and listening
 - [Write a turn of twelve steps](../play-minuet.md#write-a-turn-of-twelve-steps), Follow along: Minuet
 - [Write autumn](../tree.md#write-autumn), A tree in four seasons

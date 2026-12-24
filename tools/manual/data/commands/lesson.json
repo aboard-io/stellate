@@ -122,16 +122,6 @@
     "course.check"
    ]
   },
-  "course.staff": {
-   "about": "Changes between the staff, where you read both voices, and the grid, where you edit the notes.",
-   "needs": "a course that shows a score. `course.show` opens it",
-   "changes": "the screen, not the song",
-   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.staff",
-   "see": [
-    "course.read",
-    "scores"
-   ]
-  },
   "course.read": {
    "about": "Shows one step of the score on the grid and on the keys, and selects the note there.",
    "args": {
@@ -141,7 +131,6 @@
    "changes": "the screen, not the song",
    "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.read step=16",
    "see": [
-    "course.staff",
     "course.mark"
    ]
   },

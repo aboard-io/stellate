@@ -185,7 +185,6 @@ function fit(k, part) {
   return { ok, says };
 }
 A.roomFit = () => { const s = A.roomStep(); return s && s.section && s.part != null ? fit(s.section, s.part) : null; };
-A.roomForm = () => form;
 
 // ---- listening (the ear surface): a question played, a choice picked. Each question picks a choice, a line of it
 // and a root at random; a pick right counts, a pick wrong names what it was and plays it again
@@ -638,7 +637,6 @@ try { kept = JSON.parse((typeof localStorage !== 'undefined' && localStorage.get
 /** where a room's progress is kept: a band room's, a genre at a time */
 const progressId = () => U.room.genre && spec && spec.surface === 'band' ? U.room.id + ':' + U.room.genre : U.room.id;
 const save = () => { if (!U.room.id) return; kept[progressId()] = { done: U.room.done.slice(), step: U.room.step }; try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private mode */ } };
-A.roomProgress = (/** @type {string} */ id) => { const k = kept[id]; if (k) return k.done.filter(Boolean).length; return Object.keys(kept).filter(x => x.startsWith(id + ':') && kept[x].done.some(Boolean)).length; }; // (a band room: the genres you began)
 
 // ---- takes: what you made in a room is never thrown away. LEAVE keeps it, and the room opens on it next time
 // (START FRESH builds the room anew; the take before stays in the list, the last few kept)
@@ -656,7 +654,6 @@ const keepTake = () => {
   try { localStorage.setItem(TAKES, JSON.stringify(takes)); } catch (e) { takes[U.room.id] = list.slice(0, 1); try { localStorage.setItem(TAKES, JSON.stringify(takes)); } catch (e2) { /* full or private: the take lives till reload */ } }
   return true;
 };
-A.roomTakes = (/** @type {string} */ id) => (takes[id] || []).length;
 A.roomDropTakes = (/** @type {string} */ id) => { delete takes[id]; try { localStorage.setItem(TAKES, JSON.stringify(takes)); } catch (e) { /* private mode */ } };
 
 // ---- going to a step
@@ -879,10 +876,6 @@ C.defs('studios', [
     run: async () => { if (U.room.phase === 'do' && !U.room.ran.includes('room.another')) U.room.ran.push('room.another');
       if (M.song.band?.study || spec?.listen) { U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); if (U.room.phase === 'do') C.exec('transport.play'); return null; } // (a study: another take of the same score)
       await anotherExample(); return C.exec('room.example'); } },
-  { id: 'room.tab', args: { tab: 'str' }, label: (c, a) => String(a.tab || 'ALL'), noIcon: 'its name',
-    tip: (c, a) => 'Filter studios by ' + String(a.tab || 'ALL').toLowerCase(),
-    when: (c, a) => ['ALL', 'PLAY', 'LESSON', 'LOOPS', 'TOOLS', 'MINE'].includes(String(a.tab || '')), on: (c, a) => U.room.tab === a.tab,
-    gen: () => ({ tab: 'ALL' }), run: (c, a) => { U.room.tab = String(a.tab); if (U.scrolls['st.grid']) U.scrolls['st.grid'].v = 0; } },
   { id: 'room.compare', args: {}, label: () => U.room.ab ? 'AFTER' : 'BEFORE', icon: 'undo', on: () => !!U.room.ab,
     tip: () => U.room.ab ? 'Switch back to your change on this step' : 'Hear how this step sounded before your changes',
     when: () => !!spec && !U.room.busy && !!stepBefore && (!!U.room.ab || JSON.stringify(M.song) !== stepBefore) && ['rack', 'band', 'counterpoint'].includes(spec.surface),

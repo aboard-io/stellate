@@ -8,7 +8,7 @@ Most commands here act on the pattern shown now: the current pattern of the sele
 
 Tracks, patterns, sections, steps and notes are counted from 0. A step is a sixteenth note while the track's division is 1/16, and a bar of 4/4 then has 16 steps. A note is a map. `s` is its first step, `l` its length in steps and `v` its velocity. `n` is its key, where 60 is middle C. On a drum track `n` is the pad, 0 to 7. [Notes and the note editor](../notes.md) lists every field.
 
-The commands that start with `roll` and `notes.view` change what the note editor shows. They do not change the song. The commands that start with `step` need a track in MONO. The commands that start with `phrase` need a melodic track, and they count bars from 1.
+The commands that start with `roll` change what the note editor shows. They do not change the song. The commands that start with `step` need a track in MONO. The commands that start with `phrase` need a melodic track, and they count bars from 1.
 
 Table: Commands on this page
 
@@ -33,7 +33,6 @@ Table: Commands on this page
 | [`notes.set`](#notes-set) | Changes what is given of several notes at once, and leaves the rest of each note as it was. |
 | [`notes.svg`](#notes-svg) | Saves the pattern as a drawn score, in an SVG file with the name of the pattern. |
 | [`notes.transpose`](#notes-transpose) | Moves the selected notes up or down by a number of semitones. |
-| [`notes.view`](#notes-view) | Chooses how the note editor shows a melodic pattern. |
 | [`pattern.clear`](#pattern-clear) | Removes every note, automation lane and SUB from the pattern shown now. |
 | [`pattern.delete`](#pattern-delete) | Deletes the pattern shown now. |
 | [`pattern.double`](#pattern-double) | Makes the pattern twice as long, with its notes again in the second half. |
@@ -59,10 +58,8 @@ Table: Commands on this page
 | [`roll.glue`](#roll-glue) | Chooses the glue in the note editor: clicking a note joins it to the next one at its pitch. |
 | [`roll.loudness`](#roll-loudness) | Chooses the loudness tool in the note editor: dragging a note up or down changes its velocity. |
 | [`roll.scissors`](#roll-scissors) | Chooses the scissors in the note editor: clicking inside a note cuts it there. |
-| [`roll.scrollx`](#roll-scrollx) | Scrolls the note editor along the pattern. |
 | [`roll.select`](#roll-select) | Selects the selection tool of the note editor. |
 | [`roll.snap`](#roll-snap) | Sets the grid that drawing and moving keep to, in steps. |
-| [`roll.sub`](#roll-sub) | Selects the SUB tool of the note editor. |
 | [`roll.zoom`](#roll-zoom) | Makes the steps of the note editor wider or narrower, or its rows taller or shorter. |
 | [`step.accent`](#step-accent) | Turns the accent of a step on or off. |
 | [`step.gate`](#step-gate) | Adds a note to an empty step, or removes the note of a step that has one. |
@@ -635,31 +632,6 @@ song.tracks[1].patterns[0].notes[3].n: was 48, now 53
 
 See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`note.edit`](cmd-pattern.md#note-edit).
 
-## notes.view
-
-```text
-notes.view v=WHOLE
-```
-
-Chooses how the note editor shows a melodic pattern.
-
-Table: Arguments of notes.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 is the piano roll, 1 is one column for each step with its note, slide and accent, and 2 is a staff. |
-
-Errors: `THE STEPS VIEW IS FOR MONO TRACKS` when `v` is 1 on another kind of track. `DRUM TRACKS USE THE DRUM GRID` on a drum track.
-
-```spl alone
-track.select t=1
-notes.view v=1
-```
-
-The song does not change.
-
-See also: [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.zoom`](cmd-pattern.md#roll-zoom).
-
 ## pattern.clear
 
 ```text
@@ -1216,7 +1188,7 @@ roll.draw
 
 The song does not change.
 
-See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.md#roll-sub), [`roll.chord`](cmd-pattern.md#roll-chord).
+See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.chord`](cmd-pattern.md#roll-chord).
 
 ## roll.eraser
 
@@ -1257,7 +1229,7 @@ roll.fold value=1
 
 The song does not change.
 
-See also: [`roll.zoom`](cmd-pattern.md#roll-zoom), [`notes.view`](cmd-pattern.md#notes-view).
+See also: [`roll.zoom`](cmd-pattern.md#roll-zoom).
 
 ## roll.glue
 
@@ -1313,31 +1285,6 @@ The song does not change.
 
 See also: [`note.split`](cmd-pattern.md#note-split), [`roll.glue`](cmd-pattern.md#roll-glue).
 
-## roll.scrollx
-
-```text
-roll.scrollx by=WHOLE
-```
-
-Scrolls the note editor along the pattern.
-
-Table: Arguments of roll.scrollx
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  | The number of steps. A negative number scrolls towards the start. The view stops at either end. |
-
-```spl alone
-roll.zoom axis="x" to=60
-roll.scrollx by=4
-roll.zoom axis="x" to=0
-# The steps are as wide as fits again.
-```
-
-The song does not change.
-
-See also: [`roll.zoom`](cmd-pattern.md#roll-zoom).
-
 ## roll.select
 
 ```text
@@ -1380,22 +1327,6 @@ The song does not change.
 
 See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sel.move`](cmd-select.md#sel-move).
 
-## roll.sub
-
-```text
-roll.sub
-```
-
-Selects the SUB tool of the note editor. A drag then makes a SUB, a part of the pattern with versions that take turns.
-
-```spl alone
-roll.sub
-```
-
-The song does not change.
-
-See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sub.add`](cmd-select.md#sub-add).
-
 ## roll.zoom
 
 ```text
@@ -1422,7 +1353,7 @@ roll.zoom axis="both" to=0
 
 The song does not change.
 
-See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.fold`](cmd-pattern.md#roll-fold).
+See also: [`roll.fold`](cmd-pattern.md#roll-fold).
 
 ## step.accent
 

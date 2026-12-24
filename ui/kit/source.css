@@ -1,5 +1,4 @@
 /* A script and its files, in a room. */
-.sys-drawer-body:has(.src) { display: flex; flex-direction: column; overflow: hidden; padding: 0; container: src / inline-size; }
 .src { display: grid; grid-template: minmax(0, 1fr) / 236px minmax(0, 1fr) 290px; gap: 0; flex: 1 1 0; min-height: 0; height: auto; background: var(--bg); color: var(--ink); }
 .src > * { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 

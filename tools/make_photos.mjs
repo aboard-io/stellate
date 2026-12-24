@@ -64,7 +64,7 @@ for (const p of list) {
   if (want.length && !want.includes(p.id)) continue;
   const src = decode(await download(p)), o = Object.assign({}, DEF, ...['fit', 'zoom', 'x', 'y', 'bright', 'contrast', 'colours', 'dither', 'poster'].filter(k => p[k] != null).map(k => ({ [k]: p[k] })));
   const made = PH.make(src, W, H, defPal(), o), f = join(out, p.id + '.png');
-  // its colours moved from entries 1 up to 192 up: PAINT's first 191 (every icon's of the clip art disk) stay, so an
+  // its colours moved from entries 1 up to 192 up: PAINT's first 191 stay, so an
   // icon stamped on it or a sprite over it keeps its colours
   if (made.n > 256 - TOP) throw new Error(p.id + ': ' + made.n + ' colours, more than ' + (256 - TOP));
   const pal = defPal(); for (let k = 0; k < made.n; ++k) pal[TOP + k] = made.pal[1 + k];

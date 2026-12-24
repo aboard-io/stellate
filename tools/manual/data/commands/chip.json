@@ -171,17 +171,6 @@
     "op.trick"
    ]
   },
-  "drv.scroll": {
-   "about": "Scrolls a table on the page by four rows.",
-   "args": {
-    "d": "1 for down, -1 for up."
-   },
-   "needs": "more rows in that direction",
-   "example": "track.select t=1\ndrv.preset name=\"CHORD ARP\"\ndrv.scroll tab=0 d=1",
-   "see": [
-    "drv.row.sel"
-   ]
-  },
   "chip.add": {
    "about": "Gives the sound a chip, with eight empty macros. The sound plays as before until an operator becomes a chip voice or a macro has a tick.",
    "needs": "a sound that has no chip yet",

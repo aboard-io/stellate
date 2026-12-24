@@ -139,9 +139,9 @@ function focusStudy() {
   if (st.goal?.kind==='pad') U.pad=st.goal.pad;
   if (st.goal) U.roll.fold=0;
   U.roll.tool=0; U.roll.xs=0; U.roll.zoom={notes:{x:0,y:0},drum:{x:0,y:0}};
-  if (C.when('notes.view',{v:steps?1:0})) C.exec('notes.view',{v:steps?1:0});
+  U.roll.view=steps?1:0;
   const lane=st.actions.find(a=>a.cmd==='lane.set');
-  if (lane) C.exec('lane.tab',{j:lane.args.j});
+  if (lane) U.roll.lane=lane.args.j;
   if (C.get(video?'go.vid':'go.notes')) C.exec(video?'go.vid':'go.notes',{});
 }
 // Only count steps reported by the audio transport. A paused transport
@@ -343,7 +343,7 @@ const DO = {
     if (U.design.text != null && U.design.text !== A.designText(A.designProg(M.song)))
       return K.err('Apply or revert your draft in Design before opening another program.');
     C.exec('design.prog', { value: chip.index });
-    C.exec('design.view', { value: 2 });
+    U.design.view = 2;
     C.exec('go.design', {});
     if (U.console.open) C.exec('console.open', {});
   },

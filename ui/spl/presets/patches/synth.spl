@@ -134,7 +134,7 @@ push(presets, patch({
   note: "a square that the wheel breaks into noise",
 }))
 
-# Two filters with the drive between them (docs/SURGE.md, lesson 6)
+# Two filters with the drive between them (docs/SIGNAL-CHAIN.md, the voice)
 push(presets, patch({
   name: "Caged lead", cat: "Synth", group: "Lead", tags: ["held", "glide"],
   about: "Its lows taken out before the drive and its top after, so it is fierce and still small.",

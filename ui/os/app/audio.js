@@ -23,10 +23,8 @@ const TOOLS = [{ op: 'CUT', icon: 'del', sel: true, tip: 'Cut the selection out,
   { op: 'STRETCH', icon: 'full', tip: () => 'Make the selection (or the take) ' + stretchBy() + ' times longer at its own pitch, its attacks dissolved' }];
 A.AUDIO_TOOLS = TOOLS;
 const FX_SRC = ['INSERT 1', 'INSERT 2', 'INSERT 3', 'EQ'];
-A.AUDIO_FX = FX_SRC;
 // STRETCH's window: how much of the sound each moment of it blurs together (frames; the engine's stretchTake)
-const WINDOWS = [4096, 16384, 65536], WINDOW_NAMES = ['SHORT', 'MEDIUM', 'LONG'], STRETCH_SECS = 1200;
-A.AUDIO_WINDOWS = WINDOW_NAMES;
+const WINDOWS = [4096, 16384, 65536], STRETCH_SECS = 1200;
 const stretchBy = () => { const v = st().by; return v == null ? 8 : v; };
 const st = () => { if (!U.audio) U.audio = { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }; return U.audio; };
 const isAudio = (/** @type {CommandCtx} */ c) => c.tr.mode === 4;
@@ -44,7 +42,6 @@ A.clipSteps = (/** @type {AudioClip} */ cl, /** @type {number} */ bpm) => {
 };
 const fmtStep = (/** @type {number} */ v) => { const b = Math.floor(v / 16), q = Math.floor((v % 16) / 4), r = Math.floor(v % 4); return (b + 1) + '.' + (q + 1) + (r ? '.' + (r + 1) : ''); }; // (a splice leaves a clip between the steps: the step it starts in)
 const fmtSecs = (/** @type {number} */ f, /** @type {number} */ rate) => (f / rate).toFixed(f < rate * 10 ? 2 : 1) + ' S';
-A.fmtTakeLen = fmtSecs;
 // where a new clip goes: after the track's last clip, on the next bar
 const nextAt = (/** @type {CommandCtx} */ c) => { let e = 0; for (const cl of clips(c)) e = Math.max(e, (cl.at || 0) + A.clipSteps(cl, c.s.bpm || 120)); return Math.ceil(e / 16) * 16; };
 const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type {number | null | undefined} */ at = undefined) => {
@@ -98,7 +95,6 @@ const hasTake = (/** @type {CommandCtx} */ c) => !!(clipOf(c) && takeOf(clipOf(c
 const CLIPF = { at: ['AT', 0, 1 << 20, 0, 4, 'Where the clip starts, by the beat'], loops: ['LOOPS', 1, 64, 1, 1, 'How many times the clip plays, end to end'],
   gain: ['GAIN', -60, 24, 0, 0.5, 'The clip\'s level, in dB'], fadeIn: ['FADE IN', 0, 48000 * 30, 0, 480, 'A fade in from the clip\'s start'],
   fadeOut: ['FADE OUT', 0, 48000 * 30, 0, 480, 'A fade out to the clip\'s end'], lock: ['LOCK', 0, 1, 1, 1, 'Locked, the clip keeps its bars at any tempo. Free, it plays at its own speed'] };
-A.AUDIO_CLIPF = CLIPF;
 // needs (the walk's way in, tests/ui/walk.js): an AUDIO track first, then a clip on it (a take recorded)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const audNeeds = c => { if (!isAudio(c)) return ['track.mode', { v: 3 }]; if (clipOf(c) && takeOf(clipOf(c).media)) return null;
@@ -158,7 +154,6 @@ function peaksOf(id, from, to, cols) {
   Promise.resolve(M.audioPeaks(id, from, to, cols)).then(d => { if (Array.isArray(d)) peaks.set(k, { data: d }); });
   return null;
 }
-A.audioPeaksOf = peaksOf;
 // what the page's drawing reads
 A.audioParts = { rateOf, TOOLS, FX_SRC, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf };
 })();
