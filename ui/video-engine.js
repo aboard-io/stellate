@@ -907,9 +907,46 @@ function drawVseProcedural(g, gen, t, audio, color) {
   g.restore();
 }
 
-function tryDrawVseChip(g, gen, speed, audio, nowMs, color) {
+function resolvePixProg(obj, kind) {
+  if (!obj) return null;
+  if (kind === 'GEN' && obj.pixGen) return obj.pixGen;
+  if (kind === 'FX' && obj.pixFx) return obj.pixFx;
+  const idx = kind === 'GEN' ? obj.prog : obj.fx;
+  if (idx == null || idx < 0) return null;
+  const micro = root.S88 && root.S88.song && root.S88.song.micro;
+  const p = Array.isArray(micro) ? micro[idx] : null;
+  return p && Array.isArray(p.px) && p.px.length && !p.error && p.kind === kind ? p : null;
+}
+
+function tryDrawVseChip(g, gen, speed, audio, nowMs, color, obj) {
   const GPU = root.S88VideoGPU;
-  if (GPU && GPU.renderVseGen) {
+  const pixGen = (gen === 'USER' || (obj && obj.pixGen)) ? resolvePixProg(obj, 'GEN') : null;
+  const pixFx = obj ? resolvePixProg(obj, 'FX') : null;
+  if (GPU && (pixGen || pixFx) && root.S88PixShader) {
+    const lv = clamp((audio && audio.level) || 0, 0, 1);
+    const pixCtx = {
+      t: Math.floor(rt.timeSec * 30),
+      note: (obj && obj.note != null) ? (obj.note | 0) : -1,
+      speed: speed != null ? (speed | 0) : 64,
+      seed: (obj && obj.seed != null) ? (obj.seed >>> 0) : 1,
+      k: (obj && Array.isArray(obj.k)) ? obj.k : [0, 0, 0, 0, 0, 0, 0, 0],
+      w: GPU.VSE_W,
+      h: GPU.VSE_H,
+      keyed: !!(obj && obj.blend === 'KEY'),
+      audioLevel: lv,
+    };
+    if (pixGen && pixFx && GPU.renderPixChain) {
+      const cvs = GPU.renderPixChain(pixGen, pixFx, pixCtx);
+      if (cvs) { g.drawImage(cvs, 0, 0, W, H); return; }
+    } else if (pixGen && GPU.renderPix) {
+      const cvs = GPU.renderPix(pixGen, pixCtx);
+      if (cvs) { g.drawImage(cvs, 0, 0, W, H); return; }
+    } else if (pixFx && obj && obj.fxSrc && GPU.renderPix) {
+      const cvs = GPU.renderPix(pixFx, Object.assign({}, pixCtx, { src: obj.fxSrc, palette: obj.fxPalette }));
+      if (cvs) { g.drawImage(cvs, 0, 0, W, H); return; }
+    }
+  }
+  if (GPU && GPU.renderVseGen && !pixFx) {
     const lv = clamp((audio && audio.level) || 0, 0, 1);
     const cvs = GPU.renderVseGen(gen || 'GLOBE', rt.timeSec, speed != null ? speed : 64, lv, color || '#55ddff');
     if (cvs) {
@@ -936,6 +973,15 @@ function tryDrawVseChip(g, gen, speed, audio, nowMs, color) {
   }
   try {
     const genIdx = Math.max(0, VSE_GENS.indexOf(gen || 'GLOBE'));
+    const PX = root.S88Pix;
+    if (PX && typeof X.prog === 'function') {
+      const gk = pixGen ? PX.encode(pixGen) : null;
+      const gKey = gk ? gk.join(',') : '';
+      if (rt.vseLastPixGen !== gKey) { rt.vseLastPixGen = gKey; X.prog(0, 0, gk); }
+      const fk = pixFx ? PX.encode(pixFx) : null;
+      const fKey = fk ? fk.join(',') : '';
+      if (rt.vseLastPixFx !== fKey) { rt.vseLastPixFx = fKey; X.prog(0, 1, fk); }
+    }
     if (rt.vseLastGen !== gen || rt.vseLastSpd !== speed) {
       rt.vseLastGen = gen;
       rt.vseLastSpd = speed;
@@ -946,6 +992,10 @@ function tryDrawVseChip(g, gen, speed, audio, nowMs, color) {
       X.set(1, X.P.FADER, 0);
       X.set(2, X.P.FADER, 0);
       X.set(3, X.P.FADER, 0);
+    }
+    if (obj && obj.seed != null) X.set(0, X.P.SEED, obj.seed | 0);
+    if (obj && Array.isArray(obj.k)) {
+      for (let j = 0; j < 8; j++) X.set(0, X.P.K0 + j, obj.k[j] | 0);
     }
     if (nowMs - rt.vseLastTick >= 33) {
       rt.vseLastTick = nowMs;
@@ -1386,7 +1436,7 @@ function drawObject(g, obj, p, audio, nowMs, lyricsState) {
       g.scale(sc, sc);
       g.translate(-W * 0.5, -H * 0.5);
     }
-    tryDrawVseChip(g, obj.gen, obj.speed, audio, nowMs, obj.color);
+    tryDrawVseChip(g, obj.gen, obj.speed, audio, nowMs, obj.color, obj);
     g.restore();
     return;
   }

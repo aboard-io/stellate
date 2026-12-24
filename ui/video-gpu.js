@@ -1028,6 +1028,26 @@ void main() {
 }`;
 
 // ======================================================================= STATE & INIT
+const PIX_CACHE_MAX = 32;
+
+function cacheGet(map, key) {
+  if (!map.has(key)) return null;
+  const v = map.get(key);
+  map.delete(key);
+  map.set(key, v);
+  return v;
+}
+function cacheSet(map, key, val, onEvict) {
+  if (map.has(key)) map.delete(key);
+  map.set(key, val);
+  while (map.size > PIX_CACHE_MAX) {
+    const oldestKey = map.keys().next().value;
+    const oldestVal = map.get(oldestKey);
+    map.delete(oldestKey);
+    if (onEvict) onEvict(oldestVal);
+  }
+}
+
 const S = {
   backend: 'CPU', // 'WEBGPU' | 'WEBGL2' | 'CPU'
   adapterName: '',
@@ -1036,6 +1056,8 @@ const S = {
   canvas: null,
   uniformData: new Float32Array(16),
   vseUniformData: new Float32Array(8),
+  pixUniformData: new Int32Array(20),
+  pixPadBuf: null,
   ping: 0,
   // WebGPU objects
   gpu: null,
@@ -1143,8 +1165,42 @@ async function initWebGPU() {
       vseCanvas = null; vseCtx = null; vsePipe = null;
     }
 
+    // Dedicated native WebGPU PixProg resources (shared device, explicit 4-binding layout)
+    const pixBGL = device.createBindGroupLayout({
+      entries: [
+        { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
+        { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+        { binding: 2, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+        { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
+      ],
+    });
+    const pixPipeLayout = device.createPipelineLayout({ bindGroupLayouts: [pixBGL] });
+    const pixUniformBuf = device.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const pixPalTex = makeTex(256, 1, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST);
+    const pixSrcTex = makeTex(1, 1, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC);
+    const pixWipeTex = makeTex(1, 1, GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST);
+    let pixCanvas = null, pixCtx = null;
+    try {
+      pixCanvas = document.createElement('canvas');
+      pixCanvas.width = VSE_W;
+      pixCanvas.height = VSE_H;
+      pixCtx = pixCanvas.getContext('webgpu');
+      if (pixCtx) pixCtx.configure({ device, format, alphaMode: 'premultiplied' });
+    } catch (e) {
+      pixCanvas = null; pixCtx = null;
+    }
+
     S.canvas = canvas;
-    S.gpu = { device, ctx, uniformBuf, texA, texB, pp, ppViews, compPipe, postPipe, compBGs, postBGs, vseCanvas, vseCtx, vseUniformBuf, vsePipe, vseBG };
+    S.gpu = {
+      device, format, ctx, vertMod, uniformBuf, texA, texB, pp, ppViews, compPipe, postPipe, compBGs, postBGs,
+      vseCanvas, vseCtx, vseUniformBuf, vsePipe, vseBG,
+      pixCache: new Map(), pixBGL, pixPipeLayout, pixUniformBuf,
+      pixPalTex, pixPalView: pixPalTex.createView(),
+      pixSrcTex, pixSrcView: pixSrcTex.createView(), pixSrcW: 1, pixSrcH: 1,
+      pixWipeTex, pixWipeView: pixWipeTex.createView(), pixWipeW: 1, pixWipeH: 1,
+      pixOutTex: null, pixOutW: 0, pixOutH: 0,
+      pixCanvas, pixCtx,
+    };
     S.backend = 'WEBGPU';
     S.adapterName = (adapter.info && (adapter.info.description || adapter.info.architecture || adapter.info.vendor)) || 'WebGPU GPU';
     S.ready = true;
@@ -1243,10 +1299,42 @@ function initWebGL2() {
       vseCanvas = null; vseGl = null; vseProg = null;
     }
 
+    // Dedicated WebGL2 PixProg context (unpremultiplied, exact integer texelFetch, dynamic sizing)
+    let pixCanvas = null, pixGl = null, pixVs = null, pixVao = null, pixPalTex = null, pixSrcTex = null, pixWipeTex = null, pixSrcFbo = null;
+    try {
+      pixCanvas = document.createElement('canvas');
+      pixCanvas.width = VSE_W;
+      pixCanvas.height = VSE_H;
+      pixGl = pixCanvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+      if (pixGl) {
+        pixVs = compileGL(pixGl, pixGl.VERTEX_SHADER, GL_VERT);
+        pixVao = pixGl.createVertexArray();
+        const mkNearTex = (w, h) => {
+          const t = pixGl.createTexture();
+          pixGl.bindTexture(pixGl.TEXTURE_2D, t);
+          pixGl.texParameteri(pixGl.TEXTURE_2D, pixGl.TEXTURE_MIN_FILTER, pixGl.NEAREST);
+          pixGl.texParameteri(pixGl.TEXTURE_2D, pixGl.TEXTURE_MAG_FILTER, pixGl.NEAREST);
+          pixGl.texParameteri(pixGl.TEXTURE_2D, pixGl.TEXTURE_WRAP_S, pixGl.CLAMP_TO_EDGE);
+          pixGl.texParameteri(pixGl.TEXTURE_2D, pixGl.TEXTURE_WRAP_T, pixGl.CLAMP_TO_EDGE);
+          pixGl.texImage2D(pixGl.TEXTURE_2D, 0, pixGl.RGBA, w, h, 0, pixGl.RGBA, pixGl.UNSIGNED_BYTE, null);
+          return t;
+        };
+        pixPalTex = mkNearTex(256, 1);
+        pixSrcTex = mkNearTex(1, 1);
+        pixWipeTex = mkNearTex(1, 1);
+        pixSrcFbo = pixGl.createFramebuffer();
+      }
+    } catch (e) {
+      pixCanvas = null; pixGl = null;
+    }
+
     S.canvas = canvas;
     S.gl = {
       gl, progC, progP, texA, texB, ppTex, ppFbo, vao,
       vseCanvas, vseGl, vseProg, vseVao, vseLocs,
+      pixCache: new Map(), pixCanvas, pixGl, pixVs, pixVao,
+      pixPalTex, pixSrcTex, pixSrcW: 1, pixSrcH: 1, pixSrcFbo,
+      pixWipeTex, pixWipeW: 1, pixWipeH: 1,
       cLocs: {
         u0: gl.getUniformLocation(progC, 'u0'),
         u1: gl.getUniformLocation(progC, 'u1'),
@@ -1420,9 +1508,442 @@ function renderVseGen(gen, timeSec, speed, audioLevel, colorHex) {
   return null;
 }
 
+// ======================================================================= PIXPROG GPU COMPILER & RUNNER
+function writeTexGPU(device, tex, rgba, w, h) {
+  const rowBytes = w * 4;
+  const aligned = Math.ceil(rowBytes / 256) * 256;
+  let data = rgba;
+  let bpr = rowBytes;
+  if (aligned !== rowBytes) {
+    const need = aligned * h;
+    if (!S.pixPadBuf || S.pixPadBuf.length < need) S.pixPadBuf = new Uint8Array(need);
+    const pad = S.pixPadBuf;
+    for (let y = 0; y < h; y++) pad.set(rgba.subarray(y * rowBytes, (y + 1) * rowBytes), y * aligned);
+    data = pad.subarray(0, need);
+    bpr = aligned;
+  }
+  device.queue.writeTexture({ texture: tex }, data, { bytesPerRow: bpr, rowsPerImage: h }, { width: w, height: h });
+}
+
+function srcToRGBA(src, w, h) {
+  if (!src) return null;
+  if (typeof src === 'function') {
+    const out = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = src(x, y) & 255;
+        const o = (y * w + x) * 4;
+        out[o] = v; out[o + 1] = v; out[o + 2] = v; out[o + 3] = 255;
+      }
+    }
+    return out;
+  }
+  if (ArrayBuffer.isView(src)) {
+    const bytes = src instanceof Uint8Array ? src : new Uint8Array(src.buffer, src.byteOffset, src.byteLength);
+    if (bytes.length === w * h * 4) return bytes;
+    if (bytes.length >= w * h) {
+      const out = new Uint8Array(w * h * 4);
+      for (let i = 0; i < w * h; i++) {
+        const v = bytes[i];
+        const o = i * 4;
+        out[o] = v; out[o + 1] = v; out[o + 2] = v; out[o + 3] = 255;
+      }
+      return out;
+    }
+  }
+  if (typeof HTMLCanvasElement !== 'undefined' && src instanceof HTMLCanvasElement) {
+    const ctx2 = src.getContext('2d', { willReadFrequently: true });
+    if (ctx2) return new Uint8Array(ctx2.getImageData(0, 0, Math.min(w, src.width), Math.min(h, src.height)).data.buffer);
+  }
+  return null;
+}
+
+function wipeToRGBA(wipeFn, wipeIds, w, h) {
+  if (!wipeIds.length) return null;
+  const totalH = h * wipeIds.length;
+  const out = new Uint8Array(w * totalH * 4);
+  const fn = typeof wipeFn === 'function' ? wipeFn : (() => {
+    const X = root.S88Vse;
+    if (!X || typeof X.ready !== 'function' || !X.ready() || !X.wipeIcon) return null;
+    const cache = new Map();
+    return (id, x, y) => {
+      let icon = cache.get(id);
+      if (!icon) {
+        const iw = Math.min(64, w), ih = Math.min(40, h);
+        icon = { w: iw, h: ih, data: X.wipeIcon(id, iw, ih) };
+        cache.set(id, icon);
+      }
+      const sx = Math.min(icon.w - 1, Math.floor((x * icon.w) / w));
+      const sy = Math.min(icon.h - 1, Math.floor((y * icon.h) / h));
+      return icon.data[sy * icon.w + sx] || 0;
+    };
+  })();
+  if (!fn) return null;
+  for (let s = 0; s < wipeIds.length; s++) {
+    const id = wipeIds[s];
+    for (let y = 0; y < h; y++) {
+      const row = (s * h + y) * w * 4;
+      for (let x = 0; x < w; x++) {
+        const v = Math.max(0, Math.min(255, fn(id, x, y) | 0));
+        const o = row + x * 4;
+        out[o] = v; out[o + 1] = v; out[o + 2] = v; out[o + 3] = 255;
+      }
+    }
+  }
+  return out;
+}
+
+function compilePix(prog, opts) {
+  ensureInit();
+  const PS = root.S88PixShader;
+  if (!S.ready || !PS) return null;
+  const outMode = (opts && opts.output) || 'rgba';
+  let key, pm;
+  try {
+    pm = PS.meta(prog);
+    key = PS.signature(prog, { output: outMode });
+  } catch (e) {
+    console.warn('S88VideoGPU compilePix invalid program:', e);
+    return null;
+  }
+
+  if (S.backend === 'WEBGPU' && S.gpu && S.gpu.pixPipeLayout) {
+    const g = S.gpu;
+    const targetFmt = (opts && opts.format) || g.format;
+    const cacheKey = key + '|' + targetFmt;
+    const hit = cacheGet(g.pixCache, cacheKey);
+    if (hit) return hit;
+    try {
+      const code = PS.toWGSL(prog, { output: outMode });
+      const mod = g.device.createShaderModule({ code });
+      const pipe = g.device.createRenderPipeline({
+        layout: g.pixPipeLayout,
+        vertex: { module: g.vertMod, entryPoint: 'vs_main' },
+        fragment: { module: mod, entryPoint: 'fs_pix', targets: [{ format: targetFmt }] },
+        primitive: { topology: 'triangle-list' },
+      });
+      const entry = { key, cacheKey, backend: 'WEBGPU', meta: pm, outMode, format: targetFmt, pipeline: pipe };
+      cacheSet(g.pixCache, cacheKey, entry);
+      return entry;
+    } catch (e) {
+      console.warn('S88VideoGPU WGSL PixProg compile error:', e);
+      return null;
+    }
+  }
+
+  if (S.backend === 'WEBGL2' && S.gl && S.gl.pixGl && S.gl.pixVs) {
+    const x = S.gl;
+    const gl = x.pixGl;
+    const hit = cacheGet(x.pixCache, key);
+    if (hit) return hit;
+    try {
+      const src = PS.toGLSL(prog, { output: outMode });
+      const fs = compileGL(gl, gl.FRAGMENT_SHADER, src);
+      if (!fs) return null;
+      const glProg = linkGL(gl, x.pixVs, fs);
+      gl.deleteShader(fs);
+      if (!glProg) return null;
+      const locs = {
+        u0: gl.getUniformLocation(glProg, 'u0'),
+        u1: gl.getUniformLocation(glProg, 'u1'),
+        u2: gl.getUniformLocation(glProg, 'u2'),
+        u3: gl.getUniformLocation(glProg, 'u3'),
+        u4: gl.getUniformLocation(glProg, 'u4'),
+        texPal: gl.getUniformLocation(glProg, 'texPal'),
+        texSrc: gl.getUniformLocation(glProg, 'texSrc'),
+        texWipe: gl.getUniformLocation(glProg, 'texWipe'),
+      };
+      const entry = { key, backend: 'WEBGL2', meta: pm, outMode, program: glProg, locs };
+      cacheSet(x.pixCache, key, entry, old => { try { gl.deleteProgram(old.program); } catch (_) {} });
+      return entry;
+    } catch (e) {
+      console.warn('S88VideoGPU GLSL PixProg compile error:', e);
+      return null;
+    }
+  }
+
+  return null;
+}
+
+function ensureGpuPixTex(g, field, viewField, wField, hField, w, h, usage) {
+  if (g[field] && g[wField] === w && g[hField] === h) return g[field];
+  if (g[field]) try { g[field].destroy(); } catch (_) {}
+  const tex = g.device.createTexture({ size: [w, h, 1], format: 'rgba8unorm', usage });
+  g[field] = tex;
+  g[viewField] = tex.createView();
+  g[wField] = w;
+  g[hField] = h;
+  return tex;
+}
+
+function uploadGLPixTex(gl, tex, rgba, w, h) {
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+}
+
+function runPixGL(entry, prog, ctx, tw, th, toSrcFbo, skipSrcUpload) {
+  const x = S.gl, gl = x.pixGl, PS = root.S88PixShader;
+  const pm = entry.meta;
+  const lw = Math.max(1, ((ctx && ctx.w) || tw) | 0);
+  const lh = Math.max(1, ((ctx && ctx.h) || th) | 0);
+  const srcRgba = !skipSrcUpload && pm.usesSrc ? srcToRGBA(ctx && ctx.src, lw, lh) : null;
+  const wipeRgba = pm.usesWipe ? wipeToRGBA(ctx && ctx.wipe, pm.wipeIds, lw, lh) : null;
+  const palRgba = PS.paletteRGBA(prog, ctx);
+
+  PS.packUniforms(S.pixUniformData, prog, Object.assign({}, ctx, {
+    w: lw, h: lh,
+    hasSrc: skipSrcUpload || !!srcRgba,
+    numWipes: wipeRgba ? pm.wipeIds.length : 0,
+    noFlipY: !!toSrcFbo,
+  }), { output: entry.outMode });
+
+  if (!toSrcFbo && (x.pixCanvas.width !== tw || x.pixCanvas.height !== th)) {
+    x.pixCanvas.width = tw;
+    x.pixCanvas.height = th;
+  }
+
+  gl.activeTexture(gl.TEXTURE0);
+  uploadGLPixTex(gl, x.pixPalTex, palRgba, 256, 1);
+
+  if (srcRgba) {
+    uploadGLPixTex(gl, x.pixSrcTex, srcRgba, lw, lh);
+    x.pixSrcW = lw; x.pixSrcH = lh;
+  }
+  if (wipeRgba) {
+    uploadGLPixTex(gl, x.pixWipeTex, wipeRgba, lw, lh * pm.wipeIds.length);
+    x.pixWipeW = lw; x.pixWipeH = lh * pm.wipeIds.length;
+  }
+
+  if (toSrcFbo) {
+    if (x.pixSrcW !== tw || x.pixSrcH !== th) {
+      gl.bindTexture(gl.TEXTURE_2D, x.pixSrcTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tw, th, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      x.pixSrcW = tw; x.pixSrcH = th;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, x.pixSrcFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x.pixSrcTex, 0);
+  } else {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  gl.viewport(0, 0, tw, th);
+  gl.bindVertexArray(x.pixVao);
+  gl.useProgram(entry.program);
+  const u = S.pixUniformData, L = entry.locs;
+  if (L.u0) gl.uniform4i(L.u0, u[0], u[1], u[2], u[3]);
+  if (L.u1) gl.uniform4i(L.u1, u[4], u[5], u[6], u[7]);
+  if (L.u2) gl.uniform4i(L.u2, u[8], u[9], u[10], u[11]);
+  if (L.u3) gl.uniform4i(L.u3, u[12], u[13], u[14], u[15]);
+  if (L.u4) gl.uniform4i(L.u4, u[16], u[17], u[18], u[19]);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.pixPalTex);
+  if (L.texPal) gl.uniform1i(L.texPal, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, toSrcFbo ? x.pixPalTex : x.pixSrcTex);
+  if (L.texSrc) gl.uniform1i(L.texSrc, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, x.pixWipeTex);
+  if (L.texWipe) gl.uniform1i(L.texWipe, 2);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (toSrcFbo) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return x.pixCanvas;
+}
+
+function runPixGPU(entry, prog, ctx, tw, th, targetView, skipSrcUpload) {
+  const g = S.gpu, dev = g.device, PS = root.S88PixShader;
+  const pm = entry.meta;
+  const lw = Math.max(1, ((ctx && ctx.w) || tw) | 0);
+  const lh = Math.max(1, ((ctx && ctx.h) || th) | 0);
+  const srcRgba = !skipSrcUpload && pm.usesSrc ? srcToRGBA(ctx && ctx.src, lw, lh) : null;
+  const wipeRgba = pm.usesWipe ? wipeToRGBA(ctx && ctx.wipe, pm.wipeIds, lw, lh) : null;
+  const palRgba = PS.paletteRGBA(prog, ctx);
+
+  PS.packUniforms(S.pixUniformData, prog, Object.assign({}, ctx, {
+    w: lw, h: lh,
+    hasSrc: skipSrcUpload || !!srcRgba,
+    numWipes: wipeRgba ? pm.wipeIds.length : 0,
+  }), { output: entry.outMode });
+
+  dev.queue.writeBuffer(g.pixUniformBuf, 0, S.pixUniformData);
+  writeTexGPU(dev, g.pixPalTex, palRgba, 256, 1);
+  if (srcRgba) {
+    const tex = ensureGpuPixTex(g, 'pixSrcTex', 'pixSrcView', 'pixSrcW', 'pixSrcH', lw, lh,
+      GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC);
+    writeTexGPU(dev, tex, srcRgba, lw, lh);
+  }
+  if (wipeRgba) {
+    const wh = lh * pm.wipeIds.length;
+    const tex = ensureGpuPixTex(g, 'pixWipeTex', 'pixWipeView', 'pixWipeW', 'pixWipeH', lw, wh,
+      GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST);
+    writeTexGPU(dev, tex, wipeRgba, lw, wh);
+  }
+
+  // Note: when targetView is the src texture itself, use a dummy view for binding 2 to avoid read+write hazard.
+  const srcBindView = (targetView && targetView === g.pixSrcView) ? g.pixPalView : g.pixSrcView;
+  const bg = dev.createBindGroup({
+    layout: g.pixBGL,
+    entries: [
+      { binding: 0, resource: { buffer: g.pixUniformBuf } },
+      { binding: 1, resource: g.pixPalView },
+      { binding: 2, resource: srcBindView },
+      { binding: 3, resource: g.pixWipeView },
+    ],
+  });
+  if (!targetView && (g.pixCanvas.width !== tw || g.pixCanvas.height !== th)) {
+    g.pixCanvas.width = tw;
+    g.pixCanvas.height = th;
+    g.pixCtx.configure({ device: dev, format: g.format, alphaMode: 'premultiplied' });
+  }
+  const view = targetView || g.pixCtx.getCurrentTexture().createView();
+  const enc = dev.createCommandEncoder();
+  const pass = enc.beginRenderPass({
+    colorAttachments: [{ view, loadOp: 'clear', clearValue: { r: 0, g: 0, b: 0, a: 0 }, storeOp: 'store' }],
+  });
+  pass.setPipeline(entry.pipeline);
+  pass.setBindGroup(0, bg);
+  pass.draw(3);
+  pass.end();
+  dev.queue.submit([enc.finish()]);
+  return g.pixCanvas;
+}
+
+function renderPix(prog, ctx, target) {
+  ensureInit();
+  if (!S.ready || !root.S88PixShader) return null;
+  const outMode = (ctx && ctx.output) || 'rgba';
+  const tw = Math.max(1, ((target && target.width) || (ctx && ctx.w) || VSE_W) | 0);
+  const th = Math.max(1, ((target && target.height) || (ctx && ctx.h) || VSE_H) | 0);
+  const entry = compilePix(prog, { output: outMode });
+  if (!entry) return null;
+
+  let cvs = null;
+  try {
+    if (entry.backend === 'WEBGPU' && S.gpu && S.gpu.pixCtx) {
+      cvs = runPixGPU(entry, prog, ctx, tw, th, null, false);
+    } else if (entry.backend === 'WEBGL2' && S.gl && S.gl.pixGl) {
+      cvs = runPixGL(entry, prog, ctx, tw, th, false, false);
+    }
+  } catch (e) {
+    console.warn('S88VideoGPU renderPix error:', e);
+    return null;
+  }
+  if (!cvs) return null;
+  if (target && typeof target.getContext === 'function') {
+    const tg = target.getContext('2d');
+    if (tg) {
+      tg.imageSmoothingEnabled = false;
+      tg.clearRect(0, 0, tw, th);
+      tg.drawImage(cvs, 0, 0, tw, th);
+    }
+    return target;
+  }
+  return cvs;
+}
+
+function renderPixChain(genProg, fxProg, ctx, target) {
+  ensureInit();
+  const PS = root.S88PixShader;
+  if (!S.ready || !PS) return null;
+  if (!fxProg) return renderPix(genProg, ctx, target);
+  const tw = Math.max(1, ((target && target.width) || (ctx && ctx.w) || VSE_W) | 0);
+  const th = Math.max(1, ((target && target.height) || (ctx && ctx.h) || VSE_H) | 0);
+  const genCtx = Object.assign({}, ctx, { w: tw, h: th });
+  const fxPal = PS.paletteRGBA(genProg, genCtx);
+  const fxCtx = Object.assign({}, genCtx, { palette: fxPal, hasSrc: true });
+
+  let cvs = null;
+  try {
+    if (S.backend === 'WEBGPU' && S.gpu && S.gpu.pixCtx) {
+      const genEntry = compilePix(genProg, { output: 'index', format: 'rgba8unorm' });
+      const fxEntry = compilePix(fxProg, { output: (ctx && ctx.output) || 'rgba' });
+      if (!genEntry || !fxEntry) return null;
+      const g = S.gpu;
+      ensureGpuPixTex(g, 'pixSrcTex', 'pixSrcView', 'pixSrcW', 'pixSrcH', tw, th,
+        GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC);
+      runPixGPU(genEntry, genProg, genCtx, tw, th, g.pixSrcView, false);
+      cvs = runPixGPU(fxEntry, fxProg, fxCtx, tw, th, null, true);
+    } else if (S.backend === 'WEBGL2' && S.gl && S.gl.pixGl) {
+      const genEntry = compilePix(genProg, { output: 'index' });
+      const fxEntry = compilePix(fxProg, { output: (ctx && ctx.output) || 'rgba' });
+      if (!genEntry || !fxEntry) return null;
+      runPixGL(genEntry, genProg, genCtx, tw, th, true, false);
+      cvs = runPixGL(fxEntry, fxProg, fxCtx, tw, th, false, true);
+    }
+  } catch (e) {
+    console.warn('S88VideoGPU renderPixChain error:', e);
+    return null;
+  }
+  if (!cvs) return null;
+  if (target && typeof target.getContext === 'function') {
+    const tg = target.getContext('2d');
+    if (tg) {
+      tg.imageSmoothingEnabled = false;
+      tg.clearRect(0, 0, tw, th);
+      tg.drawImage(cvs, 0, 0, tw, th);
+    }
+    return target;
+  }
+  return cvs;
+}
+
+// Exact unpremultiplied RGBA pixel readback (top-to-bottom row order) for tests and i32/index inspection.
+async function readPix(prog, ctx, w, h) {
+  ensureInit();
+  if (!S.ready || !root.S88PixShader) return null;
+  const tw = Math.max(1, (w || (ctx && ctx.w) || VSE_W) | 0);
+  const th = Math.max(1, (h || (ctx && ctx.h) || VSE_H) | 0);
+  const outMode = (ctx && ctx.output) || 'rgba';
+
+  if (S.backend === 'WEBGPU' && S.gpu && S.gpu.pixPipeLayout) {
+    const entry = compilePix(prog, { output: outMode, format: 'rgba8unorm' });
+    if (!entry) return null;
+    const g = S.gpu, dev = g.device;
+    const outTex = ensureGpuPixTex(g, 'pixOutTex', 'pixOutView', 'pixOutW', 'pixOutH', tw, th,
+      GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC);
+    runPixGPU(entry, prog, Object.assign({}, ctx, { w: tw, h: th }), tw, th, g.pixOutView, false);
+    const bpr = Math.ceil((tw * 4) / 256) * 256;
+    const readBuf = dev.createBuffer({ size: bpr * th, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    const enc = dev.createCommandEncoder();
+    enc.copyTextureToBuffer({ texture: outTex }, { buffer: readBuf, bytesPerRow: bpr, rowsPerImage: th }, { width: tw, height: th });
+    dev.queue.submit([enc.finish()]);
+    await readBuf.mapAsync(GPUMapMode.READ);
+    const mapped = new Uint8Array(readBuf.getMappedRange());
+    const out = new Uint8Array(tw * th * 4);
+    for (let y = 0; y < th; y++) out.set(mapped.subarray(y * bpr, y * bpr + tw * 4), y * tw * 4);
+    readBuf.unmap();
+    readBuf.destroy();
+    return out;
+  }
+
+  if (S.backend === 'WEBGL2' && S.gl && S.gl.pixGl) {
+    const entry = compilePix(prog, { output: outMode });
+    if (!entry) return null;
+    const gl = S.gl.pixGl;
+    runPixGL(entry, prog, Object.assign({}, ctx, { w: tw, h: th }), tw, th, false, false);
+    const raw = new Uint8Array(tw * th * 4);
+    gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+    gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+    // Flip bottom-to-top WebGL2 rows to match top-to-bottom canvas / Pix.cpp order.
+    const out = new Uint8Array(tw * th * 4);
+    const rowBytes = tw * 4;
+    for (let y = 0; y < th; y++) {
+      out.set(raw.subarray((th - 1 - y) * rowBytes, (th - y) * rowBytes), y * rowBytes);
+    }
+    return out;
+  }
+
+  return null;
+}
+
 function getInfo() {
   ensureInit();
-  return { backend: S.backend, ready: S.ready, adapterName: S.adapterName, width: GW, height: GH, vseWidth: VSE_W, vseHeight: VSE_H, gpuGens: Object.keys(VSE_GEN_MAP) };
+  const pixCacheSize = S.backend === 'WEBGPU' && S.gpu ? S.gpu.pixCache.size : (S.gl && S.gl.pixCache ? S.gl.pixCache.size : 0);
+  return {
+    backend: S.backend, ready: S.ready, adapterName: S.adapterName,
+    width: GW, height: GH, vseWidth: VSE_W, vseHeight: VSE_H,
+    gpuGens: Object.keys(VSE_GEN_MAP),
+    pixSupported: !!(root.S88PixShader && S.ready),
+    pixCacheSize,
+  };
 }
 
 root.S88VideoGPU = {
@@ -1431,6 +1952,10 @@ root.S88VideoGPU = {
   ensureInit,
   composeFrame,
   renderVseGen,
+  compilePix,
+  renderPix,
+  renderPixChain,
+  readPix,
   getInfo,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

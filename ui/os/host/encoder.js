@@ -26,10 +26,16 @@ window.S88Host.use({
       return { why: 'This browser has no WebCodecs. A recent Chrome, Edge or Firefox renders films' };
     const z = Math.max(1, o.scale | 0), w = o.w * z, h = o.h * z, fps = o.fps, rate = o.rate;
     /** @type {any} */ let vc = null, /** @type {any} */ ac = null;
+    let hwVc = null, defVc = null;
     for (const [codec, id] of VIDEO) {
-      const cfg = Object.assign({ codec, width: w, height: h, bitrate: 3000000, framerate: fps, latencyMode: 'realtime' }, id === 'V_MPEG4/ISO/AVC' ? { avc: { format: 'avc' } } : {});
-      try { const r = await W.VideoEncoder.isConfigSupported(cfg); if (r && r.supported) { vc = { cfg, id }; break; } } catch (e) { /* the next */ }
+      const baseCfg = Object.assign({ codec, width: w, height: h, bitrate: 3000000, framerate: fps, latencyMode: 'realtime' }, id === 'V_MPEG4/ISO/AVC' ? { avc: { format: 'avc' } } : {});
+      const hwCfg = Object.assign({}, baseCfg, { hardwareAcceleration: 'prefer-hardware' });
+      try { const r = await W.VideoEncoder.isConfigSupported(hwCfg); if (r && r.supported) { hwVc = { cfg: hwCfg, fallbackCfg: baseCfg, id }; break; } } catch (e) { /* try default */ }
+      if (!defVc) {
+        try { const r = await W.VideoEncoder.isConfigSupported(baseCfg); if (r && r.supported) defVc = { cfg: baseCfg, fallbackCfg: null, id }; } catch (e) { /* the next */ }
+      }
     }
+    vc = hwVc || defVc;
     if (!vc) return { why: 'This browser codes no film here (VP9, VP8, AV1 or H.264)' };
     for (const [codec, id] of AUDIO) {
       const cfg = { codec, sampleRate: rate, numberOfChannels: 2, bitrate: 160000 };
@@ -46,7 +52,14 @@ window.S88Host.use({
     };
     const fail = (/** @type {any} */ e) => { failed = failed || e || new Error('the encoder stopped'); };
     const ve = new W.VideoEncoder({ output: take(1), error: fail }), ae = new W.AudioEncoder({ output: take(2), error: fail });
-    try { ve.configure(vc.cfg); ae.configure(ac.cfg); } catch (e) { return { why: 'The browser\'s encoder would not start: ' + String(e && /** @type {any} */ (e).message || e) }; }
+    try {
+      try { ve.configure(vc.cfg); } catch (e) {
+        if (!vc.fallbackCfg) throw e;
+        vc.cfg = vc.fallbackCfg; vc.fallbackCfg = null;
+        ve.configure(vc.cfg);
+      }
+      ae.configure(ac.cfg);
+    } catch (e) { return { why: 'The browser\'s encoder would not start: ' + String(e && /** @type {any} */ (e).message || e) }; }
     const big = z > 1 ? new Uint32Array(w * h) : null;
     return {
       kind: (Mkv.webm({ codec: vc.id }, { codec: ac.id }) ? 'WEBM ' : 'MKV ') + NAME[vc.id] + ' + ' + NAME[ac.id],
