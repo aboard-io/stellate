@@ -66,7 +66,7 @@ try {
   await p.locator('.v-clip[data-id="' + id + '"]').click();
   await p.locator('[data-k="Settings:effects"]').click();
   await key('Add an effect').click();
-  await one('an effect', () => p.locator('.pl-pop button', { hasText: 'JPEG crush' }).click());
+  await one('an effect', () => p.locator('.pl-pop button', { hasText: 'Bit rot' }).click());
   assert.equal((await get()).fx[0].type, 'JPEG');
   await p.page.waitForTimeout(700);
   await shot(p, 'editor-effects');
@@ -82,7 +82,7 @@ try {
   // how a scene comes in
   await key('seam1').click();
   await key('change').click();
-  f = await one('a change', () => p.locator('.pl-pop button', { hasText: 'JPEG collapse' }).first().click());
+  f = await one('a change', () => p.locator('.pl-pop button', { hasText: 'Bit rot' }).first().click());
   assert.equal(f.scenes[1].trans.mode, 'JPEG');
   const seam = (await film(p)).scenes[1].trans.beats / 8;
   await p.page.mouse.click(at(first + seam), ruler.y + 14);
@@ -134,6 +134,16 @@ try {
   await shot(q, 'phone-clip');
   const wide = await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   assert.ok(wide, 'the page is no wider than the phone');
+  const sideways = await q.evaluate(() => [...document.querySelectorAll('.r-video, .r-video *')].filter(e => !e.closest('.v-time') && !e.closest('select') &&
+    e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map(e => e.className));
+  assert.deepEqual(sideways, [], 'only the bars go sideways');
+  const out = await q.evaluate(() => [...document.querySelectorAll('.v-top *, .v-tools *')]
+    .filter(e => e.offsetWidth && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.dataset.k || e.className));
+  assert.deepEqual(out, [], 'nothing hangs over the edge');
+  for (const tab of [1, 3, 4]) {
+    await q.locator('.v-tabs').selectOption({ index: tab });
+    await shot(q, 'phone-tab' + tab);
+  }
   const small = await q.evaluate(() => [...document.querySelectorAll('.v-top button')].filter(b => b.offsetWidth && b.offsetHeight < 44).map(b => b.dataset.k));
   assert.deepEqual(small, [], 'the buttons at the top are as large as a thumb');
   const cdp = await phone.newCDPSession(q.page), b = await q.locator('.v-clip.on').boundingBox(), n = await steps(q);

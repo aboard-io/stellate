@@ -20,18 +20,16 @@ const DRIVES = ['HELD', 'BEAT', 'BAR', 'SOUND', 'RISE', 'FALL'];
 /** what can be done to a thing's picture. amount is how much, and a and b are its own two knobs, all 0 to 100
  * @type {{ id: string, name: string, group: string, a?: string, b?: string, knobs?: any[], set: Record<string, any>, says: string }[]} */
 const FX = [
-  { id: 'JPEG', name: 'JPEG crush', group: 'File damage', a: 'Crush', b: 'Spread', set: { amount: 55, a: 55, b: 40 },
+  { id: 'JPEG', name: 'Bit rot', group: 'File damage', a: 'Crush', b: 'Spread', set: { amount: 55, a: 55, b: 40 },
     says: 'The picture is written as a JPEG, bits of the file are turned over, and it is read back' },
-  { id: 'TABLES', name: 'Wrong tables', group: 'File damage', a: 'Crush', set: { amount: 60, a: 40 },
+  { id: 'TABLES', name: 'Burnt edges', group: 'File damage', a: 'Crush', set: { amount: 60, a: 40 },
     says: 'The file is read with the wrong quantisation tables' },
-  { id: 'DRIFT', name: 'Colour drift', group: 'File damage', b: 'Spread', set: { amount: 45, b: 35 },
+  { id: 'DRIFT', name: 'Colour run', group: 'File damage', b: 'Spread', set: { amount: 45, b: 35 },
     says: 'False steps in the file\u2019s DC values: light and colour run on until the next restart' },
-  { id: 'ORDER', name: 'Blocks astray', group: 'File damage', a: 'Length', set: { amount: 45, a: 25 },
+  { id: 'ORDER', name: 'Rows astray', group: 'File damage', a: 'Length', set: { amount: 45, a: 25 },
     says: 'The file\u2019s segments are read in the wrong places' },
   { id: 'MELT', name: 'Motion melt', group: 'File damage', a: 'Detail', b: 'Renew', set: { amount: 60, a: 30, b: 30 },
     says: 'A film decoder that has lost its whole pictures: only the motion goes on' },
-  { id: 'SORT', name: 'Pixel sort', group: 'File damage', a: 'From light', b: 'Upright', set: { amount: 55, a: 30, b: 0 },
-    says: 'Runs of pixels put in order of light' },
   { id: 'TAPE', name: 'Worn tape', group: 'Tape', a: 'Colour late', b: 'Damage', set: { amount: 55, a: 45, b: 40 },
     says: 'A cassette played too often: late colour, an unsteady line, the head change at the foot, dropouts' },
   { id: 'SYNC', name: 'Lost sync', group: 'Tape', a: 'Roll', b: 'Fineness', set: { amount: 45, a: 25, b: 45 },
@@ -56,7 +54,7 @@ const FX = [
 /** a library's effects, put among these: each its own knobs (ui/video-glitch.js says where it is plugged in)
  * @param {any[]} specs */
 const plug = specs => {
-  for (const x of specs) if (!fxOf(x.id)) FX.push({ id: x.id, name: x.name, group: x.category, knobs: x.controls, set: { amount: 100 }, says: x.about });
+  for (const x of specs) if (!fxOf(x.id)) FX.push({ id: x.id, name: x.name, group: 'Glitch: ' + x.category, knobs: x.controls, set: { amount: 100 }, says: x.about });
 };
 const fxOf = (/** @type {any} */ id) => FX.find(f => f.id === id);
 /** a thing's colour. light: in stops, 50 to one. The rest -100 to 100 @type {[string, string, number, number][]} */

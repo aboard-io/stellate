@@ -70,11 +70,11 @@ const TRANS_MODES = [
   { id: 'CROSSFADE', label: 'CROSSFADE', icon: '◐', cat: 'Fade' },
   { id: 'DIP BLACK', label: 'DIP BLACK', icon: '●', cat: 'Fade' },
   { id: 'DIP WHITE', label: 'DIP WHITE', icon: '○', cat: 'Fade' },
-  { id: 'JPEG', label: 'JPEG COLLAPSE', icon: '▚', cat: 'Codec' },
-  { id: 'JPEG TABLES', label: 'TABLE SWAP', icon: '▦', cat: 'Codec' },
-  { id: 'JPEG FLOOD', label: 'COLOUR FLOOD', icon: '▤', cat: 'Codec' },
-  { id: 'JPEG TEAR', label: 'RESTART TEAR', icon: '▞', cat: 'Codec' },
-  { id: 'MOSH', label: 'MOTION THEFT', icon: '▓', cat: 'Codec' },
+  { id: 'JPEG', label: 'BIT ROT', icon: '▚', cat: 'Codec' },
+  { id: 'JPEG TABLES', label: 'BURNT EDGES', icon: '▦', cat: 'Codec' },
+  { id: 'JPEG FLOOD', label: 'COLOUR RUN', icon: '▤', cat: 'Codec' },
+  { id: 'JPEG TEAR', label: 'SCAN TEAR', icon: '▞', cat: 'Codec' },
+  { id: 'MOSH', label: 'DATAMOSH', icon: '▓', cat: 'Codec' },
   { id: 'WIPE L', label: 'WIPE L', icon: '◧', cat: 'Wipe' },
   { id: 'WIPE R', label: 'WIPE R', icon: '◨', cat: 'Wipe' },
   { id: 'WIPE U', label: 'WIPE U', icon: '⬒', cat: 'Wipe' },
@@ -1759,7 +1759,7 @@ function throughFx(g, obj, p, own, sceneBeat, sec, audio, draw) {
     let got = null;
     if (outside) {
       const per = sec > 0 && own.here > 0 ? own.sec / own.here : 0.5, step = Math.floor(own.here * per * 30 + 1e-6);
-      got = GL.plug({ kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step, most: rt.missing ? 999 : 4,
+      got = GL.plug({ kind: 'effect', id: f.type, settings: f.set, seed: f.seed || 1, key: obj.id, step, most: rt.missing ? 999 : 1,
         frame: (made, n) => {
           const c = n === step ? low : ground(lowCanvas('past')), held = rt.missing ? rt.missing.length : 0;
           if (n !== step) draw(c.ctx, own.here - n / 30 / per);
@@ -1907,7 +1907,7 @@ function codecChange(g, a, b, trans, t, low) {
   const GL = root.S88VideoGlitch, kind = CODEC[trans.mode], amount = trans.amount ?? 1, seed = trans.seed || 1;
   if (kind === 'LIBRARY' && GL && t > 0 && t < 1) {
     const of = low ? low.of : 12, step = low ? low.step : Math.round(t * of), whole = src => { const c = ground(lowCanvas('still')); c.ctx.drawImage(src, 0, 0, W, H); return c; };
-    const got = GL.plug({ kind: 'wipe', id: trans.mode, settings: trans.set, seed, key: low ? low.key : 'still', step, most: rt.missing || !low ? 999 : 4,
+    const got = GL.plug({ kind: 'wipe', id: trans.mode, settings: trans.set, seed, key: low ? low.key : 'still', step, most: rt.missing || !low ? 999 : 1,
       frame: (made, n) => {
         const x = low ? low.from(n) : whole(a), first = x && GL.read(x), y = low ? low.at(n) : whole(b);
         return first && y ? made.frame(first, GL.read(y), n / of, amount) : null;

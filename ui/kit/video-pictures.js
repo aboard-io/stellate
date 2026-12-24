@@ -56,13 +56,15 @@ const WHAT = { VSE: 'Fills the picture and moves by itself.', CLIP: 'A short fil
   WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };
 
 // ---- the changes between scenes
-const CHANGES = { JPEG: ['JPEG collapse', 'File damage'], 'JPEG TABLES': ['Wrong tables', 'File damage'],
-  'JPEG FLOOD': ['Colour flood', 'File damage'], 'JPEG TEAR': ['Restart tear', 'File damage'], MOSH: ['Datamosh', 'File damage'],
+const CHANGES = { JPEG: ['Bit rot', 'File damage'], 'JPEG TABLES': ['Burnt edges', 'File damage'],
+  'JPEG FLOOD': ['Colour run', 'File damage'], 'JPEG TEAR': ['Scan tear', 'File damage'], MOSH: ['Datamosh', 'File damage'],
   'ROW TEAR':['Row tear','Glitch'], 'BLOCK HOLD':['Block hold','Glitch'], 'SIGNAL SMEAR':['Signal smear','Glitch'], CUT: ['Cut', 'At once'], CROSSFADE: ['Crossfade', 'Fades'], 'DIP BLACK': ['Through black', 'Fades'], 'DIP WHITE': ['Through white', 'Fades'], 'WIPE L': ['Wipe left', 'Wipes'], 'WIPE R': ['Wipe right', 'Wipes'], 'WIPE U': ['Wipe up', 'Wipes'],
   'WIPE D': ['Wipe down', 'Wipes'], 'WIPE DIAG': ['Wipe on a slant', 'Wipes'], 'BARN DOOR': ['Barn doors', 'Wipes'], 'IRIS IN': ['Iris opens', 'Shapes'], 'IRIS OUT': ['Iris closes', 'Shapes'], DIAMOND: ['Diamond', 'Shapes'], CLOCK: ['Clock hand', 'Shapes'], STAR: ['Star', 'Shapes'],
   SPIRAL: ['Spiral', 'Shapes'], 'BLINDS H': ['Blinds across', 'Patterns'], 'BLINDS V': ['Blinds down', 'Patterns'], CHECKER: ['Checkers', 'Patterns'], 'SLIDE L': ['Slide', 'Movement'], ZOOM: ['Zoom', 'Movement'] };
-const changeName = mode => (CHANGES[mode] || [cap(mode)])[0];
-const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m.id), group: (CHANGES[m.id] || [0, 'Others'])[1], art: 'wipe:' + m.id }));
+/** a change of the glitch library, which has a card of its own */
+const specOf = mode => (VE().TRANS_MODES.find(m => m.id === mode) || {}).spec;
+const changeName = mode => (CHANGES[mode] || [(specOf(mode) || {}).name || cap(mode)])[0];
+const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m.id), group: (CHANGES[m.id] || [0, m.spec ? 'Glitch: ' + m.spec.category : 'Others'])[1], art: 'wipe:' + m.id }));
 
 // ---- a spec is a key (what is in the picture) and a way to draw it
 const seen = o => { const { id, name, ...rest } = o; return rest; };

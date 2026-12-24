@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the film's breaker for the browser: ui/video-glitch.wasm, on its own, with no JavaScript of Emscripten's
-# (ui/video-glitch.js calls it). The same C++ is compiled for the machine by tests/glitch.test.mjs.
+# (ui/video-glitch.js calls it). tests/video-breaker.test.mjs tries what it makes.
 set -e
 cd "$(dirname "$0")/.."
 EMCC=${EMCC:-em++}

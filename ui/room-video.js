@@ -8,7 +8,8 @@
 'use strict';
 const M = window.S88, C = window.S88C, A = window.S88App, P = window.S88Plain, { h, icon, choice, menu } = P;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const LAYERS = ['Front', 'Second', 'Third', 'Back'], TALL = 46, HEAD = 76;
+const LAYERS = ['Front', 'Second', 'Third', 'Back'], HEAD = 76;
+const PHONE = matchMedia('(max-width: 820px)');
 const SNAPS = [[4, 'A bar'], [1, 'A beat'], [0.5, 'Half a beat'], [0.25, 'A quarter beat'], [0, 'Nothing']];
 const TABS = [['cut', 'Cut'], ['motion', 'Motion'], ['blend', 'Blend'], ['colour', 'Colour'], ['effects', 'Effects'], ['sound', 'Sound']];
 const EASE = { LINEAR: 'Steadily', SMOOTH: 'Smoothly', 'EASE IN': 'Slow, then fast', 'EASE OUT': 'Fast, then slow',
@@ -143,7 +144,6 @@ window.S88Rooms.made.video = async (el, g) => {
     st.seam = false;
     st.bin = false;
     VA({ do: 'video_pick', scene: p.i, id: l[l.length - 1].id });
-    g.say(t.label + ' is in, on ' + LAYERS[layer].toLowerCase());
     paint();
   };
   const grid = h('div', { class: 'v-grid', 'data-scroll': 'ed.bin' });
@@ -275,19 +275,29 @@ window.S88Rooms.made.video = async (el, g) => {
       tools.replaceChildren(h('b', { class: 'v-what' }, 'Choose a clip'), none('Press one on the bars below to cut, move, colour or break it. Press the mark between two scenes to change how one comes into the other.'));
       return;
     }
-    tools.replaceChildren(h('b', { class: 'v-what' }, g.nice(o.name)), choice('Settings', TABS, st.tab, v => { st.tab = v; paint(); }),
+    tools.replaceChildren(h('b', { class: 'v-what' }, g.nice(o.name)), PHONE.matches
+      ? h('select', { class: 'pl-pick v-tabs', 'aria-label': 'Settings', 'data-k': 'ed.tabs', onchange: e => { st.tab = TABS[e.target.selectedIndex][0]; paint(); } },
+        TABS.map(([k, t]) => h('option', { selected: k === st.tab }, t)))
+      : choice('Settings', TABS, st.tab, v => { st.tab = v; paint(); }),
       h('div', { class: 'v-row', 'data-scroll': 'ed.tools' }, TOOLS[st.tab](o, n).filter(Boolean)));
   };
 
   // ===================================================================== the picture
   const stage = h('canvas', { class: 'v-stage', width: 1280, height: 720, role: 'img', 'aria-label': 'The film at the line', tabindex: 0 });
   const view = h('section', { class: 'v-view' }, stage);
-  let stale = true;
-  const draw = () => {
-    const map = M.tempoMap(S()), secs = x => (map ? map.at(x * 16) : x * 240 / (S().bpm || 120));
-    VE.renderFrame(project(), { secs, selScene: now().i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: Math.min(st.bar, all() - 1e-4),
-      audio: { level: M.level ? M.level() : 0.3, bpm: S().bpm }, song: S() }, stage, null);
+  let stale = true, rested = 0, settling = false;
+  /** at rest the picture is the very one an export has there: every picture waited for, at the full size */
+  const settle = async () => {
+    settling = true;
+    try { await VE.exactFrame(project(), look(), stage); } catch (e) { console.warn(e); }
+    settling = false;
   };
+  const look = () => {
+    const map = M.tempoMap(S()), secs = x => (map ? map.at(x * 16) : x * 240 / (S().bpm || 120));
+    return { secs, selScene: now().i, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: Math.min(st.bar, all() - 1e-4),
+      audio: { level: M.level ? M.level() : 0.3, bpm: S().bpm }, song: S() };
+  };
+  const draw = () => VE.renderFrame(project(), look(), stage, null);
   // (a thing with room round it is moved by hand on the picture, at the line where it has keys)
   stage.addEventListener('pointerdown', e => {
     if (e.button) return;
@@ -319,6 +329,7 @@ window.S88Rooms.made.video = async (el, g) => {
   // ===================================================================== the bars
   const lanes = h('div', { class: 'v-lanes' }), head = h('i', { class: 'v-head', 'aria-hidden': 'true' });
   const time = h('section', { class: 'rcard v-time', 'aria-label': 'The song\u2019s bars', 'data-scroll': 'ed.time' }, lanes);
+  const tall = () => (PHONE.matches ? 38 : 46);
   const X = bar => HEAD + bar * st.wide;
   const seek = bar => {
     st.bar = clamp(bar, 0, all() - 1e-3);
@@ -376,9 +387,9 @@ window.S88Rooms.made.video = async (el, g) => {
         b.style.width = (d - w.at) * per - 2 + 'px';
       } else {
         d = clamp(snapped(w.at + beat), 0, beatsIn(i) - 0.25);
-        down = clamp(o.layer + Math.round((q.clientY - y0) / TALL), 0, 3) - o.layer;
+        down = clamp(o.layer + Math.round((q.clientY - y0) / tall()), 0, 3) - o.layer;
         b.style.left = X(starts()[i] + d / 4) + 'px';
-        b.style.transform = 'translateY(' + down * TALL + 'px)';
+        b.style.transform = 'translateY(' + down * tall() + 'px)';
       }
     };
     const up = q => {
@@ -405,7 +416,7 @@ window.S88Rooms.made.video = async (el, g) => {
     const keys = mine ? (o.keys || []).filter(k => k.at >= 0 && k.at <= w.len) : [];
     return h('div', { class: 'v-clip' + (mine ? ' on' : ''), 'data-id': o.id, role: 'button', tabindex: 0, 'data-k': 'ed.clip.' + o.id,
       'aria-label': g.nice(o.name) + ', ' + LAYERS[o.layer].toLowerCase() + ', from beat ' + (w.at + 1) + ' for ' + beats(w.len), 'aria-pressed': String(mine),
-      style: { left: X(x0 + w.at / 4) + 'px', width: Math.max(6, wide) + 'px', top: o.layer * TALL + 'px' },
+      style: { left: X(x0 + w.at / 4) + 'px', width: Math.max(6, wide) + 'px', top: o.layer * tall() + 'px' },
       onpointerdown: e => grab(e, i, o, ''),
       onkeydown: e => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -428,13 +439,13 @@ window.S88Rooms.made.video = async (el, g) => {
       i > 0 && h('button', { type: 'button', class: 'v-seam' + (sc.trans && sc.trans.mode !== 'CUT' ? ' set' : ''), 'data-k': 'ed.seam' + i, 'aria-pressed': String(st.seam && i === cur.i),
         'aria-label': 'Into ' + g.nice(sc.name) + ' by ' + VP.changeName((sc.trans || {}).mode || 'CUT'), title: VP.changeName((sc.trans || {}).mode || 'CUT'), style: { left: X(l[i]) + 'px' },
         onclick: () => { st.seam = true; VA({ do: 'video_pick', scene: i }); paint(); } }, h('i'))]));
-    const rows = h('div', { class: 'v-rows', style: { height: TALL * 4 + 'px', '--bar': st.wide + 'px', '--head': HEAD + 'px' }, onpointerdown: e => {
+    const rows = h('div', { class: 'v-rows', style: { height: tall() * 4 + 'px', '--bar': st.wide + 'px', '--head': HEAD + 'px' }, onpointerdown: e => {
       if (e.button || e.target !== rows) return;
       st.seam = false;
       VA({ do: 'video_pick', scene: place((e.clientX - lanes.getBoundingClientRect().left - HEAD) / st.wide).i });
       if (e.pointerType !== 'touch') scrub(e);
       else paint();
-    } }, LAYERS.map((name, k) => h('b', { class: 'v-name', style: { top: k * TALL + 'px', height: TALL + 'px' } }, name)),
+    } }, LAYERS.map((name, k) => h('b', { class: 'v-name', style: { top: k * tall() + 'px', height: tall() + 'px' } }, name)),
     p.scenes.map((sc, i) => sc.objects.map(o => block(o, i, l[i]))));
     lanes.style.width = W + 'px';
     lanes.replaceChildren(ruler, scenes, rows, head);
@@ -454,8 +465,8 @@ window.S88Rooms.made.video = async (el, g) => {
     top.replaceChildren(h('h2', null, 'Video'), clock,
       h('label', { class: 'v-snap' }, 'Snap to', h('select', { class: 'pl-pick', 'data-k': 'ed.snap', onchange: e => { st.snap = SNAPS[e.target.selectedIndex][0]; } },
         SNAPS.map(([v, t]) => h('option', { selected: v === st.snap }, t)))),
-      button('Split', split, { off: !chosen(), say: 'Cut the chosen clip in two at the line' }),
-      button('Take out', takeOut, { icon: 'bin', off: !chosen() }),
+      button('Split', split, { class: 'v-split', off: !chosen(), say: 'Cut the chosen clip in two at the line' }),
+      button('Take out', takeOut, { icon: 'bin', class: 'v-out', off: !chosen() }),
       lamp('Ripple', st.ripple, () => { st.ripple = !st.ripple; }, 'What comes after a clip moves up when it is taken out or made shorter'),
       h('span', { class: 'sp' }), button('Add', () => { st.bin = !st.bin; paint(); }, { icon: 'plus', class: 'v-open', on: st.bin }),
       h('div', { class: 'v-zoom', role: 'group', 'aria-label': 'How wide the bars are' }, 'Bars', zoom('\u2212', 1 / 1.5, 'Bars closer together'), zoom('+', 1.5, 'Bars wider apart')),
@@ -467,13 +478,13 @@ window.S88Rooms.made.video = async (el, g) => {
   function paint() {
     if (P.dragging || !el.isConnected) return;
     const at = document.activeElement && el.contains(document.activeElement) && document.activeElement.dataset.k;
-    const scroll = (tools.querySelector('.v-row') || {}).scrollLeft || 0;
+    const scroll = (tools.querySelector('.v-row') || {}).scrollTop || 0;
     el.classList.toggle('adding', st.bin);
     paintTop();
     paintTools();
     paintTime();
     const row = tools.querySelector('.v-row');
-    if (row) row.scrollLeft = scroll;
+    if (row) row.scrollTop = scroll;
     if (at) { const e = el.querySelector('[data-k="' + CSS.escape(at) + '"]'); if (e) e.focus({ preventScroll: true }); }
     stale = true;
   }
@@ -502,8 +513,16 @@ window.S88Rooms.made.video = async (el, g) => {
       st.bar = g.barNow() % Math.max(1, all());
       follow();
     }
-    if (!playing && !stale) return;
+    if (settling) return;
+    if (!playing && !stale) {
+      if (rested && performance.now() > rested) {
+        rested = 0;
+        settle();
+      }
+      return;
+    }
     stale = false;
+    rested = performance.now() + 250;
     draw();
   };
   Promise.all([VP.things(), mine()]).then(([l]) => {

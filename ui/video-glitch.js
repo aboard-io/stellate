@@ -146,28 +146,39 @@ function mosh(q) {
 // by a jump, so that a frame is the same however it was reached
 /** @typedef {{ data: Uint8ClampedArray, w: number, h: number }} Picture */
 const LIBRARY = { effect: 'S88GlitchEffects', wipe: 'S88GlitchWipes' };
-/** @type {Map<string, { made: any, step: number, last: Uint8ClampedArray | null }>} */
+// While it plays, one that is slower than the page leaves steps out and is `rough`: an export, or the page at rest, runs it again
+/** @type {Map<string, { made: any, step: number, last: Uint8ClampedArray | null, rough: boolean, ms: number }>} */
 const plugged = new Map();
 /** what the library has of a kind @param {'effect' | 'wipe'} kind @returns {any[]} */
 const specs = kind => (root[LIBRARY[kind]] && root[LIBRARY[kind]].SPECS) || [];
 /** @param {{ kind: 'effect' | 'wipe', id: string, settings: any, seed: number, key: string, step: number, most: number,
- *   frame: (made: any, step: number) => Picture | null }} q frame: one step of it, or null when a picture is not here yet
+ *   frame: (made: any, step: number) => Picture | null }} q most: 1 while it plays, 999 for every step. frame: one step of it,
+ *   or null when a picture is not here yet
  * @returns {any} the picture on a canvas, or null */
 function plug(q) {
   const key = [q.kind, q.id, q.key, q.seed, JSON.stringify(q.settings || {})].join(':');
   let m = plugged.get(key);
   if (!m) {
-    m = { made: root[LIBRARY[q.kind]].make(q.id, q.settings, q.seed), step: -1, last: null };
+    m = { made: root[LIBRARY[q.kind]].make(q.id, q.settings, q.seed), step: -1, last: null, rough: false, ms: 0 };
     plugged.set(key, m);
     if (plugged.size > 12) plugged.delete(/** @type {string} */ (plugged.keys().next().value));
   }
   const back = Math.max(0, m.made.history | 0);
-  if (q.step < m.step || q.step - m.step > back + 1) {
+  const every = q.most > 1;
+  if (q.step < m.step || (every ? m.rough || q.step - m.step > back + 1 : q.step - m.step > 60)) {
     m.made.reset();
-    m.step = Math.max(0, q.step - back) - 1;
+    m.step = (every ? Math.max(0, q.step - back) : q.step) - 1;
+    m.rough = !every && back > 0;
   }
-  for (let left = q.most; m.step < q.step && left > 0; left--) {
-    const one = q.frame(m.made, m.step + 1);
+  // (as many steps as fit in part of a frame of the page)
+  const fit = every ? q.most : Math.max(1, Math.floor(12 / Math.max(1, m.ms)));
+  if (q.step - m.step > fit) {
+    m.step = q.step - fit;
+    m.rough = m.rough || back > 0;
+  }
+  for (let left = fit; m.step < q.step && left > 0; left--) {
+    const from = performance.now(), one = q.frame(m.made, m.step + 1);
+    m.ms = m.ms * 0.8 + (performance.now() - from) * 0.2;
     if (!one) break;
     m.last = one.data;
     m.step++;

@@ -1,6 +1,6 @@
 // The film's breaker: a real baseline JPEG codec that is meant to be damaged, and the parts of a moving-picture codec that
 // a datamosh needs (vectors by block matching, and pictures moved by them). It is the browser's module ui/video-glitch.wasm
-// (wasm/build_glitch.sh), and it is compiled as it is for tests/glitch.cpp.
+// (wasm/build_glitch.sh), and tests/video-breaker.test.mjs tries it.
 //
 // The damage is done to the file: bytes of the scan are flipped, dropped and spliced, restart segments change places, the
 // coded DC steps and the quantisation tables are altered. Then the file is decoded, and what that spreads to is what is seen.
