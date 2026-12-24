@@ -170,7 +170,7 @@ Most people's only computer is a phone. The map is designed at 390 by 844, held 
 
 - **Everything by thumb.** Every command that is not only a report of a gesture has a way to it by touch (`touch` in its entry), and a test holds that. Nothing needs hover, a right click, two hands or a key. A pinch always has a one-finger twin:
   tap to go in, the bar's Up to go out, + and − by the thumb to zoom.
-- **The bar is at the bottom**, within the thumb's reach and clear of the system's own edge: Up, where you are, Find, and More. What More holds comes up as a sheet of at most half the window, over the map, which stays live above it.
+- **The bar is at the top**, on a phone too, because what is at the bottom is missed. Two rows: where you are (Up, the name, File, Turn, List, Find), and how the map looks (the kinds, and with room the layers and the zoom). In something open the second row is what is known of it.
 - **One finger on the map pans, two zoom.** In a locked view one finger is the view's own (it scrolls, it draws), and two fingers pinched well in leave it. A pinch never makes, moves or presses anything.
 - **The strips are laid for the window.** A tall window gets tall chunks: a Source may be asked for a shape (`aspect`), so a phone is not shown a desktop's map made small.
 - **The network and the battery count.** First picture within 100 KB over the wire; nothing asked for twice; no frame drawn when nothing changes; the pixel ratio is held to 2 when 3 would miss frames; it goes on with what it holds when the network goes.

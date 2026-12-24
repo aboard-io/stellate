@@ -2,7 +2,7 @@
 // search, paths, SSE change/live streams, and localhost-only POST /atlas/live.
 // Run directly: node tools/atlas/server.mjs [--port 8097] [--root <dir>]
 // Or mount in tools/serve.mjs via `import { atlas } from './atlas/server.mjs'`.
-// GPL-3.0-or-later
+// MIT
 import http from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -28,6 +28,14 @@ const MIME = {
   jpeg: 'image/jpeg',
   gif: 'image/gif',
   ico: 'image/x-icon',
+  wav: 'audio/wav',
+  mp3: 'audio/mpeg',
+  mid: 'audio/midi',
+  midi: 'audio/midi',
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+  woff: 'font/woff',
+  woff2: 'font/woff2',
 };
 
 function chooseEncoding(req) {
@@ -357,6 +365,7 @@ export function createAtlas(opts = {}) {
         ...corsHeaders(req),
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-cache',
+        'Accept-Ranges': 'bytes',
         ETag: etag,
       };
       if (etagMatches(req, etag)) {
@@ -387,10 +396,11 @@ export function createAtlas(opts = {}) {
       let id;
       try { id = decodeURIComponent(pathname.slice('/atlas/content/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
       // Strict index lookup: request strings never touch the filesystem.
-      const node = index.nodes.get(id);
-      if (!node || !node.hasContent) return sendError(req, res, 404, 'Content not found');
+      // (a part of a JSON file is not in the index: readContent finds it by its file's own node)
+      const node = index.nodes.get(id), inJson = !node && id.startsWith('j:') ? await index.readContent(id, 0) : null;
+      if (inJson ? false : !node || !node.hasContent) return sendError(req, res, 404, 'Content not found');
       const from = Math.max(0, parseInt(url.searchParams.get('from') || '0', 10) || 0);
-      const etag = `"c:${node.fileRev}:${from}"`;
+      const etag = `"c:${(node ? node.fileRev : inJson.rev)}:${from}"`;
       if (etagMatches(req, etag)) {
         res.writeHead(304, {
           ...corsHeaders(req),
@@ -412,6 +422,18 @@ export function createAtlas(opts = {}) {
       }
     }
 
+    if (pathname.startsWith('/atlas/preview/')) { // what a media file looks like: its own picture, or the one made of it
+      let id;
+      try { id = decodeURIComponent(pathname.slice('/atlas/preview/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
+      const node = index.nodes.get(id), pic = node && node.pic ? await index.picture(id) : null;
+      if (cancelled.aborted || req.destroyed || res.destroyed) return;
+      if (node && node.pic && node.kind === 'image') { res.writeHead(302, { ...corsHeaders(req), Location: '/atlas/asset/' + encodeURIComponent(id), 'Cache-Control': 'no-cache' }); return res.end(); }
+      if (!pic) return sendError(req, res, 404, 'No picture');
+      const etag = `"p:${node.fileRev}"`, head = { ...corsHeaders(req), 'Content-Type': MIME.svg, 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; font-src data:", 'Cache-Control': 'no-cache', ETag: etag };
+      if (etagMatches(req, etag)) { res.writeHead(304, head); return res.end(); }
+      res.writeHead(200, { ...head, 'Content-Length': Buffer.byteLength(pic.svg) }); return res.end(req.method === 'HEAD' ? undefined : pic.svg);
+    }
+
     if (pathname.startsWith('/atlas/asset/')) {
       let id;
       try { id = decodeURIComponent(pathname.slice('/atlas/asset/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
@@ -431,6 +453,12 @@ export function createAtlas(opts = {}) {
       try {
         const data = await fsp.readFile(asset.abs, { signal: ac.signal });
         if (cancelled.aborted || req.destroyed || res.destroyed) return;
+        const part = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || '')); // (a player asks for a sound a part at a time, and Safari plays nothing without it)
+        if (part && (part[1] || part[2])) {
+          const a = part[1] ? +part[1] : Math.max(0, data.length - +part[2]), b = part[1] && part[2] ? Math.min(+part[2], data.length - 1) : data.length - 1;
+          if (a > b || a >= data.length) { res.writeHead(416, { ...head, 'Content-Range': `bytes */${data.length}` }); return res.end(); }
+          res.writeHead(206, { ...head, 'Content-Range': `bytes ${a}-${b}/${data.length}`, 'Content-Length': b - a + 1 }); return res.end(req.method === 'HEAD' ? undefined : data.subarray(a, b + 1));
+        }
         head['Content-Length'] = data.length;
         res.writeHead(200, head);
         if (req.method === 'HEAD') return res.end();

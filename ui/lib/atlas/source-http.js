@@ -16,6 +16,8 @@
 /** @typedef {import('./index').Note} Note */
 
 const PAGE_LINES = 2000;
+/** the files that have a picture of themselves (tools/atlas/media.mjs) */
+const PICTURED = /^f:.*\.(svg|png|webp|jpe?g|gif|ico|wav|mp3|midi?|ttf|otf|woff2?)$/i;
 const KIND_RANK = { system: 5, product: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
 
 /** Deterministic static filename key, identical to tools/atlas/index.mjs safeId. @param {string} id */
@@ -121,12 +123,13 @@ function create(urlOrOpts, more) {
   }
 
   /** Detect server vs static mode once via manifest.json when mode is 'auto'. @param {AbortSignal | undefined} signal */
+  /** @type {Record<string, string>} */ let pics = {};
   function resolveMode(signal) {
     if (mode) return Promise.resolve(mode);
     if (!modePromise) {
       modePromise = doFetch(base + '/manifest.json')
         .then(r => r.ok ? r.json() : null)
-        .then(m => { mode = m && m.mode === 'static' ? 'static' : 'server'; return mode; })
+        .then(m => { mode = m && m.mode === 'static' ? 'static' : 'server'; pics = m && m.pics || {}; return mode; })
         .catch(() => { mode = 'server'; return mode; });
     }
     const p = modePromise;
@@ -138,6 +141,9 @@ function create(urlOrOpts, more) {
       p.then(m => { signal.removeEventListener('abort', onAbort); resolve(m); }, e => { signal.removeEventListener('abort', onAbort); reject(e); });
     });
   }
+
+  /** where the picture of a thing is, when it is a media file: a waveform, notes, letters, or the picture it is. rev: of what it was seen in, so that an edit is seen @param {string} id @param {string} [rev] @returns {string} */
+  function picture(id, rev = '') { if (!PICTURED.test(id)) return ''; if (mode === 'static') return pics[id] ? base + '/' + pics[id] : ''; return `${base}/preview/${encodeURIComponent(id)}${rev ? '?r=' + encodeURIComponent(rev) : ''}`; }
 
   /** Load and index static search.json once on demand. @param {AbortSignal | undefined} signal */
   function loadStaticIndex(signal) {
@@ -209,9 +215,9 @@ function create(urlOrOpts, more) {
     if (m === 'server') {
       const url = `${base}/content/${encodeURIComponent(id)}${f ? '?from=' + f : ''}`;
       const c = await getJson(url, signal);
-      if (c && c.type === 'image' && c.url && c.url.startsWith('/atlas/')) {
+      if (c && c.url && c.url.startsWith('/atlas/')) {
         const originBase = base.endsWith('/atlas') ? base.slice(0, -6) : '';
-        if (originBase) c.url = originBase + c.url;
+        if (originBase) { c.url = originBase + c.url; if (c.file) c.file = originBase + c.file; }
       }
       return c;
     }
@@ -244,14 +250,14 @@ function create(urlOrOpts, more) {
             if (sp[0] >= absStart && sp[0] < absEnd) spans.push([sp[0] - startLine, sp[1], sp[2], sp[3]]);
           }
         }
-        return { id, rev: (pages[0] && pages[0].rev) || '', type: 'text', lines, from: sliceStart, total, spans, classes };
+        return { id, rev: (pages[0] && pages[0].rev) || '', type: 'text', lines, from: sliceStart, total, spans, classes, of: fileId, at: startLine, to: endLine };
       }
     }
 
     const page = Math.floor(f / PAGE_LINES);
     const c = await getJson(`${base}/content/${safeId(id)}.${page}.json`, signal);
-    if (c && c.type === 'image' && c.url && !/^https?:\/\/|^\//.test(c.url)) {
-      c.url = base + '/' + c.url;
+    if (c && c.url && !/^https?:\/\/|^\//.test(c.url)) {
+      c.url = base + '/' + c.url; if (c.file) c.file = base + '/' + c.file;
     }
     return c;
   }
@@ -606,7 +612,7 @@ function create(urlOrOpts, more) {
 
   const source = {
     root: rootId, chunk, content, search, path: pathOf, watch,
-    people, notes, news, missed, sendDoing, sendPresence, sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson, watchLive,
+    people, notes, news, missed, sendDoing, sendPresence, sendNote, resolveNote, reopenNote, deleteNote, propose, review, sendPerson, watch, pictureLive,
   };
   /** The first level laid another way (tools/atlas/index.mjs VIEWS): the same source with another first chunk. */
   const turned = (/** @type {{ turn: string, tall: boolean }} */ how) => {

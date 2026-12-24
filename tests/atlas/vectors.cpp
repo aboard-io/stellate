@@ -1,6 +1,6 @@
 // C++17 verification harness for src/atlas/atlas.hpp against tests/atlas-vectors.json (to 1 part in 1e9),
 // plus randomized math invariants, the 100,000-event lock stress test, and a zero-allocation proof.
-// Pass `--audit` to print measured edge-case breakdowns in docs/ZUI-MATH.md. GPL-3.0-or-later
+// Pass `--audit` to print measured edge-case breakdowns in docs/ZUI-MATH.md. MIT
 
 #if __has_include("atlas.hpp")
 #include "atlas.hpp"

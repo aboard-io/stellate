@@ -2,7 +2,7 @@
 // image assets, manifest.json, and a single compact search.json so ui/lib/atlas/source-http.js
 // can browse and search the entire repository with no server.
 // Usage: node tools/atlas/export.mjs <out-dir> [--root <repo-dir>]
-// GPL-3.0-or-later
+// MIT
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -72,7 +72,10 @@ export async function exportStatic(opts) {
   await pool(chunkIds, conc, async id => {
     const entry = index.chunkBuf(id);
     if (!entry) return;
-    await fsp.writeFile(path.join(chunksDir, safeId(id) + '.json'), entry.raw);
+    // (what is in a JSON file is made on a server alone. In an export it opens as text, so its parts are not promised)
+    const c = index.chunk(id), lazy = c.ids.map((k, i) => (c.more[i] & 1) && !index.chunks.has(k));
+    const raw = lazy.some(Boolean) ? JSON.stringify({ ...c, more: c.more.map((m, i) => lazy[i] ? m & ~1 : m) }) : entry.raw;
+    await fsp.writeFile(path.join(chunksDir, safeId(id) + '.json'), raw);
   });
 
   // 2. Write file content pages (images copied to assets/; text tokenized in 2000-line pages).
@@ -80,15 +83,25 @@ export async function exportStatic(opts) {
   const files = [...index.fileNodes.values()].filter(n => n.hasContent);
   let contentFiles = 0;
   let assetFiles = 0;
+  const pics = {}; // where each picture is, by what it is of
 
   await pool(files, conc, async node => {
     const key = safeId(node.id);
+    if (node.pic && node.kind !== 'image') { // (its picture goes along; the sound itself only when it is small)
+      const q = await index.picture(node.id), asset = index.assetPath(node.id); let file;
+      if (asset && node.size <= 4096) { file = `assets/${key}.${asset.ext}`; await fsp.copyFile(asset.abs, path.join(outDir, file)); ++assetFiles; }
+      if (q) { await fsp.writeFile(path.join(assetsDir, key + '.p.svg'), q.svg); pics[node.id] = `assets/${key}.p.svg`; ++assetFiles; }
+      await fsp.writeFile(path.join(contentDir, key + '.0.json'), JSON.stringify(q ? { id: node.id, rev: node.fileRev, type: q.sort === 'audio' ? 'audio' : 'image', url: pics[node.id], file, note: q.note } : { id: node.id, rev: node.fileRev, type: 'none', url: file }));
+      ++contentFiles;
+      return;
+    }
     if (node.kind === 'image') {
       const asset = index.assetPath(node.id);
       if (!asset) return;
       const assetName = `${key}.${asset.ext}`;
       await fsp.copyFile(asset.abs, path.join(assetsDir, assetName));
       ++assetFiles;
+      pics[node.id] = 'assets/' + assetName;
       const meta = await index.readContent(node.id, 0);
       if (!meta) return;
       meta.url = 'assets/' + assetName;
@@ -172,6 +185,7 @@ export async function exportStatic(opts) {
     rev: index.rev,
     chunks: chunkIds.length,
     nodes: index.nodes.size,
+    pics,
   };
   await fsp.writeFile(path.join(outDir, 'manifest.json'), JSON.stringify(manifest));
 

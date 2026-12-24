@@ -51,7 +51,13 @@ export interface Content {
   /** text: spans to colour, [line, start, end, class]; class indexes `classes` */
   spans?: Array<[number, number, number, number]>;
   classes?: string[];
-  /** image, html, audio: where it is */
+  /** image, html, audio: where its picture is; `file`: the thing itself, to play or keep; `note`: how long it is, how many notes */
+  file?: string;
+  note?: string;
+  /** text of a part of a file: the file's id and the lines of it that this is, so that the whole can be opened there */
+  of?: string;
+  at?: number;
+  to?: number;
   url?: string;
   width?: number;
   height?: number;
@@ -65,6 +71,8 @@ export interface Source {
   chunk(id: string, signal?: AbortSignal): Promise<Chunk>;
   content(id: string, from?: number, signal?: AbortSignal): Promise<Content>;
   search(q: string, limit?: number, signal?: AbortSignal): Promise<Hit[]>;
+  /** where the picture of a thing is (a waveform, notes, letters, a picture), or '' when it has none. A chunk's `more` has 8 for what has one */
+  picture?(id: string, rev?: string): string;
   /** the chunk ids from the root to the one that holds this node, to fly to a thing that is not loaded */
   path(id: string, signal?: AbortSignal): Promise<string[]>;
   /** told when chunks change: their ids. Returns the way to stop */

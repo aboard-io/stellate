@@ -1,7 +1,9 @@
 // System atlas index: builds the zoomable tree of tracked repository files
 // (system > products > folders > files > symbols), lays it out with ui/lib/atlas/math.js,
 // cuts it into Chunk objects (<= 600 nodes, <= 64 KB JSON), and updates incrementally on edit.
-// GPL-3.0-or-later
+// MIT
+import { grow, hasParts, locate } from './json.mjs';
+import { MEDIA_EXTS, picture } from './media.mjs';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -20,7 +22,7 @@ export const MAX_CHUNK_BYTES = 65536;
 export const ROOT_ASPECT = 1.6;
 const GROUP_FANOUT = 180;
 const GROUP_TARGET = 135;
-const LEVEL1_NODE_CAP = 64;
+const LEVEL1_NODE_CAP = 48;
 const LEVEL1_BYTE_CAP = 9500;
 const DEEP_NODE_CAP = 360;
 const DEEP_BYTE_CAP = 48000;
@@ -28,7 +30,7 @@ const DEEP_BYTE_CAP = 48000;
 export const IMAGE_EXTS = new Set(['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif', 'ico']);
 export const DATA_EXTS = new Set(['json', 'mid', 'midi', 'wasm', 'bin', 'ttf', 'woff2', 'wav', 'mp3', 'ogg', 'npz', 'als', 'webmanifest']);
 const TEXT_DATA_EXTS = new Set(['json', 'webmanifest']);
-const SCAN_EXTS = new Set(['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'spl', 'md']);
+const SCAN_EXTS = new Set(['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'spl', 'md', 'css', 'py', 'html', 'sh', 'cmake', 'yml', 'yaml', 'inc']);
 const TEXT_EXTS = new Set([
   'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'inc',
   'spl', 'md', 'txt', 'css', 'html', 'svg', 'xml', 'py', 'sh', 'cmake', 'tsv', 'csv',
@@ -235,6 +237,24 @@ function readGitHistory(root) {
   }
 }
 
+/** A Markdown file as it is read: headings in headings, and under each its paragraphs, lists, tables, quotes and code, in their order. level: 1 to 6 for a heading, 9 for what is under one */
+function scanMarkdown(lines) {
+  const out = [], plain = s => s.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]+/g, '').replace(/\s+/g, ' ').trim(), n = lines.length; let i = 0;
+  if (lines[0] === '---') { const k = lines.indexOf('---', 1); if (k > 0) i = k + 1; }
+  while (i < n) {
+    const l = lines[i]; if (!l.trim()) { ++i; continue; }
+    const m = /^(#{1,6})\s+(.+?)\s*#*$/.exec(l); if (m) { out.push({ name: plain(m[2]).slice(0, 72) || 'Heading', kind: 'heading', line: i, endLine: n, level: m[1].length }); ++i; continue; }
+    const a = i, fence = /^\s*(```+|~~~+)\s*(\S*)/.exec(l); let kind = 'text', name;
+    if (fence) { ++i; while (i < n && !lines[i].trimStart().startsWith(fence[1])) ++i; ++i; kind = 'code-block'; name = (lines[a + 1] || '').trim(); }
+    else { const list = /^\s*([-*+]|\d+[.)])\s/; kind = /^\s*\|/.test(l) ? 'table' : list.test(l) ? 'list' : /^\s*>/.test(l) ? 'quote' : 'text'; while (i < n && !/^#{1,6}\s/.test(lines[i]) && (lines[i].trim() || kind === 'list' && (list.test(lines[i + 1] || '') || /^\s{2,}\S/.test(lines[i + 1] || ''))) && !(i > a && /^\s*(```|~~~)/.test(lines[i]) && kind !== 'list')) ++i; name = plain(l.replace(list, '').replace(/^\s*[>|]\s*/, '').replace(/\s*\|\s*/g, ', ')).replace(/,\s*$/, ''); }
+    i = Math.min(n, Math.max(i, a + 1)); out.push({ name: (name || kind).slice(0, 60), kind, line: a, endLine: i, level: 9 });
+  }
+  // a heading goes on to the next one that is not under it, and what stands alone under one is the heading's own text
+  out.forEach((q, k) => { if (q.level < 9) { const e = out.slice(k + 1).find(r => r.level <= q.level); q.endLine = e ? e.line : n; } });
+  const kept = out.filter((q, k) => !(q.level === 9 && k > 0 && out[k - 1].level < 9 && (k + 1 === out.length || out[k + 1].level < 9 && out[k + 1].level <= out[k - 1].level)));
+  return kept.length > 1 || kept[0]?.level < 9 ? kept : [];
+}
+
 /**
  * Cheap single-pass symbol scanner for js/mjs/ts/cpp/h/spl/md.
  * Returns [{ name, kind, line, endLine }] with 0-based line numbers.
@@ -314,18 +334,17 @@ export function scanSymbols(text, relPath) {
         add(m[1], 'def', i);
       }
     }
-  } else if (ext === 'md') {
-    let fenced = false;
-    for (let i = 0; i < lines.length; ++i) {
-      const l = lines[i];
-      if (/^\s*```/.test(l)) { fenced = !fenced; continue; }
-      if (fenced) continue;
-      const m = /^(#{1,3})\s+(.+?)\s*#*$/.exec(l);
-      if (m) add(m[2].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').slice(0, 72), 'heading', i);
-    }
+  } else if (ext === 'md') return scanMarkdown(lines);
+  else if (ext === 'css') {
+    for (let i = 0; i < lines.length; ++i) { const m = /^(?!\s|\/\*|\})([^{]+)\{/.exec(lines[i]); if (m) add(m[1].trim().slice(0, 72), 'rule', i); }
+  } else if (ext === 'py') {
+    for (let i = 0; i < lines.length; ++i) { const m = /^ {0,4}(?:async\s+)?(def|class)\s+(\w+)/.exec(lines[i]); if (m) add(m[2], m[1] === 'class' ? 'class' : 'function', i); }
   }
-
+  // Where nothing has a name of its own, a file is in the blocks that blank lines make of it, each called by its first words.
+  if (!raw.length && lines.length > 12) for (let i = 0; i < lines.length; ++i) if (lines[i].trim() && (i === 0 || !lines[i - 1].trim()) && !/^\s/.test(lines[i])) add(lines[i].replace(/^[\s#/*<!-]+/, '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'line ' + (i + 1), 'block', i);
+  if (raw.length === 1 && raw[0].kind === 'block') return [];
   if (!raw.length) return [];
+  if (raw[0].line > 3 && ext !== 'md') raw.unshift({ name: 'Top of file', kind: 'block', line: 0, endLine: 0 });
   // Compute each symbol's line span up to the next symbol (minimum 1 line).
   for (let i = 0; i < raw.length; ++i) {
     const nextLine = i + 1 < raw.length ? raw[i + 1].line : lines.length;
@@ -489,6 +508,7 @@ function makeNode(o) {
     depth: o.depth || 0,
     relPath: o.relPath || '',
     hasContent: !!o.hasContent,
+    pic: !!o.pic,      // it has a picture of itself: media.mjs
     startLine: o.startLine || 0,
     endLine: o.endLine || 0,
     size: o.size || 0,
@@ -502,6 +522,8 @@ function makeNode(o) {
     chunkId: '',       // chunk that owns this node (where it appears as a child or root)
     ownChunkId: '',    // non-empty when this node is node 0 of its own chunk
     isGroup: false,
+    ordered: false,    // what is in it stays in its own order
+    lazy: false,       // its parts are made when they are asked for (json.mjs)
   };
 }
 
@@ -536,9 +558,9 @@ function rollup(node) {
 
 const byRole = (a, b) => ROLES.findIndex(q => q.id === a.role) - ROLES.findIndex(q => q.id === b.role);
 /** A product's plan, the same for all: what it is made of large and on top (Interface, then Engine), what holds it up in a row along the bottom, always in the same thirds. */
-function plan(kids, box, least = 0.36) {
+function plan(kids, box, least = 0.36, foot = 0) {
   const main = kids.filter(k => ROLES.find(q => q.id === k.role)?.main), rest = kids.filter(k => !main.includes(k)), out = new Map();
-  const low = !rest.length ? 0 : !main.length ? 1 : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
+  const low = !rest.length ? 0 : !main.length ? 1 : foot ? Math.min(0.4, foot / box.h) : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
   if (main.length) { const f = A.fair(main.map(k => k.weight)), sum = f.reduce((x, y) => x + y, 0); row(main, { x: box.x, y: box.y, w: box.w, h: box.h - h }, f.length === 2 ? [A.clamp(f[0] / sum, least, 1 - least), A.clamp(f[1] / sum, least, 1 - least)] : f); }
   row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(() => 1));
   return kids.map(k => out.get(k));
@@ -548,9 +570,10 @@ function plan(kids, box, least = 0.36) {
 function layoutSubtree(node) {
   const kids = node.children;
   if (!kids.length) return;
-  const inner = A.ground(node.rect);
-  const weights = A.fair(kids.map(c => Math.max(1, c.weight)));
-  const rects = node.kind === 'product' ? plan(kids, inner) : A.strips(weights, inner);
+  // (every product has a heading of one height and a bottom row of one height, whatever its size, so that all of them open at once and their type is one size)
+  const inner = A.ground(node.rect), whole = node.parent ? node.parent.rect.w : 1; if (node.kind === 'product') { const y = node.rect.y + 0.02 * whole; inner.h += inner.y - y; inner.y = y; }
+  let weights = A.fair(kids.map(c => Math.max(1, c.weight))); if (node.kind === 'system') weights = A.fair(weights);
+  const rects = node.kind === 'product' ? plan(kids, inner, 0.4, 0.036 * whole) : A.strips(weights, inner);
   for (let i = 0; i < kids.length; ++i) {
     kids[i].rect = rects[i]; // (the gap between them is the drawing's: docs/ZUI-DESIGN.md)
     layoutSubtree(kids[i]);
@@ -609,8 +632,8 @@ function encodeChunk(rootNode, list, cutSet) {
     like[i] = Math.max(0, likes.indexOf(n.role));
 
     // Bit 1 is NEVER set on node 0 because node 0's children live in THIS chunk (space.js relies on this).
-    const isCut = i > 0 && cutSet.has(n.id);
-    more[i] = (isCut ? 1 : 0) | (n.hasContent ? 2 : 0);
+    const isCut = i > 0 && (cutSet.has(n.id) || n.lazy);
+    more[i] = (isCut ? 1 : 0) | (n.hasContent ? 2 : 0) | (n.pic ? 8 : 0);
     size[i] = n.size;
     notes[i] = n.note;
     age[i] = round2(n.age);
@@ -827,7 +850,7 @@ export function buildIndex(rootDir) {
     const ext = extOf(rel);
     const readableText = hasTextContent(rel);
     let linesCount = 1;
-    let symbols = [];
+    let symbols = [], parts = false;
 
     if (readableText && st.size <= 4 * 1024 * 1024) {
       try {
@@ -836,6 +859,7 @@ export function buildIndex(rootDir) {
         for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
         linesCount = nl;
         if (SCAN_EXTS.has(ext)) symbols = scanSymbols(text, rel);
+        else if (TEXT_DATA_EXTS.has(ext)) parts = hasParts(text);
         if (rel.startsWith('tests/') || /\.test\.[a-z]+$/.test(rel)) textCache.set(rel, text);
       } catch { /* unreadable */ }
     } else if (!readableText) {
@@ -852,8 +876,9 @@ export function buildIndex(rootDir) {
 
     fileMeta.set(rel, {
       rel, kind, ext, size: linesCount, bytes: st.size,
-      hasContent: readableText || kind === 'image',
-      symbols, ts, commits, mtimeMs: st.mtimeMs,
+      hasContent: readableText || kind === 'image' || MEDIA_EXTS.has(ext),
+      pic: kind === 'image' || MEDIA_EXTS.has(ext),
+      symbols, parts, ts, commits, mtimeMs: st.mtimeMs,
     });
   }
 
@@ -939,8 +964,10 @@ export function buildIndex(rootDir) {
   };
 
   const attachSymbols = (fileNode, meta) => {
-    const seen = new Map();
+    const seen = new Map(), under = []; // (under: the headings that what comes next is in)
     for (const sym of meta.symbols) {
+      while (sym.level && under.length && under[under.length - 1].level >= sym.level) under.pop();
+      const holder = under.length ? under[under.length - 1].n : fileNode;
       const count = (seen.get(sym.name) || 0) + 1;
       seen.set(sym.name, count);
       const suffix = count === 1 ? sym.name : sym.name + '~' + count;
@@ -952,9 +979,9 @@ export function buildIndex(rootDir) {
         color: fileNode.color,
         role: fileNode.role,
         note: 'L' + (sym.line + 1),
-        parent: fileNode,
+        parent: holder,
         product: fileNode.product,
-        depth: fileNode.depth + 1,
+        depth: holder.depth + 1,
         relPath: meta.rel,
         hasContent: true,
         startLine: sym.line,
@@ -965,11 +992,12 @@ export function buildIndex(rootDir) {
         tests: fileNode.tests,
         fileRev: fileNode.fileRev,
       });
-      fileNode.children.push(sn);
+      holder.children.push(sn);
+      if (sym.level) { fileNode.ordered = sn.ordered = true; if (sym.level < 9) under.push({ level: sym.level, n: sn }); }
       nodes.set(sid, sn);
       if (sym.kind === 'command') commandToId.set(sym.name, sid);
     }
-    fileNode.children.sort(compareByName);
+    if (!fileNode.ordered) fileNode.children.sort(compareByName);
   };
 
   for (const [rel, meta] of fileMeta) {
@@ -995,6 +1023,7 @@ export function buildIndex(rootDir) {
       depth: parent.depth + 1,
       relPath: rel,
       hasContent: meta.hasContent,
+      pic: meta.pic,
       size: meta.size,
       age: ageVal,
       churn: churnVal,
@@ -1004,6 +1033,7 @@ export function buildIndex(rootDir) {
     parent.children.push(fn);
     nodes.set(fn.id, fn);
     fileNodes.set(rel, fn);
+    if (meta.parts) fn.lazy = true;
     if (meta.symbols.length) attachSymbols(fn, meta);
   }
 
@@ -1012,7 +1042,7 @@ export function buildIndex(rootDir) {
   // Sort every container's children alphabetically by name (math.js strips puts largest size classes first,
   // preserving name order within each class).
   const sortTree = n => {
-    if (n.children.length > 1) n.children.sort(n.kind === 'product' ? byRole : compareByName);
+    if (n.children.length > 1 && !n.ordered) n.children.sort(n.kind === 'product' ? byRole : compareByName);
     for (const c of n.children) sortTree(c);
   };
   sortTree(sysNode);
@@ -1061,10 +1091,11 @@ export function buildIndex(rootDir) {
 
   // Build search table (lightweight entries for fast substring/prefix/term search).
   let searchList = [];
+  const BLOCKS = new Set(['block', 'text', 'list', 'table', 'quote', 'code-block']);
   const rebuildSearchList = () => {
     searchList = [];
     for (const n of nodes.values()) {
-      if (n.isGroup) continue;
+      if (n.isGroup || BLOCKS.has(n.kind)) continue;
       searchList.push({
         id: n.id,
         name: n.name,
@@ -1079,9 +1110,24 @@ export function buildIndex(rootDir) {
   const kindRank = { system: 5, product: 4, part: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
 
   /** Return the chunk-id chain from root to the chunk holding `id`, or null if unknown. */
+  // ---- what is in a JSON file: a tree of its own, cut into chunks of its own, for the last few files that were gone into
+  const inside = new Map(), given = new Map();
+  const relOf = id => { const m = /^(?:g:)*(?:f:|j:)([^#]+)/.exec(id); if (!m) return ''; if (fileNodes.has(m[1])) return m[1]; const r = m[1].replace(/(?:\/s?\d+)+$/, ''); return fileNodes.has(r) ? r : ''; };
+  function partsOf(id) {
+    const rel = relOf(id), f = rel && fileNodes.get(rel); if (!f || !f.lazy) return null; let st = inside.get(rel); if (st && st.rev === f.fileRev) { inside.delete(rel); inside.set(rel, st); return st; }
+    const abs = path.join(root, rel); if (!isInsideRoot(abs, realRoot)) return null;
+    st = { rev: f.fileRev, nodes: new Map(), chunks: new Map(), chunkBufs: new Map(), chunkParent: new Map(), chunkNodes: new Map() }; const top = { ...f, parent: null, children: [], rect: { ...f.rect }, ownChunkId: '', chunkId: '' };
+    const make = (up, o) => { const n = makeNode({ ...o, color: f.color, role: f.role, product: f.product, parent: up, depth: up.depth + 1, hasContent: true, age: f.age, churn: f.churn, tests: f.tests }); n.value = o.value; up.children.push(n); st.nodes.set(n.id, n); return n; };
+    try { grow(fs.readFileSync(abs, 'utf8'), top, rel, make); } catch { return null; }
+    if (!top.children.length) return null; rollup(top); layoutSubtree(top); cutSubtree(top, null, 2, st); st.nodes.set(f.id, top);
+    inside.set(rel, st); while (inside.size > 6) inside.delete(inside.keys().next().value); let g = given.get(rel); if (!g) given.set(rel, g = new Set()); for (const k of st.chunks.keys()) g.add(k); return st;
+  }
+
   function pathOf(id) {
     const n = nodes.get(id);
-    if (!n) return null;
+    if (!n) { // (in a JSON file: the way to the file, and then the way in it)
+      const st = partsOf(id), m = st && st.nodes.get(id); if (!m) return null; const way = []; for (let c = m.chunkId || m.ownChunkId; c; c = st.chunkParent.get(c)) way.unshift(c); return [...(pathOf('f:' + relOf(id)) || []), ...way];
+    }
     let cur = n.ownChunkId || n.chunkId;
     if (!cur || !chunks.has(cur)) return null;
     const chain = [];
@@ -1160,6 +1206,7 @@ export function buildIndex(rootDir) {
       for (let i = 0; i < text.length; ++i) if (text.charCodeAt(i) === 10) ++nl;
       newSize = nl;
       if (SCAN_EXTS.has(ext)) newSymbols = scanSymbols(text, norm);
+      fileNode.lazy = TEXT_DATA_EXTS.has(ext) && hasParts(text);
     }
 
     const oldWeight = fileNode.weight;
@@ -1287,6 +1334,8 @@ export function buildIndex(rootDir) {
 
     // Include fileNode.id so space.js drops any cached text lines for the edited file.
     changedChunks.add(fileNode.id);
+    for (const id of given.get(norm) || []) changedChunks.add(id);
+    inside.delete(norm); given.delete(norm);
     return { changedIds: [...changedChunks], fileId: fileNode.id, moved };
   }
 
@@ -1294,9 +1343,15 @@ export function buildIndex(rootDir) {
    * Read Content for an indexed node id only (never resolves request strings against disk).
    * Supports AbortSignal so cancelled requests avoid reading and tokenizing.
    */
+  /** where a part of a JSON file is in the whole of it. (One written on a few long lines has no place to show) */
+  function whereIn(id, n) {
+    const f = fileNodes.get(relOf(id)); if (!f || !n.way) return {}; try { const text = fs.readFileSync(path.join(root, f.relPath), 'utf8'), a = text.length / (f.size || 1) < 400 && locate(text, n.way), b = a && n.wayTo ? locate(text, n.wayTo) : a; return a && b ? { of: f.id, at: a[0], to: b[1] } : {}; } catch { return {}; }
+  }
+
   async function readContent(id, from = 0, signal = undefined) {
     const node = nodes.get(id);
-    if (!node || !node.hasContent || !node.relPath) return null;
+    if (!node) { const n = partsOf(id)?.nodes.get(id); if (!n || n.value === undefined) return null; const t = typeof n.value === 'string' ? n.value : JSON.stringify(n.value, null, 2), tok = tokenizeLines(t.split('\n'), typeof n.value === 'string' ? 'txt' : 'json', from, 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes, ...whereIn(id, n) }; }
+    if (!node.hasContent || !node.relPath) return null;
     if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
 
     const abs = path.join(root, node.relPath);
@@ -1312,6 +1367,11 @@ export function buildIndex(rootDir) {
         url: '/atlas/asset/' + encodeURIComponent(node.id),
         ...(dims.width ? { width: dims.width, height: dims.height } : {}),
       };
+    }
+
+    if (node.pic) {
+      const q = await pictureOf(id), asset = '/atlas/asset/' + encodeURIComponent(id);
+      return q ? { id, rev: node.fileRev, type: q.sort === 'audio' ? 'audio' : 'image', url: '/atlas/preview/' + encodeURIComponent(id), file: asset, note: q.note } : { id, rev: node.fileRev, type: 'none', url: asset };
     }
 
     const text = await fsp.readFile(abs, { encoding: 'utf8', signal });
@@ -1331,13 +1391,23 @@ export function buildIndex(rootDir) {
       total: tok.total,
       spans: tok.spans,
       classes: tok.classes,
+      // (a part says where it is in its file, so that the file can be opened at it)
+      ...(node.id.startsWith('s:') && node.endLine > node.startLine ? { of: 'f:' + node.relPath, at: node.startLine, to: node.endLine } : {}),
     };
+  }
+
+  // ---- the pictures of media files, each made once for a file as it is now
+  const pictures = new Map();
+  function pictureOf(id) {
+    const n = nodes.get(id); if (!n || !n.pic || n.kind === 'image' || !n.relPath) return Promise.resolve(null); const abs = path.join(root, n.relPath); if (!isInsideRoot(abs, realRoot)) return Promise.resolve(null);
+    const was = pictures.get(id); if (was && was.rev === n.fileRev) { pictures.delete(id); pictures.set(id, was); return was.p; }
+    const p = picture(abs, extOf(n.relPath)).catch(() => null); pictures.set(id, { rev: n.fileRev, p }); while (pictures.size > 200) pictures.delete(pictures.keys().next().value); return p;
   }
 
   /** Return absolute path of an indexed image asset (validated inside realRoot), or null. */
   function assetPath(id) {
     const node = nodes.get(id);
-    if (!node || node.kind !== 'image' || !node.relPath) return null;
+    if (!node || !node.pic || !node.relPath) return null;
     const abs = path.join(root, node.relPath);
     return isInsideRoot(abs, realRoot) ? { abs, ext: extOf(node.relPath), rev: node.fileRev } : null;
   }
@@ -1374,13 +1444,14 @@ export function buildIndex(rootDir) {
     chunkNodes,
     commandToId,
     get rev() { return chunks.get(ROOT_ID)?.rev || ''; },
-    chunk: id => chunks.get(id) || null,
-    chunkBuf: id => chunkBufs.get(id) || null,
+    chunk: id => chunks.get(id) || partsOf(id)?.chunks.get(id) || null,
+    chunkBuf: id => chunkBufs.get(id) || partsOf(id)?.chunkBufs.get(id) || null,
     path: pathOf,
     search,
     updateFile,
     readContent,
     assetPath,
+    picture: pictureOf,
     resolveLiveId,
   };
 }

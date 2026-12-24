@@ -53,10 +53,10 @@ Use CSS pixels throughout. Only the host reads the window and safe areas. Subtra
 | First slot | 44 square, Up on map, Close in lock | 44 square at top left, same functions |
 | Where | Remaining width, 44 high, root / parent / item | Remaining width, 44 high, item and space on two lines |
 | Find | 44 square, 20 magnifier | 44 square, 20 magnifier |
-| Zoom out and in | Two 44 squares at right, 20 signs | Two 48 squares together, 12 from safe right and bottom |
+| Zoom out and in | Two 44 squares at the right of the second row, 20 signs | None: a tap goes nearer, Up goes farther, and so does a pinch |
 | Inside a lock | Zoom pair controls local scale only | Same pair in the editor footer, reserve 56 high |
 
-At the root, Up fits the whole space. Keep the same slot. Hide the zoom pair in a lock with no local scale. On the phone map reserve the bottom 72 for fitting and focus reveal. A plain background can run under it. Close has a cross and the accessible name “Close and return to [place]”. A lock symbol precedes the current name. Playback and undo are song commands, available in the song and by key throughout. Keep an active recording stop in the song status row, reachable while locked.
+At the root, Up fits the whole space. Keep the same slot. Hide the zoom pair in a lock with no local scale. A plain background can run under it. Close has a cross and the accessible name “Close and return to [place]”. A lock symbol precedes the current name. Playback and undo are song commands, available in the song and by key throughout. Keep an active recording stop in the song status row, reachable while locked.
 
 Press Where to expand the full path, space and layer choices below the bar in a wrapping, scrolling header. Keep the first slot fixed. Recompute the work area. Use the same treatment for Find, with a 44 high input, 44 square Clear and Done buttons, and up to three 44 high result rows. Keep the selected match on the map. Enter visits it at near distance. A second Enter on the map opens it. Escape restores the previous focus. Long labels wrap here. In the collapsed bar remove whole ancestors first, then show the space mark and depth if the item name cannot fit. Keep the full accessible name.
 
@@ -142,7 +142,7 @@ They come from traces in `node tests/atlas-traits.test.mjs`. That shows where th
 | Trackpad | Factors multiply until 180 ms of rest. Whether an editor's own zoom was all the way out is asked once, as the gesture begins. |
 | Keys only | Enter takes the id that is chosen. |
 
-Not settled: an **Inspect** switch in Where, so that coming near never locks, and a second Close at the bottom right on a phone.
+Not settled: an **Inspect** switch in Where, so that coming near never locks.
 
 ## Kinds
 
