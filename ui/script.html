@@ -11,7 +11,7 @@ if (/[?&]sound/.test(location.search)) delete document.body.dataset.script; // (
   await load('model.js'); await load('midi-io.js'); await load('web-backend.js'); await load('bridge.js');
   const built = null; /* @FILES */
   const man = built || await (await fetch('os/packages.json')).json();
-  const files = built ? built.os : man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
+  const files = built ? built.os : man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
   await Promise.all(files.map(load));
   await window.S88App.ready();
   window.S88ScriptReady = true;

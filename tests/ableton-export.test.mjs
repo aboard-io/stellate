@@ -1,0 +1,143 @@
+// Verification suite for Ableton Live 12 (.als) and Ableton Move (.abl) exporters.
+// Exports ui/songs/river.json + multiple genre songs + a synthetic Free-Form + tempo-curve song,
+// validating gzip, XML structure, strict als-gate.js donor/int-param/ID-uniqueness checks,
+// and Ableton Move invariants (no overlapping/touching pitches, integer MIDI notes).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { gunzipSync } from 'node:zlib';
+
+const require = createRequire(import.meta.url);
+const S88AlsDonor = require('../ui/os/export/donor.js');
+const S88AlsDrumRack = require('../ui/os/export/drumrack.js');
+const S88AlsFxRack = require('../ui/os/export/fxrack.js');
+const S88AlsFxRack2 = require('../ui/os/export/fxrack2.js');
+const S88AlsMasterRack = require('../ui/os/export/masterrack.js');
+const S88LiveDevices = require('../ui/os/export/live-devices.js');
+const S88Als = require('../ui/os/export/als.js');
+const S88SubTypes = require('../ui/os/doc/sub-types.js');
+const S88ToAls = require('../ui/os/export/s88-to-als.js');
+const S88MoveDonor = require('../ui/os/export/move-donor.js');
+const S88Move = require('../ui/os/export/move.js');
+
+Object.assign(globalThis, {
+  S88AlsDonor, S88AlsDrumRack, S88AlsFxRack, S88AlsFxRack2, S88AlsMasterRack,
+  S88LiveDevices, S88Als, S88SubTypes, S88ToAls, S88MoveDonor, S88Move,
+});
+
+const { runStellateGates } = await import('../tools/ableton/als-gate.js');
+
+const songs = [
+  'river.json',
+  'band-jazz.json',
+  'band-bossa.json',
+  'band-afrobeat.json',
+  'acid-jam.json',
+  'night-shift.json',
+];
+
+const donors = await S88ToAls.loadDonorXmls();
+assert(donors.donorXml.includes('<Ableton '), 'base donor XML loaded');
+assert(donors.drumRack.includes('DrumGroupDevice'), 'drum rack donor loaded');
+assert(donors.masterRack.includes('GlueCompressor'), 'master rack donor loaded');
+
+for (const file of songs) {
+  const song = JSON.parse(readFileSync(new URL('../ui/songs/' + file, import.meta.url), 'utf8'));
+  const res = await S88ToAls.exportAls(song, { donors });
+  assert(res.bytes.length > 1000, file + ' gzip bytes non-empty');
+  assert.equal(res.bytes[0], 0x1f, file + ' gzip magic 0x1f');
+  assert.equal(res.bytes[1], 0x8b, file + ' gzip magic 0x8b');
+  const round = gunzipSync(res.bytes).toString('utf8');
+  assert.equal(round, res.xml, file + ' gzip round-trips XML exactly');
+
+  const expectedNotes = res.score.boxes.reduce((sum, b) => sum + b.lanes.reduce((s, l) => s + l.notes.length, 0), 0);
+  const g = await runStellateGates(res.bytes, { expectedTracks: res.tracks, expectedNotes });
+  if (!g.ok) {
+    console.error('FAIL', file, g.results.filter(r => !r.ok));
+    process.exit(1);
+  }
+  console.log(`ok   ${file} -> .als (${res.tracks} tr, ${res.clips} clips, ${expectedNotes} notes, ${res.bytes.length} B gz, ${g.results.length} gates passed)`);
+  if (res.left.length) console.log(`     notes: ${res.left.join('; ')}`);
+}
+
+// Verify Free-Form clips + 16-pad drum kit + automation + tempo curve
+{
+  const kit16 = Array.from({ length: 16 }, (_, i) => ({ name: ['KICK','RIM','SNARE','CLAP','SNARE 2','TOM LO','HAT','TOM MID','PEDAL HAT','TOM HI','OPEN HAT','CONGA','BONGO','CRASH','COWBELL','RIDE'][i] }));
+  const synthSong = {
+    name: 'FREEFORM TEST',
+    bpm: 120,
+    key: 0,
+    scale: 'MINOR',
+    meter: { num: 4, den: 4 },
+    tempo: [{ bar: 0, bpm: 120, to: 'HOLD' }, { bar: 2, bpm: 132, to: 'HOLD' }],
+    mix: { consoleDrive: 30, tape: 25, glue: 50, comp: 1, limiter: 1, ceiling: -1, width: 125 },
+    fx: [{ type: 'PING-PONG', ret: 60 }, { type: 'CHORUS', ret: 50 }, { type: 'HALL', ret: 70 }],
+    tracks: [
+      { name: 'DRUMS', mode: 3, level: 82, pan: 0, sends: [0, 0, 10], kit: kit16, patterns: [{ name: 'A', len: 16, notes: Array.from({ length: 16 }, (_, i) => ({ s: i, n: i, l: 1, v: 95 })) }] },
+      { name: 'ACID BASS', mode: 1, level: 78, pan: -10, sends: [15, 0, 10], patch: { cut: 58, res: 72, menv: { a: 4, d: 220, s: 25, r: 180 }, glide: 24 }, inserts: [{ type: 'PHASER', on: 1 }, { type: 'DRIVE', on: 1 }],
+        patterns: [{ name: 'B', len: 16, notes: [{ s: 0, n: 36, l: 2, v: 110 }, { s: 4, n: 39, l: 2, v: 100 }], lanes: [{ dst: 'CUTOFF', on: 1, vals: Array.from({ length: 16 }, (_, i) => 40 + i * 5) }] }],
+        freeClips: [{ name: 'Solo', at: 64, len: 16, notes: [{ s: 0, n: 48, l: 4, v: 118 }, { s: 8, n: 51, l: 4, v: 112 }] }] },
+    ],
+    scenes: [{ id: 's1', name: 'INTRO', pats: [0, 0] }, { id: 's2', name: 'DROP', pats: [0, 0] }],
+    sections: [{ scene: 's1', bars: 2, repeat: 1 }, { scene: 's2', bars: 2, repeat: 1 }],
+    automation: [{ on: 1, target: { module: 'track', track: 1, param: 'cutoff' }, points: [{ bar: 0, val: 0.2 }, { bar: 4, val: 0.9 }] }],
+  };
+  const dmap = S88ToAls.drumRackMapOf(synthSong.tracks[0]);
+  assert.equal(new Set(dmap.slice(0, 16)).size, 16, '16 distinct Drum Rack pitches');
+  assert(dmap.slice(0, 16).every(p => p >= 36 && p <= 51), 'all 16 pads inside C1..D#2 (36..51)');
+
+  const res = await S88ToAls.exportAls(synthSong, { donors });
+  const expectedNotes = res.score.boxes.reduce((sum, b) => sum + b.lanes.reduce((s, l) => s + l.notes.length, 0), 0);
+  const g = await runStellateGates(res.bytes, { expectedTracks: res.tracks, expectedNotes });
+  assert(g.ok, 'synthetic Free-Form .als gates failed: ' + JSON.stringify(g.results.filter(r => !r.ok)));
+  assert(res.xml.includes('Free Form'), 'trailing Free-Form section included');
+  assert(res.sound.master.length >= 2, 'master devices spliced: ' + JSON.stringify(res.sound.master));
+  assert(res.xml.includes('PhaserNew') && res.xml.includes('Amp'), 'inserts spliced PhaserNew + Amp');
+  assert(res.xml.includes('<AutomationEnvelope '), 'automation envelopes written');
+  assert(res.sound.envelopes >= 1, 'at least one automation envelope emitted, got ' + res.sound.envelopes);
+  console.log(`ok   synthetic free-form + 16-pad + automation + master -> .als (${res.tracks} tr, ${res.clips} clips, ${res.sound.devices} devices, ${res.sound.envelopes} envs)`);
+}
+
+// Ableton Move (.abl) smoke test + invariant checks
+{
+  const donor = await S88Move.donorJson();
+  assert(S88Move.donorOk(donor), 'Move donor valid 4x8 shape');
+  assert(S88Move.hasKit(donor), 'Move donor has drum kit');
+  for (const file of ['river.json', 'band-jazz.json', 'acid-jam.json']) {
+    const song = JSON.parse(readFileSync(new URL('../ui/songs/' + file, import.meta.url), 'utf8'));
+    const res = await S88Move.exportAbl(song, { donor });
+    const parsed = JSON.parse(res.text);
+    assert.equal(parsed.tracks.length, 4, file + ' Move has 4 tracks');
+    assert.equal(parsed.scenes.length, 8, file + ' Move has 8 scenes');
+    let clipCount = 0, noteCount = 0;
+    for (const tr of parsed.tracks) {
+      assert.equal(tr.clipSlots.length, 8);
+      for (const slot of tr.clipSlots) {
+        if (!slot.clip) continue;
+        clipCount++;
+        const byPitch = new Map();
+        for (const n of slot.clip.notes) {
+          assert(Number.isInteger(n.noteNumber), `${file} non-integer noteNumber ${n.noteNumber}`);
+          assert(n.noteNumber >= 0 && n.noteNumber <= 127, `${file} noteNumber out of range`);
+          assert(n.duration > 0, `${file} duration > 0`);
+          assert(n.velocity >= 1 && n.velocity <= 127, `${file} velocity 1..127`);
+          noteCount++;
+          const arr = byPitch.get(n.noteNumber) || [];
+          arr.push(n); byPitch.set(n.noteNumber, arr);
+        }
+        // Strict Move overlap/touch invariant check
+        for (const [pitch, list] of byPitch) {
+          list.sort((a, b) => a.startTime - b.startTime);
+          for (let i = 0; i + 1 < list.length; i++) {
+            assert(list[i].startTime + list[i].duration < list[i + 1].startTime,
+              `${file} pitch ${pitch} overlaps/touches in Move clip`);
+          }
+        }
+      }
+    }
+    assert(clipCount > 0 && noteCount > 0, file + ' Move has clips and notes');
+    console.log(`ok   ${file} -> .abl (${clipCount} clips, ${noteCount} notes, invariants clean)`);
+  }
+}
+
+console.log('ableton-export: all checks passed');

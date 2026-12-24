@@ -15,6 +15,7 @@ const isSound = f => /\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|
 async function open(g, file) {
   try {
     if (isSound(file)) return await land(g, [file], null);
+    if (/\.dawproject$/i.test(file.name)) { await need('os/export/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error('That DAWproject could not be read'); put(g, window.S88Schema.migrate(r.song)); g.say(g.nice(M.song.name) + ' opened (' + r.report.parts.length + ' tracks, ' + r.report.notes + ' notes). Undo brings the last one back'); return; }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error('That picture has no song in it'); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
@@ -25,7 +26,7 @@ async function open(g, file) {
 }
 /** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song */
 const take = (g, files, at) => { const l = [...files], s = l.filter(isSound); return s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
-const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
+const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
 
 // ======================================================================= a sound file, and where it goes
 const S = () => M.song, isRow = t => !!S().tracks[t] && S().tracks[t].mode === 4, PAD = /^t(\d+)\.pad(\d+)$/, SOUND = /^t(\d+)\.(sound|op(\d+)|filter|shape|colour)$/;

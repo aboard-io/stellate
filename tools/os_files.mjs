@@ -3,15 +3,15 @@
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 
-/** @typedef {{name: string, dir: string, about: string, exports: string[], uses: string[], files: string[], bootstrap?: boolean, optional?: boolean}} Package */
+/** @typedef {{name: string, dir: string, about: string, exports: string[], uses: string[], files: string[], bootstrap?: boolean, optional?: boolean, lazy?: boolean}} Package */
 const manifest = JSON.parse(readFileSync(new URL('../ui/os/packages.json', import.meta.url), 'utf8'));
 export const packages = /** @type {Package[]} */ (manifest.packages);
 
 /** a package's files, from ui/ */
 export const filesOf = (/** @type {Package} */ p) => p.files.map(f => posix.join('os', p.dir, f));
 
-/** every file after the engine's own ("bootstrap": the host loads those itself, choosing its backend), in load order */
-export const loadList = packages.filter(p => !p.bootstrap).flatMap(filesOf);
+/** every file after the engine's own ("bootstrap": the host loads those itself, choosing its backend; "lazy": loaded on demand), in load order */
+export const loadList = packages.filter(p => !p.bootstrap && !p.lazy).flatMap(filesOf);
 
 /** the files a build may go without */
 export const optional = packages.filter(p => p.optional).flatMap(filesOf);
