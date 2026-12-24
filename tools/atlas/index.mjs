@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { dataOf, format } from './format.mjs';
 import { tokenizeLines } from './tokens.mjs';
 
 const require = createRequire(import.meta.url);
@@ -1376,8 +1377,40 @@ export function buildIndex(rootDir) {
     const f = fileNodes.get(relOf(id)); if (!f || !n.way) return {}; try { const text = fs.readFileSync(path.join(root, f.relPath), 'utf8'), a = text.length / (f.size || 1) < 400 && locate(text, n.way), b = a && n.wayTo ? locate(text, n.wayTo) : a; return a && b ? { of: f.id, at: a[0], to: b[1] } : {}; } catch { return {}; }
   }
 
-  async function readContent(id, from = 0, signal = undefined) {
-    const node = nodes.get(id);
+  /** files as they are easy to read, by file and version: the last 40 @type {Map<string, any>} */
+  const laidOut = new Map();
+  /** A file's text laid out for a person: short lines, one thing on each (format.mjs). Null when it cannot be, and then it is shown as written */
+  function easy(relPath, rev, text) {
+    const key = relPath + ' ' + rev, ext = extOf(relPath);
+    let q = laidOut.get(key);
+    if (q === undefined) {
+      try { q = format(text, ext); } catch { q = null; }
+      if (q && !q.ok) q = null;
+      if (q) {
+        q.data = null;
+        if (isCode(ext)) try { q.data = dataOf(text, ext); } catch { /* it is code, then */ }
+      }
+    }
+    laidOut.delete(key);
+    laidOut.set(key, q);
+    if (laidOut.size > 40) laidOut.delete(laidOut.keys().next().value);
+    return q;
+  }
+  /** the lines of a part, in the text laid out: where the parser found it, or where its lines went */
+  function regionOf(q, node) {
+    const name = node.name.replace(/\(\)$/, '');
+    const seek = l => { for (const r of l || []) { if (r.name === name && r.line === node.startLine) return r; const k = seek(r.parts); if (k) return k; } return null; };
+    const r = seek(q.regions);
+    if (r) return [r.from, r.to];
+    let a = q.from.findIndex(n => n >= node.startLine), b = a;
+    if (a < 0) return [0, q.lines.length];
+    while (b < q.from.length && q.from[b] < node.endLine) ++b;
+    return [a, Math.max(a + 1, b)];
+  }
+
+  /** What is in a thing. Code comes laid out for a person; with `~written` after the id, as it is in the file */
+  async function readContent(id0, from = 0, signal = undefined) {
+    const written = id0.endsWith('~written'), id = written ? id0.slice(0, -8) : id0, node = nodes.get(id);
     if (!node) { const n = partsOf(id)?.nodes.get(id); if (!n || n.value === undefined) return null; const t = typeof n.value === 'string' ? n.value : JSON.stringify(n.value, null, 2), tok = tokenizeLines(t.split('\n'), typeof n.value === 'string' ? 'txt' : 'json', from, 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes, ...whereIn(id, n) }; }
     if (!node.hasContent || !node.relPath) return null;
     if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
@@ -1405,13 +1438,24 @@ export function buildIndex(rootDir) {
     const text = await fsp.readFile(abs, { encoding: 'utf8', signal });
     if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
 
+    const laid = written ? null : easy(node.relPath, node.fileRev, text);
+    if (laid) {
+      const part = node.endLine > node.startLine ? regionOf(laid, node) : null, l = part ? laid.lines.slice(...part) : laid.lines, first = part ? part[0] : 0;
+      const tok = tokenizeLines(l, extOf(node.relPath), from, 2000);
+      return {
+        id, rev: node.fileRev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes,
+        nums: laid.from.slice(first + tok.from, first + tok.from + tok.lines.length),
+        ...(laid.data && !part && !from ? { data: laid.data } : {}),
+        ...(part && node.id.startsWith('s:') ? { of: 'f:' + node.relPath, at: part[0], to: part[1] } : {}),
+      };
+    }
     const allLines = text.split('\n');
     const sliceSource = node.endLine > node.startLine
       ? allLines.slice(node.startLine, node.endLine)
       : allLines;
     const tok = tokenizeLines(sliceSource, extOf(node.relPath), from, 2000);
     return {
-      id: node.id,
+      id: id0,
       rev: node.fileRev,
       type: 'text',
       lines: tok.lines,

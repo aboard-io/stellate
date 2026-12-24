@@ -441,10 +441,10 @@ export function createAtlas(opts = {}) {
       try { id = decodeURIComponent(pathname.slice('/atlas/content/'.length)); } catch { return sendError(req, res, 400, 'Bad id'); }
       // Strict index lookup: request strings never touch the filesystem.
       // (a part of a JSON file is not in the index: readContent finds it by its file's own node)
-      const node = index.nodes.get(id), inJson = !node && id.startsWith('j:') ? await index.readContent(id, 0) : null;
+      const bare = id.replace(/~written$/, ''), node = index.nodes.get(bare), inJson = !node && id.startsWith('j:') ? await index.readContent(id, 0) : null;
       if (inJson ? false : !node || !node.hasContent) return sendError(req, res, 404, 'Content not found');
       const from = Math.max(0, parseInt(url.searchParams.get('from') || '0', 10) || 0);
-      const etag = `"c:${(node ? node.fileRev : inJson.rev)}:${from}"`;
+      const etag = `"c:${(node ? node.fileRev : inJson.rev)}:${from}${bare === id ? '' : ':w'}"`;
       if (etagMatches(req, etag)) {
         res.writeHead(304, {
           ...corsHeaders(req),

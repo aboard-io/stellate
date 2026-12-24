@@ -298,6 +298,7 @@ function create(urlOrOpts, more) {
       return c;
     }
 
+    id = id.replace(/~written$/, ''); // (files that were written out are as they are in the repository)
     // Static mode: symbols slice their parent file's tokenized content page(s) using ranges from search.json.
     if (id.startsWith('s:')) {
       const idx = await loadStaticIndex(signal);

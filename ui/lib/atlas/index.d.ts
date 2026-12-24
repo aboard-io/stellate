@@ -51,6 +51,10 @@ export interface Content {
   /** text: spans to colour, [line, start, end, class]; class indexes `classes` */
   spans?: Array<[number, number, number, number]>;
   classes?: string[];
+  /** text laid out to be read: the line of the file each of these is from. Asked for with `~written` after the id, a text comes as it is in the file */
+  nums?: number[];
+  /** a file of code that is only data: that data */
+  data?: any;
   /** image, html, audio: where its picture is; `file`: the thing itself, to play or keep; `note`: how long it is, how many notes */
   file?: string;
   note?: string;

@@ -14,8 +14,8 @@ button, input { font: inherit; color: inherit }
 .ab :focus-visible, .cv :focus-visible, .atlas-x:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
 .ab.finding { flex-wrap: wrap; padding-bottom: 8px }
 .ab .field { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: 400 16px/24px var(--sans); background: var(--bg) }
-.ab .hits { flex-basis: 100%; margin: 0; padding: 0; list-style: none; max-height: 40vh; overflow: auto }
-.ab .hits button { width: 100%; height: 44px; display: flex; align-items: baseline; gap: 10px; padding: 12px; box-sizing: border-box; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap }
+.ab .hits { flex-basis: 100%; margin: 0; padding: 0; list-style: none; max-height: min(40vh, 352px); overflow: auto }
+.ab .hits button { width: 100%; height: 44px; display: flex; align-items: baseline; gap: 10px; padding: 12px; box-sizing: border-box; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; flex-shrink: 0 }
 .ab .hits [aria-selected=true] { background: var(--rec) }
 .ab .hits small { color: var(--mut); font: 500 12px/16px var(--sans); overflow: hidden; text-overflow: ellipsis }
 .ab .none { padding: 12px; color: var(--mut); flex-basis: 100% }
@@ -48,8 +48,24 @@ button, input { font: inherit; color: inherit }
 .ab [aria-pressed=true] { background: var(--rec) } .ab { border-bottom-color: transparent } .ab.finding { border-bottom-color: var(--line) }
 .key .in { font-weight: 600; color: var(--ink); padding-right: 12px } .key .part { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: 500 14px/20px var(--sans); white-space: nowrap } .key .part b { min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, var(--p) 13%, #fff); color: var(--p); font: 700 14px/22px var(--sans); text-align: center }
 .ab .sig { color: var(--p); margin-right: 4px } .ab .what { flex: none; padding: 2px 10px; border-radius: 99px; background: var(--rec); font: 600 12px/18px var(--sans) }
+/* what is done now and then: a list of words under its button */
+.more { position: fixed; z-index: 7; top: calc(var(--bar) - 4px); right: 8px; width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - var(--bar) - 16px); overflow: auto; box-sizing: border-box; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); box-shadow: 0 8px 28px #0002 }
+.more p { margin: 8px 12px 2px; font: 600 12px/18px var(--sans); color: var(--mut) }
+.more button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: left; font: 500 15px/20px var(--sans); cursor: pointer }
+.more button span { flex: 1 }
+.more button:disabled { color: var(--mut); cursor: default }
+.more button[aria-checked=true] { background: var(--rec); font-weight: 600 }
+.more button[aria-checked=true]::after { content: "\2713" }
+.more button { padding-top: 6px; padding-bottom: 6px } .more small { font: 500 12px/16px var(--sans); color: var(--mut); overflow-wrap: anywhere } .more span small { display: block }
+.key .ties { font-weight: 600; padding: 0 12px; text-decoration: underline; text-underline-offset: 3px } .key .as { padding: 0 12px }
+.more kbd { font: 500 12px/18px var(--sans); color: var(--mut) }
+.more :focus-visible { outline: 3px solid var(--blue); outline-offset: -3px }
+@media (hover: hover) { .more button:not(:disabled):hover { background: var(--rec) } }
+.ab .dots svg { stroke-width: 3.5 }
+.again { min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 8px; background: none; color: inherit; font: 600 14px/20px var(--sans); cursor: pointer }
+.cv .ln .again { min-height: 0; height: 100%; margin-left: 7ch }
 /* a phone: the same two rows. A tap goes nearer and Up goes farther, so the zoom pair is not needed */
 @media (max-width: 820px) { :root { --bar: calc(52px + env(safe-area-inset-top)) }
   .ab { padding: env(safe-area-inset-top) 4px 0; gap: 0 } .ab.finding { padding-bottom: 8px }
-  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { padding: 2px 8px } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
+  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap, .ab [data-wide] { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { padding: 2px 8px } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
   .key { padding: 0 4px; gap: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }

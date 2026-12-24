@@ -7,7 +7,7 @@
 const R = /** @type {any} */ (root), A = R.S88AtlasMath, REST = 180, C = R.S88AtlasCommands;
 /** @typedef {import('./index').View} View */
 /** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, code?: Record<string, string>, top?: number, foot?: () => number, address?: boolean, plain?: boolean, layer?: string,
- *   moved?: (m: any) => void, ground?: string, icon?: (like: string, ink: string) => string, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, over?: (shown: any[], size: { w: number, h: number }) => any[] }} o
+ *   moved?: (m: any) => void, ground?: string, icon?: (like: string, ink: string) => string, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
  * icon: the picture of a kind of thing. told: hears what is said. over: more to draw, over the map (marks.js) */
 function create(el, o) {
   const words = Object.assign({ close: 'Close', letGo: 'Let go to leave', map: 'Map' }, o.words), top = o.top || 0, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,7 +28,7 @@ function create(el, o) {
 
   // ---- a frame
   function frame(/** @type {number} */ now) {
-    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s)) : f.list; draw.draw(l, s.w, s.h, m.set.ground === 'paper' ? o.ground : m.set.ground === 'white' ? '#ffffff' : '#000000'); stats.ops = l.length; }
+    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; draw.draw(l, s.w, s.h, m.set.ground === 'paper' ? o.ground : m.set.ground === 'white' ? '#ffffff' : '#000000'); stats.ops = l.length; }
     stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
     if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) run('eye.go', { id: start.id, now: true, open: start.lock }); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
     if (f.more) wake();
@@ -39,12 +39,21 @@ function create(el, o) {
   const at = (/** @type {any} */ e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   /** the gesture so far, for the lock to judge. Whether the thing's own zoom is at its edge is asked once, as it begins */
   const zoomed = (/** @type {number} */ factor, /** @type {boolean} */ ended) => { if (m.isLocked() && edge == null) edge = m.edge; const e = edge == null ? true : edge; if (ended) edge = null; run('lock.gesture', { factor: A.clamp(factor, 1e-6, 1e6), ended, edge: e }); };
-  const down = (/** @type {PointerEvent} */ e) => { const inn = m.isLocked(); if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return; const p = at(e); fingers.set(e.pointerId, p); if (fingers.size === 2) { const [a, b] = [...fingers.values()]; if (!inn) m.stop(); two = { a: { ...a }, b: { ...b }, v: m.view, f: 1 }; one = null; } else if (fingers.size === 1 && !inn) { if (!m.going()) m.stop(); one = { p, v: m.view, far: false }; trail = [[performance.now(), p.x, p.y]]; } };
+  const down = (/** @type {PointerEvent} */ e) => { const inn = m.isLocked(); if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return; const p = at(e); fingers.set(e.pointerId, p); if (fingers.size === 2) { const [a, b] = [...fingers.values()]; if (!inn) m.stop(); two = { a: { ...a }, b: { ...b }, v: m.view, f: 1 }; one = null; } else if (fingers.size === 1 && !inn) { const going = !!m.way || m.sliding; if (!m.going()) m.stop(); one = { p, v: m.view, far: false, going }; trail = [[performance.now(), p.x, p.y]]; } };
   const move = (/** @type {PointerEvent} */ e) => { if (!fingers.has(e.pointerId)) return; const p = at(e); fingers.set(e.pointerId, p);
     if (two && fingers.size >= 2) { const [a, b] = [...fingers.values()], q = (/** @type {any} */ t) => [t.x, t.y], d = (/** @type {any} */ s, /** @type {any} */ t) => Math.max(24, Math.hypot(t.x - s.x, t.y - s.y)); two.f = d(a, b) / d(two.a, two.b); if (!m.isLocked() && !m.going()) run('eye.look', A.pinch(two.v, q(two.a), q(two.b), q(a), q(b), m.floor)); zoomed(two.f, false); e.preventDefault(); return; }
     if (one && !m.going()) { const dx = p.x - one.p.x, dy = p.y - one.p.y; if (!one.far && Math.hypot(dx, dy) < 6) return; if (!one.far) { one.far = true; try { el.setPointerCapture(e.pointerId); } catch { /* it has gone */ } el.classList.add('moving'); } run('eye.look', { z: one.v.z, x: one.v.x - dx / one.v.z, y: one.v.y - dy / one.v.z }); trail.push([performance.now(), p.x, p.y]); if (trail.length > 12) trail.shift(); } };
   const up = (/** @type {PointerEvent} */ e) => { if (!fingers.delete(e.pointerId)) return; if (two) { if (fingers.size < 2) { const f = two.f; two = null; zoomed(f, true); const l = [...fingers.values()][0]; if (l && !m.isLocked()) { one = { p: l, v: m.view, far: true }; trail = []; } else address(); } return; } if (!one) return; const o1 = one; one = null; el.classList.remove('moving');
-    if (o1.far) { const now = performance.now(), t = trail.filter(q => now - q[0] < 90); if (t.length > 1 && now - t[t.length - 1][0] < 50) { const a = t[0], b = t[t.length - 1], s = Math.max(1, b[0] - a[0]) / 1000; run('eye.throw', { vx: A.clamp((b[1] - a[1]) / s, -5e4, 5e4), vy: A.clamp((b[2] - a[2]) / s, -5e4, 5e4) }); } else address(); return; } if (e.type === 'pointerup') run('choose.at', o1.p); };
+    if (o1.far) { const now = performance.now(), t = trail.filter(q => now - q[0] < 90); if (t.length > 1 && now - t[t.length - 1][0] < 50) { const a = t[0], b = t[t.length - 1], s = Math.max(1, b[0] - a[0]) / 1000; run('eye.throw', { vx: A.clamp((b[1] - a[1]) / s, -5e4, 5e4), vy: A.clamp((b[2] - a[2]) / s, -5e4, 5e4) }); } else address(); return; } if (o1.going) address(); /* (the tap that stops it does no more than that) */ else run('choose.at', o1.p); };
+  /** the browser has taken the gesture: nothing is done with it, and what was pulled goes back */
+  const cancel = (/** @type {PointerEvent} */ e) => {
+    if (!fingers.has(e.pointerId)) return;
+    const pulled = !!two;
+    fingers.clear(); two = null; one = null; trail = [];
+    el.classList.remove('moving');
+    if (pulled) zoomed(1, true);
+    address();
+  };
   /** Command and scroll, outwards, leaves what is open. The rest of that same scroll does nothing on the map */ let out = 0, spent = 0;
   const wheel = (/** @type {WheelEvent} */ e) => { const inn = m.isLocked(); if (e.defaultPrevented || inn && !e.ctrlKey && !e.metaKey) return; /* (what is open may take any scroll for itself: preventDefault) */ e.preventDefault(); if (spent) { clearTimeout(spent); spent = +setTimeout(() => { spent = 0; }, REST); return; } if (m.going()) return;
     if (inn && e.metaKey && !e.ctrlKey) { if (m.L && !m.edge) return; out = e.deltaY > 0 ? out + e.deltaY * (e.deltaMode === 1 ? 16 : 1) : 0; clearTimeout(wheelT); wheelT = +setTimeout(() => { out = 0; }, REST); if (out > 24) { out = 0; spent = +setTimeout(() => { spent = 0; }, REST); run('lock.close'); } return; }
@@ -59,17 +68,35 @@ function create(el, o) {
   // ---- the address: where, and whether it is locked. A lock is a step of its own, so that Back undoes it
   let start = /** @type {any} */ (null), wrote = '';
   const read = () => { const q = /^#(at|in)\/(.+)$/.exec(location.hash); try { return q ? { id: decodeURIComponent(q[2]), lock: q[1] === 'in' } : null; } catch { return null; } };
-  function address() { if (!o.address || shut || !begun || m.way || m.goal || m.going()) return; const inn = m.lock.state === 'locked', s = inn ? m.L.n : m.facing(), a = s && s.id !== m.space.source.root ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(s.id)}` : ' '; if (a === wrote) return; const push = inn && !wrote.startsWith('#in'); wrote = a; history[push ? 'pushState' : 'replaceState'](null, '', a === ' ' ? location.pathname + location.search : a); }
-  const popped = () => { const a = read(); wrote = location.hash || ' '; if (m.lock.state === 'locked' && !(a && a.lock)) { run('lock.close'); return; } if (a) run('eye.go', { id: a.id, open: a.lock }); else run('eye.home'); };
+  /** the open thing has a step of its own in the browser's history */ let pushed = false; /** that step is being taken back, by us */ let backing = false;
+  function address() {
+    if (!o.address || shut || !begun || backing || m.way || m.goal || m.going() || m.lock.state === 'pulling') return;
+    const inn = m.lock.state === 'locked', s = inn ? m.L.n : m.facing(), a = s && s.id !== m.space.source.root ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(s.id)}` : ' ';
+    if (a === wrote) return;
+    // (closing takes back the step that opening made, so that Back never goes to the same place twice)
+    if (!inn && pushed) { pushed = false; backing = true; history.back(); return; }
+    const push = inn && !wrote.startsWith('#in');
+    wrote = a;
+    if (push) pushed = true;
+    history[push ? 'pushState' : 'replaceState'](null, '', a === ' ' ? location.pathname + location.search : a);
+  }
+  const popped = () => {
+    const a = read();
+    wrote = location.hash || ' ';
+    if (backing) { backing = false; address(); return; }
+    pushed = !!(a && a.lock);
+    if (m.lock.state === 'locked' && !(a && a.lock)) { run('lock.close'); return; }
+    if (a) run('eye.go', { id: a.id, open: a.lock }); else run('eye.home');
+  };
   const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
-  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address) { start = read(); addEventListener('popstate', popped); }
+  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address) { start = read(); addEventListener('popstate', popped); }
 
   const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving); ++i) await new Promise(r => requestAnimationFrame(r)); };
   const api = { model: m, run, stats, draw, lock: m.lock, commands: m.commands, el,
     /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving; ++i) await new Promise(r => requestAnimationFrame(r)); return !!m.scene.of(id) || m.lock.id === id; },
     fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
     get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,
-    find: (/** @type {string[] | null} */ ids) => m.find(ids), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
+    find: (/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) => m.find(ids, under), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
     close() { shut = true; unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
   wake(); return api;
 }

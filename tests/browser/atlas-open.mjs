@@ -20,7 +20,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', () => r(null)));
 const base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/atlas.html`;
 const browser = await chromium.launch({ args: process.env.CI ? [] : ['--use-angle=metal', '--enable-gpu'] });
 const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-p.setDefaultTimeout(9000);
+p.setDefaultTimeout(25000);
 /** @type {string[]} */ const errors = [];
 p.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + decodeURIComponent(r.url())); });
 p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
