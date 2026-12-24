@@ -3,6 +3,7 @@
 // caps, and slow-reader back-pressure eviction (client reconnects and catches up by sequence).
 // MIT
 import crypto from 'node:crypto';
+import { lingerClose } from './linger.mjs';
 
 export const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 export const MAX_WS_BYTES = 64 * 1024;
@@ -37,8 +38,8 @@ export function isValidWsKey(raw) {
   return Buffer.from(s, 'base64').length === 16;
 }
 
-/** Reject an HTTP upgrade request cleanly and close the underlying socket. */
-export function rejectUpgrade(socket, status, reason) {
+/** Refuse an HTTP upgrade so that the client can read why, and let go of its socket whatever it does next. */
+export function rejectUpgrade(socket, status, reason, lingerMs) {
   const msg = String(reason || 'Forbidden');
   const body = JSON.stringify({ error: msg });
   const head = [
@@ -49,11 +50,7 @@ export function rejectUpgrade(socket, status, reason) {
     '',
     body,
   ].join('\r\n');
-  try {
-    socket.end(head);
-  } catch {
-    // Socket may already be closed.
-  }
+  lingerClose(socket, head, { ms: lingerMs });
 }
 
 /** Write the HTTP 101 Switching Protocols response for a verified upgrade request. */
@@ -142,12 +139,17 @@ function isValidCloseCode(code) {
 
 /**
  * Wrap an upgraded socket as an RFC 6455 server-side WebSocket connection.
- * Enforces client masking, fragmentation, ping/pong, close codes, 64 KB limits,
- * and drops slow readers when socket back-pressure exceeds `maxQueueBytes`.
+ * Enforces client masking, fragmentation, ping/pong, close codes and 64 KB limits.
+ *
+ * A slow reader is one for whom more than `maxQueueBytes` was still waiting in this process when the next frame
+ * came. What the kernel holds beyond that cannot be known, and costs this process nothing. What was sent as
+ * a catch-up (`sendCatchUp`) is not counted until it has gone: it is as large as what was missed, and dropping
+ * someone for being sent it would have them come back and be sent it again, for good.
  */
 export function attachWebSocket(socket, head, opts = {}) {
   const maxBytes = opts.maxBytes || MAX_WS_BYTES;
   const maxQueueBytes = opts.maxQueueBytes || DEFAULT_MAX_QUEUE_BYTES;
+  const lingerMs = opts.lingerMs;
   const onText = typeof opts.onText === 'function' ? opts.onText : () => {};
   const onClose = typeof opts.onClose === 'function' ? opts.onClose : () => {};
   const onPong = typeof opts.onPong === 'function' ? opts.onPong : null;
@@ -157,8 +159,10 @@ export function attachWebSocket(socket, head, opts = {}) {
   let fragChunks = null;
   let fragBytes = 0;
   let closed = false;
-  let closeSent = false;
   let closeCode = 1006;
+  let catchUpBytes = 0;
+  let heard = true;
+  let greeting = true;
 
   function finish(code, reason = '') {
     if (closed) {
@@ -170,6 +174,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     fragChunks = null;
     fragBytes = 0;
     socket.off('data', onData);
+    socket.off('drain', onDrain);
     socket.off('close', onSocketClose);
     socket.off('end', onSocketEnd);
     socket.off('error', onSocketError);
@@ -182,23 +187,18 @@ export function attachWebSocket(socket, head, opts = {}) {
     if (closed || socket.destroyed) {
       return false;
     }
-    // Drop a slow reader rather than buffering unbounded frames in memory.
-    if (socket.writableLength > maxQueueBytes) {
+    if (socket.writableLength - catchUpBytes > maxQueueBytes) {
       close(1008, 'slow reader', true);
       return false;
     }
     try {
-      const ok = socket.write(frame);
+      socket.write(frame);
       if (onBytes) {
         onBytes(frame.length);
       }
-      if (!ok && socket.writableLength > maxQueueBytes) {
-        close(1008, 'slow reader', true);
-        return false;
-      }
       return true;
     } catch {
-      finish(1006, 'write error');
+      close(1006, 'write error', true);
       return false;
     }
   }
@@ -211,37 +211,57 @@ export function attachWebSocket(socket, head, opts = {}) {
     return sendText(JSON.stringify(obj));
   }
 
+  /** Send what someone missed: large, asked for, and not held against them. */
+  function sendCatchUp(obj) {
+    const frame = encodeFrame(OP_TEXT, Buffer.from(JSON.stringify(obj), 'utf8'));
+    const ok = sendRaw(frame);
+    // (one at a time after the greeting, so that asking again and again is not a way to fill the memory)
+    if (ok && socket.writableLength > 0 && (greeting || !catchUpBytes)) {
+      catchUpBytes += frame.length;
+    }
+    return ok;
+  }
+
+  function onDrain() {
+    catchUpBytes = 0;
+  }
+
+  /**
+   * Ask whether the other end is still there, once in a while: true when anything at all came since the last time
+   * this was asked. A count of asks and not of seconds, so a machine that slept does not find everyone gone.
+   */
+  function stillThere() {
+    if (closed) {
+      return false;
+    }
+    if (!heard) {
+      close(1006, 'no answer', true);
+      return false;
+    }
+    heard = false;
+    ping('ka');
+    return !closed;
+  }
+
   function ping(payload = '') {
     const p = Buffer.isBuffer(payload) ? payload : Buffer.from(String(payload), 'utf8');
     return sendRaw(encodeFrame(OP_PING, p.subarray(0, 125)));
   }
 
-  function close(code = 1000, reason = '', forceDestroy = false) {
-    if (!closeSent && !socket.destroyed) {
-      closeSent = true;
-      try {
-        const frame = encodeFrame(OP_CLOSE, closePayload(code, reason));
-        if (forceDestroy) {
-          socket.write(frame);
-          socket.destroy();
-        } else {
-          socket.end(frame);
-        }
-      } catch {
-        try {
-          socket.destroy();
-        } catch {
-          // Ignore destroy failure.
-        }
-      }
-    } else if (forceDestroy && !socket.destroyed) {
-      try {
-        socket.destroy();
-      } catch {
-        // Ignore destroy failure.
-      }
+  /**
+   * Close, telling the other end why. `now` lets go at once, for one who reads nothing: there is no use in waiting
+   * to tell them. Otherwise the socket lingers a bounded time so that the close frame can be read.
+   */
+  function close(code = 1000, reason = '', now = false) {
+    if (closed) {
+      return;
     }
     finish(code, reason);
+    if (now) {
+      socket.destroy();
+      return;
+    }
+    lingerClose(socket, encodeFrame(OP_CLOSE, closePayload(code, reason)), { ms: lingerMs });
   }
 
   function handleControl(opcode, payload) {
@@ -259,22 +279,22 @@ export function attachWebSocket(socket, head, opts = {}) {
       let code = 1000;
       let reason = '';
       if (payload.length === 1) {
-        return close(1002, 'bad close frame', true);
+        return close(1002, 'bad close frame');
       }
       if (payload.length >= 2) {
         code = payload.readUInt16BE(0);
         if (!isValidCloseCode(code)) {
-          return close(1002, 'invalid close code', true);
+          return close(1002, 'invalid close code');
         }
         if (payload.length > 2) {
           try {
             reason = utf8Fatal.decode(payload.subarray(2));
           } catch {
-            return close(1007, 'invalid utf-8', true);
+            return close(1007, 'invalid utf-8');
           }
         }
       }
-      close(code, reason, false);
+      close(code, reason);
     }
   }
 
@@ -283,7 +303,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     try {
       text = utf8Fatal.decode(rawBuf);
     } catch {
-      return close(1007, 'invalid utf-8', true);
+      return close(1007, 'invalid utf-8');
     }
     onText(text);
   }
@@ -298,20 +318,20 @@ export function attachWebSocket(socket, head, opts = {}) {
       const masked = (b1 & 0x80) !== 0;
 
       if (rsv !== 0) {
-        return close(1002, 'non-zero rsv', true);
+        return close(1002, 'non-zero rsv');
       }
       if (!masked) {
         // RFC 6455 §5.1: every client-to-server frame MUST be masked.
-        return close(1002, 'client frame must be masked', true);
+        return close(1002, 'client frame must be masked');
       }
 
       const isControl = (opcode & 0x08) !== 0;
       if (isControl && !fin) {
-        return close(1002, 'fragmented control frame', true);
+        return close(1002, 'fragmented control frame');
       }
       if (opcode !== OP_CONT && opcode !== OP_TEXT && opcode !== OP_BIN
         && opcode !== OP_CLOSE && opcode !== OP_PING && opcode !== OP_PONG) {
-        return close(1002, 'unknown opcode', true);
+        return close(1002, 'unknown opcode');
       }
 
       let len = b1 & 0x7f;
@@ -328,21 +348,21 @@ export function attachWebSocket(socket, head, opts = {}) {
         }
         // Reject frames with MSB set or length beyond 64 KB immediately before reading payload.
         if ((buf[2] & 0x80) !== 0) {
-          return close(1002, 'invalid 64-bit length', true);
+          return close(1002, 'invalid 64-bit length');
         }
         const bigLen = buf.readBigUInt64BE(2);
         if (bigLen > BigInt(maxBytes)) {
-          return close(1009, 'frame too large', true);
+          return close(1009, 'frame too large');
         }
         len = Number(bigLen);
         off = 10;
       }
 
       if (isControl && len > 125) {
-        return close(1002, 'control frame too large', true);
+        return close(1002, 'control frame too large');
       }
       if (len > maxBytes) {
-        return close(1009, 'frame too large', true);
+        return close(1009, 'frame too large');
       }
       if (buf.length < off + 4 + len) {
         return;
@@ -362,12 +382,12 @@ export function attachWebSocket(socket, head, opts = {}) {
       }
 
       if (opcode === OP_BIN) {
-        return close(1003, 'text frames only', true);
+        return close(1003, 'text frames only');
       }
 
       if (opcode === OP_TEXT) {
         if (fragChunks !== null) {
-          return close(1002, 'interleaved data frame', true);
+          return close(1002, 'interleaved data frame');
         }
         if (fin) {
           deliverText(payload);
@@ -377,11 +397,11 @@ export function attachWebSocket(socket, head, opts = {}) {
         }
       } else if (opcode === OP_CONT) {
         if (fragChunks === null) {
-          return close(1002, 'unexpected continuation', true);
+          return close(1002, 'unexpected continuation');
         }
         fragBytes += payload.length;
         if (fragBytes > maxBytes) {
-          return close(1009, 'message too large', true);
+          return close(1009, 'message too large');
         }
         fragChunks.push(payload);
         if (fin) {
@@ -398,11 +418,9 @@ export function attachWebSocket(socket, head, opts = {}) {
     if (closed) {
       return;
     }
+    heard = true;
     buf = buf.length ? Buffer.concat([buf, chunk]) : chunk;
-    // Cap unread frame buffer if a peer trickles malformed headers.
-    if (buf.length > maxBytes + 128) {
-      return close(1009, 'buffer limit exceeded', true);
-    }
+    // What is left after this is part of one frame, and a frame that says it is over `maxBytes` has been refused.
     processBuffer();
   }
 
@@ -410,8 +428,11 @@ export function attachWebSocket(socket, head, opts = {}) {
     finish(closeCode, 'closed');
   }
 
+  // The other end has said its last with no close frame. Node keeps this side open (an HTTP server's sockets may
+  // be half open), and a connection nobody will use again would be held for good.
   function onSocketEnd() {
     finish(closeCode, 'end');
+    lingerClose(socket, undefined, { ms: lingerMs });
   }
 
   function onSocketError() {
@@ -419,20 +440,26 @@ export function attachWebSocket(socket, head, opts = {}) {
   }
 
   socket.on('data', onData);
+  socket.on('drain', onDrain);
   socket.on('close', onSocketClose);
   socket.on('end', onSocketEnd);
   socket.on('error', onSocketError);
-
-  if (head && head.length) {
-    onData(head);
-  }
 
   return {
     socket,
     sendText,
     sendJson,
+    sendCatchUp,
     ping,
+    stillThere,
     close,
+    // What came in the same segment as the upgrade: read when the owner is ready for it, not before this returns.
+    readHead() {
+      greeting = false;
+      if (head && head.length) {
+        onData(head);
+      }
+    },
     get closed() {
       return closed;
     },

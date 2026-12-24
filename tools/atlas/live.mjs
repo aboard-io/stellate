@@ -17,6 +17,7 @@ import {
   MAX_WS_BYTES,
   DEFAULT_MAX_QUEUE_BYTES,
 } from './ws.mjs';
+import { refuseBody } from './linger.mjs';
 
 export const VERBS = Object.freeze(['read', 'edit', 'test', 'run', 'wait', 'done', 'failed']);
 export const VERB_SET = new Set(VERBS);
@@ -38,6 +39,7 @@ const MAX_PEOPLE = 500;
 const MAX_SSE_CLIENTS = 256;
 const MAX_WS_CLIENTS = 256;
 const MAX_RATE_BUCKETS = 2048;
+const KEEPALIVE_MS = 25_000;
 
 const LOCALHOST_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -588,6 +590,7 @@ export function createLive(opts) {
   const dataDir = opts.dataDir || path.join(index.root, '.atlas');
   const presenceTtlMs = opts.presenceTtlMs ?? PRESENCE_TTL_MS;
   const wsMaxQueueBytes = opts.wsMaxQueueBytes ?? DEFAULT_MAX_QUEUE_BYTES;
+  const lingerMs = opts.lingerMs;
   const allowedHosts = opts.allowedHosts
     ? new Set(opts.allowedHosts.map(s => s.toLowerCase()))
     : null;
@@ -614,7 +617,6 @@ export function createLive(opts) {
   const rateBuckets = new Map();
   const sseClients = new Set();
   const wsClients = new Set();
-  const connToWho = new Map();
   const wtWatchers = new Map();
   const dirtyWorktrees = new Set();
   const worktreeCache = new Map();
@@ -629,6 +631,7 @@ export function createLive(opts) {
   let sseBytesSent = 0;
   let wsBytesSent = 0;
   let wsSlowDropped = 0;
+  let sseSlowDropped = 0;
   let presenceFlushes = 0;
   let lastRejectedBytesRead = 0;
   let detectedMainBranch = opts.mainBranch || '';
@@ -813,72 +816,69 @@ export function createLive(opts) {
 
   // ------------------------------------------------------------------ SSE & WebSocket fanout
 
-  function detachConn(connId) {
-    const whos = connToWho.get(connId);
-    if (!whos) {
+  /** Whether a person has any connection left, other than by what they call it. */
+  function isConnected(who) {
+    for (const client of wsClients) {
+      if (client.actor.id === who) {
+        return true;
+      }
+    }
+    for (const client of sseClients) {
+      if (client.who === who) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** One of a person's connections went: with the last of them go their pointer and their typing. */
+  function detachWho(who) {
+    if (!who || isConnected(who)) {
       return;
     }
-    connToWho.delete(connId);
-    for (const who of whos) {
-      let stillConnected = false;
-      for (const set of connToWho.values()) {
-        if (set.has(who)) {
-          stillConnected = true;
-          break;
-        }
-      }
-      if (!stillConnected) {
-        if (presenceMap.has(who)) {
-          clearPresence(who);
-        }
-        typingMap.delete(who);
-      }
-    }
+    clearPresence(who);
+    typingMap.delete(who);
   }
 
   function detachSse(client) {
-    if (!sseClients.delete(client)) {
-      return;
+    if (sseClients.delete(client)) {
+      detachWho(client.who);
     }
-    detachConn(client.connId);
   }
 
   function detachWs(client) {
-    if (!wsClients.delete(client)) {
-      return;
+    if (wsClients.delete(client)) {
+      detachWho(client.actor.id);
     }
-    detachConn(client.connId);
   }
 
-  function registerConnWho(connId, who) {
-    if (!connId || !who) {
+  /** Write to an event stream, unless its reader has stopped: then let go of it (it comes back by sequence). */
+  function writeSse(client, msg, catchUp = false) {
+    const res = client.res;
+    if (res.destroyed || res.writableEnded) {
+      detachSse(client);
       return;
     }
-    let set = connToWho.get(connId);
-    if (!set) {
-      set = new Set();
-      connToWho.set(connId, set);
+    if (res.writableLength - client.catchUpBytes > wsMaxQueueBytes) {
+      ++sseSlowDropped;
+      detachSse(client);
+      res.destroy();
+      return;
     }
-    set.add(who);
+    const bytes = Buffer.byteLength(msg, 'utf8');
+    res.write(msg);
+    sseBytesSent += bytes;
+    if (catchUp && res.writableLength > 0) {
+      client.catchUpBytes += bytes;
+    }
   }
 
   function fanout(eventName, payload, seq = 0) {
     const idLine = seq > 0 ? `id: ${seq}\n` : '';
     if (sseClients.size) {
       const msg = `${idLine}event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
-      const bytes = Buffer.byteLength(msg, 'utf8');
       for (const client of [...sseClients]) {
-        const res = client.res;
-        if (res.destroyed || res.writableEnded) {
-          detachSse(client);
-          continue;
-        }
-        try {
-          res.write(msg);
-          sseBytesSent += bytes;
-        } catch {
-          detachSse(client);
-        }
+        writeSse(client, msg);
       }
     }
     if (wsClients.size) {
@@ -887,15 +887,7 @@ export function createLive(opts) {
         : { type: eventName, data: payload };
       const text = JSON.stringify(frameObj);
       for (const client of [...wsClients]) {
-        if (client.ws.closed) {
-          detachWs(client);
-          continue;
-        }
-        const ok = client.ws.sendText(text);
-        if (!ok && client.ws.closed) {
-          ++wsSlowDropped;
-          detachWs(client);
-        }
+        client.ws.sendText(text);
       }
     }
   }
@@ -927,14 +919,13 @@ export function createLive(opts) {
     return seq;
   }
 
-  function attachSse(res, actor, connId) {
+  function attachSse(res, actor) {
     if (sseClients.size >= MAX_SSE_CLIENTS) {
       return null;
     }
-    const cid = connId || nextId('sse');
-    const client = { res, who: actor.id || '', connId: cid };
+    const client = { res, who: actor.id || '', catchUpBytes: 0 };
     sseClients.add(client);
-    registerConnWho(cid, actor.id);
+    res.on('drain', () => { client.catchUpBytes = 0; });
     const onClose = () => detachSse(client);
     res.once('close', onClose);
     res.once('error', onClose);
@@ -1005,6 +996,18 @@ export function createLive(opts) {
     }
     store.deletePerson(targetId);
     refreshTokens();
+    // (a connection was let in by a token that is now worth nothing, so it goes with it)
+    for (const client of [...wsClients]) {
+      if (client.actor.id === targetId) {
+        client.ws.close(1008, 'invitation taken back');
+      }
+    }
+    for (const client of [...sseClients]) {
+      if (client.who === targetId) {
+        detachSse(client);
+        client.res.end();
+      }
+    }
     clearPresence(targetId);
     broadcast('people', { action: 'leave', id: targetId }, { who: targetId });
     return { ok: true, status: 200, id: targetId };
@@ -1300,7 +1303,7 @@ export function createLive(opts) {
     presenceTimer.unref();
   }
 
-  function setPresence(by, input = {}, connId) {
+  function setPresence(by, input = {}) {
     const actor = resolveActor(by);
     if (!can(actor, 'presence')) {
       return { ok: false, status: actor.role === 'anonymous' ? 401 : 403, error: 'Forbidden' };
@@ -1351,7 +1354,6 @@ export function createLive(opts) {
     presenceMap.set(who, p);
     leftPresence.delete(who);
     dirtyPresence.add(who);
-    registerConnWho(connId, who);
 
     if (now() - lastPresenceFlushAt >= PRESENCE_FLUSH_MS) {
       flushPresence(true);
@@ -2392,6 +2394,16 @@ export function createLive(opts) {
     const t = String(msg.type || '');
     const actor = client.actor;
     const reqId = typeof msg.req_id === 'string' ? msg.req_id.slice(0, 40) : undefined;
+    // (whatever it asks for: reading what was missed, and being told of a mistake, cost something too)
+    if (!allowRate('ws:' + client.connId, 200, 60)) {
+      client.ws.sendJson({
+        type: 'error',
+        ...(reqId ? { req_id: reqId } : {}),
+        status: 429,
+        error: 'Rate limit exceeded',
+      });
+      return;
+    }
     const reply = (ok, payload) => {
       if (!reqId && ok) {
         return;
@@ -2400,7 +2412,7 @@ export function createLive(opts) {
     };
 
     if (t === 'presence') {
-      const r = setPresence(actor, msg, client.connId);
+      const r = setPresence(actor, msg);
       reply(r.ok, r.ok ? { presence: r.presence || null } : { status: r.status, error: r.error });
     } else if (t === 'typing') {
       const r = setTyping(actor, msg);
@@ -2431,7 +2443,7 @@ export function createLive(opts) {
       reply(r.ok, r.ok ? { unread: r.unread, last_seen_seq: r.last_seen_seq } : { error: r.error });
     } else if (t === 'missed') {
       const m = missed(msg.after, msg.limit);
-      client.ws.sendJson({ type: 'missed', ...m });
+      client.ws.sendCatchUp({ type: 'missed', ...m });
     } else if (t === 'ping') {
       client.ws.sendJson({ type: 'pong', at: now() });
     } else {
@@ -2441,17 +2453,21 @@ export function createLive(opts) {
 
   /** Handle Node http.Server `upgrade` event for `/atlas/ws` with full Host/Origin/token checks. */
   function handleUpgrade(req, socket, head) {
+    const refuse = (status, reason) => rejectUpgrade(socket, status, reason, lingerMs);
+    if (closed) {
+      return refuse(503, 'Closing');
+    }
     let url;
     try {
       url = new URL(req.url || '/', 'http://127.0.0.1');
     } catch {
-      return rejectUpgrade(socket, 400, 'Bad URL');
+      return refuse(400, 'Bad URL');
     }
     if (url.pathname !== '/atlas/ws') {
-      return rejectUpgrade(socket, 404, 'Not Found');
+      return refuse(404, 'Not Found');
     }
     if (String(req.method || '').toUpperCase() !== 'GET') {
-      return rejectUpgrade(socket, 405, 'Method Not Allowed');
+      return refuse(405, 'Method Not Allowed');
     }
     const upgradeHdr = String(req.headers.upgrade || '').toLowerCase();
     const connHdr = String(req.headers.connection || '').toLowerCase();
@@ -2459,38 +2475,50 @@ export function createLive(opts) {
     const wsKey = req.headers['sec-websocket-key'];
     if (upgradeHdr !== 'websocket' || !connHdr.includes('upgrade')
       || wsVer !== '13' || !isValidWsKey(wsKey)) {
-      return rejectUpgrade(socket, 400, 'Bad WebSocket Upgrade');
+      return refuse(400, 'Bad WebSocket Upgrade');
     }
 
     const ident = identifyRequest(req, url, true);
     if (!ident.ok) {
-      return rejectUpgrade(socket, ident.status, ident.error);
+      return refuse(ident.status, ident.error);
     }
     const actor = ident.actor;
     if (!can(actor, 'ws')) {
-      return rejectUpgrade(socket, actor.role === 'anonymous' ? 401 : 403, 'Unauthorized');
+      return refuse(actor.role === 'anonymous' ? 401 : 403, 'Unauthorized');
     }
     if (wsClients.size >= MAX_WS_CLIENTS) {
-      return rejectUpgrade(socket, 503, 'Too Many Connections');
+      return refuse(503, 'Too Many Connections');
     }
 
     acceptUpgrade(socket, wsKey);
-    const connId = url.searchParams.get('conn') || nextId('ws');
-    const client = { ws: null, actor, connId };
+    const client = { ws: null, actor, connId: nextId('ws') };
     const ws = attachWebSocket(socket, head, {
       maxBytes: MAX_WS_BYTES,
       maxQueueBytes: wsMaxQueueBytes,
-      onText: text => handleWsMessage(client, text),
-      onClose: () => detachWs(client),
+      onText: text => {
+        // (a fault in one message is that message's: it does not end the server for everyone)
+        try {
+          handleWsMessage(client, text);
+        } catch (err) {
+          console.error('atlas ws:', err);
+          ws.sendJson({ type: 'error', status: 500, error: 'Server error' });
+        }
+      },
+      lingerMs,
+      onClose: (_code, reason) => {
+        if (reason === 'slow reader') {
+          ++wsSlowDropped;
+        }
+        detachWs(client);
+      },
       onBytes: n => { wsBytesSent += n; },
     });
     client.ws = ws;
     wsClients.add(client);
-    registerConnWho(connId, actor.id);
 
     const curSeq = store.latestSeq();
     const unreadInfo = actor.id ? store.countUnread(actor.id) : { last_seen_seq: 0, unread: 0 };
-    ws.sendJson({
+    ws.sendCatchUp({
       type: 'hello',
       seq: curSeq,
       who: actor.id,
@@ -2506,9 +2534,10 @@ export function createLive(opts) {
     if (rawAfter !== undefined && rawAfter !== null && String(rawAfter).trim() !== '') {
       const catchup = missed(Number(rawAfter), MAX_MISSED_ITEMS);
       if (catchup.items.length || catchup.more > 0) {
-        ws.sendJson({ type: 'missed', ...catchup });
+        ws.sendCatchUp({ type: 'missed', ...catchup });
       }
     }
+    ws.readHead();
   }
 
   // ------------------------------------------------------------------ HTTP route handling
@@ -2517,34 +2546,15 @@ export function createLive(opts) {
     return new Promise(resolve => {
       const rejectTooBig = bytesReadSoFar => {
         lastRejectedBytesRead = bytesReadSoFar;
-        const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
-        if (!res.destroyed && !res.writableEnded) {
-          res.writeHead(413, {
-            ...corsHeaders(req),
-            'Content-Type': 'application/json; charset=utf-8',
-            'X-Content-Type-Options': 'nosniff',
-            'Content-Length': body.length,
-            Connection: 'close',
-          });
-          res.end(body, () => {
-            try {
-              req.destroy();
-            } catch {
-              // Ignore destroy error.
-            }
-          });
-        } else {
-          try {
-            req.destroy();
-          } catch {
-            // Ignore destroy error.
-          }
-        }
+        refuseBody(req, res, 413, {
+          ...corsHeaders(req),
+          'Content-Type': 'application/json; charset=utf-8',
+          'X-Content-Type-Options': 'nosniff',
+        }, Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8'), { ms: lingerMs });
       };
 
       const cl = parseInt(req.headers['content-length'] || '0', 10);
       if (cl > MAX_HTTP_BYTES) {
-        req.pause();
         rejectTooBig(0);
         return resolve({ done: true });
       }
@@ -2564,7 +2574,6 @@ export function createLive(opts) {
         total += part.length;
         if (total > MAX_HTTP_BYTES) {
           req.off('data', onData);
-          req.pause();
           rejectTooBig(total);
           return done({ done: true });
         }
@@ -2661,7 +2670,7 @@ export function createLive(opts) {
         'X-Content-Type-Options': 'nosniff',
         'X-Accel-Buffering': 'no',
       });
-      attachSse(res, actor, url.searchParams.get('conn') || undefined);
+      const client = attachSse(res, actor);
       const curSeq = store.latestSeq();
       const helloData = {
         seq: curSeq,
@@ -2672,16 +2681,14 @@ export function createLive(opts) {
         presence: presence(),
       };
       const hello = `id: ${curSeq}\nevent: hello\ndata: ${JSON.stringify(helloData)}\n\n`;
-      res.write(hello);
-      sseBytesSent += Buffer.byteLength(hello, 'utf8');
+      writeSse(client, hello, true);
 
       const rawAfter = url.searchParams.get('after') ?? req.headers['last-event-id'];
       if (rawAfter !== undefined && rawAfter !== null && String(rawAfter).trim() !== '') {
         const catchup = missed(Number(rawAfter), MAX_MISSED_ITEMS);
         if (catchup.items.length || catchup.more > 0) {
           const msg = `id: ${catchup.seq}\nevent: missed\ndata: ${JSON.stringify(catchup)}\n\n`;
-          res.write(msg);
-          sseBytesSent += Buffer.byteLength(msg, 'utf8');
+          writeSse(client, msg, true);
         }
       }
       return;
@@ -2839,8 +2846,7 @@ export function createLive(opts) {
       return replyJson(req, res, r.status, out, corsHeaders);
     }
     if (pathname === '/atlas/presence') {
-      const connId = typeof body.conn === 'string' ? body.conn : undefined;
-      const r = setPresence(actor, body, connId);
+      const r = setPresence(actor, body);
       const out = r.ok ? { ok: true, presence: r.presence || null } : { error: r.error };
       return replyJson(req, res, r.status, out, corsHeaders);
     }
@@ -2965,25 +2971,20 @@ export function createLive(opts) {
 
   const keepalive = setInterval(() => {
     for (const client of [...sseClients]) {
-      const res = client.res;
-      if (res.destroyed || res.writableEnded) {
-        detachSse(client);
-        continue;
-      }
-      try {
-        res.write(': ping\n\n');
-      } catch {
-        detachSse(client);
-      }
+      writeSse(client, ': ping\n\n');
     }
+    // (a peer that died without a word, or a laptop that sleeps, answers no ping: TCP alone takes minutes to notice)
     for (const client of [...wsClients]) {
-      if (client.ws.closed) {
-        detachWs(client);
-        continue;
-      }
-      client.ws.ping('ka');
+      client.ws.stillThere();
     }
-  }, 25_000);
+    // (someone who said where they are by a plain request has no connection whose end would say they left)
+    const cutoff = now() - presenceTtlMs;
+    for (const [who, p] of [...presenceMap]) {
+      if (p.at < cutoff && !isConnected(who)) {
+        clearPresence(who);
+      }
+    }
+  }, opts.keepaliveMs ?? KEEPALIVE_MS);
   keepalive.unref();
 
   function stats() {
@@ -3006,6 +3007,7 @@ export function createLive(opts) {
       sseBytesSent,
       wsBytesSent,
       wsSlowDropped,
+      sseSlowDropped,
       presenceFlushes,
       lastRejectedBytesRead,
     };
@@ -3045,7 +3047,7 @@ export function createLive(opts) {
     }
     for (const client of [...wsClients]) {
       try {
-        client.ws.close(1001, 'server closing', true);
+        client.ws.close(1001, 'server closing');
       } catch {
         // Ignore close error.
       }
@@ -3053,7 +3055,6 @@ export function createLive(opts) {
     }
     sseClients.clear();
     wsClients.clear();
-    connToWho.clear();
     if (!opts.store) {
       store.close();
     }

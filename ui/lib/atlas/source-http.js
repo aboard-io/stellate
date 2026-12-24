@@ -791,10 +791,13 @@ function create(urlOrOpts, more) {
   }
 
   /**
-   * Connect to `/atlas/ws` when WebSocket is available, falling back cleanly to SSE + POST
-   * when WebSocket is unavailable or refused. Returns `{ send, close }`.
+   * Connect to `/atlas/ws` when WebSocket is available, falling back cleanly to SSE + POST when it is unavailable
+   * or the first try is refused. A line that was open and is lost is opened again by itself, waiting longer each
+   * time, and asks for what it missed by sequence. `handlers.state({ state: 'open' | 'down' | 'refused' })` says so.
+   * A page is never told of a server that went away without a word (a laptop that slept, a changed network), so it
+   * asks: a small message every `beatMs`, and a line that says nothing for a whole beat is given up.
    * @param {Record<string, (data: any) => void>} handlers
-   * @param {{ after?: number, retryMs?: number, WebSocket?: any }} [connOpts]
+   * @param {{ after?: number, retryMs?: number, beatMs?: number, WebSocket?: any }} [connOpts]
    */
   function connectLive(handlers, connOpts) {
     const cOpts = connOpts || {};
@@ -802,11 +805,24 @@ function create(urlOrOpts, more) {
     const WS = cOpts.WebSocket !== undefined
       ? cOpts.WebSocket
       : (typeof WebSocket !== 'undefined' ? WebSocket : null);
+    const retryMs = cOpts.retryMs != null ? cOpts.retryMs : 500;
+    const beatMs = cOpts.beatMs != null ? cOpts.beatMs : 20000;
+    const longestRetryMs = Math.max(retryMs, 15000);
     let lastSeq = Number.isFinite(cOpts.after) ? Math.max(0, Math.floor(/** @type {number} */ (cOpts.after))) : 0;
     let stopped = false;
     let fellBack = false;
+    let everOpened = false;
+    let tries = 0;
+    let heard = true;
     /** @type {any} */ let sock = null;
+    /** @type {any} */ let retryTimer = null;
+    /** @type {any} */ let beatTimer = null;
+    /** @type {any} */ let wakeTimer = null;
     /** @type {(() => void) | null} */ let stopSse = null;
+
+    const say = (/** @type {string} */ state) => {
+      if (!stopped && typeof h.state === 'function') h.state({ state });
+    };
 
     const fallback = () => {
       if (stopped || fellBack) return;
@@ -814,36 +830,105 @@ function create(urlOrOpts, more) {
       stopSse = watchLive(h, { after: lastSeq, retryMs: cOpts.retryMs });
     };
 
+    // (the address as a page writes it, `/atlas`, is of the page's own server)
+    const httpBase = () => {
+      if (/^https?:\/\//i.test(base)) return base;
+      const at = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? location.origin : '';
+      return at && base.startsWith('/') ? at + base : '';
+    };
+
     const wsUrl = () => {
-      const httpBase = base.replace(/^http/i, 'ws');
       const qs = [];
       if (lastSeq > 0) qs.push('after=' + lastSeq);
       if (authToken) qs.push('token=' + encodeURIComponent(authToken));
-      return qs.length ? `${httpBase}/ws?${qs.join('&')}` : `${httpBase}/ws`;
+      const at = httpBase().replace(/^http/i, 'ws') + '/ws';
+      return qs.length ? `${at}?${qs.join('&')}` : at;
     };
 
-    if (WS && mode !== 'static' && /^https?:\/\//i.test(base)) {
-      let opened = false;
+    const lost = (/** @type {any} */ s, reason = '') => {
+      // (a socket given up still closes later, and by then there may be another)
+      if (stopped || s !== sock) return;
+      sock = null;
+      clearInterval(beatTimer);
+      clearTimeout(wakeTimer);
+      if (!everOpened) { fallback(); return; }
+      if (reason === 'invitation taken back') { say('refused'); return; }
+      say('down');
+      const wait = Math.min(longestRetryMs, retryMs * 2 ** Math.min(tries, 10));
+      ++tries;
+      // (not all at the same moment, when it was the server that went)
+      retryTimer = setTimeout(dial, wait * (0.5 + Math.random() / 2));
+    };
+
+    const giveUp = (/** @type {any} */ s) => {
+      try { s.close(); } catch { /* it is gone already */ }
+      lost(s);
+    };
+
+    const ask = (/** @type {any} */ s) => {
+      heard = false;
+      try { s.send('{"type":"ping"}'); } catch { /* its close says so */ }
+    };
+
+    const dial = () => {
+      if (stopped) return;
+      /** @type {any} */ let s;
       try {
-        sock = new WS(wsUrl());
-        sock.addEventListener('open', () => { opened = true; });
-        sock.addEventListener('message', (/** @type {any} */ e) => {
-          if (stopped) return;
-          try {
-            const msg = JSON.parse(String(e.data || ''));
-            if (Number.isFinite(msg.seq) && msg.seq > lastSeq) lastSeq = msg.seq;
-            const fn = h[msg.type];
-            if (typeof fn === 'function') fn(msg.data !== undefined ? msg.data : msg);
-          } catch { /* ignore malformed frame */ }
-        });
-        sock.addEventListener('error', () => { if (!opened) fallback(); });
-        sock.addEventListener('close', () => { if (!opened && !stopped) fallback(); });
+        s = new WS(wsUrl());
       } catch {
         fallback();
+        return;
       }
-    } else {
-      fallback();
+      sock = s;
+      heard = true;
+      // (opening takes time too, and one that never opens is lost as well)
+      beatTimer = setInterval(() => {
+        if (!heard) { giveUp(s); return; }
+        if (s.readyState === 1) ask(s); else heard = false;
+      }, beatMs);
+      s.addEventListener('open', () => {
+        if (s !== sock || stopped) return;
+        everOpened = true;
+        heard = true;
+        say('open');
+      });
+      s.addEventListener('message', (/** @type {any} */ e) => {
+        if (stopped || s !== sock) return;
+        heard = true;
+        tries = 0;
+        /** @type {any} */ let msg;
+        try { msg = JSON.parse(String(e.data || '')); } catch { return; }
+        // (hello says where the server is, not what has come: what was missed is on its way behind it)
+        const waits = msg.type === 'hello' && lastSeq > 0 && msg.seq > lastSeq;
+        if (Number.isFinite(msg.seq) && msg.seq > lastSeq && !waits) lastSeq = msg.seq;
+        const fn = h[msg.type];
+        if (typeof fn !== 'function') return;
+        try { fn(msg.data !== undefined ? msg.data : msg); } catch (err) { console.error(err); }
+      });
+      s.addEventListener('error', () => { if (!everOpened) lost(s); });
+      s.addEventListener('close', (/** @type {any} */ e) => lost(s, e && e.reason));
+    };
+
+    // Waking up, or a network come back: do not wait for the beat to find out.
+    const wake = () => {
+      if (stopped || fellBack || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return;
+      if (!sock) {
+        if (everOpened && retryTimer) { clearTimeout(retryTimer); retryTimer = null; dial(); }
+        return;
+      }
+      const s = sock;
+      if (s.readyState !== 1) return;
+      ask(s);
+      clearTimeout(wakeTimer);
+      wakeTimer = setTimeout(() => { if (!heard && s === sock) giveUp(s); }, Math.min(beatMs, 4000));
+    };
+    const page = typeof window !== 'undefined' && typeof document !== 'undefined';
+    if (page) {
+      window.addEventListener('online', wake);
+      document.addEventListener('visibilitychange', wake);
     }
+
+    if (WS && mode !== 'static' && httpBase()) dial(); else fallback();
 
     return {
       send(/** @type {Record<string, any>} */ obj) {
@@ -861,8 +946,19 @@ function create(urlOrOpts, more) {
         if (obj.type === 'seen') return markSeen(obj.seq);
         return Promise.resolve({ ok: false });
       },
+      /** Whether the WebSocket is open now: what cannot go by a plain request (signalling) needs it. */
+      get open() {
+        return !!sock && sock.readyState === 1;
+      },
       close() {
         stopped = true;
+        clearTimeout(retryTimer);
+        clearInterval(beatTimer);
+        clearTimeout(wakeTimer);
+        if (page) {
+          window.removeEventListener('online', wake);
+          document.removeEventListener('visibilitychange', wake);
+        }
         if (sock) { try { sock.close(1000); } catch { /* ignore */ } sock = null; }
         if (stopSse) { stopSse(); stopSse = null; }
       },
@@ -885,17 +981,19 @@ function create(urlOrOpts, more) {
     /** @type {any} */ let es = null;
     /** @type {AbortController | null} */ let ac = null;
     /** @type {any} */ let retryTimer = null;
-    const events = ['hello', 'missed', 'doing', 'presence', 'note', 'people', 'proposal', 'review', 'changed', 'live'];
+    const events = ['hello', 'missed', 'doing', 'presence', 'typing', 'message', 'message.edit', 'message.delete',
+      'note', 'people', 'proposal', 'review', 'changed', 'live'];
 
     const dispatch = (/** @type {string} */ evType, /** @type {string} */ rawData, /** @type {string} */ evId) => {
       if (stopped || !rawData) return;
-      if (evId) {
+      // (hello says where the server is, not what has come: what was missed is on its way behind it)
+      if (evId && (evType !== 'hello' || !lastSeq)) {
         const n = parseInt(evId, 10);
         if (Number.isFinite(n) && n > lastSeq) lastSeq = n;
       }
       try {
         const data = JSON.parse(rawData);
-        if ((evType === 'hello' || evType === 'missed') && data && Number.isFinite(data.seq) && data.seq > lastSeq) {
+        if (evType === 'missed' && data && Number.isFinite(data.seq) && data.seq > lastSeq) {
           lastSeq = data.seq;
         }
         const fn = h[evType];

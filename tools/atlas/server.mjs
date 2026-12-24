@@ -10,12 +10,15 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { buildIndex } from './index.mjs';
+import { refuseBody } from './linger.mjs';
 import { createLive, hasForwardingHeader, checkOriginAndHost } from './live.mjs';
 import { buildLinks } from './links.mjs';
 import { match as matchScope, parseScopeQuery, updateFileTimestamp } from './scope.mjs';
 
 const DEFAULT_PORT = 8097;
 const HOST = '127.0.0.1';
+const CLOSING_MS = 250;
+const MAX_EVENTS_QUEUE = 256 * 1024;
 const MAX_LIVE_BYTES = 32 * 1024;
 const MAX_LIVE_EVENTS = 200;
 const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -119,6 +122,8 @@ export function createAtlas(opts = {}) {
     const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
     for (const res of sseClients) {
       if (res.destroyed || res.writableEnded) { sseClients.delete(res); continue; }
+      // (a reader who stopped would have everything since kept for it here: it is let go, and asks again)
+      if (res.writableLength > MAX_EVENTS_QUEUE) { sseClients.delete(res); res.destroy(); continue; }
       try { res.write(msg); } catch { sseClients.delete(res); }
     }
   }
@@ -148,6 +153,8 @@ export function createAtlas(opts = {}) {
     watchWorktrees: opts.watchWorktrees ?? (opts.watch !== false),
     worktreePollMs: opts.worktreePollMs,
     wsMaxQueueBytes: opts.wsMaxQueueBytes,
+    keepaliveMs: opts.keepaliveMs,
+    lingerMs: opts.lingerMs,
     mainBranch: opts.mainBranch,
     allowedHosts: opts.allowedHosts,
     allowedOrigins: opts.allowedOrigins,
@@ -237,6 +244,13 @@ export function createAtlas(opts = {}) {
     res.end(body);
   }
 
+  /** Refuse a body before it is read, so that a client still sending it can read the answer. */
+  function tooLarge(req, res) {
+    const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
+    const head = { ...corsHeaders(req), 'Content-Type': 'application/json; charset=utf-8' };
+    refuseBody(req, res, 413, head, body, { ms: opts.lingerMs });
+  }
+
   /**
    * HTTP request handler compatible with `http.createServer` and `tools/serve.mjs`.
    * @param {http.IncomingMessage} req
@@ -280,43 +294,20 @@ export function createAtlas(opts = {}) {
     if (req.method === 'POST' && pathname === '/atlas/live') {
       if (!isLocalOriginOk(req)) return sendError(req, res, 403, 'Localhost origin required');
       const cl = parseInt(req.headers['content-length'] || '0', 10);
-      if (cl > MAX_LIVE_BYTES) {
-        const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
-        res.writeHead(413, {
-          ...corsHeaders(req),
-          'Content-Type': 'application/json; charset=utf-8',
-          'Content-Length': body.length,
-          Connection: 'close',
-        });
-        req.pause();
-        res.end(body, () => { try { req.destroy(); } catch {} });
-        return;
-      }
+      if (cl > MAX_LIVE_BYTES) return tooLarge(req, res);
       const chunks = [];
       let total = 0;
-      let tooBig = false;
       try {
-        for await (const part of req) {
+        for await (const part of req.iterator({ destroyOnReturn: false })) {
           if (cancelled.aborted) return;
           total += part.length;
-          if (total > MAX_LIVE_BYTES) {
-            tooBig = true;
-            const body = Buffer.from(JSON.stringify({ error: 'Payload too large' }), 'utf8');
-            res.writeHead(413, {
-              ...corsHeaders(req),
-              'Content-Type': 'application/json; charset=utf-8',
-              'Content-Length': body.length,
-              Connection: 'close',
-            });
-            res.end(body, () => { req.destroy(); });
-            return;
-          }
+          if (total > MAX_LIVE_BYTES) return tooLarge(req, res);
           chunks.push(part);
         }
       } catch {
         return;
       }
-      if (tooBig || cancelled.aborted) return;
+      if (cancelled.aborted) return;
       let body;
       try {
         body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -347,14 +338,14 @@ export function createAtlas(opts = {}) {
 
     if (req.method === 'POST' && pathname === '/atlas/scope') {
       const cl = parseInt(req.headers['content-length'] || '0', 10);
-      if (cl > MAX_LIVE_BYTES) return sendError(req, res, 413, 'Payload too large');
+      if (cl > MAX_LIVE_BYTES) return tooLarge(req, res);
       const chunks = [];
       let total = 0;
       try {
-        for await (const part of req) {
+        for await (const part of req.iterator({ destroyOnReturn: false })) {
           if (cancelled.aborted) return;
           total += part.length;
-          if (total > MAX_LIVE_BYTES) return sendError(req, res, 413, 'Payload too large');
+          if (total > MAX_LIVE_BYTES) return tooLarge(req, res);
           chunks.push(part);
         }
       } catch {
@@ -615,7 +606,12 @@ export function startServer(opts = {}) {
   const bindHost = opts.host || HOST;
   const inst = createAtlas(opts);
   const server = http.createServer((req, res) => { inst.atlas(req, res); });
+  // (an upgraded socket is no longer one of the server's connections to close, so they are kept count of here)
+  /** @type {Set<import('node:stream').Duplex>} */
+  const upgraded = new Set();
   server.on('upgrade', (req, socket, head) => {
+    upgraded.add(socket);
+    socket.once('close', () => upgraded.delete(socket));
     inst.live.handleUpgrade(req, socket, head);
   });
   return new Promise((resolve, reject) => {
@@ -638,7 +634,9 @@ export function startServer(opts = {}) {
         close() {
           inst.close();
           return new Promise(r => {
-            server.close(() => r());
+            // (a moment for each to be told that the server is going; one that does not answer is not waited for)
+            const cut = setTimeout(() => { for (const socket of upgraded) socket.destroy(); }, CLOSING_MS);
+            server.close(() => { clearTimeout(cut); r(); });
             if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
           });
         },
