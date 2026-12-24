@@ -254,6 +254,32 @@ drone.keep
 
 The example DRONE LAB in the scripts of the Library is longer. The page [Lab commands](ref/cmd-labs.md) has every command.
 
+### The other labs in a script
+
+Each lab has commands of its own, and each has an example in the scripts of the Library.
+
+| Lab | Commands start with |
+| --- | --- |
+| West Distributor | `west.` |
+| Videotape Lab | `videotape.` |
+| Film Lab | `filmLab.` |
+| Glitch Lab | `glitchLab.` |
+| New School | `newSchool.` |
+| Synthbook | `synthbook.` |
+| Radiophonic Bench | `radiophonic.` |
+| Chord Harp | `chordHarp.` |
+| Graphical Sound | `graphical.` |
+| Life Lab | `life.` |
+
+A command that ends in `.set` turns a control to a number, and one that ends in `.choose` picks from a list. This script grows a glider in Life Lab and puts it on a track:
+
+```spl
+life.rule value="CONWAY"
+life.shape value="GLIDER"
+life.choose control="keys" value="FIVE NOTES"
+life.keep t=2
+```
+
 ## Tape Table
 
 The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust, is knocked by marbles, and wears a little every lap. The glowing line on the tape is the sound.
