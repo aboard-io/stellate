@@ -69,13 +69,14 @@ function initial() {
 /** Only Fluent text nodes change. Variables, selectors and typed numbers stay intact.
  * @param {string} text @param {boolean} rtl */
 function stretch(text, rtl) {
+  if (!/[a-z]/i.test(text)) return text;
   const letters = 'abcdefghijklmnopqrstuvwxyz';
   const accents = 'ȧƀƈḓḗƒɠħīĵķŀḿƞǿƥɋřşŧŭṽẇẋẏẑ';
   const long = text.replace(/[a-z]/gi, c => {
     const a = accents[letters.indexOf(c.toLowerCase())];
     return (c === c.toUpperCase() ? a.toUpperCase() : a) + (/[aeiou]/i.test(c) ? a : '');
   });
-  return rtl ? '\u202e' + long + '\u202c' : '［' + long + '］';
+  return rtl ? '\u202e' + long + '\u202c' : '[' + long + ']';
 }
 
 /** Each language is parsed once, however many bundles read it.
@@ -86,14 +87,14 @@ function resources(code) {
   if (!parsed.has(code)) parsed.set(code, source(code).map(text => new FluentResource(text)));
   return parsed.get(code);
 }
-const tag = code => code + '-u-nu-' + languages[code].numerals;
+const languageOf = code => languages[code] || languages[code.slice(0, 2)] || languages.en;
 /** The messages of a language, or null when they are not here.
- * @param {string} code @param {boolean} [isolate] */
-function bundle(code, isolate = true) {
+ * @param {string} code @param {boolean} [isolate] @param {string} [numerals] the digits its numbers are in */
+function bundle(code, isolate = true, numerals = languageOf(code).numerals) {
   const demo = pseudo.includes(code);
   const words = demo ? 'en' : code;
   if (!FluentBundle || !source(words)) return null;
-  const b = new FluentBundle(tag(words), {
+  const b = new FluentBundle(words + '-u-nu-' + numerals, {
     useIsolating: isolate,
     transform: demo ? text => stretch(text, code === 'ar-XB') : text => text
   });
@@ -127,11 +128,17 @@ function load(code) {
 
 // Plain English labels also appear in text exports. Isolate mixed scripts and every RTL fallback.
 const english = bundle('en', false);
-let isolatedEnglish;
+// (English on a page of another language has that page's digits, so there is one kind of digit on it)
+const isolated = new Map();
+/** @param {string} numerals */
+function isolatedEnglish(numerals) {
+  if (!isolated.has(numerals)) isolated.set(numerals, bundle('en', true, numerals));
+  return isolated.get(numerals);
+}
 const rtlText = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 let current = 'en';
 let active = english;
-const meta = () => languages[current] || languages[current.slice(0, 2)] || languages.en;
+const meta = () => languageOf(current);
 const locale = () => current + '-u-nu-' + meta().numerals;
 
 /** With no messages at all a button still says something: app-play is Play.
@@ -147,8 +154,7 @@ function format(id, args, attr) {
   if (!english) return spelled(id);
   const isolate = meta().dir === 'rtl' || (args && Object.values(args).some(v =>
     typeof v === 'string' && rtlText.test(v)));
-  if (isolate && !isolatedEnglish) isolatedEnglish = bundle('en');
-  const fallback = isolate ? isolatedEnglish : english;
+  const fallback = isolate || meta().numerals !== 'latn' ? isolatedEnglish(meta().numerals) : english;
   const primary = active === english ? fallback : active;
   const miss = () => { // (counted, so what is not translated yet can be listed)
     const k = current + '/' + id + (attr ? '.' + attr : '');

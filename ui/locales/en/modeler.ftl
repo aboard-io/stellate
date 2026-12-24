@@ -294,6 +294,8 @@ settings-its-own-settings = Its own settings
 settings-layer = { $name }, layer { $index }
 settings-low-cut = Low cut
 settings-none = None
+# The value of a filter that cuts nothing.
+settings-off = Off
 settings-second-filter = Second filter
 settings-the-stick = The stick
 settings-the-whole-cube-moved-by = The whole cube moved by

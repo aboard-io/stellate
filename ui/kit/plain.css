@@ -21,8 +21,8 @@
 .pl .pl-q { background: none; box-shadow: none }
 .pl .pl-q:hover { background: rgba(28,30,33,.08) }
 .pl .pl-q[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
-.pl-seg { display: inline-flex; background: var(--pl-well); border-radius: 12px; padding: 3px; box-shadow: var(--pl-sunk) }
-.pl .pl-seg button { min-height: 34px; padding: 0 15px; border-radius: 9px; font-weight: 600; white-space: nowrap }
+.pl-seg { display: inline-flex; max-width: 100%; box-sizing: border-box; background: var(--pl-well); border-radius: 12px; padding: 3px; box-shadow: var(--pl-sunk) }
+.pl .pl-seg button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; min-height: 34px; padding: 0 15px; border-radius: 9px; font-weight: 600; white-space: nowrap }
 .pl .pl-seg button[aria-pressed=true] { background: linear-gradient(#fff, #f1f3f3); box-shadow: var(--pl-lift) }
 .pl-knob { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 84px; touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; border-radius: 12px }
 .pl-knob b { font-weight: 600; font-size: 13px; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; min-height: 16px }
@@ -31,7 +31,7 @@
 .pl-knob[aria-disabled=true] { opacity: .4 }
 .pl-sl { position: relative; height: 24px; touch-action: none; cursor: pointer; border-radius: 12px }
 .pl-sl i { position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--c, #555a60) var(--v), #c3c8c8 var(--v)) }
-.pl-sl u { position: absolute; top: 4px; left: calc(8px + (100% - 16px) * var(--n)); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 4px rgba(24,30,34,.45) }
+.pl-sl u { position: absolute; top: 4px; left: calc(8px + (100% - 16px) * var(--n)); width: 16px; height: 16px; margin-inline-start: -8px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 4px rgba(24,30,34,.45) }
 .pl-fd { position: relative; width: 44px; height: 100%; min-height: 96px; touch-action: none; cursor: ns-resize; border-radius: 8px }
 .pl-fd i { position: absolute; left: 19px; width: 6px; top: 0; bottom: 0; border-radius: 3px; background: #ced3d3; box-shadow: var(--pl-sunk); overflow: hidden }
 .pl-fd i em { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--c); transform: scaleY(var(--m, 0)); transform-origin: bottom }
@@ -39,13 +39,13 @@
 .pl-pop { position: fixed; z-index: 50; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 190px; max-width: min(420px, 94vw); max-height: 70vh; overflow: auto }
 .pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 5px 8px }
 .pl-pop h4 { margin: 8px 11px 3px; font-size: 13px; font-weight: 600; color: var(--pl-soft) }
-.pl .pl-pop > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 22px; text-align: left; min-height: 36px; padding: 5px 11px; border-radius: 9px }
+.pl .pl-pop > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 22px; text-align: start; min-height: 36px; padding: 5px 11px; border-radius: 9px }
 .pl .pl-pop > button:hover, .pl .pl-pop > button:focus-visible { background: #eceeee; outline: none }
 .pl .pl-pop > button small { color: var(--pl-soft); font-size: 13px }
 .pl .pl-pop > button[aria-checked=true] { font-weight: 700 }
 .pl .pl-pop > button.bad { color: #b3260a }
 .pl-in { height: 38px; border: 0; border-radius: var(--pl-r); background: #eceeee; padding: 0 12px; box-shadow: var(--pl-sunk); width: 100% }
-.pl-pick { appearance: none; -webkit-appearance: none; height: 34px; border: 0; border-radius: 9px; padding: 0 28px 0 11px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
+.pl-pick { appearance: none; -webkit-appearance: none; height: 34px; border: 0; border-radius: 9px; padding-block: 0; padding-inline: 11px 28px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
 @media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl .pl-pop > button { min-height: 44px } }
 @media (prefers-reduced-motion: reduce) { .pl * { transition: none !important; animation: none !important } }
 /* controls with a look of their own (ui/kit/controls.js) */
@@ -56,10 +56,14 @@
 .pc-fd u, .pc-sl u { position: absolute; display: grid; place-items: center; text-decoration: none; border-radius: 8px; background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0) 50%, rgba(0,0,0,.18)), var(--c); box-shadow: 0 2px 6px rgba(24,30,34,.42) } .pc-fd u { left: 0; right: 0; height: 26px; bottom: calc((100% - 26px) * var(--n)) }
 .pc-sl { display: flex; flex-direction: column; gap: 6px; width: 176px; padding: 4px 2px; cursor: ew-resize } .pc-sl span { display: flex; justify-content: space-between; gap: 8px } .pc-sl .way { position: relative; height: 26px } .pc-sl .way::before { content: ""; position: absolute; top: 8px; height: 10px; left: 0; right: 0; border-radius: 5px; background: color-mix(in srgb, var(--c) 20%, #dfe3e3); box-shadow: var(--pl-sunk) } .pc-sl i { position: absolute; top: 8px; height: 10px; border-radius: 5px; background: var(--c); left: calc(17px + (100% - 34px) * min(var(--n), var(--m))); width: calc((100% - 34px) * max(var(--n) - var(--m), var(--m) - var(--n))) } .pc-sl u { top: 0; bottom: 0; width: 34px; left: calc((100% - 34px) * var(--n)) }
 .pc-bar { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: ns-resize } .pc-bar .way { position: relative; width: 22px; height: 110px; border-radius: 6px; background: #dde1e1; box-shadow: var(--pl-sunk); overflow: hidden } .pc-bar i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(4px + (100% - 4px) * var(--n)); background: var(--c); border-radius: 5px } .pc-bar b { font-size: 11px }
-.pc-pad { display: flex; flex-direction: column; gap: 6px; width: 176px } .pc-pad b { display: flex; justify-content: space-between } .pc-pad .way { position: relative; height: 130px; border-radius: 12px; touch-action: none; cursor: crosshair; box-shadow: var(--pl-sunk); background: linear-gradient(90deg, transparent 49.700%, rgba(28,30,33,.14) 49.700% 50.300%, transparent 50.300%), linear-gradient(transparent 49.500%, rgba(28,30,33,.14) 49.500% 50.500%, transparent 50.500%), radial-gradient(circle at calc(var(--x) * 100%) calc((1 - var(--y)) * 100%), color-mix(in srgb, var(--c) 46%, #fff), #e6eaea 70%) } .pc-pad u { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; left: clamp(13px, var(--x) * 100%, 100% - 13px); top: clamp(13px, (1 - var(--y)) * 100%, 100% - 13px); background: linear-gradient(rgba(255,255,255,.35), transparent 55%), var(--c); box-shadow: 0 2px 6px rgba(24,30,34,.45); border: 2.5px solid #fff }
+.pc-pad { display: flex; flex-direction: column; gap: 6px; width: 176px } .pc-pad b { display: flex; justify-content: space-between } .pc-pad .way { position: relative; height: 130px; border-radius: 12px; touch-action: none; cursor: crosshair; box-shadow: var(--pl-sunk); background: linear-gradient(90deg, transparent 49.700%, rgba(28,30,33,.14) 49.700% 50.300%, transparent 50.300%), linear-gradient(transparent 49.500%, rgba(28,30,33,.14) 49.500% 50.500%, transparent 50.500%), radial-gradient(circle at calc(var(--x) * 100%) calc((1 - var(--y)) * 100%), color-mix(in srgb, var(--c) 46%, #fff), #e6eaea 70%) } .pc-pad u { position: absolute; width: 26px; height: 26px; margin-block: -13px 0; margin-inline: -13px 0; border-radius: 50%; left: clamp(13px, var(--x) * 100%, 100% - 13px); top: clamp(13px, (1 - var(--y)) * 100%, 100% - 13px); background: linear-gradient(rgba(255,255,255,.35), transparent 55%), var(--c); box-shadow: 0 2px 6px rgba(24,30,34,.45); border: 2.5px solid #fff }
 .pc-cube { width: 100%; height: 100%; min-height: 0; position: relative } .pc-cube canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; border-radius: 10px } .pc-cube canvas:active { cursor: grabbing } .pc-cube.still canvas { pointer-events: none }
 .pc-mods { border: 1.5px solid #dde2e2; border-radius: 16px; padding: 10px; flex: 1 1 auto; max-width: 100% } .pc-mods > h3 { margin: 0 4px 9px; font-size: 16px; font-weight: 800 } .pc-mods > div { display: flex; flex-wrap: wrap; gap: 10px }
 .pc-mod { background: #f0f2f2; border-radius: 13px; padding: 9px 9px 11px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 8px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 10px 6px; align-items: flex-end }
 .pl-knob svg text, .pc-fd, .pc-sl, .pc-bar { font-variant-numeric: tabular-nums }
 /* a knob waiting for a MIDI controller to be moved (ui/midi-knobs.js) */
 [role=slider].teaching { outline: 3px solid #ffb300; outline-offset: 3px; border-radius: 12px }
+/* From right to left (Arabic, Urdu), what is turned or slid does not turn round: more is to the right, as on the machines */
+[dir="rtl"] :is(.pl-knob > span, .pl-sl, .pc-sl .way, .pc-fd .way, .pc-pad .way, .pc-bar .way, .pc-cube) { direction: ltr; unicode-bidi: isolate }
+[dir="rtl"] :is(.pl, .pl-pop) output { unicode-bidi: plaintext }
+[dir="rtl"] .pl-pick { background-position: left 10px center, 0 0 }

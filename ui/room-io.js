@@ -190,7 +190,7 @@ window.S88Rooms.made.io = async (el, g) => {
   const paint = () => {
     const s = S(), io = getIo(), top = el.scrollTop;
     const pdcSamples = M.status && M.status.mix && M.status.mix.pdc ? Number(M.status.mix.pdc.total || 0) : 0;
-    const rtMs = ((io.bufferSize * 2 + pdcSamples) * 1000 / Math.max(8000, io.sampleRate)).toFixed(1);
+    const rtMs = Units.number((io.bufferSize * 2 + pdcSamples) * 1000 / Math.max(8000, io.sampleRate), { places: 1 });
     const armedCount = (s.tracks || []).filter(t => !!t.arm).length;
 
     const outSel = h('select', {
@@ -276,7 +276,7 @@ window.S88Rooms.made.io = async (el, g) => {
           h('div', { class: 'io-kv' },
             h('div', { class: 'io-stat' }, h('small', null, msg('io-round-trip')), h('b', null, msg('io-ms', { value: rtMs }))),
             h('div', { class: 'io-stat' }, h('small', null, msg('io-pdc-active')), h('b', null, msg('io-spl', { value: pdcSamples }))),
-            h('div', { class: 'io-stat' }, h('small', null, msg('io-armed-tracks')), h('b', null, String(armedCount))))),
+            h('div', { class: 'io-stat' }, h('small', null, msg('io-armed-tracks')), h('b', null, Units.number(armedCount))))),
 
         // ---- Hardware Insert & Latency Ping
         h('section', { class: 'rcard', 'aria-label': msg('io-hardware-insert-ping') },
