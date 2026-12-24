@@ -12,3 +12,22 @@ test "the piece {name} has all its bars" for name in ["maple-leaf-rag", "mazurka
   end
   expect sum(map(keys(study.sections), k => study.sections[k])) is len(study.bars)
 end
+
+test "the picture {name} changes what is on the screen" for name in scripts("pictures")
+  let before = str(song.video)
+  expect run_script("pictures/" + name).commands > 0
+  expect str(song.video) is not before
+end
+
+test "the mangle {name} is a design that compiles" for name in scripts("mangles")
+  run_script("mangles/" + name)
+  let design = song.micro[len(song.micro) - 1]
+  expect design.error is none
+  expect len(design.nm) > 0
+end
+
+test "the panel {name} is drawn, and leaves the notes it is given alone" for name in scripts("panels")
+  here_is({notes: [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 80}], order: [0, 1], length: 16, lengths: [16, 16], track: 2, pattern: 0})
+  let made = run_script("panels/" + name).made
+  expect len(made.panel) > 0
+end

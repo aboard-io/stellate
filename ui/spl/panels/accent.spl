@@ -14,12 +14,12 @@ let attack = -1
 for i in here.order
   let note = here.notes[i]
   if note.s != last
-    let attack = attack + 1
-    let last = note.s
+    attack = attack + 1
+    last = note.s
   end
   let position = attack
   if count.value == 1
-    let position = note.s
+    position = note.s
   end
   if position % period.value == shift.value
     push(changes, {i: i, v: clamp(note.v + amount.value, 1, 127)})

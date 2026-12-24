@@ -13,6 +13,8 @@
   // ---------------------------------------------------------------- the song a case starts from
   /** the song is an empty one no command has touched; ready: this case has been given its own */
   let blank = false, ready = false;
+  /** what a test says is on the screen, over what is there @type {Record<string, any>} */
+  let shown = {};
   const empty = () => {
     if (ready) return;
     ready = true;
@@ -31,7 +33,7 @@
   const host = {
     ...base,
     song: () => { empty(); return M.song; },
-    here: () => { empty(); return base.here ? base.here() : {}; },
+    here: () => { empty(); return { ...(base.here ? base.here() : {}), ...shown }; },
     check: (id, args) => { empty(); return base.check(id, args); },
     whyNot: (id, args) => base.whyNot(id, args),
     exec: (id, args) => {
@@ -184,7 +186,7 @@
       const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88, strict: true };
       // (nobody undoes it, and keeping what each of a rack's thousand commands changed takes half the time)
       const exec = (/** @type {string} */ id, /** @type {any} */ args) => base.exec(id, args, { history: false });
-      const r = await P.run(src, { ...base, exec, file: String(name), touch: f => env.touch?.(f) }, sess);
+      const r = await P.run(src, { ...base, exec, here: host.here, file: String(name), touch: f => env.touch?.(f) }, sess);
       if (!r.ok) return stop(line, name + ', line ' + r.line + ': ' + r.error);
       return { commands: r.cmds, said: r.out, made: Object.fromEntries(sess.vars) };
     }, true),
@@ -210,6 +212,32 @@
       return JSON.stringify([p.prog, p.defs, p.dsps], (k, v) => laid.has(k) ? undefined : v);
     }),
     song_script: native('', () => { empty(); return window.S88SongSpl.write(M.song); }),
+    // what HERE holds for the rest of the test: the values of a panel's controls, the notes it was given
+    here_is: native('fields', (line, fields) => {
+      if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return stop(line, 'here_is wants a map');
+      shown = { ...shown, ...fields };
+      return null;
+    }),
+    // the genre in the making (what GENRE DESIGN's commands write), and one of the catalogue as its lessons read it
+    genre_draft: native('', () => JSON.parse(JSON.stringify(U.design.g || null))),
+    genre_record: native('name', (line, name) => A.genreForRoom(String(name)) || stop(line, 'No genre ' + name)),
+    // what a studio's script declares: its surface, its controls, its lesson
+    room: native('name genre= form=', async (line, name, genre, form) => {
+      const src = await text(line, 'studios/' + name);
+      try {
+        return await A.readRoom(src, genre || undefined, form || undefined, f => env.touch?.(f));
+      } catch (e) {
+        const x = /** @type {any} */ (e);
+        return stop(line, name + ', line ' + x.line + ': ' + x.message);
+      }
+    }, true),
+    // a library's functions and what each takes, for what holds for all of them: call_with(f.name, values) runs one
+    functions: native('library', async (line, name) => {
+      const t = base.lib ? await base.lib(String(name)) : null, p = t == null ? null : P.parse(t);
+      if (!p?.ok) return stop(line, 'No library ' + name);
+      return Object.entries(p.defs || {}).filter(([f, d]) => p.hasExport ? d.exported : !f.startsWith('_'))
+        .map(([f, d]) => ({ name: f, takes: d.ps }));
+    }, true),
     // a script read, not run: none where it reads, or what is wrong with it
     reads: native('text', (_line, s) => { const p = P.parse(String(s), base.inspect); return p.ok ? null : 'line ' + p.line + ': ' + p.error; }),
   };
@@ -220,7 +248,10 @@
   /** @type {SplTestEnv} */
   const env = {
     host, natives, now: () => (window.performance || Date).now(),
-    begin() { ready = false; },
+    begin() {
+      ready = false;
+      shown = {};
+    },
     end() {
       const k = kept;
       kept = null;

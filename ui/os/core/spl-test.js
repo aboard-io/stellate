@@ -15,6 +15,7 @@
   const TRIES = 100, SIMPLER = 400;
   /** the steps one case may take: enough for any library, and a loop with no end stops within a second or two */
   const STEPS = 20000000;
+  const NOTHING = 'The test expects nothing. Say what must hold with expect';
   const show = P.show, isList = Array.isArray;
   /** @param {any} x */ const isMap = x => x != null && typeof x === 'object' && !isList(x);
   /** @param {any} x */ const isNum = x => typeof x === 'number';
@@ -237,7 +238,7 @@
   // What is drawn is kept as a tree beside its value, so that a failure can be made simpler step by step: nearer to
   // nought, fewer in the list, earlier among the choices.
   /** @typedef {{ g: any, raw: any, value: any }} Drawn */
-  const KINDS = new Set(['int', 'number', 'pitch', 'flag', 'of', 'list', 'text', 'notes', 'made', 'map']);
+  const KINDS = new Set(['int', 'number', 'pitch', 'flag', 'of', 'list', 'text', 'notes', 'made', 'map', 'row']);
   /** @param {any} g */ const isMaker = g => isMap(g) && KINDS.has(g.any);
   /** a source of chance of a test's own, the same for the same seed (mulberry32) @param {number} seed */
   const chance = seed => {
@@ -257,7 +258,9 @@
   };
   const NOTE = { any: 'map', of: { s: { any: 'int', from: 0, to: 63 }, n: { any: 'int', from: 24, to: 96 }, l: { any: 'int', from: 1, to: 16 }, v: { any: 'int', from: 1, to: 127 } } };
   /** the maker a shorthand stands for @param {any} g */
-  const plain = g => g.any === 'pitch' ? { any: 'int', from: 0, to: 127, home: 60 }
+  const plain = g => isList(g) && g.some(isMaker) ? { any: 'row', of: g }
+    : !isMap(g) ? g
+    : g.any === 'pitch' ? { any: 'int', from: 0, to: 127, home: 60 }
     : g.any === 'flag' ? { any: 'of', of: [false, true] }
     : g.any === 'notes' ? { any: 'list', of: NOTE, most: g.most } : g;
   /** where a number is at its simplest: nought, or the end of its reach nearest to it @param {any} g */
@@ -277,6 +280,8 @@
     if (g.any === 'text') return leaf(g, Array.from({ length: Math.floor(rnd() * (g.most + 1)) }, () => 32 + Math.floor(rnd() * 95)));
     if (g.any === 'list') return whole(g, Array.from({ length: Math.floor(rnd() * (g.most + 1)) }, () => draw(g.of, rnd, call)), call);
     if (g.any === 'map') return whole(g, Object.keys(g.of).map(k => draw(g.of[k], rnd, call)), call);
+    // (a list with makers in it: a row, each of its places drawn)
+    if (g.any === 'row') return whole(g, g.of.map((/** @type {any} */ x) => draw(x, rnd, call)), call);
     return whole(g, [draw(g.of, rnd, call)], call);
   }
   /** @param {any} g @param {any} raw @returns {Drawn} */
@@ -284,7 +289,7 @@
   /** a value made of others @param {any} g @param {Drawn[]} raw @param {(f: any, a: any[]) => any} call @returns {Drawn} */
   const whole = (g, raw, call) => {
     const values = raw.map(d => P.copy(d.value));
-    const value = g.any === 'list' ? values : g.any === 'map' ? Object.fromEntries(Object.keys(g.of).map((k, i) => [k, values[i]])) : call(g.by, values);
+    const value = g.any === 'list' || g.any === 'row' ? values : g.any === 'map' ? Object.fromEntries(Object.keys(g.of).map((k, i) => [k, values[i]])) : call(g.by, values);
     return { g, raw, value };
   };
   /** the same thing, simpler: the simplest first @param {Drawn} d @param {(f: any, a: any[]) => any} call @returns {Drawn[]} */
@@ -333,6 +338,12 @@
     any_notes: native('most=', (l, n) => ({ any: 'notes', most: upTo(l, n, 12) })),
     any_map: native('of', (l, of) => isMap(of) ? { any: 'map', of } : stop(l, 'any_map wants a map of makers')),
     any_made: native('of by', (l, of, by) => ({ any: 'made', of, by })),
+    // a function given its values as a list, for what holds for functions that take one, two or nine
+    call_with: {
+      ...native('f values', () => null),
+      run: (/** @type {any} */ R, /** @type {number} */ l, /** @type {any} */ f, /** @type {any} */ values) =>
+        isList(values) ? P.callValue(R, l, f, values) : stop(l, 'call_with wants a function and a list'),
+    },
   };
 
   // ---------------------------------------------------------------- running
@@ -384,12 +395,16 @@
       const lets = Object.entries(inputs).map(([n, v]) => ({ k: 'let', n, e: { k: 'lit', v: P.copy(v) }, line: test.line, cs: null }));
       return { lets, inputs };
     };
+    let loose = false;
     /** one case: what went wrong, or null @param {any[]} lets @returns {Promise<SplTestFailure | null>} */
     const one = async lets => {
       const before = res.expects, r = await go([...lets, ...(body.prog || [])], body, fresh());
-      if (r.ok && res.expects > before) return null;
-      if (r.ok) return { line: test.line, error: 'The test expects nothing. Say what must hold with expect', source: '', out: r.out };
-      const line = r.line || test.line, late = /MORE THAN \d+ STEPS/.test(r.error || '');
+      // (one of the values made up may leave nothing to say, an empty list with no notes to look at: one that does is enough)
+      if (r.ok && (res.expects > before || loose)) return null;
+      if (r.ok) return { line: test.line, error: NOTHING, source: '', out: r.out };
+      // (a mistake in a library is told at the line of the test that led to it: the stack says the rest)
+      const mine = (r.frames || []).find((/** @type {any} */ f) => !f.file || f.file === '<script>' || f.file === env.host.file || f.file === opts.file);
+      const line = mine?.line || r.line || test.line, late = /MORE THAN \d+ STEPS/.test(r.error || '');
       return { line, error: late ? 'It did not end: ' + r.error : r.error || '', source: lineOf(file.src, line), out: r.out, expect: r.expect, stack: (r.frames || []).length > 1 ? r.stack : undefined };
     };
 
@@ -421,6 +436,7 @@
       return done();
     }
     const tries = res.of = opts.tries || TRIES;
+    loose = true;
     const makers = sources.map((/** @type {any} */ g) => isMaker(g) ? g : { any: 'of', of: g });
     for (let i = 0; i < tries; ++i) {
       const rnd = chance(seed + Math.imul(i, 0x9E3779B1));
@@ -441,6 +457,7 @@
       bad({ ...f, inputs, first: differ(first, inputs) ? first : undefined, seed, at: i });
       break;
     }
+    if (!res.failures.length && !res.expects) bad({ error: NOTHING, source: lineOf(file.src, test.line) });
     return done();
   }
   /** a session of a test's own: what the console has made, copied, or nothing @param {SplSession} [from] @returns {SplSession} */
