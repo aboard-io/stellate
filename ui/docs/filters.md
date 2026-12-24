@@ -27,6 +27,23 @@ Table: The controls of a filter
 | **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
 | **KEY** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
 
+### The second filter
+
+**2ND** adds a second filter to the sound, with the same models. It starts OFF. While it is on, the sound goes through the first filter, then the drive, then the second filter. The first filter chooses what is distorted, and the second one takes away what you do not want of the result.
+
+Table: The controls of the second filter
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **CUT** | 0 to 127 | 127 | Sets the cutoff of the second filter. |
+| **RES** | 0 to 127 | 0 | Raises the sound at that cutoff. |
+| **ENV** | −127 to 127 | 0 | Sets how far the envelope of the filter moves that cutoff. |
+| **PUSH** | −24 to 24 dB | 0 dB | Makes the sound louder or softer on its way into the drive. At **DRIVE** 0% it does nothing. |
+
+**KEY** works on both filters. The presets Throat bass, Muttering bass and Caged lead use two filters. On a track that shares one filter between its keys, both filters come after the drive.
+
+### SHAPE
+
 Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. The Studio has no control for it. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 
 A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.

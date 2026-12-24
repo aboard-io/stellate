@@ -141,6 +141,7 @@ function build(M) {
   S.libPath = obj({ name: str(16, 'PATH'), col: int(0, 7, 0), places: arr(place, 1, 16), loop: int(-1, 15, 0), rel: int(-1, 15, -1), bars: num(0, 64, 0), ratio: num(0.125, 8, 1), free: bit(0) });
   S.patch = obj({
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
+    filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), keep: int(0, 1, 0), priority: int(0, 2, 0), again: int(0, 1, 0), voices: int(0, 32, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
     width: num(0, 100, 30), bits: int(8, 16, 16), rate: int(0, 3, 0), law: int(0, 1, 0), crush: num(0, 100, 0), age: num(0, 127, 0), level: num(0, 127, 90), note: int(0, 127, 60), choke: int(0, 16, 0), slop: num(0, 100, 15),
     micPair: int(0, 1, 0), micLX: int(0, 100, 27), micLY: int(0, 100, 62), micRX: int(0, 100, 73), micRY: int(0, 100, 62), micHeight: int(0, 100, 32), micPattern: int(0, 2, 1),

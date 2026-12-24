@@ -7,8 +7,9 @@ our own engine at 48 kHz. We did not build or measure Surge, so there are no mea
 
 **The short answer.** Surge sounds good for three reasons. Nothing in a voice is allowed to make a false tone, even hard
 sync. Every gain moves smoothly, sample by sample. And a sound stays about as loud when you make it thicker. We were
-already as good or better on plain waves and everywhere after the voice. We were behind on sync, moving levels and
-unison. All three are now fixed.
+already as good or better on plain waves and everywhere after the voice. We were behind on sync, moving levels,
+unison, triangles and BEND, and no filter of ours could be clean. All of that is now fixed, and a sound can have two
+filters with the drive between them.
 
 "Aliasing" is false tones that are not in the note: here, everything under 20 kHz that is not a harmonic, in dB against
 the harmonics. Lower is cleaner.
@@ -113,14 +114,20 @@ sides were 30 to 36 cents apart and are now within about 2. Two or three voices 
 Each synced voice has a master of its own, and a synced saw with three voices now beats, its loudness moving by 1 dB where it
 moved by 0.3.
 
-### 6. Put the drive between two filters: adapt
+### 6. Put the drive between two filters: done
 
 **Surge.** A voice has two filters in eight arrangements. In the serial ones the waveshaper stands between them, with
 gain before and after, so one filter shapes what is distorted and the other tames it (`QuadFilterChain.cpp`).
 
-**Stellate.** One filter, with the drive before it. **Adapt:** a second filter after the drive, and a gain before it. It
-is the largest new range of sounds here, and the largest job: engine, SIMD, and controls. **Cost:** about one more filter
-a voice.
+**Stellate, before.** One filter, with the drive before it. **Now** a sound may have a second filter. Turned on, the order is
+first filter, PUSH, drive, second filter. The second has its own cutoff, resonance, envelope amount and SHAPE, and each can be
+modulated. In the Studio it is **2ND**, under the filter's knobs.
+
+- **It does what it should.** A saw closed down to its first partials, then driven, has the rest back at -26 dB; with the one
+  filter, -46. A driven sine's harmonics are -12 dB, and -45 with the second filter closed on the note.
+- **Not taken:** Surge's parallel, stereo and ring arrangements, and feedback round the filters.
+- **Three presets use it:** Throat bass, Muttering bass, Caged lead.
+- **Cost:** 2.7% of a core for eight four-saw voices, against 2.6% with one filter and drive. ACID 24 and the library's types cost more, as they do in the first filter.
 
 ### 7. Clean the last raw corners: done
 
@@ -197,9 +204,13 @@ each way at 100, and 1.5 at 15, where it starts. At CARDS 0 nothing moves.
   0.1 LU.
 - Moving through a wavetable: already smooth, sample by sample.
 
-## What to do next, in order
+## What to do next
 
-1. **Two filters with the drive between them** (6). Large.
+The list is done. What is left are smaller ideas, none of them started:
+
+- **A formant wave that stays put,** like Surge's Window oscillator (see the table above).
+- **Feedback round the two filters,** and the two side by side instead of one after the other.
+- **LOW 24 at DRIVE 0** still bends a loud sound (lesson 3). A gentler curve inside it would help.
 
 ## Licence
 

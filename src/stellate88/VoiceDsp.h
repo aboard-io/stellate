@@ -13,13 +13,17 @@ namespace s88 {
 struct VoiceBlock {
     n9::Kernel program[numOps] {};
     int n = 0;
-    int filt = 0, ramp = 0, crush = 0, law = 0;
+    int filt = 0, filt2 = 0, ramp = 0, crush = 0, law = 0;
     bool grit = false;
     double fc = 0, rr = 0, baseHz = 0, dacInc = 0;
     double shape = 0.5; // the filter's SHAPE, 0..1 (the library's types: FilterLib.h)
     // how much of the drive's curve is in, from curve0 to curve across the block: none at DRIVE 0 (a filter is clean), all
     // of it from DRIVE_FULL up
     float curve0 = 0, curve = 0;
+    // the second filter, after the drive (filt then comes before it), and the gain into the curve and out of it, each from
+    // where the last block left it
+    double fc2 = 1000, rr2 = 0, shape2 = 0.5;
+    float push0 = 1, push = 1, lift0 = 1, lift = 1;
     float drive = 1, vlev = 0, bits = 0, fm = 1, hr = 1; // (hr: a singer's headroom into the drive, Synth.cpp)
     float opLv[4] = {}, opPan[4] = {};
     float opLv0[4] = {}; // where each operator's level comes from: it goes to opLv in a line over the block

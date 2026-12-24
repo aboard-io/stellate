@@ -445,6 +445,12 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | `res` | number, 0 to 127 | 10 | The resonance |
 | `drive` | number, 0 to 127 | 0 | The drive into the filter |
 | `grit` | number, 0 to 127 | 0 | The rough edge of the filter |
+| `filter2` | whole number, 0 to 40: see [Filters](ref/ref-filters.md) | 0 | The type of the second filter, after the drive. 0 is off |
+| `cut2` | number, 0 to 127 | 127 | The cutoff of the second filter |
+| `res2` | number, 0 to 127 | 0 | The resonance of the second filter |
+| `fenv2` | number, -127 to 127 | 0 | How far the envelope of the filter moves the second cutoff |
+| `fshape2` | number, 0 to 127 | 64 | The extra control of the second filter. What it does depends on the type |
+| `push` | number, -24 to 24 | 0 | The gain into the drive, in decibels, while the second filter is on |
 | `keytrack` | number, 0 to 100 | 30 | How much the cutoff follows the key, in percent |
 | `fenv` | number, -127 to 127 | 0 | How far the modulation envelope moves the cutoff |
 | `menv` | object | none | The modulation envelope: see [Envelope](#envelope) |

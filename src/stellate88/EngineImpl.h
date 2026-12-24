@@ -204,8 +204,9 @@ struct Engine::Voice {
     int nstack = 0;
     // (Filter.h, Antialias.h, VoiceCard.h): the ZDF filter, the drive's ADAA shaper per channel, the crush's
     // anti-alias filter, this slot's tolerances, and the fade of a voice that was stolen (Engine::steal)
-    isd::Filter flt;
+    isd::Filter flt, flt2; // (flt2: the second, after the drive)
     isd::Adaa1Tanh sat[2];
+    float push = 1, lift = 1; // the gain into the drive and out of it, at the end of the last control block
     float curve = 0; // how much of the drive's curve is in, at the end of the last control block (VoiceBlock::curve)
     isd::Lp2 crushLp;
     isd::VoiceCard card;
@@ -222,7 +223,7 @@ struct Engine::Voice {
     float lfoAmt[4] = { 1, 1, 1, 1 };
     DrvState drv; // ---- the music driver (section 24)
     ChipState chip; // ---- CHIP (section 63): its macros and chip voices
-    Memo mMenv, mNote, mFc, mLfo[4]; // the control block's repeated maths // left and right have differed this note (until then the chain after the operators runs once)
+    Memo mMenv, mNote, mFc, mFc2, mLfo[4]; // the control block's repeated maths // left and right have differed this note (until then the chain after the operators runs once)
 };
 
 // notes played live through a chain of mangles (Live.cpp): the track's own (its TrackRt) and each MANGLE operator's layer
@@ -364,9 +365,9 @@ struct Engine::TrackRt : LiveRt {
     // targets as the newest key's voice last worked them out (its routes, lanes, keytrack); gain the VCA's last level
     struct Para {
         EnvRt amp, men;
-        isd::Filter flt;
-        int filt = 0, held = 0;
-        float fc = 1000, rr = 0, shape = 0.5f, gain = 0;
+        isd::Filter flt, flt2;
+        int filt = 0, filt2 = 0, held = 0;
+        float fc = 1000, rr = 0, shape = 0.5f, fc2 = 1000, rr2 = 0, shape2 = 0.5f, gain = 0;
         bool fresh = true, any = false;
         uint64_t newest = 0; // (the age of the newest key's voice: it sets the filter)
     } para;

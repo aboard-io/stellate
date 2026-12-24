@@ -93,7 +93,7 @@ For each sample, in this order:
 | RATE | Holds samples at 32000, 22050 or 11025 Hz. FULL is off |
 | BITS | Rounds to 8 to 16 bits. LAW COMPAND keeps quiet sounds cleaner |
 | CRUSH | Lowers the sample rate, with a filter before it |
-| DRIVE | Soft clipping, gain 1 to 7, anti-aliased |
+| DRIVE | Soft clipping, gain 1 to 7, anti-aliased. At 0 there is none; from 1 to 16 the curve fades in |
 | Filter | Its settings glide across the block |
 | Level | Patch level, VOLUME routes and accent |
 
@@ -272,7 +272,7 @@ The presets are levelled to a common loudness by `build/s88level presets ui --wr
 
 ## 50. The filter library
 
-Every voice has one filter, chosen by `patch.filter`. CUT and RES are the same for all. SHAPE (`fshape`, 0 to 127, 64 in the middle) does what the type says. The list is `FILTER_INFO` in `src/stellate88/FilterLib.h` and `M.FILTER_LIB` in `ui/model.js`, in the same order.
+Every voice has a filter, chosen by `patch.filter`, and may have a second, `patch.filter2`. Alone, the filter comes after the drive. With two, the order is first filter, PUSH, drive, second filter. PUSH is a gain into the drive's curve, half of it (in dB) taken back after. A PARAPHONIC track shares both filters, one after the other, so there the drive comes before both. CUT and RES are the same for all. SHAPE (`fshape`, 0 to 127, 64 in the middle) does what the type says. The list is `FILTER_INFO` in `src/stellate88/FilterLib.h` and `M.FILTER_LIB` in `ui/model.js`, in the same order.
 
 | Group | Type | Slots | SHAPE | What it is |
 |---|---|---|---|---|

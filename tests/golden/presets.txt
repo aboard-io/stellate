@@ -77,6 +77,7 @@ patch Breath and sine	bf344c86db6d44b7
 patch Breath into saw	f2b3732a758a1b9b
 patch Bright FM decay	8c719d03fc1b4acb
 patch Buzzing vowel, synth	0d17af51b664c36b
+patch Caged lead	1d0ea935287d6c27
 patch Cantor, sung	44d55dde89c2d673
 patch Celesta, model	1000a5b194608423
 patch Celesta, sampled	1c2541aefe025794
@@ -240,6 +241,7 @@ patch Music box, sampled	483ff30275d538cc
 patch Muted guitar, sampled	ce76a2bbb6a2e9bb
 patch Muted trumpet, model	d90ada06ae12e01f
 patch Muted trumpet, sampled	6f2c3ba06032d89f
+patch Muttering bass	79c33daf341a13a7
 patch Narrator, spoken	aa8c450244627827
 patch Night bird	902f938c2aab2d07
 patch Nylon guitar, model	e199f03a73e300ef
@@ -373,6 +375,7 @@ patch Tanpura, synth	6000ab73c22c04af
 patch Tenor duet, sung	6ef3f5f247cbe3e5
 patch Tenor sax, model	ef3f27472a3f0957
 patch Tenor sax, sampled	657cccd31142ce8f
+patch Throat bass	a39ae9983e661b77
 patch Tin whistle, sampled	1fc4951311a6d39b
 patch Tine piano, FM	99397bdb87062d9c
 patch Tine piano, model	49ba61623bc27d43

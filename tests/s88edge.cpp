@@ -120,6 +120,19 @@ int main() {
     for (const int f : { 0, 1, 2, 3, 4, 5 }) for (const int d : { 0, 4, 16 }) std::printf("%s%.0f", d ? " " : f ? "; filter " : " no filter ", bent("\"filter\":" + std::to_string(f) + ",\"cut\":" + (f == 4 ? "10" : f == 3 || f == 5 ? "60" : "127") + ",\"res\":0,\"drive\":" + std::to_string(d)));
     std::printf(" dB at DRIVE 0, 4 and 16\n");
     check(bent("\"filter\":1,\"cut\":127,\"res\":0,\"drive\":0") < -90, "a filter is clean at DRIVE 0");
+    // two filters, the drive between them: the first says what is bent, the second tames what comes out
+    const auto pair = [&](const std::string& f) { return std::string("\"cut\":127,\"res\":0,\"filter\":1,") + f; };
+    const double alone = bent(pair("\"drive\":60")), after = bent(pair("\"drive\":60,\"filter2\":2,\"cut2\":30")), open = bent(pair("\"drive\":60,\"filter2\":1")), clean2 = bent(pair("\"drive\":0,\"filter2\":1,\"push\":24"));
+    const double pushed = bent(pair("\"drive\":20,\"filter2\":1,\"push\":12")), unpushed = bent(pair("\"drive\":20,\"filter2\":1"));
+    std::printf("     a loud sine's harmonics at DRIVE 60: one filter %.0f dB, a second one open %.0f, closed on the note %.0f; two filters at DRIVE 0 %.0f; at DRIVE 20 %.0f, PUSH 12 %.0f\n", alone, open, after, clean2, unpushed, pushed);
+    check(std::fabs(open - alone) < 1 && after < alone - 20, "the second filter comes after the drive");
+    check(clean2 < -90 && pushed > unpushed + 3, "PUSH drives harder, and does nothing at DRIVE 0");
+    { // the first before it: a saw with only its fundamental left has harmonics again
+        const auto rich = [&](const std::string& f) { const auto m = power(play(osc("\"wave\":2"), { 48 }, 1, true, "", nullptr, f), 9600, 32768); double all = 0, over = 0; for (size_t i = 0; i < m.size(); ++i) { all += m[i]; if (double(i) * SR / 32768 > 2.5 * hz(48)) over += m[i]; } return 10 * std::log10(over / all); };
+        const double one = rich("\"filter\":2,\"cut\":30,\"res\":0,\"drive\":60"), two = rich("\"filter\":2,\"cut\":30,\"res\":0,\"drive\":60,\"filter2\":1,\"push\":18");
+        std::printf("     a saw closed down to its first partials: over them %.0f dB with one filter, %.0f with two\n", one, two);
+        check(two > one + 10, "the first filter comes before the drive");
+    }
     // the lanes and the reference: unison, PWM from an LFO, PM from a second operator, a chord out of step
     const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":1") + "," + osc("\"wave\":2,\"bend\":60") + "," + osc("\"wave\":3,\"pw\":30,\"bend\":90") + "," + osc("\"wave\":0,\"bend\":40"), osc("\"wave\":1,\"fb\":20,\"bend\":50"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
     bool same = true;
@@ -132,6 +145,12 @@ int main() {
         const auto a = play(wide, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, true, mod, nullptr, f), b = play(wide, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, false, mod, nullptr, f);
         same = same && std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0;
     }
+    for (const char* f : { "\"filter\":4,\"cut\":40,\"drive\":30,\"filter2\":2,\"cut2\":80,\"res2\":50,\"fenv2\":30,\"push\":9", "\"filter\":0,\"drive\":10,\"filter2\":3,\"cut2\":70", "\"filter\":2,\"cut\":70,\"filter2\":5,\"cut2\":60,\"res2\":80,\"grit\":1" })
+        for (const char* mod : { "", "{\"src\":2,\"dst\":\"FILTER 2 CUTOFF\",\"amt\":40},{\"src\":2,\"dst\":\"FILTER 2 PUSH\",\"amt\":50},{\"src\":2,\"dst\":\"DRIVE\",\"amt\":20}" }) {
+            const std::string wide = osc("\"wave\":2,\"unison\":3") + "," + osc("\"wave\":3");
+            const auto a = play(wide, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, true, mod, nullptr, f), b = play(wide, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, false, mod, nullptr, f);
+            same = same && std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0;
+        }
     check(same, "the SIMD voices and the scalar reference, bit for bit");
     double best = 1e9, x = 0;
     for (int k = 0; k < 5; ++k) { play(osc("\"wave\":2,\"unison\":4"), { 48, 52, 55, 60, 64, 67, 72, 76 }, 4, true, "", &x); best = std::min(best, x); }

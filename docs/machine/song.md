@@ -244,6 +244,7 @@ A patch is a sound: up to four operators, an algorithm that wires them, a filter
 | --- | --- | --- | --- |
 | `algo` | 0 to 11 | 11 | below |
 | `filter`, `fshape` | 0 to 40; 0 to 127 | 1 (LOW 12), 64 | the type ([section 50](voices.md#50-the-filter-library)) and its extra control |
+| `filter2`, `cut2`, `res2`, `fenv2`, `fshape2`, `push` | 0 to 40; 0 to 127; 0 to 127; -127 to 127; 0 to 127; -24 to 24 dB | 0 (OFF), 127, 0, 0, 64, 0 | the second filter, after the drive, and the gain into the drive ([section 50](voices.md#50-the-filter-library)) |
 | `cut`, `res`, `drive`, `grit` | 0 to 127 | 110, 10, 0, 0 | |
 | `keytrack` | 0 to 100 | 30 | how much the cutoff follows the key |
 | `fenv`, `menv` | -127 to 127; an envelope | 0 | how much MOD ENV opens the filter |
@@ -535,7 +536,7 @@ One list names every value a modulator can move. A route in a patch and a lane i
 | --- | --- |
 | OP A to OP D | PITCH, FINE, RATIO, HZ, COARSE, LEVEL, FB, DETUNE, PAN, PW, BEND, SUB, DENSITY, TABLE X, Y, Z, ORIGIN X, Y, Z, SAMPLE START, VELOCITY, VOWEL, CONSONANTS, BREATH, DAMP, SNAP, PITCH MOD, ENV A, D, S, R |
 | VOICE | PITCH, BEND, DETUNE, FM AMOUNT, TABLE X, Y, Z, PULSE WIDTH, SAMPLE START, VOWEL, VOICE PAN, VOICE VOLUME, VEC X, VEC Y, GLIDE, WIDTH, ACCENT, SLOP |
-| FILTER | CUTOFF, RESONANCE, DRIVE, ENV, KEYTRACK, GRIT, FILTER SHAPE |
+| FILTER | CUTOFF, RESONANCE, DRIVE, ENV, KEYTRACK, GRIT, FILTER SHAPE, FILTER 2 CUTOFF, RESONANCE, ENV, SHAPE, PUSH |
 | AMP, ENVELOPES | PATCH LEVEL; AMP ENV and MOD ENV A, D, S, R |
 | LFOS | LFO 1 to 4: RATE, SHAPE, AMOUNT, DELAY, GLIDE |
 | DAC | AGE, BITS, RATE, CRUSH |

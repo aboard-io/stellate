@@ -1011,6 +1011,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Setting levels](../mixing.md#setting-levels), Mixing
 - [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
 - [Setting up](../setting-up.md)
+- [SHAPE](../filters.md#shape), Filters
 - [SHAPER](ref-operators.md#shaper), Operators
 - [Shapes that move](../spl-pictures.md#shapes-that-move), Picture programs
 - [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track
@@ -1290,6 +1291,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The score window](../score.md#the-score-window), The score
 - [The screen and the layers](../spl-pictures.md#the-screen-and-the-layers), Picture programs
 - [The sdk library](lib-sdk.md)
+- [The second filter](../filters.md#the-second-filter), Filters
 - [The selection](../spl-song.md#the-selection), The song in a script
 - [The send effects](ref-controls.md#the-send-effects), Controls of the Studio
 - [The seven products](../products.md)

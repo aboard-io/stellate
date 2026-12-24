@@ -320,7 +320,7 @@ M.chip = (() => {
 })();
 // the voice's own parts (section 22.10, as Model.cpp's voiceCost): the filter (its type's slots, M.FILTER_LIB), drive, and
 // each of the DAC's grit; a patch without these fields (an operator priced alone) has none
-M.voiceCost = p => { if (!p) return 0; const f = p.filter || 0; return ((M.FILTER_LIB[f] || M.FILTER_LIB[0])[2]) + ((p.drive || 0) > 0 ? 1 : 0) + (p.bits != null && p.bits < 16 ? 1 : 0) + ((p.rate || 0) > 0 ? 1 : 0) + ((p.crush || 0) > 0 ? 1 : 0) + ((p.age || 0) > 0 ? 1 : 0); };
+M.voiceCost = p => { if (!p) return 0; const f = p.filter || 0, f2 = p.filter2 || 0; return ((M.FILTER_LIB[f] || M.FILTER_LIB[0])[2]) + ((M.FILTER_LIB[f2] || M.FILTER_LIB[0])[2]) + ((p.drive || 0) > 0 ? 1 : 0) + (p.bits != null && p.bits < 16 ? 1 : 0) + ((p.rate || 0) > 0 ? 1 : 0) + ((p.crush || 0) > 0 ? 1 : 0) + ((p.age || 0) > 0 ? 1 : 0); };
 { const opsOnly = M.patchCost; M.patchCost = /** @param {Partial<Patch> | null | undefined} p */ p => { const c = opsOnly(p); return c > 0 ? c + M.voiceCost(p) : 0; }; }
 M.PANMODES = ['CENTRE', 'ALTERNATE', 'RANDOM', 'BY KEY'];
 M.RRMODES = ['ONE SAMPLE', 'ROUND ROBIN', 'RANDOM', 'VARY'];
@@ -424,6 +424,9 @@ M.DESTS = (() => {
   for (let k = 9; k <= 16; ++k) P(k, 'MUTE', 0, 1, true);
   for (let k = 9; k <= 16; ++k) { P(k, 'LEVEL', 0, 127); P(k, 'PAN', -100, 100); for (const s of 'ABC') P(k, 'SEND ' + s, 0, 100); }
   for (let k = 1; k <= 16; ++k) { P(k, 'TUNE', -24, 24); P(k, 'TONE', -127, 127); P(k, 'SNAP', -100, 100); P(k, 'DECAY', -100, 100); }
+  // the second filter (appended, as the engine's)
+  V('FILTER 2 CUTOFF', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 RESONANCE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 ENV', 'FILTER', 'lin', -127, 127, 0, 0, 'FILTER2');
+  V('FILTER 2 SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 PUSH', 'FILTER', 'lin', -24, 24, 0, 0, 'FILTER2');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -1122,6 +1125,7 @@ M.cubeOps = p => {
 };
 M.patch = o => {
   /** @type {Patch} */ const p = /** @type {any} */ (Object.assign({ name: 'INIT', algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
+    filter2: 0, cut2: 127, res2: 0, fenv2: 0, fshape2: 64, push: 0, // (the second filter, after the drive: docs/SURGE.md)
     menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, keep: 0, priority: 0, again: 0, voices: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, player: 0, handling: 50, micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
     speech: { rate: 100, size: 100, vib: 30, glide: 35 } }, o));
   p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));

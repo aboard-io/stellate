@@ -300,6 +300,32 @@ push(presets, patch({
   },
 }))
 
+# Two filters with the drive between them (docs/SURGE.md, lesson 6): the first chooses what is bent, the second tames it.
+push(presets, patch({
+  name: "Throat bass", cat: "Bass", group: "Synth bass", tags: ["held"],
+  about: "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
+  patch: {
+    filter: 3, cut: 58, res: 35, drive: 60, push: 10, filter2: 2, cut2: 66, res2: 20, fenv2: 28, keytrack: 45,
+    menv: {a: 0, d: 420, s: 25, r: 200},
+    ops: [
+      {type: "OSC", wave: 2, unison: 2, detune: 9, level: 80, env: {a: 0, d: 1200, s: 80, r: 160}},
+      {type: "OSC", wave: 3, ratio: 1, level: 60, env: {a: 0, d: 1200, s: 80, r: 160}},
+    ],
+    mod: [{src: 7, dst: "CUTOFF", amt: 30}, {src: 5, dst: "FILTER 2 CUTOFF", amt: 18}],
+  },
+}))
+
+push(presets, patch({
+  name: "Muttering bass", cat: "Bass", group: "Synth bass", tags: ["held"],
+  about: "Two resonant bands moving against each other with the drive between them, like a mouth.",
+  patch: {
+    filter: 3, cut: 62, res: 62, drive: 45, push: 8, filter2: 3, cut2: 76, res2: 45, keytrack: 30,
+    ops: [{type: "OSC", wave: 2, level: 90, env: {a: 0, d: 1500, s: 90, r: 120}}, {type: "OSC", wave: 3, pw: 30, ratio: 1, level: 60, env: {a: 0, d: 1500, s: 90, r: 120}}],
+    lfo: [{shape: 0, rate: 0, sync: 4}],
+    mod: [{src: 2, dst: "CUTOFF", amt: 28}, {src: 2, dst: "FILTER 2 CUTOFF", amt: -22}, {src: 7, dst: "FILTER 2 CUTOFF", amt: 30}],
+  },
+}))
+
 # ---- acid bass
 
 push(presets, patch({

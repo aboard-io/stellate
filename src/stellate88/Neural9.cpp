@@ -36,8 +36,9 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     const DrumParams* dp = blk.dp;
     const float fm = blk.fm, drive = blk.drive, vlev = blk.vlev, bits = blk.bits, hr = blk.hr;
     const double dacInc = blk.dacInc;
-    const int crush = blk.crush, filt = blk.filt;
+    const int crush = blk.crush, filt = blk.filt, filt2 = blk.filt2;
     if (filt) v.flt.set(filt, blk.fc, blk.rr, engine.sr, blk.grit, blk.ramp, blk.shape);
+    if (filt2) v.flt2.set(filt2, blk.fc2, blk.rr2, engine.sr, blk.grit, blk.ramp, blk.shape2);
     if (crush) v.crushLp.set(engine.sr / (2.0 * (crush + 1)), engine.sr); // the crush's anti-alias filter, at its Nyquist
     float peak = 0;
     const bool tricks = blk.tricks;
@@ -429,6 +430,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             v.crushLp.s[1][1] = v.crushLp.s[0][1];
             v.sat[1] = v.sat[0];
             v.flt.split();
+            v.flt2.split();
         }
         if (crush) { // an anti-alias filter before the sample-and-hold
             L = v.crushLp.run(0, L);
@@ -437,25 +439,23 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             L = v.crushL;
             R = v.crushR;
         }
+        // with a second filter, the first comes before the drive
+        if (filt && filt2) { if (v.stereo) v.flt.tick(L, R); else L = R = v.flt.tickMono(L); }
         // the drive (tanh, anti-aliased by its antiderivative), into the filter; at DRIVE 0 the sound as it is
-        const float curve = blk.curve0 + (blk.curve - blk.curve0) * (float(j + 1) / float(n));
-        if (j == 0 && blk.curve0 == 0 && blk.curve > 0) for (int c = 0; c < 2; ++c) v.sat[c].take((c ? R : L) * (drive / hr)); // (it takes up from here)
-        const auto driven = [&](int c, float x, float di, float gk) {
-            if (curve <= 0) return x * (di * gk);
-            const float y = v.sat[c].run(x * di) * gk;
-            return curve >= 1 ? y : x * (di * gk) * (1 - curve) + y * curve;
-        };
-        if (filt) {
-            const float gk = (hr > 1 ? 1.f : 1.4f) / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
-            if (v.stereo) {
-                L = driven(0, L, di, gk);
-                R = driven(1, R, di, gk);
-                v.flt.tick(L, R);
-            } else L = R = v.flt.tickMono(driven(0, L, di, gk));
-        } else if (P.drive > 0) {
-            const float gk = 1 / std::sqrt(drive) * hr, di = drive / hr;
-            L = driven(0, L, di, gk);
-            R = v.stereo ? driven(1, R, di, gk) : L;
+        if (filt || filt2 || P.drive > 0) {
+            const float at = float(j + 1) / float(n), curve = blk.curve0 + (blk.curve - blk.curve0) * at;
+            const float push = blk.push0 + (blk.push - blk.push0) * at, lift = blk.lift0 + (blk.lift - blk.lift0) * at;
+            const float gk = (filt || filt2) && hr <= 1 ? 1.4f / std::sqrt(drive) * hr : 1 / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
+            const auto driven = [&](int c, float x) {
+                if (curve <= 0) return x * (di * gk);
+                const float in = x * di * push;
+                if (j == 0 && blk.curve0 == 0) v.sat[c].take(in); // (it takes up from here)
+                const float y = v.sat[c].run(in) * gk * lift;
+                return curve >= 1 ? y : x * (di * gk) * (1 - curve) + y * curve;
+            };
+            L = driven(0, L);
+            R = v.stereo ? driven(1, R) : L;
+            if (isd::Filter* last = filt2 ? &v.flt2 : filt ? &v.flt : nullptr) { if (v.stereo) last->tick(L, R); else L = R = last->tickMono(L); }
         }
         float gain = vlev * 0.3f;
         if (v.fadeStep > 0) { // a stolen voice, fading out (Engine::steal)

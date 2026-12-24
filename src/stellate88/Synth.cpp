@@ -982,9 +982,25 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         b.ramp = v.fresh ? 0 : n;
         v.filtAt[0] = clampf(cutBase + cut, 0, 127); v.filtAt[1] = clampf(resBase + res, 0, 127); v.filtAt[2] = fenvBase - lagEnv;
     }
+    // the second filter: its own cutoff, resonance and share of the filter envelope; KEYTRACK, the cards and GRIT as the first's
+    b.filt2 = P.filter2;
+    if (P.filter2) {
+        const double c = clampd(double(P.cut2 + cardCut) + double(P.fenv2 * v.menv) + P.keytrack / 100 * float(v.pitch - 60), 0, 127);
+        b.fc2 = std::min(20 * v.mFc2.pow2(c / 127 * 9.8), sr * 0.45);
+        if (grit) b.fc2 = 20 * s88m::pow(2.0, std::round(s88m::log2(b.fc2 / 20) * 8) / 8);
+        b.rr2 = clampd(P.res2 + cardRes, 0, 127) / 127;
+        b.shape2 = clampd(P.fshape2, 0, 127) / 127;
+        b.ramp = v.fresh ? 0 : n;
+        b.push = s88m::pow(10.f, clampf(P.push, -24, 24) / 20);
+        b.lift = 1 / std::sqrt(b.push);
+    }
+    b.push0 = v.fresh ? b.push : v.push; b.lift0 = v.fresh ? b.lift : v.lift;
+    v.push = b.push; v.lift = b.lift;
     v.filtOn = filt != 0;
     if (para) { // the newest key's voice sets the shared filter; none runs in a voice
         auto& pa = rt.para;
+        if (v.age == pa.newest) { pa.filt2 = b.filt2; if (b.filt2) { pa.fc2 = float(b.fc2); pa.rr2 = float(b.rr2); pa.shape2 = float(b.shape2); } }
+        b.filt2 = 0; // (both shared, one after the other: each voice drives before them)
         if (v.age == pa.newest) { pa.filt = filt; if (filt) { pa.fc = float(b.fc); pa.rr = float(b.rr); pa.shape = float(b.shape); } }
         filt = 0;
     }
@@ -1449,7 +1465,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
 void Engine::voiceFlush(Voice& v) {
     const Patch& P = patchOf(v);
     // keep the filters' states out of denormal territory
-    v.flt.flush();
+    v.flt.flush(); v.flt2.flush();
     v.crushLp.flush();
     for (int k = 0; k < numOps; ++k) {
         OpState& o = v.ops[k];

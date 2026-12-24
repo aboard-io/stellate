@@ -69,6 +69,7 @@ Table: The values of the whole sound
 | `algo` | 0 to 11 | The algorithm. |
 | `filter`, `cut`, `res`, `drive` | | The [filter](filters.md). |
 | `fshape` | 0 to 127 | The character of a filter that has a shape. |
+| `filter2`, `cut2`, `res2`, `fenv2`, `fshape2`, `push` | | The [second filter](filters.md#the-second-filter), after the drive, and the gain into the drive. |
 | `glide` | 0 to 1000 ms | The slide between notes. See [Mono, poly and glide](tracks.md#mono-poly-and-glide). |
 | `accent` | 0 to 100% | How much more an accented note does. |
 | `width` | 0 to 100% | How far the voices spread from left to right. |

@@ -69,14 +69,14 @@ inline float dbToLin(float db) { return s88m::pow(10.f, db / 20); }
 inline float msToDb(float ms) { return ms > 1e-10f ? 10 * s88m::log10(ms) : -100.f; }
 } // namespace
 
-float loudnessCompDb(int filter, float drive, float res) {
+float loudnessCompDb(int filter, float drive, float res, int filter2, float res2) {
     float db = lerpTable(DRIVE_DB, 6, drive / 100);
-    if (filter > 0 && drive < 20) db -= CLEAN_DB * (1 - std::max(0.f, drive) / 20);
-    const int loud = isd::filterInfo(filter).loud; // (the library's types take the table of the kind they are: FilterLib.h)
-    if (loud == 1) db += lerpTable(LADDER_RES_DB, 5, res / 100);
-    else if (loud == 2) db += lerpTable(ACID_RES_DB, 5, res / 100);
-    else if (filter > 0) db += lerpTable(SVF_RES_DB, 5, res / 100);
-    return db;
+    if (filter + filter2 > 0 && drive < 20) db -= CLEAN_DB * (1 - std::max(0.f, drive) / 20);
+    const auto resonance = [](int f, float r) {
+        const int loud = isd::filterInfo(f).loud; // (the library's types take the table of the kind they are: FilterLib.h)
+        return loud == 1 ? lerpTable(LADDER_RES_DB, 5, r / 100) : loud == 2 ? lerpTable(ACID_RES_DB, 5, r / 100) : f > 0 ? lerpTable(SVF_RES_DB, 5, r / 100) : 0.f;
+    };
+    return db + resonance(filter, res) + resonance(filter2, res2);
 }
 
 // ====================================================================== the trim
@@ -136,9 +136,9 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         const int pg = snd != nullptr ? snd[t] : 0;
         if (tr.mode == MODE_DRUMS) {
             const auto& kit = tr.kitOf(pg);
-            for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res) : 0.f);
+            for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res, P.filter2, P.res2) : 0.f);
             cdb /= float(std::max<size_t>(1, kit.size()));
-        } else cdb = tr.sound(pg).gain + (S.mix.comp ? loudnessCompDb(tr.sound(pg).filter, drive[t], res[t]) : 0.f);
+        } else cdb = tr.sound(pg).gain + (S.mix.comp ? loudnessCompDb(tr.sound(pg).filter, drive[t], res[t], tr.sound(pg).filter2, tr.sound(pg).res2) : 0.f);
         st.comp[t] = cdb;
         s.compTarget = dbToLin(cdb);
         float pk = 0;

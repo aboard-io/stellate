@@ -134,6 +134,22 @@ push(presets, patch({
   note: "a square that the wheel breaks into noise",
 }))
 
+# Two filters with the drive between them (docs/SURGE.md, lesson 6)
+push(presets, patch({
+  name: "Caged lead", cat: "Synth", group: "Lead", tags: ["held", "glide"],
+  about: "Its lows taken out before the drive and its top after, so it is fierce and still small.",
+  patch: {
+    filter: 4, cut: 66, res: 25, drive: 65, push: 9, filter2: 1, cut2: 92, res2: 40, fenv2: 18, keytrack: 60, glide: 45, glideMode: 1,
+    menv: {a: 0, d: 500, s: 40, r: 250},
+    ops: [
+      {type: "OSC", wave: 2, unison: 3, detune: 12, level: 70, env: {a: 2, d: 1500, s: 90, r: 220}},
+      {type: "OSC", wave: 3, pw: 35, level: 50, env: {a: 2, d: 1500, s: 90, r: 220}},
+    ],
+    lfo: [{rate: 85, delay: 400}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.4}, {src: 7, dst: "FILTER 2 CUTOFF", amt: 25}],
+  },
+}))
+
 # ---- pad
 
 push(presets, patch({
