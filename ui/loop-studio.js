@@ -18,7 +18,7 @@ const TONES = ['blue', 'violet', 'orange', 'green'];
 /** @type {any} */ let now = null;
 let sent = ''; // (the studio Loss was opened from)
 /** to another of the studios, by its address, so the page's name and the browser's Back are right */
-const visit = (/** @type {string} */ id, from = '') => { sent = from; root.location.hash = '#/open/room/' + id; };
+const visit = (/** @type {string} */ id, from = '') => { sent = from; try { root.sessionStorage.setItem('stellate.loss.from', from); } catch (e) { /* (Loss asks which song) */ } root.location.hash = '#/open/room/' + id; };
 
 // ------------------------------------------------------------------ the parts of the page every studio uses
 /** draw again only when the key changes @param {any} el @param {any} key @param {() => void} draw */
@@ -754,7 +754,8 @@ const close = () => {
 };
 /** @param {any} stage @param {{ id: string, title?: string, source?: string, from?: string }} what @param {any} [host] */
 function mount(stage, what, host = {}) {
-  if (what.id === 'loss') what = { ...what, from: sent }; else sent = '';
+  // (in a room of its own this file is loaded again, so who sent us is left where the next one can take it, once)
+  if (what.id === 'loss') { try { sent = root.sessionStorage.getItem('stellate.loss.from') || sent; root.sessionStorage.removeItem('stellate.loss.from'); } catch (e) { /* (as it was) */ } what = { ...what, from: sent }; } else sent = '';
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
   const say = h('p.lab-say.lp-say', { role: 'status' }, 'Getting the instruments ready'), el = h('section.lp.lab', { 'aria-label': what.title || what.id }, say);

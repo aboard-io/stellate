@@ -3,10 +3,11 @@
 // are whole without their pictures. ENGINE=webkit runs it there (no sound is asked of it). PICTURES=folder keeps pictures.
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
-import {chromium, webkit, studio} from './site.mjs';
+import {chromium, webkit, home} from './site.mjs';
+import {room, whole} from './room.mjs';
 
 const safari=process.env.ENGINE==='webkit', browser=await (safari?webkit.launch():chromium.launch({args:['--autoplay-policy=no-user-gesture-required']})), errors=[];
-const page=async(o,at='matrix-cabinet',before)=>{ const c=await browser.newContext(o), p=await c.newPage(); p.setDefaultTimeout(25000); p.on('pageerror',e=>{ if (!/ResizeObserver/.test(e.message)) errors.push(e.message); }); if (before) await before(p); await p.goto(studio('index.html')+'#/open/room/'+at); await p.waitForFunction(()=>document.querySelector('.mx-slot')&&!S88RackStudio.state.busy); return p; };
+const page=async(o,at='matrix-cabinet',before)=>{ const c=await browser.newContext(o), q=await c.newPage(); q.setDefaultTimeout(25000); q.on('pageerror',e=>{ if (!/ResizeObserver/.test(e.message)) errors.push(e.message); }); if (before) await before(q); const p=await room(c,'rack:'+at,{page:q}); await p.waitForFunction(()=>document.querySelector('.mx-slot')&&!S88RackStudio.state.busy); return p; };
 const snap=async(p,name)=>{ if (process.env.PICTURES) await p.screenshot({path:join(process.env.PICTURES,name+'.png')}); };
 /** what is printed or stands on a panel, against everything else on it */
 const faults=p=>p.evaluate(()=>{
@@ -53,13 +54,13 @@ try {
   const bare=await page({viewport:{width:1280,height:1000},serviceWorkers:'block'},'matrix-cabinet',q=>q.route('**/kit/parts/*.webp',r=>r.abort())); await bare.waitForFunction(()=>S88Parts.state.failed); assert.deepEqual(await faults(bare),[]); await snap(bare,'panels-no-pictures');
   assert.match(await bare.evaluate(()=>getComputedStyle(document.querySelector('.pt-top')).backgroundImage),/gradient/);
   assert.equal(await bare.evaluate(()=>[...document.querySelectorAll('.pt-body')].filter(b=>!/^220px/.test(getComputedStyle(b).backgroundSize)||!/gradient/.test(getComputedStyle(b).backgroundImage)).length),0,'a body at every angle'); await bare.context().close();
-  // and a page asks only for what is drawn on it: the timeline for none, a cabinet for its own knobs and jacks
-  const got=[]; const c=await browser.newContext(), other=await c.newPage(); other.on('request',r=>{ if (/kit\/parts\/.*webp/.test(r.url())) got.push(r.url()); }); await other.goto(studio('index.html')); await other.waitForFunction(()=>window.S88SplHome?.ui.ready); await other.waitForTimeout(800); assert.deepEqual(got,[]);
-  await other.goto(studio('index.html')+'#/open/room/cabinet-15'); await other.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy&&S88Parts.state.on); await other.waitForTimeout(800); assert(got.some(u=>/knob-tall/.test(u))&&!got.some(u=>/knob-(body|dial|lobes)|matrix|banana/.test(u)),got.join()); await c.close();
+  // and a page asks only for what is drawn on it: the plane for none, a cabinet for its own knobs and jacks
+  const got=[]; const c=await browser.newContext(), other=await c.newPage(); other.on('request',r=>{ if (/kit\/parts\/.*webp/.test(r.url())) got.push(r.url()); }); await other.goto(home()); await whole(other); await other.waitForTimeout(800); assert.deepEqual(got,[]);
+  const cab=await room(c,'rack:cabinet-15',{page:other}); await cab.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy&&S88Parts.state.on); await other.waitForTimeout(800); assert(got.some(u=>/knob-tall/.test(u))&&!got.some(u=>/knob-(body|dial|lobes)|matrix|banana/.test(u)),got.join()); await c.close();
 
   // a finger, on a phone: taken by its name, dragged to line 3 of the strip above, and a pull across is the page's
   if (!safari) {
-    const q=await page({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), cdp=await q.context().newCDPSession(q), saw=q.locator('[data-mx="a|out|1004osc1.osc|0"]'); await saw.scrollIntoViewIfNeeded(); await q.waitForTimeout(300);
+    const q=await page({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), cdp=await q.context().newCDPSession(q.page), saw=q.locator('[data-mx="a|out|1004osc1.osc|0"]'); await saw.scrollIntoViewIfNeeded(); await q.waitForTimeout(300);
     const b=await saw.boundingBox(), ly=await q.evaluate(()=>S88Parts.lineY('a',3)/S88Parts.STRIP), x=b.x+b.width/2, touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
     assert(b.width>=14); await touch('touchStart',x,b.y+b.height*.93); for (let i=1;i<=6;++i) await touch('touchMove',x,b.y+b.height*(.93+(ly-.93)*i/6)); assert.equal(await q.locator('.mx-land[d]').count(),1); const tag=await q.locator('.mx-tag').boundingBox(); assert(tag.y+tag.height<b.y+b.height*ly-30||tag.y<=9,'its line said clear of the finger'); await snap(q,'panels-touch'); await touch('touchEnd'); assert.equal(await saw.getAttribute('data-mx-line'),'3');
     await q.context().close();

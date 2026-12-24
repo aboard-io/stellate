@@ -1,24 +1,24 @@
-// The cabinets in the rack (SYS > RACK, ui/rack-studio.js): every rack file opened by its address stands there as
+// The cabinets in the rack page (ui/rack-studio.js): every rack file opened as a room stands there as
 // panels and is heard from the engine; and in each cabinet a cable is patched by hand, a control turned, a module added
 // and moved, each undone in one step, and the rack is there again after a reload. ONLY=west-cabinet takes one.
 // (the matrix cabinet has no cables: matrix.mjs works it; eurorack.mjs builds a case)
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {chromium, root, studio} from './site.mjs';
+import {chromium, root} from './site.mjs';
+import {room} from './room.mjs';
 
 const data=JSON.parse(readFileSync(join(root,'ui/spl/racks.json'),'utf8')), only=process.env.ONLY;
 const WHOLE=['silverfish','walnut','quintet','field-case','orrery']; // (an instrument that is one module, with a panel of its own: classics.mjs)
 const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>!['matrix-cabinet','eurorack',...WHOLE].includes(id)&&(!only||id===only));
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
-  const p=await browser.newPage({viewport:{width:1440,height:1000}}), errors=[];
-  p.on('pageerror',e=>errors.push(e.message)); p.setDefaultTimeout(20000);
-  const home=studio('index.html'), entry=()=>p.evaluate(()=>{ const s=S88.song, at=S88Racks.rackAt(s,S88RackStudio.state.track); return JSON.stringify(s.micro[at.design].graph); });
+  const errors=[]; let p=await room(browser,'rack:'+racks[0].id,{errors,viewport:{width:1440,height:1000}}); p.setDefaultTimeout(20000);
+  const entry=()=>p.evaluate(()=>{ const s=S88.song, at=S88Racks.rackAt(s,S88RackStudio.state.track); return JSON.stringify(s.micro[at.design].graph); });
   const wires=async()=>JSON.parse(await entry()).wires.length;
   /** the loudest the page gets with a key held for up to three seconds */
   const heard=key=>p.evaluate(async n=>{
-    const b=document.querySelector(`[data-rk-key="${n}"]`), peak=()=>{ const w=S88Web.masterScope(); let m=0; for (const v of w||[]) m=Math.max(m,Math.abs(v)); return m; };
+    const b=document.querySelector(`[data-rk-key="${n}"]`)||document.querySelector('[data-rk-key]'), /* (a rack with a keyboard of its own begins where it likes) */ peak=()=>{ const w=S88Web.masterScope(); let m=0; for (const v of w||[]) m=Math.max(m,Math.abs(v)); return m; };
     b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); let top=0; const end=performance.now()+3000;
     while (performance.now()<end&&(top<0.02||performance.now()<end-2400)) { await new Promise(r=>setTimeout(r,40)); top=Math.max(top,peak()); }
     document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); return top;
@@ -26,18 +26,17 @@ try {
 
   // every rack file, by its address
   for (const r of racks) {
-    await p.goto('about:blank'); await p.goto(home+'#/open/room/'+r.id+(existsSync(join(root,'ui/spl/studios',r.id+'.spl'))?'-rack':'')); // (a lesson has the name)
+    await p.enter('rack:'+r.id);
     await p.waitForFunction(()=>document.querySelector('[data-rk-module]')&&!S88RackStudio.state.busy).catch(()=>assert.fail(r.id+' did not open'));
-    const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('[data-rk-module]').length, cables:document.querySelectorAll('.rk-cable').length, want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
-    assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); if (!WHOLE.includes(r.cabinet)) { assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn'); } // (a classic is one panel: classics.mjs)
+    const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('[data-rk-module]').length, cables:document.querySelectorAll('.rk-cable').length, whole:!!document.querySelector('.cl-face'), want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
+    assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); if (!got.whole) { assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn'); } // (a classic is one panel: classics.mjs)
     if (r.id==='eurorack-sympathy') continue; // (an effect: silent until it hangs on a track, tests/rack-files.test.mjs)
     const level=await heard(48); assert(level>0.01&&level<=1,`${r.id} is heard: ${level}`);
   }
 
   // each cabinet worked by hand
   for (const id of cabinets) {
-    await p.goto('about:blank'); await p.goto(home+'#/rack'); await p.waitForSelector('[data-rk-tab]');
-    await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForSelector(`[data-rk-tab="${id}"]`);
+    await p.page.close(); p=await room(await browser.newContext({viewport:{width:1440,height:1000}}),'sys:eurorack',{errors}); p.setDefaultTimeout(20000); await p.waitForSelector(`[data-rk-tab="${id}"]`);
     await p.click(`[data-rk-tab="${id}"]`); await p.waitForFunction(()=>document.querySelector('.rk-cable')&&!S88RackStudio.state.busy);
     const was=await entry(), n=await wires(), undo=()=>p.click('[data-rk-act="undo"]');
     // a cable: from the output of a module nothing feeds (so no loop) to a free input, by two clicks, then by a drag
@@ -51,7 +50,7 @@ try {
     await p.locator(ends[1]).click(); await p.locator('.rk-note').click(); assert.equal(await wires(),n,id+' unplugged');
     await undo(); assert.equal(await wires(),n+1);
     // a knob: turned by hand, written once
-    const knob=p.locator('.rk-cell .pt-knob .pt-hit').nth(1), before=await entry(), depth=await p.evaluate(()=>S88Doc.history.length);
+    const knob=p.locator('.rk-case .pt-knob .pt-hit').nth(1), before=await entry(), depth=await p.evaluate(()=>S88Doc.history.length);
     await knob.scrollIntoViewIfNeeded(); const at=await knob.boundingBox(); await p.mouse.move(at.x+at.width/2,at.y+at.height/2); await p.mouse.down(); await p.mouse.move(at.x+at.width/2,at.y-20,{steps:6}); await p.mouse.move(at.x+at.width/2,at.y+at.height+30,{steps:8}); await p.mouse.up();
     await p.waitForTimeout(800); const turned=await entry(); assert.notEqual(turned,before,id+' a knob'); assert.equal(await p.evaluate(()=>S88Doc.history.length),depth+1,id+' one step for the whole turn');
     await undo(); assert.equal(await entry(),before,id+' the knob undone'); assert.equal(await p.locator('[data-rk-module]').count()>4,true);
@@ -60,7 +59,7 @@ try {
     await p.waitForFunction(c=>document.querySelectorAll('[data-rk-module]').length===c+1,count); const with1=await entry();
     await p.click('[data-rk-act="left"]'); assert.notEqual(await entry(),with1,id+' moved left'); await p.click('[data-rk-act="down"]');
     // kept: the page opened again has the cable and the module
-    await p.waitForTimeout(1200); const kept=await entry(); await p.reload(); await p.waitForSelector(`[data-rk-tab="${id}"]`); await p.click(`[data-rk-tab="${id}"]`); await p.waitForSelector('.rk-cable');
+    await p.waitForTimeout(1200); const kept=await entry(); await p.again(); await p.waitForSelector(`[data-rk-tab="${id}"]`); await p.click(`[data-rk-tab="${id}"]`); await p.waitForSelector('.rk-cable');
     assert.equal(await entry(),kept,id+' is there after a reload'); assert.equal(await p.locator('[data-rk-module]').count(),count+1);
     assert((await heard(48))>0.01,id+' still sounds');
     await p.click('[data-rk-module].is-sel [data-rk-title]',{timeout:1}).catch(()=>{});

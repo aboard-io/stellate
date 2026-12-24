@@ -1,12 +1,13 @@
 // The Radiophonic Bench, the Chord Harp and the Graphical Sound bench: each hand on them is the song's, one gesture one step; a mix is
 // kept and is the Film Lab's soundtrack; notes and discs go where they are sent. Heard by commands where the page has them.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
-const b = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), p = await b.newPage({viewport: {width: 1280, height: 930}}), errors = []; p.setDefaultTimeout(20000); p.on('pageerror', e => errors.push(e.message));
-const at = (f, a) => p.evaluate(f, a), st = id => at(q => JSON.parse(JSON.stringify(window.S88LabStore.state(q))), id), open = async id => { await at(q => { location.hash = '#/open/lab/' + q; }, id); await p.waitForSelector('.ws-' + id); await p.waitForTimeout(200); }, undo = () => at(() => window.S88Doc.undo());
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
+const b = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), errors = [], p = await room(b, 'lab:radiophonic', {errors, viewport: {width: 1280, height: 930}}); p.setDefaultTimeout(20000);
+const at = (f, a) => p.evaluate(f, a), st = id => at(q => JSON.parse(JSON.stringify(window.S88LabStore.state(q))), id), open = async id => { await p.enter('lab:' + id); await p.waitForSelector('.ws-' + id); await p.waitForTimeout(200); }, undo = () => at(() => window.S88Doc.undo());
 const drag = async (el, from, to) => { await el.scrollIntoViewIfNeeded(); const r = await el.boundingBox(); await p.mouse.move(r.x + from[0] * r.width, r.y + from[1] * r.height); await p.mouse.down(); await p.mouse.move(r.x + to[0] * r.width, r.y + to[1] * r.height, {steps: 12}); await p.mouse.up(); };
 try {
-  await p.goto(studio('#/open/lab/radiophonic')); await p.waitForSelector('.ws-radiophonic'); const wired = await at(() => !!(window.S88C && window.S88C.get('radiophonic.play')));
+  await p.waitForSelector('.ws-radiophonic'); const wired = await at(() => !!(window.S88C && window.S88C.get('radiophonic.play')));
   await p.getByLabel('Copies', {exact: true}).first().fill('4'); assert.equal((await st('radiophonic')).decks[0].count, 4); await undo(); assert.equal((await st('radiophonic')).decks[0].count, 1); assert.equal(await p.getByLabel('Copies', {exact: true}).first().inputValue(), '1', 'the page follows');
   await p.getByLabel('Deck 1 source').selectOption('NOISE PULSES'); assert.equal((await st('radiophonic')).decks[0].source, 'NOISE PULSES');
   await p.getByRole('button', {name: 'Play mix'}).click(); assert.equal(await at(() => window.S88LabBenches.player.playing()), true); await p.getByRole('button', {name: 'Stop', exact: true}).click(); assert.equal(await at(() => window.S88LabBenches.player.playing()), false);

@@ -1,20 +1,22 @@
-// What the scripts for the loop studios share: one opened, at a phone's size or a desk's, with its errors gathered.
+// What the scripts for the loop studios share: one opened as a room, at a phone's size or a desk's, with its errors gathered.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room, whole, held} from './room.mjs';
 
 export const browser = await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 export const errors = [];
 /** a context keeps its drafts, so a second page in it is a second visit */
 export const phone = (o={}) => browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,...o});
 export const desk = (o={}) => browser.newContext({viewport:{width:1280,height:900},...o});
-export const opened = (page,id) => page.waitForFunction(id=>window.S88LoopStudio?.open===id && S88LoopStudio.at,id,{timeout:90000});
-export async function open(context,id,query='?studio='+id) {
+/** a control in one studio has opened another */
+export const moved = async (page,id) => { await page.moved('studio:'+id); await opened(page,id); };
+/** a page sent to a studio by one of the addresses it has: that studio's room, to hold it by */
+export async function arrived(page,id) { await whole(page); const p=held(page,'studio:'+id); await p.moved('studio:'+id); await opened(p,id); return p; }
+const opened = (page,id) => page.waitForFunction(id=>window.S88LoopStudio?.open===id && S88LoopStudio.at,id,{timeout:90000});
+export async function open(context,id) {
   const page=await context.newPage();
-  page.on('pageerror',e=>errors.push(e.stack||e.message));
   page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text())) errors.push(m.text());});
-  await page.goto(studio(query));
-  await opened(page,id);
-  return page;
+  const p=await room(context,'studio:'+id,{page,errors}); await opened(p,id); return p;
 }
 /** fn runs in the page with the kernel's song and where the hand is */
 export const ask = (page,fn,arg) => page.evaluate(([src,arg])=>{

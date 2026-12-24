@@ -1,13 +1,13 @@
 // A rack's lamps follow the patch in the note that sounds: a sequencer's stage lamps one after another, dark again when
 // the note ends, still under reduced motion, never lit for what cannot be known; and a look somebody chose keeps its colours.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
 
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
-  const p=await browser.newPage({viewport:{width:1280,height:900}}), errors=[];
-  p.on('pageerror',e=>errors.push(e.message)); p.setDefaultTimeout(20000);
-  await p.goto(studio('index.html')+'#/open/room/west-suitcase'); await p.waitForFunction(()=>window.S88SplHome?.ui.ready&&document.querySelector('.rk-mod')&&!S88RackStudio.state.busy);
+  const errors=[], p=await room(browser,'rack:west-suitcase',{errors,viewport:{width:1280,height:900}}); p.setDefaultTimeout(20000);
+  await p.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy);
   const names=()=>p.evaluate(()=>[...document.querySelectorAll('.rkf-lamp.is-lit')].map(e=>e.getAttribute('aria-label')));
   assert.equal((await names()).length,0,'dark at rest');
   assert(await p.locator('.rkf-lamp.is-blind[aria-label="RANDOM lamp, not known here"]').count(),'a random voltage is not guessed at');

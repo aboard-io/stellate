@@ -1,16 +1,19 @@
 // The panel controls (ui/hw-controls.js): a knob and a slider under the pointer, the wheel, the keys and a typed value,
-// on the components sheet; then one in the song, where a drag is one undo step.
+// drawn in a room, which has their files, and under a finger. (One undo step a drag: daw.mjs; the knobs of a rack: racks.mjs.)
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
 
 const browser = await chromium.launch();
 try {
-  const p = await browser.newPage({viewport:{width:1440,height:900}}), errors = [];
-  p.on('pageerror',e=>errors.push(e.message));
-  const part = async (q,id) => { await q.locator('.lib-nav a[data-id="'+id+'"]').evaluate(a=>a.click()); await q.waitForSelector('.lib-main[data-part="'+id+'"] .cl-hw-family'); };
-  await p.goto(studio('components.html?c=knob'));
-  await p.waitForSelector('.cl-hw-family .hw-knob');
-  const family = p.locator('.cl-hw-family');
+  const errors = [];
+  // the controls themselves on a sheet over the room, drawn and given hands as a panel does it
+  const sheet = async f => { await f.evaluate(() => { const H = window.S88HwControls, box = document.createElement('div'), K = (label,min,max,value,o={}) => H.renderKnobHtml({label,min,max,value,...o}), F = (label,min,max,value,o={}) => H.renderSliderHtml({label,min,max,value,...o});
+    box.id = 'sheet'; box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;display:flex;flex-wrap:wrap;gap:24px;padding:40px;align-content:flex-start';
+    box.innerHTML = K('CUTOFF',20,20000,880,{unit:'Hz',size:'lg',def:880}) + K('DRIVE',0,100,64,{unit:'%',def:50}) + K('PAN',-100,100,-30,{def:0}) + K('WAVE',1,4,2,{stepped:true}) + K('MIX',0,100,35,{unit:'%',disabled:true}) + F('SUSTAIN',0,100,62,{unit:'%'}) + '<div style="width:300px">' + F('A TO B',-50,50,-12,{vertical:false,def:0}) + '</div>';
+    document.body.append(box); H.bindControls(box, () => {}); }); };
+  const p = await room(browser,'lab:racks',{errors,viewport:{width:1440,height:900}}); await sheet(p);
+  const family = p.locator('#sheet');
   const ctl = (kind,name,n=0) => family.locator(`.hw-${kind}[aria-label="${name}"]`).nth(n);
   const now = async x => +(await x.getAttribute('aria-valuenow'));
   const text = x => x.getAttribute('aria-valuetext');
@@ -72,7 +75,6 @@ try {
   assert.equal(await now(ctl('knob','MIX')),35);
 
   // ---- a slider: the cap keeps under the pointer, and comes to a press on the slot
-  await part(p,'fader'); await ctl('slider','SUSTAIN').waitFor();
   const sustain = ctl('slider','SUSTAIN'), rail = await sustain.locator('.hw-sl-rail').boundingBox();
   const at = async v => { const c = await sustain.locator('.hw-sl-cap').boundingBox(), r = await sustain.locator('.hw-sl-rail').boundingBox(); assert(Math.abs(c.y+c.height/2-(r.y+r.height*(1-v/100)))<1.5,'the cap is at '+v); };
   await at(62);
@@ -86,15 +88,13 @@ try {
   assert.equal(await sustain.getAttribute('aria-orientation'),'vertical');
   const aToB = ctl('slider','A TO B'); await drag(aToB,(await aToB.locator('.hw-sl-rail').boundingBox()).width*.3,0,'.hw-sl-cap');
   assert((await now(aToB))>5,'an across slider goes across');
-  await p.close();
+  await p.page.close();
 
   // ---- a finger turns a knob and the page stays
-  const c = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), t = await c.newPage();
-  t.on('pageerror',e=>errors.push(e.message));
-  await t.goto(studio('components.html?c=knob')); await t.waitForSelector('.cl-hw-family .hw-knob');
-  const k = t.locator('.cl-hw-family .hw-knob[aria-label="DRIVE"]').first();
+  const c = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), t = await room(c,'lab:racks',{errors}); await sheet(t);
+  const k = t.locator('#sheet .hw-knob[aria-label="DRIVE"]').first();
   await k.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); await t.waitForTimeout(200);
-  const b = await k.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2, cdp = await c.newCDPSession(t);
+  const b = await k.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2, cdp = await c.newCDPSession(t.page);
   const touch = (type,...pts) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y])=>({x,y}))});
   await touch('touchStart',[x,y]); for (let i=1;i<=6;++i) await touch('touchMove',[x,y-i*6]); await touch('touchEnd');
   await t.waitForTimeout(100);
@@ -102,22 +102,6 @@ try {
   assert(turned>80,'a finger turned it to '+turned);
   assert(Math.abs((await k.boundingBox()).y-b.y)<1,'the page did not scroll');
   await c.close();
-
-  // ---- in the song: the filter's knobs, one undo step a drag
-  const s = await browser.newPage({viewport:{width:1440,height:900}});
-  s.on('pageerror',e=>errors.push(e.message));
-  await s.goto(studio()); await s.waitForSelector('.row-track'); await s.waitForFunction(()=>window.S88?.song && window.S88Doc);
-  const row = s.locator('.row-track').nth(1);
-  await row.locator('button[title*="SND+MIX"], button[title*="Sound"]').first().click();
-  const f = row.locator('.raw-flt-bay .hw-knob').first(); await f.waitFor(); await f.scrollIntoViewIfNeeded(); await s.waitForTimeout(500);
-  const cutoff = () => s.evaluate(()=>S88.song.tracks[1].patch.cut), steps = () => s.evaluate(()=>S88Doc.history.length);
-  const was = await cutoff(), before = await steps(), q = await f.locator('.hw-knob-cap').boundingBox();
-  await s.mouse.move(q.x+q.width/2,q.y+q.height/2); await s.mouse.down(); await s.mouse.move(q.x+q.width/2,q.y+50,{steps:10}); await s.mouse.up(); await s.waitForTimeout(200);
-  const after = await cutoff();
-  assert(after<was,was+' came down to '+after); assert.equal(await steps(),before+1,'one drag is one undo step');
-  assert.equal(+(await f.getAttribute('aria-valuenow')),after);
-  await s.evaluate(()=>{S88Doc.undo();}); assert.equal(await cutoff(),was);
-  await s.waitForFunction(v=>+document.querySelectorAll('.row-track')[1].querySelector('.raw-flt-bay .hw-knob').getAttribute('aria-valuenow')===v,was);
 
   assert.deepEqual(errors,[]);
   console.log('ok: the knob, the slider and their hands');

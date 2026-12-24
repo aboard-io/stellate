@@ -1,12 +1,12 @@
-// A rack's AUX OUTs in the Studio (docs/RACKS.md, Other outputs): BUTTONS APART has one place to choose for each output
+// A rack's AUX OUTs in its room (docs/RACKS.md, Other outputs): BUTTONS APART has one place to choose for each output
 // in use; each sent to a new group, which is on the mixer; one undo step each; heard there and not without it.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium} from './site.mjs';
+import {room} from './room.mjs';
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
-  const p=await browser.newPage({viewport:{width:1440,height:1000}}), errors=[];
-  p.on('pageerror',e=>errors.push(e.message)); p.setDefaultTimeout(20000);
-  const open=async id=>{ await p.goto('about:blank'); await p.goto(studio('index.html')+'#/open/room/'+id); await p.waitForFunction(()=>document.querySelector('[data-rk-module]')&&!S88RackStudio.state.busy); };
+  const errors=[], p=await room(browser,'rack:eurorack-drums',{errors,viewport:{width:1440,height:1000}}); p.setDefaultTimeout(20000);
+  const open=async id=>{ await p.enter('rack:'+id); await p.waitForFunction(()=>document.querySelector('[data-rk-module]')&&!S88RackStudio.state.busy); };
   const outs=()=>p.evaluate(()=>(S88.song.tracks[S88RackStudio.state.track].auxOut||[0,0,0,0]).join()), groups=()=>p.evaluate(()=>(S88.song.groups||[]).length);
   await open('eurorack-drums'); assert.equal(await p.locator('.rkb-outs').count(),0,'a rack with none has nothing to choose');
   await open('eurorack-drums-apart');

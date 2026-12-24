@@ -28,8 +28,8 @@ if (D) {
 // ---- STELLATE 85: one of its three tracks under the keys, all three, or the piece written in it, a pattern to a pattern
 const Q = root.S88S85;
 if (Q) {
-  const digits = (/** @type {any} */ s) => Q.TRACKS.flatMap((/** @type {any} */ T, /** @type {number} */ t) => T.controls.map(([name]) => name).map((/** @type {string} */ name, /** @type {number} */ i) => ({ key: t + '.' + i, name: T.name + ' ' + name, min: 0, max: 15, def: 0, value: Q.digits(s.piece.tracks[t].code)[i] }))
-    .concat([{ key: t + '.level', name: T.name + ' LEVEL', min: 0, max: 15, def: 12, value: s.piece.tracks[t].level }]));
+  const digits = (/** @type {any} */ s) => Q.TRACKS.flatMap((/** @type {any} */ T, /** @type {number} */ t) => T.controls.map(([name]) => name).map((/** @type {string} */ name, /** @type {number} */ i) => ({ key: t + '.' + i, name: T.name + ' ' + name, min: 0, max: 15, step: 1, def: 0, value: Q.digits(s.piece.tracks[t].code)[i] }))
+    .concat([{ key: t + '.level', name: T.name + ' LEVEL', min: 0, max: 15, step: 1, def: 12, value: s.piece.tracks[t].level }]));
   H.define({ id: 's85', title: 'STELLATE 85', about: 'The 8-bit studio: a chip, FM and a voice that says what you type. Play one of them, or the piece you write in it.', face: 's85', parts: 3,
     fresh: () => ({ part: 'CHIP', piece: Q.blank() }), choices: [['part', 'KEYS PLAY', ['CHIP', 'FM', 'SPEECH', 'ALL']]],
     presets: () => Q.SOUNDS.flatMap((/** @type {any[]} */ l, /** @type {number} */ t) => l.map(x => { const piece = Q.blank(); piece.tracks[t].code = x.code; return { name: Q.TRACKS[t].name + ' ' + x.name, state: { part: Q.TRACKS[t].name, piece } }; })),

@@ -8,7 +8,8 @@ import {fileURLToPath} from 'node:url';
 const here = fileURLToPath(new URL('.',import.meta.url)), root = join(here,'../..'), only = process.argv[2]||'';
 const NEEDS = {'movie-export.mjs':['ffmpeg','ffprobe']}; // (left out, and said so, where a tool is missing)
 const has = tool => !spawnSync(tool,['-version']).error;
-const todo = readdirSync(here).filter(f=>f.endsWith('.mjs') && !['run.mjs','site.mjs'].includes(f) && f.includes(only)).sort();
+const SHARED = ['run.mjs','site.mjs','room.mjs','loop-page.mjs']; // (what the scripts share, not scripts)
+const todo = readdirSync(here).filter(f=>f.endsWith('.mjs') && !SHARED.includes(f) && f.includes(only)).sort();
 if (!todo.length) { console.error('no browser script matches '+only); process.exit(2); }
 if (todo.some(f=>f.startsWith('pwa-'))) execFileSync('node',['tools/build.mjs','web'],{cwd:root,stdio:'inherit'});
 

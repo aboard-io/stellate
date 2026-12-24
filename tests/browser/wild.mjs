@@ -1,11 +1,12 @@
 // WILD's sounds, operators and songs, played in Chromium by the browser engine as built (docs/WILD.md): each is finite, heard,
 // and lets go. An engine built before WILD fails here: sh wasm/build.sh.
 import assert from 'node:assert/strict';
-import {chromium, studio} from './site.mjs';
+import {chromium, home} from './site.mjs';
+import {whole} from './room.mjs';
 const b=await chromium.launch();
 try {
   const p=await b.newPage(), errors=[]; p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(studio('index.html')+'#/'); await p.waitForFunction(()=>window.S88SplHome&&S88SplHome.ui.ready,null,{timeout:60000});
+  await p.goto(home()); await whole(p);
   const out=await p.evaluate(async()=>{
     if (!window.S88Engine) await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='s88engine.js'; s.onload=ok; s.onerror=no; document.head.append(s); });
     const SR=48000, N=512, m=await window.S88Engine(), J=async f=>(await fetch(f)).json(), bytes=async f=>new Uint8Array(await (await fetch(f)).arrayBuffer()), text=async f=>(await fetch(f)).text();

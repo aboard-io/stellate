@@ -14,8 +14,10 @@ const kit = () => root.S88LabKit;
 /** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void }>} */ const views = {};
 /** @type {any} */ let now = null;
 let wanted = '';
+/** the genre a room before this one asked for, taken once: in a room of its own this file is loaded again */
+const left = () => { try { const x = root.sessionStorage.getItem('stellate.genres.at') || ''; root.sessionStorage.removeItem('stellate.genres.at'); return x; } catch (e) { return ''; } };
 /** the band lesson for a genre, on its own page */
-const learn = (/** @type {string} */ genre) => { wanted = genre; root.location.hash = '#/open/room/genres'; };
+const learn = (/** @type {string} */ genre) => { wanted = genre; try { root.sessionStorage.setItem('stellate.genres.at', genre); } catch (e) { /* (its first) */ } root.location.hash = '#/open/room/genres'; };
 const sentence = (/** @type {any} */ s) => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase().replace(/\b[a-g](?:#|b)?(?=\d|\s(?:major|minor)\b)/g, x => x[0].toUpperCase() + x.slice(1)) : t; }; // (a note keeps its capital)
 
 /** draw again only when the key changes @param {any} el @param {string} key @param {() => void} draw */
@@ -40,7 +42,7 @@ function mount(stage, what, host = {}) {
     if (now !== n) return;
     n.w = w;
     w.S88Host.use({ say: (/** @type {string} */ s) => { say.textContent = sentence(s); } });
-    await w.S88C.exec('room.open', { name: what.id, genre: what.genre || wanted }); wanted = '';
+    await w.S88C.exec('room.open', { name: what.id, genre: what.genre || wanted || left() }); wanted = '';
     if (now !== n) return;
     if (w.S88State.U.room.id !== what.id) throw new Error('The lesson did not open');
     build(n, what, host, say);

@@ -8,7 +8,8 @@ async function open(id, el, up) {
   const M = up.S88, O = up.S88Ops, page = up.S88Surface.page, g = page.g, song = () => M.song, now = () => clamp(g.U.t || 0, 0, song().tracks.length - 1);
   /** a change to the song, through its commands */
   const write = (ops, { label, merge } = {}) => up.S88C.exec('song.edit', up.structuredClone({ ops, label }), merge ? { merge } : {});
-  const melodic = (n = 0) => { const l = song().tracks.map((t, i) => (t.mode !== 3 ? i : -1)).filter(i => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(now())) + n) % l.length] : now(); }, drums = () => Math.max(0, song().tracks.findIndex(t => t.mode === 3));
+  /** the track open, or the first after it, that plays notes (3 is drums, 4 a recording) */
+  const melodic = (n = 0) => { const l = song().tracks.map((t, i) => (t.mode !== 3 && t.mode !== 4 ? i : -1)).filter(i => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(now())) + n) % l.length] : now(); }, drums = () => Math.max(0, song().tracks.findIndex(t => t.mode === 3));
   const note = (t, n, ms = 360, v = 100) => { M.start(); M.noteOn(t, n, clamp(Math.round(v), 16, 127)); setTimeout(() => M.noteOff(t, n), ms); };
   const patch = (t, k, v, label) => write([O.set(['tracks', t, 'patch', k], v)], { label, merge: label + t });
   /** written notes, each list a new pattern of its track, played by the part that is open */
@@ -19,14 +20,37 @@ async function open(id, el, up) {
     setTrackFilter: (cut, res, rev, label) => { const t = now(); write([O.set(['tracks', t, 'patch', 'cut'], cut), O.set(['tracks', t, 'patch', 'res'], res)], { label: 'RACK ' + label }); }, setTrackParam: (t, k, v) => { t = clamp(+t || 0, 0, song().tracks.length - 1); v = clamp(+v || 0, 0, 1); const to = { cutoff: ['cut', 127], res: ['res', 127], drive: ['drive', 100] }[k]; if (to) patch(t, to[0], Math.round(v * to[1]), 'STUDIO ' + k.toUpperCase()); else if (k === 'level') write([O.set(['tracks', t, 'level'], Math.round(v * 100))], { label: 'STUDIO LEVEL', merge: 'lv' + t }); else if (k === 'pan') write([O.set(['tracks', t, 'pan'], Math.round(v * 200 - 100))], { label: 'STUDIO PAN', merge: 'pn' + t }); else if (k === 'send') write([O.set(['tracks', t, 'sends', 2], Math.round(v * 100))], { label: 'STUDIO SPACE', merge: 'sd' + t }); },
     stopPlayback: () => { if (g.playing()) g.play(); }, keepSong: (s, n) => { g.openSong(clone(s), n); g.say(n + ' is your song now. Undo brings the last one back'); page.leave(); }, composeGenre: (n, seed) => up.S88App.bandMake(typeof n === 'string' ? n : n.name, seed || 1), openComposed: (s, n, hear) => { g.openSong(clone(s), n); if (hear) g.play(); else page.leave(); },
     getStudios: () => B.shelves.find(s => s.id === 'studios').families.flatMap(f => f.items).filter(x => x.src.kind === 'studio').map(x => x.src), getPictures: () => B.shelves.find(s => s.id === 'pictures').families.flatMap(f => f.items).map(x => x.src), getActiveRoom: () => ({ id: name, path: (e && e.src.path) || '', title: e ? e.name : name }), openInIde: path => { const x = B.shelves.flatMap(s => s.families).flatMap(f => f.items).find(x => x.id.startsWith('spl:') && x.src && x.src.path === path); if (x) page.enter(x.id); else g.say('Its script is ui/' + path); },
-    applyLossPreset: w => B.use(B.get('wear:' + w), now()), addPictureScene: w => page.enter('picture:' + w),
+    applyLossPreset: w => B.use(B.get('wear:' + w), now()), addPictureScene: w => { const x = B.get('pic:' + w); if (x && up.S88DawVideo) up.S88DawVideo.loop(g, x); else g.say('The video did not load'); },
     sendImageToVideo: (url, n, dve) => (up.S88DawVideo && up.S88DawVideo.photo ? up.S88DawVideo.photo(g, url, n, (dve && dve.rz) || 0) : g.say('The video has no place for a picture yet')),
     /** an effect's script, built and put on the chosen sound */
     installScript: async (src, n, play, settings) => { const r = await root.S88Songs.run(src), m = r.ok && (r.song.micro || []).filter(Boolean).pop(); if (!m) return { ok: false, error: r.ok ? 'This script makes no effect' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error }; try { write(B.circuitOps(m, now(), settings)(song()), { label: 'INSERT ' + m.name }); } catch (e) { return { ok: false, error: e.message }; } g.say(m.name + ' is on ' + g.nice(song().tracks[now()].name)); if (play && !g.playing()) g.play(); g.paint(); return { ok: true }; } };
+  // (the page's own files watch for a press that is held, so that all it changes is one step of undo: ui/os/core/lab-store.js)
+  for (const n of ['pointerdown', 'pointerup', 'pointercancel']) root.addEventListener(n, () => up.dispatchEvent(new up.Event(n)), true);
+  // (a studio sends you to another place by the old page's address, #/open/lab/film: it is the page that goes there)
+  root.addEventListener('hashchange', () => {
+    const [, a, b = '', c = ''] = decodeURIComponent(root.location.hash).split('/'); if (!root.location.hash.startsWith('#/')) return;
+    const to = a === 'open' && ({ lab: 'lab:' + c, genre: 'room:compose?genre=' + c, course: 'course:' + c, tutorial: 'tutorial:' + c }[b] || ['studio:', 'rack:', 'sys:', 'lab:'].map(k => k + c).find(k => B.get(k)));
+    if (to) return page.enter(to); if (a === 'open') return g.say('There is no ' + c + ' here');
+    if (a === 'video') { if (b) up.S88Video.act({ do: 'video_pick', scene: Math.max(0, b - 1) }); g.U.tab = 'video'; g.U.shut = false; }
+    page.leave(); g.paint();
+  });
   if (root.S88Icons.ready) await root.S88Icons.ready();
   if (root.S88RackStudio && root.S88RackStudio.ready) await root.S88RackStudio.ready();
   el.replaceChildren();
-  if (kind === 'lab') root.S88StudioLabs.mountStudioStage(el, name, host); else await root.S88StudioRunner.mountRoom(el, host.getActiveRoom(), host);
+  // (sys:eurorack is the rack page itself: every cabinet, and a case to fill)
+  if (kind === 'lab') root.S88StudioLabs.mountStudioStage(el, name, host); else if (kind === 'sys') root.S88RackStudio.mount(el, host); else await root.S88StudioRunner.mountRoom(el, host.getActiveRoom(), host);
+  // (the keys are the room's from the start, not after the first click in it, unless something is being typed on the page)
+  if (!document.hasFocus() && !up.document.activeElement?.matches('input, textarea, select, [contenteditable]')) root.focus();
+  // (closed, it is told so while it can still act: what it plays stops, and a tape left in the song no longer turns by itself. First, before ui/room.html takes away what it had)
+  root.addEventListener('pagehide', () => { for (const q of [root.S88StudioLabs, root.S88StudioRunner, root.S88RackStudio]) try { if (q && q.stopAll) q.stopAll(); } catch (e) { console.error(e); } try { if (root.S88Synthbook) root.S88Synthbook.stop(); } catch (e) { console.error(e); } }, true);
+  // (a key pressed in here is not heard by the page: undo, Space and Escape are handed on when nothing in the room has used them)
+  let over = false; root.addEventListener('keydown', () => { over = !!document.querySelector('dialog[open], .pl-pop, .raw-modal, .raw-deep-menu, .popover-backdrop'); }, true);
+  root.addEventListener('keydown', e => {
+    const on = e.target.closest ? e.target : document.body; if (e.defaultPrevented || on.closest('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio])')) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); up.S88C.exec(e.shiftKey ? 'edit.redo' : 'edit.undo'); g.paint(); }
+    else if (e.key === 'Escape' && !over) { e.preventDefault(); page.leave(); }
+    else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) { e.preventDefault(); g.play(); }
+  });
 }
 root.S88RoomHost = { open };
 })(window);
