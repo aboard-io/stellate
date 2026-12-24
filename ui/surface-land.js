@@ -39,11 +39,11 @@ return function land(w) {
   for (const [key, name, words, ic] of TOOLS) { add({ id: 'room:' + key, name, words, icon: ic, of: 'Song', kind: 'place', room: 'room:' + key, c: INK, x: tx, y: ty, w: tw, h: th, sig: none }); tx += tw + 40; }
   card('perform', 'Perform', 'Moves to hold while it plays, and the keys', 'hand', 1500, b => tab(b, 'moves'));
   add({ id: 'mixing', name: 'Mixing', words: 'The console, groups, and what listens to what', symbol: 'pMix', of: 'Mix', kind: 'drawer', c: INK, x: busX, y: -600, w: 2600, h: 440, sig: () => g.tick, fill: b => tab(b, 'mix') });
-  dist.length = 0; const right = busX - 200, bottom = Math.max(...items.filter(i => i.x >= busX).map(i => i.y + i.h));
-  dist.push({ id: 'song', name: 'Song', icon: 'pSong', x: -600, y: ty - 40, w: right + 600, h: H - ty + 20 }, { id: 'mix', name: 'Mix', icon: 'pMix', x: busX - 40, y: -640, w: Math.max(w.W, busX + 2600) - busX + 80, h: bottom + 680 },
+  dist.length = 0; const right = busX - 200, bottom = Math.max(...items.filter(i => i.x >= busX).map(i => i.y + i.h)), songBottom = Math.max(H, ...items.filter(i => i.x < right && i.y >= ty).map(i => i.y + i.h));
+  dist.push({ id: 'song', name: 'Song', icon: 'pSong', x: -600, y: ty - 40, w: right + 600, h: songBottom - ty + 40 }, { id: 'mix', name: 'Mix', icon: 'pMix', x: busX - 40, y: -640, w: Math.max(w.W, busX + 2600) - busX + 80, h: bottom + 680 },
     { spot: 1, id: 'sound', x: 0, y: low, w: X.colour.x + X.colour.w, h: CH }, { spot: 1, id: 'inserts', x: X.fx.x, y: low, w: end - X.fx.x, h: CH }, { spot: 1, id: 'shared', x: busX, y: 0, w: w.bw, h: bottom }, { spot: 1, id: 'master', x: w.masX, y: w.my, w: w.W - w.masX, h: w.mh });
   // (on a phone the library is under the song, not beside it, and goes down 2000 at a time, so that a new sound seldom moves it)
-  const LY = tall ? Math.ceil((Math.max(H, bottom) + 400) / 2000) * 2000 : LY0;
+  const LY = tall ? Math.ceil((Math.max(songBottom, bottom) + 400) / 2000) * 2000 : LY0;
   for (const i of items) i.area = i.x >= busX - 40 ? 'mix' : 'song';
   // ---- the library: every shelf a land, at the left, where the song never reaches
   const roots = []; const folder = (n, up, r) => { const it = add({ id: n.id, name: n.name, icon: n.icon, kind: 'folder', shelf: n.shelf, n: n.n, c: n.c || GREY, up, deep: up ? up.deep + 1 : 0, x: r.x, y: r.y, w: r.w, h: r.h, head: r.head, kids: [], leaf: !n.kids, sig: none }); (up ? up.kids : roots).push(it); return it; };

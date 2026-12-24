@@ -12,8 +12,9 @@ const CAN = [['Bright', 'CUTOFF', 20], ['Pitch', 'PITCH', 0.3], ['Loudness', 'VO
 window.S88DawMoves = g => {
 const { nice, color, edit } = g, C = window.S88C, sayDst = d => (CAN.find(c => c[1] === d) || [])[0] || nice(String(d));
 /** a sound's lanes: {kind: 'line', l} or {kind: 'wave', i, on: what it moves}. A wave that moves nothing is not one */
-function lanes(t) { const p = S().tracks[t].patch || {}, out = g.X.own(t).map(l => ({ kind: 'line', l, name: g.X.sayWhat(l.target.param), off: l.on === 0 || l.on === false }));
-  if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); return out; }
+let laneCacheTick = -1; const laneCache = new Map();
+function lanes(t) { if (g.tick != null && laneCacheTick !== g.tick) { laneCacheTick = g.tick; laneCache.clear(); } if (laneCache.has(t)) return laneCache.get(t); const p = S().tracks[t].patch || {}, out = g.X.own(t).map(l => ({ kind: 'line', l, name: g.X.sayWhat(l.target.param), off: l.on === 0 || l.on === false }));
+  if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); laneCache.set(t, out); return out; }
 const noise = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }, STEP = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
 /** a wave at a place in its cycles, -1 to 1: the engine's shapes (Synth.cpp, lfoValue). What is random there is random here too, not the same */
 function shape(l, c) { const n = Math.floor(c), p = c - n, st = l.steps || []; let y;
@@ -33,9 +34,13 @@ function trace(c, t, lane, col, x0, U, w, y, ht, bars, thick) {
     if (px < 3) { c.globalAlpha = al * 0.4; c.fillRect(a, l.uni ? mid - amp : mid - amp, b - a, l.uni ? amp : amp * 2); } // (too quick to see from here: how far it goes)
     else { c.beginPath(); const s = Math.min(1.5, Math.max(0.5, px / 24)); for (let x = a; x <= b; x += s) { const v = mid - at((x - x0) / U) * amp; if (x === a) c.moveTo(x, v); else c.lineTo(x, v); } c.stroke(); } }
   c.restore(); }
-/** the strip, from far off */
-function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `color-mix(in srgb, ${it.c} ${l.length ? 13 : 5}%, ${l.length ? '#fff' : '#e6eaea'})`; c.beginPath(); c.roundRect(x, y, iw, ih, Math.min(ih / 2, 8)); c.fill(); if (ih < 5) return;
-  const each = ih / Math.max(1, l.length); l.forEach((q, i) => trace(c, it.t, q, it.c, x, U, w, y + i * each + 1, each - 2, g.bars(), Math.min(2, 0.8 + each / 40)));
+/** the strip, from far off (cached on an offscreen canvas per track/tick/size bucket for fast panning and zooming) */
+let farCacheTick = -1; const farCache = new Map();
+function far(c, it, x, y, iw, ih, w, U, quiet = true) { const l = lanes(it.t); c.fillStyle = `color-mix(in srgb, ${it.c} ${l.length ? 13 : 5}%, ${l.length ? '#fff' : '#e6eaea'})`; c.beginPath(); c.roundRect(x, y, iw, ih, Math.min(ih / 2, 8)); c.fill(); if (ih < 5) return;
+  if (l.length) { if (g.tick != null && farCacheTick !== g.tick) { farCacheTick = g.tick; farCache.clear(); } const q = Math.ceil(Math.log2(clamp(iw, 64, 1400))), key = it.t + '|' + q; let pic = farCache.get(key);
+    if (!pic && !quiet) for (const [k, v] of farCache) if (k.startsWith(it.t + '|')) { pic = v; break; }
+    if (!pic) { const W0 = clamp(2 ** q, 128, 1400), H0 = 76, off = document.createElement('canvas'); off.width = W0; off.height = H0; const ox = off.getContext('2d'), each = H0 / l.length; l.forEach((ln, i) => trace(ox, it.t, ln, it.c, 0, W0 / g.bars(), W0, i * each + 1, each - 2, g.bars(), Math.min(2, 0.8 + each / 40))); if (farCache.size > 64) farCache.clear(); farCache.set(key, pic = off); }
+    c.drawImage(pic, x, y, iw, ih); }
   if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : 'Nothing moves yet', tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
 
 // ======================================================================= adding and taking away
@@ -55,10 +60,10 @@ const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().trac
 // ======================================================================= the lanes, grown
 /** el: the whole of it; show(p, r): p how far it has grown; r where the notes and the strip lie now; tidy(): drawn afresh */
 function grown(root) {
-  const HEAD = innerWidth < 700 ? 118 : 236, STRIP = 74, el = h('div', { class: 'mv', role: 'group', hidden: true }), back = h('div', { class: 'mvback' }), cv = h('canvas', { 'aria-hidden': 'true' }), top = h('div', { class: 'mvtop', style: { width: HEAD + 'px' } }), body = h('div', { class: 'mvbody' }); el.append(back, cv, top, body); root.append(el);
+  const headW = () => innerWidth < 700 ? 118 : 236, STRIP = 74, el = h('div', { class: 'mv', role: 'group', hidden: true }), back = h('div', { class: 'mvback' }), cv = h('canvas', { 'aria-hidden': 'true' }), top = h('div', { class: 'mvtop', style: { width: headW() + 'px' } }), body = h('div', { class: 'mvbody' }); el.append(back, cv, top, body); root.append(el);
   let made = '', made0 = null, waves = [], lines = [], it = null, H = 100;
   const sized = (c, w, ht) => { const d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
-  function build(U, full) { const t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', it.of + ', Movement'); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD + 'px');
+  function build(U, full) { const HEAD = headW(), t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', it.of + ', Movement'); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD + 'px'); top.style.width = HEAD + 'px';
     top.replaceChildren(h('b', null, it.of), h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), 'Line'), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), 'Wave')));
     H = clamp(Math.floor((full - 74) / Math.max(1, list.length)) - 8, 118, 230);
     body.replaceChildren(...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
@@ -72,7 +77,7 @@ function grown(root) {
     for (const s of lines) s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`;
     for (const [c, q] of waves) trace(sized(c, w, H), it.t, q, it.c, r.x, r.U, w, 8, H - 16, g.bars(), 2.2);
     const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > 0 && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
-  return { el, HEAD, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
+  return { el, get HEAD() { return headW(); }, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
 }
 return { lanes, far, grown, row, addWave };
 };

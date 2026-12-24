@@ -152,7 +152,7 @@ body.pl { background: var(--pl-ground) }
   .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .browse { grid-template-columns: 124px 1fr } .hide-s { display: none !important }
 }
 /* a wave's shape and time (ui/daw-moves.js) */
-.mvpick { display: flex; gap: 6px; padding: 4px } .mvpick .pl-pick { flex: 1; min-width: 0; min-height: 30px; font-size: 13px } .mvpop { width: 250px; padding: 0 6px 6px } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
+.mvpick { display: flex; gap: 6px; padding: 4px } .mvpick .pl-pick { flex: 1; min-width: 0; min-height: 30px; font-size: 13px; padding: 0 22px 0 8px; background-position: right 6px center } .mvpop { width: 250px; padding: 0 6px 6px } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
 
 /* the note editor (ui/daw-notes.js): a toolbar, the names, the grid, and how loud under it; the names, the bars and the loudness stay as it scrolls */
 .body.stack { flex-direction: column; gap: 9px; overflow: hidden; padding-bottom: 14px }
@@ -171,6 +171,24 @@ body.pl { background: var(--pl-ground) }
 /* the editor's grid (ui/daw-grid.js): modules on equal columns, controls in equal cells. What is in a cell never sets its size */
 .grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 10px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }
+.grid-lay.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px) }
+.grid-lay.beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent) }
+.draw.compact .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
+.draw.compact .g-sec > header { margin-bottom: 4px; height: 22px }
+.pl .draw.compact .g-cells .pl-knob svg { width: 50px; height: 50px }
+.pl .draw.compact .g-cells .pl-knob.sL svg { width: 58px; height: 58px }
+.pl .draw.compact .g-cells .pl-knob.sS svg { width: 44px; height: 44px }
+.draw.compact .pc-fd { min-height: 112px }
+.draw.compact .pc-fd .way { min-height: 68px }
+@media (max-height: 760px) and (min-width: 821px) {
+  .draw .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
+  .draw .g-sec > header { margin-bottom: 4px; height: 22px }
+  .pl .draw .g-cells .pl-knob svg { width: 50px; height: 50px }
+  .pl .draw .g-cells .pl-knob.sL svg { width: 58px; height: 58px }
+  .pl .draw .g-cells .pl-knob.sS svg { width: 44px; height: 44px }
+  .draw .pc-fd { min-height: 112px }
+  .draw .pc-fd .way { min-height: 68px }
+}
 .grid-lay > * { min-width: 0; scroll-snap-align: start; box-sizing: border-box } .pl .grid-lay > .g-el { width: 100%; height: 100% } .phone > .g-el { height: 190px !important } .phone > .g-el.g-tall { height: 380px !important }
 .card.g-mod { flex-direction: row; padding: 11px 0; overflow: hidden } .phone > .g-mod { overflow: visible; flex-wrap: wrap; row-gap: 14px } .phone > .g-mod > .g-sec { flex: 1 0 100% !important }
 .g-sec { display: flex; flex-direction: column; padding: 0 12px } .g-sec + .g-sec { padding-left: 11px; border-left: 1px solid var(--pl-line) } .phone .g-sec + .g-sec { border-left: 0; padding-left: 12px }
