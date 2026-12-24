@@ -1,0 +1,844 @@
+# Lab commands
+
+<!-- reference -->
+
+These commands work the labs: instruments of the Studio that have an engine or a picture of their own.
+
+Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.
+
+Every lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.
+
+- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
+
+The undo of the song takes back each command.
+
+Table: Commands on this page
+
+| Command | What it does |
+| --- | --- |
+| [`drone.back`](#drone-back) | Goes back to where the move began. |
+| [`drone.carry`](#drone-carry) | Moves an effect to another voice, or to those for all. |
+| [`drone.choose`](#drone-choose) | Gives one control of the drone one of its kinds. |
+| [`drone.clear`](#drone-clear) | Takes the drone out of the song. |
+| [`drone.connect`](#drone-connect) | Puts an LFO on a control. |
+| [`drone.disconnect`](#drone-disconnect) | Takes an LFO off a control. |
+| [`drone.example`](#drone-example) | Puts the four voices on one of the examples of the tuning. |
+| [`drone.forget`](#drone-forget) | Deletes a sound that you saved by name. |
+| [`drone.go`](#drone-go) | Starts a slow move to a stored sound. |
+| [`drone.hold`](#drone-hold) | Holds the move where it is, or lets it go on. |
+| [`drone.insert`](#drone-insert) | Adds an effect to one voice, or to all of them. |
+| [`drone.keep`](#drone-keep) | Adds the drone to the song as a track, with the lab as its instrument. |
+| [`drone.load`](#drone-load) | Opens a sound that you saved by name. |
+| [`drone.out`](#drone-out) | Sets how much of a thing goes straight out. |
+| [`drone.peg`](#drone-peg) | Puts a peg in a hole of the wheel of a voice, or takes it out. |
+| [`drone.play`](#drone-play) | Plays the drone on an engine of its own. |
+| [`drone.put`](#drone-put) | Sets everything about the drone at once. |
+| [`drone.remove`](#drone-remove) | Takes an effect out. |
+| [`drone.save`](#drone-save) | Saves the sound of the drone by name in this browser. |
+| [`drone.set`](#drone-set) | Puts one control of the drone at a value. |
+| [`drone.song`](#drone-song) | Opens a new song that has only the drone. |
+| [`drone.stay`](#drone-stay) | Ends the move and keeps the sound as it is now. |
+| [`drone.stop`](#drone-stop) | Lets the drone go silent. |
+| [`drone.store`](#drone-store) | Stores the sound as it is now in one of four places. |
+| [`drone.tie`](#drone-tie) | Draws a line in the feedback circle, from one voice or module to another. |
+| [`drone.tuning`](#drone-tuning) | Chooses the pitches that the voices can stand on. |
+| [`drone.untie`](#drone-untie) | Takes a feedback line away, and the LFOs that moved it. |
+| [`drone.unwire`](#drone-unwire) | Takes a cord away. |
+| [`drone.use`](#drone-use) | Starts from one of the drones in the list. |
+| [`drone.wire`](#drone-wire) | Draws a cord from a voice, an effect or the filter bank to another place. |
+
+## drone.back
+
+```text
+drone.back [t=WHOLE]
+```
+
+Goes back to where the move began.
+
+Table: Arguments of drone.back
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
+
+This command has no example here. The move has to be on its way first, and the machine that makes this page does not play it.
+
+See also: [`drone.go`](cmd-labs.md#drone-go), [`drone.stay`](cmd-labs.md#drone-stay).
+
+## drone.carry
+
+```text
+drone.carry k=WHOLE [v=WHOLE] [t=WHOLE]
+```
+
+Moves an effect to another voice, or to those for all.
+
+Table: Arguments of drone.carry
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The effect, 1 to 16. |
+| `v` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.insert type="PHASER" v=1
+drone.carry k=1 v=3
+```
+
+```result
+song.labs.drone.inserts[0].gear: was 1, now 3
+song.labs.drone.wires length: was 2, now 3
+```
+
+See also: [`drone.insert`](cmd-labs.md#drone-insert), [`drone.remove`](cmd-labs.md#drone-remove).
+
+## drone.choose
+
+```text
+drone.choose control=TEXT [value=TEXT] [t=WHOLE]
+```
+
+Gives one control of the drone one of its kinds.
+
+Table: Arguments of drone.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control by name, such as `"v1.cube"`, `"f3.kind"`, `"lfo2.shape"` or `"delay.div"`. |
+| `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.choose control="f3.kind" value="STRING"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.set`](cmd-labs.md#drone-set), [`drone.use`](cmd-labs.md#drone-use).
+
+## drone.clear
+
+```text
+drone.clear
+```
+
+Takes the drone out of the song. It starts new next time.
+
+Needs: a drone in the song. Changes: the song's drone.
+
+```spl alone
+drone.use value="glass"
+drone.clear
+```
+
+```result
+song.labs.drone: removed
+```
+
+See also: [`drone.use`](cmd-labs.md#drone-use).
+
+## drone.connect
+
+```text
+drone.connect lfo=WHOLE to=TEXT [amt=NUMBER] [t=WHOLE]
+```
+
+Puts an LFO on a control.
+
+Table: Arguments of drone.connect
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `lfo` | whole number | Yes |  |  | The LFO, 1 to 12. |
+| `to` | string | Yes |  |  | The control, by the name that `drone.set` uses. |
+| `amt` | number | No |  |  | How much, -100 to 100, as a share of the range of the control. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.connect lfo=6 to="v2.ratio" amt=20
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.disconnect`](cmd-labs.md#drone-disconnect), [`drone.set`](cmd-labs.md#drone-set).
+
+## drone.disconnect
+
+```text
+drone.disconnect lfo=WHOLE to=TEXT [t=WHOLE]
+```
+
+Takes an LFO off a control.
+
+Table: Arguments of drone.disconnect
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `lfo` | whole number | Yes |  |  | The LFO, 1 to 12. |
+| `to` | string | Yes |  |  | The control that it moves. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: an LFO on that control. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.connect lfo=6 to="space"
+drone.disconnect lfo=6 to="space"
+```
+
+```result
+song.labs.drone.routes length: was 9, now 8
+```
+
+See also: [`drone.connect`](cmd-labs.md#drone-connect).
+
+## drone.example
+
+```text
+drone.example [value=TEXT|WHOLE] [t=WHOLE]
+```
+
+Puts the four voices on one of the examples of the tuning.
+
+Table: Arguments of drone.example
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string or whole number | No |  |  | The example, by its name or its number, counted from 1. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.tuning value="just"
+drone.example value=1
+```
+
+```result
+song.labs.drone.voices[0].fine: was -2, now 0
+song.labs.drone.voices[1].fine: was 5, now 0
+song.labs.drone.voices[2].fine: was 3, now 0
+song.labs.drone.voices[3].ratio: was 19, now 16
+and 1 more changes
+```
+
+See also: [`drone.tuning`](cmd-labs.md#drone-tuning).
+
+## drone.forget
+
+```text
+drone.forget value=TEXT
+```
+
+Deletes a sound that you saved by name.
+
+Table: Arguments of drone.forget
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The name of the sound. |
+
+Needs: a sound saved by that name.
+
+This command has no example here. It needs a sound that you saved in this browser, and the machine that makes this page has none.
+
+See also: [`drone.save`](cmd-labs.md#drone-save).
+
+## drone.go
+
+```text
+drone.go [value=TEXT] [t=WHOLE]
+```
+
+Starts a slow move to a stored sound.
+
+Table: Arguments of drone.go
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The place that has the sound: `"A"`, `"B"`, `"C"` or `"D"`. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: a sound stored there. Changes: the song's drone, or the one on track `t`.
+
+> **Note:** The control `travel.time` sets how long the move takes.
+
+```spl alone
+drone.store value="A"
+drone.use value="bronze"
+drone.set control="travel.time" value="20 s"
+drone.go value="A"
+```
+
+```result
+song.labs.drone.preset: was "bronze", now "cab55"
+song.labs.drone.root: was 1, now 2
+song.labs.drone.oct: was 3, now 2
+song.labs.drone.tuning: was "pelog", now "just"
+and 87 more changes
+```
+
+See also: [`drone.store`](cmd-labs.md#drone-store), [`drone.hold`](cmd-labs.md#drone-hold), [`drone.back`](cmd-labs.md#drone-back), [`drone.stay`](cmd-labs.md#drone-stay).
+
+## drone.hold
+
+```text
+drone.hold [t=WHOLE]
+```
+
+Holds the move where it is, or lets it go on.
+
+Table: Arguments of drone.hold
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.store value="A"
+drone.use value="bronze"
+drone.go value="A"
+drone.hold
+```
+
+```result
+song.labs.drone.travel.hold: was 0, now 1
+```
+
+See also: [`drone.go`](cmd-labs.md#drone-go).
+
+## drone.insert
+
+```text
+drone.insert type=TEXT [v=WHOLE] [t=WHOLE]
+```
+
+Adds an effect to one voice, or to all of them.
+
+Table: Arguments of drone.insert
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `type` | string | Yes |  |  | The effect, such as `"ENSEMBLE"` or `"PHASER"`. |
+| `v` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+> **Note:** There is room for eight effects of the voices, and for eight for all.
+
+```spl alone
+drone.insert type="ENSEMBLE" v=2
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.remove`](cmd-labs.md#drone-remove), [`drone.carry`](cmd-labs.md#drone-carry), [`drone.wire`](cmd-labs.md#drone-wire).
+
+## drone.keep
+
+```text
+drone.keep
+```
+
+Adds the drone to the song as a track, with the lab as its instrument.
+
+Needs: a free track. Changes: the tracks and scenes of the song.
+
+```spl alone
+song.init
+drone.use value="glass"
+drone.keep
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+```
+
+See also: [`drone.song`](cmd-labs.md#drone-song), [`drone.play`](cmd-labs.md#drone-play).
+
+## drone.load
+
+```text
+drone.load [value=TEXT]
+```
+
+Opens a sound that you saved by name.
+
+Table: Arguments of drone.load
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The name of the sound. |
+
+Needs: a sound saved by that name. Changes: the song's drone, or the one on track `t`.
+
+This command has no example here. It needs a sound that you saved in this browser, and the machine that makes this page has none.
+
+See also: [`drone.save`](cmd-labs.md#drone-save), [`drone.use`](cmd-labs.md#drone-use).
+
+## drone.out
+
+```text
+drone.out from=TEXT amt=NUMBER [t=WHOLE]
+```
+
+Sets how much of a thing goes straight out. The rest of its way stays.
+
+Table: Arguments of drone.out
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | A voice, the feedback, an effect, a place or the bank. |
+| `amt` | number | Yes |  |  | How much, 0 to 100. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.out from="fb" amt=30
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.wire`](cmd-labs.md#drone-wire).
+
+## drone.peg
+
+```text
+drone.peg v=WHOLE hole=WHOLE [high=NUMBER] [t=WHOLE]
+```
+
+Puts a peg in a hole of the wheel of a voice, or takes it out.
+
+Table: Arguments of drone.peg
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `v` | whole number | Yes |  |  | The voice, 1 to 4. |
+| `hole` | whole number | Yes |  |  | The hole, counted from 1. |
+| `high` | number | No |  |  | How far the peg opens the voice, 0 to 100. Without it, the peg goes in or comes out. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.peg v=1 hole=1
+drone.peg v=1 hole=3 high=60
+```
+
+```result
+song.labs.drone.voices[0].pegs[2]: was 0, now 60
+```
+
+See also: [`drone.set`](cmd-labs.md#drone-set).
+
+## drone.play
+
+```text
+drone.play
+```
+
+Plays the drone on an engine of its own. The song does not stop.
+
+Needs: a browser that can play sound.
+
+This command has no example here. It needs sound from a browser, and the machine that makes this page has none.
+
+See also: [`drone.stop`](cmd-labs.md#drone-stop), [`drone.keep`](cmd-labs.md#drone-keep).
+
+## drone.put
+
+```text
+drone.put value=MAP [t=WHOLE]
+```
+
+Sets everything about the drone at once.
+
+Table: Arguments of drone.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.put value={"root": 2, "space": 60}
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.use`](cmd-labs.md#drone-use), [`drone.clear`](cmd-labs.md#drone-clear).
+
+## drone.remove
+
+```text
+drone.remove k=WHOLE [t=WHOLE]
+```
+
+Takes an effect out. The sound that went to it goes to the next place.
+
+Table: Arguments of drone.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The effect: 1 to 8 belong to the voices, and 9 to 16 are for all. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.insert type="PHASER" v=1
+drone.remove k=1
+```
+
+```result
+song.labs.drone.inserts length: was 1, now 0
+song.labs.drone.wires length: was 2, now 1
+```
+
+See also: [`drone.insert`](cmd-labs.md#drone-insert).
+
+## drone.save
+
+```text
+drone.save value=TEXT
+```
+
+Saves the sound of the drone by name in this browser.
+
+Table: Arguments of drone.save
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The name, up to 24 letters. |
+
+Needs: a browser that keeps files. Changes: the song's drone, or the one on track `t`.
+
+This command has no example here. It writes to the storage of the browser, and the machine that makes this page has none.
+
+See also: [`drone.load`](cmd-labs.md#drone-load), [`drone.forget`](cmd-labs.md#drone-forget).
+
+## drone.set
+
+```text
+drone.set control=TEXT [t=WHOLE] value=NUMBER
+```
+
+Puts one control of the drone at a value.
+
+Table: Arguments of drone.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `control` | string | Yes |  |  | The control by name, such as `"v1.level"`, `"f3.tune"`, `"lfo2.rate"`, `"space"` or `"travel.time"`. A feedback line is `"v1>f3"`, and a cord is `"v1:i9"`. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.set control="v1.level" value=80
+drone.set control="delay.time" value="3 s"
+```
+
+```result
+song.labs.drone.delay.time: was 62, now 87.8476
+```
+
+See also: [`drone.choose`](cmd-labs.md#drone-choose), [`drone.put`](cmd-labs.md#drone-put), [`drone.use`](cmd-labs.md#drone-use).
+
+## drone.song
+
+```text
+drone.song
+```
+
+Opens a new song that has only the drone.
+
+Changes: the whole song. Undo brings the old one back.
+
+```spl alone
+drone.use value="glass"
+drone.song
+say len(song.tracks)
+```
+
+```result
+1
+```
+
+See also: [`drone.keep`](cmd-labs.md#drone-keep).
+
+## drone.stay
+
+```text
+drone.stay [t=WHOLE]
+```
+
+Ends the move and keeps the sound as it is now.
+
+Table: Arguments of drone.stay
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.store value="A"
+drone.use value="bronze"
+drone.go value="A"
+drone.stay
+```
+
+```result
+song.labs.drone.preset: was "cab55", now "bronze"
+song.labs.drone.root: was 2, now 1
+song.labs.drone.oct: was 2, now 3
+song.labs.drone.tuning: was "just", now "pelog"
+and 71 more changes
+```
+
+See also: [`drone.go`](cmd-labs.md#drone-go).
+
+## drone.stop
+
+```text
+drone.stop
+```
+
+Lets the drone go silent.
+
+Needs: the drone playing.
+
+This command has no example here. It needs a drone that plays, and the machine that makes this page has no sound.
+
+See also: [`drone.play`](cmd-labs.md#drone-play).
+
+## drone.store
+
+```text
+drone.store [value=TEXT] [t=WHOLE]
+```
+
+Stores the sound as it is now in one of four places.
+
+Table: Arguments of drone.store
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The place: `"A"`, `"B"`, `"C"` or `"D"`. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.store value="A"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.go`](cmd-labs.md#drone-go).
+
+## drone.tie
+
+```text
+drone.tie from=TEXT to=TEXT [amt=NUMBER] [t=WHOLE]
+```
+
+Draws a line in the feedback circle, from one voice or module to another.
+
+Table: Arguments of drone.tie
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | Where the sound comes from: `"v1"` to `"v4"` or `"f1"` to `"f8"`. |
+| `to` | string | Yes |  |  | Where the sound goes. It can be the same one. |
+| `amt` | number | No |  |  | How much, 0 to 100. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.tie from="v1" to="f3" amt=40
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.untie`](cmd-labs.md#drone-untie), [`drone.wire`](cmd-labs.md#drone-wire).
+
+## drone.tuning
+
+```text
+drone.tuning [value=TEXT] [t=WHOLE]
+```
+
+Chooses the pitches that the voices can stand on. Each voice goes to the nearest one.
+
+Table: Arguments of drone.tuning
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The tuning, such as `"just"`, `"et12"`, `"slendro"` or `"welltuned"`. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.tuning value="slendro"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.example`](cmd-labs.md#drone-example), [`drone.set`](cmd-labs.md#drone-set).
+
+## drone.untie
+
+```text
+drone.untie from=TEXT to=TEXT [t=WHOLE]
+```
+
+Takes a feedback line away, and the LFOs that moved it.
+
+Table: Arguments of drone.untie
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | Where the line starts. |
+| `to` | string | Yes |  |  | Where the line ends. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: a line between the two. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.tie from="v1" to="f3"
+drone.untie from="v1" to="f3"
+```
+
+```result
+song.labs.drone.ties length: was 7, now 6
+```
+
+See also: [`drone.tie`](cmd-labs.md#drone-tie).
+
+## drone.unwire
+
+```text
+drone.unwire from=TEXT to=TEXT [t=WHOLE]
+```
+
+Takes a cord away. A thing with no cord goes to its usual place.
+
+Table: Arguments of drone.unwire
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | Where the cord starts. |
+| `to` | string | Yes |  |  | Where the cord ends. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Needs: a cord between the two. Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.wire from="fb" to="bank"
+drone.unwire from="fb" to="bank"
+```
+
+```result
+song.labs.drone.wires length: was 1, now 0
+```
+
+See also: [`drone.wire`](cmd-labs.md#drone-wire).
+
+## drone.use
+
+```text
+drone.use [value=TEXT] [t=WHOLE]
+```
+
+Starts from one of the drones in the list. The sounds stored as A to D stay.
+
+Table: Arguments of drone.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The name of the drone, such as `"tanpura"`, `"glass"` or `"hurdy"`. Without it, the command shows the list. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.use value="tanpura"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.set`](cmd-labs.md#drone-set), [`drone.tuning`](cmd-labs.md#drone-tuning), [`drone.load`](cmd-labs.md#drone-load).
+
+## drone.wire
+
+```text
+drone.wire from=TEXT to=TEXT [amt=NUMBER] [t=WHOLE]
+```
+
+Draws a cord from a voice, an effect or the filter bank to another place.
+
+Table: Arguments of drone.wire
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | A voice (`"v1"`), the feedback (`"fb"`), an effect (`"i9"`), a voice in its place (`"p1"`) or `"bank"`. |
+| `to` | string | Yes |  |  | An effect, a place, `"bank"` or `"out"`. |
+| `amt` | number | No |  |  | How much, 0 to 100. |
+| `t` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+Changes: the song's drone, or the one on track `t`.
+
+```spl alone
+drone.wire from="fb" to="bank" amt=50
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`drone.unwire`](cmd-labs.md#drone-unwire), [`drone.out`](cmd-labs.md#drone-out), [`drone.insert`](cmd-labs.md#drone-insert).
+
+## Related topics
+
+- [Studios and rooms](../studios.md)
+- [Generative music](../generative.md)
+- [Playing live](../live.md)

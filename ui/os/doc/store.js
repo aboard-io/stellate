@@ -20,13 +20,6 @@ Doc.listeners = [];
 // given the song before (null: a song just loaded) and after, and says nothing, the ops that put it right, or {no: why not}
 Doc.rules = []; Doc.onRefused = null; // (who says why not)
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
-// A studio on the screen whose state is not in the song (the Drone Lab) has steps of its own, and undo takes them in turn with
-// the song's, the latest first, while it is there. {history, future: entries with `when`, step(back): takes one}
-Doc.beside = null;
-let ticks = 0;
-Doc.tick = () => ++ticks;
-/** @param {{when?: number}[]} a */
-const last = a => (a.length ? a[a.length - 1].when || 0 : 0);
 // A listener can associate transient screen state with a recorded operation.
 // The forward operations keep their identity through grouping, undo and redo.
 /** @param {string} why @param {Op[]} ops @param {Op[]} recorded */
@@ -70,9 +63,9 @@ Doc.dispatch = (ops, o = {}) => {
   const recorded = o.history !== false ? O.clone(ops) : [];
   if (recorded.length) {
     const top = history[history.length - 1];
-    if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); top.when = Doc.tick(); }
-    else { history.push({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null, when: Doc.tick() }); trim(); }
-    future.length = 0; if (Doc.beside) Doc.beside.future.length = 0;
+    if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
+    else { history.push({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null }); trim(); }
+    future.length = 0;
   }
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
   changed(o.source || 'user', ops, recorded);
@@ -94,13 +87,14 @@ function takeRun(from) {
 // (SPL, 53) the undo steps made since history had `from`, made one (a script's RUN: one step, whatever it ran)
 Doc.collapse = (from, label) => {
   if (history.length - from < 2) { if (history.length > from) history[history.length - 1].label = label; trim(); return; }
-  history.push({ label, ...takeRun(from), merge: null, when: Doc.tick() }); trim();
+  history.push({ label, ...takeRun(from), merge: null }); trim();
 };
 // a run of commands (a script, a console line): the song looked at for changes made in place once before and once
 // after, not before each command (that look walks the whole song: 89% of a script's time). Nested runs count.
+// same: nothing has been changed in place since the last look (one hand still on one knob of a lab), so none is needed
 let quiet = 0;
-Doc.begin = () => { if (!quiet++) Doc.sync(); };
-Doc.end = () => { if (quiet === 1) Doc.sync(); if (quiet > 0) --quiet; };
+Doc.begin = same => { if (!quiet++ && !same) Doc.sync(); };
+Doc.end = same => { if (quiet === 1 && !same) Doc.sync(); if (quiet > 0) --quiet; };
 // the oldest steps let go past the limit, but never inside a run: a script of 180 commands in a session with a full
 // history is still one undo step (Doc.collapse counts from where the run began, and lets go after)
 function trim() { if (!quiet) while (history.length > LIMIT) history.shift(); }
@@ -120,7 +114,7 @@ Doc.sync = (label) => {
   /** @type {string[]} */ const errs = S.validate(M.song);
   if (errs.length) Doc.errors.push('an edit in place left the song invalid: ' + errs.slice(0, 3).join('; '));
   shadow = O.clone(M.song);
-  history.push({ label: label || 'EDIT', ops, inv, inPlace: true, when: Doc.tick() }); trim();
+  history.push({ label: label || 'EDIT', ops, inv, inPlace: true }); trim();
   future.length = 0;
   if (Doc.log) Doc.log.push({ label: label || 'EDIT', ops, source: 'inplace' });
   changed('inplace', ops);
@@ -139,10 +133,10 @@ Doc.cancelRun = (from, redo) => {
   future.splice(0,future.length,...redo);
   changed('undo',inv,ops);
 };
-Doc.undo = () => { Doc.sync(); const b = Doc.beside; if (b && b.history.length && last(b.history) >= last(history)) return b.step(true); const e = history.pop(); if (!e) return null; replay(e.inv); future.push(e); changed('undo', e.inv, e.ops); return e.label; };
-Doc.redo = () => { Doc.sync(); const b = Doc.beside; if (b && b.future.length && (!future.length || last(b.future) <= last(future))) return b.step(false); const e = future.pop(); if (!e) return null; replay(e.ops); history.push(e); changed('redo', e.ops); return e.label; };
-Doc.canUndo = () => history.length > 0 || !!(Doc.beside && Doc.beside.history.length);
-Doc.canRedo = () => future.length > 0 || !!(Doc.beside && Doc.beside.future.length);
+Doc.undo = () => { Doc.sync(); const e = history.pop(); if (!e) return null; replay(e.inv); future.push(e); changed('undo', e.inv, e.ops); return e.label; };
+Doc.redo = () => { Doc.sync(); const e = future.pop(); if (!e) return null; replay(e.ops); history.push(e); changed('redo', e.ops); return e.label; };
+Doc.canUndo = () => history.length > 0;
+Doc.canRedo = () => future.length > 0;
 Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)
 Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', history: !!label, source: 'engine' });

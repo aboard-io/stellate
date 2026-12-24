@@ -89,7 +89,7 @@ function midi(st, d1, d2) {
 const faces = {
   rack: el => root.S88RackStudio.mountTrack(el, W.t, { changed: () => {} }),
   drums: el => root.S88ClassicDrums.mount(el, W.t),
-  drone: el => { root.S88DroneLab.stop(); root.S88DroneLab.mount(el, { hosted: { state: () => clone(at().host.state), changed: s => write(s, 'DRONE'), status: () => { const st = M().status, i = H().partOf(W.t, 0); return st && i >= 0 ? { meters: st.meters, drone: st.drone && st.drone[i] } : null; } } }); },
+  drone: el => { root.S88DroneLab.stop(); root.S88DroneLab.mount(el, { hosted: { t: W.t, state: () => clone(at().host.state), status: () => { const st = M().status, i = H().partOf(W.t, 0); return st && i >= 0 ? { meters: st.meters, drone: st.drone && st.drone[i] } : null; } } }); },
   s85: el => { root.S88Stellate85.mount(el, { stopPlayback: () => M().call('stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }); },
   frame: el => framed(el),
 };

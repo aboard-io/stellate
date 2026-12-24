@@ -1,0 +1,377 @@
+{
+ "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n\nThe undo of the song takes back each command.",
+ "guide": [
+  "studios",
+  "generative",
+  "live"
+ ],
+ "args": {
+  "t": "The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song."
+ },
+ "commands": {
+  "drone.set": {
+   "about": "Puts one control of the drone at a value.",
+   "args": {
+    "control": "The control by name, such as `\"v1.level\"`, `\"f3.tune\"`, `\"lfo2.rate\"`, `\"space\"` or `\"travel.time\"`. A feedback line is `\"v1>f3\"`, and a cord is `\"v1:i9\"`.",
+    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.set control=\"v1.level\" value=80\ndrone.set control=\"delay.time\" value=\"3 s\"",
+   "see": [
+    "drone.choose",
+    "drone.put",
+    "drone.use"
+   ]
+  },
+  "drone.choose": {
+   "about": "Gives one control of the drone one of its kinds.",
+   "args": {
+    "control": "The control by name, such as `\"v1.cube\"`, `\"f3.kind\"`, `\"lfo2.shape\"` or `\"delay.div\"`.",
+    "value": "The name of the kind. Without it, the command shows the list."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.choose control=\"f3.kind\" value=\"STRING\"",
+   "see": [
+    "drone.set",
+    "drone.use"
+   ]
+  },
+  "drone.put": {
+   "about": "Sets everything about the drone at once.",
+   "args": {
+    "value": "The state, as a map. What is not in it starts at its usual value."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.put value={\"root\": 2, \"space\": 60}",
+   "see": [
+    "drone.use",
+    "drone.clear"
+   ]
+  },
+  "drone.clear": {
+   "about": "Takes the drone out of the song. It starts new next time.",
+   "needs": "a drone in the song",
+   "changes": "the song's drone",
+   "example": "drone.use value=\"glass\"\ndrone.clear",
+   "see": [
+    "drone.use"
+   ]
+  },
+  "drone.use": {
+   "about": "Starts from one of the drones in the list. The sounds stored as A to D stay.",
+   "args": {
+    "value": "The name of the drone, such as `\"tanpura\"`, `\"glass\"` or `\"hurdy\"`. Without it, the command shows the list."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.use value=\"tanpura\"",
+   "see": [
+    "drone.set",
+    "drone.tuning",
+    "drone.load"
+   ]
+  },
+  "drone.tuning": {
+   "about": "Chooses the pitches that the voices can stand on. Each voice goes to the nearest one.",
+   "args": {
+    "value": "The tuning, such as `\"just\"`, `\"et12\"`, `\"slendro\"` or `\"welltuned\"`."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tuning value=\"slendro\"",
+   "see": [
+    "drone.example",
+    "drone.set"
+   ]
+  },
+  "drone.example": {
+   "about": "Puts the four voices on one of the examples of the tuning.",
+   "args": {
+    "value": "The example, by its name or its number, counted from 1."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tuning value=\"just\"\ndrone.example value=1",
+   "see": [
+    "drone.tuning"
+   ]
+  },
+  "drone.peg": {
+   "about": "Puts a peg in a hole of the wheel of a voice, or takes it out.",
+   "args": {
+    "v": "The voice, 1 to 4.",
+    "hole": "The hole, counted from 1.",
+    "high": "How far the peg opens the voice, 0 to 100. Without it, the peg goes in or comes out."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.peg v=1 hole=1\ndrone.peg v=1 hole=3 high=60",
+   "see": [
+    "drone.set"
+   ]
+  },
+  "drone.connect": {
+   "about": "Puts an LFO on a control.",
+   "args": {
+    "lfo": "The LFO, 1 to 12.",
+    "to": "The control, by the name that `drone.set` uses.",
+    "amt": "How much, -100 to 100, as a share of the range of the control."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.connect lfo=6 to=\"v2.ratio\" amt=20",
+   "see": [
+    "drone.disconnect",
+    "drone.set"
+   ]
+  },
+  "drone.disconnect": {
+   "about": "Takes an LFO off a control.",
+   "args": {
+    "lfo": "The LFO, 1 to 12.",
+    "to": "The control that it moves."
+   },
+   "needs": "an LFO on that control",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.connect lfo=6 to=\"space\"\ndrone.disconnect lfo=6 to=\"space\"",
+   "see": [
+    "drone.connect"
+   ]
+  },
+  "drone.tie": {
+   "about": "Draws a line in the feedback circle, from one voice or module to another.",
+   "args": {
+    "from": "Where the sound comes from: `\"v1\"` to `\"v4\"` or `\"f1\"` to `\"f8\"`.",
+    "to": "Where the sound goes. It can be the same one.",
+    "amt": "How much, 0 to 100."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tie from=\"v1\" to=\"f3\" amt=40",
+   "see": [
+    "drone.untie",
+    "drone.wire"
+   ]
+  },
+  "drone.untie": {
+   "about": "Takes a feedback line away, and the LFOs that moved it.",
+   "args": {
+    "from": "Where the line starts.",
+    "to": "Where the line ends."
+   },
+   "needs": "a line between the two",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.tie from=\"v1\" to=\"f3\"\ndrone.untie from=\"v1\" to=\"f3\"",
+   "see": [
+    "drone.tie"
+   ]
+  },
+  "drone.wire": {
+   "about": "Draws a cord from a voice, an effect or the filter bank to another place.",
+   "args": {
+    "from": "A voice (`\"v1\"`), the feedback (`\"fb\"`), an effect (`\"i9\"`), a voice in its place (`\"p1\"`) or `\"bank\"`.",
+    "to": "An effect, a place, `\"bank\"` or `\"out\"`.",
+    "amt": "How much, 0 to 100."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.wire from=\"fb\" to=\"bank\" amt=50",
+   "see": [
+    "drone.unwire",
+    "drone.out",
+    "drone.insert"
+   ]
+  },
+  "drone.unwire": {
+   "about": "Takes a cord away. A thing with no cord goes to its usual place.",
+   "args": {
+    "from": "Where the cord starts.",
+    "to": "Where the cord ends."
+   },
+   "needs": "a cord between the two",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.wire from=\"fb\" to=\"bank\"\ndrone.unwire from=\"fb\" to=\"bank\"",
+   "see": [
+    "drone.wire"
+   ]
+  },
+  "drone.out": {
+   "about": "Sets how much of a thing goes straight out. The rest of its way stays.",
+   "args": {
+    "from": "A voice, the feedback, an effect, a place or the bank.",
+    "amt": "How much, 0 to 100."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.out from=\"fb\" amt=30",
+   "see": [
+    "drone.wire"
+   ]
+  },
+  "drone.insert": {
+   "about": "Adds an effect to one voice, or to all of them.",
+   "args": {
+    "type": "The effect, such as `\"ENSEMBLE\"` or `\"PHASER\"`.",
+    "v": "The voice, 1 to 4. Without it, the effect is for all the voices."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "notes": [
+    "There is room for eight effects of the voices, and for eight for all."
+   ],
+   "example": "drone.insert type=\"ENSEMBLE\" v=2",
+   "see": [
+    "drone.remove",
+    "drone.carry",
+    "drone.wire"
+   ]
+  },
+  "drone.remove": {
+   "about": "Takes an effect out. The sound that went to it goes to the next place.",
+   "args": {
+    "k": "The effect: 1 to 8 belong to the voices, and 9 to 16 are for all."
+   },
+   "needs": "an effect at that number",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.insert type=\"PHASER\" v=1\ndrone.remove k=1",
+   "see": [
+    "drone.insert"
+   ]
+  },
+  "drone.carry": {
+   "about": "Moves an effect to another voice, or to those for all.",
+   "args": {
+    "k": "The effect, 1 to 16.",
+    "v": "The voice, 1 to 4. Without it, the effect is for all the voices."
+   },
+   "needs": "an effect at that number",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.insert type=\"PHASER\" v=1\ndrone.carry k=1 v=3",
+   "see": [
+    "drone.insert",
+    "drone.remove"
+   ]
+  },
+  "drone.store": {
+   "about": "Stores the sound as it is now in one of four places.",
+   "args": {
+    "value": "The place: `\"A\"`, `\"B\"`, `\"C\"` or `\"D\"`."
+   },
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.store value=\"A\"",
+   "see": [
+    "drone.go"
+   ]
+  },
+  "drone.go": {
+   "about": "Starts a slow move to a stored sound.",
+   "args": {
+    "value": "The place that has the sound: `\"A\"`, `\"B\"`, `\"C\"` or `\"D\"`."
+   },
+   "needs": "a sound stored there",
+   "changes": "the song's drone, or the one on track `t`",
+   "notes": [
+    "The control `travel.time` sets how long the move takes."
+   ],
+   "example": "drone.store value=\"A\"\ndrone.use value=\"bronze\"\ndrone.set control=\"travel.time\" value=\"20 s\"\ndrone.go value=\"A\"",
+   "see": [
+    "drone.store",
+    "drone.hold",
+    "drone.back",
+    "drone.stay"
+   ]
+  },
+  "drone.back": {
+   "about": "Goes back to where the move began.",
+   "needs": "a move that is going on",
+   "changes": "the song's drone, or the one on track `t`",
+   "see": [
+    "drone.go",
+    "drone.stay"
+   ],
+   "why": "The move has to be on its way first, and the machine that makes this page does not play it."
+  },
+  "drone.hold": {
+   "about": "Holds the move where it is, or lets it go on.",
+   "needs": "a move that is going on",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.store value=\"A\"\ndrone.use value=\"bronze\"\ndrone.go value=\"A\"\ndrone.hold",
+   "see": [
+    "drone.go"
+   ]
+  },
+  "drone.stay": {
+   "about": "Ends the move and keeps the sound as it is now.",
+   "needs": "a move that is going on",
+   "changes": "the song's drone, or the one on track `t`",
+   "example": "drone.store value=\"A\"\ndrone.use value=\"bronze\"\ndrone.go value=\"A\"\ndrone.stay",
+   "see": [
+    "drone.go"
+   ]
+  },
+  "drone.play": {
+   "about": "Plays the drone on an engine of its own. The song does not stop.",
+   "needs": "a browser that can play sound",
+   "see": [
+    "drone.stop",
+    "drone.keep"
+   ],
+   "why": "It needs sound from a browser, and the machine that makes this page has none."
+  },
+  "drone.stop": {
+   "about": "Lets the drone go silent.",
+   "needs": "the drone playing",
+   "see": [
+    "drone.play"
+   ],
+   "why": "It needs a drone that plays, and the machine that makes this page has no sound."
+  },
+  "drone.keep": {
+   "about": "Adds the drone to the song as a track, with the lab as its instrument.",
+   "needs": "a free track",
+   "changes": "the tracks and scenes of the song",
+   "example": "song.init\ndrone.use value=\"glass\"\ndrone.keep",
+   "see": [
+    "drone.song",
+    "drone.play"
+   ]
+  },
+  "drone.song": {
+   "about": "Opens a new song that has only the drone.",
+   "changes": "the whole song. Undo brings the old one back",
+   "example": "drone.use value=\"glass\"\ndrone.song\nsay len(song.tracks)",
+   "see": [
+    "drone.keep"
+   ]
+  },
+  "drone.save": {
+   "about": "Saves the sound of the drone by name in this browser.",
+   "args": {
+    "value": "The name, up to 24 letters."
+   },
+   "needs": "a browser that keeps files",
+   "changes": "the song's drone, or the one on track `t`",
+   "see": [
+    "drone.load",
+    "drone.forget"
+   ],
+   "why": "It writes to the storage of the browser, and the machine that makes this page has none."
+  },
+  "drone.load": {
+   "about": "Opens a sound that you saved by name.",
+   "args": {
+    "value": "The name of the sound."
+   },
+   "needs": "a sound saved by that name",
+   "changes": "the song's drone, or the one on track `t`",
+   "see": [
+    "drone.save",
+    "drone.use"
+   ],
+   "why": "It needs a sound that you saved in this browser, and the machine that makes this page has none."
+  },
+  "drone.forget": {
+   "about": "Deletes a sound that you saved by name.",
+   "args": {
+    "value": "The name of the sound."
+   },
+   "needs": "a sound saved by that name",
+   "see": [
+    "drone.save"
+   ],
+   "why": "It needs a sound that you saved in this browser, and the machine that makes this page has none."
+  }
+ }
+}

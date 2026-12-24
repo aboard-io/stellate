@@ -193,7 +193,9 @@
     "S88TapePath",
     "S88TapeHeads",
     "S88TapeGround",
-    "S88TapeWalk"
+    "S88TapeWalk",
+    "S88LabStore",
+    "S88DronePlayer"
    ],
    "uses": [
     "engine",
@@ -234,6 +236,9 @@
     "drum-machines.js",
     "hosts.js",
     "host-studios.js",
+    "lab-store.js",
+    "drone-player.js",
+    "lab-drone.js",
     "png.js",
     "fm.js",
     "instrument.js",
@@ -317,6 +322,8 @@
     "tape-table.js",
     "tape-mountain.js",
     "tape-walk.js",
+    "labs.js",
+    "lab-drone.js",
     "vintage.js",
     "genres.js",
     "design-genre.js",

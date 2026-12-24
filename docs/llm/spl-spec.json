@@ -4225,6 +4225,109 @@
       "k",
       "value"
     ],
+    "drone.back": [
+      "value"
+    ],
+    "drone.carry": [
+      "k",
+      "v",
+      "value"
+    ],
+    "drone.connect": [
+      "lfo",
+      "to",
+      "amt",
+      "value"
+    ],
+    "drone.disconnect": [
+      "lfo",
+      "to",
+      "value"
+    ],
+    "drone.example": [
+      "value"
+    ],
+    "drone.forget": [
+      "value"
+    ],
+    "drone.go": [
+      "value"
+    ],
+    "drone.hold": [
+      "value"
+    ],
+    "drone.insert": [
+      "type",
+      "v",
+      "value"
+    ],
+    "drone.keep": [
+      "value"
+    ],
+    "drone.load": [
+      "value"
+    ],
+    "drone.out": [
+      "from",
+      "amt",
+      "value"
+    ],
+    "drone.peg": [
+      "v",
+      "hole",
+      "high",
+      "value"
+    ],
+    "drone.play": [
+      "value"
+    ],
+    "drone.remove": [
+      "k",
+      "value"
+    ],
+    "drone.save": [
+      "value"
+    ],
+    "drone.song": [
+      "value"
+    ],
+    "drone.stay": [
+      "value"
+    ],
+    "drone.stop": [
+      "value"
+    ],
+    "drone.store": [
+      "value"
+    ],
+    "drone.tie": [
+      "from",
+      "to",
+      "amt",
+      "value"
+    ],
+    "drone.tuning": [
+      "value"
+    ],
+    "drone.untie": [
+      "from",
+      "to",
+      "value"
+    ],
+    "drone.unwire": [
+      "from",
+      "to",
+      "value"
+    ],
+    "drone.use": [
+      "value"
+    ],
+    "drone.wire": [
+      "from",
+      "to",
+      "amt",
+      "value"
+    ],
     "drum.accent": [
       "pad",
       "s",

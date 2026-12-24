@@ -414,6 +414,7 @@ window.S88App.splFiles = {
     "cube-lfo",
     "cube-pipe",
     "cube-tide",
+    "drone-lab",
     "first",
     "fugue",
     "tape-table"

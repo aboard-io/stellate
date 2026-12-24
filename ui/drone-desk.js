@@ -70,9 +70,9 @@ function dashpot(g, L, s, live, st) {
 // ---------------------------------------------------------------- the notebook
 const TIME = { of: t => 100 * Math.pow((t - 1) / (D.LONGEST - 1), 0.25), to: v => { const t = 1 + (D.LONGEST - 1) * Math.pow(v / 100, 4); return t < 10 ? Math.round(t * 10) / 10 : Math.round(t); } };
 const told = () => { if (!m.api.now()) m.api.tell('It sets off when the drone plays.'); };
-const keep = k => { D.store(m.api.st(), k, m.api.progress()); m.api.again(); }, go = k => { if (D.go(m.api.st(), k, m.api.progress())) { m.api.again(); told(); } };
+const keep = k => m.api.run('store', { value: k }), go = k => { if (m.api.run('go', { value: k })) told(); };
 const page = k => ({ say: () => { const s = m.api.st(); return 'Page ' + k + (s.stops[k] ? (s.travel && s.travel.to === k ? ': where it is, or is going' : ': tap to go to this sound in ' + D.span(s.secs).toLowerCase()) : ', empty: tap to keep the sound as it is now'); }, tap: () => (m.api.st().stops[k] ? go(k) : keep(k)) });
-const WORDS = { hold: () => { const t = m.api.st().travel; if (t) { t.hold = t.hold ? 0 : 1; m.api.again(); } }, back: () => { if (D.back(m.api.st(), m.api.progress())) m.api.again(); }, stay: () => { if (D.stay(m.api.st(), m.api.progress())) m.api.again(); } }, MEANS = { hold: 'Hold the move where it is, or let it go on', back: 'Go back to where the move began', stay: 'Stop here, and keep the sound as it is now' };
+const WORDS = { hold: () => m.api.run('hold'), back: () => m.api.run('back'), stay: () => m.api.run('stay') }, MEANS = { hold: 'Hold the move where it is, or let it go on', back: 'Go back to where the move began', stay: 'Stop here, and keep the sound as it is now' };
 /** a kept sound as its four wheels in mesh, drawn small */
 function sketch(g, o, x, y, w, h) {
   const R = o.voices.map(v => SIZE(Math.log2(D.ratio(o, v)[1]) + v.fine / 1200)), P = train(R, o.arrange, [0, 0, 0, 0]), lo = [0, 1].map(q => Math.min(...P.map((p, i) => p[q] - R[i]))), hi = [0, 1].map(q => Math.max(...P.map((p, i) => p[q] + R[i]))), z = Math.min(w / (hi[0] - lo[0]), h / (hi[1] - lo[1]));

@@ -1127,6 +1127,12 @@
    "about": "TIDE: a row of eight waves, a sine folded more at each, so a path along X sounds like a wave coming in."
   },
   {
+   "id": "drone-lab",
+   "name": "DRONE LAB",
+   "path": "spl/examples/drone-lab.spl",
+   "about": "A drone, set up in the Drone Lab and kept on a track of its own. The song holds one note for it to stand on."
+  },
+  {
    "id": "first",
    "name": "FIRST",
    "path": "spl/examples/first.spl",

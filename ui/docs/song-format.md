@@ -97,6 +97,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `pron` | object, open | none | The pronunciations of the song: a word and its sounds |
 | `sampleLoops` | object, open | none | Loop points moved for this song: a sample's name and its start and end |
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
+| `labs` | object | none | What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |

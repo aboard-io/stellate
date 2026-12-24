@@ -10,9 +10,18 @@ One track, whose first insert is a USER insert with a `drone`: the page's whole 
 root and its gate. As a studio on a track (`ui/os/core/host-studios.js`) it is one part and keeps two of the track's own inserts
 after it. A value moved on the page is `setValues` on that text: the engine reads it off the audio thread and glides to it.
 
-On its own page the lab is not in the song, so it keeps itself: how it was left in this browser (`s88.drone-lab`), and a step for each
-change, which `S88Doc.undo` takes in turn with the song's while the page is there (`S88Doc.beside`). A sound saved by name is an
-instrument like any other (`S88Hosts.saveState`), so a track can have it too; its `preset` is `own:NAME`.
+On its own page it is the song's lab: `song.labs.drone`, the same state, which the song's tracks do not play until it is kept on one
+(KEEP IN SONG, `drone.keep`). Commands change it, in the song or on a track (`t`), and the page only draws and runs them:
+
+| File | What it has |
+|---|---|
+| `ui/os/core/lab-store.js` | What every lab shares: where its state is, a setting by its name, a hand's change found again as commands |
+| `ui/os/core/lab-drone.js` | The drone's settings and what can be done to it |
+| `ui/os/app/lab-drone.js` | Its commands: `drone.set` and `drone.choose` for every control, `drone.use`, `drone.tie`, `drone.insert`, `drone.go` and the rest |
+| `ui/os/core/drone-player.js` | Its sound while it is on no track: an engine of its own, which follows the song's drone |
+
+Undo is the song's. A sound saved by name is an instrument like any other (`S88Hosts.saveState`), so a track can have it too; its
+`preset` is `own:NAME`. The plug-in's page has no song and no commands: it is given the state and runs the same acts on it.
 
 ## The state
 

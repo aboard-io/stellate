@@ -155,7 +155,7 @@ interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: n
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
 /** an undo step (store.js): the ops, and the ops that undo them */
-interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean; when?: number }
+interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
 /** how a dispatch is remembered (store.js) */
 interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
 /** ui/os/doc/store.js: window.S88Doc */
@@ -163,9 +163,6 @@ interface S88DocApi {
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  /** the steps of a studio on the screen whose state is not in the song, undone in turn with the song's */
-  beside: { history: { when: number }[]; future: { when: number }[]; step(back: boolean): string | null } | null;
-  tick(): number;
   listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
@@ -175,9 +172,9 @@ interface S88DocApi {
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
   mark(): HistoryEntry | null; gather(mark: HistoryEntry | null): void;
-  /** a run of commands: the look for changes made in place once at its start and once at its end */
-  begin(): void;
-  end(): void;
+  /** a run of commands: the look for changes made in place once at its start and once at its end (same: nothing was, so it is left out) */
+  begin(same?: boolean): void;
+  end(same?: boolean): void;
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
