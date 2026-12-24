@@ -57,7 +57,8 @@ try {
   await p.locator('.strip-card', { hasText: 'ZUI-DESIGN.md' }).click();
   await p.waitForFunction(() => map.model.L.n.name === 'ZUI-DESIGN.md' && document.querySelector('.dp-page h1'));
   assert.ok(await p.evaluate(() => /** @type {any} */ (window).states.every((/** @type {string} */ s) => s === 'locked')), 'it went out to the map and back');
-  assert.match(await p.locator('.where').innerText(), /ZUI-DESIGN\.md/);
+  // (the bar is painted with the next frame)
+  await p.waitForFunction(() => /ZUI-DESIGN\.md/.test(document.querySelector('.where')?.textContent || ''));
   assert.match(await p.evaluate(() => decodeURIComponent(location.hash)), /ZUI-DESIGN\.md/);
   const was = await name();
   await p.keyboard.press('Alt+ArrowRight');
