@@ -17,10 +17,10 @@ void check(bool ok, const std::string& what) { std::printf("%s %s\n", ok ? "ok  
 constexpr double SR = 48000, PI = 3.14159265358979323846;
 constexpr int BL = 128;
 std::string osc(const std::string& f) { return "{\"type\":\"OSC\",\"level\":60," + f + ",\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}"; }
-std::vector<float> play(const std::string& ops, const std::vector<int>& notes, double secs, bool simd = true, const std::string& mod = "", double* cpu = nullptr) {
+std::vector<float> play(const std::string& ops, const std::vector<int>& notes, double secs, bool simd = true, const std::string& mod = "", double* cpu = nullptr, const std::string& filter = "\"filter\":0") {
     Studio st;
     st.prepare(SR, BL);
-    st.setSong(std::string("{\"v\":4,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[")
+    st.setSong(std::string("{\"v\":4,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"slop\":0,") + filter + ",\"ops\":["
         + ops + "],\"mod\":[" + mod + "]},\"patterns\":[{\"len\":16,\"notes\":[]}]}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}}");
     st.engine().setSimd(simd);
     std::vector<float> L(BL), R(BL), out;
@@ -109,12 +109,28 @@ int main() {
         std::printf("     a sine's %d ms decay: %.1f dB over 1.5 kHz\n", d, buzz);
         check(buzz < -80, "a level moves in a line");
     }
+    // a filter with DRIVE 0 adds nothing of its own, and DRIVE brings its curve in with no step
+    const auto bent = [&](const std::string& filter) { // a loud sine's harmonics
+        const auto m = power(play("{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}", { 48 }, 1, true, "", nullptr, filter), 9600, 32768);
+        double all = 0, over = 0;
+        for (size_t i = 0; i < m.size(); ++i) { all += m[i]; if (double(i) * SR / 32768 > 1.5 * hz(48)) over += m[i]; }
+        return 10 * std::log10(over / all);
+    };
+    std::printf("     a loud sine's harmonics:");
+    for (const int f : { 0, 1, 2, 3, 4, 5 }) for (const int d : { 0, 4, 16 }) std::printf("%s%.0f", d ? " " : f ? "; filter " : " no filter ", bent("\"filter\":" + std::to_string(f) + ",\"cut\":" + (f == 4 ? "10" : f == 3 || f == 5 ? "60" : "127") + ",\"res\":0,\"drive\":" + std::to_string(d)));
+    std::printf(" dB at DRIVE 0, 4 and 16\n");
+    check(bent("\"filter\":1,\"cut\":127,\"res\":0,\"drive\":0") < -90, "a filter is clean at DRIVE 0");
     // the lanes and the reference: unison, PWM from an LFO, PM from a second operator, a chord out of step
     const std::string four[] = { osc("\"wave\":2,\"unison\":5,\"detune\":20"), osc("\"wave\":3,\"pw\":40,\"unison\":3"), osc("\"wave\":13,\"pos\":70"), osc("\"wave\":1") + "," + osc("\"wave\":2,\"bend\":60") + "," + osc("\"wave\":3,\"pw\":30,\"bend\":90") + "," + osc("\"wave\":0,\"bend\":40"), osc("\"wave\":1,\"fb\":20,\"bend\":50"), osc("\"wave\":3,\"sub\":50") + "," + osc("\"wave\":2") };
     bool same = true;
     for (const auto& ops : four) for (const char* mod : { "", "{\"src\":2,\"dst\":\"OP A PW\",\"amt\":60},{\"src\":2,\"dst\":\"PITCH\",\"amt\":3}" }) {
         const auto a = play(ops, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, true, mod), b = play(ops, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, false, mod);
         same = same && a.size() == b.size() && std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0;
+    }
+    for (const char* f : { "\"filter\":1,\"cut\":90,\"drive\":0", "\"filter\":2,\"cut\":90,\"res\":60,\"drive\":5", "\"filter\":0,\"drive\":3", "\"filter\":4,\"cut\":50,\"drive\":40" }) for (const char* mod : { "", "{\"src\":2,\"dst\":\"DRIVE\",\"amt\":30}" }) {
+        const std::string wide = osc("\"wave\":2,\"unison\":3") + "," + osc("\"wave\":1");
+        const auto a = play(wide, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, true, mod, nullptr, f), b = play(wide, { 40, 55, 71, 90, 97, 103, 107 }, 0.5, false, mod, nullptr, f);
+        same = same && std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0;
     }
     check(same, "the SIMD voices and the scalar reference, bit for bit");
     double best = 1e9, x = 0;

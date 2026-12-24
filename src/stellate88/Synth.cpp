@@ -988,8 +988,11 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (v.age == pa.newest) { pa.filt = filt; if (filt) { pa.fc = float(b.fc); pa.rr = float(b.rr); pa.shape = float(b.shape); } }
         filt = 0;
     }
-    const float drive = 1 + clampf(drvBase + drv, 0, 127) / 127 * 6;
+    const float driven = clampf(drvBase + drv, 0, 127), drive = 1 + driven / 127 * 6;
     b.drive = drive;
+    b.curve = std::min(1.f, driven / DRIVE_FULL);
+    b.curve0 = v.fresh ? b.curve : v.curve;
+    v.curve = b.curve;
     // a singer's headroom into the drive's tanh (which a filter always runs): a choir's sum at forte was driven into it
     // with no DRIVE asked for (crest 14.5 dB clean, 7.8 through it: the "saturated, distorted" choir of pass one,
     // docs/VOICE-MEASURED.md section 8). The level in is lowered and the level out raised by the same: the same gain

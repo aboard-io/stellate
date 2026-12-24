@@ -206,6 +206,7 @@ struct Engine::Voice {
     // anti-alias filter, this slot's tolerances, and the fade of a voice that was stolen (Engine::steal)
     isd::Filter flt;
     isd::Adaa1Tanh sat[2];
+    float curve = 0; // how much of the drive's curve is in, at the end of the last control block (VoiceBlock::curve)
     isd::Lp2 crushLp;
     isd::VoiceCard card;
     float fade = 1, fadeStep = 0;

@@ -59,17 +59,25 @@ and a chip voice still steps, as the chip did.
 You hear it on low, plain sounds with a short decay and no filter. A bright sound hides it. **Cost:** too small to
 separate from the noise of the timing.
 
-### 3. A filter should be able to be clean: your ears decide
+### 3. A filter should be able to be clean: done
 
 **Surge.** The waveshaper is off unless chosen (`QuadFilterChain.cpp`). Many of its filters do bend a loud sound, and
 the manual says to use Pre-Filter Gain to choose how much.
 
-**Stellate.** Any filter also runs the drive's curve, even with DRIVE at 0 (`src/stellate88/Neural9.cpp`). With LOW 12
-wide open, a sine at operator level 100 has harmonics at -25 dB; at 50, -36; at 10, -64. With no filter: -123. It also
-adds up to 2.9 dB, less as the sound gets louder.
+**Stellate, before.** Any filter also ran the drive's curve, even with DRIVE at 0. **Now** DRIVE 0 is clean, and DRIVE brings
+the curve in: all of it from 16 up, where every sound is as it was (`curve` in `src/stellate88/VoiceDsp.h`). The harmonics
+a wide open LOW 12 adds to a full-level sine:
 
-**Take:** make DRIVE 0 clean, and let DRIVE bring the curve in. This changes every filtered preset, and some will miss
-the warmth. **Cost:** none, perhaps a saving.
+| DRIVE | 0 | 4 | 16 |
+| --- | --- | --- | --- |
+| Before | -25 dB | -23 | -18 |
+| Now | -108 dB | -36 | -18 |
+
+- **LOW 24 still bends a loud sound at DRIVE 0,** by -20 dB here. Its resonance is held by a curve inside it. For a clean
+  low-pass, use LOW 12.
+- **The sounds we had.** 184 of our sounds have a filter and DRIVE 0. They are cleaner now, most of all the organs and FM pads,
+  whose peaks were being flattened. Each is level again at -20 LUFS, and each song's tracks are within about 1 dB.
+- To have an old sound back, turn DRIVE to about 10.
 
 ### 4. Thicker should not mean quieter: done
 
@@ -187,9 +195,8 @@ on low notes; a high triangle now costs about what a saw does.
 
 ## What to do next, in order
 
-1. **A clean filter at DRIVE 0** (3). Small code, but it needs your ears.
-2. **Drift that wanders** (8). Small.
-3. **Two filters with the drive between them** (6). Large.
+1. **Drift that wanders** (8). Small.
+2. **Two filters with the drive between them** (6). Large.
 
 ## Licence
 

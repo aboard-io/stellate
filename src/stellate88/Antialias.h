@@ -85,6 +85,7 @@ struct Adaa1Tanh {
         e1 = 1.3f * y - 0.3f * e1;
         return e1;
     }
+    void take(float x) { x1 = x; f1 = logCosh(x); e1 = tanhRational(x); } // (as if x had been its input for a while)
     void reset() { x1 = f1 = e1 = 0; }
 };
 

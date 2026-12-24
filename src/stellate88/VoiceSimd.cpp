@@ -124,6 +124,8 @@ inline f4 logCosh4(f4 x) {
 }
 struct Sat4 { // Adaa1Tanh in lanes
     f4 x1, f1, e1;
+    void take(int l, float x) { isd::Adaa1Tanh s; s.take(x); x1[l] = s.x1; f1[l] = s.f1; e1[l] = s.e1; }
+    void keep(i4 on, const Sat4& was) { x1 = sel(on, x1, was.x1); f1 = sel(on, f1, was.f1); e1 = sel(on, e1, was.e1); } // (the other lanes as they were)
     f4 run(f4 x) {
         const f4 f = logCosh4(x), d = x - x1;
         const f4 y = sel(simd::abs(d) > 1.f / 128, (f - f1) / d, tanh4(0.5f * (x + x1)));
@@ -213,6 +215,10 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             if (filt) V[l]->flt.set(filt, B[l]->fc, B[l]->rr, engine.sr, B[l]->grit, B[l]->ramp);
         }
         // the lanes' constants and state
+        f4 curve0, curve1;
+        for (int l = 0; l < 4; ++l) { curve0[l] = B[l]->curve0; curve1[l] = B[l]->curve; }
+        const bool bend0 = simd::any(curve0 > 0 | curve1 > 0), allBent = simd::all(curve0 >= 1 & curve1 >= 1); // (the drive's curve in any lane, all of it in every one)
+        const i4 taking = curve0 == 0 & curve1 > 0;
         f4 fm4, drive4, vlev4, opLv[4], opLv0[4], opPan[4], fbScale[4], pwv[4], wp[4];
         for (int l = 0; l < 4; ++l) {
             fm4[l] = B[l]->fm; drive4[l] = B[l]->drive; vlev4[l] = B[l]->vlev;
@@ -537,14 +543,26 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 for (int q = 0; q < 4; ++q) z[1][q] = sel(split, z[0][q], z[1][q]);
                 stereo |= split;
             }
+            const auto driven = [&](int at, f4& y0, f4& y1) { // (the reference's: clean, the curve, or on the way from one to the other)
+                const f4 c0 = L * (drive4 * gk), c1 = R * (drive4 * gk);
+                if (!bend0) { y0 = c0; y1 = c1; return; }
+                if (at == 0 && simd::any(taking)) for (int l = 0; l < 4; ++l) if (taking[l]) { sat0.take(l, L[l] * drive4[l]); sat1.take(l, R[l] * drive4[l]); }
+                const f4 curve = curve0 + (curve1 - curve0) * (float(at + 1) / float(n));
+                const i4 on = curve > 0;
+                const Sat4 keep0 = sat0, keep1 = sat1;
+                y0 = sat0.run(L * drive4) * gk;
+                y1 = sat1.run(R * drive4) * gk;
+                if (!allBent) {
+                    sat0.keep(on, keep0);
+                    y0 = sel(on, sel(curve >= 1, y0, c0 * (1 - curve) + y0 * curve), c0);
+                    y1 = sel(on, sel(curve >= 1, y1, c1 * (1 - curve) + y1 * curve), c1);
+                }
+                sat1.keep(on & stereo, keep1);
+            };
             if (filt) {
                 // Adaa1Tanh, then Filter::step and run, per channel; a mono lane's right is its left
-                const f4 x0 = sat0.run(L * drive4) * gk;
-                const Sat4 keep1 = sat1;
-                const f4 x1 = sat1.run(R * drive4) * gk;
-                sat1.x1 = sel(stereo, sat1.x1, keep1.x1);
-                sat1.f1 = sel(stereo, sat1.f1, keep1.f1);
-                sat1.e1 = sel(stereo, sat1.e1, keep1.e1);
+                f4 x0, x1;
+                driven(j, x0, x1);
                 const i4 ramp = left > 0;
                 if (simd::any(ramp)) {
                     g = sel(ramp, g + dg, g);
@@ -606,12 +624,8 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 L = y[0];
                 R = sel(stereo, y[1], y[0]);
             } else if (driveOnly) {
-                const f4 x0 = sat0.run(L * drive4) * gk;
-                const Sat4 keep1 = sat1;
-                const f4 x1 = sat1.run(R * drive4) * gk;
-                sat1.x1 = sel(stereo, sat1.x1, keep1.x1);
-                sat1.f1 = sel(stereo, sat1.f1, keep1.f1);
-                sat1.e1 = sel(stereo, sat1.e1, keep1.e1);
+                f4 x0, x1;
+                driven(j, x0, x1);
                 L = x0;
                 R = sel(stereo, x1, x0);
             }

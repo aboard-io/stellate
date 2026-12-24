@@ -563,7 +563,7 @@ drums.kit = [
     ],
   },
   {
-    name: "GONG", filter: 4, cut: 34, res: 0, keytrack: 0, note: 43,
+    name: "GONG", gain: 0.5, filter: 4, cut: 34, res: 0, keytrack: 0, note: 43,
     ops: [
       {
         type: "SAMPLE", fine: 57, level: 50, sample: "GONG", rrMode: 3, keytrack: 0,
@@ -595,7 +595,7 @@ bass.patch = {
 
 # KEYS
 keys_track.patch = {
-  name: "EP 86", algo: 2, cut: 92, res: 8, width: 50,
+  name: "EP 86", gain: -0.6, algo: 2, cut: 92, res: 8, width: 50,
   ops: [
     {
       type: "TABLE", ratio: 13, level: 18, env: {a: 0, d: 500, s: 0}, table: "BASICS", posY: 64,
@@ -619,7 +619,7 @@ keys_track.patch = {
 
 # PAD
 pad.patch = {
-  name: "GLASS PAD", cut: 88, res: 20, menv: {a: 1500, d: 4000, s: 30, r: 2000}, width: 90,
+  name: "GLASS PAD", gain: 0.2, cut: 88, res: 20, menv: {a: 1500, d: 4000, s: 30, r: 2000}, width: 90,
   ops: [
     {
       type: "TABLE", level: 80, detune: 18, env: {a: 900, d: 2000, s: 85, r: 1800}, table: "ANALOG CUBE",
@@ -701,7 +701,7 @@ singer.sounds = [
   {
     name: "GATE PAD",
     patch: {
-      name: "GATE SAW", filter: 2, cut: 88, res: 15, keytrack: 35, width: 100, gain: -3.2,
+      name: "GATE SAW", filter: 2, cut: 88, res: 15, keytrack: 35, width: 100, gain: -3.6,
       ops: [
         {
           type: "OSC", wave: 2, level: 75, unison: 3, detune: 35, vel: 30, env: {a: 10, d: 2000, s: 90, r: 250}, table: "",
@@ -727,7 +727,7 @@ singer.sounds = [
 
 # CHOIR
 choir.patch = {
-  name: "CHOIR 3", cut: 86, width: 70, gain: -4.44,
+  name: "CHOIR 3", cut: 86, width: 70, gain: -3.8,
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 120, d: 1000, s: 90, r: 900}, table: "",

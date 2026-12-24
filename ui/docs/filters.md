@@ -21,7 +21,7 @@ Table: The controls of a filter
 | Model | | | Chooses the filter. OFF lets the sound through. |
 | **CUT** | 0 to 127 | 100 | Sets the cutoff, the pitch at which the filter works. |
 | **RES** | 0 to 127 | 20 | Raises the sound at the cutoff. Near the top, many models ring or whistle. |
-| **DRIVE** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. |
+| **DRIVE** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. At 0% nothing is added. |
 | **GRIT** | 0 to 100% | 0% | Adds rough distortion. |
 | **FLT** | | | Moves the cutoff over the note, by an envelope. |
 | **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |

@@ -437,18 +437,25 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             L = v.crushL;
             R = v.crushR;
         }
-        // the drive (tanh, anti-aliased by its antiderivative), into the filter
+        // the drive (tanh, anti-aliased by its antiderivative), into the filter; at DRIVE 0 the sound as it is
+        const float curve = blk.curve0 + (blk.curve - blk.curve0) * (float(j + 1) / float(n));
+        if (j == 0 && blk.curve0 == 0 && blk.curve > 0) for (int c = 0; c < 2; ++c) v.sat[c].take((c ? R : L) * (drive / hr)); // (it takes up from here)
+        const auto driven = [&](int c, float x, float di, float gk) {
+            if (curve <= 0) return x * (di * gk);
+            const float y = v.sat[c].run(x * di) * gk;
+            return curve >= 1 ? y : x * (di * gk) * (1 - curve) + y * curve;
+        };
         if (filt) {
             const float gk = (hr > 1 ? 1.f : 1.4f) / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
             if (v.stereo) {
-                L = v.sat[0].run(L * di) * gk;
-                R = v.sat[1].run(R * di) * gk;
+                L = driven(0, L, di, gk);
+                R = driven(1, R, di, gk);
                 v.flt.tick(L, R);
-            } else L = R = v.flt.tickMono(v.sat[0].run(L * di) * gk);
+            } else L = R = v.flt.tickMono(driven(0, L, di, gk));
         } else if (P.drive > 0) {
             const float gk = 1 / std::sqrt(drive) * hr, di = drive / hr;
-            L = v.sat[0].run(L * di) * gk;
-            R = v.stereo ? v.sat[1].run(R * di) * gk : L;
+            L = driven(0, L, di, gk);
+            R = v.stereo ? driven(1, R, di, gk) : L;
         }
         float gain = vlev * 0.3f;
         if (v.fadeStep > 0) { // a stolen voice, fading out (Engine::steal)

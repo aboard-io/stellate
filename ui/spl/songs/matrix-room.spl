@@ -22,6 +22,7 @@ tracks(4)
 
 # ---- strings: the 1004s' pulses, each width moved by its own wander
 let r = cabinet(0, 0, "MATRIX STRINGS", 17, [0, 0, 40])
+patch.value key="gain" value=-8.1
 let c = maincabinet(r)
 plainvoice(c, [c.osc1.pulse, c.osc2.pulse])
 turn("1004 OSC 1", "w", "v", 0.42)
@@ -46,6 +47,7 @@ pattern("PAD", 64, pad)
 
 # ---- wood: the 1047 knocked six times a second from one held key, its pitch on row A
 r = cabinet(1, 1, "MATRIX WOOD", 84, [24, 0, 26])
+patch.value key="gain" value=-2.9
 c = maincabinet(r)
 sequencewing(r, c)
 sound(2, [c.multi.band, c.filt.in1])
@@ -92,6 +94,7 @@ pattern("TUNE", 64, tune)
 
 # ---- the bass
 r = cabinet(3, 1, "MATRIX BASS", 34, [0, 0, 6])
+patch.value key="gain" value=-2.6
 c = maincabinet(r)
 plainvoice(c, [c.osc1.tri, c.osc2.square])
 turn("1004 OSC 2", "tune", "v", 0.5)

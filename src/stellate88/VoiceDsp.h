@@ -17,6 +17,9 @@ struct VoiceBlock {
     bool grit = false;
     double fc = 0, rr = 0, baseHz = 0, dacInc = 0;
     double shape = 0.5; // the filter's SHAPE, 0..1 (the library's types: FilterLib.h)
+    // how much of the drive's curve is in, from curve0 to curve across the block: none at DRIVE 0 (a filter is clean), all
+    // of it from DRIVE_FULL up
+    float curve0 = 0, curve = 0;
     float drive = 1, vlev = 0, bits = 0, fm = 1, hr = 1; // (hr: a singer's headroom into the drive, Synth.cpp)
     float opLv[4] = {}, opPan[4] = {};
     float opLv0[4] = {}; // where each operator's level comes from: it goes to opLv in a line over the block
@@ -74,6 +77,7 @@ struct VoiceBlock {
 bool groupable(const Patch& P);
 
 namespace eng {
+constexpr float DRIVE_FULL = 16;
 inline double wrap(double p) { return p - std::floor(p); }
 // where a unison's copies stand, flattest first, in steps of 1 / (count - 1): as many places as copies, evenly spread, in
 // the order that leaves no side sharper than the other (two or three cannot: every second operator swaps its sides)
