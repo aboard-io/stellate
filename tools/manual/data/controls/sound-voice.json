@@ -1,0 +1,239 @@
+{
+ "title": "Sound, for a singer",
+ "about": "A singer has a mouth, a throat and a way to sing. The rest of the controls are those of Sound.",
+ "address": "#song",
+ "do": [
+  "track:7",
+  "click:Sound",
+  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "limits",
+  "sound-tab"
+ ],
+ "controls": [
+  {
+   "part": "Mouth",
+   "name": "Vowel",
+   "range": "-100 to 100",
+   "about": "Moves every vowel along the line from EE to OO."
+  },
+  {
+   "part": "Mouth",
+   "name": "Throat length",
+   "range": "0, 13 to 19 cm",
+   "about": "Sets the length of the throat. At 0 it is the singer's own."
+  },
+  {
+   "part": "Mouth",
+   "name": "Mouth open",
+   "range": "-100 to 100",
+   "about": "Opens and closes the jaw."
+  },
+  {
+   "part": "Mouth",
+   "name": "Tongue",
+   "range": "-100 to 100",
+   "about": "Moves the tongue back and forward."
+  },
+  {
+   "part": "Mouth",
+   "name": "Nose",
+   "range": "0 to 100",
+   "about": "Sets how much of the sound goes through the nose."
+  },
+  {
+   "part": "Mouth",
+   "name": "Shape",
+   "range": "0 to 100",
+   "about": "Turns the effort and the vibrato together."
+  },
+  {
+   "part": "Words",
+   "name": "Consonants",
+   "range": "0 to 100",
+   "about": "Sets how loud the consonants are."
+  },
+  {
+   "part": "Words",
+   "name": "Diction",
+   "range": "0 to 100",
+   "about": "Sets how clearly the singer says them."
+  },
+  {
+   "part": "Breath",
+   "name": "Breath",
+   "range": "0 to 100",
+   "about": "Adds breath to the tone."
+  },
+  {
+   "part": "Breath",
+   "name": "Breaths in",
+   "range": "0 to 100",
+   "about": "Adds a breath in before a phrase."
+  },
+  {
+   "part": "Breath",
+   "name": "Whistle",
+   "range": "0 to 100",
+   "about": "Lifts one harmonic, as a throat singer does."
+  },
+  {
+   "part": "Breath",
+   "name": "Whisper harmonics",
+   "range": "2 to 16",
+   "about": "Chooses that harmonic."
+  },
+  {
+   "part": "Singers",
+   "name": "Singers",
+   "range": "1 to 4",
+   "about": "Sets how many people sing."
+  },
+  {
+   "part": "Singers",
+   "name": "They sing",
+   "range": "Unison, Octaves, Fifths, Triad, Spread",
+   "about": "Chooses the notes that the other singers take."
+  },
+  {
+   "part": "Singers",
+   "name": "Singer",
+   "range": "39 choices",
+   "about": "Chooses the type of voice. [Voices](ref/ref-voices.md) lists them."
+  },
+  {
+   "part": "Singers",
+   "name": "Move the singers",
+   "range": "-48 to 48",
+   "about": "Moves the singers up or down, in semitones."
+  },
+  {
+   "part": "Singers",
+   "name": "Tune the singers",
+   "range": "-50 to 50",
+   "about": "Tunes the singers, in cents."
+  },
+  {
+   "part": "Model",
+   "name": "Voice model",
+   "range": "Resonator, Tube, Formant, Cube, Learned, Sung",
+   "about": "Chooses how the voice is made."
+  },
+  {
+   "part": "Model",
+   "name": "Throat pulse",
+   "range": "Pulse, Wave",
+   "about": "Chooses the sound at the bottom of the throat."
+  },
+  {
+   "part": "Model",
+   "name": "Voice squeeze",
+   "range": "0 to 100",
+   "about": "Holds the vowels nearer to one place."
+  },
+  {
+   "part": "Throat",
+   "name": "Press",
+   "range": "0.3 to 2.7",
+   "about": "Goes from a pressed voice to a loose one."
+  },
+  {
+   "part": "Throat",
+   "name": "Effort",
+   "range": "0 to 100",
+   "about": "Sets how hard the singer sings."
+  },
+  {
+   "part": "Throat",
+   "name": "Ring",
+   "range": "0 to 100",
+   "about": "Adds the ring of a trained voice, near 3 kHz."
+  },
+  {
+   "part": "Throat",
+   "name": "Growl",
+   "range": "0 to 100",
+   "about": "Makes every second pulse longer and weaker."
+  },
+  {
+   "part": "Throat",
+   "name": "Creak",
+   "range": "0 to 100",
+   "about": "Adds the creak at the bottom of a voice."
+  },
+  {
+   "part": "Vibrato",
+   "name": "Vibrato speed",
+   "range": "3 to 9 Hz",
+   "about": "Sets the speed of the vibrato."
+  },
+  {
+   "part": "Vibrato",
+   "name": "Vibrato waits",
+   "range": "0 to 2000 ms",
+   "about": "Sets the time before the vibrato starts."
+  },
+  {
+   "part": "Vibrato",
+   "name": "Vibrato evenness",
+   "range": "0 to 100",
+   "about": "Sets how regular the vibrato is."
+  },
+  {
+   "part": "Phrasing",
+   "name": "Style",
+   "range": "10 choices",
+   "about": "Chooses a way to sing."
+  },
+  {
+   "part": "Phrasing",
+   "name": "Scoop",
+   "range": "0 to 100",
+   "about": "Starts a new note from under its pitch."
+  },
+  {
+   "part": "Phrasing",
+   "name": "Overshoot",
+   "range": "0 to 100",
+   "about": "Lets a slide run past its note."
+  },
+  {
+   "part": "Phrasing",
+   "name": "Legato",
+   "range": "0 to 100",
+   "about": "Moves more slowly from one pitch to the next."
+  },
+  {
+   "part": "Phrasing",
+   "name": "Pure tuning",
+   "range": "0 to 100",
+   "about": "Tunes the singers to the chord and not to the keyboard."
+  },
+  {
+   "part": "How together",
+   "name": "Timing apart",
+   "range": "0 to 100",
+   "about": "Starts the singers at different moments."
+  },
+  {
+   "part": "How together",
+   "name": "Tuning apart",
+   "range": "0 to 100",
+   "about": "Starts the singers at slightly different pitches."
+  },
+  {
+   "part": "How together",
+   "name": "Blend",
+   "range": "0 to 100",
+   "about": "Makes the singers more alike."
+  },
+  {
+   "part": "How together",
+   "name": "Room",
+   "range": "0 to 100",
+   "about": "Sets how wide the singers stand."
+  }
+ ]
+}

@@ -23,7 +23,7 @@ Table: The limits of a song
 | `memory` | 64 to 1,048,576 KB | A sample, table, take or cube that does not fit is refused. |
 | `converter` | CLEAN, LADDER, 8-BIT | Every track uses it, unless the track has its own. |
 
-A `rate` above the rate of the computer's sound has no effect. No page of the Studio sets these limits. Use [`limits.set`](ref/cmd-song.md#limits-set) and [`limits.converter`](ref/cmd-song.md#limits-converter) in a script or at the console:
+A `rate` above the rate of the computer's sound has no effect. The box **Limits on the song**, at the end of the tab **Sound**, sets most of them. A script or the command line sets all of them, with [`limits.set`](ref/cmd-song.md#limits-set) and [`limits.converter`](ref/cmd-song.md#limits-converter) :
 
 ```spl
 song.init
@@ -51,7 +51,7 @@ A `value` of 0 removes a limit, and `limits.converter value="SONG"` removes the 
 
 ### A song without the field
 
-Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each group, and 2 MB for samples and tables. [The processor window](memory.md#choosing-how-many-notes-sound-at-once) can raise the places to 512 or 2,048, and the memory is then 8 MB with 40 MB more for long samples. The first limit that you set on the song keeps these amounts as limits.
+Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each group, and 2 MB for samples and tables. The first limit that you set on the song keeps these amounts as limits.
 
 ## Song
 
@@ -202,7 +202,7 @@ The samples that come with the program do not count.
 | Frames in a second | 25 or 30 |
 | Frames in a painted clip | 64 |
 | Colours in a clip | 256 of 4,096 |
-| Cues on the timeline | 8,000 |
+| Cues in the song | 8,000 |
 | Bars that a cue can be on | 1,000 |
 | Shapes in a motion scene | 16, each with 32 keys |
 | Words of a layer | 49 characters |
@@ -221,7 +221,7 @@ The samples that come with the program do not count.
 
 | What | Limit |
 | --- | --- |
-| Steps in a run | 50,000,000, or 5,000,000 for a line at a console |
+| Steps in a run | 50,000,000, or 5,000,000 for a line of commands |
 | Commands in a run | 5,000 |
 | Times round a `repeat` | 1,048,576 |
 | Items in a list, or characters in a joined string | 65,536 |

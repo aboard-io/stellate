@@ -1,0 +1,54 @@
+{
+ "title": "Movement of a sound",
+ "about": "On the song, a strip under each track shows what moves its sound. Go near it, or press it twice.",
+ "address": "#t3.move",
+ "in": ".mv",
+ "skip": [
+  "/./"
+ ],
+ "controls": [
+  {
+   "part": "Each movement",
+   "name": "Line",
+   "range": "Menu",
+   "about": "Draws a line over the song for one control of the sound."
+  },
+  {
+   "part": "Each movement",
+   "name": "Wave",
+   "range": "Menu",
+   "about": "Adds a slow wave that moves one control."
+  },
+  {
+   "part": "Each movement",
+   "name": "Options",
+   "range": "Button",
+   "about": "Opens the rest of the controls of a wave.",
+   "on": "/^Options for the wave/"
+  },
+  {
+   "part": "Each movement",
+   "name": "Shape",
+   "range": "14 choices",
+   "about": "Chooses the shape of the wave."
+  },
+  {
+   "part": "Each movement",
+   "name": "In time",
+   "range": "21 choices",
+   "about": "Sets the length of the wave in the time of the song."
+  },
+  {
+   "part": "Each movement",
+   "name": "Speed",
+   "range": "0 to 127",
+   "about": "Sets the speed, when the wave is not in time."
+  },
+  {
+   "part": "Each movement",
+   "name": "Amount",
+   "range": "0 to 100",
+   "about": "Sets how far the wave moves the control."
+  }
+ ]
+}

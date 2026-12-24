@@ -71,8 +71,14 @@ A page is done when the last line says 0 missing, 0 not there, 0 broken, 0 again
 ## The rest
 
 `repl.json` is `{about, intro, guide, commands: {word: sentence}}`. `keys.json` is `{about, intro, guide, groups: [{title, about, keys: [[key, what it does]]}]}`.
-`controls.json` is `{about, intro, guide, screens: [NAME, ...]}`, and each window of the Studio is `controls/NAME.json`,
-`{title, about, address, controls: [{name, range, about, tip}]}`. `tip` is what the program says of the control: its tip, or its name
-for a screen reader. `node tools/manual/screens.mjs NAME` (Playwright by NODE_PATH) opens the window and lists what is on it and not in the
-file, and the other way round.
+`controls.json` is `{about, intro, guide, screens: [NAME, ...]}`, and each screen of the window is `controls/NAME.json`:
+
+    { "title": "The drawer", "about": "...", "address": "#t1.sound", "do": ["click:Mix"], "in": ".dock .body",
+      "shares": ["limits"], "skip": ["/^More of /"], "controls": [{ "part": "...", "name": "...", "range": "...", "about": "...", "on": "/^Menu for /", "sometimes": true }] }
+
+`address` and `do` bring the screen up (the actions of `tools/manual/drive.mjs`), and `in` is the part of the page that is read. `about` is one
+plain sentence. `on` is what the screen calls the control, when that is not its name. `sometimes` marks one that depends on the song. `shares`
+names the lists whose controls this screen has too, so each control is written once. `skip` names the controls that the list leaves out on
+purpose, such as the keys of the piano and the knobs of one kind of sound. `node tools/manual/screens.mjs NAME` (Playwright by NODE_PATH)
+opens the screen and lists what is on it and not in the file, and the other way round. `--read` prints everything it finds, to write from.
 `explained.json` lists what is left out on purpose: `[{kind, match, why}]`. `examples.json` and `results.json` are written by the tools.

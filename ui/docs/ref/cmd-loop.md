@@ -31,6 +31,7 @@ Table: Commands on this page
 | [`dj.pitch`](#dj-pitch) | Makes a deck play faster or slower. |
 | [`dj.play`](#dj-play) | Plays a deck, or stops it. |
 | [`dj.seek`](#dj-seek) | Moves a deck to another place in its song. |
+| [`dj.song`](#dj-song) | Puts one of the library's songs on a deck. |
 | [`dj.sync`](#dj-sync) | Sets the speed of a deck so that its tempo is the same as the other one. |
 | [`dj.xfade`](#dj-xfade) | Moves the crossfader between the two decks. |
 | [`loop.bar`](#loop-bar) | Sets the bar where `loop.keep` puts a loop. |
@@ -394,6 +395,30 @@ Needs: a song on the deck that has finished loading. Changes: the deck, not the 
 This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
 
 See also: [`dj.cue`](cmd-loop.md#dj-cue), [`dj.nudge`](cmd-loop.md#dj-nudge).
+
+## dj.song
+
+```text
+dj.song deck=WHOLE file=TEXT [name=TEXT]
+```
+
+Puts one of the library's songs on a deck.
+
+Table: Arguments of dj.song
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deck` | whole number | Yes |  |  | 0 for deck A, 1 for deck B. |
+| `file` | string | Yes |  |  | The song's file, such as "river.json". |
+| `name` | string | No |  |  | The name to show for it. |
+
+```spl alone
+dj.song deck=0 file="river.json"
+```
+
+The song does not change.
+
+See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.cue`](cmd-loop.md#dj-cue).
 
 ## dj.sync
 
@@ -3238,4 +3263,4 @@ See also: [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.chord`
 - [Playing live](../live.md)
 - [Samples](../samples.md)
 - [Ageing and loss](../aging.md)
-- [The timeline](../timeline.md)
+- [The page of the song](../timeline.md)

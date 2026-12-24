@@ -1,0 +1,95 @@
+{
+ "title": "The Export room",
+ "about": "Makes files from the song: its sound, its notes or its video.",
+ "address": "#room:export/in",
+ "in": ".nroom",
+ "skip": [
+  "/, bars \\d/"
+ ],
+ "controls": [
+  {
+   "part": "What",
+   "name": "What",
+   "range": "The song, Each sound, The notes, Video",
+   "about": "Chooses what the file holds.",
+   "on": "/^(the song|each sound|the notes|video)$/"
+  },
+  {
+   "part": "What",
+   "name": "Written as",
+   "range": "MIDI, MusicXML, Both",
+   "about": "Chooses the kind of file for the notes. It is there with The notes on.",
+   "sometimes": true
+  },
+  {
+   "part": "What",
+   "name": "MIDI files",
+   "range": "One, One for each sound too",
+   "about": "Adds a MIDI file for each track.",
+   "sometimes": true
+  },
+  {
+   "part": "What",
+   "name": "The notes",
+   "range": "As they are played, As they are written",
+   "about": "Puts in the notes with every change that the song makes to them, or as the Notes tab shows them.",
+   "sometimes": true
+  },
+  {
+   "part": "Which bars",
+   "name": "A part",
+   "range": "Press or drag",
+   "about": "Chooses the bars of this part. Drag over several parts to take them all.",
+   "on": "/, bars? \\d/",
+   "sometimes": true
+  },
+  {
+   "part": "Which bars",
+   "name": "The whole song",
+   "range": "ON, OFF",
+   "about": "Chooses every bar."
+  },
+  {
+   "part": "Which bars",
+   "name": "From bar",
+   "range": "1 to the last bar",
+   "about": "Sets the first bar of the file."
+  },
+  {
+   "part": "Which bars",
+   "name": "To bar",
+   "range": "1 to the last bar",
+   "about": "Sets the last bar of the file."
+  },
+  {
+   "part": "Sound",
+   "name": "Quality",
+   "range": "16-bit, 24-bit, 32-bit",
+   "about": "Sets the word length of the sound file."
+  },
+  {
+   "part": "Sound",
+   "name": "Rate",
+   "range": "44.1 kHz, 48 kHz, 96 kHz",
+   "about": "Sets the sample rate of the sound file."
+  },
+  {
+   "part": "Sound",
+   "name": "The end",
+   "range": "Cut, Rings 10 s, Rings 30 s",
+   "about": "Sets how long the last notes and echoes go on after the last bar."
+  },
+  {
+   "part": "Sound",
+   "name": "Master",
+   "range": "8 choices",
+   "about": "Chooses how the song is finished. It is part of the song, so you hear it here too."
+  },
+  {
+   "part": "Make it",
+   "name": "Export",
+   "range": "Button",
+   "about": "Makes the file and saves it."
+  }
+ ]
+}

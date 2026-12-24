@@ -60,8 +60,10 @@ const cell = (src, from = {}) => queue(async () => {
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0, out: [] }; }
   const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : JSON.parse(JSON.stringify(v)), cmds = /** @type {string[]} */ ([]);
   drawing = null;
+  // (the recordings are 20 MB, so that page has none: a script that uses them borrows this page's, each time a list of its own)
+  if (/sample|studio|gm-bank/i.test(src + (from.uses || []).join())) { await (root.S88Web && root.S88Web.banks ? root.S88Web.banks() : null); w.S88.samples = root.S88.samples.slice(); }
   await w.S88C.exec('song.init', {}, { confirmed: true });
-  if (!from.song) { U.track = 0; U.arrange.at = 0; } // (nothing of the last cell's: an empty song is entered at its first track)
+  if (!from.song) { U.track = 0; U.arrange.at = 0; if (U.motion) Object.assign(U.motion, { scene: 0, sel: 0, at: 0 }); } // (nothing of the last cell's: an empty song is entered at its first track)
   if (from.song) { w.S88C.exec('song.load', { song: copy(from.song), fresh: true }); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),

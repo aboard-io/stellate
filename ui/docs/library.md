@@ -1,158 +1,164 @@
 # The Library
+
 <!-- guide -->
 
-The Library is the window that holds everything that comes with STELLATE: songs, genres, studios, racks, effects, pictures, lessons and this manual. You can look at an item, hear it, open it, or read the script that makes it.
+The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. The finder lists it, and the map shows it. You can look at a thing, hear it, use it, or go to the place where it stands.
 
 ## Purpose
 
-Use the Library to find something to play, to learn from or to put in your own song. The page beside it, **SOURCE**, shows the scripts of all these items and lets you change them.
+Use the Library to find a sound for a track, a song to learn from, a studio to play in, or a page of this manual. What you keep yourself is in it too: your songs, your sounds and your scripts.
 
-Your own songs are not in the Library. To open one that you saved, see [Songs and files](files.md). To load a sound on a track, use the list of sounds on the track itself: see [Sound](sound.md).
+## The finder
 
-## The Library window
+![The finder: 1 the words that you look for, 2 a shelf with what matches, 3 the thing in hand, 4 hears it, 5 puts it on the chosen track, 6 goes to its place on the map](img/library-window.png)
 
-The **LIBRARY** button in the top bar opens the Library at the place that you used last. Three buttons under the top bar choose the page.
+The finder opens at the left of the window. The song stays in view and can go on playing.
 
-Table: The pages
+Table: The finder
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **TIMELINE** | Button | None | Closes the Library and shows the tracks. |
-| **LIBRARY** | Button | On | Shows the items of the program, with a picture of each. |
-| **SOURCE** | Button | None | Shows the scripts, an editor and a console. |
+| **Find anything** | Text | Empty | Shows what has these words in its name, its kind or its description. |
+| A shelf | 12 shelves | None | Shows one kind of thing. The number is how many there are. |
+| **Library** and the names after it | Button | None | Go back to the shelves, or to a group. |
+| Cross | Button | None | Closes the finder. |
 
-![The Library: 1 the three pages, 2 the kinds, 3 the search field, 4 the list, 5 the picture of the item, 6 what you can do with it, 7 the facts about it](img/library-window.png)
+Table: The shelves
 
-The window has three parts. The first holds the kinds of item, the second the list of one kind, and the third the item that you chose. The number beside a kind is the number of items in it. On a narrow window you see one part at a time, and the buttons **KINDS** and **LIST** go back.
-
-Table: The kinds
-
-| Kind | What it has |
+| Shelf | What it has |
 | --- | --- |
-| **Everything** | Every item of the other kinds. |
-| **Songs** | Demo songs, bands and scores: see [Taking scores apart](scores.md). |
-| **Studios** | Small instruments, lessons and desks: see [Studios and rooms](studios.md). |
+| **Sounds** | Instruments and drum kits, by family. |
+| **Effects** | Effects for a track, by family. |
+| **Parts** | What a sound is built from: recordings, waves, models, and transforms for notes. |
+| **Songs** | Your songs, the demo songs, bands and scores: see [Taking scores apart](scores.md). |
+| **Genres** | Styles that the composer can write in: see [Genres](genres.md). |
 | **Racks** | Modular synthesizers: see [Racks](racks.md). |
-| **Effects** | Effects that you can put on a track, by family, and the chains that make a sound old. |
+| **Studios** | Small instruments and desks: see [Studios and rooms](studios.md). |
 | **Pictures** | Scenes that move with a song: see [Video](video.md). |
-| **Learn** | Lessons, pieces to follow along with, this manual and the list of icons. |
-| **Genres** | Genres that the composer can write in, by family: see [Genres](genres.md). |
+| **Learn** | Lessons, and pieces to follow along with. |
+| **Scripts** | Scripts in SPL that you can read and change. |
+| **Commands** | What you can do by typing. |
+| **Manual** | The chapters of this manual. |
 
-A click on a kind opens it and shows its groups under it, such as **Demo songs**, **Bands** and **Scores**.
+## Finding a thing
 
-The first button of the third part opens the item. Its name says how.
+To find a thing by its name or its subject:
 
-Table: What you can do with an item
+1. Click **Library** in the bar, or press the key /.
+   The finder opens, ready for you to type.
+2. Type a word, such as `acid`.
+   The list shows what matches, shelf by shelf.
+3. Click a line that says how many there are, such as "All 23", to see the rest of a shelf.
+4. Press the down arrow until you reach the thing.
+   It is now in hand, with its description at the foot. A sound plays.
+5. Click one of its buttons.
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **OPEN SONG** | Button | None | Replaces the open song with this song or score. |
-| **MAKE A SONG** | Button | None | Replaces the open song with a new one in this genre, and opens the composer. |
-| **ADD TO TRACK** | Button | None | Puts an effect in the first free insert of the selected track. |
-| **WATCH** | Button | None | Opens a picture and plays it. |
-| **READ** | Button | None | Opens a page of the manual. |
-| **OPEN** | Button | None | Opens a studio, a lesson or a rack. |
-| **HEAR**, **STOP** | Button | Stopped | Plays a song or a genre and leaves the open song alone. |
-| **MAKE MY OWN** | Button | None | Makes a copy of a genre and opens it in the genre editor. |
-| **EDIT SPL** | Button | None | Opens the script of the item in **SOURCE**. |
+Table: What you can do with the thing in hand
 
-> **Warning:** **OPEN SONG** and **MAKE A SONG** replace the open song at once. Undo in the top bar brings it back.
+| Control | Function |
+| --- | --- |
+| **Hear** | Plays the thing. The open song does not change. |
+| **Use on** and the name of a track | Puts a sound or an effect on the chosen track. |
+| **Open** | Opens a song, a studio, a rack, a lesson or a page. |
+| **Write a song** | Writes a new song in a genre. |
+| **Change it first** | Opens the Compose room with the genre, before it writes. |
+| **Show** | Goes to the place on the map where the thing stands. |
+| **Put it away** | Lets go of the thing. |
 
-## Finding and opening an item
+A click on a line goes further than the arrow keys. A click on a studio, a rack, a lesson, a script or a chapter opens it. A click on a sound plays it.
 
-To find an item by its name or its subject:
+> **Warning:** A click on a song opens it, and a click on a genre writes a song in it. Both replace the open song at once. Undo brings it back.
 
-1. Click **LIBRARY** in the top bar.
-   The Library opens.
-2. Click **Everything**.
-3. Type a word in the field **Search the library**.
-   The list shows only the items that have the word in their name or description. The numbers beside the kinds count the matches.
-4. Click a kind to see its matches first.
-   The other matches follow under **Elsewhere**.
-5. Click an item.
-   The third part shows its picture and describes it.
-6. Click its first button.
-   The item opens.
-
-Escape or **CLEAR SEARCH** empties the field.
-
-Table: The keys of the Library
+Table: The keys of the finder
 
 | Key | Function |
 | --- | --- |
-| Up, Down, Page Up, Page Down | Move through the list, also while you type in the field. |
-| Return | Opens the selected item. A double-click does the same. |
-| A letter | Goes to the search field and types there. |
-| Escape | Clears the search. With no search, it goes back to the timeline. |
+| Down, Up | Go through the list. The thing that you reach is the one in hand. |
+| Return | Does the first thing that you can do with the one in hand. |
+| Escape | Clears the words, then goes back to the shelves, then closes the finder. |
+
+## Finding a thing on the map
+
+You can do the same with no finder. Click **Map** in the bar, then an area such as **Sounds**, and go on until you see the thing. Its controls and its buttons are on it.
+
+An area is as large as its number of things, and the number stands beside its name when you are near.
 
 ## Hearing a song before you open it
 
 To hear a song and keep the one that is open:
 
-1. Click **Songs**.
-2. Click a song.
-   The third part shows its tempo, its length and its tracks.
-3. Click **HEAR**.
-   The song plays, and the button becomes **STOP**. The open song does not change.
-4. Click **STOP**.
+1. Open the finder, and click **Songs**.
+2. Click a group, such as **Demo songs**.
+3. Press the down arrow until you reach a song.
+4. Click **Hear**.
+   The song plays, and the button becomes **Stop**. The open song does not change.
+5. Click **Stop**.
 
 ## Putting an effect on a track
 
 To put an effect from the Library on a track:
 
-1. Click the track on the timeline to select it.
-2. Click **LIBRARY**.
-3. Click **Effects**.
-   The list shows the families, such as Echo and Distortion.
-4. Click an effect.
-   The third part shows its knobs.
-5. Click **ADD TO TRACK**.
-   The timeline returns and shows the effects of the track, with the new one in the first free insert.
+1. Click the head of the track.
+2. Open the finder, and click **Effects**.
+   The list shows the families, such as Echo and Space.
+3. Click an effect.
+4. Click **Use on**, which has the name of the track after it.
+   The effect is the last one of the track. The tab **Effects** shows it.
 
-A track has a fixed number of inserts. When all of them are taken, remove one first. [Effects](effects-rack.md) describes the inserts.
+A track has a fixed number of places for effects. When all of them are taken, remove one first. [Effects](effects-rack.md) describes them.
 
 ## Making a song from a genre
 
 To make a song in a genre:
 
-1. Click **Genres**.
-   The families appear under it.
-2. Click a genre in the list.
-   The third part shows its tempo, where it comes from, its players and the genres near it.
-3. Click **HEAR** to hear an example.
-4. Click **MAKE A SONG**.
-   A new song replaces the open one, and the composer opens at this genre.
+1. Open the finder, and click **Genres**.
+2. Click a family.
+3. Press the down arrow until you reach a genre.
+   Its players are named at the foot.
+4. Click **Hear** to hear an example.
+5. Click **Write a song**.
+   A new song in that genre replaces the open one.
 
-[Genres](genres.md) describes the composer and the genre editor.
+[Genres](genres.md) describes the Compose room and how to change a genre.
 
 ## Reading and changing a script
 
-**SOURCE** shows the scripts that make the songs, genres, studios, effects and screens. **EDIT SPL** on an item opens it there.
+A script on the shelf **Scripts** opens in the Script room, where you can read it, change it and run it.
 
-![The scripts: 1 the search field, 2 the kinds of script and the scripts of one kind, 3 the name, 4 the buttons, 5 the script, 6 the state of the script, 7 the parts of the script](img/library-source.png)
+![The Script room: 1 the track that it works on, 2 plays a copy, 3 changes the open song, 4 keeps it as your own, 5 the script, 6 the answers, 7 the line for commands](img/library-source.png)
 
-To change the open song through its script:
+Table: The Script room
 
-1. Click **SOURCE**.
-2. Click **Songs** under Music.
-   The songs appear under it. The first is the open one.
-3. Click **This Song**.
-   The script appears in the middle.
-4. Change the script. For example, change the number after `bpm`.
-5. Click **APPLY**.
-   The song changes to what the script says.
+| Control | Function |
+| --- | --- |
+| **On** | Chooses the track that the script works on. |
+| **Listen** | Runs the script on a copy and plays it. The open song does not change. |
+| **Run on the song** | Runs the script on the open song. |
+| **Keep as yours** | Keeps the script in this browser, on the shelf **Scripts**. |
+| **Do it** | Runs the one line at the foot. |
 
-The browser keeps your copy of a song that came with the program. **REVERT** brings the original back. A change to the libraries of music theory lasts until the page is loaded again. For most other scripts, **APPLY** checks the change and does not keep it. [Tools](spl-tools.md#the-source-page) describes every button and key of the page.
+To hear a script and then use it:
+
+1. Open the finder, and click **Scripts**.
+2. Click a group.
+3. Click a script in it.
+   The Script room opens with the text.
+4. Click **Listen**.
+   The script runs on a copy of the song, and you hear it.
+5. Click **Run on the song**.
+   The open song changes. Undo takes it back.
+
+[Tools for SPL](spl-tools.md) describes the rest of the room.
 
 ## Notes
 
-- Each item has an address, such as [the song RIVER](#/library/songs/song:river) or [its script](#/source/songs/river). A link to the address opens the item.
-- A studio opens inside the Library with a song of its own. The open song is not changed until you click **KEEP AS MY SONG**.
+- Each thing has an address, such as [the keyboard sounds](#sounds.keys) or [the studio Acid](#studio:acid/in). A link to the address goes to it.
+- A studio plays a song of its own. The open song is not changed until you keep what you made.
 
 ## Related topics
 
-- [About this manual](about-manual.md) for the manual inside the Library
+- [About this manual](about-manual.md) for the manual in the window
 - [Songs and files](files.md) for your own songs
-- [Studios and rooms](studios.md) for what you can do in a room
+- [Studios and rooms](studios.md) for what you can do in a studio
 - [Genres](genres.md) for making a song from a genre
 - [The SPL language](spl.md) for how to read the scripts

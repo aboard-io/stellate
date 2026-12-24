@@ -25,6 +25,7 @@ Table: Commands on this page
 | [`design.genre.curve`](#design-genre-curve) | Sets how the energy goes from the start of a song to its end. |
 | [`design.genre.cycle`](#design-genre-cycle) | Sets the chord of one bar in the chords of a section. |
 | [`design.genre.density`](#design-genre-density) | Sets how many hits the drums have in a bar. |
+| [`design.genre.dial`](#design-genre-dial) | Sets one habit of a genre's players, such as how often the bass walks or how often a trill comes in, from 0 to 100. |
 | [`design.genre.drum`](#design-genre-drum) | Changes one step of the drums in turn: a rest becomes a hit, a hit an accent, and an accent a rest. |
 | [`design.genre.drums`](#design-genre-drums) | Sets the whole bar of drums as text. |
 | [`design.genre.each`](#design-genre-each) | Sets how often the band makes a new choice between a theme and its variations. |
@@ -488,6 +489,23 @@ design.genre.density value=10
 The song does not change.
 
 See also: [`design.genre.drums`](cmd-design-genre.md#design-genre-drums), [`design.genre.drum`](cmd-design-genre.md#design-genre-drum).
+
+## design.genre.dial
+
+```text
+design.genre.dial name=TEXT value=WHOLE
+```
+
+Sets one habit of a genre's players, such as how often the bass walks or how often a trill comes in, from 0 to 100. At its usual value the dial is left out of the genre.
+
+Table: Arguments of design.genre.dial
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the dial, such as "trills", "walking", "fills" or "ghosts". |
+| `value` | whole number | Yes |  |  | 0 for never, 100 for as much as it can. |
+
+See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open), [`design.genre.save`](cmd-design-genre.md#design-genre-save).
 
 ## design.genre.drum
 

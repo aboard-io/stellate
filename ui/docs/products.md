@@ -26,7 +26,7 @@ You do not have to choose at the start. A song that the Composer wrote opens in 
 
 A song is the thing that they share. It has tracks, patterns and sounds, and each product writes into it.
 
-SPL is how work passes between them. Everything in a song can be written as a script, and running the script makes the song again. A sound, a rack, a genre and a piece from Play are scripts too, and **SOURCE** in the Library shows them.
+SPL is how work passes between them. Everything in a song can be written as a script, and running the script makes the song again. A sound, a rack, a genre and a piece from Play are scripts too, and the shelf **Scripts** in the Library has many of them.
 
 This cell uses four of the products. The Composer writes a song, and three of its tracks take new sounds.
 
@@ -42,16 +42,9 @@ track.select t=3
 preset.load for="patch" name="Lead singer, sung" t=3
 ```
 
-The bass is now a rack, the next track is a sampled kalimba, and the one after it sings. Press the play button under the cell to hear them together.
+The bass is now a rack, the next track is a sampled kalimba, and the one after it sings. Click **Hear** under the cell to hear them together.
 
-To see the open song as a script:
-
-1. Click **LIBRARY** in the top bar.
-2. Click **SOURCE**.
-   The list of every script opens.
-3. Click **Songs**.
-4. Click **THIS SONG**.
-   The script of the open song appears.
+**Use as the song** makes the result your open song, and Undo brings the other one back.
 
 ## Composer
 
@@ -61,18 +54,17 @@ Use it when you want a song to start from, or a part that you can change. You ma
 
 To open the Composer:
 
-1. Click **LIBRARY** in the top bar.
-2. Click **Genres**.
-   The genres appear in groups.
-3. Click a genre.
-   What the genre is, and genres near it, appear at the right.
-4. Click **HEAR** to listen to it.
-5. Click **MAKE A SONG**.
-   The compose window opens with a song in that genre.
+1. Click the name of the song in the bar.
+2. Choose **Write a new song**.
+   The Compose room opens.
+3. Choose a genre, or start from an idea of your own.
+4. Turn the dials, and listen to what they do.
+5. Write the song.
+   It becomes the open song.
 
-**SONG > Compose** has the other ways in: step by step, from a motif, from an energy curve, and the genre editor with its dials.
+A genre in the finder has **Write a song**, which writes one at once.
 
-It gives the others a song, on the timeline. A genre is a script too, so SPL can write one, and `band.newSong` makes a song from a script.
+It gives the others a song, with its tracks and parts. A genre is a script too, so SPL can write one, and `band.newSong` makes a song from a script.
 
 Read next: [Genres and the composer](genres.md), [Chords](chords.md) and [Generative music](generative.md).
 
@@ -82,11 +74,11 @@ The Studio is where a song is put together. It shows time from left to right and
 
 Use it for every song that you want to finish. The other products lead here.
 
-The Studio is the first page of STELLATE. To come back to it from another page, click **TIMELINE**.
+The Studio is what you see when STELLATE opens: the song, with the drawer under it. To come back to it from another place, click **Song** in the bar.
 
-It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **SONG > Export: sound, stems, MIDI** makes files for other programs.
+It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export** in the menu of the song makes files for other programs.
 
-Read next: [The Studio window](studio-window.md), [The timeline](timeline.md) and [Mixing](mixing.md).
+Read next: [The window](studio-window.md), [The page of the song](timeline.md) and [Mixing](mixing.md).
 
 ## Modeler
 
@@ -96,11 +88,12 @@ Use it when a preset is close to what you want, or when you want an instrument t
 
 To open the Modeler on a track:
 
-1. Move the pointer to the head of a melodic track on the timeline.
-2. Click the button for sound and mix, the last of the four small buttons under **VOL**.
-   The sound of the track opens in its row.
-3. Click the kind of sound you want, such as **NEURON** or **CUBE**.
-4. Click the name of the sound to choose a preset of that kind.
+1. Click the head of a track.
+2. Click the tab **Sound** in the drawer.
+   The boxes of the sound appear.
+3. Click **Shape it**.
+   The NEURON room opens with this sound. It shows the voices and what moves them.
+4. Click **Close** in the bar to go back to the song.
 
 It gives the others an instrument. The sound belongs to the track, so the Composer's notes play it, and the Rack can stand in its place. In a script, the `instrument` libraries build one from parts.
 
@@ -114,13 +107,14 @@ Use it when you want to choose the parts of a sound and their order, or to let s
 
 To open the Rack:
 
-1. Click **LIBRARY** in the top bar.
+1. Click **Library** in the bar.
 2. Click **Racks**.
    The racks appear in groups.
-3. Double-click a rack, for example **Cabinet 55**.
+3. Click a group, such as **Cabinets**.
+4. Click a rack, for example Cabinet 55.
    The rack opens with its modules and its cables, and the song has a new track that plays it.
 
-It gives the others a sound, on a track that the Studio mixes. The [Eurorack](#/rack) is a case that you fill yourself, and it plays from a track too. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
+It gives the others a sound, on a track that the Studio mixes. The [Eurorack](#sys:eurorack/in) is a case that you fill yourself, and it plays from a track too. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
 
 Read next: [Modular racks](racks.md).
 
@@ -132,10 +126,12 @@ Use it for a lead line with words, a choir, or a speaker. You make a track that 
 
 To open the Voice:
 
-1. Click **TRACK** in the top bar.
-2. Click **Neural Voice (VOX-ML)**.
-   A track with a voice appears.
-3. Type the words in the lyrics field of the track.
+1. Click the head of the track that is to sing.
+2. Choose **Change the sound** in its menu.
+   The finder opens at the sounds.
+3. Click **Voice**, and choose a singer.
+4. Click **Use on**.
+   The notes of the track are now sung. The tab **Sound** has a box for the words.
 
 It gives the others a singer on a track, which the Studio mixes as any other. The Composer can write the tune that it sings. In a script, the `voice` and `word` commands set the singer and the words.
 
@@ -149,10 +145,11 @@ Use it to do a thing many times, to do it exactly, or to do something that has n
 
 To open SPL:
 
-1. Click the command line in the **REPL** row at the top of the timeline.
-2. Type `bpm 118` and press Return.
+1. Go to [the Script room](#room:script/in).
+   It has a field for a script, and a line for commands at the foot.
+2. Type `bpm 118` in the line at the foot, and press Return.
    The tempo of the song changes.
-3. Click **SOURCE** in the Library to read and change longer scripts.
+3. Open a script from the shelf **Scripts** in the finder to read and change a longer one.
 
 It joins the others. Each product writes what it made as SPL, and runs what another wrote.
 
@@ -166,13 +163,14 @@ Use it to begin without a plan, or for ten minutes with no song in mind. You mak
 
 To open an instrument from Play:
 
-1. Click **LIBRARY** in the top bar.
+1. Click **Library** in the bar.
 2. Click **Studios**.
    The groups appear, from **Things to play with** to **Mixing and parts**.
-3. Double-click **Stellate 85**, **Drone Lab** or another one.
-   The instrument opens in place of the timeline.
+3. Click a group.
+4. Click Stellate 85, Drone Lab or another one.
+   The instrument fills the window.
 
-It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **KEEP IN SONG** too. In a room such as Acid Line, **KEEP AS MY SONG** replaces the open song with the one that you made there.
+It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **KEEP IN SONG** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
 
 Read next: [Studios and rooms](studios.md).
 

@@ -44,16 +44,22 @@ Table: Commands on this page
 | [`sound.add`](#sound-add) | Adds a copy of the track's sound to the track's list of sounds. |
 | [`sound.algo`](#sound-algo) | Chooses how the four operators connect: which ones are heard, and which ones bend another. |
 | [`sound.audition`](#sound-audition) | Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others. |
+| [`sound.blend`](#sound-blend) | Where between its four voices the sound is: 0, 0 is voice 1; 100, 0 voice 2; 0, 100 voice 3; 100, 100 voice 4. |
+| [`sound.blended`](#sound-blended) | Blend the voices by one point, or leave each at its own level. |
 | [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program as a modelled instrument, with no recordings, on operator A of the selected track. |
 | [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
 | [`sound.edit`](#sound-edit) | Brings another sound of the track to the front, so that the sound commands and pages change it. |
+| [`sound.feed`](#sound-feed) | Another track works on a voice, in the ways one voice works on another. A voice hears one track. |
 | [`sound.gm`](#sound-gm) | Loads one of the sounds of THE GM CARD, a set of recorded instruments, into the selected track. |
 | [`sound.init`](#sound-init) | Resets the selected sound to a plain saw wave: operator A plays the saw, and operators B, C and D are off. |
+| [`sound.join`](#sound-join) | One voice works on another: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
 | [`sound.keep`](#sound-keep) | Saves the selected sound in the library as a preset of your own. |
 | [`sound.name`](#sound-name) | Names the selected sound. |
 | [`sound.pad`](#sound-pad) | Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it. |
 | [`sound.put`](#sound-put) | Puts a whole sound on the selected track, or on the selected pad of a drum track: a patch, a drum kit, clips, a studio or a rack. |
 | [`sound.remove`](#sound-remove) | Removes an added sound from the track. |
+| [`sound.round`](#sound-round) | Two waves carry the blend of the voices round and round, or let it stand again. |
+| [`sound.voice`](#sound-voice) | One whole voice of the sound put in place, as an operator. With none given it is taken out, with what it did to the others. |
 
 ## morph.aimPoint
 
@@ -875,6 +881,33 @@ The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad).
 
+## sound.blend
+
+```text
+sound.blend x=NUMBER y=NUMBER
+```
+
+Where between its four voices the sound is: 0, 0 is voice 1; 100, 0 voice 2; 0, 100 voice 3; 100, 100 voice 4.
+
+Table: Arguments of sound.blend
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `x` | number | Yes |  |  | The place along the X axis of the cube, 0 to 127. |
+| `y` | number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
+
+See also: [`sound.algo`](cmd-sound.md#sound-algo), [`sound.audition`](cmd-sound.md#sound-audition), [`sound.blended`](cmd-sound.md#sound-blended), [`sound.builtGm`](cmd-sound.md#sound-builtgm).
+
+## sound.blended
+
+```text
+sound.blended
+```
+
+Blend the voices by one point, or leave each at its own level.
+
+See also: [`sound.audition`](cmd-sound.md#sound-audition), [`sound.blend`](cmd-sound.md#sound-blend), [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid).
+
 ## sound.builtGm
 
 ```text
@@ -958,6 +991,25 @@ song.tracks[2].sounds[0].patch.name: was "INIT", now "KEYS SOFT"
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.remove`](cmd-sound.md#sound-remove).
 
+## sound.feed
+
+```text
+sound.feed from=WHOLE to=WHOLE mode=WHOLE amt=NUMBER
+```
+
+Another track works on a voice, in the ways one voice works on another. A voice hears one track.
+
+Table: Arguments of sound.feed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes |  |  |  |
+| `to` | whole number | Yes |  |  |  |
+| `mode` | whole number | Yes |  |  |  |
+| `amt` | number | Yes |  |  |  |
+
+See also: [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid), [`sound.edit`](cmd-sound.md#sound-edit), [`sound.gm`](cmd-sound.md#sound-gm), [`sound.init`](cmd-sound.md#sound-init).
+
 ## sound.gm
 
 ```text
@@ -1003,6 +1055,25 @@ and 46 more changes
 ```
 
 See also: [`op.init`](cmd-op.md#op-init), [`preset.load`](cmd-sound.md#preset-load), [`sound.name`](cmd-sound.md#sound-name).
+
+## sound.join
+
+```text
+sound.join from=WHOLE to=WHOLE mode=WHOLE amt=NUMBER
+```
+
+One voice works on another: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows.
+
+Table: Arguments of sound.join
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes |  |  |  |
+| `to` | whole number | Yes |  |  |  |
+| `mode` | whole number | Yes |  |  |  |
+| `amt` | number | Yes |  |  |  |
+
+See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.init`](cmd-sound.md#sound-init), [`sound.keep`](cmd-sound.md#sound-keep), [`sound.name`](cmd-sound.md#sound-name).
 
 ## sound.keep
 
@@ -1143,6 +1214,33 @@ song.tracks[2].sounds: removed
 ```
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.edit`](cmd-sound.md#sound-edit).
+
+## sound.round
+
+```text
+sound.round
+```
+
+Two waves carry the blend of the voices round and round, or let it stand again.
+
+See also: [`sound.put`](cmd-sound.md#sound-put), [`sound.remove`](cmd-sound.md#sound-remove), [`sound.voice`](cmd-sound.md#sound-voice).
+
+## sound.voice
+
+```text
+sound.voice k=WHOLE [op=MAP]
+```
+
+One whole voice of the sound put in place, as an operator. With none given it is taken out, with what it did to the others.
+
+Table: Arguments of sound.voice
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `op` | map | No |  |  |  |
+
+See also: [`sound.remove`](cmd-sound.md#sound-remove), [`sound.round`](cmd-sound.md#sound-round).
 
 ## Related topics
 

@@ -1,0 +1,23 @@
+{
+ "title": "The key and scale menu",
+ "about": "Press the key in the bar to open this menu. Notes that you write snap to this scale, and the chords follow it.",
+ "address": "#song",
+ "do": [
+  "click:css=.lcd button#2"
+ ],
+ "in": ".pl-pop",
+ "controls": [
+  {
+   "name": "Key",
+   "range": "C to B",
+   "about": "Sets the key note of the song.",
+   "on": "/^[A-G][b#]?$/"
+  },
+  {
+   "name": "Scale",
+   "range": "16 choices",
+   "about": "Sets the scale of the song. [Scales](ref/ref-scales.md) lists them.",
+   "on": "/^(major|minor|dorian|phrygian|lydian|mixolydian|harmonic min|penta .*|blues|hijaz|shur|homayun|chahargah|pelog|chromatic)$/"
+  }
+ ]
+}

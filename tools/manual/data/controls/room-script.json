@@ -1,0 +1,60 @@
+{
+ "title": "The Script room",
+ "about": "Holds a script in SPL, which can make a sound, a part or a whole song.",
+ "address": "#room:script/in",
+ "in": ".nroom",
+ "controls": [
+  {
+   "name": "The sound it works on",
+   "range": "Each track",
+   "about": "Chooses the track that `track` means in the script."
+  },
+  {
+   "name": "Listen",
+   "range": "ON, OFF",
+   "about": "Runs the script on a copy and plays it. The song is not changed."
+  },
+  {
+   "name": "Run on the song",
+   "range": "Button",
+   "about": "Runs the script on the song. One Undo takes it all back."
+  },
+  {
+   "name": "Keep as yours",
+   "range": "Button",
+   "about": "Keeps the script in the library."
+  },
+  {
+   "name": "More",
+   "range": "Menu",
+   "about": "Holds New script, From the library, This song as a script, Open a file and Save to a file."
+  },
+  {
+   "part": "The script",
+   "name": "Script",
+   "range": "Text",
+   "about": "Holds the script. [SPL](spl.md) teaches the language."
+  },
+  {
+   "part": "Console",
+   "name": "Console",
+   "range": "Text",
+   "about": "Takes one command at a time. The words before it name the track and the part.",
+   "on": "/^[^,]+, [^,]+$/",
+   "sometimes": true
+  },
+  {
+   "part": "Console",
+   "name": "Do it",
+   "range": "Button",
+   "about": "Runs the command."
+  },
+  {
+   "part": "Console",
+   "name": "An example",
+   "range": "Button",
+   "about": "Puts an example in the console.",
+   "on": "/^(help|show|= .*|bpm \\d+)$/"
+  }
+ ]
+}

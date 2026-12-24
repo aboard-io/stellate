@@ -8,7 +8,7 @@ Each lab has its own commands, and each keeps its work in the song. A script can
 
 Every lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.
 
-- `drone`: [the Drone Lab](studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
+- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.
 - `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.
 - `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.
 - `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.

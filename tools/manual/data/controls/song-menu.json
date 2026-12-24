@@ -1,0 +1,56 @@
+{
+ "title": "The song menu",
+ "about": "Press the name of the song in the bar to open this menu.",
+ "address": "#song",
+ "do": [
+  "click:css=.bar .song"
+ ],
+ "in": ".pl-pop",
+ "controls": [
+  {
+   "name": "New song",
+   "range": "Button",
+   "about": "Opens an empty song in place of this one."
+  },
+  {
+   "name": "Write a new song…",
+   "range": "Button",
+   "about": "Opens the Compose room, where you start from a genre or from an idea of your own."
+  },
+  {
+   "name": "Open…",
+   "range": "Button",
+   "about": "Opens the finder at Songs, with yours first."
+  },
+  {
+   "name": "Open a file…",
+   "range": "Button",
+   "about": "Opens a file from your computer. [Files](files.md) lists the kinds."
+  },
+  {
+   "name": "Keep a copy",
+   "range": "Button",
+   "about": "Keeps the song in this browser, under its name."
+  },
+  {
+   "name": "Rename…",
+   "range": "Button",
+   "about": "Changes the name of the song."
+  },
+  {
+   "name": "Export…",
+   "range": "Button",
+   "about": "Opens the Export room, for sound, notes and video."
+  },
+  {
+   "name": "Save as a disk",
+   "range": "Button",
+   "about": "Saves a picture of a disk with the whole song inside it."
+  },
+  {
+   "name": "Copy a link",
+   "range": "Button",
+   "about": "Copies a link that holds the whole song."
+  }
+ ]
+}

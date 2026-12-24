@@ -473,6 +473,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.curve](cmd-design-genre.md#design-genre-curve), Genre design commands
 - [design.genre.cycle](cmd-design-genre.md#design-genre-cycle), Genre design commands
 - [design.genre.density](cmd-design-genre.md#design-genre-density), Genre design commands
+- [design.genre.dial](cmd-design-genre.md#design-genre-dial), Genre design commands
 - [design.genre.drum](cmd-design-genre.md#design-genre-drum), Genre design commands
 - [design.genre.drums](cmd-design-genre.md#design-genre-drums), Genre design commands
 - [design.genre.each](cmd-design-genre.md#design-genre-each), Genre design commands
@@ -638,6 +639,7 @@ This index lists every function, library function, command and block word of SPL
 - [dj.pitch](cmd-loop.md#dj-pitch), Looper, tape and deck commands
 - [dj.play](cmd-loop.md#dj-play), Looper, tape and deck commands
 - [dj.seek](cmd-loop.md#dj-seek), Looper, tape and deck commands
+- [dj.song](cmd-loop.md#dj-song), Looper, tape and deck commands
 - [dj.sync](cmd-loop.md#dj-sync), Looper, tape and deck commands
 - [dj.xfade](cmd-loop.md#dj-xfade), Looper, tape and deck commands
 - [djshow](lib-room.md#djshow), The room library
@@ -2366,6 +2368,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.edit](cmd-song.md#song-edit), Song and file commands
 - [song.export](cmd-song.md#song-export), Song and file commands
 - [song.exportStop](cmd-song.md#song-exportstop), Song and file commands
+- [song.import](cmd-song.md#song-import), Song and file commands
 - [song.init](cmd-song.md#song-init), Song and file commands
 - [song.key](cmd-song.md#song-key), Song and file commands
 - [song.load](cmd-song.md#song-load), Song and file commands
@@ -2386,16 +2389,22 @@ This index lists every function, library function, command and block word of SPL
 - [sound.add](cmd-sound.md#sound-add), Sound commands
 - [sound.algo](cmd-sound.md#sound-algo), Sound commands
 - [sound.audition](cmd-sound.md#sound-audition), Sound commands
+- [sound.blend](cmd-sound.md#sound-blend), Sound commands
+- [sound.blended](cmd-sound.md#sound-blended), Sound commands
 - [sound.builtGm](cmd-sound.md#sound-builtgm), Sound commands
 - [sound.builtHybrid](cmd-sound.md#sound-builthybrid), Sound commands
 - [sound.edit](cmd-sound.md#sound-edit), Sound commands
+- [sound.feed](cmd-sound.md#sound-feed), Sound commands
 - [sound.gm](cmd-sound.md#sound-gm), Sound commands
 - [sound.init](cmd-sound.md#sound-init), Sound commands
+- [sound.join](cmd-sound.md#sound-join), Sound commands
 - [sound.keep](cmd-sound.md#sound-keep), Sound commands
 - [sound.name](cmd-sound.md#sound-name), Sound commands
 - [sound.pad](cmd-sound.md#sound-pad), Sound commands
 - [sound.put](cmd-sound.md#sound-put), Sound commands
 - [sound.remove](cmd-sound.md#sound-remove), Sound commands
+- [sound.round](cmd-sound.md#sound-round), Sound commands
+- [sound.voice](cmd-sound.md#sound-voice), Sound commands
 - [sound85](lib-s85.md#sound85), The s85 library
 - [spaced](lib-room.md#spaced), The room library
 - [spacing](lib-room.md#spacing), The room library

@@ -1,0 +1,59 @@
+{
+ "title": "Sound, for recordings",
+ "about": "A track of recordings has no instrument. Each of its clips has a card here, with a picture of the sound.",
+ "address": "#song",
+ "do": [
+  "track:9",
+  "click:Sound"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "limits"
+ ],
+ "skip": [
+  "/^(More of Limits|The sound of )/"
+ ],
+ "controls": [
+  {
+   "name": "Record and edit",
+   "range": "Button",
+   "about": "Opens the Recording room with this track."
+  },
+  {
+   "part": "Each clip",
+   "name": "Level",
+   "range": "-60 to 24 dB",
+   "about": "Sets how loud the clip is."
+  },
+  {
+   "part": "Each clip",
+   "name": "Pitch",
+   "range": "-24 to 24",
+   "about": "Moves the clip up or down, in semitones."
+  },
+  {
+   "part": "Each clip",
+   "name": "Fade in",
+   "range": "From 0 ms",
+   "about": "Sets the time that the clip takes to come in."
+  },
+  {
+   "part": "Each clip",
+   "name": "Fade out",
+   "range": "From 0 ms",
+   "about": "Sets the time that the clip takes to go."
+  },
+  {
+   "part": "Each clip",
+   "name": "Backwards",
+   "range": "ON, OFF",
+   "about": "Plays the clip backwards."
+  },
+  {
+   "part": "Each clip",
+   "name": "Silent",
+   "range": "ON, OFF",
+   "about": "Silences the clip and leaves it in its place."
+  }
+ ]
+}

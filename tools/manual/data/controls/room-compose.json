@@ -1,0 +1,127 @@
+{
+ "title": "The Compose room: from a genre",
+ "about": "Writes a song, a part or one sound in the way of a genre.",
+ "address": "#room:compose/in",
+ "in": ".nroom",
+ "controls": [
+  {
+   "name": "Begin from",
+   "range": "From a genre, From an idea",
+   "about": "Chooses what the music grows from."
+  },
+  {
+   "part": "Genres",
+   "name": "Find a genre",
+   "range": "Text",
+   "about": "Shows the genres with these words in their name."
+  },
+  {
+   "part": "Genres",
+   "name": "Family",
+   "range": "17 choices",
+   "about": "Shows one family of genres."
+  },
+  {
+   "part": "Genres",
+   "name": "A genre",
+   "range": "ON, OFF",
+   "about": "Chooses the genre. [Genres](genres.md) says what each one is.",
+   "on": "/^(?!hear|write|open|keep|another|more|part$|sound$|speed|drum|bass|chords|tune|length|find|family|begin|its name|as it goes|rises|falls|up and|waves|level).*$/"
+  },
+  {
+   "part": "The genre",
+   "name": "Speed",
+   "range": "40 to 220 bpm",
+   "about": "Sets the tempo."
+  },
+  {
+   "part": "The genre",
+   "name": "Drum hits",
+   "range": "0 to 64 a bar",
+   "about": "Sets how busy the drums are."
+  },
+  {
+   "part": "The genre",
+   "name": "Energy",
+   "range": "As it goes, Rises, Falls, Up and down, Waves, Level",
+   "about": "Chooses how the energy moves over the song.",
+   "on": "/^(as it goes|rises|falls|up and down|waves|level)$/"
+  },
+  {
+   "part": "The genre",
+   "name": "Length",
+   "range": "One part, 32 bars, Whole song",
+   "about": "Sets how much music there is."
+  },
+  {
+   "part": "The genre",
+   "name": "Who plays",
+   "range": "Drums, Bass, Chords, Tune",
+   "about": "Turns one kind of track on or off.",
+   "on": "/^(drums|bass|chords|tune)$/"
+  },
+  {
+   "part": "The genre",
+   "name": "Another take",
+   "range": "Button",
+   "about": "Writes it again, in another way."
+  },
+  {
+   "part": "The genre",
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the rest of the choices of the genre."
+  },
+  {
+   "part": "What to do with it",
+   "name": "Hear",
+   "range": "ON, OFF",
+   "about": "Plays what it wrote, and leaves your song alone.",
+   "on": "/^Hear /"
+  },
+  {
+   "part": "What to do with it",
+   "name": "Open as the song",
+   "range": "Button",
+   "about": "Opens the new song in place of yours."
+  },
+  {
+   "part": "What to do with it",
+   "name": "Part",
+   "range": "Each part of the song",
+   "about": "Chooses the part to write again.",
+   "sometimes": true
+  },
+  {
+   "part": "What to do with it",
+   "name": "Write the part again",
+   "range": "Button",
+   "about": "Writes the notes of that part in the genre."
+  },
+  {
+   "part": "What to do with it",
+   "name": "Sound",
+   "range": "Each track",
+   "about": "Chooses the track to write again.",
+   "sometimes": true
+  },
+  {
+   "part": "What to do with it",
+   "name": "Write the sound again",
+   "range": "Button",
+   "about": "Writes the notes of that track in the genre."
+  },
+  {
+   "part": "What to do with it",
+   "name": "Its name",
+   "range": "Text",
+   "about": "Names the genre as you have set it."
+  },
+  {
+   "part": "What to do with it",
+   "name": "Keep it",
+   "range": "Button",
+   "about": "Keeps the genre in the library as your own."
+  }
+ ]
+}

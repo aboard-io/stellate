@@ -1,0 +1,226 @@
+{
+ "title": "The NEURON room",
+ "about": "Builds a sound from up to four voices, blends them, and lets one thing move another.",
+ "address": "#room:neuron/in",
+ "in": ".nroom",
+ "skip": [
+  "/^(bits|rate|word|crush|drift|age|grit|glide|glides|which key wins|starts again|voices|spread|joined as)$/"
+ ],
+ "controls": [
+  {
+   "name": "The sound",
+   "range": "One for each pad, or none",
+   "about": "Chooses the drum that you shape. A sound with no pads does not have it.",
+   "sometimes": true
+  },
+  {
+   "name": "Start from a recipe",
+   "range": "Button",
+   "about": "Shows ready sounds to begin from."
+  },
+  {
+   "name": "Hear it",
+   "range": "Button",
+   "about": "Plays the sound."
+  },
+  {
+   "name": "Keep as my own",
+   "range": "Button",
+   "about": "Keeps the sound in the library, under Sounds."
+  },
+  {
+   "part": "Blend",
+   "name": "On",
+   "range": "ON, OFF",
+   "about": "Mixes the voices by the place of the point. With it off, each voice is at its own level.",
+   "sometimes": true
+  },
+  {
+   "part": "Blend",
+   "name": "Goes round",
+   "range": "ON, OFF",
+   "about": "Lets two waves carry the point round.",
+   "sometimes": true
+  },
+  {
+   "part": "Blend",
+   "name": "Blend of the voices",
+   "range": "X and Y",
+   "about": "Holds the point. The nearer it is to a corner, the louder that voice.",
+   "sometimes": true
+  },
+  {
+   "part": "Blend",
+   "name": "A voice",
+   "range": "ON, OFF",
+   "about": "Chooses the voice.",
+   "on": "/^Voice \\d, /"
+  },
+  {
+   "part": "Blend",
+   "name": "Add voice",
+   "range": "Button",
+   "about": "Adds a voice, up to four.",
+   "on": "/^Add voice /"
+  },
+  {
+   "part": "Each voice",
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the rest of the controls of the box, and Less closes them.",
+   "on": "/^(More|Less) of /"
+  },
+  {
+   "part": "Each voice",
+   "name": "Change",
+   "range": "Button",
+   "about": "Chooses another thing to make the sound with."
+  },
+  {
+   "part": "Each voice",
+   "name": "Take it out",
+   "range": "Button",
+   "about": "Takes the voice out of the sound.",
+   "on": "/^Take voice /"
+  },
+  {
+   "part": "Each voice",
+   "name": "Place",
+   "range": "X, Y and Z",
+   "about": "Chooses the place in a set of waves.",
+   "on": "/^Place/",
+   "sometimes": true
+  },
+  {
+   "part": "Each voice",
+   "name": "Level",
+   "range": "0 to 100",
+   "about": "Sets the level of the voice."
+  },
+  {
+   "part": "Each voice",
+   "name": "Fine tune",
+   "range": "-100 to 100 cents",
+   "about": "Tunes the voice a little."
+  },
+  {
+   "part": "Each voice",
+   "name": "Touch",
+   "range": "0 to 100",
+   "about": "Sets how much louder a hard note is."
+  },
+  {
+   "part": "All voices",
+   "name": "Bright",
+   "range": "0 to 127",
+   "about": "Opens and closes the filter that all the voices go through."
+  },
+  {
+   "part": "All voices",
+   "name": "Edge",
+   "range": "0 to 127",
+   "about": "Adds a peak where the filter cuts."
+  },
+  {
+   "part": "All voices",
+   "name": "Sweep",
+   "range": "-127 to 127",
+   "about": "Opens or shuts the filter as each note starts."
+  },
+  {
+   "part": "All voices",
+   "name": "Drive",
+   "range": "0 to 127",
+   "about": "Pushes the voices into the filter."
+  },
+  {
+   "part": "All voices",
+   "name": "Width",
+   "range": "0 to 100",
+   "about": "Sets how far apart the notes stand."
+  },
+  {
+   "part": "All voices",
+   "name": "Follow",
+   "range": "0 to 100",
+   "about": "Opens the filter more for high notes."
+  },
+  {
+   "part": "Movement",
+   "name": "Wave",
+   "range": "Button",
+   "about": "Adds a slow wave. Drag it to what it should move."
+  },
+  {
+   "part": "Movement",
+   "name": "Path",
+   "range": "Button",
+   "about": "Adds a walk through a cube of waves, or about the sound."
+  },
+  {
+   "part": "Movement",
+   "name": "Loudness",
+   "range": "ON, OFF",
+   "about": "Shows the envelope of the loudness."
+  },
+  {
+   "part": "Movement",
+   "name": "Sweep",
+   "range": "ON, OFF",
+   "about": "Shows a free envelope, when the sound has one.",
+   "sometimes": true
+  },
+  {
+   "part": "Loudness",
+   "name": "Points",
+   "range": "ON, OFF",
+   "about": "Draws the envelope as points, each with its own time and level."
+  },
+  {
+   "part": "Loudness",
+   "name": "Attack",
+   "range": "0 ms to 60 s",
+   "about": "Sets the time to full loudness."
+  },
+  {
+   "part": "Loudness",
+   "name": "Decay",
+   "range": "0 ms to 60 s",
+   "about": "Sets the time to the held level."
+  },
+  {
+   "part": "Loudness",
+   "name": "Hold",
+   "range": "0 to 100",
+   "about": "Sets the loudness while you hold the note."
+  },
+  {
+   "part": "Loudness",
+   "name": "Release",
+   "range": "0 ms to 60 s",
+   "about": "Sets the time to silence after the key."
+  },
+  {
+   "part": "What moves what",
+   "name": "Add",
+   "range": "Button",
+   "about": "Adds a link from a thing that moves to a knob."
+  },
+  {
+   "part": "What moves what",
+   "name": "A link",
+   "range": "-100 to 100",
+   "about": "Sets how far the first thing moves the second.",
+   "on": "/^[^:]*→/",
+   "sometimes": true
+  },
+  {
+   "part": "What moves what",
+   "name": "Take it away",
+   "range": "Button",
+   "about": "Takes the link out.",
+   "on": "/^Take away: /",
+   "sometimes": true
+  }
+ ]
+}

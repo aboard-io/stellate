@@ -1,0 +1,168 @@
+{
+ "title": "Notes",
+ "about": "This tab holds the notes of one track in one part. Low notes are at the bottom, and time runs to the right.",
+ "address": "#song",
+ "do": [
+  "track:2",
+  "click:Verse, part 3",
+  "click:Notes",
+  "click:More"
+ ],
+ "in": ".dock .body",
+ "skip": [
+  "/^[A-G][b#]?\\d$/"
+ ],
+ "controls": [
+  {
+   "name": "Tools",
+   "range": "Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness",
+   "about": "Chooses what a drag does. Keys 1 to 7 choose them."
+  },
+  {
+   "name": "Snap",
+   "range": "Bar, Beat, Half beat, Step, Off",
+   "about": "Sets the grid that a note moves on."
+  },
+  {
+   "name": "Rows",
+   "range": "All, In the key, In use",
+   "about": "Shows every note, the notes of the scale, or the notes that the pattern uses."
+  },
+  {
+   "name": "Pattern length",
+   "range": "1, 2 or 4 bars",
+   "about": "Sets how long the pattern is before it repeats."
+  },
+  {
+   "name": "Double",
+   "range": "Button",
+   "about": "Makes the pattern twice as long, with the notes again in the second half."
+  },
+  {
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the changes that you can make to these notes, and Less closes them.",
+   "on": "/^(More|Less)$/"
+  },
+  {
+   "name": "The notes",
+   "range": "Grid",
+   "about": "Shows the notes. The arrows move the chosen ones, and Delete takes them out.",
+   "on": "/^Notes\\. /"
+  },
+  {
+   "name": "How loud each one is",
+   "range": "Lane",
+   "about": "Shows a line for each note. Drag it up or down."
+  },
+  {
+   "part": "More for these notes",
+   "name": "More for these notes",
+   "range": "Change, Transforms, As it plays, Subs",
+   "about": "Chooses what stands in the panel at the right."
+  },
+  {
+   "part": "More for these notes",
+   "name": "Score",
+   "range": "Button",
+   "about": "Opens the Score room with these notes."
+  },
+  {
+   "part": "Change: in time",
+   "name": "Quantise",
+   "range": "Button",
+   "about": "Moves each note to the nearest step."
+  },
+  {
+   "part": "Change: in time",
+   "name": "Humanise",
+   "range": "Button",
+   "about": "Moves each note a little, in time and in loudness."
+  },
+  {
+   "part": "Change: in time",
+   "name": "Legato",
+   "range": "Button",
+   "about": "Holds each note until the next one starts."
+  },
+  {
+   "part": "Change: in time",
+   "name": "Backwards",
+   "range": "Button",
+   "about": "Turns the pattern round in time."
+  },
+  {
+   "part": "Change: in time",
+   "name": "Twice as fast",
+   "range": "Button",
+   "about": "Halves the length of the pattern."
+  },
+  {
+   "part": "Change: in time",
+   "name": "Twice as slow",
+   "range": "Button",
+   "about": "Doubles the length of the pattern."
+  },
+  {
+   "part": "Change: in pitch",
+   "name": "Semitone down",
+   "range": "Button",
+   "about": "Moves the notes down one semitone."
+  },
+  {
+   "part": "Change: in pitch",
+   "name": "Semitone up",
+   "range": "Button",
+   "about": "Moves the notes up one semitone."
+  },
+  {
+   "part": "Change: in pitch",
+   "name": "Octave down",
+   "range": "Button",
+   "about": "Moves the notes down one octave."
+  },
+  {
+   "part": "Change: in pitch",
+   "name": "Octave up",
+   "range": "Button",
+   "about": "Moves the notes up one octave."
+  },
+  {
+   "part": "Change: in pitch",
+   "name": "Upside down",
+   "range": "Button",
+   "about": "Turns high notes low and low notes high."
+  },
+  {
+   "part": "Change: in loudness",
+   "name": "Swell",
+   "range": "Button",
+   "about": "Makes the notes go from quiet to loud."
+  },
+  {
+   "part": "Change: in loudness",
+   "name": "Fade",
+   "range": "Button",
+   "about": "Makes the notes go from loud to quiet."
+  },
+  {
+   "part": "Change: in loudness",
+   "name": "Up and back",
+   "range": "Button",
+   "about": "Makes the notes louder to the middle, and quiet again."
+  },
+  {
+   "part": "Change: in loudness",
+   "name": "All the same",
+   "range": "Button",
+   "about": "Gives every note the same loudness."
+  },
+  {
+   "part": "Change: one bar, going round",
+   "name": "Bar",
+   "range": "Button",
+   "about": "Repeats this bar over the whole pattern.",
+   "on": "/^Bar \\d+$/"
+  }
+ ]
+}

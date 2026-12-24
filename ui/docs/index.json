@@ -96,7 +96,7 @@
  {
   "name": "first-song",
   "title": "A first song",
-  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of sections that says which patterns play and for how long. This chapter makes one short song twice: first by hand in the Studio, then as a script in this page. Each way takes about ten minutes.",
+  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of parts that says which patterns play and for how long. This chapter makes one short song twice: first by hand, then as a script in this page. Each way takes about ten minutes.",
   "part": "intro",
   "group": "Introduction",
   "number": "",
@@ -107,16 +107,16 @@
     "text": "Starting with an empty song"
    },
    {
-    "id": "drawing-the-drums",
-    "text": "Drawing the drums"
+    "id": "writing-the-drums",
+    "text": "Writing the drums"
    },
    {
-    "id": "drawing-the-bass",
-    "text": "Drawing the bass"
+    "id": "writing-the-bass",
+    "text": "Writing the bass"
    },
    {
-    "id": "adding-chords",
-    "text": "Adding chords"
+    "id": "writing-chords",
+    "text": "Writing chords"
    },
    {
     "id": "making-the-form-of-the-song",
@@ -446,48 +446,44 @@
  },
  {
   "name": "studio-window",
-  "title": "The Studio window",
-  "about": "The Studio is the first page of STELLATE and the place where you make songs. Its window has a top bar that stays in view, and under it the timeline, the overview or one of the other pages. This chapter names each part and says how to move between them.",
+  "title": "The window",
+  "about": "The window shows the song, with a drawer of controls under it and a finder beside it. A second view, the map, holds everything there is on one surface that you zoom. The buttons Song and Map in the bar change from one to the other.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
   "cells": 0,
   "heads": [
    {
-    "id": "the-top-bar",
-    "text": "The top bar"
+    "id": "moving-over-the-song",
+    "text": "Moving over the song"
    },
    {
-    "id": "the-rows-of-the-timeline",
-    "text": "The rows of the timeline"
+    "id": "the-map",
+    "text": "The map"
    },
    {
-    "id": "the-console",
-    "text": "The console"
+    "id": "the-bar",
+    "text": "The bar"
    },
    {
-    "id": "the-head-of-a-track",
-    "text": "The head of a track"
+    "id": "the-page-of-the-song",
+    "text": "The page of the song"
    },
    {
-    "id": "the-overview",
-    "text": "The overview"
+    "id": "the-drawer",
+    "text": "The drawer"
    },
    {
-    "id": "the-pages-that-cover-the-timeline",
-    "text": "The pages that cover the timeline"
+    "id": "rooms",
+    "text": "Rooms"
    },
    {
-    "id": "windows-zoom-and-going-back",
-    "text": "Windows, zoom and going back"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
     "id": "addresses",
     "text": "Addresses"
-   },
-   {
-    "id": "changing-the-look",
-    "text": "Changing the look"
    },
    {
     "id": "related-topics",
@@ -498,31 +494,35 @@
  {
   "name": "making-changes",
   "title": "Making changes",
-  "about": "A change is anything that alters the open song: a control that you move, a note that you draw, a command that you type. This chapter describes the controls that all the pages share, and how to undo, reset and copy.",
+  "about": "A change is anything that alters the open song: a knob that you turn, a note that you draw, a command that you type. This chapter describes the controls that all the screens share, and how to choose, copy and undo.",
   "part": "studio",
   "group": "The Window",
   "number": "2.2",
   "cells": 1,
   "heads": [
    {
-    "id": "sliders-and-knobs",
-    "text": "Sliders and knobs"
+    "id": "knobs-and-sliders",
+    "text": "Knobs and sliders"
+   },
+   {
+    "id": "more-and-less",
+    "text": "More and Less"
    },
    {
     "id": "menus",
     "text": "Menus"
    },
    {
-    "id": "switches-and-fields",
-    "text": "Switches and fields"
+    "id": "fields",
+    "text": "Fields"
    },
    {
-    "id": "selecting",
-    "text": "Selecting"
+    "id": "choosing-what-to-change",
+    "text": "Choosing what to change"
    },
    {
-    "id": "dragging-things",
-    "text": "Dragging things"
+    "id": "dragging",
+    "text": "Dragging"
    },
    {
     "id": "undoing-and-redoing",
@@ -544,8 +544,8 @@
  },
  {
   "name": "timeline",
-  "title": "The timeline",
-  "about": "The timeline is the first page of the Studio. Time runs from left to right in bars, and each row holds one kind of event: sections, chords, transitions, tempo, pictures or the patterns of a track.",
+  "title": "The page of the song",
+  "about": "The page of the song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.",
   "part": "studio",
   "group": "The Window",
   "number": "2.3",
@@ -564,12 +564,12 @@
     "text": "The rows"
    },
    {
-    "id": "the-top-bar",
-    "text": "The top bar"
-   },
-   {
     "id": "moving-and-repeating",
     "text": "Moving and repeating"
+   },
+   {
+    "id": "the-menu-of-a-part",
+    "text": "The menu of a part"
    },
    {
     "id": "building-the-form-of-a-song",
@@ -584,16 +584,12 @@
     "text": "Changing the tempo during a song"
    },
    {
-    "id": "changing-the-meter-and-the-swing",
-    "text": "Changing the meter and the swing"
+    "id": "changing-the-tempo-and-the-swing-of-the-whole-song",
+    "text": "Changing the tempo and the swing of the whole song"
    },
    {
-    "id": "shaping-the-song-with-the-energy-curves",
-    "text": "Shaping the song with the energy curves"
-   },
-   {
-    "id": "choosing-what-a-track-shows",
-    "text": "Choosing what a track shows"
+    "id": "changing-the-feel-along-the-song",
+    "text": "Changing the feel along the song"
    },
    {
     "id": "in-spl",
@@ -612,7 +608,7 @@
  {
   "name": "tracks",
   "title": "Tracks",
-  "about": "A track is one part of a song: a sound, the patterns that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one stands as a row on the timeline.",
+  "about": "A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one has a colour, and stands as a row in the song.",
   "part": "studio",
   "group": "The Window",
   "number": "2.4",
@@ -631,20 +627,20 @@
     "text": "The head of a track"
    },
    {
+    "id": "the-menu-of-a-track",
+    "text": "The menu of a track"
+   },
+   {
     "id": "adding-and-removing-a-track",
     "text": "Adding and removing a track"
    },
    {
-    "id": "naming-a-track",
-    "text": "Naming a track"
+    "id": "naming-and-ordering-the-tracks",
+    "text": "Naming and ordering the tracks"
    },
    {
     "id": "running-a-command-on-the-open-song",
     "text": "Running a command on the open song"
-   },
-   {
-    "id": "changing-the-order-of-the-tracks",
-    "text": "Changing the order of the tracks"
    },
    {
     "id": "muting-and-soloing",
@@ -655,8 +651,8 @@
     "text": "Sending tracks through a group"
    },
    {
-    "id": "mono-poly-and-glide",
-    "text": "Mono, poly and glide"
+    "id": "one-note-at-a-time-and-glide",
+    "text": "One note at a time, and glide"
    },
    {
     "id": "choosing-a-sound",
@@ -1670,7 +1666,7 @@
  {
   "name": "exporting",
   "title": "Exporting",
-  "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export window makes a WAV file of the mix, a WAV file of each track, and a MIDI file of the notes.",
+  "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
   "number": "2.20",
@@ -1685,24 +1681,24 @@
     "text": "The ways out"
    },
    {
-    "id": "exporting-the-mix",
-    "text": "Exporting the mix"
+    "id": "exporting-the-song-as-sound",
+    "text": "Exporting the song as sound"
    },
    {
-    "id": "exporting-the-stems",
-    "text": "Exporting the stems"
+    "id": "exporting-each-sound",
+    "text": "Exporting each sound"
    },
    {
     "id": "exporting-the-notes",
     "text": "Exporting the notes"
    },
    {
-    "id": "saving-a-score",
-    "text": "Saving a score"
+    "id": "exporting-a-video",
+    "text": "Exporting a video"
    },
    {
-    "id": "exporting-from-the-console",
-    "text": "Exporting from the console"
+    "id": "exporting-from-the-command-line",
+    "text": "Exporting from the command line"
    },
    {
     "id": "in-spl",
@@ -12576,6 +12572,10 @@
     "text": "design.genre.density"
    },
    {
+    "id": "design-genre-dial",
+    "text": "design.genre.dial"
+   },
+   {
     "id": "design-genre-drum",
     "text": "design.genre.drum"
    },
@@ -13757,7 +13757,7 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-loop",
-  "cells": 99,
+  "cells": 100,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13802,6 +13802,10 @@
    {
     "id": "dj-seek",
     "text": "dj.seek"
+   },
+   {
+    "id": "dj-song",
+    "text": "dj.song"
    },
    {
     "id": "dj-sync",
@@ -16313,7 +16317,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-song",
-  "cells": 32,
+  "cells": 33,
   "heads": [
    {
     "id": "disk-delete",
@@ -16374,6 +16378,10 @@
    {
     "id": "song-exportstop",
     "text": "song.exportStop"
+   },
+   {
+    "id": "song-import",
+    "text": "song.import"
    },
    {
     "id": "song-init",
@@ -16584,6 +16592,14 @@
     "text": "sound.audition"
    },
    {
+    "id": "sound-blend",
+    "text": "sound.blend"
+   },
+   {
+    "id": "sound-blended",
+    "text": "sound.blended"
+   },
+   {
     "id": "sound-builtgm",
     "text": "sound.builtGm"
    },
@@ -16596,12 +16612,20 @@
     "text": "sound.edit"
    },
    {
+    "id": "sound-feed",
+    "text": "sound.feed"
+   },
+   {
     "id": "sound-gm",
     "text": "sound.gm"
    },
    {
     "id": "sound-init",
     "text": "sound.init"
+   },
+   {
+    "id": "sound-join",
+    "text": "sound.join"
    },
    {
     "id": "sound-keep",
@@ -16622,6 +16646,14 @@
    {
     "id": "sound-remove",
     "text": "sound.remove"
+   },
+   {
+    "id": "sound-round",
+    "text": "sound.round"
+   },
+   {
+    "id": "sound-voice",
+    "text": "sound.voice"
    },
    {
     "id": "related-topics",
@@ -19288,7 +19320,7 @@
  {
   "name": "studios",
   "title": "Studios and rooms",
-  "about": "A studio is a small instrument or lesson with a screen of its own, which opens from the Library. A studio with a lesson in steps is called a room. Most studios work on a song of their own, which you can keep.",
+  "about": "A studio is a small instrument or desk with a screen of its own. It opens from the finder or from the map. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.",
   "part": "play",
   "group": "Play",
   "number": "8.1",
@@ -19303,12 +19335,8 @@
     "text": "The kinds of studio"
    },
    {
-    "id": "the-window-of-a-room",
-    "text": "The window of a room"
-   },
-   {
-    "id": "opening-a-room",
-    "text": "Opening a room"
+    "id": "opening-a-studio",
+    "text": "Opening a studio"
    },
    {
     "id": "doing-a-lesson",
@@ -19317,6 +19345,10 @@
    {
     "id": "keeping-what-you-made",
     "text": "Keeping what you made"
+   },
+   {
+    "id": "lessons",
+    "text": "Lessons"
    },
    {
     "id": "drone-lab",
@@ -19411,7 +19443,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is the window that holds everything that comes with STELLATE: songs, genres, studios, racks, effects, pictures, lessons and this manual. You can look at an item, hear it, open it, or read the script that makes it.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. The finder lists it, and the map shows it. You can look at a thing, hear it, use it, or go to the place where it stands.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -19422,12 +19454,16 @@
     "text": "Purpose"
    },
    {
-    "id": "the-library-window",
-    "text": "The Library window"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
-    "id": "finding-and-opening-an-item",
-    "text": "Finding and opening an item"
+    "id": "finding-a-thing",
+    "text": "Finding a thing"
+   },
+   {
+    "id": "finding-a-thing-on-the-map",
+    "text": "Finding a thing on the map"
    },
    {
     "id": "hearing-a-song-before-you-open-it",
@@ -19458,7 +19494,7 @@
  {
   "name": "files",
   "title": "Songs and files",
-  "about": "A song is one piece of work: its tracks, notes, sounds, mix, chords and pictures. The Studio has one song open at a time, and you can save it as a file, as a picture or as a link.",
+  "about": "A song is one piece of work: its tracks, notes, sounds, mix, chords and pictures. One song is open at a time. You can keep copies of it in the browser, save it as a picture of a disk, or send it as a link.",
   "part": "shared",
   "group": "The System",
   "number": "9.2",
@@ -19473,20 +19509,24 @@
     "text": "Where the song is kept"
    },
    {
-    "id": "the-song-menu",
-    "text": "The song menu"
+    "id": "the-menu-of-the-song",
+    "text": "The menu of the song"
    },
    {
-    "id": "saving-a-song-as-a-file",
-    "text": "Saving a song as a file"
+    "id": "keeping-a-copy",
+    "text": "Keeping a copy"
    },
    {
-    "id": "opening-a-song-from-a-file",
-    "text": "Opening a song from a file"
+    "id": "saving-a-disk-and-opening-it",
+    "text": "Saving a disk and opening it"
    },
    {
-    "id": "saving-and-opening-a-picture",
-    "text": "Saving and opening a picture"
+    "id": "dropping-a-file-on-the-window",
+    "text": "Dropping a file on the window"
+   },
+   {
+    "id": "opening-midi-and-musicxml",
+    "text": "Opening MIDI and MusicXML"
    },
    {
     "id": "sending-a-song-as-a-link",
@@ -19495,10 +19535,6 @@
    {
     "id": "going-back",
     "text": "Going back"
-   },
-   {
-    "id": "renaming-a-song",
-    "text": "Renaming a song"
    },
    {
     "id": "in-spl",
@@ -19540,12 +19576,8 @@
     "text": "Memory for recordings"
    },
    {
-    "id": "the-processor-window",
-    "text": "The processor window"
-   },
-   {
-    "id": "finding-what-takes-the-most",
-    "text": "Finding what takes the most"
+    "id": "setting-limits-on-a-song",
+    "text": "Setting limits on a song"
    },
    {
     "id": "making-a-song-smaller",
@@ -19649,7 +19681,7 @@
  {
   "name": "phone",
   "title": "STELLATE on a phone",
-  "about": "STELLATE runs in the browser of a phone, with the same Studio, the same songs and the same sound engine as on a computer. The window is narrower, so some controls move into a menu and you scroll more.",
+  "about": "STELLATE runs in the browser of a phone, with the same songs and the same sound engine as on a computer. The window shows the song in the same way, with a bar at the top and a drawer at the foot.",
   "part": "shared",
   "group": "The System",
   "number": "9.5",
@@ -19670,10 +19702,6 @@
    {
     "id": "turning-the-sound-on-with-a-phone",
     "text": "Turning the sound on with a phone"
-   },
-   {
-    "id": "writing-a-pattern-on-a-phone",
-    "text": "Writing a pattern on a phone"
    },
    {
     "id": "installing-stellate-on-the-home-screen",
@@ -19715,16 +19743,12 @@
     "text": "What works"
    },
    {
-    "id": "moving-through-the-studio",
-    "text": "Moving through the Studio"
+    "id": "moving-with-the-keys",
+    "text": "Moving with the keys"
    },
    {
-    "id": "moving-on-the-timeline",
-    "text": "Moving on the timeline"
-   },
-   {
-    "id": "writing-notes-with-the-arrow-keys",
-    "text": "Writing notes with the arrow keys"
+    "id": "moving-over-the-song",
+    "text": "Moving over the song"
    },
    {
     "id": "starting-a-song-without-a-pointer",
@@ -19733,10 +19757,6 @@
    {
     "id": "writing-a-song-by-typing",
     "text": "Writing a song by typing"
-   },
-   {
-    "id": "leaving-the-console",
-    "text": "Leaving the console"
    },
    {
     "id": "reading-the-manual-by-keyboard",
@@ -19866,8 +19886,8 @@
  },
  {
   "name": "ref-controls",
-  "title": "Controls of the Studio",
-  "about": "Lists the controls of the Studio, window by window, with what each one does.",
+  "title": "Controls",
+  "about": "Every control of the window, screen by screen, with its range and what it does.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.10",
@@ -19875,164 +19895,152 @@
   "cells": 0,
   "heads": [
    {
-    "id": "the-top-bar",
-    "text": "The top bar"
+    "id": "the-bar",
+    "text": "The bar"
    },
    {
-    "id": "the-rows-of-the-timeline",
-    "text": "The rows of the timeline"
+    "id": "the-song-menu",
+    "text": "The song menu"
    },
    {
-    "id": "the-genre-qualities",
-    "text": "The genre qualities"
+    "id": "the-tempo-menu",
+    "text": "The tempo menu"
    },
    {
-    "id": "a-track-heading",
-    "text": "A track heading"
+    "id": "the-key-and-scale-menu",
+    "text": "The key and scale menu"
    },
    {
-    "id": "the-sound-of-a-melodic-track",
-    "text": "The sound of a melodic track"
+    "id": "the-part-menu",
+    "text": "The part menu"
    },
    {
-    "id": "the-four-models-of-a-neuron-sound",
-    "text": "The four models of a NEURON sound"
+    "id": "the-head-of-a-track",
+    "text": "The head of a track"
    },
    {
-    "id": "the-sound-of-a-drum-track",
-    "text": "The sound of a drum track"
+    "id": "the-track-menu",
+    "text": "The track menu"
    },
    {
-    "id": "the-sound-of-a-voice-track",
-    "text": "The sound of a voice track"
+    "id": "the-drawer",
+    "text": "The drawer"
    },
    {
-    "id": "the-mix-part-of-a-track",
-    "text": "The mix part of a track"
+    "id": "sound",
+    "text": "Sound"
    },
    {
-    "id": "the-automation-lanes",
-    "text": "The automation lanes"
+    "id": "limits-on-the-song",
+    "text": "Limits on the song"
    },
    {
-    "id": "the-transform-lanes",
-    "text": "The transform lanes"
+    "id": "sound-for-drums",
+    "text": "Sound, for drums"
    },
    {
-    "id": "the-buses",
-    "text": "The buses"
+    "id": "sound-for-a-singer",
+    "text": "Sound, for a singer"
    },
    {
-    "id": "the-send-effects",
-    "text": "The send effects"
+    "id": "sound-for-recordings",
+    "text": "Sound, for recordings"
    },
    {
-    "id": "the-final-mix",
-    "text": "The final mix"
+    "id": "notes",
+    "text": "Notes"
    },
    {
-    "id": "the-video",
-    "text": "The video"
+    "id": "notes-for-drums",
+    "text": "Notes, for drums"
    },
    {
-    "id": "the-console",
-    "text": "The console"
+    "id": "notes-transforms",
+    "text": "Notes: Transforms"
    },
    {
-    "id": "the-note-editor",
-    "text": "The note editor"
+    "id": "notes-as-it-plays",
+    "text": "Notes: As it plays"
    },
    {
-    "id": "the-sub-of-a-pattern",
-    "text": "The SUB of a pattern"
+    "id": "notes-subs",
+    "text": "Notes: Subs"
    },
    {
-    "id": "the-note-editor-for-drums",
-    "text": "The note editor for drums"
+    "id": "effects",
+    "text": "Effects"
    },
    {
-    "id": "the-chord-editor",
-    "text": "The chord editor"
+    "id": "chords",
+    "text": "Chords"
    },
    {
-    "id": "the-genre-page",
-    "text": "The genre page"
-   },
-   {
-    "id": "the-energy-window",
-    "text": "The Energy window"
-   },
-   {
-    "id": "compose-from-a-genre",
-    "text": "Compose from a genre"
-   },
-   {
-    "id": "the-motif-builder",
-    "text": "The motif builder"
-   },
-   {
-    "id": "the-courses",
-    "text": "The courses"
+    "id": "mix",
+    "text": "Mix"
    },
    {
     "id": "perform",
     "text": "Perform"
    },
    {
-    "id": "audio-clips",
-    "text": "Audio clips"
+    "id": "video",
+    "text": "Video"
    },
    {
-    "id": "export",
-    "text": "Export"
+    "id": "movement-of-a-sound",
+    "text": "Movement of a sound"
    },
    {
-    "id": "the-transforms-window",
-    "text": "The transforms window"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
-    "id": "the-overview",
-    "text": "The overview"
+    "id": "the-export-room",
+    "text": "The Export room"
    },
    {
-    "id": "the-score",
-    "text": "The score"
+    "id": "the-score-room",
+    "text": "The Score room"
    },
    {
-    "id": "the-library",
-    "text": "The library"
+    "id": "the-neuron-room",
+    "text": "The NEURON room"
    },
    {
-    "id": "the-source-browser",
-    "text": "The source browser"
+    "id": "the-instrument-room",
+    "text": "The Instrument room"
    },
    {
-    "id": "the-look",
-    "text": "The look"
+    "id": "the-recording-room",
+    "text": "The Recording room"
    },
    {
-    "id": "the-meter-window",
-    "text": "The meter window"
+    "id": "the-chords-room",
+    "text": "The Chords room"
    },
    {
-    "id": "the-keyboard",
-    "text": "The keyboard"
+    "id": "the-compose-room-from-a-genre",
+    "text": "The Compose room: from a genre"
    },
    {
-    "id": "drone-lab",
-    "text": "Drone Lab"
+    "id": "the-compose-room-from-an-idea",
+    "text": "The Compose room: from an idea"
    },
    {
-    "id": "tape-table",
-    "text": "Tape Table"
+    "id": "the-tuning-room",
+    "text": "The Tuning room"
    },
    {
-    "id": "stellate-85",
-    "text": "Stellate 85"
+    "id": "the-decks-room",
+    "text": "The Decks room"
    },
    {
-    "id": "the-rack",
-    "text": "The rack"
+    "id": "the-remix-room",
+    "text": "The Remix room"
+   },
+   {
+    "id": "the-script-room",
+    "text": "The Script room"
    },
    {
     "id": "related-topics",
@@ -20559,7 +20567,7 @@
  {
   "name": "ref-keys",
   "title": "Keyboard shortcuts",
-  "about": "Lists the keyboard shortcuts of the Studio, by the window they work in.",
+  "about": "Lists the keyboard shortcuts, by the part of the window that they work in.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.16",
@@ -20567,64 +20575,48 @@
   "cells": 0,
   "heads": [
    {
-    "id": "anywhere-in-the-studio",
-    "text": "Anywhere in the Studio"
+    "id": "anywhere",
+    "text": "Anywhere"
    },
    {
-    "id": "the-timeline",
-    "text": "The timeline"
+    "id": "the-plane",
+    "text": "The plane"
    },
    {
-    "id": "the-note-editor",
-    "text": "The note editor"
+    "id": "the-finder",
+    "text": "The finder"
    },
    {
-    "id": "the-grid-of-the-note-editor",
-    "text": "The grid of the note editor"
+    "id": "a-knob-or-a-slider",
+    "text": "A knob or a slider"
    },
    {
-    "id": "knobs",
-    "text": "Knobs"
+    "id": "notes",
+    "text": "Notes"
    },
    {
-    "id": "sliders",
-    "text": "Sliders"
+    "id": "playing-from-the-keys",
+    "text": "Playing from the keys"
    },
    {
-    "id": "the-cube-of-a-sound",
-    "text": "The cube of a sound"
+    "id": "the-chords-room",
+    "text": "The Chords room"
    },
    {
-    "id": "lists-and-menus",
-    "text": "Lists and menus"
+    "id": "the-score-room",
+    "text": "The Score room"
    },
    {
-    "id": "the-lyrics-of-a-voice",
-    "text": "The lyrics of a voice"
+    "id": "the-recording-room",
+    "text": "The Recording room"
    },
    {
-    "id": "the-console",
-    "text": "The console"
+    "id": "the-decks-room",
+    "text": "The Decks room"
    },
    {
-    "id": "the-source-browser",
-    "text": "The source browser"
-   },
-   {
-    "id": "the-text-of-the-source-browser",
-    "text": "The text of the source browser"
-   },
-   {
-    "id": "the-boxes-of-the-documents",
-    "text": "The boxes of the documents"
-   },
-   {
-    "id": "the-manual",
-    "text": "The manual"
-   },
-   {
-    "id": "the-rack",
-    "text": "The rack"
+    "id": "the-script-room",
+    "text": "The Script room"
    },
    {
     "id": "related-topics",
@@ -21580,16 +21572,12 @@
     "text": "Finding a subject"
    },
    {
-    "id": "asking-about-a-control",
-    "text": "Asking about a control"
+    "id": "playing-the-examples",
+    "text": "Playing the examples"
    },
    {
     "id": "sending-someone-to-a-page",
     "text": "Sending someone to a page"
-   },
-   {
-    "id": "printing-a-chapter",
-    "text": "Printing a chapter"
    },
    {
     "id": "related-topics",

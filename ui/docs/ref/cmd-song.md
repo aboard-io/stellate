@@ -27,8 +27,9 @@ Table: Commands on this page
 | [`song.auditionEnd`](#song-auditionend) | Ends a listen that `song.audition` began: keeps the song that is heard, or puts the one you had back. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
 | [`song.edit`](#song-edit) | Makes a list of changes to the song in one step. |
-| [`song.export`](#song-export) | Makes files of the song: the mix, a file for each track, the MIDI, a floppy picture, a drawn score or a project file. |
+| [`song.export`](#song-export) | Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file. |
 | [`song.exportStop`](#song-exportstop) | Gives up the export that is under way. |
+| [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
 | [`song.load`](#song-load) | Puts a whole song in the place of this one. |
@@ -408,10 +409,10 @@ See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm)
 ## song.export
 
 ```text
-song.export [mix=TRUE] [stems=TRUE] [midi=TEXT] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
+song.export [mix=TRUE] [stems=TRUE] [midi=TEXT] [musicxml=TEXT] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
 ```
 
-Makes files of the song: the mix, a file for each track, the MIDI, a floppy picture, a drawn score or a project file.
+Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file.
 
 Table: Arguments of song.export
 
@@ -420,6 +421,8 @@ Table: Arguments of song.export
 | `mix` | true or false | No |  |  | Make the mix as one file. It is made when nothing else is asked for. |
 | `stems` | true or false | No |  |  | Make a file of each track. |
 | `midi` | string | No | played, written |  | `"played"` writes the MIDI as it is heard. `"written"` writes it as the patterns hold it. |
+| `musicxml` | string | No | played, written |  | Write the notes as MusicXML, which notation programs open. `"played"` or `"written"`, as for `midi`. |
+| `split` | true or false | No |  |  | With `midi`, make a MIDI file for each track as well. |
 | `disk` | true or false | No |  |  | Make a floppy: a picture in PNG format with the song inside it. |
 | `project` | true or false | No |  |  | Make a file of the song and its sounds. |
 | `score` | true or false | No |  |  | Make the open score, a drawing of the song. |
@@ -432,7 +435,9 @@ Table: Arguments of song.export
 
 Errors: `song.export REFUSED` when the song has no sections, when `range="loop"` is asked for and there is no loop, or when an export is running already.
 
-> **Note:** The sound is made by the page, so a script that runs without one has nothing to render. `disk`, `project` and `score` are saved by the page as well.
+> **Note:** The sound is made by the page, so a script that runs without one can write only the notes as written. `disk`, `project` and `score` are saved by the page as well.
+
+MIDI has the tempo, the time signature, the key, the section names, each track's nearest General MIDI program, drums on channel 10, the words, the levels, bends, and the lanes that MIDI has a controller for. MusicXML puts each note on the nearest thirty-second or triplet, and has no bends or moving levels.
 
 ```spl alone
 song.name value="NIGHT TRAIN"
@@ -458,6 +463,43 @@ Errors: `song.exportStop REFUSED` when nothing is being exported.
 This command has no example here. An export runs beside a page. A script has none to stop.
 
 See also: [`song.export`](cmd-song.md#song-export).
+
+## song.import
+
+```text
+song.import [data=TEXT] [text=TEXT] [name=TEXT] [add=TRUE]
+```
+
+Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open.
+
+Table: Arguments of song.import
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `data` | string | No |  |  | The bytes of the file in base 64. |
+| `text` | string | No |  |  | The text of a MusicXML file, in place of `data`. |
+| `name` | string | No |  |  | The name of the file. It names the song when the file has no title. |
+| `add` | true or false | No |  |  | Add the parts to this song. Its tempo, key and time signature stay. |
+
+Changes: the whole song, as one step of undo.
+
+Errors: `song.import REFUSED` when there is no file, or when `add` is asked for and the song has 16 tracks. A file that is not MIDI or MusicXML stops the script.
+
+> **Note:** Each part gets the library sound nearest its program. A song has one time signature and one key, so the first of each is kept. When a file has more parts than there is room for, parts with the same program are joined, and then the shortest are left out. The command gives back a report: the parts, their sounds, and what was left out.
+
+```spl alone
+song.import name="two-notes.mid" data="TVRoZAAAAAYAAAABAGBNVHJrAAAAFACQPGRggDwAAJBAZGCAQAAA/y8A"
+```
+
+```result
+song.limits: removed
+song.name: was "UNTITLED", now "two-notes"
+song.scale: was "MINOR", now "MAJOR"
+song.sections[0].bars: was 8, now 1
+and 19 more changes
+```
+
+See also: [`song.export`](cmd-song.md#song-export), [Songs and files](../files.md).
 
 ## song.init
 

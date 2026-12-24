@@ -1,0 +1,72 @@
+{
+ "title": "The Tuning room",
+ "about": "Sets how far apart the notes are, for the whole song or for one sound.",
+ "address": "#room:tuning/in",
+ "in": ".nroom",
+ "skip": [
+  "/^(just|pythagorean|meantone|.* equal|bohlen-pierce|rast|bayati|shur|homayun|chahargah|slendro|pelog)$/"
+ ],
+ "controls": [
+  {
+   "name": "What is tuned",
+   "range": "Whole song, One sound",
+   "about": "Chooses what the tuning is for."
+  },
+  {
+   "name": "Open a Scala file",
+   "range": "Button",
+   "about": "Opens a tuning in a `.scl` file."
+  },
+  {
+   "name": "Save as Scala",
+   "range": "Button",
+   "about": "Saves this tuning in a `.scl` file."
+  },
+  {
+   "part": "Tunings",
+   "name": "A tuning",
+   "range": "15 choices",
+   "about": "Puts the tuning in. [Tuning tables](ref/ref-tunings.md) says what each one is.",
+   "on": "/ equal$/",
+   "sometimes": true
+  },
+  {
+   "part": "Its steps",
+   "name": "Play the steps",
+   "range": "Button",
+   "about": "Plays the steps one after another."
+  },
+  {
+   "part": "Each step",
+   "name": "Heard over",
+   "range": "12 choices",
+   "about": "Chooses the note that sounds under each step."
+  },
+  {
+   "part": "Each step",
+   "name": "Hear",
+   "range": "Button",
+   "about": "Plays one step.",
+   "on": "/^Hear (step|where)/"
+  },
+  {
+   "part": "Each step",
+   "name": "A step",
+   "range": "Cents or a ratio",
+   "about": "Sets one step, as `386.3` or as `5/4`.",
+   "on": "/, cents or a ratio$/"
+  },
+  {
+   "part": "Each step",
+   "name": "Steps, as ratios or cents",
+   "range": "Text",
+   "about": "Holds every step on one line."
+  },
+  {
+   "part": "Each step",
+   "name": "Use these steps",
+   "range": "Button",
+   "about": "Tunes the song to that line."
+  }
+ ]
+}

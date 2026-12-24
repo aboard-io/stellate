@@ -1,0 +1,22 @@
+{
+ "title": "The Instrument room",
+ "about": "Shows the instrument itself: its keys, strings or horn and where the microphone stands, or the panel of a rack or a studio. What is on it depends on the sound.",
+ "address": "#room:face/in",
+ "in": ".nroom",
+ "skip": [
+  "/./"
+ ],
+ "controls": [
+  {
+   "name": "Shape it",
+   "range": "Button",
+   "about": "Opens the NEURON room with the same sound."
+  },
+  {
+   "name": "The instrument",
+   "range": "Play",
+   "about": "Plays the sound. A modelled instrument shows where it is struck, plucked or blown.",
+   "sometimes": true
+  }
+ ]
+}

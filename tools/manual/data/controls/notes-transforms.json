@@ -1,0 +1,103 @@
+{
+ "title": "Notes: Transforms",
+ "about": "Transforms change what plays and leave the written notes alone. Each one is a lane under the notes, with a value for each cell.",
+ "address": "#song",
+ "do": [
+  "track:2",
+  "click:Verse, part 3",
+  "click:Notes",
+  "click:More",
+  "click:Transforms"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "notes"
+ ],
+ "skip": [
+  "/^[A-G][b#]?\\d$/"
+ ],
+ "controls": [
+  {
+   "part": "Bar by bar",
+   "name": "Lanes",
+   "range": "ON, OFF",
+   "about": "Turns on a lane: Scale steps, Semitones, Octave, Width, Harmony, Length, Swing, Echo, Chance and the rest.",
+   "on": "/^(scale steps|semitones|octave|width|harmony|length|early or late|swing|speed|echo|chop|more or fewer|on and off|repeats|loudness|chance|loose|accent|slide)$/"
+  },
+  {
+   "part": "Bar by bar",
+   "name": "The lane",
+   "range": "Cells",
+   "about": "Holds a value for each cell. Drag across it to draw.",
+   "on": "/, a value for each cell/"
+  },
+  {
+   "part": "Bar by bar",
+   "name": "Cells a bar",
+   "range": "1, 2, 4, 8, 16",
+   "about": "Sets how many cells a bar has."
+  },
+  {
+   "part": "Bar by bar",
+   "name": "Repeats every",
+   "range": "The part, 1 bar and longer",
+   "about": "Sets how soon the lane repeats."
+  },
+  {
+   "part": "Bar by bar",
+   "name": "Clear this lane",
+   "range": "Button",
+   "about": "Takes the lane off."
+  },
+  {
+   "part": "The whole of it",
+   "name": "Bars",
+   "range": "1, 2, 4, 8",
+   "about": "Sets how many bars the transforms cover."
+  },
+  {
+   "part": "The whole of it",
+   "name": "Strong beats",
+   "range": "On the chord, Free",
+   "about": "Keeps the notes on strong beats inside the chord."
+  },
+  {
+   "part": "The whole of it",
+   "name": "Leave a bar as written",
+   "range": "ON, OFF",
+   "about": "Keeps the transforms off one bar.",
+   "on": "/^Leave bar/"
+  },
+  {
+   "part": "The whole of it",
+   "name": "Surprise me",
+   "range": "Button",
+   "about": "Puts in a set of lanes by chance."
+  },
+  {
+   "part": "The whole of it",
+   "name": "Keep",
+   "range": "Button",
+   "about": "Writes the notes as they sound, and takes the lanes off."
+  },
+  {
+   "part": "The whole of it",
+   "name": "Take off",
+   "range": "Button",
+   "about": "Goes back to the notes as you wrote them."
+  },
+  {
+   "part": "Put on whole",
+   "name": "Put on whole",
+   "range": "Time, Pitch, Order, Shape",
+   "about": "Chooses a group of ready changes."
+  },
+  {
+   "part": "Put on whole",
+   "name": "A change",
+   "range": "Button",
+   "about": "Puts one ready change on the whole pattern, such as Legato, Half speed or Dotted.",
+   "on": "/^(cut in .*|overlapping|as short as can be|legato|short|half speed|double speed|\\d steps? (later|earlier)|swing|humanise|each .*|onto .*|dotted|rush|drag|join repeats)$/"
+  }
+ ]
+}

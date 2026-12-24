@@ -46,7 +46,50 @@ function book(o) {
     })();
     k.busy = { key, job }; try { return await job; } finally { if (k.busy && k.busy.job === job) k.busy = null; }
   }
-  return { made, replan, keyOf, plan: () => plan, kept: i => slot(i) };
+  return { made, replan, keyOf, empty, plan: () => plan, kept: i => slot(i) };
 }
-root.S88DocRun = { repl, book };
+// ---- what of a cell can be heard. Most of the manual's examples build a sound, a rack, an effect or a list of notes and write no
+// song: they are heard on a short phrase. Those that only set or say something are not, and their button says Run
+const LINE = [[0, 48, 4, 100], [4, 55, 4, 92], [8, 60, 4, 96], [12, 64, 4, 92], [16, 55, 4, 96], [20, 60, 4, 92], [24, 67, 6, 100]], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const written = s => !!s && s.tracks.some(t => (t.patterns || []).some(p => p.notes && p.notes.length) || (t.clips || []).length);
+/** a phrase in the part of track T that plays first: notes [step, note, length, loudness] */
+function phrased(song, t, notes) {
+  const s = clone(song), tr = s.tracks[t], sc = s.scenes.find(x => x.id === (s.sections[0] || {}).scene) || s.scenes[0]; let k = tr.patterns.findIndex(p => p.mangles && p.mangles.length || p.lanes && p.lanes.length); if (k < 0) k = Math.max(0, sc.pats[t] == null ? 0 : sc.pats[t]);
+  const p = tr.patterns[k]; if (!p) return null; sc.pats[t] = k; const end = Math.max(...notes.map(n => n[0] + n[2])); if (p.len < end) p.len = Math.min(128, Math.ceil(end / 16) * 16);
+  p.notes = notes.filter(n => n[0] < p.len).map(([a, n, l, v]) => ({ s: a, n, l: Math.min(l, p.len - a), v, p: 100, c: 0, r: 1, o: 0 })); tr.mute = 0; return s;
+}
+/** a song whose parts play what was written in it: a pattern just written may be in none of them yet */
+function played(s) {
+  const sc = k => s.scenes.find(x => x.id === s.sections[k].scene), at = (tr, i) => (tr.patterns || [])[(sc(i[1]) || { pats: [] }).pats[i[0]]];
+  if (s.tracks.some((tr, t) => (tr.clips || []).length || s.sections.some((_, k) => ((at(tr, [t, k]) || {}).notes || []).length))) return s;
+  const q = clone(s), first = q.scenes.find(x => x.id === q.sections[0].scene); q.tracks.forEach((tr, t) => { const k = tr.patterns.findIndex(p => p.notes && p.notes.length); if (k >= 0) { first.pats[t] = k; tr.mute = 0; } }); return q;
+}
+/** whether a track has something to sound with */
+const able = tr => tr.mode === 3 ? (tr.kit || []).length > 0 : !!tr.patch && (tr.patch.ops || []).some(o => o.type !== 'OFF');
+/** the drums that were changed, one after another; the whole kit, as a beat */
+function hits(kit, was) {
+  const l = (kit || []).map((p, i) => i).filter(i => !was || !same(kit[i], was[i])), pads = l.length ? l : [0]; if (pads.length <= 4) return Array.from({ length: 8 }, (_, i) => [i * 4, pads[i % pads.length], 3, 104]);
+  const at = (re, d) => { const i = kit.findIndex(p => re.test(String(p.name || '').toUpperCase())); return i < 0 ? Math.min(d, kit.length - 1) : i; }, K = at(/KICK|BASS DR|^BD|BOOM/, 0), S = at(/SNARE|CLAP|^SD|RIM/, 1), H = at(/HAT|HH|SHAK/, 2);
+  return [0, 16].flatMap(o => [[0, K], [6, K], [8, K], [4, S], [12, S], ...[0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, H])].map(([x, n]) => [o + x, n, 1, 104]));
+}
+/** the song in which a cell's result is heard, or null. r: the result; base: the song it went on from, or an empty one; last: its last value */
+function heard(r, base, last) {
+  const s = r && r.ok && r.song, was = r && r.from && r.from.song || base; if (!s || !was) return null;
+  if (last != null && typeof last === 'object') {
+    const C = root.S88DocCells, l = Array.isArray(last) ? last : Array.isArray(last.notes) ? last.notes : null, kind = l && C.shape(l), t = kind === 'notes' && s.tracks[0].mode !== 3 ? 0 : -1;
+    if (t >= 0) { const n = l.map(x => [+x.s || 0, Math.round(+x.n), Math.max(1, +x.l || 2), Math.min(127, +x.v || 96)]).filter(x => x[1] >= 0 && x[1] < 128 && x[0] < 128); if (n.length) return phrased(base, 0, n); }
+  }
+  if (same(s, was)) return null; if (written(s)) return played(s);
+  // (the first sound that was made or changed: its instrument, its drums, its effects)
+  const HEARD = ['patch', 'kit', 'inserts', 'sends', 'mode', 'zones'], t = s.tracks.findIndex((x, i) => { const w = was.tracks[i]; return x.mode !== 4 && (!w || HEARD.some(k => !same(x[k], w[k])) || x.patterns.some((p, j) => !same(p, w.patterns[j]))); });
+  if (t >= 0 && s.tracks[t].mode === 3 && was.tracks[t] && same(s.tracks[t].kit, was.tracks[t].kit) && !same(s.tracks[t].patch, was.tracks[t].patch)) { const q = clone(s); q.tracks[t].mode = 0; return able(q.tracks[t]) ? phrased(q, t, LINE) : null; } // (an instrument made on the drums' track: heard as itself)
+  if (t >= 0) return !able(s.tracks[t]) ? null : phrased(s, t, s.tracks[t].mode === 3 ? hits(s.tracks[t].kit, was.tracks[t] && was.tracks[t].kit) : LINE);
+  // (an effect the tracks share: the phrase is sent to it; the last effects: it goes through them anyway)
+  const f = (s.fx || []).findIndex((x, i) => !same(x, was.fx[i])), one = s.tracks.findIndex(x => x.mode !== 4); if (one < 0) return null; const tune = s.tracks[one].mode === 3 ? hits(s.tracks[one].kit) : LINE;
+  if (f >= 0 || !same(s.mix, was.mix) || !same(s.tuning, was.tuning)) { const q = phrased(s, one, tune); if (q && f >= 0 && f < q.tracks[one].sends.length) q.tracks[one].sends[f] = 80; return q; }
+  if (s.tracks[one].mode === 3) return null; const M = root.S88;
+  if (!same(s.progs, was.progs)) { const p = s.progs.find((x, i) => !same(x, was.progs[i])); let at = 0; const n = p ? p.chords.slice(0, 8).flatMap(c => { const a = at, l = Math.max(4, Math.min(32, (c.beats || 4) * 4)); at += l; const q = M.chordPcs(c, s.key, s.scale); return q ? q.tones.map(i => [a, 48 + q.root + i, l, 92]) : []; }).filter(x => x[0] < 128) : []; return n.length ? phrased(s, one, n) : null; }
+  return null;
+}
+root.S88DocRun = { repl, book, heard, written, played };
 })(typeof window !== 'undefined' ? window : globalThis);

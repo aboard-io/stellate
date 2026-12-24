@@ -1,0 +1,180 @@
+{
+ "title": "Sound, for drums",
+ "about": "A drum track has a pad for each drum. The tab shapes the pad that you choose, and the rest of its controls are those of Sound.",
+ "address": "#song",
+ "do": [
+  "track:1",
+  "click:Sound",
+  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "limits",
+  "sound-tab"
+ ],
+ "controls": [
+  {
+   "part": "Pads",
+   "name": "A pad",
+   "range": "ON, OFF",
+   "about": "Plays the drum, and chooses it.",
+   "on": "/^(kick|snare|hat|open hat|conga|bongo|shaker|gong)$/"
+  },
+  {
+   "part": "Pads",
+   "name": "Change the kit",
+   "range": "Button",
+   "about": "Opens the finder at the kits."
+  },
+  {
+   "part": "The whole sound",
+   "name": "Shape this drum",
+   "range": "Button",
+   "about": "Opens the NEURON room with this drum."
+  },
+  {
+   "part": "The drum",
+   "name": "Tune",
+   "range": "C0 to C6",
+   "about": "Sets the note that the pad plays."
+  },
+  {
+   "part": "The drum",
+   "name": "Bright",
+   "range": "0 to 127",
+   "about": "Opens and closes the filter of the pad."
+  },
+  {
+   "part": "The drum",
+   "name": "Length",
+   "range": "0 ms to 8 s",
+   "about": "Makes the drum shorter or longer."
+  },
+  {
+   "part": "The drum",
+   "name": "Drive",
+   "range": "0 to 127",
+   "about": "Pushes the drum harder into its filter."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Name",
+   "range": "Text",
+   "about": "Names the pad."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Rack cube",
+   "range": "ON, OFF",
+   "about": "Lets the place in the waves move two knobs of a rack."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Follow keys",
+   "range": "0 to 100",
+   "about": "Opens the filter more for high notes."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Microphones",
+   "range": "0 or 1",
+   "about": "Uses a pair of microphones in place of one."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Height",
+   "range": "0 to 100",
+   "about": "Sets how high the microphones stand."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Pickup shape",
+   "range": "0 to 2",
+   "about": "Chooses the pattern of the microphones."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Left, across",
+   "range": "0 to 100",
+   "about": "Moves the left microphone from side to side."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Left, along",
+   "range": "0 to 100",
+   "about": "Moves the left microphone from back to front."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Right, across",
+   "range": "0 to 100",
+   "about": "Moves the right microphone from side to side."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Right, along",
+   "range": "0 to 100",
+   "about": "Moves the right microphone from back to front."
+  },
+  {
+   "part": "The drum, More: the pad",
+   "name": "Material",
+   "range": "0 to 5",
+   "about": "Chooses the body that the layers sound through."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Which take",
+   "range": "One sample, Round robin, Random, Vary",
+   "about": "Chooses which of its recordings a hit plays."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Slice",
+   "range": "-2 to 999",
+   "about": "Chooses the slice of the recording. At -1 the pad plays the whole."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Start at",
+   "range": "0 to 100 percent",
+   "about": "Sets where in the recording a hit starts."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Backwards",
+   "range": "ON, OFF",
+   "about": "Plays the recording backwards."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Steps",
+   "range": "-48 to 48",
+   "about": "Moves the recording up or down, in semitones."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Home key",
+   "range": "-1 to 127",
+   "about": "Sets the key where the recording plays at its own pitch. At -1 the recording decides."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Smoothing",
+   "range": "None, Linear, Cubic, Gauss, Sinc",
+   "about": "Chooses how the engine reads the recording between its samples."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Stored as",
+   "range": "None, Block 4, Adpcm 4, Mu-law 8, Linear 8",
+   "about": "Codes the recording as an old sampler does."
+  },
+  {
+   "part": "The drum, More: a recording",
+   "name": "Loop blend",
+   "range": "0 to 1000 ms",
+   "about": "Fades the end of a loop into its start."
+  }
+ ]
+}

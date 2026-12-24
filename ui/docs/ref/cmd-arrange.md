@@ -1268,7 +1268,7 @@ See also: [`section.ghost`](cmd-arrange.md#section-ghost), [`section.copy`](cmd-
 
 ## Related topics
 
-- [The timeline](../timeline.md)
+- [The page of the song](../timeline.md)
 - [A first song](../first-song.md)
 - [Playing live](../live.md)
 - [Mixing](../mixing.md)

@@ -2297,7 +2297,7 @@ Table: Arguments of zone.track
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `z` | whole number | Yes |  |  | The zone, counted from 0. |
-| `value` | number | Yes | 0 to 7 |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 8 |  | The track, counted from 0. |
 
 ```spl alone
 zone.add

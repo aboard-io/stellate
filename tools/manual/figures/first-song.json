@@ -1,47 +1,101 @@
 {
  "first-song-drums": {
-  "address": "#/library/songs/song:init",
+  "address": "#song",
   "do": [
-   "wait:1500",
-   "click:OPEN SONG",
-   "wait:2000",
-   "click:css=#wb-repl-inp",
-   "type:in 1",
-   "key:Enter",
-   "type:drums kick x...x...x...x... snare ....x.......x... hat ..x...x...x...xx",
-   "key:Enter",
-   "wait:400",
-   "click:css=.track-cell[data-track=\"0\"]",
-   "wait:900"
+   "click:css=.bar .song",
+   "click:New song",
+   "go:#map",
+   "go:#song",
+   "wait:900",
+   "click:css=.lcd button#2",
+   "click:A",
+   "wait:500",
+   "click:css=.lcd button#2",
+   "click:Minor",
+   "wait:500",
+   "eval:(async()=>{const x=(n,a)=>S88C.exec(n,a);await x('song.bpm',{value:118});await x('track.select',{t:0});await x('pattern.len',{value:16});await x('note.add',{notes:[0,4,8,12].map(s=>({s,n:0,l:1,v:100})).concat([4,12].map(s=>({s,n:1,l:1,v:100})),[0,2,4,6,8,10,12,14].map(s=>({s,n:3,l:1,v:80})))});await x('track.select',{t:1});await x('pattern.len',{value:16});await x('note.add',{notes:[0,3,6,10].map(s=>({s,n:45,l:2,v:100}))});await x('preset.load',{for:'patch',name:'Fat saw bass',t:1});await x('track.select',{t:2});await x('pattern.len',{value:64});await x('note.add',{notes:[[57,60,64],[52,55,59],[53,57,60],[50,53,57]].flatMap((c,b)=>c.map(n=>({s:b*16,n:n+12,l:16,v:90})))});return 1})()",
+   "wait:2500",
+   "go:#song",
+   "zoom:800,250:140",
+   "track:1",
+   "click:Notes",
+   "click:drawer=Room hat",
+   "go:#song",
+   "zoom:800,250:140",
+   "wait:400"
   ],
   "part": [
-   21,
-   21,
-   1238,
-   858
+   0,
+   60,
+   1440,
+   840
   ],
   "pad": 0,
   "marks": [
    [
-    190,
-    150
+    10,
+    232
+   ],
+   "drawer=Notes",
+   "drawer=1 bar",
+   [
+    148,
+    640
    ],
    [
-    500,
-    216
+    412,
+    668
    ],
    [
-    368,
-    366
+    148,
+    722
    ],
-   [
-    96,
-    30
-   ],
-   [
-    1222,
-    54
-   ]
+   "drawer=Beat"
+  ]
+ },
+ "first-song-parts": {
+  "address": "#song",
+  "do": [
+   "click:css=.bar .song",
+   "click:New song",
+   "go:#map",
+   "go:#song",
+   "wait:900",
+   "click:css=.lcd button#2",
+   "click:A",
+   "wait:500",
+   "click:css=.lcd button#2",
+   "click:Minor",
+   "wait:500",
+   "eval:(async()=>{const x=(n,a)=>S88C.exec(n,a);await x('song.bpm',{value:118});await x('track.select',{t:0});await x('pattern.len',{value:16});await x('note.add',{notes:[0,4,8,12].map(s=>({s,n:0,l:1,v:100})).concat([4,12].map(s=>({s,n:1,l:1,v:100})),[0,2,4,6,8,10,12,14].map(s=>({s,n:3,l:1,v:80})))});await x('track.select',{t:1});await x('pattern.len',{value:16});await x('note.add',{notes:[0,3,6,10].map(s=>({s,n:45,l:2,v:100}))});await x('preset.load',{for:'patch',name:'Fat saw bass',t:1});await x('track.select',{t:2});await x('pattern.len',{value:64});await x('note.add',{notes:[[57,60,64],[52,55,59],[53,57,60],[50,53,57]].flatMap((c,b)=>c.map(n=>({s:b*16,n:n+12,l:16,v:90})))});return 1})()",
+   "wait:2500",
+   "go:#song",
+   "click:Verse, part 1",
+   "wait:300",
+   "click:Verse, part 1",
+   "click:Copy to vary",
+   "wait:1200",
+   "go:#song",
+   "zoom:800,250:140",
+   "click:Verse, part 1",
+   "track:2",
+   "click:Notes",
+   "wait:400",
+   "click:Make this one different",
+   "wait:500",
+   "click:600,740",
+   "key:Meta+a",
+   "key:Delete",
+   "wait:400",
+   "go:#song",
+   "zoom:800,250:140",
+   "wait:400"
+  ],
+  "marks": [
+   "Verse, part 1",
+   "Verse, part 2",
+   "plane=t1.p1",
+   "plane=t2.p0"
   ]
  }
 }

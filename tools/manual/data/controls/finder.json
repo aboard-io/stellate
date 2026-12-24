@@ -1,0 +1,76 @@
+{
+ "title": "The finder",
+ "about": "The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose stands at the foot with what you can do with it.",
+ "address": "#song",
+ "do": [
+  "key:/",
+  "wait:400",
+  "type:warm"
+ ],
+ "in": ".finder",
+ "skip": [
+  "/^(?!find$|close the library|put it away|stop|hear|use on|show|open|start).*$/"
+ ],
+ "controls": [
+  {
+   "name": "Find",
+   "range": "Text",
+   "about": "Shows what has these words in its name, its kind or its description. On the plane, everything else fades."
+  },
+  {
+   "name": "Close the library",
+   "range": "Button",
+   "about": "Puts the finder away. The key is Escape."
+  },
+  {
+   "name": "A shelf",
+   "range": "Sounds, Effects, Parts, Songs, Genres, Racks, Studios, Pictures, Learn, Scripts, Commands, Manual",
+   "about": "Shows one kind of thing. The number is how many there are.",
+   "sometimes": true
+  },
+  {
+   "part": "The thing in hand",
+   "name": "Hear",
+   "range": "ON, OFF",
+   "about": "Plays the thing. You can press it while the song plays.",
+   "on": "/^(Hear|Stop)$/",
+   "sometimes": true
+  },
+  {
+   "part": "The thing in hand",
+   "name": "Use",
+   "range": "Button",
+   "about": "Puts the thing on the chosen track. The button names the track.",
+   "on": "/^Use on /",
+   "sometimes": true
+  },
+  {
+   "part": "The thing in hand",
+   "name": "Open",
+   "range": "Button",
+   "about": "Opens the song, the studio or the page.",
+   "sometimes": true
+  },
+  {
+   "part": "The thing in hand",
+   "name": "Change it first",
+   "range": "Button",
+   "about": "Opens the Compose room with this genre.",
+   "sometimes": true
+  },
+  {
+   "part": "The thing in hand",
+   "name": "Show",
+   "range": "Button",
+   "about": "Goes to the place on the plane where the thing stands.",
+   "sometimes": true
+  },
+  {
+   "part": "The thing in hand",
+   "name": "Put it away",
+   "range": "Button",
+   "about": "Lets go of the thing.",
+   "sometimes": true
+  }
+ ]
+}

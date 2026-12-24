@@ -1,0 +1,52 @@
+{
+ "title": "The part menu",
+ "about": "Press the name of a part over the tracks to choose the part, and press it again to open this menu.",
+ "address": "#song",
+ "do": [
+  "click:Verse",
+  "click:Verse"
+ ],
+ "in": ".pl-pop",
+ "controls": [
+  {
+   "name": "Length",
+   "range": "1, 2, 4, 8 or 16 bars",
+   "about": "Sets how long the part is."
+  },
+  {
+   "name": "Rename…",
+   "range": "Button",
+   "about": "Changes the name of the part."
+  },
+  {
+   "name": "Repeat it",
+   "range": "Button",
+   "about": "Puts the same part in again after this one. A change to one changes both."
+  },
+  {
+   "name": "Copy to vary",
+   "range": "Button",
+   "about": "Puts in a copy after this one that you can change alone."
+  },
+  {
+   "name": "Move earlier",
+   "range": "Button",
+   "about": "Moves the part one place towards the start."
+  },
+  {
+   "name": "Move later",
+   "range": "Button",
+   "about": "Moves the part one place towards the end."
+  },
+  {
+   "name": "Chords…",
+   "range": "Button",
+   "about": "Opens the chords of the part in the drawer."
+  },
+  {
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the part out of the song."
+  }
+ ]
+}

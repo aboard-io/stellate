@@ -1,0 +1,96 @@
+{
+ "title": "The Decks room",
+ "about": "Plays two songs at once, and fades from one to the other.",
+ "address": "#room:decks/in",
+ "in": ".nroom",
+ "controls": [
+  {
+   "part": "Each deck",
+   "name": "The song",
+   "range": "Menu",
+   "about": "Chooses the song of the deck.",
+   "on": "/^(River|Untitled.*|Choose a song)$/"
+  },
+  {
+   "part": "Each deck",
+   "name": "The waves",
+   "range": "Drag",
+   "about": "Moves the song under the line.",
+   "on": "Drag it to move the song under the line"
+  },
+  {
+   "part": "Each deck",
+   "name": "Place in the song",
+   "range": "0 to 100 percent",
+   "about": "Shows the whole song. Press to go to a place.",
+   "on": "/^Place in the song/"
+  },
+  {
+   "part": "Each deck",
+   "name": "Play",
+   "range": "ON, OFF",
+   "about": "Plays the deck.",
+   "on": "/^Play deck/"
+  },
+  {
+   "part": "Each deck",
+   "name": "Set cue",
+   "range": "Button",
+   "about": "Marks this place. The deck starts from it and comes back to it."
+  },
+  {
+   "part": "Each deck",
+   "name": "Match tempo",
+   "range": "Button",
+   "about": "Plays this song at the tempo of the other."
+  },
+  {
+   "part": "Each deck",
+   "name": "Hold it back a little",
+   "range": "Button",
+   "about": "Slows the deck for a moment, to bring the beats together."
+  },
+  {
+   "part": "Each deck",
+   "name": "Push it on a little",
+   "range": "Button",
+   "about": "Hurries the deck for a moment."
+  },
+  {
+   "part": "Each deck",
+   "name": "Low",
+   "range": "-26 to 6 dB",
+   "about": "Turns the bottom up or down."
+  },
+  {
+   "part": "Each deck",
+   "name": "Middle",
+   "range": "-26 to 6 dB",
+   "about": "Turns the middle up or down."
+  },
+  {
+   "part": "Each deck",
+   "name": "High",
+   "range": "-26 to 6 dB",
+   "about": "Turns the top up or down."
+  },
+  {
+   "part": "Each deck",
+   "name": "Speed",
+   "range": "-8 to 8 percent",
+   "about": "Changes the speed. Faster is higher too, as on a turntable."
+  },
+  {
+   "part": "Each deck",
+   "name": "Level",
+   "range": "0 to 100",
+   "about": "Sets how loud the deck is."
+  },
+  {
+   "part": "Between the decks",
+   "name": "From deck A to deck B",
+   "range": "0 to 100",
+   "about": "Fades from one deck to the other."
+  }
+ ]
+}

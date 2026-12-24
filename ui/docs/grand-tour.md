@@ -10,8 +10,8 @@ The piece is in D Dorian at 100 beats per minute, and its chords go round in fou
 
 To hear the piece grow:
 
-1. Click **RUN** on the first cell, and listen.
-2. Click **RUN** on each cell after it, in order.
+1. Click **Hear** under the first cell, and listen.
+2. Click **Hear** under each cell after it, in order.
    Each one plays the piece so far, with one part more.
 
 To hear the finished piece at once, run the last cell. It first runs the cells that it needs.
@@ -41,7 +41,7 @@ for c in chords_ as i
 end
 ```
 
-A swing of 54 delays every second step a little. The numbers in the list are keys, where 60 is middle C. [sequence](ref/lib-songs.md#sequence) writes the chord names in the row **CHORDS**.
+A swing of 54 delays every second step a little. The numbers in the list are keys, where 60 is middle C. [sequence](ref/lib-songs.md#sequence) writes the chord names in the row of chords over the tracks.
 
 ## A sound from a formula
 
@@ -256,16 +256,16 @@ say "GRAND TOUR, " + len(song.sections) + " sections, " + sum([4, 4, 4, 8, 4, 8,
 
 Listen for the pad alone at the start, and for the string and the singer alone in the section **ALONE**.
 
-To work on the piece in the Studio:
+To work on the piece yourself:
 
-1. Click **OPEN IN THE TIMELINE** in the bar of the last cell.
-   The timeline opens with the seven sections. The cube, the instrument, the effect and the picture are in the song.
+1. Click **Use as the song** under the last cell.
+   The piece is now the open song, with its seven parts. The cube, the instrument, the effect and the picture are in it.
 2. Press Space to play it.
 3. If you want your own song back, press Command-Z (Control-Z on Windows and Linux).
 
 ## Related topics
 
-- [The timeline](timeline.md) describes how to change the sections by hand.
+- [The page of the song](timeline.md) describes how to change the sections by hand.
 - [Mixing](mixing.md) describes levels, equalizers and the final mix.
 - [SPL](spl.md) explains the language from the start.
 - [SPL cookbook](spl-cookbook.md) holds short scripts for common tasks.

@@ -21,6 +21,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Automation | A change of a control that is written along the time of a song. [Automation](automation.md) |
 | Band-pass filter | A filter that keeps the sound near one frequency and removes what is above and below. [Filters](filters.md) |
 | Bar | A group of beats, which the meter gives. [Rhythm](rhythm.md) |
+| Bar, the | The row of buttons at the top of the window. [The window](studio-window.md#the-bar) |
 | Beat | The pulse of the music. The tempo is the number of beats in a minute. |
 | Break | A short part of a record in which only the drums play, often cut up for new rhythms. [Samples](samples.md) |
 | Bus | A path in the mixer that carries the sound of several tracks. [Mixing](mixing.md#grouping-tracks-on-a-bus) |
@@ -55,6 +56,8 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Destination | The control that a modulation source moves. [Destinations](ref/ref-destinations.md) |
 | Detune | To set a sound a little above or below its pitch. |
 | Distortion | A change to the shape of a wave that adds new harmonics. [Effects](effects-rack.md#distortion) |
+| Map | The view that holds the song, the Library and this manual on one surface that you zoom. [The window](studio-window.md#the-map) |
+| Drawer | The panel at the foot of the window, with a tab for each kind of work. [The window](studio-window.md#the-drawer) |
 | Driver | A program that plays chip sounds from tables of values. [Chips](chips.md#the-driver) |
 | Dry | The sound without the effect. The opposite is wet. |
 | Ducking | Lowering one sound while another plays. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
@@ -65,6 +68,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Fader | The control that sets the level of a track. |
 | Feedback | Sending the output of an effect or an operator back into it. |
 | Filter | A part of a sound that removes some frequencies and keeps others. [Filters](filters.md) |
+| Finder | The list of everything in the Library, which the key / opens. [The Library](library.md#the-finder) |
 | Flanger | An effect that adds a very short moving delay, which makes a sweeping sound. |
 | FM | Frequency modulation: one wave moves the pitch of another so fast that the tone changes. [The sound of a track](sound.md#one-wave-that-bends-another) |
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
@@ -75,7 +79,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Gain | An amount by which a level is multiplied. |
 | Gate | A signal that says that a key is down, or an effect that is silent below a level. |
 | Genre | A kind of music. In STELLATE, a set of rules from which the composer writes. [Genres](genres.md) |
-| Glide | A slide in pitch from one note to the next. [Tracks](tracks.md#mono-poly-and-glide) |
+| Glide | A slide in pitch from one note to the next. [Tracks](tracks.md#one-note-at-a-time-and-glide) |
 | Grain | A piece of sound of a few hundredths of a second. |
 | Granular synthesis | Making a sound from many grains. |
 | Group | Several tracks that go through one bus. [Mixing](mixing.md#grouping-tracks-on-a-bus) |
@@ -96,7 +100,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Level | How loud a sound is. |
 | LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-oscillator-window) |
 | Library | A file of functions that a script can load with `use`. [Modules](spl-modules.md) |
-| Library, the | The window with everything that comes with STELLATE. [The Library](library.md) |
+| Library, the | Everything that comes with STELLATE, on the map and in the finder. [The Library](library.md) |
 | Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-master) |
 | List | Values in order, in square brackets. [Types](spl-types.md) |
 | Loop | Music that repeats, or a part of a script that repeats. |
@@ -114,7 +118,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Meter | The number of beats in a bar, such as 4/4. Also a display of a level. [Rhythm](rhythm.md) |
 | MIDI | A standard for sending notes and controls between instruments. [MIDI](midi.md) |
 | Minor | A scale or a chord whose third is three semitones above its root. |
-| Mode | One of the scales that use the same notes from another start, or the way in which a track plays. [Tracks](tracks.md#mono-poly-and-glide) |
+| Mode | One of the scales that use the same notes from another start, or the way in which a track plays. [Tracks](tracks.md#one-note-at-a-time-and-glide) |
 | Model | An instrument that is computed from how a real one vibrates. [Models](models.md) |
 | Modulation | Moving one control with another signal. [Modulation](modulation.md) |
 | Module | One part of a rack. Also a script that another one loads. [Racks](racks.md) |
@@ -139,12 +143,12 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Pan | The place of a sound between left and right. |
 | Partial | One sine wave in a sound. [The sound of a track](sound.md#a-tone-from-partials) |
 | Path | A line through a cube that the sound follows. |
-| Pattern | A piece of music on one track, which a section can play. [The timeline](timeline.md#patterns-scenes-and-sections) |
+| Pattern | A piece of music on one track, which a section can play. [The page of the song](timeline.md#patterns-scenes-and-sections) |
 | Phase | The place in its cycle where a wave is. |
 | Phrase | A musical sentence. In a script, notes written as text. [Notation in scripts](spl-notation.md#phrases) |
 | Pitch | How high or low a note is. |
 | Pitch bend | A smooth change of pitch while a note sounds. |
-| Poly | Playing several notes at once. [Tracks](tracks.md#mono-poly-and-glide) |
+| Poly | Playing several notes at once. [Tracks](tracks.md#one-note-at-a-time-and-glide) |
 | Preset | A sound that is ready to load. [Tracks](tracks.md#choosing-a-sound) |
 | Pressure | How hard a key is held after it is struck, also called aftertouch. |
 | Progression | A row of chords. [Chords](chords.md#writing-a-progression) |
@@ -152,13 +156,13 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Quantise | To move notes to the nearest step, or values to a set of values. |
 | Rack | A set of modules joined by cables. [Racks](racks.md) |
 | Release | The time that a note takes to fall silent after the key goes up. |
-| REPL | The line on the timeline where you type a command and see its result. [The REPL](repl.md) |
+| REPL | Another name for the command line, where you type a command and see its result. [The command line](repl.md) |
 | Resampling | Recording a sound of the program to use it as a sample. |
 | Resonance | A peak in a filter near its cutoff. [Filters](filters.md) |
 | Rest | A silence of a known length. |
 | Reverb | An effect that adds the sound of a space. [Effects](effects-rack.md#reverb) |
 | Ring modulation | Multiplying two sounds, which gives the sums and differences of their frequencies. |
-| Room | A studio with a lesson. [Studios and rooms](studios.md) |
+| Room | A screen that fills the window for one kind of work, such as Export or Score. [The window](studio-window.md#rooms) |
 | Root | The note on which a chord or a scale is built. |
 | Route | A connection from a modulation source to a control, with an amount. [Modulation](modulation.md#sources-routes-and-destinations) |
 
@@ -169,10 +173,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Sample | A short recording that plays as an instrument. Also one of the numbers that make up a digital sound. [Samples](samples.md) |
 | Sample rate | The number of samples in a second. |
 | Scale | The notes that a piece uses, in order of pitch. [Scales](ref/ref-scales.md) |
-| Scene | One pattern for each track, played together. For video, a picture that moves with the song. [The timeline](timeline.md#patterns-scenes-and-sections) |
+| Scene | One pattern for each track, played together. For video, a picture that moves with the song. [The page of the song](timeline.md#patterns-scenes-and-sections) |
 | Score | Music written on staves. [The score](score.md) |
 | Script | A text of commands and functions in SPL. [The SPL language](spl.md) |
-| Section | A named part of a song that plays a scene for some bars. [The timeline](timeline.md#patterns-scenes-and-sections) |
+| Section | A named stretch of a song that plays a scene for some bars. The screen calls it a part. [The page of the song](timeline.md#patterns-scenes-and-sections) |
 | Seed | A number that fixes the results of chance, so that they are the same each time. [Music that writes itself](generative.md#chance-and-seeds) |
 | Semitone | The smallest interval on a piano, a twelfth of an octave. |
 | Send | A control that gives a part of the sound to a shared effect. [Mixing](mixing.md#sharing-an-effect-between-tracks) |
@@ -181,10 +185,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Solo | To hear one track alone. [Tracks](tracks.md#muting-and-soloing) |
 | SPL | The language of STELLATE scripts. [The SPL language](spl.md) |
 | Split | A keyboard divided between two sounds. [MIDI](midi.md#splitting-the-keyboard) |
-| Stem | A recording of one track or one group. [Exporting](exporting.md#exporting-the-stems) |
+| Stem | A recording of one track or one group. [Exporting](exporting.md#exporting-each-sound) |
 | Step | The unit of time in a pattern, a sixteenth of a whole note at first. [About this manual](about-manual.md) |
-| Studio | A small instrument or lesson. [Studios and rooms](studios.md) |
-| Studio, the | The page with the timeline, where you write a song. [The Studio window](studio-window.md) |
+| Studio | A small instrument or desk with a screen of its own. [Studios and rooms](studios.md) |
+| Studio, the | The product where you arrange, write notes, mix and export. [The seven products](products.md#studio) |
 | Sub | A part of a pattern that has several versions. [Notes](notes.md#making-a-sub) |
 | Subtractive synthesis | Making a sound by filtering a wave that has many partials. |
 | Sustain | The level that a note holds while the key is down. |
@@ -192,10 +196,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Take | One recording of a part. [Recording](recording.md) |
 | Tempo | The speed of the music, in beats a minute. |
 | Timbre | The colour of a sound: what makes two instruments different at one pitch. |
-| Timeline | The window with the tracks along the bars of the song. [The timeline](timeline.md) |
+| Timeline | The song from left to right in time, with its parts and tracks. [The page of the song](timeline.md) |
 | Track | One part of a song, with its sound and its patterns. [Tracks](tracks.md) |
 | Transient | The short, loud start of a sound. |
-| Transition | A change from one section or picture to the next. [The timeline](timeline.md#adding-a-transition) |
+| Transition | A change from one section or picture to the next. [The page of the song](timeline.md#adding-a-transition) |
 | Transpose | To move notes up or down by one interval. |
 | Tremolo | A regular change of level. |
 | Tuning | The pitches that the notes have. [Tunings](tunings.md) |
@@ -226,3 +230,4 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Harmony | Notes that sound together, and the way in which chords follow each other. [Chords](chords.md) |
 | Hertz, Hz | Vibrations in a second. |
 | High-pass filter | A filter that removes the low sounds. [Filters](filters.md) |
+| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [The page of the song](timeline.md) |

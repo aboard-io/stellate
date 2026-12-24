@@ -1,0 +1,180 @@
+{
+ "title": "Video",
+ "about": "This tab holds the pictures of the song. A scene is a stretch of the video, and each scene has up to four layers.",
+ "address": "#song",
+ "do": [
+  "click:Video",
+  "click:More of Order"
+ ],
+ "in": ".dock .body",
+ "skip": [
+  "/^Add ./"
+ ],
+ "controls": [
+  {
+   "part": "The video",
+   "name": "The video",
+   "range": "Picture",
+   "about": "Shows the video. Press it twice for the full screen."
+  },
+  {
+   "part": "The scene",
+   "name": "Scene length",
+   "range": "2, 4, 8, 16 bars",
+   "about": "Sets how long the scene is."
+  },
+  {
+   "part": "The scene",
+   "name": "Cut",
+   "range": "Button",
+   "about": "Cuts the scene in two."
+  },
+  {
+   "part": "The scene",
+   "name": "Add",
+   "range": "Button",
+   "about": "Adds an empty scene."
+  },
+  {
+   "part": "The scene",
+   "name": "Copy",
+   "range": "Button",
+   "about": "Adds a copy of the scene."
+  },
+  {
+   "part": "The scene",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the scene out."
+  },
+  {
+   "part": "The scene",
+   "name": "Write another video",
+   "range": "Button",
+   "about": "Makes a new video for the whole song."
+  },
+  {
+   "part": "The scene",
+   "name": "Follow music scenes",
+   "range": "Button",
+   "about": "Gives the video a scene for each part of the song."
+  },
+  {
+   "part": "In this scene",
+   "name": "A picture",
+   "range": "ON, OFF",
+   "about": "Chooses one thing in the scene, and shows its controls.",
+   "on": "/^(fireplace|3d torus|chair|lyrics)$/"
+  },
+  {
+   "part": "In this scene",
+   "name": "Show",
+   "range": "ON, OFF",
+   "about": "Shows the thing or hides it.",
+   "on": "/^Show /"
+  },
+  {
+   "part": "In this scene",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the thing out of the scene.",
+   "on": "/^Remove /"
+  },
+  {
+   "part": "In this scene",
+   "name": "Add something",
+   "range": "Button",
+   "about": "Shows the pictures, to add one."
+  },
+  {
+   "part": "Front to back",
+   "name": "Bring it forward",
+   "range": "Button",
+   "about": "Moves the thing one layer to the front."
+  },
+  {
+   "part": "Front to back",
+   "name": "Send it back",
+   "range": "Button",
+   "about": "Moves the thing one layer to the back."
+  },
+  {
+   "part": "Front to back",
+   "name": "Copy",
+   "range": "Button",
+   "about": "Adds another like it.",
+   "on": "/^Copy\\. /"
+  },
+  {
+   "part": "Front to back",
+   "name": "Layers",
+   "range": "ON, OFF",
+   "about": "Shows a layer or hides it.",
+   "on": "/Show this layer$/"
+  },
+  {
+   "part": "Order",
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the rest of the box, and Less closes it.",
+   "on": "/^(More|Less) of Order/"
+  },
+  {
+   "part": "Order",
+   "name": "Export",
+   "range": "Button",
+   "about": "Opens the Export room at Video.",
+   "on": "/^Export\\. /"
+  },
+  {
+   "part": "Order",
+   "name": "Move this scene earlier",
+   "range": "Button",
+   "about": "Moves the scene one place towards the start."
+  },
+  {
+   "part": "Order",
+   "name": "Move this scene later",
+   "range": "Button",
+   "about": "Moves the scene one place towards the end."
+  },
+  {
+   "part": "Order",
+   "name": "A scene",
+   "range": "ON, OFF",
+   "about": "Chooses the scene, and moves the play line to it.",
+   "on": "/^Scene \\d+/"
+  },
+  {
+   "part": "Order",
+   "name": "Colour",
+   "range": "8 colours, or your own",
+   "about": "Sets the colour behind everything.",
+   "on": "/^(Colour #.*|Another colour)$/"
+  },
+  {
+   "part": "Order",
+   "name": "Name",
+   "range": "Text",
+   "about": "Names the scene."
+  },
+  {
+   "part": "Pictures",
+   "name": "Your own",
+   "range": "Button",
+   "about": "Adds a picture or a movie from your computer."
+  },
+  {
+   "part": "Pictures",
+   "name": "Kind of picture",
+   "range": "8 choices",
+   "about": "Shows one kind of picture."
+  },
+  {
+   "part": "Pictures",
+   "name": "Find a picture",
+   "range": "Text",
+   "about": "Shows the pictures whose name has these words."
+  }
+ ]
+}

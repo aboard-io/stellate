@@ -1,0 +1,78 @@
+{
+ "title": "Limits on the song",
+ "about": "This box stands at the end of the Sound tab. Each limit keeps the song inside what one kind of machine can play, and the engine then plays it that way.",
+ "address": "#song",
+ "do": [
+  "track:9",
+  "click:Sound",
+  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More of (Limits on the song)$/.test(b.getAttribute('aria-label')||'')&&b.click())"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "sound-rec"
+ ],
+ "skip": [
+  "/^(Less of|The sound of )/"
+ ],
+ "controls": [
+  {
+   "name": "Held to",
+   "range": "7 choices",
+   "about": "Sets every limit at once, for a kind of machine. No limits takes them all off."
+  },
+  {
+   "part": "Each one",
+   "name": "Tracks",
+   "range": "Free, 4, 8, 16",
+   "about": "Limits how many tracks play."
+  },
+  {
+   "part": "Each one",
+   "name": "Voices",
+   "range": "Free, 8 to 256",
+   "about": "Limits how many notes sound at once in the whole song."
+  },
+  {
+   "part": "Each one",
+   "name": "Operators",
+   "range": "Free, 32 to 1024",
+   "about": "Limits how many operators sound at once."
+  },
+  {
+   "part": "Each one",
+   "name": "Slots",
+   "range": "Free, 1 to 4",
+   "about": "Limits how many shared effects the song has."
+  },
+  {
+   "part": "Each one",
+   "name": "Effects",
+   "range": "Free, 256 to 3072",
+   "about": "Limits the power that the effects can use."
+  },
+  {
+   "part": "Each one",
+   "name": "Sample rate",
+   "range": "8 choices",
+   "about": "Sets the sample rate that the song plays at."
+  },
+  {
+   "part": "Each one",
+   "name": "Bits",
+   "range": "Free, 8 to 24",
+   "about": "Sets the word length of the mix."
+  },
+  {
+   "part": "Each one",
+   "name": "Memory",
+   "range": "Free, 512 KB to 64 MB",
+   "about": "Limits the memory for recordings."
+  },
+  {
+   "part": "Each one",
+   "name": "Converter",
+   "range": "Song, Clean, Ladder, 8-bit",
+   "about": "Chooses the sound of the converter at the end."
+  }
+ ]
+}

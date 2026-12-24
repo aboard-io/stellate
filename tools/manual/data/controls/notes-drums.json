@@ -1,0 +1,47 @@
+{
+ "title": "Notes, for drums",
+ "about": "A drum pattern has a row for each pad and a cell for each step. The other controls are those of Notes.",
+ "address": "#song",
+ "do": [
+  "track:1",
+  "click:Verse, part 3",
+  "click:Notes",
+  "click:More"
+ ],
+ "in": ".dock .body",
+ "shares": [
+  "notes"
+ ],
+ "controls": [
+  {
+   "name": "A pad",
+   "range": "ON, OFF",
+   "about": "Plays the drum, and chooses its row.",
+   "on": "/^(kick|snare|hat|open hat|conga|bongo|shaker|gong)$/"
+  },
+  {
+   "name": "Fill, shift or clear",
+   "range": "Menu",
+   "about": "Fills the row of this drum, moves it by a step, or clears it.",
+   "on": "/^Fill, shift or clear/"
+  },
+  {
+   "name": "The grid",
+   "range": "Cells",
+   "about": "Holds a hit where a cell is lit. Press a cell to put one in or to take it out.",
+   "on": "/^Drum grid/"
+  },
+  {
+   "part": "More for these notes, for the chosen drum",
+   "name": "Hits, spread evenly",
+   "range": "0 to 32",
+   "about": "Puts this many hits in the row, as evenly as they go."
+  },
+  {
+   "part": "More for these notes, for the chosen drum",
+   "name": "Steps before it repeats",
+   "range": "1 to 32",
+   "about": "Sets the length that the hits are spread over."
+  }
+ ]
+}

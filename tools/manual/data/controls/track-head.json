@@ -1,0 +1,32 @@
+{
+ "title": "The head of a track",
+ "about": "The head stands at the left of each track. The song's own names stand on the buttons.",
+ "address": "#song",
+ "in": ".hd,.head,.thead",
+ "controls": [
+  {
+   "name": "The track's name",
+   "range": "ON, OFF",
+   "about": "Chooses the track, and shows it in the drawer.",
+   "on": "/^(Drums|Bass|Keys|Pad|Texture|Lead|Singer|Choir|Voice)$/"
+  },
+  {
+   "name": "Solo",
+   "range": "ON, OFF",
+   "about": "Plays this track and no other. The button is there on the chosen track, and under the pointer.",
+   "on": "/^Solo /"
+  },
+  {
+   "name": "Mute",
+   "range": "ON, OFF",
+   "about": "Silences the track.",
+   "on": "/^Mute /"
+  },
+  {
+   "name": "Level",
+   "range": "0 to 100",
+   "about": "Sets how loud the track is in the mix.",
+   "on": "/ level$/"
+  }
+ ]
+}

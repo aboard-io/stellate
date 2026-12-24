@@ -1,0 +1,69 @@
+{
+ "title": "Chords",
+ "about": "This tab holds the chords of the chosen part. The notes of the song follow them.",
+ "address": "#song",
+ "do": [
+  "click:Chords"
+ ],
+ "in": ".dock .body",
+ "skip": [
+  "/^\\d+ beats?$/"
+ ],
+ "controls": [
+  {
+   "part": "The chords",
+   "name": "A chord",
+   "range": "Menu",
+   "about": "Plays the chord, and opens its menu.",
+   "on": "/^[A-G][b#]?(m|maj|dim|aug|sus|add|\\d|b|#)*$/"
+  },
+  {
+   "part": "The chords",
+   "name": "Its length",
+   "range": "1 to 16 beats",
+   "about": "Sets how long the chord lasts.",
+   "on": "/^\\d+ beats?$/",
+   "sometimes": true
+  },
+  {
+   "part": "The chords",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the chord out.",
+   "on": "/^Remove /"
+  },
+  {
+   "part": "Next",
+   "name": "Next",
+   "range": "Button",
+   "about": "Adds a chord that often follows. Edim is one in D dorian.",
+   "sometimes": true
+  },
+  {
+   "part": "Where they play",
+   "name": "Make every sound follow",
+   "range": "Button",
+   "about": "Makes every track follow the chords."
+  },
+  {
+   "part": "Where they play",
+   "name": "Different chords",
+   "range": "Button",
+   "about": "Gives this part chords of its own, when other parts share them.",
+   "on": "/^Different chords for /",
+   "sometimes": true
+  },
+  {
+   "part": "Closer",
+   "name": "All the chords",
+   "range": "Button",
+   "about": "Opens the Chords room with this part."
+  },
+  {
+   "part": "Closer",
+   "name": "Tuning",
+   "range": "Button",
+   "about": "Opens the Tuning room."
+  }
+ ]
+}
