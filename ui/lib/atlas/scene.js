@@ -202,7 +202,7 @@ function create(o) {
       if (many && end - mw > x1 && d.x + d.w <= win.w) { out.push({ op: 'text', x: end - mw, y: y1, size: nz, weight: 500, color: ink, a: un * 0.7, text: many, most: mw, id, role: 'note' }); to = end - mw - 12 * U; }
       const note = [br && br.lost ? br.lost + ' too small to show' : '', kb ? '' : c.notes[i]].filter(Boolean).join('  '), m = note && to - x1 > 60 * U ? cut(note, nz, to - x1, 400) : ''; if (m.length > 9 || m && m === note) out.push({ op: 'text', x: x1, y: y1, size: nz, weight: 400, color: ink, a: un * 0.7, text: m, most: to - x1, id, role: 'note' });
     }
-    /** @param {any} d @param {string} id */ function chosenAt(d, id) { out.push({ op: 'rect', x: d.x - 3 * U, y: d.y - 3 * U, w: d.w + 6 * U, h: d.h + 6 * U, r: -3 * U, color: frameInk, a: 1, id: id + ' chosen' }); } // (a corner under 0: a frame that thick)
+    /** @param {any} d @param {string} id */ function chosenAt(d, id) { out.push({ op: 'rect', x: d.x - U, y: d.y - U, w: d.w + 2 * U, h: d.h + 2 * U, r: -3 * U, color: frameInk, a: 1, id: id + ' chosen' }); } // (a corner under 0: a frame that thick)
     /** the first line of a name in its box: at the top left, or in the middle of a low one; it keeps to what is in sight of the box */
     function top1(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head) { if (!l) return d.y; const hh = l.lines.length * l.size * 1.2 + (l.sub ? 11 * 1.35 * U : 0), p = Math.min(padOf(d.w), Math.max(1 * U, (d.h - hh) / 2)); return Math.min(Math.max(d.y, head) + p, d.y + d.h - p - hh) + l.size * 0.92; }
     function named(/** @type {any} */ l, /** @type {any} */ d, /** @type {number} */ head, /** @type {string} */ color, /** @type {number} */ a, /** @type {string} */ id) {
