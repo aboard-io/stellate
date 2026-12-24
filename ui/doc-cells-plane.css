@@ -3,5 +3,66 @@
 .pcell .pced { position: relative } .pl .pcell pre, .pcell textarea { margin: 0; padding: 0; border: 0; background: none; font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; letter-spacing: 0 } .pcell textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; overflow: hidden; color: transparent; caret-color: #1c1e21; outline: none; user-select: text; -webkit-user-select: text } .pcell textarea::selection { background: rgba(31, 95, 174, .28) } .pcell .pced:focus-within { box-shadow: 0 0 0 2px #1f5fae; border-radius: 3px; outline: 4px solid #fff; outline-offset: -1px; background: #fff }
 .pcell .pcrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px } .pl .pcell .pl-b { min-height: 28px; font-size: 13px; padding: 0 10px } .pcell .pcrow i { display: inline-flex } .pl .pcell .pl-b[aria-pressed=true] { background: #1c1e21; color: #fff }
 .pcell .pcout { font: 12px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 110px; overflow: auto; margin-top: 6px } .pcell .pcout:empty { display: none } .pcell .pcout.bad { color: #a52a0c }
-.pcell .pcturn { display: grid; gap: 4px } .pcell .pcturn div { display: grid; grid-template-columns: minmax(0, 1fr) 1fr; gap: 10px; align-items: center; font-size: 13px } .pcell .pcturn > div:first-child { margin-top: 6px }
+
 .pcell .tok-rem { color: #6b7278; font-style: italic } .pcell .tok-kw, .pcell .tok-block { color: #7a2a8c; font-weight: 600 } .pcell .tok-num { color: #a34b00 } .pcell .tok-str { color: #1b6e3c } .pcell .tok-cmd, .pcell .tok-call { color: #1f4f9e } .pcell .tok-fn, .pcell .tok-def { color: #0d6470 } .pcell .tok-key { color: #555a60 }
+/* what a cell makes, and its controls (ui/doc-views.js) */
+.pcell { --b1: 1px solid #c4cbcb; --b2: 1px solid #8d9696; --line: #c9d0d0; --mut: #555a60; --ink: #1c1e21; --surf: #fff; --screen-bg: #fff; --rec: #e6eaea; --amber: #ffb300; --blue: #1f5fae; --red: #cf5522; --violet: #7a3fa0; --mono: inherit; --fx-mod-bg: #dfe9f7; --fx-dyn-bg: #fff0cc; --fx-delay-bg: #e3f1e6; --fx-space-bg: #efe4f5 }
+.pcell .pcturn { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px } .pcell .pcturn:not(:empty) { margin-top: 10px } .pcell .pcturn .pcsl { display: grid; grid-template-columns: minmax(0, 1fr) 1fr; gap: 10px; align-items: center; flex: 1 1 100%; margin: 0 } .pcell .pcturn > div:first-child { margin-top: 0 }
+.pcell .pcview:not(:empty) { display: grid; gap: 8px; margin-top: 8px } .pcell .pcview > * { min-width: 0; border-radius: 6px }
+.pcell .doc-strip { border: var(--b1); background: var(--screen-bg); }
+.pcell .doc-ruler, .doc-strip-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); }
+.pcell .doc-strip-row { border-top: var(--b1); }
+.pcell .doc-ruler-bars { position: relative; height: 16px; font-size: 10px; color: var(--mut); overflow: hidden; }
+.pcell .doc-ruler-bars span { position: absolute; padding-left: 3px; }
+.pcell .doc-strip-name { padding: 3px 5px; font-size: 10px; line-height: 1.25; border-left: 4px solid transparent; overflow-wrap: anywhere; }
+.pcell .doc-strip-name b, .doc-strip-name span { display: block; }
+.pcell .doc-strip-name span { color: var(--mut); }
+.pcell .doc-lane { position: relative; border-left: var(--b1); }
+.pcell .doc-lane svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.pcell .doc-lane line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pcell .doc-lane line.thin { stroke: var(--screen-grid); }
+.pcell .doc-lane line.cut { stroke: var(--ink); }
+.pcell .doc-head { display: none; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.pcell .doc-staff { background: #fff; color: #111; overflow-x: auto; padding: 4px; }
+.pcell .doc-staff svg { max-width: 100%; height: auto; }
+.pcell .doc-picture { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; image-rendering: pixelated; background: #000; }
+.pcell .doc-steps { padding: 8px 10px; }
+.pcell .doc-step-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.pcell .doc-step-row b { flex: 0 0 52px; font-size: 10px; }
+.pcell .doc-step-cells { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
+.pcell .doc-step-cells > * { height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: var(--surf); }
+.pcell .doc-step-cells > .alt { background: var(--rec); }
+.pcell .doc-step-cells > .on { background: var(--red); border-color: var(--ink); }
+.pcell .doc-wave { padding: 6px; }
+.pcell .doc-wave svg { display: block; width: 100%; height: 96px; }
+.pcell .doc-wave line { stroke: var(--line); vector-effect: non-scaling-stroke; }
+.pcell .doc-wave polyline { fill: none; stroke: var(--blue); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.pcell .doc-graph { padding: 8px; overflow-x: auto; }
+.pcell .doc-graph svg { display: block; max-width: none; }
+.pcell .doc-graph path { fill: none; stroke: var(--mut); }
+.pcell .doc-graph path.turn { stroke: var(--amber); }
+.pcell .doc-graph path.back { stroke: var(--violet); stroke-dasharray: 3 3; }
+.pcell .doc-graph rect { fill: var(--surf); stroke: var(--ink); }
+.pcell .doc-graph text { font: 700 10.5px var(--mono); text-anchor: middle; fill: var(--ink); }
+.pcell .doc-graph .n-in rect, .doc-graph .n-out rect { fill: var(--fx-mod-bg); }
+.pcell .doc-graph .n-knob rect { fill: var(--fx-dyn-bg); }
+.pcell .doc-graph .n-delay rect { fill: var(--fx-delay-bg); }
+.pcell .doc-graph .n-memory rect { fill: var(--fx-space-bg); }
+.pcell .doc-knobs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 11px; }
+.pcell .doc-xy { position: relative; width: 190px; height: 150px; border: var(--b2); font-size: 10px; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--line), var(--line)) 50% 0/1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 0 50%/100% 1px no-repeat, var(--screen-bg); }
+.pcell .doc-xy i { position: absolute; width: 13px; height: 13px; margin: -7px 0 0 -7px; background: var(--amber); border: 1px solid var(--ink); }
+.pcell .doc-xy .x { position: absolute; right: 5px; bottom: 3px; }
+.pcell .doc-xy .y { position: absolute; left: 5px; top: 3px; }
+.pcell .doc-xy b { position: absolute; right: 5px; top: 3px; }
+.pcell .doc-grid { flex: 1 1 320px; min-width: 0; }
+.pcell .doc-grid-title { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+.pcell .doc-grid button { cursor: pointer; touch-action: none; height: 26px; }
+.pcell .doc-cube { width: 200px; font-size: 11px; }
+.pcell .doc-cube canvas { display: block; width: 200px; height: 150px; border: var(--b2); touch-action: none; cursor: crosshair; box-sizing: border-box; }
+.pcell .doc-cube canvas + canvas { height: 42px; border-top: 0; cursor: default; }
+.pcell .doc-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11px; }
+.pcell .doc-choice > span { margin-right: 4px; }
+.pcell .doc-field { font-size: 11px; }
+.pcell .doc-field input { height: 30px; min-width: 220px; padding: 0 8px; border: var(--b2); background: var(--surf); color: var(--ink); font: 12px var(--mono); }
+.pcell .doc-toggle, .pcell .doc-choice button { border: 0; border-radius: 8px; min-height: 28px; padding: 0 10px; background: #fff; font: 600 13px var(--pl-font, inherit); color: #1c1e21; box-shadow: 0 1px 2px rgba(24, 30, 34, .25) } .pcell .doc-toggle.active, .pcell .doc-choice button.active { background: #ffd023 }
+.pcell .doc-step-cells button { box-shadow: none; min-height: 0; min-width: 0 }
