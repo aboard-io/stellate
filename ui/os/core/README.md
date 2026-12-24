@@ -23,6 +23,9 @@ headless (`tests/core.test.mjs`).
 - **`S88Micro`**: the DSP-88's microcode (spec 49): its instructions (`OPS`, held to the engine's by s88micro),
   `verify(prog)` (the engine's checks and price), `listing(prog)`, and `compile(graph)`: DESIGN's patch of nodes
   (`NODES`: IN, OUT, KNOB, filters, DELAY, LFO, ...) to a program, the song's `micro`.
+- **`S88MicroWasm`**: pure zero-dependency binary WebAssembly emitter compiling verified straight-line DSP-88 programs
+  (`canCompile`, `emit`, `compile`) into `.wasm` modules instantiated via `WebAssembly.Module` + `WebAssembly.Instance`
+  (optional `v128` SIMD128 mode via `{ simd: true }`, zero `eval`/`MAP_JIT`, AudioWorklet & iOS Safari safe).
 - **`S88Hosts`**: a studio or a rack as a track's instrument (docs/STUDIO-INSTRUMENTS.md): what each keeps in the song, its
   knobs for lanes and controllers, and the parts a studio of several plays the engine as (`expand`).
 - **`S88LabStore`**: the labs' working state, one for all of them: `song.labs.NAME`, or a track's instrument. A lab says its
