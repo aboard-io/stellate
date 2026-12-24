@@ -324,6 +324,10 @@ public:
     }
     // ---- Parallel DAG track rendering (single-threaded on __EMSCRIPTEN__)
     void setParallelTracks(bool on, int extraWorkers = 0);
+    void setAudioWorkgroup(void* osWorkgroup) { graph.setAudioWorkgroup(osWorkgroup); }
+    void setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx) { graph.setAudioWorkgroupSync(fn, ctx); }
+    void notifyAudioWorkgroupChanged() { graph.notifyAudioWorkgroupChanged(); }
+    size_t feedUmp(const uint32_t* words, size_t wordCount);
     bool parallelTracks() const { return parallelOn.load(std::memory_order_relaxed); }
     int parallelWorkerCount() const { return graph.workerCount(); }
     // ---- Hosted external plugin slots (CLAP/AU/VST3 + Auto-Freeze stem fallback)

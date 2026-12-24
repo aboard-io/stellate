@@ -7,6 +7,8 @@
 //   read in straight lines between points, the last held
 #pragma once
 #include "Expr.h"
+#include "Midi2Ump.h"
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -52,10 +54,28 @@ struct MpeState {
     float ch[17][XD_COUNT];        // a member channel's values, for the note that starts next on it
     uint16_t bend14[17];
     uint8_t rpn[17][2];            // the parameter chosen (MSB, LSB); 127 127 none
+    float noteExprVal[17][128][XD_COUNT]; // full-resolution MIDI 2.0 per-note bend (semis), pressure (0..127), timbre (0..127)
+    float noteVel[17][128];        // 16-bit normalized velocity (0..1) from MIDI 2.0 UMP
+    uint8_t noteActive[17][128];   // 1 while held via UMP Note On
     MpeState();
     int master(int c) const { return lower > 0 && c >= 2 && c <= 1 + lower ? 1 : upper > 0 && c <= 15 && c >= 16 - upper ? 16 : c; }
     bool member(int c) const { return master(c) != c; }
     void zone(int masterCh, int members, float bend = 48, float masterBend = 2); // the newer zone takes channels from the older
+
+    // Feeds one or more MIDI 2.0 UMP packets (MT 0x4 64-bit / MT 0x2 32-bit translated) directly
+    // at full floating-point per-note pitch, pressure, and timbre resolution (no 7-bit stepping).
+    // Returns the number of 32-bit words consumed.
+    size_t feedUmp(const uint32_t* words, size_t wordCount);
+
+    float noteBend(int ch, int note) const;         // semitones
+    float notePressure(int ch, int note) const;     // 0..127 float
+    float notePressureNorm(int ch, int note) const; // 0..1 float
+    float noteTimbre(int ch, int note) const;       // 0..127 float (64 = rest)
+    float noteTimbreNorm(int ch, int note) const;   // 0..1 float (~0.5 = rest)
+    float noteVelocity(int ch, int note) const;     // 0..1 float (16-bit resolution)
+    bool isNoteActive(int ch, int note) const;
 };
+
+using Mpe = MpeState;
 
 } // namespace s88

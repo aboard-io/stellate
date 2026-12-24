@@ -35,6 +35,20 @@ function post(msg, transfer) {
   return new Promise(resolve => { const id = nextId++; pending.set(id, resolve); /** @type {AudioWorkletNode} */ (node).port.postMessage({ ...msg, id }, transfer || []); }); // (posted once the node is in)
 }
 
+let usingMt = false;
+function wantMtWasm() {
+  try {
+    return typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated
+      && typeof SharedArrayBuffer !== 'undefined'
+      && new URLSearchParams(location.search).get('mt') === '1';
+  } catch (e) { return false; }
+}
+function isWasmBinary(/** @type {ArrayBuffer | null} */ buf) {
+  if (!buf || buf.byteLength < 8) return false;
+  const h = new Uint8Array(buf, 0, 4);
+  return h[0] === 0x00 && h[1] === 0x61 && h[2] === 0x73 && h[3] === 0x6d;
+}
+
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
 async function boot() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -75,9 +89,28 @@ async function boot() {
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=87', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=87')]);
-  B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
+  /** @type {ArrayBuffer | null} */
+  let wasm = null;
+  if (wantMtWasm()) {
+    try {
+      const mtBuf = await fetch('s88engine-mt.wasm', { cache: 'no-store' }).then(r => (r.ok ? r.arrayBuffer() : null));
+      if (isWasmBinary(mtBuf)) {
+        await ctx.audioWorklet.addModule('s88engine-mt.js');
+        wasm = mtBuf;
+        usingMt = true;
+      }
+    } catch (e) {
+      wasm = null;
+      usingMt = false;
+    }
+  }
+  if (!wasm) {
+    [wasm] = await Promise.all([
+      fetch('s88engine.wasm?v=87', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+      ctx.audioWorklet.addModule('s88engine.js?v=87')
+    ]);
+  }
+  B.set('engine', { detail: (usingMt ? 'WASM-MT ' : 'WASM ') + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
   await ctx.audioWorklet.addModule('worklet.js?10'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
   wasmBytes = wasm;
@@ -100,7 +133,7 @@ async function boot() {
   const said = () => B.done('audio', ac.sampleRate + ' HZ' + (ac.state === 'running' ? '' : ', WAITING FOR A TAP'), { rate: ac.sampleRate, waiting: ac.state !== 'running' });
   said(); if (ctx.state !== 'running') ctx.addEventListener('statechange', () => { if (ac.state === 'running') B.set('audio', { detail: ac.sampleRate + ' HZ', waiting: false }); });
   await ready; // (the worklet compiled and instantiated the WebAssembly)
-  B.done('engine', 'WASM ' + M.bytesText(wasm.byteLength) + ', RUNNING');
+  B.done('engine', (usingMt ? 'WASM-MT ' : 'WASM ') + M.bytesText(wasm.byteLength) + ', RUNNING');
   if (studio) return;
   // The ROMs (38 MB of samples and wavetables) stream in behind: the machine starts on the engine alone, and the
   // song is sent again once they are in, so sounds made from them are heard from then on.
@@ -605,6 +638,7 @@ window.S88Web = {
     };
   },
   offline, exportRoms,
+  multiThreaded: () => usingMt,
   budgetRaw: null, // (the memory budget as the screen last read it: os/app/budget.js puts it in; the engine calls up to no screen)
   call,
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },

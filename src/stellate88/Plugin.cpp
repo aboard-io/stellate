@@ -150,9 +150,20 @@ public:
         loadLibrary();
         studio.setSong(resourceString("songs/river.json"));
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
+#if S88_HAS_JUCE && defined(__APPLE__)
+        studio.engine().setAudioWorkgroupSync(&Processor::syncWorkerWorkgroup, this);
+#endif
         startTimerHz(30);
     }
-    ~Processor() override { stopTimer(); if (mts != nullptr) MTS_DeregisterClient(mts); }
+    ~Processor() override {
+        stopTimer();
+#if S88_HAS_JUCE && defined(__APPLE__)
+        studio.engine().setParallelTracks(false);
+        studio.engine().setAudioWorkgroupSync(nullptr, nullptr);
+        studio.engine().setAudioWorkgroup(nullptr);
+#endif
+        if (mts != nullptr) MTS_DeregisterClient(mts);
+    }
 
     // The one place the sample library and the wavetable ROM are loaded: samples.json + samples.wav, tables.json +
     // tables.wav (the WAVs from the bundle's Resources folder, BinaryData if they are not there)
@@ -201,6 +212,34 @@ public:
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
     }
     void releaseResources() override {}
+
+#if S88_HAS_JUCE && defined(__APPLE__)
+    void audioWorkgroupContextChanged(const juce::AudioWorkgroup& workgroup) override {
+        {
+            const std::lock_guard<std::mutex> lock(workgroupLock);
+            activeWorkgroup = workgroup;
+        }
+        studio.engine().notifyAudioWorkgroupChanged();
+    }
+
+    static bool syncWorkerWorkgroup(void* ctx, int workerIndex, bool leaving) {
+        auto* self = static_cast<Processor*>(ctx);
+        if (self == nullptr || workerIndex < 0 || workerIndex > s88::kMaxDagWorkers) return false;
+        auto& token = self->workgroupTokens[size_t(workerIndex)];
+        if (leaving) {
+            token = {};
+            return false;
+        }
+        juce::AudioWorkgroup wg;
+        {
+            const std::lock_guard<std::mutex> lock(self->workgroupLock);
+            wg = self->activeWorkgroup;
+        }
+        token = {};
+        if (!wg) return false;
+        return wg.join(token);
+    }
+#endif
 
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals noDenormals;
@@ -492,6 +531,11 @@ private:
     int nLate = 0;
     uint64_t outFrame = 0;
     juce::AudioBuffer<float> inCopy { 2, 4096 };
+#if S88_HAS_JUCE && defined(__APPLE__)
+    std::mutex workgroupLock;
+    juce::AudioWorkgroup activeWorkgroup;
+    std::array<juce::WorkgroupToken, s88::kMaxDagWorkers + 1> workgroupTokens {};
+#endif
 };
 
 // =============================================================================== editor
