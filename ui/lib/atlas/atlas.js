@@ -66,7 +66,16 @@ function create(el, o) {
   const key = (/** @type {KeyboardEvent} */ e) => { if (e.defaultPrevented || /** @type {HTMLElement} */ (e.target).closest('input, textarea, select') && e.key !== 'Escape') return; if ((m.isLocked() || m.going()) && e.key !== 'Escape') return; if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return; const c = C.byKey(m.commands, C.keyOf(e)); if (!c || m.L && e.key !== 'Escape') return; e.preventDefault(); if (run(c.id) === false && m.why) say.textContent = m.why; };
 
   // ---- the address: where, and whether it is locked. A lock is a step of its own, so that Back undoes it
-  let wrote = '';
+  let wrote = '', browser = false;
+  function setBrowser(/** @type {boolean} */ on) {
+    if (browser === on) return;
+    browser = on;
+    due = true;
+    wake();
+  }
+  function restoreView(/** @type {boolean} */ on) {
+    if (browser !== on) el.dispatchEvent(new CustomEvent('atlas-view', { detail: on }));
+  }
   /** `#at/THING@x,y,wide` is a place over a thing, `#in/THING` is a thing that is open. After it, how the map is shown: `&by=kind&like=…&layer=…&scope=…&calm=…` */
   const read = () => {
     const q = /^#(at|in)\/([^@&]*)(?:@(-?[\d.e-]+),(-?[\d.e-]+),([\d.e-]+))?((?:&[a-z]+=[^&]*)*)$/.exec(location.hash);
@@ -78,6 +87,7 @@ function create(el, o) {
   };
   const shownAs = () => {
     const t = m.set, l = [t.turn && 'by=' + t.turn, t.like && 'like=' + encodeURIComponent(t.like), t.layer && 'layer=' + encodeURIComponent(t.layer), t.scope && 'scope=' + encodeURIComponent(JSON.stringify(t.scope)), t.scope && t.calm !== 'lit' && 'calm=' + t.calm].filter(Boolean);
+    if (browser) l.push('view=browser');
     return l.length ? '&' + l.join('&') : '';
   };
   /** goes where an address says, and shows the map as it says @param {any} a @param {boolean} now */
@@ -89,16 +99,22 @@ function create(el, o) {
     let scope = null;
     try { scope = get('scope') ? JSON.parse(get('scope')) : null; } catch { /* it is not one */ }
     if (scope && JSON.stringify(scope) !== JSON.stringify(m.set.scope)) { run('see.scope', { scope }); if (get('calm')) run('see.calm', { calm: get('calm') }); } else if (!scope && m.set.scope) run('see.all');
+    restoreView(get('view') === 'browser');
     const id = a.id || m.space.source.root;
-    if (a.eye && !a.lock) run('eye.over', { id, x: a.eye[0], y: a.eye[1], wide: a.eye[2], now });
+    if (browser && !a.lock) run('eye.go', { id, now: true });
+    else if (a.eye && !a.lock)
+      run('eye.over', { id, x: a.eye[0], y: a.eye[1], wide: a.eye[2], now });
     else if (id !== m.space.source.root) run('eye.go', { id, open: a.lock, now });
     else if (!now) run('eye.home');
   }
   /** the open thing has a step of its own in the browser's history */ let pushed = false; /** that step is being taken back, by us */ let backing = false;
   function address() {
     if (!o.address || shut || !begun || backing || m.way || m.goal || m.going() || m.lock.state === 'pulling') return;
-    const inn = m.lock.state === 'locked', at = inn ? null : m.spot(), how = shownAs();
-    const id = inn ? m.L.n.id : at && at.id !== m.space.source.root ? at.id : '';
+    // The middle of a frame can belong to a small descendant of the chosen row.
+    const inn = m.lock.state === 'locked', at = inn || browser ? null : m.spot();
+    const how = shownAs();
+    const id = inn ? m.L.n.id : browser ? m.chosen || ''
+      : at && at.id !== m.space.source.root ? at.id : '';
     const a = inn || at || how ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(id)}${at ? '@' + at.eye.join() : ''}${how}` : ' ';
     if (a === wrote) return;
     // (closing takes back the step that opening made, so that Back never goes to the same place twice)
@@ -111,16 +127,24 @@ function create(el, o) {
   const popped = () => {
     const a = read();
     wrote = location.hash || ' ';
-    if (backing) { backing = false; address(); return; }
-    pushed = !!(a && a.lock);
-    if (m.lock.state === 'locked' && !(a && a.lock)) { run('lock.close'); return; }
-    if (a) goTo(a, false); else run('eye.home');
+    // A lock opened from Browser has its own history step. Escape and
+    // the Back button both return to the columns, even after a swap.
+    if (backing || m.lock.state === 'locked' && !a?.lock) {
+      restoreView(a?.how.get('view') === 'browser');
+      if (backing) { backing = false; address(); }
+      else { pushed = false; run('lock.close'); }
+      return;
+    }
+    pushed = !!a?.lock;
+    if (a) goTo(a, false);
+    else { restoreView(false); run('eye.home'); }
   };
   const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
   const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address) { start = read(); addEventListener('popstate', popped); }
 
   const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving); ++i) await new Promise(r => requestAnimationFrame(r)); };
-  const api = { model: m, wake, run, stats, draw, lock: m.lock, commands: m.commands, el,
+  const api = { model: m, setBrowser, wake, run, stats, draw,
+    lock: m.lock, commands: m.commands, el,
     /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving; ++i) await new Promise(r => requestAnimationFrame(r)); return !!m.scene.of(id) || m.lock.id === id; },
     fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
     get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,

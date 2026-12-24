@@ -24,6 +24,7 @@ const layers = () => LAYERS.filter(([v]) => !v || !about.layers || about.layers.
 fetch(FROM.replace(/\/?$/, '/manifest.json')).then(r => r.json()).then(q => {
   source.likes = q.likes || [];
   about = q.about || {};
+  if (reads?.mode === 'browser') reads.update();
   if (about.title) document.title = about.title;
   key = keyNow = '';
   paintBar();
@@ -54,13 +55,18 @@ function near(from, href) {
 }
 /** opens a thing from inside another: beside it at once, and elsewhere by the map */
 function follow(/** @type {string} */ id) {
+  if (reads.mode === 'browser') { map.go(id); return; }
   if (map.model.trade(id)) return;
   map.run('lock.close');
   const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(id, { lock: true }); } }, 30);
 }
 
-function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map) {
-  const inner = h('div', { class: 'vw-in' }), el = h('div', { class: 'vw' }, film.el, inner);
+function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box,
+  /** @type {any} */ map, preview = false) {
+  // In Browser the columns already show the neighbours. Leave focus there
+  // even when a slow document finishes loading after a new selection.
+  const inner = h('div', { class: 'vw-in' });
+  const el = h('div', { class: 'vw' }, preview ? null : film.el, inner);
   let gone = false, now = /** @type {any} */ (null), of = n.id, at = -1;
   for (const id of [n.id, n.id + '~written']) if (map.space.failed(id)) map.space.retry(id); /* (opened again, it is asked for again) */
   const beside = () => film.show(map.model.beside(), of);
@@ -71,7 +77,7 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type 
     const t = map.space.text(n.id, 0, 0);
     if (t.total < 0 && !t.failed) { setTimeout(() => { if (!gone) open(); }, 20); return; }
     if (t.whole) { of = t.whole; at = t.at; }
-    beside();
+    if (!preview) beside();
     const made = t.type === 'text' && !plain ? madeFor(of) : '', how = made !== 'code' ? made : t.data && of === n.id ? 'values' : '';
     if (how) try {
       if (how === 'values') { now = show(t.data); return; }
@@ -81,11 +87,11 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type 
       now = how === 'page' ? page(lines) : show(rowsOf(lines.join('\n'), endOf(of)));
       return;
     } catch (e) { if (gone) return; console.warn('shown as text:', e); inner.replaceChildren(); }
-    now = lines(n, inner, map);
+    now = lines(n, inner, map, !preview);
   };
   /** every line of a text */
   const all = async (/** @type {string} */ id) => {
-    for (let i = 0; i < 600; ++i) {
+    for (let i = 0; !gone && i < 600; ++i) {
       const t = map.space.text(id, 0, Math.max(0, map.space.text(id, 0, 0).total - 1));
       if (t.failed) throw Error('it did not come');
       if (t.total >= 0) { let k = 0; while (k < t.total && t.lines[k] != null) ++k; if (k >= t.total) return t.lines.slice(0, t.total); }
@@ -94,7 +100,9 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type 
     throw Error('it did not come');
   };
   const page = (/** @type {string[]} */ l) => {
-    const file = fileOf(of), v = W.S88AtlasDoc.mount(inner, { reader: W.TLODoc, text: l.join('\n'), name: n.name, at, top: places.get(of + ' page'), go: follow, ways: {
+    const file = fileOf(of), v = W.S88AtlasDoc.mount(inner, {
+      reader: W.TLODoc, text: l.join('\n'), name: n.name, at, focus: !preview,
+      top: places.get(of + ' page'), go: follow, ways: {
       link: (/** @type {string} */ href) => { if (href.startsWith('#')) return { href }; const id = near(file, href); return id && { href: '#in/' + encodeURIComponent(id), id }; },
       picture: (/** @type {string} */ src) => { const id = near(file, src); return id && source.picture ? source.picture(id) : null; },
     } });
@@ -102,9 +110,9 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type 
   };
   const show = (/** @type {any} */ value) => W.S88AtlasData.mount(inner, { value, name: n.name, at: keysOf(n.id), u: map.model.set.type, ground: map.model.set.ground });
   box.append(el);
-  again = open;
+  if (!preview) again = open;
   open();
-  return { close() { gone = true; again = null; if (now) now.close(); } };
+  return { close() { gone = true; if (!preview) again = null; if (now) now.close(); } };
 }
 /** the keys that lead to a part of a JSON file, from its place on the map: `j:a.json#/x/[0]/3` (the brackets are a range the map made) */
 const keysOf = (/** @type {string} */ id) => id.startsWith('j:') && id.includes('#/') ? id.slice(id.indexOf('#/') + 2).split('/').filter(k => !/^\[\d+\]$/.test(k)).map(k => k.replace(/~1/g, '/').replace(/~0/g, '~')) : [];
@@ -118,11 +126,12 @@ function rowsOf(/** @type {string} */ text, /** @type {string} */ end) {
 /** where each file was left @type {Map<string, any>} */
 const places = new Map();
 /** a file, as text to read (lib/atlas/text-view.js). A part of a file opens the whole of it, there */
-function lines(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map) {
+function lines(/** @type {any} */ n, /** @type {HTMLElement} */ box,
+  /** @type {any} */ map, focus = true) {
   const as = plain ? '~written' : '';
   let of = n.id;
   const view = W.S88AtlasText.mount(box, {
-    name: n.name,
+    focus, name: n.name,
     note: n.note,
     row: Math.ceil(21 * map.model.set.type),
     top: places.get(n.id),
@@ -148,7 +157,10 @@ const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, 
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {any} */ let people = null;
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
-/** the same map as words: a tree, or one thing at a time, at any size of type (docs/ZUI.md, 12) */ reads = W.S88AtlasAccess.mount(map.el, map, { sign: icon });
+reads = W.S88AtlasAccess.mount(map.el, map, {
+  sign: icon, unit: () => about.unit,
+  preview: (/** @type {any} */ n, /** @type {HTMLElement} */ box) => viewer(n, box, map, true)
+});
 const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', ts: 'TypeScript', css: 'CSS', json: 'JSON', md: 'Markdown', html: 'HTML', py: 'Python', cpp: 'C++', hpp: 'C++', cc: 'C++', h: 'C++', c: 'C', mm: 'Objective-C++', spl: 'SPL', sh: 'Shell', cmake: 'CMake', yml: 'YAML', txt: 'text' });
 /** the file a thing is, or is in */ const fileOf = (/** @type {string} */ id) => /^(?:f:|s:|j:)([^#]+)/.exec(id)?.[1] || '';
 /** the language of what a thing is in, by its file */ const langOf = (/** @type {any} */ n) => LANG[(/^(?:f:|s:|j:)([^#]+)/.exec(n.id)?.[1].split('.').pop() || '').toLowerCase()] || 'a file';
@@ -274,7 +286,11 @@ function openMore() {
   const group = (/** @type {string} */ name, /** @type {any[]} */ ...l) => h('div', { role: 'group', 'aria-label': name }, h('p', { 'aria-hidden': 'true' }, name), ...l);
   showMore([
     group('Go', item('All of it', 'eye.home'), item('Undo', 'undo')),
-    group('Show', item('Connections', 'see.links', {}, m.set.links), about.turns === false ? '' : item('Grouped by kind', 'see.turn', {}, !!m.set.turn), h('button', { type: 'button', role: 'menuitem', onclick: () => { closeMore(); reads.show(reads.mode === 'map' ? 'tree' : 'map'); } }, h('span', {}, 'As a list, with larger type'))),
+    group('Show', item('Connections', 'see.links', {}, m.set.links),
+      about.turns === false ? '' : item('Grouped by kind', 'see.turn', {}, !!m.set.turn),
+      ...[['tree', 'Outline'], ['card', 'One at a time'], ['browser', 'Browser']]
+        .map(([mode, name]) => h('button', { type: 'button', role: 'menuitem',
+          onclick: () => { closeMore(); reads.show(mode); } }, h('span', {}, name)))),
     layers().length > 1 ? group('Colors say', ...layers().map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v))) : null,
     about.credit ? h('p', { class: 'credit' }, about.credit) : null].filter(q => q != null), 'More');
 }
